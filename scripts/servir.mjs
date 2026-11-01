@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+// Servidor local, sem dependências, para ver o site antes de publicar.
+// Uso: npm run dev   (gera o site e abre em http://localhost:4321)
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { extname, join, normalize, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const PASTA = resolve(fileURLToPath(new URL("../site", import.meta.url)));
+const PORTA = Number(process.env.PORT) || 4321;
+const TIPOS = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+};
+
+createServer(async (req, res) => {
+  try {
+    const caminho = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+    let arquivo = normalize(join(PASTA, caminho));
+    if (!arquivo.startsWith(PASTA)) {
+      res.writeHead(403).end("Acesso negado");
+      return;
+    }
+    const info = await stat(arquivo).catch(() => null);
+    if (info?.isDirectory()) arquivo = join(arquivo, "index.html");
+    else if (!info && !extname(arquivo)) arquivo += ".html";
+    const conteudo = await readFile(arquivo);
+    res.writeHead(200, { "content-type": TIPOS[extname(arquivo)] || "application/octet-stream", "cache-control": "no-store" });
+    res.end(conteudo);
+  } catch {
+    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("Não encontrado");
+  }
+}).listen(PORTA, () => {
+  console.log(`Site rodando em http://localhost:${PORTA}  (Ctrl+C para parar)`);
+});

@@ -1,0 +1,50 @@
+{
+ "marca": {
+  "nome": "Specialist Agent",
+  "slogan": "Transforme o seu Claude Code num especialista. Packs prontos de mods, skills, plugins e programas, instalados de uma vez.",
+  "url": "https://specialistagent.com.br",
+  "prefixoCodigo": "SA"
+ },
+ "responsavel": {
+  "nome": "Herbert Vicente Cotta Julio",
+  "cnpj": "",
+  "email": "hvcotta@gmail.com"
+ },
+ "curadoria": {
+  "limiteEstrelas": 500
+ },
+ "apoio": {
+  "githubSponsors": "",
+  "pix": {
+   "chave": "",
+   "nome": "",
+   "cidade": ""
+  },
+  "outros": []
+ },
+ "afiliados": {
+  "aviso": "Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.",
+  "nuvem": {
+   "nome": "RunPod",
+   "url": ""
+  },
+  "amazonTag": "",
+  "lojaPecas": {
+   "nome": "",
+   "url": ""
+  }
+ },
+ "patrocinios": [],
+ "anuncieEmail": "",
+ "pro": {
+  "nome": "Specialist Agent Pro",
+  "instalar": "npx specialist-agent",
+  "proUrl": "",
+  "proPreco": "",
+  "sponsorsRepo": "HerbertJulio/specialist-agent-pro"
+ },
+ "comunidade": {
+  "repositorio": ""
+ },
+ "analytics": ""
+}

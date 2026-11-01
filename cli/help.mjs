@@ -1,0 +1,110 @@
+// Textos de ajuda, em português.
+import { c, say, BRAND, CLI } from './ui.mjs'
+
+const row = (cmd, desc, alias = '') => say(`    ${cmd.padEnd(21)}${alias ? (desc + '  ').padEnd(46) + c.dim(alias) : desc}`)
+
+function general(version) {
+  say()
+  say(`  ${c.bold(BRAND)} ${c.dim(version)}`)
+  say('  Packs prontos de mods, skills, plugins e programas de IA, instalados de uma vez.')
+  say()
+  say('  ' + c.bold('Como usar'))
+  say(`    ${CLI} <comando> [opções]`)
+  say()
+  say('  ' + c.bold('Comandos'))
+  row('catalogo [busca]', 'Lista os projetos do catálogo', 'catalog')
+  row('catalogo <id>', 'Mostra tudo sobre um projeto')
+  row('combos [id]', 'Combos prontos de projetos', 'packs')
+  row('instalar <alvos>', 'Instala projetos, combos ou um código SA-', 'install')
+  row('pc', 'Mostra o que roda bem no seu computador', 'doctor')
+  row('pro', `${BRAND} Pro, pacotes premium para o Brasil`)
+  row('ajuda [comando]', 'Mostra esta ajuda', 'help')
+  row('versao', 'Mostra a versão', '--version')
+  say()
+  say('  ' + c.bold('Exemplos'))
+  say(`    ${CLI} catalogo voz`)
+  say(`    ${CLI} combos canal`)
+  say(`    ${CLI} instalar combo:canal --simular`)
+  say(`    ${CLI} pc --gpu nvidia --vram 8 --ram 16`)
+  say()
+  say(`  Mais detalhes de um comando: ${CLI} ajuda instalar`)
+  say()
+}
+
+const TOPICS = {
+  catalogo(cat) {
+    say(`  ${c.bold(`${CLI} catalogo [busca...] [opções]`)}  ${c.dim('catalog')}`)
+    say('  Lista os projetos, dos mais estrelados para os menos. Com um id, mostra tudo sobre ele.')
+    say()
+    say('  ' + c.bold('Opções'))
+    row('--tipo <tipo>', cat ? Object.keys(cat.tipos).join(', ') : 'plugin, mod, skill, mcp, app, lib, cli', '--type')
+    row('--categoria <cat>', cat ? Object.keys(cat.categorias).slice(0, 8).join(', ') + '...' : 'voz, video, img, codigo...', '--category')
+    row('--onde <lugar>', cat ? Object.keys(cat.ambientes).join(', ') : 'chat, ccweb, ccpc, app', '--where')
+    row('--todos', `inclui os projetos novos, com menos de ${cat ? cat.limiteEstrelas : 500} estrelas`, '--all')
+    row('--atualizar', 'baixa o catálogo mais novo antes', '--update')
+    row('--sistema <nome>', 'no detalhe, mostra os comandos de win, mac ou linux', '--os')
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} catalogo ollama`)
+    say(`    ${CLI} catalogo video --onde app`)
+    say(`    ${CLI} catalogo --tipo mod`)
+  },
+  combos() {
+    say(`  ${c.bold(`${CLI} combos [id]`)}  ${c.dim('packs')}`)
+    say('  Mostra os combos prontos. Com um id, mostra o que vem em cada um.')
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} combos`)
+    say(`    ${CLI} combos canal`)
+    say(`    ${CLI} instalar combo:canal`)
+  },
+  instalar() {
+    say(`  ${c.bold(`${CLI} instalar <alvos...> [opções]`)}  ${c.dim('install')}`)
+    say('  Instala um ou mais projetos de uma vez. Antes, mostra o plano com todos os comandos.')
+    say()
+    say('  ' + c.bold('Alvos'))
+    row('ollama open-webui', `ids de projetos (veja com: ${CLI} catalogo)`)
+    row('combo:canal', `um combo pronto (veja com: ${CLI} combos)`)
+    row('SA-...', 'um código de setup; também aceita PLUG- e PAC-')
+    say()
+    say('  ' + c.bold('Opções'))
+    row('--simular', 'só mostra o plano, não instala nada', '--dry-run')
+    row('--sim', 'instala sem perguntar', '--yes, -y')
+    row('--gpu --vram --ram', 'informa a placa e a memória, se a detecção errar')
+    row('--atualizar', 'baixa o catálogo mais novo antes', '--update')
+    row('--sistema <nome>', 'com --simular, mostra o plano para win, mac ou linux', '--os')
+    say()
+    say('  Os programas ficam na pasta SpecialistAgent, dentro da sua pasta de usuário.')
+  },
+  pc() {
+    say(`  ${c.bold(`${CLI} pc [opções]`)}  ${c.dim('doctor')}`)
+    say('  Descobre a placa de vídeo e a memória e diz quais programas rodam bem no seu computador.')
+    say()
+    say('  ' + c.bold('Opções'))
+    row('--gpu <marca>', 'nvidia, amd, intel, apple ou none')
+    row('--vram <GB>', 'memória da placa de vídeo, por exemplo 8')
+    row('--ram <GB>', 'memória do computador, por exemplo 16')
+  },
+  pro() {
+    say(`  ${c.bold(`${CLI} pro [instalar] [nome...]`)}`)
+    say(`  Explica o ${BRAND} Pro e instala os pacotes premium no projeto aberto.`)
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} pro`)
+    say(`    ${CLI} pro instalar`)
+  },
+  ajuda() {
+    general('')
+  },
+  versao() {
+    say(`  ${c.bold(`${CLI} versao`)}  ${c.dim('--version')}`)
+    say('  Mostra a versão instalada.')
+  },
+}
+
+export function printHelp(topic, { version = '', catalog = null } = {}) {
+  if (!topic || topic === 'ajuda' || !TOPICS[topic]) return general(version)
+  say()
+  TOPICS[topic](catalog)
+  say()
+}

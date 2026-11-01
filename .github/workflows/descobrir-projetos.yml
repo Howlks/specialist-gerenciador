@@ -1,0 +1,36 @@
+name: Descobrir projetos
+
+# Toda quinta procura projetos populares que ainda não estão no catálogo
+# e abre uma issue para a curadoria decidir. Nada entra sozinho.
+on:
+  schedule:
+    - cron: "41 10 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  descobrir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Procurar candidatos
+        run: node scripts/descobrir.mjs > candidatos.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Abrir issue para a curadoria
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -s candidatos.md ]; then
+            echo "Nenhum candidato novo."
+            exit 0
+          fi
+          gh label create curadoria --color FFB25E --description "Projetos para avaliar" --force
+          gh issue create --title "Candidatos da semana ($(date +%d/%m/%Y))" --body-file candidatos.md --label curadoria

@@ -1,0 +1,26 @@
+name: Sugerir um projeto
+description: Indique um projeto do GitHub para entrar no catálogo.
+title: "Projeto: "
+labels: [curadoria]
+body:
+  - type: input
+    id: repositorio
+    attributes:
+      label: Repositório
+      description: O endereço no GitHub.
+      placeholder: https://github.com/dono/projeto
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Para que serve e por que vale a pena
+    validations:
+      required: true
+  - type: checkboxes
+    id: regras
+    attributes:
+      label: Regras da vitrine
+      options:
+        - label: Tem 500 estrelas ou mais, ou é um mod novo do Claude Code.
+        - label: O README explica como instalar no Windows ou no Mac.

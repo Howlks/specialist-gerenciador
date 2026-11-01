@@ -1,0 +1,4901 @@
+{
+ "nome": "Specialist Agent",
+ "site": "https://specialistagent.com.br",
+ "versao": 1,
+ "atualizadoEm": "2026-11-01",
+ "limiteEstrelas": 500,
+ "categorias": {
+  "design": "Design e UI",
+  "sites": "Sites e apps",
+  "anim": "Animação",
+  "video": "Vídeo",
+  "img": "Imagem",
+  "voz": "Voz",
+  "dub": "Dublagem",
+  "legenda": "Legendas e transcrição",
+  "avatar": "Avatar",
+  "musica": "Música",
+  "jogos": "Jogos",
+  "codigo": "Código e agentes",
+  "mods": "Mods e visual",
+  "pixel": "Agentes como jogo",
+  "local": "IA local",
+  "auto": "Automação",
+  "docs": "Documentos",
+  "youtube": "Para YouTube"
+ },
+ "tipos": {
+  "plugin": "Plugin",
+  "mod": "Mod",
+  "skill": "Skill",
+  "mcp": "Conector MCP",
+  "app": "Programa",
+  "lib": "Modelo",
+  "cli": "Linha de comando"
+ },
+ "ambientes": {
+  "chat": {
+   "nome": "Claude no navegador",
+   "curto": "Navegador",
+   "desc": "O chat em claude.ai e no app. Recebe skills enviadas em .zip."
+  },
+  "ccweb": {
+   "nome": "Claude Code na web",
+   "curto": "Code na web",
+   "desc": "O Claude Code na nuvem, em claude.ai/code, ligado aos seus repositórios."
+  },
+  "ccpc": {
+   "nome": "Claude Code no PC",
+   "curto": "Code no PC",
+   "desc": "O Claude Code instalado no computador. Aceita skills, plugins e conectores."
+  },
+  "app": {
+   "nome": "Programa no PC",
+   "curto": "Programa",
+   "desc": "Funciona sozinho, sem o Claude. Muitos usam a placa de vídeo."
+  }
+ },
+ "prerequisitos": {
+  "git": "Git",
+  "uv": "uv (Python)",
+  "node": "Node.js",
+  "ffmpeg": "FFmpeg",
+  "espeak": "eSpeak NG",
+  "docker": "Docker Desktop",
+  "claude": "Claude Code"
+ },
+ "itens": [
+  {
+   "id": "frontend-design",
+   "name": "Frontend Design",
+   "repo": "anthropics/claude-plugins-official",
+   "kind": "plugin",
+   "official": 1,
+   "cats": [
+    "design",
+    "sites"
+   ],
+   "env": [
+    "chat",
+    "ccweb",
+    "ccpc"
+   ],
+   "chat": "builtin",
+   "sub": "Oficial da Anthropic",
+   "what": "Faz o Claude criar telas com cara de designer, fugindo do visual genérico de IA. No Claude do navegador ela já vem ativa.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin install frontend-design@claude-plugins-official"
+    ]
+   },
+   "run": "No Claude Code, ela entra sozinha quando você pede uma tela ou um site.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 45710,
+    "contribuidores": 55,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-11-01",
+    "criado": "2025-11-20",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "anthropic-skills",
+   "name": "Skills oficiais da Anthropic",
+   "repo": "anthropics/skills",
+   "kind": "plugin",
+   "official": 1,
+   "cats": [
+    "docs",
+    "design"
+   ],
+   "env": [
+    "chat",
+    "ccweb",
+    "ccpc"
+   ],
+   "chat": "builtin",
+   "sub": "Oficial da Anthropic",
+   "what": "O pacote oficial que cria Word, Excel, PowerPoint e PDF de verdade, e traz exemplos como o criador de skills.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 3,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add anthropics/skills",
+     "claude plugin install document-skills@anthropic-agent-skills",
+     "claude plugin install example-skills@anthropic-agent-skills"
+    ]
+   },
+   "run": "Peça um documento, uma planilha ou uma apresentação ao Claude Code.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 186344,
+    "contribuidores": 16,
+    "apoio": false,
+    "licenca": null,
+    "push": "2026-10-28",
+    "criado": "2025-09-22",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ui-ux-pro-max",
+   "name": "UI UX Pro Max",
+   "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+   "kind": "plugin",
+   "cats": [
+    "design",
+    "sites"
+   ],
+   "env": [
+    "chat",
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Seu designer de bolso",
+   "what": "Gera um design system pelo tipo de produto (estilo, paleta e fontes) e confere contraste, tamanho de botão e responsivo.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill",
+     "claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill"
+    ]
+   },
+   "run": "Peça ao Claude um design system ou uma tela; ela escolhe o estilo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 143809,
+    "contribuidores": 115,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2025-11-30",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "emil",
+   "name": "Skills do Emil Kowalski",
+   "repo": "emilkowalski/skills",
+   "kind": "skill",
+   "cats": [
+    "anim",
+    "design"
+   ],
+   "env": [
+    "chat",
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Animações de nível profissional",
+   "what": "Do criador do Sonner. Fazem o Claude justificar cada animação e acertar curva e velocidade, e revisam animações que já existem.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y"
+    ]
+   },
+   "run": "Peça para animar uma tela ou revisar as animações dela.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 52736,
+    "contribuidores": 5,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-28",
+    "criado": "2026-03-16",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "floorplan",
+   "name": "Floorplan",
+   "repo": "haydenschmitty/floorplan",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Mapa do seu código",
+   "what": "O Claude lê o seu projeto e desenha um mapa interativo do que cada parte faz, em linguagem simples. Aponta senhas expostas e arquivos sem uso.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add haydenschmitty/floorplan",
+     "claude plugin install floorplan@floorplan"
+    ]
+   },
+   "run": "No seu projeto, peça: Make me a floorplan of this app.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 1693,
+    "contribuidores": 5,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2026-10-27",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "remotion-skills",
+   "name": "Remotion",
+   "repo": "remotion-dev/skills",
+   "kind": "skill",
+   "official": 0,
+   "cats": [
+    "video",
+    "anim",
+    "youtube"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Substitui After Effects (por código)",
+   "what": "Skills oficiais do Remotion. O Claude escreve o vídeo em React e renderiza o MP4. Ótimo para vídeos explicativos.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills add remotion-dev/skills -a claude-code -g -y"
+    ]
+   },
+   "run": "Peça um vídeo ao Claude Code; ele cria o projeto Remotion.",
+   "note": "O Remotion é grátis para pessoas e equipes pequenas; empresas maiores pagam licença.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 6032,
+    "contribuidores": 2,
+    "apoio": false,
+    "licenca": null,
+    "push": "2026-10-26",
+    "criado": "2026-01-19",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "claude-motion",
+   "name": "claude-motion",
+   "repo": "whaleyxbt/claude-motion",
+   "kind": "skill",
+   "cats": [
+    "video",
+    "anim",
+    "youtube"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Motion design com bom gosto",
+   "what": "Kit que ensina o Claude a fazer motion graphics bonitos, conferir os próprios quadros e criar som. Funciona em cima do Remotion.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 1,
+   "deps": [
+    "remotion-skills"
+   ],
+   "need": [
+    "git",
+    "node",
+    "ffmpeg"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/whaleyxbt/claude-motion",
+    "dir": "claude-motion",
+    "all": [
+     "npm install",
+     "npx -y playwright install chromium"
+    ]
+   },
+   "run": "Abra a pasta claude-motion no Claude Code e peça o vídeo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "gh": {
+    "estrelas": 776,
+    "contribuidores": 2,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-09",
+    "criado": "2026-09-29",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "comfyui-mcp",
+   "name": "ComfyUI MCP",
+   "repo": "artokun/comfyui-mcp",
+   "kind": "mcp",
+   "cats": [
+    "img",
+    "video"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Liga o ComfyUI ao Claude",
+   "what": "Você pede a imagem em português e o Claude monta o fluxo no ComfyUI, baixa o modelo se precisar, gera e devolve.",
+   "lvl": "Fácil",
+   "req": {
+    "from": "comfyui"
+   },
+   "ctx": 4,
+   "deps": [
+    "comfyui"
+   ],
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user comfyui -- npx -y comfyui-mcp@latest"
+    ]
+   },
+   "run": "Deixe o ComfyUI aberto e peça a imagem ao Claude Code.",
+   "note": "Tem mais de 80 ferramentas, então pesa no contexto do Claude. Ligue só quando for gerar imagens.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "gh": {
+    "estrelas": 883,
+    "contribuidores": 22,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-26",
+    "criado": "2026-02-15",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "antislop",
+   "name": "AntislopUI",
+   "repo": "Adefebrian/AntislopUI",
+   "kind": "plugin",
+   "cats": [
+    "sites",
+    "anim"
+   ],
+   "env": [
+    "chat",
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Sites nível Awwwards",
+   "what": "Sites animados em React e Next com GSAP e rolagem suave, com cara de estúdio de design.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add Adefebrian/AntislopUI",
+     "claude plugin install antislopui@antislopui"
+    ]
+   },
+   "run": "Peça um site animado ou imersivo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 18,
+    "contribuidores": 2,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-06-02",
+    "criado": "2026-06-02",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "agents",
+   "name": "Agents",
+   "repo": "wshobson/agents",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Loja de agentes",
+   "what": "Uma loja com dezenas de plugins de agentes para o Claude Code: desenvolvimento, testes, segurança, dados e mais. Você escolhe quais ligar.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add wshobson/agents"
+    ]
+   },
+   "run": "No Claude Code, digite /plugin e escolha os agentes (ex.: python-development@claude-code-workflows).",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 42079,
+    "contribuidores": 92,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-30",
+    "criado": "2025-07-24",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "cc-templates",
+   "name": "Claude Code Templates",
+   "repo": "davila7/claude-code-templates",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Instalador de agentes e comandos",
+   "what": "Escolha numa lista agentes, comandos, MCPs, hooks e configurações prontos para o Claude Code. Tem painel de uso.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "info",
+    "msg": "Para escolher os templates, rode no terminal: npx claude-code-templates@latest"
+   },
+   "run": "No terminal: npx claude-code-templates@latest",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 33042,
+    "contribuidores": 142,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2025-07-04",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "dyad",
+   "name": "Dyad",
+   "repo": "dyad-sh/dyad",
+   "kind": "app",
+   "cats": [
+    "sites"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui Lovable, v0 e Bolt",
+   "what": "Cria apps descrevendo o que você quer, rodando no seu PC, com a sua chave de IA e sem limite de créditos.",
+   "lvl": "Fácil",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://www.dyad.sh/#download",
+    "mac": "https://www.dyad.sh/#download"
+   },
+   "run": "Abra o Dyad pelo menu de aplicativos.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 22150,
+    "contribuidores": 37,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-11-01",
+    "criado": "2025-04-11",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "open-design",
+   "name": "Open Design",
+   "repo": "nexu-io/open-design",
+   "kind": "app",
+   "cats": [
+    "design",
+    "sites"
+   ],
+   "env": [
+    "app",
+    "ccpc"
+   ],
+   "sub": "Estúdio de design com IA",
+   "what": "Espaço de design com IA para criar telas, protótipos e design systems, ligado ao agente que você já usa. Tem app para Windows e Mac.",
+   "lvl": "Fácil",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://open-design.ai",
+    "mac": "https://open-design.ai"
+   },
+   "run": "Abra o app Open Design.",
+   "note": "O app é aberto e grátis; a versão em nuvem é paga.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 105337,
+    "contribuidores": 480,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-11-01",
+    "criado": "2026-04-28",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "voicestudio",
+   "name": "VoiceStudio",
+   "repo": "debpalash/VoiceStudio",
+   "kind": "app",
+   "cats": [
+    "voz",
+    "dub",
+    "youtube"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui ElevenLabs",
+   "what": "Estúdio de voz no seu PC: clona, cria vozes, dubla, transcreve e narra em 646 idiomas. Funciona até sem placa de vídeo, só mais devagar.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 0,
+    "r": 8,
+    "ram": 16,
+    "gpu": "any",
+    "cpu": 1
+   },
+   "models": 1,
+   "i": {
+    "t": "one",
+    "win": "irm https://voicestudio.sh/install.ps1 | iex",
+    "mac": "curl -fsSL https://voicestudio.sh/install | sh"
+   },
+   "run": "Abra o VoiceStudio pelo menu de aplicativos. Ele pergunta antes de baixar cada modelo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 97849,
+    "contribuidores": 151,
+    "apoio": true,
+    "licenca": "AGPL-3.0",
+    "push": "2026-11-01",
+    "criado": "2026-04-09",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "voicebox",
+   "name": "Voicebox",
+   "repo": "jamiepine/voicebox",
+   "kind": "app",
+   "cats": [
+    "voz"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui ElevenLabs",
+   "what": "Estúdio de voz aberto: clona qualquer voz, gera fala e dita em qualquer app. Roda em Mac e em placas NVIDIA, AMD ou Intel.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 0,
+    "r": 6,
+    "ram": 16,
+    "gpu": "any",
+    "cpu": 1
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://voicebox.sh/download/windows",
+    "mac": "https://github.com/jamiepine/voicebox/releases/latest"
+   },
+   "run": "Abra o Voicebox pelo menu de aplicativos.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 59206,
+    "contribuidores": 110,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-07",
+    "criado": "2026-01-25",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "chatterbox",
+   "name": "Chatterbox",
+   "repo": "resemble-ai/chatterbox",
+   "kind": "lib",
+   "cats": [
+    "voz"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Voz da Resemble AI",
+   "what": "Modelo de voz com clonagem e controle de emoção, licença MIT. Nos testes da própria Resemble, foi preferido ao ElevenLabs.",
+   "lvl": "Médio",
+   "req": {
+    "v": 0,
+    "r": 6,
+    "ram": 16,
+    "gpu": "nv+apple",
+    "cpu": 1
+   },
+   "models": 1,
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "chatterbox",
+    "pkgs": "chatterbox-tts"
+   },
+   "run": "É uma biblioteca: peça ao Claude Code uma telinha na pasta SpecialistAgent/chatterbox.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 27494,
+    "contribuidores": 18,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-07-21",
+    "criado": "2025-04-23",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "gpt-sovits",
+   "name": "GPT-SoVITS",
+   "repo": "RVC-Boss/GPT-SoVITS",
+   "kind": "app",
+   "cats": [
+    "voz"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Clonagem com 1 minuto de áudio",
+   "what": "Treina uma voz muito parecida com pouco áudio. Tem interface no navegador e pacote pronto para Windows.",
+   "lvl": "Médio",
+   "req": {
+    "v": 4,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nv+apple",
+    "cpu": 1
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://github.com/RVC-Boss/GPT-SoVITS#windows",
+    "mac": "https://github.com/RVC-Boss/GPT-SoVITS#readme",
+    "msg": "Baixe o pacote integrado, extraia e abra go-webui.bat."
+   },
+   "run": "No Windows, dois cliques em go-webui.bat na pasta do pacote.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 64519,
+    "contribuidores": 115,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-31",
+    "criado": "2024-01-14",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "kokoro",
+   "name": "Kokoro",
+   "repo": "hexgrad/kokoro",
+   "kind": "lib",
+   "cats": [
+    "voz",
+    "youtube"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Narrador leve e grátis",
+   "what": "Leitor de texto pequeno e rápido, que roda até em PC fraco. Tem voz em português do Brasil.",
+   "lvl": "Médio",
+   "req": {
+    "v": 0,
+    "r": 2,
+    "ram": 8,
+    "gpu": "any",
+    "cpu": 1,
+    "cpuFast": 1
+   },
+   "models": 1,
+   "need": [
+    "uv",
+    "espeak"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "kokoro",
+    "pkgs": "\"kokoro>=0.9.4\" soundfile"
+   },
+   "run": "Peça ao Claude Code um script que narre um texto com a voz em português (idioma p).",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 9850,
+    "contribuidores": 22,
+    "apoio": true,
+    "licenca": "Apache-2.0",
+    "push": "2025-08-06",
+    "criado": "2025-01-10",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "voxcpm",
+   "name": "VoxCPM",
+   "repo": "OpenBMB/VoxCPM",
+   "kind": "lib",
+   "cats": [
+    "voz"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Clonagem realista",
+   "what": "Voz realista com clonagem e criação de vozes em vários idiomas. Usa de 5 a 8 GB de placa de vídeo.",
+   "lvl": "Médio",
+   "req": {
+    "v": 6,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nv+apple",
+    "cpu": 1
+   },
+   "models": 1,
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "voxcpm",
+    "pkgs": "voxcpm"
+   },
+   "run": "É uma biblioteca: o README mostra a interface web (python app.py).",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 40943,
+    "contribuidores": 33,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-08",
+    "criado": "2025-09-16",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "omnivoice",
+   "name": "OmniVoice",
+   "repo": "k2-fsa/OmniVoice",
+   "kind": "lib",
+   "cats": [
+    "voz",
+    "dub"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Clonagem em 600+ idiomas",
+   "what": "Clona voz em mais de 600 idiomas. Roda em NVIDIA, Intel Arc, Mac com chip Apple e até no processador.",
+   "lvl": "Médio",
+   "req": {
+    "v": 4,
+    "r": 8,
+    "ram": 16,
+    "gpu": "any",
+    "cpu": 1
+   },
+   "models": 1,
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "omnivoice",
+    "pkgs": "omnivoice"
+   },
+   "run": "É uma biblioteca: peça ao Claude Code uma telinha na pasta SpecialistAgent/omnivoice.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 16173,
+    "contribuidores": 21,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-26",
+    "criado": "2026-03-31",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "rtvc",
+   "name": "Real-Time Voice Cloning",
+   "repo": "CorentinJ/Real-Time-Voice-Cloning",
+   "kind": "app",
+   "cats": [
+    "voz"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "O clássico da clonagem",
+   "what": "O projeto que popularizou clonar voz com 5 segundos de áudio. Os mais novos soam melhor, mas é ótimo para estudar.",
+   "lvl": "Médio",
+   "req": {
+    "v": 0,
+    "r": 4,
+    "ram": 8,
+    "gpu": "nvidia",
+    "cpu": 1
+   },
+   "models": 1,
+   "need": [
+    "git",
+    "uv"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/CorentinJ/Real-Time-Voice-Cloning",
+    "dir": "Real-Time-Voice-Cloning",
+    "all": [
+     "uv sync --extra {TORCH}"
+    ]
+   },
+   "run": "Na pasta: uv run --extra {TORCH} demo_toolbox.py",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 60223,
+    "contribuidores": 23,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-03-09",
+    "criado": "2019-05-26",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "voice-pro",
+   "name": "Voice-Pro",
+   "repo": "abus-aikorea/voice-pro",
+   "kind": "app",
+   "cats": [
+    "dub",
+    "voz",
+    "youtube"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui Rask e HeyGen Translate",
+   "what": "Estúdio de dublagem tudo em um: baixa do YouTube, separa voz e música, transcreve, traduz e dubla com voz clonada.",
+   "lvl": "Médio",
+   "req": {
+    "v": 4,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nvidia"
+   },
+   "models": 1,
+   "need": [
+    "git"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/abus-aikorea/voice-pro",
+    "dir": "voice-pro",
+    "msgWin": "Para instalar e abrir, dois cliques em start.bat na pasta voice-pro. Na primeira vez ele baixa um modelo de 9 GB.",
+    "msgMac": "Para instalar e abrir, rode bash start.sh dentro da pasta voice-pro."
+   },
+   "run": "Windows: start.bat. Mac: bash start.sh.",
+   "note": "Pede driver NVIDIA recente (570 ou mais).",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 13390,
+    "contribuidores": 3,
+    "apoio": true,
+    "licenca": "GPL-3.0",
+    "push": "2026-07-13",
+    "criado": "2024-07-29",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "open-dubbing",
+   "name": "open-dubbing",
+   "repo": "Softcatala/open-dubbing",
+   "kind": "cli",
+   "cats": [
+    "dub"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Dublagem pela linha de comando",
+   "what": "Dubla um vídeo de um idioma para outro e detecta se a voz é masculina ou feminina.",
+   "lvl": "Médio",
+   "req": {
+    "v": 0,
+    "r": 6,
+    "ram": 16,
+    "gpu": "nvidia",
+    "cpu": 1
+   },
+   "models": 1,
+   "need": [
+    "uv",
+    "ffmpeg",
+    "espeak"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "open-dubbing",
+    "pkgs": "open_dubbing"
+   },
+   "run": "Na pasta: uv run open-dubbing --input_file video.mp4 --target_language=por --hugging_face_token=SEU_TOKEN",
+   "note": "Precisa de um token grátis do Hugging Face.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 438,
+    "contribuidores": 2,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2025-07-08",
+    "criado": "2024-09-14",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "yt-auto-dub",
+   "name": "youtube-auto-dub",
+   "repo": "heyncth/youtube-auto-dub",
+   "kind": "cli",
+   "cats": [
+    "dub",
+    "youtube"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Dublagem automática do YouTube",
+   "what": "Cola o link e recebe o vídeo dublado ou legendado no idioma que quiser.",
+   "lvl": "Médio",
+   "req": {
+    "v": 0,
+    "r": 4,
+    "ram": 8,
+    "gpu": "nvidia",
+    "cpu": 1
+   },
+   "models": 1,
+   "need": [
+    "git",
+    "uv",
+    "ffmpeg"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/heyncth/youtube-auto-dub",
+    "dir": "youtube-auto-dub",
+    "venv": 1,
+    "pipLocal": 1
+   },
+   "run": "Na pasta: uv run youtube-auto-dub \"LINK\" -m dub -l pt",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 309,
+    "contribuidores": 3,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-20",
+    "criado": "2026-01-05",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "duix-avatar",
+   "name": "Duix Avatar",
+   "repo": "duixcom/Duix-Avatar",
+   "kind": "app",
+   "cats": [
+    "avatar",
+    "youtube"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui HeyGen (antigo HeyGem)",
+   "what": "Clona o seu rosto e cria um avatar que fala o texto ou o áudio que você mandar. Pesado: pede 32 GB de RAM e 100 GB livres.",
+   "lvl": "Avançado",
+   "req": {
+    "v": 12,
+    "r": 12,
+    "ram": 32,
+    "gpu": "nvidia"
+   },
+   "models": 1,
+   "os": {
+    "win": 1,
+    "mac": 0,
+    "linux": 1
+   },
+   "need": [
+    "docker"
+   ],
+   "i": {
+    "t": "open",
+    "win": "https://github.com/duixcom/Duix-Avatar#readme",
+    "mac": null,
+    "msg": "Siga o guia; ele usa o Docker Desktop e baixa as imagens do avatar."
+   },
+   "run": "Siga o README (roda pelo Docker).",
+   "deps": [],
+   "gh": {
+    "estrelas": 16176,
+    "contribuidores": 10,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-04-21",
+    "criado": "2024-12-24",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "musetalk",
+   "name": "MuseTalk",
+   "repo": "TMElyralab/MuseTalk",
+   "kind": "lib",
+   "cats": [
+    "avatar",
+    "dub"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Lip-sync em tempo real",
+   "what": "Sincroniza a boca de um vídeo com um áudio novo, em tempo real. Deixa a dublagem natural.",
+   "lvl": "Avançado",
+   "req": {
+    "v": 4,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nvidia"
+   },
+   "models": 1,
+   "os": {
+    "win": 1,
+    "mac": 0,
+    "linux": 1
+   },
+   "need": [
+    "git"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/TMElyralab/MuseTalk",
+    "dir": "MuseTalk",
+    "msg": "Continue pelo README: Python 3.10, pesos do modelo e pacotes mmcv."
+   },
+   "run": "Siga o README da pasta MuseTalk.",
+   "deps": [],
+   "gh": {
+    "estrelas": 6852,
+    "contribuidores": 22,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2025-09-26",
+    "criado": "2024-03-26",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "wan22",
+   "name": "Wan 2.2",
+   "repo": "Wan-Video/Wan2.2",
+   "kind": "lib",
+   "cats": [
+    "video"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui Runway, Kling e Sora",
+   "what": "Um dos melhores modelos abertos de vídeo: texto ou imagem viram vídeo. O jeito mais fácil de usar é dentro do ComfyUI.",
+   "lvl": "Avançado",
+   "req": {
+    "v": 12,
+    "r": 24,
+    "ram": 32,
+    "gpu": "nvidia"
+   },
+   "models": 1,
+   "os": {
+    "win": 1,
+    "mac": 0,
+    "linux": 1
+   },
+   "need": [
+    "git"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/Wan-Video/Wan2.2",
+    "dir": "Wan2.2",
+    "msg": "Mais fácil: use os modelos prontos do Wan 2.2 dentro do ComfyUI. Pelo código, siga o README."
+   },
+   "run": "No ComfyUI, procure os modelos prontos do Wan 2.2.",
+   "note": "Pelo código direto pede 24 GB de placa; dentro do ComfyUI existem versões mais leves.",
+   "deps": [],
+   "gh": {
+    "estrelas": 18307,
+    "contribuidores": 17,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-09-21",
+    "criado": "2025-07-28",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ltx2",
+   "name": "LTX-2",
+   "repo": "Lightricks/LTX-2",
+   "kind": "lib",
+   "cats": [
+    "video"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui Sora e Veo",
+   "what": "Gera vídeo com áudio a partir de texto ou imagem, com modo rápido e modo de qualidade de produção.",
+   "lvl": "Avançado",
+   "req": {
+    "v": 12,
+    "r": 24,
+    "ram": 32,
+    "gpu": "nvidia"
+   },
+   "models": 1,
+   "os": {
+    "win": 1,
+    "mac": 0,
+    "linux": 1
+   },
+   "need": [
+    "git",
+    "uv"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/Lightricks/LTX-2",
+    "dir": "LTX-2",
+    "all": [
+     "uv sync --extra natten"
+    ],
+    "msg": "Baixe os modelos LTX-2.5 do Hugging Face como o README explica."
+   },
+   "run": "Na pasta: uv run python -m ltx_pipelines.distilled (veja o README).",
+   "deps": [],
+   "gh": {
+    "estrelas": 10020,
+    "contribuidores": 8,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-10-18",
+    "criado": "2026-01-03",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "comfyui",
+   "name": "ComfyUI",
+   "repo": "Comfy-Org/ComfyUI",
+   "kind": "app",
+   "cats": [
+    "img",
+    "video"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui Midjourney e Runway",
+   "what": "A base de quase tudo em imagem e vídeo com IA. Monta fluxos com blocos e tem app para Windows e Mac.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 4,
+    "r": 12,
+    "ram": 16,
+    "gpu": "nv+apple"
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://www.comfy.org/download",
+    "mac": "https://www.comfy.org/download"
+   },
+   "run": "Abra o ComfyUI Desktop.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 144480,
+    "contribuidores": 379,
+    "apoio": false,
+    "licenca": "GPL-3.0",
+    "push": "2026-11-01",
+    "criado": "2023-01-17",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "fooocus",
+   "name": "Fooocus",
+   "repo": "lllyasviel/Fooocus",
+   "kind": "app",
+   "cats": [
+    "img"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui Midjourney",
+   "what": "O mais parecido com o Midjourney: uma caixa de texto e pronto. Está em modo de manutenção e só recebe correções.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 4,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nvidia"
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://github.com/lllyasviel/Fooocus/releases",
+    "mac": "https://github.com/lllyasviel/Fooocus#readme",
+    "msg": "Baixe o pacote .7z, extraia e abra run.bat."
+   },
+   "run": "No Windows, run.bat na pasta extraída.",
+   "note": "Precisa de uns 40 GB livres para os modelos. O oficial é só o GitHub; cuidado com sites falsos.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 53794,
+    "contribuidores": 60,
+    "apoio": false,
+    "licenca": "GPL-3.0",
+    "push": "2025-12-01",
+    "criado": "2023-08-09",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ace-step",
+   "name": "ACE-Step 1.5",
+   "repo": "ace-step/ACE-Step-1.5",
+   "kind": "app",
+   "cats": [
+    "musica",
+    "youtube"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui Suno e Udio",
+   "what": "Gera músicas completas em segundos. Funciona até com 4 a 6 GB de placa e roda em NVIDIA, AMD, Intel ou Mac.",
+   "lvl": "Médio",
+   "req": {
+    "v": 4,
+    "r": 12,
+    "ram": 16,
+    "gpu": "any",
+    "cpu": 1
+   },
+   "models": 1,
+   "need": [
+    "git",
+    "uv"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/ACE-Step/ACE-Step-1.5",
+    "dir": "ACE-Step-1.5",
+    "all": [
+     "uv sync"
+    ]
+   },
+   "run": "Na pasta: uv run acestep (abre no navegador).",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 14276,
+    "contribuidores": 99,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-11",
+    "criado": "2025-09-04",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "yue",
+   "name": "YuE 2",
+   "repo": "multimodal-art-projection/YuE",
+   "kind": "lib",
+   "cats": [
+    "musica"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Substitui Suno",
+   "what": "Transforma letra em música com vocal. Nos testes do próprio projeto, empatou com o Suno v5.5. Pede Linux e placa de 24 GB.",
+   "lvl": "Avançado",
+   "req": {
+    "v": 24,
+    "r": 24,
+    "ram": 32,
+    "gpu": "nvidia"
+   },
+   "models": 1,
+   "os": {
+    "win": 0,
+    "mac": 0,
+    "linux": 1
+   },
+   "need": [
+    "git"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/multimodal-art-projection/YuE",
+    "dir": "YuE",
+    "msg": "Siga o README: python -m pip install . e depois examples/generate.py."
+   },
+   "run": "Na pasta: python examples/generate.py --output outputs/first-song",
+   "deps": [],
+   "gh": {
+    "estrelas": 12972,
+    "contribuidores": 16,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-11-01",
+    "criado": "2025-01-23",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "threejs-game",
+   "name": "Three.js Game Skills",
+   "repo": "majidmanzarpour/threejs-game-skills",
+   "kind": "skill",
+   "cats": [
+    "jogos"
+   ],
+   "env": [
+    "chat",
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Jogos 3D no navegador",
+   "what": "Ensina o Claude a montar um jogo 3D completo em Three.js, do zero até jogável.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills add majidmanzarpour/threejs-game-skills --skill '*' -a claude-code -g -y"
+    ]
+   },
+   "run": "Peça ao Claude um jogo 3D.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 2657,
+    "contribuidores": 1,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-09-28",
+    "criado": "2026-06-14",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "roblox",
+   "name": "Roblox Game Skill",
+   "repo": "brockmartin/roblox-game-skill",
+   "kind": "skill",
+   "cats": [
+    "jogos"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Jogos de Roblox",
+   "what": "O Claude cria jogos de Roblox em Luau e monta direto no Roblox Studio.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "git"
+   ],
+   "i": {
+    "t": "skilldir",
+    "url": "https://github.com/brockmartin/roblox-game-skill",
+    "dir": "roblox-game"
+   },
+   "run": "Com o Roblox Studio e o MCP dele ligados, peça o jogo ao Claude Code.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 337,
+    "contribuidores": 1,
+    "apoio": false,
+    "licenca": null,
+    "push": "2026-03-04",
+    "criado": "2026-03-04",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "savvy-progress",
+   "name": "Savvy Progress",
+   "repo": "JohnnyVizz/claude-kit",
+   "kind": "mod",
+   "cats": [
+    "mods",
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Progresso dos subagentes",
+   "what": "Mostra uma barra de progresso acima do prompt e um painel com subagentes, modelos, tarefas, contexto, tempo e custo estimado.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add JohnnyVizz/claude-kit",
+     "claude plugin install savvy-progress@claude-kit"
+    ]
+   },
+   "run": "Dentro do Claude Code, /agents-info abre o painel.",
+   "note": "Os custos são estimativas. Precisa do Claude Code 2.1.287 ou mais novo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 326,
+    "contribuidores": 11,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-12",
+    "criado": "2026-10-04",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "claude-skins",
+   "name": "Claude Skins",
+   "repo": "hellosverre/claude-skins",
+   "kind": "mod",
+   "cats": [
+    "mods",
+    "design"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Temas para o Claude Code",
+   "what": "Muda a cara do Claude Code com temas de cores, ícones nas ferramentas e cartões bonitos para tabelas, código e edições.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add hellosverre/claude-skins",
+     "claude plugin install skins@hellosverre-mods"
+    ]
+   },
+   "run": "Dentro do Claude Code, /skin escolhe o tema e /skin off volta ao padrão.",
+   "note": "Precisa do Claude Code 2.1.287 ou mais novo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 253,
+    "contribuidores": 13,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2026-10-02",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "you-should-know",
+   "name": "You Should Know",
+   "repo": "anthropics/claude-code",
+   "kind": "mod",
+   "official": 1,
+   "cats": [
+    "mods",
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Já vem no Claude Code",
+   "what": "Um agente auxiliar acompanha as tarefas longas e mostra notas acima do prompt sobre detalhes que você ou o Claude deixaram passar.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "info",
+    "msg": "Já vem no Claude Code, desligado. Para ligar, digite dentro do Claude Code: /plugin enable cc-plugin-you-should-know@builtin"
+   },
+   "run": "Ligue uma vez e ele aparece sozinho nas tarefas longas.",
+   "note": "Precisa de sessão direta com a Anthropic e telemetria ligada. A análise pode gastar um pouco mais do seu uso.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 154168,
+    "contribuidores": 68,
+    "apoio": false,
+    "licenca": null,
+    "push": "2026-11-01",
+    "criado": "2025-02-22",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "filetree",
+   "name": "File Tree",
+   "repo": "data-goblin/claude-code-filetree",
+   "kind": "mod",
+   "cats": [
+    "mods",
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Arquivos mudando ao vivo",
+   "what": "Painel com a árvore de arquivos que acende o que o Claude lê, escreve e commita, com o estado de cada arquivo no Git.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add data-goblin/claude-code-filetree",
+     "claude plugin install filetree@claude-code-filetree"
+    ]
+   },
+   "run": "Use /tui fullscreen com a janela larga, de 110 colunas ou mais. /filetree e uma pasta fixa outra pasta.",
+   "note": "Testado no Windows, Mac e Linux. Sessões WSL dentro do Claude Desktop não carregam mods. Precisa do Claude Code 2.1.287 ou mais novo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 345,
+    "contribuidores": 18,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2026-10-02",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "cache-tax",
+   "name": "Cache Tax",
+   "repo": "karanb192/cache-tax",
+   "kind": "mod",
+   "cats": [
+    "mods",
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Custo do cache à vista",
+   "what": "Avisa quanto vai custar regravar o contexto quando o cache expira e mantém o cache aquecido durante as pausas.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add karanb192/claude-code-mods",
+     "claude plugin install cache-tax@claude-code-mods"
+    ]
+   },
+   "run": "/cache-tax mostra a estimativa. Antes de uma pausa, /keepwarm 90m. Para parar, /keepwarm off.",
+   "note": "Manter o cache aquecido gasta tokens. Os valores são equivalentes de API, não cobranças extras da assinatura.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 332,
+    "contribuidores": 2,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-22",
+    "criado": "2026-09-18",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "blast-radius",
+   "name": "Blast Radius e Replay Theater",
+   "repo": "anthropics/claude-code-playground",
+   "kind": "mod",
+   "official": 1,
+   "cats": [
+    "mods",
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Mods de exemplo da Anthropic",
+   "what": "O Blast Radius segura comandos arriscados, como rm -rf, git reset --hard e force push, e mostra o que seria afetado antes de você confirmar. O Replay Theater deixa rever, uma a uma, as edições do último turno.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "git",
+    "claude"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/anthropics/claude-code-playground",
+    "dir": "claude-code-playground",
+    "all": [
+     "claude plugin marketplace add ./claude-code/mods",
+     "claude plugin install blast-radius@claude-code-playground-mods --scope user",
+     "claude plugin install replay-theater@claude-code-playground-mods --scope user"
+    ]
+   },
+   "run": "Depois de uma tarefa que edite arquivos, clique em Replay ou use /replay. O Blast Radius age sozinho.",
+   "note": "São exemplos: o Blast Radius cobre padrões específicos do Bash e não protege o PowerShell. Não substitui backup nem Git. Precisa do Claude Code 2.1.287 ou mais novo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 330,
+    "contribuidores": 2,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-14",
+    "criado": "2026-09-25",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "reflect",
+   "name": "Reflect",
+   "repo": "BayramAnnakov/claude-reflect",
+   "kind": "mod",
+   "cats": [
+    "mods",
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Aprende com suas correções",
+   "what": "Percebe quando você corrige o Claude ou repete uma preferência e sugere salvar isso como regra no CLAUDE.md, do projeto ou seu.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add bayramannakov/claude-reflect",
+     "claude plugin install reflect-mod@claude-reflect-marketplace"
+    ]
+   },
+   "run": "Revise a regra sugerida e clique em Save. /reflect-queue mostra a fila e /reflect-pause pausa.",
+   "note": "Cada prompt analisado pode gerar uma chamada extra de modelo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 1915,
+    "contribuidores": 8,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-03",
+    "criado": "2026-01-03",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "terminal-browser",
+   "name": "Terminal Browser",
+   "repo": "zenbu-labs/terminal-browser",
+   "kind": "mod",
+   "cats": [
+    "mods",
+    "sites"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Navegador dentro do terminal",
+   "what": "Abre um navegador de verdade num painel do terminal, ao lado da conversa, para ver páginas e o app que o Claude está criando.",
+   "lvl": "Avançado",
+   "req": {},
+   "ctx": 0,
+   "os": {
+    "win": 0,
+    "mac": 1,
+    "linux": 1
+   },
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "curl -fsSL https://terminal-browser.sh/install | bash",
+     "claude plugin marketplace add zenbu-labs/terminal-browser",
+     "claude plugin install terminal-browser@terminal-browser"
+    ]
+   },
+   "run": "Dentro do Claude Code, /browser abre o painel.",
+   "note": "Experimental. Precisa de um terminal com o protocolo gráfico do Kitty. No Windows, só pelo WSL.",
+   "deps": [],
+   "gh": {
+    "estrelas": 4380,
+    "contribuidores": 8,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2026-07-06",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "claude-code",
+   "name": "Claude Code",
+   "repo": "anthropics/claude-code",
+   "kind": "cli",
+   "official": 1,
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "O agente de código da Anthropic",
+   "what": "A base de quase tudo aqui: o Claude trabalhando no seu computador, lendo e editando arquivos e rodando comandos. Precisa de uma assinatura do Claude ou de chave de API.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "git"
+   ],
+   "i": {
+    "t": "one",
+    "win": "irm https://claude.ai/install.ps1 | iex",
+    "mac": "curl -fsSL https://claude.ai/install.sh | bash"
+   },
+   "run": "No terminal, entre na pasta do projeto e digite claude.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 154168,
+    "contribuidores": 68,
+    "apoio": false,
+    "licenca": null,
+    "push": "2026-11-01",
+    "criado": "2025-02-22",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "superpowers",
+   "name": "Superpowers",
+   "repo": "obra/superpowers",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Método de engenheiro sênior",
+   "what": "Ensina o Claude Code a trabalhar com método: brainstorm, plano, testes antes do código e execução em etapas com subagentes. Um dos plugins mais usados do mundo.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin install superpowers@claude-plugins-official"
+    ]
+   },
+   "run": "Peça a tarefa normalmente. Ele puxa sozinho as skills certas, como brainstorm, plano e testes.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 310607,
+    "contribuidores": 44,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-29",
+    "criado": "2025-10-09",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "claude-mem",
+   "name": "claude-mem",
+   "repo": "thedotmack/claude-mem",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Memória entre sessões",
+   "what": "Grava o que o Claude fez em cada sessão, resume e devolve o contexto certo na próxima conversa, sem você repetir tudo.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add thedotmack/claude-mem",
+     "claude plugin install claude-mem@thedotmack"
+    ]
+   },
+   "run": "Funciona sozinho: abra uma nova sessão e ele traz o que importa.",
+   "note": "Guarda a memória no seu PC.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 109152,
+    "contribuidores": 319,
+    "apoio": true,
+    "licenca": "Apache-2.0",
+    "push": "2026-11-01",
+    "criado": "2025-08-31",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "spec-kit",
+   "name": "Spec Kit",
+   "repo": "github/spec-kit",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Do GitHub: especificação antes do código",
+   "what": "Desenvolvimento guiado por especificação: você descreve o que quer, ele gera spec, plano e tarefas, e o Claude implementa por etapas.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "uv",
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "uv tool install specify-cli"
+    ]
+   },
+   "run": "No terminal, rode specify init e o nome do projeto, e escolha o Claude Code. Depois use /speckit-specify, /speckit-plan e /speckit-implement.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 144986,
+    "contribuidores": 338,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-30",
+    "criado": "2025-08-21",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "context7",
+   "name": "Context7",
+   "repo": "upstash/context7",
+   "kind": "mcp",
+   "cats": [
+    "codigo",
+    "sites"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Documentação sempre atual",
+   "what": "Entrega ao Claude a documentação atualizada de milhares de bibliotecas, para ele não usar funções que já mudaram.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node",
+    "claude"
+   ],
+   "i": {
+    "t": "info",
+    "msg": "No terminal, rode npx ctx7 setup e escolha o Claude Code."
+   },
+   "run": "Peça para usar o Context7 quando falar de uma biblioteca.",
+   "note": "A configuração pede login ou uma chave do Context7.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 64048,
+    "contribuidores": 150,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2025-03-26",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "chrome-devtools",
+   "name": "Chrome DevTools MCP",
+   "repo": "ChromeDevTools/chrome-devtools-mcp",
+   "kind": "mcp",
+   "cats": [
+    "sites",
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Do time do Chrome",
+   "what": "O Claude abre e inspeciona um Chrome de verdade: navega, lê o console e a rede, mede o desempenho e confere o que construiu.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add ChromeDevTools/chrome-devtools-mcp",
+     "claude plugin install chrome-devtools-mcp@chrome-devtools-plugins"
+    ]
+   },
+   "run": "Peça para abrir o seu site e procurar erros ou lentidão.",
+   "note": "Precisa do Google Chrome instalado.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 54622,
+    "contribuidores": 163,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-11-01",
+    "criado": "2025-09-11",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "playwright-mcp",
+   "name": "Playwright MCP",
+   "repo": "microsoft/playwright-mcp",
+   "kind": "mcp",
+   "cats": [
+    "sites",
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Da Microsoft: testes no navegador",
+   "what": "O Claude navega, clica e preenche formulários para testar o seu site como um usuário faria.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user playwright -- npx @playwright/mcp@latest"
+    ]
+   },
+   "run": "Peça para testar um fluxo do seu site, como cadastro ou compra.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 38950,
+    "contribuidores": 68,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-31",
+    "criado": "2025-03-21",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "claude-hud",
+   "name": "Claude HUD",
+   "repo": "jarrodwatts/claude-hud",
+   "kind": "plugin",
+   "cats": [
+    "mods",
+    "pixel"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "HUD de jogo no terminal",
+   "what": "Mostra embaixo do prompt o contexto usado, os limites de uso, as ferramentas rodando, os agentes ativos e o progresso das tarefas, como o HUD de um jogo.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add jarrodwatts/claude-hud",
+     "claude plugin install claude-hud@claude-hud"
+    ]
+   },
+   "run": "Dentro do Claude Code, rode /claude-hud:setup uma vez.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 29077,
+    "contribuidores": 142,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2026-01-02",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ccstatusline",
+   "name": "ccstatusline",
+   "repo": "sirmalloc/ccstatusline",
+   "kind": "cli",
+   "cats": [
+    "mods"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Monte sua barra de status",
+   "what": "Personalize a barra de status do Claude Code com modelo, branch, tokens, custo e outros itens, com cores e temas.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "info",
+    "msg": "No terminal, rode npx -y ccstatusline@latest e monte a barra no menu."
+   },
+   "run": "No terminal: npx -y ccstatusline@latest",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 13489,
+    "contribuidores": 126,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-31",
+    "criado": "2025-08-08",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ccusage",
+   "name": "ccusage",
+   "repo": "ccusage/ccusage",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Quanto você usou",
+   "what": "Relatórios do seu uso do Claude Code por dia, mês e sessão, com o custo estimado em dólar.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "info",
+    "msg": "No terminal: npx ccusage@latest"
+   },
+   "run": "No terminal: npx ccusage@latest",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 19288,
+    "contribuidores": 79,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-11-01",
+    "criado": "2025-05-29",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "bmad",
+   "name": "BMAD Method",
+   "repo": "bmad-code-org/BMAD-METHOD",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Time ágil de agentes",
+   "what": "Agentes com papéis de um time ágil, como analista, gerente de produto, arquiteto, dev e QA, levando a ideia do briefing até o código.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add bmad-code-org/bmad-plugins",
+     "claude plugin install bmad-method@bmad"
+    ]
+   },
+   "run": "Peça bmad status para ver o próximo passo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 54863,
+    "contribuidores": 165,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-11-01",
+    "criado": "2025-04-13",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "omc",
+   "name": "oh-my-claudecode",
+   "repo": "Yeachan-Heo/oh-my-claudecode",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Vários agentes em paralelo",
+   "what": "Orquestra vários agentes no Claude Code, com modos prontos como o autopilot, que leva uma tarefa grande do começo ao fim.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add Yeachan-Heo/oh-my-claudecode",
+     "claude plugin install oh-my-claudecode@omc"
+    ]
+   },
+   "run": "Dentro do Claude Code: /autopilot e a tarefa.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 40493,
+    "contribuidores": 194,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2026-01-09",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ccr",
+   "name": "Claude Code Router",
+   "repo": "musistudio/claude-code-router",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Outros modelos no Claude Code",
+   "what": "Usa o Claude Code com outros provedores e modelos, como DeepSeek, Gemini, OpenRouter e modelos locais, e escolhe o modelo por tipo de tarefa.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npm install -g @musistudio/claude-code-router"
+    ]
+   },
+   "run": "No terminal: ccr ui. Depois abra http://127.0.0.1:3458 e configure os provedores.",
+   "note": "Também tem app de desktop na página de lançamentos do projeto.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 37943,
+    "contribuidores": 75,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-10",
+    "criado": "2025-02-25",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "task-master",
+   "name": "Task Master",
+   "repo": "eyaltoledano/claude-task-master",
+   "kind": "mcp",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "De documento para tarefas",
+   "what": "Transforma o documento do produto numa lista de tarefas com dependências e guia o Claude uma tarefa por vez.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user task-master-ai -- npx -y task-master-ai@latest"
+    ]
+   },
+   "run": "Peça: inicialize o Task Master e leia o meu PRD.",
+   "note": "Na primeira vez, configure quais modelos ele usa.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 28288,
+    "contribuidores": 57,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-04-28",
+    "criado": "2025-03-04",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "superclaude",
+   "name": "SuperClaude",
+   "repo": "SuperClaude-Org/SuperClaude_Framework",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Comandos, modos e personas",
+   "what": "Pacote de comandos, modos e personas que deixa o Claude Code mais estruturado para planejar, revisar, pesquisar e documentar.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "uv",
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "uv tool install superclaude",
+     "superclaude install"
+    ]
+   },
+   "run": "Dentro do Claude Code, os comandos começam com /sc:, como /sc:brainstorm e /sc:research.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 23922,
+    "contribuidores": 50,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-09-27",
+    "criado": "2025-06-22",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "cloudcli",
+   "name": "CloudCLI",
+   "repo": "siteboon/claudecodeui",
+   "kind": "app",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Claude Code no navegador e no celular",
+   "what": "Interface web para usar o Claude Code pelo navegador ou pelo celular, com chat, arquivos, Git e terminal.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "node",
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npm install -g @cloudcli-ai/cloudcli"
+    ]
+   },
+   "run": "No terminal: cloudcli. Depois abra o endereço que ele mostrar.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 14379,
+    "contribuidores": 135,
+    "apoio": false,
+    "licenca": "AGPL-3.0",
+    "push": "2026-10-31",
+    "criado": "2025-06-25",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "claude-squad",
+   "name": "Claude Squad",
+   "repo": "smtg-ai/claude-squad",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Vários Claude ao mesmo tempo",
+   "what": "Gerencia vários Claude Code ao mesmo tempo, cada um na sua cópia do projeto, numa tela só do terminal.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 0,
+   "os": {
+    "win": 0,
+    "mac": 1,
+    "linux": 1
+   },
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "one",
+    "win": "",
+    "mac": "brew install claude-squad"
+   },
+   "run": "No terminal: cs",
+   "note": "Usa o tmux. No Windows, só pelo WSL.",
+   "deps": [],
+   "gh": {
+    "estrelas": 8714,
+    "contribuidores": 21,
+    "apoio": false,
+    "licenca": "AGPL-3.0",
+    "push": "2026-08-20",
+    "criado": "2025-03-09",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "aoe",
+   "name": "Agent of Empires",
+   "repo": "agent-of-empires/agent-of-empires",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Central de agentes, até no celular",
+   "what": "Gerencia vários agentes, como o Claude Code, em sessões que não caem, com painel no terminal, painel web e acesso pelo celular.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 0,
+   "os": {
+    "win": 0,
+    "mac": 1,
+    "linux": 1
+   },
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "one",
+    "win": "",
+    "mac": "brew install aoe"
+   },
+   "run": "No terminal: aoe abre o painel e aoe serve abre a versão web.",
+   "note": "Usa o tmux. No Windows, só pelo WSL.",
+   "deps": [],
+   "gh": {
+    "estrelas": 3401,
+    "contribuidores": 132,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2026-01-09",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "voltagent",
+   "name": "VoltAgent Subagents",
+   "repo": "VoltAgent/awesome-claude-code-subagents",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Subagentes especialistas",
+   "what": "Coleção enorme de subagentes especialistas, de front-end a segurança e dados, organizada em pacotes para instalar só o que precisa.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add VoltAgent/awesome-claude-code-subagents",
+     "claude plugin install voltagent-core-dev@voltagent-subagents"
+    ]
+   },
+   "run": "Os agentes entram quando a tarefa pede. Outros pacotes: voltagent-lang, voltagent-infra e voltagent-qa-sec.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 26255,
+    "contribuidores": 51,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-30",
+    "criado": "2025-07-30",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "magic-21st",
+   "name": "21st Magic",
+   "repo": "21st-dev/magic-mcp",
+   "kind": "mcp",
+   "cats": [
+    "design",
+    "sites"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Componentes bonitos sob medida",
+   "what": "Gera componentes de interface modernos a partir de uma descrição, com base na biblioteca da 21st.dev.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add 21st-dev/magic-mcp",
+     "claude plugin install 21st@21st-dev"
+    ]
+   },
+   "run": "Peça o componente descrevendo o visual que quer.",
+   "note": "Precisa de uma chave da 21st.dev, configurada como API_KEY_21ST.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 6336,
+    "contribuidores": 8,
+    "apoio": false,
+    "licenca": "ISC",
+    "push": "2026-09-09",
+    "criado": "2025-02-19",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "supabase-mcp",
+   "name": "Supabase MCP",
+   "repo": "supabase/mcp",
+   "kind": "mcp",
+   "cats": [
+    "sites",
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial do Supabase",
+   "what": "Liga o Claude ao seu Supabase: cria tabelas, roda SQL, gerencia o banco e lê os logs do projeto.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user --transport http supabase https://mcp.supabase.com/mcp"
+    ]
+   },
+   "run": "Dentro do Claude Code, use /mcp e faça login na sua conta Supabase.",
+   "note": "Prefira usar num projeto de desenvolvimento, não no banco de produção.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 2990,
+    "contribuidores": 31,
+    "apoio": true,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-31",
+    "criado": "2024-12-20",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ruflo",
+   "name": "Ruflo",
+   "repo": "ruvnet/ruflo",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "O antigo Claude Flow",
+   "what": "Enxames de agentes que se coordenam, com memória compartilhada, painel de controle e dezenas de plugins para o Claude Code.",
+   "lvl": "Avançado",
+   "req": {},
+   "ctx": 3,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add ruvnet/ruflo",
+     "claude plugin install ruflo-core@ruflo"
+    ]
+   },
+   "run": "Siga o guia do Ruflo para ligar o painel e os enxames.",
+   "note": "Os mods dele rodam com as permissões da sua conta. Revise antes de instalar.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 80535,
+    "contribuidores": 89,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2025-06-02",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "skills-cli",
+   "name": "skills (Vercel)",
+   "repo": "vercel-labs/skills",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Instalador universal de skills",
+   "what": "O instalador de skills da Vercel, com o diretório skills.sh. Instala skills de qualquer repositório no Claude Code e em outros agentes.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "info",
+    "msg": "No terminal: npx skills add dono/repositorio"
+   },
+   "run": "Procure skills em skills.sh e instale com npx skills add.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 37605,
+    "contribuidores": 164,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-30",
+    "criado": "2026-01-14",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "game-studios",
+   "name": "Claude Code Game Studios",
+   "repo": "Donchitos/Claude-Code-Game-Studios",
+   "kind": "skill",
+   "cats": [
+    "jogos"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Estúdio de games com 49 agentes",
+   "what": "Transforma o Claude Code num estúdio de games, com 49 agentes, como diretor, designer, programador e QA, e 72 skills de fluxo de trabalho.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "git",
+    "claude"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+    "dir": "game-studio"
+   },
+   "run": "Abra a pasta SpecialistAgent/game-studio no Claude Code e diga que jogo quer fazer.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 32187,
+    "contribuidores": 1,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-19",
+    "criado": "2026-02-12",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "universal-modder",
+   "name": "Universal Modder",
+   "repo": "rehan-remade/universal-modder",
+   "kind": "plugin",
+   "cats": [
+    "jogos"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Mods para quase qualquer jogo",
+   "what": "Aponte o Claude para um jogo e ele cria mods, com skills, ferramentas e um conector de geração de imagens para texturas e itens.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add rehan-remade/universal-modder",
+     "claude plugin install universal-modder@universal-modder"
+    ]
+   },
+   "run": "Abra a pasta do jogo no Claude Code e descreva o mod.",
+   "note": "A geração de imagens usa a fal.ai, que é paga por uso. Respeite os termos de cada jogo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 9319,
+    "contribuidores": 157,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2026-09-30",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "gamedev-skills",
+   "name": "Gamedev Agent Skills",
+   "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+   "kind": "skill",
+   "cats": [
+    "jogos"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "77 skills de jogos",
+   "what": "77 skills de desenvolvimento de jogos para Godot, Unity, Unreal, Phaser, PixiJS, three.js e outros motores.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills",
+     "claude plugin install gamedev@awesome-gamedev-agent-skills",
+     "claude plugin install router@awesome-gamedev-agent-skills"
+    ]
+   },
+   "run": "Peça o jogo dizendo o motor. Para um motor específico, instale também godot, unity ou unreal do mesmo pacote.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 6452,
+    "contribuidores": 13,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-28",
+    "criado": "2026-06-24",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "pixel-agents",
+   "name": "Pixel Agents",
+   "repo": "pixel-agents-hq/pixel-agents",
+   "kind": "app",
+   "cats": [
+    "pixel",
+    "mods"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Seus agentes num escritório pixel art",
+   "what": "Cada terminal do Claude Code vira um personagem num escritório em pixel art: anda até a mesa, digita quando edita, lê quando pesquisa e mostra um balão quando precisa de você.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npm install --global pixel-agents"
+    ]
+   },
+   "run": "No terminal: pixel-agents, que abre o escritório no navegador. Também existe como extensão do VS Code.",
+   "note": "Tem um editor para montar o seu escritório, com piso, paredes e móveis.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 10010,
+    "contribuidores": 20,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-26",
+    "criado": "2026-02-08",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "clawd-on-desk",
+   "name": "Clawd on Desk",
+   "repo": "rullerzhou-afk/clawd-on-desk",
+   "kind": "app",
+   "cats": [
+    "pixel",
+    "mods"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Bichinho que reage aos agentes",
+   "what": "Um bichinho em pixel art na área de trabalho que reage ao Claude Code em tempo real: pensa, digita, dorme e pede permissão num balão, com painel de todas as sessões.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "i": {
+    "t": "open",
+    "win": "https://github.com/rullerzhou-afk/clawd-on-desk/releases/latest",
+    "mac": "https://github.com/rullerzhou-afk/clawd-on-desk/releases/latest",
+    "msg": "Baixe o instalador da versão mais nova."
+   },
+   "run": "Abra o Clawd: ele se liga ao Claude Code na primeira vez.",
+   "note": "Dá para aprovar ou negar pedidos de permissão direto no balão.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 6615,
+    "contribuidores": 149,
+    "apoio": false,
+    "licenca": "AGPL-3.0",
+    "push": "2026-11-01",
+    "criado": "2026-03-18",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "claude-office",
+   "name": "Claude Office",
+   "repo": "paulrobello/claude-office",
+   "kind": "app",
+   "cats": [
+    "pixel"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Escritório com chefe e funcionários",
+   "what": "Simulação de escritório em pixel art: o chefe é o agente principal, que distribui o trabalho, e os subagentes viram funcionários nas mesas, em tempo real.",
+   "lvl": "Avançado",
+   "req": {},
+   "ctx": 0,
+   "need": [
+    "git",
+    "docker"
+   ],
+   "i": {
+    "t": "open",
+    "win": "https://github.com/paulrobello/claude-office#quick-start",
+    "mac": "https://github.com/paulrobello/claude-office#quick-start",
+    "msg": "Siga o inicio rapido do README. Da para rodar com Docker."
+   },
+   "run": "Depois de subir com o Docker, abra http://localhost:8050",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 595,
+    "contribuidores": 16,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-16",
+    "criado": "2026-01-22",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "agent-office",
+   "name": "Agent Office",
+   "repo": "W17ant/Claude-Office",
+   "kind": "app",
+   "cats": [
+    "pixel"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Escritório isométrico",
+   "what": "Escritório isométrico em pixel art que mostra cada agente, ferramenta e pedido de permissão em tempo real, com app de desktop e mini widget.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "i": {
+    "t": "open",
+    "win": "https://github.com/W17ant/Claude-Office/releases/latest",
+    "mac": "https://github.com/W17ant/Claude-Office/releases/latest",
+    "msg": "Baixe o instalador da versao mais nova."
+   },
+   "run": "Abra o app e siga a configuração inicial.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 313,
+    "contribuidores": 4,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-16",
+    "criado": "2026-03-17",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ai-town",
+   "name": "AI Town",
+   "repo": "a16z-infra/ai-town",
+   "kind": "app",
+   "cats": [
+    "pixel",
+    "jogos"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Cidade com moradores de IA",
+   "what": "Uma cidadezinha virtual onde personagens de IA vivem, conversam e se lembram uns dos outros. É um kit para criar a sua versão.",
+   "lvl": "Avançado",
+   "req": {},
+   "need": [
+    "git",
+    "docker"
+   ],
+   "i": {
+    "t": "open",
+    "win": "https://github.com/a16z-infra/ai-town#readme",
+    "mac": "https://github.com/a16z-infra/ai-town#readme",
+    "msg": "Siga o README. Da para rodar de graca com Docker e Ollama."
+   },
+   "run": "Siga o README do projeto.",
+   "note": "Pode usar o Ollama para rodar sem pagar API.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 10734,
+    "contribuidores": 41,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-08-26",
+    "criado": "2023-07-16",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama",
+   "repo": "ollama/ollama",
+   "kind": "app",
+   "cats": [
+    "local"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "IA no seu PC, de graça",
+   "what": "Roda modelos de IA abertos, como Llama, Qwen, Gemma e DeepSeek, no seu computador, sem pagar e sem mandar dados para fora.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 0,
+    "r": 8,
+    "ram": 16,
+    "gpu": "any",
+    "cpu": 1
+   },
+   "models": 1,
+   "i": {
+    "t": "one",
+    "win": "irm https://ollama.com/install.ps1 | iex",
+    "mac": "curl -fsSL https://ollama.com/install.sh | sh"
+   },
+   "run": "No terminal: ollama run llama3.2",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 185591,
+    "contribuidores": 629,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-31",
+    "criado": "2023-06-26",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "open-webui",
+   "name": "Open WebUI",
+   "repo": "open-webui/open-webui",
+   "kind": "app",
+   "cats": [
+    "local"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Um ChatGPT seu, no PC",
+   "what": "Interface de chat completa no navegador para modelos locais do Ollama ou para APIs, com documentos, busca na web e várias contas.",
+   "lvl": "Médio",
+   "req": {},
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "open-webui",
+    "pkgs": "open-webui"
+   },
+   "run": "Na pasta SpecialistAgent/open-webui: uv run open-webui serve. Depois abra http://localhost:8080",
+   "note": "Combina com o Ollama para rodar tudo de graça. A licença não permite tirar a marca Open WebUI, salvo exceções.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 157480,
+    "contribuidores": 911,
+    "apoio": true,
+    "licenca": "NOASSERTION",
+    "push": "2026-11-01",
+    "criado": "2023-10-06",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "anythingllm",
+   "name": "AnythingLLM",
+   "repo": "Mintplex-Labs/anything-llm",
+   "kind": "app",
+   "cats": [
+    "local",
+    "docs"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Converse com seus documentos",
+   "what": "App de desktop para conversar com PDFs, sites e planilhas usando IA local ou na nuvem, sem configurar servidor.",
+   "lvl": "Fácil",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://anythingllm.com/download",
+    "mac": "https://anythingllm.com/download"
+   },
+   "run": "Abra o AnythingLLM pelo menu de aplicativos.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 67829,
+    "contribuidores": 293,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-30",
+    "criado": "2023-06-04",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "llama-cpp",
+   "name": "llama.cpp",
+   "repo": "ggml-org/llama.cpp",
+   "kind": "cli",
+   "cats": [
+    "local"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "O motor da IA local",
+   "what": "O motor por trás de muitos apps de IA local. Roda modelos GGUF direto, rápido até no processador, com servidor web próprio.",
+   "lvl": "Avançado",
+   "req": {
+    "v": 0,
+    "r": 8,
+    "ram": 16,
+    "gpu": "any",
+    "cpu": 1,
+    "cpuFast": 1
+   },
+   "models": 1,
+   "i": {
+    "t": "one",
+    "win": "irm https://llama.app/install.ps1 | iex",
+    "mac": "curl -LsSf https://llama.app/install.sh | sh"
+   },
+   "run": "Rode o llama-server com um modelo GGUF e abra o endereço que ele mostrar.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 133081,
+    "contribuidores": 2106,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2023-03-10",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "n8n",
+   "name": "n8n",
+   "repo": "n8n-io/n8n",
+   "kind": "app",
+   "cats": [
+    "auto"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Automação visual com IA",
+   "what": "Liga apps, APIs e IA em fluxos de arrastar e soltar, como um Zapier que roda no seu PC, com centenas de integrações.",
+   "lvl": "Médio",
+   "req": {},
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npm install -g n8n"
+    ]
+   },
+   "run": "No terminal: n8n start. Depois abra http://localhost:5678",
+   "note": "Licença fair-code: uso livre, com limites para revender como serviço.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 209298,
+    "contribuidores": 838,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-11-01",
+    "criado": "2019-06-22",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "dify",
+   "name": "Dify",
+   "repo": "langgenius/dify",
+   "kind": "app",
+   "cats": [
+    "auto",
+    "local"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Monte apps e agentes de IA",
+   "what": "Plataforma visual para criar chatbots, agentes e fluxos de IA com os seus documentos, sem programar do zero.",
+   "lvl": "Avançado",
+   "req": {},
+   "need": [
+    "git",
+    "docker"
+   ],
+   "i": {
+    "t": "open",
+    "win": "https://github.com/langgenius/dify#quick-start",
+    "mac": "https://github.com/langgenius/dify#quick-start",
+    "msg": "Precisa do Docker. Siga o inicio rapido do README."
+   },
+   "run": "Depois de subir com o Docker, abra http://localhost/install",
+   "note": "Licença própria baseada na Apache 2.0, com condições para quem oferece como serviço a várias empresas.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 160171,
+    "contribuidores": 1556,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-11-01",
+    "criado": "2023-04-12",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "openhands",
+   "name": "OpenHands",
+   "repo": "OpenHands/OpenHands",
+   "kind": "app",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Agente de código aberto",
+   "what": "Agente de programação open source que escreve código, roda comandos e navega na web, com interface própria e vários modelos.",
+   "lvl": "Médio",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://openhands.dev",
+    "mac": "https://openhands.dev",
+    "msg": "Escolha na pagina como rodar: app local ou nuvem."
+   },
+   "run": "Siga a página do OpenHands.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 92441,
+    "contribuidores": 595,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2024-03-13",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "yt-dlp",
+   "name": "yt-dlp",
+   "repo": "yt-dlp/yt-dlp",
+   "kind": "cli",
+   "cats": [
+    "video",
+    "youtube"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Baixa vídeo e áudio",
+   "what": "Baixa vídeos e áudios do YouTube e de milhares de sites. É a base de muitos apps de dublagem, cortes e legendas.",
+   "lvl": "Fácil",
+   "req": {},
+   "need": [
+    "ffmpeg"
+   ],
+   "i": {
+    "t": "one",
+    "win": "winget install -e --id yt-dlp.yt-dlp --accept-source-agreements --accept-package-agreements",
+    "mac": "brew install yt-dlp"
+   },
+   "run": "No terminal: yt-dlp e o link do vídeo.",
+   "note": "Baixe só o que você tem direito de usar.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 204495,
+    "contribuidores": 1740,
+    "apoio": true,
+    "licenca": "Unlicense",
+    "push": "2026-10-29",
+    "criado": "2020-10-26",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "whisper",
+   "name": "Whisper",
+   "repo": "openai/whisper",
+   "kind": "lib",
+   "cats": [
+    "legenda"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Transcrição da OpenAI",
+   "what": "Transcreve áudio e vídeo em texto, inclusive em português, e gera legendas prontas. Roda no seu PC.",
+   "lvl": "Médio",
+   "req": {
+    "v": 0,
+    "r": 6,
+    "ram": 8,
+    "gpu": "nvidia",
+    "cpu": 1
+   },
+   "models": 1,
+   "need": [
+    "uv",
+    "ffmpeg"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "whisper",
+    "pkgs": "openai-whisper"
+   },
+   "run": "Na pasta SpecialistAgent/whisper: uv run whisper audio.mp3 --language Portuguese --model turbo",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 111730,
+    "contribuidores": 83,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-08-31",
+    "criado": "2022-09-16",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "buzz",
+   "name": "Buzz",
+   "repo": "chidiwilliams/buzz",
+   "kind": "app",
+   "cats": [
+    "legenda"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Transcrição sem terminal",
+   "what": "App simples para transcrever e traduzir áudio e vídeo no PC, com o Whisper por trás e exportação de legendas.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 0,
+    "r": 4,
+    "ram": 8,
+    "gpu": "any",
+    "cpu": 1,
+    "cpuFast": 1
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://chidiwilliams.github.io/buzz",
+    "mac": "https://chidiwilliams.github.io/buzz"
+   },
+   "run": "Abra o Buzz e escolha o arquivo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 22342,
+    "contribuidores": 49,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2022-09-24",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "rembg",
+   "name": "rembg",
+   "repo": "danielgatis/rembg",
+   "kind": "lib",
+   "cats": [
+    "img"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Tira o fundo das imagens",
+   "what": "Remove o fundo de imagens com um comando, uma por vez ou em lote, sem site e sem marca d'água.",
+   "lvl": "Médio",
+   "req": {},
+   "models": 1,
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "rembg",
+    "pkgs": "\"rembg[cpu,cli]\""
+   },
+   "run": "Na pasta SpecialistAgent/rembg: uv run rembg i entrada.png saida.png",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 25283,
+    "contribuidores": 90,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-21",
+    "criado": "2020-08-10",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "upscayl",
+   "name": "Upscayl",
+   "repo": "upscayl/upscayl",
+   "kind": "app",
+   "cats": [
+    "img"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Aumenta a resolução",
+   "what": "Aumenta a resolução de fotos e imagens com IA, num app bonito e fácil para Windows, Mac e Linux.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 2,
+    "r": 4,
+    "ram": 8,
+    "gpu": "any",
+    "cpu": 1
+   },
+   "i": {
+    "t": "open",
+    "win": "https://upscayl.org",
+    "mac": "https://upscayl.org"
+   },
+   "run": "Abra o Upscayl e escolha a imagem.",
+   "note": "Precisa de placa de vídeo compatível com Vulkan.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 51580,
+    "contribuidores": 52,
+    "apoio": true,
+    "licenca": "AGPL-3.0",
+    "push": "2026-10-05",
+    "criado": "2022-07-30",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "stability-matrix",
+   "name": "Stability Matrix",
+   "repo": "LykosAI/StabilityMatrix",
+   "kind": "app",
+   "cats": [
+    "img",
+    "video"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Central de apps de imagem",
+   "what": "Instala e gerencia com um clique ComfyUI, Automatic1111, Forge, Fooocus, InvokeAI e outros, compartilhando os mesmos modelos entre eles.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 4,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nv+apple"
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://lykos.ai",
+    "mac": "https://lykos.ai"
+   },
+   "run": "Abra o Stability Matrix e escolha o que instalar.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 8974,
+    "contribuidores": 34,
+    "apoio": true,
+    "licenca": "AGPL-3.0",
+    "push": "2026-10-21",
+    "criado": "2023-06-13",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "invokeai",
+   "name": "InvokeAI",
+   "repo": "invoke-ai/InvokeAI",
+   "kind": "app",
+   "cats": [
+    "img"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Estúdio de imagem profissional",
+   "what": "Estúdio de imagem com IA, com canvas infinito, camadas, inpainting e fluxos de nós, e instalador próprio.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 4,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nv+apple"
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://invoke-ai.github.io/InvokeAI/",
+    "mac": "https://invoke-ai.github.io/InvokeAI/"
+   },
+   "run": "Abra o Invoke pelo instalador e baixe um modelo inicial.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 28953,
+    "contribuidores": 442,
+    "apoio": true,
+    "licenca": "Apache-2.0",
+    "push": "2026-11-01",
+    "criado": "2022-08-17",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "framepack",
+   "name": "FramePack",
+   "repo": "lllyasviel/FramePack",
+   "kind": "app",
+   "cats": [
+    "video",
+    "anim"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Vídeo em placa modesta",
+   "what": "Gera vídeos de vários segundos a partir de uma imagem, mesmo em placa de vídeo com 6 GB.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 6,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nvidia"
+   },
+   "models": 1,
+   "os": {
+    "win": 1,
+    "mac": 0,
+    "linux": 1
+   },
+   "i": {
+    "t": "open",
+    "win": "https://github.com/lllyasviel/FramePack#installation",
+    "mac": "https://github.com/lllyasviel/FramePack#installation",
+    "msg": "No Windows, baixe o pacote de um clique indicado no README."
+   },
+   "run": "Abra pelo run.bat do pacote.",
+   "note": "Precisa de placa NVIDIA RTX das séries 30, 40 ou 50.",
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 17338,
+    "contribuidores": 2,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2025-10-16",
+    "criado": "2025-04-12",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ltx-desktop",
+   "name": "LTX Desktop",
+   "repo": "Lightricks/LTX-Desktop",
+   "kind": "app",
+   "cats": [
+    "video"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "App oficial do LTX",
+   "what": "App de desktop da Lightricks para gerar vídeos com os modelos LTX no seu PC, sem mandar seus arquivos para fora.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 24,
+    "r": 32,
+    "ram": 32,
+    "gpu": "nv+apple"
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://github.com/Lightricks/LTX-Desktop/releases/latest",
+    "mac": "https://github.com/Lightricks/LTX-Desktop/releases/latest",
+    "msg": "Baixe o instalador do seu sistema."
+   },
+   "run": "Abra o LTX Desktop pelo menu de aplicativos.",
+   "note": "No Windows, pede placa NVIDIA com 24 GB ou mais. No Mac, chip Apple e macOS 26, com 48 GB para a geração completa.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 2205,
+    "contribuidores": 6,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-19",
+    "criado": "2026-03-04",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "liveportrait",
+   "name": "LivePortrait",
+   "repo": "KlingAIResearch/LivePortrait",
+   "kind": "lib",
+   "cats": [
+    "avatar",
+    "anim"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Foto que ganha vida",
+   "what": "Anima uma foto de rosto com os movimentos de um vídeo de referência: piscadas, fala e expressões.",
+   "lvl": "Médio",
+   "req": {
+    "v": 6,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nv+apple"
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://github.com/KlingAIResearch/LivePortrait",
+    "mac": "https://github.com/KlingAIResearch/LivePortrait",
+    "msg": "No Windows, use o instalador de um clique indicado no README."
+   },
+   "run": "Siga o README para abrir a interface.",
+   "note": "Partes usam modelos com licença não comercial. Use só rostos com autorização.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 19368,
+    "contribuidores": 14,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-06-01",
+    "criado": "2024-07-03",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "moneyprinterturbo",
+   "name": "MoneyPrinterTurbo",
+   "repo": "harry0703/MoneyPrinterTurbo",
+   "kind": "app",
+   "cats": [
+    "video",
+    "youtube"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Vídeo curto no automático",
+   "what": "Gera um vídeo curto inteiro a partir de um tema: roteiro com IA, cenas de banco de vídeos, narração, legenda e música.",
+   "lvl": "Médio",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://github.com/harry0703/MoneyPrinterTurbo",
+    "mac": "https://github.com/harry0703/MoneyPrinterTurbo",
+    "msg": "No Windows, use o pacote de um clique. Precisa de uma chave de IA e da chave gratuita do Pexels."
+   },
+   "run": "Abra a interface web pelo endereço que ele mostrar.",
+   "note": "Confira os direitos das músicas e das cenas antes de publicar.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 137165,
+    "contribuidores": 179,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-31",
+    "criado": "2024-03-11",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "videolingo",
+   "name": "VideoLingo",
+   "repo": "Huanshere/VideoLingo",
+   "kind": "app",
+   "cats": [
+    "dub",
+    "legenda"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Legenda e dublagem caprichadas",
+   "what": "Legenda, traduz e dubla vídeos, cortando as frases no ponto certo e alinhando as legendas no estilo dos serviços de streaming.",
+   "lvl": "Avançado",
+   "req": {
+    "v": 0,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nvidia",
+    "cpu": 1
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://docs.videolingo.io",
+    "mac": "https://docs.videolingo.io",
+    "msg": "Siga a documentacao para instalar."
+   },
+   "run": "Abra a interface web pelo endereço que ele mostrar.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 19025,
+    "contribuidores": 26,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-09-30",
+    "criado": "2024-08-09",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "pyvideotrans",
+   "name": "pyVideoTrans",
+   "repo": "jianchang512/pyvideotrans",
+   "kind": "app",
+   "cats": [
+    "dub",
+    "legenda"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Tradução e dublagem de vídeo",
+   "what": "Transcreve, traduz, gera a nova voz e junta tudo no vídeo, num app com pacote pronto para Windows.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 0,
+    "r": 6,
+    "ram": 16,
+    "gpu": "nvidia",
+    "cpu": 1
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://pyvideotrans.com",
+    "mac": "https://pyvideotrans.com"
+   },
+   "run": "Abra o app e escolha o vídeo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 19611,
+    "contribuidores": 53,
+    "apoio": true,
+    "licenca": "GPL-3.0",
+    "push": "2026-11-01",
+    "criado": "2023-10-02",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "uvr",
+   "name": "Ultimate Vocal Remover",
+   "repo": "Anjok07/ultimatevocalremovergui",
+   "kind": "app",
+   "cats": [
+    "musica",
+    "dub"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Separa voz e instrumentos",
+   "what": "Separa a voz dos instrumentos em qualquer música ou vídeo. Essencial para dublar mantendo a trilha de fundo.",
+   "lvl": "Fácil",
+   "req": {
+    "v": 0,
+    "r": 4,
+    "ram": 8,
+    "gpu": "any",
+    "cpu": 1
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://github.com/Anjok07/ultimatevocalremovergui/releases/latest",
+    "mac": "https://github.com/Anjok07/ultimatevocalremovergui/releases/latest",
+    "msg": "Baixe o instalador do seu sistema."
+   },
+   "run": "Abra o UVR, escolha o arquivo e o modelo.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 26895,
+    "contribuidores": 9,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-06",
+    "criado": "2020-07-20",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "applio",
+   "name": "Applio",
+   "repo": "IAHispano/Applio",
+   "kind": "app",
+   "cats": [
+    "voz",
+    "musica"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Troca de voz com RVC",
+   "what": "Treina uma voz e converte falas e músicas para ela, numa interface simples baseada no RVC.",
+   "lvl": "Médio",
+   "req": {
+    "v": 4,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nvidia",
+    "cpu": 1
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://applio.org",
+    "mac": "https://applio.org"
+   },
+   "run": "Siga o instalador do site e abra a interface.",
+   "note": "Use só vozes com autorização.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 3938,
+    "contribuidores": 182,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-28",
+    "criado": "2023-08-07",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "fish-speech",
+   "name": "Fish Speech",
+   "repo": "fishaudio/fish-speech",
+   "kind": "lib",
+   "cats": [
+    "voz"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Voz realista multilíngue",
+   "what": "Gera fala muito natural e clona uma voz a partir de poucos segundos de áudio, em vários idiomas.",
+   "lvl": "Avançado",
+   "req": {
+    "v": 8,
+    "r": 12,
+    "ram": 16,
+    "gpu": "nvidia"
+   },
+   "models": 1,
+   "i": {
+    "t": "open",
+    "win": "https://github.com/fishaudio/fish-speech",
+    "mac": "https://github.com/fishaudio/fish-speech",
+    "msg": "Siga a documentacao do projeto."
+   },
+   "run": "Siga a documentação do projeto.",
+   "note": "Código e modelos usam a licença própria da Fish Audio. Leia antes de usar comercialmente e só use vozes com autorização.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 33532,
+    "contribuidores": 106,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-10-29",
+    "criado": "2023-10-10",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "f5-tts",
+   "name": "F5-TTS",
+   "repo": "SWivid/F5-TTS",
+   "kind": "lib",
+   "cats": [
+    "voz"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Clonagem com poucos segundos",
+   "what": "Clona uma voz com poucos segundos de referência e tem interface web para testar.",
+   "lvl": "Médio",
+   "req": {
+    "v": 6,
+    "r": 8,
+    "ram": 16,
+    "gpu": "nv+apple",
+    "cpu": 1
+   },
+   "models": 1,
+   "need": [
+    "uv",
+    "ffmpeg"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "f5-tts",
+    "pkgs": "f5-tts"
+   },
+   "run": "Na pasta SpecialistAgent/f5-tts: uv run f5-tts_infer-gradio e abra o endereço mostrado.",
+   "note": "O modelo oficial é treinado em inglês e chinês e tem licença não comercial. Para português, procure versões da comunidade.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 15499,
+    "contribuidores": 78,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-23",
+    "criado": "2024-10-08",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "impeccable",
+   "name": "Impeccable",
+   "repo": "pbakaus/impeccable",
+   "kind": "plugin",
+   "cats": [
+    "design",
+    "sites"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Olho de designer para o agente",
+   "what": "Dá ao Claude um vocabulário de design para refinar telas, deixar o visual mais ousado, criticar e auditar, e pega o visual genérico de IA antes de publicar.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add pbakaus/impeccable",
+     "claude plugin install impeccable@impeccable"
+    ]
+   },
+   "run": "Peça para dar polish, deixar mais ousado, criticar ou auditar a tela que você quer melhorar.",
+   "note": "Também tem um verificador que roda no terminal: npx impeccable detect.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 99270,
+    "contribuidores": 64,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-11-01",
+    "criado": "2025-11-16",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "caveman",
+   "name": "Caveman",
+   "repo": "JuliusBrussee/caveman",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Gasta muito menos tokens",
+   "what": "Faz o agente responder com frases curtíssimas, no estilo homem das cavernas, e corta até 65% dos tokens, segundo o autor.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add JuliusBrussee/caveman",
+     "claude plugin install caveman@caveman"
+    ]
+   },
+   "run": "Funciona sozinho depois de instalado. Para conferir o que está ligado: caveman status.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 116691,
+    "contribuidores": 110,
+    "apoio": true,
+    "licenca": "Apache-2.0",
+    "push": "2026-11-01",
+    "criado": "2026-04-04",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "cc-switch",
+   "name": "CC Switch",
+   "repo": "farion1231/cc-switch",
+   "kind": "app",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Painel de desktop dos agentes",
+   "what": "App de desktop que junta as configurações do Claude Code e de outros agentes de terminal, como provedores, modelos e conectores, num lugar só.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 0,
+   "need": [],
+   "i": {
+    "t": "open",
+    "win": "https://github.com/farion1231/cc-switch/releases/latest",
+    "mac": "https://github.com/farion1231/cc-switch/releases/latest",
+    "msg": "Baixe o instalador da versao mais nova. No Mac tambem da para usar: brew install --cask cc-switch"
+   },
+   "run": "Abra o CC Switch pelo menu de aplicativos.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 150863,
+    "contribuidores": 332,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2025-08-04",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "graphify",
+   "name": "Graphify",
+   "repo": "Graphify-Labs/graphify",
+   "kind": "cli",
+   "cats": [
+    "codigo",
+    "docs"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Seu código vira um mapa consultável",
+   "what": "Transforma o código, a documentação, o banco e até PDFs do projeto num grafo de conhecimento que o agente consulta para entender tudo mais rápido.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "uv tool install graphifyy"
+    ]
+   },
+   "run": "Siga o README para ligar a skill /graphify no Claude Code.",
+   "note": "O pacote no PyPI se chama graphifyy, com dois y.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 140509,
+    "contribuidores": 413,
+    "apoio": true,
+    "licenca": "Apache-2.0",
+    "push": "2026-11-01",
+    "criado": "2026-04-03",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "ecc",
+   "name": "ECC",
+   "repo": "affaan-m/ECC",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "O antigo everything-claude-code",
+   "what": "Coleção enorme de skills, memória, segurança e fluxos de pesquisa para turbinar o Claude Code e outros agentes. Um dos projetos mais estrelados do tema.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 3,
+   "need": [
+    "claude",
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add affaan-m/ECC",
+     "claude plugin install ecc@ecc"
+    ]
+   },
+   "run": "Abra uma nova sessão do Claude Code e confira com /plugin list.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 294758,
+    "contribuidores": 512,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-30",
+    "criado": "2026-01-18",
+    "arquivado": false
+   }
+  },
+  {
+   "id": "addy-skills",
+   "name": "Agent Skills do Addy Osmani",
+   "repo": "addyosmani/agent-skills",
+   "kind": "skill",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Skills de engenharia de produção",
+   "what": "25 skills de engenharia, como revisão de código em cinco eixos, TDD e entrevista de requisitos, feitas por Addy Osmani.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add addyosmani/agent-skills",
+     "claude plugin install agent-skills@addy-agent-skills"
+    ]
+   },
+   "run": "As skills entram sozinhas quando a tarefa pede, como numa revisão de código.",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 112546,
+    "contribuidores": 103,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2026-02-15",
+    "arquivado": false
+   }
+  }
+ ],
+ "pacotes": [
+  {
+   "id": "agencia",
+   "name": "Sites com cara de agência",
+   "goal": "Telas e sites bonitos e animados. Funciona nos três Claude.",
+   "mods": [
+    "ui-ux-pro-max",
+    "frontend-design",
+    "emil",
+    "impeccable"
+   ]
+  },
+  {
+   "id": "agentes-jogo",
+   "name": "Agentes como jogo",
+   "goal": "Veja seus agentes trabalhando como num jogo: escritório em pixel art, um bichinho que reage na área de trabalho, HUD com contexto e tarefas e temas no terminal.",
+   "mods": [
+    "pixel-agents",
+    "clawd-on-desk",
+    "claude-hud",
+    "claude-skins"
+   ]
+  },
+  {
+   "id": "mods9",
+   "name": "Kit dos 9 mods",
+   "goal": "Mods para o terminal: progresso dos agentes, temas, avisos, árvore de arquivos, custo do cache, freio em comando perigoso, replay das edições, memória de preferências e navegador no terminal.",
+   "mods": [
+    "savvy-progress",
+    "claude-skins",
+    "you-should-know",
+    "filetree",
+    "cache-tax",
+    "blast-radius",
+    "reflect",
+    "terminal-browser"
+   ]
+  },
+  {
+   "id": "canal",
+   "name": "Fábrica de vídeos do canal",
+   "goal": "Vídeo explicativo com narração, imagens e animação a partir de um roteiro.",
+   "mods": [
+    "kokoro",
+    "remotion-skills",
+    "claude-motion",
+    "comfyui-mcp"
+   ]
+  },
+  {
+   "id": "metodo",
+   "name": "Código com método",
+   "goal": "O Claude planeja antes de codar, consulta a documentação atual, lembra das sessões anteriores e testa no navegador.",
+   "mods": [
+    "superpowers",
+    "context7",
+    "claude-mem",
+    "playwright-mcp",
+    "addy-skills"
+   ]
+  },
+  {
+   "id": "app-banco",
+   "name": "App completo com banco de dados",
+   "goal": "Do banco à tela: tabelas no Supabase, trabalho com método, visual caprichado e o fluxo testado no navegador.",
+   "mods": [
+    "supabase-mcp",
+    "superpowers",
+    "frontend-design",
+    "playwright-mcp"
+   ]
+  },
+  {
+   "id": "ia-local",
+   "name": "IA grátis no seu PC",
+   "goal": "Modelos abertos rodando no computador, com chat no navegador e conversa com os seus documentos, sem mensalidade.",
+   "mods": [
+    "ollama",
+    "open-webui",
+    "anythingllm"
+   ]
+  },
+  {
+   "id": "shorts",
+   "name": "Shorts no automático",
+   "goal": "Vídeo curto a partir de um tema, com narração em português, referências baixadas e legendas.",
+   "mods": [
+    "moneyprinterturbo",
+    "voicestudio",
+    "yt-dlp",
+    "buzz"
+   ]
+  },
+  {
+   "id": "legendas",
+   "name": "Legendas e tradução",
+   "goal": "Transcreve, legenda e traduz vídeos, e separa a voz da trilha para dublar sem perder a música.",
+   "mods": [
+    "buzz",
+    "videolingo",
+    "uvr"
+   ]
+  },
+  {
+   "id": "dublagem",
+   "name": "Dublagem com a voz original",
+   "goal": "O vídeo em outro idioma, com a voz e a boca do apresentador.",
+   "mods": [
+    "voicestudio",
+    "musetalk"
+   ]
+  },
+  {
+   "id": "apresentador",
+   "name": "Apresentador virtual",
+   "goal": "Um avatar seu falando o roteiro, sem precisar gravar.",
+   "mods": [
+    "voicebox",
+    "duix-avatar"
+   ]
+  },
+  {
+   "id": "clipe",
+   "name": "Clipe com música própria",
+   "goal": "Música original, cenas geradas e letra animada.",
+   "mods": [
+    "ace-step",
+    "comfyui",
+    "remotion-skills"
+   ]
+  },
+  {
+   "id": "imagem",
+   "name": "Estúdio de imagem completo",
+   "goal": "Gera imagens com os melhores apps, aumenta a resolução e tira o fundo em lote.",
+   "mods": [
+    "stability-matrix",
+    "upscayl",
+    "rembg"
+   ]
+  },
+  {
+   "id": "video-modesto",
+   "name": "Vídeo com IA em placa modesta",
+   "goal": "Anima imagens e rostos em placas de 6 a 8 GB e melhora a qualidade no final.",
+   "mods": [
+    "framepack",
+    "liveportrait",
+    "upscayl"
+   ]
+  },
+  {
+   "id": "jogo",
+   "name": "Jogo no navegador",
+   "goal": "Jogo 3D jogável, com menus bonitos, pronto para publicar.",
+   "mods": [
+    "threejs-game",
+    "ui-ux-pro-max",
+    "emil"
+   ]
+  },
+  {
+   "id": "games-agentes",
+   "name": "Estúdio de games com agentes",
+   "goal": "Um time de agentes para fazer o seu jogo, skills para cada motor e mods para jogos que você já tem.",
+   "mods": [
+    "game-studios",
+    "gamedev-skills",
+    "threejs-game",
+    "universal-modder"
+   ]
+  },
+  {
+   "id": "dev",
+   "name": "Dev com superpoderes",
+   "goal": "Agentes, comandos, documentos e um mapa do seu código.",
+   "mods": [
+    "agents",
+    "cc-templates",
+    "floorplan",
+    "anthropic-skills"
+   ]
+  },
+  {
+   "id": "central",
+   "name": "Central de comando dos agentes",
+   "goal": "Claude Code pelo celular, HUD de contexto, relatório de uso e painel dos subagentes.",
+   "mods": [
+    "cloudcli",
+    "claude-hud",
+    "ccusage",
+    "savvy-progress"
+   ]
+  },
+  {
+   "id": "economia",
+   "name": "Gaste menos tokens",
+   "goal": "Veja para onde vai o seu uso, evite regravar o cache à toa e mande tarefas simples para modelos mais baratos.",
+   "mods": [
+    "ccusage",
+    "cache-tax",
+    "ccr",
+    "caveman"
+   ]
+  },
+  {
+   "id": "automacao",
+   "name": "Automação sem código",
+   "goal": "Fluxos que ligam apps e IA, com modelos locais de graça.",
+   "mods": [
+    "n8n",
+    "ollama"
+   ]
+  }
+ ]
+}
