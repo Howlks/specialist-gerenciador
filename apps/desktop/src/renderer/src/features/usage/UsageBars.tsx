@@ -1,0 +1,43 @@
+import s from './Usage.module.css'
+
+export interface BarRow {
+  key: string
+  label: string
+  sub: string
+  value: number
+  when: string
+}
+
+/** Barras horizontais de uso, da mais usada para a menos usada. */
+export function UsageBars({ rows }: { rows: BarRow[] }) {
+  const max = Math.max(1, ...rows.map((r) => r.value))
+  return (
+    <div className={s.bars}>
+      {rows.map((r) => (
+        <div key={r.key} className={s.brow}>
+          <div className={s.lbl}>
+            <b>{r.label}</b>
+            <small>{r.sub}</small>
+          </div>
+          <div className={s.track}>
+            <i style={{ width: `${Math.max(3, Math.round((r.value / max) * 100))}%` }} />
+          </div>
+          <div className={s.n}>{r.value}</div>
+          <div className={s.when}>{r.when}</div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Uso por dia, em colunas. */
+export function Sparkline({ label, days, perDay }: { label: string; days: string[]; perDay: Record<string, number> }) {
+  const peak = Math.max(1, ...days.map((d) => perDay[d] || 0))
+  return (
+    <div className={s.spark} role="img" aria-label={label}>
+      {days.map((d) => (
+        <i key={d} style={{ height: `${Math.round(((perDay[d] || 0) / peak) * 100)}%` }} title={`${d}: ${perDay[d] || 0}`} />
+      ))}
+    </div>
+  )
+}

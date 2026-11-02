@@ -1,0 +1,32 @@
+.status { border-radius: 10px; padding: 12px; border: 1px solid var(--line); display: grid; gap: 4px }
+.status.up { background: var(--copper-soft); border-color: color-mix(in srgb, var(--copper) 30%, var(--line)) }
+.status.dead { background: var(--no-soft) }
+.status.stale { background: var(--slow-soft) }
+.status.ok { background: var(--ok-soft) }
+.small { color: var(--muted); font-size: 12.5px }
+.inv { font-size: 13px }
+.seg { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px }
+.seg.ok { border-color: color-mix(in srgb, var(--ok) 35%, var(--line)) }
+.seg.stale { border-color: color-mix(in srgb, var(--slow) 40%, var(--line)) }
+.seg.dead { border-color: color-mix(in srgb, var(--no) 45%, var(--line)); background: var(--no-soft) }
+.segTop { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.segGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px }
+.check { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px }
+.check svg { width: 14px; height: 14px; margin-top: 2px }
+.yes { color: var(--ok); display: inline-flex }
+.no { color: var(--no); display: inline-flex }
+.unknown { color: var(--faint) }
+.finding { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; padding: 6px 8px; border-radius: 8px; background: var(--slow-soft) }
+.finding.risco { background: var(--no-soft) }
+.finding.info { background: var(--panel) }
+.finding svg { margin-top: 2px; flex: none }
+.finding code { font-size: 11px; background: var(--code); padding: 1px 5px; border-radius: 5px; word-break: break-all; font-family: var(--mono) }
+.goodToKnow { display: grid; gap: 6px }
+.goodToKnow > span { color: var(--faint); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em }
+.review { font-size: 12.5px; background: var(--info-soft); border-radius: 8px; padding: 8px 10px }
+.powers { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 3px; font-size: 13px }
+.run { font-family: var(--mono); font-size: 12px; background: var(--code); padding: 8px 10px; border-radius: 8px; white-space: pre-wrap; margin: 0 }
+.envs { font-size: 12px }
+@media (max-width: 760px) {
+  .segGrid { grid-template-columns: 1fr }
+}

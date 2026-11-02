@@ -1,0 +1,41 @@
+// Textos do catálogo no idioma da janela e as cores de cada tipo.
+import type { Catalog, CatalogItem, CatalogLabels, Pack } from '../../../shared/catalog'
+import type { Lang } from '../../../shared/types'
+
+type TextField = 'name' | 'sub' | 'what' | 'run' | 'note'
+type PackField = 'name' | 'goal' | 'pitch'
+type LabelGroup = Exclude<keyof CatalogLabels, 'prerequisitosInfo'>
+
+export const KIND_COLOR: Record<string, string> = { plugin: '#2a5ec0', mod: '#c7570f', skill: '#2b7a4b', mcp: '#7344bd', app: '#86670e', cli: '#0e8281', lib: '#6d747c' }
+export const kindColor = (k: string) => KIND_COLOR[k] || '#878d94'
+
+export function catalogText(cat: Catalog | null, lang: Lang) {
+  const en = lang === 'en'
+  const tx = (m: CatalogItem | null | undefined, f: TextField): string => (m ? (en && m.en?.[f]) || m[f] || '' : '')
+  const ptx = (p: Pack, f: PackField): string => (en && p.en?.[f]) || p[f] || ''
+  const lab = (group: LabelGroup, id: string): string => {
+    const v = (en && cat?.en?.[group]?.[id]) || cat?.[group]?.[id]
+    if (!v) return id
+    return typeof v === 'string' ? v : v.nome || id
+  }
+  return {
+    tx,
+    ptx,
+    lab,
+    level: (l: string) => (en && cat?.en?.niveis?.[l]) || l,
+    preInfo: (id: string) => (en && cat?.en?.prerequisitosInfo?.[id]) || cat?.prerequisitosInfo?.[id] || '',
+    envShort: (x: string) => (en && cat?.en?.ambientes?.[x]?.curto) || cat?.ambientes?.[x]?.curto || x,
+    powers: (m: CatalogItem): string[] => (en && m.en?.poderes) || m.poderes || [],
+  }
+}
+
+export type CatalogText = ReturnType<typeof catalogText>
+
+/** Nível de segurança: o revisado pela curadoria vale mais que o automático. */
+export const securityLevel = (m: CatalogItem | null | undefined) => (m?.seg ? m.seg.revisado?.nivel || m.seg.nivel : null)
+
+export const SECURITY_TONE = { ok: 'ok', atencao: 'stale', risco: 'dead' } as const
+
+export const isNewItem = (m: CatalogItem, cat: Catalog | null) => (m.gh?.estrelas || 0) < (cat?.limiteEstrelas || 500)
+
+export const siteUrl = (cat: Catalog | null) => cat?.site || 'https://specialistagent.com.br'

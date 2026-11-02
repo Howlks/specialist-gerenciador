@@ -1,0 +1,76 @@
+import type { Entry } from '../../../../shared/types'
+import { Kind, Spinner, Tag } from '../../components/Badges'
+import { IconButton } from '../../components/Button'
+import { StatusPill } from '../../components/StatusPill'
+import { Switch } from '../../components/Switch'
+import { Row, cell } from '../../components/Table'
+import { securityLevel } from '../../lib/catalog'
+import { cx } from '../../lib/format'
+import { sourceLine, statusOf, usageOf, versionText } from '../../state/derived'
+import { useActions, useI18n, useUi } from '../../state/context'
+
+interface Props {
+  entry: Entry
+  name: string
+  kindLabel: string
+  busy: boolean
+}
+
+/** Uma linha da lista de instalados: ligar e desligar, status, uso e atalhos. */
+export function EntryRow({ entry: e, name, kindLabel, busy }: Props) {
+  const { t } = useI18n()
+  const a = useActions()
+  const scan = useUi((s) => s.scan)
+  const usage = useUi((s) => s.usage?.[s.usageDays])
+  const item = useUi((s) => (e.itemId ? s.byId[e.itemId] : undefined))
+  const u = usageOf(e, usage)
+  const stop = (fn: () => void) => (ev: { stopPropagation(): void }) => {
+    ev.stopPropagation()
+    fn()
+  }
+  return (
+    <Row off={e.enabled === false} onOpen={() => a.openEntry(e.key)}>
+      <div>{e.can.toggle && <Switch checked={e.enabled !== false} label={t('toggle', name)} busy={busy} onChange={() => void a.toggle(e.key)} />}</div>
+      <div className={cell.nm}>
+        <b>
+          {name}
+          {securityLevel(item) === 'risco' && (
+            <>
+              {' '}
+              <Tag tone="risk" title={t('seg.tip.risco')}>
+                {t('seg.risco')}
+              </Tag>
+            </>
+          )}
+          {e.enabled === false && (
+            <>
+              {' '}
+              <Tag tone="off">{t('off')}</Tag>
+            </>
+          )}
+          {busy && (
+            <span style={{ color: 'var(--info)', marginLeft: 4 }}>
+              <Spinner size="sm" />
+            </span>
+          )}
+        </b>
+        <small>{sourceLine(e, t)}</small>
+      </div>
+      <div>
+        <Kind kind={e.kind} label={kindLabel} />
+      </div>
+      <div className={cx(cell.meta, cell.cver)} style={{ fontFamily: 'var(--mono)', fontSize: 12 }}>
+        {versionText(e)}
+      </div>
+      <div>
+        <StatusPill entry={e} />
+      </div>
+      <div className={cell.uses}>{u ? u.uses ? <b>{u.uses}</b> : '0' : '—'}</div>
+      <div className={cell.acts}>
+        {statusOf(scan, e) === 'atualizar' && e.can.update && <IconButton icon="up" label={t('a.update')} disabled={busy} onClick={stop(() => void a.update([e.key]))} />}
+        {e.path && <IconButton icon="folder" label={t('a.folder')} onClick={stop(() => a.open({ path: e.path || '' }))} />}
+        <IconButton icon="dots" label={t('a.details')} onClick={stop(() => a.openEntry(e.key))} />
+      </div>
+    </Row>
+  )
+}

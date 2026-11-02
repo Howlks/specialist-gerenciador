@@ -18,7 +18,7 @@
     "descobrir": "node scripts/descobrir.mjs",
     "seguranca": "node scripts/seguranca.mjs",
     "comunidade": "node scripts/comunidade.mjs",
-    "test": "node scripts/validar.mjs && npm run build && vitest run --project @specialist-agent/core --project @specialist-agent/sync --project specialist-agent --project @specialist-agent/web && node --test tests/test-seguranca.mjs tests/test-versao.mjs",
+    "test": "node scripts/validar.mjs && npm run build && vitest run && node --test tests/test-seguranca.mjs tests/test-versao.mjs",
     "app": "cd apps/desktop && npm start",
     "app:previa": "node scripts/dados.mjs && cd apps/desktop && npm run previa",
     "cli": "node packages/cli/src/main.ts",

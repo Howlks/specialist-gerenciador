@@ -1,0 +1,16 @@
+.bars { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 6px 0 }
+.brow { display: grid; grid-template-columns: minmax(150px, 240px) 1fr 64px 120px; gap: 12px; align-items: center; padding: 7px 16px }
+.lbl { display: flex; flex-direction: column; min-width: 0 }
+.lbl b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.lbl small { color: var(--faint); font-size: 11.5px }
+.track { height: 10px; border-radius: 6px; background: var(--panel); overflow: hidden }
+.track i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--copper), var(--copper-2)) }
+.n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums }
+.when { color: var(--faint); font-size: 12px; text-align: right }
+.spark { display: flex; align-items: flex-end; gap: 2px; height: 46px }
+.spark i { flex: 1; background: color-mix(in srgb, var(--copper) 55%, transparent); border-radius: 2px 2px 0 0; min-height: 2px }
+@media (max-width: 760px) {
+  .brow { grid-template-columns: minmax(0, 1fr) 44px; row-gap: 4px }
+  .track { grid-column: 1 / -1; order: 3 }
+  .when { display: none }
+}

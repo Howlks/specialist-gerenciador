@@ -1,0 +1,13 @@
+.items { display: grid; gap: 6px }
+.items > div { display: flex; gap: 8px; align-items: center; font-size: 13px }
+.items small { color: var(--faint) }
+.ok { color: var(--ok); display: inline-flex }
+.no { color: var(--no); display: inline-flex }
+.slow { color: var(--slow); display: inline-flex }
+.info { color: var(--faint); display: inline-flex }
+.pre h4 { margin: 0 0 6px; font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em }
+.warns { display: grid; gap: 6px }
+.warns div { display: flex; gap: 8px; font-size: 12.5px; background: var(--slow-soft); border-radius: 8px; padding: 8px 10px; color: var(--ink) }
+.warns svg { color: var(--slow); margin-top: 2px }
+.cmds summary { cursor: pointer; font-weight: 600; font-size: 13px }
+.cmds pre { margin: 8px 0 0; background: var(--code); border-radius: 10px; padding: 10px 12px; font: 11.5px/1.6 var(--mono); max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all }

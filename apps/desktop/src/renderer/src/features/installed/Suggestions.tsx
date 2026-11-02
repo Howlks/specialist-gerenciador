@@ -1,0 +1,47 @@
+import { useMemo } from 'react'
+import { Stars } from '../../components/Badges'
+import { Button } from '../../components/Button'
+import { SectionHeader } from '../../components/Blocks'
+import { ItemCard } from '../../components/ItemCard'
+import { useJudge } from '../../hooks/useVerdict'
+import { installedIds } from '../../state/derived'
+import { useActions, useI18n, useUi } from '../../state/context'
+import { suggestions } from './suggestions'
+import s from './Installed.module.css'
+
+/** "Combina com o que você tem": completar packs e itens parecidos. */
+export function Suggestions() {
+  const { t, tl, tx, ptx, fmtNum } = useI18n()
+  const { openPlan } = useActions()
+  const catalog = useUi((st) => st.catalog)
+  const byId = useUi((st) => st.byId)
+  const entries = useUi((st) => st.scan.entries)
+  const judge = useJudge()
+  const list = useMemo(() => suggestions(catalog, byId, installedIds(entries), (m) => judge(m).k !== 'no'), [catalog, byId, entries, judge])
+  if (!list.length) return null
+  return (
+    <>
+      <SectionHeader title={t('sug.title')} sub={t('sug.sub')} />
+      <div className={s.sug}>
+        {list.map((x) => (
+          <ItemCard
+            key={x.item.id + x.why}
+            id={x.item.id}
+            className={s.sugItem}
+            eyebrow={<span className={s.why}>{tl('sug.' + x.why)}</span>}
+            title={x.pack ? ptx(x.pack, 'name') : tx(x.item, 'name')}
+            text={x.pack ? ptx(x.pack, 'pitch') || ptx(x.pack, 'goal') : tx(x.item, 'sub') + '. ' + tx(x.item, 'what')}
+            foot={
+              <>
+                {x.pack ? <span className={s.missing}>{t('sug.missing', x.ids.length)}</span> : <Stars count={x.item.gh?.estrelas || 0} text={fmtNum(x.item.gh?.estrelas)} />}
+                <Button variant="pri" small onClick={(e) => (e.stopPropagation(), void openPlan(x.ids, 'app'))}>
+                  {x.pack ? t('a.complete') : t('a.install')}
+                </Button>
+              </>
+            }
+          />
+        ))}
+      </div>
+    </>
+  )
+}

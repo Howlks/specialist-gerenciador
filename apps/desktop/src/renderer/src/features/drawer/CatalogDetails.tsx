@@ -1,0 +1,105 @@
+import type { CatalogItem } from '../../../../shared/catalog'
+import { VerdictTag } from '../../components/Badges'
+import { ActionsRow, Banner, Facts } from '../../components/Blocks'
+import { Button, linkButtonClass } from '../../components/Button'
+import { ExternalLink } from '../../components/ExternalLink'
+import { Icon } from '../../components/Icon'
+import { Minis } from '../../components/Minis'
+import { useVerdict } from '../../hooks/useVerdict'
+import { useActions, useI18n, useUi } from '../../state/context'
+import { CloudOffer } from '../pc/CloudOffer'
+import { SecuritySection } from './SecuritySection'
+import s from './Details.module.css'
+
+/** Parte da gaveta sobre o item do catálogo: o que faz, números, segurança, PC, como usar e packs. */
+export function CatalogDetails({ item: m, installed, manageKey }: { item: CatalogItem; installed: boolean; manageKey: string | null }) {
+  const { t, tx, ptx, rel, fmtNum, level, envShort, powers } = useI18n()
+  const a = useActions()
+  const catalog = useUi((st) => st.catalog)
+  const brand = useUi((st) => st.hw?.pc?.brand)
+  const os = useUi((st) => st.os)
+  const v = useVerdict(m)
+  const g = m.gh || {}
+  const list = powers(m)
+  const run = tx(m, 'run')
+  const note = tx(m, 'note')
+  const packs = catalog.pacotes.filter((p) => p.mods.includes(m.id))
+  return (
+    <>
+      <div>
+        <h4>{t('d.about')}</h4>
+        <p>
+          <b>{tx(m, 'sub')}.</b> {tx(m, 'what')}
+        </p>
+      </div>
+      {list.length > 0 && (
+        <div>
+          <h4>{t('d.powers')}</h4>
+          <ul className={s.powers}>
+            {list.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <Facts
+        items={[
+          [t('d.stars'), fmtNum(g.estrelas)],
+          [t('d.contrib'), fmtNum(g.contribuidores)],
+          [t('d.license'), g.licenca || '—'],
+          [t('d.push'), g.push ? rel(g.push) : '—'],
+          [t('d.level'), level(m.lvl)],
+          [t('d.where2'), <span className={s.envs}>{m.env.map(envShort).join(', ')}</span>],
+        ]}
+      />
+      <SecuritySection item={m} />
+      {v && v.k !== 'addon' && (
+        <div>
+          <h4>{t('d.pc')}</h4>
+          <VerdictTag kind={v.k} label={v.t} />
+        </div>
+      )}
+      {v?.k === 'no' && <CloudOffer />}
+      {run && (
+        <div>
+          <h4>{t('d.howto')}</h4>
+          <p className={s.run}>{run.replace(/\{TORCH\}/g, brand === 'nvidia' && os !== 'mac' ? 'cuda' : 'cpu')}</p>
+        </div>
+      )}
+      {note && (
+        <Banner tone="warn" icon="alert">
+          {note}
+        </Banner>
+      )}
+      {packs.length > 0 && (
+        <div>
+          <h4>{t('d.packs')}</h4>
+          <Minis items={packs.map((p) => ({ key: p.id, label: ptx(p, 'name') }))} onPick={() => a.nav('packs')} />
+        </div>
+      )}
+      <ActionsRow>
+        {!installed && (
+          <>
+            <Button variant="pri" onClick={() => void a.openPlan([m.id], 'app')}>
+              {t('a.install')}
+            </Button>
+            <Button icon="check" onClick={() => void a.mark(m.id)}>
+              {t('a.mark')}
+            </Button>
+          </>
+        )}
+        {installed && manageKey && <Button onClick={() => a.openEntry(manageKey)}>{t('a.manage')}</Button>}
+        <ExternalLink href={'https://github.com/' + m.repo} className={linkButtonClass(undefined, false)}>
+          <Icon name="gh" />
+          GitHub
+        </ExternalLink>
+        {m.video && (
+          <ExternalLink href={m.video} className={linkButtonClass(undefined, false)}>
+            <Icon name="play" />
+            {t('d.video')}
+          </ExternalLink>
+        )}
+      </ActionsRow>
+    </>
+  )
+}

@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "allowJs": true,
+    "checkJs": false
+  },
+  "include": [
+    "electron.vite.config.ts",
+    "vite.demo.config.ts",
+    "vite.shared.ts",
+    "vitest.config.ts",
+    "src/main",
+    "src/preload",
+    "src/shared",
+    "tests/main",
+    "tests/setup.ts"
+  ]
+}

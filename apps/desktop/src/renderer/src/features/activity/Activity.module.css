@@ -1,0 +1,28 @@
+.job { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); overflow: hidden }
+.job + .job { margin-top: 10px }
+.head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; width: 100%; border: 0; background: transparent; text-align: left }
+.head b { font-weight: 650 }
+.when { color: var(--faint); font-size: 12px }
+.act { margin-left: auto; display: flex; gap: 6px; align-items: center }
+.prog { height: 3px; background: var(--panel) }
+.prog i { display: block; height: 100%; background: var(--copper); transition: width .3s }
+.body { border-top: 1px solid var(--line); padding: 12px 14px; display: grid; gap: 10px }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
+.steps li { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px }
+.st { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px }
+.ok .st { color: var(--ok) }
+.error .st { color: var(--no) }
+.running .st { color: var(--info) }
+.manualStep .st { color: var(--slow) }
+/* Passo que depende da pessoa: fica em destaque, como o quadro "Sua vez". */
+.steps li.manualStep { border: 1px solid color-mix(in srgb, var(--slow) 35%, var(--line)); background: var(--slow-soft); border-radius: 10px; padding: 10px 12px }
+.queued .st, .skipped .st, .canceled .st { color: var(--faint) }
+.steps li.hdr { font-weight: 700; margin-top: 6px }
+.steps code { font-family: var(--mono); font-size: 11.5px; background: var(--code); padding: 1px 6px; border-radius: 5px; word-break: break-all }
+.manual { border: 1px solid color-mix(in srgb, var(--slow) 35%, var(--line)); background: var(--slow-soft); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; font-size: 12.5px }
+.cmd { display: flex; gap: 8px; align-items: center }
+.cmd code { flex: 1; font-family: var(--mono); font-size: 11.5px; background: var(--code); padding: 6px 8px; border-radius: 7px; word-break: break-all; color: var(--ink) }
+.log { background: var(--code); border: 1px solid var(--line); border-radius: 10px; font: 11.5px/1.55 var(--mono); padding: 10px 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0; color: var(--muted) }
+.approval { border: 1px solid color-mix(in srgb, var(--copper) 40%, var(--line)); background: var(--copper-soft); border-radius: 10px; padding: 12px; display: grid; gap: 8px; margin: 0 14px 12px }
+.approval code { flex: 1; font-family: var(--mono); font-size: 12px; background: var(--code); padding: 6px 8px; border-radius: 7px; word-break: break-all }
+.toggle { color: var(--muted); display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center }

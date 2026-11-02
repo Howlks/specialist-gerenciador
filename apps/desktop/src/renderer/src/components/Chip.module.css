@@ -1,0 +1,6 @@
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 11px; font-size: 12.5px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-weight: 500 }
+.chip:hover { border-color: var(--line2); color: var(--ink) }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg) }
+.static { cursor: default }
+.n { font-size: 11px; opacity: .7; font-weight: 700 }

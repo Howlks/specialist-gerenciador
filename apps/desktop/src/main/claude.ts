@@ -1,0 +1,278 @@
+// Tudo o que o app faz no Claude Code: plugins, mods, skills e conectores MCP.
+// Usa a linha de comando oficial (claude plugin ..., claude mcp ...) e, se ela faltar, os arquivos.
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import type { Ctx } from './env'
+import type { ExecLike } from './exec'
+import { type GitInfo, isDir, isLink, listDirs, moveDir, readFrontmatter, readGitInfo, readJson, realPath, writeJson } from './files'
+
+type OnData = (text: string) => void
+export interface StepResult {
+  ok: boolean
+  out?: string
+  missing?: boolean
+  needsApproval?: { command: string; sha256: string }
+}
+
+/** A saída JSON às vezes vem com avisos antes. Pega do primeiro [ ou { até o fim. */
+export function parseJsonOut(text: string | null | undefined): unknown {
+  const s = String(text || '')
+  for (const open of ['[', '{']) {
+    const i = s.indexOf(open)
+    if (i < 0) continue
+    try {
+      return JSON.parse(s.slice(i))
+    } catch {
+      // tenta o próximo formato
+    }
+  }
+  try {
+    return JSON.parse(s.trim().split('\n').pop() || '')
+  } catch {
+    return null
+  }
+}
+
+/** "Always-on:   ~1.2k tok" → 1200 */
+export function parseTokenCost(text: string | null | undefined): number | null {
+  const m = /Always-on:\s*~?\s*([\d.,]+)\s*(k)?\s*tok/i.exec(String(text || ''))
+  if (!m) return null
+  const n = parseFloat(m[1]!.replace(/,/g, ''))
+  return Math.round(m[2] ? n * 1000 : n)
+}
+
+export interface PluginInfo {
+  id: string
+  version?: string
+  scope?: string
+  enabled?: boolean
+  installPath?: string
+  installedAt?: string
+  lastUpdated?: string
+  gitCommitSha?: string | null
+}
+
+export interface SkillInfo {
+  name: string
+  title: string
+  description: string
+  dir: string
+  enabled: boolean
+  link: boolean
+  git: GitInfo | null
+  size: number
+}
+
+export interface McpConfig {
+  type?: string
+  url?: string
+  command?: string
+  args?: string[]
+  [k: string]: unknown
+}
+
+interface InstalledRecord {
+  version?: string
+  scope?: string
+  installPath?: string
+  installedAt?: string
+  lastUpdated?: string
+  gitCommitSha?: string
+}
+
+interface CliData {
+  outcome?: string
+  shownCommand?: { command?: string; text?: string; sha256?: string }
+  available?: unknown[]
+}
+
+export type Claude = ReturnType<typeof createClaude>
+
+export function createClaude(ctx: Ctx, exec: ExecLike) {
+  const cli = async (args: string[], { timeout = 60000, json = false, onData }: { timeout?: number; json?: boolean; onData?: OnData } = {}) => {
+    const r = await exec.tool('claude', args, { timeout, onData })
+    if (r.missing) return { ok: false, missing: true, code: null, out: '', err: '', data: null }
+    return { ok: r.code === 0, missing: false, code: r.code, out: r.out, err: r.err, data: json ? (parseJsonOut(r.out) as CliData | PluginInfo[] | null) : null }
+  }
+
+  const installedFile = () => readJson<{ plugins?: Record<string, InstalledRecord | InstalledRecord[]> }>(join(ctx.pluginsDir, 'installed_plugins.json'), {})
+  const settings = () => readJson<{ enabledPlugins?: Record<string, boolean> }>(ctx.settingsJson, {})
+
+  // Plugins pelos arquivos (quando o comando claude não está no PATH).
+  function pluginsFromFiles(): PluginInfo[] {
+    const enabled = settings().enabledPlugins || {}
+    const out: PluginInfo[] = []
+    for (const [id, list] of Object.entries(installedFile().plugins || {})) {
+      for (const e of Array.isArray(list) ? list : [list]) {
+        out.push({ id, version: e.version, scope: e.scope || 'user', enabled: enabled[id] !== false, installPath: e.installPath, installedAt: e.installedAt, lastUpdated: e.lastUpdated })
+      }
+    }
+    return out
+  }
+
+  async function listPlugins() {
+    const r = await cli(['plugin', 'list', '--json'], { json: true, timeout: 45000 })
+    const list = Array.isArray(r.data) ? (r.data as PluginInfo[]) : pluginsFromFiles()
+    const shas = installedFile().plugins || {}
+    return {
+      cli: !r.missing,
+      plugins: list.map((p) => {
+        const recs = shas[p.id]
+        const rec = (Array.isArray(recs) ? recs : []).find((x) => (x.scope || 'user') === (p.scope || 'user'))
+        return { ...p, gitCommitSha: rec?.gitCommitSha || null }
+      }),
+    }
+  }
+
+  const marketplaces = () => readJson<Record<string, { installLocation?: string; source?: { repo?: string; url?: string } }>>(join(ctx.pluginsDir, 'known_marketplaces.json'), {})
+
+  // Versão mais nova de um plugin, lida do marketplace já atualizado no computador.
+  function marketplaceLatest(id: string): { version: string | null; source: { sha?: string } } | null {
+    const [name, mkt] = id.split('@')
+    const loc = marketplaces()[mkt || '']?.installLocation
+    if (!loc) return null
+    const plugins = readJson<{ plugins?: { name?: string; version?: string; source?: string | { sha?: string } }[] } | null>(join(loc, '.claude-plugin', 'marketplace.json'), null)?.plugins || []
+    const entry = plugins.find((p) => p && p.name === name)
+    if (!entry) return null
+    let version = entry.version || null
+    let sha: string | null = null
+    if (typeof entry.source === 'string') version = version || readJson<{ version?: string } | null>(join(loc, entry.source, '.claude-plugin', 'plugin.json'), null)?.version || null
+    else if (entry.source && typeof entry.source === 'object') sha = entry.source.sha || null
+    return { version, source: sha ? { sha } : {} }
+  }
+
+  // O que vem dentro de um plugin: skills, comandos e agentes (para ligar o uso ao plugin certo).
+  function inventory(installPath: string) {
+    const names = (sub: string, ext?: string) => {
+      try {
+        return readdirSync(join(installPath, sub))
+          .filter((f) => !ext || f.endsWith(ext))
+          .map((f) => (ext ? f.slice(0, -ext.length) : f))
+      } catch {
+        return []
+      }
+    }
+    const manifest = readJson<{ name?: string; description?: string; mcpServers?: Record<string, unknown> } | null>(join(installPath, '.claude-plugin', 'plugin.json'), {}) || {}
+    const mcp = readJson<{ mcpServers?: Record<string, unknown> } | null>(join(installPath, '.mcp.json'), null)
+    return {
+      name: manifest.name || null,
+      description: manifest.description || null,
+      skills: names('skills').filter((s) => existsSync(join(installPath, 'skills', s, 'SKILL.md'))),
+      commands: names('commands', '.md'),
+      agents: names('agents', '.md'),
+      mcp: Object.keys(mcp?.mcpServers || manifest.mcpServers || {}),
+    }
+  }
+
+  async function details(name: string) {
+    const r = await cli(['plugin', 'details', name], { timeout: 30000 })
+    return r.ok ? { tokens: parseTokenCost(r.out), text: r.out } : null
+  }
+
+  // Skills soltas em ~/.claude/skills, ligadas e desligadas (o app guarda as desligadas à parte).
+  function listSkills(): SkillInfo[] {
+    const read = (root: string, enabled: boolean) =>
+      listDirs(root)
+        .filter((n) => existsSync(join(root, n, 'SKILL.md')) && !existsSync(join(root, n, '.claude-plugin', 'plugin.json')))
+        .map((n): SkillInfo => {
+          const dir = join(root, n)
+          const fm = readFrontmatter(join(dir, 'SKILL.md'))
+          return { name: n, title: fm?.name || n, description: fm?.description || '', dir, enabled, link: isLink(dir), git: readGitInfo(realPath(dir)), size: fm?.size || 0 }
+        })
+    return [...read(ctx.skillsDir, true), ...read(ctx.disabledSkills, false)]
+  }
+
+  const mcpOn = () => readJson<{ mcpServers?: Record<string, McpConfig> }>(ctx.claudeJson, {})?.mcpServers || {}
+  const mcpOff = () => readJson<Record<string, McpConfig> | null>(ctx.disabledMcp, {}) || {}
+
+  function listMcp() {
+    const on = mcpOn()
+    return [
+      ...Object.entries(on).map(([name, config]) => ({ name, config, enabled: true })),
+      ...Object.entries(mcpOff())
+        .filter(([name]) => !on[name])
+        .map(([name, config]) => ({ name, config, enabled: false })),
+    ]
+  }
+
+  function editMcp(change: (m: Record<string, McpConfig>) => void) {
+    const data = readJson<{ mcpServers?: Record<string, McpConfig> } | null>(ctx.claudeJson, {}) || {}
+    data.mcpServers = data.mcpServers || {}
+    change(data.mcpServers)
+    writeJson(ctx.claudeJson, data)
+  }
+
+  const outcomeOk = (r: Awaited<ReturnType<typeof cli>>) => r.ok && (r.data as CliData | null)?.outcome !== 'failed'
+
+  // Liga ou desliga um plugin ou mod.
+  async function setPlugin(id: string, on: boolean, onData?: OnData): Promise<StepResult> {
+    const r = await cli(['plugin', on ? 'enable' : 'disable', id, '--json'], { json: true, onData })
+    if (!r.missing) return { ok: outcomeOk(r), out: r.out + r.err }
+    const s = settings()
+    s.enabledPlugins = { ...(s.enabledPlugins || {}), [id]: !!on }
+    writeJson(ctx.settingsJson, s)
+    return { ok: true, out: 'settings.json' }
+  }
+
+  async function uninstallPlugin(id: string, onData?: OnData): Promise<StepResult> {
+    const r = await cli(['plugin', 'uninstall', id, '--json'], { json: true, timeout: 120000, onData })
+    return { ok: outcomeOk(r), missing: r.missing, out: r.out + r.err }
+  }
+
+  // Atualiza o marketplace e o plugin. Se o marketplace pedir para rodar um comando, devolve para a pessoa aprovar.
+  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string): Promise<StepResult> {
+    const mkt = id.split('@')[1]
+    if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') await cli(['plugin', 'marketplace', 'update', mkt], { timeout: 180000, onData })
+    const r = await cli(['plugin', 'update', id, '--json', ...(acceptSha ? ['--accept-command', acceptSha] : [])], { json: true, timeout: 300000, onData })
+    const shown = (r.data as CliData | null)?.shownCommand
+    if (shown?.sha256 && !r.ok) return { ok: false, needsApproval: { command: shown.command || shown.text || '', sha256: shown.sha256 }, out: r.out + r.err }
+    return { ok: outcomeOk(r), missing: r.missing, out: r.out + r.err }
+  }
+
+  const refreshMarketplaces = (onData?: OnData) => cli(['plugin', 'marketplace', 'update'], { timeout: 300000, onData })
+
+  // Desligar uma skill = tirar a pasta de ~/.claude/skills e guardar com o app. Ligar = devolver.
+  function setSkill(name: string, on: boolean): StepResult {
+    const from = on ? join(ctx.disabledSkills, name) : join(ctx.skillsDir, name)
+    const to = on ? join(ctx.skillsDir, name) : join(ctx.disabledSkills, name)
+    if (!isDir(from)) return { ok: false, out: 'pasta não encontrada' }
+    moveDir(from, to)
+    return { ok: true, out: to }
+  }
+
+  // Desligar um conector = guardar a configuração e tirar do Claude Code. Ligar = devolver igualzinho.
+  async function setMcp(name: string, on: boolean, onData?: OnData): Promise<StepResult> {
+    const store = mcpOff()
+    if (!on) {
+      const config = mcpOn()[name]
+      if (!config) return { ok: false, out: 'conector não encontrado' }
+      writeJson(ctx.disabledMcp, { ...store, [name]: config })
+      const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
+      if (r.missing) editMcp((m) => delete m[name])
+      else if (!r.ok) return { ok: false, out: r.out + r.err }
+      return { ok: true, out: '' }
+    }
+    const config = store[name]
+    if (!config) return { ok: false, out: 'configuração guardada não encontrada' }
+    const r = await cli(['mcp', 'add-json', '-s', 'user', name, JSON.stringify(config)], { onData })
+    if (r.missing) editMcp((m) => (m[name] = config))
+    else if (!r.ok) return { ok: false, out: r.out + r.err }
+    delete store[name]
+    writeJson(ctx.disabledMcp, store)
+    return { ok: true, out: '' }
+  }
+
+  async function removeMcp(name: string, onData?: OnData): Promise<StepResult> {
+    const store = mcpOff()
+    if (store[name]) {
+      delete store[name]
+      writeJson(ctx.disabledMcp, store)
+    }
+    if (!mcpOn()[name]) return { ok: true, out: '' }
+    const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
+    if (r.missing) editMcp((m) => delete m[name])
+    return { ok: r.missing || r.ok, out: r.out + r.err }
+  }
+
+  return { cli, listPlugins, marketplaces, marketplaceLatest, inventory, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
+}

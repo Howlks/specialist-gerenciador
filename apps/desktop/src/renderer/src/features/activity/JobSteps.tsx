@@ -1,0 +1,45 @@
+import type { JobStep, StepState } from '../../../../shared/types'
+import { Spinner } from '../../components/Badges'
+import { Icon, type IconName } from '../../components/Icon'
+import { cx } from '../../lib/format'
+import { useI18n } from '../../state/context'
+import s from './Activity.module.css'
+
+const STEP_ICON: Record<StepState, IconName> = { ok: 'check', error: 'x', running: 'clock', manual: 'hand', queued: 'clock', skipped: 'clock', canceled: 'x' }
+const STATE_CLASS: Partial<Record<StepState, string>> = { ok: s.ok, error: s.error, running: s.running, manual: s.manualStep, queued: s.queued, skipped: s.skipped, canceled: s.canceled }
+
+/** Texto do comando de um passo (o mesmo do plano). */
+export function useStepText() {
+  const { t } = useI18n()
+  return (st: JobStep) => {
+    if (st.k === 'exec') return [st.file, ...(st.args || [])].join(' ')
+    if (st.k === 'shell' || st.k === 'copy') return st.cmd || ''
+    if (st.k === 'open') return st.url || ''
+    if (st.k === 'mkdir') return t('step.mkdir', st.path)
+    if (st.k === 'note') return st.text || ''
+    return st.label || ''
+  }
+}
+
+export function JobSteps({ steps }: { steps: JobStep[] }) {
+  const text = useStepText()
+  return (
+    <ul className={s.steps}>
+      {steps.map((st, i) =>
+        st.k === 'header' ? (
+          <li key={i} className={s.hdr}>
+            {st.label}
+          </li>
+        ) : (
+          <li key={i} className={cx(st.state && STATE_CLASS[st.state])}>
+            <span className={s.st}>{st.state === 'running' ? <Spinner size="sm" /> : <Icon name={STEP_ICON[st.state || 'queued']} />}</span>
+            <span>
+              {st.label ? st.label + ' ' : ''}
+              {st.k === 'exec' || st.k === 'shell' ? <code>{text(st)}</code> : st.label ? '' : text(st)}
+            </span>
+          </li>
+        ),
+      )}
+    </ul>
+  )
+}
