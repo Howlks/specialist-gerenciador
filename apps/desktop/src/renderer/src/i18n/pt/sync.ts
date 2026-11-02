@@ -14,7 +14,7 @@ export const sync = {
   'acc.signOut': 'Sair',
   'acc.erase': 'Apagar meus dados do Drive',
   'acc.eraseTitle': 'Apagar seus dados do Drive?',
-  'acc.eraseText': 'O arquivo do Specialist Agent sai do seu Google Drive: o Meu setup, os computadores e as skills levadas para a web. Nada muda nos programas instalados neste computador. Você continua conectado e pode sincronizar de novo quando quiser.',
+  'acc.eraseText': 'O arquivo do Specialist Agent sai do seu Google Drive: o Meu setup, os computadores e as skills levadas para a web. Nada muda nos programas instalados neste computador. Você sai da conta aqui; entre de novo quando quiser voltar a sincronizar.',
   'acc.eraseGo': 'Apagar do Drive',
   'acc.erased': 'Seus dados saíram do Drive.',
   'acc.photo': (n) => `Foto de ${n}`,

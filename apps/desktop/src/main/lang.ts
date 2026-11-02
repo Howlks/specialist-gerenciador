@@ -1,39 +1,45 @@
 // Idioma: português no Brasil (ou com o sistema em português), inglês no resto do mundo.
+import type { PlanTexts } from '@specialist-agent/core/plan'
+import type { PrereqTexts } from '@specialist-agent/core/prereqs'
+import type { Lang, OS } from '../shared/types'
+
 export const BR_ZONES = ['America/Sao_Paulo', 'America/Rio_Branco', 'America/Manaus', 'America/Cuiaba', 'America/Campo_Grande', 'America/Belem', 'America/Fortaleza', 'America/Recife', 'America/Maceio', 'America/Bahia', 'America/Araguaina', 'America/Santarem', 'America/Porto_Velho', 'America/Boa_Vista', 'America/Eirunepe', 'America/Noronha', 'Brazil/East', 'Brazil/West', 'Brazil/Acre', 'Brazil/DeNoronha']
 
-export function detectLang({ languages = [], timeZone = '' } = {}) {
+export function detectLang({ languages = [], timeZone = '' }: { languages?: readonly string[]; timeZone?: string } = {}): Lang {
   if (languages.some((l) => /^pt\b/i.test(String(l)))) return 'pt'
   if (BR_ZONES.includes(timeZone)) return 'pt'
   return 'en'
 }
 
-export const resolveLang = (setting, auto) => (setting === 'pt' || setting === 'en' ? setting : auto)
+export const resolveLang = (setting: string | undefined, auto: Lang): Lang => (setting === 'pt' || setting === 'en' ? setting : auto)
 
 const PT = {
-  prep: (x) => `Preparando o computador: ${x}`,
-  update: (x) => `Atualizar ${x}`,
-  updateMany: (n) => `Atualizar ${n} itens`,
-  updating: (x) => `Atualizando ${x}`,
-  install: (n) => (n === 1 ? 'Instalar 1 item' : `Instalar ${n} itens`),
-  remove: (x) => `Remover ${x}`,
-  enable: (x) => `Ativar ${x}`,
-  disable: (x) => `Desativar ${x}`,
+  prep: (x: string) => `Preparando o computador: ${x}`,
+  update: (x: string) => `Atualizar ${x}`,
+  updateMany: (n: number) => `Atualizar ${n} itens`,
+  updating: (x: string) => `Atualizando ${x}`,
+  install: (n: number) => (n === 1 ? 'Instalar 1 item' : `Instalar ${n} itens`),
+  remove: (x: string) => `Remover ${x}`,
+  enable: (x: string) => `Ativar ${x}`,
+  disable: (x: string) => `Desativar ${x}`,
   pull: 'Baixando as mudanças do GitHub',
   deps: 'Atualizando as dependências',
   trash: 'Mover a pasta para a lixeira',
   unmark: 'Tirar a marca de instalado',
-  uninstallApp: (x) => `Para desinstalar o ${x}, use a lista de programas do sistema. Abri a página para você.`,
-  uninstallMac: (x) => `Para desinstalar o ${x}, arraste o app da pasta Aplicativos para o Lixo.`,
+  uninstallApp: (x: string) => `Para desinstalar o ${x}, use a lista de programas do sistema. Abri a página para você.`,
+  uninstallMac: (x: string) => `Para desinstalar o ${x}, arraste o app da pasta Aplicativos para o Lixo.`,
   terminal: 'Este passo precisa de senha. Copie o comando, cole num terminal e rode:',
   approval: 'O marketplace deste plugin quer rodar um comando para atualizar. Confira antes de aceitar.',
-  notifyDone: (t) => `${t}: pronto.`,
-  notifyError: (t) => `${t}: deu erro. Veja o log na Fila.`,
-  notifyManual: (t) => `${t}: falta um passo seu.`,
+  notifyDone: (t: string) => `${t}: pronto.`,
+  notifyError: (t: string) => `${t}: deu erro. Veja o log na Fila.`,
+  notifyManual: (t: string) => `${t}: falta um passo seu.`,
   request: 'O site pediu para instalar estes itens. Confira e confirme.',
-  tray: 'Specialist Agent',
+  updateReady: (v: string) => `A versão ${v} do Specialist Agent está pronta. Reinicie o app para atualizar.`,
 }
 
-const EN = {
+export type Texts = typeof PT
+
+const EN: Texts = {
   prep: (x) => `Getting the computer ready: ${x}`,
   update: (x) => `Update ${x}`,
   updateMany: (n) => `Update ${n} items`,
@@ -54,19 +60,19 @@ const EN = {
   notifyError: (t) => `${t}: something failed. See the log in Activity.`,
   notifyManual: (t) => `${t}: one step is up to you.`,
   request: 'The website asked to install these items. Review and confirm.',
-  tray: 'Specialist Agent',
+  updateReady: (v) => `Specialist Agent ${v} is ready. Restart the app to update.`,
 }
 
-// Textos dos passos de instalação do CLI, em inglês (o CLI usa português por padrão).
-const OS_EN = { win: 'Windows', mac: 'Mac', linux: 'Linux' }
-export const STEP_TX_EN = {
+// Textos dos passos de instalação do core, em inglês (o core usa português por padrão).
+const OS_EN: Record<OS, string> = { win: 'Windows', mac: 'Mac', linux: 'Linux' }
+export const STEP_TX_EN: PlanTexts = {
   noOs: (os) => 'no version for ' + OS_EN[os],
   noCmd: (os) => 'no install command for ' + OS_EN[os],
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
   opened: (name) => `I opened the ${name} page. `,
   openHint: 'Download and install it from there.',
 }
-export const PRE_TX_EN = {
+export const PRE_TX_EN: PrereqTexts = {
   noWinget: (label) => `${label} is missing and winget was not found. Install "App Installer" from the Microsoft Store and try again.`,
   docker: 'Open Docker Desktop once before using it. It may ask you to restart the computer.',
   espeak: 'eSpeak NG is missing (used for some voices). I opened the page: download and install the .msi file.',
@@ -75,4 +81,4 @@ export const PRE_TX_EN = {
   dockerLinux: 'Install Docker following the guide on the page I opened.',
 }
 
-export const texts = (lang) => (lang === 'en' ? EN : PT)
+export const texts = (lang: Lang): Texts => (lang === 'en' ? EN : PT)

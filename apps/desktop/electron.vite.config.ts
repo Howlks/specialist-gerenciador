@@ -1,10 +1,16 @@
 // Build do app: processo principal (com as threads de PC e de uso), preload e janela em React.
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 import { montarFeedApp } from '../../scripts/feed-app.mjs'
 import { cspPlugin } from './vite.shared'
+
+// No monorepo o Electron fica em apps/desktop/node_modules; o electron-vite (na raiz) não o acharia sozinho.
+const require = createRequire(import.meta.url)
+process.env.ELECTRON_MAJOR_VER ||= String(require('electron/package.json').version).split('.')[0]
+process.env.ELECTRON_EXEC_PATH ||= String(require('electron'))
 
 const raiz = resolve(import.meta.dirname, '../..')
 const config = JSON.parse(readFileSync(resolve(raiz, 'data/config.json'), 'utf8'))
@@ -28,6 +34,8 @@ export default defineConfig({
           'hw-worker': resolve(import.meta.dirname, 'src/main/workers/hw-worker.ts'),
           'usage-worker': resolve(import.meta.dirname, 'src/main/workers/usage-worker.ts'),
         },
+        // .mjs: as threads rodam fora do .asar, longe do package.json que diz "type": "module".
+        output: { entryFileNames: '[name].mjs', chunkFileNames: 'chunks/[name]-[hash].mjs' },
       },
     },
   },
@@ -44,6 +52,6 @@ export default defineConfig({
   renderer: {
     plugins: [react(), cspPlugin()],
     define: { __SA_DEMO__: 'false' },
-    build: { modulePreload: { polyfill: false } },
+    build: { minify: true, modulePreload: { polyfill: false } },
   },
 })

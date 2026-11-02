@@ -1,10 +1,34 @@
 // Onde ficam as coisas no computador. Tudo passa por aqui para os testes poderem usar uma pasta falsa.
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { currentOS } from '@specialist-agent/core/hardware'
+import type { OS } from '../shared/types'
 
-export const currentOS = (p = process.platform) => (p === 'win32' ? 'win' : p === 'darwin' ? 'mac' : 'linux')
+export type Env = Record<string, string | undefined>
 
-export function createEnv({ home = homedir(), os = currentOS(), env = process.env, base } = {}) {
+export interface Ctx {
+  home: string
+  os: OS
+  env: Env
+  claudeDir: string
+  claudeJson: string
+  settingsJson: string
+  skillsDir: string
+  pluginsDir: string
+  projectsDir: string
+  data: string
+  disabledSkills: string
+  disabledMcp: string
+  registryFile: string
+  statusFile: string
+  usageFile: string
+  settingsFile: string
+  feedCache: string
+  catalogCache: string
+  base: string
+}
+
+export function createEnv({ home = homedir(), os = currentOS(process.platform), env = process.env, base }: { home?: string; os?: OS; env?: Env; base?: string } = {}): Ctx {
   const custom = env.CLAUDE_CONFIG_DIR
   const claudeDir = custom || join(home, '.claude')
   const data = join(home, '.specialist-agent')
