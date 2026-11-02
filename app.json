@@ -1,12 +1,16 @@
 {
  "versao": 1,
- "geradoEm": "2026-11-02T15:16:55.456Z",
+ "geradoEm": "2026-11-02T17:30:49.231Z",
  "app": {
   "versao": "3.0.0",
   "downloads": {
    "win": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.0.0/Specialist-Agent-Setup-3.0.0.exe",
    "mac": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.0.0/Specialist-Agent-3.0.0-mac.dmg",
+   "macIntel": "",
    "linux": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.0.0/Specialist-Agent-3.0.0-x86_64.AppImage"
+  },
+  "loja": {
+   "windows": ""
   }
  },
  "patrocinios": [],
