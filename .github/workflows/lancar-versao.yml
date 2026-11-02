@@ -20,6 +20,10 @@ on:
         type: choice
         options: [auto, patch, minor, major]
         default: auto
+      npm:
+        description: "Só publicar no npm uma versão já lançada (por exemplo v3.2.0). Vazio lança uma versão nova."
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -31,6 +35,7 @@ concurrency:
 
 jobs:
   versao:
+    if: ${{ !inputs.npm }}
     runs-on: ubuntu-latest
     outputs:
       lancar: ${{ steps.v.outputs.lancar }}
@@ -128,8 +133,12 @@ jobs:
 
   npm:
     needs: [versao, lancar]
+    # Depois de cada versão lançada, ou à mão (Run workflow com o campo npm) para uma versão que já está na Release.
+    if: ${{ always() && (inputs.npm || needs.lancar.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      TAG: ${{ inputs.npm || needs.versao.outputs.tag }}
     steps:
       - uses: actions/setup-node@v7
         with:
@@ -140,19 +149,20 @@ jobs:
       - name: Baixar o pacote da Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.versao.outputs.tag }}
         run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag inválida: $TAG (use v3.2.0)"; exit 1; }
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.tgz" --pattern SHA256SUMS.txt --dir release
           cd release && sha256sum -c SHA256SUMS.txt
-      - name: Publicar specialist-agent ${{ needs.versao.outputs.versao }}
+      - name: Publicar no npm
         env:
-          VERSAO: ${{ needs.versao.outputs.versao }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
+          VERSAO="${TAG#v}"
           if npm view "specialist-agent@$VERSAO" version >/dev/null 2>&1; then
             echo "Essa versão já está no npm."
           else
-            npm publish "release/specialist-agent-$VERSAO.tgz"
+            # O ./ diz ao npm que é um arquivo (sem ele, "release/x.tgz" vira o repositório release/x no GitHub).
+            npm publish "./release/specialist-agent-$VERSAO.tgz"
           fi
 
   site:
