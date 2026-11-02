@@ -3,7 +3,7 @@ import { contato, esc, idioma, texto, type ContextoLegal, type PaginaGerada } fr
 
 // Página de segurança: curadoria, a checagem automática com as 8 verificações, o que acontece com um risco,
 // como o app protege a pessoa e como avisar de um problema. As verificações e os avisos usam os mesmos
-// textos do site (src/textos.mjs), então a página e os selos nunca se contradizem.
+// textos do site (lib/i18n/textos), então a página e os selos nunca se contradizem.
 export function paginaSeguranca(ctx: ContextoLegal): PaginaGerada {
   const { cfg } = ctx;
   const lang = idioma(ctx);

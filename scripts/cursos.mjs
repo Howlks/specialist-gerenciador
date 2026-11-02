@@ -1,5 +1,5 @@
 // Cursos do site: confere o data/cursos.json e monta a versão pública.
-// A versão pública vai para o site (dentro do index.html e em site/cursos.json) e leva só o que qualquer
+// A versão pública vai para catalog/cursos.json (o site publica em /cursos.json) e leva só o que qualquer
 // pessoa pode ver: títulos, nível, preço, link de compra e o vídeo das aulas de prévia.
 // Vídeo de aula paga e PDF ficam só na área do aluno (Supabase). Se alguém puser isso no data/cursos.json,
 // o build descarta, campo por campo.
