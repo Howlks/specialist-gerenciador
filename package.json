@@ -22,7 +22,7 @@
     "app": "cd apps/desktop && npm start",
     "app:previa": "node scripts/dados.mjs && cd apps/desktop && npm run previa",
     "cli": "node packages/cli/src/main.ts",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "node scripts/dados.mjs && npm run typecheck --workspaces --if-present",
     "test:unit": "vitest run",
     "versao": "node scripts/versao.mjs"
   },
