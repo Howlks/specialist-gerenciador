@@ -43,8 +43,10 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       return true
     }
     if (s.k === 'note' || s.k === 'copy') return 'manual'
+    // Página para baixar ou terminar: vira passo da pessoa, com o botão "Abrir página" na fila.
+    // Nada abre o navegador sozinho; só os ajustes do sistema (auto) abrem direto, como em remover um programa.
     if (s.k === 'open') {
-      openUrl(s.url)
+      if (s.auto) openUrl(s.url)
       return 'manual'
     }
     if (s.unlessExists && existsSync(s.unlessExists)) {

@@ -78,11 +78,14 @@ npm run dist:mac     # no Mac: dist/Specialist-Agent-1.0.0-mac.dmg (Intel e Appl
 npm run dist:linux   # no Linux: dist/Specialist-Agent-1.0.0-x86_64.AppImage
 ```
 
-Sem ter os três sistemas, use o GitHub:
+Sem ter os três sistemas, use o GitHub (grátis em repositório público):
 
-1. No repositório, abra **Actions → App (instaladores) → Run workflow**.
-2. Espere uns 15 minutos. Na página da execução, em **Artifacts**, baixe `specialist-agent-windows`, `specialist-agent-mac` e `specialist-agent-linux`.
-3. Os arquivos ficam lá por 14 dias e só quem tem acesso ao repositório vê.
+1. No repositório, abra **Releases → Draft a new release**.
+2. Em **Choose a tag**, escreva `app-v1.0.0` (a versão do `app/package.json`) e clique em **Create new tag**. Em **Target**, escolha a branch `v3`.
+3. Dê um título, como `Specialist Agent 1.0.0`, e clique em **Publish release**.
+4. A Action **App (instaladores)** gera o `.exe`, o `.dmg` e o `.AppImage`, anexa na Release, liga o botão "Baixar o app" do site e publica o site. Leva uns 20 minutos.
+
+Para uma versão nova, suba o número em `app/package.json` e repita com a tag nova (por exemplo `app-v1.0.1`).
 
 Custo: zero, porque o repositório é público e as Actions de repositório público não gastam a cota. (Em repositório privado, o plano grátis dá 2.000 minutos por mês, o Windows conta em dobro e o Mac 10 vezes; uma rodada completa gastaria perto de 100 a 150 minutos.)
 
@@ -98,10 +101,12 @@ Para tirar os avisos de vez:
 - **Mac:** entrar no Apple Developer Program (US$ 99 por ano), assinar com o certificado Developer ID e notarizar. No `app/package.json`, troque `"identity": "-"` pelo nome do certificado e ligue `hardenedRuntime`.
 - **Windows (grátis):** inscrever o projeto na SignPath Foundation (signpath.org), que assina de graça projetos de código aberto. Depois de aprovado, a assinatura entra na Action **App (instaladores)**. As opções pagas são o serviço de assinatura da Microsoft na nuvem ou um certificado de uma autoridade certificadora. A reputação no SmartScreen cresce com os downloads.
 
-## Publicar os downloads (quando for a hora)
+## Publicar os downloads
 
-1. Ponha os instaladores num lugar público: as Releases de um repositório público (por exemplo `specialist-agent-releases`) ou a pasta `downloads/` do site.
-2. Preencha os links em `data/config.json`:
+A Release faz isso sozinha (item acima). Para ligar à mão, por exemplo com arquivos de outro lugar:
+
+1. Ponha os instaladores num lugar público.
+2. Preencha os links em `data/config.json` (ou rode `node scripts/ligar-downloads.mjs app-v1.0.0`, que preenche com os links da Release):
    ```json
    "app": { "versao": "1.0.0", "downloads": { "win": "https://...exe", "mac": "https://...dmg", "linux": "https://...AppImage" } }
    ```

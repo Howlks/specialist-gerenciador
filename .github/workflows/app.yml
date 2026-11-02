@@ -1,19 +1,22 @@
 name: App (instaladores)
 
 # Gera os instaladores do app para Windows (.exe), Mac (.dmg) e Linux (.AppImage).
-# Com uma tag app-v1.2.3, publica os três numa Release do GitHub, de onde o site manda baixar.
+# Quando você publica uma Release com a tag app-v<versão> (Releases > Draft a new release), ela:
+#   1. gera os três instaladores e anexa na Release;
+#   2. liga o botão "Baixar o app" do site aos arquivos e publica o site no domínio.
 # Rodado à mão (Actions > App (instaladores) > Run workflow), só gera os arquivos para conferir.
 # Grátis em repositório público.
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-  push:
-    tags: ['app-v*']
 
 permissions:
   contents: write
 
 jobs:
   instaladores:
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'app-v')
     strategy:
       fail-fast: false
       matrix:
@@ -36,6 +39,12 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
+      - name: Conferir a tag com a versão do app
+        if: github.event_name == 'release'
+        shell: bash
+        run: |
+          v=$(node -p "require('./app/package.json').version")
+          test "${{ github.event.release.tag_name }}" = "app-v$v" || { echo "A tag precisa ser app-v$v"; exit 1; }
       - name: Gerar o catálogo
         run: node scripts/build.mjs
       - name: Instalar o Electron
@@ -59,7 +68,7 @@ jobs:
           retention-days: 14
 
   release:
-    if: startsWith(github.ref, 'refs/tags/app-v')
+    if: github.event_name == 'release'
     needs: instaladores
     runs-on: ubuntu-latest
     steps:
@@ -71,14 +80,42 @@ jobs:
         run: ls -la dist && ls dist/*.exe dist/*.dmg dist/*.AppImage
       - uses: softprops/action-gh-release@v2
         with:
-          name: Specialist Agent ${{ github.ref_name }}
+          tag_name: ${{ github.event.release.tag_name }}
           files: dist/*
-          make_latest: true
+          append_body: true
           body: |
-            App Specialist Agent para Windows, Mac e Linux. Mostra o que está instalado no Claude Code e no computador, avisa o que tem atualização e deixa ativar, desativar e remover com um clique.
 
             **Windows:** baixe o `.exe`. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
             **Mac:** baixe o `.dmg` (Intel e Apple Silicon). Se o Mac avisar que não conseguiu verificar o app, abra **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
             **Linux:** baixe o `.AppImage`, marque como executável e abra.
 
-            Os instaladores ainda não têm assinatura paga, por isso o aviso na primeira vez. O código está neste repositório.
+            Os instaladores ainda não têm assinatura paga, por isso o aviso na primeira vez.
+
+  site:
+    if: github.event_name == 'release'
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.target_commitish }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ligar o botão "Baixar o app" aos arquivos da Release
+        run: node scripts/ligar-downloads.mjs "${{ github.event.release.tag_name }}" "${{ github.repository }}"
+      - name: Gerar o site
+        run: node scripts/build.mjs
+      - name: Salvar no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/config.json site catalog
+          git diff --cached --quiet || git commit -m "chore(app): liga os downloads do app ${{ github.event.release.tag_name }}"
+          git push origin HEAD:${{ github.event.release.target_commitish }}
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: site
+          branch: gh-pages
+          clean: true
+          commit-message: "Publica o site com o app ${{ github.event.release.tag_name }}"

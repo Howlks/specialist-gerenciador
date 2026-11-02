@@ -1,22 +1,21 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="site/logo-completo-escuro-animado.svg"><img src="site/logo-completo-animado.svg" alt="Specialist Agent" width="360"></picture></p>
 
 <p align="center"><b>Transforme o seu Claude Code num especialista.</b><br>
-Packs prontos de mods, skills, plugins e programas de IA, com checagem do PC e instalador para Windows e Mac.</p>
+O gerenciador de pacotes da sua IA: instale, atualize, ligue e desligue mods, skills, plugins e programas num app só.</p>
 
 ---
 
-O Specialist Agent é um catálogo de projetos famosos do GitHub para o Claude Code e para IA no seu computador, com um app que gerencia tudo o que você instalou. Você escolhe um pack pronto (ou monta o seu), vê o que roda na sua máquina e instala de uma vez. Site e app em português e inglês, com troca automática (português no Brasil, inglês no resto do mundo).
+O Specialist Agent é um gerenciador de pacotes de IA: um app para Windows, Mac e Linux que instala e gerencia projetos famosos do GitHub para o Claude Code e para IA no seu computador. Você escolhe um pack pronto (ou monta o seu no site), vê o que roda na sua máquina e o app instala, atualiza, liga, desliga e remove. Site e app em português e inglês, com troca automática (português no Brasil, inglês no resto do mundo).
 
+- **App para Windows, Mac e Linux**: mostra o que está instalado, avisa o que tem atualização, o que foi descontinuado e o que está parado, ativa e desativa skills, plugins, mods e conectores com uma chave, mostra quais skills você mais usa e sugere o que combina com o seu setup. Veja [docs/APP.md](docs/APP.md).
 - **144 projetos** com estrelas, contribuidores, licença e data de atualização vindos do GitHub.
 - **30 packs prontos separados por tema**: Terminal e mods, Jogos (Roblox, Unity, Unreal, Godot e celular, navegador, arte 3D e som), Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (programas do PC, apps Android, sites e APIs, firmware, CTF e análise de malware, sempre para uso autorizado).
-- **App para Windows, Mac e Linux**: mostra o que está instalado, avisa o que tem atualização, o que foi descontinuado e o que está parado, ativa e desativa skills, plugins, mods e conectores com uma chave, mostra quais skills você mais usa e sugere o que combina com o seu setup. Veja [docs/APP.md](docs/APP.md).
 - **Checagem do PC**: diz o que roda bem, o que roda no limite e o que não roda.
 - **Scripts de instalação** para quem prefere não instalar o app, mostrando cada comando antes de rodar.
 - **Linha de comando**: `npx specialist-agent` com catálogo, packs, instalador e checagem do PC (ainda não publicado no npm).
 - **Conector MCP**: `npx specialist-agent mcp` liga o catálogo ao Claude Code (e a outros agentes). O próprio Claude busca projetos, vê packs, confere o PC e manda o pedido para o app, que pede a sua confirmação antes de instalar.
 - **Verificação de segurança semanal** com 8 checagens por projeto (origem, licença, manutenção, popularidade, comunidade, oficial, comandos e varredura do código das skills e plugins), mostrada no site e no app.
-- **Custo zero**: site no GitHub Pages, robôs no GitHub Actions, área do aluno no Supabase grátis com login do Google. Veja [docs/CUSTO-ZERO.md](docs/CUSTO-ZERO.md).
-- **Cursos** com ementa pública e área do aluno (login pelo e-mail, vídeos não listados do YouTube e PDFs privados), grátis com o Supabase. Veja [docs/CURSOS.md](docs/CURSOS.md).
+- **Custo zero**: site no GitHub Pages, robôs e instaladores no GitHub Actions. Veja [docs/CUSTO-ZERO.md](docs/CUSTO-ZERO.md).
 - **Página de segurança** (`/seguranca` e `/security`) e `/.well-known/security.txt`, gerados no build.
 
 ## Rodar no seu computador

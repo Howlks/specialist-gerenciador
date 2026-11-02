@@ -34,6 +34,11 @@ export function validarCatalogo({ catalogo, estatisticas }) {
     for (const c of item.cats || []) if (!catalogo.categorias[c]) erros.push(`${onde}: categoria desconhecida "${c}"`);
     for (const e of item.env || []) if (!catalogo.ambientes[e]) erros.push(`${onde}: ambiente desconhecido "${e}"`);
     for (const n of item.need || []) if (!catalogo.prerequisitos[n]) erros.push(`${onde}: pré-requisito desconhecido "${n}"`);
+    // "Mais detalhes" do Meu setup: poderes (2 a 4 frases curtas, em português e inglês) e vídeo do YouTube
+    const frases = (l) => Array.isArray(l) && l.length >= 2 && l.length <= 4 && l.every((x) => typeof x === "string" && x.trim() && x.length <= 120);
+    if (item.poderes !== undefined && !frases(item.poderes)) erros.push(`${onde}: "poderes" precisa ter de 2 a 4 frases curtas`);
+    if (item.en?.poderes !== undefined && !frases(item.en.poderes)) erros.push(`${onde}: "en.poderes" precisa ter de 2 a 4 frases curtas`);
+    if (item.video !== undefined && !/^https:\/\/(www\.youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{11}$/.test(item.video)) erros.push(`${onde}: "video" precisa ser um link do YouTube`);
     const verifica = TIPOS_INSTALACAO[item.i?.t];
     if (!verifica) erros.push(`${onde}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!verifica(item.i)) erros.push(`${onde}: instalação "${item.i.t}" incompleta`);

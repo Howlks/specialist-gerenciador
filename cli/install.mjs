@@ -160,7 +160,7 @@ export function buildPlan(requested, cat, index, opts) {
 export function stepText(s) {
   if (s.type === 'exec') return [s.file, ...s.args].map((a) => quoteArg(tilde(a))).join(' ')
   if (s.type === 'shell') return s.cmd
-  if (s.type === 'open') return 'abre no navegador: ' + s.url
+  if (s.type === 'open') return 'página para baixar: ' + s.url
   if (s.type === 'mkdir') return 'cria a pasta ' + tilde(s.path)
   return s.text
 }
@@ -286,8 +286,8 @@ function runStep(s, plan, indent) {
     return true
   }
   if (s.type === 'open') {
-    const opened = openUrl(s.url, plan.os)
-    say(`${indent}${opened ? 'Abrindo no navegador' : 'Abra no navegador'}: ${s.url}`)
+    // Não abre o navegador sozinho: mostra o link para a pessoa abrir quando quiser.
+    say(`${indent}Abra no navegador quando quiser: ${s.url}`)
     return true
   }
   if (s.unlessExists && existsSync(s.unlessExists)) {

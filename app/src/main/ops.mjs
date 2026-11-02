@@ -113,7 +113,7 @@ export function createOps({ ctx, claude, exec, trash, registry }) {
     if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, forget]
     if (e.source === 'program') {
       const url = ctx.os === 'win' ? 'ms-settings:appsfeatures' : null
-      return [header, ...(url ? [{ k: 'open', url, label: T.uninstallApp(e.name) }] : []), { k: 'note', text: ctx.os === 'mac' ? T.uninstallMac(e.name) : T.uninstallApp(e.name) }, forget]
+      return [header, ...(url ? [{ k: 'open', url, label: T.uninstallApp(e.name), auto: true }] : []), { k: 'note', text: ctx.os === 'mac' ? T.uninstallMac(e.name) : T.uninstallApp(e.name) }, forget]
     }
     if (e.source === 'manual') return [header, forget]
     return []

@@ -202,7 +202,17 @@ select{font:14px var(--body);color:var(--ink);background:var(--raise);border:1px
 .group{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
 .g-h{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
 .g-h b{font-size:16px}
-.srow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.srow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.srow .row-main{flex:1}
+.sdet summary{cursor:pointer;color:var(--copper);font-weight:600;font-size:13px;list-style:none;display:inline-flex;align-items:center;gap:7px;margin-top:2px}
+.sdet summary::-webkit-details-marker{display:none}
+.sdet summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.sdet[open] summary::before{transform:rotate(45deg)}
+.sdet-b{display:flex;flex-direction:column;gap:10px;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:14px}
+.sdet-b p{margin:0}
+.sdet-b .lbl{display:block;margin-bottom:4px}
+.powers{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.sdet-b .btn svg{width:14px;height:14px}
 .srow:first-of-type{border-top:0}
 .row-main{min-width:0;display:flex;flex-direction:column;gap:3px}
 .row-main small{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
@@ -264,6 +274,16 @@ dialog::backdrop{background:var(--scrim)}
 .dlg{padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto;max-height:calc(100vh - 42px)}
 .dlg h2{font:700 20px var(--display)}
 .dlg-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+dialog.wide{width:min(760px,calc(100vw - 32px))}
+body:not(.cursos-on) [data-cursos]{display:none!important}
+#acharBody .assist-res{border-top:0;padding-top:0}
+#acharBody .pack{box-shadow:none}
+#acharQ{margin-top:-6px}
+.cf-trust{display:flex;flex-direction:column;gap:6px;max-width:760px}
+.cf-trust p{margin:0}
+.cf-termo{max-width:760px}
+.assist .again{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}
+.assist .again svg{width:15px;height:15px}
 .pc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (max-width:480px){.pc-fields{grid-template-columns:1fr}}
 .pc-fields label,.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
@@ -616,7 +636,7 @@ details.scripts[open]>summary b::before{transform:rotate(45deg)}
       <a href="#inicio" data-t="nav.inicio">{{t:nav.inicio}}</a>
       <a href="#explorar" data-t="nav.explorar">{{t:nav.explorar}}</a>
       <a href="#pacotes" data-t="nav.packs">{{t:nav.packs}}</a>
-      <a href="#cursos" data-t="nav.cursos">{{t:nav.cursos}}</a>
+      <a href="#cursos" data-cursos data-t="nav.cursos">{{t:nav.cursos}}</a>
       <a href="#setup"><span data-t="nav.setup">{{t:nav.setup}}</span> <span class="count" id="navCount" hidden>0</span></a>
       <a href="#como-funciona" data-t="nav.como">{{t:nav.como}}</a>
     </nav>
@@ -638,7 +658,7 @@ details.scripts[open]>summary b::before{transform:rotate(45deg)}
         <span class="eyebrow"><i></i><span data-t="hero.eyebrow">{{t:hero.eyebrow}}</span></span>
         <h1 data-t="hero.h1">{{t:hero.h1}}</h1>
         <p class="lede" data-t="hero.lede">{{t:hero.lede}}</p>
-        <div class="hero-cta"><a class="btn pri" href="#pacotes" data-t="hero.ctaPacks">{{t:hero.ctaPacks}}</a><a class="btn" href="#explorar" data-t="hero.ctaExplore">{{t:hero.ctaExplore}}</a></div>
+        <div class="hero-cta" id="heroCta"><a class="btn pri" href="#pacotes" data-t="hero.ctaPacks">{{t:hero.ctaPacks}}</a><a class="btn" href="#explorar" data-t="hero.ctaExplore">{{t:hero.ctaExplore}}</a></div>
         <div class="facts" id="facts"></div>
       </div>
       <div class="hero-side">
@@ -715,72 +735,14 @@ details.scripts[open]>summary b::before{transform:rotate(45deg)}
       <h1 class="h1s" data-t="cf.h">{{t:cf.h}}</h1>
       <p class="lede" data-t="cf.lede">{{t:cf.lede}}</p>
     </div>
-    <div class="sec">
-      <div class="sec-h"><div><h2 data-t="cf.flowH">{{t:cf.flowH}}</h2></div></div>
-      <ol class="flow">
-        <li><b data-t="cf.f1T">{{t:cf.f1T}}</b><span data-t="cf.f1D">{{t:cf.f1D}}</span></li>
-        <li><b data-t="cf.f2T">{{t:cf.f2T}}</b><span data-t="cf.f2D">{{t:cf.f2D}}</span></li>
-        <li><b data-t="cf.f3T">{{t:cf.f3T}}</b><span data-t="cf.f3D">{{t:cf.f3D}}</span></li>
-        <li><b data-t="cf.f4T">{{t:cf.f4T}}</b><span data-t="cf.f4D">{{t:cf.f4D}}</span></li>
-        <li><b data-t="cf.f5T">{{t:cf.f5T}}</b><span data-t="cf.f5D">{{t:cf.f5D}}</span></li>
-      </ol>
-    </div>
-    <div class="cols">
-      <div class="card-s"><h3 data-t="cf.rulesH">{{t:cf.rulesH}}</h3><ul>
-        <li data-t="cf.r1">{{t:cf.r1}}</li>
-        <li data-t="cf.r2">{{t:cf.r2}}</li>
-        <li data-t="cf.r3">{{t:cf.r3}}</li>
-        <li data-t="cf.r4">{{t:cf.r4}}</li>
-      </ul></div>
-      <div class="card-s"><h3 data-t="cf.beginH">{{t:cf.beginH}}</h3><ul>
-        <li data-t="cf.b1">{{t:cf.b1}}</li>
-        <li data-t="cf.b2">{{t:cf.b2}}</li>
-        <li data-t="cf.b3">{{t:cf.b3}}</li>
-        <li data-t="cf.b4">{{t:cf.b4}}</li>
-        <li data-t="cf.b5">{{t:cf.b5}}</li>
-      </ul></div>
-      <div class="card-s"><h3 data-t="cf.secH">{{t:cf.secH}}</h3><ul>
-        <li data-t="cf.s1">{{t:cf.s1}}</li>
-        <li data-t="cf.s2">{{t:cf.s2}}</li>
-        <li data-t="cf.s3">{{t:cf.s3}}</li>
-        <li data-t="cf.s4">{{t:cf.s4}}</li>
-        <li><a class="link" data-link="seguranca" href="__LINK_SEGURANCA__" data-t="trust.link">{{t:trust.link}}</a></li>
-      </ul></div>
-      <div class="card-s"><h3 data-t="cf.moneyH">{{t:cf.moneyH}}</h3><ul>
-        <li data-t="cf.money1">{{t:cf.money1}}</li>
-        <li data-t="cf.money2">{{t:cf.money2}}</li>
-        <li data-t="cf.money3">{{t:cf.money3}}</li>
-        <li data-t="cf.money4">{{t:cf.money4}}</li>
-        <li><a class="link" data-link="transparencia" href="__LINK_TRANSPARENCIA__" data-t="cf.moneyLink">{{t:cf.moneyLink}}</a></li>
-      </ul></div>
-    </div>
-    <div class="sec">
-      <div class="sec-h"><div><h2 data-t="cf.othersH">{{t:cf.othersH}}</h2><p data-t="cf.othersSub">{{t:cf.othersSub}}</p></div></div>
-      <div class="tbl"><table>
-        <thead><tr><th data-t="cf.th1">{{t:cf.th1}}</th><th data-t="cf.th2">{{t:cf.th2}}</th><th data-t="cf.th3">{{t:cf.th3}}</th></tr></thead>
-        <tbody>
-          <tr><td><b>Pinokio</b></td><td data-t="cf.pin1">{{t:cf.pin1}}</td><td data-t="cf.pin2">{{t:cf.pin2}}</td></tr>
-          <tr><td><b>Claude Code Templates</b></td><td data-t="cf.cct1">{{t:cf.cct1}}</td><td data-t="cf.cct2">{{t:cf.cct2}}</td></tr>
-          <tr><td><b>npx skills</b></td><td data-t="cf.sk1">{{t:cf.sk1}}</td><td data-t="cf.sk2">{{t:cf.sk2}}</td></tr>
-          <tr><td><b>Stability Matrix</b></td><td data-t="cf.sm1">{{t:cf.sm1}}</td><td data-t="cf.sm2">{{t:cf.sm2}}</td></tr>
-          <tr><td><b>Specialist Agent</b></td><td data-t="cf.sa1">{{t:cf.sa1}}</td><td data-t="cf.sa2">{{t:cf.sa2}}</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-    <div class="sec">
-      <div class="sec-h"><div><h2 data-t="cf.nextH">{{t:cf.nextH}}</h2></div></div>
-      <ol class="flow four">
-        <li><b data-t="cf.n1T">{{t:cf.n1T}}</b><span data-t="cf.n1D">{{t:cf.n1D}}</span></li>
-        <li><b data-t="cf.n2T">{{t:cf.n2T}}</b><span data-t="cf.n2D">{{t:cf.n2D}}</span></li>
-        <li><b data-t="cf.n3T">{{t:cf.n3T}}</b><span data-t="cf.n3D">{{t:cf.n3D}}</span></li>
-        <li><b data-t="cf.n4T">{{t:cf.n4T}}</b><span data-t="cf.n4D">{{t:cf.n4D}}</span></li>
-      </ol>
-    </div>
-    <div class="sec">
-      <div class="sec-h"><div><h2 data-t="termo.h">{{t:termo.h}}</h2></div></div>
-      <div class="termo" id="termoBox"></div>
-    </div>
-    <p class="note" data-t="cf.note">{{t:cf.note}}</p>
+    <ol class="flow four">
+      <li><b data-t="cf.p1T">{{t:cf.p1T}}</b><span data-t="cf.p1D">{{t:cf.p1D}}</span></li>
+      <li><b data-t="cf.p2T">{{t:cf.p2T}}</b><span data-t="cf.p2D">{{t:cf.p2D}}</span></li>
+      <li><b data-t="cf.p3T">{{t:cf.p3T}}</b><span data-t="cf.p3D">{{t:cf.p3D}}</span></li>
+      <li><b data-t="cf.p4T">{{t:cf.p4T}}</b><span data-t="cf.p4D">{{t:cf.p4D}}</span></li>
+    </ol>
+    <div class="card-s cf-trust"><h3 data-t="cf.trustH">{{t:cf.trustH}}</h3><p data-t="cf.trustD">{{t:cf.trustD}}</p><a class="link" data-link="seguranca" href="__LINK_SEGURANCA__" data-t="trust.link">{{t:trust.link}}</a></div>
+    <details class="help cf-termo"><summary data-t="termo.h">{{t:termo.h}}</summary><div class="termo" id="termoBox"></div></details>
   </section>
 
  </div>
@@ -789,7 +751,7 @@ details.scripts[open]>summary b::before{transform:rotate(45deg)}
 <footer class="gutter"><div class="wrap">
   <div class="foot">
     <div><a class="brand" href="#inicio" aria-label="{{a:brand.aria}}" data-ta="aria-label:brand.aria"><svg viewBox="5 10.9 54 54" aria-hidden="true">__MARCA__</svg><span>Specialist <b>Agent</b></span></a><p class="note" style="margin-top:10px;max-width:44ch" data-cfg="slogan">__SLOGAN__</p></div>
-    <div><b data-t="foot.product">{{t:foot.product}}</b><a href="#explorar" data-t="nav.explorar">{{t:nav.explorar}}</a><a href="#pacotes" data-t="nav.packs">{{t:nav.packs}}</a><a href="#cursos" data-t="nav.cursos">{{t:nav.cursos}}</a><a href="#setup" data-t="nav.setup">{{t:nav.setup}}</a><button data-act="app-get" data-t="foot.app">{{t:foot.app}}</button><a href="#como-funciona" data-t="nav.como">{{t:nav.como}}</a></div>
+    <div><b data-t="foot.product">{{t:foot.product}}</b><a href="#explorar" data-t="nav.explorar">{{t:nav.explorar}}</a><a href="#pacotes" data-t="nav.packs">{{t:nav.packs}}</a><a href="#cursos" data-cursos data-t="nav.cursos">{{t:nav.cursos}}</a><a href="#setup" data-t="nav.setup">{{t:nav.setup}}</a><button data-act="app-get" data-t="foot.app">{{t:foot.app}}</button><a href="#como-funciona" data-t="nav.como">{{t:nav.como}}</a></div>
     <div><b data-t="foot.project">{{t:foot.project}}</b><button data-act="apoio" hidden data-t="apoio.btn">{{t:apoio.btn}}</button><a data-link="transparencia" href="__LINK_TRANSPARENCIA__" data-t="foot.transp">{{t:foot.transp}}</a><a data-link="termos" href="__LINK_TERMOS__" data-t="foot.terms">{{t:foot.terms}}</a><a data-link="privacidade" href="__LINK_PRIVACIDADE__" data-t="foot.privacy">{{t:foot.privacy}}</a><a data-link="seguranca" href="__LINK_SEGURANCA__" data-t="foot.security">{{t:foot.security}}</a><a id="anuncieLink" href="#" hidden data-t="foot.advertise">{{t:foot.advertise}}</a></div>
   </div>
   <div class="legal"><span data-t="foot.legal">{{t:foot.legal}}</span><span data-t="foot.owners">{{t:foot.owners}}</span></div>
@@ -846,12 +808,22 @@ details.scripts[open]>summary b::before{transform:rotate(45deg)}
   </div>
 </dialog>
 
+<dialog id="dlgAchar" class="wide" aria-labelledby="acharH">
+  <div class="dlg">
+    <div class="dr-head"><h2 id="acharH" data-t="assist.resH">{{t:assist.resH}}</h2><button class="x" data-act="close-dlg" data-id="dlgAchar" aria-label="{{a:ui.close}}" data-ta="aria-label:ui.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <p class="note" id="acharQ"></p>
+    <div id="acharBody"></div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
 /* ============ dados ============ */
 const CFG=__CONFIG__;
+/* a aba de cursos só aparece quando o config liga (cursos.mostrar) */
+const CURSOS_ON=!!(CFG.cursos&&CFG.cursos.mostrar===true);
 const ARTIFACT=__ARTEFATO__;
 const DATA_ISO=__DATA_ISO__;
 const SITE=__SITE__;
@@ -1094,7 +1066,7 @@ function winPre(n){
   if(n==="uv")return 'if (-not (Tem uv)) { Write-Host "'+psq(t("sw.uv"))+'" -ForegroundColor Yellow; powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex"; Atualizar-Path }';
   if(n==="node")return 'if (-not (Tem node)) { Instalar-Winget "OpenJS.NodeJS.LTS" "Node.js" }';
   if(n==="ffmpeg")return 'if (-not (Tem ffmpeg)) { Instalar-Winget "Gyan.FFmpeg" "FFmpeg" }';
-  if(n==="espeak")return 'if (-not (Test-Path (Join-Path $env:ProgramFiles "eSpeak NG"))) { Write-Host "'+psq(t("sw.espeak"))+'" -ForegroundColor Yellow; Start-Process "https://github.com/espeak-ng/espeak-ng/releases/latest" }';
+  if(n==="espeak")return 'if (-not (Test-Path (Join-Path $env:ProgramFiles "eSpeak NG"))) { Write-Host "'+psq(t("sw.espeak"))+'" -ForegroundColor Yellow; $links += "eSpeak NG: https://github.com/espeak-ng/espeak-ng/releases/latest" }';
   if(n==="docker")return 'if (-not (Tem docker)) { Instalar-Winget "Docker.DockerDesktop" "Docker Desktop"; Write-Host "'+psq(t("sw.docker"))+'" -ForegroundColor Yellow }';
   if(n==="claude")return 'if (-not (Tem claude)) { Write-Host "'+psq(t("sw.claude"))+'" -ForegroundColor Yellow; powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://claude.ai/install.ps1 | iex"; Atualizar-Path }';
   return "";
@@ -1118,14 +1090,14 @@ function winLines(m,E){
   if(!m.os.win){L.push('Write-Host "'+psq(t("sw.noOs",{x:n,os:"Windows"}))+'" -ForegroundColor DarkYellow','$pulados += "'+n+'"');return L;}
   if(i.t==="cmd")i.c.forEach(c=>{const k=mkt(c,E);if(k===2)return;const w=winMcp(c);L.push((w.includes(" -- ")?'cmd /c "'+w+'"':w)+(k?"":chk));});
   else if(i.t==="one")L.push('powershell -NoProfile -ExecutionPolicy ByPass -Command "'+i.win+'"'+chk);
-  else if(i.t==="open"){const msg=iMsg(m,"");L.push('Start-Process "'+i.win+'"','Write-Host "'+psq(t("sw.opened",{x:n})+" "+(msg||t("sw.getThere")))+'" -ForegroundColor Yellow');}
+  else if(i.t==="open"){const msg=iMsg(m,"");L.push('Write-Host "'+psq(t("sw.getLink",{x:n})+(msg?" "+msg:""))+'" -ForegroundColor Yellow','$links += "'+n+': '+psq(i.win)+'"');}
   else if(i.t==="info")L.push('Write-Host "'+psq(iMsg(m,""))+'" -ForegroundColor Yellow');
-  else if(i.t==="pip")L.push('New-Item -ItemType Directory -Force -Path "'+i.dir+'" | Out-Null','Set-Location "'+i.dir+'"','uv venv --python 3.11 --allow-existing'+chk,'uv pip install --torch-backend=auto '+i.pkgs+chk);
-  else if(i.t==="skilldir")L.push('$destino = Join-Path $HOME ".claude\\skills\\'+i.dir+'"','if (-not (Test-Path $destino)) { git clone --depth 1 '+i.url+' $destino'+chk+' }');
+  else if(i.t==="pip")L.push('New-Item -ItemType Directory -Force -Path "'+i.dir+'" | Out-Null','Set-Location "'+i.dir+'"','uv venv --python 3.11 --allow-existing'+chk,'uv pip install --upgrade --torch-backend=auto '+i.pkgs+chk);
+  else if(i.t==="skilldir")L.push('$destino = Join-Path $HOME ".claude\\skills\\'+i.dir+'"','if (-not (Test-Path $destino)) { git clone --depth 1 '+i.url+' $destino'+chk+' } else { git -C $destino pull --ff-only --quiet }');
   else if(i.t==="repo"){
-    L.push('if (-not (Test-Path "'+i.dir+'")) { git clone --depth 1 '+i.url+' "'+i.dir+'"'+chk+' }','Set-Location "'+i.dir+'"');
+    L.push('if (-not (Test-Path "'+i.dir+'")) { git clone --depth 1 '+i.url+' "'+i.dir+'"'+chk+' } else { git -C "'+i.dir+'" pull --ff-only --quiet }','Set-Location "'+i.dir+'"');
     if(i.venv)L.push('uv venv --python 3.11 --allow-existing'+chk);
-    if(i.pipLocal)L.push('uv pip install --torch-backend=auto .'+chk);
+    if(i.pipLocal)L.push('uv pip install --upgrade --torch-backend=auto .'+chk);
     (i.all||[]).forEach(c=>{const k=mkt(c,E);if(k===2)return;L.push(winMcp(c).replace(/\{TORCH\}/g,torchX("win"))+(k?"":chk));});
     const msg=iMsg(m,"win");if(msg)L.push('Write-Host "'+psq(msg)+'" -ForegroundColor Yellow');
   }
@@ -1140,14 +1112,14 @@ function macLines(m,E){
   if(!m.os.mac){L.push('echo "'+shq(t("sw.noOs",{x:n,os:"Mac"}))+'"','PULADOS="$PULADOS '+n+';"');return L;}
   if(i.t==="cmd")i.c.forEach(c=>{const k=mkt(c,E);if(k===2)return;L.push(c+(k?"":f));});
   else if(i.t==="one")L.push(i.mac+f);
-  else if(i.t==="open"){const msg=iMsg(m,"");L.push('open "'+i.mac+'"','echo "'+shq(t("sw.opened",{x:n})+" "+(msg||t("sw.getThere")))+'"');}
+  else if(i.t==="open"){const msg=iMsg(m,"");L.push('echo "'+shq(t("sw.getLink",{x:n})+(msg?" "+msg:""))+'"','LINKS+=("'+n+': '+shq(i.mac)+'")');}
   else if(i.t==="info")L.push('echo "'+shq(iMsg(m,""))+'"');
-  else if(i.t==="pip")L.push('mkdir -p "'+i.dir+'" && cd "'+i.dir+'"'+f,'uv venv --python 3.11 --allow-existing'+f,'uv pip install --torch-backend=auto '+i.pkgs+f);
-  else if(i.t==="skilldir")L.push('[ -d "$HOME/.claude/skills/'+i.dir+'" ] || git clone --depth 1 '+i.url+' "$HOME/.claude/skills/'+i.dir+'"'+f);
+  else if(i.t==="pip")L.push('mkdir -p "'+i.dir+'" && cd "'+i.dir+'"'+f,'uv venv --python 3.11 --allow-existing'+f,'uv pip install --upgrade --torch-backend=auto '+i.pkgs+f);
+  else if(i.t==="skilldir")L.push('if [ -d "$HOME/.claude/skills/'+i.dir+'" ]; then git -C "$HOME/.claude/skills/'+i.dir+'" pull --ff-only --quiet; else git clone --depth 1 '+i.url+' "$HOME/.claude/skills/'+i.dir+'"'+f+'; fi');
   else if(i.t==="repo"){
-    L.push('[ -d "'+i.dir+'" ] || git clone --depth 1 '+i.url+' "'+i.dir+'"'+f,'cd "'+i.dir+'"'+f);
+    L.push('if [ -d "'+i.dir+'" ]; then git -C "'+i.dir+'" pull --ff-only --quiet; else git clone --depth 1 '+i.url+' "'+i.dir+'"'+f+'; fi','cd "'+i.dir+'"'+f);
     if(i.venv)L.push('uv venv --python 3.11 --allow-existing'+f);
-    if(i.pipLocal)L.push('uv pip install --torch-backend=auto .'+f);
+    if(i.pipLocal)L.push('uv pip install --upgrade --torch-backend=auto .'+f);
     (i.all||[]).forEach(c=>{const k=mkt(c,E);if(k===2)return;L.push(c.replace(/\{TORCH\}/g,torchX("mac"))+(k?"":f));});
     const msg=iMsg(m,"mac");if(msg)L.push('echo "'+shq(msg)+'"');
   }
@@ -1163,6 +1135,8 @@ function genWin(list){
    '# '+t("sw.from",{r:fn.readme}),
    '',
    '$ErrorActionPreference = "Continue"',
+   '# '+t("sw.quiet"),
+   '$env:BROWSER = "none"; $env:NO_UPDATE_NOTIFIER = "1"; $env:npm_config_update_notifier = "false"; $env:npm_config_prefer_online = "true"; $env:PIP_DISABLE_PIP_VERSION_CHECK = "1"',
    '$base = Join-Path $HOME "SpecialistAgent"',
    'New-Item -ItemType Directory -Force -Path $base | Out-Null',
    'try { Start-Transcript -Path (Join-Path $base "'+fn.log+'") -Append | Out-Null } catch {}',
@@ -1171,12 +1145,12 @@ function genWin(list){
    'function Instalar-Winget($id, $nome) {',
    '  if (-not (Tem winget)) { Write-Host "'+psq(t("sw.noWinget"))+'" -ForegroundColor Red; return }',
    '  Write-Host "'+t("sw.installingX",{x:"$nome"})+'" -ForegroundColor Yellow',
-   '  winget install -e --id $id --accept-source-agreements --accept-package-agreements',
+   '  winget install -e --id $id --silent --disable-interactivity --accept-source-agreements --accept-package-agreements',
    '  Atualizar-Path',
    '}',
    'function Passo($nome) { Write-Host ""; Write-Host "=== $nome ===" -ForegroundColor Cyan; Set-Location $base; $script:erro = $false }',
    'function Fim($nome) { if ($script:erro) { $script:falhas += $nome; Write-Host "'+t("sw.failX",{x:"$nome"})+'" -ForegroundColor Red } else { $script:ok += $nome; Write-Host "'+t("sw.doneX",{x:"$nome"})+'" -ForegroundColor Green } }',
-   '$ok = @(); $falhas = @(); $manuais = @(); $pulados = @(); $erro = $false',
+   '$ok = @(); $falhas = @(); $manuais = @(); $pulados = @(); $links = @(); $erro = $false',
    'Atualizar-Path',
    'Write-Host "'+psq(t("sw.prepPC"))+'" -ForegroundColor Cyan'
   ];
@@ -1185,6 +1159,7 @@ function genWin(list){
   L.push('','Set-Location $base','Write-Host ""','Write-Host "'+psq(t("sw.sum"))+'" -ForegroundColor Cyan',
    'if ($ok.Count -gt 0) { Write-Host ("'+psq(t("sw.ready"))+' " + ($ok -join ", ")) -ForegroundColor Green }',
    'if ($manuais.Count -gt 0) { Write-Host ("'+psq(t("sw.manual"))+' " + ($manuais -join ", ")) -ForegroundColor Yellow }',
+   'if ($links.Count -gt 0) { Write-Host "'+psq(t("sw.links"))+'" -ForegroundColor Yellow; $links | ForEach-Object { Write-Host "  $_" } }',
    'if ($pulados.Count -gt 0) { Write-Host ("'+psq(t("sw.skipped",{os:"Windows"}))+' " + ($pulados -join ", ")) -ForegroundColor DarkYellow }',
    'if ($falhas.Count -gt 0) { Write-Host ("'+psq(t("sw.problems"))+' " + ($falhas -join ", ") + ". '+psq(t("sw.logAt"))+' " + (Join-Path $base "'+fn.log+'")) -ForegroundColor Red }',
    'Write-Host ("'+psq(t("sw.folder"))+' " + $base)');
@@ -1203,6 +1178,9 @@ function genMac(list){
    'mkdir -p "$BASE"',
    'exec > >(tee -a "$BASE/'+fn.log+'") 2>&1',
    'export PATH="$HOME/.local/bin:$PATH"',
+   '# '+t("sw.quiet"),
+   'export BROWSER=none NO_UPDATE_NOTIFIER=1 npm_config_update_notifier=false npm_config_prefer_online=true PIP_DISABLE_PIP_VERSION_CHECK=1 HOMEBREW_NO_ENV_HINTS=1',
+   'LINKS=()',
    'tem(){ command -v "$1" >/dev/null 2>&1; }',
    'passo(){ echo; echo "=== $1 ==="; cd "$BASE"; ERRO=0; }',
    'fim(){ if [ "$ERRO" = 1 ]; then FALHAS="$FALHAS $1;"; echo "'+t("sw.failX",{x:"$1"})+'"; else OK="$OK $1;"; echo "'+t("sw.doneX",{x:"$1"})+'"; fi; }',
@@ -1219,6 +1197,7 @@ function genMac(list){
   L.push('','cd "$BASE"','echo; echo "'+shq(t("sw.sum"))+'"',
    '[ -n "$OK" ] && echo "'+shq(t("sw.ready"))+'$OK"',
    '[ -n "$MANUAIS" ] && echo "'+shq(t("sw.manual"))+'$MANUAIS"',
+   'if [ ${#LINKS[@]} -gt 0 ]; then echo "'+shq(t("sw.links"))+'"; for l in "${LINKS[@]}"; do echo "  $l"; done; fi',
    '[ -n "$PULADOS" ] && echo "'+shq(t("sw.skipped",{os:"Mac"}))+'$PULADOS"',
    '[ -n "$FALHAS" ] && echo "'+shq(t("sw.problems"))+'$FALHAS '+shq(t("sw.logAt"))+' $BASE/'+fn.log+'"',
    'echo "'+shq(t("sw.folder"))+' $BASE"');
@@ -1242,8 +1221,8 @@ function readme(list,skipped){
 
 /* ============ interface ============ */
 let CUR="inicio",DRAWER=null,LAST_FOCUS=null,ASSIST=null;
-const HOME=["assist","pc","packs","trust","app","cursos","patro","mods","top","new","casa","comm","apoio"];
-const UI={scripts:null,preview:false};
+const HOME=["assist","pc","packs","trust","app","cursos","patro","mods","top","new","casa","comm","apoio"].filter(id=>id!=="cursos"||CURSOS_ON);
+const UI={scripts:null,preview:false,undo:null,det:new Set()};
 const qs=s=>document.querySelector(s),qsa=s=>Array.from(document.querySelectorAll(s));
 function toast(msg,ms){const el=qs("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("show"),ms||2600);}
 function cables(env){const all=ALL3.every(e=>env.includes(e));let h=all?'<span class="cable all" title="'+esc(t("env.allTitle"))+'"><i></i>'+t("env.all")+'</span>':"";ENV_ORDER.filter(e=>env.includes(e)&&!(all&&ALL3.includes(e))).forEach(e=>{h+='<span class="cable" style="--c:'+ENV_C[e]+'" title="'+esc(envL(e,"nome"))+'"><i></i>'+esc(envL(e,"curto"))+'</span>';});return h;}
@@ -1316,7 +1295,15 @@ function appBandHTML(){
   else btns=(u?'<a class="btn pri" href="'+esc(u)+'" rel="noopener">'+ico("dl")+t("app.getShort")+'</a>':'<button class="btn pri" disabled>'+ico("dl")+t("app.getShort")+'</button><span class="tag soon">'+t("app.soon")+'</span>')+(bridgeAllowed()?'<button class="btn" data-act="app-connect">'+ico("link")+t("app.connect")+'</button>':"");
   return '<section class="appband" aria-labelledby="abH"><div class="ab-copy"><span class="eyebrow"><i></i>'+t("ab.eyebrow")+'</span><h2 id="abH">'+t("ab.h")+'</h2><p class="note ab-sub">'+t("ab.sub")+'</p><ul class="ab-list">'+F5.map(([f,ic])=>'<li>'+ico(ic)+'<div><b>'+t("ab."+f+"T")+'</b><span>'+t("ab."+f+"D")+'</span></div></li>').join("")+'</ul><div class="row-btns ab-cta">'+btns+'</div></div>'+mockHTML()+'</section>';
 }
+/* o app é o caminho principal: com instalador publicado, "Baixar o app" vira o primeiro botão do topo */
+function heroCta(){
+  const el=qs("#heroCta");if(!el)return;
+  const os=dlOS(),u=isMobile()?"":dlURL(os);
+  el.innerHTML=(u?'<a class="btn pri" href="'+esc(u)+'" rel="noopener">'+ico("dl")+esc(t("hero.ctaApp",{os:osN(os)}))+'</a>':"")+
+   '<a class="btn'+(u?"":" pri")+'" href="#pacotes">'+t("hero.ctaPacks")+'</a><a class="btn" href="#explorar">'+t("hero.ctaExplore")+'</a>';
+}
 function renderHome(){
+  heroCta();
   const H=id=>!S.hidden.includes(id);
   qs("#assistBox").hidden=!H("assist");
   let h="";
@@ -1388,11 +1375,25 @@ function renderPacks(){
 }
 
 /* setup */
-function rowHTML(m,why){const v=verdict(m),i=instInfo(m.id);return '<div class="srow"><div class="row-main"><button class="mod-name sm" data-act="open" data-id="'+m.id+'">'+esc(iname(m))+'</button><small>'+esc(kindL(m.kind))+' · '+esc(m.repo)+(why[m.id]?' · <span class="dep">'+esc(t("set.depOf",{x:iname(byId[why[m.id]])}))+'</span>':"")+'</small><div class="vd '+v.k+'" title="'+esc(v.d)+'"><i></i>'+esc(v.t)+'</div>'+(i?'<div class="marks">'+instMark(i)+(S.incl?"":'<span class="note">'+t("set.skippedShort")+'</span>')+'</div>':"")+'</div>'+(why[m.id]?"":'<button class="x sm" data-act="toggle" data-id="'+m.id+'" aria-label="'+esc(t("card.unplugAria",{x:iname(m)}))+'">'+ico("x")+'</button>')+'</div>';}
+/* "Mais detalhes" de cada item do setup: os poderes, como usar, o aviso e um tutorial no YouTube */
+function poderesOf(m){const e=isEN()&&m.en&&Array.isArray(m.en.poderes)&&m.en.poderes.length?m.en.poderes:null;return (e||(Array.isArray(m.poderes)?m.poderes:[])).filter(x=>typeof x==="string"&&x.trim());}
+function videoURL(m){const id=ytId(m.video);return id?"https://www.youtube.com/watch?v="+id:"";}
+function detHTML(m){
+  const os=S.os==="mac"?"mac":"win",pw=poderesOf(m),run=runText(m,os),note=tx(m,"note"),vid=videoURL(m),open=UI.det.has(m.id);
+  const yt=vid||"https://www.youtube.com/results?search_query="+encodeURIComponent(m.name+" tutorial");
+  return '<details class="sdet" data-id="'+m.id+'"'+(open?" open":"")+'><summary>'+t("set.detMore")+'</summary><div class="sdet-b">'+
+   '<div><span class="lbl">'+t("set.detPowers")+'</span>'+(pw.length?'<ul class="powers">'+pw.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<p>'+esc(tx(m,"what"))+'</p>')+'</div>'+
+   (pw.length?'<p class="note">'+esc(tx(m,"what"))+'</p>':"")+
+   (run?'<div><span class="lbl">'+t("set.detHow")+'</span><p>'+esc(run)+'</p></div>':"")+
+   (note?'<div><span class="lbl">'+t("set.detNote")+'</span><p class="note">'+esc(note)+'</p></div>':"")+
+   '<div class="row-btns"><a class="btn sm" href="'+esc(yt)+'" target="_blank" rel="noopener">'+ico("play")+t(vid?"set.detVideo":"set.detSearch")+'</a><button class="btn sm" data-act="open" data-id="'+m.id+'">'+t("set.detAll")+'</button></div>'+
+   '</div></details>';
+}
+function rowHTML(m,why){const v=verdict(m),i=instInfo(m.id);return '<div class="srow"><div class="row-main"><button class="mod-name sm" data-act="open" data-id="'+m.id+'">'+esc(iname(m))+'</button><small>'+esc(kindL(m.kind))+' · '+esc(m.repo)+(why[m.id]?' · <span class="dep">'+esc(t("set.depOf",{x:iname(byId[why[m.id]])}))+'</span>':"")+'</small><div class="vd '+v.k+'" title="'+esc(v.d)+'"><i></i>'+esc(v.t)+'</div>'+(i?'<div class="marks">'+instMark(i)+(S.incl?"":'<span class="note">'+t("set.skippedShort")+'</span>')+'</div>':"")+detHTML(m)+'</div>'+(why[m.id]?"":'<button class="x sm" data-act="toggle" data-id="'+m.id+'" aria-label="'+esc(t("card.unplugAria",{x:iname(m)}))+'">'+ico("x")+'</button>')+'</div>';}
 function howTo(os){const fn=FN();return os==="win"?'<ol class="steps"><li>'+t("steps.w1")+'</li><li>'+t("steps.w2",{f:'<b>'+fn.bat+'</b>'})+'</li><li>'+t("steps.w3")+'</li></ol>':'<ol class="steps"><li>'+t("steps.m1")+'</li><li>'+t("steps.m2",{f:'<b>'+fn.cmd+'</b>'})+'</li><li>'+t("steps.m3")+'</li></ol>';}
 function renderSetup(){
   const el=qs("#setupDyn"),{ids,why}=resolved(),list=ids.map(id=>byId[id]);
-  if(!list.length){el.innerHTML='<div class="set"><div class="set-main"><div class="empty"><h2>'+t("set.emptyH")+'</h2><p>'+t("set.emptySub")+'</p><div class="row-btns"><a class="btn pri" href="#explorar">'+t("set.emptyExplore")+'</a><a class="btn" href="#pacotes">'+t("set.emptyPacks")+'</a></div></div></div><aside class="panel inst"><h2>'+t("set.appH")+'</h2>'+appCardHTML([],"empty")+'</aside></div>';return;}
+  if(!list.length){el.innerHTML='<div class="set"><div class="set-main"><div class="empty"><h2>'+t("set.emptyH")+'</h2><p>'+t("set.emptySub")+'</p><div class="row-btns"><a class="btn pri" href="#explorar">'+t("set.emptyExplore")+'</a><a class="btn" href="#pacotes">'+t("set.emptyPacks")+'</a></div>'+(UI.undo&&UI.undo.length?'<p class="note undo">'+t("set.clearedUndo")+' <button class="link" data-act="undo-clear">'+t("set.undo")+'</button></p>':"")+'</div></div><aside class="panel inst"><h2>'+t("set.appH")+'</h2>'+appCardHTML([],"empty")+'</aside></div>';return;}
   const instd=list.filter(m=>isInst(m.id)),todo=S.incl?list:list.filter(m=>!isInst(m.id));
   const os=S.os==="mac"?"mac":"win",ns=needs(todo,os),ctx=ctxInfo(list);
   const claudeItems=list.filter(m=>!m.env.includes("app")),appItems=list.filter(m=>m.env.includes("app"));
@@ -1414,7 +1415,8 @@ function renderSetup(){
   if(big.length)warn+='<div class="warn">'+t("set.wBig",{x:names(big)})+'</div>';
   const info=(claudeItems.length?'<div><span class="lbl">'+t("set.ctxL")+'</span><div class="meter"><i class="'+ctx.k+'" style="width:'+ctx.pct+'%"></i></div><div class="meter-l"><b>'+ctx.label+'</b><span class="note">'+t("set.ctxEst")+'</span></div><p class="note">'+t("set.ctxNote")+'</p></div>':"")+warn;
   const incl=instd.length?'<label class="check"><input type="checkbox" id="inclChk"'+(S.incl?" checked":"")+'><span>'+esc(tn("set.incl",instd.length))+'</span></label>':"";
-  const openScripts=UI.scripts!=null?UI.scripts:!(anyDL()||APP.on);
+  /* os scripts ficam sempre fechados: o caminho principal é o app */
+  const openScripts=UI.scripts===true;
   const scripts='<details class="scripts" id="scriptsBox"'+(openScripts?" open":"")+'><summary><b>'+t("set.scriptsQ")+'</b><span class="note">'+t("set.scriptsSub")+'</span></summary><div class="scripts-body">'+
    '<div><span class="lbl">'+t("set.os")+'</span><div class="seg" role="group" aria-label="'+esc(t("set.os"))+'"><button data-act="os" data-v="win" aria-pressed="'+(os==="win")+'">Windows</button><button data-act="os" data-v="mac" aria-pressed="'+(os==="mac")+'">Mac</button></div></div>'+
    (ns.length?'<div><span class="lbl">'+t("set.needs")+'</span><div class="chips">'+ns.map(n=>'<span class="chip static" title="'+esc(preInfo(n))+'">'+esc(preL(n))+'</span>').join("")+'</div></div>':"")+
@@ -1452,7 +1454,7 @@ function renderDrawer(){
   const flags=[];if(m.house)flags.push('<div class="warn house">'+t("dr.house")+'</div>');if(!temSeg&&m.gh.s<THRESHOLD)flags.push('<div class="warn">'+t("dr.new")+'</div>');if(!temSeg&&daysAgo(m.gh.p)>365)flags.push('<div class="warn">'+t("dr.stale")+'</div>');
   const qd=qs("#drawer");
   qd.innerHTML='<div class="dr-head"><div style="min-width:0"><div class="mod-top"><span class="tag">'+esc(kindL(m.kind))+'</span>'+(m.official?'<span class="tag off">'+t("tag.official")+'</span>':"")+(m.house?'<span class="tag house">'+t("tag.house")+'</span>':"")+(m.gh.s<THRESHOLD?'<span class="tag new">'+t("tag.new")+'</span>':"")+segBadge(m)+'</div><h2>'+esc(iname(m))+'</h2><a class="repo" href="https://github.com/'+m.repo+'" target="_blank" rel="noopener">github.com/'+esc(m.repo)+'</a></div><button class="x" data-act="close-drawer" aria-label="'+esc(t("ui.close"))+'">'+ico("x")+'</button></div>'+
-  '<span class="tape">'+esc(tx(m,"sub"))+'</span><p>'+esc(tx(m,"what"))+'</p><div class="cables">'+cables(m.env)+'</div>'+marksHTML(m)+
+  '<span class="tape">'+esc(tx(m,"sub"))+'</span><p>'+esc(tx(m,"what"))+'</p>'+(poderesOf(m).length?'<ul class="powers">'+poderesOf(m).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':"")+'<div class="cables">'+cables(m.env)+'</div>'+marksHTML(m)+
   '<div class="vbox" style="--vc:'+VC[v.k]+'"><b>'+esc(v.t)+'</b><span>'+esc(v.d)+'</span>'+(m.env.includes("app")||r.from?'<button class="link" style="align-self:flex-start" data-act="pc">'+t("pcs.adjust")+'</button>':"")+'</div>'+
   afilHTML(m,v)+
   '<div class="row-btns"><button class="btn pri" data-act="toggle" data-id="'+m.id+'">'+(on?ico("check")+t("dr.plugged"):ico("plug")+t("dr.plug"))+'</button>'+(APP.on&&!appItem(m.id)?'<button class="btn" data-act="app-plan" data-ids="'+m.id+'">'+ico("app")+t("app.installWith")+'</button>':"")+'<a class="btn" href="https://github.com/'+m.repo+'" target="_blank" rel="noopener">'+ico("ext")+t("dr.github")+'</a></div>'+
@@ -1479,7 +1481,7 @@ const VIEWS=["inicio","explorar","pacotes","cursos","setup","como-funciona"];
 /* #cursos/<id> abre a página de um curso. A volta do link do e-mail (#...access_token=) é lida antes. */
 function route(first){
   sbFromHash();
-  const h=(location.hash||"").replace(/^#/,"").split("#")[0],ix=h.indexOf("/"),base=ix>=0?h.slice(0,ix):h,v=VIEWS.includes(base)?base:"inicio";
+  const h=(location.hash||"").replace(/^#/,"").split("#")[0],ix=h.indexOf("/"),base=ix>=0?h.slice(0,ix):h,v=VIEWS.includes(base)&&(base!=="cursos"||CURSOS_ON)?base:"inicio";
   let cur="";if(v==="cursos"&&ix>=0){try{cur=decodeURIComponent(h.slice(ix+1));}catch(e){cur="";}}
   const changed=v!==CUR||cur!==CURSO;CUR=v;CURSO=cur;if(changed){AL.play="";AL.pdf=null;}
   VIEWS.forEach(x=>{qs("#v-"+x).hidden=x!==v;});
@@ -1510,12 +1512,15 @@ function runAssist(){
   if(goal.length<3){toast(t("assist.short"));qs("#goal").focus();return;}
   const r=acharPack(goal);
   if(!r.pack&&!r.ids.length){ASSIST=null;qs("#assistOut").innerHTML='<p class="warn">'+esc(t("assist.none"))+'</p>';return;}
-  ASSIST=r;renderAssist();
+  ASSIST=Object.assign({goal:goal},r);renderAssist();showDlg("dlgAchar");
 }
 function pickHTML(m){return '<li><button class="mod-name sm" data-act="open" data-id="'+m.id+'">'+esc(iname(m))+'</button><span class="note">'+esc(tx(m,"sub"))+'</span><div class="pick-st">'+vdHTML(m)+segBadge(m)+'</div></li>';}
+/* o resultado abre numa janela, para não esticar o início; no quadro fica só o atalho para ver de novo */
 function renderAssist(){
   if(!ASSIST)return;const a=ASSIST,pk=a.pack?PACKS.find(p=>p.id===a.pack):null,ms=a.ids.map(id=>byId[id]).filter(Boolean);
-  qs("#assistOut").innerHTML='<div class="assist-res">'+
+  qs("#assistOut").innerHTML='<button class="link again" data-act="assist-show">'+ico("spark")+t("assist.again")+'</button>';
+  qs("#acharQ").textContent=t("assist.for",{x:a.goal||""});
+  qs("#acharBody").innerHTML='<div class="assist-res">'+
    (pk?'<span class="lbl">'+t("assist.packH")+'</span>'+packHTML(pk):"")+
    (ms.length?'<span class="lbl">'+t(pk?"assist.alsoH":"assist.itemsH")+'</span><ul class="picks">'+ms.map(pickHTML).join("")+'</ul><div class="row-btns"><button class="btn'+(pk?"":" pri")+'" data-act="assist-add">'+ico("plug")+esc(tn("assist.plugN",ms.length))+'</button></div>':"")+
    '</div>';
@@ -1968,6 +1973,8 @@ function boot(){
   save();
   applyStatic();
   qs("#notice").hidden=S.notice;
+  if(CURSOS_ON)document.body.classList.add("cursos-on");
+  qsa("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)closeDlg(d.id);}));
   buildFilters();buildTermo();renderFacts();renderCustom();
   if(!SORTS[F.sort])F.sort="stars";
   qs("#q").value=F.q;qs("#sort").value=F.sort;
@@ -1996,8 +2003,11 @@ function onClick(e){
   const sm=e.target.closest("summary"),dt=sm&&sm.parentElement;
   if(dt&&dt.id==="scriptsBox")UI.scripts=!dt.open;else if(dt&&dt.id==="previewBox")UI.preview=!dt.open;
   else if(dt&&dt.classList.contains("modulo")&&dt.dataset.k)AL.mods[dt.dataset.k]=!dt.open;
+  else if(dt&&dt.classList.contains("sdet")&&dt.dataset.id){if(dt.open)UI.det.delete(dt.dataset.id);else UI.det.add(dt.dataset.id);}
   const el=e.target.closest("[data-act]");if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
+  /* ação dentro da janela do "Ache o seu pack": fecha a janela antes, para o aviso e a gaveta aparecerem */
+  if(a!=="close-dlg"&&el.closest("#dlgAchar"))closeDlg("dlgAchar");
   switch(a){
     case "toggle":toggle(id);break;
     case "open":openDrawer(id);break;
@@ -2019,8 +2029,10 @@ function onClick(e){
     case "share":shareSetup();break;
     case "copy-code":copyText(qs("#shareCode").value,"#shareCode");break;
     case "import":importCode();break;
-    case "clear-setup":{if(el.dataset.sure){S.setup=[];save();refresh();toast(t("set.cleared"));}else{el.dataset.sure="1";el.textContent=t("set.clearSure");setTimeout(()=>{if(el.isConnected){delete el.dataset.sure;el.textContent=t("set.clear");}},3500);}break;}
+    case "clear-setup":{if(!S.setup.length)break;UI.undo=S.setup.slice();S.setup=[];save();keepFocus('[data-act="undo-clear"]',refresh);toast(t("set.cleared"));break;}
+    case "undo-clear":{if(UI.undo&&UI.undo.length){S.setup=UI.undo;UI.undo=null;save();refresh();toast(t("set.restored"));}break;}
     case "assist":runAssist();break;
+    case "assist-show":if(ASSIST){renderAssist();showDlg("dlgAchar");}break;
     case "assist-add":if(ASSIST)addMany(ASSIST.ids,t("toast.setupPick"));break;
     case "idea":qs("#goal").value=el.textContent;runAssist();break;
     case "termo":buildTermo();showDlg("dlgTermo");break;
