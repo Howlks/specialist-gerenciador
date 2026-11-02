@@ -1,14 +1,22 @@
 // Transforma o que a pessoa digitou (ids, combos, códigos) na lista final, com dependências.
-import { isSetupCode, decodeCode } from './codes.mjs'
-import { norm } from './ui.mjs'
+import { decodeCode, isSetupCode } from './codes.ts'
+import { norm } from './text.ts'
+import type { Catalog, CatalogIndex, CatalogItem, Pack } from './types.ts'
 
-// Alvos aceitos: id de item, combo:<id> (ou só o id do combo) e código SA-/PLUG-/PAC-.
-export function resolveTargets(targets, index) {
+export type Used = { target: string; kind: 'combo'; pack: Pack } | { target: string; kind: 'code'; ids: string[] }
+export interface Unknown {
+  target: string
+  kind: 'combo' | 'code' | 'item'
+  fromCode?: string
+}
+
+/** Alvos aceitos: id de item, combo:<id> (ou só o id do combo) e código SA-/PLUG-/PAC-. */
+export function resolveTargets(targets: readonly unknown[], index: CatalogIndex): { ids: string[]; unknown: Unknown[]; used: Used[] } {
   const { byId, packById } = index
-  const ids = []
-  const unknown = []
-  const used = []
-  const push = (id) => {
+  const ids: string[] = []
+  const unknown: Unknown[] = []
+  const used: Used[] = []
+  const push = (id: string) => {
     if (!ids.includes(id)) ids.push(id)
   }
   for (const raw of targets) {
@@ -17,7 +25,7 @@ export function resolveTargets(targets, index) {
     const low = t.toLowerCase()
     const combo = low.match(/^(?:combo|pacote|pack):(.+)$/)
     if (combo) {
-      const p = packById[combo[1]]
+      const p = packById[combo[1]!]
       if (p) {
         p.mods.forEach(push)
         used.push({ target: t, kind: 'combo', pack: p })
@@ -44,14 +52,16 @@ export function resolveTargets(targets, index) {
   return { ids, unknown, used }
 }
 
-// Mesma regra do site: cada dependência entra antes de quem precisa dela.
-// "why" diz quem puxou cada dependência que a pessoa não escolheu.
-export function resolveDeps(requested, byId) {
-  const ids = []
-  const why = {}
+/**
+ * Mesma regra do site: cada dependência entra antes de quem precisa dela.
+ * "why" diz quem puxou cada dependência que a pessoa não escolheu.
+ */
+export function resolveDeps(requested: readonly string[], byId: Record<string, Pick<CatalogItem, 'deps'>>): { ids: string[]; why: Record<string, string> } {
+  const ids: string[] = []
+  const why: Record<string, string> = {}
   const wanted = new Set(requested)
-  const visiting = new Set()
-  const add = (id) => {
+  const visiting = new Set<string>()
+  const add = (id: string) => {
     const m = byId[id]
     if (!m || ids.includes(id) || visiting.has(id)) return
     visiting.add(id)
@@ -66,26 +76,26 @@ export function resolveDeps(requested, byId) {
   return { ids, why }
 }
 
-function distance(a, b) {
+function distance(a: string, b: string): number {
   const row = Array.from({ length: b.length + 1 }, (_, j) => j)
   for (let i = 1; i <= a.length; i++) {
-    let prev = row[0]
+    let prev = row[0]!
     row[0] = i
     for (let j = 1; j <= b.length; j++) {
-      const tmp = row[j]
-      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1))
+      const tmp = row[j]!
+      row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1))
       prev = tmp
     }
   }
-  return row[b.length]
+  return row[b.length]!
 }
 
-// Sugestões para quando a pessoa digita um id que não existe.
-export function suggest(target, cat, limit = 3) {
+/** Sugestões para quando a pessoa digita um id que não existe. */
+export function suggest(target: unknown, cat: Pick<Catalog, 'itens' | 'pacotes'>, limit = 3): string[] {
   const q = norm(String(target).replace(/^(?:combo|pacote|pack):/i, ''))
   if (!q) return []
-  const scored = []
-  const score = (id, name) => {
+  const scored: { s: number; stars: number; label: string }[] = []
+  const score = (id: string, name: string) => {
     if (id.includes(q) || q.includes(id)) return 3
     if (norm(name).includes(q)) return 2
     return distance(q, id) <= Math.max(1, Math.floor(id.length / 4)) ? 1 : 0

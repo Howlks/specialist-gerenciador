@@ -2,6 +2,9 @@
 import { createInterface } from 'node:readline'
 import { homedir } from 'node:os'
 import { sep } from 'node:path'
+import { norm } from '@specialist-agent/core/text'
+
+export { noAccents, norm } from '@specialist-agent/core/text'
 
 export const BRAND = 'Specialist Agent'
 export const CLI = 'specialist-agent'
@@ -13,7 +16,7 @@ const colorOn = (() => {
   return !!(process.stdout && process.stdout.isTTY) && env.TERM !== 'dumb'
 })()
 
-const paint = (code) => (s) => (colorOn ? `\x1b[${code}m${s}\x1b[0m` : String(s))
+const paint = (code: string) => (s: unknown) => (colorOn ? `\x1b[${code}m${String(s)}\x1b[0m` : String(s))
 export const c = {
   bold: paint('1'),
   dim: paint('2'),
@@ -24,17 +27,14 @@ export const c = {
 }
 
 export const say = (line = '') => console.log(line)
-export const fail = (line) => console.error(c.red(line))
-
-export const noAccents = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-export const norm = (s) => noAccents(s).toLowerCase().replace(/\s+/g, ' ').trim()
+export const fail = (line: string) => console.error(c.red(line))
 
 const NF = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
-export const fmtStars = (n) => NF.format(Number(n) || 0)
+export const fmtStars = (n: unknown) => NF.format(Number(n) || 0)
 
 const RTF = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'always' })
-export function relTime(iso, now = Date.now()) {
-  const t = Date.parse(iso)
+export function relTime(iso: string | null | undefined, now = Date.now()): string {
+  const t = Date.parse(String(iso))
   if (Number.isNaN(t)) return 'sem data'
   const d = (t - now) / 864e5
   const a = Math.abs(d)
@@ -44,30 +44,30 @@ export function relTime(iso, now = Date.now()) {
   return RTF.format(Math.round(d / 365), 'year')
 }
 
-export const daysAgo = (iso, now = Date.now()) => (now - Date.parse(iso)) / 864e5
+export const daysAgo = (iso: string, now = Date.now()) => (now - Date.parse(iso)) / 864e5
 
-export function fmtDate(iso) {
-  const t = Date.parse(iso)
+export function fmtDate(iso: string | null | undefined): string {
+  const t = Date.parse(String(iso))
   if (Number.isNaN(t)) return String(iso || 'sem data')
   return new Date(t).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
 }
 
-// Mostra caminhos da pasta do usuário como ~ para ficar mais curto.
-export function tilde(p) {
+/** Mostra caminhos da pasta do usuário como ~ para ficar mais curto. */
+export function tilde(p: string): string {
   const h = homedir()
   if (p === h) return '~'
   return p.startsWith(h + sep) ? '~' + p.slice(h.length) : p
 }
 
-export function termWidth() {
+export function termWidth(): number {
   const cols = (process.stdout && process.stdout.columns) || 88
   return Math.max(60, Math.min(110, cols))
 }
 
-// Quebra um texto longo em linhas, com recuo.
-export function wrap(text, indent = 4, max = termWidth()) {
+/** Quebra um texto longo em linhas, com recuo. */
+export function wrap(text: unknown, indent = 4, max = termWidth()): string {
   const room = Math.max(30, max - indent)
-  const lines = []
+  const lines: string[] = []
   let line = ''
   for (const w of String(text || '').split(/\s+/).filter(Boolean)) {
     if (line && (line + ' ' + w).length > room) {
@@ -81,21 +81,20 @@ export function wrap(text, indent = 4, max = termWidth()) {
   return lines.map((l) => ' '.repeat(indent) + l).join('\n')
 }
 
-// Linha "rótulo  valor" com o rótulo alinhado.
-export function field(label, value, pad = 16) {
+/** Linha "rótulo  valor" com o rótulo alinhado. */
+export function field(label: string, value: unknown, pad = 16): void {
   if (value === undefined || value === null || value === '') return
   const first = '  ' + c.dim(label.padEnd(pad))
-  const text = String(value)
-  const body = wrap(text, 2 + pad).slice(2 + pad)
+  const body = wrap(String(value), 2 + pad).slice(2 + pad)
   say(first + body)
 }
 
-export function isInteractive() {
+export function isInteractive(): boolean {
   return !!(process.stdin && process.stdin.isTTY && process.stdout && process.stdout.isTTY)
 }
 
-// Pergunta no terminal. Se a entrada acabar sem resposta, devolve vazio.
-export function ask(question) {
+/** Pergunta no terminal. Se a entrada acabar sem resposta, devolve vazio. */
+export function ask(question: string): Promise<string> {
   return new Promise((resolve) => {
     const rl = createInterface({ input: process.stdin, output: process.stdout })
     let answered = false
@@ -115,10 +114,10 @@ export function ask(question) {
   })
 }
 
-export const isYes = (a) => /^(s|sim|y|yes)$/.test(norm(a))
+export const isYes = (a: unknown) => /^(s|sim|y|yes)$/.test(norm(a))
 
-// Mostra um comando de forma copiável, com aspas onde precisa.
-export function quoteArg(a) {
+/** Mostra um comando de forma copiável, com aspas onde precisa. */
+export function quoteArg(a: unknown): string {
   const s = String(a)
   if (/^[\w@%+=:,./\\~-]+$/.test(s)) return s
   return '"' + s.replace(/"/g, '\\"') + '"'

@@ -1,0 +1,151 @@
+// Executa o plano de instalação no terminal, passo a passo, e mostra o resumo.
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
+import { existsSync, mkdirSync } from 'node:fs'
+import { delimiter, join } from 'node:path'
+import { OS_NAMES } from '@specialist-agent/core/hardware'
+import { runText, type Plan, type PlannedItem } from '@specialist-agent/core/plan'
+import type { OS, Step } from '@specialist-agent/core/types'
+import { c, say, tilde, wrap } from '../ui.ts'
+import { stepText } from './print.ts'
+
+const pathKey = () => Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') || 'PATH'
+
+/** Programas recém-instalados (uv, Claude Code, Homebrew) ficam nestas pastas. */
+function extendPath(os: OS, home: string, more: string[] = []) {
+  const key = pathKey()
+  const parts = (process.env[key] || '').split(delimiter).filter(Boolean)
+  const extra = [join(home, '.local', 'bin'), ...more]
+  if (os === 'mac') extra.push('/opt/homebrew/bin', '/usr/local/bin')
+  if (os === 'linux') extra.push('/home/linuxbrew/.linuxbrew/bin')
+  for (const p of extra) if (!parts.includes(p)) parts.push(p)
+  process.env[key] = parts.join(delimiter)
+}
+
+function refreshPath(os: OS, home: string) {
+  let more: string[] = []
+  if (os === 'win') {
+    try {
+      const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')"], { encoding: 'utf8', windowsHide: true })
+      if (r.status === 0 && r.stdout) more = r.stdout.trim().split(';').filter(Boolean)
+    } catch {
+      // sem PowerShell: segue com o PATH atual
+    }
+  }
+  extendPath(os, home, more)
+}
+
+function runStep(s: Step, indent: string): boolean {
+  if (s.type === 'mkdir') {
+    mkdirSync(s.path, { recursive: true })
+    return true
+  }
+  if (s.type === 'msg') {
+    say(c.yellow(wrap(s.text, indent.length)))
+    return true
+  }
+  if (s.type === 'open') {
+    // Não abre o navegador sozinho: mostra o link para a pessoa abrir quando quiser.
+    say(`${indent}Abra no navegador quando quiser: ${s.url}`)
+    return true
+  }
+  if (s.type === 'exec' && s.unlessExists && existsSync(s.unlessExists)) {
+    say(c.dim(`${indent}A pasta ${tilde(s.unlessExists)} já existe. Vou usar ela.`))
+    return true
+  }
+  if (s.cwd && !existsSync(s.cwd)) {
+    say(c.red(`${indent}A pasta ${tilde(s.cwd)} não existe.`))
+    return false
+  }
+  say(c.dim(`${indent}$ ${stepText(s)}`))
+  const lenient = s.type === 'shell' && !!s.lenient
+  let r: Pick<SpawnSyncReturns<Buffer>, 'status' | 'error'>
+  try {
+    r = s.type === 'exec' ? spawnSync(s.file, s.args, { cwd: s.cwd, stdio: 'inherit' }) : spawnSync(s.cmd, { cwd: s.cwd, stdio: 'inherit', shell: true })
+  } catch (err) {
+    r = { status: null, error: err as Error }
+  }
+  if (r.error) {
+    const code = (r.error as NodeJS.ErrnoException).code
+    say(c.red(`${indent}Não consegui rodar ${s.type === 'exec' ? s.file : 'o comando'}${code === 'ENOENT' ? ': programa não encontrado' : ''}.`))
+    return lenient
+  }
+  if (r.status !== 0) {
+    if (lenient) {
+      say(c.dim(`${indent}Seguindo: esse marketplace provavelmente já estava adicionado.`))
+      return true
+    }
+    say(c.red(`${indent}O comando terminou com erro${r.status != null ? ` (código ${r.status})` : ''}.`))
+    return false
+  }
+  return true
+}
+
+export interface Summary {
+  ok: PlannedItem[]
+  manual: PlannedItem[]
+  skipped: PlannedItem[]
+  failed: PlannedItem[]
+}
+
+/** Executa o plano na ordem e devolve o resumo. */
+export function executePlan(plan: Plan): Summary {
+  mkdirSync(plan.base, { recursive: true })
+  extendPath(plan.os, plan.home)
+  const still = new Set<string>()
+  if (plan.prereqSteps.length) {
+    say()
+    say('  ' + c.bold('Preparando o computador'))
+    for (const s of plan.prereqSteps) runStep(s.type === 'exec' || s.type === 'shell' ? { ...s, cwd: s.cwd || plan.base } : s, '    ')
+    refreshPath(plan.os, plan.home)
+    for (const p of plan.prereqs) if (p.found === false && plan.hasPrereq(p.id) === false) still.add(p.id)
+    if (still.size) say(c.yellow(wrap(`Ainda não encontrei: ${[...still].map((id) => plan.labels[id] || id).join(', ')}. Se acabou de instalar, feche e abra o terminal e rode de novo.`, 4)))
+  }
+  const summary: Summary = { ok: [], manual: [], skipped: [], failed: [] }
+  const active = plan.items.filter((it) => it.status !== 'skip')
+  let n = 0
+  for (const it of plan.items) {
+    if (it.status === 'skip') {
+      summary.skipped.push(it)
+      continue
+    }
+    n++
+    say()
+    say('  ' + c.cyan(`[${n}/${active.length}] ${it.m.name}`))
+    const lacking = it.m.need.filter((id) => still.has(id))
+    if (lacking.length) say(c.yellow(`    Atenção: falta ${lacking.map((id) => plan.labels[id] || id).join(', ')}. Pode não funcionar.`))
+    const ok = it.steps.every((s) => runStep(s, '    '))
+    if (!ok) {
+      summary.failed.push(it)
+      say(c.red(`    Algo deu errado em ${it.m.name}.`))
+    } else if (it.status === 'manual') {
+      summary.manual.push(it)
+      say(c.yellow(`    ${it.m.name}: termine pela página ou pasta indicada.`))
+    } else {
+      summary.ok.push(it)
+      say(c.green(`    ✓ ${it.m.name} pronto.`))
+    }
+  }
+  printSummary(summary, plan)
+  return summary
+}
+
+function printSummary(s: Summary, plan: Plan) {
+  const list = (items: PlannedItem[]) => items.map((it) => it.m.name).join(', ')
+  say()
+  say('  ' + c.bold('Resumo'))
+  if (s.ok.length) say(c.green(wrap(`Prontos: ${list(s.ok)}`, 4)))
+  if (s.manual.length) say(c.yellow(wrap(`Termine pela página ou pasta indicada: ${list(s.manual)}`, 4)))
+  if (s.skipped.length) say(c.dim(wrap(`Pulados, sem versão para ${OS_NAMES[plan.os]}: ${list(s.skipped)}`, 4)))
+  if (s.failed.length) say(c.red(wrap(`Com problema: ${list(s.failed)}. Suba a tela para ver o erro de cada um.`, 4)))
+  say(`    Tudo ficou na pasta ${tilde(plan.base)}`)
+  const usage = [...s.ok, ...s.manual].filter((it) => it.m.run)
+  if (usage.length) {
+    say()
+    say('  ' + c.bold('Como usar'))
+    for (const it of usage) say(wrap(`${it.m.name}: ${runText(it.m, plan.torch)}`, 4))
+  }
+  if (plan.installsClaude) {
+    say()
+    say(wrap('Primeira vez com o Claude Code? Abra um terminal novo e digite claude para entrar na sua conta.', 2))
+  }
+}

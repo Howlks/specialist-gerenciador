@@ -1,17 +1,23 @@
 // Textos de ajuda, em português.
-import { c, say, BRAND, CLI } from './ui.mjs'
+import type { Catalog } from '@specialist-agent/core/types'
+import type { Command } from './args.ts'
+import { c, say, BRAND, CLI } from './ui.ts'
 
-const row = (cmd, desc, alias = '') => say(`    ${cmd.padEnd(21)}${alias ? (desc + '  ').padEnd(46) + c.dim(alias) : desc}`)
+const row = (cmd: string, desc: string, alias = '') => say(`    ${cmd.padEnd(21)}${alias ? (desc + '  ').padEnd(46) + c.dim(alias) : desc}`)
 
-function general(version) {
+function general(version: string) {
   say()
   say(`  ${c.bold(BRAND)} ${c.dim(version)}`)
-  say('  Packs prontos de mods, skills, plugins e programas de IA, instalados de uma vez.')
+  say('  Gerenciador de pacotes de IA: mods, skills, plugins, conectores MCP e programas para o Claude Code e para IA no seu PC.')
   say()
-  say('  ' + c.bold('Como usar'))
+  say('  ' + c.bold('Comece por aqui'))
+  say(`    ${CLI} app            ${c.dim('baixa e abre o app gerenciador (Windows, Mac e Linux)')}`)
+  say()
+  say('  ' + c.bold('Ou use pelo terminal'))
   say(`    ${CLI} <comando> [opções]`)
   say()
   say('  ' + c.bold('Comandos'))
+  row('app', 'Baixa e abre o app gerenciador', 'manager')
   row('catalogo [busca]', 'Lista os projetos do catálogo', 'catalog')
   row('catalogo <id>', 'Mostra tudo sobre um projeto')
   row('combos [id]', 'Combos prontos de projetos', 'packs')
@@ -23,8 +29,8 @@ function general(version) {
   row('versao', 'Mostra a versão', '--version')
   say()
   say('  ' + c.bold('Exemplos'))
+  say(`    ${CLI} app`)
   say(`    ${CLI} catalogo voz`)
-  say(`    ${CLI} combos canal`)
   say(`    ${CLI} instalar combo:canal --simular`)
   say(`    ${CLI} pc --gpu nvidia --vram 8 --ram 16`)
   say()
@@ -32,7 +38,15 @@ function general(version) {
   say()
 }
 
-const TOPICS = {
+const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
+  app() {
+    say(`  ${c.bold(`${CLI} app [--baixar]`)}  ${c.dim('manager')}`)
+    say('  Abre o app gerenciador. Se ele ainda não estiver no computador, baixa o instalador certo para o seu sistema,')
+    say('  confere o arquivo e abre o instalador.')
+    say()
+    say('  ' + c.bold('Opções'))
+    row('--baixar', 'só baixa o instalador, sem abrir', '--download')
+  },
   catalogo(cat) {
     say(`  ${c.bold(`${CLI} catalogo [busca...] [opções]`)}  ${c.dim('catalog')}`)
     say('  Lista os projetos, dos mais estrelados para os menos. Com um id, mostra tudo sobre ele.')
@@ -102,18 +116,16 @@ const TOPICS = {
     say('  ' + c.bold('Para ligar no Claude Code'))
     say(`    claude mcp add --scope user specialist-agent -- npx -y ${CLI} mcp`)
   },
-  ajuda() {
-    general('')
-  },
   versao() {
     say(`  ${c.bold(`${CLI} versao`)}  ${c.dim('--version')}`)
     say('  Mostra a versão instalada.')
   },
 }
 
-export function printHelp(topic, { version = '', catalog = null } = {}) {
-  if (!topic || topic === 'ajuda' || !TOPICS[topic]) return general(version)
+export function printHelp(topic: Command | null | undefined, { version = '', catalog = null }: { version?: string; catalog?: Catalog | null } = {}): void {
+  const show = topic && topic !== 'ajuda' ? TOPICS[topic] : undefined
+  if (!show) return general(version)
   say()
-  TOPICS[topic](catalog)
+  show(catalog)
   say()
 }

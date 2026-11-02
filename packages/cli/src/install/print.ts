@@ -1,0 +1,77 @@
+// Mostra o plano de instalação no terminal, com todos os comandos antes de rodar.
+import { OS_NAMES } from '@specialist-agent/core/hardware'
+import type { Plan } from '@specialist-agent/core/plan'
+import type { Step } from '@specialist-agent/core/types'
+import { c, quoteArg, say, tilde, wrap } from '../ui.ts'
+
+export function stepText(s: Step): string {
+  if (s.type === 'exec') return [s.file, ...s.args].map((a) => quoteArg(tilde(a))).join(' ')
+  if (s.type === 'shell') return s.cmd
+  if (s.type === 'open') return 'página para baixar: ' + s.url
+  if (s.type === 'mkdir') return 'cria a pasta ' + tilde(s.path)
+  return s.text
+}
+
+function printStep(s: Step, indent: string) {
+  if (s.type === 'exec' || s.type === 'shell') {
+    const extra = s.type === 'exec' && s.unlessExists ? ' (se a pasta ainda não existir)' : s.type === 'shell' && s.lenient ? ' (se já estiver adicionado, segue)' : ''
+    say(`${indent}$ ${stepText(s)}${c.dim(extra)}`)
+  } else if (s.type === 'mkdir') say(c.dim(indent + stepText(s)))
+  else if (s.type === 'open') say(`${indent}→ ${stepText(s)}`)
+  else say(c.yellow(wrap('i ' + s.text, indent.length)))
+}
+
+export function printSteps(steps: Step[], indent: string): void {
+  let cwd: string | null = null
+  for (const s of steps) {
+    if ((s.type === 'exec' || s.type === 'shell') && s.cwd && s.cwd !== cwd) {
+      cwd = s.cwd
+      say(c.dim(`${indent}em ${tilde(cwd)}`))
+    }
+    printStep(s, indent)
+  }
+}
+
+export function printPlan(plan: Plan, { catalogNote }: { catalogNote?: string } = {}): void {
+  const active = plan.items.filter((it) => it.status !== 'skip')
+  const skipped = plan.items.filter((it) => it.status === 'skip')
+  say()
+  say('  ' + c.bold('Plano de instalação') + c.dim(` · ${OS_NAMES[plan.os]} · pasta ${tilde(plan.base)}`))
+  if (catalogNote) say('  ' + c.dim(catalogNote))
+  say()
+  say('  ' + c.bold(`Vai instalar (${active.length})`))
+  active.forEach((it, n) => {
+    const tags = (it.why ? c.dim(` · vem junto porque ${it.why.name} precisa`) : '') + (it.status === 'manual' ? c.yellow(' · você termina') : '')
+    say(`    ${n + 1}. ${it.m.name}  ${c.dim(it.m.id)}${tags}`)
+  })
+  if (skipped.length) {
+    say()
+    say('  ' + c.bold('Pulados neste sistema'))
+    skipped.forEach((it) => say(`    - ${it.m.name}: ${it.reason}`))
+  }
+  if (plan.prereqs.length) {
+    say()
+    say('  ' + c.bold('Antes, o que precisa estar no computador'))
+    const mark = (found: boolean | null) => (found === true ? c.green('✓ ') : found === false ? c.red('✗ ') : c.yellow('? '))
+    say('    ' + plan.prereqs.map((p) => mark(p.found) + p.label).join('   '))
+    if (plan.prereqSteps.length) {
+      say(c.dim('    Para o que falta, vou rodar:'))
+      printSteps(plan.prereqSteps, '    ')
+    }
+  }
+  if (plan.warnings.length) {
+    say()
+    say('  ' + c.bold('Avisos'))
+    plan.warnings.forEach((w) => say(c.yellow('    ! ' + wrap(w, 6).slice(6))))
+  }
+  if (active.length) {
+    say()
+    say('  ' + c.bold('Comandos, na ordem'))
+    active.forEach((it, n) => {
+      say(`    ${c.cyan(`[${n + 1}/${active.length}]`)} ${it.m.name}${it.status === 'manual' ? c.dim(' (passo manual)') : ''}`)
+      printSteps(it.steps, '      ')
+    })
+  }
+  say()
+  say(c.dim(wrap('Cada projeto vem direto do repositório original no GitHub. Estrelas não garantem segurança: confira os comandos acima. Você instala por sua conta e risco.', 2)))
+}

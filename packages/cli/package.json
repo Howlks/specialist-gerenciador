@@ -1,22 +1,24 @@
 {
   "name": "specialist-agent",
   "version": "3.0.0",
-  "description": "Transforme o seu Claude Code num especialista: packs prontos de mods, skills, plugins e programas de IA, com checagem do PC e instalador para Windows e Mac.",
+  "description": "Gerenciador de pacotes de IA para o Claude Code: baixa e abre o app, ou instala pelo terminal mods, skills, plugins, conectores MCP e programas de IA, com checagem do PC.",
   "type": "module",
   "bin": {
-    "specialist-agent": "src/main.mjs"
+    "specialist-agent": "dist/specialist-agent.mjs"
   },
   "files": [
-    "src",
-    "catalog",
+    "dist",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "test": "node test/test-cli.mjs"
+    "build": "node scripts/empacotar.mjs",
+    "prepack": "node scripts/empacotar.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
   "license": "MIT",
@@ -36,6 +38,10 @@
     "installer",
     "catalog"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "devDependencies": {
     "@specialist-agent/core": "3.0.0",
     "esbuild": "0.28.2"

@@ -1,29 +1,49 @@
 // Conector MCP do Specialist Agent: o próprio Claude (ou outro agente) busca no catálogo, vê packs,
 // confere o PC e monta o plano. Instalar mesmo só com a confirmação da pessoa: o conector abre o app
 // com o pedido (specialist-agent://) ou devolve os comandos para ela rodar.
-// Uso: specialist-agent mcp   (fala JSON-RPC pelo stdin/stdout; mensagens de erro vão para o stderr)
-import { createInterface } from 'node:readline'
 import { spawn } from 'node:child_process'
-import { loadCatalog, indexCatalog, matchesSearch, byStars } from './catalog.mjs'
-import { buildPlan, stepText } from './install.mjs'
-import { detectHardware, currentOS, verdict } from './hardware.mjs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { byStars, indexCatalog, matchesSearch } from '@specialist-agent/core/catalog'
+import { currentOS, verdict } from '@specialist-agent/core/hardware'
+import { detectHardware } from '@specialist-agent/core/node/hardware'
+import { buildPlan } from '@specialist-agent/core/plan'
+import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
+import { defaultBase } from '../context.ts'
+import { stepText } from '../install/print.ts'
 
-const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 const BR = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
 
 // Português no Brasil ou com o sistema em português; inglês no resto do mundo.
-export function mcpLang(env = process.env) {
+export function mcpLang(env: Record<string, string | undefined> = process.env): 'pt' | 'en' {
   if (/^pt/i.test(env.LANG || env.LC_ALL || '')) return 'pt'
   try {
     const o = Intl.DateTimeFormat().resolvedOptions()
     if (/^pt/i.test(o.locale) || BR.test(o.timeZone)) return 'pt'
-  } catch {}
+  } catch {
+    // sem Intl completo: inglês
+  }
   return 'en'
 }
 
-const pick = (m, f, lang) => (lang === 'en' && m.en && m.en[f]) || m[f] || ''
+type Lang = 'pt' | 'en'
+type Localizable = { en?: Record<string, unknown> } & Record<string, unknown>
+const pick = (m: CatalogItem | Pack, f: string, lang: Lang): string => {
+  const x = m as Localizable
+  return String((lang === 'en' && x.en && x.en[f]) || x[f] || '')
+}
+type Seg = { nivel?: string; revisado?: { nivel?: string } }
 
-function itemCard(m, lang) {
+/** Busca também nos textos em inglês do item. */
+function matchesEnglish(m: CatalogItem, words: string[]): boolean {
+  const en = (m as Localizable).en
+  if (!en) return false
+  const hay = [en.name, en.sub, en.what].join(' ').toLowerCase()
+  return words.every((w) => hay.includes(w.toLowerCase()))
+}
+
+function itemCard(m: CatalogItem, lang: Lang) {
+  const seg = m.seg as Seg | undefined
   return {
     id: m.id,
     name: pick(m, 'name', lang),
@@ -31,7 +51,7 @@ function itemCard(m, lang) {
     summary: pick(m, 'sub', lang),
     stars: m.gh?.estrelas || 0,
     official: !!m.official,
-    security: m.seg ? (m.seg.revisado && m.seg.revisado.nivel) || m.seg.nivel : null,
+    security: seg ? seg.revisado?.nivel || seg.nivel || null : null,
     worksIn: m.env,
   }
 }
@@ -70,13 +90,14 @@ export const TOOLS = [
 ]
 
 // "pack:canal" ou "combo:canal" viram os itens do pack. Ids desconhecidos voltam em "unknown".
-export function expandIds(ids, index) {
-  const out = []
-  const unknown = []
+export function expandIds(ids: readonly unknown[] | undefined, index: CatalogIndex): { ids: string[]; unknown: unknown[] } {
+  const out: string[] = []
+  const unknown: unknown[] = []
   for (const raw of ids || []) {
     const id = String(raw).trim().toLowerCase()
     const pack = /^(pack|combo):(.+)$/.exec(id)
-    if (pack && index.packById[pack[2]]) index.packById[pack[2]].mods.forEach((x) => out.push(x))
+    const doPack = pack ? index.packById[pack[2]!] : undefined
+    if (doPack) doPack.mods.forEach((x) => out.push(x))
     else if (index.byId[id]) out.push(id)
     else if (index.packById[id]) index.packById[id].mods.forEach((x) => out.push(x))
     else unknown.push(raw)
@@ -84,10 +105,10 @@ export function expandIds(ids, index) {
   return { ids: [...new Set(out)], unknown }
 }
 
-function openDeepLink(url, os) {
+function openDeepLink(url: string, os: OS): boolean {
   try {
     const p = os === 'win' ? spawn('cmd', ['/d', '/c', 'start', '""', url], { detached: true, stdio: 'ignore', windowsHide: true }) : spawn(os === 'mac' ? 'open' : 'xdg-open', [url], { detached: true, stdio: 'ignore' })
-    p.on('error', () => {})
+    p.on('error', () => undefined)
     p.unref()
     return true
   } catch {
@@ -95,16 +116,27 @@ function openDeepLink(url, os) {
   }
 }
 
-// Cada ferramenta devolve um objeto; o servidor transforma em texto JSON para o agente.
-export function createTools({ catalog, os = currentOS(), lang = mcpLang(), detect = () => detectHardware({ os }), open = openDeepLink } = {}) {
+export interface ToolOptions {
+  catalog: Catalog
+  os?: OS
+  lang?: Lang
+  detect?: () => PC
+  open?: (url: string, os: OS) => boolean
+}
+
+type Args = Record<string, unknown>
+export type Tools = Record<string, (args: Args) => Record<string, unknown>>
+
+/** Cada ferramenta devolve um objeto; o servidor transforma em texto JSON para o agente. */
+export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), open = openDeepLink }: ToolOptions): Tools {
   const index = indexCatalog(catalog)
-  let pc = null
+  let pc: PC | null = null
   const getPC = () => (pc = pc || detect())
   return {
     search_catalog({ query, kind, limit = 10 }) {
       const words = String(query || '').split(/\s+/).filter(Boolean)
       const list = catalog.itens
-        .filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || (m.en && words.every((w) => [m.en.name, m.en.sub, m.en.what].join(' ').toLowerCase().includes(w.toLowerCase())))))
+        .filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || matchesEnglish(m, words)))
         .sort(byStars)
         .slice(0, Math.min(30, Math.max(1, Number(limit) || 10)))
       return { total: list.length, items: list.map((m) => itemCard(m, lang)), tip: 'Use get_item for details or install_plan to see the commands.' }
@@ -134,14 +166,14 @@ export function createTools({ catalog, os = currentOS(), lang = mcpLang(), detec
     check_pc() {
       const h = getPC()
       const apps = catalog.itens.filter((m) => m.env.includes('app') && (m.req?.v || m.req?.r))
-      const count = { ok: 0, slow: 0, no: 0, none: 0 }
-      for (const m of apps) count[verdict(m, h, index.byId).k] = (count[verdict(m, h, index.byId).k] || 0) + 1
+      const count: Record<VerdictKind, number> = { ok: 0, slow: 0, no: 0, none: 0, addon: 0 }
+      for (const m of apps) count[verdict(m, h, index.byId).k]++
       return { system: h.os, graphicsCard: h.name || h.brand || null, graphicsMemoryGB: h.vram, ramGB: h.ram, appsThatUseGPU: apps.length, runsWell: count.ok, atTheLimit: count.slow, wontRun: count.no, unknown: count.none }
     },
     install_plan({ ids }) {
-      const { ids: list, unknown } = expandIds(ids, index)
+      const { ids: list, unknown } = expandIds(ids as unknown[] | undefined, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
-      const plan = buildPlan(list, catalog, index, { os, pc: getPC() })
+      const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join })
       return {
         system: os,
         folder: plan.base,
@@ -152,63 +184,11 @@ export function createTools({ catalog, os = currentOS(), lang = mcpLang(), detec
       }
     },
     open_in_app({ ids }) {
-      const { ids: list, unknown } = expandIds(ids, index)
+      const { ids: list, unknown } = expandIds(ids as unknown[] | undefined, index)
       if (!list.length) return { error: 'No known ids.', unknown }
       const url = `specialist-agent://install?ids=${list.join(',')}`
       const opened = open(url, os)
       return { opened, link: url, unknown, message: opened ? 'The app will show the plan. The user confirms there before anything is installed.' : 'Could not open the app. Ask the user to install the Specialist Agent app or to click the link.' }
     },
   }
-}
-
-// Responde uma mensagem JSON-RPC. Devolve null para notificações.
-export function handleMessage(msg, tools, version) {
-  const reply = (result) => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, result })
-  const error = (code, message) => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, error: { code, message } })
-  switch (msg.method) {
-    case 'initialize': {
-      const asked = msg.params?.protocolVersion
-      return reply({ protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: 'specialist-agent', version } })
-    }
-    case 'notifications/initialized':
-    case 'notifications/cancelled':
-      return null
-    case 'ping':
-      return reply({})
-    case 'tools/list':
-      return reply({ tools: TOOLS })
-    case 'tools/call': {
-      const name = msg.params?.name
-      const fn = tools[name]
-      if (!fn) return error(-32602, `Unknown tool: ${name}`)
-      try {
-        const out = fn(msg.params?.arguments || {})
-        return reply({ content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], isError: !!(out && out.error) })
-      } catch (e) {
-        return reply({ content: [{ type: 'text', text: 'Error: ' + (e.message || e) }], isError: true })
-      }
-    }
-    default:
-      return error(-32601, `Method not found: ${msg.method}`)
-  }
-}
-
-export async function runMcp(version) {
-  const { catalog } = loadCatalog()
-  const tools = createTools({ catalog })
-  const rl = createInterface({ input: process.stdin })
-  rl.on('line', (line) => {
-    if (!line.trim()) return
-    let msg
-    try {
-      msg = JSON.parse(line)
-    } catch {
-      process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }) + '\n')
-      return
-    }
-    const out = handleMessage(msg, tools, version)
-    if (out) process.stdout.write(JSON.stringify(out) + '\n')
-  })
-  await new Promise((resolve) => rl.on('close', resolve))
-  return 0
 }

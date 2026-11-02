@@ -1,0 +1,67 @@
+// Servidor MCP pelo stdin/stdout (JSON-RPC, uma mensagem por linha). Erros vão para o stderr.
+import { createInterface } from 'node:readline'
+import { loadCliCatalog } from '../context.ts'
+import { createTools, TOOLS, type Tools } from './tools.ts'
+
+const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
+
+export interface RpcMessage {
+  jsonrpc?: string
+  id?: string | number | null
+  method?: string
+  params?: { protocolVersion?: string; name?: string; arguments?: Record<string, unknown> }
+}
+
+type RpcReply = { jsonrpc: '2.0'; id: RpcMessage['id']; result?: unknown; error?: { code: number; message: string } }
+
+/** Responde uma mensagem JSON-RPC. Devolve null para notificações. */
+export function handleMessage(msg: RpcMessage, tools: Tools, version: string): RpcReply | null {
+  const reply = (result: unknown): RpcReply | null => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, result })
+  const error = (code: number, message: string): RpcReply | null => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, error: { code, message } })
+  switch (msg.method) {
+    case 'initialize': {
+      const asked = msg.params?.protocolVersion
+      return reply({ protocolVersion: asked && PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: 'specialist-agent', version } })
+    }
+    case 'notifications/initialized':
+    case 'notifications/cancelled':
+      return null
+    case 'ping':
+      return reply({})
+    case 'tools/list':
+      return reply({ tools: TOOLS })
+    case 'tools/call': {
+      const name = msg.params?.name || ''
+      const fn = tools[name]
+      if (!fn) return error(-32602, `Unknown tool: ${name}`)
+      try {
+        const out = fn(msg.params?.arguments || {})
+        return reply({ content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], isError: !!(out && out.error) })
+      } catch (e) {
+        return reply({ content: [{ type: 'text', text: 'Error: ' + (e instanceof Error ? e.message : String(e)) }], isError: true })
+      }
+    }
+    default:
+      return error(-32601, `Method not found: ${msg.method}`)
+  }
+}
+
+export async function runMcp(version: string): Promise<number> {
+  const { catalog } = loadCliCatalog()
+  const tools = createTools({ catalog })
+  const rl = createInterface({ input: process.stdin })
+  rl.on('line', (line) => {
+    if (!line.trim()) return
+    let msg: RpcMessage
+    try {
+      msg = JSON.parse(line) as RpcMessage
+    } catch {
+      process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }) + '\n')
+      return
+    }
+    const out = handleMessage(msg, tools, version)
+    if (out) process.stdout.write(JSON.stringify(out) + '\n')
+  })
+  await new Promise((resolve) => rl.on('close', resolve))
+  return 0
+}

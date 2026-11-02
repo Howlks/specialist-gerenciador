@@ -1,0 +1,162 @@
+// O terminal de verdade (só leitura), o Pro sem internet, os argumentos e o conector MCP.
+import { describe, expect, it } from 'vitest'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { indexCatalog } from '@specialist-agent/core/catalog'
+import { encodeSetup } from '@specialist-agent/core/codes'
+import { parseArgs, UsageError } from '../src/args.ts'
+import { loadCliCatalog } from '../src/context.ts'
+import { handleMessage } from '../src/mcp/server.ts'
+import { createTools, expandIds, TOOLS } from '../src/mcp/tools.ts'
+import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, SPONSORS_URL } from '../src/pro/repo.ts'
+
+const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
+const TMP = mkdtempSync(join(tmpdir(), 'sa-cli-test-'))
+const ok = (cond: unknown, msg: string) => expect(cond, msg).toBeTruthy()
+const eq = (a: unknown, b: unknown, msg: string) => expect(a, msg).toEqual(b)
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+function throws(fn: () => unknown, msg: string, check: (e: any) => boolean = () => true) {
+  let erro: unknown = null
+  try {
+    fn()
+  } catch (e) {
+    erro = e
+  }
+  expect(erro, msg).toBeTruthy()
+  expect(check(erro), msg).toBe(true)
+}
+const rejects = (p: Promise<unknown>, msg: string) => expect(p, msg).rejects.toBeTruthy()
+
+describe('terminal', () => {
+  it('pro (sem internet)', async () => {
+    eq(proRepo({}), DEFAULT_PRO_REPO, 'repositório padrão do Pro')
+    eq(proRepo({ SPECIALIST_PRO_REPO: 'outra/conta' }), 'outra/conta', 'SPECIALIST_PRO_REPO troca o repositório')
+    throws(() => proRepo({ SPECIALIST_PRO_REPO: 'x; rm -rf /' }), 'recusa repositório estranho')
+    eq(buyUrl({ SPECIALIST_PRO_URL: 'https://loja.exemplo/pro' }), 'https://loja.exemplo/pro', 'link de compra opcional')
+    eq(buyUrl({ SPECIALIST_PRO_URL: 'javascript:alert(1)' }), null, 'recusa link de compra estranho')
+    ok(SPONSORS_URL === 'https://github.com/sponsors/HerbertJulio', 'link do GitHub Sponsors')
+    const proDir = join(TMP, 'pro')
+    const put = (p, content) => {
+      mkdirSync(dirname(p), { recursive: true })
+      writeFileSync(p, content)
+    }
+    put(join(proDir, 'packs', 'pix', 'agents', 'pix.md'), 'agente pix v2')
+    put(join(proDir, 'packs', 'pix', 'skills', 'cobranca', 'SKILL.md'), 'skill cobranca')
+    put(join(proDir, 'packs', 'pix', 'pack.json'), JSON.stringify({ descricao: 'Pix e Asaas' }))
+    put(join(proDir, 'packs', 'lgpd', 'agents', 'lgpd.md'), 'agente lgpd')
+    put(join(proDir, 'packs', 'lgpd', 'agents', 'pix.md'), 'pix do lgpd')
+    mkdirSync(join(proDir, 'packs', 'vazio'), { recursive: true })
+    let linked = false
+    try {
+      symlinkSync('/etc/hosts', join(proDir, 'packs', 'pix', 'agents', 'atalho.md'))
+      linked = true
+    } catch {}
+    const packs = listPacks(proDir)
+    eq(packs.map((p) => p.name), ['lgpd', 'pix'], 'lista só pacotes com agents/ ou skills/')
+    eq(packs.find((p) => p.name === 'pix')!.description, 'Pix e Asaas', 'lê a descrição do pack.json')
+    const project = join(TMP, 'projeto')
+    put(join(project, '.claude', 'agents', 'pix.md'), 'meu agente pix editado')
+    put(join(project, '.claude', 'skills', 'cobranca', 'SKILL.md'), 'skill cobranca')
+    let files = planPackCopy([packs.find((p) => p.name === 'pix')!], project)
+    eq(files.map((f) => f.state).sort(), ['conflict', 'same'], 'separa arquivo igual de arquivo diferente')
+    if (linked) ok(!files.some((f) => f.rel.endsWith('atalho.md')), 'atalhos (links) não são copiados')
+    let res = await copyPackFiles(files, async () => 'no')
+    eq(readFileSync(join(project, '.claude', 'agents', 'pix.md'), 'utf8'), 'meu agente pix editado', 'sem permissão, não substitui')
+    eq([res.kept.length, res.same.length, res.copied.length], [1, 1, 0], 'resumo sem substituir')
+    files = planPackCopy(packs, project)
+    ok(files.filter((f) => f.rel.endsWith('pix.md')).length === 2, 'dois pacotes com o mesmo arquivo aparecem')
+    const asked: string[] = []
+    res = await copyPackFiles(files, async (f) => {
+      asked.push(f.rel)
+      return 'all' as const
+    })
+    eq(asked.length, 1, '"todos" responde de uma vez')
+    eq(readFileSync(join(project, '.claude', 'agents', 'lgpd.md'), 'utf8'), 'agente lgpd', 'copia arquivo novo')
+    eq(readFileSync(join(project, '.claude', 'agents', 'pix.md'), 'utf8'), 'agente pix v2', 'com "todos", substitui o que já existia')
+  }, 120000)
+
+  it('argumentos', async () => {
+    eq(parseArgs(['instalar', 'ollama', '--sim', '--gpu=nvidia', '--vram', '8', '-y']).flags, { sim: true, gpu: 'nvidia', vram: '8' }, 'lê opções em português e inglês')
+    eq(parseArgs(['catalog', '--type', 'mod', '--all']).flags, { tipo: 'mod', todos: true }, 'apelidos em inglês')
+    throws(() => parseArgs(['instalar', '--xpto']), 'opção desconhecida dá erro', (e) => e instanceof UsageError)
+    throws(() => parseArgs(['catalogo', '--tipo']), 'opção sem valor dá erro', (e) => e instanceof UsageError)
+  }, 120000)
+
+  it('comandos de verdade, só leitura', async () => {
+    const home = join(TMP, 'home')
+    mkdirSync(home)
+    const sh = (...a) => {
+      const p = spawnSync(process.execPath, [MAIN, ...a], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', HOME: home, USERPROFILE: home, SPECIALIST_CATALOG_URL: '' }, timeout: 60000 })
+      return { code: p.status, out: (p.stdout || '') + (p.stderr || '') }
+    }
+    let o = sh()
+    ok(o.code === 0 && o.out.includes('catalogo') && o.out.includes('instalar'), 'sem comando mostra a ajuda')
+    o = sh('ajuda', 'instalar')
+    ok(o.code === 0 && o.out.includes('--simular'), 'ajuda de um comando')
+    o = sh('--version')
+    ok(o.code === 0 && o.out.includes('Specialist Agent'), '--version')
+    o = sh('versão')
+    ok(o.code === 0 && o.out.includes('Specialist Agent'), 'versão (com acento)')
+    o = sh('catalogo')
+    ok(o.code === 0 && o.out.includes('Catálogo do Specialist Agent') && o.out.includes('--todos'), 'catalogo lista os projetos')
+    o = sh('catalog', '--type', 'mod')
+    ok(o.code === 0 && o.out.includes('Mod ·') && !o.out.includes('Plugin ·'), 'catalog --type mod (inglês)')
+    o = sh('catalogo', 'ollama')
+    ok(o.code === 0 && o.out.includes('O que o instalador vai rodar'), 'catalogo <id> mostra o detalhe')
+    o = sh('catalogo', 'ollama', '--sistema', 'win')
+    ok(o.code === 0 && o.out.includes('powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://ollama.com/install.ps1 | iex"'), 'detalhe com --sistema win')
+    o = sh('catalogo', '--tipo', 'xyz')
+    ok(o.code === 1 && o.out.includes('não é um valor válido'), 'tipo inválido avisa')
+    o = sh('combos')
+    ok(o.code === 0 && o.out.includes('Combos prontos'), 'combos lista os combos')
+    o = sh('packs', 'canal')
+    ok(o.code === 0 && o.out.includes('SA-') && o.out.includes('Vem junto'), 'packs <id> mostra itens, dependências e código')
+    o = sh('instalar', 'combo:metodo', '--simular')
+    ok(o.code === 0 && o.out.includes('claude plugin install superpowers@claude-plugins-official') && o.out.includes('Simulação: nada foi instalado'), 'instalar --simular mostra os comandos e não instala')
+    o = sh('install', 'ollama', 'terminal-browser', '--dry-run', '--sistema', 'win')
+    ok(o.code === 0 && o.out.includes('powershell -NoProfile') && o.out.includes('Pulados neste sistema'), 'install --dry-run --sistema win')
+    o = sh('instalar', encodeSetup(['kokoro']), '--simular', '--sistema', 'mac')
+    ok(o.code === 0 && o.out.includes('uv pip install --torch-backend=auto "kokoro>=0.9.4" soundfile'), 'instalar com código SA-')
+    o = sh('instalar', 'ollama', '--sistema', 'win')
+    ok(o.code === 1 && o.out.includes('--simular'), '--sistema sem --simular é recusado')
+    o = sh('instalar', 'olama', '--simular')
+    ok(o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'id errado sugere o certo')
+    o = sh('instalar')
+    ok(o.code === 1, 'instalar sem alvo avisa')
+    o = sh('pc', '--gpu', 'nvidia', '--vram', '8', '--ram', '16')
+    ok(o.code === 0 && o.out.includes('Rodam bem') && o.out.includes('LTX Desktop'), 'pc com placa informada')
+    o = sh('doctor', '--gpu', 'none', '--ram', '8')
+    ok(o.code === 0 && o.out.includes('Não rodam bem'), 'doctor (inglês) sem placa')
+    o = sh('pc', '--vram', 'muito')
+    ok(o.code === 1 && o.out.includes('--vram'), 'pc com --vram inválido')
+    o = sh('pro')
+    ok(o.code === 0 && o.out.includes('https://github.com/sponsors/HerbertJulio') && o.out.includes('Pix'), 'pro explica como ter acesso')
+    o = sh('pro', 'xpto')
+    ok(o.code === 1, 'pro com subcomando errado')
+    o = sh('ollama')
+    ok(o.code === 1 && o.out.includes('catalogo ollama'), 'comando desconhecido que é um id dá a dica certa')
+    ok(!existsSync(join(home, 'SpecialistAgent')) && !existsSync(join(home, '.specialist-agent')), 'nada foi criado na pasta do usuário')
+  }, 120000)
+
+  it('conector MCP: busca, plano e pedido para o app', () => {
+    const { catalog } = loadCliCatalog()
+    let aberto: string | null = null
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: 'nvidia', vram: 8, ram: 16 }), open: (url) => ((aberto = url), true) })
+    const init: any = handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, tools, 'v1')
+    ok(init.result.protocolVersion === '2025-06-18' && init.result.capabilities.tools, 'mcp: initialize responde com tools')
+    ok(handleMessage({ jsonrpc: '2.0', method: 'notifications/initialized' }, tools, 'v1') === null, 'mcp: notificação não tem resposta')
+    ok((handleMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, tools, 'v1') as any).result.tools.length === TOOLS.length, 'mcp: lista as ferramentas')
+    ok((handleMessage({ jsonrpc: '2.0', id: 3, method: 'x' }, tools, 'v1') as any).error.code === -32601, 'mcp: método desconhecido dá erro')
+    const busca = JSON.parse((handleMessage({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'search_catalog', arguments: { query: 'roblox' } } }, tools, 'v1') as any).result.content[0].text)
+    ok(busca.items.some((i) => i.id === 'roblox-studio') && busca.items.every((i) => 'security' in i), 'mcp: busca acha Roblox com o selo de segurança')
+    const plano: any = tools.install_plan({ ids: ['pack:jogos-roblox', 'nao-existe'] })
+    ok(plano.items.length >= 3 && plano.unknown.includes('nao-existe') && plano.system === 'win', 'mcp: plano expande o pack e avisa id desconhecido')
+    const app: any = tools.open_in_app({ ids: ['emil'] })
+    ok(app.opened && aberto === 'specialist-agent://install?ids=emil', 'mcp: manda o pedido para o app pelo link specialist-agent://')
+    ok((tools.get_item({ id: 'ollama' }) as any).runsOnThisPC.verdict, 'mcp: detalhe diz se roda no PC')
+    ok(expandIds(['combo:canal'], indexCatalog(catalog)).ids.length > 1, 'mcp: combo: também vira itens')
+  })
+})

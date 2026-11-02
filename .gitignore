@@ -10,3 +10,5 @@ apps/desktop/core/
 apps/desktop/dist-previa/
 apps/desktop/src/renderer/fonts/
 apps/desktop/src/renderer/icon.png
+packages/cli/dist/
+packages/cli/LICENSE

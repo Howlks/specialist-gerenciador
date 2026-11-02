@@ -1,0 +1,101 @@
+// specialist-agent instalar <alvos> [--simular] [--sim] [--sistema win|mac|linux]
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { indexCatalog } from '@specialist-agent/core/catalog'
+import { applyOverrides, currentOS, OS_NAMES, parseOS } from '@specialist-agent/core/hardware'
+import { detectHardware } from '@specialist-agent/core/node/hardware'
+import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
+import { buildPlan, hasTorch } from '@specialist-agent/core/plan'
+import { resolveDeps, resolveTargets, suggest } from '@specialist-agent/core/resolve'
+import type { OS, PC } from '@specialist-agent/core/types'
+import { UsageError, flagText, type Flags } from '../args.ts'
+import { catalogNote, defaultBase, getCatalog } from '../context.ts'
+import { executePlan } from '../install/execute.ts'
+import { printPlan } from '../install/print.ts'
+import { CLI, ask, c, fail, isYes, say } from '../ui.ts'
+
+/** O computador para o plano: detectado e/ou informado com --gpu, --vram e --ram. */
+function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
+  const overrides = { gpu: flagText(flags, 'gpu'), vram: flagText(flags, 'vram'), ram: flagText(flags, 'ram') }
+  if (!needed && overrides.gpu == null && overrides.vram == null && overrides.ram == null) return null
+  const detected: PC = needed ? detectHardware({ os }) : { os, brand: '', vram: null, ram: null, name: '', source: '', approx: false, note: '' }
+  return applyOverrides(detected, overrides)
+}
+
+function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
+  for (const u of unknown) {
+    if (u.kind === 'code') fail(`  O código ${u.target} não é válido. Confira se copiou ele inteiro.`)
+    else if (u.fromCode) fail(`  O código tem "${u.target}", que não está neste catálogo. Rode com --atualizar ou tire esse item.`)
+    else {
+      fail(`  Não achei "${u.target}" no catálogo.`)
+      const tips = suggestFor(u.target)
+      if (tips.length) say(`  Você quis dizer: ${tips.join(', ')}?`)
+    }
+  }
+  say(`  Nada foi instalado. Veja os ids com: ${CLI} catalogo`)
+}
+
+export async function cmdInstalar(targets: string[], flags: Flags): Promise<number> {
+  if (!targets.length) {
+    fail('  Diga o que instalar.')
+    say(`  Exemplos: ${CLI} instalar ollama   ·   ${CLI} instalar combo:canal`)
+    return 1
+  }
+  const res = await getCatalog(flags)
+  const cat = res.catalog
+  const index = indexCatalog(cat)
+  const { ids, unknown } = resolveTargets(targets, index)
+  if (unknown.length) {
+    reportUnknown(unknown, (t) => suggest(t, cat))
+    return 1
+  }
+  const here = currentOS(process.platform)
+  const sistema = flagText(flags, 'sistema')
+  const os = sistema ? parseOS(sistema) : here
+  const preview = os !== here
+  if (preview && !flags.simular) throw new UsageError('--sistema só funciona junto com --simular (para ver o plano de outro sistema).')
+  const list = resolveDeps(ids, index.byId).ids.map((id) => index.byId[id]!)
+  const needsPC = !preview && list.some((m) => ((m.env.includes('app') || m.req.from) && (m.req.r || m.req.v || m.req.from)) || hasTorch(m))
+  const pc = readPC(flags, os, needsPC)
+  const base = defaultBase()
+  const home = homedir()
+  // Simulando outro sistema não dá para checar o que já está instalado lá: mostra como instalaria tudo.
+  const plan = buildPlan(
+    ids,
+    cat,
+    index,
+    preview
+      ? { os, pc, base, home, join, has: (cmd) => ['winget', 'brew', 'apt-get', 'sudo'].includes(cmd), hasPrereq: () => false }
+      : {
+          os,
+          pc,
+          base,
+          home,
+          join,
+          has: (cmd) => commandExists(cmd, os),
+          hasPrereq: (id) => hasPrereq(id, os),
+          isRoot: typeof process.getuid === 'function' && process.getuid() === 0,
+        },
+  )
+  printPlan(plan, { catalogNote: 'Catálogo com ' + catalogNote(res) + (preview ? `. Simulação para ${OS_NAMES[os]}: os pré-requisitos aparecem como se faltassem.` : '') })
+  const active = plan.items.filter((it) => it.status !== 'skip')
+  if (!active.length) {
+    say()
+    say(`  Nada para instalar no ${OS_NAMES[os]}.`)
+    return 0
+  }
+  if (flags.simular) {
+    say()
+    say(c.bold('  Simulação: nada foi instalado.') + c.dim(` Para instalar, rode sem --simular.`))
+    return 0
+  }
+  if (!flags.sim) {
+    say()
+    if (!isYes(await ask('  Instalar agora? [s/N] '))) {
+      say('  Cancelado. Nada foi instalado.')
+      return 0
+    }
+  }
+  const summary = executePlan(plan)
+  return summary.failed.length ? 1 : 0
+}

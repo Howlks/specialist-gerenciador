@@ -1,7 +1,15 @@
 // Leitura dos argumentos: comandos em português com apelidos em inglês.
-export class UsageError extends Error {}
+export class UsageError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'UsageError'
+  }
+}
 
-export const COMMANDS = {
+export type Command = 'app' | 'catalogo' | 'combos' | 'instalar' | 'pc' | 'pro' | 'mcp' | 'ajuda' | 'versao'
+
+export const COMMANDS: Record<string, Command> = {
+  app: 'app', gerenciador: 'app', manager: 'app', abrir: 'app', open: 'app',
   catalogo: 'catalogo', 'catálogo': 'catalogo', catalog: 'catalogo',
   combos: 'combos', combo: 'combos', packs: 'combos', pacotes: 'combos',
   instalar: 'instalar', install: 'instalar',
@@ -12,13 +20,18 @@ export const COMMANDS = {
   versao: 'versao', 'versão': 'versao', version: 'versao',
 }
 
-const FLAGS = {
+export type Flag =
+  | 'todos' | 'atualizar' | 'sim' | 'simular' | 'ajuda' | 'versao' | 'baixar'
+  | 'tipo' | 'categoria' | 'onde' | 'gpu' | 'vram' | 'ram' | 'sistema'
+
+const FLAGS: Record<Flag, string[]> = {
   todos: ['todos', 'all'],
   atualizar: ['atualizar', 'update'],
   sim: ['sim', 'yes', 'y'],
   simular: ['simular', 'dry-run'],
   ajuda: ['ajuda', 'help', 'h'],
   versao: ['versao', 'versão', 'version', 'v'],
+  baixar: ['baixar', 'download'],
   tipo: ['tipo', 'type'],
   categoria: ['categoria', 'category'],
   onde: ['onde', 'where'],
@@ -27,11 +40,14 @@ const FLAGS = {
   ram: ['ram'],
   sistema: ['sistema', 'os'],
 }
-const VALUE_FLAGS = { tipo: 'app', categoria: 'voz', onde: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', sistema: 'win' }
-const LOOKUP = Object.fromEntries(Object.entries(FLAGS).flatMap(([key, names]) => names.map((n) => [n, key])))
+const VALUE_FLAGS: Partial<Record<Flag, string>> = { tipo: 'app', categoria: 'voz', onde: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', sistema: 'win' }
+const LOOKUP: Record<string, Flag> = Object.fromEntries(
+  (Object.entries(FLAGS) as [Flag, string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])),
+)
 
-// Opções que cada comando aceita (ajuda e versão valem para todos).
-export const ALLOWED = {
+/** Opções que cada comando aceita (ajuda e versão valem para todos). */
+export const ALLOWED: Record<Command, Flag[]> = {
+  app: ['baixar'],
   catalogo: ['todos', 'atualizar', 'tipo', 'categoria', 'onde', 'sistema'],
   combos: ['atualizar'],
   instalar: ['sim', 'simular', 'atualizar', 'gpu', 'vram', 'ram', 'sistema'],
@@ -42,17 +58,19 @@ export const ALLOWED = {
   versao: [],
 }
 
-export function parseArgs(argv) {
-  const positional = []
-  const flags = {}
+export type Flags = Partial<Record<Flag, string | true>>
+
+export function parseArgs(argv: readonly string[]): { positional: string[]; flags: Flags } {
+  const positional: string[] = []
+  const flags: Flags = {}
   for (let i = 0; i < argv.length; i++) {
     const a = String(argv[i])
     if (a === '--') {
-      positional.push(...argv.slice(i + 1))
+      positional.push(...argv.slice(i + 1).map(String))
       break
     }
-    let name
-    let value
+    let name: string
+    let value: string | undefined
     if (a.startsWith('--')) {
       const eq = a.indexOf('=')
       name = eq > 2 ? a.slice(2, eq) : a.slice(2)
@@ -79,8 +97,14 @@ export function parseArgs(argv) {
   return { positional, flags }
 }
 
-export function checkFlags(command, flags) {
-  const ok = new Set([...(ALLOWED[command] || []), 'ajuda', 'versao'])
+export function checkFlags(command: Command, flags: Flags): void {
+  const ok = new Set<string>([...(ALLOWED[command] || []), 'ajuda', 'versao'])
   const bad = Object.keys(flags).filter((k) => !ok.has(k))
   if (bad.length) throw new UsageError(`A opção --${bad[0]} não serve para o comando ${command}.`)
+}
+
+/** Valor de uma opção que recebe texto (ou undefined). */
+export const flagText = (flags: Flags, key: Flag): string | undefined => {
+  const v = flags[key]
+  return typeof v === 'string' ? v : undefined
 }
