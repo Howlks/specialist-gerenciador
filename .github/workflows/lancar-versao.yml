@@ -1,0 +1,191 @@
+name: Lançar versão
+
+# A cada funcionalidade nova que chega na branch do produto, lança uma versão de tudo, sozinha:
+#   1. decide o número pelos commits (scripts/versao.mjs) e roda os testes;
+#   2. gera os instaladores do app para Windows (.exe), Mac (.dmg) e Linux (.AppImage);
+#   3. grava a versão, cria a tag e a Release no GitHub com os instaladores (o app instalado se atualiza por ela);
+#   4. publica o pacote specialist-agent no npm com o mesmo número;
+#   5. liga o botão "Baixar o app" do site aos arquivos novos e publica o site.
+# Lança com commits feat, fix, perf, refactor ou revert. Só docs, ci, chore, test, style ou build não lançam nada.
+# Grátis em repositório público.
+on:
+  push:
+    branches: [main, v3]
+    paths: ["apps/**", "packages/**", "package-lock.json"]
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "Tipo da versão (auto decide pelos commits)"
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: lancar-versao
+  cancel-in-progress: false
+
+env:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+
+jobs:
+  versao:
+    runs-on: ubuntu-latest
+    outputs:
+      lancar: ${{ steps.v.outputs.lancar }}
+      versao: ${{ steps.v.outputs.versao }}
+      tag: ${{ steps.v.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - id: v
+        run: node scripts/versao.mjs --tipo "${{ inputs.tipo || 'auto' }}" | tee -a "$GITHUB_OUTPUT"
+
+  testar:
+    needs: versao
+    if: needs.versao.outputs.lancar == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  instaladores:
+    needs: [versao, testar]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            alvo: --win
+            nome: windows
+          - os: macos-latest
+            alvo: --mac
+            nome: mac
+          - os: ubuntu-latest
+            alvo: --linux
+            nome: linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Gravar a versão ${{ needs.versao.outputs.versao }}
+        run: node scripts/versao.mjs --aplicar ${{ needs.versao.outputs.versao }}
+      - name: Gerar o app
+        run: npm run build -w specialist-agent-app
+        env:
+          SA_GOOGLE_DESKTOP_SECRET: ${{ secrets.SA_GOOGLE_DESKTOP_SECRET }}
+      - name: Empacotar
+        run: npx electron-builder ${{ matrix.alvo }} --publish never
+        working-directory: apps/desktop
+      - uses: actions/upload-artifact@v7
+        with:
+          name: instaladores-${{ matrix.nome }}
+          path: |
+            apps/desktop/dist/*.exe
+            apps/desktop/dist/*.dmg
+            apps/desktop/dist/*.AppImage
+            apps/desktop/dist/*.blockmap
+            apps/desktop/dist/latest*.yml
+          if-no-files-found: error
+          retention-days: 7
+
+  lancar:
+    needs: [versao, instaladores]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Notas da versão
+        run: |
+          {
+            node scripts/versao.mjs --notas
+            echo
+            echo "### Como instalar"
+            echo
+            echo "- **Windows:** baixe o \`.exe\`. Se aparecer \"O Windows protegeu o computador\", clique em **Mais informações** e em **Executar assim mesmo**."
+            echo "- **Mac:** baixe o \`.dmg\` (Intel e Apple Silicon). Se o Mac avisar que não conseguiu verificar o app, abra **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**."
+            echo "- **Linux:** baixe o \`.AppImage\`, marque como executável e abra."
+            echo "- **Terminal:** \`npx specialist-agent app\` baixa, confere e abre o instalador certo."
+            echo
+            echo "Quem já tem o app recebe esta versão sozinho."
+          } > notas.md
+      - name: Gravar a versão, ligar os downloads do site e criar a tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          node scripts/versao.mjs --aplicar "${{ needs.versao.outputs.versao }}"
+          node scripts/ligar-downloads.mjs "${{ needs.versao.outputs.tag }}" "${GITHUB_REPOSITORY}"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          git add package.json package-lock.json packages/cli/package.json apps/desktop/package.json data/config.json
+          git commit -m "chore(release): ${{ needs.versao.outputs.tag }}"
+          git tag "${{ needs.versao.outputs.tag }}"
+          git push origin "HEAD:${GITHUB_REF_NAME}" "${{ needs.versao.outputs.tag }}"
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: instaladores-*
+          merge-multiple: true
+      - name: Conferir os três instaladores
+        run: ls -la dist && ls dist/*.exe dist/*.dmg dist/*.AppImage dist/latest*.yml
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.versao.outputs.tag }}
+          name: Specialist Agent ${{ needs.versao.outputs.versao }}
+          body_path: notas.md
+          files: dist/*
+          make_latest: true
+
+  npm:
+    needs: [versao, lancar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.versao.outputs.tag }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci
+      - name: Publicar specialist-agent ${{ needs.versao.outputs.versao }}
+        run: |
+          if npm view "specialist-agent@${{ needs.versao.outputs.versao }}" version >/dev/null 2>&1; then
+            echo "Essa versão já está no npm."
+          else
+            npm publish -w specialist-agent
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  site:
+    needs: [versao, lancar]
+    uses: ./.github/workflows/publicar-site.yml
+    with:
+      ref: ${{ needs.versao.outputs.tag }}

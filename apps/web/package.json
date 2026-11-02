@@ -16,9 +16,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@specialist-agent/brand": "3.0.0",
-    "@specialist-agent/core": "3.0.0",
-    "@specialist-agent/sync": "3.0.0",
+    "@specialist-agent/brand": "*",
+    "@specialist-agent/core": "*",
+    "@specialist-agent/sync": "*",
     "next": "16.4.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

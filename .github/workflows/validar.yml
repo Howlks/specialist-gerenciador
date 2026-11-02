@@ -1,8 +1,9 @@
 name: Validar
 
+# Roda os testes e confere os tipos de todos os pacotes a cada envio e em cada pull request.
 on:
   push:
-    branches: [main]
+    branches: [main, v3]
   pull_request:
 
 permissions:
@@ -11,10 +12,15 @@ permissions:
 jobs:
   validar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
       - run: npm test

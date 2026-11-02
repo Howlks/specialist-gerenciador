@@ -28,9 +28,9 @@
     "dist:linux": "node scripts/preparar.mjs && electron-builder --linux --publish never"
   },
   "devDependencies": {
-    "@specialist-agent/brand": "3.0.0",
-    "@specialist-agent/core": "3.0.0",
-    "@specialist-agent/sync": "3.0.0",
+    "@specialist-agent/brand": "*",
+    "@specialist-agent/core": "*",
+    "@specialist-agent/sync": "*",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",

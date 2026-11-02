@@ -43,7 +43,7 @@
     "provenance": true
   },
   "devDependencies": {
-    "@specialist-agent/core": "3.0.0",
+    "@specialist-agent/core": "*",
     "esbuild": "0.28.2"
   }
 }
