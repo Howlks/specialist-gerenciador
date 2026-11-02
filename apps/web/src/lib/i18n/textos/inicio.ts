@@ -33,7 +33,7 @@ export const inicio = {
   "home.apoioSub": ["O catálogo é grátis. O seu apoio mantém tudo atualizado.", "The catalog is free. Your support keeps everything up to date."],
   "ab.eyebrow": ["Novo · App para Windows, Mac e Linux", "New · App for Windows, Mac and Linux"],
   "ab.h": ["O gerenciador de pacotes da sua IA", "Your AI package manager"],
-  "ab.sub": ["O app Specialist Agent cuida de tudo o que você instalou no Claude Code e no PC, sem terminal.", "The Specialist Agent app looks after everything you installed in Claude Code and on your PC, no terminal needed."],
+  "ab.sub": ["O Specialist Agent cuida de tudo o que você instalou no Claude Code e no PC, numa janela própria e sem decorar comandos.", "Specialist Agent looks after everything you installed in Claude Code and on your PC, in its own window and with no commands to memorize."],
   "ab.f1T": ["Veja o que está instalado", "See what's installed"],
   "ab.f1D": ["Plugins, skills, mods, conectores e programas numa lista só, com versão e status.", "Plugins, skills, mods, connectors and apps in one list, with version and status."],
   "ab.f2T": ["Atualize com um clique", "Update in one click"],
