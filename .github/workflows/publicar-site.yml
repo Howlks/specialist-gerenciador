@@ -1,15 +1,22 @@
 name: Publicar o site
 
-# Publica a pasta site/ no GitHub Pages (branch gh-pages), que serve o specialistagent.com.br.
-# Grátis em repositório público. Roda quando o site muda na main, depois do robô semanal e quando você pedir.
+# Gera o site (apps/web) e publica no GitHub Pages (branch gh-pages), que serve o specialistagent.com.br.
+# Roda quando o site ou os dados mudam, depois do robô semanal e da vitrine, a cada versão lançada
+# e quando você pedir. Grátis em repositório público.
 on:
   push:
-    branches: [main]
-    paths: ["site/**"]
+    branches: [main, v3]
+    paths: ["apps/web/**", "packages/**", "data/**", "catalog/**", "scripts/**"]
   workflow_run:
-    workflows: ["Atualizar catálogo"]
+    workflows: ["Atualizar catálogo", "Vitrine da comunidade"]
     types: [completed]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Tag ou branch para publicar"
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -22,13 +29,25 @@ jobs:
   publicar:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || '' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Gerar os dados e o site
+        run: npm run build
       - name: Conferir que o site tem o domínio e a página inicial
-        run: test -s site/index.html && test -s site/CNAME && test -f site/.nojekyll
+        run: test -s apps/web/out/index.html && test -s apps/web/out/CNAME && test -f apps/web/out/.nojekyll && test -s apps/web/out/catalog.json
       - uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: site
+          folder: apps/web/out
           branch: gh-pages
           clean: true
           commit-message: "Publica o site"
