@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Servidor local, sem dependências, para ver o site antes de publicar.
-// Uso: npm run dev   (gera o site e abre em http://localhost:4321)
+// Servidor local, sem dependências, para ver o site exportado (apps/web/out) como no GitHub Pages.
+// Uso: npm run build && npm run servir   (abre em http://localhost:4321)
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PASTA = resolve(fileURLToPath(new URL("../site", import.meta.url)));
+const PASTA = resolve(fileURLToPath(new URL("../apps/web/out", import.meta.url)));
 const PORTA = Number(process.env.PORT) || 4321;
 const TIPOS = {
   ".html": "text/html; charset=utf-8",
@@ -31,6 +31,7 @@ createServer(async (req, res) => {
     const info = await stat(arquivo).catch(() => null);
     if (info?.isDirectory()) arquivo = join(arquivo, "index.html");
     else if (!info && !extname(arquivo)) arquivo += ".html";
+    if (caminho.endsWith(".txt") || caminho.endsWith(".json")) arquivo = normalize(join(PASTA, caminho));
     const conteudo = await readFile(arquivo);
     res.writeHead(200, { "content-type": TIPOS[extname(arquivo)] || "application/octet-stream", "cache-control": "no-store" });
     res.end(conteudo);

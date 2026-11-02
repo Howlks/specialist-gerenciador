@@ -1,0 +1,2 @@
+.fundo{position:fixed;inset:0;background:var(--scrim);z-index:40}
+.gaveta{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);z-index:41;background:var(--surface);border-left:1px solid var(--line);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px;box-shadow:-10px 0 40px rgba(0,0,0,.18);outline:none}

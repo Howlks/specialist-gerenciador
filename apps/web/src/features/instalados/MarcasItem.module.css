@@ -1,0 +1,10 @@
+.marcas{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.mk{--k:var(--ink);display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;line-height:1.5;border-radius:999px;padding:1px 9px 1px 7px;border:1px solid color-mix(in srgb,var(--k) 45%,var(--line));background:color-mix(in srgb,var(--k) 8%,var(--raise));color:var(--k);max-width:100%}
+.mk svg{width:12px;height:12px;flex:none}
+.sel{--k:var(--copper)}
+.inst{--k:var(--ok)}
+.upd{--k:var(--slow)}
+.dead{--k:var(--no)}
+.off{--k:var(--muted)}
+.pc{--k:var(--e-ccpc)}
+.nota{font-size:12px;color:var(--muted)}

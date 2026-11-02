@@ -1,0 +1,6 @@
+.tag{font:700 10.5px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:4px 6px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.oficial{color:var(--copper);border-color:color-mix(in srgb,var(--copper) 45%,var(--line))}
+.novo{color:var(--slow);border-color:color-mix(in srgb,var(--slow) 45%,var(--line))}
+.casa{color:var(--e-ccweb);border-color:color-mix(in srgb,var(--e-ccweb) 45%,var(--line))}
+.tema{color:var(--ink);border-color:color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 10%,transparent);gap:6px;padding:4px 7px}
+.ponto{width:7px;height:7px;border-radius:50%;background:var(--c);display:block;flex:none}

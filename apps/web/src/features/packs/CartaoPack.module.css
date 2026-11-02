@@ -1,0 +1,15 @@
+.pack{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pack h3{font-size:17px;line-height:1.25}
+.topo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:22px}
+.frase{font-size:14.5px;line-height:1.45;font-weight:600;color:var(--ink)}
+.objetivo{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mini{display:flex;flex-wrap:wrap;gap:5px}
+.mini span{font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;display:inline-flex;gap:5px;align-items:center}
+.mini span i{width:7px;height:7px;border-radius:50%;background:var(--c,var(--faint));display:block}
+.mini .inst{border-color:color-mix(in srgb,var(--ok) 50%,var(--line));color:var(--ok);font-weight:600}
+.mini .inst svg{width:11px;height:11px;flex:none}
+.mini .sel{border-color:color-mix(in srgb,var(--copper) 55%,var(--line))}
+.progresso{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.barra{flex:1 1 auto;height:6px;border-radius:999px;background:var(--panel);overflow:hidden;border:1px solid var(--line);min-width:40px}
+.barra i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}

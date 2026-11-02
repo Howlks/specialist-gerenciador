@@ -1,0 +1,49 @@
+'use client'
+// Gaveta lateral: recebe o foco ao abrir, fecha com Esc ou clicando fora e devolve o foco a quem abriu.
+import { useEffect, useRef, type ReactNode } from 'react'
+import s from './Gaveta.module.css'
+
+interface Props {
+  aberta: boolean
+  aoFechar: () => void
+  rotulo: string
+  /** Muda quando o conteúdo troca (outro item), para voltar ao topo. */
+  chave?: string
+  children: ReactNode
+}
+
+export function Gaveta({ aberta, aoFechar, rotulo, chave, children }: Props) {
+  const ref = useRef<HTMLElement>(null)
+  const quemAbriu = useRef<Element | null>(null)
+  useEffect(() => {
+    if (!aberta) return
+    quemAbriu.current = document.activeElement
+    document.body.style.overflow = 'hidden'
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') aoFechar()
+    }
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.body.style.overflow = ''
+      document.removeEventListener('keydown', esc)
+      const antes = quemAbriu.current
+      if (antes instanceof HTMLElement && document.contains(antes)) antes.focus()
+    }
+  }, [aberta, aoFechar])
+  useEffect(() => {
+    const g = ref.current
+    if (aberta && g) {
+      g.scrollTop = 0
+      g.focus()
+    }
+  }, [aberta, chave])
+  if (!aberta) return null
+  return (
+    <>
+      <div className={s.fundo} onClick={aoFechar} aria-hidden="true" />
+      <aside ref={ref} className={s.gaveta} tabIndex={-1} aria-label={rotulo} role="dialog" aria-modal="true">
+        {children}
+      </aside>
+    </>
+  )
+}

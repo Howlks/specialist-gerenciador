@@ -1,0 +1,4 @@
+.secao{display:flex;flex-direction:column;gap:14px}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 16px;flex-wrap:wrap}
+.cab h2{font:700 19px/1.25 var(--display);letter-spacing:-.01em}
+.cab p{color:var(--muted);font-size:14px;margin-top:4px;max-width:70ch}

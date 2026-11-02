@@ -1,0 +1,2 @@
+.aviso{background:var(--copper-soft);border-bottom:1px solid var(--line);font-size:13.5px}
+.dentro{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:8px}

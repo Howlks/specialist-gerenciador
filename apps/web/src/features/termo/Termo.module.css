@@ -1,0 +1,2 @@
+.termo{font-size:14.5px;max-width:74ch;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.termo ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px}

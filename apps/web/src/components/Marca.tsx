@@ -1,0 +1,47 @@
+// O cubo do Specialist Agent. Em partes, para a animação: as faces caem e as faixas encaixam.
+import Link from 'next/link'
+import s from './Marca.module.css'
+
+const TOPO = <polygon points="32,13 54,25.7 32,38.4 10,25.7" fill="#FFB25E" stroke="#FFB25E" strokeWidth="2.4" strokeLinejoin="round" />
+const ESQ = <polygon points="10,25.7 32,38.4 32,62.8 10,50.1" fill="#F07B1F" stroke="#F07B1F" strokeWidth="2.4" strokeLinejoin="round" />
+const DIR = <polygon points="32,38.4 54,25.7 54,50.1 32,62.8" fill="#C7570F" stroke="#C7570F" strokeWidth="2.4" strokeLinejoin="round" />
+const FAIXA1 = (
+  <>
+    <polygon points="10,31.9 32,44.6 32,48.8 10,36.1" fill="#FFF4E8" />
+    <polygon points="32,44.6 54,31.9 54,36.1 32,48.8" fill="#F1D4BB" />
+  </>
+)
+const FAIXA2 = (
+  <>
+    <polygon points="10,39.3 32,52 32,56.2 10,43.5" fill="#FFF4E8" />
+    <polygon points="32,52 54,39.3 54,43.5 32,56.2" fill="#F1D4BB" />
+  </>
+)
+
+/** Cubo em partes. As classes de cada parte vêm de quem usa (a marca do topo ou a cena do início). */
+export function CuboPartes({ cls }: { cls: Record<'topo' | 'esq' | 'dir' | 'f1' | 'f2', string> }) {
+  return (
+    <>
+      <g className={cls.topo}>{TOPO}</g>
+      <g className={cls.esq}>{ESQ}</g>
+      <g className={cls.dir}>{DIR}</g>
+      <g className={cls.f1}>{FAIXA1}</g>
+      <g className={cls.f2}>{FAIXA2}</g>
+    </>
+  )
+}
+
+const CLASSES = { topo: `${s.parte} ${s.topo}`, esq: `${s.parte} ${s.esq}`, dir: `${s.parte} ${s.dir}`, f1: `${s.parte} ${s.faixa} ${s.f1}`, f2: `${s.parte} ${s.faixa} ${s.f2}` }
+
+export function Marca({ rotulo, animada, href = '/' }: { rotulo: string; animada?: boolean; href?: string }) {
+  return (
+    <Link className={[s.marca, animada && s.intro].filter(Boolean).join(' ')} href={href} aria-label={rotulo}>
+      <svg viewBox="5 10.9 54 54" aria-hidden="true">
+        <CuboPartes cls={CLASSES} />
+      </svg>
+      <span className={s.nome}>
+        Specialist <b>Agent</b>
+      </span>
+    </Link>
+  )
+}

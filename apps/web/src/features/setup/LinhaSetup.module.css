@@ -1,0 +1,14 @@
+.linha{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.linha:first-of-type{border-top:0}
+.corpo{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1}
+.corpo small{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.nome{border:0;background:none;padding:0;margin:0;text-align:left;font:700 15px/1.2 var(--body);cursor:pointer;color:var(--ink)}
+.nome:hover{color:var(--copper)}
+.dep{color:var(--copper)}
+.mais summary{cursor:pointer;color:var(--copper);font-weight:600;font-size:13px;list-style:none;display:inline-flex;align-items:center;gap:7px;margin-top:2px}
+.mais summary::-webkit-details-marker{display:none}
+.mais summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.mais[open] summary::before{transform:rotate(45deg)}
+.maisCorpo{display:flex;flex-direction:column;gap:10px;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:14px}
+.maisCorpo :global(.lbl){display:block;margin-bottom:4px}
+.poderes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}

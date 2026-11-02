@@ -1,0 +1,5 @@
+.cabos{display:flex;flex-wrap:wrap;gap:5px}
+.cabo{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:999px;padding:2px 8px 2px 6px}
+.cabo i{width:8px;height:8px;border-radius:50%;background:var(--c);display:block}
+.todos{--c:var(--ink);background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.todos i{background:linear-gradient(90deg,var(--e-chat) 0 33%,var(--e-ccweb) 33% 66%,var(--e-ccpc) 66%)}
