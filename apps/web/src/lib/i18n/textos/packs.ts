@@ -21,11 +21,8 @@ export const packs = {
   "pk.commSub": ["Enviados por quem usa o Specialist Agent. A curadoria escolhe os melhores para a lista oficial.", "Submitted by people who use Specialist Agent. Our curators pick the best ones for the official list."],
   "comm.needItemsSend": ["Plugue alguns itens antes de enviar.", "Plug in some items before submitting."],
   "share.link": ["Link do setup", "Setup link"],
-  "share.code": ["Código do setup", "Setup code"],
   "share.copyLink": ["Copiar link", "Copy link"],
-  "share.copyCode": ["Copiar código", "Copy code"],
   "share.linkNote": ["Quem abrir este link recebe o mesmo setup.", "Anyone who opens this link gets the same setup."],
-  "share.codeNote": ["Quem colar este código na aba Packs recebe o mesmo setup.", "Anyone who pastes this code in the Packs tab gets the same setup."],
   "import.bad": ["Código inválido. Confira se copiou inteiro.", "Invalid code. Make sure you copied all of it."],
   "comm.vazio": ["Ainda não há packs da comunidade. Monte o seu setup e seja a primeira pessoa a enviar.", "There are no community packs yet. Build your setup and be the first to send one."],
   "comm.enviar": ["Enviar meu setup", "Send my setup"],
@@ -33,6 +30,4 @@ export const packs = {
   "comm.usar": ["Usar este setup", "Use this setup"],
   "comm.por": ["por {x}", "by {x}"],
   "comm.verIssue": ["Ver no GitHub", "See on GitHub"],
-  "comm.itens": ["{n} itens", "{n} items"],
-  "comm.itens.1": ["1 item", "1 item"],
 } as const

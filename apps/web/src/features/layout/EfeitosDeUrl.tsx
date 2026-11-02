@@ -1,12 +1,10 @@
 'use client'
 // Ao abrir qualquer página: detecta o PC na primeira visita, leva os links antigos (/#explorar) para as
 // páginas novas e carrega o setup de um link compartilhado (?setup=SA-...).
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { idsDoCodigo } from '@/lib/codigos'
-import { lerEstado } from '@/lib/estado'
-import { detectLang, pistasDoNavegador } from '@/lib/i18n/detectar'
-import { criarTradutor } from '@/lib/i18n/traduzir'
+import { useIdioma } from '@/lib/i18n/IdiomaProvider'
 import { detectarNaPrimeiraVisita } from '../meu-pc/usePC'
 import { useAcoesSetup } from '../setup/useSetup'
 
@@ -28,23 +26,24 @@ export function rotaDoHash(hash: string): string {
 
 export function EfeitosDeUrl() {
   const router = useRouter()
+  const { T, pronto } = useIdioma()
   const { adicionar } = useAcoesSetup()
+  const feito = useRef(false)
+  // só na primeira abertura da página, depois de saber o idioma (o aviso sai no idioma certo)
   useEffect(() => {
+    if (!pronto || feito.current) return
+    feito.current = true
     detectarNaPrimeiraVisita()
     const u = new URL(location.href)
     const codigo = u.searchParams.get('setup')
     if (codigo) {
       const ids = idsDoCodigo(codigo)
-      if (ids.length) {
-        const T = criarTradutor(detectLang({ ...pistasDoNavegador(), saved: lerEstado().lang }))
-        adicionar(ids, T.t('toast.setupLink'))
-      }
+      if (ids.length) adicionar(ids, T.t('toast.setupLink'))
       u.searchParams.delete('setup')
       history.replaceState(history.state, '', u.pathname + u.search + u.hash)
     }
     const destino = rotaDoHash(u.hash)
     if (destino) router.replace(destino + u.search)
-    // só na primeira abertura da página
-  }, [])
+  }, [pronto, T, adicionar, router])
   return null
 }

@@ -9,4 +9,6 @@
 .acoes button{justify-content:flex-start}
 .perigo{color:var(--no)}
 .confirmar{border:1px solid color-mix(in srgb,var(--no) 45%,var(--line));border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
-@media (max-width:760px){.menu{right:auto;left:auto;position:fixed;top:auto;margin-top:8px}}
+@media (max-width:760px){.menu{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 58px);width:auto;max-height:calc(100vh - 80px);overflow:auto}}
+.curto{display:none}
+@media (max-width:620px){.longo{display:none}.curto{display:inline}}

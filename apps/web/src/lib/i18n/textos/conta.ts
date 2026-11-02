@@ -1,7 +1,7 @@
 // Conta Google e sincronização do Meu setup pelo Drive do próprio usuário.
 export const conta = {
   "conta.entrar": ["Entrar com Google", "Sign in with Google"],
-  "conta.entrando": ["Abrindo o Google…", "Opening Google…"],
+  "conta.entrarCurto": ["Entrar", "Sign in"],
   "conta.menuAria": ["Sua conta: {x}", "Your account: {x}"],
   "conta.sincronizar": ["Sincronizar agora", "Sync now"],
   "conta.sincronizando": ["Sincronizando…", "Syncing…"],

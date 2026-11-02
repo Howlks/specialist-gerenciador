@@ -10,6 +10,7 @@ import { criarLoginWeb, type LoginWeb } from '@specialist-agent/sync/web'
 import { useConfig } from '@/lib/config-contexto'
 import { lerEstado, mudarEstado, useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
+import { useMontado } from '@/lib/useMontado'
 import type { Chave } from '@/lib/i18n/textos'
 import { useToast } from '@/components/Toast'
 import { computadores, computadoresPorItem, guardarPerfil, mesmaLista, perfilGuardado, perfilLocal, setupDoPerfil } from './sincronia'
@@ -39,7 +40,9 @@ const ESPERA_MS = 2000
 export function ContaProvider({ children }: { children: ReactNode }) {
   const { conta } = useConfig()
   const clientId = conta.googleClientIdWeb
-  const login = useMemo<LoginWeb | null>(() => (clientId && typeof window !== 'undefined' ? criarLoginWeb({ clientId }) : null), [clientId])
+  // só no navegador e depois da hidratação: o HTML gerado nunca tem o botão da conta
+  const montado = useMontado()
+  const login = useMemo<LoginWeb | null>(() => (clientId && montado ? criarLoginWeb({ clientId }) : null), [clientId, montado])
   if (!login) return <Contexto.Provider value={DESLIGADA}>{children}</Contexto.Provider>
   return <ContaLigada login={login}>{children}</ContaLigada>
 }

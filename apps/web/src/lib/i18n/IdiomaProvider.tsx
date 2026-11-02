@@ -8,17 +8,21 @@ import { criarTradutor, type Tradutor } from './traduzir'
 interface ValorIdioma {
   T: Tradutor
   trocar: (l: Idioma) => void
+  /** O idioma da pessoa já foi detectado (antes disso, vale o português do HTML gerado). */
+  pronto: boolean
 }
 
-const Contexto = createContext<ValorIdioma>({ T: criarTradutor('pt', 0), trocar: () => undefined })
+const Contexto = createContext<ValorIdioma>({ T: criarTradutor('pt', 0), trocar: () => undefined, pronto: false })
 
 /** `agoraInicial` é o horário do build: o HTML e a hidratação usam o mesmo, sem diferença nas datas relativas. */
 export function IdiomaProvider({ agoraInicial, children }: { agoraInicial: number; children: ReactNode }) {
   const [lang, setLang] = useState<Idioma>('pt')
   const [agora, setAgora] = useState(agoraInicial)
+  const [pronto, setPronto] = useState(false)
   useEffect(() => {
     setLang(detectLang({ ...pistasDoNavegador(), saved: lerEstado().lang }))
     setAgora(Date.now())
+    setPronto(true)
   }, [])
   useEffect(() => {
     const raiz = document.documentElement
@@ -38,7 +42,7 @@ export function IdiomaProvider({ agoraInicial, children }: { agoraInicial: numbe
       // sem history
     }
   }, [])
-  const valor = useMemo(() => ({ T: criarTradutor(lang, agora), trocar }), [lang, agora, trocar])
+  const valor = useMemo(() => ({ T: criarTradutor(lang, agora), trocar, pronto }), [lang, agora, trocar, pronto])
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
 }
 

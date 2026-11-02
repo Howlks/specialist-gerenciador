@@ -33,8 +33,9 @@ export function BotaoConta({ className }: { className?: string }) {
   const u = conta.usuario
   if (!u) {
     return (
-      <Botao tamanho="sm" icone="entrar" className={className} onClick={conta.entrar}>
-        {T.t('conta.entrar')}
+      <Botao tamanho="sm" icone="entrar" className={className} onClick={conta.entrar} aria-label={T.t('conta.entrar')}>
+        <span className={s.longo}>{T.t('conta.entrar')}</span>
+        <span className={s.curto}>{T.t('conta.entrarCurto')}</span>
       </Botao>
     )
   }

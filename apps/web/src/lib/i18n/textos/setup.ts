@@ -65,7 +65,6 @@ export const setup = {
   "steps.m2": ["Dê dois cliques em {f}. Se o Mac bloquear, clique com o botão direito e escolha Abrir.", "Double-click {f}. If your Mac blocks it, right-click it and choose Open."],
   "steps.m3": ["Ele pode pedir a senha do Mac para instalar o Homebrew. No fim aparece o resumo.", "It may ask for your Mac password to install Homebrew. A summary shows at the end."],
   "dl.termoFirst": ["Marque que aceita o termo antes de baixar.", "Accept the disclaimer before downloading."],
-  "dl.noZip": ["O download não está disponível aqui. Use Copiar script.", "Download isn't available here. Use Copy script."],
   "dl.done": ["Instalador baixado. Extraia o .zip e siga o {r}.", "Installer downloaded. Extract the .zip and follow {r}."],
   "dl.fail": ["Não deu para baixar agora. Use Copiar script.", "Couldn't download right now. Use Copy script."],
   "termo.h": ["Termo de responsabilidade", "Disclaimer"],

@@ -1,13 +1,7 @@
 // Ache o seu pack.
 export const achar = {
   "assist.label": ["Ache o seu pack", "Find your pack"],
-  "assist.ph": ["Ex.: quero fazer jogos de Roblox, dublar vídeos, criar sites animados", "E.g. make Roblox games, dub videos, build animated websites"],
-  "assist.idea1": ["Quero sites mais bonitos e animados", "I want more beautiful, animated websites"],
-  "assist.idea2": ["Quero dublar vídeos do YouTube com a voz original", "I want to dub YouTube videos with the original voice"],
-  "assist.idea3": ["Quero criar músicas e clipes para o meu canal", "I want to make songs and music videos for my channel"],
-  "assist.idea4": ["Quero fazer jogos no Roblox", "I want to make Roblox games"],
   "assist.btn": ["Achar", "Find"],
-  "assist.note": ["Escolhe só entre os projetos e packs do catálogo. Roda no seu navegador, sem custo e sem enviar nada.", "Picks only from the catalog's projects and packs. Runs in your browser, free, nothing is sent."],
   "assist.resH": ["O que combina com você", "What fits you"],
   "assist.phShort": ["Ex.: quero fazer jogos de Roblox", "E.g. I want to make Roblox games"],
   "assist.ideaS1": ["Jogos no Roblox", "Roblox games"],
