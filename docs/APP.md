@@ -29,7 +29,7 @@ O app é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de
 - Plugins e mods: atualiza os marketplaces (`claude plugin marketplace update`) e compara a versão instalada com a do marketplace. Sem versão, compara o commit.
 - Skills e pastas que vieram do GitHub: compara o commit local com o do GitHub (`git ls-remote`).
 - Programas instalados pelo npm: `npm outdated -g`.
-- O próprio app: confere a última Release do GitHub ao abrir e a cada 6 horas. No Windows e no Linux (AppImage), baixa a versão nova em segundo plano e mostra **Reiniciar e atualizar**. No Mac, que não tem a assinatura paga da Apple, mostra **Baixar** e abre o `.dmg` do chip do Mac. Instalado pela Microsoft Store, quem atualiza é a loja. Dá para desligar em Ajustes.
+- O próprio app: confere a última Release do GitHub ao abrir e a cada 6 horas. No Windows e no Linux (AppImage), baixa a versão nova em segundo plano, só os pedaços que mudaram (pelo `.blockmap` da Release), e mostra **Reiniciar e atualizar**. No Mac, que não tem a assinatura paga da Apple, mostra **Baixar** e abre o `.dmg` do chip do Mac. Instalado pela Microsoft Store, quem atualiza é a loja. Dá para desligar em Ajustes.
 - Projeto arquivado no GitHub vira "Descontinuado". Sem mudanças há mais de um ano vira "Parado". Esses dois vêm do catálogo, que o robô atualiza toda semana.
 
 ### Uso das skills
@@ -120,6 +120,8 @@ O código do app tem uns 2 MB. O resto é o Electron, que leva junto o Chromium 
 - compressão máxima nos instaladores;
 - um `.dmg` por chip do Mac, em vez de um com os dois juntos;
 - nenhuma dependência vai solta no pacote: o código do app sai num arquivo só, já empacotado.
+
+Depois de instalado, a atualização baixa só o que mudou (normalmente poucos MB), não o instalador inteiro. A primeira atualização depois de instalar à mão ainda vem inteira, porque o app ainda não guardou o mapa da versão instalada.
 
 Descer muito disso só trocando o Electron pelo navegador do próprio sistema (Tauri), o que pede reescrever o processo principal em Rust.
 
