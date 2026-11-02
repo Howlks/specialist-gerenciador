@@ -1,5 +1,5 @@
 // Atualização do próprio app pelo GitHub Releases (provedor genérico do electron-updater).
-// Windows (NSIS) e Linux (AppImage): baixa em segundo plano e pede para reiniciar.
+// Windows (NSIS) e Linux (AppImage): baixa em segundo plano só o que mudou e pede para reiniciar.
 // Mac (assinatura ad-hoc, o Squirrel não aceita) e Linux fora do AppImage: lê o mesmo feed e só abre o download no clique.
 // Instalado pela Microsoft Store: quem atualiza é a loja, então o app não procura nada.
 import electronUpdater from 'electron-updater'
@@ -57,7 +57,9 @@ export function createAppUpdate(d: Deps) {
     u.logger = null
     u.autoDownload = d.auto()
     u.autoInstallOnAppQuit = d.auto()
-    u.setFeedURL({ provider: 'generic', url: FEED_URL })
+    // O GitHub não aceita vários intervalos num pedido só. Com um intervalo por pedido, a atualização baixa
+    // só os pedaços que mudaram (pelo .blockmap) em vez do instalador inteiro.
+    u.setFeedURL({ provider: 'generic', url: FEED_URL, useMultipleRangeRequest: false })
     return u
   }
 
