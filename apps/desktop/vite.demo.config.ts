@@ -15,6 +15,6 @@ export default defineConfig(({ mode }) => ({
     outDir: resolve(import.meta.dirname, mode === 'previa' ? 'dist-previa/build' : 'dist-demo'),
     emptyOutDir: true,
     // A prévia vira um arquivo só: fontes e código ficam dentro do HTML.
-    ...(mode === 'previa' ? { assetsInlineLimit: () => true, cssCodeSplit: false, rolldownOptions: { output: { inlineDynamicImports: true } } } : {}),
+    ...(mode === 'previa' ? { assetsInlineLimit: () => true, cssCodeSplit: false, chunkSizeWarningLimit: 2000, rolldownOptions: { output: { inlineDynamicImports: true } } } : {}),
   },
 }))
