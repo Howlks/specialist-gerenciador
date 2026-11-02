@@ -27,7 +27,7 @@
     "versao": "node scripts/versao.mjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.22"
   },
   "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
   "license": "MIT",

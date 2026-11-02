@@ -71,6 +71,5 @@ Os comandos do site e do app estão em [PUBLICAR.md](PUBLICAR.md) e [APP.md](APP
 | O quê | Como | Action |
 |---|---|---|
 | Site | GitHub Pages (branch `gh-pages`) no domínio | Publicar o site |
-| App | Releases do GitHub; o app se atualiza sozinho pelo `latest.yml` da Release | App (instaladores) |
-| Terminal | npm, com publicação confiável (sem token guardado) | Publicar no npm |
+| App e terminal | Releases do GitHub e npm, com o mesmo número; o app se atualiza sozinho pelo `latest.yml` da Release | Lançar versão |
 | Catálogo e segurança | toda segunda | Atualizar catálogo |

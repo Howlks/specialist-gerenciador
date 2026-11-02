@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: write
-  issues: read
+  issues: write
 
 concurrency:
   group: comunidade
@@ -27,6 +27,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Garantir os rótulos pack e aprovado
+        run: |
+          gh label create pack --color 1F6FEB --description "Pack enviado para a vitrine" --force
+          gh label create aprovado --color 2DA44E --description "Aparece na vitrine do site" --force
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Ler os packs aprovados
         run: node scripts/comunidade.mjs
         env:

@@ -29,6 +29,7 @@ O app é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de
 - Plugins e mods: atualiza os marketplaces (`claude plugin marketplace update`) e compara a versão instalada com a do marketplace. Sem versão, compara o commit.
 - Skills e pastas que vieram do GitHub: compara o commit local com o do GitHub (`git ls-remote`).
 - Programas instalados pelo npm: `npm outdated -g`.
+- O próprio app: confere a última Release do GitHub ao abrir e a cada 6 horas. No Windows e no Linux (AppImage), baixa a versão nova em segundo plano e mostra **Reiniciar e atualizar**. No Mac, que não tem a assinatura paga da Apple, mostra **Baixar** e abre o `.dmg` novo. Dá para desligar em Ajustes.
 - Projeto arquivado no GitHub vira "Descontinuado". Sem mudanças há mais de um ano vira "Parado". Esses dois vêm do catálogo, que o robô atualiza toda semana.
 
 ### Uso das skills
@@ -66,42 +67,49 @@ O CLI tem um conector MCP. Ligado no Claude Code, o próprio Claude busca no cat
 claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 ```
 
-Enquanto o pacote não está no npm, use o caminho do projeto: `claude mcp add --scope user specialist-agent -- node /caminho/do/projeto/cli/main.mjs mcp`.
+Para testar direto do código, antes de lançar: `claude mcp add --scope user specialist-agent -- node /caminho/do/projeto/packages/cli/src/main.ts mcp`.
 
 ## Rodar no seu computador
 
-Precisa do Node.js 20 ou mais novo.
+Precisa do Node.js 24 (ou 22.22 em diante). Tudo a partir da raiz do projeto:
 
 ```bash
-npm run build          # na raiz: gera o catálogo
-cd app
-npm install            # baixa o Electron (uns 100 MB, só na primeira vez)
-npm start              # abre o app
-npm test               # testes do app
-npm run previa         # gera app/dist-previa/app-previa.html, a janela com dados de exemplo
+npm install            # uma vez; baixa o Electron (uns 100 MB)
+npm run app            # abre o app
 ```
 
-## Gerar os instaladores
-
-Cada sistema gera o próprio instalador. No seu computador:
+Dentro de `apps/desktop`:
 
 ```bash
-cd app
-npm run dist:win     # no Windows: dist/Specialist-Agent-Setup-1.0.0.exe
-npm run dist:mac     # no Mac: dist/Specialist-Agent-1.0.0-mac.dmg (Intel e Apple Silicon no mesmo arquivo)
-npm run dist:linux   # no Linux: dist/Specialist-Agent-1.0.0-x86_64.AppImage
+npm run dev            # app com recarga automática enquanto você edita
+npm test               # testes do app (processo principal e telas)
+npm run typecheck      # confere os tipos
+npm run demo           # a janela no navegador com dados de exemplo, em http://localhost:5199
+npm run previa         # a mesma janela num HTML só, em dist-previa/app-previa.html
 ```
 
-Sem ter os três sistemas, use o GitHub (grátis em repositório público):
+O código fica em `src/main` (processo principal: instalar, escanear, atualizar, conta), `src/preload` (a ponte segura) e `src/renderer` (as telas em React, separadas por funcionalidade). A API entre as partes tem os tipos em `src/shared/api.ts`.
 
-1. No repositório, abra **Releases → Draft a new release**.
-2. Em **Choose a tag**, escreva `app-v1.0.0` (a versão do `app/package.json`) e clique em **Create new tag**. Em **Target**, escolha a branch `v3`.
-3. Dê um título, como `Specialist Agent 1.0.0`, e clique em **Publish release**.
-4. A Action **App (instaladores)** gera o `.exe`, o `.dmg` e o `.AppImage`, anexa na Release, liga o botão "Baixar o app" do site e publica o site. Leva uns 20 minutos.
+## Gerar os instaladores (sozinho, a cada versão)
 
-Para uma versão nova, suba o número em `app/package.json` e repita com a tag nova (por exemplo `app-v1.0.1`).
+Não precisa fazer nada. A cada funcionalidade nova que chega na branch do produto, a Action **Lançar versão**:
 
-Custo: zero, porque o repositório é público e as Actions de repositório público não gastam a cota. (Em repositório privado, o plano grátis dá 2.000 minutos por mês, o Windows conta em dobro e o Mac 10 vezes; uma rodada completa gastaria perto de 100 a 150 minutos.)
+1. dá o próximo número pelos commits (`feat` sobe para 3.1.0, `fix` para 3.0.1), o mesmo para o app e para o pacote do npm;
+2. gera o `.exe` (Windows), o `.dmg` (Mac, Intel e Apple Silicon no mesmo arquivo) e o `.AppImage` (Linux);
+3. cria a Release `v3.x.y` com os instaladores e os `latest*.yml`, que o app instalado usa para se atualizar;
+4. publica o pacote no npm e atualiza o botão "Baixar o app" do site.
+
+Leva uns 25 minutos. Para forçar uma versão, abra **Actions > Lançar versão > Run workflow** e escolha o tipo.
+
+Para gerar no seu computador (cada sistema gera o seu):
+
+```bash
+cd apps/desktop
+npm run build
+npx electron-builder --win     # ou --mac, ou --linux
+```
+
+Custo: zero, porque o repositório é público e as Actions de repositório público não gastam a cota.
 
 ## Instaladores sem assinatura (o aviso na primeira vez)
 
@@ -112,24 +120,22 @@ Os instaladores ainda não são assinados. Funciona, mas o sistema avisa na prim
 
 Para tirar os avisos de vez:
 
-- **Mac:** entrar no Apple Developer Program (US$ 99 por ano), assinar com o certificado Developer ID e notarizar. No `app/package.json`, troque `"identity": "-"` pelo nome do certificado e ligue `hardenedRuntime`.
-- **Windows (grátis):** inscrever o projeto na SignPath Foundation (signpath.org), que assina de graça projetos de código aberto. Depois de aprovado, a assinatura entra na Action **App (instaladores)**. As opções pagas são o serviço de assinatura da Microsoft na nuvem ou um certificado de uma autoridade certificadora. A reputação no SmartScreen cresce com os downloads.
+- **Mac:** entrar no Apple Developer Program (US$ 99 por ano), assinar com o certificado Developer ID e notarizar. No `apps/desktop/package.json`, troque `"identity": "-"` pelo nome do certificado e ligue `hardenedRuntime`.
+- **Windows (grátis):** inscrever o projeto na SignPath Foundation (signpath.org), que assina de graça projetos de código aberto. Depois de aprovado, a assinatura entra na Action **Lançar versão**. As opções pagas são o serviço de assinatura da Microsoft na nuvem ou um certificado de uma autoridade certificadora. A reputação no SmartScreen cresce com os downloads.
 
 ## Publicar os downloads
 
-A Release faz isso sozinha (item acima). Para ligar à mão, por exemplo com arquivos de outro lugar:
+A Action **Lançar versão** faz isso sozinha. Para ligar à mão, por exemplo com arquivos de outro lugar, preencha os links em `data/config.json` (ou rode `node scripts/ligar-downloads.mjs v3.0.0`, que preenche com os links da Release) e publique o site:
 
-1. Ponha os instaladores num lugar público.
-2. Preencha os links em `data/config.json` (ou rode `node scripts/ligar-downloads.mjs app-v1.0.0`, que preenche com os links da Release):
-   ```json
-   "app": { "versao": "1.0.0", "downloads": { "win": "https://...exe", "mac": "https://...dmg", "linux": "https://...AppImage" } }
-   ```
-3. Rode `npm run build`. O site passa a mostrar "Baixar o app" com o sistema certo, e o `site/app.json` avisa o app de que saiu versão nova.
-4. Os arquivos `latest.yml`, `latest-mac.yml` e `latest-linux.yml` gerados junto servem para a atualização automática do app no futuro (já configurada para `https://specialistagent.com.br/downloads/`).
+```json
+"app": { "versao": "3.0.0", "downloads": { "win": "https://...exe", "mac": "https://...dmg", "linux": "https://...AppImage" } }
+```
+
+O site passa a mostrar "Baixar o app" com o sistema certo, e o `/app.json` do site leva a versão para quem usa `npx specialist-agent app`.
 
 ## Anúncios e renda dentro do app
 
-O app lê `site/app.json` (gerado pelo build a partir do `data/config.json`) uma vez por dia. Dali vêm:
+O app lê o `/app.json` do site (gerado pelo build a partir do `data/config.json`) uma vez por dia. Dali vêm:
 
 - **Patrocínio:** o espaço "Patrocinado" na barra lateral, com data de término.
 - **Afiliado de nuvem:** aparece em "Meu PC" e no detalhe de um programa que não roda no computador, sempre com o aviso de afiliado.

@@ -47,6 +47,7 @@
   "repositorio": ""
  },
  "analytics": "",
+ "analyticsToken": "",
  "app": {
   "versao": "1.0.0",
   "downloads": {

@@ -1,82 +1,76 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="site/logo-completo-escuro-animado.svg"><img src="site/logo-completo-animado.svg" alt="Specialist Agent" width="360"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-completo-escuro-animado.svg"><img src="packages/brand/logos/logo-completo-animado.svg" alt="Specialist Agent" width="360"></picture></p>
 
 <p align="center"><b>Transforme o seu Claude Code num especialista.</b><br>
 O gerenciador de pacotes da sua IA: instale, atualize, ligue e desligue mods, skills, plugins e programas num app só.</p>
 
 ---
 
-O Specialist Agent é um gerenciador de pacotes de IA: um app para Windows, Mac e Linux que instala e gerencia projetos famosos do GitHub para o Claude Code e para IA no seu computador. Você escolhe um pack pronto (ou monta o seu no site), vê o que roda na sua máquina e o app instala, atualiza, liga, desliga e remove. Site e app em português e inglês, com troca automática (português no Brasil, inglês no resto do mundo).
+O Specialist Agent é um gerenciador de pacotes de IA: um app para Windows, Mac e Linux que instala e gerencia projetos famosos do GitHub para o Claude Code e para IA no seu computador. Você escolhe um pack pronto (ou monta o seu no site), vê o que roda na sua máquina e o app instala, atualiza, liga, desliga e remove. Site e app em português e inglês, com troca automática.
 
-- **App para Windows, Mac e Linux**: mostra o que está instalado, avisa o que tem atualização, o que foi descontinuado e o que está parado, ativa e desativa skills, plugins, mods e conectores com uma chave, mostra quais skills você mais usa e sugere o que combina com o seu setup. Veja [docs/APP.md](docs/APP.md).
-- **144 projetos** com estrelas, contribuidores, licença e data de atualização vindos do GitHub.
-- **30 packs prontos separados por tema**: Terminal e mods, Jogos (Roblox, Unity, Unreal, Godot e celular, navegador, arte 3D e som), Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (programas do PC, apps Android, sites e APIs, firmware, CTF e análise de malware, sempre para uso autorizado).
+- **App para Windows, Mac e Linux**: mostra o que está instalado, o que tem atualização e o que está parado, liga e desliga skills, plugins, mods e conectores com uma chave, mostra o que você mais usa e se atualiza sozinho. Veja [docs/APP.md](docs/APP.md).
+- **Conta com Google**: o que você escolhe no site aparece no app, e o que o app instalou aparece no site. Os dados ficam no Google Drive da própria pessoa, sem servidor nosso. Veja [docs/CONTA.md](docs/CONTA.md).
+- **144 projetos** com estrelas, contribuidores, licença e data de atualização vindos do GitHub, e **30 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (sempre para uso autorizado).
 - **Checagem do PC**: diz o que roda bem, o que roda no limite e o que não roda.
-- **Scripts de instalação** para quem prefere não instalar o app, mostrando cada comando antes de rodar.
-- **Linha de comando**: `npx specialist-agent` com catálogo, packs, instalador e checagem do PC (ainda não publicado no npm).
-- **Conector MCP**: `npx specialist-agent mcp` liga o catálogo ao Claude Code (e a outros agentes). O próprio Claude busca projetos, vê packs, confere o PC e manda o pedido para o app, que pede a sua confirmação antes de instalar.
-- **Verificação de segurança semanal** com 8 checagens por projeto (origem, licença, manutenção, popularidade, comunidade, oficial, comandos e varredura do código das skills e plugins), mostrada no site e no app.
-- **Custo zero**: site no GitHub Pages, robôs e instaladores no GitHub Actions. Veja [docs/CUSTO-ZERO.md](docs/CUSTO-ZERO.md).
-- **Página de segurança** (`/seguranca` e `/security`) e `/.well-known/security.txt`, gerados no build.
+- **Terminal e conector MCP**: `npx specialist-agent app` baixa e abre o app; `npx specialist-agent` também instala pelo terminal e liga o catálogo ao Claude Code.
+- **Vitrine da comunidade**: packs enviados como issue e aprovados pela curadoria aparecem no site.
+- **Segurança**: verificação semanal com 8 checagens por projeto, mostrada no site e no app.
+- **Custo zero**: site no GitHub Pages, robôs e instaladores no GitHub Actions, login no Drive de cada pessoa. Veja [docs/CUSTO-ZERO.md](docs/CUSTO-ZERO.md).
+
+## Como está organizado
+
+Monorepo com npm workspaces, TypeScript em tudo e as regras de negócio num pacote só. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+
+```
+apps/web/          o site (Next.js, exportado estático para o GitHub Pages)
+apps/desktop/      o app gerenciador (Electron + React)
+packages/core/     regras compartilhadas: catálogo, códigos SA-, dependências, plano de instalação, PC
+packages/sync/     login com Google e o perfil no Drive do próprio usuário
+packages/cli/      o pacote do npm specialist-agent (terminal, comando app e conector MCP)
+packages/brand/    cores, fontes e logos
+data/              catálogo, curadoria e configuração (editados à mão)
+catalog/           o catálogo público gerado
+scripts/           dados, segurança, curadoria, versão e publicação
+docs/              arquitetura, app, conta, publicação, curadoria e monetização
+```
 
 ## Rodar no seu computador
 
-Precisa só do [Node.js](https://nodejs.org) 18 ou mais novo. Não tem dependência para instalar.
+Precisa do [Node.js](https://nodejs.org) 24 (ou 22.22 em diante).
 
 ```bash
+npm install
 npm run dev
 ```
 
 Abra http://localhost:4321. Para parar, aperte Ctrl+C.
 
-Outros comandos:
-
 | Comando | O que faz |
 |---|---|
-| `npm run build` | Gera o site em `site/` e o catálogo do terminal em `catalog/` |
-| `npm run previa` | Gera uma página única em `dist/artifact.html`, para pré-visualizar no Claude |
-| `npm test` | Valida o catálogo, o site e o CLI |
-| `npm run atualizar` | Busca estrelas e datas no GitHub (precisa de `GITHUB_TOKEN`) |
-| `npm run descobrir` | Lista projetos populares que ainda não estão no catálogo |
-| `node cli/main.mjs ajuda` | Usa a versão de terminal sem instalar nada |
-| `npm run app` | Abre o app desktop (antes, `cd app && npm install` uma vez) |
-| `npm run app:previa` | Gera a janela do app com dados de exemplo em `app/dist-previa/` |
-
-## Como está organizado
-
-```
-data/catalogo.json       projetos e packs (editado à mão)
-data/estatisticas.json   números do GitHub (o robô atualiza toda semana)
-data/config.json         nome, links, apoio, afiliados, patrocínios, Pro e área do aluno
-data/cursos.json         cursos e ementas (só o que é público)
-supabase/cursos.sql      tabelas e regras da área do aluno, para rodar no Supabase
-src/app.html             o site (um arquivo só, sem framework)
-src/textos.mjs           os textos do site em português e inglês, lado a lado
-scripts/                 build, validação, atualização, descoberta e servidor local
-site/                    o site pronto para publicar (com site/app.json, o feed que o app lê)
-cli/                     a versão de terminal (npx specialist-agent)
-catalog/                 o catálogo que vai junto com o CLI e o app
-app/                     o app desktop (Electron) e os instaladores
-docs/                    guias de monetização, publicação, curadoria e cursos
-```
+| `npm run dev` | site em modo de desenvolvimento |
+| `npm run build` | gera os dados e o site exportado em `apps/web/out` |
+| `npm run servir` | serve `apps/web/out` como no GitHub Pages |
+| `npm run app` | abre o app desktop |
+| `npm run cli -- catalogo voz` | usa o terminal direto do código |
+| `npm test` | valida o catálogo e roda todos os testes |
+| `npm run typecheck` | confere os tipos de todos os pacotes |
+| `npm run atualizar` | busca estrelas e datas no GitHub (precisa de `GITHUB_TOKEN`) |
+| `npm run descobrir` | lista projetos populares que ainda não estão no catálogo |
 
 ## Automação sem custo
 
 | Quando | O que acontece |
 |---|---|
-| Toda segunda | A Action **Atualizar catálogo** busca estrelas, contribuidores, apoio, licença e datas, gera o site e salva no repositório. |
-| Toda quinta | A Action **Descobrir projetos** procura projetos populares que ainda não estão no catálogo e abre uma issue para a curadoria. Nada entra sozinho. |
-| A cada push | A Action **Validar** roda os testes. |
-| Quando você pede | A Action **App (instaladores)** gera o .exe, o .dmg e o .AppImage como arquivos privados. |
+| A cada funcionalidade nova | A Action **Lançar versão** dá o próximo número pelos commits, gera os instaladores do app, cria a Release, publica o pacote no npm e atualiza o site. O app instalado se atualiza sozinho. |
+| A cada envio | **Validar** roda os testes e confere os tipos. **Publicar o site** publica o site quando ele ou os dados mudam. |
+| Toda segunda | **Atualizar catálogo** busca estrelas, contribuidores, licença e datas e roda a verificação de segurança. |
+| Toda quinta | **Descobrir projetos** abre uma issue com projetos populares para a curadoria avaliar. Nada entra sozinho. |
+| Quando uma issue de pack muda | **Vitrine da comunidade** monta a lista com os packs aprovados. |
 
-Num repositório privado, o plano grátis do GitHub inclui 2.000 minutos de Actions por mês. Estas rodam em poucos minutos por semana.
+Como publicar e o que configurar uma vez: [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
 ## Ganhar dinheiro
 
-Tudo é ligado no `data/config.json`. Campo vazio deixa o recurso escondido no site. O passo a passo de cada fonte (GitHub Sponsors, Pix, GPU na nuvem, Amazon, patrocínio e Pro) está em [docs/MONETIZACAO.md](docs/MONETIZACAO.md).
-
-## Publicar
-
-Nada está no ar ainda. Quando decidir, siga [docs/PUBLICAR.md](docs/PUBLICAR.md).
+Tudo é ligado no `data/config.json`. Campo vazio deixa o recurso escondido. O passo a passo de cada fonte está em [docs/MONETIZACAO.md](docs/MONETIZACAO.md).
 
 ## Curadoria
 
@@ -88,4 +82,4 @@ O Specialist Agent não é dono, autor nem mantenedor dos projetos listados. Cad
 
 ## Licença
 
-[MIT](LICENSE). As fontes em `site/fonts` usam a licença SIL Open Font License 1.1.
+[MIT](LICENSE). As fontes em `packages/brand/fonts` usam a licença SIL Open Font License 1.1.

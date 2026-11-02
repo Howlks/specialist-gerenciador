@@ -25,4 +25,4 @@ Tudo no Specialist Agent roda sem mensalidade. O único gasto fixo é a renovaç
 
 - **Site no domínio:** o domínio já aponta para o GitHub Pages. Quando a `v3` virar a branch principal, a Action **Publicar o site** mantém o site atualizado sozinha. Até lá, publique com `npm run build` e `npm run publicar` (veja [PUBLICAR.md](PUBLICAR.md)).
 - **Área do aluno sem e-mail:** siga o item 4 de [CURSOS.md](CURSOS.md). O `data/config.json` já vem com `"login": ["google"]`.
-- **Instalador do Windows sem aviso:** inscreva o projeto na SignPath Foundation e, depois de aprovado, ligue a assinatura na Action **App (instaladores)**.
+- **Instalador do Windows sem aviso:** inscreva o projeto na SignPath Foundation e, depois de aprovado, ligue a assinatura na Action **Lançar versão**.

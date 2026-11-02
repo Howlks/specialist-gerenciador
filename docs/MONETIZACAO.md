@@ -94,7 +94,7 @@ Venda pela internet dá ao comprador 7 dias para desistir (Código de Defesa do 
 
 ## 7. Dentro do app
 
-O app desktop lê o arquivo `site/app.json`, que o build gera a partir deste mesmo `config.json`. Assim, o patrocínio, o afiliado de nuvem, o Pro e o botão de apoio aparecem também no app, sem lançar versão nova:
+O app desktop lê o `/app.json` do site, que o build gera a partir deste mesmo `config.json`. Assim, o patrocínio, o afiliado de nuvem, o Pro e o botão de apoio aparecem também no app, sem lançar versão nova:
 
 - **Patrocínio:** o espaço "Patrocinado" fica na barra lateral do app, com a mesma data de término do site. Venda os dois juntos (site e app) por um valor maior.
 - **Afiliado de nuvem:** aparece em "Meu PC" e no detalhe de um programa que não roda no computador da pessoa, sempre com o aviso de afiliado.

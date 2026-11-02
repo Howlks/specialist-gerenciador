@@ -1,64 +1,50 @@
 # Como publicar
 
-O código novo está na branch `v3` do repositório público `HerbertJulio/specialist-agent`. O domínio `specialistagent.com.br` é servido pelo GitHub Pages a partir da branch `gh-pages`, de graça. Os custos e as opções grátis de cada parte estão em [CUSTO-ZERO.md](CUSTO-ZERO.md).
+O código está na branch `v3` do repositório público `HerbertJulio/specialist-agent`. O domínio `specialistagent.com.br` é servido pelo GitHub Pages a partir da branch `gh-pages`, de graça. Os custos e as opções grátis de cada parte estão em [CUSTO-ZERO.md](CUSTO-ZERO.md).
 
-## Publicar o site no domínio (grátis, GitHub Pages)
+## O que acontece sozinho
+
+| Quando | Action | O que faz |
+|---|---|---|
+| Chega uma funcionalidade nova (`feat`, `fix`, `perf`, `refactor`) | **Lançar versão** | Dá o próximo número, gera os instaladores do app, cria a Release, publica o pacote no npm e atualiza o site. App e npm saem sempre com o mesmo número. |
+| O site ou os dados mudam | **Publicar o site** | Gera o site e publica no domínio. |
+| A cada envio e pull request | **Validar** | Testes e tipos. |
+| Toda segunda | **Atualizar catálogo** | Estrelas, datas, licenças e verificação de segurança; depois publica o site. |
+| Uma issue de pack muda | **Vitrine da comunidade** | Monta a vitrine com os packs aprovados; depois publica o site. |
+
+Commits só de `docs`, `ci`, `chore`, `test`, `style` ou `build` não lançam versão. Para forçar uma, abra **Actions > Lançar versão > Run workflow**.
+
+## Configurar uma vez
+
+1. **Deixar a `v3` como branch principal.** Em **Settings > General > Default branch**, escolha `v3`. Sem isso, o GitHub não roda as Actions agendadas (catálogo de segunda, vitrine, descoberta) e a `main` antiga ainda pode publicar o site antigo por cima com a Action **Deploy Docs**.
+2. **Publicação no npm sem token.** Em [npmjs.com](https://www.npmjs.com/package/specialist-agent), entre em **Settings > Trusted Publisher**, escolha **GitHub Actions** e preencha: dono `HerbertJulio`, repositório `specialist-agent`, arquivo `lancar-versao.yml`. Pronto: a Action publica com proveniência e sem guardar senha. (Alternativa: criar um token "Automation" no npm e guardar como segredo `NPM_TOKEN` no GitHub.)
+3. **Login com Google (opcional).** Siga [CONTA.md](CONTA.md). Enquanto não configurar, o botão de entrar fica escondido.
+4. **Assinatura grátis do instalador do Windows (opcional).** Inscreva o projeto na [SignPath Foundation](https://signpath.org). Veja [APP.md](APP.md).
+
+## Publicar o site à mão
 
 ```bash
-npm run build      # gera a pasta site/ (com o CNAME do domínio e o .nojekyll)
-npm run publicar   # manda a pasta site/ para a branch gh-pages
+npm run build      # gera os dados e o site em apps/web/out (com o CNAME e o .nojekyll)
+npm run publicar   # manda apps/web/out para a branch gh-pages
 ```
 
 O GitHub Pages atualiza o domínio em um ou dois minutos. Cada publicação vira um commit novo na `gh-pages`, então o site antigo continua no histórico e dá para voltar.
-
-Quando a `v3` virar a branch principal (Settings → Branches → Default branch), a Action **Publicar o site** faz isso sozinha: a cada mudança no site e depois do robô semanal. Até lá, use o `npm run publicar`.
-
-Atenção: enquanto a `main` antiga existir, qualquer coisa mesclada nela roda a Action antiga **Deploy Docs**, que publica o site antigo por cima. Não mescle nada na `main` antiga, ou troque a branch principal para a `v3`.
 
 ## Onde hospedar
 
 | Opção | Custo | Pode ter afiliado, patrocínio e venda? |
 |---|---|---|
-| Vercel Hobby | Grátis | Não. O plano grátis é só para uso não comercial. Pedir doação pode; afiliado, anúncio e venda não. |
-| Vercel Pro | US$ 20 por mês | Sim. |
+| GitHub Pages (atual) | Grátis | Só com repositório público. Serve para site com doação e afiliado, não para loja. |
 | Cloudflare Pages | Grátis | Sim. Aceita repositório privado. |
-| GitHub Pages | Grátis | Só com repositório público. Serve para site com doação e afiliado, não para loja. |
+| Vercel Hobby | Grátis | Não. O plano grátis é só para uso não comercial. |
+| Vercel Pro | US$ 20 por mês | Sim. |
 
-Para manter custo zero com afiliados, patrocínio e venda de cursos, fique no GitHub Pages (o repositório já é público) ou na Cloudflare Pages. A Vercel grátis só serve enquanto o site tiver apenas doações.
-
-## Vercel
-
-1. Em https://vercel.com, clique em **Add New → Project** e importe o repositório `specialist-agent`.
-2. O `vercel.json` já diz o que fazer: build com `node scripts/build.mjs` e saída na pasta `site`. Não precisa mudar nada.
-3. Clique em **Deploy**. Você recebe um endereço `.vercel.app` para conferir.
-4. Para usar o domínio, vá em **Settings → Domains**, adicione `specialistagent.com.br` e crie no registro.br os registros DNS que a Vercel mostrar.
-
-Atenção: hoje o domínio aponta para o site antigo, publicado pelo GitHub Pages do repositório antigo. Antes de trocar, desligue o Pages lá (Settings → Pages) para liberar o domínio.
-
-## Cloudflare Pages
-
-1. Em https://dash.cloudflare.com, vá em **Workers & Pages → Create → Pages → Connect to Git** e escolha o repositório.
-2. Build command: `node scripts/build.mjs`. Build output directory: `site`.
-3. Clique em **Save and Deploy** e depois adicione o domínio em **Custom domains**.
+O site é exportado como páginas estáticas, então qualquer uma serve. Na Cloudflare Pages ou na Vercel: comando de build `npm run build` e pasta de saída `apps/web/out`. Para manter custo zero com afiliados e patrocínio, fique no GitHub Pages ou vá para a Cloudflare Pages.
 
 ## Estatísticas de visita sem cookies
 
-A Vercel e a Cloudflare têm estatísticas de visita que não usam cookies. Ao ligar uma delas, escreva o nome em `"analytics"` no `data/config.json`, para a política de privacidade avisar.
+A Cloudflare tem estatísticas de visita sem cookies (Web Analytics), grátis. Ao ligar, ponha o token em `"analyticsToken"` e o nome em `"analytics"` no `data/config.json`, para a política de privacidade avisar.
 
 ## Endereço do site
 
-Quando o domínio estiver pronto, confira `"url"` em `data/config.json` (hoje `https://specialistagent.com.br`). Ele vai no sitemap, no link canônico e na imagem de compartilhamento.
-
-## Publicar a versão de terminal no npm
-
-1. No `package.json`, apague a linha `"private": true` e troque a versão para `3.0.0`.
-2. Rode `npm login` e depois `npm publish`.
-3. As versões antigas continuam marcadas como descontinuadas.
-
-## Publicar o app
-
-Os instaladores do app (Windows, Mac e Linux) saem da Action **App (instaladores)**. Como gerar, onde hospedar os arquivos e como ligar o botão "Baixar o app" do site está em [APP.md](APP.md).
-
-## Abrir o repositório (opcional)
-
-Se o repositório virar público, ponha o endereço em `"comunidade": { "repositorio": "https://github.com/HerbertJulio/specialist-agent" }`. O botão "Enviar meu pack" passa a abrir uma issue com o setup da pessoa.
+Confira `"url"` em `data/config.json` (hoje `https://specialistagent.com.br`). Ele vai no sitemap, no link canônico e na imagem de compartilhamento.
