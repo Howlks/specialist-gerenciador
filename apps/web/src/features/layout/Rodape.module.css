@@ -1,0 +1,9 @@
+.rodape{border-top:1px solid var(--line);padding-block:20px 110px;color:var(--muted);font-size:13px}
+.colunas{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:22px;padding-block:6px}
+.colunas>div>b{display:block;color:var(--ink);margin-bottom:8px;font-size:13.5px}
+.colunas a,.colunas button{display:block;color:var(--muted);text-decoration:none;background:none;border:0;padding:3px 0;font:inherit;cursor:pointer;text-align:left}
+.colunas a:hover,.colunas button:hover{color:var(--ink)}
+.colunas>div:first-child>a{display:inline-flex;color:var(--ink);padding:0}
+.slogan{margin-top:10px;max-width:44ch}
+.legal{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;font-size:12.5px;color:var(--faint)}
+@media (max-width:720px){.colunas{grid-template-columns:1fr 1fr}.colunas>div:first-child{grid-column:1/-1}}

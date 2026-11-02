@@ -1,4 +1,4 @@
-// Feed lido pelo app para o computador (site/app.json): versão e downloads do app, patrocínios ativos,
+// Feed lido pelo app para o computador (catalog/app.json, publicado no site em /app.json): versão e downloads do app, patrocínios ativos,
 // afiliados, Pro e apoio. Só leva dados públicos, campo por campo: nunca o responsável,
 // e-mail pessoal, CNPJ ou a chave Pix (o app só precisa saber se existe Pix).
 

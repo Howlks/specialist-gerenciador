@@ -1,0 +1,21 @@
+// Ache o seu pack.
+export const achar = {
+  "assist.label": ["Ache o seu pack", "Find your pack"],
+  "assist.btn": ["Achar", "Find"],
+  "assist.resH": ["O que combina com você", "What fits you"],
+  "assist.phShort": ["Ex.: quero fazer jogos de Roblox", "E.g. I want to make Roblox games"],
+  "assist.ideaS1": ["Jogos no Roblox", "Roblox games"],
+  "assist.ideaS2": ["Dublar vídeos", "Dub videos"],
+  "assist.ideaS3": ["Sites animados", "Animated websites"],
+  "assist.ideaS4": ["IA grátis no PC", "Free AI on my PC"],
+  "assist.noteShort": ["Escolhe só entre os projetos do catálogo, no seu navegador.", "Picks only from the catalog, right in your browser."],
+  "assist.for": ["Você pediu “{x}”.", "You asked for “{x}”."],
+  "assist.again": ["Ver o resultado de novo", "See the result again"],
+  "assist.packH": ["O pack que mais combina", "Best matching pack"],
+  "assist.alsoH": ["Também combinam", "Also a good fit"],
+  "assist.itemsH": ["O que combina com você", "What fits what you want"],
+  "assist.short": ["Conte em uma frase o que você quer fazer.", "Tell us in one sentence what you want to do."],
+  "assist.plugN": ["Plugar os {n} no setup", "Plug all {n} into my setup"],
+  "assist.plugN.1": ["Plugar este no setup", "Plug this into my setup"],
+  "assist.none": ["Não achei nada com essas palavras. Tente algo como \"dublar vídeos\", \"sites bonitos\" ou \"IA grátis no PC\".", "I couldn't find anything for those words. Try something like \"dub videos\", \"beautiful websites\" or \"free AI on my PC\"."],
+} as const

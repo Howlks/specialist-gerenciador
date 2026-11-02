@@ -1,0 +1,7 @@
+.vd{font-size:12.5px;font-weight:600;display:flex;gap:6px;align-items:center}
+.vd i{width:8px;height:8px;border-radius:50%;background:currentColor;display:block;flex:none}
+.ok{color:var(--ok)}
+.slow{color:var(--slow)}
+.no{color:var(--no)}
+.none{color:var(--faint)}
+.addon{color:var(--muted)}
