@@ -12,6 +12,8 @@ export default defineConfig({
     root: resolve(import.meta.dirname),
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     environment: 'node',
+    // O idioma sai do fuso e do idioma do sistema: os testes rodam como no Brasil em qualquer máquina.
+    env: { TZ: 'America/Sao_Paulo', LANG: 'pt_BR.UTF-8' },
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
 })
