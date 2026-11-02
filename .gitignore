@@ -1,14 +1,13 @@
 node_modules/
 dist/
-site/_teste.html
 .DS_Store
 *.log
 .env
 .env.*
 .vercel
-apps/desktop/core/
 apps/desktop/dist-previa/
-apps/desktop/src/renderer/fonts/
-apps/desktop/src/renderer/icon.png
 packages/cli/dist/
 packages/cli/LICENSE
+catalog/app.json
+catalog/cursos.json
+catalog/npm.json

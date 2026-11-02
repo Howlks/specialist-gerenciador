@@ -28,7 +28,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Verificar a segurança do código das skills, plugins, mods e conectores
         run: node scripts/seguranca.mjs
-      - name: Gerar o site
+      - name: Gerar o catálogo
         run: node scripts/build.mjs
       - name: Salvar se algo mudou
         run: |
@@ -38,6 +38,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/estatisticas.json data/seguranca.json site catalog
+          git add data/estatisticas.json data/seguranca.json catalog
           git commit -m "chore(catalogo): atualiza estatísticas e verificação de segurança"
           git push

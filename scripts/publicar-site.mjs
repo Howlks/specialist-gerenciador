@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Publica a pasta site/ na branch gh-pages, que o GitHub Pages serve no specialistagent.com.br. Grátis.
+// Publica o site exportado (apps/web/out) na branch gh-pages, que o GitHub Pages serve no specialistagent.com.br. Grátis.
 // Não apaga o histórico: cada publicação vira um commit novo na gh-pages, então dá para voltar atrás.
 // Uso: npm run build && npm run publicar
 import { execFileSync } from "node:child_process";
@@ -9,12 +9,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = join(RAIZ, "site");
+const SITE = join(RAIZ, "apps", "web", "out");
 const git = (args, cwd = RAIZ) => execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "inherit"] }).toString().trim();
 
-for (const f of ["index.html", "CNAME", ".nojekyll"]) {
+for (const f of ["index.html", "CNAME", ".nojekyll", "catalog.json"]) {
   if (!existsSync(join(SITE, f))) {
-    console.error(`Falta site/${f}. Rode npm run build antes.`);
+    console.error(`Falta apps/web/out/${f}. Rode npm run build antes.`);
     process.exit(1);
   }
 }
@@ -25,7 +25,7 @@ const pasta = mkdtempSync(join(tmpdir(), "sa-pages-"));
 try {
   git(["worktree", "add", "--detach", pasta, `${remoto}/gh-pages`]);
   for (const n of readdirSync(pasta)) if (n !== ".git") rmSync(join(pasta, n), { recursive: true, force: true });
-  cpSync(SITE, pasta, { recursive: true, filter: (origem) => !/_teste\.html$/.test(origem) });
+  cpSync(SITE, pasta, { recursive: true });
   git(["add", "-A"], pasta);
   if (!git(["status", "--porcelain"], pasta)) {
     console.log("O site publicado já está igual a este. Nada para fazer.");
@@ -38,6 +38,8 @@ try {
 } finally {
   try {
     git(["worktree", "remove", "--force", pasta]);
-  } catch {}
+  } catch {
+    // a pasta temporária é apagada logo abaixo
+  }
   rmSync(pasta, { recursive: true, force: true });
 }
