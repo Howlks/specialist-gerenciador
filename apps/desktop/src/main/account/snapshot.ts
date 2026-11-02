@@ -36,7 +36,13 @@ interface DeviceInput {
   pc: PC | null | undefined
 }
 
-const sameDevice = (a: Dispositivo, b: Dispositivo) => JSON.stringify({ ...a, vistoEm: '' }) === JSON.stringify({ ...b, vistoEm: '' })
+/** JSON com as chaves em ordem, para comparar sem depender da ordem em que os campos foram montados. */
+const canon = (x: unknown): string =>
+  x && typeof x === 'object' && !Array.isArray(x)
+    ? '{' + Object.keys(x).sort().map((k) => JSON.stringify(k) + ':' + canon((x as Record<string, unknown>)[k])).join(',') + '}'
+    : JSON.stringify(x) ?? 'null'
+
+const sameDevice = (a: Dispositivo, b: Dispositivo) => canon({ ...a, vistoEm: '' }) === canon({ ...b, vistoEm: '' })
 
 export function deviceSnapshot(perfil: Perfil, d: DeviceInput, now = new Date()): Dispositivo {
   const snap: Dispositivo = { id: d.id, nome: d.nome.slice(0, 60) || 'Computador', so: d.os, app: d.app, vistoEm: now.toISOString(), instalados: installedMap(d.entries) }

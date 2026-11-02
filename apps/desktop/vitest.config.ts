@@ -8,10 +8,10 @@ export default defineConfig({
   resolve: { alias: { '@repo': resolve(import.meta.dirname, '../..') } },
   define: { __SA_DEMO__: 'true', __SA_GOOGLE_CLIENT_ID__: '""', __SA_GOOGLE_SECRET__: '""', __SA_FEED__: 'null' },
   test: {
+    name: 'specialist-agent-app',
     root: resolve(import.meta.dirname),
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     environment: 'node',
-    setupFiles: ['tests/setup.ts'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
 })
