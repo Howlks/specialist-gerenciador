@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Segurança · Specialist Agent</title>
+<meta name="description" content="Como o Specialist Agent checa os projetos do catálogo e protege quem instala.">
+<link rel="canonical" href="https://specialistagent.com.br/seguranca">
+<link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/seguranca">
+<link rel="alternate" hreflang="en" href="https://specialistagent.com.br/security">
+<link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/seguranca">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#f3f3f0;--surface:#fdfdfb;--ink:#17191c;--muted:#5b6169;--line:#dcddd6;--copper:#b05a22;
+  --display:"Unbounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;--body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--surface:#191c20;--ink:#e8eaed;--muted:#9aa1a9;--line:#2a2f35;--copper:#e8894a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;padding-block:28px 64px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:700 17px/1 var(--display)}
+.brand b{color:var(--copper)}
+.brand svg{width:28px;height:28px}
+h1{font:700 clamp(26px,4vw,34px)/1.15 var(--display);letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h2{font:700 19px/1.3 var(--display);margin:30px 0 8px}
+p,li{color:var(--ink)}
+.muted{color:var(--muted);font-size:14px}
+a{color:var(--copper)}
+a:focus-visible{outline:2px solid var(--copper);outline-offset:2px;border-radius:3px}
+ul{padding-left:20px}
+li{margin:4px 0}
+nav a{font-size:14px}
+nav a[aria-current="page"]{color:var(--ink);text-decoration:none;font-weight:600}
+nav .lang{border:1px solid var(--line);border-radius:999px;padding:2px 10px;text-decoration:none;font-weight:600}
+code{font-size:.92em}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="./"><svg viewBox="5 10.9 54 54" aria-hidden="true"><polygon points="32,13 54,25.7 32,38.4 10,25.7" fill="#FFB25E" stroke="#FFB25E" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,25.7 32,38.4 32,62.8 10,50.1" fill="#F07B1F" stroke="#F07B1F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="32,38.4 54,25.7 54,50.1 32,62.8" fill="#C7570F" stroke="#C7570F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,31.9 32,44.6 32,48.8 10,36.1" fill="#FFF4E8"/><polygon points="32,44.6 54,31.9 54,36.1 32,48.8" fill="#F1D4BB"/><polygon points="10,39.3 32,52 32,56.2 10,43.5" fill="#FFF4E8"/><polygon points="32,52 54,39.3 54,43.5 32,56.2" fill="#F1D4BB"/></svg><span>Specialist <b>Agent</b></span></a>
+<nav><a href="termos.html">Termos</a><a href="privacidade.html">Privacidade</a><a href="transparencia.html">Transparência</a><a href="seguranca.html" aria-current="page">Segurança</a><a class="lang" href="security.html" hreflang="en" lang="en">English</a></nav></header>
+<main>
+<h1>Segurança</h1>
+<p class="muted">Atualizado em 1 de novembro de 2026.</p>
+
+<p>O Specialist Agent junta projetos feitos por outras pessoas. Esta página explica, sem letra miúda, o que fazemos para você instalar com tranquilidade, o que a checagem automática olha e o que ela não consegue garantir.</p>
+<h2>1. Curadoria</h2>
+<ul>
+<li>Entra no catálogo o projeto com <b>500 estrelas ou mais</b> no GitHub. Mods do Claude Code, que são recentes, podem entrar antes, sempre com o aviso de projeto novo.</li>
+<li>Antes de um projeto entrar, uma pessoa lê o README e confere o jeito de instalar no Windows e no Mac.</li>
+<li>Tudo é baixado direto do repositório original ou do site de quem fez o projeto. O Specialist Agent não hospeda nem modifica o código de ninguém.</li>
+<li>Patrocínio nunca muda a ordem da vitrine nem o resultado da checagem.</li>
+</ul>
+<h2>2. Checagem automática toda semana</h2>
+<p>Toda semana, um robô passa cada projeto por 8 verificações e publica o resultado na página dele, com a data e a versão conferida:</p>
+<ul>
+<li><b>Instala do repositório original.</b> Instala direto do repositório original ou do site de quem fez o projeto.</li>
+<li><b>Licença aberta conhecida.</b> Tem uma licença de código aberto conhecida, como MIT, Apache ou GPL.</li>
+<li><b>Mantido no último ano.</b> Teve mudanças nos últimos 12 meses e não foi arquivado pelos autores.</li>
+<li><b>500 estrelas ou mais.</b> Tem 500 estrelas ou mais no GitHub.</li>
+<li><b>3 contribuidores ou mais.</b> Tem 3 pessoas ou mais contribuindo com o código.</li>
+<li><b>Feito pela empresa do produto.</b> É feito pela própria empresa do produto, como a Anthropic, a Unity ou a Supabase. Quando não é o caso, isso não conta como falha.</li>
+<li><b>Comandos sem nada perigoso.</b> Os comandos de instalação não pedem a senha de administrador (sudo), não apagam pastas e só baixam scripts do site oficial do projeto.</li>
+<li><b>Código das skills conferido.</b> Um robô lê o código das skills e dos plugins procurando envio de dados, comandos destrutivos e instruções escondidas. Programas não passam por essa leitura.</li>
+</ul>
+<p>O resultado vira um selo, que aparece no cartão e na página de cada projeto:</p>
+<ul>
+<li><b>Verificado</b>: a checagem não achou problemas.</li>
+<li><b>Revise antes</b>: achou pontos que merecem a sua atenção, como um projeto novo ou parado, ou um arquivo que lê senhas. Não quer dizer que o projeto é perigoso, só que vale ler os detalhes.</li>
+<li><b>Risco</b>: achou algo que pode causar dano, como enviar dados para a internet, apagar pastas ou esconder código.</li>
+</ul>
+<p>Alguns avisos são só para você saber, como um projeto que roda sozinho a cada ação do Claude. Eles aparecem como "bom saber" e nunca mudam o selo.</p>
+<p>Robôs também erram. Quando a curadoria confere um aviso, a página do projeto mostra a nota dela, e o selo muda se o aviso foi engano.</p>
+<h3>O que cada aviso quer dizer</h3>
+<ul>
+<li>Baixa e roda um script de instalação da internet, do site oficial do projeto.</li>
+<li>Pede a senha de administrador do computador.</li>
+<li>Tem um comando que apaga pastas inteiras.</li>
+<li>Envia dados ou chaves para a internet.</li>
+<li>Lê arquivos de senhas ou chaves, como os da pasta ~/.ssh.</li>
+<li>Tem frases que tentam mudar as instruções do Claude.</li>
+<li>Tem código escondido, codificado, que é executado.</li>
+<li>Roda sozinho a cada ação do Claude.</li>
+<li>Envia estatísticas de uso para um serviço de fora.</li>
+<li>Não tem licença: o uso não é garantido.</li>
+<li>Licença não comercial: não use em trabalho pago.</li>
+<li>Foi arquivado pelos autores e não recebe mais atualizações.</li>
+<li>Está sem mudanças há mais de um ano.</li>
+<li>Projeto novo, com menos de 500 estrelas.</li>
+</ul>
+<h2>3. Quando a checagem acha um risco</h2>
+<ul>
+<li>O projeto ganha o selo <b>Risco</b> e sai dos packs prontos.</li>
+<li>Quem já tem o projeto instalado recebe um aviso no app.</li>
+<li>A curadoria revisa o caso. Se o risco se confirmar, o projeto sai do catálogo. Ele só continua listado, com o aviso, enquanto o app precisar dele para avisar quem já tem.</li>
+</ul>
+<h2>4. Como o app e o instalador protegem você</h2>
+<ul>
+<li>O site e os scripts mostram cada comando antes de rodar.</li>
+<li>O app mostra o plano e só instala depois que você confirma.</li>
+<li>O site só conversa com o app pelo endereço local 127.0.0.1, e o app só aceita pedidos do site oficial.</li>
+<li>O app e o instalador não têm telemetria: não medem o seu uso nem enviam relatórios.</li>
+<li>O código do site, do instalador e do app é aberto, com licença MIT.</li>
+</ul>
+<h2>5. O que a checagem não garante</h2>
+<p>Estrelas e checagem automática não são auditoria de segurança. Um projeto pode mudar depois da última checagem, e um robô não entende tudo. Antes de instalar, confira os comandos e a página do projeto, e instale só o que você vai usar.</p>
+<h2>6. Encontrou um problema de segurança?</h2>
+<p>Escreva para <a href="mailto:hvcotta@gmail.com">hvcotta@gmail.com</a> contando o que encontrou, em qual projeto ou parte do Specialist Agent, e como reproduzir. Respondemos em até 72 horas.</p>
+<ul>
+<li>Pedimos que não divulgue o problema antes da correção.</li>
+<li>Se o problema estiver no código de um projeto do catálogo, avise também os autores dele no GitHub.</li>
+</ul>
+<p class="muted">Contato de segurança no formato padrão: <a href=".well-known/security.txt">/.well-known/security.txt</a>.</p>
+</main>
+<footer>Specialist Agent não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores.</footer>
+</div>
+</body>
+</html>
