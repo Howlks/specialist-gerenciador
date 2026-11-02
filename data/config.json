@@ -49,11 +49,11 @@
  "analytics": "",
  "analyticsToken": "",
  "app": {
-  "versao": "1.0.0",
+  "versao": "3.0.0",
   "downloads": {
-   "win": "",
-   "mac": "",
-   "linux": ""
+   "win": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.0.0/Specialist-Agent-Setup-3.0.0.exe",
+   "mac": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.0.0/Specialist-Agent-3.0.0-mac.dmg",
+   "linux": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.0.0/Specialist-Agent-3.0.0-x86_64.AppImage"
   },
   "porta": 47821
  },
