@@ -56,6 +56,10 @@
   },
   "porta": 47821
  },
+ "conta": {
+  "googleClientIdWeb": "",
+  "googleClientIdDesktop": ""
+ },
  "cursos": {
   "mostrar": false,
   "supabaseUrl": "",
