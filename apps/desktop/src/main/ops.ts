@@ -45,7 +45,6 @@ interface OpsDeps {
   registry: Pick<RegistryStore, 'unmark'>
 }
 
-export type Ops = ReturnType<typeof createOps>
 
 export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
   const has = (c: string) => exec.has(c)

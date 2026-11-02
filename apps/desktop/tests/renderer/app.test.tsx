@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 // A janela inteira no modo demonstração: telas, gaveta, plano de instalação, fila, conta e idioma.
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { App } from '../../src/renderer/src/App'
 import { createDemoApi } from '../../src/renderer/src/api/demo'
@@ -90,6 +90,22 @@ describe('janela em modo demonstração', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     nav(/Instalados/)
     expect(await screen.findByRole('heading', { name: 'Escolhidos no site' })).toBeTruthy()
+  })
+
+  test('enquanto procura o que está instalado, mostra o cubo e a explicação', async () => {
+    const { store } = await mount()
+    act(() => store.set((s) => ({ scan: { ...s.scan, entries: [], scannedAt: null } })))
+    expect(await screen.findByRole('heading', { name: /Procurando/ })).toBeTruthy()
+  })
+
+  test('versão nova do app: pronta para reiniciar ou disponível para baixar', async () => {
+    const { store } = await mount()
+    act(() => store.set({ update: { status: 'ready', version: '9.9.9', percent: 100, manual: false } }))
+    expect(await screen.findByText('Versão 9.9.9 pronta')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Reiniciar e atualizar' })).toBeTruthy()
+    act(() => store.set({ update: { status: 'available', version: '9.9.9', percent: null, manual: true } }))
+    expect(await screen.findByText('Versão 9.9.9 disponível')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Baixar' })).toBeTruthy()
   })
 
   test('trocar o idioma muda os textos da janela', async () => {

@@ -39,4 +39,3 @@ export function IconButton({ icon, label, className, type = 'button', ...rest }:
 }
 
 export const linkButtonClass = (variant?: ButtonVariant, small = true) => cx(buttonClass(variant, small), s.link, variant === 'pri' && s.pri)
-export const iconButtonClass = s.iconBtn

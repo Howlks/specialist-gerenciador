@@ -37,7 +37,6 @@ export interface JobsOptions {
   openUrl?: (url: string) => void
 }
 
-export type Jobs = ReturnType<typeof createJobs>
 
 export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl = () => {} }: JobsOptions) {
   const jobs: InternalJob[] = []
