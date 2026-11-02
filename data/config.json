@@ -57,6 +57,7 @@
   "porta": 47821
  },
  "cursos": {
+  "mostrar": false,
   "supabaseUrl": "",
   "supabaseAnonKey": "",
   "login": [

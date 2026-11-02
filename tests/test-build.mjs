@@ -175,7 +175,8 @@ confere(!/__[A-Z]+(?:_[A-Z]+)*__|\{\{[ta]:/.test(previa), "prévia sem marcadore
 // ===== Feed do app (site/app.json) sem dados privados =====
 const feed = JSON.parse(ler("site/app.json"));
 confere(feed.versao === 1 && !isNaN(Date.parse(feed.geradoEm)), "app.json: versão e data");
-confere(JSON.stringify(Object.keys(feed)) === JSON.stringify(["versao", "geradoEm", "app", "patrocinios", "afiliados", "pro", "apoio", "anuncieEmail"]), "app.json: só os campos combinados");
+confere(JSON.stringify(Object.keys(feed)) === JSON.stringify(["versao", "geradoEm", "app", "patrocinios", "afiliados", "pro", "apoio", "anuncieEmail", "cursos"]), "app.json: só os campos combinados");
+confere(feed.cursos === false, "app.json: aba de cursos escondida enquanto o config não liga");
 confere(feed.app.versao === config.app.versao && JSON.stringify(feed.app.downloads) === JSON.stringify(config.app.downloads), "app.json: versão e downloads do app");
 confere(feed.afiliados.avisoEn === config.en.avisoAfiliado && typeof feed.apoio.temPix === "boolean", "app.json: aviso em inglês e Pix como sim ou não");
 const textoFeed = ler("site/app.json");

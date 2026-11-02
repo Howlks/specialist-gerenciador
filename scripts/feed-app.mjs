@@ -40,5 +40,6 @@ export function montarFeedApp({ config, agora = new Date() }) {
     pro: { nome: texto(pro.nome), proUrl: texto(pro.proUrl), proPreco: texto(pro.proPreco) },
     apoio: { githubSponsors: texto(apoio.githubSponsors), temPix: !!(apoio.pix && apoio.pix.chave) },
     anuncieEmail: texto(config.anuncieEmail),
+    cursos: !!(config.cursos && config.cursos.mostrar === true),
   };
 }

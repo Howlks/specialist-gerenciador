@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-11-02T03:36:14.437Z",
+ "geradoEm": "2026-11-02T04:07:20.593Z",
  "app": {
   "versao": "1.0.0",
   "downloads": {
@@ -32,5 +32,6 @@
   "githubSponsors": "",
   "temPix": false
  },
- "anuncieEmail": ""
+ "anuncieEmail": "",
+ "cursos": false
 }

@@ -1,15 +1,16 @@
 name: App (instaladores)
 
 # Gera os instaladores do app para Windows (.exe), Mac (.dmg) e Linux (.AppImage).
-# Roda só quando você pede (Actions > App (instaladores) > Run workflow) ou com uma tag app-v1.0.0.
-# Os arquivos ficam como artefatos privados da execução por 14 dias. Nada é publicado.
+# Com uma tag app-v1.2.3, publica os três numa Release do GitHub, de onde o site manda baixar.
+# Rodado à mão (Actions > App (instaladores) > Run workflow), só gera os arquivos para conferir.
+# Grátis em repositório público.
 on:
   workflow_dispatch:
   push:
     tags: ['app-v*']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   instaladores:
@@ -56,3 +57,28 @@ jobs:
             app/dist/latest*.yml
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/app-v')
+    needs: instaladores
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Conferir os três instaladores
+        run: ls -la dist && ls dist/*.exe dist/*.dmg dist/*.AppImage
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Specialist Agent ${{ github.ref_name }}
+          files: dist/*
+          make_latest: true
+          body: |
+            App Specialist Agent para Windows, Mac e Linux. Mostra o que está instalado no Claude Code e no computador, avisa o que tem atualização e deixa ativar, desativar e remover com um clique.
+
+            **Windows:** baixe o `.exe`. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
+            **Mac:** baixe o `.dmg` (Intel e Apple Silicon). Se o Mac avisar que não conseguiu verificar o app, abra **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+            **Linux:** baixe o `.AppImage`, marque como executável e abra.
+
+            Os instaladores ainda não têm assinatura paga, por isso o aviso na primeira vez. O código está neste repositório.

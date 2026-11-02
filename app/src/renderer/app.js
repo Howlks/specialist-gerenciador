@@ -255,7 +255,7 @@
     const links = []
     if (st.feed.apoio?.githubSponsors) links.push(linkA('https://github.com/sponsors/' + st.feed.apoio.githubSponsors, ico('heart') + t('side.support'), 'side-link'))
     if (st.feed.pro?.proUrl) links.push(linkA(st.feed.pro.proUrl, ico('spark') + 'Pro', 'side-link'))
-    links.push(linkA((CAT?.site || 'https://specialistagent.com.br') + '/#cursos', ico('play') + t('side.courses'), 'side-link'))
+    if (st.feed.cursos) links.push(linkA((CAT?.site || 'https://specialistagent.com.br') + '/#cursos', ico('play') + t('side.courses'), 'side-link'))
     links.push(linkA(CAT?.site || 'https://specialistagent.com.br', ico('globe') + t('side.site'), 'side-link'))
     return `<nav class="nav" aria-label="${t('nav.label')}">${nav}</nav><div class="side-foot">${ad}<div class="side-links">${links.join('')}</div></div>`
   }
