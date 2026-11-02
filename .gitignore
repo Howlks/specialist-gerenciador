@@ -6,7 +6,7 @@ site/_teste.html
 .env
 .env.*
 .vercel
-app/core/
-app/dist-previa/
-app/src/renderer/fonts/
-app/src/renderer/icon.png
+apps/desktop/core/
+apps/desktop/dist-previa/
+apps/desktop/src/renderer/fonts/
+apps/desktop/src/renderer/icon.png

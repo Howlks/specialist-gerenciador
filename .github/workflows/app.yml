@@ -38,32 +38,32 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: apps/desktop/package-lock.json
       - name: Conferir a tag com a versão do app
         if: github.event_name == 'release'
         shell: bash
         run: |
-          v=$(node -p "require('./app/package.json').version")
+          v=$(node -p "require('./apps/desktop/package.json').version")
           test "${{ github.event.release.tag_name }}" = "app-v$v" || { echo "A tag precisa ser app-v$v"; exit 1; }
       - name: Gerar o catálogo
         run: node scripts/build.mjs
       - name: Instalar o Electron
         run: npm ci
-        working-directory: app
+        working-directory: apps/desktop
       - name: Testar
         run: npm test
-        working-directory: app
+        working-directory: apps/desktop
       - name: Empacotar
         run: npx electron-builder ${{ matrix.alvo }} --publish never
-        working-directory: app
+        working-directory: apps/desktop
       - uses: actions/upload-artifact@v4
         with:
           name: specialist-agent-${{ matrix.nome }}
           path: |
-            app/dist/*.exe
-            app/dist/*.dmg
-            app/dist/*.AppImage
-            app/dist/latest*.yml
+            apps/desktop/dist/*.exe
+            apps/desktop/dist/*.dmg
+            apps/desktop/dist/*.AppImage
+            apps/desktop/dist/latest*.yml
           if-no-files-found: error
           retention-days: 14
 

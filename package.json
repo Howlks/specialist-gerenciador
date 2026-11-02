@@ -1,17 +1,10 @@
 {
- "name": "specialist-agent",
- "version": "3.0.0-alpha.0",
+ "name": "specialist-agent-monorepo",
+ "version": "3.0.0",
  "private": true,
- "description": "Transforme o seu Claude Code num especialista: packs prontos de mods, skills, plugins e programas de IA, com checagem do PC e instalador para Windows e Mac.",
  "type": "module",
- "bin": {
-  "specialist-agent": "cli/main.mjs"
- },
- "files": [
-  "cli",
-  "catalog",
-  "README.md",
-  "LICENSE"
+ "workspaces": [
+  "packages/*"
  ],
  "scripts": {
   "build": "node scripts/build.mjs",
@@ -22,10 +15,11 @@
   "atualizar": "node scripts/atualizar.mjs",
   "descobrir": "node scripts/descobrir.mjs",
   "seguranca": "node scripts/seguranca.mjs",
-  "test": "node scripts/validar.mjs && node tests/test-build.mjs && node tests/test-cli.mjs && node --test tests/test-seguranca.mjs && npm run test:app",
-  "test:app": "node app/scripts/preparar.mjs && node --test app/tests/core.test.mjs",
-  "app": "cd app && npm start",
-  "app:previa": "node scripts/build.mjs && cd app && npm run previa"
+  "test": "node scripts/validar.mjs && node tests/test-build.mjs && node packages/cli/test/test-cli.mjs && node --test tests/test-seguranca.mjs && npm run test:app",
+  "test:app": "node apps/desktop/scripts/preparar.mjs && node --test apps/desktop/tests/core.test.mjs",
+  "app": "cd apps/desktop && npm start",
+  "app:previa": "node scripts/build.mjs && cd apps/desktop && npm run previa",
+  "cli": "node packages/cli/src/main.mjs"
  },
  "engines": {
   "node": ">=18"
@@ -36,15 +30,5 @@
  "repository": {
   "type": "git",
   "url": "git+https://github.com/HerbertJulio/specialist-agent.git"
- },
- "keywords": [
-  "claude-code",
-  "plugins",
-  "skills",
-  "mcp",
-  "mods",
-  "ai",
-  "installer",
-  "catalog"
- ]
+ }
 }

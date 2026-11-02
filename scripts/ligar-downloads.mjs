@@ -9,10 +9,10 @@ import { fileURLToPath } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tag = process.argv[2] || "";
 const repo = process.argv[3] || process.env.GITHUB_REPOSITORY || "HerbertJulio/specialist-agent";
-const versao = JSON.parse(readFileSync(join(RAIZ, "app/package.json"), "utf8")).version;
+const versao = JSON.parse(readFileSync(join(RAIZ, "apps/desktop/package.json"), "utf8")).version;
 
 if (tag !== `app-v${versao}`) {
-  console.error(`A tag precisa ser app-v${versao} (a versão do app/package.json), mas veio "${tag}".`);
+  console.error(`A tag precisa ser app-v${versao} (a versão do apps/desktop/package.json), mas veio "${tag}".`);
   process.exit(1);
 }
 

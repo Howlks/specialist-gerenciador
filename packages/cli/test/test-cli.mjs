@@ -1,21 +1,22 @@
 #!/usr/bin/env node
-// Testes do terminal do Specialist Agent (sem framework). Rode com: node tests/test-cli.mjs
+// Testes do terminal do Specialist Agent (sem framework). Rode com: node packages/cli/test/test-cli.mjs
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { loadCatalog, validateCatalog, normalizeCatalog, indexCatalog, downloadCatalog, catalogUrl, resolveChoice, matchesSearch, CATALOG_PATH } from '../cli/catalog.mjs'
-import { encodeSetup, decodeCode, isSetupCode } from '../cli/codes.mjs'
-import { resolveTargets, resolveDeps, suggest } from '../cli/resolve.mjs'
-import { verdict, parseGPU, detectHardware, applyOverrides, torchFor, pcKnown, parseOS } from '../cli/hardware.mjs'
-import { itemSteps, buildPlan, isManual, runText, cmdQuotes, marketplaceState, winMcp } from '../cli/install.mjs'
-import { prereqSteps, neededPrereqs } from '../cli/prereqs.mjs'
-import { proRepo, buyUrl, listPacks, planPackCopy, copyPackFiles, DEFAULT_PRO_REPO, SPONSORS_URL } from '../cli/pro.mjs'
-import { parseArgs, UsageError } from '../cli/args.mjs'
+import { loadCatalog, validateCatalog, normalizeCatalog, indexCatalog, downloadCatalog, catalogUrl, resolveChoice, matchesSearch, CATALOG_PATH } from '../src/catalog.mjs'
+import { encodeSetup, decodeCode, isSetupCode } from '../src/codes.mjs'
+import { resolveTargets, resolveDeps, suggest } from '../src/resolve.mjs'
+import { verdict, parseGPU, detectHardware, applyOverrides, torchFor, pcKnown, parseOS } from '../src/hardware.mjs'
+import { itemSteps, buildPlan, isManual, runText, cmdQuotes, marketplaceState, winMcp } from '../src/install.mjs'
+import { prereqSteps, neededPrereqs } from '../src/prereqs.mjs'
+import { proRepo, buyUrl, listPacks, planPackCopy, copyPackFiles, DEFAULT_PRO_REPO, SPONSORS_URL } from '../src/pro.mjs'
+import { parseArgs, UsageError } from '../src/args.mjs'
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const MAIN = join(ROOT, 'cli', 'main.mjs')
+const PKG = join(dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = join(PKG, '..', '..')
+const MAIN = join(PKG, 'src', 'main.mjs')
 const TMP = mkdtempSync(join(tmpdir(), 'sa-cli-test-'))
 
 let passed = 0
@@ -411,7 +412,7 @@ ok(!existsSync(join(home, 'SpecialistAgent')) && !existsSync(join(home, '.specia
 
 // Conector MCP: o agente busca, vê packs e manda pedidos para o app (sem instalar sozinho).
 {
-  const { createTools, handleMessage, expandIds, TOOLS } = await import('../cli/mcp.mjs')
+  const { createTools, handleMessage, expandIds, TOOLS } = await import('../src/mcp.mjs')
   const { catalog } = loadCatalog()
   let aberto = null
   const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: 'nvidia', vram: 8, ram: 16 }), open: (url) => ((aberto = url), true) })

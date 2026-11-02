@@ -6,12 +6,12 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const APP = join(dirname(fileURLToPath(import.meta.url)), '..')
-const ROOT = join(APP, '..')
+const ROOT = join(APP, '..', '..')
 const CORE = join(APP, 'core')
 
 rmSync(CORE, { recursive: true, force: true })
 mkdirSync(join(CORE, 'catalog'), { recursive: true })
-cpSync(join(ROOT, 'cli'), join(CORE, 'cli'), { recursive: true, filter: (p) => !p.endsWith('main.mjs') })
+cpSync(join(ROOT, 'packages', 'cli', 'src'), join(CORE, 'cli'), { recursive: true, filter: (p) => !p.endsWith('main.mjs') })
 cpSync(join(ROOT, 'catalog', 'catalog.json'), join(CORE, 'catalog', 'catalog.json'))
 writeFileSync(join(CORE, 'package.json'), JSON.stringify({ type: 'module', private: true }, null, 2) + '\n')
 

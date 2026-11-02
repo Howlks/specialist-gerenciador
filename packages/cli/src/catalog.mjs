@@ -6,7 +6,9 @@ import { fileURLToPath } from 'node:url'
 import { norm } from './ui.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-export const CATALOG_PATH = join(HERE, '..', 'catalog', 'catalog.json')
+// Publicado no npm, o catálogo vai junto no pacote; dentro do repositório, usa o da raiz.
+const NO_PACOTE = join(HERE, '..', 'catalog', 'catalog.json')
+export const CATALOG_PATH = existsSync(NO_PACOTE) ? NO_PACOTE : join(HERE, '..', '..', '..', 'catalog', 'catalog.json')
 export const USER_DIR = join(homedir(), '.specialist-agent')
 export const CACHE_PATH = join(USER_DIR, 'catalog.json')
 export const SUPPORTED_VERSION = 1
