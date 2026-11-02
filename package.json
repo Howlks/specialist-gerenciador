@@ -1,34 +1,45 @@
 {
- "name": "specialist-agent-monorepo",
- "version": "3.0.0",
- "private": true,
- "type": "module",
- "workspaces": [
-  "packages/*"
- ],
- "scripts": {
-  "build": "node scripts/build.mjs",
-  "previa": "node scripts/build.mjs --artifact",
-  "dev": "node scripts/build.mjs && node scripts/servir.mjs",
-  "publicar": "node scripts/publicar-site.mjs",
-  "validar": "node scripts/validar.mjs",
-  "atualizar": "node scripts/atualizar.mjs",
-  "descobrir": "node scripts/descobrir.mjs",
-  "seguranca": "node scripts/seguranca.mjs",
-  "test": "node scripts/validar.mjs && node tests/test-build.mjs && node packages/cli/test/test-cli.mjs && node --test tests/test-seguranca.mjs && npm run test:app",
-  "test:app": "node apps/desktop/scripts/preparar.mjs && node --test apps/desktop/tests/core.test.mjs",
-  "app": "cd apps/desktop && npm start",
-  "app:previa": "node scripts/build.mjs && cd apps/desktop && npm run previa",
-  "cli": "node packages/cli/src/main.mjs"
- },
- "engines": {
-  "node": ">=18"
- },
- "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
- "license": "MIT",
- "homepage": "https://specialistagent.com.br",
- "repository": {
-  "type": "git",
-  "url": "git+https://github.com/HerbertJulio/specialist-agent.git"
- }
+  "name": "specialist-agent-monorepo",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "previa": "node scripts/build.mjs --artifact",
+    "dev": "node scripts/build.mjs && node scripts/servir.mjs",
+    "publicar": "node scripts/publicar-site.mjs",
+    "validar": "node scripts/validar.mjs",
+    "atualizar": "node scripts/atualizar.mjs",
+    "descobrir": "node scripts/descobrir.mjs",
+    "seguranca": "node scripts/seguranca.mjs",
+    "test": "node scripts/validar.mjs && node tests/test-build.mjs && node packages/cli/test/test-cli.mjs && node --test tests/test-seguranca.mjs && npm run test:app",
+    "test:app": "node apps/desktop/scripts/preparar.mjs && node --test apps/desktop/tests/core.test.mjs",
+    "app": "cd apps/desktop && npm start",
+    "app:previa": "node scripts/build.mjs && cd apps/desktop && npm run previa",
+    "cli": "node packages/cli/src/main.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:unit": "vitest run"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://specialistagent.com.br",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HerbertJulio/specialist-agent.git"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "22.20.5",
+    "jsdom": "30.1.3",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
 }

@@ -1,39 +1,43 @@
 {
- "name": "specialist-agent",
- "version": "3.0.0",
- "description": "Transforme o seu Claude Code num especialista: packs prontos de mods, skills, plugins e programas de IA, com checagem do PC e instalador para Windows e Mac.",
- "type": "module",
- "bin": {
-  "specialist-agent": "src/main.mjs"
- },
- "files": [
-  "src",
-  "catalog",
-  "README.md",
-  "LICENSE"
- ],
- "scripts": {
-  "test": "node test/test-cli.mjs"
- },
- "engines": {
-  "node": ">=18"
- },
- "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
- "license": "MIT",
- "homepage": "https://specialistagent.com.br",
- "repository": {
-  "type": "git",
-  "url": "git+https://github.com/HerbertJulio/specialist-agent.git",
-  "directory": "packages/cli"
- },
- "keywords": [
-  "claude-code",
-  "plugins",
-  "skills",
-  "mcp",
-  "mods",
-  "ai",
-  "installer",
-  "catalog"
- ]
+  "name": "specialist-agent",
+  "version": "3.0.0",
+  "description": "Transforme o seu Claude Code num especialista: packs prontos de mods, skills, plugins e programas de IA, com checagem do PC e instalador para Windows e Mac.",
+  "type": "module",
+  "bin": {
+    "specialist-agent": "src/main.mjs"
+  },
+  "files": [
+    "src",
+    "catalog",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/test-cli.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://specialistagent.com.br",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HerbertJulio/specialist-agent.git",
+    "directory": "packages/cli"
+  },
+  "keywords": [
+    "claude-code",
+    "plugins",
+    "skills",
+    "mcp",
+    "mods",
+    "ai",
+    "installer",
+    "catalog"
+  ],
+  "devDependencies": {
+    "@specialist-agent/core": "3.0.0",
+    "esbuild": "0.28.2"
+  }
 }

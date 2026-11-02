@@ -1,0 +1,27 @@
+{
+  "name": "@specialist-agent/web",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
+  "description": "O site specialistagent.com.br (Next.js, exportado como páginas estáticas para o GitHub Pages).",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@specialist-agent/brand": "3.0.0",
+    "@specialist-agent/core": "3.0.0",
+    "@specialist-agent/sync": "3.0.0",
+    "next": "16.4.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0"
+  }
+}

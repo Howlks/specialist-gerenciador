@@ -1,0 +1,17 @@
+{
+  "name": "@specialist-agent/core",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
+  "description": "Regras do Specialist Agent que valem no site, no app e no terminal: catálogo, códigos de setup, dependências e plano de instalação.",
+  "exports": {
+    "./node/*": "./src/node/*.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@specialist-agent/sync",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
+  "description": "Login com Google e o perfil do Specialist Agent guardado na pasta oculta do app no Google Drive do próprio usuário.",
+  "exports": {
+    "./perfil": "./src/perfil.ts",
+    "./drive": "./src/drive.ts",
+    "./web": "./src/web.ts",
+    "./node": "./src/node.ts",
+    "./google": "./src/google.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

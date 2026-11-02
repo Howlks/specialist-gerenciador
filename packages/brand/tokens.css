@@ -1,0 +1,26 @@
+/* Cores e fontes da marca Specialist Agent. Use com fonts.css. Claro por padrão; escuro pelo sistema ou por data-theme="dark". */
+:root{
+  --bg:#f3f3f0;--surface:#fdfdfb;--raise:#ffffff;--ink:#17191c;--muted:#5b6169;--faint:#878d94;--line:#dcddd6;--line2:#c8cac3;
+  --copper:#b05a22;--copper-2:#8f4719;--copper-soft:#f4e4d7;--on-copper:#ffffff;
+  --panel:#eaebe5;--code:#ecede7;--scrim:rgba(20,22,25,.42);
+  --ok:#2b7a4b;--slow:#9c600b;--no:#b23b2b;
+  --e-chat:#7344bd;--e-ccweb:#0e8281;--e-ccpc:#2a5ec0;--e-app:#86670e;--t-rev:#a3346f;
+  --display:"Unbounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
+  --body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --shadow:0 1px 2px rgba(23,25,28,.06),0 6px 18px rgba(23,25,28,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121417;--surface:#191c20;--raise:#1f2328;--ink:#e8eaed;--muted:#9aa1a9;--faint:#6d747c;--line:#2a2f35;--line2:#3a4047;
+  --copper:#e8894a;--copper-2:#f2a372;--copper-soft:#3b2616;--on-copper:#1c1008;
+  --panel:#16191c;--code:#0e1013;--scrim:rgba(0,0,0,.6);
+  --ok:#6ac48d;--slow:#e3a44b;--no:#f08773;
+  --e-chat:#b597f2;--e-ccweb:#5bcac8;--e-ccpc:#86a8f2;--e-app:#d8b44b;--t-rev:#ec8fc0;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121417;--surface:#191c20;--raise:#1f2328;--ink:#e8eaed;--muted:#9aa1a9;--faint:#6d747c;--line:#2a2f35;--line2:#3a4047;
+  --copper:#e8894a;--copper-2:#f2a372;--copper-soft:#3b2616;--on-copper:#1c1008;
+  --panel:#16191c;--code:#0e1013;--scrim:rgba(0,0,0,.6);
+  --ok:#6ac48d;--slow:#e3a44b;--no:#f08773;
+  --e-chat:#b597f2;--e-ccweb:#5bcac8;--e-ccpc:#86a8f2;--e-app:#d8b44b;--t-rev:#ec8fc0;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);color-scheme:dark}

@@ -1,0 +1,15 @@
+{
+  "name": "@specialist-agent/brand",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
+  "description": "Marca do Specialist Agent: cores, fontes e logos usados no site e no app.",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./fonts.css": "./fonts/fonts.css",
+    "./fonts/*": "./fonts/*",
+    "./logos/*": "./logos/*"
+  }
+}
