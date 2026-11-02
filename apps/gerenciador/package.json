@@ -1,6 +1,6 @@
 {
   "name": "@specialist-agent/gerenciador",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "description": "O gerenciador do Specialist Agent: o agente local (Node, em 127.0.0.1) e a janela em React que ele serve.",
   "author": {
     "name": "Herbert Vicente Cotta Julio",
