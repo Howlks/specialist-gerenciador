@@ -6,7 +6,7 @@ O código está na branch `v3` do repositório público `HerbertJulio/specialist
 
 | Quando | Action | O que faz |
 |---|---|---|
-| Chega uma funcionalidade nova (`feat`, `fix`, `perf`, `refactor`) | **Lançar versão** | Dá o próximo número, gera os instaladores do app, cria a Release, publica o pacote no npm e atualiza o site. App e npm saem sempre com o mesmo número. |
+| Chega uma funcionalidade nova (`feat`, `fix`, `perf`, `refactor`) | **Lançar versão** | Dá o próximo número, gera os instaladores do app e o pacote da Microsoft Store, cria a Release, publica o pacote no npm e atualiza o site. App e npm saem sempre com o mesmo número. |
 | O site ou os dados mudam | **Publicar o site** | Gera o site e publica no domínio. |
 | A cada envio e pull request | **Validar** | Testes e tipos. |
 | Toda segunda | **Atualizar catálogo** | Estrelas, datas, licenças e verificação de segurança; depois publica o site. |
@@ -19,7 +19,7 @@ Commits só de `docs`, `ci`, `chore`, `test`, `style` ou `build` não lançam ve
 1. **Deixar a `v3` como branch principal.** Em **Settings > General > Default branch**, escolha `v3`. Sem isso, o GitHub não roda as Actions agendadas (catálogo de segunda, vitrine, descoberta) e a `main` antiga ainda pode publicar o site antigo por cima com a Action **Deploy Docs**.
 2. **Publicação no npm sem token.** Em [npmjs.com](https://www.npmjs.com/package/specialist-agent), entre em **Settings > Trusted Publisher**, escolha **GitHub Actions** e preencha: dono `HerbertJulio`, repositório `specialist-agent`, arquivo `lancar-versao.yml`. Pronto: a Action publica com proveniência e sem guardar senha. (Alternativa: criar um token "Automation" no npm e guardar como segredo `NPM_TOKEN` no GitHub.)
 3. **Login com Google (opcional).** Siga [CONTA.md](CONTA.md). Enquanto não configurar, o botão de entrar fica escondido.
-4. **Assinatura grátis do instalador do Windows (opcional).** Inscreva o projeto na [SignPath Foundation](https://signpath.org). Veja [APP.md](APP.md).
+4. **Windows sem o aviso vermelho: Microsoft Store (grátis).** Crie a conta individual, reserve o nome e copie a identidade para o config. O passo a passo está em [LOJA-WINDOWS.md](LOJA-WINDOWS.md).
 
 ## Publicar o site à mão
 

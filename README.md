@@ -60,7 +60,7 @@ Abra http://localhost:4321. Para parar, aperte Ctrl+C.
 
 | Quando | O que acontece |
 |---|---|
-| A cada funcionalidade nova | A Action **Lançar versão** dá o próximo número pelos commits, gera os instaladores do app, cria a Release, publica o pacote no npm e atualiza o site. O app instalado se atualiza sozinho. |
+| A cada funcionalidade nova | A Action **Lançar versão** dá o próximo número pelos commits, gera os instaladores do app e o pacote da Microsoft Store, cria a Release, publica o pacote no npm e atualiza o site. O app instalado se atualiza sozinho. |
 | A cada envio | **Validar** roda os testes e confere os tipos. **Publicar o site** publica o site quando ele ou os dados mudam. |
 | Toda segunda | **Atualizar catálogo** busca estrelas, contribuidores, licença e datas e roda a verificação de segurança. |
 | Toda quinta | **Descobrir projetos** abre uma issue com projetos populares para a curadoria avaliar. Nada entra sozinho. |

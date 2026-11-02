@@ -29,7 +29,7 @@ O app é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de
 - Plugins e mods: atualiza os marketplaces (`claude plugin marketplace update`) e compara a versão instalada com a do marketplace. Sem versão, compara o commit.
 - Skills e pastas que vieram do GitHub: compara o commit local com o do GitHub (`git ls-remote`).
 - Programas instalados pelo npm: `npm outdated -g`.
-- O próprio app: confere a última Release do GitHub ao abrir e a cada 6 horas. No Windows e no Linux (AppImage), baixa a versão nova em segundo plano e mostra **Reiniciar e atualizar**. No Mac, que não tem a assinatura paga da Apple, mostra **Baixar** e abre o `.dmg` novo. Dá para desligar em Ajustes.
+- O próprio app: confere a última Release do GitHub ao abrir e a cada 6 horas. No Windows e no Linux (AppImage), baixa a versão nova em segundo plano e mostra **Reiniciar e atualizar**. No Mac, que não tem a assinatura paga da Apple, mostra **Baixar** e abre o `.dmg` do chip do Mac. Instalado pela Microsoft Store, quem atualiza é a loja. Dá para desligar em Ajustes.
 - Projeto arquivado no GitHub vira "Descontinuado". Sem mudanças há mais de um ano vira "Parado". Esses dois vêm do catálogo, que o robô atualiza toda semana.
 
 ### Uso das skills
@@ -95,9 +95,10 @@ O código fica em `src/main` (processo principal: instalar, escanear, atualizar,
 Não precisa fazer nada. A cada funcionalidade nova que chega na branch do produto, a Action **Lançar versão**:
 
 1. dá o próximo número pelos commits (`feat` sobe para 3.1.0, `fix` para 3.0.1), o mesmo para o app e para o pacote do npm;
-2. gera o `.exe` (Windows), o `.dmg` (Mac, Intel e Apple Silicon no mesmo arquivo) e o `.AppImage` (Linux);
+2. gera o `.exe` (Windows), um `.dmg` para cada chip do Mac (`mac-arm64` para Apple Silicon e `mac-x64` para Intel) e o `.AppImage` (Linux);
 3. cria a Release `v3.x.y` com os instaladores e os `latest*.yml`, que o app instalado usa para se atualizar;
-4. publica o pacote no npm e atualiza o botão "Baixar o app" do site.
+4. publica o pacote no npm e atualiza o botão "Baixar o app" do site;
+5. gera o pacote da Microsoft Store (`.msix`) e, com as credenciais do Partner Center, envia para a loja ([LOJA-WINDOWS.md](LOJA-WINDOWS.md)).
 
 Leva uns 25 minutos. Para forçar uma versão, abra **Actions > Lançar versão > Run workflow** e escolha o tipo.
 
@@ -111,27 +112,38 @@ npx electron-builder --win     # ou --mac, ou --linux
 
 Custo: zero, porque o repositório é público e as Actions de repositório público não gastam a cota.
 
+## Tamanho do instalador
+
+O código do app tem uns 2 MB. O resto é o Electron, que leva junto o Chromium e o Node.js, e é isso que deixa qualquer app Electron (VS Code, Slack, Discord) na faixa de 80 a 120 MB. Para ficar no mínimo:
+
+- só os idiomas do app (português e inglês) entram, em vez dos mais de 50 do Chromium;
+- compressão máxima nos instaladores;
+- um `.dmg` por chip do Mac, em vez de um com os dois juntos;
+- nenhuma dependência vai solta no pacote: o código do app sai num arquivo só, já empacotado.
+
+Descer muito disso só trocando o Electron pelo navegador do próprio sistema (Tauri), o que pede reescrever o processo principal em Rust.
+
 ## Instaladores sem assinatura (o aviso na primeira vez)
 
-Os instaladores ainda não são assinados. Funciona, mas o sistema avisa na primeira vez:
+Os instaladores baixados da Release não são assinados. Funciona, mas o sistema avisa na primeira vez:
 
-- **Windows:** aparece "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar assim mesmo**.
+- **Windows:** aparece "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar assim mesmo**. Pela Microsoft Store não aparece aviso nenhum.
 - **Mac:** aparece que a Apple não conseguiu verificar o app. Clique em **OK**, abra **Ajustes do Sistema → Privacidade e Segurança**, desça até o aviso do Specialist Agent e clique em **Abrir Mesmo Assim**. O app já vem com assinatura local (ad-hoc), que evita o erro de "app danificado" nos Macs com chip Apple.
 
 Para tirar os avisos de vez:
 
 - **Mac:** entrar no Apple Developer Program (US$ 99 por ano), assinar com o certificado Developer ID e notarizar. No `apps/desktop/package.json`, troque `"identity": "-"` pelo nome do certificado e ligue `hardenedRuntime`.
-- **Windows (grátis):** inscrever o projeto na SignPath Foundation (signpath.org), que assina de graça projetos de código aberto. Depois de aprovado, a assinatura entra na Action **Lançar versão**. As opções pagas são o serviço de assinatura da Microsoft na nuvem ou um certificado de uma autoridade certificadora. A reputação no SmartScreen cresce com os downloads.
+- **Windows (grátis):** publicar na Microsoft Store, que assina o pacote depois da revisão. O passo a passo está em [LOJA-WINDOWS.md](LOJA-WINDOWS.md). Para o `.exe` de fora da loja parar de avisar, precisa de assinatura de código (a SignPath Foundation assina de graça projetos abertos, com aprovação; as outras são pagas) e de reputação no SmartScreen, que cresce com os downloads.
 
 ## Publicar os downloads
 
 A Action **Lançar versão** faz isso sozinha. Para ligar à mão, por exemplo com arquivos de outro lugar, preencha os links em `data/config.json` (ou rode `node scripts/ligar-downloads.mjs v3.0.0`, que preenche com os links da Release) e publique o site:
 
 ```json
-"app": { "versao": "3.0.0", "downloads": { "win": "https://...exe", "mac": "https://...dmg", "linux": "https://...AppImage" } }
+"app": { "versao": "3.1.0", "downloads": { "win": "https://...exe", "mac": "https://...mac-arm64.dmg", "macIntel": "https://...mac-x64.dmg", "linux": "https://...AppImage" }, "loja": { "windows": "9N..." } }
 ```
 
-O site passa a mostrar "Baixar o app" com o sistema certo, e o `/app.json` do site leva a versão para quem usa `npx specialist-agent app`.
+O site passa a mostrar "Baixar o app" com o sistema certo (no Mac, o `.dmg` do chip; no Windows, a Microsoft Store quando `loja.windows` tem o ID), e o `/app.json` do site leva a versão para quem usa `npx specialist-agent app`.
 
 ## Anúncios e renda dentro do app
 

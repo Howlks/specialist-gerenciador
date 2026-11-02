@@ -9,7 +9,7 @@ Tudo no Specialist Agent roda sem mensalidade. O único gasto fixo é a renovaç
 | Instaladores do app | GitHub Actions gera e as Releases do GitHub guardam. | Grátis em repositório público. | |
 | Atualização do app | O próprio app lê o `latest.yml` da última Release do GitHub e baixa a versão nova. | Grátis. No Mac, sem a assinatura paga da Apple, o app avisa e abre o download. | Servidor de atualização próprio. |
 | Login e sincronização | Entrar com Google e um arquivo na pasta oculta do app no Google Drive da própria pessoa. Sem servidor e sem banco de dados nosso. Passo a passo em [CONTA.md](CONTA.md). | A API do Drive é grátis e os limites ficam muito acima do que o site e o app pedem. Com só escopos não sensíveis, o Google não exige verificação do app. | Supabase, Firebase ou banco próprio para guardar o setup das pessoas. |
-| Assinatura do instalador do Windows | SignPath Foundation, grátis para projetos de código aberto. Precisa se inscrever em signpath.org e ser aprovado. | Só para projeto aberto. | Certificado pago. |
+| Windows sem aviso | Microsoft Store: a conta de desenvolvedor individual é grátis e a loja assina o pacote depois da revisão. Passo a passo em [LOJA-WINDOWS.md](LOJA-WINDOWS.md). | A revisão leva até 3 dias úteis por versão. | Certificado pago (a partir de 2024 nem o EV tira o aviso na hora). |
 | Assinatura do instalador do Mac | Assinatura local (ad-hoc), que já vem no app, mais o passo "Abrir Mesmo Assim" explicado no site. | O Mac mostra um aviso na primeira vez. | A Apple só tira o aviso com o programa de desenvolvedor pago. |
 | Área do aluno | Supabase grátis com **Entrar com Google**. Não precisa de serviço de e-mail. | 50 mil alunos por mês, 1 GB de PDFs, 2 projetos. O projeto pausa depois de 1 semana sem uso; voltar é grátis, no painel. | |
 | Login por link no e-mail (opcional) | SMTP do Gmail com senha de app. | 500 e-mails por dia. | Serviço de e-mail pago. |
@@ -25,4 +25,4 @@ Tudo no Specialist Agent roda sem mensalidade. O único gasto fixo é a renovaç
 
 - **Site no domínio:** o domínio já aponta para o GitHub Pages. Quando a `v3` virar a branch principal, a Action **Publicar o site** mantém o site atualizado sozinha. Até lá, publique com `npm run build` e `npm run publicar` (veja [PUBLICAR.md](PUBLICAR.md)).
 - **Área do aluno sem e-mail:** siga o item 4 de [CURSOS.md](CURSOS.md). O `data/config.json` já vem com `"login": ["google"]`.
-- **Instalador do Windows sem aviso:** inscreva o projeto na SignPath Foundation e, depois de aprovado, ligue a assinatura na Action **Lançar versão**.
+- **Windows sem aviso:** publique na Microsoft Store seguindo [LOJA-WINDOWS.md](LOJA-WINDOWS.md). O `.exe` da Release continua para quem preferir.
