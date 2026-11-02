@@ -1,7 +1,7 @@
 {
   "name": "specialist-agent-app",
   "productName": "Specialist Agent",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "AI package manager for Claude Code: install, update, enable and disable plugins, mods, skills, MCP servers and local AI apps.",
   "author": {
     "name": "Herbert Vicente Cotta Julio",
