@@ -1,0 +1,12 @@
+{
+ "claude-mem": {
+  "nivel": "atencao",
+  "nota": "No modo Docker, o script lê o login do Claude Code guardado no chaveiro do Mac para usar dentro do contêiner. O uso normal, como plugin, não faz isso.",
+  "notaEn": "In Docker mode, the script reads the Claude Code login stored in the Mac keychain to use it inside the container. Normal use as a plugin does not do this."
+ },
+ "mitmproxy2swagger": {
+  "nivel": "ok",
+  "nota": "O repositório não tem arquivo de licença, por isso o GitHub não mostra uma. O pacote declara a licença MIT no pyproject.toml.",
+  "notaEn": "The repository has no license file, so GitHub does not show one. The package declares the MIT license in its pyproject.toml."
+ }
+}

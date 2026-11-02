@@ -7,6 +7,7 @@ export const COMMANDS = {
   instalar: 'instalar', install: 'instalar',
   pc: 'pc', doctor: 'pc',
   pro: 'pro',
+  mcp: 'mcp', conector: 'mcp',
   ajuda: 'ajuda', help: 'ajuda',
   versao: 'versao', 'versão': 'versao', version: 'versao',
 }
@@ -36,6 +37,7 @@ export const ALLOWED = {
   instalar: ['sim', 'simular', 'atualizar', 'gpu', 'vram', 'ram', 'sistema'],
   pc: ['gpu', 'vram', 'ram'],
   pro: ['sim'],
+  mcp: [],
   ajuda: [],
   versao: [],
 }

@@ -1,0 +1,154 @@
+{
+ "versao": 1,
+ "cursos": [
+  {
+   "id": "zero-ao-deploy",
+   "status": "em-breve",
+   "titulo": "Programação com IA: do zero ao deploy",
+   "subtitulo": "Para quem nunca programou e ainda tem pouca intimidade com o computador. Você começa do básico e termina com um produto de verdade no ar: front end, back end, segurança e hospedagem na AWS, com o projeto final no seu GitHub.",
+   "nivel": "Iniciante",
+   "duracao": "",
+   "preco": "",
+   "checkout": "",
+   "certificado": true,
+   "gratis": false,
+   "en": {
+    "titulo": "Programming with AI: from zero to deploy",
+    "subtitulo": "For people who have never coded and aren't yet comfortable with computers. You start from the basics and finish with a real product online: front end, back end, security and hosting on AWS, with your final project on GitHub.",
+    "nivel": "Beginner"
+   },
+   "modulos": [
+    {
+     "titulo": "Primeiros passos no computador",
+     "en": { "titulo": "First steps on the computer" },
+     "aulas": [
+      { "titulo": "Arquivos, pastas e programas: como o computador se organiza", "en": { "titulo": "Files, folders and programs: how a computer is organized" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Navegador, downloads e atalhos que poupam tempo", "en": { "titulo": "Browser, downloads and time-saving shortcuts" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Contas, senhas e verificação em duas etapas", "en": { "titulo": "Accounts, passwords and two-step verification" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Instalando programas com segurança", "en": { "titulo": "Installing programs safely" }, "duracao": "", "previa": false, "video": "" }
+     ]
+    },
+    {
+     "titulo": "Conversando com a IA",
+     "en": { "titulo": "Talking to AI" },
+     "aulas": [
+      { "titulo": "O que a IA faz bem e onde ela erra", "en": { "titulo": "What AI does well and where it fails" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Como pedir bem: escrevendo bons pedidos", "en": { "titulo": "Asking well: writing good prompts" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Conferindo as respostas da IA", "en": { "titulo": "Checking the AI's answers" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Instalando o Claude Code", "en": { "titulo": "Installing Claude Code" }, "duracao": "", "previa": false, "video": "" }
+     ]
+    },
+    {
+     "titulo": "Seu ambiente de programação",
+     "en": { "titulo": "Your programming setup" },
+     "aulas": [
+      { "titulo": "O terminal sem medo", "en": { "titulo": "The terminal without fear" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "O editor de código", "en": { "titulo": "The code editor" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Git: salvando cada versão do projeto", "en": { "titulo": "Git: saving every version of your project" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "GitHub: o seu primeiro repositório", "en": { "titulo": "GitHub: your first repository" }, "duracao": "", "previa": false, "video": "" }
+     ]
+    },
+    {
+     "titulo": "Front end: a parte que a pessoa vê",
+     "en": { "titulo": "Front end: the part people see" },
+     "aulas": [
+      { "titulo": "HTML: a estrutura da página", "en": { "titulo": "HTML: the structure of a page" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "CSS: cores, fontes e layout", "en": { "titulo": "CSS: colors, fonts and layout" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "JavaScript: a página ganha vida", "en": { "titulo": "JavaScript: bringing the page to life" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Sites que funcionam bem no celular", "en": { "titulo": "Websites that work well on phones" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Criando telas com a ajuda da IA", "en": { "titulo": "Building screens with AI's help" }, "duracao": "", "previa": false, "video": "" }
+     ]
+    },
+    {
+     "titulo": "Back end: a parte que roda no servidor",
+     "en": { "titulo": "Back end: the part that runs on the server" },
+     "aulas": [
+      { "titulo": "Como o site conversa com o servidor", "en": { "titulo": "How a website talks to the server" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Banco de dados: guardando informações", "en": { "titulo": "Databases: storing information" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Login e contas de usuário", "en": { "titulo": "Sign-in and user accounts" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Criando uma API com a ajuda da IA", "en": { "titulo": "Building an API with AI's help" }, "duracao": "", "previa": false, "video": "" }
+     ]
+    },
+    {
+     "titulo": "Segurança desde o começo",
+     "en": { "titulo": "Security from the start" },
+     "aulas": [
+      { "titulo": "Senhas e chaves fora do código", "en": { "titulo": "Keeping passwords and keys out of the code" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Os erros de segurança mais comuns", "en": { "titulo": "The most common security mistakes" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Revisando o código que a IA escreveu", "en": { "titulo": "Reviewing the code AI wrote" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Dados pessoais e LGPD na prática", "en": { "titulo": "Personal data and privacy laws in practice" }, "duracao": "", "previa": false, "video": "" }
+     ]
+    },
+    {
+     "titulo": "No ar com a AWS",
+     "en": { "titulo": "Going live on AWS" },
+     "aulas": [
+      { "titulo": "Criando a conta na AWS sem susto na fatura", "en": { "titulo": "Creating an AWS account without bill shock" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Publicando o site", "en": { "titulo": "Publishing the website" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Publicando o back end", "en": { "titulo": "Publishing the back end" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Domínio próprio e HTTPS", "en": { "titulo": "Your own domain and HTTPS" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Acompanhando custos e erros", "en": { "titulo": "Keeping an eye on costs and errors" }, "duracao": "", "previa": false, "video": "" }
+     ]
+    },
+    {
+     "titulo": "Projeto final",
+     "en": { "titulo": "Final project" },
+     "aulas": [
+      { "titulo": "Escolhendo o seu projeto", "en": { "titulo": "Choosing your project" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Planejando com a IA", "en": { "titulo": "Planning with AI" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Construindo passo a passo", "en": { "titulo": "Building it step by step" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Publicando no GitHub e na AWS", "en": { "titulo": "Publishing on GitHub and AWS" }, "duracao": "", "previa": false, "video": "" },
+      { "titulo": "Apresentação e certificado", "en": { "titulo": "Presentation and certificate" }, "duracao": "", "previa": false, "video": "" }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialist-agent-na-pratica",
+   "status": "em-breve",
+   "titulo": "Specialist Agent na prática",
+   "subtitulo": "Um curso curto e grátis para usar o app no dia a dia: instalar, escolher um pack, ligar e desligar skills, entender a tela de uso e manter tudo atualizado.",
+   "nivel": "Iniciante",
+   "duracao": "",
+   "preco": "",
+   "checkout": "",
+   "certificado": false,
+   "gratis": true,
+   "en": {
+    "titulo": "Specialist Agent in practice",
+    "subtitulo": "A short, free course on using the app day to day: install it, pick a pack, turn skills on and off, read the usage screen and keep everything up to date.",
+    "nivel": "Beginner"
+   },
+   "modulos": [
+    {
+     "titulo": "Começando",
+     "en": { "titulo": "Getting started" },
+     "aulas": [
+      { "titulo": "Instalando o app no Windows, no Mac e no Linux", "en": { "titulo": "Installing the app on Windows, Mac and Linux" }, "duracao": "", "previa": true, "video": "" },
+      { "titulo": "O aviso de app desconhecido, sem susto", "en": { "titulo": "The unknown app warning, without the scare" }, "duracao": "", "previa": true, "video": "" },
+      { "titulo": "Um passeio pelas telas do app", "en": { "titulo": "A tour of the app's screens" }, "duracao": "", "previa": true, "video": "" }
+     ]
+    },
+    {
+     "titulo": "O seu primeiro pack",
+     "en": { "titulo": "Your first pack" },
+     "aulas": [
+      { "titulo": "Escolhendo um pack pronto", "en": { "titulo": "Picking a ready-made pack" }, "duracao": "", "previa": true, "video": "" },
+      { "titulo": "Conferindo o que roda no seu PC", "en": { "titulo": "Checking what runs on your PC" }, "duracao": "", "previa": true, "video": "" },
+      { "titulo": "Instalando e acompanhando a fila", "en": { "titulo": "Installing and following the queue" }, "duracao": "", "previa": true, "video": "" }
+     ]
+    },
+    {
+     "titulo": "No dia a dia",
+     "en": { "titulo": "Day to day" },
+     "aulas": [
+      { "titulo": "Ligando e desligando skills", "en": { "titulo": "Turning skills on and off" }, "duracao": "", "previa": true, "video": "" },
+      { "titulo": "Lendo a tela de uso", "en": { "titulo": "Reading the usage screen" }, "duracao": "", "previa": true, "video": "" },
+      { "titulo": "Mantendo tudo atualizado", "en": { "titulo": "Keeping everything up to date" }, "duracao": "", "previa": true, "video": "" },
+      { "titulo": "Removendo o que você não usa", "en": { "titulo": "Removing what you don't use" }, "duracao": "", "previa": true, "video": "" }
+     ]
+    }
+   ]
+  }
+ ]
+}

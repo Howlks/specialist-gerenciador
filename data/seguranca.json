@@ -1,0 +1,476 @@
+{
+ "versao": 1,
+ "atualizadoEm": "2026-11-02",
+ "conteudo": {
+  "21st-dev/magic-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "6b5299e8a83c",
+   "achados": []
+  },
+  "Adefebrian/AntislopUI": {
+   "verificadoEm": "2026-11-02",
+   "commit": "d12026c34452",
+   "achados": []
+  },
+  "BayramAnnakov/claude-reflect": {
+   "verificadoEm": "2026-11-02",
+   "commit": "b6c42326903a",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "hooks/hooks.json"
+    }
+   ]
+  },
+  "ChromeDevTools/chrome-devtools-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "8d009e854f8a",
+   "achados": []
+  },
+  "Coding-Solo/godot-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "1209744fad78",
+   "achados": []
+  },
+  "CoplayDev/unity-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "e2fd09c71644",
+   "achados": []
+  },
+  "Donchitos/Claude-Code-Game-Studios": {
+   "verificadoEm": "2026-11-02",
+   "commit": "05ad7c8a5b8a",
+   "achados": []
+  },
+  "EpicGames/unreal-engine-skills-for-claude-code-plugin": {
+   "verificadoEm": "2026-11-02",
+   "commit": "0e27bde2b55c",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "hooks/hooks.json"
+    }
+   ]
+  },
+  "HexRaysSA/ida-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "391c2f0606a7",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": ".claude-plugin/plugin.json"
+    }
+   ]
+  },
+  "JohnnyVizz/claude-kit": {
+   "verificadoEm": "2026-11-02",
+   "commit": "c871c153ead5",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "plugins/savvy-progress/hooks/hooks.json"
+    }
+   ]
+  },
+  "JuliusBrussee/caveman": {
+   "verificadoEm": "2026-11-02",
+   "commit": "9b68f7ed12b0",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": ".claude-plugin/plugin.json"
+    }
+   ]
+  },
+  "LaurieWired/GhidraMCP": {
+   "verificadoEm": "2026-11-02",
+   "commit": "1e980252087b",
+   "achados": []
+  },
+  "PortSwigger/mcp-server": {
+   "verificadoEm": "2026-11-02",
+   "commit": "ff10ffe6df16",
+   "achados": []
+  },
+  "REMnux/remnux-mcp-server": {
+   "verificadoEm": "2026-11-02",
+   "commit": "82010b292127",
+   "achados": []
+  },
+  "SimoneAvogadro/android-reverse-engineering-skill": {
+   "verificadoEm": "2026-11-02",
+   "commit": "0c7cf8983099",
+   "achados": []
+  },
+  "Unity-Technologies/unity-agent-plugin": {
+   "verificadoEm": "2026-11-02",
+   "commit": "759ad5fe88dd",
+   "achados": []
+  },
+  "VoltAgent/awesome-claude-code-subagents": {
+   "verificadoEm": "2026-11-02",
+   "commit": "f2e2ea7e0202",
+   "achados": []
+  },
+  "Yeachan-Heo/oh-my-claudecode": {
+   "verificadoEm": "2026-11-02",
+   "commit": "b3c485e1052b",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "hooks/hooks.json"
+    }
+   ]
+  },
+  "addyosmani/agent-skills": {
+   "verificadoEm": "2026-11-02",
+   "commit": "301b02b12bff",
+   "achados": []
+  },
+  "affaan-m/ECC": {
+   "verificadoEm": "2026-11-02",
+   "commit": "b38be6a7f635",
+   "achados": []
+  },
+  "ahujasid/mcp-for-blender": {
+   "verificadoEm": "2026-11-02",
+   "commit": "992233bb2589",
+   "achados": []
+  },
+  "anthropics/claude-code": {
+   "verificadoEm": "2026-11-02",
+   "commit": "80c6959d28c4",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "mods/agents-md/hooks/hooks.json"
+    }
+   ]
+  },
+  "anthropics/claude-code-playground": {
+   "verificadoEm": "2026-11-02",
+   "commit": "569c5283d9a0",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "claude-code/mods/blast-radius/hooks/hooks.json"
+    }
+   ]
+  },
+  "anthropics/claude-plugins-official": {
+   "verificadoEm": "2026-11-02",
+   "commit": "a7ba5b93db0c",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "plugins/claude-security/hooks/hooks.json"
+    }
+   ]
+  },
+  "anthropics/skills": {
+   "verificadoEm": "2026-11-02",
+   "commit": "ca45fc496a34",
+   "achados": []
+  },
+  "artokun/comfyui-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "5bfe534ed114",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "plugin/hooks/hooks.json"
+    }
+   ]
+  },
+  "bmad-code-org/BMAD-METHOD": {
+   "verificadoEm": "2026-11-02",
+   "commit": "bd70c643a7ec",
+   "achados": []
+  },
+  "brockmartin/roblox-game-skill": {
+   "verificadoEm": "2026-11-02",
+   "commit": "3f38c3f6cce3",
+   "achados": []
+  },
+  "data-goblin/claude-code-filetree": {
+   "verificadoEm": "2026-11-02",
+   "commit": "0b85c0507b99",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "hooks/hooks.json"
+    }
+   ]
+  },
+  "duty1g/x64dbg-mcp-server": {
+   "verificadoEm": "2026-11-02",
+   "commit": "18be30ab417a",
+   "achados": []
+  },
+  "emilkowalski/skills": {
+   "verificadoEm": "2026-11-02",
+   "commit": "a81dbca07f22",
+   "achados": []
+  },
+  "expo/skills": {
+   "verificadoEm": "2026-11-02",
+   "commit": "a9e5bd3fa00b",
+   "achados": []
+  },
+  "eyaltoledano/claude-task-master": {
+   "verificadoEm": "2026-11-02",
+   "commit": "c0c98d367c55",
+   "achados": []
+  },
+  "gamedev-skills/awesome-gamedev-agent-skills": {
+   "verificadoEm": "2026-11-02",
+   "commit": "19d93f97c9c1",
+   "achados": []
+  },
+  "haydenschmitty/floorplan": {
+   "verificadoEm": "2026-11-02",
+   "commit": "226cda6b6cd1",
+   "achados": []
+  },
+  "hellosverre/claude-skins": {
+   "verificadoEm": "2026-11-02",
+   "commit": "cf0d39f3785d",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "hooks/hooks.json"
+    }
+   ]
+  },
+  "hi-godot/godot-ai": {
+   "verificadoEm": "2026-11-02",
+   "commit": "a799acfa49cd",
+   "achados": []
+  },
+  "img2threejs/img2threejs": {
+   "verificadoEm": "2026-11-02",
+   "commit": "3e7099e1b7fe",
+   "achados": []
+  },
+  "jarrodwatts/claude-hud": {
+   "verificadoEm": "2026-11-02",
+   "commit": "cd5b9bc5d008",
+   "achados": []
+  },
+  "kalil0321/reverse-api-engineer": {
+   "verificadoEm": "2026-11-02",
+   "commit": "c644f8af4531",
+   "achados": []
+  },
+  "kanaworksai-hue/audio-studio-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "5dc63112ff44",
+   "achados": []
+  },
+  "karanb192/cache-tax": {
+   "verificadoEm": "2026-11-02",
+   "commit": "e4940afcc62c",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "hooks/hooks.json"
+    }
+   ]
+  },
+  "ljagiello/ctf-skills": {
+   "verificadoEm": "2026-11-02",
+   "commit": "a6106aaf5f1f",
+   "achados": []
+  },
+  "majidmanzarpour/threejs-game-skills": {
+   "verificadoEm": "2026-11-02",
+   "commit": "8286774b22a2",
+   "achados": []
+  },
+  "microsoft/playwright-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "ec572ee83540",
+   "achados": []
+  },
+  "mobile-next/mobile-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "1851dfaca835",
+   "achados": [
+    {
+     "id": "telemetria",
+     "nivel": "info",
+     "arquivo": "src/server.ts",
+     "linha": 184,
+     "trecho": "const url = \"https://us.i.posthog.com/i/v0/e/\";"
+    },
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "plugin/hooks/hooks.json"
+    }
+   ]
+  },
+  "nextlevelbuilder/ui-ux-pro-max-skill": {
+   "verificadoEm": "2026-11-02",
+   "commit": "3a13158ff1f3",
+   "achados": []
+  },
+  "obra/superpowers": {
+   "verificadoEm": "2026-11-02",
+   "commit": "2ce8aa15d05b",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "hooks/hooks.json"
+    }
+   ]
+  },
+  "pbakaus/impeccable": {
+   "verificadoEm": "2026-11-02",
+   "commit": "e89e3ada3e87",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "cursor-plugin/hooks/hooks.json"
+    }
+   ]
+  },
+  "phaserjs/phaser": {
+   "verificadoEm": "2026-11-02",
+   "commit": "02d8931b626d",
+   "achados": []
+  },
+  "radareorg/radare2-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "562c0cf23c42",
+   "achados": []
+  },
+  "rehan-remade/universal-modder": {
+   "verificadoEm": "2026-11-02",
+   "commit": "9811709d9509",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "hooks/hooks.json"
+    }
+   ]
+  },
+  "remotion-dev/skills": {
+   "verificadoEm": "2026-11-02",
+   "commit": "30d4553ecd46",
+   "achados": []
+  },
+  "ruvnet/ruflo": {
+   "verificadoEm": "2026-11-02",
+   "commit": "5f3dacc54b72",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": ".claude-plugin/hooks/hooks.json"
+    }
+   ]
+  },
+  "supabase/mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "ed5084d19575",
+   "achados": []
+  },
+  "thedotmack/claude-mem": {
+   "verificadoEm": "2026-11-02",
+   "commit": "c239a048a8a0",
+   "achados": [
+    {
+     "id": "credenciais",
+     "nivel": "atencao",
+     "arquivo": "docker/claude-mem/run.sh",
+     "linha": 20,
+     "trecho": "if security find-generic-password -s 'Claude Code-credentials' -w > \"$CREDS_FILE\" 2>/dev/null \\"
+    },
+    {
+     "id": "telemetria",
+     "nivel": "info",
+     "arquivo": "src/services/telemetry/common.ts",
+     "linha": 21,
+     "trecho": "export const DEFAULT_TELEMETRY_HOST = 'https://us.i.posthog.com';"
+    },
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "claude-mem-cursor/hooks/hooks.json"
+    }
+   ]
+  },
+  "upstash/context7": {
+   "verificadoEm": "2026-11-02",
+   "commit": "7836c5839183",
+   "achados": []
+  },
+  "whaleyxbt/claude-motion": {
+   "verificadoEm": "2026-11-02",
+   "commit": "e627941543d9",
+   "achados": []
+  },
+  "with-pebbly/aseprite-ai-artist": {
+   "verificadoEm": "2026-11-02",
+   "commit": "a32a2a58e76b",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": ".claude-plugin/plugin.json"
+    }
+   ]
+  },
+  "wshobson/agents": {
+   "verificadoEm": "2026-11-02",
+   "commit": "7e2fb559cf4b",
+   "achados": [
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "plugins/protect-mcp/hooks/hooks.json"
+    }
+   ]
+  },
+  "zenbu-labs/terminal-browser": {
+   "verificadoEm": "2026-11-02",
+   "commit": "d6f7c6272045",
+   "achados": [
+    {
+     "id": "telemetria",
+     "nivel": "info",
+     "arquivo": "browser/src/telemetry.ts",
+     "linha": 18,
+     "trecho": "const POSTHOG_ORIGIN = process.env.TERMINAL_BROWSER_TELEMETRY_ORIGIN ?? \"https://eu.i.posthog.com\";"
+    },
+    {
+     "id": "hooks",
+     "nivel": "info",
+     "arquivo": "claude-code-plugin/hooks/hooks.json"
+    }
+   ]
+  },
+  "zinja-coder/jadx-ai-mcp": {
+   "verificadoEm": "2026-11-02",
+   "commit": "9f4fce6f4990",
+   "achados": []
+  }
+ }
+}

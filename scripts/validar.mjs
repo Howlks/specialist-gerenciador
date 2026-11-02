@@ -19,6 +19,11 @@ const OBRIGATORIOS = ["id", "name", "repo", "kind", "cats", "env", "sub", "what"
 export function validarCatalogo({ catalogo, estatisticas }) {
   const erros = [];
   const ids = new Set();
+  // Cada ferramenta do computador precisa da explicação que aparece no "?" do app (em português e em inglês)
+  for (const n of Object.keys(catalogo.prerequisitos || {})) {
+    if (!String(catalogo.prerequisitosInfo?.[n] || "").trim()) erros.push(`pré-requisito ${n}: falta a explicação em prerequisitosInfo`);
+    if (catalogo.en?.prerequisitos && !String(catalogo.en?.prerequisitosInfo?.[n] || "").trim()) erros.push(`pré-requisito ${n}: falta a explicação em inglês em en.prerequisitosInfo`);
+  }
   for (const item of catalogo.itens) {
     const onde = `item ${item.id || "(sem id)"}`;
     for (const campo of OBRIGATORIOS) if (item[campo] === undefined || item[campo] === "") erros.push(`${onde}: falta "${campo}"`);

@@ -12,7 +12,7 @@
     entries: [], statuses: {}, checking: false, lastCheck: null, claudeCli: true, scannedAt: null,
     jobs: [], usage: null, hw: null, progress: {}, usageDays: 30, bridgePort: null,
     f: { status: 'all', type: 'all', q: '' }, d: { cat: 'all', kind: 'all', q: '', fits: false }, p: { tema: 'all' },
-    drawer: null, modal: null, openJobs: new Set(), closedJobs: new Set(), details: {}, demo: !window.sa,
+    drawer: null, modal: null, openJobs: new Set(), closedJobs: new Set(), preHelp: new Set(), details: {}, demo: !window.sa,
   }
   let CAT = null
   let BY = {}
@@ -48,7 +48,17 @@
     if (abs < 86400 * 400) return rtf.format(Math.round(diff / (86400 * 30)), 'month')
     return rtf.format(Math.round(diff / (86400 * 365)), 'year')
   }
-  const relDay = (day) => (day ? rel(day + 'T12:00:00') : '')
+  // Dia (2026-11-01) em palavras: hoje, ontem, há 3 dias.
+  function relDay(day) {
+    if (!day) return ''
+    const now = new Date()
+    const hoje = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+    const [y, mo, d] = String(day).slice(0, 10).split('-').map(Number)
+    const diff = Math.round((hoje - Date.UTC(y, mo - 1, d)) / DAY)
+    if (Number.isNaN(diff)) return ''
+    if (Math.abs(diff) < 45) return new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(-diff, 'day')
+    return rel(day + 'T12:00:00')
+  }
 
   // ---------- ícones ----------
   const P = {
@@ -81,6 +91,7 @@
     gh: '<path d="M9 19c-4 1.5-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
     shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
   }
   const linkA = (url, inner, cls = 'btn sm') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener" data-act="url" data-url="${esc(url)}">${inner}</a>`
   const ico = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`
@@ -118,6 +129,27 @@
   const vdHTML = (m) => {
     const v = verdict(m, pc())
     return v.k === 'addon' ? '' : `<span class="vd ${v.k}" title="${esc(v.t)}"><i></i>${esc(t('vk.' + v.k))}</span>`
+  }
+
+  // ---------- segurança (selo do catálogo) ----------
+  const segNivel = (m) => (m && m.seg ? (m.seg.revisado && m.seg.revisado.nivel) || m.seg.nivel : null)
+  const SEG_CLS = { ok: 'ok', atencao: 'stale', risco: 'dead' }
+  function segBadge(m) {
+    const n = segNivel(m)
+    if (!n) return ''
+    return `<span class="pill ${SEG_CLS[n]}" title="${esc(t('seg.tip.' + n))}">${ico('shield')}${t('seg.' + n)}</span>`
+  }
+  function segSection(m) {
+    if (!m || !m.seg) return ''
+    const sg = m.seg
+    const n = segNivel(m)
+    const mark = (ok) => (ok === true ? `<span style="color:var(--ok)">${ico('check')}</span>` : ok === false ? `<span style="color:var(--no)">${ico('x')}</span>` : `<span class="faint">—</span>`)
+    const checks = sg.checks.map((c) => `<div class="seg-c">${mark(c.ok)}<span>${esc(t('segc.' + c.id))}</span></div>`).join('')
+    const sinais = sg.achados.filter((a) => a.nivel !== 'info')
+    const info = sg.achados.filter((a) => a.nivel === 'info')
+    const linha = (a) => `<div class="seg-a ${a.nivel}">${ico(a.nivel === 'info' ? 'info' : 'alert')}<span>${esc(t('sega.' + a.id))}${a.arquivo ? ` <code class="mono">${esc(a.arquivo)}</code>` : ''}</span></div>`
+    const nota = sg.revisado && (sg.revisado.nota || sg.revisado.notaEn) ? `<div class="seg-nota"><b>${t('seg.revisado')}</b> ${esc((EN() && sg.revisado.notaEn) || sg.revisado.nota)}</div>` : ''
+    return `<div><h4>${t('seg.title')}</h4><div class="seg-box ${SEG_CLS[n]}"><div class="seg-top">${segBadge(m)}<span class="muted" style="font-size:12.5px">${esc(t('seg.when', sg.verificadoEm ? relDay(sg.verificadoEm) : '—'))}</span></div><div class="seg-grid">${checks}</div>${sinais.map(linha).join('')}${info.length ? `<div class="seg-info"><span class="faint" style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em">${t('seg.goodToKnow')}</span>${info.map(linha).join('')}</div>` : ''}${nota}<div>${linkA((CAT?.site || 'https://specialistagent.com.br') + (EN() ? '/security' : '/seguranca'), t('seg.how'), 'btn sm ghost')}</div></div></div>`
   }
 
   // ---------- estado derivado ----------
@@ -223,10 +255,20 @@
     const links = []
     if (st.feed.apoio?.githubSponsors) links.push(linkA('https://github.com/sponsors/' + st.feed.apoio.githubSponsors, ico('heart') + t('side.support'), 'side-link'))
     if (st.feed.pro?.proUrl) links.push(linkA(st.feed.pro.proUrl, ico('spark') + 'Pro', 'side-link'))
+    links.push(linkA((CAT?.site || 'https://specialistagent.com.br') + '/#cursos', ico('play') + t('side.courses'), 'side-link'))
     links.push(linkA(CAT?.site || 'https://specialistagent.com.br', ico('globe') + t('side.site'), 'side-link'))
-    return `<div class="brand">${LOGO}<b>Specialist<span>Agent</span></b></div><nav class="nav" aria-label="${t('nav.label')}">${nav}</nav><div class="side-foot">${ad}<div class="side-links">${links.join('')}</div></div>`
+    return `<nav class="nav" aria-label="${t('nav.label')}">${nav}</nav><div class="side-foot">${ad}<div class="side-links">${links.join('')}</div></div>`
   }
-  const LOGO = '<svg viewBox="5 10.9 54 54" aria-hidden="true"><polygon points="32,13 54,25.7 32,38.4 10,25.7" fill="#FFB25E" stroke="#FFB25E" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,25.7 32,38.4 32,62.8 10,50.1" fill="#F07B1F" stroke="#F07B1F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="32,38.4 54,25.7 54,50.1 32,62.8" fill="#C7570F" stroke="#C7570F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,31.9 32,44.6 32,48.8 10,36.1" fill="#FFF4E8"/><polygon points="32,44.6 54,31.9 54,36.1 32,48.8" fill="#F1D4BB"/><polygon points="10,39.3 32,52 32,56.2 10,43.5" fill="#FFF4E8"/><polygon points="32,52 54,39.3 54,43.5 32,56.2" fill="#F1D4BB"/></svg>'
+  // O cubo do logo em partes, para animar: as faces caem e as faixas encaixam (como no logo do site).
+  const LOGO = '<svg viewBox="5 10.9 54 54" aria-hidden="true"><g class="lg lg-t"><polygon points="32,13 54,25.7 32,38.4 10,25.7" fill="#FFB25E" stroke="#FFB25E" stroke-width="2.4" stroke-linejoin="round"/></g><g class="lg lg-l"><polygon points="10,25.7 32,38.4 32,62.8 10,50.1" fill="#F07B1F" stroke="#F07B1F" stroke-width="2.4" stroke-linejoin="round"/></g><g class="lg lg-r"><polygon points="32,38.4 54,25.7 54,50.1 32,62.8" fill="#C7570F" stroke="#C7570F" stroke-width="2.4" stroke-linejoin="round"/></g><g class="lg lg-b lg-b1"><polygon points="10,31.9 32,44.6 32,48.8 10,36.1" fill="#FFF4E8"/><polygon points="32,44.6 54,31.9 54,36.1 32,48.8" fill="#F1D4BB"/></g><g class="lg lg-b lg-b2"><polygon points="10,39.3 32,52 32,56.2 10,43.5" fill="#FFF4E8"/><polygon points="32,52 54,39.3 54,43.5 32,56.2" fill="#F1D4BB"/></g></svg>'
+  // O logo da barra lateral fica fora do redesenho, para a animação de entrada rodar uma vez só.
+  function paintSide() {
+    const side = $('#side')
+    if (!side.querySelector('.side-rest')) side.innerHTML = `<div class="brand intro">${LOGO}<b>Specialist<span>Agent</span></b></div><div class="side-rest"></div>`
+    side.querySelector('.side-rest').innerHTML = sideHTML()
+  }
+  // Cubo flutuando enquanto o app procura o que está instalado. A fase vem do relógio, então redesenhar não faz a animação pular.
+  const scanCube = () => `<div class="scan-cube" style="--ph:-${((performance.now() % 3000) / 1000).toFixed(3)}s" aria-hidden="true">${LOGO}</div>`
 
   // ---------- Instalados ----------
   function installedTop() {
@@ -242,8 +284,10 @@
     const n = counts()
     const out = []
     if (st.claudeCli === false) out.push(`<div class="banner warn">${ico('alert')}<p>${t('noClaude')}</p>${BY['claude-code'] ? `<button class="btn sm pri" data-act="install" data-ids="claude-code">${t('noClaude.btn')}</button>` : ''}</div>`)
+    const risky = st.entries.filter((e) => e.itemId && segNivel(BY[e.itemId]) === 'risco')
+    if (risky.length) out.push(`<div class="banner bad" role="alert">${ico('shield')}<p>${esc(t('seg.installedRisk', risky.map(nameOf)))}</p><button class="btn sm" data-act="entry" data-key="${esc(risky[0].key)}">${t('seg.see')}</button></div>`)
     if (!st.entries.length && !st.scannedAt) {
-      out.push(`<div class="empty"><h3><span class="spin"></span> ${t('inst.scanning')}</h3><p>${t('inst.scanningSub')}</p></div>`)
+      out.push(`<div class="empty">${scanCube()}<h3>${t('inst.scanning')}</h3><p>${t('inst.scanningSub')}</p></div>`)
       return out.join('')
     }
     if (!st.entries.length) {
@@ -288,7 +332,7 @@
       e.path ? `<button class="icon-btn" data-act="reveal" data-path="${esc(e.path)}" title="${esc(t('a.folder'))}" aria-label="${esc(t('a.folder'))}">${ico('folder')}</button>` : '',
       `<button class="icon-btn" data-act="entry" data-key="${esc(e.key)}" title="${esc(t('a.details'))}" aria-label="${esc(t('a.details'))}">${ico('dots')}</button>`,
     ].join('')
-    return `<div class="row ${e.enabled === false ? 'is-off' : ''}" data-act="entry" data-key="${esc(e.key)}" role="row"><div>${sw}</div><div class="nm"><b>${esc(nameOf(e))}${e.enabled === false ? ` <span class="tag off">${t('off')}</span>` : ''}${isBusy ? ' <span class="spin" style="width:11px;height:11px;color:var(--info)"></span>' : ''}</b><small>${esc(sourceLine(e))}</small></div><div class="kind" style="--c:${kc(e.kind)}"><i></i>${esc(kindLabel(e.kind))}</div><div class="meta mono c-ver">${esc(ver)}</div><div>${pill(e)}</div><div class="uses">${uses}</div><div class="acts">${acts}</div></div>`
+    return `<div class="row ${e.enabled === false ? 'is-off' : ''}" data-act="entry" data-key="${esc(e.key)}" role="row"><div>${sw}</div><div class="nm"><b>${esc(nameOf(e))}${e.itemId && segNivel(BY[e.itemId]) === 'risco' ? ` <span class="tag risk" title="${esc(t('seg.tip.risco'))}">${t('seg.risco')}</span>` : ''}${e.enabled === false ? ` <span class="tag off">${t('off')}</span>` : ''}${isBusy ? ' <span class="spin" style="width:11px;height:11px;color:var(--info)"></span>' : ''}</b><small>${esc(sourceLine(e))}</small></div><div class="kind" style="--c:${kc(e.kind)}"><i></i>${esc(kindLabel(e.kind))}</div><div class="meta mono c-ver">${esc(ver)}</div><div>${pill(e)}</div><div class="uses">${uses}</div><div class="acts">${acts}</div></div>`
   }
 
   // ---------- sugestões ----------
@@ -348,7 +392,7 @@
   function itemCard(m, have) {
     const isNew = (m.gh?.estrelas || 0) < (CAT?.limiteEstrelas || 500)
     const btn = have.has(m.id) ? `<span class="got">${ico('check')}${t('got')}</span>` : `<button class="btn sm" data-act="install" data-ids="${esc(m.id)}">${t('a.install')}</button>`
-    return `<article class="item" data-act="item" data-id="${esc(m.id)}"><h3>${esc(tx(m, 'name'))}${m.official ? `<span class="tag official">${t('official')}</span>` : ''}${isNew ? `<span class="tag">${t('new')}</span>` : ''}</h3><div style="display:flex;gap:10px;align-items:center"><span class="kind" style="--c:${kc(m.kind)}"><i></i>${esc(lab('tipos', m.kind))}</span>${stars(m)}</div><p><b style="color:var(--ink);font-weight:600">${esc(tx(m, 'sub'))}.</b> ${esc(tx(m, 'what'))}</p><div class="foot">${vdHTML(m)}${btn}</div></article>`
+    return `<article class="item" data-act="item" data-id="${esc(m.id)}"><h3>${esc(tx(m, 'name'))}${m.official ? `<span class="tag official">${t('official')}</span>` : ''}${isNew ? `<span class="tag">${t('new')}</span>` : ''}</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="kind" style="--c:${kc(m.kind)}"><i></i>${esc(lab('tipos', m.kind))}</span>${stars(m)}${segBadge(m)}</div><p><b style="color:var(--ink);font-weight:600">${esc(tx(m, 'sub'))}.</b> ${esc(tx(m, 'what'))}</p><div class="foot">${vdHTML(m)}${btn}</div></article>`
   }
 
   // ---------- Packs ----------
@@ -368,7 +412,7 @@
       const miss = mods.filter((id) => !have.has(id))
       const pct = Math.round((got.length / Math.max(1, mods.length)) * 100)
       const btn = miss.length ? `<button class="btn sm pri" data-act="install" data-ids="${esc(miss.join(','))}">${got.length ? t('a.completeN', miss.length) : t('a.installPack')}</button>` : `<span class="got">${ico('check')}${t('pack.done')}</span>`
-      return `<article class="pack"><div style="display:flex;gap:8px;align-items:center"><span class="tag">${esc(lab('temas', p.tema))}</span></div><h3>${esc(ptx(p, 'name'))}</h3>${p.pitch ? `<p class="pitch">${esc(ptx(p, 'pitch'))}</p>` : ''}<p class="goal">${esc(ptx(p, 'goal'))}</p><div class="minis">${mods.map((id) => `<span class="${have.has(id) ? 'have' : ''}" data-act="item" data-id="${esc(id)}">${have.has(id) ? ico('check') : ''}${esc(tx(BY[id], 'name'))}</span>`).join('')}</div><div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="foot"><span class="muted" style="font-size:12.5px">${t('pack.progress', got.length, mods.length)}</span>${btn}</div></article>`
+      return `<article class="pack"><div style="display:flex;gap:8px;align-items:center"><span class="tag">${esc(lab('temas', p.tema))}</span></div><h3>${esc(ptx(p, 'name'))}</h3>${p.pitch ? `<p class="pitch">${esc(ptx(p, 'pitch'))}</p>` : ''}<p class="goal">${esc(ptx(p, 'goal'))}</p>${mods.some((id) => segNivel(BY[id]) === 'risco') ? `<p class="vd no" style="margin:0"><i></i>${t('seg.packRisk')}</p>` : ''}<div class="minis">${mods.map((id) => `<span class="${have.has(id) ? 'have' : ''}" data-act="item" data-id="${esc(id)}">${have.has(id) ? ico('check') : ''}${esc(tx(BY[id], 'name'))}</span>`).join('')}</div><div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="foot"><span class="muted" style="font-size:12.5px">${t('pack.progress', got.length, mods.length)}</span>${btn}</div></article>`
     })
     if (st.feed.pro?.proUrl) cards.push(`<article class="pack pro"><span class="tag">Pro</span><h3>${esc(st.feed.pro.nome || 'Specialist Agent Pro')}</h3><p class="pitch">${t('pro.pitch')}</p><p class="goal">${t('pro.goal')}</p><div class="foot">${st.feed.pro.proPreco ? `<span class="muted">${esc(st.feed.pro.proPreco)}</span>` : ''}${linkA(st.feed.pro.proUrl, t('pro.btn'), 'btn sm pri')}</div></article>`)
     return chips + `<div class="packs">${cards.join('')}</div>`
@@ -458,6 +502,19 @@
   }
 
   // ---------- Meu PC ----------
+  // Ferramenta do computador com o "?": abre a explicação de para que ela serve e quantos itens do catálogo usam.
+  const preInfo = (id) => (EN() && CAT?.en?.prerequisitosInfo?.[id]) || CAT?.prerequisitosInfo?.[id] || ''
+  function preCell(id, ok) {
+    const name = lab('prerequisitos', id)
+    const info = preInfo(id)
+    const open = st.preHelp.has(id)
+    const users = (CAT?.itens || []).filter((m) => (m.need || []).includes(id)).length
+    const state = ok === true ? 'y' : ok === false ? 'n' : 'u'
+    const stateTx = t('pre.' + state)
+    const q = info ? `<button class="qm" data-act="pre-help" data-v="${esc(id)}" aria-expanded="${open}" aria-controls="pre-${esc(id)}" title="${esc(t('pre.what', name))}" aria-label="${esc(t('pre.what', name))}">?</button>` : ''
+    const body = info && open ? `<p id="pre-${esc(id)}">${esc(info)}${users ? ` <span class="faint">${t('pre.users', users)}</span>` : ''}</p>` : ''
+    return `<div class="pre-i${open ? ' open' : ''}"><div class="pre-h"><span class="${state}" title="${esc(stateTx)}">${ico(ok === true ? 'check' : ok === false ? 'x' : 'info')}<span class="sr">${esc(stateTx)}</span></span><b>${esc(name)}</b>${q}</div>${body}</div>`
+  }
   function pcTop() {
     return `<h1>${t('nav.pc')}</h1><span class="sub">${t('pc.sub')}</span><div class="act"><button class="btn" data-act="hw-refresh">${ico('refresh')}${t('pc.refresh')}</button></div>`
   }
@@ -470,7 +527,7 @@
     const apps = (CAT?.itens || []).filter((m) => m.env.includes('app') && (m.req?.v || m.req?.r))
     const by = { ok: 0, slow: 0, no: 0, none: 0 }
     apps.forEach((m) => (by[verdict(m, h).k] = (by[verdict(m, h).k] || 0) + 1))
-    const pre = Object.entries(st.hw.prereqs || {}).map(([id, ok]) => `<div><span class="${ok === true ? 'y' : ok === false ? 'n' : 'u'}">${ico(ok === true ? 'check' : ok === false ? 'x' : 'info')}</span>${esc(lab('prerequisitos', id))}</div>`).join('')
+    const pre = Object.entries(st.hw.prereqs || {}).map(([id, ok]) => preCell(id, ok)).join('')
     const aff = st.feed.afiliados || {}
     const cloud = aff.nuvem?.url ? `<div class="aff"><small>${esc((EN() && aff.avisoEn) || aff.aviso || t('ad.affiliate'))}</small><b>${t('pc.cloud', esc(aff.nuvem.nome || 'GPU'))}</b><span class="muted">${t('pc.cloudSub')}</span><div>${linkA(aff.nuvem.url, ico('ext') + t('pc.cloudBtn', esc(aff.nuvem.nome || '')))}</div></div>` : ''
     return `<div class="hw"><div class="tile"><small>${t('pc.os')}</small><b>${esc(OS[h.os] || h.os || '—')}</b><span>${esc(st.version ? 'Specialist Agent ' + st.version : '')}</span></div><div class="tile"><small>${t('pc.ram')}</small><b>${h.ram != null ? h.ram + ' GB' : '—'}</b></div><div class="tile"><small>${t('pc.gpu')}</small><b style="font-size:14px">${esc(gpu)}</b><span>${esc(h.source ? t('pc.source', h.source) : '')}</span></div><div class="tile"><small>${t('pc.vram')}</small><b>${esc(vram)}</b>${h.approx ? `<span>${t('pc.approx')}</span>` : ''}</div></div>
@@ -560,6 +617,7 @@
       parts.push(`<div><h4>${t('d.about')}</h4><p><b>${esc(tx(m, 'sub'))}.</b> ${esc(tx(m, 'what'))}</p></div>`)
       const g = m.gh || {}
       parts.push(`<div class="facts"><div><small>${t('d.stars')}</small><b>${fmtNum(g.estrelas)}</b></div><div><small>${t('d.contrib')}</small><b>${fmtNum(g.contribuidores)}</b></div><div><small>${t('d.license')}</small><b>${esc(g.licenca || '—')}</b></div><div><small>${t('d.push')}</small><b>${esc(g.push ? rel(g.push) : '—')}</b></div><div><small>${t('d.level')}</small><b>${esc(level(m.lvl))}</b></div><div><small>${t('d.where2')}</small><b style="font-size:12px">${esc(m.env.map((x) => CAT.ambientes[x] ? (EN() && CAT.en?.ambientes?.[x]?.curto) || CAT.ambientes[x].curto : x).join(', '))}</b></div></div>`)
+      parts.push(segSection(m))
       const v = verdict(m, pc())
       if (v.k !== 'addon') parts.push(`<div><h4>${t('d.pc')}</h4><span class="vd ${v.k}"><i></i>${esc(v.t)}</span></div>`)
       const aff = st.feed.afiliados || {}
@@ -603,7 +661,7 @@
         const extra = i.status === 'skip' ? `<small>${esc(i.reason || t('plan.skip'))}</small>` : i.status === 'manual' ? `<small>${t('plan.manual')}</small>` : i.why ? `<small>${t('plan.why', esc(tx(BY[i.why], 'name')))}</small>` : ''
         return `<div>${icon}<b>${esc(tx(m, 'name') || i.name)}</b>${extra}</div>`
       }).join('')
-      const pre = p.prereqs.length ? `<div><h4 style="margin:0 0 6px;font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em">${t('plan.prereqs')}</h4><div class="chips">${p.prereqs.map((x) => `<span class="chip" style="cursor:default">${x.found === true ? ico('check') : x.found === false ? ico('x') : ico('info')}${esc(lab('prerequisitos', x.id))}${x.found === false ? ' · ' + t('plan.willInstall') : ''}</span>`).join('')}</div></div>` : ''
+      const pre = p.prereqs.length ? `<div><h4 style="margin:0 0 6px;font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em">${t('plan.prereqs')}</h4><div class="chips">${p.prereqs.map((x) => `<span class="chip" style="cursor:default" title="${esc(preInfo(x.id))}">${x.found === true ? ico('check') : x.found === false ? ico('x') : ico('info')}${esc(lab('prerequisitos', x.id))}${x.found === false ? ' · ' + t('plan.willInstall') : ''}</span>`).join('')}</div></div>` : ''
       const warns = planWarnings(p)
       const cmds = p.steps.filter((s) => s.k !== 'mkdir').map((s) => (s.k === 'header' ? '\n# ' + s.label : (s.k === 'note' ? 'i ' : s.k === 'open' ? '→ ' : s.k === 'copy' ? '(terminal) $ ' : '$ ') + stepText(s))).join('\n').trim()
       return `<div class="modal" data-act="modal-bg"><div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="plan-h"><div class="modal-h"><h2 id="plan-h">${t('plan.title', active.length)}</h2><p>${md.from === 'site' ? t('plan.fromSite') : md.from === 'link' ? t('plan.fromLink') : t('plan.sub', esc(p.base))}</p></div><div class="modal-b"><div class="plan-items">${items}</div>${pre}${warns.length ? `<div class="warns">${warns.map((w) => `<div>${ico('alert')}<span>${esc(w)}</span></div>`).join('')}</div>` : ''}<details class="cmds"><summary>${t('plan.cmds', p.steps.filter((s) => ['exec', 'shell', 'copy'].includes(s.k)).length)}</summary><pre>${esc(cmds)}</pre></details></div><div class="modal-f"><span class="legal">${t('plan.legal')}</span><button class="btn" data-act="modal-close">${t('a.cancel')}</button><button class="btn pri" data-act="plan-go" ${active.length ? '' : 'disabled'}>${t('a.installN', active.length)}</button></div></div></div>`
@@ -628,7 +686,7 @@
     const active = document.activeElement
     const focusId = active && active.id ? active.id : null
     const sel = active && 'selectionStart' in active ? [active.selectionStart, active.selectionEnd] : null
-    $('#side').innerHTML = sideHTML()
+    paintSide()
     const [top, body] = VIEWS[st.view]
     $('#top').innerHTML = top()
     const v = $('#view')
@@ -722,6 +780,10 @@
         break
       case 'p-tema':
         st.p.tema = el.dataset.v
+        break
+      case 'pre-help':
+        if (st.preHelp.has(el.dataset.v)) st.preHelp.delete(el.dataset.v)
+        else st.preHelp.add(el.dataset.v)
         break
       case 'u-days':
         st.usageDays = Number(el.dataset.v)

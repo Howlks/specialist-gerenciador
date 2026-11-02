@@ -18,6 +18,7 @@ function general(version) {
   row('instalar <alvos>', 'Instala projetos, combos ou um código SA-', 'install')
   row('pc', 'Mostra o que roda bem no seu computador', 'doctor')
   row('pro', `${BRAND} Pro, pacotes premium para o Brasil`)
+  row('mcp', 'Conector para o Claude buscar no catálogo e pedir instalações', 'conector')
   row('ajuda [comando]', 'Mostra esta ajuda', 'help')
   row('versao', 'Mostra a versão', '--version')
   say()
@@ -92,6 +93,14 @@ const TOPICS = {
     say('  ' + c.bold('Exemplos'))
     say(`    ${CLI} pro`)
     say(`    ${CLI} pro instalar`)
+  },
+  mcp() {
+    say(`  ${c.bold(`${CLI} mcp`)}  ${c.dim('conector')}`)
+    say('  Liga o Specialist Agent ao Claude Code (ou a outro agente) como conector MCP. O Claude busca no catálogo,')
+    say('  vê os packs, confere o seu PC e monta o plano. Instalar mesmo só com a sua confirmação no app.')
+    say()
+    say('  ' + c.bold('Para ligar no Claude Code'))
+    say(`    claude mcp add --scope user specialist-agent -- npx -y ${CLI} mcp`)
   },
   ajuda() {
     general('')

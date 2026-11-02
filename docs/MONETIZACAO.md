@@ -102,11 +102,21 @@ O app desktop lê o arquivo `site/app.json`, que o build gera a partir deste mes
 
 Para o texto do patrocínio em inglês, use o campo `textoEn` no patrocínio. O aviso de afiliado em inglês fica em `en.avisoAfiliado`.
 
-## 8. Anúncios éticos (mais para frente)
+## 8. Cursos
+
+A aba Cursos vende os cursos da casa (veja [CURSOS.md](CURSOS.md)). Para cobrar, use a Hotmart ou a Kiwify: elas cuidam do pagamento por Pix e cartão e do reembolso em 7 dias, e se ligam a emissores de nota fiscal (a nota de cada venda continua sendo sua, fale com o contador). As duas têm programa de afiliados pronto, então dá para pagar comissão a quem divulgar o curso sem montar nada.
+
+## 9. Ideias para depois (inspiradas no Agensi)
+
+- **Afiliados do Pro e dos cursos:** comissão de 20% a 30% para quem indicar, pela própria Hotmart ou Kiwify. O Agensi paga 20% por 6 meses.
+- **Loja de criadores:** criadores brasileiros vendendo skills e packs próprios dentro do Specialist Agent, com 80% para o criador (o Agensi fica com 30%). Só depois de ter CNPJ, contrato de criador, nota fiscal e política de reembolso. Tudo o que for vendido passa pela verificação de segurança antes de entrar.
+- **Pedidos de pack:** a pessoa pede um pack que ainda não existe e a comunidade monta. Hoje dá para fazer pelas issues do GitHub.
+
+## 10. Anúncios éticos (mais para frente)
 
 O EthicalAds só aceita sites com 50 mil visualizações por mês. A média que eles citam é de US$ 2,50 por mil visualizações com público dos EUA e da Europa. Público brasileiro tende a pagar menos.
 
-## 9. Lista antes de divulgar
+## 11. Lista antes de divulgar
 
 - [ ] `responsavel`, `apoio` e `afiliados` preenchidos no config
 - [ ] `npm run build` e `npm run dev` conferidos

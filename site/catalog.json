@@ -64,13 +64,23 @@
   "docker": "Docker Desktop",
   "claude": "Claude Code"
  },
+ "prerequisitosInfo": {
+  "git": "Baixa e atualiza projetos do GitHub. O instalador usa para trazer skills, mods e programas direto do repositório original.",
+  "uv": "Instala programas feitos em Python, cada um no seu canto, sem bagunçar o resto do computador.",
+  "node": "Roda programas feitos em JavaScript. Muitos conectores MCP e skills usam, e o comando npx vem junto com ele.",
+  "ffmpeg": "Converte, corta e junta vídeo e áudio. Os apps de dublagem, legendas e cortes precisam dele.",
+  "espeak": "Lê texto e transforma em sons da fala, para alguns programas de voz pronunciarem as palavras certo.",
+  "docker": "Roda programas dentro de um contêiner, uma caixa isolada com tudo o que eles precisam, sem mexer no resto do sistema.",
+  "claude": "O assistente de programação da Anthropic que roda no terminal. Plugins, mods, skills e conectores MCP funcionam dentro dele."
+ },
  "temas": {
   "terminal": "Terminal e mods",
   "jogos": "Jogos",
   "design": "Design, sites e apps",
   "midia": "Vídeo, voz e imagem",
   "dev": "Programação",
-  "local": "IA no PC e automação"
+  "local": "IA no PC e automação",
+  "reversa": "Engenharia reversa"
  },
  "en": {
   "categorias": {
@@ -139,12 +149,22 @@
    "design": "Design, websites & apps",
    "midia": "Video, voice & images",
    "dev": "Coding",
-   "local": "Local AI & automation"
+   "local": "Local AI & automation",
+   "reversa": "Reverse engineering"
   },
   "niveis": {
    "Fácil": "Easy",
    "Médio": "Medium",
    "Avançado": "Advanced"
+  },
+  "prerequisitosInfo": {
+   "git": "Downloads and updates projects from GitHub. The installer uses it to fetch skills, mods and programs straight from the original repository.",
+   "uv": "Installs programs written in Python, each in its own space, without messing up the rest of your computer.",
+   "node": "Runs programs written in JavaScript. Many MCP connectors and skills use it, and the npx command comes with it.",
+   "ffmpeg": "Converts, cuts and joins video and audio. Dubbing, subtitle and clipping apps need it.",
+   "espeak": "Reads text and turns it into speech sounds, so some voice programs pronounce words correctly.",
+   "docker": "Runs programs inside a container, an isolated box with everything they need, without touching the rest of your system.",
+   "claude": "Anthropic's coding assistant that runs in the terminal. Plugins, mods, skills and MCP connectors work inside it."
   }
  },
  "itens": [
@@ -198,6 +218,52 @@
     "push": "2026-11-01",
     "criado": "2025-11-20",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "plugins/claude-security/hooks/hooks.json"
+     }
+    ],
+    "commit": "a7ba5b93db0c"
    }
   },
   {
@@ -253,6 +319,51 @@
     "push": "2026-10-28",
     "criado": "2025-09-22",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "sem-licenca",
+      "nivel": "info"
+     }
+    ],
+    "commit": "ca45fc496a34"
    }
   },
   {
@@ -304,6 +415,46 @@
     "push": "2026-11-01",
     "criado": "2025-11-30",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "3a13158ff1f3"
    }
   },
   {
@@ -355,6 +506,46 @@
     "push": "2026-10-28",
     "criado": "2026-03-16",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "a81dbca07f22"
    }
   },
   {
@@ -404,6 +595,46 @@
     "push": "2026-11-01",
     "criado": "2026-10-27",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "226cda6b6cd1"
    }
   },
   {
@@ -411,7 +642,7 @@
    "name": "Remotion",
    "repo": "remotion-dev/skills",
    "kind": "skill",
-   "official": 0,
+   "official": 1,
    "cats": [
     "video",
     "anim",
@@ -457,6 +688,51 @@
     "push": "2026-10-26",
     "criado": "2026-01-19",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "sem-licenca",
+      "nivel": "info"
+     }
+    ],
+    "commit": "30d4553ecd46"
    }
   },
   {
@@ -513,6 +789,46 @@
     "push": "2026-10-09",
     "criado": "2026-09-29",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "e627941543d9"
    }
   },
   {
@@ -568,6 +884,52 @@
     "push": "2026-10-26",
     "criado": "2026-02-15",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "plugin/hooks/hooks.json"
+     }
+    ],
+    "commit": "5bfe534ed114"
    }
   },
   {
@@ -619,6 +981,51 @@
     "push": "2026-06-02",
     "criado": "2026-06-02",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "novo",
+      "nivel": "atencao"
+     }
+    ],
+    "commit": "d12026c34452"
    }
   },
   {
@@ -667,6 +1074,52 @@
     "push": "2026-10-30",
     "criado": "2025-07-24",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "plugins/protect-mcp/hooks/hooks.json"
+     }
+    ],
+    "commit": "7e2fb559cf4b"
    }
   },
   {
@@ -713,6 +1166,45 @@
     "push": "2026-11-01",
     "criado": "2025-07-04",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -756,6 +1248,45 @@
     "push": "2026-11-01",
     "criado": "2025-04-11",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -803,6 +1334,45 @@
     "push": "2026-11-01",
     "criado": "2026-04-28",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -855,6 +1425,50 @@
     "push": "2026-11-01",
     "criado": "2026-04-09",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "script-internet",
+      "nivel": "info"
+     }
+    ]
    }
   },
   {
@@ -905,6 +1519,45 @@
     "push": "2026-10-07",
     "criado": "2026-01-25",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -957,6 +1610,45 @@
     "push": "2026-07-21",
     "criado": "2025-04-23",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1009,6 +1701,45 @@
     "push": "2026-10-31",
     "criado": "2024-01-14",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1064,6 +1795,50 @@
     "push": "2025-08-06",
     "criado": "2025-01-10",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": false
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "parado",
+      "nivel": "atencao"
+     }
+    ]
    }
   },
   {
@@ -1116,6 +1891,45 @@
     "push": "2026-10-08",
     "criado": "2025-09-16",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1169,6 +1983,45 @@
     "push": "2026-10-26",
     "criado": "2026-03-31",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1225,6 +2078,45 @@
     "push": "2026-03-09",
     "criado": "2019-05-26",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1284,6 +2176,45 @@
     "push": "2026-07-13",
     "criado": "2024-07-29",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1340,6 +2271,54 @@
     "push": "2025-07-08",
     "criado": "2024-09-14",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": false
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "parado",
+      "nivel": "atencao"
+     },
+     {
+      "id": "novo",
+      "nivel": "atencao"
+     }
+    ]
    }
   },
   {
@@ -1397,6 +2376,50 @@
     "push": "2026-10-20",
     "criado": "2026-01-05",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "novo",
+      "nivel": "atencao"
+     }
+    ]
    }
   },
   {
@@ -1451,6 +2474,45 @@
     "push": "2026-04-21",
     "criado": "2024-12-24",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1505,6 +2567,50 @@
     "push": "2025-09-26",
     "criado": "2024-03-26",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": false
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "parado",
+      "nivel": "atencao"
+     }
+    ]
    }
   },
   {
@@ -1560,6 +2666,45 @@
     "push": "2026-09-21",
     "criado": "2025-07-28",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1617,6 +2762,45 @@
     "push": "2026-10-18",
     "criado": "2026-01-03",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1674,6 +2858,45 @@
     "push": "2026-11-01",
     "criado": "2023-01-17",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1727,6 +2950,45 @@
     "push": "2025-12-01",
     "criado": "2023-08-09",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1784,6 +3046,45 @@
     "push": "2026-10-11",
     "criado": "2025-09-04",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1837,6 +3138,45 @@
     "push": "2026-11-01",
     "criado": "2025-01-23",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -1886,6 +3226,46 @@
     "push": "2026-09-28",
     "criado": "2026-06-14",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "8286774b22a2"
    }
   },
   {
@@ -1934,6 +3314,55 @@
     "push": "2026-03-04",
     "criado": "2026-03-04",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": false
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "sem-licenca",
+      "nivel": "atencao"
+     },
+     {
+      "id": "novo",
+      "nivel": "atencao"
+     }
+    ],
+    "commit": "3f38c3f6cce3"
    }
   },
   {
@@ -1985,6 +3414,56 @@
     "push": "2026-10-12",
     "criado": "2026-10-04",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "novo",
+      "nivel": "atencao"
+     },
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "plugins/savvy-progress/hooks/hooks.json"
+     }
+    ],
+    "commit": "c871c153ead5"
    }
   },
   {
@@ -2036,6 +3515,56 @@
     "push": "2026-11-01",
     "criado": "2026-10-02",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "novo",
+      "nivel": "atencao"
+     },
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "hooks/hooks.json"
+     }
+    ],
+    "commit": "cf0d39f3785d"
    }
   },
   {
@@ -2086,6 +3615,56 @@
     "push": "2026-11-01",
     "criado": "2025-02-22",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "sem-licenca",
+      "nivel": "info"
+     },
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "mods/agents-md/hooks/hooks.json"
+     }
+    ],
+    "commit": "80c6959d28c4"
    }
   },
   {
@@ -2137,6 +3716,56 @@
     "push": "2026-11-01",
     "criado": "2026-10-02",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "novo",
+      "nivel": "atencao"
+     },
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "hooks/hooks.json"
+     }
+    ],
+    "commit": "0b85c0507b99"
    }
   },
   {
@@ -2188,6 +3817,56 @@
     "push": "2026-10-22",
     "criado": "2026-09-18",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "novo",
+      "nivel": "atencao"
+     },
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "hooks/hooks.json"
+     }
+    ],
+    "commit": "e4940afcc62c"
    }
   },
   {
@@ -2245,6 +3924,52 @@
     "push": "2026-10-14",
     "criado": "2026-09-25",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": false
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "claude-code/mods/blast-radius/hooks/hooks.json"
+     }
+    ],
+    "commit": "569c5283d9a0"
    }
   },
   {
@@ -2296,6 +4021,52 @@
     "push": "2026-10-03",
     "criado": "2026-01-03",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "hooks/hooks.json"
+     }
+    ],
+    "commit": "b6c42326903a"
    }
   },
   {
@@ -2348,6 +4119,61 @@
     "push": "2026-11-01",
     "criado": "2026-07-06",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "script-internet",
+      "nivel": "info"
+     },
+     {
+      "id": "telemetria",
+      "nivel": "info",
+      "arquivo": "browser/src/telemetry.ts"
+     },
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "claude-code-plugin/hooks/hooks.json"
+     }
+    ],
+    "commit": "d6f7c6272045"
    }
   },
   {
@@ -2400,6 +4226,54 @@
     "push": "2026-11-01",
     "criado": "2025-02-22",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "script-internet",
+      "nivel": "info"
+     },
+     {
+      "id": "sem-licenca",
+      "nivel": "info"
+     }
+    ]
    }
   },
   {
@@ -2447,6 +4321,52 @@
     "push": "2026-10-29",
     "criado": "2025-10-09",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "hooks/hooks.json"
+     }
+    ],
+    "commit": "2ce8aa15d05b"
    }
   },
   {
@@ -2498,6 +4418,67 @@
     "push": "2026-11-01",
     "criado": "2025-08-31",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": false
+     }
+    ],
+    "achados": [
+     {
+      "id": "credenciais",
+      "nivel": "atencao",
+      "arquivo": "docker/claude-mem/run.sh"
+     },
+     {
+      "id": "telemetria",
+      "nivel": "info",
+      "arquivo": "src/services/telemetry/common.ts"
+     },
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "claude-mem-cursor/hooks/hooks.json"
+     }
+    ],
+    "commit": "c239a048a8a0",
+    "revisado": {
+     "nivel": "atencao",
+     "nota": "No modo Docker, o script lê o login do Claude Code guardado no chaveiro do Mac para usar dentro do contêiner. O uso normal, como plugin, não faz isso.",
+     "notaEn": "In Docker mode, the script reads the Claude Code login stored in the Mac keychain to use it inside the container. Normal use as a plugin does not do this."
+    }
    }
   },
   {
@@ -2551,6 +4532,45 @@
     "push": "2026-10-30",
     "criado": "2025-08-21",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -2601,6 +4621,46 @@
     "push": "2026-11-01",
     "criado": "2025-03-26",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "7836c5839183"
    }
   },
   {
@@ -2654,6 +4714,46 @@
     "push": "2026-11-01",
     "criado": "2025-09-11",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "8d009e854f8a"
    }
   },
   {
@@ -2704,6 +4804,46 @@
     "push": "2026-10-31",
     "criado": "2025-03-21",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "ec572ee83540"
    }
   },
   {
@@ -2754,6 +4894,46 @@
     "push": "2026-11-01",
     "criado": "2026-01-02",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "cd5b9bc5d008"
    }
   },
   {
@@ -2800,6 +4980,45 @@
     "push": "2026-10-31",
     "criado": "2025-08-08",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -2846,6 +5065,45 @@
     "push": "2026-11-01",
     "criado": "2025-05-29",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -2894,6 +5152,46 @@
     "push": "2026-11-01",
     "criado": "2025-04-13",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "bd70c643a7ec"
    }
   },
   {
@@ -2942,6 +5240,52 @@
     "push": "2026-11-01",
     "criado": "2026-01-09",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "hooks/hooks.json"
+     }
+    ],
+    "commit": "b3c485e1052b"
    }
   },
   {
@@ -2991,6 +5335,45 @@
     "push": "2026-10-10",
     "criado": "2025-02-25",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -3041,6 +5424,46 @@
     "push": "2026-04-28",
     "criado": "2025-03-04",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "c0c98d367c55"
    }
   },
   {
@@ -3095,6 +5518,45 @@
     "push": "2026-09-27",
     "criado": "2025-06-22",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -3143,6 +5605,45 @@
     "push": "2026-10-31",
     "criado": "2025-06-25",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -3196,6 +5697,45 @@
     "push": "2026-08-20",
     "criado": "2025-03-09",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -3249,6 +5789,45 @@
     "push": "2026-11-01",
     "criado": "2026-01-09",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -3297,6 +5876,46 @@
     "push": "2026-10-30",
     "criado": "2025-07-30",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "f2e2ea7e0202"
    }
   },
   {
@@ -3349,6 +5968,46 @@
     "push": "2026-09-09",
     "criado": "2025-02-19",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "6b5299e8a83c"
    }
   },
   {
@@ -3400,6 +6059,46 @@
     "push": "2026-10-31",
     "criado": "2024-12-20",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "ed5084d19575"
    }
   },
   {
@@ -3450,6 +6149,52 @@
     "push": "2026-11-01",
     "criado": "2025-06-02",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": ".claude-plugin/hooks/hooks.json"
+     }
+    ],
+    "commit": "5f3dacc54b72"
    }
   },
   {
@@ -3496,6 +6241,45 @@
     "push": "2026-10-30",
     "criado": "2026-01-14",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -3543,6 +6327,46 @@
     "push": "2026-10-19",
     "criado": "2026-02-12",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "05ad7c8a5b8a"
    }
   },
   {
@@ -3593,6 +6417,52 @@
     "push": "2026-11-01",
     "criado": "2026-09-30",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "hooks/hooks.json"
+     }
+    ],
+    "commit": "9811709d9509"
    }
   },
   {
@@ -3642,6 +6512,46 @@
     "push": "2026-10-28",
     "criado": "2026-06-24",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "19d93f97c9c1"
    }
   },
   {
@@ -3692,6 +6602,45 @@
     "push": "2026-10-26",
     "criado": "2026-02-08",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -3741,6 +6690,45 @@
     "push": "2026-11-01",
     "criado": "2026-03-18",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -3790,6 +6778,45 @@
     "push": "2026-10-16",
     "criado": "2026-01-22",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -3836,6 +6863,50 @@
     "push": "2026-10-16",
     "criado": "2026-03-17",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "novo",
+      "nivel": "atencao"
+     }
+    ]
    }
   },
   {
@@ -3887,6 +6958,45 @@
     "push": "2026-08-26",
     "criado": "2023-07-16",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -3950,6 +7060,50 @@
     "push": "2026-10-31",
     "criado": "2023-06-26",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "script-internet",
+      "nivel": "info"
+     }
+    ]
    }
   },
   {
@@ -3997,6 +7151,45 @@
     "push": "2026-11-01",
     "criado": "2023-10-06",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4051,6 +7244,45 @@
     "push": "2026-10-30",
     "criado": "2023-06-04",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4108,6 +7340,50 @@
     "push": "2026-11-01",
     "criado": "2023-03-10",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "script-internet",
+      "nivel": "info"
+     }
+    ]
    }
   },
   {
@@ -4161,6 +7437,45 @@
     "push": "2026-11-01",
     "criado": "2019-06-22",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4212,6 +7527,45 @@
     "push": "2026-11-01",
     "criado": "2023-04-12",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4257,6 +7611,45 @@
     "push": "2026-11-01",
     "criado": "2024-03-13",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4310,6 +7703,45 @@
     "push": "2026-10-29",
     "criado": "2020-10-26",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4363,6 +7795,45 @@
     "push": "2026-08-31",
     "criado": "2022-09-16",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4421,6 +7892,45 @@
     "push": "2026-11-01",
     "criado": "2022-09-24",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4467,6 +7977,45 @@
     "push": "2026-10-21",
     "criado": "2020-08-10",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4528,6 +8077,45 @@
     "push": "2026-10-05",
     "criado": "2022-07-30",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4585,6 +8173,45 @@
     "push": "2026-10-21",
     "criado": "2023-06-13",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4634,6 +8261,45 @@
     "push": "2026-11-01",
     "criado": "2022-08-17",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4688,6 +8354,50 @@
     "push": "2025-10-16",
     "criado": "2025-04-12",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": false
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "parado",
+      "nivel": "atencao"
+     }
+    ]
    }
   },
   {
@@ -4741,6 +8451,45 @@
     "push": "2026-10-19",
     "criado": "2026-03-04",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4795,6 +8544,50 @@
     "push": "2026-06-01",
     "criado": "2024-07-03",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "nao-comercial",
+      "nivel": "info"
+     }
+    ]
    }
   },
   {
@@ -4843,6 +8636,45 @@
     "push": "2026-10-31",
     "criado": "2024-03-11",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4896,6 +8728,45 @@
     "push": "2026-09-30",
     "criado": "2024-08-09",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -4947,6 +8818,45 @@
     "push": "2026-11-01",
     "criado": "2023-10-02",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -5000,6 +8910,45 @@
     "push": "2026-10-06",
     "criado": "2020-07-20",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -5053,6 +9002,45 @@
     "push": "2026-10-28",
     "criado": "2023-08-07",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -5106,6 +9094,45 @@
     "push": "2026-10-29",
     "criado": "2023-10-10",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -5161,6 +9188,50 @@
     "push": "2026-10-23",
     "criado": "2024-10-08",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "nao-comercial",
+      "nivel": "info"
+     }
+    ]
    }
   },
   {
@@ -5212,6 +9283,52 @@
     "push": "2026-11-01",
     "criado": "2025-11-16",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "cursor-plugin/hooks/hooks.json"
+     }
+    ],
+    "commit": "e89e3ada3e87"
    }
   },
   {
@@ -5260,6 +9377,52 @@
     "push": "2026-11-01",
     "criado": "2026-04-04",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": ".claude-plugin/plugin.json"
+     }
+    ],
+    "commit": "9b68f7ed12b0"
    }
   },
   {
@@ -5306,6 +9469,45 @@
     "push": "2026-11-01",
     "criado": "2025-08-04",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -5356,6 +9558,45 @@
     "push": "2026-11-01",
     "criado": "2026-04-03",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -5405,6 +9646,46 @@
     "push": "2026-10-30",
     "criado": "2026-01-18",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "b38be6a7f635"
    }
   },
   {
@@ -5454,6 +9735,46 @@
     "push": "2026-11-01",
     "criado": "2026-02-15",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "301b02b12bff"
    }
   },
   {
@@ -5504,6 +9825,46 @@
     "push": "2026-10-30",
     "criado": "2026-08-06",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "759ad5fe88dd"
    }
   },
   {
@@ -5554,6 +9915,52 @@
     "push": "2026-10-27",
     "criado": "2026-06-08",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "hooks/hooks.json"
+     }
+    ],
+    "commit": "0e27bde2b55c"
    }
   },
   {
@@ -5606,6 +10013,46 @@
     "push": "2026-11-01",
     "criado": "2025-11-30",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "a9e5bd3fa00b"
    }
   },
   {
@@ -5658,6 +10105,45 @@
     "push": "2026-10-29",
     "criado": "2023-08-28",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -5704,6 +10190,50 @@
     "push": "2026-10-31",
     "criado": "2017-11-30",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "script-internet",
+      "nivel": "info"
+     }
+    ]
    }
   },
   {
@@ -5753,6 +10283,46 @@
     "push": "2026-10-30",
     "criado": "2025-03-18",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "e2fd09c71644"
    }
   },
   {
@@ -5799,6 +10369,45 @@
     "push": "2026-10-30",
     "criado": "2014-01-04",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -5851,6 +10460,46 @@
     "push": "2026-04-16",
     "criado": "2025-02-26",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "1209744fad78"
    }
   },
   {
@@ -5902,6 +10551,46 @@
     "push": "2026-11-01",
     "criado": "2026-04-12",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "a799acfa49cd"
    }
   },
   {
@@ -5949,6 +10638,45 @@
     "push": "2026-11-02",
     "criado": "2019-10-09",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -6002,6 +10730,46 @@
     "push": "2026-10-29",
     "criado": "2025-03-07",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "992233bb2589"
    }
   },
   {
@@ -6056,6 +10824,45 @@
     "push": "2026-11-01",
     "criado": "2026-03-17",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
    }
   },
   {
@@ -6118,6 +10925,46 @@
     "push": "2026-10-24",
     "criado": "2026-10-18",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": false
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "5dc63112ff44"
    }
   },
   {
@@ -6170,6 +11017,52 @@
     "push": "2026-10-22",
     "criado": "2026-09-08",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": ".claude-plugin/plugin.json"
+     }
+    ],
+    "commit": "a32a2a58e76b"
    }
   },
   {
@@ -6220,6 +11113,46 @@
     "push": "2026-08-21",
     "criado": "2013-04-12",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "02d8931b626d"
    }
   },
   {
@@ -6270,6 +11203,46 @@
     "push": "2026-10-28",
     "criado": "2026-07-15",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "3e7099e1b7fe"
    }
   },
   {
@@ -6321,6 +11294,2238 @@
     "push": "2026-11-01",
     "criado": "2025-03-28",
     "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "telemetria",
+      "nivel": "info",
+      "arquivo": "src/server.ts"
+     },
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": "plugin/hooks/hooks.json"
+     }
+    ],
+    "commit": "1851dfaca835"
+   }
+  },
+  {
+   "id": "ghidra",
+   "name": "Ghidra",
+   "repo": "NationalSecurityAgency/ghidra",
+   "kind": "app",
+   "official": 1,
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Decompilador grátis feito pela NSA",
+   "what": "Transforma programas, apps e firmwares em código legível para você entender como funcionam. Grátis e de código aberto. Com o GhidraMCP, o Claude lê e comenta esse código.",
+   "lvl": "Médio",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://github.com/NationalSecurityAgency/ghidra/releases/tag/Ghidra_12.1.4_build",
+    "mac": "https://github.com/NationalSecurityAgency/ghidra/releases/tag/Ghidra_12.1.4_build",
+    "msg": "Instale o JDK 21 (adoptium.net). Baixe o zip ghidra_12.1.4_PUBLIC, a versão que o GhidraMCP pede hoje, e descompacte numa pasta sua. Não precisa instalar."
+   },
+   "run": "Abra pelo ghidraRun (ghidraRun.bat no Windows), crie um projeto e importe o arquivo.",
+   "note": "Use só em software seu ou que você tem permissão para analisar, para segurança, estudo ou compatibilidade. Respeite licenças, termos de uso e a lei.",
+   "en": {
+    "sub": "Free decompiler made by the NSA",
+    "what": "Turns programs, apps and firmware into readable code so you can see how they work. Free and open source. With GhidraMCP, Claude reads and comments on that code.",
+    "msg": "Install JDK 21 (adoptium.net). Download the ghidra_12.1.4_PUBLIC zip, the version GhidraMCP currently requires, and unzip it into a folder of yours. No installer needed.",
+    "run": "Launch ghidraRun (ghidraRun.bat on Windows), create a project and import the file.",
+    "note": "Use it only on software you own or are allowed to analyze, for security research, study or interoperability. Respect licenses, terms of use and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 96807,
+    "contribuidores": 493,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-30",
+    "criado": "2019-03-01",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "ghidra-mcp",
+   "name": "GhidraMCP",
+   "repo": "LaurieWired/GhidraMCP",
+   "kind": "mcp",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "O Claude analisa programas dentro da Ghidra",
+   "what": "Liga o Claude Code à Ghidra: ele lê o código decompilado, lista funções, textos e importações, renomeia o que está sem nome e deixa comentários explicando o programa.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "git",
+    "uv",
+    "claude"
+   ],
+   "deps": [
+    "ghidra"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user ghidra -- uvx --python 3.12 --from git+https://github.com/LaurieWired/GhidraMCP ghidra-mcp --ghidra-server http://127.0.0.1:8080/"
+    ]
+   },
+   "run": "Baixe o zip do plugin em github.com/LaurieWired/GhidraMCP/releases. Na Ghidra, use File > Install Extensions, reinicie e ligue o GhidraMCPPlugin em File > Configure > Developer. Com o arquivo aberto, peça a análise ao Claude Code.",
+   "note": "O plugin só carrega na versão exata da Ghidra para a qual foi feito (hoje, a 12.1.4). Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "en": {
+    "sub": "Claude analyzes programs inside Ghidra",
+    "what": "Connects Claude Code to Ghidra: it reads the decompiled code, lists functions, strings and imports, renames unnamed items and leaves comments explaining the program.",
+    "run": "Download the plugin zip from github.com/LaurieWired/GhidraMCP/releases. In Ghidra, use File > Install Extensions, restart and enable GhidraMCPPlugin under File > Configure > Developer. With the file open, ask Claude Code for the analysis.",
+    "note": "The plugin only loads in the exact Ghidra version it was built for (currently 12.1.4). Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "gh": {
+    "estrelas": 11692,
+    "contribuidores": 12,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-10",
+    "criado": "2025-03-23",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "1e980252087b"
+   }
+  },
+  {
+   "id": "ida-mcp",
+   "name": "Hex-Rays IDA MCP",
+   "repo": "HexRaysSA/ida-mcp",
+   "kind": "mcp",
+   "official": 1,
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial da Hex-Rays: o Claude dentro do IDA",
+   "what": "O conector oficial do IDA, o decompilador profissional. O Claude abre o arquivo no IDA, com ou sem a janela, decompila, renomeia e comenta por scripts e salva no banco do IDA.",
+   "lvl": "Avançado",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "git",
+    "uv",
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add HexRaysSA/claude-marketplace",
+     "claude plugin install ida-mcp@HexRaysSA"
+    ]
+   },
+   "run": "Peça ao Claude Code: analise este arquivo no IDA. Para ele usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
+   "note": "Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "en": {
+    "sub": "Official from Hex-Rays: Claude inside IDA",
+    "what": "The official connector for IDA, the professional decompiler. Claude opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.",
+    "run": "Ask Claude Code: analyze this file in IDA. For it to use the IDA window you have open, also install the plugin: uvx ida-hcli plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
+    "note": "Requires IDA 9.4 or newer, a paid edition (Pro, Home, Classroom or OEM), with idalib and Python 3.11 or newer. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 1507,
+    "contribuidores": 5,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-28",
+    "criado": "2026-08-27",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [
+     {
+      "id": "hooks",
+      "nivel": "info",
+      "arquivo": ".claude-plugin/plugin.json"
+     }
+    ],
+    "commit": "391c2f0606a7"
+   }
+  },
+  {
+   "id": "imhex",
+   "name": "ImHex",
+   "repo": "WerWolv/ImHex",
+   "kind": "app",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Editor hexadecimal para ver arquivos por dentro",
+   "what": "Mostra os bytes de qualquer arquivo e decodifica formatos com padrões prontos, para entender arquivos de jogos, firmwares e dados sem documentação. Grátis e de código aberto.",
+   "lvl": "Fácil",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://imhex.download",
+    "mac": "https://imhex.download",
+    "msg": "Baixe a versão estável. No Windows, use o instalador. No Mac (macOS 15 ou mais novo), arraste para Aplicativos e libere o app em Ajustes > Privacidade e Segurança, porque ele não é assinado."
+   },
+   "run": "Abra o ImHex e arraste o arquivo para a janela.",
+   "note": "O conector MCP do ImHex (imhex --mcp) por enquanto só vem nas versões de teste (nightly). Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "detect": {
+    "paths": {
+     "mac": [
+      "/Applications/ImHex.app"
+     ]
+    }
+   },
+   "en": {
+    "sub": "Hex editor to look inside any file",
+    "what": "Shows the bytes of any file and decodes formats with ready-made patterns, to understand game files, firmware and undocumented data. Free and open source.",
+    "msg": "Download the stable release. On Windows, use the installer. On Mac (macOS 15 or newer), drag it to Applications and allow it under Settings > Privacy & Security, since it is not signed.",
+    "run": "Open ImHex and drag the file into the window.",
+    "note": "ImHex's MCP connector (imhex --mcp) only ships in the nightly test builds for now. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 55695,
+    "contribuidores": 208,
+    "apoio": true,
+    "licenca": "GPL-2.0",
+    "push": "2026-10-09",
+    "criado": "2020-11-10",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "detect-it-easy",
+   "name": "Detect It Easy",
+   "repo": "horsicq/Detect-It-Easy",
+   "kind": "app",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Descobre com o que um programa foi feito",
+   "what": "Identifica o tipo do arquivo, o compilador e se o programa está compactado ou protegido, o primeiro passo para saber como analisar um .exe ou app. Tem versão de terminal, o diec.",
+   "lvl": "Fácil",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://github.com/horsicq/DIE-engine/releases/latest",
+    "mac": "https://github.com/horsicq/DIE-engine/releases/latest",
+    "msg": "Baixe o pacote do seu sistema na versão mais nova. Baixe só por esse link: o site detectiteasy.com não é do projeto."
+   },
+   "run": "Abra o Detect It Easy e arraste o arquivo, ou peça ao Claude Code para rodar o diec nele.",
+   "note": "Use só em software seu ou que você tem permissão para analisar, para segurança, estudo ou compatibilidade. Respeite licenças, termos de uso e a lei.",
+   "en": {
+    "sub": "Finds out what a program was built with",
+    "what": "Identifies the file type, the compiler and whether the program is packed or protected, the first step to know how to analyze an .exe or app. Includes a terminal version, diec.",
+    "msg": "Download the package for your system from the latest release. Only download from this link: the detectiteasy.com site is not part of the project.",
+    "run": "Open Detect It Easy and drag the file in, or ask Claude Code to run diec on it.",
+    "note": "Use it only on software you own or are allowed to analyze, for security research, study or interoperability. Respect licenses, terms of use and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 11843,
+    "contribuidores": 72,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2014-06-01",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "capa",
+   "name": "capa",
+   "repo": "mandiant/capa",
+   "kind": "cli",
+   "official": 1,
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Da Mandiant: diz o que um programa consegue fazer",
+   "what": "Lê um .exe, .dll ou ELF e lista, em frases curtas, o que ele consegue fazer, como instalar serviços, se comunicar por HTTP ou criptografar dados. Ótimo antes de abrir a Ghidra.",
+   "lvl": "Médio",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://github.com/mandiant/capa/releases/latest",
+    "mac": "https://github.com/mandiant/capa/releases/latest",
+    "msg": "Baixe o zip do seu sistema e descompacte: o capa roda sem instalar. No Mac, na primeira vez, libere o programa em Ajustes > Privacidade e Segurança."
+   },
+   "run": "No terminal, na pasta do capa: capa arquivo.exe. Ou peça ao Claude Code para rodar e explicar o resultado.",
+   "note": "Use só em software seu ou que você tem permissão para analisar, para segurança, estudo ou compatibilidade. Respeite licenças, termos de uso e a lei.",
+   "en": {
+    "sub": "From Mandiant: tells you what a program can do",
+    "what": "Reads an .exe, .dll or ELF file and lists, in short phrases, what it can do, like installing services, talking over HTTP or encrypting data. Great before opening Ghidra.",
+    "msg": "Download the zip for your system and unzip it: capa runs without installing. On Mac, the first time, allow it under Settings > Privacy & Security.",
+    "run": "In the terminal, in the capa folder: capa file.exe. Or ask Claude Code to run it and explain the result.",
+    "note": "Use it only on software you own or are allowed to analyze, for security research, study or interoperability. Respect licenses, terms of use and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 6295,
+    "contribuidores": 111,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-11-01",
+    "criado": "2020-06-16",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "x64dbg",
+   "name": "x64dbg",
+   "repo": "x64dbg/x64dbg",
+   "kind": "app",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Depurador grátis para programas do Windows",
+   "what": "Executa um programa do Windows passo a passo, mostrando memória e registradores, para estudar como ele funciona e analisar malware. Grátis e de código aberto.",
+   "lvl": "Médio",
+   "req": {},
+   "os": {
+    "win": 1,
+    "mac": 0,
+    "linux": 0
+   },
+   "i": {
+    "t": "open",
+    "win": "https://github.com/x64dbg/x64dbg/releases",
+    "msg": "Baixe o snapshot mais novo e descompacte numa pasta sua. Abra o x96dbg.exe, que escolhe a versão de 32 ou 64 bits."
+   },
+   "run": "Abra o x96dbg.exe e carregue o programa.",
+   "note": "Rode programas desconhecidos só numa máquina virtual. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "en": {
+    "sub": "Free debugger for Windows programs",
+    "what": "Runs a Windows program step by step, showing memory and registers, to study how it works and analyze malware. Free and open source.",
+    "msg": "Download the latest snapshot and unzip it into a folder of yours. Open x96dbg.exe, which picks the 32- or 64-bit version.",
+    "run": "Open x96dbg.exe and load the program.",
+    "note": "Only run unknown programs inside a virtual machine. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 50142,
+    "contribuidores": 199,
+    "apoio": true,
+    "licenca": "NOASSERTION",
+    "push": "2026-10-28",
+    "criado": "2015-04-11",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "x64dbg-mcp",
+   "name": "x64dbg-MCP Server",
+   "repo": "duty1g/x64dbg-mcp-server",
+   "kind": "mcp",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "O Claude depura programas no x64dbg",
+   "what": "Plugin que deixa o Claude Code controlar o x64dbg: põe pontos de parada, executa passo a passo, lê memória e registradores e explica o que o programa faz enquanto roda.",
+   "lvl": "Avançado",
+   "req": {},
+   "ctx": 3,
+   "need": [
+    "claude"
+   ],
+   "deps": [
+    "x64dbg"
+   ],
+   "os": {
+    "win": 1,
+    "mac": 0,
+    "linux": 0
+   },
+   "i": {
+    "t": "info",
+    "msg": "Baixe a versão mais nova em github.com/duty1g/x64dbg-mcp-server/releases, copie o conteúdo da pasta dist para a pasta do x64dbg e abra o x64dbg. Em Plugins > x64dbg-MCP Server > Configure MCP Server..., troque o endereço para 127.0.0.1 e copie o token. Depois rode no terminal: claude mcp add --scope user --transport http x64dbg http://localhost:9094/ --header \"Authorization: Bearer SEU_TOKEN\" (no x32dbg, a porta é 9095)."
+   },
+   "run": "Com o x64dbg aberto, peça ao Claude Code: carregue o programa e pare no ponto de entrada.",
+   "note": "Vem aberto para a rede; troque para 127.0.0.1. Rode programas desconhecidos só numa máquina virtual e só em software seu ou com permissão; respeite licenças, termos e a lei.",
+   "en": {
+    "sub": "Claude debugs programs in x64dbg",
+    "what": "A plugin that lets Claude Code drive x64dbg: it sets breakpoints, steps through code, reads memory and registers and explains what the program does as it runs.",
+    "msg": "Download the latest release from github.com/duty1g/x64dbg-mcp-server/releases, copy the contents of the dist folder into the x64dbg folder and open x64dbg. Under Plugins > x64dbg-MCP Server > Configure MCP Server..., change the address to 127.0.0.1 and copy the token. Then run in the terminal: claude mcp add --scope user --transport http x64dbg http://localhost:9094/ --header \"Authorization: Bearer YOUR_TOKEN\" (x32dbg uses port 9095).",
+    "run": "With x64dbg open, ask Claude Code: load the program and break at the entry point.",
+    "note": "It listens on the whole network by default; switch it to 127.0.0.1. Only run unknown programs in a virtual machine, and only software you own or may analyze; respect licenses, terms and the law."
+   },
+   "gh": {
+    "estrelas": 2724,
+    "contribuidores": 5,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-10-12",
+    "criado": "2026-08-22",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "18be30ab417a"
+   }
+  },
+  {
+   "id": "radare2",
+   "name": "radare2",
+   "repo": "radareorg/radare2",
+   "kind": "cli",
+   "official": 1,
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Kit de engenharia reversa no terminal",
+   "what": "Ferramenta de terminal grátis para abrir, desmontar, depurar e editar binários de qualquer tipo, de programas de PC a firmwares. É a base do Radare2 MCP.",
+   "lvl": "Médio",
+   "req": {},
+   "i": {
+    "t": "one",
+    "win": "",
+    "mac": "brew install radare2"
+   },
+   "run": "No terminal: r2 -A arquivo e, dentro dele, afl lista as funções.",
+   "note": "No Windows, baixe a versão para Windows em github.com/radareorg/radare2/releases. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "detect": {
+    "cmd": [
+     "r2",
+     "radare2"
+    ]
+   },
+   "en": {
+    "sub": "Reverse engineering toolkit for the terminal",
+    "what": "Free terminal tool to open, disassemble, debug and edit binaries of any kind, from desktop programs to firmware. It is the foundation of Radare2 MCP.",
+    "run": "In the terminal: r2 -A file, then afl lists the functions.",
+    "note": "On Windows, download the Windows build from github.com/radareorg/radare2/releases. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 25234,
+    "contribuidores": 1285,
+    "apoio": false,
+    "licenca": "NOASSERTION",
+    "push": "2026-11-01",
+    "criado": "2012-07-03",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "radare2-mcp",
+   "name": "Radare2 MCP",
+   "repo": "radareorg/radare2-mcp",
+   "kind": "mcp",
+   "official": 1,
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial do radare2: o Claude analisa binários",
+   "what": "O conector oficial do radare2: o Claude Code abre o binário, analisa, lê o código desmontado e decompilado, renomeia funções e deixa comentários, tudo pelo radare2.",
+   "lvl": "Avançado",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "git",
+    "claude"
+   ],
+   "deps": [
+    "radare2"
+   ],
+   "os": {
+    "win": 0,
+    "mac": 1,
+    "linux": 1
+   },
+   "i": {
+    "t": "cmd",
+    "c": [
+     "r2pm -Uci r2mcp",
+     "claude mcp add --scope user radare2 -- r2pm -r r2mcp"
+    ]
+   },
+   "run": "Peça ao Claude Code: abra este arquivo no radare2 e explique a função main.",
+   "note": "A instalação compila o conector; no Mac, precisa das ferramentas de linha de comando do Xcode. No Windows, só pelo WSL. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "en": {
+    "sub": "Official from radare2: Claude analyzes binaries",
+    "what": "radare2's official connector: Claude Code opens the binary, analyzes it, reads the disassembly and decompiled code, renames functions and leaves comments, all through radare2.",
+    "run": "Ask Claude Code: open this file in radare2 and explain the main function.",
+    "note": "Installing it compiles the connector; on Mac it needs the Xcode command line tools. On Windows, only through WSL. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "gh": {
+    "estrelas": 340,
+    "contribuidores": 16,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-15",
+    "criado": "2025-03-22",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "562c0cf23c42"
+   }
+  },
+  {
+   "id": "jadx",
+   "name": "jadx",
+   "repo": "skylot/jadx",
+   "kind": "app",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Transforma apps Android em código Java legível",
+   "what": "Decompilador grátis que abre arquivos APK e mostra o código Java e os recursos do app, com busca e navegação. Tem janela (jadx-gui) e versão de terminal.",
+   "lvl": "Fácil",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://github.com/skylot/jadx/releases/latest",
+    "mac": "https://github.com/skylot/jadx/releases/latest",
+    "msg": "No Windows, baixe o pacote jadx-gui com with-jre no nome, que já traz o Java, descompacte e abra o jadx-gui. No Mac, o mais fácil é rodar no terminal: brew install jadx."
+   },
+   "run": "Abra o jadx-gui e arraste o APK para a janela.",
+   "note": "Use só em software seu ou que você tem permissão para analisar, para segurança, estudo ou compatibilidade. Respeite licenças, termos de uso e a lei.",
+   "detect": {
+    "cmd": [
+     "jadx",
+     "jadx-gui"
+    ]
+   },
+   "en": {
+    "sub": "Turns Android apps into readable Java code",
+    "what": "Free decompiler that opens APK files and shows the app's Java code and resources, with search and navigation. Comes with a window (jadx-gui) and a terminal version.",
+    "msg": "On Windows, download the jadx-gui package with with-jre in its name, which bundles Java, unzip it and open jadx-gui. On Mac, the easiest way is to run: brew install jadx.",
+    "run": "Open jadx-gui and drag the APK into the window.",
+    "note": "Use it only on software you own or are allowed to analyze, for security research, study or interoperability. Respect licenses, terms of use and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 51450,
+    "contribuidores": 193,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-30",
+    "criado": "2013-03-18",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "jadx-ai-mcp",
+   "name": "JADX-AI-MCP",
+   "repo": "zinja-coder/jadx-ai-mcp",
+   "kind": "mcp",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "O Claude lê o app Android aberto no jadx",
+   "what": "Plugin do jadx com conector MCP: o Claude Code lê classes, manifesto e recursos do APK aberto, explica o código, renomeia o que está ofuscado e aponta possíveis falhas de segurança.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "git",
+    "uv",
+    "claude"
+   ],
+   "deps": [
+    "jadx"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "uv tool install --python 3.12 git+https://github.com/zinja-coder/jadx-mcp-server",
+     "claude mcp add --scope user jadx -- jadx_mcp_server"
+    ]
+   },
+   "run": "No jadx-gui, instale o plugin pelo gerenciador de plugins com o código github:zinja-coder:jadx-ai-mcp, ou rode jadx plugins --install \"github:zinja-coder:jadx-ai-mcp\". Com o APK aberto, peça a análise ao Claude Code.",
+   "note": "Use só em software seu ou que você tem permissão para analisar, para segurança, estudo ou compatibilidade. Respeite licenças, termos de uso e a lei.",
+   "en": {
+    "sub": "Claude reads the Android app open in jadx",
+    "what": "A jadx plugin with an MCP connector: Claude Code reads the open APK's classes, manifest and resources, explains the code, renames obfuscated names and points out possible security flaws.",
+    "run": "In jadx-gui, install the plugin from the plugin manager with the code github:zinja-coder:jadx-ai-mcp, or run jadx plugins --install \"github:zinja-coder:jadx-ai-mcp\". With the APK open, ask Claude Code for the analysis.",
+    "note": "Use it only on software you own or are allowed to analyze, for security research, study or interoperability. Respect licenses, terms of use and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "gh": {
+    "estrelas": 2965,
+    "contribuidores": 10,
+    "apoio": true,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-19",
+    "criado": "2025-04-07",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "9f4fce6f4990"
+   }
+  },
+  {
+   "id": "android-re",
+   "name": "Android Reverse Engineering",
+   "repo": "SimoneAvogadro/android-reverse-engineering-skill",
+   "kind": "plugin",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Descobre as APIs que um app Android usa",
+   "what": "Skill que decompila APK, XAPK, JAR e AAR com o jadx, segue o caminho das telas até as chamadas de rede e documenta os endereços e a autenticação das APIs do app.",
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "claude"
+   ],
+   "deps": [
+    "jadx"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude plugin marketplace add SimoneAvogadro/android-reverse-engineering-skill",
+     "claude plugin install android-reverse-engineering@android-reverse-engineering-skill"
+    ]
+   },
+   "run": "No Claude Code: /decompile caminho/do/app.apk, ou peça: extraia as APIs deste APK.",
+   "note": "Precisa do Java 17 ou mais novo e do jadx no terminal; no Windows, os scripts ainda são experimentais. Use só em apps seus ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "en": {
+    "sub": "Finds the APIs an Android app uses",
+    "what": "A skill that decompiles APK, XAPK, JAR and AAR files with jadx, follows the path from screens to network calls and documents the app's API endpoints and authentication.",
+    "run": "In Claude Code: /decompile path/to/app.apk, or ask: extract the APIs from this APK.",
+    "note": "Requires Java 17 or newer and jadx in the terminal; on Windows the scripts are still experimental. Use it only on apps you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "gh": {
+    "estrelas": 8611,
+    "contribuidores": 9,
+    "apoio": false,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-12",
+    "criado": "2026-02-02",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "0c7cf8983099"
+   }
+  },
+  {
+   "id": "apktool",
+   "name": "Apktool",
+   "repo": "iBotPeaches/Apktool",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Abre e remonta os recursos de apps Android",
+   "what": "Decodifica um APK em arquivos quase originais, como o manifesto, as telas e o código smali, e remonta o app depois, para traduzir ou adaptar.",
+   "lvl": "Médio",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://apktool.org/docs/install",
+    "mac": "https://apktool.org/docs/install",
+    "msg": "Precisa do Java 8 ou mais novo. No Mac, rode brew install apktool. No Windows, siga a página: baixe o apktool.bat e o apktool.jar e coloque os dois numa pasta do PATH."
+   },
+   "run": "No terminal: apktool d app.apk abre o app e apktool b pasta remonta.",
+   "note": "O próprio projeto avisa que não é para pirataria. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "detect": {
+    "cmd": [
+     "apktool"
+    ]
+   },
+   "en": {
+    "sub": "Decodes and rebuilds Android app resources",
+    "what": "Decodes an APK into near-original files, like the manifest, layouts and smali code, and rebuilds the app afterwards, to translate or adapt it.",
+    "msg": "Requires Java 8 or newer. On Mac, run brew install apktool. On Windows, follow the page: download apktool.bat and apktool.jar and put both in a folder on your PATH.",
+    "run": "In the terminal: apktool d app.apk decodes the app and apktool b folder rebuilds it.",
+    "note": "The project itself warns it is not meant for piracy. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 26903,
+    "contribuidores": 143,
+    "apoio": true,
+    "licenca": "Apache-2.0",
+    "push": "2026-10-28",
+    "criado": "2012-03-19",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "frida",
+   "name": "Frida",
+   "repo": "frida/frida",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Observa um app enquanto ele roda",
+   "what": "Kit de instrumentação dinâmica: injeta scripts em apps rodando no Android, iPhone, Windows, Mac ou Linux para ver as funções chamadas e os dados trocados, sem o código-fonte.",
+   "lvl": "Avançado",
+   "req": {},
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "frida",
+    "pkgs": "frida-tools"
+   },
+   "run": "Na pasta SpecialistAgent/frida: uv run frida-ps -U lista os apps do celular ligado por USB.",
+   "note": "No Android, precisa do frida-server num aparelho com root ou num emulador. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "en": {
+    "sub": "Watches an app while it runs",
+    "what": "A dynamic instrumentation toolkit: it injects scripts into running apps on Android, iPhone, Windows, Mac or Linux to see the functions called and the data exchanged, without the source code.",
+    "run": "In the SpecialistAgent/frida folder: uv run frida-ps -U lists the apps on a phone connected over USB.",
+    "note": "On Android, it needs frida-server on a rooted device or an emulator. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 22593,
+    "contribuidores": 55,
+    "apoio": true,
+    "licenca": "NOASSERTION",
+    "push": "2026-11-01",
+    "criado": "2013-04-12",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": null
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "objection",
+   "name": "objection",
+   "repo": "sensepost/objection",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Testa a segurança de apps de celular",
+   "what": "Kit baseado no Frida para avaliar a segurança de apps Android e iPhone em execução: explora os arquivos e a memória do app e testa proteções como o certificate pinning.",
+   "lvl": "Avançado",
+   "req": {},
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "objection",
+    "pkgs": "objection"
+   },
+   "run": "Na pasta SpecialistAgent/objection: uv run objection --help, e siga a wiki do projeto.",
+   "note": "Precisa do Frida rodando no aparelho. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "en": {
+    "sub": "Security testing for mobile apps",
+    "what": "A Frida-based kit to assess the security of running Android and iPhone apps: it explores the app's files and memory and tests protections like certificate pinning.",
+    "run": "In the SpecialistAgent/objection folder: uv run objection --help, then follow the project wiki.",
+    "note": "Requires Frida running on the device. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 9479,
+    "contribuidores": 75,
+    "apoio": false,
+    "licenca": "GPL-3.0",
+    "push": "2026-10-27",
+    "criado": "2017-06-29",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "mitmproxy",
+   "name": "mitmproxy",
+   "repo": "mitmproxy/mitmproxy",
+   "kind": "cli",
+   "cats": [
+    "codigo",
+    "sites"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Mostra o tráfego de rede de apps e sites",
+   "what": "Proxy que mostra cada requisição e resposta HTTP e HTTPS de um app, celular ou site, com uma interface web, o mitmweb. Dá para salvar a captura e analisar depois.",
+   "lvl": "Médio",
+   "req": {},
+   "i": {
+    "t": "one",
+    "win": "winget install -e --id mitmproxy.mitmproxy --accept-source-agreements --accept-package-agreements",
+    "mac": "brew install --cask mitmproxy"
+   },
+   "run": "No terminal: mitmweb. Configure o app ou o celular para usar o proxy e instale o certificado do mitmproxy só em aparelhos seus.",
+   "note": "Analise só tráfego seu ou com permissão, para segurança, estudo ou compatibilidade. Respeite licenças, termos de uso e a lei.",
+   "detect": {
+    "cmd": [
+     "mitmweb",
+     "mitmproxy",
+     "mitmdump"
+    ]
+   },
+   "en": {
+    "sub": "Shows the network traffic of apps and sites",
+    "what": "A proxy that shows every HTTP and HTTPS request and response from an app, phone or website, with a web interface, mitmweb. You can save the capture and analyze it later.",
+    "run": "In the terminal: mitmweb. Point the app or phone at the proxy and install the mitmproxy certificate only on your own devices.",
+    "note": "Only inspect traffic that is yours or that you are allowed to analyze, for security research, study or interoperability. Respect licenses, terms of use and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 46546,
+    "contribuidores": 655,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-11-01",
+    "criado": "2010-02-16",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "mitmproxy2swagger",
+   "name": "mitmproxy2swagger",
+   "repo": "alufers/mitmproxy2swagger",
+   "kind": "cli",
+   "cats": [
+    "codigo",
+    "sites"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Transforma tráfego capturado em documentação de API",
+   "what": "Lê uma captura do mitmproxy ou um arquivo HAR do navegador e gera a documentação OpenAPI da API que o app usa, para integrar com um serviço que não tem documentação.",
+   "lvl": "Médio",
+   "req": {},
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "uv tool install --python 3.12 mitmproxy2swagger"
+    ]
+   },
+   "run": "No terminal: mitmproxy2swagger -i captura.flow -o api.yaml -p https://api.exemplo.com. Tire o ignore: dos caminhos que quer e rode de novo, ou peça ao Claude Code para fazer isso.",
+   "note": "O repositório não tem arquivo de licença; o pacote no PyPI declara MIT. Analise só tráfego seu ou com permissão, para segurança, estudo ou compatibilidade; respeite termos de uso e a lei.",
+   "en": {
+    "sub": "Turns captured traffic into API docs",
+    "what": "Reads a mitmproxy capture or a browser HAR file and generates OpenAPI docs for the API the app uses, so you can integrate with a service that has no documentation.",
+    "run": "In the terminal: mitmproxy2swagger -i capture.flow -o api.yaml -p https://api.example.com. Remove ignore: from the paths you want and run it again, or ask Claude Code to do it.",
+    "note": "The repository has no license file; the PyPI package declares MIT. Only analyze traffic that is yours or that you may analyze, for security, study or interoperability; respect terms of use and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 9685,
+    "contribuidores": 25,
+    "apoio": false,
+    "licenca": null,
+    "push": "2026-10-26",
+    "criado": "2022-05-11",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": false
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "sem-licenca",
+      "nivel": "atencao"
+     }
+    ],
+    "revisado": {
+     "nivel": "ok",
+     "nota": "O repositório não tem arquivo de licença, por isso o GitHub não mostra uma. O pacote declara a licença MIT no pyproject.toml.",
+     "notaEn": "The repository has no license file, so GitHub does not show one. The package declares the MIT license in its pyproject.toml."
+    }
+   }
+  },
+  {
+   "id": "reverse-api",
+   "name": "Reverse API Engineer",
+   "repo": "kalil0321/reverse-api-engineer",
+   "kind": "skill",
+   "cats": [
+    "codigo",
+    "sites"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Gera um cliente de API a partir de um site",
+   "what": "Você navega no site, ou deixa um agente navegar, e ele grava o tráfego e escreve um cliente da API em Python, TypeScript e outras linguagens, com os endereços que o site usa.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "uv",
+    "node",
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "uv tool install --python 3.12 reverse-api-engineer",
+     "npx -y skills add kalil0321/reverse-api-engineer -a claude-code -g -y"
+    ]
+   },
+   "run": "Peça ao Claude Code: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
+   "note": "Usa o Claude ou outro modelo que você configurar, e gasta o seu uso. Não roda em Mac com Intel nem em Windows de 32 bits. Use só em sites que você tem permissão para analisar, revise o código gerado antes de rodar e respeite termos de uso e a lei.",
+   "en": {
+    "sub": "Builds an API client from a website",
+    "what": "You browse the site, or let an agent do it, and it records the traffic and writes an API client in Python, TypeScript and other languages, using the endpoints the site calls.",
+    "run": "Ask Claude Code: build a client for this site's search. Or run reverse-api-engineer in the terminal.",
+    "note": "It uses Claude or another model you configure, and it uses up your quota. It doesn't run on Intel Macs or 32-bit Windows. Only use it on sites you are allowed to analyze, review the generated code before running it and respect terms of use and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 2405,
+    "contribuidores": 10,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-29",
+    "criado": "2025-12-23",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "c644f8af4531"
+   }
+  },
+  {
+   "id": "burp-suite",
+   "name": "Burp Suite Community",
+   "repo": "PortSwigger/mcp-server",
+   "kind": "app",
+   "official": 1,
+   "cats": [
+    "codigo",
+    "sites"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Da PortSwigger: testa a segurança de sites",
+   "what": "A edição grátis da Burp Suite, a ferramenta clássica para testar a segurança de sites: intercepta, repete e altera requisições para ver como o site conversa com o servidor.",
+   "lvl": "Médio",
+   "req": {},
+   "i": {
+    "t": "open",
+    "win": "https://portswigger.net/burp/communitydownload",
+    "mac": "https://portswigger.net/burp/communitydownload",
+    "msg": "Baixe e instale a Community Edition, que é grátis. Depois, em Extensions > BApp Store, instale a extensão MCP Server para ligar o Claude."
+   },
+   "run": "Abra a Burp Suite e use o navegador dela para visitar o site que você vai testar.",
+   "note": "É grátis, mas de código fechado; o link do GitHub é da extensão MCP oficial. Teste só sites seus ou com autorização, para segurança, estudo ou compatibilidade; respeite termos de uso e a lei.",
+   "en": {
+    "sub": "From PortSwigger: web security testing",
+    "what": "The free edition of Burp Suite, the classic tool for web security testing: it intercepts, replays and edits requests so you can see how a site talks to its server.",
+    "msg": "Download and install the free Community Edition. Then, under Extensions > BApp Store, install the MCP Server extension to connect Claude.",
+    "run": "Open Burp Suite and use its built-in browser to visit the site you're testing.",
+    "note": "It's free but closed source; the GitHub link points to the official MCP extension. Only test sites you own or are authorized to test, for security, study or interoperability; respect terms of use and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 1271,
+    "contribuidores": 16,
+    "apoio": false,
+    "licenca": "GPL-3.0",
+    "push": "2026-10-30",
+    "criado": "2025-04-02",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "burp-mcp",
+   "name": "Burp Suite MCP Server",
+   "repo": "PortSwigger/mcp-server",
+   "kind": "mcp",
+   "official": 1,
+   "cats": [
+    "codigo",
+    "sites"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Oficial da PortSwigger: o Claude dentro da Burp",
+   "what": "A extensão oficial que liga o Claude Code à Burp Suite: ele lê o histórico do proxy, envia requisições, abre abas no Repeater e ajuda a achar falhas no seu site. Funciona na edição grátis.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "claude"
+   ],
+   "deps": [
+    "burp-suite"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user --transport sse burp http://127.0.0.1:9876"
+    ]
+   },
+   "run": "Na Burp, instale a extensão MCP Server pela BApp Store e confira na aba MCP se ela está ligada. Com a Burp aberta, peça ao Claude Code para revisar o histórico do proxy.",
+   "note": "Algumas funções, como o Collaborator, são só da versão paga. Teste só sites seus ou com autorização, para segurança, estudo ou compatibilidade; respeite termos de uso e a lei.",
+   "en": {
+    "sub": "Official from PortSwigger: Claude inside Burp",
+    "what": "The official extension that connects Claude Code to Burp Suite: it reads the proxy history, sends requests, opens Repeater tabs and helps find flaws in your site. Works with the free edition.",
+    "run": "In Burp, install the MCP Server extension from the BApp Store and check on the MCP tab that it is enabled. With Burp open, ask Claude Code to review the proxy history.",
+    "note": "Some features, like Collaborator, are only in the paid version. Only test sites you own or are authorized to test, for security, study or interoperability; respect terms of use and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "gh": {
+    "estrelas": 1271,
+    "contribuidores": 16,
+    "apoio": false,
+    "licenca": "GPL-3.0",
+    "push": "2026-10-30",
+    "criado": "2025-04-02",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "ff10ffe6df16"
+   }
+  },
+  {
+   "id": "binwalk",
+   "name": "Binwalk",
+   "repo": "ReFirmLabs/binwalk",
+   "kind": "cli",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Acha e extrai arquivos escondidos em firmwares",
+   "what": "Procura arquivos e dados embutidos dentro de outros, como o sistema de arquivos dentro do firmware de um roteador, e extrai tudo. Também ajuda a achar partes comprimidas ou cifradas.",
+   "lvl": "Médio",
+   "req": {},
+   "os": {
+    "win": 0,
+    "mac": 1,
+    "linux": 1
+   },
+   "i": {
+    "t": "one",
+    "win": "",
+    "mac": "brew install binwalk"
+   },
+   "run": "No terminal: binwalk -Me firmware.bin extrai tudo para uma pasta.",
+   "note": "Oficialmente só para Linux; no Mac, pelo Homebrew, e no Windows, só pelo WSL. Use só em aparelhos seus ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "detect": {
+    "cmd": [
+     "binwalk"
+    ]
+   },
+   "en": {
+    "sub": "Finds and extracts files hidden in firmware",
+    "what": "Finds files and data embedded inside other files, like the file system inside a router's firmware, and extracts them. It also helps spot compressed or encrypted parts.",
+    "run": "In the terminal: binwalk -Me firmware.bin extracts everything to a folder.",
+    "note": "Officially Linux only; on Mac through Homebrew, and on Windows only through WSL. Use it only on devices you own or may analyze, for security, study or interoperability; respect licenses, terms and the law."
+   },
+   "deps": [],
+   "need": [],
+   "gh": {
+    "estrelas": 14579,
+    "contribuidores": 112,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-08-11",
+    "criado": "2013-11-15",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-01",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": null
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": []
+   }
+  },
+  {
+   "id": "remnux-mcp",
+   "name": "REMnux MCP",
+   "repo": "REMnux/remnux-mcp-server",
+   "kind": "mcp",
+   "official": 1,
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Laboratório de análise de malware num contêiner",
+   "what": "Conector oficial do REMnux: o Claude Code usa dezenas de ferramentas de análise de malware dentro de um contêiner Docker isolado, sugere a ferramenta certa para cada arquivo e monta o relatório.",
+   "lvl": "Avançado",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "docker",
+    "node",
+    "claude"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "claude mcp add --scope user remnux -- npx @remnux/mcp-server --mode=docker --container=remnux"
+    ]
+   },
+   "run": "Com o Docker Desktop aberto, rode uma vez docker run -d --name remnux remnux/remnux-distro:noble (depois, só docker start remnux). Peça ao Claude Code para analisar o arquivo dentro do REMnux.",
+   "note": "Analise só amostras que você tem permissão para estudar, sempre dentro do contêiner e nunca no seu sistema, para pesquisa de segurança ou estudo. A imagem do REMnux é grande. Respeite licenças, termos e a lei.",
+   "en": {
+    "sub": "A malware analysis lab in a container",
+    "what": "REMnux's official connector: Claude Code uses dozens of malware analysis tools inside an isolated Docker container, suggests the right tool for each file and drafts the report.",
+    "run": "With Docker Desktop open, run once: docker run -d --name remnux remnux/remnux-distro:noble (after that, just docker start remnux). Ask Claude Code to analyze the file inside REMnux.",
+    "note": "Only analyze samples you are allowed to study, always inside the container and never on your own system, for security research or study. The REMnux image is large. Respect licenses, terms and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 134,
+    "contribuidores": 4,
+    "apoio": false,
+    "licenca": "GPL-3.0",
+    "push": "2026-10-29",
+    "criado": "2026-02-02",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": true
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "82010b292127"
+   }
+  },
+  {
+   "id": "ctf-skills",
+   "name": "CTF Skills",
+   "repo": "ljagiello/ctf-skills",
+   "kind": "skill",
+   "cats": [
+    "codigo"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Skills para resolver desafios de CTF",
+   "what": "Ensina o Claude a resolver desafios de CTF de engenharia reversa, criptografia, forense, web e outras categorias, com um orquestrador e um gerador de relatório da solução.",
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills add ljagiello/ctf-skills --skill '*' -a claude-code -g -y"
+    ]
+   },
+   "run": "No Claude Code: /solve-challenge e a descrição ou o link do desafio.",
+   "note": "Use só em desafios de CTF, laboratórios de treino ou sistemas com autorização, para estudo e segurança. Respeite as regras do evento, licenças, termos e a lei.",
+   "en": {
+    "sub": "Skills for solving CTF challenges",
+    "what": "Teaches Claude to solve CTF challenges in reverse engineering, cryptography, forensics, web and other categories, with an orchestrator and a write-up generator.",
+    "run": "In Claude Code: /solve-challenge plus the challenge description or link.",
+    "note": "Use it only on CTF challenges, training labs or systems you're authorized to test, for study and security. Respect the event rules, licenses, terms and the law."
+   },
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 3599,
+    "contribuidores": 6,
+    "apoio": false,
+    "licenca": "MIT",
+    "push": "2026-10-30",
+    "criado": "2026-02-01",
+    "arquivado": false
+   },
+   "seg": {
+    "nivel": "ok",
+    "verificadoEm": "2026-11-02",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": true
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": true
+     }
+    ],
+    "achados": [],
+    "commit": "a6106aaf5f1f"
    }
   }
  ],
@@ -6362,25 +13567,24 @@
    }
   },
   {
-   "id": "mods9",
-   "name": "Kit dos 9 mods",
-   "goal": "Mods para o terminal: progresso dos agentes, temas, avisos, árvore de arquivos, custo do cache, freio em comando perigoso, replay das edições, memória de preferências e navegador no terminal.",
+   "id": "mods-essenciais",
+   "name": "Kit de mods essenciais",
+   "goal": "Um freio para comandos perigosos com replay das edições, um HUD com contexto, limites e agentes, a árvore de arquivos ao vivo, temas, o aviso de custo do cache, a memória das suas correções e o mod da Anthropic que avisa o que passou despercebido.",
    "tema": "terminal",
-   "pitch": "Deixe o Claude Code com a sua cara: barra de progresso, skins, árvore de arquivos e mais.",
+   "pitch": "Os mods que todo Claude Code deveria ter: mais seguro, mais bonito e mais esperto, em poucos minutos.",
    "mods": [
-    "savvy-progress",
-    "claude-skins",
-    "you-should-know",
-    "filetree",
-    "cache-tax",
     "blast-radius",
+    "claude-hud",
     "reflect",
-    "terminal-browser"
+    "filetree",
+    "claude-skins",
+    "cache-tax",
+    "you-should-know"
    ],
    "en": {
-    "name": "The 9-mod kit",
-    "goal": "Mods for the terminal: agent progress, themes, alerts, file tree, cache cost, a brake on dangerous commands, edit replay, preference memory and a browser in the terminal.",
-    "pitch": "Make Claude Code your own: progress bar, skins, file tree and more."
+    "name": "Essential mods kit",
+    "goal": "A brake on dangerous commands with a replay of edits, a HUD with context, limits and agents, a live file tree, themes, a cache cost warning, a memory of your corrections and Anthropic's mod that points out what slipped by.",
+    "pitch": "The mods every Claude Code setup should have: safer, better looking and smarter, in a few minutes."
    }
   },
   {
@@ -6771,6 +13975,102 @@
     "name": "No-code automation",
     "goal": "Workflows that connect apps and AI, with free local models.",
     "pitch": "Automate tasks without coding, with AI running on your PC."
+   }
+  },
+  {
+   "id": "reversa-pc",
+   "name": "Programas do PC por dentro",
+   "goal": "Entender o que um programa, um binário ou um executável de Windows, Mac ou Linux faz: o Claude lê o código decompilado na Ghidra, o capa lista o que ele consegue fazer e o Detect It Easy mostra compilador e proteções.",
+   "tema": "reversa",
+   "pitch": "Quer entender como um programa funciona por dentro? Este pack põe o Claude para ler o código dele com você.",
+   "mods": [
+    "ghidra",
+    "ghidra-mcp",
+    "capa",
+    "detect-it-easy",
+    "imhex"
+   ],
+   "en": {
+    "name": "Inside desktop programs",
+    "goal": "Understand what a Windows, Mac or Linux program, binary or executable does: Claude reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.",
+    "pitch": "Want to understand how a program works inside? This pack has Claude read its code alongside you."
+   }
+  },
+  {
+   "id": "reversa-android",
+   "name": "Apps Android por dentro",
+   "goal": "Abrir um APK, ler o código com o Claude, descobrir as APIs que o app usa e observar o app rodando no celular ou no emulador.",
+   "tema": "reversa",
+   "pitch": "Quer entender como um app Android funciona e com quem ele conversa? Este pack abre o APK e o Claude explica o código.",
+   "mods": [
+    "jadx",
+    "jadx-ai-mcp",
+    "android-re",
+    "apktool",
+    "frida"
+   ],
+   "en": {
+    "name": "Inside Android apps",
+    "goal": "Open an APK, read the code with Claude, find the APIs the app uses and watch the app running on a phone or emulator.",
+    "pitch": "Want to understand how an Android app works and who it talks to? This pack opens the APK and Claude explains the code."
+   }
+  },
+  {
+   "id": "reversa-web",
+   "name": "Sites e APIs por dentro",
+   "goal": "Ver o tráfego de sites e apps, documentar APIs que não têm documentação e testar a segurança do seu próprio site com a Burp Suite e o Claude.",
+   "tema": "reversa",
+   "pitch": "Quer descobrir a API que um site ou app usa, mesmo sem documentação? Este pack captura o tráfego e o Claude escreve a API.",
+   "mods": [
+    "mitmproxy",
+    "mitmproxy2swagger",
+    "reverse-api",
+    "burp-suite",
+    "burp-mcp",
+    "chrome-devtools"
+   ],
+   "en": {
+    "name": "Inside websites and APIs",
+    "goal": "See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and Claude.",
+    "pitch": "Want to find the API a website or app uses, even without docs? This pack captures the traffic and Claude writes the API."
+   }
+  },
+  {
+   "id": "reversa-firmware",
+   "name": "Firmware e aparelhos por dentro",
+   "goal": "Extrair o conteúdo do firmware de roteadores, câmeras e placas, ver os bytes no ImHex e deixar o Claude analisar o código na Ghidra e no radare2.",
+   "tema": "reversa",
+   "pitch": "Quer ver o que roda dentro do seu roteador ou da sua placa? Este pack abre o firmware e o Claude explica o código.",
+   "mods": [
+    "binwalk",
+    "imhex",
+    "ghidra",
+    "ghidra-mcp",
+    "radare2-mcp"
+   ],
+   "en": {
+    "name": "Inside firmware and devices",
+    "goal": "Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let Claude analyze the code in Ghidra and radare2.",
+    "pitch": "Want to see what runs inside your router or board? This pack opens the firmware and Claude explains the code."
+   }
+  },
+  {
+   "id": "reversa-ctf",
+   "name": "CTF e análise de malware",
+   "goal": "Treinar segurança em desafios de CTF e analisar arquivos suspeitos com segurança, num laboratório REMnux isolado, com o Claude como parceiro.",
+   "tema": "reversa",
+   "pitch": "Quer aprender segurança na prática? Este pack faz do Claude o seu parceiro de CTF e de laboratório de malware.",
+   "mods": [
+    "ctf-skills",
+    "remnux-mcp",
+    "ghidra",
+    "ghidra-mcp",
+    "radare2-mcp"
+   ],
+   "en": {
+    "name": "CTF and malware analysis",
+    "goal": "Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with Claude as your partner.",
+    "pitch": "Want to learn security hands-on? This pack makes Claude your CTF and malware-lab partner."
    }
   }
  ]

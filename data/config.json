@@ -56,6 +56,12 @@
   },
   "porta": 47821
  },
+ "cursos": {
+  "supabaseUrl": "",
+  "supabaseAnonKey": "",
+  "bucket": "cursos",
+  "listaEspera": ""
+ },
  "en": {
   "slogan": "Turn your Claude Code into a specialist. Ready-made packs of mods, skills, plugins and apps, installed in one go.",
   "avisoAfiliado": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you."

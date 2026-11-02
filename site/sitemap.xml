@@ -45,4 +45,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/transparency"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/transparencia"/>
   </url>
+  <url><loc>https://specialistagent.com.br/seguranca</loc><lastmod>2026-11-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/seguranca"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/security"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/seguranca"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/security</loc><lastmod>2026-11-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/seguranca"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/security"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/seguranca"/>
+  </url>
 </urlset>

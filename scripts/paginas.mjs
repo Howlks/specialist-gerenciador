@@ -1,6 +1,7 @@
-// Páginas institucionais do site, em português e em inglês: termos de uso, privacidade e transparência.
+// Páginas institucionais do site, em português e em inglês: termos de uso, privacidade, transparência e segurança.
 // São geradas a partir de data/config.json, então mudar o responsável, o e-mail
 // ou o CNPJ lá atualiza todas as páginas no próximo build.
+import { SEG_IDS, TEXTOS } from "../src/textos.mjs";
 
 const esc = (t) =>
   String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -10,13 +11,29 @@ export const PAGINAS = {
   termos: { pt: "termos.html", en: "terms.html" },
   privacidade: { pt: "privacidade.html", en: "privacy.html" },
   transparencia: { pt: "transparencia.html", en: "transparency.html" },
+  seguranca: { pt: "seguranca.html", en: "security.html" },
 };
 const semHtml = (arquivo) => arquivo.replace(/\.html$/, "");
+// Mesmos textos do site (src/textos.mjs), para a página de segurança falar igual aos selos.
+const texto = (chave, lang) => {
+  const par = TEXTOS[chave];
+  return par ? String((lang === "en" && par[1]) || par[0]) : chave;
+};
+// Seções opcionais mudam a contagem: os títulos <h2> são numerados de novo, na ordem em que aparecem.
+const renumerar = (html) => {
+  let n = 0;
+  return html.replace(/<h2>\d+\. /g, () => `<h2>${++n}. `);
+};
+// A área do aluno só existe quando o Supabase está configurado; vídeo e compra dependem dos cursos.
+const alunoLigado = (cfg) => !!(cfg.cursos && String(cfg.cursos.supabaseUrl || "").trim());
+const cursosCom = (ctx, teste) => (Array.isArray(ctx.cursos) ? ctx.cursos : []).some(teste);
+const temVideo = (ctx) => cursosCom(ctx, (c) => (c.modulos || []).some((m) => (m.aulas || []).some((a) => a.video)));
+const temVenda = (ctx) => cursosCom(ctx, (c) => !!c.checkout);
 
 const UI = {
   pt: {
     htmlLang: "pt-BR",
-    nav: ["Termos", "Privacidade", "Transparência"],
+    nav: ["Termos", "Privacidade", "Transparência", "Segurança"],
     outro: { nome: "English", lang: "en", hreflang: "en" },
     atualizado: (d) => `Atualizado em ${d}.`,
     rodape: (n) => `${n} não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores.`,
@@ -26,7 +43,7 @@ const UI = {
   },
   en: {
     htmlLang: "en",
-    nav: ["Terms", "Privacy", "Transparency"],
+    nav: ["Terms", "Privacy", "Transparency", "Security"],
     outro: { nome: "Português", lang: "pt-BR", hreflang: "pt-BR" },
     atualizado: (d) => `Updated on ${d}.`,
     rodape: (n) => `${n} is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic. Catalog projects belong to their authors.`,
@@ -65,7 +82,7 @@ function layout({ cfg, lang, pagina, titulo, descricao, datas, atualizado, corpo
         `<link rel="alternate" hreflang="x-default" href="${url}/${semHtml(arquivos.pt)}">`,
       ].join("\n")
     : "";
-  const links = ["termos", "privacidade", "transparencia"]
+  const links = ["termos", "privacidade", "transparencia", "seguranca"]
     .map((p, i) => `<a href="${PAGINAS[p][lang]}"${p === pagina ? ' aria-current="page"' : ""}>${ui.nav[i]}</a>`)
     .join("");
   return `<!doctype html>
@@ -165,10 +182,29 @@ const appPrivacidade = {
 </ul>`,
 };
 
+// Seção dos cursos nos termos: só aparece quando há venda de curso ou área do aluno ligada.
+const cursosTermos = {
+  pt: (n) => `
+<h2>0. Cursos</h2>
+<ul>
+<li>Os cursos são feitos pela equipe do ${n}. Quando um curso é pago, a compra acontece numa plataforma de pagamento, que mostra o preço e as condições antes de você pagar.</li>
+<li>Você tem 7 dias, contados da compra, para desistir e receber o dinheiro de volta, como garante o art. 49 do Código de Defesa do Consumidor.</li>
+<li>O acesso às aulas e aos PDFs é pessoal. Não compartilhe os links nem os arquivos.</li>
+</ul>`,
+  en: (n) => `
+<h2>0. Courses</h2>
+<ul>
+<li>Courses are made by the ${n} team. When a course is paid, the purchase happens on a payment platform, which shows the price and conditions before you pay.</li>
+<li>You have 7 days from the purchase to cancel and get your money back, as guaranteed by article 49 of Brazil's Consumer Protection Code.</li>
+<li>Access to lessons and PDFs is personal. Don't share the links or the files.</li>
+</ul>`,
+};
+
 export function paginaTermos(ctx) {
   const { cfg } = ctx;
   const lang = idioma(ctx);
   const n = esc(cfg.marca.nome);
+  const cursos = alunoLigado(cfg) || temVenda(ctx) ? cursosTermos[lang](n) : "";
   const corpo =
     lang === "en"
       ? `
@@ -191,8 +227,9 @@ export function paginaTermos(ctx) {
 ${appTermos.en(n)}
 <h2>5. How the project is funded</h2>
 <p>The catalog is free. The project is funded by community support, labeled sponsorships, flagged affiliate links and a Pro version with in-house content. None of this changes the catalog order. The details are on the <a href="${PAGINAS.transparencia.en}">transparency page</a>.</p>
+${cursos}
 <h2>6. Ethical use</h2>
-<p>Use the projects legally. Clone someone's voice or face only with that person's permission. Download and use only content you have the right to use.</p>
+<p>Use the projects legally. Clone someone's voice or face only with that person's permission. Download and use only content you have the right to use. Use the reverse engineering tools only on software, apps, sites and devices that are yours or that you are authorized to analyze, for security, study or interoperability, never to pirate software, get around copy protection or cheat in online games.</p>
 <h2>7. Trademarks</h2>
 <p>${n} is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic. Project names belong to their owners.</p>
 <h2>8. Changes</h2>
@@ -220,8 +257,9 @@ ${appTermos.en(n)}
 ${appTermos.pt(n)}
 <h2>5. Como o projeto se mantém</h2>
 <p>O catálogo é grátis. O projeto se mantém com apoios da comunidade, patrocínios identificados, links de afiliado sinalizados e uma versão Pro com conteúdo próprio. Nada disso muda a ordem da vitrine. Os detalhes estão na <a href="${PAGINAS.transparencia.pt}">página de transparência</a>.</p>
+${cursos}
 <h2>6. Uso ético</h2>
-<p>Use os projetos de forma legal. Clonar a voz ou o rosto de alguém, só com autorização da pessoa. Baixe e use só conteúdo que você tem direito de usar.</p>
+<p>Use os projetos de forma legal. Clonar a voz ou o rosto de alguém, só com autorização da pessoa. Baixe e use só conteúdo que você tem direito de usar. As ferramentas de engenharia reversa são para programas, apps, sites e aparelhos seus ou que você tem autorização para analisar, para segurança, estudo ou compatibilidade, nunca para piratear, burlar proteção contra cópia ou trapacear em jogos online.</p>
 <h2>7. Marcas</h2>
 <p>O ${n} não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os nomes dos projetos pertencem aos seus donos.</p>
 <h2>8. Mudanças</h2>
@@ -230,13 +268,41 @@ ${appTermos.pt(n)}
 <p>Responsável: ${responsavel(cfg, lang)}. Fale com a gente em ${contato(cfg, lang)}.</p>`;
   const titulo = lang === "en" ? "Terms of use" : "Termos de uso";
   const descricao = lang === "en" ? `Terms of use for ${cfg.marca.nome}.` : `Termos de uso do ${cfg.marca.nome}.`;
-  return layout({ ...ctx, lang, pagina: "termos", titulo, descricao, corpo });
+  return layout({ ...ctx, lang, pagina: "termos", titulo, descricao, corpo: renumerar(corpo) });
+}
+
+// Seção dos cursos na privacidade: só entra quando a área do aluno está ligada ou quando alguma aula tem vídeo.
+function cursosPrivacidade(lang, { aluno, video }) {
+  if (!aluno && !video) return "";
+  const pt = lang !== "en";
+  const itens = [];
+  if (aluno) {
+    itens.push(
+      pt
+        ? "Só quem faz um curso precisa entrar. O acesso é por um link enviado ao seu e-mail, sem senha."
+        : "Only people taking a course need to sign in. Access is through a link sent to your email, with no password.",
+      pt
+        ? "Guardamos o seu e-mail e os cursos em que você está matriculado, só para liberar as aulas e os PDFs. Esses dados ficam no Supabase, o serviço que hospeda a área do aluno."
+        : "We store your email and the courses you're enrolled in, only to unlock lessons and PDFs. This data is kept on Supabase, the service that hosts the student area.",
+      pt ? "A sessão de acesso fica guardada no seu navegador até você sair." : "Your sign-in session is stored in your browser until you sign out.",
+      pt ? "Para apagar os seus dados da área do aluno, escreva para o contato do item 1." : "To delete your student area data, write to the contact in section 1.",
+    );
+  }
+  itens.push(
+    pt
+      ? "Os vídeos das aulas passam pelo YouTube, no modo de privacidade aprimorada. Ao dar play, o YouTube pode registrar dados técnicos, conforme a política dele."
+      : "Lesson videos play through YouTube in privacy-enhanced mode. When you press play, YouTube may log technical data under its own policy.",
+    pt ? "O progresso das aulas, o que você marcou como concluído, fica só no seu navegador." : "Your lesson progress, what you marked as done, stays only in your browser.",
+  );
+  return `\n<h2>0. ${pt ? "Cursos" : "Courses"}</h2>\n<ul>\n${itens.map((x) => `<li>${x}</li>`).join("\n")}\n</ul>`;
 }
 
 export function paginaPrivacidade(ctx) {
   const { cfg } = ctx;
   const lang = idioma(ctx);
   const n = esc(cfg.marca.nome);
+  const aluno = alunoLigado(cfg);
+  const cursos = cursosPrivacidade(lang, { aluno, video: temVideo(ctx) });
   if (lang === "en") {
     const analytics = cfg.analytics
       ? `<p>We use cookie-free visit statistics (${esc(cfg.analytics)}) to know how many people use the website and which pages are opened most. These numbers don't identify you.</p>`
@@ -247,7 +313,7 @@ export function paginaPrivacidade(ctx) {
 <p>${responsavel(cfg, lang)}. Privacy contact: ${contato(cfg, lang)}.</p>
 <h2>2. What stays on your device</h2>
 <ul>
-<li>The website doesn't ask you to sign up.</li>
+<li>${aluno ? "The catalog doesn't ask you to sign up. Only the student area, for people taking a course, uses your email (see section 8)." : "The website doesn't ask you to sign up."}</li>
 <li>Your setup, filters, computer settings, the items you marked as installed and your language choice are stored in your browser and are not sent to us.</li>
 <li>Graphics card detection uses information the browser itself provides, and it also stays on your device.</li>
 <li>If you connect the website to the desktop app, your browser only remembers that you connected before.</li>
@@ -262,6 +328,7 @@ ${analytics}
 <p>The catalog links to third-party websites, such as GitHub. Some links are affiliate links and are flagged. When you click, the destination website may use its own cookies, according to its policy.</p>
 <h2>7. Donations</h2>
 <p>GitHub Sponsors payments are processed by GitHub, and Pix payments by your bank. We don't receive card data. With Pix, we see the payer's name, as with any Pix transfer.</p>
+${cursos}
 <h2>8. Your rights</h2>
 <p>You can ask for access to, correction or deletion of personal data we hold about you, among other rights under article 18 of the LGPD, through the contact above. You can also contact Brazil's National Data Protection Authority (ANPD).</p>
 <h2>9. Children</h2>
@@ -269,7 +336,7 @@ ${analytics}
 <h2>10. Changes</h2>
 <p>This policy may change. The date at the top shows the latest update.</p>
 <p class="muted">This is a translation of the Portuguese policy. If there is any difference between them, the Portuguese version prevails.</p>`;
-    return layout({ ...ctx, lang, pagina: "privacidade", titulo: "Privacy policy", descricao: `How ${cfg.marca.nome} handles personal data.`, corpo });
+    return layout({ ...ctx, lang, pagina: "privacidade", titulo: "Privacy policy", descricao: `How ${cfg.marca.nome} handles personal data.`, corpo: renumerar(corpo) });
   }
   const analytics = cfg.analytics
     ? `<p>Usamos estatísticas de visita sem cookies (${esc(cfg.analytics)}) para saber quantas pessoas usam o site e quais páginas mais abrem. Esses números não identificam você.</p>`
@@ -280,7 +347,7 @@ ${analytics}
 <p>${responsavel(cfg, lang)}. Contato para assuntos de privacidade: ${contato(cfg, lang)}.</p>
 <h2>2. O que fica só no seu aparelho</h2>
 <ul>
-<li>O site não pede cadastro.</li>
+<li>${aluno ? "O catálogo não pede cadastro. Só a área do aluno, para quem faz um curso, usa o seu e-mail (veja o item 8)." : "O site não pede cadastro."}</li>
 <li>O seu setup, os filtros, a configuração do computador, o que você marcou como instalado e a escolha de idioma ficam guardados no seu navegador e não são enviados para nós.</li>
 <li>A detecção da placa de vídeo usa uma informação que o próprio navegador fornece e também fica no aparelho.</li>
 <li>Se você conectar o site ao app para o computador, o navegador guarda só a lembrança de que vocês já se conectaram.</li>
@@ -295,19 +362,22 @@ ${analytics}
 <p>O catálogo leva a sites de terceiros, como o GitHub. Alguns links são de afiliado e aparecem sinalizados. Ao clicar, o site de destino pode usar cookies próprios, conforme a política dele.</p>
 <h2>7. Apoios</h2>
 <p>Apoios pelo GitHub Sponsors são processados pelo GitHub, e pagamentos por Pix, pelo seu banco. Não recebemos dados de cartão. No Pix, vemos o nome de quem pagou, como em qualquer Pix.</p>
+${cursos}
 <h2>8. Seus direitos</h2>
 <p>Você pode pedir acesso, correção ou exclusão de dados pessoais que tenhamos sobre você, entre outros direitos do art. 18 da LGPD, pelo contato acima. Também pode falar com a Autoridade Nacional de Proteção de Dados (ANPD).</p>
 <h2>9. Crianças</h2>
 <p>O site não é feito para crianças e não coleta dados delas de propósito.</p>
 <h2>10. Mudanças</h2>
 <p>Esta política pode mudar. A data no topo mostra a última atualização.</p>`;
-  return layout({ ...ctx, lang, pagina: "privacidade", titulo: "Política de privacidade", descricao: `Como o ${cfg.marca.nome} trata dados pessoais.`, corpo });
+  return layout({ ...ctx, lang, pagina: "privacidade", titulo: "Política de privacidade", descricao: `Como o ${cfg.marca.nome} trata dados pessoais.`, corpo: renumerar(corpo) });
 }
 
 export function paginaTransparencia(ctx) {
   const { cfg } = ctx;
   const lang = idioma(ctx);
   const n = esc(cfg.marca.nome);
+  const aluno = alunoLigado(cfg);
+  const venda = temVenda(ctx);
   if (lang === "en") {
     const anunciar = cfg.anuncieEmail
       ? `<p>Want to advertise? Write to <a href="mailto:${esc(cfg.anuncieEmail)}">${esc(cfg.anuncieEmail)}</a>.</p>`
@@ -320,12 +390,12 @@ export function paginaTransparencia(ctx) {
 <li><b>Affiliate links.</b> When an app doesn't run on your computer, the website may suggest a graphics card rented by the hour or the part you're missing. These links carry the affiliate notice. Your price doesn't change.</li>
 <li><b>Sponsorship.</b> A band kept apart from the catalog, always with the "Sponsored" label.</li>
 <li><b>Pro version.</b> Premium packs made by our own team. Third-party projects are never sold.</li>
-</ul>
+${venda ? "<li><b>Courses.</b> Courses made by our own team, with video lessons and PDFs. You have 7 days to cancel a purchase and get your money back.</li>\n" : ""}</ul>
 <h2>What is never for sale</h2>
 <ul>
 <li>The catalog order, the stars, the filters and the PC check.</li>
 <li>A project's place in the catalog, which follows public criteria, such as having 500 stars or more.</li>
-<li>Your data. The website doesn't ask you to sign up, the desktop app has no telemetry, and the project doesn't sell anyone's information.</li>
+<li>Your data. The ${aluno ? "catalog" : "website"} doesn't ask you to sign up, the desktop app has no telemetry, and the project doesn't sell anyone's information.</li>
 </ul>
 <h2>Sponsorship rules</h2>
 <ul>
@@ -348,12 +418,12 @@ ${anunciar}
 <li><b>Links de afiliado.</b> Quando um programa não roda no seu computador, o site pode sugerir uma placa de vídeo alugada por hora ou a peça que falta. Esses links aparecem com o aviso de afiliado. O preço para você não muda.</li>
 <li><b>Patrocínio.</b> Uma faixa separada da vitrine, sempre com o selo "Patrocinado".</li>
 <li><b>Versão Pro.</b> Packs premium feitos pela própria equipe. Projetos de terceiros nunca são vendidos.</li>
-</ul>
+${venda ? "<li><b>Cursos.</b> Cursos feitos pela própria equipe, com aulas em vídeo e PDFs. Você tem 7 dias para desistir da compra e receber o dinheiro de volta.</li>\n" : ""}</ul>
 <h2>O que nunca está à venda</h2>
 <ul>
 <li>A ordem da vitrine, as estrelas, os filtros e a checagem do PC.</li>
 <li>A entrada de um projeto no catálogo, que segue critérios públicos, como ter 500 estrelas ou mais.</li>
-<li>Os seus dados. O site não pede cadastro, o app para o computador não tem telemetria, e o projeto não vende informação de ninguém.</li>
+<li>Os seus dados. O ${aluno ? "catálogo" : "site"} não pede cadastro, o app para o computador não tem telemetria, e o projeto não vende informação de ninguém.</li>
 </ul>
 <h2>Regras do patrocínio</h2>
 <ul>
@@ -364,4 +434,143 @@ ${anunciar}
 ${anunciar}
 <p class="muted">Esta página segue o guia do Conar, que trata comissão de afiliado como publicidade.</p>`;
   return layout({ ...ctx, lang, pagina: "transparencia", titulo: "Transparência", descricao: `Como o ${cfg.marca.nome} se mantém.`, corpo });
+}
+
+// Página de segurança: curadoria, a checagem automática com as 8 verificações, o que acontece com um risco,
+// como o app protege a pessoa e como avisar de um problema. As verificações e os avisos usam os mesmos
+// textos do site (src/textos.mjs), então a página e os selos nunca se contradizem.
+export function paginaSeguranca(ctx) {
+  const { cfg } = ctx;
+  const lang = idioma(ctx);
+  const n = esc(cfg.marca.nome);
+  const verificacoes = SEG_IDS.checks.map((id) => `<li><b>${esc(texto("seg.c." + id, lang))}.</b> ${esc(texto("seg.cd." + id, lang))}</li>`).join("\n");
+  const avisos = SEG_IDS.achados.map((id) => `<li>${esc(texto("seg.f." + id, lang))}</li>`).join("\n");
+  const selo = (k) => esc(texto("seg.b." + k, lang));
+  const repo = String(cfg.comunidade?.repositorio || "").trim();
+  const codigo = /^https:\/\/\S+$/.test(repo) ? ` <a href="${esc(repo)}">${esc(repo.replace(/^https:\/\//, ""))}</a>` : "";
+  if (lang === "en") {
+    const corpo = `
+<p>${n} brings together projects made by other people. This page explains, with no fine print, what we do so you can install with peace of mind, what the automatic check looks at and what it can't guarantee.</p>
+<h2>1. Curation</h2>
+<ul>
+<li>A project joins the catalog with <b>500 stars or more</b> on GitHub. Claude Code mods, which are recent, may join earlier, always with the new-project warning.</li>
+<li>Before a project joins, a person reads its README and checks how to install it on Windows and Mac.</li>
+<li>Everything is downloaded straight from the original repository or from the maker's website. ${n} doesn't host or modify anyone's code.</li>
+<li>Sponsorship never changes the catalog order or the result of the check.</li>
+</ul>
+<h2>2. Automatic check every week</h2>
+<p>Every week, a bot runs every project through 8 checks and publishes the result on its page, with the date and the version that was checked:</p>
+<ul>
+${verificacoes}
+</ul>
+<p>The result becomes a badge, shown on the card and on the page of each project:</p>
+<ul>
+<li><b>${selo("ok")}</b>: the check found no problems.</li>
+<li><b>${selo("atencao")}</b>: it found things worth your attention, such as a new or idle project, or a file that reads passwords. It doesn't mean the project is dangerous, only that the details are worth reading.</li>
+<li><b>${selo("risco")}</b>: it found something that can cause harm, such as sending data to the internet, deleting folders or hiding code.</li>
+</ul>
+<p>Some notes are just for your information, such as a project that runs automatically on every Claude action. They show up as "good to know" and never change the badge.</p>
+<p>Bots make mistakes too. When our curators review a warning, the project page shows their note, and the badge changes if the warning was wrong.</p>
+<h3>What each warning means</h3>
+<ul>
+${avisos}
+</ul>
+<h2>3. When the check finds a risk</h2>
+<ul>
+<li>The project gets the <b>${selo("risco")}</b> badge and is removed from the ready-made packs.</li>
+<li>People who already have it installed get a warning in the app.</li>
+<li>Our curators review the case. If the risk is confirmed, the project leaves the catalog. It only stays listed, with the warning, while the app still needs it to warn people who have it.</li>
+</ul>
+<h2>4. How the app and the installer protect you</h2>
+<ul>
+<li>The website and the scripts show every command before running it.</li>
+<li>The app shows the plan and only installs after you confirm.</li>
+<li>The website only talks to the app through the local address 127.0.0.1, and the app only accepts requests from the official website.</li>
+<li>The app and the installer have no telemetry: they don't measure your usage or send reports.</li>
+<li>The code of the website, the installer and the app is open source under the MIT license.${codigo}</li>
+</ul>
+<h2>5. What the check can't guarantee</h2>
+<p>Stars and an automatic check are not a security audit. A project can change after the last check, and a bot doesn't understand everything. Before installing, review the commands and the project page, and install only what you'll use.</p>
+<h2>6. Found a security problem?</h2>
+<p>Write to ${contato(cfg, lang)} and tell us what you found, in which project or part of ${n}, and how to reproduce it. We reply within 72 hours.</p>
+<ul>
+<li>Please don't make the problem public before it's fixed.</li>
+<li>If the problem is in the code of a catalog project, please also tell its authors on GitHub.</li>
+</ul>
+<p class="muted">Security contact in the standard format: <a href=".well-known/security.txt">/.well-known/security.txt</a>.</p>
+<p class="muted">This is a translation of the Portuguese page. If there is any difference between them, the Portuguese version prevails.</p>`;
+    return layout({ ...ctx, lang, pagina: "seguranca", titulo: "Security", descricao: `How ${cfg.marca.nome} checks catalog projects and protects the people who install them.`, corpo });
+  }
+  const corpo = `
+<p>O ${n} junta projetos feitos por outras pessoas. Esta página explica, sem letra miúda, o que fazemos para você instalar com tranquilidade, o que a checagem automática olha e o que ela não consegue garantir.</p>
+<h2>1. Curadoria</h2>
+<ul>
+<li>Entra no catálogo o projeto com <b>500 estrelas ou mais</b> no GitHub. Mods do Claude Code, que são recentes, podem entrar antes, sempre com o aviso de projeto novo.</li>
+<li>Antes de um projeto entrar, uma pessoa lê o README e confere o jeito de instalar no Windows e no Mac.</li>
+<li>Tudo é baixado direto do repositório original ou do site de quem fez o projeto. O ${n} não hospeda nem modifica o código de ninguém.</li>
+<li>Patrocínio nunca muda a ordem da vitrine nem o resultado da checagem.</li>
+</ul>
+<h2>2. Checagem automática toda semana</h2>
+<p>Toda semana, um robô passa cada projeto por 8 verificações e publica o resultado na página dele, com a data e a versão conferida:</p>
+<ul>
+${verificacoes}
+</ul>
+<p>O resultado vira um selo, que aparece no cartão e na página de cada projeto:</p>
+<ul>
+<li><b>${selo("ok")}</b>: a checagem não achou problemas.</li>
+<li><b>${selo("atencao")}</b>: achou pontos que merecem a sua atenção, como um projeto novo ou parado, ou um arquivo que lê senhas. Não quer dizer que o projeto é perigoso, só que vale ler os detalhes.</li>
+<li><b>${selo("risco")}</b>: achou algo que pode causar dano, como enviar dados para a internet, apagar pastas ou esconder código.</li>
+</ul>
+<p>Alguns avisos são só para você saber, como um projeto que roda sozinho a cada ação do Claude. Eles aparecem como "bom saber" e nunca mudam o selo.</p>
+<p>Robôs também erram. Quando a curadoria confere um aviso, a página do projeto mostra a nota dela, e o selo muda se o aviso foi engano.</p>
+<h3>O que cada aviso quer dizer</h3>
+<ul>
+${avisos}
+</ul>
+<h2>3. Quando a checagem acha um risco</h2>
+<ul>
+<li>O projeto ganha o selo <b>${selo("risco")}</b> e sai dos packs prontos.</li>
+<li>Quem já tem o projeto instalado recebe um aviso no app.</li>
+<li>A curadoria revisa o caso. Se o risco se confirmar, o projeto sai do catálogo. Ele só continua listado, com o aviso, enquanto o app precisar dele para avisar quem já tem.</li>
+</ul>
+<h2>4. Como o app e o instalador protegem você</h2>
+<ul>
+<li>O site e os scripts mostram cada comando antes de rodar.</li>
+<li>O app mostra o plano e só instala depois que você confirma.</li>
+<li>O site só conversa com o app pelo endereço local 127.0.0.1, e o app só aceita pedidos do site oficial.</li>
+<li>O app e o instalador não têm telemetria: não medem o seu uso nem enviam relatórios.</li>
+<li>O código do site, do instalador e do app é aberto, com licença MIT.${codigo}</li>
+</ul>
+<h2>5. O que a checagem não garante</h2>
+<p>Estrelas e checagem automática não são auditoria de segurança. Um projeto pode mudar depois da última checagem, e um robô não entende tudo. Antes de instalar, confira os comandos e a página do projeto, e instale só o que você vai usar.</p>
+<h2>6. Encontrou um problema de segurança?</h2>
+<p>Escreva para ${contato(cfg, lang)} contando o que encontrou, em qual projeto ou parte do ${n}, e como reproduzir. Respondemos em até 72 horas.</p>
+<ul>
+<li>Pedimos que não divulgue o problema antes da correção.</li>
+<li>Se o problema estiver no código de um projeto do catálogo, avise também os autores dele no GitHub.</li>
+</ul>
+<p class="muted">Contato de segurança no formato padrão: <a href=".well-known/security.txt">/.well-known/security.txt</a>.</p>`;
+  return layout({ ...ctx, lang, pagina: "seguranca", titulo: "Segurança", descricao: `Como o ${cfg.marca.nome} checa os projetos do catálogo e protege quem instala.`, corpo });
+}
+
+// /.well-known/security.txt (RFC 9116): como avisar de um problema de segurança.
+// Vale por um ano a partir do dia do build. A Action de toda segunda gera o site de novo, então a data não vence.
+// A hora fica em 00:00 UTC para o arquivo não mudar quando o build roda mais de uma vez no mesmo dia.
+export function montarSecurityTxt({ cfg, agora = new Date() }) {
+  const url = String(cfg.marca?.url || "").replace(/\/$/, "");
+  const email = String(cfg.responsavel?.email || "").trim();
+  const politica = url ? `${url}/${semHtml(PAGINAS.seguranca.pt)}` : "";
+  if (!email && !politica) return "";
+  const expira = new Date(Date.UTC(agora.getUTCFullYear() + 1, agora.getUTCMonth(), agora.getUTCDate()));
+  return (
+    [
+      `Contact: ${email ? "mailto:" + email : politica}`,
+      `Expires: ${expira.toISOString()}`,
+      "Preferred-Languages: pt, en",
+      url ? `Canonical: ${url}/.well-known/security.txt` : "",
+      politica ? `Policy: ${politica}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n") + "\n"
+  );
 }

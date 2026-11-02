@@ -8,7 +8,7 @@ O app é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de
 |---|---|
 | Instalados | Plugins, mods, skills, conectores MCP e programas, com versão, situação e usos em 30 dias. Chave para ativar e desativar, atualizar, abrir a pasta e remover. |
 | Descobrir | O catálogo inteiro, com filtro por categoria, tipo e "roda no meu PC". |
-| Packs | Os packs separados por tema (Terminal e mods, Jogos, Design, Vídeo, Programação, IA no PC), com o progresso de cada um e o botão "Instalar o que falta". |
+| Packs | Os packs separados por tema (Terminal e mods, Jogos, Design, Vídeo, Programação, IA no PC, Engenharia reversa), com o progresso de cada um e o botão "Instalar o que falta". |
 | Uso | Quais skills, plugins, conectores e agentes você mais usa, e o que está ligado sem uso (com o custo em tokens). |
 | Fila | Cada instalação, atualização ou mudança com os passos, o log ao vivo, cancelar e os passos que a pessoa precisa fazer. |
 | Meu PC | Placa de vídeo, memória, o que roda bem e as ferramentas que já estão no computador. |
@@ -43,6 +43,16 @@ Com o app aberto, o site pode marcar o que você já tem e mandar pedidos de ins
 - Rotas: `GET /v1/ping`, `GET /v1/state` (o que está instalado e a situação) e `POST /v1/plan` (pedido de instalação). O pedido só abre a tela de confirmação: nada é instalado sem a pessoa clicar.
 - Também funciona por link: `specialist-agent://install?ids=superpowers,context7` ou `specialist-agent://setup/SA-...`.
 - Dá para desligar em Ajustes.
+
+## Pedir direto ao Claude (conector MCP)
+
+O CLI tem um conector MCP. Ligado no Claude Code, o próprio Claude busca no catálogo, mostra os packs, confere o PC e manda o pedido para o app, que mostra o plano e pede confirmação.
+
+```bash
+claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
+```
+
+Enquanto o pacote não está no npm, use o caminho do projeto: `claude mcp add --scope user specialist-agent -- node /caminho/do/projeto/cli/main.mjs mcp`.
 
 ## Rodar no seu computador
 

@@ -409,6 +409,27 @@ o = sh('ollama')
 ok(o.code === 1 && o.out.includes('catalogo ollama'), 'comando desconhecido que é um id dá a dica certa')
 ok(!existsSync(join(home, 'SpecialistAgent')) && !existsSync(join(home, '.specialist-agent')), 'nada foi criado na pasta do usuário')
 
+// Conector MCP: o agente busca, vê packs e manda pedidos para o app (sem instalar sozinho).
+{
+  const { createTools, handleMessage, expandIds, TOOLS } = await import('../cli/mcp.mjs')
+  const { catalog } = loadCatalog()
+  let aberto = null
+  const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: 'nvidia', vram: 8, ram: 16 }), open: (url) => ((aberto = url), true) })
+  const init = handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, tools, 'v1')
+  ok(init.result.protocolVersion === '2025-06-18' && init.result.capabilities.tools, 'mcp: initialize responde com tools')
+  ok(handleMessage({ jsonrpc: '2.0', method: 'notifications/initialized' }, tools, 'v1') === null, 'mcp: notificação não tem resposta')
+  ok(handleMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, tools, 'v1').result.tools.length === TOOLS.length, 'mcp: lista as ferramentas')
+  ok(handleMessage({ jsonrpc: '2.0', id: 3, method: 'x' }, tools, 'v1').error.code === -32601, 'mcp: método desconhecido dá erro')
+  const busca = JSON.parse(handleMessage({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'search_catalog', arguments: { query: 'roblox' } } }, tools, 'v1').result.content[0].text)
+  ok(busca.items.some((i) => i.id === 'roblox-studio') && busca.items.every((i) => 'security' in i), 'mcp: busca acha Roblox com o selo de segurança')
+  const plano = tools.install_plan({ ids: ['pack:jogos-roblox', 'nao-existe'] })
+  ok(plano.items.length >= 3 && plano.unknown.includes('nao-existe') && plano.system === 'win', 'mcp: plano expande o pack e avisa id desconhecido')
+  const app = tools.open_in_app({ ids: ['emil'] })
+  ok(app.opened && aberto === 'specialist-agent://install?ids=emil', 'mcp: manda o pedido para o app pelo link specialist-agent://')
+  ok(tools.get_item({ id: 'ollama' }).runsOnThisPC.verdict, 'mcp: detalhe diz se roda no PC')
+  ok(expandIds(['combo:canal'], indexCatalog(catalog)).ids.length > 1, 'mcp: combo: também vira itens')
+}
+
 rmSync(TMP, { recursive: true, force: true })
 console.log(`\n${passed} passaram, ${failed} falharam`)
 process.exit(failed ? 1 : 0)

@@ -1,5 +1,6 @@
 // Comandos do terminal: catalogo, combos, instalar, pc, pro, ajuda e versão.
 import { existsSync, readFileSync } from 'node:fs'
+import { runMcp } from './mcp.mjs'
 import { join, dirname } from 'node:path'
 import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -428,6 +429,8 @@ export async function run(argv) {
         return await cmdPC(flags)
       case 'pro':
         return await runPro(rest[0], rest.slice(1), flags)
+      case 'mcp':
+        return await runMcp(version)
       default:
         return 1
     }

@@ -952,6 +952,190 @@
    "licenca": "Apache-2.0",
    "push": "2026-11-01",
    "criado": "2025-03-28"
+  },
+  "LaurieWired/GhidraMCP": {
+   "estrelas": 11692,
+   "contribuidores": 12,
+   "apoio": false,
+   "licenca": "Apache-2.0",
+   "push": "2026-10-10",
+   "criado": "2025-03-23"
+  },
+  "HexRaysSA/ida-mcp": {
+   "estrelas": 1507,
+   "contribuidores": 5,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-10-28",
+   "criado": "2026-08-27"
+  },
+  "horsicq/Detect-It-Easy": {
+   "estrelas": 11843,
+   "contribuidores": 72,
+   "apoio": true,
+   "licenca": "MIT",
+   "push": "2026-11-01",
+   "criado": "2014-06-01"
+  },
+  "duty1g/x64dbg-mcp-server": {
+   "estrelas": 2724,
+   "contribuidores": 5,
+   "apoio": true,
+   "licenca": "MIT",
+   "push": "2026-10-12",
+   "criado": "2026-08-22"
+  },
+  "radareorg/radare2-mcp": {
+   "estrelas": 340,
+   "contribuidores": 16,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-10-15",
+   "criado": "2025-03-22"
+  },
+  "zinja-coder/jadx-ai-mcp": {
+   "estrelas": 2965,
+   "contribuidores": 10,
+   "apoio": true,
+   "licenca": "Apache-2.0",
+   "push": "2026-10-19",
+   "criado": "2025-04-07"
+  },
+  "SimoneAvogadro/android-reverse-engineering-skill": {
+   "estrelas": 8611,
+   "contribuidores": 9,
+   "apoio": false,
+   "licenca": "Apache-2.0",
+   "push": "2026-10-12",
+   "criado": "2026-02-02"
+  },
+  "alufers/mitmproxy2swagger": {
+   "estrelas": 9685,
+   "contribuidores": 25,
+   "apoio": false,
+   "licenca": null,
+   "push": "2026-10-26",
+   "criado": "2022-05-11"
+  },
+  "kalil0321/reverse-api-engineer": {
+   "estrelas": 2405,
+   "contribuidores": 10,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-10-29",
+   "criado": "2025-12-23"
+  },
+  "PortSwigger/mcp-server": {
+   "estrelas": 1271,
+   "contribuidores": 16,
+   "apoio": false,
+   "licenca": "GPL-3.0",
+   "push": "2026-10-30",
+   "criado": "2025-04-02"
+  },
+  "REMnux/remnux-mcp-server": {
+   "estrelas": 134,
+   "contribuidores": 4,
+   "apoio": false,
+   "licenca": "GPL-3.0",
+   "push": "2026-10-29",
+   "criado": "2026-02-02"
+  },
+  "ljagiello/ctf-skills": {
+   "estrelas": 3599,
+   "contribuidores": 6,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-10-30",
+   "criado": "2026-02-01"
+  },
+  "sensepost/objection": {
+   "estrelas": 9479,
+   "contribuidores": 75,
+   "apoio": false,
+   "licenca": "GPL-3.0",
+   "push": "2026-10-27",
+   "criado": "2017-06-29"
+  },
+  "iBotPeaches/Apktool": {
+   "estrelas": 26903,
+   "contribuidores": 143,
+   "apoio": true,
+   "licenca": "Apache-2.0",
+   "push": "2026-10-28",
+   "criado": "2012-03-19"
+  },
+  "NationalSecurityAgency/ghidra": {
+   "estrelas": 96807,
+   "contribuidores": 493,
+   "apoio": false,
+   "licenca": "Apache-2.0",
+   "push": "2026-10-30",
+   "criado": "2019-03-01"
+  },
+  "WerWolv/ImHex": {
+   "estrelas": 55695,
+   "contribuidores": 208,
+   "apoio": true,
+   "licenca": "GPL-2.0",
+   "push": "2026-10-09",
+   "criado": "2020-11-10"
+  },
+  "mandiant/capa": {
+   "estrelas": 6295,
+   "contribuidores": 111,
+   "apoio": false,
+   "licenca": "Apache-2.0",
+   "push": "2026-11-01",
+   "criado": "2020-06-16"
+  },
+  "x64dbg/x64dbg": {
+   "estrelas": 50142,
+   "contribuidores": 199,
+   "apoio": true,
+   "licenca": "NOASSERTION",
+   "push": "2026-10-28",
+   "criado": "2015-04-11"
+  },
+  "radareorg/radare2": {
+   "estrelas": 25234,
+   "contribuidores": 1285,
+   "apoio": false,
+   "licenca": "NOASSERTION",
+   "push": "2026-11-01",
+   "criado": "2012-07-03"
+  },
+  "skylot/jadx": {
+   "estrelas": 51450,
+   "contribuidores": 193,
+   "apoio": false,
+   "licenca": "Apache-2.0",
+   "push": "2026-10-30",
+   "criado": "2013-03-18"
+  },
+  "frida/frida": {
+   "estrelas": 22593,
+   "contribuidores": 55,
+   "apoio": true,
+   "licenca": "NOASSERTION",
+   "push": "2026-11-01",
+   "criado": "2013-04-12"
+  },
+  "mitmproxy/mitmproxy": {
+   "estrelas": 46546,
+   "contribuidores": 655,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-11-01",
+   "criado": "2010-02-16"
+  },
+  "ReFirmLabs/binwalk": {
+   "estrelas": 14579,
+   "contribuidores": 112,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-08-11",
+   "criado": "2013-11-15"
   }
  }
 }
