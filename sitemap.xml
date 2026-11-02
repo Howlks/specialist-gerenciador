@@ -15,6 +15,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/"/>
   </url>
+  <url><loc>https://specialistagent.com.br/explorar</loc><lastmod>2026-11-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/explorar?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/explorar?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/explorar"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/packs</loc><lastmod>2026-11-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/setup</loc><lastmod>2026-11-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/setup?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/setup?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/setup"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/como-funciona</loc><lastmod>2026-11-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/como-funciona?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/como-funciona?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/como-funciona"/>
+  </url>
   <url><loc>https://specialistagent.com.br/termos</loc><lastmod>2026-11-01</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/termos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/terms"/>

@@ -1,0 +1,65 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/0umf92h1sb77c.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+e:"ViewportBoundary"
+f:I[97367,["$2"],"$e"]
+11:"MetadataBoundary"
+12:I[97367,["$2"],"$11"]
+13:"$Sreact.suspense"
+15:I[68027,[],"default",1]
+:HL["/_next/static/chunks/1cr8ra4xm1c0h.css","style"]
+:HC["/",""]
+:HL["/_next/static/chunks/1hfddrpda3mp-.css","style"]
+5:X
+8:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"_5wUvSG_pagina","children":["$","div",null,{"className":"_5wUvSG_wrap","children":[["$","header",null,{"className":"_5wUvSG_topo","children":[["$","a",null,{"className":"_5wUvSG_marca","href":"/","children":[["$","svg",null,{"viewBox":"5 10.9 54 54","aria-hidden":"true","children":[["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,13 54,25.7 32,38.4 10,25.7","fill":"#FFB25E","stroke":"#FFB25E","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"10,25.7 32,38.4 32,62.8 10,50.1","fill":"#F07B1F","stroke":"#F07B1F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,38.4 54,25.7 54,50.1 32,62.8","fill":"#C7570F","stroke":"#C7570F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,31.9 32,44.6 32,48.8 10,36.1","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,44.6 54,31.9 54,36.1 32,48.8","fill":"#F1D4BB"}]]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,39.3 32,52 32,56.2 10,43.5","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,52 54,39.3 54,43.5 32,56.2","fill":"#F1D4BB"}]]}]]}],["$","span",null,{"children":["Specialist ",["$","b",null,{"children":"Agent"}]]}]]}],["$","nav",null,{"className":"_5wUvSG_nav","children":[[["$","a","termos",{"href":"/termos","aria-current":"page","children":"Termos"}],["$","a","privacidade",{"href":"/privacidade","aria-current":"$undefined","children":"Privacidade"}],["$","a","transparencia",{"href":"/transparencia","aria-current":"$undefined","children":"Transparência"}],["$","a","seguranca",{"href":"/seguranca","aria-current":"$undefined","children":"Segurança"}]],["$","a",null,{"className":"_5wUvSG_idioma","href":"/terms","hrefLang":"en","lang":"en","children":"English"}]]}]]}],"$L9","$La"]}]}],["$Lb","$Lc"],"$Ld"]}],"p":false,"v":null}}]]
+7:[["children",{"s":"termos","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q8"}]]
+6:[["children",{"s":"(legal-pt)","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1cr8ra4xm1c0h.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"pt-BR","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}],"p":false,"v":null},"c":"$Q7"}]]
+0:{"P":null,"c":["","termos"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$Lf",null,{"children":"$L10"}],["$","$L12",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$13",null,{"name":"Next.Metadata","children":"$L14"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$15",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"opujzyX-8A_HL8PcOil87"}
+17:I[97367,["$2"],"OutletBoundary"]
+5:C
+16:Te5a,
+<p>Estes termos valem para o site e para as ferramentas do Specialist Agent. Ao usar, você concorda com eles.</p>
+<h2>1. O que é o Specialist Agent</h2>
+<p>Um catálogo gratuito e de código aberto que organiza projetos públicos do GitHub, como plugins, skills, mods, conectores e programas de IA, e ajuda a instalar esses projetos no seu computador.</p>
+<h2>2. Projetos de terceiros</h2>
+<ul>
+<li>O Specialist Agent não é dono, autor nem mantenedor dos projetos listados. Cada projeto pertence aos seus autores e segue a própria licença.</li>
+<li>O Specialist Agent não hospeda, não modifica e não redistribui o código desses projetos. Tudo é baixado direto do repositório original.</li>
+<li>Alguns projetos têm licença que proíbe uso comercial ou exige condições. Confira a licença antes de usar em trabalho pago.</li>
+</ul>
+<h2>3. Instalador e responsabilidade</h2>
+<ul>
+<li>O instalador mostra os comandos antes de rodar. Confira o que ele vai fazer e a página de cada projeto.</li>
+<li>Você instala e usa por sua conta e risco. A vitrine usa sinais públicos, como estrelas, que não são auditoria de segurança.</li>
+<li>O Specialist Agent é oferecido como está, sem garantia. Os responsáveis não respondem por perda de dados, danos ao computador, custos, falhas, uso indevido ou violação de licenças ligados aos projetos baixados.</li>
+</ul>
+<h2>4. O app para o computador</h2>
+
+<ul>
+<li>O app Specialist Agent roda no seu computador. Ele instala, atualiza, liga e desliga projetos de terceiros, e sempre mostra o plano e pede a sua confirmação antes de mudar alguma coisa.</li>
+<li>Para mostrar o que está instalado e as estatísticas de uso, ele lê as configurações do Claude Code (<code>~/.claude</code> e <code>~/.claude.json</code>) e o histórico local das sessões (<code>~/.claude/projects</code>). Essa leitura acontece só no seu computador, e nada disso é enviado para lugar nenhum.</li>
+<li>Para procurar atualizações, ele fala com o GitHub (pelo git) e com specialistagent.com.br (os arquivos catalog.json e app.json), sem mandar nenhum identificador seu.</li>
+<li>O site só conversa com o app pelo endereço local 127.0.0.1, depois que você conecta os dois, e só a partir do site oficial.</li>
+<li>O app não tem telemetria. Conteúdo patrocinado e links de afiliado aparecem sinalizados, como no site.</li>
+<li>As regras de responsabilidade do item 3 também valem para o que você instala pelo app.</li>
+</ul>
+<h2>5. Como o projeto se mantém</h2>
+<p>O catálogo é grátis. O projeto se mantém com apoios da comunidade, patrocínios identificados, links de afiliado sinalizados e uma versão Pro com conteúdo próprio. Nada disso muda a ordem da vitrine. Os detalhes estão na <a href="/transparencia">página de transparência</a>.</p>
+
+<h2>6. Uso ético</h2>
+<p>Use os projetos de forma legal. Clonar a voz ou o rosto de alguém, só com autorização da pessoa. Baixe e use só conteúdo que você tem direito de usar. As ferramentas de engenharia reversa são para programas, apps, sites e aparelhos seus ou que você tem autorização para analisar, para segurança, estudo ou compatibilidade, nunca para piratear, burlar proteção contra cópia ou trapacear em jogos online.</p>
+<h2>7. Marcas</h2>
+<p>O Specialist Agent não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os nomes dos projetos pertencem aos seus donos.</p>
+<h2>8. Mudanças</h2>
+<p>Estes termos podem mudar. A data no topo mostra a última atualização.</p>
+<h2>9. Contato</h2>
+<p>Responsável: Herbert Vicente Cotta Julio. Fale com a gente em <a href="mailto:hvcotta@gmail.com">hvcotta@gmail.com</a>.</p>9:["$","main",null,{"children":[["$","h1",null,{"className":"_5wUvSG_titulo","children":"Termos de uso"}],["$","p",null,{"className":"_5wUvSG_muted","children":"Atualizado em 1 de novembro de 2026."}],["$","div",null,{"className":"_5wUvSG_corpo","dangerouslySetInnerHTML":{"__html":"$16"}}]]}]
+a:["$","footer",null,{"className":"_5wUvSG_rodape","children":"Specialist Agent não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores."}]
+b:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1hfddrpda3mp-.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
+c:["$","script","script-0",{"src":"/_next/static/chunks/2n5qeheznvl4u.js","async":true,"nonce":"$undefined"}]
+d:["$","$L17",null,{"children":["$","$13",null,{"name":"Next.MetadataOutlet","children":"$@18"}]}]
+10:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+19:I[27201,["$2"],"IconMark"]
+14:[["$","title","0",{"children":"Termos de uso · Specialist Agent"}],["$","meta","1",{"name":"description","content":"Termos de uso do Specialist Agent."}],["$","link","2",{"rel":"canonical","href":"https://specialistagent.com.br/termos"}],["$","link","3",{"rel":"alternate","hrefLang":"pt-BR","href":"https://specialistagent.com.br/termos"}],["$","link","4",{"rel":"alternate","hrefLang":"en","href":"https://specialistagent.com.br/terms"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://specialistagent.com.br/termos"}],["$","link","6",{"rel":"icon","href":"/favicon.svg","type":"image/svg+xml"}],["$","link","7",{"rel":"apple-touch-icon","href":"/apple-touch-icon.png"}],["$","$L19","8",{}]]
+18:null
