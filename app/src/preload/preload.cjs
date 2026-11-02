@@ -26,6 +26,9 @@ contextBridge.exposeInMainWorld('sa', {
   pickFolder: call('pickFolder'),
   decode: call('decode'),
   dismissRequest: call('dismissRequest'),
+  webList: call('webList'),
+  webExport: call('webExport'),
+  webForget: call('webForget'),
   on(event, fn) {
     if (!EVENTS.includes(event)) return () => {}
     const h = (_e, data) => fn(data)

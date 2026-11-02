@@ -16,6 +16,7 @@ import { createSettings, createRegistry } from './store.mjs'
 import { detectLang, resolveLang, texts } from './lang.mjs'
 import { decodeCode, isSetupCode } from '../../core/cli/codes.mjs'
 import { readJson, writeJson } from './files.mjs'
+import { createWeb } from './web.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const unpacked = (p) => p.replace(/app\.asar([\\/])/, 'app.asar.unpacked$1')
@@ -31,6 +32,7 @@ const exec = createExec({ os: ctx.os, env: process.env, home: ctx.home })
 const claude = createClaude(ctx, exec)
 const scanner = createScanner(ctx, { claude, exec })
 const updater = createUpdater({ claude, exec })
+const web = createWeb(ctx)
 
 let win = null
 let catalog = loadCatalog(ctx).cat
@@ -347,6 +349,13 @@ function registerIpc() {
   })
   handle('decode', async (code) => (isSetupCode(code) ? decodeCode(code).filter((id) => index.byId[id]) : null))
   handle('dismissRequest', async () => (pendingRequest = null))
+  // Levar skills para a web: gera o .zip para enviar no Claude.ai e guarda a lista
+  handle('webList', async () => web.list())
+  handle('webExport', async (key) => {
+    const e = entryByKey(key)
+    return e ? web.exportar(e) : { ok: false, code: 'sem-item' }
+  })
+  handle('webForget', async (key) => web.forget(key))
 }
 
 // ---------- início ----------

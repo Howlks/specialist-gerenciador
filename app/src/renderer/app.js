@@ -12,7 +12,7 @@
     entries: [], statuses: {}, checking: false, lastCheck: null, claudeCli: true, scannedAt: null,
     jobs: [], usage: null, hw: null, progress: {}, usageDays: 30, bridgePort: null,
     f: { status: 'all', type: 'all', q: '' }, d: { cat: 'all', kind: 'all', q: '', fits: false }, p: { tema: 'all' },
-    drawer: null, modal: null, openJobs: new Set(), closedJobs: new Set(), preHelp: new Set(), details: {}, demo: !window.sa,
+    drawer: null, modal: null, openJobs: new Set(), closedJobs: new Set(), preHelp: new Set(), details: {}, demo: !window.sa, web: [],
   }
   let CAT = null
   let BY = {}
@@ -34,6 +34,7 @@
   }
   const level = (l) => (EN() && CAT?.en?.niveis?.[l]) || l
   const locale = () => (EN() ? 'en' : 'pt-BR')
+  const fmtSize = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', EN() ? '.' : ',') + ' MB' : Math.max(1, Math.round((n || 0) / 1024)) + ' KB')
   const fmtNum = (n) => new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(Number(n) || 0)
   function rel(iso) {
     const d = Date.parse(iso || '')
@@ -232,7 +233,7 @@
 
   // ---------- barra lateral ----------
   const NAV = [
-    ['installed', 'box'], ['discover', 'compass'], ['packs', 'layers'], ['usage', 'chart'], ['activity', 'queue'], ['pc', 'cpu'], ['settings', 'gear'],
+    ['installed', 'box'], ['web', 'globe'], ['discover', 'compass'], ['packs', 'layers'], ['usage', 'chart'], ['activity', 'queue'], ['pc', 'cpu'], ['settings', 'gear'],
   ]
   function activeSponsor() {
     const now = Date.now()
@@ -561,8 +562,36 @@
     <p class="legal">${t('legal')}</p>`
   }
 
+  // ---------- Na web ----------
+  // O Claude.ai não deixa outro app instalar nada na conta. O app gera o .zip de cada skill,
+  // a pessoa envia uma vez e a skill vale no Claude.ai e no Claude Code na web.
+  const webSkills = (e) => (e.source === 'skill' ? 1 : e.source === 'plugin' ? (e.inventory?.skills || []).length : 0)
+  function webTop() {
+    return `<h1>${t('nav.web')}</h1><span class="sub">${t('web.sub')}</span><div class="act">${linkA('https://claude.ai', ico('ext') + t('web.openClaude'), 'btn')}</div>`
+  }
+  function webBody() {
+    const sent = new Set(st.web.map((w) => w.key))
+    const avail = st.entries.filter((e) => webSkills(e) && !sent.has(e.key)).sort((a, b) => nameOf(a).localeCompare(nameOf(b), locale()))
+    const steps = [1, 2, 3].map((n) => `<li>${t('web.step' + n)}</li>`).join('')
+    const out = [`<div class="card web-how"><b>${t('web.howH')}</b><p class="muted">${t('web.intro')}</p><ol>${steps}</ol><p class="note">${ico('info')}<span>${t('web.mcpNote')}</span></p></div>`]
+    out.push(`<div class="section-h"><h2>${t('web.sentH')}</h2><p>${t('web.sentSub')}</p></div>`)
+    if (st.web.length) {
+      out.push(`<div class="table">${st.web.map((w) => {
+        const e = st.entries.find((x) => x.key === w.key)
+        const files = (w.files || []).map((f) => f.name).join(', ')
+        return `<div class="row web-row"><div class="nm"><b>${esc(e ? nameOf(e) : w.name)}</b><small>${esc(files)} · ${t('web.when', relDay(w.at))}</small></div><div class="acts">${e ? `<button class="btn sm" data-act="web-export" data-key="${esc(w.key)}" title="${esc(t('web.regenTip'))}">${ico('refresh')}${t('web.regen')}</button>` : ''}${w.files?.[0] ? `<button class="btn sm" data-act="show-file" data-path="${esc(w.files[0].file)}">${ico('folder')}${t('web.show')}</button>` : ''}<button class="btn sm ghost" data-act="web-forget" data-key="${esc(w.key)}">${t('web.forget')}</button></div></div>`
+      }).join('')}</div><p class="note">${ico('info')}<span>${t('web.removeNote')}</span></p>`)
+    } else out.push(`<div class="empty"><p>${t('web.none')}</p></div>`)
+    out.push(`<div class="section-h"><h2>${t('web.availH')}</h2><p>${t('web.availSub')}</p></div>`)
+    out.push(avail.length
+      ? `<div class="table">${avail.map((e) => `<div class="row web-row"><div class="nm"><b>${esc(nameOf(e))}</b><small>${esc(kindLabel(e.kind))} · ${t('web.nSkills', webSkills(e))}</small></div><div class="acts"><button class="btn sm pri" data-act="web-export" data-key="${esc(e.key)}">${ico('up')}${t('web.gen')}</button></div></div>`).join('')}</div>`
+      : `<div class="empty"><p>${t(st.web.length ? 'web.allSent' : 'web.noneAvail')}</p></div>`)
+    return out.join('')
+  }
+
   const VIEWS = {
     installed: [installedTop, installedBody],
+    web: [webTop, webBody],
     discover: [discoverTop, discoverBody],
     packs: [packsTop, packsBody],
     usage: [usageTop, usageBody],
@@ -612,6 +641,10 @@
         parts.push(`<div><h4>${t('d.inside')}</h4>${inv.map(([k, l]) => `<p style="font-size:13px"><b>${t('d.' + k)}:</b> <span class="muted">${esc(l.slice(0, 18).join(', '))}${l.length > 18 ? '…' : ''}</span></p>`).join('')}</div>`)
       }
       if (!m && e.description) parts.push(`<div><h4>${t('d.about')}</h4><p class="muted">${esc(e.description)}</p></div>`)
+      if (webSkills(e)) {
+        const sent = st.web.find((w) => w.key === e.key)
+        parts.push(`<div class="web-box"><h4>${t('web.drawerH')}</h4><p class="muted" style="font-size:13px">${t('web.drawerTxt')}</p>${sent ? `<p class="note">${ico('check')}<span>${t('web.sentAt', relDay(sent.at))}</span></p>` : ''}<div class="acts-row"><button class="btn ${sent ? '' : 'pri'}" data-act="web-export" data-key="${esc(e.key)}">${ico(sent ? 'refresh' : 'up')}${t(sent ? 'web.regen' : 'web.gen')}</button></div></div>`)
+      }
     }
     if (m) {
       parts.push(`<div><h4>${t('d.about')}</h4><p><b>${esc(tx(m, 'sub'))}.</b> ${esc(tx(m, 'what'))}</p></div>`)
@@ -665,6 +698,10 @@
       const warns = planWarnings(p)
       const cmds = p.steps.filter((s) => s.k !== 'mkdir').map((s) => (s.k === 'header' ? '\n# ' + s.label : (s.k === 'note' ? 'i ' : s.k === 'open' ? '→ ' : s.k === 'copy' ? '(terminal) $ ' : '$ ') + stepText(s))).join('\n').trim()
       return `<div class="modal" data-act="modal-bg"><div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="plan-h"><div class="modal-h"><h2 id="plan-h">${t('plan.title', active.length)}</h2><p>${md.from === 'site' ? t('plan.fromSite') : md.from === 'link' ? t('plan.fromLink') : t('plan.sub', esc(p.base))}</p></div><div class="modal-b"><div class="plan-items">${items}</div>${pre}${warns.length ? `<div class="warns">${warns.map((w) => `<div>${ico('alert')}<span>${esc(w)}</span></div>`).join('')}</div>` : ''}<details class="cmds"><summary>${t('plan.cmds', p.steps.filter((s) => ['exec', 'shell', 'copy'].includes(s.k)).length)}</summary><pre>${esc(cmds)}</pre></details></div><div class="modal-f"><span class="legal">${t('plan.legal')}</span><button class="btn" data-act="modal-close">${t('a.cancel')}</button><button class="btn pri" data-act="plan-go" ${active.length ? '' : 'disabled'}>${t('a.installN', active.length)}</button></div></div></div>`
+    }
+    if (md.type === 'web') {
+      const files = md.files || []
+      return `<div class="modal" data-act="modal-bg"><div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="web-h" style="width:min(520px,100%)"><div class="modal-h"><h2 id="web-h">${t('web.dlgH')}</h2><p>${t('web.dlgSub', files.length)}</p></div><div class="modal-b"><div class="plan-items">${files.map((f) => `<div><span style="color:var(--ok)">${ico('check')}</span><b>${esc(f.name)}.zip</b><small>${esc(fmtSize(f.size))}</small></div>`).join('')}</div><ol class="web-steps">${[2, 3].map((n) => `<li>${t('web.step' + n)}</li>`).join('')}</ol></div><div class="modal-f">${files[0] ? `<button class="btn" data-act="show-file" data-path="${esc(files[0].file)}">${ico('folder')}${t('web.show')}</button>` : ''}${linkA('https://claude.ai', ico('ext') + t('web.openClaude'), 'btn')}<button class="btn pri" data-act="modal-close">${t('a.done')}</button></div></div></div>`
     }
     if (md.type === 'remove') {
       const e = st.entries.find((x) => x.key === md.key)
@@ -886,6 +923,22 @@
       case 'reveal':
         api.open({ path: el.dataset.path })
         return
+      case 'show-file':
+        api.open({ reveal: el.dataset.path })
+        return
+      case 'web-export': {
+        const r = await api.webExport(key)
+        if (r?.ok) {
+          st.web = await api.webList()
+          st.drawer = null
+          st.modal = { type: 'web', files: r.files, folder: r.folder }
+        } else toast(t(r?.code === 'grande' ? 'web.big' : 'web.noSkill', r?.name || ''))
+        break
+      }
+      case 'web-forget':
+        st.web = await api.webForget(key)
+        toast(t('web.forgotten'))
+        break
       case 'hw-refresh':
         st.hw = null
         render()
@@ -988,6 +1041,7 @@
     document.documentElement.dataset.os = b.demo ? 'web' : b.os
     applyTheme()
     applyState(b.state)
+    if (api.webList) api.webList().then((w) => ((st.web = w || []), schedule())).catch(() => {})
     api.on('state', applyState)
     api.on('job', (j) => {
       const i = st.jobs.findIndex((x) => x.id === j.id)

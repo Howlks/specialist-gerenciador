@@ -7,6 +7,7 @@ O app é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de
 | Tela | O que tem |
 |---|---|
 | Instalados | Plugins, mods, skills, conectores MCP e programas, com versão, situação e usos em 30 dias. Chave para ativar e desativar, atualizar, abrir a pasta e remover. |
+| Na web | Gera o arquivo de cada skill instalada para enviar ao Claude.ai, guarda a lista do que foi levado e gera de novo depois de uma atualização. |
 | Descobrir | O catálogo inteiro, com filtro por categoria, tipo e "roda no meu PC". |
 | Packs | Os packs separados por tema (Terminal e mods, Jogos, Design, Vídeo, Programação, IA no PC, Engenharia reversa), com o progresso de cada um e o botão "Instalar o que falta". |
 | Uso | Quais skills, plugins, conectores e agentes você mais usa, e o que está ligado sem uso (com o custo em tokens). |
@@ -33,6 +34,19 @@ O app é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de
 ### Uso das skills
 
 O app lê o histórico que o próprio Claude Code guarda no computador (`~/.claude/projects`) e conta as skills, os comandos, os agentes e os conectores usados por dia. Lê só o que é novo desde a última vez e guarda o resumo em `~/.specialist-agent/usage.json`. Nada sai do computador.
+
+## Na web (Claude.ai e Claude Code na web)
+
+O Claude.ai não tem API para outro app instalar, listar ou remover skills, plugins ou conectores na conta da pessoa. Então o caminho é este:
+
+- O app gera um `.zip` por skill (a pasta com o `SKILL.md`, sem `.git` nem `node_modules`) na pasta `~/SpecialistAgent/Para a web`. Para plugin, gera um `.zip` para cada skill de dentro dele.
+- A pessoa envia uma vez no Claude.ai, em **Personalizar (Customize) › Skills › +**, com a execução de código ligada. Vale em todos os planos.
+- A skill enviada ao Claude.ai também vale nas sessões do Claude Code na web.
+- Para tirar, a pessoa remove no Claude.ai e clica em **Tirar da lista** no app. Depois de uma atualização, **Gerar de novo** e enviar o arquivo novo.
+- Comandos, agentes e conectores de um plugin não vão por arquivo. Conectores se adicionam no Claude.ai em **Personalizar › Conectores**. No Claude Code na web, o repositório pode trazer as skills em `.claude/skills` e os conectores em `.mcp.json`; plugins declarados no repositório não são instalados sozinhos na nuvem.
+- Times (Team e Enterprise) têm mais um caminho: o dono da organização sincroniza um marketplace de plugins do GitHub (repositório privado) e escolhe o que fica disponível ou instalado para todos.
+
+A lista do que foi levado fica em `~/.specialist-agent/web.json`.
 
 ## Ligação com o site
 

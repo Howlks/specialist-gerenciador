@@ -272,3 +272,45 @@ test('PATH: inclui as pastas comuns e acha programas', () => {
   assert.equal(which('definitivamente-nao-existe-xyz', { os: 'linux', path: p }), null)
   assert.ok(which('sh', { os: 'linux', path: '/bin:/usr/bin' }))
 })
+
+test('na web: gera o .zip da skill com a pasta e o SKILL.md, sem .git', async () => {
+  const { createWeb, crc32 } = await import('../src/main/web.mjs')
+  const { inflateRawSync } = await import('node:zlib')
+  const home = mkdtempSync(join(tmpdir(), 'sa-web-'))
+  const ctx = { data: join(home, '.specialist-agent'), base: join(home, 'SpecialistAgent') }
+  const dir = join(home, '.claude', 'skills', 'minha-skill')
+  mkdirSync(join(dir, 'ref'), { recursive: true })
+  writeFileSync(join(dir, 'SKILL.md'), '---\nname: minha-skill\ndescription: teste\n---\nOlá, mundo')
+  writeFileSync(join(dir, 'ref', 'a.txt'), 'x'.repeat(5000))
+  mkdirSync(join(dir, '.git'))
+  writeFileSync(join(dir, '.git', 'HEAD'), 'ref: refs/heads/main')
+  const web = createWeb(ctx)
+  const r = web.exportar({ key: 'skill:minha-skill', source: 'skill', name: 'Minha skill', path: dir })
+  assert.equal(r.ok, true)
+  const buf = readFileSync(r.files[0].file)
+  const fim = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
+  assert.equal(buf.readUInt16LE(fim + 10), 2, 'só SKILL.md e ref/a.txt; .git fica de fora')
+  const nomes = []
+  let o = 0
+  while (buf.readUInt32LE(o) === 0x04034b50) {
+    const metodo = buf.readUInt16LE(o + 8)
+    const tam = buf.readUInt32LE(o + 18)
+    const n = buf.readUInt16LE(o + 26)
+    const nome = buf.subarray(o + 30, o + 30 + n).toString('utf8')
+    const corpo = buf.subarray(o + 30 + n, o + 30 + n + tam)
+    const dado = metodo === 8 ? inflateRawSync(corpo) : corpo
+    assert.equal(crc32(dado), buf.readUInt32LE(o + 14), nome)
+    if (nome.endsWith('SKILL.md')) assert.ok(dado.toString('utf8').includes('Olá, mundo'))
+    nomes.push(nome)
+    o += 30 + n + tam
+  }
+  assert.deepEqual(nomes.sort(), ['minha-skill/SKILL.md', 'minha-skill/ref/a.txt'])
+  assert.deepEqual(web.list().map((x) => x.key), ['skill:minha-skill'])
+  assert.deepEqual(web.forget('skill:minha-skill'), [])
+  assert.equal(existsSync(r.files[0].file), false)
+  assert.equal(web.exportar({ key: 'mcp:x', source: 'mcp', path: dir }).ok, false)
+  const plug = join(home, 'plug')
+  mkdirSync(join(plug, 'skills', 'a'), { recursive: true })
+  writeFileSync(join(plug, 'skills', 'a', 'SKILL.md'), '---\nname: a\n---')
+  assert.equal(web.exportar({ key: 'plugin:p@m', source: 'plugin', name: 'P', path: plug, inventory: { skills: ['a', 'nao-existe'] } }).files.length, 1)
+})

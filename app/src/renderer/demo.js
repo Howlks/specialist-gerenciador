@@ -96,6 +96,7 @@ window.SA_DEMO = function () {
   const registry = { versao: 1, items: {} }
   let jobs = []
   let n = 0
+  let web = []
   const state = () => ({ entries, statuses, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck })
 
   // Passos de exemplo a partir do catálogo, para o plano parecer o de verdade.
@@ -248,6 +249,18 @@ window.SA_DEMO = function () {
     pickFolder: async () => null,
     decode: async () => null,
     dismissRequest: async () => null,
+    // "Na web" na demonstração: guarda só na memória, sem arquivo de verdade
+    webList: async () => web.slice(),
+    webExport: async (key) => {
+      const e = entries.find((x) => x.key === key)
+      const names = !e ? [] : e.source === 'skill' ? [e.id] : e.source === 'plugin' ? e.inventory?.skills || [] : []
+      if (!names.length) return { ok: false, code: 'sem-skill' }
+      const folder = paths.base + sep + 'Para a web'
+      const files = names.map((n) => ({ name: n, file: folder + sep + n + '.zip', size: 4096 + n.length * 911 }))
+      web = [{ key, name: e.name, itemId: e.itemId || null, files, at: new Date().toISOString() }, ...web.filter((w) => w.key !== key)]
+      return { ok: true, files, folder }
+    },
+    webForget: async (key) => ((web = web.filter((w) => w.key !== key)), web.slice()),
     on(ev, fn) {
       ;(L[ev] = L[ev] || []).push(fn)
       return () => (L[ev] = (L[ev] || []).filter((f) => f !== fn))
