@@ -16,12 +16,13 @@
     "atualizar": "node scripts/atualizar.mjs",
     "descobrir": "node scripts/descobrir.mjs",
     "seguranca": "node scripts/seguranca.mjs",
-    "test": "node scripts/validar.mjs && node tests/test-build.mjs && vitest run --project @specialist-agent/core --project @specialist-agent/sync --project specialist-agent && node --test tests/test-seguranca.mjs",
+    "test": "node scripts/validar.mjs && node tests/test-build.mjs && vitest run --project @specialist-agent/core --project @specialist-agent/sync --project specialist-agent && node --test tests/test-seguranca.mjs tests/test-versao.mjs",
     "app": "cd apps/desktop && npm start",
     "app:previa": "node scripts/build.mjs && cd apps/desktop && npm run previa",
     "cli": "node packages/cli/src/main.ts",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "versao": "node scripts/versao.mjs"
   },
   "engines": {
     "node": ">=18"
