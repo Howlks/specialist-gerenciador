@@ -7,7 +7,7 @@ import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Rico } from '@/lib/i18n/Rico'
 import { useMontado } from '@/lib/useMontado'
 import { Botao } from '@/components/Botao'
-import { urlDownload } from '../app-ponte/links'
+import { pelaLoja, urlDownload } from '../app-ponte/links'
 import { sistemaDownload } from '../app-ponte/useTemApp'
 import { sistemaDoNavegador } from '../meu-pc/deteccao'
 import { CenaLogo } from './CenaLogo'
@@ -19,12 +19,13 @@ function BotoesHero() {
   const { pc } = useEstado()
   const navegador = useMontado() ? sistemaDoNavegador() : ''
   const os = sistemaDownload(pc.os, navegador)
-  const url = pc.os === 'mobile' || navegador === 'mobile' ? '' : urlDownload(app.downloads, os)
+  const intel = pc.brand === 'intel' || pc.brand === 'amd'
+  const url = pc.os === 'mobile' || navegador === 'mobile' ? '' : urlDownload(app.downloads, os, intel)
   return (
     <div className={s.cta}>
       {url && (
         <Botao variante="pri" tamanho="lg" icone="dl" href={url}>
-          {T.t('hero.ctaApp', { os: T.osN(os) })}
+          {pelaLoja(app.downloads, os) ? T.t('hero.ctaLoja') : T.t('hero.ctaApp', { os: T.osN(os) })}
         </Botao>
       )}
       <Botao variante={url ? undefined : 'pri'} tamanho="lg" href="/packs">

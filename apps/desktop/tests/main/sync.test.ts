@@ -7,7 +7,7 @@ import { perfilVazio, salvarDispositivo } from '@specialist-agent/sync/perfil'
 import type { Entry } from '../../src/shared/types'
 import { canEncrypt, createCofre, type SafeStorageLike } from '../../src/main/account/cofre'
 import { chosenHere, deviceSnapshot, installedMap } from '../../src/main/account/snapshot'
-import { parseLatestYml } from '../../src/main/app-update'
+import { createAppUpdate, parseLatestYml } from '../../src/main/app-update'
 
 const entry = (o: Partial<Entry>): Entry => ({ key: 'plugin:a@m', source: 'plugin', id: 'a@m', name: 'A', itemId: 'superpowers', kind: 'plugin', enabled: true, can: { toggle: true, update: true, remove: true, open: true }, ...o })
 
@@ -71,4 +71,26 @@ test('atualização do app: lê a versão e o instalador do latest-*.yml', () =>
   expect(parseLatestYml(yml, '.dmg')).toEqual({ version: '1.2.0', file: 'Specialist-Agent-1.2.0-mac.dmg' })
   expect(parseLatestYml(yml, '.AppImage')).toBeNull()
   expect(parseLatestYml('version: 1.2.0\npath: Specialist-Agent-1.2.0-x86_64.AppImage\n', '.AppImage')).toEqual({ version: '1.2.0', file: 'Specialist-Agent-1.2.0-x86_64.AppImage' })
+})
+
+test('atualização do app no Mac: um .dmg por tipo de chip', () => {
+  const yml = 'version: 3.1.0\nfiles:\n  - url: Specialist-Agent-3.1.0-mac-arm64.dmg\n    sha512: a\n  - url: Specialist-Agent-3.1.0-mac-x64.dmg\n    sha512: b\npath: Specialist-Agent-3.1.0-mac-arm64.dmg\n'
+  expect(parseLatestYml(yml, '.dmg', 'arm64')?.file).toBe('Specialist-Agent-3.1.0-mac-arm64.dmg')
+  expect(parseLatestYml(yml, '.dmg', 'x64')?.file).toBe('Specialist-Agent-3.1.0-mac-x64.dmg')
+  expect(parseLatestYml(yml, '.dmg')?.file).toBe('Specialist-Agent-3.1.0-mac-arm64.dmg')
+})
+
+test('instalado pela Microsoft Store: o app não procura versão nova', async () => {
+  let pedidos = 0
+  const estados: unknown[] = []
+  const upd = createAppUpdate({
+    os: 'win', packaged: true, version: '3.0.0', auto: () => true, appImage: false, store: true, arch: 'x64',
+    fetchText: async () => { pedidos++; return null },
+    openExternal: () => undefined,
+    emit: (st) => estados.push(st),
+  })
+  const st = await upd.check()
+  expect(st).toMatchObject({ status: 'idle', store: true })
+  expect(pedidos).toBe(0)
+  expect(upd.install()).toBe(false)
 })

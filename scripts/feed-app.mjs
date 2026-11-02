@@ -4,6 +4,12 @@
 
 const texto = (v) => (typeof v === "string" ? v : "");
 
+// ID do produto na Microsoft Store (12 letras e números, como 9NBLGGH4R315); vazio quando o app ainda não está lá.
+export const lojaWindows = (loja) => {
+  const id = texto(loja && loja.windows).trim().toUpperCase();
+  return /^[0-9A-Z]{12}$/.test(id) ? id : "";
+};
+
 // Mesma regra do site: precisa de nome e link, e sai do ar depois da data "ate".
 export function patrociniosAtivos(lista, hoje) {
   return (Array.isArray(lista) ? lista : []).filter((p) => p && p.nome && p.url && (!p.ate || p.ate >= hoje));
@@ -21,7 +27,8 @@ export function montarFeedApp({ config, agora = new Date() }) {
     geradoEm: agora.toISOString(),
     app: {
       versao: texto(app.versao),
-      downloads: { win: texto(downloads.win), mac: texto(downloads.mac), linux: texto(downloads.linux) },
+      downloads: { win: texto(downloads.win), mac: texto(downloads.mac), macIntel: texto(downloads.macIntel), linux: texto(downloads.linux) },
+      loja: { windows: lojaWindows(app.loja) },
     },
     patrocinios: patrociniosAtivos(config.patrocinios, hoje).map((p) => ({
       nome: String(p.nome),

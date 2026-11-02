@@ -55,6 +55,8 @@ const appUpdate = createAppUpdate({
   version: app.getVersion(),
   auto: () => settings.get().autoUpdate,
   appImage: !!process.env.APPIMAGE,
+  store: !!process.windowsStore,
+  arch: process.arch,
   fetchText: async (url) => {
     const r = await net.fetch(url, { signal: AbortSignal.timeout(15000) })
     return r.ok ? r.text() : null

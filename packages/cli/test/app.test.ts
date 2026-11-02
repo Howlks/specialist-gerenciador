@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { appCandidates, baixar, downloadDir, findInstalledApp, hashEsperado, lerFeed, sha512DoYml, urlConfiavel } from '../src/app/manager.ts'
+import { appCandidates, baixar, downloadDir, findInstalledApp, hashEsperado, instaladorPara, lerFeed, linkLoja, sha512DoYml, urlConfiavel } from '../src/app/manager.ts'
 
 const REL = 'https://github.com/HerbertJulio/specialist-agent/releases/download/app-v1.0.0/'
 const resposta = (corpo: string | Uint8Array, init: ResponseInit & { url?: string } = {}) => {
@@ -22,8 +22,18 @@ describe('app gerenciador', () => {
   })
 
   it('lê o feed e descarta links estranhos', async () => {
-    const f = (async () => resposta(JSON.stringify({ app: { versao: '1.0.0', downloads: { win: REL + 'a.exe', mac: 'https://evil.example/x.dmg', linux: '' } } }))) as unknown as typeof fetch
-    expect(await lerFeed('https://site/app.json', f)).toEqual({ versao: '1.0.0', downloads: { win: REL + 'a.exe' } })
+    const f = (async () => resposta(JSON.stringify({ app: { versao: '1.0.0', downloads: { win: REL + 'a.exe', mac: 'https://evil.example/x.dmg', linux: '' }, loja: { windows: 'nada' } } }))) as unknown as typeof fetch
+    expect(await lerFeed('https://site/app.json', f)).toEqual({ versao: '1.0.0', downloads: { win: REL + 'a.exe' }, lojaWindows: '' })
+  })
+
+  it('Windows pela Microsoft Store e Mac pelo tipo de chip', async () => {
+    const corpo = { app: { versao: '3.1.0', downloads: { win: REL + 's.exe', mac: REL + 'm-arm64.dmg', macIntel: REL + 'm-x64.dmg' }, loja: { windows: '9nblggh4r315' } } }
+    const feed = await lerFeed('https://site/app.json', (async () => resposta(JSON.stringify(corpo))) as unknown as typeof fetch)
+    expect(feed.lojaWindows).toBe('9NBLGGH4R315')
+    expect(linkLoja(feed.lojaWindows).app).toBe('ms-windows-store://pdp/?productid=9NBLGGH4R315')
+    expect(instaladorPara(feed, 'mac', 'arm64')).toBe(REL + 'm-arm64.dmg')
+    expect(instaladorPara(feed, 'mac', 'x64')).toBe(REL + 'm-x64.dmg')
+    expect(instaladorPara(feed, 'win', 'x64')).toBe(REL + 's.exe')
   })
 
   it('acha o app instalado em cada sistema', () => {

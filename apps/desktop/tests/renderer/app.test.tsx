@@ -100,10 +100,10 @@ describe('janela em modo demonstração', () => {
 
   test('versão nova do app: pronta para reiniciar ou disponível para baixar', async () => {
     const { store } = await mount()
-    act(() => store.set({ update: { status: 'ready', version: '9.9.9', percent: 100, manual: false } }))
+    act(() => store.set({ update: { status: 'ready', version: '9.9.9', percent: 100, manual: false, store: false } }))
     expect(await screen.findByText('Versão 9.9.9 pronta')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Reiniciar e atualizar' })).toBeTruthy()
-    act(() => store.set({ update: { status: 'available', version: '9.9.9', percent: null, manual: true } }))
+    act(() => store.set({ update: { status: 'available', version: '9.9.9', percent: null, manual: true, store: false } }))
     expect(await screen.findByText('Versão 9.9.9 disponível')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Baixar' })).toBeTruthy()
   })

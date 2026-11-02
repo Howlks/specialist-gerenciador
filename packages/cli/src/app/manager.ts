@@ -14,7 +14,10 @@ type Env = Record<string, string | undefined>
 
 export interface AppFeed {
   versao: string
-  downloads: Partial<Record<OS, string>>
+  /** win, mac (chip Apple), macIntel e linux */
+  downloads: Partial<Record<OS | 'macIntel', string>>
+  /** ID do produto na Microsoft Store, quando o app já está lá. */
+  lojaWindows: string
 }
 
 /** Só aceita instaladores publicados nas Releases do GitHub, por https. */
@@ -31,14 +34,23 @@ export function urlConfiavel(url: unknown): url is string {
 export async function lerFeed(url: string = FEED_URL, f: typeof fetch = globalThis.fetch): Promise<AppFeed> {
   const r = await f(url, { signal: AbortSignal.timeout(15000), headers: { accept: 'application/json' } })
   if (!r.ok) throw new Error(`o site respondeu ${r.status}`)
-  const d = (await r.json()) as { app?: { versao?: unknown; downloads?: Record<string, unknown> } }
+  const d = (await r.json()) as { app?: { versao?: unknown; downloads?: Record<string, unknown>; loja?: { windows?: unknown } } }
   const downloads: AppFeed['downloads'] = {}
-  for (const os of ['win', 'mac', 'linux'] as const) {
+  for (const os of ['win', 'mac', 'macIntel', 'linux'] as const) {
     const link = d.app?.downloads?.[os]
     if (urlConfiavel(link)) downloads[os] = link
   }
-  return { versao: typeof d.app?.versao === 'string' ? d.app.versao : '', downloads }
+  const loja = String(d.app?.loja?.windows ?? '').toUpperCase()
+  return { versao: typeof d.app?.versao === 'string' ? d.app.versao : '', downloads, lojaWindows: /^[0-9A-Z]{12}$/.test(loja) ? loja : '' }
 }
+
+/** O instalador para este computador: no Mac com Intel, o .dmg x64. */
+export function instaladorPara(feed: AppFeed, os: OS, arch: string): string | undefined {
+  if (os === 'mac' && arch === 'x64' && feed.downloads.macIntel) return feed.downloads.macIntel
+  return feed.downloads[os]
+}
+
+export const linkLoja = (id: string) => ({ app: `ms-windows-store://pdp/?productid=${id}`, web: `https://apps.microsoft.com/detail/${id}` })
 
 /** Lugares onde o instalador costuma deixar o app. */
 export function appCandidates(os: OS, env: Env, home: string): string[] {

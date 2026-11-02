@@ -24,7 +24,8 @@ config.app = {
   versao,
   downloads: {
     win: `${base}Specialist-Agent-Setup-${versao}.exe`,
-    mac: `${base}Specialist-Agent-${versao}-mac.dmg`,
+    mac: `${base}Specialist-Agent-${versao}-mac-arm64.dmg`,
+    macIntel: `${base}Specialist-Agent-${versao}-mac-x64.dmg`,
     linux: `${base}Specialist-Agent-${versao}-x86_64.AppImage`,
   },
 };

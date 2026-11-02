@@ -36,6 +36,8 @@ const obj = (x: unknown): Bruto => (x && typeof x === 'object' && !Array.isArray
 const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '')
 const https = (x: unknown) => (/^https:\/\/\S+$/.test(txt(x)) ? txt(x) : '')
 const link = (x: unknown): Link => ({ nome: txt(obj(x).nome), url: https(obj(x).url) })
+/** Página do app na Microsoft Store a partir do ID do produto (12 letras e números). */
+const urlLoja = (id: unknown) => (/^[0-9A-Z]{12}$/.test(txt(id).toUpperCase()) ? `https://apps.microsoft.com/detail/${txt(id).toUpperCase()}` : '')
 
 export function montarConfigPublica(config: unknown, npm: unknown = {}): ConfigPublica {
   const c = obj(config)
@@ -62,7 +64,7 @@ export function montarConfigPublica(config: unknown, npm: unknown = {}): ConfigP
     pro: { nome: txt(pro.nome), proUrl: https(pro.proUrl), proPreco: txt(pro.proPreco) },
     comunidade: { repositorio: normalizarRepo(obj(c.comunidade).repositorio) },
     analytics: { nome: txt(c.analytics), token: txt(c.analyticsToken) },
-    app: { downloads: { win: https(dl.win), mac: https(dl.mac), linux: https(dl.linux) }, porta: Number(app.porta) || 47821 },
+    app: { downloads: { win: https(dl.win), mac: https(dl.mac), macIntel: https(dl.macIntel), linux: https(dl.linux), loja: urlLoja(obj(app.loja).windows) }, porta: Number(app.porta) || 47821 },
     conta: { googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb) },
     npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
   }

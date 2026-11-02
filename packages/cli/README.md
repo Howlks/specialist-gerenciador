@@ -8,7 +8,7 @@ Gerenciador de pacotes de IA para o Claude Code e para IA no seu computador: mod
 npx specialist-agent app
 ```
 
-Baixa o instalador certo para o seu sistema (Windows, Mac ou Linux) direto das Releases do GitHub, confere o arquivo pelo sha512 publicado e abre. Se o app já estiver instalado, só abre. Com `--baixar`, só baixa.
+Baixa o instalador certo para o seu sistema (Windows, Mac com chip Apple ou Intel, Linux) direto das Releases do GitHub, confere o arquivo pelo sha512 publicado e abre. Se o app já estiver instalado, só abre. No Windows, quando o app já está na Microsoft Store, abre a página dele na loja, que instala sem aviso. Com `--baixar`, só baixa o instalador.
 
 ## Usar pelo terminal
 

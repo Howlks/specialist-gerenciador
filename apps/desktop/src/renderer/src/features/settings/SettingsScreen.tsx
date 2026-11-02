@@ -22,6 +22,7 @@ function UpdateStatus() {
   const { t } = useI18n()
   const a = useActions()
   const update = useUi((s) => s.update)
+  if (update.store) return null
   if (update.status === 'checking')
     return (
       <Button small disabled>
@@ -89,11 +90,11 @@ export function SettingsBody() {
         <SwitchRow title={t('set.auto.check')} sub={st.lastCheck ? t('check.last', rel(st.lastCheck)) : t('set.auto.checkSub')} checked={st.autoCheck} onChange={() => flip('autoCheck')} />
         <SwitchRow title={t('set.bridge')} sub={st.bridge && bridgePort ? t('set.bridgeOn', bridgePort) : t('set.bridgeSub')} checked={st.bridge} onChange={() => flip('bridge')} />
         <SwitchRow title={t('set.notify')} sub={t('set.notifySub')} checked={st.notify} onChange={() => flip('notify')} />
-        <SwitchRow title={t('upd.setting')} sub={os === 'mac' ? t('upd.settingMac') : t('upd.settingSub')} checked={st.autoUpdate} onChange={() => flip('autoUpdate')} />
+        {!update.store && <SwitchRow title={t('upd.setting')} sub={os === 'mac' ? t('upd.settingMac') : t('upd.settingSub')} checked={st.autoUpdate} onChange={() => flip('autoUpdate')} />}
       </SettingsList>
       <SectionHeader title={t('set.about')} />
       <SettingsList>
-        <SettingRow title={`Specialist Agent ${version}`} sub={updateLine(update) || t('set.aboutSub')}>
+        <SettingRow title={`Specialist Agent ${version}`} sub={update.store ? t('upd.store') : updateLine(update) || t('set.aboutSub')}>
           <UpdateStatus />
           <ExternalLink href={siteUrl(catalog)} className={linkButtonClass()}>
             <Icon name="globe" />

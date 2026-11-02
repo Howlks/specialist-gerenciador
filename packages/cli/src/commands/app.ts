@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { currentOS, OS_NAMES } from '@specialist-agent/core/hardware'
 import type { OS } from '@specialist-agent/core/types'
 import type { Flags } from '../args.ts'
-import { baixar, downloadDir, FEED_URL, findInstalledApp, hashEsperado, lerFeed, RELEASES_URL } from '../app/manager.ts'
+import { baixar, downloadDir, FEED_URL, findInstalledApp, hashEsperado, instaladorPara, lerFeed, linkLoja, RELEASES_URL } from '../app/manager.ts'
 import { BRAND, c, fail, say, tilde, wrap } from '../ui.ts'
 
 /** Abre um arquivo ou app sem prender o terminal. Devolve false se não deu. */
@@ -17,6 +17,18 @@ function abrir(caminho: string, os: OS, comoApp: boolean): boolean {
       os === 'mac'
         ? spawn('open', comoApp ? ['-a', caminho] : [caminho], { detached: true, stdio: 'ignore' })
         : spawn(caminho, [], { detached: true, stdio: 'ignore', windowsHide: false })
+    p.on('error', () => undefined)
+    p.unref()
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Abre a página do app na Microsoft Store pelo link ms-windows-store://. */
+function abrirLoja(url: string): boolean {
+  try {
+    const p = spawn('cmd', ['/d', '/c', 'start', '""', url], { detached: true, stdio: 'ignore', windowsHide: true })
     p.on('error', () => undefined)
     p.unref()
     return true
@@ -57,7 +69,13 @@ export async function cmdApp(flags: Flags, env: Record<string, string | undefine
     say(`  Baixe direto em ${RELEASES_URL}`)
     return 1
   }
-  const url = feed.downloads[os]
+  if (os === 'win' && feed.lojaWindows && !flags.baixar) {
+    const loja = linkLoja(feed.lojaWindows)
+    say(`  Abrindo o ${BRAND} na Microsoft Store...`)
+    if (!abrirLoja(loja.app)) say(`  Abra no navegador: ${loja.web}`)
+    return 0
+  }
+  const url = instaladorPara(feed, os, process.arch)
   if (!url) {
     fail(`  Não achei o instalador do app para ${OS_NAMES[os]}.`)
     say(`  Veja as versões publicadas em ${RELEASES_URL}`)

@@ -2,6 +2,7 @@
 // No app de verdade quem responde é o window.sa (preload); este arquivo nem entra no build do app.
 import { normalizeCatalog } from '@specialist-agent/core/catalog'
 import catalogJson from '@repo/catalog/catalog.json'
+import desktopPkg from '@repo/apps/desktop/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
 import type { Catalog } from '../../../../shared/catalog'
 import type { AccountState, AppUpdateState, Entry, Lang, Registry, ScanState, WebRecord } from '../../../../shared/types'
@@ -12,7 +13,7 @@ import { createDemoJobs, demoPlan } from './jobs'
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Cenários para as capturas de tela: ?cenario=conta,atualizacao */
+/** Cenários para as capturas de tela: ?cenario=conta,atualizacao,loja (loja: sem patrocínio, afiliado nem Pro, como o app sai hoje) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('cenario')?.split(',').includes(name) ?? false
 
 export function createDemoApi(): SaApi {
@@ -31,7 +32,7 @@ export function createDemoApi(): SaApi {
   const hw = demoHardware(os)
   const registry: Registry = { versao: 1, items: {} }
   let web: WebRecord[] = []
-  let update: AppUpdateState = scenario('atualizacao') ? { status: 'ready', version: '1.1.0', percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: os === 'mac' }
+  let update: AppUpdateState = scenario('atualizacao') ? { status: 'ready', version: '1.1.0', percent: 100, manual: false, store: false } : { status: 'idle', version: null, percent: null, manual: os === 'mac', store: false }
   const state = (): ScanState => ({ entries: [...entries], statuses: { ...statuses }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck })
   const jobs = createDemoJobs((j) => emit('job', j), autoLang)
   const account = createDemoAccount((a: AccountState) => emit('account', a), () => entries, scenario('conta'))
@@ -43,7 +44,7 @@ export function createDemoApi(): SaApi {
   }
 
   return {
-    boot: async () => ({ version: '1.0.0', os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: demoFeed(autoLang), registry, state: state(), hw, usage, jobs: jobs.list(), bridgePort: 47821, paths, request: null, update, account: account.get() }),
+    boot: async () => ({ version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('loja') ? { ...demoFeed(autoLang), patrocinios: [], afiliados: {}, pro: {} } : demoFeed(autoLang), registry, state: state(), hw, usage, jobs: jobs.list(), bridgePort: 47821, paths, request: null, update, account: account.get() }),
     scan: async () => state(),
     check: async () => {
       for (let k = 1; k <= entries.length; k += 3) {

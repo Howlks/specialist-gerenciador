@@ -53,7 +53,14 @@
   "downloads": {
    "win": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.0.0/Specialist-Agent-Setup-3.0.0.exe",
    "mac": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.0.0/Specialist-Agent-3.0.0-mac.dmg",
+   "macIntel": "",
    "linux": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.0.0/Specialist-Agent-3.0.0-x86_64.AppImage"
+  },
+  "loja": {
+   "windows": "",
+   "identityName": "",
+   "publisher": "",
+   "publisherDisplayName": "Herbert Vicente Cotta Julio"
   },
   "porta": 47821
  },

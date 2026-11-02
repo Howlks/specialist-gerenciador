@@ -4,6 +4,7 @@ export const inicio = {
   "hero.h1": ["Transforme o seu Claude Code num <em>especialista</em>.", "Turn your Claude Code into a <em>specialist</em>."],
   "hero.lede": ["Instale, atualize, ligue e desligue mods, skills, plugins e programas de IA num app só. Packs prontos, checagem do seu PC e tudo direto do GitHub.", "Install, update, turn on and turn off AI mods, skills, plugins and programs in one app. Ready-made packs, a PC check and everything straight from GitHub."],
   "hero.ctaApp": ["Baixar o app para {os}", "Download the app for {os}"],
+  "hero.ctaLoja": ["Baixar na Microsoft Store", "Get it from Microsoft Store"],
   "hero.ctaPacks": ["Ver packs prontos", "See ready-made packs"],
   "hero.ctaExplore": ["Explorar o catálogo", "Explore the catalog"],
   "facts.projects": ["projetos", "projects"],

@@ -5,7 +5,8 @@ name: Lançar versão
 #   2. gera os instaladores do app para Windows (.exe), Mac (.dmg) e Linux (.AppImage);
 #   3. grava a versão, cria a tag e a Release no GitHub com os instaladores (o app instalado se atualiza por ela);
 #   4. publica o pacote specialist-agent no npm com o mesmo número;
-#   5. liga o botão "Baixar o app" do site aos arquivos novos e publica o site.
+#   5. liga o botão "Baixar o app" do site aos arquivos novos e publica o site;
+#   6. gera o pacote da Microsoft Store (.msix) e, com as credenciais do Partner Center, envia para a loja (docs/LOJA-WINDOWS.md).
 # Lança com commits feat, fix, perf, refactor ou revert. Só docs, ci, chore, test, style ou build não lançam nada.
 # Grátis em repositório público.
 on:
@@ -107,6 +108,15 @@ jobs:
             apps/desktop/dist/latest*.yml
           if-no-files-found: error
           retention-days: 7
+      - name: Pacote da Microsoft Store (quando a identidade da loja está no config)
+        if: matrix.nome == 'windows'
+        run: npm run loja -w specialist-agent-app
+      - uses: actions/upload-artifact@v7
+        if: matrix.nome == 'windows' && hashFiles('apps/desktop/dist/*-microsoft-store.msix') != ''
+        with:
+          name: microsoft-store
+          path: apps/desktop/dist/*-microsoft-store.msix
+          retention-days: 30
 
   lancar:
     needs: [versao, instaladores]
@@ -126,8 +136,13 @@ jobs:
             echo
             echo "### Como instalar"
             echo
-            echo "- **Windows:** baixe o \`.exe\`. Se aparecer \"O Windows protegeu o computador\", clique em **Mais informações** e em **Executar assim mesmo**."
-            echo "- **Mac:** baixe o \`.dmg\` (Intel e Apple Silicon). Se o Mac avisar que não conseguiu verificar o app, abra **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**."
+            loja=$(node -p "((require('./data/config.json').app || {}).loja || {}).windows || ''")
+            if [ -n "$loja" ]; then
+              echo "- **Windows:** instale pela [Microsoft Store](https://apps.microsoft.com/detail/$loja), sem aviso e com atualização pela própria loja. O \`.exe\` abaixo continua aqui para quem preferir."
+            else
+              echo "- **Windows:** baixe o \`.exe\`. Se aparecer \"O Windows protegeu o computador\", clique em **Mais informações** e em **Executar assim mesmo**."
+            fi
+            echo "- **Mac:** baixe o \`.dmg\` do seu chip: \`mac-arm64\` para Apple Silicon (M1 em diante) e \`mac-x64\` para Intel. Se o Mac avisar que não conseguiu verificar o app, abra **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**."
             echo "- **Linux:** baixe o \`.AppImage\`, marque como executável e abra."
             echo "- **Terminal:** \`npx specialist-agent app\` baixa, confere e abre o instalador certo."
             echo
@@ -159,6 +174,50 @@ jobs:
           body_path: notas.md
           files: dist/*
           make_latest: true
+
+  microsoft-store:
+    needs: [versao, lancar]
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.versao.outputs.tag }}
+      - name: Conferir se a loja está configurada
+        id: loja
+        shell: bash
+        run: |
+          id=$(node -p "((require('./data/config.json').app || {}).loja || {}).windows || ''")
+          identidade=$(node -p "((require('./data/config.json').app || {}).loja || {}).identityName || ''")
+          if [ -n "$id" ] && [ -n "$identidade" ] && [ -n "$PARTNER_CENTER_CLIENT_ID" ]; then
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
+            echo "id=$id" >> "$GITHUB_OUTPUT"
+          else
+            echo "Envio automático para a Microsoft Store desligado (falta o ID do produto, a identidade ou as credenciais do Partner Center). Se a identidade estiver no config, o .msix fica nos artefatos desta execução para enviar à mão. Veja docs/LOJA-WINDOWS.md."
+            echo "publicar=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          PARTNER_CENTER_CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+      - uses: actions/download-artifact@v8
+        if: steps.loja.outputs.publicar == 'true'
+        with:
+          name: microsoft-store
+          path: loja
+      - uses: microsoft/microsoft-store-apppublisher@v1.1
+        if: steps.loja.outputs.publicar == 'true'
+      - name: Enviar para a Microsoft Store
+        if: steps.loja.outputs.publicar == 'true'
+        shell: pwsh
+        run: |
+          msstore reconfigure --tenantId $env:TENANT --sellerId $env:SELLER --clientId $env:CLIENT --clientSecret $env:SECRET
+          $pacote = (Get-ChildItem loja -Filter *.msix | Select-Object -First 1).FullName
+          msstore publish $pacote -id $env:PRODUTO
+        env:
+          TENANT: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          SELLER: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+          CLIENT: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+          PRODUTO: ${{ steps.loja.outputs.id }}
 
   npm:
     needs: [versao, lancar]

@@ -239,6 +239,8 @@ export interface AppUpdateState {
   percent: number | null
   /** No Mac a pessoa baixa o .dmg pelo navegador. */
   manual: boolean
+  /** Instalado pela Microsoft Store: a loja cuida das atualizações. */
+  store: boolean
 }
 
 export type AccountErrorCode = 'sem-login' | 'cancelado' | 'tempo' | 'negado' | 'rede' | 'google' | 'config'

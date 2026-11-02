@@ -1,7 +1,6 @@
 'use client'
 // Cartão do app: instalar pelo app conectado, baixar o instalador ou conectar quem já tem.
 // Sem instalador publicado, mostra só o "Já tem o app?" (nunca um botão desligado ou "em breve").
-import { SISTEMAS } from '@/lib/catalogo'
 import { useConfig } from '@/lib/config-contexto'
 import { useEstado } from '@/lib/estado'
 import { hora } from '@/lib/formato'
@@ -11,7 +10,7 @@ import { Rico } from '@/lib/i18n/Rico'
 import { Botao } from '@/components/Botao'
 import { useToast } from '@/components/Toast'
 import { sistemaDoNavegador } from '../meu-pc/deteccao'
-import { EXTENSAO, linkSetup, temDownload, urlDownload } from './links'
+import { alternativas, linkSetup, pelaLoja, temDownload, urlDownload } from './links'
 import { usePonte } from './PonteProvider'
 import { sistemaDownload } from './useTemApp'
 import s from './CartaoApp.module.css'
@@ -70,12 +69,14 @@ function Download() {
   const navegador = useMontado() ? sistemaDoNavegador() : ''
   if (pc.os === 'mobile' || navegador === 'mobile') return <p className="note">{T.t('app.mobile')}</p>
   const os = sistemaDownload(pc.os, navegador)
-  const url = urlDownload(app.downloads, os)
-  const outros = SISTEMAS.filter((o) => o !== os && urlDownload(app.downloads, o))
+  const intel = pc.brand === 'intel' || pc.brand === 'amd'
+  const url = urlDownload(app.downloads, os, intel)
+  const loja = pelaLoja(app.downloads, os)
+  const outros = alternativas(app.downloads, os, intel)
   return (
     <>
       {url && (
-        <Botao variante="pri" tamanho="big" icone="dl" href={url} sub={T.t(`app.for.${os}`)}>
+        <Botao variante="pri" tamanho="big" icone="dl" href={url} sub={T.t(loja ? 'app.for.loja' : `app.for.${os}`)}>
           {T.t('app.get')}
         </Botao>
       )}
@@ -83,9 +84,9 @@ function Download() {
         <p className="note">
           {T.t('app.also')}{' '}
           {outros.map((o, i) => (
-            <span key={o}>
+            <span key={o.tipo}>
               {i > 0 && ' · '}
-              <a href={urlDownload(app.downloads, o)} rel="noopener">{`${T.osN(o)} (${EXTENSAO[o]})`}</a>
+              <a href={o.url} rel="noopener">{T.t(`app.alt.${o.tipo}`)}</a>
             </span>
           ))}
         </p>
@@ -93,7 +94,7 @@ function Download() {
       <details className={s.ajuda}>
         <summary>{T.t('app.unsignedQ')}</summary>
         <p>{T.t('app.unsignedWhy')}</p>
-        <p><Rico texto={T.t('app.unsignedWin')} /></p>
+        <p><Rico texto={T.t(app.downloads.loja ? 'app.unsignedWinLoja' : 'app.unsignedWin')} /></p>
         <p><Rico texto={T.t('app.unsignedMac')} /></p>
       </details>
     </>

@@ -41,6 +41,7 @@ export const sync = {
   'upd.settingSub': 'Baixa a versão nova do app em segundo plano e avisa quando estiver pronta.',
   'upd.settingMac': 'No Mac, avisa quando sair uma versão nova e abre o download.',
   'upd.latest': 'Você está na versão mais nova.',
+  'upd.store': 'Instalado pela Microsoft Store, que traz as versões novas sozinha.',
   'upd.check': 'Procurar agora',
   'upd.checking': 'Procurando',
   'd.powers': 'O que ele faz',

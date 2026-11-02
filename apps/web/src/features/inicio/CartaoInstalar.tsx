@@ -6,7 +6,7 @@ import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { useMontado } from '@/lib/useMontado'
 import { Botao } from '@/components/Botao'
-import { temDownload, urlDownload } from '../app-ponte/links'
+import { pelaLoja, temDownload, urlDownload } from '../app-ponte/links'
 import { usePonte } from '../app-ponte/PonteProvider'
 import { sistemaDownload } from '../app-ponte/useTemApp'
 import { useJanelas } from '../janelas/JanelasProvider'
@@ -41,14 +41,14 @@ function BaixarApp() {
   const { abrir } = useJanelas()
   const navegador = useMontado() ? sistemaDoNavegador() : ''
   const os = sistemaDownload(pc.os, navegador)
-  const url = pc.os === 'mobile' || navegador === 'mobile' ? '' : urlDownload(app.downloads, os)
+  const url = pc.os === 'mobile' || navegador === 'mobile' ? '' : urlDownload(app.downloads, os, pc.brand === 'intel' || pc.brand === 'amd')
   return (
     <CartaoRapido icone="app" titulo={T.t('app.cardH')}>
       <p className="note">{T.t('qa.appSub')}</p>
       <div className={`row-btns ${q.pe}`}>
         {url ? (
           <Botao tamanho="sm" variante="pri" icone="dl" href={url}>
-            {T.t('hero.ctaApp', { os: T.osN(os) })}
+            {pelaLoja(app.downloads, os) ? T.t('hero.ctaLoja') : T.t('hero.ctaApp', { os: T.osN(os) })}
           </Botao>
         ) : (
           <Botao tamanho="sm" onClick={() => abrir('app')}>
