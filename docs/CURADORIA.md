@@ -4,7 +4,7 @@
 
 - Entra o projeto com 500 estrelas ou mais e instalação conferida no README.
 - Mods do Claude Code podem entrar antes, com o aviso de projeto novo, porque são recentes.
-- Projeto parado há mais de um ano ganha o selo "sem atualização". Projeto arquivado sai dos packs; o item pode ficar no catálogo para o app avisar quem já tem que ele foi descontinuado.
+- Projeto parado há mais de um ano ganha o selo "sem atualização". Projeto arquivado sai dos packs; o item pode ficar no catálogo para o gerenciador avisar quem já tem que ele foi descontinuado.
 - Patrocínio nunca muda nada disso.
 
 ## Toda semana
@@ -50,8 +50,8 @@ Na quinta, a Action **Descobrir projetos** abre uma issue com candidatos. Para c
 | `note` | Algo importante, como licença não comercial |
 | `poderes` | De 2 a 4 frases curtas com o que dá para fazer com o projeto. Aparecem em "Mais detalhes" no Meu setup. Inglês em `en.poderes`. |
 | `video` | Opcional. Link de um tutorial no YouTube (`https://www.youtube.com/watch?v=...`). Sem ele, o "Mais detalhes" mostra uma busca de tutorial no YouTube. Quando houver vídeos próprios, é só pôr o link aqui. |
-| `detect` | Opcional. Como o app reconhece o programa no computador: `{ "cmd": ["ollama"], "paths": { "mac": ["/Applications/Ollama.app"], "win": ["%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe"] } }`. Plugins, skills, conectores e pastas são reconhecidos sozinhos pelos comandos de instalação. |
-| `en` | Textos em inglês: `name` (só quando o nome é traduzível), `sub`, `what`, `run`, `note`, `msg`, `msgWin`, `msgMac`. Sem o campo, o site e o app mostram o português. |
+| `detect` | Opcional. Como o gerenciador reconhece o programa no computador: `{ "cmd": ["ollama"], "paths": { "mac": ["/Applications/Ollama.app"], "win": ["%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe"] } }`. Plugins, skills, conectores e pastas são reconhecidos sozinhos pelos comandos de instalação. |
+| `en` | Textos em inglês: `name` (só quando o nome é traduzível), `sub`, `what`, `run`, `note`, `msg`, `msgWin`, `msgMac`. Sem o campo, o site e o gerenciador mostram o português. |
 
 ### Tipos de instalação (`i.t`)
 
@@ -81,7 +81,7 @@ Na quinta, a Action **Descobrir projetos** abre uma issue com candidatos. Para c
 
 | Campo | O que é |
 |---|---|
-| `tema` | Um dos temas de `temas` no começo do arquivo: `terminal`, `jogos`, `design`, `midia`, `dev` ou `local`. O site e o app filtram os packs por ele. |
+| `tema` | Um dos temas de `temas` no começo do arquivo: `terminal`, `jogos`, `design`, `midia`, `dev` ou `local`. O site e o gerenciador filtram os packs por ele. |
 | `pitch` | Uma linha de marketing, curta, que aparece em destaque no card do pack. |
 | `en` | O nome, o objetivo e o pitch em inglês. |
 

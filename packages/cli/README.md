@@ -2,13 +2,28 @@
 
 Gerenciador de pacotes de IA para o Claude Code e para IA no seu computador: mods, skills, plugins, conectores MCP e programas como Ollama e ComfyUI, com os packs prontos do [Specialist Agent](https://specialistagent.com.br).
 
-## Abrir o app gerenciador
+## Abrir o gerenciador
 
 ```bash
-npx specialist-agent app
+npx specialist-agent abrir
 ```
 
-Baixa o instalador certo para o seu sistema (Windows, Mac com chip Apple ou Intel, Linux) direto das Releases do GitHub, confere o arquivo pelo sha512 publicado e abre. Se o app já estiver instalado, só abre. No Windows, quando o app já está na Microsoft Store, abre a página dele na loja, que instala sem aviso. Com `--baixar`, só baixa o instalador.
+Na primeira vez, instala o agente local na sua pasta de usuário (sem administrador), cria o atalho e o início automático e abre o gerenciador no navegador, numa janela própria. Depois, abra pelo atalho **Specialist Agent** ou com `specialist-agent abrir`.
+
+Sem Node.js, use o comando do site, que traz o Node.js oficial junto:
+
+```bash
+irm https://specialistagent.com.br/instalar.ps1 | iex          # Windows (PowerShell)
+curl -fsSL https://specialistagent.com.br/instalar.sh | sh     # Mac e Linux
+```
+
+O agente só escuta em `127.0.0.1`, exige um código secreto criado na instalação, recusa pedidos de outros sites e só instala o que está no catálogo, depois da sua confirmação na janela. Ele se atualiza sozinho pelas Releases do GitHub, conferindo o sha256 publicado no site.
+
+```bash
+specialist-agent agente status            # está no ar? qual versão?
+specialist-agent agente parar             # desliga
+specialist-agent agente remover           # desinstala (--tudo apaga também os ajustes)
+```
 
 ## Usar pelo terminal
 
@@ -29,14 +44,14 @@ Antes de instalar, o terminal mostra o plano com todos os comandos e pergunta. N
 claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 ```
 
-O Claude passa a buscar no catálogo, ver os packs, conferir o seu PC e montar o plano. Instalar mesmo, só com a sua confirmação no app.
+O Claude passa a buscar no catálogo, ver os packs, conferir o seu PC e montar o plano. Instalar mesmo, só com a sua confirmação no gerenciador.
 
 ## Requisitos
 
-Node.js 20 ou mais novo. Os programas ficam na pasta `SpecialistAgent`, dentro da sua pasta de usuário; skills vão para `~/.claude/skills`.
+Node.js 20 ou mais novo (o comando do site instala um, se faltar). Os programas ficam na pasta `SpecialistAgent`, dentro da sua pasta de usuário; skills vão para `~/.claude/skills`.
 
 ---
 
-**English.** AI package manager for Claude Code and local AI. `npx specialist-agent app` downloads (with sha512 check) and opens the desktop manager; `npx specialist-agent ajuda` lists the terminal commands (English aliases work too: `catalog`, `install`, `doctor`, `help`).
+**English.** AI package manager for Claude Code and local AI. `npx specialist-agent abrir` (or `open`) installs a small local agent in your user folder, with no admin rights, and opens the manager in your browser. The agent only listens on `127.0.0.1`, requires a secret created at install time and only installs catalog items after you confirm. `npx specialist-agent ajuda` lists the terminal commands (English aliases work too: `catalog`, `install`, `doctor`, `agent`, `help`).
 
 Licença MIT. Cada projeto do catálogo tem a própria licença; confira no repositório original.

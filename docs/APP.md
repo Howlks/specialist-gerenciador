@@ -1,8 +1,50 @@
-# App Specialist Agent (Windows, Mac e Linux)
+# Gerenciador Specialist Agent (Windows, Mac e Linux)
 
-O app é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de jogos. Ele mostra tudo o que está instalado no Claude Code e no computador, avisa o que tem atualização, o que foi descontinuado e o que está parado, e deixa ativar, desativar, atualizar e remover com um clique.
+O gerenciador é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de jogos. Ele mostra tudo o que está instalado no Claude Code e no computador, avisa o que tem atualização, o que foi descontinuado e o que está parado, e deixa ativar, desativar, atualizar e remover com um clique.
 
-## O que ele faz
+Ele tem duas partes:
+
+- **o agente local**, um programa pequeno em Node.js que fica na pasta do usuário e é quem instala, atualiza e remove as coisas no computador. Escuta só no endereço local `127.0.0.1`, porta 47821;
+- **a janela**, feita em React, que o agente serve para o navegador. Abre numa janela própria do Chrome, do Edge ou do Brave (ou no navegador padrão) e, no Chrome e no Edge, dá para instalar como app.
+
+Não tem loja, conta de desenvolvedor, instalador assinado nem administrador no caminho, e por isso não aparece aviso de segurança na instalação.
+
+## Como instalar
+
+| Onde | Comando |
+|---|---|
+| Windows (PowerShell) | `irm https://specialistagent.com.br/instalar.ps1 \| iex` |
+| Mac e Linux (Terminal) | `curl -fsSL https://specialistagent.com.br/instalar.sh \| sh` |
+| Quem já tem Node.js 20 ou mais novo | `npx specialist-agent abrir` |
+
+O site mostra o comando certo para o sistema de quem visita. O instalador (o código está em `apps/web/public`):
+
+1. usa o Node.js do computador, se for 20 ou mais novo e não estiver numa pasta de gerenciador de versões (nvm, fnm, volta, asdf), que muda de lugar. Senão, baixa o Node.js oficial de `nodejs.org/dist/latest-v24.x`, confere pelo `SHASUMS256.txt` e guarda em `~/.specialist-agent/node`, só para o agente;
+2. lê o `/app.json` do site (versão, endereço do pacote e sha256), baixa o pacote das Releases do GitHub (só aceita endereço deste repositório) e confere o sha256. São duas origens diferentes: quem mexesse num lado só não passaria;
+3. guarda o pacote em `~/.specialist-agent/agente/versoes/<versão>` e roda `specialist-agent agente configurar`, que cria o atalho, o início automático e o comando no terminal;
+4. liga o agente e abre a janela.
+
+| | Windows | Mac | Linux |
+|---|---|---|---|
+| Atalho | menu Iniciar e área de trabalho | `~/Applications/Specialist Agent.app` (aparece no Launchpad) | menu de aplicativos |
+| Liga ao entrar no computador | pasta Inicializar | LaunchAgent `br.com.specialistagent.agente` | `~/.config/autostart` |
+| Comando `specialist-agent` no terminal | `~\.specialist-agent\bin`, posto no PATH do usuário | `~/.local/bin` | `~/.local/bin` |
+| Desinstalar | **Configurações > Aplicativos** ou `specialist-agent agente remover` | `specialist-agent agente remover` | `specialist-agent agente remover` |
+
+O `remover` tira o agente, os atalhos e o início automático. Com `--tudo`, apaga também os ajustes e o registro. As skills, os plugins e os programas que o gerenciador instalou continuam onde estão.
+
+## Segurança
+
+Qualquer programa que instala coisas precisa de cuidado. O agente segue estas regras, e a Action **Testar a instalação** confere cada uma depois de instalar de verdade no Windows, no Mac e no Linux:
+
+- **Só no computador.** O servidor escuta em `127.0.0.1`, não na rede. Pedido com outro `Host` (o truque do DNS rebinding) recebe 421, e pedido feito por outro site (cabeçalhos `Origin` e `Sec-Fetch-Site`) recebe 403.
+- **Código secreto.** A instalação cria um código de 256 bits em `~/.specialist-agent/agente.json`, que só o usuário lê (permissão 600 no Mac e no Linux). Sem ele, a API responde 401. A janela entra com um código de uso único que vale 2 minutos e vira um cookie `HttpOnly` e `SameSite=Strict`: o código secreto nunca aparece num endereço nem na lista de processos.
+- **Janela fechada.** Política de conteúdo (CSP) rígida, `frame-ancestors 'none'` e `X-Frame-Options: DENY` (não abre dentro de outro site), além de `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy`.
+- **Só o que está no catálogo.** A janela pede "instalar este item do catálogo", nunca um comando solto, e cada argumento é conferido antes de usar. Os pedidos que chegam de fora (link do site, conector MCP) só abrem o plano: nada é instalado sem a pessoa confirmar na janela.
+- **Sem administrador.** O agente roda como o usuário, na pasta do usuário.
+- **Pacote conferido.** Instalação e atualização baixam só das Releases deste repositório e conferem o sha256 publicado pelo site. A Release também traz o `SHA256SUMS.txt`, e o npm recebe o mesmo arquivo.
+
+## Telas
 
 | Tela | O que tem |
 |---|---|
@@ -13,7 +55,9 @@ O app é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de
 | Uso | Quais skills, plugins, conectores e agentes você mais usa, e o que está ligado sem uso (com o custo em tokens). |
 | Fila | Cada instalação, atualização ou mudança com os passos, o log ao vivo, cancelar e os passos que a pessoa precisa fazer. |
 | Meu PC | Placa de vídeo, memória, o que roda bem e as ferramentas que já estão no computador. |
-| Ajustes | Idioma (automático, português ou inglês), tema, pasta dos programas, verificação automática, ligação com o site e avisos. |
+| Ajustes | Idioma (automático, português ou inglês), tema, pasta dos programas, verificação automática, avisos, atualizar sozinho e como desinstalar. |
+
+Sem o agente no ar (computador recém-ligado, agente parado), a janela instalada como app mostra como ligar de novo, em vez de uma página de erro.
 
 ### Como cada coisa é ativada e desativada
 
@@ -29,39 +73,38 @@ O app é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de
 - Plugins e mods: atualiza os marketplaces (`claude plugin marketplace update`) e compara a versão instalada com a do marketplace. Sem versão, compara o commit.
 - Skills e pastas que vieram do GitHub: compara o commit local com o do GitHub (`git ls-remote`).
 - Programas instalados pelo npm: `npm outdated -g`.
-- O próprio app: confere a última Release do GitHub ao abrir e a cada 6 horas. No Windows e no Linux (AppImage), baixa a versão nova em segundo plano, só os pedaços que mudaram (pelo `.blockmap` da Release), e mostra **Reiniciar e atualizar**. No Mac, que não tem a assinatura paga da Apple, mostra **Baixar** e abre o `.dmg` do chip do Mac. Instalado pela Microsoft Store, quem atualiza é a loja. Dá para desligar em Ajustes.
 - Projeto arquivado no GitHub vira "Descontinuado". Sem mudanças há mais de um ano vira "Parado". Esses dois vêm do catálogo, que o robô atualiza toda semana.
+
+### A atualização do próprio agente
+
+O agente lê o `/app.json` do site 30 segundos depois de ligar e a cada 6 horas. Com versão nova, baixa o pacote da Release, confere o sha256 e guarda ao lado da versão em uso. Com **Atualizar sozinho** ligado (o padrão), a troca acontece assim que ninguém estiver usando: sem janela aberta e sem nada na fila. Com a janela aberta, aparece **Reiniciar e atualizar**. A janela recarrega sozinha na versão nova.
+
+A versão anterior fica guardada. Se a nova nem abrir, o carregador (`~/.specialist-agent/agente/iniciar.mjs`) volta para a anterior. Rodando sem instalar (pelo código, ou pelo `npx` com `SA_SEM_INSTALAR`), a janela só avisa e mostra como atualizar.
 
 ### Uso das skills
 
-O app lê o histórico que o próprio Claude Code guarda no computador (`~/.claude/projects`) e conta as skills, os comandos, os agentes e os conectores usados por dia. Lê só o que é novo desde a última vez e guarda o resumo em `~/.specialist-agent/usage.json`. Nada sai do computador.
+O gerenciador lê o histórico que o próprio Claude Code guarda no computador (`~/.claude/projects`) e conta as skills, os comandos, os agentes e os conectores usados por dia. Lê só o que é novo desde a última vez e guarda o resumo em `~/.specialist-agent/usage.json`. Nada sai do computador.
 
 ## Na web (Claude.ai e Claude Code na web)
 
 O Claude.ai não tem API para outro app instalar, listar ou remover skills, plugins ou conectores na conta da pessoa. Então o caminho é este:
 
-- O app gera um `.zip` por skill (a pasta com o `SKILL.md`, sem `.git` nem `node_modules`) na pasta `~/SpecialistAgent/Para a web`. Para plugin, gera um `.zip` para cada skill de dentro dele.
+- O gerenciador gera um `.zip` por skill (a pasta com o `SKILL.md`, sem `.git` nem `node_modules`) na pasta `~/SpecialistAgent/Para a web`. Para plugin, gera um `.zip` para cada skill de dentro dele.
 - A pessoa envia uma vez no Claude.ai, em **Personalizar (Customize) › Skills › +**, com a execução de código ligada. Vale em todos os planos.
 - A skill enviada ao Claude.ai também vale nas sessões do Claude Code na web.
-- Para tirar, a pessoa remove no Claude.ai e clica em **Tirar da lista** no app. Depois de uma atualização, **Gerar de novo** e enviar o arquivo novo.
+- Para tirar, a pessoa remove no Claude.ai e clica em **Tirar da lista** no gerenciador. Depois de uma atualização, **Gerar de novo** e enviar o arquivo novo.
 - Comandos, agentes e conectores de um plugin não vão por arquivo. Conectores se adicionam no Claude.ai em **Personalizar › Conectores**. No Claude Code na web, o repositório pode trazer as skills em `.claude/skills` e os conectores em `.mcp.json`; plugins declarados no repositório não são instalados sozinhos na nuvem.
 - Times (Team e Enterprise) têm mais um caminho: o dono da organização sincroniza um marketplace de plugins do GitHub (repositório privado) e escolhe o que fica disponível ou instalado para todos.
 
 A lista do que foi levado fica em `~/.specialist-agent/web.json`.
 
-## Ligação com o site
+## Links do site
 
-Com o app aberto, o site pode marcar o que você já tem e mandar pedidos de instalação para o app.
-
-- O app abre um servidor pequeno em `127.0.0.1`, porta 47821 (ou 47822 a 47824 se estiver ocupada).
-- Só responde ao site oficial (`specialistagent.com.br`) e ao site rodando no seu computador (`localhost:4321`). Qualquer outro site recebe "proibido".
-- Rotas: `GET /v1/ping`, `GET /v1/state` (o que está instalado e a situação) e `POST /v1/plan` (pedido de instalação). O pedido só abre a tela de confirmação: nada é instalado sem a pessoa clicar.
-- Também funciona por link: `specialist-agent://install?ids=superpowers,context7` ou `specialist-agent://setup/SA-...`.
-- Dá para desligar em Ajustes.
+O site nunca conversa com o agente. Os botões **Abrir no gerenciador** só abrem uma aba em `http://127.0.0.1:47821/?instalar=superpowers,context7` (ou `?codigo=SA-...`, para um setup grande montado no site). O gerenciador mostra o plano e instala só depois da confirmação. Sem o agente instalado o endereço não abre, por isso o site mostra o comando de instalação junto do botão.
 
 ## Pedir direto ao Claude (conector MCP)
 
-O CLI tem um conector MCP. Ligado no Claude Code, o próprio Claude busca no catálogo, mostra os packs, confere o PC e manda o pedido para o app, que mostra o plano e pede confirmação.
+O CLI tem um conector MCP. Ligado no Claude Code, o próprio Claude busca no catálogo, mostra os packs, confere o PC e manda o pedido para o agente, que abre o gerenciador com o plano e pede confirmação.
 
 ```bash
 claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
@@ -69,87 +112,53 @@ claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 
 Para testar direto do código, antes de lançar: `claude mcp add --scope user specialist-agent -- node /caminho/do/projeto/packages/cli/src/main.ts mcp`.
 
+## Comandos do agente
+
+| Comando | O que faz |
+|---|---|
+| `specialist-agent abrir [itens]` | liga o agente, se precisar, e abre o gerenciador (com itens, já abre o plano deles) |
+| `specialist-agent agente status` | mostra se está no ar, a versão e onde fica o registro |
+| `specialist-agent agente iniciar [--fundo]` | liga o agente no terminal ou em segundo plano |
+| `specialist-agent agente parar` | desliga o agente |
+| `specialist-agent agente configurar` | cria de novo os atalhos e o início automático (`--sem-inicio`, `--sem-atalho`) |
+| `specialist-agent agente remover [--tudo]` | desinstala |
+
 ## Rodar no seu computador
 
 Precisa do Node.js 24 (ou 22.22 em diante). Tudo a partir da raiz do projeto:
 
 ```bash
-npm install            # uma vez; baixa o Electron (uns 100 MB)
-npm run app            # abre o app
+npm install
+npm run app                 # gera o pacote e abre o gerenciador do código, sem instalar nada
+npm run app -- --instalar   # instala de verdade, como o npx faz na primeira vez
+npm run app:previa          # a janela num HTML só, com dados de exemplo
 ```
 
-Dentro de `apps/desktop`:
+Se um agente instalado já estiver no ar, é ele que atende: desligue antes com `specialist-agent agente parar`. Dentro de `apps/gerenciador`:
 
 ```bash
-npm run dev            # app com recarga automática enquanto você edita
-npm test               # testes do app (processo principal e telas)
+npm test               # testes do agente e das telas
 npm run typecheck      # confere os tipos
-npm run demo           # a janela no navegador com dados de exemplo, em http://localhost:5199
-npm run previa         # a mesma janela num HTML só, em dist-previa/app-previa.html
+npm run demo           # a janela com dados de exemplo, em http://localhost:5199
 ```
 
-O código fica em `src/main` (processo principal: instalar, escanear, atualizar, conta), `src/preload` (a ponte segura) e `src/renderer` (as telas em React, separadas por funcionalidade). A API entre as partes tem os tipos em `src/shared/api.ts`.
+O código fica em `src/agente` (o agente: servidor local, instalar, escanear, atualizar, conta), `src/interface` (as telas em React, separadas por funcionalidade, e o PWA) e `src/shared` (os tipos da API entre as duas partes, em `src/shared/api.ts`). O pacote do npm (`packages/cli`) junta o terminal, o agente e a janela num arquivo só, com `npm run build -w specialist-agent`.
 
-## Gerar os instaladores (sozinho, a cada versão)
+## Lançar versões (sozinho)
 
 Não precisa fazer nada. A cada funcionalidade nova que chega na branch do produto, a Action **Lançar versão**:
 
-1. dá o próximo número pelos commits (`feat` sobe para 3.1.0, `fix` para 3.0.1), o mesmo para o app e para o pacote do npm;
-2. gera o `.exe` (Windows), um `.dmg` para cada chip do Mac (`mac-arm64` para Apple Silicon e `mac-x64` para Intel) e o `.AppImage` (Linux);
-3. cria a Release `v3.x.y` com os instaladores e os `latest*.yml`, que o app instalado usa para se atualizar;
-4. publica o pacote no npm e atualiza o botão "Baixar o app" do site;
-5. gera o pacote da Microsoft Store (`.msix`) e, com as credenciais do Partner Center, envia para a loja ([LOJA-WINDOWS.md](LOJA-WINDOWS.md)).
+1. dá o próximo número pelos commits (`feat` sobe de 3.1.0 para 3.2.0, `fix` de 3.1.0 para 3.1.1) e roda os testes;
+2. instala de verdade pelo comando do site no Windows (com e sem Node.js), no Mac e no Linux, confere as regras de segurança e desinstala. Se algo falhar, a versão não sai;
+3. gera o pacote (`specialist-agent-<versão>.tgz`), grava a versão e o sha256 no `data/config.json` e cria a Release `v3.x.y` com o pacote e o `SHA256SUMS.txt`;
+4. publica o mesmo arquivo no npm;
+5. publica o site, que passa a mandar quem instala, e os agentes já instalados, para a versão nova.
 
-Leva uns 25 minutos. Para forçar uma versão, abra **Actions > Lançar versão > Run workflow** e escolha o tipo.
+Para forçar uma versão, abra **Actions > Lançar versão > Run workflow** e escolha o tipo. Custo zero, porque o repositório é público.
 
-Para gerar no seu computador (cada sistema gera o seu):
+## Anúncios e renda dentro do gerenciador
 
-```bash
-cd apps/desktop
-npm run build
-npx electron-builder --win     # ou --mac, ou --linux
-```
-
-Custo: zero, porque o repositório é público e as Actions de repositório público não gastam a cota.
-
-## Tamanho do instalador
-
-O código do app tem uns 2 MB. O resto é o Electron, que leva junto o Chromium e o Node.js, e é isso que deixa qualquer app Electron (VS Code, Slack, Discord) na faixa de 80 a 120 MB. Para ficar no mínimo:
-
-- só os idiomas do app (português e inglês) entram, em vez dos mais de 50 do Chromium;
-- compressão máxima nos instaladores;
-- um `.dmg` por chip do Mac, em vez de um com os dois juntos;
-- nenhuma dependência vai solta no pacote: o código do app sai num arquivo só, já empacotado.
-
-Depois de instalado, a atualização baixa só o que mudou (normalmente poucos MB), não o instalador inteiro. A primeira atualização depois de instalar à mão ainda vem inteira, porque o app ainda não guardou o mapa da versão instalada.
-
-Descer muito disso só trocando o Electron pelo navegador do próprio sistema (Tauri), o que pede reescrever o processo principal em Rust.
-
-## Instaladores sem assinatura (o aviso na primeira vez)
-
-Os instaladores baixados da Release não são assinados. Funciona, mas o sistema avisa na primeira vez:
-
-- **Windows:** aparece "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar assim mesmo**. Pela Microsoft Store não aparece aviso nenhum.
-- **Mac:** aparece que a Apple não conseguiu verificar o app. Clique em **OK**, abra **Ajustes do Sistema → Privacidade e Segurança**, desça até o aviso do Specialist Agent e clique em **Abrir Mesmo Assim**. O app já vem com assinatura local (ad-hoc), que evita o erro de "app danificado" nos Macs com chip Apple.
-
-Para tirar os avisos de vez:
-
-- **Mac:** entrar no Apple Developer Program (US$ 99 por ano), assinar com o certificado Developer ID e notarizar. No `apps/desktop/package.json`, troque `"identity": "-"` pelo nome do certificado e ligue `hardenedRuntime`.
-- **Windows (grátis):** publicar na Microsoft Store, que assina o pacote depois da revisão. O passo a passo está em [LOJA-WINDOWS.md](LOJA-WINDOWS.md). Para o `.exe` de fora da loja parar de avisar, precisa de assinatura de código (a SignPath Foundation assina de graça projetos abertos, com aprovação; as outras são pagas) e de reputação no SmartScreen, que cresce com os downloads.
-
-## Publicar os downloads
-
-A Action **Lançar versão** faz isso sozinha. Para ligar à mão, por exemplo com arquivos de outro lugar, preencha os links em `data/config.json` (ou rode `node scripts/ligar-downloads.mjs v3.0.0`, que preenche com os links da Release) e publique o site:
-
-```json
-"app": { "versao": "3.1.0", "downloads": { "win": "https://...exe", "mac": "https://...mac-arm64.dmg", "macIntel": "https://...mac-x64.dmg", "linux": "https://...AppImage" }, "loja": { "windows": "9N..." } }
-```
-
-O site passa a mostrar "Baixar o app" com o sistema certo (no Mac, o `.dmg` do chip; no Windows, a Microsoft Store quando `loja.windows` tem o ID), e o `/app.json` do site leva a versão para quem usa `npx specialist-agent app`.
-
-## Anúncios e renda dentro do app
-
-O app lê o `/app.json` do site (gerado pelo build a partir do `data/config.json`) uma vez por dia. Dali vêm:
+O agente lê o `/app.json` do site (gerado pelo build a partir do `data/config.json`) ao ligar e uma vez por dia. Dali vêm:
 
 - **Patrocínio:** o espaço "Patrocinado" na barra lateral, com data de término.
 - **Afiliado de nuvem:** aparece em "Meu PC" e no detalhe de um programa que não roda no computador, sempre com o aviso de afiliado.
@@ -161,5 +170,9 @@ Campo vazio no config deixa o espaço escondido. Nada muda a ordem, as estrelas 
 
 | Pasta | O que tem |
 |---|---|
-| `~/.specialist-agent/` | ajustes do app, registro do que ele instalou, situação das atualizações, índice de uso, skills e conectores desativados |
-| `~/SpecialistAgent/` | programas e modelos instalados pelo app (dá para trocar em Ajustes) |
+| `~/.specialist-agent/agente/` | o agente: `iniciar.mjs` (o carregador), `atual.json` (versão em uso e a anterior) e `versoes/` |
+| `~/.specialist-agent/agente.json` | porta e código secreto do agente (só o usuário lê) |
+| `~/.specialist-agent/logs/agente.log` | o registro do agente, uma linha JSON por acontecimento, sem código secreto nem dado pessoal |
+| `~/.specialist-agent/node/` | o Node.js oficial, só quando o computador não tinha um que servisse |
+| `~/.specialist-agent/` | também: ajustes, registro do que foi instalado, situação das atualizações, índice de uso, skills e conectores desativados |
+| `~/SpecialistAgent/` | programas e modelos instalados pelo gerenciador (dá para trocar em Ajustes) |
