@@ -10,7 +10,11 @@ import { cspPlugin } from './vite.shared'
 // No monorepo o Electron fica em apps/desktop/node_modules; o electron-vite (na raiz) não o acharia sozinho.
 const require = createRequire(import.meta.url)
 process.env.ELECTRON_MAJOR_VER ||= String(require('electron/package.json').version).split('.')[0]
-process.env.ELECTRON_EXEC_PATH ||= String(require('electron'))
+try {
+  process.env.ELECTRON_EXEC_PATH ||= String(require('electron'))
+} catch {
+  // Sem o binário (CI com ELECTRON_SKIP_BINARY_DOWNLOAD): o build não precisa dele, só o dev e o preview.
+}
 
 const raiz = resolve(import.meta.dirname, '../..')
 const config = JSON.parse(readFileSync(resolve(raiz, 'data/config.json'), 'utf8'))

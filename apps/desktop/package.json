@@ -50,6 +50,7 @@
     "appId": "br.com.specialistagent.app",
     "productName": "Specialist Agent",
     "copyright": "Copyright © 2026 Herbert Vicente Cotta Julio",
+    "electronVersion": "45.2.1",
     "directories": {
       "output": "dist",
       "buildResources": "build"
