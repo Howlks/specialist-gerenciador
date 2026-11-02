@@ -230,6 +230,17 @@ for (const lang of ["pt", "en"]) {
 const securityTxt = montarSecurityTxt({ cfg: config });
 if (securityTxt) escrever("site/.well-known/security.txt", securityTxt);
 
+// GitHub Pages: sem Jekyll (senão a pasta .well-known some) e com o domínio próprio no CNAME
+escrever("site/.nojekyll", "");
+const host = (() => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
+})();
+if (host && !/\.github\.io$/.test(host) && !/^(localhost|127\.0\.0\.1)$/.test(host)) escrever("site/CNAME", host + "\n");
+
 if (url) {
   escrever("site/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${url}/sitemap.xml\n`);
   // Cada endereço leva os outros idiomas como alternativos. As páginas legais usam o endereço sem .html.

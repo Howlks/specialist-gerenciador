@@ -1,6 +1,6 @@
 # Cursos e área do aluno
 
-A aba **Cursos** do site mostra cada curso com a ementa (módulos e aulas). Quem está matriculado entra na **área do aluno** com o e-mail, sem senha, e vê as aulas em vídeo e os PDFs. Custo: zero, usando o plano grátis do Supabase, o YouTube e um serviço de e-mail com plano grátis.
+A aba **Cursos** do site mostra cada curso com a ementa (módulos e aulas). Quem está matriculado entra na **área do aluno** com a conta Google, sem senha, e vê as aulas em vídeo e os PDFs. Custo: zero, usando o plano grátis do Supabase, o login do Google (grátis) e o YouTube. Não precisa de serviço de e-mail.
 
 | Peça | Onde fica | Quem vê |
 |---|---|---|
@@ -53,18 +53,31 @@ Depois de mudar, rode `npm test`. Ele avisa id repetido, status errado, módulo 
 
 O script cria a tabela `matriculas`, a tabela `aulas`, o bucket privado `cursos` e as regras de acesso: quem entrou só vê as próprias matrículas, só vê as aulas e os PDFs dos cursos em que está matriculado, e ninguém consegue mudar nada pelo site. Pode rodar de novo quando quiser: nada é apagado.
 
-## 4. Ligar o login por e-mail
+## 4. Ligar o login com o Google (grátis)
 
-1. **Authentication → URL Configuration**
+O aluno clica em **Entrar com Google** e pronto: sem senha, sem e-mail de confirmação e sem serviço de e-mail para pagar. A matrícula é ligada ao e-mail da conta Google dele.
+
+1. **Authentication → URL Configuration** no Supabase
    - Em **Site URL**, ponha `https://specialistagent.com.br`.
-   - Em **Redirect URLs**, adicione `http://localhost:4321/**` para testar no seu computador.
-2. **Authentication → Sign In / Providers → Email**: deixe **Confirm email** ligado. Isso é o que garante que o e-mail é mesmo da pessoa. Com ele desligado, alguém poderia criar uma conta com o e-mail de um aluno e ver as aulas dele.
-3. **E-mail de verdade (obrigatório antes de ter alunos).** O e-mail que vem com o Supabase é só para teste: ele manda poucos e-mails por hora e só para quem é da sua equipe no Supabase. Configure um serviço de e-mail com plano grátis, como o Resend ou o Brevo:
-   - Crie a conta no serviço, confirme o seu domínio (specialistagent.com.br) e pegue os dados de SMTP.
-   - No Supabase, abra **Authentication → Emails → SMTP Settings**, ligue o SMTP próprio e preencha.
-   - Depois, em **Authentication → Rate Limits**, aumente o limite de e-mails por hora.
-   - Confira os limites do plano grátis no site do serviço que escolher.
-4. **E-mails em português.** Em **Authentication → Emails → Templates**, troque o texto de **Magic Link** e também de **Confirm signup** (a primeira vez que um aluno entra, o Supabase manda este). Sugestão:
+   - Em **Redirect URLs**, adicione `https://specialistagent.com.br/**` e, para testar no seu computador, `http://localhost:4321/**`.
+2. **Criar a chave do Google (grátis).** Entre em https://console.cloud.google.com com a sua conta Google.
+   - Crie um projeto (por exemplo `specialist-agent`).
+   - Abra **Google Auth Platform** (ou **APIs e serviços → Tela de consentimento OAuth**). Escolha **Externo**, ponha o nome `Specialist Agent`, o seu e-mail de suporte e salve. Em **Data Access**, deixe só `email`, `profile` e `openid`. Com só esses três, o Google não pede verificação.
+   - Em **Público-alvo** (ou **Audience**), clique em **Publicar app**. Enquanto ele estiver em "Teste", só os e-mails que você cadastrar como testadores conseguem entrar.
+   - Em **Clients** (ou **Credenciais**), crie um **ID do cliente OAuth** do tipo **Aplicativo da Web**. Em **Origens JavaScript autorizadas**, ponha `https://specialistagent.com.br`. Em **URIs de redirecionamento autorizados**, cole o endereço que o Supabase mostra na página do Google (algo como `https://xxxx.supabase.co/auth/v1/callback`).
+   - Copie o **ID do cliente** e a **Chave secreta do cliente**.
+3. No Supabase, abra **Authentication → Sign In / Providers → Google**, ligue, cole o ID e a chave secreta e salve. A chave secreta fica só no Supabase: nunca ponha no site nem no GitHub.
+4. No `data/config.json`, deixe `"login": ["google"]` (já vem assim).
+
+Qualquer pessoa com conta Google pode entrar. Isso não abre nada: sem matrícula, ela só vê a ementa, como qualquer visitante.
+
+### Login por link no e-mail (opcional, também grátis)
+
+Para quem não tem conta Google, dá para ligar também o link no e-mail. Ponha `"login": ["google", "email"]` no config. O e-mail que vem com o Supabase é só para teste (manda poucos e-mails e só para a sua equipe), então ligue um SMTP grátis:
+
+- **Gmail (grátis, sem domínio).** Ligue a verificação em duas etapas na sua conta Google, crie uma **senha de app** em https://myaccount.google.com/apppasswords e, no Supabase, em **Authentication → Emails → SMTP Settings**, use `smtp.gmail.com`, porta `587`, o seu Gmail como usuário e a senha de app. O Gmail manda até 500 e-mails por dia, o que sobra para uma turma.
+- Deixe **Confirm email** ligado em **Authentication → Sign In / Providers → Email**. Com ele desligado, alguém poderia criar uma conta com o e-mail de um aluno.
+- Em **Authentication → Emails → Templates**, troque o texto de **Magic Link** e de **Confirm signup** para português. Sugestão:
 
    Assunto: `Seu link de acesso aos cursos do Specialist Agent`
 
@@ -75,8 +88,6 @@ O script cria a tabela `matriculas`, a tabela `aulas`, o bucket privado `cursos`
    <p>Se você não pediu este link, pode ignorar este e-mail.</p>
    ```
 
-Qualquer pessoa pode pedir um link e criar uma conta. Isso não abre nada: sem matrícula, ela só vê a ementa, como qualquer visitante.
-
 ## 5. Ligar a área do aluno no site
 
 1. No Supabase, clique em **Connect** (no topo) ou abra **Project Settings → API Keys**. Copie o endereço do projeto (`https://xxxx.supabase.co`) e a **Publishable key** (começa com `sb_publishable_`). Se o seu projeto só mostrar as chaves antigas, use a **anon public**.
@@ -85,6 +96,7 @@ Qualquer pessoa pode pedir um link e criar uma conta. Isso não abre nada: sem m
    "cursos": {
     "supabaseUrl": "https://xxxx.supabase.co",
     "supabaseAnonKey": "sb_publishable_...",
+    "login": ["google"],
     "bucket": "cursos",
     "listaEspera": "https://forms.gle/..."
    }
@@ -168,22 +180,25 @@ O site já mostra "Certificado" nos cursos marcados com `certificado: true`, mas
 
 - 1 GB para os PDFs e 10 GB de transferência por mês, somando banco, arquivos e funções. Um PDF de 2 MB aberto 1.000 vezes gasta 2 GB.
 - Projeto grátis com pouco uso por 7 dias é pausado. Com alunos entrando toda semana isso não acontece. Se acontecer, o Supabase avisa por e-mail antes; para voltar, abra o projeto no painel e clique em **Resume project** (os dados ficam guardados por 90 dias).
-- Para tirar esses limites, o plano Pro do Supabase é pago. Confira o preço atual no site deles antes de decidir.
+- Até 50 mil alunos ativos por mês e até 2 projetos ativos de graça.
+- Para não depender do Supabase: os cursos pagos podem ficar na área de membros da Hotmart, que não cobra mensalidade (só uma taxa por venda) e hospeda os vídeos. Veja `docs/CUSTO-ZERO.md`.
 
 ## Problemas comuns
 
 | O que acontece | O que fazer |
 |---|---|
-| O aluno não recebe o e-mail | Confira o SMTP próprio (item 4.3) e a caixa de spam. Sem SMTP próprio, o Supabase só manda para a sua equipe. |
+| "Entrar com Google" mostra erro de provedor desligado | Ligue o Google em **Authentication → Sign In / Providers → Google** (item 4.3). |
+| O Google diz que o app está em teste ou bloqueia o aluno | Publique o app na tela de consentimento (item 4.2) e confira que só `email`, `profile` e `openid` estão pedidos. |
+| O aluno não recebe o e-mail (login por link) | Confira o SMTP do Gmail e a caixa de spam. Sem SMTP próprio, o Supabase só manda para a sua equipe. |
 | "O link de acesso expirou ou já foi usado" | Peça outro link. Alguns e-mails de empresa (Outlook) abrem o link sozinhos para checar vírus e gastam o link. |
-| O aluno entrou e diz que não está matriculado | Ele usou outro e-mail. Peça para sair e entrar com o e-mail da compra, ou corrija a matrícula. |
+| O aluno entrou e diz que não está matriculado | Ele usou outra conta Google ou outro e-mail. Peça para sair e entrar com o e-mail da compra, ou corrija a matrícula. |
 | O vídeo não toca | Confira se o vídeo está como "Não listado" e com "Permitir incorporação" marcado. |
 | O PDF não abre | Confira se o caminho na tabela `aulas` é igual ao do arquivo no bucket, começando pelo id do curso. |
-| Voltou do e-mail e caiu na página inicial | Confira a **Site URL** e as **Redirect URLs** do item 4.1. |
+| Voltou do Google ou do e-mail e caiu na página inicial | Confira a **Site URL** e as **Redirect URLs** do item 4.1. |
 
 ## Testar antes de abrir a turma
 
 1. Faça os itens 2 a 5.
 2. Matricule o seu próprio e-mail num curso e libere uma aula com vídeo e PDF.
-3. Abra o site, entre pela área do aluno, assista, abra o PDF e marque a aula como concluída.
-4. Entre com outro e-mail, sem matrícula, e confira que as aulas aparecem com cadeado.
+3. Abra o site, clique em **Entrar com Google** com a conta desse e-mail, assista, abra o PDF e marque a aula como concluída.
+4. Entre com outra conta Google, sem matrícula, e confira que as aulas aparecem com cadeado.

@@ -26,6 +26,11 @@ const renumerar = (html) => {
 };
 // A área do aluno só existe quando o Supabase está configurado; vídeo e compra dependem dos cursos.
 const alunoLigado = (cfg) => !!(cfg.cursos && String(cfg.cursos.supabaseUrl || "").trim());
+// Como o aluno entra: "google" e/ou "email" (o mesmo padrão do site quando o campo não existe)
+const loginDe = (cfg) => {
+  const l = Array.isArray(cfg.cursos?.login) ? cfg.cursos.login.filter((x) => x === "google" || x === "email") : [];
+  return l.length ? l : ["google", "email"];
+};
 const cursosCom = (ctx, teste) => (Array.isArray(ctx.cursos) ? ctx.cursos : []).some(teste);
 const temVideo = (ctx) => cursosCom(ctx, (c) => (c.modulos || []).some((m) => (m.aulas || []).some((a) => a.video)));
 const temVenda = (ctx) => cursosCom(ctx, (c) => !!c.checkout);
@@ -188,14 +193,14 @@ const cursosTermos = {
 <h2>0. Cursos</h2>
 <ul>
 <li>Os cursos são feitos pela equipe do ${n}. Quando um curso é pago, a compra acontece numa plataforma de pagamento, que mostra o preço e as condições antes de você pagar.</li>
-<li>Você tem 7 dias, contados da compra, para desistir e receber o dinheiro de volta, como garante o art. 49 do Código de Defesa do Consumidor.</li>
+<li>Você tem 7 dias, contados da compra, para desistir e receber o dinheiro de volta, como garante o art. 49 do Código de Defesa do Consumidor. O pedido de reembolso é feito na própria plataforma onde você comprou.</li>
 <li>O acesso às aulas e aos PDFs é pessoal. Não compartilhe os links nem os arquivos.</li>
 </ul>`,
   en: (n) => `
 <h2>0. Courses</h2>
 <ul>
 <li>Courses are made by the ${n} team. When a course is paid, the purchase happens on a payment platform, which shows the price and conditions before you pay.</li>
-<li>You have 7 days from the purchase to cancel and get your money back, as guaranteed by article 49 of Brazil's Consumer Protection Code.</li>
+<li>You have 7 days from the purchase to cancel and get your money back, as guaranteed by article 49 of Brazil's Consumer Protection Code. You request the refund on the platform where you bought the course.</li>
 <li>Access to lessons and PDFs is personal. Don't share the links or the files.</li>
 </ul>`,
 };
@@ -272,15 +277,32 @@ ${cursos}
 }
 
 // Seção dos cursos na privacidade: só entra quando a área do aluno está ligada ou quando alguma aula tem vídeo.
-function cursosPrivacidade(lang, { aluno, video }) {
+function cursosPrivacidade(lang, { aluno, video, login = ["google", "email"] }) {
   if (!aluno && !video) return "";
   const pt = lang !== "en";
   const itens = [];
-  if (aluno) {
-    itens.push(
-      pt
+  const google = login.includes("google");
+  const email = login.includes("email");
+  const comoEntra = google && email
+    ? pt
+      ? "Só quem faz um curso precisa entrar. Você entra com a sua conta Google ou por um link enviado ao seu e-mail, sem senha."
+      : "Only people taking a course need to sign in. You sign in with your Google account or through a link sent to your email, with no password."
+    : google
+      ? pt
+        ? "Só quem faz um curso precisa entrar. Você entra com a sua conta Google, sem criar senha."
+        : "Only people taking a course need to sign in. You sign in with your Google account, without creating a password."
+      : pt
         ? "Só quem faz um curso precisa entrar. O acesso é por um link enviado ao seu e-mail, sem senha."
-        : "Only people taking a course need to sign in. Access is through a link sent to your email, with no password.",
+        : "Only people taking a course need to sign in. Access is through a link sent to your email, with no password.";
+  if (aluno) {
+    itens.push(comoEntra);
+    if (google)
+      itens.push(
+        pt
+          ? "Ao entrar com o Google, recebemos o seu nome, a sua foto de perfil e o seu e-mail. Não temos acesso à sua senha nem a outros dados da sua conta."
+          : "When you sign in with Google, we receive your name, profile picture and email. We don't get your password or any other data from your account.",
+      );
+    itens.push(
       pt
         ? "Guardamos o seu e-mail e os cursos em que você está matriculado, só para liberar as aulas e os PDFs. Esses dados ficam no Supabase, o serviço que hospeda a área do aluno."
         : "We store your email and the courses you're enrolled in, only to unlock lessons and PDFs. This data is kept on Supabase, the service that hosts the student area.",
@@ -302,7 +324,7 @@ export function paginaPrivacidade(ctx) {
   const lang = idioma(ctx);
   const n = esc(cfg.marca.nome);
   const aluno = alunoLigado(cfg);
-  const cursos = cursosPrivacidade(lang, { aluno, video: temVideo(ctx) });
+  const cursos = cursosPrivacidade(lang, { aluno, video: temVideo(ctx), login: loginDe(cfg) });
   if (lang === "en") {
     const analytics = cfg.analytics
       ? `<p>We use cookie-free visit statistics (${esc(cfg.analytics)}) to know how many people use the website and which pages are opened most. These numbers don't identify you.</p>`

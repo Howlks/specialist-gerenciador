@@ -84,7 +84,7 @@ Sem ter os três sistemas, use o GitHub:
 2. Espere uns 15 minutos. Na página da execução, em **Artifacts**, baixe `specialist-agent-windows`, `specialist-agent-mac` e `specialist-agent-linux`.
 3. Os arquivos ficam lá por 14 dias e só quem tem acesso ao repositório vê.
 
-Custo: o plano grátis do GitHub dá 2.000 minutos por mês para repositórios privados, mas o Windows conta em dobro e o Mac conta 10 vezes. Uma rodada completa gasta perto de 100 a 150 minutos da cota. Rode só quando for lançar uma versão. Em repositório público, não conta nada.
+Custo: zero, porque o repositório é público e as Actions de repositório público não gastam a cota. (Em repositório privado, o plano grátis dá 2.000 minutos por mês, o Windows conta em dobro e o Mac 10 vezes; uma rodada completa gastaria perto de 100 a 150 minutos.)
 
 ## Instaladores sem assinatura (o aviso na primeira vez)
 
@@ -96,7 +96,7 @@ Os instaladores ainda não são assinados. Funciona, mas o sistema avisa na prim
 Para tirar os avisos de vez:
 
 - **Mac:** entrar no Apple Developer Program (US$ 99 por ano), assinar com o certificado Developer ID e notarizar. No `app/package.json`, troque `"identity": "-"` pelo nome do certificado e ligue `hardenedRuntime`.
-- **Windows:** assinar com um certificado de assinatura de código (serviço de assinatura da Microsoft na nuvem ou certificado de uma autoridade certificadora). A reputação no SmartScreen cresce com os downloads.
+- **Windows (grátis):** inscrever o projeto na SignPath Foundation (signpath.org), que assina de graça projetos de código aberto. Depois de aprovado, a assinatura entra na Action **App (instaladores)**. As opções pagas são o serviço de assinatura da Microsoft na nuvem ou um certificado de uma autoridade certificadora. A reputação no SmartScreen cresce com os downloads.
 
 ## Publicar os downloads (quando for a hora)
 

@@ -558,6 +558,9 @@ details.scripts[open]>summary b::before{transform:rotate(45deg)}
 .aluno .ac-h b{font-size:16px}
 .aluno .havebox b{display:flex;align-items:center;gap:6px}
 .aluno .havebox b svg{width:16px;height:16px;flex:none}
+.al-google{justify-content:center}
+.al-or{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:12.5px}
+.al-or::before,.al-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .al-form{display:flex;flex-direction:column;gap:6px}
 .al-form label{font-weight:600;font-size:14px}
 .al-row{display:flex;gap:8px;flex-wrap:wrap}
@@ -957,6 +960,7 @@ const noAcc=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace
 const ascii=s=>noAcc(s).replace(/[\u2018\u2019\u201a\u201b\u2032\u201c\u201d\u201e\u2033]/g,"'").replace(/\u2026/g,"...").replace(/\u2192/g,"->").replace(/[\u00a0\u2007\u202f]/g," ").replace(/[^\x00-\x7f]/g,"");
 function lic(l){if(l==="MIT"||l==="Apache-2.0")return {t:l,k:"perm",d:t("lic.perm")};if(/GPL/.test(l||""))return {t:l,k:"copy",d:t("lic.copy")};return {t:t("lic.noneT"),k:"none",d:t("lic.none")};}
 const IC={
+ entrar:'<path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M13.5 8l4 4-4 4M17.5 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  plug:'<path d="M9 2.5v5M15 2.5v5M6.5 7.5h11v3.5a5.5 5.5 0 0 1-11 0zM12 16.5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  check:'<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
  star:'<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z" fill="currentColor"/>',
@@ -1642,7 +1646,8 @@ const cursoById={};CURSOS.forEach(c=>{cursoById[c.id]=c;});
 const AL_KEY="specialist-agent-aluno";
 const AL={sess:null,email:"",sent:"",msg:"",busy:false,mat:null,matBusy:false,aulas:{},play:"",pdf:null,mods:{},flash:"",refreshing:null};
 let CURSO="";
-function cfgCursos(){const c=(CFG&&CFG.cursos)||{},url=String(c.supabaseUrl||"").trim().replace(/\/+$/,""),w=String(c.listaEspera||"").trim();return {url:/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(url)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url)?url:"",key:String(c.supabaseAnonKey||"").trim(),bucket:String(c.bucket||"").trim()||"cursos",espera:/^https:\/\/\S+$/.test(w)?w:""};}
+/* login: "google" (grátis, sem serviço de e-mail) e/ou "email" (link mágico, precisa de SMTP próprio no Supabase) */
+function cfgCursos(){const c=(CFG&&CFG.cursos)||{},url=String(c.supabaseUrl||"").trim().replace(/\/+$/,""),w=String(c.listaEspera||"").trim(),lg=Array.isArray(c.login)?c.login.filter(x=>x==="google"||x==="email"):[];return {url:/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(url)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url)?url:"",key:String(c.supabaseAnonKey||"").trim(),bucket:String(c.bucket||"").trim()||"cursos",espera:/^https:\/\/\S+$/.test(w)?w:"",login:lg.length?lg:["google","email"]};}
 function sbOn(){if(ARTIFACT)return false;const c=cfgCursos();return !!(c.url&&c.key)&&typeof fetch==="function";}
 function sbLoad(){try{const o=JSON.parse(localStorage.getItem(AL_KEY)||"null");if(o&&typeof o.access_token==="string"&&o.access_token)return o;}catch(e){}return null;}
 function sbStore(s){AL.sess=s||null;try{if(s)localStorage.setItem(AL_KEY,JSON.stringify(s));else localStorage.removeItem(AL_KEY);}catch(e){}}
@@ -1664,7 +1669,7 @@ function sbFromHash(){
   try{history.replaceState(null,"",location.pathname+location.search+"#"+r.rota);}catch(e){}
   if(!sbOn())return;
   if(r.sess){r.sess.email=jwtEmail(r.sess.access_token);sbStore(r.sess);AL.sent="";AL.msg="";AL.mat=null;AL.aulas={};AL.flash="al.in";}
-  else AL.msg=/expired|invalid|denied/i.test(r.err)?"al.expired":"al.sendFail";
+  else AL.msg=/otp|expired/i.test(r.err)?"al.expired":"al.loginFail";
 }
 async function sbFetch(path,o){
   o=o||{};const c=cfgCursos(),ctl=typeof AbortController==="function"?new AbortController():null,tm=ctl?setTimeout(()=>ctl.abort(),15000):0;
@@ -1700,6 +1705,8 @@ async function sbAuthed(path,o){
   return r;
 }
 function sbRedirect(){try{const u=new URL(location.href);u.searchParams.delete("setup");return u.origin+u.pathname+u.search+"#cursos"+(CURSO?"/"+CURSO:"");}catch(e){return "";}}
+/* entrar com o Google: o Supabase manda para o Google e volta com o token no endereço, igual ao link do e-mail */
+function sbGoogleUrl(){const c=cfgCursos(),r=sbRedirect();return c.url+"/auth/v1/authorize?provider=google"+(r?"&redirect_to="+encodeURIComponent(r):"");}
 async function sbSend(email,redirect){if(!sbOn())return {ok:false,status:0,code:"off"};const r=await sbFetch("/auth/v1/otp"+(redirect?"?redirect_to="+encodeURIComponent(redirect):""),{method:"POST",body:{email:email,create_user:true}});return {ok:r.ok,status:r.status,code:r.code};}
 async function sbFetchAulas(id){if(!sbOn())return {ok:false,code:"off"};const r=await sbAuthed("/rest/v1/aulas?curso=eq."+encodeURIComponent(id)+"&select=modulo,ordem,titulo,video,pdf&order=modulo,ordem",{});if(!r.ok||!Array.isArray(r.data))return {ok:false,status:r.status,code:r.code||"erro"};return {ok:true,rows:r.data.filter(x=>x&&Number.isInteger(x.modulo)&&Number.isInteger(x.ordem))};}
 async function sbFetchMatriculas(){if(!sbOn())return {ok:false,code:"off"};const r=await sbAuthed("/rest/v1/matriculas?select=curso",{});if(!r.ok||!Array.isArray(r.data))return {ok:false,status:r.status,code:r.code||"erro"};return {ok:true,cursos:r.data.map(x=>x&&x.curso).filter(x=>typeof x==="string")};}
@@ -1740,7 +1747,10 @@ function alunoHTML(c){
   const msg=AL.msg?'<p class="warn'+(AL.msg==="al.badEmail"?"":" no")+'" role="alert">'+esc(t(AL.msg))+'</p>':"";
   if(!AL.sess){
     if(AL.sent)return h+'<div class="havebox yes"><div><b>'+ico("mail")+t("al.sentH")+'</b><span class="note">'+esc(t("al.sent",{x:AL.sent}))+'</span></div></div><button class="link" style="align-self:flex-start" data-act="al-other">'+t("al.other")+'</button></div>';
-    return h+'<form class="al-form" id="alForm" novalidate><label for="alEmail">'+t("al.emailL")+'</label><div class="al-row"><input id="alEmail" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="'+esc(t("al.emailPh"))+'" value="'+esc(AL.email)+'"'+(AL.msg==="al.badEmail"?' aria-invalid="true"':"")+'><button class="btn pri" type="submit"'+(AL.busy?" disabled":"")+'>'+ico("mail")+t(AL.busy?"al.sending":"al.send")+'</button></div><p class="note">'+t("al.how")+'</p>'+msg+'</form></div>';
+    const g=cc.login.includes("google"),em=cc.login.includes("email");
+    const gBtn=g?'<a class="btn pri al-google" href="'+esc(sbGoogleUrl())+'">'+ico("entrar")+t("al.google")+'</a><p class="note">'+t("al.howGoogle")+'</p>':"";
+    const form=em?(g?'<div class="al-or" role="separator"><span>'+t("al.or")+'</span></div>':"")+'<form class="al-form" id="alForm" novalidate><label for="alEmail">'+t("al.emailL")+'</label><div class="al-row"><input id="alEmail" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="'+esc(t("al.emailPh"))+'" value="'+esc(AL.email)+'"'+(AL.msg==="al.badEmail"?' aria-invalid="true"':"")+'><button class="btn'+(g?"":" pri")+'" type="submit"'+(AL.busy?" disabled":"")+'>'+ico("mail")+t(AL.busy?"al.sending":"al.send")+'</button></div><p class="note">'+t("al.how")+'</p>'+msg+'</form>':"";
+    return h+gBtn+form+(em?"":msg)+'</div>';
   }
   const em=AL.sess.email||jwtEmail(AL.sess.access_token);
   h+='<div class="al-who"><span>'+(em?t("al.as",{x:'<b>'+esc(em)+'</b>'}):t("al.asNoEmail"))+'</span><button class="btn sm" data-act="al-out">'+t("al.out")+'</button></div>';

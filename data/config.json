@@ -59,6 +59,9 @@
  "cursos": {
   "supabaseUrl": "",
   "supabaseAnonKey": "",
+  "login": [
+   "google"
+  ],
   "bucket": "cursos",
   "listaEspera": ""
  },

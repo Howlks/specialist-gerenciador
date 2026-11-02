@@ -1,0 +1,34 @@
+name: Publicar o site
+
+# Publica a pasta site/ no GitHub Pages (branch gh-pages), que serve o specialistagent.com.br.
+# Grátis em repositório público. Roda quando o site muda na main, depois do robô semanal e quando você pedir.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**"]
+  workflow_run:
+    workflows: ["Atualizar catálogo"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir que o site tem o domínio e a página inicial
+        run: test -s site/index.html && test -s site/CNAME && test -f site/.nojekyll
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: site
+          branch: gh-pages
+          clean: true
+          commit-message: "Publica o site"

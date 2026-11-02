@@ -15,7 +15,7 @@ O Specialist Agent é um catálogo de projetos famosos do GitHub para o Claude C
 - **Linha de comando**: `npx specialist-agent` com catálogo, packs, instalador e checagem do PC (ainda não publicado no npm).
 - **Conector MCP**: `npx specialist-agent mcp` liga o catálogo ao Claude Code (e a outros agentes). O próprio Claude busca projetos, vê packs, confere o PC e manda o pedido para o app, que pede a sua confirmação antes de instalar.
 - **Verificação de segurança semanal** com 8 checagens por projeto (origem, licença, manutenção, popularidade, comunidade, oficial, comandos e varredura do código das skills e plugins), mostrada no site e no app.
-- **Atualização automática e grátis** pelo GitHub Actions.
+- **Custo zero**: site no GitHub Pages, robôs no GitHub Actions, área do aluno no Supabase grátis com login do Google. Veja [docs/CUSTO-ZERO.md](docs/CUSTO-ZERO.md).
 - **Cursos** com ementa pública e área do aluno (login pelo e-mail, vídeos não listados do YouTube e PDFs privados), grátis com o Supabase. Veja [docs/CURSOS.md](docs/CURSOS.md).
 - **Página de segurança** (`/seguranca` e `/security`) e `/.well-known/security.txt`, gerados no build.
 

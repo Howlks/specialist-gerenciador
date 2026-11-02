@@ -43,7 +43,7 @@ const EXPORTA =
   "M,byId,PACKS,S,CFG,verdict,genWin,genMac,winLines,macLines,encodeSetup,decodeCode,pixPayload,crc16,resolved,setupMods," +
   "detectLang,setLang,t,tx,iname,TX,TEMAS,temaChips,packHTML,installList,instInfo,deepInstall,deepSetup,winMcp,readme,batText,bridgeAllowed,ARTIFACT," +
   "SEG_IDS,segNivel,segBadge,segHTML,trustHTML,acharPack,CURSOS,cursosListHTML,cursoPageHTML,cursoCardHTML,alunoHTML,AL," +
-  "sbOn,sbSend,sbFetchAulas,sbFetchMatriculas,sbSignPdf,sbParseHash,ytId,progOf,isDone,toggleDone";
+  "sbOn,sbSend,sbFetchAulas,sbFetchMatriculas,sbSignPdf,sbParseHash,sbGoogleUrl,ytId,progOf,isDone,toggleDone";
 const carregarApp = (pagina) => {
   const ini = pagina.indexOf('<script>\n"use strict";') + 8;
   const fim = pagina.indexOf("</script>", ini);
@@ -357,6 +357,24 @@ app.AL.msg = "";
 const volta = app.sbParseHash("#cursos/zero-ao-deploy#access_token=aaa.bbb.ccc&expires_at=2000000000&expires_in=3600&refresh_token=rrr&token_type=bearer&type=magiclink");
 confere(volta && volta.rota === "cursos/zero-ao-deploy" && volta.sess.access_token === "aaa.bbb.ccc" && volta.sess.refresh_token === "rrr" && volta.sess.expires_at === 2000000000, "área do aluno: lê o token na volta do e-mail");
 confere(app.sbParseHash("#error=access_denied&error_code=otp_expired&error_description=x").err === "otp_expired" && app.sbParseHash("#cursos") === null && app.sbParseHash("#access_token=a").rota === "cursos", "área do aluno: link vencido e endereço comum");
+// Entrar com o Google: grátis, sem serviço de e-mail
+app.AL.sess = null;
+app.AL.sent = "";
+Object.assign(app.CFG.cursos, { login: ["google"] });
+const soGoogle = app.alunoHTML(null);
+confere(soGoogle.includes("Entrar com Google") && soGoogle.includes("/auth/v1/authorize?provider=google") && !soGoogle.includes("alForm"), "área do aluno: só com o Google, mostra o botão e não o formulário de e-mail");
+const locAntes = globalThis.location;
+globalThis.location = { href: "https://specialistagent.com.br/?setup=SA-x#cursos" };
+const urlGoogle = app.sbGoogleUrl();
+globalThis.location = locAntes;
+confere(urlGoogle.startsWith("https://demo.supabase.co/auth/v1/authorize?provider=google&redirect_to=") && decodeURIComponent(urlGoogle.split("redirect_to=")[1]) === "https://specialistagent.com.br/#cursos", "área do aluno: o Google volta para os cursos");
+Object.assign(app.CFG.cursos, { login: ["google", "email"] });
+const osDois = app.alunoHTML(null);
+confere(osDois.includes("Entrar com Google") && osDois.includes("alForm") && osDois.includes("ou receba um link no e-mail"), "área do aluno: Google e e-mail juntos");
+Object.assign(app.CFG.cursos, { login: ["email"] });
+confere(!app.alunoHTML(null).includes("Entrar com Google") && app.alunoHTML(null).includes("alForm"), "área do aluno: só com e-mail, como antes");
+delete app.CFG.cursos.login;
+confere(checarConfigCursos({ login: ["google"] }).length === 0 && checarConfigCursos({ login: ["google", "email"] }).length === 0 && checarConfigCursos({ login: ["facebook"] }).length === 1 && checarConfigCursos({ login: [] }).length === 1, "cursos: login aceita só google e email");
 Object.assign(app.CFG.cursos, cursosCfg);
 app.AL.sess = null;
 confere(app.sbOn() === false && app.alunoHTML(null).includes("Em breve") && !app.alunoHTML(null).includes("alForm"), "área do aluno: sem Supabase configurado, mostra em breve");

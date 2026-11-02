@@ -17,6 +17,7 @@
   "build": "node scripts/build.mjs",
   "previa": "node scripts/build.mjs --artifact",
   "dev": "node scripts/build.mjs && node scripts/servir.mjs",
+  "publicar": "node scripts/publicar-site.mjs",
   "validar": "node scripts/validar.mjs",
   "atualizar": "node scripts/atualizar.mjs",
   "descobrir": "node scripts/descobrir.mjs",

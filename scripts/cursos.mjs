@@ -109,5 +109,7 @@ export function checarConfigCursos(cfg) {
   if (chave && !url) erros.push("cursos.supabaseUrl: falta o endereço do projeto.");
   if (texto(c.listaEspera) && !linkHttps(c.listaEspera)) erros.push("cursos.listaEspera: o link do formulário precisa começar com https://");
   if (texto(c.bucket) && !/^[a-z0-9][a-z0-9_.-]*$/.test(texto(c.bucket))) erros.push("cursos.bucket: use só letras minúsculas, números, ponto, hífen e sublinhado.");
+  if (c.login !== undefined && (!Array.isArray(c.login) || !c.login.length || c.login.some((x) => x !== "google" && x !== "email")))
+    erros.push('cursos.login: use ["google"], ["email"] ou ["google", "email"].');
   return erros;
 }

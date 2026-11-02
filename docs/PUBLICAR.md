@@ -1,6 +1,19 @@
 # Como publicar
 
-Hoje nada está no ar. O projeto está num repositório privado, com prévia local (`npm run dev`) e prévia no Claude. Este guia é para quando vocês decidirem publicar.
+O código novo está na branch `v3` do repositório público `HerbertJulio/specialist-agent`. O domínio `specialistagent.com.br` é servido pelo GitHub Pages a partir da branch `gh-pages`, de graça. Os custos e as opções grátis de cada parte estão em [CUSTO-ZERO.md](CUSTO-ZERO.md).
+
+## Publicar o site no domínio (grátis, GitHub Pages)
+
+```bash
+npm run build      # gera a pasta site/ (com o CNAME do domínio e o .nojekyll)
+npm run publicar   # manda a pasta site/ para a branch gh-pages
+```
+
+O GitHub Pages atualiza o domínio em um ou dois minutos. Cada publicação vira um commit novo na `gh-pages`, então o site antigo continua no histórico e dá para voltar.
+
+Quando a `v3` virar a branch principal (Settings → Branches → Default branch), a Action **Publicar o site** faz isso sozinha: a cada mudança no site e depois do robô semanal. Até lá, use o `npm run publicar`.
+
+Atenção: enquanto a `main` antiga existir, qualquer coisa mesclada nela roda a Action antiga **Deploy Docs**, que publica o site antigo por cima. Não mescle nada na `main` antiga, ou troque a branch principal para a `v3`.
 
 ## Onde hospedar
 
@@ -11,7 +24,7 @@ Hoje nada está no ar. O projeto está num repositório privado, com prévia loc
 | Cloudflare Pages | Grátis | Sim. Aceita repositório privado. |
 | GitHub Pages | Grátis | Só com repositório público. Serve para site com doação e afiliado, não para loja. |
 
-Se a ideia é usar a Vercel, dá para começar no Hobby só com doações e ligar afiliados e patrocínio quando passar para o Pro.
+Para manter custo zero com afiliados, patrocínio e venda de cursos, fique no GitHub Pages (o repositório já é público) ou na Cloudflare Pages. A Vercel grátis só serve enquanto o site tiver apenas doações.
 
 ## Vercel
 
