@@ -1,7 +1,25 @@
 'use client'
-// Gaveta lateral: recebe o foco ao abrir, fecha com Esc ou clicando fora e devolve o foco a quem abriu.
+// Gaveta lateral: recebe o foco ao abrir, prende o Tab dentro dela, fecha com Esc ou clicando fora
+// e devolve o foco a quem abriu.
 import { useEffect, useRef, type ReactNode } from 'react'
 import s from './Gaveta.module.css'
+
+const FOCAVEIS = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,summary,[tabindex]:not([tabindex="-1"])'
+
+function prenderTab(e: KeyboardEvent, caixa: HTMLElement | null) {
+  if (e.key !== 'Tab' || !caixa) return
+  const lista = Array.from(caixa.querySelectorAll<HTMLElement>(FOCAVEIS))
+  if (!lista.length) return
+  const [primeiro, ultimo] = [lista[0], lista[lista.length - 1]]
+  const atual = document.activeElement
+  if (e.shiftKey && (atual === primeiro || atual === caixa)) {
+    e.preventDefault()
+    ultimo.focus()
+  } else if (!e.shiftKey && atual === ultimo) {
+    e.preventDefault()
+    primeiro.focus()
+  }
+}
 
 interface Props {
   aberta: boolean
@@ -21,6 +39,7 @@ export function Gaveta({ aberta, aoFechar, rotulo, chave, children }: Props) {
     document.body.style.overflow = 'hidden'
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') aoFechar()
+      else prenderTab(e, ref.current)
     }
     document.addEventListener('keydown', esc)
     return () => {

@@ -36,7 +36,9 @@ createServer(async (req, res) => {
     res.writeHead(200, { "content-type": TIPOS[extname(arquivo)] || "application/octet-stream", "cache-control": "no-store" });
     res.end(conteudo);
   } catch {
-    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("Não encontrado");
+    // como o GitHub Pages: endereço que não existe recebe o 404.html
+    const pagina = await readFile(join(PASTA, "404.html")).catch(() => "Não encontrado");
+    res.writeHead(404, { "content-type": "text/html; charset=utf-8" }).end(pagina);
   }
 }).listen(PORTA, () => {
   console.log(`Site rodando em http://localhost:${PORTA}  (Ctrl+C para parar)`);

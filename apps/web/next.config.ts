@@ -12,6 +12,7 @@ const config: NextConfig = {
   outputFileTracingRoot: raiz,
   transpilePackages: ['@specialist-agent/core', '@specialist-agent/sync', '@specialist-agent/brand'],
   experimental: { globalNotFound: true },
+  agentRules: false,
 }
 
 export default config

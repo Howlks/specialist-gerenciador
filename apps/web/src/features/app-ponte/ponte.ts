@@ -1,10 +1,9 @@
 // Ponte com o app para o computador: o app roda um servidor em 127.0.0.1 (portas 47821 a 47824).
 // O site só procura sozinho se a pessoa já conectou antes, e só na porta que funcionou da última vez,
 // para não encher o console de erros quando o app está fechado. O botão "Conectar" testa as quatro portas.
-export type StatusInstalado = 'atualizado' | 'atualizar' | 'descontinuado' | 'parado' | 'desconhecido'
-
 export interface InstaladoApp {
-  status: StatusInstalado | string
+  /** atualizado, atualizar, descontinuado, parado ou desconhecido */
+  status: string
   ativo: boolean
   versao: string
 }
@@ -14,7 +13,7 @@ export interface InfoApp {
   versao?: string
 }
 
-export const PORTA_PADRAO = 47821
+const PORTA_PADRAO = 47821
 export const portasDoApp = (base: number) => {
   const b = Number(base) || PORTA_PADRAO
   return [b, b + 1, b + 2, b + 3]

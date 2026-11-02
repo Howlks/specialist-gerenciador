@@ -4,6 +4,7 @@
 import { SISTEMAS } from '@/lib/catalogo'
 import { useConfig } from '@/lib/config-contexto'
 import { useEstado } from '@/lib/estado'
+import { hora } from '@/lib/formato'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { useMontado } from '@/lib/useMontado'
 import { Rico } from '@/lib/i18n/Rico'
@@ -141,7 +142,7 @@ export function StatusApp() {
         <dt>{T.t('app.st.updates')}</dt>
         <dd>{itens.filter((x) => x.status === 'atualizar').length}</dd>
         <dt>{T.t('app.lastSync')}</dt>
-        <dd>{ponte.lidoEm ? new Date(ponte.lidoEm).toLocaleTimeString(T.en ? 'en-US' : 'pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—'}</dd>
+        <dd>{hora(ponte.lidoEm, T.lang)}</dd>
       </dl>
       <div className="row-btns">
         <Botao tamanho="sm" icone="refresh" onClick={() => void ponte.reler().then((ok) => avisar(T.t(ok ? 'app.refreshed' : 'app.sendFail')))}>

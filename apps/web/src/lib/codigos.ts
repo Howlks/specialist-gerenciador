@@ -1,8 +1,6 @@
 // Códigos de setup (SA-...), com a regra do pacote core, filtrados pelo catálogo deste site.
-import { decodeCode, encodeSetup, isSetupCode } from '@specialist-agent/core/codes'
+import { decodeCode, encodeSetup } from '@specialist-agent/core/codes'
 import { existeItem } from './catalogo'
-
-export { isSetupCode }
 
 /** "SA" no config vira o prefixo "SA-". */
 export const codigoDoSetup = (ids: readonly string[], prefixo = 'SA') => encodeSetup(ids, `${prefixo.replace(/-$/, '')}-`)
