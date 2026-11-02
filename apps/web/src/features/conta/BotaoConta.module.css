@@ -1,0 +1,12 @@
+.conta{position:relative;display:flex;align-items:center;gap:6px;flex:none}
+.avatar{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--raise);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;font:700 14px/1 var(--display);color:var(--copper)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.vencida{border-color:var(--slow)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);z-index:35;width:min(320px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:10px}
+.quem{display:flex;flex-direction:column;gap:1px;min-width:0}
+.quem b,.quem span{overflow-wrap:anywhere}
+.acoes{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.acoes button{justify-content:flex-start}
+.perigo{color:var(--no)}
+.confirmar{border:1px solid color-mix(in srgb,var(--no) 45%,var(--line));border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+@media (max-width:760px){.menu{right:auto;left:auto;position:fixed;top:auto;margin-top:8px}}
