@@ -35,6 +35,8 @@ export function montarCatalogoPublico({ catalogo, estatisticas, config }) {
     tipos: catalogo.tipos,
     ambientes: catalogo.ambientes,
     prerequisitos: catalogo.prerequisitos,
+    temas: catalogo.temas || {},
+    en: catalogo.en || {},
     itens,
     pacotes: catalogo.pacotes,
   };

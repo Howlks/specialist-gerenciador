@@ -1,0 +1,132 @@
+{
+  "name": "specialist-agent-app",
+  "productName": "Specialist Agent",
+  "version": "1.0.0",
+  "description": "AI package manager for Claude Code: install, update, enable and disable plugins, mods, skills, MCP servers and local AI apps.",
+  "author": {
+    "name": "Herbert Vicente Cotta Julio",
+    "email": "hvcotta@gmail.com"
+  },
+  "license": "MIT",
+  "homepage": "https://specialistagent.com.br",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HerbertJulio/specialist-agent.git"
+  },
+  "private": true,
+  "type": "module",
+  "main": "src/main/main.mjs",
+  "desktopName": "specialist-agent.desktop",
+  "scripts": {
+    "preparar": "node scripts/preparar.mjs",
+    "start": "node scripts/preparar.mjs && electron .",
+    "previa": "node scripts/preparar.mjs && node scripts/previa.mjs",
+    "test": "node scripts/preparar.mjs && node --test tests/core.test.mjs",
+    "dist": "node scripts/preparar.mjs && electron-builder --publish never",
+    "dist:win": "node scripts/preparar.mjs && electron-builder --win --publish never",
+    "dist:mac": "node scripts/preparar.mjs && electron-builder --mac --publish never",
+    "dist:linux": "node scripts/preparar.mjs && electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.2.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "br.com.specialistagent.app",
+    "productName": "Specialist Agent",
+    "copyright": "Copyright © 2026 Herbert Vicente Cotta Julio",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "package.json",
+      "src/**/*",
+      "core/**/*"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "core/**",
+      "src/main/**"
+    ],
+    "protocols": [
+      {
+        "name": "Specialist Agent",
+        "schemes": [
+          "specialist-agent"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "Specialist-Agent-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Specialist Agent",
+      "multiLanguageInstaller": true,
+      "installerLanguages": [
+        "en_US",
+        "pt_BR"
+      ],
+      "displayLanguageSelector": false,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "Specialist-Agent-${version}-mac.${ext}"
+    },
+    "dmg": {
+      "title": "Specialist Agent ${version}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Development",
+      "icon": "build/icon.png",
+      "artifactName": "Specialist-Agent-${version}-${arch}.${ext}",
+      "synopsis": "AI package manager for Claude Code",
+      "mimeTypes": [
+        "x-scheme-handler/specialist-agent"
+      ],
+      "syncDesktopName": true
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://specialistagent.com.br/downloads/"
+      }
+    ]
+  }
+}

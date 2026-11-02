@@ -33,17 +33,30 @@ export const hasTorch = (m) => /\{TORCH\}/.test(JSON.stringify(m.i) + (m.run || 
 // No Windows os comandos rodam no cmd, que não entende aspas simples.
 export const cmdQuotes = (cmd) => cmd.replace(/'([^'"]*)'/g, '"$1"')
 
+// No Windows, conector MCP que roda com npx precisa do "cmd /c" na frente (recomendação do Claude Code).
+export const winMcp = (cmd) => cmd.replace(/^(claude mcp add\b.*?\s--\s+)(npx\s)/, '$1cmd /c $2')
+
+// Textos dos passos. O app desktop troca por outro idioma (ctx.tx).
+export const TXT = {
+  noOs: (os) => 'sem versão para ' + OS_NAMES[os],
+  noCmd: (os) => 'sem comando de instalação para ' + OS_NAMES[os],
+  linuxBrew: (name, line) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
+  opened: (name) => `Abri a página do ${name}. `,
+  openHint: 'Baixe e instale por lá.',
+}
+
 // Passos de um item para o sistema escolhido.
 export function itemSteps(m, ctx) {
   const { os, base, home, torch, seen } = ctx
+  const T = { ...TXT, ...(ctx.tx || {}) }
   const has = ctx.has || (() => false)
   const i = m.i
   const steps = []
-  if (!m.os[os]) return { status: 'skip', reason: 'sem versão para ' + OS_NAMES[os], steps }
+  if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps }
   const shell = (cmd, cwd) => {
     const k = marketplaceState(cmd, seen)
     if (k === 2) return
-    steps.push({ type: 'shell', cmd: os === 'win' ? cmdQuotes(cmd) : cmd, cwd, lenient: k === 1 })
+    steps.push({ type: 'shell', cmd: os === 'win' ? cmdQuotes(winMcp(cmd)) : cmd, cwd, lenient: k === 1 })
   }
   const uvVenv = (cwd) => ({ type: 'exec', file: 'uv', args: ['venv', '--python', '3.11', '--allow-existing'], cwd })
   switch (i.t) {
@@ -52,9 +65,9 @@ export function itemSteps(m, ctx) {
       break
     case 'one': {
       const line = os === 'win' ? i.win : i.mac
-      if (!line) return { status: 'skip', reason: 'sem comando de instalação para ' + OS_NAMES[os], steps }
+      if (!line) return { status: 'skip', reason: T.noCmd(os), steps }
       if (os === 'linux' && /^brew\s/.test(line) && !has('brew')) {
-        steps.push({ type: 'msg', text: `No Linux, instale o ${m.name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}` })
+        steps.push({ type: 'msg', text: T.linuxBrew(m.name, line) })
         return { status: 'manual', steps }
       }
       steps.push(os === 'win'
@@ -65,7 +78,7 @@ export function itemSteps(m, ctx) {
     case 'open': {
       const url = os === 'win' ? i.win || i.mac : i.mac || i.win
       if (url) steps.push({ type: 'open', url })
-      steps.push({ type: 'msg', text: (url ? `Abri a página do ${m.name}. ` : '') + (i.msg || 'Baixe e instale por lá.') })
+      steps.push({ type: 'msg', text: (url ? T.opened(m.name) : '') + (i.msg || T.openHint) })
       break
     }
     case 'info':
@@ -127,13 +140,14 @@ export function buildPlan(requested, cat, index, opts) {
   const { ids, why } = resolveDeps(requested, index.byId)
   const torch = torchFor(os, pc)
   const seen = new Set()
-  const items = ids.map((id) => index.byId[id]).map((m) => ({ m, why: why[m.id] ? index.byId[why[m.id]] : null, ...itemSteps(m, { os, base, home, torch, seen, has }) }))
+  const tx = opts.tx
+  const items = ids.map((id) => index.byId[id]).map((m) => ({ m, why: why[m.id] ? index.byId[why[m.id]] : null, ...itemSteps(opts.localize ? opts.localize(m) : m, { os, base, home, torch, seen, has, tx }) }))
   const labels = { ...PRE_LABELS, ...cat.prerequisitos }
   const list = items.map((it) => it.m)
   const prereqs = neededPrereqs(list, os).map((id) => ({ id, label: labels[id] || id, found: hasPrereq(id) }))
   const missing = prereqs.filter((p) => p.found === false).map((p) => p.id)
   const wantBrew = os === 'mac' && items.some((it) => it.status !== 'skip' && it.m.i.t === 'one' && /^brew\s/.test(it.m.i.mac || ''))
-  const preSteps = prereqSteps(missing, os, { has, isRoot: !!opts.isRoot, wantBrew }, labels)
+  const preSteps = prereqSteps(missing, os, { has, isRoot: !!opts.isRoot, wantBrew, tx: opts.prereqTx }, labels)
   return {
     os, base, home, torch, items, prereqs,
     prereqSteps: preSteps,

@@ -9,7 +9,7 @@ import { loadCatalog, validateCatalog, normalizeCatalog, indexCatalog, downloadC
 import { encodeSetup, decodeCode, isSetupCode } from '../cli/codes.mjs'
 import { resolveTargets, resolveDeps, suggest } from '../cli/resolve.mjs'
 import { verdict, parseGPU, detectHardware, applyOverrides, torchFor, pcKnown, parseOS } from '../cli/hardware.mjs'
-import { itemSteps, buildPlan, isManual, runText, cmdQuotes, marketplaceState } from '../cli/install.mjs'
+import { itemSteps, buildPlan, isManual, runText, cmdQuotes, marketplaceState, winMcp } from '../cli/install.mjs'
 import { prereqSteps, neededPrereqs } from '../cli/prereqs.mjs'
 import { proRepo, buyUrl, listPacks, planPackCopy, copyPackFiles, DEFAULT_PRO_REPO, SPONSORS_URL } from '../cli/pro.mjs'
 import { parseArgs, UsageError } from '../cli/args.mjs'
@@ -134,6 +134,8 @@ ok(cmds(st.steps)[0].includes('--skill "*"'), 'Windows: aspas simples viram aspa
 st = itemSteps(byId['threejs-game'], ctx('mac'))
 ok(cmds(st.steps)[0].includes("--skill '*'"), 'Mac: o comando fica igual ao do catálogo')
 eq(cmdQuotes("a 'b c' \"d\""), 'a "b c" "d"', 'troca só as aspas simples')
+eq(winMcp('claude mcp add --scope user playwright -- npx @playwright/mcp@latest'), 'claude mcp add --scope user playwright -- cmd /c npx @playwright/mcp@latest', 'Windows: conector com npx ganha cmd /c')
+eq(winMcp('claude mcp add --scope user blender -- uvx mcp-for-blender'), 'claude mcp add --scope user blender -- uvx mcp-for-blender', 'Windows: conector sem npx fica igual')
 st = itemSteps(byId.kokoro, ctx('win'))
 eq(st.steps.map((s) => s.type), ['mkdir', 'exec', 'shell'], 'pip: cria a pasta, cria o ambiente e instala')
 eq(st.steps[0].path, join(BASE, 'kokoro'), 'pip: pasta dentro de ~/SpecialistAgent')

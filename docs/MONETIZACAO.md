@@ -92,11 +92,21 @@ Como entregar sem custo:
 
 Venda pela internet dá ao comprador 7 dias para desistir (Código de Defesa do Consumidor, art. 49). Deixe o reembolso fácil e emita nota fiscal.
 
-## 7. Anúncios éticos (mais para frente)
+## 7. Dentro do app
+
+O app desktop lê o arquivo `site/app.json`, que o build gera a partir deste mesmo `config.json`. Assim, o patrocínio, o afiliado de nuvem, o Pro e o botão de apoio aparecem também no app, sem lançar versão nova:
+
+- **Patrocínio:** o espaço "Patrocinado" fica na barra lateral do app, com a mesma data de término do site. Venda os dois juntos (site e app) por um valor maior.
+- **Afiliado de nuvem:** aparece em "Meu PC" e no detalhe de um programa que não roda no computador da pessoa, sempre com o aviso de afiliado.
+- **Pro:** o card do Pro aparece na tela de Packs.
+
+Para o texto do patrocínio em inglês, use o campo `textoEn` no patrocínio. O aviso de afiliado em inglês fica em `en.avisoAfiliado`.
+
+## 8. Anúncios éticos (mais para frente)
 
 O EthicalAds só aceita sites com 50 mil visualizações por mês. A média que eles citam é de US$ 2,50 por mil visualizações com público dos EUA e da Europa. Público brasileiro tende a pagar menos.
 
-## 8. Lista antes de divulgar
+## 9. Lista antes de divulgar
 
 - [ ] `responsavel`, `apoio` e `afiliados` preenchidos no config
 - [ ] `npm run build` e `npm run dev` conferidos

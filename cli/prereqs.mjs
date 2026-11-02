@@ -46,27 +46,37 @@ export function hasPrereq(id, os) {
 const WINGET = { git: 'Git.Git', node: 'OpenJS.NodeJS.LTS', ffmpeg: 'Gyan.FFmpeg', docker: 'Docker.DockerDesktop' }
 const BREW = { git: 'git', uv: 'uv', node: 'node', ffmpeg: 'ffmpeg', espeak: 'espeak-ng' }
 const LINUX_PKG = { git: 'git', node: 'nodejs npm', ffmpeg: 'ffmpeg', espeak: 'espeak-ng' }
-const DOCKER_NOTE = 'Abra o Docker Desktop uma vez antes de usar. Ele pode pedir para reiniciar o computador.'
+// Textos dos passos. O app desktop troca por outro idioma (env.tx).
+export const PRE_TXT = {
+  noWinget: (label) => `Falta o ${label} e não achei o winget. Instale o "Instalador de Aplicativo" pela Microsoft Store e rode de novo.`,
+  docker: 'Abra o Docker Desktop uma vez antes de usar. Ele pode pedir para reiniciar o computador.',
+  espeak: 'Falta o eSpeak NG, usado nas vozes em português. Abri a página: baixe e instale o arquivo .msi.',
+  before: (label) => `Instale o ${label} antes de usar.`,
+  distro: (names) => `Instale ${names} pelo gerenciador de pacotes da sua distribuição.`,
+  dockerLinux: 'Instale o Docker seguindo o guia da página que abri.',
+}
 const ps = (script) => ({ type: 'exec', file: 'powershell', args: ['-NoProfile', '-ExecutionPolicy', 'ByPass', '-Command', script] })
 
 // Passos para instalar o que falta. env.has(cmd) diz se um programa existe; env.isRoot evita o sudo.
 export function prereqSteps(missing, os, env, labels = PRE_LABELS) {
   const steps = []
+  const T = { ...PRE_TXT, ...(env.tx || {}) }
+  const DOCKER_NOTE = T.docker
   const label = (id) => labels[id] || PRE_LABELS[id] || id
   const manual = (id, text) => steps.push({ type: 'msg', text, label: label(id), manual: true })
   if (os === 'win') {
     const hasWinget = env.has('winget')
     for (const id of missing) {
       if (WINGET[id]) {
-        if (!hasWinget) manual(id, `Falta o ${label(id)} e não achei o winget. Instale o "Instalador de Aplicativo" pela Microsoft Store e rode de novo.`)
+        if (!hasWinget) manual(id, T.noWinget(label(id)))
         else steps.push({ type: 'exec', file: 'winget', args: ['install', '-e', '--id', WINGET[id], '--accept-source-agreements', '--accept-package-agreements'], label: label(id) })
         if (id === 'docker' && hasWinget) steps.push({ type: 'msg', text: DOCKER_NOTE, label: label(id) })
       } else if (id === 'uv') steps.push({ ...ps('irm https://astral.sh/uv/install.ps1 | iex'), label: label(id) })
       else if (id === 'claude') steps.push({ ...ps('irm https://claude.ai/install.ps1 | iex'), label: label(id) })
       else if (id === 'espeak') {
         steps.push({ type: 'open', url: 'https://github.com/espeak-ng/espeak-ng/releases/latest', label: label(id) })
-        manual(id, 'Falta o eSpeak NG, usado nas vozes em português. Abri a página: baixe e instale o arquivo .msi.')
-      } else manual(id, `Instale o ${label(id)} antes de usar.`)
+        manual(id, T.espeak)
+      } else manual(id, T.before(label(id)))
     }
     return steps
   }
@@ -81,7 +91,7 @@ export function prereqSteps(missing, os, env, labels = PRE_LABELS) {
         steps.push({ type: 'shell', cmd: 'brew install --cask docker-desktop || brew install --cask docker', label: label(id) })
         steps.push({ type: 'msg', text: DOCKER_NOTE, label: label(id) })
       } else if (id === 'claude') steps.push({ type: 'shell', cmd: 'curl -fsSL https://claude.ai/install.sh | bash', label: label(id) })
-      else manual(id, `Instale o ${label(id)} antes de usar.`)
+      else manual(id, T.before(label(id)))
     }
     return steps
   }
@@ -92,12 +102,12 @@ export function prereqSteps(missing, os, env, labels = PRE_LABELS) {
     const sudo = env.isRoot ? '' : 'sudo '
     const pkgs = env.has('brew') ? system.map((id) => BREW[id]).join(' ') : system.map((id) => LINUX_PKG[id]).join(' ')
     if (env.has('brew')) steps.push({ type: 'shell', cmd: `brew install ${pkgs}`, label: names })
-    else if (!env.isRoot && !env.has('sudo')) manual(system[0], `Instale ${names} pelo gerenciador de pacotes da sua distribuição.`)
+    else if (!env.isRoot && !env.has('sudo')) manual(system[0], T.distro(names))
     else if (env.has('apt-get')) steps.push({ type: 'shell', cmd: `${sudo}apt-get update && ${sudo}apt-get install -y ${pkgs}`, label: names })
     else if (env.has('dnf')) steps.push({ type: 'shell', cmd: `${sudo}dnf install -y ${pkgs}`, label: names })
     else if (env.has('pacman')) steps.push({ type: 'shell', cmd: `${sudo}pacman -S --needed --noconfirm ${pkgs}`, label: names })
     else if (env.has('zypper')) steps.push({ type: 'shell', cmd: `${sudo}zypper install -y ${pkgs}`, label: names })
-    else manual(system[0], `Instale ${names} pelo gerenciador de pacotes da sua distribuição.`)
+    else manual(system[0], T.distro(names))
   }
   for (const id of missing) {
     if (LINUX_PKG[id]) continue
@@ -105,8 +115,8 @@ export function prereqSteps(missing, os, env, labels = PRE_LABELS) {
     else if (id === 'claude') steps.push({ type: 'shell', cmd: 'curl -fsSL https://claude.ai/install.sh | bash', label: label(id) })
     else if (id === 'docker') {
       steps.push({ type: 'open', url: 'https://docs.docker.com/engine/install/', label: label(id) })
-      manual(id, 'Instale o Docker seguindo o guia da página que abri.')
-    } else manual(id, `Instale o ${label(id)} antes de usar.`)
+      manual(id, T.dockerLinux)
+    } else manual(id, T.before(label(id)))
   }
   return steps
 }

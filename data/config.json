@@ -46,5 +46,18 @@
  "comunidade": {
   "repositorio": ""
  },
- "analytics": ""
+ "analytics": "",
+ "app": {
+  "versao": "1.0.0",
+  "downloads": {
+   "win": "",
+   "mac": "",
+   "linux": ""
+  },
+  "porta": 47821
+ },
+ "en": {
+  "slogan": "Turn your Claude Code into a specialist. Ready-made packs of mods, skills, plugins and apps, installed in one go.",
+  "avisoAfiliado": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you."
+ }
 }

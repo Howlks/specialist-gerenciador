@@ -1,0 +1,22 @@
+Specialist Agent - Termos de uso (resumo)
+
+Copyright (c) 2026 Herbert Vicente Cotta Julio. Software livre, licença MIT.
+
+1. O Specialist Agent instala, atualiza, ativa e desativa projetos de terceiros no seu computador (plugins, mods, skills, conectores MCP e programas de IA). Ele não é dono, autor nem mantenedor desses projetos. Cada projeto pertence aos seus autores e segue a própria licença.
+
+2. Antes de instalar qualquer coisa, o app mostra cada comando que vai rodar. Você decide o que instala e instala por sua conta e risco. Estrelas no GitHub não garantem segurança.
+
+3. O app lê no seu computador as configurações do Claude Code (~/.claude e ~/.claude.json) e o histórico local das sessões (~/.claude/projects), só para mostrar o que está instalado e quais skills você mais usa. Nada disso sai do seu computador.
+
+4. Para saber se há atualizações, o app consulta o GitHub e o site specialistagent.com.br, sem enviar dados pessoais. A ligação com o site (endereço 127.0.0.1) só aceita o site oficial, sempre pede a sua confirmação antes de instalar e pode ser desligada nos Ajustes.
+
+5. Espaços patrocinados e links de afiliado aparecem sinalizados como tal.
+
+6. O Specialist Agent não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic.
+
+Termos completos e política de privacidade: https://specialistagent.com.br
+
+
+Licença MIT
+
+É concedida permissão, gratuitamente, a qualquer pessoa que obtenha uma cópia deste software e dos arquivos de documentação associados, para usar, copiar, modificar, mesclar, publicar, distribuir, sublicenciar e/ou vender cópias do software, nas condições a seguir: o aviso de copyright acima e este aviso de permissão devem estar em todas as cópias ou partes substanciais do software. O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIA DE QUALQUER TIPO. EM NENHUM CASO OS AUTORES OU TITULARES DOS DIREITOS AUTORAIS SERÃO RESPONSÁVEIS POR QUALQUER RECLAMAÇÃO, DANO OU OUTRA RESPONSABILIDADE DECORRENTE DO SOFTWARE OU DO SEU USO.

@@ -42,6 +42,10 @@ Quando o domínio estiver pronto, confira `"url"` em `data/config.json` (hoje `h
 2. Rode `npm login` e depois `npm publish`.
 3. As versões antigas continuam marcadas como descontinuadas.
 
+## Publicar o app
+
+Os instaladores do app (Windows, Mac e Linux) saem da Action **App (instaladores)**. Como gerar, onde hospedar os arquivos e como ligar o botão "Baixar o app" do site está em [APP.md](APP.md).
+
 ## Abrir o repositório (opcional)
 
 Se o repositório virar público, ponha o endereço em `"comunidade": { "repositorio": "https://github.com/HerbertJulio/specialist-agent" }`. O botão "Enviar meu pack" passa a abrir uma issue com o setup da pessoa.

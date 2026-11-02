@@ -44,6 +44,7 @@ export function validarCatalogo({ catalogo, estatisticas }) {
     pacotes.add(p.id);
     if (!p.name || !p.goal || !Array.isArray(p.mods) || !p.mods.length) erros.push(`pack ${p.id}: incompleto`);
     for (const id of p.mods || []) if (!ids.has(id)) erros.push(`pack ${p.id}: item "${id}" não existe`);
+    if (catalogo.temas && !catalogo.temas[p.tema]) erros.push(`pack ${p.id}: tema desconhecido "${p.tema}"`);
   }
   return erros;
 }

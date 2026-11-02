@@ -4,7 +4,7 @@
 
 - Entra o projeto com 500 estrelas ou mais e instalação conferida no README.
 - Mods do Claude Code podem entrar antes, com o aviso de projeto novo, porque são recentes.
-- Projeto parado há mais de um ano ganha o selo "sem atualização". Projeto arquivado sai do catálogo.
+- Projeto parado há mais de um ano ganha o selo "sem atualização". Projeto arquivado sai dos packs; o item pode ficar no catálogo para o app avisar quem já tem que ele foi descontinuado.
 - Patrocínio nunca muda nada disso.
 
 ## Toda semana
@@ -46,8 +46,10 @@ Na quinta, a Action **Descobrir projetos** abre uma issue com candidatos. Para c
 | `os` | Só quando falta algum sistema, por exemplo `{ "mac": 0 }` |
 | `need` | O que o instalador põe antes: `git`, `uv`, `node`, `ffmpeg`, `espeak`, `docker`, `claude` |
 | `deps` | Outros projetos do catálogo que precisam vir junto |
-| `official`, `house` | Selos de oficial da Anthropic e de projeto da casa |
+| `official`, `house` | Selo de oficial (feito pela empresa dona do produto: Anthropic, Unity, Epic, Roblox, Supabase...) e de projeto da casa |
 | `note` | Algo importante, como licença não comercial |
+| `detect` | Opcional. Como o app reconhece o programa no computador: `{ "cmd": ["ollama"], "paths": { "mac": ["/Applications/Ollama.app"], "win": ["%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe"] } }`. Plugins, skills, conectores e pastas são reconhecidos sozinhos pelos comandos de instalação. |
+| `en` | Textos em inglês: `name` (só quando o nome é traduzível), `sub`, `what`, `run`, `note`, `msg`, `msgWin`, `msgMac`. Sem o campo, o site e o app mostram o português. |
 
 ### Tipos de instalação (`i.t`)
 
@@ -64,7 +66,21 @@ Na quinta, a Action **Descobrir projetos** abre uma issue com candidatos. Para c
 ## Formato de um pack
 
 ```json
-{ "id": "ia-local", "name": "IA grátis no seu PC", "goal": "Uma frase sobre o que o pack resolve.", "mods": ["ollama", "open-webui", "anythingllm"] }
+{
+ "id": "ia-local",
+ "name": "IA grátis no seu PC",
+ "goal": "Uma frase sobre o que o pack resolve.",
+ "tema": "local",
+ "pitch": "A frase de venda, do jeito que vai no anúncio: Quer usar IA de graça e sem internet?",
+ "mods": ["ollama", "open-webui", "anythingllm"],
+ "en": { "name": "Free AI on your PC", "goal": "...", "pitch": "..." }
+}
 ```
+
+| Campo | O que é |
+|---|---|
+| `tema` | Um dos temas de `temas` no começo do arquivo: `terminal`, `jogos`, `design`, `midia`, `dev` ou `local`. O site e o app filtram os packs por ele. |
+| `pitch` | Uma linha de marketing, curta, que aparece em destaque no card do pack. |
+| `en` | O nome, o objetivo e o pitch em inglês. |
 
 Antes de salvar, rode `npm test`. Ele avisa id repetido, categoria errada, pack com item que não existe e instalação incompleta.

@@ -816,6 +816,142 @@
    "licenca": "MIT",
    "push": "2026-11-01",
    "criado": "2026-02-15"
+  },
+  "Unity-Technologies/unity-agent-plugin": {
+   "estrelas": 592,
+   "contribuidores": 14,
+   "apoio": false,
+   "licenca": "NOASSERTION",
+   "push": "2026-10-30",
+   "criado": "2026-08-06"
+  },
+  "EpicGames/unreal-engine-skills-for-claude-code-plugin": {
+   "estrelas": 1848,
+   "contribuidores": 4,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-10-27",
+   "criado": "2026-06-08"
+  },
+  "expo/skills": {
+   "estrelas": 4009,
+   "contribuidores": 31,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-11-01",
+   "criado": "2025-11-30"
+  },
+  "Roblox/creator-docs": {
+   "estrelas": 881,
+   "contribuidores": 328,
+   "apoio": false,
+   "licenca": "CC-BY-4.0",
+   "push": "2026-10-29",
+   "criado": "2023-08-28"
+  },
+  "rojo-rbx/rojo": {
+   "estrelas": 1841,
+   "contribuidores": 66,
+   "apoio": false,
+   "licenca": "MPL-2.0",
+   "push": "2026-10-31",
+   "criado": "2017-11-30"
+  },
+  "CoplayDev/unity-mcp": {
+   "estrelas": 15623,
+   "contribuidores": 99,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-10-30",
+   "criado": "2025-03-18"
+  },
+  "godotengine/godot": {
+   "estrelas": 119406,
+   "contribuidores": 3839,
+   "apoio": true,
+   "licenca": "MIT",
+   "push": "2026-10-30",
+   "criado": "2014-01-04"
+  },
+  "Coding-Solo/godot-mcp": {
+   "estrelas": 6463,
+   "contribuidores": 9,
+   "apoio": true,
+   "licenca": "MIT",
+   "push": "2026-04-16",
+   "criado": "2025-02-26"
+  },
+  "hi-godot/godot-ai": {
+   "estrelas": 3327,
+   "contribuidores": 39,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-11-01",
+   "criado": "2026-04-12"
+  },
+  "blender/blender": {
+   "estrelas": 21509,
+   "contribuidores": 1544,
+   "apoio": true,
+   "licenca": "NOASSERTION",
+   "push": "2026-11-02",
+   "criado": "2019-10-09"
+  },
+  "ahujasid/mcp-for-blender": {
+   "estrelas": 32999,
+   "contribuidores": 46,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-10-29",
+   "criado": "2025-03-07"
+  },
+  "lightningpixel/modly": {
+   "estrelas": 8509,
+   "contribuidores": 29,
+   "apoio": true,
+   "licenca": "NOASSERTION",
+   "push": "2026-11-01",
+   "criado": "2026-03-17"
+  },
+  "kanaworksai-hue/audio-studio-mcp": {
+   "estrelas": 559,
+   "contribuidores": 2,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-10-24",
+   "criado": "2026-10-18"
+  },
+  "with-pebbly/aseprite-ai-artist": {
+   "estrelas": 544,
+   "contribuidores": 4,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-10-22",
+   "criado": "2026-09-08"
+  },
+  "phaserjs/phaser": {
+   "estrelas": 40628,
+   "contribuidores": 687,
+   "apoio": true,
+   "licenca": "MIT",
+   "push": "2026-08-21",
+   "criado": "2013-04-12"
+  },
+  "img2threejs/img2threejs": {
+   "estrelas": 20037,
+   "contribuidores": 5,
+   "apoio": true,
+   "licenca": "Apache-2.0",
+   "push": "2026-10-28",
+   "criado": "2026-07-15"
+  },
+  "mobile-next/mobile-mcp": {
+   "estrelas": 10202,
+   "contribuidores": 35,
+   "apoio": false,
+   "licenca": "Apache-2.0",
+   "push": "2026-11-01",
+   "criado": "2025-03-28"
   }
  }
 }

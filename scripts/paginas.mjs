@@ -1,31 +1,81 @@
-// Páginas institucionais do site: termos de uso, privacidade e transparência.
+// Páginas institucionais do site, em português e em inglês: termos de uso, privacidade e transparência.
 // São geradas a partir de data/config.json, então mudar o responsável, o e-mail
-// ou o CNPJ lá atualiza as três páginas no próximo build.
+// ou o CNPJ lá atualiza todas as páginas no próximo build.
 
 const esc = (t) =>
   String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-function responsavel(cfg) {
+// Nome do arquivo de cada página em cada idioma. O build usa para os links, o hreflang e o sitemap.
+export const PAGINAS = {
+  termos: { pt: "termos.html", en: "terms.html" },
+  privacidade: { pt: "privacidade.html", en: "privacy.html" },
+  transparencia: { pt: "transparencia.html", en: "transparency.html" },
+};
+const semHtml = (arquivo) => arquivo.replace(/\.html$/, "");
+
+const UI = {
+  pt: {
+    htmlLang: "pt-BR",
+    nav: ["Termos", "Privacidade", "Transparência"],
+    outro: { nome: "English", lang: "en", hreflang: "en" },
+    atualizado: (d) => `Atualizado em ${d}.`,
+    rodape: (n) => `${n} não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores.`,
+    inicio: "./",
+    responsavel: "o responsável pelo projeto",
+    contato: "pelos canais do projeto no GitHub",
+  },
+  en: {
+    htmlLang: "en",
+    nav: ["Terms", "Privacy", "Transparency"],
+    outro: { nome: "Português", lang: "pt-BR", hreflang: "pt-BR" },
+    atualizado: (d) => `Updated on ${d}.`,
+    rodape: (n) => `${n} is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic. Catalog projects belong to their authors.`,
+    inicio: "./?lang=en",
+    responsavel: "the project owner",
+    contato: "through the project's channels on GitHub",
+  },
+};
+
+const idioma = (ctx) => (ctx.lang === "en" ? "en" : "pt");
+
+function responsavel(cfg, lang) {
   const r = cfg.responsavel || {};
-  const partes = [esc(r.nome || "o responsável pelo projeto")];
+  const partes = [esc(r.nome || UI[lang].responsavel)];
   if (r.cnpj) partes.push("CNPJ " + esc(r.cnpj));
   return partes.join(", ");
 }
 
-function contato(cfg) {
+function contato(cfg, lang) {
   const email = cfg.responsavel?.email;
-  return email ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : "pelos canais do projeto no GitHub";
+  return email ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : UI[lang].contato;
 }
 
-function layout({ cfg, titulo, descricao, atualizado, corpo, marca }) {
+function layout({ cfg, lang, pagina, titulo, descricao, datas, atualizado, corpo, marca }) {
+  const ui = UI[lang];
   const nome = esc(cfg.marca.nome);
+  const url = (cfg.marca.url || "").replace(/\/$/, "");
+  const arquivos = PAGINAS[pagina];
+  const outroLang = lang === "en" ? "pt" : "en";
+  const data = (datas && datas[lang]) || atualizado || "";
+  const alternativos = url
+    ? [
+        `<link rel="canonical" href="${url}/${semHtml(arquivos[lang])}">`,
+        `<link rel="alternate" hreflang="pt-BR" href="${url}/${semHtml(arquivos.pt)}">`,
+        `<link rel="alternate" hreflang="en" href="${url}/${semHtml(arquivos.en)}">`,
+        `<link rel="alternate" hreflang="x-default" href="${url}/${semHtml(arquivos.pt)}">`,
+      ].join("\n")
+    : "";
+  const links = ["termos", "privacidade", "transparencia"]
+    .map((p, i) => `<a href="${PAGINAS[p][lang]}"${p === pagina ? ' aria-current="page"' : ""}>${ui.nav[i]}</a>`)
+    .join("");
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="${ui.htmlLang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(titulo)} · ${nome}</title>
 <meta name="description" content="${esc(descricao)}">
+${alternativos}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -37,7 +87,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:760px;margin:0 auto;padding-block:28px 64px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:28px}
-nav{display:flex;flex-wrap:wrap;gap:6px 16px}
+nav{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:700 17px/1 var(--display)}
 .brand b{color:var(--copper)}
 .brand svg{width:28px;height:28px}
@@ -46,32 +96,111 @@ h2{font:700 19px/1.3 var(--display);margin:30px 0 8px}
 p,li{color:var(--ink)}
 .muted{color:var(--muted);font-size:14px}
 a{color:var(--copper)}
+a:focus-visible{outline:2px solid var(--copper);outline-offset:2px;border-radius:3px}
 ul{padding-left:20px}
 li{margin:4px 0}
 nav a{font-size:14px}
+nav a[aria-current="page"]{color:var(--ink);text-decoration:none;font-weight:600}
+nav .lang{border:1px solid var(--line);border-radius:999px;padding:2px 10px;text-decoration:none;font-weight:600}
+code{font-size:.92em}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><a class="brand" href="./"><svg viewBox="5 10.9 54 54" aria-hidden="true">${marca}</svg><span>Specialist <b>Agent</b></span></a>
-<nav><a href="termos.html">Termos</a><a href="privacidade.html">Privacidade</a><a href="transparencia.html">Transparência</a></nav></header>
+<header><a class="brand" href="${ui.inicio}"><svg viewBox="5 10.9 54 54" aria-hidden="true">${marca}</svg><span>Specialist <b>Agent</b></span></a>
+<nav>${links}<a class="lang" href="${arquivos[outroLang]}" hreflang="${ui.outro.hreflang}" lang="${ui.outro.lang}">${ui.outro.nome}</a></nav></header>
 <main>
 <h1>${esc(titulo)}</h1>
-<p class="muted">Atualizado em ${esc(atualizado)}.</p>
+<p class="muted">${esc(ui.atualizado(data))}</p>
 ${corpo}
 </main>
-<footer>${nome} não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores.</footer>
+<footer>${esc(ui.rodape(cfg.marca.nome))}</footer>
 </div>
 </body>
 </html>
 `;
 }
 
+// Itens sobre o app para o computador: os mesmos fatos nos termos e na privacidade.
+const appTermos = {
+  pt: (n) => `
+<ul>
+<li>O app ${n} roda no seu computador. Ele instala, atualiza, liga e desliga projetos de terceiros, e sempre mostra o plano e pede a sua confirmação antes de mudar alguma coisa.</li>
+<li>Para mostrar o que está instalado e as estatísticas de uso, ele lê as configurações do Claude Code (<code>~/.claude</code> e <code>~/.claude.json</code>) e o histórico local das sessões (<code>~/.claude/projects</code>). Essa leitura acontece só no seu computador, e nada disso é enviado para lugar nenhum.</li>
+<li>Para procurar atualizações, ele fala com o GitHub (pelo git) e com specialistagent.com.br (os arquivos catalog.json e app.json), sem mandar nenhum identificador seu.</li>
+<li>O site só conversa com o app pelo endereço local 127.0.0.1, depois que você conecta os dois, e só a partir do site oficial.</li>
+<li>O app não tem telemetria. Conteúdo patrocinado e links de afiliado aparecem sinalizados, como no site.</li>
+<li>As regras de responsabilidade do item 3 também valem para o que você instala pelo app.</li>
+</ul>`,
+  en: (n) => `
+<ul>
+<li>The ${n} app runs on your computer. It installs, updates, enables and disables third-party projects, and it always shows you the plan and asks for your confirmation before changing anything.</li>
+<li>To show what is installed and your usage statistics, it reads your Claude Code settings (<code>~/.claude</code> and <code>~/.claude.json</code>) and your local session history (<code>~/.claude/projects</code>). This happens only on your computer, and none of it is sent anywhere.</li>
+<li>To check for updates, it contacts GitHub (through git) and specialistagent.com.br (the catalog.json and app.json files), without sending any identifier of yours.</li>
+<li>The website only talks to the app through the local address 127.0.0.1, after you connect the two, and only from the official website.</li>
+<li>The app has no telemetry. Sponsored content and affiliate links are labeled, just like on the website.</li>
+<li>The liability rules in section 3 also apply to what you install through the app.</li>
+</ul>`,
+};
+
+const appPrivacidade = {
+  pt: () => `
+<ul>
+<li>O app roda no seu computador e não pede cadastro.</li>
+<li>Ele lê as configurações do Claude Code (<code>~/.claude</code> e <code>~/.claude.json</code>) e o histórico local das sessões (<code>~/.claude/projects</code>) só no seu computador, para mostrar o que está instalado e as suas estatísticas de uso. Nada disso é enviado para nós nem para ninguém.</li>
+<li>Para procurar atualizações, ele consulta o GitHub (pelo git) e o site specialistagent.com.br (os arquivos catalog.json e app.json), sem enviar identificadores. Como em qualquer acesso, esses serviços podem registrar dados técnicos da conexão, como o endereço IP (veja o item 4).</li>
+<li>O site só conversa com o app pelo endereço local 127.0.0.1, depois que você conecta os dois, e só a partir do site oficial. Essa conversa não sai do seu computador.</li>
+<li>O app não tem telemetria: não mede o seu uso, não envia relatórios e não rastreia você.</li>
+<li>Patrocínios e links de afiliado que aparecem no app são sinalizados, como no site.</li>
+</ul>`,
+  en: () => `
+<ul>
+<li>The app runs on your computer and doesn't ask you to sign up.</li>
+<li>It reads your Claude Code settings (<code>~/.claude</code> and <code>~/.claude.json</code>) and your local session history (<code>~/.claude/projects</code>) only on your computer, to show what is installed and your usage statistics. None of it is sent to us or to anyone else.</li>
+<li>To check for updates, it contacts GitHub (through git) and the specialistagent.com.br website (the catalog.json and app.json files), without sending identifiers. As with any connection, these services may log technical connection data, such as your IP address (see section 4).</li>
+<li>The website only talks to the app through the local address 127.0.0.1, after you connect the two, and only from the official website. That conversation never leaves your computer.</li>
+<li>The app has no telemetry: it doesn't measure your usage, send reports or track you.</li>
+<li>Sponsorships and affiliate links shown in the app are labeled, just like on the website.</li>
+</ul>`,
+};
+
 export function paginaTermos(ctx) {
   const { cfg } = ctx;
+  const lang = idioma(ctx);
   const n = esc(cfg.marca.nome);
-  const corpo = `
+  const corpo =
+    lang === "en"
+      ? `
+<p>These terms apply to the ${n} website and tools. By using them, you agree to these terms.</p>
+<h2>1. What ${n} is</h2>
+<p>A free, open source catalog that organizes public GitHub projects, such as plugins, skills, mods, connectors and AI apps, and helps you install them on your computer.</p>
+<h2>2. Third-party projects</h2>
+<ul>
+<li>${n} does not own, author or maintain the listed projects. Each project belongs to its authors and follows its own license.</li>
+<li>${n} does not host, modify or redistribute the code of these projects. Everything is downloaded straight from the original repository.</li>
+<li>Some projects have licenses that forbid commercial use or set conditions. Check the license before using a project in paid work.</li>
+</ul>
+<h2>3. Installer and liability</h2>
+<ul>
+<li>The installer shows the commands before running them. Review what it will do and each project's page.</li>
+<li>You install and use everything at your own risk. The catalog relies on public signals, such as stars, which are not a security audit.</li>
+<li>${n} is provided as is, without warranty. The people behind it are not liable for data loss, damage to your computer, costs, failures, misuse or license violations related to downloaded projects.</li>
+</ul>
+<h2>4. The desktop app</h2>
+${appTermos.en(n)}
+<h2>5. How the project is funded</h2>
+<p>The catalog is free. The project is funded by community support, labeled sponsorships, flagged affiliate links and a Pro version with in-house content. None of this changes the catalog order. The details are on the <a href="${PAGINAS.transparencia.en}">transparency page</a>.</p>
+<h2>6. Ethical use</h2>
+<p>Use the projects legally. Clone someone's voice or face only with that person's permission. Download and use only content you have the right to use.</p>
+<h2>7. Trademarks</h2>
+<p>${n} is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic. Project names belong to their owners.</p>
+<h2>8. Changes</h2>
+<p>These terms may change. The date at the top shows the latest update.</p>
+<h2>9. Contact</h2>
+<p>Responsible party: ${responsavel(cfg, lang)}. Contact us at ${contato(cfg, lang)}.</p>
+<p class="muted">This is a translation of the Portuguese terms. If there is any difference between them, the Portuguese version prevails.</p>`
+      : `
 <p>Estes termos valem para o site e para as ferramentas do ${n}. Ao usar, você concorda com eles.</p>
 <h2>1. O que é o ${n}</h2>
 <p>Um catálogo gratuito e de código aberto que organiza projetos públicos do GitHub, como plugins, skills, mods, conectores e programas de IA, e ajuda a instalar esses projetos no seu computador.</p>
@@ -87,55 +216,127 @@ export function paginaTermos(ctx) {
 <li>Você instala e usa por sua conta e risco. A vitrine usa sinais públicos, como estrelas, que não são auditoria de segurança.</li>
 <li>O ${n} é oferecido como está, sem garantia. Os responsáveis não respondem por perda de dados, danos ao computador, custos, falhas, uso indevido ou violação de licenças ligados aos projetos baixados.</li>
 </ul>
-<h2>4. Como o projeto se mantém</h2>
-<p>O catálogo é grátis. O projeto se mantém com apoios da comunidade, patrocínios identificados, links de afiliado sinalizados e uma versão Pro com conteúdo próprio. Nada disso muda a ordem da vitrine. Os detalhes estão na <a href="transparencia.html">página de transparência</a>.</p>
-<h2>5. Uso ético</h2>
+<h2>4. O app para o computador</h2>
+${appTermos.pt(n)}
+<h2>5. Como o projeto se mantém</h2>
+<p>O catálogo é grátis. O projeto se mantém com apoios da comunidade, patrocínios identificados, links de afiliado sinalizados e uma versão Pro com conteúdo próprio. Nada disso muda a ordem da vitrine. Os detalhes estão na <a href="${PAGINAS.transparencia.pt}">página de transparência</a>.</p>
+<h2>6. Uso ético</h2>
 <p>Use os projetos de forma legal. Clonar a voz ou o rosto de alguém, só com autorização da pessoa. Baixe e use só conteúdo que você tem direito de usar.</p>
-<h2>6. Marcas</h2>
+<h2>7. Marcas</h2>
 <p>O ${n} não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os nomes dos projetos pertencem aos seus donos.</p>
-<h2>7. Mudanças</h2>
+<h2>8. Mudanças</h2>
 <p>Estes termos podem mudar. A data no topo mostra a última atualização.</p>
-<h2>8. Contato</h2>
-<p>Responsável: ${responsavel(cfg)}. Fale com a gente em ${contato(cfg)}.</p>`;
-  return layout({ ...ctx, titulo: "Termos de uso", descricao: `Termos de uso do ${cfg.marca.nome}.`, corpo });
+<h2>9. Contato</h2>
+<p>Responsável: ${responsavel(cfg, lang)}. Fale com a gente em ${contato(cfg, lang)}.</p>`;
+  const titulo = lang === "en" ? "Terms of use" : "Termos de uso";
+  const descricao = lang === "en" ? `Terms of use for ${cfg.marca.nome}.` : `Termos de uso do ${cfg.marca.nome}.`;
+  return layout({ ...ctx, lang, pagina: "termos", titulo, descricao, corpo });
 }
 
 export function paginaPrivacidade(ctx) {
   const { cfg } = ctx;
+  const lang = idioma(ctx);
   const n = esc(cfg.marca.nome);
+  if (lang === "en") {
+    const analytics = cfg.analytics
+      ? `<p>We use cookie-free visit statistics (${esc(cfg.analytics)}) to know how many people use the website and which pages are opened most. These numbers don't identify you.</p>`
+      : `<p>The website doesn't use analytics tools or tracking cookies.</p>`;
+    const corpo = `
+<p>This policy explains which data ${n} processes and why, in line with Brazil's General Data Protection Law (LGPD, Law 13,709/2018).</p>
+<h2>1. Who is responsible for the data</h2>
+<p>${responsavel(cfg, lang)}. Privacy contact: ${contato(cfg, lang)}.</p>
+<h2>2. What stays on your device</h2>
+<ul>
+<li>The website doesn't ask you to sign up.</li>
+<li>Your setup, filters, computer settings, the items you marked as installed and your language choice are stored in your browser and are not sent to us.</li>
+<li>Graphics card detection uses information the browser itself provides, and it also stays on your device.</li>
+<li>If you connect the website to the desktop app, your browser only remembers that you connected before.</li>
+</ul>
+<h2>3. The desktop app</h2>
+${appPrivacidade.en()}
+<h2>4. Hosting and access logs</h2>
+<p>As with any website, the hosting service may log technical access data, such as IP address, date, time and browser, for security and to comply with the law. When the law requires it, these logs are kept confidential for the legal period (Brazil's Internet Civil Framework, article 15).</p>
+<h2>5. Analytics</h2>
+${analytics}
+<h2>6. External and affiliate links</h2>
+<p>The catalog links to third-party websites, such as GitHub. Some links are affiliate links and are flagged. When you click, the destination website may use its own cookies, according to its policy.</p>
+<h2>7. Donations</h2>
+<p>GitHub Sponsors payments are processed by GitHub, and Pix payments by your bank. We don't receive card data. With Pix, we see the payer's name, as with any Pix transfer.</p>
+<h2>8. Your rights</h2>
+<p>You can ask for access to, correction or deletion of personal data we hold about you, among other rights under article 18 of the LGPD, through the contact above. You can also contact Brazil's National Data Protection Authority (ANPD).</p>
+<h2>9. Children</h2>
+<p>The website is not made for children and does not knowingly collect their data.</p>
+<h2>10. Changes</h2>
+<p>This policy may change. The date at the top shows the latest update.</p>
+<p class="muted">This is a translation of the Portuguese policy. If there is any difference between them, the Portuguese version prevails.</p>`;
+    return layout({ ...ctx, lang, pagina: "privacidade", titulo: "Privacy policy", descricao: `How ${cfg.marca.nome} handles personal data.`, corpo });
+  }
   const analytics = cfg.analytics
     ? `<p>Usamos estatísticas de visita sem cookies (${esc(cfg.analytics)}) para saber quantas pessoas usam o site e quais páginas mais abrem. Esses números não identificam você.</p>`
     : `<p>O site não usa ferramenta de estatística nem cookies de rastreamento.</p>`;
   const corpo = `
 <p>Esta política explica, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018), quais dados o ${n} trata e por quê.</p>
 <h2>1. Quem cuida dos dados</h2>
-<p>${responsavel(cfg)}. Contato para assuntos de privacidade: ${contato(cfg)}.</p>
+<p>${responsavel(cfg, lang)}. Contato para assuntos de privacidade: ${contato(cfg, lang)}.</p>
 <h2>2. O que fica só no seu aparelho</h2>
 <ul>
 <li>O site não pede cadastro.</li>
-<li>O seu setup, os filtros e a configuração do computador ficam guardados no seu navegador e não são enviados para nós.</li>
+<li>O seu setup, os filtros, a configuração do computador, o que você marcou como instalado e a escolha de idioma ficam guardados no seu navegador e não são enviados para nós.</li>
 <li>A detecção da placa de vídeo usa uma informação que o próprio navegador fornece e também fica no aparelho.</li>
+<li>Se você conectar o site ao app para o computador, o navegador guarda só a lembrança de que vocês já se conectaram.</li>
 </ul>
-<h2>3. Hospedagem e registros de acesso</h2>
+<h2>3. O app para o computador</h2>
+${appPrivacidade.pt()}
+<h2>4. Hospedagem e registros de acesso</h2>
 <p>Como em qualquer site, o serviço de hospedagem pode registrar dados técnicos de acesso, como endereço IP, data, hora e navegador, para segurança e para cumprir a lei. Quando a lei exige, esses registros são guardados em sigilo pelo prazo legal (Marco Civil da Internet, art. 15).</p>
-<h2>4. Estatísticas</h2>
+<h2>5. Estatísticas</h2>
 ${analytics}
-<h2>5. Links externos e de afiliado</h2>
+<h2>6. Links externos e de afiliado</h2>
 <p>O catálogo leva a sites de terceiros, como o GitHub. Alguns links são de afiliado e aparecem sinalizados. Ao clicar, o site de destino pode usar cookies próprios, conforme a política dele.</p>
-<h2>6. Apoios</h2>
+<h2>7. Apoios</h2>
 <p>Apoios pelo GitHub Sponsors são processados pelo GitHub, e pagamentos por Pix, pelo seu banco. Não recebemos dados de cartão. No Pix, vemos o nome de quem pagou, como em qualquer Pix.</p>
-<h2>7. Seus direitos</h2>
+<h2>8. Seus direitos</h2>
 <p>Você pode pedir acesso, correção ou exclusão de dados pessoais que tenhamos sobre você, entre outros direitos do art. 18 da LGPD, pelo contato acima. Também pode falar com a Autoridade Nacional de Proteção de Dados (ANPD).</p>
-<h2>8. Crianças</h2>
+<h2>9. Crianças</h2>
 <p>O site não é feito para crianças e não coleta dados delas de propósito.</p>
-<h2>9. Mudanças</h2>
+<h2>10. Mudanças</h2>
 <p>Esta política pode mudar. A data no topo mostra a última atualização.</p>`;
-  return layout({ ...ctx, titulo: "Política de privacidade", descricao: `Como o ${cfg.marca.nome} trata dados pessoais.`, corpo });
+  return layout({ ...ctx, lang, pagina: "privacidade", titulo: "Política de privacidade", descricao: `Como o ${cfg.marca.nome} trata dados pessoais.`, corpo });
 }
 
 export function paginaTransparencia(ctx) {
   const { cfg } = ctx;
+  const lang = idioma(ctx);
   const n = esc(cfg.marca.nome);
+  if (lang === "en") {
+    const anunciar = cfg.anuncieEmail
+      ? `<p>Want to advertise? Write to <a href="mailto:${esc(cfg.anuncieEmail)}">${esc(cfg.anuncieEmail)}</a>.</p>`
+      : "";
+    const corpo = `
+<p>${n} is free. This page shows, with no fine print, where the money that keeps the project going comes from and what is never for sale.</p>
+<h2>Where the money comes from</h2>
+<ul>
+<li><b>Community support.</b> Through GitHub Sponsors and Pix. Supporters don't get a better spot in the catalog.</li>
+<li><b>Affiliate links.</b> When an app doesn't run on your computer, the website may suggest a graphics card rented by the hour or the part you're missing. These links carry the affiliate notice. Your price doesn't change.</li>
+<li><b>Sponsorship.</b> A band kept apart from the catalog, always with the "Sponsored" label.</li>
+<li><b>Pro version.</b> Premium packs made by our own team. Third-party projects are never sold.</li>
+</ul>
+<h2>What is never for sale</h2>
+<ul>
+<li>The catalog order, the stars, the filters and the PC check.</li>
+<li>A project's place in the catalog, which follows public criteria, such as having 500 stars or more.</li>
+<li>Your data. The website doesn't ask you to sign up, the desktop app has no telemetry, and the project doesn't sell anyone's information.</li>
+</ul>
+<h2>Sponsorship rules</h2>
+<ul>
+<li>It sits in its own band, with the "Sponsored" label, and never inside the list of projects. The same goes for the desktop app.</li>
+<li>It has a written contract, with a start and an end date.</li>
+<li>It is taken down if the sponsored product becomes unsafe or misleading.</li>
+</ul>
+${anunciar}
+<p class="muted">This page follows the guidelines of Conar, Brazil's advertising self-regulation council, which treats affiliate commissions as advertising.</p>`;
+    return layout({ ...ctx, lang, pagina: "transparencia", titulo: "Transparency", descricao: `How ${cfg.marca.nome} is funded.`, corpo });
+  }
   const anunciar = cfg.anuncieEmail
     ? `<p>Quer anunciar? Escreva para <a href="mailto:${esc(cfg.anuncieEmail)}">${esc(cfg.anuncieEmail)}</a>.</p>`
     : "";
@@ -152,15 +353,15 @@ export function paginaTransparencia(ctx) {
 <ul>
 <li>A ordem da vitrine, as estrelas, os filtros e a checagem do PC.</li>
 <li>A entrada de um projeto no catálogo, que segue critérios públicos, como ter 500 estrelas ou mais.</li>
-<li>Os seus dados. O site não pede cadastro e não vende informação de ninguém.</li>
+<li>Os seus dados. O site não pede cadastro, o app para o computador não tem telemetria, e o projeto não vende informação de ninguém.</li>
 </ul>
 <h2>Regras do patrocínio</h2>
 <ul>
-<li>Fica numa faixa própria, com o selo "Patrocinado", e nunca dentro da lista de projetos.</li>
+<li>Fica numa faixa própria, com o selo "Patrocinado", e nunca dentro da lista de projetos. Vale o mesmo no app para o computador.</li>
 <li>Tem contrato por escrito, com início e fim.</li>
 <li>Sai do ar se o produto patrocinado ficar inseguro ou enganoso.</li>
 </ul>
 ${anunciar}
 <p class="muted">Esta página segue o guia do Conar, que trata comissão de afiliado como publicidade.</p>`;
-  return layout({ ...ctx, titulo: "Transparência", descricao: `Como o ${cfg.marca.nome} se mantém.`, corpo });
+  return layout({ ...ctx, lang, pagina: "transparencia", titulo: "Transparência", descricao: `Como o ${cfg.marca.nome} se mantém.`, corpo });
 }

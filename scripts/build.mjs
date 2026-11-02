@@ -8,7 +8,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { montarCatalogoPublico } from "./catalogo-publico.mjs";
 import { validarCatalogo } from "./validar.mjs";
-import { paginaPrivacidade, paginaTermos, paginaTransparencia } from "./paginas.mjs";
+import { PAGINAS, paginaPrivacidade, paginaTermos, paginaTransparencia } from "./paginas.mjs";
+import { montarFeedApp } from "./feed-app.mjs";
+import { TEXTOS } from "../src/textos.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (p) => readFileSync(join(RAIZ, p), "utf8");
@@ -34,12 +36,15 @@ if (erros.length) {
 }
 
 const publico = montarCatalogoPublico({ catalogo, estatisticas, config });
-const dataBR = new Date(estatisticas.atualizadoEm + "T12:00:00Z").toLocaleDateString("pt-BR", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const dataEm = (locale) =>
+  new Date(estatisticas.atualizadoEm + "T12:00:00Z").toLocaleDateString(locale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+const dataBR = dataEm("pt-BR");
+const dataEN = dataEm("en-US");
 // O app usa g = [estrelas, contribuidores, aceita apoio, licença, último push, criação]
 const itensApp = publico.itens.map(({ gh, ...item }) => ({
   ...item,
@@ -50,26 +55,47 @@ const { responsavel, ...configPublica } = config;
 const marcaSVG = ler("src/marca.svg.txt");
 
 const url = (config.marca.url || "").replace(/\/$/, "");
-const links = modoArtefato
-  ? { transparencia: "#como-funciona", termos: "#como-funciona", privacidade: "#como-funciona" }
-  : { transparencia: "transparencia.html", termos: "termos.html", privacidade: "privacidade.html" };
+const semHtml = (arquivo) => arquivo.replace(/\.html$/, "");
+const linksLegais = (lang) =>
+  modoArtefato
+    ? { transparencia: "#como-funciona", termos: "#como-funciona", privacidade: "#como-funciona" }
+    : { transparencia: PAGINAS.transparencia[lang], termos: PAGINAS.termos[lang], privacidade: PAGINAS.privacidade[lang] };
+const links = { pt: linksLegais("pt"), en: linksLegais("en") };
 
-let html = ler("src/app.html");
+// Textos fixos do HTML: {{t:chave}} vira o texto em português e {{a:chave}} o mesmo texto pronto para atributo.
+// No navegador, os elementos com data-t e data-ta trocam de idioma sem recarregar.
+let html = ler("src/app.html").replace(/\{\{([ta]):([\w.-]+)\}\}/g, (_, tipo, chave) => {
+  const par = TEXTOS[chave];
+  if (!par) {
+    console.error(`Texto sem chave no dicionário: ${chave}`);
+    process.exit(1);
+  }
+  const pt = String(par[0]).replace(/\{date\}/g, dataBR);
+  return tipo === "a" ? esc(pt) : pt;
+});
 const trocas = {
   __ITENS__: jsonJS(itensApp),
   __PACOTES__: jsonJS(publico.pacotes),
   __CATEGORIAS__: jsonJS(publico.categorias),
   __TIPOS__: jsonJS(publico.tipos),
-  __DATA__: jsonJS(dataBR),
+  __AMBIENTES__: jsonJS(publico.ambientes),
+  __PREREQ__: jsonJS(publico.prerequisitos),
+  __TEMAS__: jsonJS(publico.temas),
+  __EN__: jsonJS(publico.en),
+  __TEXTOS__: jsonJS(TEXTOS),
+  __LINKS__: jsonJS(links),
+  __DATA_ISO__: jsonJS(estatisticas.atualizadoEm),
+  __SITE__: jsonJS(url),
+  __ARTEFATO__: modoArtefato ? "true" : "false",
   __CONFIG__: jsonJS(configPublica),
   __MARCA__: marcaSVG,
   __SLOGAN__: esc(config.marca.slogan),
-  __LINK_TRANSPARENCIA__: links.transparencia,
-  __LINK_TERMOS__: links.termos,
-  __LINK_PRIVACIDADE__: links.privacidade,
+  __LINK_TRANSPARENCIA__: links.pt.transparencia,
+  __LINK_TERMOS__: links.pt.termos,
+  __LINK_PRIVACIDADE__: links.pt.privacidade,
 };
 for (const [marcador, valor] of Object.entries(trocas)) html = html.split(marcador).join(valor);
-const sobrou = html.match(/__[A-Z]+(?:_[A-Z]+)*__/g);
+const sobrou = html.match(/__[A-Z]+(?:_[A-Z]+)*__|\{\{[ta]:[\w.-]+\}\}/g);
 if (sobrou) {
   console.error("Marcadores sem valor no template: " + [...new Set(sobrou)].join(", "));
   process.exit(1);
@@ -95,9 +121,13 @@ if (modoArtefato) {
 }
 
 const imagem = url ? `${url}/og.png` : "og.png";
+// O mesmo index.html serve os dois idiomas: ?lang=pt e ?lang=en fixam o idioma, e a raiz escolhe sozinha.
 const meta = [
   `<meta name="description" content="${esc(descricao)}">`,
   url ? `<link rel="canonical" href="${url}/">` : "",
+  url ? `<link rel="alternate" hreflang="pt-BR" href="${url}/?lang=pt">` : "",
+  url ? `<link rel="alternate" hreflang="en" href="${url}/?lang=en">` : "",
+  url ? `<link rel="alternate" hreflang="x-default" href="${url}/">` : "",
   `<meta property="og:type" content="website">`,
   `<meta property="og:site_name" content="${esc(config.marca.nome)}">`,
   `<meta property="og:title" content="${esc(config.marca.nome)}">`,
@@ -105,6 +135,7 @@ const meta = [
   url ? `<meta property="og:url" content="${url}/">` : "",
   `<meta property="og:image" content="${imagem}">`,
   `<meta property="og:locale" content="pt_BR">`,
+  `<meta property="og:locale:alternate" content="en_US">`,
   `<meta name="twitter:card" content="summary_large_image">`,
   `<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">`,
   `<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">`,
@@ -118,7 +149,7 @@ const meta = [
     url: url || undefined,
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Windows, macOS, Linux",
-    inLanguage: "pt-BR",
+    inLanguage: ["pt-BR", "en"],
     offers: { "@type": "Offer", price: "0", priceCurrency: "BRL" },
   })}</script>`,
 ]
@@ -154,18 +185,40 @@ const catalogoJSON = JSON.stringify(publico, null, 1) + "\n";
 escrever("site/catalog.json", catalogoJSON);
 escrever("catalog/catalog.json", catalogoJSON);
 
-const ctx = { cfg: config, atualizado: dataBR, marca: marcaSVG };
-escrever("site/termos.html", paginaTermos(ctx));
-escrever("site/privacidade.html", paginaPrivacidade(ctx));
-escrever("site/transparencia.html", paginaTransparencia(ctx));
+// Feed do app para o computador: só dados públicos (veja scripts/feed-app.mjs)
+escrever("site/app.json", JSON.stringify(montarFeedApp({ config }), null, 1) + "\n");
+
+const geradores = { termos: paginaTermos, privacidade: paginaPrivacidade, transparencia: paginaTransparencia };
+for (const lang of ["pt", "en"]) {
+  const ctx = { cfg: config, lang, datas: { pt: dataBR, en: dataEN }, marca: marcaSVG };
+  for (const [id, gerar] of Object.entries(geradores)) escrever(`site/${PAGINAS[id][lang]}`, gerar(ctx));
+}
 
 if (url) {
   escrever("site/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${url}/sitemap.xml\n`);
-  const paginas = ["", "transparencia.html", "termos.html", "privacidade.html"];
+  // Cada endereço leva os outros idiomas como alternativos. As páginas legais usam o endereço sem .html.
+  const grupos = [
+    { x: "/", pt: "/?lang=pt", en: "/?lang=en", locs: ["/", "/?lang=pt", "/?lang=en"] },
+    ...Object.values(PAGINAS).map((p) => {
+      const pt = "/" + semHtml(p.pt);
+      const en = "/" + semHtml(p.en);
+      return { x: pt, pt, en, locs: [pt, en] };
+    }),
+  ];
+  const entradas = grupos.flatMap((g) =>
+    g.locs.map(
+      (loc) =>
+        `  <url><loc>${url}${loc}</loc><lastmod>${estatisticas.atualizadoEm}</lastmod>\n` +
+        `    <xhtml:link rel="alternate" hreflang="pt-BR" href="${url}${g.pt}"/>\n` +
+        `    <xhtml:link rel="alternate" hreflang="en" href="${url}${g.en}"/>\n` +
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${url}${g.x}"/>\n` +
+        `  </url>`,
+    ),
+  );
   escrever(
     "site/sitemap.xml",
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-      paginas.map((p) => `  <url><loc>${url}/${p}</loc><lastmod>${estatisticas.atualizadoEm}</lastmod></url>`).join("\n") +
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
+      entradas.join("\n") +
       `\n</urlset>\n`,
   );
 } else {

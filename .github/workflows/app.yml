@@ -1,0 +1,58 @@
+name: App (instaladores)
+
+# Gera os instaladores do app para Windows (.exe), Mac (.dmg) e Linux (.AppImage).
+# Roda só quando você pede (Actions > App (instaladores) > Run workflow) ou com uma tag app-v1.0.0.
+# Os arquivos ficam como artefatos privados da execução por 14 dias. Nada é publicado.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['app-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  instaladores:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            alvo: --win
+            nome: windows
+          - os: macos-latest
+            alvo: --mac
+            nome: mac
+          - os: ubuntu-latest
+            alvo: --linux
+            nome: linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Gerar o catálogo
+        run: node scripts/build.mjs
+      - name: Instalar o Electron
+        run: npm ci
+        working-directory: app
+      - name: Testar
+        run: npm test
+        working-directory: app
+      - name: Empacotar
+        run: npx electron-builder ${{ matrix.alvo }} --publish never
+        working-directory: app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: specialist-agent-${{ matrix.nome }}
+          path: |
+            app/dist/*.exe
+            app/dist/*.dmg
+            app/dist/*.AppImage
+            app/dist/latest*.yml
+          if-no-files-found: error
+          retention-days: 14

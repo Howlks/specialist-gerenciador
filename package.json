@@ -20,7 +20,10 @@
   "validar": "node scripts/validar.mjs",
   "atualizar": "node scripts/atualizar.mjs",
   "descobrir": "node scripts/descobrir.mjs",
-  "test": "node scripts/validar.mjs && node tests/test-build.mjs && node tests/test-cli.mjs"
+  "test": "node scripts/validar.mjs && node tests/test-build.mjs && node tests/test-cli.mjs && npm run test:app",
+  "test:app": "node app/scripts/preparar.mjs && node --test app/tests/core.test.mjs",
+  "app": "cd app && npm start",
+  "app:previa": "node scripts/build.mjs && cd app && npm run previa"
  },
  "engines": {
   "node": ">=18"

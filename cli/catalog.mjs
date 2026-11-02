@@ -95,6 +95,7 @@ export function validateCatalog(cat) {
     else packIds.add(p.id)
     if (typeof p.name !== 'string' || !p.name.trim()) e.push(`${where}: falta o nome`)
     if (!isStrArr(p.mods) || !p.mods.length || p.mods.some((id) => !ids.has(id))) e.push(`${where}: lista de itens inválida`)
+    if (p.tema !== undefined && isObj(cat.temas) && !(p.tema in cat.temas)) e.push(`${where}: tema desconhecido`)
   })
   return e
 }

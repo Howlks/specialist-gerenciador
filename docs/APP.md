@@ -1,0 +1,116 @@
+# App Specialist Agent (Windows, Mac e Linux)
+
+O app é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de jogos. Ele mostra tudo o que está instalado no Claude Code e no computador, avisa o que tem atualização, o que foi descontinuado e o que está parado, e deixa ativar, desativar, atualizar e remover com um clique.
+
+## O que ele faz
+
+| Tela | O que tem |
+|---|---|
+| Instalados | Plugins, mods, skills, conectores MCP e programas, com versão, situação e usos em 30 dias. Chave para ativar e desativar, atualizar, abrir a pasta e remover. |
+| Descobrir | O catálogo inteiro, com filtro por categoria, tipo e "roda no meu PC". |
+| Packs | Os packs separados por tema (Terminal e mods, Jogos, Design, Vídeo, Programação, IA no PC), com o progresso de cada um e o botão "Instalar o que falta". |
+| Uso | Quais skills, plugins, conectores e agentes você mais usa, e o que está ligado sem uso (com o custo em tokens). |
+| Fila | Cada instalação, atualização ou mudança com os passos, o log ao vivo, cancelar e os passos que a pessoa precisa fazer. |
+| Meu PC | Placa de vídeo, memória, o que roda bem e as ferramentas que já estão no computador. |
+| Ajustes | Idioma (automático, português ou inglês), tema, pasta dos programas, verificação automática, ligação com o site e avisos. |
+
+### Como cada coisa é ativada e desativada
+
+| Tipo | Desativar | Ativar | Remover |
+|---|---|---|---|
+| Plugin e mod | `claude plugin disable` | `claude plugin enable` | `claude plugin uninstall` |
+| Skill em `~/.claude/skills` | a pasta vai para `~/.specialist-agent/disabled/skills` | a pasta volta | a pasta vai para a lixeira |
+| Conector MCP | a configuração é guardada em `~/.specialist-agent/disabled/mcp.json` e sai do Claude Code | `claude mcp add-json` com a mesma configuração | `claude mcp remove` |
+| Pasta em `~/SpecialistAgent` | (não tem) | (não tem) | a pasta vai para a lixeira |
+
+### Como ele sabe se tem atualização
+
+- Plugins e mods: atualiza os marketplaces (`claude plugin marketplace update`) e compara a versão instalada com a do marketplace. Sem versão, compara o commit.
+- Skills e pastas que vieram do GitHub: compara o commit local com o do GitHub (`git ls-remote`).
+- Programas instalados pelo npm: `npm outdated -g`.
+- Projeto arquivado no GitHub vira "Descontinuado". Sem mudanças há mais de um ano vira "Parado". Esses dois vêm do catálogo, que o robô atualiza toda semana.
+
+### Uso das skills
+
+O app lê o histórico que o próprio Claude Code guarda no computador (`~/.claude/projects`) e conta as skills, os comandos, os agentes e os conectores usados por dia. Lê só o que é novo desde a última vez e guarda o resumo em `~/.specialist-agent/usage.json`. Nada sai do computador.
+
+## Ligação com o site
+
+Com o app aberto, o site pode marcar o que você já tem e mandar pedidos de instalação para o app.
+
+- O app abre um servidor pequeno em `127.0.0.1`, porta 47821 (ou 47822 a 47824 se estiver ocupada).
+- Só responde ao site oficial (`specialistagent.com.br`) e ao site rodando no seu computador (`localhost:4321`). Qualquer outro site recebe "proibido".
+- Rotas: `GET /v1/ping`, `GET /v1/state` (o que está instalado e a situação) e `POST /v1/plan` (pedido de instalação). O pedido só abre a tela de confirmação: nada é instalado sem a pessoa clicar.
+- Também funciona por link: `specialist-agent://install?ids=superpowers,context7` ou `specialist-agent://setup/SA-...`.
+- Dá para desligar em Ajustes.
+
+## Rodar no seu computador
+
+Precisa do Node.js 20 ou mais novo.
+
+```bash
+npm run build          # na raiz: gera o catálogo
+cd app
+npm install            # baixa o Electron (uns 100 MB, só na primeira vez)
+npm start              # abre o app
+npm test               # testes do app
+npm run previa         # gera app/dist-previa/app-previa.html, a janela com dados de exemplo
+```
+
+## Gerar os instaladores
+
+Cada sistema gera o próprio instalador. No seu computador:
+
+```bash
+cd app
+npm run dist:win     # no Windows: dist/Specialist-Agent-Setup-1.0.0.exe
+npm run dist:mac     # no Mac: dist/Specialist-Agent-1.0.0-mac.dmg (Intel e Apple Silicon no mesmo arquivo)
+npm run dist:linux   # no Linux: dist/Specialist-Agent-1.0.0-x86_64.AppImage
+```
+
+Sem ter os três sistemas, use o GitHub:
+
+1. No repositório, abra **Actions → App (instaladores) → Run workflow**.
+2. Espere uns 15 minutos. Na página da execução, em **Artifacts**, baixe `specialist-agent-windows`, `specialist-agent-mac` e `specialist-agent-linux`.
+3. Os arquivos ficam lá por 14 dias e só quem tem acesso ao repositório vê.
+
+Custo: o plano grátis do GitHub dá 2.000 minutos por mês para repositórios privados, mas o Windows conta em dobro e o Mac conta 10 vezes. Uma rodada completa gasta perto de 100 a 150 minutos da cota. Rode só quando for lançar uma versão. Em repositório público, não conta nada.
+
+## Instaladores sem assinatura (o aviso na primeira vez)
+
+Os instaladores ainda não são assinados. Funciona, mas o sistema avisa na primeira vez:
+
+- **Windows:** aparece "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar assim mesmo**.
+- **Mac:** aparece que a Apple não conseguiu verificar o app. Clique em **OK**, abra **Ajustes do Sistema → Privacidade e Segurança**, desça até o aviso do Specialist Agent e clique em **Abrir Mesmo Assim**. O app já vem com assinatura local (ad-hoc), que evita o erro de "app danificado" nos Macs com chip Apple.
+
+Para tirar os avisos de vez:
+
+- **Mac:** entrar no Apple Developer Program (US$ 99 por ano), assinar com o certificado Developer ID e notarizar. No `app/package.json`, troque `"identity": "-"` pelo nome do certificado e ligue `hardenedRuntime`.
+- **Windows:** assinar com um certificado de assinatura de código (serviço de assinatura da Microsoft na nuvem ou certificado de uma autoridade certificadora). A reputação no SmartScreen cresce com os downloads.
+
+## Publicar os downloads (quando for a hora)
+
+1. Ponha os instaladores num lugar público: as Releases de um repositório público (por exemplo `specialist-agent-releases`) ou a pasta `downloads/` do site.
+2. Preencha os links em `data/config.json`:
+   ```json
+   "app": { "versao": "1.0.0", "downloads": { "win": "https://...exe", "mac": "https://...dmg", "linux": "https://...AppImage" } }
+   ```
+3. Rode `npm run build`. O site passa a mostrar "Baixar o app" com o sistema certo, e o `site/app.json` avisa o app de que saiu versão nova.
+4. Os arquivos `latest.yml`, `latest-mac.yml` e `latest-linux.yml` gerados junto servem para a atualização automática do app no futuro (já configurada para `https://specialistagent.com.br/downloads/`).
+
+## Anúncios e renda dentro do app
+
+O app lê `site/app.json` (gerado pelo build a partir do `data/config.json`) uma vez por dia. Dali vêm:
+
+- **Patrocínio:** o espaço "Patrocinado" na barra lateral, com data de término.
+- **Afiliado de nuvem:** aparece em "Meu PC" e no detalhe de um programa que não roda no computador, sempre com o aviso de afiliado.
+- **Pro e apoio:** o card do Pro na tela de Packs e o botão "Apoiar".
+
+Campo vazio no config deixa o espaço escondido. Nada muda a ordem, as estrelas ou as sugestões.
+
+## Onde ficam os dados
+
+| Pasta | O que tem |
+|---|---|
+| `~/.specialist-agent/` | ajustes do app, registro do que ele instalou, situação das atualizações, índice de uso, skills e conectores desativados |
+| `~/SpecialistAgent/` | programas e modelos instalados pelo app (dá para trocar em Ajustes) |
