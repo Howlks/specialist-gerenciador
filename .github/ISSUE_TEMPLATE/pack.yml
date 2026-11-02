@@ -1,0 +1,24 @@
+name: Enviar um pack
+description: "Mande o seu setup para a vitrine da comunidade. A curadoria aprova os melhores."
+title: "Pack: "
+labels: [pack]
+body:
+  - type: input
+    id: codigo
+    attributes:
+      label: "Código do setup"
+      description: "Começa com SA- (o site preenche sozinho)."
+      placeholder: "SA-..."
+    validations:
+      required: true
+  - type: input
+    id: itens
+    attributes:
+      label: "O que tem no pack"
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: "Para que serve"
+      description: "Em uma ou duas frases, o que esse pack resolve."
+    validations:
+      required: true
