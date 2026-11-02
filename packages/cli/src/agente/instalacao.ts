@@ -168,9 +168,15 @@ export function configurar(o: Configuracao): string[] {
   return feito
 }
 
-/** Pasta que o próprio Node em uso trava no Windows: apaga logo depois que este processo sair. */
-function apagarDepois(pasta: string) {
-  const p = spawn('cmd.exe', ['/d', '/s', '/c', `"ping -n 3 127.0.0.1 >nul & rmdir /s /q "${pasta}""`], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true })
+/** Linha do cmd que espera uns 2 segundos (este processo e o .cmd que o chamou terminam) e apaga as pastas. */
+export function linhaApagarDepois(pastas: string[]): string {
+  return `"ping -n 3 127.0.0.1 >nul & ${pastas.map((p) => `rmdir /s /q "${p}"`).join(' & ')}"`
+}
+
+/** No Windows, o Node em uso fica travado e o .cmd que chamou o remover ainda lê o próprio arquivo:
+ *  apagar agora quebra o terminal ("The system cannot find the path specified."). Apaga logo depois, à parte. */
+function apagarDepois(pastas: string[]) {
+  const p = spawn('cmd.exe', ['/d', '/s', '/c', linhaApagarDepois(pastas)], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true })
   p.on('error', () => undefined)
   p.unref()
 }
@@ -201,12 +207,12 @@ export function remover(o: Remocao): string[] {
     rmSync(inicioLinux(c), { force: true })
     feito.push('o atalho e o início automático')
   }
-  rmSync(c.comando, { force: true })
   rmSync(c.agente, { recursive: true, force: true })
-  const usandoNodeProprio = resolve(process.execPath).startsWith(resolve(c.node))
-  if (os === 'win' && usandoNodeProprio) apagarDepois(o.tudo ? c.raiz : c.node)
-  else if (o.tudo) rmSync(c.raiz, { recursive: true, force: true })
-  else rmSync(c.node, { recursive: true, force: true })
+  if (os === 'win') apagarDepois(o.tudo ? [c.raiz] : [c.bin, c.node])
+  else {
+    rmSync(c.comando, { force: true })
+    rmSync(o.tudo ? c.raiz : c.node, { recursive: true, force: true })
+  }
   feito.push(o.tudo ? 'o agente e os dados dele (~/.specialist-agent)' : 'o agente (os seus ajustes ficam em ~/.specialist-agent)')
   return feito
 }

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CARREGADOR, caminhos } from '../src/agente/caminhos.ts'
-import { configurar, copiarPacote, marcarVersao, remover, versaoDaPasta } from '../src/agente/instalacao.ts'
+import { configurar, copiarPacote, linhaApagarDepois, marcarVersao, remover, versaoDaPasta } from '../src/agente/instalacao.ts'
 import { comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-agente-'))
@@ -24,6 +24,8 @@ describe('atalhos e início automático', () => {
     expect(scriptConfigurarWindows({ ...alvo, inicioAutomatico: false, areaDeTrabalho: false, icone: 'x', tamanhoKb: 1 })).toContain("Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup'))")
     expect(scriptRemoverWindows('C:\\B')).toContain('-ine $bin')
     expect(comandoWindows('C:\\n\\node.exe', 'C:\\a\\iniciar.mjs')).toBe('@echo off\r\n"C:\\n\\node.exe" "C:\\a\\iniciar.mjs" %*\r\n')
+    // O .cmd que chamou o remover ainda está rodando: as pastas saem depois, com cada caminho entre aspas.
+    expect(linhaApagarDepois(['C:\\Users\\Tom & Ana\\.specialist-agent\\bin', 'C:\\N'])).toBe('"ping -n 3 127.0.0.1 >nul & rmdir /s /q "C:\\Users\\Tom & Ana\\.specialist-agent\\bin" & rmdir /s /q "C:\\N""')
   })
 
   it('Mac: app que abre o gerenciador e LaunchAgent que deixa a atualização reiniciar', () => {
