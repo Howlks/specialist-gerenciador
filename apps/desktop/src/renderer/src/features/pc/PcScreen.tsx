@@ -1,0 +1,91 @@
+import { Spinner, VerdictTag } from '../../components/Badges'
+import { Button } from '../../components/Button'
+import { Empty, PathText, SectionHeader, Tile, Tiles } from '../../components/Blocks'
+import { useJudge } from '../../hooks/useVerdict'
+import type { VerdictKind } from '../../lib/verdict'
+import { useActions, useI18n, useUi } from '../../state/context'
+import { SettingRow, SettingsList } from '../settings/SettingRow'
+import { TopBar } from '../shell/TopBar'
+import { CloudOffer } from './CloudOffer'
+import { PrereqCell, preGridClass } from './PrereqCell'
+
+const OS_NAME: Record<string, string> = { win: 'Windows', mac: 'macOS', linux: 'Linux' }
+
+export function PcTop() {
+  const { t } = useI18n()
+  const a = useActions()
+  return (
+    <TopBar
+      title={t('nav.pc')}
+      sub={t('pc.sub')}
+      actions={
+        <Button icon="refresh" onClick={() => void a.refreshHw()}>
+          {t('pc.refresh')}
+        </Button>
+      }
+    />
+  )
+}
+
+export function PcBody() {
+  const { t, tl } = useI18n()
+  const a = useActions()
+  const hw = useUi((s) => s.hw)
+  const version = useUi((s) => s.version)
+  const catalog = useUi((s) => s.catalog)
+  const base = useUi((s) => s.paths.base)
+  const judge = useJudge()
+  if (!hw)
+    return (
+      <Empty
+        title={
+          <>
+            <Spinner /> {t('pc.reading')}
+          </>
+        }
+      />
+    )
+  const h = hw.pc
+  const gpu = !h?.brand ? t('pc.gpuUnknown') : h.brand === 'none' ? t('pc.noGpu') : h.name || h.brand
+  const vram = h?.brand === 'apple' ? t('pc.shared', Math.floor((h.ram || 0) * 0.65)) : h?.vram != null ? `${h.vram} GB` : '—'
+  const apps = catalog.itens.filter((m) => m.env.includes('app') && (m.req?.v || m.req?.r))
+  const by: Record<VerdictKind, number> = { ok: 0, slow: 0, no: 0, none: 0, addon: 0 }
+  apps.forEach((m) => by[judge(m).k]++)
+  const kinds = ['ok', 'slow', 'no', 'none'] as const
+  return (
+    <>
+      <Tiles compact>
+        <Tile label={t('pc.os')} value={OS_NAME[h?.os || ''] || h?.os || '—'} sub={version ? 'Specialist Agent ' + version : ''} />
+        <Tile label={t('pc.ram')} value={h?.ram != null ? h.ram + ' GB' : '—'} />
+        <Tile label={t('pc.gpu')} value={gpu} valueStyle={{ fontSize: 14 }} sub={h?.source ? t('pc.source', h.source) : ''} />
+        <Tile label={t('pc.vram')} value={vram} sub={h?.approx ? t('pc.approx') : undefined} />
+      </Tiles>
+      <SectionHeader title={t('pc.runs')} sub={t('pc.runsSub', apps.length)} />
+      <Tiles>
+        {kinds.map((k) => (
+          <Tile key={k} label={<VerdictTag kind={k} label={tl('vk.' + k)} />} value={by[k]} />
+        ))}
+      </Tiles>
+      <div>
+        <Button icon="compass" onClick={a.seeFits}>
+          {t('pc.seeFits')}
+        </Button>
+      </div>
+      {by.no > 0 && <CloudOffer withSub />}
+      <SectionHeader title={t('pc.prereqs')} sub={t('pc.prereqsSub')} />
+      <div className={preGridClass}>
+        {Object.entries(hw.prereqs || {}).map(([id, ok]) => (
+          <PrereqCell key={id} id={id} ok={ok} />
+        ))}
+      </div>
+      <SettingsList>
+        <SettingRow title={t('set.base')} sub={t('set.baseSub')}>
+          <PathText>{base}</PathText>
+          <Button small icon="folder" onClick={() => a.open({ path: base })}>
+            {t('a.open')}
+          </Button>
+        </SettingRow>
+      </SettingsList>
+    </>
+  )
+}

@@ -1,0 +1,5 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px }
+.sub { color: var(--ink); font-weight: 600 }
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr }
+}

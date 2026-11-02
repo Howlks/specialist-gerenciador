@@ -1,0 +1,4 @@
+.minis { display: flex; flex-wrap: wrap; gap: 5px }
+.minis button { font-size: 12px; border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; display: inline-flex; gap: 5px; align-items: center; cursor: pointer; background: var(--raise) }
+.minis button:hover { border-color: var(--line2) }
+.minis .have { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); color: var(--ok) }

@@ -1,0 +1,28 @@
+.table { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden }
+.row { display: grid; grid-template-columns: 46px minmax(0, 1fr) 112px 92px 178px 70px 92px; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-top: 1px solid var(--line); cursor: pointer; transition: background .1s }
+.row:first-child { border-top: 0 }
+.row:hover { background: color-mix(in srgb, var(--ink) 3%, transparent) }
+.head { cursor: default; background: var(--panel); font-size: 11.5px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; padding-top: 8px; padding-bottom: 8px }
+.head:hover { background: var(--panel) }
+.row.static { cursor: default }
+.row.idle { grid-template-columns: 46px minmax(0, 1fr) 110px 160px 120px }
+.nm { display: flex; flex-direction: column; min-width: 0 }
+.nm b { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.nm small { color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.off .nm, .off .meta { opacity: .55 }
+.meta { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.acts { display: flex; justify-content: flex-end; gap: 2px }
+.uses { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--muted) }
+.uses b { color: var(--ink) }
+.row.web { grid-template-columns: minmax(0, 1fr) auto; cursor: default }
+.row.web .acts { display: flex; gap: 6px; flex-wrap: wrap }
+@media (max-width: 1180px) {
+  .row { grid-template-columns: 46px minmax(0, 1fr) 104px 178px 64px 84px }
+  .cver { display: none }
+}
+@media (max-width: 760px) {
+  .row { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 8px }
+  .row > div:nth-child(3), .row > div:nth-child(4), .row > div:nth-child(6) { display: none }
+  .row .acts { display: none }
+  .head { display: none }
+}

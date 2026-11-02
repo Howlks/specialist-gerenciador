@@ -1,0 +1,7 @@
+.item { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; transition: border-color .12s, box-shadow .12s; min-height: 150px }
+.item:hover { border-color: var(--line2); box-shadow: var(--shadow) }
+.item h3 { margin: 0; font-size: 14.5px; font-weight: 700; display: flex; gap: 6px; align-items: center; flex-wrap: wrap }
+.text { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.foot { margin-top: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.foot > button { margin-left: auto }

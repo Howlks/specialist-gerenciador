@@ -1,0 +1,70 @@
+import type { Entry } from '../../../../shared/types'
+import { Kind } from '../../components/Badges'
+import { Button } from '../../components/Button'
+import { Empty, Note, SectionHeader } from '../../components/Blocks'
+import { Switch } from '../../components/Switch'
+import { Row, Table, cell } from '../../components/Table'
+import { nameOf, sourceLine } from '../../state/derived'
+import { useActions, useI18n, useUi } from '../../state/context'
+
+interface Props {
+  idle: { e: Entry; u: { uses: number; last: string | null } }[]
+  kindLabel: (k: string) => string
+}
+
+/** O que está ligado e não foi usado no período, com o custo em tokens de deixar ligado. */
+export function IdleList({ idle, kindLabel }: Props) {
+  const i18n = useI18n()
+  const { t, relDay, fmtNum } = i18n
+  const a = useActions()
+  const entries = useUi((s) => s.scan.entries)
+  const byId = useUi((s) => s.byId)
+  const details = useUi((s) => s.details)
+  const tokensOf = (e: Entry) => details[e.key]?.tokens || e.tokens || 0
+  const total = idle.reduce((n, r) => n + tokensOf(r.e), 0)
+  return (
+    <>
+      <SectionHeader
+        title={t('u.idleTitle')}
+        sub={t('u.idleSub')}
+        action={
+          idle.length > 1 && (
+            <Button small onClick={() => void a.disableIdle()}>
+              {t('u.disableAll', idle.length)}
+            </Button>
+          )
+        }
+      />
+      {idle.length ? (
+        <>
+          <Table>
+            {idle.map(({ e, u }) => {
+              const name = nameOf(e, entries, byId, i18n)
+              return (
+                <Row key={e.key} variant="idle" onOpen={() => a.openEntry(e.key)}>
+                  <div>
+                    <Switch checked label={t('toggle', name)} onChange={() => void a.toggle(e.key)} />
+                  </div>
+                  <div className={cell.nm}>
+                    <b>{name}</b>
+                    <small>{sourceLine(e, t)}</small>
+                  </div>
+                  <div>
+                    <Kind kind={e.kind} label={kindLabel(e.kind)} />
+                  </div>
+                  <div className={cell.meta}>{u.last ? t('u.lastUsed', relDay(u.last)) : t('u.never')}</div>
+                  <div className={cell.meta}>{tokensOf(e) ? '~' + fmtNum(tokensOf(e)) + ' tokens' : ''}</div>
+                </Row>
+              )
+            })}
+          </Table>
+          {total > 0 && <Note>{t('u.tokens', fmtNum(total))}</Note>}
+        </>
+      ) : (
+        <Empty>
+          <p>{t('u.allUsed')}</p>
+        </Empty>
+      )}
+    </>
+  )
+}

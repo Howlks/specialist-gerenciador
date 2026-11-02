@@ -15,17 +15,21 @@
   },
   "private": true,
   "type": "module",
-  "main": "src/main/main.mjs",
+  "main": "out/main/index.mjs",
   "desktopName": "specialist-agent.desktop",
   "scripts": {
-    "preparar": "node scripts/preparar.mjs",
-    "start": "node scripts/preparar.mjs && electron .",
-    "previa": "node scripts/preparar.mjs && node scripts/previa.mjs",
-    "test": "node scripts/preparar.mjs && node --test tests/core.test.mjs",
-    "dist": "node scripts/preparar.mjs && electron-builder --publish never",
-    "dist:win": "node scripts/preparar.mjs && electron-builder --win --publish never",
-    "dist:mac": "node scripts/preparar.mjs && electron-builder --mac --publish never",
-    "dist:linux": "node scripts/preparar.mjs && electron-builder --linux --publish never"
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "build": "electron-vite build",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+    "test": "vitest run",
+    "demo": "vite --config vite.demo.config.ts",
+    "demo:build": "vite build --config vite.demo.config.ts",
+    "previa": "node scripts/previa.mjs",
+    "dist": "electron-vite build && electron-builder --publish never",
+    "dist:win": "electron-vite build && electron-builder --win --publish never",
+    "dist:mac": "electron-vite build && electron-builder --mac --publish never",
+    "dist:linux": "electron-vite build && electron-builder --linux --publish never"
   },
   "devDependencies": {
     "@specialist-agent/brand": "3.0.0",
@@ -51,14 +55,12 @@
       "buildResources": "build"
     },
     "files": [
-      "package.json",
-      "src/**/*",
-      "core/**/*"
+      "out/**/*",
+      "package.json"
     ],
     "asar": true,
     "asarUnpack": [
-      "core/**",
-      "src/main/**"
+      "out/main/**"
     ],
     "protocols": [
       {
@@ -136,7 +138,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://specialistagent.com.br/downloads/"
+        "url": "https://github.com/HerbertJulio/specialist-agent/releases/latest/download"
       }
     ]
   }

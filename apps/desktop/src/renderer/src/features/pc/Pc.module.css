@@ -1,0 +1,17 @@
+.pre { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; align-items: start }
+.item { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; min-width: 0 }
+.open { border-color: color-mix(in srgb, var(--copper) 35%, var(--line)) }
+.head { display: flex; gap: 8px; align-items: center; min-width: 0 }
+.head b { font-weight: 600; flex: 1; min-width: 0 }
+.state { display: inline-flex }
+.item p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.45 }
+.users { color: var(--faint) }
+.qm { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line2); background: transparent; color: var(--muted); font: 700 11px/1 var(--body); cursor: pointer; display: inline-grid; place-items: center; padding: 0 }
+.qm:hover { border-color: var(--copper); color: var(--copper) }
+.qm[aria-expanded="true"] { background: var(--copper); border-color: var(--copper); color: #fff }
+.y { color: var(--ok) }
+.n { color: var(--no) }
+.u { color: var(--faint) }
+.aff { border: 1px dashed var(--line2); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; display: grid; gap: 4px }
+.aff small { color: var(--faint) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }

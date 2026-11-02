@@ -1,0 +1,16 @@
+.btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line2); background: var(--raise); border-radius: 9px; padding: 7px 12px; cursor: pointer; font-weight: 600; font-size: 13px; white-space: nowrap; transition: background .12s, border-color .12s }
+.btn:hover { border-color: var(--ink) }
+.btn.pri { background: var(--copper); border-color: var(--copper); color: var(--on-copper) }
+.btn.pri:hover { background: var(--copper-2); border-color: var(--copper-2) }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted) }
+.btn.ghost:hover { background: var(--panel); color: var(--ink) }
+.btn.sm { padding: 5px 9px; font-size: 12.5px; border-radius: 8px }
+.btn.danger { color: var(--no) }
+.btn.danger:hover { border-color: var(--no) }
+.btn.solidDanger, .btn.solidDanger:hover { background: var(--no); border-color: var(--no); color: var(--on-copper) }
+.btn:disabled { opacity: .5; cursor: default }
+a.link { text-decoration: none; color: inherit }
+a.link.pri { color: var(--on-copper) }
+.iconBtn { border: 0; background: transparent; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted) }
+.iconBtn:hover { background: var(--panel); color: var(--ink) }
+.iconBtn:disabled { opacity: .5; cursor: default }
