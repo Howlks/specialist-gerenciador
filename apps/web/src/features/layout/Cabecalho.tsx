@@ -7,7 +7,6 @@ import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Botao } from '@/components/Botao'
 import { Marca } from '@/components/Marca'
-import { PilulaApp } from '../app-ponte/PilulaApp'
 import { BotaoConta } from '../conta/BotaoConta'
 import { useJanelas } from '../janelas/JanelasProvider'
 import { PilulaPC } from '../meu-pc/PilulaPC'
@@ -48,7 +47,6 @@ export function Cabecalho() {
               {T.t('apoio.btn')}
             </Botao>
           )}
-          <PilulaApp className={s.app} />
           <SeletorIdioma className={s.idioma} />
           <PilulaPC className={s.pc} />
           <BotaoConta className={s.conta} />

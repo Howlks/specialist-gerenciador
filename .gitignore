@@ -5,7 +5,7 @@ dist/
 .env
 .env.*
 .vercel
-apps/desktop/dist-previa/
+apps/gerenciador/dist-previa/
 packages/cli/dist/
 packages/cli/LICENSE
 catalog/app.json

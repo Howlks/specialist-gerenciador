@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** Onde a versão do produto fica. O app e o pacote do npm saem sempre com o mesmo número. */
-export const ARQUIVOS = ["package.json", "packages/cli/package.json", "apps/desktop/package.json"];
+export const ARQUIVOS = ["package.json", "packages/cli/package.json", "apps/gerenciador/package.json"];
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
 const ORDEM = { patch: 1, minor: 2, major: 3 };
 

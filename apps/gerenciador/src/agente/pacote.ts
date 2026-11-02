@@ -1,0 +1,72 @@
+// O pacote do agente é o .tgz do npm (pasta "package/"). Aqui ele é conferido e aberto, sem depender do tar do sistema.
+import { createHash } from 'node:crypto'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, isAbsolute, join, normalize, sep } from 'node:path'
+import { gunzipSync } from 'node:zlib'
+
+/** Endereço aceito para baixar o agente: só as Releases deste repositório, por https. */
+export function urlDoPacote(url: unknown): url is string {
+  try {
+    const u = new URL(String(url))
+    return u.protocol === 'https:' && u.hostname === 'github.com' && /^\/HerbertJulio\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(u.pathname)
+  } catch {
+    return false
+  }
+}
+
+export const sha256 = (dados: Uint8Array) => createHash('sha256').update(dados).digest('hex')
+export const sha256Valido = (s: unknown): s is string => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s)
+
+const texto = (b: Buffer, ini: number, fim: number) => {
+  const pedaco = b.subarray(ini, fim)
+  const zero = pedaco.indexOf(0)
+  return pedaco.subarray(0, zero < 0 ? pedaco.length : zero).toString('utf8')
+}
+const octal = (b: Buffer, ini: number, fim: number) => parseInt(texto(b, ini, fim).trim() || '0', 8)
+
+/** Caminho seguro dentro do destino: nada absoluto, nada de "..". */
+export function caminhoSeguro(nome: string): string | null {
+  const limpo = nome.replace(/\\/g, '/')
+  if (!limpo || isAbsolute(limpo) || /^[A-Za-z]:/.test(limpo)) return null
+  const partes = limpo.split('/').filter((p) => p && p !== '.')
+  if (partes.some((p) => p === '..')) return null
+  return partes.join(sep)
+}
+
+/** Abre um .tgz (formato do npm: arquivos e pastas comuns, com cabeçalhos pax ou GNU para nomes longos). */
+export function extrairTgz(tgz: Uint8Array, destino: string): string[] {
+  const tar = gunzipSync(tgz)
+  const gravados: string[] = []
+  let pos = 0
+  let nomeLongo: string | null = null
+  while (pos + 512 <= tar.length) {
+    const cab = tar.subarray(pos, pos + 512)
+    if (cab.every((b) => b === 0)) break
+    const tamanho = octal(cab, 124, 136)
+    const tipo = String.fromCharCode(cab[156] || 48)
+    const prefixo = texto(cab, 345, 500)
+    let nome = nomeLongo || (prefixo ? prefixo + '/' : '') + texto(cab, 0, 100)
+    nomeLongo = null
+    const corpo = tar.subarray(pos + 512, pos + 512 + tamanho)
+    pos += 512 + Math.ceil(tamanho / 512) * 512
+    if (tipo === 'x' || tipo === 'L') {
+      const longo = tipo === 'L' ? corpo.toString('utf8').replace(/\0+$/, '') : /(?:^|\n)\d+ path=([^\n]*)\n/.exec(corpo.toString('utf8'))?.[1]
+      if (longo) nomeLongo = longo
+      continue
+    }
+    if (tipo === 'g') continue
+    const rel = caminhoSeguro(nome)
+    if (!rel) throw new Error(`caminho estranho no pacote: ${nome}`)
+    const alvo = normalize(join(destino, rel))
+    if (tipo === '5') {
+      mkdirSync(alvo, { recursive: true })
+      continue
+    }
+    if (tipo !== '0' && tipo !== '\0' && tipo !== '7') throw new Error(`tipo de arquivo não aceito no pacote: ${nome}`)
+    mkdirSync(dirname(alvo), { recursive: true })
+    writeFileSync(alvo, corpo)
+    gravados.push(rel)
+    nome = ''
+  }
+  return gravados
+}

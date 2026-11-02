@@ -1,0 +1,88 @@
+name: Testar a instalação
+
+# Instala o Specialist Agent de verdade, pelo mesmo comando do site, no Windows, no Mac e no Linux:
+# gera o pacote, roda o instalador do site (instalar.ps1 ou instalar.sh) com ele, confere o agente
+# (só em 127.0.0.1, janela com CSP, API recusando quem não tem o código, atalhos e início automático)
+# e desinstala. Num dos casos o instalador baixa o Node.js oficial, como para quem não tem Node.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  instalar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: sistema
+          - os: macos-latest
+            node: proprio
+          - os: windows-latest
+            node: proprio
+          - os: windows-latest
+            node: sistema
+    name: ${{ matrix.os }} (Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      SA_NO_NET: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Gerar o pacote do agente
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/pacote"
+          npm pack -w specialist-agent --pack-destination "$RUNNER_TEMP/pacote"
+          ls -la "$RUNNER_TEMP/pacote"
+      - name: Instalar pelo comando do site (Mac e Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          export SA_PACOTE="$(ls "$RUNNER_TEMP"/pacote/specialist-agent-*.tgz)"
+          export SA_SEM_ABRIR=1
+          if [ "${{ matrix.node }}" = "proprio" ]; then export SA_NODE_PROPRIO=1; fi
+          sh apps/web/public/instalar.sh
+      - name: Instalar pelo comando do site (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:SA_PACOTE = (Get-ChildItem "$env:RUNNER_TEMP\pacote\specialist-agent-*.tgz").FullName
+          $env:SA_SEM_ABRIR = '1'
+          if ('${{ matrix.node }}' -eq 'proprio') { $env:SA_NODE_PROPRIO = '1' }
+          Get-Content -Raw apps/web/public/instalar.ps1 | Invoke-Expression
+      - name: Conferir o agente instalado
+        shell: bash
+        run: node scripts/conferir-agente.mjs
+      - name: O comando no terminal e a desinstalação
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            CMD="$USERPROFILE\\.specialist-agent\\bin\\specialist-agent.cmd"
+            cmd //c "$CMD" agente status
+            cmd //c "$CMD" agente remover --tudo
+          else
+            "$HOME/.local/bin/specialist-agent" agente status
+            "$HOME/.local/bin/specialist-agent" agente remover --tudo
+          fi
+          # No Windows a pasta sai logo depois que o agente fecha (o Node em uso não deixa apagar antes).
+          sleep 8
+          node scripts/conferir-agente.mjs --removido
+      - name: Registro do agente (se algo falhou)
+        if: failure()
+        shell: bash
+        run: cat "$HOME/.specialist-agent/logs/agente.log" 2>/dev/null || cat "$USERPROFILE/.specialist-agent/logs/agente.log" 2>/dev/null || true

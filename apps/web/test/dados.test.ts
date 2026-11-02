@@ -38,7 +38,8 @@ describe('build dos dados', () => {
   it('feed do app: só os campos combinados e nada privado', () => {
     expect(Object.keys(dados.app)).toEqual(['versao', 'geradoEm', 'app', 'patrocinios', 'afiliados', 'pro', 'apoio', 'anuncieEmail', 'cursos'])
     expect(dados.app.cursos).toBe(false)
-    expect(dados.app.app.downloads).toEqual(config.app.downloads)
+    expect(dados.app.app.agente).toEqual(config.app.agente)
+    expect(montarFeedApp({ config: { app: { versao: '9.9.9', agente: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } } }).app.agente).toEqual({ url: '', sha256: '' })
     const falso = montarFeedApp({ agora: new Date('2026-11-01T12:00:00Z'), config: configSecreta })
     const texto = JSON.stringify(falso)
     expect(falso.patrocinios.map((p: { nome: string }) => p.nome)).toEqual(['Ativo', 'Sem data'])

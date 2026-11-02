@@ -1,0 +1,37 @@
+/* Cores do app que completam as da marca: barra lateral, fundos suaves de status e azul de informação. */
+:root {
+  --side: #ebebe6;
+  --ok-soft: #e1f0e6;
+  --slow-soft: #f6ead6;
+  --no-soft: #f6e1dc;
+  --info: #2a5ec0;
+  --info-soft: #e2e9f7;
+  --shadow: 0 1px 2px rgba(23, 25, 28, .06), 0 8px 24px rgba(23, 25, 28, .08);
+  --r: 12px;
+  /* Espaço no topo da janela (o navegador já desenha a barra de título). */
+  --top: 14px;
+  --wco: 0px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --side: #0e1013;
+    --ok-soft: #173023;
+    --slow-soft: #33260f;
+    --no-soft: #3a1c17;
+    --info: #86a8f2;
+    --info-soft: #18233a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --side: #0e1013;
+  --ok-soft: #173023;
+  --slow-soft: #33260f;
+  --no-soft: #3a1c17;
+  --info: #86a8f2;
+  --info-soft: #18233a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}

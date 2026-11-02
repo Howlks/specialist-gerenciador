@@ -1,0 +1,217 @@
+// O que o agente pede ao sistema: abrir links e pastas, mandar para a lixeira, escolher uma pasta
+// e abrir o gerenciador numa janela própria do navegador. Nada aqui passa por um shell que interprete texto.
+import { type SpawnOptions, spawn, spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, renameSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+import type { OS } from '../shared/types.ts'
+import type { Env } from './env.ts'
+import { which } from './exec.ts'
+
+export interface Sistema {
+  abrirUrl(url: string): boolean
+  abrirPasta(caminho: string): boolean
+  revelar(caminho: string): boolean
+  lixeira(caminho: string): Promise<boolean>
+  escolherPasta(inicial: string, titulo: string): Promise<string | null>
+  /** Abre o endereço do gerenciador em janela de app (Chrome, Edge ou Brave); sem eles, no navegador padrão. */
+  abrirJanela(url: string): boolean
+}
+
+type Spawn = (cmd: string, args: string[], opts: SpawnOptions) => { on(ev: 'error', fn: () => void): unknown; unref(): void }
+type Run = (cmd: string, args: string[], input?: string) => { status: number | null; stdout: string }
+
+interface Deps {
+  os: OS
+  env: Env
+  home: string
+  /** Pasta própria para quando a lixeira do sistema não está acessível. */
+  lixeiraPropria: string
+  spawn?: Spawn
+  run?: Run
+  existe?: (p: string) => boolean
+  achar?: (cmd: string) => string | null
+}
+
+/** Só endereços da web (e a lista de programas do Windows, usada para desinstalar programas). */
+export function urlPermitida(url: string, os: OS): string | null {
+  try {
+    const u = new URL(url)
+    if (u.protocol === 'https:' || u.protocol === 'http:') return u.href
+    if (os === 'win' && u.href === 'ms-settings:appsfeatures') return u.href
+  } catch {
+    // endereço inválido
+  }
+  return null
+}
+
+/** Texto entre aspas simples no PowerShell. */
+export const psTexto = (s: string) => "'" + String(s).replace(/'/g, "''") + "'"
+
+/** Script do PowerShell sem passar pelo parser de linha de comando (UTF-16LE em base64). */
+export const psCodificado = (script: string) => Buffer.from(script, 'utf16le').toString('base64')
+
+const PS = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand']
+
+/** Navegadores com modo janela de app (--app), na ordem de preferência de cada sistema. */
+export function navegadoresApp(os: OS, env: Env, home: string): { nome: string; caminho: string }[] {
+  if (os === 'win') {
+    const pf = env.ProgramFiles || 'C:\\Program Files'
+    const pf86 = env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'
+    const local = env.LOCALAPPDATA || join(home, 'AppData', 'Local')
+    return [
+      ...[pf, pf86, local].map((b) => ({ nome: 'chrome', caminho: join(b, 'Google', 'Chrome', 'Application', 'chrome.exe') })),
+      ...[pf86, pf].map((b) => ({ nome: 'edge', caminho: join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe') })),
+      ...[pf, local].map((b) => ({ nome: 'brave', caminho: join(b, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe') })),
+    ]
+  }
+  if (os === 'mac') {
+    const apps = ['/Applications', join(home, 'Applications')]
+    return [
+      ['chrome', 'Google Chrome.app/Contents/MacOS/Google Chrome'],
+      ['edge', 'Microsoft Edge.app/Contents/MacOS/Microsoft Edge'],
+      ['brave', 'Brave Browser.app/Contents/MacOS/Brave Browser'],
+      ['chromium', 'Chromium.app/Contents/MacOS/Chromium'],
+    ].flatMap(([nome, rel]) => apps.map((a) => ({ nome: nome!, caminho: join(a, rel!) })))
+  }
+  return ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'brave-browser'].map((c) => ({ nome: c, caminho: c }))
+}
+
+/** No Windows, o navegador padrão (ProgId do https). Chrome, Edge e Brave abrem em janela de app. */
+export function padraoWindows(run: Run): 'chrome' | 'edge' | 'brave' | 'outro' | null {
+  const r = run('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice', '/v', 'ProgId'])
+  if (r.status !== 0) return null
+  const id = /ProgId\s+REG_SZ\s+(\S+)/i.exec(r.stdout)?.[1] || ''
+  if (/^ChromeHTML/i.test(id)) return 'chrome'
+  if (/^MSEdge/i.test(id)) return 'edge'
+  if (/^Brave/i.test(id)) return 'brave'
+  return 'outro'
+}
+
+export function criarSistema(d: Deps): Sistema {
+  const { os } = d
+  const existe = d.existe || existsSync
+  const sp: Spawn = d.spawn || ((cmd, args, opts) => spawn(cmd, args, opts))
+  const run: Run =
+    d.run ||
+    ((cmd, args, input) => {
+      const r = spawnSync(cmd, args, { input, encoding: 'utf8', windowsHide: true, timeout: 10 * 60e3 })
+      return { status: r.status, stdout: String(r.stdout || '') }
+    })
+  const achar = d.achar || ((cmd: string) => which(cmd, { os, path: String(d.env.PATH || d.env.Path || '') }))
+
+  function solto(cmd: string, args: string[]) {
+    try {
+      const p = sp(cmd, args, { detached: true, stdio: 'ignore', windowsHide: true })
+      p.on('error', () => undefined)
+      p.unref()
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  function abrirUrl(url: string) {
+    const ok = urlPermitida(url, os)
+    if (!ok) return false
+    if (os === 'win') return solto('rundll32.exe', ['url.dll,FileProtocolHandler', ok])
+    return solto(os === 'mac' ? 'open' : 'xdg-open', [ok])
+  }
+
+  function abrirPasta(caminho: string) {
+    if (!caminho || !existe(caminho)) return false
+    if (os === 'win') return solto('explorer.exe', [caminho])
+    return solto(os === 'mac' ? 'open' : 'xdg-open', [caminho])
+  }
+
+  function revelar(caminho: string) {
+    if (!caminho || !existe(caminho)) return false
+    if (os === 'win') return solto('explorer.exe', ['/select,' + caminho])
+    if (os === 'mac') return solto('open', ['-R', caminho])
+    return abrirPasta(dirname(caminho))
+  }
+
+  function moverParaPropria(caminho: string) {
+    try {
+      mkdirSync(d.lixeiraPropria, { recursive: true })
+      renameSync(caminho, join(d.lixeiraPropria, `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(caminho)}`))
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  async function lixeira(caminho: string) {
+    if (!caminho || !existe(caminho)) return false
+    if (os === 'win') {
+      const script = [
+        'Add-Type -AssemblyName Microsoft.VisualBasic',
+        `$p = ${psTexto(caminho)}`,
+        "if (Test-Path -LiteralPath $p -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
+        "else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
+      ].join('\n')
+      if (run('powershell.exe', [...PS, psCodificado(script)]).status === 0 && !existe(caminho)) return true
+      return moverParaPropria(caminho)
+    }
+    if (os === 'linux' && achar('gio') && run('gio', ['trash', caminho]).status === 0 && !existe(caminho)) return true
+    if (os === 'mac') {
+      try {
+        renameSync(caminho, join(d.home, '.Trash', `${basename(caminho)} ${Date.now()}`))
+        return true
+      } catch {
+        // sem acesso à lixeira do Mac: vai para a pasta própria
+      }
+    }
+    return moverParaPropria(caminho)
+  }
+
+  async function escolherPasta(inicial: string, titulo: string) {
+    if (os === 'win') {
+      const script = [
+        '[Console]::OutputEncoding = [Text.Encoding]::UTF8',
+        'Add-Type -AssemblyName System.Windows.Forms',
+        '$dono = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }',
+        '$d = New-Object System.Windows.Forms.FolderBrowserDialog',
+        `$d.Description = ${psTexto(titulo)}`,
+        `$d.SelectedPath = ${psTexto(inicial)}`,
+        '$d.ShowNewFolderButton = $true',
+        "if ($d.ShowDialog($dono) -eq 'OK') { [Console]::Out.Write($d.SelectedPath) }",
+      ].join('\n')
+      const r = run('powershell.exe', ['-STA', ...PS, psCodificado(script)])
+      return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : null
+    }
+    if (os === 'mac') {
+      const local = existe(inicial) ? ` default location (POSIX file ${JSON.stringify(inicial)})` : ''
+      const r = run('osascript', ['-e', `POSIX path of (choose folder with prompt ${JSON.stringify(titulo)}${local})`])
+      return r.status === 0 && r.stdout.trim() ? r.stdout.trim().replace(/\/$/, '') : null
+    }
+    if (achar('zenity')) {
+      const r = run('zenity', ['--file-selection', '--directory', `--title=${titulo}`, `--filename=${inicial}/`])
+      return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : null
+    }
+    if (achar('kdialog')) {
+      const r = run('kdialog', ['--getexistingdirectory', inicial, '--title', titulo])
+      return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : null
+    }
+    return null
+  }
+
+  function abrirJanela(url: string) {
+    const ok = urlPermitida(url, os)
+    if (!ok) return false
+    const lista = navegadoresApp(os, d.env, d.home)
+    let escolhidos = lista
+    if (os === 'win') {
+      const padrao = padraoWindows(run)
+      // Chrome, Edge ou Brave como padrão: abre nele. Outro navegador: o Edge, que vem com o Windows.
+      if (padrao && padrao !== 'outro') escolhidos = [...lista.filter((n) => n.nome === padrao), ...lista.filter((n) => n.nome !== padrao)]
+      else escolhidos = [...lista.filter((n) => n.nome === 'edge'), ...lista.filter((n) => n.nome !== 'edge')]
+    }
+    for (const n of escolhidos) {
+      const caminho = os === 'linux' ? achar(n.caminho) : existe(n.caminho) ? n.caminho : null
+      if (caminho && solto(caminho, [`--app=${ok}`, '--window-size=1280,840'])) return true
+    }
+    return abrirUrl(ok)
+  }
+
+  return { abrirUrl, abrirPasta, revelar, lixeira, escolherPasta, abrirJanela }
+}

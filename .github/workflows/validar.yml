@@ -1,6 +1,7 @@
 name: Validar
 
-# Roda os testes e confere os tipos de todos os pacotes a cada envio e em cada pull request.
+# Roda os testes e confere os tipos de todos os pacotes a cada envio e em cada pull request,
+# e instala o Specialist Agent de verdade no Windows, no Mac e no Linux.
 on:
   push:
     branches: [main, v3]
@@ -13,8 +14,6 @@ jobs:
   validar:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -24,3 +23,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  instalacao:
+    uses: ./.github/workflows/testar-instalacao.yml

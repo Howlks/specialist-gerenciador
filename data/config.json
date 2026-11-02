@@ -50,17 +50,9 @@
  "analyticsToken": "",
  "app": {
   "versao": "3.1.1",
-  "downloads": {
-   "win": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.1.1/Specialist-Agent-Setup-3.1.1.exe",
-   "mac": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.1.1/Specialist-Agent-3.1.1-mac-arm64.dmg",
-   "macIntel": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.1.1/Specialist-Agent-3.1.1-mac-x64.dmg",
-   "linux": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.1.1/Specialist-Agent-3.1.1-x86_64.AppImage"
-  },
-  "loja": {
-   "windows": "",
-   "identityName": "",
-   "publisher": "",
-   "publisherDisplayName": "Herbert Vicente Cotta Julio"
+  "agente": {
+   "url": "",
+   "sha256": ""
   },
   "porta": 47821
  },

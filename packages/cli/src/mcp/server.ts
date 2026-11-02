@@ -15,7 +15,7 @@ export interface RpcMessage {
 type RpcReply = { jsonrpc: '2.0'; id: RpcMessage['id']; result?: unknown; error?: { code: number; message: string } }
 
 /** Responde uma mensagem JSON-RPC. Devolve null para notificações. */
-export function handleMessage(msg: RpcMessage, tools: Tools, version: string): RpcReply | null {
+export async function handleMessage(msg: RpcMessage, tools: Tools, version: string): Promise<RpcReply | null> {
   const reply = (result: unknown): RpcReply | null => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, result })
   const error = (code: number, message: string): RpcReply | null => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, error: { code, message } })
   switch (msg.method) {
@@ -35,7 +35,7 @@ export function handleMessage(msg: RpcMessage, tools: Tools, version: string): R
       const fn = tools[name]
       if (!fn) return error(-32602, `Unknown tool: ${name}`)
       try {
-        const out = fn(msg.params?.arguments || {})
+        const out = await fn(msg.params?.arguments || {})
         return reply({ content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], isError: !!(out && out.error) })
       } catch (e) {
         return reply({ content: [{ type: 'text', text: 'Error: ' + (e instanceof Error ? e.message : String(e)) }], isError: true })
@@ -59,8 +59,9 @@ export async function runMcp(version: string): Promise<number> {
       process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }) + '\n')
       return
     }
-    const out = handleMessage(msg, tools, version)
-    if (out) process.stdout.write(JSON.stringify(out) + '\n')
+    void handleMessage(msg, tools, version).then((out) => {
+      if (out) process.stdout.write(JSON.stringify(out) + '\n')
+    })
   })
   await new Promise((resolve) => rl.on('close', resolve))
   return 0

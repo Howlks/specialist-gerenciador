@@ -1,7 +1,7 @@
 {
   "name": "specialist-agent",
   "version": "3.1.1",
-  "description": "Gerenciador de pacotes de IA para o Claude Code: baixa e abre o app, ou instala pelo terminal mods, skills, plugins, conectores MCP e programas de IA, com checagem do PC.",
+  "description": "Gerenciador de pacotes de IA para o Claude Code: instala o agente local e abre o gerenciador no navegador, ou instala pelo terminal mods, skills, plugins, conectores MCP e programas de IA, com checagem do PC.",
   "type": "module",
   "bin": {
     "specialist-agent": "dist/specialist-agent.mjs"
@@ -36,7 +36,9 @@
     "mods",
     "ai",
     "installer",
-    "catalog"
+    "catalog",
+    "local-agent",
+    "pwa"
   ],
   "publishConfig": {
     "access": "public",
@@ -44,6 +46,7 @@
   },
   "devDependencies": {
     "@specialist-agent/core": "*",
+    "@specialist-agent/gerenciador": "*",
     "esbuild": "0.28.2"
   }
 }

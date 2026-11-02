@@ -6,7 +6,7 @@ import { useConfig } from '@/lib/config-contexto'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { linkLegal } from '@/lib/paginas'
 import { Marca } from '@/components/Marca'
-import { useTemApp } from '../app-ponte/useTemApp'
+import { useTemApp } from '../app/useTemApp'
 import { useJanelas } from '../janelas/JanelasProvider'
 import s from './Rodape.module.css'
 

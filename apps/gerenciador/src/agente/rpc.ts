@@ -1,0 +1,204 @@
+// O que a janela pode pedir ao agente. Os nomes e os tipos vêm de shared/api.ts.
+// Os argumentos chegam pela rede local, então cada um é conferido antes de usar.
+import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
+import type { SaCalls } from '../shared/api.ts'
+import type { BootData, Lang, OpenTarget, Settings } from '../shared/types.ts'
+import type { Account } from './account/account.ts'
+import type { Atualizacao } from './atualizacao.ts'
+import type { Controller } from './controller.ts'
+import { type Ctx, createEnv } from './env.ts'
+import { texts } from './lang.ts'
+import type { ContextoChamada } from './servidor.ts'
+import type { Sistema } from './sistema.ts'
+import type { RegistryStore, SettingsStore } from './store.ts'
+
+interface RpcDeps {
+  c: Controller
+  ctx: Ctx
+  settings: SettingsStore
+  registry: RegistryStore
+  atualizacao: Atualizacao
+  account: Account
+  sistema: Sistema
+  /** Idioma do sistema ou do navegador que chamou. */
+  autoLang: (ctx?: ContextoChamada) => Lang
+}
+
+type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
+
+export class ErroArgumento extends Error {}
+
+const texto = (v: unknown, max = 500): string => {
+  if (typeof v !== 'string' || v.length > max) throw new ErroArgumento('texto')
+  return v
+}
+const lista = (v: unknown, max = 200): string[] => {
+  if (!Array.isArray(v) || v.length > max) throw new ErroArgumento('lista')
+  return v.map((x) => texto(x, 200))
+}
+const sim = (v: unknown) => v === true
+
+const AJUSTES: Record<keyof Settings, (v: unknown) => boolean> = {
+  lang: (v) => v === 'auto' || v === 'pt' || v === 'en',
+  theme: (v) => v === 'auto' || v === 'light' || v === 'dark',
+  base: (v) => typeof v === 'string' && v.length < 1000,
+  autoCheck: (v) => typeof v === 'boolean',
+  notify: (v) => typeof v === 'boolean',
+  autoUpdate: (v) => typeof v === 'boolean',
+  lastCheck: () => false,
+}
+
+/** Só passa ajustes conhecidos e com valores válidos. */
+export function ajustesValidos(patch: unknown): Partial<Settings> {
+  const out: Record<string, unknown> = {}
+  if (!patch || typeof patch !== 'object') return out
+  for (const [k, v] of Object.entries(patch)) if (AJUSTES[k as keyof Settings]?.(v)) out[k] = v
+  return out as Partial<Settings>
+}
+
+export function alvoValido(t: unknown): OpenTarget {
+  const o = (t || {}) as Record<string, unknown>
+  if (typeof o.url === 'string') return { url: texto(o.url, 2000) }
+  if (typeof o.path === 'string') return { path: texto(o.path, 2000) }
+  if (typeof o.reveal === 'string') return { reveal: texto(o.reveal, 2000) }
+  throw new ErroArgumento('alvo')
+}
+
+export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) {
+  const { c, ctx, settings, registry, account, atualizacao } = d
+  const lang = (): Lang => {
+    const s = settings.get().lang
+    return s === 'pt' || s === 'en' ? s : d.autoLang(chamada.atual)
+  }
+  const T = () => texts(lang())
+  const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
+  const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
+
+  const handlers: Handlers = {
+    boot: async (): Promise<BootData> => ({
+      version: c.version(),
+      os: ctx.os,
+      lang: lang(),
+      autoLang: d.autoLang(chamada.atual),
+      settings: settings.get(),
+      catalog: c.catalog,
+      feed: c.feed,
+      registry: registry.get(),
+      state: c.stateForWindow(),
+      hw: c.hw,
+      usage: c.usage,
+      jobs: c.jobs.list(),
+      paths: paths(),
+      request: c.pendingRequest,
+      update: atualizacao.get(),
+      account: account.get(),
+    }),
+    scan: async () => (await c.rescan(), c.stateForWindow()),
+    check: async () => (await c.checkUpdates({ refresh: true }), c.stateForWindow()),
+    plan: async (ids) => {
+      const p = c.ops.installPlan(lista(ids), c.catalog, c.index, opts())
+      return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s) }
+    },
+    install: async (ids) => {
+      c.pendingRequest = null
+      const p = c.ops.installPlan(lista(ids), c.catalog, c.index, opts())
+      const n = p.items.filter((i) => i.status !== 'skip').length
+      return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id) })
+    },
+    update: async (keys) => {
+      const list = lista(keys).map(c.entryByKey).filter((e) => !!e)
+      const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
+      if (!steps.length) return null
+      const title = list.length === 1 ? T().update(list[0]!.name) : T().updateMany(list.length)
+      return c.jobs.add({ kind: 'update', title, steps, targets: list.map((e) => e.key) })
+    },
+    toggle: async (key, on) => {
+      const e = c.entryByKey(texto(key))
+      if (!e || !e.can.toggle) return null
+      const ligar = sim(on)
+      const steps = c.ops.toggleSteps(e, ligar, { lang: lang() })
+      return c.jobs.add({ kind: ligar ? 'enable' : 'disable', title: ligar ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key] })
+    },
+    remove: async (key) => {
+      const e = c.entryByKey(texto(key))
+      if (!e || !e.can.remove) return null
+      return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key] })
+    },
+    cancel: async (id) => c.jobs.cancel(texto(id)),
+    answer: async (id, value) => c.jobs.answer(texto(id), value === null ? null : texto(value, 2000)),
+    clearJobs: async () => (c.jobs.clearFinished(), c.jobs.list()),
+    usage: async (refresh) => (sim(refresh) || !c.usage ? c.refreshUsage() : c.usage),
+    hw: async (refresh) => c.detectHw(sim(refresh)),
+    details: async (key) => {
+      const e = c.entryByKey(texto(key))
+      if (!e) return null
+      if (e.source === 'plugin') return (await c.claude.details(e.id.split('@')[0] || '')) || null
+      return e.tokens ? { tokens: e.tokens } : null
+    },
+    settings: async (patch) => {
+      const valido = ajustesValidos(patch)
+      const s = settings.set(valido)
+      if (valido.base !== undefined) ctx.base = s.base || createEnv({ home: ctx.home }).base
+      if (valido.autoUpdate !== undefined) atualizacao.setAuto(s.autoUpdate)
+      return { settings: s, lang: lang(), paths: paths() }
+    },
+    mark: async (id, on) => {
+      const item = texto(id, 200)
+      if (!c.index.byId[item]) return null
+      if (sim(on)) registry.mark(item, 'mark')
+      else registry.unmark(item)
+      await c.rescan()
+      return registry.get()
+    },
+    open: async (target) => {
+      const t = alvoValido(target)
+      if ('url' in t) return d.sistema.abrirUrl(t.url)
+      if ('path' in t) return d.sistema.abrirPasta(t.path)
+      return d.sistema.revelar(t.reveal)
+    },
+    // Copiar é da própria janela (área de transferência do navegador).
+    copy: async () => false,
+    pickFolder: async () => d.sistema.escolherPasta(ctx.base, T().pickFolder),
+    decode: async (code) => {
+      const t = texto(code, 2000)
+      return isSetupCode(t) ? decodeCode(t).filter((id) => c.index.byId[id]) : null
+    },
+    dismissRequest: async () => (c.pendingRequest = null),
+    // Levar skills para a web: gera o .zip para enviar no Claude.ai e guarda a lista
+    webList: async () => c.web.list(),
+    webExport: async (key) => {
+      const e = c.entryByKey(texto(key))
+      if (!e) return { ok: false, code: 'sem-item' }
+      const r = c.web.exportar(e)
+      if (r.ok) account.webSent(r.files.map((f) => f.name), e.itemId, true)
+      return r
+    },
+    webForget: async (key) => {
+      const k = texto(key)
+      const before = c.web.get(k)
+      const list = c.web.forget(k)
+      if (before) account.webSent(before.files.map((f) => f.name), before.itemId, false)
+      return list
+    },
+    updateCheck: async () => atualizacao.check(),
+    updateDownload: async () => atualizacao.download(),
+    updateInstall: async () => atualizacao.install(),
+    accountLogin: async () => account.signIn(),
+    accountCancel: async () => account.cancel(),
+    accountLogout: async () => account.signOut(),
+    accountSync: async () => account.sync(),
+    accountErase: async () => account.erase(),
+    accountDismiss: async (itemId) => account.dismiss(texto(itemId, 200)),
+  }
+
+  const metodos = new Set(Object.keys(handlers))
+
+  async function chamar(metodo: string, args: unknown[], ctxChamada: ContextoChamada) {
+    const fn = handlers[metodo as keyof SaCalls] as ((...a: unknown[]) => unknown) | undefined
+    if (!fn) throw new ErroArgumento('metodo')
+    chamada.atual = ctxChamada
+    return fn(...args)
+  }
+
+  return { metodos, chamar, handlers }
+}

@@ -45,7 +45,7 @@ export function Botao(props: ComoBotao | ComoLink) {
   if (props.href !== undefined) {
     const { href, externo, rel, onClick } = props
     const conteudo = <Conteudo icone={props.icone} sub={props.sub}>{props.children}</Conteudo>
-    if (/^(https?:|mailto:|specialist-agent:)/.test(href)) {
+    if (/^(https?:|mailto:)/.test(href)) {
       return (
         <a className={cls} href={href} target={externo ? '_blank' : undefined} rel={rel ?? (externo ? 'noopener' : undefined)} onClick={onClick} aria-label={props['aria-label']}>
           {conteudo}

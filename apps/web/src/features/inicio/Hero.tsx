@@ -1,34 +1,31 @@
 'use client'
-// Topo do início: chamada, botões (o do app só com instalador publicado) e os números do catálogo.
+// Topo do início: chamada, botões (o de instalar só com o agente publicado) e os números do catálogo.
 import { ITENS, totalEstrelas } from '@/lib/catalogo'
-import { useConfig } from '@/lib/config-contexto'
 import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Rico } from '@/lib/i18n/Rico'
 import { useMontado } from '@/lib/useMontado'
 import { Botao } from '@/components/Botao'
-import { pelaLoja, urlDownload } from '../app-ponte/links'
-import { sistemaDownload } from '../app-ponte/useTemApp'
+import { useTemApp } from '../app/useTemApp'
+import { useJanelas } from '../janelas/JanelasProvider'
 import { sistemaDoNavegador } from '../meu-pc/deteccao'
 import { CenaLogo } from './CenaLogo'
 import s from './Hero.module.css'
 
 function BotoesHero() {
   const T = useT()
-  const { app } = useConfig()
   const { pc } = useEstado()
+  const { abrir } = useJanelas()
   const navegador = useMontado() ? sistemaDoNavegador() : ''
-  const os = sistemaDownload(pc.os, navegador)
-  const intel = pc.brand === 'intel' || pc.brand === 'amd'
-  const url = pc.os === 'mobile' || navegador === 'mobile' ? '' : urlDownload(app.downloads, os, intel)
+  const instalar = useTemApp() && pc.os !== 'mobile' && navegador !== 'mobile'
   return (
     <div className={s.cta}>
-      {url && (
-        <Botao variante="pri" tamanho="lg" icone="dl" href={url}>
-          {pelaLoja(app.downloads, os) ? T.t('hero.ctaLoja') : T.t('hero.ctaApp', { os: T.osN(os) })}
+      {instalar && (
+        <Botao variante="pri" tamanho="lg" icone="terminal" onClick={() => abrir('app')}>
+          {T.t('hero.ctaApp')}
         </Botao>
       )}
-      <Botao variante={url ? undefined : 'pri'} tamanho="lg" href="/packs">
+      <Botao variante={instalar ? undefined : 'pri'} tamanho="lg" href="/packs">
         {T.t('hero.ctaPacks')}
       </Botao>
       <Botao tamanho="lg" href="/explorar">

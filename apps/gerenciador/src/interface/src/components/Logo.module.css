@@ -1,0 +1,33 @@
+/* O cubo do logo em partes: as faces caem e as faixas encaixam (como no logo do site). */
+.lg { transform-box: fill-box; transform-origin: 50% 50% }
+.brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 14px }
+.brand svg { width: 30px; height: 30px; flex: none; overflow: visible }
+.brand b { font: 600 14px/1.15 var(--display); letter-spacing: -.01em }
+.brand b span { color: var(--copper); display: block }
+.brand .lg { opacity: 0; animation: lg-drop .8s cubic-bezier(.22, 1, .36, 1) forwards }
+.brand .left { animation-delay: .1s }
+.brand .right { animation-delay: .3s }
+.brand .top { animation-delay: .55s }
+.brand .band { animation-name: lg-slide; animation-duration: .6s }
+.brand .band1 { animation-delay: .85s }
+.brand .band2 { animation-delay: 1.05s }
+.brand b { opacity: 0; animation: lg-word .7s cubic-bezier(.22, 1, .36, 1) 1s forwards }
+@keyframes lg-drop { from { opacity: 0; transform: translateY(-40%) } to { opacity: 1; transform: none } }
+@keyframes lg-slide { from { opacity: 0; transform: translate(-14%, 8%) } to { opacity: 1; transform: none } }
+@keyframes lg-word { from { opacity: 0; transform: translateX(-6px) } to { opacity: 1; transform: none } }
+.cube { position: relative; width: 76px; height: 76px; margin: 0 auto 4px }
+.cube svg { width: 100%; height: 100%; overflow: visible; animation: sc-float 3s ease-in-out var(--ph, 0s) infinite; filter: drop-shadow(0 10px 14px rgba(199, 87, 15, .22)) }
+.cube .band { animation: sc-band 1.5s ease-in-out var(--ph, 0s) infinite }
+.cube .band2 { animation-delay: calc(var(--ph, 0s) + .3s) }
+.cube::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: -6px; height: 8px; border-radius: 50%; background: radial-gradient(closest-side, rgba(199, 87, 15, .28), transparent); animation: sc-shadow 3s ease-in-out var(--ph, 0s) infinite }
+@keyframes sc-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8%) } }
+@keyframes sc-band { 0%, 100% { opacity: 1 } 50% { opacity: .3 } }
+@keyframes sc-shadow { 0%, 100% { transform: scaleX(1); opacity: 1 } 50% { transform: scaleX(.78); opacity: .55 } }
+@media (prefers-reduced-motion: reduce) {
+  .brand .lg, .brand b { animation: none; opacity: 1 }
+  .cube svg, .cube .band, .cube::after { animation: none }
+}
+@media (max-width: 760px) {
+  .brand { padding: 0 }
+  .brand b { display: none }
+}

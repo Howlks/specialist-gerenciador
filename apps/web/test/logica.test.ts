@@ -17,7 +17,7 @@ import { nivelSeg, comRisco, estadoCheck } from '@/features/seguranca/seguranca'
 import { infoContexto, paraInstalar, resolver } from '@/features/setup/resolver'
 import { idDoYouTube, linkTutorial } from '@/features/setup/youtube'
 import { rotaDoHash } from '@/features/layout/EfeitosDeUrl'
-import { linkInstalar, linkSetup, temDownload, urlDownload } from '@/features/app-ponte/links'
+import { comandoInstalar, enderecoGerenciador, linkInstalar, linkSetup, temAgente } from '@/features/app/links'
 import { EN, PT, pc } from './apoio'
 
 describe('códigos de setup', () => {
@@ -31,8 +31,9 @@ describe('códigos de setup', () => {
     expect(idsDoCodigo('qualquer coisa')).toEqual([])
   })
   it('links do app para instalar e para um setup', () => {
-    expect(linkInstalar(['a', 'b'])).toBe('specialist-agent://install?ids=a,b')
-    expect(linkSetup(['ollama'])).toMatch(/^specialist-agent:\/\/setup\/SA-[\w-]+$/)
+    expect(linkInstalar(['a', 'b'], 47821)).toBe('http://127.0.0.1:47821/?instalar=a,b')
+    expect(linkSetup(['ollama'], 'SA', 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
+    expect(enderecoGerenciador(47822)).toBe('http://127.0.0.1:47822/')
   })
 })
 
@@ -153,10 +154,11 @@ describe('Explorar, setup e segurança', () => {
     expect(rotaDoHash('#cursos/zero')).toBe('/')
     expect(rotaDoHash('#qualquer')).toBe('')
   })
-  it('downloads só com https', () => {
-    expect(temDownload({ win: '', mac: '' })).toBe(false)
-    expect(urlDownload({ win: 'http://x' }, 'win')).toBe('')
-    expect(temDownload({ mac: 'https://github.com/x/releases/a.dmg' })).toBe(true)
+  it('agente publicado e o comando de instalação de cada sistema', () => {
+    expect(temAgente({ agente: { url: '' } })).toBe(false)
+    expect(temAgente({ agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz' } })).toBe(true)
+    expect(comandoInstalar('win', 'https://specialistagent.com.br/')).toBe('irm https://specialistagent.com.br/instalar.ps1 | iex')
+    expect(comandoInstalar('mac', 'https://specialistagent.com.br')).toBe('curl -fsSL https://specialistagent.com.br/instalar.sh | sh')
   })
 })
 

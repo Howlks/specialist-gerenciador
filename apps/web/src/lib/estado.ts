@@ -39,8 +39,6 @@ export interface Estado {
   lang: Idioma | ''
   tema: string
   incl: boolean
-  app: boolean
-  appPort: number
 }
 
 export const PC_VAZIO: PC = { os: '', brand: '', vram: '', ram: '', gpu: '', lap: 0, note: '', src: '' }
@@ -56,8 +54,6 @@ export const ESTADO_INICIAL: Estado = {
   lang: '',
   tema: '',
   incl: false,
-  app: false,
-  appPort: 0,
 }
 
 const ehObjeto = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -100,8 +96,6 @@ export function limparEstado(bruto: unknown): Estado {
     lang: normLang(o.lang),
     tema: texto(o.tema),
     incl: !!o.incl,
-    app: !!o.app,
-    appPort: Number(o.appPort) || 0,
   }
 }
 

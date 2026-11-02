@@ -2,11 +2,11 @@ name: Lançar versão
 
 # A cada funcionalidade nova que chega na branch do produto, lança uma versão de tudo, sozinha:
 #   1. decide o número pelos commits (scripts/versao.mjs) e roda os testes;
-#   2. gera os instaladores do app para Windows (.exe), Mac (.dmg) e Linux (.AppImage);
-#   3. grava a versão, cria a tag e a Release no GitHub com os instaladores (o app instalado se atualiza por ela);
+#   2. instala de verdade no Windows, no Mac e no Linux pelo comando do site (Testar a instalação);
+#   3. gera o pacote do agente (o mesmo .tgz do npm), grava a versão e o sha256 no config, cria a tag
+#      e a Release no GitHub com o pacote (o comando de instalação e a atualização do agente baixam dali);
 #   4. publica o pacote specialist-agent no npm com o mesmo número;
-#   5. liga o botão "Baixar o app" do site aos arquivos novos e publica o site;
-#   6. gera o pacote da Microsoft Store (.msix) e, com as credenciais do Partner Center, envia para a loja (docs/LOJA-WINDOWS.md).
+#   5. publica o site, que passa a mandar o comando de instalação e o agente para a versão nova.
 # Lança com commits feat, fix, perf, refactor ou revert. Só docs, ci, chore, test, style ou build não lançam nada.
 # Grátis em repositório público.
 on:
@@ -28,9 +28,6 @@ permissions:
 concurrency:
   group: lancar-versao
   cancel-in-progress: false
-
-env:
-  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
 
 jobs:
   versao:
@@ -64,62 +61,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-  instaladores:
-    needs: [versao, testar]
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            alvo: --win
-            nome: windows
-          - os: macos-latest
-            alvo: --mac
-            nome: mac
-          - os: ubuntu-latest
-            alvo: --linux
-            nome: linux
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - name: Gravar a versão ${{ needs.versao.outputs.versao }}
-        run: node scripts/versao.mjs --aplicar ${{ needs.versao.outputs.versao }}
-      - name: Gerar o app
-        run: npm run build -w specialist-agent-app
-        env:
-          SA_GOOGLE_DESKTOP_SECRET: ${{ secrets.SA_GOOGLE_DESKTOP_SECRET }}
-      - name: Empacotar
-        run: npx electron-builder ${{ matrix.alvo }} --publish never
-        working-directory: apps/desktop
-      - uses: actions/upload-artifact@v7
-        with:
-          name: instaladores-${{ matrix.nome }}
-          path: |
-            apps/desktop/dist/*.exe
-            apps/desktop/dist/*.dmg
-            apps/desktop/dist/*.AppImage
-            apps/desktop/dist/*.blockmap
-            apps/desktop/dist/latest*.yml
-          if-no-files-found: error
-          retention-days: 7
-      - name: Pacote da Microsoft Store (quando a identidade da loja está no config)
-        if: matrix.nome == 'windows'
-        run: npm run loja -w specialist-agent-app
-      - uses: actions/upload-artifact@v7
-        if: matrix.nome == 'windows' && hashFiles('apps/desktop/dist/*-microsoft-store.msix') != ''
-        with:
-          name: microsoft-store
-          path: apps/desktop/dist/*-microsoft-store.msix
-          retention-days: 30
+  instalacao:
+    needs: versao
+    if: needs.versao.outputs.lancar == 'true'
+    uses: ./.github/workflows/testar-instalacao.yml
 
   lancar:
-    needs: [versao, instaladores]
+    needs: [versao, testar, instalacao]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -129,6 +77,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Notas da versão
         run: |
           {
@@ -136,112 +86,74 @@ jobs:
             echo
             echo "### Como instalar"
             echo
-            loja=$(node -p "((require('./data/config.json').app || {}).loja || {}).windows || ''")
-            if [ -n "$loja" ]; then
-              echo "- **Windows:** instale pela [Microsoft Store](https://apps.microsoft.com/detail/$loja), sem aviso e com atualização pela própria loja. O \`.exe\` abaixo continua aqui para quem preferir."
-            else
-              echo "- **Windows:** baixe o \`.exe\`. Se aparecer \"O Windows protegeu o computador\", clique em **Mais informações** e em **Executar assim mesmo**."
-            fi
-            echo "- **Mac:** baixe o \`.dmg\` do seu chip: \`mac-arm64\` para Apple Silicon (M1 em diante) e \`mac-x64\` para Intel. Se o Mac avisar que não conseguiu verificar o app, abra **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**."
-            echo "- **Linux:** baixe o \`.AppImage\`, marque como executável e abra."
-            echo "- **Terminal:** \`npx specialist-agent app\` baixa, confere e abre o instalador certo."
+            echo "Sem loja, sem administrador e sem aviso de segurança. Cole no terminal:"
             echo
-            echo "Quem já tem o app recebe esta versão sozinho."
+            echo "- **Windows (PowerShell):** \`irm https://specialistagent.com.br/instalar.ps1 | iex\`"
+            echo "- **Mac e Linux (Terminal):** \`curl -fsSL https://specialistagent.com.br/instalar.sh | sh\`"
+            echo "- **Com Node.js:** \`npx specialist-agent abrir\`"
+            echo
+            echo "O gerenciador abre sozinho no navegador. Quem já tem o Specialist Agent recebe esta versão sozinho."
+            echo "O pacote abaixo é o mesmo do npm; o sha256 dele está no SHA256SUMS.txt e no app.json do site."
           } > notas.md
-      - name: Gravar a versão, ligar os downloads do site e criar a tag
+      - name: Gravar a versão, gerar o pacote, ligar o site ao pacote e criar a tag
+        env:
+          # Login com Google (opcional): o segredo de app instalado só existe aqui, nunca no repositório.
+          SA_GOOGLE_DESKTOP_SECRET: ${{ secrets.SA_GOOGLE_DESKTOP_SECRET }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           node scripts/versao.mjs --aplicar "${{ needs.versao.outputs.versao }}"
-          node scripts/ligar-downloads.mjs "${{ needs.versao.outputs.tag }}" "${GITHUB_REPOSITORY}"
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          git add package.json package-lock.json packages/cli/package.json apps/desktop/package.json data/config.json
+          mkdir -p release
+          npm pack -w specialist-agent --pack-destination release
+          PACOTE="release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz"
+          test -f "$PACOTE"
+          (cd release && sha256sum "specialist-agent-${{ needs.versao.outputs.versao }}.tgz" > SHA256SUMS.txt)
+          node scripts/ligar-agente.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE" "${GITHUB_REPOSITORY}"
+          git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json
           git commit -m "chore(release): ${{ needs.versao.outputs.tag }}"
           git tag "${{ needs.versao.outputs.tag }}"
           git push origin "HEAD:${GITHUB_REF_NAME}" "${{ needs.versao.outputs.tag }}"
-      - uses: actions/download-artifact@v8
-        with:
-          path: dist
-          pattern: instaladores-*
-          merge-multiple: true
-      - name: Conferir os três instaladores
-        run: ls -la dist && ls dist/*.exe dist/*.dmg dist/*.AppImage dist/latest*.yml
+          ls -la release && cat release/SHA256SUMS.txt
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.versao.outputs.tag }}
           name: Specialist Agent ${{ needs.versao.outputs.versao }}
           body_path: notas.md
-          files: dist/*
+          files: |
+            release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz
+            release/SHA256SUMS.txt
           make_latest: true
-
-  microsoft-store:
-    needs: [versao, lancar]
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.versao.outputs.tag }}
-      - name: Conferir se a loja está configurada
-        id: loja
-        shell: bash
-        run: |
-          id=$(node -p "((require('./data/config.json').app || {}).loja || {}).windows || ''")
-          identidade=$(node -p "((require('./data/config.json').app || {}).loja || {}).identityName || ''")
-          if [ -n "$id" ] && [ -n "$identidade" ] && [ -n "$PARTNER_CENTER_CLIENT_ID" ]; then
-            echo "publicar=true" >> "$GITHUB_OUTPUT"
-            echo "id=$id" >> "$GITHUB_OUTPUT"
-          else
-            echo "Envio automático para a Microsoft Store desligado (falta o ID do produto, a identidade ou as credenciais do Partner Center). Se a identidade estiver no config, o .msix fica nos artefatos desta execução para enviar à mão. Veja docs/LOJA-WINDOWS.md."
-            echo "publicar=false" >> "$GITHUB_OUTPUT"
-          fi
-        env:
-          PARTNER_CENTER_CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
-      - uses: actions/download-artifact@v8
-        if: steps.loja.outputs.publicar == 'true'
-        with:
-          name: microsoft-store
-          path: loja
-      - uses: microsoft/microsoft-store-apppublisher@v1.1
-        if: steps.loja.outputs.publicar == 'true'
-      - name: Enviar para a Microsoft Store
-        if: steps.loja.outputs.publicar == 'true'
-        shell: pwsh
-        run: |
-          msstore reconfigure --tenantId $env:TENANT --sellerId $env:SELLER --clientId $env:CLIENT --clientSecret $env:SECRET
-          $pacote = (Get-ChildItem loja -Filter *.msix | Select-Object -First 1).FullName
-          msstore publish $pacote -id $env:PRODUTO
-        env:
-          TENANT: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
-          SELLER: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
-          CLIENT: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
-          SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
-          PRODUTO: ${{ steps.loja.outputs.id }}
 
   npm:
     needs: [versao, lancar]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.versao.outputs.tag }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - run: npm ci
-      - name: Publicar specialist-agent ${{ needs.versao.outputs.versao }}
+      # O npm recebe o mesmo arquivo da Release (o que o instalador do site baixa), conferido pelo sha256.
+      - name: Baixar o pacote da Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.versao.outputs.tag }}
         run: |
-          if npm view "specialist-agent@${{ needs.versao.outputs.versao }}" version >/dev/null 2>&1; then
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.tgz" --pattern SHA256SUMS.txt --dir release
+          cd release && sha256sum -c SHA256SUMS.txt
+      - name: Publicar specialist-agent ${{ needs.versao.outputs.versao }}
+        env:
+          VERSAO: ${{ needs.versao.outputs.versao }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if npm view "specialist-agent@$VERSAO" version >/dev/null 2>&1; then
             echo "Essa versão já está no npm."
           else
-            npm publish -w specialist-agent
+            npm publish "release/specialist-agent-$VERSAO.tgz"
           fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   site:
     needs: [versao, lancar]

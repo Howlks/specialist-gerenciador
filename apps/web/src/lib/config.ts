@@ -1,7 +1,6 @@
 // O que o site usa do data/config.json. Só estes campos chegam ao navegador:
 // nada do responsável (nome, e-mail, CNPJ), nada das chaves dos cursos.
 import { normalizarRepo } from '@/features/comunidade/enviar'
-import type { Downloads } from '@/features/app-ponte/links'
 
 interface Link {
   nome: string
@@ -25,7 +24,8 @@ export interface ConfigPublica {
   pro: { nome: string; proUrl: string; proPreco: string }
   comunidade: { repositorio: string }
   analytics: { nome: string; token: string }
-  app: { downloads: Downloads; porta: number }
+  /** O agente local: versão e o pacote da Release (vazio antes da primeira versão publicada). */
+  app: { versao: string; agente: { url: string; sha256: string }; porta: number }
   conta: { googleClientIdWeb: string }
   /** Versão 3 ou mais nova do CLI no npm; vazio quando ainda não está publicada. */
   npm: { versao: string }
@@ -36,8 +36,13 @@ const obj = (x: unknown): Bruto => (x && typeof x === 'object' && !Array.isArray
 const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '')
 const https = (x: unknown) => (/^https:\/\/\S+$/.test(txt(x)) ? txt(x) : '')
 const link = (x: unknown): Link => ({ nome: txt(obj(x).nome), url: https(obj(x).url) })
-/** Página do app na Microsoft Store a partir do ID do produto (12 letras e números). */
-const urlLoja = (id: unknown) => (/^[0-9A-Z]{12}$/.test(txt(id).toUpperCase()) ? `https://apps.microsoft.com/detail/${txt(id).toUpperCase()}` : '')
+/** Pacote do agente: só das Releases deste repositório, com o sha256. */
+function pacoteAgente(x: unknown) {
+  const url = txt(obj(x).url)
+  const sha256 = txt(obj(x).sha256).toLowerCase()
+  const ok = /^https:\/\/github\.com\/HerbertJulio\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256)
+  return ok ? { url, sha256 } : { url: '', sha256: '' }
+}
 
 export function montarConfigPublica(config: unknown, npm: unknown = {}): ConfigPublica {
   const c = obj(config)
@@ -47,7 +52,6 @@ export function montarConfigPublica(config: unknown, npm: unknown = {}): ConfigP
   const afil = obj(c.afiliados)
   const pro = obj(c.pro)
   const app = obj(c.app)
-  const dl = obj(app.downloads)
   return {
     marca: { nome: txt(marca.nome) || 'Specialist Agent', slogan: txt(marca.slogan), sloganEn: txt(obj(c.en).slogan), url: txt(marca.url).replace(/\/$/, ''), prefixoCodigo: txt(marca.prefixoCodigo) || 'SA' },
     apoio: {
@@ -64,7 +68,7 @@ export function montarConfigPublica(config: unknown, npm: unknown = {}): ConfigP
     pro: { nome: txt(pro.nome), proUrl: https(pro.proUrl), proPreco: txt(pro.proPreco) },
     comunidade: { repositorio: normalizarRepo(obj(c.comunidade).repositorio) },
     analytics: { nome: txt(c.analytics), token: txt(c.analyticsToken) },
-    app: { downloads: { win: https(dl.win), mac: https(dl.mac), macIntel: https(dl.macIntel), linux: https(dl.linux), loja: urlLoja(obj(app.loja).windows) }, porta: Number(app.porta) || 47821 },
+    app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: pacoteAgente(app.agente), porta: Number(app.porta) || 47821 },
     conta: { googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb) },
     npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
   }

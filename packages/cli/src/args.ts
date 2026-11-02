@@ -6,10 +6,11 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'app' | 'catalogo' | 'combos' | 'instalar' | 'pc' | 'pro' | 'mcp' | 'ajuda' | 'versao'
+export type Command = 'app' | 'agente' | 'catalogo' | 'combos' | 'instalar' | 'pc' | 'pro' | 'mcp' | 'ajuda' | 'versao'
 
 export const COMMANDS: Record<string, Command> = {
   app: 'app', gerenciador: 'app', manager: 'app', abrir: 'app', open: 'app',
+  agente: 'agente', agent: 'agente',
   catalogo: 'catalogo', 'catálogo': 'catalogo', catalog: 'catalogo',
   combos: 'combos', combo: 'combos', packs: 'combos', pacotes: 'combos',
   instalar: 'instalar', install: 'instalar',
@@ -21,7 +22,8 @@ export const COMMANDS: Record<string, Command> = {
 }
 
 export type Flag =
-  | 'todos' | 'atualizar' | 'sim' | 'simular' | 'ajuda' | 'versao' | 'baixar'
+  | 'todos' | 'atualizar' | 'sim' | 'simular' | 'ajuda' | 'versao'
+  | 'fundo' | 'tudo' | 'semInicio' | 'semJanela' | 'semAtalho'
   | 'tipo' | 'categoria' | 'onde' | 'gpu' | 'vram' | 'ram' | 'sistema'
 
 const FLAGS: Record<Flag, string[]> = {
@@ -31,7 +33,11 @@ const FLAGS: Record<Flag, string[]> = {
   simular: ['simular', 'dry-run'],
   ajuda: ['ajuda', 'help', 'h'],
   versao: ['versao', 'versão', 'version', 'v'],
-  baixar: ['baixar', 'download'],
+  fundo: ['fundo', 'background'],
+  tudo: ['tudo', 'all-data'],
+  semInicio: ['sem-inicio', 'sem-início', 'no-autostart'],
+  semJanela: ['sem-janela', 'no-window'],
+  semAtalho: ['sem-atalho', 'no-desktop'],
   tipo: ['tipo', 'type'],
   categoria: ['categoria', 'category'],
   onde: ['onde', 'where'],
@@ -47,7 +53,8 @@ const LOOKUP: Record<string, Flag> = Object.fromEntries(
 
 /** Opções que cada comando aceita (ajuda e versão valem para todos). */
 export const ALLOWED: Record<Command, Flag[]> = {
-  app: ['baixar'],
+  app: ['semJanela'],
+  agente: ['fundo', 'tudo', 'semInicio', 'semAtalho'],
   catalogo: ['todos', 'atualizar', 'tipo', 'categoria', 'onde', 'sistema'],
   combos: ['atualizar'],
   instalar: ['sim', 'simular', 'atualizar', 'gpu', 'vram', 'ram', 'sistema'],

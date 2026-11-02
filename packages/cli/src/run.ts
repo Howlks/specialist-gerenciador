@@ -2,7 +2,8 @@
 import { CatalogError, indexCatalog } from '@specialist-agent/core/catalog'
 import type { Catalog } from '@specialist-agent/core/types'
 import { COMMANDS, UsageError, checkFlags, parseArgs, type Command, type Flags } from './args.ts'
-import { cmdApp } from './commands/app.ts'
+import { cmdAbrir } from './commands/abrir.ts'
+import { cmdAgente } from './commands/agente.ts'
 import { cmdCatalogo } from './commands/catalogo.ts'
 import { cmdCombos } from './commands/combos.ts'
 import { cmdInstalar } from './commands/instalar.ts'
@@ -21,14 +22,14 @@ function catalogOrNull(): Catalog | null {
   }
 }
 
-/** Sem comando: no terminal de verdade, oferece abrir o app; senão, mostra a ajuda. */
+/** Sem comando: no terminal de verdade, oferece abrir o gerenciador; senão, mostra a ajuda. */
 async function semComando(flags: Flags, version: string): Promise<number> {
   if (flags.versao && !flags.ajuda) {
     say(`${BRAND} ${version}`)
     return 0
   }
   printHelp(null, { version })
-  if (!flags.ajuda && isInteractive() && isYes(await ask(`  Baixar e abrir o app gerenciador agora? [s/N] `))) return cmdApp({})
+  if (!flags.ajuda && isInteractive() && isYes(await ask(`  Abrir o gerenciador agora? [s/N] `))) return cmdAbrir([], {})
   return 0
 }
 
@@ -51,7 +52,9 @@ async function executar(command: Command, rest: string[], flags: Flags, version:
       say(`${BRAND} ${version}`)
       return 0
     case 'app':
-      return cmdApp(flags)
+      return cmdAbrir(rest, flags)
+    case 'agente':
+      return cmdAgente(rest, flags)
     case 'catalogo':
       return cmdCatalogo(rest, flags)
     case 'combos':

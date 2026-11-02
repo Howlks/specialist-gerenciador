@@ -19,6 +19,20 @@ export const CACHE_PATH = join(USER_DIR, 'catalog.json')
 /** Pasta onde os programas ficam: ~/SpecialistAgent. */
 export const defaultBase = (home: string = homedir()) => join(home, BASE_DIR_NAME)
 
+/** Pasta dist do pacote em uso: as threads, o catálogo, os ícones e a janela do gerenciador. */
+export const DIST = HERE
+
+/** Versão do pacote (x.y.z), a mesma do agente. */
+export function versaoPacote(): string {
+  try {
+    const v = (JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8')) as { version?: string }).version
+    if (v && /^\d+\.\d+\.\d+/.test(v)) return v
+  } catch {
+    // código do repositório: versão de desenvolvimento
+  }
+  return '0.0.0'
+}
+
 export function readVersion(): string {
   const file = join(HERE, '..', 'package.json')
   try {

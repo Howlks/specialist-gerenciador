@@ -50,7 +50,8 @@ ${avisos}
 <ul>
 <li>The website and the scripts show every command before running it.</li>
 <li>The app shows the plan and only installs after you confirm.</li>
-<li>The website only talks to the app through the local address 127.0.0.1, and the app only accepts requests from the official website.</li>
+<li>The local agent only listens on 127.0.0.1 and only accepts its own window, with a secret code created at install time. The website never talks to your computer.</li>
+<li>The install command and the agent's updates download from the GitHub Releases and check the sha256 published on the website. Nothing needs administrator rights.</li>
 <li>The app and the installer have no telemetry: they don't measure your usage or send reports.</li>
 <li>The code of the website, the installer and the app is open source under the MIT license.${codigo}</li>
 </ul>
@@ -102,7 +103,8 @@ ${avisos}
 <ul>
 <li>O site e os scripts mostram cada comando antes de rodar.</li>
 <li>O app mostra o plano e só instala depois que você confirma.</li>
-<li>O site só conversa com o app pelo endereço local 127.0.0.1, e o app só aceita pedidos do site oficial.</li>
+<li>O agente local só escuta em 127.0.0.1 e só aceita a própria janela, com um código secreto criado na instalação. O site não conversa com o seu computador.</li>
+<li>O comando de instalação e as atualizações do agente baixam das Releases do GitHub e conferem o sha256 publicado no site. Nada pede administrador.</li>
 <li>O app e o instalador não têm telemetria: não medem o seu uso nem enviam relatórios.</li>
 <li>O código do site, do instalador e do app é aberto, com licença MIT.${codigo}</li>
 </ul>

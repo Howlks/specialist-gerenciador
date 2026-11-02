@@ -1,14 +1,16 @@
-// Feed lido pelo app para o computador (catalog/app.json, publicado no site em /app.json): versão e downloads do app, patrocínios ativos,
+// Feed lido pelo agente local (catalog/app.json, publicado no site em /app.json): a versão e o pacote do agente, patrocínios ativos,
 // afiliados, Pro e apoio. Só leva dados públicos, campo por campo: nunca o responsável,
 // e-mail pessoal, CNPJ ou a chave Pix (o app só precisa saber se existe Pix).
 
 const texto = (v) => (typeof v === "string" ? v : "");
 
-// ID do produto na Microsoft Store (12 letras e números, como 9NBLGGH4R315); vazio quando o app ainda não está lá.
-export const lojaWindows = (loja) => {
-  const id = texto(loja && loja.windows).trim().toUpperCase();
-  return /^[0-9A-Z]{12}$/.test(id) ? id : "";
-};
+// Pacote do agente: só das Releases deste repositório, com o sha256 que o agente e os instaladores conferem.
+export function pacoteAgente(agente) {
+  const url = texto(agente && agente.url);
+  const sha256 = texto(agente && agente.sha256).toLowerCase();
+  const ok = /^https:\/\/github\.com\/HerbertJulio\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256);
+  return ok ? { url, sha256 } : { url: "", sha256: "" };
+}
 
 // Mesma regra do site: precisa de nome e link, e sai do ar depois da data "ate".
 export function patrociniosAtivos(lista, hoje) {
@@ -18,7 +20,6 @@ export function patrociniosAtivos(lista, hoje) {
 export function montarFeedApp({ config, agora = new Date() }) {
   const hoje = agora.toISOString().slice(0, 10);
   const app = config.app || {};
-  const downloads = app.downloads || {};
   const afiliados = config.afiliados || {};
   const pro = config.pro || {};
   const apoio = config.apoio || {};
@@ -27,8 +28,7 @@ export function montarFeedApp({ config, agora = new Date() }) {
     geradoEm: agora.toISOString(),
     app: {
       versao: texto(app.versao),
-      downloads: { win: texto(downloads.win), mac: texto(downloads.mac), macIntel: texto(downloads.macIntel), linux: texto(downloads.linux) },
-      loja: { windows: lojaWindows(app.loja) },
+      agente: pacoteAgente(app.agente),
     },
     patrocinios: patrociniosAtivos(config.patrocinios, hoje).map((p) => ({
       nome: String(p.nome),

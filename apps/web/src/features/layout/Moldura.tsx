@@ -5,8 +5,7 @@ import type { ConfigPublica } from '@/lib/config'
 import { ConfigProvider } from '@/lib/config-contexto'
 import { IdiomaProvider } from '@/lib/i18n/IdiomaProvider'
 import { ToastProvider } from '@/components/Toast'
-import { DialogoApp } from '../app-ponte/DialogoApp'
-import { PonteProvider } from '../app-ponte/PonteProvider'
+import { DialogoApp } from '../app/DialogoApp'
 import { DialogoApoio } from '../apoio/DialogoApoio'
 import { ContaProvider } from '../conta/ContaProvider'
 import { GavetaItem } from '../gaveta/GavetaItem'
@@ -32,25 +31,23 @@ export function Moldura({ config, agoraInicial, children }: Props) {
       <IdiomaProvider agoraInicial={agoraInicial}>
         <ToastProvider>
           <JanelasProvider>
-            <PonteProvider>
-              <ContaProvider>
-                <GavetaProvider>
-                  <EfeitosDeUrl />
-                  <AvisoTopo />
-                  <Cabecalho />
-                  <main className="gutter principal">
-                    <div className="wrap">{children}</div>
-                  </main>
-                  <Rodape />
-                  <Regua />
-                  <GavetaItem />
-                  <DialogoPC />
-                  <DialogoApoio />
-                  <DialogoTermo />
-                  <DialogoApp />
-                </GavetaProvider>
-              </ContaProvider>
-            </PonteProvider>
+            <ContaProvider>
+              <GavetaProvider>
+                <EfeitosDeUrl />
+                <AvisoTopo />
+                <Cabecalho />
+                <main className="gutter principal">
+                  <div className="wrap">{children}</div>
+                </main>
+                <Rodape />
+                <Regua />
+                <GavetaItem />
+                <DialogoPC />
+                <DialogoApoio />
+                <DialogoTermo />
+                <DialogoApp />
+              </GavetaProvider>
+            </ContaProvider>
           </JanelasProvider>
         </ToastProvider>
       </IdiomaProvider>

@@ -1,13 +1,13 @@
-// Login com Google no app do computador (processo principal do Electron).
+// Login com Google no gerenciador do computador (o agente local, em Node).
 // Fluxo para apps instalados: abre o navegador padrão, o Google volta para http://127.0.0.1:<porta>
-// com um código, e o app troca o código por tokens usando PKCE. O refresh token fica no cofre do app
-// (cifrado pelo sistema com o safeStorage do Electron), então o login dura até a pessoa sair.
+// com um código, e o agente troca o código por tokens usando PKCE. O refresh token fica no cofre do agente
+// (um arquivo que só o usuário lê), então o login dura até a pessoa sair.
 import { createServer, type Server } from 'node:http'
 import { createHash, randomBytes } from 'node:crypto'
 import { ESCOPOS, ErroConta, URLS, buscarUsuario, pedir, revogar, temEscopoDrive, type Usuario } from './google.ts'
 import type { Idioma } from './perfil.ts'
 
-/** Guarda um texto de forma segura. O app cifra com safeStorage antes de gravar no disco. */
+/** Guarda um texto de forma segura. O agente grava num arquivo que só o usuário lê (permissão 600). */
 export interface Cofre {
   ler(): Promise<string | null>
   gravar(valor: string | null): Promise<void>

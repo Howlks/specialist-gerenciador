@@ -9,9 +9,8 @@ import { Aviso } from '@/components/Aviso'
 import { Botao, classesBotao } from '@/components/Botao'
 import { Icone } from '@/components/Icone'
 import { Tag, TagTema } from '@/components/Tag'
-import { LinksApp } from '../app-ponte/LinksApp'
-import { usePonte } from '../app-ponte/PonteProvider'
-import { useTemApp } from '../app-ponte/useTemApp'
+import { LinksApp } from '../app/LinksApp'
+import { useTemApp } from '../app/useTemApp'
 import { useGaveta } from '../gaveta/GavetaProvider'
 import { useInstalados } from '../instalados/useInstalados'
 import { LinhaVeredito } from '../meu-pc/LinhaVeredito'
@@ -39,7 +38,6 @@ export function CartaoPack({ pack }: { pack: Pack }) {
   const { setup } = useEstado()
   const instalado = useInstalados()
   const vered = useVeredito()
-  const ponte = usePonte()
   const temApp = useTemApp()
   const { abrirItem } = useGaveta()
   const { adicionar } = useAcoesSetup()
@@ -91,7 +89,7 @@ export function CartaoPack({ pack }: { pack: Pack }) {
           />
         </Aviso>
       )}
-      {(nInst > 0 || ponte.on) && <Progresso n={nInst} total={itens.length} />}
+      {nInst > 0 && <Progresso n={nInst} total={itens.length} />}
       <div className={s.acoes}>
         {!faltam.length ? (
           <span className={classesBotao('feito', 'sm')}>
@@ -103,13 +101,8 @@ export function CartaoPack({ pack }: { pack: Pack }) {
             {nInst ? T.tn('pk.addMiss', faltam.length) : T.t('pk.plug')}
           </Botao>
         )}
-        {ponte.on && faltam.length > 0 && (
-          <Botao tamanho="sm" icone="app" onClick={() => void ponte.enviar(fazer)}>
-            {T.t('app.installWith')}
-          </Botao>
-        )}
       </div>
-      {faltam.length > 0 && temApp && !ponte.on && <LinksApp ids={fazer} />}
+      {faltam.length > 0 && temApp && <LinksApp ids={fazer} />}
     </article>
   )
 }

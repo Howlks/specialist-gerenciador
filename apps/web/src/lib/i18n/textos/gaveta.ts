@@ -40,7 +40,6 @@ export const gaveta = {
   "have.yes": ["Marcado como instalado", "Marked as installed"],
   "have.note": ["Marque para o instalador pular. Fica salvo só neste navegador.", "Mark it so the installer skips it. Saved only in this browser."],
   "have.btn": ["Já tenho", "I have it"],
-  "have.fromApp": ["Informado pelo app Specialist Agent", "Reported by the Specialist Agent app"],
   "afil.h": ["Sem a máquina ideal?", "Don't have the ideal machine?"],
   "afil.p": ["Dá para rodar numa placa de vídeo alugada por hora ou trocar a peça que falta.", "You can run it on a cloud graphics card rented by the hour."],
   "afil.cloud": ["Rodar na nuvem", "Run in the cloud"],

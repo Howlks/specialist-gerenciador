@@ -1,7 +1,7 @@
 // Conector MCP do Specialist Agent: o próprio Claude (ou outro agente) busca no catálogo, vê packs,
-// confere o PC e monta o plano. Instalar mesmo só com a confirmação da pessoa: o conector abre o app
-// com o pedido (specialist-agent://) ou devolve os comandos para ela rodar.
-import { spawn } from 'node:child_process'
+// confere o PC e monta o plano. Instalar mesmo só com a confirmação da pessoa: o conector manda o pedido
+// para o agente local, que abre o gerenciador com o plano, ou devolve os comandos para ela rodar.
+import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { byStars, indexCatalog, matchesSearch } from '@specialist-agent/core/catalog'
@@ -9,6 +9,9 @@ import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { buildPlan } from '@specialist-agent/core/plan'
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
+import { pedirAoAgente } from '../agente/abrir.ts'
+import { caminhos } from '../agente/caminhos.ts'
+import { esperarNoAr, ligarEmSegundoPlano, portaDoAgente } from '../agente/processo.ts'
 import { defaultBase } from '../context.ts'
 import { stepText } from '../install/print.ts'
 
@@ -84,7 +87,7 @@ export const TOOLS = [
   },
   {
     name: 'open_in_app',
-    description: 'Send items or packs to the Specialist Agent desktop app, which shows the plan and asks the user to confirm before installing anything. Use only after the user agreed to install.',
+    description: 'Send items or packs to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after the user agreed to install.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
 ]
@@ -105,15 +108,13 @@ export function expandIds(ids: readonly unknown[] | undefined, index: CatalogInd
   return { ids: [...new Set(out)], unknown }
 }
 
-function openDeepLink(url: string, os: OS): boolean {
-  try {
-    const p = os === 'win' ? spawn('cmd', ['/d', '/c', 'start', '""', url], { detached: true, stdio: 'ignore', windowsHide: true }) : spawn(os === 'mac' ? 'open' : 'xdg-open', [url], { detached: true, stdio: 'ignore' })
-    p.on('error', () => undefined)
-    p.unref()
-    return true
-  } catch {
-    return false
-  }
+/** Manda o pedido para o agente local (liga o agente instalado se estiver desligado). Ele abre o gerenciador com o plano. */
+async function pedirAoGerenciador(ids: string[], os: OS): Promise<boolean> {
+  const c = caminhos(os)
+  if (await pedirAoAgente(c, ids)) return true
+  if (!existsSync(c.carregador)) return false
+  ligarEmSegundoPlano(c.carregador, process.env, c.home)
+  return !!(await esperarNoAr(portaDoAgente(c.estado))) && pedirAoAgente(c, ids)
 }
 
 export interface ToolOptions {
@@ -121,14 +122,16 @@ export interface ToolOptions {
   os?: OS
   lang?: Lang
   detect?: () => PC
-  open?: (url: string, os: OS) => boolean
+  /** Entrega o pedido ao gerenciador (no teste, uma função falsa). */
+  pedir?: (ids: string[], os: OS) => Promise<boolean>
 }
 
 type Args = Record<string, unknown>
-export type Tools = Record<string, (args: Args) => Record<string, unknown>>
+type Saida = Record<string, unknown>
+export type Tools = Record<string, (args: Args) => Saida | Promise<Saida>>
 
 /** Cada ferramenta devolve um objeto; o servidor transforma em texto JSON para o agente. */
-export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), open = openDeepLink }: ToolOptions): Tools {
+export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = pedirAoGerenciador }: ToolOptions): Tools {
   const index = indexCatalog(catalog)
   let pc: PC | null = null
   const getPC = () => (pc = pc || detect())
@@ -180,15 +183,21 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
         unknown,
         prerequisites: plan.prereqs.map((p) => ({ id: p.id, found: p.found })),
         items: plan.items.map((it) => ({ id: it.m.id, status: it.status, reason: it.reason || null, comesWith: it.why ? it.why.id : null, steps: it.steps.map(stepText) })),
-        howToInstall: `Open the Specialist Agent app with open_in_app, or run in a terminal: npx specialist-agent instalar ${list.join(' ')}`,
+        howToInstall: `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent instalar ${list.join(' ')}`,
       }
     },
-    open_in_app({ ids }) {
+    async open_in_app({ ids }) {
       const { ids: list, unknown } = expandIds(ids as unknown[] | undefined, index)
       if (!list.length) return { error: 'No known ids.', unknown }
-      const url = `specialist-agent://install?ids=${list.join(',')}`
-      const opened = open(url, os)
-      return { opened, link: url, unknown, message: opened ? 'The app will show the plan. The user confirms there before anything is installed.' : 'Could not open the app. Ask the user to install the Specialist Agent app or to click the link.' }
+      const sent = await pedir(list, os)
+      return {
+        sent,
+        ids: list,
+        unknown,
+        message: sent
+          ? 'The Specialist Agent manager is showing the plan. The user confirms there before anything is installed.'
+          : `The Specialist Agent manager is not installed on this computer. Ask the user to install it from https://specialistagent.com.br (one command), or to run: npx specialist-agent abrir ${list.join(' ')}`,
+      }
     },
   }
 }

@@ -47,7 +47,7 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
   const script = lista.length ? (os === 'win' ? genWin(lista, ctx) : genMac(lista, ctx)) : ''
   const baixar = async () => {
     if (!termo) return avisar(T.t('dl.termoFirst'))
-    if (!lista.length) return avisar(T.t('app.nothingToInstall'))
+    if (!lista.length) return avisar(T.t('dl.nothing'))
     setBaixando(true)
     try {
       const fn = nomesArquivos(T)

@@ -44,16 +44,18 @@ describe('Meu setup', () => {
 })
 
 describe('sem "em breve": o que aparece depende do config', () => {
-  const comApp = montarConfigPublica({ app: { downloads: { win: 'https://github.com/x/releases/download/a/app.exe' } } })
-  it('sem instalador publicado: nada de botão de download, faixa do app ou "em breve"', () => {
+  const comAgente = montarConfigPublica({ marca: { url: 'https://specialistagent.com.br' }, app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+  it('sem o agente publicado: nada de comando de instalação, faixa do gerenciador ou "em breve"', () => {
     const { container } = render(<Provedores><CartaoInstalar /><FaixaApp /><Terminal /></Provedores>)
-    expect(container.textContent).not.toMatch(/em breve|coming soon|Baixar o app/i)
+    expect(container.textContent).not.toMatch(/em breve|coming soon|Instalar o Specialist Agent|instalar\.ps1/i)
     expect(screen.getByRole('link', { name: 'Ir para Meu setup' })).toBeTruthy()
     expect(container.textContent).not.toContain('npx specialist-agent')
   })
-  it('com instalador publicado: o botão aparece', () => {
-    render(<Provedores config={comApp}><CartaoInstalar /><FaixaApp /></Provedores>)
-    expect(screen.getAllByText(/Baixar o app/).length).toBeGreaterThan(0)
+  it('com o agente publicado: o comando de instalação e o botão aparecem', () => {
+    const { container } = render(<Provedores config={comAgente}><CartaoInstalar /><FaixaApp /></Provedores>)
+    expect(screen.getAllByText(/Instalar o Specialist Agent/).length).toBeGreaterThan(0)
+    expect(container.textContent).toMatch(/irm https:\/\/specialistagent\.com\.br\/instalar\.ps1 \| iex|curl -fsSL https:\/\/specialistagent\.com\.br\/instalar\.sh \| sh/)
+    expect(screen.getAllByRole('link', { name: /Abrir o gerenciador/ })[0]!.getAttribute('href')).toBe('http://127.0.0.1:47821/')
   })
   it('npx só com a versão 3 no npm; Pro só com o link', () => {
     const { container } = render(<Provedores config={montarConfigPublica({ pro: { proUrl: 'https://pro.example' } }, { versao: '3.0.0' })}><Terminal /></Provedores>)

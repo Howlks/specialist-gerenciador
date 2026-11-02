@@ -7,9 +7,8 @@ import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Botao } from '@/components/Botao'
 import { BotaoFechar } from '@/components/BotaoFechar'
 import { Gaveta } from '@/components/Gaveta'
-import { useTemApp } from '../app-ponte/useTemApp'
-import { usePonte } from '../app-ponte/PonteProvider'
-import { LinksApp } from '../app-ponte/LinksApp'
+import { useTemApp } from '../app/useTemApp'
+import { LinksApp } from '../app/LinksApp'
 import { Cabos } from '../catalogo/Cabos'
 import { TagsItem } from '../catalogo/CartaoItem'
 import { MarcasItem } from '../instalados/MarcasItem'
@@ -32,7 +31,6 @@ function Conteudo({ item, fechar }: { item: Item; fechar: () => void }) {
   const { setup } = useEstado()
   const { abrir } = useJanelas()
   const { alternar } = useAcoesSetup()
-  const ponte = usePonte()
   const temApp = useTemApp()
   const v = useVeredito()(item)
   const ligado = setup.includes(item.id)
@@ -75,16 +73,11 @@ function Conteudo({ item, fechar }: { item: Item; fechar: () => void }) {
         <Botao variante="pri" icone={ligado ? 'check' : 'plug'} onClick={() => alternar(item.id)}>
           {T.t(ligado ? 'dr.plugged' : 'dr.plug')}
         </Botao>
-        {ponte.on && !ponte.itens[item.id] && (
-          <Botao icone="app" onClick={() => void ponte.enviar([item.id])}>
-            {T.t('app.installWith')}
-          </Botao>
-        )}
         <Botao icone="ext" href={`https://github.com/${item.repo}`} externo>
           {T.t('dr.github')}
         </Botao>
       </div>
-      {temApp && !ponte.on && <LinksApp ids={[item.id]} pergunta />}
+      {temApp && <LinksApp ids={[item.id]} pergunta />}
       <JaTenho item={item} />
       <SecaoSeguranca item={item} />
       <Confianca item={item} />
