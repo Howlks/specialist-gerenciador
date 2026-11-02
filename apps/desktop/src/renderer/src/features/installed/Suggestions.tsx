@@ -6,7 +6,7 @@ import { ItemCard } from '../../components/ItemCard'
 import { useJudge } from '../../hooks/useVerdict'
 import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
-import { suggestions } from './suggestions'
+import { suggestions } from './suggestion-rules'
 import s from './Installed.module.css'
 
 /** "Combina com o que você tem": completar packs e itens parecidos. */
