@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dados": "node scripts/dados.mjs",
-    "build": "node scripts/dados.mjs && npm run build -w @specialist-agent/web",
+    "build": "node scripts/dados.mjs && npm run build -w @specialist-agent/web && node scripts/manutencao.mjs",
     "dev": "node scripts/dados.mjs && npm run dev -w @specialist-agent/web",
     "servir": "node scripts/servir.mjs",
     "publicar": "node scripts/publicar-site.mjs",
