@@ -36,11 +36,11 @@ const obj = (x: unknown): Bruto => (x && typeof x === 'object' && !Array.isArray
 const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '')
 const https = (x: unknown) => (/^https:\/\/\S+$/.test(txt(x)) ? txt(x) : '')
 const link = (x: unknown): Link => ({ nome: txt(obj(x).nome), url: https(obj(x).url) })
-/** Pacote do agente: só das Releases deste repositório, com o sha256. */
+/** Pacote do agente: só das Releases deste repositório (dono novo ou antigo, na transição), com o sha256. */
 function pacoteAgente(x: unknown) {
   const url = txt(obj(x).url)
   const sha256 = txt(obj(x).sha256).toLowerCase()
-  const ok = /^https:\/\/github\.com\/HerbertJulio\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256)
+  const ok = /^https:\/\/github\.com\/(?:Howlks|HerbertJulio)\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256)
   return ok ? { url, sha256 } : { url: '', sha256: '' }
 }
 

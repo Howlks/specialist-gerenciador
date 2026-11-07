@@ -115,7 +115,8 @@ jobs:
           PACOTE="release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz"
           test -f "$PACOTE"
           (cd release && sha256sum "specialist-agent-${{ needs.versao.outputs.versao }}.tgz" > SHA256SUMS.txt)
-          node scripts/ligar-agente.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE" "${GITHUB_REPOSITORY}"
+          # Sem o dono: o script usa o endereço da transição (HerbertJulio, que o GitHub redireciona). Veja docs/PUBLICAR.md.
+          node scripts/ligar-agente.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE"
           git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json
           git commit -m "chore(release): ${{ needs.versao.outputs.tag }}"
           git tag "${{ needs.versao.outputs.tag }}"

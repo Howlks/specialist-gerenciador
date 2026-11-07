@@ -40,6 +40,12 @@ describe('build dos dados', () => {
     expect(dados.app.cursos).toBe(false)
     expect(dados.app.app.agente).toEqual(config.app.agente)
     expect(montarFeedApp({ config: { app: { versao: '9.9.9', agente: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } } }).app.agente).toEqual({ url: '', sha256: '' })
+    // Transição de dono: o endereço antigo (HerbertJulio, que o GitHub redireciona) e o novo (Howlks) valem.
+    for (const dono of ['HerbertJulio', 'Howlks']) {
+      const agente = { url: `https://github.com/${dono}/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz`, sha256: 'b'.repeat(64) }
+      expect(montarFeedApp({ config: { app: { versao: '3.3.0', agente } } }).app.agente).toEqual(agente)
+      expect(montarConfigPublica({ app: { versao: '3.3.0', agente } }).app.agente).toEqual(agente)
+    }
     const falso = montarFeedApp({ agora: new Date('2026-11-01T12:00:00Z'), config: configSecreta })
     const texto = JSON.stringify(falso)
     expect(falso.patrocinios.map((p: { nome: string }) => p.nome)).toEqual(['Ativo', 'Sem data'])

@@ -22,6 +22,22 @@ Commits só de `docs`, `ci`, `chore`, `test`, `style` ou `build` não lançam ve
 
 Não precisa de loja, conta de desenvolvedor da Microsoft ou da Apple, nem certificado: o gerenciador é instalado por um comando, na pasta do usuário, e o pacote é conferido pelo sha256 (veja [APP.md](APP.md)).
 
+## Mudança de dono (transição)
+
+Em 07/11/2026 o repositório passou de `HerbertJulio/specialist-agent` para `Howlks/specialist-agent`. O GitHub redireciona o endereço antigo (código, páginas e downloads das Releases) enquanto ninguém criar de novo um repositório com o nome antigo. **Nunca crie `HerbertJulio/specialist-agent`:** o redirecionamento acaba e os agentes antigos param de se atualizar.
+
+Os agentes 3.2.0 só aceitam pacotes de `github.com/HerbertJulio/specialist-agent/releases/...`. Para eles se atualizarem sozinhos, a troca acontece em dois passos:
+
+1. **Versão de transição** (a primeira depois da 3.2.0). O agente, o site, os instaladores e o feed `/app.json` aceitam os dois donos. O endereço gravado no `data/config.json` continua o antigo (`REPO_DO_PACOTE` em `scripts/ligar-agente.mjs`), e o GitHub leva o download para a Release nova. Os agentes 3.2.0 baixam essa versão e, a partir dela, aceitam os dois donos.
+2. **Endereço novo.** Quando as condições abaixo forem cumpridas, troque `REPO_DO_PACOTE` para `Howlks/specialist-agent`. A versão seguinte já sai com o endereço novo.
+
+Quando dá para largar o endereço antigo (todas as condições):
+
+- a versão de transição está no ar há pelo menos 30 dias **com o site publicado** (o agente lê o `/app.json` do site a cada 6 horas; com o site em manutenção ou o Pages desligado, ninguém se atualiza);
+- os downloads do pacote da versão de transição pararam de crescer por atualização automática (`gh release view <tag> --json assets` mostra o `downloadCount`).
+
+Quem continuar na 3.2.0 depois disso não se atualiza mais sozinho. Basta rodar de novo o comando de instalação do site: os instaladores aceitam os dois donos. Os testes que conferem o endereço antigo (`apps/gerenciador/tests/agente/agente.test.ts` e `apps/web/test/dados.test.ts`) continuam valendo, porque o código segue aceitando os dois; tirar o dono antigo do código é uma decisão à parte, para bem depois.
+
 ## Publicar o site à mão
 
 ```bash
