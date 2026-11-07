@@ -21,7 +21,7 @@
     "node": ">=20"
   },
   "author": "Herbert Vicente Cotta Julio <hello@howlks.com> (https://howlks.com)",
-  "license": "MIT",
+  "license": "MIT AND CC-BY-4.0",
   "homepage": "https://specialistagent.com.br",
   "repository": {
     "type": "git",

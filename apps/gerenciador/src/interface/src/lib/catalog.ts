@@ -12,6 +12,15 @@ export const kindColor = (k: string) => KIND_COLOR[k] || '#878d94'
 /** Uso avançado (item ou pack): o aviso de risco aparece antes de instalar. */
 export const isAdvanced = (x: { avancado?: unknown } | null | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
 
+/** Packs de uso avançado que valem para o item: os marcados que o têm, quando ele não está em nenhum pack comum. */
+export function advancedPacksOf(id: string, packs: readonly Pack[]): Pack[] {
+  const com = packs.filter((p) => p.mods.includes(id))
+  return com.length && com.every(isAdvanced) ? com : []
+}
+
+/** Item de uso avançado, pela marca dele ou por só existir em packs de uso avançado. */
+export const isAdvancedItem = (m: CatalogItem | null | undefined, packs: readonly Pack[]): boolean => !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)
+
 export function catalogText(cat: Catalog | null, lang: Lang) {
   const en = lang === 'en'
   const tx = (m: CatalogItem | null | undefined, f: TextField): string => (m ? (en && m.en?.[f]) || m[f] || '' : '')

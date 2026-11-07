@@ -108,6 +108,8 @@ Projetos que podem causar dano quando usados sem cuidado ou sem permissão ficam
 | `risco` | Obrigatório com `avancado`. De 20 a 500 letras, para quem não é técnico: o que pode dar errado e a regra de uso. Inglês em `en.risco`. |
 | `rede` | Só itens, e só quando o programa escuta na rede por padrão: o que fica exposto e o passo para restringir (por exemplo, trocar para `127.0.0.1`). Inglês em `en.rede`. |
 
+Item que só existe em packs de uso avançado (como a Ghidra, que só está nos packs `reversa-*`) herda o aviso do pack, mesmo instalado sozinho, por um código SA- ou pelo "completar pack". Item que também está num pack comum (como o Chrome DevTools) não herda.
+
 Onde o aviso aparece:
 
 - **Site:** selo "Uso avançado" no cartão, aviso completo na ficha do item, aviso no cartão do pack (inclusive em pack comum que tem um item marcado) e no painel de instalação do Meu setup.

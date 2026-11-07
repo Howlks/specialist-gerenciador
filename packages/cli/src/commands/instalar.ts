@@ -1,7 +1,7 @@
 // specialist-agent instalar <alvos> [--simular] [--sim] [--sistema win|mac|linux]
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { advancedItems, indexCatalog, isAdvanced } from '@specialist-agent/core/catalog'
+import { advancedItems, advancedPacksFor, indexCatalog, isAdvanced } from '@specialist-agent/core/catalog'
 import { applyOverrides, currentOS, OS_NAMES, parseOS } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
@@ -84,7 +84,10 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
     active.map((it) => it.m.id),
     index.byId,
   )
-  const advPacks = used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack] : []))
+  // Packs de uso avançado: os pedidos pelo nome e os que valem para os itens do plano (código SA-, item solto).
+  const pedidos = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
+  for (const p of advancedPacksFor(active.map((it) => it.m.id), cat.pacotes)) pedidos.add(p.id)
+  const advPacks = cat.pacotes.filter((p) => pedidos.has(p.id))
   const advanced = advItems.length + advPacks.length > 0
   if (active.length) printAdvanced(advItems, advPacks)
   if (!active.length) {

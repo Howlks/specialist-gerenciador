@@ -43,6 +43,12 @@ describe('uso avançado', () => {
     expect(aviso.textContent).toMatch(/127\.0\.0\.1/)
     expect(screen.getAllByRole('note')).toHaveLength(1)
   })
+  it('item que só existe em packs de uso avançado leva o aviso do pack; item também num pack comum não', () => {
+    render(<Provedores><AvisoAvancado item={itemPorId('ghidra')!} /><AvisoAvancado item={itemPorId('chrome-devtools')!} /></Provedores>)
+    const avisos = screen.getAllByRole('note')
+    expect(avisos).toHaveLength(1)
+    expect(avisos[0]!.textContent).toMatch(/Programas do PC por dentro:/)
+  })
   it('pack do tema reversa e pack com item marcado mostram o aviso', () => {
     const { container } = render(<Provedores><CartaoPack pack={packPorId('reversa-pc')!} /><CartaoPack pack={packPorId('games-agentes')!} /><CartaoPack pack={packPorId('canal')!} /></Provedores>)
     expect(container.textContent).toMatch(/Engenharia reversa de programas/)

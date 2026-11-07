@@ -47,6 +47,14 @@ Os comentários de cada pacote ficam guardados como respostas nas Discussions. O
 
 Cada pacote usa o termo fixo `pacote:<id>` (por exemplo `pacote:ollama`). Assim, mudar o endereço da página não perde os comentários.
 
+## Apoio: Pix e GitHub Sponsors
+
+Os dois ficam em `apoio` no `data/config.json`. Vazio, a página `/apoie` mostra "em breve", sem link.
+
+- **Pix:** use uma chave aleatória (nunca CPF nem telefone). O QR Code e o copia e cola são gerados no navegador, sem serviço de fora. Teste com R$ 1 antes de divulgar.
+- **GitHub Sponsors:** `apoio.githubSponsors` é a **única** configuração de dono. Ela liga o botão do site e o link da barra lateral do gerenciador, e define o repositório do Pro no terminal (`<conta>/specialist-agent-pro`), porque o GitHub Sponsors só dá acesso a repositório da conta patrocinada. Depois de preencher, troque o `custom:` do `.github/FUNDING.yml` por `github: [<conta>]`.
+- **Decisão pendente do dono:** patrocinar a conta pessoal (`HerbertJulio`) ou a organização (`Howlks`). Enquanto não decidir, o campo fica vazio e o Pro continua fechado.
+
 ## Curadoria dos packs da comunidade
 
 | Etapa | Rótulo | Quem |

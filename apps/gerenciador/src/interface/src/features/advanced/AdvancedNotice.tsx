@@ -2,21 +2,27 @@
 // Aparece na gaveta do item, no cartão do pack e no plano de instalação, onde é preciso confirmar a leitura.
 import type { CatalogItem, Pack } from '../../../../shared/catalog'
 import { Icon } from '../../components/Icon'
-import { isAdvanced } from '../../lib/catalog'
-import { useI18n } from '../../state/context'
+import { advancedPacksOf, isAdvanced } from '../../lib/catalog'
+import { useI18n, useUi } from '../../state/context'
 import s from './Advanced.module.css'
 
-/** O aviso completo de um item: o risco, a rede (quando ele abre uma porta) e a regra de uso. */
+/** O aviso completo de um item: o risco, a rede (quando ele abre uma porta), o dos packs de uso avançado e a regra. */
 export function AdvancedItemNotice({ item }: { item: CatalogItem }) {
-  const { t, tx } = useI18n()
-  if (!isAdvanced(item)) return null
+  const { t, tx, ptx } = useI18n()
+  const packs = advancedPacksOf(item.id, useUi((st) => st.catalog.pacotes))
+  if (!isAdvanced(item) && !packs.length) return null
   const net = tx(item, 'rede')
   return (
     <div className={s.box} role="note" aria-label={t('adv.h')}>
       <Icon name="alert" />
       <div>
         <b>{t('adv.h')}</b>
-        <p>{tx(item, 'risco')}</p>
+        {isAdvanced(item) && <p>{tx(item, 'risco')}</p>}
+        {packs.map((p) => (
+          <p key={p.id}>
+            <b>{ptx(p, 'name')}:</b> {ptx(p, 'risco')}
+          </p>
+        ))}
         {net && (
           <p>
             <b>{t('adv.net')}</b> {net}

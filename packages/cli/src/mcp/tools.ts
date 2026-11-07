@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { advancedItems, advancedText, byStars, indexCatalog, isAdvanced, matchesSearch } from '@specialist-agent/core/catalog'
+import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, matchesSearch, packHasAdvanced } from '@specialist-agent/core/catalog'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { buildPlan } from '@specialist-agent/core/plan'
@@ -45,7 +45,7 @@ function matchesEnglish(m: CatalogItem, words: string[]): boolean {
   return words.every((w) => hay.includes(w.toLowerCase()))
 }
 
-function itemCard(m: CatalogItem, lang: Lang) {
+function itemCard(m: CatalogItem, lang: Lang, packs: readonly Pack[]) {
   const seg = m.seg as Seg | undefined
   return {
     id: m.id,
@@ -56,7 +56,7 @@ function itemCard(m: CatalogItem, lang: Lang) {
     official: !!m.official,
     security: seg ? seg.revisado?.nivel || seg.nivel || null : null,
     worksIn: m.env,
-    advancedUse: isAdvanced(m),
+    advancedUse: isAdvancedItem(m, packs),
   }
 }
 
@@ -147,19 +147,20 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
         .filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || matchesEnglish(m, words)))
         .sort(byStars)
         .slice(0, Math.min(30, Math.max(1, Number(limit) || 10)))
-      return { total: list.length, items: list.map((m) => itemCard(m, lang)), tip: 'Use get_item for details or install_plan to see the commands.' }
+      return { total: list.length, items: list.map((m) => itemCard(m, lang, catalog.pacotes)), tip: 'Use get_item for details or install_plan to see the commands.' }
     },
     get_item({ id }) {
       const m = index.byId[String(id || '').toLowerCase()]
       if (!m) return { error: `Unknown id "${id}". Use search_catalog first.` }
       const v = verdict(m, getPC(), index.byId)
       return {
-        ...itemCard(m, lang),
+        ...itemCard(m, lang, catalog.pacotes),
         repo: `https://github.com/${m.repo}`,
         whatItDoes: pick(m, 'what', lang),
         howToUse: pick(m, 'run', lang),
         note: pick(m, 'note', lang) || null,
         advancedWarning: advancedWarning(m, lang),
+        advancedPacks: advancedPacksOf(m.id, catalog.pacotes).map((p) => ({ id: p.id, ...advancedWarning(p, lang) })),
         level: m.lvl,
         runsOnThisPC: { verdict: v.k, detail: v.t },
         license: m.gh?.licenca || null,
@@ -170,7 +171,7 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
     },
     list_packs({ theme } = {}) {
       const list = catalog.pacotes.filter((p) => !theme || p.tema === theme)
-      return { themes: catalog.temas || {}, packs: list.map((p) => ({ id: p.id, theme: p.tema || null, name: pick(p, 'name', lang), pitch: pick(p, 'pitch', lang), goal: pick(p, 'goal', lang), items: p.mods, advancedWarning: advancedWarning(p, lang) })) }
+      return { themes: catalog.temas || {}, packs: list.map((p) => ({ id: p.id, theme: p.tema || null, name: pick(p, 'name', lang), pitch: pick(p, 'pitch', lang), goal: pick(p, 'goal', lang), items: p.mods, advancedUse: packHasAdvanced(p, index.byId), advancedWarning: advancedWarning(p, lang), advancedItems: p.mods.filter((id) => isAdvanced(index.byId[id])) })) }
     },
     check_pc() {
       const h = getPC()
@@ -183,8 +184,11 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
       const { ids: list, unknown } = expandIds(ids as unknown[] | undefined, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
       const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join })
-      const packs = (Array.isArray(ids) ? ids : []).map((x) => index.packById[String(x).trim().toLowerCase().replace(/^(pack|combo):/, '')]).filter((p): p is Pack => !!p && isAdvanced(p))
-      const advanced = advancedItems(plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id), index.byId)
+      const ativos = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
+      const pedidos = new Set((Array.isArray(ids) ? ids : []).map((x) => index.packById[String(x).trim().toLowerCase().replace(/^(pack|combo):/, '')]).filter((p): p is Pack => !!p && isAdvanced(p)).map((p) => p.id))
+      for (const p of advancedPacksFor(ativos, catalog.pacotes)) pedidos.add(p.id)
+      const packs = catalog.pacotes.filter((p) => pedidos.has(p.id))
+      const advanced = advancedItems(ativos, index.byId)
       return {
         system: os,
         advancedUse: advanced.length || packs.length

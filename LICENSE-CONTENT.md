@@ -16,7 +16,7 @@ O **código** do Specialist Agent usa a licença MIT (arquivo [LICENSE](LICENSE)
 
 Os números vindos do GitHub em `data/estatisticas.json` e `data/seguranca.json` (estrelas, datas, licenças e resultados da verificação automática) são fatos, gerados por robô; podem ser usados livremente.
 
-Tudo o mais no repositório (`apps/`, `packages/`, `scripts/`, `tests/`, `supabase/`, `.github/`) é código, sob a licença MIT.
+**Tudo o que não está listado acima como conteúdo é MIT**: o código (`apps/`, `packages/`, `scripts/`, `tests/`, `supabase/`, `.github/`), as configurações e os dados de funcionamento (`data/config.json`, `data/comunidade.json`, `data/ignorados.json`, `data/manutencao.json` e os arquivos de configuração da raiz), salvo o que a seção abaixo deixa de fora.
 
 ## Como dar o crédito
 
@@ -31,13 +31,13 @@ Diga também se você mudou alguma coisa.
 - **Nome e logos.** A licença não cobre o nome "Specialist Agent" nem os logos e ícones. Veja [MARCA.md](MARCA.md).
 - **Fontes.** As fontes em `packages/brand/fonts` são de terceiros e usam a SIL Open Font License 1.1 (arquivos `OFL-*.txt` ao lado delas).
 - **Projetos do catálogo.** O catálogo só aponta para projetos de terceiros. Cada projeto pertence aos seus autores e segue a própria licença. Os nomes deles são marcas dos donos.
-- **Bibliotecas em `apps/web/public/vendor`.** JSZip (MIT ou GPLv3) e qrcode-generator (MIT), com as licenças no cabeçalho de cada arquivo.
+- **Bibliotecas de terceiros.** JSZip (MIT ou GPLv3) e qrcode-generator (MIT) em `apps/web/public/vendor`, com as licenças no cabeçalho de cada arquivo; o React empacotado no gerenciador, com a licença MIT em `dist/licencas/TERCEIROS.txt` do pacote do npm.
 
 ---
 
 ## Content license (CC BY 4.0), in English
 
-Specialist Agent's **code** is MIT licensed (see [LICENSE](LICENSE)). Its **content** (the curated catalog in `data/catalogo.json`, `data/seguranca-revisao.json`, `data/cursos.json` and the generated `catalog/`, the documentation in `docs/`, and the Markdown files at the repository root) is licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)**: <https://creativecommons.org/licenses/by/4.0/>.
+Specialist Agent's **code** is MIT licensed (see [LICENSE](LICENSE)); everything not listed as content below, including configuration and operational data such as `data/config.json`, is MIT. Its **content** (the curated catalog in `data/catalogo.json`, `data/seguranca-revisao.json`, `data/cursos.json` and the generated `catalog/`, the documentation in `docs/`, and the Markdown files at the repository root) is licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)**: <https://creativecommons.org/licenses/by/4.0/>.
 
 Attribution: "Specialist Agent catalog and documentation, by Herbert Vicente Cotta Julio (Howlks), CC BY 4.0, https://github.com/Howlks/specialist-agent", and say whether you changed anything.
 

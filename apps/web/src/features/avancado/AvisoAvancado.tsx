@@ -2,23 +2,29 @@
 // Uso avançado: o aviso de risco de itens e packs marcados com "avancado" no catálogo.
 // Aparece na gaveta do item, no cartão do pack e no painel de instalação do Meu setup, sempre antes de instalar.
 import { Fragment } from 'react'
-import { ehAvancado, type Item, type Pack } from '@/lib/catalogo'
+import { ehAvancado, itemAvancado, packsAvancadosDo, type Item, type Pack } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Rico } from '@/lib/i18n/Rico'
 import { Aviso } from '@/components/Aviso'
 import { useGaveta } from '../gaveta/GavetaProvider'
 import s from './AvisoAvancado.module.css'
 
-/** O aviso completo de um item: o risco, a rede (quando ele abre uma porta) e a regra de uso. */
+/** O aviso completo de um item: o risco, a rede (quando ele abre uma porta), o dos packs de uso avançado e a regra. */
 export function AvisoAvancado({ item }: { item: Item }) {
   const T = useT()
-  if (!ehAvancado(item)) return null
+  const packs = packsAvancadosDo(item.id)
+  if (!ehAvancado(item) && !packs.length) return null
   const rede = T.tx(item, 'rede')
   return (
     <Aviso tipo="no">
       <div className={s.corpo} role="note" aria-label={T.t('adv.h')}>
         <b>{T.t('adv.h')}</b>
-        <p>{T.tx(item, 'risco')}</p>
+        {ehAvancado(item) && <p>{T.tx(item, 'risco')}</p>}
+        {packs.map((p) => (
+          <p key={p.id}>
+            <b>{T.tx(p, 'name')}:</b> {T.tx(p, 'risco')}
+          </p>
+        ))}
         {rede && (
           <p>
             <b>{T.t('adv.net')}</b> {rede}
@@ -66,7 +72,7 @@ export function AvisoPackAvancado({ pack, itens }: { pack: Pack; itens: Item[] }
 /** No painel de instalação do Meu setup: a lista dos itens de uso avançado, com o link para o aviso de cada um. */
 export function AvisoSetupAvancado({ itens }: { itens: Item[] }) {
   const T = useT()
-  const marcados = itens.filter(ehAvancado)
+  const marcados = itens.filter(itemAvancado)
   if (!marcados.length) return null
   return (
     <Aviso tipo="no">

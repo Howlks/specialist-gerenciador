@@ -36,7 +36,15 @@ Quando dá para largar o endereço antigo (todas as condições):
 - a versão de transição está no ar há pelo menos 30 dias **com o site publicado** (o agente lê o `/app.json` do site a cada 6 horas; com o site em manutenção ou o Pages desligado, ninguém se atualiza);
 - os downloads do pacote da versão de transição pararam de crescer por atualização automática (`gh release view <tag> --json assets` mostra o `downloadCount`).
 
-Quem continuar na 3.2.0 depois disso não se atualiza mais sozinho. Basta rodar de novo o comando de instalação do site: os instaladores aceitam os dois donos. Os testes que conferem o endereço antigo (`apps/gerenciador/tests/agente/agente.test.ts` e `apps/web/test/dados.test.ts`) continuam valendo, porque o código segue aceitando os dois; tirar o dono antigo do código é uma decisão à parte, para bem depois.
+Quem continuar na 3.2.0 depois disso não se atualiza mais sozinho. Basta rodar de novo o comando de instalação do site: os instaladores aceitam os dois donos.
+
+Quando dá para tirar `HerbertJulio` das regras que aceitam o endereço (`urlDoPacote` em `apps/gerenciador/src/agente/pacote.ts`, `pacoteAgente` em `apps/web/src/lib/config.ts` e em `scripts/feed-app.mjs`, e os dois instaladores), todas as condições:
+
+- o passo 2 já saiu: o `data/config.json` e o `/app.json` publicado apontam para `Howlks/specialist-agent`, e nenhuma versão nova volta a gravar o endereço antigo;
+- passou pelo menos uma versão inteira depois do passo 2 (assim, voltar para a versão anterior não pede o endereço antigo);
+- ninguém vai precisar republicar o `/app.json` apontando para uma Release antiga (a 3.2.0 ou a de transição).
+
+Tire o dono antigo das cinco regras na mesma versão e troque os testes que aceitam `HerbertJulio` (`apps/gerenciador/tests/agente/agente.test.ts` e `apps/web/test/dados.test.ts`) por testes que recusam. Os agentes já instalados continuam aceitando os dois até se atualizarem, o que não atrapalha: o site só manda o endereço novo.
 
 ## Publicar o site à mão
 

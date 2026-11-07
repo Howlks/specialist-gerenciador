@@ -1,7 +1,7 @@
 'use client'
 // Cartão de um item do catálogo: clicar abre a gaveta de detalhes; "Plugar" põe no Meu setup.
 import type { ReactNode } from 'react'
-import { LIMITE_ESTRELAS, ehAvancado, type Item } from '@/lib/catalogo'
+import { LIMITE_ESTRELAS, itemAvancado, type Item } from '@/lib/catalogo'
 import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Icone } from '@/components/Icone'
@@ -23,7 +23,7 @@ export function TagsItem({ item }: { item: Item }) {
       {item.official ? <Tag tipo="oficial">{T.t('tag.official')}</Tag> : null}
       {item.house ? <Tag tipo="casa">{T.t('tag.house')}</Tag> : null}
       {item.gh.estrelas < LIMITE_ESTRELAS && <Tag tipo="novo">{T.t('tag.new')}</Tag>}
-      {ehAvancado(item) && <Tag tipo="avancado">{T.t('adv.tag')}</Tag>}
+      {itemAvancado(item) && <Tag tipo="avancado">{T.t('adv.tag')}</Tag>}
     </>
   )
 }

@@ -43,4 +43,13 @@ export const TEMAS: readonly string[] = Object.keys(CATALOGO.temas).filter((k) =
 /** Uso avançado (item ou pack): o aviso de risco aparece antes de instalar. */
 export const ehAvancado = (x: Pick<Item, 'avancado'> | Pick<Pack, 'avancado'> | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
 
+/** Packs de uso avançado que valem para o item: os marcados que o têm, quando ele não está em nenhum pack comum. */
+export function packsAvancadosDo(id: string): Pack[] {
+  const com = PACKS.filter((p) => p.mods.includes(id))
+  return com.length && com.every(ehAvancado) ? com : []
+}
+
+/** Item de uso avançado, pela marca dele ou por só existir em packs de uso avançado. */
+export const itemAvancado = (m: Item | undefined): boolean => !!m && (ehAvancado(m) || packsAvancadosDo(m.id).length > 0)
+
 export const totalEstrelas = () => ITENS.reduce((n, m) => n + (m.gh.estrelas || 0), 0)

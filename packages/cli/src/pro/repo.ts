@@ -7,7 +7,16 @@ import { c, say, tilde } from '../ui.ts'
 
 /** Página de apoio do site: doações por Pix e GitHub Sponsors. O Pro ainda não abriu. */
 export const APOIE_URL = 'https://specialistagent.com.br/apoie'
-export const DEFAULT_PRO_REPO = 'Howlks/specialist-agent-pro'
+
+declare const __SA_SPONSORS__: string | undefined
+/**
+ * A conta patrocinada no GitHub Sponsors: apoio.githubSponsors do data/config.json, gravada no pacote na hora do build.
+ * É a única configuração de dono: o GitHub Sponsors só dá acesso a repositório da conta patrocinada, então o
+ * repositório do Pro fica nela. Vazio (ainda sem decisão entre a conta pessoal e a organização) = Pro fechado.
+ */
+export const SPONSORS_OWNER = typeof __SA_SPONSORS__ === 'string' ? __SA_SPONSORS__ : ''
+export const proRepoOf = (owner: string) => (owner ? `${owner}/specialist-agent-pro` : '')
+export const DEFAULT_PRO_REPO = proRepoOf(SPONSORS_OWNER)
 export const PRO_DIR = join(homedir(), '.specialist-agent', 'pro')
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 
@@ -15,6 +24,7 @@ type Env = Record<string, string | undefined>
 
 export function proRepo(env: Env = process.env): string {
   const repo = String(env.SPECIALIST_PRO_REPO || DEFAULT_PRO_REPO).trim()
+  if (!repo) throw new Error(`O Specialist Agent Pro ainda não abriu. Para apoiar o projeto: ${APOIE_URL}`)
   if (!REPO_RE.test(repo)) throw new Error('SPECIALIST_PRO_REPO precisa estar no formato dono/repositorio, por exemplo Howlks/specialist-agent-pro.')
   return repo
 }

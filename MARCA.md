@@ -1,6 +1,6 @@
 # Nome e logos
 
-O nome **Specialist Agent**, os logos, o ícone e a identidade visual em `packages/brand/logos`, `apps/gerenciador/build` e `apps/gerenciador/src/interface/public/icones` **não estão licenciados**: nem a licença MIT do código nem a CC BY 4.0 do conteúdo cobrem esses itens. Todos os direitos ficam com Herbert Vicente Cotta Julio (Howlks).
+O nome **Specialist Agent**, os logos, o ícone e a identidade visual em `packages/brand/logos`, `apps/gerenciador/build`, `apps/gerenciador/src/interface/public/icones` e a imagem de compartilhamento `apps/web/public/og.png` **não estão licenciados**: nem a licença MIT do código nem a CC BY 4.0 do conteúdo cobrem esses itens. Todos os direitos ficam com Herbert Vicente Cotta Julio (Howlks).
 
 O que pode, sem pedir:
 

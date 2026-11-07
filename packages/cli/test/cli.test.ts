@@ -11,7 +11,7 @@ import { parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, expandIds, TOOLS } from '../src/mcp/tools.ts'
-import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, APOIE_URL } from '../src/pro/repo.ts'
+import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, proRepoOf, APOIE_URL } from '../src/pro/repo.ts'
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 const TMP = mkdtempSync(join(tmpdir(), 'sa-cli-test-'))
@@ -32,7 +32,9 @@ const rejects = (p: Promise<unknown>, msg: string) => expect(p, msg).rejects.toB
 
 describe('terminal', () => {
   it('pro (sem internet)', async () => {
-    eq(proRepo({}), DEFAULT_PRO_REPO, 'repositório padrão do Pro')
+    eq(DEFAULT_PRO_REPO, '', 'sem conta patrocinada no código, o Pro não tem repositório')
+    throws(() => proRepo({}), 'sem conta patrocinada, o Pro fica fechado', (e) => /ainda não abriu/.test(e.message))
+    eq(proRepoOf('Howlks'), 'Howlks/specialist-agent-pro', 'o repositório do Pro fica na conta patrocinada')
     eq(proRepo({ SPECIALIST_PRO_REPO: 'outra/conta' }), 'outra/conta', 'SPECIALIST_PRO_REPO troca o repositório')
     throws(() => proRepo({ SPECIALIST_PRO_REPO: 'x; rm -rf /' }), 'recusa repositório estranho')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'https://loja.exemplo/pro' }), 'https://loja.exemplo/pro', 'link de compra opcional')
@@ -120,8 +122,10 @@ describe('terminal', () => {
     ok(o.code === 0 && o.out.includes('Uso avançado: leia antes de instalar') && o.out.includes('Pack Apps Android por dentro') && o.out.includes('Frida:'), 'uso avançado: o aviso aparece antes de instalar')
     o = sh('instalar', 'x64dbg-mcp', '--simular', '--sistema', 'win')
     ok(o.code === 0 && o.out.includes('Rede: ') && o.out.includes('127.0.0.1'), 'uso avançado: o x64dbg-mcp avisa da rede e de como fechar')
-    o = sh('instalar', 'universal-modder', '--sim')
-    ok(o.code === 1 && o.out.includes('--sim --avancado') && o.out.includes('Nada foi instalado'), 'uso avançado: --sim sozinho não instala')
+    o = sh('instalar', 'ghidra', '--simular')
+    ok(o.code === 0 && o.out.includes('Uso avançado: leia antes de instalar') && o.out.includes('Pack Programas do PC por dentro'), 'uso avançado: item só de packs marcados leva o aviso do pack')
+    o = sh('instalar', 'chrome-devtools', '--simular')
+    ok(o.code === 0 && !o.out.includes('Uso avançado'), 'item que também está num pack comum não leva o aviso')
     o = sh('catalogo', 'frida')
     ok(o.code === 0 && o.out.includes('[Uso avançado]') && o.out.includes('aparelho de teste'), 'catalogo <id> mostra o aviso de uso avançado')
     o = sh('install', 'ollama', 'terminal-browser', '--dry-run', '--sistema', 'win')
@@ -171,8 +175,13 @@ describe('terminal', () => {
     ok(x64.advancedUse === true && x64.advancedWarning.risk && x64.advancedWarning.network.includes('127.0.0.1'), 'mcp: uso avançado com o aviso de risco e de rede')
     ok(((await tools.get_item({ id: 'ollama' })) as any).advancedWarning === null, 'mcp: item comum sem aviso de uso avançado')
     const planoRev: any = await tools.install_plan({ ids: ['pack:reversa-ctf'] })
-    ok(planoRev.advancedUse.packs[0].id === 'reversa-ctf' && planoRev.advancedUse.items.some((i: any) => i.id === 'remnux-mcp'), 'mcp: plano traz os avisos de uso avançado')
+    ok(planoRev.advancedUse.packs.some((p: any) => p.id === 'reversa-ctf') && planoRev.advancedUse.items.some((i: any) => i.id === 'remnux-mcp'), 'mcp: plano traz os avisos de uso avançado')
     ok(plano.advancedUse === null, 'mcp: plano comum sem aviso de uso avançado')
+    const packs: any = await tools.list_packs({})
+    const jogos = packs.packs.find((p: any) => p.id === 'games-agentes')
+    ok(jogos.advancedUse === true && jogos.advancedWarning === null && jogos.advancedItems.includes('universal-modder'), 'mcp: pack comum com item de uso avançado aparece marcado')
+    const ghidra: any = await tools.get_item({ id: 'ghidra' })
+    ok(ghidra.advancedUse === true && ghidra.advancedWarning === null && ghidra.advancedPacks.some((p: any) => p.id === 'reversa-pc'), 'mcp: item só de packs marcados traz o aviso dos packs')
     ok(expandIds(['combo:canal'], indexCatalog(catalog)).ids.length > 1, 'mcp: combo: também vira itens')
   })
 })

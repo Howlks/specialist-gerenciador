@@ -246,4 +246,23 @@ export const advancedItems = (ids: readonly string[], byId: Record<string, Catal
 /** O pack pede o aviso: é de uso avançado ou tem algum item de uso avançado. */
 export const packHasAdvanced = (p: Pack, byId: Record<string, CatalogItem | undefined>): boolean => isAdvanced(p) || p.mods.some((id) => isAdvanced(byId[id]))
 
+/**
+ * Packs de uso avançado que valem para um item: os packs marcados que têm o item, quando ele não aparece em nenhum
+ * pack comum. Assim a Ghidra (só nos packs de engenharia reversa) leva o aviso do pack mesmo instalada sozinha,
+ * por um código SA- ou pelo "completar pack", e o Chrome DevTools (também num pack de jogos) não leva.
+ */
+export function advancedPacksOf(id: string, packs: readonly Pack[]): Pack[] {
+  const com = packs.filter((p) => p.mods.includes(id))
+  return com.length && com.every((p) => isAdvanced(p)) ? com : []
+}
+
+/** Os packs de uso avançado ligados a uma lista de itens, sem repetir, na ordem do catálogo. */
+export function advancedPacksFor(ids: readonly string[], packs: readonly Pack[]): Pack[] {
+  const ligados = new Set(ids.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
+  return packs.filter((p) => ligados.has(p.id))
+}
+
+/** Item de uso avançado, pela marca dele ou por só existir em packs de uso avançado. */
+export const isAdvancedItem = (m: CatalogItem | undefined, packs: readonly Pack[]): boolean => !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)
+
 export type { Catalog, CatalogIndex, CatalogItem, InstallSpec }

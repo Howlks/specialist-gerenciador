@@ -80,11 +80,22 @@ describe('janela em modo demonstração', () => {
     expect(within(card).getByText('Uso avançado')).toBeTruthy()
     fireEvent.click(within(card).getByRole('button', { name: 'Instalar' }))
     const plan = await screen.findByRole('dialog', { name: /Instalar/ })
-    expect(within(plan).getByText(/aparelho de teste/)).toBeTruthy()
+    expect(within(plan).getAllByText(/aparelho de teste/).length).toBeGreaterThan(0)
     const instalar = within(plan).getByRole('button', { name: /^Instalar \d/ }) as HTMLButtonElement
     expect(instalar.disabled).toBe(true)
     fireEvent.click(within(plan).getByRole('checkbox', { name: /Li os avisos de uso avançado/ }))
     expect(instalar.disabled).toBe(false)
+  })
+
+  test('uso avançado pelo pack: a Ghidra sozinha também pede a confirmação, com o aviso do pack', async () => {
+    await mount()
+    nav(/Descobrir/)
+    fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'ghidra' } })
+    const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByRole('heading', { name: /^Ghidra/ }))!
+    fireEvent.click(within(card).getByRole('button', { name: 'Instalar' }))
+    const plan = await screen.findByRole('dialog', { name: /Instalar/ })
+    expect(within(plan).getByText(/Programas do PC por dentro:/)).toBeTruthy()
+    expect((within(plan).getByRole('button', { name: /^Instalar \d/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 
   test('ligar e desligar mostra o item ocupado até a tarefa terminar', async () => {

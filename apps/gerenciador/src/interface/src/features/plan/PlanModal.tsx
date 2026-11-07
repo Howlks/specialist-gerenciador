@@ -7,7 +7,7 @@ import { Icon } from '../../components/Icon'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { useJudge } from '../../hooks/useVerdict'
 import { useActions, useI18n, useUi } from '../../state/context'
-import { isAdvanced } from '../../lib/catalog'
+import { advancedPacksOf, isAdvanced } from '../../lib/catalog'
 import { useStepText } from '../activity/JobSteps'
 import { AdvancedPlanNotice } from '../advanced/AdvancedNotice'
 import { PlanItems, type PlanLine } from './PlanItems'
@@ -31,11 +31,12 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
     return { key: i.id, icon: 'check', tone: 'ok', name, note: i.why ? t('plan.why', tx(byId[i.why], 'name')) : undefined }
   })
   const warns = planWarnings(plan, byId, catalog, judge, (m) => tx(m, 'name'), t)
-  // Uso avançado: os itens marcados que vão ser instalados e os packs de uso avançado pedidos inteiros.
+  // Uso avançado: os itens marcados que vão ser instalados e os packs de uso avançado que valem para eles
+  // (mesmo instalando só uma parte do pack, por um código SA- ou pelo "completar").
   const [acked, setAcked] = useState(false)
   const advItems = active.map((i) => byId[i.id]).filter((m) => !!m && isAdvanced(m))
-  const planned = new Set(plan.items.map((i) => i.id))
-  const advPacks = catalog.pacotes.filter((p) => isAdvanced(p) && p.mods.every((id) => planned.has(id)))
+  const ligados = new Set(active.flatMap((i) => advancedPacksOf(i.id, catalog.pacotes).map((p) => p.id)))
+  const advPacks = catalog.pacotes.filter((p) => ligados.has(p.id))
   const mustAck = advItems.length + advPacks.length > 0
   const prefix = (k: string) => (k === 'note' ? 'i ' : k === 'open' ? '→ ' : k === 'copy' ? '(terminal) $ ' : '$ ')
   const cmds = plan.steps
