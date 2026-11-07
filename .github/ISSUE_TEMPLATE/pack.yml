@@ -3,6 +3,11 @@ description: "Mande o seu setup para a vitrine da comunidade. A curadoria aprova
 title: "Pack: "
 labels: [pack]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        O site preenche o código e os itens sozinho (em **Meu setup > Enviar para a vitrine**). O título vira o nome do pack na vitrine, com até 80 letras.
+        Depois de aprovado, uma edição de quem não é da equipe volta o pack para a análise.
   - type: input
     id: codigo
     attributes:
@@ -22,3 +27,15 @@ body:
       description: "Em uma ou duas frases, o que esse pack resolve."
     validations:
       required: true
+  - type: checkboxes
+    id: regras
+    attributes:
+      label: Regras da vitrine
+      description: "Veja o CONTRIBUTING.md."
+      options:
+        - label: Li as regras da curadoria.
+          required: true
+        - label: O pack não serve para invadir, piratear, trapacear em jogo online nem coletar dados de ninguém.
+          required: true
+        - label: Aceito que o pack apareça no site com o meu usuário e a minha foto do GitHub.
+          required: true

@@ -17,6 +17,16 @@ body:
       label: Para que serve e por que vale a pena
     validations:
       required: true
+  - type: dropdown
+    id: uso
+    attributes:
+      label: Uso
+      description: "Engenharia reversa, análise de malware, teste de segurança e mods que mexem em jogos instalados entram como uso avançado, com aviso de risco."
+      options:
+        - Uso comum
+        - Uso avançado (pede aviso de risco)
+    validations:
+      required: true
   - type: checkboxes
     id: regras
     attributes:
@@ -24,3 +34,6 @@ body:
       options:
         - label: Tem 500 estrelas ou mais, ou é um mod novo do Claude Code.
         - label: O README explica como instalar no Windows ou no Mac.
+        - label: O repositório tem uma licença clara.
+        - label: Não serve para piratear, trapacear em jogo online nem invadir sistemas de outras pessoas.
+          required: true
