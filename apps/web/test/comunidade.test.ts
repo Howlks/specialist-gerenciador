@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buscarIssues, codigoDaIssue, montarComunidade, repositorio } from '../../../scripts/comunidade.mjs'
+import { buscarIssues, codigoDaIssue, issueDoGraphQL, montarComunidade, precisaRevisar, repositorio } from '../../../scripts/comunidade.mjs'
 
 const codigo = (ids: string) => 'SA-' + Buffer.from(ids).toString('base64url')
 const issue = (n: number, extra: object = {}) => ({
@@ -39,19 +39,55 @@ describe('vitrine da comunidade (scripts/comunidade.mjs)', () => {
     expect(repositorio({ comunidade: { repositorio: '' } })).toBe('Howlks/specialist-agent')
     expect(repositorio({ comunidade: { repositorio: 'https://github.com/fulano/x' } })).toBe('fulano/x')
   })
-  it('pede só as issues aprovadas, página por página, com o token quando existe', async () => {
-    const urls: string[] = []
+  it('edição depois da aprovação, por quem não aprovou, tira o pack da vitrine até aprovar de novo', () => {
+    const aprovacao = { em: '2026-11-02T10:00:00Z', por: 'curadora' }
+    const casos = [
+      issue(1, { aprovacao, edicoes: [{ em: '2026-11-01T09:00:00Z', por: 'ana-dev' }] }),
+      issue(2, { aprovacao, edicoes: [{ em: '2026-11-03T09:00:00Z', por: 'ana-dev' }] }),
+      issue(3, { aprovacao, edicoes: [{ em: '2026-11-03T09:00:00Z', por: 'curadora' }] }),
+      issue(4, { aprovacao: null, edicoes: [] }),
+      issue(5),
+    ]
+    expect(casos.map(precisaRevisar)).toEqual([false, true, false, true, false])
+    expect(montarComunidade(casos, existe).packs.map((p: { numero: number }) => p.numero)).toEqual([5, 3, 1])
+  })
+  it('lê da API GraphQL a aprovação, as edições do texto e as trocas de título', () => {
+    const no = {
+      number: 7, title: 'Pack: Novo', url: 'https://github.com/Howlks/specialist-agent/issues/7', createdAt: '2026-11-01T00:00:00Z', body: 'SA-x',
+      lastEditedAt: '2026-11-04T00:00:00Z', editor: { login: 'intruso' }, author: { login: 'ana-dev', avatarUrl: 'https://avatars.githubusercontent.com/u/1?v=4' },
+      labels: { nodes: [{ name: 'pack' }, { name: 'aprovado' }] },
+      userContentEdits: { nodes: [{ editedAt: '2026-11-01T00:00:00Z', editor: { login: 'ana-dev' } }] },
+      timelineItems: { nodes: [
+        { __typename: 'LabeledEvent', createdAt: '2026-11-01T05:00:00Z', actor: { login: 'curadora' }, label: { name: 'aprovado' } },
+        { __typename: 'RenamedTitleEvent', createdAt: '2026-11-02T00:00:00Z', actor: { login: 'ana-dev' } },
+        { __typename: 'LabeledEvent', createdAt: '2026-11-03T00:00:00Z', actor: { login: 'curadora' }, label: { name: 'aprovado' } },
+      ] },
+    }
+    const i = issueDoGraphQL(no)
+    expect(i.aprovacao).toEqual({ em: '2026-11-03T00:00:00Z', por: 'curadora' })
+    expect(i.edicoes).toContainEqual({ em: '2026-11-02T00:00:00Z', por: 'ana-dev' })
+    expect(precisaRevisar(i)).toBe(true)
+    expect(precisaRevisar(issueDoGraphQL({ ...no, lastEditedAt: null }))).toBe(false)
+  })
+  it('pede as issues aprovadas pela API GraphQL, página por página, e sem token não lê nada', async () => {
+    const pedidos: { query: string; variables: { cursor: string | null } }[] = []
     const auth: (string | undefined)[] = []
-    const f = (async (url: string, init: { headers: Record<string, string> }) => {
-      urls.push(url)
+    const no = (n: number, rotulos = ['pack', 'aprovado']) => ({ number: n, title: `Pack: ${n}`, url: `https://github.com/dono/repo/issues/${n}`, createdAt: '2026-11-01T00:00:00Z', body: '', author: null, labels: { nodes: rotulos.map((name) => ({ name })) }, userContentEdits: { nodes: [] }, timelineItems: { nodes: [] } })
+    const f = (async (url: string, init: { headers: Record<string, string>; body: string }) => {
+      expect(url).toBe('https://api.github.com/graphql')
+      const pedido = JSON.parse(init.body)
+      pedidos.push(pedido)
       auth.push(init.headers.authorization)
-      const pagina = Number(new URL(url).searchParams.get('page'))
-      return Response.json(pagina === 1 ? Array.from({ length: 100 }, (_, i) => issue(i + 1)) : [issue(500)])
+      const primeira = !pedido.variables.cursor
+      return Response.json({ data: { repository: { issues: { pageInfo: { hasNextPage: primeira, endCursor: 'c1' }, nodes: primeira ? [no(1), no(2, ['aprovado'])] : [no(3)] } } } })
     }) as unknown as typeof fetch
     const lista = await buscarIssues('dono/repo', { token: 'tk', f })
-    expect(lista).toHaveLength(101)
-    expect(urls[0]).toContain('/repos/dono/repo/issues?labels=pack%2Caprovado&state=open')
+    expect(lista.map((i: { number: number }) => i.number)).toEqual([1, 3])
+    expect(pedidos[0]!.query).toContain('labels: ["aprovado"]')
+    expect(pedidos[1]!.variables.cursor).toBe('c1')
     expect(auth).toEqual(['Bearer tk', 'Bearer tk'])
-    await expect(buscarIssues('dono/repo', { f: (async () => new Response('', { status: 403 })) as unknown as typeof fetch })).rejects.toThrow(/403/)
+    await expect(buscarIssues('dono/repo', { f })).rejects.toThrow(/GITHUB_TOKEN/)
+    await expect(buscarIssues('dono/repo', { token: 'tk', f: (async () => new Response('', { status: 403 })) as unknown as typeof fetch })).rejects.toThrow(/403/)
+    await expect(buscarIssues('dono/repo', { token: 'tk', f: (async () => Response.json({ errors: [{ message: 'sem acesso' }] })) as unknown as typeof fetch })).rejects.toThrow(/sem acesso/)
   })
 })

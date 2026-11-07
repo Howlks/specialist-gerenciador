@@ -39,7 +39,7 @@ Apoio e links de afiliado **nunca** mudam a ordem, as estrelas, os filtros ou a 
 1. Monte o setup no site e clique em **Enviar para a vitrine**.
 2. O GitHub abre o formulário já com o código `SA-` e os itens. Conte para que serve o pack e marque as caixas das regras.
 3. A issue nasce com o rótulo `pack`. Quando a curadoria aprova, ela ganha o rótulo `aprovado` e o pack aparece na vitrine do site com o seu usuário do GitHub.
-4. Depois de aprovado, uma edição de quem não é da equipe tira o `aprovado` e volta para a análise.
+4. Se o texto ou o título mudar depois da aprovação, por alguém que não é quem aprovou, o pack sai da vitrine até a curadoria aprovar de novo.
 
 ## Rodar no seu computador
 

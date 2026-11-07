@@ -63,6 +63,8 @@ Os dois ficam em `apoio` no `data/config.json`. Vazio, a página `/apoie` mostra
 | Aprovado | `aprovado` | Curadoria. A Action **Vitrine da comunidade** monta `data/comunidade.json` e o site publica |
 | Recusado | fecha a issue, com a resposta explicando o motivo | Curadoria |
 
+Pack editado (texto ou título) depois do último `aprovado`, por quem não aprovou, sai da vitrine na próxima execução da Action, mesmo que o rótulo continue lá: o `scripts/comunidade.mjs` lê o histórico de edições pela API GraphQL do GitHub (por isso pede `GITHUB_TOKEN`). Para aprovar de novo, tire e ponha o rótulo `aprovado`.
+
 Pacotes de uso avançado entram na vitrine só com o aviso de risco de cada item (veja [CURADORIA.md](CURADORIA.md#uso-avançado)).
 
 ## Moderação

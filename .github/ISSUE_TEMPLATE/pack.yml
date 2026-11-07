@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         O site preenche o código e os itens sozinho (em **Meu setup > Enviar para a vitrine**). O título vira o nome do pack na vitrine, com até 80 letras.
-        Depois de aprovado, uma edição de quem não é da equipe volta o pack para a análise.
+        Se você editar o pack depois de aprovado, ele sai da vitrine até a curadoria aprovar de novo.
   - type: input
     id: codigo
     attributes:
