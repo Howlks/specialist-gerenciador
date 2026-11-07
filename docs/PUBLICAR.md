@@ -17,7 +17,9 @@ Para nada sair por acidente quando o repositório virar público, as Actions que
 
 Segredos que sobraram da v2 e que nenhuma Action da v3 usa: `APP_ID`, `APP_PRIVATE_KEY` (robô de versões da v2), `VITEPRESS_GA_ID` (site da v2) e `NPM_TOKEN` (a Lançar versão agora publica só pela publicação confiável). Eles não vão para a organização sozinhos; não precisa criar.
 
-Para ligar, em **Settings > Secrets and variables > Actions > Variables**:
+Antes de tornar o repositório público, ligue o relato privado de vulnerabilidade (veja [COMUNIDADE.md](COMUNIDADE.md#antes-de-tornar-o-repositório-público)): o `SECURITY.md` aponta para ele.
+
+Para ligar a automação, em **Settings > Secrets and variables > Actions > Variables**:
 
 1. Depois de trocar a publicação confiável no npm (passo 2 abaixo), crie `SA_NPM` com o valor `ligado`.
 2. Com o repositório público, o Pages ligado e o domínio verificado, crie `SA_AUTOMACAO` com o valor `ligada`.
@@ -66,7 +68,7 @@ Quando dá para tirar `HerbertJulio` das regras que aceitam o endereço (`urlDoP
 - passou pelo menos uma versão inteira depois do passo 2 (assim, voltar para a versão anterior não pede o endereço antigo);
 - ninguém vai precisar republicar o `/app.json` apontando para uma Release antiga (a 3.2.0 ou a de transição).
 
-Tire o dono antigo das cinco regras na mesma versão e troque os testes que aceitam `HerbertJulio` (`apps/gerenciador/tests/agente/agente.test.ts` e `apps/web/test/dados.test.ts`) por testes que recusam. Os agentes já instalados continuam aceitando os dois até se atualizarem, o que não atrapalha: o site só manda o endereço novo.
+Tire o dono antigo das cinco regras na mesma versão e troque os testes que usam `HerbertJulio` por testes que recusam o dono antigo ou usam o novo: `apps/gerenciador/tests/agente/agente.test.ts`, `apps/web/test/dados.test.ts`, `apps/web/test/logica.test.ts` e `apps/web/test/componentes.test.tsx` (procure com `git grep HerbertJulio -- '*.test.*'`). Os agentes já instalados continuam aceitando os dois até se atualizarem, o que não atrapalha: o site só manda o endereço novo.
 
 ## Publicar o site à mão
 

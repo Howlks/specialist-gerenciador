@@ -15,6 +15,10 @@ Tudo da comunidade acontece de graça, dentro do GitHub. O site só mostra o que
 | Comentários nos pacotes | `apps/web/src/features/gaveta/Comentarios.tsx` | giscus, escondido até o config ter os quatro campos |
 | Página de apoio | `/apoie` no site | Pix e GitHub Sponsors do config; "em breve" enquanto estiverem vazios |
 
+## Antes de tornar o repositório público
+
+Ligue o **relato privado de vulnerabilidade** em **Settings > Code security > Private vulnerability reporting**. O `SECURITY.md` e o formulário de issue apontam para `https://github.com/Howlks/specialist-agent/security/advisories/new`, que dá 404 enquanto ele estiver desligado. Ligue também a varredura de segredos com bloqueio no push, na mesma tela.
+
 ## Ligar as Discussions
 
 1. Em **Settings > General > Features**, marque **Discussions**.
@@ -52,7 +56,8 @@ Cada pacote usa o termo fixo `pacote:<id>` (por exemplo `pacote:ollama`). Assim,
 Os dois ficam em `apoio` no `data/config.json`. Vazio, a página `/apoie` mostra "em breve", sem link.
 
 - **Pix:** use uma chave aleatória (nunca CPF nem telefone). O QR Code e o copia e cola são gerados no navegador, sem serviço de fora. Teste com R$ 1 antes de divulgar.
-- **GitHub Sponsors:** `apoio.githubSponsors` é a **única** configuração de dono. Ela liga o botão do site e o link da barra lateral do gerenciador, e define o repositório do Pro no terminal (`<conta>/specialist-agent-pro`), porque o GitHub Sponsors só dá acesso a repositório da conta patrocinada. Depois de preencher, troque o `custom:` do `.github/FUNDING.yml` por `github: [<conta>]`.
+- **GitHub Sponsors:** `apoio.githubSponsors` é a **única** configuração de dono. Ela liga o botão do site. Depois de preencher, troque o `custom:` do `.github/FUNDING.yml` por `github: [<conta>]`.
+- **Pro:** fica fechado enquanto `pro.ligado` for `false` (o padrão), mesmo com o Sponsors preenchido para doações. Com `true`, o `specialist-agent pro instalar` passa a baixar `<conta patrocinada>/specialist-agent-pro`, porque o GitHub Sponsors só dá acesso a repositório da conta patrocinada.
 - **Decisão pendente do dono:** patrocinar a conta pessoal (`HerbertJulio`) ou a organização (`Howlks`). Enquanto não decidir, o campo fica vazio e o Pro continua fechado.
 
 ## Curadoria dos packs da comunidade

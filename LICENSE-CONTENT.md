@@ -41,4 +41,4 @@ Specialist Agent's **code** is MIT licensed (see [LICENSE](LICENSE)); everything
 
 Attribution: "Specialist Agent catalog and documentation, by Herbert Vicente Cotta Julio (Howlks), CC BY 4.0, https://github.com/Howlks/specialist-agent", and say whether you changed anything.
 
-The license does not cover the "Specialist Agent" name, logos or icons (see [MARCA.md](MARCA.md)), the bundled fonts (SIL OFL 1.1), or the third-party projects the catalog points to, which belong to their authors under their own licenses.
+The license does not cover the "Specialist Agent" name, logos or icons (see [MARCA.md](MARCA.md)), the bundled fonts (SIL OFL 1.1), the third-party libraries (JSZip, MIT or GPLv3, and qrcode-generator, MIT, in `apps/web/public/vendor`; React, MIT, bundled in the manager, with its notice in `dist/licencas/TERCEIROS.txt` of the npm package), or the third-party projects the catalog points to, which belong to their authors under their own licenses.
