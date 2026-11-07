@@ -45,7 +45,7 @@ export function paginaTermos(ctx: ContextoLegal): PaginaGerada {
 <h2>4. The desktop app</h2>
 ${appTermos.en(n)}
 <h2>5. How the project is funded</h2>
-<p>The catalog is free. The project is funded by community support, labeled sponsorships, flagged affiliate links and a Pro version with in-house content. None of this changes the catalog order. The details are on the <a href="${"/" + PAGINAS.transparencia.en}">transparency page</a>.</p>
+<p>The catalog is free and has no ads. The project is funded by donations (GitHub Sponsors and Pix) and by flagged affiliate links. None of this changes the catalog order. The details are on the <a href="${"/" + PAGINAS.transparencia.en}">transparency page</a>.</p>
 ${cursos}
 <h2>6. Ethical use</h2>
 <p>Use the projects legally. Clone someone's voice or face only with that person's permission. Download and use only content you have the right to use. Use the reverse engineering tools only on software, apps, sites and devices that are yours or that you are authorized to analyze, for security, study or interoperability, never to pirate software, get around copy protection or cheat in online games.</p>
@@ -75,7 +75,7 @@ ${cursos}
 <h2>4. O app para o computador</h2>
 ${appTermos.pt(n)}
 <h2>5. Como o projeto se mantém</h2>
-<p>O catálogo é grátis. O projeto se mantém com apoios da comunidade, patrocínios identificados, links de afiliado sinalizados e uma versão Pro com conteúdo próprio. Nada disso muda a ordem da vitrine. Os detalhes estão na <a href="${"/" + PAGINAS.transparencia.pt}">página de transparência</a>.</p>
+<p>O catálogo é grátis e não tem anúncios. O projeto se mantém com doações (GitHub Sponsors e Pix) e com links de afiliado sinalizados. Nada disso muda a ordem da vitrine. Os detalhes estão na <a href="${"/" + PAGINAS.transparencia.pt}">página de transparência</a>.</p>
 ${cursos}
 <h2>6. Uso ético</h2>
 <p>Use os projetos de forma legal. Clonar a voz ou o rosto de alguém, só com autorização da pessoa. Baixe e use só conteúdo que você tem direito de usar. As ferramentas de engenharia reversa são para programas, apps, sites e aparelhos seus ou que você tem autorização para analisar, para segurança, estudo ou compatibilidade, nunca para piratear, burlar proteção contra cópia ou trapacear em jogos online.</p>

@@ -1,7 +1,6 @@
 'use client'
 import Link from 'next/link'
 import { CATALOGO } from '@/lib/catalogo'
-import { temApoio } from '@/lib/config'
 import { useConfig } from '@/lib/config-contexto'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { linkLegal } from '@/lib/paginas'
@@ -38,16 +37,11 @@ export function Rodape() {
           </div>
           <div>
             <b>{T.t('foot.project')}</b>
-            {temApoio(config) && (
-              <button type="button" onClick={() => abrir('apoio')}>
-                {T.t('apoio.btn')}
-              </button>
-            )}
+            <Link href="/apoie">{T.t('foot.support')}</Link>
             <a href={linkLegal('transparencia', T.lang)}>{T.t('foot.transp')}</a>
             <a href={linkLegal('termos', T.lang)}>{T.t('foot.terms')}</a>
             <a href={linkLegal('privacidade', T.lang)}>{T.t('foot.privacy')}</a>
             <a href={linkLegal('seguranca', T.lang)}>{T.t('foot.security')}</a>
-            {config.anuncieEmail && <a href={`mailto:${config.anuncieEmail}?subject=${encodeURIComponent(T.t('foot.adSubject'))}`}>{T.t('foot.advertise')}</a>}
           </div>
         </div>
         <div className={s.legal}>

@@ -156,15 +156,14 @@ Não precisa fazer nada. A cada funcionalidade nova que chega na branch do produ
 
 Para forçar uma versão, abra **Actions > Lançar versão > Run workflow** e escolha o tipo. Custo zero, porque o repositório é público.
 
-## Anúncios e renda dentro do gerenciador
+## Apoio e afiliados dentro do gerenciador
 
 O agente lê o `/app.json` do site (gerado pelo build a partir do `data/config.json`) ao ligar e uma vez por dia. Dali vêm:
 
-- **Patrocínio:** o espaço "Patrocinado" na barra lateral, com data de término.
-- **Afiliado de nuvem:** aparece em "Meu PC" e no detalhe de um programa que não roda no computador, sempre com o aviso de afiliado.
-- **Pro e apoio:** o card do Pro na tela de Packs e o botão "Apoiar".
+- **Afiliado de nuvem:** aparece em "Meu PC" e no detalhe de um programa que não roda no computador, sempre com o aviso de link de afiliado.
+- **Apoio:** o link "Apoiar" na barra lateral leva para a página [Apoie](https://specialistagent.com.br/apoie) do site, com o Pix e o GitHub Sponsors.
 
-Campo vazio no config deixa o espaço escondido. Nada muda a ordem, as estrelas ou as sugestões.
+O gerenciador não mostra anúncios nem patrocínio pago. Campo vazio no config deixa o espaço escondido. Nada muda a ordem, as estrelas ou as sugestões.
 
 ## Onde ficam os dados
 

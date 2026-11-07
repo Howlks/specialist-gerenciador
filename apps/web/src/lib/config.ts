@@ -7,22 +7,19 @@ interface Link {
   url: string
 }
 
-export interface Patrocinio {
-  nome: string
-  url: string
-  texto: string
-  textoEn: string
-  ate: string
+/** Comentários do giscus em cada pacote: guardados nas Discussions do GitHub. Vazio não mostra nada. */
+export interface Giscus {
+  repo: string
+  repoId: string
+  categoria: string
+  categoriaId: string
 }
 
 export interface ConfigPublica {
   marca: { nome: string; slogan: string; sloganEn: string; url: string; prefixoCodigo: string }
   apoio: { githubSponsors: string; pix: { chave: string; nome: string; cidade: string }; outros: Link[] }
   afiliados: { aviso: string; avisoEn: string; nuvem: Link; amazonTag: string; lojaPecas: Link }
-  patrocinios: Patrocinio[]
-  anuncieEmail: string
-  pro: { nome: string; proUrl: string; proPreco: string }
-  comunidade: { repositorio: string }
+  comunidade: { repositorio: string; giscus: Giscus }
   analytics: { nome: string; token: string }
   /** O agente local: versão e o pacote da Release (vazio antes da primeira versão publicada). */
   app: { versao: string; agente: { url: string; sha256: string }; porta: number }
@@ -50,7 +47,6 @@ export function montarConfigPublica(config: unknown, npm: unknown = {}): ConfigP
   const apoio = obj(c.apoio)
   const pix = obj(apoio.pix)
   const afil = obj(c.afiliados)
-  const pro = obj(c.pro)
   const app = obj(c.app)
   return {
     marca: { nome: txt(marca.nome) || 'Specialist Agent', slogan: txt(marca.slogan), sloganEn: txt(obj(c.en).slogan), url: txt(marca.url).replace(/\/$/, ''), prefixoCodigo: txt(marca.prefixoCodigo) || 'SA' },
@@ -60,13 +56,7 @@ export function montarConfigPublica(config: unknown, npm: unknown = {}): ConfigP
       outros: (Array.isArray(apoio.outros) ? apoio.outros : []).map(link).filter((o) => o.url),
     },
     afiliados: { aviso: txt(afil.aviso), avisoEn: txt(obj(c.en).avisoAfiliado), nuvem: link(afil.nuvem), amazonTag: txt(afil.amazonTag), lojaPecas: link(afil.lojaPecas) },
-    patrocinios: (Array.isArray(c.patrocinios) ? c.patrocinios : []).map((p) => {
-      const o = obj(p)
-      return { nome: txt(o.nome), url: https(o.url), texto: txt(o.texto), textoEn: txt(o.textoEn), ate: txt(o.ate) }
-    }).filter((p) => p.nome && p.url),
-    anuncieEmail: txt(c.anuncieEmail),
-    pro: { nome: txt(pro.nome), proUrl: https(pro.proUrl), proPreco: txt(pro.proPreco) },
-    comunidade: { repositorio: normalizarRepo(obj(c.comunidade).repositorio) },
+    comunidade: { repositorio: normalizarRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus) },
     analytics: { nome: txt(c.analytics), token: txt(c.analyticsToken) },
     app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: pacoteAgente(app.agente), porta: Number(app.porta) || 47821 },
     conta: { googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb) },
@@ -74,8 +64,17 @@ export function montarConfigPublica(config: unknown, npm: unknown = {}): ConfigP
   }
 }
 
-/** Patrocínios no ar hoje: com nome e link, e antes da data "ate". */
-export const patrociniosAtivos = (lista: readonly Patrocinio[], hoje = new Date().toISOString().slice(0, 10)) =>
-  lista.filter((p) => !p.ate || p.ate >= hoje)
+/** giscus: repositório "dono/repo" e os ids do repositório e da categoria (o giscus.app mostra os ids). */
+function giscus(x: unknown): Giscus {
+  const g = obj(x)
+  const id = (v: unknown) => (/^[\w=-]{4,}$/.test(txt(v)) ? txt(v) : '')
+  return { repo: /^[\w.-]+\/[\w.-]+$/.test(txt(g.repo)) ? txt(g.repo) : '', repoId: id(g.repoId), categoria: txt(g.categoria), categoriaId: id(g.categoriaId) }
+}
+
+/** Os comentários só aparecem com os quatro campos do giscus preenchidos (depois de ligar as Discussions). */
+export const giscusLigado = (c: Pick<ConfigPublica, 'comunidade'>) => {
+  const g = c.comunidade.giscus
+  return !!(g.repo && g.repoId && g.categoria && g.categoriaId)
+}
 
 export const temApoio = (c: ConfigPublica) => !!(c.apoio.githubSponsors || c.apoio.pix.chave || c.apoio.outros.length)

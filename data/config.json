@@ -34,17 +34,18 @@
    "url": ""
   }
  },
- "patrocinios": [],
- "anuncieEmail": "",
  "pro": {
   "nome": "Specialist Agent Pro",
-  "instalar": "npx specialist-agent",
-  "proUrl": "",
-  "proPreco": "",
   "sponsorsRepo": "Howlks/specialist-agent-pro"
  },
  "comunidade": {
-  "repositorio": ""
+  "repositorio": "",
+  "giscus": {
+   "repo": "",
+   "repoId": "",
+   "categoria": "",
+   "categoriaId": ""
+  }
  },
  "analytics": "",
  "analyticsToken": "",

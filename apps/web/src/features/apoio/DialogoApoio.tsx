@@ -11,7 +11,7 @@ import { useJanelas } from '../janelas/JanelasProvider'
 import { pixPayload } from './pix'
 import s from './DialogoApoio.module.css'
 
-function Pix() {
+export function Pix() {
   const T = useT()
   const avisar = useToast()
   const { apoio } = useConfig()
@@ -63,6 +63,9 @@ export function DialogoApoio() {
           </Botao>
         ))}
         {vazio && <p className="note">{T.t('apoio.none')}</p>}
+        <a className="link" href="/apoie" onClick={fechar}>
+          {T.t('apoio.page')}
+        </a>
       </div>
     </Dialogo>
   )

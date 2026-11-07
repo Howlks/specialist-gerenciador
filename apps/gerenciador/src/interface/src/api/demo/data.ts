@@ -115,9 +115,7 @@ export function demoHardware(os: OS): Hardware {
 
 export const demoFeed = (lang: Lang): Feed => ({
   versao: 1,
-  patrocinios: [{ nome: lang === 'en' ? 'Your brand here' : 'Sua marca aqui', url: 'https://specialistagent.com.br', texto: 'Exemplo de anúncio. Este espaço é vendido por mês.', textoEn: 'Sample ad. This space is sold monthly.' }],
   afiliados: { aviso: 'Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.', avisoEn: 'Affiliate link: Specialist Agent may earn a commission at no extra cost to you.', nuvem: { nome: 'RunPod', url: 'https://www.runpod.io' } },
-  pro: { nome: 'Specialist Agent Pro', proUrl: 'https://specialistagent.com.br', proPreco: '' },
   apoio: {},
 })
 

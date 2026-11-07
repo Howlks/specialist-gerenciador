@@ -11,7 +11,7 @@ import { parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, expandIds, TOOLS } from '../src/mcp/tools.ts'
-import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, SPONSORS_URL } from '../src/pro/repo.ts'
+import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, APOIE_URL } from '../src/pro/repo.ts'
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 const TMP = mkdtempSync(join(tmpdir(), 'sa-cli-test-'))
@@ -37,7 +37,7 @@ describe('terminal', () => {
     throws(() => proRepo({ SPECIALIST_PRO_REPO: 'x; rm -rf /' }), 'recusa repositório estranho')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'https://loja.exemplo/pro' }), 'https://loja.exemplo/pro', 'link de compra opcional')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'javascript:alert(1)' }), null, 'recusa link de compra estranho')
-    ok(SPONSORS_URL === 'https://github.com/sponsors/HerbertJulio', 'link do GitHub Sponsors')
+    ok(APOIE_URL === 'https://specialistagent.com.br/apoie', 'link da página de apoio')
     const proDir = join(TMP, 'pro')
     const put = (p, content) => {
       mkdirSync(dirname(p), { recursive: true })
@@ -141,7 +141,7 @@ describe('terminal', () => {
     o = sh('pc', '--vram', 'muito')
     ok(o.code === 1 && o.out.includes('--vram'), 'pc com --vram inválido')
     o = sh('pro')
-    ok(o.code === 0 && o.out.includes('https://github.com/sponsors/HerbertJulio') && o.out.includes('Pix'), 'pro explica como ter acesso')
+    ok(o.code === 0 && o.out.includes('ainda não disponível') && o.out.includes('https://specialistagent.com.br/apoie'), 'pro diz que ainda não abriu e leva para o apoio')
     o = sh('pro', 'xpto')
     ok(o.code === 1, 'pro com subcomando errado')
     o = sh('ollama')

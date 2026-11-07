@@ -11,7 +11,7 @@ const todos = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(j
 
 describe.skipIf(!existsSync(join(OUT, 'index.html')))('site exportado', () => {
   it('tem tudo o que o GitHub Pages, o CLI e o app precisam', () => {
-    const arquivos = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explorar.html', 'packs.html', 'setup.html', 'como-funciona.html', 'termos.html', 'terms.html', 'privacidade.html', 'privacy.html', 'transparencia.html', 'transparency.html', 'seguranca.html', 'security.html', 'catalog.json', 'app.json', 'cursos.json', 'instalar.ps1', 'instalar.sh', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-completo-animado.svg', 'logo-completo-escuro-animado.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
+    const arquivos = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explorar.html', 'packs.html', 'setup.html', 'como-funciona.html', 'apoie.html', 'termos.html', 'terms.html', 'privacidade.html', 'privacy.html', 'transparencia.html', 'transparency.html', 'seguranca.html', 'security.html', 'catalog.json', 'app.json', 'cursos.json', 'instalar.ps1', 'instalar.sh', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-completo-animado.svg', 'logo-completo-escuro-animado.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
     expect(arquivos.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
     expect(ler('CNAME')).toBe(new URL(config.marca.url).hostname + '\n')
     expect(JSON.parse(ler('catalog.json'))).toEqual(JSON.parse(readFileSync(join(RAIZ, 'catalog/catalog.json'), 'utf8')))
@@ -41,14 +41,17 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('site exportado', () => {
     expect(ler('privacidade.html')).toContain('hrefLang="en"')
     expect(ler('privacidade.html')).toContain(config.responsavel.nome)
   })
-  it('nenhum "em breve" e nenhum segredo do config no site', () => {
+  // A busca passa por todos os arquivos do site exportado; no Windows ela leva mais que os 5 segundos padrão.
+  it('"em breve" só na página Apoie, sem anúncio, e nenhum segredo do config no site', () => {
     const textos = todos(OUT).filter((f) => /\.(html|js|txt)$/.test(f) && !f.endsWith('cursos.json'))
     const js = textos.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n')
-    const html = textos.filter((f) => f.endsWith('.html')).map((f) => readFileSync(f, 'utf8')).join('\n')
-    expect(html + js).not.toMatch(/em breve|coming soon/i)
+    const apoie = (f: string) => /[\\/]apoie(\.html|[\\/]index\.html)$/.test(f)
+    const html = textos.filter((f) => f.endsWith('.html') && !apoie(f)).map((f) => readFileSync(f, 'utf8')).join('\n')
+    expect(html).not.toMatch(/em breve|coming soon/i)
+    expect(html + js).not.toMatch(/Anuncie aqui|Advertise here/)
     expect(js).not.toContain(config.responsavel.email)
     expect(js).not.toMatch(/"responsavel"|supabaseAnonKey|googleClientIdDesktop/)
     if (config.responsavel.cnpj) expect(js).not.toContain(config.responsavel.cnpj)
     expect(js).not.toContain('window.claude')
-  })
+  }, 30000)
 })

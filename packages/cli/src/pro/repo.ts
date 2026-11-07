@@ -5,7 +5,8 @@ import { homedir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { c, say, tilde } from '../ui.ts'
 
-export const SPONSORS_URL = 'https://github.com/sponsors/HerbertJulio'
+/** Página de apoio do site: doações por Pix e GitHub Sponsors. O Pro ainda não abriu. */
+export const APOIE_URL = 'https://specialistagent.com.br/apoie'
 export const DEFAULT_PRO_REPO = 'Howlks/specialist-agent-pro'
 export const PRO_DIR = join(homedir(), '.specialist-agent', 'pro')
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/

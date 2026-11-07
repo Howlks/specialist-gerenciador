@@ -93,10 +93,6 @@ export const base = {
   'adv.foot': 'Serve para segurança, estudo e compatibilidade, sempre com permissão. O uso errado pode estragar o seu computador, expor os seus dados ou ser crime.',
   'adv.items': (l) => `Tem item de uso avançado: ${l}. Leia o aviso de cada um antes de instalar.`,
   'adv.ack': 'Li os avisos de uso avançado e vou usar só com permissão.',
-  'ad.sponsored': 'Patrocinado',
-  'ad.slot': 'Espaço publicitário',
-  'ad.advertise': 'Anuncie aqui',
-  'ad.advertiseSub': 'Fale com quem usa IA todo dia.',
   'ad.affiliate': 'Link de afiliado: podemos ganhar uma comissão, sem custo extra para você.',
   'side.support': 'Apoiar',
   'side.site': 'Site',
@@ -199,7 +195,4 @@ export const base = {
   'packs.sub': (n) => `${n} combos prontos, separados por tema`,
   'pack.done': 'Pack completo',
   'pack.progress': (g, n) => `${g} de ${n} instalados`,
-  'pro.pitch': 'Packs exclusivos feitos pela casa.',
-  'pro.goal': 'Agentes e skills prontos para negócios, com suporte.',
-  'pro.btn': 'Conhecer o Pro',
 } satisfies Dict

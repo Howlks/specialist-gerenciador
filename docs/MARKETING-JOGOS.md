@@ -2,7 +2,7 @@
 
 Textos prontos para página, post e anúncio de cada pack de jogos. A primeira linha é a chamada; o parágrafo explica o que vem no pack. Cada um tem a versão em inglês logo abaixo.
 
-Lembretes: diga que os projetos são de terceiros e gratuitos, não use logo da Unity, Epic, Roblox ou Anthropic, e sinalize link de afiliado ou patrocínio quando houver.
+Lembretes: diga que os projetos são de terceiros e gratuitos, não use logo da Unity, Epic, Roblox ou Anthropic, e sinalize link de afiliado quando houver.
 
 ## Jogos de Roblox
 

@@ -2,12 +2,10 @@ import { useMemo } from 'react'
 import type { Pack } from '../../../../shared/catalog'
 import { Got, Tag, VerdictTag } from '../../components/Badges'
 import { Bar } from '../../components/Blocks'
-import { Button, linkButtonClass } from '../../components/Button'
+import { Button } from '../../components/Button'
 import { Chip, Chips } from '../../components/Chip'
-import { ExternalLink } from '../../components/ExternalLink'
 import { Minis } from '../../components/Minis'
 import { isAdvanced, securityLevel } from '../../lib/catalog'
-import { cx } from '../../lib/format'
 import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedPackNotice } from '../advanced/AdvancedNotice'
@@ -55,26 +53,6 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
   )
 }
 
-function ProCard() {
-  const { t } = useI18n()
-  const pro = useUi((st) => st.feed.pro)
-  if (!pro?.proUrl) return null
-  return (
-    <article className={cx(s.pack, s.pro)}>
-      <Tag>Pro</Tag>
-      <h3>{pro.nome || 'Specialist Agent Pro'}</h3>
-      <p className={s.pitch}>{t('pro.pitch')}</p>
-      <p className={s.goal}>{t('pro.goal')}</p>
-      <div className={s.foot}>
-        {pro.proPreco && <span className={s.progress}>{pro.proPreco}</span>}
-        <ExternalLink href={pro.proUrl} className={linkButtonClass('pri')}>
-          {t('pro.btn')}
-        </ExternalLink>
-      </div>
-    </article>
-  )
-}
-
 export function PacksBody() {
   const { t, lab } = useI18n()
   const a = useActions()
@@ -103,7 +81,6 @@ export function PacksBody() {
           .map((p) => (
             <PackCard key={p.id} p={p} have={have} />
           ))}
-        <ProCard />
       </div>
     </>
   )

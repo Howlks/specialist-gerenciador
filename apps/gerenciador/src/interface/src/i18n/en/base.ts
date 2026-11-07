@@ -94,10 +94,6 @@ export const base = {
   'adv.foot': 'It is meant for security, study and interoperability, always with permission. Misuse can break your computer, expose your data or be a crime.',
   'adv.items': (l) => `It has advanced-use items: ${l}. Read each warning before installing.`,
   'adv.ack': 'I read the advanced-use warnings and will only use them with permission.',
-  'ad.sponsored': 'Sponsored',
-  'ad.slot': 'Ad space',
-  'ad.advertise': 'Advertise here',
-  'ad.advertiseSub': 'Reach people who use AI every day.',
   'ad.affiliate': 'Affiliate link: we may earn a commission at no extra cost to you.',
   'side.support': 'Support',
   'side.site': 'Website',
@@ -200,7 +196,4 @@ export const base = {
   'packs.sub': (n) => `${n} ready-made combos, grouped by theme`,
   'pack.done': 'Pack complete',
   'pack.progress': (g, n) => `${g} of ${n} installed`,
-  'pro.pitch': 'Exclusive packs made in house.',
-  'pro.goal': 'Ready-made agents and skills for business, with support.',
-  'pro.btn': 'See Pro',
 } satisfies Record<keyof typeof pt, Entry>

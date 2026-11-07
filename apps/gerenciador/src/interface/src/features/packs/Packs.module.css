@@ -6,7 +6,6 @@
 .foot { display: flex; align-items: center; gap: 10px; margin-top: auto }
 .foot > button, .foot > a { margin-left: auto }
 .progress { color: var(--muted); font-size: 12.5px }
-.pro { background: linear-gradient(135deg, var(--copper-soft), var(--surface)); border-color: color-mix(in srgb, var(--copper) 30%, var(--line)) }
 .row { display: flex; gap: 8px; align-items: center }
 @media (max-width: 760px) {
   .packs { grid-template-columns: 1fr }

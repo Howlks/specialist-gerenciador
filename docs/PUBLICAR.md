@@ -49,7 +49,7 @@ O GitHub Pages atualiza o domínio em um ou dois minutos. Cada publicação vira
 
 ## Onde hospedar
 
-| Opção | Custo | Pode ter afiliado, patrocínio e venda? |
+| Opção | Custo | Pode ter doação, afiliado e venda? |
 |---|---|---|
 | GitHub Pages (atual) | Grátis | Só com repositório público. Serve para site com doação e afiliado, não para loja. |
 | Cloudflare Pages | Grátis | Sim. Aceita repositório privado. |

@@ -20,6 +20,7 @@ import { SecaoSeguranca } from '../seguranca/SecaoSeguranca'
 import { SeloSeguranca } from '../seguranca/SeloSeguranca'
 import { useAcoesSetup } from '../setup/useSetup'
 import { Afiliados } from './Afiliados'
+import { Comentarios } from './Comentarios'
 import { Confianca } from './Confianca'
 import { FichaItem } from './FichaItem'
 import { JaTenho } from './JaTenho'
@@ -85,6 +86,7 @@ function Conteudo({ item, fechar }: { item: Item; fechar: () => void }) {
       <Confianca item={item} />
       <FichaItem item={item} />
       <ScriptItem item={item} />
+      <Comentarios item={item} />
     </>
   )
 }
