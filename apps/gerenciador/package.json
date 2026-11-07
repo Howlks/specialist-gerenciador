@@ -10,7 +10,7 @@
   "homepage": "https://specialistagent.com.br",
   "repository": {
     "type": "git",
-    "url": "https://github.com/HerbertJulio/specialist-agent.git"
+    "url": "git+https://github.com/Howlks/specialist-agent.git"
   },
   "private": true,
   "type": "module",

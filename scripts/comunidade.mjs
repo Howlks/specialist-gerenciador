@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { decodeCode } from "../packages/core/src/codes.ts";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const REPO_PADRAO = "HerbertJulio/specialist-agent";
+export const REPO_PADRAO = "Howlks/specialist-agent";
 const MAX_PAGINAS = 5;
 
 /** "dono/repo" do config (aceita o endereço do GitHub); vazio ou inválido usa o repositório do projeto. */

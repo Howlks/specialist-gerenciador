@@ -6,7 +6,7 @@ import { dirname, join, relative } from 'node:path'
 import { c, say, tilde } from '../ui.ts'
 
 export const SPONSORS_URL = 'https://github.com/sponsors/HerbertJulio'
-export const DEFAULT_PRO_REPO = 'HerbertJulio/specialist-agent-pro'
+export const DEFAULT_PRO_REPO = 'Howlks/specialist-agent-pro'
 export const PRO_DIR = join(homedir(), '.specialist-agent', 'pro')
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 
@@ -14,7 +14,7 @@ type Env = Record<string, string | undefined>
 
 export function proRepo(env: Env = process.env): string {
   const repo = String(env.SPECIALIST_PRO_REPO || DEFAULT_PRO_REPO).trim()
-  if (!REPO_RE.test(repo)) throw new Error('SPECIALIST_PRO_REPO precisa estar no formato dono/repositorio, por exemplo HerbertJulio/specialist-agent-pro.')
+  if (!REPO_RE.test(repo)) throw new Error('SPECIALIST_PRO_REPO precisa estar no formato dono/repositorio, por exemplo Howlks/specialist-agent-pro.')
   return repo
 }
 

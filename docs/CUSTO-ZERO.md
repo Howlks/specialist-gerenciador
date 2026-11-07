@@ -1,6 +1,6 @@
 # Custo zero
 
-Tudo no Specialist Agent roda sem mensalidade. O único gasto fixo é a renovação anual do domínio `specialistagent.com.br` no Registro.br, que já é seu. Sem ele, o site funciona igual no endereço grátis `herbertjulio.github.io/specialist-agent`.
+Tudo no Specialist Agent roda sem mensalidade. O único gasto fixo é a renovação anual do domínio `specialistagent.com.br` no Registro.br, que já é seu. Sem ele, o site funciona igual no endereço grátis `howlks.github.io/specialist-agent`.
 
 | Parte | Como fica de graça | Limite do grátis | O que evitar |
 |---|---|---|---|

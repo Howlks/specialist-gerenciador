@@ -1,1 +1,4 @@
-github: [HerbertJulio]
+# Botão "Sponsor" do repositório. Leva para a página de apoio do site, que mostra o Pix e o GitHub Sponsors
+# quando estiverem configurados no data/config.json (e "em breve" enquanto não estiverem).
+# Quando o perfil do GitHub Sponsors for aprovado, acrescente a linha: github: [<conta patrocinada>]
+custom: ["https://specialistagent.com.br/apoie"]

@@ -1,5 +1,5 @@
 // Packs da comunidade chegam como issues no GitHub, com o código do setup. A curadoria marca as aprovadas.
-export const REPO_PADRAO = 'HerbertJulio/specialist-agent'
+export const REPO_PADRAO = 'Howlks/specialist-agent'
 
 /** Aceita "dono/repo" ou o endereço do GitHub e devolve "dono/repo". */
 export function normalizarRepo(valor: unknown): string {

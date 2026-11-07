@@ -25,7 +25,7 @@
   "homepage": "https://specialistagent.com.br",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HerbertJulio/specialist-agent.git",
+    "url": "git+https://github.com/Howlks/specialist-agent.git",
     "directory": "packages/cli"
   },
   "keywords": [

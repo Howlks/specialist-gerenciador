@@ -1,6 +1,6 @@
 # Como publicar
 
-O código está na branch `v3` do repositório público `HerbertJulio/specialist-agent`. O domínio `specialistagent.com.br` é servido pelo GitHub Pages a partir da branch `gh-pages`, de graça. Os custos e as opções grátis de cada parte estão em [CUSTO-ZERO.md](CUSTO-ZERO.md).
+O código está na branch `v3` do repositório `Howlks/specialist-agent` (antes `HerbertJulio/specialist-agent`; veja [Mudança de dono](#mudança-de-dono-transição)). O domínio `specialistagent.com.br` é servido pelo GitHub Pages a partir da branch `gh-pages`, de graça. Os custos e as opções grátis de cada parte estão em [CUSTO-ZERO.md](CUSTO-ZERO.md).
 
 ## O que acontece sozinho
 
@@ -17,7 +17,7 @@ Commits só de `docs`, `ci`, `chore`, `test`, `style` ou `build` não lançam ve
 ## Configurar uma vez
 
 1. **Deixar a `v3` como branch principal.** Em **Settings > General > Default branch**, escolha `v3`. Sem isso, o GitHub não roda as Actions agendadas (catálogo de segunda, vitrine, descoberta) e a `main` antiga ainda pode publicar o site antigo por cima com a Action **Deploy Docs**.
-2. **Publicação no npm sem token.** Em [npmjs.com](https://www.npmjs.com/package/specialist-agent), entre em **Settings > Trusted Publisher**, escolha **GitHub Actions** e preencha: dono `HerbertJulio`, repositório `specialist-agent`, arquivo `lancar-versao.yml`. Pronto: a Action publica com proveniência e sem guardar senha. (Alternativa: criar um token "Automation" no npm e guardar como segredo `NPM_TOKEN` no GitHub.) Para mandar ao npm uma versão que já saiu antes disso, abra **Actions > Lançar versão > Run workflow** e preencha o campo **npm** com a tag (por exemplo `v3.2.0`).
+2. **Publicação no npm sem token.** Em [npmjs.com](https://www.npmjs.com/package/specialist-agent), entre em **Settings > Trusted Publisher**, escolha **GitHub Actions** e preencha: dono `Howlks`, repositório `specialist-agent`, arquivo `lancar-versao.yml`. A versão 3.2.0 saiu com o dono antigo (`HerbertJulio`): troque antes da próxima versão, senão o npm recusa a publicação. Pronto: a Action publica com proveniência e sem guardar senha. (Alternativa: criar um token "Automation" no npm e guardar como segredo `NPM_TOKEN` no GitHub.) Para mandar ao npm uma versão que já saiu antes disso, abra **Actions > Lançar versão > Run workflow** e preencha o campo **npm** com a tag (por exemplo `v3.2.0`).
 3. **Login com Google (opcional).** Siga [CONTA.md](CONTA.md). Enquanto não configurar, o botão de entrar fica escondido.
 
 Não precisa de loja, conta de desenvolvedor da Microsoft ou da Apple, nem certificado: o gerenciador é instalado por um comando, na pasta do usuário, e o pacote é conferido pelo sha256 (veja [APP.md](APP.md)).

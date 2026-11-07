@@ -87,7 +87,7 @@ describe('config que vai para o navegador', () => {
   it('patrocínio vencido sai, repositório da comunidade tem padrão e o npm só com versão', () => {
     const c = montarConfigPublica(configSecreta)
     expect(patrociniosAtivos(c.patrocinios, '2026-11-01').map((p) => p.nome)).toEqual(['Ativo', 'Sem data'])
-    expect(c.comunidade.repositorio).toBe('HerbertJulio/specialist-agent')
+    expect(c.comunidade.repositorio).toBe('Howlks/specialist-agent')
     expect(c.npm.versao).toBe('')
     expect(temApoio(c)).toBe(true)
     expect(temApoio(montarConfigPublica(config))).toBe(false)
