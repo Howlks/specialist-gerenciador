@@ -8,8 +8,9 @@
 //   dist/interface/             a janela (React), servida pelo agente em 127.0.0.1
 //   dist/icones/                ícones dos atalhos
 //   dist/catalog.json           o catálogo que vem junto
+//   dist/licencas/              as licenças que vão junto: OFL das fontes da janela, CC BY do catálogo e a nota da marca
 import { build } from 'esbuild'
-import { copyFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build as viteBuild } from 'vite'
@@ -54,4 +55,12 @@ mkdirSync(join(DIST, 'icones'), { recursive: true })
 for (const n of ['icone.png', 'icone.ico']) copyFileSync(join(GER, 'build', n), join(DIST, 'icones', n))
 copyFileSync(join(RAIZ, 'catalog', 'catalog.json'), join(DIST, 'catalog.json'))
 copyFileSync(join(RAIZ, 'LICENSE'), join(PKG, 'LICENSE'))
+// A janela leva as fontes da marca (SIL OFL 1.1), que exige o texto da licença junto; o catálogo é CC BY 4.0.
+const LICENCAS = join(DIST, 'licencas')
+const FONTES = join(RAIZ, 'packages', 'brand', 'fonts')
+mkdirSync(LICENCAS, { recursive: true })
+const ofl = readdirSync(FONTES).filter((n) => /^OFL-.+\.txt$/.test(n))
+if (!ofl.length) throw new Error('faltam os arquivos OFL-*.txt das fontes em packages/brand/fonts')
+for (const n of ofl) copyFileSync(join(FONTES, n), join(LICENCAS, n))
+for (const n of ['LICENSE-CONTENT.md', 'MARCA.md']) copyFileSync(join(RAIZ, n), join(LICENCAS, n))
 console.log('Pacote pronto em packages/cli/dist.')

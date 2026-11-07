@@ -99,4 +99,4 @@ O Specialist Agent não é dono, autor nem mantenedor dos projetos listados. Cad
 
 ## Licença
 
-[MIT](LICENSE). As fontes em `packages/brand/fonts` usam a licença SIL Open Font License 1.1.
+O código usa a licença [MIT](LICENSE). O catálogo e a documentação usam a [CC BY 4.0](LICENSE-CONTENT.md). O nome e os logos do Specialist Agent não são licenciados ([MARCA.md](MARCA.md)). As fontes em `packages/brand/fonts` usam a SIL Open Font License 1.1.
