@@ -3,6 +3,13 @@
 <p align="center"><b>Transforme o seu Claude Code num especialista.</b><br>
 O gerenciador de pacotes da sua IA: instale, atualize, ligue e desligue mods, skills, plugins e programas num lugar só.</p>
 
+<p align="center">
+<a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="Versão no npm"></a>
+<a href="https://github.com/Howlks/specialist-agent/actions/workflows/validar.yml"><img src="https://github.com/Howlks/specialist-agent/actions/workflows/validar.yml/badge.svg?branch=v3" alt="Validar"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/c%C3%B3digo-MIT-blue" alt="Código: MIT"></a>
+<a href="LICENSE-CONTENT.md"><img src="https://img.shields.io/badge/cat%C3%A1logo-CC%20BY%204.0-lightgrey" alt="Catálogo: CC BY 4.0"></a>
+</p>
+
 ---
 
 O Specialist Agent é um gerenciador de pacotes de IA para Windows, Mac e Linux. Ele instala e gerencia projetos famosos do GitHub para o Claude Code e para IA no seu computador: você escolhe um pack pronto (ou monta o seu no site), vê o que roda na sua máquina e o gerenciador instala, atualiza, liga, desliga e remove. Site e gerenciador em português e inglês, com troca automática.
@@ -26,7 +33,7 @@ O instalador põe um agente pequeno na sua pasta de usuário, cria o atalho e ab
 - **Gerenciador**: mostra o que está instalado, o que tem atualização e o que está parado, liga e desliga skills, plugins, mods e conectores com uma chave, mostra o que você mais usa e se atualiza sozinho. Veja [docs/APP.md](docs/APP.md).
 - **Seguro por padrão**: o agente só escuta no próprio computador (`127.0.0.1`), exige um código secreto criado na instalação, recusa pedidos de outros sites e só instala o que está no catálogo, depois da sua confirmação. Cada versão é instalada de verdade no Windows, no Mac e no Linux antes de sair.
 - **Conta com Google**: o que você escolhe no site aparece no gerenciador, e o que o gerenciador instalou aparece no site. Os dados ficam no Google Drive da própria pessoa, sem servidor nosso. Veja [docs/CONTA.md](docs/CONTA.md).
-- **144 projetos** com estrelas, contribuidores, licença e data de atualização vindos do GitHub, e **30 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (sempre para uso autorizado).
+- **144 projetos** com estrelas, contribuidores, licença e data de atualização vindos do GitHub, e **30 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (marcada como uso avançado, com aviso de risco antes de instalar).
 - **Checagem do PC**: diz o que roda bem, o que roda no limite e o que não roda.
 - **Terminal e conector MCP**: `npx specialist-agent` também instala pelo terminal e liga o catálogo ao Claude Code.
 - **Vitrine da comunidade**: packs enviados como issue e aprovados pela curadoria aparecem no site.
@@ -75,7 +82,9 @@ Abra http://localhost:4321. Para parar, aperte Ctrl+C.
 
 ## Automação sem custo
 
-| Quando | O que acontece |
+As Actions que publicam, lançam versão ou gravam no repositório ficam desligadas até a variável `SA_AUTOMACAO=ligada` existir no repositório; o npm pede também `SA_NPM=ligado`. Detalhes em [docs/PUBLICAR.md](docs/PUBLICAR.md#automação-desligada-até-você-ligar).
+
+| Quando (com a automação ligada) | O que acontece |
 |---|---|
 | A cada funcionalidade nova | A Action **Lançar versão** dá o próximo número pelos commits, roda os testes, instala de verdade no Windows, no Mac e no Linux, cria a Release com o pacote do agente, publica o mesmo pacote no npm e atualiza o site. Os gerenciadores instalados se atualizam sozinhos. |
 | A cada envio | **Validar** roda os testes, confere os tipos e testa a instalação nos três sistemas. **Publicar o site** publica o site quando ele ou os dados mudam. |
@@ -89,9 +98,17 @@ Como publicar e o que configurar uma vez: [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
 O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/apoie)) e com links de afiliado sinalizados, que nunca mudam a ordem, as estrelas ou os filtros do catálogo. Tudo está na página de [transparência](https://specialistagent.com.br/transparencia).
 
-## Curadoria
+## Comunidade
 
-Como adicionar um projeto ou um pack: [docs/CURADORIA.md](docs/CURADORIA.md).
+- Dúvidas, ideias e setups: [Discussions](https://github.com/Howlks/specialist-agent/discussions).
+- Sugerir um projeto, mandar um pack ou relatar um erro: [issues](https://github.com/Howlks/specialist-agent/issues/new/choose).
+- Como contribuir e as regras da curadoria: [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/CURADORIA.md](docs/CURADORIA.md). Código de conduta: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Falha de segurança: nunca em issue pública. Veja [SECURITY.md](SECURITY.md).
+- Contato: hello@howlks.com.
+
+## Apoie
+
+Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/apoie). Dar uma estrela no repositório e mandar o seu setup para a vitrine também ajudam.
 
 ## Aviso
 
@@ -100,3 +117,15 @@ O Specialist Agent não é dono, autor nem mantenedor dos projetos listados. Cad
 ## Licença
 
 O código usa a licença [MIT](LICENSE). O catálogo e a documentação usam a [CC BY 4.0](LICENSE-CONTENT.md). O nome e os logos do Specialist Agent não são licenciados ([MARCA.md](MARCA.md)). As fontes em `packages/brand/fonts` usam a SIL Open Font License 1.1.
+
+---
+
+## In English
+
+Specialist Agent is a free, open source, ad-free package manager for Claude Code and local AI on Windows, Mac and Linux. It installs well-known GitHub projects (mods, skills, plugins, MCP connectors and desktop apps) from a curated catalog of ready-made packs, checks what runs on your PC, and lets you update, enable, disable and remove them from a local manager that opens in your browser. The website and the manager are available in Portuguese and English.
+
+- Install: `irm https://specialistagent.com.br/instalar.ps1 | iex` (Windows) or `curl -fsSL https://specialistagent.com.br/instalar.sh | sh` (Mac and Linux), or `npx specialist-agent abrir` with Node.js.
+- Reverse engineering, malware analysis and similar dual-use tools are marked as **advanced use** and show a risk warning on the site, in the manager and in the CLI before anything is installed.
+- Questions and ideas: [Discussions](https://github.com/Howlks/specialist-agent/discussions). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Contact: hello@howlks.com.
+- Support: Pix and GitHub Sponsors on the [support page](https://specialistagent.com.br/apoie?lang=en). Affiliate links are always labeled and never change the catalog order.
+- License: code under [MIT](LICENSE), catalog and docs under [CC BY 4.0](LICENSE-CONTENT.md); the name and logos are not licensed ([MARCA.md](MARCA.md)). Not affiliated with Anthropic.
