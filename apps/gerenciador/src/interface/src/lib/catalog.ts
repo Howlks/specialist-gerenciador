@@ -18,6 +18,16 @@ export function advancedPacksOf(id: string, packs: readonly Pack[]): Pack[] {
   return com.length && com.every(isAdvanced) ? com : []
 }
 
+/**
+ * Packs de uso avançado que o plano precisa avisar: os que valem para algum item ativo (item que só existe em packs
+ * de uso avançado) e os marcados que vêm inteiros no plano, mesmo sem nenhum item exclusivo deles.
+ */
+export function advancedPacksForPlan(planned: readonly string[], active: readonly string[], packs: readonly Pack[]): Pack[] {
+  const todos = new Set(planned)
+  const ligados = new Set(active.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
+  return packs.filter((p) => ligados.has(p.id) || (isAdvanced(p) && p.mods.length > 0 && p.mods.every((id) => todos.has(id))))
+}
+
 /** Item de uso avançado, pela marca dele ou por só existir em packs de uso avançado. */
 export const isAdvancedItem = (m: CatalogItem | null | undefined, packs: readonly Pack[]): boolean => !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)
 
