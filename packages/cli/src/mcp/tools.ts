@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { byStars, indexCatalog, matchesSearch } from '@specialist-agent/core/catalog'
+import { advancedItems, advancedText, byStars, indexCatalog, isAdvanced, matchesSearch } from '@specialist-agent/core/catalog'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { buildPlan } from '@specialist-agent/core/plan'
@@ -56,13 +56,18 @@ function itemCard(m: CatalogItem, lang: Lang) {
     official: !!m.official,
     security: seg ? seg.revisado?.nivel || seg.nivel || null : null,
     worksIn: m.env,
+    advancedUse: isAdvanced(m),
   }
 }
+
+/** Uso avançado: o risco (e o aviso de rede) que o agente precisa mostrar à pessoa antes de instalar. */
+const advancedWarning = (m: CatalogItem | Pack, lang: Lang) =>
+  isAdvanced(m) ? { risk: advancedText(m, 'risco', lang), network: advancedText(m, 'rede', lang) || null } : null
 
 export const TOOLS = [
   {
     name: 'search_catalog',
-    description: 'Search the Specialist Agent catalog of verified GitHub projects for Claude Code and local AI (plugins, mods, skills, MCP connectors, desktop apps). Use it when the user wants a new capability (video, voice, games, design, reverse engineering...). Returns the most starred matches with a security level (ok, atencao = review first, risco).',
+    description: 'Search the Specialist Agent catalog of verified GitHub projects for Claude Code and local AI (plugins, mods, skills, MCP connectors, desktop apps). Use it when the user wants a new capability (video, voice, games, design, reverse engineering...). Returns the most starred matches with a security level (ok, atencao = review first, risco). Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
     inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to search, e.g. "roblox", "voice clone", "ghidra"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
   },
   {
@@ -82,7 +87,7 @@ export const TOOLS = [
   },
   {
     name: 'install_plan',
-    description: 'Show the exact install commands for items or packs (use "pack:<id>" for a pack) on this system, including dependencies. Nothing is executed.',
+    description: 'Show the exact install commands for items or packs (use "pack:<id>" for a pack) on this system, including dependencies. Nothing is executed. When advancedUse is not null, show its risk warnings to the user and get an explicit yes before installing.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
   {
@@ -154,6 +159,7 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
         whatItDoes: pick(m, 'what', lang),
         howToUse: pick(m, 'run', lang),
         note: pick(m, 'note', lang) || null,
+        advancedWarning: advancedWarning(m, lang),
         level: m.lvl,
         runsOnThisPC: { verdict: v.k, detail: v.t },
         license: m.gh?.licenca || null,
@@ -164,7 +170,7 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
     },
     list_packs({ theme } = {}) {
       const list = catalog.pacotes.filter((p) => !theme || p.tema === theme)
-      return { themes: catalog.temas || {}, packs: list.map((p) => ({ id: p.id, theme: p.tema || null, name: pick(p, 'name', lang), pitch: pick(p, 'pitch', lang), goal: pick(p, 'goal', lang), items: p.mods })) }
+      return { themes: catalog.temas || {}, packs: list.map((p) => ({ id: p.id, theme: p.tema || null, name: pick(p, 'name', lang), pitch: pick(p, 'pitch', lang), goal: pick(p, 'goal', lang), items: p.mods, advancedWarning: advancedWarning(p, lang) })) }
     },
     check_pc() {
       const h = getPC()
@@ -177,8 +183,17 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
       const { ids: list, unknown } = expandIds(ids as unknown[] | undefined, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
       const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join })
+      const packs = (Array.isArray(ids) ? ids : []).map((x) => index.packById[String(x).trim().toLowerCase().replace(/^(pack|combo):/, '')]).filter((p): p is Pack => !!p && isAdvanced(p))
+      const advanced = advancedItems(plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id), index.byId)
       return {
         system: os,
+        advancedUse: advanced.length || packs.length
+          ? {
+              mustShowUser: 'Show these warnings to the user and get an explicit yes before installing.',
+              packs: packs.map((p) => ({ id: p.id, ...advancedWarning(p, lang) })),
+              items: advanced.map((m) => ({ id: m.id, ...advancedWarning(m, lang) })),
+            }
+          : null,
         folder: plan.base,
         unknown,
         prerequisites: plan.prereqs.map((p) => ({ id: p.id, found: p.found })),

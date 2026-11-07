@@ -40,4 +40,7 @@ export const corItem = (m: Item) => COR_AMBIENTE[m.env.includes('app') ? 'app' :
 /** Temas que têm pelo menos um pack, na ordem do catálogo. */
 export const TEMAS: readonly string[] = Object.keys(CATALOGO.temas).filter((k) => PACKS.some((p) => p.tema === k))
 
+/** Uso avançado (item ou pack): o aviso de risco aparece antes de instalar. */
+export const ehAvancado = (x: Pick<Item, 'avancado'> | Pick<Pack, 'avancado'> | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
+
 export const totalEstrelas = () => ITENS.reduce((n, m) => n + (m.gh.estrelas || 0), 0)

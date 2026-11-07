@@ -1,7 +1,7 @@
 // specialist-agent instalar <alvos> [--simular] [--sim] [--sistema win|mac|linux]
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { indexCatalog } from '@specialist-agent/core/catalog'
+import { advancedItems, indexCatalog, isAdvanced } from '@specialist-agent/core/catalog'
 import { applyOverrides, currentOS, OS_NAMES, parseOS } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
@@ -11,8 +11,8 @@ import type { OS, PC } from '@specialist-agent/core/types'
 import { UsageError, flagText, type Flags } from '../args.ts'
 import { catalogNote, defaultBase, getCatalog } from '../context.ts'
 import { executePlan } from '../install/execute.ts'
-import { printPlan } from '../install/print.ts'
-import { CLI, ask, c, fail, isYes, say } from '../ui.ts'
+import { printAdvanced, printPlan } from '../install/print.ts'
+import { CLI, ask, c, fail, isYes, say, wrap } from '../ui.ts'
 
 /** O computador para o plano: detectado e/ou informado com --gpu, --vram e --ram. */
 function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
@@ -44,7 +44,7 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
   const res = await getCatalog(flags)
   const cat = res.catalog
   const index = indexCatalog(cat)
-  const { ids, unknown } = resolveTargets(targets, index)
+  const { ids, unknown, used } = resolveTargets(targets, index)
   if (unknown.length) {
     reportUnknown(unknown, (t) => suggest(t, cat))
     return 1
@@ -79,6 +79,14 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
   )
   printPlan(plan, { catalogNote: 'Catálogo com ' + catalogNote(res) + (preview ? `. Simulação para ${OS_NAMES[os]}: os pré-requisitos aparecem como se faltassem.` : '') })
   const active = plan.items.filter((it) => it.status !== 'skip')
+  // Uso avançado: o aviso aparece sempre antes da pergunta, e o --sim sozinho não basta para instalar.
+  const advItems = advancedItems(
+    active.map((it) => it.m.id),
+    index.byId,
+  )
+  const advPacks = used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack] : []))
+  const advanced = advItems.length + advPacks.length > 0
+  if (active.length) printAdvanced(advItems, advPacks)
   if (!active.length) {
     say()
     say(`  Nada para instalar no ${OS_NAMES[os]}.`)
@@ -89,9 +97,15 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
     say(c.bold('  Simulação: nada foi instalado.') + c.dim(` Para instalar, rode sem --simular.`))
     return 0
   }
+  if (flags.sim && advanced && !flags.avancado) {
+    say()
+    fail('  Nada foi instalado: o plano tem uso avançado.')
+    say(wrap('Leia os avisos acima. Para instalar sem perguntar, rode de novo com --sim --avancado.', 2))
+    return 1
+  }
   if (!flags.sim) {
     say()
-    if (!isYes(await ask('  Instalar agora? [s/N] '))) {
+    if (!isYes(await ask(advanced ? '  Leu os avisos de uso avançado e quer instalar agora? [s/N] ' : '  Instalar agora? [s/N] '))) {
       say('  Cancelado. Nada foi instalado.')
       return 0
     }

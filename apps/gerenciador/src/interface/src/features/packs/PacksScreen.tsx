@@ -6,10 +6,11 @@ import { Button, linkButtonClass } from '../../components/Button'
 import { Chip, Chips } from '../../components/Chip'
 import { ExternalLink } from '../../components/ExternalLink'
 import { Minis } from '../../components/Minis'
-import { securityLevel } from '../../lib/catalog'
+import { isAdvanced, securityLevel } from '../../lib/catalog'
 import { cx } from '../../lib/format'
 import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { AdvancedPackNotice } from '../advanced/AdvancedNotice'
 import { TopBar } from '../shell/TopBar'
 import s from './Packs.module.css'
 
@@ -31,11 +32,13 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
     <article className={s.pack}>
       <div className={s.row}>
         <Tag>{lab('temas', p.tema)}</Tag>
+        {isAdvanced(p) || mods.some((id) => isAdvanced(byId[id])) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
       </div>
       <h3>{ptx(p, 'name')}</h3>
       {p.pitch && <p className={s.pitch}>{ptx(p, 'pitch')}</p>}
       <p className={s.goal}>{ptx(p, 'goal')}</p>
       {mods.some((id) => securityLevel(byId[id]) === 'risco') && <VerdictTag as="p" kind="no" label={t('seg.packRisk')} />}
+      <AdvancedPackNotice pack={p} items={mods.map((id) => byId[id]!)} />
       <Minis items={mods.map((id) => ({ key: id, label: tx(byId[id], 'name'), done: have.has(id) }))} onPick={a.openItem} />
       <Bar percent={pct} />
       <div className={s.foot}>

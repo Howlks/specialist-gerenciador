@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Plan, RequestOrigin } from '../../../../shared/types'
 import { Spinner } from '../../components/Badges'
 import { Button } from '../../components/Button'
@@ -6,7 +7,9 @@ import { Icon } from '../../components/Icon'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { useJudge } from '../../hooks/useVerdict'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { isAdvanced } from '../../lib/catalog'
 import { useStepText } from '../activity/JobSteps'
+import { AdvancedPlanNotice } from '../advanced/AdvancedNotice'
 import { PlanItems, type PlanLine } from './PlanItems'
 import { planWarnings } from './planWarnings'
 import s from './Plan.module.css'
@@ -28,6 +31,12 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
     return { key: i.id, icon: 'check', tone: 'ok', name, note: i.why ? t('plan.why', tx(byId[i.why], 'name')) : undefined }
   })
   const warns = planWarnings(plan, byId, catalog, judge, (m) => tx(m, 'name'), t)
+  // Uso avançado: os itens marcados que vão ser instalados e os packs de uso avançado pedidos inteiros.
+  const [acked, setAcked] = useState(false)
+  const advItems = active.map((i) => byId[i.id]).filter((m) => !!m && isAdvanced(m))
+  const planned = new Set(plan.items.map((i) => i.id))
+  const advPacks = catalog.pacotes.filter((p) => isAdvanced(p) && p.mods.every((id) => planned.has(id)))
+  const mustAck = advItems.length + advPacks.length > 0
   const prefix = (k: string) => (k === 'note' ? 'i ' : k === 'open' ? '→ ' : k === 'copy' ? '(terminal) $ ' : '$ ')
   const cmds = plan.steps
     .filter((st) => st.k !== 'mkdir')
@@ -54,6 +63,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
             </Chips>
           </div>
         )}
+        <AdvancedPlanNotice items={advItems} packs={advPacks} acked={acked} onAck={setAcked} />
         {warns.length > 0 && (
           <div className={s.warns}>
             {warns.map((w) => (
@@ -71,7 +81,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
       </ModalBody>
       <ModalFooter legal={t('plan.legal')}>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
-        <Button variant="pri" disabled={!active.length} onClick={() => void a.confirmPlan()}>
+        <Button variant="pri" disabled={!active.length || (mustAck && !acked)} onClick={() => void a.confirmPlan()}>
           {t('a.installN', active.length)}
         </Button>
       </ModalFooter>

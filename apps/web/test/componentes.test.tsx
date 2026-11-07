@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { itemPorId } from '@/lib/catalogo'
+import { itemPorId, packPorId } from '@/lib/catalogo'
 import { montarConfigPublica } from '@/lib/config'
 import { lerEstado, mudarEstado } from '@/lib/estado'
 import { Rico } from '@/lib/i18n/Rico'
@@ -11,6 +11,8 @@ import { CartaoInstalar } from '@/features/inicio/CartaoInstalar'
 import { Terminal } from '@/features/inicio/Terminal'
 import { MeuSetup } from '@/features/setup/MeuSetup'
 import { Comunidade } from '@/features/comunidade/Comunidade'
+import { AvisoAvancado } from '@/features/avancado/AvisoAvancado'
+import { CartaoPack } from '@/features/packs/CartaoPack'
 import { Provedores } from './apoio'
 
 describe('Rico', () => {
@@ -27,6 +29,22 @@ describe('cartão de item', () => {
     expect(lerEstado().setup).toEqual(['superpowers'])
     expect(screen.getByRole('status').textContent).toMatch(/Superpowers/)
     expect(screen.getByRole('button', { pressed: true }).textContent).toMatch(/Plugado/)
+  })
+})
+
+describe('uso avançado', () => {
+  it('o item marcado tem o selo e o aviso de risco; o x64dbg-mcp ensina a fechar a rede', () => {
+    render(<Provedores><CartaoItem item={itemPorId('frida')!} /><AvisoAvancado item={itemPorId('x64dbg-mcp')!} /><AvisoAvancado item={itemPorId('ollama')!} /></Provedores>)
+    expect(screen.getAllByText('Uso avançado').length).toBeGreaterThan(0)
+    const aviso = screen.getByRole('note', { name: /Uso avançado: leia antes de instalar/ })
+    expect(aviso.textContent).toMatch(/127\.0\.0\.1/)
+    expect(screen.getAllByRole('note')).toHaveLength(1)
+  })
+  it('pack do tema reversa e pack com item marcado mostram o aviso', () => {
+    const { container } = render(<Provedores><CartaoPack pack={packPorId('reversa-pc')!} /><CartaoPack pack={packPorId('games-agentes')!} /><CartaoPack pack={packPorId('canal')!} /></Provedores>)
+    expect(container.textContent).toMatch(/Engenharia reversa de programas/)
+    expect(container.textContent).toMatch(/Tem item de uso avançado: Universal Modder/)
+    expect(screen.getAllByText('Uso avançado: leia antes de instalar')).toHaveLength(2)
   })
 })
 

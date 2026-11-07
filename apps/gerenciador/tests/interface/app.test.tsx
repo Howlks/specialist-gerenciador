@@ -72,6 +72,21 @@ describe('janela em modo demonstração', () => {
     await waitFor(() => expect(['done', 'manual']).toContain(store.get().jobs[0]?.state), { timeout: 8000 })
   }, 10000)
 
+  test('uso avançado: o aviso aparece no cartão e o plano só instala depois de confirmar a leitura', async () => {
+    await mount()
+    nav(/Descobrir/)
+    fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'frida' } })
+    const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByText('Frida'))!
+    expect(within(card).getByText('Uso avançado')).toBeTruthy()
+    fireEvent.click(within(card).getByRole('button', { name: 'Instalar' }))
+    const plan = await screen.findByRole('dialog', { name: /Instalar/ })
+    expect(within(plan).getByText(/aparelho de teste/)).toBeTruthy()
+    const instalar = within(plan).getByRole('button', { name: /^Instalar \d/ }) as HTMLButtonElement
+    expect(instalar.disabled).toBe(true)
+    fireEvent.click(within(plan).getByRole('checkbox', { name: /Li os avisos de uso avançado/ }))
+    expect(instalar.disabled).toBe(false)
+  })
+
   test('ligar e desligar mostra o item ocupado até a tarefa terminar', async () => {
     await mount()
     const sw = screen.getByRole('switch', { name: /Superpowers/ })

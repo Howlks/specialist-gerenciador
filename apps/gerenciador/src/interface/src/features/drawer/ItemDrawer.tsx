@@ -1,5 +1,6 @@
 import { Kind, Stars, Tag } from '../../components/Badges'
 import { Drawer } from '../../components/Drawer'
+import { isAdvanced } from '../../lib/catalog'
 import { installedIds, nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { CatalogDetails } from './CatalogDetails'
@@ -31,6 +32,7 @@ export function ItemDrawer() {
         <>
           <Kind kind={kind} label={kind === 'folder' ? t('k.folder') : lab('tipos', kind)} />
           {m?.official ? <Tag tone="official">{t('official')}</Tag> : null}
+          {isAdvanced(m) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
           {e?.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {m && <Stars count={m.gh?.estrelas || 0} text={fmtNum(m.gh?.estrelas)} />}
         </>

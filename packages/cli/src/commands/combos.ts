@@ -1,5 +1,5 @@
 // specialist-agent combos [id]
-import { indexCatalog } from '@specialist-agent/core/catalog'
+import { advancedText, indexCatalog, packHasAdvanced } from '@specialist-agent/core/catalog'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { resolveDeps, suggest } from '@specialist-agent/core/resolve'
 import type { Catalog, CatalogIndex, Pack } from '@specialist-agent/core/types'
@@ -13,7 +13,7 @@ function showCombos(cat: Catalog, index: CatalogIndex): number {
   say('  ' + c.bold(`Combos prontos (${cat.pacotes.length})`))
   for (const p of cat.pacotes) {
     say()
-    say(`  ${c.bold(p.name)}  ${c.dim(p.id)}${p.house ? '  ' + c.cyan('da casa') : ''}`)
+    say(`  ${c.bold(p.name)}  ${c.dim(p.id)}${p.house ? '  ' + c.cyan('da casa') : ''}${packHasAdvanced(p, index.byId) ? '  ' + c.red('uso avançado') : ''}`)
     if (p.goal) say(c.dim(wrap(p.goal, 4)))
     say(wrap(p.mods.map((id) => index.byId[id]?.name).join(', '), 4))
   }
@@ -27,8 +27,10 @@ function showCombos(cat: Catalog, index: CatalogIndex): number {
 export function showCombo(p: Pack, cat: Catalog, index: CatalogIndex): number {
   const { ids, why } = resolveDeps(p.mods, index.byId)
   say()
-  say(`  ${c.bold(p.name)}  ${c.dim(p.id)}${p.house ? '  ' + c.cyan('da casa') : ''}`)
+  say(`  ${c.bold(p.name)}  ${c.dim(p.id)}${p.house ? '  ' + c.cyan('da casa') : ''}${packHasAdvanced(p, index.byId) ? '  ' + c.red('uso avançado') : ''}`)
   if (p.goal) say(wrap(p.goal, 2))
+  const risco = advancedText(p, 'risco')
+  if (risco) say(c.yellow(wrap('Uso avançado: ' + risco, 2)))
   say()
   say('  ' + c.bold(`Itens (${p.mods.length})`))
   p.mods.forEach((id) => itemLines(index.byId[id]!, cat))

@@ -5,6 +5,7 @@ import { mudarEstado, useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Rico } from '@/lib/i18n/Rico'
 import { Aviso } from '@/components/Aviso'
+import { AvisoSetupAvancado } from '../avancado/AvisoAvancado'
 import { CartaoApp } from '../app/CartaoApp'
 import { useTemApp } from '../app/useTemApp'
 import { useVeredito } from '../meu-pc/usePC'
@@ -26,6 +27,7 @@ function Avisos({ todos, aInstalar }: { todos: Item[]; aInstalar: Item[] }) {
   const grandes = aInstalar.filter((m) => m.models && m.os[os])
   return (
     <>
+      <AvisoSetupAvancado itens={aInstalar} />
       {risco.length > 0 && <Aviso tipo="no">{T.t('seg.setRisk', { x: nomes(risco) })}</Aviso>}
       {ruins.length > 0 && <Aviso tipo="no">{T.t('set.wBad', { x: nomes(ruins) })}</Aviso>}
       {lentos.length > 0 && <Aviso>{T.t('set.wSlow', { x: nomes(lentos) })}</Aviso>}

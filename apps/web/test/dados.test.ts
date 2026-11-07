@@ -35,6 +35,23 @@ describe('build dos dados', () => {
     catalogo.pacotes[0].mods.push('nao-existe')
     expect(() => gerarDados({ catalogo, estatisticas: ler('data/estatisticas.json'), config })).toThrow(/não existe/)
   })
+  it('uso avançado: o aviso precisa vir nos dois idiomas', () => {
+    const catalogo = ler('data/catalogo.json')
+    const frida = catalogo.itens.find((m: { id: string }) => m.id === 'frida')
+    delete frida.en.risco
+    const ollama = catalogo.itens.find((m: { id: string }) => m.id === 'ollama')
+    ollama.risco = 'Um aviso sem a marca de uso avançado.'
+    catalogo.pacotes[0].avancado = 1
+    let erro = ''
+    try {
+      gerarDados({ catalogo, estatisticas: ler('data/estatisticas.json'), config })
+    } catch (e) {
+      erro = String((e as Error).message)
+    }
+    expect(erro).toContain('item frida: falta "en.risco"')
+    expect(erro).toContain('item ollama: "risco" só vale com "avancado": 1')
+    expect(erro).toContain(`pack ${catalogo.pacotes[0].id}: uso avançado sem o aviso "risco"`)
+  })
   it('feed do app: só os campos combinados e nada privado', () => {
     expect(Object.keys(dados.app)).toEqual(['versao', 'geradoEm', 'app', 'patrocinios', 'afiliados', 'pro', 'apoio', 'anuncieEmail', 'cursos'])
     expect(dados.app.cursos).toBe(false)

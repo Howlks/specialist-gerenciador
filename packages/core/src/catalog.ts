@@ -1,6 +1,6 @@
 // Catálogo: validação, campos padrão, índice e ajudantes de busca. Roda no navegador e no Node.
 import { norm } from './text.ts'
-import type { Ambiente, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType } from './types.ts'
+import type { AdvancedFields, Ambiente, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, Pack } from './types.ts'
 
 export const SUPPORTED_VERSION = 1
 export const INSTALL_TYPES: readonly InstallType[] = ['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir']
@@ -228,5 +228,22 @@ export function licenseInfo(l: string | null | undefined): { t: string; d: strin
   if (/GPL/.test(l || '')) return { t: l!, d: 'Livre, mas quem distribuir mudanças precisa abrir o código também.' }
   return { t: l && l !== 'NOASSERTION' ? l : 'Sem licença clara', d: 'Confira a licença no repositório antes de usar em algo comercial.' }
 }
+
+/** Uso avançado: o item ou o pack mostra o aviso de risco no site, no gerenciador e no terminal antes de instalar. */
+export const isAdvanced = (x: AdvancedFields | null | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
+
+/** Aviso de uso avançado no idioma pedido ("risco" ou "rede"). Sem o texto em inglês, usa o português. */
+export function advancedText(x: AdvancedFields | null | undefined, campo: 'risco' | 'rede', lang: 'pt' | 'en' = 'pt'): string {
+  if (!isAdvanced(x)) return ''
+  const en = lang === 'en' ? x!.en?.[campo] : ''
+  return String((typeof en === 'string' && en.trim()) || x![campo] || '').trim()
+}
+
+/** Itens de uso avançado de uma lista de ids, na ordem dela. */
+export const advancedItems = (ids: readonly string[], byId: Record<string, CatalogItem | undefined>): CatalogItem[] =>
+  ids.map((id) => byId[id]).filter((m): m is CatalogItem => !!m && isAdvanced(m))
+
+/** O pack pede o aviso: é de uso avançado ou tem algum item de uso avançado. */
+export const packHasAdvanced = (p: Pack, byId: Record<string, CatalogItem | undefined>): boolean => isAdvanced(p) || p.mods.some((id) => isAdvanced(byId[id]))
 
 export type { Catalog, CatalogIndex, CatalogItem, InstallSpec }

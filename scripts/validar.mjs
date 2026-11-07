@@ -16,6 +16,25 @@ const TIPOS_INSTALACAO = {
 };
 const OBRIGATORIOS = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "lvl", "i", "run"];
 
+// Uso avançado: item ou pack com "avancado": 1 mostra o aviso de risco ("risco", e "rede" quando ele abre uma porta
+// na rede) no site, no gerenciador e no terminal antes de instalar. Os dois textos vêm em português e em inglês.
+const texto = (x) => typeof x === "string" && x.trim().length >= 20 && x.length <= 500;
+export function validarAvancado(o, onde) {
+  const erros = [];
+  const marcado = o.avancado !== undefined;
+  if (marcado && o.avancado !== 1 && o.avancado !== true) erros.push(`${onde}: "avancado" precisa ser 1`);
+  for (const campo of ["risco", "rede"]) {
+    const pt = o[campo];
+    const en = o.en?.[campo];
+    if (pt === undefined && en === undefined) continue;
+    if (!marcado) erros.push(`${onde}: "${campo}" só vale com "avancado": 1`);
+    if (!texto(pt)) erros.push(`${onde}: "${campo}" precisa de um texto de 20 a 500 letras`);
+    if (!texto(en)) erros.push(`${onde}: falta "en.${campo}" (o aviso em inglês)`);
+  }
+  if (marcado && o.risco === undefined) erros.push(`${onde}: uso avançado sem o aviso "risco"`);
+  return erros;
+}
+
 export function validarCatalogo({ catalogo, estatisticas }) {
   const erros = [];
   const ids = new Set();
@@ -43,6 +62,7 @@ export function validarCatalogo({ catalogo, estatisticas }) {
     if (!verifica) erros.push(`${onde}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!verifica(item.i)) erros.push(`${onde}: instalação "${item.i.t}" incompleta`);
     if (estatisticas && !estatisticas.repos[item.repo]) erros.push(`${onde}: sem estatísticas para ${item.repo}`);
+    erros.push(...validarAvancado(item, onde));
   }
   for (const item of catalogo.itens) {
     for (const d of item.deps || []) if (!ids.has(d)) erros.push(`item ${item.id}: depende de "${d}", que não existe`);
@@ -55,6 +75,8 @@ export function validarCatalogo({ catalogo, estatisticas }) {
     if (!p.name || !p.goal || !Array.isArray(p.mods) || !p.mods.length) erros.push(`pack ${p.id}: incompleto`);
     for (const id of p.mods || []) if (!ids.has(id)) erros.push(`pack ${p.id}: item "${id}" não existe`);
     if (catalogo.temas && !catalogo.temas[p.tema]) erros.push(`pack ${p.id}: tema desconhecido "${p.tema}"`);
+    if (p.rede !== undefined) erros.push(`pack ${p.id}: "rede" vale só para itens`);
+    erros.push(...validarAvancado(p, `pack ${p.id}`));
   }
   return erros;
 }

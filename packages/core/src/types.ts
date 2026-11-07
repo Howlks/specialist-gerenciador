@@ -74,7 +74,22 @@ export interface CatalogItem {
   req: Requirements
   gh: GitHubInfo
   i: InstallSpec
+  /** Uso avançado: mostra o aviso de risco antes de instalar (veja AdvancedFields). */
+  avancado?: number | boolean
+  risco?: string
+  rede?: string
   [campo: string]: unknown
+}
+
+/**
+ * Uso avançado, para itens e packs: "avancado" liga o aviso, "risco" diz o perigo e como se proteger,
+ * "rede" (só itens) avisa que o programa abre uma porta na rede e como fechar. Os textos em inglês ficam em "en".
+ */
+export interface AdvancedFields {
+  avancado?: number | boolean
+  risco?: string
+  rede?: string
+  en?: { risco?: string; rede?: string; [campo: string]: unknown }
 }
 
 export interface Pack {
@@ -82,6 +97,8 @@ export interface Pack {
   name: string
   mods: string[]
   tema?: string
+  avancado?: number | boolean
+  risco?: string
   [campo: string]: unknown
 }
 

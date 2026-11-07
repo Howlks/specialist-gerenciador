@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { catalogUrl, downloadCatalog, indexCatalog, matchesSearch, normalizeCatalog, resolveChoice, validateCatalog } from '../src/catalog.ts'
+import { advancedItems, advancedText, catalogUrl, downloadCatalog, indexCatalog, isAdvanced, matchesSearch, normalizeCatalog, packHasAdvanced, resolveChoice, validateCatalog } from '../src/catalog.ts'
 import { decodeCode, encodeSetup, isSetupCode } from '../src/codes.ts'
 import { applyOverrides, parseGPU, parseOS, pcKnown, torchFor, verdict } from '../src/hardware.ts'
 import { loadCatalog } from '../src/node/catalog.ts'
@@ -65,6 +65,18 @@ describe('núcleo', () => {
     eq(resolveChoice('xyz', cat.tipos, 'tipo'), null, 'valor desconhecido devolve null')
     ok(matchesSearch(byId.kokoro, ['voz'], cat), 'a busca "voz" acha o Kokoro')
     ok(!matchesSearch(byId.ollama, ['voz', 'piano'], cat), 'a busca exige todas as palavras')
+  })
+
+  it('uso avançado', () => {
+    const reversa = ['remnux-mcp', 'ctf-skills', 'apktool', 'frida', 'objection', 'android-re', 'reverse-api', 'mitmproxy2swagger', 'universal-modder', 'x64dbg-mcp']
+    eq(cat.itens.filter((m) => isAdvanced(m)).map((m) => m.id).sort(), [...reversa].sort(), 'os itens de uso avançado do catálogo')
+    eq(cat.pacotes.filter((p) => isAdvanced(p)).map((p) => p.tema), ['reversa', 'reversa', 'reversa', 'reversa', 'reversa'], 'os 5 packs do tema reversa')
+    ok(advancedText(byId['x64dbg-mcp'], 'rede').includes('127.0.0.1') && advancedText(byId['x64dbg-mcp'], 'rede', 'en').includes('127.0.0.1'), 'x64dbg-mcp avisa da rede nos dois idiomas')
+    ok(advancedText(byId.frida, 'risco', 'en') !== advancedText(byId.frida, 'risco'), 'aviso em inglês')
+    eq(advancedText(byId.ollama, 'risco'), '', 'item comum sem aviso')
+    eq(advancedItems(['ollama', 'frida', 'nao-existe'], byId).map((m) => m.id), ['frida'], 'só os de uso avançado, na ordem')
+    ok(packHasAdvanced(index.packById['games-agentes']!, byId) && !isAdvanced(index.packById['games-agentes']), 'pack comum com item de uso avançado pede o aviso')
+    ok(!packHasAdvanced(index.packById['canal']!, byId), 'pack comum sem aviso')
   })
 
   it('códigos de setup', async () => {

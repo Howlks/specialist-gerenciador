@@ -103,6 +103,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say('  ' + c.bold('Opções'))
     row('--simular', 'só mostra o plano, não instala nada', '--dry-run')
     row('--sim', 'instala sem perguntar', '--yes, -y')
+    row('--avancado', 'junto do --sim, confirma que leu os avisos de uso avançado', '--advanced')
     row('--gpu --vram --ram', 'informa a placa e a memória, se a detecção errar')
     row('--atualizar', 'baixa o catálogo mais novo antes', '--update')
     row('--sistema <nome>', 'com --simular, mostra o plano para win, mac ou linux', '--os')
