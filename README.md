@@ -47,7 +47,7 @@ packages/brand/    cores, fontes e logos
 data/              catálogo, curadoria e configuração (editados à mão)
 catalog/           o catálogo público gerado
 scripts/           dados, segurança, curadoria, versão e publicação
-docs/              arquitetura, gerenciador, conta, publicação, curadoria e monetização
+docs/              arquitetura, gerenciador, conta, publicação e curadoria
 ```
 
 ## Rodar no seu computador
@@ -85,9 +85,9 @@ Abra http://localhost:4321. Para parar, aperte Ctrl+C.
 
 Como publicar e o que configurar uma vez: [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
-## Ganhar dinheiro
+## Como o projeto se mantém
 
-Tudo é ligado no `data/config.json`. Campo vazio deixa o recurso escondido. O passo a passo de cada fonte está em [docs/MONETIZACAO.md](docs/MONETIZACAO.md).
+O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/apoie)) e com links de afiliado sinalizados, que nunca mudam a ordem, as estrelas ou os filtros do catálogo. Tudo está na página de [transparência](https://specialistagent.com.br/transparencia).
 
 ## Curadoria
 

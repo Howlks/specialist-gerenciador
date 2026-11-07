@@ -21,7 +21,7 @@ Os dois cursos que estão em `data/cursos.json` têm **ementas provisórias**, e
 | `id` | Nome curto, sem acento e sem espaço, como `zero-ao-deploy`. Vai no endereço da página e no Supabase. Depois de abrir a turma, não mude. |
 | `status` | `em-breve` (mostra "Em breve" e o botão da lista de espera) ou `aberto` (mostra o botão de matrícula) |
 | `titulo`, `subtitulo`, `nivel`, `duracao` | Textos da página. `duracao` pode ficar vazio. |
-| `preco` | Texto livre, como `R$ 297` ou `12x de R$ 29,70`. Vazio esconde o preço. |
+| `preco` | Texto livre, com o preço e o parcelamento. Vazio esconde o preço. |
 | `checkout` | Link da página de compra (Hotmart, Kiwify...). Precisa começar com `https://`. |
 | `certificado` | `true` mostra "Certificado" na página do curso |
 | `gratis` | `true` mostra o selo "Grátis" |
@@ -148,7 +148,7 @@ Aula sem linha aparece com cadeado para o aluno. Dá para liberar uma aula por s
   maria@exemplo.com,zero-ao-deploy
   joao@exemplo.com,zero-ao-deploy
   ```
-  Depois use **Table Editor → matriculas → Insert → Import data from CSV**. Serve também para turmas de prefeitura, em que o aluno não paga: a prefeitura manda a lista de e-mails e você importa.
+  Depois use **Table Editor → matriculas → Insert → Import data from CSV**. Serve também para turmas gratuitas: quem organiza a turma manda a lista de e-mails e você importa.
 - **Avise o aluno:** "Entre em specialistagent.com.br/#cursos com o mesmo e-mail da matrícula."
 - **Tirar o acesso:** apague a linha da matrícula. O acesso acaba na hora; um link de PDF que já tinha sido aberto vale até completar 1 hora.
 
