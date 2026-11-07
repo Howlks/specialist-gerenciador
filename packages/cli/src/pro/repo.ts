@@ -10,9 +10,9 @@ export const APOIE_URL = 'https://specialistagent.com.br/apoie'
 
 declare const __SA_SPONSORS__: string | undefined
 /**
- * A conta patrocinada no GitHub Sponsors: apoio.githubSponsors do data/config.json, gravada no pacote na hora do build.
- * É a única configuração de dono: o GitHub Sponsors só dá acesso a repositório da conta patrocinada, então o
- * repositório do Pro fica nela. Vazio (ainda sem decisão entre a conta pessoal e a organização) = Pro fechado.
+ * Dono do repositório do Pro, gravado no pacote na hora do build. Só vem preenchido com pro.ligado = true no
+ * data/config.json (desligado por padrão), e aí é a conta patrocinada (apoio.githubSponsors): o GitHub Sponsors só dá
+ * acesso a repositório da conta patrocinada. Preencher o Sponsors só para doações não abre o Pro.
  */
 export const SPONSORS_OWNER = typeof __SA_SPONSORS__ === 'string' ? __SA_SPONSORS__ : ''
 export const proRepoOf = (owner: string) => (owner ? `${owner}/specialist-agent-pro` : '')

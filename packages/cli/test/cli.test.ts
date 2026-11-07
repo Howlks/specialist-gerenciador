@@ -11,6 +11,7 @@ import { parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, expandIds, TOOLS } from '../src/mcp/tools.ts'
+import { donoDoPro } from '../src/pro/dono.ts'
 import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, proRepoOf, APOIE_URL } from '../src/pro/repo.ts'
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
@@ -35,6 +36,10 @@ describe('terminal', () => {
     eq(DEFAULT_PRO_REPO, '', 'sem conta patrocinada no código, o Pro não tem repositório')
     throws(() => proRepo({}), 'sem conta patrocinada, o Pro fica fechado', (e) => /ainda não abriu/.test(e.message))
     eq(proRepoOf('Howlks'), 'Howlks/specialist-agent-pro', 'o repositório do Pro fica na conta patrocinada')
+    eq(donoDoPro({ apoio: { githubSponsors: 'Howlks' } }), '', 'Sponsors só para doações não abre o Pro')
+    eq(donoDoPro({ apoio: { githubSponsors: 'Howlks' }, pro: { ligado: true } }), 'Howlks', 'com pro.ligado, o Pro usa a conta patrocinada')
+    eq(donoDoPro({ apoio: { githubSponsors: 'x; y' }, pro: { ligado: true } }), '', 'conta estranha não abre o Pro')
+    eq(donoDoPro(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'data', 'config.json'), 'utf8'))), '', 'o config do repositório vem com o Pro desligado')
     eq(proRepo({ SPECIALIST_PRO_REPO: 'outra/conta' }), 'outra/conta', 'SPECIALIST_PRO_REPO troca o repositório')
     throws(() => proRepo({ SPECIALIST_PRO_REPO: 'x; rm -rf /' }), 'recusa repositório estranho')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'https://loja.exemplo/pro' }), 'https://loja.exemplo/pro', 'link de compra opcional')
