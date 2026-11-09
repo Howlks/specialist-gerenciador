@@ -1,5 +1,5 @@
-// Pedidos de remover e desligar que chegam do site (links specialist-agent://): a janela mostra o que vai mudar
-// e só chama o agente depois do clique em confirmar.
+// Pedidos de remover e desligar que chegam do site (links specialist-agent://), voltar versão e ignorar versão:
+// a janela mostra o que vai mudar e só chama o agente depois do clique em confirmar.
 import type { SaApi } from '../../../shared/api'
 import type { Entry, RequestOrigin } from '../../../shared/types'
 import type { Store } from './store'
@@ -18,6 +18,21 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
     openBulk(action: BulkAction, ids: string[], from: RequestOrigin) {
       const known = [...new Set(ids)].filter((id) => get().byId[id])
       if (known.length) set({ modal: { type: 'bulk', action, ids: known, from } })
+    },
+    askRollback: (key: string) => set({ modal: { type: 'rollback', key } }),
+    async confirmRollback(done: string) {
+      const m = get().modal
+      if (m?.type !== 'rollback') return
+      set({ modal: null, drawer: null })
+      await api.rollback(m.key)
+      toast(done)
+      set({ view: 'activity' })
+    },
+    /** Ignora a versão nova (ou, com null, volta a avisar). */
+    async ignoreVersion(key: string, version: string | null, done: string) {
+      const scan = await api.ignoreVersion(key, version)
+      set((s) => ({ scan: { ...scan, lastCheck: scan.lastCheck || s.scan.lastCheck } }))
+      if (done) toast(done)
     },
     async confirmBulk(done: string) {
       const m = get().modal

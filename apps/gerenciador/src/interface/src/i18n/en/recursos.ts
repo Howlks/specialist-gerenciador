@@ -14,7 +14,7 @@ export const recursos = {
   'req.disableNote': 'Disabling deletes nothing: you can enable it again in Installed.',
   'rb.action': 'Roll back',
   'rb.title': (n) => `Roll ${n} back to the previous version?`,
-  'rb.sub': (v, quando) => `Goes back to ${v}, the version from before the update on ${quando}.`,
+  'rb.sub': (v, quando) => `Goes back to ${v}, saved before the update (${quando}).`,
   'rb.code': (c) => `Plan code: ${c}`,
   'rb.manual': "This type can't roll back on its own: I'll open the previous version's page for you to download.",
   'rb.none': 'No previous version saved. One is saved on every update made by the manager.',

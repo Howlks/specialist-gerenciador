@@ -27,6 +27,7 @@ export type Modal =
   | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null }
   | { type: 'web'; files: WebFile[]; folder: string }
   | { type: 'remove'; key: string }
+  | { type: 'rollback'; key: string }
   | { type: 'bulk'; action: 'remove' | 'disable'; ids: string[]; from: RequestOrigin }
   | { type: 'erase' }
 

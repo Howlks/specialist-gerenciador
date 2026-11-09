@@ -5,12 +5,14 @@ import type { SaCalls } from '../shared/api.ts'
 import type { BootData, Lang, OpenTarget, Settings } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
 import type { Atualizacao } from './atualizacao.ts'
+import type { FetchLike } from './catalog.ts'
 import type { Controller } from './controller.ts'
 import { type Ctx, createEnv } from './env.ts'
 import { texts } from './lang.ts'
 import type { ContextoChamada } from './servidor.ts'
 import type { Sistema } from './sistema.ts'
 import type { RegistryStore, SettingsStore } from './store.ts'
+import { novidades, passosVoltar } from './versoes.ts'
 
 interface RpcDeps {
   c: Controller
@@ -20,6 +22,8 @@ interface RpcDeps {
   atualizacao: Atualizacao
   account: Account
   sistema: Sistema
+  /** Para as notas da versão no GitHub. */
+  fetch?: FetchLike
   /** Idioma do sistema ou do navegador que chamou. */
   autoLang: (ctx?: ContextoChamada) => Lang
 }
@@ -109,6 +113,8 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       const list = lista(keys).map(c.entryByKey).filter((e) => !!e)
       const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
       if (!steps.length) return null
+      // Guarda a versão em uso de cada um (e o código SA- do plano) para o "Voltar versão".
+      await c.versoes.antesDeAtualizar(list, c.index.byId)
       const title = list.length === 1 ? T().update(list[0]!.name) : T().updateMany(list.length)
       return c.jobs.add({ kind: 'update', title, steps, targets: list.map((e) => e.key) })
     },
@@ -123,6 +129,29 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       const e = c.entryByKey(texto(key))
       if (!e || !e.can.remove) return null
       return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key] })
+    },
+    rollback: async (key) => {
+      const e = c.entryByKey(texto(key))
+      const v = e ? c.versoes.anterior(e.key) : null
+      if (!e || !v) return null
+      const steps = passosVoltar(v, e, T())
+      if (!steps.length) return null
+      return c.jobs.add({ kind: 'rollback', title: T().rollback(e.name), steps, targets: [e.key] })
+    },
+    ignoreVersion: async (key, version) => {
+      const k = texto(key)
+      if (!c.entryByKey(k)) throw new ErroArgumento('chave')
+      const v = version === null ? null : texto(version, 64)
+      if (v !== null && !/^[\w.+-]{1,64}$/.test(v)) throw new ErroArgumento('versao')
+      c.versoes.ignorar(k, v)
+      c.pushState()
+      return c.stateForWindow()
+    },
+    changelog: async (key) => {
+      const e = c.entryByKey(texto(key))
+      if (!e) return null
+      const f = process.env.SA_NO_NET ? undefined : d.fetch
+      return novidades(e, c.index.byId[e.itemId || ''] || null, c.statusInfo(e.key), c.versoes.anterior(e.key), f, lang())
     },
     cancel: async (id) => c.jobs.cancel(texto(id)),
     answer: async (id, value) => c.jobs.answer(texto(id), value === null ? null : texto(value, 2000)),

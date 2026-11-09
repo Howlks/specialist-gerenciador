@@ -5,6 +5,7 @@ import type {
   AccountState,
   AppUpdateState,
   BootData,
+  Changelog,
   Feed,
   Hardware,
   Job,
@@ -30,6 +31,12 @@ export interface SaCalls {
   update(keys: string[]): Promise<Job | null>
   toggle(key: string, on: boolean): Promise<Job | null>
   remove(key: string): Promise<Job | null>
+  /** Volta para a versão guardada antes da última atualização. */
+  rollback(key: string): Promise<Job | null>
+  /** Ignora a versão (ou, com null, volta a avisar). */
+  ignoreVersion(key: string, version: string | null): Promise<ScanState>
+  /** Novidades da atualização: notas da versão ou link de comparação. */
+  changelog(key: string): Promise<Changelog | null>
   cancel(id: string): Promise<boolean>
   answer(id: string, value: string | null): Promise<boolean>
   clearJobs(): Promise<Job[]>
@@ -78,7 +85,7 @@ export interface SaApi extends SaCalls {
 
 // Um nome a mais ou a menos aqui é erro de compilação.
 const CALL_NAMES: Record<keyof SaCalls, true> = {
-  boot: true, scan: true, check: true, plan: true, install: true, update: true, toggle: true, remove: true, cancel: true,
+  boot: true, scan: true, check: true, plan: true, install: true, update: true, toggle: true, remove: true, rollback: true, ignoreVersion: true, changelog: true, cancel: true,
   answer: true, clearJobs: true, usage: true, hw: true, details: true, settings: true, mark: true, open: true, copy: true,
   pickFolder: true, decode: true, dismissRequest: true, webList: true, webExport: true, webForget: true,
   updateCheck: true, updateDownload: true, updateInstall: true,

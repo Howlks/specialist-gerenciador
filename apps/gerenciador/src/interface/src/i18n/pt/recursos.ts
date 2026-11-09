@@ -14,7 +14,7 @@ export const recursos = {
   'req.disableNote': 'Desligar não apaga nada: dá para ligar de novo em Instalados.',
   'rb.action': 'Voltar versão',
   'rb.title': (n) => `Voltar ${n} para a versão anterior?`,
-  'rb.sub': (v, quando) => `Volta para ${v}, a versão de antes da atualização de ${quando}.`,
+  'rb.sub': (v, quando) => `Volta para ${v}, guardada antes da atualização (${quando}).`,
   'rb.code': (c) => `Código do plano: ${c}`,
   'rb.manual': 'Este tipo não volta sozinho: abro a página da versão anterior para você baixar.',
   'rb.none': 'Sem versão anterior guardada. Ela é guardada a cada atualização feita pelo gerenciador.',

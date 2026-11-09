@@ -53,7 +53,7 @@ Qualquer programa que instala coisas precisa de cuidado. O agente segue estas re
 | Descobrir | O catálogo inteiro, com filtro por categoria, tipo e "roda no meu PC". |
 | Packs | Os packs separados por tema (Terminal e mods, Jogos, Design, Vídeo, Programação, IA no PC, Engenharia reversa), com o progresso de cada um e o botão "Instalar o que falta". |
 | Uso | Quais skills, plugins, conectores e agentes você mais usa, e o que está ligado sem uso (com o custo em tokens). |
-| Fila | Cada instalação, atualização ou mudança com os passos, o log ao vivo, cancelar e os passos que a pessoa precisa fazer. |
+| Fila | Cada instalação, atualização ou mudança com os passos, o log ao vivo, cancelar, os passos que a pessoa precisa fazer e as novidades de cada atualização. |
 | Meu PC | Placa de vídeo, memória, o que roda bem e as ferramentas que já estão no computador. |
 | Ajustes | Idioma (automático, português ou inglês), tema, pasta dos programas, verificação automática, avisos, atualizar sozinho e como desinstalar. |
 
@@ -74,6 +74,12 @@ Sem o agente no ar (computador recém-ligado, agente parado), a janela instalada
 - Skills e pastas que vieram do GitHub: compara o commit local com o do GitHub (`git ls-remote`).
 - Programas instalados pelo npm: `npm outdated -g`.
 - Projeto arquivado no GitHub vira "Descontinuado". Sem mudanças há mais de um ano vira "Parado". Esses dois vêm do catálogo, que o robô atualiza toda semana.
+
+### Voltar versão, ignorar versão e novidades
+
+- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/versoes-anteriores.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões do pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-agent voltar <id>` mostram para qual versão vai e pedem confirmação. Skills e pastas voltam com `git reset --keep <commit>` (recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes do pip com as versões guardadas. Plugins e programas do sistema não têm como fixar versão: o gerenciador abre a página da versão no GitHub para você baixar.
+- **Ignorar uma versão.** Na gaveta de um item com atualização, **Ignorar a versão X** esconde o aviso até sair uma versão diferente de X. **Voltar a avisar** desfaz.
+- **Novidades.** Na gaveta e em cada atualização da **Fila**, **Novidades da versão** busca as notas da Release no GitHub (tag `v<versão>`, depois `<versão>`) só quando você abre. Para quem atualiza por commit, aparece o link de comparação (`/compare/<antes>...<depois>`). As notas aparecem como texto puro.
 
 ### A atualização do próprio agente
 
@@ -134,6 +140,7 @@ Para testar direto do código, antes de lançar: `claude mcp add --scope user sp
 | `specialist-agent agente iniciar [--fundo]` | liga o agente no terminal ou em segundo plano |
 | `specialist-agent agente parar` | desliga o agente |
 | `specialist-agent agente configurar` | cria de novo os atalhos, o início automático e os links `specialist-agent://` (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`) |
+| `specialist-agent voltar <id> [--sim]` | volta um item para a versão de antes da última atualização (pede confirmação) |
 | `specialist-agent link <link>` | o que o sistema roda num link `specialist-agent://` do site: confere, liga o agente e abre o plano |
 | `specialist-agent agente remover [--tudo]` | desinstala |
 
