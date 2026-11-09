@@ -6,6 +6,8 @@ import { ModalRoot } from './features/modals/ModalRoot'
 import { Layout } from './features/shell/Layout'
 import { useActions, useApi, useStore, useUi } from './state/context'
 import { connectEvents } from './state/events'
+import { EVENTO_SEM_CHAVE } from './api/http'
+import { SemChave } from './features/shell/SemChave'
 
 /** Tema e idioma no <html>: o CSS usa data-theme. */
 function useDocumentAttributes() {
@@ -56,12 +58,17 @@ export function App({ initialRequest }: { initialRequest?: PlanRequest | null })
   useEffect(() => {
     api.webList().then((web) => store.set({ web: web || [] }), () => undefined)
     if (!initialRequest?.ids.length) return
-    // Remover e desligar (links do site) abrem a confirmação; instalar abre o plano. Nada roda antes do clique.
-    if (initialRequest.action === 'remove' || initialRequest.action === 'disable') a.openBulk(initialRequest.action, initialRequest.ids, initialRequest.from)
-    else void a.openPlan(initialRequest.ids, initialRequest.from)
+    // Instalar abre o plano; remover, desligar, ligar, atualizar e voltar versão abrem a confirmação. Nada roda antes do clique.
+    a.openRequest(initialRequest, a.openPlan)
   }, [api, store, a, initialRequest])
+  useEffect(() => {
+    const semChave = () => store.set({ needWindow: true, modal: null })
+    window.addEventListener(EVENTO_SEM_CHAVE, semChave)
+    return () => window.removeEventListener(EVENTO_SEM_CHAVE, semChave)
+  }, [store])
   return (
     <>
+      <SemChave />
       <Layout />
       <ItemDrawer />
       <ModalRoot />

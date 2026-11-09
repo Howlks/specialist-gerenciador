@@ -38,7 +38,8 @@ O `remover` tira o agente, os atalhos e o início automático. Com `--tudo`, apa
 Qualquer programa que instala coisas precisa de cuidado. O agente segue estas regras, e a Action **Testar a instalação** confere cada uma depois de instalar de verdade no Windows, no Mac e no Linux:
 
 - **Só no computador.** O servidor escuta em `127.0.0.1`, não na rede. Pedido com outro `Host` (o truque do DNS rebinding) recebe 421, e pedido feito por outro site (cabeçalhos `Origin` e `Sec-Fetch-Site`) recebe 403.
-- **Código secreto.** A instalação cria um código de 256 bits em `~/.specialist-agent/agente.json`, que só o usuário lê (permissão 600 no Mac e no Linux). Sem ele, a API responde 401. A janela entra com um código de uso único que vale 2 minutos e vira um cookie `HttpOnly` e `SameSite=Strict`: o código secreto nunca aparece num endereço nem na lista de processos.
+- **Código secreto.** A instalação cria um código de 256 bits em `~/.specialist-agent/agente.json`, que só o usuário lê (permissão 600 no Mac e no Linux). Sem ele, a API responde 401. A janela entra com um código de uso único que vale 2 minutos e vira um cookie `HttpOnly` e `SameSite=Strict`, derivado do código secreto (o cookie não serve no lugar dele): o código secreto nunca aparece num endereço nem na lista de processos.
+- **Toda mudança confirmada na janela.** Instalar, atualizar, ligar, desligar, remover, voltar versão, aceitar o comando de um marketplace e reiniciar na versão nova só rodam com a chave da janela, que chega uma vez no `#` da URL de entrada e vai no cabeçalho `X-SA-Janela` (fica na memória e no armazenamento deste endereço, nunca num cookie). Sem ela, o pedido vira um plano pendente que a janela mostra para a pessoa confirmar, e a chamada responde 403. Só o terminal (o código secreto) abre janela nova ou desliga o agente.
 - **Janela fechada.** Política de conteúdo (CSP) rígida, `frame-ancestors 'none'` e `X-Frame-Options: DENY` (não abre dentro de outro site), além de `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy`.
 - **Só o que está no catálogo.** A janela pede "instalar este item do catálogo", nunca um comando solto, e cada argumento é conferido antes de usar. Os pedidos que chegam de fora (link `specialist-agent://` do site, conector MCP) só abrem o plano ou a confirmação: nada é instalado, removido ou desligado sem a pessoa confirmar na janela.
 - **Sem administrador.** O agente roda como o usuário, na pasta do usuário.
@@ -77,7 +78,7 @@ Sem o agente no ar (computador recém-ligado, agente parado), a janela instalada
 
 ### Voltar versão, ignorar versão e novidades
 
-- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/versoes-anteriores.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões do pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-agent voltar <id>` mostram para qual versão vai e pedem confirmação. Skills e pastas voltam com `git reset --keep <commit>` (recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes do pip com as versões guardadas. Plugins e programas do sistema não têm como fixar versão: o gerenciador abre a página da versão no GitHub para você baixar.
+- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/versoes-anteriores.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões do pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-agent voltar <id>` mostram para qual versão vai; a volta só roda depois da confirmação na janela. Skills e pastas voltam com `git reset --keep <commit>` (recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes do pip com as versões guardadas. Plugins e programas do sistema não têm como fixar versão: o gerenciador abre a página da versão no GitHub para você baixar.
 - **Ignorar uma versão.** Na gaveta de um item com atualização, **Ignorar a versão X** esconde o aviso até sair uma versão diferente de X. **Voltar a avisar** desfaz.
 - **Novidades.** Na gaveta e em cada atualização da **Fila**, **Novidades da versão** busca as notas da Release no GitHub (tag `v<versão>`, depois `<versão>`) só quando você abre. Para quem atualiza por commit, aparece o link de comparação (`/compare/<antes>...<depois>`). As notas aparecem como texto puro.
 
@@ -140,7 +141,7 @@ Para testar direto do código, antes de lançar: `claude mcp add --scope user sp
 | `specialist-agent agente iniciar [--fundo]` | liga o agente no terminal ou em segundo plano |
 | `specialist-agent agente parar` | desliga o agente |
 | `specialist-agent agente configurar` | cria de novo os atalhos, o início automático e os links `specialist-agent://` (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`) |
-| `specialist-agent voltar <id> [--sim]` | volta um item para a versão de antes da última atualização (pede confirmação) |
+| `specialist-agent voltar <id>` | mostra a versão de antes da última atualização e abre o gerenciador para confirmar a volta |
 | `specialist-agent link <link>` | o que o sistema roda num link `specialist-agent://` do site: confere, liga o agente e abre o plano |
 | `specialist-agent agente remover [--tudo]` | desinstala |
 

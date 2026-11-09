@@ -11,7 +11,7 @@ import { criarEventos } from '../../src/agente/eventos'
 import { criarLog } from '../../src/agente/log'
 import { caminhoSeguro, extrairTgz, sha256, urlDoPacote } from '../../src/agente/pacote'
 import { ajustesValidos, alvoValido } from '../../src/agente/rpc'
-import { COOKIE, CSP, criarServidor, destinoSeguro, lerCookie, mesmoCodigo } from '../../src/agente/servidor'
+import { COOKIE, CSP, criarServidor, destinoSeguro, lerCookie, mesmoCodigo, valorDoCookie } from '../../src/agente/servidor'
 import { criarSistema, navegadoresApp, padraoWindows, psTexto, urlPermitida } from '../../src/agente/sistema'
 import type { AppUpdateState } from '../../src/shared/types'
 
@@ -80,7 +80,7 @@ describe('servidor do agente', () => {
     aoPedido: (ids) => pedidos.push(ids),
   })
   let porta = 0
-  const sessao = `${COOKIE}=${token}`
+  const sessao = `${COOKIE}=${valorDoCookie(token)}`
   const json = { 'content-type': 'application/json' }
   beforeAll(async () => {
     porta = await servidor.iniciar()
@@ -101,10 +101,11 @@ describe('servidor do agente', () => {
     expect(codigo).toMatch(/^[A-Za-z0-9_-]{32}$/)
     const r = await pedir(porta, `/entrar?c=${codigo}&ir=${encodeURIComponent('/?instalar=a')}`)
     expect(r.status).toBe(302)
-    expect(r.cabecalhos.location).toBe('/?instalar=a')
+    expect(r.cabecalhos.location).toMatch(/^\/\?instalar=a#sa-janela=[\w-]{32}$/)
     expect(String(r.cabecalhos['set-cookie'])).toMatch(/HttpOnly; SameSite=Strict; Path=\//)
+    expect(String(r.cabecalhos['set-cookie'])).not.toContain(token)
     expect((await pedir(porta, `/entrar?c=${codigo}`)).status).toBe(403)
-    expect((await pedir(porta, `/entrar?c=${servidor.novoCodigoDeEntrada()}&ir=//evil.example`)).cabecalhos.location).toBe('/')
+    expect((await pedir(porta, `/entrar?c=${servidor.novoCodigoDeEntrada()}&ir=//evil.example`)).cabecalhos.location).toMatch(/^\/#sa-janela=/)
     expect((await pedir(porta, `/entrar?t=${token}`)).status).toBe(403)
     expect((await pedir(porta, '/api/entrada', { metodo: 'POST', cabecalhos: json, corpo: '{}' })).status).toBe(401)
   })

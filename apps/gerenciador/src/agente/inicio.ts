@@ -143,6 +143,8 @@ export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
     log,
     aoPedido: (ids) => c.handleRequest(ids, 'app'),
     aoDesligar: () => void desligar(0),
+    arquivoJanelas: join(ctx.data, 'janelas.json'),
+    aoPedirJanela: () => sistema.abrirJanela(urlEntrar('/')),
   })
 
   porta = await servidor.iniciar()

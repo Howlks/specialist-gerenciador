@@ -91,6 +91,11 @@ const { codigo } = (entrada && (await entrada.json())) || {};
 const entrou = await pedir(`${base}/entrar?c=${codigo}&ir=%2F`);
 ok(entrou?.status === 302 && /HttpOnly; SameSite=Strict/.test(entrou.headers.get("set-cookie") || ""), "código de entrada abre a sessão (cookie HttpOnly, SameSite=Strict)");
 ok((await pedir(`${base}/entrar?c=${codigo}`))?.status === 403, "o código de entrada vale uma vez só");
+const cookie = (entrou?.headers.get("set-cookie") || "").split(";")[0];
+ok(!cookie.includes(estado.token), "o cookie da janela não é o código secreto");
+const soCookie = await pedir(`${base}/api/chamar/install`, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify([["context7"]]) });
+ok(soCookie?.status === 403, "só com o cookie, instalar vira pedido para confirmar na janela (nada roda)");
+ok((await pedir(`${base}/api/entrada`, { method: "POST", headers: { "content-type": "application/json", cookie }, body: "{}" }))?.status === 403, "o cookie não abre janela nova");
 
 const ips = Object.values(networkInterfaces()).flat().filter((i) => i && i.family === "IPv4" && !i.internal).map((i) => i.address);
 for (const ip of ips.slice(0, 3)) ok(!(await pedir(`http://${ip}:${estado.porta}/saude`)), `não responde pela rede (${ip})`);

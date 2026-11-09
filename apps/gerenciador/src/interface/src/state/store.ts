@@ -28,7 +28,7 @@ export type Modal =
   | { type: 'web'; files: WebFile[]; folder: string }
   | { type: 'remove'; key: string }
   | { type: 'rollback'; key: string }
-  | { type: 'bulk'; action: 'remove' | 'disable'; ids: string[]; from: RequestOrigin }
+  | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin }
   | { type: 'erase' }
 
 export type DrawerTarget = { key: string } | { id: string }
@@ -79,6 +79,8 @@ export interface UiState {
   toasts: Toast[]
   update: AppUpdateState
   account: AccountState
+  /** Esta janela não tem a chave para confirmar mudanças (não veio pelo atalho nem pelo terminal). */
+  needWindow: boolean
 }
 
 export type Patch = Partial<UiState> | ((s: UiState) => Partial<UiState>)
@@ -140,6 +142,7 @@ export function initialState(b: BootData): UiState {
     toasts: [],
     update: b.update,
     account: b.account,
+    needWindow: false,
   }
 }
 

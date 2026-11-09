@@ -1,9 +1,47 @@
 // A janela fala com o agente local pelo próprio endereço (127.0.0.1): cada chamada é um POST e os eventos chegam por SSE.
-// O código da sessão vai sozinho no cookie (HttpOnly): o JavaScript da janela nunca vê o código.
+// A sessão vai sozinha no cookie (HttpOnly): o JavaScript da janela nunca vê o código secreto.
+// Mudar o que está instalado pede também a chave da janela, que chega uma vez no # da URL de entrada. Ela fica na
+// memória e no armazenamento deste endereço (outras portas e outros sites não leem), nunca num cookie.
 import { CALLS, EVENTS, type SaApi, type SaEvent, type SaEvents } from '../../../shared/api'
 import type { OpenTarget } from '../../../shared/types'
 
 export type CodigoErro = 'sem-agente' | 'sem-sessao' | 'erro'
+
+const CHAVE = 'sa-janela'
+/** A janela não tem a chave: a mudança virou pedido pendente e a janela mostra como confirmar. */
+export const EVENTO_SEM_CHAVE = 'sa:sem-chave'
+
+let chaveDaJanela: string | null = null
+const lerChave = (): string | null => {
+  if (chaveDaJanela) return chaveDaJanela
+  try {
+    chaveDaJanela = localStorage.getItem(CHAVE)
+  } catch {
+    chaveDaJanela = null
+  }
+  return chaveDaJanela
+}
+
+/** Troca o código que veio no # da URL de entrada pela chave da janela (e tira o código da URL). */
+export async function reivindicarJanela(base = ''): Promise<boolean> {
+  const m = /(?:^#|&)sa-janela=([\w-]{16,100})/.exec(location.hash)
+  if (!m) return !!lerChave()
+  history.replaceState(null, '', location.pathname + location.search)
+  try {
+    const r = await fetch(`${base}/api/janela`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo: m[1] }), credentials: 'same-origin' })
+    const j = (await r.json().catch(() => null)) as { janela?: string } | null
+    if (!r.ok || !j?.janela) return !!lerChave()
+    chaveDaJanela = j.janela
+    try {
+      localStorage.setItem(CHAVE, j.janela)
+    } catch {
+      // sem armazenamento: a chave vale enquanto a página estiver aberta
+    }
+    return true
+  } catch {
+    return !!lerChave()
+  }
+}
 
 export class ErroAgente extends Error {
   readonly codigo: CodigoErro
@@ -49,12 +87,20 @@ export function criarApiHttp(base = ''): SaApi {
   async function chamar(nome: string, args: unknown[]) {
     let r: Response
     try {
-      r = await fetch(`${base}/api/chamar/${nome}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(args), credentials: 'same-origin' })
+      const chave = lerChave()
+      const headers: Record<string, string> = { 'content-type': 'application/json' }
+      if (chave) headers['x-sa-janela'] = chave
+      r = await fetch(`${base}/api/chamar/${nome}`, { method: 'POST', headers, body: JSON.stringify(args), credentials: 'same-origin' })
     } catch {
       throw new ErroAgente('sem-agente')
     }
     if (r.status === 401) throw new ErroAgente('sem-sessao')
     const j = (await r.json().catch(() => null)) as { ok?: boolean; valor?: unknown; erro?: string } | null
+    // Sem a chave da janela, a mudança não roda: a janela avisa e oferece abrir uma janela que pode confirmar.
+    if (r.status === 403 && j?.erro === 'confirmar') {
+      window.dispatchEvent(new CustomEvent(EVENTO_SEM_CHAVE))
+      return null
+    }
     if (!r.ok || !j?.ok) throw new ErroAgente('erro', j?.erro)
     return j.valor
   }
@@ -98,6 +144,9 @@ export function criarApiHttp(base = ''): SaApi {
 
   return {
     ...chamadas,
+    async pedirJanela() {
+      await fetch(`${base}/api/nova-janela`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', credentials: 'same-origin' }).catch(() => undefined)
+    },
     on<E extends SaEvent>(ev: E, fn: (dados: SaEvents[E]) => void) {
       conectar()
       const lista = ouvintes.get(ev) || new Set()

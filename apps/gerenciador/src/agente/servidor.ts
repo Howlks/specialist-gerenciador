@@ -7,19 +7,30 @@
 //   (a janela) ou no cabeçalho Authorization (o terminal e o conector MCP, que leem o arquivo do usuário);
 // - o código secreto nunca vai numa URL: para abrir a janela, o terminal pede um código de entrada
 //   de uso único, que vale 2 minutos (a URL aparece na lista de processos do sistema);
-// - a janela não pode ser posta dentro de outro site (frame-ancestors 'none') e só carrega o que veio com ela.
-import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { createReadStream, existsSync, statSync } from 'node:fs'
+// - a janela não pode ser posta dentro de outro site (frame-ancestors 'none') e só carrega o que veio com ela;
+// - o cookie da janela não é o código secreto, e mudar o que está instalado pede a chave da janela: um valor que só
+//   a janela aberta pelo atalho (ou pelo terminal) recebe, num # da URL, e que o navegador nunca manda sozinho.
+//   Quem só tem o cookie lê o estado e faz pedidos, mas nada roda sem a confirmação numa janela de verdade.
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { chmodSync, createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { ORIGENS_PLAYER } from '@specialist-agent/core/midia'
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http'
-import { extname, join, normalize, resolve, sep } from 'node:path'
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
 import type { Eventos } from './eventos.ts'
 import { type Log, textoErro } from './log.ts'
 
 export const PORTA_PADRAO = 47821
 export const COOKIE = 'sa_sessao'
+/** Cabeçalho com a chave da janela: sem ele, nada que muda o computador roda. */
+export const CABECALHO_JANELA = 'x-sa-janela'
 const MAX_CORPO = 1024 * 1024
 const VALIDADE_ENTRADA = 120e3
+/** Quantas chaves de janela ficam valendo (as mais novas). */
+const MAX_JANELAS = 20
+
+/** O valor do cookie da janela: derivado do código secreto, nunca o próprio código (que serve no Authorization). */
+export const valorDoCookie = (token: string) => createHmac('sha256', token).update('sa-cookie-janela').digest('base64url')
+const resumo = (s: string) => createHash('sha256').update(s).digest('hex')
 
 /** O site: as imagens e os clipes da prévia de cada item e pack vêm de lá. */
 export const ORIGEM_SITE = 'https://specialistagent.com.br'
@@ -59,6 +70,8 @@ const TIPOS: Record<string, string> = {
 
 export interface ContextoChamada {
   idiomas: string[]
+  /** A chamada veio de uma janela aberta pelo atalho ou pelo terminal (com a chave da janela). */
+  confirmado: boolean
 }
 
 export interface ServidorOpcoes {
@@ -74,6 +87,10 @@ export interface ServidorOpcoes {
   /** Pedido de instalação vindo do terminal ou do conector MCP. */
   aoPedido?: (ids: string[]) => void
   aoDesligar?: () => void
+  /** Onde guardar o resumo (sha256) das chaves de janela, para valerem depois de reiniciar. Sem ele, só na memória. */
+  arquivoJanelas?: string | null
+  /** Uma janela sem chave pediu para confirmar: o agente abre outra pelo caminho de entrada. */
+  aoPedirJanela?: () => void
 }
 
 /** Comparação em tempo constante (não dá pista do código pelo tempo de resposta). */
@@ -96,6 +113,35 @@ export function lerCookie(cabecalho: string | undefined, nome: string): string |
 export function destinoSeguro(ir: string | null) {
   const d = String(ir || '/')
   return d.startsWith('/') && !d.startsWith('//') && !d.includes('\\') && !/[\r\n]/.test(d) ? d : '/'
+}
+
+/** Chaves de janela: guarda só o resumo, no arquivo do usuário (permissão 600). */
+function criarJanelas(arquivo: string | null | undefined) {
+  let lista: string[] = []
+  try {
+    if (arquivo && existsSync(arquivo)) lista = (JSON.parse(readFileSync(arquivo, 'utf8')) as { janelas?: string[] }).janelas?.filter((x) => /^[0-9a-f]{64}$/.test(x)) || []
+  } catch {
+    lista = []
+  }
+  const gravar = () => {
+    if (!arquivo) return
+    try {
+      mkdirSync(dirname(arquivo), { recursive: true, mode: 0o700 })
+      writeFileSync(arquivo, JSON.stringify({ janelas: lista }) + '\n', { mode: 0o600 })
+      chmodSync(arquivo, 0o600)
+    } catch {
+      // sem gravar: a chave vale até o agente reiniciar
+    }
+  }
+  return {
+    nova(): string {
+      const chave = randomBytes(32).toString('base64url')
+      lista = [resumo(chave), ...lista].slice(0, MAX_JANELAS)
+      gravar()
+      return chave
+    },
+    vale: (chave: unknown) => typeof chave === 'string' && chave.length >= 32 && chave.length < 100 && lista.includes(resumo(chave)),
+  }
 }
 
 function cabecalhosBase(res: ServerResponse) {
@@ -141,6 +187,10 @@ export function criarServidor(o: ServidorOpcoes) {
   let servidor: Server | null = null
   let porta = o.porta
   const entradas = new Map<string, number>()
+  /** Códigos de uso único que a janela troca pela chave dela (vêm no # depois de entrar). */
+  const reivindicacoes = new Map<string, number>()
+  const janelas = criarJanelas(o.arquivoJanelas)
+  const cookie = valorDoCookie(o.token)
 
   /** Código de entrada de uso único (vale 2 minutos): é ele que vai na URL que abre a janela. */
   function novoCodigoDeEntrada() {
@@ -160,9 +210,19 @@ export function criarServidor(o: ServidorOpcoes) {
   const hosts = () => new Set([`127.0.0.1:${porta}`, `localhost:${porta}`])
   const origens = () => new Set([`http://127.0.0.1:${porta}`, `http://localhost:${porta}`])
 
-  function autenticado(req: IncomingMessage) {
-    const portador = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || ''))?.[1]
-    return mesmoCodigo(lerCookie(req.headers.cookie, COOKIE), o.token) || mesmoCodigo(portador, o.token)
+  /** O terminal e o conector MCP (código secreto no Authorization). */
+  const doTerminal = (req: IncomingMessage) => mesmoCodigo(/^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || ''))?.[1], o.token)
+  /** A janela (o cookie, que não é o código secreto) ou o terminal. */
+  const autenticado = (req: IncomingMessage) => mesmoCodigo(lerCookie(req.headers.cookie, COOKIE), cookie) || doTerminal(req)
+  /** Só uma janela aberta pelo caminho de entrada tem a chave. O cookie sozinho nunca basta. */
+  const comChaveDaJanela = (req: IncomingMessage) => janelas.vale(req.headers[CABECALHO_JANELA])
+
+  function novaReivindicacao() {
+    const agora = Date.now()
+    for (const [c, ate] of reivindicacoes) if (ate < agora) reivindicacoes.delete(c)
+    const codigo = randomBytes(24).toString('base64url')
+    reivindicacoes.set(codigo, agora + VALIDADE_ENTRADA)
+    return codigo
   }
 
   /** A API só aceita a própria janela (mesma origem) ou quem não é navegador (sem Origin), sempre com o código. */
@@ -230,18 +290,37 @@ export function criarServidor(o: ServidorOpcoes) {
         .map((s) => s.split(';')[0]!.trim())
         .filter(Boolean)
       try {
-        const valor = await o.chamar(metodo, args, { idiomas })
+        const valor = await o.chamar(metodo, args, { idiomas, confirmado: comChaveDaJanela(req) })
         return json(res, 200, { ok: true, valor: valor === undefined ? null : valor })
       } catch (e) {
+        // Mudança sem a chave da janela: o pedido ficou pendente para a janela de verdade confirmar.
+        if (textoErro(e) === 'confirmar') return json(res, 403, { ok: false, erro: 'confirmar' })
         o.log.erro('chamada falhou', { metodo, erro: textoErro(e) })
         return json(res, 500, { ok: false, erro: textoErro(e) })
       }
+    }
+    // A janela troca o código que veio no # da URL pela chave dela (uma vez só, em até 2 minutos).
+    if (caminho === '/api/janela') {
+      const codigo = (corpo as { codigo?: unknown })?.codigo
+      const ate = typeof codigo === 'string' ? reivindicacoes.get(codigo) : undefined
+      if (typeof codigo === 'string') reivindicacoes.delete(codigo)
+      if (!ate || ate < Date.now()) return json(res, 403, { erro: 'janela' })
+      return json(res, 200, { janela: janelas.nova() })
+    }
+    // Janela sem chave: o agente abre outra pelo caminho de entrada, onde a pessoa confirma.
+    if (caminho === '/api/nova-janela') {
+      o.aoPedirJanela?.()
+      return json(res, 200, { ok: true })
     }
     if (caminho === '/api/pedido') {
       const ids = (corpo as { ids?: unknown })?.ids
       if (!Array.isArray(ids) || !ids.length || ids.length > 200 || !ids.every((i) => typeof i === 'string' && i.length < 120)) return json(res, 400, { erro: 'ids' })
       o.aoPedido?.(ids as string[])
       return json(res, 200, { ok: true })
+    }
+    // Abrir uma janela nova e desligar: só o terminal (o código secreto), nunca o cookie.
+    if (caminho === '/api/entrada' || caminho === '/api/desligar') {
+      if (!doTerminal(req)) return json(res, 403, { erro: 'terminal' })
     }
     if (caminho === '/api/entrada') return json(res, 200, { codigo: novoCodigoDeEntrada() })
     if (caminho === '/api/desligar') {
@@ -263,8 +342,10 @@ export function criarServidor(o: ServidorOpcoes) {
         o.log.aviso('entrada recusada')
         return pagina(res, 403, 'Specialist Agent', 'Abra o Specialist Agent pelo atalho do computador ou rode <code>specialist-agent abrir</code> no terminal.')
       }
-      res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(o.token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`)
-      res.writeHead(302, { Location: destinoSeguro(url.searchParams.get('ir')), 'Cache-Control': 'no-store' })
+      res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(cookie)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`)
+      // O código que vira a chave da janela vai no #: fica só no navegador, nunca num pedido nem no cookie.
+      const destino = destinoSeguro(url.searchParams.get('ir')).split('#')[0]
+      res.writeHead(302, { Location: `${destino}#sa-janela=${novaReivindicacao()}`, 'Cache-Control': 'no-store' })
       return res.end()
     }
     if (caminho.startsWith('/api/')) return api(req, res, caminho)

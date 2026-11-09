@@ -247,8 +247,8 @@ export interface Paths {
 
 export type RequestOrigin = 'site' | 'link' | 'app'
 
-/** O que o pedido quer: instalar (o plano), remover ou desligar (a confirmação). */
-export type RequestAction = 'install' | 'remove' | 'disable'
+/** O que o pedido quer: instalar (o plano) ou, com a confirmação na janela, remover, desligar, ligar, atualizar ou voltar versão. */
+export type RequestAction = 'install' | 'remove' | 'disable' | 'enable' | 'update' | 'rollback'
 
 export interface PlanRequest {
   ids: string[]

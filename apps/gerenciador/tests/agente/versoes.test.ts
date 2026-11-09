@@ -140,22 +140,33 @@ describe('chamadas da janela', () => {
       ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
       jobs: { add: (j: { kind: string; steps: unknown[]; targets: string[] }) => (ordem.push('fila'), jobs.push(j), { id: '1', ...j }) },
       statusInfo: () => ({ status: 'atualizar', latest: '6.4.2' }),
+      pedidos: [] as unknown[][],
+      handleRequest(...a: unknown[]) {
+        this.pedidos.push(a)
+      },
+      pendingRequest: null,
       pushState: () => undefined,
       stateForWindow: () => ({ ok: true }),
     }
     const settings = { get: () => ({ lang: 'pt' }) }
     const rpc = criarRpc({ c, ctx: {}, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    return { rpc, jobs, ordem, versoes }
+    // Como a janela de verdade: com a chave da janela.
+    const janela = (metodo: string, ...args: unknown[]) => rpc.chamar(metodo, args, { idiomas: [], confirmado: true }) as Promise<any>
+    return { rpc, jobs, ordem, versoes, janela, c }
   }
 
   test('atualizar guarda a versão antes de pôr na fila; voltar usa a guardada', async () => {
-    const { rpc, jobs, ordem } = montar()
-    await rpc.handlers.update([skill.key])
+    const { jobs, ordem, janela, rpc, c } = montar()
+    await janela('update', [skill.key])
     expect(ordem).toEqual(['guardou', 'fila'])
-    const job = await rpc.handlers.rollback(skill.key)
+    // Sem a chave da janela, voltar vira pedido pendente e nada vai para a fila.
+    await expect(rpc.chamar('rollback', [skill.key], { idiomas: [], confirmado: false })).rejects.toThrow('confirmar')
+    expect(c.pedidos.at(-1)).toEqual([[skill.key], 'link', 'rollback'])
+    expect(jobs).toHaveLength(1)
+    const job = await janela('rollback', skill.key)
     expect(job?.kind).toBe('rollback')
     expect(jobs.at(-1)!.steps[1]).toMatchObject({ file: 'git', args: expect.arrayContaining(['reset', '--keep', SHA]) })
-    expect(await rpc.handlers.rollback(plugin.key)).toBeNull()
+    expect(await janela('rollback', plugin.key)).toBeNull()
   })
 
   test('ignorar confere a chave e a versão', async () => {

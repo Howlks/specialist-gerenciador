@@ -2,7 +2,7 @@
 // Os argumentos chegam pela rede local, então cada um é conferido antes de usar.
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
-import type { BootData, Lang, OpenTarget, Settings } from '../shared/types.ts'
+import type { BootData, Lang, OpenTarget, RequestAction, Settings } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
 import type { Atualizacao } from './atualizacao.ts'
 import type { FetchLike } from './catalog.ts'
@@ -31,6 +31,17 @@ interface RpcDeps {
 type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
 
 export class ErroArgumento extends Error {}
+
+/**
+ * Mudança pedida sem a chave da janela: vira um pedido pendente, que a janela de verdade mostra para a pessoa
+ * confirmar. A chamada responde 403 "confirmar".
+ */
+export class PrecisaConfirmar extends Error {
+  constructor() {
+    super('confirmar')
+    this.name = 'PrecisaConfirmar'
+  }
+}
 
 const texto = (v: unknown, max = 500): string => {
   if (typeof v !== 'string' || v.length > max) throw new ErroArgumento('texto')
@@ -78,6 +89,14 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
   const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
 
+  /** Só roda com a chave da janela. Sem ela, guarda o pedido para a janela mostrar e recusa a chamada. */
+  function naJanela(acao: RequestAction | null, ids: string[] = []) {
+    if (chamada.atual?.confirmado) return
+    if (acao && ids.length) c.handleRequest(ids, 'link', acao)
+    throw new PrecisaConfirmar()
+  }
+  const itensDe = (keys: string[]) => [...new Set(keys.map((k) => c.entryByKey(k)?.itemId).filter((x): x is string => !!x))]
+
   const handlers: Handlers = {
     boot: async (): Promise<BootData> => ({
       version: c.version(),
@@ -104,12 +123,15 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s) }
     },
     install: async (ids) => {
+      naJanela('install', lista(ids))
       c.pendingRequest = null
       const p = c.ops.installPlan(lista(ids), c.catalog, c.index, opts())
       const n = p.items.filter((i) => i.status !== 'skip').length
       return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id) })
     },
     update: async (keys) => {
+      naJanela('update', itensDe(lista(keys)))
+      c.pendingRequest = null
       const list = lista(keys).map(c.entryByKey).filter((e) => !!e)
       const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
       if (!steps.length) return null
@@ -122,18 +144,24 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       const e = c.entryByKey(texto(key))
       if (!e || !e.can.toggle) return null
       const ligar = sim(on)
+      naJanela(ligar ? 'enable' : 'disable', itensDe([e.key]))
+      c.pendingRequest = null
       const steps = c.ops.toggleSteps(e, ligar, { lang: lang() })
       return c.jobs.add({ kind: ligar ? 'enable' : 'disable', title: ligar ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key] })
     },
     remove: async (key) => {
       const e = c.entryByKey(texto(key))
       if (!e || !e.can.remove) return null
+      naJanela('remove', itensDe([e.key]))
+      c.pendingRequest = null
       return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key] })
     },
     rollback: async (key) => {
       const e = c.entryByKey(texto(key))
       const v = e ? c.versoes.anterior(e.key) : null
       if (!e || !v) return null
+      naJanela('rollback', [e.key])
+      c.pendingRequest = null
       const steps = passosVoltar(v, e, T())
       if (!steps.length) return null
       return c.jobs.add({ kind: 'rollback', title: T().rollback(e.name), steps, targets: [e.key] })
@@ -154,7 +182,8 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       return novidades(e, c.index.byId[e.itemId || ''] || null, c.statusInfo(e.key), c.versoes.anterior(e.key), f, lang())
     },
     cancel: async (id) => c.jobs.cancel(texto(id)),
-    answer: async (id, value) => c.jobs.answer(texto(id), value === null ? null : texto(value, 2000)),
+    // Aceitar o comando de um marketplace também é uma mudança: só pela janela.
+    answer: async (id, value) => (naJanela(null), c.jobs.answer(texto(id), value === null ? null : texto(value, 2000))),
     clearJobs: async () => (c.jobs.clearFinished(), c.jobs.list()),
     usage: async (refresh) => (sim(refresh) || !c.usage ? c.refreshUsage() : c.usage),
     hw: async (refresh) => c.detectHw(sim(refresh)),
@@ -211,7 +240,7 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
     },
     updateCheck: async () => atualizacao.check(),
     updateDownload: async () => atualizacao.download(),
-    updateInstall: async () => atualizacao.install(),
+    updateInstall: async () => (naJanela(null), atualizacao.install()),
     accountLogin: async () => account.signIn(),
     accountCancel: async () => account.cancel(),
     accountLogout: async () => account.signOut(),

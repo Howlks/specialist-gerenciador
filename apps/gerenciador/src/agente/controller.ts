@@ -3,7 +3,7 @@ import { Worker } from 'node:worker_threads'
 import { join } from 'node:path'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
-import type { Hardware, Job, Lang, PlanRequest, PreviousInfo, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
+import type { Hardware, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { createClaude } from './claude.ts'
 import type { Ctx } from './env.ts'
@@ -155,11 +155,12 @@ export function createController(d: Deps) {
     return usage
   }
 
-  /** Pedido vindo do site, do terminal ou do conector MCP. */
-  function handleRequest(ids: string[], from: RequestOrigin = 'link') {
-    const known = ids.filter((id) => index.byId[id])
+  /** Pedido vindo do site, do terminal, do conector MCP ou de uma chamada sem a chave da janela. */
+  function handleRequest(ids: string[], from: RequestOrigin = 'link', action: RequestAction = 'install') {
+    // Voltar versão é por coisa instalada (chave); o resto, por item do catálogo.
+    const known = action === 'rollback' ? ids.filter((k) => lastScan?.entries.some((e) => e.key === k)) : ids.filter((id) => index.byId[id])
     if (!known.length) return
-    pendingRequest = { ids: known, from }
+    pendingRequest = action === 'install' ? { ids: known, from } : { ids: known, from, action }
     send('request', pendingRequest)
     d.onRequest?.(pendingRequest)
   }

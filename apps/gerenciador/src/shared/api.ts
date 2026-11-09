@@ -81,6 +81,8 @@ export type SaEvent = keyof SaEvents
 
 export interface SaApi extends SaCalls {
   on<E extends SaEvent>(event: E, fn: (data: SaEvents[E]) => void): () => void
+  /** Janela sem a chave: pede ao agente para abrir outra pelo caminho de entrada, onde dá para confirmar. */
+  pedirJanela?(): Promise<void>
 }
 
 // Um nome a mais ou a menos aqui é erro de compilação.

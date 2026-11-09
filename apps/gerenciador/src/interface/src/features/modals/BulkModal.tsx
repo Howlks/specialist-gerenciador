@@ -19,12 +19,14 @@ export function BulkModal({ action, ids }: { action: BulkAction; ids: string[] }
   const missing = ids.filter((id) => !found.has(id)).map((id) => tx(byId[id], 'name') || id)
   const lines: PlanLine[] = list.map((e) => ({
     key: e.key,
-    icon: action === 'remove' ? 'trash' : 'plug',
-    tone: action === 'remove' ? 'no' : 'slow',
+    icon: action === 'remove' ? 'trash' : action === 'update' ? 'up' : 'plug',
+    tone: action === 'remove' ? 'no' : action === 'disable' ? 'slow' : 'ok',
     name: nameOf(e, scan.entries, byId, i18n),
     note: action === 'remove' ? tl('rm.' + e.source) : undefined,
   }))
-  const title = action === 'remove' ? t('req.removeTitle', list.length || ids.length) : t('req.disableTitle', list.length || ids.length)
+  const n = list.length || ids.length
+  const title = action === 'remove' ? t('req.removeTitle', n) : action === 'disable' ? t('req.disableTitle', n) : action === 'enable' ? t('req.enableTitle', n) : t('req.updateTitle', n)
+  const go = action === 'remove' ? t('req.removeN', list.length) : action === 'disable' ? t('req.disableN', list.length) : action === 'enable' ? t('req.enableN', list.length) : t('req.updateN', list.length)
   const scanning = !scan.scannedAt
   return (
     <Modal labelledBy="bulk-h" width={520} onClose={a.closeModal}>
@@ -49,7 +51,7 @@ export function BulkModal({ action, ids }: { action: BulkAction; ids: string[] }
           disabled={scanning || !list.length}
           onClick={() => void a.confirmBulk(t('toast.queued'))}
         >
-          {action === 'remove' ? t('req.removeN', list.length) : t('req.disableN', list.length)}
+          {go}
         </Button>
       </ModalFooter>
     </Modal>

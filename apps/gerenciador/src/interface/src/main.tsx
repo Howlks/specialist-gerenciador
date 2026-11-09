@@ -5,7 +5,7 @@ import type { SaApi } from '../../shared/api'
 import type { PlanRequest } from '../../shared/types'
 import { App } from './App'
 import { loadApi } from './api/client'
-import { ErroAgente } from './api/http'
+import { ErroAgente, reivindicarJanela } from './api/http'
 import { ouvirInstalacao, registrarServiceWorker } from './pwa'
 import { AppProvider } from './state/context'
 import { createStore, initialState } from './state/store'
@@ -21,7 +21,7 @@ const listaDaUrl = (v: string) =>
 
 /**
  * Pedido que veio do site, de um link specialist-agent:// ou do terminal (a URL é limpa em seguida):
- * ?instalar=a,b ou ?codigo=SA-... abrem o plano; ?remover=a e ?desligar=a abrem a confirmação.
+ * ?instalar=a,b ou ?codigo=SA-... abrem o plano; ?remover=a, ?desligar=a e ?voltar=<chave> abrem a confirmação.
  */
 async function pedidoDaUrl(api: SaApi): Promise<PlanRequest | null> {
   const q = new URLSearchParams(location.search)
@@ -29,8 +29,10 @@ async function pedidoDaUrl(api: SaApi): Promise<PlanRequest | null> {
   const codigo = q.get('codigo')
   const remover = q.get('remover')
   const desligar = q.get('desligar')
-  if (!instalar && !codigo && !remover && !desligar) return null
+  const voltar = q.get('voltar')
+  if (!instalar && !codigo && !remover && !desligar && !voltar) return null
   history.replaceState(null, '', location.pathname)
+  if (voltar) return /^[\w:@./-]{1,200}$/.test(voltar) ? { ids: [voltar], from: 'link', action: 'rollback' } : null
   if (remover || desligar) {
     const ids = listaDaUrl(remover || desligar || '')
     return ids.length ? { ids, from: 'site', action: remover ? 'remove' : 'disable' } : null
@@ -51,6 +53,8 @@ async function start() {
   let boot
   try {
     api = await loadApi()
+    // A chave da janela chega no # da URL de entrada: troca antes de qualquer outra coisa limpar a URL.
+    if (!__SA_DEMO__) await reivindicarJanela()
     boot = await api.boot()
   } catch (e) {
     telaSemAgente(root, e instanceof ErroAgente ? e.codigo : 'sem-agente')
