@@ -6,7 +6,7 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'app' | 'agente' | 'catalogo' | 'combos' | 'instalar' | 'link' | 'pc' | 'pro' | 'mcp' | 'ajuda' | 'versao'
+export type Command = 'app' | 'agente' | 'catalogo' | 'combos' | 'instalar' | 'link' | 'voltar' | 'pc' | 'pro' | 'mcp' | 'ajuda' | 'versao'
 
 export const COMMANDS: Record<string, Command> = {
   app: 'app', gerenciador: 'app', manager: 'app', abrir: 'app', open: 'app',
@@ -15,6 +15,7 @@ export const COMMANDS: Record<string, Command> = {
   combos: 'combos', combo: 'combos', packs: 'combos', pacotes: 'combos',
   instalar: 'instalar', install: 'instalar',
   link: 'link',
+  voltar: 'voltar', rollback: 'voltar',
   pc: 'pc', doctor: 'pc',
   pro: 'pro',
   mcp: 'mcp', conector: 'mcp',
@@ -63,6 +64,7 @@ export const ALLOWED: Record<Command, Flag[]> = {
   instalar: ['sim', 'simular', 'atualizar', 'gpu', 'vram', 'ram', 'sistema', 'avancado'],
   // O link vem do sistema (navegador): nenhuma opção, e o comando recusa qualquer sobra.
   link: [],
+  voltar: ['sim'],
   pc: ['gpu', 'vram', 'ram'],
   pro: ['sim'],
   mcp: [],

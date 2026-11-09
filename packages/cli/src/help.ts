@@ -23,6 +23,7 @@ function general(version: string) {
   row('catalogo <id>', 'Mostra tudo sobre um projeto')
   row('combos [id]', 'Combos prontos de projetos', 'packs')
   row('instalar <alvos>', 'Instala projetos, combos ou um código SA-', 'install')
+  row('voltar <id>', 'Volta um item para a versão de antes da atualização', 'rollback')
   row('pc', 'Mostra o que roda bem no seu computador', 'doctor')
   row('pro', `${BRAND} Pro (ainda não disponível) e como apoiar o projeto`)
   row('mcp', 'Conector para o Claude buscar no catálogo e pedir instalações', 'conector')
@@ -65,6 +66,14 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('--sem-inicio', 'não liga sozinho ao entrar no computador', '--no-autostart')
     row('--sem-atalho', 'no Windows, sem atalho na área de trabalho', '--no-desktop')
     row('--sem-protocolo', 'não registra os links specialist-agent:// do site', '--no-protocol')
+  },
+  voltar() {
+    say(`  ${c.bold(`${CLI} voltar <id> [--sim]`)}  ${c.dim('rollback')}`)
+    say('  Volta um item para a versão guardada antes da última atualização feita pelo gerenciador.')
+    say('  Mostra para qual versão vai e o código do plano, e pede confirmação (ou use --sim).')
+    say()
+    say('  ' + c.bold('Exemplo'))
+    say(`    ${CLI} voltar superpowers`)
   },
   link() {
     say(`  ${c.bold(`${CLI} link <specialist-agent://...>`)}`)

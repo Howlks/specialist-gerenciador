@@ -8,6 +8,7 @@ import { cmdCatalogo } from './commands/catalogo.ts'
 import { cmdCombos } from './commands/combos.ts'
 import { cmdInstalar } from './commands/instalar.ts'
 import { cmdLink } from './commands/link.ts'
+import { cmdVoltar } from './commands/voltar.ts'
 import { cmdPC } from './commands/pc.ts'
 import { runPro } from './commands/pro.ts'
 import { loadCliCatalog, readVersion } from './context.ts'
@@ -64,6 +65,8 @@ async function executar(command: Command, rest: string[], flags: Flags, version:
       return cmdInstalar(rest, flags)
     case 'link':
       return cmdLink(rest, flags)
+    case 'voltar':
+      return cmdVoltar(rest, flags)
     case 'pc':
       if (rest.length) throw new UsageError(`O comando pc não recebe "${rest[0]}". Use as opções --gpu, --vram e --ram.`)
       return cmdPC(flags)
