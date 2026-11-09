@@ -202,6 +202,10 @@ test('arquivos: git sem rodar git, cabeçalho de skill e endereço do GitHub', (
   writeFileSync(join(d, '.git', 'refs', 'heads', 'main'), 'a'.repeat(40) + '\n')
   writeFileSync(join(d, '.git', 'config'), '[core]\n\tbare = false\n[remote "origin"]\n\turl = https://github.com/Dono/Repo.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n')
   expect(readGitInfo(d)).toEqual({ url: 'https://github.com/Dono/Repo.git', commit: 'a'.repeat(40), branch: 'main' })
+  // Clone com --separate-git-dir: o arquivo .git aponta para a pasta do git com caminho absoluto.
+  const separado = tmp()
+  writeFileSync(join(separado, '.git'), `gitdir: ${join(d, '.git')}\n`)
+  expect(readGitInfo(separado)).toEqual({ url: 'https://github.com/Dono/Repo.git', commit: 'a'.repeat(40), branch: 'main' })
   expect(repoFromUrl('https://github.com/Dono/Repo.git')).toBe('dono/repo')
   writeFileSync(join(d, 'SKILL.md'), '---\nname: "teste"\ndescription: Faz algo.\n---\n')
   expect(readFrontmatter(join(d, 'SKILL.md'))!.description).toBe('Faz algo.')

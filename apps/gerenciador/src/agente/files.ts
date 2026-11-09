@@ -1,6 +1,6 @@
 // Leitura e escrita de arquivos com cuidado: JSON atômico, git sem rodar git, cabeçalho de skill.
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
 export function readJson<T>(file: string, fallback: T): T {
   try {
@@ -120,7 +120,8 @@ export function readGitInfo(dir: string): GitInfo | null {
     if (statSync(gitDir).isFile()) {
       const m = /gitdir:\s*(.+)/.exec(readFileSync(gitDir, 'utf8'))
       if (!m) return null
-      gitDir = join(dir, m[1]!.trim())
+      // Submódulo usa caminho relativo; --separate-git-dir e worktree usam caminho absoluto.
+      gitDir = resolve(dir, m[1]!.trim())
     }
   } catch {
     return null
