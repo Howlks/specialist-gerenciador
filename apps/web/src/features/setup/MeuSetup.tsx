@@ -21,7 +21,7 @@ function SetupVazio({ desfazer }: { desfazer: (() => void) | null }) {
   return (
     <div className={s.setup}>
       <div className={s.principal}>
-        <Vazio titulo={T.t('set.emptyH')}>
+        <Vazio titulo={T.t('set.emptyH')} principal>
           <p>{T.t('set.emptySub')}</p>
           <div className="row-btns">
             <Botao variante="pri" href="/explorar">{T.t('set.emptyExplore')}</Botao>

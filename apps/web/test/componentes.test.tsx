@@ -106,6 +106,12 @@ describe('comentários (giscus)', () => {
 })
 
 describe('Meu setup', () => {
+  it('vazio, o título da página é o h1', () => {
+    act(() => mudarEstado((e) => ({ ...e, setup: [] })))
+    render(<Provedores><MeuSetup /></Provedores>)
+    expect(screen.getByRole('heading', { level: 1, name: 'Seu setup está vazio' })).toBeTruthy()
+  })
+
   it('lista os itens por grupo e só libera o download depois do termo', () => {
     act(() => mudarEstado((e) => ({ ...e, setup: ['superpowers', 'ollama'] })))
     render(<Provedores><MeuSetup /></Provedores>)

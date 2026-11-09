@@ -1,2 +1,2 @@
 .vazio{border:1px dashed var(--line2);border-radius:14px;padding:26px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
-.vazio h2{font:700 20px var(--display);color:var(--ink)}
+.vazio .titulo{font:700 20px var(--display);color:var(--ink)}
