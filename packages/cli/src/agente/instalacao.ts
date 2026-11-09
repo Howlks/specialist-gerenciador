@@ -1,6 +1,6 @@
 // Instala, configura e remove o agente no computador do usuário (sem administrador).
 import { spawn, spawnSync } from 'node:child_process'
-import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import type { OS } from '@specialist-agent/core/types'
@@ -8,17 +8,23 @@ import { versaoAtual } from '@specialist-agent/gerenciador/agente/atualizacao'
 import { psCodificado } from '@specialist-agent/gerenciador/agente/sistema'
 import { CARREGADOR, type Caminhos } from './caminhos.ts'
 import {
+  DESKTOP_LINK_LINUX,
+  MIME_PROTOCOLO,
   NOME,
   ROTULO_MAC,
+  appleScriptLinkMac,
   comandoUnix,
   comandoWindows,
   desktopAbrirLinux,
   desktopInicioLinux,
+  desktopLinkLinux,
   executavelMac,
   infoPlistMac,
   launchAgentMac,
+  plistLinkMac,
   scriptConfigurarWindows,
   scriptRemoverWindows,
+  semProtocoloMimeapps,
 } from './sistemas.ts'
 
 export type Run = (cmd: string, args: string[]) => { status: number | null; stdout: string; stderr: string }
@@ -86,6 +92,8 @@ export interface Configuracao {
   distDir: string
   inicioAutomatico: boolean
   areaDeTrabalho: boolean
+  /** Registra os links specialist-agent:// do site (padrão: sim). */
+  protocolo?: boolean
   run?: Run
 }
 
@@ -112,6 +120,54 @@ export const appMac = (c: Caminhos) => join(c.home, 'Applications', `${NOME}.app
 export const launchAgentArquivo = (c: Caminhos) => join(c.home, 'Library', 'LaunchAgents', `${ROTULO_MAC}.plist`)
 export const desktopLinux = (c: Caminhos) => join(c.home, '.local', 'share', 'applications', 'specialist-agent.desktop')
 export const inicioLinux = (c: Caminhos) => join(c.home, '.config', 'autostart', 'specialist-agent-agente.desktop')
+export const linkLinux = (c: Caminhos) => join(c.home, '.local', 'share', 'applications', DESKTOP_LINK_LINUX)
+export const mimeappsLinux = (c: Caminhos) => join(c.home, '.config', 'mimeapps.list')
+/** O app que recebe os links no Mac fica dentro da pasta do agente: sai junto quando o agente sai. */
+export const appLinkMac = (c: Caminhos) => join(c.agente, `${NOME} Link.app`)
+const LSREGISTER = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
+
+/** Registra os links specialist-agent:// só para este usuário. Windows fica no script de configurar (HKCU). */
+export function registrarProtocolo(o: Pick<Configuracao, 'os' | 'c' | 'node'> & { run: Run }): boolean {
+  const { c, run } = o
+  if (o.os === 'mac') {
+    const app = appLinkMac(c)
+    rmSync(app, { recursive: true, force: true })
+    const r = run('osacompile', ['-o', app, ...appleScriptLinkMac(o.node, c.carregador).flatMap((l) => ['-e', l])])
+    if (r.status !== 0) return false
+    const plist = join(app, 'Contents', 'Info.plist')
+    for (const cmd of plistLinkMac()) run('/usr/libexec/PlistBuddy', ['-c', cmd, plist])
+    // O Info.plist mudou: assina de novo (assinatura local), senão o Mac com Apple Silicon recusa abrir.
+    run('codesign', ['--force', '--sign', '-', app])
+    return run(LSREGISTER, ['-f', app]).status === 0
+  }
+  if (o.os === 'linux') {
+    const arquivo = linkLinux(c)
+    mkdirSync(dirname(arquivo), { recursive: true })
+    writeFileSync(arquivo, desktopLinkLinux({ node: o.node, carregador: c.carregador }))
+    run('update-desktop-database', [dirname(arquivo)])
+    return run('xdg-mime', ['default', DESKTOP_LINK_LINUX, MIME_PROTOCOLO]).status === 0
+  }
+  return true
+}
+
+/** Tira o registro dos links. No Windows, o script de remover apaga a chave do HKCU. */
+export function tirarProtocolo(o: { os: OS; c: Caminhos; run: Run }) {
+  const { c, run } = o
+  if (o.os === 'mac') {
+    const app = appLinkMac(c)
+    if (existsSync(app)) run(LSREGISTER, ['-u', app])
+    rmSync(app, { recursive: true, force: true })
+  } else if (o.os === 'linux') {
+    rmSync(linkLinux(c), { force: true })
+    const mime = mimeappsLinux(c)
+    if (existsSync(mime)) {
+      const antes = readFileSync(mime, 'utf8')
+      const depois = semProtocoloMimeapps(antes)
+      if (depois !== antes) writeFileSync(mime, depois)
+    }
+    run('update-desktop-database', [dirname(linkLinux(c))])
+  }
+}
 
 /** Atalhos, início automático e o comando no terminal. Devolve o que foi feito, para mostrar. */
 export function configurar(o: Configuracao): string[] {
@@ -123,7 +179,8 @@ export function configurar(o: Configuracao): string[] {
     const de = join(o.distDir, 'icones', n)
     if (existsSync(de)) copyFileSync(de, join(c.agente, n))
   }
-  const alvo = { node: o.node, carregador: c.carregador, versao: o.versao, agenteDir: c.agente, bin: c.bin, logs: c.logs, inicioAutomatico: o.inicioAutomatico, areaDeTrabalho: o.areaDeTrabalho }
+  const protocolo = o.protocolo !== false
+  const alvo = { node: o.node, carregador: c.carregador, versao: o.versao, agenteDir: c.agente, bin: c.bin, logs: c.logs, inicioAutomatico: o.inicioAutomatico, areaDeTrabalho: o.areaDeTrabalho, protocolo }
 
   if (os === 'win') {
     mkdirSync(c.bin, { recursive: true })
@@ -163,6 +220,10 @@ export function configurar(o: Configuracao): string[] {
     } else rmSync(inicio, { force: true })
     gravarExecutavel(c.comando, comandoUnix(o.node, c.carregador))
   }
+  if (!protocolo) {
+    if (os !== 'win') tirarProtocolo({ os, c, run })
+  } else if (os === 'win' || registrarProtocolo({ os, c, node: o.node, run })) feito.push('os botões Instalar e Remover do site abrem o gerenciador (links specialist-agent://, só para este usuário)')
+  else feito.push('os links specialist-agent:// não foram registrados; o site mostra o link de sempre')
   if (o.inicioAutomatico) feito.push('o agente liga sozinho quando você entra no computador')
   feito.push(`o comando specialist-agent no terminal (${c.comando})`)
   return feito
@@ -195,16 +256,18 @@ export function remover(o: Remocao): string[] {
   const feito: string[] = []
   if (os === 'win') {
     run('powershell.exe', [...PS, psCodificado(scriptRemoverWindows(c.bin))])
-    feito.push('atalhos, início automático e a entrada em Configurações > Aplicativos')
+    feito.push('atalhos, início automático, os links specialist-agent:// e a entrada em Configurações > Aplicativos')
   } else if (os === 'mac') {
+    tirarProtocolo({ os, c, run })
     const uid = typeof process.getuid === 'function' ? process.getuid() : 0
     run('launchctl', ['bootout', `gui/${uid}/${ROTULO_MAC}`])
     rmSync(launchAgentArquivo(c), { force: true })
     rmSync(appMac(c), { recursive: true, force: true })
-    feito.push(`o app ${NOME} e o início automático`)
+    feito.push(`o app ${NOME}, o início automático e os links specialist-agent://`)
   } else {
     rmSync(desktopLinux(c), { force: true })
     rmSync(inicioLinux(c), { force: true })
+    tirarProtocolo({ os, c, run })
     feito.push('o atalho e o início automático')
   }
   rmSync(c.agente, { recursive: true, force: true })

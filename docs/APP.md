@@ -40,7 +40,7 @@ Qualquer programa que instala coisas precisa de cuidado. O agente segue estas re
 - **Só no computador.** O servidor escuta em `127.0.0.1`, não na rede. Pedido com outro `Host` (o truque do DNS rebinding) recebe 421, e pedido feito por outro site (cabeçalhos `Origin` e `Sec-Fetch-Site`) recebe 403.
 - **Código secreto.** A instalação cria um código de 256 bits em `~/.specialist-agent/agente.json`, que só o usuário lê (permissão 600 no Mac e no Linux). Sem ele, a API responde 401. A janela entra com um código de uso único que vale 2 minutos e vira um cookie `HttpOnly` e `SameSite=Strict`: o código secreto nunca aparece num endereço nem na lista de processos.
 - **Janela fechada.** Política de conteúdo (CSP) rígida, `frame-ancestors 'none'` e `X-Frame-Options: DENY` (não abre dentro de outro site), além de `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy`.
-- **Só o que está no catálogo.** A janela pede "instalar este item do catálogo", nunca um comando solto, e cada argumento é conferido antes de usar. Os pedidos que chegam de fora (link do site, conector MCP) só abrem o plano: nada é instalado sem a pessoa confirmar na janela.
+- **Só o que está no catálogo.** A janela pede "instalar este item do catálogo", nunca um comando solto, e cada argumento é conferido antes de usar. Os pedidos que chegam de fora (link `specialist-agent://` do site, conector MCP) só abrem o plano ou a confirmação: nada é instalado, removido ou desligado sem a pessoa confirmar na janela.
 - **Sem administrador.** O agente roda como o usuário, na pasta do usuário.
 - **Pacote conferido.** Instalação e atualização baixam só das Releases deste repositório e conferem o sha256 publicado pelo site. A Release também traz o `SHA256SUMS.txt`, e o npm recebe o mesmo arquivo.
 
@@ -100,7 +100,20 @@ A lista do que foi levado fica em `~/.specialist-agent/web.json`.
 
 ## Links do site
 
-O site nunca conversa com o agente. Os botões **Abrir no gerenciador** só abrem uma aba em `http://127.0.0.1:47821/?instalar=superpowers,context7` (ou `?codigo=SA-...`, para um setup grande montado no site). O gerenciador mostra o plano e instala só depois da confirmação. Sem o agente instalado o endereço não abre, por isso o site mostra o comando de instalação junto do botão.
+O site nunca conversa com o agente. Os botões **Instalar com um clique** e **Remover** abrem um link `specialist-agent://`, que o sistema entrega ao agente:
+
+| Link | O que abre no gerenciador |
+|---|---|
+| `specialist-agent://instalar?ids=superpowers,context7` | o plano de instalação |
+| `specialist-agent://instalar?ids=combo%3Aia-local` | o plano do pack inteiro |
+| `specialist-agent://instalar?ids=SA-...` | o plano de um setup grande montado no site |
+| `specialist-agent://remover?ids=ollama` | a confirmação de remover |
+| `specialist-agent://desligar?ids=context7` | a confirmação de desligar |
+
+- **Só para o usuário.** O `agente configurar` (que os instaladores chamam) registra o link na conta da pessoa: `HKCU\Software\Classes\specialist-agent` no Windows, um app pequeno com `CFBundleURLTypes` dentro de `~/.specialist-agent/agente` no Mac (feito com o `osacompile` do próprio sistema) e `~/.local/share/applications/specialist-agent-link.desktop` com `x-scheme-handler/specialist-agent` no Linux. Nada vai para o computador todo. Para não registrar: `specialist-agent agente configurar --sem-protocolo`. O `agente remover` tira o registro.
+- **Lista permitida.** O comando `specialist-agent link <link>` só aceita as três ações, o parâmetro `ids` e alvos que existem no catálogo (`id`, `combo:<id>` ou código `SA-`). Qualquer sobra (outro parâmetro, usuário, porta, `#`, argumento a mais ou opção) recusa o link inteiro.
+- **Sempre com confirmação.** O link liga o agente, se ele estiver parado, e abre a janela no plano ou na confirmação. Nada é instalado, removido ou desligado antes do clique da pessoa.
+- **Sem o link.** Se a página não perder o foco logo depois do clique (agente antigo ou não instalado), o site mostra o caminho de sempre: `http://127.0.0.1:47821/?instalar=...` (ou `?codigo=SA-...`, `?remover=...`, `?desligar=...`) e como instalar. No Windows, o terminal do Node pode piscar por um instante ao abrir o link.
 
 ## Pedir direto ao Claude (conector MCP)
 
@@ -120,7 +133,8 @@ Para testar direto do código, antes de lançar: `claude mcp add --scope user sp
 | `specialist-agent agente status` | mostra se está no ar, a versão e onde fica o registro |
 | `specialist-agent agente iniciar [--fundo]` | liga o agente no terminal ou em segundo plano |
 | `specialist-agent agente parar` | desliga o agente |
-| `specialist-agent agente configurar` | cria de novo os atalhos e o início automático (`--sem-inicio`, `--sem-atalho`) |
+| `specialist-agent agente configurar` | cria de novo os atalhos, o início automático e os links `specialist-agent://` (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`) |
+| `specialist-agent link <link>` | o que o sistema roda num link `specialist-agent://` do site: confere, liga o agente e abre o plano |
 | `specialist-agent agente remover [--tudo]` | desinstala |
 
 ## Rodar no seu computador

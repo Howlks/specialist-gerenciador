@@ -58,12 +58,22 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('status', 'mostra se está ligado e a versão instalada')
     row('iniciar [--fundo]', 'liga o agente (no terminal, ou em segundo plano)', 'start')
     row('parar', 'desliga o agente', 'stop')
-    row('configurar', 'cria os atalhos e o início automático (o instalador usa)', 'setup')
+    row('configurar', 'cria os atalhos, o início automático e os links do site (o instalador usa)', 'setup')
     row('remover [--tudo]', 'tira o agente do computador (--tudo apaga também os ajustes)', 'uninstall')
     say()
     say('  ' + c.bold('Opções do configurar'))
     row('--sem-inicio', 'não liga sozinho ao entrar no computador', '--no-autostart')
     row('--sem-atalho', 'no Windows, sem atalho na área de trabalho', '--no-desktop')
+    row('--sem-protocolo', 'não registra os links specialist-agent:// do site', '--no-protocol')
+  },
+  link() {
+    say(`  ${c.bold(`${CLI} link <specialist-agent://...>`)}`)
+    say('  O que o sistema roda quando você clica em Instalar ou Remover no site. Liga o agente, se precisar,')
+    say('  e abre o gerenciador com o plano. Nada é instalado ou removido sem a sua confirmação na janela.')
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} link "specialist-agent://instalar?ids=ollama,combo:ia-local"`)
+    say(`    ${CLI} link "specialist-agent://remover?ids=ollama"`)
   },
   catalogo(cat) {
     say(`  ${c.bold(`${CLI} catalogo [busca...] [opções]`)}  ${c.dim('catalog')}`)

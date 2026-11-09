@@ -86,7 +86,7 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
       return 1
     }
     marcarVersao(cam, versao)
-    const feito = configurar({ os, c: cam, node: process.execPath, versao, distDir: join(cam.versoes, versao, 'dist'), inicioAutomatico: !flags.semInicio, areaDeTrabalho: os === 'win' && !flags.semAtalho })
+    const feito = configurar({ os, c: cam, node: process.execPath, versao, distDir: join(cam.versoes, versao, 'dist'), inicioAutomatico: !flags.semInicio, areaDeTrabalho: os === 'win' && !flags.semAtalho, protocolo: !flags.semProtocolo })
     feito.forEach((f) => say(c.green('  ✓ ') + f))
     return 0
   }
