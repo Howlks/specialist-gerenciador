@@ -1,6 +1,6 @@
 # Como publicar
 
-O código está na branch `v3` do repositório `Howlks/specialist-agent` (antes `HerbertJulio/specialist-agent`; veja [Mudança de dono](#mudança-de-dono-transição)). O domínio `specialistagent.com.br` é servido pelo GitHub Pages a partir da branch `gh-pages`, de graça. Os custos e as opções grátis de cada parte estão em [CUSTO-ZERO.md](CUSTO-ZERO.md).
+O código está na branch `v3` do repositório `Howlks/specialist-agent` (antes `HerbertJulio/specialist-agent`; veja [Mudança de dono](#mudança-de-dono-transição)). O domínio `specialistagent.com.br` é servido pelo GitHub Pages a partir da branch `gh-pages`, de graça.
 
 ## Automação desligada até você ligar
 

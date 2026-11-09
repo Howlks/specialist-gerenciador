@@ -38,7 +38,7 @@ O instalador põe um agente pequeno na sua pasta de usuário, cria o atalho e ab
 - **Terminal e conector MCP**: `npx specialist-agent` também instala pelo terminal e liga o catálogo ao Claude Code.
 - **Vitrine da comunidade**: packs enviados como issue e aprovados pela curadoria aparecem no site.
 - **Projetos verificados**: verificação semanal com 8 checagens por projeto, mostrada no site e no gerenciador.
-- **Custo zero**: site no GitHub Pages, robôs, testes de instalação e pacotes no GitHub Actions, login no Drive de cada pessoa. Veja [docs/CUSTO-ZERO.md](docs/CUSTO-ZERO.md).
+- **Custo zero**: site no GitHub Pages, robôs, testes de instalação e pacotes no GitHub Actions, login no Drive de cada pessoa.
 
 ## Como está organizado
 
