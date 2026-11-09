@@ -8,8 +8,10 @@ import { fileURLToPath } from 'node:url'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { encodeSetup } from '@specialist-agent/core/codes'
+import { buildPlan } from '@specialist-agent/core/plan'
 import { parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
+import { temNaPrevia } from '../src/commands/instalar.ts'
 import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, expandIds, TOOLS } from '../src/mcp/tools.ts'
 import { donoDoPro } from '../src/pro/dono.ts'
@@ -85,6 +87,15 @@ describe('terminal', () => {
     eq(readFileSync(join(project, '.claude', 'agents', 'lgpd.md'), 'utf8'), 'agente lgpd', 'copia arquivo novo')
     eq(readFileSync(join(project, '.claude', 'agents', 'pix.md'), 'utf8'), 'agente pix v2', 'com "todos", substitui o que já existia')
   }, 120000)
+
+  it('simulação de outro sistema usa os instaladores dele', () => {
+    const { catalog } = loadCliCatalog()
+    const index = indexCatalog(catalog)
+    const plano = (os: 'win' | 'mac' | 'linux') => buildPlan(['kokoro', 'claude-motion'], catalog, index, { os, base: '/b', home: '/h', has: temNaPrevia(os), hasPrereq: () => false }).prereqSteps.map((s) => ('cmd' in s ? s.cmd : 'file' in s ? s.file : '')).join(' | ')
+    ok(plano('linux').includes('apt-get install') && !plano('linux').includes('brew'), 'Linux: apt-get, não Homebrew')
+    ok(plano('mac').includes('brew install') && !plano('mac').includes('Homebrew/install'), 'Mac: brew já instalado')
+    ok(plano('win').includes('winget'), 'Windows: winget')
+  })
 
   it('argumentos', async () => {
     eq(parseArgs(['instalar', 'ollama', '--sim', '--gpu=nvidia', '--vram', '8', '-y']).flags, { sim: true, gpu: 'nvidia', vram: '8' }, 'lê opções em português e inglês')

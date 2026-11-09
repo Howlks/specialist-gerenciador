@@ -22,6 +22,10 @@ function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
   return applyOverrides(detected, overrides)
 }
 
+/** Na simulação de outro sistema, os instaladores que esse sistema costuma ter (Linux sem Homebrew, com apt-get e sudo). */
+const NA_PREVIA: Record<OS, readonly string[]> = { win: ['winget'], mac: ['brew'], linux: ['apt-get', 'sudo'] }
+export const temNaPrevia = (os: OS) => (cmd: string) => NA_PREVIA[os].includes(cmd)
+
 function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
   for (const u of unknown) {
     if (u.kind === 'code') fail(`  O código ${u.target} não é válido. Confira se copiou ele inteiro.`)
@@ -66,7 +70,7 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
     cat,
     index,
     preview
-      ? { os, pc, base, home, join, has: (cmd) => ['winget', 'brew', 'apt-get', 'sudo'].includes(cmd), hasPrereq: () => false }
+      ? { os, pc, base, home, join, has: temNaPrevia(os), hasPrereq: () => false }
       : {
           os,
           pc,
