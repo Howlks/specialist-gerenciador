@@ -130,6 +130,13 @@ O CLI tem um conector MCP. Ligado no Claude Code, o próprio Claude busca no cat
 claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 ```
 
+Também dá para ligar pelo formato de plugins do Claude Code: o repositório traz um marketplace (`.claude-plugin/marketplace.json`) com o plugin `specialist-agent` (`plugins/specialist-agent`), que liga o mesmo conector.
+
+```text
+/plugin marketplace add Howlks/specialist-agent
+/plugin install specialist-agent@specialist-agent
+```
+
 Para testar direto do código, antes de lançar: `claude mcp add --scope user specialist-agent -- node /caminho/do/projeto/packages/cli/src/main.ts mcp`.
 
 ## Comandos do agente
