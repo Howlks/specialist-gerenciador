@@ -6,7 +6,7 @@ import { request } from 'node:http'
 import { gzipSync } from 'node:zlib'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { criarAtualizacao, lerFeedAgente, limparVersoes, versaoAtual } from '../../src/agente/atualizacao'
-import { garantirToken, gravarEstado, lerEstado, limparProcesso } from '../../src/agente/estado'
+import { GERACAO_DO_TOKEN, garantirToken, gravarEstado, lerEstado, limparProcesso } from '../../src/agente/estado'
 import { criarEventos } from '../../src/agente/eventos'
 import { criarLog } from '../../src/agente/log'
 import { caminhoSeguro, extrairTgz, sha256, urlDoPacote } from '../../src/agente/pacote'
@@ -177,6 +177,16 @@ describe('servidor do agente', () => {
 })
 
 describe('estado do agente', () => {
+  test('troca o código secreto de uma geração anterior e mantém o resto do arquivo', () => {
+    const f = join(tmp(), 'agente.json')
+    const antigo = 'a'.repeat(43)
+    writeFileSync(f, JSON.stringify({ token: antigo, porta: 47821, versao: '3.2.0' }))
+    const novo = garantirToken(f)
+    expect(novo).not.toBe(antigo)
+    expect(lerEstado(f)).toMatchObject({ token: novo, geracao: GERACAO_DO_TOKEN, porta: 47821, versao: '3.2.0' })
+    expect(garantirToken(f)).toBe(novo)
+  })
+
   test('código secreto de 256 bits, guardado só para o usuário', () => {
     const f = join(tmp(), 'agente.json')
     const t = garantirToken(f)
