@@ -16,6 +16,8 @@ type RpcReply = { jsonrpc: '2.0'; id: RpcMessage['id']; result?: unknown; error?
 
 /** Responde uma mensagem JSON-RPC. Devolve null para notificações. */
 export async function handleMessage(msg: RpcMessage, tools: Tools, version: string): Promise<RpcReply | null> {
+  // Uma linha JSON que não é um objeto (null, número, lista) recebe erro e não derruba o conector.
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } }
   const reply = (result: unknown): RpcReply | null => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, result })
   const error = (code: number, message: string): RpcReply | null => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, error: { code, message } })
   switch (msg.method) {
@@ -59,9 +61,11 @@ export async function runMcp(version: string): Promise<number> {
       process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }) + '\n')
       return
     }
-    void handleMessage(msg, tools, version).then((out) => {
-      if (out) process.stdout.write(JSON.stringify(out) + '\n')
-    })
+    void handleMessage(msg, tools, version)
+      .then((out) => {
+        if (out) process.stdout.write(JSON.stringify(out) + '\n')
+      })
+      .catch((e) => process.stderr.write(`specialist-agent mcp: ${e instanceof Error ? e.message : String(e)}\n`))
   })
   await new Promise((resolve) => rl.on('close', resolve))
   return 0

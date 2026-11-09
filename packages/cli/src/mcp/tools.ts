@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, matchesSearch, packHasAdvanced } from '@specialist-agent/core/catalog'
+import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { buildPlan } from '@specialist-agent/core/plan'
@@ -87,22 +88,33 @@ export const TOOLS = [
   },
   {
     name: 'install_plan',
-    description: 'Show the exact install commands for items or packs (use "pack:<id>" for a pack) on this system, including dependencies. Nothing is executed. When advancedUse is not null, show its risk warnings to the user and get an explicit yes before installing.',
+    description: 'Show the exact install commands for items or packs (use "pack:<id>" for a pack, or an SA- share code) on this system, including dependencies. Nothing is executed. When advancedUse is not null, show its risk warnings to the user and get an explicit yes before installing.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
   {
     name: 'open_in_app',
-    description: 'Send items or packs to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after the user agreed to install.',
+    description: 'Send items, packs or an SA- share code to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after the user agreed to install.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
 ]
 
-// "pack:canal" ou "combo:canal" viram os itens do pack. Ids desconhecidos voltam em "unknown".
-export function expandIds(ids: readonly unknown[] | undefined, index: CatalogIndex): { ids: string[]; unknown: unknown[] } {
+/** O agente às vezes manda um id só, como texto, em vez da lista. */
+export const listaDeIds = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof ids === 'string' ? [ids] : [])
+
+// "pack:canal" ou "combo:canal" viram os itens do pack, e um código SA- vira os itens dele.
+// Ids desconhecidos voltam em "unknown".
+export function expandIds(ids: unknown, index: CatalogIndex): { ids: string[]; unknown: unknown[] } {
   const out: string[] = []
   const unknown: unknown[] = []
-  for (const raw of ids || []) {
-    const id = String(raw).trim().toLowerCase()
+  for (const raw of listaDeIds(ids)) {
+    const texto = String(raw).trim()
+    if (isSetupCode(texto)) {
+      const doCodigo = decodeCode(texto)
+      if (!doCodigo.length) unknown.push(raw)
+      for (const id of doCodigo) (index.byId[id] ? out : unknown).push(id)
+      continue
+    }
+    const id = texto.toLowerCase()
     const pack = /^(pack|combo):(.+)$/.exec(id)
     const doPack = pack ? index.packById[pack[2]!] : undefined
     if (doPack) doPack.mods.forEach((x) => out.push(x))
@@ -181,11 +193,11 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
       return { system: h.os, graphicsCard: h.name || h.brand || null, graphicsMemoryGB: h.vram, ramGB: h.ram, appsThatUseGPU: apps.length, runsWell: count.ok, atTheLimit: count.slow, wontRun: count.no, unknown: count.none }
     },
     install_plan({ ids }) {
-      const { ids: list, unknown } = expandIds(ids as unknown[] | undefined, index)
+      const { ids: list, unknown } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
       const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join })
       const ativos = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
-      const pedidos = new Set((Array.isArray(ids) ? ids : []).map((x) => index.packById[String(x).trim().toLowerCase().replace(/^(pack|combo):/, '')]).filter((p): p is Pack => !!p && isAdvanced(p)).map((p) => p.id))
+      const pedidos = new Set(listaDeIds(ids).map((x) => index.packById[String(x).trim().toLowerCase().replace(/^(pack|combo):/, '')]).filter((p): p is Pack => !!p && isAdvanced(p)).map((p) => p.id))
       for (const p of advancedPacksFor(ativos, catalog.pacotes)) pedidos.add(p.id)
       const packs = catalog.pacotes.filter((p) => pedidos.has(p.id))
       const advanced = advancedItems(ativos, index.byId)
@@ -206,7 +218,7 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
       }
     },
     async open_in_app({ ids }) {
-      const { ids: list, unknown } = expandIds(ids as unknown[] | undefined, index)
+      const { ids: list, unknown } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids.', unknown }
       const sent = await pedir(list, os)
       return {
