@@ -68,9 +68,9 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('--sem-protocolo', 'não registra os links specialist-agent:// do site', '--no-protocol')
   },
   voltar() {
-    say(`  ${c.bold(`${CLI} voltar <id> [--sim]`)}  ${c.dim('rollback')}`)
+    say(`  ${c.bold(`${CLI} voltar <id>`)}  ${c.dim('rollback')}`)
     say('  Volta um item para a versão guardada antes da última atualização feita pelo gerenciador.')
-    say('  Mostra para qual versão vai e o código do plano, e pede confirmação (ou use --sim).')
+    say('  Mostra para qual versão vai e o código do plano, e abre o gerenciador para você confirmar.')
     say()
     say('  ' + c.bold('Exemplo'))
     say(`    ${CLI} voltar superpowers`)

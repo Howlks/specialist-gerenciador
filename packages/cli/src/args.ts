@@ -64,7 +64,7 @@ export const ALLOWED: Record<Command, Flag[]> = {
   instalar: ['sim', 'simular', 'atualizar', 'gpu', 'vram', 'ram', 'sistema', 'avancado'],
   // O link vem do sistema (navegador): nenhuma opção, e o comando recusa qualquer sobra.
   link: [],
-  voltar: ['sim'],
+  voltar: [],
   pc: ['gpu', 'vram', 'ram'],
   pro: ['sim'],
   mcp: [],
