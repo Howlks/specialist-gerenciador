@@ -26,7 +26,7 @@ function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
 const NA_PREVIA: Record<OS, readonly string[]> = { win: ['winget'], mac: ['brew'], linux: ['apt-get', 'sudo'] }
 export const temNaPrevia = (os: OS) => (cmd: string) => NA_PREVIA[os].includes(cmd)
 
-function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
+export function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
   for (const u of unknown) {
     if (u.kind === 'code') fail(`  O código ${u.target} não é válido. Confira se copiou ele inteiro.`)
     else if (u.fromCode) fail(`  O código tem "${u.target}", que não está neste catálogo. Rode com --atualizar ou tire esse item.`)

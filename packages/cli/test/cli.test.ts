@@ -11,6 +11,7 @@ import { encodeSetup } from '@specialist-agent/core/codes'
 import { buildPlan } from '@specialist-agent/core/plan'
 import { parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
+import { destinoAbrir } from '../src/commands/abrir.ts'
 import { temNaPrevia } from '../src/commands/instalar.ts'
 import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, expandIds, TOOLS } from '../src/mcp/tools.ts'
@@ -97,6 +98,15 @@ describe('terminal', () => {
     ok(plano('win').includes('winget'), 'Windows: winget')
   })
 
+  it('abrir com combo, código SA- e id desconhecido', () => {
+    const { catalog } = loadCliCatalog()
+    const canal = indexCatalog(catalog).packById['canal']!.mods
+    eq(destinoAbrir(['combo:canal'], catalog), { ir: '/?instalar=' + canal.join(','), unknown: [] }, 'combo: vira os itens que o gerenciador entende')
+    eq(destinoAbrir([encodeSetup(['kokoro', 'ollama'])], catalog).ir, '/?instalar=kokoro,ollama', 'código SA- vira os itens')
+    eq(destinoAbrir(['olama'], catalog).unknown.map((u) => u.target), ['olama'], 'id desconhecido volta para avisar')
+    eq(destinoAbrir([], catalog).ir, '/', 'sem itens abre o início')
+  })
+
   it('argumentos', async () => {
     eq(parseArgs(['instalar', 'ollama', '--sim', '--gpu=nvidia', '--vram', '8', '-y']).flags, { sim: true, gpu: 'nvidia', vram: '8' }, 'lê opções em português e inglês')
     eq(parseArgs(['catalog', '--type', 'mod', '--all']).flags, { tipo: 'mod', todos: true }, 'apelidos em inglês')
@@ -153,6 +163,8 @@ describe('terminal', () => {
     ok(o.code === 1 && o.out.includes('--simular'), '--sistema sem --simular é recusado')
     o = sh('instalar', 'ollama', '--sistema', currentOS(process.platform))
     ok(o.code === 1 && o.out.includes('--simular') && !o.out.includes('Plano de instalação'), '--sistema do próprio computador sem --simular também é recusado')
+    o = sh('abrir', 'olama')
+    ok(o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'abrir com id errado avisa e não liga nada')
     o = sh('instalar', 'olama', '--simular')
     ok(o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'id errado sugere o certo')
     o = sh('instalar')
