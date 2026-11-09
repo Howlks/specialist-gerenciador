@@ -321,6 +321,22 @@ describe('o que o agente pede ao sistema', () => {
     expect(chamados).toEqual([edge, '--app=http://127.0.0.1:47821/', '--window-size=1280,840'])
   })
 
+  test('abrir a pasta de um programa mostra o arquivo, sem rodar o programa', () => {
+    const chamados: [string, string[]][] = []
+    const sistema = (os: 'win' | 'mac' | 'linux') =>
+      criarSistema({ os, env: {}, home: '/u', lixeiraPropria: '/l', spawn: (c, a) => (chamados.push([c, a]), { on: () => undefined, unref: () => undefined }), existe: () => true, ehPasta: (p) => !p.endsWith('.exe') && p !== '/usr/bin/ollama' })
+    expect(sistema('win').abrirPasta('C:\\P\\Ollama\\ollama.exe')).toBe(true)
+    expect(sistema('win').abrirPasta('C:\\P\\Ollama')).toBe(true)
+    expect(sistema('mac').abrirPasta('/Applications/LM Studio.app')).toBe(true)
+    expect(sistema('linux').abrirPasta('/usr/bin/ollama')).toBe(true)
+    expect(chamados).toEqual([
+      ['explorer.exe', ['/select,C:\\P\\Ollama\\ollama.exe']],
+      ['explorer.exe', ['C:\\P\\Ollama']],
+      ['open', ['-R', '/Applications/LM Studio.app']],
+      ['xdg-open', ['/usr/bin']],
+    ])
+  })
+
   test('texto seguro para o PowerShell', () => {
     expect(psTexto("C:\\Users\\D'Ávila")).toBe("'C:\\Users\\D''Ávila'")
   })

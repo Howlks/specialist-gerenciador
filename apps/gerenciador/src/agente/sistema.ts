@@ -1,7 +1,7 @@
 // O que o agente pede ao sistema: abrir links e pastas, mandar para a lixeira, escolher uma pasta
 // e abrir o gerenciador numa janela própria do navegador. Nada aqui passa por um shell que interprete texto.
 import { type SpawnOptions, spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, renameSync } from 'node:fs'
+import { existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import type { OS } from '../shared/types.ts'
 import type { Env } from './env.ts'
@@ -29,6 +29,7 @@ interface Deps {
   spawn?: Spawn
   run?: Run
   existe?: (p: string) => boolean
+  ehPasta?: (p: string) => boolean
   achar?: (cmd: string) => string | null
 }
 
@@ -90,6 +91,15 @@ export function padraoWindows(run: Run): 'chrome' | 'edge' | 'brave' | 'outro' |
 export function criarSistema(d: Deps): Sistema {
   const { os } = d
   const existe = d.existe || existsSync
+  const ehPasta =
+    d.ehPasta ||
+    ((p: string) => {
+      try {
+        return statSync(p).isDirectory()
+      } catch {
+        return false
+      }
+    })
   const sp: Spawn = d.spawn || ((cmd, args, opts) => spawn(cmd, args, opts))
   const run: Run =
     d.run ||
@@ -117,13 +127,15 @@ export function criarSistema(d: Deps): Sistema {
     return solto(os === 'mac' ? 'open' : 'xdg-open', [ok])
   }
 
-  function abrirPasta(caminho: string) {
+  function abrirPasta(caminho: string): boolean {
     if (!caminho || !existe(caminho)) return false
+    // Programa achado no PATH (ollama.exe) ou app do Mac: abrir rodaria o programa. Mostra ele na pasta.
+    if (!ehPasta(caminho) || (os === 'mac' && /\.app\/?$/i.test(caminho))) return revelar(caminho)
     if (os === 'win') return solto('explorer.exe', [caminho])
     return solto(os === 'mac' ? 'open' : 'xdg-open', [caminho])
   }
 
-  function revelar(caminho: string) {
+  function revelar(caminho: string): boolean {
     if (!caminho || !existe(caminho)) return false
     if (os === 'win') return solto('explorer.exe', ['/select,' + caminho])
     if (os === 'mac') return solto('open', ['-R', caminho])
