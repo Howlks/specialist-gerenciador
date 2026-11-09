@@ -98,6 +98,16 @@ Como publicar e o que configurar uma vez: [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
 O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/apoie)) e com links de afiliado sinalizados, que nunca mudam a ordem, as estrelas ou os filtros do catálogo. Tudo está na página de [transparência](https://specialistagent.com.br/transparencia).
 
+## Selo para o seu projeto
+
+Projeto no catálogo pode pôr o selo no README. Ele leva para a página do projeto no site, onde um clique abre o gerenciador com o plano (nada é instalado sem confirmação). Gere o trecho para o seu projeto em [specialistagent.com.br/selo](https://specialistagent.com.br/selo):
+
+[![Instalar com Specialist Agent](https://specialistagent.com.br/selo/instalar.svg)](https://specialistagent.com.br/explorar?item=superpowers)
+
+```markdown
+[![Instalar com Specialist Agent](https://specialistagent.com.br/selo/instalar.svg)](https://specialistagent.com.br/explorar?item=<id do projeto>)
+```
+
 ## Comunidade
 
 - Dúvidas, ideias e setups: [Discussions](https://github.com/Howlks/specialist-agent/discussions).
@@ -124,6 +134,7 @@ O código usa a licença [MIT](LICENSE). O catálogo e a documentação usam a [
 
 Specialist Agent is a free, open source, ad-free package manager for Claude Code and local AI on Windows, Mac and Linux. It installs well-known GitHub projects (mods, skills, plugins, MCP connectors and desktop apps) from a curated catalog of ready-made packs, checks what runs on your PC, and lets you update, enable, disable and remove them from a local manager that opens in your browser. The website and the manager are available in Portuguese and English.
 
+- Projects in the catalog can add an "Install with Specialist Agent" badge to their README (`https://specialistagent.com.br/selo/install.svg`); get the snippet at [specialistagent.com.br/selo](https://specialistagent.com.br/selo?lang=en).
 - Install: `irm https://specialistagent.com.br/instalar.ps1 | iex` (Windows) or `curl -fsSL https://specialistagent.com.br/instalar.sh | sh` (Mac and Linux), or `npx specialist-agent abrir` with Node.js.
 - Reverse engineering, malware analysis and similar dual-use tools are marked as **advanced use** and show a risk warning on the site, in the manager and in the CLI before anything is installed.
 - Questions and ideas: [Discussions](https://github.com/Howlks/specialist-agent/discussions). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Contact: hello@howlks.com.

@@ -55,7 +55,7 @@ export function CartaoPack({ pack }: { pack: Pack }) {
   const frase = T.tx(pack, 'pitch')
   const nome = T.tx(pack, 'name')
   return (
-    <article className={s.pack}>
+    <article className={s.pack} id={`pack-${pack.id}`}>
       <div className={s.topo}>
         {CATALOGO.temas[pack.tema] && <TagTema cor={corTema(pack.tema)}>{T.temaL(pack.tema)}</TagTema>}
         {pack.house ? <Tag tipo="casa">{T.t('tag.housePack')}</Tag> : null}

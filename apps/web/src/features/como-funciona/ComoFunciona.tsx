@@ -2,6 +2,7 @@
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { linkLegal } from '@/lib/paginas'
 import { Termo } from '../termo/Termo'
+import { PorQueGerenciador } from '../umclique/PorQueGerenciador'
 import s from './ComoFunciona.module.css'
 
 const PASSOS = [
@@ -27,6 +28,7 @@ export function ComoFunciona() {
           </li>
         ))}
       </ol>
+      <PorQueGerenciador id="comoUmClique" />
       <div className={s.confianca}>
         <h2>{T.t('cf.trustH')}</h2>
         <p>{T.t('cf.trustD')}</p>

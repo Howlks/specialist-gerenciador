@@ -19,7 +19,7 @@ interface Grupo {
 export function sitemapXml(url: string, data: string): string {
   const u = limpa(url)
   if (!u) return ''
-  const rotas = ['/explorar', '/packs', '/setup', '/como-funciona', '/apoie']
+  const rotas = ['/explorar', '/packs', '/setup', '/como-funciona', '/apoie', '/selo']
   const grupos: Grupo[] = [
     { x: '/', pt: '/?lang=pt', en: '/?lang=en', locs: ['/', '/?lang=pt', '/?lang=en'] },
     ...rotas.map((r) => ({ x: r, pt: `${r}?lang=pt`, en: `${r}?lang=en`, locs: [r] })),

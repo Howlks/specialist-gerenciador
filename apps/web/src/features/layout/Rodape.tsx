@@ -34,6 +34,7 @@ export function Rodape() {
               </button>
             )}
             <Link href="/como-funciona">{T.t('nav.como')}</Link>
+            <Link href="/selo">{T.t('foot.badge')}</Link>
           </div>
           <div>
             <b>{T.t('foot.project')}</b>
