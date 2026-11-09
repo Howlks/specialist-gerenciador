@@ -163,6 +163,8 @@ describe('terminal', () => {
     ok(o.code === 1 && o.out.includes('--simular'), '--sistema sem --simular é recusado')
     o = sh('instalar', 'ollama', '--sistema', currentOS(process.platform))
     ok(o.code === 1 && o.out.includes('--simular') && !o.out.includes('Plano de instalação'), '--sistema do próprio computador sem --simular também é recusado')
+    o = sh('agente', 'status')
+    ok(o.code === 0 && o.out.includes(join('.specialist-agent', 'logs', 'agente.log')), 'status mostra o registro com as barras do sistema')
     o = sh('abrir', 'olama')
     ok(o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'abrir com id errado avisa e não liga nada')
     o = sh('instalar', 'olama', '--simular')
