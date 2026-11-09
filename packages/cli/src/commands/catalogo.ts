@@ -1,7 +1,7 @@
 // specialist-agent catalogo [busca] [opções] e catalogo <id>
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, isNew, kindLabel, licenseInfo, matchesSearch, resolveChoice, whereLong, whereShort } from '@specialist-agent/core/catalog'
+import { advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, isNew, kindLabel, licenseInfo, matchesSearch, resolveChoice, whereLong } from '@specialist-agent/core/catalog'
 import { currentOS, OS_NAMES, parseOS, torchFor, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists } from '@specialist-agent/core/node/prereqs'

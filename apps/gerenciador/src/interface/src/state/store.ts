@@ -23,7 +23,7 @@ import type {
 
 export type View = 'installed' | 'web' | 'discover' | 'packs' | 'usage' | 'activity' | 'pc' | 'settings'
 
-export type Modal =
+type Modal =
   | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null }
   | { type: 'web'; files: WebFile[]; folder: string }
   | { type: 'remove'; key: string }
@@ -31,9 +31,9 @@ export type Modal =
   | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin }
   | { type: 'erase' }
 
-export type DrawerTarget = { key: string } | { id: string }
+type DrawerTarget = { key: string } | { id: string }
 
-export interface Toast {
+interface Toast {
   id: number
   text: string
 }
@@ -83,7 +83,7 @@ export interface UiState {
   needWindow: boolean
 }
 
-export type Patch = Partial<UiState> | ((s: UiState) => Partial<UiState>)
+type Patch = Partial<UiState> | ((s: UiState) => Partial<UiState>)
 
 export interface Store {
   get(): UiState

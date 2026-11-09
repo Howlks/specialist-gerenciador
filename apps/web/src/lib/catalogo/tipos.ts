@@ -1,7 +1,7 @@
 // Tipos do catálogo público (catalog/catalog.json), o mesmo arquivo que o CLI e o app usam.
 import type { Previa, VideoCriador } from '@specialist-agent/core/midia'
 
-export type { Previa, VideoCriador }
+
 export type Ambiente = 'chat' | 'ccweb' | 'ccpc' | 'app'
 export type SistemaOperacional = 'win' | 'mac' | 'linux'
 
@@ -21,7 +21,7 @@ export interface Instalacao {
   pipLocal?: number | boolean
 }
 
-export interface Requisito {
+interface Requisito {
   from?: string
   v?: number
   r?: number
@@ -49,7 +49,7 @@ export interface TextosEn {
   rede?: string
 }
 
-export interface Github {
+interface Github {
   estrelas: number
   contribuidores: number
   apoio: boolean
@@ -76,7 +76,7 @@ export interface RevisaoSeg {
   notaEn?: string
 }
 
-export interface Seg {
+interface Seg {
   nivel?: string
   verificadoEm?: string | null
   commit?: string
@@ -138,13 +138,13 @@ export interface Pack {
   en?: TextosEn
 }
 
-export interface InfoAmbiente {
+interface InfoAmbiente {
   nome: string
   curto: string
   desc: string
 }
 
-export interface BlocoEn {
+interface BlocoEn {
   categorias?: Record<string, string>
   tipos?: Record<string, string>
   ambientes?: Record<string, Partial<InfoAmbiente>>

@@ -6,7 +6,7 @@ const texto = (v) => (typeof v === "string" ? v : "");
 
 // Pacote do agente: só das Releases deste repositório, com o sha256 que o agente e os instaladores conferem.
 // Na transição de dono (veja docs/PUBLICAR.md), vale o endereço novo (Howlks) e o antigo (HerbertJulio).
-export function pacoteAgente(agente) {
+function pacoteAgente(agente) {
   const url = texto(agente && agente.url);
   const sha256 = texto(agente && agente.sha256).toLowerCase();
   const ok = /^https:\/\/github\.com\/(?:Howlks|HerbertJulio)\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256);

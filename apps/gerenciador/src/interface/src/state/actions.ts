@@ -6,7 +6,6 @@ import { pedirAvisos } from '../lib/avisos'
 import { busyKeys, idleEntries, statusOf } from './derived'
 import { type Filters, type Store, type View, toggled } from './store'
 
-export type Actions = ReturnType<typeof createActions>
 
 export function createActions(store: Store, api: SaApi) {
   const { get, set } = store

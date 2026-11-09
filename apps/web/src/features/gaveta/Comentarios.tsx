@@ -10,7 +10,7 @@ import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Botao } from '@/components/Botao'
 import s from './GavetaItem.module.css'
 
-export const termoGiscus = (id: string) => `pacote:${id}`
+const termoGiscus = (id: string) => `pacote:${id}`
 
 export function Comentarios({ item }: { item: Item }) {
   const T = useT()

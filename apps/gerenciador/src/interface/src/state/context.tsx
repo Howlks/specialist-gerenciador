@@ -64,5 +64,3 @@ export function useI18n() {
     [lang, catalog],
   )
 }
-
-export type I18n = ReturnType<typeof useI18n>

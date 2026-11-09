@@ -19,7 +19,7 @@ import { stepText } from '../install/print.ts'
 const BR = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
 
 // Português no Brasil ou com o sistema em português; inglês no resto do mundo.
-export function mcpLang(env: Record<string, string | undefined> = process.env): 'pt' | 'en' {
+function mcpLang(env: Record<string, string | undefined> = process.env): 'pt' | 'en' {
   if (/^pt/i.test(env.LANG || env.LC_ALL || '')) return 'pt'
   try {
     const o = Intl.DateTimeFormat().resolvedOptions()
@@ -99,7 +99,7 @@ export const TOOLS = [
 ]
 
 /** O agente às vezes manda um id só, como texto, em vez da lista. */
-export const listaDeIds = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof ids === 'string' ? [ids] : [])
+const listaDeIds = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof ids === 'string' ? [ids] : [])
 
 // "pack:canal" ou "combo:canal" viram os itens do pack, e um código SA- vira os itens dele.
 // Ids desconhecidos voltam em "unknown".

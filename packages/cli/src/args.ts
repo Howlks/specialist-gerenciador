@@ -56,7 +56,7 @@ const LOOKUP: Record<string, Flag> = Object.fromEntries(
 )
 
 /** Opções que cada comando aceita (ajuda e versão valem para todos). */
-export const ALLOWED: Record<Command, Flag[]> = {
+const ALLOWED: Record<Command, Flag[]> = {
   app: ['semJanela'],
   agente: ['fundo', 'tudo', 'semInicio', 'semAtalho', 'semProtocolo'],
   catalogo: ['todos', 'atualizar', 'tipo', 'categoria', 'onde', 'sistema'],

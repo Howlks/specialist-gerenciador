@@ -11,7 +11,7 @@ const ehNivel = (x: unknown): x is NivelSeg => NIVEIS.includes(x as NivelSeg)
 
 export const COR_SEG: Record<NivelSeg, string> = { ok: 'var(--ok)', atencao: 'var(--slow)', risco: 'var(--no)' }
 
-export function revisao(m: Item | undefined): (RevisaoSeg & { nivel: NivelSeg }) | null {
+function revisao(m: Item | undefined): (RevisaoSeg & { nivel: NivelSeg }) | null {
   const r = m?.seg?.revisado
   return r && typeof r === 'object' && ehNivel(r.nivel) ? (r as RevisaoSeg & { nivel: NivelSeg }) : null
 }

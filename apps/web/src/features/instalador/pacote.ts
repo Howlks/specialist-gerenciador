@@ -12,7 +12,7 @@ export function textoBat(T: Tradutor): string {
   return ['@echo off', 'title ' + ascii(T.t('bat.title')), 'echo ' + ascii(T.t('bat.echo')), `powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0${fn.ps1}"`, 'echo.', 'pause'].join('\r\n')
 }
 
-export function textoCommand(T: Tradutor): string {
+function textoCommand(T: Tradutor): string {
   const fn = nomesArquivos(T)
   return ['#!/bin/bash', 'cd "$(dirname "$0")"', 'bash ./' + fn.sh, 'echo', `read -n 1 -s -r -p "${shq(T.t('cmd.close'))}"`, ''].join('\n')
 }

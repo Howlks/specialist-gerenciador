@@ -10,10 +10,10 @@ import { portaDoAgente, saude } from '../agente/processo.ts'
 import { CLI, c, fail, say } from '../ui.ts'
 import { abrirEm } from './abrir.ts'
 
-export type ChamarRpc = (metodo: string, args: unknown[]) => Promise<unknown>
+type ChamarRpc = (metodo: string, args: unknown[]) => Promise<unknown>
 
 /** Chamada de leitura à API do agente com o código da sessão (só o usuário lê o arquivo do agente). */
-export function rpcDoAgente(porta: number, token: string, f: typeof fetch = fetch): ChamarRpc {
+function rpcDoAgente(porta: number, token: string, f: typeof fetch = fetch): ChamarRpc {
   return async (metodo, args) => {
     const r = await f(`http://127.0.0.1:${porta}/api/chamar/${metodo}`, {
       method: 'POST',

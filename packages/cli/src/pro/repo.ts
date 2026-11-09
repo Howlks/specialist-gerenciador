@@ -14,7 +14,7 @@ declare const __SA_SPONSORS__: string | undefined
  * data/config.json (desligado por padrão), e aí é a conta patrocinada (apoio.githubSponsors): o GitHub Sponsors só dá
  * acesso a repositório da conta patrocinada. Preencher o Sponsors só para doações não abre o Pro.
  */
-export const SPONSORS_OWNER = typeof __SA_SPONSORS__ === 'string' ? __SA_SPONSORS__ : ''
+const SPONSORS_OWNER = typeof __SA_SPONSORS__ === 'string' ? __SA_SPONSORS__ : ''
 export const proRepoOf = (owner: string) => (owner ? `${owner}/specialist-agent-pro` : '')
 export const DEFAULT_PRO_REPO = proRepoOf(SPONSORS_OWNER)
 export const PRO_DIR = join(homedir(), '.specialist-agent', 'pro')

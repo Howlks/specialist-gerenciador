@@ -12,9 +12,9 @@ import { c, fmtDate, say, tilde, wrap } from './ui.ts'
 const HERE = dirname(fileURLToPath(import.meta.url))
 // No pacote do npm, o catálogo fica ao lado do arquivo (dist/); no repositório, usa o da raiz.
 const NO_PACOTE = join(HERE, 'catalog.json')
-export const CATALOG_PATH = existsSync(NO_PACOTE) ? NO_PACOTE : join(HERE, '..', '..', '..', 'catalog', 'catalog.json')
-export const USER_DIR = join(homedir(), '.specialist-agent')
-export const CACHE_PATH = join(USER_DIR, 'catalog.json')
+const CATALOG_PATH = existsSync(NO_PACOTE) ? NO_PACOTE : join(HERE, '..', '..', '..', 'catalog', 'catalog.json')
+const USER_DIR = join(homedir(), '.specialist-agent')
+const CACHE_PATH = join(USER_DIR, 'catalog.json')
 
 /** Pasta onde os programas ficam: ~/SpecialistAgent. */
 export const defaultBase = (home: string = homedir()) => join(home, BASE_DIR_NAME)

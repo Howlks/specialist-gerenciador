@@ -29,7 +29,7 @@ import {
 
 export type Run = (cmd: string, args: string[]) => { status: number | null; stdout: string; stderr: string }
 
-export const rodar: Run = (cmd, args) => {
+const rodar: Run = (cmd, args) => {
   const r = spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, timeout: 120e3 })
   return { status: r.error ? -1 : r.status, stdout: String(r.stdout || ''), stderr: String(r.stderr || '') }
 }
@@ -116,10 +116,10 @@ function iconeMac(png: string, destino: string, run: Run) {
   rmSync(conjunto, { recursive: true, force: true })
 }
 
-export const appMac = (c: Caminhos) => join(c.home, 'Applications', `${NOME}.app`)
-export const launchAgentArquivo = (c: Caminhos) => join(c.home, 'Library', 'LaunchAgents', `${ROTULO_MAC}.plist`)
-export const desktopLinux = (c: Caminhos) => join(c.home, '.local', 'share', 'applications', 'specialist-agent.desktop')
-export const inicioLinux = (c: Caminhos) => join(c.home, '.config', 'autostart', 'specialist-agent-agente.desktop')
+const appMac = (c: Caminhos) => join(c.home, 'Applications', `${NOME}.app`)
+const launchAgentArquivo = (c: Caminhos) => join(c.home, 'Library', 'LaunchAgents', `${ROTULO_MAC}.plist`)
+const desktopLinux = (c: Caminhos) => join(c.home, '.local', 'share', 'applications', 'specialist-agent.desktop')
+const inicioLinux = (c: Caminhos) => join(c.home, '.config', 'autostart', 'specialist-agent-agente.desktop')
 export const linkLinux = (c: Caminhos) => join(c.home, '.local', 'share', 'applications', DESKTOP_LINK_LINUX)
 export const mimeappsLinux = (c: Caminhos) => join(c.home, '.config', 'mimeapps.list')
 /** O app que recebe os links no Mac fica dentro da pasta do agente: sai junto quando o agente sai. */
@@ -127,7 +127,7 @@ export const appLinkMac = (c: Caminhos) => join(c.agente, `${NOME} Link.app`)
 const LSREGISTER = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 
 /** Registra os links specialist-agent:// só para este usuário. Windows fica no script de configurar (HKCU). */
-export function registrarProtocolo(o: Pick<Configuracao, 'os' | 'c' | 'node'> & { run: Run }): boolean {
+function registrarProtocolo(o: Pick<Configuracao, 'os' | 'c' | 'node'> & { run: Run }): boolean {
   const { c, run } = o
   if (o.os === 'mac') {
     const app = appLinkMac(c)
@@ -151,7 +151,7 @@ export function registrarProtocolo(o: Pick<Configuracao, 'os' | 'c' | 'node'> & 
 }
 
 /** Tira o registro dos links. No Windows, o script de remover apaga a chave do HKCU. */
-export function tirarProtocolo(o: { os: OS; c: Caminhos; run: Run }) {
+function tirarProtocolo(o: { os: OS; c: Caminhos; run: Run }) {
   const { c, run } = o
   if (o.os === 'mac') {
     const app = appLinkMac(c)
