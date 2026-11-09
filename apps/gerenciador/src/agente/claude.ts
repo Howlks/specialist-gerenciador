@@ -249,7 +249,11 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       writeJson(ctx.disabledMcp, { ...store, [name]: config })
       const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
       if (r.missing) editMcp((m) => delete m[name])
-      else if (!r.ok) return { ok: false, out: r.out + r.err }
+      else if (!r.ok) {
+        // Continua ligado no Claude Code: a cópia guardada sai, senão ele apareceria também como desligado.
+        writeJson(ctx.disabledMcp, store)
+        return { ok: false, out: r.out + r.err }
+      }
       return { ok: true, out: '' }
     }
     const config = store[name]

@@ -184,6 +184,12 @@ test('claude: desligar skill move a pasta; desligar conector guarda e devolve ig
   expect((await claude.setMcp('m', true)).ok).toBe(true)
   expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toEqual(cfg)
   expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
+  // O comando claude falha ao tirar o conector: ele continua ligado e não fica guardado como desligado.
+  const falha: ExecLike = { ...noExec, tool: async () => ({ code: 1, out: '', err: 'erro' }) }
+  const claudeFalha = createClaude(ctx, falha)
+  expect((await claudeFalha.setMcp('m', false)).ok).toBe(false)
+  expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
+  expect(claudeFalha.listMcp()).toEqual([{ name: 'm', config: cfg, enabled: true }])
   expect(parseJsonOut('aviso\n[{"id":"a"}]')).toEqual([{ id: 'a' }])
   expect(parseTokenCost('Always-on:   ~1.2k tok   added')).toBe(1200)
   expect(parseTokenCost('Always-on: ~0 tok')).toBe(0)
