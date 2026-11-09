@@ -52,8 +52,9 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
   const here = currentOS(process.platform)
   const sistema = flagText(flags, 'sistema')
   const os = sistema ? parseOS(sistema) : here
+  // --sistema é só para ver o plano: mesmo igual a este sistema, sem --simular é recusado (em todo sistema).
+  if (sistema && !flags.simular) throw new UsageError('--sistema só funciona junto com --simular (para ver o plano de outro sistema).')
   const preview = os !== here
-  if (preview && !flags.simular) throw new UsageError('--sistema só funciona junto com --simular (para ver o plano de outro sistema).')
   const list = resolveDeps(ids, index.byId).ids.map((id) => index.byId[id]!)
   const needsPC = !preview && list.some((m) => ((m.env.includes('app') || m.req.from) && (m.req.r || m.req.v || m.req.from)) || hasTorch(m))
   const pc = readPC(flags, os, needsPC)

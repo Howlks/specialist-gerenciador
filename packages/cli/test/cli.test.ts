@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { currentOS } from '@specialist-agent/core/hardware'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
@@ -139,6 +140,8 @@ describe('terminal', () => {
     ok(o.code === 0 && o.out.includes('uv pip install --torch-backend=auto "kokoro>=0.9.4" soundfile'), 'instalar com código SA-')
     o = sh('instalar', 'ollama', '--sistema', 'win')
     ok(o.code === 1 && o.out.includes('--simular'), '--sistema sem --simular é recusado')
+    o = sh('instalar', 'ollama', '--sistema', currentOS(process.platform))
+    ok(o.code === 1 && o.out.includes('--simular') && !o.out.includes('Plano de instalação'), '--sistema do próprio computador sem --simular também é recusado')
     o = sh('instalar', 'olama', '--simular')
     ok(o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'id errado sugere o certo')
     o = sh('instalar')
