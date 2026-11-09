@@ -28,6 +28,9 @@ describe('janela em modo demonstração', () => {
     await mount()
     expect(screen.getByRole('heading', { level: 1, name: 'Instalados' })).toBeTruthy()
     expect(screen.getAllByRole('row').length).toBeGreaterThan(10)
+    // Tabela para o leitor de tela: cada coluna de cada linha é célula ou título de coluna.
+    expect(screen.getAllByRole('columnheader').length).toBeGreaterThan(0)
+    for (const linha of screen.getAllByRole('row')) for (const c of Array.from(linha.children)) expect(['cell', 'columnheader']).toContain(c.getAttribute('role'))
     expect(screen.getByRole('button', { name: /Atualizar tudo \(3\)/ })).toBeTruthy()
     expect(screen.getAllByText(/Atualização/).length).toBeGreaterThan(0)
   })
