@@ -10,6 +10,7 @@
 // - a janela não pode ser posta dentro de outro site (frame-ancestors 'none') e só carrega o que veio com ela.
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { createReadStream, existsSync, statSync } from 'node:fs'
+import { ORIGENS_PLAYER } from '@specialist-agent/core/midia'
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import type { Eventos } from './eventos.ts'
@@ -20,11 +21,17 @@ export const COOKIE = 'sa_sessao'
 const MAX_CORPO = 1024 * 1024
 const VALIDADE_ENTRADA = 120e3
 
+/** O site: as imagens e os clipes da prévia de cada item e pack vêm de lá. */
+export const ORIGEM_SITE = 'https://specialistagent.com.br'
+
 export const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://*.googleusercontent.com",
+  `img-src 'self' data: https://*.googleusercontent.com ${ORIGEM_SITE}`,
+  `media-src 'self' ${ORIGEM_SITE}`,
+  // Vídeos de criadores: só o player oficial, carregado depois do clique.
+  `frame-src ${ORIGENS_PLAYER.join(' ')}`,
   "font-src 'self'",
   "connect-src 'self'",
   "manifest-src 'self'",
@@ -93,7 +100,9 @@ export function destinoSeguro(ir: string | null) {
 
 function cabecalhosBase(res: ServerResponse) {
   res.setHeader('X-Content-Type-Options', 'nosniff')
-  res.setHeader('Referrer-Policy', 'no-referrer')
+  // O player do YouTube recusa tocar sem referência (erro 153). Só a origem (http://127.0.0.1:porta) sai do
+  // computador, e só em pedidos para outros sites; nunca o caminho nem os parâmetros.
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
   res.setHeader('X-Frame-Options', 'DENY')
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin')
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')

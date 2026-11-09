@@ -45,5 +45,4 @@ export const sync = {
   'upd.check': 'Procurar agora',
   'upd.checking': 'Procurando',
   'd.powers': 'O que ele faz',
-  'd.video': 'Ver o tutorial em vídeo',
 } satisfies Dict

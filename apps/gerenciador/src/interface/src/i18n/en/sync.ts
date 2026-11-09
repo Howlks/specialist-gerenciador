@@ -46,5 +46,4 @@ export const sync = {
   'upd.check': 'Check now',
   'upd.checking': 'Checking',
   'd.powers': 'Features',
-  'd.video': 'Watch the video tutorial',
 } satisfies Record<keyof typeof pt, Entry>
