@@ -1,13 +1,16 @@
 // Roda programas sem travar a janela: PATH completo, saída em tempo real e cancelamento.
 import { type ChildProcess, execFile, spawn } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { delimiter, dirname, isAbsolute, join } from 'node:path'
+import { dirname, join, posix, win32 } from 'node:path'
 import type { OS } from '../shared/types.ts'
 import type { Env } from './env.ts'
 
 const MAX_OUT = 2 * 1024 * 1024
 
 export const pathKey = (env: Env) => Object.keys(env).find((k) => k.toUpperCase() === 'PATH') || 'PATH'
+
+/** Separador e junção de caminhos do sistema pedido (os testes simulam um sistema em outro). */
+const caminhosDo = (os: OS) => (os === 'win' ? win32 : posix)
 
 // Apps abertos pelo Finder ou pelo menu Iniciar não herdam o PATH do terminal. Pede ao shell de login.
 export function loginShellPath(os: OS, env: Env, timeout = 5000): Promise<string | null> {
@@ -27,6 +30,7 @@ export function loginShellPath(os: OS, env: Env, timeout = 5000): Promise<string
 
 // Junta o PATH do shell, o do processo e as pastas onde instaladores costumam colocar programas.
 export function buildPath({ os, home, env, loginPath = null, more = [] }: { os: OS; home: string; env: Env; loginPath?: string | null; more?: string[] }) {
+  const { delimiter, join } = caminhosDo(os)
   const parts: string[] = []
   const add = (p: string | undefined) => {
     if (p && !parts.includes(p)) parts.push(p)
@@ -55,6 +59,7 @@ const isFile = (p: string) => {
 
 // Procura um programa no PATH, como o "which".
 export function which(cmd: string, { os, path }: { os: OS; path: string }): string | null {
+  const { delimiter, isAbsolute, join } = caminhosDo(os)
   if (isAbsolute(cmd)) return isFile(cmd) ? cmd : null
   const exts = os === 'win' ? ['.exe', '.cmd', '.bat', '.com', ''] : ['']
   for (const dir of String(path || '').split(delimiter)) {
@@ -191,7 +196,7 @@ export function createExec({ os, env, home, path }: { os: OS; env: Env; home: st
     if (os === 'win') {
       const r = await spawnCapture('powershell', ['-NoProfile', '-NonInteractive', '-Command', "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')"], { timeout: 15000 })
       const more = r.code === 0 && r.out ? r.out.trim().split(';').filter(Boolean) : []
-      PATH = buildPath({ os, home, env, loginPath: null, more: [...more, ...PATH.split(delimiter)] })
+      PATH = buildPath({ os, home, env, loginPath: null, more: [...more, ...PATH.split(caminhosDo(os).delimiter)] })
     } else {
       const login = await loginShellPath(os, env)
       PATH = buildPath({ os, home, env: { ...env, [pathKey(env)]: PATH }, loginPath: login })

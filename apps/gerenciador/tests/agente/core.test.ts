@@ -270,5 +270,11 @@ test('PATH: inclui as pastas comuns e acha programas', () => {
   expect(p.startsWith('/login:/x')).toBe(true)
   expect(p).toContain('/h/.local/bin')
   expect(which('definitivamente-nao-existe-xyz', { os: 'linux', path: p })).toBeNull()
-  expect(which('sh', { os: 'linux', path: '/bin:/usr/bin' })).toBeTruthy()
+  // O separador e as barras são os do sistema pedido, mesmo simulando outro (o CI roda nos três).
+  const w = buildPath({ os: 'win', home: 'C:\\h', env: { Path: 'C:\\x' }, loginPath: null })
+  expect(w.startsWith('C:\\x;')).toBe(true)
+  expect(w.split(';')).toContain('C:\\h\\.local\\bin')
+  // Achar um programa de verdade depende do disco deste computador.
+  if (process.platform === 'win32') expect(which('cmd', { os: 'win', path: join(process.env.SystemRoot || 'C:\\Windows', 'System32') })).toBeTruthy()
+  else expect(which('sh', { os: 'linux', path: '/bin:/usr/bin' })).toBeTruthy()
 })
