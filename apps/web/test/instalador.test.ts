@@ -18,6 +18,16 @@ const bashOk = (script: string) => {
     return false
   }
 }
+// On Windows, `bash` may be the WSL launcher with no distro installed: then the syntax check
+// cannot run here, and the Mac and Linux CI runners make it.
+const temBash = (() => {
+  try {
+    execFileSync('bash', ['-c', 'exit 0'], { stdio: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+})()
 
 describe('scripts do instalador', () => {
   const todos = [...ITENS]
@@ -28,7 +38,7 @@ describe('scripts do instalador', () => {
       expect(soAscii(win) && soAscii(mac)).toBe(true)
       expect(win).toContain('Join-Path $HOME "SpecialistAgent"')
       expect(mac).toContain('BASE="$HOME/SpecialistAgent"')
-      expect(bashOk(mac)).toBe(true)
+      if (temBash) expect(bashOk(mac)).toBe(true)
     }
     expect(genWin([itemPorId('ollama')!], ctxPT)).toContain('instalador para Windows')
     expect(genWin(todos, ctxEN)).toContain('installer for Windows')
