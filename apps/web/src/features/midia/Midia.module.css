@@ -1,0 +1,24 @@
+.secao{display:flex;flex-direction:column;gap:10px;min-width:0}
+.vazia{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14px}
+.antesDepois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.antesDepois figure{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.antesDepois img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.antesDepois figcaption{font-size:12.5px;font-weight:600;color:var(--muted)}
+.clipe{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.credito{font-size:12px;color:var(--faint);margin:0}
+.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.video{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.capa,.quadro{aspect-ratio:16/9;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.video[data-plataforma=instagram] .capa,.video[data-plataforma=instagram] .quadro{aspect-ratio:4/5}
+.capa{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:3px;padding:12px;text-align:left;cursor:pointer;background:linear-gradient(160deg,var(--panel),var(--surface));color:var(--ink);position:relative;font:inherit}
+.capa:hover{border-color:color-mix(in srgb,var(--copper) 55%,var(--line))}
+.capa b{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.criador{font-size:13px;color:var(--muted)}
+.capa small{font-size:11.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.botaoPlay{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--copper);color:var(--surface)}
+.botaoPlay svg{width:16px;height:16px}
+.quadro iframe{width:100%;height:100%;border:0;display:block}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;color:var(--faint)}
+.mais{border-top:1px dashed var(--line);padding-top:8px}
+.mais summary{cursor:pointer;color:var(--copper);font-weight:600;font-size:13.5px}
+.maisCorpo{display:flex;flex-direction:column;gap:14px;margin-top:10px}

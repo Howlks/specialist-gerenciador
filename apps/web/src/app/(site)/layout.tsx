@@ -5,6 +5,7 @@ import '@specialist-agent/brand/fonts.css'
 import '../globals.css'
 import { Moldura } from '@/features/layout/Moldura'
 import { Analytics } from '@/features/analytics/Analytics'
+import { CSP_SITE } from '@/lib/csp'
 import { configPublica } from '@/lib/dados.server'
 import { scriptIdioma } from '@/lib/i18n/script-idioma'
 
@@ -56,6 +57,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
+        <meta httpEquiv="Content-Security-Policy" content={CSP_SITE} />
         <script dangerouslySetInnerHTML={{ __html: scriptIdioma() }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       </head>

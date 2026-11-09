@@ -12,6 +12,7 @@ import { useInstalados } from '../instalados/useInstalados'
 import { LinhaVeredito } from '../meu-pc/LinhaVeredito'
 import { useVeredito } from '../meu-pc/usePC'
 import { linkTutorial } from './youtube'
+import { plataformaDoVideo, videosParaMostrar } from '@specialist-agent/core/midia'
 import { useAcoesSetup } from './useSetup'
 import s from './LinhaSetup.module.css'
 
@@ -22,7 +23,7 @@ function MaisDetalhes({ item }: { item: Item }) {
   const poderes = T.poderes(item)
   const uso = comoUsar(item, os === 'mac' ? 'mac' : 'win', { T, marca: pc.brand })
   const nota = T.tx(item, 'note')
-  const tutorial = linkTutorial(item.video, item.name)
+  const tutorial = linkTutorial(videosParaMostrar(item.videos, T.lang).find((v) => plataformaDoVideo(v.url) === 'youtube')?.url, item.name)
   return (
     <details className={s.mais}>
       <summary>{T.t('set.detMore')}</summary>

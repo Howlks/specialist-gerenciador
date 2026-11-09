@@ -1,0 +1,65 @@
+'use client'
+// Vídeo de um criador: antes do clique, um cartão nosso com o título e o criador (nada é buscado no YouTube ou no
+// Instagram, nem a miniatura). Depois do clique, só o player oficial, sem tocar sozinho. O link do vídeo original
+// e o do canal ficam sempre à vista. Nada é baixado, cortado ou hospedado aqui.
+import { useState } from 'react'
+import { plataformaDoVideo, playerDoVideo, type VideoCriador } from '@specialist-agent/core/midia'
+import { useT } from '@/lib/i18n/IdiomaProvider'
+import { Icone } from '@/components/Icone'
+import s from './Midia.module.css'
+
+const NOME_PLATAFORMA = { youtube: 'YouTube', instagram: 'Instagram' } as const
+
+export function CartaoVideo({ video }: { video: VideoCriador }) {
+  const T = useT()
+  const [tocando, setTocando] = useState(false)
+  const player = playerDoVideo(video.url)
+  const plataforma = plataformaDoVideo(video.url)
+  if (!player || !plataforma) return null
+  return (
+    <figure className={s.video} data-plataforma={plataforma}>
+      {tocando ? (
+        <div className={s.quadro}>
+          <iframe src={player} title={video.titulo} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+        </div>
+      ) : (
+        <button type="button" className={s.capa} onClick={() => setTocando(true)} aria-label={T.t('vd.play', { t: video.titulo })}>
+          <span className={s.botaoPlay} aria-hidden="true">
+            <Icone nome="play" />
+          </span>
+          <b>{video.titulo}</b>
+          <span className={s.criador}>{video.criador}</span>
+          <small>{NOME_PLATAFORMA[plataforma]}</small>
+        </button>
+      )}
+      <figcaption className={s.legenda}>
+        <a className="link" href={video.url} target="_blank" rel="noopener">
+          {T.t('vd.original')}
+        </a>
+        <span aria-hidden="true">·</span>
+        <a className="link" href={video.canal} target="_blank" rel="noopener">
+          {T.t('vd.channel')}: {video.criador}
+        </a>
+      </figcaption>
+    </figure>
+  )
+}
+
+/** Lista de vídeos de criadores, com o aviso de que o player só carrega no clique. */
+export function Videos({ videos, id }: { videos: readonly VideoCriador[]; id: string }) {
+  const T = useT()
+  if (!videos.length) return null
+  return (
+    <section className={s.secao} aria-labelledby={id}>
+      <h3 id={id} className="h4">
+        {T.t('vd.h')}
+      </h3>
+      <div className={s.videos}>
+        {videos.map((v) => (
+          <CartaoVideo key={v.url} video={v} />
+        ))}
+      </div>
+      <p className="note">{T.t('vd.note')}</p>
+    </section>
+  )
+}
