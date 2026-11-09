@@ -1,72 +1,72 @@
 {
- "atualizadoEm": "2026-11-01",
+ "atualizadoEm": "2026-11-09",
  "repos": {
   "anthropics/claude-plugins-official": {
-   "estrelas": 45710,
-   "contribuidores": 55,
+   "estrelas": 46604,
+   "contribuidores": 45,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-11-20"
   },
   "anthropics/skills": {
-   "estrelas": 186344,
-   "contribuidores": 16,
+   "estrelas": 190717,
+   "contribuidores": 17,
    "apoio": false,
    "licenca": null,
-   "push": "2026-10-28",
+   "push": "2026-11-06",
    "criado": "2025-09-22"
   },
   "nextlevelbuilder/ui-ux-pro-max-skill": {
-   "estrelas": 143809,
-   "contribuidores": 115,
+   "estrelas": 147315,
+   "contribuidores": 113,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-07",
    "criado": "2025-11-30"
   },
   "emilkowalski/skills": {
-   "estrelas": 52736,
-   "contribuidores": 5,
+   "estrelas": 55353,
+   "contribuidores": 3,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-28",
+   "push": "2026-11-09",
    "criado": "2026-03-16"
   },
   "haydenschmitty/floorplan": {
-   "estrelas": 1693,
-   "contribuidores": 5,
+   "estrelas": 3341,
+   "contribuidores": 9,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-02",
    "criado": "2026-10-27"
   },
   "remotion-dev/skills": {
-   "estrelas": 6032,
-   "contribuidores": 2,
+   "estrelas": 6700,
+   "contribuidores": 1,
    "apoio": false,
    "licenca": null,
-   "push": "2026-10-26",
+   "push": "2026-11-09",
    "criado": "2026-01-19"
   },
   "whaleyxbt/claude-motion": {
-   "estrelas": 776,
-   "contribuidores": 2,
+   "estrelas": 919,
+   "contribuidores": 3,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-09",
+   "push": "2026-11-08",
    "criado": "2026-09-29"
   },
   "artokun/comfyui-mcp": {
-   "estrelas": 883,
-   "contribuidores": 22,
+   "estrelas": 904,
+   "contribuidores": 21,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-26",
+   "push": "2026-11-09",
    "criado": "2026-02-15"
   },
   "Adefebrian/AntislopUI": {
-   "estrelas": 18,
+   "estrelas": 19,
    "contribuidores": 2,
    "apoio": false,
    "licenca": "MIT",
@@ -74,111 +74,111 @@
    "criado": "2026-06-02"
   },
   "wshobson/agents": {
-   "estrelas": 42079,
-   "contribuidores": 92,
+   "estrelas": 42363,
+   "contribuidores": 96,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-30",
+   "push": "2026-11-09",
    "criado": "2025-07-24"
   },
   "davila7/claude-code-templates": {
-   "estrelas": 33042,
-   "contribuidores": 142,
+   "estrelas": 33239,
+   "contribuidores": 168,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-07-04"
   },
   "dyad-sh/dyad": {
-   "estrelas": 22150,
-   "contribuidores": 37,
+   "estrelas": 22244,
+   "contribuidores": 39,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-04-11"
   },
   "nexu-io/open-design": {
-   "estrelas": 105337,
-   "contribuidores": 480,
+   "estrelas": 106814,
+   "contribuidores": 451,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-04-28"
   },
   "debpalash/VoiceStudio": {
-   "estrelas": 97849,
-   "contribuidores": 151,
+   "estrelas": 105985,
+   "contribuidores": 160,
    "apoio": true,
    "licenca": "AGPL-3.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-04-09"
   },
   "jamiepine/voicebox": {
-   "estrelas": 59206,
-   "contribuidores": 110,
+   "estrelas": 60275,
+   "contribuidores": 105,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-10-07",
    "criado": "2026-01-25"
   },
   "resemble-ai/chatterbox": {
-   "estrelas": 27494,
-   "contribuidores": 18,
+   "estrelas": 27713,
+   "contribuidores": 17,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-07-21",
+   "push": "2026-11-04",
    "criado": "2025-04-23"
   },
   "RVC-Boss/GPT-SoVITS": {
-   "estrelas": 64519,
-   "contribuidores": 115,
+   "estrelas": 64643,
+   "contribuidores": 101,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-31",
+   "push": "2026-11-09",
    "criado": "2024-01-14"
   },
   "hexgrad/kokoro": {
-   "estrelas": 9850,
-   "contribuidores": 22,
+   "estrelas": 10014,
+   "contribuidores": 23,
    "apoio": true,
    "licenca": "Apache-2.0",
    "push": "2025-08-06",
    "criado": "2025-01-10"
   },
   "OpenBMB/VoxCPM": {
-   "estrelas": 40943,
-   "contribuidores": 33,
+   "estrelas": 42092,
+   "contribuidores": 31,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-10-08",
+   "push": "2026-11-09",
    "criado": "2025-09-16"
   },
   "k2-fsa/OmniVoice": {
-   "estrelas": 16173,
+   "estrelas": 16432,
    "contribuidores": 21,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-10-26",
+   "push": "2026-11-02",
    "criado": "2026-03-31"
   },
   "CorentinJ/Real-Time-Voice-Cloning": {
-   "estrelas": 60223,
-   "contribuidores": 23,
+   "estrelas": 60238,
+   "contribuidores": 20,
    "apoio": false,
    "licenca": "NOASSERTION",
    "push": "2026-03-09",
    "criado": "2019-05-26"
   },
   "abus-aikorea/voice-pro": {
-   "estrelas": 13390,
-   "contribuidores": 3,
+   "estrelas": 13419,
+   "contribuidores": 1,
    "apoio": true,
    "licenca": "GPL-3.0",
    "push": "2026-07-13",
    "criado": "2024-07-29"
   },
   "Softcatala/open-dubbing": {
-   "estrelas": 438,
+   "estrelas": 441,
    "contribuidores": 2,
    "apoio": false,
    "licenca": "Apache-2.0",
@@ -186,7 +186,7 @@
    "criado": "2024-09-14"
   },
   "heyncth/youtube-auto-dub": {
-   "estrelas": 309,
+   "estrelas": 310,
    "contribuidores": 3,
    "apoio": false,
    "licenca": "MIT",
@@ -194,71 +194,71 @@
    "criado": "2026-01-05"
   },
   "duixcom/Duix-Avatar": {
-   "estrelas": 16176,
-   "contribuidores": 10,
+   "estrelas": 16280,
+   "contribuidores": 8,
    "apoio": false,
    "licenca": "NOASSERTION",
    "push": "2026-04-21",
    "criado": "2024-12-24"
   },
   "TMElyralab/MuseTalk": {
-   "estrelas": 6852,
-   "contribuidores": 22,
+   "estrelas": 6911,
+   "contribuidores": 21,
    "apoio": false,
    "licenca": "NOASSERTION",
    "push": "2025-09-26",
    "criado": "2024-03-26"
   },
   "Wan-Video/Wan2.2": {
-   "estrelas": 18307,
-   "contribuidores": 17,
+   "estrelas": 18490,
+   "contribuidores": 14,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2026-09-21",
    "criado": "2025-07-28"
   },
   "Lightricks/LTX-2": {
-   "estrelas": 10020,
+   "estrelas": 10164,
    "contribuidores": 8,
    "apoio": false,
-   "licenca": "NOASSERTION",
-   "push": "2026-10-18",
+   "licenca": "Apache-2.0",
+   "push": "2026-11-05",
    "criado": "2026-01-03"
   },
   "Comfy-Org/ComfyUI": {
-   "estrelas": 144480,
-   "contribuidores": 379,
+   "estrelas": 145974,
+   "contribuidores": 362,
    "apoio": false,
    "licenca": "GPL-3.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2023-01-17"
   },
   "lllyasviel/Fooocus": {
-   "estrelas": 53794,
-   "contribuidores": 60,
+   "estrelas": 53858,
+   "contribuidores": 59,
    "apoio": false,
    "licenca": "GPL-3.0",
    "push": "2025-12-01",
    "criado": "2023-08-09"
   },
   "ace-step/ACE-Step-1.5": {
-   "estrelas": 14276,
-   "contribuidores": 99,
+   "estrelas": 14567,
+   "contribuidores": 85,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-11",
+   "push": "2026-11-08",
    "criado": "2025-09-04"
   },
   "multimodal-art-projection/YuE": {
-   "estrelas": 12972,
-   "contribuidores": 16,
+   "estrelas": 13280,
+   "contribuidores": 14,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2026-11-01",
    "criado": "2025-01-23"
   },
   "majidmanzarpour/threejs-game-skills": {
-   "estrelas": 2657,
+   "estrelas": 2772,
    "contribuidores": 1,
    "apoio": false,
    "licenca": "MIT",
@@ -266,7 +266,7 @@
    "criado": "2026-06-14"
   },
   "brockmartin/roblox-game-skill": {
-   "estrelas": 337,
+   "estrelas": 419,
    "contribuidores": 1,
    "apoio": false,
    "licenca": null,
@@ -274,15 +274,15 @@
    "criado": "2026-03-04"
   },
   "JohnnyVizz/claude-kit": {
-   "estrelas": 326,
-   "contribuidores": 11,
+   "estrelas": 362,
+   "contribuidores": 10,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-10-12",
    "criado": "2026-10-04"
   },
   "hellosverre/claude-skins": {
-   "estrelas": 253,
+   "estrelas": 278,
    "contribuidores": 13,
    "apoio": false,
    "licenca": "MIT",
@@ -290,39 +290,39 @@
    "criado": "2026-10-02"
   },
   "anthropics/claude-code": {
-   "estrelas": 154168,
-   "contribuidores": 68,
+   "estrelas": 155070,
+   "contribuidores": 59,
    "apoio": false,
    "licenca": null,
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-02-22"
   },
   "data-goblin/claude-code-filetree": {
-   "estrelas": 345,
-   "contribuidores": 18,
+   "estrelas": 399,
+   "contribuidores": 22,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-10-02"
   },
   "karanb192/cache-tax": {
-   "estrelas": 332,
-   "contribuidores": 2,
+   "estrelas": 367,
+   "contribuidores": 8,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-22",
+   "push": "2026-11-09",
    "criado": "2026-09-18"
   },
   "anthropics/claude-code-playground": {
-   "estrelas": 330,
-   "contribuidores": 2,
+   "estrelas": 353,
+   "contribuidores": 1,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-10-14",
+   "push": "2026-11-06",
    "criado": "2026-09-25"
   },
   "BayramAnnakov/claude-reflect": {
-   "estrelas": 1915,
+   "estrelas": 1931,
    "contribuidores": 8,
    "apoio": true,
    "licenca": "MIT",
@@ -330,111 +330,111 @@
    "criado": "2026-01-03"
   },
   "zenbu-labs/terminal-browser": {
-   "estrelas": 4380,
+   "estrelas": 4540,
    "contribuidores": 8,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-08",
    "criado": "2026-07-06"
   },
   "obra/superpowers": {
-   "estrelas": 310607,
+   "estrelas": 315056,
    "contribuidores": 44,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-29",
+   "push": "2026-11-03",
    "criado": "2025-10-09"
   },
   "thedotmack/claude-mem": {
-   "estrelas": 109152,
-   "contribuidores": 319,
+   "estrelas": 115334,
+   "contribuidores": 363,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-08-31"
   },
   "github/spec-kit": {
-   "estrelas": 144986,
-   "contribuidores": 338,
+   "estrelas": 148982,
+   "contribuidores": 344,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-30",
+   "push": "2026-11-09",
    "criado": "2025-08-21"
   },
   "upstash/context7": {
-   "estrelas": 64048,
-   "contribuidores": 150,
+   "estrelas": 64424,
+   "contribuidores": 147,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-03-26"
   },
   "ChromeDevTools/chrome-devtools-mcp": {
-   "estrelas": 54622,
+   "estrelas": 55018,
    "contribuidores": 163,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-09-11"
   },
   "microsoft/playwright-mcp": {
-   "estrelas": 38950,
-   "contribuidores": 68,
+   "estrelas": 39385,
+   "contribuidores": 72,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-10-31",
+   "push": "2026-11-09",
    "criado": "2025-03-21"
   },
   "jarrodwatts/claude-hud": {
-   "estrelas": 29077,
-   "contribuidores": 142,
+   "estrelas": 29143,
+   "contribuidores": 140,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-01-02"
   },
   "sirmalloc/ccstatusline": {
-   "estrelas": 13489,
-   "contribuidores": 126,
+   "estrelas": 13558,
+   "contribuidores": 125,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-31",
+   "push": "2026-11-09",
    "criado": "2025-08-08"
   },
   "ccusage/ccusage": {
-   "estrelas": 19288,
-   "contribuidores": 79,
-   "apoio": false,
+   "estrelas": 19379,
+   "contribuidores": 83,
+   "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-05-29"
   },
   "bmad-code-org/BMAD-METHOD": {
-   "estrelas": 54863,
-   "contribuidores": 165,
-   "apoio": false,
+   "estrelas": 55173,
+   "contribuidores": 164,
+   "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-01",
+   "push": "2026-11-08",
    "criado": "2025-04-13"
   },
   "Yeachan-Heo/oh-my-claudecode": {
-   "estrelas": 40493,
-   "contribuidores": 194,
+   "estrelas": 40716,
+   "contribuidores": 187,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-01-09"
   },
   "musistudio/claude-code-router": {
-   "estrelas": 37943,
-   "contribuidores": 75,
+   "estrelas": 38069,
+   "contribuidores": 72,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-10-10",
    "criado": "2025-02-25"
   },
   "eyaltoledano/claude-task-master": {
-   "estrelas": 28288,
+   "estrelas": 28332,
    "contribuidores": 57,
    "apoio": false,
    "licenca": "NOASSERTION",
@@ -442,263 +442,263 @@
    "criado": "2025-03-04"
   },
   "SuperClaude-Org/SuperClaude_Framework": {
-   "estrelas": 23922,
-   "contribuidores": 50,
+   "estrelas": 23930,
+   "contribuidores": 47,
    "apoio": true,
    "licenca": "MIT",
    "push": "2026-09-27",
    "criado": "2025-06-22"
   },
   "siteboon/claudecodeui": {
-   "estrelas": 14379,
-   "contribuidores": 135,
+   "estrelas": 14530,
+   "contribuidores": 120,
    "apoio": false,
    "licenca": "AGPL-3.0",
-   "push": "2026-10-31",
+   "push": "2026-11-09",
    "criado": "2025-06-25"
   },
   "smtg-ai/claude-squad": {
-   "estrelas": 8714,
-   "contribuidores": 21,
+   "estrelas": 8759,
+   "contribuidores": 20,
    "apoio": false,
    "licenca": "AGPL-3.0",
    "push": "2026-08-20",
    "criado": "2025-03-09"
   },
   "agent-of-empires/agent-of-empires": {
-   "estrelas": 3401,
-   "contribuidores": 132,
+   "estrelas": 3959,
+   "contribuidores": 135,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-01-09"
   },
   "VoltAgent/awesome-claude-code-subagents": {
-   "estrelas": 26255,
-   "contribuidores": 51,
+   "estrelas": 26448,
+   "contribuidores": 46,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-30",
+   "push": "2026-11-02",
    "criado": "2025-07-30"
   },
   "21st-dev/magic-mcp": {
-   "estrelas": 6336,
-   "contribuidores": 8,
+   "estrelas": 6436,
+   "contribuidores": 7,
    "apoio": false,
    "licenca": "ISC",
    "push": "2026-09-09",
    "criado": "2025-02-19"
   },
   "supabase/mcp": {
-   "estrelas": 2990,
-   "contribuidores": 31,
+   "estrelas": 3002,
+   "contribuidores": 37,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-10-31",
+   "push": "2026-11-09",
    "criado": "2024-12-20"
   },
   "ruvnet/ruflo": {
-   "estrelas": 80535,
-   "contribuidores": 89,
+   "estrelas": 81348,
+   "contribuidores": 95,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-06-02"
   },
   "vercel-labs/skills": {
-   "estrelas": 37605,
-   "contribuidores": 164,
+   "estrelas": 38730,
+   "contribuidores": 175,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-30",
+   "push": "2026-11-06",
    "criado": "2026-01-14"
   },
   "Donchitos/Claude-Code-Game-Studios": {
-   "estrelas": 32187,
+   "estrelas": 37471,
    "contribuidores": 1,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-19",
+   "push": "2026-11-09",
    "criado": "2026-02-12"
   },
   "rehan-remade/universal-modder": {
-   "estrelas": 9319,
-   "contribuidores": 157,
+   "estrelas": 9557,
+   "contribuidores": 172,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-09-30"
   },
   "gamedev-skills/awesome-gamedev-agent-skills": {
-   "estrelas": 6452,
-   "contribuidores": 13,
+   "estrelas": 8003,
+   "contribuidores": 11,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-10-28",
+   "push": "2026-11-09",
    "criado": "2026-06-24"
   },
   "pixel-agents-hq/pixel-agents": {
-   "estrelas": 10010,
-   "contribuidores": 20,
+   "estrelas": 10127,
+   "contribuidores": 21,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-26",
+   "push": "2026-11-03",
    "criado": "2026-02-08"
   },
   "rullerzhou-afk/clawd-on-desk": {
-   "estrelas": 6615,
-   "contribuidores": 149,
+   "estrelas": 6700,
+   "contribuidores": 131,
    "apoio": false,
    "licenca": "AGPL-3.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-03-18"
   },
   "paulrobello/claude-office": {
-   "estrelas": 595,
-   "contribuidores": 16,
+   "estrelas": 606,
+   "contribuidores": 18,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-16",
+   "push": "2026-11-05",
    "criado": "2026-01-22"
   },
   "W17ant/Claude-Office": {
-   "estrelas": 313,
-   "contribuidores": 4,
+   "estrelas": 350,
+   "contribuidores": 3,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-16",
+   "push": "2026-11-09",
    "criado": "2026-03-17"
   },
   "a16z-infra/ai-town": {
-   "estrelas": 10734,
-   "contribuidores": 41,
+   "estrelas": 10774,
+   "contribuidores": 46,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-08-26",
+   "push": "2026-11-05",
    "criado": "2023-07-16"
   },
   "ollama/ollama": {
-   "estrelas": 185591,
+   "estrelas": 186438,
    "contribuidores": 629,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-31",
+   "push": "2026-11-09",
    "criado": "2023-06-26"
   },
   "open-webui/open-webui": {
-   "estrelas": 157480,
-   "contribuidores": 911,
+   "estrelas": 158224,
+   "contribuidores": 893,
    "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2023-10-06"
   },
   "Mintplex-Labs/anything-llm": {
-   "estrelas": 67829,
+   "estrelas": 68111,
    "contribuidores": 293,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-30",
+   "push": "2026-11-09",
    "criado": "2023-06-04"
   },
   "ggml-org/llama.cpp": {
-   "estrelas": 133081,
-   "contribuidores": 2106,
+   "estrelas": 133840,
+   "contribuidores": 2219,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2023-03-10"
   },
   "n8n-io/n8n": {
-   "estrelas": 209298,
-   "contribuidores": 838,
+   "estrelas": 209923,
+   "contribuidores": 850,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2019-06-22"
   },
   "langgenius/dify": {
-   "estrelas": 160171,
-   "contribuidores": 1556,
+   "estrelas": 160773,
+   "contribuidores": 1622,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2023-04-12"
   },
   "OpenHands/OpenHands": {
-   "estrelas": 92441,
-   "contribuidores": 595,
+   "estrelas": 93046,
+   "contribuidores": 594,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2024-03-13"
   },
   "yt-dlp/yt-dlp": {
-   "estrelas": 204495,
-   "contribuidores": 1740,
+   "estrelas": 206465,
+   "contribuidores": 1761,
    "apoio": true,
    "licenca": "Unlicense",
-   "push": "2026-10-29",
+   "push": "2026-11-04",
    "criado": "2020-10-26"
   },
   "openai/whisper": {
-   "estrelas": 111730,
-   "contribuidores": 83,
+   "estrelas": 112299,
+   "contribuidores": 84,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-08-31",
    "criado": "2022-09-16"
   },
   "chidiwilliams/buzz": {
-   "estrelas": 22342,
-   "contribuidores": 49,
+   "estrelas": 22561,
+   "contribuidores": 51,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2022-09-24"
   },
   "danielgatis/rembg": {
-   "estrelas": 25283,
-   "contribuidores": 90,
+   "estrelas": 25400,
+   "contribuidores": 92,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-21",
+   "push": "2026-11-06",
    "criado": "2020-08-10"
   },
   "upscayl/upscayl": {
-   "estrelas": 51580,
-   "contribuidores": 52,
+   "estrelas": 52100,
+   "contribuidores": 49,
    "apoio": true,
    "licenca": "AGPL-3.0",
    "push": "2026-10-05",
    "criado": "2022-07-30"
   },
   "LykosAI/StabilityMatrix": {
-   "estrelas": 8974,
-   "contribuidores": 34,
+   "estrelas": 9007,
+   "contribuidores": 32,
    "apoio": true,
    "licenca": "AGPL-3.0",
    "push": "2026-10-21",
    "criado": "2023-06-13"
   },
   "invoke-ai/InvokeAI": {
-   "estrelas": 28953,
-   "contribuidores": 442,
+   "estrelas": 29045,
+   "contribuidores": 424,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2022-08-17"
   },
   "lllyasviel/FramePack": {
-   "estrelas": 17338,
-   "contribuidores": 2,
+   "estrelas": 17347,
+   "contribuidores": 1,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2025-10-16",
    "criado": "2025-04-12"
   },
   "Lightricks/LTX-Desktop": {
-   "estrelas": 2205,
+   "estrelas": 2237,
    "contribuidores": 6,
    "apoio": false,
    "licenca": "Apache-2.0",
@@ -706,127 +706,127 @@
    "criado": "2026-03-04"
   },
   "KlingAIResearch/LivePortrait": {
-   "estrelas": 19368,
-   "contribuidores": 14,
+   "estrelas": 19440,
+   "contribuidores": 12,
    "apoio": false,
    "licenca": "NOASSERTION",
    "push": "2026-06-01",
    "criado": "2024-07-03"
   },
   "harry0703/MoneyPrinterTurbo": {
-   "estrelas": 137165,
-   "contribuidores": 179,
+   "estrelas": 141544,
+   "contribuidores": 169,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-31",
+   "push": "2026-11-07",
    "criado": "2024-03-11"
   },
   "Huanshere/VideoLingo": {
-   "estrelas": 19025,
-   "contribuidores": 26,
+   "estrelas": 19126,
+   "contribuidores": 24,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2026-09-30",
    "criado": "2024-08-09"
   },
   "jianchang512/pyvideotrans": {
-   "estrelas": 19611,
-   "contribuidores": 53,
+   "estrelas": 19688,
+   "contribuidores": 56,
    "apoio": true,
    "licenca": "GPL-3.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2023-10-02"
   },
   "Anjok07/ultimatevocalremovergui": {
-   "estrelas": 26895,
-   "contribuidores": 9,
+   "estrelas": 27067,
+   "contribuidores": 8,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-10-06",
    "criado": "2020-07-20"
   },
   "IAHispano/Applio": {
-   "estrelas": 3938,
-   "contribuidores": 182,
+   "estrelas": 3984,
+   "contribuidores": 159,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-28",
+   "push": "2026-11-04",
    "criado": "2023-08-07"
   },
   "fishaudio/fish-speech": {
-   "estrelas": 33532,
-   "contribuidores": 106,
+   "estrelas": 33640,
+   "contribuidores": 104,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-10-29",
+   "push": "2026-11-02",
    "criado": "2023-10-10"
   },
   "SWivid/F5-TTS": {
-   "estrelas": 15499,
-   "contribuidores": 78,
+   "estrelas": 15545,
+   "contribuidores": 66,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-23",
+   "push": "2026-11-03",
    "criado": "2024-10-08"
   },
   "pbakaus/impeccable": {
-   "estrelas": 99270,
-   "contribuidores": 64,
+   "estrelas": 106768,
+   "contribuidores": 62,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-11-16"
   },
   "JuliusBrussee/caveman": {
-   "estrelas": 116691,
-   "contribuidores": 110,
+   "estrelas": 118604,
+   "contribuidores": 116,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-04-04"
   },
   "farion1231/cc-switch": {
-   "estrelas": 150863,
-   "contribuidores": 332,
+   "estrelas": 153048,
+   "contribuidores": 335,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2025-08-04"
   },
   "Graphify-Labs/graphify": {
-   "estrelas": 140509,
-   "contribuidores": 413,
+   "estrelas": 144943,
+   "contribuidores": 408,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-04-03"
   },
   "affaan-m/ECC": {
-   "estrelas": 294758,
-   "contribuidores": 512,
+   "estrelas": 300144,
+   "contribuidores": 478,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-30",
+   "push": "2026-11-09",
    "criado": "2026-01-18"
   },
   "addyosmani/agent-skills": {
-   "estrelas": 112546,
-   "contribuidores": 103,
+   "estrelas": 114497,
+   "contribuidores": 97,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-11-01",
    "criado": "2026-02-15"
   },
   "Unity-Technologies/unity-agent-plugin": {
-   "estrelas": 592,
-   "contribuidores": 14,
+   "estrelas": 622,
+   "contribuidores": 11,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-10-30",
+   "push": "2026-11-06",
    "criado": "2026-08-06"
   },
   "EpicGames/unreal-engine-skills-for-claude-code-plugin": {
-   "estrelas": 1848,
+   "estrelas": 1933,
    "contribuidores": 4,
    "apoio": false,
    "licenca": "MIT",
@@ -834,308 +834,308 @@
    "criado": "2026-06-08"
   },
   "expo/skills": {
-   "estrelas": 4009,
+   "estrelas": 4100,
    "contribuidores": 31,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-06",
    "criado": "2025-11-30"
   },
   "Roblox/creator-docs": {
-   "estrelas": 881,
-   "contribuidores": 328,
+   "estrelas": 896,
+   "contribuidores": 322,
    "apoio": false,
    "licenca": "CC-BY-4.0",
-   "push": "2026-10-29",
+   "push": "2026-11-07",
    "criado": "2023-08-28"
   },
   "rojo-rbx/rojo": {
-   "estrelas": 1841,
-   "contribuidores": 66,
+   "estrelas": 1859,
+   "contribuidores": 60,
    "apoio": false,
    "licenca": "MPL-2.0",
    "push": "2026-10-31",
    "criado": "2017-11-30"
   },
   "CoplayDev/unity-mcp": {
-   "estrelas": 15623,
-   "contribuidores": 99,
+   "estrelas": 15831,
+   "contribuidores": 94,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-10-30",
    "criado": "2025-03-18"
   },
   "godotengine/godot": {
-   "estrelas": 119406,
-   "contribuidores": 3839,
+   "estrelas": 119877,
+   "contribuidores": 4004,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-30",
+   "push": "2026-11-09",
    "criado": "2014-01-04"
   },
   "Coding-Solo/godot-mcp": {
-   "estrelas": 6463,
-   "contribuidores": 9,
+   "estrelas": 6579,
+   "contribuidores": 8,
    "apoio": true,
    "licenca": "MIT",
    "push": "2026-04-16",
    "criado": "2025-02-26"
   },
   "hi-godot/godot-ai": {
-   "estrelas": 3327,
-   "contribuidores": 39,
+   "estrelas": 3468,
+   "contribuidores": 38,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2026-04-12"
   },
   "blender/blender": {
-   "estrelas": 21509,
-   "contribuidores": 1544,
+   "estrelas": 21809,
+   "contribuidores": 1602,
    "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-02",
+   "push": "2026-11-09",
    "criado": "2019-10-09"
   },
   "ahujasid/mcp-for-blender": {
-   "estrelas": 32999,
-   "contribuidores": 46,
+   "estrelas": 33771,
+   "contribuidores": 47,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-29",
+   "push": "2026-11-04",
    "criado": "2025-03-07"
   },
   "lightningpixel/modly": {
-   "estrelas": 8509,
-   "contribuidores": 29,
+   "estrelas": 8603,
+   "contribuidores": 26,
    "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-01",
+   "push": "2026-11-08",
    "criado": "2026-03-17"
   },
   "kanaworksai-hue/audio-studio-mcp": {
-   "estrelas": 559,
-   "contribuidores": 2,
+   "estrelas": 625,
+   "contribuidores": 1,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-10-24",
    "criado": "2026-10-18"
   },
   "with-pebbly/aseprite-ai-artist": {
-   "estrelas": 544,
-   "contribuidores": 4,
+   "estrelas": 653,
+   "contribuidores": 3,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-22",
+   "push": "2026-11-09",
    "criado": "2026-09-08"
   },
   "phaserjs/phaser": {
-   "estrelas": 40628,
-   "contribuidores": 687,
+   "estrelas": 40681,
+   "contribuidores": 676,
    "apoio": true,
    "licenca": "MIT",
    "push": "2026-08-21",
    "criado": "2013-04-12"
   },
   "img2threejs/img2threejs": {
-   "estrelas": 20037,
-   "contribuidores": 5,
+   "estrelas": 21051,
+   "contribuidores": 3,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-10-28",
+   "push": "2026-11-05",
    "criado": "2026-07-15"
   },
   "mobile-next/mobile-mcp": {
-   "estrelas": 10202,
+   "estrelas": 10438,
    "contribuidores": 35,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-01",
+   "push": "2026-11-07",
    "criado": "2025-03-28"
   },
+  "NationalSecurityAgency/ghidra": {
+   "estrelas": 99053,
+   "contribuidores": 485,
+   "apoio": false,
+   "licenca": "Apache-2.0",
+   "push": "2026-11-09",
+   "criado": "2019-03-01"
+  },
   "LaurieWired/GhidraMCP": {
-   "estrelas": 11692,
-   "contribuidores": 12,
+   "estrelas": 11862,
+   "contribuidores": 10,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2026-10-10",
    "criado": "2025-03-23"
   },
   "HexRaysSA/ida-mcp": {
-   "estrelas": 1507,
+   "estrelas": 1574,
    "contribuidores": 5,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-10-28",
    "criado": "2026-08-27"
   },
+  "WerWolv/ImHex": {
+   "estrelas": 55802,
+   "contribuidores": 192,
+   "apoio": true,
+   "licenca": "GPL-2.0",
+   "push": "2026-10-09",
+   "criado": "2020-11-10"
+  },
   "horsicq/Detect-It-Easy": {
-   "estrelas": 11843,
-   "contribuidores": 72,
+   "estrelas": 11925,
+   "contribuidores": 64,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-08",
    "criado": "2014-06-01"
   },
+  "mandiant/capa": {
+   "estrelas": 6315,
+   "contribuidores": 94,
+   "apoio": false,
+   "licenca": "Apache-2.0",
+   "push": "2026-11-06",
+   "criado": "2020-06-16"
+  },
+  "x64dbg/x64dbg": {
+   "estrelas": 50257,
+   "contribuidores": 186,
+   "apoio": true,
+   "licenca": "NOASSERTION",
+   "push": "2026-11-09",
+   "criado": "2015-04-11"
+  },
   "duty1g/x64dbg-mcp-server": {
-   "estrelas": 2724,
-   "contribuidores": 5,
+   "estrelas": 2810,
+   "contribuidores": 6,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-12",
+   "push": "2026-11-03",
    "criado": "2026-08-22"
   },
+  "radareorg/radare2": {
+   "estrelas": 25379,
+   "contribuidores": 1299,
+   "apoio": true,
+   "licenca": "NOASSERTION",
+   "push": "2026-11-09",
+   "criado": "2012-07-03"
+  },
   "radareorg/radare2-mcp": {
-   "estrelas": 340,
-   "contribuidores": 16,
-   "apoio": false,
+   "estrelas": 360,
+   "contribuidores": 13,
+   "apoio": true,
    "licenca": "MIT",
    "push": "2026-10-15",
    "criado": "2025-03-22"
   },
+  "skylot/jadx": {
+   "estrelas": 51726,
+   "contribuidores": 182,
+   "apoio": false,
+   "licenca": "Apache-2.0",
+   "push": "2026-11-08",
+   "criado": "2013-03-18"
+  },
   "zinja-coder/jadx-ai-mcp": {
-   "estrelas": 2965,
-   "contribuidores": 10,
+   "estrelas": 3002,
+   "contribuidores": 9,
    "apoio": true,
    "licenca": "Apache-2.0",
    "push": "2026-10-19",
    "criado": "2025-04-07"
   },
   "SimoneAvogadro/android-reverse-engineering-skill": {
-   "estrelas": 8611,
+   "estrelas": 8690,
    "contribuidores": 9,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2026-10-12",
    "criado": "2026-02-02"
   },
-  "alufers/mitmproxy2swagger": {
-   "estrelas": 9685,
-   "contribuidores": 25,
-   "apoio": false,
-   "licenca": null,
-   "push": "2026-10-26",
-   "criado": "2022-05-11"
+  "iBotPeaches/Apktool": {
+   "estrelas": 27125,
+   "contribuidores": 131,
+   "apoio": true,
+   "licenca": "Apache-2.0",
+   "push": "2026-11-09",
+   "criado": "2012-03-19"
   },
-  "kalil0321/reverse-api-engineer": {
-   "estrelas": 2405,
-   "contribuidores": 10,
-   "apoio": false,
-   "licenca": "MIT",
-   "push": "2026-10-29",
-   "criado": "2025-12-23"
-  },
-  "PortSwigger/mcp-server": {
-   "estrelas": 1271,
-   "contribuidores": 16,
-   "apoio": false,
-   "licenca": "GPL-3.0",
-   "push": "2026-10-30",
-   "criado": "2025-04-02"
-  },
-  "REMnux/remnux-mcp-server": {
-   "estrelas": 134,
-   "contribuidores": 4,
-   "apoio": false,
-   "licenca": "GPL-3.0",
-   "push": "2026-10-29",
-   "criado": "2026-02-02"
-  },
-  "ljagiello/ctf-skills": {
-   "estrelas": 3599,
-   "contribuidores": 6,
-   "apoio": false,
-   "licenca": "MIT",
-   "push": "2026-10-30",
-   "criado": "2026-02-01"
+  "frida/frida": {
+   "estrelas": 22729,
+   "contribuidores": 53,
+   "apoio": true,
+   "licenca": "NOASSERTION",
+   "push": "2026-11-07",
+   "criado": "2013-04-12"
   },
   "sensepost/objection": {
-   "estrelas": 9479,
-   "contribuidores": 75,
+   "estrelas": 9496,
+   "contribuidores": 72,
    "apoio": false,
    "licenca": "GPL-3.0",
    "push": "2026-10-27",
    "criado": "2017-06-29"
   },
-  "iBotPeaches/Apktool": {
-   "estrelas": 26903,
-   "contribuidores": 143,
-   "apoio": true,
-   "licenca": "Apache-2.0",
-   "push": "2026-10-28",
-   "criado": "2012-03-19"
-  },
-  "NationalSecurityAgency/ghidra": {
-   "estrelas": 96807,
-   "contribuidores": 493,
-   "apoio": false,
-   "licenca": "Apache-2.0",
-   "push": "2026-10-30",
-   "criado": "2019-03-01"
-  },
-  "WerWolv/ImHex": {
-   "estrelas": 55695,
-   "contribuidores": 208,
-   "apoio": true,
-   "licenca": "GPL-2.0",
-   "push": "2026-10-09",
-   "criado": "2020-11-10"
-  },
-  "mandiant/capa": {
-   "estrelas": 6295,
-   "contribuidores": 111,
-   "apoio": false,
-   "licenca": "Apache-2.0",
-   "push": "2026-11-01",
-   "criado": "2020-06-16"
-  },
-  "x64dbg/x64dbg": {
-   "estrelas": 50142,
-   "contribuidores": 199,
-   "apoio": true,
-   "licenca": "NOASSERTION",
-   "push": "2026-10-28",
-   "criado": "2015-04-11"
-  },
-  "radareorg/radare2": {
-   "estrelas": 25234,
-   "contribuidores": 1285,
-   "apoio": false,
-   "licenca": "NOASSERTION",
-   "push": "2026-11-01",
-   "criado": "2012-07-03"
-  },
-  "skylot/jadx": {
-   "estrelas": 51450,
-   "contribuidores": 193,
-   "apoio": false,
-   "licenca": "Apache-2.0",
-   "push": "2026-10-30",
-   "criado": "2013-03-18"
-  },
-  "frida/frida": {
-   "estrelas": 22593,
-   "contribuidores": 55,
-   "apoio": true,
-   "licenca": "NOASSERTION",
-   "push": "2026-11-01",
-   "criado": "2013-04-12"
-  },
   "mitmproxy/mitmproxy": {
-   "estrelas": 46546,
-   "contribuidores": 655,
-   "apoio": false,
+   "estrelas": 46755,
+   "contribuidores": 638,
+   "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-09",
    "criado": "2010-02-16"
   },
+  "alufers/mitmproxy2swagger": {
+   "estrelas": 9704,
+   "contribuidores": 25,
+   "apoio": false,
+   "licenca": null,
+   "push": "2026-11-09",
+   "criado": "2022-05-11"
+  },
+  "kalil0321/reverse-api-engineer": {
+   "estrelas": 3030,
+   "contribuidores": 10,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-11-08",
+   "criado": "2025-12-23"
+  },
+  "PortSwigger/mcp-server": {
+   "estrelas": 7,
+   "contribuidores": 15,
+   "apoio": false,
+   "licenca": "GPL-3.0",
+   "push": "2026-11-05",
+   "criado": "2026-11-03"
+  },
   "ReFirmLabs/binwalk": {
-   "estrelas": 14579,
-   "contribuidores": 112,
+   "estrelas": 14644,
+   "contribuidores": 105,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-08-11",
    "criado": "2013-11-15"
+  },
+  "REMnux/remnux-mcp-server": {
+   "estrelas": 141,
+   "contribuidores": 3,
+   "apoio": false,
+   "licenca": "GPL-3.0",
+   "push": "2026-11-02",
+   "criado": "2026-02-02"
+  },
+  "ljagiello/ctf-skills": {
+   "estrelas": 3667,
+   "contribuidores": 6,
+   "apoio": true,
+   "licenca": "MIT",
+   "push": "2026-11-06",
+   "criado": "2026-02-01"
   }
  }
 }
