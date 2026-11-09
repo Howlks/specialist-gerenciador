@@ -36,7 +36,11 @@ export function createActions(store: Store, api: SaApi) {
   }
 
   async function openPlan(ids: string[], from: RequestOrigin) {
-    const known = [...new Set(ids)].filter((id) => get().byId[id])
+    const pedidos = [...new Set(ids)]
+    const known = pedidos.filter((id) => get().byId[id])
+    // Link do site, do terminal ou do conector com id fora do catálogo (ou código inválido): avisa em vez de sumir.
+    const fora = pedidos.filter((id) => !get().byId[id])
+    if (fora.length) toast(tr()('err.unknownIds', fora.slice(0, 5).join(', ') + (fora.length > 5 ? '...' : '')))
     if (!known.length) return
     set({ modal: { type: 'plan', ids: known, from, plan: null } })
     try {

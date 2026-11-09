@@ -26,6 +26,8 @@ async function pedidoDaUrl(api: SaApi): Promise<PlanRequest | null> {
         .filter(Boolean)
         .slice(0, 200)
     : await api.decode(codigo || '').catch(() => null)
+  // Código que não abre nenhum item vai como está: a janela avisa que não achou, em vez de não fazer nada.
+  if (!instalar && codigo && !ids?.length) return { ids: [codigo.slice(0, 80)], from: 'site' }
   return ids?.length ? { ids, from: 'site' } : null
 }
 
