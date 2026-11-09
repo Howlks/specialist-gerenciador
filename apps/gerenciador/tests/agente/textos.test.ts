@@ -16,6 +16,10 @@ test('português e inglês têm as mesmas chaves', () => {
   expect(Object.keys(en).sort()).toEqual(Object.keys(pt).sort())
 })
 
+test('títulos da mesma gaveta não se repetem em nenhum idioma', () => {
+  for (const d of [pt, en]) expect(d['d.powers']).not.toBe(d['d.about'])
+})
+
 test('textos com valores montam a frase nos dois idiomas', () => {
   expect(translator('pt').t('inst.sub', 3, 1, 0)).toContain('3')
   expect(translator('en').t('upd.ready', '1.2.0')).toBe('Version 1.2.0 is ready')
