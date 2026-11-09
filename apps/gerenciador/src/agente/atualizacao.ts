@@ -56,9 +56,17 @@ export function criarAtualizacao(d: AtualizacaoDeps) {
     return state
   }
 
-  async function check(): Promise<AppUpdateState> {
+  // Uma procura por vez: o relógio e o botão da janela juntos não podem baixar o pacote duas vezes na mesma pasta.
+  let procurando: Promise<AppUpdateState> | null = null
+
+  function check(): Promise<AppUpdateState> {
     if (state.status === 'ready') talvezInstalar()
-    if (state.status === 'downloading' || state.status === 'ready') return state
+    if (state.status === 'downloading' || state.status === 'ready') return Promise.resolve(state)
+    procurando ||= procurar().finally(() => (procurando = null))
+    return procurando
+  }
+
+  async function procurar(): Promise<AppUpdateState> {
     set({ status: 'checking' })
     try {
       const r = await d.fetch(d.feedUrl || FEED_URL, { signal: AbortSignal.timeout(15000), headers: { accept: 'application/json' } })
