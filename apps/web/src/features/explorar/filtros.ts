@@ -88,6 +88,12 @@ export function passa(m: Item, f: Filtros, c: ContextoFiltro): boolean {
   return true
 }
 
+/** Projetos novos (abaixo do limite de estrelas) que apareceriam ao mostrar os novos, com a busca e os outros filtros. */
+export function novosEscondidos(itens: readonly Item[], f: Filtros, c: ContextoFiltro): number {
+  if (f.novos) return 0
+  return itens.filter((m) => m.gh.estrelas < LIMITE_ESTRELAS && passa(m, { ...f, novos: true }, c)).length
+}
+
 export function ordenar(lista: Item[], ordem: Ordem, T: Tradutor): Item[] {
   const data = (x: string | null) => Date.parse(String(x)) || 0
   const cmp: Record<Ordem, (a: Item, b: Item) => number> = {
