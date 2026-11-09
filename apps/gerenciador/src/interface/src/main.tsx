@@ -12,20 +12,30 @@ import { createStore, initialState } from './state/store'
 import { telaSemAgente } from './tela-sem-agente'
 import './styles/global.css'
 
-/** Pedido que veio do site ou do terminal: ?instalar=a,b ou ?codigo=SA-... (a URL é limpa em seguida). */
+const listaDaUrl = (v: string) =>
+  v
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 200)
+
+/**
+ * Pedido que veio do site, de um link specialist-agent:// ou do terminal (a URL é limpa em seguida):
+ * ?instalar=a,b ou ?codigo=SA-... abrem o plano; ?remover=a e ?desligar=a abrem a confirmação.
+ */
 async function pedidoDaUrl(api: SaApi): Promise<PlanRequest | null> {
   const q = new URLSearchParams(location.search)
   const instalar = q.get('instalar')
   const codigo = q.get('codigo')
-  if (!instalar && !codigo) return null
+  const remover = q.get('remover')
+  const desligar = q.get('desligar')
+  if (!instalar && !codigo && !remover && !desligar) return null
   history.replaceState(null, '', location.pathname)
-  const ids = instalar
-    ? instalar
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .slice(0, 200)
-    : await api.decode(codigo || '').catch(() => null)
+  if (remover || desligar) {
+    const ids = listaDaUrl(remover || desligar || '')
+    return ids.length ? { ids, from: 'site', action: remover ? 'remove' : 'disable' } : null
+  }
+  const ids = instalar ? listaDaUrl(instalar) : await api.decode(codigo || '').catch(() => null)
   // Código que não abre nenhum item vai como está: a janela avisa que não achou, em vez de não fazer nada.
   if (!instalar && codigo && !ids?.length) return { ids: [codigo.slice(0, 80)], from: 'site' }
   return ids?.length ? { ids, from: 'site' } : null

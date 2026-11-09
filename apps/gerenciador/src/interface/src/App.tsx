@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import type { PlanRequest } from '../../shared/types'
 import { Toasts } from './components/Toasts'
 import { ItemDrawer } from './features/drawer/ItemDrawer'
 import { ModalRoot } from './features/modals/ModalRoot'
@@ -45,7 +46,7 @@ function useShortcuts() {
   }, [store, a])
 }
 
-export function App({ initialRequest }: { initialRequest?: { ids: string[]; from: 'site' | 'link' | 'app' } | null }) {
+export function App({ initialRequest }: { initialRequest?: PlanRequest | null }) {
   const store = useStore()
   const api = useApi()
   const a = useActions()
@@ -54,7 +55,10 @@ export function App({ initialRequest }: { initialRequest?: { ids: string[]; from
   useEffect(() => connectEvents(store, api, a), [store, api, a])
   useEffect(() => {
     api.webList().then((web) => store.set({ web: web || [] }), () => undefined)
-    if (initialRequest?.ids.length) void a.openPlan(initialRequest.ids, initialRequest.from)
+    if (!initialRequest?.ids.length) return
+    // Remover e desligar (links do site) abrem a confirmação; instalar abre o plano. Nada roda antes do clique.
+    if (initialRequest.action === 'remove' || initialRequest.action === 'disable') a.openBulk(initialRequest.action, initialRequest.ids, initialRequest.from)
+    else void a.openPlan(initialRequest.ids, initialRequest.from)
   }, [api, store, a, initialRequest])
   return (
     <>

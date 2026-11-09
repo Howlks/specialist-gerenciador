@@ -205,9 +205,14 @@ export interface Paths {
 
 export type RequestOrigin = 'site' | 'link' | 'app'
 
+/** O que o pedido quer: instalar (o plano), remover ou desligar (a confirmação). */
+export type RequestAction = 'install' | 'remove' | 'disable'
+
 export interface PlanRequest {
   ids: string[]
   from: RequestOrigin
+  /** Sem ação, é instalar. */
+  action?: RequestAction
 }
 
 export interface Progress {
