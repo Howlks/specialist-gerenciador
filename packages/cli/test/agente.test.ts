@@ -64,7 +64,9 @@ describe('instalar, configurar e remover (Linux, pasta falsa)', () => {
     expect(feito.join(' ')).toContain('menu de aplicativos')
     expect(existsSync(join(home, '.local', 'share', 'applications', 'specialist-agent.desktop'))).toBe(true)
     expect(existsSync(join(home, '.config', 'autostart', 'specialist-agent-agente.desktop'))).toBe(true)
-    expect(statSync(c.comando).mode & 0o111).toBeTruthy()
+    expect(readFileSync(c.comando, 'utf8')).toContain(c.carregador)
+    // O Windows não guarda o bit de execução: o chmod só vale no Mac e no Linux.
+    if (process.platform !== 'win32') expect(statSync(c.comando).mode & 0o111).toBeTruthy()
     expect(readFileSync(join(c.agente, 'icone.png'), 'utf8')).toBe('png')
     writeFileSync(join(c.raiz, 'app-settings.json'), '{}')
     remover({ os: 'linux', c, tudo: false, run: () => ({ status: 0, stdout: '', stderr: '' }) })
