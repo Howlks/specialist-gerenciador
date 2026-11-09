@@ -8,6 +8,7 @@ import { useMontado } from '@/lib/useMontado'
 import { Botao } from '@/components/Botao'
 import { sistemaDoNavegador } from '../meu-pc/deteccao'
 import { ComandoInstalar } from './ComandoInstalar'
+import { FalhaUmClique, useUmClique } from './LinksApp'
 import { enderecoGerenciador, linkInstalar, linkSetup, temAgente } from './links'
 import s from './CartaoApp.module.css'
 
@@ -15,16 +16,23 @@ import s from './CartaoApp.module.css'
 export function AbrirGerenciador({ ids }: { ids: readonly string[] }) {
   const T = useT()
   const { app, marca } = useConfig()
+  const { tentar, falha, abrindo } = useUmClique()
   const href = ids.length ? (ids.length > 30 ? linkSetup(ids, marca.prefixoCodigo, app.porta) : linkInstalar(ids, app.porta)) : enderecoGerenciador(app.porta)
   return (
     <div className={s.tem}>
       <span className="lbl">{T.t('app.haveQ')}</span>
       <div className="row-btns">
-        <Botao tamanho="sm" icone="app" href={href} externo>
+        {ids.length > 0 && (
+          <Botao tamanho="sm" variante="pri" icone="app" onClick={() => void tentar('instalar', ids)} disabled={abrindo}>
+            {T.t('uc.install')}
+          </Botao>
+        )}
+        <Botao tamanho="sm" icone={ids.length ? 'ext' : 'app'} href={href} externo>
           {T.t(ids.length ? 'app.openWith' : 'app.open')}
         </Botao>
       </div>
-      <p className="note">{T.t('app.openNote')}</p>
+      <FalhaUmClique falha={falha} />
+      <p className="note">{T.t(ids.length ? 'uc.note' : 'app.openNote')}</p>
     </div>
   )
 }

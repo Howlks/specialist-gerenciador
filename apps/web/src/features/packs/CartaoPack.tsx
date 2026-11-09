@@ -105,7 +105,13 @@ export function CartaoPack({ pack }: { pack: Pack }) {
           </Botao>
         )}
       </div>
-      {faltam.length > 0 && temApp && <LinksApp ids={fazer} />}
+      {temApp && (
+        <LinksApp
+          ids={faltam.length ? fazer : []}
+          combo={faltam.length === itens.length ? pack.id : undefined}
+          remover={nInst ? itens.filter((m) => instalado(m.id)).map((m) => m.id) : undefined}
+        />
+      )}
     </article>
   )
 }

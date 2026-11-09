@@ -80,7 +80,7 @@ function Conteudo({ item, fechar }: { item: Item; fechar: () => void }) {
           {T.t('dr.github')}
         </Botao>
       </div>
-      {temApp && <LinksApp ids={[item.id]} pergunta />}
+      {temApp && <LinksApp ids={[item.id]} pergunta remover={[item.id]} />}
       <JaTenho item={item} />
       <SecaoSeguranca item={item} />
       <Confianca item={item} />
