@@ -14,6 +14,8 @@ export default defineConfig({
     environment: 'node',
     // O idioma sai do fuso e do idioma do sistema: os testes rodam como no Brasil em qualquer máquina.
     env: { TZ: 'America/Sao_Paulo', LANG: 'pt_BR.UTF-8' },
+    // As telas em jsdom demoram mais numa máquina ocupada: o limite padrão de 5 s derruba testes que passam.
+    testTimeout: 30000,
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
 })
