@@ -93,7 +93,8 @@ export function skillsEm(dir: string, op: OpcoesSkills): ItemContexto[] {
     const manual = campos['disable-model-invocation'] === true
     const desligada = !!op.desligada?.(nome, arquivo)
     const custo = op.custo ? op.custo(nome, descricao, arquivo) : custoListagem(nome, descricao)
-    const tokens = desligada || manual ? 0 : op.soNome?.(nome) ? estimarTokens(`- ${nome}`) : custo
+    const ligada = manual ? 0 : op.soNome?.(nome) ? estimarTokens(`- ${nome}`) : custo
+    const tokens = desligada ? 0 : ligada
     const prot = protegido('skill', nome)
     return [
       {
@@ -106,6 +107,7 @@ export function skillsEm(dir: string, op: OpcoesSkills): ItemContexto[] {
         caminho: join(dir, pasta),
         ligado: !desligada,
         tokens,
+        custo: ligada,
         tags: [],
         gerenciavel: op.gerenciavel && !prot,
         motivo: prot ? 'roteador do Specialist Agent' : op.motivo,
@@ -211,6 +213,7 @@ export function itemMcp(nome: string, c: ConfigMcp, op: OpcoesMcp, medidas: Medi
     caminho: op.arquivo,
     ligado: !desligado,
     tokens: desligado ? 0 : op.soNomes?.(nome, c) ? nomes : cheio,
+    custo: op.soNomes?.(nome, c) ? nomes : cheio,
     tokensCheio: cheio,
     estimado: !ferramentas,
     ferramentas: ferramentas?.map((f) => f.name),

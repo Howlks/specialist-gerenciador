@@ -112,7 +112,7 @@ export function criarClaude(amb: Ambiente): Adaptador {
           caminho: raiz,
           ligado,
           tokens: ligado ? custo : 0,
-          tokensCheio: custo,
+          custo,
           tags: [],
           gerenciavel: usuario && !prot,
           motivo: prot ? 'conector do Specialist Agent' : usuario ? (temHooks ? 'tem hooks: fica ligado nos perfis' : undefined) : 'plugin do projeto',

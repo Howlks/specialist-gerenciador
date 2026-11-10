@@ -78,7 +78,8 @@ export interface Achado {
   pontos: number
 }
 
-const custo = (i: ItemContexto) => i.tokensCheio ?? i.tokens
+/** Quanto o item custa ligado, em toda conversa. */
+const custo = (i: ItemContexto) => i.custo ?? i.tokens
 const ERRO = (msg: string) => Object.assign(new Error(msg), { userInput: true })
 
 export function criarControlador(op: OpcoesControlador = {}) {
@@ -124,7 +125,8 @@ export function criarControlador(op: OpcoesControlador = {}) {
     caminho: g.para || ('arquivo' in g.alavanca ? g.alavanca.arquivo : g.alavanca.caminho),
     ligado: false,
     tokens: 0,
-    tokensCheio: g.tokens,
+    custo: g.tokens,
+    tokensCheio: g.tokensCheio,
     tags: g.tags,
     gerenciavel: true,
     naBiblioteca: true,

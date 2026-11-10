@@ -45,6 +45,8 @@ export interface ItemContexto {
   ligado: boolean
   /** Tokens que entram em toda conversa (estimativa, ~4 caracteres por token). 0 quando desligado. */
   tokens: number
+  /** Quanto custaria em toda conversa se estivesse ligado (igual a tokens quando está ligado). */
+  custo?: number
   /** Tokens com tudo carregado (MCP: os esquemas inteiros das ferramentas). */
   tokensCheio?: number
   /** MCP que ainda não foi medido: o custo é uma estimativa média. */
@@ -77,8 +79,10 @@ export interface Guardado {
   nome: string
   descricao: string
   tags: string[]
-  /** Quanto o item custava ligado. */
+  /** Quanto o item custa ligado, em toda conversa. */
   tokens: number
+  /** MCP: os esquemas inteiros. */
+  tokensCheio?: number
   alavanca: Alavanca
   /** Onde ficou na biblioteca (arquivo, pasta ou a cópia da configuração). */
   para: string | null

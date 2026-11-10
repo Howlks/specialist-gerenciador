@@ -157,6 +157,15 @@ describe('perfis: liga, desliga e restaura', { timeout: 30000 }, () => {
     expect(ctl.restaurar('claude')).toBeNull()
   })
 
+  it('a economia do perfil e a da volta se anulam', () => {
+    const { ctl } = novo()
+    const ida = ctl.aplicarPerfil('video', 'claude')
+    const volta = ctl.restaurar('claude')!
+    expect(ida.economia).toBeGreaterThan(0)
+    expect(volta.economia).toBe(-ida.economia)
+    expect(ctl.contexto(['claude'])[0]!.biblioteca).toEqual({ itens: 0, tokens: 0 })
+  })
+
   it('a restauração respeita o que já estava guardado antes do perfil e o que a pessoa guardou depois', () => {
     const { ctl } = novo()
     ctl.guardar(['postgres'], { ia: 'claude' })
