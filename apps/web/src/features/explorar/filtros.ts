@@ -1,54 +1,39 @@
-// Filtros e ordem do Explorar.
-import { LIMITE_ESTRELAS, CATALOGO, type Item } from '@/lib/catalogo'
-import { diasDesde, semAcento } from '@/lib/formato'
+// Filtros do site com a regra do pacote core (a mesma do gerenciador): entradas do catálogo, filtro salvo e licença.
+import { deParams, entradasDeItens, entradasDePacks, filtroVazio, paraParams, type Filtro, type Ordem } from '@specialist-agent/core/filtros'
+import type { Catalog } from '@specialist-agent/core/types'
+import { CATALOGO } from '@/lib/catalogo'
 import type { Tradutor } from '@/lib/i18n/traduzir'
 
-export interface Filtros {
-  q: string
-  env: string[]
-  kind: string[]
-  cats: string[]
-  stars: number
-  contrib: number
-  funding: boolean
-  recent: boolean
-  perm: boolean
-  fits: boolean
-  novos: boolean
-  sort: Ordem
+/** Itens e packs prontos para filtrar (o catálogo entra no site na hora do build). */
+export const ENTRADAS_ITENS = entradasDeItens(CATALOGO as unknown as Catalog)
+export const ENTRADAS_PACKS = entradasDePacks(CATALOGO as unknown as Catalog, ENTRADAS_ITENS)
+
+const ORDEM_ANTIGA: Record<string, Ordem> = { stars: 'estrelas', contrib: 'contrib', updated: 'atualizado', newest: 'novos', name: 'nome' }
+const PASSOS_ANTIGOS = { stars: [0, 500, 1000, 5000, 10000, 25000, 50000, 100000], contrib: [0, 5, 20, 50, 100, 300] }
+const textos = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
+
+/** Filtro salvo neste navegador: o formato atual (o mesmo da URL) ou o de antes, convertido. A busca nunca fica salva. */
+export function doSalvo(bruto: Record<string, unknown> | null): Filtro {
+  if (!bruto) return filtroVazio()
+  if (bruto.v === 2 && typeof bruto.p === 'string') return { ...deParams(new URLSearchParams(bruto.p)), q: '' }
+  const f = filtroVazio()
+  const grupos: [string, keyof Filtro['f']][] = [['env', 'env'], ['kind', 'tipo'], ['cats', 'cat']]
+  for (const [antigo, novo] of grupos) if (textos(bruto[antigo]).length) f.f[novo] = textos(bruto[antigo])
+  const passo = (k: 'stars' | 'contrib') => PASSOS_ANTIGOS[k][Math.round(Number(bruto[k]) || 0)] || 0
+  f.estrelasMin = passo('stars')
+  f.contrib = passo('contrib')
+  f.apoio = bruto.funding === true
+  f.dias = bruto.recent === true ? 90 : 0
+  if (bruto.perm === true) f.f.licenca = ['MIT', 'Apache-2.0']
+  f.cabe = bruto.fits === true
+  f.novos = bruto.novos === true
+  f.ordem = ORDEM_ANTIGA[String(bruto.sort)] || 'relevancia'
+  // Passa pela URL para ficar só com valores válidos.
+  return deParams(paraParams(f))
 }
 
-export type Ordem = 'stars' | 'contrib' | 'updated' | 'newest' | 'name'
-export const ORDENS: readonly Ordem[] = ['stars', 'contrib', 'updated', 'newest', 'name']
-export const PASSOS_ESTRELAS = [0, 500, 1000, 5000, 10000, 25000, 50000, 100000] as const
-export const PASSOS_CONTRIB = [0, 5, 20, 50, 100, 300] as const
-const MARCAS_FILTRO = ['fits', 'funding', 'recent', 'perm', 'novos'] as const
-
-export const FILTROS_PADRAO: Filtros = {
-  q: '', env: [], kind: [], cats: [], stars: 0, contrib: 0,
-  funding: false, recent: false, perm: false, fits: false, novos: false, sort: 'stars',
-}
-
-/** Filtros salvos de antes: só o que tem o tipo certo; a busca nunca fica salva. */
-export function limparFiltros(bruto: Record<string, unknown> | null): Filtros {
-  const f: Filtros = { ...FILTROS_PADRAO, env: [], kind: [], cats: [] }
-  if (!bruto) return f
-  const alvo = f as unknown as Record<string, unknown>
-  for (const k of Object.keys(FILTROS_PADRAO) as (keyof Filtros)[]) {
-    const v = bruto[k]
-    const padrao = FILTROS_PADRAO[k]
-    if (k === 'q' || v === undefined) continue
-    if (Array.isArray(padrao)) alvo[k] = Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
-    else if (typeof v === typeof padrao) alvo[k] = v
-  }
-  if (!ORDENS.includes(f.sort)) f.sort = 'stars'
-  f.stars = Math.min(PASSOS_ESTRELAS.length - 1, Math.max(0, Math.round(f.stars)))
-  f.contrib = Math.min(PASSOS_CONTRIB.length - 1, Math.max(0, Math.round(f.contrib)))
-  return f
-}
-
-export const filtrosAtivos = (f: Filtros) =>
-  f.env.length + f.kind.length + f.cats.length + (f.stars ? 1 : 0) + (f.contrib ? 1 : 0) + MARCAS_FILTRO.filter((k) => f[k]).length
+/** Como o filtro fica salvo: o mesmo texto da URL, sem a busca. */
+export const paraSalvar = (f: Filtro) => ({ v: 2, p: paraParams({ ...f, q: '' }).toString() })
 
 export type Licenca = { t: string; k: 'perm' | 'copy' | 'none'; d: string }
 
@@ -56,52 +41,4 @@ export function licenca(l: string | null, T: Tradutor): Licenca {
   if (l === 'MIT' || l === 'Apache-2.0') return { t: l, k: 'perm', d: T.t('lic.perm') }
   if (/GPL/.test(l || '')) return { t: String(l), k: 'copy', d: T.t('lic.copy') }
   return { t: T.t('lic.noneT'), k: 'none', d: T.t('lic.none') }
-}
-
-/** Busca por palavras, sem acento, no nome, repositório, descrição, categorias e tipo (nos dois idiomas). */
-function casaBusca(m: Item, q: string, T: Tradutor): boolean {
-  const palavras = semAcento(q.toLowerCase()).split(/\s+/).filter(Boolean)
-  if (!palavras.length) return true
-  const campos = [T.nome(m), m.name, m.repo, T.tx(m, 'sub'), m.sub, T.tx(m, 'what'), m.what, m.cats.map((c) => T.catL(c) + ' ' + CATALOGO.categorias[c]).join(' '), T.kindL(m.kind), CATALOGO.tipos[m.kind]]
-  const palheiro = semAcento(campos.join(' ').toLowerCase())
-  return palavras.every((w) => palheiro.includes(w))
-}
-
-export interface ContextoFiltro {
-  T: Tradutor
-  naoRoda: (m: Item) => boolean
-  agora?: number
-}
-
-export function passa(m: Item, f: Filtros, c: ContextoFiltro): boolean {
-  if (f.q && !casaBusca(m, f.q, c.T)) return false
-  if (f.env.length && !f.env.some((e) => m.env.includes(e as Item['env'][number]))) return false
-  if (f.kind.length && !f.kind.includes(m.kind)) return false
-  if (f.cats.length && !f.cats.some((x) => m.cats.includes(x))) return false
-  if (m.gh.estrelas < (PASSOS_ESTRELAS[f.stars] || 0)) return false
-  if (!f.novos && m.gh.estrelas < LIMITE_ESTRELAS) return false
-  if (m.gh.contribuidores < (PASSOS_CONTRIB[f.contrib] || 0)) return false
-  if (f.funding && !m.gh.apoio) return false
-  if (f.recent && diasDesde(m.gh.push, c.agora) > 90) return false
-  if (f.perm && licenca(m.gh.licenca, c.T).k !== 'perm') return false
-  if (f.fits && c.naoRoda(m)) return false
-  return true
-}
-
-/** Projetos novos (abaixo do limite de estrelas) que apareceriam ao mostrar os novos, com a busca e os outros filtros. */
-export function novosEscondidos(itens: readonly Item[], f: Filtros, c: ContextoFiltro): number {
-  if (f.novos) return 0
-  return itens.filter((m) => m.gh.estrelas < LIMITE_ESTRELAS && passa(m, { ...f, novos: true }, c)).length
-}
-
-export function ordenar(lista: Item[], ordem: Ordem, T: Tradutor): Item[] {
-  const data = (x: string | null) => Date.parse(String(x)) || 0
-  const cmp: Record<Ordem, (a: Item, b: Item) => number> = {
-    stars: (a, b) => b.gh.estrelas - a.gh.estrelas,
-    contrib: (a, b) => b.gh.contribuidores - a.gh.contribuidores,
-    updated: (a, b) => data(b.gh.push) - data(a.gh.push),
-    newest: (a, b) => data(b.gh.criado) - data(a.gh.criado),
-    name: (a, b) => T.nome(a).localeCompare(T.nome(b), T.en ? 'en' : 'pt-BR'),
-  }
-  return lista.sort(cmp[ordem] || cmp.stars)
 }

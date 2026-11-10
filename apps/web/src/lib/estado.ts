@@ -20,6 +20,8 @@ export interface PC {
   /** GB de memória de vídeo; "0" = integrada; "" = não sei. */
   vram: string
   ram: string
+  /** GB livres no disco; "" ou ausente = não sei. */
+  disco?: string
   /** Só o modelo, igual nos dois idiomas. */
   gpu: string
   lap: 0 | 1
@@ -73,6 +75,7 @@ function limparPC(x: unknown): PC {
   const src = (['auto', 'manual', 'ia'] as const).find((s) => s === x.src) || ''
   const note = ehObjeto(x.note) && typeof x.note.k === 'string' ? (x.note as unknown as NotaPC) : ''
   const pc: PC = { os, brand, vram: texto(x.vram), ram: texto(x.ram), gpu: texto(x.gpu), lap: x.lap ? 1 : 0, note, src }
+  if (/^[0-9]{1,5}$/.test(texto(x.disco))) pc.disco = texto(x.disco)
   // nomes de placa salvos por versões antigas, em português
   if (/^(Chip Apple|Intel integrada|Radeon integrada)$/.test(pc.gpu)) pc.gpu = ''
   else if (/\s*\(notebook\)$/.test(pc.gpu)) {

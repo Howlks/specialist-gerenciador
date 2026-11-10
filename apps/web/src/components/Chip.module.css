@@ -5,3 +5,4 @@
 .n{font:600 11px/1.55 var(--mono);color:var(--muted);background:var(--panel);border-radius:999px;padding:0 6px;min-width:20px;text-align:center}
 .chip[aria-pressed="true"] .n{background:color-mix(in srgb,var(--bg) 20%,transparent);color:inherit}
 .lista{display:flex;flex-wrap:wrap;gap:5px}
+.chip:disabled{opacity:.45;cursor:default}

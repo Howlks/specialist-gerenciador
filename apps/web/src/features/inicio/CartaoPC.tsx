@@ -2,10 +2,8 @@
 // Cartão "Meu PC" do início: o computador e quantos programas rodam bem, no limite ou não rodam.
 import { useRouter } from 'next/navigation'
 import { ITENS, LIMITE_ESTRELAS } from '@/lib/catalogo'
-import { mudarEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Botao } from '@/components/Botao'
-import { limparFiltros } from '../explorar/filtros'
 import { useJanelas } from '../janelas/JanelasProvider'
 import { pcConhecido, pcLongo } from '../meu-pc/pc'
 import { usePC, useVeredito } from '../meu-pc/usePC'
@@ -26,8 +24,7 @@ export function CartaoPC() {
   }
   const sabe = pcConhecido(pc) && !conta.none
   const soOsQueRodam = () => {
-    mudarEstado((e) => ({ ...e, f: { ...limparFiltros(e.f), fits: true } }))
-    router.push('/explorar')
+    router.push('/explorar?cabe=1')
   }
   return (
     <CartaoRapido icone="chip" titulo={T.t('pc.myPC')}>

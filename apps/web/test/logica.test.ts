@@ -8,7 +8,8 @@ import { crc16, pixPayload } from '@/features/apoio/pix'
 import { acharPack } from '@/features/achar-pack/achar'
 import { normalizarRepo, urlEnviarPack, REPO_PADRAO } from '@/features/comunidade/enviar'
 import { lerComunidade } from '@/features/comunidade/dados'
-import { FILTROS_PADRAO, limparFiltros, novosEscondidos, passa } from '@/features/explorar/filtros'
+import { filtrar, filtroVazio } from '@specialist-agent/core/filtros'
+import { ENTRADAS_ITENS, doSalvo, paraSalvar } from '@/features/explorar/filtros'
 import { detectOS, parseGPU } from '@/features/meu-pc/gpu'
 import { pcConhecido, pcCurto, pcLongo } from '@/features/meu-pc/pc'
 import { veredito, vereditoPack } from '@/features/meu-pc/veredito'
@@ -111,26 +112,29 @@ describe('Meu PC e veredito', () => {
 })
 
 describe('Explorar, setup e segurança', () => {
-  it('filtros salvos só com o tipo certo, sem a busca', () => {
-    const f = limparFiltros({ q: 'x', env: ['ccpc', 3], stars: 99, sort: 'nada', fits: 'sim', novos: true })
-    expect(f).toMatchObject({ q: '', env: ['ccpc'], stars: 7, sort: 'stars', fits: false, novos: true })
-    expect(limparFiltros(null)).toEqual(FILTROS_PADRAO)
+  it('filtros salvos: o formato atual e o de antes, sem a busca', () => {
+    const antigo = doSalvo({ q: 'x', env: ['ccpc', 3], kind: ['mod'], stars: 2, sort: 'name', fits: true, novos: true, recent: true, perm: true })
+    expect(antigo).toMatchObject({ q: '', f: { env: ['ccpc'], tipo: ['mod'], licenca: ['MIT', 'Apache-2.0'] }, estrelasMin: 1000, ordem: 'nome', cabe: true, novos: true, dias: 90 })
+    expect(doSalvo(null)).toEqual(filtroVazio())
+    expect(doSalvo(paraSalvar({ ...antigo, q: 'busca' }))).toEqual(antigo)
   })
-  it('busca nos dois idiomas, sem acento', () => {
-    const m = itemPorId('superpowers')!
-    const ctx = { T: PT, naoRoda: () => false }
-    expect(passa(m, { ...FILTROS_PADRAO, q: 'metodo' }, ctx)).toBe(true)
-    expect(passa(m, { ...FILTROS_PADRAO, q: 'engineer' }, { ...ctx, T: EN })).toBe(true)
-    expect(passa(m, { ...FILTROS_PADRAO, q: 'xyzzy' }, ctx)).toBe(false)
+  it('busca nos dois idiomas, sem acento e com erro de digitação', () => {
+    const ctx = { agora: Date.now() }
+    const achou = (q: string) => filtrar(ENTRADAS_ITENS, { ...filtroVazio(), q, novos: true }, ctx).lista.some((e) => e.id === 'superpowers')
+    expect(achou('metodo')).toBe(true)
+    expect(achou('engineer')).toBe(true)
+    expect(achou('superpowrs')).toBe(true)
+    expect(achou('xyzzy')).toBe(false)
   })
   it('a conta de projetos novos escondidos segue a busca e os filtros', () => {
-    const ctx = { T: PT, naoRoda: () => false }
+    const ctx = { agora: Date.now(), limiteEstrelas: LIMITE_ESTRELAS }
     const novos = ITENS.filter((m) => m.gh.estrelas < LIMITE_ESTRELAS)
+    const escondidos = (mudanca: object) => filtrar(ENTRADAS_ITENS, { ...filtroVazio(), ...mudanca }, ctx).contagens.novos
     expect(novos.length).toBeGreaterThan(0)
-    expect(novosEscondidos(ITENS, FILTROS_PADRAO, ctx)).toBe(novos.length)
-    expect(novosEscondidos(ITENS, { ...FILTROS_PADRAO, q: 'zzzqqqxx' }, ctx)).toBe(0)
-    expect(novosEscondidos(ITENS, { ...FILTROS_PADRAO, kind: [novos[0]!.kind] }, ctx)).toBe(novos.filter((m) => m.kind === novos[0]!.kind).length)
-    expect(novosEscondidos(ITENS, { ...FILTROS_PADRAO, novos: true }, ctx)).toBe(0)
+    expect(escondidos({})).toBe(novos.length)
+    expect(escondidos({ q: 'zzzqqqxx' })).toBe(0)
+    expect(escondidos({ f: { tipo: [novos[0]!.kind] } })).toBe(novos.filter((m) => m.kind === novos[0]!.kind).length)
+    expect(escondidos({ novos: true })).toBe(0)
   })
   it('dependências entram antes e o que está instalado sai, a não ser que a pessoa peça', () => {
     const comDep = ITENS.find((m) => m.deps.length)!

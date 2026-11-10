@@ -6,3 +6,4 @@
 .importar label{font-weight:600}
 .importar form{display:flex;gap:8px}
 .importar input{font-family:var(--mono);flex:1}
+.coluna{display:flex;flex-direction:column;gap:12px;min-width:0}

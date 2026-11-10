@@ -37,6 +37,7 @@ export const pc = {
   "pc.fVram": ["Memória da placa", "Graphics memory (VRAM)"],
   "pc.fRam": ["Memória RAM", "RAM"],
   "pc.dunno": ["Não sei", "I don't know"],
+  "pc.fDisco": ["Espaço livre no disco", "Free disk space"],
   "pc.o.nvidia": ["NVIDIA (GeForce, RTX, GTX)", "NVIDIA (GeForce, RTX, GTX)"],
   "pc.o.amd": ["AMD (Radeon)", "AMD (Radeon)"],
   "pc.o.intel": ["Intel (Arc ou integrada)", "Intel (Arc or integrated)"],
