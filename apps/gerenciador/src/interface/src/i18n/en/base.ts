@@ -190,6 +190,7 @@ export const base = {
   'sug.missing': (n) => (n === 1 ? '1 item missing' : `${n} items missing`),
   'disc.sub': (n) => `${n} verified GitHub projects`,
   'disc.fits': 'Runs on my PC',
+  'disc.count': (n) => (n === 1 ? '1 project' : `${n} projects`),
   got: 'Installed',
   official: 'Official',
   new: 'New',

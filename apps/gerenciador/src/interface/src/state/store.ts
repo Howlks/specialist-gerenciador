@@ -1,4 +1,5 @@
 // Estado da janela num lugar só. Os componentes leem pedaços com useUi() e só redesenham quando o pedaço muda.
+import { deParams, filtroVazio, type Filtro } from '@specialist-agent/core/filtros'
 import type { Catalog, CatalogItem } from '../../../shared/catalog'
 import type {
   AccountState,
@@ -40,7 +41,8 @@ interface Toast {
 
 export interface Filters {
   installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string }
-  discover: { cat: string; kind: string; q: string; fits: boolean }
+  /** Descobrir: o mesmo filtro do site (grupos, faixas, busca e ordem), guardado no # da janela. */
+  discover: Filtro
   packs: { tema: string }
 }
 
@@ -108,11 +110,18 @@ export function createStore(initial: UiState): Store {
   }
 }
 
+/** #descobrir?tipo=skill&so=win abre o Descobrir com esse filtro (o link pode ser guardado e aberto de novo). */
+export const HASH_DESCOBRIR = '#descobrir'
+export function descobrirNoEndereco(hash = typeof location === 'undefined' ? '' : location.hash): Filtro | null {
+  if (!hash.startsWith(HASH_DESCOBRIR)) return null
+  return deParams(new URLSearchParams(hash.slice(HASH_DESCOBRIR.length).replace(/^[?]/, '')))
+}
+
 export const indexById = (c: Catalog) => Object.fromEntries(c.itens.map((m) => [m.id, m]))
 
 export function initialState(b: BootData): UiState {
   return {
-    view: 'installed',
+    view: descobrirNoEndereco() ? 'discover' : 'installed',
     demo: !!b.demo,
     version: b.version,
     os: b.os,
@@ -130,7 +139,7 @@ export function initialState(b: BootData): UiState {
     usage: b.usage,
     usageDays: 30,
     progress: {},
-    filters: { installed: { status: 'all', type: 'all', q: '' }, discover: { cat: 'all', kind: 'all', q: '', fits: false }, packs: { tema: 'all' } },
+    filters: { installed: { status: 'all', type: 'all', q: '' }, discover: descobrirNoEndereco() || filtroVazio(), packs: { tema: 'all' } },
     drawer: null,
     modal: null,
     openJobs: new Set(),

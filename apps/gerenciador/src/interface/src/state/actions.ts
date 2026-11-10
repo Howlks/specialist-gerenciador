@@ -172,7 +172,7 @@ export function createActions(store: Store, api: SaApi) {
       set({ hw: await api.hw(true) })
     },
     seeFits() {
-      set((s) => ({ view: 'discover', filters: { ...s.filters, discover: { ...s.filters.discover, fits: true } } }))
+      set((s) => ({ view: 'discover', drawer: null, filters: { ...s.filters, discover: { ...s.filters.discover, cabe: true } } }))
     },
     async pickBase() {
       const p = await api.pickFolder()

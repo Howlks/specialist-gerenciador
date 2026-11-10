@@ -10,13 +10,15 @@ interface ChipProps {
   pressed: boolean
   onClick: () => void
   count?: number
+  /** Sem resultado com este valor: apagado e sem clique (a não ser que já esteja marcado). */
+  disabled?: boolean
   children: ReactNode
 }
 
 /** Filtro que liga e desliga (aria-pressed). */
-export function Chip({ pressed, onClick, count, children }: ChipProps) {
+export function Chip({ pressed, onClick, count, disabled, children }: ChipProps) {
   return (
-    <button type="button" className={s.chip} aria-pressed={pressed} onClick={onClick}>
+    <button type="button" className={s.chip} aria-pressed={pressed} disabled={disabled && !pressed} onClick={onClick}>
       {children}
       {count !== undefined && <span className={s.n}>{count}</span>}
     </button>
