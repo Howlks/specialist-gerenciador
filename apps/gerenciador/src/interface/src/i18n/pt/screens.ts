@@ -59,6 +59,7 @@ export const screens = {
   'pc.cloudBtn': (n) => `Abrir ${n}`,
   'pc.os': 'Sistema',
   'pc.ram': 'Memória RAM',
+  'pc.disk': 'Livre no disco',
   'pc.gpu': 'Placa de vídeo',
   'pc.source': (s) => `lido por ${s}`,
   'pc.vram': 'Memória da placa',

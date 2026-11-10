@@ -1,4 +1,6 @@
 // Roda numa thread separada: detectar a placa de vídeo pode levar alguns segundos e não pode travar a janela.
+import { statfsSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { parentPort, workerData } from 'node:worker_threads'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
@@ -22,4 +24,12 @@ for (const id of PRE_ORDER) {
     prereqs[id] = null
   }
 }
-parentPort?.postMessage({ pc, prereqs } satisfies Hardware)
+// Espaço livre no disco da pasta do usuário, onde os itens são instalados (para o filtro "roda no meu PC").
+let discoLivre: number | null = null
+try {
+  const st = statfsSync(homedir())
+  discoLivre = Math.floor((Number(st.bavail) * Number(st.bsize)) / 2 ** 30)
+} catch {
+  discoLivre = null
+}
+parentPort?.postMessage({ pc, prereqs, discoLivre } satisfies Hardware)

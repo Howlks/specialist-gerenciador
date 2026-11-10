@@ -59,6 +59,7 @@ export function PcBody() {
         <Tile label={t('pc.ram')} value={h?.ram != null ? h.ram + ' GB' : '—'} />
         <Tile label={t('pc.gpu')} value={gpu} valueStyle={{ fontSize: 14 }} sub={h?.source ? t('pc.source', h.source) : ''} />
         <Tile label={t('pc.vram')} value={vram} sub={h?.approx ? t('pc.approx') : undefined} />
+        <Tile label={t('pc.disk')} value={hw.discoLivre != null ? hw.discoLivre + ' GB' : '—'} />
       </Tiles>
       <SectionHeader title={t('pc.runs')} sub={t('pc.runsSub', apps.length)} />
       <Tiles>

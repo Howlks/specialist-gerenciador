@@ -192,6 +192,8 @@ export interface PC extends CorePC {
 export interface Hardware {
   pc: PC | null
   prereqs: Record<string, boolean | null>
+  /** GB livres no disco da pasta do usuário (null = não deu para ler). */
+  discoLivre?: number | null
 }
 
 export interface UsageTotals {
