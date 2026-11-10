@@ -67,3 +67,15 @@ describe('títulos das páginas', () => {
     expect(pack.querySelector('h5')).toBeTruthy()
   })
 })
+
+describe('alvos de toque', () => {
+  // Links e botões soltos (fora de uma frase) com pelo menos 24 px de altura, conferido no CSS.
+  it('link, resumo que abre, título do cartão e menu das páginas legais', () => {
+    const css = (...p: string[]) => readFileSync(join(__dirname, '..', 'src', ...p), 'utf8')
+    const regra = (texto: string, seletor: string) => new RegExp(`(^|\n)${seletor.replace(/[.[\]]/g, '\$&')}\{[^}]*min-height:(2[4-9]|[3-9]\d)px`).test(texto)
+    expect(regra(css('app', 'globals.css'), '.link')).toBe(true)
+    expect(regra(css('app', 'globals.css'), 'summary')).toBe(true)
+    expect(regra(css('features', 'catalogo', 'CartaoItem.module.css'), '.nome')).toBe(true)
+    expect(regra(css('features', 'legal', 'LegalLayout.module.css'), '.nav a')).toBe(true)
+  })
+})

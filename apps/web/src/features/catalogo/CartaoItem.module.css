@@ -6,7 +6,7 @@
 .plug svg{width:15px;height:15px}
 .plug:hover{border-color:var(--copper)}
 .plug[aria-pressed="true"]{background:var(--copper);border-color:var(--copper);color:var(--on-copper)}
-.nome{border:0;background:none;padding:0;margin:0;text-align:left;font:700 17px/1.2 var(--body);cursor:pointer;color:var(--ink)}
+.nome{border:0;background:none;padding:0;margin:0;min-height:24px;text-align:left;font:700 17px/1.2 var(--body);cursor:pointer;color:var(--ink)}
 .nome:hover{color:var(--copper)}
 .repo{font:12px/1.4 var(--mono);color:var(--faint);overflow-wrap:anywhere}
 .fita{align-self:flex-start;background:var(--copper-soft);color:var(--ink);font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px}
