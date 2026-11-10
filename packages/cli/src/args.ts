@@ -6,7 +6,7 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'app' | 'agente' | 'catalogo' | 'combos' | 'instalar' | 'link' | 'voltar' | 'pc' | 'pro' | 'mcp' | 'ajuda' | 'versao'
+export type Command = 'app' | 'agente' | 'catalogo' | 'combos' | 'instalar' | 'link' | 'voltar' | 'pc' | 'pro' | 'mcp' | 'contexto' | 'biblioteca' | 'perfil' | 'ajuda' | 'versao'
 
 export const COMMANDS: Record<string, Command> = {
   app: 'app', gerenciador: 'app', manager: 'app', abrir: 'app', open: 'app',
@@ -19,6 +19,9 @@ export const COMMANDS: Record<string, Command> = {
   pc: 'pc', doctor: 'pc',
   pro: 'pro',
   mcp: 'mcp', conector: 'mcp',
+  contexto: 'contexto', context: 'contexto',
+  biblioteca: 'biblioteca', library: 'biblioteca',
+  perfil: 'perfil', perfis: 'perfil', profile: 'perfil',
   ajuda: 'ajuda', help: 'ajuda',
   versao: 'versao', 'versão': 'versao', version: 'versao',
 }
@@ -27,6 +30,7 @@ export type Flag =
   | 'todos' | 'atualizar' | 'sim' | 'simular' | 'ajuda' | 'versao'
   | 'fundo' | 'tudo' | 'semInicio' | 'semJanela' | 'semAtalho' | 'semProtocolo'
   | 'tipo' | 'categoria' | 'onde' | 'gpu' | 'vram' | 'ram' | 'sistema' | 'avancado'
+  | 'ia' | 'medir' | 'restaurar' | 'compacto' | 'projeto'
 
 const FLAGS: Record<Flag, string[]> = {
   todos: ['todos', 'all'],
@@ -49,8 +53,13 @@ const FLAGS: Record<Flag, string[]> = {
   ram: ['ram'],
   sistema: ['sistema', 'os'],
   avancado: ['avancado', 'avançado', 'advanced'],
+  ia: ['ia', 'ai'],
+  medir: ['medir', 'measure'],
+  restaurar: ['restaurar', 'restore'],
+  compacto: ['compacto', 'compact'],
+  projeto: ['projeto', 'project'],
 }
-const VALUE_FLAGS: Partial<Record<Flag, string>> = { tipo: 'app', categoria: 'voz', onde: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', sistema: 'win' }
+const VALUE_FLAGS: Partial<Record<Flag, string>> = { tipo: 'app', categoria: 'voz', onde: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', sistema: 'win', ia: 'claude' }
 const LOOKUP: Record<string, Flag> = Object.fromEntries(
   (Object.entries(FLAGS) as [Flag, string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])),
 )
@@ -67,7 +76,10 @@ const ALLOWED: Record<Command, Flag[]> = {
   voltar: [],
   pc: ['gpu', 'vram', 'ram'],
   pro: ['sim'],
-  mcp: [],
+  mcp: ['compacto'],
+  contexto: ['ia', 'medir', 'todos'],
+  biblioteca: ['ia', 'todos', 'simular', 'projeto'],
+  perfil: ['ia', 'simular', 'restaurar'],
   ajuda: [],
   versao: [],
 }
