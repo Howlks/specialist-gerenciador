@@ -56,7 +56,7 @@ export function useI18n() {
       locale: localeOf(lang),
       ...translator(lang),
       ...catalogText(catalog, lang),
-      rel: (iso: string | null | undefined) => rel(iso, lang),
+      rel: (iso: string | null | undefined, now?: number) => rel(iso, lang, now),
       relDay: (day: string | null | undefined) => relDay(day, lang),
       fmtNum: (n: unknown) => fmtNum(n, lang),
       fmtSize: (n: number) => fmtSize(n, lang),

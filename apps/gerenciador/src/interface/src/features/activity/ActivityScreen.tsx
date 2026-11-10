@@ -1,5 +1,6 @@
 import { Button } from '../../components/Button'
 import { Empty } from '../../components/Blocks'
+import { useNow } from '../../hooks/useNow'
 import { activeJobs, isActiveJob } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
@@ -30,6 +31,8 @@ export function ActivityBody() {
   const jobs = useUi((s) => s.jobs)
   const openJobs = useUi((s) => s.openJobs)
   const closedJobs = useUi((s) => s.closedJobs)
+  // "há 1 minuto" na Fila avança com a tela aberta.
+  const now = useNow()
   if (!jobs.length)
     return (
       <Empty title={t('act.empty')}>
@@ -41,7 +44,7 @@ export function ActivityBody() {
   return (
     <div>
       {jobs.map((j, i) => (
-        <JobCard key={j.id} job={j} open={isOpen(j.id, j.state, i === 0)} />
+        <JobCard key={j.id} job={j} open={isOpen(j.id, j.state, i === 0)} now={now} />
       ))}
     </div>
   )
