@@ -65,6 +65,8 @@ describe('núcleo', () => {
     eq(resolveChoice('xyz', cat.tipos, 'tipo'), null, 'valor desconhecido devolve null')
     ok(matchesSearch(byId.kokoro, ['voz'], cat), 'a busca "voz" acha o Kokoro')
     ok(!matchesSearch(byId.ollama, ['voz', 'piano'], cat), 'a busca exige todas as palavras')
+    ok(matchesSearch(byId.ollama, ['olama'], cat) && matchesSearch(byId.blender, ['blendr'], cat), 'a busca do terminal aceita erro de digitação')
+    ok(!matchesSearch(byId.ollama, ['zzqxj'], cat), 'palavra sem parecido não acha')
   })
 
   it('uso avançado', () => {

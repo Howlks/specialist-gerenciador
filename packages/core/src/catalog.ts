@@ -1,4 +1,5 @@
 // Catálogo: validação, campos padrão, índice e ajudantes de busca. Roda no navegador e no Node.
+import { criarPontuador } from './filtros.ts'
 import { norm } from './text.ts'
 import type { AdvancedFields, Ambiente, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, Pack } from './types.ts'
 
@@ -197,7 +198,9 @@ export const whereLong = (env: readonly string[], cat: Pick<Catalog, 'ambientes'
 export function matchesSearch(m: CatalogItem, words: readonly string[], cat: Pick<Catalog, 'tipos' | 'categorias'>): boolean {
   if (!words.length) return true
   const hay = norm([m.id, m.name, m.repo, m.sub, m.what, kindLabel(m, cat), ...m.cats.map((k) => cat.categorias[k] || k)].join(' '))
-  return words.every((w) => hay.includes(norm(w)))
+  if (words.every((w) => hay.includes(norm(w)))) return true
+  // Erro de digitação ("olama", "blendr"): a mesma regra da busca do site e do gerenciador.
+  return criarPontuador(words.join(' '))({ nome: [], tags: [], texto: hay.split(/[^a-z0-9+#]+/).filter(Boolean) }) > 0
 }
 
 const squash = (s: unknown) => norm(s).replace(/[\s_-]+/g, '')

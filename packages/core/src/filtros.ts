@@ -87,7 +87,7 @@ export interface Entrada {
   busca: CamposBusca
 }
 
-interface CamposBusca {
+export interface CamposBusca {
   nome: string[]
   tags: string[]
   texto: string[]
