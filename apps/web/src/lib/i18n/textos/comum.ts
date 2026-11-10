@@ -7,6 +7,8 @@ export const comum = {
   "nav.packs": ["Packs", "Packs"],
   "nav.setup": ["Meu setup", "My setup"],
   "nav.como": ["Como funciona", "How it works"],
+  "tit.selo": ["Selo para o README", "README badge"],
+  "tit.apoie": ["Apoie", "Support us"],
   "lang.changed": ["Idioma: português", "Language: English"],
   "ui.close": ["Fechar", "Close"],
   "ui.done": ["Pronto", "Done"],

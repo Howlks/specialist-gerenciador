@@ -18,6 +18,7 @@ import { Cabecalho } from './Cabecalho'
 import { EfeitosDeUrl } from './EfeitosDeUrl'
 import { Regua } from './Regua'
 import { Rodape } from './Rodape'
+import { TituloPagina } from './TituloPagina'
 
 interface Props {
   config: ConfigPublica
@@ -34,6 +35,7 @@ export function Moldura({ config, agoraInicial, children }: Props) {
             <ContaProvider>
               <GavetaProvider>
                 <EfeitosDeUrl />
+                <TituloPagina />
                 <AvisoTopo />
                 <Cabecalho />
                 <main className="gutter principal">

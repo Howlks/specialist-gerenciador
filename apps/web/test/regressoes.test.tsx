@@ -1,0 +1,34 @@
+// Defeitos já corrigidos: cada um tem um teste para não voltar.
+import { act, render } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { mudarEstado } from '@/lib/estado'
+import { TituloPagina, tituloDa } from '@/features/layout/TituloPagina'
+import { EN, PT, Provedores } from './apoio'
+
+const rota = vi.hoisted(() => ({ atual: '/explorar' }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => rota.atual,
+}))
+
+describe('título da aba', () => {
+  it('segue o idioma em todas as páginas', () => {
+    expect(tituloDa('/explorar', EN, 'Specialist Agent')).toBe('Explore · Specialist Agent')
+    expect(tituloDa('/setup/', EN, 'Specialist Agent')).toBe('My setup · Specialist Agent')
+    expect(tituloDa('/como-funciona', EN, 'SA')).toBe('How it works · SA')
+    expect(tituloDa('/selo', EN, 'SA')).toBe('README badge · SA')
+    expect(tituloDa('/apoie', EN, 'SA')).toBe('Support us · SA')
+    expect(tituloDa('/explorar', PT, 'SA')).toBe('Explorar · SA')
+    expect(tituloDa('/', EN, 'SA')).toBe('SA')
+  })
+
+  it('com ?lang=en a aba fica em inglês e volta quando o Next troca o <title>', async () => {
+    act(() => mudarEstado((e) => ({ ...e, lang: 'en' })))
+    document.title = 'Explorar · Specialist Agent'
+    render(<Provedores><TituloPagina /></Provedores>)
+    expect(document.title).toBe('Explore · Specialist Agent')
+    document.title = 'Explorar · Specialist Agent'
+    await act(() => new Promise((r) => setTimeout(r, 0)))
+    expect(document.title).toBe('Explore · Specialist Agent')
+  })
+})
