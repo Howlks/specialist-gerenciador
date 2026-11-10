@@ -1,7 +1,9 @@
 // Explorar: filtros combináveis na URL, contagem de cada valor, limpar tudo e busca com erro de digitação.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { ENTRADAS_ITENS } from '@/features/explorar/filtros'
+import { filtroVazio } from '@specialist-agent/core/filtros'
+import { mudarEstado } from '@/lib/estado'
+import { ENTRADAS_ITENS, paraSalvar } from '@/features/explorar/filtros'
 import { Explorar } from '@/features/explorar/Explorar'
 import { Packs } from '@/features/packs/Packs'
 import { Provedores } from './apoio'
@@ -42,6 +44,14 @@ describe('Explorar', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'playwrite' } })
     expect(screen.getAllByRole('button', { name: /Playwright MCP/ }).length).toBeGreaterThan(0)
     expect(location.search).toContain('q=playwrite')
+  })
+
+  it('o filtro salvo neste navegador volta e aparece também na URL (o link copiado mostra a tela)', () => {
+    act(() => mudarEstado((e) => ({ ...e, f: paraSalvar({ ...filtroVazio(), f: { so: ['linux'] }, cabe: true }) })))
+    render(<Provedores><Explorar /></Provedores>)
+    expect(within(grupo(/^Sistema$/)).getByRole('button', { name: /^Linux/, pressed: true })).toBeTruthy()
+    expect(location.search).toContain('so=linux')
+    expect(location.search).toContain('cabe=1')
   })
 
   it('cada grupo pedido aparece no painel', () => {

@@ -28,8 +28,11 @@ export function useFiltros({ salvar = true }: { salvar?: boolean } = {}): UsoFil
   const atual = useRef(f)
   useEffect(() => {
     const p = new URLSearchParams(location.search)
-    atual.current = temFiltroNaUrl(p) ? deParams(p) : salvar ? doSalvo(lerEstado().f) : filtroVazio()
+    const daUrl = temFiltroNaUrl(p)
+    atual.current = daUrl ? deParams(p) : salvar ? doSalvo(lerEstado().f) : filtroVazio()
     setF(atual.current)
+    // O filtro salvo também vai para a URL: o link copiado mostra o que está na tela.
+    if (!daUrl) gravarUrl(atual.current)
   }, [salvar])
   const mudar = useCallback(
     (novo: Filtro | ((f: Filtro) => Filtro)) => {
