@@ -35,7 +35,7 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
         <Tag>{lab('temas', p.tema)}</Tag>
         {isAdvanced(p) || mods.some((id) => isAdvanced(byId[id])) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
       </div>
-      <h3>{ptx(p, 'name')}</h3>
+      <h2>{ptx(p, 'name')}</h2>
       {p.pitch && <p className={s.pitch}>{ptx(p, 'pitch')}</p>}
       <p className={s.goal}>{ptx(p, 'goal')}</p>
       {mods.some((id) => securityLevel(byId[id]) === 'risco') && <VerdictTag as="p" kind="no" label={t('seg.packRisk')} />}

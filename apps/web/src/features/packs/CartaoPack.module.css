@@ -1,5 +1,5 @@
 .pack{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.pack h3{font-size:17px;line-height:1.25}
+.nome{font-size:17px;line-height:1.25;margin:0}
 .topo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:22px}
 .frase{font-size:14.5px;line-height:1.45;font-weight:600;color:var(--ink)}
 .objetivo{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

@@ -34,7 +34,7 @@ export function Empty({ title, visual, children }: { title?: ReactNode; visual?:
   return (
     <div className={s.empty}>
       {visual}
-      {title && <h3>{title}</h3>}
+      {title && <h2>{title}</h2>}
       {children}
     </div>
   )

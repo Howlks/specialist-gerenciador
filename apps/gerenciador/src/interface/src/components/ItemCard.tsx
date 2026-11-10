@@ -23,10 +23,10 @@ export function ItemCard({ id, title, text, foot, eyebrow, tags, meta, className
   return (
     <article className={cx(s.item, className)} tabIndex={0} onClick={() => openItem(id)} onKeyDown={onKey}>
       {eyebrow}
-      <h3>
+      <h2>
         {title}
         {tags}
-      </h3>
+      </h2>
       {meta && <div className={s.meta}>{meta}</div>}
       <p className={s.text}>{text}</p>
       <div className={s.foot}>{foot}</div>

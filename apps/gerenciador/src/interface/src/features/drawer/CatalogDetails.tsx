@@ -30,7 +30,7 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
   return (
     <>
       <div>
-        <h4>{t('d.about')}</h4>
+        <h3>{t('d.about')}</h3>
         <p>
           <b>{tx(m, 'sub')}.</b> {tx(m, 'what')}
         </p>
@@ -40,7 +40,7 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
       <Videos videos={videosParaMostrar(m.videos, lang)} />
       {list.length > 0 && (
         <div>
-          <h4>{t('d.powers')}</h4>
+          <h3>{t('d.powers')}</h3>
           <ul className={s.powers}>
             {list.map((p) => (
               <li key={p}>{p}</li>
@@ -61,14 +61,14 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
       <SecuritySection item={m} />
       {v && v.k !== 'addon' && (
         <div>
-          <h4>{t('d.pc')}</h4>
+          <h3>{t('d.pc')}</h3>
           <VerdictTag kind={v.k} label={v.t} />
         </div>
       )}
       {v?.k === 'no' && <CloudOffer />}
       {run && (
         <div>
-          <h4>{t('d.howto')}</h4>
+          <h3>{t('d.howto')}</h3>
           <p className={s.run}>{run.replace(/\{TORCH\}/g, brand === 'nvidia' && os !== 'mac' ? 'cuda' : 'cpu')}</p>
         </div>
       )}
@@ -79,7 +79,7 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
       )}
       {packs.length > 0 && (
         <div>
-          <h4>{t('d.packs')}</h4>
+          <h3>{t('d.packs')}</h3>
           <Minis items={packs.map((p) => ({ key: p.id, label: ptx(p, 'name') }))} onPick={() => a.nav('packs')} />
         </div>
       )}

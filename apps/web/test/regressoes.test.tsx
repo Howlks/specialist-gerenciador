@@ -5,6 +5,7 @@ import { act, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { mudarEstado } from '@/lib/estado'
 import { TituloPagina, tituloDa } from '@/features/layout/TituloPagina'
+import { Packs } from '@/features/packs/Packs'
 import { EN, PT, Provedores } from './apoio'
 
 const rota = vi.hoisted(() => ({ atual: '/explorar' }))
@@ -48,5 +49,21 @@ describe('botões PT e EN', () => {
       expect(largura).toBeGreaterThanOrEqual(24)
       if (!Number.isNaN(px(r, 'min-height'))) expect(px(r, 'min-height')).toBeGreaterThanOrEqual(24)
     }
+  })
+})
+
+describe('títulos das páginas', () => {
+  /** Títulos na ordem da página: cada um desce no máximo um nível e irmãos não viram filhos. */
+  const niveis = (raiz: ParentNode) => Array.from(raiz.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((h) => Number(h.tagName[1]))
+  const saltos = (ns: number[]) => ns.filter((n, i) => n > (i ? ns[i - 1]! : 0) + 1)
+  it('Packs: tema (h3) > pack (h4) > prévia e vídeos (h5), sem pular nível', () => {
+    const { container } = render(<Provedores><Packs /></Provedores>)
+    const ns = niveis(container)
+    expect(ns[0]).toBe(1)
+    expect(saltos(ns)).toEqual([])
+    const pack = container.querySelector('article[id^="pack-"]')!
+    expect(pack.querySelector('h4')).toBeTruthy()
+    expect(pack.querySelector('h3')).toBeNull()
+    expect(pack.querySelector('h5')).toBeTruthy()
   })
 })

@@ -1,5 +1,5 @@
 .secao { display: grid; gap: 8px; min-width: 0 }
-.secao h4, .vazia h4 { margin: 0 }
+.secao h3, .vazia h3 { margin: 0 }
 .vazia { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; color: var(--muted); font-size: 13px; display: grid; gap: 4px }
 .vazia p { margin: 0 }
 .nota { margin: 0; color: var(--muted); font-size: 12.5px }

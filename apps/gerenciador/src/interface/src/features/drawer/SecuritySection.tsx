@@ -36,7 +36,7 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
   const note = sg.revisado && ((en && sg.revisado.notaEn) || sg.revisado.nota)
   return (
     <div>
-      <h4>{t('seg.title')}</h4>
+      <h3>{t('seg.title')}</h3>
       <div className={cx(s.seg, TONE_CLASS[SECURITY_TONE[n]])}>
         <div className={s.segTop}>
           <SecurityBadge item={m} />

@@ -27,7 +27,7 @@ function PorTema() {
               {T.temaL(id)}
               <span>{lista.length}</span>
             </h3>
-            <GradeItens>{lista.map((p) => <CartaoPack key={p.id} pack={p} />)}</GradeItens>
+            <GradeItens>{lista.map((p) => <CartaoPack key={p.id} pack={p} nivel={4} />)}</GradeItens>
           </div>
         )
       })}

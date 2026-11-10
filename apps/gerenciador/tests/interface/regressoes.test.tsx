@@ -1,7 +1,8 @@
 /** @vitest-environment jsdom */
 // Defeitos já corrigidos na janela: cada um tem um teste para não voltar.
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { ActivityBody } from '../../src/interface/src/features/activity/ActivityScreen'
 import { AppProvider } from '../../src/interface/src/state/context'
@@ -32,5 +33,41 @@ describe('Fila', () => {
     })
     expect(screen.queryByText('há 10 segundos')).toBeNull()
     expect(screen.getByText('há 3 minutos')).toBeTruthy()
+  })
+})
+
+/** Níveis dos títulos na ordem da página, sem pular (h1, depois h2, depois h3...). */
+function saltos(raiz: ParentNode = document, base = 0): string[] {
+  const hs = Array.from(raiz.querySelectorAll('h1, h2, h3, h4, h5, h6'))
+  const out: string[] = []
+  hs.forEach((h, i) => {
+    const nivel = Number(h.tagName[1])
+    const antes = i ? Number(hs[i - 1]!.tagName[1]) : base
+    if (nivel > antes + 1) out.push(`${hs[i - 1]?.tagName || 'início'} -> ${h.tagName} ${h.textContent}`)
+  })
+  return out
+}
+
+describe('títulos', () => {
+  test('nenhuma tela, gaveta ou janela pula nível de título', async () => {
+    const api = createDemoApi()
+    const boot = await api.boot()
+    const store = createStore({ ...initialState(boot), lang: 'pt' })
+    render(
+      <AppProvider store={store} api={api}>
+        <App />
+      </AppProvider>,
+    )
+    const menu = within(screen.getByRole('navigation'))
+    for (const nome of [/Instalados/, /Na web/, /Descobrir/, /Packs/, /Uso/, /Fila/, /Meu PC/, /Ajustes/]) {
+      fireEvent.click(menu.getByRole('button', { name: nome }))
+      await screen.findByRole('heading', { level: 1 })
+      expect(saltos(), String(nome)).toEqual([])
+    }
+    fireEvent.click(menu.getByRole('button', { name: /Descobrir/ }))
+    fireEvent.click(within(screen.getAllByRole('article')[0]!).getByRole('heading', { level: 2 }))
+    const gaveta = await screen.findByRole('dialog')
+    // A gaveta é uma janela: começa no h2, logo abaixo do h1 da tela.
+    expect(saltos(gaveta, 1)).toEqual([])
   })
 })
