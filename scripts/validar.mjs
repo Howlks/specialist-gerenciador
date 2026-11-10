@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ACESSOS, ALVOS, USOS } from "../packages/core/src/filtros.ts";
 
 const TIPOS_INSTALACAO = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -128,6 +129,23 @@ export function validarVideos(videos, onde) {
   return erros;
 }
 
+// Campos dos filtros, quando o catálogo sabe mais do que dá para deduzir: usos e IAs a mais, acesso (conta, chave
+// de API ou programa pago), se funciona sem internet e o espaço livre em disco que pede (GB, com os modelos).
+export function validarFiltros(item, onde) {
+  const erros = [];
+  const doConjunto = (campo, valores) => {
+    const v = item[campo];
+    if (v === undefined) return;
+    if (!Array.isArray(v) || !v.length || new Set(v).size !== v.length || !v.every((x) => valores.includes(x))) erros.push(`${onde}: "${campo}" precisa ser uma lista sem repetição com: ${valores.join(", ")}`);
+  };
+  doConjunto("usos", USOS);
+  doConjunto("alvos", ALVOS);
+  if (item.acesso !== undefined && !ACESSOS.includes(item.acesso)) erros.push(`${onde}: "acesso" é um destes: ${ACESSOS.join(", ")}`);
+  if (item.offline !== undefined && ![0, 1, true, false].includes(item.offline)) erros.push(`${onde}: "offline" é 1 (funciona sem internet) ou 0 (precisa de internet)`);
+  if (item.disco !== undefined && !(typeof item.disco === "number" && item.disco > 0 && item.disco <= 2000)) erros.push(`${onde}: "disco" é o espaço livre que ele pede, em GB (de 0,1 a 2000)`);
+  return erros;
+}
+
 export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPublico }) {
   const erros = [];
   const ids = new Set();
@@ -157,7 +175,7 @@ export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPubli
     if (!verifica) erros.push(`${onde}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!verifica(item.i)) erros.push(`${onde}: instalação "${item.i.t}" incompleta`);
     if (estatisticas && !estatisticas.repos[item.repo]) erros.push(`${onde}: sem estatísticas para ${item.repo}`);
-    erros.push(...validarAvancado(item, onde));
+    erros.push(...validarAvancado(item, onde), ...validarFiltros(item, onde));
   }
   for (const item of catalogo.itens) {
     for (const d of item.deps || []) if (!ids.has(d)) erros.push(`item ${item.id}: depende de "${d}", que não existe`);

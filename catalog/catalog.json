@@ -1428,6 +1428,7 @@
     "mac": "https://www.dyad.sh/#download"
    },
    "run": "Abra o Dyad pelo menu de aplicativos.",
+   "acesso": "chave",
    "en": {
     "sub": "Replaces Lovable, v0 and Bolt",
     "what": "Builds apps from a description of what you want, running on your PC, with your own AI key and no credit limits.",
@@ -2501,6 +2502,7 @@
     }
    ],
    "note": "Pede driver NVIDIA recente (570 ou mais).",
+   "disco": 9,
    "en": {
     "sub": "Replaces Rask and HeyGen Translate",
     "what": "An all-in-one dubbing studio: downloads from YouTube, separates voice and music, transcribes, translates and dubs with a cloned voice.",
@@ -2610,6 +2612,7 @@
    },
    "run": "Na pasta: uv run open-dubbing --input_file video.mp4 --target_language=por --hugging_face_token=SEU_TOKEN",
    "note": "Precisa de um token grátis do Hugging Face.",
+   "acesso": "chave",
    "en": {
     "sub": "Dubbing from the command line",
     "what": "Dubs a video from one language into another and detects whether the voice is male or female.",
@@ -2842,6 +2845,8 @@
     "msg": "Siga o guia; ele usa o Docker Desktop e baixa as imagens do avatar."
    },
    "run": "Siga o README (roda pelo Docker).",
+   "disco": 100,
+   "offline": 1,
    "en": {
     "sub": "Replaces HeyGen (formerly HeyGem)",
     "what": "Clones your face and creates an avatar that speaks the text or audio you give it. Heavy: needs 32 GB of RAM and 100 GB of free space.",
@@ -3407,6 +3412,7 @@
      "verificado": "2026-11-09"
     }
    ],
+   "disco": 40,
    "en": {
     "sub": "Replaces Midjourney",
     "what": "The closest thing to Midjourney: one text box and you're done. It's in maintenance mode and only gets fixes.",
@@ -6993,6 +6999,7 @@
    },
    "run": "Peça o componente descrevendo o visual que quer.",
    "note": "Precisa de uma chave da 21st.dev, configurada como API_KEY_21ST.",
+   "acesso": "chave",
    "en": {
     "sub": "Beautiful custom components",
     "what": "Generates modern UI components from a description, based on the 21st.dev library.",
@@ -7114,6 +7121,10 @@
      "verificado": "2026-11-09"
     }
    ],
+   "usos": [
+    "dados"
+   ],
+   "acesso": "conta",
    "en": {
     "sub": "Official, from Supabase",
     "what": "Connects Claude to your Supabase: creates tables, runs SQL, manages the database and reads the project logs.",
@@ -11582,6 +11593,7 @@
    },
    "run": "Peça ao Claude Code: crie um jogo novo na Unity. Ele instala o Unity CLI e o Editor quando precisar.",
    "note": "Precisa de uma conta Unity. A licença é a Unity Companion License, feita para projetos na Unity.",
+   "acesso": "conta",
    "en": {
     "sub": "Official from Unity: build games with Claude",
     "what": "Unity's official plugin, with 30+ skills to set up the project, build UI, physics, multiplayer, in-app purchases and ads. It uses the Unity CLI to drive the editor.",
@@ -11902,6 +11914,7 @@
    },
    "run": "Com o Studio aberto, peça ao Claude Code o que quer no jogo.",
    "note": "O Roblox Studio é grátis, mas de código fechado. O link do GitHub é da documentação oficial, que explica o conector.",
+   "acesso": "conta",
    "en": {
     "sub": "Official from Roblox, with a built-in Claude connector",
     "what": "Roblox's free app for making games. It ships with an MCP connector: Claude Code reads your game, writes Luau scripts, generates 3D models and playtests in Play mode.",
@@ -12872,6 +12885,8 @@
    },
    "run": "Peça ao Claude Code uma trilha ou um efeito, como passos na grama, já em OGG para o jogo.",
    "note": "O modelo usa a Stability AI Community License: uso comercial liberado para quem fatura menos de US$ 1 milhão por ano.",
+   "acesso": "conta",
+   "disco": 6,
    "en": {
     "sub": "AI music and sound effects on your PC",
     "what": "Claude Code generates background music and sound effects with Stable Audio 3, running on your PC. It makes seamless loops, sets loudness and exports OGG or WAV for your game.",
@@ -13633,6 +13648,10 @@
    },
    "run": "Peça ao Claude Code: analise este arquivo no IDA. Para ele usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
    "note": "Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "usos": [
+    "seguranca"
+   ],
+   "acesso": "pago",
    "en": {
     "sub": "Official from Hex-Rays: Claude inside IDA",
     "what": "The official connector for IDA, the professional decompiler. Claude opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.",
@@ -14042,6 +14061,9 @@
    },
    "run": "Abra o x96dbg.exe e carregue o programa.",
    "note": "Rode programas desconhecidos só numa máquina virtual. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "usos": [
+    "seguranca"
+   ],
    "en": {
     "sub": "Free debugger for Windows programs",
     "what": "Runs a Windows program step by step, showing memory and registers, to study how it works and analyze malware. Free and open source.",
@@ -14148,6 +14170,9 @@
    "avancado": 1,
    "risco": "Dá ao Claude o controle de um depurador que lê e muda a memória de programas. Rode programas desconhecidos só numa máquina virtual, e só software seu ou com permissão.",
    "rede": "Por padrão, o servidor do plugin escuta em toda a rede (0.0.0.0): outro computador da sua rede poderia controlar o depurador. Antes de usar, abra Plugins > x64dbg-MCP Server > Configure MCP Server..., troque o endereço para 127.0.0.1 e não compartilhe o token.",
+   "usos": [
+    "seguranca"
+   ],
    "en": {
     "sub": "Claude debugs programs in x64dbg",
     "what": "A plugin that lets Claude Code drive x64dbg: it sets breakpoints, steps through code, reads memory and registers and explains what the program does as it runs.",
@@ -14248,6 +14273,9 @@
      "radare2"
     ]
    },
+   "usos": [
+    "seguranca"
+   ],
    "en": {
     "sub": "Reverse engineering toolkit for the terminal",
     "what": "Free terminal tool to open, disassemble, debug and edit binaries of any kind, from desktop programs to firmware. It is the foundation of Radare2 MCP.",
@@ -14997,6 +15025,9 @@
    "note": "Precisa do Frida rodando no aparelho. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "avancado": 1,
    "risco": "Testa como passar por cima das proteções de apps, como o certificate pinning, e pede o Frida num aparelho com root. Use só em apps seus ou com autorização por escrito, num aparelho de teste, nunca no seu celular do dia a dia.",
+   "usos": [
+    "seguranca"
+   ],
    "en": {
     "sub": "Security testing for mobile apps",
     "what": "A Frida-based kit to assess the security of running Android and iPhone apps: it explores the app's files and memory and tests protections like certificate pinning.",

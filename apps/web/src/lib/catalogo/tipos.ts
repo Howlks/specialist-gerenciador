@@ -57,6 +57,10 @@ interface Github {
   push: string | null
   criado: string | null
   arquivado: boolean
+  /** Linguagem principal do repositório. */
+  linguagem?: string | null
+  /** Tamanho do repositório no GitHub, em KB. */
+  tamanho?: number | null
 }
 
 export interface CheckSeg {
@@ -119,6 +123,13 @@ export interface Item {
   os: Record<SistemaOperacional, number>
   gh: Github
   seg?: Seg
+  /** Campos dos filtros que o catálogo informa além do que dá para deduzir. */
+  usos?: string[]
+  alvos?: string[]
+  acesso?: string
+  offline?: number | boolean
+  /** Espaço livre em disco que ele pede, em GB (com os modelos). */
+  disco?: number
 }
 
 export interface Pack {
