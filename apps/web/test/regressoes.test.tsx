@@ -1,4 +1,6 @@
 // Defeitos já corrigidos: cada um tem um teste para não voltar.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { act, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { mudarEstado } from '@/lib/estado'
@@ -30,5 +32,21 @@ describe('título da aba', () => {
     document.title = 'Explorar · Specialist Agent'
     await act(() => new Promise((r) => setTimeout(r, 0)))
     expect(document.title).toBe('Explore · Specialist Agent')
+  })
+})
+
+describe('botões PT e EN', () => {
+  // O jsdom não calcula o layout: o teste lê o CSS e confere o tamanho mínimo em todas as larguras de tela.
+  it('têm pelo menos 24 × 24 px', () => {
+    const css = readFileSync(join(__dirname, '..', 'src', 'features', 'layout', 'SeletorIdioma.module.css'), 'utf8')
+    const regras = [...css.matchAll(/\.idioma button\{([^}]*)\}/g)].map((m) => m[1]!)
+    expect(regras.length).toBeGreaterThan(1)
+    const px = (regra: string, prop: string) => Number(new RegExp(`(?:^|;)${prop}:([0-9]+)px`).exec(regra)?.[1] ?? NaN)
+    expect(px(regras[0]!, 'min-height')).toBeGreaterThanOrEqual(24)
+    for (const r of regras) {
+      const largura = Number.isNaN(px(r, 'min-width')) ? px(regras[0]!, 'min-width') : px(r, 'min-width')
+      expect(largura).toBeGreaterThanOrEqual(24)
+      if (!Number.isNaN(px(r, 'min-height'))) expect(px(r, 'min-height')).toBeGreaterThanOrEqual(24)
+    }
   })
 })
