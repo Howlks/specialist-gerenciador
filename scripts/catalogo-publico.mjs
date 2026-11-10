@@ -35,6 +35,8 @@ export function montarCatalogoPublico({ catalogo, estatisticas, config, seguranc
         push: s.push ?? null,
         criado: s.criado ?? null,
         arquivado: !!s.arquivado,
+        linguagem: s.linguagem ?? null,
+        tamanho: s.tamanho ?? null,
       },
       seg: seloDe(item, s, { seguranca, revisao, estatisticas, limite }),
     };

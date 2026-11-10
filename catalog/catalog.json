@@ -245,7 +245,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2025-11-20",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 18637
    },
    "seg": {
     "nivel": "ok",
@@ -374,7 +376,9 @@
     "licenca": null,
     "push": "2026-11-06",
     "criado": "2025-09-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 5502
    },
    "seg": {
     "nivel": "ok",
@@ -498,7 +502,9 @@
     "licenca": "MIT",
     "push": "2026-11-07",
     "criado": "2025-11-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 8625
    },
    "seg": {
     "nivel": "ok",
@@ -599,7 +605,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-03-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Markdown",
+    "tamanho": 230
    },
    "seg": {
     "nivel": "ok",
@@ -707,7 +715,9 @@
     "licenca": "MIT",
     "push": "2026-11-02",
     "criado": "2026-10-27",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 6159
    },
    "seg": {
     "nivel": "ok",
@@ -810,7 +820,9 @@
     "licenca": null,
     "push": "2026-11-09",
     "criado": "2026-01-19",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 634
    },
    "seg": {
     "nivel": "ok",
@@ -921,7 +933,9 @@
     "licenca": "MIT",
     "push": "2026-11-08",
     "criado": "2026-09-29",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 14821
    },
    "seg": {
     "nivel": "ok",
@@ -1026,7 +1040,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-02-15",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 98978
    },
    "seg": {
     "nivel": "ok",
@@ -1133,7 +1149,9 @@
     "licenca": "MIT",
     "push": "2026-06-02",
     "criado": "2026-06-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 110
    },
    "seg": {
     "nivel": "atencao",
@@ -1236,7 +1254,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2025-07-24",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 5072
    },
    "seg": {
     "nivel": "ok",
@@ -1338,7 +1358,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2025-07-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 303529
    },
    "seg": {
     "nivel": "ok",
@@ -1430,7 +1452,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-09",
     "criado": "2025-04-11",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 63161
    },
    "seg": {
     "nivel": "ok",
@@ -1526,7 +1550,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2026-04-28",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 3656240
    },
    "seg": {
     "nivel": "ok",
@@ -1636,7 +1662,9 @@
     "licenca": "AGPL-3.0",
     "push": "2026-11-09",
     "criado": "2026-04-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 204988
    },
    "seg": {
     "nivel": "ok",
@@ -1740,7 +1768,9 @@
     "licenca": "MIT",
     "push": "2026-10-07",
     "criado": "2026-01-25",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 102546
    },
    "seg": {
     "nivel": "ok",
@@ -1841,7 +1871,9 @@
     "licenca": "MIT",
     "push": "2026-11-04",
     "criado": "2025-04-23",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 1557
    },
    "seg": {
     "nivel": "ok",
@@ -1942,7 +1974,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2024-01-14",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 14891
    },
    "seg": {
     "nivel": "ok",
@@ -2046,7 +2080,9 @@
     "licenca": "Apache-2.0",
     "push": "2025-08-06",
     "criado": "2025-01-10",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 29122
    },
    "seg": {
     "nivel": "atencao",
@@ -2152,7 +2188,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2025-09-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 4267
    },
    "seg": {
     "nivel": "ok",
@@ -2254,7 +2292,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-02",
     "criado": "2026-03-31",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 1152
    },
    "seg": {
     "nivel": "ok",
@@ -2368,7 +2408,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-03-09",
     "criado": "2019-05-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 369730
    },
    "seg": {
     "nivel": "ok",
@@ -2485,7 +2527,9 @@
     "licenca": "GPL-3.0",
     "push": "2026-07-13",
     "criado": "2024-07-29",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 86340
    },
    "seg": {
     "nivel": "ok",
@@ -2590,7 +2634,9 @@
     "licenca": "Apache-2.0",
     "push": "2025-07-08",
     "criado": "2024-09-14",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 15211
    },
    "seg": {
     "nivel": "atencao",
@@ -2705,7 +2751,9 @@
     "licenca": "MIT",
     "push": "2026-10-20",
     "criado": "2026-01-05",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 20182
    },
    "seg": {
     "nivel": "atencao",
@@ -2813,7 +2861,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-04-21",
     "criado": "2024-12-24",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C",
+    "tamanho": 98909
    },
    "seg": {
     "nivel": "ok",
@@ -2916,7 +2966,9 @@
     "licenca": "NOASSERTION",
     "push": "2025-09-26",
     "criado": "2024-03-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 26377
    },
    "seg": {
     "nivel": "atencao",
@@ -3025,7 +3077,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-09-21",
     "criado": "2025-07-28",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 8346
    },
    "seg": {
     "nivel": "ok",
@@ -3131,7 +3185,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-05",
     "criado": "2026-01-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 2934
    },
    "seg": {
     "nivel": "ok",
@@ -3255,7 +3311,9 @@
     "licenca": "GPL-3.0",
     "push": "2026-11-09",
     "criado": "2023-01-17",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 107473
    },
    "seg": {
     "nivel": "ok",
@@ -3375,7 +3433,9 @@
     "licenca": "GPL-3.0",
     "push": "2025-12-01",
     "criado": "2023-08-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 34158
    },
    "seg": {
     "nivel": "ok",
@@ -3481,7 +3541,9 @@
     "licenca": "MIT",
     "push": "2026-11-08",
     "criado": "2025-09-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 14289
    },
    "seg": {
     "nivel": "ok",
@@ -3583,7 +3645,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-01",
     "criado": "2025-01-23",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 33179
    },
    "seg": {
     "nivel": "ok",
@@ -3681,7 +3745,9 @@
     "licenca": "MIT",
     "push": "2026-09-28",
     "criado": "2026-06-14",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 444
    },
    "seg": {
     "nivel": "ok",
@@ -3779,7 +3845,9 @@
     "licenca": null,
     "push": "2026-03-04",
     "criado": "2026-03-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": null,
+    "tamanho": 331
    },
    "seg": {
     "nivel": "atencao",
@@ -3889,7 +3957,9 @@
     "licenca": "MIT",
     "push": "2026-10-12",
     "criado": "2026-10-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 245
    },
    "seg": {
     "nivel": "atencao",
@@ -4000,7 +4070,9 @@
     "licenca": "MIT",
     "push": "2026-11-01",
     "criado": "2026-10-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 8694
    },
    "seg": {
     "nivel": "atencao",
@@ -4110,7 +4182,9 @@
     "licenca": null,
     "push": "2026-11-09",
     "criado": "2025-02-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 34245
    },
    "seg": {
     "nivel": "ok",
@@ -4221,7 +4295,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-10-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 18184
    },
    "seg": {
     "nivel": "atencao",
@@ -4332,7 +4408,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-09-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 8004
    },
    "seg": {
     "nivel": "atencao",
@@ -4449,7 +4527,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-06",
     "criado": "2026-09-25",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 688
    },
    "seg": {
     "nivel": "ok",
@@ -4556,7 +4636,9 @@
     "licenca": "MIT",
     "push": "2026-10-03",
     "criado": "2026-01-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 305
    },
    "seg": {
     "nivel": "ok",
@@ -4664,7 +4746,9 @@
     "licenca": "MIT",
     "push": "2026-11-08",
     "criado": "2026-07-06",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 24254
    },
    "seg": {
     "nivel": "ok",
@@ -4799,7 +4883,9 @@
     "licenca": null,
     "push": "2026-11-09",
     "criado": "2025-02-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 34245
    },
    "seg": {
     "nivel": "ok",
@@ -4922,7 +5008,9 @@
     "licenca": "MIT",
     "push": "2026-11-03",
     "criado": "2025-10-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 8099
    },
    "seg": {
     "nivel": "ok",
@@ -5047,7 +5135,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2025-08-31",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 801908
    },
    "seg": {
     "nivel": "atencao",
@@ -5201,7 +5291,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2025-08-21",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 22318
    },
    "seg": {
     "nivel": "ok",
@@ -5325,7 +5417,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2025-03-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 48521
    },
    "seg": {
     "nivel": "ok",
@@ -5446,7 +5540,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2025-09-11",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 21953
    },
    "seg": {
     "nivel": "ok",
@@ -5564,7 +5660,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2025-03-21",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 2005
    },
    "seg": {
     "nivel": "ok",
@@ -5664,7 +5762,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-01-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 3917
    },
    "seg": {
     "nivel": "ok",
@@ -5760,7 +5860,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2025-08-08",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 15639
    },
    "seg": {
     "nivel": "ok",
@@ -5865,7 +5967,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-09",
     "criado": "2025-05-29",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 19705
    },
    "seg": {
     "nivel": "ok",
@@ -5980,7 +6084,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-08",
     "criado": "2025-04-13",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 55344
    },
    "seg": {
     "nivel": "ok",
@@ -6078,7 +6184,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-01-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 161197
    },
    "seg": {
     "nivel": "ok",
@@ -6183,7 +6291,9 @@
     "licenca": "MIT",
     "push": "2026-10-10",
     "criado": "2025-02-25",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 46809
    },
    "seg": {
     "nivel": "ok",
@@ -6282,7 +6392,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-04-28",
     "criado": "2025-03-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 29288
    },
    "seg": {
     "nivel": "ok",
@@ -6386,7 +6498,9 @@
     "licenca": "MIT",
     "push": "2026-09-27",
     "criado": "2025-06-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 4156
    },
    "seg": {
     "nivel": "ok",
@@ -6483,7 +6597,9 @@
     "licenca": "AGPL-3.0",
     "push": "2026-11-09",
     "criado": "2025-06-25",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 21960
    },
    "seg": {
     "nivel": "ok",
@@ -6585,7 +6701,9 @@
     "licenca": "AGPL-3.0",
     "push": "2026-08-20",
     "criado": "2025-03-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Go",
+    "tamanho": 3441
    },
    "seg": {
     "nivel": "ok",
@@ -6696,7 +6814,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-01-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 86455
    },
    "seg": {
     "nivel": "ok",
@@ -6793,7 +6913,9 @@
     "licenca": "MIT",
     "push": "2026-11-02",
     "criado": "2025-07-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 937
    },
    "seg": {
     "nivel": "ok",
@@ -6895,7 +7017,9 @@
     "licenca": "ISC",
     "push": "2026-09-09",
     "criado": "2025-02-19",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 1548
    },
    "seg": {
     "nivel": "ok",
@@ -7014,7 +7138,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2024-12-20",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 4432
    },
    "seg": {
     "nivel": "ok",
@@ -7114,7 +7240,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2025-06-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 666172
    },
    "seg": {
     "nivel": "ok",
@@ -7216,7 +7344,9 @@
     "licenca": "MIT",
     "push": "2026-11-06",
     "criado": "2026-01-14",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 2307
    },
    "seg": {
     "nivel": "ok",
@@ -7312,7 +7442,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-02-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 5612
    },
    "seg": {
     "nivel": "ok",
@@ -7415,7 +7547,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-09-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 41431
    },
    "seg": {
     "nivel": "ok",
@@ -7520,7 +7654,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2026-06-24",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 4384
    },
    "seg": {
     "nivel": "ok",
@@ -7620,7 +7756,9 @@
     "licenca": "MIT",
     "push": "2026-11-03",
     "criado": "2026-02-08",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 4703
    },
    "seg": {
     "nivel": "ok",
@@ -7718,7 +7856,9 @@
     "licenca": "AGPL-3.0",
     "push": "2026-11-09",
     "criado": "2026-03-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 628375
    },
    "seg": {
     "nivel": "ok",
@@ -7825,7 +7965,9 @@
     "licenca": "MIT",
     "push": "2026-11-05",
     "criado": "2026-01-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 4733
    },
    "seg": {
     "nivel": "ok",
@@ -7920,7 +8062,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-03-17",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 115489
    },
    "seg": {
     "nivel": "atencao",
@@ -8025,7 +8169,9 @@
     "licenca": "MIT",
     "push": "2026-11-05",
     "criado": "2023-07-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 18901
    },
    "seg": {
     "nivel": "ok",
@@ -8155,7 +8301,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2023-06-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Go",
+    "tamanho": 97169
    },
    "seg": {
     "nivel": "ok",
@@ -8274,7 +8422,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-09",
     "criado": "2023-10-06",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Svelte",
+    "tamanho": 550466
    },
    "seg": {
     "nivel": "ok",
@@ -8386,7 +8536,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2023-06-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 96426
    },
    "seg": {
     "nivel": "ok",
@@ -8510,7 +8662,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2023-03-10",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C++",
+    "tamanho": 491931
    },
    "seg": {
     "nivel": "ok",
@@ -8635,7 +8789,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-09",
     "criado": "2019-06-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 797344
    },
    "seg": {
     "nivel": "ok",
@@ -8753,7 +8909,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-09",
     "criado": "2023-04-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 703818
    },
    "seg": {
     "nivel": "ok",
@@ -8865,7 +9023,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2024-03-13",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 651002
    },
    "seg": {
     "nivel": "ok",
@@ -8985,7 +9145,9 @@
     "licenca": "Unlicense",
     "push": "2026-11-04",
     "criado": "2020-10-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 65029
    },
    "seg": {
     "nivel": "ok",
@@ -9105,7 +9267,9 @@
     "licenca": "MIT",
     "push": "2026-08-31",
     "criado": "2022-09-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 12797
    },
    "seg": {
     "nivel": "ok",
@@ -9212,7 +9376,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2022-09-24",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 50088
    },
    "seg": {
     "nivel": "ok",
@@ -9307,7 +9473,9 @@
     "licenca": "MIT",
     "push": "2026-11-06",
     "criado": "2020-08-10",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 89581
    },
    "seg": {
     "nivel": "ok",
@@ -9435,7 +9603,9 @@
     "licenca": "AGPL-3.0",
     "push": "2026-10-05",
     "criado": "2022-07-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 568363
    },
    "seg": {
     "nivel": "ok",
@@ -9541,7 +9711,9 @@
     "licenca": "AGPL-3.0",
     "push": "2026-10-21",
     "criado": "2023-06-13",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C#",
+    "tamanho": 148026
    },
    "seg": {
     "nivel": "ok",
@@ -9639,7 +9811,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2022-08-17",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 454920
    },
    "seg": {
     "nivel": "ok",
@@ -9742,7 +9916,9 @@
     "licenca": "Apache-2.0",
     "push": "2025-10-16",
     "criado": "2025-04-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 76
    },
    "seg": {
     "nivel": "atencao",
@@ -9849,7 +10025,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-10-19",
     "criado": "2026-03-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 174711
    },
    "seg": {
     "nivel": "ok",
@@ -9961,7 +10139,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-06-01",
     "criado": "2024-07-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 39665
    },
    "seg": {
     "nivel": "ok",
@@ -10081,7 +10261,9 @@
     "licenca": "MIT",
     "push": "2026-11-07",
     "criado": "2024-03-11",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 541362
    },
    "seg": {
     "nivel": "ok",
@@ -10183,7 +10365,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-09-30",
     "criado": "2024-08-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 16284
    },
    "seg": {
     "nivel": "ok",
@@ -10283,7 +10467,9 @@
     "licenca": "GPL-3.0",
     "push": "2026-11-09",
     "criado": "2023-10-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 499714
    },
    "seg": {
     "nivel": "ok",
@@ -10385,7 +10571,9 @@
     "licenca": "MIT",
     "push": "2026-10-06",
     "criado": "2020-07-20",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 560939
    },
    "seg": {
     "nivel": "ok",
@@ -10487,7 +10675,9 @@
     "licenca": "MIT",
     "push": "2026-11-04",
     "criado": "2023-08-07",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 53180
    },
    "seg": {
     "nivel": "ok",
@@ -10589,7 +10779,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-02",
     "criado": "2023-10-10",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 33162
    },
    "seg": {
     "nivel": "ok",
@@ -10693,7 +10885,9 @@
     "licenca": "MIT",
     "push": "2026-11-03",
     "criado": "2024-10-08",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 2429
    },
    "seg": {
     "nivel": "ok",
@@ -10798,7 +10992,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2025-11-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 898719
    },
    "seg": {
     "nivel": "ok",
@@ -10902,7 +11098,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2026-04-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Go",
+    "tamanho": 21750
    },
    "seg": {
     "nivel": "ok",
@@ -11004,7 +11202,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2025-08-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 114862
    },
    "seg": {
     "nivel": "ok",
@@ -11103,7 +11303,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2026-04-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 35258
    },
    "seg": {
     "nivel": "ok",
@@ -11201,7 +11403,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-01-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 62777
    },
    "seg": {
     "nivel": "ok",
@@ -11300,7 +11504,9 @@
     "licenca": "MIT",
     "push": "2026-11-01",
     "criado": "2026-02-15",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 1943
    },
    "seg": {
     "nivel": "ok",
@@ -11400,7 +11606,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-06",
     "criado": "2026-08-06",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C#",
+    "tamanho": 1841
    },
    "seg": {
     "nivel": "ok",
@@ -11500,7 +11708,9 @@
     "licenca": "MIT",
     "push": "2026-10-27",
     "criado": "2026-06-08",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 75
    },
    "seg": {
     "nivel": "ok",
@@ -11608,7 +11818,9 @@
     "licenca": "MIT",
     "push": "2026-11-06",
     "criado": "2025-11-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 4649
    },
    "seg": {
     "nivel": "ok",
@@ -11710,7 +11922,9 @@
     "licenca": "CC-BY-4.0",
     "push": "2026-11-07",
     "criado": "2023-08-28",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 34419
    },
    "seg": {
     "nivel": "ok",
@@ -11805,7 +12019,9 @@
     "licenca": "MPL-2.0",
     "push": "2026-10-31",
     "criado": "2017-11-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 4946
    },
    "seg": {
     "nivel": "ok",
@@ -11908,7 +12124,9 @@
     "licenca": "MIT",
     "push": "2026-10-30",
     "criado": "2025-03-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C#",
+    "tamanho": 46029
    },
    "seg": {
     "nivel": "ok",
@@ -12022,7 +12240,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2014-01-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C++",
+    "tamanho": 1931870
    },
    "seg": {
     "nivel": "ok",
@@ -12123,7 +12343,9 @@
     "licenca": "MIT",
     "push": "2026-04-16",
     "criado": "2025-02-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 109
    },
    "seg": {
     "nivel": "ok",
@@ -12224,7 +12446,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-04-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "GDScript",
+    "tamanho": 36696
    },
    "seg": {
     "nivel": "ok",
@@ -12321,7 +12545,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-09",
     "criado": "2019-10-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C++",
+    "tamanho": 1448427
    },
    "seg": {
     "nivel": "ok",
@@ -12448,7 +12674,9 @@
     "licenca": "MIT",
     "push": "2026-11-04",
     "criado": "2025-03-07",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 2106
    },
    "seg": {
     "nivel": "ok",
@@ -12552,7 +12780,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-08",
     "criado": "2026-03-17",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 25574
    },
    "seg": {
     "nivel": "ok",
@@ -12663,7 +12893,9 @@
     "licenca": "MIT",
     "push": "2026-10-24",
     "criado": "2026-10-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 15103
    },
    "seg": {
     "nivel": "ok",
@@ -12765,7 +12997,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-09-08",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 67081
    },
    "seg": {
     "nivel": "ok",
@@ -12880,7 +13114,9 @@
     "licenca": "MIT",
     "push": "2026-08-21",
     "criado": "2013-04-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 479407
    },
    "seg": {
     "nivel": "ok",
@@ -12980,7 +13216,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-05",
     "criado": "2026-07-15",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 36361
    },
    "seg": {
     "nivel": "ok",
@@ -13081,7 +13319,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-07",
     "criado": "2025-03-28",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 4436
    },
    "seg": {
     "nivel": "ok",
@@ -13208,7 +13448,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2019-03-01",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Java",
+    "tamanho": 417982
    },
    "seg": {
     "nivel": "ok",
@@ -13310,7 +13552,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-10-10",
     "criado": "2025-03-23",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Java",
+    "tamanho": 414
    },
    "seg": {
     "nivel": "ok",
@@ -13413,7 +13657,9 @@
     "licenca": "MIT",
     "push": "2026-10-28",
     "criado": "2026-08-27",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 409
    },
    "seg": {
     "nivel": "ok",
@@ -13523,7 +13769,9 @@
     "licenca": "GPL-2.0",
     "push": "2026-10-09",
     "criado": "2020-11-10",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C++",
+    "tamanho": 53325
    },
    "seg": {
     "nivel": "ok",
@@ -13619,7 +13867,9 @@
     "licenca": "MIT",
     "push": "2026-11-08",
     "criado": "2014-06-01",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 32653
    },
    "seg": {
     "nivel": "ok",
@@ -13716,7 +13966,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-06",
     "criado": "2020-06-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 33426
    },
    "seg": {
     "nivel": "ok",
@@ -13811,7 +14063,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-09",
     "criado": "2015-04-11",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C++",
+    "tamanho": 65391
    },
    "seg": {
     "nivel": "ok",
@@ -13915,7 +14169,9 @@
     "licenca": "MIT",
     "push": "2026-11-03",
     "criado": "2026-08-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Zig",
+    "tamanho": 1735
    },
    "seg": {
     "nivel": "ok",
@@ -14017,7 +14273,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-09",
     "criado": "2012-07-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C",
+    "tamanho": 214326
    },
    "seg": {
     "nivel": "ok",
@@ -14120,7 +14378,9 @@
     "licenca": "MIT",
     "push": "2026-10-15",
     "criado": "2025-03-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C",
+    "tamanho": 848
    },
    "seg": {
     "nivel": "ok",
@@ -14241,7 +14501,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-08",
     "criado": "2013-03-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Java",
+    "tamanho": 26440
    },
    "seg": {
     "nivel": "ok",
@@ -14344,7 +14606,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-10-19",
     "criado": "2025-04-07",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Java",
+    "tamanho": 29037
    },
    "seg": {
     "nivel": "ok",
@@ -14449,7 +14713,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-10-12",
     "criado": "2026-02-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 1570
    },
    "seg": {
     "nivel": "ok",
@@ -14554,7 +14820,9 @@
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2012-03-19",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Java",
+    "tamanho": 361568
    },
    "seg": {
     "nivel": "ok",
@@ -14653,7 +14921,9 @@
     "licenca": "NOASSERTION",
     "push": "2026-11-07",
     "criado": "2013-04-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Meson",
+    "tamanho": 21173
    },
    "seg": {
     "nivel": "ok",
@@ -14752,7 +15022,9 @@
     "licenca": "GPL-3.0",
     "push": "2026-10-27",
     "criado": "2017-06-29",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 11065
    },
    "seg": {
     "nivel": "ok",
@@ -14872,7 +15144,9 @@
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2010-02-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 69497
    },
    "seg": {
     "nivel": "ok",
@@ -14973,7 +15247,9 @@
     "licenca": null,
     "push": "2026-11-09",
     "criado": "2022-05-11",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "HTML",
+    "tamanho": 8984
    },
    "seg": {
     "nivel": "atencao",
@@ -15088,7 +15364,9 @@
     "licenca": "MIT",
     "push": "2026-11-08",
     "criado": "2025-12-23",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 24601
    },
    "seg": {
     "nivel": "ok",
@@ -15187,7 +15465,9 @@
     "licenca": "GPL-3.0",
     "push": "2026-11-05",
     "criado": "2026-11-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Kotlin",
+    "tamanho": 38112
    },
    "seg": {
     "nivel": "ok",
@@ -15289,7 +15569,9 @@
     "licenca": "GPL-3.0",
     "push": "2026-11-05",
     "criado": "2026-11-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Kotlin",
+    "tamanho": 38112
    },
    "seg": {
     "nivel": "ok",
@@ -15389,7 +15671,9 @@
     "licenca": "MIT",
     "push": "2026-08-11",
     "criado": "2013-11-15",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 53121
    },
    "seg": {
     "nivel": "ok",
@@ -15493,7 +15777,9 @@
     "licenca": "GPL-3.0",
     "push": "2026-11-02",
     "criado": "2026-02-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 1114
    },
    "seg": {
     "nivel": "ok",
@@ -15596,7 +15882,9 @@
     "licenca": "MIT",
     "push": "2026-11-06",
     "criado": "2026-02-01",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 2648
    },
    "seg": {
     "nivel": "ok",
