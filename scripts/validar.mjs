@@ -16,6 +16,16 @@ const TIPOS_INSTALACAO = {
 };
 const OBRIGATORIOS = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "lvl", "i", "run"];
 
+// Id de item ou pack: o mesmo formato que os códigos de setup aceitam, e nunca com o começo de um código
+// (SA-, PAC- ou PLUG-, em qualquer caixa), senão o id digitado ou colado vira um código de setup.
+const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+const PREFIXO_DE_CODIGO = /^(sa|pac|plug)-/i;
+export function validarId(id, onde) {
+  if (typeof id !== "string" || !ID.test(id)) return [`${onde}: id "${id}" precisa ter só letras minúsculas, números, ponto, hífen ou sublinhado (até 64)`];
+  if (PREFIXO_DE_CODIGO.test(id)) return [`${onde}: id "${id}" não pode começar com sa-, pac- ou plug- (é o começo de um código de setup)`];
+  return [];
+}
+
 // Uso avançado: item ou pack com "avancado": 1 mostra o aviso de risco ("risco", e "rede" quando ele abre uma porta
 // na rede) no site, no gerenciador e no terminal antes de instalar. Os dois textos vêm em português e em inglês.
 const texto = (x) => typeof x === "string" && x.trim().length >= 20 && x.length <= 500;
@@ -129,6 +139,7 @@ export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPubli
   for (const item of catalogo.itens) {
     const onde = `item ${item.id || "(sem id)"}`;
     for (const campo of OBRIGATORIOS) if (item[campo] === undefined || item[campo] === "") erros.push(`${onde}: falta "${campo}"`);
+    if (item.id !== undefined) erros.push(...validarId(item.id, onde));
     if (ids.has(item.id)) erros.push(`${onde}: id repetido`);
     ids.add(item.id);
     if (!/^[\w.-]+\/[\w.-]+$/.test(item.repo || "")) erros.push(`${onde}: repo inválido "${item.repo}"`);
@@ -154,6 +165,7 @@ export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPubli
   }
   const pacotes = new Set();
   for (const p of catalogo.pacotes) {
+    erros.push(...validarId(p.id, `pack ${p.id}`));
     if (pacotes.has(p.id)) erros.push(`pack ${p.id}: id repetido`);
     pacotes.add(p.id);
     if (!p.name || !p.goal || !Array.isArray(p.mods) || !p.mods.length) erros.push(`pack ${p.id}: incompleto`);

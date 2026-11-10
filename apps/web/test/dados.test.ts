@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { gerarDados, versaoNoNpm } from '../../../scripts/dados.mjs'
+import { validarCatalogo } from '../../../scripts/validar.mjs'
+import { isSetupCode } from '@specialist-agent/core/codes'
 import { checarConfigCursos, idDoYouTube, montarCursosPublicos, validarCursos } from '../../../scripts/cursos.mjs'
 import { montarFeedApp } from '../../../scripts/feed-app.mjs'
 import { giscusLigado, montarConfigPublica, temApoio } from '@/lib/config'
@@ -115,5 +117,24 @@ describe('comentários (giscus)', () => {
     expect(giscusLigado(montarConfigPublica({ comunidade: { giscus: g } }))).toBe(true)
     expect(giscusLigado(montarConfigPublica({ comunidade: { giscus: { ...g, categoriaId: '' } } }))).toBe(false)
     expect(montarConfigPublica({ comunidade: { giscus: { ...g, repo: 'x; y' } } }).comunidade.giscus.repo).toBe('')
+  })
+})
+
+describe('ids do catálogo', () => {
+  const catalogo = ler('data/catalogo.json')
+  const comId = (id: string) => ({ ...catalogo, itens: catalogo.itens.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, id })) })
+  const erros = (id: string) => validarCatalogo({ catalogo: comId(id), estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}:`) && /id "/.test(e))
+  it('recusa id que começa como um código de setup (sa-, pac-, plug-), em qualquer caixa', () => {
+    for (const id of ['sa-tools', 'pac-video', 'plug-x', 'SA-tools', 'Plug-x']) {
+      expect(erros(id).length, id).toBeGreaterThan(0)
+    }
+    expect(isSetupCode('sa-tools')).toBe(true)
+  })
+  it('aceita id comum e recusa formato que o código de setup não lê', () => {
+    expect(erros('samba-tools')).toEqual([])
+    expect(erros('pacman')).toEqual([])
+    expect(erros('Com Espaço').length).toBeGreaterThan(0)
+    const pack = { ...catalogo, pacotes: [{ ...catalogo.pacotes[0], id: 'sa-pack' }, ...catalogo.pacotes.slice(1)] }
+    expect(validarCatalogo({ catalogo: pack, estatisticas: null }).join()).toMatch(/pack sa-pack: id "sa-pack" não pode começar/)
   })
 })
