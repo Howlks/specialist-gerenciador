@@ -1,5 +1,5 @@
 Contact: mailto:hvcotta@gmail.com
-Expires: 2027-11-12T00:00:00.000Z
+Expires: 2027-11-13T00:00:00.000Z
 Preferred-Languages: pt, en
 Canonical: https://specialistagent.com.br/.well-known/security.txt
 Policy: https://specialistagent.com.br/seguranca
