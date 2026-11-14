@@ -25,8 +25,11 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('site exportado', () => {
     for (const p of paginas) expect(existsSync(join(OUT, p.slice(0, -5), 'index.html'))).toBe(true)
   })
   it('os dados de navegação de cada página também têm o nome com pontos que o navegador pede (sem 404 no console)', () => {
-    const segmentos = todos(OUT).filter((f) => /[\\/]__next\.[^\\/]+[\\/]/.test(f) && !/[\\/]_next[\\/]/.test(f))
-    expect(segmentos.length).toBeGreaterThan(5)
+    // No Linux o Next já grava o nome com pontos; no Windows ele grava em pastas e o pos-build faz a cópia.
+    const dados = todos(OUT).filter((f) => !/[\\/]_next[\\/]/.test(f))
+    const planos = dados.filter((f) => /[\\/]__next\.[^\\/]+\.txt$/.test(f))
+    expect(planos.length).toBeGreaterThan(5)
+    const segmentos = dados.filter((f) => /[\\/]__next\.[^\\/]+[\\/]/.test(f))
     for (const f of segmentos) {
       const rel = f.slice(OUT.length + 1).split(/[\\/]/)
       const i = rel.findIndex((p) => p.startsWith('__next.'))
