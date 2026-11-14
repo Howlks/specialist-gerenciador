@@ -45,7 +45,7 @@ specialist-agent/
 | `@specialist-agent/core` | `catalog` (validação, índice, busca), `codes` (códigos SA-), `resolve` (alvos e dependências), `hardware` (placa de vídeo e veredito "roda no seu PC"), `prereqs`, `plan` (passos de instalação por sistema), `types`. Em `node/`: detecção de hardware, checagem de programas e leitura do catálogo no disco. | navegador e Node; `node/*` só Node |
 | `@specialist-agent/sync` | `perfil` (formato, validação e junção), `drive` (ler, gravar, sincronizar), `web` (login no navegador), `node` (login no agente com PKCE), `google` (escopos e erros) | navegador e Node |
 | `@specialist-agent/gerenciador` (privado) | `src/agente` (servidor local, segurança, escaneamento, fila, atualização, conta), `src/interface` (telas e PWA), `src/shared` (contrato da API) | agente: Node 20+; janela: navegador |
-| `specialist-agent` (cli) | comandos `abrir`, `agente`, `catalogo`, `combos`, `instalar`, `pc`, `pro`, `mcp`; instalação do agente com atalhos e início automático em cada sistema | Node 20+ |
+| `specialist-agent` (cli) | comandos `abrir`, `agente`, `catalogo`, `combos`, `instalar`, `link`, `voltar`, `pc`, `pro`, `mcp`, `contexto`, `biblioteca`, `perfil`; instalação do agente com atalhos e início automático em cada sistema | Node 20+ |
 | `@specialist-agent/brand` | `tokens.css`, `fonts/`, `logos/` | site e gerenciador |
 
 ## Convenções
@@ -54,7 +54,8 @@ specialist-agent/
 - Componentes React pequenos, organizados por funcionalidade, com CSS Modules e os tokens da marca.
 - Tudo em português e inglês. Funcionalidade sem configuração fica escondida; nada de "em breve". A exceção é a página Apoie (`/apoie`): Pix e GitHub Sponsors ainda não ligados aparecem como "em breve", sem link, e o Pro e os cursos só aparecem ali, como "em breve".
 - Testes com Vitest (`npm test` na raiz roda tudo). `npm run typecheck` confere os tipos de todos os pacotes.
-- Commits no padrão `tipo(escopo): mensagem`, em português.
+- Commits no padrão `tipo(escopo): mensagem`, em inglês.
+- O comportamento de cada feature está numa spec em [specs/](specs/README.md). Mudou o comportamento, muda a spec.
 
 ## Comandos
 
@@ -75,4 +76,5 @@ Os comandos do site e do gerenciador estão em [PUBLICAR.md](PUBLICAR.md) e [APP
 |---|---|---|
 | Site | GitHub Pages (branch `gh-pages`) no domínio | Publicar o site |
 | Gerenciador e terminal | o mesmo `.tgz` na Release do GitHub e no npm, depois de instalar de verdade no Windows, no Mac e no Linux; o agente se atualiza sozinho pelo `/app.json` do site | Lançar versão (e Testar a instalação) |
-| Catálogo e segurança | toda segunda | Atualizar catálogo |
+| Catálogo | toda segunda | Atualizar catálogo |
+| Segurança do catálogo | todo dia, e em cada pull request que mexe no catálogo | Segurança do catálogo |
