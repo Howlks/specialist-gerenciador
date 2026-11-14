@@ -31,7 +31,6 @@ on:
 
 permissions:
   contents: write
-  id-token: write
 
 concurrency:
   group: lancar-versao
@@ -46,10 +45,10 @@ jobs:
       versao: ${{ steps.v.outputs.versao }}
       tag: ${{ steps.v.outputs.tag }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
       - id: v
@@ -61,8 +60,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
@@ -80,10 +79,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
@@ -126,7 +125,7 @@ jobs:
           git tag "${{ needs.versao.outputs.tag }}"
           git push origin "HEAD:${GITHUB_REF_NAME}" "${{ needs.versao.outputs.tag }}"
           ls -la release && cat release/SHA256SUMS.txt
-      - uses: softprops/action-gh-release@v3
+      - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ needs.versao.outputs.tag }}
           name: Specialist Agent ${{ needs.versao.outputs.versao }}
@@ -143,10 +142,13 @@ jobs:
     if: ${{ always() && vars.SA_NPM == 'ligado' && (inputs.npm || needs.lancar.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
     env:
       TAG: ${{ inputs.npm || needs.versao.outputs.tag }}
     steps:
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org

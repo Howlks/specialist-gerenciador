@@ -1,0 +1,67 @@
+name: Segurança do catálogo
+
+# Confere todo dia cada skill, plugin, mod e conector do catálogo: o código que mudou é lido de novo e os pacotes que
+# eles rodam por npx ou uvx são conferidos no registro e no banco de falhas (OSV). O resultado vai para data/seguranca.json.
+# Num pull request que mexe no catálogo ou nas regras, a verificação roda sem gravar e recusa item marcado como risco.
+# Desligada até o dono ligar: a agenda só roda com a variável do repositório SA_AUTOMACAO=ligada. Veja docs/specs/operacao.
+on:
+  schedule:
+    - cron: "37 7 * * *"
+  pull_request:
+    paths:
+      - "data/catalogo.json"
+      - "data/seguranca-revisao.json"
+      - "scripts/seguranca*.mjs"
+      - "scripts/catalogo-publico.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalogo
+  cancel-in-progress: false
+
+jobs:
+  conferir:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Testar as regras
+        run: node --test tests/test-seguranca.mjs
+      - name: Verificar o catálogo e recusar item em risco
+        run: node scripts/seguranca.mjs --falhar-em-risco
+
+  varrer:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.SA_AUTOMACAO == 'ligada')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Verificar a segurança das skills, plugins, mods e conectores
+        run: node scripts/seguranca.mjs
+      - name: Gerar o catálogo
+        run: node scripts/build.mjs
+      - name: Salvar se algo mudou
+        run: |
+          if git diff --quiet; then
+            echo "Nada mudou hoje."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seguranca.json catalog
+          git commit -m "chore(catalogo): atualiza a verificação de segurança"
+          git push
