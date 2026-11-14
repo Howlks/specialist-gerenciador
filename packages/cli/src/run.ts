@@ -4,12 +4,15 @@ import type { Catalog } from '@specialist-agent/core/types'
 import { COMMANDS, UsageError, checkFlags, parseArgs, type Command, type Flags } from './args.ts'
 import { cmdAbrir } from './commands/abrir.ts'
 import { cmdAgente } from './commands/agente.ts'
+import { cmdBiblioteca } from './commands/biblioteca.ts'
 import { cmdCatalogo } from './commands/catalogo.ts'
 import { cmdCombos } from './commands/combos.ts'
+import { cmdContexto } from './commands/contexto.ts'
 import { cmdInstalar } from './commands/instalar.ts'
 import { cmdLink } from './commands/link.ts'
 import { cmdVoltar } from './commands/voltar.ts'
 import { cmdPC } from './commands/pc.ts'
+import { cmdPerfil } from './commands/perfil.ts'
 import { runPro } from './commands/pro.ts'
 import { loadCliCatalog, readVersion } from './context.ts'
 import { printHelp } from './help.ts'
@@ -73,7 +76,14 @@ async function executar(command: Command, rest: string[], flags: Flags, version:
     case 'pro':
       return runPro(rest[0], rest.slice(1), flags)
     case 'mcp':
-      return runMcp(version)
+      return runMcp(version, { compacto: !!flags.compacto })
+    case 'contexto':
+      if (rest.length) throw new UsageError(`O comando contexto não recebe "${rest[0]}". Use --ia, --medir e --todos.`)
+      return cmdContexto(rest, flags)
+    case 'biblioteca':
+      return cmdBiblioteca(rest, flags)
+    case 'perfil':
+      return cmdPerfil(rest, flags)
     default:
       return 1
   }
