@@ -251,7 +251,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -288,12 +288,27 @@
     ],
     "achados": [
      {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": "plugins/claude-code-setup/skills/claude-automation-recommender/references/skills-reference.md"
+     },
+     {
       "id": "hooks",
       "nivel": "info",
       "arquivo": "plugins/claude-security/hooks/hooks.json"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:firebase-tools@15.36.0"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:@playwright/mcp@0.0.85"
      }
     ],
-    "commit": "0412be76f50a"
+    "commit": "b5b01ac4f889"
    }
   },
   {
@@ -382,7 +397,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -423,7 +438,7 @@
       "nivel": "info"
      }
     ],
-    "commit": "2c5958ecac7c"
+    "commit": "1780c5e5a552"
    }
   },
   {
@@ -508,7 +523,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -543,8 +558,19 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "4f2dbb67e649"
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:@playwright/mcp@0.0.85"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:chrome-devtools-mcp@1.13.0"
+     }
+    ],
+    "commit": "d643997c82e9"
    }
   },
   {
@@ -611,7 +637,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -646,8 +672,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "715c1807e08c"
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
+     }
+    ],
+    "commit": "0f2e23b32bb1"
    }
   },
   {
@@ -721,7 +753,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -756,8 +788,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "70be3f40f9c2"
+    "achados": [
+     {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": "skills/floorplan/SKILL.md"
+     }
+    ],
+    "commit": "5e3eaac96397"
    }
   },
   {
@@ -826,7 +864,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -865,9 +903,14 @@
      {
       "id": "sem-licenca",
       "nivel": "info"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
      }
     ],
-    "commit": "1af7e69a2a61"
+    "commit": "7e541aa4d736"
    }
   },
   {
@@ -939,7 +982,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -974,7 +1017,13 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:playwright@1.65.1"
+     }
+    ],
     "commit": "6f80380b9185"
    }
   },
@@ -1046,7 +1095,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -1082,6 +1131,11 @@
      }
     ],
     "achados": [
+     {
+      "id": "baixa-e-executa",
+      "nivel": "info",
+      "arquivo": "plugin/skills/local-llm-free/SKILL.md"
+     },
      {
       "id": "hooks",
       "nivel": "info",
@@ -1155,7 +1209,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -1260,7 +1314,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -3757,7 +3811,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -3792,7 +3846,13 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
+     }
+    ],
     "commit": "8286774b22a2"
    }
   },
@@ -3857,7 +3917,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -3969,7 +4029,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4082,7 +4142,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4194,7 +4254,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4235,12 +4295,17 @@
       "nivel": "info"
      },
      {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": ".claude/commands/commit-push-pr.md"
+     },
+     {
       "id": "hooks",
       "nivel": "info",
       "arquivo": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "a4fcccc70a89"
+    "commit": "993543784801"
    }
   },
   {
@@ -4307,7 +4372,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4353,7 +4418,7 @@
       "arquivo": "hooks/hooks.json"
      }
     ],
-    "commit": "a3d36b1a56c0"
+    "commit": "3ce5b1c44ac9"
    }
   },
   {
@@ -4420,7 +4485,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4466,7 +4531,7 @@
       "arquivo": "hooks/hooks.json"
      }
     ],
-    "commit": "b05ec14e8d32"
+    "commit": "771b3d8e13d1"
    }
   },
   {
@@ -4539,7 +4604,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4648,7 +4713,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4684,6 +4749,11 @@
      }
     ],
     "achados": [
+     {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": "commands/reflect-skills.md"
+     },
      {
       "id": "hooks",
       "nivel": "info",
@@ -4758,7 +4828,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4809,7 +4879,7 @@
       "arquivo": "claude-code-plugin/hooks/hooks.json"
      }
     ],
-    "commit": "a8c78463ac46"
+    "commit": "e459febc2b74"
    }
   },
   {
@@ -5020,7 +5090,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5147,7 +5217,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5189,14 +5259,14 @@
       "arquivo": "docker/claude-mem/run.sh"
      },
      {
-      "id": "telemetria",
-      "nivel": "info",
-      "arquivo": "services/viewer-host/src/usage.ts"
+      "id": "baixa-e-executa",
+      "nivel": "atencao",
+      "arquivo": "openclaw/SKILL.md"
      },
      {
       "id": "telemetria",
       "nivel": "info",
-      "arquivo": "src/services/telemetry/common.ts"
+      "arquivo": "services/viewer-host/src/usage.ts"
      },
      {
       "id": "hooks",
@@ -5204,7 +5274,7 @@
       "arquivo": "claude-mem-cursor/hooks/hooks.json"
      }
     ],
-    "commit": "a453b9940b0a",
+    "commit": "0c488b54e761",
     "revisado": {
      "nivel": "atencao",
      "nota": "No modo Docker, o script lê o login do Claude Code guardado no chaveiro do Mac para usar dentro do contêiner. O uso normal, como plugin, não faz isso.",
@@ -5429,7 +5499,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5465,7 +5535,7 @@
      }
     ],
     "achados": [],
-    "commit": "6e68ffcbad0e"
+    "commit": "4087030ad2dc"
    }
   },
   {
@@ -5552,7 +5622,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5588,7 +5658,7 @@
      }
     ],
     "achados": [],
-    "commit": "2df633ac870f"
+    "commit": "8ba2ac945eba"
    }
   },
   {
@@ -5672,7 +5742,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5707,8 +5777,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "4e0794dd0a01"
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:@playwright/mcp@0.0.85"
+     }
+    ],
+    "commit": "78eca85361ef"
    }
   },
   {
@@ -5774,7 +5850,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5809,8 +5885,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "e043520cdf96"
+    "achados": [
+     {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": "skills/hud/SKILL.md"
+     }
+    ],
+    "commit": "9d2b6fa4df43"
    }
   },
   {
@@ -6096,7 +6178,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -6132,7 +6214,7 @@
      }
     ],
     "achados": [],
-    "commit": "a867e1604b36"
+    "commit": "e435a22574fe"
    }
   },
   {
@@ -6196,7 +6278,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -6238,7 +6320,7 @@
       "arquivo": "hooks/hooks.json"
      }
     ],
-    "commit": "73e0d61c88d3"
+    "commit": "dec7e4188c0e"
    }
   },
   {
@@ -6404,7 +6486,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -6439,7 +6521,13 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "baixa-e-executa",
+      "nivel": "info",
+      "arquivo": "packages/claude-code-plugin/commands/install-taskmaster.md"
+     }
+    ],
     "commit": "c0c98d367c55"
    }
   },
@@ -6925,7 +7013,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -7030,7 +7118,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -7155,7 +7243,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -7191,7 +7279,7 @@
      }
     ],
     "achados": [],
-    "commit": "8a08e48de4af"
+    "commit": "9092ab905550"
    }
   },
   {
@@ -7257,7 +7345,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -7297,9 +7385,19 @@
       "id": "hooks",
       "nivel": "info",
       "arquivo": ".claude-plugin/hooks/hooks.json"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:claude-flow@3.77.1"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:ruv-swarm@2.0.1"
      }
     ],
-    "commit": "8d7866a9bb73"
+    "commit": "3a1479883b55"
    }
   },
   {
@@ -7459,7 +7557,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -7494,7 +7592,18 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": ".claude/docs/config-resolution.md"
+     },
+     {
+      "id": "baixa-e-executa",
+      "nivel": "info",
+      "arquivo": ".claude/docs/setup-requirements.md"
+     }
+    ],
     "commit": "abc0de79d6ce"
    }
   },
@@ -7564,7 +7673,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -7670,8 +7779,8 @@
     "tamanho": 4384
    },
    "seg": {
-    "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -7703,11 +7812,17 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": false
      }
     ],
-    "achados": [],
-    "commit": "4cce500ce1a7"
+    "achados": [
+     {
+      "id": "baixa-e-executa",
+      "nivel": "atencao",
+      "arquivo": "skills/unity/unity-csharp-scripting/references/agent-checks.md"
+     }
+    ],
+    "commit": "c6ca6c41c839"
    }
   },
   {
@@ -11009,7 +11124,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11051,7 +11166,7 @@
       "arquivo": "cursor-plugin/hooks/hooks.json"
      }
     ],
-    "commit": "035c8f319edd"
+    "commit": "1995764b4936"
    }
   },
   {
@@ -11115,7 +11230,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11157,7 +11272,7 @@
       "arquivo": ".claude-plugin/plugin.json"
      }
     ],
-    "commit": "3dc497a7f858"
+    "commit": "b4ee71d557d9"
    }
   },
   {
@@ -11420,7 +11535,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11521,7 +11636,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11557,7 +11672,7 @@
      }
     ],
     "achados": [],
-    "commit": "301b02b12bff"
+    "commit": "39b723ceebf8"
    }
   },
   {
@@ -11624,7 +11739,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11659,8 +11774,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "fb5e63e2f37a"
+    "achados": [
+     {
+      "id": "baixa-e-executa",
+      "nivel": "info",
+      "arquivo": "skills/unity-cli/SKILL.md"
+     }
+    ],
+    "commit": "2d68641b2405"
    }
   },
   {
@@ -11726,7 +11847,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11836,7 +11957,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11872,7 +11993,7 @@
      }
     ],
     "achados": [],
-    "commit": "a9e5bd3fa00b"
+    "commit": "ab6cb2c58b0d"
    }
   },
   {
@@ -12143,7 +12264,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12179,7 +12300,7 @@
      }
     ],
     "achados": [],
-    "commit": "e2fd09c71644"
+    "commit": "5914ce5bd9d1"
    }
   },
   {
@@ -12362,7 +12483,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12465,7 +12586,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12693,7 +12814,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12728,8 +12849,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "2e4b0bc29469"
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "pypi:mcp-for-blender@2.2.9"
+     }
+    ],
+    "commit": "8f40787fbde8"
    }
   },
   {
@@ -12914,7 +13041,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -13018,7 +13145,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -13135,7 +13262,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -13170,7 +13297,13 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
+     }
+    ],
     "commit": "02d8931b626d"
    }
   },
@@ -13237,7 +13370,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -13340,7 +13473,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -13385,9 +13518,14 @@
       "id": "hooks",
       "nivel": "info",
       "arquivo": "plugin/hooks/hooks.json"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:@mobilenext/mobile-mcp@1.0.17"
      }
     ],
-    "commit": "3b51952bcd83"
+    "commit": "ad3b42336d89"
    }
   },
   {
@@ -13573,7 +13711,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -13682,7 +13820,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -14200,7 +14338,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -14412,7 +14550,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -14640,7 +14778,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -14747,7 +14885,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -15401,7 +15539,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -15436,8 +15574,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "276e37667de5"
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
+     }
+    ],
+    "commit": "403faab3307b"
    }
   },
   {
@@ -15606,7 +15750,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -15814,7 +15958,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -15919,7 +16063,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -15954,8 +16098,19 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "2ad85d368a86"
+    "achados": [
+     {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": "ctf-misc/SKILL.md"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
+     }
+    ],
+    "commit": "a16e19a65260"
    }
   }
  ],

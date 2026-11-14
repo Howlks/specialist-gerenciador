@@ -36,9 +36,9 @@ describe('dicionário', () => {
     ]
     expect(dinamicas.filter((k) => !temChave(k))).toEqual([])
   })
-  it('segurança: as 8 verificações e os 14 avisos, os mesmos ids da checagem', () => {
+  it('segurança: as 8 verificações e os 22 avisos, os mesmos ids da checagem', () => {
     expect(SEG_IDS.checks).toEqual(['origem', 'licenca', 'manutencao', 'popular', 'comunidade', 'oficial', 'comandos', 'conteudo'])
-    expect(SEG_IDS.achados).toHaveLength(14)
+    expect(SEG_IDS.achados).toHaveLength(22)
     expect([...SEG_IDS.checks]).toEqual(CHECKS)
     const pares = [...SEG_IDS.checks.map((id) => `seg.c.${id}`), ...['ok', 'atencao', 'risco'].map((k) => `seg.b.${k}`)]
     expect(pares.filter((k) => temChave(k) && TEXTOS[k][0] === TEXTOS[k][1])).toEqual([])

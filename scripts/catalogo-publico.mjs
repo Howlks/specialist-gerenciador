@@ -11,18 +11,31 @@ const lerSeExiste = (nome, padrao) => (existsSync(join(DADOS, nome)) ? JSON.pars
 
 // Selo de segurança: checagens do build + varredura do código (data/seguranca.json) + revisão da curadoria.
 function seloDe(item, s, { seguranca, revisao, estatisticas, limite }) {
-  const conteudo = deveVarrer(item) ? seguranca.conteudo?.[item.repo] || null : null;
-  const seg = montarSeg({ item, stats: s, conteudo, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
+  const bruto = seguranca.conteudo?.[item.repo] || null;
+  const conteudo = deveVarrer(item) ? bruto : null;
+  // Programa e biblioteca não têm o código lido, mas o pacote que o comando de instalação roda (npx, uvx) é conferido.
+  const dePacotes = !conteudo && bruto && Array.isArray(bruto.achados) ? bruto.achados.filter((a) => a.pacote) : [];
+  const seg = montarSeg({ item, stats: s, conteudo, dePacotes, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
   seg.verificadoEm = seg.verificadoEm || estatisticas.atualizadoEm || null;
   seg.achados = seg.achados.map(({ trecho, linha, ...a }) => a);
   return seg;
+}
+
+// Item que a verificação marca como risco só instala com o aviso de uso avançado aceito, no site, no gerenciador
+// e no terminal, e sai dos packs comuns. A revisão da curadoria vale por cima do robô.
+const AVISO_RISCO = "A verificação de segurança marcou este projeto como risco. Leia os pontos encontrados na seção Segurança antes de instalar.";
+const AVISO_RISCO_EN = "The security check flagged this project as a risk. Read the findings in the Security section before installing.";
+export const nivelEfetivo = (seg) => (seg && ((seg.revisado && seg.revisado.nivel) || seg.nivel)) || "ok";
+function travarRisco(item) {
+  if (nivelEfetivo(item.seg) !== "risco" || item.avancado) return item;
+  return { ...item, avancado: 1, risco: AVISO_RISCO, en: { ...(item.en || {}), risco: AVISO_RISCO_EN } };
 }
 
 export function montarCatalogoPublico({ catalogo, estatisticas, config, seguranca = lerSeExiste("seguranca.json", { conteudo: {} }), revisao = lerSeExiste("seguranca-revisao.json", {}) }) {
   const limite = config.curadoria?.limiteEstrelas ?? 500;
   const itens = catalogo.itens.map((item) => {
     const s = estatisticas.repos[item.repo] || {};
-    return {
+    return travarRisco({
       ...item,
       os: { win: 1, mac: 1, linux: 1, ...(item.os || {}) },
       deps: item.deps || [],
@@ -39,8 +52,14 @@ export function montarCatalogoPublico({ catalogo, estatisticas, config, seguranc
         tamanho: s.tamanho ?? null,
       },
       seg: seloDe(item, s, { seguranca, revisao, estatisticas, limite }),
-    };
+    });
   });
+  const emRisco = new Set(itens.filter((m) => nivelEfetivo(m.seg) === "risco").map((m) => m.id));
+  const semRisco = (p) => {
+    if (p.avancado) return p;
+    const mods = p.mods.filter((id) => !emRisco.has(id));
+    return mods.length && mods.length < p.mods.length ? { ...p, mods } : p;
+  };
   return {
     nome: config.marca.nome,
     site: config.marca.url || null,
@@ -55,6 +74,6 @@ export function montarCatalogoPublico({ catalogo, estatisticas, config, seguranc
     temas: catalogo.temas || {},
     en: catalogo.en || {},
     itens,
-    pacotes: catalogo.pacotes,
+    pacotes: catalogo.pacotes.map(semRisco),
   };
 }
