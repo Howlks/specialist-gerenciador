@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "atualizadoEm": "2026-11-09",
+ "atualizadoEm": "2026-11-16",
  "conteudo": {
   "21st-dev/magic-mcp": {
    "verificadoEm": "2026-11-02",
@@ -24,8 +24,8 @@
    ]
   },
   "ChromeDevTools/chrome-devtools-mcp": {
-   "verificadoEm": "2026-11-09",
-   "commit": "2df633ac870f",
+   "verificadoEm": "2026-11-16",
+   "commit": "dc0055828a9f",
    "achados": []
   },
   "Coding-Solo/godot-mcp": {
@@ -34,8 +34,8 @@
    "achados": []
   },
   "CoplayDev/unity-mcp": {
-   "verificadoEm": "2026-11-02",
-   "commit": "e2fd09c71644",
+   "verificadoEm": "2026-11-16",
+   "commit": "5914ce5bd9d1",
    "achados": []
   },
   "Donchitos/Claude-Code-Game-Studios": {
@@ -77,8 +77,8 @@
    ]
   },
   "JuliusBrussee/caveman": {
-   "verificadoEm": "2026-11-09",
-   "commit": "3dc497a7f858",
+   "verificadoEm": "2026-11-16",
+   "commit": "9b243662ff98",
    "achados": [
     {
      "id": "hooks",
@@ -98,8 +98,8 @@
    "achados": []
   },
   "REMnux/remnux-mcp-server": {
-   "verificadoEm": "2026-11-02",
-   "commit": "82010b292127",
+   "verificadoEm": "2026-11-16",
+   "commit": "a654581c17c3",
    "achados": []
   },
   "SimoneAvogadro/android-reverse-engineering-skill": {
@@ -108,8 +108,8 @@
    "achados": []
   },
   "Unity-Technologies/unity-agent-plugin": {
-   "verificadoEm": "2026-11-09",
-   "commit": "fb5e63e2f37a",
+   "verificadoEm": "2026-11-16",
+   "commit": "774b821830f4",
    "achados": []
   },
   "VoltAgent/awesome-claude-code-subagents": {
@@ -118,8 +118,8 @@
    "achados": []
   },
   "Yeachan-Heo/oh-my-claudecode": {
-   "verificadoEm": "2026-11-09",
-   "commit": "73e0d61c88d3",
+   "verificadoEm": "2026-11-16",
+   "commit": "dec7e4188c0e",
    "achados": [
     {
      "id": "hooks",
@@ -129,8 +129,8 @@
    ]
   },
   "addyosmani/agent-skills": {
-   "verificadoEm": "2026-11-02",
-   "commit": "301b02b12bff",
+   "verificadoEm": "2026-11-16",
+   "commit": "39b723ceebf8",
    "achados": []
   },
   "affaan-m/ECC": {
@@ -139,13 +139,13 @@
    "achados": []
   },
   "ahujasid/mcp-for-blender": {
-   "verificadoEm": "2026-11-09",
-   "commit": "2e4b0bc29469",
+   "verificadoEm": "2026-11-16",
+   "commit": "b6a2ce30c146",
    "achados": []
   },
   "anthropics/claude-code": {
-   "verificadoEm": "2026-11-09",
-   "commit": "a4fcccc70a89",
+   "verificadoEm": "2026-11-16",
+   "commit": "8a17c18509e5",
    "achados": [
     {
      "id": "hooks",
@@ -166,8 +166,8 @@
    ]
   },
   "anthropics/claude-plugins-official": {
-   "verificadoEm": "2026-11-09",
-   "commit": "0412be76f50a",
+   "verificadoEm": "2026-11-16",
+   "commit": "f59aa2e6dd7d",
    "achados": [
     {
      "id": "hooks",
@@ -177,8 +177,8 @@
    ]
   },
   "anthropics/skills": {
-   "verificadoEm": "2026-11-09",
-   "commit": "2c5958ecac7c",
+   "verificadoEm": "2026-11-16",
+   "commit": "e4bb5d960d87",
    "achados": []
   },
   "artokun/comfyui-mcp": {
@@ -193,8 +193,8 @@
    ]
   },
   "bmad-code-org/BMAD-METHOD": {
-   "verificadoEm": "2026-11-09",
-   "commit": "a867e1604b36",
+   "verificadoEm": "2026-11-16",
+   "commit": "e435a22574fe",
    "achados": []
   },
   "brockmartin/roblox-game-skill": {
@@ -203,8 +203,8 @@
    "achados": []
   },
   "data-goblin/claude-code-filetree": {
-   "verificadoEm": "2026-11-09",
-   "commit": "a3d36b1a56c0",
+   "verificadoEm": "2026-11-16",
+   "commit": "dc128c2552a5",
    "achados": [
     {
      "id": "hooks",
@@ -214,18 +214,18 @@
    ]
   },
   "duty1g/x64dbg-mcp-server": {
-   "verificadoEm": "2026-11-09",
-   "commit": "e26dc6a639b3",
+   "verificadoEm": "2026-11-16",
+   "commit": "fc66a36676bd",
    "achados": []
   },
   "emilkowalski/skills": {
-   "verificadoEm": "2026-11-09",
-   "commit": "715c1807e08c",
+   "verificadoEm": "2026-11-16",
+   "commit": "64eb3deb9a5f",
    "achados": []
   },
   "expo/skills": {
-   "verificadoEm": "2026-11-02",
-   "commit": "a9e5bd3fa00b",
+   "verificadoEm": "2026-11-16",
+   "commit": "dfdebcc6c4c1",
    "achados": []
   },
   "eyaltoledano/claude-task-master": {
@@ -234,13 +234,13 @@
    "achados": []
   },
   "gamedev-skills/awesome-gamedev-agent-skills": {
-   "verificadoEm": "2026-11-09",
-   "commit": "4cce500ce1a7",
+   "verificadoEm": "2026-11-16",
+   "commit": "c6ca6c41c839",
    "achados": []
   },
   "haydenschmitty/floorplan": {
-   "verificadoEm": "2026-11-09",
-   "commit": "70be3f40f9c2",
+   "verificadoEm": "2026-11-16",
+   "commit": "94f81b463b76",
    "achados": []
   },
   "hellosverre/claude-skins": {
@@ -255,8 +255,8 @@
    ]
   },
   "hi-godot/godot-ai": {
-   "verificadoEm": "2026-11-09",
-   "commit": "643c64f3edf9",
+   "verificadoEm": "2026-11-16",
+   "commit": "d8791720c105",
    "achados": []
   },
   "img2threejs/img2threejs": {
@@ -265,23 +265,23 @@
    "achados": []
   },
   "jarrodwatts/claude-hud": {
-   "verificadoEm": "2026-11-09",
-   "commit": "e043520cdf96",
+   "verificadoEm": "2026-11-16",
+   "commit": "9d2b6fa4df43",
    "achados": []
   },
   "kalil0321/reverse-api-engineer": {
-   "verificadoEm": "2026-11-09",
-   "commit": "276e37667de5",
+   "verificadoEm": "2026-11-16",
+   "commit": "e3aae749746f",
    "achados": []
   },
   "kanaworksai-hue/audio-studio-mcp": {
-   "verificadoEm": "2026-11-02",
-   "commit": "5dc63112ff44",
+   "verificadoEm": "2026-11-16",
+   "commit": "9ee4eca519fa",
    "achados": []
   },
   "karanb192/cache-tax": {
-   "verificadoEm": "2026-11-09",
-   "commit": "b05ec14e8d32",
+   "verificadoEm": "2026-11-16",
+   "commit": "2de12deb81db",
    "achados": [
     {
      "id": "hooks",
@@ -291,8 +291,8 @@
    ]
   },
   "ljagiello/ctf-skills": {
-   "verificadoEm": "2026-11-09",
-   "commit": "2ad85d368a86",
+   "verificadoEm": "2026-11-16",
+   "commit": "20d182d9377f",
    "achados": []
   },
   "majidmanzarpour/threejs-game-skills": {
@@ -301,13 +301,13 @@
    "achados": []
   },
   "microsoft/playwright-mcp": {
-   "verificadoEm": "2026-11-09",
-   "commit": "4e0794dd0a01",
+   "verificadoEm": "2026-11-16",
+   "commit": "5b000eb91f60",
    "achados": []
   },
   "mobile-next/mobile-mcp": {
-   "verificadoEm": "2026-11-09",
-   "commit": "3b51952bcd83",
+   "verificadoEm": "2026-11-16",
+   "commit": "ad3b42336d89",
    "achados": [
     {
      "id": "telemetria",
@@ -324,8 +324,8 @@
    ]
   },
   "nextlevelbuilder/ui-ux-pro-max-skill": {
-   "verificadoEm": "2026-11-09",
-   "commit": "4f2dbb67e649",
+   "verificadoEm": "2026-11-16",
+   "commit": "e59ff376a41f",
    "achados": []
   },
   "obra/superpowers": {
@@ -340,8 +340,8 @@
    ]
   },
   "pbakaus/impeccable": {
-   "verificadoEm": "2026-11-09",
-   "commit": "035c8f319edd",
+   "verificadoEm": "2026-11-16",
+   "commit": "d41d9860b009",
    "achados": [
     {
      "id": "hooks",
@@ -372,13 +372,13 @@
    ]
   },
   "remotion-dev/skills": {
-   "verificadoEm": "2026-11-09",
-   "commit": "1af7e69a2a61",
+   "verificadoEm": "2026-11-16",
+   "commit": "3e20ac75161b",
    "achados": []
   },
   "ruvnet/ruflo": {
-   "verificadoEm": "2026-11-09",
-   "commit": "8d7866a9bb73",
+   "verificadoEm": "2026-11-16",
+   "commit": "408302efbd87",
    "achados": [
     {
      "id": "hooks",
@@ -388,13 +388,13 @@
    ]
   },
   "supabase/mcp": {
-   "verificadoEm": "2026-11-09",
-   "commit": "8a08e48de4af",
+   "verificadoEm": "2026-11-16",
+   "commit": "9092ab905550",
    "achados": []
   },
   "thedotmack/claude-mem": {
-   "verificadoEm": "2026-11-09",
-   "commit": "a453b9940b0a",
+   "verificadoEm": "2026-11-16",
+   "commit": "82d3602e2e43",
    "achados": [
     {
      "id": "credenciais",
@@ -418,6 +418,13 @@
      "trecho": "export const DEFAULT_TELEMETRY_HOST = 'https://us.i.posthog.com';"
     },
     {
+     "id": "apaga-arquivos",
+     "nivel": "risco",
+     "arquivo": "src/ui/my-work/src/live/conversation-continuation.test.ts",
+     "linha": 353,
+     "trecho": "const oddFolder = `/work/my \"folder\"; rm -rf ~ $(whoami)/${LONG_TEXT}`"
+    },
+    {
      "id": "hooks",
      "nivel": "info",
      "arquivo": "claude-mem-cursor/hooks/hooks.json"
@@ -425,8 +432,8 @@
    ]
   },
   "upstash/context7": {
-   "verificadoEm": "2026-11-09",
-   "commit": "6e68ffcbad0e",
+   "verificadoEm": "2026-11-16",
+   "commit": "27ef14ca41a5",
    "achados": []
   },
   "whaleyxbt/claude-motion": {
@@ -457,8 +464,8 @@
    ]
   },
   "zenbu-labs/terminal-browser": {
-   "verificadoEm": "2026-11-09",
-   "commit": "a8c78463ac46",
+   "verificadoEm": "2026-11-16",
+   "commit": "b77065999de3",
    "achados": [
     {
      "id": "telemetria",

@@ -2,7 +2,7 @@
  "nome": "Specialist Agent",
  "site": "https://specialistagent.com.br",
  "versao": 1,
- "atualizadoEm": "2026-11-09",
+ "atualizadoEm": "2026-11-16",
  "limiteEstrelas": 500,
  "categorias": {
   "design": "Design e UI",
@@ -221,17 +221,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 46604,
-    "contribuidores": 45,
+    "estrelas": 47454,
+    "contribuidores": 47,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-11-20",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -273,7 +273,7 @@
       "arquivo": "plugins/claude-security/hooks/hooks.json"
      }
     ],
-    "commit": "0412be76f50a"
+    "commit": "f59aa2e6dd7d"
    }
   },
   {
@@ -332,17 +332,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 190717,
+    "estrelas": 195924,
     "contribuidores": 17,
     "apoio": false,
     "licenca": null,
-    "push": "2026-11-06",
+    "push": "2026-11-16",
     "criado": "2025-09-22",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -383,7 +383,7 @@
       "nivel": "info"
      }
     ],
-    "commit": "2c5958ecac7c"
+    "commit": "e4bb5d960d87"
    }
   },
   {
@@ -438,17 +438,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 147315,
-    "contribuidores": 113,
+    "estrelas": 150360,
+    "contribuidores": 116,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-07",
+    "push": "2026-11-16",
     "criado": "2025-11-30",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -484,7 +484,7 @@
      }
     ],
     "achados": [],
-    "commit": "4f2dbb67e649"
+    "commit": "e59ff376a41f"
    }
   },
   {
@@ -539,17 +539,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 55353,
+    "estrelas": 57430,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-15",
     "criado": "2026-03-16",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -585,7 +585,7 @@
      }
     ],
     "achados": [],
-    "commit": "715c1807e08c"
+    "commit": "64eb3deb9a5f"
    }
   },
   {
@@ -639,17 +639,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 3341,
-    "contribuidores": 9,
+    "estrelas": 4617,
+    "contribuidores": 25,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-02",
+    "push": "2026-11-16",
     "criado": "2026-10-27",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -685,7 +685,7 @@
      }
     ],
     "achados": [],
-    "commit": "70be3f40f9c2"
+    "commit": "94f81b463b76"
    }
   },
   {
@@ -742,17 +742,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 6700,
+    "estrelas": 7338,
     "contribuidores": 1,
     "apoio": false,
     "licenca": null,
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-01-19",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -793,7 +793,7 @@
       "nivel": "info"
      }
     ],
-    "commit": "1af7e69a2a61"
+    "commit": "3e20ac75161b"
    }
   },
   {
@@ -853,7 +853,7 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 919,
+    "estrelas": 986,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "MIT",
@@ -958,11 +958,11 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 904,
+    "estrelas": 930,
     "contribuidores": 21,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-02-15",
     "arquivado": false
    },
@@ -1168,11 +1168,11 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 42363,
+    "estrelas": 42579,
     "contribuidores": 96,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-07-24",
     "arquivado": false
    },
@@ -1270,17 +1270,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 33239,
-    "contribuidores": 168,
+    "estrelas": 33858,
+    "contribuidores": 176,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-07-04",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -1362,17 +1362,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 22244,
-    "contribuidores": 39,
+    "estrelas": 22304,
+    "contribuidores": 41,
     "apoio": false,
     "licenca": "NOASSERTION",
-    "push": "2026-11-09",
+    "push": "2026-11-15",
     "criado": "2025-04-11",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -1458,17 +1458,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 106814,
-    "contribuidores": 451,
+    "estrelas": 107920,
+    "contribuidores": 456,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-04-28",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -1560,17 +1560,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 105985,
-    "contribuidores": 160,
+    "estrelas": 111840,
+    "contribuidores": 167,
     "apoio": true,
     "licenca": "AGPL-3.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-04-09",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -1664,7 +1664,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 60275,
+    "estrelas": 60760,
     "contribuidores": 105,
     "apoio": false,
     "licenca": "MIT",
@@ -1674,7 +1674,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -1765,7 +1765,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 27713,
+    "estrelas": 27868,
     "contribuidores": 17,
     "apoio": false,
     "licenca": "MIT",
@@ -1775,7 +1775,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -1866,17 +1866,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 64643,
+    "estrelas": 65227,
     "contribuidores": 101,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-11",
     "criado": "2024-01-14",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -1970,8 +1970,8 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 10014,
-    "contribuidores": 23,
+    "estrelas": 10162,
+    "contribuidores": 22,
     "apoio": true,
     "licenca": "Apache-2.0",
     "push": "2025-08-06",
@@ -1980,7 +1980,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -2076,7 +2076,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 42092,
+    "estrelas": 42555,
     "contribuidores": 31,
     "apoio": false,
     "licenca": "Apache-2.0",
@@ -2086,7 +2086,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -2178,17 +2178,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 16432,
+    "estrelas": 16637,
     "contribuidores": 21,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-02",
+    "push": "2026-11-09",
     "criado": "2026-03-31",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -2284,7 +2284,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 60238,
+    "estrelas": 60245,
     "contribuidores": 20,
     "apoio": false,
     "licenca": "NOASSERTION",
@@ -2294,7 +2294,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -2393,7 +2393,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 13419,
+    "estrelas": 13437,
     "contribuidores": 1,
     "apoio": true,
     "licenca": "GPL-3.0",
@@ -2403,7 +2403,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -2498,7 +2498,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 441,
+    "estrelas": 442,
     "contribuidores": 2,
     "apoio": false,
     "licenca": "Apache-2.0",
@@ -2508,7 +2508,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -2613,7 +2613,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 310,
+    "estrelas": 311,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "MIT",
@@ -2623,7 +2623,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -2721,7 +2721,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 16280,
+    "estrelas": 16360,
     "contribuidores": 8,
     "apoio": false,
     "licenca": "NOASSERTION",
@@ -2731,7 +2731,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -2824,7 +2824,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 6911,
+    "estrelas": 6963,
     "contribuidores": 21,
     "apoio": false,
     "licenca": "NOASSERTION",
@@ -2834,7 +2834,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -2933,7 +2933,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 18490,
+    "estrelas": 18701,
     "contribuidores": 14,
     "apoio": false,
     "licenca": "Apache-2.0",
@@ -2943,7 +2943,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -3039,17 +3039,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 10164,
+    "estrelas": 10271,
     "contribuidores": 8,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-05",
+    "push": "2026-11-12",
     "criado": "2026-01-03",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -3145,17 +3145,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 145974,
-    "contribuidores": 362,
+    "estrelas": 147168,
+    "contribuidores": 363,
     "apoio": false,
     "licenca": "GPL-3.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2023-01-17",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -3247,7 +3247,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 53858,
+    "estrelas": 53935,
     "contribuidores": 59,
     "apoio": false,
     "licenca": "GPL-3.0",
@@ -3257,7 +3257,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -3353,7 +3353,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 14567,
+    "estrelas": 14854,
     "contribuidores": 85,
     "apoio": false,
     "licenca": "MIT",
@@ -3363,7 +3363,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -3455,7 +3455,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 13280,
+    "estrelas": 13540,
     "contribuidores": 14,
     "apoio": false,
     "licenca": "Apache-2.0",
@@ -3465,7 +3465,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -3553,7 +3553,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 2772,
+    "estrelas": 2828,
     "contribuidores": 1,
     "apoio": false,
     "licenca": "MIT",
@@ -3651,7 +3651,7 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 419,
+    "estrelas": 464,
     "contribuidores": 1,
     "apoio": false,
     "licenca": null,
@@ -3761,7 +3761,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 362,
+    "estrelas": 396,
     "contribuidores": 10,
     "apoio": false,
     "licenca": "MIT",
@@ -3872,7 +3872,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 278,
+    "estrelas": 303,
     "contribuidores": 13,
     "apoio": false,
     "licenca": "MIT",
@@ -3982,17 +3982,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 155070,
+    "estrelas": 155900,
     "contribuidores": 59,
     "apoio": false,
     "licenca": null,
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-02-22",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -4038,7 +4038,7 @@
       "arquivo": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "a4fcccc70a89"
+    "commit": "8a17c18509e5"
    }
   },
   {
@@ -4093,17 +4093,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 399,
-    "contribuidores": 22,
+    "estrelas": 439,
+    "contribuidores": 23,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-10-02",
     "arquivado": false
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -4149,7 +4149,7 @@
       "arquivo": "hooks/hooks.json"
      }
     ],
-    "commit": "a3d36b1a56c0"
+    "commit": "dc128c2552a5"
    }
   },
   {
@@ -4204,17 +4204,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 367,
-    "contribuidores": 8,
+    "estrelas": 415,
+    "contribuidores": 11,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-09-18",
     "arquivado": false
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -4260,7 +4260,7 @@
       "arquivo": "hooks/hooks.json"
      }
     ],
-    "commit": "b05ec14e8d32"
+    "commit": "2de12deb81db"
    }
   },
   {
@@ -4321,7 +4321,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 353,
+    "estrelas": 379,
     "contribuidores": 1,
     "apoio": false,
     "licenca": "Apache-2.0",
@@ -4428,7 +4428,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 1931,
+    "estrelas": 1954,
     "contribuidores": 8,
     "apoio": true,
     "licenca": "MIT",
@@ -4536,17 +4536,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 4540,
+    "estrelas": 4688,
     "contribuidores": 8,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-08",
+    "push": "2026-11-16",
     "criado": "2026-07-06",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -4597,7 +4597,7 @@
       "arquivo": "claude-code-plugin/hooks/hooks.json"
      }
     ],
-    "commit": "a8c78463ac46"
+    "commit": "b77065999de3"
    }
   },
   {
@@ -4653,17 +4653,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 155070,
+    "estrelas": 155900,
     "contribuidores": 59,
     "apoio": false,
     "licenca": null,
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-02-22",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -4758,7 +4758,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 315056,
+    "estrelas": 318621,
     "contribuidores": 44,
     "apoio": true,
     "licenca": "MIT",
@@ -4865,17 +4865,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 115334,
-    "contribuidores": 363,
+    "estrelas": 117638,
+    "contribuidores": 378,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-08-31",
     "arquivado": false
    },
    "seg": {
-    "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "nivel": "risco",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -4927,12 +4927,17 @@
       "arquivo": "src/services/telemetry/common.ts"
      },
      {
+      "id": "apaga-arquivos",
+      "nivel": "risco",
+      "arquivo": "src/ui/my-work/src/live/conversation-continuation.test.ts"
+     },
+     {
       "id": "hooks",
       "nivel": "info",
       "arquivo": "claude-mem-cursor/hooks/hooks.json"
      }
     ],
-    "commit": "a453b9940b0a",
+    "commit": "82d3602e2e43",
     "revisado": {
      "nivel": "atencao",
      "nota": "No modo Docker, o script lê o login do Claude Code guardado no chaveiro do Mac para usar dentro do contêiner. O uso normal, como plugin, não faz isso.",
@@ -4995,17 +5000,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 148982,
-    "contribuidores": 344,
+    "estrelas": 150076,
+    "contribuidores": 349,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-08-21",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -5095,17 +5100,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 64424,
-    "contribuidores": 147,
+    "estrelas": 64930,
+    "contribuidores": 148,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-03-26",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -5141,7 +5146,7 @@
      }
     ],
     "achados": [],
-    "commit": "6e68ffcbad0e"
+    "commit": "27ef14ca41a5"
    }
   },
   {
@@ -5198,17 +5203,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 55018,
-    "contribuidores": 163,
+    "estrelas": 57598,
+    "contribuidores": 169,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-09-11",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -5244,7 +5249,7 @@
      }
     ],
     "achados": [],
-    "commit": "2df633ac870f"
+    "commit": "dc0055828a9f"
    }
   },
   {
@@ -5298,17 +5303,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 39385,
+    "estrelas": 39742,
     "contribuidores": 72,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-03-21",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -5344,7 +5349,7 @@
      }
     ],
     "achados": [],
-    "commit": "4e0794dd0a01"
+    "commit": "5b000eb91f60"
    }
   },
   {
@@ -5398,17 +5403,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 29143,
-    "contribuidores": 140,
+    "estrelas": 29218,
+    "contribuidores": 141,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-10",
     "criado": "2026-01-02",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -5444,7 +5449,7 @@
      }
     ],
     "achados": [],
-    "commit": "e043520cdf96"
+    "commit": "9d2b6fa4df43"
    }
   },
   {
@@ -5494,17 +5499,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 13558,
+    "estrelas": 13609,
     "contribuidores": 125,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-08-08",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -5589,17 +5594,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 19379,
+    "estrelas": 19453,
     "contribuidores": 83,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-05-29",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -5686,17 +5691,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 55173,
+    "estrelas": 55429,
     "contribuidores": 164,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-08",
+    "push": "2026-11-16",
     "criado": "2025-04-13",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -5732,7 +5737,7 @@
      }
     ],
     "achados": [],
-    "commit": "a867e1604b36"
+    "commit": "e435a22574fe"
    }
   },
   {
@@ -5784,17 +5789,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 40716,
-    "contribuidores": 187,
+    "estrelas": 40864,
+    "contribuidores": 189,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-01-09",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -5836,7 +5841,7 @@
       "arquivo": "hooks/hooks.json"
      }
     ],
-    "commit": "73e0d61c88d3"
+    "commit": "dec7e4188c0e"
    }
   },
   {
@@ -5889,17 +5894,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 38069,
-    "contribuidores": 72,
+    "estrelas": 38188,
+    "contribuidores": 82,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-10-10",
+    "push": "2026-11-16",
     "criado": "2025-02-25",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -5988,7 +5993,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 28332,
+    "estrelas": 28361,
     "contribuidores": 57,
     "apoio": false,
     "licenca": "NOASSERTION",
@@ -6092,7 +6097,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 23930,
+    "estrelas": 23938,
     "contribuidores": 47,
     "apoio": true,
     "licenca": "MIT",
@@ -6102,7 +6107,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -6189,17 +6194,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 14530,
-    "contribuidores": 120,
+    "estrelas": 14643,
+    "contribuidores": 123,
     "apoio": false,
     "licenca": "AGPL-3.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-06-25",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -6291,17 +6296,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 8759,
-    "contribuidores": 20,
+    "estrelas": 8819,
+    "contribuidores": 21,
     "apoio": false,
     "licenca": "AGPL-3.0",
-    "push": "2026-08-20",
+    "push": "2026-11-13",
     "criado": "2025-03-09",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -6394,17 +6399,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 3959,
-    "contribuidores": 135,
+    "estrelas": 4603,
+    "contribuidores": 139,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-01-09",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -6491,7 +6496,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 26448,
+    "estrelas": 26600,
     "contribuidores": 46,
     "apoio": false,
     "licenca": "MIT",
@@ -6593,7 +6598,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 6436,
+    "estrelas": 6569,
     "contribuidores": 7,
     "apoio": false,
     "licenca": "ISC",
@@ -6694,17 +6699,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 3002,
-    "contribuidores": 37,
+    "estrelas": 3015,
+    "contribuidores": 38,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2024-12-20",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -6740,7 +6745,7 @@
      }
     ],
     "achados": [],
-    "commit": "8a08e48de4af"
+    "commit": "9092ab905550"
    }
   },
   {
@@ -6794,17 +6799,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 81348,
-    "contribuidores": 95,
+    "estrelas": 81865,
+    "contribuidores": 98,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-06-02",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -6846,7 +6851,7 @@
       "arquivo": ".claude-plugin/hooks/hooks.json"
      }
     ],
-    "commit": "8d7866a9bb73"
+    "commit": "408302efbd87"
    }
   },
   {
@@ -6896,17 +6901,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 38730,
-    "contribuidores": 175,
+    "estrelas": 39673,
+    "contribuidores": 188,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-06",
+    "push": "2026-11-16",
     "criado": "2026-01-14",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -6992,7 +6997,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 37471,
+    "estrelas": 39746,
     "contribuidores": 1,
     "apoio": true,
     "licenca": "MIT",
@@ -7092,11 +7097,11 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 9557,
+    "estrelas": 9731,
     "contribuidores": 172,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-09-30",
     "arquivado": false
    },
@@ -7197,17 +7202,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 8003,
-    "contribuidores": 11,
+    "estrelas": 9137,
+    "contribuidores": 13,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-12",
     "criado": "2026-06-24",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -7243,7 +7248,7 @@
      }
     ],
     "achados": [],
-    "commit": "4cce500ce1a7"
+    "commit": "c6ca6c41c839"
    }
   },
   {
@@ -7297,17 +7302,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 10127,
+    "estrelas": 10261,
     "contribuidores": 21,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-03",
+    "push": "2026-11-10",
     "criado": "2026-02-08",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -7395,17 +7400,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 6700,
-    "contribuidores": 131,
+    "estrelas": 6760,
+    "contribuidores": 132,
     "apoio": false,
     "licenca": "AGPL-3.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-03-18",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -7494,17 +7499,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 606,
+    "estrelas": 620,
     "contribuidores": 18,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-05",
+    "push": "2026-11-11",
     "criado": "2026-01-22",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -7589,17 +7594,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 350,
+    "estrelas": 375,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-03-17",
     "arquivado": false
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -7694,7 +7699,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 10774,
+    "estrelas": 10814,
     "contribuidores": 46,
     "apoio": false,
     "licenca": "MIT",
@@ -7704,7 +7709,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -7806,17 +7811,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 186438,
+    "estrelas": 187241,
     "contribuidores": 629,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2023-06-26",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -7907,17 +7912,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 158224,
+    "estrelas": 158830,
     "contribuidores": 893,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2023-10-06",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -8011,17 +8016,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 68111,
-    "contribuidores": 293,
+    "estrelas": 68342,
+    "contribuidores": 296,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2023-06-04",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -8117,17 +8122,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 133840,
-    "contribuidores": 2219,
+    "estrelas": 135314,
+    "contribuidores": 2255,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2023-03-10",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -8224,17 +8229,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 209923,
-    "contribuidores": 850,
+    "estrelas": 210625,
+    "contribuidores": 867,
     "apoio": false,
     "licenca": "NOASSERTION",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2019-06-22",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -8324,17 +8329,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 160773,
-    "contribuidores": 1622,
+    "estrelas": 161284,
+    "contribuidores": 1632,
     "apoio": false,
     "licenca": "NOASSERTION",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2023-04-12",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -8418,17 +8423,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 93046,
-    "contribuidores": 594,
+    "estrelas": 93598,
+    "contribuidores": 601,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2024-03-13",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -8520,17 +8525,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 206465,
+    "estrelas": 208371,
     "contribuidores": 1761,
     "apoio": true,
     "licenca": "Unlicense",
-    "push": "2026-11-04",
+    "push": "2026-11-15",
     "criado": "2020-10-26",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -8622,7 +8627,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 112299,
+    "estrelas": 112819,
     "contribuidores": 84,
     "apoio": false,
     "licenca": "MIT",
@@ -8632,7 +8637,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -8729,17 +8734,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 22561,
+    "estrelas": 22850,
     "contribuidores": 51,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2022-09-24",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -8824,7 +8829,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 25400,
+    "estrelas": 25525,
     "contribuidores": 92,
     "apoio": true,
     "licenca": "MIT",
@@ -8834,7 +8839,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -8934,17 +8939,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 52100,
+    "estrelas": 52762,
     "contribuidores": 49,
     "apoio": true,
     "licenca": "AGPL-3.0",
-    "push": "2026-10-05",
+    "push": "2026-11-14",
     "criado": "2022-07-30",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -9040,17 +9045,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 9007,
-    "contribuidores": 32,
+    "estrelas": 9036,
+    "contribuidores": 33,
     "apoio": true,
     "licenca": "AGPL-3.0",
-    "push": "2026-10-21",
+    "push": "2026-11-15",
     "criado": "2023-06-13",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -9138,17 +9143,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 29045,
-    "contribuidores": 424,
+    "estrelas": 29104,
+    "contribuidores": 425,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2022-08-17",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -9241,7 +9246,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 17347,
+    "estrelas": 17357,
     "contribuidores": 1,
     "apoio": false,
     "licenca": "Apache-2.0",
@@ -9251,7 +9256,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -9348,17 +9353,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 2237,
+    "estrelas": 2280,
     "contribuidores": 6,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-10-19",
+    "push": "2026-11-11",
     "criado": "2026-03-04",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -9452,7 +9457,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 19440,
+    "estrelas": 19506,
     "contribuidores": 12,
     "apoio": false,
     "licenca": "NOASSERTION",
@@ -9462,7 +9467,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -9554,17 +9559,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 141544,
-    "contribuidores": 169,
+    "estrelas": 143989,
+    "contribuidores": 175,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-07",
+    "push": "2026-11-16",
     "criado": "2024-03-11",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -9656,17 +9661,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 19126,
+    "estrelas": 19281,
     "contribuidores": 24,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-09-30",
+    "push": "2026-11-13",
     "criado": "2024-08-09",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -9756,17 +9761,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 19688,
-    "contribuidores": 56,
+    "estrelas": 19758,
+    "contribuidores": 62,
     "apoio": true,
     "licenca": "GPL-3.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2023-10-02",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -9858,7 +9863,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 27067,
+    "estrelas": 27199,
     "contribuidores": 8,
     "apoio": false,
     "licenca": "MIT",
@@ -9868,7 +9873,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -9960,7 +9965,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 3984,
+    "estrelas": 4017,
     "contribuidores": 159,
     "apoio": true,
     "licenca": "MIT",
@@ -9970,7 +9975,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -10062,17 +10067,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 33640,
+    "estrelas": 33758,
     "contribuidores": 104,
     "apoio": false,
     "licenca": "NOASSERTION",
-    "push": "2026-11-02",
+    "push": "2026-11-14",
     "criado": "2023-10-10",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -10166,7 +10171,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 15545,
+    "estrelas": 15605,
     "contribuidores": 66,
     "apoio": false,
     "licenca": "MIT",
@@ -10176,7 +10181,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -10271,17 +10276,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 106768,
-    "contribuidores": 62,
+    "estrelas": 111287,
+    "contribuidores": 66,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-11-16",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -10323,7 +10328,7 @@
       "arquivo": "cursor-plugin/hooks/hooks.json"
      }
     ],
-    "commit": "035c8f319edd"
+    "commit": "d41d9860b009"
    }
   },
   {
@@ -10375,17 +10380,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 118604,
-    "contribuidores": 116,
+    "estrelas": 120725,
+    "contribuidores": 118,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-04-04",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -10427,7 +10432,7 @@
       "arquivo": ".claude-plugin/plugin.json"
      }
     ],
-    "commit": "3dc497a7f858"
+    "commit": "9b243662ff98"
    }
   },
   {
@@ -10477,17 +10482,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 153048,
-    "contribuidores": 335,
+    "estrelas": 154909,
+    "contribuidores": 354,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2025-08-04",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -10576,17 +10581,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 144943,
-    "contribuidores": 408,
+    "estrelas": 148934,
+    "contribuidores": 421,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-04-03",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -10674,11 +10679,11 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 300144,
+    "estrelas": 304473,
     "contribuidores": 478,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-01-18",
     "arquivado": false
    },
@@ -10773,17 +10778,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 114497,
-    "contribuidores": 97,
+    "estrelas": 118271,
+    "contribuidores": 101,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-01",
+    "push": "2026-11-14",
     "criado": "2026-02-15",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -10819,7 +10824,7 @@
      }
     ],
     "achados": [],
-    "commit": "301b02b12bff"
+    "commit": "39b723ceebf8"
    }
   },
   {
@@ -10873,17 +10878,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 622,
+    "estrelas": 643,
     "contribuidores": 11,
     "apoio": false,
     "licenca": "NOASSERTION",
-    "push": "2026-11-06",
+    "push": "2026-11-16",
     "criado": "2026-08-06",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -10919,7 +10924,7 @@
      }
     ],
     "achados": [],
-    "commit": "fb5e63e2f37a"
+    "commit": "774b821830f4"
    }
   },
   {
@@ -10973,7 +10978,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 1933,
+    "estrelas": 1980,
     "contribuidores": 4,
     "apoio": false,
     "licenca": "MIT",
@@ -11081,17 +11086,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 4100,
+    "estrelas": 4172,
     "contribuidores": 31,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-06",
+    "push": "2026-11-16",
     "criado": "2025-11-30",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -11127,7 +11132,7 @@
      }
     ],
     "achados": [],
-    "commit": "a9e5bd3fa00b"
+    "commit": "dfdebcc6c4c1"
    }
   },
   {
@@ -11183,17 +11188,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 896,
-    "contribuidores": 322,
+    "estrelas": 910,
+    "contribuidores": 324,
     "apoio": false,
     "licenca": "CC-BY-4.0",
-    "push": "2026-11-07",
+    "push": "2026-11-14",
     "criado": "2023-08-28",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -11278,7 +11283,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 1859,
+    "estrelas": 1882,
     "contribuidores": 60,
     "apoio": false,
     "licenca": "MPL-2.0",
@@ -11288,7 +11293,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -11381,17 +11386,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 15831,
-    "contribuidores": 94,
+    "estrelas": 16011,
+    "contribuidores": 97,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-10-30",
+    "push": "2026-11-14",
     "criado": "2025-03-18",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -11427,7 +11432,7 @@
      }
     ],
     "achados": [],
-    "commit": "e2fd09c71644"
+    "commit": "5914ce5bd9d1"
    }
   },
   {
@@ -11477,17 +11482,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 119877,
-    "contribuidores": 4004,
+    "estrelas": 120275,
+    "contribuidores": 4015,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2014-01-04",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -11578,7 +11583,7 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 6579,
+    "estrelas": 6676,
     "contribuidores": 8,
     "apoio": true,
     "licenca": "MIT",
@@ -11679,17 +11684,17 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 3468,
+    "estrelas": 3574,
     "contribuidores": 38,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2026-04-12",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -11725,7 +11730,7 @@
      }
     ],
     "achados": [],
-    "commit": "643c64f3edf9"
+    "commit": "d8791720c105"
    }
   },
   {
@@ -11776,17 +11781,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 21809,
-    "contribuidores": 1602,
+    "estrelas": 22106,
+    "contribuidores": 1610,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2019-10-09",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -11879,17 +11884,17 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 33771,
+    "estrelas": 34644,
     "contribuidores": 47,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-04",
+    "push": "2026-11-15",
     "criado": "2025-03-07",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -11925,7 +11930,7 @@
      }
     ],
     "achados": [],
-    "commit": "2e4b0bc29469"
+    "commit": "b6a2ce30c146"
    }
   },
   {
@@ -11983,17 +11988,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 8603,
+    "estrelas": 8672,
     "contribuidores": 26,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-08",
+    "push": "2026-11-16",
     "criado": "2026-03-17",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -12094,17 +12099,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 625,
+    "estrelas": 674,
     "contribuidores": 1,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-10-24",
+    "push": "2026-11-16",
     "criado": "2026-10-18",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -12140,7 +12145,7 @@
      }
     ],
     "achados": [],
-    "commit": "5dc63112ff44"
+    "commit": "9ee4eca519fa"
    }
   },
   {
@@ -12196,7 +12201,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 653,
+    "estrelas": 699,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "MIT",
@@ -12303,7 +12308,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 40681,
+    "estrelas": 40731,
     "contribuidores": 676,
     "apoio": true,
     "licenca": "MIT",
@@ -12403,11 +12408,11 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 21051,
+    "estrelas": 21457,
     "contribuidores": 3,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-05",
+    "push": "2026-11-16",
     "criado": "2026-07-15",
     "arquivado": false
    },
@@ -12504,17 +12509,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 10438,
+    "estrelas": 10619,
     "contribuidores": 35,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-07",
+    "push": "2026-11-11",
     "criado": "2025-03-28",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -12561,7 +12566,7 @@
       "arquivo": "plugin/hooks/hooks.json"
      }
     ],
-    "commit": "3b51952bcd83"
+    "commit": "ad3b42336d89"
    }
   },
   {
@@ -12613,17 +12618,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 99053,
-    "contribuidores": 485,
+    "estrelas": 100325,
+    "contribuidores": 489,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-10",
     "criado": "2019-03-01",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -12715,7 +12720,7 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 11862,
+    "estrelas": 11952,
     "contribuidores": 10,
     "apoio": false,
     "licenca": "Apache-2.0",
@@ -12818,7 +12823,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 1574,
+    "estrelas": 1628,
     "contribuidores": 5,
     "apoio": false,
     "licenca": "MIT",
@@ -12928,17 +12933,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 55802,
-    "contribuidores": 192,
+    "estrelas": 55892,
+    "contribuidores": 194,
     "apoio": true,
     "licenca": "GPL-2.0",
-    "push": "2026-10-09",
+    "push": "2026-11-16",
     "criado": "2020-11-10",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -13024,17 +13029,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 11925,
-    "contribuidores": 64,
+    "estrelas": 11962,
+    "contribuidores": 65,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-08",
+    "push": "2026-11-16",
     "criado": "2014-06-01",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -13121,17 +13126,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 6315,
-    "contribuidores": 94,
+    "estrelas": 6338,
+    "contribuidores": 96,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-06",
+    "push": "2026-11-10",
     "criado": "2020-06-16",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -13216,17 +13221,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 50257,
-    "contribuidores": 186,
+    "estrelas": 50332,
+    "contribuidores": 187,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-09",
+    "push": "2026-11-14",
     "criado": "2015-04-11",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -13315,17 +13320,17 @@
     ]
    },
    "gh": {
-    "estrelas": 2810,
+    "estrelas": 2834,
     "contribuidores": 6,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-03",
+    "push": "2026-11-15",
     "criado": "2026-08-22",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -13361,7 +13366,7 @@
      }
     ],
     "achados": [],
-    "commit": "e26dc6a639b3"
+    "commit": "fc66a36676bd"
    }
   },
   {
@@ -13417,17 +13422,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 25379,
-    "contribuidores": 1299,
+    "estrelas": 25442,
+    "contribuidores": 1302,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2012-07-03",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -13520,7 +13525,7 @@
     ]
    },
    "gh": {
-    "estrelas": 360,
+    "estrelas": 366,
     "contribuidores": 13,
     "apoio": true,
     "licenca": "MIT",
@@ -13623,17 +13628,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 51726,
-    "contribuidores": 182,
+    "estrelas": 51851,
+    "contribuidores": 184,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-08",
+    "push": "2026-11-13",
     "criado": "2013-03-18",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -13726,7 +13731,7 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 3002,
+    "estrelas": 3010,
     "contribuidores": 9,
     "apoio": true,
     "licenca": "Apache-2.0",
@@ -13828,7 +13833,7 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 8690,
+    "estrelas": 8740,
     "contribuidores": 9,
     "apoio": false,
     "licenca": "Apache-2.0",
@@ -13930,17 +13935,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 27125,
+    "estrelas": 27246,
     "contribuidores": 131,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2012-03-19",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -14026,17 +14031,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 22729,
+    "estrelas": 22810,
     "contribuidores": 53,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-07",
+    "push": "2026-11-16",
     "criado": "2013-04-12",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -14122,7 +14127,7 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 9496,
+    "estrelas": 9516,
     "contribuidores": 72,
     "apoio": false,
     "licenca": "GPL-3.0",
@@ -14132,7 +14137,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -14224,17 +14229,17 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 46755,
-    "contribuidores": 638,
+    "estrelas": 47017,
+    "contribuidores": 640,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-09",
+    "push": "2026-11-14",
     "criado": "2010-02-16",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -14322,17 +14327,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 9704,
+    "estrelas": 9730,
     "contribuidores": 25,
     "apoio": false,
     "licenca": null,
-    "push": "2026-11-09",
+    "push": "2026-11-16",
     "criado": "2022-05-11",
     "arquivado": false
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -14434,17 +14439,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 3030,
-    "contribuidores": 10,
+    "estrelas": 3742,
+    "contribuidores": 11,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-08",
+    "push": "2026-11-15",
     "criado": "2025-12-23",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -14480,7 +14485,7 @@
      }
     ],
     "achados": [],
-    "commit": "276e37667de5"
+    "commit": "e3aae749746f"
    }
   },
   {
@@ -14533,7 +14538,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 7,
+    "estrelas": 11,
     "contribuidores": 15,
     "apoio": false,
     "licenca": "GPL-3.0",
@@ -14543,7 +14548,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -14635,7 +14640,7 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 7,
+    "estrelas": 11,
     "contribuidores": 15,
     "apoio": false,
     "licenca": "GPL-3.0",
@@ -14735,7 +14740,7 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 14644,
+    "estrelas": 14702,
     "contribuidores": 105,
     "apoio": false,
     "licenca": "MIT",
@@ -14745,7 +14750,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -14836,17 +14841,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 141,
+    "estrelas": 142,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "GPL-3.0",
-    "push": "2026-11-02",
+    "push": "2026-11-16",
     "criado": "2026-02-02",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -14882,7 +14887,7 @@
      }
     ],
     "achados": [],
-    "commit": "82010b292127"
+    "commit": "a654581c17c3"
    }
   },
   {
@@ -14936,17 +14941,17 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 3667,
+    "estrelas": 3722,
     "contribuidores": 6,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-06",
+    "push": "2026-11-15",
     "criado": "2026-02-01",
     "arquivado": false
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-16",
     "checks": [
      {
       "id": "origem",
@@ -14982,7 +14987,7 @@
      }
     ],
     "achados": [],
-    "commit": "2ad85d368a86"
+    "commit": "20d182d9377f"
    }
   }
  ],
