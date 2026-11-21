@@ -184,6 +184,12 @@ test('claude: desligar skill move a pasta; desligar conector guarda e devolve ig
   expect((await claude.setMcp('m', true)).ok).toBe(true)
   expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toEqual(cfg)
   expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
+  // O comando claude falha ao tirar o conector: ele continua ligado e não fica guardado como desligado.
+  const falha: ExecLike = { ...noExec, tool: async () => ({ code: 1, out: '', err: 'erro' }) }
+  const claudeFalha = createClaude(ctx, falha)
+  expect((await claudeFalha.setMcp('m', false)).ok).toBe(false)
+  expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
+  expect(claudeFalha.listMcp()).toEqual([{ name: 'm', config: cfg, enabled: true }])
   expect(parseJsonOut('aviso\n[{"id":"a"}]')).toEqual([{ id: 'a' }])
   expect(parseTokenCost('Always-on:   ~1.2k tok   added')).toBe(1200)
   expect(parseTokenCost('Always-on: ~0 tok')).toBe(0)
@@ -196,6 +202,10 @@ test('arquivos: git sem rodar git, cabeçalho de skill e endereço do GitHub', (
   writeFileSync(join(d, '.git', 'refs', 'heads', 'main'), 'a'.repeat(40) + '\n')
   writeFileSync(join(d, '.git', 'config'), '[core]\n\tbare = false\n[remote "origin"]\n\turl = https://github.com/Dono/Repo.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n')
   expect(readGitInfo(d)).toEqual({ url: 'https://github.com/Dono/Repo.git', commit: 'a'.repeat(40), branch: 'main' })
+  // Clone com --separate-git-dir: o arquivo .git aponta para a pasta do git com caminho absoluto.
+  const separado = tmp()
+  writeFileSync(join(separado, '.git'), `gitdir: ${join(d, '.git')}\n`)
+  expect(readGitInfo(separado)).toEqual({ url: 'https://github.com/Dono/Repo.git', commit: 'a'.repeat(40), branch: 'main' })
   expect(repoFromUrl('https://github.com/Dono/Repo.git')).toBe('dono/repo')
   writeFileSync(join(d, 'SKILL.md'), '---\nname: "teste"\ndescription: Faz algo.\n---\n')
   expect(readFrontmatter(join(d, 'SKILL.md'))!.description).toBe('Faz algo.')
@@ -270,5 +280,11 @@ test('PATH: inclui as pastas comuns e acha programas', () => {
   expect(p.startsWith('/login:/x')).toBe(true)
   expect(p).toContain('/h/.local/bin')
   expect(which('definitivamente-nao-existe-xyz', { os: 'linux', path: p })).toBeNull()
-  expect(which('sh', { os: 'linux', path: '/bin:/usr/bin' })).toBeTruthy()
+  // O separador e as barras são os do sistema pedido, mesmo simulando outro (o CI roda nos três).
+  const w = buildPath({ os: 'win', home: 'C:\\h', env: { Path: 'C:\\x' }, loginPath: null })
+  expect(w.startsWith('C:\\x;')).toBe(true)
+  expect(w.split(';')).toContain('C:\\h\\.local\\bin')
+  // Achar um programa de verdade depende do disco deste computador.
+  if (process.platform === 'win32') expect(which('cmd', { os: 'win', path: join(process.env.SystemRoot || 'C:\\Windows', 'System32') })).toBeTruthy()
+  else expect(which('sh', { os: 'linux', path: '/bin:/usr/bin' })).toBeTruthy()
 })

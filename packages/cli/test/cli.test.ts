@@ -6,9 +6,13 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { currentOS } from '@specialist-agent/core/hardware'
 import { encodeSetup } from '@specialist-agent/core/codes'
+import { buildPlan } from '@specialist-agent/core/plan'
 import { parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
+import { destinoAbrir } from '../src/commands/abrir.ts'
+import { temNaPrevia } from '../src/commands/instalar.ts'
 import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, expandIds, TOOLS } from '../src/mcp/tools.ts'
 import { donoDoPro } from '../src/pro/dono.ts'
@@ -85,6 +89,24 @@ describe('terminal', () => {
     eq(readFileSync(join(project, '.claude', 'agents', 'pix.md'), 'utf8'), 'agente pix v2', 'com "todos", substitui o que já existia')
   }, 120000)
 
+  it('simulação de outro sistema usa os instaladores dele', () => {
+    const { catalog } = loadCliCatalog()
+    const index = indexCatalog(catalog)
+    const plano = (os: 'win' | 'mac' | 'linux') => buildPlan(['kokoro', 'claude-motion'], catalog, index, { os, base: '/b', home: '/h', has: temNaPrevia(os), hasPrereq: () => false }).prereqSteps.map((s) => ('cmd' in s ? s.cmd : 'file' in s ? s.file : '')).join(' | ')
+    ok(plano('linux').includes('apt-get install') && !plano('linux').includes('brew'), 'Linux: apt-get, não Homebrew')
+    ok(plano('mac').includes('brew install') && !plano('mac').includes('Homebrew/install'), 'Mac: brew já instalado')
+    ok(plano('win').includes('winget'), 'Windows: winget')
+  })
+
+  it('abrir com combo, código SA- e id desconhecido', () => {
+    const { catalog } = loadCliCatalog()
+    const canal = indexCatalog(catalog).packById['canal']!.mods
+    eq(destinoAbrir(['combo:canal'], catalog), { ir: '/?instalar=' + canal.join(','), unknown: [] }, 'combo: vira os itens que o gerenciador entende')
+    eq(destinoAbrir([encodeSetup(['kokoro', 'ollama'])], catalog).ir, '/?instalar=kokoro,ollama', 'código SA- vira os itens')
+    eq(destinoAbrir(['olama'], catalog).unknown.map((u) => u.target), ['olama'], 'id desconhecido volta para avisar')
+    eq(destinoAbrir([], catalog).ir, '/', 'sem itens abre o início')
+  })
+
   it('argumentos', async () => {
     eq(parseArgs(['instalar', 'ollama', '--sim', '--gpu=nvidia', '--vram', '8', '-y']).flags, { sim: true, gpu: 'nvidia', vram: '8' }, 'lê opções em português e inglês')
     eq(parseArgs(['catalog', '--type', 'mod', '--all']).flags, { tipo: 'mod', todos: true }, 'apelidos em inglês')
@@ -139,6 +161,12 @@ describe('terminal', () => {
     ok(o.code === 0 && o.out.includes('uv pip install --torch-backend=auto "kokoro>=0.9.4" soundfile'), 'instalar com código SA-')
     o = sh('instalar', 'ollama', '--sistema', 'win')
     ok(o.code === 1 && o.out.includes('--simular'), '--sistema sem --simular é recusado')
+    o = sh('instalar', 'ollama', '--sistema', currentOS(process.platform))
+    ok(o.code === 1 && o.out.includes('--simular') && !o.out.includes('Plano de instalação'), '--sistema do próprio computador sem --simular também é recusado')
+    o = sh('agente', 'status')
+    ok(o.code === 0 && o.out.includes(join('.specialist-agent', 'logs', 'agente.log')), 'status mostra o registro com as barras do sistema')
+    o = sh('abrir', 'olama')
+    ok(o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'abrir com id errado avisa e não liga nada')
     o = sh('instalar', 'olama', '--simular')
     ok(o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'id errado sugere o certo')
     o = sh('instalar')
@@ -188,5 +216,11 @@ describe('terminal', () => {
     const ghidra: any = await tools.get_item({ id: 'ghidra' })
     ok(ghidra.advancedUse === true && ghidra.advancedWarning === null && ghidra.advancedPacks.some((p: any) => p.id === 'reversa-pc'), 'mcp: item só de packs marcados traz o aviso dos packs')
     ok(expandIds(['combo:canal'], indexCatalog(catalog)).ids.length > 1, 'mcp: combo: também vira itens')
+    eq(expandIds([encodeSetup(['kokoro', 'ollama'])], indexCatalog(catalog)), { ids: ['kokoro', 'ollama'], unknown: [] }, 'mcp: código SA- vira os itens')
+    eq(expandIds([encodeSetup(['kokoro', 'sumiu'])], indexCatalog(catalog)), { ids: ['kokoro'], unknown: ['sumiu'] }, 'mcp: item do código fora do catálogo volta em unknown')
+    eq(expandIds('ollama', indexCatalog(catalog)).ids, ['ollama'], 'mcp: um id só, como texto, não vira letras')
+    const revTexto: any = await tools.install_plan({ ids: 'pack:reversa-ctf' })
+    ok(revTexto.advancedUse?.packs.some((p: any) => p.id === 'reversa-ctf'), 'mcp: pack pedido como texto também leva o aviso')
+    for (const ruim of [null, 42, [], 'x']) ok(((await handleMessage(ruim as any, tools, 'v1')) as any)?.error?.code === -32600, `mcp: mensagem ${JSON.stringify(ruim)} recebe erro, sem derrubar o conector`)
   })
 })

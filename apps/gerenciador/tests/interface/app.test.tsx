@@ -7,13 +7,13 @@ import { createDemoApi } from '../../src/interface/src/api/demo'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
-async function mount() {
+async function mount(initialRequest: { ids: string[]; from: 'site' } | null = null) {
   const api = createDemoApi()
   const boot = await api.boot()
   const store = createStore({ ...initialState(boot), lang: 'pt' })
   render(
     <AppProvider store={store} api={api}>
-      <App />
+      <App initialRequest={initialRequest} />
     </AppProvider>,
   )
   return { api, store }
@@ -28,6 +28,9 @@ describe('janela em modo demonstração', () => {
     await mount()
     expect(screen.getByRole('heading', { level: 1, name: 'Instalados' })).toBeTruthy()
     expect(screen.getAllByRole('row').length).toBeGreaterThan(10)
+    // Tabela para o leitor de tela: cada coluna de cada linha é célula ou título de coluna.
+    expect(screen.getAllByRole('columnheader').length).toBeGreaterThan(0)
+    for (const linha of screen.getAllByRole('row')) for (const c of Array.from(linha.children)) expect(['cell', 'columnheader']).toContain(c.getAttribute('role'))
     expect(screen.getByRole('button', { name: /Atualizar tudo \(3\)/ })).toBeTruthy()
     expect(screen.getAllByText(/Atualização/).length).toBeGreaterThan(0)
   })
@@ -47,6 +50,16 @@ describe('janela em modo demonstração', () => {
       nav(button)
       expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
     }
+  })
+
+  test('link com id fora do catálogo avisa em vez de sumir', async () => {
+    await mount({ ids: ['nao-existe', 'superpowers'], from: 'site' })
+    expect(await screen.findByText(/Não achei no catálogo: nao-existe/)).toBeTruthy()
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+    cleanup()
+    await mount({ ids: ['SA-XXXX'], from: 'site' })
+    expect(await screen.findByText(/Não achei no catálogo: SA-XXXX/)).toBeTruthy()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   test('a linha abre a gaveta de detalhes e o Esc fecha', async () => {

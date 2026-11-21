@@ -256,6 +256,26 @@ describe('atualização do agente', () => {
     expect(reiniciou).toBe(1)
   })
 
+  test('duas procuras ao mesmo tempo baixam o pacote uma vez só', async () => {
+    const dir = tmp()
+    let baixou = 0
+    const devagar = (async (u: string) => {
+      if (String(u).endsWith('app.json')) {
+        await new Promise((r) => setTimeout(r, 30))
+        return new Response(JSON.stringify(feed(sha256(pacote))))
+      }
+      baixou++
+      await new Promise((r) => setTimeout(r, 30))
+      return new Response(pacote)
+    }) as unknown as typeof fetch
+    const a = criarAtualizacao({ versao: '3.2.0', dir, auto: () => true, fetch: devagar, emit: () => undefined, log: semLog, reiniciar: () => undefined })
+    await Promise.all([a.check(), a.check()])
+    await new Promise((r) => setTimeout(r, 200))
+    expect(baixou).toBe(1)
+    expect(a.get().status).toBe('ready')
+    expect(existsSync(join(dir, 'versoes', '3.3.0', 'dist', 'specialist-agent.mjs'))).toBe(true)
+  })
+
   test('pacote que não confere com o sha256 não entra', async () => {
     const dir = tmp()
     const a = criarAtualizacao({ versao: '3.2.0', dir, auto: () => false, fetch: fetchFalso('b'.repeat(64)), emit: () => undefined, log: semLog, reiniciar: () => undefined })
@@ -299,6 +319,22 @@ describe('o que o agente pede ao sistema', () => {
     const s = criarSistema({ os: 'win', env: {}, home: 'C:\\U', lixeiraPropria: 'C:\\L', spawn: (c, a) => (chamados.push(c, ...a), { on: () => undefined, unref: () => undefined }), run: () => ({ status: 0, stdout: 'ProgId    REG_SZ    FirefoxURL' }), existe: (p) => p === edge })
     expect(s.abrirJanela('http://127.0.0.1:47821/')).toBe(true)
     expect(chamados).toEqual([edge, '--app=http://127.0.0.1:47821/', '--window-size=1280,840'])
+  })
+
+  test('abrir a pasta de um programa mostra o arquivo, sem rodar o programa', () => {
+    const chamados: [string, string[]][] = []
+    const sistema = (os: 'win' | 'mac' | 'linux') =>
+      criarSistema({ os, env: {}, home: '/u', lixeiraPropria: '/l', spawn: (c, a) => (chamados.push([c, a]), { on: () => undefined, unref: () => undefined }), existe: () => true, ehPasta: (p) => !p.endsWith('.exe') && p !== '/usr/bin/ollama' })
+    expect(sistema('win').abrirPasta('C:\\P\\Ollama\\ollama.exe')).toBe(true)
+    expect(sistema('win').abrirPasta('C:\\P\\Ollama')).toBe(true)
+    expect(sistema('mac').abrirPasta('/Applications/LM Studio.app')).toBe(true)
+    expect(sistema('linux').abrirPasta('/usr/bin/ollama')).toBe(true)
+    expect(chamados).toEqual([
+      ['explorer.exe', ['/select,C:\\P\\Ollama\\ollama.exe']],
+      ['explorer.exe', ['C:\\P\\Ollama']],
+      ['open', ['-R', '/Applications/LM Studio.app']],
+      ['xdg-open', ['/usr/bin']],
+    ])
   })
 
   test('texto seguro para o PowerShell', () => {

@@ -37,7 +37,7 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
       ligarEmSegundoPlano(process.argv[1]!, process.env, cam.home)
       const s = await esperarNoAr(porta)
       if (!s) {
-        fail(`  O agente não ligou. Veja ${tilde(cam.logs)}/agente.log`)
+        fail(`  O agente não ligou. Veja ${tilde(join(cam.logs, 'agente.log'))}`)
         return 1
       }
       say(c.green(`  ✓ Agente no ar em http://127.0.0.1:${porta}`))
@@ -74,7 +74,7 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
     say(`  ${c.bold(BRAND)}`)
     say(`  Agente: ${noAr ? c.green(`no ar, versão ${noAr.versao}, http://127.0.0.1:${porta}`) : c.dim('desligado')}`)
     say(`  Instalação: ${instalada ? `versão ${instalada} em ${tilde(cam.agente)}` : c.dim(`não instalado (instale com ${CLI} abrir)`)}`)
-    say(`  Registro: ${tilde(cam.logs)}/agente.log`)
+    say(`  Registro: ${tilde(join(cam.logs, 'agente.log'))}`)
     return 0
   }
 

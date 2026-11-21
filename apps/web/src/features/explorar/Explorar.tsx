@@ -1,7 +1,7 @@
 'use client'
 // Explorar: busca, filtros e ordem sobre todo o catálogo.
 import { useEffect, useMemo, useState } from 'react'
-import { CATALOGO, ITENS, LIMITE_ESTRELAS } from '@/lib/catalogo'
+import { CATALOGO, ITENS } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { classesBotao } from '@/components/Botao'
 import { Icone } from '@/components/Icone'
@@ -9,7 +9,7 @@ import { CabecalhoSecao } from '@/components/Secao'
 import { Vazio } from '@/components/Vazio'
 import { CartaoItem, GradeItens } from '../catalogo/CartaoItem'
 import { useVeredito } from '../meu-pc/usePC'
-import { ORDENS, filtrosAtivos, ordenar, passa, type Ordem } from './filtros'
+import { ORDENS, filtrosAtivos, novosEscondidos, ordenar, passa, type Ordem } from './filtros'
 import { PainelFiltros } from './PainelFiltros'
 import { useFiltros } from './useFiltros'
 import s from './Explorar.module.css'
@@ -38,8 +38,10 @@ export function Explorar() {
   const pequena = useTelaPequena()
   const [aberto, setAberto] = useState(true)
   useEffect(() => setAberto(!pequena), [pequena])
-  const lista = useMemo(() => ordenar(ITENS.filter((m) => passa(m, { ...f, q }, { T, naoRoda: (x) => vered(x).k === 'no', agora: T.agora })), f.sort, T), [f, q, T, vered])
-  const escondidos = f.novos ? 0 : ITENS.filter((m) => m.gh.estrelas < LIMITE_ESTRELAS).length
+  const { lista, escondidos } = useMemo(() => {
+    const ctx = { T, naoRoda: (x: (typeof ITENS)[number]) => vered(x).k === 'no', agora: T.agora }
+    return { lista: ordenar(ITENS.filter((m) => passa(m, { ...f, q }, ctx)), f.sort, T), escondidos: novosEscondidos(ITENS, { ...f, q }, ctx) }
+  }, [f, q, T, vered])
   const n = filtrosAtivos(f)
   return (
     <div className="tela">

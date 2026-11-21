@@ -140,6 +140,7 @@ export const screens = {
   'rm.program': "System apps are uninstalled from the system's app list. I'll open it for you.",
   'rm.manual': 'Only removes the installed mark. Nothing is deleted.',
   'err.plan': "Couldn't build the plan.",
+  'err.unknownIds': (ids) => `Not in the catalog: ${ids}. Check the link or the code.`,
   'err.check': "Couldn't check right now.",
   'toast.queued': 'Queued. Follow it in Activity.',
   'toast.disabling': 'Disabling the unused items.',

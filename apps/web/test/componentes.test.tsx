@@ -10,6 +10,7 @@ import { FaixaApp } from '@/features/inicio/FaixaApp'
 import { CartaoInstalar } from '@/features/inicio/CartaoInstalar'
 import { Terminal } from '@/features/inicio/Terminal'
 import { MeuSetup } from '@/features/setup/MeuSetup'
+import { Explorar } from '@/features/explorar/Explorar'
 import { Comunidade } from '@/features/comunidade/Comunidade'
 import { AvisoAvancado } from '@/features/avancado/AvisoAvancado'
 import { CartaoPack } from '@/features/packs/CartaoPack'
@@ -105,6 +106,12 @@ describe('comentários (giscus)', () => {
 })
 
 describe('Meu setup', () => {
+  it('vazio, o título da página é o h1', () => {
+    act(() => mudarEstado((e) => ({ ...e, setup: [] })))
+    render(<Provedores><MeuSetup /></Provedores>)
+    expect(screen.getByRole('heading', { level: 1, name: 'Seu setup está vazio' })).toBeTruthy()
+  })
+
   it('lista os itens por grupo e só libera o download depois do termo', () => {
     act(() => mudarEstado((e) => ({ ...e, setup: ['superpowers', 'ollama'] })))
     render(<Provedores><MeuSetup /></Provedores>)
@@ -114,6 +121,15 @@ describe('Meu setup', () => {
     expect(baixar.disabled).toBe(true)
     fireEvent.click(screen.getByRole('checkbox', { name: /Li e aceito/ }))
     expect((screen.getByRole('button', { name: 'Baixar instalador' }) as HTMLButtonElement).disabled).toBe(false)
+  })
+})
+
+describe('Explorar', () => {
+  it('a conta de projetos novos escondidos some quando a busca não acha nada', () => {
+    render(<Provedores><Explorar /></Provedores>)
+    expect(screen.getByText(/projetos novos escondidos/)).toBeTruthy()
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzqqqxx' } })
+    expect(screen.queryByText(/novos? escondidos?/)).toBeNull()
   })
 })
 

@@ -15,7 +15,9 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('site exportado', () => {
     expect(arquivos.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
     expect(ler('CNAME')).toBe(new URL(config.marca.url).hostname + '\n')
     expect(JSON.parse(ler('catalog.json'))).toEqual(JSON.parse(readFileSync(join(RAIZ, 'catalog/catalog.json'), 'utf8')))
-    expect(ler('app.json')).toBe(readFileSync(join(RAIZ, 'catalog/app.json'), 'utf8'))
+    // O geradoEm muda a cada "node scripts/dados.mjs" (typecheck, dev, prévia): compara o resto do feed.
+    const semHora = (texto: string) => ({ ...JSON.parse(texto), geradoEm: null })
+    expect(semHora(ler('app.json'))).toEqual(semHora(readFileSync(join(RAIZ, 'catalog/app.json'), 'utf8')))
   })
   it('cada página com pasta de dados também tem um index.html dentro dela', () => {
     const paginas = readdirSync(OUT).filter((n) => n.endsWith('.html') && n !== 'index.html' && existsSync(join(OUT, n.slice(0, -5))))

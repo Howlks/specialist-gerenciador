@@ -139,6 +139,7 @@ export const screens = {
   'rm.program': 'Programas do sistema se desinstalam pela lista de programas. Eu abro para você.',
   'rm.manual': 'Só tira a marca de instalado. Nada é apagado.',
   'err.plan': 'Não consegui montar o plano.',
+  'err.unknownIds': (ids) => `Não achei no catálogo: ${ids}. Confira o link ou o código.`,
   'err.check': 'Não consegui verificar agora.',
   'toast.queued': 'Na fila. Acompanhe em Fila.',
   'toast.disabling': 'Desativando os itens sem uso.',

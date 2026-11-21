@@ -22,7 +22,11 @@ function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
   return applyOverrides(detected, overrides)
 }
 
-function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
+/** Na simulação de outro sistema, os instaladores que esse sistema costuma ter (Linux sem Homebrew, com apt-get e sudo). */
+const NA_PREVIA: Record<OS, readonly string[]> = { win: ['winget'], mac: ['brew'], linux: ['apt-get', 'sudo'] }
+export const temNaPrevia = (os: OS) => (cmd: string) => NA_PREVIA[os].includes(cmd)
+
+export function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
   for (const u of unknown) {
     if (u.kind === 'code') fail(`  O código ${u.target} não é válido. Confira se copiou ele inteiro.`)
     else if (u.fromCode) fail(`  O código tem "${u.target}", que não está neste catálogo. Rode com --atualizar ou tire esse item.`)
@@ -52,8 +56,9 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
   const here = currentOS(process.platform)
   const sistema = flagText(flags, 'sistema')
   const os = sistema ? parseOS(sistema) : here
+  // --sistema é só para ver o plano: mesmo igual a este sistema, sem --simular é recusado (em todo sistema).
+  if (sistema && !flags.simular) throw new UsageError('--sistema só funciona junto com --simular (para ver o plano de outro sistema).')
   const preview = os !== here
-  if (preview && !flags.simular) throw new UsageError('--sistema só funciona junto com --simular (para ver o plano de outro sistema).')
   const list = resolveDeps(ids, index.byId).ids.map((id) => index.byId[id]!)
   const needsPC = !preview && list.some((m) => ((m.env.includes('app') || m.req.from) && (m.req.r || m.req.v || m.req.from)) || hasTorch(m))
   const pc = readPC(flags, os, needsPC)
@@ -65,7 +70,7 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
     cat,
     index,
     preview
-      ? { os, pc, base, home, join, has: (cmd) => ['winget', 'brew', 'apt-get', 'sudo'].includes(cmd), hasPrereq: () => false }
+      ? { os, pc, base, home, join, has: temNaPrevia(os), hasPrereq: () => false }
       : {
           os,
           pc,

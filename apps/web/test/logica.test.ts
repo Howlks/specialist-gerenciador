@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { decodeCode as decodeCore } from '@specialist-agent/core/codes'
 import { pcKnown as pcConhecidoCore, verdict as vereditoCore } from '@specialist-agent/core/hardware'
-import { ITENS, PACKS, itemPorId } from '@/lib/catalogo'
+import { ITENS, LIMITE_ESTRELAS, PACKS, itemPorId } from '@/lib/catalogo'
 import { codigoDoSetup, idsDoCodigo } from '@/lib/codigos'
 import { FUSOS_BRASIL, detectLang } from '@/lib/i18n/detectar'
 import { crc16, pixPayload } from '@/features/apoio/pix'
 import { acharPack } from '@/features/achar-pack/achar'
 import { normalizarRepo, urlEnviarPack, REPO_PADRAO } from '@/features/comunidade/enviar'
 import { lerComunidade } from '@/features/comunidade/dados'
-import { FILTROS_PADRAO, limparFiltros, passa } from '@/features/explorar/filtros'
+import { FILTROS_PADRAO, limparFiltros, novosEscondidos, passa } from '@/features/explorar/filtros'
 import { detectOS, parseGPU } from '@/features/meu-pc/gpu'
 import { pcConhecido, pcCurto, pcLongo } from '@/features/meu-pc/pc'
 import { veredito, vereditoPack } from '@/features/meu-pc/veredito'
@@ -122,6 +122,15 @@ describe('Explorar, setup e segurança', () => {
     expect(passa(m, { ...FILTROS_PADRAO, q: 'metodo' }, ctx)).toBe(true)
     expect(passa(m, { ...FILTROS_PADRAO, q: 'engineer' }, { ...ctx, T: EN })).toBe(true)
     expect(passa(m, { ...FILTROS_PADRAO, q: 'xyzzy' }, ctx)).toBe(false)
+  })
+  it('a conta de projetos novos escondidos segue a busca e os filtros', () => {
+    const ctx = { T: PT, naoRoda: () => false }
+    const novos = ITENS.filter((m) => m.gh.estrelas < LIMITE_ESTRELAS)
+    expect(novos.length).toBeGreaterThan(0)
+    expect(novosEscondidos(ITENS, FILTROS_PADRAO, ctx)).toBe(novos.length)
+    expect(novosEscondidos(ITENS, { ...FILTROS_PADRAO, q: 'zzzqqqxx' }, ctx)).toBe(0)
+    expect(novosEscondidos(ITENS, { ...FILTROS_PADRAO, kind: [novos[0]!.kind] }, ctx)).toBe(novos.filter((m) => m.kind === novos[0]!.kind).length)
+    expect(novosEscondidos(ITENS, { ...FILTROS_PADRAO, novos: true }, ctx)).toBe(0)
   })
   it('dependências entram antes e o que está instalado sai, a não ser que a pessoa peça', () => {
     const comDep = ITENS.find((m) => m.deps.length)!
