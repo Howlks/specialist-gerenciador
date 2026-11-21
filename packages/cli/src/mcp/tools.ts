@@ -14,7 +14,7 @@ import type { Controlador } from '@specialist-agent/core/node/controlador/contro
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
 import { pedirAoAgente } from '../agente/abrir.ts'
 import { caminhos } from '../agente/caminhos.ts'
-import { esperarNoAr, ligarEmSegundoPlano, portaDoAgente } from '../agente/processo.ts'
+import { esperarAgente, ligarEmSegundoPlano } from '../agente/processo.ts'
 import { defaultBase } from '../context.ts'
 import { abrirControlador } from '../controlador.ts'
 import { stepText } from '../install/print.ts'
@@ -168,7 +168,7 @@ async function pedirAoGerenciador(ids: string[], os: OS): Promise<boolean> {
   if (await pedirAoAgente(c, ids)) return true
   if (!existsSync(c.carregador)) return false
   ligarEmSegundoPlano(c.carregador, process.env, c.home)
-  return !!(await esperarNoAr(portaDoAgente(c.estado))) && pedirAoAgente(c, ids)
+  return !!(await esperarAgente(c.estado)) && pedirAoAgente(c, ids)
 }
 
 export interface ToolOptions {

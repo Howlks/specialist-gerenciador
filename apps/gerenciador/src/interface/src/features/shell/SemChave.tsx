@@ -7,6 +7,7 @@ export function SemChave() {
   const { t } = useI18n()
   const a = useActions()
   const need = useUi((s) => s.needWindow)
+  const saved = useUi((s) => s.needSaved)
   if (!need) return null
   return (
     <Banner
@@ -19,7 +20,7 @@ export function SemChave() {
         </Button>
       }
     >
-      {t('win.need')}
+      {t(saved ? 'win.need' : 'win.needRedo')}
     </Banner>
   )
 }

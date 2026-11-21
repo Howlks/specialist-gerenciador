@@ -5,8 +5,9 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { abrirGerenciador } from '../src/agente/abrir.ts'
+import { abrirGerenciador, pedirAoAgente } from '../src/agente/abrir.ts'
 import { caminhos } from '../src/agente/caminhos.ts'
+import { agenteDoEstado, chamarAgente, desligar, esperarAgente } from '../src/agente/processo.ts'
 import { cmdAgente } from '../src/commands/agente.ts'
 
 const TOKEN = 'x'.repeat(40)
@@ -15,12 +16,16 @@ afterEach(() => {
   for (const s of servidores.splice(0)) s.close()
 })
 
+/** Os cabeçalhos Authorization que os agentes falsos receberam (quem recebe o código secreto). */
+const autorizacoes: string[] = []
+
 /** Agente falso: responde /saude e ignora /api/desligar (não desliga). */
-function agenteFalso(versao: string, porta = 0): Promise<number> {
+function agenteFalso(versao: string, porta = 0, pid = 1): Promise<number> {
   return new Promise((ok, erro) => {
     const s = createServer((req, res) => {
       res.setHeader('content-type', 'application/json')
-      if (req.url === '/saude') res.end(JSON.stringify({ app: 'specialist-agent', versao, pid: 1 }))
+      if (req.headers.authorization) autorizacoes.push(String(req.headers.authorization))
+      if (req.url === '/saude') res.end(JSON.stringify({ app: 'specialist-agent', versao, pid }))
       else res.end('{}')
     })
     s.once('error', erro)
@@ -37,7 +42,7 @@ function casa(porta: number, comToken = true) {
   mkdirSync(c.agente, { recursive: true })
   writeFileSync(c.carregador, '// x')
   writeFileSync(c.atual, '{"versao":"2.0.0"}')
-  writeFileSync(c.estado, JSON.stringify(comToken ? { token: TOKEN, porta } : { porta }))
+  writeFileSync(c.estado, JSON.stringify(comToken ? { token: TOKEN, porta, pid: 1 } : { porta, pid: 1 }))
   return { home, c }
 }
 
@@ -75,25 +80,13 @@ describe('atualização pelo npx respeita as escolhas', () => {
   }, 30000)
 })
 
-describe('parar e remover com o agente no ar e sem o código', () => {
-  it('parar não diz já desligado; remover recusa e deixa a pasta', async () => {
-    let porta: number
-    try {
-      porta = await agenteFalso('1.0.0', 47821)
-    } catch {
-      return // a porta padrão está em uso nesta máquina
-    }
-    const { home, c } = casa(porta, false)
-    // Sem o código, lerEstado devolve null e a porta volta ao padrão: é onde o agente falso está.
+describe('remover com o agente no ar que não desliga', () => {
+  it('com o código e o pid do estado, mas o agente não desliga, recusa e deixa a pasta', async () => {
+    const porta = await agenteFalso('1.0.0')
+    const { home, c } = casa(porta)
     const antes = process.env.SA_HOME
     process.env.SA_HOME = home
     try {
-      expect(await abrirGerenciador(abertura(c, pacote('2.0.0')))).toEqual({ ok: false, motivo: 'nao-desligou' })
-      expect(await cmdAgente(['parar'], {})).toBe(1)
-      expect(await cmdAgente(['remover'], {})).toBe(1)
-      expect(existsSync(c.agente)).toBe(true)
-      // Com o código mas sem o agente desligar, também recusa.
-      writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta }))
       expect(await cmdAgente(['remover'], {})).toBe(1)
       expect(existsSync(c.agente)).toBe(true)
     } finally {
@@ -101,4 +94,106 @@ describe('parar e remover com o agente no ar e sem o código', () => {
       else process.env.SA_HOME = antes
     }
   }, 60000)
+})
+
+describe('o código secreto só vai a quem o estado nomeia (#130)', () => {
+  it('outro processo na porta (pid diferente do estado) não é o agente e nunca recebe o código', async () => {
+    const porta = await agenteFalso('1.0.0', 0, 7)
+    const { home, c } = casa(porta) // o estado diz pid 1; quem responde é o pid 7
+    autorizacoes.length = 0
+    expect(await agenteDoEstado(c.estado)).toBeNull()
+    expect(await pedirAoAgente(c, ['x'])).toBe(false)
+    const alvo = { porta, token: TOKEN, pid: 1 }
+    await expect(chamarAgente(alvo, '/api/pedido', { ids: ['x'] })).rejects.toThrow()
+    // Quem está na porta já não é o agente: nada a desligar.
+    expect(await desligar(alvo)).toBe(true)
+    const antes = process.env.SA_HOME
+    process.env.SA_HOME = home
+    try {
+      expect(await cmdAgente(['parar'], {})).toBe(0)
+    } finally {
+      if (antes === undefined) delete process.env.SA_HOME
+      else process.env.SA_HOME = antes
+    }
+    expect(autorizacoes).toEqual([])
+  })
+
+  it('o estado sem pid (ou sem código) não nomeia ninguém', async () => {
+    const porta = await agenteFalso('1.0.0')
+    const { c } = casa(porta, false)
+    expect(await agenteDoEstado(c.estado)).toBeNull()
+    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta }))
+    expect(await agenteDoEstado(c.estado)).toBeNull()
+  })
+
+  it('a porta vem do estado e o pid confere: é o agente do usuário', async () => {
+    const porta = await agenteFalso('2.0.0')
+    const { c } = casa(porta)
+    expect(await agenteDoEstado(c.estado)).toMatchObject({ porta, token: TOKEN, pid: 1, saude: { versao: '2.0.0' } })
+    autorizacoes.length = 0
+    expect(await pedirAoAgente(c, ['x'])).toBe(true)
+    expect(autorizacoes).toEqual([`Bearer ${TOKEN}`])
+  })
+
+  it('esperarAgente acompanha o estado: a porta que o agente gravou depois é a que vale', async () => {
+    const porta = await agenteFalso('2.0.0')
+    const { c } = casa(porta)
+    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: porta + 1, pid: 1 })) // porta errada no começo
+    setTimeout(() => writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta, pid: 1 })), 400)
+    expect((await esperarAgente(c.estado, 5000))?.porta).toBe(porta)
+  })
+})
+
+describe('parar e remover sem o estado achar o agente (#130)', () => {
+  const comHome = async (home: string, fn: () => Promise<void>) => {
+    const antes = process.env.SA_HOME
+    process.env.SA_HOME = home
+    try {
+      await fn()
+    } finally {
+      if (antes === undefined) delete process.env.SA_HOME
+      else process.env.SA_HOME = antes
+    }
+  }
+
+  it('agente.json ilegível e um agente respondendo na porta padrão: parar e remover recusam e deixam a pasta', async (t) => {
+    let porta: number
+    try {
+      porta = await agenteFalso('1.0.0', 47821)
+    } catch {
+      return t.skip() // a porta padrão está em uso nesta máquina
+    }
+    const { home, c } = casa(porta, false) // sem o código, o estado não lê
+    await comHome(home, async () => {
+      expect(await cmdAgente(['parar'], {})).toBe(1)
+      expect(await cmdAgente(['remover'], {})).toBe(1)
+      expect(await cmdAgente(['remover'], { tudo: true })).toBe(1)
+      expect(existsSync(c.agente)).toBe(true)
+    })
+  }, 60000)
+
+  it('estado legível e sem pid (agente desligado) com outro programa na porta padrão: parar diz desligado, sem recusar', async (t) => {
+    let porta: number
+    try {
+      porta = await agenteFalso('1.0.0', 47821, 9)
+    } catch {
+      return t.skip()
+    }
+    const { home, c } = casa(porta)
+    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: 1 })) // sem pid
+    await comHome(home, async () => {
+      expect(await cmdAgente(['parar'], {})).toBe(0)
+    })
+  })
+
+  it('a trava nomeia um agente vivo que o estado não acha: parar e remover recusam', async () => {
+    const { home, c } = casa(1) // porta 1: ninguém responde
+    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: 1 }))
+    writeFileSync(c.estado + '.lock', String(process.pid)) // um processo vivo
+    await comHome(home, async () => {
+      expect(await cmdAgente(['parar'], {})).toBe(1)
+      expect(await cmdAgente(['remover'], {})).toBe(1)
+      expect(existsSync(c.agente)).toBe(true)
+    })
+  })
 })

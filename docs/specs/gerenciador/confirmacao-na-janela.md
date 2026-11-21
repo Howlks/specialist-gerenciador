@@ -4,17 +4,17 @@
 
 ## O que faz
 
-Instalar, atualizar, ligar, desligar, remover, voltar versão, aceitar comando e reiniciar na versão nova só rodam com a chave de uma janela aberta pelo atalho ou pelo terminal. Uma chamada sem a chave não roda: vira um pedido pendente, que a janela de verdade mostra para a pessoa confirmar. As outras chamadas não pedem a chave.
+Instalar, atualizar, ligar, desligar, remover, voltar versão, aceitar comando e reiniciar na versão nova só rodam com a chave de uma janela aberta pelo atalho ou pelo terminal. Uma chamada sem a chave não roda: vira um pedido pendente, que a janela de verdade mostra para a pessoa confirmar. Toda chamada que muda algo, até metadado e lista, também pede a chave. Só as de leitura não pedem.
 
 ## Regras
 
-R1. Pedem a chave (`X-SA-Janela`): `install`, `update`, `toggle`, `remove`, `rollback`, `answer` (aceitar ou recusar o comando de um marketplace, inclusive com valor `null`) e `updateInstall` (reiniciar na versão nova).
+R1. Pedem a chave (`X-SA-Janela`): `install`, `update`, `toggle`, `remove`, `rollback`, `answer` (aceitar ou recusar o comando de um marketplace, inclusive com valor `null`), `updateInstall` (reiniciar na versão nova), `settings` (todo ajuste, com ou sem `base`), `mark`, `ignoreVersion`, `cancel`, `clearJobs`, `pickFolder`, `open`, `webExport`, `webForget`, `accountLogin`, `accountLogout`, `accountDismiss` e `accountErase`.
 R2. Sem a chave, a chamada responde 403 `confirmar` e não entra na fila.
-R3. Sem a chave, `install`, `update`, `toggle`, `remove` e `rollback` guardam um pedido pendente (origem `link`) e mandam o evento `request`. `answer` e `updateInstall` só recusam. Ids fora do catálogo são descartados; sem nenhum id conhecido, não há pedido nem evento.
+R3. Sem a chave, `install`, `update`, `toggle`, `remove` e `rollback` guardam um pedido pendente (origem `link`) e mandam o evento `request`. As demais chamadas que pedem a chave só recusam (o 403 leva `guardado: false`). Ids fora do catálogo são descartados; sem nenhum id conhecido, não há pedido nem evento.
 R4. O pedido pendente de `update`, `toggle` e `remove` é por item do catálogo. O de `rollback` é pela chave da coisa instalada.
 R5. Com nenhuma janela conectada, o agente abre uma janela nova no pedido pendente.
 R6. Com a chave, a chamada zera o pedido pendente, sem mandar evento, e põe a tarefa na fila.
-R7. Não pedem a chave: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `settings`, `mark`, `open`, `copy` (devolve `false`), `pickFolder`, `cancel`, `clearJobs`, `ignoreVersion`, `dismissRequest`, `webList`, `webExport`, `webForget`, `updateCheck`, `updateDownload` e todas as de conta, inclusive `accountErase`.
+R7. Não pedem a chave: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (devolve `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel` e `accountSync`. `dismissRequest`, `updateDownload` e `accountSync` gravam algo (o pedido pendente, um arquivo baixado, o Drive) e seguem sem chave: ver as falhas conhecidas.
 R8. Argumentos conferidos antes do uso: texto de até 500 caracteres, lista de até 200 textos de até 200, ajustes por lista permitida, alvo de `open` com um campo só (`url`, `path` ou `reveal`, até 2000). Argumento inválido responde 500 com o nome da conferência (`texto`, `lista`, `alvo`).
 R9. `toggle` e `remove` com chave que não existe ou sem a permissão (`can.toggle`, `can.remove`), e `rollback` sem versão guardada, respondem 200 `null` antes de conferir a chave da janela: sem 403 e sem pedido.
 R10. Na janela, o 403 `confirmar` fecha o modal aberto e mostra a faixa "Esta janela não foi aberta pelo atalho", com o botão "Abrir o gerenciador" (`POST /api/nova-janela`).
@@ -46,10 +46,8 @@ R16. `POST /api/pedido`, com o cookie ou com o código secreto (`Bearer`), cria 
 ## Falhas conhecidas
 
 - Sem id do catálogo (coisa instalada fora dele em `update`, `toggle` e `remove`, ou ids desconhecidos em `install`), não há pedido pendente: só vem o 403. `apps/gerenciador/src/agente/rpc.ts:95`, `apps/gerenciador/src/agente/controller.ts:161`
-- A janela trata o 403 como sucesso: mostra "Na fila", vai para a Fila e, no ligar e desligar, o item fica ocupado até recarregar. `apps/gerenciador/src/interface/src/state/actions.ts:107`
-- `settings` troca a pasta base sem a chave. É nela que as instalações gravam. `apps/gerenciador/src/agente/rpc.ts:196`
-- Sem a chave, `webExport` grava `.zip` no disco, `webForget` apaga `.zip` do disco e `open` abre qualquer pasta existente. `apps/gerenciador/src/agente/rpc.ts:227`, `apps/gerenciador/src/agente/web.ts:80`, `apps/gerenciador/src/agente/rpc.ts:234`, `apps/gerenciador/src/agente/rpc.ts:211`
-- Sem a chave, `accountErase` apaga os dados do Drive, `mark` grava no registro, `cancel` para tarefas e `ignoreVersion` esconde atualizações. `apps/gerenciador/src/agente/rpc.ts:248`, `apps/gerenciador/src/agente/rpc.ts:203`, `apps/gerenciador/src/agente/rpc.ts:184`, `apps/gerenciador/src/agente/rpc.ts:169`
+- Sem a chave, `dismissRequest` zera o pedido pendente, `updateDownload` grava o arquivo da versão nova e `accountSync` grava no Drive. Mudam pouco ou só o que o agente já faria sozinho, mas a frase "mudança pede a chave" não vale para elas. `apps/gerenciador/src/agente/rpc.ts`
+- `confirmRollback` com a chave e retorno vazio (sem passos ou sem versão anterior) mostra só o aviso de erro genérico. `apps/gerenciador/src/interface/src/state/request-actions.ts`
 - A chave fica no `localStorage` do endereço: uma aba aberta depois no mesmo endereço, sem o atalho, herda a chave e confirma. `apps/gerenciador/src/interface/src/api/http.ts:18`, `apps/gerenciador/src/interface/src/api/http.ts:36`
 - Ao confirmar com a chave, o pedido pendente some sem evento: outra janela com o modal do pedido aberto não é avisada. `apps/gerenciador/src/agente/rpc.ts:127`
 - Argumento inválido responde 500 e vai para o log como falha do agente, não 400. `apps/gerenciador/src/agente/servidor.ts:298`

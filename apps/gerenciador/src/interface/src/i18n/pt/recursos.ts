@@ -17,6 +17,7 @@ export const recursos = {
   'req.enableN': (n) => (n === 1 ? 'Ligar 1 item' : `Ligar ${n} itens`),
   'req.updateN': (n) => (n === 1 ? 'Atualizar 1 item' : `Atualizar ${n} itens`),
   'win.need': 'Esta janela não foi aberta pelo atalho do Specialist Agent, então não pode confirmar mudanças. O pedido ficou guardado: abra o gerenciador para conferir e confirmar.',
+  'win.needRedo': 'Esta janela não foi aberta pelo atalho do Specialist Agent, então não pode confirmar mudanças. Nada foi guardado: abra o gerenciador e refaça o pedido por lá.',
   'win.open': 'Abrir o gerenciador',
   'rb.action': 'Voltar versão',
   'rb.title': (n) => `Voltar ${n} para a versão anterior?`,

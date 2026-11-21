@@ -52,6 +52,9 @@ export class ErroAgente extends Error {
   }
 }
 
+/** Quanto esperar para reabrir os eventos quando o navegador desistiu deles. */
+export const ESPERA_RECONEXAO = 3000
+
 /** A conexão com o agente caiu (true) ou voltou (false): a janela mostra um aviso. */
 export const EVENTO_CONEXAO = 'sa:conexao'
 
@@ -95,14 +98,29 @@ export function criarApiHttp(base = ''): SaApi {
       throw new ErroAgente('sem-agente')
     }
     if (r.status === 401) throw new ErroAgente('sem-sessao')
-    const j = (await r.json().catch(() => null)) as { ok?: boolean; valor?: unknown; erro?: string } | null
+    const j = (await r.json().catch(() => null)) as { ok?: boolean; valor?: unknown; erro?: string; guardado?: boolean } | null
     // Sem a chave da janela, a mudança não roda: a janela avisa e oferece abrir uma janela que pode confirmar.
     if (r.status === 403 && j?.erro === 'confirmar') {
-      window.dispatchEvent(new CustomEvent(EVENTO_SEM_CHAVE))
+      window.dispatchEvent(new CustomEvent(EVENTO_SEM_CHAVE, { detail: { guardado: j.guardado === true } }))
       return null
     }
     if (!r.ok || !j?.ok) throw new ErroAgente('erro', j?.erro)
     return j.valor
+  }
+
+  /**
+   * O navegador desistiu do fluxo. Se a sessão não vale mais (o código secreto mudou com a janela aberta), reabrir não
+   * adianta: recarrega, e a janela mostra "Entre pelo atalho". Se vale, ou o agente não responde, tenta de novo depois.
+   */
+  async function tentarDeNovo() {
+    await new Promise((r) => setTimeout(r, ESPERA_RECONEXAO))
+    try {
+      const r = await fetch(`${base}/api/sessao`, { credentials: 'same-origin' })
+      if (r.status === 401) return location.reload()
+    } catch {
+      // sem agente: segue tentando
+    }
+    conectar()
   }
 
   function conectar() {
@@ -113,6 +131,13 @@ export function criarApiHttp(base = ''): SaApi {
       if (caiu) location.reload()
     })
     fonte.addEventListener('error', () => {
+      // 401 (o código secreto mudou com a janela aberta) ou outra resposta que não é o fluxo: o navegador desiste de
+      // vez (CLOSED). Tenta de novo sozinho, senão o "pronto" nunca chega e o aviso de queda fica para sempre.
+      if (fonte?.readyState === 2) {
+        fonte.close()
+        fonte = null
+        void tentarDeNovo()
+      }
       if (caiu) return
       caiu = true
       window.dispatchEvent(new CustomEvent(EVENTO_CONEXAO, { detail: true }))

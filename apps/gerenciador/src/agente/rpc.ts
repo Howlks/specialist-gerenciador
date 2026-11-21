@@ -1,5 +1,6 @@
 // O que a janela pode pedir ao agente. Os nomes e os tipos vêm de shared/api.ts.
 // Os argumentos chegam pela rede local, então cada um é conferido antes de usar.
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
@@ -32,16 +33,25 @@ interface RpcDeps {
 
 type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
 
-export class ErroArgumento extends Error {}
+export class ErroArgumento extends Error {
+  constructor(message?: string) {
+    super(message)
+    // O servidor reconhece pelo nome (responde 400) sem importar este arquivo.
+    this.name = 'ErroArgumento'
+  }
+}
 
 /**
  * Mudança pedida sem a chave da janela: vira um pedido pendente, que a janela de verdade mostra para a pessoa
  * confirmar. A chamada responde 403 "confirmar".
  */
 export class PrecisaConfirmar extends Error {
-  constructor() {
+  /** O pedido ficou mesmo guardado para a janela mostrar (false: a pessoa precisa refazer na janela com a chave). */
+  readonly guardado: boolean
+  constructor(guardado = false) {
     super('confirmar')
     this.name = 'PrecisaConfirmar'
+    this.guardado = guardado
   }
 }
 
@@ -81,8 +91,16 @@ export function alvoValido(t: unknown): OpenTarget {
   throw new ErroArgumento('alvo')
 }
 
-export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) {
+export function criarRpc(d: RpcDeps) {
   const { c, ctx, settings, registry, account, atualizacao } = d
+  // O contexto de cada chamada vive só dentro dela: depois de um await, o idioma e a chave da janela continuam os
+  // dela, mesmo com outra chamada rodando ao mesmo tempo.
+  const contexto = new AsyncLocalStorage<ContextoChamada>()
+  const chamada = {
+    get atual(): ContextoChamada | undefined {
+      return contexto.getStore()
+    },
+  }
   const lang = (): Lang => {
     const s = settings.get().lang
     return s === 'pt' || s === 'en' ? s : d.autoLang(chamada.atual)
@@ -94,8 +112,8 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
   /** Só roda com a chave da janela. Sem ela, guarda o pedido para a janela mostrar e recusa a chamada. */
   function naJanela(acao: RequestAction | null, ids: string[] = []) {
     if (chamada.atual?.confirmado) return
-    if (acao && ids.length) c.handleRequest(ids, 'link', acao)
-    throw new PrecisaConfirmar()
+    const guardado = !!acao && ids.length > 0 && c.handleRequest(ids, 'link', acao) === true
+    throw new PrecisaConfirmar(guardado)
   }
   const itensDe = (keys: string[]) => [...new Set(keys.map((k) => c.entryByKey(k)?.itemId).filter((x): x is string => !!x))]
 
@@ -172,6 +190,7 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       return c.jobs.add({ kind: 'rollback', title: T().rollback(e.name), steps, targets: [e.key] })
     },
     ignoreVersion: async (key, version) => {
+      naJanela(null)
       const k = texto(key)
       if (!c.entryByKey(k)) throw new ErroArgumento('chave')
       const v = version === null ? null : texto(version, 64)
@@ -186,10 +205,11 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       const f = process.env.SA_NO_NET ? undefined : d.fetch
       return novidades(e, c.index.byId[e.itemId || ''] || null, c.statusInfo(e.key), c.versoes.anterior(e.key), f, lang())
     },
-    cancel: async (id) => c.jobs.cancel(texto(id)),
+    // Tudo que muda algo (até metadado e lista de tarefas) só roda pela janela com a chave: o cookie e o Bearer só leem.
+    cancel: async (id) => (naJanela(null), c.jobs.cancel(texto(id))),
     // Aceitar o comando de um marketplace também é uma mudança: só pela janela.
     answer: async (id, value) => (naJanela(null), c.jobs.answer(texto(id), value === null ? null : texto(value, 2000))),
-    clearJobs: async () => (c.jobs.clearFinished(), c.jobs.list()),
+    clearJobs: async () => (naJanela(null), c.jobs.clearFinished(), c.jobs.list()),
     usage: async (refresh) => (sim(refresh) || !c.usage ? c.refreshUsage() : c.usage),
     hw: async (refresh) => c.detectHw(sim(refresh)),
     details: async (key) => {
@@ -199,8 +219,8 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       return e.tokens ? { tokens: e.tokens } : null
     },
     settings: async (patch) => {
-      // Trocar a pasta base muda para onde as instalações vão: só pela janela.
-      if (patch && typeof patch === 'object' && 'base' in patch) naJanela(null)
+      // Todo ajuste muda o que o agente faz (a pasta base muda para onde as instalações vão): só pela janela.
+      naJanela(null)
       const valido = ajustesValidos(patch)
       const s = settings.set(valido)
       if (valido.base !== undefined) ctx.base = s.base || createEnv({ home: ctx.home }).base
@@ -208,6 +228,7 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       return { settings: s, lang: lang(), paths: paths() }
     },
     mark: async (id, on) => {
+      naJanela(null)
       const item = texto(id, 200)
       if (!c.index.byId[item]) return null
       if (sim(on)) registry.mark(item, 'mark')
@@ -224,7 +245,7 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
     },
     // Copiar é da própria janela (área de transferência do navegador).
     copy: async () => false,
-    pickFolder: async () => d.sistema.escolherPasta(ctx.base, T().pickFolder),
+    pickFolder: async () => (naJanela(null), d.sistema.escolherPasta(ctx.base, T().pickFolder)),
     decode: async (code) => {
       const t = texto(code, 2000)
       return isSetupCode(t) ? decodeCode(t).filter((id) => c.index.byId[id]) : null
@@ -251,12 +272,12 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
     updateCheck: async () => atualizacao.check(),
     updateDownload: async () => atualizacao.download(),
     updateInstall: async () => (naJanela(null), atualizacao.install()),
-    accountLogin: async () => account.signIn(),
+    accountLogin: async () => (naJanela(null), account.signIn()),
     accountCancel: async () => account.cancel(),
-    accountLogout: async () => account.signOut(),
+    accountLogout: async () => (naJanela(null), account.signOut()),
     accountSync: async () => account.sync(),
     accountErase: async () => (naJanela(null), account.erase()),
-    accountDismiss: async (itemId) => account.dismiss(texto(itemId, 200)),
+    accountDismiss: async (itemId) => (naJanela(null), account.dismiss(texto(itemId, 200))),
   }
 
   const metodos = new Set(Object.keys(handlers))
@@ -264,8 +285,7 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
   async function chamar(metodo: string, args: unknown[], ctxChamada: ContextoChamada) {
     const fn = handlers[metodo as keyof SaCalls] as ((...a: unknown[]) => unknown) | undefined
     if (!fn) throw new ErroArgumento('metodo')
-    chamada.atual = ctxChamada
-    return emOperacao(() => fn(...args))
+    return contexto.run(ctxChamada, () => emOperacao(() => fn(...args)))
   }
 
   return { metodos, chamar, handlers }

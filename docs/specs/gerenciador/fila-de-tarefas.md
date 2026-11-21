@@ -27,7 +27,7 @@ R16. Na janela, a tarefa em `waiting` fica sempre aberta e não fecha. Rodando, 
 R17. A janela mostra: estado, barra de progresso, aprovação (aceitar ou recusar), "Sua vez" (copiar comando, abrir página, marcar como feito), passos, log e "copiar log".
 R18. Tarefa de atualizar mostra "Novidades da versão" de até 5 itens.
 R19. Quando uma tarefa que já está na lista da janela passa a `done`, `manual` ou `error`, a janela mostra um aviso na tela, uma vez por tarefa. `canceled` não avisa, nem tarefa que chega à janela já terminada. Com "Avisos" ligado, permissão do navegador concedida e a janela fora de vista, também manda uma notificação.
-R20. `cancel` e `clearJobs` não pedem a chave da janela; `answer` pede.
+R20. `cancel`, `clearJobs` e `answer` pedem a chave da janela.
 R21. Aceitar repassa ao passo o texto recebido (até 2000 caracteres) como sha aceito. O agente não compara esse texto com o sha256 mostrado; a janela manda o sha256 da aprovação.
 R22. Passo `exec`, `shell` ou `fn` cria o `cwd` se ele não existe. Programa ausente põe `! <arquivo>: not found` no log e o passo falha, salvo `lenient`. Passo com `refreshPath` (os pré-requisitos) relê o PATH depois de rodar.
 R23. Exceção num passo vira `error`, mesmo com `lenient`. Fora de item, com `lenient`, a tarefa segue.
@@ -58,6 +58,5 @@ R26. Tarefa que chega à janela tira os alvos dela da lista de pendentes.
 - A fila não é gravada em disco: reiniciar o agente perde as tarefas e os logs.
 - Cancelar mata todos os processos filhos do agente, inclusive os de uma verificação de atualizações ou de um scan em curso. `apps/gerenciador/src/agente/jobs.ts:212`
 - Nenhum passo `exec` ou `shell` de tarefa tem limite de tempo: um comando preso segura a fila até alguém cancelar. `apps/gerenciador/src/agente/jobs.ts:97`
-- Sem a chave da janela, qualquer chamada autenticada cancela tarefas ou limpa a lista. `apps/gerenciador/src/agente/rpc.ts:184`, `apps/gerenciador/src/agente/rpc.ts:187`
 - Na espera de aprovação, clicar para fechar a tarefa não faz nada: `waiting` ignora o que a pessoa fechou. `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:43`
 - "Limpar" não manda evento: outras janelas abertas seguem mostrando as tarefas tiradas. `apps/gerenciador/src/agente/rpc.ts:187`

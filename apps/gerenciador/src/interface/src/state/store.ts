@@ -83,6 +83,8 @@ export interface UiState {
   account: AccountState
   /** Esta janela não tem a chave para confirmar mudanças (não veio pelo atalho nem pelo terminal). */
   needWindow: boolean
+  /** O agente guardou de verdade o pedido que a janela sem chave fez (só então a janela diz que ele ficou guardado). */
+  needSaved: boolean
 }
 
 type Patch = Partial<UiState> | ((s: UiState) => Partial<UiState>)
@@ -152,6 +154,7 @@ export function initialState(b: BootData): UiState {
     update: b.update,
     account: b.account,
     needWindow: false,
+    needSaved: false,
   }
 }
 

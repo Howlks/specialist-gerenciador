@@ -156,13 +156,14 @@ export function createController(d: Deps) {
   }
 
   /** Pedido vindo do site, do terminal, do conector MCP ou de uma chamada sem a chave da janela. */
-  function handleRequest(ids: string[], from: RequestOrigin = 'link', action: RequestAction = 'install') {
+  function handleRequest(ids: string[], from: RequestOrigin = 'link', action: RequestAction = 'install'): boolean {
     // Voltar versão é por coisa instalada (chave); o resto, por item do catálogo.
     const known = action === 'rollback' ? ids.filter((k) => lastScan?.entries.some((e) => e.key === k)) : ids.filter((id) => index.byId[id])
-    if (!known.length) return
+    if (!known.length) return false
     pendingRequest = action === 'install' ? { ids: known, from } : { ids: known, from, action }
     send('request', pendingRequest)
     d.onRequest?.(pendingRequest)
+    return true
   }
 
   async function onJobDone(job: Job) {

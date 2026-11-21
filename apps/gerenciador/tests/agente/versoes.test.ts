@@ -118,6 +118,17 @@ describe('novidades', () => {
     expect(c?.notes).toBe('## Novo\nalert(1)- skill nova')
   })
 
+  test('tags da versão dão 404: não usa a última Release (seria texto de outra versão)', async () => {
+    const pedidos: string[] = []
+    const f = async (url: string) => {
+      pedidos.push(url)
+      return url.endsWith('/latest') ? Response.json({ name: 'v9.9.9', body: 'outra versão' }) : new Response('', { status: 404 })
+    }
+    const c = await novidades(plugin, byId.superpowers, { status: 'atualizar', latest: '6.4.2' }, null, f, 'pt')
+    expect(pedidos.some((u) => u.endsWith('/latest'))).toBe(false)
+    expect(c).toMatchObject({ to: '6.4.2', notes: null, title: null })
+  })
+
   test('sem internet: só o link das versões; sem repositório: nada', async () => {
     const c = await novidades(plugin, byId.superpowers, { status: 'atualizar', latest: '6.4.2' }, null, undefined, 'en')
     expect(c).toMatchObject({ notes: null, url: 'https://github.com/obra/superpowers/releases' })
@@ -170,10 +181,13 @@ describe('chamadas da janela', () => {
   })
 
   test('ignorar confere a chave e a versão', async () => {
-    const { rpc, versoes } = montar()
-    await rpc.handlers.ignoreVersion(plugin.key, '6.4.2')
+    const { rpc, versoes, janela } = montar()
+    // Sem a chave da janela, nem o metadado muda (#131).
+    await expect(rpc.chamar('ignoreVersion', [plugin.key, '6.4.2'], { idiomas: [], confirmado: false })).rejects.toThrow('confirmar')
+    expect(versoes.ignoradas()).toEqual({})
+    await janela('ignoreVersion', plugin.key, '6.4.2')
     expect(versoes.ignoradas()).toEqual({ [plugin.key]: '6.4.2' })
-    await expect(rpc.handlers.ignoreVersion(plugin.key, '6.4.2; rm -rf /')).rejects.toThrow()
-    await expect(rpc.handlers.ignoreVersion('nao:existe', '1.0')).rejects.toThrow()
+    await expect(janela('ignoreVersion', plugin.key, '6.4.2; rm -rf /')).rejects.toThrow()
+    await expect(janela('ignoreVersion', 'nao:existe', '1.0')).rejects.toThrow()
   })
 })

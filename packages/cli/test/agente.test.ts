@@ -282,3 +282,53 @@ describe('remover --tudo: outros dados e conector (#124)', () => {
     expect(JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')).mcpServers['specialist-agent']).toBeDefined()
   })
 })
+
+describe('carregador: volta para a anterior e marca a versão ruim', () => {
+  const montar = (nova: string, atual: object) => {
+    const dir = tmp()
+    for (const [v, corpo] of [['3.2.0', "console.log('SUBIU 3.2.0')"], ['3.3.0', nova]]) {
+      mkdirSync(join(dir, 'versoes', v, 'dist'), { recursive: true })
+      writeFileSync(join(dir, 'versoes', v, 'dist', 'specialist-agent.mjs'), corpo)
+    }
+    writeFileSync(join(dir, 'iniciar.mjs'), CARREGADOR)
+    writeFileSync(join(dir, 'atual.json'), JSON.stringify(atual))
+    const rodar = (env: Record<string, string> = {}) => spawnSync(process.execPath, [join(dir, 'iniciar.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROVA: '', ...env } })
+    return { dir, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')) }
+  }
+
+  it('exceção ao carregar: volta e anota a ruim', () => {
+    const m = montar("throw new Error('quebrou')", { versao: '3.3.0', anterior: '3.2.0', prova: 0 })
+    const r = m.rodar()
+    expect(r.stdout).toContain('SUBIU 3.2.0')
+    expect(m.atual()).toEqual({ versao: '3.2.0', ruins: ['3.3.0'] })
+  })
+
+  it('subiu mas nunca confirmou: a segunda partida volta e anota a ruim', () => {
+    const m = montar("console.log('SUBIU 3.3.0')", { versao: '3.3.0', anterior: '3.2.0', prova: 0 })
+    expect(m.rodar({ SA_PROVA: '1' }).stdout).toContain('SUBIU 3.3.0')
+    expect(m.atual().prova).toBe(1)
+    // dentro dos 2 minutos, outra passagem (comando, MCP) ainda não condena a versão
+    expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
+    expect(m.atual().versao).toBe('3.3.0')
+    // passados os 2 minutos sem confirmar, a próxima partida volta
+    writeFileSync(join(m.dir, 'atual.json'), JSON.stringify({ ...m.atual(), provaEm: Date.now() - 300e3 }))
+    const r = m.rodar()
+    expect(r.stdout).toContain('SUBIU 3.2.0')
+    expect(m.atual()).toEqual({ versao: '3.2.0', ruins: ['3.3.0'] })
+  })
+
+  it('passagem que não é o reinício (sem SA_PROVA) não gasta a prova nem marca a versão como ruim', () => {
+    const m = montar("console.log('SUBIU 3.3.0')", { versao: '3.3.0', anterior: '3.2.0', prova: 0 })
+    m.rodar()
+    m.rodar()
+    expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
+    expect(m.atual()).toEqual({ versao: '3.3.0', anterior: '3.2.0', prova: 0 })
+  })
+
+  it('versão sem prova (instalação normal) não volta', () => {
+    const m = montar("console.log('SUBIU 3.3.0')", { versao: '3.3.0', anterior: '3.2.0' })
+    m.rodar()
+    expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
+    expect(m.atual()).toEqual({ versao: '3.3.0', anterior: '3.2.0' })
+  })
+})

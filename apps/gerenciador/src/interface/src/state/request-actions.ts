@@ -2,6 +2,7 @@
 // a janela mostra o que vai mudar e só chama o agente depois do clique em confirmar.
 import type { SaApi } from '../../../shared/api'
 import type { Entry, PlanRequest, RequestOrigin } from '../../../shared/types'
+import { translator } from '../i18n'
 import type { Store } from './store'
 
 export type BulkAction = 'remove' | 'disable' | 'enable' | 'update'
@@ -43,13 +44,27 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       const m = get().modal
       if (m?.type !== 'rollback') return
       set({ modal: null, drawer: null })
-      await api.rollback(m.key)
+      // Sem tarefa (null: sem a chave da janela, sem passos ou sem versão anterior) ou com erro, nada entrou na fila.
+      let job = null
+      try {
+        job = await api.rollback(m.key)
+      } catch {
+        toast(translator(get().lang).t('err.action'))
+        return
+      }
+      if (!job) {
+        // null sem a chave da janela já mostra a faixa; com a chave, é sem passos ou sem versão anterior: avisa.
+        if (!get().needWindow) toast(translator(get().lang).t('err.action'))
+        return
+      }
       toast(done)
       set({ view: 'activity' })
     },
     /** Ignora a versão nova (ou, com null, volta a avisar). */
     async ignoreVersion(key: string, version: string | null, done: string) {
       const scan = await api.ignoreVersion(key, version)
+      // Sem a chave da janela a chamada volta vazia: nada mudou.
+      if (!scan) return
       set((s) => ({ scan: { ...scan, lastCheck: scan.lastCheck || s.scan.lastCheck } }))
       if (done) toast(done)
     },
@@ -58,12 +73,21 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       if (m?.type !== 'bulk') return
       const list = entriesForRequest(get().scan.entries, m.ids, m.action)
       set({ modal: null, drawer: null })
-      if (m.action === 'update') await api.update(list.map((e) => e.key))
-      else
-        for (const e of list) {
-          if (m.action === 'remove') await api.remove(e.key)
-          else await api.toggle(e.key, m.action === 'enable')
-        }
+      // Só conta o que virou tarefa: sem a chave da janela (null) ou com erro, nada entrou na fila.
+      let feitas = 0
+      let falhou = false
+      try {
+        if (m.action === 'update') feitas = (await api.update(list.map((e) => e.key))) ? 1 : 0
+        else
+          for (const e of list) {
+            const job = m.action === 'remove' ? await api.remove(e.key) : await api.toggle(e.key, m.action === 'enable')
+            if (job) feitas++
+          }
+      } catch {
+        falhou = true
+      }
+      if (falhou) toast(translator(get().lang).t('err.action'))
+      if (!feitas) return
       toast(done)
       set({ view: 'activity' })
     },

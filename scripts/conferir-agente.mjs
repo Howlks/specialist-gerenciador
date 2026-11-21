@@ -93,9 +93,12 @@ ok(entrou?.status === 302 && /HttpOnly; SameSite=Strict/.test(entrou.headers.get
 ok((await pedir(`${base}/entrar?c=${codigo}`))?.status === 403, "o código de entrada vale uma vez só");
 const cookie = (entrou?.headers.get("set-cookie") || "").split(";")[0];
 ok(!cookie.includes(estado.token), "o cookie da janela não é o código secreto");
-const soCookie = await pedir(`${base}/api/chamar/install`, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify([["context7"]]) });
+// O cookie só vale para quem se diz da própria janela (Origin deste endereço): o navegador manda isso sozinho, o fetch do Node não.
+const daJanela = { "content-type": "application/json", cookie, origin: base };
+ok((await pedir(`${base}/api/chamar/install`, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify([["context7"]]) }))?.status === 401, "o cookie repetido sem Origin (fora da janela): recusado");
+const soCookie = await pedir(`${base}/api/chamar/install`, { method: "POST", headers: daJanela, body: JSON.stringify([["context7"]]) });
 ok(soCookie?.status === 403, "só com o cookie, instalar vira pedido para confirmar na janela (nada roda)");
-ok((await pedir(`${base}/api/entrada`, { method: "POST", headers: { "content-type": "application/json", cookie }, body: "{}" }))?.status === 403, "o cookie não abre janela nova");
+ok((await pedir(`${base}/api/entrada`, { method: "POST", headers: daJanela, body: "{}" }))?.status === 403, "o cookie não abre janela nova");
 
 const ips = Object.values(networkInterfaces()).flat().filter((i) => i && i.family === "IPv4" && !i.internal).map((i) => i.address);
 for (const ip of ips.slice(0, 3)) ok(!(await pedir(`http://${ip}:${estado.porta}/saude`)), `não responde pela rede (${ip})`);

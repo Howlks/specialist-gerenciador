@@ -243,7 +243,7 @@ sequenceDiagram
     C->>SO: abre o navegador em /entrar?c=código&ir=/?instalar=ids
     SO->>J: abre a janela
     J->>A: GET /entrar?c=código
-    A-->>J: cookie sa_sessao e redireciona para /?instalar=ids com a reivindicação no fragmento da URL (sa-janela)
+    A-->>J: cookie sa_sessao_<porta> e redireciona para /?instalar=ids com a reivindicação no fragmento da URL (sa-janela)
     J->>A: POST /api/janela com a reivindicação
     A-->>J: chave da janela (guardada no localStorage)
     J->>A: POST /api/chamar/boot

@@ -7,7 +7,8 @@ import type { Store } from './store'
 export function createSyncActions(store: Store, api: SaApi, toast: (text: string) => void) {
   const { get, set } = store
   const setAccount = (account: AccountState) => set({ account })
-  const run = (p: Promise<AccountState>) => p.then(setAccount, () => undefined)
+  // Sem a chave da janela a chamada volta vazia (403): o estado da conta fica como está.
+  const run = (p: Promise<AccountState | null>) => p.then((a) => (a ? setAccount(a) : undefined), () => undefined)
 
   return {
     login: () => run(api.accountLogin()),
@@ -18,6 +19,7 @@ export function createSyncActions(store: Store, api: SaApi, toast: (text: string
     async erase() {
       set({ modal: null })
       const account = await api.accountErase()
+      if (!account) return
       setAccount(account)
       if (!account.error) toast(translator(get().lang).t('acc.erased'))
     },

@@ -3,10 +3,9 @@
 // como toda mudança, ela só roda depois do clique da pessoa na janela.
 import type { BootData, Entry, PreviousInfo } from '@specialist-agent/gerenciador/shared/types'
 import { currentOS } from '@specialist-agent/core/hardware'
-import { lerEstado } from '@specialist-agent/gerenciador/agente/estado'
 import { type Flags, UsageError } from '../args.ts'
 import { caminhos } from '../agente/caminhos.ts'
-import { portaDoAgente, saude } from '../agente/processo.ts'
+import { agenteDoEstado } from '../agente/processo.ts'
 import { CLI, c, fail, say } from '../ui.ts'
 import { abrirEm } from './abrir.ts'
 
@@ -64,12 +63,11 @@ export async function voltar(o: Volta): Promise<number> {
 export async function cmdVoltar(rest: string[], flags: Flags): Promise<number> {
   if (rest.length !== 1) throw new UsageError(`Diga o que voltar: ${CLI} voltar <id do catálogo>`)
   const cam = caminhos(currentOS(process.platform))
-  const porta = portaDoAgente(cam.estado)
-  const est = lerEstado(cam.estado)
-  if (!est || !(await saude(porta))) {
+  const ag = await agenteDoEstado(cam.estado)
+  if (!ag) {
     fail(`  O agente está desligado. Ligue com: ${CLI} agente iniciar`)
     return 1
   }
   say()
-  return voltar({ alvo: rest[0]!, chamar: rpcDoAgente(porta, est.token), abrir: (ir) => abrirEm(ir, flags), dizer: say })
+  return voltar({ alvo: rest[0]!, chamar: rpcDoAgente(ag.porta, ag.token), abrir: (ir) => abrirEm(ir, flags), dizer: say })
 }

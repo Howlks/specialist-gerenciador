@@ -9,14 +9,14 @@ import type { Lang } from '../shared/types.ts'
 import { type Account, createAccount } from './account/account.ts'
 import { createCofre } from './account/cofre.ts'
 import { createLocalProfile } from './account/local.ts'
-import { criarAtualizacao, limparVersoes } from './atualizacao.ts'
+import { atualizarCarregador, confirmarVersao, criarAtualizacao, limparVersoes } from './atualizacao.ts'
 import { createController } from './controller.ts'
 import { createEnv } from './env.ts'
-import { garantirToken, gravarEstado, limparProcesso } from './estado.ts'
+import { garantirToken, gravarEstado, limparProcesso, pegarTrava, soltarTrava } from './estado.ts'
 import { criarEventos } from './eventos.ts'
 import { buildPath, loginShellPath } from './exec.ts'
 import { detectLang, resolveLang } from './lang.ts'
-import { criarLog, textoErro } from './log.ts'
+import { criarLog, textoErro, textoErroSemCaminho } from './log.ts'
 import { criarRpc } from './rpc.ts'
 import { type ContextoChamada, PORTA_PADRAO, criarServidor } from './servidor.ts'
 import { criarSistema } from './sistema.ts'
@@ -29,6 +29,8 @@ export interface OpcoesAgente {
   porta?: number
   /** Também escreve o registro no terminal. */
   console?: boolean
+  /** Texto do carregador desta versão: ao subir de dentro da instalação, o agente regrava o iniciar.mjs com ele. */
+  carregador?: string
 }
 
 export interface AgenteNoAr {
@@ -41,9 +43,40 @@ export interface AgenteNoAr {
 /** O agente roda de dentro da instalação (~/.specialist-agent/agente/versoes/x.y.z)? Só então ele se atualiza sozinho. */
 export const dentroDe = (pasta: string, raiz: string) => resolve(pasta).startsWith(resolve(raiz) + sep)
 
+/** Já há um agente deste usuário rodando (a trava é dele): o segundo não sobe. */
+export class AgenteJaNoAr extends Error {
+  code = 'AGENTE_JA_NO_AR'
+  pid: number
+  constructor(pid: number) {
+    super(`já há um agente deste usuário rodando (pid ${pid})`)
+    this.pid = pid
+  }
+}
+
 export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
+  // Já foi lida pelo carregador: não passa para as tarefas e processos filhos, que não são a partida do reinício.
+  delete process.env.SA_PROVA
   const ctx = createEnv({ home: process.env.SA_HOME || undefined })
   const log = criarLog({ dir: ctx.logsDir, console: !!o.console })
+  let travou = false
+  try {
+    // Um agente por usuário: sem isto, a faixa de portas deixaria dois subirem juntos e um ficaria órfão.
+    const dono = pegarTrava(ctx.estadoAgente, process.pid)
+    if (dono !== null) {
+      log.aviso('já há um agente deste usuário', { pid: dono })
+      throw new AgenteJaNoAr(dono)
+    }
+    travou = true
+    return await montarAgente(o, ctx, log)
+  } catch (e) {
+    if (travou) soltarTrava(ctx.estadoAgente, process.pid)
+    // Em segundo plano ninguém vê o terminal: qualquer falha de subida deixa a causa no registro.
+    if (!(e instanceof AgenteJaNoAr)) log.erro('o agente não subiu', { codigo: (e as NodeJS.ErrnoException)?.code, erro: textoErroSemCaminho(e) })
+    throw e
+  }
+}
+
+async function montarAgente(o: OpcoesAgente, ctx: ReturnType<typeof createEnv>, log: ReturnType<typeof criarLog>): Promise<AgenteNoAr> {
   const settings = createSettings(ctx)
   if (settings.get().base) ctx.base = settings.get().base
   const registry = createRegistry(ctx)
@@ -91,6 +124,7 @@ export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
     atualizacao.stop()
     await servidor.parar()
     limparProcesso(ctx.estadoAgente, process.pid)
+    soltarTrava(ctx.estadoAgente, process.pid)
     if (codigo !== null) process.exit(codigo)
   }
 
@@ -98,7 +132,8 @@ export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
   async function reiniciar() {
     await desligar(null)
     const carregador = join(ctx.agenteDir, 'iniciar.mjs')
-    spawn(process.execPath, [carregador, 'agente', 'iniciar'], { detached: true, stdio: 'ignore', windowsHide: true, cwd: ctx.home }).unref()
+    // SA_PROVA: só esta partida conta como a primeira tentativa da versão nova (o carregador gasta a prova).
+    spawn(process.execPath, [carregador, 'agente', 'iniciar'], { detached: true, stdio: 'ignore', windowsHide: true, cwd: ctx.home, env: { ...process.env, SA_PROVA: '1' } }).unref()
     process.exit(0)
   }
 
@@ -111,6 +146,7 @@ export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
     log,
     reiniciar: () => void reiniciar(),
     podeReiniciar: () => !eventos.janelas() && !c.jobs.busy(),
+    ocupado: () => c.jobs.busy(),
   })
   // Versão nova pronta e a última janela fechou: troca um minuto depois (um recarregar de página não conta).
   // Sem janela ninguém aprova: o que espera resposta é negado, senão a fila fica presa.
@@ -155,12 +191,22 @@ export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
   })
 
   porta = await servidor.iniciar()
-  gravarEstado(ctx.estadoAgente, { porta, pid: process.pid, versao: o.versao, iniciadoEm: new Date().toISOString() })
+  try {
+    gravarEstado(ctx.estadoAgente, { porta, pid: process.pid, versao: o.versao, iniciadoEm: new Date().toISOString() })
+  } catch (e) {
+    // Sem o estado ninguém acha este agente: não deixa o servidor no ar sem dono.
+    await servidor.parar()
+    throw e
+  }
+  // Morte pelo próprio processo (sinal, process.exit): a trava sai junto.
+  process.once('exit', () => soltarTrava(ctx.estadoAgente, process.pid))
   log.info('agente no ar', { porta, versao: o.versao, instalado: !!instalado })
   for (const sinal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(sinal, () => void desligar(0))
   if (instalado) {
     try {
+      confirmarVersao(instalado, o.versao)
       limparVersoes(instalado, o.versao)
+      if (o.carregador && atualizarCarregador(instalado, o.carregador)) log.info('carregador atualizado')
     } catch (e) {
       log.aviso('não limpei as versões antigas', { erro: textoErro(e) })
     }

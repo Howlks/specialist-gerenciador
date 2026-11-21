@@ -205,7 +205,7 @@ const limparNotas = (s: string) => s.replace(/\r\n/g, '\n').replace(/<[^>]*>/g, 
 
 /**
  * Novidades de uma atualização. Por commit: o link de comparação do GitHub. Por versão: as notas da Release
- * (tag v<versão>, depois <versão>, depois a última). Sem internet ou sem notas: só os links.
+ * (tag v<versão>, depois <versão>; sem versão conhecida, a última). Sem internet ou sem notas: só os links.
  */
 export async function novidades(e: Entry, m: CatalogItem | null | undefined, status: StatusInfo | null | undefined, anterior: PreviousVersion | null, f: FetchLike | undefined, lang: Lang): Promise<Changelog | null> {
   const repo = repoDe(e, m)
@@ -218,7 +218,7 @@ export async function novidades(e: Entry, m: CatalogItem | null | undefined, sta
   }
   const versao = para && VERSAO.test(para) ? para : null
   const base = `https://api.github.com/repos/${repo}/releases`
-  const tentativas = versao ? [`${base}/tags/v${encodeURIComponent(versao.replace(/^v/, ''))}`, `${base}/tags/${encodeURIComponent(versao)}`, `${base}/latest`] : [`${base}/latest`]
+  const tentativas = versao ? [`${base}/tags/v${encodeURIComponent(versao.replace(/^v/, ''))}`, `${base}/tags/${encodeURIComponent(versao)}`] : [`${base}/latest`]
   if (f) {
     for (const url of tentativas) {
       try {

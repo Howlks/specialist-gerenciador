@@ -27,7 +27,7 @@ export function demoPaths(os: OS): Paths & { sep: string } {
   return { base: home + sep + 'SpecialistAgent', claudeDir: home + sep + '.claude', home, sep }
 }
 
-export const demoSettings = (): Settings => ({ lang: 'auto', theme: 'auto', base: '', autoCheck: true, notify: true, autoUpdate: true, lastCheck: new Date(Date.now() - 2 * 3600e3).toISOString() })
+export const demoSettings = (): Settings => ({ lang: 'auto', theme: 'auto', base: '', autoCheck: true, notify: true, autoUpdate: false, lastCheck: new Date(Date.now() - 2 * 3600e3).toISOString() })
 
 const ago = (d: number) => new Date(Date.now() - d * DAY).toISOString()
 const NO_INV = { skills: [], commands: [], agents: [], mcp: [] }

@@ -9,11 +9,11 @@ export function useUpdateLine() {
   const { t } = useI18n()
   return (u: AppUpdateState): string => {
     const v = u.version || ''
-    if (u.status === 'ready') return t('upd.ready', v)
+    if (u.status === 'ready') return u.falha === 'fila' ? t('upd.busy') : t('upd.ready', v)
     if (u.status === 'available') return t('upd.available', v)
     if (u.status === 'downloading') return t('upd.downloading', v, u.percent)
-    if (u.status === 'latest') return t('upd.latest')
-    if (u.status === 'error') return t('upd.error')
+    if (u.status === 'latest') return u.falha === 'ruim' ? t('upd.bad', v) : t('upd.latest')
+    if (u.status === 'error') return u.falha === 'procura' ? t('upd.errorCheck') : t('upd.error')
     return ''
   }
 }

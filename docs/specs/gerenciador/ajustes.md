@@ -8,7 +8,7 @@ Guarda as preferências do gerenciador: idioma, tema, pasta dos programas, verif
 
 ## Regras
 
-R1. Ajustes e padrões: `lang` (`auto`), `theme` (`auto`), `base` (vazio, que significa `~/SpecialistAgent`), `autoCheck` (ligado), `notify` (ligado), `autoUpdate` (ligado). `lastCheck` é só do agente.
+R1. Ajustes e padrões: `lang` (`auto`), `theme` (`auto`), `base` (vazio, que significa `~/SpecialistAgent`), `autoCheck` (ligado), `notify` (ligado), `autoUpdate` (desligado). `lastCheck` é só do agente.
 R2. Ficam em `~/.specialist-agent/app-settings.json`.
 R3. A chamada `settings` aceita só chaves conhecidas com valor válido: `lang` em `auto|pt|en`, `theme` em `auto|light|dark`, `base` texto com menos de 1000 caracteres, os demais booleanos. O resto é ignorado.
 R4. Trocar `base` vale na hora para as próximas instalações, para o scan de pastas e para a pasta de exportação para a web. Vazio volta ao padrão. Um `base` gravado no arquivo vale desde o início do agente.
@@ -50,8 +50,7 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 
 ## Falhas conhecidas
 
-- A pasta base muda sem a chave da janela e sem conferir se existe, se é gravável ou se é um caminho absoluto. `apps/gerenciador/src/agente/rpc.ts:59`, `:196`
-- `pickFolder` também roda sem a chave da janela. `apps/gerenciador/src/agente/rpc.ts:219`
+- A pasta base muda sem conferir se existe, se é gravável ou se é um caminho absoluto. `apps/gerenciador/src/agente/rpc.ts:59`, `:196`
 - O diálogo de pasta roda com `spawnSync`, com limite de 10 minutos. Enquanto está aberto, o servidor, os eventos e a fila param. `apps/gerenciador/src/agente/sistema.ts:107`
 - Trocar a pasta base não move o que já foi instalado: as pastas antigas somem da lista de instalados. Também não faz um novo scan: a lista só muda no próximo. `apps/gerenciador/src/agente/rpc.ts:199`
 - O arquivo de ajustes é lido sem validação: um `base` inválido gravado à mão vale no início, e booleano inválido passa. `set` só corrige `lang` e `theme`. `apps/gerenciador/src/agente/store.ts:11`, `:19`; `apps/gerenciador/src/agente/inicio.ts:48`

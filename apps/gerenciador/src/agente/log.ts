@@ -1,6 +1,7 @@
 // Registro do agente em JSON, uma linha por evento, em ~/.specialist-agent/logs/agente.log (gira em 1 MB).
 // Nunca registra o código secreto, tokens da conta nem o conteúdo dos arquivos do usuário.
 import { appendFileSync, mkdirSync, renameSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 const LIMITE = 1024 * 1024
@@ -37,3 +38,10 @@ export function criarLog({ dir, console: noConsole = false, agora = () => new Da
 
 /** Mensagem de erro curta, sem pilha. */
 export const textoErro = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300)
+
+/** Como textoErro, mas sem o caminho da pasta do usuário (vira "~"): erros de arquivo trazem o caminho completo. */
+export function textoErroSemCaminho(e: unknown, homes: (string | undefined)[] = [process.env.SA_HOME, homedir()]): string {
+  let t = textoErro(e)
+  for (const h of homes) if (h && h.length > 1) t = t.split(h).join('~').split(h.replace(/\\/g, '/')).join('~')
+  return t
+}
