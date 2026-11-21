@@ -7,7 +7,7 @@ import { lerEstado } from '@specialist-agent/gerenciador/agente/estado'
 import { criarSistema } from '@specialist-agent/gerenciador/agente/sistema'
 import { cmpVersion } from '@specialist-agent/gerenciador/agente/status'
 import { type Caminhos } from './caminhos.ts'
-import { configurar, copiarPacote, marcarVersao, pacoteDe, versaoDaPasta } from './instalacao.ts'
+import { PREFIXO_AVISO, type Run, configurar, copiarPacote, lerPreferencias, marcarVersao, pacoteDe, versaoDaPasta } from './instalacao.ts'
 import { chamarAgente, desligar, esperarNoAr, ligarEmSegundoPlano, portaDoAgente, saude } from './processo.ts'
 
 export interface Abertura {
@@ -22,9 +22,11 @@ export interface Abertura {
   /** Sem instalar (desenvolvimento e testes): roda o agente deste pacote. */
   semInstalar: boolean
   dizer: (linha: string) => void
+  /** Roda os programas do sistema (testes passam um falso, para não mexer na configuração real). */
+  run?: Run
 }
 
-export type Resultado = { ok: true; porta: number; instalou: boolean; url: string } | { ok: false; motivo: 'sem-janela' | 'nao-ligou' | 'sem-estado' }
+export type Resultado = { ok: true; porta: number; instalou: boolean; url: string } | { ok: false; motivo: 'sem-janela' | 'nao-ligou' | 'sem-estado' | 'nao-desligou' }
 
 /** Garante a instalação: na primeira vez (ou com um pacote mais novo pelo npx), copia este pacote para a pasta do agente. */
 function garantirInstalacao(o: Abertura): { entrada: string; instalou: boolean; trocou: boolean } {
@@ -35,8 +37,10 @@ function garantirInstalacao(o: Abertura): { entrada: string; instalou: boolean; 
   o.dizer(instalada ? `Atualizando o agente de ${instalada} para ${o.versao}...` : 'Instalando o Specialist Agent na sua pasta de usuário (sem administrador)...')
   copiarPacote(pacoteDe(o.dist), c, o.versao)
   marcarVersao(c, o.versao)
-  const feito = configurar({ os: o.os, c, node: process.execPath, versao: o.versao, distDir: join(c.versoes, o.versao, 'dist'), inicioAutomatico: true, areaDeTrabalho: o.os === 'win' })
-  feito.forEach((f) => o.dizer(`  ✓ ${f}`))
+  // Na troca de versão vale o que a pessoa escolheu antes (--sem-inicio, --sem-atalho, --sem-protocolo); na primeira cópia, o padrão.
+  const pref = instalada ? lerPreferencias(c) : null
+  const feito = configurar({ os: o.os, c, node: process.execPath, versao: o.versao, distDir: join(c.versoes, o.versao, 'dist'), inicioAutomatico: pref ? pref.inicioAutomatico : true, areaDeTrabalho: pref ? pref.areaDeTrabalho : o.os === 'win', protocolo: pref ? pref.protocolo : true, run: o.run })
+  feito.forEach((f) => o.dizer(f.startsWith(PREFIXO_AVISO) ? `  ! ${f.slice(PREFIXO_AVISO.length)}` : `  ✓ ${f}`))
   return { entrada: c.carregador, instalou: !instalada, trocou: !!instalada }
 }
 
@@ -47,8 +51,9 @@ export async function abrirGerenciador(o: Abertura): Promise<Resultado> {
   let noAr = await saude(porta)
   // A versão ligada é mais velha que a instalada (instalou ou atualizou agora): reinicia na nova.
   if (noAr && !o.semInstalar && cmpVersion(noAr.versao, o.versao) < 0) {
+    // Sem o código da sessão, ou se o agente não desliga, ele segue na porta: não finge que abriu a versão nova.
     const est = lerEstado(o.c.estado)
-    if (est) await desligar(porta, est.token)
+    if (!est || !(await desligar(porta, est.token))) return { ok: false, motivo: 'nao-desligou' }
     noAr = null
   }
   if (!noAr) {

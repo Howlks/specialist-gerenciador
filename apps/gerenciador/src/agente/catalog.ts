@@ -12,7 +12,7 @@ export { indexCatalog }
 export type FetchLike = (url: string, init?: { signal?: AbortSignal }) => Promise<Response>
 
 const time = (c: { atualizadoEm?: string } | null | undefined) => Date.parse(c?.atualizadoEm || '') || 0
-const parse = (text: string, origin: string) => parseCatalogText(text, origin) as Catalog
+const parse = (text: string, origin: string, checarFuturo = true) => parseCatalogText(text, origin, { checarFuturo }) as Catalog
 
 /** O catálogo que vem junto: ao lado do pacote (dist/catalog.json) ou, no código, na raiz do repositório. */
 export function bundledCatalogText(): string {
@@ -23,7 +23,7 @@ export function bundledCatalogText(): string {
 
 /** Usa o mais novo entre o que veio com o agente e o que foi baixado antes. */
 export function loadCatalog(ctx: Pick<Ctx, 'catalogCache'>, bundled: string = bundledCatalogText()): { cat: Catalog; origin: 'bundled' | 'cache' } {
-  let best: { cat: Catalog; origin: 'bundled' | 'cache' } = { cat: parse(bundled, 'catálogo do app'), origin: 'bundled' }
+  let best: { cat: Catalog; origin: 'bundled' | 'cache' } = { cat: parse(bundled, 'catálogo do app', false), origin: 'bundled' }
   if (existsSync(ctx.catalogCache)) {
     try {
       const cat = parse(readFileSync(ctx.catalogCache, 'utf8'), ctx.catalogCache)
@@ -35,17 +35,29 @@ export function loadCatalog(ctx: Pick<Ctx, 'catalogCache'>, bundled: string = bu
   return best
 }
 
+/** Origem (esquema + domínio) de um endereço https; null se não for https. */
+const origemHttps = (site: string | undefined): string | null => {
+  try {
+    const u = new URL(String(site))
+    return u.protocol === 'https:' ? u.origin : null
+  } catch {
+    return null
+  }
+}
+
 const siteFile = (site: string, file: string) => new URL(file, site.endsWith('/') ? site : site + '/').href
 
 /** Baixa o catálogo do site. Guarda só se for válido e mais novo. */
 export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Catalog | null, fetchImpl: FetchLike): Promise<Catalog | null> {
   const site = current?.site
-  if (!site) return null
+  if (!site || !origemHttps(site)) return null
   try {
     const res = await fetchImpl(siteFile(site, 'catalog.json'), { signal: AbortSignal.timeout(15000) })
     if (!res.ok) return null
     const text = await res.text()
     const cat = parse(text, 'site')
+    // Catálogo que aponta para outro site não pode trocar de onde vêm os próximos.
+    if (origemHttps(cat.site) !== origemHttps(site)) return null
     if (time(cat) <= time(current)) return null
     writeJson(ctx.catalogCache, JSON.parse(text))
     return cat
@@ -135,22 +147,33 @@ export function buildMatchIndex(cat: Catalog): MatchIndex {
 /** Só devolve quando a resposta é única: melhor não reconhecer do que reconhecer errado. */
 export const one = (set: Set<string> | undefined): string | null => (set && set.size === 1 ? [...set][0]! : null)
 
+const dataValida = (d: string | undefined) => {
+  const t = Date.parse(d || '')
+  return !Number.isNaN(t) && t <= Date.now() + 24 * 60 * 60 * 1000
+}
+
 const EMPTY_FEED: Feed = { versao: 1, afiliados: {}, apoio: {}, app: {} }
 
 /** Feed do site (versão do agente, afiliados e apoio): o baixado antes ou o que veio com o app, o mais novo. */
 export function loadFeed(ctx: Pick<Ctx, 'feedCache'>, bundled: Feed | null = typeof __SA_FEED__ === 'undefined' ? null : __SA_FEED__): Feed {
-  const cached = readJson<Feed | null>(ctx.feedCache, null)
+  let cached = readJson<Feed | null>(ctx.feedCache, null)
+  // Cache com data ilegível ou no futuro travaria toda atualização: descarta.
+  if (cached && !dataValida(cached.geradoEm)) cached = null
   if (cached && bundled) return Date.parse(cached.geradoEm || '') >= Date.parse(bundled.geradoEm || '') ? cached : bundled
   return cached || bundled || EMPTY_FEED
 }
 
-export async function refreshFeed(ctx: Pick<Ctx, 'feedCache'>, site: string | undefined, fetchImpl: FetchLike): Promise<Feed | null> {
-  if (!site) return null
+/** Baixa o feed do site. Guarda só se for mais novo que o atual (cache de CDN atrasado não volta no tempo). */
+export async function refreshFeed(ctx: Pick<Ctx, 'feedCache'>, site: string | undefined, fetchImpl: FetchLike, atual?: Feed | null): Promise<Feed | null> {
+  if (!site || !origemHttps(site)) return null
   try {
     const res = await fetchImpl(siteFile(site, 'app.json'), { signal: AbortSignal.timeout(15000) })
     if (!res.ok) return null
     const feed = (await res.json()) as Feed
     if (!feed || typeof feed !== 'object' || feed.versao !== 1) return null
+    const novo = Date.parse(feed.geradoEm || '')
+    if (atual?.geradoEm && dataValida(atual.geradoEm) && !(novo > Date.parse(atual.geradoEm))) return null
+    if (novo > Date.now() + 24 * 60 * 60 * 1000) return null
     writeJson(ctx.feedCache, feed)
     return feed
   } catch {

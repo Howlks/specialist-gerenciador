@@ -3,10 +3,11 @@
 // e o estado de antes do primeiro perfil, para a restauração.
 import { rmdirSync, rmSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
+import { descricaoSemSegredo } from '../../controlador/descricao-mcp.ts'
 import { NOME_ROTEADOR } from '../../controlador/roteador.ts'
 import { acrescentarTabela, definirChave, lerToml, removerTabela, tabelaPorCaminho } from '../../controlador/toml.ts'
 import type { Alavanca, Criado, EstadoPerfil, Guardado, IA, ItemContexto, Manifesto } from '../../controlador/tipos.ts'
-import { caminhoLivre, existe, gravarJson, gravarTexto, lerJson, lerTexto, mover, nomeSeguro } from './arquivos.ts'
+import { type CopiasDaOperacao, ErroArquivo, caminhoLivre, existe, gravarConfig, gravarJson, gravarTexto, lerConfigJson, lerJson, lerTexto, lerTextoEstrito, mover, nomeSeguro } from './arquivos.ts'
 
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -41,14 +42,14 @@ function tirar(o: Obj, chave: readonly string[]): void {
 
 const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-/** Grava o JSON com o recuo, a quebra de linha e o fim de arquivo que ele já tinha. */
-function gravarJsonComo(arquivo: string, dados: unknown): void {
+/** Grava o JSON com o recuo, a quebra de linha e o fim de arquivo que ele já tinha, guardando a cópia .sa-bak. */
+function gravarJsonComo(arquivo: string, dados: unknown, copias: CopiasDaOperacao): void {
   const antes = lerTexto(arquivo)
   const eol = antes?.includes('\r\n') ? '\r\n' : '\n'
   const recuo = (antes && /\n([ \t]+)\S/.exec(antes)?.[1]) || '  '
   const fim = antes === null || /\n$/.test(antes) ? eol : ''
   const texto = JSON.stringify(dados, null, recuo)
-  gravarTexto(arquivo, (eol === '\r\n' ? texto.replace(/\n/g, '\r\n') : texto) + fim)
+  gravarConfig(arquivo, (eol === '\r\n' ? texto.replace(/\n/g, '\r\n') : texto) + fim, copias)
 }
 
 export class ErroBiblioteca extends Error {
@@ -64,22 +65,47 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
   const pasta = join(raiz, 'biblioteca')
   const arquivo = join(pasta, 'manifesto.json')
 
+  // Uma operação (um comando do terminal, uma chamada do conector, uma tarefa) guarda a cópia .sa-bak de cada
+  // arquivo de configuração uma vez, na primeira gravação. Operações dentro de operações contam como uma só.
+  let copias: CopiasDaOperacao = new Set()
+  let fundo = 0
+  function operacao<T>(fn: () => T): T {
+    if (fundo === 0) copias = new Set()
+    fundo++
+    try {
+      return fn()
+    } finally {
+      fundo--
+    }
+  }
+
+  const normalizar = (m: Partial<Manifesto>): Manifesto => ({
+    versao: 1,
+    // A descrição de um conector gravada antes com a linha inteira (que podia levar segredo) é trocada na leitura.
+    guardados: (Array.isArray(m.guardados) ? m.guardados : []).map((g) => (g.tipo === 'mcp' && typeof g.descricao === 'string' ? { ...g, descricao: descricaoSemSegredo(g.descricao) } : g)),
+    criados: Array.isArray(m.criados) ? m.criados : [],
+    perfis: isObj(m.perfis) ? m.perfis : {},
+    ...(isObj(m.ordens) ? { ordens: m.ordens as Record<string, string[]> } : {}),
+  })
+
+  /** Para ler e mostrar: um manifesto que não dá para ler vale vazio. */
   function ler(): Manifesto {
     const m = lerJson<Partial<Manifesto> | null>(arquivo, null)
-    if (!m || m.versao !== 1) return vazio()
-    return {
-      versao: 1,
-      guardados: Array.isArray(m.guardados) ? m.guardados : [],
-      criados: Array.isArray(m.criados) ? m.criados : [],
-      perfis: isObj(m.perfis) ? m.perfis : {},
-      ...(isObj(m.ordens) ? { ordens: m.ordens as Record<string, string[]> } : {}),
-    }
+    return !m || m.versao !== 1 ? vazio() : normalizar(m)
+  }
+
+  /** Para mudar: manifesto ilegível ou de outra versão para com o caminho no erro, em vez de ser regravado vazio. */
+  function lerEstrito(): Manifesto {
+    if (!existe(arquivo)) return vazio()
+    const m = lerConfigJson(arquivo)
+    if (m.versao !== 1) throw new ErroArquivo(`O manifesto da biblioteca (${arquivo}) é de outra versão. Não mudei nada nele.`)
+    return normalizar(m as Partial<Manifesto>)
   }
   // A ordem das chaves de um objeto (mcpServers) antes da primeira saída: a volta deixa o arquivo igual.
   const chaveOrdem = (arq: string, pai: readonly string[]) => `${arq}#${pai.join('.')}`
   const gravar = (m: Manifesto) => gravarJson(arquivo, m)
   const mudar = (fn: (m: Manifesto) => void) => {
-    const m = ler()
+    const m = lerEstrito()
     fn(m)
     gravar(m)
   }
@@ -105,35 +131,35 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
         break
       }
       case 'json': {
-        const dados = lerJson<Obj | null>(a.arquivo, null)
+        const dados = lerConfigJson(a.arquivo)
         const valor = pegar(dados, a.chave)
-        if (!dados || valor === undefined) throw new ErroBiblioteca(`não achei ${a.chave.join('.')} em ${a.arquivo}`)
+        if (valor === undefined) throw new ErroBiblioteca(`não achei ${a.chave.join('.')} em ${a.arquivo}`)
         const destino = caminhoLivre(join(pasta, item.ia, item.tipo, nomeSeguro(item.nome) + '.json'))
         para = destino
         const pai = a.chave.slice(0, -1)
         ordem = { chave: chaveOrdem(a.arquivo, pai), atual: Object.keys((pegar(dados, pai) as Obj) || {}) }
         fazer = () => {
-          gravarJson(destino, valor)
+          gravarJson(destino, valor, { modo: 0o600 })
           tirar(dados, a.chave)
-          gravarJsonComo(a.arquivo, dados)
+          gravarJsonComo(a.arquivo, dados, copias)
         }
         break
       }
       case 'toml': {
-        const texto = lerTexto(a.arquivo) || ''
+        const texto = lerTextoEstrito(a.arquivo) || ''
         const tabela = tabelaPorCaminho(lerToml(texto), a.tabela)
         const novo = tabela ? definirChave(texto, a.tabela, 'enabled', 'false') : null
         if (!tabela || novo === null) throw new ErroBiblioteca(`não achei [${a.tabela.join('.')}] em ${a.arquivo}`)
         anterior = tabela.valores.enabled ?? null
-        fazer = () => gravarTexto(a.arquivo, novo)
+        fazer = () => gravarConfig(a.arquivo, novo, copias)
         break
       }
       case 'flag': {
-        const dados = lerJson<Obj>(a.arquivo, {})
+        const dados = lerConfigJson(a.arquivo)
         anterior = pegar(dados, a.chave) ?? null
         fazer = () => {
           gravarEm(dados, a.chave, false)
-          gravarJsonComo(a.arquivo, dados)
+          gravarJsonComo(a.arquivo, dados, copias)
         }
         break
       }
@@ -178,6 +204,7 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
   /** Devolve o item ao lugar de antes. Se a pessoa pôs outro no lugar, não sobrescreve: avisa. */
   function devolver(g: Guardado): void {
     const a = g.alavanca
+    lerEstrito()
     switch (a.modo) {
       case 'arquivo':
         if (existe(a.caminho)) throw new ErroBiblioteca(`já existe outro em ${a.caminho}; o guardado continua em ${g.para}`)
@@ -185,31 +212,31 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
         mover(g.para, a.caminho)
         break
       case 'json': {
-        const dados = lerJson<Obj>(a.arquivo, {})
+        const dados = lerConfigJson(a.arquivo)
         if (pegar(dados, a.chave) !== undefined) throw new ErroBiblioteca(`já existe ${a.chave.join('.')} em ${a.arquivo}; o guardado continua em ${g.para}`)
         const valor = g.para ? lerJson<unknown>(g.para, undefined) : undefined
         if (valor === undefined) throw new ErroBiblioteca(`sumiu da biblioteca: ${g.para}`)
         gravarEm(dados, a.chave, valor)
         const ordem = ler().ordens?.[chaveOrdem(a.arquivo, a.chave.slice(0, -1))]
         if (ordem) ordenar(pegar(dados, a.chave.slice(0, -1)), ordem)
-        gravarJsonComo(a.arquivo, dados)
+        gravarJsonComo(a.arquivo, dados, copias)
         // A cópia é do próprio Specialist Agent: depois de devolver, sai.
         rmSync(g.para!, { force: true })
         break
       }
       case 'toml': {
-        const texto = lerTexto(a.arquivo)
+        const texto = lerTextoEstrito(a.arquivo)
         const anterior = g.anterior === null || g.anterior === undefined ? null : String(g.anterior)
         const novo = texto === null ? null : definirChave(texto, a.tabela, 'enabled', anterior)
         // Se a pessoa tirou o conector do arquivo nesse meio tempo, não há o que devolver.
-        if (novo !== null) gravarTexto(a.arquivo, novo)
+        if (novo !== null) gravarConfig(a.arquivo, novo, copias)
         break
       }
       case 'flag': {
-        const dados = lerJson<Obj>(a.arquivo, {})
+        const dados = lerConfigJson(a.arquivo)
         if (g.anterior === null || g.anterior === undefined) tirar(dados, a.chave)
         else gravarEm(dados, a.chave, g.anterior)
-        gravarJsonComo(a.arquivo, dados)
+        gravarJsonComo(a.arquivo, dados, copias)
         break
       }
     }
@@ -228,24 +255,25 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
   function criar(c: Criado): boolean {
     const a = c.alavanca
     const registro: Criado = { ...c }
+    lerEstrito()
     switch (a.modo) {
       case 'arquivo':
         if (existe(a.caminho)) return false
         gravarTexto(a.caminho, String(c.valor))
         break
       case 'json': {
-        const dados = lerJson<Obj>(a.arquivo, {})
+        const dados = lerConfigJson(a.arquivo)
         if (pegar(dados, a.chave) !== undefined) return false
         registro.novo = { arquivo: !existe(a.arquivo), pai: pegar(dados, a.chave.slice(0, -1)) === undefined }
         gravarEm(dados, a.chave, c.valor)
-        gravarJsonComo(a.arquivo, dados)
+        gravarJsonComo(a.arquivo, dados, copias)
         break
       }
       case 'toml': {
-        const texto = lerTexto(a.arquivo)
+        const texto = lerTextoEstrito(a.arquivo)
         if (tabelaPorCaminho(lerToml(texto || ''), a.tabela)) return false
         registro.novo = { arquivo: texto === null, pai: false }
-        gravarTexto(a.arquivo, acrescentarTabela(texto || '', a.tabela, c.valor as Record<string, string | string[]>))
+        gravarConfig(a.arquivo, acrescentarTabela(texto || '', a.tabela, c.valor as Record<string, string | string[]>), copias)
         break
       }
       default:
@@ -255,12 +283,53 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
     return true
   }
 
+  /**
+   * Põe o registro do conector no formato de hoje (no Windows, `cmd /c npx`), mas só se o que está no arquivo ainda é
+   * exatamente o que o Specialist Agent criou. Registro da pessoa, ou que ela mexeu depois, fica como está.
+   */
+  function atualizarConector(ia: IA, registro: { alavanca: Alavanca; valor: Record<string, unknown> }): boolean {
+    const m = lerEstrito()
+    const a = registro.alavanca
+    const c = m.criados.find((x) => x.ia === ia && x.alavanca.modo === a.modo && ('chave' in a ? 'chave' in x.alavanca && igual(x.alavanca.chave, a.chave) && x.alavanca.arquivo === a.arquivo : 'tabela' in a && 'tabela' in x.alavanca && igual(x.alavanca.tabela, a.tabela) && x.alavanca.arquivo === a.arquivo))
+    if (!c || igual(c.valor, registro.valor)) return false
+    if (a.modo === 'json') {
+      const dados = lerConfigJson(a.arquivo)
+      if (!igual(pegar(dados, a.chave), c.valor)) return false
+      gravarEm(dados, a.chave, registro.valor)
+      gravarJsonComo(a.arquivo, dados, copias)
+    } else if (a.modo === 'toml') {
+      const texto = lerTextoEstrito(a.arquivo)
+      const t = texto === null ? undefined : tabelaPorCaminho(lerToml(texto), a.tabela)
+      const antes = c.valor as Obj
+      if (!t || texto === null || !igual(t.valores.command, antes.command) || !igual(t.valores.args, antes.args)) return false
+      const lista = JSON.stringify(registro.valor.args).replace(/","/g, '", "')
+      const novo = definirChave(definirChave(texto, a.tabela, 'command', JSON.stringify(registro.valor.command)) ?? texto, a.tabela, 'args', lista)
+      if (novo === null) return false
+      gravarConfig(a.arquivo, novo, copias)
+    } else return false
+    mudar((mm) => {
+      const x = mm.criados.find((y) => y.ia === ia && igual(y.alavanca, c.alavanca))
+      if (x) x.valor = registro.valor
+    })
+    return true
+  }
+
+  /** Confere que dá para ler cada arquivo que o agente criou nesta IA. Um que não lê lança o erro, sem mudar nada. */
+  function conferirCriados(ia: IA): void {
+    for (const c of lerEstrito().criados.filter((x) => x.ia === ia)) {
+      if (c.alavanca.modo === 'json' || c.alavanca.modo === 'flag') lerConfigJson(c.alavanca.arquivo)
+      else if (c.alavanca.modo === 'toml') lerTextoEstrito(c.alavanca.arquivo)
+    }
+  }
+
   /** Tira o que o Specialist Agent criou para esta IA. O que a pessoa mudou depois fica. */
   function removerCriados(ia: IA): { removidos: string[]; mantidos: string[] } {
     const removidos: string[] = []
     const mantidos: string[] = []
     const onde = (a: Alavanca) => (a.modo === 'arquivo' ? a.caminho : `${a.arquivo} (${'chave' in a ? a.chave.join('.') : a.tabela.join('.')})`)
-    for (const c of ler().criados.filter((x) => x.ia === ia)) {
+    conferirCriados(ia)
+    const meus = lerEstrito().criados.filter((x) => x.ia === ia)
+    for (const c of meus) {
       const a = c.alavanca
       let saiu = false
       if (a.modo === 'arquivo') {
@@ -276,22 +345,22 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
           saiu = true
         }
       } else if (a.modo === 'json') {
-        const dados = lerJson<Obj>(a.arquivo, {})
+        const dados = lerConfigJson(a.arquivo)
         if (igual(pegar(dados, a.chave), c.valor)) {
           tirar(dados, a.chave)
           const pai = a.chave.slice(0, -1)
           if (c.novo?.pai && pai.length && !Object.keys((pegar(dados, pai) as Obj) || {}).length) tirar(dados, pai)
           if (c.novo?.arquivo && !Object.keys(dados).length) rmSync(a.arquivo, { force: true })
-          else gravarJsonComo(a.arquivo, dados)
+          else gravarJsonComo(a.arquivo, dados, copias)
           saiu = true
         }
       } else if (a.modo === 'toml') {
-        const texto = lerTexto(a.arquivo) || ''
+        const texto = lerTextoEstrito(a.arquivo) || ''
         const t = tabelaPorCaminho(lerToml(texto), a.tabela)
         const novo = t && t.valores.command === (c.valor as Obj).command ? removerTabela(texto, a.tabela) : null
         if (novo !== null) {
           if (c.novo?.arquivo && !novo.trim()) rmSync(a.arquivo, { force: true })
-          else gravarTexto(a.arquivo, novo)
+          else gravarConfig(a.arquivo, novo, copias)
           saiu = true
         }
       }
@@ -316,7 +385,22 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
     })
   }
 
-  return { pasta, arquivo, ler, guardar, devolver, criar, removerCriados, definirPerfil, atualizarAntes }
+  return {
+    pasta,
+    arquivo,
+    ler,
+    /** Confere que o manifesto dá para ler e mudar; senão para com o caminho no erro. */
+    conferir: () => void lerEstrito(),
+    operacao,
+    guardar: (item: ItemContexto) => operacao(() => guardar(item)),
+    devolver: (g: Guardado) => operacao(() => devolver(g)),
+    criar: (c: Criado) => operacao(() => criar(c)),
+    conferirCriados: (ia: IA) => operacao(() => conferirCriados(ia)),
+    removerCriados: (ia: IA) => operacao(() => removerCriados(ia)),
+    atualizarConector: (ia: IA, registro: { alavanca: Alavanca; valor: Record<string, unknown> }) => operacao(() => atualizarConector(ia, registro)),
+    definirPerfil,
+    atualizarAntes,
+  }
 }
 
 export type Biblioteca = ReturnType<typeof criarBiblioteca>

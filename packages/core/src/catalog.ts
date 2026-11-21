@@ -7,6 +7,7 @@ export const SUPPORTED_VERSION = 1
 export const INSTALL_TYPES: readonly InstallType[] = ['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir']
 export const ENV_ORDER = ['chat', 'ccweb', 'ccpc', 'app'] as const
 const CLAUDE_ENVS = ['chat', 'ccweb', 'ccpc']
+const DIA_MS = 24 * 60 * 60 * 1000
 export const MAX_CATALOG_BYTES = 5 * 1024 * 1024
 
 export const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/
@@ -23,6 +24,16 @@ const isUrl = (v: unknown, protocols: string[]) => {
     return protocols.includes(new URL(String(v)).protocol)
   } catch {
     return false
+  }
+}
+
+/** Origem (esquema + domínio) de um endereço https; null se não for https. */
+const httpsOrigin = (site: unknown): string | null => {
+  try {
+    const u = new URL(String(site))
+    return u.protocol === 'https:' ? u.origin : null
+  } catch {
+    return null
   }
 }
 
@@ -50,13 +61,20 @@ function checkInstall(i: unknown): string {
 }
 
 /** Confere o formato do catálogo. Devolve a lista de problemas (vazia = tudo certo). */
-export function validateCatalog(cat: unknown): string[] {
+/** `checarFuturo`: recusa data de atualização no futuro (use só em catálogo baixado ou em cache, nunca no que vem junto). */
+export function validateCatalog(cat: unknown, { checarFuturo = false }: { checarFuturo?: boolean } = {}): string[] {
   const e: string[] = []
   if (!isObj(cat)) return ['o arquivo não é um objeto JSON']
   if (typeof cat.versao !== 'number') e.push('falta o campo "versao"')
   else if (cat.versao > SUPPORTED_VERSION) e.push(`o catálogo é da versão ${cat.versao} e este programa entende até a ${SUPPORTED_VERSION}. Atualize o specialist-agent.`)
   for (const k of ['categorias', 'tipos', 'ambientes', 'prerequisitos']) if (!isObj(cat[k])) e.push(`falta o campo "${k}"`)
   if (cat.limiteEstrelas != null && typeof cat.limiteEstrelas !== 'number') e.push('"limiteEstrelas" precisa ser um número')
+  if (cat.site != null && !isUrl(cat.site, ['https:'])) e.push('"site" precisa ser um endereço https')
+  if (cat.atualizadoEm != null) {
+    const t = typeof cat.atualizadoEm === 'string' ? Date.parse(cat.atualizadoEm) : NaN
+    if (Number.isNaN(t)) e.push('"atualizadoEm" não é uma data válida')
+    else if (checarFuturo && t > Date.now() + DIA_MS) e.push('"atualizadoEm" está no futuro')
+  }
   if (!Array.isArray(cat.itens) || !cat.itens.length) e.push('falta a lista "itens"')
   if (!Array.isArray(cat.pacotes)) e.push('falta a lista "pacotes"')
   if (e.length) return e
@@ -123,14 +141,14 @@ export class CatalogError extends Error {
   }
 }
 
-export function parseCatalogText(text: string, origem: string): Catalog {
+export function parseCatalogText(text: string, origem: string, opts: { checarFuturo?: boolean } = {}): Catalog {
   let data: unknown
   try {
     data = JSON.parse(text)
   } catch {
     throw new CatalogError(`${origem} não é um JSON válido`)
   }
-  const errs = validateCatalog(data)
+  const errs = validateCatalog(data, opts)
   if (errs.length) throw new CatalogError(`${origem} tem problemas`, errs)
   return normalizeCatalog(data as Catalog)
 }
@@ -146,7 +164,7 @@ export function catalogUrl(cat: Pick<Catalog, 'site'> | null | undefined, env: R
 /** Baixa um catálogo novo, só por https, e confere o formato antes de usar. */
 export async function downloadCatalog(
   url: string,
-  { fetchImpl = globalThis.fetch, timeoutMs = 15000 }: { fetchImpl?: typeof fetch; timeoutMs?: number } = {},
+  { fetchImpl = globalThis.fetch, timeoutMs = 15000, siteEsperado }: { fetchImpl?: typeof fetch; timeoutMs?: number; siteEsperado?: string } = {},
 ): Promise<{ catalog: Catalog; text: string }> {
   let u: URL
   try {
@@ -166,7 +184,10 @@ export async function downloadCatalog(
   if (res.url && !res.url.startsWith('https:')) throw new CatalogError('o endereço redirecionou para fora do https')
   const text = await res.text()
   if (text.length > MAX_CATALOG_BYTES) throw new CatalogError('o arquivo baixado é grande demais')
-  return { catalog: parseCatalogText(text, 'o catálogo baixado'), text }
+  const catalog = parseCatalogText(text, 'o catálogo baixado', { checarFuturo: true })
+  // Catálogo que aponta para outro site não pode trocar de onde vêm os próximos.
+  if (siteEsperado && httpsOrigin(catalog.site) !== httpsOrigin(siteEsperado)) throw new CatalogError('o catálogo baixado aponta para outro site')
+  return { catalog, text }
 }
 
 export function indexCatalog(cat: Pick<Catalog, 'itens' | 'pacotes'>): CatalogIndex {
@@ -264,6 +285,21 @@ export function advancedPacksFor(ids: readonly string[], packs: readonly Pack[])
   const ligados = new Set(ids.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
   return packs.filter((p) => ligados.has(p.id))
 }
+
+/**
+ * Packs de uso avançado que o plano precisa avisar: os que valem para algum item ativo (item que só existe em packs
+ * de uso avançado) e os marcados que vêm inteiros no plano, mesmo sem nenhum item exclusivo deles. É a conta da
+ * caixa "li os avisos" da janela e a que o agente refaz antes de aceitar o `install`.
+ */
+export function advancedPacksForPlan(planned: readonly string[], active: readonly string[], packs: readonly Pack[]): Pack[] {
+  const todos = new Set(planned)
+  const ligados = new Set(active.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
+  return packs.filter((p) => ligados.has(p.id) || (isAdvanced(p) && p.mods.length > 0 && p.mods.every((id) => todos.has(id))))
+}
+
+/** O plano precisa do aviso de uso avançado: algum item ativo é avançado ou algum pack avançado vale para ele. */
+export const planHasAdvanced = (planned: readonly string[], active: readonly string[], byId: Record<string, CatalogItem | undefined>, packs: readonly Pack[]): boolean =>
+  advancedItems(active, byId).length > 0 || advancedPacksForPlan(planned, active, packs).length > 0
 
 /** Item de uso avançado, pela marca dele ou por só existir em packs de uso avançado. */
 export const isAdvancedItem = (m: CatalogItem | undefined, packs: readonly Pack[]): boolean => !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)

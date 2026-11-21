@@ -1,4 +1,5 @@
 // Roda programas sem travar a janela: PATH completo, saída em tempo real e cancelamento.
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { type ChildProcess, execFile, spawn } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, posix, win32 } from 'node:path'
@@ -93,6 +94,9 @@ export function nodeShim(cmdFile: string, { os, path }: { os: OS; path: string }
   }
 }
 
+/** Caracteres que o cmd.exe trata como comando ou expande, mesmo entre aspas: não há escape confiável. */
+export const inseguroNoCmd = (a: string) => /["%&|<>^!\r\n]/.test(a)
+
 // Aspas para o cmd.exe quando não tem outro jeito.
 export const winQuote = (a: string) => (/^[\w@%+=:,./\\-]+$/.test(a) ? a : '"' + String(a).replace(/"/g, '\\"') + '"')
 
@@ -115,9 +119,16 @@ export interface RunResult {
 
 export type Exec = ReturnType<typeof createExec>
 
-export function createExec({ os, env, home, path }: { os: OS; env: Env; home: string; path?: string }) {
+/** Depois do SIGTERM, quanto esperar antes do SIGKILL (e de largar um processo que não fecha a saída). */
+const CARENCIA_MS = 3000
+
+export function createExec({ os, env, home, path, carenciaMs = CARENCIA_MS }: { os: OS; env: Env; home: string; path?: string; carenciaMs?: number }) {
   let PATH = path || buildPath({ os, home, env })
-  const children = new Set<ChildProcess>()
+  // Cada processo guarda a tarefa da fila que o abriu (o passo fn também): cancelar mata só os dela.
+  const children = new Map<ChildProcess, string | undefined>()
+  // SIGKILL agendado por processo: sai da fila quando o grupo já não existe.
+  const abates = new Map<ChildProcess, ReturnType<typeof setTimeout>>()
+  const grupoAtual = new AsyncLocalStorage<string>()
   const fullEnv = () => ({ ...env, [pathKey(env)]: PATH, FORCE_COLOR: '0', NO_COLOR: '1', GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' })
 
   function resolve(cmd: string): Resolved | null {
@@ -131,7 +142,22 @@ export function createExec({ os, env, home, path }: { os: OS; env: Env; home: st
     if (!child || child.exitCode !== null) return
     try {
       if (os === 'win') spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true })
-      else process.kill(-(child.pid || 0), 'SIGTERM')
+      else {
+        process.kill(-(child.pid || 0), 'SIGTERM')
+        // Quem ignora o SIGTERM leva SIGKILL no grupo inteiro.
+        const pid = child.pid || 0
+        if (abates.has(child)) return
+        const t = setTimeout(() => {
+          abates.delete(child)
+          try {
+            process.kill(-pid, 'SIGKILL')
+          } catch {
+            // já terminou
+          }
+        }, carenciaMs)
+        t.unref()
+        abates.set(child, t)
+      }
     } catch {
       try {
         child.kill('SIGTERM')
@@ -153,7 +179,28 @@ export function createExec({ os, env, home, path }: { os: OS; env: Env; home: st
         if (finished) return
         finished = true
         if (timer) clearTimeout(timer)
-        if (child) children.delete(child)
+        if (child) {
+          children.delete(child)
+          // Um neto pode continuar escrevendo: depois do fim ninguém mais ouve a saída.
+          child.stdout?.removeAllListeners('data')
+          child.stderr?.removeAllListeners('data')
+          child.stdout?.destroy()
+          child.stderr?.destroy()
+          // Grupo já vazio: o SIGKILL agendado não tem mais o que matar (e o pgid poderia ser de outro).
+          const t = abates.get(child)
+          if (t) {
+            let vivo = true
+            try {
+              process.kill(-(child.pid || 0), 0)
+            } catch {
+              vivo = false
+            }
+            if (!vivo) {
+              clearTimeout(t)
+              abates.delete(child)
+            }
+          }
+        }
         done({ code: null, ...r, out, err })
       }
       try {
@@ -163,9 +210,10 @@ export function createExec({ os, env, home, path }: { os: OS; env: Env; home: st
         return finish({ code: null, error: code || (e as Error).message, missing: code === 'ENOENT' })
       }
       const c = child
-      children.add(c)
+      children.set(c, grupoAtual.getStore())
       if (timeout) timer = setTimeout(() => kill(c), timeout)
       const take = (from: 'out' | 'err') => (buf: Buffer) => {
+        if (finished) return
         const s = buf.toString('utf8')
         if (from === 'out' && out.length < MAX_OUT) out += s
         if (from === 'err' && err.length < MAX_OUT) err += s
@@ -175,6 +223,8 @@ export function createExec({ os, env, home, path }: { os: OS; env: Env; home: st
       c.stderr?.on('data', take('err'))
       c.on('error', (e: NodeJS.ErrnoException) => finish({ code: null, error: e.code || e.message, missing: e.code === 'ENOENT' }))
       c.on('close', (code, signal) => finish({ code, signal }))
+      // Um neto que herdou a saída pode segurar o 'close' para sempre: depois de 'exit' só espera um pouco.
+      c.on('exit', (code, signal) => setTimeout(() => finish({ code, signal }), carenciaMs).unref())
       if (input != null) c.stdin?.end(input)
       else c.stdin?.end()
     })
@@ -184,6 +234,8 @@ export function createExec({ os, env, home, path }: { os: OS; env: Env; home: st
   async function tool(cmd: string, args: string[] = [], opts: RunOptions = {}): Promise<RunResult> {
     const r = resolve(cmd)
     if (!r) return { code: null, out: '', err: '', missing: true }
+    // Pelo cmd.exe um argumento com & | % " vira comando: não roda, e quem chamou usa o caminho pelos arquivos.
+    if (r.shell && args.some(inseguroNoCmd)) return { code: null, out: '', err: 'argumento inseguro para o cmd.exe / unsafe argument for cmd.exe', missing: true }
     if (r.shell) return spawnCapture([winQuote(r.file), ...args.map(winQuote)].join(' '), [], { ...opts, shell: true })
     return spawnCapture(r.file, [...r.pre, ...args], opts)
   }
@@ -218,10 +270,16 @@ export function createExec({ os, env, home, path }: { os: OS; env: Env; home: st
     tool,
     shell: shellCmd,
     killAll() {
-      for (const c of children) kill(c)
+      for (const c of children.keys()) kill(c)
+    },
+    /** Tudo o que for aberto dentro de fn (inclusive depois de await) fica marcado com o grupo. */
+    comGrupo: <T>(grupo: string, fn: () => T): T => grupoAtual.run(grupo, fn),
+    /** Mata só os processos abertos com o grupo; os de fora seguem. */
+    matarGrupo(grupo: string) {
+      for (const [c, g] of children) if (g === grupo) kill(c)
     },
   }
 }
 
 /** O que as outras partes precisam do executor (os testes passam um falso). */
-export type ExecLike = Pick<Exec, 'has' | 'which' | 'tool' | 'shell' | 'killAll'> & Partial<Pick<Exec, 'refreshPath'>>
+export type ExecLike = Pick<Exec, 'has' | 'which' | 'tool' | 'shell' | 'killAll'> & Partial<Pick<Exec, 'refreshPath' | 'comGrupo' | 'matarGrupo'>>

@@ -63,7 +63,7 @@ export async function getCatalog(flags: Flags): Promise<LoadedCatalog> {
   }
   say(c.dim(`  Baixando o catálogo de ${url}...`))
   try {
-    const { catalog, text } = await downloadCatalog(url)
+    const { catalog, text } = await downloadCatalog(url, { siteEsperado: process.env.SPECIALIST_CATALOG_URL?.trim() ? undefined : res.catalog.site })
     saveCache(text, CACHE_PATH)
     res = { catalog, source: 'cache', path: CACHE_PATH }
     say(c.green(`  ✓ Catálogo atualizado: ${catalog.itens.length} projetos, dados de ${fmtDate(catalog.atualizadoEm)}.`))

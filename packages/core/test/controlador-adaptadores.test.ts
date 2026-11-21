@@ -199,3 +199,17 @@ describe('adaptador do Codex', { timeout: 30000 }, () => {
     expect(criarClaude(amb).inventario({})).toEqual([])
   })
 })
+
+describe('conector do Specialist Agent no Windows: cmd /c npx (R14)', () => {
+  const ARGS = ['-y', 'specialist-agent', 'mcp', '--compacto']
+
+  it('Cursor e Codex com os: win registram cmd /c npx, como o Claude Code; fora do Windows continua npx', () => {
+    const casa = montarCasa()
+    const amb = (os: 'win' | 'linux' | 'mac') => ({ home: casa.home, projeto: casa.projeto, env: {}, os })
+    for (const criar of [criarClaude, criarCursor, criarCodex]) {
+      expect(criar(amb('win')).roteador().conector!.valor, criar.name).toEqual({ ...(criar === criarClaude ? { type: 'stdio' } : {}), command: 'cmd', args: ['/c', 'npx', ...ARGS] })
+      for (const os of ['linux', 'mac'] as const) expect(criar(amb(os)).roteador().conector!.valor.command, `${criar.name} ${os}`).toBe('npx')
+    }
+    expect(criarCursor(amb('linux')).roteador().conector!.valor).toEqual({ command: 'npx', args: ARGS })
+  })
+})

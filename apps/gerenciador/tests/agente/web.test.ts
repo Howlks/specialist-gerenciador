@@ -1,5 +1,5 @@
 // "Na web": o .zip de cada skill com a pasta e o SKILL.md, sem .git.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
@@ -79,4 +79,105 @@ test('na web: skills com a mesma pasta em itens diferentes geram .zip separados,
   web.forget('plugin:a@m')
   expect(existsSync(arquivos[0]!)).toBe(false)
   expect(existsSync(arquivos[1]!) && existsSync(arquivos[2]!)).toBe(true)
+})
+
+function montar() {
+  const home = mkdtempSync(join(tmpdir(), 'sa-web-'))
+  const ctx = { data: join(home, '.specialist-agent'), base: join(home, 'SpecialistAgent') }
+  const skill = (dir: string, nome: string, extra = 0) => {
+    const d = join(dir, nome)
+    mkdirSync(d, { recursive: true })
+    writeFileSync(join(d, 'SKILL.md'), `---
+name: ${nome}
+---
+Olá, mundo`)
+    if (extra) writeFileSync(join(d, 'grande.bin'), Buffer.alloc(extra))
+    return d
+  }
+  return { home, ctx, skill }
+}
+
+test('na web: .zip da pessoa na pasta não é regravado', () => {
+  const { home, ctx, skill } = montar()
+  const dir = skill(join(home, 's'), 'minha-skill')
+  const pasta = join(ctx.base, 'Para a web')
+  mkdirSync(pasta, { recursive: true })
+  writeFileSync(join(pasta, 'minha-skill.zip'), 'da pessoa')
+  const r = createWeb(ctx).exportar({ key: 'skill:minha-skill', source: 'skill', path: dir })
+  if (!r.ok) throw new Error('não gerou')
+  expect(readFileSync(join(pasta, 'minha-skill.zip'), 'utf8')).toBe('da pessoa')
+  expect(r.files[0]!.file).not.toBe(join(pasta, 'minha-skill.zip'))
+})
+
+test('na web: skill grande no meio do plugin não deixa .zip solto', () => {
+  const { home, ctx, skill } = montar()
+  const plug = join(home, 'plug')
+  skill(join(plug, 'skills'), 'a')
+  skill(join(plug, 'skills'), 'b', 31 * 1024 * 1024)
+  const r = createWeb(ctx).exportar({ key: 'plugin:p@m', source: 'plugin', path: plug, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } })
+  expect(r).toEqual({ ok: false, code: 'grande', name: 'b' })
+  expect(existsSync(join(ctx.base, 'Para a web', 'a.zip'))).toBe(false)
+})
+
+test('na web: gerar de novo apaga o .zip que o registro anterior tinha e não vale mais', () => {
+  const { home, ctx, skill } = montar()
+  const plug = join(home, 'plug')
+  skill(join(plug, 'skills'), 'a')
+  skill(join(plug, 'skills'), 'b')
+  const web = createWeb(ctx)
+  const entry = { key: 'plugin:p@m', source: 'plugin' as const, path: plug }
+  const r1 = web.exportar({ ...entry, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } })
+  const r2 = web.exportar({ ...entry, inventory: { skills: ['a'], commands: [], agents: [], mcp: [] } })
+  if (!r1.ok || !r2.ok) throw new Error('não gerou')
+  expect(existsSync(r1.files[0]!.file)).toBe(true)
+  expect(existsSync(r1.files[1]!.file)).toBe(false)
+})
+
+test('na web: o envio guardado no perfil leva a chave do item, não só o nome da skill', async () => {
+  const { criarRpc } = await import('../../src/agente/rpc')
+  const enviados: [string[], boolean][] = []
+  const a = { key: 'plugin:a@m', source: 'plugin', itemId: 'a', name: 'A' }
+  const b = { key: 'plugin:b@m', source: 'plugin', itemId: 'b', name: 'B' }
+  const registros: Record<string, { key: string; itemId: string; files: { name: string }[] }> = {}
+  const c = {
+    entryByKey: (k: string) => (k === a.key ? a : k === b.key ? b : null),
+    web: {
+      exportar: (e: typeof a) => ((registros[e.key] = { key: e.key, itemId: e.itemId, files: [{ name: 'review' }] }), { ok: true, files: [{ name: 'review', file: 'x', size: 1 }] }),
+      get: (k: string) => registros[k],
+      forget: () => [],
+    },
+  }
+  const account = { webSent: (nomes: string[], _id: string | null, on: boolean) => void enviados.push([nomes, on]) }
+  const rpc = criarRpc({ c, ctx: { base: '/b', home: '/h' }, settings: {}, registry: {}, atualizacao: {}, account, sistema: {}, autoLang: () => 'pt' } as never)
+  await rpc.chamar('webExport', [a.key], { confirmado: true } as never)
+  await rpc.chamar('webExport', [b.key], { confirmado: true } as never)
+  await rpc.chamar('webForget', [a.key], { confirmado: true } as never)
+  expect(enviados).toEqual([[['plugin:a@m/review'], true], [['plugin:b@m/review'], true], [['plugin:a@m/review'], false]])
+})
+
+test('na web: falha ao gravar uma skill do plugin apaga os .zip novos desta geração', () => {
+  const { home, ctx, skill } = montar()
+  const plug = join(home, 'plug')
+  skill(join(plug, 'skills'), 'a')
+  skill(join(plug, 'skills'), 'b')
+  const web = createWeb(ctx)
+  const entry = { key: 'plugin:p@m', source: 'plugin' as const, path: plug }
+  const r1 = web.exportar({ ...entry, inventory: { skills: ['b'], commands: [], agents: [], mcp: [] } })
+  if (!r1.ok) throw new Error('não gerou')
+  // o .zip do registro vira uma pasta: gravar b.zip falha depois de a.zip já ter sido gravado
+  rmSync(r1.files[0]!.file)
+  mkdirSync(r1.files[0]!.file)
+  expect(() => web.exportar({ ...entry, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } })).toThrow()
+  expect(existsSync(join(ctx.base, 'Para a web', 'a.zip'))).toBe(false)
+  expect(web.get(entry.key)?.files.map((x) => x.name)).toEqual(['b'])
+})
+
+test('na web: caminho do registro fora de "Para a web" ou sem .zip não é apagado', () => {
+  const { home, ctx } = montar()
+  const fora = join(home, 'importante.txt')
+  writeFileSync(fora, 'x')
+  mkdirSync(ctx.data, { recursive: true })
+  writeFileSync(join(ctx.data, 'web.json'), JSON.stringify({ versao: 1, itens: { k: { key: 'k', name: 'k', itemId: null, files: [{ name: 'x', file: fora, size: 1 }], at: '2026-01-01' } } }))
+  createWeb(ctx).forget('k')
+  expect(existsSync(fora)).toBe(true)
 })

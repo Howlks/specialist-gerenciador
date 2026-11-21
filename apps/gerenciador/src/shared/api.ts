@@ -27,7 +27,8 @@ export interface SaCalls {
   scan(): Promise<ScanState>
   check(): Promise<ScanState>
   plan(ids: string[]): Promise<Plan>
-  install(ids: string[]): Promise<Job>
+  /** liAvisos: a marca da caixa "li os avisos" do plano; sem ela, plano de uso avançado falha com `avisos`. */
+  install(ids: string[], liAvisos?: boolean): Promise<Job | null>
   update(keys: string[]): Promise<Job | null>
   toggle(key: string, on: boolean): Promise<Job | null>
   remove(key: string): Promise<Job | null>

@@ -1,16 +1,17 @@
 // Testes do app sem abrir janela: idioma, catálogo, uso, ponte, scanner, ações e fila.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { indexCatalog } from '@specialist-agent/core/catalog'
-import { buildMatchIndex, loadCatalog, localize, mcpNameFromCommand, one } from '../../src/agente/catalog'
+import { currentOS } from '@specialist-agent/core/hardware'
+import { buildMatchIndex, loadCatalog, loadFeed, localize, mcpNameFromCommand, one, refreshCatalog, refreshFeed } from '../../src/agente/catalog'
 import { createClaude, parseJsonOut, parseTokenCost } from '../../src/agente/claude'
 import { createEnv } from '../../src/agente/env'
 import type { ExecLike } from '../../src/agente/exec'
-import { buildPath, which } from '../../src/agente/exec'
-import { readFrontmatter, readGitInfo, repoFromUrl } from '../../src/agente/files'
-import { MAX_JOBS, createJobs, stripAnsi } from '../../src/agente/jobs'
+import { buildPath, createExec, inseguroNoCmd, which } from '../../src/agente/exec'
+import { emOperacao, readFrontmatter, readGitInfo, repoFromUrl } from '../../src/agente/files'
+import { APROVACAO_MS, MAX_JOBS, createJobs, stripAnsi } from '../../src/agente/jobs'
 import { detectLang, resolveLang } from '../../src/agente/lang'
 import { createOps, toJobStep } from '../../src/agente/ops'
 import { createScanner } from '../../src/agente/scanner'
@@ -70,10 +71,72 @@ test('catálogo: o do app vem do repositório e o cache só entra quando é mais
   const ctx = ctxFor(tmp())
   expect(loadCatalog(ctx).origin).toBe('bundled')
   mkdirSync(ctx.data, { recursive: true })
-  writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: '2999-01-01' }))
+  writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: new Date().toISOString() }))
   expect(loadCatalog(ctx).origin).toBe('cache')
+  // data no futuro: cache recusado (senão os catálogos legítimos seriam sempre "mais velhos")
+  writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: '2999-01-01' }))
+  expect(loadCatalog(ctx).origin).toBe('bundled')
   writeFileSync(ctx.catalogCache, '{ estragado')
   expect(loadCatalog(ctx).origin).toBe('bundled')
+})
+
+test('catálogo que vem junto abre mesmo com o relógio atrasado', () => {
+  const futuro = JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: '2999-01-01' })
+  expect(loadCatalog(ctxFor(tmp()), futuro).origin).toBe('bundled')
+})
+
+describe('catálogo e feed baixados', () => {
+  const resp = (corpo: unknown) => async () => new Response(JSON.stringify(corpo), { status: 200 })
+  const novo = (extra: object) => ({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: new Date().toISOString(), ...extra })
+
+  test('catálogo de outro site é recusado e não vai para o cache', async () => {
+    const ctx = ctxFor(tmp())
+    expect(await refreshCatalog(ctx, cat, resp(novo({ site: 'https://outro.example' })))).toBeNull()
+    expect(existsSync(ctx.catalogCache)).toBe(false)
+    expect(await refreshCatalog(ctx, cat, resp(novo({})))).not.toBeNull()
+  })
+
+  test('site do catálogo atual sem https não é usado', async () => {
+    const fetchImpl = vi.fn(resp(novo({})))
+    expect(await refreshCatalog(ctxFor(tmp()), { ...cat, site: 'http://specialistagent.com.br' }, fetchImpl)).toBeNull()
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
+
+  test('catálogo com data no futuro é recusado', async () => {
+    const ctx = ctxFor(tmp())
+    expect(await refreshCatalog(ctx, cat, resp(novo({ atualizadoEm: '2999-01-01' })))).toBeNull()
+    expect(existsSync(ctx.catalogCache)).toBe(false)
+  })
+
+  test('feed mais velho que o atual não sobrescreve o cache', async () => {
+    const ctx = ctxFor(tmp())
+    const atual = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-20T00:00:00Z' } as never
+    const velho = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-01T00:00:00Z' }
+    expect(await refreshFeed(ctx, cat.site, resp(velho), atual)).toBeNull()
+    expect(existsSync(ctx.feedCache)).toBe(false)
+    const maisNovo = { ...velho, geradoEm: '2026-11-21T00:00:00Z' }
+    expect(await refreshFeed(ctx, cat.site, resp(maisNovo), atual)).toMatchObject({ geradoEm: maisNovo.geradoEm })
+    expect(existsSync(ctx.feedCache)).toBe(true)
+  })
+
+  test('feed com data mais de 1 dia no futuro é recusado', async () => {
+    const ctx = ctxFor(tmp())
+    const atual = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-20T00:00:00Z' } as never
+    expect(await refreshFeed(ctx, cat.site, resp({ versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2999-01-01T00:00:00Z' }), atual)).toBeNull()
+    expect(existsSync(ctx.feedCache)).toBe(false)
+  })
+
+  test('feed em cache com data no futuro ou ilegível é descartado e não trava a atualização', async () => {
+    for (const geradoEm of ['2999-01-01T00:00:00Z', 'lixo']) {
+      const ctx = ctxFor(tmp())
+      mkdirSync(ctx.data, { recursive: true })
+      writeFileSync(ctx.feedCache, JSON.stringify({ versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm }))
+      const bundled = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-01T00:00:00Z' } as never
+      expect(loadFeed(ctx, bundled)).toBe(bundled)
+      const legitimo = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-21T00:00:00Z' }
+      expect(await refreshFeed(ctx, cat.site, resp(legitimo), JSON.parse(readFileSync(ctx.feedCache, 'utf8')))).toMatchObject({ geradoEm: legitimo.geradoEm })
+    }
+  })
 })
 
 test('uso: lê skills, conectores, agentes e comandos do histórico', () => {
@@ -315,4 +378,310 @@ test('PATH: inclui as pastas comuns e acha programas', () => {
   // Achar um programa de verdade depende do disco deste computador.
   if (process.platform === 'win32') expect(which('cmd', { os: 'win', path: join(process.env.SystemRoot || 'C:\\Windows', 'System32') })).toBeTruthy()
   else expect(which('sh', { os: 'linux', path: '/bin:/usr/bin' })).toBeTruthy()
+})
+
+describe('configuração do Claude Code: nunca perder e sempre ter volta (R1, R2, R16)', () => {
+  const cfg = { type: 'stdio', command: 'npx', args: ['a@latest'], env: { K: '1' } }
+  const lerArq = (p: string) => readFileSync(p, 'utf8')
+  function casa() {
+    const ctx = ctxFor(tmp())
+    mkdirSync(ctx.claudeDir, { recursive: true })
+    mkdirSync(join(ctx.data, 'disabled'), { recursive: true })
+    return { ctx, claude: createClaude(ctx, noExec) }
+  }
+
+  test('~/.claude.json ilegível: setMcp, removeMcp e editMcp param com o caminho e o arquivo fica igual', async () => {
+    for (const ruim of ['{\n // x\n "mcpServers": {} }', '{"mcpServers":{"m":{}},}', '[]', '']) {
+      const { ctx, claude } = casa()
+      writeFileSync(ctx.claudeJson, ruim)
+      writeFileSync(ctx.disabledMcp, JSON.stringify({ guardado: cfg }))
+      for (const r of [await claude.setMcp('m', false), await claude.setMcp('guardado', true), await claude.removeMcp('m')]) {
+        expect(r.ok, ruim).toBe(false)
+        expect(r.out).toContain(ctx.claudeJson)
+      }
+      expect(lerArq(ctx.claudeJson)).toBe(ruim)
+      expect(JSON.parse(lerArq(ctx.disabledMcp))).toEqual({ guardado: cfg })
+      expect(existsSync(ctx.claudeJson + '.sa-bak')).toBe(false)
+    }
+  })
+
+  test('settings.json ilegível: setPlugin para com o caminho; erro de leitura que não é arquivo ausente também', async () => {
+    const { ctx, claude } = casa()
+    const ruim = '{ "enabledPlugins": {}, // x\n}'
+    writeFileSync(ctx.settingsJson, ruim)
+    const r = await claude.setPlugin('a@b', false)
+    expect(r.ok).toBe(false)
+    expect(r.out).toContain(ctx.settingsJson)
+    expect(lerArq(ctx.settingsJson)).toBe(ruim)
+    rmSync(ctx.settingsJson)
+    mkdirSync(ctx.settingsJson)
+    expect((await claude.setPlugin('a@b', false)).out).toContain(ctx.settingsJson)
+    expect(existsSync(ctx.settingsJson)).toBe(true)
+  })
+
+  test('disabled/mcp.json ilegível: desligar não grava a configuração por cima e o conector continua ligado', async () => {
+    const { ctx, claude } = casa()
+    writeFileSync(ctx.claudeJson, JSON.stringify({ mcpServers: { m: cfg } }))
+    const ruim = '{ "supabase": {}, }'
+    writeFileSync(ctx.disabledMcp, ruim)
+    for (const r of [await claude.setMcp('m', false), await claude.removeMcp('m')]) {
+      expect(r.ok).toBe(false)
+      expect(r.out).toContain(ctx.disabledMcp)
+    }
+    expect(lerArq(ctx.disabledMcp)).toBe(ruim)
+    expect(JSON.parse(lerArq(ctx.claudeJson)).mcpServers.m).toEqual(cfg)
+  })
+
+  test('JSON com BOM é lido e regravado', async () => {
+    const { ctx, claude } = casa()
+    writeFileSync(ctx.claudeJson, '﻿' + JSON.stringify({ outro: 1, mcpServers: { m: cfg } }))
+    expect((await claude.setMcp('m', false)).ok).toBe(true)
+    expect(JSON.parse(lerArq(ctx.claudeJson)).outro).toBe(1)
+    expect(JSON.parse(lerArq(ctx.disabledMcp)).m).toEqual(cfg)
+  })
+
+  test('.sa-bak: o conteúdo de antes, uma só por operação; a operação seguinte troca a cópia; arquivo novo não tem cópia', async () => {
+    const { ctx, claude } = casa()
+    const original = JSON.stringify({ outro: 1, mcpServers: { a: cfg, b: cfg } })
+    writeFileSync(ctx.claudeJson, original)
+    writeFileSync(ctx.settingsJson, '{"enabledPlugins":{}}')
+    await emOperacao(async () => {
+      await claude.setMcp('a', false)
+      await claude.setMcp('b', false)
+      await claude.setPlugin('p@m', true)
+    })
+    expect(lerArq(ctx.claudeJson + '.sa-bak')).toBe(original)
+    expect(lerArq(ctx.settingsJson + '.sa-bak')).toBe('{"enabledPlugins":{}}')
+    const meio = lerArq(ctx.claudeJson)
+    await emOperacao(() => claude.setMcp('a', true))
+    expect(lerArq(ctx.claudeJson + '.sa-bak')).toBe(meio)
+    // Sem existir antes, não há o que copiar.
+    const nova = casa()
+    await nova.claude.setPlugin('p@m', true)
+    expect(existsSync(nova.ctx.settingsJson)).toBe(true)
+    expect(existsSync(nova.ctx.settingsJson + '.sa-bak')).toBe(false)
+  })
+
+  test.skipIf(process.platform === 'win32')('o arquivo regravado e a cópia mantêm o modo; a configuração guardada de um conector nasce 600', async () => {
+    const { ctx, claude } = casa()
+    writeFileSync(ctx.claudeJson, JSON.stringify({ mcpServers: { m: cfg } }))
+    chmodSync(ctx.claudeJson, 0o640)
+    await claude.setMcp('m', false)
+    expect(statSync(ctx.claudeJson).mode & 0o777).toBe(0o640)
+    expect(statSync(ctx.claudeJson + '.sa-bak').mode & 0o777).toBe(0o640)
+    expect(statSync(ctx.disabledMcp).mode & 0o777).toBe(0o600)
+  })
+})
+
+describe('fila: cancelar e limites de tempo (R10, R11)', () => {
+  const LONGO = 'setTimeout(() => {}, 60000)'
+  const espera = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  const ate = async (cond: () => boolean, ms = 8000) => {
+    const fim = Date.now() + ms
+    while (!cond() && Date.now() < fim) await espera(20)
+    return cond()
+  }
+
+  test('cancelar mata só os processos que os passos da tarefa abriram (exec e fn); o que abriu fora da fila segue', async () => {
+    const exec = createExec({ os: currentOS(process.platform), env: process.env, home: tmp() })
+    const fora = exec.run(process.execPath, ['-e', LONGO])
+    const jobs = createJobs({ exec })
+    try {
+      // Passo exec.
+      const a = jobs.add({ kind: 'update', title: 'a', steps: [{ k: 'exec', file: process.execPath, args: ['-e', LONGO] }] })
+      expect(await ate(() => jobs.list().find((j) => j.id === a.id)!.state === 'running')).toBe(true)
+      await espera(300)
+      expect(jobs.cancel(a.id)).toBe(true)
+      // Se o processo do passo não tivesse morrido, a fila ficaria presa por 60 s.
+      expect(await ate(() => !jobs.busy())).toBe(true)
+      // Passo fn, que abre o processo pelo executor comum do agente.
+      let iniciou = false
+      const b = jobs.add({
+        kind: 'update',
+        title: 'b',
+        steps: [{ k: 'fn', label: 'fn', run: async () => ((iniciou = true), { ok: (await exec.run(process.execPath, ['-e', LONGO])).code === 0 }) }],
+      })
+      expect(await ate(() => iniciou)).toBe(true)
+      await espera(300)
+      expect(jobs.cancel(b.id)).toBe(true)
+      expect(await ate(() => !jobs.busy())).toBe(true)
+      expect(jobs.list().find((j) => j.id === b.id)!.state).toBe('canceled')
+      // O processo aberto fora da fila (como o do scan) continua vivo.
+      expect(await Promise.race([fora.then(() => 'morreu'), espera(500).then(() => 'vivo')])).toBe('vivo')
+    } finally {
+      exec.killAll()
+      await fora
+    }
+  })
+
+  describe('limites do passo exec e shell (relógio falso)', () => {
+    afterEach(() => vi.useRealTimers())
+
+    /** Um executor cujo processo só termina quando o agente o mata, e que fala quando o teste manda. */
+    function execPreso() {
+      const mortos: string[] = []
+      const soltar: (() => void)[] = []
+      const falas: ((texto: string) => void)[] = []
+      const roda = (_a: unknown, ...resto: unknown[]) => {
+        const opcoes = resto.at(-1) as { onData?: (t: string) => void } | undefined
+        return new Promise<{ code: number | null; out: string; err: string }>((fim) => {
+          if (opcoes?.onData) falas.push(opcoes.onData)
+          soltar.push(() => fim({ code: null, out: '', err: '' }))
+        })
+      }
+      const exec: ExecLike = {
+        ...noExec,
+        tool: roda as ExecLike['tool'],
+        shell: roda as ExecLike['shell'],
+        comGrupo: (_g, fn) => fn(),
+        matarGrupo: (g) => {
+          mortos.push(g)
+          soltar.splice(0).forEach((f) => f())
+        },
+      }
+      return { exec, mortos, falas }
+    }
+    const MIN = 60_000
+    const rodar = async (passo: Record<string, unknown>) => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+      const presa = execPreso()
+      const jobs = createJobs({ exec: presa.exec })
+      const j = jobs.add({ kind: 'install', title: 't', steps: [{ k: 'header', itemId: 'a', label: 'A' }, { k: 'shell', cmd: 'espera', ...passo } as never] })
+      await vi.advanceTimersByTimeAsync(1)
+      await vi.advanceTimersByTimeAsync(1)
+      const ver = () => jobs.list().find((x) => x.id === j.id)!
+      return { ...presa, ver, passo: (ms: number) => vi.advanceTimersByTimeAsync(ms) }
+    }
+
+    test('15 minutos sem nenhuma saída: o passo morre, fica error e o log cita o limite', async () => {
+      const t = await rodar({})
+      await t.passo(15 * MIN - 1000)
+      expect(t.ver().state).toBe('running')
+      expect(t.mortos).toEqual([])
+      await t.passo(1000)
+      expect(t.mortos).toEqual([t.ver().id])
+      expect(t.ver().state).toBe('error')
+      expect(t.ver().steps[1]!.state).toBe('error')
+      expect(t.ver().log.some((l) => l.startsWith('!') && /15 min/.test(l))).toBe(true)
+    })
+
+    test('com saída de tempos em tempos o passo vive até as 2 horas, e então morre com a linha no log', async () => {
+      const t = await rodar({})
+      for (let i = 0; i < 11; i++) {
+        await t.passo(10 * MIN)
+        t.falas.forEach((fala) => fala('ainda trabalhando\n'))
+      }
+      expect(t.ver().state).toBe('running')
+      await t.passo(10 * MIN)
+      expect(t.ver().state).toBe('error')
+      expect(t.mortos).toHaveLength(1)
+      expect(t.ver().log.some((l) => l.startsWith('!') && /2 h/.test(l))).toBe(true)
+    })
+
+    test('o timeout do próprio passo vale no lugar dos dois limites', async () => {
+      const curto = await rodar({ timeout: 5000 })
+      await curto.passo(4000)
+      expect(curto.ver().state).toBe('running')
+      await curto.passo(1000)
+      expect(curto.ver().state).toBe('error')
+      expect(curto.ver().log.some((l) => l.startsWith('!') && /5 s/.test(l))).toBe(true)
+      vi.useRealTimers()
+      // Maior que 15 minutos: não vale o limite de silêncio.
+      const longo = await rodar({ timeout: 3 * 60 * MIN })
+      await longo.passo(2 * 60 * MIN + 30 * MIN)
+      expect(longo.ver().state).toBe('running')
+      await longo.passo(30 * MIN)
+      expect(longo.ver().state).toBe('error')
+      expect(longo.ver().log.some((l) => l.startsWith('!') && /3 h/.test(l))).toBe(true)
+    })
+  })
+})
+
+describe('issue 127: shell do Windows, processo teimoso e aprovação sem resposta', () => {
+  test('inseguroNoCmd marca & | % " ^ < > ! e quebra de linha, e deixa passar o argumento comum', () => {
+    for (const a of ['{"u":"x"}', 'a&echo PWN', 'a|b', '%PATH%', 'a^b', 'a<b', 'a>b', 'a!b', 'a\nb']) expect(inseguroNoCmd(a)).toBe(true)
+    for (const a of ['--version', 'mcp', 'a b', 'x(y)', 'k=v,w;z', '-s', 'user']) expect(inseguroNoCmd(a)).toBe(false)
+  })
+
+  // O .cmd só existe de verdade no Windows (no Linux o caminho montado com barra invertida não existe).
+  test.skipIf(process.platform !== 'win32')('shim .cmd sem script: argumento com & | % " não vai ao cmd.exe, o seguro roda', async () => {
+    const dir = tmp()
+    writeFileSync(join(dir, 'claude.cmd'), '@echo off\r\necho oi\r\n')
+    const exec = createExec({ os: 'win', env: process.env, home: dir, path: dir })
+    for (const arg of ['{"u":"https://x?a=1&b=2"}', 'a|b', '%PATH%', 'a^b', 'a&echo PWN']) {
+      const r = await exec.tool('claude', ['mcp', 'add-json', arg])
+      expect(r.missing).toBe(true)
+      expect(r.err).toMatch(/inseguro/)
+    }
+    for (const arg of ['--version', 'a b', 'x(y)', 'k=v,w;z']) {
+      const r = await exec.tool('claude', [arg])
+      expect(r.missing).toBeFalsy()
+      expect(r.out).toMatch(/oi/)
+    }
+  })
+
+  // Neto que segura a saída: no Windows só com um shell tipo bash (Git Bash); sem bash o teste não vale.
+  const bash = () => createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), carenciaMs: 200 })
+  const comBash = bash().has('bash')
+
+  test.skipIf(!comBash)('o passo termina quando o processo sai mas um neto segura a saída aberta', async () => {
+    const exec = bash()
+    const t0 = Date.now()
+    const r = await exec.run('bash', ['-c', '(sleep 4) & echo PAI'])
+    expect(r.code).toBe(0)
+    expect(r.out).toMatch(/PAI/)
+    expect(Date.now() - t0).toBeLessThan(3000)
+  })
+
+  test.skipIf(!comBash)('o neto que fala depois do fim não chega ao onData (nem rearma relógio)', async () => {
+    const exec = bash()
+    const vistos: string[] = []
+    const r = await exec.run('bash', ['-c', '(sleep 1; echo NETO-FALOU; sleep 1) & echo PAI'], { onData: (t) => vistos.push(t) })
+    expect(r.code).toBe(0)
+    const antes = vistos.join('')
+    await new Promise((res) => setTimeout(res, 1500))
+    expect(antes).toMatch(/PAI/)
+    expect(vistos.join('')).toBe(antes)
+    expect(vistos.join('')).not.toMatch(/NETO-FALOU/)
+  })
+
+  test.skipIf(process.platform === 'win32')('processo que ignora SIGTERM leva SIGKILL ao estourar o tempo', async () => {
+    const exec = createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), carenciaMs: 200 })
+    const t0 = Date.now()
+    // O limite é folgado para o node já ter instalado o handler de SIGTERM (CI lento).
+    const r = await exec.run(process.execPath, ['-e', "process.on('SIGTERM',()=>{});setTimeout(()=>{},60000)"], { timeout: 1500 })
+    expect(r.signal).toBe('SIGKILL')
+    expect(Date.now() - t0).toBeLessThan(6000)
+  })
+
+  describe('aprovação (relógio falso)', () => {
+    afterEach(() => vi.useRealTimers())
+    const pedeAprovacao = async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+      const jobs = createJobs({ exec: noExec })
+      const j = jobs.add({ kind: 'install', title: 't', steps: [{ k: 'fn', label: 'x', run: async () => ({ approval: { kind: 'x' } as never }) }] })
+      for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r))
+      await vi.advanceTimersByTimeAsync(1)
+      return { jobs, ver: () => jobs.list().find((x) => x.id === j.id)! }
+    }
+
+    test('sem resposta em 30 minutos a tarefa é negada e a fila anda', async () => {
+      const { jobs, ver } = await pedeAprovacao()
+      expect(ver().state).toBe('waiting')
+      await vi.advanceTimersByTimeAsync(APROVACAO_MS - 1000)
+      expect(ver().state).toBe('waiting')
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(ver().state).toBe('error')
+      expect(jobs.busy()).toBe(false)
+    })
+
+    test('negarAprovacoes (última janela fechou) nega na hora', async () => {
+      const { jobs, ver } = await pedeAprovacao()
+      jobs.negarAprovacoes()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(ver().state).toBe('error')
+      expect(jobs.busy()).toBe(false)
+      expect(ver().log.join('')).toMatch(/Nenhuma janela/)
+    })
+  })
 })

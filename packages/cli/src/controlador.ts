@@ -25,10 +25,17 @@ export function lerIa(valor: string | undefined): IA | 'todas' | undefined {
   throw new UsageError(`IA desconhecida: ${valor}. Use claude, cursor, codex ou todas.`)
 }
 
-/** A IA de um cliente MCP pelo nome que ele manda no initialize (claude-code, cursor-vscode, codex-mcp-client). */
-export function iaDoCliente(nome: string | undefined): IA {
+/** Os clientes MCP que o controlador atende, pelo nome que mandam no initialize. */
+export const CLIENTES_MCP = 'claude-code (Claude Code), cursor (Cursor), codex (Codex)'
+
+/**
+ * A IA de um cliente MCP, só pelo nome que ele manda no initialize (claude-code, cursor-vscode, codex-mcp-client).
+ * Sem initialize, ou com outro nome, devolve null: o controlador não adivinha a IA e não muda o disco de nenhuma.
+ */
+export function iaDoCliente(nome: string | undefined): IA | null {
   const n = String(nome || '').toLowerCase()
+  if (n.includes('claude-code')) return 'claude'
   if (n.includes('cursor')) return 'cursor'
   if (n.includes('codex')) return 'codex'
-  return 'claude'
+  return null
 }

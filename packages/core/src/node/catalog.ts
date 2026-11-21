@@ -4,9 +4,9 @@ import { dirname } from 'node:path'
 import { CatalogError, parseCatalogText } from '../catalog.ts'
 import type { Catalog } from '../types.ts'
 
-export function readCatalogFile(path: string): Catalog {
+export function readCatalogFile(path: string, opts: { checarFuturo?: boolean } = {}): Catalog {
   if (!existsSync(path)) throw new CatalogError(`não achei o catálogo em ${path}`)
-  return parseCatalogText(readFileSync(path, 'utf8'), 'o catálogo')
+  return parseCatalogText(readFileSync(path, 'utf8'), 'o catálogo', opts)
 }
 
 export interface LoadedCatalog {
@@ -25,7 +25,7 @@ export function loadCatalog({ path, cachePath }: { path: string; cachePath?: str
   const result: LoadedCatalog = { catalog: bundled, source: 'pacote', path }
   if (cachePath && existsSync(cachePath)) {
     try {
-      const cached = readCatalogFile(cachePath)
+      const cached = readCatalogFile(cachePath, { checarFuturo: true })
       if (String(cached.atualizadoEm || '') >= String(bundled.atualizadoEm || '')) {
         return { catalog: cached, source: 'cache', path: cachePath }
       }

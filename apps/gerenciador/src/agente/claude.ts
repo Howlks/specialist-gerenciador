@@ -4,7 +4,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { type GitInfo, isDir, isLink, listDirs, moveDir, readFrontmatter, readGitInfo, readJson, realPath, writeJson } from './files.ts'
+import { ErroConfig, type GitInfo, isDir, isLink, listDirs, moveDir, readFrontmatter, readGitInfo, readJson, readJsonStrict, realPath, writeConfig, writeJson } from './files.ts'
 
 type OnData = (text: string) => void
 export interface StepResult {
@@ -184,6 +184,22 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   const mcpOn = () => readJson<{ mcpServers?: Record<string, McpConfig> }>(ctx.claudeJson, {})?.mcpServers || {}
   const mcpOff = () => readJson<Record<string, McpConfig> | null>(ctx.disabledMcp, {}) || {}
+  // Para mudar: arquivo que não dá para ler para a mudança, com o caminho no erro (nunca regrava por cima).
+  const mcpOnParaMudar = () => (readJsonStrict(ctx.claudeJson).mcpServers as Record<string, McpConfig> | undefined) || {}
+  const mcpOffParaMudar = () => readJsonStrict(ctx.disabledMcp) as Record<string, McpConfig>
+  // A configuração guardada de um conector pode ter segredo: modo 600 no Mac e no Linux.
+  const gravarGuardados = (store: Record<string, McpConfig>) => writeJson(ctx.disabledMcp, store, { mode: 0o600 })
+
+  /** Erro de configuração ilegível vira passo com erro e uma linha no log, sem mudar nada. */
+  async function protegido(onData: OnData | undefined, fn: () => Promise<StepResult>): Promise<StepResult> {
+    try {
+      return await fn()
+    } catch (e) {
+      if (!(e instanceof ErroConfig)) throw e
+      onData?.(e.message + '\n')
+      return { ok: false, out: e.message }
+    }
+  }
 
   function listMcp() {
     const on = mcpOn()
@@ -196,23 +212,24 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   }
 
   function editMcp(change: (m: Record<string, McpConfig>) => void) {
-    const data = readJson<{ mcpServers?: Record<string, McpConfig> } | null>(ctx.claudeJson, {}) || {}
+    const data = readJsonStrict(ctx.claudeJson) as { mcpServers?: Record<string, McpConfig> }
     data.mcpServers = data.mcpServers || {}
     change(data.mcpServers)
-    writeJson(ctx.claudeJson, data)
+    writeConfig(ctx.claudeJson, data)
   }
 
   const outcomeOk = (r: Awaited<ReturnType<typeof cli>>) => r.ok && (r.data as CliData | null)?.outcome !== 'failed'
 
   // Liga ou desliga um plugin ou mod.
-  async function setPlugin(id: string, on: boolean, onData?: OnData): Promise<StepResult> {
-    const r = await cli(['plugin', on ? 'enable' : 'disable', id, '--json'], { json: true, onData })
-    if (!r.missing) return { ok: outcomeOk(r), out: r.out + r.err }
-    const s = settings()
-    s.enabledPlugins = { ...(s.enabledPlugins || {}), [id]: !!on }
-    writeJson(ctx.settingsJson, s)
-    return { ok: true, out: 'settings.json' }
-  }
+  const setPlugin = (id: string, on: boolean, onData?: OnData): Promise<StepResult> =>
+    protegido(onData, async () => {
+      const r = await cli(['plugin', on ? 'enable' : 'disable', id, '--json'], { json: true, onData })
+      if (!r.missing) return { ok: outcomeOk(r), out: r.out + r.err }
+      const s = readJsonStrict(ctx.settingsJson) as { enabledPlugins?: Record<string, boolean> }
+      s.enabledPlugins = { ...(s.enabledPlugins || {}), [id]: !!on }
+      writeConfig(ctx.settingsJson, s)
+      return { ok: true, out: 'settings.json' }
+    })
 
   async function uninstallPlugin(id: string, onData?: OnData): Promise<StepResult> {
     const r = await cli(['plugin', 'uninstall', id, '--json'], { json: true, timeout: 120000, onData })
@@ -241,42 +258,47 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   }
 
   // Desligar um conector = guardar a configuração e tirar do Claude Code. Ligar = devolver igualzinho.
-  async function setMcp(name: string, on: boolean, onData?: OnData): Promise<StepResult> {
-    const store = mcpOff()
-    if (!on) {
-      const config = mcpOn()[name]
-      if (!config) return { ok: false, out: 'conector não encontrado' }
-      writeJson(ctx.disabledMcp, { ...store, [name]: config })
+  const setMcp = (name: string, on: boolean, onData?: OnData): Promise<StepResult> =>
+    protegido(onData, async () => {
+      const store = mcpOffParaMudar()
+      if (!on) {
+        const config = mcpOnParaMudar()[name]
+        if (!config) return { ok: false, out: 'conector não encontrado' }
+        gravarGuardados({ ...store, [name]: config })
+        const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
+        if (r.missing) editMcp((m) => delete m[name])
+        else if (!r.ok) {
+          // Continua ligado no Claude Code: a cópia guardada sai, senão ele apareceria também como desligado.
+          gravarGuardados(store)
+          return { ok: false, out: r.out + r.err }
+        }
+        return { ok: true, out: '' }
+      }
+      const config = store[name]
+      if (!config) return { ok: false, out: 'configuração guardada não encontrada' }
+      // Confere o ~/.claude.json antes de pedir ao comando claude, para o erro vir antes de qualquer mudança.
+      readJsonStrict(ctx.claudeJson)
+      const r = await cli(['mcp', 'add-json', '-s', 'user', name, JSON.stringify(config)], { onData })
+      if (r.missing) editMcp((m) => (m[name] = config))
+      else if (!r.ok) return { ok: false, out: r.out + r.err }
+      delete store[name]
+      gravarGuardados(store)
+      return { ok: true, out: '' }
+    })
+
+  const removeMcp = (name: string, onData?: OnData): Promise<StepResult> =>
+    protegido(onData, async () => {
+      const store = mcpOffParaMudar()
+      const ligado = mcpOnParaMudar()[name]
+      if (store[name]) {
+        delete store[name]
+        gravarGuardados(store)
+      }
+      if (!ligado) return { ok: true, out: '' }
       const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
       if (r.missing) editMcp((m) => delete m[name])
-      else if (!r.ok) {
-        // Continua ligado no Claude Code: a cópia guardada sai, senão ele apareceria também como desligado.
-        writeJson(ctx.disabledMcp, store)
-        return { ok: false, out: r.out + r.err }
-      }
-      return { ok: true, out: '' }
-    }
-    const config = store[name]
-    if (!config) return { ok: false, out: 'configuração guardada não encontrada' }
-    const r = await cli(['mcp', 'add-json', '-s', 'user', name, JSON.stringify(config)], { onData })
-    if (r.missing) editMcp((m) => (m[name] = config))
-    else if (!r.ok) return { ok: false, out: r.out + r.err }
-    delete store[name]
-    writeJson(ctx.disabledMcp, store)
-    return { ok: true, out: '' }
-  }
-
-  async function removeMcp(name: string, onData?: OnData): Promise<StepResult> {
-    const store = mcpOff()
-    if (store[name]) {
-      delete store[name]
-      writeJson(ctx.disabledMcp, store)
-    }
-    if (!mcpOn()[name]) return { ok: true, out: '' }
-    const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
-    if (r.missing) editMcp((m) => delete m[name])
-    return { ok: r.missing || r.ok, out: r.out + r.err }
-  }
+      return { ok: r.missing || r.ok, out: r.out + r.err }
+    })
 
   return { cli, listPlugins, marketplaces, marketplaceLatest, inventory, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
 }

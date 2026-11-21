@@ -2,8 +2,20 @@
 import { existsSync, mkdirSync } from 'node:fs'
 import type { Approval, Job, JobKind, JobResult, JobStep } from '../shared/types.ts'
 import type { ExecLike } from './exec.ts'
+import { emOperacao } from './files.ts'
 
 const MAX_LOG = 3000
+/** Limites de cada passo exec e shell: sem nenhuma saída e no total. O campo `timeout` do passo vale no lugar dos dois. */
+export const SEM_SAIDA_MS = 15 * 60e3
+export const TOTAL_MS = 2 * 3600e3
+
+function textoDoLimite(ms: number): string {
+  if (ms >= 3600e3 && ms % 3600e3 === 0) return `${ms / 3600e3} h`
+  if (ms >= 60e3) return `${Math.round(ms / 60e3)} min`
+  return `${Math.max(1, Math.round(ms / 1000))} s`
+}
+/** Quanto a tarefa espera a pessoa aprovar antes de ser negada (senão a fila inteira para). */
+export const APROVACAO_MS = 30 * 60e3
 /** Tarefas guardadas na lista. As que ainda vão rodar nunca saem: só as terminadas mais antigas. */
 export const MAX_JOBS = 60
 let seq = 0
@@ -94,8 +106,37 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       return r?.ok ? true : !!s.lenient
     }
     log(j, '$ ' + (s.k === 'shell' ? s.cmd : [s.file, ...(s.args || [])].join(' ')))
-    const r = s.k === 'shell' ? await exec.shell(s.cmd || '', { cwd: s.cwd, onData: out }) : await exec.tool(s.file || '', s.args || [], { cwd: s.cwd, onData: out })
-    if (r.missing) log(j, `! ${s.file || 'shell'}: not found`)
+    // Dois limites por passo: sem nenhuma saída e no total. Ao estourar, os processos da tarefa morrem e o passo
+    // fica com erro, como numa exceção.
+    const estado: { parou: string | null } = { parou: null }
+    let ocioso: ReturnType<typeof setTimeout> | null = null
+    const matar = (motivo: string) => {
+      if (estado.parou) return
+      estado.parou = motivo
+      if (exec.matarGrupo) exec.matarGrupo(j.id)
+      else exec.killAll()
+    }
+    const armarOcioso = () => {
+      if (s.timeout) return
+      if (ocioso) clearTimeout(ocioso)
+      ocioso = setTimeout(() => matar(`Passo parado: ${textoDoLimite(SEM_SAIDA_MS)} sem nenhuma saída. / Step stopped: no output for ${textoDoLimite(SEM_SAIDA_MS)}.`), SEM_SAIDA_MS)
+    }
+    const limite = s.timeout || TOTAL_MS
+    const total = setTimeout(() => matar(`Passo parado: passou do limite de ${textoDoLimite(limite)}. / Step stopped: over the ${textoDoLimite(limite)} limit.`), limite)
+    armarOcioso()
+    const quandoSaida = (chunk: string) => {
+      out(chunk)
+      armarOcioso()
+    }
+    let r: Awaited<ReturnType<ExecLike['shell']>>
+    try {
+      r = s.k === 'shell' ? await exec.shell(s.cmd || '', { cwd: s.cwd, onData: quandoSaida }) : await exec.tool(s.file || '', s.args || [], { cwd: s.cwd, onData: quandoSaida })
+    } finally {
+      clearTimeout(total)
+      if (ocioso) clearTimeout(ocioso)
+    }
+    if (estado.parou) throw new Error(estado.parou)
+    if (r.missing) log(j, r.err ? `! ${s.file || 'shell'}: ${r.err}` : `! ${s.file || 'shell'}: not found`)
     if (s.refreshPath && exec.refreshPath) await exec.refreshPath().catch(() => undefined)
     return r.code === 0 || !!s.lenient
   }
@@ -107,7 +148,16 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       j.state = 'waiting'
       j.approval = r.approval
       send(j)
-      const answer = await new Promise<string | null>((res) => (j.answer = res))
+      let espera: ReturnType<typeof setTimeout> | null = null
+      const answer = await new Promise<string | null>((res) => {
+        j.answer = res
+        espera = setTimeout(() => {
+          log(j, '! Sem resposta em ' + textoDoLimite(APROVACAO_MS) + ': negado. / No answer in ' + textoDoLimite(APROVACAO_MS) + ': denied.')
+          res(null)
+        }, APROVACAO_MS)
+      })
+      if (espera) clearTimeout(espera)
+      j.answer = null
       j.approval = null
       // Cancelar durante a espera mantém a tarefa cancelada.
       if ((j.state as string) === 'canceled') return false
@@ -178,7 +228,8 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     if (!next) return
     running = next
     try {
-      await runJob(next)
+      // Cada tarefa é uma operação: os arquivos de configuração ganham a cópia .sa-bak uma vez por tarefa.
+      await emOperacao(() => (exec.comGrupo ? exec.comGrupo(next.id, () => runJob(next)) : runJob(next)))
     } finally {
       running = null
       setImmediate(pump)
@@ -209,7 +260,9 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     if (j.state === 'running' || j.state === 'waiting') {
       j.state = 'canceled'
       j.answer?.(null)
-      exec.killAll()
+      // Só os processos desta tarefa: o que abriu fora da fila (o scan, a verificação de atualizações) segue.
+      if (exec.matarGrupo) exec.matarGrupo(j.id)
+      else exec.killAll()
       send(j)
       return true
     }
@@ -225,9 +278,18 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     return true
   }
 
+  /** Nega o que espera aprovação (ninguém está olhando). */
+  function negarAprovacoes() {
+    for (const j of jobs) {
+      if (j.state !== 'waiting' || !j.answer) continue
+      log(j, '! Nenhuma janela aberta para aprovar: negado. / No window open to approve: denied.')
+      j.answer(null)
+    }
+  }
+
   function clearFinished() {
     for (let i = jobs.length - 1; i >= 0; i--) if (!LIVE.includes(jobs[i]!.state)) jobs.splice(i, 1)
   }
 
-  return { add, cancel, answer, list: () => jobs.map(pub), busy: () => !!running, clearFinished }
+  return { add, cancel, answer, list: () => jobs.map(pub), busy: () => !!running, clearFinished, negarAprovacoes }
 }

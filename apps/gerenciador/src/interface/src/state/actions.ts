@@ -104,15 +104,18 @@ export function createActions(store: Store, api: SaApi) {
         toast(tr()('err.check'))
       })
     },
+    // Chamada que volta sem tarefa (null) é a que o agente recusou sem a chave da janela, ou que não tinha o que fazer:
+    // a janela não diz "Na fila" nem vai para a Fila.
     async update(keys: string[]) {
       comAvisos()
-      await api.update(keys)
+      if (!(await api.update(keys))) return
       toast(tr()('toast.queued'))
     },
     async updateAll() {
       comAvisos()
       const s = get()
-      await api.update(s.scan.entries.filter((e) => statusOf(s.scan, e) === 'atualizar' && e.can.update).map((e) => e.key))
+      const job = await api.update(s.scan.entries.filter((e) => statusOf(s.scan, e) === 'atualizar' && e.can.update).map((e) => e.key))
+      if (!job) return
       set({ view: 'activity', drawer: null })
     },
     async toggle(key: string) {
@@ -120,26 +123,33 @@ export function createActions(store: Store, api: SaApi) {
       const e = s.scan.entries.find((x) => x.key === key)
       if (!e || busyKeys(s.jobs, s.pending).has(key)) return
       set((st) => ({ pending: toggled(st.pending, key, true) }))
-      await api.toggle(key, e.enabled === false)
+      let job = null
+      try {
+        job = await api.toggle(key, e.enabled === false)
+      } finally {
+        // Sem tarefa, o item não pode ficar ocupado esperando um evento que não vem.
+        if (!job) set((st) => ({ pending: toggled(st.pending, key, false) }))
+      }
     },
     async disableIdle() {
       const s = get()
-      for (const e of idleEntries(s.scan.entries, s.usage?.[30])) await api.toggle(e.key, false)
-      toast(tr()('toast.disabling'))
+      let feitas = 0
+      for (const e of idleEntries(s.scan.entries, s.usage?.[30])) if (await api.toggle(e.key, false)) feitas++
+      if (feitas) toast(tr()('toast.disabling'))
     },
     askRemove: (key: string) => set({ modal: { type: 'remove', key } }),
     async remove(key: string) {
+      if (!(await api.remove(key))) return
       set({ modal: null, drawer: null })
-      await api.remove(key)
       toast(tr()('toast.queued'))
     },
-    async confirmPlan() {
+    /** liAvisos: a marca da caixa "li os avisos" do plano (o agente a exige quando há uso avançado). */
+    async confirmPlan(liAvisos = false) {
       const m = get().modal
       if (m?.type !== 'plan') return
-      set({ modal: null, drawer: null })
       comAvisos()
-      await api.install(m.ids)
-      set({ view: 'activity' })
+      if (!(await api.install(m.ids, liAvisos))) return
+      set({ modal: null, drawer: null, view: 'activity' })
     },
     async mark(id: string) {
       const registry = await api.mark(id, true)

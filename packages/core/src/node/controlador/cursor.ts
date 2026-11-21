@@ -2,10 +2,10 @@
 // regras .mdc em .cursor/rules, AGENTS.md e conectores MCP em ~/.cursor/mcp.json e .cursor/mcp.json.
 // As regras do usuário ficam nas configurações do Cursor, não em arquivo: não dá para ler nem mexer.
 import { join } from 'node:path'
-import { ARGS_CONECTOR, NOME_CONECTOR, NOME_ROTEADOR, regraRoteador, skillRoteador } from '../../controlador/roteador.ts'
+import { NOME_CONECTOR, NOME_ROTEADOR, regraRoteador, skillRoteador } from '../../controlador/roteador.ts'
 import { custoListagem, estimarTokens } from '../../controlador/tokens.ts'
 import type { ItemContexto } from '../../controlador/tipos.ts'
-import { type Adaptador, type Ambiente, type ConfigMcp, type Medidas, instrucoesEm, markdownsEm, mcpsDeJson, roteadorEm, skillsEm } from './adaptador.ts'
+import { type Adaptador, type Ambiente, type ConfigMcp, type Medidas, comandoDoConector, instrucoesEm, markdownsEm, mcpsDeJson, roteadorEm, skillsEm } from './adaptador.ts'
 import { existe, lerJson } from './arquivos.ts'
 
 export function pastasCursor(amb: Ambiente) {
@@ -61,13 +61,14 @@ export function criarCursor(amb: Ambiente): Adaptador {
     conectores: () => Object.entries(lerJson<{ mcpServers?: Record<string, ConfigMcp> }>(p.mcp, {}).mcpServers || {}).map(([nome, config]) => ({ nome, config })),
     roteador({ projeto = false } = {}) {
       const temConector = !!lerJson<{ mcpServers?: Record<string, ConfigMcp> }>(p.mcp, {}).mcpServers?.[NOME_CONECTOR]
-      const conector = temConector ? null : { alavanca: { modo: 'json' as const, arquivo: p.mcp, chave: ['mcpServers', NOME_CONECTOR] }, valor: { command: 'npx', args: [...ARGS_CONECTOR] } }
+      const registro = { alavanca: { modo: 'json' as const, arquivo: p.mcp, chave: ['mcpServers', NOME_CONECTOR] }, valor: comandoDoConector(amb.os) as ConfigMcp }
+      const conector = temConector ? null : registro
       // Com --projeto, vira uma regra do projeto (.cursor/rules); sem, uma skill do usuário (vale em todos os projetos).
       if (projeto && proj) {
         const arquivo = join(proj, '.cursor', 'rules', `${NOME_ROTEADOR}.mdc`)
-        return { arquivo, texto: regraRoteador(), jaVisivel: existe(arquivo), conector }
+        return { arquivo, texto: regraRoteador(), jaVisivel: existe(arquivo), conector, registro }
       }
-      return { arquivo: join(p.skills, NOME_ROTEADOR, 'SKILL.md'), texto: skillRoteador(), jaVisivel: roteadorEm([p.skills, p.agentes, p.claude, p.codex]), conector }
+      return { arquivo: join(p.skills, NOME_ROTEADOR, 'SKILL.md'), texto: skillRoteador(), jaVisivel: roteadorEm([p.skills, p.agentes, p.claude, p.codex]), conector, registro }
     },
   }
 }

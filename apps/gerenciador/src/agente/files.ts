@@ -1,21 +1,87 @@
 // Leitura e escrita de arquivos com cuidado: JSON atômico, git sem rodar git, cabeçalho de skill.
-import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+
+const semBom = (t: string) => t.replace(/^﻿/, '')
 
 export function readJson<T>(file: string, fallback: T): T {
   try {
-    return JSON.parse(readFileSync(file, 'utf8')) as T
+    return JSON.parse(semBom(readFileSync(file, 'utf8'))) as T
   } catch {
     return fallback
   }
 }
 
-// Escreve num arquivo temporário e troca de nome: nunca deixa um JSON pela metade.
-export function writeJson(file: string, data: unknown) {
+/** Arquivo de configuração que não deu para ler: a mensagem cita o caminho e quem chamou não regrava nada. */
+export class ErroConfig extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'ErroConfig'
+  }
+}
+
+/**
+ * O JSON de um arquivo que vai ser regravado. Ausente (ENOENT) vale vazio. Erro de leitura, JSON que o JSON.parse
+ * recusa (comentário e vírgula sobrando inclusive) e topo que não é objeto param com o caminho no erro.
+ */
+export function readJsonStrict(file: string): Record<string, unknown> {
+  let text: string
+  try {
+    text = readFileSync(file, 'utf8')
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code
+    if (code === 'ENOENT' || code === 'ENOTDIR') return {}
+    throw new ErroConfig(`Não consegui ler ${file} (${code || (e as Error).message}). Não mudei nada nele.`)
+  }
+  let data: unknown
+  try {
+    data = JSON.parse(semBom(text))
+  } catch (e) {
+    throw new ErroConfig(`O JSON de ${file} não é válido (${(e as Error).message}). Não mudei nada nele; conserte o arquivo e tente de novo.`)
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new ErroConfig(`O JSON de ${file} não é um objeto. Não mudei nada nele.`)
+  return data as Record<string, unknown>
+}
+
+const comModo = process.platform !== 'win32'
+const modoDe = (file: string): number | null => {
+  try {
+    return statSync(file).mode & 0o777
+  } catch {
+    return null
+  }
+}
+
+// Escreve num arquivo temporário e troca de nome: nunca deixa um JSON pela metade. Mantém o modo do arquivo (ou usa o pedido).
+export function writeJson(file: string, data: unknown, { mode }: { mode?: number } = {}) {
   mkdirSync(dirname(file), { recursive: true })
   const tmp = `${file}.${process.pid}.tmp`
+  const m = mode ?? modoDe(file)
   writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n')
+  if (m !== null && comModo) chmodSync(tmp, m)
   renameSync(tmp, file)
+}
+
+// Uma operação (uma tarefa da fila ou uma chamada do agente) guarda a cópia .sa-bak de cada arquivo uma vez.
+const copiasDaOperacao = new AsyncLocalStorage<Set<string>>()
+export const emOperacao = <T>(fn: () => T): T => copiasDaOperacao.run(new Set(), fn)
+
+/**
+ * Regrava um arquivo de configuração de outra ferramenta (~/.claude.json, settings.json). Na primeira gravação do
+ * arquivo na operação, guarda <arquivo>.sa-bak com o conteúdo de antes e o mesmo modo. Arquivo novo não tem cópia.
+ */
+export function writeConfig(file: string, data: unknown) {
+  const feitas = copiasDaOperacao.getStore()
+  if (!feitas?.has(file)) {
+    feitas?.add(file)
+    const modo = modoDe(file)
+    if (modo !== null) {
+      copyFileSync(file, file + '.sa-bak')
+      if (comModo) chmodSync(file + '.sa-bak', modo)
+    }
+  }
+  writeJson(file, data)
 }
 
 export function isDir(p: string) {

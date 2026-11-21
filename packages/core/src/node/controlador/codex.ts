@@ -1,11 +1,11 @@
 // Codex: skills em ~/.agents/skills (e ~/.codex/skills, o lugar antigo), AGENTS.md (CODEX_HOME e projeto)
 // e conectores MCP nas tabelas [mcp_servers.<nome>] do config.toml, que aceitam enabled = false.
 import { join, resolve } from 'node:path'
-import { ARGS_CONECTOR, NOME_CONECTOR, NOME_ROTEADOR, skillRoteador } from '../../controlador/roteador.ts'
+import { NOME_CONECTOR, NOME_ROTEADOR, skillRoteador } from '../../controlador/roteador.ts'
 import { custoListagem } from '../../controlador/tokens.ts'
 import { lerToml, tabelaPorCaminho, type TabelaToml } from '../../controlador/toml.ts'
 import type { ItemContexto } from '../../controlador/tipos.ts'
-import { type Adaptador, type Ambiente, type ConfigMcp, type Medidas, instrucoesEm, itemMcp, roteadorEm, skillsEm } from './adaptador.ts'
+import { type Adaptador, type Ambiente, type ConfigMcp, type Medidas, comandoDoConector, instrucoesEm, itemMcp, roteadorEm, skillsEm } from './adaptador.ts'
 import { existe, lerTexto } from './arquivos.ts'
 
 /** O Codex para de juntar AGENTS.md em 32 KiB (project_doc_max_bytes). */
@@ -69,11 +69,13 @@ export function criarCodex(amb: Ambiente): Adaptador {
     conectores: () => servidores(tabelas(p.config)),
     roteador() {
       const temConector = !!tabelaPorCaminho(tabelas(p.config), ['mcp_servers', NOME_CONECTOR])
+      const registro = { alavanca: { modo: 'toml' as const, arquivo: p.config, tabela: ['mcp_servers', NOME_CONECTOR] }, valor: comandoDoConector(amb.os) as ConfigMcp }
       return {
         arquivo: join(p.skills, NOME_ROTEADOR, 'SKILL.md'),
         texto: skillRoteador(),
         jaVisivel: roteadorEm([p.skills, p.antigas]),
-        conector: temConector ? null : { alavanca: { modo: 'toml', arquivo: p.config, tabela: ['mcp_servers', NOME_CONECTOR] }, valor: { command: 'npx', args: [...ARGS_CONECTOR] } },
+        conector: temConector ? null : registro,
+        registro,
       }
     },
   }

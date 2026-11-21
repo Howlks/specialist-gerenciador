@@ -31,11 +31,13 @@ const plugin: Entry = { key: 'plugin:superpowers@x', source: 'plugin', id: 'supe
 
 /** Controlador falso: guarda as tarefas que iriam para a fila e os pedidos pendentes. */
 function controlador() {
+  const efeitos: string[] = []
   const fila: { kind: string; targets: string[] }[] = []
   const pendentes: unknown[][] = []
   const c = {
-    index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
-    catalog: {},
+    index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' }, perigo: { id: 'perigo', avancado: 1 }, a1: { id: 'a1' }, a2: { id: 'a2' } } },
+    catalog: { pacotes: [{ id: 'marcado', avancado: 1, mods: ['a1', 'a2'] }, { id: 'comum', mods: ['ollama'] }] },
+    web: { exportar: () => (efeitos.push('webExport'), { ok: true, files: [] }), forget: () => (efeitos.push('webForget'), []), get: () => null },
     hw: null,
     pendingRequest: null as unknown,
     entryByKey: (k: string) => (k === plugin.key ? plugin : null),
@@ -49,7 +51,7 @@ function controlador() {
     versoes: { antesDeAtualizar: async () => '', anterior: () => null },
     jobs: { add: (j: { kind: string; targets: string[] }) => (fila.push(j), { id: String(fila.length), ...j }), answer: () => true },
   }
-  return { c, fila, pendentes }
+  return { c, fila, pendentes, efeitos }
 }
 
 describe('confirmação na janela', () => {
@@ -58,10 +60,15 @@ describe('confirmação na janela', () => {
   mkdirSync(ui, { recursive: true })
   writeFileSync(join(ui, 'index.html'), '<!doctype html><title>janela</title>')
   const arquivoJanelas = join(tmp(), 'janelas.json')
-  const { c, fila, pendentes } = controlador()
+  const { c, fila, pendentes, efeitos } = controlador()
   const atualizacao = { install: async () => ((instalouAgente = true), true) }
   let instalouAgente = false
-  const rpc = criarRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+  const ajustes: Record<string, unknown>[] = []
+  const ctx = { base: '/base', home: '/casa' }
+  const settings = { get: () => ({ lang: 'pt' }), set: (p: Record<string, unknown>) => (ajustes.push(p), { lang: 'pt', ...p }) }
+  const account = { erase: async () => (efeitos.push('accountErase'), {}), webSent: () => undefined }
+  const sistema = { abrirPasta: () => (efeitos.push('open'), true), abrirUrl: () => true, revelar: () => true }
+  const rpc = criarRpc({ c, ctx, settings, registry: {}, atualizacao, account, sistema, autoLang: () => 'pt' } as never)
   let pediuJanela = 0
   const opcoes = { porta: 0, token, versao: '9.9.9', uiDir: ui, metodos: rpc.metodos, chamar: rpc.chamar, eventos: criarEventos(), log: criarLog({ dir: null }), arquivoJanelas, aoPedirJanela: () => void pediuJanela++ }
   const servidor = criarServidor(opcoes)
@@ -139,5 +146,60 @@ describe('confirmação na janela', () => {
     } finally {
       await outro.parar()
     }
+  })
+
+  test('uso avançado: com a chave e sem a marca "li os avisos", install falha com avisos, sem tarefa e sem pedido pendente (R6)', async () => {
+    const { chave } = await abrirJanela()
+    const antes = { fila: fila.length, pendentes: pendentes.length }
+    // Item marcado como avançado, e pack marcado que vem inteiro no plano (mesmo sem item marcado).
+    for (const ids of [['perigo'], ['a1', 'a2'], ['ollama', 'perigo']]) {
+      for (const args of [[ids], [ids, false]]) {
+        const r = await chamar('install', args, { [CABECALHO_JANELA]: chave })
+        expect([ids, r.status, JSON.parse(r.corpo).erro]).toEqual([ids, 400, 'avisos'])
+      }
+    }
+    expect({ fila: fila.length, pendentes: pendentes.length }).toEqual(antes)
+    // Com a marca, roda. Plano sem uso avançado não pede a marca.
+    expect((await chamar('install', [['perigo'], true], { [CABECALHO_JANELA]: chave })).status).toBe(200)
+    expect((await chamar('install', [['a1', 'a2'], true], { [CABECALHO_JANELA]: chave })).status).toBe(200)
+    expect((await chamar('install', [['ollama']], { [CABECALHO_JANELA]: chave })).status).toBe(200)
+    expect(fila.length).toBe(antes.fila + 3)
+    // Sem a chave, continua 403 e o pedido fica pendente para a janela.
+    const r = await chamar('install', [['perigo'], true])
+    expect([r.status, JSON.parse(r.corpo).erro]).toEqual([403, 'confirmar'])
+  })
+
+  test('ajustes de risco (pasta base, abrir, .zip e dados do Drive) pedem a chave: sem ela, 403 e nada muda (R7)', async () => {
+    const antes = { efeitos: efeitos.length, ajustes: ajustes.length, pendentes: pendentes.length, base: ctx.base }
+    const tentativas: [string, unknown[]][] = [
+      ['settings', [{ base: '/outra' }]],
+      ['settings', [{ base: '/outra', theme: 'dark' }]],
+      ['open', [{ path: '/casa' }]],
+      ['open', [{ reveal: '/casa/x' }]],
+      ['webExport', [plugin.key]],
+      ['webForget', [plugin.key]],
+      ['accountErase', []],
+    ]
+    for (const [metodo, args] of tentativas) {
+      const r = await chamar(metodo, args)
+      expect([metodo, r.status, JSON.parse(r.corpo).erro]).toEqual([metodo, 403, 'confirmar'])
+    }
+    expect({ efeitos: efeitos.length, ajustes: ajustes.length, pendentes: pendentes.length, base: ctx.base }).toEqual(antes)
+    // Sem base, e as outras chamadas de ajuste, seguem sem a chave.
+    expect((await chamar('settings', [{ theme: 'dark' }])).status).toBe(200)
+    expect((await chamar('settings', [{ autoCheck: false }])).status).toBe(200)
+    expect(ajustes).toEqual([{ theme: 'dark' }, { autoCheck: false }])
+  })
+
+  test('com a chave da janela, as mesmas chamadas de ajuste rodam (R7)', async () => {
+    const { chave } = await abrirJanela()
+    const h = { [CABECALHO_JANELA]: chave }
+    expect((await chamar('settings', [{ base: '/outra' }], h)).status).toBe(200)
+    expect(ctx.base).toBe('/outra')
+    expect((await chamar('open', [{ path: '/casa' }], h)).status).toBe(200)
+    expect((await chamar('webExport', [plugin.key], h)).status).toBe(200)
+    expect((await chamar('webForget', [plugin.key], h)).status).toBe(200)
+    expect((await chamar('accountErase', [], h)).status).toBe(200)
+    expect(efeitos.slice(-4)).toEqual(['open', 'webExport', 'webForget', 'accountErase'])
   })
 })

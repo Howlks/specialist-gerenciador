@@ -180,8 +180,8 @@ export interface ToolOptions {
   pedir?: (ids: string[], os: OS) => Promise<boolean>
   /** O controlador de contexto (no teste, um com a pasta falsa). Criado só no primeiro uso. */
   controlador?: () => Controlador
-  /** A IA que chamou (do initialize do MCP). */
-  ia?: () => IA
+  /** A IA que chamou (do initialize do MCP); null enquanto o cliente é desconhecido. */
+  ia?: () => IA | null
 }
 
 type Args = Record<string, unknown>
@@ -189,7 +189,7 @@ type Saida = Record<string, unknown>
 export type Tools = Record<string, (args: Args) => Saida | Promise<Saida>>
 
 /** Cada ferramenta devolve um objeto; o servidor transforma em texto JSON para o agente. */
-export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = pedirAoGerenciador, controlador = abrirControlador, ia = () => 'claude' }: ToolOptions): Tools {
+export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = pedirAoGerenciador, controlador = abrirControlador, ia = () => null }: ToolOptions): Tools {
   const index = indexCatalog(catalog)
   let pc: PC | null = null
   const getPC = () => (pc = pc || detect())

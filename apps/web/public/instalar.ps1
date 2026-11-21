@@ -93,8 +93,31 @@ function Install-SpecialistAgent {
     $versao = (& $node -p 'require(process.argv[1]).version' (Join-Path $pkg 'package\package.json')).Trim()
     $destino = Join-Path $raiz "agente\versoes\$versao"
     New-Item -ItemType Directory -Path (Split-Path $destino) -Force | Out-Null
-    Remove-Item -LiteralPath $destino -Recurse -Force -ErrorAction SilentlyContinue
-    if (-not (Test-Path -LiteralPath $destino)) { Move-Item -LiteralPath (Join-Path $pkg 'package') -Destination $destino }
+    # Desliga o agente (ele usa a pasta da versao) e so entao troca; se a pasta velha nao sair, para com erro.
+    $carregador = Join-Path $raiz 'agente\iniciar.mjs'
+    if (Test-Path -LiteralPath $carregador) { try { & $node $carregador agente parar *> $null } catch { } }
+    # Troca sem perder a versao: a velha sai de lado por renomeacao (falha sem apagar nada), a nova entra
+    # e so depois a velha e apagada. Se a nova nao entrar, a velha volta.
+    $velho = "$destino.velho"
+    if (Test-Path -LiteralPath $velho) { Remove-Item -LiteralPath $velho -Recurse -Force -ErrorAction SilentlyContinue }
+    $guardou = $false
+    if (Test-Path -LiteralPath $destino) {
+      try { Rename-Item -LiteralPath $destino -NewName (Split-Path $velho -Leaf); $guardou = $true } catch {
+        Erro 'N\u00e3o consegui trocar a vers\u00e3o instalada (algum arquivo est\u00e1 em uso). Feche o Specialist Agent e tente de novo.' 'Could not replace the installed version (a file is in use). Close Specialist Agent and try again.'
+        return
+      }
+    }
+    try { Move-Item -LiteralPath (Join-Path $pkg 'package') -Destination $destino } catch {
+      if ($guardou) {
+        try {
+          if (Test-Path -LiteralPath $destino) { Remove-Item -LiteralPath $destino -Recurse -Force -ErrorAction SilentlyContinue }
+          Rename-Item -LiteralPath $velho -NewName (Split-Path $destino -Leaf)
+        } catch { }
+      }
+      Erro 'N\u00e3o consegui instalar a nova vers\u00e3o. A anterior foi mantida.' 'Could not install the new version. The previous one was kept.'
+      return
+    }
+    if ($guardou) { Remove-Item -LiteralPath $velho -Recurse -Force -ErrorAction SilentlyContinue }
 
     $configurar = @('agente', 'configurar')
     if ($env:SA_SEM_INICIO) { $configurar += '--sem-inicio' }

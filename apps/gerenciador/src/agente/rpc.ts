@@ -1,5 +1,6 @@
 // O que a janela pode pedir ao agente. Os nomes e os tipos vêm de shared/api.ts.
 // Os argumentos chegam pela rede local, então cada um é conferido antes de usar.
+import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
 import type { BootData, Lang, OpenTarget, RequestAction, Settings } from '../shared/types.ts'
@@ -8,6 +9,7 @@ import type { Atualizacao } from './atualizacao.ts'
 import type { FetchLike } from './catalog.ts'
 import type { Controller } from './controller.ts'
 import { type Ctx, createEnv } from './env.ts'
+import { emOperacao } from './files.ts'
 import { texts } from './lang.ts'
 import type { ContextoChamada } from './servidor.ts'
 import type { Sistema } from './sistema.ts'
@@ -122,10 +124,13 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       const p = c.ops.installPlan(lista(ids), c.catalog, c.index, opts())
       return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s) }
     },
-    install: async (ids) => {
+    install: async (ids, liAvisos) => {
       naJanela('install', lista(ids))
-      c.pendingRequest = null
       const p = c.ops.installPlan(lista(ids), c.catalog, c.index, opts())
+      // Plano com item ou pack de uso avançado só roda com a marca "li os avisos" da caixa do plano.
+      const ativos = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
+      if (!sim(liAvisos) && planHasAdvanced(p.items.map((i) => i.id), ativos, c.index.byId, c.catalog?.pacotes || [])) throw new ErroArgumento('avisos')
+      c.pendingRequest = null
       const n = p.items.filter((i) => i.status !== 'skip').length
       return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id) })
     },
@@ -194,6 +199,8 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       return e.tokens ? { tokens: e.tokens } : null
     },
     settings: async (patch) => {
+      // Trocar a pasta base muda para onde as instalações vão: só pela janela.
+      if (patch && typeof patch === 'object' && 'base' in patch) naJanela(null)
       const valido = ajustesValidos(patch)
       const s = settings.set(valido)
       if (valido.base !== undefined) ctx.base = s.base || createEnv({ home: ctx.home }).base
@@ -209,6 +216,7 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
       return registry.get()
     },
     open: async (target) => {
+      naJanela(null)
       const t = alvoValido(target)
       if ('url' in t) return d.sistema.abrirUrl(t.url)
       if ('path' in t) return d.sistema.abrirPasta(t.path)
@@ -225,17 +233,19 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
     // Levar skills para a web: gera o .zip para enviar no Claude.ai e guarda a lista
     webList: async () => c.web.list(),
     webExport: async (key) => {
+      naJanela(null)
       const e = c.entryByKey(texto(key))
       if (!e) return { ok: false, code: 'sem-item' }
       const r = c.web.exportar(e)
-      if (r.ok) account.webSent(r.files.map((f) => f.name), e.itemId, true)
+      if (r.ok) account.webSent(r.files.map((f) => `${e.key}/${f.name}`), e.itemId, true)
       return r
     },
     webForget: async (key) => {
+      naJanela(null)
       const k = texto(key)
       const before = c.web.get(k)
       const list = c.web.forget(k)
-      if (before) account.webSent(before.files.map((f) => f.name), before.itemId, false)
+      if (before) account.webSent(before.files.map((f) => `${before.key}/${f.name}`), before.itemId, false)
       return list
     },
     updateCheck: async () => atualizacao.check(),
@@ -245,7 +255,7 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
     accountCancel: async () => account.cancel(),
     accountLogout: async () => account.signOut(),
     accountSync: async () => account.sync(),
-    accountErase: async () => account.erase(),
+    accountErase: async () => (naJanela(null), account.erase()),
     accountDismiss: async (itemId) => account.dismiss(texto(itemId, 200)),
   }
 
@@ -255,7 +265,7 @@ export function criarRpc(d: RpcDeps, chamada: { atual?: ContextoChamada } = {}) 
     const fn = handlers[metodo as keyof SaCalls] as ((...a: unknown[]) => unknown) | undefined
     if (!fn) throw new ErroArgumento('metodo')
     chamada.atual = ctxChamada
-    return fn(...args)
+    return emOperacao(() => fn(...args))
   }
 
   return { metodos, chamar, handlers }

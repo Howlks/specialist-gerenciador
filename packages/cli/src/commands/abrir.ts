@@ -41,6 +41,7 @@ export async function abrirEm(ir: string, flags: Flags): Promise<number> {
   const r = await abrirGerenciador({ os, c: cam, dist: DIST, versao: versaoPacote(), ir, janela: !flags.semJanela, semInstalar: !!process.env.SA_SEM_INSTALAR, dizer: (l) => say('  ' + l) })
   if (!r.ok) {
     if (r.motivo === 'sem-janela') fail(`  Este pacote não tem a janela do gerenciador. Gere com: npm run build -w ${CLI}`)
+    else if (r.motivo === 'nao-desligou') fail('  Há um agente mais antigo no ar e não consegui desligá-lo. Feche-o pelo gerenciador e tente de novo.')
     else fail(`  O agente não ligou. Veja o registro em ${tilde(join(cam.logs, 'agente.log'))}`)
     return 1
   }

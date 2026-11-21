@@ -4,8 +4,9 @@
 import { createHash } from 'node:crypto'
 import { basename, join, relative } from 'node:path'
 import type { OS } from '../../types.ts'
+import { descricaoDeConector } from '../../controlador/descricao-mcp.ts'
 import { lerCabecalho, primeiraLinha, texto } from '../../controlador/frontmatter.ts'
-import { NOME_CONECTOR, NOME_ROTEADOR } from '../../controlador/roteador.ts'
+import { ARGS_CONECTOR, NOME_CONECTOR, NOME_ROTEADOR } from '../../controlador/roteador.ts'
 import { MCP_SEM_MEDIDA, custoListagem, custoMcpCheio, custoMcpNomes, estimarTokens, type FerramentaMcp } from '../../controlador/tokens.ts'
 import type { Alavanca, Escopo, IA, ItemContexto, TipoItem } from '../../controlador/tipos.ts'
 import { existe, lerTexto, listarArquivos, listarPastas } from './arquivos.ts'
@@ -46,7 +47,12 @@ export interface PlanoRoteador {
   jaVisivel: boolean
   /** Registro do conector, se ele ainda não está ligado nesta IA. */
   conector: { alavanca: Alavanca; valor: ConfigMcp } | null
+  /** O registro que o Specialist Agent faz hoje nesta IA (no Windows, `cmd /c npx`), esteja o conector ligado ou não. */
+  registro: { alavanca: Alavanca; valor: ConfigMcp }
 }
+
+/** O comando do conector do Specialist Agent: no Windows os clientes precisam do `cmd /c` para rodar o npx. */
+export const comandoDoConector = (os: OS): { command: string; args: string[] } => (os === 'win' ? { command: 'cmd', args: ['/c', 'npx', ...ARGS_CONECTOR] } : { command: 'npx', args: [...ARGS_CONECTOR] })
 
 export interface Adaptador {
   ia: IA
@@ -208,7 +214,8 @@ export function itemMcp(nome: string, c: ConfigMcp, op: OpcoesMcp, medidas: Medi
     ia: op.ia,
     tipo: 'mcp',
     nome,
-    descricao: c.url ? String(c.url) : [c.command, ...(c.args || [])].filter(Boolean).join(' '),
+    // Só o que identifica o conector: argumentos e endereço podem levar segredo.
+    descricao: descricaoDeConector(c),
     escopo: op.escopo,
     caminho: op.arquivo,
     ligado: !desligado,

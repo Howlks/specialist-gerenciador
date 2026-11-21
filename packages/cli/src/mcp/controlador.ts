@@ -1,7 +1,8 @@
 // Ferramentas MCP do controlador de contexto: a IA acha e carrega só o que a tarefa precisa, sob demanda,
-// e liga um perfil inteiro quando a tarefa pede. Ranking local: sem rede e sem modelo.
+// e vê o que um perfil ligaria. Ranking local: sem rede e sem modelo. Nenhuma ferramenta muda o disco.
 import type { IA } from '@specialist-agent/core/controlador/tipos'
 import type { Controlador } from '@specialist-agent/core/node/controlador/controlador'
+import { CLIENTES_MCP } from '../controlador.ts'
 
 export const TOOLS_CONTROLADOR = [
   {
@@ -20,20 +21,25 @@ export const TOOLS_CONTROLADOR = [
   {
     name: 'ativar_perfil',
     description:
-      'Turn on a task profile (video, web, dados, jogos, dev, terminal, local, reversa or one of the user\'s) for this AI: its items come back from the library and the rest is stored. Reversible with "specialist-agent perfil --restaurar". MCP servers change in a new session.',
-    curta: 'Turn on a task profile (video, web, dados, jogos...) and store the rest. Reversible.',
+      "Preview a task profile (video, web, dados, jogos, dev, terminal, local, reversa or one of the user's) for this AI: what would come back from the library and what would be stored. It never changes the disk: tell the user to run the returned \"comando\" in a terminal to apply it.",
+    curta: 'Preview a task profile (video, web, dados, jogos...). Never changes anything: returns the command for the user to run.',
     inputSchema: { type: 'object', properties: { nome: { type: 'string' } }, required: ['nome'] },
   },
 ]
 
 type Args = Record<string, unknown>
 
-export function ferramentasDoControlador(ctl: () => Controlador, ia: () => IA) {
+/** O cliente MCP não se identificou como um dos atendidos: nada é lido nem mudado em nenhuma IA. */
+const DESCONHECIDO = `Unknown MCP client. Clients served: ${CLIENTES_MCP}.`
+
+export function ferramentasDoControlador(ctl: () => Controlador, ia: () => IA | null) {
   return {
     achar_skills({ tarefa, limite = 5 }: Args) {
       const texto = String(tarefa || '').trim()
       if (!texto) return { error: 'Missing "tarefa".' }
-      const r = ctl().achar(texto, { ia: ia(), limite: Number(limite) || 5 })
+      const quem = ia()
+      if (!quem) return { itens: [], perfil: null, aviso: DESCONHECIDO }
+      const r = ctl().achar(texto, { ia: quem, limite: Number(limite) || 5 })
       return {
         itens: r.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, resumo: i.resumo })),
         perfil: r.perfil?.id || null,
@@ -42,21 +48,26 @@ export function ferramentasDoControlador(ctl: () => Controlador, ia: () => IA) {
     },
     carregar_skill({ id }: Args) {
       if (!id) return { error: 'Missing "id".' }
-      const r = ctl().carregar(String(id), { ia: ia() }) as Record<string, unknown>
+      const quem = ia()
+      if (!quem) return { error: DESCONHECIDO }
+      const r = ctl().carregar(String(id), { ia: quem }) as Record<string, unknown>
       return r.erro ? { error: r.erro } : r
     },
     ativar_perfil({ nome }: Args) {
       if (!nome) return { error: 'Missing "nome".' }
+      const quem = ia()
+      if (!quem) return { error: DESCONHECIDO }
       try {
-        const r = ctl().aplicarPerfil(String(nome), ia())
+        // Só simula: quem muda o disco é a pessoa, no terminal. Não existe "confirmado": a IA não confirma por ela.
+        const r = ctl().aplicarPerfil(String(nome), quem, { simular: true })
         return {
           perfil: r.perfil,
           ligados: r.ligar.map((i) => i.id),
           guardados: r.guardar.length,
           economia: r.economia,
-          erros: r.erros,
           reiniciar: r.reiniciar ? 'MCP servers, plugins and subagents change in a new session.' : null,
-          voltar: 'specialist-agent perfil --restaurar',
+          comando: `specialist-agent perfil ${r.perfil}`,
+          aviso: 'Nothing was changed. Ask the user to run "comando" in a terminal to apply the profile.',
         }
       } catch (e) {
         return { error: e instanceof Error ? e.message : String(e) }
