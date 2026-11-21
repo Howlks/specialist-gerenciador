@@ -9,12 +9,16 @@ import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { buildPlan } from '@specialist-agent/core/plan'
+import type { IA } from '@specialist-agent/core/controlador/tipos'
+import type { Controlador } from '@specialist-agent/core/node/controlador/controlador'
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
 import { pedirAoAgente } from '../agente/abrir.ts'
 import { caminhos } from '../agente/caminhos.ts'
 import { esperarNoAr, ligarEmSegundoPlano, portaDoAgente } from '../agente/processo.ts'
 import { defaultBase } from '../context.ts'
+import { abrirControlador } from '../controlador.ts'
 import { stepText } from '../install/print.ts'
+import { TOOLS_CONTROLADOR, ferramentasDoControlador } from './controlador.ts'
 
 const BR = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
 
@@ -68,35 +72,68 @@ const advancedWarning = (m: CatalogItem | Pack, lang: Lang) =>
 export const TOOLS = [
   {
     name: 'search_catalog',
+    curta: 'Search the Specialist Agent catalog (plugins, skills, MCP, apps) by words.',
     description: 'Search the Specialist Agent catalog of verified GitHub projects for Claude Code and local AI (plugins, mods, skills, MCP connectors, desktop apps). Use it when the user wants a new capability (video, voice, games, design, reverse engineering...). Returns the most starred matches with a security level (ok, atencao = review first, risco). Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
     inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to search, e.g. "roblox", "voice clone", "ghidra"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
   },
   {
     name: 'get_item',
+    curta: 'Details of one catalog item, with its risk warning when advancedUse.',
     description: 'Full details of one catalog item: what it does, how to use it, requirements, whether it runs on this PC, its security check and the packs it belongs to.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
   {
     name: 'list_packs',
+    curta: 'List ready-made packs, optionally by theme.',
     description: 'List the ready-made packs (combos of items), optionally by theme: terminal, jogos (games), design, midia (video/voice/image), dev, local, reversa (reverse engineering).',
     inputSchema: { type: 'object', properties: { theme: { type: 'string' } } },
   },
   {
     name: 'check_pc',
+    curta: 'Check which catalog apps run on this PC.',
     description: "Detect this computer's graphics card and memory and say how many catalog apps run well, at the limit, or not at all.",
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'install_plan',
+    curta: 'Install commands for items, packs (pack:<id>) or an SA- code. Runs nothing; show advancedUse warnings and get a yes first.',
     description: 'Show the exact install commands for items or packs (use "pack:<id>" for a pack, or an SA- share code) on this system, including dependencies. Nothing is executed. When advancedUse is not null, show its risk warnings to the user and get an explicit yes before installing.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
   {
     name: 'open_in_app',
+    curta: 'Send items to the Specialist Agent manager, which asks the user to confirm. Only after the user agreed.',
     description: 'Send items, packs or an SA- share code to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after the user agreed to install.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
+  ...TOOLS_CONTROLADOR,
 ]
+
+type Esquema = Record<string, unknown>
+// Sem as descrições dos parâmetros: o esquema curto do modo compacto.
+const semDescricoes = (e: unknown): unknown => {
+  if (Array.isArray(e)) return e.map(semDescricoes)
+  if (!e || typeof e !== 'object') return e
+  return Object.fromEntries(Object.entries(e as Esquema).filter(([k, v]) => !(k === 'description' && typeof v === 'string')).map(([k, v]) => [k, semDescricoes(v)]))
+}
+
+/** A lista que vai no tools/list. No modo compacto, descrições curtas e sem as dos parâmetros (menos tokens em toda conversa). */
+export const listaDeFerramentas = (compacto = false) =>
+  TOOLS.map((t) => ({ name: t.name, description: compacto ? t.curta : t.description, inputSchema: compacto ? semDescricoes(t.inputSchema) : t.inputSchema }))
+
+/** Resposta curta: sem campos vazios, nulos, dicas e a checagem de segurança detalhada. */
+export function podar(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(podar)
+  if (!v || typeof v !== 'object') return v
+  const out: Record<string, unknown> = {}
+  for (const [k, x] of Object.entries(v)) {
+    if (k === 'tip' || k === 'dica' || k === 'securityCheck') continue
+    const y = podar(x)
+    if (y === null || y === undefined || y === '' || (Array.isArray(y) && !y.length) || (typeof y === 'object' && !Array.isArray(y) && !Object.keys(y as object).length)) continue
+    out[k] = y
+  }
+  return out
+}
 
 /** O agente às vezes manda um id só, como texto, em vez da lista. */
 const listaDeIds = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof ids === 'string' ? [ids] : [])
@@ -141,6 +178,10 @@ export interface ToolOptions {
   detect?: () => PC
   /** Entrega o pedido ao gerenciador (no teste, uma função falsa). */
   pedir?: (ids: string[], os: OS) => Promise<boolean>
+  /** O controlador de contexto (no teste, um com a pasta falsa). Criado só no primeiro uso. */
+  controlador?: () => Controlador
+  /** A IA que chamou (do initialize do MCP). */
+  ia?: () => IA
 }
 
 type Args = Record<string, unknown>
@@ -148,11 +189,14 @@ type Saida = Record<string, unknown>
 export type Tools = Record<string, (args: Args) => Saida | Promise<Saida>>
 
 /** Cada ferramenta devolve um objeto; o servidor transforma em texto JSON para o agente. */
-export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = pedirAoGerenciador }: ToolOptions): Tools {
+export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = pedirAoGerenciador, controlador = abrirControlador, ia = () => 'claude' }: ToolOptions): Tools {
   const index = indexCatalog(catalog)
   let pc: PC | null = null
   const getPC = () => (pc = pc || detect())
+  let ctl: Controlador | null = null
+  const getCtl = () => (ctl = ctl || controlador())
   return {
+    ...ferramentasDoControlador(getCtl, ia),
     search_catalog({ query, kind, limit = 10 }) {
       const words = String(query || '').split(/\s+/).filter(Boolean)
       const list = catalog.itens

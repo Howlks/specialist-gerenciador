@@ -40,6 +40,18 @@ O instalador põe um agente pequeno na sua pasta de usuário, cria o atalho e ab
 - **Projetos verificados**: verificação semanal com 8 checagens por projeto, mostrada no site e no gerenciador.
 - **Custo zero**: site no GitHub Pages, robôs, testes de instalação e pacotes no GitHub Actions, login no Drive de cada pessoa.
 
+## Contexto: só o que a tarefa usa
+
+Cada skill, agente, comando, plugin e conector MCP instalado põe a descrição (e os esquemas das ferramentas) em toda conversa, mesmo quando a tarefa não usa. O Specialist Agent mostra esse custo e guarda o que sobra, no Claude Code, no Cursor e no Codex:
+
+| Comando | O que faz |
+|---|---|
+| `specialist-agent contexto` | uma tabela por IA com o custo em tokens de cada item e o total sempre carregado, e onde economizar; `--medir` liga os conectores MCP e mede as ferramentas de verdade |
+| `specialist-agent biblioteca guardar <item>` | move o item para `~/.specialist-agent/biblioteca` com um manifesto (nada é apagado); `devolver` põe de volta igual |
+| `specialist-agent perfil video` | liga só o que é de vídeo e guarda o resto (`video`, `web`, `dados`, `jogos`, `dev`... vêm dos temas do catálogo); `perfil --restaurar` volta ao que era |
+
+Com algo guardado, entra um roteador de uma linha (uma skill) e o conector MCP com `--compacto`. A IA chama `achar_skills` com a tarefa (ranking local, sem rede e sem modelo), `carregar_skill` para ler só as instruções que vai usar e `ativar_perfil` para trocar de perfil. Só os itens do usuário mudam: Claude Code (`~/.claude/skills`, `agents`, `commands`, `enabledPlugins` e os conectores do `~/.claude.json`), Cursor (`~/.cursor/skills` e `~/.cursor/mcp.json`) e Codex (`~/.agents/skills` e `enabled = false` no `~/.codex/config.toml`). O que é do projeto aparece só na conta.
+
 ## Como está organizado
 
 Monorepo com npm workspaces, TypeScript em tudo e as regras de negócio num pacote só. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
@@ -136,6 +148,7 @@ Specialist Agent is a free, open source, ad-free package manager for Claude Code
 
 - Projects in the catalog can add an "Install with Specialist Agent" badge to their README (`https://specialistagent.com.br/selo/install.svg`); get the snippet at [specialistagent.com.br/selo](https://specialistagent.com.br/selo?lang=en).
 - Install: `irm https://specialistagent.com.br/instalar.ps1 | iex` (Windows) or `curl -fsSL https://specialistagent.com.br/instalar.sh | sh` (Mac and Linux), or `npx specialist-agent abrir` with Node.js.
+- Context control: `specialist-agent contexto` shows what Claude Code, Cursor and Codex load in every session and its token cost; `biblioteca` moves items out of the context (with a manifest, never deleted) and `perfil video|web|dados|jogos` keeps on only what a task needs (`perfil --restaurar` undoes it). The MCP connector adds `achar_skills`, `carregar_skill` and `ativar_perfil`, and `mcp --compacto` gives short answers.
 - Reverse engineering, malware analysis and similar dual-use tools are marked as **advanced use** and show a risk warning on the site, in the manager and in the CLI before anything is installed.
 - Questions and ideas: [Discussions](https://github.com/Howlks/specialist-agent/discussions). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Contact: hello@howlks.com.
 - Support: Pix and GitHub Sponsors on the [support page](https://specialistagent.com.br/apoie?lang=en). Affiliate links are always labeled and never change the catalog order.
