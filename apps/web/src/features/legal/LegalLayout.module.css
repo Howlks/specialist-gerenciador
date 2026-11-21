@@ -5,7 +5,7 @@
 .marca b{color:var(--copper)}
 .marca svg{width:28px;height:28px}
 .nav{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
-.nav a{font-size:14px}
+.nav a{font-size:14px;min-height:24px;display:inline-flex;align-items:center}
 .nav a[aria-current="page"]{color:var(--ink);text-decoration:none;font-weight:600}
 .idioma{border:1px solid var(--line);border-radius:999px;padding:2px 10px;text-decoration:none;font-weight:600}
 .titulo{font:700 clamp(26px,4vw,34px)/1.15 var(--display);letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}

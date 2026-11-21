@@ -46,14 +46,15 @@ export function CartaoVideo({ video }: { video: VideoCriador }) {
 }
 
 /** Lista de vídeos de criadores, com o aviso de que o player só carrega no clique. */
-export function Videos({ videos, id }: { videos: readonly VideoCriador[]; id: string }) {
+export function Videos({ videos, id, nivel = 3 }: { videos: readonly VideoCriador[]; id: string; nivel?: 3 | 4 | 5 }) {
   const T = useT()
+  const H = `h${nivel}` as const
   if (!videos.length) return null
   return (
     <section className={s.secao} aria-labelledby={id}>
-      <h3 id={id} className="h4">
+      <H id={id} className="h4">
         {T.t('vd.h')}
-      </h3>
+      </H>
       <div className={s.videos}>
         {videos.map((v) => (
           <CartaoVideo key={v.url} video={v} />

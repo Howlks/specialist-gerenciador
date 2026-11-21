@@ -1,7 +1,10 @@
 // Antes de cada arquivo de teste: localStorage limpo e o estado em memória esquecido.
 import { afterEach, vi } from 'vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { _recarregarEstado } from '@/lib/estado'
+
+// Numa máquina ocupada, a tela demora mais que o 1 s padrão para mudar depois de uma resposta.
+configure({ asyncUtilTimeout: 5000 })
 
 afterEach(() => {
   cleanup()

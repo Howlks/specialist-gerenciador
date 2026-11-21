@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Atualiza data/estatisticas.json com dados do GitHub: estrelas, contribuidores,
-// apoio (FUNDING.yml), licença, último push, criação e se o repositório foi arquivado.
+// apoio (FUNDING.yml), licença, último push, criação, se o repositório foi arquivado, a linguagem principal
+// e o tamanho do repositório (KB, o que um clone baixa).
 //
 // Roda toda semana pelo GitHub Actions (.github/workflows/atualizar-catalogo.yml),
 // usando o GITHUB_TOKEN que a própria Action fornece. Custo zero.
@@ -49,7 +50,7 @@ async function viaGraphQL(lista) {
         const [dono, nome] = r.split("/");
         return `r${k}: repository(owner: ${JSON.stringify(dono)}, name: ${JSON.stringify(nome)}) {
           nameWithOwner stargazerCount isArchived pushedAt createdAt
-          licenseInfo { spdxId } fundingLinks { platform }
+          licenseInfo { spdxId } fundingLinks { platform } diskUsage primaryLanguage { name }
         }`;
       })
       .join("\n");
@@ -67,6 +68,8 @@ async function viaGraphQL(lista) {
         push: x.pushedAt?.slice(0, 10) || null,
         criado: x.createdAt?.slice(0, 10) || null,
         arquivado: !!x.isArchived,
+        linguagem: x.primaryLanguage?.name || null,
+        tamanho: Number.isFinite(x.diskUsage) ? x.diskUsage : null,
       };
     });
   }
@@ -91,6 +94,8 @@ async function viaBusca(lista) {
         push: it.pushed_at?.slice(0, 10) || null,
         criado: it.created_at?.slice(0, 10) || null,
         arquivado: !!it.archived,
+        linguagem: it.language || null,
+        tamanho: Number.isFinite(it.size) ? it.size : null,
       };
     }
     await espera(2200); // a busca aceita 30 consultas por minuto
@@ -154,6 +159,8 @@ repos.forEach((repo, i) => {
     licenca: n.licenca ?? velho.licenca ?? null,
     push: n.push ?? velho.push ?? null,
     criado: n.criado ?? velho.criado ?? null,
+    linguagem: n.linguagem ?? velho.linguagem ?? null,
+    tamanho: n.tamanho ?? velho.tamanho ?? null,
     ...(n.arquivado ? { arquivado: true } : {}),
   };
 });

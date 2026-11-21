@@ -38,7 +38,9 @@ export function Selo() {
   const T = useT()
   const { marca } = useConfig()
   const [alvo, setAlvo] = useState('item:superpowers')
-  const [lang, setLang] = useState<Idioma>(T.lang)
+  // O idioma do selo segue o da página (que só se sabe depois de abrir) até a pessoa escolher outro.
+  const [escolhido, setLang] = useState<Idioma | null>(null)
+  const lang = escolhido ?? T.lang
   const [formato, setFormato] = useState<Formato>('markdown')
   const [tipo, id] = alvo.split(':') as ['item' | 'pack', string]
   const t = trechosDoSelo(marca.url, tipo === 'pack' ? { pack: id } : { item: id }, lang)

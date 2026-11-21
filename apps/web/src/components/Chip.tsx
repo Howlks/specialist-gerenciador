@@ -8,10 +8,12 @@ interface Props {
   cor?: string
   contagem?: number
   title?: string
+  /** Sem resultado com este valor: aparece apagado e não clica (a não ser que já esteja marcado). */
+  desligado?: boolean
   children: ReactNode
 }
 
-export function Chip({ ativo, aoClicar, cor, contagem, title, children }: Props) {
+export function Chip({ ativo, aoClicar, cor, contagem, title, desligado, children }: Props) {
   const estilo = cor ? ({ '--c': cor } as CSSProperties) : undefined
   const conteudo = (
     <>
@@ -22,7 +24,7 @@ export function Chip({ ativo, aoClicar, cor, contagem, title, children }: Props)
   )
   if (!aoClicar) return <span className={`${s.chip} ${s.fixo}`} style={estilo} title={title}>{conteudo}</span>
   return (
-    <button type="button" className={s.chip} style={estilo} title={title} aria-pressed={!!ativo} onClick={aoClicar}>
+    <button type="button" className={s.chip} style={estilo} title={title} aria-pressed={!!ativo} disabled={desligado && !ativo} onClick={aoClicar}>
       {conteudo}
     </button>
   )

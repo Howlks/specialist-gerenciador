@@ -1,4 +1,10 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  ORDENS, PASSOS_CONTRIB, PASSOS_DIAS, PASSOS_ESTRELAS, alternar, entradasDeItens, faltaDisco, filtrar, filtroVazio, filtrosAtivos, paraParams,
+  valoresDaFaceta, type ContextoFiltro, type Faceta, type Filtro, type Ordem,
+} from '@specialist-agent/core/filtros'
+import { rotuloDias, rotuloGrupo, rotuloOrdem, rotuloValor, textoFiltro } from '@specialist-agent/core/filtros-textos'
+import type { Catalog as CoreCatalog } from '@specialist-agent/core/types'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { Got, Kind, Stars, Tag } from '../../components/Badges'
 import { Button } from '../../components/Button'
@@ -11,8 +17,9 @@ import { SecurityBadge } from '../../components/SecurityBadge'
 import { VerdictBadge } from '../../components/VerdictBadge'
 import { useJudge } from '../../hooks/useVerdict'
 import { isAdvancedItem, isNewItem } from '../../lib/catalog'
-import { installedIds } from '../../state/derived'
+import { installedIds, statusOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { HASH_DESCOBRIR } from '../../state/store'
 import { TopBar } from '../shell/TopBar'
 import s from './Discover.module.css'
 
@@ -65,50 +72,126 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
   )
 }
 
+/** Grupos com muitos valores: só os que têm resultado (ou estão marcados). */
+const LONGOS: readonly Faceta[] = ['cat', 'licenca', 'linguagem']
+const GRUPOS: readonly Faceta[] = ['estado', 'tipo', 'alvo', 'uso', 'so', 'gpu', 'env', 'seg', 'midia', 'tamanho', 'rede', 'acesso', 'cat', 'licenca', 'linguagem']
+
+function Grupo({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className={s.group} role="group" aria-label={title}>
+      <span className={s.groupTitle}>{title}</span>
+      {children}
+    </div>
+  )
+}
+
+/** O filtro fica no # da janela: recarregar ou guardar o link abre o Descobrir com ele. */
+function useFiltroNoEndereco(f: Filtro) {
+  useEffect(() => {
+    const p = paraParams(f).toString()
+    history.replaceState(history.state, '', location.pathname + location.search + HASH_DESCOBRIR + (p ? `?${p}` : ''))
+  }, [f])
+  useEffect(() => () => history.replaceState(history.state, '', location.pathname + location.search), [])
+}
+
 export function DiscoverBody() {
-  const { t, tx, lab } = useI18n()
+  const { t, lang, lab, envShort, fmtNum } = useI18n()
   const a = useActions()
   const catalog = useUi((st) => st.catalog)
-  const entries = useUi((st) => st.scan.entries)
-  const d = useUi((st) => st.filters.discover)
+  const scan = useUi((st) => st.scan)
+  const disco = useUi((st) => st.hw?.discoLivre ?? null)
+  const f = useUi((st) => st.filters.discover)
   const judge = useJudge()
-  const have = useMemo(() => installedIds(entries), [entries])
-  const q = d.q.trim().toLowerCase()
-  const fits = (m: CatalogItem) => judge(m).k !== 'no'
-  const base = catalog.itens.filter(
-    (m) => (d.kind === 'all' || m.kind === d.kind) && (!d.fits || fits(m)) && (!q || [m.name, tx(m, 'name'), tx(m, 'sub'), tx(m, 'what'), m.repo].join(' ').toLowerCase().includes(q)),
-  )
-  const list = base.filter((m) => d.cat === 'all' || m.cats.includes(d.cat)).sort((x, y) => (y.gh?.estrelas || 0) - (x.gh?.estrelas || 0))
-  const catCount = (c: string) => base.filter((m) => m.cats.includes(c)).length
-  const cats = Object.keys(catalog.categorias || {}).filter((c) => catCount(c))
-  const kinds = Object.keys(catalog.tipos || {})
+  // O painel abre sozinho quando já há filtro marcado (por exemplo, vindo de um link); senão, a lista vem primeiro.
+  const [aberto, setAberto] = useState(() => filtrosAtivos(f) > 0)
+  const mudar = (novo: Filtro) => a.setFilter('discover', novo)
+  useFiltroNoEndereco(f)
+  const entradas = useMemo(() => entradasDeItens(catalog as unknown as CoreCatalog), [catalog])
+  const byId = useUi((st) => st.byId)
+  const ctx = useMemo<ContextoFiltro>(() => {
+    const atr = new Map(entradas.map((e) => [e.id, e.atr]))
+    const have = installedIds(scan.entries)
+    const update = new Set(scan.entries.filter((e) => e.itemId && statusOf(scan, e) === 'atualizar').map((e) => e.itemId!))
+    return {
+      agora: Date.parse(catalog.atualizadoEm) || Date.now(),
+      lang,
+      naoCabe: (id) => {
+        const m = byId[id]
+        return !!m && (judge(m).k === 'no' || faltaDisco(atr.get(id)!, disco))
+      },
+      estado: (id) => (update.has(id) ? 'atualizar' : have.has(id) ? 'instalado' : null),
+    }
+  }, [entradas, scan, catalog.atualizadoEm, lang, byId, judge, disco])
+  const r = useMemo(() => filtrar(entradas, f, ctx), [entradas, f, ctx])
+  const have = useMemo(() => installedIds(scan.entries), [scan.entries])
+  const n = filtrosAtivos(f)
+  const rotulo = (k: Faceta, v: string) => (k === 'tipo' ? lab('tipos', v) : k === 'cat' ? lab('categorias', v) : k === 'env' ? envShort(v) : rotuloValor(k, v, lang))
+  const grupo = (k: Faceta) => {
+    const cont = r.contagens.f[k]
+    const marcados = f.f[k] || []
+    const valores = valoresDaFaceta(k, entradas, catalog).filter((v) => marcados.includes(v) || cont[v] || !LONGOS.includes(k))
+    if (!valores.length) return null
+    return (
+      <Grupo key={k} title={rotuloGrupo(k, lang)}>
+        <Chips>
+          {valores.map((v) => (
+            <Chip key={v} pressed={marcados.includes(v)} count={cont[v] || 0} disabled={!cont[v]} onClick={() => mudar(alternar(f, k, v))}>
+              {rotulo(k, v)}
+            </Chip>
+          ))}
+        </Chips>
+      </Grupo>
+    )
+  }
+  const numero = (v: number) => (v ? fmtNum(v) : textoFiltro('qualquer', lang))
   return (
     <>
       <Toolbar>
-        <SearchField grow label={t('search')} placeholder={t('search.discover')} value={d.q} onChange={(v) => a.setFilter('discover', { q: v })} />
-        <Select
-          label={t('col.type')}
-          value={d.kind}
-          onChange={(kind) => a.setFilter('discover', { kind })}
-          options={[{ value: 'all', label: t('f.allTypes') }, ...kinds.map((k) => ({ value: k, label: lab('tipos', k) }))]}
-        />
-        <Chip pressed={d.fits} onClick={() => a.setFilter('discover', { fits: !d.fits })}>
+        <SearchField grow label={t('search')} placeholder={t('search.discover')} value={f.q} onChange={(q) => mudar({ ...f, q })} />
+        <Select label={textoFiltro('ordem', lang)} value={f.ordem} onChange={(ordem) => mudar({ ...f, ordem: ordem as Ordem })} options={ORDENS.map((o) => ({ value: o, label: rotuloOrdem(o, lang) }))} />
+        <Chip pressed={f.cabe} count={r.contagens.cabe} onClick={() => mudar({ ...f, cabe: !f.cabe })}>
           <Icon name="cpu" />
           {t('disc.fits')}
         </Chip>
+        <Button small aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+          {textoFiltro('filtros', lang)}
+          {n ? ` (${n})` : ''}
+        </Button>
+        {(n > 0 || f.q) && (
+          <Button small variant="ghost" onClick={() => mudar({ ...filtroVazio(), ordem: f.ordem })}>
+            {textoFiltro('limpar', lang)}
+          </Button>
+        )}
       </Toolbar>
-      <Chips>
-        <Chip pressed={d.cat === 'all'} count={base.length} onClick={() => a.setFilter('discover', { cat: 'all' })}>
-          {t('f.all')}
-        </Chip>
-        {cats.map((c) => (
-          <Chip key={c} pressed={d.cat === c} count={catCount(c)} onClick={() => a.setFilter('discover', { cat: c })}>
-            {lab('categorias', c)}
-          </Chip>
-        ))}
-      </Chips>
+      {aberto && (
+        <div className={s.panel}>
+          {GRUPOS.map(grupo)}
+          <Grupo title={textoFiltro('estrelas', lang)}>
+            <div className={s.ranges}>
+              <Select label={`${textoFiltro('estrelas', lang)}: ${textoFiltro('de', lang)}`} value={String(f.estrelasMin)} onChange={(v) => mudar({ ...f, estrelasMin: Number(v) })} options={PASSOS_ESTRELAS.map((v) => ({ value: String(v), label: `${textoFiltro('de', lang)} ${numero(v)} (${r.contagens.estrelas[v] ?? 0})` }))} />
+              <Select label={`${textoFiltro('estrelas', lang)}: ${textoFiltro('ate', lang)}`} value={String(f.estrelasMax)} onChange={(v) => mudar({ ...f, estrelasMax: Number(v) })} options={[0, ...PASSOS_ESTRELAS.slice(1)].map((v) => ({ value: String(v), label: `${textoFiltro('ate', lang)} ${numero(v)}` }))} />
+            </div>
+          </Grupo>
+          <Grupo title={`${textoFiltro('contrib', lang)} · ${textoFiltro('dias', lang)}`}>
+            <div className={s.ranges}>
+              <Select label={textoFiltro('contrib', lang)} value={String(f.contrib)} onChange={(v) => mudar({ ...f, contrib: Number(v) })} options={PASSOS_CONTRIB.map((v) => ({ value: String(v), label: v ? `${v}+` : textoFiltro('qualquer', lang) }))} />
+              <Select label={textoFiltro('dias', lang)} value={String(f.dias)} onChange={(v) => mudar({ ...f, dias: Number(v) })} options={PASSOS_DIAS.map((d) => ({ value: String(d), label: `${rotuloDias(d, lang)} (${r.contagens.dias[d] ?? 0})` }))} />
+            </div>
+          </Grupo>
+          <Grupo title={textoFiltro('mais', lang)}>
+            <Chips>
+              <Chip pressed={f.apoio} count={r.contagens.apoio} onClick={() => mudar({ ...f, apoio: !f.apoio })}>
+                {textoFiltro('apoio', lang)}
+              </Chip>
+            </Chips>
+          </Grupo>
+        </div>
+      )}
+      <p className={s.count} aria-live="polite">
+        {t('disc.count', r.lista.length)}
+      </p>
       <div className={s.grid}>
-        {list.length ? list.map((m) => <DiscoverCard key={m.id} m={m} have={have.has(m.id)} />) : <Empty title={t('f.none')} />}
+        {r.lista.length ? r.lista.flatMap((e) => byId[e.id] ?? []).map((m) => <DiscoverCard key={m.id} m={m} have={have.has(m.id)} />) : <Empty title={t('f.none')} />}
       </div>
     </>
   )

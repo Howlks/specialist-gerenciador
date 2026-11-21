@@ -14,9 +14,12 @@ import s from './DialogoPC.module.css'
 
 const VRAM = ['2', '3', '4', '6', '8', '10', '11', '12', '16', '20', '24', '32']
 const RAM = ['4', '8', '16', '32', '64', '128']
+const DISCO = ['10', '20', '50', '100', '200', '500', '1000']
 
 /** Muda um campo à mão: a placa detectada e o aviso saem, porque já não valem. */
-export function mudarCampo(pc: PC, campo: 'os' | 'brand' | 'vram' | 'ram', valor: string): PC {
+export function mudarCampo(pc: PC, campo: 'os' | 'brand' | 'vram' | 'ram' | 'disco', valor: string): PC {
+  // O espaço em disco não muda a placa detectada.
+  if (campo === 'disco') return { ...pc, disco: valor }
   const novo = { ...pc, [campo]: valor, note: '', src: 'manual' } as PC
   if (campo === 'brand') {
     if (valor === 'none') novo.vram = '0'
@@ -51,7 +54,7 @@ export function DialogoPC() {
   const avisar = useToast()
   const { janela, fechar } = useJanelas()
   const { pc } = useEstado()
-  const mudar = (campo: 'os' | 'brand' | 'vram' | 'ram') => (v: string) => salvarPC(mudarCampo(pc, campo, v))
+  const mudar = (campo: 'os' | 'brand' | 'vram' | 'ram' | 'disco') => (v: string) => salvarPC(mudarCampo(pc, campo, v))
   const detectar = () => {
     const d = autodetectar()
     if (d.brand) {
@@ -100,6 +103,10 @@ export function DialogoPC() {
         <Campo rotulo={T.t('pc.fRam')} valor={pc.ram} aoMudar={mudar('ram')}>
           {naoSei}
           {opcoesGB(RAM, pc.ram)}
+        </Campo>
+        <Campo rotulo={T.t('pc.fDisco')} valor={pc.disco || ''} aoMudar={mudar('disco')}>
+          {naoSei}
+          {opcoesGB(DISCO, pc.disco || '')}
         </Campo>
       </div>
       <details className={s.ajuda}>

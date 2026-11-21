@@ -24,6 +24,18 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('site exportado', () => {
     expect(paginas.length).toBeGreaterThan(5)
     for (const p of paginas) expect(existsSync(join(OUT, p.slice(0, -5), 'index.html'))).toBe(true)
   })
+  it('os dados de navegação de cada página também têm o nome com pontos que o navegador pede (sem 404 no console)', () => {
+    // No Linux o Next já grava o nome com pontos; no Windows ele grava em pastas e o pos-build faz a cópia.
+    const dados = todos(OUT).filter((f) => !/[\\/]_next[\\/]/.test(f))
+    const planos = dados.filter((f) => /[\\/]__next\.[^\\/]+\.txt$/.test(f))
+    expect(planos.length).toBeGreaterThan(5)
+    const segmentos = dados.filter((f) => /[\\/]__next\.[^\\/]+[\\/]/.test(f))
+    for (const f of segmentos) {
+      const rel = f.slice(OUT.length + 1).split(/[\\/]/)
+      const i = rel.findIndex((p) => p.startsWith('__next.'))
+      expect(existsSync(join(OUT, ...rel.slice(0, i), rel.slice(i).join('.'))), f).toBe(true)
+    }
+  })
   it('início com idioma, alternativos, marca e sem nome antigo', () => {
     const html = ler('index.html')
     expect(html.startsWith('<!DOCTYPE html>')).toBe(true)

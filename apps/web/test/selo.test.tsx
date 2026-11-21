@@ -1,7 +1,7 @@
 // Selo "Instalar com Specialist Agent" e a comparação do gerenciador com fazer à mão.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { sitemapXml } from '@/features/arquivos/publicos'
 import { useGaveta } from '@/features/gaveta/GavetaProvider'
@@ -9,6 +9,7 @@ import { EfeitosDeUrl } from '@/features/layout/EfeitosDeUrl'
 import { Selo } from '@/features/selo/Selo'
 import { ARQUIVO_SELO, trechosDoSelo } from '@/features/selo/trechos'
 import { PorQueGerenciador } from '@/features/umclique/PorQueGerenciador'
+import { mudarEstado } from '@/lib/estado'
 import { temChave } from '@/lib/i18n/textos'
 import { Provedores } from './apoio'
 
@@ -45,6 +46,13 @@ describe('selo', () => {
     expect(screen.getByLabelText('Trecho para colar no README').textContent).toMatch(/^<a href="https:\/\/specialistagent\.com\.br\/packs\?pack=ia-local">/)
   })
 
+  it('em inglês, o selo sai em inglês sem precisar trocar (até a pessoa escolher outro idioma)', () => {
+    act(() => mudarEstado((e) => ({ ...e, lang: 'en' })))
+    render(<Provedores><Selo /></Provedores>)
+    expect(screen.getByLabelText(/snippet|Trecho/i).textContent).toContain('[![Install with Specialist Agent]')
+    fireEvent.click(screen.getByRole('button', { name: 'Português' }))
+    expect(screen.getByLabelText(/snippet|Trecho/i).textContent).toContain('[![Instalar com Specialist Agent]')
+  })
   it('o link do selo abre a gaveta do item; o sitemap tem a página', async () => {
     history.replaceState(null, '', '/explorar?item=ollama')
     function Gaveta() {

@@ -1,20 +1,25 @@
 'use client'
-// Explorar: busca, filtros e ordem sobre todo o catálogo.
+// Explorar: busca tolerante a erro de digitação, filtros combináveis (salvos na URL), contagens e ordem.
 import { useEffect, useMemo, useState } from 'react'
-import { CATALOGO, ITENS } from '@/lib/catalogo'
+import { ORDENS, faltaDisco, filtrar, filtrosAtivos, type ContextoFiltro, type Ordem } from '@specialist-agent/core/filtros'
+import { rotuloOrdem, textoFiltro } from '@specialist-agent/core/filtros-textos'
+import { CATALOGO, LIMITE_ESTRELAS, itemPorId } from '@/lib/catalogo'
+import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
-import { classesBotao } from '@/components/Botao'
+import { Botao, classesBotao } from '@/components/Botao'
 import { Icone } from '@/components/Icone'
 import { CabecalhoSecao } from '@/components/Secao'
+import { useToast } from '@/components/Toast'
 import { Vazio } from '@/components/Vazio'
 import { CartaoItem, GradeItens } from '../catalogo/CartaoItem'
+import { useConta } from '../conta/ContaProvider'
 import { useVeredito } from '../meu-pc/usePC'
-import { ORDENS, filtrosAtivos, novosEscondidos, ordenar, passa, type Ordem } from './filtros'
+import { ENTRADAS_ITENS } from './filtros'
 import { PainelFiltros } from './PainelFiltros'
 import { useFiltros } from './useFiltros'
 import s from './Explorar.module.css'
 
-function useTelaPequena(): boolean {
+export function useTelaPequena(): boolean {
   const [pequena, setPequena] = useState(false)
   useEffect(() => {
     const mq = matchMedia('(max-width:880px)')
@@ -26,22 +31,54 @@ function useTelaPequena(): boolean {
   return pequena
 }
 
-const ROTULO_ORDEM: Record<Ordem, 'ex.s.stars' | 'ex.s.contrib' | 'ex.s.updated' | 'ex.s.newest' | 'ex.s.name'> = {
-  stars: 'ex.s.stars', contrib: 'ex.s.contrib', updated: 'ex.s.updated', newest: 'ex.s.newest', name: 'ex.s.name',
+const ATR = new Map(ENTRADAS_ITENS.map((e) => [e.id, e.atr]))
+
+/** O que o filtro precisa saber da pessoa: se cada item roda no PC dela e o que ela já tem instalado. */
+export function useContextoFiltro(): ContextoFiltro {
+  const T = useT()
+  const vered = useVeredito()
+  const { have, pc } = useEstado()
+  const conta = useConta()
+  return useMemo(() => {
+    const livre = pc.disco ? Number(pc.disco) : null
+    return {
+      agora: T.agora,
+      limiteEstrelas: LIMITE_ESTRELAS,
+      lang: T.lang,
+      naoCabe: (id: string) => {
+        const m = itemPorId(id)
+        return !!m && (vered(m).k === 'no' || faltaDisco(ATR.get(id)!, livre))
+      },
+      estado: (id: string) => (have.includes(id) || conta.computadoresCom(id).length ? 'instalado' : null),
+    }
+  }, [T, vered, have, pc.disco, conta])
+}
+
+/** Copia o endereço com o filtro (a URL já tem tudo). */
+export function BotaoCopiarFiltro() {
+  const T = useT()
+  const avisar = useToast()
+  const copiar = () => {
+    void navigator.clipboard?.writeText(location.href).then(
+      () => avisar(textoFiltro('copiado', T.lang)),
+      () => undefined,
+    )
+  }
+  return (
+    <Botao tamanho="sm" icone="copy" onClick={copiar}>
+      {textoFiltro('copiar', T.lang)}
+    </Botao>
+  )
 }
 
 export function Explorar() {
   const T = useT()
-  const [f, mudar, limpar] = useFiltros()
-  const [q, setQ] = useState('')
-  const vered = useVeredito()
+  const { f, mudar, limpar } = useFiltros()
+  const ctx = useContextoFiltro()
   const pequena = useTelaPequena()
   const [aberto, setAberto] = useState(true)
   useEffect(() => setAberto(!pequena), [pequena])
-  const { lista, escondidos } = useMemo(() => {
-    const ctx = { T, naoRoda: (x: (typeof ITENS)[number]) => vered(x).k === 'no', agora: T.agora }
-    return { lista: ordenar(ITENS.filter((m) => passa(m, { ...f, q }, ctx)), f.sort, T), escondidos: novosEscondidos(ITENS, { ...f, q }, ctx) }
-  }, [f, q, T, vered])
+  const r = useMemo(() => filtrar(ENTRADAS_ITENS, f, ctx), [f, ctx])
   const n = filtrosAtivos(f)
   return (
     <div className="tela">
@@ -51,38 +88,48 @@ export function Explorar() {
           <summary className={classesBotao()}>
             {T.t('ex.filters')} {n ? `(${n})` : ''}
           </summary>
-          <PainelFiltros f={f} mudar={mudar} limpar={limpar} />
+          <PainelFiltros f={f} mudar={mudar} limpar={limpar} r={r} entradas={ENTRADAS_ITENS} />
         </details>
         <div>
           <div className={s.barra}>
             <label className={s.busca}>
               <Icone nome="search" />
-              <input type="search" placeholder={T.t('ex.qph')} aria-label={T.t('ex.qaria')} autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input type="search" placeholder={T.t('ex.qph')} aria-label={T.t('ex.qaria')} autoComplete="off" value={f.q} onChange={(e) => mudar((x) => ({ ...x, q: e.target.value }))} />
             </label>
-            <select aria-label={T.t('ex.sortAria')} value={f.sort} onChange={(e) => mudar({ sort: e.target.value as Ordem })}>
-              {ORDENS.map((o) => <option key={o} value={o}>{T.t(ROTULO_ORDEM[o])}</option>)}
+            <select aria-label={textoFiltro('ordem', T.lang)} value={f.ordem} onChange={(e) => mudar((x) => ({ ...x, ordem: e.target.value as Ordem }))}>
+              {ORDENS.map((o) => <option key={o} value={o}>{rotuloOrdem(o, T.lang)}</option>)}
             </select>
           </div>
-          <p className={s.contagem} aria-live="polite">
-            {T.tn('ex.count', lista.length)}
-            {escondidos > 0 && (
-              <>
-                {' · '}
-                {T.tn('ex.hidden', escondidos)}{' '}
-                <button type="button" className="link" onClick={() => mudar({ novos: true })}>
-                  {T.t('ex.show')}
-                </button>
-              </>
+          <div className={s.resumo}>
+            <p className={s.contagem} aria-live="polite">
+              {T.tn('ex.count', r.lista.length)}
+              {r.contagens.novos > 0 && (
+                <>
+                  {' · '}
+                  {T.tn('ex.hidden', r.contagens.novos)}{' '}
+                  <button type="button" className="link" onClick={() => mudar((x) => ({ ...x, novos: true }))}>
+                    {T.t('ex.show')}
+                  </button>
+                </>
+              )}
+            </p>
+            {(n > 0 || f.q) && (
+              <span className="row-btns">
+                <Botao tamanho="sm" onClick={limpar}>
+                  {textoFiltro('limpar', T.lang)}
+                </Botao>
+                <BotaoCopiarFiltro />
+              </span>
             )}
-          </p>
-          {lista.length ? (
-            <GradeItens>{lista.map((m) => <CartaoItem key={m.id} item={m} />)}</GradeItens>
+          </div>
+          {r.lista.length ? (
+            <GradeItens>{r.lista.flatMap((e) => itemPorId(e.id) ?? []).map((m) => <CartaoItem key={m.id} item={m} />)}</GradeItens>
           ) : (
             <Vazio>
               <span>
                 {T.t('ex.none')}{' '}
                 <button type="button" className="link" onClick={limpar}>
-                  {T.t('ex.reset')}
+                  {textoFiltro('limpar', T.lang)}
                 </button>
               </span>
             </Vazio>

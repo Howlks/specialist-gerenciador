@@ -38,7 +38,10 @@ function Progresso({ n, total }: { n: number; total: number }) {
   )
 }
 
-export function CartaoPack({ pack }: { pack: Pack }) {
+/** nivel: o título do pack é h3 abaixo de um h2, ou h4 dentro de um grupo por tema (h3). */
+export function CartaoPack({ pack, nivel = 3 }: { pack: Pack; nivel?: 3 | 4 }) {
+  const H = `h${nivel}` as const
+  const filho = (nivel + 1) as 4 | 5
   const T = useT()
   const { setup } = useEstado()
   const instalado = useInstalados()
@@ -61,7 +64,7 @@ export function CartaoPack({ pack }: { pack: Pack }) {
         {pack.house ? <Tag tipo="casa">{T.t('tag.housePack')}</Tag> : null}
         {ehAvancado(pack) || itens.some(ehAvancado) ? <Tag tipo="avancado">{T.t('adv.tag')}</Tag> : null}
       </div>
-      <h3>{nome}</h3>
+      <H className={s.nome}>{nome}</H>
       {frase && <p className={s.frase}>{frase}</p>}
       <p className={`note ${s.objetivo}`}>{T.tx(pack, 'goal')}</p>
       <div className={s.mini}>
@@ -102,9 +105,10 @@ export function CartaoPack({ pack }: { pack: Pack }) {
           <Previa
             previa={pack.previa}
             id={`previa-pack-${pack.id}`}
+            nivel={filho}
             resumo={T.t('pv.emptyPack', { n: itens.length, lista: itens.map((x) => T.nome(x)).join(', '), goal: T.tx(pack, 'goal') })}
           />
-          <Videos videos={videosDoPack(pack, itens, T.lang)} id={`videos-pack-${pack.id}`} />
+          <Videos videos={videosDoPack(pack, itens, T.lang)} id={`videos-pack-${pack.id}`} nivel={filho} />
         </div>
       </details>
       {nInst > 0 && <Progresso n={nInst} total={itens.length} />}

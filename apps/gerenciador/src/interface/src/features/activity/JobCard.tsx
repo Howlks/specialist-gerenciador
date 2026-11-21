@@ -17,7 +17,7 @@ const FINISHED: JobState[] = ['done', 'manual', 'error', 'canceled']
 const STEP_DONE = ['ok', 'error', 'manual', 'skipped', 'canceled']
 
 /** Uma tarefa da fila: estado, progresso, aprovação, passos manuais, passos e log. */
-export function JobCard({ job: j, open }: { job: Job; open: boolean }) {
+export function JobCard({ job: j, open, now }: { job: Job; open: boolean; now?: number }) {
   const { tl, t, rel } = useI18n()
   const a = useActions()
   const real = j.steps.filter((st) => st.k !== 'header')
@@ -37,7 +37,7 @@ export function JobCard({ job: j, open }: { job: Job; open: boolean }) {
           {tl('j.' + j.state)}
         </Pill>
         <b>{j.title}</b>
-        <span className={s.when}>{rel(j.startedAt || j.createdAt)}</span>
+        <span className={s.when}>{rel(j.startedAt || j.createdAt, now)}</span>
         <span className={s.act}>
           {isActiveJob(j) && (
             <Button small onClick={(e) => (e.stopPropagation(), a.cancel(j.id))}>

@@ -35,6 +35,7 @@ O instalador põe um agente pequeno na sua pasta de usuário, cria o atalho e ab
 - **Conta com Google**: o que você escolhe no site aparece no gerenciador, e o que o gerenciador instalou aparece no site. Os dados ficam no Google Drive da própria pessoa, sem servidor nosso. Veja [docs/CONTA.md](docs/CONTA.md).
 - **144 projetos** com estrelas, contribuidores, licença e data de atualização vindos do GitHub, e **30 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (marcada como uso avançado, com aviso de risco antes de instalar).
 - **Checagem do PC**: diz o que roda bem, o que roda no limite e o que não roda.
+- **Filtros**: tipo, com qual IA funciona (Claude Code, Cursor, Codex, ChatGPT), para que serve, sistema, se roda no seu PC (memória, placa e disco), placa de vídeo, licença, estrelas, atualização, segurança, vídeo ou prévia, linguagem, tamanho, internet, conta ou chave e o que já está instalado. Cada valor mostra quantos sobram, a busca aceita erro de digitação e o filtro fica no link, igual no site e no gerenciador. O que o catálogo não informa aparece como "não informado".
 - **Terminal e conector MCP**: `npx specialist-agent` também instala pelo terminal e liga o catálogo ao Claude Code.
 - **Vitrine da comunidade**: packs enviados como issue e aprovados pela curadoria aparecem no site.
 - **Projetos verificados**: verificação semanal com 8 checagens por projeto, mostrada no site e no gerenciador.

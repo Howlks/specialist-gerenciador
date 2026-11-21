@@ -60,16 +60,26 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     const pasta = join(ctx.base, PASTA_WEB)
     mkdirSync(pasta, { recursive: true })
     const arquivos: WebFile[] = []
+    const db = load()
+    // Duas skills com a mesma pasta (de plugins diferentes, ou um plugin e uma skill solta) não dividem o .zip:
+    // o nome ganha o item entre parênteses. Os .zip do próprio item são reaproveitados ao gerar de novo.
+    const deOutros = new Set(Object.values(db.itens).filter((r) => r.key !== entry.key).flatMap((r) => r.files.map((x) => x.file.toLowerCase())))
+    const ocupado = (alvo: string) => deOutros.has(alvo.toLowerCase()) || arquivos.some((x) => x.file.toLowerCase() === alvo.toLowerCase())
+    const rotulo = entry.key.replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'item'
+    const alvoPara = (nome: string) => {
+      let alvo = join(pasta, nome + '.zip')
+      for (let n = 1; ocupado(alvo); n++) alvo = join(pasta, `${nome} (${rotulo}${n > 1 ? ' ' + n : ''}).zip`)
+      return alvo
+    }
     for (const d of dirs) {
       const nome = basename(d)
       const lista = listar(d)
       if (lista.reduce((n, f) => n + f.size, 0) > LIMITE) return { ok: false, code: 'grande', name: nome }
       const zip = zipFiles(lista.map((f) => ({ name: nome + '/' + relative(d, f.path).split(sep).join('/'), data: readFileSync(f.path) })), now())
-      const alvo = join(pasta, nome + '.zip')
+      const alvo = alvoPara(nome)
       writeFileSync(alvo, zip)
       arquivos.push({ name: nome, file: alvo, size: zip.length })
     }
-    const db = load()
     db.itens[entry.key] = { key: entry.key, name: entry.name || '', itemId: entry.itemId || null, files: arquivos, at: now().toISOString() }
     save(db)
     return { ok: true, files: arquivos, folder: pasta }
@@ -83,7 +93,10 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     const it = db.itens[key]
     delete db.itens[key]
     save(db)
+    const deOutros = new Set(Object.values(db.itens).flatMap((r) => r.files.map((x) => x.file.toLowerCase())))
     for (const f of it?.files || []) {
+      // .zip que outro item também lista (gerado antes desta regra) fica no disco.
+      if (deOutros.has(f.file.toLowerCase())) continue
       try {
         rmSync(f.file, { force: true })
       } catch {

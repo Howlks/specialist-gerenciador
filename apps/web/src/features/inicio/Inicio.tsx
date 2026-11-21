@@ -3,14 +3,12 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ITENS, LIMITE_ESTRELAS, PACKS } from '@/lib/catalogo'
-import { mudarEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Secao } from '@/components/Secao'
 import { CartaoAchar } from '../achar-pack/CartaoAchar'
 import { FaixaApoio } from '../apoio/FaixaApoio'
 import { CartaoItem, GradeItens } from '../catalogo/CartaoItem'
 import { Comunidade } from '../comunidade/Comunidade'
-import { FILTROS_PADRAO } from '../explorar/filtros'
 import { CartaoPack } from '../packs/CartaoPack'
 import { TemaChips, useTema } from '../packs/TemaChips'
 import { PorQueConfiar } from '../seguranca/PorQueConfiar'
@@ -47,8 +45,7 @@ export function Inicio() {
   const T = useT()
   const router = useRouter()
   const verMods = () => {
-    mudarEstado((e) => ({ ...e, f: { ...FILTROS_PADRAO, kind: ['mod'], novos: true } }))
-    router.push('/explorar')
+    router.push('/explorar?tipo=mod&novos=1')
   }
   return (
     <div className="tela">

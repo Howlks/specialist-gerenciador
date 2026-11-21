@@ -50,3 +50,33 @@ test('na web: gera o .zip da skill com a pasta e o SKILL.md, sem .git', () => {
   const p = web.exportar({ key: 'plugin:p@m', source: 'plugin', name: 'P', path: plug, inventory: { skills: ['a', 'nao-existe'], commands: [], agents: [], mcp: [] } })
   expect(p.ok && p.files.length).toBe(1)
 })
+
+test('na web: skills com a mesma pasta em itens diferentes geram .zip separados, e esquecer um não apaga o outro', () => {
+  const home = mkdtempSync(join(tmpdir(), 'sa-web-'))
+  const ctx = { data: join(home, '.specialist-agent'), base: join(home, 'SpecialistAgent') }
+  const plugin = (nome: string) => {
+    const dir = join(home, nome)
+    mkdirSync(join(dir, 'skills', 'review'), { recursive: true })
+    writeFileSync(join(dir, 'skills', 'review', 'SKILL.md'), `---\nname: review\n---\nOlá, mundo (${nome})`)
+    return dir
+  }
+  const inv = { skills: ['review'], commands: [], agents: [], mcp: [] }
+  const solta = join(home, '.claude', 'skills', 'review')
+  mkdirSync(solta, { recursive: true })
+  writeFileSync(join(solta, 'SKILL.md'), '---\nname: review\n---\nOlá, mundo (solta)')
+  const web = createWeb(ctx)
+  const a = web.exportar({ key: 'plugin:a@m', source: 'plugin', name: 'A', path: plugin('a'), inventory: inv })
+  const b = web.exportar({ key: 'plugin:b@m', source: 'plugin', name: 'B', path: plugin('b'), inventory: inv })
+  const c = web.exportar({ key: 'skill:review', source: 'skill', name: 'Review', path: solta })
+  if (!a.ok || !b.ok || !c.ok) throw new Error('não gerou')
+  const arquivos = [a, b, c].map((r) => r.files[0]!.file)
+  expect(new Set(arquivos.map((f) => f.toLowerCase())).size).toBe(3)
+  expect(readFileSync(arquivos[0]!).includes(Buffer.from('review/SKILL.md'))).toBe(true)
+  expect(zipNames(readFileSync(arquivos[1]!))).toEqual(['review/SKILL.md'])
+  // Gerar de novo o mesmo item reaproveita o mesmo .zip.
+  const b2 = web.exportar({ key: 'plugin:b@m', source: 'plugin', name: 'B', path: plugin('b'), inventory: inv })
+  expect(b2.ok && b2.files[0]!.file).toBe(arquivos[1])
+  web.forget('plugin:a@m')
+  expect(existsSync(arquivos[0]!)).toBe(false)
+  expect(existsSync(arquivos[1]!) && existsSync(arquivos[2]!)).toBe(true)
+})

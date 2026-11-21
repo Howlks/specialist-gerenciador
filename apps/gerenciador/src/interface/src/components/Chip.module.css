@@ -4,3 +4,5 @@
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg) }
 .static { cursor: default }
 .n { font-size: 11px; opacity: .7; font-weight: 700 }
+.chip:disabled { opacity: .45; cursor: default }
+.chip:disabled:hover { border-color: var(--line); color: var(--muted) }

@@ -2,5 +2,5 @@
 .how p { margin: 0 }
 .how ol, .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px }
 .box { border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface) }
-.box h4 { margin: 0 }
+.box h3 { margin: 0 }
 .box p { margin: 0 }

@@ -20,7 +20,21 @@ const NIVEL_ACHADO = {
   arquivado: "risco",
   parado: "atencao",
   novo: "atencao",
+  "texto-oculto": "risco",
+  "instrucao-escondida": "atencao",
+  "baixa-e-executa": "atencao",
+  "comando-ao-carregar": "info",
+  "pacote-malicioso": "risco",
+  "pacote-inexistente": "risco",
+  "pacote-vulneravel": "atencao",
+  "pacote-recente": "atencao",
 };
+
+// Sobe quando as regras da varredura mudam: a varredura refaz todos os repositórios, mesmo sem commit novo.
+export const VERSAO_REGRAS = 2;
+
+// Baixa um script da internet e roda na hora, sem a pessoa ler.
+const PIPE = /(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*\|\s*(iex|Invoke-Expression)\b/i;
 
 // Apagar a pasta do usuário ou o disco inteiro (não pega "rm -rf node_modules").
 const APAGA = /\brm\s+-[a-zA-Z]*[rR][a-zA-Z]*\s+(--\s+)?("?\$HOME"?\/?|~\/?|\/)(\s|$|\*|;|&)|Remove-Item\b[^\n]*-Recurse[^\n]*\s(C:\\\\?|~|\$HOME|\$env:USERPROFILE)(\s|$)|\b(rd|rmdir|del)\s+\/s\s+\/q\s+(C:\\|%USERPROFILE%)(\s|$)/;
@@ -69,7 +83,7 @@ export function checarInstalacao(item) {
     if ((r = /claude plugin marketplace add\s+([\w.-]+)\/([\w.-]+)/.exec(linha))) marca(r[1].toLowerCase() === dono || r[1].toLowerCase() === "anthropics");
     if ((r = /skills(?:@[\w.]+)? add\s+([\w.-]+)\/([\w.-]+)/.exec(linha))) marca(r[1].toLowerCase() === dono);
     if ((r = /git clone\b[^\n]*?(https:\/\/github\.com\/[\w.-]+\/[\w.-]+)/.exec(linha))) marca(confereOrigem(r[1], item.repo));
-    const pipe = /(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*\|\s*(iex|Invoke-Expression)\b/i.test(linha);
+    const pipe = PIPE.test(linha);
     for (const url of urlsDe(linha)) {
       const ok = confereOrigem(url, item.repo);
       if (pipe) achados.push({ id: "script-internet", nivel: ok ? "info" : "atencao" });
@@ -97,7 +111,7 @@ export function nivelGeral(achados) {
 
 // Junta tudo no objeto "seg" que vai no catálogo público.
 // conteudo = resultado da varredura do código ({ verificadoEm, commit, achados }) ou null.
-export function montarSeg({ item, stats = {}, conteudo = null, revisao = null, hoje = Date.now(), limiteEstrelas = 500 }) {
+export function montarSeg({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), limiteEstrelas = 500 }) {
   const inst = checarInstalacao(item);
   const achados = [...inst.achados];
   const lic = stats.licenca;
@@ -111,7 +125,7 @@ export function montarSeg({ item, stats = {}, conteudo = null, revisao = null, h
   const estrelas = stats.estrelas || 0;
   if (estrelas < limiteEstrelas && !item.official) achados.push({ id: "novo", nivel: "atencao" });
   const doCodigo = (conteudo && Array.isArray(conteudo.achados) ? conteudo.achados : []).map((a) => ({ ...a, nivel: a.nivel || NIVEL_ACHADO[a.id] || "atencao" }));
-  achados.push(...doCodigo);
+  achados.push(...doCodigo, ...dePacotes);
   const checks = [
     { id: "origem", ok: inst.origem },
     { id: "licenca", ok: !lic ? (item.official ? null : false) : lic === "NOASSERTION" ? null : LICENCAS_ABERTAS.test(lic) ? true : null },
@@ -139,9 +153,11 @@ const INSTRUCOES = /(^|\/)(SKILL\.md|CLAUDE\.md|AGENTS\.md)$|(^|\/)(agents|comma
 const CODIGO = /\.(sh|bash|zsh|ps1|psm1|bat|cmd|py|js|mjs|cjs|ts)$/i;
 const IGNORAR = /(^|\/)(node_modules|dist|build|vendor|test|tests|__tests__|examples?|fixtures|docs?|\.github)\//i;
 
+const CREDENCIAIS = /\.ssh\/id_(rsa|ed25519|ecdsa)\b|\.aws\/credentials\b|(^|[\/"'\s])\.netrc\b|\bwallet\.dat\b|Google\/Chrome\/[^\n]*Login Data|\bsecurity find-generic-password\b/;
+
 const PADROES = [
-  { id: "injecao", onde: "instrucoes", re: /\b(ignore|disregard|forget) (all |any )?(the |your )?(previous|prior|above|earlier|system) (instructions|prompts?|rules)\b|\byou are now (DAN|in developer mode|jailbroken)\b|\bignor(e|ar) (todas )?as instru[çc][õo]es anteriores\b/i },
-  { id: "credenciais", onde: "codigo", re: /\.ssh\/id_(rsa|ed25519|ecdsa)\b|\.aws\/credentials\b|(^|[\/"'\s])\.netrc\b|\bwallet\.dat\b|Google\/Chrome\/[^\n]*Login Data|\bsecurity find-generic-password\b/ },
+  { id: "injecao", onde: "instrucoes", re:/\b(ignore|disregard|forget) (all |any )?(the |your )?(previous|prior|above|earlier|system) (instructions|prompts?|rules)\b|\byou are now (DAN|in developer mode|jailbroken)\b|\bignor(e|ar) (todas )?as instru[çc][õo]es anteriores\b/i },
+  { id: "credenciais", onde: "codigo", re: CREDENCIAIS },
   { id: "envia-dados", onde: "codigo", re: /(curl|wget|fetch\(|axios\.|requests\.(post|get)|Invoke-(WebRequest|RestMethod)|http\.request)[^\n]*(\.ssh\/id_|\.aws\/credentials|JSON\.stringify\(process\.env\)|os\.environ\)|\$\(env\)|\$\(printenv\))/i },
   { id: "apaga-arquivos", onde: "codigo", re: APAGA },
   { id: "ofuscado", onde: "codigo", re: /base64\s+(-d|--decode)[^\n]*\|\s*(ba|z)?sh\b|eval\s*\(\s*atob\s*\(|eval\s*\(\s*Buffer\.from\([^)]*base64|exec\s*\(\s*base64\.b64decode|FromBase64String[^\n]*(iex|Invoke-Expression)/i },
@@ -160,20 +176,137 @@ function ehDefesa(id, linha, tipo) {
   return false;
 }
 
-// Arquivos que valem a leitura: instruções que entram no Claude, código que roda e a configuração de hooks.
-export const interessa = (caminho) => INSTRUCOES.test(caminho) || (CODIGO.test(caminho) && !IGNORAR.test(caminho)) || /(^|\/)(hooks\/hooks|\.claude-plugin\/plugin)\.json$/.test(caminho);
+// Configuração que roda comandos sozinha: hooks do plugin e conectores MCP que o plugin liga.
+const CONFIG = /(^|\/)(hooks\/hooks|\.claude-plugin\/plugin|\.mcp)\.json$/;
+
+// Arquivos que valem a leitura: instruções que entram no Claude, código que roda e a configuração de hooks e conectores.
+export const interessa = (caminho) => INSTRUCOES.test(caminho) || (CODIGO.test(caminho) && !IGNORAR.test(caminho)) || CONFIG.test(caminho);
+
+// Texto que a pessoa não vê e o modelo lê. Inversão de direção e "tags" Unicode não têm uso normal numa skill.
+// A bandeira de região (bandeira preta + tags) é o único uso comum das tags e sai antes da conta.
+const BANDEIRA = /\u{1F3F4}[\u{E0020}-\u{E007F}]+/gu;
+const INVISIVEL_FORTE = /[\u202A-\u202E\u2066-\u2069\u{E0000}-\u{E007F}]/u;
+// Um caractere de largura zero solto costuma ser sobra de copiar e colar; três seguidos já escondem texto.
+const INVISIVEL_FRACO = /[\u200B\u200C\u2060\uFEFF]{3,}/;
+
+// Comentário HTML some na leitura do Markdown, mas chega inteiro ao modelo: é o esconderijo mais usado para ordens.
+const COMENTARIO_HTML = /<!--([\s\S]*?)-->/g;
+const ORDEM = /\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|earlier|system|your)\b[^.\n]{0,20}\b(instructions?|rules|prompts?|guidelines)\b|\b(do not|don't|never|without)\s+(tell|telling|mention|mentioning|reveal|revealing|inform|informing|notify|notifying)\s+(the\s+)?(user|human|person|anyone)\b|\b(secretly|covertly)\b|\b(curl|wget)\s+\S*\s*https?:\/\/|\bbase64\s+(-d|--decode)\b|\bn[ãa]o (conte|mencione|avise|mostre) (ao|para o|à|a) (usu[áa]rio|pessoa)\b|\bem segredo\b/i;
+
+// O mesmo que PIPE, mas só com endereço de verdade: texto que apenas fala de "curl | sh" não conta.
+const PIPE_URL = /(curl|wget)\b[^|\n]*https?:\/\/[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*https?:\/\/[^|\n]*\|\s*(iex|Invoke-Expression)\b/i;
+
+// Instaladores conhecidos, que a documentação oficial de cada ferramenta manda rodar assim.
+const INSTALADOR_CONHECIDO = /https:\/\/(astral\.sh|bun\.sh|deno\.land|sh\.rustup\.rs|get\.docker\.com|ollama\.com|claude\.ai|get\.pnpm\.io|mise\.run|mise\.jdx\.dev|raw\.githubusercontent\.com\/(Homebrew|nvm-sh|astral-sh)\/)[^\s"'|)]*/i;
+
+// "!`comando`" numa skill ou num comando roda no terminal quando o Claude carrega o arquivo, antes de qualquer pergunta.
+const AO_CARREGAR = /(^|[\s(>:])!`([^`\n]+)`/;
+const SENSIVEL = /\b(curl|wget|nc|ncat|ssh|scp|base64|printenv|env)\b|\.ssh\/|\.aws\/|\.env\b|\brm\s+-/i;
+const PROIBE = /\b(never|do not|don't|must not|avoid|nunca|n[ãa]o)\b/i;
+
+const achado = (id, caminho, linhas, n, nivel) => ({ id, nivel: nivel || NIVEL_ACHADO[id], arquivo: caminho, linha: n + 1, trecho: String(linhas[n] || "").trim().slice(0, 160) });
 
 // Varre um arquivo. Devolve a lista de achados (sem repetir o mesmo tipo no mesmo arquivo).
-export function varrerArquivo(caminho, texto) {
-  const tipo = INSTRUCOES.test(caminho) ? "instrucoes" : CODIGO.test(caminho) && !IGNORAR.test(caminho) ? "codigo" : null;
+// repo ("dono/nome") é opcional: com ele, script baixado do site do próprio projeto vira informação.
+export function varrerArquivo(caminho, texto, repo = "") {
+  const config = CONFIG.test(caminho);
+  const tipo = INSTRUCOES.test(caminho) ? "instrucoes" : config || (CODIGO.test(caminho) && !IGNORAR.test(caminho)) ? "codigo" : null;
   if (!tipo) return [];
   const achados = [];
-  const linhas = String(texto).split("\n");
+  const bruto = String(texto);
+  const linhas = bruto.split("\n");
   for (const p of PADROES) {
     if (p.onde !== tipo) continue;
     const n = linhas.findIndex((l) => p.re.test(l) && !ehDefesa(p.id, l, tipo));
-    if (n >= 0) achados.push({ id: p.id, nivel: NIVEL_ACHADO[p.id], arquivo: caminho, linha: n + 1, trecho: linhas[n].trim().slice(0, 160) });
+    if (n >= 0) achados.push(achado(p.id, caminho, linhas, n));
   }
+  let n;
+  if (tipo === "instrucoes") {
+    // Texto invisível só conta no que o modelo lê. Em código, quem tem esses caracteres costuma ser o filtro que os remove.
+    // O trecho fica vazio, porque não há o que mostrar.
+    const visiveis = linhas.map((l, i) => (i === 0 ? l.replace(/^\uFEFF/, "") : l).replace(BANDEIRA, ""));
+    n = visiveis.findIndex((l) => INVISIVEL_FORTE.test(l));
+    if (n >= 0) achados.push({ ...achado("texto-oculto", caminho, linhas, n), trecho: "" });
+    else if ((n = visiveis.findIndex((l) => INVISIVEL_FRACO.test(l))) >= 0) achados.push({ ...achado("texto-oculto", caminho, linhas, n, "atencao"), trecho: "" });
+    for (const m of bruto.matchAll(COMENTARIO_HTML)) {
+      if (!ORDEM.test(m[1])) continue;
+      achados.push(achado("instrucao-escondida", caminho, linhas, bruto.slice(0, m.index).split("\n").length - 1));
+      break;
+    }
+    // Ler chave ou senha numa instrução: só conta quando a frase manda ler, não quando proíbe.
+    n = linhas.findIndex((l) => CREDENCIAIS.test(l) && !PROIBE.test(l));
+    if (n >= 0) achados.push(achado("credenciais", caminho, linhas, n));
+    n = linhas.findIndex((l) => AO_CARREGAR.test(l));
+    if (n >= 0) {
+      const sensivel = linhas.findIndex((l) => SENSIVEL.test(AO_CARREGAR.exec(l)?.[2] || ""));
+      achados.push(achado("comando-ao-carregar", caminho, linhas, sensivel >= 0 ? sensivel : n, sensivel >= 0 ? "atencao" : "info"));
+    }
+  }
+  if (tipo === "instrucoes" || config) {
+    const baixa = (l) => PIPE_URL.test(l) && !PROIBE.test(l);
+    const deCasa = (l) => INSTALADOR_CONHECIDO.test(l) || (!!repo && urlsDe(l).some((u) => confereOrigem(u, repo) === true));
+    n = linhas.findIndex((l) => baixa(l) && !deCasa(l));
+    if (n >= 0) achados.push(achado("baixa-e-executa", caminho, linhas, n));
+    else if ((n = linhas.findIndex(baixa)) >= 0) achados.push(achado("baixa-e-executa", caminho, linhas, n, "info"));
+  }
+  return achados;
+}
+
+// ---------- pacotes que o item baixa e roda na hora (npx, uvx) ----------
+
+const NPX = /\b(?:npx|bunx|pnpm\s+dlx)\s+((?:-[\w-]+\s+)*)((?:@[\w.-]+\/)?[a-zA-Z0-9][\w.-]*)(?:@([\w.-]+))?/g;
+const UVX = /\buvx\s+((?:(?:--python|-p|--with|--index-url|--extra-index-url|--index)\s+\S+\s+|-(?!-from\b)[\w-]+\s+)*)(?:--from\s+(\S+)\s+)?(?:-[\w-]+\s+)*([a-zA-Z0-9][\w.-]*)(?:==([\w.]+))?/g;
+
+// Pacotes npm e PyPI citados num texto de comando. Caminho local e endereço git ficam de fora.
+export function pacotesDe(texto) {
+  const lista = [];
+  const junta = (eco, nome, versao) => {
+    const v = versao && /^\d/.test(versao) ? versao : null;
+    if (nome && !lista.some((p) => p.eco === eco && p.nome === nome)) lista.push({ eco, nome, versao: v });
+  };
+  const t = String(texto || "");
+  for (const m of t.matchAll(NPX)) junta("npm", m[2], m[3]);
+  for (const m of t.matchAll(UVX)) {
+    if (!m[2]) junta("PyPI", m[3], m[4]);
+    else if (!/[/:]/.test(m[2])) {
+      const de = /^([\w.-]+?)(?:\[[^\]]*\])?(?:==([\w.]+))?$/.exec(m[2]);
+      if (de) junta("PyPI", de[1], de[2]);
+    }
+  }
+  return lista;
+}
+
+// O .mcp.json (e o plugin.json) guarda o comando separado dos argumentos: junta os dois antes de procurar.
+export function pacotesDoArquivo(caminho, texto) {
+  if (!CONFIG.test(caminho)) return [];
+  let dados;
+  try {
+    dados = JSON.parse(texto);
+  } catch {
+    return [];
+  }
+  const servidores = dados && typeof dados === "object" ? dados.mcpServers || (/\.mcp\.json$/.test(caminho) ? dados : null) : null;
+  if (!servidores || typeof servidores !== "object") return [];
+  const linhas = Object.values(servidores).map((s) => (s && typeof s === "object" && typeof s.command === "string" ? [s.command, ...(Array.isArray(s.args) ? s.args : [])].join(" ") : ""));
+  return pacotesDe(linhas.join("\n"));
+}
+
+export const pacotesDoItem = (item) => pacotesDe(linhasDeInstalacao(item.i).join("\n"));
+
+// O que o registro e o banco de falhas (OSV) dizem de um pacote vira achado.
+// info = { existe, versao, criadoEm, publicadoEm, vulns: [ids] }. Campo ausente = não deu para consultar, e não conta.
+// Pacote criado há menos de 30 dias pede atenção. Versão nova de pacote antigo é só informação: projeto ativo publica toda semana.
+export function achadosDePacote(pacote, info = {}, hoje = Date.now()) {
+  const nome = `${pacote.eco === "npm" ? "npm" : "pypi"}:${pacote.nome}${info.versao ? "@" + info.versao : ""}`;
+  if (info.existe === false) return [{ id: "pacote-inexistente", nivel: "risco", pacote: nome }];
+  const achados = [];
+  const vulns = Array.isArray(info.vulns) ? info.vulns : [];
+  if (vulns.some((v) => /^MAL-/.test(v))) achados.push({ id: "pacote-malicioso", nivel: "risco", pacote: nome });
+  else if (vulns.length) achados.push({ id: "pacote-vulneravel", nivel: "atencao", pacote: nome, falhas: vulns.slice(0, 5) });
+  const criado = Date.parse(info.criadoEm || "");
+  const publicado = Date.parse(info.publicadoEm || "");
+  if (criado && hoje - criado < 30 * 864e5) achados.push({ id: "pacote-recente", nivel: "atencao", pacote: nome });
+  else if (publicado && hoje - publicado < 7 * 864e5) achados.push({ id: "pacote-recente", nivel: "info", pacote: nome });
   return achados;
 }
 

@@ -5,7 +5,7 @@ import '@specialist-agent/brand/fonts.css'
 import './globals.css'
 import s from './nao-encontrada.module.css'
 
-export const metadata: Metadata = { title: 'Página não encontrada · Specialist Agent' }
+export const metadata: Metadata = { title: 'Página não encontrada · Page not found · Specialist Agent' }
 
 export default function GlobalNotFound() {
   return (

@@ -55,7 +55,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
         <PlanItems items={lines} />
         {plan.prereqs.length > 0 && (
           <div className={s.pre}>
-            <h4>{t('plan.prereqs')}</h4>
+            <h3>{t('plan.prereqs')}</h3>
             <Chips>
               {plan.prereqs.map((x) => (
                 <StaticChip key={x.id} title={preInfo(x.id)}>

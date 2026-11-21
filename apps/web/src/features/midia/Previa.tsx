@@ -10,17 +10,20 @@ interface Props {
   id: string
   /** O que ele instala e faz, para o estado vazio. */
   resumo: string
+  /** Nível do título: 3 dentro da gaveta (h2), 4 dentro do cartão de um pack (h3). */
+  nivel?: 3 | 4 | 5
 }
 
-export function Previa({ previa, id, resumo }: Props) {
+export function Previa({ previa, id, resumo, nivel = 3 }: Props) {
+  const H = `h${nivel}` as const
   const T = useT()
   const en = T.en
   if (!previa)
     return (
       <section className={s.vazia} aria-labelledby={id}>
-        <h3 id={id} className="h4">
+        <H id={id} className="h4">
           {T.t('pv.emptyH')}
-        </h3>
+        </H>
         <p>{resumo}</p>
       </section>
     )
@@ -28,9 +31,9 @@ export function Previa({ previa, id, resumo }: Props) {
   const licenca = c.licenca === 'proprio' ? T.t('pv.own') : c.licenca
   return (
     <section className={s.secao} aria-labelledby={id}>
-      <h3 id={id} className="h4">
+      <H id={id} className="h4">
         {T.t('pv.h')}
-      </h3>
+      </H>
       <p className="note">{en ? previa.tarefaEn : previa.tarefa}</p>
       <div className={s.antesDepois}>
         <figure>

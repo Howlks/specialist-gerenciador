@@ -69,12 +69,12 @@ export function EntryDetails({ entry: e, hasItem }: { entry: Entry; hasItem: boo
       <AcoesDeVersao entryKey={e.key} />
       <Facts items={facts} />
       <div>
-        <h4>{t('d.where')}</h4>
+        <h3>{t('d.where')}</h3>
         <PathText>{e.path || sourceLine(e, t)}</PathText>
       </div>
       {inv.length > 0 && (
         <div>
-          <h4>{t('d.inside')}</h4>
+          <h3>{t('d.inside')}</h3>
           {inv.map(([k, l]) => (
             <p key={k} className={s.inv}>
               <b>{tl('d.' + k)}:</b>{' '}
@@ -88,13 +88,13 @@ export function EntryDetails({ entry: e, hasItem }: { entry: Entry; hasItem: boo
       )}
       {!hasItem && e.description && (
         <div>
-          <h4>{t('d.about')}</h4>
+          <h3>{t('d.about')}</h3>
           <p style={{ color: 'var(--muted)' }}>{e.description}</p>
         </div>
       )}
       {webSkills(e) > 0 && (
         <div className={webBoxClass}>
-          <h4>{t('web.drawerH')}</h4>
+          <h3>{t('web.drawerH')}</h3>
           <p className={s.small} style={{ fontSize: 13 }}>
             {t('web.drawerTxt')}
           </p>

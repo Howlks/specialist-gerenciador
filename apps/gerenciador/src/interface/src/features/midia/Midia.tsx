@@ -16,7 +16,7 @@ export function Previa({ previa, resumo }: { previa?: TipoPrevia; resumo: string
   if (!previa)
     return (
       <div className={s.vazia}>
-        <h4>{t('pv.emptyH')}</h4>
+        <h3>{t('pv.emptyH')}</h3>
         <p>{resumo}</p>
       </div>
     )
@@ -24,7 +24,7 @@ export function Previa({ previa, resumo }: { previa?: TipoPrevia; resumo: string
   const c = previa.credito
   return (
     <div className={s.secao}>
-      <h4>{t('pv.h')}</h4>
+      <h3>{t('pv.h')}</h3>
       <p className={s.nota}>{en ? previa.tarefaEn : previa.tarefa}</p>
       <div className={s.antesDepois}>
         <figure>
@@ -88,7 +88,7 @@ export function Videos({ videos }: { videos: readonly VideoCriador[] }) {
   if (!videos.length) return null
   return (
     <div className={s.secao}>
-      <h4>{t('vd.h')}</h4>
+      <h3>{t('vd.h')}</h3>
       <div className={s.videos}>
         {videos.map((v) => (
           <CartaoVideo key={v.url} video={v} />

@@ -10,7 +10,7 @@ import { createEnv } from '../../src/agente/env'
 import type { ExecLike } from '../../src/agente/exec'
 import { buildPath, which } from '../../src/agente/exec'
 import { readFrontmatter, readGitInfo, repoFromUrl } from '../../src/agente/files'
-import { createJobs, stripAnsi } from '../../src/agente/jobs'
+import { MAX_JOBS, createJobs, stripAnsi } from '../../src/agente/jobs'
 import { detectLang, resolveLang } from '../../src/agente/lang'
 import { createOps, toJobStep } from '../../src/agente/ops'
 import { createScanner } from '../../src/agente/scanner'
@@ -246,6 +246,34 @@ test('fila: passos, passo manual, erro tolerado, aprovação e cancelar', async 
   await new Promise((res) => setTimeout(res, 350))
   expect(jobs.list().find((x) => x.id === j2.id)!.state).toBe('canceled')
   expect(stripAnsi('\x1b[?25l\x1b[1Gok')).toBe('ok')
+})
+
+test('fila: mais de 60 tarefas não perde nenhuma que ainda vai rodar, e roda na ordem de chegada', async () => {
+  const jobs = createJobs({ exec: noExec })
+  let soltar: () => void = () => undefined
+  const ordem: number[] = []
+  // A primeira segura a fila; as outras esperam a vez.
+  jobs.add({ kind: 'install', title: 'trava', steps: [{ k: 'fn', label: 'espera', run: () => new Promise((res) => (soltar = () => res({ ok: true }))) }] })
+  await new Promise((res) => setTimeout(res, 20))
+  const total = MAX_JOBS + 15
+  const ids = Array.from({ length: total }, (_, n) => jobs.add({ kind: 'install', title: 't' + n, steps: [{ k: 'fn', label: 'x', run: async () => (ordem.push(n), { ok: true }) }] }).id)
+  const lista = jobs.list()
+  expect(ids.every((id) => lista.some((j) => j.id === id && j.state === 'queued'))).toBe(true)
+  expect(lista.some((j) => j.title === 'trava' && j.state === 'running')).toBe(true)
+  soltar()
+  await new Promise<void>((res) => {
+    const iv = setInterval(() => {
+      if (ordem.length === total) {
+        clearInterval(iv)
+        res()
+      }
+    }, 10)
+  })
+  expect(ordem).toEqual(Array.from({ length: total }, (_, n) => n))
+  // Com tudo terminado, uma tarefa nova tira as terminadas mais antigas até caber.
+  jobs.add({ kind: 'install', title: 'nova', steps: [] })
+  expect(jobs.list().length).toBe(MAX_JOBS)
+  expect(jobs.list()[0]!.title).toBe('nova')
 })
 
 test('fila: cancelar enquanto espera a aprovação deixa a tarefa cancelada', async () => {

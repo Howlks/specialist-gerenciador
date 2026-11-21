@@ -4,6 +4,8 @@ import type { Approval, Job, JobKind, JobResult, JobStep } from '../shared/types
 import type { ExecLike } from './exec.ts'
 
 const MAX_LOG = 3000
+/** Tarefas guardadas na lista. As que ainda vão rodar nunca saem: só as terminadas mais antigas. */
+export const MAX_JOBS = 60
 let seq = 0
 
 export type Log = (text: string) => void
@@ -29,6 +31,8 @@ export const stripAnsi = (s: string) =>
     .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '')
 
 type StepReturn = boolean | 'manual' | { approval: Approval }
+
+const LIVE: readonly string[] = ['queued', 'running', 'waiting']
 
 export interface JobsOptions {
   exec: ExecLike
@@ -169,7 +173,8 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
 
   async function pump() {
     if (running) return
-    const next = jobs.find((j) => j.state === 'queued')
+    // A lista vem da mais nova para a mais antiga: a fila roda na ordem em que as tarefas chegaram.
+    const next = jobs.findLast((j) => j.state === 'queued')
     if (!next) return
     running = next
     try {
@@ -187,7 +192,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       state: 'queued', log: [], results: {} as Record<string, JobResult>, approval: null, createdAt: new Date().toISOString(),
     }
     jobs.unshift(j)
-    if (jobs.length > 60) jobs.splice(60)
+    for (let i = jobs.length - 1; i >= 0 && jobs.length > MAX_JOBS; i--) if (!LIVE.includes(jobs[i]!.state)) jobs.splice(i, 1)
     send(j)
     setImmediate(pump)
     return pub(j)
@@ -221,7 +226,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
   }
 
   function clearFinished() {
-    for (let i = jobs.length - 1; i >= 0; i--) if (!['queued', 'running', 'waiting'].includes(jobs[i]!.state)) jobs.splice(i, 1)
+    for (let i = jobs.length - 1; i >= 0; i--) if (!LIVE.includes(jobs[i]!.state)) jobs.splice(i, 1)
   }
 
   return { add, cancel, answer, list: () => jobs.map(pub), busy: () => !!running, clearFinished }

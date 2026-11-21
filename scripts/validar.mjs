@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ACESSOS, ALVOS, USOS } from "../packages/core/src/filtros.ts";
 
 const TIPOS_INSTALACAO = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -15,6 +16,16 @@ const TIPOS_INSTALACAO = {
   skilldir: (i) => typeof i.url === "string" && i.url.startsWith("https://") && typeof i.dir === "string",
 };
 const OBRIGATORIOS = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "lvl", "i", "run"];
+
+// Id de item ou pack: o mesmo formato que os códigos de setup aceitam, e nunca com o começo de um código
+// (SA-, PAC- ou PLUG-, em qualquer caixa), senão o id digitado ou colado vira um código de setup.
+const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+const PREFIXO_DE_CODIGO = /^(sa|pac|plug)-/i;
+export function validarId(id, onde) {
+  if (typeof id !== "string" || !ID.test(id)) return [`${onde}: id "${id}" precisa ter só letras minúsculas, números, ponto, hífen ou sublinhado (até 64)`];
+  if (PREFIXO_DE_CODIGO.test(id)) return [`${onde}: id "${id}" não pode começar com sa-, pac- ou plug- (é o começo de um código de setup)`];
+  return [];
+}
 
 // Uso avançado: item ou pack com "avancado": 1 mostra o aviso de risco ("risco", e "rede" quando ele abre uma porta
 // na rede) no site, no gerenciador e no terminal antes de instalar. Os dois textos vêm em português e em inglês.
@@ -118,6 +129,23 @@ export function validarVideos(videos, onde) {
   return erros;
 }
 
+// Campos dos filtros, quando o catálogo sabe mais do que dá para deduzir: usos e IAs a mais, acesso (conta, chave
+// de API ou programa pago), se funciona sem internet e o espaço livre em disco que pede (GB, com os modelos).
+export function validarFiltros(item, onde) {
+  const erros = [];
+  const doConjunto = (campo, valores) => {
+    const v = item[campo];
+    if (v === undefined) return;
+    if (!Array.isArray(v) || !v.length || new Set(v).size !== v.length || !v.every((x) => valores.includes(x))) erros.push(`${onde}: "${campo}" precisa ser uma lista sem repetição com: ${valores.join(", ")}`);
+  };
+  doConjunto("usos", USOS);
+  doConjunto("alvos", ALVOS);
+  if (item.acesso !== undefined && !ACESSOS.includes(item.acesso)) erros.push(`${onde}: "acesso" é um destes: ${ACESSOS.join(", ")}`);
+  if (item.offline !== undefined && ![0, 1, true, false].includes(item.offline)) erros.push(`${onde}: "offline" é 1 (funciona sem internet) ou 0 (precisa de internet)`);
+  if (item.disco !== undefined && !(typeof item.disco === "number" && item.disco > 0 && item.disco <= 2000)) erros.push(`${onde}: "disco" é o espaço livre que ele pede, em GB (de 0,1 a 2000)`);
+  return erros;
+}
+
 export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPublico }) {
   const erros = [];
   const ids = new Set();
@@ -129,6 +157,7 @@ export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPubli
   for (const item of catalogo.itens) {
     const onde = `item ${item.id || "(sem id)"}`;
     for (const campo of OBRIGATORIOS) if (item[campo] === undefined || item[campo] === "") erros.push(`${onde}: falta "${campo}"`);
+    if (item.id !== undefined) erros.push(...validarId(item.id, onde));
     if (ids.has(item.id)) erros.push(`${onde}: id repetido`);
     ids.add(item.id);
     if (!/^[\w.-]+\/[\w.-]+$/.test(item.repo || "")) erros.push(`${onde}: repo inválido "${item.repo}"`);
@@ -146,7 +175,7 @@ export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPubli
     if (!verifica) erros.push(`${onde}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!verifica(item.i)) erros.push(`${onde}: instalação "${item.i.t}" incompleta`);
     if (estatisticas && !estatisticas.repos[item.repo]) erros.push(`${onde}: sem estatísticas para ${item.repo}`);
-    erros.push(...validarAvancado(item, onde));
+    erros.push(...validarAvancado(item, onde), ...validarFiltros(item, onde));
   }
   for (const item of catalogo.itens) {
     for (const d of item.deps || []) if (!ids.has(d)) erros.push(`item ${item.id}: depende de "${d}", que não existe`);
@@ -154,6 +183,7 @@ export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPubli
   }
   const pacotes = new Set();
   for (const p of catalogo.pacotes) {
+    erros.push(...validarId(p.id, `pack ${p.id}`));
     if (pacotes.has(p.id)) erros.push(`pack ${p.id}: id repetido`);
     pacotes.add(p.id);
     if (!p.name || !p.goal || !Array.isArray(p.mods) || !p.mods.length) erros.push(`pack ${p.id}: incompleto`);

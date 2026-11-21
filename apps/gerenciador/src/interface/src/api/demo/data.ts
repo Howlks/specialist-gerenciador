@@ -109,8 +109,8 @@ export function demoUsage(now = Date.now()): UsageByDays {
 
 export function demoHardware(os: OS): Hardware {
   const prereqs = { git: true, uv: true, node: true, ffmpeg: false, espeak: false, docker: false, claude: true }
-  if (os === 'mac') return { pc: { os, brand: 'apple', vram: null, ram: 16, name: 'Apple M2', source: 'system_profiler' }, prereqs }
-  return { pc: { os, brand: 'nvidia', vram: 8, ram: 32, name: 'NVIDIA GeForce RTX 4060', source: 'nvidia-smi' }, prereqs }
+  if (os === 'mac') return { pc: { os, brand: 'apple', vram: null, ram: 16, name: 'Apple M2', source: 'system_profiler' }, prereqs, discoLivre: 180 }
+  return { pc: { os, brand: 'nvidia', vram: 8, ram: 32, name: 'NVIDIA GeForce RTX 4060', source: 'nvidia-smi' }, prereqs, discoLivre: 85 }
 }
 
 export const demoFeed = (lang: Lang): Feed => ({

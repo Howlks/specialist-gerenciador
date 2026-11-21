@@ -52,6 +52,13 @@ export interface CatalogItem extends CoreItem {
   en?: ItemEnglish
   seg?: Security
   detect?: { skills?: string[]; cmd?: string[]; paths?: Partial<Record<OS, string[]>> }
+  /** Campos dos filtros que o catálogo informa além do que dá para deduzir. */
+  usos?: string[]
+  alvos?: string[]
+  acesso?: string
+  offline?: number | boolean
+  /** Espaço livre em disco que ele pede, em GB (com os modelos). */
+  disco?: number
 }
 
 export interface Pack extends CorePack {
