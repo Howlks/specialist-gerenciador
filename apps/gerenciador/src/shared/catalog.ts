@@ -33,6 +33,8 @@ export interface ItemEnglish {
   msg?: string
   msgWin?: string
   msgMac?: string
+  risco?: string
+  rede?: string
 }
 
 export interface CatalogItem extends CoreItem {
@@ -52,7 +54,7 @@ export interface Pack extends CorePack {
   goal: string
   tema: string
   pitch?: string
-  en?: { name?: string; goal?: string; pitch?: string }
+  en?: { name?: string; goal?: string; pitch?: string; risco?: string }
 }
 
 export interface Ambiente extends CoreAmbiente {

@@ -9,6 +9,10 @@ name: Lançar versão
 #   5. publica o site, que passa a mandar o comando de instalação e o agente para a versão nova.
 # Lança com commits feat, fix, perf, refactor ou revert. Só docs, ci, chore, test, style ou build não lançam nada.
 # Grátis em repositório público.
+# Desligada até o dono ligar: push, agenda e eventos só rodam com a variável do repositório SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLICAR.md.
+# O npm tem uma trava a mais: só publica com SA_NPM=ligado, depois de trocar a publicação confiável no npmjs.com para
+# Howlks/specialist-agent + lancar-versao.yml. Sem ela, a versão sai na Release e no site, mas não no npm.
 on:
   push:
     branches: [main, v3]
@@ -35,7 +39,7 @@ concurrency:
 
 jobs:
   versao:
-    if: ${{ !inputs.npm }}
+    if: ${{ !inputs.npm && (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') }}
     runs-on: ubuntu-latest
     outputs:
       lancar: ${{ steps.v.outputs.lancar }}
@@ -115,7 +119,8 @@ jobs:
           PACOTE="release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz"
           test -f "$PACOTE"
           (cd release && sha256sum "specialist-agent-${{ needs.versao.outputs.versao }}.tgz" > SHA256SUMS.txt)
-          node scripts/ligar-agente.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE" "${GITHUB_REPOSITORY}"
+          # Sem o dono: o script usa o endereço da transição (HerbertJulio, que o GitHub redireciona). Veja docs/PUBLICAR.md.
+          node scripts/ligar-agente.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE"
           git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json
           git commit -m "chore(release): ${{ needs.versao.outputs.tag }}"
           git tag "${{ needs.versao.outputs.tag }}"
@@ -134,7 +139,8 @@ jobs:
   npm:
     needs: [versao, lancar]
     # Depois de cada versão lançada, ou à mão (Run workflow com o campo npm) para uma versão que já está na Release.
-    if: ${{ always() && (inputs.npm || needs.lancar.result == 'success') }}
+    # Só com a publicação confiável do npm já apontando para Howlks/specialist-agent (variável SA_NPM=ligado).
+    if: ${{ always() && vars.SA_NPM == 'ligado' && (inputs.npm || needs.lancar.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -153,9 +159,8 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag inválida: $TAG (use v3.2.0)"; exit 1; }
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.tgz" --pattern SHA256SUMS.txt --dir release
           cd release && sha256sum -c SHA256SUMS.txt
+      # Publicação confiável (OIDC), sem token guardado: o NPM_TOKEN antigo não é mais usado.
       - name: Publicar no npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSAO="${TAG#v}"
           if npm view "specialist-agent@$VERSAO" version >/dev/null 2>&1; then

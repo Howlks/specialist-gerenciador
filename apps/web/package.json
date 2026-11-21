@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
+  "author": "Herbert Vicente Cotta Julio <hello@howlks.com> (https://howlks.com)",
   "description": "O site specialistagent.com.br (Next.js, exportado como p\u00e1ginas est\u00e1ticas para o GitHub Pages).",
   "scripts": {
     "predev": "node scripts/preparar.mjs",

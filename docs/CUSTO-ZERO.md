@@ -1,6 +1,6 @@
 # Custo zero
 
-Tudo no Specialist Agent roda sem mensalidade. O único gasto fixo é a renovação anual do domínio `specialistagent.com.br` no Registro.br, que já é seu. Sem ele, o site funciona igual no endereço grátis `herbertjulio.github.io/specialist-agent`.
+Tudo no Specialist Agent roda sem mensalidade. O único gasto fixo é a renovação anual do domínio `specialistagent.com.br` no Registro.br, que já é seu. Sem ele, o site funciona igual no endereço grátis `howlks.github.io/specialist-agent`.
 
 | Parte | Como fica de graça | Limite do grátis | O que evitar |
 |---|---|---|---|
@@ -13,8 +13,8 @@ Tudo no Specialist Agent roda sem mensalidade. O único gasto fixo é a renovaç
 | Login por link no e-mail (opcional) | SMTP do Gmail com senha de app. | 500 e-mails por dia. | Serviço de e-mail pago. |
 | Vídeos das aulas | YouTube como "Não listado". | | Vimeo e Panda Video, que são pagos. |
 | Venda de cursos | Hotmart ou Kiwify. A área de membros da Hotmart não tem mensalidade nem taxa de adesão: só cobra uma taxa quando vende. A plataforma cuida do pagamento e do reembolso de 7 dias. | Taxa por venda. | Gateway próprio. |
-| Curso grátis e turma da prefeitura | Aulas com `previa: true` abertas no site, ou matrícula em lote na área do aluno pelo CSV. | | |
-| Textos legais | Os termos e a privacidade já saem prontos no build. A seção de cursos só repete a regra do CDC e manda o reembolso para a plataforma de venda. Para tirar dúvidas, o Sebrae atende MEI de graça. | | |
+| Curso grátis e turma gratuita | Aulas com `previa: true` abertas no site, ou matrícula em lote na área do aluno pelo CSV. | | |
+| Textos legais | Os termos e a privacidade já saem prontos no build. A seção de cursos só repete a regra do CDC e manda o reembolso para a plataforma de venda. | | |
 | Lista de espera | Google Forms ou Tally. | | |
 | Conector MCP e linha de comando | npm, grátis para pacote público. A Action **Lançar versão** usa a publicação confiável do npm, sem token guardado. | | |
 | Vitrine da comunidade | Cada pack é uma issue no GitHub; só entra o que tiver o rótulo `aprovado`. Uma Action monta a lista e o site publica. | Grátis em repositório público. | Banco de dados para moderar envios. |

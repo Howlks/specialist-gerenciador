@@ -1,7 +1,7 @@
 'use client'
 // Cartão de um pack: tema, itens (marcando o que já está instalado ou no setup), se roda no PC e plugar.
 import { Fragment, type CSSProperties } from 'react'
-import { CATALOGO, corItem, corTema, itemPorId, type Pack } from '@/lib/catalogo'
+import { CATALOGO, corItem, corTema, ehAvancado, itemPorId, type Pack } from '@/lib/catalogo'
 import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Rico } from '@/lib/i18n/Rico'
@@ -9,6 +9,7 @@ import { Aviso } from '@/components/Aviso'
 import { Botao, classesBotao } from '@/components/Botao'
 import { Icone } from '@/components/Icone'
 import { Tag, TagTema } from '@/components/Tag'
+import { AvisoPackAvancado } from '../avancado/AvisoAvancado'
 import { LinksApp } from '../app/LinksApp'
 import { useTemApp } from '../app/useTemApp'
 import { useGaveta } from '../gaveta/GavetaProvider'
@@ -54,6 +55,7 @@ export function CartaoPack({ pack }: { pack: Pack }) {
       <div className={s.topo}>
         {CATALOGO.temas[pack.tema] && <TagTema cor={corTema(pack.tema)}>{T.temaL(pack.tema)}</TagTema>}
         {pack.house ? <Tag tipo="casa">{T.t('tag.housePack')}</Tag> : null}
+        {ehAvancado(pack) || itens.some(ehAvancado) ? <Tag tipo="avancado">{T.t('adv.tag')}</Tag> : null}
       </div>
       <h3>{nome}</h3>
       {frase && <p className={s.frase}>{frase}</p>}
@@ -72,6 +74,7 @@ export function CartaoPack({ pack }: { pack: Pack }) {
         })}
       </div>
       <LinhaVeredito k={k} texto={T.t(`pk.${k}`)} />
+      <AvisoPackAvancado pack={pack} itens={itens} />
       {risco.length > 0 && (
         <Aviso tipo="no">
           <Rico

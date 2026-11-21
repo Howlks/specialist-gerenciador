@@ -13,7 +13,6 @@ import { Comunidade } from '../comunidade/Comunidade'
 import { FILTROS_PADRAO } from '../explorar/filtros'
 import { CartaoPack } from '../packs/CartaoPack'
 import { TemaChips, useTema } from '../packs/TemaChips'
-import { Patrocinios } from '../patrocinio/Patrocinios'
 import { PorQueConfiar } from '../seguranca/PorQueConfiar'
 import { CartaoInstalar } from './CartaoInstalar'
 import { classesRapido as q } from './CartaoRapido'
@@ -61,7 +60,6 @@ export function Inicio() {
       <FaixaApp />
       <PacksDoInicio />
       <PorQueConfiar />
-      <Patrocinios />
       <Secao id="inicioMods" titulo={T.t('home.modsH')} sub={T.t('home.modsSub')} acao={<button type="button" className="link" onClick={verMods}>{T.t('home.modsAll')}</button>}>
         <GradeItens>{MODS.map((m) => <CartaoItem key={m.id} item={m} />)}</GradeItens>
       </Secao>

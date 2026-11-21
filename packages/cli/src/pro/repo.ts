@@ -5,8 +5,18 @@ import { homedir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { c, say, tilde } from '../ui.ts'
 
-export const SPONSORS_URL = 'https://github.com/sponsors/HerbertJulio'
-export const DEFAULT_PRO_REPO = 'HerbertJulio/specialist-agent-pro'
+/** Página de apoio do site: doações por Pix e GitHub Sponsors. O Pro ainda não abriu. */
+export const APOIE_URL = 'https://specialistagent.com.br/apoie'
+
+declare const __SA_SPONSORS__: string | undefined
+/**
+ * Dono do repositório do Pro, gravado no pacote na hora do build. Só vem preenchido com pro.ligado = true no
+ * data/config.json (desligado por padrão), e aí é a conta patrocinada (apoio.githubSponsors): o GitHub Sponsors só dá
+ * acesso a repositório da conta patrocinada. Preencher o Sponsors só para doações não abre o Pro.
+ */
+export const SPONSORS_OWNER = typeof __SA_SPONSORS__ === 'string' ? __SA_SPONSORS__ : ''
+export const proRepoOf = (owner: string) => (owner ? `${owner}/specialist-agent-pro` : '')
+export const DEFAULT_PRO_REPO = proRepoOf(SPONSORS_OWNER)
 export const PRO_DIR = join(homedir(), '.specialist-agent', 'pro')
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 
@@ -14,7 +24,8 @@ type Env = Record<string, string | undefined>
 
 export function proRepo(env: Env = process.env): string {
   const repo = String(env.SPECIALIST_PRO_REPO || DEFAULT_PRO_REPO).trim()
-  if (!REPO_RE.test(repo)) throw new Error('SPECIALIST_PRO_REPO precisa estar no formato dono/repositorio, por exemplo HerbertJulio/specialist-agent-pro.')
+  if (!repo) throw new Error(`O Specialist Agent Pro ainda não abriu. Para apoiar o projeto: ${APOIE_URL}`)
+  if (!REPO_RE.test(repo)) throw new Error('SPECIALIST_PRO_REPO precisa estar no formato dono/repositorio, por exemplo Howlks/specialist-agent-pro.')
   return repo
 }
 

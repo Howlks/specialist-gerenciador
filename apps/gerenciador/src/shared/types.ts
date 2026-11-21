@@ -165,23 +165,12 @@ export interface UsageTotals {
 /** Totais de uso por janela de dias (7, 30 e 90). */
 export type UsageByDays = Record<number, UsageTotals>
 
-export interface Sponsor {
-  nome: string
-  url: string
-  texto?: string
-  textoEn?: string
-  ate?: string | null
-}
-
 export interface Feed {
   versao?: number
   geradoEm?: string
   app?: { versao?: string; downloads?: Partial<Record<OS, string>> }
-  patrocinios?: Sponsor[]
   afiliados?: { aviso?: string; avisoEn?: string; nuvem?: { nome?: string; url?: string } }
-  pro?: { nome?: string; proUrl?: string; proPreco?: string }
   apoio?: { githubSponsors?: string; temPix?: boolean }
-  anuncieEmail?: string
   cursos?: boolean
 }
 

@@ -1,7 +1,8 @@
 // Mostra o plano de instalação no terminal, com todos os comandos antes de rodar.
+import { advancedText } from '@specialist-agent/core/catalog'
 import { OS_NAMES } from '@specialist-agent/core/hardware'
 import type { Plan } from '@specialist-agent/core/plan'
-import type { Step } from '@specialist-agent/core/types'
+import type { CatalogItem, Pack, Step } from '@specialist-agent/core/types'
 import { c, quoteArg, say, tilde, wrap } from '../ui.ts'
 
 export function stepText(s: Step): string {
@@ -74,4 +75,18 @@ export function printPlan(plan: Plan, { catalogNote }: { catalogNote?: string } 
   }
   say()
   say(c.dim(wrap('Cada projeto vem direto do repositório original no GitHub. Estrelas não garantem segurança: confira os comandos acima. Você instala por sua conta e risco.', 2)))
+}
+
+/** Uso avançado: o risco de cada pack e de cada item marcado, antes da pergunta de instalar. */
+export function printAdvanced(items: readonly CatalogItem[], packs: readonly Pack[]): void {
+  if (!items.length && !packs.length) return
+  say()
+  say('  ' + c.bold(c.red('Uso avançado: leia antes de instalar')))
+  for (const p of packs) say(c.yellow('    ! ' + wrap(`Pack ${p.name}: ${advancedText(p, 'risco')}`, 6).slice(6)))
+  for (const m of items) {
+    say(c.yellow('    ! ' + wrap(`${m.name}: ${advancedText(m, 'risco')}`, 6).slice(6)))
+    const rede = advancedText(m, 'rede')
+    if (rede) say(c.yellow(wrap(`Rede: ${rede}`, 6)))
+  }
+  say(c.dim(wrap('Esses projetos servem para segurança, estudo e compatibilidade, sempre com permissão. O uso errado pode estragar o seu computador, expor os seus dados ou ser crime.', 4)))
 }

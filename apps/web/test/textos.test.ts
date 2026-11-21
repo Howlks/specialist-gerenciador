@@ -15,8 +15,8 @@ describe('dicionário', () => {
   it('textos dos scripts em inglês só com ASCII', () => {
     expect(Object.entries(TEXTOS).filter(([k, v]) => /^(sw|bat|cmd)\./.test(k) && /[^\x00-\x7f]/.test(v[1]))).toEqual([])
   })
-  it('nenhum "em breve" ou "coming soon"', () => {
-    expect(Object.entries(TEXTOS).filter(([, v]) => /em breve|coming soon/i.test(v.join(' ')))).toEqual([])
+  it('nenhum "em breve" ou "coming soon", fora da página Apoie (doação ainda não ligada, Pro e cursos)', () => {
+    expect(Object.entries(TEXTOS).filter(([k, v]) => !k.startsWith('apoie.') && /em breve|coming soon/i.test(v.join(' ')))).toEqual([])
   })
   it('chaves montadas no código existem', () => {
     const dinamicas = [

@@ -15,8 +15,6 @@ export const inicio = {
   "home.packsH": ["Packs prontos", "Ready-made packs"],
   "home.packsSub": ["Plugue um e instale tudo junto. Escolha um tema para achar mais rápido.", "Plug one in and install everything together. Pick a theme to find one faster."],
   "home.packsAll": ["Ver todos os packs", "See all packs"],
-  "home.sponH": ["Patrocinado", "Sponsored"],
-  "home.sponSub": ["Espaço pago e separado da vitrine. Não muda ordem, estrelas nem filtros.", "Paid space, kept apart from the catalog. It never changes the order, stars or filters."],
   "home.modsH": ["Mods do Claude Code", "Claude Code mods"],
   "home.modsSub": ["A novidade do Claude Code: mudam a interface e o comportamento. Como são recentes, quase todos ainda têm menos de 500 estrelas.", "The new thing in Claude Code: they change how it looks and behaves. Since they're recent, almost all of them still have fewer than 500 stars."],
   "home.modsAll": ["Ver todos os mods", "See all mods"],
@@ -57,8 +55,6 @@ export const inicio = {
   "ab.details": ["Ver detalhes", "See details"],
   "casa.h": ["Leve tudo para o terminal", "Take it all to the terminal"],
   "casa.p": ["A versão de linha de comando do Specialist Agent traz o mesmo catálogo, os packs, o instalador e a checagem do PC.", "The command-line version of Specialist Agent brings the same catalog, packs, installer and PC check."],
-  "casa.pro": ["A versão Pro libera packs premium feitos pela casa.", "The Pro version unlocks premium packs made in-house."],
-  "casa.proBtn": ["Conhecer o Pro", "See Pro"],
   "cf.h": ["Como funciona", "How it works"],
   "cf.lede": ["O Specialist Agent junta projetos famosos do GitHub para o Claude Code e para IA no PC, e instala e gerencia tudo para você.", "Specialist Agent brings together famous GitHub projects for Claude Code and AI on your PC, and installs and manages them for you."],
   "cf.p1T": ["Escolha", "Pick"],
@@ -86,5 +82,4 @@ export const inicio = {
   "qa.instSub": ["Monte o seu setup e baixe um instalador para Windows ou Mac que mostra cada comando antes de rodar.", "Build your setup and download a Windows or Mac installer that shows every command before it runs."],
   "qa.instBtn": ["Ir para Meu setup", "Go to My setup"],
   "qa.instCli": ["Ou pelo terminal:", "Or from the terminal:"],
-  "casa.proH": ["Specialist Agent Pro", "Specialist Agent Pro"],
 } as const

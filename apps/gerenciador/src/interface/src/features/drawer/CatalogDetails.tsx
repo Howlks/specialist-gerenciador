@@ -7,6 +7,7 @@ import { Icon } from '../../components/Icon'
 import { Minis } from '../../components/Minis'
 import { useVerdict } from '../../hooks/useVerdict'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { AdvancedItemNotice } from '../advanced/AdvancedNotice'
 import { CloudOffer } from '../pc/CloudOffer'
 import { SecuritySection } from './SecuritySection'
 import s from './Details.module.css'
@@ -32,6 +33,7 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
           <b>{tx(m, 'sub')}.</b> {tx(m, 'what')}
         </p>
       </div>
+      <AdvancedItemNotice item={m} />
       {list.length > 0 && (
         <div>
           <h4>{t('d.powers')}</h4>

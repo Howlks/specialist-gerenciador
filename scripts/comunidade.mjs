@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 // Vitrine da comunidade: lê as issues abertas com os rótulos "pack" e "aprovado" e grava data/comunidade.json
 // só com o que o site precisa (título, autor, link, data e itens), conferido contra o catálogo.
-// Uso: node scripts/comunidade.mjs   (GITHUB_TOKEN opcional, para ter mais limite de pedidos)
+// Pack editado (texto ou título) depois do último "aprovado", por alguém que não é quem aprovou, fica de fora até
+// a curadoria aprovar de novo. A conferência é feita aqui, a cada execução, e não depende do evento da edição.
+// Uso: GITHUB_TOKEN=... node scripts/comunidade.mjs   (o histórico de edições só sai pela API GraphQL, que pede token)
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeCode } from "../packages/core/src/codes.ts";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const REPO_PADRAO = "HerbertJulio/specialist-agent";
+export const REPO_PADRAO = "Howlks/specialist-agent";
 const MAX_PAGINAS = 5;
+const POR_PAGINA = 50;
 
 /** "dono/repo" do config (aceita o endereço do GitHub); vazio ou inválido usa o repositório do projeto. */
 export function repositorio(config) {
@@ -30,11 +33,23 @@ const limparTitulo = (t) =>
     .slice(0, 80)
     .trim();
 
+/**
+ * A issue mudou depois da aprovação e precisa de nova análise? Vale qualquer edição do texto ou do título feita depois
+ * do último rótulo "aprovado" por outra pessoa que não quem aprovou. Sem saber quando foi aprovada, também precisa.
+ * Issue sem histórico de edições (formato antigo, só nos testes) não é conferida.
+ */
+export function precisaRevisar(i) {
+  if (!Array.isArray(i?.edicoes)) return false;
+  const ap = i.aprovacao;
+  if (!ap || !ap.em) return true;
+  return i.edicoes.some((e) => e && e.em && Date.parse(e.em) > Date.parse(ap.em) && e.por !== ap.por);
+}
+
 /** Só o necessário de cada issue, conferido: título curto, autor e avatar do GitHub, link e itens que existem. */
 export function montarComunidade(issues, existe) {
   const packs = [];
   for (const i of Array.isArray(issues) ? issues : []) {
-    if (!i || i.pull_request) continue;
+    if (!i || i.pull_request || precisaRevisar(i)) continue;
     const itens = decodeCode(codigoDaIssue(i.body)).filter(existe);
     const titulo = limparTitulo(i.title);
     const url = String(i.html_url || "");
@@ -47,16 +62,67 @@ export function montarComunidade(issues, existe) {
   return { versao: 1, packs: packs.sort((a, b) => b.numero - a.numero) };
 }
 
+const CONSULTA = `query($owner: String!, $name: String!, $cursor: String) {
+  repository(owner: $owner, name: $name) {
+    issues(first: ${POR_PAGINA}, after: $cursor, states: OPEN, labels: ["aprovado"], orderBy: { field: CREATED_AT, direction: DESC }) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number title url createdAt body lastEditedAt
+        author { login avatarUrl }
+        editor { login }
+        labels(first: 20) { nodes { name } }
+        userContentEdits(last: 50) { nodes { editedAt editor { login } } }
+        timelineItems(last: 100, itemTypes: [LABELED_EVENT, RENAMED_TITLE_EVENT]) {
+          nodes {
+            __typename
+            ... on LabeledEvent { createdAt actor { login } label { name } }
+            ... on RenamedTitleEvent { createdAt actor { login } }
+          }
+        }
+      }
+    }
+  }
+}`;
+
+/** Uma issue da API GraphQL no formato que montarComunidade usa, com a aprovação e as edições. */
+export function issueDoGraphQL(n) {
+  const eventos = Array.isArray(n?.timelineItems?.nodes) ? n.timelineItems.nodes : [];
+  const aprovado = eventos.filter((e) => e?.__typename === "LabeledEvent" && e.label?.name === "aprovado").pop();
+  const edicoes = [
+    ...(Array.isArray(n?.userContentEdits?.nodes) ? n.userContentEdits.nodes : []).map((e) => ({ em: e?.editedAt || "", por: e?.editor?.login || "" })),
+    ...(n?.lastEditedAt ? [{ em: n.lastEditedAt, por: n.editor?.login || "" }] : []),
+    ...eventos.filter((e) => e?.__typename === "RenamedTitleEvent").map((e) => ({ em: e.createdAt || "", por: e.actor?.login || "" })),
+  ];
+  return {
+    number: n?.number,
+    title: n?.title,
+    html_url: n?.url,
+    created_at: n?.createdAt,
+    body: n?.body,
+    user: { login: n?.author?.login || "", avatar_url: n?.author?.avatarUrl || "" },
+    rotulos: (Array.isArray(n?.labels?.nodes) ? n.labels.nodes : []).map((l) => l?.name),
+    aprovacao: aprovado ? { em: aprovado.createdAt || "", por: aprovado.actor?.login || "" } : null,
+    edicoes,
+  };
+}
+
+/** As issues abertas com "pack" e "aprovado", com o histórico de edições. A API GraphQL do GitHub pede token. */
 export async function buscarIssues(repo, { token = "", f = globalThis.fetch } = {}) {
+  if (!token) throw new Error("precisa de GITHUB_TOKEN para conferir as edições depois da aprovação");
+  const [owner, name] = String(repo).split("/");
   const todas = [];
+  let cursor = null;
   for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
-    const q = new URLSearchParams({ labels: "pack,aprovado", state: "open", per_page: "100", page: String(pagina) });
-    const headers = { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "specialist-agent-vitrine", ...(token ? { authorization: `Bearer ${token}` } : {}) };
-    const r = await f(`https://api.github.com/repos/${repo}/issues?${q}`, { headers });
+    const headers = { accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "specialist-agent-vitrine", authorization: `Bearer ${token}` };
+    const r = await f("https://api.github.com/graphql", { method: "POST", headers, body: JSON.stringify({ query: CONSULTA, variables: { owner, name, cursor } }) });
     if (!r.ok) throw new Error(`o GitHub respondeu ${r.status}`);
-    const lista = await r.json();
-    todas.push(...lista);
-    if (lista.length < 100) break;
+    const json = await r.json();
+    if (json?.errors?.length) throw new Error(`o GitHub recusou a consulta: ${json.errors[0]?.message || "erro"}`);
+    const lista = json?.data?.repository?.issues;
+    if (!lista) throw new Error("o GitHub não devolveu as issues");
+    todas.push(...lista.nodes.map(issueDoGraphQL).filter((i) => i.rotulos.includes("pack")));
+    if (!lista.pageInfo?.hasNextPage) break;
+    cursor = lista.pageInfo.endCursor;
   }
   return todas;
 }

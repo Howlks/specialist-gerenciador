@@ -47,4 +47,10 @@ export const gaveta = {
   "afil.parts": ["Ver peças", "See parts"],
   "afil.partsAt": ["Ver peças na {x}", "See parts at {x}"],
   "afil.default": ["Link de afiliado.", "Affiliate link."],
+  "adv.tag": ["Uso avançado", "Advanced use"],
+  "adv.h": ["Uso avançado: leia antes de instalar", "Advanced use: read before installing"],
+  "adv.net": ["Rede:", "Network:"],
+  "adv.foot": ["Serve para segurança, estudo e compatibilidade, sempre com permissão. O uso errado pode estragar o seu computador, expor os seus dados ou ser crime.", "It is meant for security, study and interoperability, always with permission. Misuse can break your computer, expose your data or be a crime."],
+  "adv.items": ["Tem item de uso avançado: {x}. Leia o aviso de cada um antes de instalar.", "It has advanced-use items: {x}. Read each warning before installing."],
+  "adv.setup": ["Uso avançado no seu setup: {x}. Abra cada um e leia o aviso antes de instalar.", "Advanced use in your setup: {x}. Open each one and read the warning before installing."],
 } as const

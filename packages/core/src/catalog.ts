@@ -1,6 +1,6 @@
 // Catálogo: validação, campos padrão, índice e ajudantes de busca. Roda no navegador e no Node.
 import { norm } from './text.ts'
-import type { Ambiente, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType } from './types.ts'
+import type { AdvancedFields, Ambiente, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, Pack } from './types.ts'
 
 export const SUPPORTED_VERSION = 1
 export const INSTALL_TYPES: readonly InstallType[] = ['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir']
@@ -228,5 +228,41 @@ export function licenseInfo(l: string | null | undefined): { t: string; d: strin
   if (/GPL/.test(l || '')) return { t: l!, d: 'Livre, mas quem distribuir mudanças precisa abrir o código também.' }
   return { t: l && l !== 'NOASSERTION' ? l : 'Sem licença clara', d: 'Confira a licença no repositório antes de usar em algo comercial.' }
 }
+
+/** Uso avançado: o item ou o pack mostra o aviso de risco no site, no gerenciador e no terminal antes de instalar. */
+export const isAdvanced = (x: AdvancedFields | null | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
+
+/** Aviso de uso avançado no idioma pedido ("risco" ou "rede"). Sem o texto em inglês, usa o português. */
+export function advancedText(x: AdvancedFields | null | undefined, campo: 'risco' | 'rede', lang: 'pt' | 'en' = 'pt'): string {
+  if (!isAdvanced(x)) return ''
+  const en = lang === 'en' ? x!.en?.[campo] : ''
+  return String((typeof en === 'string' && en.trim()) || x![campo] || '').trim()
+}
+
+/** Itens de uso avançado de uma lista de ids, na ordem dela. */
+export const advancedItems = (ids: readonly string[], byId: Record<string, CatalogItem | undefined>): CatalogItem[] =>
+  ids.map((id) => byId[id]).filter((m): m is CatalogItem => !!m && isAdvanced(m))
+
+/** O pack pede o aviso: é de uso avançado ou tem algum item de uso avançado. */
+export const packHasAdvanced = (p: Pack, byId: Record<string, CatalogItem | undefined>): boolean => isAdvanced(p) || p.mods.some((id) => isAdvanced(byId[id]))
+
+/**
+ * Packs de uso avançado que valem para um item: os packs marcados que têm o item, quando ele não aparece em nenhum
+ * pack comum. Assim a Ghidra (só nos packs de engenharia reversa) leva o aviso do pack mesmo instalada sozinha,
+ * por um código SA- ou pelo "completar pack", e o Chrome DevTools (também num pack de jogos) não leva.
+ */
+export function advancedPacksOf(id: string, packs: readonly Pack[]): Pack[] {
+  const com = packs.filter((p) => p.mods.includes(id))
+  return com.length && com.every((p) => isAdvanced(p)) ? com : []
+}
+
+/** Os packs de uso avançado ligados a uma lista de itens, sem repetir, na ordem do catálogo. */
+export function advancedPacksFor(ids: readonly string[], packs: readonly Pack[]): Pack[] {
+  const ligados = new Set(ids.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
+  return packs.filter((p) => ligados.has(p.id))
+}
+
+/** Item de uso avançado, pela marca dele ou por só existir em packs de uso avançado. */
+export const isAdvancedItem = (m: CatalogItem | undefined, packs: readonly Pack[]): boolean => !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)
 
 export type { Catalog, CatalogIndex, CatalogItem, InstallSpec }

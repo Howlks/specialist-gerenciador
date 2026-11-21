@@ -3292,6 +3292,8 @@
    },
    "run": "Abra a pasta do jogo no Claude Code e descreva o mod.",
    "note": "A geração de imagens usa a fal.ai, que é paga por uso. Respeite os termos de cada jogo.",
+   "avancado": 1,
+   "risco": "Mexe nos arquivos dos jogos instalados. Nunca use em jogos online: o antitrapaça pode banir a sua conta para sempre. Faça backup do jogo antes e respeite os termos de cada jogo.",
    "en": {
     "sub": "Mods for almost any game",
     "what": "Point Claude at a game and it creates mods, with skills, tools and an image generation connector for textures and items.",
@@ -3301,7 +3303,8 @@
      "Detects the engine and mod loaders of games installed on your PC",
      "Generates textures, sprites, 3D models and sounds for the mod",
      "Launches the game, takes screenshots and records videos to show off the mod"
-    ]
+    ],
+    "risco": "Changes the files of installed games. Never use it on online games: anti-cheat systems can ban your account for good. Back up the game first and respect each game's terms."
    }
   },
   {
@@ -6112,6 +6115,9 @@
    },
    "run": "Com o x64dbg aberto, peça ao Claude Code: carregue o programa e pare no ponto de entrada.",
    "note": "Vem aberto para a rede; troque para 127.0.0.1. Rode programas desconhecidos só numa máquina virtual e só em software seu ou com permissão; respeite licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Dá ao Claude o controle de um depurador que lê e muda a memória de programas. Rode programas desconhecidos só numa máquina virtual, e só software seu ou com permissão.",
+   "rede": "Por padrão, o servidor do plugin escuta em toda a rede (0.0.0.0): outro computador da sua rede poderia controlar o depurador. Antes de usar, abra Plugins > x64dbg-MCP Server > Configure MCP Server..., troque o endereço para 127.0.0.1 e não compartilhe o token.",
    "en": {
     "sub": "Claude debugs programs in x64dbg",
     "what": "A plugin that lets Claude Code drive x64dbg: it sets breakpoints, steps through code, reads memory and registers and explains what the program does as it runs.",
@@ -6122,7 +6128,9 @@
      "Sets breakpoints and steps through the program",
      "Reads memory, registers and the call stack",
      "Disassembles functions and explains what the program does as it runs"
-    ]
+    ],
+    "risco": "Gives Claude control of a debugger that reads and changes program memory. Only run unknown programs in a virtual machine, and only software you own or may analyze.",
+    "rede": "By default, the plugin's server listens on the whole network (0.0.0.0): another computer on your network could control the debugger. Before using it, open Plugins > x64dbg-MCP Server > Configure MCP Server..., change the address to 127.0.0.1 and keep the token private."
    }
   },
   {
@@ -6357,6 +6365,8 @@
    },
    "run": "No Claude Code: /decompile caminho/do/app.apk, ou peça: extraia as APIs deste APK.",
    "note": "Precisa do Java 17 ou mais novo e do jadx no terminal; no Windows, os scripts ainda são experimentais. Use só em apps seus ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Documenta as APIs privadas de apps de outras empresas. Usar essas APIs fora do app costuma violar os termos de uso e pode bloquear a sua conta. Use só para estudar apps seus ou com permissão.",
    "en": {
     "sub": "Finds the APIs an Android app uses",
     "what": "A skill that decompiles APK, XAPK, JAR and AAR files with jadx, follows the path from screens to network calls and documents the app's API endpoints and authentication.",
@@ -6366,7 +6376,8 @@
      "Decompiles APK, XAPK, JAR and AAR files with jadx",
      "Follows the path from the app's screens to its network calls",
      "Documents the API endpoints and how authentication works"
-    ]
+    ],
+    "risco": "Documents the private APIs of other companies' apps. Calling those APIs outside the app usually breaks the terms of use and can get your account blocked. Only use it to study apps you own or may analyze."
    }
   },
   {
@@ -6402,6 +6413,8 @@
      "apktool"
     ]
    },
+   "avancado": 1,
+   "risco": "Abre e remonta apps Android. Alterar e espalhar o app de outra pessoa pode violar direito autoral e os termos do app, e um APK remontado de fonte desconhecida pode trazer vírus. Use só em apps seus ou com permissão, nunca para tirar anúncio, licença ou cobrança.",
    "en": {
     "sub": "Decodes and rebuilds Android app resources",
     "what": "Decodes an APK into near-original files, like the manifest, layouts and smali code, and rebuilds the app afterwards, to translate or adapt it.",
@@ -6412,7 +6425,8 @@
      "Unpacks an APK into near-original files, like the manifest and layouts",
      "Shows the app's code as smali so you can study and tweak it",
      "Rebuilds the app after your changes, to translate or adapt it"
-    ]
+    ],
+    "risco": "Decodes and rebuilds Android apps. Changing and sharing someone else's app can infringe copyright and the app's terms, and a rebuilt APK from an unknown source can carry malware. Only use it on apps you own or may modify, never to strip ads, licenses or payments."
    }
   },
   {
@@ -6445,6 +6459,8 @@
    },
    "run": "Na pasta SpecialistAgent/frida: uv run frida-ps -U lista os apps do celular ligado por USB.",
    "note": "No Android, precisa do frida-server num aparelho com root ou num emulador. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Injeta código em apps que estão rodando e pede celular com root ou emulador. Root tira proteções do aparelho, e usar em app de outra pessoa pode violar os termos de uso. Use só em apps seus ou com permissão, num aparelho de teste, nunca no seu celular do dia a dia.",
    "en": {
     "sub": "Watches an app while it runs",
     "what": "A dynamic instrumentation toolkit: it injects scripts into running apps on Android, iPhone, Windows, Mac or Linux to see the functions called and the data exchanged, without the source code.",
@@ -6454,7 +6470,8 @@
      "Injects scripts into running apps to watch what they do",
      "Shows the functions called and the data exchanged, without the source code",
      "Works with apps on Android, iPhone, Windows, Mac and Linux"
-    ]
+    ],
+    "risco": "Injects code into running apps and needs a rooted phone or an emulator. Rooting removes device protections, and using it on someone else's app can break its terms of use. Only use it on apps you own or may analyze, on a test device, never on your everyday phone."
    }
   },
   {
@@ -6487,6 +6504,8 @@
    },
    "run": "Na pasta SpecialistAgent/objection: uv run objection --help, e siga a wiki do projeto.",
    "note": "Precisa do Frida rodando no aparelho. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Testa como passar por cima das proteções de apps, como o certificate pinning, e pede o Frida num aparelho com root. Use só em apps seus ou com autorização por escrito, num aparelho de teste, nunca no seu celular do dia a dia.",
    "en": {
     "sub": "Security testing for mobile apps",
     "what": "A Frida-based kit to assess the security of running Android and iPhone apps: it explores the app's files and memory and tests protections like certificate pinning.",
@@ -6496,7 +6515,8 @@
      "Assesses the security of Android and iPhone apps while they run",
      "Explores the app's files and memory",
      "Tests app protections like certificate pinning"
-    ]
+    ],
+    "risco": "Tests how to bypass app protections such as certificate pinning, and needs Frida on a rooted device. Only use it on apps you own or have written permission to test, on a test device, never on your everyday phone."
    }
   },
   {
@@ -6578,6 +6598,8 @@
    },
    "run": "No terminal: mitmproxy2swagger -i captura.flow -o api.yaml -p https://api.exemplo.com. Tire o ignore: dos caminhos que quer e rode de novo, ou peça ao Claude Code para fazer isso.",
    "note": "O repositório não tem arquivo de licença; o pacote no PyPI declara MIT. Analise só tráfego seu ou com permissão, para segurança, estudo ou compatibilidade; respeite termos de uso e a lei.",
+   "avancado": 1,
+   "risco": "Trabalha com tráfego capturado, que pode ter senhas, tokens e dados pessoais. Capture só o seu próprio tráfego ou o de quem autorizou, e apague as capturas depois. O repositório não tem arquivo de licença.",
    "en": {
     "sub": "Turns captured traffic into API docs",
     "what": "Reads a mitmproxy capture or a browser HAR file and generates OpenAPI docs for the API the app uses, so you can integrate with a service that has no documentation.",
@@ -6587,7 +6609,8 @@
      "Reads mitmproxy captures or HAR files exported from the browser",
      "Generates OpenAPI docs for the API the app uses",
      "Lets you choose which endpoints go into the docs"
-    ]
+    ],
+    "risco": "Works with captured traffic, which can contain passwords, tokens and personal data. Only capture your own traffic or traffic you were authorized to capture, and delete the captures afterwards. The repository has no license file."
    }
   },
   {
@@ -6626,6 +6649,8 @@
    },
    "run": "Peça ao Claude Code: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
    "note": "Usa o Claude ou outro modelo que você configurar, e gasta o seu uso. Não roda em Mac com Intel nem em Windows de 32 bits. Use só em sites que você tem permissão para analisar, revise o código gerado antes de rodar e respeite termos de uso e a lei.",
+   "avancado": 1,
+   "risco": "Gera cliente para APIs não documentadas de qualquer site. Coletar dados ou usar a API de um site sem permissão pode violar os termos de uso, a LGPD e a lei. Use só em sites seus ou com permissão, e revise o código gerado antes de rodar.",
    "en": {
     "sub": "Builds an API client from a website",
     "what": "You browse the site, or let an agent do it, and it records the traffic and writes an API client in Python, TypeScript and other languages, using the endpoints the site calls.",
@@ -6635,7 +6660,8 @@
      "Records traffic while you or an agent browse the site",
      "Writes an API client in Python, TypeScript and other languages",
      "Works as a Claude Code skill or as a terminal command"
-    ]
+    ],
+    "risco": "Builds clients for any website's undocumented APIs. Scraping data or using a site's API without permission can break its terms of use, data protection law and other laws. Only use it on sites you own or may analyze, and review the generated code before running it."
    }
   },
   {
@@ -6812,6 +6838,8 @@
    },
    "run": "Com o Docker Desktop aberto, rode uma vez docker run -d --name remnux remnux/remnux-distro:noble (depois, só docker start remnux). Peça ao Claude Code para analisar o arquivo dentro do REMnux.",
    "note": "Analise só amostras que você tem permissão para estudar, sempre dentro do contêiner e nunca no seu sistema, para pesquisa de segurança ou estudo. A imagem do REMnux é grande. Respeite licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Análise de malware: um arquivo malicioso pode infectar o seu computador e a sua rede se escapar do contêiner. Use só amostras que você tem permissão para estudar, sempre dentro do contêiner do REMnux, de preferência numa máquina virtual sem acesso aos seus arquivos.",
    "en": {
     "sub": "A malware analysis lab in a container",
     "what": "REMnux's official connector: Claude Code uses dozens of malware analysis tools inside an isolated Docker container, suggests the right tool for each file and drafts the report.",
@@ -6821,7 +6849,8 @@
      "Uses dozens of malware analysis tools in an isolated container",
      "Suggests the right tool for each file type",
      "Drafts a report with the findings"
-    ]
+    ],
+    "risco": "Malware analysis: a malicious file can infect your computer and your network if it escapes the container. Only use samples you are allowed to study, always inside the REMnux container, ideally in a virtual machine with no access to your files."
    }
   },
   {
@@ -6857,6 +6886,8 @@
    },
    "run": "No Claude Code: /solve-challenge e a descrição ou o link do desafio.",
    "note": "Use só em desafios de CTF, laboratórios de treino ou sistemas com autorização, para estudo e segurança. Respeite as regras do evento, licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Ensina o Claude a atacar sistemas para resolver desafios. Usar contra site, app ou rede de outra pessoa sem autorização por escrito é crime no Brasil e em muitos países. Use só em CTFs, laboratórios de treino ou sistemas seus.",
    "en": {
     "sub": "Skills for solving CTF challenges",
     "what": "Teaches Claude to solve CTF challenges in reverse engineering, cryptography, forensics, web and other categories, with an orchestrator and a write-up generator.",
@@ -6866,7 +6897,8 @@
      "Teaches Claude to solve CTF challenges across many categories",
      "Covers reverse engineering, cryptography, forensics and web",
      "Writes a report explaining how the challenge was solved"
-    ]
+    ],
+    "risco": "Teaches Claude to attack systems to solve challenges. Using it against someone else's site, app or network without written permission is a crime in Brazil and many other countries. Only use it on CTFs, training labs or your own systems."
    }
   }
  ],
@@ -7331,10 +7363,13 @@
     "detect-it-easy",
     "imhex"
    ],
+   "avancado": 1,
+   "risco": "Engenharia reversa de programas. Abra só programas seus, de código aberto ou com permissão, e nunca para quebrar licença ou proteção contra cópia. Rode arquivos desconhecidos só numa máquina virtual.",
    "en": {
     "name": "Inside desktop programs",
     "goal": "Understand what a Windows, Mac or Linux program, binary or executable does: Claude reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.",
-    "pitch": "Want to understand how a program works inside? This pack has Claude read its code alongside you."
+    "pitch": "Want to understand how a program works inside? This pack has Claude read its code alongside you.",
+    "risco": "Reverse engineering of programs. Only open programs you own, open source programs or programs you may analyze, and never to crack licenses or copy protection. Only run unknown files in a virtual machine."
    }
   },
   {
@@ -7350,10 +7385,13 @@
     "apktool",
     "frida"
    ],
+   "avancado": 1,
+   "risco": "Engenharia reversa de apps Android. Use só em apps seus ou com permissão, num aparelho de teste. Nunca para piratear, tirar anúncio ou usar a API de outra empresa sem autorização.",
    "en": {
     "name": "Inside Android apps",
     "goal": "Open an APK, read the code with Claude, find the APIs the app uses and watch the app running on a phone or emulator.",
-    "pitch": "Want to understand how an Android app works and who it talks to? This pack opens the APK and Claude explains the code."
+    "pitch": "Want to understand how an Android app works and who it talks to? This pack opens the APK and Claude explains the code.",
+    "risco": "Reverse engineering of Android apps. Only use it on apps you own or may analyze, on a test device. Never to pirate, strip ads or use another company's API without permission."
    }
   },
   {
@@ -7370,10 +7408,13 @@
     "burp-mcp",
     "chrome-devtools"
    ],
+   "avancado": 1,
+   "risco": "Captura de tráfego e teste de segurança. Teste só o seu próprio site ou um com autorização por escrito: invadir sistema de outra pessoa é crime. As capturas podem ter senhas e dados pessoais.",
    "en": {
     "name": "Inside websites and APIs",
     "goal": "See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and Claude.",
-    "pitch": "Want to find the API a website or app uses, even without docs? This pack captures the traffic and Claude writes the API."
+    "pitch": "Want to find the API a website or app uses, even without docs? This pack captures the traffic and Claude writes the API.",
+    "risco": "Traffic capture and security testing. Only test your own site or one you have written permission to test: breaking into someone else's system is a crime. Captures can contain passwords and personal data."
    }
   },
   {
@@ -7389,10 +7430,13 @@
     "ghidra-mcp",
     "radare2-mcp"
    ],
+   "avancado": 1,
+   "risco": "Abre o firmware de aparelhos. Gravar um firmware alterado pode estragar o aparelho para sempre e acabar com a garantia. Use só em aparelhos seus e não espalhe firmware de outras empresas.",
    "en": {
     "name": "Inside firmware and devices",
     "goal": "Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let Claude analyze the code in Ghidra and radare2.",
-    "pitch": "Want to see what runs inside your router or board? This pack opens the firmware and Claude explains the code."
+    "pitch": "Want to see what runs inside your router or board? This pack opens the firmware and Claude explains the code.",
+    "risco": "Opens device firmware. Flashing modified firmware can brick the device for good and void the warranty. Only use it on devices you own and don't share other companies' firmware."
    }
   },
   {
@@ -7408,10 +7452,13 @@
     "ghidra-mcp",
     "radare2-mcp"
    ],
+   "avancado": 1,
+   "risco": "Treino de ataque e análise de malware. Use só em CTFs, laboratórios e amostras que você pode estudar, sempre isolado numa máquina virtual ou no contêiner do REMnux.",
    "en": {
     "name": "CTF and malware analysis",
     "goal": "Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with Claude as your partner.",
-    "pitch": "Want to learn security hands-on? This pack makes Claude your CTF and malware-lab partner."
+    "pitch": "Want to learn security hands-on? This pack makes Claude your CTF and malware-lab partner.",
+    "risco": "Attack practice and malware analysis. Only use it on CTFs, labs and samples you are allowed to study, always isolated in a virtual machine or in the REMnux container."
    }
   }
  ]

@@ -8,7 +8,7 @@
  "responsavel": {
   "nome": "Herbert Vicente Cotta Julio",
   "cnpj": "",
-  "email": "hvcotta@gmail.com"
+  "email": "hello@howlks.com"
  },
  "curadoria": {
   "limiteEstrelas": 500
@@ -22,6 +22,9 @@
   },
   "outros": []
  },
+ "pro": {
+  "ligado": false
+ },
  "afiliados": {
   "aviso": "Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.",
   "nuvem": {
@@ -34,17 +37,14 @@
    "url": ""
   }
  },
- "patrocinios": [],
- "anuncieEmail": "",
- "pro": {
-  "nome": "Specialist Agent Pro",
-  "instalar": "npx specialist-agent",
-  "proUrl": "",
-  "proPreco": "",
-  "sponsorsRepo": "HerbertJulio/specialist-agent-pro"
- },
  "comunidade": {
-  "repositorio": ""
+  "repositorio": "",
+  "giscus": {
+   "repo": "",
+   "repoId": "",
+   "categoria": "",
+   "categoriaId": ""
+  }
  },
  "analytics": "",
  "analyticsToken": "",

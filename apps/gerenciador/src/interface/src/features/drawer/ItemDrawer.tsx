@@ -1,5 +1,6 @@
 import { Kind, Stars, Tag } from '../../components/Badges'
 import { Drawer } from '../../components/Drawer'
+import { isAdvancedItem } from '../../lib/catalog'
 import { installedIds, nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { CatalogDetails } from './CatalogDetails'
@@ -13,6 +14,7 @@ export function ItemDrawer() {
   const target = useUi((s) => s.drawer)
   const entries = useUi((s) => s.scan.entries)
   const byId = useUi((s) => s.byId)
+  const catalog = useUi((s) => s.catalog)
   if (!target) return null
   const e = 'key' in target ? entries.find((x) => x.key === target.key) || null : null
   const m = byId['id' in target ? target.id : e?.itemId || ''] || null
@@ -31,6 +33,7 @@ export function ItemDrawer() {
         <>
           <Kind kind={kind} label={kind === 'folder' ? t('k.folder') : lab('tipos', kind)} />
           {m?.official ? <Tag tone="official">{t('official')}</Tag> : null}
+          {isAdvancedItem(m, catalog.pacotes) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
           {e?.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {m && <Stars count={m.gh?.estrelas || 0} text={fmtNum(m.gh?.estrelas)} />}
         </>

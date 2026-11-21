@@ -4,13 +4,14 @@
   "description": "O gerenciador do Specialist Agent: o agente local (Node, em 127.0.0.1) e a janela em React que ele serve.",
   "author": {
     "name": "Herbert Vicente Cotta Julio",
-    "email": "hvcotta@gmail.com"
+    "email": "hello@howlks.com",
+    "url": "https://howlks.com"
   },
   "license": "MIT",
   "homepage": "https://specialistagent.com.br",
   "repository": {
     "type": "git",
-    "url": "https://github.com/HerbertJulio/specialist-agent.git"
+    "url": "git+https://github.com/Howlks/specialist-agent.git"
   },
   "private": true,
   "type": "module",

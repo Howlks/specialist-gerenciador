@@ -20,12 +20,12 @@
   "engines": {
     "node": ">=20"
   },
-  "author": "Herbert Vicente Cotta Julio <hvcotta@gmail.com>",
-  "license": "MIT",
+  "author": "Herbert Vicente Cotta Julio <hello@howlks.com> (https://howlks.com)",
+  "license": "MIT AND CC-BY-4.0 AND OFL-1.1",
   "homepage": "https://specialistagent.com.br",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HerbertJulio/specialist-agent.git",
+    "url": "git+https://github.com/Howlks/specialist-agent.git",
     "directory": "packages/cli"
   },
   "keywords": [

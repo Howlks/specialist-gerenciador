@@ -44,7 +44,7 @@ export function createDemoApi(): SaApi {
   }
 
   return {
-    boot: async () => ({ version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('limpo') ? { ...demoFeed(autoLang), patrocinios: [], afiliados: {}, pro: {} } : demoFeed(autoLang), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }),
+    boot: async () => ({ version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('limpo') ? { ...demoFeed(autoLang), afiliados: {} } : demoFeed(autoLang), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }),
     scan: async () => state(),
     check: async () => {
       for (let k = 1; k <= entries.length; k += 3) {

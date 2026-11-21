@@ -1,6 +1,6 @@
 // Política de privacidade. A seção dos cursos só entra com a área do aluno ou vídeo de aula;
 // a da conta Google, só com o login configurado (no site ou no app).
-import { alunoLigado, contaLigada, contato, esc, idioma, loginDe, renumerar, responsavel, temVideo, type ContextoLegal, type PaginaGerada } from './comum'
+import { alunoLigado, comentariosLigados, contaLigada, contato, esc, idioma, loginDe, renumerar, responsavel, temVideo, type ContextoLegal, type PaginaGerada } from './comum'
 import { appPrivacidade } from './app'
 
 const contaGoogle = {
@@ -21,6 +21,26 @@ const contaGoogle = {
 <li>The <code>specialist-agent.json</code> file lives in your Drive, in your account. It stores your My setup choices, the computers where you use the app (name, system, a PC summary and what is installed), the skills prepared for Claude.ai and your language. None of it goes through our servers: the website and the app talk straight to Google.</li>
 <li>On the website, access lasts about an hour and is stored only in your browser. When you sign out, access is revoked at Google.</li>
 <li>To delete everything, use "Delete my data from Drive" in the account menu, or open drive.google.com &gt; Settings &gt; Manage apps, pick Specialist Agent and delete the hidden data. To remove the permission, go to <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+</ul>`,
+}
+
+// Comentários nos pacotes (giscus): só com o giscus configurado. O quadro vem do giscus.app e só carrega no clique.
+const comentarios = {
+  pt: `
+<h2>0. Comentários</h2>
+<ul>
+<li>A página de cada pacote pode mostrar comentários. Eles são guardados nas Discussions do GitHub, no repositório do projeto, e são públicos.</li>
+<li>O quadro de comentários vem do giscus (giscus.app) e só é carregado quando você clica em "Ver comentários". Antes disso, a página não chama esse serviço.</li>
+<li>Para comentar ou reagir, você entra com a sua conta do GitHub e autoriza o app giscus. O que você escreve segue a política de privacidade do GitHub. Também dá para comentar direto no GitHub, sem autorizar o giscus.</li>
+<li>Para apagar um comentário, apague-o no GitHub ou peça pelo contato acima.</li>
+</ul>`,
+  en: `
+<h2>0. Comments</h2>
+<ul>
+<li>Each package page may show comments. They are stored in GitHub Discussions, in the project's repository, and are public.</li>
+<li>The comment box comes from giscus (giscus.app) and only loads when you click "Show comments". Until then, the page doesn't call that service.</li>
+<li>To comment or react, you sign in with your GitHub account and authorize the giscus app. What you write follows GitHub's privacy policy. You can also comment directly on GitHub, without authorizing giscus.</li>
+<li>To delete a comment, delete it on GitHub or ask through the contact above.</li>
 </ul>`,
 }
 
@@ -71,7 +91,7 @@ export function paginaPrivacidade(ctx: ContextoLegal): PaginaGerada {
   const lang = idioma(ctx);
   const n = esc(cfg.marca.nome);
   const aluno = alunoLigado(cfg);
-  const cursos = cursosPrivacidade(lang, { aluno, video: temVideo(ctx), login: loginDe(cfg) }) + (contaLigada(cfg) ? contaGoogle[lang] : "");
+  const cursos = cursosPrivacidade(lang, { aluno, video: temVideo(ctx), login: loginDe(cfg) }) + (contaLigada(cfg) ? contaGoogle[lang] : "") + (comentariosLigados(cfg) ? comentarios[lang] : "");
   if (lang === "en") {
     const analytics = cfg.analytics
       ? `<p>We use cookie-free visit statistics (${esc(cfg.analytics)}) to know how many people use the website and which pages are opened most. These numbers don't identify you.</p>`

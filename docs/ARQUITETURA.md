@@ -52,7 +52,7 @@ specialist-agent/
 
 - TypeScript estrito em todo lugar (`tsconfig.base.json`), imports com extensão `.ts` e só sintaxe que o Node consegue rodar direto (sem `enum`, sem `namespace`).
 - Componentes React pequenos, organizados por funcionalidade, com CSS Modules e os tokens da marca.
-- Tudo em português e inglês. Funcionalidade sem configuração fica escondida; nada de "em breve".
+- Tudo em português e inglês. Funcionalidade sem configuração fica escondida; nada de "em breve". A exceção é a página Apoie (`/apoie`): Pix e GitHub Sponsors ainda não ligados aparecem como "em breve", sem link, e o Pro e os cursos só aparecem ali, como "em breve".
 - Testes com Vitest (`npm test` na raiz roda tudo). `npm run typecheck` confere os tipos de todos os pacotes.
 - Commits no padrão `tipo(escopo): mensagem`, em português.
 

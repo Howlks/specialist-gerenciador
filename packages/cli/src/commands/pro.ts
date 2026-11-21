@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { commandExists } from '@specialist-agent/core/node/prereqs'
 import type { Flags } from '../args.ts'
-import { buyUrl, copyPackFiles, listPacks, planPackCopy, proRepo, PRO_DIR, SPONSORS_URL, syncProRepo, type CopyFile, type Decision, type ProPack } from '../pro/repo.ts'
+import { APOIE_URL, buyUrl, copyPackFiles, listPacks, planPackCopy, proRepo, PRO_DIR, syncProRepo, type CopyFile, type Decision, type ProPack } from '../pro/repo.ts'
 import { BRAND, CLI, ask, c, fail, isInteractive, isYes, norm, say, tilde, wrap } from '../ui.ts'
 
 type Env = Record<string, string | undefined>
@@ -12,15 +12,14 @@ type Env = Record<string, string | undefined>
 function printProInfo(env: Env) {
   const buy = buyUrl(env)
   say()
-  say('  ' + c.bold(`${BRAND} Pro`))
-  say(wrap('Pacotes premium escritos pelo autor e pensados para o Brasil: Pix e Asaas, nota fiscal, LGPD, CPF e CNPJ, entre outros. Também dá acesso antecipado às novidades.', 2))
+  say('  ' + c.bold(`${BRAND} Pro`) + c.dim(' · ainda não disponível'))
+  say(wrap(`O ${BRAND} Pro, com pacotes feitos pela casa, ainda não abriu. Tudo o que o ${BRAND} faz hoje continua grátis.`, 2))
   say()
-  say('  ' + c.bold('Como ter acesso'))
-  say(wrap('Quem apoia o autor no GitHub Sponsors recebe acesso automático ao repositório privado com os pacotes. O convite chega no e-mail da sua conta do GitHub.', 4))
-  say(`    Apoiar   ${SPONSORS_URL}`)
-  if (buy) say(`    Comprar  ${buy}`)
+  say('  ' + c.bold('Para apoiar o projeto'))
+  say(`    ${APOIE_URL}`)
+  if (buy) say(`    Pro  ${buy}`)
   say()
-  say('  ' + c.bold('Depois de liberado'))
+  say('  ' + c.bold('Quem já tem acesso ao repositório do Pro'))
   say(`    ${CLI} pro instalar          ${c.dim('baixa o Pro e instala no projeto aberto')}`)
   say(`    ${CLI} pro instalar <nome>   ${c.dim('instala um pacote direto')}`)
   say()
@@ -29,11 +28,12 @@ function printProInfo(env: Env) {
 function explainAccess(env: Env, error?: string) {
   const buy = buyUrl(env)
   fail(`  Não consegui baixar o ${BRAND} Pro.`)
-  say(wrap('O repositório é privado: só quem apoia o autor tem acesso. Para liberar:', 2))
-  say(wrap(`1. Apoie em ${SPONSORS_URL}. O convite chega no e-mail da sua conta do GitHub; aceite o convite.`, 4))
+  say(wrap(`O ${BRAND} Pro ainda não abriu, e o repositório dele é privado. Se você já recebeu acesso:`, 2))
+  say(wrap('1. Aceite o convite que chegou no e-mail da sua conta do GitHub.', 4))
   say(wrap('2. Entre no GitHub neste computador. O jeito mais fácil é instalar o GitHub CLI e rodar gh auth login e depois gh auth setup-git.', 4))
   say(wrap(`3. Rode de novo: ${CLI} pro instalar`, 4))
-  if (buy) say(`  Comprar acesso: ${buy}`)
+  say(`  Para apoiar o projeto: ${APOIE_URL}`)
+  if (buy) say(`  Pro: ${buy}`)
   const last = String(error || '').trim().split(/\r?\n/).filter(Boolean).pop()
   if (last) say(c.dim(`  Mensagem do git: ${last}`))
 }

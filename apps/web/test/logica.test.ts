@@ -42,10 +42,10 @@ describe('Pix', () => {
     expect(crc16('00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***6304')).toBe('1D3D')
   })
   it('copia e cola bem formado, sem acento e com o CRC certo', () => {
-    const pix = pixPayload({ chave: 'teste@exemplo.com', nome: 'Herbert Júlio', cidade: 'Guapimirim' })
+    const pix = pixPayload({ chave: 'teste@exemplo.com', nome: 'Fulana Júlia', cidade: 'Sao Paulo' })
     expect(pix.startsWith('000201')).toBe(true)
     expect(pix).toContain('br.gov.bcb.pix')
-    expect(pix).toContain('HERBERT JULIO')
+    expect(pix).toContain('FULANA JULIA')
     expect(pix).toMatch(/6304[0-9A-F]{4}$/)
     expect(crc16(pix.slice(0, -4))).toBe(pix.slice(-4))
   })

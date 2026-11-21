@@ -54,4 +54,6 @@ Node.js 20 ou mais novo (o comando do site instala um, se faltar). Os programas 
 
 **English.** AI package manager for Claude Code and local AI. `npx specialist-agent abrir` (or `open`) installs a small local agent in your user folder, with no admin rights, and opens the manager in your browser. The agent only listens on `127.0.0.1`, requires a secret created at install time and only installs catalog items after you confirm. `npx specialist-agent ajuda` lists the terminal commands (English aliases work too: `catalog`, `install`, `doctor`, `agent`, `help`).
 
-Licença MIT. Cada projeto do catálogo tem a própria licença; confira no repositório original.
+Código com licença MIT. O catálogo que vem junto (`dist/catalog.json`) usa a CC BY 4.0, e as fontes da janela usam a SIL Open Font License 1.1: os textos estão em `dist/licencas/`. O nome e os logos do Specialist Agent não são licenciados. Cada projeto do catálogo tem a própria licença; confira no repositório original.
+
+Code: MIT. Bundled catalog: CC BY 4.0. Fonts: SIL OFL 1.1 (see `dist/licencas/`). The name and logos are not licensed.

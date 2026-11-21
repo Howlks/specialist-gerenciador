@@ -202,8 +202,11 @@ describe('pacote do agente', () => {
     expect(caminhoSeguro('package/../../x')).toBeNull()
   })
 
-  test('só baixa das Releases deste repositório', () => {
+  test('só baixa das Releases deste repositório, com o dono novo ou o antigo (transição)', () => {
     expect(urlDoPacote('https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz')).toBe(true)
+    expect(urlDoPacote('https://github.com/Howlks/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz')).toBe(true)
+    expect(urlDoPacote('https://github.com/Howlks/outro/releases/download/v3.3.0/a.tgz')).toBe(false)
+    expect(urlDoPacote('https://github.com/Howlks-falso/specialist-agent/releases/download/v3.3.0/a.tgz')).toBe(false)
     expect(urlDoPacote('http://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/a.tgz')).toBe(false)
     expect(urlDoPacote('https://github.com/outra/coisa/releases/download/v1/a.tgz')).toBe(false)
     expect(urlDoPacote('https://evil.example/HerbertJulio/specialist-agent/releases/download/v1/a.tgz')).toBe(false)

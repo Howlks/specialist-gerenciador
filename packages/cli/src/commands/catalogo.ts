@@ -1,7 +1,7 @@
 // specialist-agent catalogo [busca] [opções] e catalogo <id>
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { byStars, indexCatalog, isNew, kindLabel, licenseInfo, matchesSearch, resolveChoice, whereLong, whereShort } from '@specialist-agent/core/catalog'
+import { advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, isNew, kindLabel, licenseInfo, matchesSearch, resolveChoice, whereLong, whereShort } from '@specialist-agent/core/catalog'
 import { currentOS, OS_NAMES, parseOS, torchFor, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists } from '@specialist-agent/core/node/prereqs'
@@ -88,10 +88,17 @@ function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: O
   const r = m.req
   const tags = [kindLabel(m, cat), m.official && 'Oficial', m.house && 'Da casa', isNew(m, cat) && 'Projeto novo'].filter(Boolean)
   say()
-  say(`  ${c.bold(m.name)}  ${tags.map((t) => c.cyan(`[${t}]`)).join(' ')}`)
+  say(`  ${c.bold(m.name)}  ${tags.map((t) => c.cyan(`[${t}]`)).join(' ')}${isAdvancedItem(m, cat.pacotes) ? ' ' + c.red('[Uso avançado]') : ''}`)
   say('  ' + c.dim('github.com/' + m.repo))
   if (m.sub) say('  ' + m.sub)
   say(wrap(m.what, 2))
+  if (isAdvanced(m)) {
+    say()
+    say(c.yellow(wrap('Uso avançado: ' + advancedText(m, 'risco'), 2)))
+    const rede = advancedText(m, 'rede')
+    if (rede) say(c.yellow(wrap('Rede: ' + rede, 2)))
+  }
+  for (const p of advancedPacksOf(m.id, cat.pacotes)) say(c.yellow(wrap(`Uso avançado (pack ${p.name}): ${advancedText(p, 'risco')}`, 2)))
   say()
   field('Onde funciona', whereLong(m.env, cat))
   field('Categorias', m.cats.map((k) => cat.categorias[k] || k).join(', '))

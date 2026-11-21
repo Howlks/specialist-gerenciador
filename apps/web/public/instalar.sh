@@ -7,7 +7,7 @@
 #   - o Node.js oficial do nodejs.org, só se o computador não tiver um Node 20 ou mais novo;
 #   - o agente, baixado das Releases do GitHub e conferido pelo sha256 que o site publica;
 #   - o app "Specialist Agent" (Aplicativos no Mac, menu de aplicativos no Linux) e o início automático.
-# O código é aberto: https://github.com/HerbertJulio/specialist-agent
+# O código é aberto: https://github.com/Howlks/specialist-agent
 # Para desinstalar: specialist-agent agente remover
 set -eu
 
@@ -87,7 +87,7 @@ else
     const a = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).app || {}
     const g = a.agente || {}
     const ok = /^\d+\.\d+\.\d+$/.test(a.versao || "") &&
-      /^https:\/\/github\.com\/HerbertJulio\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(g.url || "") &&
+      /^https:\/\/github\.com\/(?:Howlks|HerbertJulio)\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(g.url || "") &&
       /^[0-9a-f]{64}$/.test(g.sha256 || "")
     if (!ok) process.exit(1)
     console.log(g.url + " " + g.sha256)

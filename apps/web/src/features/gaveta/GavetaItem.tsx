@@ -9,6 +9,7 @@ import { BotaoFechar } from '@/components/BotaoFechar'
 import { Gaveta } from '@/components/Gaveta'
 import { useTemApp } from '../app/useTemApp'
 import { LinksApp } from '../app/LinksApp'
+import { AvisoAvancado } from '../avancado/AvisoAvancado'
 import { Cabos } from '../catalogo/Cabos'
 import { TagsItem } from '../catalogo/CartaoItem'
 import { MarcasItem } from '../instalados/MarcasItem'
@@ -19,6 +20,7 @@ import { SecaoSeguranca } from '../seguranca/SecaoSeguranca'
 import { SeloSeguranca } from '../seguranca/SeloSeguranca'
 import { useAcoesSetup } from '../setup/useSetup'
 import { Afiliados } from './Afiliados'
+import { Comentarios } from './Comentarios'
 import { Confianca } from './Confianca'
 import { FichaItem } from './FichaItem'
 import { JaTenho } from './JaTenho'
@@ -57,6 +59,7 @@ function Conteudo({ item, fechar }: { item: Item; fechar: () => void }) {
           {poderes.map((x) => <li key={x}>{x}</li>)}
         </ul>
       )}
+      <AvisoAvancado item={item} />
       <Cabos env={item.env} />
       <MarcasItem id={item.id} />
       <div className={s.caixa} style={{ '--vc': COR_VEREDITO[v.k] } as CSSProperties}>
@@ -83,6 +86,7 @@ function Conteudo({ item, fechar }: { item: Item; fechar: () => void }) {
       <Confianca item={item} />
       <FichaItem item={item} />
       <ScriptItem item={item} />
+      <Comentarios item={item} />
     </>
   )
 }

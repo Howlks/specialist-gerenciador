@@ -88,11 +88,32 @@ describe('arquivos públicos', () => {
   })
   it('sitemap com as páginas nos dois idiomas, robots e CNAME', () => {
     const sm = sitemapXml(config.marca.url, '2026-11-01')
-    for (const u of ['/terms', '/privacy', '/transparency', '/termos', '/?lang=en', '/seguranca', '/security', '/explorar']) expect(sm).toContain(`<loc>${config.marca.url}${u}</loc>`)
+    for (const u of ['/terms', '/privacy', '/transparency', '/termos', '/?lang=en', '/seguranca', '/security', '/explorar', '/apoie']) expect(sm).toContain(`<loc>${config.marca.url}${u}</loc>`)
     expect(sm).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
     expect(sm).toContain(`hreflang="en" href="${config.marca.url}/security"`)
     expect(robotsTxt(config.marca.url)).toContain(`Sitemap: ${config.marca.url}/sitemap.xml`)
     expect(cname(config.marca.url)).toBe('specialistagent.com.br\n')
     expect(cname('https://fulano.github.io/x')).toBe('')
+  })
+})
+
+describe('sem anúncios e com comentários só quando ligados', () => {
+  it('transparência e termos falam de doação e afiliado, sem patrocínio pago nem Pro à venda', () => {
+    for (const lang of ['pt', 'en'] as const) {
+      const pg = paginaTransparencia(ctx(lang)).corpo + paginaTermos(ctx(lang)).corpo
+      expect(pg).toMatch(/Pix/)
+      expect(pg).toMatch(/afiliado|affiliate/)
+      expect(pg).not.toMatch(/Patrocinado|Sponsored|Anuncie|advertise|Versão Pro|Pro version/)
+    }
+    expect(paginaTransparencia(ctx('pt')).corpo).toContain('href="/apoie"')
+  })
+  it('privacidade só ganha a seção dos comentários com o giscus configurado', () => {
+    expect(paginaPrivacidade(ctx('pt')).corpo).not.toContain('giscus')
+    const giscus = { repo: 'Howlks/specialist-agent', repoId: 'R_x1', categoria: 'Pacotes', categoriaId: 'DIC_x1' }
+    for (const lang of ['pt', 'en'] as const) {
+      const pg = paginaPrivacidade(ctx(lang, { comunidade: { repositorio: '', giscus } })).corpo
+      expect(pg).toContain('giscus.app')
+      expect(seguidos(numeros(pg))).toBe(true)
+    }
   })
 })

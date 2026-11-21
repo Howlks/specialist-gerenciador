@@ -135,9 +135,9 @@ export function buildMatchIndex(cat: Catalog): MatchIndex {
 /** Só devolve quando a resposta é única: melhor não reconhecer do que reconhecer errado. */
 export const one = (set: Set<string> | undefined): string | null => (set && set.size === 1 ? [...set][0]! : null)
 
-const EMPTY_FEED: Feed = { versao: 1, patrocinios: [], afiliados: {}, pro: {}, apoio: {}, app: {} }
+const EMPTY_FEED: Feed = { versao: 1, afiliados: {}, apoio: {}, app: {} }
 
-/** Feed de patrocínios: o baixado antes ou o que veio com o app, o mais novo. */
+/** Feed do site (versão do agente, afiliados e apoio): o baixado antes ou o que veio com o app, o mais novo. */
 export function loadFeed(ctx: Pick<Ctx, 'feedCache'>, bundled: Feed | null = typeof __SA_FEED__ === 'undefined' ? null : __SA_FEED__): Feed {
   const cached = readJson<Feed | null>(ctx.feedCache, null)
   if (cached && bundled) return Date.parse(cached.geradoEm || '') >= Date.parse(bundled.geradoEm || '') ? cached : bundled

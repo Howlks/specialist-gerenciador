@@ -24,7 +24,7 @@ function general(version: string) {
   row('combos [id]', 'Combos prontos de projetos', 'packs')
   row('instalar <alvos>', 'Instala projetos, combos ou um código SA-', 'install')
   row('pc', 'Mostra o que roda bem no seu computador', 'doctor')
-  row('pro', `${BRAND} Pro, pacotes premium para o Brasil`)
+  row('pro', `${BRAND} Pro (ainda não disponível) e como apoiar o projeto`)
   row('mcp', 'Conector para o Claude buscar no catálogo e pedir instalações', 'conector')
   row('ajuda [comando]', 'Mostra esta ajuda', 'help')
   row('versao', 'Mostra a versão', '--version')
@@ -103,6 +103,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say('  ' + c.bold('Opções'))
     row('--simular', 'só mostra o plano, não instala nada', '--dry-run')
     row('--sim', 'instala sem perguntar', '--yes, -y')
+    row('--avancado', 'junto do --sim, confirma que leu os avisos de uso avançado', '--advanced')
     row('--gpu --vram --ram', 'informa a placa e a memória, se a detecção errar')
     row('--atualizar', 'baixa o catálogo mais novo antes', '--update')
     row('--sistema <nome>', 'com --simular, mostra o plano para win, mac ou linux', '--os')
@@ -120,7 +121,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
   },
   pro() {
     say(`  ${c.bold(`${CLI} pro [instalar] [nome...]`)}`)
-    say(`  Explica o ${BRAND} Pro e instala os pacotes premium no projeto aberto.`)
+    say(`  Diz como apoiar o projeto. O ${BRAND} Pro ainda não abriu; quem já tem acesso instala os pacotes no projeto aberto.`)
     say()
     say('  ' + c.bold('Exemplos'))
     say(`    ${CLI} pro`)

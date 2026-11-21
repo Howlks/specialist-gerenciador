@@ -41,6 +41,9 @@ export interface TextosEn {
   poderes?: string[]
   goal?: string
   pitch?: string
+  /** Uso avançado: o aviso de risco e o da rede. */
+  risco?: string
+  rede?: string
 }
 
 export interface Github {
@@ -101,6 +104,10 @@ export interface Item {
   note?: string
   video?: string
   en?: TextosEn
+  /** Uso avançado: mostra o aviso "risco" (e "rede", quando o item abre uma porta na rede) antes de instalar. */
+  avancado?: number | boolean
+  risco?: string
+  rede?: string
   deps: string[]
   models?: number
   os: Record<SistemaOperacional, number>
@@ -116,6 +123,9 @@ export interface Pack {
   pitch?: string
   house?: number | boolean
   mods: string[]
+  /** Pack de uso avançado: mostra o aviso "risco" antes de instalar. */
+  avancado?: number | boolean
+  risco?: string
   en?: TextosEn
 }
 

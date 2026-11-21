@@ -4,11 +4,15 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, normalize, sep } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 
-/** Endereço aceito para baixar o agente: só as Releases deste repositório, por https. */
+/**
+ * Endereço aceito para baixar o agente: só as Releases deste repositório, por https.
+ * O repositório mudou de HerbertJulio para Howlks em 07/11/2026 e o GitHub redireciona o endereço antigo.
+ * Os dois donos valem para a transição (veja "Mudança de dono" em docs/PUBLICAR.md).
+ */
 export function urlDoPacote(url: unknown): url is string {
   try {
     const u = new URL(String(url))
-    return u.protocol === 'https:' && u.hostname === 'github.com' && /^\/HerbertJulio\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(u.pathname)
+    return u.protocol === 'https:' && u.hostname === 'github.com' && /^\/(?:Howlks|HerbertJulio)\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(u.pathname)
   } catch {
     return false
   }

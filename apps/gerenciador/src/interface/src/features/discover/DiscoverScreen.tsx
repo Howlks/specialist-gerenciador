@@ -10,7 +10,7 @@ import { ItemCard } from '../../components/ItemCard'
 import { SecurityBadge } from '../../components/SecurityBadge'
 import { VerdictBadge } from '../../components/VerdictBadge'
 import { useJudge } from '../../hooks/useVerdict'
-import { isNewItem } from '../../lib/catalog'
+import { isAdvancedItem, isNewItem } from '../../lib/catalog'
 import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
@@ -34,6 +34,7 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
         <>
           {m.official ? <Tag tone="official">{t('official')}</Tag> : null}
           {isNewItem(m, catalog) && <Tag>{t('new')}</Tag>}
+          {isAdvancedItem(m, catalog.pacotes) && <Tag tone="risk">{t('adv.tag')}</Tag>}
         </>
       }
       meta={

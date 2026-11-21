@@ -2,5 +2,6 @@
 .oficial{color:var(--copper);border-color:color-mix(in srgb,var(--copper) 45%,var(--line))}
 .novo{color:var(--slow);border-color:color-mix(in srgb,var(--slow) 45%,var(--line))}
 .casa{color:var(--e-ccweb);border-color:color-mix(in srgb,var(--e-ccweb) 45%,var(--line))}
+.avancado{color:var(--no);border-color:color-mix(in srgb,var(--no) 45%,var(--line))}
 .tema{color:var(--ink);border-color:color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 10%,transparent);gap:6px;padding:4px 7px}
 .ponto{width:7px;height:7px;border-radius:50%;background:var(--c);display:block;flex:none}

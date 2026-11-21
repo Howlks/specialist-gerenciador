@@ -2,14 +2,13 @@ import { useMemo } from 'react'
 import type { Pack } from '../../../../shared/catalog'
 import { Got, Tag, VerdictTag } from '../../components/Badges'
 import { Bar } from '../../components/Blocks'
-import { Button, linkButtonClass } from '../../components/Button'
+import { Button } from '../../components/Button'
 import { Chip, Chips } from '../../components/Chip'
-import { ExternalLink } from '../../components/ExternalLink'
 import { Minis } from '../../components/Minis'
-import { securityLevel } from '../../lib/catalog'
-import { cx } from '../../lib/format'
+import { isAdvanced, securityLevel } from '../../lib/catalog'
 import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { AdvancedPackNotice } from '../advanced/AdvancedNotice'
 import { TopBar } from '../shell/TopBar'
 import s from './Packs.module.css'
 
@@ -31,11 +30,13 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
     <article className={s.pack}>
       <div className={s.row}>
         <Tag>{lab('temas', p.tema)}</Tag>
+        {isAdvanced(p) || mods.some((id) => isAdvanced(byId[id])) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
       </div>
       <h3>{ptx(p, 'name')}</h3>
       {p.pitch && <p className={s.pitch}>{ptx(p, 'pitch')}</p>}
       <p className={s.goal}>{ptx(p, 'goal')}</p>
       {mods.some((id) => securityLevel(byId[id]) === 'risco') && <VerdictTag as="p" kind="no" label={t('seg.packRisk')} />}
+      <AdvancedPackNotice pack={p} items={mods.map((id) => byId[id]!)} />
       <Minis items={mods.map((id) => ({ key: id, label: tx(byId[id], 'name'), done: have.has(id) }))} onPick={a.openItem} />
       <Bar percent={pct} />
       <div className={s.foot}>
@@ -47,26 +48,6 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
         ) : (
           <Got>{t('pack.done')}</Got>
         )}
-      </div>
-    </article>
-  )
-}
-
-function ProCard() {
-  const { t } = useI18n()
-  const pro = useUi((st) => st.feed.pro)
-  if (!pro?.proUrl) return null
-  return (
-    <article className={cx(s.pack, s.pro)}>
-      <Tag>Pro</Tag>
-      <h3>{pro.nome || 'Specialist Agent Pro'}</h3>
-      <p className={s.pitch}>{t('pro.pitch')}</p>
-      <p className={s.goal}>{t('pro.goal')}</p>
-      <div className={s.foot}>
-        {pro.proPreco && <span className={s.progress}>{pro.proPreco}</span>}
-        <ExternalLink href={pro.proUrl} className={linkButtonClass('pri')}>
-          {t('pro.btn')}
-        </ExternalLink>
       </div>
     </article>
   )
@@ -100,7 +81,6 @@ export function PacksBody() {
           .map((p) => (
             <PackCard key={p.id} p={p} have={have} />
           ))}
-        <ProCard />
       </div>
     </>
   )

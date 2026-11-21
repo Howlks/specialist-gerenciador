@@ -83,8 +83,6 @@ export const comum = {
   "foot.terms": ["Termos de uso", "Terms of use"],
   "foot.privacy": ["Privacidade", "Privacy"],
   "foot.security": ["Segurança", "Security"],
-  "foot.advertise": ["Anuncie aqui", "Advertise here"],
-  "foot.adSubject": ["Anunciar no Specialist Agent", "Advertising on Specialist Agent"],
   "foot.legal": ["Dados do GitHub de {date}. O Specialist Agent não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic.", "GitHub data from {date}. Specialist Agent is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic."],
   "foot.owners": ["Os projetos pertencem aos seus autores.", "Projects belong to their authors."],
 } as const

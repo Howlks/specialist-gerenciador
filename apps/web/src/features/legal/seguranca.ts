@@ -21,7 +21,7 @@ export function paginaSeguranca(ctx: ContextoLegal): PaginaGerada {
 <li>A project joins the catalog with <b>500 stars or more</b> on GitHub. Claude Code mods, which are recent, may join earlier, always with the new-project warning.</li>
 <li>Before a project joins, a person reads its README and checks how to install it on Windows and Mac.</li>
 <li>Everything is downloaded straight from the original repository or from the maker's website. ${n} doesn't host or modify anyone's code.</li>
-<li>Sponsorship never changes the catalog order or the result of the check.</li>
+<li>Donations and affiliate links never change the catalog order or the result of the check.</li>
 </ul>
 <h2>2. Automatic check every week</h2>
 <p>Every week, a bot runs every project through 8 checks and publishes the result on its page, with the date and the version that was checked:</p>
@@ -74,7 +74,7 @@ ${avisos}
 <li>Entra no catálogo o projeto com <b>500 estrelas ou mais</b> no GitHub. Mods do Claude Code, que são recentes, podem entrar antes, sempre com o aviso de projeto novo.</li>
 <li>Antes de um projeto entrar, uma pessoa lê o README e confere o jeito de instalar no Windows e no Mac.</li>
 <li>Tudo é baixado direto do repositório original ou do site de quem fez o projeto. O ${n} não hospeda nem modifica o código de ninguém.</li>
-<li>Patrocínio nunca muda a ordem da vitrine nem o resultado da checagem.</li>
+<li>Doações e links de afiliado nunca mudam a ordem da vitrine nem o resultado da checagem.</li>
 </ul>
 <h2>2. Checagem automática toda semana</h2>
 <p>Toda semana, um robô passa cada projeto por 8 verificações e publica o resultado na página dele, com a data e a versão conferida:</p>

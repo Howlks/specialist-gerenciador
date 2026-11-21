@@ -24,7 +24,7 @@ export const COMMANDS: Record<string, Command> = {
 export type Flag =
   | 'todos' | 'atualizar' | 'sim' | 'simular' | 'ajuda' | 'versao'
   | 'fundo' | 'tudo' | 'semInicio' | 'semJanela' | 'semAtalho'
-  | 'tipo' | 'categoria' | 'onde' | 'gpu' | 'vram' | 'ram' | 'sistema'
+  | 'tipo' | 'categoria' | 'onde' | 'gpu' | 'vram' | 'ram' | 'sistema' | 'avancado'
 
 const FLAGS: Record<Flag, string[]> = {
   todos: ['todos', 'all'],
@@ -45,6 +45,7 @@ const FLAGS: Record<Flag, string[]> = {
   vram: ['vram'],
   ram: ['ram'],
   sistema: ['sistema', 'os'],
+  avancado: ['avancado', 'avançado', 'advanced'],
 }
 const VALUE_FLAGS: Partial<Record<Flag, string>> = { tipo: 'app', categoria: 'voz', onde: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', sistema: 'win' }
 const LOOKUP: Record<string, Flag> = Object.fromEntries(
@@ -57,7 +58,7 @@ export const ALLOWED: Record<Command, Flag[]> = {
   agente: ['fundo', 'tudo', 'semInicio', 'semAtalho'],
   catalogo: ['todos', 'atualizar', 'tipo', 'categoria', 'onde', 'sistema'],
   combos: ['atualizar'],
-  instalar: ['sim', 'simular', 'atualizar', 'gpu', 'vram', 'ram', 'sistema'],
+  instalar: ['sim', 'simular', 'atualizar', 'gpu', 'vram', 'ram', 'sistema', 'avancado'],
   pc: ['gpu', 'vram', 'ram'],
   pro: ['sim'],
   mcp: [],

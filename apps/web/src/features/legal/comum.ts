@@ -10,8 +10,7 @@ export interface ConfigLegal {
   marca: { nome: string; url?: string }
   responsavel?: { nome?: string; cnpj?: string; email?: string }
   analytics?: string
-  anuncieEmail?: string
-  comunidade?: { repositorio?: string }
+  comunidade?: { repositorio?: string; giscus?: { repo?: string; repoId?: string; categoria?: string; categoriaId?: string } }
   cursos?: { supabaseUrl?: string; login?: string[] }
   conta?: { googleClientIdWeb?: string; googleClientIdDesktop?: string }
 }
@@ -58,6 +57,11 @@ export const loginDe = (cfg: ConfigLegal): string[] => {
 const cursosDe = (ctx: ContextoLegal): CursoPublico[] => (Array.isArray(ctx.cursos) ? ctx.cursos : (cursosPublicos.cursos as CursoPublico[]))
 export const temVideo = (ctx: ContextoLegal) => cursosDe(ctx).some((c) => (c.modulos || []).some((m) => (m.aulas || []).some((a) => a.video)))
 export const temVenda = (ctx: ContextoLegal) => cursosDe(ctx).some((c) => !!c.checkout)
+/** Comentários do giscus ligados (os quatro campos preenchidos): a privacidade ganha a seção dos comentários. */
+export const comentariosLigados = (cfg: ConfigLegal) => {
+  const g = cfg.comunidade?.giscus || {}
+  return !!(String(g.repo || '').trim() && String(g.repoId || '').trim() && String(g.categoria || '').trim() && String(g.categoriaId || '').trim())
+}
 /** Login com Google (site ou app) configurado: a privacidade ganha a seção da conta. */
 export const contaLigada = (cfg: ConfigLegal) => !!(String(cfg.conta?.googleClientIdWeb || '').trim() || String(cfg.conta?.googleClientIdDesktop || '').trim())
 
