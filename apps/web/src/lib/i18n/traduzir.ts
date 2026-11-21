@@ -5,7 +5,7 @@ import { semAcento } from '../formato'
 import type { Idioma } from './detectar'
 import { TEXTOS, temChave, type Chave } from './textos'
 
-export type Vars = Record<string, string | number>
+type Vars = Record<string, string | number>
 
 type ComEn = { en?: TextosEn } & Record<string, unknown>
 type CampoTexto = keyof TextosEn

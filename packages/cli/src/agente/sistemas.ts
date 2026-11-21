@@ -6,13 +6,13 @@
 import { psTexto } from '@specialist-agent/gerenciador/agente/sistema'
 
 export const NOME = 'Specialist Agent'
-export const EDITOR = 'Herbert Vicente Cotta Julio'
+const EDITOR = 'Herbert Vicente Cotta Julio'
 export const ROTULO_MAC = 'br.com.specialistagent.agente'
-export const CHAVE_WINDOWS = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SpecialistAgent'
-export const PROTOCOLO = 'specialist-agent'
+const CHAVE_WINDOWS = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SpecialistAgent'
+const PROTOCOLO = 'specialist-agent'
 /** Só na conta do usuário (HKCU\Software\Classes), nunca no computador todo (HKLM). */
 export const CHAVE_PROTOCOLO_WINDOWS = `HKCU:\\Software\\Classes\\${PROTOCOLO}`
-export const ID_APP_LINK_MAC = 'br.com.specialistagent.link'
+const ID_APP_LINK_MAC = 'br.com.specialistagent.link'
 export const DESKTOP_LINK_LINUX = 'specialist-agent-link.desktop'
 export const MIME_PROTOCOLO = `x-scheme-handler/${PROTOCOLO}`
 
@@ -81,7 +81,7 @@ export function scriptConfigurarWindows(a: Alvo & { icone: string; tamanhoKb: nu
 /** O link specialist-agent:// abre "node iniciar.mjs link <link>". O "%1" vai entre aspas e o comando link recusa sobras. */
 export const comandoProtocoloWindows = (node: string, carregador: string) => `"${node}" "${carregador}" link "%1"`
 
-export function linhasProtocoloWindows(node: string, carregador: string, icone: string): string[] {
+function linhasProtocoloWindows(node: string, carregador: string, icone: string): string[] {
   return [
     '# Links specialist-agent:// do site, só para este usuário',
     `$u = ${psTexto(CHAVE_PROTOCOLO_WINDOWS)}`,
@@ -94,7 +94,7 @@ export function linhasProtocoloWindows(node: string, carregador: string, icone: 
   ]
 }
 
-export const linhasTirarProtocoloWindows = () => [`Remove-Item -Path ${psTexto(CHAVE_PROTOCOLO_WINDOWS)} -Recurse -Force -ErrorAction SilentlyContinue`]
+const linhasTirarProtocoloWindows = () => [`Remove-Item -Path ${psTexto(CHAVE_PROTOCOLO_WINDOWS)} -Recurse -Force -ErrorAction SilentlyContinue`]
 
 export function scriptRemoverWindows(bin: string): string {
   return [

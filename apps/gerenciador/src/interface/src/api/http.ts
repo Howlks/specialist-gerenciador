@@ -56,7 +56,7 @@ export class ErroAgente extends Error {
 export const EVENTO_CONEXAO = 'sa:conexao'
 
 /** Copia pelo navegador; sem permissão, usa o jeito antigo (seleção + copiar). */
-export async function copiarTexto(texto: string): Promise<boolean> {
+async function copiarTexto(texto: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(texto)
     return true

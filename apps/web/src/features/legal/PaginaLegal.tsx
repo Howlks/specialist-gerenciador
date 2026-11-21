@@ -22,7 +22,7 @@ const GERADORES: Record<Pagina, (ctx: ContextoLegal) => PaginaGerada> = {
 const CFG = CONFIG_BRUTA as ConfigLegal
 const PARTES = { topo: '', esq: '', dir: '', f1: '', f2: '' }
 
-export const gerarPagina = (pagina: Pagina, lang: Lang) => GERADORES[pagina]({ cfg: CFG, lang })
+const gerarPagina = (pagina: Pagina, lang: Lang) => GERADORES[pagina]({ cfg: CFG, lang })
 
 export function metadadosLegal(pagina: Pagina, lang: Lang): Metadata {
   const { titulo, descricao } = gerarPagina(pagina, lang)

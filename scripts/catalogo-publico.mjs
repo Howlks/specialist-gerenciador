@@ -8,9 +8,6 @@ import { montarSeg, deveVarrer } from "./seguranca-regras.mjs";
 const DADOS = join(dirname(fileURLToPath(import.meta.url)), "..", "data");
 const lerSeExiste = (nome, padrao) => (existsSync(join(DADOS, nome)) ? JSON.parse(readFileSync(join(DADOS, nome), "utf8")) : padrao);
 
-export function lerJSON(caminho) {
-  return JSON.parse(readFileSync(caminho, "utf8"));
-}
 
 // Selo de segurança: checagens do build + varredura do código (data/seguranca.json) + revisão da curadoria.
 function seloDe(item, s, { seguranca, revisao, estatisticas, limite }) {

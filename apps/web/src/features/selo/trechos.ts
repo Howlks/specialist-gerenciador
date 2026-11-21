@@ -9,7 +9,7 @@ const TEXTO_SELO: Record<Idioma, string> = { pt: 'Instalar com Specialist Agent'
 const base = (site: string) => (site || 'https://specialistagent.com.br').replace(/\/$/, '')
 
 /** Para onde o selo leva: a gaveta do item ou o card do pack, no idioma escolhido. */
-export function destinoDoSelo(site: string, alvo: { item?: string; pack?: string }, lang: Idioma): string {
+function destinoDoSelo(site: string, alvo: { item?: string; pack?: string }, lang: Idioma): string {
   const q = alvo.pack ? `/packs?pack=${encodeURIComponent(alvo.pack)}` : `/explorar?item=${encodeURIComponent(alvo.item || '')}`
   return base(site) + q + (lang === 'en' ? '&lang=en' : '')
 }

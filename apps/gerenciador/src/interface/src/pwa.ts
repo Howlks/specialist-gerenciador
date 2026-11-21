@@ -11,7 +11,7 @@ const quemOuve = new Set<() => void>()
 const avisar = () => quemOuve.forEach((fn) => fn())
 
 /** Já está aberta como app instalado (janela própria)? */
-export const instalado = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches
+const instalado = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches
 
 export function ouvirInstalacao() {
   window.addEventListener('beforeinstallprompt', (e) => {

@@ -4,7 +4,7 @@ import type { Entry, ItemStatus, Job, ScanState, UsageTotals } from '../../../sh
 import type { CatalogText } from '../lib/catalog'
 import type { Translate } from '../i18n'
 
-export const ACTIVE_JOB = ['queued', 'running', 'waiting'] as const
+const ACTIVE_JOB = ['queued', 'running', 'waiting'] as const
 export const isActiveJob = (j: Job) => (ACTIVE_JOB as readonly string[]).includes(j.state)
 
 export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.statuses[e.key]?.status || null

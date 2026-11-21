@@ -12,7 +12,7 @@ import s from './MarcasItem.module.css'
 const ESTADO: Record<string, 'mk.st.ok' | 'mk.st.upd' | 'mk.st.dead' | 'mk.st.stale'> = { atualizado: 'mk.st.ok', atualizar: 'mk.st.upd', descontinuado: 'mk.st.dead', parado: 'mk.st.stale' }
 const CLASSE: Record<string, string> = { atualizar: s.upd, descontinuado: s.dead, parado: s.upd }
 
-export function rotuloInstalado(i: InfoInstalado, T: Tradutor): string {
+function rotuloInstalado(i: InfoInstalado, T: Tradutor): string {
   if (i.src !== 'app') return T.t('mk.inst')
   const k = i.on === false ? 'mk.st.off' : ESTADO[i.st || '']
   return T.t('mk.inst') + (k ? ' · ' + T.t(k) : '')
@@ -20,7 +20,7 @@ export function rotuloInstalado(i: InfoInstalado, T: Tradutor): string {
 
 const dica = (i: InfoInstalado, T: Tradutor) => (i.src === 'app' ? T.t('mk.fromApp') + (i.v ? ' · ' + T.t('mk.ver', { v: i.v }) : '') : T.t('mk.manual'))
 
-export function MarcaInstalado({ info }: { info: InfoInstalado }) {
+function MarcaInstalado({ info }: { info: InfoInstalado }) {
   const T = useT()
   const extra = info.src === 'app' ? (info.on === false ? s.off : CLASSE[info.st || ''] || '') : ''
   return (

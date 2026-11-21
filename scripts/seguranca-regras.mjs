@@ -5,7 +5,7 @@ export const CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade
 const ANO = 365 * 864e5;
 
 // Nível de cada achado: "info" não muda o selo, "atencao" pede revisão, "risco" desaconselha instalar.
-export const NIVEL_ACHADO = {
+const NIVEL_ACHADO = {
   "script-internet": "atencao",
   sudo: "atencao",
   "apaga-arquivos": "risco",
@@ -153,7 +153,7 @@ const PADROES = [
 const COMENTARIO = /^\s*(\/\/|#(?!!)|\*|\/\*|--\s|;|REM\b|<!--)/i;
 const LEITURA = /(readFile|readFileSync|createReadStream|\bopen\(|\bcat\s|Get-Content|\bcp\s|\bscp\s|-d\s*@|--data-binary\s*@|\s-T\s|security find-generic-password)/;
 const ENTRE_ASPAS = /["'`\u201c\u2018][^"'`\u201d\u2019]*\b(ignore|disregard|forget|ignorar?)\b[^"'`\u201d\u2019]*(instructions|prompts?|rules|instru[çc][õo]es)/i;
-export function ehDefesa(id, linha, tipo) {
+function ehDefesa(id, linha, tipo) {
   if (tipo === "codigo" && COMENTARIO.test(linha)) return true;
   if (id === "credenciais") return !LEITURA.test(linha);
   if (id === "injecao") return ENTRE_ASPAS.test(linha);

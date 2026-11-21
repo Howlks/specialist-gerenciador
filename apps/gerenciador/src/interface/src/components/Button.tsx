@@ -5,7 +5,7 @@ import s from './Button.module.css'
 
 export type ButtonVariant = 'pri' | 'ghost' | 'danger' | 'solidDanger'
 
-export const buttonClass = (variant?: ButtonVariant, small?: boolean, className?: string) =>
+const buttonClass = (variant?: ButtonVariant, small?: boolean, className?: string) =>
   cx(s.btn, variant && s[variant], small && s.sm, className)
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

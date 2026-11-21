@@ -1,7 +1,7 @@
 // Bibliotecas do próprio site (pasta /vendor), carregadas só quando a pessoa precisa delas.
 const carregando = new Map<string, Promise<void>>()
 
-export function carregarScript(src: string): Promise<void> {
+function carregarScript(src: string): Promise<void> {
   const ja = carregando.get(src)
   if (ja) return ja
   const p = new Promise<void>((resolve, reject) => {

@@ -41,9 +41,9 @@ export interface Estado {
   incl: boolean
 }
 
-export const PC_VAZIO: PC = { os: '', brand: '', vram: '', ram: '', gpu: '', lap: 0, note: '', src: '' }
+const PC_VAZIO: PC = { os: '', brand: '', vram: '', ram: '', gpu: '', lap: 0, note: '', src: '' }
 
-export const ESTADO_INICIAL: Estado = {
+const ESTADO_INICIAL: Estado = {
   setup: [],
   have: [],
   pc: PC_VAZIO,
@@ -60,13 +60,13 @@ const ehObjeto = (x: unknown): x is Record<string, unknown> => !!x && typeof x =
 const texto = (x: unknown) => (typeof x === 'string' ? x : '')
 
 /** Lista de ids do catálogo, sem repetição. */
-export const listaIds = (a: unknown): string[] =>
+const listaIds = (a: unknown): string[] =>
   Array.isArray(a) ? a.filter((id, ix) => existeItem(id) && a.indexOf(id) === ix) : []
 
 const SISTEMAS_PC: readonly SistemaPC[] = ['', 'win', 'mac', 'linux', 'mobile']
 const MARCAS: readonly MarcaGPU[] = ['', 'nvidia', 'amd', 'intel', 'apple', 'none']
 
-export function limparPC(x: unknown): PC {
+function limparPC(x: unknown): PC {
   if (!ehObjeto(x)) return PC_VAZIO
   const os = SISTEMAS_PC.includes(x.os as SistemaPC) ? (x.os as SistemaPC) : ''
   const brand = MARCAS.includes(x.brand as MarcaGPU) ? (x.brand as MarcaGPU) : ''
@@ -83,7 +83,7 @@ export function limparPC(x: unknown): PC {
 }
 
 /** Confere o que veio do localStorage. O que não serve volta ao padrão. */
-export function limparEstado(bruto: unknown): Estado {
+function limparEstado(bruto: unknown): Estado {
   const o = ehObjeto(bruto) ? bruto : {}
   return {
     setup: listaIds(o.setup),

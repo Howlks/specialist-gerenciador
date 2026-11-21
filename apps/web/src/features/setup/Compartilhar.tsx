@@ -7,7 +7,7 @@ import { Botao } from '@/components/Botao'
 import { useToast } from '@/components/Toast'
 import s from './MeuSetup.module.css'
 
-export const linkDoSetup = (codigo: string, origem: string) => `${origem}/?setup=${encodeURIComponent(codigo)}`
+const linkDoSetup = (codigo: string, origem: string) => `${origem}/?setup=${encodeURIComponent(codigo)}`
 
 export function Compartilhar({ codigo }: { codigo: string }) {
   const T = useT()

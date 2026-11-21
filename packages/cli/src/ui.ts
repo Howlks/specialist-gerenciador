@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { sep } from 'node:path'
 import { norm } from '@specialist-agent/core/text'
 
-export { noAccents, norm } from '@specialist-agent/core/text'
+export { norm } from '@specialist-agent/core/text'
 
 export const BRAND = 'Specialist Agent'
 export const CLI = 'specialist-agent'
@@ -59,7 +59,7 @@ export function tilde(p: string): string {
   return p.startsWith(h + sep) ? '~' + p.slice(h.length) : p
 }
 
-export function termWidth(): number {
+function termWidth(): number {
   const cols = (process.stdout && process.stdout.columns) || 88
   return Math.max(60, Math.min(110, cols))
 }

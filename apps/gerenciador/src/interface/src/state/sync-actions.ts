@@ -4,8 +4,6 @@ import type { AccountState } from '../../../shared/types'
 import { translator } from '../i18n'
 import type { Store } from './store'
 
-export type SyncActions = ReturnType<typeof createSyncActions>
-
 export function createSyncActions(store: Store, api: SaApi, toast: (text: string) => void) {
   const { get, set } = store
   const setAccount = (account: AccountState) => set({ account })

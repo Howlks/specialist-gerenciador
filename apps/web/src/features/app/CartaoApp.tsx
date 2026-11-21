@@ -13,7 +13,7 @@ import { enderecoGerenciador, linkInstalar, linkSetup, temAgente } from './links
 import s from './CartaoApp.module.css'
 
 /** "Já tem o Specialist Agent?": abre o gerenciador numa aba nova (ele mostra o plano e pede confirmação). */
-export function AbrirGerenciador({ ids }: { ids: readonly string[] }) {
+function AbrirGerenciador({ ids }: { ids: readonly string[] }) {
   const T = useT()
   const { app, marca } = useConfig()
   const { tentar, falha, abrindo } = useUmClique()

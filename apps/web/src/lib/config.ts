@@ -8,7 +8,7 @@ interface Link {
 }
 
 /** Comentários do giscus em cada pacote: guardados nas Discussions do GitHub. Vazio não mostra nada. */
-export interface Giscus {
+interface Giscus {
   repo: string
   repoId: string
   categoria: string

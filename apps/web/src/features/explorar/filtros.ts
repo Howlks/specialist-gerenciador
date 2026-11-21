@@ -22,7 +22,7 @@ export type Ordem = 'stars' | 'contrib' | 'updated' | 'newest' | 'name'
 export const ORDENS: readonly Ordem[] = ['stars', 'contrib', 'updated', 'newest', 'name']
 export const PASSOS_ESTRELAS = [0, 500, 1000, 5000, 10000, 25000, 50000, 100000] as const
 export const PASSOS_CONTRIB = [0, 5, 20, 50, 100, 300] as const
-export const MARCAS_FILTRO = ['fits', 'funding', 'recent', 'perm', 'novos'] as const
+const MARCAS_FILTRO = ['fits', 'funding', 'recent', 'perm', 'novos'] as const
 
 export const FILTROS_PADRAO: Filtros = {
   q: '', env: [], kind: [], cats: [], stars: 0, contrib: 0,
@@ -59,7 +59,7 @@ export function licenca(l: string | null, T: Tradutor): Licenca {
 }
 
 /** Busca por palavras, sem acento, no nome, repositório, descrição, categorias e tipo (nos dois idiomas). */
-export function casaBusca(m: Item, q: string, T: Tradutor): boolean {
+function casaBusca(m: Item, q: string, T: Tradutor): boolean {
   const palavras = semAcento(q.toLowerCase()).split(/\s+/).filter(Boolean)
   if (!palavras.length) return true
   const campos = [T.nome(m), m.name, m.repo, T.tx(m, 'sub'), m.sub, T.tx(m, 'what'), m.what, m.cats.map((c) => T.catL(c) + ' ' + CATALOGO.categorias[c]).join(' '), T.kindL(m.kind), CATALOGO.tipos[m.kind]]

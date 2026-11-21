@@ -113,7 +113,6 @@ export function criarLoginWeb(op: OpcoesLoginWeb): LoginWeb {
   const agora = op.agora || Date.now
   const carregar = op.carregar || (() => carregarGIS())
   const ouvintes = new Set<(s: SessaoWeb | null) => void>()
-  let google: GoogleOAuth2 | null = null
   let carregando: Promise<void> | null = null
   let pendente: { resolve: (s: SessaoWeb) => void; reject: (e: unknown) => void } | null = null
   let cliente: ClienteToken | null = null
@@ -164,7 +163,6 @@ export function criarLoginWeb(op: OpcoesLoginWeb): LoginWeb {
   function preparar(): Promise<void> {
     if (!carregando) {
       carregando = carregar().then((g) => {
-        google = g
         cliente = g.initTokenClient({
           client_id: op.clientId,
           scope: ESCOPOS.join(' '),
