@@ -1,0 +1,13 @@
+{
+  "name": "specialist-agent",
+  "description": "Conector MCP do Specialist Agent: o Claude busca projetos e packs no catálogo, confere o seu PC e abre o plano no gerenciador. Nada é instalado sem a sua confirmação na janela.",
+  "author": {
+    "name": "Herbert Vicente Cotta Julio",
+    "email": "hello@howlks.com",
+    "url": "https://howlks.com"
+  },
+  "homepage": "https://specialistagent.com.br",
+  "repository": "https://github.com/Howlks/specialist-agent",
+  "license": "MIT",
+  "keywords": ["catalog", "mcp", "package-manager", "skills", "plugins"]
+}

@@ -1,4 +1,7 @@
 // Tipos do catálogo público (catalog/catalog.json), o mesmo arquivo que o CLI e o app usam.
+import type { Previa, VideoCriador } from '@specialist-agent/core/midia'
+
+export type { Previa, VideoCriador }
 export type Ambiente = 'chat' | 'ccweb' | 'ccpc' | 'app'
 export type SistemaOperacional = 'win' | 'mac' | 'linux'
 
@@ -102,7 +105,10 @@ export interface Item {
   i: Instalacao
   run?: string
   note?: string
-  video?: string
+  /** Vídeos de criadores (YouTube ou Instagram), carregados só depois do clique. */
+  videos?: VideoCriador[]
+  /** O mesmo pedido sem e com o item. */
+  previa?: Previa
   en?: TextosEn
   /** Uso avançado: mostra o aviso "risco" (e "rede", quando o item abre uma porta na rede) antes de instalar. */
   avancado?: number | boolean
@@ -123,6 +129,9 @@ export interface Pack {
   pitch?: string
   house?: number | boolean
   mods: string[]
+  videos?: VideoCriador[]
+  /** O mesmo pedido sem e com o pack. */
+  previa?: Previa
   /** Pack de uso avançado: mostra o aviso "risco" antes de instalar. */
   avancado?: number | boolean
   risco?: string

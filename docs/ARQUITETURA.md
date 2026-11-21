@@ -36,7 +36,7 @@ specialist-agent/
 - O **gerenciador** tem duas partes. O agente (`apps/gerenciador/src/agente`) roda em Node na pasta do usuário, escuta só em `127.0.0.1:47821` e faz o trabalho: escanear, instalar, atualizar, remover, conta e a própria atualização. A janela (`src/interface`) é React e conversa com o agente por HTTP (`/api/chamar/<método>`, com os tipos em `src/shared/api.ts`) e por eventos (`/api/eventos`, Server-Sent Events). As regras de segurança estão em [APP.md](APP.md#segurança).
 - O **pacote do npm** (`packages/cli`) junta o terminal, o conector MCP, o agente e a janela já gerada num arquivo só, com esbuild. É o mesmo `.tgz` que vai para a Release e que os instaladores do site (`apps/web/public/instalar.ps1` e `instalar.sh`) baixam e conferem pelo sha256.
 - O **site** e o **gerenciador** usam `packages/sync` para entrar com Google e guardar o perfil no Drive da pessoa. O que ela escolhe no site aparece no gerenciador; o que o gerenciador instalou aparece no site. Detalhes em [CONTA.md](CONTA.md).
-- O site nunca conversa com o agente: os links dele só abrem o gerenciador numa aba (`http://127.0.0.1:47821/?instalar=...`), que mostra o plano e pede confirmação.
+- O site nunca conversa com o agente: os botões dele abrem um link `specialist-agent://` (registrado só para o usuário) ou, sem ele, o gerenciador numa aba (`http://127.0.0.1:47821/?instalar=...`). O gerenciador mostra o plano e pede confirmação. A leitura do link fica em `packages/core/src/link.ts`.
 
 ## Pacotes
 

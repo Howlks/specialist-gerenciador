@@ -9,6 +9,7 @@ import type { AccountState, AppUpdateState, Entry, Lang, Registry, ScanState, We
 import { createDemoAccount } from './account'
 import { browserLang, browserOS, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
 import { createDemoJobs, demoPlan } from './jobs'
+import { demoChangelog, demoPrevious } from './versoes'
 
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -33,7 +34,10 @@ export function createDemoApi(): SaApi {
   const registry: Registry = { versao: 1, items: {} }
   let web: WebRecord[] = []
   let update: AppUpdateState = scenario('atualizacao') ? { status: 'ready', version: '1.1.0', percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
-  const state = (): ScanState => ({ entries: [...entries], statuses: { ...statuses }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck })
+  const previous = demoPrevious(entries)
+  const ignored: Record<string, string> = {}
+  const withIgnored = () => Object.fromEntries(Object.entries(statuses).map(([k, s]) => [k, ignored[k] && s.status === 'atualizar' && s.latest === ignored[k] ? { ...s, status: 'atualizado' as const, ignored: ignored[k] } : s]))
+  const state = (): ScanState => ({ entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck })
   const jobs = createDemoJobs((j) => emit('job', j), autoLang)
   const account = createDemoAccount((a: AccountState) => emit('account', a), () => entries, scenario('conta'))
   const find = (key: string) => entries.find((e) => e.key === key)
@@ -98,6 +102,24 @@ export function createDemoApi(): SaApi {
         account.refresh()
       }))
     },
+    rollback: async (key) => {
+      const e = find(key)
+      const v = previous[key]
+      if (!e || !v) return null
+      const step = v.how === 'git' ? { k: 'exec' as const, file: 'git', args: ['-C', e.path || '', 'reset', '--keep', v.commit || ''] } : { k: 'open' as const, url: `https://github.com/${v.repo}/releases?q=${v.version}&expanded=true`, label: e.name }
+      return jobs.run('rollback', (en() ? 'Roll back ' : 'Voltar a versão de ') + e.name, [{ k: 'header', key, label: e.name }, step], [key], done(() => {
+        if (v.commit) e.commit = v.commit.slice(0, 7)
+        if (v.version) e.version = v.version
+        delete previous[key]
+      }))
+    },
+    ignoreVersion: async (key, version) => {
+      if (version) ignored[key] = version
+      else delete ignored[key]
+      emit('state', state())
+      return state()
+    },
+    changelog: async (key) => demoChangelog(find(key), statuses[key], lang()),
     cancel: async (id) => jobs.cancel(id),
     answer: async () => true,
     clearJobs: async () => jobs.clear(),

@@ -130,7 +130,7 @@ export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
     emit: (s) => eventos.emitir('account', s),
   })
 
-  const rpc = criarRpc({ c, ctx, settings, registry, atualizacao, account, sistema, autoLang })
+  const rpc = criarRpc({ c, ctx, settings, registry, atualizacao, account, sistema, autoLang, fetch: (url, init) => fetch(url, init) })
   const uiDir = join(o.distDir, 'interface')
   const servidor = criarServidor({
     porta,
@@ -143,6 +143,8 @@ export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
     log,
     aoPedido: (ids) => c.handleRequest(ids, 'app'),
     aoDesligar: () => void desligar(0),
+    arquivoJanelas: join(ctx.data, 'janelas.json'),
+    aoPedirJanela: () => sistema.abrirJanela(urlEntrar('/')),
   })
 
   porta = await servidor.iniciar()

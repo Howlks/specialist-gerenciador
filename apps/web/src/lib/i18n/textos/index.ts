@@ -13,6 +13,7 @@ import { pc } from './pc'
 import { scripts } from './scripts'
 import { seguranca } from './seguranca'
 import { setup } from './setup'
+import { umclique } from './umclique'
 
 export const TEXTOS = {
   ...comum,
@@ -28,6 +29,7 @@ export const TEXTOS = {
   ...scripts,
   ...seguranca,
   ...conta,
+  ...umclique,
 }
 
 export type Chave = keyof typeof TEXTOS

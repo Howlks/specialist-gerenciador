@@ -19,6 +19,9 @@ import { useVeredito } from '../meu-pc/usePC'
 import { SecaoSeguranca } from '../seguranca/SecaoSeguranca'
 import { SeloSeguranca } from '../seguranca/SeloSeguranca'
 import { useAcoesSetup } from '../setup/useSetup'
+import { videosParaMostrar } from '@specialist-agent/core/midia'
+import { Videos } from '../midia/CartaoVideo'
+import { Previa } from '../midia/Previa'
 import { Afiliados } from './Afiliados'
 import { Comentarios } from './Comentarios'
 import { Confianca } from './Confianca'
@@ -59,6 +62,8 @@ function Conteudo({ item, fechar }: { item: Item; fechar: () => void }) {
           {poderes.map((x) => <li key={x}>{x}</li>)}
         </ul>
       )}
+      <Previa previa={item.previa} id={`previa-${item.id}`} resumo={T.t('pv.emptyItem', { tipo: T.kindL(item.kind), what: T.tx(item, 'what') })} />
+      <Videos videos={videosParaMostrar(item.videos, T.lang)} id={`videos-${item.id}`} />
       <AvisoAvancado item={item} />
       <Cabos env={item.env} />
       <MarcasItem id={item.id} />
@@ -80,7 +85,7 @@ function Conteudo({ item, fechar }: { item: Item; fechar: () => void }) {
           {T.t('dr.github')}
         </Botao>
       </div>
-      {temApp && <LinksApp ids={[item.id]} pergunta />}
+      {temApp && <LinksApp ids={[item.id]} pergunta remover={[item.id]} />}
       <JaTenho item={item} />
       <SecaoSeguranca item={item} />
       <Confianca item={item} />

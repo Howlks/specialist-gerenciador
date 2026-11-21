@@ -64,6 +64,46 @@ export interface StatusInfo {
   reason?: string
   since?: string
   checkedAt?: string
+  /** A pessoa mandou ignorar esta versão: o aviso volta quando sair outra. */
+  ignored?: string
+}
+
+/** A versão em uso guardada antes de uma atualização, para "Voltar versão". */
+export interface PreviousVersion {
+  key: string
+  itemId: string | null
+  name: string
+  source: Source
+  version: string | null
+  commit: string | null
+  npm: string | null
+  /** Versões do pip dos pacotes do item. */
+  pip?: Record<string, string>
+  /** Repositório do GitHub (dono/nome), para as notas e a página das versões. */
+  repo: string | null
+  at: string
+  /** Código SA- do plano de atualização em que ela foi guardada. */
+  code: string
+}
+
+/** Como volta: git reset --keep, npm install -g pacote@versão, pip com as versões guardadas ou a página da versão. */
+export type RollbackHow = 'git' | 'npm' | 'pip' | 'pagina'
+
+export interface PreviousInfo extends PreviousVersion {
+  how: RollbackHow
+}
+
+/** Novidades de uma atualização: notas da versão no GitHub ou o link de comparação dos commits. */
+export interface Changelog {
+  repo: string
+  from: string | null
+  to: string | null
+  title: string | null
+  /** Texto puro, curto. */
+  notes: string | null
+  url: string | null
+  compare: string | null
+  lang: Lang
 }
 
 export interface ScanState {
@@ -73,6 +113,8 @@ export interface ScanState {
   claudeCli: boolean | null
   checking: boolean
   lastCheck: string | null
+  /** Versão anterior de cada coisa que dá para voltar. */
+  previous?: Record<string, PreviousInfo>
 }
 
 export type StepKind = 'header' | 'mkdir' | 'exec' | 'shell' | 'copy' | 'open' | 'note' | 'fn'
@@ -99,7 +141,7 @@ export interface JobStep {
   state?: StepState
 }
 
-export type JobKind = 'install' | 'update' | 'enable' | 'disable' | 'remove'
+export type JobKind = 'install' | 'update' | 'enable' | 'disable' | 'remove' | 'rollback'
 export type JobState = 'queued' | 'running' | 'waiting' | 'done' | 'manual' | 'error' | 'canceled'
 export type JobResult = 'ok' | 'manual' | 'error'
 
@@ -205,9 +247,14 @@ export interface Paths {
 
 export type RequestOrigin = 'site' | 'link' | 'app'
 
+/** O que o pedido quer: instalar (o plano) ou, com a confirmação na janela, remover, desligar, ligar, atualizar ou voltar versão. */
+export type RequestAction = 'install' | 'remove' | 'disable' | 'enable' | 'update' | 'rollback'
+
 export interface PlanRequest {
   ids: string[]
   from: RequestOrigin
+  /** Sem ação, é instalar. */
+  action?: RequestAction
 }
 
 export interface Progress {

@@ -23,6 +23,7 @@ function general(version: string) {
   row('catalogo <id>', 'Mostra tudo sobre um projeto')
   row('combos [id]', 'Combos prontos de projetos', 'packs')
   row('instalar <alvos>', 'Instala projetos, combos ou um código SA-', 'install')
+  row('voltar <id>', 'Volta um item para a versão de antes da atualização', 'rollback')
   row('pc', 'Mostra o que roda bem no seu computador', 'doctor')
   row('pro', `${BRAND} Pro (ainda não disponível) e como apoiar o projeto`)
   row('mcp', 'Conector para o Claude buscar no catálogo e pedir instalações', 'conector')
@@ -58,12 +59,30 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('status', 'mostra se está ligado e a versão instalada')
     row('iniciar [--fundo]', 'liga o agente (no terminal, ou em segundo plano)', 'start')
     row('parar', 'desliga o agente', 'stop')
-    row('configurar', 'cria os atalhos e o início automático (o instalador usa)', 'setup')
+    row('configurar', 'cria os atalhos, o início automático e os links do site (o instalador usa)', 'setup')
     row('remover [--tudo]', 'tira o agente do computador (--tudo apaga também os ajustes)', 'uninstall')
     say()
     say('  ' + c.bold('Opções do configurar'))
     row('--sem-inicio', 'não liga sozinho ao entrar no computador', '--no-autostart')
     row('--sem-atalho', 'no Windows, sem atalho na área de trabalho', '--no-desktop')
+    row('--sem-protocolo', 'não registra os links specialist-agent:// do site', '--no-protocol')
+  },
+  voltar() {
+    say(`  ${c.bold(`${CLI} voltar <id>`)}  ${c.dim('rollback')}`)
+    say('  Volta um item para a versão guardada antes da última atualização feita pelo gerenciador.')
+    say('  Mostra para qual versão vai e o código do plano, e abre o gerenciador para você confirmar.')
+    say()
+    say('  ' + c.bold('Exemplo'))
+    say(`    ${CLI} voltar superpowers`)
+  },
+  link() {
+    say(`  ${c.bold(`${CLI} link <specialist-agent://...>`)}`)
+    say('  O que o sistema roda quando você clica em Instalar ou Remover no site. Liga o agente, se precisar,')
+    say('  e abre o gerenciador com o plano. Nada é instalado ou removido sem a sua confirmação na janela.')
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} link "specialist-agent://instalar?ids=ollama,combo:ia-local"`)
+    say(`    ${CLI} link "specialist-agent://remover?ids=ollama"`)
   },
   catalogo(cat) {
     say(`  ${c.bold(`${CLI} catalogo [busca...] [opções]`)}  ${c.dim('catalog')}`)

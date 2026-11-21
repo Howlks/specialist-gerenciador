@@ -9,8 +9,9 @@ import type {
   Pack as CorePack,
   Requirements,
 } from '@specialist-agent/core/types'
+import type { Previa, VideoCriador } from '@specialist-agent/core/midia'
 
-export type { InstallSpec, OS, Requirements }
+export type { InstallSpec, OS, Previa, Requirements, VideoCriador }
 
 export type SecurityLevel = 'ok' | 'atencao' | 'risco'
 
@@ -44,7 +45,10 @@ export interface CatalogItem extends CoreItem {
   official?: number | boolean
   /** De 2 a 4 frases curtas sobre o que o item faz. */
   poderes?: string[]
-  video?: string
+  /** Vídeos de criadores (YouTube ou Instagram), carregados só depois do clique. */
+  videos?: VideoCriador[]
+  /** O mesmo pedido sem e com o item. */
+  previa?: Previa
   en?: ItemEnglish
   seg?: Security
   detect?: { skills?: string[]; cmd?: string[]; paths?: Partial<Record<OS, string[]>> }
@@ -54,6 +58,8 @@ export interface Pack extends CorePack {
   goal: string
   tema: string
   pitch?: string
+  videos?: VideoCriador[]
+  previa?: Previa
   en?: { name?: string; goal?: string; pitch?: string; risco?: string }
 }
 

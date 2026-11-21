@@ -1,10 +1,13 @@
 import { useEffect } from 'react'
+import type { PlanRequest } from '../../shared/types'
 import { Toasts } from './components/Toasts'
 import { ItemDrawer } from './features/drawer/ItemDrawer'
 import { ModalRoot } from './features/modals/ModalRoot'
 import { Layout } from './features/shell/Layout'
 import { useActions, useApi, useStore, useUi } from './state/context'
 import { connectEvents } from './state/events'
+import { EVENTO_SEM_CHAVE } from './api/http'
+import { SemChave } from './features/shell/SemChave'
 
 /** Tema e idioma no <html>: o CSS usa data-theme. */
 function useDocumentAttributes() {
@@ -45,7 +48,7 @@ function useShortcuts() {
   }, [store, a])
 }
 
-export function App({ initialRequest }: { initialRequest?: { ids: string[]; from: 'site' | 'link' | 'app' } | null }) {
+export function App({ initialRequest }: { initialRequest?: PlanRequest | null }) {
   const store = useStore()
   const api = useApi()
   const a = useActions()
@@ -54,10 +57,18 @@ export function App({ initialRequest }: { initialRequest?: { ids: string[]; from
   useEffect(() => connectEvents(store, api, a), [store, api, a])
   useEffect(() => {
     api.webList().then((web) => store.set({ web: web || [] }), () => undefined)
-    if (initialRequest?.ids.length) void a.openPlan(initialRequest.ids, initialRequest.from)
+    if (!initialRequest?.ids.length) return
+    // Instalar abre o plano; remover, desligar, ligar, atualizar e voltar versão abrem a confirmação. Nada roda antes do clique.
+    a.openRequest(initialRequest, a.openPlan)
   }, [api, store, a, initialRequest])
+  useEffect(() => {
+    const semChave = () => store.set({ needWindow: true, modal: null })
+    window.addEventListener(EVENTO_SEM_CHAVE, semChave)
+    return () => window.removeEventListener(EVENTO_SEM_CHAVE, semChave)
+  }, [store])
   return (
     <>
+      <SemChave />
       <Layout />
       <ItemDrawer />
       <ModalRoot />

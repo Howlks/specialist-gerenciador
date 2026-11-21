@@ -5,6 +5,7 @@ import { StatusPill } from '../../components/StatusPill'
 import { cx } from '../../lib/format'
 import { sourceLine, statusOf, usageOf, webSkills } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { AcoesDeVersao } from '../versoes/Versoes'
 import { webBoxClass } from '../web/WebScreen'
 import s from './Details.module.css'
 
@@ -65,6 +66,7 @@ export function EntryDetails({ entry: e, hasItem }: { entry: Entry; hasItem: boo
           </Button>
         )}
       </ActionsRow>
+      <AcoesDeVersao entryKey={e.key} />
       <Facts items={facts} />
       <div>
         <h4>{t('d.where')}</h4>

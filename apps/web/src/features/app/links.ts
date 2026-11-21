@@ -6,6 +6,8 @@ import { codigoDoSetup } from '@/lib/codigos'
 export const enderecoGerenciador = (porta: number) => `http://127.0.0.1:${porta}/`
 export const linkInstalar = (ids: readonly string[], porta: number) => enderecoGerenciador(porta) + '?instalar=' + ids.map(encodeURIComponent).join(',')
 export const linkSetup = (ids: readonly string[], prefixo: string, porta: number) => enderecoGerenciador(porta) + '?codigo=' + encodeURIComponent(codigoDoSetup(ids, prefixo))
+/** O caminho de sempre para remover ou desligar: o gerenciador mostra a confirmação. */
+export const linkAcao = (acao: 'remover' | 'desligar', ids: readonly string[], porta: number) => enderecoGerenciador(porta) + `?${acao}=` + ids.map(encodeURIComponent).join(',')
 
 /** O comando de instalação de cada sistema, igual ao jeito de instalar o Claude Code. */
 export function comandoInstalar(os: SistemaOperacional, site: string) {

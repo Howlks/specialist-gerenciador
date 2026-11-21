@@ -3,7 +3,7 @@ import { Worker } from 'node:worker_threads'
 import { join } from 'node:path'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
-import type { Hardware, Job, Lang, PlanRequest, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
+import type { Hardware, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { createClaude } from './claude.ts'
 import type { Ctx } from './env.ts'
@@ -14,6 +14,7 @@ import { createOps } from './ops.ts'
 import { type ScanResult, createScanner } from './scanner.ts'
 import { S, createUpdater } from './status.ts'
 import type { RegistryStore, SettingsStore } from './store.ts'
+import { comIgnoradas, comoVolta, criarVersoes } from './versoes.ts'
 import { createWeb } from './web.ts'
 
 const DIA = 24 * 3600e3
@@ -54,6 +55,7 @@ export function createController(d: Deps) {
   const scanner = createScanner(ctx, { claude, exec })
   const checker = createUpdater({ claude, exec })
   const web = createWeb(ctx)
+  const versoes = criarVersoes({ ctx, exec, fetch: d.fetch })
 
   let catalog: Catalog = loadCatalog(ctx).cat
   let index = indexOf(catalog)
@@ -69,9 +71,20 @@ export function createController(d: Deps) {
     d.emit(channel, data)
   }
 
+  /** A versão anterior de cada coisa que dá para voltar. */
+  function previous(): Record<string, PreviousInfo> {
+    const out: Record<string, PreviousInfo> = {}
+    for (const [k, v] of Object.entries(versoes.todas())) {
+      const how = comoVolta(v, lastScan?.entries.find((e) => e.key === k))
+      if (how) out[k] = { ...v, how }
+    }
+    return out
+  }
+
   const stateForWindow = (): ScanState => ({
     entries: lastScan?.entries || [],
-    statuses,
+    statuses: comIgnoradas(statuses, versoes.ignoradas()),
+    previous: previous(),
     scannedAt: lastScan?.scannedAt || null,
     claudeCli: lastScan ? lastScan.claudeCli : null,
     checking,
@@ -142,20 +155,22 @@ export function createController(d: Deps) {
     return usage
   }
 
-  /** Pedido vindo do site, do terminal ou do conector MCP. */
-  function handleRequest(ids: string[], from: RequestOrigin = 'link') {
-    const known = ids.filter((id) => index.byId[id])
+  /** Pedido vindo do site, do terminal, do conector MCP ou de uma chamada sem a chave da janela. */
+  function handleRequest(ids: string[], from: RequestOrigin = 'link', action: RequestAction = 'install') {
+    // Voltar versão é por coisa instalada (chave); o resto, por item do catálogo.
+    const known = action === 'rollback' ? ids.filter((k) => lastScan?.entries.some((e) => e.key === k)) : ids.filter((id) => index.byId[id])
     if (!known.length) return
-    pendingRequest = { ids: known, from }
+    pendingRequest = action === 'install' ? { ids: known, from } : { ids: known, from, action }
     send('request', pendingRequest)
     d.onRequest?.(pendingRequest)
   }
 
   async function onJobDone(job: Job) {
     if (job.kind === 'install') for (const [id, r] of Object.entries(job.results)) if (r === 'ok') registry.mark(id, 'app')
+    if (job.kind === 'rollback') for (const [key, r] of Object.entries(job.results)) if (r === 'ok') versoes.usada(key)
     await rescan()
     d.onChanged?.()
-    if (job.kind === 'install' || job.kind === 'update') checkUpdates({ refresh: false, keys: job.targets }).catch(() => undefined)
+    if (job.kind === 'install' || job.kind === 'update' || job.kind === 'rollback') checkUpdates({ refresh: false, keys: job.targets }).catch(() => undefined)
   }
 
   const jobs = createJobs({ exec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
@@ -193,6 +208,7 @@ export function createController(d: Deps) {
     claude,
     web,
     ops,
+    versoes,
     jobs,
     send,
     rescan,
@@ -227,6 +243,7 @@ export function createController(d: Deps) {
       return lastScan?.scannedAt || null
     },
     statusOf: (key: string) => statuses[key]?.status || S.UNKNOWN,
+    statusInfo: (key: string): StatusInfo | null => statuses[key] || null,
     get pendingRequest() {
       return pendingRequest
     },

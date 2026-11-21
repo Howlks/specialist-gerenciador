@@ -9,12 +9,14 @@ import { useVerdict } from '../../hooks/useVerdict'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedItemNotice } from '../advanced/AdvancedNotice'
 import { CloudOffer } from '../pc/CloudOffer'
+import { videosParaMostrar } from '@specialist-agent/core/midia'
+import { Previa, Videos } from '../midia/Midia'
 import { SecuritySection } from './SecuritySection'
 import s from './Details.module.css'
 
 /** Parte da gaveta sobre o item do catálogo: o que faz, números, segurança, PC, como usar e packs. */
 export function CatalogDetails({ item: m, installed, manageKey }: { item: CatalogItem; installed: boolean; manageKey: string | null }) {
-  const { t, tx, ptx, rel, fmtNum, level, envShort, powers } = useI18n()
+  const { t, tx, ptx, rel, fmtNum, level, envShort, powers, lang, lab } = useI18n()
   const a = useActions()
   const catalog = useUi((st) => st.catalog)
   const brand = useUi((st) => st.hw?.pc?.brand)
@@ -34,6 +36,8 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
         </p>
       </div>
       <AdvancedItemNotice item={m} />
+      <Previa previa={m.previa} resumo={t('pv.emptyItem', lab('tipos', m.kind), tx(m, 'what'))} />
+      <Videos videos={videosParaMostrar(m.videos, lang)} />
       {list.length > 0 && (
         <div>
           <h4>{t('d.powers')}</h4>
@@ -95,12 +99,6 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
           <Icon name="gh" />
           GitHub
         </ExternalLink>
-        {m.video && (
-          <ExternalLink href={m.video} className={linkButtonClass(undefined, false)}>
-            <Icon name="play" />
-            {t('d.video')}
-          </ExternalLink>
-        )}
       </ActionsRow>
     </>
   )

@@ -50,7 +50,8 @@ Na quinta, a Action **Descobrir projetos** abre uma issue com candidatos. Para c
 | `official`, `house` | Selo de oficial (feito pela empresa dona do produto: Anthropic, Unity, Epic, Roblox, Supabase...) e de projeto da casa |
 | `note` | Algo importante, como licença não comercial |
 | `poderes` | De 2 a 4 frases curtas com o que dá para fazer com o projeto. Aparecem em "Mais detalhes" no Meu setup. Inglês em `en.poderes`. |
-| `video` | Opcional. Link de um tutorial no YouTube (`https://www.youtube.com/watch?v=...`). Sem ele, o "Mais detalhes" mostra uma busca de tutorial no YouTube. Quando houver vídeos próprios, é só pôr o link aqui. |
+| `videos` | Opcional, também nos packs. Vídeos de criadores no YouTube ou no Instagram: `[{ "url", "titulo", "criador", "canal", "idioma", "verificado" }]`. Veja [PREVIA.md](PREVIA.md#vídeos-de-criadores). |
+| `previa` | Opcional, também nos packs. O mesmo pedido sem e com o item: imagens `antes` e `depois`, clipe curto opcional e crédito com licença. Veja [PREVIA.md](PREVIA.md). |
 | `detect` | Opcional. Como o gerenciador reconhece o programa no computador: `{ "cmd": ["ollama"], "paths": { "mac": ["/Applications/Ollama.app"], "win": ["%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe"] } }`. Plugins, skills, conectores e pastas são reconhecidos sozinhos pelos comandos de instalação. |
 | `avancado`, `risco`, `rede` | Uso avançado. Veja [Uso avançado](#uso-avançado). |
 | `en` | Textos em inglês: `name` (só quando o nome é traduzível), `sub`, `what`, `run`, `note`, `msg`, `msgWin`, `msgMac`, `risco`, `rede`. Sem o campo, o site e o gerenciador mostram o português. |

@@ -20,8 +20,6 @@ export function destinoAbrir(alvos: string[], catalogo: Catalog): { ir: string; 
 }
 
 export async function cmdAbrir(alvos: string[], flags: Flags): Promise<number> {
-  const os = currentOS(process.platform)
-  const cam = caminhos(os)
   let ir = '/'
   if (alvos.length) {
     const catalogo = loadCliCatalog().catalog
@@ -32,6 +30,13 @@ export async function cmdAbrir(alvos: string[], flags: Flags): Promise<number> {
     }
     ir = destino.ir
   }
+  return abrirEm(ir, flags)
+}
+
+/** Liga o agente se precisar e abre a janela em "ir" (o plano ou a confirmação de um pedido). */
+export async function abrirEm(ir: string, flags: Flags): Promise<number> {
+  const os = currentOS(process.platform)
+  const cam = caminhos(os)
   say()
   const r = await abrirGerenciador({ os, c: cam, dist: DIST, versao: versaoPacote(), ir, janela: !flags.semJanela, semInstalar: !!process.env.SA_SEM_INSTALAR, dizer: (l) => say('  ' + l) })
   if (!r.ok) {

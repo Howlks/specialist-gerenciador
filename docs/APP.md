@@ -38,9 +38,10 @@ O `remover` tira o agente, os atalhos e o início automático. Com `--tudo`, apa
 Qualquer programa que instala coisas precisa de cuidado. O agente segue estas regras, e a Action **Testar a instalação** confere cada uma depois de instalar de verdade no Windows, no Mac e no Linux:
 
 - **Só no computador.** O servidor escuta em `127.0.0.1`, não na rede. Pedido com outro `Host` (o truque do DNS rebinding) recebe 421, e pedido feito por outro site (cabeçalhos `Origin` e `Sec-Fetch-Site`) recebe 403.
-- **Código secreto.** A instalação cria um código de 256 bits em `~/.specialist-agent/agente.json`, que só o usuário lê (permissão 600 no Mac e no Linux). Sem ele, a API responde 401. A janela entra com um código de uso único que vale 2 minutos e vira um cookie `HttpOnly` e `SameSite=Strict`: o código secreto nunca aparece num endereço nem na lista de processos.
+- **Código secreto.** A instalação cria um código de 256 bits em `~/.specialist-agent/agente.json`, que só o usuário lê (permissão 600 no Mac e no Linux). Sem ele, a API responde 401. A janela entra com um código de uso único que vale 2 minutos e vira um cookie `HttpOnly` e `SameSite=Strict`, derivado do código secreto (o cookie não serve no lugar dele): o código secreto nunca aparece num endereço nem na lista de processos.
+- **Toda mudança confirmada na janela.** Instalar, atualizar, ligar, desligar, remover, voltar versão, aceitar o comando de um marketplace e reiniciar na versão nova só rodam com a chave da janela, que chega uma vez no `#` da URL de entrada e vai no cabeçalho `X-SA-Janela` (fica na memória e no armazenamento deste endereço, nunca num cookie). Sem ela, o pedido vira um plano pendente que a janela mostra para a pessoa confirmar, e a chamada responde 403. Só o terminal (o código secreto) abre janela nova ou desliga o agente.
 - **Janela fechada.** Política de conteúdo (CSP) rígida, `frame-ancestors 'none'` e `X-Frame-Options: DENY` (não abre dentro de outro site), além de `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy`.
-- **Só o que está no catálogo.** A janela pede "instalar este item do catálogo", nunca um comando solto, e cada argumento é conferido antes de usar. Os pedidos que chegam de fora (link do site, conector MCP) só abrem o plano: nada é instalado sem a pessoa confirmar na janela.
+- **Só o que está no catálogo.** A janela pede "instalar este item do catálogo", nunca um comando solto, e cada argumento é conferido antes de usar. Os pedidos que chegam de fora (link `specialist-agent://` do site, conector MCP) só abrem o plano ou a confirmação: nada é instalado, removido ou desligado sem a pessoa confirmar na janela.
 - **Sem administrador.** O agente roda como o usuário, na pasta do usuário.
 - **Pacote conferido.** Instalação e atualização baixam só das Releases deste repositório e conferem o sha256 publicado pelo site. A Release também traz o `SHA256SUMS.txt`, e o npm recebe o mesmo arquivo.
 
@@ -53,7 +54,7 @@ Qualquer programa que instala coisas precisa de cuidado. O agente segue estas re
 | Descobrir | O catálogo inteiro, com filtro por categoria, tipo e "roda no meu PC". |
 | Packs | Os packs separados por tema (Terminal e mods, Jogos, Design, Vídeo, Programação, IA no PC, Engenharia reversa), com o progresso de cada um e o botão "Instalar o que falta". |
 | Uso | Quais skills, plugins, conectores e agentes você mais usa, e o que está ligado sem uso (com o custo em tokens). |
-| Fila | Cada instalação, atualização ou mudança com os passos, o log ao vivo, cancelar e os passos que a pessoa precisa fazer. |
+| Fila | Cada instalação, atualização ou mudança com os passos, o log ao vivo, cancelar, os passos que a pessoa precisa fazer e as novidades de cada atualização. |
 | Meu PC | Placa de vídeo, memória, o que roda bem e as ferramentas que já estão no computador. |
 | Ajustes | Idioma (automático, português ou inglês), tema, pasta dos programas, verificação automática, avisos, atualizar sozinho e como desinstalar. |
 
@@ -74,6 +75,12 @@ Sem o agente no ar (computador recém-ligado, agente parado), a janela instalada
 - Skills e pastas que vieram do GitHub: compara o commit local com o do GitHub (`git ls-remote`).
 - Programas instalados pelo npm: `npm outdated -g`.
 - Projeto arquivado no GitHub vira "Descontinuado". Sem mudanças há mais de um ano vira "Parado". Esses dois vêm do catálogo, que o robô atualiza toda semana.
+
+### Voltar versão, ignorar versão e novidades
+
+- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/versoes-anteriores.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões do pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-agent voltar <id>` mostram para qual versão vai; a volta só roda depois da confirmação na janela. Skills e pastas voltam com `git reset --keep <commit>` (recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes do pip com as versões guardadas. Plugins e programas do sistema não têm como fixar versão: o gerenciador abre a página da versão no GitHub para você baixar.
+- **Ignorar uma versão.** Na gaveta de um item com atualização, **Ignorar a versão X** esconde o aviso até sair uma versão diferente de X. **Voltar a avisar** desfaz.
+- **Novidades.** Na gaveta e em cada atualização da **Fila**, **Novidades da versão** busca as notas da Release no GitHub (tag `v<versão>`, depois `<versão>`) só quando você abre. Para quem atualiza por commit, aparece o link de comparação (`/compare/<antes>...<depois>`). As notas aparecem como texto puro.
 
 ### A atualização do próprio agente
 
@@ -100,7 +107,20 @@ A lista do que foi levado fica em `~/.specialist-agent/web.json`.
 
 ## Links do site
 
-O site nunca conversa com o agente. Os botões **Abrir no gerenciador** só abrem uma aba em `http://127.0.0.1:47821/?instalar=superpowers,context7` (ou `?codigo=SA-...`, para um setup grande montado no site). O gerenciador mostra o plano e instala só depois da confirmação. Sem o agente instalado o endereço não abre, por isso o site mostra o comando de instalação junto do botão.
+O site nunca conversa com o agente. Os botões **Instalar com um clique** e **Remover** abrem um link `specialist-agent://`, que o sistema entrega ao agente:
+
+| Link | O que abre no gerenciador |
+|---|---|
+| `specialist-agent://instalar?ids=superpowers,context7` | o plano de instalação |
+| `specialist-agent://instalar?ids=combo%3Aia-local` | o plano do pack inteiro |
+| `specialist-agent://instalar?ids=SA-...` | o plano de um setup grande montado no site |
+| `specialist-agent://remover?ids=ollama` | a confirmação de remover |
+| `specialist-agent://desligar?ids=context7` | a confirmação de desligar |
+
+- **Só para o usuário.** O `agente configurar` (que os instaladores chamam) registra o link na conta da pessoa: `HKCU\Software\Classes\specialist-agent` no Windows, um app pequeno com `CFBundleURLTypes` dentro de `~/.specialist-agent/agente` no Mac (feito com o `osacompile` do próprio sistema) e `~/.local/share/applications/specialist-agent-link.desktop` com `x-scheme-handler/specialist-agent` no Linux. Nada vai para o computador todo. Para não registrar: `specialist-agent agente configurar --sem-protocolo`. O `agente remover` tira o registro.
+- **Lista permitida.** O comando `specialist-agent link <link>` só aceita as três ações, o parâmetro `ids` e alvos que existem no catálogo (`id`, `combo:<id>` ou código `SA-`). Qualquer sobra (outro parâmetro, usuário, porta, `#`, argumento a mais ou opção) recusa o link inteiro.
+- **Sempre com confirmação.** O link liga o agente, se ele estiver parado, e abre a janela no plano ou na confirmação. Nada é instalado, removido ou desligado antes do clique da pessoa.
+- **Sem o link.** Se a página não perder o foco logo depois do clique (agente antigo ou não instalado), o site mostra o caminho de sempre: `http://127.0.0.1:47821/?instalar=...` (ou `?codigo=SA-...`, `?remover=...`, `?desligar=...`) e como instalar. No Windows, o terminal do Node pode piscar por um instante ao abrir o link.
 
 ## Pedir direto ao Claude (conector MCP)
 
@@ -108,6 +128,13 @@ O CLI tem um conector MCP. Ligado no Claude Code, o próprio Claude busca no cat
 
 ```bash
 claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
+```
+
+Também dá para ligar pelo formato de plugins do Claude Code: o repositório traz um marketplace (`.claude-plugin/marketplace.json`) com o plugin `specialist-agent` (`plugins/specialist-agent`), que liga o mesmo conector.
+
+```text
+/plugin marketplace add Howlks/specialist-agent
+/plugin install specialist-agent@specialist-agent
 ```
 
 Para testar direto do código, antes de lançar: `claude mcp add --scope user specialist-agent -- node /caminho/do/projeto/packages/cli/src/main.ts mcp`.
@@ -120,7 +147,9 @@ Para testar direto do código, antes de lançar: `claude mcp add --scope user sp
 | `specialist-agent agente status` | mostra se está no ar, a versão e onde fica o registro |
 | `specialist-agent agente iniciar [--fundo]` | liga o agente no terminal ou em segundo plano |
 | `specialist-agent agente parar` | desliga o agente |
-| `specialist-agent agente configurar` | cria de novo os atalhos e o início automático (`--sem-inicio`, `--sem-atalho`) |
+| `specialist-agent agente configurar` | cria de novo os atalhos, o início automático e os links `specialist-agent://` (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`) |
+| `specialist-agent voltar <id>` | mostra a versão de antes da última atualização e abre o gerenciador para confirmar a volta |
+| `specialist-agent link <link>` | o que o sistema roda num link `specialist-agent://` do site: confere, liga o agente e abre o plano |
 | `specialist-agent agente remover [--tudo]` | desinstala |
 
 ## Rodar no seu computador

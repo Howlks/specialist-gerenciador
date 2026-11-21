@@ -9,6 +9,9 @@ import { isAdvanced, securityLevel } from '../../lib/catalog'
 import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedPackNotice } from '../advanced/AdvancedNotice'
+import { videosDoPack } from '@specialist-agent/core/midia'
+import { Previa, Videos } from '../midia/Midia'
+import m from '../midia/Midia.module.css'
 import { TopBar } from '../shell/TopBar'
 import s from './Packs.module.css'
 
@@ -19,7 +22,7 @@ export function PacksTop() {
 }
 
 function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
-  const { t, tx, ptx, lab } = useI18n()
+  const { t, tx, ptx, lab, lang } = useI18n()
   const a = useActions()
   const byId = useUi((st) => st.byId)
   const mods = p.mods.filter((id) => byId[id])
@@ -38,6 +41,13 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
       {mods.some((id) => securityLevel(byId[id]) === 'risco') && <VerdictTag as="p" kind="no" label={t('seg.packRisk')} />}
       <AdvancedPackNotice pack={p} items={mods.map((id) => byId[id]!)} />
       <Minis items={mods.map((id) => ({ key: id, label: tx(byId[id], 'name'), done: have.has(id) }))} onPick={a.openItem} />
+      <details className={m.mais}>
+        <summary>{t('pv.more')}</summary>
+        <div className={m.maisCorpo}>
+          <Previa previa={p.previa} resumo={t('pv.emptyPack', mods.length, mods.map((id) => tx(byId[id], 'name')).join(', '), ptx(p, 'goal'))} />
+          <Videos videos={videosDoPack(p, mods.map((id) => byId[id]!), lang)} />
+        </div>
+      </details>
       <Bar percent={pct} />
       <div className={s.foot}>
         <span className={s.progress}>{t('pack.progress', got.length, mods.length)}</span>

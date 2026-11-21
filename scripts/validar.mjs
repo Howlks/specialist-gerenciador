@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Confere se o catálogo está consistente antes de gerar o site.
 // Uso: node scripts/validar.mjs  (sai com erro se achar problema)
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,7 +35,90 @@ export function validarAvancado(o, onde) {
   return erros;
 }
 
-export function validarCatalogo({ catalogo, estatisticas }) {
+// Prévia: o mesmo pedido sem e com o item ou pack (imagens "antes" e "depois"), um clipe curto e mudo opcional,
+// o texto alternativo nos dois idiomas e o crédito com a licença. Só arquivos do próprio site (apps/web/public/previas):
+// imagem de terceiros entra copiada para lá, com licença compatível e crédito, nunca por link direto.
+export const LICENCAS_PREVIA = ["proprio", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause"];
+export const MAX_IMAGEM_PREVIA = 400 * 1024;
+export const MAX_CLIPE_PREVIA = 3 * 1024 * 1024;
+const PUBLICO = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "web", "public");
+const IMAGEM_PREVIA = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(webp|avif|png|jpg|jpeg)$/;
+const CLIPE_PREVIA = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(mp4|webm)$/;
+const alt = (x) => typeof x === "string" && x.trim().length >= 10 && x.length <= 300;
+
+/** Tamanho do arquivo em apps/web/public, ou null se não existir. */
+export function tamanhoPublico(src) {
+  const f = join(PUBLICO, ...src.split("/").filter(Boolean));
+  return existsSync(f) ? statSync(f).size : null;
+}
+
+export function validarPrevia(previa, onde, { tamanho = tamanhoPublico } = {}) {
+  const erros = [];
+  if (previa === undefined) return erros;
+  if (!previa || typeof previa !== "object" || Array.isArray(previa)) return [`${onde}: "previa" precisa ser um objeto`];
+  const conhecidos = ["antes", "depois", "tarefa", "tarefaEn", "clipe", "credito"];
+  for (const k of Object.keys(previa)) if (!conhecidos.includes(k)) erros.push(`${onde}: "previa.${k}" não existe`);
+  const arquivo = (campo, re, max, tipo) => {
+    const a = previa[campo];
+    if (!a || typeof a !== "object") return erros.push(`${onde}: falta "previa.${campo}"`);
+    if (!re.test(String(a.src || ""))) return erros.push(`${onde}: "previa.${campo}.src" precisa ser ${tipo} em /previas/<id>/ (sem link para fora)`);
+    if (!alt(a.alt) || !alt(a.altEn)) erros.push(`${onde}: "previa.${campo}" precisa de "alt" e "altEn" (10 a 300 letras)`);
+    const t = tamanho(a.src);
+    if (t === null) erros.push(`${onde}: o arquivo apps/web/public${a.src} não existe`);
+    else if (t > max) erros.push(`${onde}: apps/web/public${a.src} passa de ${Math.round(max / 1024)} KB`);
+  };
+  arquivo("antes", IMAGEM_PREVIA, MAX_IMAGEM_PREVIA, "uma imagem webp, avif, png ou jpg");
+  arquivo("depois", IMAGEM_PREVIA, MAX_IMAGEM_PREVIA, "uma imagem webp, avif, png ou jpg");
+  if (previa.antes?.src && previa.antes.src === previa.depois?.src) erros.push(`${onde}: "previa.antes" e "previa.depois" são a mesma imagem`);
+  if (!texto(previa.tarefa) || !texto(previa.tarefaEn)) erros.push(`${onde}: "previa.tarefa" e "previa.tarefaEn" dizem o pedido feito nas duas imagens (20 a 500 letras)`);
+  if (previa.clipe !== undefined) {
+    arquivo("clipe", CLIPE_PREVIA, MAX_CLIPE_PREVIA, "um vídeo mp4 ou webm");
+    const seg = previa.clipe?.segundos;
+    if (!(Number.isInteger(seg) && seg > 0 && seg <= 20)) erros.push(`${onde}: "previa.clipe.segundos" precisa ser de 1 a 20 (clipe curto e sem som)`);
+  }
+  const c = previa.credito;
+  if (!c || typeof c !== "object") erros.push(`${onde}: falta "previa.credito" (autor e licença)`);
+  else {
+    if (typeof c.autor !== "string" || !c.autor.trim() || c.autor.length > 120) erros.push(`${onde}: "previa.credito.autor" é obrigatório`);
+    if (!LICENCAS_PREVIA.includes(c.licenca)) erros.push(`${onde}: "previa.credito.licenca" precisa ser uma destas: ${LICENCAS_PREVIA.join(", ")}`);
+    if (c.licenca !== "proprio" && !/^https:\/\/\S+$/.test(String(c.fonte || ""))) erros.push(`${onde}: imagem de terceiros precisa de "previa.credito.fonte" (link https de onde veio)`);
+  }
+  return erros;
+}
+
+// Vídeos de criadores: só YouTube ou Instagram, sempre com título, criador, canal e a data da conferência.
+// O site e o gerenciador mostram um cartão próprio e só carregam o player oficial depois do clique.
+export const MAX_VIDEOS = 6;
+export const URL_YOUTUBE = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/;
+export const URL_INSTAGRAM = /^https:\/\/www\.instagram\.com\/(?:p|reel)\/([\w-]{5,40})\/$/;
+const CANAL_YOUTUBE = /^https:\/\/www\.youtube\.com\/(?:@[\w.%-]{2,100}|channel\/UC[\w-]{22}|(?:c|user)\/[\w.%-]{1,100})$/;
+const CANAL_INSTAGRAM = /^https:\/\/www\.instagram\.com\/[\w.]{1,30}\/$/;
+
+export function validarVideos(videos, onde) {
+  const erros = [];
+  if (videos === undefined) return erros;
+  if (!Array.isArray(videos) || !videos.length || videos.length > MAX_VIDEOS) return [`${onde}: "videos" precisa ser uma lista de 1 a ${MAX_VIDEOS} vídeos`];
+  const vistos = new Set();
+  videos.forEach((v, i) => {
+    const aqui = `${onde}, vídeo ${i + 1}`;
+    if (!v || typeof v !== "object") return erros.push(`${aqui}: precisa ser um objeto`);
+    const conhecidos = ["url", "titulo", "criador", "canal", "idioma", "verificado"];
+    for (const k of Object.keys(v)) if (!conhecidos.includes(k)) erros.push(`${aqui}: "${k}" não existe`);
+    const yt = URL_YOUTUBE.test(String(v.url || ""));
+    const ig = URL_INSTAGRAM.test(String(v.url || ""));
+    if (!yt && !ig) erros.push(`${aqui}: "url" precisa ser https://www.youtube.com/watch?v=<id> ou https://www.instagram.com/p/<id>/`);
+    if (vistos.has(v.url)) erros.push(`${aqui}: vídeo repetido`);
+    vistos.add(v.url);
+    for (const campo of ["titulo", "criador"]) if (typeof v[campo] !== "string" || !v[campo].trim() || v[campo].length > 200) erros.push(`${aqui}: falta "${campo}"`);
+    if (yt && !CANAL_YOUTUBE.test(String(v.canal || ""))) erros.push(`${aqui}: "canal" precisa ser o link do canal no YouTube (https://www.youtube.com/@nome)`);
+    if (ig && !CANAL_INSTAGRAM.test(String(v.canal || ""))) erros.push(`${aqui}: "canal" precisa ser o perfil no Instagram (https://www.instagram.com/nome/)`);
+    if (v.idioma !== undefined && v.idioma !== "pt" && v.idioma !== "en") erros.push(`${aqui}: "idioma" é pt ou en`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v.verificado || ""))) erros.push(`${aqui}: falta "verificado" (a data em que o vídeo foi conferido, AAAA-MM-DD)`);
+  });
+  return erros;
+}
+
+export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPublico }) {
   const erros = [];
   const ids = new Set();
   // Cada ferramenta do computador precisa da explicação que aparece no "?" do app (em português e em inglês)
@@ -57,7 +140,8 @@ export function validarCatalogo({ catalogo, estatisticas }) {
     const frases = (l) => Array.isArray(l) && l.length >= 2 && l.length <= 4 && l.every((x) => typeof x === "string" && x.trim() && x.length <= 120);
     if (item.poderes !== undefined && !frases(item.poderes)) erros.push(`${onde}: "poderes" precisa ter de 2 a 4 frases curtas`);
     if (item.en?.poderes !== undefined && !frases(item.en.poderes)) erros.push(`${onde}: "en.poderes" precisa ter de 2 a 4 frases curtas`);
-    if (item.video !== undefined && !/^https:\/\/(www\.youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{11}$/.test(item.video)) erros.push(`${onde}: "video" precisa ser um link do YouTube`);
+    if (item.video !== undefined) erros.push(`${onde}: "video" virou "videos" (lista com url, titulo, criador, canal e verificado)`);
+    erros.push(...validarVideos(item.videos, onde), ...validarPrevia(item.previa, onde, { tamanho }));
     const verifica = TIPOS_INSTALACAO[item.i?.t];
     if (!verifica) erros.push(`${onde}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!verifica(item.i)) erros.push(`${onde}: instalação "${item.i.t}" incompleta`);
@@ -76,6 +160,7 @@ export function validarCatalogo({ catalogo, estatisticas }) {
     for (const id of p.mods || []) if (!ids.has(id)) erros.push(`pack ${p.id}: item "${id}" não existe`);
     if (catalogo.temas && !catalogo.temas[p.tema]) erros.push(`pack ${p.id}: tema desconhecido "${p.tema}"`);
     if (p.rede !== undefined) erros.push(`pack ${p.id}: "rede" vale só para itens`);
+    erros.push(...validarVideos(p.videos, `pack ${p.id}`), ...validarPrevia(p.previa, `pack ${p.id}`, { tamanho }));
     erros.push(...validarAvancado(p, `pack ${p.id}`));
   }
   return erros;
