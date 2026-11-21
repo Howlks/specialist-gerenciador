@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "author": "Herbert Vicente Cotta Julio <hello@howlks.com> (https://howlks.com)",
-  "description": "O site specialistagent.com.br (Next.js, exportado como p\u00e1ginas est\u00e1ticas para o GitHub Pages).",
+  "description": "O site specialistagent.com.br (Next.js, exportado como páginas estáticas para o GitHub Pages).",
   "scripts": {
     "predev": "node scripts/preparar.mjs",
     "dev": "next dev -p 4321",
@@ -19,7 +19,7 @@
     "@specialist-agent/brand": "*",
     "@specialist-agent/core": "*",
     "@specialist-agent/sync": "*",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
