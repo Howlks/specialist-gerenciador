@@ -4,8 +4,15 @@ import { randomBytes } from 'node:crypto'
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
+/**
+ * A geração do código secreto. Sobe quando muda o que sai dele (o cookie da janela passou a ser
+ * derivado do código): o código antigo é trocado na primeira vez que o agente novo liga.
+ */
+export const GERACAO_DO_TOKEN = 2
+
 export interface EstadoAgente {
   token: string
+  geracao?: number
   porta?: number
   pid?: number
   versao?: string
@@ -34,9 +41,9 @@ function gravar(arquivo: string, e: EstadoAgente) {
 /** O código secreto: criado uma vez (256 bits aleatórios) e guardado. */
 export function garantirToken(arquivo: string): string {
   const atual = lerEstado(arquivo)
-  if (atual) return atual.token
+  if (atual && atual.geracao === GERACAO_DO_TOKEN) return atual.token
   const token = randomBytes(32).toString('base64url')
-  gravar(arquivo, { token })
+  gravar(arquivo, { ...atual, token, geracao: GERACAO_DO_TOKEN })
   return token
 }
 
