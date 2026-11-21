@@ -61,7 +61,7 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
 
 export async function runMcp(version: string, { compacto = false }: { compacto?: boolean } = {}): Promise<number> {
   const { catalog } = loadCliCatalog()
-  let ia: IA = 'claude'
+  let ia: IA | null = null
   const tools = createTools({ catalog, ia: () => ia })
   const opcoes: OpcoesMcp = { compacto, cliente: (nome) => (ia = iaDoCliente(nome)) }
   const rl = createInterface({ input: process.stdin })

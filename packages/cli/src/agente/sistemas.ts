@@ -197,8 +197,9 @@ export const plistLinkMac = (): string[] => [
 
 // ---------- Linux e o comando no Mac ----------
 
-/** Exec= de um .desktop: argumentos entre aspas, com \\ " ` $ escapados (especificação do freedesktop). */
-const execDesktop = (args: string[]) => args.map((a) => '"' + a.replace(/[\\"`$]/g, (m) => '\\' + m) + '"').join(' ')
+/** Exec= de um .desktop: argumentos entre aspas, com \\ " ` $ escapados e % dobrado (especificação do freedesktop:
+ *  um % solto vira código de campo, como %u ou %f). */
+const execDesktop = (args: string[]) => args.map((a) => '"' + a.replace(/[\\"`$]/g, (m) => '\\' + m).replace(/%/g, '%%') + '"').join(' ')
 
 export function desktopAbrirLinux(a: Pick<Alvo, 'node' | 'carregador'>, icone: string): string {
   return `[Desktop Entry]
@@ -248,3 +249,6 @@ export function semProtocoloMimeapps(texto: string): string {
 }
 
 export const comandoUnix = (node: string, carregador: string) => `#!/bin/sh\nexec ${sh(node)} ${sh(carregador)} "$@"\n`
+
+/** O texto é o comando que o agente gera (aponta para o carregador dele)? Só esse arquivo o agente regrava ou apaga. */
+export const ehComandoUnixNosso = (texto: string, carregador: string) => texto.startsWith('#!/bin/sh\nexec ') && texto.endsWith(` ${sh(carregador)} "$@"\n`)

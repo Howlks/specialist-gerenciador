@@ -170,9 +170,79 @@ describe('servidor do agente', () => {
     expect(mesmoCodigo('abd', 'abc')).toBe(false)
     expect(mesmoCodigo(null, 'abc')).toBe(false)
     expect(lerCookie(`a=1; ${COOKIE}=xyz; b=2`, COOKIE)).toBe('xyz')
+    // Cookie com % malformado conta como ausente (R12).
+    expect(lerCookie(`${COOKIE}=%E0%A4%A`, COOKIE)).toBeNull()
+    expect(lerCookie(`a=%; ${COOKIE}=ok`, COOKIE)).toBe('ok')
     expect(destinoSeguro('/\\evil')).toBe('/')
     expect(destinoSeguro('https://evil')).toBe('/')
     expect(destinoSeguro('/packs')).toBe('/packs')
+  })
+})
+
+describe('cookie malformado (R12)', () => {
+  test('sa_sessao com % que o decodeURIComponent recusa dá 401 sem-sessao, nunca 500, e o log não registra falha', async () => {
+    const dir = tmp('sa-log-')
+    const servidor = criarServidor({ porta: 0, token: 'x'.repeat(43), versao: '9.9.9', uiDir: null, metodos: new Set(['plan']), chamar: async () => ({}), eventos: criarEventos(), log: criarLog({ dir }) })
+    const porta = await servidor.iniciar()
+    try {
+      for (const ruim of [`${COOKIE}=%E0%A4%A`, `${COOKIE}=%`, `a=1; ${COOKIE}=%zz`]) {
+        const r = await pedir(porta, '/api/chamar/plan', { metodo: 'POST', cabecalhos: { 'content-type': 'application/json', cookie: ruim }, corpo: '[]' })
+        expect([ruim, r.status, JSON.parse(r.corpo).erro]).toEqual([ruim, 401, 'sem-sessao'])
+      }
+      // A janela entra de novo pelo /entrar, que grava o cookie certo.
+      const codigo = servidor.novoCodigoDeEntrada()
+      const entrou = await pedir(porta, `/entrar?c=${codigo}`, { cabecalhos: { cookie: `${COOKIE}=%E0%A4%A` } })
+      expect(entrou.status).toBe(302)
+      expect(String(entrou.cabecalhos['set-cookie'])).toContain(COOKIE + '=')
+      const log = existsSync(join(dir, 'agente.log')) ? readFileSync(join(dir, 'agente.log'), 'utf8') : ''
+      expect(log).not.toContain('pedido falhou')
+    } finally {
+      await servidor.parar()
+    }
+  })
+})
+
+describe('diálogo aberto não trava o agente (R9)', () => {
+  test('escolher pasta e mandar para a lixeira esperam o programa do sistema, e as outras chamadas e o /saude respondem antes', async () => {
+    const esperando = new Map<string, (r: { status: number | null; stdout: string }) => void>()
+    let apagado = false
+    const alvo = 'C:\\Users\\a\\pasta velha'
+    // O run falso só termina quando o teste manda: como o diálogo do Windows aberto na frente da pessoa.
+    const run = (_cmd: string, args: string[]) => new Promise<{ status: number | null; stdout: string }>((fim) => esperando.set(args[0] === '-STA' ? 'pasta' : 'lixeira', fim))
+    const sistema = criarSistema({ os: 'win', env: {}, home: tmp(), lixeiraPropria: tmp(), run, existe: (p) => p === alvo && !apagado, ehPasta: () => true })
+    const token = 'x'.repeat(43)
+    const servidor = criarServidor({
+      porta: 0,
+      token,
+      versao: '9.9.9',
+      uiDir: null,
+      metodos: new Set(['pickFolder', 'trash', 'plan']),
+      chamar: async (metodo) => (metodo === 'pickFolder' ? sistema.escolherPasta('C:\\base', 'Escolha') : metodo === 'trash' ? sistema.lixeira(alvo) : { ok: 1 }),
+      eventos: criarEventos(),
+      log: semLog,
+    })
+    const porta = await servidor.iniciar()
+    const cab = { 'content-type': 'application/json', cookie: `${COOKIE}=${valorDoCookie(token)}` }
+    try {
+      const pasta = pedir(porta, '/api/chamar/pickFolder', { metodo: 'POST', cabecalhos: cab, corpo: '[]' })
+      const lixo = pedir(porta, '/api/chamar/trash', { metodo: 'POST', cabecalhos: cab, corpo: '[]' })
+      let respondeu = 0
+      void pasta.then(() => respondeu++)
+      void lixo.then(() => respondeu++)
+      while (esperando.size < 2) await new Promise((r) => setTimeout(r, 5))
+      // Os dois diálogos estão abertos: o agente ainda atende.
+      expect((await pedir(porta, '/saude')).status).toBe(200)
+      expect((await pedir(porta, '/api/chamar/plan', { metodo: 'POST', cabecalhos: cab, corpo: '[]' })).status).toBe(200)
+      expect(respondeu).toBe(0)
+      // A pessoa escolhe a pasta e a lixeira termina.
+      apagado = true
+      esperando.get('pasta')!({ status: 0, stdout: 'C:\\nova\r\n' })
+      esperando.get('lixeira')!({ status: 0, stdout: '' })
+      expect(JSON.parse((await pasta).corpo).valor).toBe('C:\\nova')
+      expect(JSON.parse((await lixo).corpo).valor).toBe(true)
+    } finally {
+      await servidor.parar()
+    }
   })
 })
 
@@ -313,7 +383,7 @@ describe('atualização do agente', () => {
 describe('o que o agente pede ao sistema', () => {
   test('abre só endereços da web, sem passar por shell', () => {
     const chamados: [string, string[]][] = []
-    const s = criarSistema({ os: 'win', env: {}, home: 'C:\\U', lixeiraPropria: 'C:\\L', spawn: (c, a) => (chamados.push([c, a]), { on: () => undefined, unref: () => undefined }), run: () => ({ status: 1, stdout: '' }), existe: () => false })
+    const s = criarSistema({ os: 'win', env: {}, home: 'C:\\U', lixeiraPropria: 'C:\\L', spawn: (c, a) => (chamados.push([c, a]), { on: () => undefined, unref: () => undefined }), run: async () => ({ status: 1, stdout: '' }), existe: () => false })
     expect(s.abrirUrl('https://specialistagent.com.br/?a=1&b=2')).toBe(true)
     expect(chamados[0]).toEqual(['rundll32.exe', ['url.dll,FileProtocolHandler', 'https://specialistagent.com.br/?a=1&b=2']])
     expect(s.abrirUrl('file:///C:/Windows/System32/calc.exe')).toBe(false)
@@ -322,13 +392,13 @@ describe('o que o agente pede ao sistema', () => {
     expect(urlPermitida('ms-settings:appsfeatures', 'mac')).toBeNull()
   })
 
-  test('janela de app no navegador padrão do Windows quando é Chrome, Edge ou Brave', () => {
-    expect(padraoWindows(() => ({ status: 0, stdout: '    ProgId    REG_SZ    ChromeHTML\r\n' }))).toBe('chrome')
-    expect(padraoWindows(() => ({ status: 0, stdout: '    ProgId    REG_SZ    FirefoxURL-308046B0AF4A39CB\r\n' }))).toBe('outro')
+  test('janela de app no navegador padrão do Windows quando é Chrome, Edge ou Brave', async () => {
+    expect(await padraoWindows(async () => ({ status: 0, stdout: '    ProgId    REG_SZ    ChromeHTML\r\n' }))).toBe('chrome')
+    expect(await padraoWindows(async () => ({ status: 0, stdout: '    ProgId    REG_SZ    FirefoxURL-308046B0AF4A39CB\r\n' }))).toBe('outro')
     const chamados: string[] = []
     const edge = navegadoresApp('win', {}, 'C:\\U').find((n) => n.nome === 'edge')!.caminho
-    const s = criarSistema({ os: 'win', env: {}, home: 'C:\\U', lixeiraPropria: 'C:\\L', spawn: (c, a) => (chamados.push(c, ...a), { on: () => undefined, unref: () => undefined }), run: () => ({ status: 0, stdout: 'ProgId    REG_SZ    FirefoxURL' }), existe: (p) => p === edge })
-    expect(s.abrirJanela('http://127.0.0.1:47821/')).toBe(true)
+    const s = criarSistema({ os: 'win', env: {}, home: 'C:\\U', lixeiraPropria: 'C:\\L', spawn: (c, a) => (chamados.push(c, ...a), { on: () => undefined, unref: () => undefined }), run: async () => ({ status: 0, stdout: 'ProgId    REG_SZ    FirefoxURL' }), existe: (p) => p === edge })
+    expect(await s.abrirJanela('http://127.0.0.1:47821/')).toBe(true)
     expect(chamados).toEqual([edge, '--app=http://127.0.0.1:47821/', '--window-size=1280,840'])
   })
 

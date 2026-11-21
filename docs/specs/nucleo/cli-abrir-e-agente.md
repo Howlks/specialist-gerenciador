@@ -4,7 +4,7 @@
 
 ## O que faz
 
-`abrir` instala o agente local na pasta do usuário (na primeira vez), liga e abre o gerenciador. `agente` liga, desliga, mostra o estado, configura atalhos e remove. O servidor do agente está em `apps/gerenciador` (veja `docs/specs/gerenciador/`).
+`abrir` instala o agente local na pasta do usuário (na primeira vez), liga e abre o gerenciador. `agente` liga, desliga, mostra o estado, configura atalhos e remove. O servidor do agente está em `apps/gerenciador` (veja `docs/specs/gerenciador/`). Depois de instalado, o agente se atualiza sozinho e limpa `versoes/` (veja `docs/specs/gerenciador/atualizacao-do-agente.md`). O instalador do site está em `docs/specs/site/instaladores.md`.
 
 ## Regras
 
@@ -12,36 +12,45 @@ R1. Tudo fica em `~/.specialist-agent` (ou `SA_HOME`), sem administrador: `agent
 R2. Comando no terminal: `~/.specialist-agent/bin/specialist-agent.cmd` no Windows; `~/.local/bin/specialist-agent` no Mac e no Linux.
 R3. Primeira vez pelo `npx`: copia `dist`, `package.json`, `README.md` e `LICENSE` para `versoes/<v>`, grava o carregador e `atual.json`.
 R4. `npx` com versão mais nova que a instalada atualiza. Versão igual ou mais velha usa a instalada.
-R5. O primeiro `abrir` liga o início automático e, no Windows, cria o atalho na área de trabalho.
+R5. A primeira cópia pelo `npx` roda `configurar` sem perguntar: início automático, protocolo `specialist-agent://` e, no Windows, atalho na área de trabalho. Na troca de versão vale o que está em `preferencias.json` (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`); sem esse arquivo, ou ilegível, volta tudo ligado (quem instalou na v3.2.0 com `--sem-*` e não tem o arquivo perde a escolha uma vez).
 R6. O carregador abre a versão de `atual.json`. Se ela não importa, grava a anterior e abre a anterior.
-R7. Agente no ar com versão mais velha que a do pacote é desligado e ligado de novo.
+R7. Agente no ar com versão mais velha que a do pacote é desligado (com o código de `agente.json`) e ligado de novo. Sem o código, ou se ele não desliga, `abrir` sai com 1 (`nao-desligou`) em vez de fingir que abriu a versão nova.
 R8. A janela abre por `/entrar?c=<código de uso único>&ir=<caminho>`. O código secreto nunca vai no endereço.
 R9. `abrir <itens>` resolve alvos e abre em `/?instalar=<ids>`. Alvo desconhecido: saída 1.
 R10. `--sem-janela` liga o agente sem abrir a janela. `SA_SEM_INSTALAR` roda o agente do pacote, sem copiar.
 R11. `agente iniciar` roda em primeiro plano; `--fundo` solta o processo e espera até 15 s. Porta ocupada por outro programa: saída 1.
-R12. `agente parar` usa o código secreto de `agente.json`. `agente status` mostra versão no ar, versão instalada e o arquivo de registro.
+R12. `agente parar` usa o código secreto de `agente.json`; sem agente no ar, diz "O agente já está desligado." e sai com 0; com o agente no ar e sem o arquivo, não dá para desligar: avisa e sai com 1; se o desligamento falha, sai com 1. `agente status` mostra versão no ar, versão instalada e o arquivo de registro.
 R13. `agente configurar` só roda a partir de `versoes/<v>`. Aceita `--sem-inicio`, `--sem-atalho`, `--sem-protocolo`.
 R14. Windows: atalhos `.lnk` em Programas, Área de Trabalho e Inicializar; entrada de desinstalar em `HKCU`; PATH do usuário; protocolo em `HKCU\Software\Classes`.
 R15. Mac: app em `~/Applications`, LaunchAgent `br.com.specialistagent.agente`, applet para os links. Linux: `.desktop`, autostart XDG, `xdg-mime`.
-R16. `agente remover` desliga o agente e tira atalhos, início automático e protocolo. `--tudo` apaga também `~/.specialist-agent`.
+R16. `agente remover` desliga o agente (no ar e sem conseguir desligar, recusa e sai com 1, sem apagar nada) e tira atalhos, início automático e protocolo. Sem `--tudo`, apaga `agente/` (todas as versões), `node/` e o comando no terminal; no Windows, `bin/` e `node/` saem uns 2 s depois, por um `cmd` à parte. Ajustes, logs e `agente.json` ficam. `--tudo` apaga `~/.specialist-agent` inteiro, mas recusa (saída 1, antes de desligar o agente) se há item guardado na biblioteca, item desligado em `disabled/`, `perfis.json`, `lixeira/` ou `conta/` com conteúdo, ou arquivo ilegível (conta como cheio). A recusa só cita o que existe. `conta/` guarda `perfil.json` e `dispositivo.json` mesmo depois de sair da conta: quem entrou uma vez só usa `--tudo` apagando a pasta à mão (decisão conservadora). Antes de apagar, `--tudo` tira das IAs o conector e a skill do roteador que o agente criou; confere o arquivo de todas as IAs antes de tirar de qualquer uma, e um ilegível para tudo sem mudar nada. O que a pessoa mudou depois fica.
 R17. `saude` só reconhece o agente quando `/saude` responde `app: specialist-agent`.
+R18. Instalador do site: extrai o `.tgz` em `versoes/<v>`, roda `agente configurar` (com `--sem-inicio` se houver `SA_SEM_INICIO`) e depois `abrir` pelo carregador (com `--sem-janela` se houver `SA_SEM_ABRIR`). Nesse caminho, `abrir` não copia nem reconfigura.
+R19. Pacote sem `dist/interface/index.html`, fora de `versoes/<v>` e sem carregador: `abrir` diz que o pacote não tem a janela e sai com 1.
+R20. Sem código de entrada ou sem conseguir abrir a janela, `abrir` mostra `Abra no navegador: <url>` e sai com 0.
+R21. `agente` sem ação é `status`. Sinônimos: `start`/`ligar`, `stop`/`desligar`, `estado`, `setup`, `desinstalar`/`uninstall`. Ação desconhecida: erro de uso.
+R22. `pedirAoAgente` (usado pelo conector MCP) manda `POST /api/pedido {ids}` com o código secreto. Sem `agente.json`, sem agente no ar ou com erro, devolve `false`.
 
 ## Arquivos
 
-- `packages/cli/src/commands/abrir.ts:22` — `cmdAbrir`
-- `packages/cli/src/agente/abrir.ts:43` — `abrirGerenciador`
+- `packages/cli/src/commands/abrir.ts:22` — `cmdAbrir`; `:37` — `abrirEm` e as saídas
+- `packages/cli/src/agente/abrir.ts:30` — `garantirInstalacao`; `:43` — `abrirGerenciador`; `:73` — `pedirAoAgente`
 - `packages/cli/src/agente/caminhos.ts:29` — pastas e carregador
+- `packages/cli/src/agente/processo.ts:19` — `saude`, `esperarNoAr`, `desligar`
 - `packages/cli/src/agente/instalacao.ts:173` — `configurar`; `:253` — `remover`
 - `packages/cli/src/agente/sistemas.ts` — scripts por sistema
 - `packages/cli/src/commands/agente.ts:23` — `cmdAgente`
+- `apps/web/public/instalar.sh:102` — extrai, configura e abre (o `instalar.ps1` faz o mesmo)
 
 ## Testes
 
 - `packages/cli/test/agente.test.ts` — atalhos, instalar, configurar e remover em pasta falsa
 - `packages/cli/test/protocolo.test.ts` — registro do protocolo por sistema
-- `.github/workflows/testar-instalacao.yml` — instalação de verdade nos três sistemas
+- `.github/workflows/testar-instalacao.yml` — instalação de verdade nos três sistemas, pelo instalador do site (R18), não pelo `npx`
+- `packages/cli/test/abrir.test.ts` — `abrirGerenciador` e `cmdAgente` (`parar`, `remover`) com agente falso, e as preferências na troca de versão
+- Sem teste: `pedirAoAgente` (R22).
 
 ## Falhas conhecidas
 
-- `agente remover --tudo` apaga `~/.specialist-agent` inteiro, incluindo `biblioteca/`: skills e conectores guardados pelo controlador somem, e a mensagem diz que nada do que foi instalado saiu (`packages/cli/src/agente/instalacao.ts:274`, `packages/cli/src/commands/agente.ts:100`).
-- O primeiro `abrir` liga o início automático e cria atalho sem perguntar; as opções `--sem-inicio` e `--sem-atalho` só existem em `agente configurar` (`packages/cli/src/agente/abrir.ts:38`).
+- Quem instalou na v3.2.0 com `--sem-inicio`, `--sem-atalho` ou `SA_SEM_INICIO` não tem `preferencias.json`: a primeira atualização pelo `npx` liga tudo de novo. A primeira cópia também liga início automático e atalho sem perguntar (padrão de propósito; decisão do Herbert).
+- `--sem-atalho` não apaga um atalho da área de trabalho que já existe: o script só deixa de criar (`packages/cli/src/agente/sistemas.ts:53`).

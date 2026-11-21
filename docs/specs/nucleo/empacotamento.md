@@ -12,27 +12,41 @@ R1. `npm run build -w specialist-agent` e o `prepack` rodam `packages/cli/script
 R2. A pasta `dist` é apagada e recriada a cada build.
 R3. A janela (`apps/gerenciador`) é gerada pelo Vite em `dist/interface`.
 R4. O esbuild gera três arquivos ESM para Node 20: `specialist-agent.mjs`, `hw-worker.mjs` e `usage-worker.mjs`.
-R5. Valores fixados no build: `__SA_GOOGLE_CLIENT_ID__` (do config), `__SA_GOOGLE_SECRET__` (variável `SA_GOOGLE_DESKTOP_SECRET`), `__SA_SPONSORS__` (dono do Pro) e `__SA_FEED__` (feed do app para o primeiro uso sem internet).
-R6. Vão junto: `dist/catalog.json` (cópia de `catalog/catalog.json`), `dist/icones/` e `dist/licencas/`.
-R7. `dist/licencas/` leva os `OFL-*.txt` das fontes, `LICENSE-CONTENT.md`, `MARCA.md` e `TERCEIROS.txt` (licenças MIT de `react`, `react-dom` e `scheduler`).
-R8. O build falha se faltar algum `OFL-*.txt` em `packages/brand/fonts`.
-R9. O pacote publica só `dist`, `README.md` e `LICENSE`. O executável é `dist/specialist-agent.mjs`.
+R5. Valores fixados no build: `__SA_GOOGLE_CLIENT_ID__` (`conta.googleClientIdDesktop` do config), `__SA_GOOGLE_SECRET__` (variável `SA_GOOGLE_DESKTOP_SECRET`), `__SA_SPONSORS__` (R14) e `__SA_FEED__` (R15). Sem valor no config ou na variável, os três primeiros saem como texto vazio.
+R6. Vão junto: `dist/catalog.json` (cópia de `catalog/catalog.json`), `dist/icones/` (`icone.png` e `icone.ico`) e `dist/licencas/`.
+R7. `dist/licencas/` leva os `OFL-*.txt` das fontes, `LICENSE-CONTENT.md`, `MARCA.md` e `TERCEIROS.txt` (versão e licença MIT de `react`, `react-dom` e `scheduler`, lidas de `node_modules`).
+R8. O build copia todo `OFL-*.txt` de `packages/brand/fonts` e falha só quando não acha nenhum. Não confere cada fonte contra a licença dela.
+R9. O pacote publica só `dist`, `README.md` e `LICENSE`. O executável é `dist/specialist-agent.mjs`. `packages/cli/LICENSE` é gerado pelo build, copiado do `LICENSE` da raiz, e o git o ignora (`.gitignore:10`).
 R10. Licença declarada: `MIT AND CC-BY-4.0 AND OFL-1.1`. `publishConfig`: `access: public`, `provenance: true`.
 R11. O pacote exige Node 20 ou mais novo. O repositório, para desenvolver, exige Node 22.22 ou mais novo.
-R12. O terminal acha o catálogo em `dist/catalog.json`; rodando do código, usa `catalog/catalog.json` da raiz.
+R12. O terminal acha o catálogo em `dist/catalog.json`; rodando do código, usa `catalog/catalog.json` da raiz. Uma cópia baixada em `~/.specialist-agent/catalog.json` passa na frente quando o `atualizadoEm` dela é igual ou maior; cópia com defeito gera aviso e o terminal fica com a do pacote (detalhes em `nucleo/catalogo-validar-baixar.md`, R9 e R10).
+R13. `npm run app` roda `scripts/dados.mjs`, depois `empacotar.mjs`, e abre `dist/specialist-agent.mjs abrir`. Sem `--instalar`, passa `SA_SEM_INSTALAR=1`. Para no primeiro passo que falha.
+R14. `__SA_SPONSORS__` é o login de `apoio.githubSponsors` só quando `pro.ligado === true` e o login casa com `^[A-Za-z0-9-]{1,39}$`; senão, texto vazio.
+R15. `__SA_FEED__` é `montarFeedApp({ config })`, com `geradoEm` igual à hora do build. O pacote do agente só entra com URL de Release de `Howlks` ou `HerbertJulio` terminada em `.tgz` e sha256 de 64 caracteres hexadecimais; senão, `url` e `sha256` saem vazios.
+R16. O esbuild tira os comentários de licença (`legalComments: 'none'`) dos três arquivos de R4, não só da janela.
+R17. No lançamento, `lancar-versao.yml` gera o `.tgz` com `npm pack` (que dispara o `prepack`) e o `SHA256SUMS.txt`, e o job `npm` publica esse mesmo arquivo (detalhes em `operacao/versao-e-lancamento.md`).
 
 ## Arquivos
 
 - `packages/cli/scripts/empacotar.mjs:33` — build do esbuild
-- `packages/cli/package.json` — `bin`, `files`, `publishConfig`
+- `packages/cli/package.json` — `bin`, `files`, `publishConfig`, `engines`
 - `packages/cli/src/context.ts:13` — onde o terminal acha o catálogo
+- `packages/core/src/node/catalog.ts:23` — `loadCatalog`, catálogo do pacote ou cópia baixada
+- `packages/cli/src/pro/dono.ts:10` — `donoDoPro`, valor de `__SA_SPONSORS__`
 - `scripts/feed-app.mjs:16` — `montarFeedApp`, usado no build
+- `scripts/app.mjs:14` — `npm run app`
+- `.github/workflows/lancar-versao.yml:117` — `npm pack` e `SHA256SUMS.txt` no lançamento
 
 ## Testes
 
-- Sem teste unitário. O pacote gerado é instalado de verdade em `.github/workflows/testar-instalacao.yml`.
+- `packages/cli/test/cli.test.ts:43` — `donoDoPro` (R14): Sponsors sem `pro.ligado`, Pro ligado, login estranho e o config do repositório.
+- `apps/web/test/dados.test.ts:59` — `montarFeedApp` (R15): recusa pacote fora das Releases, aceita o de Howlks e HerbertJulio.
+- `packages/core/test/core.test.ts:312` — `loadCatalog` (R12): cópia mais nova, mais velha e quebrada.
+- O build em si não tem teste unitário. O pacote gerado é instalado de verdade em `.github/workflows/testar-instalacao.yml:50`.
 
 ## Falhas conhecidas
 
 - O catálogo embutido envelhece com o pacote: sem `--atualizar` (terminal) ou sem o feed do site (gerenciador), a pessoa vê os dados do dia do build.
-- `dist/licencas/TERCEIROS.txt` lista só `react`, `react-dom` e `scheduler`, que são as únicas dependências de terceiros empacotadas hoje. A lista é fixa no script: uma dependência nova entra no pacote sem a licença dela (`empacotar.mjs:71`).
+- `dist/licencas/TERCEIROS.txt` lista só `react`, `react-dom` e `scheduler`, e o texto dele fala só da janela (`packages/cli/scripts/empacotar.mjs:76`). A lista é fixa no script (`empacotar.mjs:71`): uma dependência nova, na janela ou no bundle Node (que também perde os comentários de licença, R16), entra no pacote sem a licença dela. Hoje o bundle Node só importa pacotes do próprio repositório.
+- Se sumir um `OFL-*.txt` e ficar outro, o build passa e a fonte vai no pacote sem a licença (`packages/cli/scripts/empacotar.mjs:66-67`).
+- O comentário em `packages/cli/scripts/empacotar.mjs:53` diz que o feed leva "Patrocínios", mas `scripts/feed-app.mjs:3` diz "sem patrocínio pago" e o feed não tem esse campo. O comentário está velho.

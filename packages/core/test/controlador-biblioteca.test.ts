@@ -1,7 +1,7 @@
 // Biblioteca e perfis: guardar e devolver cada tipo de item, perfil liga e desliga, restauração volta tudo,
 // nada é apagado, o roteador entra e sai, achar e carregar sob demanda, e a medida dos conectores.
 import { describe, expect, it } from 'vitest'
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { lerToml, tabelaPorCaminho } from '../src/controlador/toml.ts'
@@ -18,7 +18,7 @@ function novo() {
   const casa = montarCasa()
   const ctl = criarControlador({ home: casa.home, projeto: casa.projeto, env: {}, os: 'linux', catalog, agora: AGORA })
   // A foto ignora o que é do próprio Specialist Agent (biblioteca, manifesto, perfis).
-  const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent'))
+  const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
   return { casa, ctl, foto }
 }
 
@@ -272,3 +272,313 @@ rl.on('line', (l) => {
   if (m.method === 'tools/list' && m.params?.cursor === 'p2') out({ jsonrpc: '2.0', id: m.id, result: { tools: [{ name: 'dois', description: 'Segunda', inputSchema: { type: 'object' } }] } })
 })
 `
+
+describe('configuração: nunca perder e sempre ter volta (R1, R2)', { timeout: 30000 }, () => {
+  const ler = (p: string) => readFileSync(p, 'utf8')
+  const achar = (ctl: ReturnType<typeof novo>['ctl'], id: string) => ctl.universo('claude').find((i) => i.id === id)!
+
+  it('guardar (flag) para com o caminho no erro e deixa o settings.json igual byte a byte', () => {
+    const { casa, ctl } = novo()
+    const item = achar(ctl, 'claude:plugin:vid@mkt')
+    const alvo = join(casa.home, '.claude', 'settings.json')
+    for (const ruim of ['{\n  // comentário\n  "theme": "dark"\n}', '{"theme":"dark",}', '[1, 2]', '"texto"', '']) {
+      writeFileSync(alvo, ruim)
+      expect(() => ctl.biblioteca.guardar(item), ruim).toThrow(alvo)
+      expect(ler(alvo)).toBe(ruim)
+      expect(ctl.biblioteca.ler().guardados).toEqual([])
+    }
+  })
+
+  it('guardar (json) com o ~/.claude.json ilegível não mexe em nada e o item não vai para a biblioteca', () => {
+    const { casa, ctl } = novo()
+    const item = achar(ctl, 'claude:mcp:playwright')
+    const alvo = join(casa.home, '.claude.json')
+    const ruim = '{ "mcpServers": { "playwright": {}, },\n}'
+    writeFileSync(alvo, ruim)
+    expect(() => ctl.biblioteca.guardar(item)).toThrow(alvo)
+    expect(ler(alvo)).toBe(ruim)
+    expect(existsSync(join(casa.home, '.specialist-agent', 'biblioteca', 'claude', 'mcp', 'playwright.json'))).toBe(false)
+    expect(ctl.biblioteca.ler().guardados).toEqual([])
+  })
+
+  it('erro de leitura que não é arquivo ausente também para (pasta no lugar do arquivo)', () => {
+    const { casa, ctl } = novo()
+    const item = achar(ctl, 'claude:plugin:vid@mkt')
+    const alvo = join(casa.home, '.claude', 'settings.json')
+    rmSync(alvo)
+    mkdirSync(alvo)
+    expect(() => ctl.biblioteca.guardar(item)).toThrow(alvo)
+    expect(existsSync(alvo)).toBe(true)
+  })
+
+  it('devolver (json e flag) com o arquivo ilegível para e o item continua guardado', () => {
+    const { casa, ctl } = novo()
+    ctl.guardar(['playwright', 'vid@mkt'], { ia: 'claude' })
+    const json = join(casa.home, '.claude.json')
+    const settings = join(casa.home, '.claude', 'settings.json')
+    const lista = ctl.biblioteca.ler().guardados
+    for (const [arq, id] of [[json, 'claude:mcp:playwright'], [settings, 'claude:plugin:vid@mkt']] as const) {
+      const ruim = '{ // x\n}'
+      writeFileSync(arq, ruim)
+      expect(() => ctl.biblioteca.devolver(lista.find((g) => g.id === id)!), id).toThrow(arq)
+      expect(ler(arq)).toBe(ruim)
+    }
+    expect(ctl.biblioteca.ler().guardados).toHaveLength(2)
+    expect(existsSync(join(casa.home, '.specialist-agent', 'biblioteca', 'claude', 'mcp', 'playwright.json'))).toBe(true)
+  })
+
+  it('criar (json e toml) com o arquivo ilegível não grava o roteador e não anota nada', () => {
+    const { casa, ctl } = novo()
+    const mcp = join(casa.home, '.cursor', 'mcp.json')
+    writeFileSync(mcp, '{ "mcpServers": // x\n }')
+    expect(() => ctl.biblioteca.criar({ ia: 'cursor', alavanca: { modo: 'json', arquivo: mcp, chave: ['mcpServers', 'specialist-agent'] }, valor: { command: 'npx' } })).toThrow(mcp)
+    expect(ler(mcp)).toBe('{ "mcpServers": // x\n }')
+    const toml = join(casa.home, '.codex', 'config.toml')
+    rmSync(toml)
+    mkdirSync(toml)
+    expect(() => ctl.biblioteca.criar({ ia: 'codex', alavanca: { modo: 'toml', arquivo: toml, tabela: ['mcp_servers', 'specialist-agent'] }, valor: { command: 'npx' } })).toThrow(toml)
+    expect(ctl.biblioteca.ler().criados).toEqual([])
+  })
+
+  it('manifesto ilegível ou de outra versão: nada muda, nem o item que ia para a biblioteca', () => {
+    const { casa, ctl } = novo()
+    const manifesto = ctl.biblioteca.arquivo
+    for (const ruim of ['{"versao":2,"guardados":[]}', '{"versao":1,}', '[]']) {
+      mkdirSync(join(manifesto, '..'), { recursive: true })
+      writeFileSync(manifesto, ruim)
+      expect(() => ctl.guardar(['frontend-ui'], { ia: 'claude' }), ruim).toThrow(manifesto)
+      expect(ler(manifesto)).toBe(ruim)
+      expect(existsSync(join(casa.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(true)
+      expect(() => ctl.aplicarPerfil('video', 'claude')).toThrow(manifesto)
+      expect(existsSync(join(casa.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(true)
+    }
+  })
+
+  it('JSON com BOM é lido e regravado', () => {
+    const { casa, ctl } = novo()
+    const alvo = join(casa.home, '.claude', 'settings.json')
+    writeFileSync(alvo, '﻿' + ler(alvo))
+    ctl.guardar(['vid@mkt'], { ia: 'claude' })
+    expect(json(alvo).enabledPlugins['vid@mkt']).toBe(false)
+    expect(json(alvo).theme).toBe('dark')
+  })
+
+  it('.sa-bak guarda o conteúdo de antes, uma só por operação, e a operação seguinte troca a cópia', () => {
+    const { casa, ctl } = novo()
+    const alvo = join(casa.home, '.claude.json')
+    const bak = alvo + '.sa-bak'
+    const original = ler(alvo)
+    // Um perfil grava o ~/.claude.json várias vezes (vários conectores e o conector do roteador): a cópia é a de antes de tudo.
+    ctl.aplicarPerfil('video', 'claude')
+    expect(ler(bak)).toBe(original)
+    const meio = ler(alvo)
+    expect(meio).not.toBe(original)
+    ctl.restaurar('claude')
+    expect(ler(bak)).toBe(meio)
+  })
+
+  it('arquivo que não existia não tem cópia; o toml do Codex tem', () => {
+    const { casa, ctl } = novo()
+    rmSync(join(casa.home, '.cursor', 'mcp.json'))
+    ctl.garantirRoteador('cursor')
+    expect(existsSync(join(casa.home, '.cursor', 'mcp.json'))).toBe(true)
+    expect(existsSync(join(casa.home, '.cursor', 'mcp.json.sa-bak'))).toBe(false)
+    const toml = join(casa.home, '.codex', 'config.toml')
+    const antes = ler(toml)
+    const settings = join(casa.home, '.claude', 'settings.json')
+    const settingsAntes = ler(settings)
+    ctl.guardar(['codex:mcp:blender', 'vid@mkt'])
+    expect(ler(toml + '.sa-bak')).toBe(antes)
+    expect(ler(settings + '.sa-bak')).toBe(settingsAntes)
+  })
+
+  it.skipIf(process.platform === 'win32')('o arquivo regravado e a cópia mantêm o modo de antes; o conector guardado nasce 600', () => {
+    const { casa, ctl } = novo()
+    const alvo = join(casa.home, '.claude.json')
+    chmodSync(alvo, 0o640)
+    ctl.guardar(['playwright'], { ia: 'claude' })
+    expect(statSync(alvo).mode & 0o777).toBe(0o640)
+    expect(statSync(alvo + '.sa-bak').mode & 0o777).toBe(0o640)
+    expect(statSync(join(casa.home, '.specialist-agent', 'biblioteca', 'claude', 'mcp', 'playwright.json')).mode & 0o777).toBe(0o600)
+  })
+})
+
+describe('guardar e devolver sem --ia conferem os alvos como com uma IA só (R13)', { timeout: 30000 }, () => {
+  it('alvo que não existe em nenhuma IA presente: erro, e nem os outros alvos mudam', () => {
+    const { casa, ctl, foto } = novo()
+    const antes = foto()
+    for (const pedida of [undefined, 'todas' as const]) {
+      expect(() => ctl.guardar(['frontend-ui', 'nao-existe'], { ia: pedida }), String(pedida)).toThrow('Não achei "nao-existe"')
+      expect(() => ctl.guardar(['nao-existe'], { ia: pedida })).toThrow(/Não achei/)
+      expect(foto()).toEqual(antes)
+    }
+    expect(existsSync(join(casa.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(true)
+    expect(ctl.biblioteca.ler().guardados).toEqual([])
+    // Com id de uma IA que não está presente também não acha.
+    expect(() => ctl.guardar(['windsurf:skill:x'])).toThrow(/Não achei/)
+  })
+
+  it('alvo ambíguo dentro de uma IA dá a lista dos ids, e nada muda', () => {
+    const { casa, ctl, foto } = novo()
+    escrever(join(casa.home, '.claude', 'commands', 'frontend-ui.md'), '---\ndescription: Abre a UI\n---\n\nAbra.\n')
+    const antes = foto()
+    expect(() => ctl.guardar(['remotion-video', 'frontend-ui'])).toThrow(/ambíguo: claude:comando:frontend-ui, claude:skill:frontend-ui/)
+    expect(foto()).toEqual(antes)
+    expect(ctl.biblioteca.ler().guardados).toEqual([])
+    // O id inteiro resolve.
+    const [r] = ctl.guardar(['claude:skill:frontend-ui'])
+    expect(ids(r!.guardar)).toEqual(['claude:skill:frontend-ui'])
+  })
+
+  it('alvo que existe numa IA e não na outra vale só onde existe', () => {
+    const { ctl } = novo()
+    const r = ctl.guardar(['cursor-web', 'blender', 'remotion-video'])
+    expect(r.map((x) => [x.ia, ids(x.guardar)])).toEqual([
+      ['claude', ['claude:skill:remotion-video']],
+      ['cursor', ['cursor:skill:cursor-web']],
+      ['codex', ['codex:mcp:blender']],
+    ])
+  })
+
+  it('devolver confere do mesmo jeito', () => {
+    const { ctl, foto } = novo()
+    ctl.guardar(['remotion-video', 'cursor-web', 'blender'])
+    const antes = foto()
+    expect(() => ctl.devolver(['remotion-video', 'nao-existe'])).toThrow('Não achei "nao-existe"')
+    expect(() => ctl.devolver(['frontend-ui'])).toThrow(/Não achei/)
+    expect(foto()).toEqual(antes)
+    expect(ctl.biblioteca.ler().guardados).toHaveLength(3)
+    const r = ctl.devolver(['remotion-video', 'cursor-web', 'blender'])
+    expect(r.flatMap((x) => ids(x.ligar))).toEqual(['claude:skill:remotion-video', 'cursor:skill:cursor-web', 'codex:mcp:blender'])
+  })
+})
+
+describe('o registro npx do conector no Windows (R14) e o segredo fora da descrição (R16)', { timeout: 30000 }, () => {
+  const ler = (p: string) => readFileSync(p, 'utf8')
+  const comOs = (casa: ReturnType<typeof novo>['casa'], os: 'win' | 'linux') => criarControlador({ home: casa.home, projeto: casa.projeto, env: {}, os, catalog, agora: AGORA })
+
+  it('o registro npx que o Specialist criou vira cmd /c npx; o manifesto acompanha e a remoção continua achando', () => {
+    const { casa } = novo()
+    const linux = comOs(casa, 'linux')
+    linux.garantirRoteador('cursor')
+    linux.garantirRoteador('codex')
+    const mcpCursor = join(casa.home, '.cursor', 'mcp.json')
+    const toml = join(casa.home, '.codex', 'config.toml')
+    expect(json(mcpCursor).mcpServers['specialist-agent'].command).toBe('npx')
+    const win = comOs(casa, 'win')
+    win.garantirRoteador('cursor')
+    win.garantirRoteador('codex')
+    expect(json(mcpCursor).mcpServers['specialist-agent']).toEqual({ command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compacto'] })
+    const t = tabelaPorCaminho(lerToml(ler(toml)), ['mcp_servers', 'specialist-agent'])!
+    expect(t.valores.command).toBe('cmd')
+    expect(t.valores.args).toEqual(['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compacto'])
+    expect(ler(toml)).toContain('# conectores')
+    expect(win.biblioteca.ler().criados.find((c) => c.ia === 'cursor' && c.alavanca.modo === 'json')!.valor).toEqual({ command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compacto'] })
+    // Uma segunda vez não muda nada.
+    const antes = ler(mcpCursor)
+    win.garantirRoteador('cursor')
+    expect(ler(mcpCursor)).toBe(antes)
+    // Sai tudo o que o Specialist criou, no formato novo, e os arquivos voltam a ser o que eram.
+    const r = win.biblioteca.removerCriados('cursor')
+    expect(r.removidos.length).toBeGreaterThan(0)
+    expect(json(mcpCursor).mcpServers['specialist-agent']).toBeUndefined()
+  })
+
+  it('registro npx que a pessoa criou ou mudou fica como está', () => {
+    const { casa } = novo()
+    const mcpCursor = join(casa.home, '.cursor', 'mcp.json')
+    const toml = join(casa.home, '.codex', 'config.toml')
+    // Nada no manifesto: o registro é da pessoa.
+    writeFileSync(mcpCursor, JSON.stringify({ mcpServers: { 'specialist-agent': { command: 'npx', args: ['-y', 'specialist-agent', 'mcp'] } } }))
+    comOs(casa, 'win').garantirRoteador('cursor')
+    expect(json(mcpCursor).mcpServers['specialist-agent']).toEqual({ command: 'npx', args: ['-y', 'specialist-agent', 'mcp'] })
+    // O Specialist criou, a pessoa mexeu depois: fica.
+    rmSync(mcpCursor)
+    comOs(casa, 'linux').garantirRoteador('cursor')
+    const editado = { command: 'npx', args: ['-y', 'specialist-agent', 'mcp', '--compacto', '--extra'] }
+    writeFileSync(mcpCursor, JSON.stringify({ mcpServers: { 'specialist-agent': editado } }))
+    comOs(casa, 'win').garantirRoteador('cursor')
+    expect(json(mcpCursor).mcpServers['specialist-agent']).toEqual(editado)
+    comOs(casa, 'linux').garantirRoteador('codex')
+    writeFileSync(toml, ler(toml).replace('"--compacto"', '"--compacto", "--extra"'))
+    const antes = ler(toml)
+    comOs(casa, 'win').garantirRoteador('codex')
+    expect(ler(toml)).toBe(antes)
+  })
+
+  const SEGREDO = 'sk-SEGREDO-123'
+  const comSegredo = () => {
+    const c = novo()
+    const arq = join(c.casa.home, '.claude.json')
+    const cfg = json(arq)
+    cfg.mcpServers = {
+      ...cfg.mcpServers,
+      remoto: { type: 'http', url: `https://user:${SEGREDO}@mcp.exemplo.com:8443/mcp?api_key=${SEGREDO}` },
+      comando: { type: 'stdio', command: 'npx', args: ['-y', '@org/servidor-mcp@1.2.3', `--token=${SEGREDO}`], env: { CHAVE: SEGREDO } },
+      docker: { type: 'stdio', command: 'docker', args: ['run', '-i', '-e', `KEY=${SEGREDO}`, 'imagem'] },
+      script: { type: 'stdio', command: 'node', args: ['/home/ana/servidor.js', `--senha=${SEGREDO}`] },
+    }
+    writeFileSync(arq, JSON.stringify(cfg, null, 2))
+    return c
+  }
+
+  it('a descrição do conector não leva segredo: só a origem, ou o executável e o pacote', () => {
+    const { ctl } = comSegredo()
+    const d = (nome: string) => ctl.universo('claude').find((i) => i.id === `claude:mcp:${nome}`)!.descricao
+    expect(d('remoto')).toBe('https://mcp.exemplo.com:8443')
+    expect(d('comando')).toBe('npx @org/servidor-mcp@1.2.3')
+    expect(d('docker')).toBe('docker')
+    expect(d('script')).toBe('node')
+    expect(d('playwright')).toBe('npx @playwright/mcp@latest')
+    for (const i of ctl.universo('claude')) expect(JSON.stringify(i.descricao), i.id).not.toContain(SEGREDO)
+  })
+
+  it('guardar não põe segredo no manifesto nem no resumo de achar; a configuração inteira vai para a biblioteca com modo 600', () => {
+    const { casa, ctl } = comSegredo()
+    ctl.guardar(['remoto', 'comando', 'docker', 'script'], { ia: 'claude' })
+    expect(ler(ctl.biblioteca.arquivo)).not.toContain(SEGREDO)
+    const achados = ctl.achar('servidor remoto docker node npx', { ia: 'claude', todos: true })
+    expect(achados.itens.length).toBeGreaterThan(0)
+    expect(JSON.stringify(achados)).not.toContain(SEGREDO)
+    const guardada = json(join(casa.home, '.specialist-agent', 'biblioteca', 'claude', 'mcp', 'comando.json'))
+    expect(guardada.args).toContain(`--token=${SEGREDO}`)
+    ctl.devolver(['comando'], { ia: 'claude' })
+    expect(json(join(casa.home, '.claude.json')).mcpServers.comando.env.CHAVE).toBe(SEGREDO)
+  })
+
+  it('descrição já gravada com a linha inteira é trocada na próxima leitura do manifesto', () => {
+    const { ctl } = comSegredo()
+    ctl.guardar(['comando', 'remoto'], { ia: 'claude' })
+    const m = json(ctl.biblioteca.arquivo)
+    m.guardados.find((g: { nome: string }) => g.nome === 'comando').descricao = `npx -y @org/servidor-mcp@1.2.3 --token=${SEGREDO}`
+    m.guardados.find((g: { nome: string }) => g.nome === 'remoto').descricao = `https://mcp.exemplo.com/mcp?api_key=${SEGREDO}`
+    writeFileSync(ctl.biblioteca.arquivo, JSON.stringify(m))
+    const lidos = ctl.biblioteca.ler().guardados
+    expect(lidos.find((g) => g.nome === 'comando')!.descricao).toBe('npx @org/servidor-mcp@1.2.3')
+    expect(lidos.find((g) => g.nome === 'remoto')!.descricao).toBe('https://mcp.exemplo.com')
+    expect(JSON.stringify(ctl.achar('servidor', { ia: 'claude' }))).not.toContain(SEGREDO)
+    // A próxima mudança regrava o manifesto já limpo.
+    ctl.guardar(['docker'], { ia: 'claude' })
+    expect(ler(ctl.biblioteca.arquivo)).not.toContain(SEGREDO)
+  })
+
+  it('recomendações olham a configuração do conector, não a descrição', () => {
+    const { casa } = novo()
+    const arq = join(casa.home, '.claude.json')
+    const montar = (args: string[]) => {
+      const cfg = json(arq)
+      cfg.mcpServers['specialist-agent'] = { type: 'stdio', command: 'npx', args }
+      writeFileSync(arq, JSON.stringify(cfg))
+      const ctl = comOs(casa, 'linux')
+      return ctl.recomendacoes(ctl.contexto(['claude'])).filter((r) => /--compacto/.test(r.texto))
+    }
+    expect(montar(['-y', 'specialist-agent', 'mcp'])).toHaveLength(1)
+    expect(montar(['-y', 'specialist-agent', 'mcp', '--compacto'])).toHaveLength(0)
+    // No Windows o comando é cmd /c npx: a configuração é que diz.
+    const cfg = json(arq)
+    cfg.mcpServers['specialist-agent'] = { type: 'stdio', command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp'] }
+    writeFileSync(arq, JSON.stringify(cfg))
+    const ctl = comOs(casa, 'win')
+    expect(ctl.recomendacoes(ctl.contexto(['claude'])).filter((r) => /--compacto/.test(r.texto))).toHaveLength(1)
+  })
+})

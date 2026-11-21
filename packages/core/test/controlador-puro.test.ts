@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { criarLigacao } from '../src/controlador/catalogo.ts'
+import { descricaoDeConector, descricaoSemSegredo } from '../src/controlador/descricao-mcp.ts'
 import { lerCabecalho, primeiraLinha } from '../src/controlador/frontmatter.ts'
 import { combina, mesclarPerfis, perfisPadrao, sugerirPerfil } from '../src/controlador/perfis.ts'
 import { buscar, criarIndice, raiz, termos } from '../src/controlador/ranking.ts'
@@ -247,5 +248,28 @@ describe('ligação com o catálogo', () => {
     expect(fd?.cats).toContain('design')
     expect(ligar('nao-existe-no-catalogo')).toBeNull()
     expect(criarLigacao(null)('frontend-design')).toBeNull()
+  })
+})
+
+describe('descrição de um conector sem segredo (R16)', () => {
+  it('por endereço: só esquema e host; por comando: o executável e, nos lançadores, o pacote', () => {
+    expect(descricaoDeConector({ url: 'https://u:p@mcp.exemplo.com:8443/x?key=SEG#frag' })).toBe('https://mcp.exemplo.com:8443')
+    expect(descricaoDeConector({ url: 'não é um endereço' })).toBe('')
+    expect(descricaoDeConector({ command: 'npx', args: ['-y', 'pacote@1', '--token=SEG'] })).toBe('npx pacote@1')
+    expect(descricaoDeConector({ command: 'uvx', args: ['--from', 'git+https://u:SEG@host.io/repo', 'x'] })).toBe('uvx git+https://host.io')
+    expect(descricaoDeConector({ command: 'bunx', args: ['pacote'] })).toBe('bunx pacote')
+    expect(descricaoDeConector({ command: 'pnpm', args: ['dlx', '--silent', 'pacote', '--key', 'SEG'] })).toBe('pnpm dlx pacote')
+    expect(descricaoDeConector({ command: 'docker', args: ['run', '-e', 'KEY=SEG', 'imagem'] })).toBe('docker')
+    expect(descricaoDeConector({ command: 'node', args: ['servidor.js', '--senha=SEG'] })).toBe('node')
+    expect(descricaoDeConector({ command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp'] })).toBe('npx specialist-agent')
+    expect(descricaoDeConector({ command: 'npx' })).toBe('npx')
+    expect(descricaoDeConector({})).toBe('')
+  })
+
+  it('uma descrição gravada com a linha inteira vira a nova, e a nova fica como está', () => {
+    expect(descricaoSemSegredo('npx -y pacote@1 --token=SEG')).toBe('npx pacote@1')
+    expect(descricaoSemSegredo('https://h.io/mcp?api_key=SEG')).toBe('https://h.io')
+    expect(descricaoSemSegredo('docker run -e KEY=SEG imagem')).toBe('docker')
+    for (const nova of ['npx pacote@1', 'https://h.io', 'docker', 'pnpm dlx pacote', 'node', '']) expect(descricaoSemSegredo(nova)).toBe(nova)
   })
 })

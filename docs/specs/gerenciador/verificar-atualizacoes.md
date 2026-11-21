@@ -9,41 +9,45 @@ Confere se cada coisa instalada está em dia, tem atualização, foi descontinua
 ## Regras
 
 R1. Situações: `atualizado`, `atualizar`, `descontinuado`, `parado`, `desconhecido`.
-R2. Plugins: atualiza os marketplaces (`claude plugin marketplace update`, 5 min) e compara a versão instalada com a do marketplace. Sem versão dos dois lados, compara o commit (`source.sha`).
-R3. Versões são comparadas número a número ("1.10.2" é maior que "1.9.9"); sufixos como "-beta" são ignorados.
-R4. Skills e pastas com commit e remoto https: `git ls-remote <url> HEAD`, 4 em paralelo, 25 s cada. Commit diferente vira `atualizar`.
-R5. Programas do npm: `npm outdated -g --json` (60 s).
+R2. Plugins, menos os dos marketplaces `builtin` e `skills-dir`: atualiza os marketplaces (`claude plugin marketplace update`, 5 min) e compara a versão instalada com a do `marketplace.json` local. Sem versão dos dois lados, compara o commit (`source.sha`). Se a fonte do plugin no marketplace é um caminho e não traz versão, vale a do `plugin.json` dessa pasta.
+R3. Versões são comparadas número a número ("1.10.2" é maior que "1.9.9"). Tudo que não é dígito só separa os números ("v2.0" empata com "2.0.0") e a parte que falta conta 0. Um sufixo sem número ("-beta") some; os números de um sufixo contam ("1.0.0-rc.1" é maior que "1.0.0").
+R4. Skills e pastas com commit e remoto: remoto do GitHub (https ou SSH) vira `https://github.com/<dono>/<repo>`; outro remoto só entra se for https. Roda `git ls-remote <url> HEAD`, 4 em paralelo, 25 s cada. Commit diferente vira `atualizar`; sem resposta, não dá sinal.
+R5. Programas do npm: `npm outdated -g --json` (60 s). Com `latest` diferente de `current` vira `atualizar`; o resto vira `atualizado`, mesmo quando a saída vem vazia ou não é JSON.
 R6. Conector "sempre atual" (`@latest` ou URL) vira `atualizado`.
 R7. Pelo catálogo: projeto arquivado vira `descontinuado`; sem push há mais de 365 dias vira `parado`.
 R8. O pior aviso ganha: descontinuado, depois atualizar, parado, atualizado, desconhecido.
 R9. Sem nenhum sinal, a situação é `desconhecido`.
-R10. Só uma verificação por vez. Um pedido durante outra devolve o resultado anterior.
-R11. A verificação completa grava `~/.specialist-agent/status.json` e `lastCheck` em `app-settings.json`. A verificação parcial (por alvos) só mescla os resultados.
+R10. Só uma verificação por vez. Um pedido durante outra devolve as situações atuais, sem verificar.
+R11. Toda verificação grava `~/.specialist-agent/status.json`; se a gravação falha, segue sem aviso. A completa substitui todas as situações (itens que sumiram saem) e grava `lastCheck` em `app-settings.json`. A parcial (por alvos) mescla os resultados e não muda `lastCheck`.
 R12. Automática ao ligar, se a última foi há mais de 6 horas, e a cada 6 horas. Só com o ajuste "verificação automática" ligado.
 R13. Depois de instalar, atualizar ou voltar, reconfere só os alvos, sem atualizar os marketplaces.
-R14. Uma vez por dia, o agente baixa de novo o catálogo e o feed do site.
+R14. Ao ligar e depois uma vez por dia, o agente baixa de novo o catálogo e o feed do site.
 R15. `SA_NO_NET` desliga a verificação automática e a leitura do catálogo e do feed.
-R16. A janela mostra o progresso (`feito/total`) no botão "Verificar" e a hora da última verificação.
+R16. Durante a verificação, o botão fica desligado e mostra "Verificando d de n". O total conta todas as entradas, mas só plugins, git e npm avançam; no fim salta para o total. Fora dela, o botão diz "Verificar atualizações" e a dica dele mostra "verificado há X" (tempo relativo).
 R17. Versão ignorada aparece como `atualizado` enquanto a última for a ignorada (veja `voltar-ignorar-novidades.md`).
+R18. O botão (pedido `check`) faz a verificação completa sempre com os marketplaces atualizados, mesmo com `SA_NO_NET` ou a verificação automática desligada, e devolve o estado inteiro da janela.
+R19. Cada situação guarda `checkedAt`, mostrado na gaveta do item. `lastCheck` também aparece em Ajustes, sob "verificação automática".
 
 ## Arquivos
 
 - `apps/gerenciador/src/agente/status.ts:12` — comparação de versões
-- `apps/gerenciador/src/agente/status.ts:23` — situação de plugin
-- `apps/gerenciador/src/agente/status.ts:32` — situação pelo catálogo
+- `apps/gerenciador/src/agente/status.ts:23` — situação de plugin e pelo catálogo (`:32`)
 - `apps/gerenciador/src/agente/status.ts:70` — verificação completa
 - `apps/gerenciador/src/agente/claude.ts:130` — versão mais nova no marketplace local
-- `apps/gerenciador/src/agente/controller.ts:101` — `checkUpdates`
-- `apps/gerenciador/src/agente/controller.ts:195` — relógios (6 horas e 1 dia)
-- `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:14` — botão e progresso
+- `apps/gerenciador/src/agente/controller.ts:101` — `checkUpdates`; relógios em `:195`
+- `apps/gerenciador/src/agente/rpc.ts:120` — pedido `check` do botão
+- `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:26` — botão e progresso
+- `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` na gaveta
 
 ## Testes
 
-- `apps/gerenciador/tests/agente/core.test.ts` — versões, commit, arquivado e parado.
+- `apps/gerenciador/tests/agente/core.test.ts:118` — versões sem sufixo, commit, arquivado, parado, pior aviso e remoto SSH. Sem teste para `check`, `checkUpdates`, a gravação e a tela.
 
 ## Falhas conhecidas
 
-- Sem o comando `git`, `npm` ou `claude`, o item correspondente fica `desconhecido` sem explicar o motivo.
-- `npm outdated` sem resposta é lido como "tudo em dia". `apps/gerenciador/src/agente/status.ts:105`
+- Pré-versão empata com a final ou passa dela: quem tem "1.0.0-beta" nunca vê `atualizar` para "1.0.0", e "1.0.0-rc.1" conta como mais nova que "1.0.0". `apps/gerenciador/src/agente/status.ts:13`
+- Sem o `npm`, ou com o `npm outdated` morto por timeout ou por cancelar uma tarefa, a saída vem vazia e todo programa npm vira `atualizado`. `apps/gerenciador/src/agente/status.ts:104`, `apps/gerenciador/src/agente/exec.ts:186`, `apps/gerenciador/src/agente/jobs.ts:212`
+- Sem o `claude`, os marketplaces não se atualizam e o plugin é comparado com o `marketplace.json` antigo do computador, sem aviso. `apps/gerenciador/src/agente/claude.ts:130`
+- Sem o `git`, a skill ou pasta fica `desconhecido` (ou só com o sinal do catálogo) sem explicar o motivo. `apps/gerenciador/src/agente/status.ts:95`
 - Repositório renomeado ou transferido não é percebido: o `ls-remote` segue o redirecionamento do GitHub.
-- Cancelar uma tarefa mata o `git ls-remote` e o `npm outdated` de uma verificação em curso (veja `fila-de-tarefas.md`).
+- Cancelar uma tarefa mata o `git ls-remote` e o `npm outdated` de uma verificação em curso (veja `fila-de-tarefas.md`). `apps/gerenciador/src/agente/jobs.ts:212`

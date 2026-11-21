@@ -185,7 +185,7 @@ export function createController(d: Deps) {
       send('catalog', catalog)
       await rescan()
     }
-    const f = await refreshFeed(ctx, catalog.site, d.fetch)
+    const f = await refreshFeed(ctx, catalog.site, d.fetch, feed)
     if (f) {
       feed = f
       send('feed', feed)

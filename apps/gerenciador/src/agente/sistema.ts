@@ -1,6 +1,6 @@
 // O que o agente pede ao sistema: abrir links e pastas, mandar para a lixeira, escolher uma pasta
 // e abrir o gerenciador numa janela própria do navegador. Nada aqui passa por um shell que interprete texto.
-import { type SpawnOptions, spawn, spawnSync } from 'node:child_process'
+import { type SpawnOptions, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import type { OS } from '../shared/types.ts'
@@ -14,11 +14,48 @@ export interface Sistema {
   lixeira(caminho: string): Promise<boolean>
   escolherPasta(inicial: string, titulo: string): Promise<string | null>
   /** Abre o endereço do gerenciador em janela de app (Chrome, Edge ou Brave); sem eles, no navegador padrão. */
-  abrirJanela(url: string): boolean
+  abrirJanela(url: string): Promise<boolean>
 }
 
 type Spawn = (cmd: string, args: string[], opts: SpawnOptions) => { on(ev: 'error', fn: () => void): unknown; unref(): void }
-type Run = (cmd: string, args: string[], input?: string) => { status: number | null; stdout: string }
+/** Programa do sistema que pode demorar (diálogo aberto na frente da pessoa): devolve promessa, nunca bloqueia o agente. */
+export type Run = (cmd: string, args: string[], input?: string) => Promise<{ status: number | null; stdout: string }>
+
+const LIMITE_PROGRAMA = 10 * 60e3
+
+/** Roda o programa sem travar o processo e devolve o código e a saída; passou do limite, encerra e devolve status null. */
+export function rodarPrograma(cmd: string, args: string[], input?: string, limite = LIMITE_PROGRAMA): Promise<{ status: number | null; stdout: string }> {
+  return new Promise((resolve) => {
+    let stdout = ''
+    let feito = false
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const fim = (status: number | null) => {
+      if (feito) return
+      feito = true
+      if (timer) clearTimeout(timer)
+      resolve({ status, stdout })
+    }
+    let p: ReturnType<typeof spawn>
+    try {
+      p = spawn(cmd, args, { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] })
+    } catch {
+      return fim(null)
+    }
+    timer = setTimeout(() => {
+      try {
+        p.kill()
+      } catch {
+        // já terminou
+      }
+      fim(null)
+    }, limite)
+    p.stdout?.on('data', (d: Buffer) => (stdout += d.toString('utf8')))
+    p.on('error', () => fim(null))
+    p.on('close', (code) => fim(code))
+    p.stdin?.on('error', () => undefined)
+    p.stdin?.end(input)
+  })
+}
 
 interface Deps {
   os: OS
@@ -78,8 +115,8 @@ export function navegadoresApp(os: OS, env: Env, home: string): { nome: string; 
 }
 
 /** No Windows, o navegador padrão (ProgId do https). Chrome, Edge e Brave abrem em janela de app. */
-export function padraoWindows(run: Run): 'chrome' | 'edge' | 'brave' | 'outro' | null {
-  const r = run('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice', '/v', 'ProgId'])
+export async function padraoWindows(run: Run): Promise<'chrome' | 'edge' | 'brave' | 'outro' | null> {
+  const r = await run('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice', '/v', 'ProgId'])
   if (r.status !== 0) return null
   const id = /ProgId\s+REG_SZ\s+(\S+)/i.exec(r.stdout)?.[1] || ''
   if (/^ChromeHTML/i.test(id)) return 'chrome'
@@ -101,12 +138,7 @@ export function criarSistema(d: Deps): Sistema {
       }
     })
   const sp: Spawn = d.spawn || ((cmd, args, opts) => spawn(cmd, args, opts))
-  const run: Run =
-    d.run ||
-    ((cmd, args, input) => {
-      const r = spawnSync(cmd, args, { input, encoding: 'utf8', windowsHide: true, timeout: 10 * 60e3 })
-      return { status: r.status, stdout: String(r.stdout || '') }
-    })
+  const run: Run = d.run || rodarPrograma
   const achar = d.achar || ((cmd: string) => which(cmd, { os, path: String(d.env.PATH || d.env.Path || '') }))
 
   function solto(cmd: string, args: string[]) {
@@ -161,10 +193,10 @@ export function criarSistema(d: Deps): Sistema {
         "if (Test-Path -LiteralPath $p -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
         "else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
       ].join('\n')
-      if (run('powershell.exe', [...PS, psCodificado(script)]).status === 0 && !existe(caminho)) return true
+      if ((await run('powershell.exe', [...PS, psCodificado(script)])).status === 0 && !existe(caminho)) return true
       return moverParaPropria(caminho)
     }
-    if (os === 'linux' && achar('gio') && run('gio', ['trash', caminho]).status === 0 && !existe(caminho)) return true
+    if (os === 'linux' && achar('gio') && (await run('gio', ['trash', caminho])).status === 0 && !existe(caminho)) return true
     if (os === 'mac') {
       try {
         renameSync(caminho, join(d.home, '.Trash', `${basename(caminho)} ${Date.now()}`))
@@ -188,32 +220,32 @@ export function criarSistema(d: Deps): Sistema {
         '$d.ShowNewFolderButton = $true',
         "if ($d.ShowDialog($dono) -eq 'OK') { [Console]::Out.Write($d.SelectedPath) }",
       ].join('\n')
-      const r = run('powershell.exe', ['-STA', ...PS, psCodificado(script)])
+      const r = await run('powershell.exe', ['-STA', ...PS, psCodificado(script)])
       return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : null
     }
     if (os === 'mac') {
       const local = existe(inicial) ? ` default location (POSIX file ${JSON.stringify(inicial)})` : ''
-      const r = run('osascript', ['-e', `POSIX path of (choose folder with prompt ${JSON.stringify(titulo)}${local})`])
+      const r = await run('osascript', ['-e', `POSIX path of (choose folder with prompt ${JSON.stringify(titulo)}${local})`])
       return r.status === 0 && r.stdout.trim() ? r.stdout.trim().replace(/\/$/, '') : null
     }
     if (achar('zenity')) {
-      const r = run('zenity', ['--file-selection', '--directory', `--title=${titulo}`, `--filename=${inicial}/`])
+      const r = await run('zenity', ['--file-selection', '--directory', `--title=${titulo}`, `--filename=${inicial}/`])
       return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : null
     }
     if (achar('kdialog')) {
-      const r = run('kdialog', ['--getexistingdirectory', inicial, '--title', titulo])
+      const r = await run('kdialog', ['--getexistingdirectory', inicial, '--title', titulo])
       return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : null
     }
     return null
   }
 
-  function abrirJanela(url: string) {
+  async function abrirJanela(url: string): Promise<boolean> {
     const ok = urlPermitida(url, os)
     if (!ok) return false
     const lista = navegadoresApp(os, d.env, d.home)
     let escolhidos = lista
     if (os === 'win') {
-      const padrao = padraoWindows(run)
+      const padrao = await padraoWindows(run)
       // Chrome, Edge ou Brave como padrão: abre nele. Outro navegador: o Edge, que vem com o Windows.
       if (padrao && padrao !== 'outro') escolhidos = [...lista.filter((n) => n.nome === padrao), ...lista.filter((n) => n.nome !== padrao)]
       else escolhidos = [...lista.filter((n) => n.nome === 'edge'), ...lista.filter((n) => n.nome !== 'edge')]

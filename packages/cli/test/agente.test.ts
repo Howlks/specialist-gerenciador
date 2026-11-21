@@ -1,10 +1,13 @@
 // O agente no computador: carregador, atalhos e início automático de cada sistema, instalar e remover.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import { describe, expect, it } from 'vitest'
 import { CARREGADOR, caminhos } from '../src/agente/caminhos.ts'
-import { configurar, copiarPacote, linhaApagarDepois, marcarVersao, remover, versaoDaPasta } from '../src/agente/instalacao.ts'
+import { PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, marcarVersao, remover, versaoDaPasta } from '../src/agente/instalacao.ts'
 import { comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-agente-'))
@@ -41,6 +44,10 @@ describe('atalhos e início automático', () => {
     expect(desktopAbrirLinux({ node: '/home/a/node', carregador: '/home/a/$x.mjs' }, '/i.png')).toContain('Exec="/home/a/node" "/home/a/\\$x.mjs" "abrir"')
     expect(desktopInicioLinux({ node: '/n', carregador: '/c' })).toContain('"agente" "iniciar" "--fundo"')
   })
+
+  it('Linux: % no caminho vira %% no Exec (senão é código de campo)', () => {
+    expect(desktopAbrirLinux({ node: '/home/a/100%/node', carregador: '/home/a/%u.mjs' }, '/i.png')).toContain('Exec="/home/a/100%%/node" "/home/a/%%u.mjs" "abrir"')
+  })
 })
 
 describe('instalar, configurar e remover (Linux, pasta falsa)', () => {
@@ -76,5 +83,202 @@ describe('instalar, configurar e remover (Linux, pasta falsa)', () => {
     expect(existsSync(join(c.raiz, 'app-settings.json'))).toBe(true)
     remover({ os: 'linux', c, tudo: true, run: () => ({ status: 0, stdout: '', stderr: '' }) })
     expect(existsSync(c.raiz)).toBe(false)
+  })
+})
+
+describe('comando do terminal de outra origem (Linux, pasta falsa)', () => {
+  const semRun = () => ({ status: 0, stdout: '', stderr: '' })
+  const base = () => {
+    const home = tmp()
+    const c = caminhos('linux', home)
+    mkdirSync(dirname(c.comando), { recursive: true })
+    return { home, c }
+  }
+  const cfg = (c: ReturnType<typeof caminhos>) => configurar({ os: 'linux', c, node: '/usr/bin/node', versao: '3.2.0', distDir: join(c.agente, 'x'), inicioAutomatico: false, areaDeTrabalho: false, run: semRun })
+
+  it('não regrava um arquivo que não é do agente e o remover não o apaga', () => {
+    const { c } = base()
+    writeFileSync(c.comando, '#!/bin/sh\necho npm\n')
+    const feito = cfg(c)
+    expect(readFileSync(c.comando, 'utf8')).toBe('#!/bin/sh\necho npm\n')
+    expect(feito.join(' ')).toContain('não foi criado')
+    expect(feito.some((f) => f.startsWith(PREFIXO_AVISO))).toBe(true)
+    const rem = remover({ os: 'linux', c, tudo: false, run: semRun })
+    expect(rem.some((f) => f.startsWith(PREFIXO_AVISO) && f.includes('ficou no lugar'))).toBe(true)
+    expect(readFileSync(c.comando, 'utf8')).toBe('#!/bin/sh\necho npm\n')
+  })
+
+  it('não segue link simbólico: o alvo fica como estava e o link não é apagado', () => {
+    const { c } = base()
+    const alvo = join(tmp(), 'bin-do-npm')
+    writeFileSync(alvo, 'npm-original')
+    try {
+      symlinkSync(alvo, c.comando)
+    } catch {
+      return // Windows sem permissão de link: o Linux e o Mac do CI cobrem
+    }
+    cfg(c)
+    expect(readFileSync(alvo, 'utf8')).toBe('npm-original')
+    remover({ os: 'linux', c, tudo: false, run: semRun })
+    expect(lstatSync(c.comando).isSymbolicLink()).toBe(true)
+  })
+
+  it('regrava o próprio comando (instalação nova por cima da antiga)', () => {
+    const { c } = base()
+    cfg(c)
+    const segundo = cfg(c)
+    expect(segundo.join(' ')).not.toContain('não foi criado')
+    expect(segundo.some((f) => f.startsWith(PREFIXO_AVISO))).toBe(false)
+    expect(readFileSync(c.comando, 'utf8')).toContain(c.carregador)
+  })
+})
+
+describe('remover --tudo não apaga o que a pessoa guardou (R3)', () => {
+  const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
+  const semRun = () => ({ status: 0, stdout: '', stderr: '' })
+  const casa = () => {
+    const home = tmp()
+    const c = caminhos('linux', home)
+    mkdirSync(c.agente, { recursive: true })
+    writeFileSync(join(c.raiz, 'app-settings.json'), '{}')
+    return { home, c }
+  }
+  const guardado = (c: ReturnType<typeof caminhos>) => {
+    mkdirSync(join(c.raiz, 'biblioteca'), { recursive: true })
+    writeFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), JSON.stringify({ versao: 1, guardados: [{ id: 'a' }, { id: 'b' }], criados: [], perfis: {} }))
+  }
+  const desligadoSkill = (c: ReturnType<typeof caminhos>) => mkdirSync(join(c.raiz, 'disabled', 'skills', 'minha'), { recursive: true })
+  const desligadoMcp = (c: ReturnType<typeof caminhos>) => {
+    mkdirSync(join(c.raiz, 'disabled'), { recursive: true })
+    writeFileSync(join(c.raiz, 'disabled', 'mcp.json'), JSON.stringify({ supabase: {}, figma: {} }))
+  }
+  const comando = (home: string, ...args: string[]) => spawnSync(process.execPath, [MAIN, 'agente', ...args], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', SA_HOME: home, HOME: home, USERPROFILE: home }, timeout: 60000 })
+
+  it('conta o que está guardado e o que está desligado; arquivo ilegível conta como cheio', () => {
+    const { c } = casa()
+    expect(itensGuardados(c)).toEqual({ guardados: 0, desligados: 0, ilegiveis: [], outros: [] })
+    guardado(c)
+    desligadoSkill(c)
+    desligadoMcp(c)
+    expect(itensGuardados(c)).toEqual({ guardados: 2, desligados: 3, ilegiveis: [], outros: [] })
+    writeFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), '{ // x\n}')
+    writeFileSync(join(c.raiz, 'disabled', 'mcp.json'), '{"a":{},}')
+    const r = itensGuardados(c)
+    expect(r.ilegiveis).toEqual([join(c.raiz, 'biblioteca', 'manifesto.json'), join(c.raiz, 'disabled', 'mcp.json')])
+    expect(r.desligados).toBe(1)
+  })
+
+  it('com item guardado ou desligado, --tudo sai com 1 e nada some, e a mensagem diz o que fazer', () => {
+    for (const montar of [[guardado], [desligadoSkill], [desligadoMcp], [guardado, desligadoSkill, desligadoMcp]]) {
+      const { home, c } = casa()
+      for (const m of montar) m(c)
+      const r = comando(home, 'remover', '--tudo')
+      expect(r.status).toBe(1)
+      const saida = r.stdout + r.stderr
+      if (montar.includes(guardado)) expect(saida).toContain('biblioteca devolver --todos')
+      else expect(saida).not.toContain('biblioteca devolver')
+      if (montar.includes(desligadoSkill) || montar.includes(desligadoMcp)) expect(saida).toContain('ligue na janela')
+      else expect(saida).not.toContain('ligue na janela')
+      expect(saida).toMatch(/\d+ (item|itens)/)
+      expect(existsSync(join(c.raiz, 'app-settings.json'))).toBe(true)
+      expect(existsSync(c.agente)).toBe(true)
+      expect(() => remover({ os: 'linux', c, tudo: true, run: semRun })).toThrow(/Não apaguei nada/)
+      expect(existsSync(c.raiz)).toBe(true)
+    }
+  })
+
+  it('manifesto ou disabled/mcp.json ilegível também recusa', () => {
+    const { home, c } = casa()
+    mkdirSync(join(c.raiz, 'biblioteca'), { recursive: true })
+    writeFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), '{"versao":2}')
+    const r = comando(home, 'remover', '--tudo')
+    expect(r.status).toBe(1)
+    expect(r.stdout + r.stderr).toContain('manifesto.json')
+    expect(existsSync(c.agente)).toBe(true)
+  })
+
+  it('sem --tudo, o remover não olha o que foi guardado; sem nenhum item, --tudo apaga a pasta inteira', () => {
+    const { c } = casa()
+    guardado(c)
+    desligadoMcp(c)
+    remover({ os: 'linux', c, tudo: false, run: semRun })
+    expect(existsSync(join(c.raiz, 'biblioteca', 'manifesto.json'))).toBe(true)
+    expect(existsSync(join(c.raiz, 'disabled', 'mcp.json'))).toBe(true)
+    const limpa = casa()
+    remover({ os: 'linux', c: limpa.c, tudo: true, run: semRun })
+    expect(existsSync(limpa.c.raiz)).toBe(false)
+  })
+})
+
+describe('remover --tudo: outros dados e conector (#124)', () => {
+  const semRun = () => ({ status: 0, stdout: '', stderr: '' })
+  type C = ReturnType<typeof caminhos>
+  const casa = () => {
+    const home = tmp()
+    const c = caminhos('linux', home)
+    mkdirSync(c.agente, { recursive: true })
+    return { home, c }
+  }
+
+  it('perfis.json, lixeira/ e conta/ com conteúdo recusam e nada some; pasta vazia não conta', () => {
+    const montagens: Array<(c: C) => void> = [
+      (c) => writeFileSync(join(c.raiz, 'perfis.json'), '{}'),
+      (c) => (mkdirSync(join(c.raiz, 'lixeira'), { recursive: true }), writeFileSync(join(c.raiz, 'lixeira', 'x'), '1')),
+      (c) => (mkdirSync(join(c.raiz, 'conta'), { recursive: true }), writeFileSync(join(c.raiz, 'conta', 'conta.json'), '{}')),
+    ]
+    for (const montar of montagens) {
+      const { c } = casa()
+      montar(c)
+      expect(() => remover({ os: 'linux', c, tudo: true, run: semRun })).toThrow(/Também guardam dados seus/)
+      expect(existsSync(c.agente)).toBe(true)
+    }
+    const vazia = casa()
+    mkdirSync(join(vazia.c.raiz, 'lixeira'), { recursive: true })
+    expect(itensGuardados(vazia.c).outros).toEqual([])
+  })
+
+  it('--tudo tira o conector e a skill do roteador das IAs, mesmo com perfil ativo e nada guardado', () => {
+    const { home, c } = casa()
+    const ctl = criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null })
+    ctl.garantirRoteador('cursor')
+    const mcp = join(home, '.cursor', 'mcp.json')
+    expect(JSON.parse(readFileSync(mcp, 'utf8')).mcpServers['specialist-agent']).toBeDefined()
+    ctl.biblioteca.definirPerfil('cursor', { ativo: 'dev', antes: [], em: '2026-01-01T00:00:00.000Z' })
+    const feito = remover({ os: 'linux', c, tudo: true, run: semRun })
+    expect(existsSync(c.raiz)).toBe(false)
+    expect(existsSync(mcp) ? JSON.parse(readFileSync(mcp, 'utf8')).mcpServers?.['specialist-agent'] : undefined).toBeUndefined()
+    expect(feito.join(' ')).toContain('cursor: tirei')
+  })
+
+  it('arquivo ilegível em qualquer IA para tudo antes de tirar o conector de outra', () => {
+    const { home, c } = casa()
+    const ctl = criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null })
+    ctl.garantirRoteador('claude')
+    ctl.garantirRoteador('cursor')
+    const claudeJson = join(home, '.claude.json')
+    const antes = existsSync(claudeJson) ? readFileSync(claudeJson, 'utf8') : null
+    writeFileSync(join(home, '.cursor', 'mcp.json'), '{ quebrado')
+    const manifesto = readFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), 'utf8')
+    expect(() => remover({ os: 'linux', c, tudo: true, run: semRun })).toThrow()
+    expect(existsSync(c.raiz)).toBe(true)
+    expect(readFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), 'utf8')).toBe(manifesto)
+    if (antes !== null) expect(readFileSync(claudeJson, 'utf8')).toBe(antes)
+  })
+
+  it('a recusa só cita o que existe', () => {
+    const { c } = casa()
+    writeFileSync(join(c.raiz, 'perfis.json'), '{}')
+    let msg = ''
+    try { remover({ os: 'linux', c, tudo: true, run: semRun }) } catch (e) { msg = (e as Error).message }
+    expect(msg).toContain('perfis.json')
+    expect(msg).not.toContain('biblioteca devolver')
+    expect(msg).not.toContain('ligue na janela')
+  })
+
+  it('sem --tudo o conector fica', () => {
+    const { home, c } = casa()
+    criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null }).garantirRoteador('cursor')
+    remover({ os: 'linux', c, tudo: false, run: semRun })
+    expect(JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')).mcpServers['specialist-agent']).toBeDefined()
   })
 })

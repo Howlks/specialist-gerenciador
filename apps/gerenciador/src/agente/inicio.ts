@@ -72,7 +72,7 @@ export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
     trash: (p) => sistema.lixeira(p),
     // Pedido com nenhuma janela aberta: abre o gerenciador, que mostra o plano para a pessoa confirmar.
     onRequest: () => {
-      if (!eventos.janelas()) sistema.abrirJanela(urlEntrar('/'))
+      if (!eventos.janelas()) void sistema.abrirJanela(urlEntrar('/'))
     },
     onChanged: () => {
       account?.refreshChosen()
@@ -113,7 +113,14 @@ export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
     podeReiniciar: () => !eventos.janelas() && !c.jobs.busy(),
   })
   // Versão nova pronta e a última janela fechou: troca um minuto depois (um recarregar de página não conta).
-  eventos.aoFicarSemJanelas(() => setTimeout(() => atualizacao.talvezInstalar(), 60e3).unref?.())
+  // Sem janela ninguém aprova: o que espera resposta é negado, senão a fila fica presa.
+  eventos.aoFicarSemJanelas(() =>
+    setTimeout(() => {
+      if (!eventos.janelas()) c.jobs.negarAprovacoes()
+      // A recusa fecha a tarefa mais adiante: só então a fila está livre para trocar de versão.
+      setTimeout(() => atualizacao.talvezInstalar(), 1000).unref?.()
+    }, 60e3).unref?.(),
+  )
 
   // Conta Google: o client ID e o segredo vêm do build; sem os dois, a conta fica escondida.
   account = createAccount({
@@ -144,7 +151,7 @@ export async function iniciarAgente(o: OpcoesAgente): Promise<AgenteNoAr> {
     aoPedido: (ids) => c.handleRequest(ids, 'app'),
     aoDesligar: () => void desligar(0),
     arquivoJanelas: join(ctx.data, 'janelas.json'),
-    aoPedirJanela: () => sistema.abrirJanela(urlEntrar('/')),
+    aoPedirJanela: () => void sistema.abrirJanela(urlEntrar('/')),
   })
 
   porta = await servidor.iniciar()

@@ -104,7 +104,14 @@ export function mesmoCodigo(a: string | null | undefined, b: string) {
 export function lerCookie(cabecalho: string | undefined, nome: string): string | null {
   for (const parte of String(cabecalho || '').split(';')) {
     const i = parte.indexOf('=')
-    if (i > 0 && parte.slice(0, i).trim() === nome) return decodeURIComponent(parte.slice(i + 1).trim())
+    if (i > 0 && parte.slice(0, i).trim() === nome) {
+      try {
+        return decodeURIComponent(parte.slice(i + 1).trim())
+      } catch {
+        // % malformado: o mesmo que cookie ausente (a janela entra de novo pelo /entrar)
+        return null
+      }
+    }
   }
   return null
 }
@@ -295,6 +302,8 @@ export function criarServidor(o: ServidorOpcoes) {
       } catch (e) {
         // Mudança sem a chave da janela: o pedido ficou pendente para a janela de verdade confirmar.
         if (textoErro(e) === 'confirmar') return json(res, 403, { ok: false, erro: 'confirmar' })
+        // Plano de uso avançado sem a marca "li os avisos": nada foi criado.
+        if (textoErro(e) === 'avisos') return json(res, 400, { ok: false, erro: 'avisos' })
         o.log.erro('chamada falhou', { metodo, erro: textoErro(e) })
         return json(res, 500, { ok: false, erro: textoErro(e) })
       }

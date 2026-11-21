@@ -7,7 +7,7 @@ import { lerEstado } from '@specialist-agent/gerenciador/agente/estado'
 import { iniciarAgente } from '@specialist-agent/gerenciador/agente'
 import { type Flags, UsageError } from '../args.ts'
 import { caminhos } from '../agente/caminhos.ts'
-import { configurar, marcarVersao, remover, versaoDaPasta } from '../agente/instalacao.ts'
+import { PREFIXO_AVISO, configurar, marcarVersao, recusaRemoverTudo, remover, versaoDaPasta } from '../agente/instalacao.ts'
 import { desligar, esperarNoAr, ligarEmSegundoPlano, portaDoAgente, saude } from '../agente/processo.ts'
 import { DIST, versaoPacote } from '../context.ts'
 import { BRAND, CLI, c, fail, say, tilde } from '../ui.ts'
@@ -56,9 +56,13 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
 
   if (acao === 'parar') {
     const est = lerEstado(cam.estado)
-    if (!(await saude(porta)) || !est) {
+    if (!(await saude(porta))) {
       say('  O agente já está desligado.')
       return 0
+    }
+    if (!est) {
+      fail(`  O agente está no ar, mas não achei o código dele (${tilde(cam.estado)}) e não dá para desligar sem ele. Feche-o pelo gerenciador ou encerre o processo pelo monitor de processos do seu sistema.`)
+      return 1
     }
     if (await desligar(porta, est.token)) {
       say(c.green('  ✓ Agente desligado.'))
@@ -87,16 +91,37 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
     }
     marcarVersao(cam, versao)
     const feito = configurar({ os, c: cam, node: process.execPath, versao, distDir: join(cam.versoes, versao, 'dist'), inicioAutomatico: !flags.semInicio, areaDeTrabalho: os === 'win' && !flags.semAtalho, protocolo: !flags.semProtocolo })
-    feito.forEach((f) => say(c.green('  ✓ ') + f))
+    feito.forEach((f) => say(f.startsWith(PREFIXO_AVISO) ? c.yellow('  ! ') + f.slice(PREFIXO_AVISO.length) : c.green('  ✓ ') + f))
     return 0
   }
 
   // remover
-  const est = lerEstado(cam.estado)
-  if (est && (await saude(porta))) await desligar(porta, est.token)
-  const feito = remover({ os, c: cam, tudo: !!flags.tudo })
+  // Com --tudo, a pasta inteira vai embora: se ela guarda itens ou desligados, recusa antes de desligar o agente.
+  const recusa = flags.tudo ? recusaRemoverTudo(cam) : null
+  if (recusa) {
+    fail(recusa)
+    return 1
+  }
+  // Apagar a pasta com o agente rodando o deixa órfão: se está no ar e não desliga, para aqui.
+  let desligou = false
+  if (await saude(porta)) {
+    const est = lerEstado(cam.estado)
+    if (!est || !(await desligar(porta, est.token))) {
+      fail('  O agente está no ar e não consegui desligá-lo, então não removi nada. Feche-o pelo gerenciador e tente de novo.')
+      return 1
+    }
+    desligou = true
+  }
+  let feito: string[]
+  try {
+    feito = remover({ os, c: cam, tudo: !!flags.tudo })
+  } catch (e) {
+    fail(`  ${desligou ? 'O agente foi desligado, mas não removi nada' : 'Não removi nada'}: ${e instanceof Error ? e.message : String(e)}`)
+    return 1
+  }
   say(c.green(`  ✓ ${BRAND} removido deste computador.`))
-  feito.forEach((f) => say(c.dim('    · ' + f)))
-  say(c.dim('  O que ele instalou (skills, plugins, conectores e programas) continua no lugar.'))
+  feito.forEach((f) => say(f.startsWith(PREFIXO_AVISO) ? c.yellow('    ! ' + f.slice(PREFIXO_AVISO.length)) : c.dim('    · ' + f)))
+  const tirou = feito.some((f) => f.includes(': tirei '))
+  say(c.dim(flags.tudo ? `  O que ele instalou (skills, plugins, conectores e programas) continua no lugar${tirou ? '; só o conector e a skill do roteador do próprio Specialist Agent saíram das suas IAs.' : '.'}` : '  O que ele instalou (skills, plugins, conectores e programas) continua no lugar, e o conector do Specialist Agent segue nas suas IAs (remover --tudo tira).'))
   return 0
 }

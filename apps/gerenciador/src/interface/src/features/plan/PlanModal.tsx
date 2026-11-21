@@ -85,7 +85,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
       </ModalBody>
       <ModalFooter legal={t('plan.legal')}>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
-        <Button variant="pri" disabled={!active.length || (mustAck && !acked)} onClick={() => void a.confirmPlan()}>
+        <Button variant="pri" disabled={!active.length || (mustAck && !acked)} onClick={() => void a.confirmPlan(acked)}>
           {t('a.installN', active.length)}
         </Button>
       </ModalFooter>

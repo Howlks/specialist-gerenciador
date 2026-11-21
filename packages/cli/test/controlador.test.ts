@@ -3,7 +3,7 @@
 // não são tocados.
 import { describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
@@ -45,7 +45,10 @@ describe('argumentos', () => {
     expect(iaDoCliente('claude-code')).toBe('claude')
     expect(iaDoCliente('cursor-vscode')).toBe('cursor')
     expect(iaDoCliente('codex-mcp-client')).toBe('codex')
-    expect(iaDoCliente(undefined)).toBe('claude')
+    // Sem initialize, ou com outro nome, o cliente é desconhecido: nunca vira Claude Code por padrão (R5).
+    expect(iaDoCliente(undefined)).toBeNull()
+    expect(iaDoCliente('xyz')).toBeNull()
+    expect(iaDoCliente('')).toBeNull()
   })
 })
 
@@ -85,10 +88,25 @@ describe('conector MCP: achar, carregar e ativar perfil', { timeout: 30000 }, ()
     const ctl = criarControlador({ home: casa.home, projeto: casa.projeto, env: {}, os: 'linux', catalog })
     ctl.guardar(['remotion-video', 'vid@mkt'], { ia: 'claude' })
     ctl.guardar(['cursor-web'], { ia: 'cursor' })
-    let ia: 'claude' | 'cursor' | 'codex' = 'claude'
+    let ia: 'claude' | 'cursor' | 'codex' | null = null
     const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), controlador: () => ctl, ia: () => ia })
     const opcoes = { compacto: true, cliente: (n: string | undefined) => (ia = iaDoCliente(n)) }
     const chamar = async (name: string, args: Record<string, unknown>) => JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name, arguments: args } }, tools, 'v1', opcoes)) as any).result.content[0].text)
+
+    // Antes do initialize o cliente é desconhecido: nada muda e a resposta lista os clientes atendidos.
+    const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
+    const antes = foto()
+    const semInit = { ativar: await chamar('ativar_perfil', { nome: 'video' }), achar: await chamar('achar_skills', { tarefa: 'video with captions' }), carregar: await chamar('carregar_skill', { id: 'claude:skill:remotion-video' }) }
+    expect(semInit.ativar.error).toMatch(/claude-code.*cursor.*codex/)
+    // No modo compacto a lista vazia é podada; sem ele, sai itens: [] e o aviso.
+    expect(await tools.achar_skills!({ tarefa: 'video with captions' })).toMatchObject({ itens: [], aviso: expect.stringMatching(/claude-code.*cursor.*codex/) })
+    expect(semInit.achar.aviso).toMatch(/claude-code.*cursor.*codex/)
+    expect(semInit.carregar.error).toMatch(/claude-code.*cursor.*codex/)
+    expect(foto()).toEqual(antes)
+    await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'xyz' } } }, tools, 'v1', opcoes)
+    expect((await chamar('ativar_perfil', { nome: 'video' })).error).toMatch(/claude-code/)
+    expect((await chamar('achar_skills', { tarefa: 'video' })).aviso).toMatch(/cursor/)
+    expect(foto()).toEqual(antes)
 
     await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', clientInfo: { name: 'claude-code' } } }, tools, 'v1', opcoes)
     const achou = await chamar('achar_skills', { tarefa: 'video with captions' })
@@ -105,11 +123,23 @@ describe('conector MCP: achar, carregar e ativar perfil', { timeout: 30000 }, ()
     expect((await chamar('achar_skills', { tarefa: 'tailwind landing page' })).itens[0].id).toBe('cursor:skill:cursor-web')
 
     await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'claude-code' } } }, tools, 'v1', opcoes)
+    // O conector nunca muda o disco: devolve o que o perfil ligaria e guardaria, e o comando que a pessoa roda (R4).
+    const antesDoPerfil = foto()
     const perfil = await chamar('ativar_perfil', { nome: 'video' })
     expect(perfil.perfil).toBe('video')
     expect(perfil.ligados).toContain('claude:skill:remotion-video')
-    expect(perfil.voltar).toBe('specialist-agent perfil --restaurar')
-    expect(existsSync(join(casa.home, '.claude', 'skills', 'remotion-video', 'SKILL.md'))).toBe(true)
+    expect(perfil.guardados).toBeGreaterThan(0)
+    expect(perfil.economia).toBeDefined()
+    expect(perfil.comando).toBe('specialist-agent perfil video')
+    expect(perfil.voltar).toBeUndefined()
+    expect(perfil.confirmado).toBeUndefined()
+    // "confirmado: true" não existe: a IA não confirma por ela.
+    const tentou = await chamar('ativar_perfil', { nome: 'video', confirmado: true })
+    expect(tentou.comando).toBe('specialist-agent perfil video')
+    expect(foto()).toEqual(antesDoPerfil)
+    expect(existsSync(join(casa.home, '.claude', 'skills', 'remotion-video', 'SKILL.md'))).toBe(false)
+    expect(existsSync(join(casa.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(true)
+    expect(ctl.biblioteca.ler().perfis).toEqual({})
     expect((await chamar('ativar_perfil', { nome: 'nao-existe' })).error).toMatch(/Perfil desconhecido/)
   })
 })
@@ -128,7 +158,7 @@ describe('terminal: contexto, biblioteca e perfil', { timeout: 120000 }, () => {
 
   it('perfil liga e desliga, e --restaurar deixa tudo como antes', () => {
     const casa = montarCasa()
-    const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent'))
+    const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const antes = foto()
     const sim = rodar(casa, 'perfil', 'video', '--simular')
     expect(sim.out).toMatch(/simulação/)
@@ -145,6 +175,26 @@ describe('terminal: contexto, biblioteca e perfil', { timeout: 120000 }, () => {
     expect(volta.out).toContain('Voltou ao que era antes dos perfis')
     expect(foto()).toEqual(antes)
     expect(rodar(casa, 'perfil', 'xyz').code).toBe(1)
+  })
+
+  it('biblioteca sem --ia confere os alvos: inexistente ou ambíguo sai com 1 e nada muda (R13)', () => {
+    const casa = montarCasa()
+    const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
+    const antes = foto()
+    const inexistente = rodar(casa, 'biblioteca', 'guardar', 'frontend-ui', 'nao-existe')
+    expect(inexistente.code).toBe(1)
+    expect(inexistente.out + inexistente.err).toContain('Não achei "nao-existe"')
+    expect(foto()).toEqual(antes)
+    expect(existsSync(join(casa.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(true)
+    expect(rodar(casa, 'biblioteca', 'devolver', 'frontend-ui').code).toBe(1)
+    writeFileSync(join(casa.home, '.claude', 'commands', 'frontend-ui.md'), '---\ndescription: Abre a UI\n---\n\nAbra.\n')
+    const ambiguo = rodar(casa, 'biblioteca', 'guardar', 'remotion-video', 'frontend-ui')
+    expect(ambiguo.code).toBe(1)
+    expect(ambiguo.out + ambiguo.err).toContain('claude:comando:frontend-ui, claude:skill:frontend-ui')
+    expect(existsSync(join(casa.home, '.claude', 'skills', 'remotion-video', 'SKILL.md'))).toBe(true)
+    // Alvo que existe só numa IA vale só nela.
+    expect(rodar(casa, 'biblioteca', 'guardar', 'cursor-web', 'blender').code).toBe(0)
+    expect(existsSync(join(casa.home, '.cursor', 'skills', 'cursor-web'))).toBe(false)
   })
 
   it('biblioteca guarda e devolve pelo nome, e fixar vale para os perfis', () => {

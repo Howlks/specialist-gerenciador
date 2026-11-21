@@ -13,31 +13,45 @@ R2. Cada item sai com `status`: `install`, `manual` ou `skip`.
 R3. `skip`: o item não tem versão para o sistema (`os[sistema]` falso) ou `one` não tem comando para ele.
 R4. `manual`: `open`, `info`, ou `repo` sem `all`, sem `pipLocal` e com mensagem.
 R5. `cmd`: um passo `shell` por comando, na pasta base.
-R6. `one`: PowerShell com `-ExecutionPolicy Bypass` no Windows; `bash -c` no Mac e no Linux.
+R6. `one`: PowerShell com `-ExecutionPolicy Bypass` no Windows; `bash -c` no Mac e no Linux. No Windows a linha usa `win`; no Mac e no Linux, `mac`.
 R7. `one` com `brew` no Linux sem Homebrew vira passo manual com a instrução.
-R8. `open`: passo `open` com a página e uma mensagem. `info`: só a mensagem.
+R8. `open`: no Windows usa a URL `win` (ou a `mac`, se faltar); no Mac e no Linux, a `mac` (ou a `win`). Com URL, sai um passo `open` e a mensagem "Abri a página do {nome}." seguida de `msg` ou, sem `msg`, de "Baixe e instale por lá.". Sem URL, só essa mensagem. `info`: só a `msg`.
 R9. `pip`: cria a pasta, `uv venv --python 3.11 --allow-existing`, `uv pip install --torch-backend=auto <pkgs>`.
-R10. `repo`: `git clone --depth 1` na pasta base (pulado se a pasta já existe), venv e `uv pip install .` opcionais, comandos `all` com `{TORCH}` trocado, mensagem por sistema.
-R11. `skilldir`: `git clone --depth 1` em `~/.claude/skills/<dir>` (pulado se já existe).
-R12. No Windows, aspas simples viram duplas e `claude mcp add ... -- npx` ganha `cmd /c` antes do `npx`.
+R10. `repo`: `git clone --depth 1 <url> <dir>` na pasta base, com `unlessExists` na pasta do item. Depois, na pasta do item: `uv venv` se `venv`; `uv pip install --torch-backend=auto .` se `pipLocal`; um passo `shell` por comando `all`, com `{TORCH}` trocado. Por fim a mensagem: `msgWin` ou `msg` no Windows; `msgMac` ou `msg` no Mac e no Linux.
+R11. `skilldir`: `git clone --depth 1` em `~/.claude/skills/<dir>`, com `unlessExists` nessa pasta.
+R12. No Windows, os passos `shell` de `cmd` e de `repo.all` passam por `winMcp` e `cmdQuotes`: `claude mcp add ... -- npx` ganha `cmd /c` antes do `npx` e aspas simples viram duplas. O `pip` passa só por `cmdQuotes`. A linha de `one` não passa por nenhuma.
 R13. `claude plugin marketplace add` repetido no mesmo plano é pulado. O primeiro tolera erro (`lenient`).
-R14. A pasta base padrão é `~/SpecialistAgent`.
-R15. Avisos: não roda ou roda no limite neste PC, baixa modelos de vários GB, projeto com menos de `limiteEstrelas`, versão do PyTorch.
-R16. Sem `hasPrereq`, todo pré-requisito sai com `found: null` e sem passos.
+R14. A pasta base padrão é `~/SpecialistAgent` (`BASE_DIR_NAME`).
+R15. `planWarnings` dá avisos de PC só com `pc` e só para itens não pulados com ambiente `app` ou `req.from`, pelo veredito: `no` gera "Não rodam bem no seu PC", `slow` gera "No limite no seu PC" e `none` gera "Não sei se rodam no seu PC".
+R16. Sem `hasPrereq`, todo pré-requisito sai com `found: null` e nenhum conta como faltando. Os passos de pré-requisito ficam vazios, salvo o Homebrew da R20.
+R17. Cada item sai com `why`: o item que puxou a dependência, ou `null` quando a pessoa o escolheu.
+R18. `installsClaude` só é verdadeiro quando `hasPrereq('claude')` responde `false`. Sem `hasPrereq`, é sempre falso.
+R19. `prereqs` junta o `need` dos itens que têm versão para o sistema, na ordem `PRE_ORDER` (git, uv, node, ffmpeg, espeak, docker, claude); ids fora dela vêm no fim. `prereqSteps` só cobre os que saíram com `found: false`.
+R20. No Mac, um item não pulado do tipo `one` cuja linha `mac` começa por `brew` põe o passo de instalar o Homebrew em `prereqSteps` quando `has('brew')` é falso, mesmo sem pré-requisito faltando. Sem `has`, `has('brew')` é falso.
+R21. `tx` troca os textos dos passos (`TXT`) e `prereqTx` os dos pré-requisitos. `localize` troca o item só para gerar os passos: o `m` do plano continua o item original.
+R22. `planWarnings`, para todos os itens não pulados: `models` gera o aviso de modelos de vários GB; `gh.estrelas` menor que `limiteEstrelas` gera o de projetos novos; `{TORCH}` em `i` ou `run` gera o da versão do PyTorch (`cuda` ou `cpu`).
+R23. `{TORCH}` só é trocado nos comandos `all` do `repo`. Em `pip.pkgs` e em `cmd.c` fica literal.
+R24. O plano não confere pasta nenhuma. Quem pula o passo com `unlessExists` é o executor: `packages/cli/src/install/execute.ts:51` e `apps/gerenciador/src/agente/jobs.ts:86`.
 
 ## Arquivos
 
 - `packages/core/src/plan.ts:69` — `itemSteps`
 - `packages/core/src/plan.ts:145` — `planWarnings`
 - `packages/core/src/plan.ts:201` — `buildPlan`
+- `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
+- `packages/core/src/catalog.ts:180` — `isNew`
 - `packages/core/src/types.ts:132` — tipo `Step`
+- `packages/cli/src/install/print.ts:63` — o terminal mostra os `warnings`
 
 ## Testes
 
-- `packages/core/test/core.test.ts` — plano por sistema, marketplace repetido, `cmd /c` no Windows
+- `packages/core/test/core.test.ts:130` — plano por sistema, `repo` com `unlessExists` e `msgWin`/`msgMac`, marketplace repetido, `cmd /c` no Windows, `{TORCH}`, `why`, ordem dos pré-requisitos, `installsClaude`, Homebrew no Mac
+- Sem teste para `planWarnings` (R15, R22) nem para `found: null` (R16).
 
 ## Falhas conhecidas
 
 - Nenhum passo fixa commit, versão ou hash: o clone pega o HEAD e os comandos `npx`/`uvx` pegam a última versão (`packages/core/src/plan.ts:118`, `:128`).
 - Pasta que já existe é reaproveitada sem atualizar e sem conferir o que há dentro (`unlessExists`, `packages/core/src/plan.ts:118`).
 - O selo de segurança (`seg`) não entra no plano: item em `risco` gera o mesmo plano de um item `ok`.
+- O gerenciador não usa o `planWarnings` do núcleo, contra a regra "uma vez só" do `AGENTS.md`. O `installPlan` descarta `plan.warnings` (`apps/gerenciador/src/agente/ops.ts:76`) e a janela usa uma cópia própria (`apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:8`). A cópia julga todos os itens, não só os de `app` ou `req.from`, e não tem o aviso de PyTorch nem o de veredito `none`.
+- A pasta base do gerenciador é um literal `'SpecialistAgent'` (`apps/gerenciador/src/agente/env.ts:63`), não o `BASE_DIR_NAME` do núcleo.

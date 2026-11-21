@@ -14,7 +14,26 @@ set -eu
 SITE="${SA_SITE:-https://specialistagent.com.br}"
 RAIZ="$HOME/.specialist-agent"
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t specialist-agent)"
-trap 'rm -rf "$TMP"' EXIT INT TERM
+# Pastas de preparo ficam ao lado do destino (mesmo disco): só viram o destino quando estão completas.
+NOVO_NODE="$RAIZ/node.novo.$$"
+NOVO_PKG="$RAIZ/agente/versoes/.novo.$$"
+# A versão e o Node em uso saem do lugar só por renomeação (VELHO_*): se algo parar no meio, o EXIT devolve o que estava.
+VELHO_NODE="$RAIZ/node.velho.$$"
+VELHO_PKG="$RAIZ/agente/versoes/.velho.$$"
+DESTINO=""
+limpar() {
+  if [ -d "$VELHO_NODE" ]; then
+    if [ -e "$RAIZ/node" ]; then rm -rf "$VELHO_NODE"; else mv "$VELHO_NODE" "$RAIZ/node" 2>/dev/null || true; fi
+  fi
+  if [ -d "$VELHO_PKG" ] && [ -n "$DESTINO" ]; then
+    if [ -e "$DESTINO" ]; then rm -rf "$VELHO_PKG"; else mv "$VELHO_PKG" "$DESTINO" 2>/dev/null || true; fi
+  fi
+  rm -rf "$TMP" "$NOVO_NODE" "$NOVO_PKG"
+}
+# Em sh, depois de um sinal com trap o script segue: por isso INT e TERM saem, e a limpeza fica só no EXIT.
+trap limpar EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in pt*) PT=1 ;; *) PT="" ;; esac
 diga() { if [ -n "$PT" ]; then printf '  %s\n' "$1"; else printf '  %s\n' "$2"; fi; }
@@ -25,7 +44,7 @@ falha() {
 
 baixar() {
   if command -v curl >/dev/null 2>&1; then curl -fsSL --proto '=https' --tlsv1.2 -o "$2" "$1"
-  elif command -v wget >/dev/null 2>&1; then wget -q --https-only -O "$2" "$1"
+  elif command -v wget >/dev/null 2>&1; then wget -q -O "$2" "$1"
   else falha "Preciso do curl ou do wget para baixar." "curl or wget is needed to download."; fi
 }
 
@@ -60,8 +79,13 @@ if [ -z "${SA_NODE_PROPRIO:-}" ] && command -v node >/dev/null 2>&1; then
     *) if [ "$MAIOR" -ge 20 ] 2>/dev/null; then NODE="$ONDE"; fi ;;
   esac
 fi
-if [ -z "$NODE" ] && [ -x "$RAIZ/node/bin/node" ]; then NODE="$RAIZ/node/bin/node"; fi
+# O Node próprio só vale se roda de verdade (uma extração interrompida deixa o arquivo truncado).
+if [ -z "$NODE" ] && [ -x "$RAIZ/node/bin/node" ] && "$RAIZ/node/bin/node" -v >/dev/null 2>&1; then NODE="$RAIZ/node/bin/node"; fi
 if [ -z "$NODE" ]; then
+  # O Node oficial é glibc: não roda no Alpine e em outros Linux com musl.
+  if [ "$SO" = linux ] && { [ -f /etc/alpine-release ] || (ldd --version 2>&1 || true) | grep -qi musl; }; then
+    falha "Este Linux usa musl (Alpine): o Node.js oficial não roda aqui. Instale o Node 20 ou mais novo (apk add nodejs) e rode este comando de novo." "This Linux uses musl (Alpine): the official Node.js does not run here. Install Node 20 or newer (apk add nodejs) and run this command again."
+  fi
   diga "Baixando o Node.js oficial (nodejs.org)..." "Downloading the official Node.js (nodejs.org)..."
   BASE="https://nodejs.org/dist/latest-v24.x"
   baixar "$BASE/SHASUMS256.txt" "$TMP/SHASUMS256.txt"
@@ -71,11 +95,16 @@ if [ -z "$NODE" ]; then
   ARQUIVO="${LINHA##* }"
   baixar "$BASE/$ARQUIVO" "$TMP/$ARQUIVO"
   [ "$(sha256de "$TMP/$ARQUIVO")" = "$HASH" ] || falha "O Node.js baixado não confere com o publicado. Nada foi instalado." "The downloaded Node.js does not match the published checksum. Nothing was installed."
-  rm -rf "$RAIZ/node"
-  mkdir -p "$RAIZ/node"
-  tar -xzf "$TMP/$ARQUIVO" -C "$RAIZ/node" --strip-components=1
+  mkdir -p "$NOVO_NODE"
+  tar -xzf "$TMP/$ARQUIVO" -C "$NOVO_NODE" --strip-components=1 || falha "Não consegui extrair o Node.js (disco cheio?). Nada foi instalado." "Could not extract Node.js (disk full?). Nothing was installed."
+  "$NOVO_NODE/bin/node" -v >/dev/null 2>&1 || falha "O Node.js baixado não roda neste computador. Nada foi instalado." "The downloaded Node.js does not run on this computer. Nothing was installed."
+  # Troca por renomeação: a pasta velha sai de uma vez (nunca fica pela metade) e volta se a nova não entrar.
+  if [ -e "$RAIZ/node" ]; then mv "$RAIZ/node" "$VELHO_NODE"; fi
+  mv "$NOVO_NODE" "$RAIZ/node" || falha "Não consegui instalar o Node.js. Nada foi alterado." "Could not install Node.js. Nothing was changed."
+  rm -rf "$VELHO_NODE"
   NODE="$RAIZ/node/bin/node"
 fi
+"$NODE" -v >/dev/null 2>&1 || falha "O Node.js em $NODE não roda. Apague a pasta $RAIZ/node e tente de novo." "The Node.js at $NODE does not run. Delete the $RAIZ/node folder and try again."
 
 # O pacote do agente: das Releases do GitHub, conferido pelo sha256 do site (duas origens diferentes).
 if [ -n "${SA_PACOTE:-}" ]; then
@@ -104,8 +133,13 @@ tar -xzf "$PACOTE" -C "$TMP/pkg"
 VERSAO="$("$NODE" -p 'require(process.argv[1]).version' "$TMP/pkg/package/package.json")"
 DESTINO="$RAIZ/agente/versoes/$VERSAO"
 mkdir -p "$RAIZ/agente/versoes"
-rm -rf "$DESTINO"
-mv "$TMP/pkg/package" "$DESTINO"
+# Prepara ao lado, desliga o agente (ele lê dist, interface e catálogo da pasta) e só então troca: o abrir seguinte liga o novo.
+mv "$TMP/pkg/package" "$NOVO_PKG"
+if [ -f "$RAIZ/agente/iniciar.mjs" ]; then "$NODE" "$RAIZ/agente/iniciar.mjs" agente parar >/dev/null 2>&1 || true; fi
+# A versão em uso sai por renomeação e só é apagada depois que a nova entrou; se a nova não entrar, a velha volta.
+if [ -e "$DESTINO" ]; then mv "$DESTINO" "$VELHO_PKG"; fi
+mv "$NOVO_PKG" "$DESTINO" || falha "Não consegui trocar a versão instalada. Nada foi alterado." "Could not replace the installed version. Nothing was changed."
+rm -rf "$VELHO_PKG"
 
 set -- agente configurar
 if [ -n "${SA_SEM_INICIO:-}" ]; then set -- "$@" --sem-inicio; fi

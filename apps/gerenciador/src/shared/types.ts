@@ -136,6 +136,8 @@ export interface JobStep {
   auto?: boolean
   lenient?: boolean
   unlessExists?: string
+  /** Limite do passo exec ou shell, em ms. Vale no lugar dos limites de sempre (15 min sem saída e 2 h no total). */
+  timeout?: number
   refreshPath?: boolean
   skipped?: boolean
   state?: StepState

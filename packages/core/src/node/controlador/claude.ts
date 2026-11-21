@@ -3,10 +3,10 @@
 // CLAUDE_CONFIG_DIR troca a pasta, como no próprio Claude Code.
 import { join } from 'node:path'
 import { lerCabecalho, primeiraLinha, texto } from '../../controlador/frontmatter.ts'
-import { ARGS_CONECTOR, NOME_CONECTOR, NOME_ROTEADOR, skillRoteador } from '../../controlador/roteador.ts'
+import { NOME_CONECTOR, NOME_ROTEADOR, skillRoteador } from '../../controlador/roteador.ts'
 import { custoListagem } from '../../controlador/tokens.ts'
 import type { ItemContexto, ParteDoPlugin } from '../../controlador/tipos.ts'
-import { type Adaptador, type Ambiente, type ConfigMcp, type Medidas, idItem, instrucoesEm, itemMcp, markdownsEm, mcpsDeJson, protegido, roteadorEm, skillsEm } from './adaptador.ts'
+import { type Adaptador, type Ambiente, type ConfigMcp, type Medidas, comandoDoConector, idItem, instrucoesEm, itemMcp, markdownsEm, mcpsDeJson, protegido, roteadorEm, skillsEm } from './adaptador.ts'
 import { existe, lerJson, lerTexto, listarArquivos, listarPastas } from './arquivos.ts'
 
 interface ClaudeJson {
@@ -177,12 +177,14 @@ export function criarClaude(amb: Ambiente): Adaptador {
       const ligados = lerJson<Settings>(p.settings, {}).enabledPlugins || {}
       const temConector = !!json.mcpServers?.[NOME_CONECTOR] || instalados.some((id) => id.split('@')[0] === NOME_CONECTOR && ligados[id] !== false)
       // No Windows, o Claude Code precisa do cmd /c para rodar o npx.
-      const valor: ConfigMcp = amb.os === 'win' ? { type: 'stdio', command: 'cmd', args: ['/c', 'npx', ...ARGS_CONECTOR] } : { type: 'stdio', command: 'npx', args: [...ARGS_CONECTOR] }
+      const valor: ConfigMcp = { type: 'stdio', ...comandoDoConector(amb.os) }
+      const alavanca = { modo: 'json' as const, arquivo: p.json, chave: ['mcpServers', NOME_CONECTOR] }
       return {
         arquivo: join(p.skills, NOME_ROTEADOR, 'SKILL.md'),
         texto: skillRoteador(),
         jaVisivel: roteadorEm([p.skills]),
-        conector: temConector ? null : { alavanca: { modo: 'json', arquivo: p.json, chave: ['mcpServers', NOME_CONECTOR] }, valor },
+        conector: temConector ? null : { alavanca, valor },
+        registro: { alavanca, valor },
       }
     },
   }

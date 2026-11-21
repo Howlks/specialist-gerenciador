@@ -1,8 +1,11 @@
 // Instala, configura e remove o agente no computador do usuário (sem administrador).
 import { spawn, spawnSync } from 'node:child_process'
-import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { IAS } from '@specialist-agent/core/controlador/tipos'
+import { lerConfigJson } from '@specialist-agent/core/node/controlador/arquivos'
+import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import type { OS } from '@specialist-agent/core/types'
 import { versaoAtual } from '@specialist-agent/gerenciador/agente/atualizacao'
 import { psCodificado } from '@specialist-agent/gerenciador/agente/sistema'
@@ -15,6 +18,7 @@ import {
   appleScriptLinkMac,
   comandoUnix,
   comandoWindows,
+  ehComandoUnixNosso,
   desktopAbrirLinux,
   desktopInicioLinux,
   desktopLinkLinux,
@@ -83,6 +87,31 @@ export function marcarVersao(c: Caminhos, versao: string) {
   writeFileSync(c.atual, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
 }
 
+/** O que a pessoa escolheu em `agente configurar` (--sem-inicio, --sem-atalho, --sem-protocolo). Uma atualização pelo npx respeita isto. */
+export interface Preferencias {
+  inicioAutomatico: boolean
+  areaDeTrabalho: boolean
+  protocolo: boolean
+}
+
+const arquivoPreferencias = (c: Caminhos) => join(c.agente, 'preferencias.json')
+
+/** As escolhas guardadas, ou null (primeira instalação, instalação antiga ou arquivo que não dá para ler). */
+export function lerPreferencias(c: Caminhos): Preferencias | null {
+  try {
+    const j = JSON.parse(readFileSync(arquivoPreferencias(c), 'utf8')) as Partial<Preferencias>
+    if (typeof j.inicioAutomatico !== 'boolean' || typeof j.areaDeTrabalho !== 'boolean') return null
+    return { inicioAutomatico: j.inicioAutomatico, areaDeTrabalho: j.areaDeTrabalho, protocolo: j.protocolo !== false }
+  } catch {
+    return null
+  }
+}
+
+function gravarPreferencias(c: Caminhos, p: Preferencias) {
+  mkdirSync(c.agente, { recursive: true })
+  writeFileSync(arquivoPreferencias(c), JSON.stringify(p) + '\n')
+}
+
 export interface Configuracao {
   os: OS
   c: Caminhos
@@ -101,6 +130,26 @@ function gravarExecutavel(arquivo: string, texto: string) {
   mkdirSync(dirname(arquivo), { recursive: true })
   writeFileSync(arquivo, texto)
   chmodSync(arquivo, 0o755)
+}
+
+/** O arquivo do comando existe e é o que o agente gerou (não é link nem de outra ferramenta, como o npm i -g)? */
+function comandoEhNosso(c: Caminhos): boolean {
+  try {
+    const st = lstatSync(c.comando)
+    return st.isFile() && ehComandoUnixNosso(readFileSync(c.comando, 'utf8'), c.carregador)
+  } catch {
+    return false
+  }
+}
+
+/** Linhas do `feito` que começam assim são avisos, não sucesso: quem imprime mostra com outro símbolo. */
+export const PREFIXO_AVISO = 'aviso: '
+
+/** Grava o comando do terminal (Mac e Linux) só se o lugar está livre ou já é nosso. Devolve o aviso, ou null se gravou. */
+function gravarComandoUnix(c: Caminhos, node: string): string | null {
+  if (lstatSync(c.comando, { throwIfNoEntry: false }) && !comandoEhNosso(c)) return `${PREFIXO_AVISO}o comando specialist-agent no terminal não foi criado: já existe outro arquivo em ${c.comando} (não mexi nele)`
+  gravarExecutavel(c.comando, comandoUnix(node, c.carregador))
+  return null
 }
 
 /** Ícone .icns do Mac a partir do PNG, com as ferramentas do próprio macOS (sips e iconutil). */
@@ -174,6 +223,7 @@ export function configurar(o: Configuracao): string[] {
   const { c, os } = o
   const run = o.run || rodar
   const feito: string[] = []
+  let avisoComando: string | null = null
   mkdirSync(c.agente, { recursive: true })
   for (const n of ['icone.png', 'icone.ico']) {
     const de = join(o.distDir, 'icones', n)
@@ -205,7 +255,7 @@ export function configurar(o: Configuracao): string[] {
       mkdirSync(dirname(plist), { recursive: true })
       writeFileSync(plist, launchAgentMac(alvo))
     } else rmSync(plist, { force: true })
-    gravarExecutavel(c.comando, comandoUnix(o.node, c.carregador))
+    avisoComando = gravarComandoUnix(c, o.node)
   } else {
     const icone = join(c.agente, 'icone.png')
     const atalho = desktopLinux(c)
@@ -218,14 +268,15 @@ export function configurar(o: Configuracao): string[] {
       mkdirSync(dirname(inicio), { recursive: true })
       writeFileSync(inicio, desktopInicioLinux(alvo))
     } else rmSync(inicio, { force: true })
-    gravarExecutavel(c.comando, comandoUnix(o.node, c.carregador))
+    avisoComando = gravarComandoUnix(c, o.node)
   }
   if (!protocolo) {
     if (os !== 'win') tirarProtocolo({ os, c, run })
   } else if (os === 'win' || registrarProtocolo({ os, c, node: o.node, run })) feito.push('os botões Instalar e Remover do site abrem o gerenciador (links specialist-agent://, só para este usuário)')
   else feito.push('os links specialist-agent:// não foram registrados; o site mostra o link de sempre')
+  gravarPreferencias(c, { inicioAutomatico: o.inicioAutomatico, areaDeTrabalho: o.areaDeTrabalho, protocolo })
   if (o.inicioAutomatico) feito.push('o agente liga sozinho quando você entra no computador')
-  feito.push(`o comando specialist-agent no terminal (${c.comando})`)
+  feito.push(avisoComando || `o comando specialist-agent no terminal (${c.comando})`)
   return feito
 }
 
@@ -250,10 +301,89 @@ export interface Remocao {
   run?: Run
 }
 
+export interface ItensGuardados {
+  /** Itens na biblioteca (manifesto.json). */
+  guardados: number
+  /** Skills em disabled/skills e conectores em disabled/mcp.json: só a janela liga. */
+  desligados: number
+  /** Arquivos que não deu para ler: contam como cheios. */
+  ilegiveis: string[]
+  /** Outros dados da pessoa na pasta: perfis.json, lixeira/ e conta/ (só os que existem e não estão vazios). */
+  outros: string[]
+}
+
+/** O que a pessoa guardou ou desligou em ~/.specialist-agent e que apagar a pasta inteira perderia. */
+export function itensGuardados(c: Caminhos): ItensGuardados {
+  const r: ItensGuardados = { guardados: 0, desligados: 0, ilegiveis: [], outros: [] }
+  const ler = (arquivo: string) => {
+    if (!existsSync(arquivo)) return null
+    try {
+      return lerConfigJson(arquivo)
+    } catch {
+      r.ilegiveis.push(arquivo)
+      return null
+    }
+  }
+  const manifesto = join(c.raiz, 'biblioteca', 'manifesto.json')
+  const m = ler(manifesto)
+  if (m && m.versao !== 1) r.ilegiveis.push(manifesto)
+  else if (m && Array.isArray(m.guardados)) r.guardados = m.guardados.length
+  const mcp = join(c.raiz, 'disabled', 'mcp.json')
+  const off = ler(mcp)
+  if (off) r.desligados += Object.keys(off).length
+  const skills = join(c.raiz, 'disabled', 'skills')
+  try {
+    r.desligados += readdirSync(skills, { withFileTypes: true }).filter((d) => !d.name.startsWith('.')).length
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT' && (e as NodeJS.ErrnoException).code !== 'ENOTDIR') r.ilegiveis.push(skills)
+  }
+  if (existsSync(join(c.raiz, 'perfis.json'))) r.outros.push('perfis.json')
+  for (const pasta of ['lixeira', 'conta']) {
+    try {
+      if (readdirSync(join(c.raiz, pasta)).length) r.outros.push(pasta + '/')
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT' && (e as NodeJS.ErrnoException).code !== 'ENOTDIR') r.ilegiveis.push(join(c.raiz, pasta))
+    }
+  }
+  return r
+}
+
+/** A mensagem de recusa do "remover --tudo", ou null quando não há nada guardado nem desligado. */
+export function recusaRemoverTudo(c: Caminhos): string | null {
+  const g = itensGuardados(c)
+  if (!g.guardados && !g.desligados && !g.ilegiveis.length && !g.outros.length) return null
+  const n = (x: number) => `${x} ${x === 1 ? 'item' : 'itens'}`
+  const linhas = ['  Não apaguei nada: ~/.specialist-agent ainda guarda coisas suas.']
+  if (g.guardados) linhas.push(`    · ${n(g.guardados)} guardado${g.guardados === 1 ? '' : 's'} na biblioteca. Devolva com: specialist-agent biblioteca devolver --todos`)
+  if (g.desligados) linhas.push(`    · ${n(g.desligados)} desligado${g.desligados === 1 ? '' : 's'} no gerenciador (disabled/). O terminal não liga o que está lá: ligue na janela.`)
+  if (g.outros.length) linhas.push(`    · Também guardam dados seus: ${g.outros.join(', ')}. Salve uma cópia se quiser e apague à mão.`)
+  for (const arquivo of g.ilegiveis) linhas.push(`    · Não consegui ler ${arquivo}; por segurança conto como cheio. Conserte ou apague o arquivo à mão.`)
+  linhas.push('  Sem --tudo, o remover tira só o agente e deixa os seus dados.')
+  return linhas.join('\n')
+}
+
+/** Tira das IAs o que o agente criou (conector, skill do roteador). O que a pessoa mudou depois fica. Arquivo ilegível para tudo. */
+function tirarCriados(c: Caminhos, os: OS): string[] {
+  const ctl = criarControlador({ home: c.home, projeto: null, os, catalog: null })
+  const feito: string[] = []
+  // Confere todas as IAs antes de tirar qualquer coisa: um arquivo ilegível em qualquer uma para tudo, sem mudar nada.
+  for (const ia of IAS) ctl.biblioteca.conferirCriados(ia)
+  for (const ia of IAS) {
+    const r = ctl.biblioteca.removerCriados(ia)
+    if (r.removidos.length) feito.push(`${ia}: tirei ${r.removidos.join(', ')}`)
+    for (const m of r.mantidos) feito.push(`${PREFIXO_AVISO}${ia}: ${m} foi mudado por você e ficou no lugar`)
+  }
+  return feito
+}
+
 export function remover(o: Remocao): string[] {
   const { c, os } = o
   const run = o.run || rodar
+  const recusa = o.tudo ? recusaRemoverTudo(c) : null
+  if (recusa) throw new Error(recusa)
   const feito: string[] = []
+  // O manifesto some com a pasta: antes, tira das configs das IAs o conector e a skill do roteador que o agente criou.
+  if (o.tudo) feito.push(...tirarCriados(c, os))
   if (os === 'win') {
     run('powershell.exe', [...PS, psCodificado(scriptRemoverWindows(c.bin))])
     feito.push('atalhos, início automático, os links specialist-agent:// e a entrada em Configurações > Aplicativos')
@@ -273,7 +403,8 @@ export function remover(o: Remocao): string[] {
   rmSync(c.agente, { recursive: true, force: true })
   if (os === 'win') apagarDepois(o.tudo ? [c.raiz] : [c.bin, c.node])
   else {
-    rmSync(c.comando, { force: true })
+    if (comandoEhNosso(c)) rmSync(c.comando, { force: true })
+    else if (lstatSync(c.comando, { throwIfNoEntry: false })) feito.push(`${PREFIXO_AVISO}o arquivo ${c.comando} não é do agente e ficou no lugar`)
     rmSync(o.tudo ? c.raiz : c.node, { recursive: true, force: true })
   }
   feito.push(o.tudo ? 'o agente e os dados dele (~/.specialist-agent)' : 'o agente (os seus ajustes ficam em ~/.specialist-agent)')
