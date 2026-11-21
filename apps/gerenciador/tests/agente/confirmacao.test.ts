@@ -8,14 +8,20 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { criarEventos } from '../../src/agente/eventos'
 import { criarLog } from '../../src/agente/log'
 import { criarRpc } from '../../src/agente/rpc'
-import { CABECALHO_JANELA, COOKIE, criarServidor, valorDoCookie } from '../../src/agente/servidor'
+import { CABECALHO_JANELA, COOKIE, criarServidor, nomeDoCookie, valorDoCookie } from '../../src/agente/servidor'
 import type { Entry } from '../../src/shared/types'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-confirma-'))
 
+/** Pedido como o navegador faz: o cookie da janela leva a porta no nome e o pedido diz que é da própria janela. */
 function pedir(porta: number, caminho: string, o: { metodo?: string; cabecalhos?: Record<string, string>; corpo?: string } = {}): Promise<{ status: number; cabecalhos: Record<string, string | string[] | undefined>; corpo: string }> {
+  const cabecalhos = { ...o.cabecalhos }
+  if (cabecalhos.cookie) {
+    cabecalhos.cookie = cabecalhos.cookie.replace(/(^|; )sa_sessao=/g, `$1${nomeDoCookie(porta)}=`)
+    cabecalhos['sec-fetch-site'] ??= 'same-origin'
+  }
   return new Promise((ok, falha) => {
-    const req = request({ host: '127.0.0.1', port: porta, path: caminho, method: o.metodo || 'GET', headers: { host: `127.0.0.1:${porta}`, ...o.cabecalhos } }, (res) => {
+    const req = request({ host: '127.0.0.1', port: porta, path: caminho, method: o.metodo || 'GET', headers: { host: `127.0.0.1:${porta}`, ...cabecalhos } }, (res) => {
       let corpo = ''
       res.on('data', (p) => (corpo += p))
       res.on('end', () => ok({ status: res.statusCode || 0, cabecalhos: res.headers, corpo }))
@@ -34,14 +40,20 @@ function controlador() {
   const efeitos: string[] = []
   const fila: { kind: string; targets: string[] }[] = []
   const pendentes: unknown[][] = []
+  const index = { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' }, perigo: { id: 'perigo', avancado: 1 }, a1: { id: 'a1' }, a2: { id: 'a2' } } }
   const c = {
-    index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' }, perigo: { id: 'perigo', avancado: 1 }, a1: { id: 'a1' }, a2: { id: 'a2' } } },
+    index,
     catalog: { pacotes: [{ id: 'marcado', avancado: 1, mods: ['a1', 'a2'] }, { id: 'comum', mods: ['ollama'] }] },
     web: { exportar: () => (efeitos.push('webExport'), { ok: true, files: [] }), forget: () => (efeitos.push('webForget'), []), get: () => null },
     hw: null,
     pendingRequest: null as unknown,
     entryByKey: (k: string) => (k === plugin.key ? plugin : null),
-    handleRequest: (...a: unknown[]) => void pendentes.push(a),
+    // Como o de verdade: só guarda (e diz que guardou) quando algum id existe no catálogo.
+    handleRequest: (...a: unknown[]) => {
+      if (!(a[0] as string[]).some((id) => id in index.byId)) return false
+      pendentes.push(a)
+      return true
+    },
     ops: {
       installPlan: (ids: string[]) => ({ steps: [], items: ids.map((id) => ({ id, status: 'install' })) }),
       updateSteps: () => [{ k: 'header', key: plugin.key }],
@@ -185,10 +197,37 @@ describe('confirmação na janela', () => {
       expect([metodo, r.status, JSON.parse(r.corpo).erro]).toEqual([metodo, 403, 'confirmar'])
     }
     expect({ efeitos: efeitos.length, ajustes: ajustes.length, pendentes: pendentes.length, base: ctx.base }).toEqual(antes)
-    // Sem base, e as outras chamadas de ajuste, seguem sem a chave.
-    expect((await chamar('settings', [{ theme: 'dark' }])).status).toBe(200)
-    expect((await chamar('settings', [{ autoCheck: false }])).status).toBe(200)
-    expect(ajustes).toEqual([{ theme: 'dark' }, { autoCheck: false }])
+    // Ajuste sem base também muda algo: só com a chave (#131).
+    expect((await chamar('settings', [{ theme: 'dark' }])).status).toBe(403)
+    expect((await chamar('settings', [{ autoCheck: false }])).status).toBe(403)
+    expect(ajustes).toEqual([])
+  })
+
+  test('metadado e lista também pedem a chave: ignorar versão, marcar, cancelar, limpar, conta e pasta (#131)', async () => {
+    const tentativas: [string, unknown[]][] = [
+      ['ignoreVersion', [plugin.key, '1.0.0']],
+      ['mark', ['ollama', true]],
+      ['cancel', ['1']],
+      ['clearJobs', []],
+      ['accountDismiss', ['ollama']],
+      ['accountLogin', []],
+      ['accountLogout', []],
+      ['pickFolder', []],
+    ]
+    for (const [metodo, args] of tentativas) {
+      const r = await chamar(metodo, args)
+      expect([metodo, r.status, JSON.parse(r.corpo).erro]).toEqual([metodo, 403, 'confirmar'])
+    }
+  })
+
+  test('o 403 diz se o pedido ficou guardado de verdade: só quando há item do catálogo (#131)', async () => {
+    const guardado = async (metodo: string, args: unknown[]) => JSON.parse((await chamar(metodo, args)).corpo).guardado
+    expect(await guardado('install', [['ollama']])).toBe(true)
+    expect(await guardado('install', [['id-que-nao-existe']])).toBe(false)
+    expect(await guardado('update', [[plugin.key]])).toBe(true)
+    expect(await guardado('update', [['plugin:fora@x']])).toBe(false)
+    expect(await guardado('open', [{ path: '/casa' }])).toBe(false)
+    expect(await guardado('settings', [{ theme: 'dark' }])).toBe(false)
   })
 
   test('com a chave da janela, as mesmas chamadas de ajuste rodam (R7)', async () => {
@@ -201,5 +240,40 @@ describe('confirmação na janela', () => {
     expect((await chamar('webForget', [plugin.key], h)).status).toBe(200)
     expect((await chamar('accountErase', [], h)).status).toBe(200)
     expect(efeitos.slice(-4)).toEqual(['open', 'webExport', 'webForget', 'accountErase'])
+  })
+})
+
+describe('contexto de cada chamada (#130)', () => {
+  test('duas chamadas ao mesmo tempo: depois do await, cada uma segue com o idioma e a chave da sua própria chamada', async () => {
+    const { c, fila } = controlador()
+    let liberar: () => void = () => undefined
+    const portao = new Promise<void>((ok) => (liberar = ok))
+    // A primeira chamada espera aqui; a segunda passa direto.
+    let primeira = true
+    c.versoes.antesDeAtualizar = async () => {
+      if (primeira) {
+        primeira = false
+        await portao
+      }
+      return ''
+    }
+    const settings = { get: () => ({ lang: 'auto' }) }
+    const rpc = criarRpc({ c, ctx: {}, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: (ctx?: { idiomas: string[] }) => (ctx?.idiomas[0] === 'en' ? 'en' : 'pt') } as never)
+    const chamar = (idioma: string) => rpc.chamar('update', [[plugin.key]], { idiomas: [idioma], confirmado: true })
+    const a = chamar('en')
+    await new Promise((r) => setTimeout(r, 10))
+    await chamar('pt')
+    liberar()
+    await a
+    const [daSegunda, daPrimeira] = fila.map((j) => (j as unknown as { title: string }).title)
+    // A mesma chamada sozinha, em cada idioma, mostra o título esperado.
+    const sozinha = async (idioma: string) => {
+      const antes = fila.length
+      await chamar(idioma)
+      return (fila[antes] as unknown as { title: string }).title
+    }
+    expect(daPrimeira).toBe(await sozinha('en'))
+    expect(daSegunda).toBe(await sozinha('pt'))
+    expect(daPrimeira).not.toBe(daSegunda)
   })
 })

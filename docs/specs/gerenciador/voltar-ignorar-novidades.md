@@ -18,10 +18,10 @@ R7. Plugin e programa sem npm: a página de releases do GitHub filtrada pela ver
 R8. Sem jeito de voltar, a coisa não mostra o botão.
 R9. A volta pede a chave da janela e sempre passa pelo modal, que mostra a versão alvo, de quando é, o código do plano e se é passo manual.
 R10. Depois de uma volta com resultado `ok`, a versão usada sai da lista.
-R11. Ignorar: `ignoreVersion(chave, versão)`, sem pedir a chave da janela. A versão segue `^[\w.+-]{1,64}$`. Chave desconhecida ou versão inválida dá erro.
+R11. Ignorar: `ignoreVersion(chave, versão)`, só com a chave da janela (sem ela, 403 `confirmar`). A versão segue `^[\w.+-]{1,64}$`. Chave desconhecida ou versão inválida dá erro.
 R12. Versão ignorada: a situação vira `atualizado` com a marca `ignored`, enquanto a última versão for igual à ignorada. A marca fica gravada até `ignoreVersion(chave, null)`, que volta a avisar.
 R13. Novidades por commit: só o link `https://github.com/<repo>/compare/<de>...<para|HEAD>`, sem chamar a rede. O `de` é o commit guardado mais novo; sem ele, o commit atual.
-R14. Novidades por versão: API do GitHub, nesta ordem: `releases/tags/v<versão>`, `releases/tags/<versão>`, `releases/latest`. 8 s cada.
+R14. Novidades por versão: API do GitHub, nesta ordem: `releases/tags/v<versão>`, `releases/tags/<versão>`. Sem tag correspondente, só os links (nunca as notas de outra versão). `releases/latest` só vale quando a última versão não é conhecida. 8 s cada.
 R15. As notas perdem as tags HTML e são cortadas em 6000 caracteres. A janela mostra como texto puro (`<pre>`). O título é cortado em 200 caracteres e aparece mesmo sem notas.
 R16. O link da release só vale se for do próprio repositório; senão usa a página de releases.
 R17. Sem internet, sem notas ou com `SA_NO_NET`: só os links. Sem repositório conhecido: nada.
@@ -50,9 +50,7 @@ R21. Depois de instalar, atualizar ou voltar, o agente verifica de novo as atual
 ## Falhas conhecidas
 
 - Pasta só com pip tem `version` e `commit` nulos: cada atualização apaga as anteriores dela, mesmo com pip diferente, e guarda só 1. `apps/gerenciador/src/agente/versoes.ts:168`
-- `ignoreVersion` não pede a chave da janela: qualquer chamador local esconde avisos sem confirmação. `apps/gerenciador/src/agente/rpc.ts:169`
 - Plugin e programa sem npm voltam por passo manual, o resultado fica `manual` e a versão guardada nunca sai da lista. `apps/gerenciador/src/agente/controller.ts:170`
-- Sem tag correspondente, as novidades mostram as notas da última release, que podem ser de outra versão. `apps/gerenciador/src/agente/versoes.ts:221`
 - Depois de uma atualização, o `de` das novidades por commit é o commit de antes dela: o link inclui o que já foi instalado. `apps/gerenciador/src/agente/versoes.ts:213`
 - Erro ao gravar `versoes-anteriores.json` é engolido sem aviso: a versão guardada fica só na memória e some quando o agente reinicia. `apps/gerenciador/src/agente/versoes.ts:145`
 - Se o filtro tira todos os pacotes do pip, o passo vira `uv pip install --torch-backend=auto` sem pacote (suspeita: o uv recusa e a volta falha). `apps/gerenciador/src/agente/versoes.ts:117`

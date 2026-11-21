@@ -279,6 +279,8 @@ export interface AppUpdateState {
   percent: number | null
   /** Sem atualização automática: a pessoa atualiza pelo comando de instalação. */
   manual: boolean
+  /** Por que não andou: a procura ou o download falhou, ou há tarefa na fila e a troca foi recusada. */
+  falha?: 'procura' | 'download' | 'fila' | 'ruim' | null
 }
 
 export type AccountErrorCode = 'sem-login' | 'cancelado' | 'tempo' | 'negado' | 'rede' | 'google' | 'config'

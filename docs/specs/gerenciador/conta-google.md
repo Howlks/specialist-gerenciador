@@ -22,7 +22,7 @@ R11. Gerar ou tirar um `.zip` na tela "Na web" registra o envio no perfil.
 R12. Erro `sem-login` numa sincronização tira a pessoa e os escolhidos do estado (`user: null`, `chosen: []`). Não apaga o perfil local; o cofre só é apagado no caso da R3. Todo erro, `sem-login` inclusive, aparece numa faixa no cartão da conta.
 R13. "Sair" limpa o perfil local. "Apagar meus dados do Drive" pede confirmação, apaga o arquivo do Drive e sai da conta. Se o Drive falhar, a pessoa continua logada e o erro aparece na faixa.
 R14. Estados de ocupado: `login`, `sync`, `logout`, `erase`. Os botões ficam desligados enquanto dura.
-R15. Nenhuma chamada de conta pede a chave da janela.
+R15. `accountLogin`, `accountLogout`, `accountDismiss` e `accountErase` pedem a chave da janela. `accountCancel` e `accountSync` não pedem.
 R16. Os escolhidos são recalculados ao fim de cada tarefa, antes da sincronização.
 R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 
@@ -54,4 +54,4 @@ R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 - `accountDismiss` aceita qualquer `itemId` de até 200 caracteres, mesmo fora dos escolhidos. `apps/gerenciador/src/agente/rpc.ts:249`
 - O idioma nunca é sincronizado: `comIdioma` do `packages/sync` não é chamado pelo gerenciador.
 - A biblioteca e os perfis do controlador de contexto não entram no perfil sincronizado.
-- "Dispensar" e "Apagar" mudam dados em outros computadores sem a chave da janela.
+- `accountSync` grava no Drive sem a chave da janela (só o que o agente já sincroniza sozinho).

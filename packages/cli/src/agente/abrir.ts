@@ -8,7 +8,7 @@ import { criarSistema } from '@specialist-agent/gerenciador/agente/sistema'
 import { cmpVersion } from '@specialist-agent/gerenciador/agente/status'
 import { type Caminhos } from './caminhos.ts'
 import { PREFIXO_AVISO, type Run, configurar, copiarPacote, lerPreferencias, marcarVersao, pacoteDe, versaoDaPasta } from './instalacao.ts'
-import { chamarAgente, desligar, esperarNoAr, ligarEmSegundoPlano, portaDoAgente, saude } from './processo.ts'
+import { agenteDoEstado, chamarAgente, desligar, esperarAgente, ligarEmSegundoPlano } from './processo.ts'
 
 export interface Abertura {
   os: OS
@@ -26,7 +26,7 @@ export interface Abertura {
   run?: Run
 }
 
-export type Resultado = { ok: true; porta: number; instalou: boolean; url: string } | { ok: false; motivo: 'sem-janela' | 'nao-ligou' | 'sem-estado' | 'nao-desligou' }
+export type Resultado = { ok: true; porta: number; instalou: boolean; url: string } | { ok: false; motivo: 'sem-janela' | 'nao-ligou' |'nao-desligou' }
 
 /** Garante a instalação: na primeira vez (ou com um pacote mais novo pelo npx), copia este pacote para a pasta do agente. */
 function garantirInstalacao(o: Abertura): { entrada: string; instalou: boolean; trocou: boolean } {
@@ -47,26 +47,25 @@ function garantirInstalacao(o: Abertura): { entrada: string; instalou: boolean; 
 export async function abrirGerenciador(o: Abertura): Promise<Resultado> {
   if (!existsSync(join(o.dist, 'interface', 'index.html')) && !versaoDaPasta(o.dist, o.c) && !existsSync(o.c.carregador)) return { ok: false, motivo: 'sem-janela' }
   const { entrada, instalou } = garantirInstalacao(o)
-  const porta = portaDoAgente(o.c.estado)
-  let noAr = await saude(porta)
+  // Só o processo que o estado nomeia é o agente: outro programa na porta padrão não recebe o código secreto.
+  let noAr = await agenteDoEstado(o.c.estado)
   // A versão ligada é mais velha que a instalada (instalou ou atualizou agora): reinicia na nova.
-  if (noAr && !o.semInstalar && cmpVersion(noAr.versao, o.versao) < 0) {
-    // Sem o código da sessão, ou se o agente não desliga, ele segue na porta: não finge que abriu a versão nova.
-    const est = lerEstado(o.c.estado)
-    if (!est || !(await desligar(porta, est.token))) return { ok: false, motivo: 'nao-desligou' }
+  if (noAr && !o.semInstalar && cmpVersion(noAr.saude.versao, o.versao) < 0) {
+    // Se o agente não desliga, ele segue na porta: não finge que abriu a versão nova.
+    if (!(await desligar(noAr))) return { ok: false, motivo: 'nao-desligou' }
     noAr = null
   }
   if (!noAr) {
     ligarEmSegundoPlano(entrada, process.env, o.c.home)
-    noAr = await esperarNoAr(porta)
+    // A porta pode não ser a padrão (ocupada por outro): o estado diz qual é.
+    noAr = await esperarAgente(o.c.estado)
   }
   if (!noAr) return { ok: false, motivo: 'nao-ligou' }
-  const est = lerEstado(o.c.estado)
-  if (!est) return { ok: false, motivo: 'sem-estado' }
+  const { porta } = noAr
   const url = `http://127.0.0.1:${porta}`
   if (o.janela) {
     // Código de entrada de uso único: o código secreto nunca vai na URL.
-    const r = await fetch(`${url}/api/entrada`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${est.token}` }, body: '{}', signal: AbortSignal.timeout(5000) })
+    const r = await fetch(`${url}/api/entrada`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${noAr.token}` }, body: '{}', signal: AbortSignal.timeout(5000) })
     const codigo = r.ok ? ((await r.json()) as { codigo?: string }).codigo : null
     const sistema = criarSistema({ os: o.os, env: process.env, home: o.c.home, lixeiraPropria: join(o.c.raiz, 'lixeira') })
     if (!codigo || !sistema.abrirJanela(`${url}/entrar?c=${codigo}&ir=${encodeURIComponent(o.ir)}`)) o.dizer(`Abra no navegador: ${url}`)
@@ -76,11 +75,10 @@ export async function abrirGerenciador(o: Abertura): Promise<Resultado> {
 
 /** Pedido de instalação para o gerenciador (o conector MCP usa): a janela mostra o plano e a pessoa confirma. */
 export async function pedirAoAgente(c: Caminhos, ids: string[]): Promise<boolean> {
-  const porta = portaDoAgente(c.estado)
-  const est = lerEstado(c.estado)
-  if (!est || !(await saude(porta))) return false
+  const ag = await agenteDoEstado(c.estado)
+  if (!ag) return false
   try {
-    return await chamarAgente(porta, est.token, '/api/pedido', { ids })
+    return await chamarAgente(ag, '/api/pedido', { ids })
   } catch {
     return false
   }

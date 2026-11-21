@@ -17,10 +17,16 @@ import { ORIGENS_PLAYER } from '@specialist-agent/core/midia'
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http'
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
 import type { Eventos } from './eventos.ts'
-import { type Log, textoErro } from './log.ts'
+import { type Log, textoErro, textoErroSemCaminho } from './log.ts'
 
 export const PORTA_PADRAO = 47821
+/** Quantas portas seguidas o agente tenta a partir da pedida, se a primeira estiver ocupada (outro usuário, outro programa). */
+export const FAIXA_DE_PORTAS = 10
 export const COOKIE = 'sa_sessao'
+/** O cookie leva a porta no nome: dois agentes no mesmo navegador (portas diferentes) não pisam no cookie um do outro. */
+export const nomeDoCookie = (porta: number) => `${COOKIE}_${porta}`
+/** Janela mínima entre duas janelas novas pedidas por /api/nova-janela. */
+const INTERVALO_NOVA_JANELA = 15e3
 /** Cabeçalho com a chave da janela: sem ele, nada que muda o computador roda. */
 export const CABECALHO_JANELA = 'x-sa-janela'
 const MAX_CORPO = 1024 * 1024
@@ -119,7 +125,8 @@ export function lerCookie(cabecalho: string | undefined, nome: string): string |
 /** Para onde voltar depois de entrar: só caminhos deste mesmo endereço. */
 export function destinoSeguro(ir: string | null) {
   const d = String(ir || '/')
-  return d.startsWith('/') && !d.startsWith('//') && !d.includes('\\') && !/[\r\n]/.test(d) ? d : '/'
+  // O navegador tira TAB, CR e LF de dentro da URL: "/\t/evil" viraria "//evil". Qualquer controle ou espaço recusa.
+  return d.startsWith('/') && !d.startsWith('//') && !d.includes('\\') && !/[\u0000- \u007f]/.test(d) ? d : '/'
 }
 
 /** Chaves de janela: guarda só o resumo, no arquivo do usuário (permissão 600). */
@@ -175,17 +182,21 @@ function pagina(res: ServerResponse, status: number, titulo: string, texto: stri
 function lerCorpo(req: IncomingMessage): Promise<string> {
   return new Promise((ok, falha) => {
     let tamanho = 0
+    let grande = false
     const partes: Buffer[] = []
     req.on('data', (p: Buffer) => {
       tamanho += p.length
+      if (grande) return
       if (tamanho > MAX_CORPO) {
+        // Não derruba o socket: o resto do corpo é lido e jogado fora, para o 413 chegar ao cliente.
+        grande = true
+        partes.length = 0
         falha(new Error('grande'))
-        req.destroy()
         return
       }
       partes.push(p)
     })
-    req.on('end', () => ok(Buffer.concat(partes).toString('utf8')))
+    req.on('end', () => (grande ? undefined : ok(Buffer.concat(partes).toString('utf8'))))
     req.on('error', falha)
   })
 }
@@ -193,6 +204,7 @@ function lerCorpo(req: IncomingMessage): Promise<string> {
 export function criarServidor(o: ServidorOpcoes) {
   let servidor: Server | null = null
   let porta = o.porta
+  let ultimaJanela = 0
   const entradas = new Map<string, number>()
   /** Códigos de uso único que a janela troca pela chave dela (vêm no # depois de entrar). */
   const reivindicacoes = new Map<string, number>()
@@ -220,7 +232,15 @@ export function criarServidor(o: ServidorOpcoes) {
   /** O terminal e o conector MCP (código secreto no Authorization). */
   const doTerminal = (req: IncomingMessage) => mesmoCodigo(/^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || ''))?.[1], o.token)
   /** A janela (o cookie, que não é o código secreto) ou o terminal. */
-  const autenticado = (req: IncomingMessage) => mesmoCodigo(lerCookie(req.headers.cookie, COOKIE), cookie) || doTerminal(req)
+  const autenticado = (req: IncomingMessage) => doTerminal(req) || (mesmoCodigo(lerCookie(req.headers.cookie, nomeDoCookie(porta)), cookie) && daPropriaJanela(req))
+  /**
+   * Cookie não tem escopo de porta: outro servidor local, em outra porta, também o recebe. Só vale se o pedido se diz
+   * da própria janela (Origin deste endereço ou Sec-Fetch-Site: same-origin). Quem só repete o cookie sem isso é recusado.
+   */
+  const daPropriaJanela = (req: IncomingMessage) => {
+    const origem = req.headers.origin
+    return (!!origem && origens().has(origem)) || req.headers['sec-fetch-site'] === 'same-origin'
+  }
   /** Só uma janela aberta pelo caminho de entrada tem a chave. O cookie sozinho nunca basta. */
   const comChaveDaJanela = (req: IncomingMessage) => janelas.vale(req.headers[CABECALHO_JANELA])
 
@@ -279,6 +299,8 @@ export function criarServidor(o: ServidorOpcoes) {
     if (!origemOk(req)) return json(res, 403, { erro: 'origem' })
     if (!autenticado(req)) return json(res, 401, { erro: 'sem-sessao' })
     if (caminho === '/api/eventos' && req.method === 'GET') return o.eventos.conectar(res, o.versao)
+    // A janela confere se a sessão ainda vale (o 401 acima já responde quando não vale).
+    if (caminho === '/api/sessao' && req.method === 'GET') return json(res, 200, { ok: true })
     if (req.method !== 'POST') return json(res, 405, { erro: 'metodo' })
     if (!/^application\/json\b/i.test(String(req.headers['content-type'] || ''))) return json(res, 415, { erro: 'tipo' })
     let corpo: unknown
@@ -301,11 +323,18 @@ export function criarServidor(o: ServidorOpcoes) {
         return json(res, 200, { ok: true, valor: valor === undefined ? null : valor })
       } catch (e) {
         // Mudança sem a chave da janela: o pedido ficou pendente para a janela de verdade confirmar.
-        if (textoErro(e) === 'confirmar') return json(res, 403, { ok: false, erro: 'confirmar' })
+        // "guardado" diz se o pedido ficou mesmo guardado (a janela só promete isso quando é verdade).
+        if (textoErro(e) === 'confirmar') return json(res, 403, { ok: false, erro: 'confirmar', guardado: (e as { guardado?: unknown }).guardado === true })
         // Plano de uso avançado sem a marca "li os avisos": nada foi criado.
         if (textoErro(e) === 'avisos') return json(res, 400, { ok: false, erro: 'avisos' })
-        o.log.erro('chamada falhou', { metodo, erro: textoErro(e) })
-        return json(res, 500, { ok: false, erro: textoErro(e) })
+        // Argumento inválido é erro de quem chamou, não do agente.
+        if (e instanceof Error && e.name === 'ErroArgumento') {
+          o.log.aviso('argumento recusado', { metodo, erro: textoErro(e) })
+          return json(res, 400, { ok: false, erro: 'argumento' })
+        }
+        // A causa fica no registro; quem chamou recebe só um aviso genérico (a mensagem pode ter caminhos do usuário).
+        o.log.erro('chamada falhou', { metodo, erro: textoErroSemCaminho(e), codigo: (e as NodeJS.ErrnoException)?.code })
+        return json(res, 500, { ok: false, erro: 'interno' })
       }
     }
     // A janela troca o código que veio no # da URL pela chave dela (uma vez só, em até 2 minutos).
@@ -317,8 +346,13 @@ export function criarServidor(o: ServidorOpcoes) {
       return json(res, 200, { janela: janelas.nova() })
     }
     // Janela sem chave: o agente abre outra pelo caminho de entrada, onde a pessoa confirma.
+    // Uma janela por vez: pedidos seguidos (de uma aba sem chave, ou de quem só tem o cookie) se juntam na que acabou de abrir.
     if (caminho === '/api/nova-janela') {
-      o.aoPedirJanela?.()
+      const agora = Date.now()
+      if (agora - ultimaJanela >= INTERVALO_NOVA_JANELA) {
+        ultimaJanela = agora
+        o.aoPedirJanela?.()
+      }
       return json(res, 200, { ok: true })
     }
     if (caminho === '/api/pedido') {
@@ -351,7 +385,7 @@ export function criarServidor(o: ServidorOpcoes) {
         o.log.aviso('entrada recusada')
         return pagina(res, 403, 'Specialist Agent', 'Abra o Specialist Agent pelo atalho do computador ou rode <code>specialist-agent abrir</code> no terminal.')
       }
-      res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(cookie)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`)
+      res.setHeader('Set-Cookie', `${nomeDoCookie(porta)}=${encodeURIComponent(cookie)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`)
       // O código que vira a chave da janela vai no #: fica só no navegador, nunca num pedido nem no cookie.
       const destino = destinoSeguro(url.searchParams.get('ir')).split('#')[0]
       res.writeHead(302, { Location: `${destino}#sa-janela=${novaReivindicacao()}`, 'Cache-Control': 'no-store' })
@@ -368,23 +402,40 @@ export function criarServidor(o: ServidorOpcoes) {
     },
     novoCodigoDeEntrada,
     iniciar(): Promise<number> {
-      return new Promise((ok, falha) => {
-        const s = createServer((req, res) => {
-          atender(req, res).catch((e) => {
-            o.log.erro('pedido falhou', { erro: textoErro(e) })
-            if (!res.headersSent) json(res, 500, { erro: 'interno' })
-            else res.destroy()
+      // Porta ocupada (outro usuário, outro programa): tenta as seguintes da faixa. A porta 0 (qualquer livre) não precisa.
+      const tentar = (pedida: number): Promise<number> =>
+        new Promise((ok, falha) => {
+          const s = createServer((req, res) => {
+            atender(req, res).catch((e) => {
+              o.log.erro('pedido falhou', { erro: textoErro(e) })
+              if (!res.headersSent) json(res, 500, { erro: 'interno' })
+              else res.destroy()
+            })
+          })
+          s.keepAliveTimeout = 5000
+          s.once('error', falha)
+          s.listen(pedida, '127.0.0.1', () => {
+            s.off('error', falha)
+            const a = s.address()
+            porta = typeof a === 'object' && a ? a.port : pedida
+            servidor = s
+            ok(porta)
           })
         })
-        s.keepAliveTimeout = 5000
-        s.once('error', falha)
-        s.listen(o.porta, '127.0.0.1', () => {
-          const a = s.address()
-          porta = typeof a === 'object' && a ? a.port : o.porta
-          servidor = s
-          ok(porta)
-        })
-      })
+      return (async () => {
+        const ultima = o.porta === 0 ? 0 : o.porta + FAIXA_DE_PORTAS - 1
+        for (let p = o.porta; ; p++) {
+          try {
+            return await tentar(p)
+          } catch (e) {
+            const codigo = (e as NodeJS.ErrnoException)?.code
+            // No Windows, porta em faixa reservada (Hyper-V, WSL, Docker) ou presa por outro programa dá EACCES, não EADDRINUSE.
+            const passa = codigo === 'EADDRINUSE' || (codigo === 'EACCES' && process.platform === 'win32')
+            if (!passa || p >= ultima) throw e
+            o.log.aviso('porta ocupada, tentando a seguinte', { porta: p, codigo })
+          }
+        }
+      })()
     },
     parar(): Promise<void> {
       o.eventos.fechar()

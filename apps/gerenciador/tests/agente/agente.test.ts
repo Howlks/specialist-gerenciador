@@ -3,15 +3,17 @@ import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync, existsSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { request } from 'node:http'
+import { type Server as NetServer, createServer as createNetServer } from 'node:net'
 import { gzipSync } from 'node:zlib'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { criarAtualizacao, lerFeedAgente, limparVersoes, versaoAtual } from '../../src/agente/atualizacao'
-import { GERACAO_DO_TOKEN, garantirToken, gravarEstado, lerEstado, limparProcesso } from '../../src/agente/estado'
+import { MAX_PACOTE, atualizarCarregador, confirmarVersao, criarAtualizacao, lerFeedAgente, limparVersoes, versaoAtual, versaoRuim } from '../../src/agente/atualizacao'
+import { createSettings } from '../../src/agente/store'
+import { GERACAO_DO_TOKEN, arquivoDaTrava, donoDaTrava, garantirToken, gravarEstado, lerEstado, limparProcesso, pegarTrava, soltarTrava } from '../../src/agente/estado'
 import { criarEventos } from '../../src/agente/eventos'
 import { criarLog } from '../../src/agente/log'
 import { caminhoSeguro, extrairTgz, sha256, urlDoPacote } from '../../src/agente/pacote'
 import { ajustesValidos, alvoValido } from '../../src/agente/rpc'
-import { COOKIE, CSP, criarServidor, destinoSeguro, lerCookie, mesmoCodigo, valorDoCookie } from '../../src/agente/servidor'
+import { COOKIE, CSP, FAIXA_DE_PORTAS, criarServidor, destinoSeguro, lerCookie, mesmoCodigo, nomeDoCookie, valorDoCookie } from '../../src/agente/servidor'
 import { criarSistema, navegadoresApp, padraoWindows, psTexto, urlPermitida } from '../../src/agente/sistema'
 import type { AppUpdateState } from '../../src/shared/types'
 
@@ -43,9 +45,18 @@ function criarTgz(arquivos: Record<string, string>): Buffer {
   return gzipSync(Buffer.concat(blocos))
 }
 
-function pedir(porta: number, caminho: string, o: { metodo?: string; cabecalhos?: Record<string, string>; corpo?: string } = {}): Promise<{ status: number; cabecalhos: Record<string, string | string[] | undefined>; corpo: string }> {
+/**
+ * Pedido como o navegador faz: o cookie da janela leva a porta no nome e o pedido diz que é da própria janela
+ * (sec-fetch-site). Com `puro`, vai exatamente como escrito (para testar quem repete o cookie fora do navegador).
+ */
+function pedir(porta: number, caminho: string, o: { metodo?: string; cabecalhos?: Record<string, string>; corpo?: string; puro?: boolean } = {}): Promise<{ status: number; cabecalhos: Record<string, string | string[] | undefined>; corpo: string }> {
+  const cabecalhos = { ...o.cabecalhos }
+  if (cabecalhos.cookie && !o.puro) {
+    cabecalhos.cookie = cabecalhos.cookie.replace(/(^|; )sa_sessao=/g, `$1${nomeDoCookie(porta)}=`)
+    cabecalhos['sec-fetch-site'] ??= 'same-origin'
+  }
   return new Promise((ok, falha) => {
-    const req = request({ host: '127.0.0.1', port: porta, path: caminho, method: o.metodo || 'GET', headers: { host: `127.0.0.1:${porta}`, ...o.cabecalhos } }, (res) => {
+    const req = request({ host: '127.0.0.1', port: porta, path: caminho, method: o.metodo || 'GET', headers: { host: `127.0.0.1:${porta}`, ...cabecalhos } }, (res) => {
       let corpo = ''
       res.on('data', (p) => (corpo += p))
       res.on('end', () => ok({ status: res.statusCode || 0, cabecalhos: res.headers, corpo }))
@@ -147,7 +158,7 @@ describe('servidor do agente', () => {
 
   test('eventos chegam por SSE para quem tem a sessão', async () => {
     const recebido = await new Promise<string>((ok) => {
-      const req = request({ host: '127.0.0.1', port: porta, path: '/api/eventos', headers: { host: `127.0.0.1:${porta}`, cookie: sessao } }, (res) => {
+      const req = request({ host: '127.0.0.1', port: porta, path: '/api/eventos', headers: { host: `127.0.0.1:${porta}`, cookie: `${nomeDoCookie(porta)}=${valorDoCookie(token)}`, 'sec-fetch-site': 'same-origin' } }, (res) => {
         let t = ''
         res.on('data', (p) => {
           t += p
@@ -176,6 +187,9 @@ describe('servidor do agente', () => {
     expect(destinoSeguro('/\\evil')).toBe('/')
     expect(destinoSeguro('https://evil')).toBe('/')
     expect(destinoSeguro('/packs')).toBe('/packs')
+    // O navegador tira TAB, CR e LF da URL: "/\t/evil.example" viraria "//evil.example" (#130).
+    for (const ruim of ['/\t/evil.example', '/\n/evil.example', '/\r/evil.example', '/ /evil.example', '/\u0000/x', '/\u007f/x']) expect([ruim, destinoSeguro(ruim)]).toEqual([ruim, '/'])
+    expect(destinoSeguro('/?instalar=a,b')).toBe('/?instalar=a,b')
   })
 })
 
@@ -193,7 +207,7 @@ describe('cookie malformado (R12)', () => {
       const codigo = servidor.novoCodigoDeEntrada()
       const entrou = await pedir(porta, `/entrar?c=${codigo}`, { cabecalhos: { cookie: `${COOKIE}=%E0%A4%A` } })
       expect(entrou.status).toBe(302)
-      expect(String(entrou.cabecalhos['set-cookie'])).toContain(COOKIE + '=')
+      expect(String(entrou.cabecalhos['set-cookie'])).toContain(nomeDoCookie(porta) + '=')
       const log = existsSync(join(dir, 'agente.log')) ? readFileSync(join(dir, 'agente.log'), 'utf8') : ''
       expect(log).not.toContain('pedido falhou')
     } finally {
@@ -372,6 +386,154 @@ describe('atualização do agente', () => {
     expect((await a.download()).status).toBe('available')
   })
 
+  const base = (dir: string | null, fetchFn: typeof fetch, extra: Partial<Parameters<typeof criarAtualizacao>[0]> = {}) =>
+    criarAtualizacao({ versao: '3.2.0', dir, auto: () => false, fetch: fetchFn, emit: () => undefined, log: semLog, reiniciar: () => undefined, ...extra })
+
+  test('procura que falha (rede, HTTP de erro, feed inválido) vira erro, não "atualizado"', async () => {
+    const dir = tmp()
+    const rede = (async () => {
+      throw new Error('sem rede')
+    }) as unknown as typeof fetch
+    expect(await base(dir, rede).check()).toMatchObject({ status: 'error', falha: 'procura' })
+    const http = (async () => new Response('x', { status: 503 })) as unknown as typeof fetch
+    expect(await base(dir, http).check()).toMatchObject({ status: 'error', falha: 'procura' })
+    const invalido = (async () => new Response('{"app":{}}')) as unknown as typeof fetch
+    expect(await base(dir, invalido).check()).toMatchObject({ status: 'error', falha: 'procura' })
+    // feed bom e sem versão nova continua sendo "latest"
+    expect((await criarAtualizacao({ versao: '3.3.0', dir, auto: () => false, fetch: fetchFalso(sha256(pacote)), emit: () => undefined, log: semLog, reiniciar: () => undefined }).check()).status).toBe('latest')
+  })
+
+  test('SA_NO_NET: procurar não vai à rede', async () => {
+    let chamou = 0
+    const f = (async () => (chamou++, new Response('{}'))) as unknown as typeof fetch
+    process.env.SA_NO_NET = '1'
+    try {
+      await base(tmp(), f).check()
+    } finally {
+      delete process.env.SA_NO_NET
+    }
+    expect(chamou).toBe(0)
+  })
+
+  test('download com mais bytes que o teto é cortado antes do sha256', async () => {
+    const dir = tmp()
+    const cheio = (async (u: string) => {
+      if (String(u).endsWith('app.json')) return new Response(JSON.stringify(feed(sha256(pacote))))
+      let enviados = 0
+      const corpo = new ReadableStream<Uint8Array>({
+        pull(c) {
+          enviados += 40 * 1024 * 1024
+          c.enqueue(new Uint8Array(40 * 1024 * 1024))
+          if (enviados > 1024 * 1024 * 1024) c.close()
+        },
+      })
+      return new Response(corpo)
+    }) as unknown as typeof fetch
+    const a = base(dir, cheio)
+    await a.check()
+    expect(await a.download()).toMatchObject({ status: 'error', falha: 'download' })
+    expect(existsSync(join(dir, 'versoes', '3.3.0'))).toBe(false)
+    // content-length já acima do teto: recusa sem ler o corpo
+    const declarado = (async (u: string) => (String(u).endsWith('app.json') ? new Response(JSON.stringify(feed(sha256(pacote)))) : new Response(pacote, { headers: { 'content-length': String(MAX_PACOTE + 1) } }))) as unknown as typeof fetch
+    const b = base(dir, declarado)
+    await b.check()
+    expect(await b.download()).toMatchObject({ status: 'error', falha: 'download' })
+  })
+
+  test('com tarefa na fila, instalar é recusado e nada é gravado', async () => {
+    const dir = tmp()
+    let ocupado = true
+    let reiniciou = 0
+    const a = base(dir, fetchFalso(sha256(pacote)), { ocupado: () => ocupado, reiniciar: () => reiniciou++ })
+    await a.check()
+    await a.download()
+    expect(a.install()).toBe(false)
+    expect(a.get()).toMatchObject({ status: 'ready', falha: 'fila' })
+    expect(versaoAtual(dir)).toBeNull()
+    ocupado = false
+    expect(a.install()).toBe(true)
+    expect(versaoAtual(dir)).toBe('3.3.0')
+    await new Promise((r) => setTimeout(r, 400))
+    expect(reiniciou).toBe(1)
+  })
+
+  test('tarefa que começa nos 300 ms antes do reinício cancela a troca e restaura o atual.json', async () => {
+    const dir = tmp()
+    writeFileSync(join(dir, 'atual.json'), '{"versao":"3.2.0"}\n')
+    let ocupado = false
+    let reiniciou = 0
+    const a = base(dir, fetchFalso(sha256(pacote)), { ocupado: () => ocupado, reiniciar: () => reiniciou++ })
+    await a.check()
+    await a.download()
+    expect(a.install()).toBe(true)
+    ocupado = true
+    await new Promise((r) => setTimeout(r, 400))
+    expect(reiniciou).toBe(0)
+    expect(versaoAtual(dir)).toBe('3.2.0')
+    expect(a.get().falha).toBe('fila')
+  })
+
+  test('versão que o carregador abandonou fica marcada e não é oferecida de novo', async () => {
+    const dir = tmp()
+    writeFileSync(join(dir, 'atual.json'), '{"versao":"3.2.0","ruins":["3.3.0"]}\n')
+    const a = base(dir, fetchFalso(sha256(pacote)), { auto: () => true })
+    expect((await a.check()).status).toBe('latest')
+    expect(versaoRuim(dir, '3.3.0')).toBe(true)
+    expect(versaoRuim(dir, '3.4.0')).toBe(false)
+    // a tela não diz "você está na mais nova": avisa que essa versão não abriu aqui
+    expect(a.get()).toMatchObject({ status: 'latest', version: '3.3.0', falha: 'ruim' })
+  })
+
+  test('a falha da fila some quando a fila esvazia', async () => {
+    const dir = tmp()
+    let ocupado = true
+    const a = base(dir, fetchFalso(sha256(pacote)), { ocupado: () => ocupado })
+    await a.check()
+    await a.download()
+    expect(a.install()).toBe(false)
+    expect(a.get().falha).toBe('fila')
+    ocupado = false
+    expect(a.get().falha).toBeNull()
+  })
+
+  test('cancelar a troca sem atual.json antes deixa a versão em uso, sem prova', async () => {
+    const dir = tmp()
+    let ocupado = false
+    const a = base(dir, fetchFalso(sha256(pacote)), { ocupado: () => ocupado })
+    await a.check()
+    await a.download()
+    expect(a.install()).toBe(true)
+    ocupado = true
+    await new Promise((r) => setTimeout(r, 400))
+    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8'))).toEqual({ versao: '3.2.0' })
+  })
+
+  test('o agente regrava o carregador antigo, mas só onde ele já existe', () => {
+    const dir = tmp()
+    expect(atualizarCarregador(dir, 'novo')).toBe(false)
+    expect(existsSync(join(dir, 'iniciar.mjs'))).toBe(false)
+    writeFileSync(join(dir, 'iniciar.mjs'), 'antigo')
+    expect(atualizarCarregador(dir, 'novo')).toBe(true)
+    expect(readFileSync(join(dir, 'iniciar.mjs'), 'utf8')).toBe('novo')
+    expect(atualizarCarregador(dir, 'novo')).toBe(false)
+  })
+
+  test('a versão que subiu confirma e tira a prova; a marca de ruim fica', () => {
+    const dir = tmp()
+    writeFileSync(join(dir, 'atual.json'), '{"versao":"3.3.0","anterior":"3.2.0","prova":1,"provaEm":1,"ruins":["3.1.0"]}\n')
+    confirmarVersao(dir, '3.2.0')
+    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')).prova).toBe(1)
+    confirmarVersao(dir, '3.3.0')
+    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8'))).toEqual({ versao: '3.3.0', anterior: '3.2.0', ruins: ['3.1.0'] })
+  })
+
+  test('atualizar sozinho vem desligado, mas o que a pessoa gravou vale', () => {
+    const arq = join(tmp(), 'ajustes.json')
+    expect(createSettings({ settingsFile: arq }).get().autoUpdate).toBe(false)
+    writeFileSync(arq, '{"autoUpdate":true}')
+    expect(createSettings({ settingsFile: arq }).get().autoUpdate).toBe(true)
+  })
+
   test('guarda só a versão em uso e a anterior', () => {
     const dir = tmp()
     for (const v of ['3.0.0', '3.1.0', '3.2.0', '3.3.0']) mkdirSync(join(dir, 'versoes', v), { recursive: true })
@@ -440,5 +602,215 @@ describe('registro', () => {
     log.info('agente no ar', { porta: 47821 })
     const linha = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim())
     expect(linha).toMatchObject({ ts: '2026-11-02T10:00:00.000Z', nivel: 'info', servico: 'specialist-agent', mensagem: 'agente no ar', porta: 47821 })
+  })
+})
+
+/** Ocupa FAIXA_DE_PORTAS portas seguidas de 127.0.0.1 e devolve a primeira (ou null, sem faixa livre nesta máquina). */
+async function ocuparFaixa(): Promise<{ base: number; liberar: () => void } | null> {
+  for (let tentativa = 0; tentativa < 20; tentativa++) {
+    const sonda = createNetServer()
+    const base = await new Promise<number>((ok) => sonda.listen(0, '127.0.0.1', () => ok((sonda.address() as { port: number }).port)))
+    await new Promise((ok) => sonda.close(ok))
+    const feitos: NetServer[] = []
+    let deu = true
+    for (let i = 0; i < FAIXA_DE_PORTAS && deu; i++) {
+      const s = createNetServer()
+      deu = await new Promise<boolean>((ok) => {
+        s.once('error', () => ok(false))
+        s.listen(base + i, '127.0.0.1', () => ok(true))
+      })
+      if (deu) feitos.push(s)
+      else s.close()
+    }
+    if (deu) return { base, liberar: () => feitos.forEach((s) => s.close()) }
+    feitos.forEach((s) => s.close())
+  }
+  return null
+}
+
+describe('servidor: janela nova, erros, corpo grande e portas (#130)', () => {
+  const token = 'y'.repeat(43)
+  const json = { 'content-type': 'application/json' }
+  const sessao = (porta: number) => `${nomeDoCookie(porta)}=${valorDoCookie(token)}`
+  let janelas = 0
+  let erro: Error = new Error('x')
+  const dir = tmp('sa-log130-')
+  const servidor = criarServidor({
+    porta: 0,
+    token,
+    versao: '9.9.9',
+    uiDir: null,
+    metodos: new Set(['quebra']),
+    chamar: async () => {
+      throw erro
+    },
+    eventos: criarEventos(),
+    log: criarLog({ dir }),
+    aoPedirJanela: () => void janelas++,
+  })
+  let porta = 0
+  beforeAll(async () => {
+    porta = await servidor.iniciar()
+  })
+  afterAll(() => servidor.parar())
+
+  test('cookie repetido sem dizer que é da janela (sem Origin nem Sec-Fetch-Site) é recusado; cookie de outra porta também', async () => {
+    const puro = { metodo: 'POST', corpo: '[]', puro: true }
+    expect((await pedir(porta, '/api/chamar/quebra', { ...puro, cabecalhos: { ...json, cookie: sessao(porta) } })).status).toBe(401)
+    expect((await pedir(porta, '/api/chamar/quebra', { ...puro, cabecalhos: { ...json, cookie: sessao(porta + 1), 'sec-fetch-site': 'same-origin' } })).status).toBe(401)
+    expect((await pedir(porta, '/api/chamar/quebra', { ...puro, cabecalhos: { ...json, cookie: `${COOKIE}=${valorDoCookie(token)}`, 'sec-fetch-site': 'same-origin' } })).status).toBe(401)
+    // Com a Origin da própria janela, passa da porta de entrada (a chamada falsa quebra: 500).
+    expect((await pedir(porta, '/api/chamar/quebra', { ...puro, cabecalhos: { ...json, cookie: sessao(porta), origin: `http://127.0.0.1:${porta}` } })).status).toBe(500)
+  })
+
+  test('/api/nova-janela junta pedidos seguidos: uma janela só', async () => {
+    janelas = 0
+    for (let i = 0; i < 5; i++) {
+      const r = await pedir(porta, '/api/nova-janela', { metodo: 'POST', cabecalhos: { ...json, cookie: sessao(porta) }, corpo: '{}' })
+      expect(r.status).toBe(200)
+    }
+    expect(janelas).toBe(1)
+  })
+
+  test('falha da chamada: o corpo da resposta não traz a mensagem nem o caminho; a causa vai para o registro sem o caminho da pasta', async () => {
+    const casa = tmp('sa-casa-')
+    erro = Object.assign(new Error(`EACCES: permission denied, open '${join(casa, 'segredo.json')}'`), { code: 'EACCES' })
+    const antes = process.env.SA_HOME
+    process.env.SA_HOME = casa
+    try {
+      const r = await pedir(porta, '/api/chamar/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: sessao(porta) }, corpo: '[]' })
+      expect(r.status).toBe(500)
+      expect(JSON.parse(r.corpo)).toEqual({ ok: false, erro: 'interno' })
+      expect(r.corpo).not.toContain('EACCES')
+      const log = readFileSync(join(dir, 'agente.log'), 'utf8')
+      expect(log).toContain('chamada falhou')
+      expect(log).toContain('EACCES')
+      expect(log).not.toContain(casa)
+      expect(log).toContain('~')
+    } finally {
+      if (antes === undefined) delete process.env.SA_HOME
+      else process.env.SA_HOME = antes
+    }
+  })
+
+  test('argumento inválido é 400 (erro de quem chamou), não 500, e não vira falha do agente no registro', async () => {
+    const { ErroArgumento } = await import('../../src/agente/rpc')
+    erro = new ErroArgumento('lista')
+    const r = await pedir(porta, '/api/chamar/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: sessao(porta) }, corpo: '[]' })
+    expect(r.status).toBe(400)
+    expect(JSON.parse(r.corpo)).toEqual({ ok: false, erro: 'argumento' })
+    const linhas = readFileSync(join(dir, 'agente.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l))
+    expect(linhas.at(-1)).toMatchObject({ nivel: 'aviso', mensagem: 'argumento recusado' })
+  })
+
+  test('corpo acima de 1 MB responde 413 (a conexão não é derrubada antes)', async () => {
+    const r = await pedir(porta, '/api/chamar/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: sessao(porta) }, corpo: JSON.stringify(['x'.repeat(2 * 1024 * 1024)]) })
+    expect(r.status).toBe(413)
+    expect(JSON.parse(r.corpo)).toEqual({ erro: 'corpo' })
+  })
+
+  test('porta pedida ocupada: o agente sobe na seguinte e o cookie leva a porta que valeu', async () => {
+    const ocupante = createNetServer()
+    const livre = await new Promise<number>((ok) => ocupante.listen(0, '127.0.0.1', () => ok((ocupante.address() as { port: number }).port)))
+    const outro = criarServidor({ porta: livre, token, versao: '9.9.9', uiDir: null, metodos: new Set(), chamar: async () => null, eventos: criarEventos(), log: semLog })
+    try {
+      const p = await outro.iniciar()
+      expect(p).toBeGreaterThan(livre)
+      expect(p).toBeLessThan(livre + FAIXA_DE_PORTAS)
+      expect(outro.porta).toBe(p)
+      // Responde na porta nova (o Host confere com ela) e o cookie que entrega leva o nome dela.
+      expect((await pedir(p, '/saude')).status).toBe(200)
+      const e = await pedir(p, `/entrar?c=${outro.novoCodigoDeEntrada()}`)
+      expect(String(e.cabecalhos['set-cookie'])).toContain(`${nomeDoCookie(p)}=`)
+    } finally {
+      await outro.parar()
+      ocupante.close()
+    }
+  })
+
+  test('/api/sessao: 401 sem sessão, 200 com a sessão da janela', async () => {
+    expect((await pedir(porta, '/api/sessao')).status).toBe(401)
+    expect((await pedir(porta, '/api/sessao', { cabecalhos: { cookie: sessao(porta), 'sec-fetch-site': 'same-origin' }, puro: true })).status).toBe(200)
+  })
+
+  test('faixa toda ocupada: falha com EADDRINUSE', async (t) => {
+    const faixa = await ocuparFaixa()
+    if (!faixa) return t.skip() // sem faixa livre nesta máquina: aparece como pulado, não como passou
+    const outro = criarServidor({ porta: faixa.base, token, versao: '9.9.9', uiDir: null, metodos: new Set(), chamar: async () => null, eventos: criarEventos(), log: semLog })
+    try {
+      await expect(outro.iniciar()).rejects.toMatchObject({ code: 'EADDRINUSE' })
+    } finally {
+      faixa.liberar()
+    }
+  })
+})
+
+describe('o agente que não sobe diz a causa no registro (#130)', () => {
+  /** Roda com SA_HOME numa pasta temporária. */
+  async function comCasa<T>(fn: (casa: string) => Promise<T>): Promise<T> {
+    const casa = tmp('sa-casa130-')
+    const antes = process.env.SA_HOME
+    process.env.SA_HOME = casa
+    try {
+      return await fn(casa)
+    } finally {
+      if (antes === undefined) delete process.env.SA_HOME
+      else process.env.SA_HOME = antes
+    }
+  }
+
+  test('falha antes do listen (agente.json que não dá para gravar): vai ao agente.log e a trava sai', async () => {
+    await comCasa(async (casa) => {
+      const estado = join(casa, '.specialist-agent', 'agente.json')
+      mkdirSync(estado, { recursive: true }) // uma pasta no lugar do arquivo: garantirToken não consegue gravar
+      const { iniciarAgente } = await import('../../src/agente/inicio')
+      await expect(iniciarAgente({ versao: '9.9.9', distDir: casa, porta: 0 })).rejects.toThrow()
+      const log = readFileSync(join(casa, '.specialist-agent', 'logs', 'agente.log'), 'utf8')
+      expect(log).toContain('o agente não subiu')
+      expect(existsSync(arquivoDaTrava(estado))).toBe(false)
+    })
+  })
+
+  test('um agente por usuário: com a trava nas mãos de um processo vivo, o segundo não sobe (nem sobe em outra porta)', async () => {
+    await comCasa(async (casa) => {
+      const estado = join(casa, '.specialist-agent', 'agente.json')
+      mkdirSync(join(casa, '.specialist-agent'), { recursive: true })
+      writeFileSync(arquivoDaTrava(estado), String(process.ppid))
+      const { iniciarAgente } = await import('../../src/agente/inicio')
+      await expect(iniciarAgente({ versao: '9.9.9', distDir: casa, porta: 0 })).rejects.toMatchObject({ code: 'AGENTE_JA_NO_AR', pid: process.ppid })
+      // A trava do outro continua dele.
+      expect(readFileSync(arquivoDaTrava(estado), 'utf8')).toBe(String(process.ppid))
+    })
+  })
+
+  test('trava: um dono vivo segura; a de quem morreu é tomada; soltar só tira a própria', () => {
+    const estado = join(tmp('sa-trava-'), 'agente.json')
+    expect(pegarTrava(estado, 111111)).toBeNull()
+    expect(donoDaTrava(estado)).toBeNull() // 111111 não existe: trava velha
+    expect(pegarTrava(estado, process.pid)).toBeNull() // toma a velha
+    expect(pegarTrava(estado, 222222)).toBe(process.pid) // dono vivo segura
+    soltarTrava(estado, 222222)
+    expect(donoDaTrava(estado)).toBe(process.pid)
+    soltarTrava(estado, process.pid)
+    expect(existsSync(arquivoDaTrava(estado))).toBe(false)
+  })
+
+  test('faixa de portas ocupada: iniciarAgente rejeita e o agente.log tem o motivo', async (t) => {
+    const faixa = await ocuparFaixa()
+    if (!faixa) return t.skip()
+    const casa = tmp('sa-casa130-')
+    const antes = process.env.SA_HOME
+    process.env.SA_HOME = casa
+    try {
+      const { iniciarAgente } = await import('../../src/agente/inicio')
+      await expect(iniciarAgente({ versao: '9.9.9', distDir: casa, porta: faixa.base })).rejects.toMatchObject({ code: 'EADDRINUSE' })
+      const log = readFileSync(join(casa, '.specialist-agent', 'logs', 'agente.log'), 'utf8')
+      expect(log).toContain('o agente não subiu')
+      expect(log).toContain('EADDRINUSE')
+    } finally {
+      if (antes === undefined) delete process.env.SA_HOME
+      else process.env.SA_HOME = antes
+      faixa.liberar()
+    }
   })
 })

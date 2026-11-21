@@ -17,6 +17,7 @@ export const recursos = {
   'req.enableN': (n) => (n === 1 ? 'Enable 1 item' : `Enable ${n} items`),
   'req.updateN': (n) => (n === 1 ? 'Update 1 item' : `Update ${n} items`),
   'win.need': "This window wasn't opened from the Specialist Agent shortcut, so it can't confirm changes. The request was saved: open the manager to review and confirm it.",
+  'win.needRedo': "This window wasn't opened from the Specialist Agent shortcut, so it can't confirm changes. Nothing was saved: open the manager and make the request again there.",
   'win.open': 'Open the manager',
   'rb.action': 'Roll back',
   'rb.title': (n) => `Roll ${n} back to the previous version?`,

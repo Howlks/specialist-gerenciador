@@ -62,7 +62,13 @@ export function App({ initialRequest }: { initialRequest?: PlanRequest | null })
     a.openRequest(initialRequest, a.openPlan)
   }, [api, store, a, initialRequest])
   useEffect(() => {
-    const semChave = () => store.set({ needWindow: true, modal: null })
+    // Um pedido guardado continua pendente: um 403 sem pedido depois dele não desfaz o aviso.
+    const semChave = (e: Event) =>
+      store.set((s) => ({
+        needWindow: true,
+        needSaved: (s.needWindow && s.needSaved) || (e as CustomEvent<{ guardado?: boolean } | null>).detail?.guardado === true,
+        modal: null,
+      }))
     window.addEventListener(EVENTO_SEM_CHAVE, semChave)
     return () => window.removeEventListener(EVENTO_SEM_CHAVE, semChave)
   }, [store])

@@ -1,6 +1,6 @@
 // O agente rodando: saber se está no ar, ligar em segundo plano, desligar e mandar pedidos.
 import { spawn } from 'node:child_process'
-import { lerEstado } from '@specialist-agent/gerenciador/agente/estado'
+import { donoDaTrava, lerEstado } from '@specialist-agent/gerenciador/agente/estado'
 import { PORTA_PADRAO } from '@specialist-agent/gerenciador/agente/servidor'
 
 export interface Saude {
@@ -10,10 +10,6 @@ export interface Saude {
 }
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms))
-
-export function portaDoAgente(estadoArquivo: string): number {
-  return lerEstado(estadoArquivo)?.porta || PORTA_PADRAO
-}
 
 /** Pergunta ao endereço local se é o agente. Outro programa na porta não conta. */
 export async function saude(porta: number, f: typeof fetch = fetch): Promise<Saude | null> {
@@ -27,11 +23,45 @@ export async function saude(porta: number, f: typeof fetch = fetch): Promise<Sau
   }
 }
 
-export async function esperarNoAr(porta: number, ms = 15000, f: typeof fetch = fetch): Promise<Saude | null> {
+/** O agente deste usuário: o processo que o arquivo de estado nomeia (pid) e que responde na porta gravada nele. */
+export interface AgenteDoEstado {
+  porta: number
+  token: string
+  pid: number
+  saude: Saude
+}
+
+/**
+ * Acha o agente do próprio usuário. Só vale se quem responde na porta tem o mesmo pid do estado: outro programa
+ * na porta (ou o agente de outro usuário) não conta, e nunca recebe o código secreto.
+ */
+export async function agenteDoEstado(estadoArquivo: string, f: typeof fetch = fetch): Promise<AgenteDoEstado | null> {
+  const est = lerEstado(estadoArquivo)
+  if (!est || typeof est.pid !== 'number') return null
+  const porta = est.porta || PORTA_PADRAO
+  const s = await saude(porta, f)
+  return s && s.pid === est.pid ? { porta, token: est.token, pid: est.pid, saude: s } : null
+}
+
+/**
+ * Quando o estado não acha o agente, ainda pode haver um do próprio usuário que não dá para desligar por ele:
+ * a trava do agente tem um processo vivo, ou o agente.json está ilegível e um agente responde na porta padrão.
+ * Devolve o motivo (para recusar parar e remover, senão o agente fica órfão), ou null se não há dúvida.
+ */
+export async function agenteSemEstado(estadoArquivo: string, f: typeof fetch = fetch): Promise<string | null> {
+  const dono = donoDaTrava(estadoArquivo)
+  if (dono !== null) return `há um agente deste usuário rodando (pid ${dono}) que o arquivo de estado não nomeia`
+  if (lerEstado(estadoArquivo)) return null
+  const s = await saude(PORTA_PADRAO, f)
+  return s ? `o arquivo de estado está ilegível e um agente responde na porta ${PORTA_PADRAO} (pid ${s.pid}); não sei se é o seu` : null
+}
+
+/** Espera o agente do estado responder (a porta pode mudar quando a padrão está ocupada: o estado é lido de novo a cada volta). */
+export async function esperarAgente(estadoArquivo: string, ms = 15000, f: typeof fetch = fetch): Promise<AgenteDoEstado | null> {
   const fim = Date.now() + ms
   while (Date.now() < fim) {
-    const s = await saude(porta, f)
-    if (s) return s
+    const a = await agenteDoEstado(estadoArquivo, f)
+    if (a) return a
     await esperar(250)
   }
   return null
@@ -45,24 +75,29 @@ export function ligarEmSegundoPlano(entrada: string, env: NodeJS.ProcessEnv = pr
 }
 
 /** Pedido com o código da sessão (o terminal e o conector MCP leem o arquivo do agente, que é só do usuário). */
-export async function chamarAgente(porta: number, token: string, caminho: string, corpo: unknown, f: typeof fetch = fetch) {
-  const r = await f(`http://127.0.0.1:${porta}${caminho}`, {
+export async function chamarAgente(a: Pick<AgenteDoEstado, 'porta' | 'token' | 'pid'>, caminho: string, corpo: unknown, f: typeof fetch = fetch) {
+  // O código secreto só vai a quem tem o pid do estado.
+  const s = await saude(a.porta, f)
+  if (!s || s.pid !== a.pid) throw new Error('a porta não é do agente deste usuário')
+  const r = await f(`http://127.0.0.1:${a.porta}${caminho}`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${a.token}` },
     body: JSON.stringify(corpo),
     signal: AbortSignal.timeout(5000),
   })
   return r.ok
 }
 
-export async function desligar(porta: number, token: string, f: typeof fetch = fetch): Promise<boolean> {
+export async function desligar(a: Pick<AgenteDoEstado, 'porta' | 'token' | 'pid'>, f: typeof fetch = fetch): Promise<boolean> {
+  // Ainda é o mesmo processo respondendo? Outro na porta não é o agente, e desligá-lo não é trabalho nosso.
+  const mesmo = async () => (await saude(a.porta, f))?.pid === a.pid
   try {
-    await chamarAgente(porta, token, '/api/desligar', {}, f)
+    await chamarAgente(a, '/api/desligar', {}, f)
   } catch {
-    return !(await saude(porta, f))
+    return !(await mesmo())
   }
   for (let i = 0; i < 40; i++) {
-    if (!(await saude(porta, f))) return true
+    if (!(await mesmo())) return true
     await esperar(250)
   }
   return false

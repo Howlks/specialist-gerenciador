@@ -56,12 +56,28 @@ const aqui = dirname(fileURLToPath(import.meta.url))
 const arquivo = join(aqui, 'atual.json')
 const atual = JSON.parse(readFileSync(arquivo, 'utf8'))
 const entrada = (v) => pathToFileURL(join(aqui, 'versoes', v, 'dist', 'specialist-agent.mjs')).href
-try {
-  await import(entrada(atual.versao))
-} catch (erro) {
-  if (!atual.anterior || atual.anterior === atual.versao) throw erro
-  writeFileSync(arquivo, JSON.stringify({ versao: atual.anterior }) + '\\n')
-  console.error('A versão ' + atual.versao + ' não abriu. Voltei para a ' + atual.anterior + '.')
-  await import(entrada(atual.anterior))
+// Volta para a anterior e anota a versão que não subiu: ela não é reinstalada sozinha.
+const voltar = (motivo) => {
+  const ruins = [...(Array.isArray(atual.ruins) ? atual.ruins : []), atual.versao]
+  writeFileSync(arquivo, JSON.stringify({ versao: atual.anterior, ruins }) + '\\n')
+  console.error('A versão ' + atual.versao + ' não abriu' + motivo + '. Voltei para a ' + atual.anterior + '.')
+  return import(entrada(atual.anterior))
+}
+const voltavel = atual.anterior && atual.anterior !== atual.versao
+// "prova" só existe numa versão recém-trocada, até o agente confirmar que subiu. Só a partida do reinício da
+// atualização (SA_PROVA=1) conta como a primeira tentativa: comando, MCP e link que passam por aqui nesse meio
+// tempo não gastam a prova. Se a tentativa não confirmou em 2 minutos (travou ou saiu com erro depois de
+// carregar), qualquer partida seguinte volta para a anterior.
+const provaVelha = typeof atual.prova === 'number' && atual.prova >= 1 && Date.now() - (Number(atual.provaEm) || 0) > 120000
+if (voltavel && provaVelha) {
+  await voltar(' (não confirmou que subiu)')
+} else {
+  if (voltavel && atual.prova === 0 && process.env.SA_PROVA === '1') writeFileSync(arquivo, JSON.stringify({ ...atual, prova: 1, provaEm: Date.now() }) + '\\n')
+  try {
+    await import(entrada(atual.versao))
+  } catch (erro) {
+    if (!voltavel) throw erro
+    await voltar('')
+  }
 }
 `

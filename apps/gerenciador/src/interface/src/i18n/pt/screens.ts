@@ -142,6 +142,7 @@ export const screens = {
   'err.plan': 'Não consegui montar o plano.',
   'err.unknownIds': (ids) => `Não achei no catálogo: ${ids}. Confira o link ou o código.`,
   'err.check': 'Não consegui verificar agora.',
+  'err.action': 'Não consegui fazer isso agora.',
   'toast.queued': 'Na fila. Acompanhe em Fila.',
   'toast.disabling': 'Desativando os itens sem uso.',
   'toast.marked': 'Marcado como instalado.',

@@ -53,6 +53,8 @@ export function createActions(store: Store, api: SaApi) {
 
   async function saveSettings(patch: Partial<Settings>) {
     const r = await api.settings(patch)
+    // Sem a chave da janela a chamada volta vazia (403): nada mudou.
+    if (!r) return
     set({ settings: r.settings, lang: r.lang, paths: r.paths || get().paths })
   }
 
@@ -153,7 +155,9 @@ export function createActions(store: Store, api: SaApi) {
     },
     async mark(id: string) {
       const registry = await api.mark(id, true)
-      if (registry) set({ registry })
+      // Sem a chave da janela (ou id desconhecido) a chamada volta vazia: nada foi marcado.
+      if (!registry) return
+      set({ registry })
       toast(tr()('toast.marked'))
     },
     setJobOpen(id: string, open: boolean) {
@@ -162,7 +166,8 @@ export function createActions(store: Store, api: SaApi) {
     cancel: (id: string) => void api.cancel(id),
     answer: (id: string, sha: string | null) => void api.answer(id, sha),
     async clearJobs() {
-      set({ jobs: await api.clearJobs() })
+      const jobs = await api.clearJobs()
+      if (jobs) set({ jobs })
     },
     async copy(text: string) {
       await api.copy(text)
@@ -170,11 +175,16 @@ export function createActions(store: Store, api: SaApi) {
     },
     async webExport(key: string) {
       const r = await api.webExport(key)
-      if (r.ok) set({ web: await api.webList(), drawer: null, modal: { type: 'web', files: r.files, folder: r.folder } })
+      // Sem a chave da janela a chamada volta vazia: nada foi gerado.
+      if (!r) return
+      if (r.ok) set({ web: (await api.webList()) || get().web, drawer: null, modal: { type: 'web', files: r.files, folder: r.folder } })
       else toast(r.code === 'grande' ? tr()('web.big', r.name || '') : tr()('web.noSkill'))
     },
     async webForget(key: string) {
-      set({ web: await api.webForget(key) })
+      const web = await api.webForget(key)
+      // Sem a chave da janela a chamada volta vazia: a lista não muda e a tela não pode perder o que mostra.
+      if (!web) return
+      set({ web })
       toast(tr()('web.forgotten'))
     },
     async refreshHw() {

@@ -3,12 +3,12 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { versaoAtual } from '@specialist-agent/gerenciador/agente/atualizacao'
-import { lerEstado } from '@specialist-agent/gerenciador/agente/estado'
 import { iniciarAgente } from '@specialist-agent/gerenciador/agente'
+import { FAIXA_DE_PORTAS, PORTA_PADRAO } from '@specialist-agent/gerenciador/agente/servidor'
 import { type Flags, UsageError } from '../args.ts'
-import { caminhos } from '../agente/caminhos.ts'
+import { CARREGADOR, caminhos } from '../agente/caminhos.ts'
 import { PREFIXO_AVISO, configurar, marcarVersao, recusaRemoverTudo, remover, versaoDaPasta } from '../agente/instalacao.ts'
-import { desligar, esperarNoAr, ligarEmSegundoPlano, portaDoAgente, saude } from '../agente/processo.ts'
+import { agenteDoEstado, agenteSemEstado, desligar, esperarAgente, ligarEmSegundoPlano } from '../agente/processo.ts'
 import { DIST, versaoPacote } from '../context.ts'
 import { BRAND, CLI, c, fail, say, tilde } from '../ui.ts'
 
@@ -25,46 +25,54 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
   if (!acao) throw new UsageError(`Ação desconhecida: ${rest[0]}. Use iniciar, parar, status, configurar ou remover.`)
   const os = currentOS(process.platform)
   const cam = caminhos(os)
-  const porta = portaDoAgente(cam.estado)
+  // O agente deste usuário é o processo que o estado nomeia (pid). Outro programa na porta não conta.
+  const doUsuario = () => agenteDoEstado(cam.estado)
 
   if (acao === 'iniciar') {
-    const noAr = await saude(porta)
+    const noAr = await doUsuario()
     if (noAr) {
-      say(`  O agente já está no ar (versão ${noAr.versao}, http://127.0.0.1:${porta}).`)
+      say(`  O agente já está no ar (versão ${noAr.saude.versao}, http://127.0.0.1:${noAr.porta}).`)
       return 0
     }
     if (flags.fundo) {
       ligarEmSegundoPlano(process.argv[1]!, process.env, cam.home)
-      const s = await esperarNoAr(porta)
+      const s = await esperarAgente(cam.estado)
       if (!s) {
         fail(`  O agente não ligou. Veja ${tilde(join(cam.logs, 'agente.log'))}`)
         return 1
       }
-      say(c.green(`  ✓ Agente no ar em http://127.0.0.1:${porta}`))
+      say(c.green(`  ✓ Agente no ar em http://127.0.0.1:${s.porta}`))
       return 0
     }
     try {
-      const a = await iniciarAgente({ versao: versaoPacote(), distDir: DIST, console: !!process.stderr.isTTY })
+      const a = await iniciarAgente({ versao: versaoPacote(), distDir: DIST, console: !!process.stderr.isTTY, carregador: CARREGADOR })
       say(c.green(`  ✓ ${BRAND} no ar em http://127.0.0.1:${a.porta}`) + c.dim(' · Ctrl+C para desligar'))
     } catch (e) {
-      const ocupada = (e as NodeJS.ErrnoException)?.code === 'EADDRINUSE'
-      fail(ocupada ? `  A porta ${porta} está ocupada por outro programa.` : `  O agente não ligou: ${e instanceof Error ? e.message : String(e)}`)
+      const codigo = (e as NodeJS.ErrnoException)?.code
+      // O segundo agente do mesmo usuário não sobe: o primeiro segue no ar, então não é falha.
+      if (codigo === 'AGENTE_JA_NO_AR') {
+        say(`  O agente já está no ar (${e instanceof Error ? e.message : ''}).`)
+        return 0
+      }
+      const ocupada = codigo === 'EADDRINUSE' || codigo === 'EACCES'
+      fail(ocupada ? `  As portas ${PORTA_PADRAO} a ${PORTA_PADRAO + FAIXA_DE_PORTAS - 1} estão ocupadas ou bloqueadas por outros programas.` : `  O agente não ligou: ${e instanceof Error ? e.message : String(e)}`)
       return 1
     }
     return 0
   }
 
   if (acao === 'parar') {
-    const est = lerEstado(cam.estado)
-    if (!(await saude(porta))) {
+    const ag = await doUsuario()
+    if (!ag) {
+      const duvida = await agenteSemEstado(cam.estado)
+      if (duvida) {
+        fail(`  Não desliguei nada: ${duvida}.`)
+        return 1
+      }
       say('  O agente já está desligado.')
       return 0
     }
-    if (!est) {
-      fail(`  O agente está no ar, mas não achei o código dele (${tilde(cam.estado)}) e não dá para desligar sem ele. Feche-o pelo gerenciador ou encerre o processo pelo monitor de processos do seu sistema.`)
-      return 1
-    }
-    if (await desligar(porta, est.token)) {
+    if (await desligar(ag)) {
       say(c.green('  ✓ Agente desligado.'))
       return 0
     }
@@ -73,10 +81,10 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
   }
 
   if (acao === 'status') {
-    const noAr = await saude(porta)
+    const noAr = await doUsuario()
     const instalada = existsSync(cam.carregador) ? versaoAtual(cam.agente) : null
     say(`  ${c.bold(BRAND)}`)
-    say(`  Agente: ${noAr ? c.green(`no ar, versão ${noAr.versao}, http://127.0.0.1:${porta}`) : c.dim('desligado')}`)
+    say(`  Agente: ${noAr ? c.green(`no ar, versão ${noAr.saude.versao}, http://127.0.0.1:${noAr.porta}`) : c.dim('desligado')}`)
     say(`  Instalação: ${instalada ? `versão ${instalada} em ${tilde(cam.agente)}` : c.dim(`não instalado (instale com ${CLI} abrir)`)}`)
     say(`  Registro: ${tilde(join(cam.logs, 'agente.log'))}`)
     return 0
@@ -104,13 +112,19 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
   }
   // Apagar a pasta com o agente rodando o deixa órfão: se está no ar e não desliga, para aqui.
   let desligou = false
-  if (await saude(porta)) {
-    const est = lerEstado(cam.estado)
-    if (!est || !(await desligar(porta, est.token))) {
+  const ligado = await doUsuario()
+  if (ligado) {
+    if (!(await desligar(ligado))) {
       fail('  O agente está no ar e não consegui desligá-lo, então não removi nada. Feche-o pelo gerenciador e tente de novo.')
       return 1
     }
     desligou = true
+  } else {
+    const duvida = await agenteSemEstado(cam.estado)
+    if (duvida) {
+      fail(`  Não removi nada: ${duvida}. Desligue o agente e tente de novo.`)
+      return 1
+    }
   }
   let feito: string[]
   try {
