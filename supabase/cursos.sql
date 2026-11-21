@@ -1,6 +1,5 @@
 -- Área do aluno do Specialist Agent: matrículas, aulas e os PDFs dos cursos.
 -- Rode tudo de uma vez no SQL Editor do Supabase. Pode rodar de novo depois: nada é apagado.
--- Passo a passo em docs/CURSOS.md.
 --
 -- Quem é aluno: a pessoa que entrou pelo link enviado ao e-mail. O e-mail vem do token dela
 -- (auth.jwt() ->> 'email') e precisa estar em public.matriculas para o curso.
