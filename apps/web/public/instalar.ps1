@@ -7,7 +7,7 @@
 #   - o agente, baixado das Releases do GitHub e conferido pelo sha256 que o site publica;
 #   - os atalhos (menu Iniciar e area de trabalho), o inicio automatico e a entrada em Configuracoes > Aplicativos.
 # O codigo e aberto: https://github.com/Howlks/specialist-agent
-# Para desinstalar: Configuracoes > Aplicativos > Specialist Agent, ou specialist-agent agente remover
+# Para desinstalar: Configuracoes > Aplicativos > Specialist Agent, ou specialist-gerenciador agente remover
 # (Este arquivo fica so com caracteres ASCII: os acentos das mensagens vao como \uXXXX.)
 
 function Install-SpecialistAgent {

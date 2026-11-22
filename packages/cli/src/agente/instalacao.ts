@@ -3,9 +3,6 @@ import { spawn, spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { IAS } from '@specialist-agent/core/controlador/tipos'
-import { lerConfigJson } from '@specialist-agent/core/node/controlador/arquivos'
-import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import type { OS } from '@specialist-agent/core/types'
 import { versaoAtual } from '@specialist-agent/gerenciador/agente/atualizacao'
 import { psCodificado } from '@specialist-agent/gerenciador/agente/sistema'
@@ -147,7 +144,7 @@ export const PREFIXO_AVISO = 'aviso: '
 
 /** Grava o comando do terminal (Mac e Linux) só se o lugar está livre ou já é nosso. Devolve o aviso, ou null se gravou. */
 function gravarComandoUnix(c: Caminhos, node: string): string | null {
-  if (lstatSync(c.comando, { throwIfNoEntry: false }) && !comandoEhNosso(c)) return `${PREFIXO_AVISO}o comando specialist-agent no terminal não foi criado: já existe outro arquivo em ${c.comando} (não mexi nele)`
+  if (lstatSync(c.comando, { throwIfNoEntry: false }) && !comandoEhNosso(c)) return `${PREFIXO_AVISO}o comando specialist-gerenciador no terminal não foi criado: já existe outro arquivo em ${c.comando} (não mexi nele)`
   gravarExecutavel(c.comando, comandoUnix(node, c.carregador))
   return null
 }
@@ -276,7 +273,7 @@ export function configurar(o: Configuracao): string[] {
   else feito.push('os links specialist-agent:// não foram registrados; o site mostra o link de sempre')
   gravarPreferencias(c, { inicioAutomatico: o.inicioAutomatico, areaDeTrabalho: o.areaDeTrabalho, protocolo })
   if (o.inicioAutomatico) feito.push('o agente liga sozinho quando você entra no computador')
-  feito.push(avisoComando || `o comando specialist-agent no terminal (${c.comando})`)
+  feito.push(avisoComando || `o comando specialist-gerenciador no terminal (${c.comando})`)
   return feito
 }
 
@@ -302,32 +299,30 @@ export interface Remocao {
 }
 
 export interface ItensGuardados {
-  /** Itens na biblioteca (manifesto.json). */
-  guardados: number
   /** Skills em disabled/skills e conectores em disabled/mcp.json: só a janela liga. */
   desligados: number
   /** Arquivos que não deu para ler: contam como cheios. */
   ilegiveis: string[]
-  /** Outros dados da pessoa na pasta: perfis.json, lixeira/ e conta/ (só os que existem e não estão vazios). */
+  /** Outros dados da pessoa na pasta: biblioteca/, perfis.json, lixeira/ e conta/ (só os que existem e não estão vazios). */
   outros: string[]
 }
 
 /** O que a pessoa guardou ou desligou em ~/.specialist-agent e que apagar a pasta inteira perderia. */
 export function itensGuardados(c: Caminhos): ItensGuardados {
-  const r: ItensGuardados = { guardados: 0, desligados: 0, ilegiveis: [], outros: [] }
-  const ler = (arquivo: string) => {
+  const r: ItensGuardados = { desligados: 0, ilegiveis: [], outros: [] }
+  // Objeto JSON do arquivo (sem BOM). Ausente vale nulo; ilegível, ou que não é objeto, conta como cheio.
+  const ler = (arquivo: string): Record<string, unknown> | null => {
     if (!existsSync(arquivo)) return null
     try {
-      return lerConfigJson(arquivo)
+      const texto = readFileSync(arquivo, 'utf8')
+      const dados: unknown = JSON.parse(texto.charCodeAt(0) === 0xfeff ? texto.slice(1) : texto)
+      if (!dados || typeof dados !== 'object' || Array.isArray(dados)) throw new Error('não é um objeto')
+      return dados as Record<string, unknown>
     } catch {
       r.ilegiveis.push(arquivo)
       return null
     }
   }
-  const manifesto = join(c.raiz, 'biblioteca', 'manifesto.json')
-  const m = ler(manifesto)
-  if (m && m.versao !== 1) r.ilegiveis.push(manifesto)
-  else if (m && Array.isArray(m.guardados)) r.guardados = m.guardados.length
   const mcp = join(c.raiz, 'disabled', 'mcp.json')
   const off = ler(mcp)
   if (off) r.desligados += Object.keys(off).length
@@ -338,7 +333,7 @@ export function itensGuardados(c: Caminhos): ItensGuardados {
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT' && (e as NodeJS.ErrnoException).code !== 'ENOTDIR') r.ilegiveis.push(skills)
   }
   if (existsSync(join(c.raiz, 'perfis.json'))) r.outros.push('perfis.json')
-  for (const pasta of ['lixeira', 'conta']) {
+  for (const pasta of ['biblioteca', 'lixeira', 'conta']) {
     try {
       if (readdirSync(join(c.raiz, pasta)).length) r.outros.push(pasta + '/')
     } catch (e) {
@@ -351,29 +346,14 @@ export function itensGuardados(c: Caminhos): ItensGuardados {
 /** A mensagem de recusa do "remover --tudo", ou null quando não há nada guardado nem desligado. */
 export function recusaRemoverTudo(c: Caminhos): string | null {
   const g = itensGuardados(c)
-  if (!g.guardados && !g.desligados && !g.ilegiveis.length && !g.outros.length) return null
+  if (!g.desligados && !g.ilegiveis.length && !g.outros.length) return null
   const n = (x: number) => `${x} ${x === 1 ? 'item' : 'itens'}`
   const linhas = ['  Não apaguei nada: ~/.specialist-agent ainda guarda coisas suas.']
-  if (g.guardados) linhas.push(`    · ${n(g.guardados)} guardado${g.guardados === 1 ? '' : 's'} na biblioteca. Devolva com: specialist-agent biblioteca devolver --todos`)
   if (g.desligados) linhas.push(`    · ${n(g.desligados)} desligado${g.desligados === 1 ? '' : 's'} no gerenciador (disabled/). O terminal não liga o que está lá: ligue na janela.`)
   if (g.outros.length) linhas.push(`    · Também guardam dados seus: ${g.outros.join(', ')}. Salve uma cópia se quiser e apague à mão.`)
   for (const arquivo of g.ilegiveis) linhas.push(`    · Não consegui ler ${arquivo}; por segurança conto como cheio. Conserte ou apague o arquivo à mão.`)
   linhas.push('  Sem --tudo, o remover tira só o agente e deixa os seus dados.')
   return linhas.join('\n')
-}
-
-/** Tira das IAs o que o agente criou (conector, skill do roteador). O que a pessoa mudou depois fica. Arquivo ilegível para tudo. */
-function tirarCriados(c: Caminhos, os: OS): string[] {
-  const ctl = criarControlador({ home: c.home, projeto: null, os, catalog: null })
-  const feito: string[] = []
-  // Confere todas as IAs antes de tirar qualquer coisa: um arquivo ilegível em qualquer uma para tudo, sem mudar nada.
-  for (const ia of IAS) ctl.biblioteca.conferirCriados(ia)
-  for (const ia of IAS) {
-    const r = ctl.biblioteca.removerCriados(ia)
-    if (r.removidos.length) feito.push(`${ia}: tirei ${r.removidos.join(', ')}`)
-    for (const m of r.mantidos) feito.push(`${PREFIXO_AVISO}${ia}: ${m} foi mudado por você e ficou no lugar`)
-  }
-  return feito
 }
 
 export function remover(o: Remocao): string[] {
@@ -382,8 +362,6 @@ export function remover(o: Remocao): string[] {
   const recusa = o.tudo ? recusaRemoverTudo(c) : null
   if (recusa) throw new Error(recusa)
   const feito: string[] = []
-  // O manifesto some com a pasta: antes, tira das configs das IAs o conector e a skill do roteador que o agente criou.
-  if (o.tudo) feito.push(...tirarCriados(c, os))
   if (os === 'win') {
     run('powershell.exe', [...PS, psCodificado(scriptRemoverWindows(c.bin))])
     feito.push('atalhos, início automático, os links specialist-agent:// e a entrada em Configurações > Aplicativos')

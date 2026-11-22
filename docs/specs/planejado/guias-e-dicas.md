@@ -4,7 +4,7 @@
 
 ## O que faz
 
-Antes de instalar ou ligar, a pessoa lê em palavras simples o que o item é, como funciona, o que muda no computador dela e o que a verificação de segurança leu e não leu. O perfil do controlador ganha o mesmo no terminal. Esta spec só explica: escolher o que ligar para a tarefa é de `planejado/conselheiro.md`. É a primeira fatia de "guias e dicas": setups de referência, dicas do sistema e dicas da comunidade ficam em outras specs (veja "Falhas conhecidas").
+Antes de instalar ou ligar, a pessoa lê em palavras simples o que o item é, como funciona, o que muda no computador dela e o que a verificação de segurança leu e não leu. Esta spec só explica: não escolhe o que instalar. É a primeira fatia de "guias e dicas": setups de referência, dicas do sistema e dicas da comunidade ficam em outras specs (veja "Falhas conhecidas").
 
 ## Regras
 
@@ -29,18 +29,10 @@ R11. Gerenciador: `CatalogDetails` mostra os mesmos dois blocos entre o veredito
 R12. Os blocos só informam: não ligam, não instalam e não gravam nada. Instalar segue o plano e a confirmação de `gerenciador/plano-e-uso-avancado.md` R19 e R20.
 R13. Os textos novos (tipos, efeitos e camadas) existem em português e inglês no site e no gerenciador, nunca com "seguro", "safe" ou "secure" (`planejado/seguranca-fase-2.md` R15; o selo diz "analisado").
 
-**Perfil, no terminal**
-R14. `perfil <id> --explicar` (opção nova, `packages/cli/src/args.ts:82`) imprime e sai com 0 sem mudar nada, também sem `--simular`. A IA segue `--ia`. Com `--restaurar`, sem nome, ou com `fixar` ou `soltar`, é erro de uso. Perfil desconhecido dá o erro de `nucleo/controlador-perfis.md` R17. Muda `nucleo/controlador-perfis.md` R14 e a tabela de `nucleo/cli-comandos.md`.
-R15. A saída tem cinco partes, nesta ordem. **O que é**: `nome` e `descricao`. **Como funciona**: texto fixo (liga o que combina, guarda o resto na biblioteca sem apagar nada, `perfil --restaurar` volta; `nucleo/controlador-perfis.md` R10 e R11). **O que muda**: as linhas Liga, Guarda, Ficam e a economia de `mostrarMudanca` (`packages/cli/src/commands/biblioteca.ts:16`). **Arquivos que mudam**: sem repetição, o `caminho` ou o `arquivo` da `alavanca` de cada item de `ligar` e `guardar` (quando tem) e a pasta da biblioteca. **Segurança do que liga** (R16).
-R16. Para cada item de `ligar` com `catalogo`, vale o nível efetivo do catálogo (a revisão vence). A parte conta `ok`, `atencao`, `risco` e "sem análise" (sem `catalogo` ou sem `seg`) e lista os nomes de `atencao` e `risco`. O que já está ligado não entra.
-R17. Sem catálogo carregado (`packages/cli/src/controlador.ts:13`), todo item conta como "sem análise", a saída diz que o catálogo não carregou e as outras quatro partes saem iguais.
-
 ## Arquivos
 
 - `packages/core/src/guia.ts` (novo) — `guiaDoItem` (R3 a R8); `packages/core/src/plan.ts:69` — `itemSteps`, a fonte dos efeitos
-- `packages/core/src/controlador/catalogo.ts:14` — `nomeMcp`, que passa a ser exportado (R4)
-- `packages/core/src/controlador/explicar.ts` (novo) — arquivos que mudam e contagem de segurança (R15, R16); `packages/core/src/node/controlador/controlador.ts:202` — `planoPerfil`, base do novo `explicarPerfil`
-- `packages/cli/src/commands/perfil.ts:36` e `packages/cli/src/args.ts:82` — `--explicar` (R14)
+- `packages/core/src/guia.ts` — `nomeMcp`, o nome do conector no `claude mcp add` (R4)
 - `data/catalogo.json:23`, `scripts/validar.mjs:154`, `scripts/catalogo-publico.mjs:73` — `tiposInfo` (R1)
 - `apps/web/src/lib/catalogo/tipos.ts:163` — `tiposInfo` no tipo; `apps/web/src/features/gaveta/GavetaItem.tsx:34` — blocos (R10); `apps/web/src/features/seguranca/SecaoSeguranca.tsx:33` — "O que leu" (R9); `apps/web/src/lib/i18n/textos/gaveta.ts` e `seguranca.ts` — textos
 - `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:18` e `SecuritySection.tsx:14` — blocos (R11, R9); `apps/gerenciador/src/shared/catalog.ts` — tipo; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `en/base.ts` — textos
@@ -51,7 +43,6 @@ R17. Sem catálogo carregado (`packages/cli/src/controlador.ts:13`), todo item c
 - **O que leu:** `packages/core/test/guia.test.ts` — `conteudo` nulo dá `nao-leu` em `instrucoes` e `codigo`, sem `seg` dá `leu: null`, `pacotes` só com `npx` ou `uvx` no plano, a revisão vence (R8).
 - **Catálogo e textos:** `apps/web/test/dados.test.ts` — o build recusa `tipos` sem `tiposInfo` em pt ou en (R1). `apps/web/test/textos.test.ts` e `apps/gerenciador/tests/agente/textos.test.ts` — chaves nos dois idiomas e sem "seguro", "safe" nem "secure" (R13).
 - **Telas:** `apps/web/test/componentes.test.tsx` — os blocos na gaveta, `os` trocando o texto, "O que muda" sumindo com `have`, catálogo sem `tiposInfo` (R2, R9, R10). `apps/gerenciador/tests/interface/app.test.tsx` — item instalado sem "O que muda"; nenhum clique no bloco chama o agente (R11, R12).
-- **Perfil:** `packages/cli/test/controlador.test.ts` — `perfil video --explicar` na casa falsa traz as cinco partes e deixa a casa igual (`fotografar`); `--restaurar` junto sai com 1; sem catálogo, tudo "sem análise" (R14 a R17).
 
 ## Falhas conhecidas
 
@@ -61,10 +52,9 @@ R17. Sem catálogo carregado (`packages/cli/src/controlador.ts:13`), todo item c
 - O plano mostra o comando cru, sem dizer o que ele muda. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:19`
 - Conectores rodam a versão mais nova do pacote a cada abertura: `comfyui-mcp`, `playwright-mcp` e `task-master` usam `npx ...@latest`. O guia só mostra a linha. `data/catalogo.json:597`, `data/catalogo.json:2734`, `data/catalogo.json:3080`
 - O nível efetivo (a revisão vence) já existe em cinco cópias, e R8 acrescenta a sexta. `apps/web/src/features/seguranca/seguranca.ts:19`, `apps/gerenciador/src/interface/src/lib/catalog.ts:57`, `packages/core/src/filtros.ts:168`, `packages/cli/src/mcp/tools.ts:62`, `scripts/catalogo-publico.mjs:28`
-- `nomeMcp` devolve `null` quando o `--` vem antes do nome e hoje não é exportado. `packages/core/src/controlador/catalogo.ts:14`
-- Fora desta spec: dicas do sistema (a partir de `gerenciador/uso.md`; hoje só existe a dica de 3 itens sem uso, `gerenciador/tela-instalados.md` R18) e "dois itens que fazem a mesma coisa" (campo `equivale` curado e validado no build, mais a duplicata exata de `gerenciador/tela-instalados.md` R17). Spec dona: `dicas-do-sistema`.
+- `nomeMcp` tem de devolver `null` quando o `--` vem antes do nome.
+- Fora desta spec: dicas do sistema (a partir de `gerenciador/uso.md`; hoje só existe a dica de 3 itens sem uso, `gerenciador/tela-instalados.md` R18) e "dois itens que fazem a mesma coisa" (campo `equivale` curado e validado no build, mais a duplicata exata de `gerenciador/tela-instalados.md` R17).
 - Fora desta spec: setups de referência ("como fulano configura a IA para web"): pack com campo `fonte` (autor, URL, data de conferência) e resumo escrito pela curadoria, só de fonte pública, sem copiar texto nem arquivo. Spec dona: `setups-de-referencia`.
 - Fora desta spec: dicas da comunidade, moderadas: issue com rótulos `dica` e `aprovado`, lida pela Action como a vitrine (`operacao/vitrine-da-comunidade.md`), sem servidor e sem coleta. Spec dona: `dicas-da-comunidade`.
-- Fora desta spec: a IA explicar o item na conversa (`get_item` e `install_plan` do conector com `guia`, partes de R3 a R8), depois do `recomendar` de `planejado/conselheiro.md` R4. Spec dona: `ia-explica-o-item`.
-- Fora desta spec: perfil fora do terminal (tela de perfis no gerenciador com o mesmo texto de R15). Spec dona: `tela-de-perfis`.
+- Fora desta spec: a IA explicar o item na conversa (`get_item` e `install_plan` do conector com `guia`, partes de R3 a R8). Spec dona: `ia-explica-o-item`.
 - suspeita: o catálogo não guarda se o registro de pacotes respondeu (`SA_NO_NET=1` ou 15 s sem resposta, `operacao/seguranca-do-catalogo.md` R12), então `pacotes` vale `leu` com `seg` presente mesmo numa rodada que pulou os pacotes. `scripts/seguranca-regras.mjs:128`

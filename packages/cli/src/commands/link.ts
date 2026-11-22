@@ -1,4 +1,4 @@
-// specialist-agent link <specialist-agent://...>: o que o sistema roda quando a pessoa clica em Instalar ou Remover
+// specialist-gerenciador link <specialist-agent://...>: o que o sistema roda quando a pessoa clica em Instalar ou Remover
 // no site. Confere o link pela lista permitida, liga o agente se ele estiver parado e abre o gerenciador
 // com o plano (instalar) ou a confirmação (remover e desligar). Nada é feito sem a pessoa confirmar na janela.
 import { indexCatalog } from '@specialist-agent/core/catalog'

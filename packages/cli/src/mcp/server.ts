@@ -1,8 +1,6 @@
 // Servidor MCP pelo stdin/stdout (JSON-RPC, uma mensagem por linha). Erros vão para o stderr.
 import { createInterface } from 'node:readline'
-import type { IA } from '@specialist-agent/core/controlador/tipos'
 import { loadCliCatalog } from '../context.ts'
-import { iaDoCliente } from '../controlador.ts'
 import { createTools, listaDeFerramentas, podar, type Tools } from './tools.ts'
 
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
@@ -17,8 +15,6 @@ export interface RpcMessage {
 export interface OpcoesMcp {
   /** Descrições curtas e respostas sem espaços nem campos vazios: menos tokens. */
   compacto?: boolean
-  /** Recebe o nome do cliente (claude-code, cursor-vscode, codex-mcp-client) no initialize. */
-  cliente?: (nome: string | undefined) => void
 }
 
 type RpcReply = { jsonrpc: '2.0'; id: RpcMessage['id']; result?: unknown; error?: { code: number; message: string } }
@@ -32,8 +28,7 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
   switch (msg.method) {
     case 'initialize': {
       const asked = msg.params?.protocolVersion
-      opcoes.cliente?.(msg.params?.clientInfo?.name)
-      return reply({ protocolVersion: asked && PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: 'specialist-agent', version } })
+      return reply({ protocolVersion: asked && PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: 'specialist-gerenciador', version } })
     }
     case 'notifications/initialized':
     case 'notifications/cancelled':
@@ -61,9 +56,8 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
 
 export async function runMcp(version: string, { compacto = false }: { compacto?: boolean } = {}): Promise<number> {
   const { catalog } = loadCliCatalog()
-  let ia: IA | null = null
-  const tools = createTools({ catalog, ia: () => ia })
-  const opcoes: OpcoesMcp = { compacto, cliente: (nome) => (ia = iaDoCliente(nome)) }
+  const tools = createTools({ catalog })
+  const opcoes: OpcoesMcp = { compacto }
   const rl = createInterface({ input: process.stdin })
   rl.on('line', (line) => {
     if (!line.trim()) return
@@ -78,7 +72,7 @@ export async function runMcp(version: string, { compacto = false }: { compacto?:
       .then((out) => {
         if (out) process.stdout.write(JSON.stringify(out) + '\n')
       })
-      .catch((e) => process.stderr.write(`specialist-agent mcp: ${e instanceof Error ? e.message : String(e)}\n`))
+      .catch((e) => process.stderr.write(`specialist-gerenciador mcp:${e instanceof Error ? e.message : String(e)}\n`))
   })
   await new Promise((resolve) => rl.on('close', resolve))
   return 0

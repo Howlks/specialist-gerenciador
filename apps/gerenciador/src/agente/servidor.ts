@@ -383,7 +383,7 @@ export function criarServidor(o: ServidorOpcoes) {
     if (caminho === '/entrar') {
       if (!usarCodigoDeEntrada(url.searchParams.get('c'))) {
         o.log.aviso('entrada recusada')
-        return pagina(res, 403, 'Specialist Agent', 'Abra o Specialist Agent pelo atalho do computador ou rode <code>specialist-agent abrir</code> no terminal.')
+        return pagina(res, 403, 'Specialist Agent', 'Abra o Specialist Agent pelo atalho do computador ou rode <code>specialist-gerenciador abrir</code> no terminal.')
       }
       res.setHeader('Set-Cookie', `${nomeDoCookie(porta)}=${encodeURIComponent(cookie)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`)
       // O código que vira a chave da janela vai no #: fica só no navegador, nunca num pedido nem no cookie.

@@ -4,7 +4,6 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, statSync, 
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import { describe, expect, it } from 'vitest'
 import { CARREGADOR, caminhos } from '../src/agente/caminhos.ts'
 import { PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, marcarVersao, remover, versaoDaPasta } from '../src/agente/instalacao.ts'
@@ -145,7 +144,7 @@ describe('remover --tudo não apaga o que a pessoa guardou (R3)', () => {
   }
   const guardado = (c: ReturnType<typeof caminhos>) => {
     mkdirSync(join(c.raiz, 'biblioteca'), { recursive: true })
-    writeFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), JSON.stringify({ versao: 1, guardados: [{ id: 'a' }, { id: 'b' }], criados: [], perfis: {} }))
+    writeFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), '{}')
   }
   const desligadoSkill = (c: ReturnType<typeof caminhos>) => mkdirSync(join(c.raiz, 'disabled', 'skills', 'minha'), { recursive: true })
   const desligadoMcp = (c: ReturnType<typeof caminhos>) => {
@@ -154,32 +153,32 @@ describe('remover --tudo não apaga o que a pessoa guardou (R3)', () => {
   }
   const comando = (home: string, ...args: string[]) => spawnSync(process.execPath, [MAIN, 'agente', ...args], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', SA_HOME: home, HOME: home, USERPROFILE: home }, timeout: 60000 })
 
-  it('conta o que está guardado e o que está desligado; arquivo ilegível conta como cheio', () => {
+  it('conta o que está desligado e o que é dado da pessoa; arquivo ilegível conta como cheio', () => {
     const { c } = casa()
-    expect(itensGuardados(c)).toEqual({ guardados: 0, desligados: 0, ilegiveis: [], outros: [] })
+    expect(itensGuardados(c)).toEqual({ desligados: 0, ilegiveis: [], outros: [] })
     guardado(c)
     desligadoSkill(c)
     desligadoMcp(c)
-    expect(itensGuardados(c)).toEqual({ guardados: 2, desligados: 3, ilegiveis: [], outros: [] })
-    writeFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), '{ // x\n}')
+    expect(itensGuardados(c)).toEqual({ desligados: 3, ilegiveis: [], outros: ['biblioteca/'] })
     writeFileSync(join(c.raiz, 'disabled', 'mcp.json'), '{"a":{},}')
     const r = itensGuardados(c)
-    expect(r.ilegiveis).toEqual([join(c.raiz, 'biblioteca', 'manifesto.json'), join(c.raiz, 'disabled', 'mcp.json')])
+    expect(r.ilegiveis).toEqual([join(c.raiz, 'disabled', 'mcp.json')])
     expect(r.desligados).toBe(1)
   })
 
-  it('com item guardado ou desligado, --tudo sai com 1 e nada some, e a mensagem diz o que fazer', () => {
+  it('com dado guardado ou item desligado, --tudo sai com 1 e nada some, e a mensagem diz o que fazer', () => {
     for (const montar of [[guardado], [desligadoSkill], [desligadoMcp], [guardado, desligadoSkill, desligadoMcp]]) {
       const { home, c } = casa()
       for (const m of montar) m(c)
       const r = comando(home, 'remover', '--tudo')
       expect(r.status).toBe(1)
       const saida = r.stdout + r.stderr
-      if (montar.includes(guardado)) expect(saida).toContain('biblioteca devolver --todos')
-      else expect(saida).not.toContain('biblioteca devolver')
-      if (montar.includes(desligadoSkill) || montar.includes(desligadoMcp)) expect(saida).toContain('ligue na janela')
-      else expect(saida).not.toContain('ligue na janela')
-      expect(saida).toMatch(/\d+ (item|itens)/)
+      if (montar.includes(guardado)) expect(saida).toContain('Também guardam dados seus: biblioteca/')
+      else expect(saida).not.toContain('Também guardam dados seus')
+      if (montar.includes(desligadoSkill) || montar.includes(desligadoMcp)) {
+        expect(saida).toContain('ligue na janela')
+        expect(saida).toMatch(/\d+ (item|itens)/)
+      } else expect(saida).not.toContain('ligue na janela')
       expect(existsSync(join(c.raiz, 'app-settings.json'))).toBe(true)
       expect(existsSync(c.agente)).toBe(true)
       expect(() => remover({ os: 'linux', c, tudo: true, run: semRun })).toThrow(/Não apaguei nada/)
@@ -187,13 +186,13 @@ describe('remover --tudo não apaga o que a pessoa guardou (R3)', () => {
     }
   })
 
-  it('manifesto ou disabled/mcp.json ilegível também recusa', () => {
+  it('disabled/mcp.json ilegível também recusa', () => {
     const { home, c } = casa()
-    mkdirSync(join(c.raiz, 'biblioteca'), { recursive: true })
-    writeFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), '{"versao":2}')
+    mkdirSync(join(c.raiz, 'disabled'), { recursive: true })
+    writeFileSync(join(c.raiz, 'disabled', 'mcp.json'), '{ quebrado')
     const r = comando(home, 'remover', '--tudo')
     expect(r.status).toBe(1)
-    expect(r.stdout + r.stderr).toContain('manifesto.json')
+    expect(r.stdout + r.stderr).toContain('mcp.json')
     expect(existsSync(c.agente)).toBe(true)
   })
 
@@ -210,7 +209,7 @@ describe('remover --tudo não apaga o que a pessoa guardou (R3)', () => {
   })
 })
 
-describe('remover --tudo: outros dados e conector (#124)', () => {
+describe('remover --tudo: outros dados (#124)', () => {
   const semRun = () => ({ status: 0, stdout: '', stderr: '' })
   type C = ReturnType<typeof caminhos>
   const casa = () => {
@@ -220,7 +219,7 @@ describe('remover --tudo: outros dados e conector (#124)', () => {
     return { home, c }
   }
 
-  it('perfis.json, lixeira/ e conta/ com conteúdo recusam e nada some; pasta vazia não conta', () => {
+  it('perfis.json, biblioteca/, lixeira/ e conta/ com conteúdo recusam e nada some; pasta vazia não conta', () => {
     const montagens: Array<(c: C) => void> = [
       (c) => writeFileSync(join(c.raiz, 'perfis.json'), '{}'),
       (c) => (mkdirSync(join(c.raiz, 'lixeira'), { recursive: true }), writeFileSync(join(c.raiz, 'lixeira', 'x'), '1')),
@@ -237,49 +236,13 @@ describe('remover --tudo: outros dados e conector (#124)', () => {
     expect(itensGuardados(vazia.c).outros).toEqual([])
   })
 
-  it('--tudo tira o conector e a skill do roteador das IAs, mesmo com perfil ativo e nada guardado', () => {
-    const { home, c } = casa()
-    const ctl = criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null })
-    ctl.garantirRoteador('cursor')
-    const mcp = join(home, '.cursor', 'mcp.json')
-    expect(JSON.parse(readFileSync(mcp, 'utf8')).mcpServers['specialist-agent']).toBeDefined()
-    ctl.biblioteca.definirPerfil('cursor', { ativo: 'dev', antes: [], em: '2026-01-01T00:00:00.000Z' })
-    const feito = remover({ os: 'linux', c, tudo: true, run: semRun })
-    expect(existsSync(c.raiz)).toBe(false)
-    expect(existsSync(mcp) ? JSON.parse(readFileSync(mcp, 'utf8')).mcpServers?.['specialist-agent'] : undefined).toBeUndefined()
-    expect(feito.join(' ')).toContain('cursor: tirei')
-  })
-
-  it('arquivo ilegível em qualquer IA para tudo antes de tirar o conector de outra', () => {
-    const { home, c } = casa()
-    const ctl = criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null })
-    ctl.garantirRoteador('claude')
-    ctl.garantirRoteador('cursor')
-    const claudeJson = join(home, '.claude.json')
-    const antes = existsSync(claudeJson) ? readFileSync(claudeJson, 'utf8') : null
-    writeFileSync(join(home, '.cursor', 'mcp.json'), '{ quebrado')
-    const manifesto = readFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), 'utf8')
-    expect(() => remover({ os: 'linux', c, tudo: true, run: semRun })).toThrow()
-    expect(existsSync(c.raiz)).toBe(true)
-    expect(readFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), 'utf8')).toBe(manifesto)
-    if (antes !== null) expect(readFileSync(claudeJson, 'utf8')).toBe(antes)
-  })
-
   it('a recusa só cita o que existe', () => {
     const { c } = casa()
     writeFileSync(join(c.raiz, 'perfis.json'), '{}')
     let msg = ''
     try { remover({ os: 'linux', c, tudo: true, run: semRun }) } catch (e) { msg = (e as Error).message }
     expect(msg).toContain('perfis.json')
-    expect(msg).not.toContain('biblioteca devolver')
     expect(msg).not.toContain('ligue na janela')
-  })
-
-  it('sem --tudo o conector fica', () => {
-    const { home, c } = casa()
-    criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null }).garantirRoteador('cursor')
-    remover({ os: 'linux', c, tudo: false, run: semRun })
-    expect(JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')).mcpServers['specialist-agent']).toBeDefined()
   })
 })
 

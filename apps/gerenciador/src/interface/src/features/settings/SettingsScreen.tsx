@@ -14,7 +14,7 @@ import { useUpdateLine } from '../updates/UpdateBanner'
 import { TopBar } from '../shell/TopBar'
 import { SettingRow, SettingsList, SwitchRow, legalClass } from './SettingRow'
 
-const REMOVER = 'specialist-agent agente remover'
+const REMOVER = 'specialist-gerenciador agente remover'
 
 export function SettingsTop() {
   const { t } = useI18n()

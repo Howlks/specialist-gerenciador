@@ -1,7 +1,7 @@
 'use client'
 // Página "Apoie": como o projeto se mantém. Doações por Pix (QR gerado no navegador) e GitHub Sponsors, vindas do
 // data/config.json; o que ainda não está ligado aparece como "em breve", sem link quebrado. Links de afiliado sempre
-// marcados, nada de anúncio. Pro e cursos só como "em breve".
+// marcados, nada de anúncio. Cursos só como "em breve".
 import type { ReactNode } from 'react'
 import { useConfig } from '@/lib/config-contexto'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -58,8 +58,7 @@ function Afiliados() {
 
 export function Apoie() {
   const T = useT()
-  const { apoio, comunidade } = useConfig()
-  const repo = `https://github.com/${comunidade.repositorio}`
+  const { apoio } = useConfig()
   const sponsors = apoio.githubSponsors ? `https://github.com/sponsors/${encodeURIComponent(apoio.githubSponsors)}` : ''
   const gh = (
     <Cartao key="gh" titulo={T.t('apoie.ghH')} sub={T.t('apoie.ghSub')} breve={!sponsors}>
@@ -97,18 +96,6 @@ export function Apoie() {
       <section className={s.secao} aria-labelledby="apoie-ads">
         <h2 id="apoie-ads">{T.t('apoie.semAdsH')}</h2>
         <p className="note">{T.t('apoie.semAdsSub')}</p>
-      </section>
-      <section className={s.secao} aria-labelledby="apoie-ajudar">
-        <h2 id="apoie-ajudar">{T.t('apoie.ajudarH')}</h2>
-        <div className="row-btns">
-          <Botao icone="github" href={repo} externo>
-            {T.t('apoie.ajudarStar')}
-          </Botao>
-          <Botao href="/setup">{T.t('apoie.ajudarPack')}</Botao>
-          <Botao icone="ext" href={`${repo}/blob/v3/CONTRIBUTING.md`} externo>
-            {T.t('apoie.ajudarCodigo')}
-          </Botao>
-        </div>
       </section>
       <section className={s.secao} aria-labelledby="apoie-breve">
         <h2 id="apoie-breve">{T.t('apoie.breveH')}</h2>

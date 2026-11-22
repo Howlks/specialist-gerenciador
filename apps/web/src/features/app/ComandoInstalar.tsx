@@ -11,7 +11,7 @@ import { Botao } from '@/components/Botao'
 import { Segmentado } from '@/components/Segmentado'
 import { useToast } from '@/components/Toast'
 import { sistemaDoNavegador } from '../meu-pc/deteccao'
-import { CODIGO_DO_INSTALADOR, comandoInstalar } from './links'
+import { comandoInstalar } from './links'
 import { sistemaDoComando } from './useTemApp'
 import s from './CartaoApp.module.css'
 
@@ -66,10 +66,7 @@ export function ComandoInstalar({ compacto }: { compacto?: boolean }) {
           <p>{T.t('app.what1')}</p>
           <p>{T.t('app.what2')}</p>
           <p>
-            <Rico texto={T.t('app.what3')} />{' '}
-            <a href={CODIGO_DO_INSTALADOR} target="_blank" rel="noopener">
-              {T.t('app.source')}
-            </a>
+            <Rico texto={T.t('app.what3')} />
           </p>
           <p>
             <Rico texto={T.t('app.npx')} />

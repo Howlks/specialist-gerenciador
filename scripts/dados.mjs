@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Build só dos dados: confere o catálogo, os cursos e o config e gera em catalog/ os arquivos públicos
 // que o site publica e que o CLI e o app usam. O site em si é gerado depois, pelo Next (npm run build).
-// Uso: node scripts/dados.mjs   (sem internet, o CLI conta como "ainda não publicado no npm")
+// Uso: node scripts/dados.mjs   (não acessa a rede; o gerenciador não vai para o npm)
 //   catalog/catalog.json  catálogo com estatísticas e selo de segurança
 //   catalog/app.json      feed do app para o computador (só dados públicos)
 //   catalog/cursos.json   cursos públicos (títulos e vídeos de prévia)
-//   catalog/npm.json      versão 3 ou mais nova do specialist-agent publicada no npm, ou vazio
+//   catalog/npm.json      sempre com versão vazia (o gerenciador não é publicado no npm)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,18 +20,6 @@ const escrever = (p, valor) => {
   mkdirSync(dirname(join(RAIZ, p)), { recursive: true });
   writeFileSync(join(RAIZ, p), JSON.stringify(valor, null, 1) + "\n");
 };
-
-/** Versão publicada do CLI no npm, só se for a 3 ou mais nova. Offline ou erro: "". */
-export async function versaoNoNpm(f = globalThis.fetch, ms = 5000) {
-  try {
-    const r = await f("https://registry.npmjs.org/specialist-agent/latest", { signal: AbortSignal.timeout(ms), headers: { accept: "application/json" } });
-    if (!r.ok) return "";
-    const versao = String((await r.json())?.version || "");
-    return Number(versao.split(".")[0]) >= 3 ? versao : "";
-  } catch {
-    return "";
-  }
-}
 
 /** Confere tudo e devolve os arquivos públicos. Lança um erro com a lista de problemas. */
 export function gerarDados({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, agora = new Date() }) {
@@ -53,14 +41,13 @@ export async function principal() {
     console.error(`Dados parados: ${e.message}`);
     process.exit(1);
   }
-  const versao = await versaoNoNpm();
   escrever("catalog/catalog.json", saida.catalogo);
   escrever("catalog/app.json", saida.app);
   escrever("catalog/cursos.json", saida.cursos);
-  escrever("catalog/npm.json", { pacote: "specialist-agent", versao });
+  escrever("catalog/npm.json", { pacote: "specialist-gerenciador", versao: "" });
   console.log(
     `Dados gerados em catalog/: ${saida.catalogo.itens.length} projetos, ${saida.catalogo.pacotes.length} packs, ` +
-      `${saida.cursos.cursos.length} cursos; CLI no npm: ${versao || "ainda não publicado (versão 3)"}.`,
+      `${saida.cursos.cursos.length} cursos.`,
   );
 }
 

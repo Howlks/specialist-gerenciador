@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { gerarDados, versaoNoNpm } from '../../../scripts/dados.mjs'
+import { gerarDados } from '../../../scripts/dados.mjs'
 import { validarCatalogo, validarFiltros } from '../../../scripts/validar.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checarConfigCursos, idDoYouTube, montarCursosPublicos, validarCursos } from '../../../scripts/cursos.mjs'
@@ -17,10 +17,9 @@ const configSecreta = {
   responsavel: SEGREDOS,
   apoio: { githubSponsors: 'fulano', pix: { chave: 'chave-secreta', nome: 'X', cidade: 'Y' } },
   cursos: { ...config.cursos, supabaseAnonKey: 'sb_publishable_x', supabaseUrl: 'https://abc.supabase.co' },
-  // Restos de configurações antigas (anúncio, patrocínio pago e Pro à venda) nunca chegam ao feed nem ao site.
+  // Restos de configurações antigas (anúncio e patrocínio pago) nunca chegam ao feed nem ao site.
   patrocinios: [{ nome: 'Ativo', url: 'https://a.example', texto: 'Oi', contrato: 'privado' }],
   anuncieEmail: 'anuncie@exemplo.com',
-  pro: { nome: 'Pro', proUrl: 'https://pro.example', proPreco: 'R$ 1' },
 }
 
 describe('build dos dados', () => {
@@ -66,7 +65,7 @@ describe('build dos dados', () => {
     const falso = montarFeedApp({ agora: new Date('2026-11-01T12:00:00Z'), config: configSecreta })
     const texto = JSON.stringify(falso)
     expect(falso.apoio.temPix).toBe(true)
-    for (const s of [...Object.values(SEGREDOS), 'chave-secreta', 'anuncie@exemplo.com', 'pro.example', 'a.example']) expect(texto).not.toContain(s)
+    for (const s of [...Object.values(SEGREDOS), 'chave-secreta', 'anuncie@exemplo.com', 'a.example']) expect(texto).not.toContain(s)
   })
   it('cursos: só campos públicos, sem vídeo pago nem PDF', () => {
     const campos = ['id', 'status', 'titulo', 'subtitulo', 'nivel', 'duracao', 'preco', 'checkout', 'certificado', 'gratis', 'en', 'modulos']
@@ -85,12 +84,6 @@ describe('build dos dados', () => {
     expect(checarConfigCursos({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_secret_abc' }).length).toBeGreaterThan(0)
     expect(checarConfigCursos({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_publishable_abc' })).toEqual([])
   })
-  it('npm: só conta a versão 3 ou mais nova; sem internet é "não publicado"', async () => {
-    const resposta = (version: string) => (async () => new Response(JSON.stringify({ version }))) as unknown as typeof fetch
-    expect(await versaoNoNpm(resposta('2.13.0'))).toBe('')
-    expect(await versaoNoNpm(resposta('3.0.1'))).toBe('3.0.1')
-    expect(await versaoNoNpm((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBe('')
-  })
 })
 
 describe('config que vai para o navegador', () => {
@@ -99,9 +92,9 @@ describe('config que vai para o navegador', () => {
     for (const s of Object.values(SEGREDOS)) expect(publica).not.toContain(s)
     expect(publica).not.toMatch(/responsavel|supabase|sb_publishable/)
   })
-  it('sem anúncio nem Pro à venda, repositório da comunidade tem padrão e o npm só com versão', () => {
+  it('sem anúncio, repositório da comunidade tem padrão e o npm só com versão', () => {
     const c = montarConfigPublica(configSecreta)
-    expect(JSON.stringify(c)).not.toMatch(/anuncie|proUrl|proPreco|patrocinios|pro\.example/)
+    expect(JSON.stringify(c)).not.toMatch(/anuncie|patrocinios/)
     expect(c.comunidade.repositorio).toBe('Howlks/specialist-agent')
     expect(c.npm.versao).toBe('')
     expect(temApoio(c)).toBe(true)

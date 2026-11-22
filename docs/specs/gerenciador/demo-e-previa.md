@@ -17,7 +17,7 @@ R6. `npm run previa` gera `apps/gerenciador/dist-previa/app-previa.html`: um HTM
 R7. Na demonstração, `boot` devolve `demo: true`, e links para fora abrem em aba nova pelo próprio navegador, sem passar pelo `open` da API.
 R8. Os testes de interface montam a janela sobre a API de demonstração (`createDemoApi`). `vitest.config.ts` liga `__SA_DEMO__` em todos os testes do gerenciador. A exceção é `janela.test.tsx`, que também testa a API real (`criarApiHttp`, `reivindicarJanela`) com `fetch` falso.
 R9. Rodar o gerenciador de verdade a partir do código: `npm run app` (raiz) gera os dados (`scripts/dados.mjs`), empacota a CLI e abre o gerenciador sem instalar; `npm run app -- --instalar` instala como o `npx`.
-R10. Sem `--instalar`, se um agente instalado já estiver no ar, é ele que atende: pare antes com `specialist-agent agente parar`. Com `--instalar`, um agente no ar com versão menor que a do código é desligado e religado.
+R10. Sem `--instalar`, se um agente instalado já estiver no ar, é ele que atende: pare antes com `specialist-gerenciador agente parar`. Com `--instalar`, um agente no ar com versão menor que a do código é desligado e religado.
 R11. Na demonstração, os pedidos pela URL (`?instalar`, `?codigo`, `?remover`, `?desligar`, `?voltar`) valem como no app.
 R12. Na demonstração, a versão mostrada é a de `apps/gerenciador/package.json`.
 R13. Instalados de exemplo que apontam para um item fora do catálogo real são descartados; os sem item de catálogo ficam.
@@ -45,5 +45,5 @@ R13. Instalados de exemplo que apontam para um item fora do catálogo real são 
 
 - Nenhum teste de interface roda contra o agente de verdade: a API real só é provada com `fetch` falso (`apps/gerenciador/tests/interface/janela.test.tsx:35`). Um desvio entre agente e janela só aparece nos testes do agente.
 - O comentário de `demo/index.ts` ainda fala em `window.sa (preload)`, do tempo do Electron. `apps/gerenciador/src/interface/src/api/demo/index.ts:2`
-- O comentário diz que `limpo` tira patrocínio, afiliado e Pro, mas o código só esvazia `afiliados` (`apps/gerenciador/src/interface/src/api/demo/index.ts:17`, `:51`).
+- O comentário diz que `limpo` tira patrocínio e afiliado, mas o código só esvazia `afiliados` (`apps/gerenciador/src/interface/src/api/demo/index.ts:17`, `:51`).
 - A versão do cenário `atualizacao` é fixa em `1.1.0`, menor que a atual. `apps/gerenciador/src/interface/src/api/demo/index.ts:36`

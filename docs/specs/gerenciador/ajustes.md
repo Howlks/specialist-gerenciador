@@ -19,7 +19,7 @@ R8. "Avisar quando uma tarefa terminar": ao ligar, a tela pede a permissão de n
 R9. "Atualizar sozinho" só aparece quando o agente roda da instalação. Ligar com versão disponível começa o download.
 R10. A linha da verificação automática mostra há quanto tempo foi a última.
 R11. "Sobre": versão, situação da atualização, botão "Procurar agora" ou "Reiniciar e atualizar", e link do site.
-R12. "Dados": abre `~/.specialist-agent`. "Desinstalar": mostra e copia `specialist-agent agente remover`.
+R12. "Dados": abre `~/.specialist-agent`. "Desinstalar": mostra e copia `specialist-gerenciador agente remover`.
 R13. Os textos da janela existem em português e em inglês, com as mesmas chaves.
 R14. Fora de uma chamada da janela, o `auto` do agente segue só o idioma do sistema e o fuso, nunca o navegador.
 R15. O idioma escolhido vira o atributo `lang` do `<html>`: `en` ou `pt-BR`.

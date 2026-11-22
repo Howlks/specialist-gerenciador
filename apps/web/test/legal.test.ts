@@ -98,12 +98,12 @@ describe('arquivos públicos', () => {
 })
 
 describe('sem anúncios e com comentários só quando ligados', () => {
-  it('transparência e termos falam de doação e afiliado, sem patrocínio pago nem Pro à venda', () => {
+  it('transparência e termos falam de doação e afiliado, sem patrocínio pago', () => {
     for (const lang of ['pt', 'en'] as const) {
       const pg = paginaTransparencia(ctx(lang)).corpo + paginaTermos(ctx(lang)).corpo
       expect(pg).toMatch(/Pix/)
       expect(pg).toMatch(/afiliado|affiliate/)
-      expect(pg).not.toMatch(/Patrocinado|Sponsored|Anuncie|advertise|Versão Pro|Pro version/)
+      expect(pg).not.toMatch(/Patrocinado|Sponsored|Anuncie|advertise/)
     }
     expect(paginaTransparencia(ctx('pt')).corpo).toContain('href="/apoie"')
   })

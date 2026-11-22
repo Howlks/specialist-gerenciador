@@ -47,13 +47,13 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/pacote"
-          npm pack -w specialist-agent --pack-destination "$RUNNER_TEMP/pacote"
+          npm pack -w specialist-gerenciador --pack-destination "$RUNNER_TEMP/pacote"
           ls -la "$RUNNER_TEMP/pacote"
       - name: Instalar pelo comando do site (Mac e Linux)
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          export SA_PACOTE="$(ls "$RUNNER_TEMP"/pacote/specialist-agent-*.tgz)"
+          export SA_PACOTE="$(ls "$RUNNER_TEMP"/pacote/specialist-gerenciador-*.tgz)"
           export SA_SEM_ABRIR=1
           if [ "${{ matrix.node }}" = "proprio" ]; then export SA_NODE_PROPRIO=1; fi
           sh apps/web/public/instalar.sh
@@ -61,7 +61,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: |
-          $env:SA_PACOTE = (Get-ChildItem "$env:RUNNER_TEMP\pacote\specialist-agent-*.tgz").FullName
+          $env:SA_PACOTE = (Get-ChildItem "$env:RUNNER_TEMP\pacote\specialist-gerenciador-*.tgz").FullName
           $env:SA_SEM_ABRIR = '1'
           if ('${{ matrix.node }}' -eq 'proprio') { $env:SA_NODE_PROPRIO = '1' }
           Get-Content -Raw apps/web/public/instalar.ps1 | Invoke-Expression
@@ -72,12 +72,12 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" = "Windows" ]; then
-            CMD="$USERPROFILE\\.specialist-agent\\bin\\specialist-agent.cmd"
+            CMD="$USERPROFILE\\.specialist-agent\\bin\\specialist-gerenciador.cmd"
             cmd //c "$CMD" agente status
             cmd //c "$CMD" agente remover --tudo
           else
-            "$HOME/.local/bin/specialist-agent" agente status
-            "$HOME/.local/bin/specialist-agent" agente remover --tudo
+            "$HOME/.local/bin/specialist-gerenciador" agente status
+            "$HOME/.local/bin/specialist-gerenciador" agente remover --tudo
           fi
           # No Windows a pasta sai logo depois que o agente fecha (o Node em uso não deixa apagar antes).
           sleep 8

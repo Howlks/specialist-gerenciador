@@ -14,7 +14,7 @@ import { demoChangelog, demoPrevious } from './versoes'
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Cenários para as capturas de tela: ?cenario=conta,atualizacao,limpo (limpo: sem patrocínio, afiliado nem Pro, como o app sai hoje) */
+/** Cenários para as capturas de tela: ?cenario=conta,atualizacao,limpo (limpo: sem patrocínio nem afiliado, como o app sai hoje) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('cenario')?.split(',').includes(name) ?? false
 
 export function createDemoApi(): SaApi {

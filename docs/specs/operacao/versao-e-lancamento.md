@@ -4,7 +4,7 @@
 
 ## O que faz
 
-A Action "Lançar versão" decide o número pelos commits, testa, instala de verdade nos três sistemas, gera o pacote, cria a tag e a Release, publica o mesmo arquivo no npm e publica o site. Há uma versão só para o gerenciador e para o pacote npm.
+A Action "Lançar versão" decide o número pelos commits, testa, instala de verdade nos três sistemas, gera o pacote, cria a tag e a Release e publica o site. Há uma versão só para o gerenciador e para o pacote do agente, que não vai para o npm.
 
 ## Regras
 
@@ -18,22 +18,19 @@ R6. `--notas` gera as notas em Markdown, agrupadas em "Mudanças grandes", "Novi
 
 **Action**
 R7. Gatilho: push em `main` ou `v3` que muda `apps/**`, `packages/**` ou `package-lock.json`, e "Run workflow". Só roda sozinha com `SA_AUTOMACAO=ligada`.
-R8. Ordem dos jobs: `versao`; `testar` (`npm ci`, `typecheck`, `test`) e `instalacao` em paralelo; `lancar`; depois `npm` e `site`.
+R8. Ordem dos jobs: `versao`; `testar` (`npm ci`, `typecheck`, `test`) e `instalacao` em paralelo; `lancar`; depois `site`.
 R9. `lancar` roda `git pull --rebase origin <branch>`, grava a versão, roda `npm install --package-lock-only`, roda `npm pack`, gera `SHA256SUMS.txt` e roda `ligar-agente.mjs`. Depois faz commit `chore(release): vX.Y.Z` (com o `package-lock.json`), cria a tag e dá push na branch.
 R10. `ligar-agente.mjs` grava em `data/config.json` a versão, o endereço do `.tgz` na Release e o sha256 dele. Recusa tag diferente de `v<versão>` e arquivo com outro nome. Um terceiro argumento, `dono/repositorio`, troca o `REPO_DO_PACOTE` no endereço.
-R11. A Release leva o `.tgz` e o `SHA256SUMS.txt`, marcada como a mais recente. As notas são as do `--notas` mais uma seção fixa "Como instalar", com os comandos do PowerShell, do curl e do `npx`.
-R12. O job `npm` só roda com `SA_NPM=ligado`. Recusa tag fora de `vX.Y.Z`. Baixa da Release só o `.tgz` e o `SHA256SUMS.txt`, confere com `sha256sum -c` e publica esse arquivo.
-R13. A publicação no npm usa OIDC (publicação confiável), sem token guardado, com proveniência (`publishConfig.provenance`).
-R14. Versão que já está no npm é pulada. O campo `npm` do "Run workflow" publica uma tag já lançada (formato `vX.Y.Z`).
-R15. O job `site` chama "Publicar o site" na tag nova. Ele depende só de `versao` e `lancar`: com `SA_NPM` desligado, a versão sai na Release e no site, mas não no npm. "Publicar o site" repete a trava `SA_AUTOMACAO` e roda `npm run build`, que roda `scripts/manutencao.mjs` no fim.
-R16. Permissões: o workflow tem só `contents: write`; o job `npm` troca para `contents: read` e `id-token: write`. Uma execução por vez (`concurrency: lancar-versao`, sem cancelar a que está rodando).
+R11. A Release leva o `.tgz` e o `SHA256SUMS.txt`, marcada como a mais recente. As notas são as do `--notas` mais uma seção fixa "Como instalar", com os comandos do PowerShell e do curl.
+R15. O job `site` chama "Publicar o site" na tag nova. Ele depende só de `versao` e `lancar`. "Publicar o site" repete a trava `SA_AUTOMACAO` e roda `npm run build`, que roda `scripts/manutencao.mjs` no fim.
+R16. Permissões: o workflow tem só `contents: write`; nenhum job pede `id-token`. Uma execução por vez (`concurrency: lancar-versao`, sem cancelar a que está rodando).
 R17. Segredo opcional: `SA_GOOGLE_DESKTOP_SECRET`, usado só no passo que gera o pacote.
 
 ## Arquivos
 
 - `scripts/versao.mjs:25` — `classificar`; `:45` — `proximaVersao`; `:80` — `ultimaTag`; `:95` — `aplicar`
 - `scripts/ligar-agente.mjs:15` — argumentos; `:17` — `REPO_DO_PACOTE`
-- `.github/workflows/lancar-versao.yml` — Action; `:32` permissões; `:110` passo de lançar; `:145` permissões do `npm`
+- `.github/workflows/lancar-versao.yml` — Action; `:32` permissões; `:110` passo de lançar
 - `.github/workflows/publicar-site.yml:33` — trava do site
 - `package.json:12` — `build` com `manutencao.mjs`
 - `docs/PUBLICAR.md` — passo a passo e a transição de dono

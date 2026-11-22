@@ -1,6 +1,6 @@
 # Nome e logos
 
-O nome **Specialist Agent**, os logos, o ícone e a identidade visual em `packages/brand/logos`, `apps/gerenciador/build`, `apps/gerenciador/src/interface/public/icones` e a imagem de compartilhamento `apps/web/public/og.png` **não estão licenciados**: nem a licença MIT do código nem a CC BY 4.0 do conteúdo cobrem esses itens. Todos os direitos ficam com Herbert Vicente Cotta Julio (Howlks).
+O nome **Specialist Agent**, os logos, o ícone e a identidade visual em `packages/brand/logos`, `apps/gerenciador/build`, `apps/gerenciador/src/interface/public/icones` e a imagem de compartilhamento `apps/web/public/og.png` **não estão licenciados**: nem a licença fechada do código nem a CC BY 4.0 do conteúdo cobrem esses itens. Todos os direitos ficam com Herbert Vicente Cotta Julio (Howlks).
 
 O que pode, sem pedir:
 
@@ -19,4 +19,4 @@ Claude e Claude Code são marcas da Anthropic. O Specialist Agent não é afilia
 
 ---
 
-**In English.** The "Specialist Agent" name, logos, icon and visual identity are not licensed under the MIT license or under CC BY 4.0; all rights are reserved by Herbert Vicente Cotta Julio (Howlks). You may mention the name to refer to the project and use the unmodified logo to point to the official project. Forks must use a different name and logo, and nothing may suggest endorsement by the official project without permission. Requests: hello@howlks.com.
+**In English.** The "Specialist Agent" name, logos, icon and visual identity are not covered by the closed code license or by CC BY 4.0; all rights are reserved by Herbert Vicente Cotta Julio (Howlks). You may mention the name to refer to the project and use the unmodified logo to point to the official project. Forks must use a different name and logo, and nothing may suggest endorsement by the official project without permission. Requests: hello@howlks.com.

@@ -8,6 +8,6 @@ Cores, fontes e logos do Specialist Agent, usados pelo site (`apps/web`) e pelo 
 
 ## Licenças
 
-- `tokens.css`: MIT, como o resto do código.
+- `tokens.css`: código fechado, como o resto do código (veja [LICENSE](../../LICENSE)).
 - `fonts/`: fontes de terceiros, SIL Open Font License 1.1 (arquivos `OFL-*.txt`). O pacote do npm leva esses textos em `dist/licencas/`.
 - `logos/`: o nome e os logos do Specialist Agent **não são licenciados**. Veja [MARCA.md](../../MARCA.md).

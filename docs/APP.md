@@ -15,21 +15,20 @@ Não tem loja, conta de desenvolvedor, instalador assinado nem administrador no 
 |---|---|
 | Windows (PowerShell) | `irm https://specialistagent.com.br/instalar.ps1 \| iex` |
 | Mac e Linux (Terminal) | `curl -fsSL https://specialistagent.com.br/instalar.sh \| sh` |
-| Quem já tem Node.js 20 ou mais novo | `npx specialist-agent abrir` |
 
 O site mostra o comando certo para o sistema de quem visita. O instalador (o código está em `apps/web/public`):
 
 1. usa o Node.js do computador, se for 20 ou mais novo e não estiver numa pasta de gerenciador de versões (nvm, fnm, volta, asdf), que muda de lugar. Senão, baixa o Node.js oficial de `nodejs.org/dist/latest-v24.x`, confere pelo `SHASUMS256.txt` e guarda em `~/.specialist-agent/node`, só para o agente;
 2. lê o `/app.json` do site (versão, endereço do pacote e sha256), baixa o pacote das Releases do GitHub (só aceita endereço deste repositório) e confere o sha256. São duas origens diferentes: quem mexesse num lado só não passaria;
-3. guarda o pacote em `~/.specialist-agent/agente/versoes/<versão>` e roda `specialist-agent agente configurar`, que cria o atalho, o início automático e o comando no terminal;
+3. guarda o pacote em `~/.specialist-agent/agente/versoes/<versão>` e roda `specialist-gerenciador agente configurar`, que cria o atalho, o início automático e o comando `specialist-gerenciador` no terminal (nunca mexe num `specialist-agent` que já exista no PATH: esse é o comando do controlador aberto);
 4. liga o agente e abre a janela.
 
 | | Windows | Mac | Linux |
 |---|---|---|---|
 | Atalho | menu Iniciar e área de trabalho | `~/Applications/Specialist Agent.app` (aparece no Launchpad) | menu de aplicativos |
 | Liga ao entrar no computador | pasta Inicializar | LaunchAgent `br.com.specialistagent.agente` | `~/.config/autostart` |
-| Comando `specialist-agent` no terminal | `~\.specialist-agent\bin`, posto no PATH do usuário | `~/.local/bin` | `~/.local/bin` |
-| Desinstalar | **Configurações > Aplicativos** ou `specialist-agent agente remover` | `specialist-agent agente remover` | `specialist-agent agente remover` |
+| Comando `specialist-gerenciador` no terminal | `~\.specialist-agent\bin`, posto no PATH do usuário | `~/.local/bin` | `~/.local/bin` |
+| Desinstalar | **Configurações > Aplicativos** ou `specialist-gerenciador agente remover` | `specialist-gerenciador agente remover` | `specialist-gerenciador agente remover` |
 
 O `remover` tira o agente, os atalhos e o início automático. Com `--tudo`, apaga também os ajustes e o registro. As skills, os plugins e os programas que o gerenciador instalou continuam onde estão.
 
@@ -43,7 +42,7 @@ Qualquer programa que instala coisas precisa de cuidado. O agente segue estas re
 - **Janela fechada.** Política de conteúdo (CSP) rígida, `frame-ancestors 'none'` e `X-Frame-Options: DENY` (não abre dentro de outro site), além de `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy`.
 - **Só o que está no catálogo.** A janela pede "instalar este item do catálogo", nunca um comando solto, e cada argumento é conferido antes de usar. Os pedidos que chegam de fora (link `specialist-agent://` do site, conector MCP) só abrem o plano ou a confirmação: nada é instalado, removido ou desligado sem a pessoa confirmar na janela.
 - **Sem administrador.** O agente roda como o usuário, na pasta do usuário.
-- **Pacote conferido.** Instalação e atualização baixam só das Releases deste repositório e conferem o sha256 publicado pelo site. A Release também traz o `SHA256SUMS.txt`, e o npm recebe o mesmo arquivo.
+- **Pacote conferido.** Instalação e atualização baixam só das Releases deste repositório e conferem o sha256 publicado pelo site. A Release também traz o `SHA256SUMS.txt`.
 
 ## Telas
 
@@ -78,7 +77,7 @@ Sem o agente no ar (computador recém-ligado, agente parado), a janela instalada
 
 ### Voltar versão, ignorar versão e novidades
 
-- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/versoes-anteriores.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões do pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-agent voltar <id>` mostram para qual versão vai; a volta só roda depois da confirmação na janela. Skills e pastas voltam com `git reset --keep <commit>` (recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes do pip com as versões guardadas. Plugins e programas do sistema não têm como fixar versão: o gerenciador abre a página da versão no GitHub para você baixar.
+- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/versoes-anteriores.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões do pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-gerenciador voltar <id>` mostram para qual versão vai; a volta só roda depois da confirmação na janela. Skills e pastas voltam com `git reset --keep <commit>` (recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes do pip com as versões guardadas. Plugins e programas do sistema não têm como fixar versão: o gerenciador abre a página da versão no GitHub para você baixar.
 - **Ignorar uma versão.** Na gaveta de um item com atualização, **Ignorar a versão X** esconde o aviso até sair uma versão diferente de X. **Voltar a avisar** desfaz.
 - **Novidades.** Na gaveta e em cada atualização da **Fila**, **Novidades da versão** busca as notas da Release no GitHub (tag `v<versão>`, depois `<versão>`) só quando você abre. Para quem atualiza por commit, aparece o link de comparação (`/compare/<antes>...<depois>`). As notas aparecem como texto puro.
 
@@ -117,8 +116,8 @@ O site nunca conversa com o agente. Os botões **Instalar com um clique** e **Re
 | `specialist-agent://remover?ids=ollama` | a confirmação de remover |
 | `specialist-agent://desligar?ids=context7` | a confirmação de desligar |
 
-- **Só para o usuário.** O `agente configurar` (que os instaladores chamam) registra o link na conta da pessoa: `HKCU\Software\Classes\specialist-agent` no Windows, um app pequeno com `CFBundleURLTypes` dentro de `~/.specialist-agent/agente` no Mac (feito com o `osacompile` do próprio sistema) e `~/.local/share/applications/specialist-agent-link.desktop` com `x-scheme-handler/specialist-agent` no Linux. Nada vai para o computador todo. Para não registrar: `specialist-agent agente configurar --sem-protocolo`. O `agente remover` tira o registro.
-- **Lista permitida.** O comando `specialist-agent link <link>` só aceita as três ações, o parâmetro `ids` e alvos que existem no catálogo (`id`, `combo:<id>` ou código `SA-`). Qualquer sobra (outro parâmetro, usuário, porta, `#`, argumento a mais ou opção) recusa o link inteiro.
+- **Só para o usuário.** O `agente configurar` (que os instaladores chamam) registra o link na conta da pessoa: `HKCU\Software\Classes\specialist-agent` no Windows, um app pequeno com `CFBundleURLTypes` dentro de `~/.specialist-agent/agente` no Mac (feito com o `osacompile` do próprio sistema) e `~/.local/share/applications/specialist-agent-link.desktop` com `x-scheme-handler/specialist-agent` no Linux. Nada vai para o computador todo. Para não registrar: `specialist-gerenciador agente configurar --sem-protocolo`. O `agente remover` tira o registro.
+- **Lista permitida.** O comando `specialist-gerenciador link <link>` só aceita as três ações, o parâmetro `ids` e alvos que existem no catálogo (`id`, `combo:<id>` ou código `SA-`). Qualquer sobra (outro parâmetro, usuário, porta, `#`, argumento a mais ou opção) recusa o link inteiro.
 - **Sempre com confirmação.** O link liga o agente, se ele estiver parado, e abre a janela no plano ou na confirmação. Nada é instalado, removido ou desligado antes do clique da pessoa.
 - **Sem o link.** Se a página não perder o foco logo depois do clique (agente antigo ou não instalado), o site mostra o caminho de sempre: `http://127.0.0.1:47821/?instalar=...` (ou `?codigo=SA-...`, `?remover=...`, `?desligar=...`) e como instalar. No Windows, o terminal do Node pode piscar por um instante ao abrir o link.
 
@@ -127,30 +126,23 @@ O site nunca conversa com o agente. Os botões **Instalar com um clique** e **Re
 O CLI tem um conector MCP. Ligado no Claude Code, o próprio Claude busca no catálogo, mostra os packs, confere o PC e manda o pedido para o agente, que abre o gerenciador com o plano e pede confirmação.
 
 ```bash
-claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
+claude mcp add --scope user specialist-gerenciador -- specialist-gerenciador mcp
 ```
 
-Também dá para ligar pelo formato de plugins do Claude Code: o repositório traz um marketplace (`.claude-plugin/marketplace.json`) com o plugin `specialist-agent` (`plugins/specialist-agent`), que liga o mesmo conector.
-
-```text
-/plugin marketplace add Howlks/specialist-agent
-/plugin install specialist-agent@specialist-agent
-```
-
-Para testar direto do código, antes de lançar: `claude mcp add --scope user specialist-agent -- node /caminho/do/projeto/packages/cli/src/main.ts mcp`.
+Para testar direto do código, antes de lançar: `claude mcp add --scope user specialist-gerenciador -- node /caminho/do/projeto/packages/cli/src/main.ts mcp`.
 
 ## Comandos do agente
 
 | Comando | O que faz |
 |---|---|
-| `specialist-agent abrir [itens]` | liga o agente, se precisar, e abre o gerenciador (com itens, já abre o plano deles) |
-| `specialist-agent agente status` | mostra se está no ar, a versão e onde fica o registro |
-| `specialist-agent agente iniciar [--fundo]` | liga o agente no terminal ou em segundo plano |
-| `specialist-agent agente parar` | desliga o agente |
-| `specialist-agent agente configurar` | cria de novo os atalhos, o início automático e os links `specialist-agent://` (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`) |
-| `specialist-agent voltar <id>` | mostra a versão de antes da última atualização e abre o gerenciador para confirmar a volta |
-| `specialist-agent link <link>` | o que o sistema roda num link `specialist-agent://` do site: confere, liga o agente e abre o plano |
-| `specialist-agent agente remover [--tudo]` | desinstala |
+| `specialist-gerenciador abrir [itens]` | liga o agente, se precisar, e abre o gerenciador (com itens, já abre o plano deles) |
+| `specialist-gerenciador agente status` | mostra se está no ar, a versão e onde fica o registro |
+| `specialist-gerenciador agente iniciar [--fundo]` | liga o agente no terminal ou em segundo plano |
+| `specialist-gerenciador agente parar` | desliga o agente |
+| `specialist-gerenciador agente configurar` | cria de novo os atalhos, o início automático e os links `specialist-agent://` (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`) |
+| `specialist-gerenciador voltar <id>` | mostra a versão de antes da última atualização e abre o gerenciador para confirmar a volta |
+| `specialist-gerenciador link <link>` | o que o sistema roda num link `specialist-agent://` do site: confere, liga o agente e abre o plano |
+| `specialist-gerenciador agente remover [--tudo]` | desinstala |
 
 ## Rodar no seu computador
 
@@ -159,11 +151,11 @@ Precisa do Node.js 24 (ou 22.22 em diante). Tudo a partir da raiz do projeto:
 ```bash
 npm install
 npm run app                 # gera o pacote e abre o gerenciador do código, sem instalar nada
-npm run app -- --instalar   # instala de verdade, como o npx faz na primeira vez
+npm run app -- --instalar   # instala de verdade, como o instalador faz na primeira vez
 npm run app:previa          # a janela num HTML só, com dados de exemplo
 ```
 
-Se um agente instalado já estiver no ar, é ele que atende: desligue antes com `specialist-agent agente parar`. Dentro de `apps/gerenciador`:
+Se um agente instalado já estiver no ar, é ele que atende: desligue antes com `specialist-gerenciador agente parar`. Dentro de `apps/gerenciador`:
 
 ```bash
 npm test               # testes do agente e das telas
@@ -171,7 +163,7 @@ npm run typecheck      # confere os tipos
 npm run demo           # a janela com dados de exemplo, em http://localhost:5199
 ```
 
-O código fica em `src/agente` (o agente: servidor local, instalar, escanear, atualizar, conta), `src/interface` (as telas em React, separadas por funcionalidade, e o PWA) e `src/shared` (os tipos da API entre as duas partes, em `src/shared/api.ts`). O pacote do npm (`packages/cli`) junta o terminal, o agente e a janela num arquivo só, com `npm run build -w specialist-agent`.
+O código fica em `src/agente` (o agente: servidor local, instalar, escanear, atualizar, conta), `src/interface` (as telas em React, separadas por funcionalidade, e o PWA) e `src/shared` (os tipos da API entre as duas partes, em `src/shared/api.ts`). O pacote `specialist-gerenciador` (`packages/cli`, privado, fora do npm) junta o terminal, o agente e a janela num arquivo só, com `npm run build -w specialist-gerenciador`.
 
 ## Lançar versões (sozinho)
 
@@ -179,7 +171,7 @@ Não precisa fazer nada. A cada funcionalidade nova que chega na branch do produ
 
 1. dá o próximo número pelos commits (`feat` sobe de 3.1.0 para 3.2.0, `fix` de 3.1.0 para 3.1.1) e roda os testes;
 2. instala de verdade pelo comando do site no Windows (com e sem Node.js), no Mac e no Linux, confere as regras de segurança e desinstala. Se algo falhar, a versão não sai;
-3. gera o pacote (`specialist-agent-<versão>.tgz`), grava a versão e o sha256 no `data/config.json` e cria a Release `v3.x.y` com o pacote e o `SHA256SUMS.txt`;
+3. gera o pacote (`specialist-agent-<versão>.tgz`, o nome do arquivo não mudou: os agentes já instalados dependem dele), grava a versão e o sha256 no `data/config.json` e cria a Release `v3.x.y` com o pacote e o `SHA256SUMS.txt`;
 4. publica o mesmo arquivo no npm;
 5. publica o site, que passa a mandar quem instala, e os agentes já instalados, para a versão nova.
 

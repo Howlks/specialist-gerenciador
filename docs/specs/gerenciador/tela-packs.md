@@ -18,7 +18,7 @@ R7. Pack com algum item de selo `risco` mostra o aviso de segurança.
 R8. A marca "Uso avançado" e o aviso aparecem quando o pack tem `avancado` ou algum item tem `avancado` próprio. O aviso mostra o risco do pack (se ele for marcado) e os nomes dos itens marcados. Item que só conta como avançado por estar só em packs avançados (`isAdvancedItem`) não entra nesta conta.
 R9. "Prévia e vídeos" fica fechada. Aberta, mostra a prévia do pack; sem prévia, mostra "Ainda sem prévia" e o resumo: quantos itens, os nomes e o objetivo.
 R10. Clicar num item do pack abre a gaveta dele.
-R11. Não há pack "Pro" nem pack pago nesta tela.
+R11. Não há pack pago nesta tela.
 R12. Vídeos, até 4: se o pack tem `videos`, só os válidos dele; senão, o primeiro vídeo válido de cada item, sem repetir endereço. Os do idioma da janela vêm primeiro (veja `gaveta-e-midia.md`).
 R13. Pack com todos os itens fora do catálogo mostra "0 de 0 instalados", barra em 0% e "Pack completo".
 
@@ -41,7 +41,6 @@ R13. Pack com todos os itens fora do catálogo mostra "0 de 0 instalados", barra
 ## Falhas conhecidas
 
 - Os packs da comunidade (`data/comunidade.json`) não aparecem aqui; só os do catálogo.
-- Não há relação entre pack e perfil do controlador de contexto: instalar um pack não liga o perfil do tema.
 - O tema escolhido não vai para a URL.
 - suspeita: pack sem nenhum item no catálogo aparece como "Pack completo" com "0 de 0" (`apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:28`, `:54`).
 - suspeita: pack com `videos` próprios todos inválidos mostra 0 vídeos e não usa os vídeos dos itens (`packages/core/src/midia.ts:67`).

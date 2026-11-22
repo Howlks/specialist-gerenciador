@@ -33,7 +33,7 @@ R17. Não serve: pôr `dono/projeto` em `data/ignorados.json`.
 
 **Risco, sugestão e novos**
 R18. Item com nível efetivo `risco` (arquivado, por exemplo) ganha `avancado: 1` e o aviso de risco no catálogo público, e sai dos packs comuns. A revisão da curadoria vale por cima.
-R19. Qualquer pessoa sugere um projeto pela issue "Sugerir um projeto", que já vem com o rótulo `curadoria`.
+R19. A sugestão de projeto é uma issue com o rótulo `curadoria`, aberta à mão (não há mais formulário).
 R20. Item com menos estrelas que o limite ganha o achado `novo` (atenção), menos o oficial.
 R21. Os packs nunca escondem item novo. O gerenciador também não: mostra todos, com a etiqueta de novo.
 
@@ -46,7 +46,6 @@ R21. Os packs nunca escondem item novo. O gerenciador também não: mostra todos
 - `packages/core/src/filtros.ts:449` — novos escondidos e filtro de apoio no site
 - `packages/cli/src/commands/catalogo.ts:41` — novos escondidos no terminal
 - `.github/workflows/descobrir-projetos.yml` — Action
-- `.github/ISSUE_TEMPLATE/sugerir-projeto.yml` — sugestão por issue
 - `data/ignorados.json` — lista de recusados (hoje vazia)
 
 ## Testes

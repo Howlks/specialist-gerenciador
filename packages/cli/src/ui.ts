@@ -7,7 +7,7 @@ import { norm } from '@specialist-agent/core/text'
 export { norm } from '@specialist-agent/core/text'
 
 export const BRAND = 'Specialist Agent'
-export const CLI = 'specialist-agent'
+export const CLI = 'specialist-gerenciador'
 
 const colorOn = (() => {
   const env = process.env

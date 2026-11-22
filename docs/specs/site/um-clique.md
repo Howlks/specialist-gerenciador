@@ -21,7 +21,7 @@ R9. O cartão do gerenciador também oferece o endereço local direto: `?instala
 R10. Enquanto um link está abrindo, os botões ficam desligados.
 R11. No celular não há botão Instalar nem Remover: só o aviso de abrir o site no computador. Hoje só vale no cartão do gerenciador (veja "Falhas conhecidas").
 R12. Gaveta do item: "Instalar com um clique" e "Remover" do item, sempre os dois, esteja o item instalado ou não.
-R13. Sem o agente publicado, a página inicial mostra o caminho dos scripts e, com a versão 3 no npm, `npx specialist-agent`.
+R13. Sem o agente publicado, a página inicial mostra o caminho dos scripts. O `npm.json` sai sempre vazio, então o cartão com `specialist-gerenciador abrir` só aparece se alguém preencher a versão à mão.
 R14. O agente recusa o link inteiro se qualquer parte sair do formato. Limites e formato aceito: `docs/specs/nucleo/links-specialist-agent.md`.
 R15. Cartão do pack: nada instalado, Instalar leva `combo:<id do pack>`. Parte instalada, Instalar leva os que faltam e Remover leva os instalados. Tudo instalado, só Remover.
 R16. Painel do Meu setup: o cartão do gerenciador com os itens a instalar. Tem Instalar e o link "Abrir com o gerenciador", sem Remover.

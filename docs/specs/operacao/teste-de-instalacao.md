@@ -12,7 +12,7 @@ R1. É um workflow reutilizável (`workflow_call`). "Validar" o chama em todo pu
 R2. Matriz de 4 casos: Ubuntu com Node do sistema; macOS com Node próprio; Windows com Node próprio; Windows com Node do sistema.
 R3. "Node próprio" (`SA_NODE_PROPRIO=1`) faz o instalador baixar o Node.js oficial, como para quem não tem Node.
 R4. `SA_NO_NET=1` desliga a rede do agente durante o teste.
-R5. Gera o pacote com `npm pack -w specialist-agent` e passa o arquivo local em `SA_PACOTE`.
+R5. Gera o pacote com `npm pack -w specialist-gerenciador` e passa o arquivo local em `SA_PACOTE`.
 R6. Mac e Linux rodam `sh apps/web/public/instalar.sh`. Windows roda `instalar.ps1` no PowerShell 5.1. Com `SA_SEM_ABRIR=1`, a janela não abre. Nenhum caso usa `SA_SEM_INICIO`: o início automático é sempre criado e conferido.
 R7. `scripts/conferir-agente.mjs` confere, com saída 1 em qualquer falha:
 
@@ -24,7 +24,7 @@ R7. `scripts/conferir-agente.mjs` confere, com saída 1 em qualquer falha:
 - código de entrada abre a sessão (302) com cookie `HttpOnly; SameSite=Strict` e vale uma vez só (403 na segunda);
 - o cookie não é o código secreto, não instala sem confirmação (403) e não abre janela nova (403);
 - o agente não responde pelos 3 primeiros endereços IPv4 externos da máquina;
-- existem: no Windows, o atalho do menu Iniciar, o do início automático, `bin\specialist-agent.cmd` e a entrada em Configurações > Aplicativos; no Mac, o app em `~/Applications` com ícone, o LaunchAgent e `~/.local/bin/specialist-agent`; no Linux, o `.desktop` do menu, o do autostart e `~/.local/bin/specialist-agent`.
+- existem: no Windows, o atalho do menu Iniciar, o do início automático, `bin\specialist-gerenciador.cmd` e a entrada em Configurações > Aplicativos; no Mac, o app em `~/Applications` com ícone, o LaunchAgent e `~/.local/bin/specialist-gerenciador`; no Linux, o `.desktop` do menu, o do autostart e `~/.local/bin/specialist-gerenciador`.
 
 R8. Depois roda `agente status` e `agente remover --tudo` pelo comando instalado e espera 8 segundos, porque no Windows a pasta só sai depois que o agente fecha.
 R9. `conferir-agente.mjs --removido` confere que saíram `~/.specialist-agent/agente`, os mesmos arquivos da R7, a entrada de desinstalar (Windows) e a porta 47821.
@@ -52,5 +52,5 @@ R11. Permissão: `contents: read`. Sem segredos. Limite de 20 minutos por caso.
 - Só os 3 primeiros IPv4 externos são testados, e nenhum IPv6 (`scripts/conferir-agente.mjs:100-101`).
 - No Windows, o atalho da área de trabalho e os links `specialist-agent://` que `configurar` cria (`packages/cli/src/agente/instalacao.ts:191`, `:225`) não são conferidos na instalação nem na remoção (`scripts/conferir-agente.mjs:24`).
 - Depois de `remover --tudo`, só a saída de `~/.specialist-agent/agente` é conferida (`scripts/conferir-agente.mjs:59`); o Node próprio e os dados em `~/.specialist-agent`, que o remover apaga (`packages/cli/src/agente/instalacao.ts:274`, `:277`), não.
-- O conector MCP, o controlador de contexto e uma instalação de item do catálogo não entram neste teste.
+- O conector MCP e uma instalação de item do catálogo não entram neste teste.
 - `npm ci` roda os scripts de instalação das dependências (sem `--ignore-scripts`).

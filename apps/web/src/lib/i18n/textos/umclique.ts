@@ -64,5 +64,5 @@ export const umclique = {
   "uc.hand.plan": ["Você lê e confere os comandos de cada projeto", "You read and check each project's commands"],
   "uc.app.updates": ["Avisa o que tem versão nova e mostra as novidades; dá para ignorar uma versão", "Tells you what has a new version and shows the release notes; you can skip a version"],
   "uc.hand.updates": ["Conferir cada repositório de vez em quando", "Check each repository every now and then"],
-  "uc.honest": ["O gerenciador roda só no seu computador, é de código aberto e não instala nada sem você confirmar. Se preferir fazer à mão, o site mostra os comandos de cada projeto.", "The manager runs only on your computer, is open source and installs nothing without your confirmation. If you'd rather do it by hand, the site shows each project's commands."],
+  "uc.honest": ["O gerenciador roda só no seu computador e não instala nada sem você confirmar. Se preferir fazer à mão, o site mostra os comandos de cada projeto.", "The manager runs only on your computer and installs nothing without your confirmation. If you'd rather do it by hand, the site shows each project's commands."],
 } as const

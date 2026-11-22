@@ -31,7 +31,7 @@ export interface Alvo {
 
 // ---------- Windows ----------
 
-/** Comando no terminal (specialist-agent.cmd). */
+/** Comando no terminal (specialist-gerenciador.cmd). */
 export const comandoWindows = (node: string, carregador: string) => `@echo off\r\n"${node}" "${carregador}" %*\r\n`
 
 export function scriptConfigurarWindows(a: Alvo & { icone: string; tamanhoKb: number }): string {

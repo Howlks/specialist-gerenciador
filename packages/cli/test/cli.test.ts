@@ -1,7 +1,7 @@
-// O terminal de verdade (só leitura), o Pro sem internet, os argumentos e o conector MCP.
+// O terminal de verdade (só leitura), os argumentos e o conector MCP.
 import { describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,14 +9,12 @@ import { indexCatalog } from '@specialist-agent/core/catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { buildPlan } from '@specialist-agent/core/plan'
-import { parseArgs, UsageError } from '../src/args.ts'
+import { checkFlags, parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { destinoAbrir } from '../src/commands/abrir.ts'
 import { temNaPrevia } from '../src/commands/instalar.ts'
 import { handleMessage } from '../src/mcp/server.ts'
-import { createTools, expandIds, TOOLS } from '../src/mcp/tools.ts'
-import { donoDoPro } from '../src/pro/dono.ts'
-import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, proRepoOf, APOIE_URL } from '../src/pro/repo.ts'
+import { createTools, expandIds, listaDeFerramentas, podar, TOOLS } from '../src/mcp/tools.ts'
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 const TMP = mkdtempSync(join(tmpdir(), 'sa-cli-test-'))
@@ -36,59 +34,6 @@ function throws(fn: () => unknown, msg: string, check: (e: any) => boolean = () 
 const rejects = (p: Promise<unknown>, msg: string) => expect(p, msg).rejects.toBeTruthy()
 
 describe('terminal', () => {
-  it('pro (sem internet)', async () => {
-    eq(DEFAULT_PRO_REPO, '', 'sem conta patrocinada no código, o Pro não tem repositório')
-    throws(() => proRepo({}), 'sem conta patrocinada, o Pro fica fechado', (e) => /ainda não abriu/.test(e.message))
-    eq(proRepoOf('Howlks'), 'Howlks/specialist-agent-pro', 'o repositório do Pro fica na conta patrocinada')
-    eq(donoDoPro({ apoio: { githubSponsors: 'Howlks' } }), '', 'Sponsors só para doações não abre o Pro')
-    eq(donoDoPro({ apoio: { githubSponsors: 'Howlks' }, pro: { ligado: true } }), 'Howlks', 'com pro.ligado, o Pro usa a conta patrocinada')
-    eq(donoDoPro({ apoio: { githubSponsors: 'x; y' }, pro: { ligado: true } }), '', 'conta estranha não abre o Pro')
-    eq(donoDoPro(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'data', 'config.json'), 'utf8'))), '', 'o config do repositório vem com o Pro desligado')
-    eq(proRepo({ SPECIALIST_PRO_REPO: 'outra/conta' }), 'outra/conta', 'SPECIALIST_PRO_REPO troca o repositório')
-    throws(() => proRepo({ SPECIALIST_PRO_REPO: 'x; rm -rf /' }), 'recusa repositório estranho')
-    eq(buyUrl({ SPECIALIST_PRO_URL: 'https://loja.exemplo/pro' }), 'https://loja.exemplo/pro', 'link de compra opcional')
-    eq(buyUrl({ SPECIALIST_PRO_URL: 'javascript:alert(1)' }), null, 'recusa link de compra estranho')
-    ok(APOIE_URL === 'https://specialistagent.com.br/apoie', 'link da página de apoio')
-    const proDir = join(TMP, 'pro')
-    const put = (p, content) => {
-      mkdirSync(dirname(p), { recursive: true })
-      writeFileSync(p, content)
-    }
-    put(join(proDir, 'packs', 'pix', 'agents', 'pix.md'), 'agente pix v2')
-    put(join(proDir, 'packs', 'pix', 'skills', 'cobranca', 'SKILL.md'), 'skill cobranca')
-    put(join(proDir, 'packs', 'pix', 'pack.json'), JSON.stringify({ descricao: 'Pix e Asaas' }))
-    put(join(proDir, 'packs', 'lgpd', 'agents', 'lgpd.md'), 'agente lgpd')
-    put(join(proDir, 'packs', 'lgpd', 'agents', 'pix.md'), 'pix do lgpd')
-    mkdirSync(join(proDir, 'packs', 'vazio'), { recursive: true })
-    let linked = false
-    try {
-      symlinkSync('/etc/hosts', join(proDir, 'packs', 'pix', 'agents', 'atalho.md'))
-      linked = true
-    } catch {}
-    const packs = listPacks(proDir)
-    eq(packs.map((p) => p.name), ['lgpd', 'pix'], 'lista só pacotes com agents/ ou skills/')
-    eq(packs.find((p) => p.name === 'pix')!.description, 'Pix e Asaas', 'lê a descrição do pack.json')
-    const project = join(TMP, 'projeto')
-    put(join(project, '.claude', 'agents', 'pix.md'), 'meu agente pix editado')
-    put(join(project, '.claude', 'skills', 'cobranca', 'SKILL.md'), 'skill cobranca')
-    let files = planPackCopy([packs.find((p) => p.name === 'pix')!], project)
-    eq(files.map((f) => f.state).sort(), ['conflict', 'same'], 'separa arquivo igual de arquivo diferente')
-    if (linked) ok(!files.some((f) => f.rel.endsWith('atalho.md')), 'atalhos (links) não são copiados')
-    let res = await copyPackFiles(files, async () => 'no')
-    eq(readFileSync(join(project, '.claude', 'agents', 'pix.md'), 'utf8'), 'meu agente pix editado', 'sem permissão, não substitui')
-    eq([res.kept.length, res.same.length, res.copied.length], [1, 1, 0], 'resumo sem substituir')
-    files = planPackCopy(packs, project)
-    ok(files.filter((f) => f.rel.endsWith('pix.md')).length === 2, 'dois pacotes com o mesmo arquivo aparecem')
-    const asked: string[] = []
-    res = await copyPackFiles(files, async (f) => {
-      asked.push(f.rel)
-      return 'all' as const
-    })
-    eq(asked.length, 1, '"todos" responde de uma vez')
-    eq(readFileSync(join(project, '.claude', 'agents', 'lgpd.md'), 'utf8'), 'agente lgpd', 'copia arquivo novo')
-    eq(readFileSync(join(project, '.claude', 'agents', 'pix.md'), 'utf8'), 'agente pix v2', 'com "todos", substitui o que já existia')
-  }, 120000)
-
   it('simulação de outro sistema usa os instaladores dele', () => {
     const { catalog } = loadCliCatalog()
     const index = indexCatalog(catalog)
@@ -177,10 +122,6 @@ describe('terminal', () => {
     ok(o.code === 0 && o.out.includes('Não rodam bem'), 'doctor (inglês) sem placa')
     o = sh('pc', '--vram', 'muito')
     ok(o.code === 1 && o.out.includes('--vram'), 'pc com --vram inválido')
-    o = sh('pro')
-    ok(o.code === 0 && o.out.includes('ainda não disponível') && o.out.includes('https://specialistagent.com.br/apoie'), 'pro diz que ainda não abriu e leva para o apoio')
-    o = sh('pro', 'xpto')
-    ok(o.code === 1, 'pro com subcomando errado')
     o = sh('ollama')
     ok(o.code === 1 && o.out.includes('catalogo ollama'), 'comando desconhecido que é um id dá a dica certa')
     ok(!existsSync(join(home, 'SpecialistAgent')) && !existsSync(join(home, '.specialist-agent')), 'nada foi criado na pasta do usuário')
@@ -202,7 +143,7 @@ describe('terminal', () => {
     const app: any = await tools.open_in_app({ ids: ['emil'] })
     ok(app.sent && pedidos[0]?.join() === 'emil', 'mcp: manda o pedido para o gerenciador (o agente local)')
     const semAgente: any = await createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => false }).open_in_app({ ids: ['emil'] })
-    ok(!semAgente.sent && semAgente.message.includes('npx specialist-agent abrir emil'), 'mcp: sem o gerenciador, explica como instalar')
+    ok(!semAgente.sent && semAgente.message.includes('specialist-gerenciador abrir emil'), 'mcp: sem o gerenciador, explica como instalar')
     ok(((await tools.get_item({ id: 'ollama' })) as any).runsOnThisPC.verdict, 'mcp: detalhe diz se roda no PC')
     const x64: any = await tools.get_item({ id: 'x64dbg-mcp' })
     ok(x64.advancedUse === true && x64.advancedWarning.risk && x64.advancedWarning.network.includes('127.0.0.1'), 'mcp: uso avançado com o aviso de risco e de rede')
@@ -222,5 +163,42 @@ describe('terminal', () => {
     const revTexto: any = await tools.install_plan({ ids: 'pack:reversa-ctf' })
     ok(revTexto.advancedUse?.packs.some((p: any) => p.id === 'reversa-ctf'), 'mcp: pack pedido como texto também leva o aviso')
     for (const ruim of [null, 42, [], 'x']) ok(((await handleMessage(ruim as any, tools, 'v1')) as any)?.error?.code === -32600, `mcp: mensagem ${JSON.stringify(ruim)} recebe erro, sem derrubar o conector`)
+  })
+})
+
+describe('conector MCP: modo compacto', { timeout: 30000 }, () => {
+  const { catalog } = loadCliCatalog()
+  const criar = () => createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }) })
+
+  it('mcp --compacto é aceito como opção', () => {
+    expect(parseArgs(['mcp', '--compact']).flags).toEqual({ compacto: true })
+    expect(() => checkFlags('mcp', { compacto: true })).not.toThrow()
+  })
+
+  it('tools/list curto: descrições pequenas e sem as dos parâmetros', async () => {
+    const tools = criar()
+    const normal: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, tools, 'v1')
+    const curto: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, tools, 'v1', { compacto: true })
+    expect(curto.result.tools.map((t: any) => t.name)).toEqual(TOOLS.map((t) => t.name))
+    const tamanho = (x: unknown) => JSON.stringify(x).length
+    expect(tamanho(curto.result.tools)).toBeLessThan(tamanho(normal.result.tools) * 0.6)
+    expect(JSON.stringify(curto.result.tools)).not.toContain('"description":"Words to search')
+    // O campo curta é só nosso: não vai para o cliente.
+    expect(normal.result.tools.every((t: any) => Object.keys(t).sort().join() === 'description,inputSchema,name')).toBe(true)
+    expect(listaDeFerramentas(true).find((t) => t.name === 'install_plan')!.description).toMatch(/advancedUse/)
+  })
+
+  it('resposta curta: sem recuo, sem nulos e sem campos vazios, mas com os avisos', async () => {
+    expect(podar({ a: null, b: '', c: [], d: {}, e: false, f: 0, tip: 'x', g: { h: null, i: 1 }, securityCheck: { x: 1 } })).toEqual({ e: false, f: 0, g: { i: 1 } })
+    const tools = criar()
+    const chamar = (compacto: boolean) => handleMessage({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'search_catalog', arguments: { query: 'roblox' } } }, tools, 'v1', { compacto }) as Promise<any>
+    const normal = (await chamar(false)).result.content[0].text
+    const curto = (await chamar(true)).result.content[0].text
+    expect(curto).not.toContain('\n')
+    expect(curto.length).toBeLessThan(normal.length)
+    expect(JSON.parse(curto).items[0].id).toBe(JSON.parse(normal).items[0].id)
+    const avancado = catalog.itens.find((m) => m.avancado)!
+    const plano = JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'install_plan', arguments: { ids: [avancado.id] } } }, tools, 'v1', { compacto: true })) as any).result.content[0].text)
+    expect(plano.advancedUse.mustShowUser).toMatch(/explicit yes/)
   })
 })

@@ -6,7 +6,7 @@ import { codigoDoSetup, idsDoCodigo } from '@/lib/codigos'
 import { FUSOS_BRASIL, detectLang } from '@/lib/i18n/detectar'
 import { crc16, pixPayload } from '@/features/apoio/pix'
 import { acharPack } from '@/features/achar-pack/achar'
-import { normalizarRepo, urlEnviarPack, REPO_PADRAO } from '@/features/comunidade/enviar'
+import { normalizarRepo, REPO_PADRAO } from '@/features/comunidade/enviar'
 import { lerComunidade } from '@/features/comunidade/dados'
 import { filtrar, filtroVazio } from '@specialist-agent/core/filtros'
 import { ENTRADAS_ITENS, doSalvo, paraSalvar } from '@/features/explorar/filtros'
@@ -201,14 +201,9 @@ describe('Ache o seu pack', () => {
 })
 
 describe('comunidade', () => {
-  it('repositório padrão e link da issue com o código e os itens', () => {
+  it('repositório padrão e normalização do endereço', () => {
     expect(normalizarRepo('')).toBe(REPO_PADRAO)
     expect(normalizarRepo('https://github.com/fulano/repo/')).toBe('fulano/repo')
-    const u = new URL(urlEnviarPack('fulano/repo', 'SA-abc', ['Ollama', 'Open WebUI']))
-    expect(u.pathname).toBe('/fulano/repo/issues/new')
-    expect(u.searchParams.get('template')).toBe('pack.yml')
-    expect(u.searchParams.get('codigo')).toBe('SA-abc')
-    expect(u.searchParams.get('itens')).toBe('Ollama, Open WebUI')
   })
   it('no navegador, só packs com itens do catálogo e links do GitHub', () => {
     const lista = lerComunidade({

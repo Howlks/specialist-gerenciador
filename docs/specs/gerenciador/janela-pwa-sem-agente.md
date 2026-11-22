@@ -18,7 +18,7 @@ R7. PWA: manifesto `standalone` (também em `display_override`), `lang` `pt-BR`,
 R8. O service worker só é registrado em `127.0.0.1` ou `localhost`, e não na demonstração.
 R9. O service worker guarda `/`, o manifesto, o ícone e os `/assets/`. Nunca guarda `/api/`, `/entrar` nem `/saude`. Ignora pedidos que não são `GET` e os de outra origem.
 R10. Navegação: rede primeiro; sem rede, a página guardada. A cada página nova guardada, apaga os `/assets/` que o HTML não cita.
-R11. Sem o agente (falha de rede no `boot`), a janela mostra "O agente está desligado". Sem sessão (401), "Entre pelo atalho". Outro erro, "Algo deu errado". Sempre com o comando `specialist-agent abrir` e "Tentar de novo", que recarrega a página.
+R11. Sem o agente (falha de rede no `boot`), a janela mostra "O agente está desligado". Sem sessão (401), "Entre pelo atalho". Outro erro, "Algo deu errado". Sempre com o comando `specialist-gerenciador abrir` e "Tentar de novo", que recarrega a página.
 R12. Essa tela não usa React e escolhe o idioma pelo navegador: português se algum idioma começa por `pt`, senão inglês.
 R13. A janela recebe eventos por SSE. Se a conexão cai, aparece a faixa "Sem conexão com o agente. Tentando de novo...". Quando o agente volta (evento `pronto`), a página recarrega.
 R14. Atalhos: `Esc` fecha o modal ou, sem modal, a gaveta. `Ctrl/Cmd+F` foca a busca da tela (`main input[data-search]`); sem esse campo, a busca do navegador abre.

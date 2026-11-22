@@ -69,7 +69,7 @@ export const setup = {
   "dl.done": ["Instalador baixado. Extraia o .zip e siga o {r}.", "Installer downloaded. Extract the .zip and follow {r}."],
   "dl.fail": ["Não deu para baixar agora. Use Copiar script.", "Couldn't download right now. Use Copy script."],
   "termo.h": ["Termo de responsabilidade", "Disclaimer"],
-  "termo.1": ["O Specialist Agent é uma ferramenta gratuita e de código aberto que organiza e facilita o acesso a projetos públicos do GitHub.", "Specialist Agent is a free, open source tool that organizes public GitHub projects and makes them easier to reach."],
+  "termo.1": ["O Specialist Agent é uma ferramenta gratuita que organiza e facilita o acesso a projetos públicos do GitHub.", "Specialist Agent is a free tool that organizes public GitHub projects and makes them easier to reach."],
   "termo.2": ["O Specialist Agent não é dono, autor nem mantenedor dos projetos listados. Cada projeto pertence aos seus autores e segue a própria licença.", "Specialist Agent does not own, author or maintain the listed projects. Each project belongs to its authors and follows its own license."],
   "termo.3": ["O Specialist Agent não hospeda, não modifica e não redistribui o código desses projetos. Tudo é baixado direto do repositório original.", "Specialist Agent does not host, modify or redistribute the code of these projects. Everything is downloaded straight from the original repository."],
   "termo.4": ["A vitrine usa critérios públicos, como o número de estrelas. Isso não é auditoria de segurança, e estrela não garante que um código é seguro.", "The catalog uses public criteria, such as the number of stars. That is not a security audit, and stars don't guarantee that code is safe."],

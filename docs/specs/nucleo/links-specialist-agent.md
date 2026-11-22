@@ -4,7 +4,7 @@
 
 ## O que faz
 
-Lê e monta os links que o site abre com um clique. O sistema entrega o link ao comando `specialist-agent link`, que liga o agente se ele estiver parado e abre o gerenciador no plano ou na confirmação. Nada roda sem a pessoa confirmar na janela. O lado do site está em `docs/specs/site/um-clique.md`.
+Lê e monta os links que o site abre com um clique. O sistema entrega o link ao comando `specialist-gerenciador link`, que liga o agente se ele estiver parado e abre o gerenciador no plano ou na confirmação. Nada roda sem a pessoa confirmar na janela. O lado do site está em `docs/specs/site/um-clique.md`.
 
 ## Regras
 

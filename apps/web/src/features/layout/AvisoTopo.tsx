@@ -1,5 +1,5 @@
 'use client'
-// Aviso do topo (grátis, código aberto, por sua conta e risco) até a pessoa clicar em "Entendi".
+// Aviso do topo (grátis, por sua conta e risco) até a pessoa clicar em "Entendi".
 import { mudarEstado, useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Rico } from '@/lib/i18n/Rico'

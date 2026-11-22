@@ -62,6 +62,4 @@ R14. `list_packs` (MCP) devolve `reference` em cada pack: `null` ou `{ author, u
 - Sem cor própria para `referencia` em `COR_TEMA` (`apps/web/src/lib/catalogo/index.ts:28-36`): usa o cinza padrão de `corTema`.
 - O catálogo não pode provar que o `resumo` não copia a fonte: só a curadoria confere, pelo guia de `docs/CURADORIA.md`.
 - Fora desta spec: checar se o link da fonte ainda responde (pede rede no build ou na Action de estatísticas); sem spec dona ainda.
-- Fora desta spec: aplicar um setup de referência como perfil do controlador (ligar o que combina e guardar o resto, `nucleo/controlador-perfis.md`); sem spec dona ainda.
 - Fora desta spec: setup de referência enviado pela comunidade. A vitrine só recebe ids do catálogo (`operacao/vitrine-da-comunidade.md` R3) e o pack dela não tem `fonte`.
-- Fora desta spec: a IA citar o setup na conversa pelo `recomendar` (`planejado/conselheiro.md`).

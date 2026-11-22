@@ -8,7 +8,7 @@ Mostra no site os packs que a comunidade envia como issue do GitHub e a curadori
 
 ## Regras
 
-R1. Um pack entra pelo formulário "Enviar um pack", que põe o rótulo `pack`. A curadoria aprova com o rótulo `aprovado`.
+R1. Um pack entra como issue com o rótulo `pack`, posta à mão (não há mais formulário nem botão no site). A curadoria aprova com o rótulo `aprovado`.
 R2. Só entram issues abertas com `pack` e `aprovado`. Pull request não entra.
 R3. Os itens vêm do primeiro código `SA-`, `PLUG-` ou `PAC-` no texto da issue, com o prefixo em maiúscula ou minúscula. Um id com formato inválido derruba o código inteiro. Ids fora do catálogo são descartados.
 R4. Pack sem item válido, sem título ou com link fora de `https://github.com/<dono>/<repo>/issues/<n>` fica fora.
@@ -35,7 +35,6 @@ R19. A cada execução, a Action cria ou força os rótulos `pack` e `aprovado`,
 - `packages/core/src/codes.ts:30` — `decodeCode`, leitura do código
 - `.github/workflows/comunidade.yml` — Action
 - `.github/workflows/publicar-site.yml:13` — publicação depois da Vitrine
-- `.github/ISSUE_TEMPLATE/pack.yml` — formulário
 - `data/comunidade.json` — vitrine (hoje com 0 packs)
 - `docs/COMUNIDADE.md` — como ligar Discussions, giscus e apoio
 

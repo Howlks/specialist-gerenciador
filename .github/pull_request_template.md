@@ -1,4 +1,4 @@
-<!-- Obrigado! Leia o CONTRIBUTING.md antes. Thanks! Please read CONTRIBUTING.md first. -->
+<!-- Descreva o que muda e por quê. -->
 
 ## O que muda
 

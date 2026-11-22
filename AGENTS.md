@@ -1,6 +1,6 @@
 # Specialist Agent
 
-Gerenciador de pacotes de IA: catálogo, gerenciador local, terminal e controlador de contexto. O mapa do código está em `docs/ARQUITETURA.md`.
+Gerenciador de pacotes de IA: catálogo, gerenciador local, terminal e conector MCP. O mapa do código está em `docs/ARQUITETURA.md`.
 
 ## Antes de mexer
 

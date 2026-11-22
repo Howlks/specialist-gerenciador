@@ -11,7 +11,7 @@ O pacote do projeto sai da Release assinado pelo próprio lançamento e com a li
 **Lançamento**
 R1. No job `lancar`, depois do `npm pack` e do `SHA256SUMS.txt`, o workflow cria a atestação de proveniência do `.tgz` (`actions/attest-build-provenance`) e põe na Release o arquivo `specialist-agent-<versão>.tgz.sigstore.json`, ao lado do `.tgz` e do `SHA256SUMS.txt`. Só o job `lancar` ganha `id-token: write` e `attestations: write`; a action é fixada pelo commit (`operacao/cadeia-de-suprimentos.md` R10a). Muda `cadeia-de-suprimentos.md` R10d e R13, e `operacao/versao-e-lancamento.md` R11 e R16.
 R2. `packages/cli/scripts/empacotar.mjs` grava `dist/sbom.cdx.json`, CycloneDX em JSON: o pacote `specialist-agent@<versão>` e, por componente, `name`, `version`, `purl` e `licenses` de cada pacote de `node_modules` que entrou em algum bundle (os três do esbuild e o da janela), mais cada fonte `OFL-*.txt` com a licença dela. Pacote que só roda no build (`esbuild`, `vite`, `vitest`) não entra. `dist/licencas/TERCEIROS.txt` sai da mesma lista, e não mais de `react`, `react-dom` e `scheduler` fixos. Muda `nucleo/empacotamento.md` R6 e R7.
-R3. A Release leva também `specialist-agent-<versão>.sbom.cdx.json`, cópia exata do `package/dist/sbom.cdx.json` do `.tgz`, com a linha dele no `SHA256SUMS.txt`. O job `npm` baixa o SBOM junto, para o `sha256sum -c` continuar conferindo todas as linhas, e publica o mesmo `.tgz` (muda `versao-e-lancamento.md` R12).
+R3. A Release leva também `specialist-agent-<versão>.sbom.cdx.json`, cópia exata do `package/dist/sbom.cdx.json` do `.tgz`, com a linha dele no `SHA256SUMS.txt`. O `SHA256SUMS.txt` confere todas as linhas.
 
 **Conferir no agente**
 R4. Depois de conferir o sha256 (`gerenciador/atualizacao-do-agente.md` R7) e antes de abrir o `.tgz`, o agente baixa `<url do pacote>.sigstore.json` (mesma regra de endereço, até 1 MB, 15 s) e confere com a biblioteca `sigstore` (dependência nova, versão exata publicada há 7 dias ou mais, empacotada no agente), que traz a raiz de confiança do TUF da Sigstore e a guarda em `~/.specialist-agent/confianca/`: cadeia válida; emissor `https://token.actions.githubusercontent.com`; repositório `Howlks/specialist-agent`; workflow `.github/workflows/lancar-versao.yml`; sha256 da atestação igual ao do arquivo baixado. Qualquer falha: `error`, nada extraído, `versoes/<v>.baixando` apagada (R9 de lá). Só lê e grava na pasta da versão e em `confianca/` (`gerenciador/arquivos-no-disco.md` R1 ganha essa pasta).
@@ -31,7 +31,7 @@ R13. O R4 só entra num lançamento depois de existir uma Release com o `.sigsto
 
 ## Arquivos
 
-- `.github/workflows/lancar-versao.yml:77-136` — passo de atestação, permissões do job `lancar`, arquivos da Release (R1, R3); `:157-163` — job `npm` (R3)
+- `.github/workflows/lancar-versao.yml:77-136` — passo de atestação, permissões do job `lancar`, arquivos da Release (R1, R3)
 - `packages/cli/scripts/empacotar.mjs:71` — SBOM e `TERCEIROS.txt` pela mesma lista (R2)
 - `apps/gerenciador/src/agente/atualizacao.ts:102-127` — conferência entre o sha256 e a extração (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (novo) — baixa o `.sigstore.json`, confere e guarda a raiz em `confianca/` (R4, R12); `apps/gerenciador/package.json` — a biblioteca `sigstore` (R4)
 - `apps/gerenciador/src/agente/pacote.ts:12` — regra do endereço, também para o `.sigstore.json` (R4)
@@ -49,7 +49,7 @@ R13. O R4 só entra num lançamento depois de existir uma Release com o `.sigsto
 ## Falhas conhecidas
 
 - O pacote só tem sha256, gerado no mesmo job que o arquivo e o feed: `.github/workflows/lancar-versao.yml:120`, `apps/gerenciador/src/agente/atualizacao.ts:110`.
-- O job `lancar` tem só `contents: write` e o `npm`, publicado com proveniência, roda só com `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:32`, `:142`): o `.tgz` da Release hoje não tem atestação.
+- O job `lancar` tem só `contents: write`: o `.tgz` da Release hoje não tem atestação (`.github/workflows/lancar-versao.yml`).
 - `consultarPacote` lê só `dist-tags` e `time` do registro (`scripts/seguranca.mjs:66-68`); `seg` não leva os pacotes (`scripts/catalogo-publico.mjs:15`).
 - A lista de `TERCEIROS.txt` é fixa (`packages/cli/scripts/empacotar.mjs:71`) e o bundle Node não tem a lista de componentes.
 - O erro de atualização não diz o motivo (`apps/gerenciador/src/agente/atualizacao.ts:125`).

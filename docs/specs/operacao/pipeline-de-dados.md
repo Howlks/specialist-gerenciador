@@ -17,7 +17,7 @@ R6. Os achados de segurança saem sem `trecho` e sem `linha`: código de terceir
 R7. `app.json` é o feed do agente: `app.versao`, `app.agente` (`url`, `sha256`), afiliados, apoio (`githubSponsors`, `temPix`) e `cursos` (verdadeiro só com `config.cursos.mostrar === true`).
 R8. O feed só aceita pacote em `https://github.com/(Howlks|HerbertJulio)/specialist-agent/releases/download/<tag>/<arquivo>.tgz` com sha256 de 64 hex. Fora disso, `url` e `sha256` saem vazios.
 R9. O feed leva só dados públicos, campo a campo: nunca o responsável, o e-mail, o CNPJ nem a chave Pix.
-R10. `npm.json` guarda a versão publicada no npm, só se for a 3 ou mais nova. Sem internet ou com erro: vazio.
+R10. `npm.json` sai sempre com `versao` vazia: o gerenciador não vai para o npm, e o gerador não acessa a rede.
 R11. `config.cursos.supabaseAnonKey` com chave secreta (`sb_secret_` ou papel `service_role`) para o build.
 R12. `scripts/build.mjs` é um atalho para `dados.mjs`.
 R13. `npm run build` roda `dados.mjs`, o build do site e `scripts/manutencao.mjs`, nessa ordem.
@@ -43,7 +43,7 @@ R22. O build e o dev do site param com saída 1 se faltar algum dos quatro arqui
 
 ## Testes
 
-- `apps/web/test/dados.test.ts` — catálogo igual ao versionado, gate, feed, cursos públicos, chave secreta, versão do npm
+- `apps/web/test/dados.test.ts` — catálogo igual ao versionado, gate, feed, cursos públicos, chave secreta
 - `tests/test-seguranca.mjs` — catálogo público com selo e sem trecho de código; trava de risco e revisão
 
 ## Falhas conhecidas

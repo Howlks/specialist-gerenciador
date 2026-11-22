@@ -4,7 +4,7 @@
 
 ## O que faz
 
-`specialist-agent mcp` é um servidor MCP por stdio. A IA busca no catálogo, confere o PC, monta o plano e manda o pedido ao gerenciador. As ferramentas do controlador de contexto acham e carregam itens guardados.
+`specialist-gerenciador mcp` é um servidor MCP por stdio. A IA busca no catálogo, confere o PC, monta o plano e manda o pedido ao gerenciador.
 
 ## Regras
 
@@ -22,44 +22,33 @@ R5. Ferramenta que lança erro devolve texto `Error: ...` com `isError: true`. F
 | `check_pc` | nenhum | system, graphicsCard, graphicsMemoryGB, ramGB, appsThatUseGPU, runsWell, atTheLimit, wontRun, unknown |
 | `install_plan` | `ids[]`* (sem limite no servidor) | system, `advancedUse`, folder, `unknown`, prerequisites, items com passos, `howToInstall` |
 | `open_in_app` | `ids[]`* (sem limite no servidor) | `sent`, `ids`, `unknown`, `message` |
-| `achar_skills` | `tarefa`*, `limite` (cortado entre 1 e 10, padrão 5) | `itens[]`, `perfil`, `dica` |
-| `carregar_skill` | `id`* | instruções (acima de 60000 caracteres, cortadas com `\n[...]`); para skill, pasta e até 40 arquivos; para subagente, `nota`. Para MCP ou plugin: `ligado`, `partes` (só se houver), `comoLigar` (`null` se não está guardado) |
-| `ativar_perfil` | `nome`* | `perfil`, `ligados[]`, `guardados` (número), `economia`, `erros`, `reiniciar`, `voltar` |
 
 R6. `ids` aceita id de item, `pack:<id>`, `combo:<id>`, id de pack puro e código `SA-`. Um texto solto vale como lista de um.
 R7. `install_plan` não executa nada. `open_in_app` só manda o pedido: a pessoa confirma na janela.
 R8. `open_in_app` liga o agente instalado se estiver parado. Sem agente instalado, `sent` é `false` e a mensagem ensina a instalar.
-R9. `ativar_perfil` muda o disco na hora (veja `controlador-perfis.md`).
-R10. `--compacto`: descrições curtas, esquemas sem descrição de parâmetro, resposta em JSON sem espaços e sem campos vazios, `tip`, `dica` e `securityCheck`.
-R11. Idioma: o português vale com `LANG` (ou, sem `LANG`, `LC_ALL`) começando por `pt`, localidade `pt` ou fuso do Brasil; senão inglês. A escolha é feita uma vez, ao criar as ferramentas. Ela só troca os textos do catálogo (nome, resumo, o que faz, como usar, nota, pitch, objetivo e avisos de uso avançado). `tip`, `message`, `mustShowUser`, `howToInstall`, `dica`, `reiniciar` e os erros das ferramentas saem sempre em inglês; os erros de `carregar_skill` e `ativar_perfil` vindos do controlador saem em português.
-R12. A IA alvo vem de `clientInfo.name` no `initialize`: contém `cursor` vira Cursor; contém `codex` vira Codex; qualquer outro vira Claude Code. A IA vale para o processo inteiro: um novo `initialize` troca a IA das chamadas seguintes.
-R13. Mensagem sem `id` nunca recebe resposta, nem de erro. `notifications/initialized` e `notifications/cancelled` são aceitas em silêncio.
-R14. O servidor não valida o `inputSchema`: `minItems`, `maxItems`, `minimum`, `maximum` e `required` só informam a IA. Os únicos limites que o código aplica são os da tabela.
-R15. `search_catalog` busca também nos textos em inglês do item (nome, resumo e o que faz).
-R16. O hardware é detectado uma vez por processo, na primeira chamada de `get_item`, `check_pc` ou `install_plan`, e fica guardado.
-R17. Os avisos de `install_plan` juntam os packs de uso avançado pedidos por nome e os packs de uso avançado que contêm itens do plano.
+R9. `--compacto`: descrições curtas, esquemas sem descrição de parâmetro, resposta em JSON sem espaços e sem campos vazios, `tip` e `securityCheck`.
+R10. Idioma: o português vale com `LANG` (ou, sem `LANG`, `LC_ALL`) começando por `pt`, localidade `pt` ou fuso do Brasil; senão inglês. A escolha é feita uma vez, ao criar as ferramentas. Ela só troca os textos do catálogo (nome, resumo, o que faz, como usar, nota, pitch, objetivo e avisos de uso avançado). `tip`, `message`, `mustShowUser`, `howToInstall` e os erros das ferramentas saem sempre em inglês.
+R11. Mensagem sem `id` nunca recebe resposta, nem de erro. `notifications/initialized` e `notifications/cancelled` são aceitas em silêncio.
+R12. O servidor não valida o `inputSchema`: `minItems`, `maxItems`, `minimum`, `maximum` e `required` só informam a IA. Os únicos limites que o código aplica são os da tabela.
+R13. `search_catalog` busca também nos textos em inglês do item (nome, resumo e o que faz).
+R14. O hardware é detectado uma vez por processo, na primeira chamada de `get_item`, `check_pc` ou `install_plan`, e fica guardado.
+R15. Os avisos de `install_plan` juntam os packs de uso avançado pedidos por nome e os packs de uso avançado que contêm itens do plano.
 
 ## Arquivos
 
-- `packages/cli/src/mcp/server.ts:27` — `handleMessage`; `:62` — `runMcp`, leitura das linhas e IA do processo
-- `packages/cli/src/mcp/tools.ts:26` — `mcpLang`; `:72` — lista de ferramentas; `:143` — `expandIds`; `:192` — `createTools`
-- `packages/cli/src/mcp/controlador.ts:6` — ferramentas do controlador
-- `packages/core/src/node/controlador/controlador.ts:349` — `achar`; `:377` — `carregar`
-- `packages/cli/src/controlador.ts:29` — `iaDoCliente`
+- `packages/cli/src/mcp/server.ts:23` — `handleMessage`; `:57` — `runMcp`, leitura das linhas
+- `packages/cli/src/mcp/tools.ts:22` — `mcpLang`; `:68` — lista de ferramentas; `:138` — `expandIds`; `:183` — `createTools`
 
 ## Testes
 
 - `packages/cli/test/cli.test.ts` — "conector MCP": initialize, notificação, método desconhecido, busca, plano, pedido e avisos
-- `packages/cli/test/controlador.test.ts` — modo compacto; achar, carregar e ativar perfil
-- `mcpLang`, `-32602`, `-32700`, `-32600` e a troca de IA por `initialize` não têm teste: os testes passam `lang: 'en'` fixo.
+- `packages/cli/test/cli.test.ts` — "conector MCP: modo compacto": `mcp --compacto` aceito, `tools/list` curto, `podar` e o aviso de uso avançado no `install_plan` compacto (R9)
+- `mcpLang`, `-32602`, `-32700` e `-32600` não têm teste: os testes passam `lang: 'en'` fixo.
 
 ## Falhas conhecidas
 
-- Cliente MCP desconhecido (qualquer um que não seja Cursor ou Codex) é tratado como Claude Code: `ativar_perfil` mexeria em `~/.claude` (`packages/cli/src/controlador.ts:33`).
-- `ativar_perfil` move arquivos e edita configurações sem confirmação humana (`packages/cli/src/mcp/controlador.ts:51`).
-- `install_plan` não passa `has` nem `hasPrereq` (`packages/cli/src/mcp/tools.ts:242`): os pré-requisitos saem sempre com `found: null`, e no Linux todo item instalado com `brew` vira `manual`, mesmo com o `brew` presente (`packages/core/src/plan.ts:90`, `:203`).
-- `search_catalog.total` é o tamanho da página devolvida, não o total de resultados (`packages/cli/src/mcp/tools.ts:206`).
-- `open_in_app` diz "not installed" sempre que `sent` é `false` (`packages/cli/src/mcp/tools.ts:274`), também com o agente instalado que não sobe (`:169-171`) ou que recusa mais de 200 ids depois de expandir os packs (`apps/gerenciador/src/agente/servidor.ts:317`).
-- `LANG` vence `LC_ALL`, ao contrário do POSIX: `LC_ALL=pt_BR` com `LANG=en_US` dá inglês (`packages/cli/src/mcp/tools.ts:27`).
-- A resposta mistura idiomas: textos do catálogo em português com dicas e erros em inglês, e erros do controlador sempre em português (`packages/cli/src/mcp/tools.ts:206`, `packages/core/src/node/controlador/controlador.ts:382`).
-- O plugin do Claude Code registra o conector sem `--compacto` (veja `plugin-e-marketplace.md`).
+- `install_plan` não passa `has` nem `hasPrereq` (`packages/cli/src/mcp/tools.ts:230`): os pré-requisitos saem sempre com `found: null`, e no Linux todo item instalado com `brew` vira `manual`, mesmo com o `brew` presente (`packages/core/src/plan.ts:90`, `:203`).
+- `search_catalog.total` é o tamanho da página devolvida, não o total de resultados (`packages/cli/src/mcp/tools.ts:194`).
+- `open_in_app` diz "not installed" sempre que `sent` é `false` (`packages/cli/src/mcp/tools.ts:262`), também com o agente instalado que não sobe (`:165`) ou que recusa mais de 200 ids depois de expandir os packs (`apps/gerenciador/src/agente/servidor.ts:317`).
+- `LANG` vence `LC_ALL`, ao contrário do POSIX: `LC_ALL=pt_BR` com `LANG=en_US` dá inglês (`packages/cli/src/mcp/tools.ts:23`).
+- A resposta mistura idiomas: textos do catálogo em português com dicas e erros em inglês (`packages/cli/src/mcp/tools.ts:194`).

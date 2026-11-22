@@ -4,7 +4,7 @@
 
 ## O que faz
 
-Quem quiser liga, no gerenciador, uma contagem anônima: a cada item do catálogo instalado, o agente manda o id do item e nada mais. Os totais voltam no catálogo público e alimentam a ordem "Mais instalados" no site e no gerenciador e o número na ficha do item. Sem conta, sem id de máquina e sem nome de projeto. O conselheiro (`planejado/conselheiro.md`) não coleta nada. O servidor é construído aqui e fica desligado até alguém publicá-lo (R23).
+Quem quiser liga, no gerenciador, uma contagem anônima: a cada item do catálogo instalado, o agente manda o id do item e nada mais. Os totais voltam no catálogo público e alimentam a ordem "Mais instalados" no site e no gerenciador e o número na ficha do item. Sem conta, sem id de máquina e sem nome de projeto. O servidor é construído aqui e fica desligado até alguém publicá-lo (R23).
 
 ## Regras
 
@@ -77,5 +77,4 @@ R23. Nada liga sozinho: `CONTAGEM_URL` e `contagem.leitura` ficam vazios e o rep
 - Sem `CONTAGEM_URL`, a opção de Ajustes liga e nada acontece, e a tela não avisa (R8).
 - O limite de R21 não vê quem manda: um script devagar ainda infla um id; R12 só esconde o número pequeno. suspeita: a hospedagem do Worker registra IP em log próprio, fora do código (R20).
 - Fora desta spec: trocar a lista fixa "Os mais instalados" por `inst` muda `gerenciador/tela-instalados.md` R19; spec própria, depois que houver dado.
-- Fora desta spec: contar pelo terminal (`nucleo/cli-instalar.md`), com a mesma opção `contar`; é a próxima a escrever e ainda não tem dona. Script e .zip do site e instalar pela web: `planejado/instalar-pela-web.md`. Controlador no Cursor e no Codex: `planejado/gerenciar-cursor-e-codex.md`.
-- Fora desta spec: o conselheiro usa o total por item como desempate de `instalar`, antes das estrelas (R5 de `planejado/conselheiro.md` ganha `inst`); ele não coleta nada.
+- Fora desta spec: contar pelo terminal (`nucleo/cli-instalar.md`), com a mesma opção `contar`; é a próxima a escrever e ainda não tem dona. Script e .zip do site e instalar pela web: `planejado/instalar-pela-web.md`.

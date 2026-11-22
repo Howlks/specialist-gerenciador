@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Gera o pacote specialist-agent (npm e Release do GitHub): o terminal e o agente local num arquivo só,
+// Gera o pacote specialist-gerenciador (só a Release do GitHub, não vai para o npm): o terminal e o agente local num arquivo só,
 // as threads do agente, a janela do gerenciador (apps/gerenciador), os ícones e o catálogo.
 //
 //   dist/specialist-agent.mjs   terminal, conector MCP e o agente
@@ -15,7 +15,6 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build as viteBuild } from 'vite'
 import { montarFeedApp } from '../../../scripts/feed-app.mjs'
-import { donoDoPro } from '../src/pro/dono.ts'
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), '..')
 const RAIZ = join(PKG, '..', '..')
@@ -47,10 +46,6 @@ await build({
   define: {
     __SA_GOOGLE_CLIENT_ID__: JSON.stringify(String(config.conta?.googleClientIdDesktop || '')),
     __SA_GOOGLE_SECRET__: JSON.stringify(String(process.env.SA_GOOGLE_DESKTOP_SECRET || '')),
-    // O Pro só abre com pro.ligado = true; o repositório dele fica na conta patrocinada (apoio.githubSponsors).
-    // Preencher o Sponsors só para receber doações não liga o Pro.
-    __SA_SPONSORS__: JSON.stringify(donoDoPro(config)),
-    // Patrocínios e afiliados para o primeiro uso sem internet (o agente baixa o feed novo depois).
     __SA_FEED__: JSON.stringify(montarFeedApp({ config })),
   },
 })

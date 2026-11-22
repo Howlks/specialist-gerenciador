@@ -11,8 +11,6 @@ export function paginaSeguranca(ctx: ContextoLegal): PaginaGerada {
   const verificacoes = SEG_IDS.checks.map((id) => `<li><b>${esc(texto("seg.c." + id, lang))}.</b> ${esc(texto("seg.cd." + id, lang))}</li>`).join("\n");
   const avisos = SEG_IDS.achados.map((id) => `<li>${esc(texto("seg.f." + id, lang))}</li>`).join("\n");
   const selo = (k: string) => esc(texto("seg.b." + k, lang));
-  const repo = String(cfg.comunidade?.repositorio || "").trim();
-  const codigo = /^https:\/\/\S+$/.test(repo) ? ` <a href="${esc(repo)}">${esc(repo.replace(/^https:\/\//, ""))}</a>` : "";
   if (lang === "en") {
     const corpo = `
 <p>${n} brings together projects made by other people. This page explains, with no fine print, what we do so you can install with peace of mind, what the automatic check looks at and what it can't guarantee.</p>
@@ -53,7 +51,6 @@ ${avisos}
 <li>The local agent only listens on 127.0.0.1 and only accepts its own window, with a secret code created at install time. The website never talks to your computer.</li>
 <li>The install command and the agent's updates download from the GitHub Releases and check the sha256 published on the website. Nothing needs administrator rights.</li>
 <li>The app and the installer have no telemetry: they don't measure your usage or send reports.</li>
-<li>The code of the website, the installer and the app is open source under the MIT license.${codigo}</li>
 </ul>
 <h2>5. What the check can't guarantee</h2>
 <p>Stars and an automatic check are not a security audit. A project can change after the last check, and a bot doesn't understand everything. Before installing, review the commands and the project page, and install only what you'll use.</p>
@@ -106,7 +103,6 @@ ${avisos}
 <li>O agente local só escuta em 127.0.0.1 e só aceita a própria janela, com um código secreto criado na instalação. O site não conversa com o seu computador.</li>
 <li>O comando de instalação e as atualizações do agente baixam das Releases do GitHub e conferem o sha256 publicado no site. Nada pede administrador.</li>
 <li>O app e o instalador não têm telemetria: não medem o seu uso nem enviam relatórios.</li>
-<li>O código do site, do instalador e do app é aberto, com licença MIT.${codigo}</li>
 </ul>
 <h2>5. O que a checagem não garante</h2>
 <p>Estrelas e checagem automática não são auditoria de segurança. Um projeto pode mudar depois da última checagem, e um robô não entende tudo. Antes de instalar, confira os comandos e a página do projeto, e instale só o que você vai usar.</p>

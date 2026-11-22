@@ -9,7 +9,7 @@ export function paginaTransparencia(ctx: ContextoLegal): PaginaGerada {
   const venda = temVenda(ctx);
   if (lang === "en") {
     const corpo = `
-<p>${n} is free, open source and ad-free. This page shows, with no fine print, where the money that keeps the project going comes from and what is never for sale.</p>
+<p>${n} is free and ad-free. This page shows, with no fine print, where the money that keeps the project going comes from and what is never for sale.</p>
 <h2>Where the money comes from</h2>
 <ul>
 <li><b>Donations.</b> Through GitHub Sponsors and Pix, on the <a href="/apoie?lang=en">support page</a>. Donors don't get a better spot in the catalog.</li>
@@ -36,7 +36,7 @@ ${venda ? "<li><b>Courses.</b> Courses made by our own team, with video lessons 
     return { titulo: "Transparency", descricao: `How ${cfg.marca.nome} is funded.`, corpo };
   }
   const corpo = `
-<p>O ${n} é gratuito, de código aberto e sem anúncios. Esta página mostra, sem letra miúda, de onde vem o dinheiro que mantém o projeto e o que nunca está à venda.</p>
+<p>O ${n} é gratuito e sem anúncios. Esta página mostra, sem letra miúda, de onde vem o dinheiro que mantém o projeto e o que nunca está à venda.</p>
 <h2>De onde vem o dinheiro</h2>
 <ul>
 <li><b>Doações.</b> Pelo GitHub Sponsors e por Pix, na <a href="/apoie">página de apoio</a>. Quem doa não ganha posição na vitrine.</li>

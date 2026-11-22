@@ -1,11 +1,10 @@
 'use client'
-// Vitrine da comunidade: packs enviados como issue no GitHub e aprovados pela curadoria.
+// Vitrine da comunidade: packs aprovados pela curadoria (vindos de issues do GitHub).
 import { itemPorId } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Botao } from '@/components/Botao'
 import { Vazio } from '@/components/Vazio'
 import { useAcoesSetup } from '../setup/useSetup'
-import { BotaoEnviar } from './BotaoEnviar'
 import { PACKS_COMUNIDADE, type PackComunidade } from './dados'
 import s from './Comunidade.module.css'
 
@@ -45,10 +44,6 @@ export function Comunidade({ limite }: { limite?: number }) {
     return (
       <Vazio>
         <span>{T.t('comm.vazio')}</span>
-        <span className="note">{T.t('comm.enviarNota')}</span>
-        <div className="row-btns">
-          <BotaoEnviar pri />
-        </div>
       </Vazio>
     )
   }
@@ -56,10 +51,6 @@ export function Comunidade({ limite }: { limite?: number }) {
     <>
       <div className={s.grade}>
         {lista.map((p) => <CartaoComunidade key={p.numero || p.url} pack={p} />)}
-      </div>
-      <div className="row-btns">
-        <BotaoEnviar />
-        <span className="note">{T.t('comm.enviarNota')}</span>
       </div>
     </>
   )

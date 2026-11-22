@@ -1,4 +1,4 @@
-// specialist-agent combos [id]
+// specialist-gerenciador combos [id]
 import { advancedText, indexCatalog, packHasAdvanced } from '@specialist-agent/core/catalog'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { resolveDeps, suggest } from '@specialist-agent/core/resolve'

@@ -3,7 +3,7 @@
   "version": "3.0.0",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "author": "Herbert Vicente Cotta Julio <hello@howlks.com> (https://howlks.com)",
   "description": "O site specialistagent.com.br (Next.js, exportado como páginas estáticas para o GitHub Pages).",
   "scripts": {

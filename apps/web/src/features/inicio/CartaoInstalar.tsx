@@ -41,7 +41,7 @@ function SemApp() {
       {npm.versao && (
         <>
           <span className="note">{T.t('qa.instCli')}</span>
-          <pre className={q.cmd}>npx specialist-agent</pre>
+          <pre className={q.cmd}>specialist-gerenciador abrir</pre>
         </>
       )}
       <div className={`row-btns ${q.pe}`}>

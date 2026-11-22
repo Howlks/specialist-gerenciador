@@ -18,14 +18,14 @@ R8. Se o QR não gerar, o código de copiar continua disponível.
 R9. Em português o Pix vem primeiro. Em inglês, o GitHub Sponsors. Vale na página e na janela.
 R10. O link do Sponsors é `https://github.com/sponsors/<nome>`.
 R11. Links de afiliado aparecem sempre marcados, com `rel="sponsored"` e o aviso, em `/apoie` e na gaveta do item (regras da gaveta em `site/gaveta-do-item.md`).
-R12. Não há anúncio nem Pro à venda. O Pro e os cursos só aparecem como "em breve" em `/apoie`.
+R12. Não há anúncio. Os cursos só aparecem como "em breve" em `/apoie`.
 R13. O rodapé sempre mostra o link para `/apoie`, com ou sem apoio ligado.
 R14. A chave Pix aparece em texto ("Chave Pix: …"). O botão de copiar, se a área de transferência falhar, seleciona o campo e avisa.
 R15. A janela sem nada ligado mostra "O apoio ainda não foi configurado.". Ela sempre traz o link "Ver todas as formas de apoiar" para `/apoie`.
 R16. Link de `outros` sem nome aparece como "Outro jeito de apoiar", na página e na janela.
 R17. Afiliados em `/apoie`: "GPU na nuvem" nos dois idiomas; Amazon e loja de peças só em português. Sem nenhum, mostra "Nenhum programa de afiliado está ligado agora."
 R18. O aviso de afiliado é `en.avisoAfiliado` em inglês (se houver), senão `afiliados.aviso`, senão o texto padrão `afil.default`.
-R19. `/apoie` também mostra "Outras formas de ajudar" (estrela no repositório, `/setup` e o `CONTRIBUTING.md` da `v3`) e o link para a página de transparência.
+R19. `/apoie` mostra o link para a página de transparência.
 R20. A chave Pix não é validada: qualquer texto não vazio liga o Pix.
 
 ## Arquivos
@@ -46,7 +46,6 @@ R20. A chave Pix não é validada: qualquer texto não vazio liga o Pix.
 - Sem teste: `FaixaApoio`, o botão de apoio do `Terminal`, a janela, o carregamento sob demanda do QR e os afiliados da gaveta.
 
 ## Falhas conhecidas
-- `.github/FUNDING.yml` aponta para `/apoie`, que hoje só mostra "em breve".
 - A transparência diz sem condição que as doações são pelo GitHub Sponsors e por Pix (`apps/web/src/features/legal/transparencia.ts:15` e `:42`), mesmo com os dois desligados.
 - A chave Pix não é validada (`apps/web/src/lib/config.ts:55`, `apps/web/src/features/apoio/pix.ts:33`): chave errada gera um BR Code sem erro na tela.
 - A mensagem "O apoio ainda não foi configurado." (`apps/web/src/features/apoio/DialogoApoio.tsx:65`) não aparece na prática: todo botão que abre a janela exige `temApoio`.

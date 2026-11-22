@@ -1,4 +1,4 @@
-// specialist-agent abrir [itens...]: liga o agente local e abre o gerenciador numa janela do navegador.
+// specialist-gerenciador abrir [itens...]: liga o agente local e abre o gerenciador numa janela do navegador.
 // Na primeira vez (pelo npx), instala o agente na pasta do usuário, com atalhos e início automático.
 import { join } from 'node:path'
 import { indexCatalog } from '@specialist-agent/core/catalog'

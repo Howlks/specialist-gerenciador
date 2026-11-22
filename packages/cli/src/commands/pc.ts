@@ -1,4 +1,4 @@
-// specialist-agent pc [--gpu] [--vram] [--ram]
+// specialist-gerenciador pc [--gpu] [--vram] [--ram]
 import { byStars, indexCatalog } from '@specialist-agent/core/catalog'
 import { applyOverrides, currentOS, describeGPU, OS_NAMES, pcKnown, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'

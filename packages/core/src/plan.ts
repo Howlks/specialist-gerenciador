@@ -7,7 +7,7 @@ import { resolveDeps } from './resolve.ts'
 import type { Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
 
 export const BASE_DIR_NAME = 'SpecialistAgent'
-const CLI = 'specialist-agent'
+const CLI = 'specialist-gerenciador'
 const MKT_RE = /^claude plugin marketplace add /
 
 /** Junta pedaços de caminho. O terminal e o app passam o join do node:path. */

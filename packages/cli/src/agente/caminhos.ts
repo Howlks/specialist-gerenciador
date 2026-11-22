@@ -7,7 +7,7 @@
 //     agente/icone.*            ícone dos atalhos
 //     agente.json               porta, processo e o código secreto da sessão (só o usuário lê)
 //     node/                     Node.js oficial, quando o instalador precisou baixar
-//     bin/specialist-agent.cmd  comando no terminal (Windows; no Mac e no Linux fica em ~/.local/bin)
+//     bin/specialist-gerenciador.cmd  comando no terminal (Windows; no Mac e no Linux fica em ~/.local/bin)
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { OS } from '@specialist-agent/core/types'
@@ -41,7 +41,7 @@ export function caminhos(os: OS, home: string = process.env.SA_HOME || homedir()
     logs: join(raiz, 'logs'),
     node: join(raiz, 'node'),
     bin,
-    comando: join(bin, os === 'win' ? 'specialist-agent.cmd' : 'specialist-agent'),
+    comando: join(bin, os === 'win' ? 'specialist-gerenciador.cmd' : 'specialist-gerenciador'),
   }
 }
 

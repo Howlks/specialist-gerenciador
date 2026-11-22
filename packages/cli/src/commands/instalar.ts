@@ -1,4 +1,4 @@
-// specialist-agent instalar <alvos> [--simular] [--sim] [--sistema win|mac|linux]
+// specialist-gerenciador instalar <alvos> [--simular] [--sim] [--sistema win|mac|linux]
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { advancedItems, advancedPacksFor, indexCatalog, isAdvanced } from '@specialist-agent/core/catalog'

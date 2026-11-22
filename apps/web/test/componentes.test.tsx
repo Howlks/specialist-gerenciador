@@ -139,7 +139,7 @@ describe('sem "em breve": o que aparece depende do config', () => {
     const { container } = render(<Provedores><CartaoInstalar /><FaixaApp /><Terminal /></Provedores>)
     expect(container.textContent).not.toMatch(/em breve|coming soon|Instalar o Specialist Agent|instalar\.ps1/i)
     expect(screen.getByRole('link', { name: 'Ir para Meu setup' })).toBeTruthy()
-    expect(container.textContent).not.toContain('npx specialist-agent')
+    expect(container.textContent).not.toContain('specialist-gerenciador catalogo')
   })
   it('com o agente publicado: o comando de instalação e o botão aparecem', () => {
     const { container } = render(<Provedores config={comAgente}><CartaoInstalar /><FaixaApp /></Provedores>)
@@ -147,11 +147,9 @@ describe('sem "em breve": o que aparece depende do config', () => {
     expect(container.textContent).toMatch(/irm https:\/\/specialistagent\.com\.br\/instalar\.ps1 \| iex|curl -fsSL https:\/\/specialistagent\.com\.br\/instalar\.sh \| sh/)
     expect(screen.getAllByRole('link', { name: /Abrir o gerenciador/ })[0]!.getAttribute('href')).toBe('http://127.0.0.1:47821/')
   })
-  it('npx só com a versão 3 no npm; o Pro nunca aparece à venda', () => {
-    const { container } = render(<Provedores config={montarConfigPublica({ pro: { proUrl: 'https://pro.example', proPreco: 'R$ 29' } }, { versao: '3.0.0' })}><Terminal /></Provedores>)
-    expect(container.textContent).toContain('npx specialist-agent catalogo')
-    expect(container.textContent).not.toMatch(/Pro|R\$ 29/)
-    expect(container.querySelector('a[href="https://pro.example"]')).toBeNull()
+  it('npx só com a versão 3 no npm', () => {
+    const { container } = render(<Provedores config={montarConfigPublica({}, { versao: '3.0.0' })}><Terminal /></Provedores>)
+    expect(container.textContent).toContain('specialist-gerenciador catalogo')
   })
   it('rodapé sem "Anuncie aqui" e com o link para a página de apoio', () => {
     const { container } = render(<Provedores config={montarConfigPublica({ anuncieEmail: 'anuncie@exemplo.com' })}><Rodape /></Provedores>)
@@ -164,8 +162,8 @@ describe('sem "em breve": o que aparece depende do config', () => {
     rerender(<Provedores config={montarConfigPublica({ apoio: { githubSponsors: 'fulano' } })}><Cabecalho /></Provedores>)
     expect(screen.getByRole('button', { name: /Apoiar|Apoie/ })).toBeTruthy()
   })
-  it('vitrine da comunidade vazia convida a enviar o primeiro setup', () => {
+  it('vitrine da comunidade vazia avisa que não há packs', () => {
     render(<Provedores><Comunidade /></Provedores>)
-    expect(screen.getByRole('button', { name: 'Enviar meu setup' })).toBeTruthy()
+    expect(screen.getByText('Ainda não há packs da comunidade.')).toBeTruthy()
   })
 })

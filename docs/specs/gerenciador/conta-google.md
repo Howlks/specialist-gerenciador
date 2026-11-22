@@ -53,5 +53,4 @@ R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 - O modo 600 do cofre só vale quando o arquivo é criado e não tem efeito no Windows. `apps/gerenciador/src/agente/account/cofre.ts:14`
 - `accountDismiss` aceita qualquer `itemId` de até 200 caracteres, mesmo fora dos escolhidos. `apps/gerenciador/src/agente/rpc.ts:249`
 - O idioma nunca é sincronizado: `comIdioma` do `packages/sync` não é chamado pelo gerenciador.
-- A biblioteca e os perfis do controlador de contexto não entram no perfil sincronizado.
 - `accountSync` grava no Drive sem a chave da janela (só o que o agente já sincroniza sozinho).

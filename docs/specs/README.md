@@ -30,7 +30,7 @@ Até umas 60 linhas. Passou disso, a feature é duas.
 
 - `site/`: o site estático (`apps/web`).
 - `gerenciador/`: o agente local e a janela (`apps/gerenciador`).
-- `nucleo/`: as regras comuns, o terminal, a sincronização e o plugin (`packages/core`, `packages/cli`, `packages/sync`, `plugins/`).
+- `nucleo/`: as regras comuns, o terminal e a sincronização (`packages/core`, `packages/cli`, `packages/sync`).
 - `operacao/`: o catálogo, a segurança e a publicação (`scripts/`, `.github/`, `data/`).
 - `planejado/`: o que ainda não tem código.
 
@@ -40,11 +40,12 @@ As specs de `planejado/`, na ordem em que entram. Várias repetem a mesma decis�
 
 1. **Abrir sem perigo:** [correções antes de abrir](planejado/correcoes-antes-de-abrir.md).
 2. **Confiança:** [segurança, fase 2](planejado/seguranca-fase-2.md) e [varredura de todo item](planejado/varredura-de-todo-item.md).
-3. **Perfis pela janela:** [conselheiro](planejado/conselheiro.md) e [perfil por ferramenta](planejado/perfil-por-ferramenta.md).
-4. **Guias e perfis compartilhados:** [guias e dicas](planejado/guias-e-dicas.md) e [perfis compartilhados](planejado/perfis-compartilhados.md).
-5. **Cada IA:** [gerenciador em todas as IAs](planejado/gerenciador-em-todas-as-ias.md), [mais IAs e manifesto](planejado/mais-ias-e-manifesto.md) e [instalar pela web](planejado/instalar-pela-web.md).
-6. **Catálogo e equipe:** [catálogo privado](planejado/catalogo-privado.md), [política de equipe](planejado/politica-de-equipe.md), [cópia em Git](planejado/backup-em-git.md), [ranking por instalação](planejado/ranking-por-instalacao.md) e [nota por avaliação](planejado/nota-por-avaliacao.md).
-7. **Depois:** [assinatura e lista de componentes](planejado/assinatura-e-sbom.md), [conector isolado](planejado/conector-isolado.md) e [envio pela URL](planejado/envio-pela-url.md).
+3. **Entender o que entra:** [analisar um item de fora](planejado/analisar-item-de-fora.md), [envio pela URL](planejado/envio-pela-url.md), [guias e dicas](planejado/guias-e-dicas.md) e [a IA explica o item](planejado/ia-explica-o-item.md).
+4. **Mais IAs:** [gerenciador em todas as IAs](planejado/gerenciador-em-todas-as-ias.md) e [gerenciar Cursor e Codex](planejado/gerenciar-cursor-e-codex.md).
+5. **Projeto e equipe:** [manifesto do projeto](planejado/manifesto-do-projeto.md) e [política de equipe](planejado/politica-de-equipe.md).
+6. **Criar e instalar fora do gerenciador:** [criar uma skill](planejado/criar-skill.md) e [instalar pela web](planejado/instalar-pela-web.md).
+7. **Comunidade e medida:** [setups de referência](planejado/setups-de-referencia.md), [dicas da comunidade](planejado/dicas-da-comunidade.md), [ranking por instalação](planejado/ranking-por-instalacao.md) e [nota por avaliação](planejado/nota-por-avaliacao.md).
+8. **Depois:** [assinatura e lista de componentes](planejado/assinatura-e-sbom.md), [conector isolado](planejado/conector-isolado.md) e [conector hospedado](planejado/conector-hospedado.md).
 
 ## Índice
 
@@ -102,23 +103,17 @@ As specs de `planejado/`, na ordem em que entram. Várias repetem a mesma decis�
 - [Verificar atualizações e situação](gerenciador/verificar-atualizacoes.md)
 - [Voltar versão, ignorar versão e novidades](gerenciador/voltar-ignorar-novidades.md)
 
-### nucleo (25)
+### nucleo (19)
 
 - [Alvos e dependências](nucleo/alvos-e-dependencias.md)
 - [Catálogo: validar, normalizar, carregar e baixar](nucleo/catalogo-validar-baixar.md)
 - [CLI: abrir e agente](nucleo/cli-abrir-e-agente.md)
 - [CLI: comandos e opções](nucleo/cli-comandos.md)
 - [CLI: instalar](nucleo/cli-instalar.md) — parcial
-- [CLI: pro](nucleo/cli-pro.md) — parcial
 - [CLI: voltar](nucleo/cli-voltar.md)
 - [Códigos de setup](nucleo/codigos-de-setup.md)
 - [Conector MCP](nucleo/conector-mcp.md)
-- [Controlador: adaptadores (Claude Code, Cursor, Codex)](nucleo/controlador-adaptadores.md) — parcial
-- [Controlador: biblioteca](nucleo/controlador-biblioteca.md) — parcial
-- [Controlador: medição de custo](nucleo/controlador-medicao-de-custo.md) — parcial
-- [Controlador: perfis](nucleo/controlador-perfis.md)
-- [Controlador: roteador e sugestão por tarefa](nucleo/controlador-roteador-e-sugestao.md) — parcial
-- [Empacotamento do pacote npm](nucleo/empacotamento.md)
+- [Empacotamento do pacote do agente](nucleo/empacotamento.md)
 - [Filtros e busca do catálogo](nucleo/filtros-e-busca.md)
 - [Formato do catálogo](nucleo/catalogo-formato.md)
 - [Hardware e veredito](nucleo/hardware-e-veredito.md) — parcial
@@ -127,7 +122,6 @@ As specs de `planejado/`, na ordem em que entram. Várias repetem a mesma decis�
 - [Mídia: prévia e vídeos de criadores](nucleo/midia.md) — parcial
 - [Perfil sincronizado e Drive](nucleo/perfil-sincronizado-e-drive.md)
 - [Plano de instalação](nucleo/plano-de-instalacao.md)
-- [Plugin e marketplace do Claude Code](nucleo/plugin-e-marketplace.md) — parcial
 - [Pré-requisitos](nucleo/pre-requisitos.md)
 
 ### operacao (11)
@@ -144,25 +138,27 @@ As specs de `planejado/`, na ordem em que entram. Várias repetem a mesma decis�
 - [Versão e lançamento](operacao/versao-e-lancamento.md)
 - [Vitrine da comunidade](operacao/vitrine-da-comunidade.md) — parcial
 
-### planejado (18)
+### planejado (21)
 
+- [A IA explica o item na conversa](planejado/ia-explica-o-item.md): O conector MCP devolve, em `get_item` e `install_plan`, o guia do item: como funciona, o que muda no computador e o que a verificação leu e não leu.
+- [Analisar um item de fora do catálogo](planejado/analisar-item-de-fora.md): A pessoa aponta uma pasta, cola o endereço de um repositório do GitHub ou escolhe uma skill, plugin ou conector que já tem instalado e que não está no catálogo.
 - [Assinatura, lista de componentes e proveniência](planejado/assinatura-e-sbom.md): O pacote do projeto sai da Release assinado pelo próprio lançamento e com a lista de componentes (SBOM) dentro dele.
-- [Catálogo privado ao lado do público](planejado/catalogo-privado.md): A pessoa ou a equipe aponta o Specialist Agent para um repositório Git próprio, com itens e packs no mesmo formato do catálogo.
 - [Conector MCP isolado](planejado/conector-isolado.md): A pessoa instala um conector MCP do catálogo com limites que ela escolhe: sem rede ou só com os endereços da lista, só com as pastas que indicar e sem as variáveis de ambiente da sessão.
-- [Conselheiro](planejado/conselheiro.md): É o Specialist dentro da IA da pessoa.
-- [Cópia da configuração num repositório Git](planejado/backup-em-git.md): A biblioteca e os perfis do controlador de contexto hoje existem só neste computador.
-- [Correções de perda de dados e confirmação](planejado/correcoes-antes-de-abrir.md): Fecha os defeitos que podem apagar a configuração da pessoa, mudar o disco sem ela confirmar, travar o agente ou vazar segredo de conector.
+- [Conector hospedado](planejado/conector-hospedado.md): Um conector MCP por HTTP deixa a IA buscar no catálogo e ler skills sem instalar nada.
+- [Correções de perda de dados e confirmação](planejado/correcoes-antes-de-abrir.md): Fecha os defeitos que podem apagar a configuração da pessoa, mudar o disco sem ela confirmar ou travar o agente.
+- [Criar uma skill](planejado/criar-skill.md): A pessoa responde a poucas perguntas, no terminal ou numa tela da janela, e o Specialist Agent monta o `SKILL.md`.
+- [Dicas da comunidade](planejado/dicas-da-comunidade.md): A pessoa envia uma dica curta sobre um item do catálogo, por uma issue do GitHub com o rótulo `dica`.
 - [Envio da comunidade pela URL do repositório](planejado/envio-pela-url.md): A pessoa cola o endereço de um repositório do GitHub no formulário "Sugerir um projeto".
 - [Gerenciador em todas as IAs](planejado/gerenciador-em-todas-as-ias.md): O gerenciador passa a enxergar o Cursor e o Codex, além do Claude Code.
+- [Gerenciar Cursor e Codex](planejado/gerenciar-cursor-e-codex.md): Completa o que `gerenciador-em-todas-as-ias.md` deixou: depois de ler as skills e os conectores do Cursor e do Codex, a pessoa liga, desliga, remove e instala neles, pela janela e pelo terminal, e vê o peso de cada um em tokens.
 - [Guias e dicas: como funciona, é seguro, como os grandes fazem](planejado/guias-e-dicas.md): Antes de instalar ou ligar, a pessoa lê em palavras simples o que o item é, como funciona, o que muda no computador dela e o que a verificação de segurança leu e não leu.
 - [Instalar pela web](planejado/instalar-pela-web.md): Deixa a pessoa pôr skills, plugins e conectores na IA dela pelo site, sem o gerenciador.
-- [Mais IAs e manifesto do projeto](planejado/mais-ias-e-manifesto.md): Leva o controlador de contexto a mais IAs (VS Code com Copilot, OpenCode, a CLI do Google e Windsurf) e deixa o setup de um projeto reproduzível.
+- [Manifesto do projeto](planejado/manifesto-do-projeto.md): O `specialist.json`, no repositório, lista as skills, os plugins e os conectores do catálogo que o projeto usa.
 - [Nota de qualidade por avaliação](planejado/nota-por-avaliacao.md): Cada skill do catálogo ganha uma nota medida: a mesma tarefa roda sem e com a skill, e a nota mostra o acerto e os tokens gastos nas duas.
-- [Perfil que liga só parte das ferramentas de um conector](planejado/perfil-por-ferramenta.md): Hoje um perfil liga o conector MCP inteiro ou o guarda inteiro.
-- [Perfis compartilhados](planejado/perfis-compartilhados.md): A pessoa exporta um perfil do controlador de contexto num código: os itens que ficam ligados, os que ficam guardados e uma nota de para que serve.
 - [Política de equipe: lista permitida, item obrigatório e auditoria](planejado/politica-de-equipe.md): Um arquivo de política, no repositório do projeto ou na máquina, diz quais itens do catálogo e quais donos são permitidos, proibidos ou obrigatórios.
 - [Ranking por instalação real](planejado/ranking-por-instalacao.md): Quem quiser liga, no gerenciador, uma contagem anônima: a cada item do catálogo instalado, o agente manda o id do item e nada mais.
 - [Segurança, fase 2](planejado/seguranca-fase-2.md): Fecha a distância entre o que foi analisado e o que é instalado: o plano e a atualização usam o commit liberado e versões exatas.
+- [Setups de referência](planejado/setups-de-referencia.md): Mostra como pessoas e equipes conhecidas configuram a IA para web, vídeo, dados e outros usos.
 - [Varredura de segurança de todo item](planejado/varredura-de-todo-item.md): A leitura diária do código passa a cobrir todo item do catálogo, e não só `plugin`, `mod`, `skill` e `mcp`.
 
 <!-- indice:fim -->

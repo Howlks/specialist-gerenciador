@@ -54,4 +54,3 @@ R23. `instaladosPorItem` devolve, para cada `itemId`, os computadores que têm o
 - `esquecerDispositivo` não tem chamador e não deixa marca de remoção: um computador tirado só localmente volta na próxima junção com o Drive (`packages/sync/src/perfil.ts:275`).
 - `comIdioma` existe e nenhum chamador o usa: o idioma nunca é sincronizado (`packages/sync/src/perfil.ts:293`). `docs/CONTA.md:12` diz que o idioma fica salvo.
 - O site filtra os escolhidos pelo catálogo local e depois chama `comSetup`: uma escolha cujo id este navegador não conhece é desligada em todos os aparelhos (`apps/web/src/features/conta/sincronia.ts:27`, `:30`; `packages/sync/src/perfil.ts:253`).
-- A biblioteca e os perfis do controlador de contexto não entram neste perfil.

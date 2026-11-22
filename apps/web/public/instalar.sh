@@ -7,8 +7,7 @@
 #   - o Node.js oficial do nodejs.org, só se o computador não tiver um Node 20 ou mais novo;
 #   - o agente, baixado das Releases do GitHub e conferido pelo sha256 que o site publica;
 #   - o app "Specialist Agent" (Aplicativos no Mac, menu de aplicativos no Linux) e o início automático.
-# O código é aberto: https://github.com/Howlks/specialist-agent
-# Para desinstalar: specialist-agent agente remover
+# Para desinstalar: specialist-gerenciador agente remover
 set -eu
 
 SITE="${SA_SITE:-https://specialistagent.com.br}"
@@ -153,6 +152,6 @@ fi
 
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;
-  *) diga "Para usar o comando specialist-agent no terminal, ponha ~/.local/bin no PATH." "To use the specialist-agent command in a terminal, add ~/.local/bin to your PATH." ;;
+  *) diga "Para usar o comando specialist-gerenciador no terminal, ponha ~/.local/bin no PATH." "To use the specialist-gerenciador command in a terminal, add ~/.local/bin to your PATH." ;;
 esac
 printf '\n'

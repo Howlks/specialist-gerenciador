@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // npm run app: gera o pacote da CLI (agente + janela) e abre o gerenciador deste repositório.
 // Não instala nada na pasta do usuário: o agente roda direto de packages/cli/dist.
-//   npm run app -- --instalar   instala de verdade, como o npx faz na primeira vez
+//   npm run app -- --instalar   instala de verdade, como o instalador faz na primeira vez
 // Se um agente instalado já estiver no ar, ele é que atende. Para usar o do código, desligue antes:
-//   specialist-agent agente parar
+//   specialist-gerenciador agente parar
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

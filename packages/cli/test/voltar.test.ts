@@ -1,4 +1,4 @@
-// specialist-agent voltar: mostra para qual versão vai e abre o gerenciador na confirmação (nada roda sem o clique
+// specialist-gerenciador voltar: mostra para qual versão vai e abre o gerenciador na confirmação (nada roda sem o clique
 // na janela). O agente e a janela são falsos: nada roda de verdade.
 import { describe, expect, it } from 'vitest'
 import { acharVolta, voltar } from '../src/commands/voltar.ts'

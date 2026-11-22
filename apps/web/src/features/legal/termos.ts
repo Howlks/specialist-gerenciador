@@ -29,7 +29,7 @@ export function paginaTermos(ctx: ContextoLegal): PaginaGerada {
       ? `
 <p>These terms apply to the ${n} website and tools. By using them, you agree to these terms.</p>
 <h2>1. What ${n} is</h2>
-<p>A free, open source catalog that organizes public GitHub projects, such as plugins, skills, mods, connectors and AI apps, and helps you install them on your computer.</p>
+<p>A free catalog that organizes public GitHub projects, such as plugins, skills, mods, connectors and AI apps, and helps you install them on your computer.</p>
 <h2>2. Third-party projects</h2>
 <ul>
 <li>${n} does not own, author or maintain the listed projects. Each project belongs to its authors and follows its own license.</li>
@@ -59,7 +59,7 @@ ${cursos}
       : `
 <p>Estes termos valem para o site e para as ferramentas do ${n}. Ao usar, você concorda com eles.</p>
 <h2>1. O que é o ${n}</h2>
-<p>Um catálogo gratuito e de código aberto que organiza projetos públicos do GitHub, como plugins, skills, mods, conectores e programas de IA, e ajuda a instalar esses projetos no seu computador.</p>
+<p>Um catálogo gratuito que organiza projetos públicos do GitHub, como plugins, skills, mods, conectores e programas de IA, e ajuda a instalar esses projetos no seu computador.</p>
 <h2>2. Projetos de terceiros</h2>
 <ul>
 <li>O ${n} não é dono, autor nem mantenedor dos projetos listados. Cada projeto pertence aos seus autores e segue a própria licença.</li>

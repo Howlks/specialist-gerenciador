@@ -9,16 +9,12 @@ import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { buildPlan } from '@specialist-agent/core/plan'
-import type { IA } from '@specialist-agent/core/controlador/tipos'
-import type { Controlador } from '@specialist-agent/core/node/controlador/controlador'
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
 import { pedirAoAgente } from '../agente/abrir.ts'
 import { caminhos } from '../agente/caminhos.ts'
 import { esperarAgente, ligarEmSegundoPlano } from '../agente/processo.ts'
 import { defaultBase } from '../context.ts'
-import { abrirControlador } from '../controlador.ts'
 import { stepText } from '../install/print.ts'
-import { TOOLS_CONTROLADOR, ferramentasDoControlador } from './controlador.ts'
 
 const BR = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
 
@@ -106,7 +102,6 @@ export const TOOLS = [
     description: 'Send items, packs or an SA- share code to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after the user agreed to install.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
-  ...TOOLS_CONTROLADOR,
 ]
 
 type Esquema = Record<string, unknown>
@@ -121,13 +116,13 @@ const semDescricoes = (e: unknown): unknown => {
 export const listaDeFerramentas = (compacto = false) =>
   TOOLS.map((t) => ({ name: t.name, description: compacto ? t.curta : t.description, inputSchema: compacto ? semDescricoes(t.inputSchema) : t.inputSchema }))
 
-/** Resposta curta: sem campos vazios, nulos, dicas e a checagem de segurança detalhada. */
+/** Resposta curta: sem campos vazios, nulos, `tip` e a checagem de segurança detalhada. */
 export function podar(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(podar)
   if (!v || typeof v !== 'object') return v
   const out: Record<string, unknown> = {}
   for (const [k, x] of Object.entries(v)) {
-    if (k === 'tip' || k === 'dica' || k === 'securityCheck') continue
+    if (k === 'tip' || k === 'securityCheck') continue
     const y = podar(x)
     if (y === null || y === undefined || y === '' || (Array.isArray(y) && !y.length) || (typeof y === 'object' && !Array.isArray(y) && !Object.keys(y as object).length)) continue
     out[k] = y
@@ -178,10 +173,6 @@ export interface ToolOptions {
   detect?: () => PC
   /** Entrega o pedido ao gerenciador (no teste, uma função falsa). */
   pedir?: (ids: string[], os: OS) => Promise<boolean>
-  /** O controlador de contexto (no teste, um com a pasta falsa). Criado só no primeiro uso. */
-  controlador?: () => Controlador
-  /** A IA que chamou (do initialize do MCP); null enquanto o cliente é desconhecido. */
-  ia?: () => IA | null
 }
 
 type Args = Record<string, unknown>
@@ -189,14 +180,11 @@ type Saida = Record<string, unknown>
 export type Tools = Record<string, (args: Args) => Saida | Promise<Saida>>
 
 /** Cada ferramenta devolve um objeto; o servidor transforma em texto JSON para o agente. */
-export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = pedirAoGerenciador, controlador = abrirControlador, ia = () => null }: ToolOptions): Tools {
+export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = pedirAoGerenciador }: ToolOptions): Tools {
   const index = indexCatalog(catalog)
   let pc: PC | null = null
   const getPC = () => (pc = pc || detect())
-  let ctl: Controlador | null = null
-  const getCtl = () => (ctl = ctl || controlador())
   return {
-    ...ferramentasDoControlador(getCtl, ia),
     search_catalog({ query, kind, limit = 10 }) {
       const words = String(query || '').split(/\s+/).filter(Boolean)
       const list = catalog.itens
@@ -258,7 +246,7 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
         unknown,
         prerequisites: plan.prereqs.map((p) => ({ id: p.id, found: p.found })),
         items: plan.items.map((it) => ({ id: it.m.id, status: it.status, reason: it.reason || null, comesWith: it.why ? it.why.id : null, steps: it.steps.map(stepText) })),
-        howToInstall: `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent instalar ${list.join(' ')}`,
+        howToInstall: `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: specialist-gerenciador instalar ${list.join(' ')}`,
       }
     },
     async open_in_app({ ids }) {
@@ -271,7 +259,7 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
         unknown,
         message: sent
           ? 'The Specialist Agent manager is showing the plan. The user confirms there before anything is installed.'
-          : `The Specialist Agent manager is not installed on this computer. Ask the user to install it from https://specialistagent.com.br (one command), or to run: npx specialist-agent abrir ${list.join(' ')}`,
+          : `The Specialist Agent manager is not installed on this computer. Ask the user to install it from https://specialistagent.com.br (one command), or to run: specialist-gerenciador abrir ${list.join(' ')}`,
       }
     },
   }

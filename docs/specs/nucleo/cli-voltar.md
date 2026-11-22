@@ -4,7 +4,7 @@
 
 ## O que faz
 
-`specialist-agent voltar <id ou chave>` (apelido `rollback`) mostra para qual versão um item volta e abre o gerenciador na confirmação. O terminal não muda nada: a volta só roda depois do clique na janela.
+`specialist-gerenciador voltar <id ou chave>` (apelido `rollback`) mostra para qual versão um item volta e abre o gerenciador na confirmação. O terminal não muda nada: a volta só roda depois do clique na janela.
 Como cada tipo volta está em `docs/specs/gerenciador/voltar-ignorar-novidades.md`.
 
 ## Regras

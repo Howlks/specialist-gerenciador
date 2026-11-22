@@ -1,4 +1,4 @@
-// specialist-agent agente <iniciar|parar|status|configurar|remover>: o agente local que serve o gerenciador.
+// specialist-gerenciador agente <iniciar|parar|status|configurar|remover>: o agente local que serve o gerenciador.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
@@ -94,7 +94,7 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
     // Chamado pelo instalador depois de abrir o pacote em versoes/x.y.z.
     const versao = versaoDaPasta(DIST, cam)
     if (!versao) {
-      fail(`  Rode a partir da instalação (${tilde(cam.versoes)}/<versão>). Para instalar pelo npm: npx ${CLI} abrir`)
+      fail(`  Rode a partir da instalação (${tilde(cam.versoes)}/<versão>). Para instalar, use o comando de instalação do site ou ${CLI} abrir`)
       return 1
     }
     marcarVersao(cam, versao)
@@ -135,7 +135,6 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
   }
   say(c.green(`  ✓ ${BRAND} removido deste computador.`))
   feito.forEach((f) => say(f.startsWith(PREFIXO_AVISO) ? c.yellow('    ! ' + f.slice(PREFIXO_AVISO.length)) : c.dim('    · ' + f)))
-  const tirou = feito.some((f) => f.includes(': tirei '))
-  say(c.dim(flags.tudo ? `  O que ele instalou (skills, plugins, conectores e programas) continua no lugar${tirou ? '; só o conector e a skill do roteador do próprio Specialist Agent saíram das suas IAs.' : '.'}` : '  O que ele instalou (skills, plugins, conectores e programas) continua no lugar, e o conector do Specialist Agent segue nas suas IAs (remover --tudo tira).'))
+  say(c.dim('  O que ele instalou (skills, plugins, conectores e programas) continua no lugar.'))
   return 0
 }

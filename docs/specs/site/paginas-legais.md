@@ -16,7 +16,7 @@ R6. Em termos e privacidade, os títulos numerados são renumerados na ordem em 
 R7. Privacidade e termos descrevem o agente local: lê `~/.claude`, `~/.claude.json` e `~/.claude/projects` só no computador, sem telemetria.
 R8. A seção da conta Google cita o escopo `drive.appdata` e como apagar os dados.
 R9. O direito de desistir em 7 dias só aparece quando há curso à venda.
-R10. Não há texto de patrocínio pago nem de Pro à venda.
+R10. Não há texto de patrocínio pago.
 R11. O rodapé das páginas diz que o projeto não é afiliado à Anthropic.
 R12. `/.well-known/security.txt` segue a RFC 9116: contato, validade de um ano a partir do build (às 00:00 UTC), idiomas `pt, en`, endereço canônico e política. Sem e-mail, o `Contact` é a URL de `/seguranca`. Sem e-mail e sem `marca.url`, o arquivo sai vazio.
 R13. O config bruto só é lido no servidor. Ao navegador chega só a `ConfigPublica`, sem responsável e sem chaves dos cursos.

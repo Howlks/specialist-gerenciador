@@ -43,8 +43,8 @@ R11. A explicação não substitui o aviso de uso avançado: `advancedUse` conti
 - **Guia no `get_item`:** `packages/cli/test/cli.test.ts` ("conector MCP") — item com `skilldir` e item com `claude mcp add`: `guia.efeitos`, `vemJunto` de um item com `deps`, `comoFunciona` em `en` e em `pt`, item sem `seg` com `leu: { analisado: false }`, item com `seg` e `conteudo` nulo com `leu.codigo` `nao-leu` e `naoConfere` (R1 a R4).
 - **Guia no `install_plan`:** `packages/cli/test/cli.test.ts` — `pack:jogos-roblox`: `guia.efeitos` de cada item bate com `steps` (mesma contagem, ordem e comando), item `skip` com `efeitos` vazio, `comoFunciona` só com os tipos do plano, `naoConfere` uma vez (R5, R6).
 - **Núcleo:** `packages/core/test/guia.test.ts` — com `plano`, `itemSteps` não é chamado e o resultado é igual ao de sem `plano`; sem `os`, sem `status` e `efeitos`; `textoDoTipo` com e sem `tiposInfo` e sem o inglês (R2, R7).
-- **Compacto e rede:** `packages/cli/test/controlador.test.ts` — com `compacto: true`, `guia.efeitos`, `guia.leu` (também `{ analisado: false }`) e `comoFunciona` ficam e `securityCheck` não; todos os itens do catálogo passam por `get_item` com `fetch` trocado por um que lança, sem erro e com a casa falsa igual (R3, R8, R9).
-- **Textos:** `packages/cli/test/controlador.test.ts` — as descrições de `get_item`, `install_plan` e `open_in_app` citam `guia` ou "explaining"; nem elas nem `naoConfere` têm "safe", "secure" ou "seguro"; `advancedUse` igual ao de antes (R10, R11).
+- **Compacto e rede:** `packages/cli/test/cli.test.ts` — com `compacto: true`, `guia.efeitos`, `guia.leu` (também `{ analisado: false }`) e `comoFunciona` ficam e `securityCheck` não; todos os itens do catálogo passam por `get_item` com `fetch` trocado por um que lança, sem erro (R3, R8, R9).
+- **Textos:** `packages/cli/test/cli.test.ts` — as descrições de `get_item`, `install_plan` e `open_in_app` citam `guia` ou "explaining"; nem elas nem `naoConfere` têm "safe", "secure" ou "seguro"; `advancedUse` igual ao de antes (R10, R11).
 
 ## Falhas conhecidas
 
@@ -52,7 +52,7 @@ R11. A explicação não substitui o aviso de uso avançado: `advancedUse` conti
 - Nenhuma descrição manda a IA explicar o item: `install_plan` só pede os avisos de uso avançado e `open_in_app`, o sim da pessoa. `packages/cli/src/mcp/tools.ts:100`, `:106`
 - `install_plan` não passa `has` nem `hasPrereq`: no Linux o guia de item com `brew` sai `manual`, e os pré-requisitos, `found: null`. `packages/cli/src/mcp/tools.ts:242`
 - Os `steps` do `install_plan` saem em português ("cria a pasta", "página para baixar") dentro de uma resposta em inglês. `packages/cli/src/install/print.ts:11-12`
-- `Catalog` não tem `tiposInfo` nem `en`, e `guia.ts` não existe. Esta spec entra depois de `planejado/guias-e-dicas.md` R1 a R8 e do `recomendar` de `planejado/conselheiro.md` R4. `packages/core/src/types.ts:111`
+- `Catalog` não tem `tiposInfo` nem `en`, e `guia.ts` não existe. Esta spec entra depois de `planejado/guias-e-dicas.md` R1 a R8. `packages/core/src/types.ts:111`
 - O nível efetivo (a revisão vence) já está em `packages/cli/src/mcp/tools.ts:62`; `leuDe` não cria outra cópia, usa a do núcleo que guias-e-dicas consolidar.
-- Fora desta spec: guia dos itens de `instalar` do `recomendar` (a IA chama `get_item` com o id), guia de `list_packs` e de `achar_skills` (item já guardado, sem instalação) e a explicação do perfil (`planejado/guias-e-dicas.md` R14 a R17).
-- Fora desta spec: a IA dizer "dois itens fazem a mesma coisa" e dicas por tarefa. Donas: `dicas-do-sistema` e `dicas-da-comunidade`.
+- Fora desta spec: guia de `list_packs`.
+- Fora desta spec: dicas da comunidade na conversa (`dicas-da-comunidade` R19 as proíbe).

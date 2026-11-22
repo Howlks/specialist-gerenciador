@@ -43,7 +43,7 @@ R17. Plugin do marketplace `skills-dir` vira `kind: 'skill'`. Dois plugins ligad
 
 ## Falhas conhecidas
 
-- Só enxerga o Claude Code. Cursor, Codex e outras IAs ficam fora (o controlador de contexto do núcleo já os lê).
+- Só enxerga o Claude Code. Cursor, Codex e outras IAs ficam fora.
 - Conectores de projeto (`.mcp.json`) e de plugin não aparecem como entrada própria.
 - `CLAUDE_CONFIG_DIR` é respeitado, mas `CODEX_HOME` e afins não se aplicam aqui.
 - suspeita: trocar a pasta base deixa a lista com as pastas da base antiga até o próximo escaneamento (`apps/gerenciador/src/agente/rpc.ts:199`).

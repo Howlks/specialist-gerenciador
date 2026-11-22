@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Liga o site (app.json e o comando de instalação) ao pacote do agente publicado numa Release do GitHub.
-// Uso: node scripts/ligar-agente.mjs v3.2.0 caminho/do/specialist-agent-3.2.0.tgz [dono/repositorio]
+// Uso: node scripts/ligar-agente.mjs v3.2.0 caminho/do/specialist-gerenciador-3.2.0.tgz [dono/repositorio]
 // A Action "Lançar versão" roda isto sozinha antes de criar a Release. O sha256 é o do arquivo que vai para a Release.
 //
 // Transição de dono: o repositório passou de HerbertJulio para Howlks em 07/11/2026. Os agentes 3.2.0 só aceitam
@@ -22,8 +22,8 @@ if (tag !== `v${versao}`) {
   console.error(`A tag precisa ser v${versao} (a versão do packages/cli/package.json), mas veio "${tag}".`);
   process.exit(1);
 }
-if (basename(pacote) !== `specialist-agent-${versao}.tgz`) {
-  console.error(`O pacote precisa ser specialist-agent-${versao}.tgz, mas veio "${pacote}".`);
+if (basename(pacote) !== `specialist-gerenciador-${versao}.tgz`) {
+  console.error(`O pacote precisa ser specialist-gerenciador-${versao}.tgz, mas veio "${pacote}".`);
   process.exit(1);
 }
 

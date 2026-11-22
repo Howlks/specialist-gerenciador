@@ -7,8 +7,3 @@ export function normalizarRepo(valor: unknown): string {
   const m = s.match(/^(?:https:\/\/github\.com\/)?([\w.-]+\/[\w.-]+)$/)
   return m ? m[1] : REPO_PADRAO
 }
-
-export function urlEnviarPack(repo: string, codigo: string, nomes: readonly string[]): string {
-  const q = new URLSearchParams({ template: 'pack.yml', title: 'Pack: ', codigo, itens: nomes.join(', ') })
-  return `https://github.com/${normalizarRepo(repo)}/issues/new?${q}`
-}

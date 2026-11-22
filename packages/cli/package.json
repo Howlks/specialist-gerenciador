@@ -1,15 +1,14 @@
 {
-  "name": "specialist-agent",
+  "name": "specialist-gerenciador",
   "version": "3.2.0",
   "description": "Gerenciador de pacotes de IA para o Claude Code: instala o agente local e abre o gerenciador no navegador, ou instala pelo terminal mods, skills, plugins, conectores MCP e programas de IA, com checagem do PC.",
   "type": "module",
   "bin": {
-    "specialist-agent": "dist/specialist-agent.mjs"
+    "specialist-gerenciador": "dist/specialist-agent.mjs"
   },
   "files": [
     "dist",
-    "README.md",
-    "LICENSE"
+    "README.md"
   ],
   "scripts": {
     "build": "node scripts/empacotar.mjs",
@@ -21,7 +20,8 @@
     "node": ">=20"
   },
   "author": "Herbert Vicente Cotta Julio <hello@howlks.com> (https://howlks.com)",
-  "license": "MIT AND CC-BY-4.0 AND OFL-1.1",
+  "private": true,
+  "license": "UNLICENSED",
   "homepage": "https://specialistagent.com.br",
   "repository": {
     "type": "git",
@@ -40,10 +40,6 @@
     "local-agent",
     "pwa"
   ],
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
-  },
   "devDependencies": {
     "@specialist-agent/core": "*",
     "@specialist-agent/gerenciador": "*",

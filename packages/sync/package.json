@@ -3,7 +3,7 @@
   "version": "3.0.0",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "author": "Herbert Vicente Cotta Julio <hello@howlks.com> (https://howlks.com)",
   "description": "Login com Google e o perfil do Specialist Agent guardado na pasta oculta do app no Google Drive do próprio usuário.",
   "exports": {

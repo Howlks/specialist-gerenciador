@@ -1,4 +1,4 @@
-// specialist-agent voltar <id ou chave>: volta um item para a versão guardada antes da última atualização.
+// specialist-gerenciador voltar <id ou chave>: volta um item para a versão guardada antes da última atualização.
 // O terminal mostra para qual versão vai, de quando e o código do plano, e abre o gerenciador na confirmação:
 // como toda mudança, ela só roda depois do clique da pessoa na janela.
 import type { BootData, Entry, PreviousInfo } from '@specialist-agent/gerenciador/shared/types'

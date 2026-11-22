@@ -9,7 +9,7 @@ A pessoa cola o endereço de um repositório do GitHub no formulário "Sugerir u
 ## Regras
 
 **Endereço**
-R1. A Action lê só o texto sob o título `### Repositório` do corpo da issue, até o próximo `###` (o rótulo do campo em `.github/ISSUE_TEMPLATE/sugerir-projeto.yml:9`). Issue sem esse título, como "Candidatos da semana" (`curadoria-e-descoberta.md` R14), não recebe comentário. Muda `curadoria-e-descoberta.md` R19.
+R1. A Action lê só o texto sob o título `### Repositório` do corpo da issue, até o próximo `###` (a pessoa escreve esse título à mão: o formulário foi removido). Issue sem esse título, como "Candidatos da semana" (`curadoria-e-descoberta.md` R14), não recebe comentário. Muda `curadoria-e-descoberta.md` R19.
 R2. Endereço aceito: `https://github.com/<dono>/<repo>`, com `.git` e `/` no fim opcionais. `dono` casa `^[A-Za-z0-9-]{1,39}$`; `repo` casa `^[\w.-]{1,100}$` e não é `.` nem `..`. Outro host (também `github.com.outro.example`), `http`, usuário ou porta, `www`, caminho depois do repositório (`/tree/main/x`), `?`, `#` e espaço são recusados. O comentário diz o formato aceito e não repete o que veio na issue.
 R3. Repositório que já está em `data/catalogo.json` (`repo` sem diferença de maiúsculas, como `scripts/descobrir.mjs:14`) ou em `data/ignorados.json` não é clonado. O comentário diz o `id` do item, ou "já avaliado e fora do catálogo".
 
@@ -47,9 +47,8 @@ R19. Nenhum modelo de IA escreve o comentário, e a Action não usa chave de pro
 - `scripts/seguranca.mjs:95` — `varrerRepo` já sai exportado, com `base` e o commit do clone, e `principal()` só roda quando o arquivo é o chamado (`planejado/seguranca-fase-2.md`, que entra antes); esta spec só o faz devolver também os caminhos e o `.claude-plugin/marketplace.json` (R4, R9). `consultarPacote`, `varrerLidos` e `enderecoGithub` vêm de `scripts/seguranca-leitura.mjs`, de `planejado/analisar-item-de-fora.md`
 - `scripts/seguranca-regras.mjs:154` — `IGNORAR` exportado (R6)
 - `.github/workflows/propor-projeto.yml` (novo) — a Action (R13, R15, R16)
-- `.github/ISSUE_TEMPLATE/sugerir-projeto.yml:9` — o rótulo "Repositório" é a chave da R1; a descrição passa a dizer o formato da R2 e que a Action comenta
 - `package.json:21` — script `propor` e o teste novo na lista do `npm test`
-- `docs/CURADORIA.md:13` e `CONTRIBUTING.md:13` — dizem que a sugestão recebe a leitura
+- `docs/CURADORIA.md:13` — diz que a sugestão recebe a leitura
 - Specs que mudam junto: `docs/specs/operacao/curadoria-e-descoberta.md` R19 e a falha "O candidato chega sem nenhuma checagem" (passa a valer só para a lista semanal); `docs/specs/operacao/seguranca-do-catalogo.md` em Arquivos (`varrerRepo` exportado). Não mudam `vitrine-da-comunidade.md`, `site/comunidade.md` e `nucleo/catalogo-formato.md`.
 
 ## Testes
@@ -62,10 +61,10 @@ R19. Nenhum modelo de IA escreve o comentário, e a Action não usa chave de pro
 
 ## Falhas conhecidas
 
-- Nada reage à sugestão: o formulário só põe o rótulo `curadoria` (`.github/ISSUE_TEMPLATE/sugerir-projeto.yml:4`) e o campo aceita qualquer texto (`:12-13`). A lista semanal também chega sem checagem (`.github/workflows/descobrir-projetos.yml:38-39`).
+- Nada reage à sugestão: a issue só leva o rótulo `curadoria` e o texto é livre. A lista semanal também chega sem checagem (`.github/workflows/descobrir-projetos.yml:38-39`).
 - `varrerRepo` não é exportado, usa `https://github.com` fixo (`scripts/seguranca.mjs:98`) e `principal()` roda ao importar (`:214`): nenhum teste o chama. É a falha que `planejado/seguranca-fase-2.md` lista e fecha: esta spec parte dela.
 - `INSTRUCOES` e `IGNORAR` são privados (`scripts/seguranca-regras.mjs:152-154`), e `interessa` não lê o `.claude-plugin/marketplace.json` (`:180-183`). Pôr o arquivo em `CONFIG` mudaria o que a rodada diária varre e pediria subir `VERSAO_REGRAS` (`:34`): a leitura dele fica à parte.
-- A detecção de componente só existe para pasta instalada (`apps/gerenciador/src/agente/claude.ts:145`, `packages/core/src/node/controlador/claude.ts:63`). Nada lista o conteúdo de um repositório remoto.
+- A detecção de componente só existe para pasta instalada (`apps/gerenciador/src/agente/claude.ts:145`). Nada lista o conteúdo de um repositório remoto.
 - `scripts/atualizar.mjs:131-175` roda tudo no topo: a consulta (`:48-54`) e a contagem de contribuidores (`:107`) não se importam, e `scripts/propor.mjs` precisa da sua cópia.
 - Não são lidos nem detectados: `SKILL.md` acima de 300 KB, skill sem `SKILL.md`, comando ou agente fora de `commands/` e `agents/`, conector que é só um pacote `npx` sem `.mcp.json`, e a `source` remota de um marketplace.
 - O repositório é privado, e a issue de quem não tem acesso não existe: a feature só vale depois de abrir (mesma limitação de `operacao/vitrine-da-comunidade.md`).

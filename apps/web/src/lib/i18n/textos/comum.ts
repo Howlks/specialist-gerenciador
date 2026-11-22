@@ -24,7 +24,7 @@ export const comum = {
   "lvl.facil": ["Fácil", "Easy"],
   "lvl.medio": ["Médio", "Medium"],
   "lvl.avancado": ["Avançado", "Advanced"],
-  "notice.txt": ["<b>Gratuito e de código aberto.</b> Os projetos pertencem aos seus autores e são baixados direto do GitHub. Você instala por sua conta e risco.", "<b>Free and open source.</b> Projects belong to their authors and are downloaded straight from GitHub. You install them at your own risk."],
+  "notice.txt": ["<b>Gratuito.</b> Os projetos pertencem aos seus autores e são baixados direto do GitHub. Você instala por sua conta e risco.", "<b>Free.</b> Projects belong to their authors and are downloaded straight from GitHub. You install them at your own risk."],
   "notice.how": ["Como nos mantemos", "How we keep going"],
   "notice.termo": ["Ler o termo", "Read the disclaimer"],
   "notice.ok": ["Entendi", "Got it"],

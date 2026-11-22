@@ -33,7 +33,7 @@ export function telaSemAgente(root: HTMLElement, codigo: CodigoErro) {
   dica.className = 'sem-agente-dica'
   dica.textContent = t.terminal + ' '
   const cmd = document.createElement('code')
-  cmd.textContent = 'specialist-agent abrir'
+  cmd.textContent = 'specialist-gerenciador abrir'
   dica.appendChild(cmd)
   const b = document.createElement('button')
   b.type = 'button'

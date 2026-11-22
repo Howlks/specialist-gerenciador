@@ -4,7 +4,7 @@
 
 ## O que faz
 
-`specialist-agent instalar <alvos>` mostra o plano com todos os comandos, pede confirmação e executa passo a passo no terminal. É o único caminho que instala sem o gerenciador.
+`specialist-gerenciador instalar <alvos>` mostra o plano com todos os comandos, pede confirmação e executa passo a passo no terminal. É o único caminho que instala sem o gerenciador.
 
 ## Regras
 

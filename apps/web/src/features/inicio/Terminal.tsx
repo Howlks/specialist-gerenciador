@@ -33,7 +33,7 @@ export function Terminal() {
             <Botao href="/como-funciona">{T.t('nav.como')}</Botao>
           </div>
         </div>
-        <pre className={s.term}>{COMANDOS[T.lang].map((c) => `npx specialist-agent ${c}`).join('\n')}</pre>
+        <pre className={s.term}>{COMANDOS[T.lang].map((c) => `specialist-gerenciador ${c}`).join('\n')}</pre>
       </div>
     </Secao>
   )
