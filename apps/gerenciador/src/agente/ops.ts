@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
 import { buildPlan, itemSteps } from '@specialist-agent/core/plan'
+import { ErroOrigemFicou } from '@specialist-agent/core/node/controlador/arquivos'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Entry, Lang, PC, Plan } from '../shared/types.ts'
@@ -121,7 +122,21 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     const label = on ? T.enable(e.name) : T.disable(e.name)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     if (e.source === 'plugin') return [header, fn(label, (log) => claude.setPlugin(e.id, on, log))]
-    if (e.source === 'skill') return [header, fn(label, async () => claude.setSkill(e.id, on))]
+    if (e.source === 'skill') {
+      return [
+        header,
+        fn(label, async (log) => {
+          try {
+            return claude.setSkill(e.id, on)
+          } catch (err) {
+            // A pasta foi inteira para o outro lado, mas a de origem ficou (em uso): o passo falha e diz o que apagar.
+            if (!(err instanceof ErroOrigemFicou)) throw err
+            log('! ' + T.skillLeftBehind(err.origem, err.destino, err.causa))
+            return { ok: false }
+          }
+        }),
+      ]
+    }
     if (e.source === 'mcp') return [header, fn(label, (log) => claude.setMcp(e.id, on, log))]
     return []
   }

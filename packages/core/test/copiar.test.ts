@@ -1,5 +1,5 @@
 // A cópia de pasta do núcleo, que não usa o fs.cpSync do Node.
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -80,6 +80,20 @@ describe('copiarPasta', () => {
     // Do outro lado do atalho está a pasta copiada, não a de origem.
     writeFileSync(join(base, 'para', 'alvo', 'so-na-copia.txt'), 'y')
     expect(existsSync(join(copia, 'so-na-copia.txt'))).toBe(true)
+  })
+
+  it('com fsync, arquivo somente leitura é copiado e continua somente leitura', () => {
+    const base = tmp()
+    const de = join(base, 'de')
+    mkdirSync(join(de, 'sub'), { recursive: true })
+    writeFileSync(join(de, 'sub', 'travado.txt'), 'x')
+    chmodSync(join(de, 'sub', 'travado.txt'), 0o444)
+    // No Windows o fsync pede um descritor de escrita: sem tirar o somente leitura antes, dá EPERM.
+    copiarPasta(de, join(base, 'para'), { fsync: true })
+    const copia = join(base, 'para', 'sub', 'travado.txt')
+    expect(readFileSync(copia, 'utf8')).toBe('x')
+    expect(statSync(copia).mode & 0o200).toBe(0)
+    for (const f of [copia, join(de, 'sub', 'travado.txt')]) chmodSync(f, 0o644)
   })
 
   it('origem que não existe dá erro e não cria o destino', () => {

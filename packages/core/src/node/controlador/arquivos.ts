@@ -1,7 +1,7 @@
 // Arquivos do controlador: JSON e texto gravados de forma atômica, mover sem apagar e listar pastas.
 import { chmodSync, closeSync, copyFileSync, fsyncSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
-import { copiarPasta } from './copiar.ts'
+import { copiarPasta, fsyncPasta } from './copiar.ts'
 
 export function lerTexto(arquivo: string): string | null {
   try {
@@ -204,10 +204,29 @@ export function caminhoLivre(p: string): string {
   for (let n = 2; ; n++) if (!existe(`${base}-${n}${ext}`)) return `${base}-${n}${ext}`
 }
 
-/** As operações de disco de `mover`. Os testes trocam para simular outro disco e uma cópia que falha. */
+/** As operações de disco de `mover`. Os testes trocam para simular outro disco, uma cópia que falha e uma origem presa. */
 export interface OpsMover {
   renomear?: (de: string, para: string) => void
   copiar?: (de: string, para: string) => void
+  /** Apaga a origem, depois que o destino está completo. */
+  apagarOrigem?: (de: string) => void
+}
+
+/**
+ * O movimento para outro disco aconteceu (o destino está completo), mas a origem não saiu inteira: outro programa usa a
+ * pasta (um terminal aberto nela, por exemplo). Sobrou o que não deu para apagar em `origem`, para apagar à mão.
+ */
+export class ErroOrigemFicou extends ErroArquivo {
+  readonly origem: string
+  readonly destino: string
+  readonly causa: string
+  constructor(origem: string, destino: string, causa: string) {
+    super(`Movi ${origem} para ${destino}, mas ${origem} não saiu inteira (${causa}); outro programa pode estar usando a pasta. O item inteiro está em ${destino}: feche o que usa a pasta e apague ${origem} à mão.`)
+    this.name = 'ErroOrigemFicou'
+    this.origem = origem
+    this.destino = destino
+    this.causa = causa
+  }
 }
 
 const processoVivo = (pid: number): boolean => {
@@ -252,7 +271,9 @@ function limparCopiasParciais(para: string): void {
  * do destino, troca o nome para o destino e só então tira a origem: o destino nunca aparece pela metade. O nome da
  * cópia parcial é de cada processo (dois processos no mesmo destino não mexem na cópia um do outro) e começa com
  * ponto (as listagens de pastas não a mostram). Se a cópia falha, a parte copiada sai e a origem fica inteira; a
- * sobra de um processo que caiu no meio sai na tentativa seguinte para o mesmo destino.
+ * sobra de um processo que caiu no meio sai na tentativa seguinte para o mesmo destino. A cópia vai para o disco
+ * (`fsync`) antes de a origem sair: numa queda de energia, o item não fica vazio nos dois discos. Se a origem não sai
+ * (pasta em uso), o movimento valeu e o erro é ErroOrigemFicou.
  */
 export function mover(de: string, para: string, ops: OpsMover = {}): void {
   if (existe(para)) throw new Error(`já existe: ${para}`)
@@ -268,7 +289,7 @@ export function mover(de: string, para: string, ops: OpsMover = {}): void {
   const parcial = join(dirname(para), `.${basename(para)}.${process.pid}.${++copiasParciais}.sa-movendo`)
   try {
     if (ops.copiar) ops.copiar(de, parcial)
-    else copiarPasta(de, parcial)
+    else copiarPasta(de, parcial, { fsync: true })
     // Outro processo pode ter terminado o mesmo mover enquanto este copiava: o destino dele não é trocado.
     if (existe(para)) throw new Error(`já existe: ${para}`)
     renomear(parcial, para)
@@ -276,7 +297,14 @@ export function mover(de: string, para: string, ops: OpsMover = {}): void {
     rmSync(parcial, { recursive: true, force: true })
     throw e
   }
-  rmSync(de, { recursive: true, force: true })
+  try {
+    // A troca de nome também vai para o disco antes de a origem sair (no Windows, só os arquivos vão).
+    fsyncPasta(dirname(para))
+    if (ops.apagarOrigem) ops.apagarOrigem(de)
+    else rmSync(de, { recursive: true, force: true })
+  } catch (e) {
+    throw new ErroOrigemFicou(de, para, (e as NodeJS.ErrnoException).code || (e as Error).message)
+  }
 }
 
 export const nomeSeguro = (s: string) => basename(s).replace(/[^\w.@-]+/g, '_').slice(0, 120) || 'item'

@@ -148,7 +148,8 @@ export function realPath(p: string) {
 }
 
 // Move uma pasta, pelo `mover` do núcleo. Em outro disco, copia ao lado do destino, troca de nome e só então apaga
-// a origem; cópia que falha no meio não deixa nada no destino.
+// a origem; cópia que falha no meio não deixa nada no destino. Origem que não sai (pasta em uso) dá ErroOrigemFicou,
+// com a pasta já inteira no destino.
 export function moveDir(from: string, to: string, ops?: OpsMover) {
   if (existsSync(to)) throw new Error('destino já existe: ' + to)
   mover(from, to, ops)

@@ -7,7 +7,7 @@ import { descricaoSemSegredo } from '../../controlador/descricao-mcp.ts'
 import { NOME_ROTEADOR } from '../../controlador/roteador.ts'
 import { acrescentarTabela, definirChave, lerToml, removerTabela, tabelaPorCaminho } from '../../controlador/toml.ts'
 import type { Alavanca, Criado, EstadoPerfil, Guardado, IA, ItemContexto, Manifesto } from '../../controlador/tipos.ts'
-import { type CopiasDaOperacao, ErroArquivo, caminhoLivre, conferirNaoMudou, existe, gravarConfig, gravarJson, gravarTexto, lerConfigJson, lerJson, lerTexto, lerTextoEstrito, mover, nomeSeguro } from './arquivos.ts'
+import { type CopiasDaOperacao, ErroArquivo, ErroOrigemFicou, caminhoLivre, conferirNaoMudou, existe, gravarConfig, gravarJson, gravarTexto, lerConfigJson, lerJson, lerTexto, lerTextoEstrito, mover, nomeSeguro } from './arquivos.ts'
 
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -112,7 +112,8 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
 
   /**
    * Tira o item do contexto. Primeiro anota no manifesto, depois mexe: se parar no meio, o item fica nos dois
-   * lugares (a volta avisa que já existe) e nunca some. Se a mudança falhar, a anotação sai.
+   * lugares (a volta avisa que já existe) e nunca some. Se a mudança falhar, a anotação sai, menos quando o item já
+   * está inteiro na biblioteca e só a origem não saiu (ErroOrigemFicou).
    */
   function guardar(item: ItemContexto): Guardado {
     const a = item.alavanca
@@ -191,6 +192,9 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
     try {
       fazer()
     } catch (e) {
+      // O item está inteiro na biblioteca e só sobrou parte da origem: a anotação fica, senão a cópia ficaria sem
+      // registro. O erro sobe e diz o que apagar à mão.
+      if (e instanceof ErroOrigemFicou) throw e
       mudar((m) => {
         m.guardados = m.guardados.filter((x) => x !== g && !(x.id === g.id && x.em === g.em && x.para === g.para))
         if (ordensAntes) m.ordens = ordensAntes
@@ -205,11 +209,18 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
   function devolver(g: Guardado): void {
     const a = g.alavanca
     lerEstrito()
+    // O item voltou inteiro, mas parte da cópia da biblioteca não saiu: a anotação sai assim mesmo e o erro sobe no fim.
+    let sobra: ErroOrigemFicou | null = null
     switch (a.modo) {
       case 'arquivo':
         if (existe(a.caminho)) throw new ErroBiblioteca(`já existe outro em ${a.caminho}; o guardado continua em ${g.para}`)
         if (!g.para || !existe(g.para)) throw new ErroBiblioteca(`sumiu da biblioteca: ${g.para}`)
-        mover(g.para, a.caminho)
+        try {
+          mover(g.para, a.caminho)
+        } catch (e) {
+          if (!(e instanceof ErroOrigemFicou)) throw e
+          sobra = e
+        }
         break
       case 'json': {
         const dados = lerConfig(a.arquivo)
@@ -249,6 +260,7 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
         if (!Object.keys(m.ordens).length) delete m.ordens
       }
     })
+    if (sobra) throw sobra
   }
 
   /** Cria o roteador ou o registro do conector, se ainda não existe. Devolve false quando já existia. */

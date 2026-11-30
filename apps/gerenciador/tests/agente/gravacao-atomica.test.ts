@@ -8,6 +8,8 @@ import { atualizarCarregador, confirmarVersao, criarAtualizacao } from '../../sr
 import { garantirToken, gravarEstado, lerEstado, limparProcesso } from '../../src/agente/estado'
 import { ErroConfig, TENTATIVAS_DE_EDITAR, editConfig, emOperacao, listDirs, moveDir, writeJson } from '../../src/agente/files'
 import { criarLog } from '../../src/agente/log'
+import { createOps } from '../../src/agente/ops'
+import { ErroOrigemFicou } from '@specialist-agent/core/node/controlador/arquivos'
 import { sha256 } from '../../src/agente/pacote'
 import { criarRpc } from '../../src/agente/rpc'
 import { criarJanelas } from '../../src/agente/servidor'
@@ -292,6 +294,42 @@ describe('moveDir para outro disco (desligar e ligar uma skill)', () => {
     expect(noDisco).toHaveLength(1)
     expect(durante).toEqual([])
     expect(listDirs(dirname(para))).toEqual(['roblox'])
+  })
+
+  test('origem em uso depois da cópia: ErroOrigemFicou com a skill inteira no destino, e o passo diz o que apagar', async () => {
+    const raiz = tmp()
+    const de = join(raiz, 'skills', 'roblox')
+    const para = join(raiz, 'disabled', 'skills', 'roblox')
+    mkdirSync(join(de, 'sub'), { recursive: true })
+    writeFileSync(join(de, 'SKILL.md'), 'inteira')
+    writeFileSync(join(de, 'sub', 'a.md'), 'regra')
+    // Como o rmSync do Windows com um terminal aberto em sub: apaga parte e para com EPERM.
+    const origemPresa = (p: string) => {
+      rmSync(join(p, 'SKILL.md'))
+      throw erro('EPERM')
+    }
+    let e: unknown
+    try {
+      moveDir(de, para, { renomear: outroDisco, apagarOrigem: origemPresa })
+    } catch (x) {
+      e = x
+    }
+    expect(e).toBeInstanceOf(ErroOrigemFicou)
+    expect(readFileSync(join(para, 'SKILL.md'), 'utf8')).toBe('inteira')
+    expect(readFileSync(join(para, 'sub', 'a.md'), 'utf8')).toBe('regra')
+
+    const setSkill = () => {
+      throw e
+    }
+    const ops = createOps({ ctx: {} as never, claude: { setSkill } as never, exec: { has: () => false } as never, trash: async () => true, registry: {} as never })
+    for (const [lang, texto] of [['pt', `apague ${de} à mão`], ['en', `delete ${de} by hand`]] as const) {
+      const linhas: string[] = []
+      const passo = ops.toggleSteps({ source: 'skill', id: 'roblox', key: 'skill:roblox', name: 'roblox' } as Entry, false, { lang })[1]!
+      expect(await passo.run!((l) => void linhas.push(l), {} as never)).toEqual({ ok: false })
+      expect(linhas).toHaveLength(1)
+      expect(linhas[0]).toContain(texto)
+      expect(linhas[0]).toContain(para)
+    }
   })
 })
 describe('editConfig: o Claude Code grava no arquivo entre a leitura e a gravação', () => {

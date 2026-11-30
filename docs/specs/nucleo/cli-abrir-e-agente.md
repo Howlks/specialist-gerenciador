@@ -41,7 +41,7 @@ R25. O `configurar` avisa quando o Node dos atalhos está na pasta de um gerenci
 - `packages/cli/src/agente/caminhos.ts:29` — pastas e carregador
 - `packages/cli/src/agente/processo.ts` — `saude`, `agenteDoEstado`, `agenteSemEstado`, `esperarAgente`, `desligar`
 - `apps/gerenciador/src/agente/estado.ts` — `pegarTrava`, `soltarTrava`, `donoDaTrava`
-- `packages/core/src/node/controlador/copiar.ts:38` — `copiarPasta`, a cópia sem `fs.cpSync`; `packages/cli/src/agente/instalacao.ts:79` — `copiarPacote` (R3)
+- `packages/core/src/node/controlador/copiar.ts:87` — `copiarPasta`, a cópia sem `fs.cpSync`; `packages/cli/src/agente/instalacao.ts:79` — `copiarPacote` (R3)
 - `packages/cli/src/agente/instalacao.ts:240` — `configurar`; `:324` — `nodeDeGerenciador`; `:483` — `linhaRepetirRemocao` (a linha de repetir o remover, R24); `:495` — `provarPastaLivre` (a prova da pasta, R24); `:535` — `remover`
 - `packages/cli/src/agente/sistemas.ts` — scripts por sistema; `:43` — `comandoWindows`; `:73` e `:91` — PATH do usuário; `:136` e `:169` — atalhos do Windows e a pasta ausente; `:185` — `cabecalhoWindows`, o começo dos dois scripts; `:194` — `scriptConfigurarWindows`; `:240` — `scriptRemoverWindows`
 - `apps/gerenciador/src/agente/sistema.ts:89` — `psTexto`, o texto entre aspas simples dos scripts

@@ -1,17 +1,17 @@
 // Gravação de arquivos do controlador: temporário e troca de nome, sem sobra no disco. Tudo em pasta temporária.
 import { spawnSync } from 'node:child_process'
-import { chmodSync, cpSync, existsSync, fsyncSync, linkSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, existsSync, fsyncSync, linkSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ErroMudouNoMeio, gravarConfig, gravarJson, gravarTexto, listarPastas, mover } from '../src/node/controlador/arquivos.ts'
+import { ErroMudouNoMeio, ErroOrigemFicou, gravarConfig, gravarJson, gravarTexto, listarPastas, mover } from '../src/node/controlador/arquivos.ts'
 import { criarControlador } from '../src/node/controlador/controlador.ts'
 import { montarCasa } from './casa-falsa.ts'
 
 // O node:fs de verdade, com espiões em algumas chamadas: os testes veem a ordem delas e tiram uma do caminho.
 vi.mock('node:fs', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:fs')>()
-  return { ...real, chmodSync: vi.fn(real.chmodSync), fsyncSync: vi.fn(real.fsyncSync), openSync: vi.fn(real.openSync), readFileSync: vi.fn(real.readFileSync), renameSync: vi.fn(real.renameSync) }
+  return { ...real, chmodSync: vi.fn(real.chmodSync), fsyncSync: vi.fn(real.fsyncSync), openSync: vi.fn(real.openSync), readFileSync: vi.fn(real.readFileSync), renameSync: vi.fn(real.renameSync), rmSync: vi.fn(real.rmSync) }
 })
 const fsReal = await vi.importActual<typeof import('node:fs')>('node:fs')
 
@@ -231,6 +231,104 @@ describe('mover para outro disco', () => {
     mkdirSync(para, { recursive: true })
     expect(() => mover(de, para, { renomear: outroDisco })).toThrow(/já existe/)
     expect(readFileSync(join(de, 'SKILL.md'), 'utf8')).toBe('inteira')
+  })
+
+  it('origem que não sai depois do destino completo: ErroOrigemFicou, com o destino inteiro e a sobra citada', () => {
+    const { de, para } = montar()
+    let e: unknown
+    try {
+      mover(de, para, { renomear: outroDisco, apagarOrigem: origemPresa })
+    } catch (x) {
+      e = x
+    }
+    expect(e).toBeInstanceOf(ErroOrigemFicou)
+    expect(e).toMatchObject({ origem: de, destino: para, causa: 'EPERM' })
+    expect((e as Error).message).toContain(`apague ${de} à mão`)
+    expect(readFileSync(join(para, 'SKILL.md'), 'utf8')).toBe('inteira')
+    expect(readFileSync(join(para, 'rules', 'a.md'), 'utf8')).toBe('regra')
+    expect(readdirSync(dirname(para))).toEqual(['minha-skill'])
+  })
+
+  it('a cópia vai para o disco (fsync) antes de a origem sair', () => {
+    const { de, para } = montar()
+    for (const espiao of [openSync, fsyncSync]) vi.mocked(espiao).mockClear()
+    let fsyncsAntes = -1
+    const apagarOrigem = (p: string) => {
+      fsyncsAntes = vi.mocked(fsyncSync).mock.calls.length
+      fsReal.rmSync(p, { recursive: true, force: true })
+    }
+    mover(de, para, { renomear: outroDisco, apagarOrigem })
+    const abertos = vi.mocked(openSync).mock.calls.map((c) => String(c[0]))
+    const naCopia = (fim: string) => abertos.some((p) => /\.minha-skill\.\d+\.\d+\.sa-movendo/.test(p) && p.endsWith(fim))
+    expect(naCopia('SKILL.md')).toBe(true)
+    expect(naCopia(join('rules', 'a.md'))).toBe(true)
+    // No Mac e no Linux, as pastas também: as da cópia e a do destino, depois da troca de nome.
+    if (process.platform !== 'win32') expect(abertos).toContain(dirname(para))
+    // Um fsync por caminho aberto, todos antes de a origem sair.
+    expect(fsyncsAntes).toBe(abertos.length)
+    expect(vi.mocked(fsyncSync).mock.calls).toHaveLength(abertos.length)
+    expect(readFileSync(join(para, 'rules', 'a.md'), 'utf8')).toBe('regra')
+    expect(existsSync(de)).toBe(false)
+  })
+})
+
+/** Apaga parte da origem e para, como o rmSync do Windows com um terminal aberto numa subpasta dela (EPERM). */
+function origemPresa(de: string): never {
+  fsReal.rmSync(join(de, 'SKILL.md'))
+  throw Object.assign(new Error('EPERM'), { code: 'EPERM' })
+}
+
+describe('guardar e devolver em outro disco, com a origem em uso', () => {
+  const EXDEV = () => Object.assign(new Error('EXDEV'), { code: 'EXDEV' })
+  afterEach(() => {
+    vi.mocked(renameSync).mockImplementation(fsReal.renameSync)
+    vi.mocked(rmSync).mockImplementation(fsReal.rmSync)
+  })
+  /** A troca de nome que sai de `origem` falha como entre dois discos; o rmSync de `origem` para no meio. */
+  function presa(origem: string) {
+    vi.mocked(renameSync).mockImplementation((de, para) => {
+      if (String(de) === origem) throw EXDEV()
+      fsReal.renameSync(de, para)
+    })
+    vi.mocked(rmSync).mockImplementation((p, o) => {
+      if (String(p) === origem) origemPresa(origem)
+      fsReal.rmSync(p, o)
+    })
+  }
+  function montar() {
+    const casa = montarCasa()
+    const ctl = criarControlador({ home: casa.home, projeto: casa.projeto, env: {}, os: 'linux', catalog: null, agora: () => new Date('2026-11-09T12:00:00Z') })
+    const item = ctl.universo('claude').find((i) => i.id === 'claude:skill:remotion-video')!
+    return { casa, bib: ctl.biblioteca, item, origem: join(casa.home, '.claude', 'skills', 'remotion-video') }
+  }
+
+  it('guardar: a anotação fica (a skill está inteira na biblioteca) e o erro cita a sobra', () => {
+    const t = montar()
+    presa(t.origem)
+    expect(() => t.bib.guardar(t.item)).toThrow(ErroOrigemFicou)
+    const [g, ...outros] = t.bib.ler().guardados
+    expect(outros).toEqual([])
+    expect(g!.id).toBe('claude:skill:remotion-video')
+    expect(readFileSync(join(g!.para!, 'rules', 'timing.md'), 'utf8')).toBe('Use frames, not seconds.')
+    expect(existsSync(join(g!.para!, 'SKILL.md'))).toBe(true)
+    expect(readdirSync(dirname(g!.para!))).toEqual(['remotion-video'])
+  })
+
+  it('devolver: a skill volta inteira, a anotação sai e o erro cita a sobra na biblioteca', () => {
+    const t = montar()
+    const g = t.bib.guardar(t.item)
+    presa(g.para!)
+    let e: unknown
+    try {
+      t.bib.devolver(g)
+    } catch (x) {
+      e = x
+    }
+    expect(e).toBeInstanceOf(ErroOrigemFicou)
+    expect(e).toMatchObject({ origem: g.para, destino: t.origem })
+    expect(t.bib.ler().guardados).toEqual([])
+    expect(readFileSync(join(t.origem, 'rules', 'timing.md'), 'utf8')).toBe('Use frames, not seconds.')
+    expect(existsSync(join(t.origem, 'SKILL.md'))).toBe(true)
   })
 })
 describe('arquivo de outra ferramenta que mudou entre a leitura e a gravação', () => {
