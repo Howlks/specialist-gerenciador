@@ -32,7 +32,7 @@ R18. Com `--compacto`, as ferramentas têm descrição curta, o esquema vem sem 
 - `packages/core/src/controlador/roteador.ts:4` — nome, descrição, corpo do roteador e argumentos do conector
 - `packages/core/src/node/controlador/claude.ts:174`, `codex.ts:70`, `cursor.ts:62` — onde cada IA põe o roteador e o conector; `adaptador.ts:55` — o comando do conector por sistema
 - `packages/core/src/node/controlador/controlador.ts:222` — `garantirRoteador`; `:266` — cria ou remove
-- `packages/core/src/node/controlador/biblioteca.ts:302` — `atualizarConector`, que troca `npx` por `cmd /c npx`; `:338` — `removerCriados`
+- `packages/core/src/node/controlador/biblioteca.ts:303` — `atualizarConector`, que troca `npx` por `cmd /c npx`; `:339` — `removerCriados`
 - `packages/core/src/controlador/ranking.ts:119` — `buscar` (BM25)
 - `packages/core/src/controlador/perfis.ts:151` — `sugerirPerfil`
 - `packages/core/src/node/controlador/controlador.ts:401` — `achar`; `:429` — `carregar`
@@ -47,7 +47,7 @@ R18. Com `--compacto`, as ferramentas têm descrição curta, o esquema vem sem 
 
 ## Falhas conhecidas
 
-- No Codex, a remoção compara só o `command` da tabela (`packages/core/src/node/controlador/biblioteca.ts:372`). Se a pessoa mudou `args` ou `env`, a tabela sai mesmo assim, contra R4. Nenhum teste cobre conteúdo alterado.
+- No Codex, a remoção compara só o `command` da tabela (`packages/core/src/node/controlador/biblioteca.ts:373`). Se a pessoa mudou `args` ou `env`, a tabela sai mesmo assim, contra R4. Nenhum teste cobre conteúdo alterado.
 - Conector ou plugin desligado fora da biblioteca aparece em `achar_skills`, mas `carregar_skill` devolve `comoLigar: null` (`packages/core/src/node/controlador/controlador.ts:442`), que o modo compacto ainda apaga. A IA fica sem saber como ligar. `ligado` e `partes` não têm teste.
 - Para item na biblioteca, `comoLigar` ainda oferece `ativar_perfil` como jeito de ligar (`packages/core/src/node/controlador/controlador.ts:442`), mas a ferramenta só simula (R14).
 - `sugerirPerfil` não tem pontuação mínima: qualquer palavra em comum já sugere o melhor perfil (`packages/core/src/controlador/perfis.ts:151`).

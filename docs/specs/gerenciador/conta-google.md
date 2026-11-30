@@ -30,7 +30,7 @@ R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 
 - `apps/gerenciador/src/agente/account/account.ts:30` — login, sincronização, sair, apagar
 - `apps/gerenciador/src/agente/account/snapshot.ts:47` — retrato do computador e escolhidos
-- `apps/gerenciador/src/agente/account/cofre.ts:7` — arquivo do refresh token
+- `apps/gerenciador/src/agente/account/cofre.ts:8` — arquivo do refresh token
 - `apps/gerenciador/src/agente/account/local.ts:6` — perfil local e id do computador
 - `apps/gerenciador/src/agente/inicio.ts:119` — credenciais vindas do build
 - `apps/gerenciador/src/agente/rpc.ts:244` — chamadas de conta vindas da janela
@@ -50,7 +50,7 @@ R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 - `onFocus` (sincronizar quando a janela volta ao foco) existe e nunca é chamado, mas o comentário de `apps/gerenciador/src/agente/account/account.ts:2` promete isso. `apps/gerenciador/src/agente/account/account.ts:88`
 - Só a sincronização trata `sem-login`: no login e no apagar a pessoa continua logada no estado. `apps/gerenciador/src/agente/account/account.ts:110`, `apps/gerenciador/src/agente/account/account.ts:137`
 - Um 401 do Drive depois de renovar o token vira `sem-login`, mas o cofre fica: no próximo início `start()` volta logado. `packages/sync/src/drive.ts:42`, `packages/sync/src/node.ts:203`, `apps/gerenciador/src/agente/account/account.ts:95`
-- O modo 600 do cofre só vale quando o arquivo é criado e não tem efeito no Windows. `apps/gerenciador/src/agente/account/cofre.ts:14`
+- O modo 600 do cofre só vale quando o arquivo é criado e não tem efeito no Windows. `apps/gerenciador/src/agente/account/cofre.ts:15`
 - `accountDismiss` aceita qualquer `itemId` de até 200 caracteres, mesmo fora dos escolhidos. `apps/gerenciador/src/agente/rpc.ts:249`
 - O idioma nunca é sincronizado: `comIdioma` do `packages/sync` não é chamado pelo gerenciador.
 - A biblioteca e os perfis do controlador de contexto não entram no perfil sincronizado.

@@ -23,7 +23,7 @@ R6. Os achados de `varrerLidos([{ caminho: 'SKILL.md', texto }], '')` (`planejad
 **Instalar no computador**
 R7. `destinosDaSkill(amb, nome)` (`packages/core/src/node/skill/instalar.ts`, novo) devolve, por IA presente (`presente()`) e por escopo, `<pasta>/<nome>/SKILL.md`. Claude Code: `skills` de `pastasClaude` (`CLAUDE_CONFIG_DIR` vale, `packages/core/src/node/controlador/claude.ts:30`) e `<projeto>/.claude/skills`. Cursor: `~/.cursor/skills` e `<projeto>/.cursor/skills`. Codex: `~/.agents/skills` e `<projeto>/.agents/skills`. O escopo `projeto` só existe com projeto aberto (`amb.projeto`). IA sem a pasta de configuração não recebe destino.
 R8. `instalarSkill({ amb, respostas, destinos, confirmado, avisosLidos })` sem `confirmado === true` lança e não grava. Gera, valida (R4) e varre (R6) de novo, sem confiar na prévia: erro de formato ou `risco` recusa; `atencao` sem `avisosLidos === true` recusa. Confere todos os destinos antes de gravar: pasta `<nome>` que já existe (pasta, arquivo ou atalho) dá `ja-existe` com o caminho; IA ausente dá `ia-ausente`; projeto sem projeto aberto dá `sem-projeto`. Um destino ruim e nada é gravado.
-R9. Grava só o `SKILL.md`, por `gravarTexto` (`packages/core/src/node/controlador/arquivos.ts:104`, atômico). Falha no meio desfaz as pastas criadas nesta chamada. Nunca sobrescreve nem apaga o que já existia. Nenhuma outra escrita (nem `~/.specialist-agent`, nem log) e nenhum pedido de rede; o que a pessoa digitou só vai para o arquivo. Sem telemetria.
+R9. Grava só o `SKILL.md`, por `gravarTexto` (`packages/core/src/node/controlador/arquivos.ts:105`, atômico). Falha no meio desfaz as pastas criadas nesta chamada. Nunca sobrescreve nem apaga o que já existia. Nenhuma outra escrita (nem `~/.specialist-agent`, nem log) e nenhum pedido de rede; o que a pessoa digitou só vai para o arquivo. Sem telemetria.
 R10. A skill criada é lida como as outras: `universo(<IA>)` a lista com o `escopo` e os tokens de R3, e `biblioteca guardar` a guarda (`nucleo/controlador-biblioteca.md`).
 
 **Terminal**
@@ -45,7 +45,7 @@ R20. A página entra no rodapé (`foot.product`), no título da aba, no `sitemap
 ## Arquivos
 
 - `packages/core/src/skill/respostas.ts`, `gerar.ts`, `validar.ts`, `achados.ts` (novos, sem `node:*`) — R1 a R6
-- `packages/core/src/node/skill/instalar.ts` (novo) — `destinosDaSkill`, `instalarSkill`, aviso `sem-licenca` (R7 a R10, R14); usa `pastasClaude` (`claude.ts:30`), `pastasCursor` (`cursor.ts:10`), `pastasCodex` (`codex.ts:14`), `existe` e `gravarTexto` (`arquivos.ts:160`, `:104`)
+- `packages/core/src/node/skill/instalar.ts` (novo) — `destinosDaSkill`, `instalarSkill`, aviso `sem-licenca` (R7 a R10, R14); usa `pastasClaude` (`claude.ts:30`), `pastasCursor` (`cursor.ts:10`), `pastasCodex` (`codex.ts:14`), `existe` e `gravarTexto` (`arquivos.ts:161`, `:105`)
 - `scripts/seguranca-leitura.mjs` e `analise.ts` (de `planejado/analisar-item-de-fora.md`) — `varrerLidos` e `analisarPasta`; `scripts/seguranca-regras.mjs:106` — `nivelGeral` (R6, R14)
 - `packages/cli/src/commands/skill.ts` (novo) — R11 a R15; `packages/cli/src/args.ts:9`, `:11`, `:35`, `:62`, `:68` e `packages/cli/src/run.ts:54` — comando, apelidos e `--de`; `packages/cli/src/help.ts:219` — ajuda
 - `apps/gerenciador/src/agente/skill.ts` (novo), `apps/gerenciador/src/agente/rpc.ts:93`, `:119` e `apps/gerenciador/src/shared/api.ts:22` — `skillPrever` e `skillInstalar` (R16, R17)

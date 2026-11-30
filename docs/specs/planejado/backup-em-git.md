@@ -50,7 +50,7 @@ R25. Só `copia enviar` faz `push`. `biblioteca guardar`, `biblioteca devolver` 
 - `packages/core/src/node/copia/instantaneo.ts` — novo: monta o envio a partir do manifesto, de `perfis.json` e da biblioteca (R5 a R11)
 - `packages/core/src/node/copia/git.ts` — novo: chama o `git`, valida a URL, confere repositório aberto e guarda `copia.json` (R2 a R4, R14, R16, R17, R22, R24); o modelo de chamada é `packages/cli/src/pro/repo.ts:56-72`
 - `packages/core/src/copia/segredos.ts` — novo, sem `node:`: o detector de R8 e a troca de caminho de R7
-- `packages/core/src/node/controlador/biblioteca.ts:331` — novo `importar(guardado)`, que anota e grava como `guardar` (R21); `:67` — leitura que separa manifesto ilegível de vazio (R11)
+- `packages/core/src/node/controlador/biblioteca.ts:332` — novo `importar(guardado)`, que anota e grava como `guardar` (R21); `:68` — leitura que separa manifesto ilegível de vazio (R11)
 - `packages/core/src/node/controlador/controlador.ts:430` — o objeto devolvido: o controlador expõe o envio e `importar`; `:219` — `garantirRoteador` (R21)
 
 ## Testes
@@ -63,12 +63,12 @@ R25. Só `copia enviar` faz `push`. `biblioteca guardar`, `biblioteca devolver` 
 
 ## Falhas conhecidas
 
-- Manifesto ilegível vale como vazio (`packages/core/src/node/controlador/biblioteca.ts:68-69`): sem a conferência de R11, um envio apagaria do repositório tudo o que a cópia já tinha.
-- O registro guarda caminho absoluto, com o nome da pessoa: `para` e `alavanca.caminho` (`packages/core/src/node/controlador/biblioteca.ts:101-104`).
-- A `descricao` do conector é o comando com os argumentos, ou a URL inteira (`packages/core/src/node/controlador/adaptador.ts:211`), e vai para o manifesto. A configuração do conector guardado fica em texto claro (`packages/core/src/node/controlador/biblioteca.ts:117`).
-- A biblioteca não tem como receber um item de fora: só `guardar` anota no manifesto, e `mudar` não sai de `criarBiblioteca` (`packages/core/src/node/controlador/biblioteca.ts:81`, `:331`).
+- Manifesto ilegível vale como vazio (`packages/core/src/node/controlador/biblioteca.ts:69-70`): sem a conferência de R11, um envio apagaria do repositório tudo o que a cópia já tinha.
+- O registro guarda caminho absoluto, com o nome da pessoa: `para` e `alavanca.caminho` (`packages/core/src/node/controlador/biblioteca.ts:102-105`).
+- A `descricao` do conector é o comando com os argumentos, ou a URL inteira (`packages/core/src/node/controlador/adaptador.ts:211`), e vai para o manifesto. A configuração do conector guardado fica em texto claro (`packages/core/src/node/controlador/biblioteca.ts:118`).
+- A biblioteca não tem como receber um item de fora: só `guardar` anota no manifesto, e `mudar` não sai de `criarBiblioteca` (`packages/core/src/node/controlador/biblioteca.ts:82`, `:332`).
 - Não existe módulo de `git` reaproveitável: a única chamada está no comando `pro`, dentro de `packages/cli` (`packages/cli/src/pro/repo.ts:56-72`).
-- `agente remover --tudo` apaga `~/.specialist-agent` inteira, a biblioteca e o clone da cópia junto (`packages/cli/src/agente/instalacao.ts:569-585`). Os itens só ficam a salvo no remoto.
+- `agente remover --tudo` apaga `~/.specialist-agent` inteira, a biblioteca e o clone da cópia junto (`packages/cli/src/agente/instalacao.ts:568-584`). Os itens só ficam a salvo no remoto.
 - Biblioteca e perfis não sincronizam entre computadores (`nucleo/controlador-perfis.md`, "Falhas conhecidas"; `nucleo/perfil-sincronizado-e-drive.md`, última falha): sai das duas listas quando esta spec entrar.
 - O detector de R8 só acha formatos conhecidos: segredo de outro formato, ou em linha `chave = valor`, passa. O plano de R12 mostra cada arquivo antes de confirmar, e é a única defesa nesse caso (`packages/core/src/copia/segredos.ts`, novo).
 - Fora desta spec: confirmar `enviar` e `trazer` na janela quando ela está aberta (hoje só o terminal pergunta) e a tela da cópia. Sem spec dona ainda (`planejado/tela-de-perfis.md` a deixa de fora).

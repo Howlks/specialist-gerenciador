@@ -48,7 +48,7 @@ R23. Codex: cada `AGENTS.md` conta no máximo 32 KiB.
 - `packages/core/src/node/controlador/cursor.ts:30` — `criarCursor`
 - `packages/core/src/node/controlador/codex.ts:33` — `criarCodex`
 - `packages/core/src/node/controlador/controlador.ts:139` — `universo`, sufixo dos ids repetidos
-- `packages/core/src/node/controlador/biblioteca.ts:267` — `criar`, grava roteador e conector
+- `packages/core/src/node/controlador/biblioteca.ts:268` — `criar`, grava roteador e conector
 - `packages/core/src/controlador/toml.ts` — leitura e edição do TOML
 - `packages/core/src/controlador/tipos.ts:6` — `IAS`
 
@@ -65,7 +65,7 @@ R23. Codex: cada `AGENTS.md` conta no máximo 32 KiB.
 - Cursor: `--projeto` sem projeto aberto cria a skill do usuário sem avisar (`cursor.ts:67`).
 - Suspeita: plugin do usuário ausente de `enabledPlugins` é tratado como ligado (`claude.ts:95`).
 - Suspeita: conectores do `.mcp.json` do projeto contam como ligados sem conferir `enabledMcpjsonServers` nem `enableAllProjectMcpServers` (`claude.ts:158`).
-- Codex com `mcp_servers` em tabela inline ou chave pontilhada: os conectores não são listados (`codex.ts:24`), o roteador não acha o `specialist-agent` (`codex.ts:71`) e a escrita acrescenta `[mcp_servers.specialist-agent]` (`biblioteca.ts:286`, `biblioteca.ts:288`). Isso define a mesma chave duas vezes e deixa o `config.toml` inválido.
+- Codex com `mcp_servers` em tabela inline ou chave pontilhada: os conectores não são listados (`codex.ts:24`), o roteador não acha o `specialist-agent` (`codex.ts:71`) e a escrita acrescenta `[mcp_servers.specialist-agent]` (`biblioteca.ts:287`, `biblioteca.ts:289`). Isso define a mesma chave duas vezes e deixa o `config.toml` inválido.
 - Suspeita: o `[[skills.config]]` do `.codex/config.toml` do projeto é ignorado (`codex.ts:38`).
 - Suspeita: o Codex junta os `AGENTS.md` da raiz do repositório até a pasta aberta; o adaptador lê só o da pasta aberta (`codex.ts:57`).
 - Não lidos: comandos e `.cursorrules` do Cursor, prompts do Codex.
