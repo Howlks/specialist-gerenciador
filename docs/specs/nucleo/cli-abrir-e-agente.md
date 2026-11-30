@@ -31,7 +31,7 @@ R20. Sem código de entrada ou sem conseguir abrir a janela, `abrir` mostra `Abr
 R21. `agente` sem ação é `status`. Sinônimos: `start`/`ligar`, `stop`/`desligar`, `estado`, `setup`, `desinstalar`/`uninstall`. Ação desconhecida: erro de uso.
 R22. `pedirAoAgente` (usado pelo conector MCP) manda `POST /api/pedido {ids}` com o código secreto, só ao agente do estado (R7). Sem `agente.json`, sem agente no ar ou com erro, devolve `false`.
 R23. Um agente por usuário: ao subir, o agente pega a trava `agente.json.lock` (guarda o pid, criada de forma exclusiva); se o pid dela está vivo, o segundo não sobe (erro `AGENTE_JA_NO_AR`), mesmo com o `agente.json` ilegível. Trava de processo morto é tomada. A trava sai ao desligar. Qualquer falha de subida (trava, gravar o estado, `listen`) vai ao `logs/agente.log` com a causa, sem a pasta do usuário.
-R24. `agente remover` no Windows: a pasta `agente/` muda de nome (`agente.saindo`) antes de tudo; se a troca falha (arquivo em uso), o comando sai com 1 e nada mudou. O script que tira atalhos, protocolo, a entrada em Aplicativos e o PATH confere o que ficou e sai com 1, com uma linha para cada sobra. Com sobra, ou com o PowerShell sem terminar, a pasta volta ao nome de antes, nenhuma pasta é apagada e o comando sai com 1 dizendo "A remoção parou no meio", o que ficou e o que já saiu.
+R24. `agente remover` no Windows: a pasta `agente/` muda de nome (`agente.saindo`) antes de tudo; a troca é tentada 8 vezes, em cerca de 4 segundos, porque o antivírus segura arquivos por instantes; se ainda falha (arquivo em uso), o comando sai com 1 e nada mudou. O script que tira atalhos, protocolo, a entrada em Aplicativos e o PATH confere o que ficou e sai com 1, com uma linha para cada sobra. Com sobra, ou com o PowerShell sem terminar, a pasta volta ao nome de antes, nenhuma pasta é apagada e o comando sai com 1 dizendo "A remoção parou no meio", o que ficou e o que já saiu.
 R25. O `configurar` avisa quando o Node dos atalhos está na pasta de um gerenciador de versões (nvm, fnm, volta, nodist, mise, asdf, n, nodenv, nvs ou `fnm_multishells`), olhando o caminho e o destino do link: se essa versão sair, os atalhos param de abrir.
 
 ## Arquivos
@@ -41,7 +41,7 @@ R25. O `configurar` avisa quando o Node dos atalhos está na pasta de um gerenci
 - `packages/cli/src/agente/caminhos.ts:29` — pastas e carregador
 - `packages/cli/src/agente/processo.ts` — `saude`, `agenteDoEstado`, `agenteSemEstado`, `esperarAgente`, `desligar`
 - `apps/gerenciador/src/agente/estado.ts` — `pegarTrava`, `soltarTrava`, `donoDaTrava`
-- `packages/cli/src/agente/instalacao.ts:223` — `configurar`; `:293` — `nodeDeGerenciador`; `:411` — `remover`
+- `packages/cli/src/agente/instalacao.ts:223` — `configurar`; `:293` — `nodeDeGerenciador`; `:434` — `remover`
 - `packages/cli/src/agente/sistemas.ts` — scripts por sistema; `:42` — `comandoWindows`; `:64` e `:82` — PATH do usuário; `:161` — `scriptRemoverWindows`
 - `packages/cli/src/commands/agente.ts:23` — `cmdAgente`
 - `apps/web/public/instalar.sh:102` — extrai, configura e abre (o `instalar.ps1` faz o mesmo)

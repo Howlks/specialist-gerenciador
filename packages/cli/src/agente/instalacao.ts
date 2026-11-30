@@ -321,6 +321,29 @@ export interface Remocao {
   run?: Run
   /** Troca o nome da pasta do agente (os testes passam uma que falha, como com arquivo em uso). */
   renomear?: (de: string, para: string) => void
+  /** Espera entre as tentativas de trocar o nome (os testes passam uma que não espera). */
+  esperar?: (ms: number) => void
+}
+
+const dormir = (ms: number) => void Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+
+/** Erros de arquivo preso por instantes no Windows (antivírus, indexador, processo que acabou de sair). */
+const PRESO = new Set(['EPERM', 'EBUSY', 'EACCES', 'ENOTEMPTY'])
+
+/**
+ * Troca o nome de uma pasta com paciência: no Windows a troca falha enquanto qualquer arquivo de dentro está aberto,
+ * e o antivírus abre os arquivos por instantes. Tenta 8 vezes, em cerca de 4 segundos, e só então devolve o erro.
+ */
+export function renomearComPaciencia(de: string, para: string, renomear: (de: string, para: string) => void = renameSync, esperar: (ms: number) => void = dormir): void {
+  for (let i = 0; ; i++) {
+    try {
+      renomear(de, para)
+      return
+    } catch (e) {
+      if (i >= 7 || !PRESO.has((e as NodeJS.ErrnoException).code || '')) throw e
+      esperar(100 * 2 ** Math.min(i, 3))
+    }
+  }
 }
 
 /** A remoção parou no meio: `feito` traz o que já saiu e a mensagem diz o que ficou. */
@@ -421,7 +444,7 @@ export function remover(o: Remocao): string[] {
   if (os === 'win' && existsSync(c.agente)) {
     try {
       rmSync(saindo, { recursive: true, force: true })
-      ;(o.renomear || renameSync)(c.agente, saindo)
+      renomearComPaciencia(c.agente, saindo, o.renomear, o.esperar)
       deLado = true
     } catch (e) {
       throw new Error(`a pasta do agente está em uso (${(e as NodeJS.ErrnoException).code || (e as Error).message}): ${c.agente}. Feche o Specialist Agent e tente de novo`)
@@ -431,7 +454,7 @@ export function remover(o: Remocao): string[] {
   const voltar = () => {
     if (!deLado) return ''
     try {
-      renameSync(saindo, c.agente)
+      renomearComPaciencia(saindo, c.agente, o.renomear, o.esperar)
       return ''
     } catch {
       return ` A pasta do agente ficou em ${saindo}.`

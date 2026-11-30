@@ -1,13 +1,13 @@
 // O agente no computador: carregador, atalhos e início automático de cada sistema, instalar e remover.
 import { spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import { describe, expect, it } from 'vitest'
 import { CARREGADOR, caminhos } from '../src/agente/caminhos.ts'
-import { ErroRemocaoParcial, PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, marcarVersao, nodeDeGerenciador, remover, versaoDaPasta } from '../src/agente/instalacao.ts'
+import { ErroRemocaoParcial, PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, marcarVersao, nodeDeGerenciador, remover, renomearComPaciencia, versaoDaPasta } from '../src/agente/instalacao.ts'
 import { MARCA_PATH_MUDOU, comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, linhasPathWindows, linhasSobrasWindows, linhasTirarPathWindows, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-agente-'))
@@ -221,12 +221,38 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     const c = caminhos('win', tmp())
     mkdirSync(c.agente, { recursive: true })
     const chamadas: string[] = []
+    const esperas: number[] = []
+    let tentativas = 0
     const emUso = () => {
+      tentativas++
       throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })
     }
-    expect(() => remover({ os: 'win', c, tudo: false, run: (cmd) => (chamadas.push(cmd), semRun()), renomear: emUso })).toThrow(/em uso \(EBUSY\)/)
+    expect(() => remover({ os: 'win', c, tudo: false, run: (cmd) => (chamadas.push(cmd), semRun()), renomear: emUso, esperar: (ms) => void esperas.push(ms) })).toThrow(/em uso \(EBUSY\)/)
+    // Insiste por uns 4 segundos antes de desistir: o antivírus solta o arquivo logo.
+    expect(tentativas).toBe(8)
+    expect(esperas).toEqual([100, 200, 400, 800, 800, 800, 800])
     expect(chamadas).toEqual([])
     expect(existsSync(c.agente)).toBe(true)
+  })
+
+  it('remover: arquivo preso só por instantes não impede a remoção; erro que não é de arquivo preso não insiste', () => {
+    const c = caminhos('win', tmp())
+    mkdirSync(join(c.agente, 'versoes'), { recursive: true })
+    let tentativas = 0
+    const presoDuasVezes = (de: string, para: string) => {
+      if (++tentativas <= 2) throw Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM' })
+      renameSync(de, para)
+    }
+    remover({ os: 'win', c, tudo: false, run: semRun, renomear: presoDuasVezes, esperar: () => undefined })
+    expect(tentativas).toBe(3)
+    expect(existsSync(c.agente)).toBe(false)
+    let outras = 0
+    const semPasta = () => {
+      outras++
+      throw Object.assign(new Error('ENOENT: no such file or directory'), { code: 'ENOENT' })
+    }
+    expect(() => renomearComPaciencia('a', 'b', semPasta, () => undefined)).toThrow(/ENOENT/)
+    expect(outras).toBe(1)
   })
 
   it('remover: com tudo certo, a pasta do agente sai', () => {
