@@ -124,6 +124,19 @@ describe('mover para outro disco', () => {
     expect(readdirSync(dirname(para))).toEqual(['minha-skill'])
   })
 
+  // No Windows, com o Node 22.18 ou 24.3, o fs.cpSync derruba o processo neste caminho: com ele, este teste nem termina.
+  it('copia num caminho com acento e espaço (a pasta do usuário João Sá)', () => {
+    const raiz = join(tmp(), 'João Sá')
+    const de = join(raiz, '.claude', 'skills', 'minha skill')
+    mkdirSync(join(de, 'regras ç'), { recursive: true })
+    writeFileSync(join(de, 'SKILL.md'), 'inteira')
+    writeFileSync(join(de, 'regras ç', 'á.md'), 'regra')
+    const para = join(raiz, '.specialist-agent', 'disabled', 'skills', 'minha skill')
+    mover(de, para, { renomear: outroDisco })
+    expect(readFileSync(join(para, 'regras ç', 'á.md'), 'utf8')).toBe('regra')
+    expect(existsSync(de)).toBe(false)
+  })
+
   it('cópia que falha no meio não deixa nada no destino, a origem fica inteira e a tentativa seguinte passa', () => {
     const { de, para } = montar()
     expect(() => mover(de, para, { renomear: outroDisco, copiar: copiaQueFalha })).toThrow('ENOSPC')

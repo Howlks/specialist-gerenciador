@@ -1,6 +1,7 @@
 // Arquivos do controlador: JSON e texto gravados de forma atômica, mover sem apagar e listar pastas.
-import { chmodSync, closeSync, copyFileSync, cpSync, fsyncSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, copyFileSync, fsyncSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
+import { copiarPasta } from './copiar.ts'
 
 export function lerTexto(arquivo: string): string | null {
   try {
@@ -267,7 +268,7 @@ export function mover(de: string, para: string, ops: OpsMover = {}): void {
   const parcial = join(dirname(para), `.${basename(para)}.${process.pid}.${++copiasParciais}.sa-movendo`)
   try {
     if (ops.copiar) ops.copiar(de, parcial)
-    else cpSync(de, parcial, { recursive: true, verbatimSymlinks: true })
+    else copiarPasta(de, parcial)
     // Outro processo pode ter terminado o mesmo mover enquanto este copiava: o destino dele não é trocado.
     if (existe(para)) throw new Error(`já existe: ${para}`)
     renomear(parcial, para)

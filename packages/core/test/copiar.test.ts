@@ -64,6 +64,24 @@ describe('copiarPasta', () => {
     expect(existsSync(join(copia, 'dentro.txt'))).toBe(true)
   })
 
+  it('atalho com alvo relativo continua apontando para o mesmo lugar dentro da cópia', () => {
+    const base = tmp()
+    const de = join(base, 'de')
+    mkdirSync(join(de, 'alvo'), { recursive: true })
+    writeFileSync(join(de, 'alvo', 'dentro.txt'), 'x')
+    try {
+      symlinkSync('alvo', join(de, 'atalho'), 'dir')
+    } catch {
+      return // Windows sem permissão de atalho de pasta: a junção do teste anterior cobre
+    }
+    copiarPasta(de, join(base, 'para'))
+    const copia = join(base, 'para', 'atalho')
+    expect(lstatSync(copia).isSymbolicLink()).toBe(true)
+    // Do outro lado do atalho está a pasta copiada, não a de origem.
+    writeFileSync(join(base, 'para', 'alvo', 'so-na-copia.txt'), 'y')
+    expect(existsSync(join(copia, 'so-na-copia.txt'))).toBe(true)
+  })
+
   it('origem que não existe dá erro e não cria o destino', () => {
     const base = tmp()
     expect(() => copiarPasta(join(base, 'nao-existe'), join(base, 'para'))).toThrow(/ENOENT/)
