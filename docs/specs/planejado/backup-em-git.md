@@ -68,7 +68,7 @@ R25. Só `copia enviar` faz `push`. `biblioteca guardar`, `biblioteca devolver` 
 - A `descricao` do conector é o comando com os argumentos, ou a URL inteira (`packages/core/src/node/controlador/adaptador.ts:211`), e vai para o manifesto. A configuração do conector guardado fica em texto claro (`packages/core/src/node/controlador/biblioteca.ts:116`).
 - A biblioteca não tem como receber um item de fora: só `guardar` anota no manifesto, e `mudar` não sai de `criarBiblioteca` (`packages/core/src/node/controlador/biblioteca.ts:81`, `:319`).
 - Não existe módulo de `git` reaproveitável: a única chamada está no comando `pro`, dentro de `packages/cli` (`packages/cli/src/pro/repo.ts:56-72`).
-- `agente remover --tudo` apaga `~/.specialist-agent` inteira, a biblioteca e o clone da cópia junto (`packages/cli/src/agente/instalacao.ts:273-279`). Os itens só ficam a salvo no remoto.
+- `agente remover --tudo` apaga `~/.specialist-agent` inteira, a biblioteca e o clone da cópia junto (`packages/cli/src/agente/instalacao.ts:548-564`). Os itens só ficam a salvo no remoto.
 - Biblioteca e perfis não sincronizam entre computadores (`nucleo/controlador-perfis.md`, "Falhas conhecidas"; `nucleo/perfil-sincronizado-e-drive.md`, última falha): sai das duas listas quando esta spec entrar.
 - O detector de R8 só acha formatos conhecidos: segredo de outro formato, ou em linha `chave = valor`, passa. O plano de R12 mostra cada arquivo antes de confirmar, e é a única defesa nesse caso (`packages/core/src/copia/segredos.ts`, novo).
 - Fora desta spec: confirmar `enviar` e `trazer` na janela quando ela está aberta (hoje só o terminal pergunta) e a tela da cópia. Sem spec dona ainda (`planejado/tela-de-perfis.md` a deixa de fora).

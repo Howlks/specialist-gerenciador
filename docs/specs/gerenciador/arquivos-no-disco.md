@@ -36,8 +36,8 @@ R4. Arquivos do Claude Code que o agente lê: `~/.claude/plugins/installed_plugi
 R5. Arquivos do Claude Code que o agente altera: `~/.claude/skills/` (move pastas ao ligar e desligar); `~/.claude.json` e `~/.claude/settings.json` só quando o comando `claude` não existe.
 R6. JSON gravado por `writeJson` (`files.ts:57-64`) vai para `<arquivo>.<pid>.tmp` e troca de nome; no Mac e no Linux, o arquivo regravado mantém o modo que tinha. O cache do catálogo do terminal faz o mesmo com `<arquivo>.tmp` (`packages/core/src/node/catalog.ts:40-45`). `agente.json`, `janelas.json`, `conta/conta.json` e `agente/atual.json` são gravados direto, sem temporário.
 R7. JSON que não pode ser lido vale como vazio (o padrão de cada arquivo), menos quando o arquivo vai ser regravado. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp.json`, o agente lê o arquivo (`readJsonStrict`, `files.ts:28`). Erro de leitura que não é arquivo ausente, JSON que o `JSON.parse` recusa (com comentário ou vírgula sobrando inclusive) e topo que não é objeto fazem o passo falhar com o caminho no log, e o arquivo fica igual, byte a byte. Arquivo ausente vale como vazio. O BOM do começo sai antes do `JSON.parse`.
-R8. `specialist-agent agente remover` tira os atalhos, o início automático e os links `specialist-agent://`, e apaga `agente/`, `node/` e o comando no terminal (no Windows, `bin/` e `node/` somem uns 2 segundos depois). Com `--tudo`, apaga `~/.specialist-agent` inteira, junto com `disabled/`, `biblioteca/` e `pro/`. Antes, recusa com saída 1, sem desligar o agente nem apagar nada, se a pasta guarda item na biblioteca, skill em `disabled/skills/`, conector em `disabled/mcp.json`, `perfis.json`, ou `lixeira/` ou `conta/` com conteúdo; arquivo ilegível conta como cheio. A mensagem traz quantos itens estão guardados e quantos desligados, o comando `specialist-agent biblioteca devolver --todos` e, para os desligados, "ligue na janela" (`recusaRemoverTudo`, `packages/cli/src/agente/instalacao.ts:384`; veja `nucleo/cli-abrir-e-agente.md`, R16). A pasta base, `~/.claude/` e `~/.claude.json` ficam; com `--tudo`, só saem deles o conector e a skill do roteador que o agente criou.
-R9. Fora de `~/.specialist-agent`, o instalador do agente grava (`packages/cli/src/agente/instalacao.ts:119-124`):
+R8. `specialist-agent agente remover` tira os atalhos, o início automático e os links `specialist-agent://`, e apaga `agente/`, `node/` e o comando no terminal (no Windows, `bin/` e `node/` somem uns 2 segundos depois). Com `--tudo`, apaga `~/.specialist-agent` inteira, junto com `disabled/`, `biblioteca/` e `pro/`. Antes, recusa com saída 1, sem desligar o agente nem apagar nada, se a pasta guarda item na biblioteca, skill em `disabled/skills/`, conector em `disabled/mcp.json`, `perfis.json`, ou `lixeira/` ou `conta/` com conteúdo; arquivo ilegível conta como cheio. A mensagem traz quantos itens estão guardados e quantos desligados, o comando `specialist-agent biblioteca devolver --todos` e, para os desligados, "ligue na janela" (`recusaRemoverTudo`, `packages/cli/src/agente/instalacao.ts:447`; veja `nucleo/cli-abrir-e-agente.md`, R16). A pasta base, `~/.claude/` e `~/.claude.json` ficam; com `--tudo`, só saem deles o conector e a skill do roteador que o agente criou.
+R9. Fora de `~/.specialist-agent`, o instalador do agente grava (`packages/cli/src/agente/instalacao.ts:184-189`):
 
 - Linux: `~/.local/share/applications/specialist-agent.desktop` e `specialist-agent-link.desktop`, `~/.config/autostart/specialist-agent-agente.desktop`, `~/.local/bin/specialist-agent` e, pelo `xdg-mime`, `~/.config/mimeapps.list`;
 - Mac: `~/Applications/` (o app), `~/Library/LaunchAgents/` (início automático) e `~/.local/bin/specialist-agent`;
@@ -54,19 +54,19 @@ R11. Antes de regravar `~/.claude.json` ou `~/.claude/settings.json`, `writeConf
 - `apps/gerenciador/src/agente/web.ts:44` — arquivo da web
 - `apps/gerenciador/src/agente/inicio.ts:189` — arquivo das chaves de janela
 - `packages/cli/src/agente/caminhos.ts:29` — caminhos do agente instalado
-- `packages/cli/src/agente/instalacao.ts:434` — remover o agente; `:407` — a recusa do `--tudo`
+- `packages/cli/src/agente/instalacao.ts:514` — remover o agente; `:447` — a recusa do `--tudo`
 
 ## Testes
 
 - Cada arquivo é exercitado nos testes da feature dona, com uma pasta de usuário falsa (`apps/gerenciador/tests/agente/*.test.ts`).
 - `apps/gerenciador/tests/agente/core.test.ts:384` — arquivo ilegível não é regravado, BOM, `.sa-bak`, modo mantido e `disabled/mcp.json` com modo 600 (R6, R7, R11).
-- `packages/cli/test/agente.test.ts:268` — atalhos do Linux, ícone, remover sem e com `--tudo`; `:351` — "remover --tudo não apaga o que a pessoa guardou": a recusa (R8).
+- `packages/cli/test/agente.test.ts:543` — atalhos do Linux, ícone, remover sem e com `--tudo`; `:626` — "remover --tudo não apaga o que a pessoa guardou": a recusa (R8).
 - O temporário de R6 não tem teste; de R7, só a leitura antes de regravar tem.
 
 ## Falhas conhecidas
 
 - Só `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` e `disabled/mcp.json` são gravados com modo 600 (`estado.ts:33`, `servidor.ts:144`, `log.ts:30`, `apps/gerenciador/src/agente/account/cofre.ts:14`, `claude.ts:191`). Os outros herdam o padrão. O `disabled/mcp.json` guarda os tokens dos conectores em texto claro, e o modo não restringe nada no Windows (`files.ts:47`).
-- `agente.json`, `janelas.json`, `conta/conta.json` e `agente/atual.json` são gravados sem temporário (`estado.ts:33`, `servidor.ts:130`, `apps/gerenciador/src/agente/account/cofre.ts:14`, `atualizacao.ts:133`, `packages/cli/src/agente/instalacao.ts:84`, `packages/cli/src/agente/caminhos.ts:63`) e podem ficar pela metade se o processo cair.
+- `agente.json`, `janelas.json`, `conta/conta.json` e `agente/atual.json` são gravados sem temporário (`estado.ts:33`, `servidor.ts:130`, `apps/gerenciador/src/agente/account/cofre.ts:14`, `atualizacao.ts:133`, `packages/cli/src/agente/instalacao.ts:91`, `packages/cli/src/agente/caminhos.ts:63`) e podem ficar pela metade se o processo cair.
 - `writeJson` deixa `<arquivo>.<pid>.tmp` órfão se o processo cair entre gravar e trocar de nome (`files.ts:59-63`); nada limpa esses arquivos.
 - Não há versão de formato conferida na leitura (`store.ts:29`, `web.ts:45`, `versoes.ts:138`): um arquivo de versão futura é lido como se fosse da atual.
 - Nada limpa a `lixeira/` própria (`sistema.ts:146-148`) nem os `.zip` órfãos de `Para a web/`; esquecer um item apaga só os `.zip` dele (`web.ts:91-105`).

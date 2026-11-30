@@ -41,22 +41,26 @@ R25. O `configurar` avisa quando o Node dos atalhos está na pasta de um gerenci
 - `packages/cli/src/agente/caminhos.ts:29` — pastas e carregador
 - `packages/cli/src/agente/processo.ts` — `saude`, `agenteDoEstado`, `agenteSemEstado`, `esperarAgente`, `desligar`
 - `apps/gerenciador/src/agente/estado.ts` — `pegarTrava`, `soltarTrava`, `donoDaTrava`
-- `packages/cli/src/agente/instalacao.ts:223` — `configurar`; `:293` — `nodeDeGerenciador`; `:434` — `remover`
-- `packages/cli/src/agente/sistemas.ts` — scripts por sistema; `:42` — `comandoWindows`; `:64` e `:82` — PATH do usuário; `:161` — `scriptRemoverWindows`
+- `packages/cli/src/agente/instalacao.ts:238` — `configurar`; `:322` — `nodeDeGerenciador`; `:482` — `provarPastaLivre` (a prova da pasta, R24); `:514` — `remover`
+- `packages/cli/src/agente/sistemas.ts` — scripts por sistema; `:43` — `comandoWindows`; `:73` e `:91` — PATH do usuário; `:136` e `:169` — atalhos do Windows e a pasta ausente; `:185` — `cabecalhoWindows`, o começo dos dois scripts; `:194` — `scriptConfigurarWindows`; `:240` — `scriptRemoverWindows`
+- `apps/gerenciador/src/agente/sistema.ts:89` — `psTexto`, o texto entre aspas simples dos scripts
 - `packages/cli/src/commands/agente.ts:23` — `cmdAgente`
 - `apps/web/public/instalar.sh:102` — extrai, configura e abre (o `instalar.ps1` faz o mesmo)
 
 ## Testes
 
-- `packages/cli/test/agente.test.ts` — atalhos, instalar, configurar e remover em pasta falsa; o `.cmd` com acento (R2), o aviso do PATH e do Node (R14, R25) e a remoção que para (R24). Só no Windows: roda o `.cmd` de verdade numa pasta com acento e roda o PowerShell do PATH numa chave de registro só do teste
+- `packages/cli/test/agente.test.ts` — atalhos, instalar, configurar e remover em pasta falsa; o texto do `.cmd` (R2), os avisos do PATH, de pasta especial ausente e do Node (R14, R25) e a remoção no Windows com PowerShell falso (R24): a prova da pasta, a volta que falha, a remoção interrompida, o PowerShell que falha e a lista do que é apagado depois. Só no Windows, com o `cmd` e o PowerShell de verdade: roda o `.cmd` numa pasta com acento e numa pasta com `!` (com `cmd /v:on` e `/v:off`); roda as linhas do PATH numa chave de registro só do teste (com ela, o script não leva o aviso que abre o ambiente do usuário); cria e tira atalhos em pastas temporárias, com pasta ausente; confere que o erro do script e um caminho com acento chegam legíveis ao Node; e passa os scripts inteiros só pelo analisador de sintaxe
 - `packages/cli/test/protocolo.test.ts` — registro do protocolo por sistema
 - `.github/workflows/testar-instalacao.yml` — instalação de verdade nos três sistemas, pelo instalador do site (R18), não pelo `npx`
 - `packages/cli/test/abrir.test.ts` — `abrirGerenciador` e `cmdAgente` (`parar`, `remover`) com agente falso, as preferências na troca de versão, o código só ao pid do estado (R7, R22) e a recusa sem o estado (R12)
-- `apps/gerenciador/tests/agente/agente.test.ts` — trava (R23), faixa de portas e o registro da falha de subir
+- `apps/gerenciador/tests/agente/agente.test.ts` — trava (R23), faixa de portas e o registro da falha de subir; `psTexto` com as cinco aspas simples e, só no Windows, o texto indo e voltando pelo PowerShell de verdade (R14)
 
 ## Falhas conhecidas
 
 - Quem instalou na v3.2.0 com `--sem-inicio`, `--sem-atalho` ou `SA_SEM_INICIO` não tem `preferencias.json`: a primeira atualização pelo `npx` liga tudo de novo. A primeira cópia também liga início automático e atalho sem perguntar (padrão de propósito; decisão do Herbert).
-- A forma do `.cmd` com `chcp` (R2: letra fora do ASCII num caminho fora da pasta do usuário) não funciona quando o processo que chama o `.cmd` não tem console: o comando sai com 1. A forma só com ASCII não depende de console.
-- O script de remover do Windows inteiro (atalhos, chaves e PATH de verdade) não roda nos testes: só o instalador do workflow o exercita, e ele não remove.
-- `--sem-atalho` apaga `Specialist Agent.lnk` da área de trabalho pelo nome, sem conferir se o atalho é o do agente (`packages/cli/src/agente/sistemas.ts:118`).
+- A forma do `.cmd` com `chcp` (R2: letra fora do ASCII num caminho fora da pasta do usuário) não funciona quando o processo que chama o `.cmd` não tem console: o comando sai com 1, sem rodar. A forma só com ASCII roda.
+- O script de remover do Windows inteiro (atalhos, chaves e PATH de verdade) não roda nos testes: só o instalador do workflow o exercita, e ele não remove. O de configurar inteiro também não: os testes rodam os trechos (PATH, atalhos, sobras e o começo dos scripts) com chave de registro e pastas de teste.
+- `--sem-atalho` apaga `Specialist Agent.lnk` da área de trabalho pelo nome, sem conferir se o atalho é o do agente (`packages/cli/src/agente/sistemas.ts:155`).
+- Pasta especial ausente na hora do `agente remover` (R24): o atalho que estava nela fica, apontando para um agente que já saiu. O comando só avisa.
+- No Windows, se `agente/` não apaga na hora nem pelo `cmd` à parte (arquivo ainda em uso), a pasta fica, já sem atalhos nem comando no PATH: o comando avisa e pede para apagar à mão (`packages/cli/src/agente/instalacao.ts:556`).
+- Se a volta da prova da pasta falha (R24), a instalação fica com `agente/` em `agente.saindo` até o remover ser repetido pelo `npx`: os atalhos e o comando no terminal não abrem nesse intervalo.

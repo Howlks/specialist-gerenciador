@@ -32,7 +32,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - `apps/gerenciador/src/agente/ops.ts:54` — plano de instalar
 - `apps/gerenciador/src/agente/ops.ts:89` — passos de atualizar, ligar, desligar e remover
 - `apps/gerenciador/src/agente/claude.ts:224` — plugin; `:252` — skill; `:261` — conector; `:214` — `~/.claude.json` sem o `claude`
-- `apps/gerenciador/src/agente/sistema.ts:187` — lixeira
+- `apps/gerenciador/src/agente/sistema.ts:190` — lixeira
 - `apps/gerenciador/src/agente/rpc.ts:141` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
 - `apps/gerenciador/src/agente/scanner.ts:70` — permissões (`can`) de cada tipo
 - `apps/gerenciador/src/agente/jobs.ts:191` — fila: passo que falha pula o resto do item
@@ -47,7 +47,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 ## Falhas conhecidas
 
 - Nada é fixado por commit ou hash: instalar e atualizar pegam o HEAD do repositório de terceiros. O selo de segurança não bloqueia nada aqui.
-- A lixeira própria usa só `renameSync`, sem copiar entre discos. Pasta em outro disco que a lixeira do sistema recusou faz a remoção falhar. No Mac, pasta em outro volume falha nas duas. `apps/gerenciador/src/agente/sistema.ts:180`, `apps/gerenciador/src/agente/sistema.ts:202`
+- A lixeira própria usa só `renameSync`, sem copiar entre discos. Pasta em outro disco que a lixeira do sistema recusou faz a remoção falhar. No Mac, pasta em outro volume falha nas duas. `apps/gerenciador/src/agente/sistema.ts:183`, `apps/gerenciador/src/agente/sistema.ts:205`
 - `update` ignora `can.update`: pede `git pull` em skill sem remoto e atualiza plugin `builtin`. `apps/gerenciador/src/agente/rpc.ts:155`, `apps/gerenciador/src/agente/scanner.ts:96`
 - O ramo que abre `ms-settings:appsfeatures` ou mostra a nota de desinstalar nunca roda, porque programa sem npm não pode ser removido. `apps/gerenciador/src/agente/ops.ts:140`, `apps/gerenciador/src/agente/scanner.ts:153`
 - O plano entregue à janela não leva os avisos do núcleo (PC fraco, modelos grandes, poucas estrelas, PyTorch). `apps/gerenciador/src/agente/ops.ts:76`, `packages/core/src/plan.ts:229`
