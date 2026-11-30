@@ -1,9 +1,10 @@
 // Gravação de arquivos do controlador: temporário e troca de nome, sem sobra no disco. Tudo em pasta temporária.
+import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ErroMudouNoMeio, gravarConfig, gravarJson, gravarTexto, mover } from '../src/node/controlador/arquivos.ts'
+import { ErroMudouNoMeio, gravarConfig, gravarJson, gravarTexto, listarPastas, mover } from '../src/node/controlador/arquivos.ts'
 import { criarControlador } from '../src/node/controlador/controlador.ts'
 import { montarCasa } from './casa-falsa.ts'
 
@@ -99,13 +100,82 @@ describe('mover para outro disco', () => {
     expect(existsSync(de)).toBe(false)
   })
 
+  /** A pasta parcial de um `mover` para `para`, como a de outro processo (`pid`). */
+  const parcialDe = (para: string, pid: number) => join(dirname(para), `.minha-skill.${pid}.1.sa-movendo`)
+  /** O pid de um processo que já terminou. */
+  const pidMorto = () => spawnSync(process.execPath, ['-e', '']).pid
+
   it('a sobra de uma cópia que o processo deixou ao cair sai antes da nova cópia', () => {
     const { de, para } = montar()
-    mkdirSync(`${para}.sa-movendo`, { recursive: true })
-    writeFileSync(join(`${para}.sa-movendo`, 'lixo.txt'), 'de antes')
+    const sobra = parcialDe(para, pidMorto())
+    mkdirSync(sobra, { recursive: true })
+    writeFileSync(join(sobra, 'lixo.txt'), 'de antes')
     mover(de, para, { renomear: outroDisco, copiar: (a, b) => cpSync(a, b, { recursive: true }) })
     expect(readdirSync(para).sort()).toEqual(['SKILL.md', 'rules'])
     expect(readdirSync(dirname(para))).toEqual(['minha-skill'])
+  })
+
+  it('a cópia parcial de um processo que ainda existe não é apagada', () => {
+    const { de, para } = montar()
+    const emCurso = parcialDe(para, process.ppid)
+    mkdirSync(emCurso, { recursive: true })
+    writeFileSync(join(emCurso, 'SKILL.md'), 'pela met')
+    mover(de, para, { renomear: outroDisco })
+    expect(readFileSync(join(emCurso, 'SKILL.md'), 'utf8')).toBe('pela met')
+    expect(readdirSync(para).sort()).toEqual(['SKILL.md', 'rules'])
+  })
+
+  it('dois movers para o mesmo destino: o segundo, que falha, não apaga a cópia em andamento do primeiro', () => {
+    const { de, para } = montar()
+    let segundo = ''
+    // A cópia do primeiro mover para no meio; outro mover do mesmo item começa, falha e limpa a sua parte.
+    const copiaComOutroNoMeio = (a: string, b: string) => {
+      mkdirSync(b, { recursive: true })
+      writeFileSync(join(b, 'SKILL.md'), readFileSync(join(a, 'SKILL.md'), 'utf8'))
+      try {
+        mover(de, para, { renomear: outroDisco, copiar: copiaQueFalha })
+      } catch (e) {
+        segundo = (e as Error).message
+      }
+      cpSync(join(a, 'rules'), join(b, 'rules'), { recursive: true })
+    }
+    mover(de, para, { renomear: outroDisco, copiar: copiaComOutroNoMeio })
+    expect(segundo).toBe('ENOSPC')
+    expect(readFileSync(join(para, 'SKILL.md'), 'utf8')).toBe('inteira')
+    expect(readFileSync(join(para, 'rules', 'a.md'), 'utf8')).toBe('regra')
+    expect(readdirSync(dirname(para))).toEqual(['minha-skill'])
+    expect(existsSync(de)).toBe(false)
+  })
+
+  it('o destino que outro processo criou durante a cópia não é trocado, e a origem fica', () => {
+    const { de, para } = montar()
+    const copiaEOutroTermina = (a: string, b: string) => {
+      cpSync(a, b, { recursive: true })
+      mkdirSync(para)
+      writeFileSync(join(para, 'SKILL.md'), 'do outro processo')
+    }
+    expect(() => mover(de, para, { renomear: outroDisco, copiar: copiaEOutroTermina })).toThrow(/já existe/)
+    expect(readFileSync(join(para, 'SKILL.md'), 'utf8')).toBe('do outro processo')
+    expect(readFileSync(join(de, 'SKILL.md'), 'utf8')).toBe('inteira')
+    expect(readdirSync(dirname(para))).toEqual(['minha-skill'])
+  })
+
+  it('a cópia parcial tem nome oculto: não aparece como pasta na listagem enquanto a cópia corre', () => {
+    const { de, para } = montar()
+    let durante: string[] = []
+    let noDisco: string[] = []
+    mover(de, para, {
+      renomear: outroDisco,
+      copiar: (a, b) => {
+        cpSync(a, b, { recursive: true })
+        durante = listarPastas(dirname(para))
+        noDisco = readdirSync(dirname(para))
+      },
+    })
+    expect(durante).toEqual([])
+    expect(noDisco).toHaveLength(1)
+    expect(noDisco[0]).toMatch(/^\.minha-skill\.\d+\.\d+\.sa-movendo$/)
+    expect(listarPastas(dirname(para))).toEqual(['minha-skill'])
   })
 
   it('destino que já existe continua recusado, sem mexer em nada', () => {

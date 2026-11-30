@@ -201,10 +201,49 @@ export interface OpsMover {
   copiar?: (de: string, para: string) => void
 }
 
+const processoVivo = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (e) {
+    // EPERM: o processo existe, só não é nosso
+    return (e as NodeJS.ErrnoException).code === 'EPERM'
+  }
+}
+
+/** Conta as cópias deste processo: cada `mover` em outro disco tem a sua pasta parcial. */
+let copiasParciais = 0
+
 /**
- * Move arquivo ou pasta (atalho vai como atalho). Em outro disco, copia para `<destino>.sa-movendo`, troca o nome
- * para o destino e só então tira a origem: o destino nunca aparece pela metade. Se a cópia falha, a parte copiada
- * sai e a origem fica inteira; a sobra de um processo que caiu no meio sai na tentativa seguinte.
+ * Apaga as cópias parciais (`.<nome>.<pid>.<n>.sa-movendo`) que um processo deixou ao cair no meio de um `mover`
+ * para este destino. A de um processo que ainda existe fica: pode ser uma cópia em andamento.
+ */
+function limparCopiasParciais(para: string): void {
+  const dir = dirname(para)
+  const base = `.${basename(para)}.`
+  let nomes: string[]
+  try {
+    nomes = readdirSync(dir)
+  } catch {
+    return
+  }
+  for (const n of nomes) {
+    const m = n.startsWith(base) ? /^([1-9]\d*)\.\d+\.sa-movendo$/.exec(n.slice(base.length)) : null
+    if (!m || processoVivo(Number(m[1]))) continue
+    try {
+      rmSync(join(dir, n), { recursive: true, force: true })
+    } catch {
+      // em uso ou já apagada por outro processo: fica para a próxima tentativa
+    }
+  }
+}
+
+/**
+ * Move arquivo ou pasta (atalho vai como atalho). Em outro disco, copia para `.<nome>.<pid>.<n>.sa-movendo` na pasta
+ * do destino, troca o nome para o destino e só então tira a origem: o destino nunca aparece pela metade. O nome da
+ * cópia parcial é de cada processo (dois processos no mesmo destino não mexem na cópia um do outro) e começa com
+ * ponto (as listagens de pastas não a mostram). Se a cópia falha, a parte copiada sai e a origem fica inteira; a
+ * sobra de um processo que caiu no meio sai na tentativa seguinte para o mesmo destino.
  */
 export function mover(de: string, para: string, ops: OpsMover = {}): void {
   if (existe(para)) throw new Error(`já existe: ${para}`)
@@ -216,11 +255,13 @@ export function mover(de: string, para: string, ops: OpsMover = {}): void {
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'EXDEV') throw e
   }
-  const parcial = `${para}.sa-movendo`
-  rmSync(parcial, { recursive: true, force: true })
+  limparCopiasParciais(para)
+  const parcial = join(dirname(para), `.${basename(para)}.${process.pid}.${++copiasParciais}.sa-movendo`)
   try {
     if (ops.copiar) ops.copiar(de, parcial)
     else cpSync(de, parcial, { recursive: true, verbatimSymlinks: true })
+    // Outro processo pode ter terminado o mesmo mover enquanto este copiava: o destino dele não é trocado.
+    if (existe(para)) throw new Error(`já existe: ${para}`)
     renomear(parcial, para)
   } catch (e) {
     rmSync(parcial, { recursive: true, force: true })

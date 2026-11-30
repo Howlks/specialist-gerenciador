@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 import { describe, expect, test } from 'vitest'
 import { atualizarCarregador, confirmarVersao, criarAtualizacao } from '../../src/agente/atualizacao'
 import { garantirToken, gravarEstado, lerEstado, limparProcesso } from '../../src/agente/estado'
-import { ErroConfig, TENTATIVAS_DE_EDITAR, editConfig, emOperacao, moveDir, writeJson } from '../../src/agente/files'
+import { ErroConfig, TENTATIVAS_DE_EDITAR, editConfig, emOperacao, listDirs, moveDir, writeJson } from '../../src/agente/files'
 import { criarLog } from '../../src/agente/log'
 import { sha256 } from '../../src/agente/pacote'
 import { criarRpc } from '../../src/agente/rpc'
@@ -272,6 +272,26 @@ describe('moveDir para outro disco (desligar e ligar uma skill)', () => {
     expect(readFileSync(join(para, 'SKILL.md'), 'utf8')).toBe('inteira')
     expect(existsSync(de)).toBe(false)
     expect(() => moveDir(para, para)).toThrow('destino já existe')
+  })
+
+  test('a cópia em andamento não aparece como skill na lista de pastas', () => {
+    const raiz = tmp()
+    const de = join(raiz, 'skills', 'roblox')
+    const para = join(raiz, 'disabled', 'skills', 'roblox')
+    mkdirSync(de, { recursive: true })
+    writeFileSync(join(de, 'SKILL.md'), 'inteira')
+    let durante: string[] = ['não rodou']
+    let noDisco: string[] = []
+    const copiar = (_de: string, destino: string) => {
+      mkdirSync(destino, { recursive: true })
+      writeFileSync(join(destino, 'SKILL.md'), 'inteira')
+      durante = listDirs(dirname(para))
+      noDisco = readdirSync(dirname(para))
+    }
+    moveDir(de, para, { renomear: outroDisco, copiar })
+    expect(noDisco).toHaveLength(1)
+    expect(durante).toEqual([])
+    expect(listDirs(dirname(para))).toEqual(['roblox'])
   })
 })
 describe('editConfig: o Claude Code grava no arquivo entre a leitura e a gravação', () => {
