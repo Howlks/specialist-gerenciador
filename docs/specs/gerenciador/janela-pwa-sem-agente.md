@@ -35,7 +35,7 @@ R24. Na demonstração, `open` só abre URL `http:` ou `https:`, com `noopener`.
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/sistema.ts:75` — URLs permitidas (`:125` navegadores com modo app, `:268` abrir a janela)
+- `apps/gerenciador/src/agente/sistema.ts:74` — URLs permitidas (`:124` navegadores com modo app, `:275` abrir a janela)
 - `apps/gerenciador/src/interface/src/main.tsx:46` — registra o SW e decide entre o `App` e a tela sem agente
 - `apps/gerenciador/src/interface/public/sw.js:3` — service worker
 - `apps/gerenciador/src/interface/public/manifest.webmanifest` — manifesto
@@ -58,4 +58,4 @@ R24. Na demonstração, `open` só abre URL `http:` ou `https:`, com `noopener`.
 - Com 401 no SSE, a faixa "Tentando de novo" fica para sempre. O servidor responde 401 em `/api/eventos` sem sessão (`apps/gerenciador/src/agente/servidor.ts:273`), e o `EventSource` não reconecta depois de resposta que não é 200. `apps/gerenciador/src/interface/src/api/http.ts:115`
 - A faixa só some recarregando a página: `EVENTO_CONEXAO` só é disparado com `detail: true`, embora o comentário fale em `false` quando volta. `apps/gerenciador/src/interface/src/api/http.ts:118`
 - O comentário diz que, no app, o link abre "no navegador do sistema". Na verdade abre com `window.open` da própria janela. `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:11`
-- No Firefox e no Safari não há modo app nem PWA: a janela abre como aba comum. `apps/gerenciador/src/agente/sistema.ts:125`
+- No Firefox e no Safari não há modo app nem PWA: a janela abre como aba comum. `apps/gerenciador/src/agente/sistema.ts:124`

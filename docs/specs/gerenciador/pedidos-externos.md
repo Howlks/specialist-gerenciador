@@ -32,7 +32,7 @@ R18. Um evento `request` abre o modal dele no lugar do modal aberto, sem pergunt
 - `apps/gerenciador/src/agente/servidor.ts:315` — `/api/pedido`
 - `apps/gerenciador/src/agente/inicio.ts:144` — `/api/pedido` vira pedido com origem `app`
 - `apps/gerenciador/src/agente/controller.ts:159` — `handleRequest`
-- `apps/gerenciador/src/agente/rpc.ts:93` — `naJanela`; `decode` e `dismissRequest` na linha 220
+- `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`; `decode` e `dismissRequest` nas linhas 247 e 251
 - `apps/gerenciador/src/interface/src/main.tsx:26` — parâmetros da URL
 - `apps/gerenciador/src/interface/src/state/request-actions.ts:30` — qual modal abre
 - `apps/gerenciador/src/interface/src/state/actions.ts:37` — abrir o plano e avisar ids desconhecidos

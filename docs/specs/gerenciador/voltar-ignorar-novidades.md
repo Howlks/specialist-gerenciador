@@ -40,7 +40,7 @@ R23. `ignoreVersion` sem conseguir gravar dá erro e a marca não fica valendo; 
 - `apps/gerenciador/src/agente/versoes.ts:126` — versão ignorada
 - `apps/gerenciador/src/agente/versoes.ts:145` — gravação e a falha guardada; `:254` — passo de aviso da tarefa
 - `apps/gerenciador/src/agente/versoes.ts:222` — novidades
-- `apps/gerenciador/src/agente/rpc.ts:162` — chamadas `rollback`, `ignoreVersion`, `changelog`
+- `apps/gerenciador/src/agente/rpc.ts:173` — chamadas `rollback`, `ignoreVersion`, `changelog`
 - `apps/gerenciador/src/agente/controller.ts:168` — depois da tarefa: tira a versão usada e verifica de novo
 - `apps/gerenciador/src/interface/src/features/versoes/Versoes.tsx:14` — novidades, ações na gaveta e modal de voltar
 - `apps/gerenciador/src/interface/src/main.tsx:35` — link `?voltar=`
