@@ -22,7 +22,7 @@ export function createDemoAccount(emit: (a: AccountState) => void, entries: () =
   }
   set({})
 
-  const calls: Pick<SaCalls, 'accountLogin' | 'accountCancel' | 'accountLogout' | 'accountSync' | 'accountErase' | 'accountDismiss'> = {
+  const calls: Pick<SaCalls, 'accountLogin' | 'accountCancel' | 'accountLogout' | 'accountSync' | 'accountFocus' | 'accountErase' | 'accountDismiss'> = {
     accountLogin: async () => {
       loginTimer = setTimeout(() => set({ busy: null, user: USER, lastSync: new Date().toISOString(), error: null }), 1200)
       return set({ busy: 'login', error: null })
@@ -36,6 +36,7 @@ export function createDemoAccount(emit: (a: AccountState) => void, entries: () =
       setTimeout(() => set({ busy: null, lastSync: new Date().toISOString() }), 800)
       return set({ busy: 'sync' })
     },
+    accountFocus: async () => state,
     accountErase: async () => {
       dismissed = new Set(CHOSEN)
       return set({ lastSync: new Date().toISOString() })
