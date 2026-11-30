@@ -3,8 +3,9 @@
 // Então o app gera o .zip de cada skill (a pasta com o SKILL.md), a pessoa envia uma vez em
 // Personalizar > Skills, e a skill passa a valer no Claude.ai e no Claude Code na web.
 // O app guarda a lista do que foi levado, para gerar de novo depois de uma atualização.
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
+import { apagar } from '@specialist-agent/core/node/controlador/apagar'
 import type { Entry, WebExportResult, WebFile, WebRecord } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
@@ -94,7 +95,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
       for (const x of arquivos) {
         if (doItem.has(x.file.toLowerCase())) continue
         try {
-          rmSync(x.file, { force: true })
+          apagar(x.file)
         } catch {
           // preso: fica no disco
         }
@@ -106,7 +107,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     for (const f of db.itens[entry.key]?.files || []) {
       if (novos.has(f.file.toLowerCase()) || deOutros.has(f.file.toLowerCase()) || !apagavel(f.file)) continue
       try {
-        rmSync(f.file, { force: true })
+        apagar(f.file)
       } catch {
         // arquivo preso: fica no disco, some só da lista
       }
@@ -129,7 +130,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
       // .zip que outro item também lista (gerado antes desta regra) fica no disco.
       if (deOutros.has(f.file.toLowerCase()) || !apagavel(f.file)) continue
       try {
-        rmSync(f.file, { force: true })
+        apagar(f.file)
       } catch {
         // arquivo preso ou sem permissão: some só da lista
       }

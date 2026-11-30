@@ -38,7 +38,7 @@ R11. Permissão: `contents: read`. Sem segredos. Limite de 20 minutos por caso.
 - `apps/web/public/instalar.sh`, `apps/web/public/instalar.ps1` — instaladores
 - `.github/workflows/validar.yml:6` — gatilhos; `:27` — chamada
 - `.github/workflows/lancar-versao.yml:72` — chamada antes de lançar
-- `packages/cli/src/agente/instalacao.ts:240` — `configurar`; `:535` — `remover`
+- `packages/cli/src/agente/instalacao.ts:241` — `configurar`; `:534` — `remover`
 
 ## Testes
 
@@ -50,6 +50,6 @@ R11. Permissão: `contents: read`. Sem segredos. Limite de 20 minutos por caso.
 - Em "Lançar versão", o pacote testado é o do commit que disparou, não o do commit de release, que nasce depois do `git pull --rebase` e do `versao.mjs --aplicar` (`.github/workflows/lancar-versao.yml:113-117`).
 - O código secreto só tem o tamanho conferido (`scripts/conferir-agente.mjs:71`): nem formato nem entropia.
 - Só os 3 primeiros IPv4 externos são testados, e nenhum IPv6 (`scripts/conferir-agente.mjs:100-101`).
-- No Windows, o atalho da área de trabalho e os links `specialist-agent://` que `configurar` cria (`packages/cli/src/agente/instalacao.ts:268`, `:310`) não são conferidos na instalação nem na remoção (`scripts/conferir-agente.mjs:24`). A pasta `bin` no PATH do usuário (`packages/cli/src/agente/sistemas.ts:73`, `:91`) também não: o workflow chama o `.cmd` pelo caminho inteiro (`.github/workflows/testar-instalacao.yml:75`).- Depois de `remover --tudo`, só a saída de `~/.specialist-agent/agente` é conferida (`scripts/conferir-agente.mjs:59`); o Node próprio e os dados em `~/.specialist-agent`, que o remover apaga (`packages/cli/src/agente/instalacao.ts:579`, `:584`), não.
+- No Windows, o atalho da área de trabalho e os links `specialist-agent://` que `configurar` cria (`packages/cli/src/agente/instalacao.ts:269`, `:311`) não são conferidos na instalação nem na remoção (`scripts/conferir-agente.mjs:24`). A pasta `bin` no PATH do usuário (`packages/cli/src/agente/sistemas.ts:73`, `:91`) também não: o workflow chama o `.cmd` pelo caminho inteiro (`.github/workflows/testar-instalacao.yml:75`).- Depois de `remover --tudo`, só a saída de `~/.specialist-agent/agente` é conferida (`scripts/conferir-agente.mjs:59`); o Node próprio e os dados em `~/.specialist-agent`, que o remover apaga (`packages/cli/src/agente/instalacao.ts:578`, `:583`), não.
 - O conector MCP, o controlador de contexto e uma instalação de item do catálogo não entram neste teste.
 - `npm ci` roda os scripts de instalação das dependências (sem `--ignore-scripts`).

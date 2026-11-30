@@ -34,7 +34,7 @@ R24. `projeto --gravar` monta `itens` com os itens do Claude Code que têm `cata
 
 - `packages/core/src/controlador/tipos.ts:5-7` — `IA`, `IAS` e `NOME_IA` ganham cada IA nova (R17, R20)
 - `packages/core/src/node/controlador/controlador.ts:88` — fábricas dos adaptadores (R1); `:202` e `:273` — `planoPerfil` e `aplicarPerfil` aceitam o `Perfil` do manifesto (R23)
-- `packages/core/src/node/controlador/arquivos.ts:16` — `lerJson` passa a ler JSONC; as gravações de `packages/core/src/node/controlador/biblioteca.ts:133`, `:189`, `:215` e `:248` mudam só a chave (R15)
+- `packages/core/src/node/controlador/arquivos.ts:17` — `lerJson` passa a ler JSONC; as gravações de `packages/core/src/node/controlador/biblioteca.ts:134`, `:190`, `:216` e `:249` mudam só a chave (R15)
 - `packages/core/src/node/controlador/claude.ts:23` — `RegistroPlugin` ganha `gitCommitSha`; `apps/gerenciador/src/agente/files.ts:207` — `readGitInfo` passa para `packages/core/src/node`, e o agente usa a do núcleo (R8, R24)
 - `packages/cli/src/controlador.ts:20` — `lerIa`; `:29` — `iaDoCliente` (R3, R16, R17)
 - `packages/cli/src/help.ts:169`, `:173` e `:189`, `packages/cli/src/commands/perfil.ts:19` e `packages/cli/src/commands/contexto.ts:52` — textos com as três IAs fixas (R17); a ajuda ganha `projeto`
@@ -51,7 +51,7 @@ R24. `projeto --gravar` monta `itens` com os itens do Claude Code que têm `cata
 
 ## Falhas conhecidas
 
-- A biblioteca lê a configuração com `lerConfigJson`, que recusa comentário e vírgula no fim e para a mudança com o caminho no erro (`packages/core/src/node/controlador/arquivos.ts:51-62`; `nucleo/controlador-biblioteca.md` R16). Numa config JSONC, guardar, devolver e registrar o conector abortam sempre, até a R15.
+- A biblioteca lê a configuração com `lerConfigJson`, que recusa comentário e vírgula no fim e para a mudança com o caminho no erro (`packages/core/src/node/controlador/arquivos.ts:52-63`; `nucleo/controlador-biblioteca.md` R16). Numa config JSONC, guardar, devolver e registrar o conector abortam sempre, até a R15.
 - Os comentários de `packages/core/src/controlador/tipos.ts:4` e `packages/core/src/node/controlador/adaptador.ts:2` prometem adaptador próprio ao ChatGPT, contra a R3. `iaDoCliente` já devolve `null` para cliente desconhecido (`packages/cli/src/controlador.ts:35-41`; `nucleo/conector-mcp.md` R12), como a R3 pede.
 - Não há bateria comum: `packages/core/test/controlador-adaptadores.test.ts:17` tem um `describe` por IA, com casos próprios, e `packages/core/test/casa-falsa.ts:30` monta só Claude Code, Cursor e Codex.
 - O plano instala o HEAD (`packages/core/src/plan.ts:118`, `:128`) e `seg.commit` guarda 12 hex (`seguranca-do-catalogo.md` R13): nada instala nem confere o commit do manifesto antes de `seguranca-fase-2.md` R1 a R3.

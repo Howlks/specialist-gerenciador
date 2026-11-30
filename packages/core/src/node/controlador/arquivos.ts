@@ -1,6 +1,7 @@
 // Arquivos do controlador: JSON e texto gravados de forma atômica, mover sem apagar e listar pastas.
-import { chmodSync, closeSync, copyFileSync, fsyncSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, copyFileSync, fsyncSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
+import { apagar } from './apagar.ts'
 import { copiarPasta, fsyncPasta } from './copiar.ts'
 
 export function lerTexto(arquivo: string): string | null {
@@ -88,7 +89,7 @@ function limparTemporarios(arquivo: string): void {
     if (!n.startsWith(base) || !/^\d+\.(?:sa-)?tmp$/.test(n.slice(base.length))) continue
     try {
       const p = join(dir, n)
-      if (Date.now() - statSync(p).mtimeMs > TEMPORARIO_VELHO_MS) rmSync(p, { force: true })
+      if (Date.now() - statSync(p).mtimeMs > TEMPORARIO_VELHO_MS) apagar(p)
     } catch {
       // em uso ou já apagado por outro processo: fica para a próxima gravação
     }
@@ -120,7 +121,7 @@ export function gravarTexto(arquivo: string, texto: string, { modo, esperado }: 
     if (esperado !== undefined) conferirNaoMudou(arquivo, esperado)
     renameSync(tmp, arquivo)
   } catch (e) {
-    rmSync(tmp, { force: true })
+    apagar(tmp)
     throw e
   }
 }
@@ -259,7 +260,7 @@ function limparCopiasParciais(para: string): void {
     const m = n.startsWith(base) ? /^([1-9]\d*)\.\d+\.sa-movendo$/.exec(n.slice(base.length)) : null
     if (!m || processoVivo(Number(m[1]))) continue
     try {
-      rmSync(join(dir, n), { recursive: true, force: true })
+      apagar(join(dir, n))
     } catch {
       // em uso ou já apagada por outro processo: fica para a próxima tentativa
     }
@@ -294,14 +295,14 @@ export function mover(de: string, para: string, ops: OpsMover = {}): void {
     if (existe(para)) throw new Error(`já existe: ${para}`)
     renomear(parcial, para)
   } catch (e) {
-    rmSync(parcial, { recursive: true, force: true })
+    apagar(parcial)
     throw e
   }
   try {
     // A troca de nome também vai para o disco antes de a origem sair (no Windows, só os arquivos vão).
     fsyncPasta(dirname(para))
     if (ops.apagarOrigem) ops.apagarOrigem(de)
-    else rmSync(de, { recursive: true, force: true })
+    else apagar(de)
   } catch (e) {
     throw new ErroOrigemFicou(de, para, (e as NodeJS.ErrnoException).code || (e as Error).message)
   }

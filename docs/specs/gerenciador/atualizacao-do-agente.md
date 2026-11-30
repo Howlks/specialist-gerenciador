@@ -63,4 +63,4 @@ R17. `atual.json` e `iniciar.mjs` são sempre gravados num temporário, mandados
 - O instalador do site (`instalar.sh`, `instalar.ps1`) confia no sha256 do `app.json` e no SHASUMS256.txt do nodejs.org, sem assinatura: falta a assinatura do pacote e do catálogo (entrega à parte).
 - O `atual.json` consertado pelo carregador (R17) não tem `prova` nem `ruins`: a lista de versões que não abriram neste computador se perde (uma delas pode ser oferecida de novo), e, se a versão escolhida carrega e cai depois, nenhuma partida volta sozinha para a anterior. Sem a `versao` no `agente.json`, uma versão baixada que esperava instalar é a mais nova e passa a ser a versão em uso.
 - suspeita: `updateDownload` roda sem a chave da janela (grava o arquivo da versão nova; instalar pede a chave). Quem já gravou `autoUpdate` ligado troca sem clique. `apps/gerenciador/src/agente/rpc.ts`
-- suspeita: `install()` grava `atual.json` sem conferir se `versoes/<v>` ainda existe. `apps/gerenciador/src/agente/atualizacao.ts:151`
+- suspeita: `install()` grava `atual.json` sem conferir se `versoes/<v>` ainda existe. `apps/gerenciador/src/agente/atualizacao.ts:152`
