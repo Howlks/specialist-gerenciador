@@ -36,15 +36,14 @@ Até umas 60 linhas. Passou disso, a feature é duas.
 
 ## Ordem de construção
 
-As specs de `planejado/`, na ordem em que entram. Várias repetem a mesma decisão em aberto: responda uma vez e acerte todas antes de construir.
+As specs de `planejado/`, por etapa. Cada etapa entrega um pouco de cada frente (programa, segurança, aprender e comunidade), e a seguinte só começa com a anterior no ar. Dentro da etapa, vale a ordem da lista. Várias specs repetem a mesma decisão em aberto: responda uma vez e acerte todas antes de construir.
 
-1. **Abrir sem perigo:** sem spec planejada. As correções de perda de dados e de confirmação já estão no código e nas specs de cada feature; os defeitos que restam estão nas issues com a etiqueta `bug`, e cada correção muda a spec da feature.
-2. **Confiança:** [segurança, fase 2](planejado/seguranca-fase-2.md) e [varredura de todo item](planejado/varredura-de-todo-item.md).
-3. **Perfis pela janela:** [conselheiro](planejado/conselheiro.md) e [perfil por ferramenta](planejado/perfil-por-ferramenta.md).
-4. **Guias e perfis compartilhados:** [guias e dicas](planejado/guias-e-dicas.md) e [perfis compartilhados](planejado/perfis-compartilhados.md).
-5. **Cada IA:** [gerenciador em todas as IAs](planejado/gerenciador-em-todas-as-ias.md), [mais IAs e manifesto](planejado/mais-ias-e-manifesto.md) e [instalar pela web](planejado/instalar-pela-web.md).
-6. **Catálogo e equipe:** [catálogo privado](planejado/catalogo-privado.md), [política de equipe](planejado/politica-de-equipe.md), [cópia em Git](planejado/backup-em-git.md), [ranking por instalação](planejado/ranking-por-instalacao.md) e [nota por avaliação](planejado/nota-por-avaliacao.md).
-7. **Depois:** [assinatura e lista de componentes](planejado/assinatura-e-sbom.md), [conector isolado](planejado/conector-isolado.md) e [envio pela URL](planejado/envio-pela-url.md).
+0. **Abrir sem perigo:** sem spec planejada. As correções de perda de dados e de confirmação já estão no código e nas specs de cada feature; os defeitos que restam estão nas issues com a etiqueta `bug`, e cada correção muda a spec da feature. O roteiro de publicação está em [PUBLICAR.md](../PUBLICAR.md) e [COMUNIDADE.md](../COMUNIDADE.md).
+1. **Criar e compartilhar:** [página do pack](planejado/pagina-do-pack.md), [pack compartilhado](planejado/pack-compartilhado.md), [capa do pack](planejado/capa-do-pack.md), [painel de números](planejado/painel-de-numeros.md), [boletim semanal](planejado/boletim-semanal.md) e [avisos no Discord](planejado/avisos-no-discord.md).
+2. **Confiança:** [segurança, fase 2](planejado/seguranca-fase-2.md), [varredura de todo item](planejado/varredura-de-todo-item.md), [relatório de segurança](planejado/relatorio-de-seguranca.md), [relatório do ecossistema](planejado/relatorio-do-ecossistema.md), [agentes no catálogo](planejado/agentes-no-catalogo.md), [conector hospedado](planejado/conector-hospedado.md), [ranking por instalação](planejado/ranking-por-instalacao.md) e [setups de referência](planejado/setups-de-referencia.md).
+3. **Perfis e comunidade:** [conselheiro](planejado/conselheiro.md), [perfil por ferramenta](planejado/perfil-por-ferramenta.md), [guias e dicas](planejado/guias-e-dicas.md), [a IA explica o item](planejado/ia-explica-o-item.md), [perfis compartilhados](planejado/perfis-compartilhados.md), [tela de perfis](planejado/tela-de-perfis.md), [vitrine de perfis](planejado/vitrine-de-perfis.md), [dicas da comunidade](planejado/dicas-da-comunidade.md), [dicas do sistema](planejado/dicas-do-sistema.md), [criar skill](planejado/criar-skill.md), [analisar item de fora](planejado/analisar-item-de-fora.md), [cópia em Git](planejado/backup-em-git.md) e [aviso de cache](planejado/aviso-de-cache.md).
+4. **Cada IA e equipes:** [gerenciador em todas as IAs](planejado/gerenciador-em-todas-as-ias.md), [gerenciar Cursor e Codex](planejado/gerenciar-cursor-e-codex.md), [mais IAs e manifesto](planejado/mais-ias-e-manifesto.md), [instalar pela web](planejado/instalar-pela-web.md), [catálogo privado](planejado/catalogo-privado.md), [política de equipe](planejado/politica-de-equipe.md), [regras e instruções](planejado/regras-e-instrucoes.md), [sobreposição entre projetos](planejado/sobreposicao-entre-projetos.md) e [nota por avaliação](planejado/nota-por-avaliacao.md).
+5. **Depois:** [assinatura e lista de componentes](planejado/assinatura-e-sbom.md), [conector isolado](planejado/conector-isolado.md) e [envio pela URL](planejado/envio-pela-url.md).
 
 ## Índice
 
@@ -144,12 +143,16 @@ As specs de `planejado/`, na ordem em que entram. Várias repetem a mesma decis�
 - [Versão e lançamento](operacao/versao-e-lancamento.md)
 - [Vitrine da comunidade](operacao/vitrine-da-comunidade.md) — parcial
 
-### planejado (30)
+### planejado (39)
 
 - [A IA explica o item na conversa](planejado/ia-explica-o-item.md): O conector MCP devolve, em `get_item` e `install_plan`, o guia do item: como funciona, o que muda no computador e o que a verificação leu e não leu.
+- [Agentes no catálogo](planejado/agentes-no-catalogo.md): O catálogo passa a ter agentes como tipo de item: um arquivo de agente que a IA chama para uma tarefa, como revisar, testar ou desenhar.
 - [Analisar um item de fora do catálogo](planejado/analisar-item-de-fora.md): A pessoa aponta uma pasta, cola o endereço de um repositório do GitHub ou escolhe uma skill, plugin ou conector que já tem instalado e que não está no catálogo.
 - [Assinatura, lista de componentes e proveniência](planejado/assinatura-e-sbom.md): O pacote do projeto sai da Release assinado pelo próprio lançamento e com a lista de componentes (SBOM) dentro dele.
 - [Aviso de custo de cache](planejado/aviso-de-cache.md): Trocar de perfil ou ligar e desligar um item muda o começo do prompt de uma sessão do Claude Code que está aberta.
+- [Avisos no Discord](planejado/avisos-no-discord.md): Quando um pack da comunidade é aprovado, uma versão sai ou um boletim é publicado, uma mensagem vai para um canal do Discord por webhook.
+- [Boletim semanal](planejado/boletim-semanal.md): Toda sexta uma Action monta o rascunho do boletim com o que mudou nos dados da semana e abre um pull request.
+- [Capa do pack](planejado/capa-do-pack.md): Cada pack oficial pode ter uma capa, como a caixa de uma expansão de jogo.
 - [Catálogo privado ao lado do público](planejado/catalogo-privado.md): A pessoa ou a equipe aponta o Specialist Agent para um repositório Git próprio, com itens e packs no mesmo formato do catálogo.
 - [Conector hospedado](planejado/conector-hospedado.md): Um conector MCP por HTTP deixa a IA buscar no catálogo e ler skills sem instalar nada.
 - [Conector MCP isolado](planejado/conector-isolado.md): A pessoa instala um conector MCP do catálogo com limites que ela escolhe: sem rede ou só com os endereços da lista, só com as pastas que indicar e sem as variáveis de ambiente da sessão.
@@ -165,11 +168,16 @@ As specs de `planejado/`, na ordem em que entram. Várias repetem a mesma decis�
 - [Instalar pela web](planejado/instalar-pela-web.md): Deixa a pessoa pôr skills, plugins e conectores na IA dela pelo site, sem o gerenciador.
 - [Mais IAs e manifesto do projeto](planejado/mais-ias-e-manifesto.md): Prepara o controlador de contexto para mais IAs e deixa o setup de um projeto reproduzível.
 - [Nota de qualidade por avaliação](planejado/nota-por-avaliacao.md): Cada skill do catálogo ganha uma nota medida: a mesma tarefa roda sem e com a skill, e a nota mostra o acerto e os tokens gastos nas duas.
+- [Pack compartilhado](planejado/pack-compartilhado.md): Hoje o link `?setup=<código>` soma os itens ao setup de quem abre, sem mostrar o que veio e sem perguntar.
+- [Página do pack](planejado/pagina-do-pack.md): Cada pack oficial ganha uma página própria, `/packs/<id>`.
+- [Painel de números](planejado/painel-de-numeros.md): Toda semana uma Action junta os números públicos do projeto num arquivo versionado, `data/numeros.json`: downloads, estrelas, issues e packs enviados.
 - [Perfil que liga só parte das ferramentas de um conector](planejado/perfil-por-ferramenta.md): Hoje um perfil liga o conector MCP inteiro ou o guarda inteiro.
 - [Perfis compartilhados](planejado/perfis-compartilhados.md): A pessoa exporta um perfil do controlador de contexto num código: os itens que ficam ligados, os que ficam guardados e uma nota de para que serve.
 - [Política de equipe: lista permitida, item obrigatório e auditoria](planejado/politica-de-equipe.md): Um arquivo de política, no repositório do projeto ou na máquina, diz quais itens do catálogo e quais donos são permitidos, proibidos ou obrigatórios.
 - [Ranking por instalação real](planejado/ranking-por-instalacao.md): Quem quiser liga, no gerenciador, uma contagem anônima: a cada item do catálogo instalado, o agente manda o id do item e nada mais.
 - [Regras e arquivos de instruções](planejado/regras-e-instrucoes.md): A pessoa vê, mede e controla o que as IAs leem como instrução: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, as regras `.claude/rules` e `.cursor/rules`.
+- [Relatório de segurança](planejado/relatorio-de-seguranca.md): Um comando e um botão geram o relatório do que está instalado nas IAs deste computador: o selo de cada item, o que ficou fora do catálogo e os sinais de risco na configuração.
+- [Relatório do ecossistema](planejado/relatorio-do-ecossistema.md): A cada trimestre, um relatório público resume o que a leitura de segurança do catálogo achou: quantos itens foram lidos, quantos têm achado e de que tipo.
 - [Segurança, fase 2](planejado/seguranca-fase-2.md): Fecha a distância entre o que foi analisado e o que é instalado: o plano e a atualização usam o commit liberado e versões exatas.
 - [Setups de referência](planejado/setups-de-referencia.md): Mostra como pessoas e equipes conhecidas configuram a IA para web, vídeo, dados e outros usos.
 - [Sobreposição entre projetos](planejado/sobreposicao-entre-projetos.md): `specialist-agent sobreposicao` lê a pasta global de cada IA e os projetos do computador e mostra três coisas: a mesma skill, agente, comando ou conector copiada em vários lugares, versões diferentes do mesmo item e itens com nomes diferentes que fazem a mesma coisa.
