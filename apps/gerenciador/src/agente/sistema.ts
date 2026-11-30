@@ -82,8 +82,11 @@ export function urlPermitida(url: string, os: OS): string | null {
   return null
 }
 
-/** Texto entre aspas simples no PowerShell. */
-export const psTexto = (s: string) => "'" + String(s).replace(/'/g, "''") + "'"
+// O PowerShell fecha um texto entre aspas simples com a reta e também com as quatro curvas (U+2018, U+2019, U+201A e U+201B).
+const ASPAS_SIMPLES_PS = new RegExp(`['${String.fromCharCode(0x2018, 0x2019, 0x201a, 0x201b)}]`, 'g')
+
+/** Texto entre aspas simples no PowerShell. Cada aspa simples de dentro, reta ou curva, vai dobrada por ela mesma. */
+export const psTexto = (s: string) => "'" + String(s).replace(ASPAS_SIMPLES_PS, '$&$&') + "'"
 
 /** Script do PowerShell sem passar pelo parser de linha de comando (UTF-16LE em base64). */
 export const psCodificado = (script: string) => Buffer.from(script, 'utf16le').toString('base64')

@@ -293,6 +293,9 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       configurar: scriptConfigurarWindows({ ...alvo, inicioAutomatico: true, areaDeTrabalho: true }),
       semAtalhos: scriptConfigurarWindows({ ...alvo, inicioAutomatico: false, areaDeTrabalho: false, protocolo: false }),
       remover: scriptRemoverWindows('C:\\B'),
+      // Apóstrofo curvo no nome do usuário: o PowerShell também fecha o texto com ele.
+      aspaCurva: scriptConfigurarWindows({ ...alvo, node: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\node.exe`, bin: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\bin`, inicioAutomatico: true, areaDeTrabalho: true }),
+      removerAspaCurva: scriptRemoverWindows(`C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\bin`),
     }
     for (const [nome, texto] of Object.entries(scripts)) {
       const arquivo = join(dir, `${nome}.ps1`)
