@@ -27,7 +27,7 @@ R10. Entrada de `ia` `cursor` ou `codex` não tem uso: `usageOf` e `usageForEntr
 - `apps/gerenciador/src/agente/scanner.ts:179` — `scan`: junta a fonte nova em `:182` e põe os `itemId` dela em `known` (`:183`) (R1)
 - novo: `apps/gerenciador/src/agente/other-ias.ts` — lê os adaptadores, aplica a dona da pasta e monta as entradas (R1 a R8)
 - `packages/core/src/node/controlador/cursor.ts:35` e `packages/core/src/node/controlador/codex.ts:37` — `inventario`, usado sem mudança; `packages/core/src/node/controlador/adaptador.ts:51` — `Adaptador`
-- `apps/gerenciador/src/shared/types.ts:31` — `Entry` ganha `ia` (R3)
+- `apps/gerenciador/src/shared/types.ts:39` — `Entry` ganha `ia` (R3)
 - `apps/gerenciador/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:53` — `usageOf` (R10); `:92` — `sourceLine` (R9)
 - `apps/gerenciador/src/agente/usage.ts:183` — `usageForEntry` (R10); `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:63` — linhas da tela Uso (R10)
 - `apps/gerenciador/src/interface/src/features/installed/EntryTable.tsx:18` e `apps/gerenciador/src/interface/src/state/store.ts:43` — fileira de chips e filtro por IA (R9); textos em `apps/gerenciador/src/interface/src/i18n/pt/base.ts:124` e `apps/gerenciador/src/interface/src/i18n/en/base.ts:125`
@@ -41,7 +41,7 @@ R10. Entrada de `ia` `cursor` ou `codex` não tem uso: `usageOf` e `usageForEntr
 
 ## Falhas conhecidas
 
-- O scan só monta a lista com as fontes do Claude Code (`apps/gerenciador/src/agente/scanner.ts:182`, `apps/gerenciador/src/agente/env.ts:40`), e `Entry` não tem `ia` (`apps/gerenciador/src/shared/types.ts:31`). A chave é `skill:<pasta>` (`apps/gerenciador/src/agente/scanner.ts:83`): duas IAs com a mesma pasta dividiriam o `registry.json`, o `status.json` e as versões guardadas.
+- O scan só monta a lista com as fontes do Claude Code (`apps/gerenciador/src/agente/scanner.ts:182`, `apps/gerenciador/src/agente/env.ts:40`), e `Entry` não tem `ia` (`apps/gerenciador/src/shared/types.ts:39`). A chave é `skill:<pasta>` (`apps/gerenciador/src/agente/scanner.ts:83`): duas IAs com a mesma pasta dividiriam o `registry.json`, o `status.json` e as versões guardadas.
 - `toggleSteps` e `removeSteps` mexem só em `~/.claude` e em `~/.specialist-agent/disabled` (`apps/gerenciador/src/agente/ops.ts:120`, `apps/gerenciador/src/agente/claude.ts:235`): com `can.toggle` verdadeiro numa skill do Cursor, o passo moveria a pasta errada. Por isso R7.
 - O uso é atribuído pelo nome (`apps/gerenciador/src/interface/src/state/derived.ts:63-66`), e a tela Uso conta toda skill e conector como 0 uso (`apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:63`). Sem R10, a skill do Cursor tomaria o uso da do Claude Code.
 - Duas contas de tokens de skill: `descrição/4 + 20` no gerenciador (`apps/gerenciador/src/agente/scanner.ts:95`) e `custoListagem` no núcleo (`packages/core/src/controlador/tokens.ts:15`). A lista soma números de duas contas até a do Claude Code passar para o núcleo.

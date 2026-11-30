@@ -48,7 +48,7 @@ R21. `nucleo/controlador-adaptadores.md` ganha R24 com o vocabulário de IA: `cl
 - `packages/core/src/node/controlador/biblioteca.ts:239` — `registrar` ao lado de `criar` (R13); novo: `packages/core/src/node/controlador/remover.ts` — `removerConector` e a lixeira do terminal (R8, R9)
 - `packages/core/src/node/controlador/controlador.ts:227`, `:312`, `:337` — `semRoteador` em `executar`, `guardar` e `devolver` (R5)
 - `apps/gerenciador/src/agente/other-ias.ts` (novo na spec anterior) — passa a ler `universo` (R1, R2, R18)
-- `apps/gerenciador/src/agente/ops.ts:22`, `:55`, `:120`, `:144` — passo `mcp`, plano com `ia`, ligar e remover por IA (R3, R7, R13, R15); `apps/gerenciador/src/agente/rpc.ts:121`, `:125` — `ia` em `plan` e `install` (R15)
+- `apps/gerenciador/src/agente/ops.ts:22`, `:55`, `:120`, `:144` — passo `mcp`, plano com `ia`, ligar e remover por IA (R3, R7, R13, R15); `apps/gerenciador/src/agente/rpc.ts:138`, `:142` — `ia` em `plan` e `install` (R15)
 - `packages/cli/src/commands/instalar.ts:42`, `packages/cli/src/install/execute.ts:37`, `packages/cli/src/install/print.ts:63` — `--ia`, passo `mcp`, "Destino" (R13, R16); novo: `packages/cli/src/commands/remover.ts`; `packages/cli/src/args.ts:68`, `packages/cli/src/run.ts:55`, `packages/cli/src/help.ts` (R9)
 - `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx`, `apps/gerenciador/src/interface/src/state/derived.ts:15`, `apps/gerenciador/src/interface/src/state/store.ts:43`, `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:63` e os textos em `i18n/pt/base.ts` e `i18n/en/base.ts` (R15, R17 a R19)
 
@@ -66,7 +66,7 @@ R21. `nucleo/controlador-adaptadores.md` ganha R24 com o vocabulário de IA: `cl
 - `Step` não tem passo que grave configuração de IA (`packages/core/src/types.ts:132`), e `toJobStep` e `runStep` não conhecem um (`apps/gerenciador/src/agente/ops.ts:22`, `packages/cli/src/install/execute.ts:37`).
 - `toggleSteps` e `removeSteps` decidem só por `source` (`apps/gerenciador/src/agente/ops.ts:120`, `:144`): uma entrada `mcp` do Cursor rodaria `claude mcp remove`.
 - `executar` sempre chama `garantirRoteador` ou `removerCriados` (`packages/core/src/node/controlador/controlador.ts:254-258`), e `removerCriados` apaga o que bate com o valor criado (`packages/core/src/node/controlador/biblioteca.ts:304`): por isso R5 e R13.
-- `plan` e `install` não têm `ia` (`apps/gerenciador/src/agente/rpc.ts:121`, `:125`), e `installedIds` ignora a IA (`apps/gerenciador/src/interface/src/state/derived.ts:15`).
+- `plan` e `install` não têm `ia` (`apps/gerenciador/src/agente/rpc.ts:138`, `:142`), e `installedIds` ignora a IA (`apps/gerenciador/src/interface/src/state/derived.ts:15`).
 - O `registry.json` não guarda a IA: item instalado no Cursor marca "já tenho" para todas (`apps/gerenciador/src/agente/store.ts:29`). O `remover` do terminal não mexe nesse arquivo: o item pode ficar como "já tenho" até a pessoa remover pela janela.
 - A tela Uso e `usageOf` só conhecem o histórico do Claude Code (`apps/gerenciador/src/agente/usage.ts:183`, `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:63`).
 - A confirmar antes de construir: a pasta onde `skills add -a cursor` e `-a codex` com `-g` gravam (o scan lê as três pastas, mas a receita não prova que o item cai numa delas); se o Codex recusa `sse` (suspeita, por isso R12 não dá receita); se `~/.cursor/mcp.json` aceita `url` para conector remoto.

@@ -7,6 +7,7 @@ import { useActions, useI18n, useUi } from '../../state/context'
 import { SettingRow, SettingsList } from '../settings/SettingRow'
 import { TopBar } from '../shell/TopBar'
 import { CloudOffer } from './CloudOffer'
+import { FixGpu } from './FixGpu'
 import { PrereqCell, preGridClass } from './PrereqCell'
 
 const OS_NAME: Record<string, string> = { win: 'Windows', mac: 'macOS', linux: 'Linux' }
@@ -34,6 +35,7 @@ export function PcBody() {
   const version = useUi((s) => s.version)
   const catalog = useUi((s) => s.catalog)
   const base = useUi((s) => s.paths.base)
+  const placa = useUi((s) => s.settings.placa)
   const judge = useJudge()
   if (!hw)
     return (
@@ -57,11 +59,13 @@ export function PcBody() {
       <Tiles compact>
         <Tile label={t('pc.os')} value={OS_NAME[h?.os || ''] || h?.os || '—'} sub={version ? 'Specialist Agent ' + version : ''} />
         <Tile label={t('pc.ram')} value={h?.ram != null ? h.ram + ' GB' : '—'} />
-        <Tile label={t('pc.gpu')} value={gpu} valueStyle={{ fontSize: 14 }} sub={h?.source ? t('pc.source', h.source) : ''} />
-        <Tile label={t('pc.vram')} value={vram} sub={h?.approx ? t('pc.approx') : undefined} />
+        <Tile label={t('pc.gpu')} value={gpu} valueStyle={{ fontSize: 14 }} sub={placa?.gpu ? t('pc.informed') : h?.source ? t('pc.source', h.source) : ''} />
+        <Tile label={t('pc.vram')} value={vram} sub={placa?.vram != null ? t('pc.informed') : h?.approx ? t('pc.approx') : undefined} />
         <Tile label={t('pc.disk')} value={hw.discoLivre != null ? hw.discoLivre + ' GB' : '—'} />
       </Tiles>
       {h?.source === 'erro' && <Note icon="alert">{t('pc.error', h.note || '')}</Note>}
+      {h?.source !== 'erro' && !placa && (h?.approx || h?.note) && <Note icon="info">{t('pc.check')}</Note>}
+      <FixGpu />
       <SectionHeader title={t('pc.runs')} sub={t('pc.runsSub', apps.length)} />
       <Tiles>
         {kinds.map((k) => (

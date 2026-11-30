@@ -16,7 +16,7 @@ R3. A Release leva também `specialist-agent-<versão>.sbom.cdx.json`, cópia ex
 **Conferir no agente**
 R4. Depois de conferir o sha256 (`gerenciador/atualizacao-do-agente.md` R7) e antes de abrir o `.tgz`, o agente baixa `<url do pacote>.sigstore.json` (mesma regra de endereço, até 1 MB, 15 s) e confere com a biblioteca `sigstore` (dependência nova, versão exata publicada há 7 dias ou mais, empacotada no agente), que traz a raiz de confiança do TUF da Sigstore e a guarda em `~/.specialist-agent/confianca/`: cadeia válida; emissor `https://token.actions.githubusercontent.com`; repositório `Howlks/specialist-agent`; workflow `.github/workflows/lancar-versao.yml`; sha256 da atestação igual ao do arquivo baixado. Qualquer falha: `error`, nada extraído, `versoes/<v>.baixando` apagada (R9 de lá). Só lê e grava na pasta da versão e em `confianca/` (`gerenciador/arquivos-no-disco.md` R1 ganha essa pasta).
 R5. Sem o arquivo `.sigstore.json` (resposta de erro) ou sem resposta da Sigstore, o resultado é `error`, sem baixar sem assinatura. `atual.json` não muda e a versão em uso segue.
-R6. `AppUpdateState` (`apps/gerenciador/src/shared/types.ts:273`) ganha `motivo`: `sha256`, `assinatura`, `sem-assinatura`, `sem-rede` ou `null`, preenchido só em `error`. A faixa e a linha da Configuração mostram o texto do motivo, em pt e en (muda `atualizacao-do-agente.md` R4 e R12).
+R6. `AppUpdateState` (`apps/gerenciador/src/shared/types.ts:281`) ganha `motivo`: `sha256`, `assinatura`, `sem-assinatura`, `sem-rede` ou `null`, preenchido só em `error`. A faixa e a linha da Configuração mostram o texto do motivo, em pt e en (muda `atualizacao-do-agente.md` R4 e R12).
 R7. Os instaladores `instalar.sh` e `instalar.ps1`, o `npx` e o modo manual não mudam: a primeira instalação segue só pelo sha256 (`cadeia-de-suprimentos.md` R14). O `README.md` (seção Instalar, nos dois idiomas) ensina a conferir o `.tgz` baixado com `gh attestation verify <arquivo> --repo Howlks/specialist-agent`. Muda `cadeia-de-suprimentos.md` R14.
 
 **Ficha do item**
@@ -35,7 +35,7 @@ R13. O R4 só entra num lançamento depois de existir uma Release com o `.sigsto
 - `packages/cli/scripts/empacotar.mjs:71` — SBOM e `TERCEIROS.txt` pela mesma lista (R2)
 - `apps/gerenciador/src/agente/atualizacao.ts:103-128` — conferência entre o sha256 e a extração (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (novo) — baixa o `.sigstore.json`, confere e guarda a raiz em `confianca/` (R4, R12); `apps/gerenciador/package.json` — a biblioteca `sigstore` (R4)
 - `apps/gerenciador/src/agente/pacote.ts:12` — regra do endereço, também para o `.sigstore.json` (R4)
-- `apps/gerenciador/src/shared/types.ts:273` — `motivo` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — texto do erro; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `en/base.ts`
+- `apps/gerenciador/src/shared/types.ts:281` — `motivo` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — texto do erro; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `en/base.ts`
 - `scripts/seguranca-leitura.mjs` — `consultarPacote` (R8, R9); `scripts/catalogo-publico.mjs:12` — `seg.pacotes` (R10)
 - `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:45`, `apps/web/src/features/seguranca/SecaoSeguranca.tsx:40` — camada `pacotes` (R11)
 - `README.md:17` — como conferir o `.tgz` com `gh attestation verify` (R7)

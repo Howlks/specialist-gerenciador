@@ -60,4 +60,20 @@ describe('Meu PC no agente', () => {
     await expect.poll(() => (c.hw as Hardware & { base: string } | null)?.base).toBe(outra)
     expect(eventos.filter((e) => e.ev === 'hw').length).toBe(2)
   })
+
+  test('a placa informada no Meu PC vai por cima da detectada, no PC do agente e no evento hw', async () => {
+    const { c, settings, janela, eventos } = montar(ECO_DA_BASE)
+    await c.detectHw()
+    await janela('settings', { placa: { vram: 12 } })
+    expect(c.hw?.pc).toMatchObject({ brand: 'nvidia', vram: 12, approx: false })
+    expect(eventos.at(-1)).toMatchObject({ ev: 'hw', data: { pc: { vram: 12 } } })
+    expect(await c.detectHw()).toMatchObject({ pc: { vram: 12 } })
+    // Valor que o --gpu e o --vram do terminal recusam não entra.
+    for (const ruim of [{ gpu: 'voodoo' }, { vram: 2000 }, { vram: '8' }, { ram: 8 }, 'nvidia']) await janela('settings', { placa: ruim })
+    expect(settings.get().placa).toEqual({ vram: 12 })
+    await janela('settings', { placa: { gpu: 'none' } })
+    expect(c.hw?.pc).toMatchObject({ brand: 'none', vram: 0, source: 'informado' })
+    await janela('settings', { placa: null })
+    expect(c.hw?.pc).toMatchObject({ brand: 'nvidia', vram: 4, approx: true })
+  })
 })

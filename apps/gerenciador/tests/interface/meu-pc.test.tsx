@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 // Meu PC na janela: o motivo quando a detecção falha.
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
 import type { Hardware } from '../../src/shared/types'
@@ -32,5 +32,26 @@ describe('Meu PC', () => {
   test('a detecção que falhou mostra o motivo', async () => {
     await abrirMeuPc({ hw: async () => ERRO }, ERRO)
     expect(await screen.findByText('Não deu para ler a placa de vídeo: o PowerShell não respondeu')).toBeTruthy()
+  })
+
+  test('memória aproximada pede para conferir', async () => {
+    const aprox: Hardware = { pc: { os: 'win', brand: 'amd', vram: 4, ram: 32, name: 'AMD Radeon', source: 'Windows', approx: true, note: 'O Windows só informa até 4 GB.' }, prereqs: {}, discoLivre: 50 }
+    await abrirMeuPc({}, aprox)
+    expect(screen.getByText('Confira a placa e a memória dela. Se estiverem erradas, corrija abaixo.')).toBeTruthy()
+    expect(screen.getByText('valor aproximado')).toBeTruthy()
+  })
+
+  test('corrigir a memória da placa: salva nos ajustes, a tela mostra o valor informado e dá para voltar ao detectado', async () => {
+    const { store } = await abrirMeuPc()
+    const detectada = store.get().hw?.pc?.vram
+    fireEvent.change(screen.getByLabelText('Memória da placa em GB'), { target: { value: '16' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    await screen.findByText('informado por você')
+    expect(store.get().settings.placa).toEqual({ vram: 16 })
+    expect(store.get().hw?.pc?.vram).toBe(16)
+    fireEvent.click(screen.getByRole('button', { name: 'Usar a detectada' }))
+    await waitFor(() => expect(screen.queryByText('informado por você')).toBeNull())
+    expect(store.get().settings.placa).toBeNull()
+    expect(store.get().hw?.pc?.vram).toBe(detectada)
   })
 })

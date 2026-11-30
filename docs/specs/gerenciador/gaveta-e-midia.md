@@ -55,6 +55,6 @@ R21. Confirmar instalação, remover, voltar versão, atualizar tudo, confirmar 
 - Nenhum item tem `previa` e a pasta `apps/web/public/previas/` não existe: só o vazio aparece.
 - O `src` da prévia é colado ao site sem conferir. Um `src` sem barra inicial mudaria o endereço. `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:31` (suspeita; a CSP limita o estrago)
 - A prévia usa `siteUrl(catalog)`, que vem de `site` do feed (`apps/gerenciador/src/interface/src/lib/catalog.ts:63`), mas a CSP só aceita `ORIGEM_SITE` (`apps/gerenciador/src/agente/servidor.ts:37-44`). Com outro `site` no feed, a prévia não carrega. Hoje os dois são iguais.
-- O RPC `update` não confere `e.can.update`, ao contrário de `toggle` e `remove` (`apps/gerenciador/src/agente/rpc.ts:132`). Só a tela esconde o botão.
+- O RPC `update` não confere `e.can.update`, ao contrário de `toggle` e `remove` (`apps/gerenciador/src/agente/rpc.ts:149`). Só a tela esconde o botão.
 - A segurança só informa. Não há botão de "ver o relatório", nem o commit analisado ao lado do que está instalado.
 - Para uma coisa instalada fora do catálogo, não há nenhuma informação de segurança.

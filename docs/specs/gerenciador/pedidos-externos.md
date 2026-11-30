@@ -31,8 +31,8 @@ R18. Um evento `request` abre o modal dele no lugar do modal aberto, sem pergunt
 
 - `apps/gerenciador/src/agente/servidor.ts:315` — `/api/pedido`
 - `apps/gerenciador/src/agente/inicio.ts:144` — `/api/pedido` vira pedido com origem `app`
-- `apps/gerenciador/src/agente/controller.ts:159` — `handleRequest`
-- `apps/gerenciador/src/agente/rpc.ts:93` — `naJanela`; `decode` e `dismissRequest` na linha 220
+- `apps/gerenciador/src/agente/controller.ts:176` — `handleRequest`
+- `apps/gerenciador/src/agente/rpc.ts:110` — `naJanela`; `decode` e `dismissRequest` na linha 220
 - `apps/gerenciador/src/interface/src/main.tsx:26` — parâmetros da URL
 - `apps/gerenciador/src/interface/src/state/request-actions.ts:30` — qual modal abre
 - `apps/gerenciador/src/interface/src/state/actions.ts:37` — abrir o plano e avisar ids desconhecidos
@@ -48,7 +48,7 @@ R18. Um evento `request` abre o modal dele no lugar do modal aberto, sem pergunt
 
 ## Falhas conhecidas
 
-- Um segundo link ou chamada apaga o pedido anterior sem aviso. `apps/gerenciador/src/agente/controller.ts:163`
+- Um segundo link ou chamada apaga o pedido anterior sem aviso. `apps/gerenciador/src/agente/controller.ts:180`
 - Um pedido novo troca o modal aberto (por exemplo, um plano em revisão) sem perguntar. `apps/gerenciador/src/interface/src/state/events.ts:37`
 - A confirmação em lote sempre diz "Pedido vindo do site", mesmo quando veio de uma chamada sem chave. `apps/gerenciador/src/interface/src/features/modals/BulkModal.tsx:33`
 - O terminal abre `/?instalar=` (`packages/cli/src/commands/abrir.ts:19`), e o plano mostra "Pedido vindo do site". `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:50`

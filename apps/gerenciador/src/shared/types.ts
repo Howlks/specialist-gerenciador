@@ -16,6 +16,14 @@ export interface Settings {
   /** Baixa e instala as versões novas do agente sozinho. */
   autoUpdate: boolean
   lastCheck: string | null
+  /** A placa que a pessoa informou no Meu PC, por cima da detectada (como o --gpu e o --vram do terminal). */
+  placa?: PlacaInformada | null
+}
+
+/** Marca (nvidia, amd, intel, apple ou none) e memória da placa em GB; o que faltar segue o detectado. */
+export interface PlacaInformada {
+  gpu?: string
+  vram?: number
 }
 
 export type Source = 'plugin' | 'skill' | 'mcp' | 'folder' | 'program' | 'manual'

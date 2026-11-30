@@ -1,6 +1,7 @@
 // O estado do agente: catálogo, o que está instalado, status, PC, uso e a fila.
 import { Worker } from 'node:worker_threads'
 import { join } from 'node:path'
+import { applyOverrides } from '@specialist-agent/core/hardware'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
 import type { Hardware, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
@@ -134,11 +135,27 @@ export function createController(d: Deps) {
     })
   }
 
+  /** O PC lido com a placa que a pessoa informou no Meu PC por cima (a mesma regra do --gpu e do --vram do terminal). */
+  function comPlaca(h: Hardware | null): Hardware | null {
+    const placa = settings.get().placa
+    if (!h?.pc || !placa) return h
+    try {
+      return { ...h, pc: applyOverrides(h.pc, placa) }
+    } catch {
+      return h
+    }
+  }
+
+  /** Manda à janela o PC de novo (a placa informada mudou). */
+  function mostrarHw() {
+    if (hw) send('hw', comPlaca(hw))
+  }
+
   async function detectHw(refresh = false) {
-    if (hw && !refresh) return hw
+    if (hw && !refresh) return comPlaca(hw)
     hw = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
-    send('hw', hw)
-    return hw
+    send('hw', comPlaca(hw))
+    return comPlaca(hw)
   }
 
   async function refreshUsage() {
@@ -217,6 +234,7 @@ export function createController(d: Deps) {
     stateForWindow,
     checkUpdates,
     detectHw,
+    mostrarHw,
     refreshUsage,
     handleRequest,
     refreshRemote,
@@ -232,7 +250,7 @@ export function createController(d: Deps) {
       return feed
     },
     get hw() {
-      return hw
+      return comPlaca(hw)
     },
     get usage() {
       return usage

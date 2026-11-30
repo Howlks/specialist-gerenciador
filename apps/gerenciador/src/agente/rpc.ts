@@ -3,6 +3,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
+import { type Overrides, applyOverrides } from '@specialist-agent/core/hardware'
 import type { SaCalls } from '../shared/api.ts'
 import type { BootData, Lang, OpenTarget, RequestAction, Settings } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
@@ -73,6 +74,22 @@ const AJUSTES: Record<keyof Settings, (v: unknown) => boolean> = {
   notify: (v) => typeof v === 'boolean',
   autoUpdate: (v) => typeof v === 'boolean',
   lastCheck: () => false,
+  placa: (v) => v === null || placaValida(v),
+}
+
+/** Placa informada no Meu PC: só `gpu` e `vram`, com os valores que o --gpu e o --vram do terminal aceitam. */
+function placaValida(v: unknown): boolean {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false
+  const p = v as Record<string, unknown>
+  if (!Object.keys(p).every((k) => k === 'gpu' || k === 'vram')) return false
+  if (p.gpu !== undefined && (typeof p.gpu !== 'string' || p.gpu.length > 20)) return false
+  if (p.vram !== undefined && typeof p.vram !== 'number') return false
+  try {
+    applyOverrides({ brand: '', vram: null, ram: null }, p as Overrides)
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** Só passa ajustes conhecidos e com valores válidos. */
@@ -228,6 +245,7 @@ export function criarRpc(d: RpcDeps) {
         // O disco livre do Meu PC é o da pasta base: outra pasta pode estar em outro disco.
         c.detectHw(true).catch(() => undefined)
       }
+      if (valido.placa !== undefined) c.mostrarHw()
       if (valido.autoUpdate !== undefined) atualizacao.setAuto(s.autoUpdate)
       return { settings: s, lang: lang(), paths: paths() }
     },
