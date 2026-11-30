@@ -13,6 +13,7 @@ import { CARREGADOR, type Caminhos } from './caminhos.ts'
 import {
   DESKTOP_LINK_LINUX,
   MARCA_PATH_MUDOU,
+  MARCA_PATH_MUDOU_SEM_COPIA,
   MIME_PROTOCOLO,
   NOME,
   ROTULO_MAC,
@@ -40,6 +41,9 @@ const rodar: Run = (cmd, args) => {
 }
 
 const PS = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand']
+
+/** As linhas que um script escreveu, sem as vazias. */
+const linhasDe = (saida: string) => saida.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
 
 /** Pasta do pacote (onde estão dist/ e package.json) a partir da pasta dist em uso. */
 export const pacoteDe = (distDir: string) => dirname(distDir)
@@ -243,7 +247,10 @@ export function configurar(o: Configuracao): string[] {
     const r = run('powershell.exe', [...PS, psCodificado(script)])
     if (r.status !== 0) throw new Error(`não consegui criar os atalhos do Windows: ${(r.stderr || r.stdout).trim().slice(0, 300)}`)
     feito.push('atalho no menu Iniciar' + (o.areaDeTrabalho ? ' e na área de trabalho' : ''), 'Specialist Agent em Configurações > Aplicativos (para desinstalar)')
-    if (r.stdout.includes(MARCA_PATH_MUDOU)) feito.push(`a pasta ${c.bin} entrou no PATH do seu usuário (o valor de antes ficou em ${copiaDoPath})`)
+    // As marcas do script valem pela linha inteira: uma é o começo da outra.
+    const linhas = linhasDe(r.stdout)
+    if (linhas.includes(MARCA_PATH_MUDOU)) feito.push(`a pasta ${c.bin} entrou no PATH do seu usuário (o valor de antes ficou em ${copiaDoPath})`)
+    else if (linhas.includes(MARCA_PATH_MUDOU_SEM_COPIA)) feito.push(`a pasta ${c.bin} entrou no PATH do seu usuário (ele estava vazio antes)`)
   } else if (os === 'mac') {
     const app = appMac(c)
     rmSync(app, { recursive: true, force: true })

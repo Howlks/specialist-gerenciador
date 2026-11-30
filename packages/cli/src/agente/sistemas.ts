@@ -49,19 +49,25 @@ export function comandoWindows(node: string, carregador: string, perfil?: string
   return ['@echo off', 'setlocal', `for /f "tokens=2 delims=:." %%a in ('chcp') do set "SA_PAGINA=%%a"`, 'chcp 65001 >nul', linha, 'set "SA_SAIDA=%errorlevel%"', 'if defined SA_PAGINA chcp %SA_PAGINA% >nul', 'exit /b %SA_SAIDA%', ''].join('\r\n')
 }
 
-/** O script de configurar escreve esta linha quando mudou o PATH do usuário. */
+/** O script de configurar escreve esta linha quando mudou o PATH do usuário e guardou o valor de antes na cópia. */
 export const MARCA_PATH_MUDOU = 'PATH-MUDOU'
+/** E esta quando mudou o PATH que estava ausente ou vazio: não havia valor de antes, e a cópia não foi gravada. */
+export const MARCA_PATH_MUDOU_SEM_COPIA = 'PATH-MUDOU-SEM-COPIA'
+const CHAVE_AMBIENTE = 'Environment'
 const DESTE_BIN = "($_ -and ([Environment]::ExpandEnvironmentVariables($_).TrimEnd('\\') -ieq $bin.TrimEnd('\\')))"
 const SEM_EXPANDIR = '[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames'
 // Gravar pelo registro não avisa os programas abertos; apagar uma variável que não existe avisa (WM_SETTINGCHANGE) e não muda nada.
 const AVISAR_AMBIENTE = "[Environment]::SetEnvironmentVariable('SPECIALIST_AGENT_AVISO', $null, 'User')"
+/** O aviso abre o ambiente de verdade do usuário: com a chave de um teste, ele não entra no script. */
+const avisarAmbiente = (chave: string, recuo: string) => (chave === CHAVE_AMBIENTE ? [recuo + AVISAR_AMBIENTE] : [])
 
 /**
  * A pasta do comando no PATH do usuário. Lê e grava o valor cru do registro, com o tipo que ele já tem: entradas como
  * %USERPROFILE%\bin continuam com a variável. Antes de mudar, guarda o valor de antes em `copia` e diz PATH-MUDOU.
- * `chave` só muda nos testes, para não tocar no ambiente de verdade.
+ * Com o PATH ausente ou vazio não há o que guardar: a cópia de uma instalação anterior sai e a marca é
+ * PATH-MUDOU-SEM-COPIA. `chave` só muda nos testes, para não tocar no ambiente de verdade.
  */
-export function linhasPathWindows(bin: string, copia: string, chave = 'Environment'): string[] {
+export function linhasPathWindows(bin: string, copia: string, chave = CHAVE_AMBIENTE): string[] {
   return [
     '# O comando no terminal: a pasta bin no PATH do usuário, sem perder o tipo nem as variáveis do valor de antes',
     `$bin = ${psTexto(bin)}`,
@@ -69,17 +75,17 @@ export function linhasPathWindows(bin: string, copia: string, chave = 'Environme
     `$p = [string]$amb.GetValue('Path', '', ${SEM_EXPANDIR})`,
     `if (-not (($p -split ';') | Where-Object { ${DESTE_BIN} })) {`,
     "  $tipo = if ($amb.GetValueNames() -contains 'Path') { $amb.GetValueKind('Path') } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }",
-    `  if ($p) { [IO.File]::WriteAllText(${psTexto(copia)}, $p, (New-Object Text.UTF8Encoding $false)) }`,
+    `  if ($p) { [IO.File]::WriteAllText(${psTexto(copia)}, $p, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath ${psTexto(copia)} -Force -ErrorAction SilentlyContinue }`,
     "  $amb.SetValue('Path', ((@($p.TrimEnd(';'), $bin) | Where-Object { $_ }) -join ';'), $tipo)",
-    `  ${AVISAR_AMBIENTE}`,
-    `  [Console]::Out.WriteLine(${psTexto(MARCA_PATH_MUDOU)})`,
+    ...avisarAmbiente(chave, '  '),
+    `  if ($p) { [Console]::Out.WriteLine(${psTexto(MARCA_PATH_MUDOU)}) } else { [Console]::Out.WriteLine(${psTexto(MARCA_PATH_MUDOU_SEM_COPIA)}) }`,
     '}',
     '$amb.Close()',
   ]
 }
 
 /** Tira a pasta do comando do PATH do usuário. Sem ela lá, o valor não é regravado. */
-export function linhasTirarPathWindows(bin: string, chave = 'Environment'): string[] {
+export function linhasTirarPathWindows(bin: string, chave = CHAVE_AMBIENTE): string[] {
   return [
     `$bin = ${psTexto(bin)}`,
     `$amb = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${psTexto(chave)}, $true)`,
@@ -89,7 +95,7 @@ export function linhasTirarPathWindows(bin: string, chave = 'Environment'): stri
     `  $fica = @($partes | Where-Object { -not ${DESTE_BIN} })`,
     '  if ($fica.Count -ne $partes.Count) {',
     "    if (($fica -join ';')) { $amb.SetValue('Path', ($fica -join ';'), $amb.GetValueKind('Path')) } else { $amb.DeleteValue('Path', $false) }",
-    `    ${AVISAR_AMBIENTE}`,
+    ...avisarAmbiente(chave, '    '),
     '  }',
     '}',
     'if ($amb) { $amb.Close() }',

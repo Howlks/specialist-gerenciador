@@ -8,7 +8,7 @@ import { criarControlador } from '@specialist-agent/core/node/controlador/contro
 import { describe, expect, it } from 'vitest'
 import { CARREGADOR, caminhos } from '../src/agente/caminhos.ts'
 import { ErroRemocaoParcial, PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, marcarVersao, nodeDeGerenciador, remover, renomearComPaciencia, versaoDaPasta } from '../src/agente/instalacao.ts'
-import { MARCA_PATH_MUDOU, comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, linhasPathWindows, linhasSobrasWindows, linhasTirarPathWindows, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
+import { MARCA_PATH_MUDOU, MARCA_PATH_MUDOU_SEM_COPIA, comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, linhasPathWindows, linhasSobrasWindows, linhasTirarPathWindows, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-agente-'))
 
@@ -68,6 +68,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
   const foraDoWindows = process.platform !== 'win32'
   const reg = (...args: string[]) => spawnSync('reg.exe', args, { encoding: 'utf8' })
   const aspas = (s: string) => "'" + s.replace(/'/g, "''") + "'"
+  const linhasDe = (saida: string) => saida.split(/\r?\n/).filter(Boolean)
   /** Roda linhas no PowerShell do Windows, como o agente faz (UTF-16 em base64). */
   const ps = (linhas: string[], preferencia: 'Stop' | 'SilentlyContinue' = 'Stop') =>
     spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from([`$ErrorActionPreference = '${preferencia}'`, ...linhas].join('\n'), 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 60000 })
@@ -102,6 +103,12 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     }
   }, 60000)
 
+  it('com a chave de um teste, o script não leva o aviso que abre o ambiente de verdade', () => {
+    const aviso = "SetEnvironmentVariable('SPECIALIST_AGENT_AVISO'"
+    for (const linhas of [linhasPathWindows('C:\\B', 'C:\\c.txt', 'Software\\Teste'), linhasTirarPathWindows('C:\\B', 'Software\\Teste')]) expect(linhas.join('\n')).not.toContain(aviso)
+    for (const linhas of [linhasPathWindows('C:\\B', 'C:\\c.txt'), linhasTirarPathWindows('C:\\B')]) expect(linhas.join('\n')).toContain(aviso)
+  })
+
   // Roda o PowerShell de verdade, mas numa chave só do teste: a Environment do usuário não é tocada.
   it.skipIf(foraDoWindows)('o PATH do usuário mantém o tipo e as variáveis, e a cópia guarda o valor de antes', () => {
     const chave = `Software\\SpecialistAgentTeste-${process.pid}-${Date.now()}`
@@ -113,7 +120,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     const copia = join(tmp(), 'path-antes.txt')
     try {
       reg('add', `HKCU\\${chave}`, '/v', 'Path', '/t', 'REG_EXPAND_SZ', '/d', '%USERPROFILE%\\bin;C:\\x;', '/f')
-      expect(ps(linhasPathWindows(bin, copia, chave)).stdout).toContain(MARCA_PATH_MUDOU)
+      expect(linhasDe(ps(linhasPathWindows(bin, copia, chave)).stdout)).toEqual([MARCA_PATH_MUDOU])
       expect(ver()).toEqual(['REG_EXPAND_SZ', `%USERPROFILE%\\bin;C:\\x;${bin}`])
       expect(readFileSync(copia, 'utf8')).toBe('%USERPROFILE%\\bin;C:\\x;')
       // De novo: a pasta já está lá, nada muda e nada é avisado.
@@ -128,6 +135,16 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       // Texto simples continua texto simples.
       ps(linhasPathWindows(bin, copia, chave))
       expect(ver()).toEqual(['REG_SZ', `C:\\a;;C:\\b;${bin}`])
+      // PATH ausente ou vazio: não há valor de antes. A cópia de outra instalação sai e a marca é outra.
+      const ausente = () => reg('delete', `HKCU\\${chave}`, '/v', 'Path', '/f')
+      const vazio = () => reg('add', `HKCU\\${chave}`, '/v', 'Path', '/t', 'REG_SZ', '/d', '', '/f')
+      for (const [preparar, tipo] of [[ausente, 'REG_EXPAND_SZ'], [vazio, 'REG_SZ']] as const) {
+        preparar()
+        writeFileSync(copia, 'valor de outra instalação')
+        expect(linhasDe(ps(linhasPathWindows(bin, copia, chave)).stdout)).toEqual([MARCA_PATH_MUDOU_SEM_COPIA])
+        expect(existsSync(copia)).toBe(false)
+        expect(ver()).toEqual([tipo, bin])
+      }
     } finally {
       reg('delete', `HKCU\\${chave}`, '/f')
     }
@@ -179,6 +196,10 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     const mudou = configurar({ ...base, node: 'C:\\node\\node.exe', run: () => ({ status: 0, stdout: `${MARCA_PATH_MUDOU}\r\n`, stderr: '' }) })
     expect(mudou.some((f) => f.includes('PATH do seu usuário') && f.includes(join(c.raiz, 'path-antes.txt')))).toBe(true)
     expect(mudou.some((f) => f.startsWith(PREFIXO_AVISO))).toBe(false)
+    // PATH que estava vazio: mudou, mas não há cópia para citar.
+    const semCopia = configurar({ ...base, node: 'C:\\node\\node.exe', run: () => ({ status: 0, stdout: `${MARCA_PATH_MUDOU_SEM_COPIA}\r\n`, stderr: '' }) })
+    expect(semCopia.some((f) => f.includes('PATH do seu usuário') && f.includes('vazio'))).toBe(true)
+    expect(semCopia.join(' ')).not.toContain('path-antes.txt')
     const igual = configurar({ ...base, node: 'C:\\Users\\a\\AppData\\Local\\mise\\installs\\node\\24.1.0\\node.exe', run: semRun })
     expect(igual.some((f) => f.includes('PATH do seu usuário'))).toBe(false)
     expect(igual.some((f) => f.startsWith(PREFIXO_AVISO) && f.includes('gerenciador de versões'))).toBe(true)
