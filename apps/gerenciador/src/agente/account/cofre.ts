@@ -1,13 +1,19 @@
 // Cofre da conta Google: o refresh token fica num arquivo que só o próprio usuário lê (permissão 600),
 // dentro da pasta dele, como fazem o gh e o gcloud. O escopo é só a pasta oculta do app no Drive.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { Cofre } from '@specialist-agent/sync/node'
 
 export function createCofre(file: string): Cofre {
   async function gravar(v: string | null) {
     if (v === null) {
-      rmSync(file, { force: true })
+      // unlinkSync, não rmSync: o rmSync do Node 24.3 não apaga caminho com acento e não dá erro.
+      try {
+        unlinkSync(file)
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e
+      }
+      if (existsSync(file)) throw new Error(`o cofre continua em ${file}`)
       return
     }
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 })

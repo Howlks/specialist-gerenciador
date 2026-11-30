@@ -1,9 +1,21 @@
 // Conta Google e sincronização com o Drive (#139): o Google falso responde pela rede falsa; nada sai do teste.
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { URLS } from '@specialist-agent/sync/google'
 import { perfilVazio, type Perfil } from '@specialist-agent/sync/perfil'
 import { createAccount, type AccountDeps } from '../../src/agente/account/account'
+import { createCofre } from '../../src/agente/account/cofre'
 import { criarRpc } from '../../src/agente/rpc'
+
+// Com `rmMudo.on`, o rmSync faz o que o do Node 24.3 faz com caminho acentuado: nada, e sem erro.
+const rmMudo = vi.hoisted(() => ({ on: false }))
+vi.mock('node:fs', async (original) => {
+  const fs = await original<typeof import('node:fs')>()
+  const rmSync: typeof fs.rmSync = (...a) => (rmMudo.on ? undefined : fs.rmSync(...a))
+  return { ...fs, default: { ...fs, rmSync }, rmSync }
+})
 
 const GUARDADO = JSON.stringify({ refreshToken: 'r1', usuario: { id: 'u1', email: 'ana@exemplo.com', nome: 'Ana' } })
 
@@ -23,12 +35,13 @@ function google() {
   return { g, fetch }
 }
 
-function montar(fetch: typeof globalThis.fetch, cofre = { valor: GUARDADO as string | null }) {
+/** Com `leituraFalha`, o cofre finge que a leitura falhou (EBUSY, EPERM) e devolve null, como o `cofre.ts`. */
+function montar(fetch: typeof globalThis.fetch, cofre = { valor: GUARDADO as string | null, leituraFalha: false }) {
   const local = { perfil: perfilVazio() as Perfil, limpou: 0 }
   const deps: AccountDeps = {
     clientId: 'cliente',
     clientSecret: 'segredo',
-    cofre: { ler: async () => cofre.valor, gravar: async (v) => void (cofre.valor = v) },
+    cofre: { ler: async () => (cofre.leituraFalha ? null : cofre.valor), gravar: async (v) => void (cofre.valor = v) },
     local: {
       read: () => local.perfil,
       write: (p: Perfil) => void (local.perfil = p),
@@ -53,7 +66,7 @@ afterEach(() => {
 })
 
 describe('conta Google e Drive (#139)', () => {
-  test('Drive recusa duas vezes (401) mesmo depois de renovar: sai da conta, apaga o cofre e o próximo início continua fora (R3, R12)', async () => {
+  test('Drive recusa duas vezes (401) mesmo depois de renovar: sai da conta, apaga o cofre sem revogar no Google e o próximo início continua fora (R3, R12)', async () => {
     const { g, fetch } = google()
     g.recusar = true
     const { conta, cofre, local } = montar(fetch)
@@ -62,12 +75,35 @@ describe('conta Google e Drive (#139)', () => {
     expect(g.renovacoes).toBe(2)
     expect(conta.get()).toMatchObject({ user: null, chosen: [], error: 'sem-login', busy: null })
     expect(cofre.valor).toBeNull()
+    expect(g.revogados).toBe(0)
     expect(local.limpou).toBe(0)
     // Próximo início, com o mesmo cofre: ninguém logado.
     const depois = montar(fetch, cofre)
     contas.push(depois.conta)
     await depois.conta.start()
     expect(depois.conta.get().user).toBeNull()
+  })
+
+  test('cofre ilegível na renovação (sem-login sem resposta do Google): sai só do estado e não apaga o cofre (R12)', async () => {
+    const { g, fetch } = google()
+    const { conta, cofre } = montar(fetch)
+    contas.push(conta)
+    await conta.start()
+    expect(conta.get().user?.nome).toBe('Ana')
+    // O Drive pede um token novo (401) e a leitura do cofre falha uma vez.
+    g.recusar = true
+    cofre.leituraFalha = true
+    await conta.sync()
+    expect(conta.get()).toMatchObject({ user: null, error: 'sem-login', busy: null })
+    expect(cofre.valor).toBe(GUARDADO)
+    expect(g.revogados).toBe(0)
+    // A leitura volta e o próximo início continua logado.
+    g.recusar = false
+    cofre.leituraFalha = false
+    const depois = montar(fetch, cofre)
+    contas.push(depois.conta)
+    await depois.conta.start()
+    expect(depois.conta.get().user?.nome).toBe('Ana')
   })
 
   test('"Apagar meus dados do Drive" com o acesso recusado: sai da conta e apaga o cofre, sem apagar o perfil local (R13)', async () => {
@@ -80,6 +116,7 @@ describe('conta Google e Drive (#139)', () => {
     const estado = await conta.erase()
     expect(estado).toMatchObject({ user: null, chosen: [], error: 'sem-login', busy: null })
     expect(cofre.valor).toBeNull()
+    expect(g.revogados).toBe(0)
     expect(local.limpou).toBe(0)
   })
 
@@ -109,6 +146,24 @@ describe('conta Google e Drive (#139)', () => {
     expect(conta.get().busy).toBe('sync')
     await conta.sync()
     expect(g.listagens).toBe(2)
+  })
+
+  test('cofre em pasta acentuada: apagar tira o arquivo mesmo com o rmSync mudo do Node 24.3 (R3)', async () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'sa-cofre-joão-'))
+    try {
+      const file = join(pasta, 'conta', 'conta.json')
+      const cofre = createCofre(file)
+      await cofre.gravar(GUARDADO)
+      expect(await cofre.ler()).toBe(GUARDADO)
+      rmMudo.on = true
+      await cofre.gravar(null)
+      expect(existsSync(file)).toBe(false)
+      expect(await cofre.ler()).toBeNull()
+      await expect(cofre.gravar(null)).resolves.toBeUndefined()
+    } finally {
+      rmMudo.on = false
+      rmSync(pasta, { recursive: true, force: true })
+    }
   })
 
   test('accountFocus chega ao onFocus da conta sem pedir a chave da janela (R5, R15)', async () => {

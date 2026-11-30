@@ -18,7 +18,7 @@ R5. Usa PKCE com `S256`.
 R6. Guarda o refresh token e o usuário num "cofre" que quem chama fornece. O token de acesso fica só em memória. `usuario()` lê a conta do cofre, sem ir à internet.
 R7. `token()` devolve o token da memória só se `expiraEm - 60_000 > agora()`. Sem token na memória, com 60 s ou menos para vencer, ou com `token(true)`, renova pelo refresh token.
 R8. Renovação com erro `sem-login` apaga o cofre.
-R9. `sair` revoga o refresh token e apaga o cofre. `cancelar` encerra um login em andamento, e `entrar()` também cancela o anterior antes de começar.
+R9. `sair` revoga o refresh token e apaga o cofre. `esquecer` apaga o cofre e o token da memória sem revogar: a revogação derruba o acesso do app à conta em todos os computadores. `cancelar` encerra um login em andamento, e `entrar()` também cancela o anterior antes de começar.
 R10. O client ID vem de `conta.googleClientIdDesktop` no config; o segredo de app instalado vem só da variável `SA_GOOGLE_DESKTOP_SECRET` do build.
 
 **Site (navegador)**
@@ -46,7 +46,7 @@ R24. Falha de rede num pedido vira `rede`. A busca da conta com resposta 401 vir
 ## Arquivos
 
 - `packages/sync/src/google.ts:5` — escopos, endereços, erros, busca da conta e revogação
-- `packages/sync/src/node.ts:75` — `criarLoginDesktop`
+- `packages/sync/src/node.ts:77` — `criarLoginDesktop`
 - `packages/sync/src/web.ts:109` — `criarLoginWeb`; a carga do script fica em `carregarGIS` (linha 70)
 - `apps/gerenciador/src/agente/account/account.ts:31` — conta escondida sem client ID ou segredo
 - `packages/cli/scripts/empacotar.mjs:48` — client ID e segredo no build
@@ -54,7 +54,7 @@ R24. Falha de rede num pedido vira `rede`. A busca da conta com resposta 401 vir
 
 ## Testes
 
-- `packages/sync/test/login.test.ts` — login no app do computador (PKCE, `state` ignorado, `access_type`, cofre, `token(true)`, sair, sem Drive, `invalid_grant`, cancelar) e login no site (entrar, sessão vencida, último usuário, sair, sem Drive, sem client ID). Sem teste: a folga de 60 s (R7 e R21), o tempo limite, a página de volta e a carga do script.
+- `packages/sync/test/login.test.ts` — login no app do computador (PKCE, `state` ignorado, `access_type`, cofre, `token(true)`, sair, esquecer sem revogar, sem Drive, `invalid_grant`, cancelar) e login no site (entrar, sessão vencida, último usuário, sair, sem Drive, sem client ID). Sem teste: a folga de 60 s (R7 e R21), o tempo limite, a página de volta e a carga do script.
 
 ## Falhas conhecidas
 

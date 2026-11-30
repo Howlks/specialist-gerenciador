@@ -51,9 +51,13 @@ export function createAccount(d: AccountDeps) {
 
   const drive = (l: LoginDesktop) => criarDrive({ token: (forcar) => l.token(forcar), fetch: d.fetch })
 
-  /** O Google recusou o acesso (`sem-login`): sai da conta neste computador e apaga o cofre, sem apagar o perfil local. */
-  async function lost(l: LoginDesktop) {
-    await l.sair().catch(() => undefined)
+  /**
+   * Erro `sem-login`: sai da conta no estado, sem apagar o perfil local. O cofre só é apagado quando o Drive
+   * recusou o token (401), e sem revogar no Google, para não tirar os outros computadores da conta.
+   * Um `invalid_grant` já apagou o cofre em `token()`; cofre vazio ou ilegível não apaga nada.
+   */
+  async function lost(l: LoginDesktop, e: unknown) {
+    if (e instanceof ErroConta && e.status === 401) await l.esquecer().catch(() => undefined)
     return set({ busy: null, error: 'sem-login', user: null, chosen: [] })
   }
 
@@ -71,7 +75,7 @@ export function createAccount(d: AccountDeps) {
       set({ busy: null, lastSync: new Date().toISOString(), chosen: chosen(r.perfil) })
     } catch (e) {
       const code = codeOf(e)
-      if (code === 'sem-login') await lost(l)
+      if (code === 'sem-login') await lost(l, e)
       else set({ busy: null, error: code })
     }
   }
@@ -142,7 +146,7 @@ export function createAccount(d: AccountDeps) {
       await drive(l).apagar()
     } catch (e) {
       const code = codeOf(e)
-      return code === 'sem-login' ? lost(l) : set({ busy: null, error: code })
+      return code === 'sem-login' ? lost(l, e) : set({ busy: null, error: code })
     }
     return signOut()
   }

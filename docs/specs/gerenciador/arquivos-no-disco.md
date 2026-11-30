@@ -65,8 +65,8 @@ R11. Antes de regravar `~/.claude.json` ou `~/.claude/settings.json`, `writeConf
 
 ## Falhas conhecidas
 
-- Só `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` e `disabled/mcp.json` são gravados com modo 600 (`estado.ts:33`, `servidor.ts:144`, `log.ts:30`, `apps/gerenciador/src/agente/account/cofre.ts:14`, `claude.ts:191`). Os outros herdam o padrão. O `disabled/mcp.json` guarda os tokens dos conectores em texto claro, e o modo não restringe nada no Windows (`files.ts:47`).
-- `agente.json`, `janelas.json`, `conta/conta.json` e `agente/atual.json` são gravados sem temporário (`estado.ts:33`, `servidor.ts:130`, `apps/gerenciador/src/agente/account/cofre.ts:14`, `atualizacao.ts:133`, `packages/cli/src/agente/instalacao.ts:93`, `packages/cli/src/agente/caminhos.ts:63`) e podem ficar pela metade se o processo cair.
+- Só `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` e `disabled/mcp.json` são gravados com modo 600 (`estado.ts:33`, `servidor.ts:144`, `log.ts:30`, `apps/gerenciador/src/agente/account/cofre.ts:20`, `claude.ts:191`). Os outros herdam o padrão. O `disabled/mcp.json` guarda os tokens dos conectores em texto claro, e o modo não restringe nada no Windows (`files.ts:47`).
+- `agente.json`, `janelas.json`, `conta/conta.json` e `agente/atual.json` são gravados sem temporário (`estado.ts:33`, `servidor.ts:130`, `apps/gerenciador/src/agente/account/cofre.ts:20`, `atualizacao.ts:133`, `packages/cli/src/agente/instalacao.ts:93`, `packages/cli/src/agente/caminhos.ts:63`) e podem ficar pela metade se o processo cair.
 - `writeJson` deixa `<arquivo>.<pid>.tmp` órfão se o processo cair entre gravar e trocar de nome (`files.ts:59-63`); nada limpa esses arquivos.
 - Não há versão de formato conferida na leitura (`store.ts:29`, `web.ts:45`, `versoes.ts:138`): um arquivo de versão futura é lido como se fosse da atual.
 - Nada limpa a `lixeira/` própria (`sistema.ts:146-148`) nem os `.zip` órfãos de `Para a web/`; esquecer um item apaga só os `.zip` dele (`web.ts:91-105`).

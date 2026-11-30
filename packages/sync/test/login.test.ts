@@ -97,6 +97,18 @@ describe('login no app do computador', () => {
     expect(cofre.get()).toBeNull()
   })
 
+  it('esquecer apaga o cofre e o token da memória sem revogar no Google', async () => {
+    const g = googleFalso()
+    const cofre = cofreMemoria()
+    await cofre.gravar(JSON.stringify({ refreshToken: 'refresh-1', usuario: { id: '1', email: '', nome: 'X' } }))
+    const login = criarLoginDesktop({ clientId: 'id', clientSecret: 's', cofre, fetch: g.f, abrirNavegador: () => undefined })
+    expect(await login.token()).toBe('acesso-1')
+    await login.esquecer()
+    expect(g.revogados).toEqual([])
+    expect(cofre.get()).toBeNull()
+    await expect(login.token()).rejects.toMatchObject({ codigo: 'sem-login' })
+  })
+
   it('cancelar desiste do login em andamento', async () => {
     const login = criarLoginDesktop({ clientId: 'id', clientSecret: 's', cofre: cofreMemoria(), fetch: googleFalso().f, abrirNavegador: () => setTimeout(() => login.cancelar(), 5) })
     await expect(login.entrar()).rejects.toMatchObject({ codigo: 'cancelado' })
