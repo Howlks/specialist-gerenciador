@@ -7,7 +7,7 @@ import { descricaoSemSegredo } from '../../controlador/descricao-mcp.ts'
 import { NOME_ROTEADOR } from '../../controlador/roteador.ts'
 import { acrescentarTabela, definirChave, lerToml, removerTabela, tabelaPorCaminho } from '../../controlador/toml.ts'
 import type { Alavanca, Criado, EstadoPerfil, Guardado, IA, ItemContexto, Manifesto } from '../../controlador/tipos.ts'
-import { type CopiasDaOperacao, ErroArquivo, caminhoLivre, existe, gravarConfig, gravarJson, gravarTexto, lerConfigJson, lerJson, lerTexto, lerTextoEstrito, mover, nomeSeguro } from './arquivos.ts'
+import { type CopiasDaOperacao, ErroArquivo, caminhoLivre, conferirNaoMudou, existe, gravarConfig, gravarJson, gravarTexto, lerConfigJson, lerJson, lerTexto, lerTextoEstrito, mover, nomeSeguro } from './arquivos.ts'
 
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -350,7 +350,7 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
           tirar(dados, a.chave)
           const pai = a.chave.slice(0, -1)
           if (c.novo?.pai && pai.length && !Object.keys((pegar(dados, pai) as Obj) || {}).length) tirar(dados, pai)
-          if (c.novo?.arquivo && !Object.keys(dados).length) rmSync(a.arquivo, { force: true })
+          if (c.novo?.arquivo && !Object.keys(dados).length) apagarCfg(a.arquivo)
           else gravarJsonComo(a.arquivo, dados)
           saiu = true
         }
@@ -359,7 +359,7 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
         const t = tabelaPorCaminho(lerToml(texto), a.tabela)
         const novo = t && t.valores.command === (c.valor as Obj).command ? removerTabela(texto, a.tabela) : null
         if (novo !== null) {
-          if (c.novo?.arquivo && !novo.trim()) rmSync(a.arquivo, { force: true })
+          if (c.novo?.arquivo && !novo.trim()) apagarCfg(a.arquivo)
           else gravarCfg(a.arquivo, novo)
           saiu = true
         }
@@ -400,6 +400,12 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
   function gravarCfg(arq: string, texto: string): void {
     gravarConfig(arq, texto, copias, lidos.has(arq) ? { esperado: lidos.get(arq) } : {})
     lidos.set(arq, texto)
+  }
+  /** Apaga o arquivo de configuração que o Specialist Agent criou e esvaziou, só se ele ainda tem o texto lido. */
+  function apagarCfg(arq: string): void {
+    conferirNaoMudou(arq, lidos.get(arq) ?? null)
+    rmSync(arq, { force: true })
+    lidos.set(arq, null)
   }
   /** O mesmo, para JSON: mantém o recuo, a quebra de linha e o fim de arquivo que ele tinha quando foi lido. */
   function gravarJsonComo(arq: string, dados: unknown): void {

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { chmodSync, cpSync, existsSync, fsyncSync, linkSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ErroMudouNoMeio, gravarConfig, gravarJson, gravarTexto, listarPastas, mover } from '../src/node/controlador/arquivos.ts'
 import { criarControlador } from '../src/node/controlador/controlador.ts'
 import { montarCasa } from './casa-falsa.ts'
@@ -11,8 +11,9 @@ import { montarCasa } from './casa-falsa.ts'
 // O node:fs de verdade, com espiões em algumas chamadas: os testes veem a ordem delas e tiram uma do caminho.
 vi.mock('node:fs', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:fs')>()
-  return { ...real, chmodSync: vi.fn(real.chmodSync), fsyncSync: vi.fn(real.fsyncSync), openSync: vi.fn(real.openSync), renameSync: vi.fn(real.renameSync) }
+  return { ...real, chmodSync: vi.fn(real.chmodSync), fsyncSync: vi.fn(real.fsyncSync), openSync: vi.fn(real.openSync), readFileSync: vi.fn(real.readFileSync), renameSync: vi.fn(real.renameSync) }
 })
+const fsReal = await vi.importActual<typeof import('node:fs')>('node:fs')
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
 const velho = (arquivo: string, segundos: number) => {
@@ -300,5 +301,126 @@ describe('arquivo de outra ferramenta que mudou entre a leitura e a gravação',
     expect(() => c.ctl.biblioteca.guardar(conector)).toThrow(ErroMudouNoMeio)
     expect(ler(c.alvo)).toBe(c.gravado())
     expect(c.ctl.biblioteca.ler().guardados).toEqual([])
+  })
+
+  describe('fora de guardar: devolver, criar, atualizarConector e removerCriados', () => {
+    afterEach(() => void vi.mocked(readFileSync).mockImplementation(fsReal.readFileSync))
+
+    /**
+     * Outro programa grava no arquivo logo depois da n-ésima leitura dele pela biblioteca (uma vez só): a última
+     * leitura antes da mudança. Devolve o texto que o outro programa deixou.
+     */
+    function intrusoNaLeitura(alvo: string, n: number, novo: (antes: string | null) => string): () => string | null {
+      let faltam = n
+      let gravado: string | null = null
+      const lerDeVerdade = fsReal.readFileSync as (...args: unknown[]) => string | Buffer
+      vi.mocked(readFileSync).mockImplementation(((...args: unknown[]) => {
+        const agora = args[0] === alvo && faltam > 0 && --faltam === 0
+        let lido: string | null = null
+        try {
+          const r = lerDeVerdade(...args)
+          lido = String(r)
+          return r
+        } finally {
+          if (agora) {
+            gravado = novo(lido)
+            fsReal.writeFileSync(alvo, gravado)
+          }
+        }
+      }) as typeof readFileSync)
+      return () => gravado
+    }
+    function montar() {
+      const casa = montarCasa()
+      const ctl = criarControlador({ home: casa.home, projeto: casa.projeto, env: {}, os: 'linux', catalog: null, agora: () => new Date('2026-11-09T12:00:00Z') })
+      const item = (id: string) => ctl.universo(id.split(':')[0] as 'claude').find((i) => i.id === id)!
+      return { casa, ctl, bib: ctl.biblioteca, item }
+    }
+    const comLinha = (antes: string | null) => '# linha do Codex\n' + (antes ?? '')
+    const comChaveOuNovo = (antes: string | null) => comChave(antes ?? '{}')
+    const SA = ['mcpServers', 'specialist-agent']
+    const NPX = { command: 'npx', args: ['-y', 'specialist-agent', 'mcp'] }
+
+    it('devolver um conector (json), um plugin (flag) e um conector do Codex (toml): recusa e o item continua guardado', () => {
+      const casos = [
+        { id: 'claude:mcp:playwright', arquivo: ['.claude.json'], novo: comChaveOuNovo },
+        { id: 'claude:plugin:vid@mkt', arquivo: ['.claude', 'settings.json'], novo: comChaveOuNovo },
+        { id: 'codex:mcp:blender', arquivo: ['.codex', 'config.toml'], novo: comLinha },
+      ]
+      for (const caso of casos) {
+        const t = montar()
+        const alvo = join(t.casa.home, ...caso.arquivo)
+        const g = t.bib.guardar(t.item(caso.id))
+        const gravado = intrusoNaLeitura(alvo, 1, caso.novo)
+        expect(() => t.bib.devolver(g), caso.id).toThrow(ErroMudouNoMeio)
+        expect(ler(alvo), caso.id).toBe(gravado())
+        expect(t.bib.ler().guardados.map((x) => x.id)).toEqual([caso.id])
+        if (g.para) expect(existsSync(g.para), caso.id).toBe(true)
+        // Sem ninguém no meio, a tentativa seguinte devolve e leva a mudança do outro programa junto.
+        t.bib.devolver(g)
+        expect(t.bib.ler().guardados).toEqual([])
+        expect(ler(alvo), caso.id).toContain(caso.novo === comLinha ? '# linha do Codex' : '"doClaude": true')
+      }
+    })
+
+    it('criar o registro do conector (json e toml, em arquivo que existe e em arquivo novo): recusa e nada é anotado', () => {
+      const t = montar()
+      const casos = [
+        { ia: 'cursor' as const, alavanca: { modo: 'json' as const, arquivo: join(t.casa.home, '.cursor', 'mcp.json'), chave: SA }, novo: comChaveOuNovo },
+        { ia: 'cursor' as const, alavanca: { modo: 'json' as const, arquivo: join(t.casa.home, '.cursor', 'novo.json'), chave: SA }, novo: comChaveOuNovo },
+        { ia: 'codex' as const, alavanca: { modo: 'toml' as const, arquivo: join(t.casa.home, '.codex', 'config.toml'), tabela: ['mcp_servers', 'specialist-agent'] }, novo: comLinha },
+        { ia: 'codex' as const, alavanca: { modo: 'toml' as const, arquivo: join(t.casa.home, '.codex', 'novo.toml'), tabela: ['mcp_servers', 'specialist-agent'] }, novo: comLinha },
+      ]
+      for (const { ia, alavanca, novo } of casos) {
+        const gravado = intrusoNaLeitura(alavanca.arquivo, 1, novo)
+        expect(() => t.bib.criar({ ia, alavanca, valor: NPX }), alavanca.arquivo).toThrow(ErroMudouNoMeio)
+        expect(ler(alavanca.arquivo), alavanca.arquivo).toBe(gravado())
+        expect(existsSync(alavanca.arquivo + '.sa-bak'), alavanca.arquivo).toBe(false)
+      }
+      expect(t.bib.ler().criados).toEqual([])
+    })
+
+    it('atualizarConector: recusa e o manifesto continua com o registro de antes', () => {
+      const t = montar()
+      const cursor = { modo: 'json' as const, arquivo: join(t.casa.home, '.cursor', 'mcp.json'), chave: SA }
+      const codex = { modo: 'toml' as const, arquivo: join(t.casa.home, '.codex', 'config.toml'), tabela: ['mcp_servers', 'specialist-agent'] }
+      const CMD = { command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp'] }
+      t.bib.criar({ ia: 'cursor', alavanca: cursor, valor: NPX })
+      t.bib.criar({ ia: 'codex', alavanca: codex, valor: NPX })
+      for (const [ia, alavanca, novo] of [['cursor', cursor, comChaveOuNovo], ['codex', codex, comLinha]] as const) {
+        const gravado = intrusoNaLeitura(alavanca.arquivo, 1, novo)
+        expect(() => t.bib.atualizarConector(ia, { alavanca, valor: CMD }), ia).toThrow(ErroMudouNoMeio)
+        expect(ler(alavanca.arquivo), ia).toBe(gravado())
+        expect(ler(alavanca.arquivo), ia).not.toContain('"cmd"')
+      }
+      expect(t.bib.ler().criados.map((c) => c.valor)).toEqual([NPX, NPX])
+    })
+
+    it('removerCriados: não regrava nem apaga o arquivo em que outro programa gravou depois da leitura', () => {
+      const casos = [
+        // O arquivo já existia: sairia só o registro, por regravação.
+        { ia: 'cursor' as const, alavanca: (home: string) => ({ modo: 'json' as const, arquivo: join(home, '.cursor', 'mcp.json'), chave: SA }), novo: comChaveOuNovo },
+        { ia: 'codex' as const, alavanca: (home: string) => ({ modo: 'toml' as const, arquivo: join(home, '.codex', 'config.toml'), tabela: ['mcp_servers', 'specialist-agent'] }), novo: comLinha },
+        // O arquivo é do Specialist Agent e ficaria vazio: seria apagado, com a mudança do outro programa dentro.
+        { ia: 'cursor' as const, alavanca: (home: string) => ({ modo: 'json' as const, arquivo: join(home, '.cursor', 'novo.json'), chave: SA }), novo: comChaveOuNovo },
+        { ia: 'codex' as const, alavanca: (home: string) => ({ modo: 'toml' as const, arquivo: join(home, '.codex', 'novo.toml'), tabela: ['mcp_servers', 'specialist-agent'] }), novo: comLinha },
+      ]
+      for (const caso of casos) {
+        const t = montar()
+        const alavanca = caso.alavanca(t.casa.home)
+        expect(t.bib.criar({ ia: caso.ia, alavanca, valor: NPX })).toBe(true)
+        // A primeira leitura é a conferência de que dá para ler; a segunda, a de antes da mudança.
+        const gravado = intrusoNaLeitura(alavanca.arquivo, 2, caso.novo)
+        expect(() => t.bib.removerCriados(caso.ia), alavanca.arquivo).toThrow(ErroMudouNoMeio)
+        expect(existsSync(alavanca.arquivo), alavanca.arquivo).toBe(true)
+        expect(ler(alavanca.arquivo), alavanca.arquivo).toBe(gravado())
+        expect(ler(alavanca.arquivo), alavanca.arquivo).toContain('specialist-agent')
+        expect(t.bib.ler().criados).toHaveLength(1)
+        // Sem ninguém no meio, sai o registro e fica a mudança do outro programa.
+        expect(t.bib.removerCriados(caso.ia).removidos).toHaveLength(1)
+        expect(ler(alavanca.arquivo), alavanca.arquivo).not.toContain('specialist-agent')
+        expect(ler(alavanca.arquivo), alavanca.arquivo).toContain(caso.novo === comLinha ? '# linha do Codex' : '"doClaude": true')
+      }
+    })
   })
 })
