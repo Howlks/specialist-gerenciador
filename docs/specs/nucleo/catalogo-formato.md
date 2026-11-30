@@ -55,6 +55,6 @@ R19. O build tira os itens em `risco` dos packs comuns. Pack de uso avançado fi
 - O campo `ctx` existe em 81 itens e nenhum código de `packages/core` ou `packages/cli` o lê.
 - `seg.commit` é o commit varrido, não o que será instalado: o plano não o usa (`packages/core/src/plan.ts:118`).
 - `docs/CURADORIA.md:87` lista 6 temas; o catálogo tem 7 (falta `reversa`).
-- O núcleo não recusa id que começa com `sa-`, `pac-` ou `plug-` (`packages/core/src/catalog.ts:71`, `:92`). Num catálogo baixado, esse id é lido como código de setup pelo conector MCP e o item não é achado (`packages/cli/src/mcp/tools.ts:148`).
+- O núcleo não recusa id que começa com `sa-`, `pac-` ou `plug-` (`packages/core/src/catalog.ts:71`, `:92`). Num catálogo baixado, esse id é lido como código de setup pelo terminal e pelo conector MCP, e o item não é achado (`packages/core/src/resolve.ts:35`).
 - Nenhuma validação limita os valores de `lvl` (`scripts/validar.mjs:18`). No site em inglês, valor sem `en.niveis` e sem chave `lvl.*` aparece como está, sem tradução (`apps/web/src/lib/i18n/traduzir.ts:86-92`).
 - suspeita: pack comum em que todos os itens estão em `risco` sai do build sem mudança (`scripts/catalogo-publico.mjs:61`); só o aviso de `packHasAdvanced` protege quem instala.

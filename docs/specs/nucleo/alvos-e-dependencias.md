@@ -29,6 +29,7 @@ R15. `unknown.target` guarda o alvo aparado, com as maiúsculas de origem. No `u
 R16. `used` do tipo `code` leva todos os ids decodificados, inclusive os que foram para `unknown`.
 R17. Id pedido ou dependência fora de `byId` é descartado sem aviso. `why` ainda pode apontar para essa dependência.
 R18. Em `suggest`, o texto perde o prefixo `combo:`/`pacote:`/`pack:` e é normalizado: sem acento, em minúsculas, com espaços juntados. Texto vazio depois disso devolve `[]`. O id do catálogo não é normalizado.
+R19. O conector MCP (`expandIds`) usa `resolveTargets`: aceita os mesmos alvos, pula vazio e nulo, e devolve `ids`, `unknown` (com `kind` e `fromCode`) e `used`.
 
 ## Arquivos
 
@@ -37,19 +38,16 @@ R18. Em `suggest`, o texto perde o prefixo `combo:`/`pacote:`/`pack:` e é norma
 - `packages/core/src/resolve.ts:94` — `suggest`
 - `packages/core/src/codes.ts:6` — formato do código e caixa do prefixo
 - `packages/core/src/text.ts:5` — `norm`, usada nas sugestões
-- `packages/cli/src/mcp/tools.ts:143` — `expandIds`, leitura própria do conector MCP
+- `packages/cli/src/mcp/tools.ts:143` — `expandIds`, a leitura do conector MCP com `resolveTargets`
 
 ## Testes
 
 - `packages/core/test/core.test.ts:100` — dependências em cadeia e em ciclo, `why`
 - `packages/core/test/core.test.ts:113` — alvos, combos, caixa do prefixo, código, sem repetir, sugestão por distância de edição
 - `packages/cli/test/cli.test.ts:218` — `expandIds` com `combo:`, código e id em texto solto
-- Sem teste: aparar e pular vazio, `pacote:`, `unknown` do tipo `combo`, `used` de código, pontos 3 e 2 e normalização de `suggest`.
+- `packages/cli/test/flags-e-erros.test.ts` — `expandIds` com `pacote:`, vazio e nulo pulados, `unknown` com `kind` e `fromCode`, `install_plan` com `pacote:` (R19)
+- Sem teste: aparar, `used` de código, pontos 3 e 2 e normalização de `suggest`.
 
 ## Falhas conhecidas
 
-- O conector MCP lê alvos com código próprio (`expandIds`, `packages/cli/src/mcp/tools.ts:143-163`), que diverge do núcleo:
-  - não aceita `pacote:` (`packages/cli/src/mcp/tools.ts:155`);
-  - não pula alvo vazio: `''` vira `unknown`, e `null` é procurado como o id `'null'` (`packages/cli/src/mcp/tools.ts:147`, `:160`);
-  - devolve em `unknown` o valor bruto, sem `kind` nem `fromCode`, e não devolve `used` (`packages/cli/src/mcp/tools.ts:150`, `:160`).
 - Dependência que não está no catálogo some sem aviso: o item entra sem ela e `why` aponta para um id que não está em `ids` (`packages/core/src/resolve.ts:66`, `:69`).

@@ -1,9 +1,13 @@
 // Opções e erros dos comandos do terminal: --versao junto de um comando, --projeto fora do roteador,
 // erro do agente no voltar e o conector MCP com os alvos do núcleo. Nada roda de verdade.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { indexCatalog } from '@specialist-agent/core/catalog'
+import { encodeSetup } from '@specialist-agent/core/codes'
 import { UsageError } from '../src/args.ts'
 import { biblioteca } from '../src/commands/biblioteca.ts'
 import { cmdVoltar, rpcDoAgente, voltar } from '../src/commands/voltar.ts'
+import { loadCliCatalog } from '../src/context.ts'
+import { createTools, expandIds } from '../src/mcp/tools.ts'
 import { run } from '../src/run.ts'
 
 let saida: string[]
@@ -95,5 +99,38 @@ describe('voltar: erros do agente, ordem da confirmação e uso', () => {
 
   it('a mensagem de uso cita o id do catálogo e a chave', async () => {
     await expect(cmdVoltar([], {})).rejects.toThrow('<id do catálogo ou chave>')
+  })
+})
+
+describe('conector MCP: alvos com a regra do núcleo', () => {
+  const index = { byId: { ollama: {}, kokoro: {} }, packById: { canal: { id: 'canal', mods: ['ollama', 'kokoro'] } } } as never
+
+  it('aceita pacote:, como o terminal', () => {
+    const r = expandIds(['pacote:canal'], index)
+    expect(r.ids).toEqual(['ollama', 'kokoro'])
+    expect(r.unknown).toEqual([])
+    expect(r.used.map((u) => [u.target, u.kind])).toEqual([['pacote:canal', 'combo']])
+  })
+
+  it('pula alvo vazio e nulo, em vez de procurar "null"', () => {
+    expect(expandIds(['', null, '   ', 'ollama'], index)).toMatchObject({ ids: ['ollama'], unknown: [] })
+  })
+
+  it('o que não existe volta com o tipo e, do código, com o código de onde veio', () => {
+    const codigo = encodeSetup(['ollama', 'sumiu'])
+    expect(expandIds(['pacote:nada', 'xpto', codigo], index).unknown).toEqual([
+      { target: 'pacote:nada', kind: 'combo' },
+      { target: 'xpto', kind: 'item' },
+      { target: 'sumiu', kind: 'item', fromCode: codigo },
+    ])
+  })
+
+  it('install_plan com pacote: monta o plano e traz o aviso do pack de uso avançado', async () => {
+    const catalog = loadCliCatalog().catalog
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => true })
+    const plano = (await tools.install_plan!({ ids: ['pacote:reversa-ctf'] })) as any
+    expect(plano.error).toBeUndefined()
+    expect(plano.advancedUse.packs.some((p: any) => p.id === 'reversa-ctf')).toBe(true)
+    expect(indexCatalog(catalog).packById['reversa-ctf']).toBeTruthy()
   })
 })
