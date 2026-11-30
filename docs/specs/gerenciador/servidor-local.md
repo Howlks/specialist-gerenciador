@@ -30,8 +30,8 @@ R19. Erro não tratado num pedido: 500 `{erro: "interno"}` e log `pedido falhou`
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/servidor.ts:22` — porta, limites e CSP
-- `apps/gerenciador/src/agente/servidor.ts:110` — leitura do cookie
+- `apps/gerenciador/src/agente/servidor.ts:23` — porta, limites e CSP
+- `apps/gerenciador/src/agente/servidor.ts:111` — leitura do cookie
 - `apps/gerenciador/src/agente/servidor.ts:182` — leitura do corpo (limite de 1 MB)
 - `apps/gerenciador/src/agente/servidor.ts:256` — conferência de origem
 - `apps/gerenciador/src/agente/servidor.ts:263` — arquivos estáticos; o 403 de `:274` é uma segunda barreira que a normalização de `:273` deixa sem uso
@@ -51,5 +51,5 @@ R19. Erro não tratado num pedido: 500 `{erro: "interno"}` e log `pedido falhou`
 ## Falhas conhecidas
 
 - O cookie da janela não tem escopo de porta: outro servidor local, numa porta diferente de `127.0.0.1`, também o recebe quando a pessoa o visita. A exigência de `Origin` ou `Sec-Fetch-Site` barra só quem repete o cookie fora de um navegador; quem forja os cabeçalhos ainda lê o estado. Fechar de vez pede tirar a sessão do cookie e mandá-la num cabeçalho guardado pela janela (decisão de produto: a janela sem chave hoje lê o estado só com o cookie).
-- A origem do site é fixa na CSP. Um catálogo com outro `site` deixa as prévias bloqueadas. `apps/gerenciador/src/agente/servidor.ts:42`
+- A origem do site é fixa na CSP. Um catálogo com outro `site` deixa as prévias bloqueadas. `apps/gerenciador/src/agente/servidor.ts:43`
 - O site e os links `?instalar=` assumem a porta 47821: com o agente numa porta seguinte, só o terminal (`abrir`) e o atalho, que leem a porta do `agente.json`, levam à janela certa.

@@ -28,10 +28,10 @@ R17. O código de entrada e a reivindicação têm 192 bits aleatórios cada.
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/estado.ts:42` — criação, geração e arquivo do código secreto
-- `apps/gerenciador/src/agente/servidor.ts:32` — valor do cookie
-- `apps/gerenciador/src/agente/servidor.ts:113` — `destinoSeguro`
-- `apps/gerenciador/src/agente/servidor.ts:119` — chaves de janela (resumo, limite de 20, `vale`)
+- `apps/gerenciador/src/agente/estado.ts:40` — criação, geração e arquivo do código secreto
+- `apps/gerenciador/src/agente/servidor.ts:33` — valor do cookie
+- `apps/gerenciador/src/agente/servidor.ts:114` — `destinoSeguro`
+- `apps/gerenciador/src/agente/servidor.ts:120` — chaves de janela (resumo, limite de 20, `vale`)
 - `apps/gerenciador/src/agente/servidor.ts:196` — código de entrada e reivindicação
 - `apps/gerenciador/src/agente/servidor.ts:271` — rotas `/api/`, troca da reivindicação (303)
 - `apps/gerenciador/src/agente/servidor.ts:340` — `/entrar`
@@ -48,7 +48,7 @@ R17. O código de entrada e a reivindicação têm 192 bits aleatórios cada.
 ## Falhas conhecidas
 
 - A chave em `localStorage` não expira e não é revogada. Qualquer aba aberta depois nessa origem (`127.0.0.1:47821`) herda o poder de confirmar. `apps/gerenciador/src/interface/src/api/http.ts:15`
-- Não há como revogar uma chave, a não ser apagando `janelas.json` ou esperando 20 chaves mais novas a empurrarem para fora. `apps/gerenciador/src/agente/servidor.ts:139`
-- Trocar o código secreto (geração nova ou arquivo corrompido) invalida o cookie, mas não as chaves de `janelas.json`: uma chave antiga continua valendo. `apps/gerenciador/src/agente/estado.ts:44`, `apps/gerenciador/src/agente/servidor.ts:122`
+- Não há como revogar uma chave, a não ser apagando `janelas.json` ou esperando 20 chaves mais novas a empurrarem para fora. `apps/gerenciador/src/agente/servidor.ts:140`
+- Trocar o código secreto (geração nova ou arquivo corrompido) invalida o cookie, mas não as chaves de `janelas.json`: uma chave antiga continua valendo. `apps/gerenciador/src/agente/estado.ts:42`, `apps/gerenciador/src/agente/servidor.ts:123`
 - O cookie é parte da defesa, não toda: quem repete o cookie fora do navegador só precisa pôr `Sec-Fetch-Site: same-origin`. A defesa de verdade é a chave da janela, que não vai em cookie. Fechar de vez pede mandar a sessão num cabeçalho guardado no `localStorage` (separado por porta), com os eventos por `fetch` em fluxo em vez de `EventSource`. Decisão de desenho, ainda não feita.
 - Um link `#descobrir?...` não atravessa o `/entrar`: o `#` de `ir` é cortado. `apps/gerenciador/src/agente/servidor.ts:347`

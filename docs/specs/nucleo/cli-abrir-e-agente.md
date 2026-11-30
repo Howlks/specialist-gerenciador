@@ -10,10 +10,10 @@
 
 R1. Tudo fica em `~/.specialist-agent` (ou `SA_HOME`), sem administrador: `agente/iniciar.mjs`, `agente/atual.json`, `agente/versoes/<v>/`, `agente.json`, `logs/`, `node/`.
 R2. Comando no terminal: `~/.specialist-agent/bin/specialist-agent.cmd` no Windows; `~/.local/bin/specialist-agent` no Mac e no Linux. No `.cmd`, o caminho dentro da pasta do usuário vai como `%USERPROFILE%` e um `%` do caminho vai dobrado: o arquivo fica só com ASCII e abre com acento no nome do usuário (`C:\Users\João`). Se ainda sobrar letra fora do ASCII (pasta fora do perfil), o `.cmd` passa o console para UTF-8 (`chcp 65001`) só enquanto o comando roda, volta para a página de antes e sai com o código do comando.
-R3. Primeira vez pelo `npx`: copia `dist`, `package.json`, `README.md` e `LICENSE` para `versoes/<v>`, grava o carregador e `atual.json`.
+R3. Primeira vez pelo `npx`: copia `dist`, `package.json`, `README.md` e `LICENSE` para `versoes/<v>`, grava o carregador e `atual.json`, cada um num temporário trocado de nome.
 R4. `npx` com versão mais nova que a instalada atualiza. Versão igual ou mais velha usa a instalada.
 R5. A primeira cópia pelo `npx` roda `configurar` sem perguntar: início automático, protocolo `specialist-agent://` e, no Windows, atalho na área de trabalho. Na troca de versão vale o que está em `preferencias.json` (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`); sem esse arquivo, ou ilegível, volta tudo ligado (quem instalou na v3.2.0 com `--sem-*` e não tem o arquivo perde a escolha uma vez).
-R6. O carregador abre a versão de `atual.json`. Se ela não importa, grava a anterior e abre a anterior.
+R6. O carregador abre a versão de `atual.json`. Se ela não importa, grava a anterior e abre a anterior. Se o `atual.json` não dá para ler, usa a versão instalada mais nova e regrava o arquivo (veja `docs/specs/gerenciador/atualizacao-do-agente.md`, R17).
 R7. O agente do usuário é o processo que `agente.json` nomeia (`pid`) e que responde `/saude` na porta gravada nele, com o mesmo pid. Outro programa na porta, ou o agente de outro usuário, não conta e nunca recebe o código secreto. Agente no ar com versão mais velha que a do pacote é desligado (com o código de `agente.json`) e ligado de novo; se ele não desliga, `abrir` sai com 1 (`nao-desligou`) em vez de fingir que abriu a versão nova.
 R8. A janela abre por `/entrar?c=<código de uso único>&ir=<caminho>`. O código secreto nunca vai no endereço.
 R9. `abrir <itens>` resolve alvos e abre em `/?instalar=<ids>`. Alvo desconhecido: saída 1.
@@ -49,6 +49,7 @@ R25. O `configurar` avisa quando o Node dos atalhos está na pasta de um gerenci
 ## Testes
 
 - `packages/cli/test/agente.test.ts` — atalhos, instalar, configurar e remover em pasta falsa; o `.cmd` com acento (R2), o aviso do PATH e do Node (R14, R25) e a remoção que para (R24). Só no Windows: roda o `.cmd` de verdade numa pasta com acento e roda o PowerShell do PATH numa chave de registro só do teste
+- `packages/cli/test/gravacao-atomica.test.ts` — `marcarVersao` troca os arquivos inteiros e o carregador conserta o `atual.json` ilegível (R3, R6)
 - `packages/cli/test/protocolo.test.ts` — registro do protocolo por sistema
 - `.github/workflows/testar-instalacao.yml` — instalação de verdade nos três sistemas, pelo instalador do site (R18), não pelo `npx`
 - `packages/cli/test/abrir.test.ts` — `abrirGerenciador` e `cmdAgente` (`parar`, `remover`) com agente falso, as preferências na troca de versão, o código só ao pid do estado (R7, R22) e a recusa sem o estado (R12)

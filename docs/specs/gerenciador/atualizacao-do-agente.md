@@ -35,6 +35,7 @@ R13. Rodando de fora de `~/.specialist-agent/agente` (pelo `npx` ou pelo código
 R14. Ao ligar, o agente deixa em `versoes/` só a versão em uso e a anterior mais próxima. Apaga o resto: versões mais novas, pastas `.baixando` e qualquer nome fora de `x.y.z`.
 R15. O carregador volta para a anterior quando o `import` da versão nova falha ou quando a versão recém-trocada (`prova` no `atual.json`) já foi tentada e não confirmou que subiu em 2 minutos (`provaEm`). Só a partida do reinício da atualização (variável `SA_PROVA=1`) gasta a prova de 0 para 1; comando, MCP, link e início em segundo plano que passam pelo carregador antes disso não contam. O agente apaga `SA_PROVA` do ambiente ao ligar e confirma ao ficar no ar, apagando a `prova`. Ao voltar, o carregador grava a versão nova em `ruins` no `atual.json`: ela não é oferecida nem reinstalada sozinha. A procura dá `latest` com `version` e `falha: 'ruim'`, e a tela diz que essa versão não abriu neste computador.
 R16. Quem já tinha o agente instalado usa o carregador antigo, que não conhece `prova` nem `ruins`. Por isso, ao ligar de dentro da instalação, o agente regrava o `iniciar.mjs` com o carregador da sua versão (só se o arquivo já existe e é diferente). A primeira troca ainda passa pelo carregador antigo; a partir daí vale o novo. A `falha: 'fila'` some quando a fila esvazia.
+R17. `atual.json` e `iniciar.mjs` são sempre gravados num temporário e trocados de nome (instalar, desfazer a troca, confirmar, regravar o carregador, e o carregador ao voltar ou ao gastar a prova): quem lê nunca pega o arquivo pela metade. Se o `atual.json` não existe, não é JSON ou não tem `versao`, o carregador usa a versão instalada mais nova (pasta `versoes/x.y.z` com `dist/specialist-agent.mjs`), põe a segunda mais nova em `anterior`, regrava o arquivo e avisa na saída de erro. Sem versão instalada, sai com 1, diz para instalar de novo e não cria o arquivo.
 
 ## Arquivos
 
@@ -50,6 +51,7 @@ R16. Quem já tinha o agente instalado usa o carregador antigo, que não conhece
 
 - `apps/gerenciador/tests/agente/agente.test.ts` — `.tgz` com caminho para fora, URL das Releases, feed, sha256 errado, duas procuras, troca sozinho ou espera, modo manual, limpeza.
 - `apps/gerenciador/tests/interface/app.test.tsx` — faixa de pronta, disponível e "como atualizar".
+- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` e `packages/cli/test/gravacao-atomica.test.ts` — troca de nome do `atual.json` e do `iniciar.mjs`, e o carregador com `atual.json` cortado, vazio, sem versão ou ausente (R17).
 - Também cobertos: procura com falha, `SA_NO_NET`, teto do download, recusa com tarefa na fila, versão ruim e a volta do carregador (`packages/cli/test/agente.test.ts`).
 - Sem teste: porcentagem, tipos `7`/`L`/`x`, limpeza de nomes fora de `x.y.z` e botões da Configuração.
 
@@ -60,4 +62,4 @@ R16. Quem já tinha o agente instalado usa o carregador antigo, que não conhece
 - O download ainda fica inteiro na memória (até o teto de 150 MB).
 - O instalador do site (`instalar.sh`, `instalar.ps1`) confia no sha256 do `app.json` e no SHASUMS256.txt do nodejs.org, sem assinatura: falta a assinatura do pacote e do catálogo (entrega à parte).
 - suspeita: `updateDownload` roda sem a chave da janela (grava o arquivo da versão nova; instalar pede a chave). Quem já gravou `autoUpdate` ligado troca sem clique. `apps/gerenciador/src/agente/rpc.ts`
-- suspeita: `install()` grava `atual.json` sem conferir se `versoes/<v>` ainda existe. `apps/gerenciador/src/agente/atualizacao.ts:133`
+- suspeita: `install()` grava `atual.json` sem conferir se `versoes/<v>` ainda existe. `apps/gerenciador/src/agente/atualizacao.ts:151`
