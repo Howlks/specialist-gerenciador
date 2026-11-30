@@ -94,6 +94,33 @@ export const psCodificado = (script: string) => Buffer.from(script, 'utf16le').t
 
 const PS = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand']
 
+/**
+ * Manda para a Lixeira do Windows só quando ela guarda o item: sem a lixeira ligada no disco (disco de rede ou
+ * removível, "não mover para a Lixeira", política que desliga, configuração que não deu para ler) ou com o item maior
+ * que o tamanho dela, o Windows apagaria de vez sem perguntar. Nesses casos sai com 3 e nada é apagado.
+ */
+export function scriptLixeiraWindows(caminho: string): string {
+  return [
+    'Add-Type -AssemblyName Microsoft.VisualBasic',
+    `$p = ${psTexto(caminho)}`,
+    '$pol = "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"',
+    'foreach ($r in @("HKCU:\\$pol", "HKLM:\\$pol")) { if ((Get-ItemProperty -LiteralPath $r -Name NoRecycleFiles -ErrorAction SilentlyContinue).NoRecycleFiles -eq 1) { exit 3 } }',
+    '$raiz = [IO.Path]::GetPathRoot([IO.Path]::GetFullPath($p))',
+    "if ($raiz -notmatch '^[A-Za-z]:\\\\$') { exit 3 }",
+    "if (([IO.DriveInfo]::new($raiz)).DriveType -ne 'Fixed') { exit 3 }",
+    "$letra = $raiz.Substring(0, 2)",
+    '$vol = (Get-CimInstance -ClassName Win32_Volume -Filter "DriveLetter=\'$letra\'" -ErrorAction SilentlyContinue | Select-Object -First 1).DeviceID',
+    "$guid = [regex]::Match([string]$vol, '\\{[0-9A-Fa-f-]+\\}').Value",
+    "if (-not $guid) { exit 3 }",
+    '$cfg = Get-ItemProperty -LiteralPath "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\BitBucket\\Volume\\$guid" -ErrorAction SilentlyContinue',
+    'if (-not $cfg -or $cfg.NukeOnDelete -eq 1 -or $null -eq $cfg.MaxCapacity) { exit 3 }',
+    'if (Test-Path -LiteralPath $p -PathType Container) { $tam = (Get-ChildItem -LiteralPath $p -Recurse -Force -File -ErrorAction Stop | Measure-Object -Property Length -Sum).Sum } else { $tam = (Get-Item -LiteralPath $p -Force).Length }',
+    'if ([int64]$tam -ge [int64]$cfg.MaxCapacity * 1MB) { exit 3 }',
+    "if (Test-Path -LiteralPath $p -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
+    "else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
+  ].join('\n')
+}
+
 /** Navegadores com modo janela de app (--app), na ordem de preferência de cada sistema. */
 export function navegadoresApp(os: OS, env: Env, home: string): { nome: string; caminho: string }[] {
   if (os === 'win') {
@@ -192,13 +219,7 @@ export function criarSistema(d: Deps): Sistema {
   async function lixeira(caminho: string) {
     if (!caminho || !existe(caminho)) return false
     if (os === 'win') {
-      const script = [
-        'Add-Type -AssemblyName Microsoft.VisualBasic',
-        `$p = ${psTexto(caminho)}`,
-        "if (Test-Path -LiteralPath $p -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
-        "else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
-      ].join('\n')
-      if ((await run('powershell.exe', [...PS, psCodificado(script)])).status === 0 && !existe(caminho)) return true
+      if ((await run('powershell.exe', [...PS, psCodificado(scriptLixeiraWindows(caminho))])).status === 0 && !existe(caminho)) return true
       return moverParaPropria(caminho)
     }
     if (os === 'linux' && achar('gio') && (await run('gio', ['trash', caminho])).status === 0 && !existe(caminho)) return true

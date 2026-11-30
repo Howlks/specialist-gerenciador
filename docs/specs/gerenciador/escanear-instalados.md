@@ -12,7 +12,7 @@ R1. Fontes, nesta ordem: plugins, skills soltas, conectores MCP, pastas da pasta
 R2. Plugins: `claude plugin list --json` (limite de 45 s). Se a saída não é uma lista (sem `claude`, comando com erro ou JSON inválido), lê `~/.claude/plugins/installed_plugins.json` e `enabledPlugins` do `settings.json`. `claudeCli` é `true` sempre que o comando existe, mesmo quando ele falhou.
 R3. Skills: pastas com `SKILL.md` em `~/.claude/skills` (ligadas) e em `~/.specialist-agent/disabled/skills` (desligadas). Pasta que é plugin (`.claude-plugin/plugin.json`) fica fora.
 R4. Conectores: `mcpServers` de `~/.claude.json` (ligados) e `~/.specialist-agent/disabled/mcp.json` (desligados). Só o escopo do usuário. Um desligado com o mesmo nome de um ligado é ignorado.
-R5. Pastas: cada subpasta da pasta base (`~/SpecialistAgent` por padrão), com o commit e o remoto lidos dos arquivos do git e `venv` = existe `.venv` dentro dela. Em skills e pastas, a lista ignora nomes que começam com `.` e segue links simbólicos para pastas.
+R5. Pastas: cada subpasta da pasta base (`~/SpecialistAgent` por padrão), com o commit e o remoto lidos dos arquivos do git e `venv` = existe `.venv` dentro dela. Só a pasta ligada a um item do catálogo pode ser removida. Em skills e pastas, a lista ignora nomes que começam com `.` e segue links simbólicos para pastas.
 R6. Programas: comando no PATH (`detect.cmd`), caminho de `detect.paths` do sistema (aceita `~`, `%VAR%` e `$VAR`), e pacotes de `npm ls -g --depth=0 --json` (limite de 30 s). O `npm ls` só roda se o catálogo tem item instalado por `npm -g` e o `npm` existe. Saída inválida do npm vira nenhum programa.
 R7. "Já tenho": itens de `~/.specialist-agent/registry.json` que nenhuma outra fonte achou. Item que não existe no catálogo atual não aparece.
 R8. Chave de cada coisa: `plugin:<id>`, `skill:<pasta>`, `mcp:<nome>`, `folder:<pasta>`, `program:<itemId>`, `manual:<itemId>`.
@@ -40,6 +40,7 @@ R17. Plugin do marketplace `skills-dir` vira `kind: 'skill'`. Dois plugins ligad
 ## Testes
 
 - `apps/gerenciador/tests/agente/core.test.ts` — reconhecimento por catálogo; scanner com plugins, skills, conectores, pastas e marcados.
+- `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — trocar a pasta base reescaneia (R15); pasta da base fora do catálogo não pode ser removida (R5).
 
 ## Falhas conhecidas
 

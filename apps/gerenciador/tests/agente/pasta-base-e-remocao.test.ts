@@ -3,8 +3,13 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test, vi } from 'vitest'
+import { loadCatalog } from '../../src/agente/catalog'
+import { createClaude } from '../../src/agente/claude'
+import { createEnv } from '../../src/agente/env'
+import type { ExecLike } from '../../src/agente/exec'
 import { criarRpc } from '../../src/agente/rpc'
-import { criarSistema } from '../../src/agente/sistema'
+import { createScanner } from '../../src/agente/scanner'
+import { criarSistema, scriptLixeiraWindows } from '../../src/agente/sistema'
 
 /** Caminhos que estão "em outro disco": trocar o nome deles dá EXDEV, como entre dois HDs. */
 const outroDisco = vi.hoisted(() => new Set<string>())
@@ -51,6 +56,41 @@ describe('pasta base', () => {
       const [guardada] = readdirSync(propria)
       expect(readFileSync(join(propria, guardada!, 'modelos', 'm.bin'), 'utf8')).toBe('pesado')
     }
+  })
+
+  test('Lixeira do Windows: só manda quando ela guarda o item; senão vai para a pasta própria', async () => {
+    const script = scriptLixeiraWindows("C:\\Users\\Ana\\SpecialistAgent\\o'llama")
+    const apagar = script.indexOf('DeleteDirectory')
+    // Disco de rede ou removível, "não mover para a Lixeira", política, configuração ilegível e item maior que a lixeira: sai antes de apagar.
+    for (const conferencia of ['NoRecycleFiles', "DriveType -ne 'Fixed'", 'NukeOnDelete -eq 1', '$null -eq $cfg.MaxCapacity', '-ge [int64]$cfg.MaxCapacity * 1MB']) {
+      const i = script.indexOf(conferencia)
+      expect(i, conferencia).toBeGreaterThan(-1)
+      expect(i, conferencia).toBeLessThan(apagar)
+    }
+    expect(script).toContain("$p = 'C:\\Users\\Ana\\SpecialistAgent\\o''llama'")
+    // O script recusou (saída 3): a pasta vai inteira para a lixeira própria.
+    const propria = join(tmp(), 'lixeira')
+    const alvo = join(tmp(), 'grande')
+    mkdirSync(alvo)
+    writeFileSync(join(alvo, 'modelo.bin'), 'pesado')
+    const s = criarSistema({ os: 'win', env: {}, home: tmp(), lixeiraPropria: propria, run: async () => ({ status: 3, stdout: '' }) })
+    expect(await s.lixeira(alvo)).toBe(true)
+    expect(existsSync(alvo)).toBe(false)
+    expect(readFileSync(join(propria, readdirSync(propria)[0]!, 'modelo.bin'), 'utf8')).toBe('pesado')
+  })
+
+  test('pasta da base fora do catálogo não pode ser removida', async () => {
+    const home = tmp()
+    const ctx = createEnv({ home, os: 'linux', env: {} })
+    // A base trocada para a pasta pessoal: junto com a pasta do app, as da pessoa.
+    ctx.base = home
+    mkdirSync(join(home, 'open-webui'))
+    mkdirSync(join(home, 'Documentos'))
+    const nada: ExecLike = { has: () => false, which: () => null, tool: async () => ({ code: null, out: '', err: '', missing: true }), shell: async () => ({ code: 0, out: '', err: '' }), killAll() {} }
+    const { scan } = createScanner(ctx, { claude: createClaude(ctx, nada), exec: nada })
+    const by = Object.fromEntries((await scan(loadCatalog(ctx).cat)).entries.map((e) => [e.key, e]))
+    expect(by['folder:open-webui']!.can.remove).toBe(true)
+    expect(by['folder:Documentos']!.can.remove).toBe(false)
   })
 
   test('arquivo de ajustes editado à mão: valor inválido volta ao padrão', () => {
