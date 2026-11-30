@@ -37,7 +37,8 @@ const soAscii = (s: string) => /^[\x20-\x7e]*$/.test(s)
  * Comando no terminal (specialist-agent.cmd). O cmd.exe lê o .cmd na página de código do console, e um caminho com
  * acento (C:\Users\João) gravado em UTF-8 viraria lixo. Por isso o caminho dentro da pasta do usuário vai como
  * %USERPROFILE%, que o cmd.exe troca na hora. Se ainda sobrar letra fora do ASCII (pasta fora do perfil), o console
- * passa para UTF-8 só enquanto o comando roda e volta para a página de antes.
+ * passa para UTF-8 só enquanto o comando roda e volta para a página de antes. Nas duas formas, a expansão atrasada
+ * fica desligada dentro do .cmd, para um ! do caminho chegar inteiro.
  */
 export function comandoWindows(node: string, carregador: string, perfil?: string): string {
   const base = perfil?.replace(/[\\/]+$/, '')
@@ -45,8 +46,10 @@ export function comandoWindows(node: string, carregador: string, perfil?: string
   const literal = (s: string) => s.replace(/%/g, '%%')
   const caminho = (p: string) => (base && p.toLowerCase().startsWith(base.toLowerCase() + '\\') ? '%USERPROFILE%' + literal(p.slice(base.length)) : literal(p))
   const linha = `"${caminho(node)}" "${caminho(carregador)}" %*`
-  if (soAscii(linha)) return `@echo off\r\n${linha}\r\n`
-  return ['@echo off', 'setlocal', `for /f "tokens=2 delims=:." %%a in ('chcp') do set "SA_PAGINA=%%a"`, 'chcp 65001 >nul', linha, 'set "SA_SAIDA=%errorlevel%"', 'if defined SA_PAGINA chcp %SA_PAGINA% >nul', 'exit /b %SA_SAIDA%', ''].join('\r\n')
+  // Com a expansão atrasada ligada (cmd /v:on, ou pelo registro), o cmd comeria um ! do caminho: o .cmd a desliga.
+  const comeco = ['@echo off', 'setlocal DisableDelayedExpansion']
+  if (soAscii(linha)) return [...comeco, linha, ''].join('\r\n')
+  return [...comeco, `for /f "tokens=2 delims=:." %%a in ('chcp') do set "SA_PAGINA=%%a"`, 'chcp 65001 >nul', linha, 'set "SA_SAIDA=%errorlevel%"', 'if defined SA_PAGINA chcp %SA_PAGINA% >nul', 'exit /b %SA_SAIDA%', ''].join('\r\n')
 }
 
 /** O script de configurar escreve esta linha quando mudou o PATH do usuário e guardou o valor de antes na cópia. */

@@ -47,7 +47,7 @@ describe('atalhos e início automático', () => {
     // O remover confere o que ficou e sai com 1.
     expect(scriptRemoverWindows('C:\\B')).toContain('if ($sobras.Count) {')
     expect(scriptRemoverWindows('C:\\B')).toContain('exit 1')
-    expect(comandoWindows('C:\\n\\node.exe', 'C:\\a\\iniciar.mjs')).toBe('@echo off\r\n"C:\\n\\node.exe" "C:\\a\\iniciar.mjs" %*\r\n')
+    expect(comandoWindows('C:\\n\\node.exe', 'C:\\a\\iniciar.mjs')).toBe('@echo off\r\nsetlocal DisableDelayedExpansion\r\n"C:\\n\\node.exe" "C:\\a\\iniciar.mjs" %*\r\n')
     // O .cmd que chamou o remover ainda está rodando: as pastas saem depois, com cada caminho entre aspas.
     expect(linhaApagarDepois(['C:\\Users\\Tom & Ana\\.specialist-agent\\bin', 'C:\\N'])).toBe('"ping -n 3 127.0.0.1 >nul & rmdir /s /q "C:\\Users\\Tom & Ana\\.specialist-agent\\bin" & rmdir /s /q "C:\\N""')
   })
@@ -83,11 +83,13 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
 
   it('o .cmd fica só em ASCII quando o caminho está na pasta do usuário, e dobra o %', () => {
     const cmd = comandoWindows('C:\\Users\\João\\.specialist-agent\\node\\node.exe', 'C:\\Users\\João\\.specialist-agent\\agente\\iniciar.mjs', 'C:\\Users\\João')
-    expect(cmd).toBe('@echo off\r\n"%USERPROFILE%\\.specialist-agent\\node\\node.exe" "%USERPROFILE%\\.specialist-agent\\agente\\iniciar.mjs" %*\r\n')
+    expect(cmd).toBe('@echo off\r\nsetlocal DisableDelayedExpansion\r\n"%USERPROFILE%\\.specialist-agent\\node\\node.exe" "%USERPROFILE%\\.specialist-agent\\agente\\iniciar.mjs" %*\r\n')
     expect(comandoWindows('C:\\Program Files\\nodejs\\node.exe', 'c:\\users\\joão\\x\\iniciar.mjs', 'C:\\Users\\João\\')).toContain('"C:\\Program Files\\nodejs\\node.exe" "%USERPROFILE%\\x\\iniciar.mjs" %*')
     expect(comandoWindows('C:\\100%\\node.exe', 'C:\\a\\i.mjs')).toContain('"C:\\100%%\\node.exe"')
     // Fora da pasta do usuário e com acento: o console vai para UTF-8 só enquanto o comando roda.
     const fora = comandoWindows('D:\\Programação\\node.exe', 'D:\\Programação\\iniciar.mjs', 'C:\\Users\\João')
+    expect(fora.startsWith('@echo off\r\nsetlocal DisableDelayedExpansion\r\nfor /f ')).toBe(true)
+    expect(fora.match(/setlocal/g)).toHaveLength(1)
     expect(fora).toContain('chcp 65001 >nul\r\n"D:\\Programação\\node.exe" "D:\\Programação\\iniciar.mjs" %*\r\n')
     expect(fora).toContain('if defined SA_PAGINA chcp %SA_PAGINA% >nul')
     expect(fora.endsWith('exit /b %SA_SAIDA%\r\n')).toBe(true)
@@ -108,6 +110,27 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       const r = spawnSync('cmd.exe', ['/d', '/s', '/c', `""${arquivo}" um "dois tres""`], { encoding: 'utf8', windowsVerbatimArguments: true, env: { ...process.env, USERPROFILE: perfil }, timeout: 30000 })
       expect(r.stdout).toContain('["um","dois tres"]')
       expect(r.status).toBe(3)
+    }
+  }, 60000)
+
+  // Com a expansão atrasada ligada (cmd /v:on, ou pelo registro), o cmd come o ! do caminho, até o que vem de %USERPROFILE%.
+  it.skipIf(foraDoWindows)('o .cmd abre um caminho com ! com a expansão atrasada ligada ou desligada, pelos dois caminhos', () => {
+    const perfil = join(tmp(), 'Ana! Sá')
+    mkdirSync(join(perfil, 'sub'), { recursive: true })
+    const eco = join(perfil, 'sub', 'eco.mjs')
+    writeFileSync(eco, 'console.log(JSON.stringify(process.argv.slice(2)))\nprocess.exit(3)\n')
+    const comPerfil = comandoWindows(process.execPath, eco, perfil)
+    const semPerfil = comandoWindows(process.execPath, eco)
+    expect(comPerfil).not.toContain('chcp')
+    expect(semPerfil).toContain('chcp 65001')
+    for (const texto of [comPerfil, semPerfil]) {
+      writeFileSync(join(perfil, 'specialist-agent.cmd'), texto)
+      for (const expansao of ['/v:off', '/v:on']) {
+        // O .cmd é chamado pelo nome, da própria pasta: na linha de comando, o /v:on comeria o ! antes de o .cmd abrir.
+        const r = spawnSync('cmd.exe', [expansao, '/d', '/s', '/c', '".\\specialist-agent.cmd um "dois tres""'], { cwd: perfil, encoding: 'utf8', windowsVerbatimArguments: true, env: { ...process.env, USERPROFILE: perfil }, timeout: 30000 })
+        expect(r.stdout, expansao).toContain('["um","dois tres"]')
+        expect(r.status, expansao).toBe(3)
+      }
     }
   }, 60000)
 

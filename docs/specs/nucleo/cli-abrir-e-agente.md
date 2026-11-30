@@ -9,7 +9,7 @@
 ## Regras
 
 R1. Tudo fica em `~/.specialist-agent` (ou `SA_HOME`), sem administrador: `agente/iniciar.mjs`, `agente/atual.json`, `agente/versoes/<v>/`, `agente.json`, `logs/`, `node/`.
-R2. Comando no terminal: `~/.specialist-agent/bin/specialist-agent.cmd` no Windows; `~/.local/bin/specialist-agent` no Mac e no Linux. No `.cmd`, o caminho dentro da pasta do usuário vai como `%USERPROFILE%` e um `%` do caminho vai dobrado: o arquivo fica só com ASCII e abre com acento no nome do usuário (`C:\Users\João`). Se ainda sobrar letra fora do ASCII (pasta fora do perfil), o `.cmd` passa o console para UTF-8 (`chcp 65001`) só enquanto o comando roda, volta para a página de antes e sai com o código do comando.
+R2. Comando no terminal: `~/.specialist-agent/bin/specialist-agent.cmd` no Windows; `~/.local/bin/specialist-agent` no Mac e no Linux. No `.cmd`, o caminho dentro da pasta do usuário vai como `%USERPROFILE%` e um `%` do caminho vai dobrado: o arquivo fica só com ASCII e abre com acento no nome do usuário (`C:\Users\João`). Se ainda sobrar letra fora do ASCII (pasta fora do perfil), o `.cmd` passa o console para UTF-8 (`chcp 65001`) só enquanto o comando roda, volta para a página de antes e sai com o código do comando. Nas duas formas, o `.cmd` desliga a expansão atrasada (`setlocal DisableDelayedExpansion`, logo depois de `@echo off`): um `!` do caminho chega inteiro mesmo com ela ligada no `cmd` (`/v:on` ou pelo registro).
 R3. Primeira vez pelo `npx`: copia `dist`, `package.json`, `README.md` e `LICENSE` para `versoes/<v>`, grava o carregador e `atual.json`.
 R4. `npx` com versão mais nova que a instalada atualiza. Versão igual ou mais velha usa a instalada.
 R5. A primeira cópia pelo `npx` roda `configurar` sem perguntar: início automático, protocolo `specialist-agent://` e, no Windows, atalho na área de trabalho. Na troca de versão vale o que está em `preferencias.json` (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`); sem esse arquivo, ou ilegível, volta tudo ligado (quem instalou na v3.2.0 com `--sem-*` e não tem o arquivo perde a escolha uma vez).
@@ -57,5 +57,6 @@ R25. O `configurar` avisa quando o Node dos atalhos está na pasta de um gerenci
 ## Falhas conhecidas
 
 - Quem instalou na v3.2.0 com `--sem-inicio`, `--sem-atalho` ou `SA_SEM_INICIO` não tem `preferencias.json`: a primeira atualização pelo `npx` liga tudo de novo. A primeira cópia também liga início automático e atalho sem perguntar (padrão de propósito; decisão do Herbert).
+- A forma do `.cmd` com `chcp` (R2: letra fora do ASCII num caminho fora da pasta do usuário) não funciona quando o processo que chama o `.cmd` não tem console: o comando sai com 1. A forma só com ASCII não depende de console.
 - O script de remover do Windows inteiro (atalhos, chaves e PATH de verdade) não roda nos testes: só o instalador do workflow o exercita, e ele não remove.
 - `--sem-atalho` apaga `Specialist Agent.lnk` da área de trabalho pelo nome, sem conferir se o atalho é o do agente (`packages/cli/src/agente/sistemas.ts:118`).
