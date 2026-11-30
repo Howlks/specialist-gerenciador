@@ -153,8 +153,23 @@ export function createController(d: Deps) {
     if (hw) send('hw', comPlaca(hw))
   }
 
-  async function detectHw(refresh = false) {
-    if (hw && !refresh) return comPlaca(hw)
+  /** A detecção que está rodando e a pasta base que ela mede. */
+  let lendoHw: { base: string; p: Promise<Hardware | null> } | null = null
+
+  function detectHw(refresh = false): Promise<Hardware | null> {
+    if (hw && !refresh) return Promise.resolve(comPlaca(hw))
+    // Pedido no meio de uma detecção (a do início, outro clique em "Detectar de novo"): espera a mesma, sem outra thread.
+    if (lendoHw && lendoHw.base === ctx.base) return lendoHw.p
+    // A pasta base mudou no meio: detecta de novo depois da que está rodando.
+    const antes = lendoHw?.p
+    const p: Promise<Hardware | null> = (antes ? antes.then(lerHw, lerHw) : lerHw()).finally(() => {
+      if (lendoHw?.p === p) lendoHw = null
+    })
+    lendoHw = { base: ctx.base, p }
+    return p
+  }
+
+  async function lerHw() {
     const { result, erro } = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
     // A thread caiu: a janela recebe o motivo e fica com a última leitura que deu certo (se houver).
     hw = result || { ...(hw || { pc: null, prereqs: {}, discoLivre: null }), erro: erro || 'sem resposta' }

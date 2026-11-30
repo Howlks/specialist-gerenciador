@@ -43,7 +43,7 @@ R24. Os textos novos saem em português e em inglês. O modo demonstração tem 
 ## Arquivos
 
 - `apps/gerenciador/src/agente/perfis.ts` (novo) — cria o controlador do núcleo e implementa `contexto`, `perfis`, `perfilPlano`, `perfilSalvar`, `perfilApagar`, `perfilFixar`, `tetoSalvar` e os passos das tarefas
-- `apps/gerenciador/src/agente/rpc.ts:110` — `naJanela` e as chamadas novas; `apps/gerenciador/src/agente/controller.ts:180` — `handleRequest` para `profile` e `restore`
+- `apps/gerenciador/src/agente/rpc.ts:110` — `naJanela` e as chamadas novas; `apps/gerenciador/src/agente/controller.ts:195` — `handleRequest` para `profile` e `restore`
 - `apps/gerenciador/src/agente/servidor.ts:315` — `/api/pedido` com `perfil`, `restaurar`, `abrir` e `janela`; `apps/gerenciador/src/agente/inicio.ts:144` — `aoPedido`
 - `apps/gerenciador/src/shared/api.ts:25` — `SaCalls`; `apps/gerenciador/src/shared/types.ts:152` — `JobKind`; `:263` — `RequestAction` e `PlanRequest` com `ia`
 - `apps/gerenciador/src/interface/src/features/perfis/` (novo) — `PerfisScreen`, abas, editor, `PerfilModal`; `apps/gerenciador/src/interface/src/features/shell/views.ts:12` e `apps/gerenciador/src/interface/src/features/shell/Sidebar.tsx:11` — a tela e o item do menu; `apps/gerenciador/src/interface/src/state/store.ts:25` — `View` e `Modal`; `apps/gerenciador/src/interface/src/state/request-actions.ts:30` — `openRequest`

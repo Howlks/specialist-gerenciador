@@ -92,6 +92,29 @@ describe('Meu PC no agente', () => {
     expect(caiu).toMatchObject({ pc: { brand: 'nvidia', vram: 4 }, erro: expect.stringContaining('3') })
   })
 
+  test('pedidos durante uma detecção esperam a mesma thread; trocar a pasta base no meio detecta de novo depois', async () => {
+    const DEVAGAR = `setTimeout(() => post({ pc: ${PC_OK}, prereqs: {}, discoLivre: 1, base: workerData.base }), 300)`
+    const { c, ctx, janela, inicios } = montar(DEVAGAR)
+    const inicio = c.detectHw()
+    const clique = c.detectHw(true)
+    const janelaAbriu = c.detectHw()
+    const [a, b, d] = await Promise.all([inicio, clique, janelaAbriu])
+    expect(inicios()).toBe(1)
+    expect(b).toBe(a)
+    expect(d).toBe(a)
+    // Depois de acabar, "Detectar de novo" roda outra.
+    await c.detectHw(true)
+    expect(inicios()).toBe(2)
+    const rodando = c.detectHw(true)
+    const outra = join(tmp(), 'outra-base')
+    mkdirSync(outra)
+    await janela('settings', { base: outra })
+    await rodando
+    await expect.poll(() => inicios()).toBe(4)
+    await expect.poll(() => (c.hw as (Hardware & { base: string }) | null)?.base).toBe(outra)
+    expect(ctx.base).toBe(outra)
+  })
+
   test('thread do uso que lança: refreshUsage devolve null sem travar', async () => {
     const { c } = montar(ECO_DA_BASE, "throw new Error('histórico quebrado')")
     expect(await c.refreshUsage()).toBeNull()
