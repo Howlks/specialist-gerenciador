@@ -11,6 +11,14 @@ import { abrirEm } from './abrir.ts'
 
 type ChamarRpc = (metodo: string, args: unknown[]) => Promise<unknown>
 
+const SEM_RESPOSTA = 'o agente não respondeu em 30 s'
+
+/** O erro é do prazo da chamada (AbortSignal.timeout), na conexão ou na leitura da resposta. */
+const esgotou = (err: unknown) => {
+  const nome = (err as Error | null)?.name
+  return nome === 'TimeoutError' || nome === 'AbortError'
+}
+
 /**
  * Chamada de leitura à API do agente com o código da sessão (só o usuário lê o arquivo do agente).
  * Tempo esgotado, rede, resposta que não é JSON e resposta com erro viram um erro com a frase para a pessoa.
@@ -26,14 +34,14 @@ export function rpcDoAgente(porta: number, token: string, f: typeof fetch = fetc
         signal: AbortSignal.timeout(30000),
       })
     } catch (err) {
-      const nome = (err as Error | null)?.name
-      throw new Error(nome === 'TimeoutError' || nome === 'AbortError' ? 'o agente não respondeu em 30 s' : 'não consegui falar com o agente')
+      throw new Error(esgotou(err) ? SEM_RESPOSTA : 'não consegui falar com o agente')
     }
     let j: { ok?: boolean; valor?: unknown; erro?: string } | null
     try {
       j = (await r.json()) as typeof j
-    } catch {
-      throw new Error(`o agente respondeu ${r.status} sem dados que eu entenda`)
+    } catch (err) {
+      // O prazo de 30 s vale também para a leitura da resposta: o agente pode mandar o 200 e travar antes dos dados.
+      throw new Error(esgotou(err) ? SEM_RESPOSTA : `o agente respondeu ${r.status} sem dados que eu entenda`)
     }
     if (!r.ok || !j?.ok) throw new Error(j?.erro || `o agente respondeu ${r.status}`)
     return j.valor

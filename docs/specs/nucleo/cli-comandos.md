@@ -51,7 +51,7 @@ R19. `--projeto` só vale em `biblioteca roteador`. Em `guardar`, `devolver`, `l
 - `packages/cli/src/main.ts:5` — versão do Node e erro inesperado
 - `packages/cli/src/args.ts:11` — comandos e apelidos; `:35` nomes das opções; `:68` opções por comando
 - `packages/cli/src/run.ts:92` — distribuição, ajuda, versão e tratamento de erro
-- `packages/cli/src/help.ts:217` — textos de ajuda
+- `packages/cli/src/help.ts:219` — textos de ajuda
 - `packages/cli/src/commands/biblioteca.ts:62` — `--projeto` só no roteador
 - `packages/cli/src/commands/` — um arquivo por comando, menos `mcp` (`packages/cli/src/mcp/server.ts`), `ajuda` e `versao` (em `run.ts`); `item-lines.ts` é auxiliar
 

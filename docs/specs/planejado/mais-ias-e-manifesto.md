@@ -37,7 +37,7 @@ R24. `projeto --gravar` monta `itens` com os itens do Claude Code que têm `cata
 - `packages/core/src/node/controlador/arquivos.ts:13` — `lerJson` passa a ler JSONC; as gravações de `packages/core/src/node/controlador/biblioteca.ts:132`, `:188`, `:209` e `:237` mudam só a chave (R15)
 - `packages/core/src/node/controlador/claude.ts:23` — `RegistroPlugin` ganha `gitCommitSha`; `apps/gerenciador/src/agente/files.ts:117` — `readGitInfo` passa para `packages/core/src/node`, e o agente usa a do núcleo (R8, R24)
 - `packages/cli/src/controlador.ts:20` — `lerIa`; `:29` — `iaDoCliente` (R3, R16, R17)
-- `packages/cli/src/help.ts:169`, `:173` e `:189`, `packages/cli/src/commands/perfil.ts:19` e `packages/cli/src/commands/contexto.ts:52` — textos com as três IAs fixas (R17); a ajuda ganha `projeto`
+- `packages/cli/src/help.ts:171`, `:175` e `:191`, `packages/cli/src/commands/perfil.ts:19` e `packages/cli/src/commands/contexto.ts:52` — textos com as três IAs fixas (R17); a ajuda ganha `projeto`
 - `packages/cli/src/args.ts:9` — comando novo; `:29` e `:35` — `conferir` e `gravar`; `:68` — opções de `projeto`; `packages/cli/src/run.ts:55` — distribuição
 - novos: `packages/core/src/controlador/setup-do-projeto.ts` (tipo `SetupDoProjeto`, formato e validação, R7 e R18; `Manifesto` já é o da biblioteca) e `packages/cli/src/commands/projeto.ts` (R8 a R10, R19, R21 a R24)
 - `docs/specs/nucleo/cli-comandos.md` — R1, R3, R4 e R14 mudam junto; `docs/specs/nucleo/controlador-biblioteca.md` — R6 muda com a R15; `docs/specs/nucleo/controlador-adaptadores.md` — o vocabulário já veio com `gerenciar-cursor-e-codex.md` R21; aqui só os ids novos entram em `IAS`

@@ -19,17 +19,17 @@ R7. Depois de uma volta bem-sucedida, a versão usada sai do topo. Um novo `volt
 R8. Mostra: nome, versão atual, versão de destino, data em que foi guardada (`AAAA-MM-DD`) e o código do plano, quando existe. Sem versão, cada lado mostra os 7 primeiros caracteres do commit, ou `?`.
 R9. Quando o tipo não volta sozinho (`how: pagina`), avisa que o gerenciador vai abrir a página da versão.
 R10. Abre a janela em `/?voltar=<chave codificada>` e, só depois que ela abriu, diz "Confirme a volta no gerenciador". Se a janela não abre, essa frase não sai e a saída é 1.
-R11. Não aceita nenhuma opção. `--sem-janela` é recusado com erro de uso.
-R12. A chamada ao agente espera no máximo 30 s. Tempo esgotado (`não respondeu em 30 s`), falha de rede (`não consegui falar com o agente`), resposta que não é JSON e resposta com erro (a frase do agente) saem como `Não consegui ler o estado do agente: …`, com a dica `agente status`, e saída 1, sem exceção e sem abrir a janela.
+R11. Não aceita nenhuma opção. `--sem-janela` é recusado com erro de uso. A ajuda (`voltar -h` e a ajuda geral) mostra `voltar <id ou chave>`, com um exemplo por id e outro por chave (`skill:<nome>`).
+R12. A chamada ao agente espera no máximo 30 s, contando a leitura da resposta. Tempo esgotado (`não respondeu em 30 s`), também quando o agente manda o cabeçalho e trava antes dos dados, falha de rede (`não consegui falar com o agente`), resposta que não é JSON e resposta com erro (a frase do agente) saem como `Não consegui ler o estado do agente: …`, com a dica `agente status`, e saída 1, sem exceção e sem abrir a janela.
 R13. A garantia de que o terminal não muda nada está no agente: o RPC `rollback` só roda com a confirmação da janela; sem ela, guarda o pedido e recusa.
 R14. A janela só aceita em `?voltar=` chaves que casam com `^[\w:@./-]{1,200}$`. Outra chave é ignorada sem aviso.
 
 ## Arquivos
 
-- `packages/cli/src/commands/voltar.ts:18` — `rpcDoAgente`, a chamada e as frases de erro
-- `packages/cli/src/commands/voltar.ts:44` — `acharVolta`
-- `packages/cli/src/commands/voltar.ts:62` — `voltar`
-- `packages/cli/src/commands/voltar.ts:88` — `cmdVoltar`
+- `packages/cli/src/commands/voltar.ts:26` — `rpcDoAgente`, a chamada e as frases de erro
+- `packages/cli/src/commands/voltar.ts:52` — `acharVolta`
+- `packages/cli/src/commands/voltar.ts:70` — `voltar`
+- `packages/cli/src/commands/voltar.ts:96` — `cmdVoltar`
 - `packages/cli/src/args.ts:18` — apelido `rollback`; `args.ts:76`, nenhuma opção
 - `packages/cli/src/commands/abrir.ts:37` — `abrirEm`, abre a janela
 - `apps/gerenciador/src/agente/controller.ts:75` — `previous`, só o que tem jeito de voltar
@@ -40,7 +40,7 @@ R14. A janela só aceita em `?voltar=` chaves que casam com `^[\w:@./-]{1,200}$`
 ## Testes
 
 - `packages/cli/test/voltar.test.ts` — por chave, por id, sem versão guardada, só a chamada `boot`, caminho aberto e texto mostrado. Sem teste para agente desligado e `how: pagina`.
-- `packages/cli/test/flags-e-erros.test.ts` — tempo esgotado, rede, resposta que não é JSON e erro do agente (R12), a frase de confirmar só depois de a janela abrir (R10) e a mensagem de uso (R1)
+- `packages/cli/test/flags-e-erros.test.ts` — tempo esgotado (também na leitura da resposta), rede, resposta que não é JSON e erro do agente (R12), a frase de confirmar só depois de a janela abrir (R10), a mensagem de uso (R1) e a ajuda com id e chave (R11)
 
 ## Falhas conhecidas
 

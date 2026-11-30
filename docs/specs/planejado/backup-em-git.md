@@ -46,7 +46,7 @@ R25. Só `copia enviar` faz `push`. `biblioteca guardar`, `biblioteca devolver` 
 ## Arquivos
 
 - `packages/cli/src/commands/copia.ts` — novo: `enviar`, `trazer` e `historico`, plano, pergunta `[s/N]` e saídas
-- `packages/cli/src/args.ts:11` — comando `copia` e apelido; `:68` — opções aceitas; `packages/cli/src/run.ts:54` — distribuição; `packages/cli/src/help.ts:32` e `:177` — ajuda geral e por comando
+- `packages/cli/src/args.ts:11` — comando `copia` e apelido; `:68` — opções aceitas; `packages/cli/src/run.ts:54` — distribuição; `packages/cli/src/help.ts:32` e `:179` — ajuda geral e por comando
 - `packages/core/src/node/copia/instantaneo.ts` — novo: monta o envio a partir do manifesto, de `perfis.json` e da biblioteca (R5 a R11)
 - `packages/core/src/node/copia/git.ts` — novo: chama o `git`, valida a URL, confere repositório aberto e guarda `copia.json` (R2 a R4, R14, R16, R17, R22, R24); o modelo de chamada é `packages/cli/src/pro/repo.ts:56-72`
 - `packages/core/src/copia/segredos.ts` — novo, sem `node:`: o detector de R8 e a troca de caminho de R7

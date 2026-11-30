@@ -68,6 +68,8 @@ describe('voltar: erros do agente, ordem da confirmação e uso', () => {
     ['rede', () => Promise.reject(new TypeError('fetch failed')), 'não consegui falar com o agente'],
     ['resposta que não é JSON', () => Promise.resolve(new Response('<html>', { status: 502 })), 'respondeu 502'],
     ['resposta com erro', () => Promise.resolve(new Response(JSON.stringify({ ok: false, erro: 'sessão vencida' }), { status: 401 })), 'sessão vencida'],
+    // O agente manda o 200 e trava antes dos dados: o prazo estoura na leitura da resposta.
+    ['tempo esgotado na leitura da resposta', () => Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })) } as unknown as Response), 'não respondeu em 30 s'],
   ])('%s: mensagem para a pessoa e saída 1, sem exceção', async (_nome, fazer, frase) => {
     const linhas: string[] = []
     const falhas: string[] = []
@@ -99,6 +101,15 @@ describe('voltar: erros do agente, ordem da confirmação e uso', () => {
 
   it('a mensagem de uso cita o id do catálogo e a chave', async () => {
     await expect(cmdVoltar([], {})).rejects.toThrow('<id do catálogo ou chave>')
+  })
+
+  it('a ajuda do voltar e a ajuda geral citam o id e a chave', async () => {
+    expect(await run(['voltar', '-h'])).toBe(0)
+    expect(saida.join('\n')).toContain('voltar <id ou chave>')
+    expect(saida.join('\n')).toContain('voltar skill:')
+    saida.length = 0
+    expect(await run(['--ajuda'])).toBe(0)
+    expect(saida.join('\n')).toContain('voltar <id ou chave>')
   })
 })
 

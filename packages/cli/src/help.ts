@@ -23,7 +23,7 @@ function general(version: string) {
   row('catalogo <id>', 'Mostra tudo sobre um projeto')
   row('combos [id]', 'Combos prontos de projetos', 'packs')
   row('instalar <alvos>', 'Instala projetos, combos ou um código SA-', 'install')
-  row('voltar <id>', 'Volta um item para a versão de antes da atualização', 'rollback')
+  row('voltar <id ou chave>', 'Volta um item para a versão de antes da atualização', 'rollback')
   row('pc', 'Mostra o que roda bem no seu computador', 'doctor')
   row('pro', `${BRAND} Pro (ainda não disponível) e como apoiar o projeto`)
   row('mcp [--compacto]', 'Conector para o Claude buscar no catálogo e pedir instalações', 'conector')
@@ -73,12 +73,14 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('--sem-protocolo', 'não registra os links specialist-agent:// do site', '--no-protocol')
   },
   voltar() {
-    say(`  ${c.bold(`${CLI} voltar <id>`)}  ${c.dim('rollback')}`)
+    say(`  ${c.bold(`${CLI} voltar <id ou chave>`)}  ${c.dim('rollback')}`)
     say('  Volta um item para a versão guardada antes da última atualização feita pelo gerenciador.')
     say('  Mostra para qual versão vai e o código do plano, e abre o gerenciador para você confirmar.')
+    say('  Aceita o id do catálogo ou a chave do item instalado, como skill:<nome>.')
     say()
-    say('  ' + c.bold('Exemplo'))
+    say('  ' + c.bold('Exemplos'))
     say(`    ${CLI} voltar superpowers`)
+    say(`    ${CLI} voltar skill:roblox-game`)
   },
   link() {
     say(`  ${c.bold(`${CLI} link <specialist-agent://...>`)}`)
