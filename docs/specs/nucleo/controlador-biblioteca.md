@@ -49,7 +49,7 @@ R18. A `descricao` de um conector MCP não leva argumento nem endereço inteiro,
 
 ## Falhas conhecidas
 
-- R11 não vale em `biblioteca roteador --simular`: o comando cria o roteador assim mesmo (`packages/cli/src/commands/biblioteca.ts:64-70` não olha `flags.simular`; `packages/cli/src/args.ts:81` aceita a opção).
+- R11 não vale em `biblioteca roteador --simular`: o comando cria o roteador assim mesmo (`packages/cli/src/commands/biblioteca.ts:66-72` não olha `flags.simular`; `packages/cli/src/args.ts:81` aceita a opção).
 - R6 reformata o arquivo: JSON numa linha só volta com várias linhas e recuo de 2 espaços (`packages/core/src/node/controlador/biblioteca.ts:49`, `:51`); outra formatação fora do padrão de `JSON.stringify` se perde. O teste só cobre 2 espaços com LF.
 - `mover` em outro disco não é atômico (`packages/core/src/node/controlador/arquivos.ts:168-170`; acontece com `CLAUDE_CONFIG_DIR` ou `CODEX_HOME` em outro disco). Se o `rmSync` da origem falha no meio, a anotação sai (`packages/core/src/node/controlador/biblioteca.ts:193-200`): a cópia inteira fica na biblioteca sem registro e a origem fica pela metade.
 - O temporário `<arquivo>.<pid>.sa-tmp` fica no disco se `writeFileSync` ou `renameSync` falha (`packages/core/src/node/controlador/arquivos.ts:78-80`).

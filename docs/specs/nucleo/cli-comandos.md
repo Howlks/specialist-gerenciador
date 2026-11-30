@@ -44,6 +44,7 @@ R15. `catalogo` com um termo só e sem `--tipo`, `--categoria` ou `--onde`: id d
 R16. `agente` sem ação faz `status`; apelidos: `start`/`ligar`, `stop`/`desligar`, `estado`, `setup`, `desinstalar`/`uninstall`. `biblioteca` sem ação lista; apelidos: `adicionar`/`add`/`store`, `return`, `router`, `list`. Ação desconhecida: uso e saída 1.
 R17. `--atualizar` em `catalogo`, `combos` e `instalar` baixa o catálogo novo antes de rodar.
 R18. Com Node menor que 20, sai com 1 antes de ler os argumentos.
+R19. `--projeto` só vale em `biblioteca roteador`. Em `guardar`, `devolver`, `listar` ou sem ação, é erro de uso (`--projeto só serve para … biblioteca roteador`) e sai com 1, antes de ler ou mudar qualquer coisa.
 
 ## Arquivos
 
@@ -51,6 +52,7 @@ R18. Com Node menor que 20, sai com 1 antes de ler os argumentos.
 - `packages/cli/src/args.ts:11` — comandos e apelidos; `:35` nomes das opções; `:68` opções por comando
 - `packages/cli/src/run.ts:92` — distribuição, ajuda, versão e tratamento de erro
 - `packages/cli/src/help.ts:217` — textos de ajuda
+- `packages/cli/src/commands/biblioteca.ts:62` — `--projeto` só no roteador
 - `packages/cli/src/commands/` — um arquivo por comando, menos `mcp` (`packages/cli/src/mcp/server.ts`), `ajuda` e `versao` (em `run.ts`); `item-lines.ts` é auxiliar
 
 ## Testes
@@ -58,9 +60,9 @@ R18. Com Node menor que 20, sai com 1 antes de ler os argumentos.
 - `packages/cli/test/cli.test.ts:110` — `parseArgs`: apelidos, opção desconhecida, valor faltando
 - `packages/cli/test/cli.test.ts:117` — comandos de verdade: sem comando, `ajuda instalar`, `--version`, `versão`, catálogo, `pc`, `pro xpto`, comando desconhecido
 - `packages/cli/test/controlador.test.ts:27` — `checkFlags` e `--ia`
-- `packages/cli/test/flags-e-erros.test.ts` — `-v` junto de um comando, `-h` vence `-v` (R12)
+- `packages/cli/test/flags-e-erros.test.ts` — `-v` junto de um comando, `-h` vence `-v` (R12); `--projeto` fora do roteador (R19)
 - Sem teste: saída 1 para opção de outro comando, `--`.
 
 ## Falhas conhecidas
 
-- `--projeto` é aceito em `biblioteca` (`packages/cli/src/args.ts:81`), mas só é lido em `roteador` (`packages/cli/src/commands/biblioteca.ts:66`). Em `guardar`, `devolver` (`packages/cli/src/commands/biblioteca.ts:72`) e na listagem, é ignorado sem aviso.
+Nenhuma.
