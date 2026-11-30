@@ -143,6 +143,7 @@ export const screens = {
   'err.unknownIds': (ids) => `Não achei no catálogo: ${ids}. Confira o link ou o código.`,
   'err.check': 'Não consegui verificar agora.',
   'err.action': 'Não consegui fazer isso agora.',
+  'err.open': 'Não achei para abrir: foi apagado ou ainda não existe. A pasta dos programas é criada na primeira instalação.',
   'toast.queued': 'Na fila. Acompanhe em Fila.',
   'toast.disabling': 'Desativando os itens sem uso.',
   'toast.marked': 'Marcado como instalado.',

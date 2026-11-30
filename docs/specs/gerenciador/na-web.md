@@ -17,7 +17,7 @@ R6. A lista do que foi levado fica em `~/.specialist-agent/web.json`: chave, nom
 R7. "Tirar da lista" apaga os `.zip` do item, menos os que outro item também lista. Falha ao apagar só tira da lista.
 R8. Com conta Google, gerar e tirar marcam no perfil sincronizado cada skill por `<chave do item>/<nome>`, com o item e `on` ligado ou desligado.
 R9. A tela tem três partes: como funciona (3 passos), "Já levadas" (gerar de novo, só se o item ainda está instalado; mostrar na pasta; tirar da lista) e "Dá para levar" (gerar).
-R10. Gerar com sucesso fecha a gaveta, recarrega a lista e abre um modal com cada skill pelo nome real do arquivo e o tamanho, os passos 2 e 3 e os botões "Mostrar na pasta" (o primeiro arquivo), "Abrir o Claude.ai" e "Pronto". Falha mostra um aviso: um para `grande`, outro para o resto.
+R10. Gerar com sucesso fecha a gaveta, recarrega a lista e abre um modal com cada skill pelo nome real do arquivo e o tamanho, os passos 2 e 3 e os botões "Mostrar na pasta" (o primeiro arquivo; se ele foi apagado, aparece o aviso "não achei para abrir"), "Abrir o Claude.ai" e "Pronto". Falha mostra um aviso: um para `grande`, outro para o resto.
 R11. A gaveta de um item com skills mostra a mesma ação e a data do último envio.
 R12. Gerar (`webExport`) e tirar da lista (`webForget`) pedem a chave da janela; `webList` não pede.
 R13. O gerenciador não remove nada do Claude.ai: a pessoa remove lá e clica em "Tirar da lista".
@@ -30,7 +30,7 @@ R13. O gerenciador não remove nada do Claude.ai: a pessoa remove lá e clica em
 - `apps/gerenciador/src/agente/zip.ts` — gerador de `.zip` próprio
 - `apps/gerenciador/src/agente/rpc.ts:226` — chamadas `webList`, `webExport`, `webForget`
 - `apps/gerenciador/src/agente/account/account.ts:164` — registro do envio no perfil
-- `apps/gerenciador/src/interface/src/state/actions.ts:161` — gerar e tirar na tela, avisos
+- `apps/gerenciador/src/interface/src/state/actions.ts:171` — gerar e tirar na tela, avisos
 - `apps/gerenciador/src/interface/src/features/web/WebScreen.tsx:116` — a tela
 - `apps/gerenciador/src/interface/src/features/web/WebModal.tsx:11` — modal depois de gerar
 - `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:95` — bloco na gaveta

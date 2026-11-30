@@ -58,7 +58,17 @@ export function createActions(store: Store, api: SaApi) {
     set({ settings: r.settings, lang: r.lang, paths: r.paths || get().paths })
   }
 
-  const open = (target: OpenTarget) => void api.open(target)
+  /** Abre pasta, arquivo ou link. Se não deu (o caminho não existe), avisa em vez de não fazer nada. */
+  async function open(target: OpenTarget) {
+    let ok: boolean | null
+    try {
+      ok = await api.open(target)
+    } catch {
+      ok = false
+    }
+    // null: sem a chave da janela, o aviso de confirmar já apareceu.
+    if (ok === false) toast(tr()('err.open'))
+  }
 
   function applyScan(scan: ScanState | null | undefined) {
     if (!scan) return
