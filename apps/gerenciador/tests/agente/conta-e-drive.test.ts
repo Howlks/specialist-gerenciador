@@ -148,6 +148,36 @@ describe('conta Google e Drive (#139)', () => {
     expect(g.listagens).toBe(2)
   })
 
+  test('foco na janela depois de uma sincronização que falhou: espera 2 minutos desde a última tentativa (R5)', async () => {
+    const { fetch } = google()
+    let semRede = false
+    let chamadas = 0
+    const comFalha = ((url: string, init?: RequestInit) => (chamadas++, semRede ? Promise.reject(new Error('sem rede')) : fetch(url, init))) as typeof globalThis.fetch
+    const { conta } = montar(comFalha)
+    contas.push(conta)
+    await conta.start()
+    const agora = Date.now()
+    const relogio = vi.spyOn(Date, 'now').mockReturnValue(agora + 3 * 60e3)
+    semRede = true
+    conta.onFocus()
+    await conta.sync()
+    expect(conta.get()).toMatchObject({ error: 'rede', busy: null })
+    const depoisDaFalha = chamadas
+    // Dois focos logo depois da falha: nenhum vai ao Google, e a faixa de erro fica.
+    conta.onFocus()
+    conta.onFocus()
+    expect(conta.get()).toMatchObject({ error: 'rede', busy: null })
+    expect(chamadas).toBe(depoisDaFalha)
+    // Passados mais de 2 minutos desde a tentativa, o foco tenta de novo.
+    relogio.mockReturnValue(agora + 6 * 60e3)
+    semRede = false
+    conta.onFocus()
+    expect(conta.get().busy).toBe('sync')
+    await conta.sync()
+    expect(conta.get().error).toBeNull()
+    expect(chamadas).toBeGreaterThan(depoisDaFalha)
+  })
+
   test('cofre em pasta acentuada: apagar tira o arquivo mesmo com o rmSync mudo do Node 24.3 (R3)', async () => {
     const pasta = mkdtempSync(join(tmpdir(), 'sa-cofre-joão-'))
     try {

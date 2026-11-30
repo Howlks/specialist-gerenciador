@@ -34,6 +34,8 @@ export function createAccount(d: AccountDeps) {
   let timer: ReturnType<typeof setTimeout> | null = null
   let loop: ReturnType<typeof setInterval> | null = null
   let syncing: Promise<void> | null = null
+  /** Hora da última tentativa de sincronizar, boa ou não: o foco da janela espera 2 minutos a partir dela. */
+  let lastTry = 0
 
   const chosen = (p: Perfil) => (state.user ? chosenHere(escolhidos(p), d.device().entries, d.knownItem) : [])
   const set = (patch: Partial<AccountState>) => {
@@ -64,6 +66,7 @@ export function createAccount(d: AccountDeps) {
   async function runSync() {
     const l = getLogin()
     if (!l || !state.user) return
+    lastTry = Date.now()
     set({ busy: 'sync', error: null })
     try {
       const local = d.local.read()
@@ -96,8 +99,9 @@ export function createAccount(d: AccountDeps) {
     }, DEBOUNCE)
   }
 
+  /** Foco da janela: sincroniza se a última tentativa (mesmo a que falhou) tem mais de 2 minutos. */
   function onFocus() {
-    if (state.user && !state.busy && (!state.lastSync || Date.now() - Date.parse(state.lastSync) > FOCUS_GAP)) void sync()
+    if (state.user && !state.busy && Date.now() - lastTry > FOCUS_GAP) void sync()
   }
 
   async function start() {
