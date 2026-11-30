@@ -37,7 +37,7 @@ R21. Fechar o plano que veio do site ou de um link descarta o pedido pendente. P
 - `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:10` — avisos da gaveta, do cartão do pack e do plano (com a caixa, linha 55)
 - `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — regras de uso avançado; `packages/core/src/catalog.ts:294` — a conta do plano, uma só para a janela e o agente
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36` — marca e aviso no cartão do pack
-- `apps/gerenciador/src/interface/src/state/actions.ts:37` — abrir o plano; `:88` — fechar; `:149` — confirmar
+- `apps/gerenciador/src/interface/src/state/actions.ts:37` — abrir o plano; `:98` — fechar; `:162` — confirmar
 - `apps/gerenciador/src/agente/rpc.ts:158` — `plan`; `:162` — `install`, com a marca "li os avisos"
 - `apps/gerenciador/src/agente/ops.ts:55` — plano no agente
 
@@ -54,7 +54,7 @@ R21. Fechar o plano que veio do site ou de um link descarta o pedido pendente. P
 - O estado dos pré-requisitos é só o ícone, e o ícone tem `aria-hidden`: leitor de tela não ouve se a ferramenta existe ou não. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:62`, `apps/gerenciador/src/interface/src/components/Icon.tsx:9`
 - Item de uso avançado só pelo pack não leva o aviso de rede no plano, mas leva na gaveta. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:37`
 - A marca do pack e o aviso do cartão contam só itens de marca própria; a marca do item conta também o pack. As duas regras divergem. `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/gerenciador/src/interface/src/lib/catalog.ts:26`
-- O texto do aviso de projeto novo diz "500 estrelas" fixo, mesmo com outro `limiteEstrelas`. `apps/gerenciador/src/interface/src/i18n/pt/screens.ts:133`, `apps/gerenciador/src/interface/src/i18n/en/screens.ts:134`
+- O texto do aviso de projeto novo diz "500 estrelas" fixo, mesmo com outro `limiteEstrelas`. `apps/gerenciador/src/interface/src/i18n/pt/screens.ts:138`, `apps/gerenciador/src/interface/src/i18n/en/screens.ts:139`
 - suspeita: o agente remonta o plano no `install`; se o PC ou o catálogo mudou desde que o plano foi mostrado, o que roda pode diferir do que a pessoa viu. `apps/gerenciador/src/agente/rpc.ts:164`
 - suspeita: plano que falha deixa o pedido do site ou do link em `pendingRequest` no agente. `apps/gerenciador/src/interface/src/state/actions.ts:48`
 - O modal "carregando" não tem como cancelar se o agente demorar. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:102`

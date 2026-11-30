@@ -63,6 +63,8 @@ export interface UiState {
   jobs: Job[]
   hw: Hardware | null
   usage: UsageByDays | null
+  /** A última leitura do uso não respondeu (a tela sai do "lendo" e mostra o erro). */
+  usageErro: boolean
   usageDays: 7 | 30 | 90
   progress: Partial<Record<Progress['kind'], Progress | null>>
   filters: Filters
@@ -139,6 +141,7 @@ export function initialState(b: BootData): UiState {
     jobs: b.jobs || [],
     hw: b.hw,
     usage: b.usage,
+    usageErro: false,
     usageDays: 30,
     progress: {},
     filters: { installed: { status: 'all', type: 'all', q: '' }, discover: descobrirNoEndereco() || filtroVazio(), packs: { tema: 'all' } },

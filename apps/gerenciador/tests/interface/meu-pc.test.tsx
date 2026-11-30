@@ -34,6 +34,56 @@ describe('Meu PC', () => {
     expect(await screen.findByText('Não deu para ler a placa de vídeo: o PowerShell não respondeu')).toBeTruthy()
   })
 
+  test('"Detectar de novo" que falha mostra o motivo e a leitura de antes, sem ficar em "Detectando"', async () => {
+    const { store } = await abrirMeuPc({
+      hw: async () => {
+        throw new Error('agente fora do ar')
+      },
+    })
+    const antes = store.get().hw
+    fireEvent.click(screen.getByRole('button', { name: 'Detectar de novo' }))
+    expect(await screen.findByText('A detecção não respondeu: agente fora do ar. Os dados abaixo são da última leitura que deu certo.')).toBeTruthy()
+    expect(screen.queryByText('Detectando o seu computador')).toBeNull()
+    expect(store.get().hw?.pc).toEqual(antes?.pc)
+  })
+
+  test('sem leitura nenhuma e a thread caída: o motivo no lugar do "Detectando"', async () => {
+    await abrirMeuPc({ hw: async () => ({ pc: null, prereqs: {}, discoLivre: null, erro: 'a thread terminou sem resposta (código 1)' }) }, null)
+    expect(await screen.findByText('A detecção não respondeu: a thread terminou sem resposta (código 1).')).toBeTruthy()
+    expect(screen.queryByText('Detectando o seu computador')).toBeNull()
+  })
+
+  test('Uso sem resposta do agente sai do "lendo" e mostra o erro', async () => {
+    const api = { ...createDemoApi(), usage: async () => null } as SaApi
+    const boot = await api.boot()
+    render(
+      <AppProvider store={createStore({ ...initialState(boot), usage: null, lang: 'pt' })} api={api}>
+        <App />
+      </AppProvider>,
+    )
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: /^Uso/ }))
+    expect(await screen.findByText('Não deu para ler o histórico do Claude Code')).toBeTruthy()
+    expect(screen.queryByText('Lendo o histórico do Claude Code')).toBeNull()
+  })
+
+  test('Uso: "Ler de novo" que falha solta o botão e mantém os dados', async () => {
+    const demo = createDemoApi()
+    const api = { ...demo, usage: async () => Promise.reject(new Error('caiu')) } as SaApi
+    const boot = await demo.boot()
+    const store = createStore({ ...initialState(boot), lang: 'pt' })
+    render(
+      <AppProvider store={store} api={api}>
+        <App />
+      </AppProvider>,
+    )
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: /^Uso/ }))
+    const antes = store.get().usage
+    fireEvent.click(await screen.findByRole('button', { name: 'Ler de novo' }))
+    await waitFor(() => expect(store.get().progress.usage).toBeNull())
+    expect(screen.getByRole('button', { name: 'Ler de novo' })).toBeTruthy()
+    expect(store.get().usage).toBe(antes)
+  })
+
   test('memória aproximada pede para conferir', async () => {
     const aprox: Hardware = { pc: { os: 'win', brand: 'amd', vram: 4, ram: 32, name: 'AMD Radeon', source: 'Windows', approx: true, note: 'O Windows só informa até 4 GB.' }, prereqs: {}, discoLivre: 50 }
     await abrirMeuPc({}, aprox)

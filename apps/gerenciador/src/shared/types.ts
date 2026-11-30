@@ -204,6 +204,8 @@ export interface Hardware {
   prereqs: Record<string, boolean | null>
   /** GB livres no disco da pasta base (null = não deu para ler). */
   discoLivre?: number | null
+  /** A última detecção não respondeu: o motivo. O resto é da última leitura que deu certo (ou vazio). */
+  erro?: string
 }
 
 export interface UsageTotals {

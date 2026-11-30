@@ -63,6 +63,7 @@ export function PcBody() {
         <Tile label={t('pc.vram')} value={vram} sub={placa?.vram != null ? t('pc.informed') : h?.approx ? t('pc.approx') : undefined} />
         <Tile label={t('pc.disk')} value={hw.discoLivre != null ? hw.discoLivre + ' GB' : '—'} />
       </Tiles>
+      {hw.erro && <Note icon="alert">{t('pc.failed', hw.erro) + (h ? ' ' + t('pc.lastRead') : '')}</Note>}
       {h?.source === 'erro' && <Note icon="alert">{t('pc.error', h.note || '')}</Note>}
       {h?.source !== 'erro' && !placa && (h?.approx || h?.note) && <Note icon="info">{t('pc.check')}</Note>}
       <FixGpu />

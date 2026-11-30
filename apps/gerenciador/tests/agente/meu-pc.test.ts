@@ -42,7 +42,8 @@ function montar(hw: string, usage = "post({ type: 'done', totals: {} })") {
   })
   const rpc = criarRpc({ c, ctx, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
   const janela = (metodo: string, ...args: unknown[]) => rpc.chamar(metodo, args, { idiomas: [], confirmado: true }) as Promise<any>
-  return { c, ctx, settings, eventos, janela, inicios: () => readFileSync(inicios, 'utf8').length }
+  const trocarHw = (corpo: string) => writeFileSync(join(here, 'hw-worker.mjs'), cabeca + corpo)
+  return { c, ctx, settings, eventos, janela, trocarHw, inicios: () => readFileSync(inicios, 'utf8').length }
 }
 
 const PC_OK = "{ os: 'linux', brand: 'nvidia', vram: 4, ram: 16, name: 'GeForce', source: 'teste', approx: true, note: '' }"
@@ -75,5 +76,24 @@ describe('Meu PC no agente', () => {
     expect(c.hw?.pc).toMatchObject({ brand: 'none', vram: 0, source: 'informado' })
     await janela('settings', { placa: null })
     expect(c.hw?.pc).toMatchObject({ brand: 'nvidia', vram: 4, approx: true })
+  })
+
+  test('thread que lança ou sai calada: o PC vem com o motivo e a leitura anterior, nunca nulo', async () => {
+    const { c, trocarHw, eventos } = montar("throw new Error('placa travou')")
+    const semNada = await c.detectHw()
+    expect(semNada).toMatchObject({ pc: null, prereqs: {}, erro: 'placa travou' })
+    expect(eventos.at(-1)).toMatchObject({ ev: 'hw', data: { erro: 'placa travou' } })
+    trocarHw(ECO_DA_BASE)
+    const ok = await c.detectHw(true)
+    expect(ok?.erro).toBeUndefined()
+    expect(ok?.pc?.brand).toBe('nvidia')
+    trocarHw('process.exit(3)')
+    const caiu = await c.detectHw(true)
+    expect(caiu).toMatchObject({ pc: { brand: 'nvidia', vram: 4 }, erro: expect.stringContaining('3') })
+  })
+
+  test('thread do uso que lança: refreshUsage devolve null sem travar', async () => {
+    const { c } = montar(ECO_DA_BASE, "throw new Error('histórico quebrado')")
+    expect(await c.refreshUsage()).toBeNull()
   })
 })

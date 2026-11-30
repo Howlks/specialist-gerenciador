@@ -30,7 +30,7 @@ R13. O gerenciador não remove nada do Claude.ai: a pessoa remove lá e clica em
 - `apps/gerenciador/src/agente/zip.ts` — gerador de `.zip` próprio
 - `apps/gerenciador/src/agente/rpc.ts:243` — chamadas `webList`, `webExport`, `webForget`
 - `apps/gerenciador/src/agente/account/account.ts:164` — registro do envio no perfil
-- `apps/gerenciador/src/interface/src/state/actions.ts:161` — gerar e tirar na tela, avisos
+- `apps/gerenciador/src/interface/src/state/actions.ts:174` — gerar e tirar na tela, avisos
 - `apps/gerenciador/src/interface/src/features/web/WebScreen.tsx:116` — a tela
 - `apps/gerenciador/src/interface/src/features/web/WebModal.tsx:11` — modal depois de gerar
 - `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:95` — bloco na gaveta

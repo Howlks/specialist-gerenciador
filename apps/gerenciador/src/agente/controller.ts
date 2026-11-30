@@ -120,18 +120,20 @@ export function createController(d: Deps) {
     return statuses
   }
 
-  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<T | null> {
+  /** Roda uma thread. Sem resposta útil (a thread lançou ou saiu calada), `erro` diz o motivo. */
+  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<{ result: T | null; erro: string | null }> {
     return new Promise((resolve) => {
+      const motivo = (e: unknown) => String((e as Error)?.message || e)
       let w: Worker
       try {
         w = new Worker(join(d.here, file), { workerData: data })
-      } catch {
-        return resolve(null)
+      } catch (e) {
+        return resolve({ result: null, erro: motivo(e) })
       }
       let result: T | null = null
       w.on('message', (m) => (result = onMessage(m) ?? result))
-      w.on('error', () => resolve(result))
-      w.on('exit', () => resolve(result))
+      w.on('error', (e) => resolve({ result, erro: result ? null : motivo(e) }))
+      w.on('exit', (code) => resolve({ result, erro: result ? null : `a thread terminou sem resposta (código ${code})` }))
     })
   }
 
@@ -153,13 +155,15 @@ export function createController(d: Deps) {
 
   async function detectHw(refresh = false) {
     if (hw && !refresh) return comPlaca(hw)
-    hw = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
+    const { result, erro } = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
+    // A thread caiu: a janela recebe o motivo e fica com a última leitura que deu certo (se houver).
+    hw = result || { ...(hw || { pc: null, prereqs: {}, discoLivre: null }), erro: erro || 'sem resposta' }
     send('hw', comPlaca(hw))
     return comPlaca(hw)
   }
 
   async function refreshUsage() {
-    const r = await runWorker<UsageByDays>('usage-worker.mjs', { ctx: { projectsDir: ctx.projectsDir, usageFile: ctx.usageFile } }, (m) => {
+    const { result: r } = await runWorker<UsageByDays>('usage-worker.mjs', { ctx: { projectsDir: ctx.projectsDir, usageFile: ctx.usageFile } }, (m) => {
       const msg = m as { type: string; done?: number; total?: number; totals?: UsageByDays }
       if (msg.type === 'progress') send('progress', { kind: 'usage', done: msg.done || 0, total: msg.total || 0 })
       return msg.type === 'done' ? msg.totals : null

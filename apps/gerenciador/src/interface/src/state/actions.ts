@@ -1,6 +1,6 @@
 // O que a janela faz quando a pessoa clica: chama o agente e atualiza o estado.
 import type { SaApi } from '../../../shared/api'
-import type { OpenTarget, RequestOrigin, ScanState, Settings } from '../../../shared/types'
+import type { Hardware, OpenTarget, RequestOrigin, ScanState, Settings } from '../../../shared/types'
 import { translator } from '../i18n'
 import { pedirAvisos } from '../lib/avisos'
 import { busyKeys, idleEntries, statusOf } from './derived'
@@ -60,6 +60,16 @@ export function createActions(store: Store, api: SaApi) {
 
   const open = (target: OpenTarget) => void api.open(target)
 
+  /** Pede o PC ao agente. Sem resposta, a tela mostra o motivo com a leitura de antes (se havia), em vez de ficar em "lendo". */
+  async function lerHw(refresh: boolean, antes: Hardware | null) {
+    const semResposta = (erro: string): Hardware => ({ ...(antes || { pc: null, prereqs: {}, discoLivre: null }), erro })
+    try {
+      set({ hw: (await api.hw(refresh)) || semResposta(tr()('pc.noAnswer')) })
+    } catch (e) {
+      set({ hw: semResposta(String((e as Error)?.message || e)) })
+    }
+  }
+
   function applyScan(scan: ScanState | null | undefined) {
     if (!scan) return
     set((s) => ({
@@ -76,8 +86,8 @@ export function createActions(store: Store, api: SaApi) {
     open,
     nav(view: View) {
       set({ view, drawer: null })
-      if (view === 'usage' && !get().usage) api.usage(false).then((usage) => set({ usage }))
-      if (view === 'pc' && !get().hw) api.hw(false).then((hw) => set({ hw }))
+      if (view === 'usage' && !get().usage) api.usage(false).then((usage) => set({ usage, usageErro: !usage }), () => set({ usageErro: true }))
+      if (view === 'pc' && !get().hw) void lerHw(false, null)
     },
     openEntry(key: string) {
       set({ drawer: { key } })
@@ -96,8 +106,11 @@ export function createActions(store: Store, api: SaApi) {
     togglePreHelp: (id: string) => set((s) => ({ preHelp: toggled(s.preHelp, id) })),
     setUsageDays: (usageDays: 7 | 30 | 90) => set({ usageDays }),
     refreshUsage() {
-      set((s) => ({ progress: { ...s.progress, usage: { kind: 'usage', done: 0, total: 1 } } }))
-      api.usage(true).then((usage) => set((s) => ({ usage, progress: { ...s.progress, usage: null } })))
+      set((s) => ({ usageErro: false, progress: { ...s.progress, usage: { kind: 'usage', done: 0, total: 1 } } }))
+      api.usage(true).then(
+        (usage) => set((s) => ({ usage: usage || s.usage, usageErro: !usage, progress: { ...s.progress, usage: null } })),
+        () => set((s) => ({ usageErro: true, progress: { ...s.progress, usage: null } })),
+      )
     },
     check() {
       set((s) => ({ scan: { ...s.scan, checking: true } }))
@@ -188,8 +201,9 @@ export function createActions(store: Store, api: SaApi) {
       toast(tr()('web.forgotten'))
     },
     async refreshHw() {
+      const antes = get().hw
       set({ hw: null })
-      set({ hw: await api.hw(true) })
+      await lerHw(true, antes)
     },
     seeFits() {
       set((s) => ({ view: 'discover', drawer: null, filters: { ...s.filters, discover: { ...s.filters.discover, cabe: true } } }))
