@@ -94,8 +94,13 @@ const consertar = () => {
     process.exit(1)
   }
   const dados = instaladas[1] ? { versao: instaladas[0], anterior: instaladas[1] } : { versao: instaladas[0] }
-  gravar(dados)
-  console.error('Não consegui ler ' + arquivo + '. Regravei o arquivo com a versão instalada mais nova, a ' + dados.versao + '.')
+  // Se nem regravar dá (disco ainda cheio, arquivo só de leitura), a versão escolhida abre assim mesmo.
+  try {
+    gravar(dados)
+    console.error('Não consegui ler ' + arquivo + '. Regravei o arquivo com a versão instalada mais nova, a ' + dados.versao + '.')
+  } catch (erro) {
+    console.error('Não consegui ler ' + arquivo + ' nem regravar (' + (erro.code || erro.message) + '). Abri a versão instalada mais nova, a ' + dados.versao + '.')
+  }
   return dados
 }
 const atual = ler() || consertar()

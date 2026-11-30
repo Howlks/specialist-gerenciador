@@ -76,6 +76,19 @@ describe('carregador: atual.json que não dá para ler', { timeout: 30000 }, () 
     expect(m.atual()).toEqual({ versao: '3.2.0', ruins: ['3.3.0'] })
   })
 
+  it('se nem regravar dá, abre a versão escolhida assim mesmo e avisa com o código do erro', () => {
+    const m = montar(VERSOES, null)
+    // O atual.json é uma pasta com conteúdo: não dá para ler e a troca de nome falha em qualquer sistema.
+    mkdirSync(join(m.dir, 'atual.json'))
+    writeFileSync(join(m.dir, 'atual.json', 'dentro.txt'), 'x')
+    const r = m.rodar()
+    expect(r.stdout).toContain('SUBIU 3.10.0')
+    expect(r.status).toBe(0)
+    expect(r.stderr).toMatch(/atual\.json nem regravar \(E[A-Z]+\)/)
+    expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'iniciar.mjs', 'versoes'])
+    expect(readFileSync(join(m.dir, 'atual.json', 'dentro.txt'), 'utf8')).toBe('x')
+  })
+
   it('sem nenhuma versão instalada: sai com erro que diz o que fazer, sem criar o atual.json', () => {
     const m = montar({}, '{"ver')
     const r = m.rodar()
