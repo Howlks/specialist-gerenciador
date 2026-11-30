@@ -31,7 +31,7 @@ R20. No Mac, um item não pulado do tipo `one` cuja linha `mac` começa por `bre
 R21. `tx` troca os textos dos passos (`TXT`) e `prereqTx` os dos pré-requisitos. `localize` troca o item só para gerar os passos: o `m` do plano continua o item original.
 R22. `planWarnings`, para todos os itens não pulados: `models` gera o aviso de modelos de vários GB; `gh.estrelas` menor que `limiteEstrelas` gera o de projetos novos; `{TORCH}` em `i` ou `run` gera o da versão do PyTorch (`cuda` ou `cpu`).
 R23. `{TORCH}` só é trocado nos comandos `all` do `repo`. Em `pip.pkgs` e em `cmd.c` fica literal.
-R24. O plano não confere pasta nenhuma. Quem pula o passo com `unlessExists` é o executor: `packages/cli/src/install/execute.ts:51` e `apps/gerenciador/src/agente/jobs.ts:86`.
+R24. O plano não confere pasta nenhuma. Quem pula o passo com `unlessExists` é o executor: `packages/cli/src/install/execute.ts:65` e `apps/gerenciador/src/agente/jobs.ts:86`.
 
 ## Arquivos
 

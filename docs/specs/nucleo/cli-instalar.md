@@ -36,14 +36,15 @@ R25. Código `SA-` inválido e código com item fora do catálogo têm mensagens
 R26. Os packs de uso avançado são os pedidos pelo nome e os que valem para os itens ativos do plano.
 R27. A recusa de `--sistema` sem `--simular` vem depois do download do `--atualizar` e da conferência dos alvos: alvo desconhecido dá o erro de R2 primeiro.
 R28. Item com estado `manual` conta como manual no resumo mesmo quando todos os passos rodaram.
+R29. Pasta que não dá para criar (sem permissão, arquivo no caminho) mostra `Não consegui criar a pasta …` com o código do erro. No passo `mkdir`, para só aquele item (R12). Na pasta base, nada roda: todo item ativo sai em "Com problema" no resumo, sem a linha da pasta, e a saída é 1.
 
 ## Arquivos
 
 - `packages/cli/src/commands/instalar.ts:42` — `cmdInstalar`
 - `packages/cli/src/commands/instalar.ts:18` — `readPC`, hardware detectado e opções `--gpu`, `--vram`, `--ram`
 - `packages/cli/src/commands/instalar.ts:29` — `reportUnknown`, mensagens de alvo desconhecido
-- `packages/cli/src/install/execute.ts:91` — `executePlan`
-- `packages/cli/src/install/execute.ts:37` — `runStep`
+- `packages/cli/src/install/execute.ts:105` — `executePlan`
+- `packages/cli/src/install/execute.ts:54` — `runStep`; `:44` — `criarPasta`
 - `packages/cli/src/install/execute.ts:14` — `extendPath` e `refreshPath`
 - `packages/cli/src/install/print.ts` — impressão do plano e dos avisos
 
@@ -51,13 +52,12 @@ R28. Item com estado `manual` conta como manual no resumo mesmo quando todos os 
 
 - `packages/cli/test/cli.test.ts` — sem alvo, id errado com sugestão, simulação, código `SA-`, aviso de uso avançado, `--sistema`
 - `packages/cli/test/avancado.test.ts` — `--sim` não basta com uso avançado
+- `packages/cli/test/execucao-do-plano.test.ts` — pasta do passo `mkdir` e pasta base que não dá para criar (R29)
 - `executePlan` e `runStep` (R11 a R16, R20 a R24, R28): sem teste.
 
 ## Falhas conhecidas
 
-- R12 não vale para o passo `mkdir`: `mkdirSync` roda sem `try` (`packages/cli/src/install/execute.ts:39`). Uma exceção (EACCES, por exemplo) derruba `executePlan`; os próximos itens não rodam e o resumo não sai. `packages/cli/src/main.ts:16` só imprime "Algo deu errado" e sai com 1.
-- O mesmo vale para a pasta base: `packages/cli/src/install/execute.ts:92` chama `mkdirSync` sem `try`, e nada roda.
-- Falha num passo de pré-requisito é ignorada: o retorno de `runStep` não é lido (`packages/cli/src/install/execute.ts:98`).
+- Falha num passo de pré-requisito é ignorada: o retorno de `runStep` não é lido (`packages/cli/src/install/execute.ts:118`).
 - Não há rollback: o que um item instalou antes de falhar fica no lugar.
 - Não há checagem de integridade do que é baixado (veja `plano-de-instalacao.md`).
 - O selo de segurança do item não bloqueia nem aparece como pergunta extra.

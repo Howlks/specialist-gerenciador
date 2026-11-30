@@ -34,11 +34,25 @@ function refreshPath(os: OS, home: string) {
   extendPath(os, home, more)
 }
 
-function runStep(s: Step, indent: string): boolean {
-  if (s.type === 'mkdir') {
-    mkdirSync(s.path, { recursive: true })
+/** O código do erro do sistema (EACCES, ENOTDIR...), entre parênteses, quando existe. */
+const codigoDoErro = (err: unknown) => {
+  const code = (err as NodeJS.ErrnoException | null)?.code
+  return code ? ` (${code})` : ''
+}
+
+/** Cria a pasta; sem permissão (ou com um arquivo no caminho), avisa e devolve false em vez de lançar. */
+function criarPasta(path: string, indent: string): boolean {
+  try {
+    mkdirSync(path, { recursive: true })
     return true
+  } catch (err) {
+    say(c.red(`${indent}Não consegui criar a pasta ${tilde(path)}${codigoDoErro(err)}.`))
+    return false
   }
+}
+
+function runStep(s: Step, indent: string): boolean {
+  if (s.type === 'mkdir') return criarPasta(s.path, indent)
   if (s.type === 'msg') {
     say(c.yellow(wrap(s.text, indent.length)))
     return true
@@ -89,7 +103,13 @@ export interface Summary {
 
 /** Executa o plano na ordem e devolve o resumo. */
 export function executePlan(plan: Plan): Summary {
-  mkdirSync(plan.base, { recursive: true })
+  if (!criarPasta(plan.base, '  ')) {
+    // Sem a pasta base nada roda: todo item ativo fica com problema e o resumo sai mesmo assim.
+    say(c.red('  Nada foi instalado.'))
+    const summary: Summary = { ok: [], manual: [], skipped: plan.items.filter((it) => it.status === 'skip'), failed: plan.items.filter((it) => it.status !== 'skip') }
+    printSummary(summary, plan, { semPasta: true })
+    return summary
+  }
   extendPath(plan.os, plan.home)
   const still = new Set<string>()
   if (plan.prereqSteps.length) {
@@ -129,7 +149,7 @@ export function executePlan(plan: Plan): Summary {
   return summary
 }
 
-function printSummary(s: Summary, plan: Plan) {
+function printSummary(s: Summary, plan: Plan, { semPasta = false }: { semPasta?: boolean } = {}) {
   const list = (items: PlannedItem[]) => items.map((it) => it.m.name).join(', ')
   say()
   say('  ' + c.bold('Resumo'))
@@ -137,6 +157,7 @@ function printSummary(s: Summary, plan: Plan) {
   if (s.manual.length) say(c.yellow(wrap(`Termine pela página ou pasta indicada: ${list(s.manual)}`, 4)))
   if (s.skipped.length) say(c.dim(wrap(`Pulados, sem versão para ${OS_NAMES[plan.os]}: ${list(s.skipped)}`, 4)))
   if (s.failed.length) say(c.red(wrap(`Com problema: ${list(s.failed)}. Suba a tela para ver o erro de cada um.`, 4)))
+  if (semPasta) return
   say(`    Tudo ficou na pasta ${tilde(plan.base)}`)
   const usage = [...s.ok, ...s.manual].filter((it) => it.m.run)
   if (usage.length) {
