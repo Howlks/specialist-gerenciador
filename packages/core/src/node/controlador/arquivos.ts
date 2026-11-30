@@ -1,6 +1,7 @@
 // Arquivos do controlador: JSON e texto gravados de forma atômica, mover sem apagar e listar pastas.
-import { chmodSync, copyFileSync, cpSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, copyFileSync, fsyncSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
+import { copiarPasta, fsyncPasta } from './copiar.ts'
 
 export function lerTexto(arquivo: string): string | null {
   try {
@@ -45,10 +46,10 @@ export function lerTextoEstrito(arquivo: string): string | null {
 /**
  * O JSON de um arquivo de configuração que vai ser regravado. Ausente vale vazio ({}). Erro de leitura, JSON que o
  * JSON.parse recusa (comentário e vírgula sobrando inclusive) e topo que não é objeto param com o caminho no erro:
- * regravar a partir de um padrão apagaria a configuração da pessoa.
+ * regravar a partir de um padrão apagaria a configuração da pessoa. Com `lido`, usa o texto já lido (null: ausente).
  */
-export function lerConfigJson(arquivo: string): Record<string, unknown> {
-  const t = lerTextoEstrito(arquivo)
+export function lerConfigJson(arquivo: string, lido?: string | null): Record<string, unknown> {
+  const t = lido === undefined ? lerTextoEstrito(arquivo) : lido
   if (t === null) return {}
   let dados: unknown
   try {
@@ -70,14 +71,58 @@ function modoDe(arquivo: string): number | null {
   }
 }
 
-/** Grava num temporário e troca de nome: nunca deixa o arquivo pela metade. Mantém o modo do arquivo (ou usa o pedido). */
-export function gravarTexto(arquivo: string, texto: string, { modo }: { modo?: number } = {}): void {
+/** Temporário mais velho que isto é de um processo que caiu antes de trocar o nome: uma gravação leva milissegundos. */
+const TEMPORARIO_VELHO_MS = 60_000
+
+/** Apaga os temporários órfãos de um arquivo: `<arquivo>.<pid>.sa-tmp` e `<arquivo>.<pid>.tmp` (o nome que o gerenciador usava). */
+function limparTemporarios(arquivo: string): void {
+  const dir = dirname(arquivo)
+  const base = basename(arquivo) + '.'
+  let nomes: string[]
+  try {
+    nomes = readdirSync(dir)
+  } catch {
+    return
+  }
+  for (const n of nomes) {
+    if (!n.startsWith(base) || !/^\d+\.(?:sa-)?tmp$/.test(n.slice(base.length))) continue
+    try {
+      const p = join(dir, n)
+      if (Date.now() - statSync(p).mtimeMs > TEMPORARIO_VELHO_MS) rmSync(p, { force: true })
+    } catch {
+      // em uso ou já apagado por outro processo: fica para a próxima gravação
+    }
+  }
+}
+
+/**
+ * Grava num temporário, manda para o disco (fsync) e troca de nome: nunca deixa o arquivo pela metade, nem numa
+ * queda de energia. Mantém o modo do arquivo (ou usa o pedido). Se a gravação falha, o temporário sai. O temporário
+ * que um processo caído deixou sai na gravação seguinte do arquivo. Com `esperado`, confere logo antes da troca de
+ * nome que o arquivo ainda tem o texto lido (`ErroMudouNoMeio` se não).
+ */
+export function gravarTexto(arquivo: string, texto: string, { modo, esperado }: OpcoesGravar = {}): void {
   mkdirSync(dirname(arquivo), { recursive: true })
+  limparTemporarios(arquivo)
   const tmp = `${arquivo}.${process.pid}.sa-tmp`
   const m = modo ?? modoDe(arquivo)
-  writeFileSync(tmp, texto)
-  if (m !== null && comModo) chmodSync(tmp, m)
-  renameSync(tmp, arquivo)
+  try {
+    // O modo vale desde a criação: um arquivo com segredo não passa nem um instante aberto aos outros.
+    const fd = openSync(tmp, 'w', m !== null && comModo ? m : 0o666)
+    try {
+      writeFileSync(fd, texto)
+      // O texto vai para o disco antes da troca de nome: numa queda de energia, o arquivo novo não aparece vazio.
+      fsyncSync(fd)
+    } finally {
+      closeSync(fd)
+    }
+    if (m !== null && comModo) chmodSync(tmp, m)
+    if (esperado !== undefined) conferirNaoMudou(arquivo, esperado)
+    renameSync(tmp, arquivo)
+  } catch (e) {
+    rmSync(tmp, { force: true })
+    throw e
+  }
 }
 
 /** Os arquivos que já tiveram a cópia .sa-bak feita na operação em curso. */
@@ -86,9 +131,10 @@ export type CopiasDaOperacao = Set<string>
 /**
  * Grava um arquivo de configuração de outra ferramenta. Na primeira gravação do arquivo na operação, guarda
  * <arquivo>.sa-bak com o conteúdo de antes e o mesmo modo, trocando a cópia da operação anterior. Arquivo que não
- * existia não tem cópia.
+ * existia não tem cópia. Com `esperado` (o texto lido), arquivo que outro programa regravou no meio não é tocado.
  */
-export function gravarConfig(arquivo: string, texto: string, copias: CopiasDaOperacao): void {
+export function gravarConfig(arquivo: string, texto: string, copias: CopiasDaOperacao, { esperado }: Pick<OpcoesGravar, 'esperado'> = {}): void {
+  if (esperado !== undefined) conferirNaoMudou(arquivo, esperado)
   if (!copias.has(arquivo)) {
     copias.add(arquivo)
     const modo = modoDe(arquivo)
@@ -98,10 +144,10 @@ export function gravarConfig(arquivo: string, texto: string, copias: CopiasDaOpe
       if (comModo) chmodSync(bak, modo)
     }
   }
-  gravarTexto(arquivo, texto)
+  gravarTexto(arquivo, texto, { esperado })
 }
 
-export const gravarJson = (arquivo: string, dados: unknown, opcoes?: { modo?: number }) => gravarTexto(arquivo, JSON.stringify(dados, null, 2) + '\n', opcoes)
+export const gravarJson = (arquivo: string, dados: unknown, opcoes?: OpcoesGravar) => gravarTexto(arquivo, JSON.stringify(dados, null, 2) + '\n', opcoes)
 
 export function ehPasta(p: string): boolean {
   try {
@@ -158,17 +204,126 @@ export function caminhoLivre(p: string): string {
   for (let n = 2; ; n++) if (!existe(`${base}-${n}${ext}`)) return `${base}-${n}${ext}`
 }
 
-/** Move arquivo ou pasta (atalho vai como atalho). Em outro disco, copia e só então tira a origem. */
-export function mover(de: string, para: string): void {
+/** As operações de disco de `mover`. Os testes trocam para simular outro disco, uma cópia que falha e uma origem presa. */
+export interface OpsMover {
+  renomear?: (de: string, para: string) => void
+  copiar?: (de: string, para: string) => void
+  /** Apaga a origem, depois que o destino está completo. */
+  apagarOrigem?: (de: string) => void
+}
+
+/**
+ * O movimento para outro disco aconteceu (o destino está completo), mas a origem não saiu inteira: outro programa usa a
+ * pasta (um terminal aberto nela, por exemplo). Sobrou o que não deu para apagar em `origem`, para apagar à mão.
+ */
+export class ErroOrigemFicou extends ErroArquivo {
+  readonly origem: string
+  readonly destino: string
+  readonly causa: string
+  constructor(origem: string, destino: string, causa: string) {
+    super(`Movi ${origem} para ${destino}, mas ${origem} não saiu inteira (${causa}); outro programa pode estar usando a pasta. O item inteiro está em ${destino}: feche o que usa a pasta e apague ${origem} à mão.`)
+    this.name = 'ErroOrigemFicou'
+    this.origem = origem
+    this.destino = destino
+    this.causa = causa
+  }
+}
+
+const processoVivo = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (e) {
+    // EPERM: o processo existe, só não é nosso
+    return (e as NodeJS.ErrnoException).code === 'EPERM'
+  }
+}
+
+/** Conta as cópias deste processo: cada `mover` em outro disco tem a sua pasta parcial. */
+let copiasParciais = 0
+
+/**
+ * Apaga as cópias parciais (`.<nome>.<pid>.<n>.sa-movendo`) que um processo deixou ao cair no meio de um `mover`
+ * para este destino. A de um processo que ainda existe fica: pode ser uma cópia em andamento.
+ */
+function limparCopiasParciais(para: string): void {
+  const dir = dirname(para)
+  const base = `.${basename(para)}.`
+  let nomes: string[]
+  try {
+    nomes = readdirSync(dir)
+  } catch {
+    return
+  }
+  for (const n of nomes) {
+    const m = n.startsWith(base) ? /^([1-9]\d*)\.\d+\.sa-movendo$/.exec(n.slice(base.length)) : null
+    if (!m || processoVivo(Number(m[1]))) continue
+    try {
+      rmSync(join(dir, n), { recursive: true, force: true })
+    } catch {
+      // em uso ou já apagada por outro processo: fica para a próxima tentativa
+    }
+  }
+}
+
+/**
+ * Move arquivo ou pasta (atalho vai como atalho). Em outro disco, copia para `.<nome>.<pid>.<n>.sa-movendo` na pasta
+ * do destino, troca o nome para o destino e só então tira a origem: o destino nunca aparece pela metade. O nome da
+ * cópia parcial é de cada processo (dois processos no mesmo destino não mexem na cópia um do outro) e começa com
+ * ponto (as listagens de pastas não a mostram). Se a cópia falha, a parte copiada sai e a origem fica inteira; a
+ * sobra de um processo que caiu no meio sai na tentativa seguinte para o mesmo destino. A cópia vai para o disco
+ * (`fsync`) antes de a origem sair: numa queda de energia, o item não fica vazio nos dois discos. Se a origem não sai
+ * (pasta em uso), o movimento valeu e o erro é ErroOrigemFicou.
+ */
+export function mover(de: string, para: string, ops: OpsMover = {}): void {
   if (existe(para)) throw new Error(`já existe: ${para}`)
   mkdirSync(dirname(para), { recursive: true })
+  const renomear = ops.renomear ?? renameSync
   try {
-    renameSync(de, para)
+    renomear(de, para)
+    return
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'EXDEV') throw e
-    cpSync(de, para, { recursive: true, verbatimSymlinks: true })
-    rmSync(de, { recursive: true, force: true })
+  }
+  limparCopiasParciais(para)
+  const parcial = join(dirname(para), `.${basename(para)}.${process.pid}.${++copiasParciais}.sa-movendo`)
+  try {
+    if (ops.copiar) ops.copiar(de, parcial)
+    else copiarPasta(de, parcial, { fsync: true })
+    // Outro processo pode ter terminado o mesmo mover enquanto este copiava: o destino dele não é trocado.
+    if (existe(para)) throw new Error(`já existe: ${para}`)
+    renomear(parcial, para)
+  } catch (e) {
+    rmSync(parcial, { recursive: true, force: true })
+    throw e
+  }
+  try {
+    // A troca de nome também vai para o disco antes de a origem sair (no Windows, só os arquivos vão).
+    fsyncPasta(dirname(para))
+    if (ops.apagarOrigem) ops.apagarOrigem(de)
+    else rmSync(de, { recursive: true, force: true })
+  } catch (e) {
+    throw new ErroOrigemFicou(de, para, (e as NodeJS.ErrnoException).code || (e as Error).message)
   }
 }
 
 export const nomeSeguro = (s: string) => basename(s).replace(/[^\w.@-]+/g, '_').slice(0, 120) || 'item'
+
+/** O arquivo mudou entre a leitura e a gravação: outro programa gravou nele. Nada foi gravado. */
+export class ErroMudouNoMeio extends ErroArquivo {
+  constructor(arquivo: string) {
+    super(`${arquivo} mudou enquanto eu preparava a mudança (outro programa gravou nele). Não mudei nada nele; tente de novo.`)
+    this.name = 'ErroMudouNoMeio'
+  }
+}
+
+/** Para se o arquivo já não tem o texto que foi lido (`esperado`; null: não existia). */
+export function conferirNaoMudou(arquivo: string, esperado: string | null): void {
+  if (lerTextoEstrito(arquivo) !== esperado) throw new ErroMudouNoMeio(arquivo)
+}
+
+export interface OpcoesGravar {
+  modo?: number
+  /** O texto que o arquivo tinha quando foi lido (null: não existia). Se já não é esse, nada é gravado. */
+  esperado?: string | null
+}

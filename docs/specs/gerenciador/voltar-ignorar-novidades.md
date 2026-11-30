@@ -29,6 +29,8 @@ R18. As novidades só são buscadas quando a pessoa abre a seção. Na gaveta, a
 R19. Só a versão guardada mais nova é mostrada e restaurada; as outras ficam no arquivo.
 R20. O link `?voltar=<chave>` (chave `^[\w:@./-]{1,200}$`) abre o modal de voltar. Sem versão guardada para a chave, nada abre.
 R21. Depois de instalar, atualizar ou voltar, o agente verifica de novo as atualizações só das coisas da tarefa.
+R22. Se `versoes-anteriores.json` não grava antes de uma atualização, a versão guardada vale na memória (o botão de voltar aparece) e a tarefa começa com um passo de aviso: a linha no log cita o arquivo, o erro e que o Voltar versão vale só até o agente reiniciar. A atualização segue. A gravação seguinte que dá certo leva tudo o que está na memória.
+R23. `ignoreVersion` sem conseguir gravar dá erro e a marca não fica valendo; a janela mostra `Não consegui fazer isso agora.` e a situação fica como estava.
 
 ## Arquivos
 
@@ -36,7 +38,8 @@ R21. Depois de instalar, atualizar ou voltar, o agente verifica de novo as atual
 - `apps/gerenciador/src/agente/versoes.ts:88` — como cada coisa volta
 - `apps/gerenciador/src/agente/versoes.ts:101` — passos de voltar
 - `apps/gerenciador/src/agente/versoes.ts:126` — versão ignorada
-- `apps/gerenciador/src/agente/versoes.ts:210` — novidades
+- `apps/gerenciador/src/agente/versoes.ts:145` — gravação e a falha guardada; `:254` — passo de aviso da tarefa
+- `apps/gerenciador/src/agente/versoes.ts:222` — novidades
 - `apps/gerenciador/src/agente/rpc.ts:159` — chamadas `rollback`, `ignoreVersion`, `changelog`
 - `apps/gerenciador/src/agente/controller.ts:168` — depois da tarefa: tira a versão usada e verifica de novo
 - `apps/gerenciador/src/interface/src/features/versoes/Versoes.tsx:14` — novidades, ações na gaveta e modal de voltar
@@ -46,13 +49,14 @@ R21. Depois de instalar, atualizar ou voltar, o agente verifica de novo as atual
 
 - `apps/gerenciador/tests/agente/versoes.test.ts` — o que é guardado, limite de 5 (só com commit), cada jeito de voltar, ignorar, novidades por commit e por versão, sem internet. A regra de tirar a repetida (R3) não tem teste.
 - `apps/gerenciador/tests/interface/versoes.test.tsx` — modal de voltar, ignorar e desfazer, novidades só ao abrir.
+- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — arquivo que não grava: versão na memória, aviso na tarefa em português e inglês, gravação seguinte e erro ao ignorar (R22, R23); `apps/gerenciador/tests/interface/versao-nao-gravada.test.ts` — o aviso na janela (R23).
 
 ## Falhas conhecidas
 
-- Pasta só com pip tem `version` e `commit` nulos: cada atualização apaga as anteriores dela, mesmo com pip diferente, e guarda só 1. `apps/gerenciador/src/agente/versoes.ts:168`
+- Pasta só com pip tem `version` e `commit` nulos: cada atualização apaga as anteriores dela, mesmo com pip diferente, e guarda só 1. `apps/gerenciador/src/agente/versoes.ts:173`
 - Plugin e programa sem npm voltam por passo manual, o resultado fica `manual` e a versão guardada nunca sai da lista. `apps/gerenciador/src/agente/controller.ts:170`
-- Depois de uma atualização, o `de` das novidades por commit é o commit de antes dela: o link inclui o que já foi instalado. `apps/gerenciador/src/agente/versoes.ts:213`
-- Erro ao gravar `versoes-anteriores.json` é engolido sem aviso: a versão guardada fica só na memória e some quando o agente reinicia. `apps/gerenciador/src/agente/versoes.ts:145`
+- Depois de uma atualização, o `de` das novidades por commit é o commit de antes dela: o link inclui o que já foi instalado. `apps/gerenciador/src/agente/versoes.ts:225`
+- Depois de uma volta (R10), se o arquivo não grava, a versão usada sai da lista só na memória, sem aviso: ao reiniciar, o botão oferece de novo a versão já em uso. `apps/gerenciador/src/agente/versoes.ts:187`
 - Se o filtro tira todos os pacotes do pip, o passo vira `uv pip install --torch-backend=auto` sem pacote (suspeita: o uv recusa e a volta falha). `apps/gerenciador/src/agente/versoes.ts:117`
-- A API do GitHub é chamada sem token: o limite de 60 pedidos por hora por IP esgota fácil. `apps/gerenciador/src/agente/versoes.ts:225`
+- A API do GitHub é chamada sem token: o limite de 60 pedidos por hora por IP esgota fácil. `apps/gerenciador/src/agente/versoes.ts:237`
 - Plugin não tem como fixar versão: voltar de verdade depende de a pessoa baixar à mão.

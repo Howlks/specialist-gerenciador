@@ -139,12 +139,17 @@ export function criarVersoes(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike, 
     return { versao: 1, anteriores: d?.anteriores || {}, ignoradas: d?.ignoradas || {} }
   }
   let dados = ler()
-  const gravar = () => {
+  // A última gravação falhou: o que está na memória ainda não está no disco e some se o agente reiniciar.
+  let naoGravado: { arquivo: string; erro: string } | null = null
+  /** Grava tudo o que está na memória. Uma gravação que dá certo leva também o que uma anterior não gravou. */
+  const gravar = (): boolean => {
     try {
       writeJson(arquivo, dados)
-    } catch {
-      // sem gravar: o voltar versão fica indisponível até a próxima atualização
+      naoGravado = null
+    } catch (e) {
+      naoGravado = { arquivo, erro: (e as NodeJS.ErrnoException).code || (e as Error).message || String(e) }
     }
+    return !naoGravado
   }
 
   /** Versões do pip na pasta do item (o ambiente .venv que o instalador cria). */
@@ -187,11 +192,18 @@ export function criarVersoes(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike, 
       gravar()
     },
     ignoradas: () => ({ ...dados.ignoradas }),
+    /** Sem conseguir gravar, a escolha não vale e o erro sobe: a janela não mostra uma marca que some ao reiniciar. */
     ignorar(key: string, versao: string | null) {
+      const antes = dados.ignoradas[key]
       if (versao) dados.ignoradas[key] = versao
       else delete dados.ignoradas[key]
-      gravar()
+      if (gravar()) return
+      if (antes === undefined) delete dados.ignoradas[key]
+      else dados.ignoradas[key] = antes
+      throw new Error(`não consegui gravar ${arquivo} (${naoGravado!.erro})`)
     },
+    /** O arquivo e o erro da última gravação, se ela falhou (as versões guardadas valem só até o agente reiniciar); senão null. */
+    naoGravado: () => naoGravado,
     recarregar() {
       dados = ler()
     },
@@ -233,4 +245,13 @@ export async function novidades(e: Entry, m: CatalogItem | null | undefined, sta
     }
   }
   return { repo, from: anterior?.version || e.version || null, to: versao, title: null, notes: null, url: `https://github.com/${repo}/releases`, compare: null, lang }
+}
+
+/**
+ * O passo de aviso que abre a tarefa de atualizar quando a versão em uso não ficou gravada no disco: uma linha no
+ * log com o arquivo e o erro. A atualização segue; a versão guardada vale até o agente reiniciar. Gravou: nada.
+ */
+export function avisoNaoGravado(falha: { arquivo: string; erro: string } | null, T: { keepVersionWarning: string; keepVersionFailed: (arquivo: string, erro: string) => string }): RunStep[] {
+  if (!falha) return []
+  return [{ k: 'fn', label: T.keepVersionWarning, lenient: true, run: (log) => (log('! ' + T.keepVersionFailed(falha.arquivo, falha.erro) + '\n'), { ok: true }) }]
 }

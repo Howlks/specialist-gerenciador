@@ -1,7 +1,8 @@
 // Leitura e escrita de arquivos com cuidado: JSON atômico, git sem rodar git, cabeçalho de skill.
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { chmodSync, copyFileSync, existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { ErroArquivo, ErroMudouNoMeio, type OpsMover, conferirNaoMudou, gravarTexto, lerConfigJson, lerTextoEstrito, mover } from '@specialist-agent/core/node/controlador/arquivos'
 
 const semBom = (t: string) => t.replace(/^﻿/, '')
 
@@ -53,14 +54,17 @@ const modoDe = (file: string): number | null => {
   }
 }
 
-// Escreve num arquivo temporário e troca de nome: nunca deixa um JSON pela metade. Mantém o modo do arquivo (ou usa o pedido).
-export function writeJson(file: string, data: unknown, { mode }: { mode?: number } = {}) {
-  mkdirSync(dirname(file), { recursive: true })
-  const tmp = `${file}.${process.pid}.tmp`
-  const m = mode ?? modoDe(file)
-  writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n')
-  if (m !== null && comModo) chmodSync(tmp, m)
-  renameSync(tmp, file)
+/**
+ * Escreve num arquivo temporário e troca de nome: nunca deixa o arquivo pela metade. Mantém o modo do arquivo (ou usa
+ * o pedido). É a gravação do núcleo: o temporário sai se a gravação falha, e o que um processo caído deixou sai na
+ * gravação seguinte do mesmo arquivo.
+ */
+export function writeText(file: string, text: string, { mode, esperado }: { mode?: number; esperado?: string | null } = {}) {
+  gravarTexto(file, text, { modo: mode, esperado })
+}
+
+export function writeJson(file: string, data: unknown, opts: { mode?: number; esperado?: string | null } = {}) {
+  writeText(file, JSON.stringify(data, null, 2) + '\n', opts)
 }
 
 // Uma operação (uma tarefa da fila ou uma chamada do agente) guarda a cópia .sa-bak de cada arquivo uma vez.
@@ -71,7 +75,9 @@ export const emOperacao = <T>(fn: () => T): T => copiasDaOperacao.run(new Set(),
  * Regrava um arquivo de configuração de outra ferramenta (~/.claude.json, settings.json). Na primeira gravação do
  * arquivo na operação, guarda <arquivo>.sa-bak com o conteúdo de antes e o mesmo modo. Arquivo novo não tem cópia.
  */
-export function writeConfig(file: string, data: unknown) {
+export function writeConfig(file: string, data: unknown, { esperado }: { esperado?: string | null } = {}) {
+  // Com `esperado` (o texto lido antes da mudança), arquivo que outro programa regravou no meio não é tocado.
+  if (esperado !== undefined) conferirNaoMudou(file, esperado)
   const feitas = copiasDaOperacao.getStore()
   if (!feitas?.has(file)) {
     feitas?.add(file)
@@ -81,7 +87,30 @@ export function writeConfig(file: string, data: unknown) {
       if (comModo) chmodSync(file + '.sa-bak', modo)
     }
   }
-  writeJson(file, data)
+  writeJson(file, data, { esperado })
+}
+
+/** Quantas vezes `editConfig` lê de novo e refaz a mudança quando outro programa grava no arquivo no meio. */
+export const TENTATIVAS_DE_EDITAR = 3
+
+/**
+ * Lê, muda e regrava um arquivo de configuração de outra ferramenta, sem pisar no que ela gravou no meio. A gravação
+ * confere que o arquivo ainda tem o texto lido; se mudou, lê de novo e refaz a mudança. Na última tentativa, para
+ * com ErroConfig e o arquivo fica como o outro programa deixou. Arquivo ilegível para antes de qualquer mudança.
+ */
+export function editConfig(file: string, change: (data: Record<string, unknown>) => void) {
+  for (let tentativa = 1; ; tentativa++) {
+    try {
+      const text = lerTextoEstrito(file)
+      const data = lerConfigJson(file, text)
+      change(data)
+      writeConfig(file, data, { esperado: text })
+      return
+    } catch (e) {
+      if (e instanceof ErroMudouNoMeio && tentativa < TENTATIVAS_DE_EDITAR) continue
+      throw e instanceof ErroArquivo ? new ErroConfig(e.message) : e
+    }
+  }
 }
 
 export function isDir(p: string) {
@@ -118,17 +147,12 @@ export function realPath(p: string) {
   }
 }
 
-// Move uma pasta. Se for para outro disco, copia e apaga.
-export function moveDir(from: string, to: string) {
-  mkdirSync(dirname(to), { recursive: true })
+// Move uma pasta, pelo `mover` do núcleo. Em outro disco, copia ao lado do destino, troca de nome e só então apaga
+// a origem; cópia que falha no meio não deixa nada no destino. Origem que não sai (pasta em uso) dá ErroOrigemFicou,
+// com a pasta já inteira no destino.
+export function moveDir(from: string, to: string, ops?: OpsMover) {
   if (existsSync(to)) throw new Error('destino já existe: ' + to)
-  try {
-    renameSync(from, to)
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== 'EXDEV') throw e
-    cpSync(from, to, { recursive: true, verbatimSymlinks: true })
-    rmSync(from, { recursive: true, force: true })
-  }
+  mover(from, to, ops)
 }
 
 export interface Frontmatter {

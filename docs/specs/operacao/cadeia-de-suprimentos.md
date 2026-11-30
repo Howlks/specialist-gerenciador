@@ -15,7 +15,7 @@ R3. O sha256 do `.tgz` fica em `SHA256SUMS.txt` na Release e em `/app.json` no s
 R4. Os instaladores e a atualização do agente só aceitam pacote de `https://github.com/(Howlks|HerbertJulio)/specialist-agent/releases/download/<tag>/<arquivo>.tgz` e conferem o sha256 do feed. A regra vale para o endereço inicial: o download segue redirecionamento (`apps/gerenciador/src/agente/atualizacao.ts:86`, `curl -L` e `Invoke-WebRequest`), e o destino final só é protegido pelo sha256. A mesma regra está copiada em cinco lugares (veja "Arquivos").
 R5. O feed com o hash sai pelo site (GitHub Pages, branch `gh-pages` do mesmo repositório) e o arquivo pela Release. Os dois são gerados no mesmo job `lancar` (`.github/workflows/lancar-versao.yml:113-122`) e não são origens independentes (veja R15).
 R6. Quando o instalador baixa o Node.js, ele vem de `nodejs.org/dist/latest-v24.x` (a mais nova da 24, sem versão fixa) e é conferido pelo `SHASUMS256.txt` do mesmo servidor.
-R7. Toda instalação é na pasta do usuário, sem administrador. O carregador volta para a versão anterior só se o `import` da nova falhar (`packages/cli/src/agente/caminhos.ts:59-66`); uma versão que carrega e cai depois não volta. Ficam guardadas só a versão em uso e a anterior (`apps/gerenciador/src/agente/atualizacao.ts:168-176`).
+R7. Toda instalação é na pasta do usuário, sem administrador. O carregador volta para a versão anterior só se o `import` da nova falhar (`packages/cli/src/agente/caminhos.ts:128-133`); uma versão que carrega e cai depois não volta. Ficam guardadas só a versão em uso e a anterior (`apps/gerenciador/src/agente/atualizacao.ts:168-176`).
 R8. Cada versão é instalada de verdade nos três sistemas antes de sair (veja `teste-de-instalacao.md`).
 R9. As dependências de fora têm versão exata nos `package.json`; os pacotes internos do workspace (`@specialist-agent/*`) usam `"*"`. Os workflows instalam com `npm ci`. O job `lancar` regrava o `package-lock.json` com `npm install --package-lock-only --ignore-scripts` depois de trocar a versão (`.github/workflows/lancar-versao.yml:115`).
 R10. O relato de falhas é privado: `SECURITY.md` aponta para o relato privado do GitHub e para `hello@howlks.com`. O site publica `/.well-known/security.txt` com o e-mail do responsável e a página de segurança.
@@ -48,7 +48,7 @@ R23. "Run workflow" com o campo `npm` publica no npm o `.tgz` de uma tag já lan
 - `apps/web/public/instalar.sh:90`, `apps/web/public/instalar.ps1:87` — instaladores e a regra do endereço
 - `apps/gerenciador/src/agente/pacote.ts:12` — regra do endereço (`urlDoPacote`); `apps/gerenciador/src/agente/atualizacao.ts:110` — conferência do sha256
 - `scripts/feed-app.mjs:12`, `apps/web/src/lib/config.ts:37-42` — regra do endereço no feed e no site
-- `packages/cli/src/agente/caminhos.ts:49` — carregador com volta de versão
+- `packages/cli/src/agente/caminhos.ts:52` — carregador com volta de versão
 - `SECURITY.md`, `apps/web/src/features/legal/security-txt.ts` — como relatar
 
 ## Testes

@@ -45,21 +45,89 @@ export function caminhos(os: OS, home: string = process.env.SA_HOME || homedir()
   }
 }
 
-/** O carregador: abre a versão marcada em atual.json. Se ela nem carregar, volta para a anterior. */
+/**
+ * O carregador: abre a versão marcada em atual.json. Se ela nem carregar, volta para a anterior. Se o atual.json não
+ * dá para ler, usa a última versão que subiu (ou, sem essa pista, a instalada mais nova) e regrava o arquivo.
+ */
 export const CARREGADOR = `// Carregador do Specialist Agent: abre a versão marcada em atual.json.
 // A atualização troca só o atual.json; os atalhos continuam apontando para este arquivo.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, fsyncSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const aqui = dirname(fileURLToPath(import.meta.url))
 const arquivo = join(aqui, 'atual.json')
-const atual = JSON.parse(readFileSync(arquivo, 'utf8'))
-const entrada = (v) => pathToFileURL(join(aqui, 'versoes', v, 'dist', 'specialist-agent.mjs')).href
+const pacote = (v) => join(aqui, 'versoes', v, 'dist', 'specialist-agent.mjs')
+const entrada = (v) => pathToFileURL(pacote(v)).href
+// Grava num temporário, manda para o disco (fsync) e troca de nome: o atual.json nunca fica pela metade, nem numa
+// queda de energia.
+const gravar = (dados) => {
+  const tmp = arquivo + '.' + process.pid + '.sa-tmp'
+  try {
+    const fd = openSync(tmp, 'w')
+    try {
+      writeFileSync(fd, JSON.stringify(dados) + '\\n')
+      fsyncSync(fd)
+    } finally {
+      closeSync(fd)
+    }
+    renameSync(tmp, arquivo)
+  } catch (erro) {
+    rmSync(tmp, { force: true })
+    throw erro
+  }
+}
+const ler = () => {
+  try {
+    const dados = JSON.parse(readFileSync(arquivo, 'utf8'))
+    return dados && typeof dados.versao === 'string' ? dados : null
+  } catch {
+    return null
+  }
+}
+// atual.json ausente, cortado (queda de energia, disco cheio) ou sem a versão: vale a última versão que subiu (o
+// agente anota a sua em ../agente.json ao ligar), se ela ainda está instalada. Uma versão baixada que espera o
+// clique de instalar não é aberta por conta própria. Sem essa pista, vale a versão instalada mais nova. A anterior
+// é a instalada mais nova abaixo da escolhida, e o arquivo é regravado.
+const consertar = () => {
+  const partes = (v) => v.split('.').map(Number)
+  // Negativo quando a é mais nova que b: ordena da mais nova para a mais velha.
+  const ordem = (a, b) => partes(b)[0] - partes(a)[0] || partes(b)[1] - partes(a)[1] || partes(b)[2] - partes(a)[2]
+  let instaladas = []
+  try {
+    instaladas = readdirSync(join(aqui, 'versoes')).filter((v) => /^\\d+\\.\\d+\\.\\d+$/.test(v) && existsSync(pacote(v)))
+  } catch {
+    // sem a pasta das versões: nada instalado
+  }
+  instaladas.sort(ordem)
+  if (!instaladas.length) {
+    console.error('Não consegui ler ' + arquivo + ' e não achei nenhuma versão instalada. Instale de novo: npx specialist-agent abrir')
+    process.exit(1)
+  }
+  let subiu = null
+  try {
+    subiu = JSON.parse(readFileSync(join(aqui, '..', 'agente.json'), 'utf8')).versao
+  } catch {
+    // sem o arquivo do agente: ele nunca ligou ou o arquivo não dá para ler
+  }
+  const versao = instaladas.includes(subiu) ? subiu : instaladas[0]
+  const anterior = instaladas.find((v) => ordem(versao, v) < 0)
+  const dados = anterior ? { versao, anterior } : { versao }
+  const qual = (versao === subiu ? 'a última versão que subiu' : 'a versão instalada mais nova') + ', a ' + versao + '.'
+  // Se nem regravar dá (disco ainda cheio, arquivo só de leitura), a versão escolhida abre assim mesmo.
+  try {
+    gravar(dados)
+    console.error('Não consegui ler ' + arquivo + '. Regravei o arquivo com ' + qual)
+  } catch (erro) {
+    console.error('Não consegui ler ' + arquivo + ' nem regravar (' + (erro.code || erro.message) + '). Abri ' + qual)
+  }
+  return dados
+}
+const atual = ler() || consertar()
 // Volta para a anterior e anota a versão que não subiu: ela não é reinstalada sozinha.
 const voltar = (motivo) => {
   const ruins = [...(Array.isArray(atual.ruins) ? atual.ruins : []), atual.versao]
-  writeFileSync(arquivo, JSON.stringify({ versao: atual.anterior, ruins }) + '\\n')
+  gravar({ versao: atual.anterior, ruins })
   console.error('A versão ' + atual.versao + ' não abriu' + motivo + '. Voltei para a ' + atual.anterior + '.')
   return import(entrada(atual.anterior))
 }
@@ -72,7 +140,7 @@ const provaVelha = typeof atual.prova === 'number' && atual.prova >= 1 && Date.n
 if (voltavel && provaVelha) {
   await voltar(' (não confirmou que subiu)')
 } else {
-  if (voltavel && atual.prova === 0 && process.env.SA_PROVA === '1') writeFileSync(arquivo, JSON.stringify({ ...atual, prova: 1, provaEm: Date.now() }) + '\\n')
+  if (voltavel && atual.prova === 0 && process.env.SA_PROVA === '1') gravar({ ...atual, prova: 1, provaEm: Date.now() })
   try {
     await import(entrada(atual.versao))
   } catch (erro) {

@@ -1,11 +1,11 @@
 // Atualização do próprio agente. Lê a versão no app.json do site, baixa o pacote das Releases do GitHub,
 // confere o sha256 publicado pelo site (duas origens diferentes) e troca de versão reiniciando o agente.
 // A versão anterior fica guardada; o carregador (iniciar.mjs) só aponta para a nova depois de conferida.
-import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { AppUpdateState } from '../shared/types.ts'
-import type { Log } from './log.ts'
-import { textoErro } from './log.ts'
+import { writeText } from './files.ts'
+import { type Log, textoErro } from './log.ts'
 import { extrairTgz, sha256, sha256Valido, urlDoPacote } from './pacote.ts'
 import { cmpVersion } from './status.ts'
 
@@ -164,13 +164,13 @@ export function criarAtualizacao(d: AtualizacaoDeps) {
     // A anterior fica anotada: se a nova nem abrir, o carregador volta para ela e marca a nova como ruim.
     // prova 0: a nova ainda não confirmou que subiu (o agente apaga isso ao ficar no ar).
     const ruins = lerAtual(d.dir!).ruins
-    writeFileSync(arquivo, JSON.stringify({ versao: nova.versao, anterior: d.versao, prova: 0, ...(ruins?.length ? { ruins } : {}) }) + '\n')
+    writeText(arquivo, JSON.stringify({ versao: nova.versao, anterior: d.versao, prova: 0, ...(ruins?.length ? { ruins } : {}) }) + '\n')
     d.log.info('reiniciando na versão nova', { de: d.versao, para: nova.versao })
     setTimeout(() => {
       // Uma tarefa iniciada nesses 300 ms seria morta pelo reinício: desfaz a troca.
       if (d.ocupado?.()) {
         // Sem atual.json antes, devolve o que valia: a versão em uso, sem prova pendente.
-        writeFileSync(arquivo, antes !== null ? antes : JSON.stringify({ versao: d.versao }) + '\n')
+        writeText(arquivo, antes !== null ? antes : JSON.stringify({ versao: d.versao }) + '\n')
         set({ falha: 'fila' })
         return
       }
@@ -255,7 +255,7 @@ export function confirmarVersao(dir: string, versao: string) {
   const a = lerAtual(dir)
   if (a.versao !== versao || a.prova === undefined) return
   const { prova: _prova, provaEm: _provaEm, ...resto } = a
-  writeFileSync(join(dir, 'atual.json'), JSON.stringify(resto) + '\n')
+  writeText(join(dir, 'atual.json'), JSON.stringify(resto) + '\n')
 }
 
 /** Quem já tinha o agente instalado ainda usa o carregador (iniciar.mjs) antigo: a versão nova o regrava ao subir. Devolve se mudou. */
@@ -264,6 +264,6 @@ export function atualizarCarregador(dir: string, texto: string): boolean {
   // Sem iniciar.mjs não é uma instalação do instalador: não cria nada.
   if (!existsSync(arquivo)) return false
   if (readFileSync(arquivo, 'utf8') === texto) return false
-  writeFileSync(arquivo, texto)
+  writeText(arquivo, texto)
   return true
 }

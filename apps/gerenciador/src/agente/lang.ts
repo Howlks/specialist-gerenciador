@@ -24,6 +24,10 @@ const PT = {
   disable: (x: string) => `Desativar ${x}`,
   rollback: (x: string) => `Voltar ${x} para a versão anterior`,
   rollbackPage: (x: string, v: string) => `Baixe a versão ${v} de ${x} na página do GitHub e instale por cima`,
+  keepVersionWarning: 'Aviso: a versão de agora não ficou gravada',
+  keepVersionFailed: (arquivo: string, erro: string) => `Não consegui gravar ${arquivo} (${erro}). O Voltar versão desta atualização vale só até o agente reiniciar.`,
+  skillLeftBehind: (origem: string, destino: string, erro: string) =>
+    `A skill foi inteira para ${destino}, mas ${origem} não saiu (${erro}); outro programa pode estar usando a pasta. Feche o que usa a pasta e apague ${origem} à mão.`,
   pull: 'Baixando as mudanças do GitHub',
   deps: 'Atualizando as dependências',
   trash: 'Mover a pasta para a lixeira',
@@ -53,6 +57,10 @@ const EN: Texts = {
   disable: (x) => `Disable ${x}`,
   rollback: (x) => `Roll ${x} back to the previous version`,
   rollbackPage: (x, v) => `Download version ${v} of ${x} from the GitHub page and install it over this one`,
+  keepVersionWarning: 'Warning: the current version was not saved',
+  keepVersionFailed: (arquivo, erro) => `Could not write ${arquivo} (${erro}). Rolling this update back only works until the agent restarts.`,
+  skillLeftBehind: (origem, destino, erro) =>
+    `The whole skill went to ${destino}, but ${origem} was not removed (${erro}); another program may be using the folder. Close it and delete ${origem} by hand.`,
   pull: 'Pulling the changes from GitHub',
   deps: 'Updating dependencies',
   trash: 'Move the folder to the trash',
