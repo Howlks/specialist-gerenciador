@@ -320,11 +320,18 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     const igual = configurar({ ...base, node: 'C:\\Users\\a\\AppData\\Local\\mise\\installs\\node\\24.1.0\\node.exe', run: semRun })
     expect(igual.some((f) => f.includes('PATH do seu usuário'))).toBe(false)
     expect(igual.some((f) => f.startsWith(PREFIXO_AVISO) && f.includes('gerenciador de versões'))).toBe(true)
+    // O Node do próprio agente (a pasta node/ da instalação) não gera aviso, nem com o perfil chamado como um gerenciador.
+    const perfilVolta = caminhos('win', join(tmp(), 'volta'))
+    const proprio = configurar({ ...base, c: perfilVolta, node: join(perfilVolta.node, 'node.exe'), run: semRun })
+    expect(proprio.some((f) => f.startsWith(PREFIXO_AVISO))).toBe(false)
+    // No mesmo perfil, um Node de fora da instalação continua avisando.
+    const deFora = configurar({ ...base, c: perfilVolta, node: join(perfilVolta.home, 'bin', 'node.exe'), run: semRun })
+    expect(deFora.some((f) => f.startsWith(PREFIXO_AVISO) && f.includes('gerenciador de versões'))).toBe(true)
   })
 
   it('nodeDeGerenciador reconhece nvm, fnm, volta, mise, asdf e o link do nvm do Windows; nome parecido não conta', () => {
     const mesmo = (p: string) => p
-    const sim = ['C:\\Users\\a\\AppData\\Roaming\\nvm\\v22.18.0\\node.exe', 'C:\\Users\\a\\AppData\\Local\\mise\\installs\\node\\24\\node.exe', 'C:\\Users\\a\\AppData\\Local\\mise\\shims\\node.exe', '/home/a/.nvm/versions/node/v24.1.0/bin/node', '/home/a/.local/share/mise/installs/node/24/bin/node', '/home/a/.volta/bin/node', '/run/user/1000/fnm_multishells/123/bin/node', '/home/a/.asdf/shims/node']
+    const sim = ['C:\\Users\\a\\AppData\\Roaming\\nvm\\v22.18.0\\node.exe', 'C:\\Users\\a\\AppData\\Local\\mise\\installs\\node\\24\\node.exe', 'C:\\Users\\a\\AppData\\Local\\mise\\shims\\node.exe', '/home/a/.nvm/versions/node/v24.1.0/bin/node', '/home/a/.local/share/mise/installs/node/24/bin/node', '/home/a/.volta/bin/node', '/run/user/1000/fnm_multishells/123/bin/node', '/home/a/.asdf/shims/node', '/home/a/.nvs/node/24.1.0/x64/bin/node', 'C:\\Users\\a\\AppData\\Local\\nvs\\node\\24.1.0\\x64\\node.exe']
     const nao = ['C:\\Program Files\\nodejs\\node.exe', '/usr/bin/node', '/home/voltaire/bin/node', 'C:\\Users\\nvmaria\\node.exe', '/opt/hostedtoolcache/node/24.1.0/x64/bin/node']
     for (const p of sim) expect(nodeDeGerenciador(p, mesmo), p).toBe(true)
     for (const p of nao) expect(nodeDeGerenciador(p, mesmo), p).toBe(false)

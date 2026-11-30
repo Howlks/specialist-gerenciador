@@ -2,7 +2,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { IAS } from '@specialist-agent/core/controlador/tipos'
 import { lerConfigJson } from '@specialist-agent/core/node/controlador/arquivos'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
@@ -310,7 +310,8 @@ export function configurar(o: Configuracao): string[] {
   gravarPreferencias(c, { inicioAutomatico: o.inicioAutomatico, areaDeTrabalho: o.areaDeTrabalho, protocolo })
   if (o.inicioAutomatico && !semInicio) feito.push('o agente liga sozinho quando você entra no computador')
   feito.push(avisoComando || `o comando specialist-agent no terminal (${c.comando})`)
-  if (nodeDeGerenciador(o.node)) feito.push(`${PREFIXO_AVISO}os atalhos usam o Node de um gerenciador de versões (${o.node}). Se essa versão sair ou mudar de lugar, eles param de abrir: rode "npx specialist-agent abrir" de novo, ou instale pelo site, que traz um Node só do agente`)
+  // O Node que a instalação trouxe (pasta node/ do agente) é só do agente, ainda que uma pasta acima tenha nome de gerenciador.
+  if (!dentroDe(o.node, c.node, os) && nodeDeGerenciador(o.node)) feito.push(`${PREFIXO_AVISO}os atalhos usam o Node de um gerenciador de versões (${o.node}). Se essa versão sair ou mudar de lugar, eles param de abrir: rode "npx specialist-agent abrir" de novo, ou instale pelo site, que traz um Node só do agente`)
   return feito
 }
 
@@ -325,7 +326,14 @@ export function nodeDeGerenciador(node: string, real: (p: string) => string = re
   } catch {
     // caminho que não existe aqui (testes, outro sistema): vale só o texto
   }
-  return vistos.some((p) => /[\\/](?:\.?nvm|nvm4w|\.?fnm|\.?volta|nodist|\.asdf|\.n|\.nodenv|mise|nvs)[\\/]|fnm_multishells/i.test(p))
+  return vistos.some((p) => /[\\/](?:\.?nvm|nvm4w|\.?fnm|\.?volta|nodist|\.asdf|\.n|\.nodenv|mise|\.?nvs)[\\/]|fnm_multishells/i.test(p))
+}
+
+/** O caminho fica dentro da pasta? No Windows, sem diferenciar maiúsculas de minúsculas. */
+function dentroDe(caminho: string, pasta: string, os: OS): boolean {
+  const igual = (p: string) => (os === 'win' ? resolve(p).toLowerCase() : resolve(p))
+  const rel = relative(igual(pasta), igual(caminho))
+  return !!rel && rel.split(/[\\/]/)[0] !== '..' && !isAbsolute(rel)
 }
 
 /** Linha do cmd que espera uns 2 segundos (este processo e o .cmd que o chamou terminam) e apaga as pastas. */
