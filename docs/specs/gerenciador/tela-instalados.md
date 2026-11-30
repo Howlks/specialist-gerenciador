@@ -41,7 +41,7 @@ R22. Se nada sobra depois da busca e dos filtros, a tabela mostra a linha `f.non
 - `apps/gerenciador/src/interface/src/state/derived.ts:10` — situação, contagens, nome, versão e uso
 - `apps/gerenciador/src/interface/src/state/actions.ts:112` — verificar; `:121` — atualizar; `:126` — atualizar tudo; `:133` — ligar/desligar
 - `apps/gerenciador/src/interface/src/state/events.ts:13` — evento de tarefa que tira o item de ocupado
-- `apps/gerenciador/src/agente/rpc.ts:143` — `update`; `:154` — `toggle` no agente
+- `apps/gerenciador/src/agente/rpc.ts:143` — `update`; `:157` — `toggle` no agente
 
 ## Testes
 

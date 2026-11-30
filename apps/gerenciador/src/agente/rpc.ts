@@ -4,7 +4,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
-import type { BootData, Lang, OpenTarget, RequestAction, Settings } from '../shared/types.ts'
+import type { BootData, Entry, Lang, OpenTarget, RequestAction, Settings } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
 import type { Atualizacao } from './atualizacao.ts'
 import type { FetchLike } from './catalog.ts'
@@ -143,7 +143,10 @@ export function criarRpc(d: RpcDeps) {
     update: async (keys) => {
       naJanela('update', itensDe(lista(keys)))
       c.pendingRequest = null
-      const list = lista(keys).map(c.entryByKey).filter((e) => !!e)
+      // Como em toggle e remove: sem a permissão (skill sem remoto, plugin builtin), nada entra na fila.
+      const list = lista(keys)
+        .map(c.entryByKey)
+        .filter((e): e is Entry => !!e && e.can.update)
       const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
       if (!steps.length) return null
       // Guarda a versão em uso de cada um (e o código SA- do plano) para o "Voltar versão". Se não gravou, a tarefa começa com o aviso.

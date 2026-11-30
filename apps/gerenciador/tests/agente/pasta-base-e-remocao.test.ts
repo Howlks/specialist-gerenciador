@@ -115,6 +115,33 @@ describe('pasta base', () => {
     expect(passos('linux')[1]!.text).toContain('gerenciador de programas')
   })
 
+  test('atualizar confere can.update, como ligar e remover', async () => {
+    const can = { toggle: true, update: false, remove: true, open: true }
+    const semRemoto = { key: 'skill:minha', source: 'skill', id: 'minha', itemId: null, kind: 'skill', name: 'minha', enabled: true, path: '/s/minha', can }
+    const builtin = { key: 'plugin:x@builtin', source: 'plugin', id: 'x@builtin', itemId: null, kind: 'plugin', name: 'x', enabled: true, marketplace: 'builtin', can }
+    const comRemoto = { ...semRemoto, key: 'skill:outra', id: 'outra', remote: 'https://github.com/a/b', can: { ...can, update: true } }
+    const entries = [semRemoto, builtin, comRemoto]
+    const fila: { targets: string[] }[] = []
+    const pedidos: string[] = []
+    const c = {
+      index: { byId: {} },
+      hw: null,
+      pendingRequest: null,
+      entryByKey: (k: string) => entries.find((e) => e.key === k) || null,
+      ops: { updateSteps: (e: { key: string }) => (pedidos.push(e.key), [{ k: 'header', key: e.key }, { k: 'exec', file: 'git', args: ['pull'] }]) },
+      versoes: { antesDeAtualizar: async () => '', naoGravado: () => null },
+      jobs: { add: (j: { targets: string[] }) => (fila.push(j), { id: '1', ...j }) },
+    }
+    const rpc = criarRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+    const janela = (metodo: string, ...args: unknown[]) => rpc.chamar(metodo, args, { idiomas: [], confirmado: true }) as Promise<any>
+    expect(await janela('update', [semRemoto.key, builtin.key])).toBeNull()
+    expect(pedidos).toEqual([])
+    expect(fila).toEqual([])
+    await janela('update', [semRemoto.key, comRemoto.key, builtin.key])
+    expect(pedidos).toEqual([comRemoto.key])
+    expect(fila.map((j) => j.targets)).toEqual([[comRemoto.key]])
+  })
+
   test('arquivo de ajustes editado à mão: valor inválido volta ao padrão', () => {
     const arq = join(tmp(), 'app-settings.json')
     writeFileSync(arq, JSON.stringify({ base: 42, notify: 'sim', lang: 'xx', theme: 'dark', autoCheck: false, autoUpdate: 1, lastCheck: { x: 1 }, extra: true }))
