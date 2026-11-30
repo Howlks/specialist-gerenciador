@@ -38,7 +38,7 @@ R19. A biblioteca guarda o texto que leu de cada um desses quatro arquivos e, lo
 
 - `packages/core/src/node/controlador/biblioteca.ts:92` — `ler`; `:98` — `lerEstrito`; `:117` — `guardar`; `:205` — `devolver`
 - `packages/core/src/node/controlador/biblioteca.ts:255` — `criar`; `:326` — `removerCriados`; `:72` — `operacao`; `:390` — texto lido e gravação conferida
-- `packages/core/src/node/controlador/arquivos.ts:35` — `lerTextoEstrito`; `:50` — `lerConfigJson`; `:102` — escrita com temporário; `:127` — `gravarConfig` e a cópia `.sa-bak`; `:209` — `mover`; `:243` — conferência de que o arquivo não mudou
+- `packages/core/src/node/controlador/arquivos.ts:35` — `lerTextoEstrito`; `:50` — `lerConfigJson`; `:103` — escrita com temporário; `:135` — `gravarConfig` e a cópia `.sa-bak`; `:256` — `mover`; `:292` — conferência de que o arquivo não mudou
 - `packages/core/src/controlador/descricao-mcp.ts:30` — descrição do conector; `:56` — troca da descrição antiga
 - `packages/core/src/node/controlador/controlador.ts:339` — `guardar`; `:362` — `resolverEntre`; `:384` — `devolver`
 - `packages/cli/src/commands/biblioteca.ts:57` — comando
@@ -53,7 +53,7 @@ R19. A biblioteca guarda o texto que leu de cada um desses quatro arquivos e, lo
 
 - R11 não vale em `biblioteca roteador --simular`: o comando cria o roteador assim mesmo (`packages/cli/src/commands/biblioteca.ts:64-70` não olha `flags.simular`; `packages/cli/src/args.ts:81` aceita a opção).
 - R6 reformata o arquivo: JSON numa linha só volta com várias linhas e recuo de 2 espaços (`packages/core/src/node/controlador/biblioteca.ts:49`, `:51`); outra formatação fora do padrão de `JSON.stringify` se perde. O teste só cobre 2 espaços com LF.
-- Em outro disco (com `CLAUDE_CONFIG_DIR` ou `CODEX_HOME` em outro disco), se o `rmSync` da origem falha no meio, depois da cópia inteira (`packages/core/src/node/controlador/arquivos.ts:229`), a anotação sai (`packages/core/src/node/controlador/biblioteca.ts:193-200`): a cópia inteira fica na biblioteca sem registro e a origem fica pela metade.
+- Em outro disco (com `CLAUDE_CONFIG_DIR` ou `CODEX_HOME` em outro disco), se o `rmSync` da origem falha no meio, depois da cópia inteira (`packages/core/src/node/controlador/arquivos.ts:278`), a anotação sai (`packages/core/src/node/controlador/biblioteca.ts:193-200`): a cópia inteira fica na biblioteca sem registro e a origem fica pela metade.
 - Em outro disco, se o processo cai no meio da cópia, a cópia parcial (`.<nome>.<pid>.<n>.sa-movendo`, oculta) fica na pasta do destino até alguém mover de novo para o mesmo destino. Se o número do processo foi reaproveitado por outro programa, ela fica enquanto esse programa existir.
 - No Codex, a tabela do conector criada sai mesmo se a pessoa mudou os `args`: só o `command` é comparado (`packages/core/src/node/controlador/biblioteca.ts:360`).
 - A configuração do conector guardado (env, headers, tokens) fica em texto claro em `biblioteca/<ia>/mcp/*.json`, e o modo 600 de R2 não restringe nada no Windows (`packages/core/src/node/controlador/arquivos.ts:63`).
