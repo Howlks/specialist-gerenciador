@@ -624,6 +624,24 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
   })
 })
 
+describe('copiar o pacote para a pasta do usuário', () => {
+  // No Windows, com o Node 22.18 ou 24.3, o fs.cpSync derruba o processo neste caminho: com ele, este teste nem termina.
+  it('funciona com acento e espaço no caminho', () => {
+    const home = join(tmp(), 'João Sá')
+    const c = caminhos('win', home)
+    const pkg = join(home, 'npx', 'package')
+    mkdirSync(join(pkg, 'dist', 'interface', 'assets'), { recursive: true })
+    writeFileSync(join(pkg, 'dist', 'specialist-agent.mjs'), 'export {}')
+    writeFileSync(join(pkg, 'dist', 'interface', 'assets', 'a.js'), 'x')
+    writeFileSync(join(pkg, 'package.json'), '{"version":"3.2.0"}')
+    const destino = copiarPacote(pkg, c, '3.2.0')
+    expect(destino).toBe(join(c.versoes, '3.2.0'))
+    expect(readFileSync(join(destino, 'dist', 'interface', 'assets', 'a.js'), 'utf8')).toBe('x')
+    expect(readFileSync(join(destino, 'dist', 'specialist-agent.mjs'), 'utf8')).toBe('export {}')
+    expect(readFileSync(join(destino, 'package.json'), 'utf8')).toBe('{"version":"3.2.0"}')
+  })
+})
+
 describe('instalar, configurar e remover (Linux, pasta falsa)', () => {
   it('copia o pacote, aponta o carregador, cria atalho e início, e remove sem tocar no que foi instalado', () => {
     const home = tmp()

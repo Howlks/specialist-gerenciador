@@ -1,11 +1,12 @@
 // Instala, configura e remove o agente no computador do usuário (sem administrador).
 import { spawn, spawnSync } from 'node:child_process'
-import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { IAS } from '@specialist-agent/core/controlador/tipos'
 import { lerConfigJson } from '@specialist-agent/core/node/controlador/arquivos'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
+import { copiarPasta } from '@specialist-agent/core/node/controlador/copiar'
 import type { OS } from '@specialist-agent/core/types'
 import { versaoAtual } from '@specialist-agent/gerenciador/agente/atualizacao'
 import { psCodificado } from '@specialist-agent/gerenciador/agente/sistema'
@@ -82,7 +83,8 @@ export function copiarPacote(pkgDir: string, c: Caminhos, versao: string): strin
   mkdirSync(destino, { recursive: true })
   for (const item of ['dist', 'package.json', 'README.md', 'LICENSE']) {
     const de = join(pkgDir, item)
-    if (existsSync(de)) cpSync(de, join(destino, item), { recursive: true })
+    // Sem fs.cpSync: no Windows ele derruba o processo quando a pasta do usuário tem acento (veja copiar.ts).
+    if (existsSync(de)) copiarPasta(de, join(destino, item))
   }
   return destino
 }
