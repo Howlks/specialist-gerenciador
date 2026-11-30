@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { applyOverrides } from '@specialist-agent/core/hardware'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
-import type { Hardware, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
+import type { Hardware, HwErro, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { createClaude } from './claude.ts'
 import type { Ctx } from './env.ts'
@@ -120,10 +120,13 @@ export function createController(d: Deps) {
     return statuses
   }
 
-  /** Roda uma thread. Sem resposta útil (a thread lançou ou saiu calada), `erro` diz o motivo. */
-  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<{ result: T | null; erro: string | null }> {
+  /**
+   * Roda uma thread. Sem resposta útil, `erro` diz o motivo: a mensagem do que a thread lançou ou o código com que ela
+   * saiu calada. A janela monta o texto no idioma dela.
+   */
+  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<{ result: T | null; erro: HwErro | null }> {
     return new Promise((resolve) => {
-      const motivo = (e: unknown) => String((e as Error)?.message || e)
+      const motivo = (e: unknown): HwErro => ({ motivo: String((e as Error)?.message || e) })
       let w: Worker
       try {
         w = new Worker(join(d.here, file), { workerData: data })
@@ -133,7 +136,7 @@ export function createController(d: Deps) {
       let result: T | null = null
       w.on('message', (m) => (result = onMessage(m) ?? result))
       w.on('error', (e) => resolve({ result, erro: result ? null : motivo(e) }))
-      w.on('exit', (code) => resolve({ result, erro: result ? null : `a thread terminou sem resposta (código ${code})` }))
+      w.on('exit', (code) => resolve({ result, erro: result ? null : { codigo: code } }))
     })
   }
 
@@ -172,7 +175,7 @@ export function createController(d: Deps) {
   async function lerHw() {
     const { result, erro } = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
     // A thread caiu: a janela recebe o motivo e fica com a última leitura que deu certo (se houver).
-    hw = result || { ...(hw || { pc: null, prereqs: {}, discoLivre: null }), erro: erro || 'sem resposta' }
+    hw = result || { ...(hw || { pc: null, prereqs: {}, discoLivre: null }), erro: erro || {} }
     send('hw', comPlaca(hw))
     return comPlaca(hw)
   }
@@ -187,6 +190,9 @@ export function createController(d: Deps) {
       usage = r
       send('usage', usage)
       pushState()
+    } else {
+      // Sem resultado (a thread caiu depois de mandar progresso): a janela solta o botão e mostra o erro, em vez de "lendo".
+      send('progress', { kind: 'usage', done: 0, total: 0, erro: true })
     }
     return usage
   }

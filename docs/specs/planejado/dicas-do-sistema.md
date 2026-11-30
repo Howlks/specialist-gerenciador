@@ -40,12 +40,12 @@ R19. O cálculo roda na janela, sem pedido de rede e sem enviar nada: o uso fica
 ## Arquivos
 
 - `packages/core/src/dicas.ts` — novo: `calcularDicas`, os limites (100, 1.000, 4, 14 dias, 5 usos, 3 pastas) e a prioridade (R1 a R8)
-- `apps/gerenciador/src/agente/usage.ts:160` — `totals` com `pastas` e `porPasta` (R10); `apps/gerenciador/src/shared/types.ts:209` — `UsageTotals`
+- `apps/gerenciador/src/agente/usage.ts:160` — `totals` com `pastas` e `porPasta` (R10); `apps/gerenciador/src/shared/types.ts:218` — `UsageTotals`
 - `apps/gerenciador/src/agente/scanner.ts:42` — `tokens` e `tokensEstimado` pelo núcleo (R9); `apps/gerenciador/src/shared/types.ts:39` — `Entry`
 - `apps/gerenciador/src/interface/src/state/derived.ts:53` — `usageOf` com `porPasta` e `useDicas` (R4 a R8, R11); `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — veredito de R8
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:123` — faixa (R12); `apps/gerenciador/src/interface/src/features/dicas/DicasScreen.tsx` — novo (R13); `apps/gerenciador/src/interface/src/features/modals/DicaModal.tsx` — novo (R14)
 - `apps/gerenciador/src/interface/src/features/shell/views.ts:13` e `apps/gerenciador/src/interface/src/state/store.ts:25` — a view `dicas`
-- `apps/gerenciador/src/interface/src/state/actions.ts:131` — ações de R14 a R17; `apps/gerenciador/src/agente/rpc.ts:57` — `dicasDispensadas` em `AJUSTES`; `apps/gerenciador/src/agente/store.ts:6` — padrão
+- `apps/gerenciador/src/interface/src/state/actions.ts:136` — ações de R14 a R17; `apps/gerenciador/src/agente/rpc.ts:57` — `dicasDispensadas` em `AJUSTES`; `apps/gerenciador/src/agente/store.ts:6` — padrão
 - `scripts/validar.mjs:134` — `equivale` (R18); `apps/gerenciador/src/interface/src/i18n/pt/screens.ts` e `en/screens.ts` — textos
 
 ## Testes

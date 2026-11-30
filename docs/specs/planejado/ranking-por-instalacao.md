@@ -45,7 +45,7 @@ R23. Nada liga sozinho: `CONTAGEM_URL` e `contagem.leitura` ficam vazios e o rep
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/controller.ts:204` — `onJobDone`: envio depois de `registry.mark` (R5, R6, R9)
+- `apps/gerenciador/src/agente/controller.ts:210` — `onJobDone`: envio depois de `registry.mark` (R5, R6, R9)
 - `apps/gerenciador/src/agente/contagem.ts` (novo) — monta e manda o pedido (R4, R7 a R9)
 - `apps/gerenciador/src/agente/rpc.ts:57` — `AJUSTES` ganha `contar`; `:213` — `settings` pede a chave (R1, R2)
 - `apps/gerenciador/src/agente/store.ts:6` e `apps/gerenciador/src/shared/types.ts:9` — padrão e tipo (R1)

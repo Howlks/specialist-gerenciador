@@ -22,18 +22,18 @@ R11. A oferta de placa na nuvem aparece só se o feed traz `afiliados.nuvem.url`
 R12. A tela mostra a pasta base e o botão para abri-la.
 R13. No Descobrir, "não cabe" também considera o disco: item que precisa de mais espaço que o livre não cabe.
 R14. Item com `req.from` recebe o veredito do item base, na janela e no núcleo.
-R15. "Corrigir a placa de vídeo": a pessoa escolhe a marca (ou "A detectada") e a memória em GB e salva no ajuste `placa`; "Usar a detectada" apaga o ajuste. O agente põe a placa informada por cima da detectada com `applyOverrides` do núcleo, a regra do `--gpu` e do `--vram` do terminal, e o resultado vale no evento `hw`, no veredito da janela e nos planos. Valor que o terminal recusa não é gravado. A placa e a VRAM informadas aparecem como "informado por você".
-R16. Thread que lança ou termina sem resposta não deixa o PC nulo: o agente guarda e manda o motivo em `erro`, com a última leitura que deu certo (ou `pc` nulo, sem ferramentas e sem disco). Chamada que falha ou volta vazia na janela faz o mesmo. A tela mostra "A detecção não respondeu" com o motivo e, havendo `pc`, "Os dados abaixo são da última leitura que deu certo".
+R15. "Corrigir a placa de vídeo": a pessoa escolhe a marca (ou "A detectada") e a memória em GB e salva no ajuste `placa`; "Usar a detectada" apaga o ajuste. O agente põe a placa informada por cima da detectada com `applyOverrides` do núcleo, a regra do `--gpu` e do `--vram` do terminal, e o resultado vale no evento `hw`, no veredito da janela e nos planos. Valor que o terminal recusa não é gravado. A placa e a VRAM informadas aparecem como "informado por você". Sem `pc` lido (R16), a placa informada não tem onde entrar e a tela não mostra "informado por você".
+R16. Thread que lança ou termina sem resposta não deixa o PC nulo: o agente guarda e manda o motivo em `erro` (`motivo`, a mensagem do que a thread lançou, ou `codigo`, o código com que ela saiu calada), com a última leitura que deu certo (ou `pc` nulo, sem ferramentas e sem disco). Chamada que falha ou volta vazia na janela faz o mesmo. A tela mostra "A detecção não respondeu" com o motivo e, havendo `pc`, "Os dados abaixo são da última leitura que deu certo". O texto do motivo é montado na janela, no idioma dela: "a thread terminou sem resposta" com o código, ou "o agente não mandou o resultado" sem motivo nem código.
 
 ## Arquivos
 
 - `apps/gerenciador/src/agente/workers/hw-worker.ts:12` — detecção, ferramentas e disco (`discoLivreGB` em `packages/core/src/node/hardware.ts:91`)
 - `apps/gerenciador/src/agente/rpc.ts:243` — trocar a pasta base detecta de novo
-- `apps/gerenciador/src/agente/controller.ts:159` — `detectHw`; `runWorker` (R16) na linha 124; `comPlaca` (R15) na linha 141
+- `apps/gerenciador/src/agente/controller.ts:162` — `detectHw`; `runWorker` (R16) na linha 127; `comPlaca` (R15) na linha 144
 - `apps/gerenciador/src/agente/rpc.ts:81` — `placaValida`, a conferência do ajuste `placa`
 - `apps/gerenciador/src/interface/src/features/pc/FixGpu.tsx:11` — corrigir a placa
-- `apps/gerenciador/src/interface/src/state/actions.ts:203` — `refreshHw` e `seeFits`; `lerHw` (R16) na linha 64
-- `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:31` — a tela e a contagem (linha 53)
+- `apps/gerenciador/src/interface/src/state/actions.ts:208` — `refreshHw` e `seeFits`; `lerHw` (R16) na linha 64
+- `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:31` — a tela e a contagem (linha 53); "informado por você" (R15) na linha 63; o texto do motivo (R16) na linha 67
 - `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — oferta de nuvem
 - `apps/gerenciador/src/interface/src/features/pc/PrereqCell.tsx:7` — cada ferramenta
 - `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — veredito na janela
@@ -47,7 +47,7 @@ R16. Thread que lança ou termina sem resposta não deixa o PC nulo: o agente gu
 - `packages/core/test/filtros.test.ts:136` — `faltaDisco`, a conta de R13.
 - `packages/core/test/disco-livre.test.ts` — disco da pasta pedida, mesmo sem ela existir (R3).
 - `apps/gerenciador/tests/agente/meu-pc.test.ts` — a detecção recebe a pasta base e roda de novo ao trocá-la (R3); a placa informada vai por cima da detectada e valor inválido não entra (R15); thread que lança ou sai calada dá `erro` com a leitura anterior (R16); pedidos durante a detecção usam a mesma thread (R5).
-- `apps/gerenciador/tests/interface/meu-pc.test.tsx` — a detecção que falhou mostra o motivo, a thread caída e a chamada que falha mostram o motivo sem ficar em "Detectando" (R16), a VRAM aproximada pede para conferir (R6), e corrigir a memória salva, aparece e volta ao detectado (R15).
+- `apps/gerenciador/tests/interface/meu-pc.test.tsx` — a detecção que falhou mostra o motivo, a thread caída e a chamada que falha mostram o motivo sem ficar em "Detectando", em português e em inglês (R16), sem `pc` a placa informada não aparece como "informado por você" (R15), a VRAM aproximada pede para conferir (R6), e corrigir a memória salva, aparece e volta ao detectado (R15).
 - O veredito da janela, a contagem, as ferramentas e a oferta de nuvem não têm teste.
 
 ## Falhas conhecidas

@@ -1,6 +1,6 @@
 // O que a janela faz quando a pessoa clica: chama o agente e atualiza o estado.
 import type { SaApi } from '../../../shared/api'
-import type { Hardware, OpenTarget, RequestOrigin, ScanState, Settings } from '../../../shared/types'
+import type { Hardware, HwErro, OpenTarget, RequestOrigin, ScanState, Settings } from '../../../shared/types'
 import { translator } from '../i18n'
 import { pedirAvisos } from '../lib/avisos'
 import { busyKeys, idleEntries, statusOf } from './derived'
@@ -62,11 +62,11 @@ export function createActions(store: Store, api: SaApi) {
 
   /** Pede o PC ao agente. Sem resposta, a tela mostra o motivo com a leitura de antes (se havia), em vez de ficar em "lendo". */
   async function lerHw(refresh: boolean, antes: Hardware | null) {
-    const semResposta = (erro: string): Hardware => ({ ...(antes || { pc: null, prereqs: {}, discoLivre: null }), erro })
+    const semResposta = (erro: HwErro): Hardware => ({ ...(antes || { pc: null, prereqs: {}, discoLivre: null }), erro })
     try {
-      set({ hw: (await api.hw(refresh)) || semResposta(tr()('pc.noAnswer')) })
+      set({ hw: (await api.hw(refresh)) || semResposta({}) })
     } catch (e) {
-      set({ hw: semResposta(String((e as Error)?.message || e)) })
+      set({ hw: semResposta({ motivo: String((e as Error)?.message || e) }) })
     }
   }
 
@@ -86,7 +86,12 @@ export function createActions(store: Store, api: SaApi) {
     open,
     nav(view: View) {
       set({ view, drawer: null })
-      if (view === 'usage' && !get().usage) api.usage(false).then((usage) => set({ usage, usageErro: !usage }), () => set({ usageErro: true }))
+      // A chamada acabou: o progresso que a thread mandou no caminho não pode deixar o botão preso em "Lendo".
+      if (view === 'usage' && !get().usage)
+        api.usage(false).then(
+          (usage) => set((s) => ({ usage: usage || s.usage, usageErro: !usage, progress: { ...s.progress, usage: null } })),
+          () => set((s) => ({ usageErro: true, progress: { ...s.progress, usage: null } })),
+        )
       if (view === 'pc' && !get().hw) void lerHw(false, null)
     },
     openEntry(key: string) {

@@ -29,7 +29,8 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
   const offs = [
     api.on('state', actions.applyScan),
     api.on('job', onJob),
-    api.on('progress', (p) => set((s) => ({ progress: { ...s.progress, [p.kind]: p } }))),
+    // Leitura do uso que acabou sem resultado: solta o botão e troca o "lendo" pelo erro.
+    api.on('progress', (p) => set((s) => (p.kind === 'usage' && p.erro ? { usageErro: true, progress: { ...s.progress, usage: null } } : { progress: { ...s.progress, [p.kind]: p } }))),
     api.on('hw', (hw) => set({ hw })),
     api.on('usage', (usage) => set((s) => ({ usage, progress: { ...s.progress, usage: null } }))),
     api.on('catalog', (catalog) => set({ catalog, byId: indexById(catalog) })),

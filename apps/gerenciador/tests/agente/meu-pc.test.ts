@@ -81,15 +81,17 @@ describe('Meu PC no agente', () => {
   test('thread que lança ou sai calada: o PC vem com o motivo e a leitura anterior, nunca nulo', async () => {
     const { c, trocarHw, eventos } = montar("throw new Error('placa travou')")
     const semNada = await c.detectHw()
-    expect(semNada).toMatchObject({ pc: null, prereqs: {}, erro: 'placa travou' })
-    expect(eventos.at(-1)).toMatchObject({ ev: 'hw', data: { erro: 'placa travou' } })
+    expect(semNada).toMatchObject({ pc: null, prereqs: {}, erro: { motivo: 'placa travou' } })
+    expect(eventos.at(-1)).toMatchObject({ ev: 'hw', data: { erro: { motivo: 'placa travou' } } })
     trocarHw(ECO_DA_BASE)
     const ok = await c.detectHw(true)
     expect(ok?.erro).toBeUndefined()
     expect(ok?.pc?.brand).toBe('nvidia')
     trocarHw('process.exit(3)')
     const caiu = await c.detectHw(true)
-    expect(caiu).toMatchObject({ pc: { brand: 'nvidia', vram: 4 }, erro: expect.stringContaining('3') })
+    // Só o código: o texto é montado na janela, no idioma dela.
+    expect(caiu).toMatchObject({ pc: { brand: 'nvidia', vram: 4 }, erro: { codigo: 3 } })
+    expect(caiu?.erro?.motivo).toBeUndefined()
   })
 
   test('pedidos durante uma detecção esperam a mesma thread; trocar a pasta base no meio detecta de novo depois', async () => {
@@ -118,5 +120,16 @@ describe('Meu PC no agente', () => {
   test('thread do uso que lança: refreshUsage devolve null sem travar', async () => {
     const { c } = montar(ECO_DA_BASE, "throw new Error('histórico quebrado')")
     expect(await c.refreshUsage()).toBeNull()
+  })
+
+  test('thread do uso que cai depois de mandar progresso: a janela recebe o fim da leitura com erro', async () => {
+    const { c, eventos } = montar(ECO_DA_BASE, "post({ type: 'progress', done: 1, total: 5 })\nthrow new Error('linha gigante')")
+    expect(await c.refreshUsage()).toBeNull()
+    const progresso = eventos.filter((e) => e.ev === 'progress').map((e) => e.data)
+    expect(progresso).toEqual([
+      { kind: 'usage', done: 1, total: 5 },
+      { kind: 'usage', done: 0, total: 0, erro: true },
+    ])
+    expect(eventos.some((e) => e.ev === 'usage')).toBe(false)
   })
 })

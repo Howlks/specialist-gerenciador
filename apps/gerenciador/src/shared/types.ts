@@ -205,7 +205,16 @@ export interface Hardware {
   /** GB livres no disco da pasta base (null = não deu para ler). */
   discoLivre?: number | null
   /** A última detecção não respondeu: o motivo. O resto é da última leitura que deu certo (ou vazio). */
-  erro?: string
+  erro?: HwErro
+}
+
+/**
+ * Por que a detecção não respondeu: `motivo` é a mensagem do que a thread ou a chamada lançou; `codigo`, o código com
+ * que a thread saiu calada. Sem os dois, o agente não mandou o resultado. A janela monta o texto no idioma dela.
+ */
+export interface HwErro {
+  motivo?: string
+  codigo?: number
 }
 
 export interface UsageTotals {
@@ -276,6 +285,8 @@ export interface Progress {
   done: number
   total: number
   label?: string
+  /** A leitura do uso acabou sem resultado: a janela solta o botão e mostra o erro. */
+  erro?: boolean
 }
 
 /**

@@ -71,6 +71,7 @@ export const screens = {
   'pc.failed': (m) => `Detection did not answer: ${m}.`,
   'pc.lastRead': 'The data below is from the last reading that worked.',
   'pc.noAnswer': 'the agent did not send the result',
+  'pc.exited': (c) => `the thread ended without an answer (code ${c})`,
   'pc.check': 'Check the graphics card and its memory. If they are wrong, fix them below.',
   'pc.informed': 'entered by you',
   'pc.fix': 'Fix the graphics card',

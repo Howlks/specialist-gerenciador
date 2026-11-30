@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
-import type { Hardware } from '../../src/shared/types'
+import type { Hardware, Progress, Settings, UsageByDays } from '../../src/shared/types'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { AppProvider } from '../../src/interface/src/state/context'
@@ -12,18 +12,49 @@ import { createStore, initialState } from '../../src/interface/src/state/store'
 const ERRO: Hardware = { pc: { os: 'win', brand: '', vram: null, ram: null, name: '', source: 'erro', note: 'o PowerShell não respondeu' }, prereqs: {}, discoLivre: null }
 
 /** Abre o Meu PC com a API de demonstração, trocando as chamadas de `over` e o dado do PC que veio no boot. */
-async function abrirMeuPc(over: Partial<SaApi> = {}, hw?: Hardware | null) {
+async function abrirMeuPc(over: Partial<SaApi> = {}, hw?: Hardware | null, lang: 'pt' | 'en' = 'pt', settings: Partial<Settings> = {}) {
   const api = { ...createDemoApi(), ...over } as SaApi
   const boot = await api.boot()
-  const store = createStore({ ...initialState(boot), lang: 'pt', ...(hw !== undefined ? { hw } : {}) })
+  const inicial = initialState(boot)
+  const store = createStore({ ...inicial, settings: { ...inicial.settings, ...settings }, lang, ...(hw !== undefined ? { hw } : {}) })
   render(
     <AppProvider store={store} api={api}>
       <App />
     </AppProvider>,
   )
-  fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: /Meu PC/ }))
-  await screen.findByRole('heading', { level: 1, name: 'Meu PC' })
+  const nome = lang === 'pt' ? 'Meu PC' : 'My PC'
+  fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: new RegExp(nome) }))
+  await screen.findByRole('heading', { level: 1, name: nome })
   return { store, api }
+}
+
+/** API de demonstração em que `usage` manda progresso pela metade (como a thread antes de cair) e devolve `fim`. */
+function usoQueCai(fim: () => Promise<UsageByDays | null>) {
+  const demo = createDemoApi()
+  const ouvintes: ((p: Progress) => void)[] = []
+  const api = {
+    ...demo,
+    on: (ev, fn) => {
+      if (ev === 'progress') ouvintes.push(fn as (p: Progress) => void)
+      return demo.on(ev, fn)
+    },
+    usage: async () => {
+      ouvintes.forEach((f) => f({ kind: 'usage', done: 1, total: 5 }))
+      return fim()
+    },
+  } as SaApi
+  return { api, avisar: (p: Progress) => ouvintes.forEach((f) => f(p)) }
+}
+
+async function abrirUso(api: SaApi) {
+  const boot = await api.boot()
+  const store = createStore({ ...initialState(boot), usage: null, lang: 'pt' })
+  render(
+    <AppProvider store={store} api={api}>
+      <App />
+    </AppProvider>,
+  )
+  return store
 }
 
 afterEach(() => cleanup())
@@ -48,9 +79,43 @@ describe('Meu PC', () => {
   })
 
   test('sem leitura nenhuma e a thread caída: o motivo no lugar do "Detectando"', async () => {
-    await abrirMeuPc({ hw: async () => ({ pc: null, prereqs: {}, discoLivre: null, erro: 'a thread terminou sem resposta (código 1)' }) }, null)
+    await abrirMeuPc({ hw: async () => ({ pc: null, prereqs: {}, discoLivre: null, erro: { codigo: 1 } }) }, null)
     expect(await screen.findByText('A detecção não respondeu: a thread terminou sem resposta (código 1).')).toBeTruthy()
     expect(screen.queryByText('Detectando o seu computador')).toBeNull()
+  })
+
+  test('a thread caída e o agente sem resultado aparecem no idioma da janela', async () => {
+    await abrirMeuPc({ hw: async () => ({ pc: null, prereqs: {}, discoLivre: null, erro: { codigo: 1 } }) }, null, 'en')
+    expect(await screen.findByText('Detection did not answer: the thread ended without an answer (code 1).')).toBeTruthy()
+    cleanup()
+    await abrirMeuPc({ hw: async () => null }, null, 'en')
+    expect(await screen.findByText('Detection did not answer: the agent did not send the result.')).toBeTruthy()
+  })
+
+  test('sem PC lido, a placa informada não aparece como "informado por você"', async () => {
+    const semPc: Hardware = { pc: null, prereqs: {}, discoLivre: null, erro: { codigo: 1 } }
+    await abrirMeuPc({ hw: async () => semPc }, semPc, 'pt', { placa: { gpu: 'nvidia', vram: 12 } })
+    expect(await screen.findByText('Não identificada')).toBeTruthy()
+    expect(screen.queryByText('informado por você')).toBeNull()
+  })
+
+  test('Uso: a thread que cai depois de mandar progresso não prende o botão em "Lendo"', async () => {
+    const { api } = usoQueCai(async () => null)
+    await abrirUso(api)
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: /^Uso/ }))
+    expect(await screen.findByText('Não deu para ler o histórico do Claude Code')).toBeTruthy()
+    const botao = await screen.findByRole('button', { name: 'Ler de novo' })
+    expect((botao as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  test('Uso: a leitura do início que cai com a janela aberta troca o "lendo" pelo erro e solta o botão', async () => {
+    const { api, avisar } = usoQueCai(() => new Promise(() => undefined))
+    await abrirUso(api)
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: /^Uso/ }))
+    await screen.findByText('Lendo 1 de 5')
+    avisar({ kind: 'usage', done: 0, total: 0, erro: true })
+    expect(await screen.findByText('Não deu para ler o histórico do Claude Code')).toBeTruthy()
+    expect(((await screen.findByRole('button', { name: 'Ler de novo' })) as HTMLButtonElement).disabled).toBe(false)
   })
 
   test('Uso sem resposta do agente sai do "lendo" e mostra o erro', async () => {

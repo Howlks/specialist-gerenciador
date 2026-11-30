@@ -70,6 +70,7 @@ export const screens = {
   'pc.failed': (m) => `A detecção não respondeu: ${m}.`,
   'pc.lastRead': 'Os dados abaixo são da última leitura que deu certo.',
   'pc.noAnswer': 'o agente não mandou o resultado',
+  'pc.exited': (c) => `a thread terminou sem resposta (código ${c})`,
   'pc.check': 'Confira a placa e a memória dela. Se estiverem erradas, corrija abaixo.',
   'pc.informed': 'informado por você',
   'pc.fix': 'Corrigir a placa de vídeo',

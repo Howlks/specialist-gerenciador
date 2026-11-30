@@ -28,7 +28,7 @@ R13. Os links do afiliado, do apoio e dos cursos abrem no navegador do sistema s
 - `apps/gerenciador/src/agente/catalog.ts:41` — catálogo do site
 - `apps/gerenciador/src/agente/catalog.ts:58` — tradução do item
 - `apps/gerenciador/src/agente/catalog.ts:141` — feed do cache, do pacote e do site
-- `apps/gerenciador/src/agente/controller.ts:215` — rodada de busca e leitura diária
+- `apps/gerenciador/src/agente/controller.ts:221` — rodada de busca e leitura diária
 - `apps/gerenciador/src/agente/inicio.ts:169` — busca ao ligar
 - `apps/gerenciador/src/agente/sistema.ts:74` — endereços que podem abrir
 - `apps/gerenciador/src/interface/src/features/shell/SideFoot.tsx:9` — apoio, cursos e site
