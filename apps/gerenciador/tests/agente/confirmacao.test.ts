@@ -60,7 +60,7 @@ function controlador() {
       toggleSteps: () => [{ k: 'header', key: plugin.key }],
       removeSteps: () => [{ k: 'header', key: plugin.key }],
     },
-    versoes: { antesDeAtualizar: async () => '', anterior: () => null },
+    versoes: { antesDeAtualizar: async () => '', anterior: () => null, naoGravado: () => null },
     jobs: { add: (j: { kind: string; targets: string[] }) => (fila.push(j), { id: String(fila.length), ...j }), answer: () => true },
   }
   return { c, fila, pendentes, efeitos }

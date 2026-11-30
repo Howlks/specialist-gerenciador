@@ -9,7 +9,10 @@ import { garantirToken, gravarEstado, lerEstado, limparProcesso } from '../../sr
 import { writeJson } from '../../src/agente/files'
 import { criarLog } from '../../src/agente/log'
 import { sha256 } from '../../src/agente/pacote'
+import { criarRpc } from '../../src/agente/rpc'
 import { criarJanelas } from '../../src/agente/servidor'
+import { arquivoVersoes, criarVersoes } from '../../src/agente/versoes'
+import type { Entry } from '../../src/shared/types'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
 const velho = (arquivo: string, segundos: number) => {
@@ -163,5 +166,84 @@ describe('arquivos do agente gravados por temporário e troca de nome', () => {
     expect(antes()).toBe(trocado)
     expect(readFileSync(atual, 'utf8')).toBe('{"versao":"3.2.0"}\n')
     expect(readdirSync(dir).filter((n) => n.includes('tmp'))).toEqual([])
+  })
+})
+describe('versoes-anteriores.json que não dá para gravar', () => {
+  const can = { toggle: true, update: true, remove: true, open: true }
+  const skill: Entry = { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: 'Roblox', enabled: true, commit: '9f2c1ab3d4e5f60718293a4b5c6d7e8f90a1b2c3', path: '/casa/.claude/skills/roblox-game', can }
+  /** No lugar do arquivo há uma pasta com conteúdo: a troca de nome falha em qualquer sistema. */
+  const comPedra = () => {
+    const ctx = { data: tmp() }
+    const pedra = arquivoVersoes(ctx)
+    mkdirSync(pedra)
+    writeFileSync(join(pedra, 'dentro.txt'), 'x')
+    return { ctx, pedra, tirar: () => rmSync(pedra, { recursive: true }) }
+  }
+
+  test('a versão guardada segue valendo, a falha fica à mostra e a gravação seguinte leva tudo', async () => {
+    const { ctx, pedra, tirar } = comPedra()
+    const v = criarVersoes({ ctx })
+    expect(v.naoGravado()).toBeNull()
+    await v.antesDeAtualizar([skill], {})
+    expect(v.anterior(skill.key)?.commit).toBe(skill.commit)
+    expect(v.naoGravado()).toMatchObject({ arquivo: pedra })
+    expect(v.naoGravado()!.erro).not.toBe('')
+    tirar()
+    await v.antesDeAtualizar([{ ...skill, commit: '1'.repeat(40) }], {})
+    expect(v.naoGravado()).toBeNull()
+    expect(JSON.parse(readFileSync(pedra, 'utf8')).anteriores[skill.key].map((x: { commit: string }) => x.commit)).toEqual(['1'.repeat(40), skill.commit])
+  })
+
+  test('ignorar uma versão sem conseguir gravar dá erro e não fica valendo', () => {
+    const { ctx } = comPedra()
+    const v = criarVersoes({ ctx })
+    expect(() => v.ignorar(skill.key, '2.0.0')).toThrow(/versoes-anteriores\.json/)
+    expect(v.ignoradas()).toEqual({})
+  })
+
+  test('a tarefa de atualizar começa com o aviso, no log, de que o Voltar versão vale só até reiniciar', async () => {
+    const { ctx, pedra } = comPedra()
+    const jobs: { steps: { k: string; label?: string; lenient?: boolean; run?: (log: (t: string) => void) => unknown }[] }[] = []
+    const montar = (lang: string) => {
+      const c = {
+        index: { byId: {} },
+        versoes: criarVersoes({ ctx }),
+        entryByKey: (k: string) => (k === skill.key ? skill : null),
+        ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
+        jobs: { add: (j: (typeof jobs)[number]) => (jobs.push(j), { id: '1', ...j }) },
+        pendingRequest: null,
+      }
+      const rpc = criarRpc({ c, ctx: {}, settings: { get: () => ({ lang }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => lang } as never)
+      return rpc.chamar('update', [[skill.key]], { idiomas: [], confirmado: true })
+    }
+    await montar('pt')
+    const aviso = jobs[0]!.steps[0]!
+    expect(aviso).toMatchObject({ k: 'fn', lenient: true })
+    expect(jobs[0]!.steps.slice(1).map((s) => s.k)).toEqual(['header', 'exec'])
+    const linhas: string[] = []
+    await aviso.run!((t) => linhas.push(t))
+    expect(linhas.join('')).toContain(pedra)
+    expect(linhas.join('')).toContain('até o agente reiniciar')
+    // Em inglês, o aviso sai em inglês.
+    await montar('en')
+    const emIngles: string[] = []
+    await jobs[1]!.steps[0]!.run!((t) => emIngles.push(t))
+    expect(emIngles.join('')).toContain('until the agent restarts')
+  })
+
+  test('gravando bem, a tarefa de atualizar não tem aviso', async () => {
+    const ctx = { data: tmp() }
+    const jobs: { steps: { k: string }[] }[] = []
+    const c = {
+      index: { byId: {} },
+      versoes: criarVersoes({ ctx }),
+      entryByKey: (k: string) => (k === skill.key ? skill : null),
+      ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
+      jobs: { add: (j: (typeof jobs)[number]) => (jobs.push(j), { id: '1', ...j }) },
+      pendingRequest: null,
+    }
+    const rpc = criarRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+    await rpc.chamar('update', [[skill.key]], { idiomas: [], confirmado: true })
+    expect(jobs[0]!.steps.map((s) => s.k)).toEqual(['header', 'exec'])
   })
 })
