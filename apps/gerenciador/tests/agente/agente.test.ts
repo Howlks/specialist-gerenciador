@@ -1,4 +1,5 @@
 // O agente local: servidor só em 127.0.0.1 com Host, Origin e código secreto, pacote, atualização e o que pede ao sistema.
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -14,7 +15,7 @@ import { criarLog } from '../../src/agente/log'
 import { caminhoSeguro, extrairTgz, sha256, urlDoPacote } from '../../src/agente/pacote'
 import { ajustesValidos, alvoValido } from '../../src/agente/rpc'
 import { COOKIE, CSP, FAIXA_DE_PORTAS, criarServidor, destinoSeguro, lerCookie, mesmoCodigo, nomeDoCookie, valorDoCookie } from '../../src/agente/servidor'
-import { criarSistema, navegadoresApp, padraoWindows, psTexto, urlPermitida } from '../../src/agente/sistema'
+import { criarSistema, navegadoresApp, padraoWindows, psCodificado, psTexto, urlPermitida } from '../../src/agente/sistema'
 import type { AppUpdateState } from '../../src/shared/types'
 
 const tmp = (p = 'sa-agente-') => mkdtempSync(join(tmpdir(), p))
@@ -580,9 +581,25 @@ describe('o que o agente pede ao sistema', () => {
     ])
   })
 
+  /** As aspas simples curvas que o PowerShell também aceita para abrir e fechar texto. */
+  const ASPAS_CURVAS = [0x2018, 0x2019, 0x201a, 0x201b].map((codigo) => String.fromCharCode(codigo))
+
   test('texto seguro para o PowerShell', () => {
     expect(psTexto("C:\\Users\\D'Ávila")).toBe("'C:\\Users\\D''Ávila'")
+    // Cada aspa simples que fecharia o texto vai dobrada por ela mesma, a reta e as quatro curvas.
+    for (const aspa of ASPAS_CURVAS) expect(psTexto(`C:\\Users\\D${aspa}Angelo`)).toBe(`'C:\\Users\\D${aspa}${aspa}Angelo'`)
+    expect(psTexto(`'${ASPAS_CURVAS.join('')}`)).toBe(`'''${ASPAS_CURVAS.map((a) => a + a).join('')}'`)
   })
+
+  test.skipIf(process.platform !== 'win32')('texto com qualquer das cinco aspas simples volta igual do PowerShell de verdade', () => {
+    const aspas = ["'", ...ASPAS_CURVAS]
+    const textos = [...aspas.map((a) => `C:\\Users\\D${a}Angelo\\.specialist-agent\\bin`), `${aspas.join('')}${aspas.join('')}`, `${ASPAS_CURVAS[1]}começo e fim${ASPAS_CURVAS[0]}`]
+    const script = ["$ProgressPreference = 'SilentlyContinue'", '[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false', ...textos.map((t) => `[Console]::Out.WriteLine(${psTexto(t)})`)].join('\n')
+    const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', psCodificado(script)], { encoding: 'utf8', windowsHide: true, timeout: 60000 })
+    expect(r.stdout.split(/\r?\n/).filter(Boolean)).toEqual(textos)
+    expect(r.stderr).toBe('')
+    expect(r.status).toBe(0)
+  }, 90000)
 })
 
 describe('o que a janela pode mudar', () => {

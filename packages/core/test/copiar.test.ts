@@ -1,0 +1,72 @@
+// A cópia de pasta do núcleo, que não usa o fs.cpSync do Node.
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { copiarPasta } from '../src/node/controlador/copiar.ts'
+
+const tmp = () => mkdtempSync(join(tmpdir(), 'sa-copiar-'))
+
+describe('copiarPasta', () => {
+  // No Windows, com o Node 22.18 ou 24.3, o fs.cpSync derruba o processo neste caminho: com ele, este teste nem termina.
+  it('copia a pasta inteira num caminho com acento e espaço', () => {
+    const base = join(tmp(), 'João Sá')
+    const de = join(base, 'origem')
+    mkdirSync(join(de, 'sub', 'fundo'), { recursive: true })
+    writeFileSync(join(de, 'a.txt'), 'um')
+    writeFileSync(join(de, 'sub', 'b.txt'), 'dois')
+    writeFileSync(join(de, 'sub', 'fundo', 'ç.txt'), 'três')
+    const para = join(base, 'destino com espaço')
+    copiarPasta(de, para)
+    expect(readFileSync(join(para, 'a.txt'), 'utf8')).toBe('um')
+    expect(readFileSync(join(para, 'sub', 'b.txt'), 'utf8')).toBe('dois')
+    expect(readFileSync(join(para, 'sub', 'fundo', 'ç.txt'), 'utf8')).toBe('três')
+    // A origem fica como estava.
+    expect(readFileSync(join(de, 'sub', 'fundo', 'ç.txt'), 'utf8')).toBe('três')
+  })
+
+  it('copia um arquivo só, criando a pasta do destino', () => {
+    const base = tmp()
+    writeFileSync(join(base, 'LICENSE'), 'MIT')
+    copiarPasta(join(base, 'LICENSE'), join(base, 'nova', 'pasta', 'LICENSE'))
+    expect(readFileSync(join(base, 'nova', 'pasta', 'LICENSE'), 'utf8')).toBe('MIT')
+  })
+
+  it('pasta de destino que já existe recebe o conteúdo por cima e guarda o que só ela tinha', () => {
+    const base = tmp()
+    mkdirSync(join(base, 'de'))
+    mkdirSync(join(base, 'para'))
+    writeFileSync(join(base, 'de', 'a.txt'), 'novo')
+    writeFileSync(join(base, 'para', 'a.txt'), 'velho')
+    writeFileSync(join(base, 'para', 'so-aqui.txt'), 'fica')
+    copiarPasta(join(base, 'de'), join(base, 'para'))
+    expect(readFileSync(join(base, 'para', 'a.txt'), 'utf8')).toBe('novo')
+    expect(readFileSync(join(base, 'para', 'so-aqui.txt'), 'utf8')).toBe('fica')
+  })
+
+  it('atalho para pasta vai como atalho, sem copiar o que está do outro lado', () => {
+    const base = tmp()
+    const alvo = join(base, 'alvo')
+    mkdirSync(alvo)
+    writeFileSync(join(alvo, 'dentro.txt'), 'x')
+    const de = join(base, 'de')
+    mkdirSync(de)
+    try {
+      // Junção no Windows (não pede administrador); link simbólico nos outros sistemas.
+      symlinkSync(alvo, join(de, 'atalho'), process.platform === 'win32' ? 'junction' : undefined)
+    } catch {
+      return // sistema de arquivos sem atalho
+    }
+    copiarPasta(de, join(base, 'para'))
+    const copia = join(base, 'para', 'atalho')
+    expect(lstatSync(copia).isSymbolicLink()).toBe(true)
+    expect(readlinkSync(copia).replace(/[\\/]+$/, '')).toBe(readlinkSync(join(de, 'atalho')).replace(/[\\/]+$/, ''))
+    expect(existsSync(join(copia, 'dentro.txt'))).toBe(true)
+  })
+
+  it('origem que não existe dá erro e não cria o destino', () => {
+    const base = tmp()
+    expect(() => copiarPasta(join(base, 'nao-existe'), join(base, 'para'))).toThrow(/ENOENT/)
+    expect(existsSync(join(base, 'para'))).toBe(false)
+  })
+})

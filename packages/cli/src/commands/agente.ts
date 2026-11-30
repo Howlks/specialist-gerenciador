@@ -7,7 +7,7 @@ import { iniciarAgente } from '@specialist-agent/gerenciador/agente'
 import { FAIXA_DE_PORTAS, PORTA_PADRAO } from '@specialist-agent/gerenciador/agente/servidor'
 import { type Flags, UsageError } from '../args.ts'
 import { CARREGADOR, caminhos } from '../agente/caminhos.ts'
-import { PREFIXO_AVISO, configurar, marcarVersao, recusaRemoverTudo, remover, versaoDaPasta } from '../agente/instalacao.ts'
+import { ErroRemocaoParcial, PREFIXO_AVISO, configurar, marcarVersao, recusaRemoverTudo, remover, versaoDaPasta } from '../agente/instalacao.ts'
 import { agenteDoEstado, agenteSemEstado, desligar, esperarAgente, ligarEmSegundoPlano } from '../agente/processo.ts'
 import { DIST, versaoPacote } from '../context.ts'
 import { BRAND, CLI, c, fail, say, tilde } from '../ui.ts'
@@ -130,6 +130,12 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
   try {
     feito = remover({ os, c: cam, tudo: !!flags.tudo })
   } catch (e) {
+    if (e instanceof ErroRemocaoParcial) {
+      // Parte já saiu (atalhos, conector): dizer "não removi nada" seria mentira.
+      fail(`  A remoção parou no meio${desligou ? ' (o agente foi desligado)' : ''}: ${e.message}`)
+      e.feito.forEach((f) => say(f.startsWith(PREFIXO_AVISO) ? c.yellow('    ! ' + f.slice(PREFIXO_AVISO.length)) : c.dim('    · já saiu: ' + f)))
+      return 1
+    }
     fail(`  ${desligou ? 'O agente foi desligado, mas não removi nada' : 'Não removi nada'}: ${e instanceof Error ? e.message : String(e)}`)
     return 1
   }

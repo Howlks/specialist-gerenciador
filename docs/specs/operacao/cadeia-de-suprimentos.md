@@ -35,8 +35,8 @@ R18. `npm ci` roda scripts de instalação das dependências.
 R20. O catálogo baixado com `--atualizar` e o `npx -y specialist-agent` do conector não fixam versão nem hash. `SPECIALIST_CATALOG_URL` troca o endereço do catálogo por qualquer `https` (`packages/core/src/catalog.ts:139-141`, `packages/cli/src/context.ts:59`).
 
 **Outros caminhos**
-R21. Os instaladores aceitam `SA_PACOTE`, um `.tgz` local instalado sem conferir sha256 nem endereço (`apps/web/public/instalar.sh:81-82`, `apps/web/public/instalar.ps1:66-67`), e `SA_SITE`, que troca o site de onde vem o `/app.json` (`instalar.sh:14`, `instalar.ps1:18`).
-R22. O instalador usa sem conferência o Node do sistema se for 20 ou mais novo e não estiver em pasta de gerenciador de versões (`instalar.sh:52-62`, `instalar.ps1:35-41`), ou o que já está em `~/.specialist-agent/node`. `SA_NODE_PROPRIO` força o Node próprio.
+R21. Os instaladores aceitam `SA_PACOTE`, um `.tgz` local instalado sem conferir sha256 nem endereço (`apps/web/public/instalar.sh:81-82`, `apps/web/public/instalar.ps1:80-81`), e `SA_SITE`, que troca o site de onde vem o `/app.json` (`instalar.sh:14`, `instalar.ps1:18`).
+R22. O instalador usa sem conferência o Node do sistema se for 20 ou mais novo e não estiver em pasta de gerenciador de versões (`instalar.sh:52-62`, `instalar.ps1:37-55`), ou o que já está em `~/.specialist-agent/node`. `SA_NODE_PROPRIO` força o Node próprio.
 R23. "Run workflow" com o campo `npm` publica no npm o `.tgz` de uma tag já lançada (formato `vX.Y.Z`), só com `SA_NPM=ligado` e se a versão ainda não estiver no npm (`.github/workflows/lancar-versao.yml:27-30`, `:142`).
 
 ## Arquivos
@@ -45,7 +45,7 @@ R23. "Run workflow" com o campo `npm` publica no npm o `.tgz` de uma tag já lan
 - `.github/workflows/codigo.yml` — CodeQL e Scorecard
 - `.github/dependabot.yml` — atualizações com espera de 7 dias
 - `packages/cli/package.json` — `publishConfig`
-- `apps/web/public/instalar.sh:90`, `apps/web/public/instalar.ps1:73` — instaladores e a regra do endereço
+- `apps/web/public/instalar.sh:90`, `apps/web/public/instalar.ps1:87` — instaladores e a regra do endereço
 - `apps/gerenciador/src/agente/pacote.ts:12` — regra do endereço (`urlDoPacote`); `apps/gerenciador/src/agente/atualizacao.ts:110` — conferência do sha256
 - `scripts/feed-app.mjs:12`, `apps/web/src/lib/config.ts:37-42` — regra do endereço no feed e no site
 - `packages/cli/src/agente/caminhos.ts:49` — carregador com volta de versão
@@ -62,4 +62,4 @@ R23. "Run workflow" com o campo `npm` publica no npm o `.tgz` de uma tag já lan
 - A publicação confiável do npm ainda aponta para o dono antigo: a próxima publicação é recusada até trocar (`docs/PUBLICAR.md:44`).
 - Com o repositório privado, o download da Release sem login falha: instalador e atualização param.
 - O endereço gravado no feed ainda é o do dono antigo (`scripts/ligar-agente.mjs:17`, `data/config.json:54`). O download depende do redirecionamento do GitHub; se alguém recriar `HerbertJulio/specialist-agent`, os agentes param de se atualizar (`docs/PUBLICAR.md:51`). O sha256 do feed ainda barra arquivo trocado.
-- Os comentários dos instaladores dizem "duas origens diferentes" (`apps/web/public/instalar.sh:80`, `apps/web/public/instalar.ps1:65`), mas feed e arquivo vêm do mesmo repositório (R5, R15).
+- Os comentários dos instaladores dizem "duas origens diferentes" (`apps/web/public/instalar.sh:80`, `apps/web/public/instalar.ps1:79`), mas feed e arquivo vêm do mesmo repositório (R5, R15).
