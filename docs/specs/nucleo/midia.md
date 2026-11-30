@@ -34,7 +34,7 @@ R16. `credito.autor` é obrigatório, até 120 letras. `credito.licenca` é uma 
 - `apps/web/src/lib/csp.ts:6` — `frame-src` do site
 - `apps/web/src/features/midia/CartaoVideo.tsx:13` — cartão e lista de vídeos no site
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — prévia e cartão no gerenciador
-- `apps/gerenciador/src/agente/servidor.ts:37` — `ORIGEM_SITE` e a política de conteúdo
+- `apps/gerenciador/src/agente/servidor.ts:43` — `ORIGEM_SITE` e a política de conteúdo
 
 ## Testes
 
