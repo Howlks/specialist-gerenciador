@@ -38,7 +38,7 @@ R21. Fechar o plano que veio do site ou de um link descarta o pedido pendente. P
 - `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — regras de uso avançado; `packages/core/src/catalog.ts:294` — a conta do plano, uma só para a janela e o agente
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36` — marca e aviso no cartão do pack
 - `apps/gerenciador/src/interface/src/state/actions.ts:37` — abrir o plano; `:88` — fechar; `:149` — confirmar
-- `apps/gerenciador/src/agente/rpc.ts:141` — `plan`; `:145` — `install`, com a marca "li os avisos"
+- `apps/gerenciador/src/agente/rpc.ts:129` — `plan`; `:133` — `install`, com a marca "li os avisos"
 - `apps/gerenciador/src/agente/ops.ts:55` — plano no agente
 
 ## Testes
@@ -55,7 +55,7 @@ R21. Fechar o plano que veio do site ou de um link descarta o pedido pendente. P
 - Item de uso avançado só pelo pack não leva o aviso de rede no plano, mas leva na gaveta. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:37`
 - A marca do pack e o aviso do cartão contam só itens de marca própria; a marca do item conta também o pack. As duas regras divergem. `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/gerenciador/src/interface/src/lib/catalog.ts:26`
 - O texto do aviso de projeto novo diz "500 estrelas" fixo, mesmo com outro `limiteEstrelas`. `apps/gerenciador/src/interface/src/i18n/pt/screens.ts:122`, `apps/gerenciador/src/interface/src/i18n/en/screens.ts:123`
-- suspeita: o agente remonta o plano no `install`; se o PC ou o catálogo mudou desde que o plano foi mostrado, o que roda pode diferir do que a pessoa viu. `apps/gerenciador/src/agente/rpc.ts:147`
+- suspeita: o agente remonta o plano no `install`; se o PC ou o catálogo mudou desde que o plano foi mostrado, o que roda pode diferir do que a pessoa viu. `apps/gerenciador/src/agente/rpc.ts:135`
 - suspeita: plano que falha deixa o pedido do site ou do link em `pendingRequest` no agente. `apps/gerenciador/src/interface/src/state/actions.ts:48`
 - O modal "carregando" não tem como cancelar se o agente demorar. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:102`
 - O selo de segurança não entra no plano: item com `risco` não gera aviso nem bloqueio aqui.

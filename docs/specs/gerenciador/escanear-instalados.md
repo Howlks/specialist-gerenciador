@@ -22,7 +22,7 @@ R11. Permissões por coisa (`can`): plugin liga, atualiza e remove (o `builtin` 
 R12. Skill solta traz uma estimativa de tokens: tamanho da descrição dividido por 4, mais 20.
 R13. O plugin traz o inventário: skills, comandos, agentes e conectores de dentro dele. O commit (`gitCommitSha`) vem de `installed_plugins.json`, casado pelo escopo. O remoto vem de `known_marketplaces.json`.
 R14. Conector com `@latest` no comando ou com URL é "sempre atual". Com `@latest`, `version` é `'latest'`. `transport` é o `type` da configuração, ou `http` com URL, ou `stdio`.
-R15. Escaneia ao ligar, a pedido (`scan`), depois de cada tarefa, depois de `mark` e quando chega catálogo novo. Cada leitura manda o evento `state`. Trocar a pasta base nos ajustes não reescaneia.
+R15. Escaneia ao ligar, a pedido (`scan`), depois de cada tarefa, depois de `mark` e quando chega catálogo novo. Cada leitura manda o evento `state`. Trocar a pasta base nos ajustes também reescaneia, na hora.
 R16. `mark` grava ou tira o item do `registry.json` (`via: mark`) e recusa id fora do catálogo. Instalação com resultado `ok` grava com `via: app`. Remover qualquer coisa também tira o item do `registry.json` (passo `forget`).
 R17. Plugin do marketplace `skills-dir` vira `kind: 'skill'`. Dois plugins ligados ao mesmo item recebem o nome `Item · nome`.
 
@@ -32,9 +32,9 @@ R17. Plugin do marketplace `skills-dir` vira `kind: 'skill'`. Dois plugins ligad
 - `apps/gerenciador/src/agente/claude.ts:113` — plugins, skills e conectores no Claude Code
 - `apps/gerenciador/src/agente/catalog.ts:119` — índices de ligação ao catálogo
 - `apps/gerenciador/src/agente/files.ts` — leitura de git e de frontmatter sem rodar comando
-- `apps/gerenciador/src/agente/store.ts:29` — registro do "já tenho"
+- `apps/gerenciador/src/agente/store.ts:44` — registro do "já tenho"
 - `apps/gerenciador/src/agente/ops.ts:147` — passo `forget` ao remover
-- `apps/gerenciador/src/agente/rpc.ts:199` — `settings` e `mark`
+- `apps/gerenciador/src/agente/rpc.ts:209` — `settings` e `mark`
 - `apps/gerenciador/src/agente/controller.ts:95` — `rescan`
 
 ## Testes
@@ -46,4 +46,3 @@ R17. Plugin do marketplace `skills-dir` vira `kind: 'skill'`. Dois plugins ligad
 - Só enxerga o Claude Code. Cursor, Codex e outras IAs ficam fora (o controlador de contexto do núcleo já os lê).
 - Conectores de projeto (`.mcp.json`) e de plugin não aparecem como entrada própria.
 - `CLAUDE_CONFIG_DIR` é respeitado, mas `CODEX_HOME` e afins não se aplicam aqui.
-- suspeita: trocar a pasta base deixa a lista com as pastas da base antiga até o próximo escaneamento (`apps/gerenciador/src/agente/rpc.ts:199`).

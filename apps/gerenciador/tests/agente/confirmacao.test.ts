@@ -48,6 +48,7 @@ function controlador() {
     hw: null,
     pendingRequest: null as unknown,
     entryByKey: (k: string) => (k === plugin.key ? plugin : null),
+    rescan: async () => void efeitos.push('rescan'),
     // Como o de verdade: só guarda (e diz que guardou) quando algum id existe no catálogo.
     handleRequest: (...a: unknown[]) => {
       if (!(a[0] as string[]).some((id) => id in index.byId)) return false

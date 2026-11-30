@@ -33,7 +33,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - `apps/gerenciador/src/agente/ops.ts:90` — passos de atualizar, ligar, desligar e remover
 - `apps/gerenciador/src/agente/claude.ts:224` — plugin; `:252` — skill; `:261` — conector; `:214` — `~/.claude.json` sem o `claude`
 - `apps/gerenciador/src/agente/sistema.ts:190` — lixeira
-- `apps/gerenciador/src/agente/rpc.ts:141` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
+- `apps/gerenciador/src/agente/rpc.ts:129` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
 - `apps/gerenciador/src/agente/scanner.ts:70` — permissões (`can`) de cada tipo
 - `apps/gerenciador/src/agente/jobs.ts:191` — fila: passo que falha pula o resto do item
 
@@ -49,7 +49,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 
 - Nada é fixado por commit ou hash: instalar e atualizar pegam o HEAD do repositório de terceiros. O selo de segurança não bloqueia nada aqui.
 - A lixeira própria usa só `renameSync`, sem copiar entre discos. Pasta em outro disco que a lixeira do sistema recusou faz a remoção falhar. No Mac, pasta em outro volume falha nas duas. `apps/gerenciador/src/agente/sistema.ts:183`, `apps/gerenciador/src/agente/sistema.ts:205`
-- `update` ignora `can.update`: pede `git pull` em skill sem remoto e atualiza plugin `builtin`. `apps/gerenciador/src/agente/rpc.ts:155`, `apps/gerenciador/src/agente/scanner.ts:96`
+- `update` ignora `can.update`: pede `git pull` em skill sem remoto e atualiza plugin `builtin`. `apps/gerenciador/src/agente/rpc.ts:143`, `apps/gerenciador/src/agente/scanner.ts:96`
 - O ramo que abre `ms-settings:appsfeatures` ou mostra a nota de desinstalar nunca roda, porque programa sem npm não pode ser removido. `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/scanner.ts:153`
 - O plano entregue à janela não leva os avisos do núcleo (PC fraco, modelos grandes, poucas estrelas, PyTorch). `apps/gerenciador/src/agente/ops.ts:77`, `packages/core/src/plan.ts:229`
 - Falha no `claude plugin marketplace update` é ignorada e o `plugin update` roda mesmo assim. `apps/gerenciador/src/agente/claude.ts:242`
@@ -57,4 +57,4 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - O `pip` de atualizar pasta monta o comando em shell com `pkgs` sem aspas. `apps/gerenciador/src/agente/ops.ts:107`
 - Item `skip` por falta de comando, num sistema que o item diz suportar, ainda conta em `neededPrereqs` e pode puxar pré-requisitos. `packages/core/src/prereqs.ts:15`, `packages/core/src/plan.ts:89`
 - `removeMcp` apaga a cópia guardada antes do `mcp remove`. Se o comando falha, a cópia já se perdeu. `apps/gerenciador/src/agente/claude.ts:293`
-- O agente não confere se o valor do aceite é o sha256 mostrado; confia na janela. `apps/gerenciador/src/agente/rpc.ts:211`, `apps/gerenciador/src/agente/jobs.ts:166`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`
+- O agente não confere se o valor do aceite é o sha256 mostrado; confia na janela. `apps/gerenciador/src/agente/rpc.ts:199`, `apps/gerenciador/src/agente/jobs.ts:166`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`

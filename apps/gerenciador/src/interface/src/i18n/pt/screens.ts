@@ -83,7 +83,7 @@ export const screens = {
   'theme.light': 'Claro',
   'theme.dark': 'Escuro',
   'set.base': 'Pasta dos programas',
-  'set.baseSub': 'Onde ficam os programas e modelos que o app instala.',
+  'set.baseSub': 'Onde ficam os programas e modelos que o app instala. Trocar não move nada: o que está na pasta antiga fica nela e sai da lista.',
   'set.auto.check': 'Verificar atualizações sozinho',
   'set.auto.checkSub': 'Ao abrir o app e a cada 6 horas.',
   'set.notify': 'Avisar quando uma tarefa terminar',

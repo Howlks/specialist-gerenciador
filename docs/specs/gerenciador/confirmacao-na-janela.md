@@ -28,8 +28,8 @@ R17. Quando a chamada volta vazia pelo 403 `confirmar`, a janela não mostra "Na
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/rpc.ts:113` — `naJanela`: confere a chave ou guarda o pedido
-- `apps/gerenciador/src/agente/rpc.ts:145` — chamadas que mudam o computador
+- `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`: confere a chave ou guarda o pedido
+- `apps/gerenciador/src/agente/rpc.ts:133` — chamadas que mudam o computador
 - `apps/gerenciador/src/agente/rpc.ts:58` — conferência de argumentos; `:98` — o contexto de cada chamada
 - `apps/gerenciador/src/agente/servidor.ts:134` — chaves de janela guardadas; `:322` a chave vira `confirmado`; `:327` o 403 `confirmar`; `:331` o 400 `argumento`; `:358` `/api/pedido`
 - `apps/gerenciador/src/agente/controller.ts:159` — pedido pendente
@@ -48,8 +48,8 @@ R17. Quando a chamada volta vazia pelo 403 `confirmar`, a janela não mostra "Na
 
 ## Falhas conhecidas
 
-- Sem id do catálogo (coisa instalada fora dele em `update`, `toggle` e `remove`, ou ids desconhecidos em `install`), não há pedido pendente: só vem o 403. `apps/gerenciador/src/agente/rpc.ts:115`, `apps/gerenciador/src/agente/controller.ts:161`
+- Sem id do catálogo (coisa instalada fora dele em `update`, `toggle` e `remove`, ou ids desconhecidos em `install`), não há pedido pendente: só vem o 403. `apps/gerenciador/src/agente/rpc.ts:103`, `apps/gerenciador/src/agente/controller.ts:161`
 - Sem a chave, `dismissRequest` zera o pedido pendente, `updateDownload` grava o arquivo da versão nova e `accountSync` grava no Drive. Mudam pouco ou só o que o agente já faria sozinho, mas a frase "mudança pede a chave" não vale para elas. `apps/gerenciador/src/agente/rpc.ts`
 - `confirmRollback` com a chave e retorno vazio (sem passos ou sem versão anterior) mostra só o aviso de erro genérico. `apps/gerenciador/src/interface/src/state/request-actions.ts`
 - A chave fica no `localStorage` do endereço: uma aba aberta depois no mesmo endereço, sem o atalho, herda a chave e confirma. `apps/gerenciador/src/interface/src/api/http.ts:18`, `apps/gerenciador/src/interface/src/api/http.ts:36`
-- Ao confirmar com a chave, o pedido pendente some sem evento: outra janela com o modal do pedido aberto não é avisada. `apps/gerenciador/src/agente/rpc.ts:151`
+- Ao confirmar com a chave, o pedido pendente some sem evento: outra janela com o modal do pedido aberto não é avisada. `apps/gerenciador/src/agente/rpc.ts:139`

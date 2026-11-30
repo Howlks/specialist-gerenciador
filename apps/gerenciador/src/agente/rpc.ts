@@ -14,7 +14,7 @@ import { emOperacao } from './files.ts'
 import { texts } from './lang.ts'
 import type { ContextoChamada } from './servidor.ts'
 import type { Sistema } from './sistema.ts'
-import type { RegistryStore, SettingsStore } from './store.ts'
+import { type RegistryStore, type SettingsStore, soAjustesValidos } from './store.ts'
 import { avisoNaoGravado, novidades, passosVoltar } from './versoes.ts'
 
 interface RpcDeps {
@@ -65,23 +65,11 @@ const lista = (v: unknown, max = 200): string[] => {
 }
 const sim = (v: unknown) => v === true
 
-const AJUSTES: Record<keyof Settings, (v: unknown) => boolean> = {
-  lang: (v) => v === 'auto' || v === 'pt' || v === 'en',
-  theme: (v) => v === 'auto' || v === 'light' || v === 'dark',
-  base: (v) => typeof v === 'string' && v.length < 1000,
-  autoCheck: (v) => typeof v === 'boolean',
-  notify: (v) => typeof v === 'boolean',
-  autoUpdate: (v) => typeof v === 'boolean',
-  lastCheck: () => false,
-}
+/** O que a janela pode mudar (`lastCheck` é só do agente). */
+const DA_JANELA: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate']
 
 /** Só passa ajustes conhecidos e com valores válidos. */
-export function ajustesValidos(patch: unknown): Partial<Settings> {
-  const out: Record<string, unknown> = {}
-  if (!patch || typeof patch !== 'object') return out
-  for (const [k, v] of Object.entries(patch)) if (AJUSTES[k as keyof Settings]?.(v)) out[k] = v
-  return out as Partial<Settings>
-}
+export const ajustesValidos = (patch: unknown): Partial<Settings> => soAjustesValidos(patch, DA_JANELA)
 
 export function alvoValido(t: unknown): OpenTarget {
   const o = (t || {}) as Record<string, unknown>
@@ -223,7 +211,11 @@ export function criarRpc(d: RpcDeps) {
       naJanela(null)
       const valido = ajustesValidos(patch)
       const s = settings.set(valido)
-      if (valido.base !== undefined) ctx.base = s.base || createEnv({ home: ctx.home }).base
+      if (valido.base !== undefined) {
+        ctx.base = s.base || createEnv({ home: ctx.home }).base
+        // Nada é movido: as pastas da base antiga saem da lista agora, não no próximo scan.
+        await c.rescan()
+      }
       if (valido.autoUpdate !== undefined) atualizacao.setAuto(s.autoUpdate)
       return { settings: s, lang: lang(), paths: paths() }
     },
