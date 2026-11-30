@@ -51,7 +51,7 @@ export function caminhos(os: OS, home: string = process.env.SA_HOME || homedir()
  */
 export const CARREGADOR = `// Carregador do Specialist Agent: abre a versão marcada em atual.json.
 // A atualização troca só o atual.json; os atalhos continuam apontando para este arquivo.
-import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, fsyncSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -59,11 +59,18 @@ const aqui = dirname(fileURLToPath(import.meta.url))
 const arquivo = join(aqui, 'atual.json')
 const pacote = (v) => join(aqui, 'versoes', v, 'dist', 'specialist-agent.mjs')
 const entrada = (v) => pathToFileURL(pacote(v)).href
-// Grava num temporário e troca de nome: o atual.json nunca fica pela metade.
+// Grava num temporário, manda para o disco (fsync) e troca de nome: o atual.json nunca fica pela metade, nem numa
+// queda de energia.
 const gravar = (dados) => {
   const tmp = arquivo + '.' + process.pid + '.sa-tmp'
   try {
-    writeFileSync(tmp, JSON.stringify(dados) + '\\n')
+    const fd = openSync(tmp, 'w')
+    try {
+      writeFileSync(fd, JSON.stringify(dados) + '\\n')
+      fsyncSync(fd)
+    } finally {
+      closeSync(fd)
+    }
     renameSync(tmp, arquivo)
   } catch (erro) {
     rmSync(tmp, { force: true })

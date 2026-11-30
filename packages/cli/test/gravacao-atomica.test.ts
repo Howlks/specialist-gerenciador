@@ -28,8 +28,25 @@ function montar(versoes: Record<string, string>, atual: string | null, estado: s
   }
   writeFileSync(join(dir, 'iniciar.mjs'), CARREGADOR)
   if (atual !== null) writeFileSync(join(dir, 'atual.json'), atual)
-  const rodar = () => spawnSync(process.execPath, [join(dir, 'iniciar.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROVA: '' } })
-  return { dir, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')) }
+  const rodar = ({ antes = [], prova = '' }: { antes?: string[]; prova?: string } = {}) => spawnSync(process.execPath, [...antes, join(dir, 'iniciar.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROVA: prova } })
+  return { dir, raiz, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')) }
+}
+
+/** Um módulo carregado antes do carregador (`--require`) que anota na saída de erro cada fsync e cada troca de nome. */
+function espiaoDeDisco(pasta: string): string[] {
+  const arquivo = join(pasta, 'espiao.cjs')
+  writeFileSync(
+    arquivo,
+    [
+      "const fs = require('node:fs')",
+      "const { basename } = require('node:path')",
+      'const { fsyncSync, renameSync } = fs',
+      "fs.fsyncSync = (fd) => (process.stderr.write('[fsync]\\n'), fsyncSync(fd))",
+      "fs.renameSync = (de, para) => (process.stderr.write('[troca ' + basename(String(para)) + ']\\n'), renameSync(de, para))",
+      "require('node:module').syncBuiltinESMExports()",
+    ].join('\n'),
+  )
+  return ['--require', arquivo]
 }
 
 describe('marcarVersao grava por temporário e troca de nome', () => {
@@ -126,6 +143,27 @@ describe('carregador: atual.json que não dá para ler', { timeout: 30000 }, () 
     expect(r.status).not.toBe(0)
     expect(r.stderr).toContain('npx specialist-agent abrir')
     expect(readFileSync(join(m.dir, 'atual.json'), 'utf8')).toBe('{"ver')
+  })
+
+  it('o conserto manda o atual.json para o disco (fsync) antes da troca de nome', () => {
+    const m = montar(VERSOES, '{"versao":"3.10')
+    const r = m.rodar({ antes: espiaoDeDisco(m.raiz) })
+    expect(r.stdout).toContain('SUBIU 3.10.0')
+    expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(['[fsync]', '[troca atual.json]'])
+  })
+
+  it('a prova gasta no reinício da atualização troca o atual.json inteiro, com fsync, e não deixa temporário', () => {
+    const antes = '{"versao":"3.3.0","anterior":"3.2.0","prova":0}'
+    const m = montar({ '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "console.log('SUBIU 3.3.0')" }, antes)
+    const foto = fotoPorLink(join(m.dir, 'atual.json'))
+    const r = m.rodar({ antes: espiaoDeDisco(m.raiz), prova: '1' })
+    expect(r.stdout).toContain('SUBIU 3.3.0')
+    expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(['[fsync]', '[troca atual.json]'])
+    expect(foto()).toBe(antes)
+    expect(m.atual()).toEqual({ versao: '3.3.0', anterior: '3.2.0', prova: 1, provaEm: expect.any(Number) })
+    expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'versoes'])
+    // Outra partida (comando, MCP, link) não gasta a prova: nada é gravado.
+    expect(m.rodar({ antes: espiaoDeDisco(m.raiz) }).stderr).toBe('')
   })
 
   it('a volta para a anterior troca o atual.json inteiro e não deixa temporário', () => {

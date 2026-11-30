@@ -1,5 +1,5 @@
 // Arquivos do controlador: JSON e texto gravados de forma atômica, mover sem apagar e listar pastas.
-import { chmodSync, copyFileSync, cpSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, copyFileSync, cpSync, fsyncSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 
 export function lerTexto(arquivo: string): string | null {
@@ -95,9 +95,10 @@ function limparTemporarios(arquivo: string): void {
 }
 
 /**
- * Grava num temporário e troca de nome: nunca deixa o arquivo pela metade. Mantém o modo do arquivo (ou usa o pedido).
- * Se a gravação falha, o temporário sai. O temporário que um processo caído deixou sai na gravação seguinte do arquivo.
- * Com `esperado`, confere logo antes da troca de nome que o arquivo ainda tem o texto lido (`ErroMudouNoMeio` se não).
+ * Grava num temporário, manda para o disco (fsync) e troca de nome: nunca deixa o arquivo pela metade, nem numa
+ * queda de energia. Mantém o modo do arquivo (ou usa o pedido). Se a gravação falha, o temporário sai. O temporário
+ * que um processo caído deixou sai na gravação seguinte do arquivo. Com `esperado`, confere logo antes da troca de
+ * nome que o arquivo ainda tem o texto lido (`ErroMudouNoMeio` se não).
  */
 export function gravarTexto(arquivo: string, texto: string, { modo, esperado }: OpcoesGravar = {}): void {
   mkdirSync(dirname(arquivo), { recursive: true })
@@ -106,7 +107,14 @@ export function gravarTexto(arquivo: string, texto: string, { modo, esperado }: 
   const m = modo ?? modoDe(arquivo)
   try {
     // O modo vale desde a criação: um arquivo com segredo não passa nem um instante aberto aos outros.
-    writeFileSync(tmp, texto, m !== null && comModo ? { mode: m } : undefined)
+    const fd = openSync(tmp, 'w', m !== null && comModo ? m : 0o666)
+    try {
+      writeFileSync(fd, texto)
+      // O texto vai para o disco antes da troca de nome: numa queda de energia, o arquivo novo não aparece vazio.
+      fsyncSync(fd)
+    } finally {
+      closeSync(fd)
+    }
     if (m !== null && comModo) chmodSync(tmp, m)
     if (esperado !== undefined) conferirNaoMudou(arquivo, esperado)
     renameSync(tmp, arquivo)

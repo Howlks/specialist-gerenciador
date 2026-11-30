@@ -1,12 +1,18 @@
 // Gravação de arquivos do controlador: temporário e troca de nome, sem sobra no disco. Tudo em pasta temporária.
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, existsSync, fsyncSync, linkSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ErroMudouNoMeio, gravarConfig, gravarJson, gravarTexto, listarPastas, mover } from '../src/node/controlador/arquivos.ts'
 import { criarControlador } from '../src/node/controlador/controlador.ts'
 import { montarCasa } from './casa-falsa.ts'
+
+// O node:fs de verdade, com espiões em algumas chamadas: os testes veem a ordem delas e tiram uma do caminho.
+vi.mock('node:fs', async (importOriginal) => {
+  const real = await importOriginal<typeof import('node:fs')>()
+  return { ...real, chmodSync: vi.fn(real.chmodSync), fsyncSync: vi.fn(real.fsyncSync), openSync: vi.fn(real.openSync), renameSync: vi.fn(real.renameSync) }
+})
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
 const velho = (arquivo: string, segundos: number) => {
@@ -54,8 +60,36 @@ describe('gravarTexto: temporário e troca de nome', () => {
   it.skipIf(process.platform === 'win32')('o temporário já nasce com o modo pedido', () => {
     const dir = tmp()
     const arquivo = join(dir, 'segredo.json')
+    // Sem o chmod de depois da gravação, o modo só pode vir da criação do temporário.
+    vi.mocked(chmodSync).mockImplementationOnce(() => undefined)
     gravarJson(arquivo, { token: 'x' }, { modo: 0o600 })
     expect(statSync(arquivo).mode & 0o777).toBe(0o600)
+  })
+
+  it('o texto vai para o disco (fsync) antes da troca de nome', () => {
+    const dir = tmp()
+    const arquivo = join(dir, 'dados.json')
+    for (const espiao of [openSync, fsyncSync, renameSync]) vi.mocked(espiao).mockClear()
+    gravarJson(arquivo, { a: 1 })
+    const temporario = `${arquivo}.${process.pid}.sa-tmp`
+    expect(vi.mocked(renameSync).mock.calls).toEqual([[temporario, arquivo]])
+    // O fsync é do temporário (o descritor que o openSync devolveu) e vem antes da troca de nome.
+    expect(vi.mocked(openSync).mock.calls.map((c) => c[0])).toEqual([temporario])
+    expect(vi.mocked(fsyncSync).mock.calls).toEqual([[vi.mocked(openSync).mock.results[0]!.value]])
+    expect(vi.mocked(fsyncSync).mock.invocationCallOrder[0]!).toBeLessThan(vi.mocked(renameSync).mock.invocationCallOrder[0]!)
+    expect(JSON.parse(readFileSync(arquivo, 'utf8'))).toEqual({ a: 1 })
+  })
+
+  it('se o fsync falha, a troca de nome não acontece, o temporário sai e o arquivo de antes fica', () => {
+    const dir = tmp()
+    const arquivo = join(dir, 'dados.json')
+    writeFileSync(arquivo, 'antes')
+    vi.mocked(fsyncSync).mockImplementationOnce(() => {
+      throw Object.assign(new Error('EIO'), { code: 'EIO' })
+    })
+    expect(() => gravarTexto(arquivo, 'depois')).toThrow('EIO')
+    expect(readFileSync(arquivo, 'utf8')).toBe('antes')
+    expect(readdirSync(dir)).toEqual(['dados.json'])
   })
 })
 
