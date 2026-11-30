@@ -37,7 +37,7 @@ R8. `pc` e `contexto` não aceitam argumento posicional.
 R9. Erros `UsageError`, `CatalogError` e os marcados com `userInput` saem com 1. Os outros sobem até `main.ts`, que mostra "Algo deu errado" e sai com 1.
 R10. Não existe comando de terminal para atualizar ou remover item do catálogo: `voltar` e `link` só abrem a confirmação no gerenciador. `biblioteca guardar`/`devolver` e `perfil` tiram e põem itens instalados no contexto da IA direto do terminal.
 R11. `--ajuda`/`-h` em qualquer comando mostra a ajuda dele e sai com 0, antes de conferir as opções. `ajuda` com comando desconhecido mostra a ajuda geral.
-R12. `--versao`/`-v` passa na conferência de todo comando, mas só mostra a versão sem comando (R5) ou em `versao`. Junto de outro comando é ignorado e o comando roda.
+R12. `--versao`/`-v` junto de qualquer comando mostra só a versão e sai com 0, antes de conferir as opções e os argumentos: o comando não roda. `--ajuda` vence (R11).
 R13. `--` encerra as opções: o resto vira argumento. Opção curta é só `-` mais uma letra (`-h`, `-v`, `-y`); `-abc` vira argumento.
 R14. Nomes em inglês: `--all`, `--update`, `--yes`, `--dry-run`, `--help`, `--version`, `--background`, `--all-data`, `--no-autostart`, `--no-window`, `--no-desktop`, `--no-protocol`, `--type`, `--category`, `--where`, `--os`, `--advanced`, `--ai`, `--measure`, `--restore`, `--compact`, `--project`. `--gpu` aceita `--placa`.
 R15. `catalogo` com um termo só e sem `--tipo`, `--categoria` ou `--onde`: id de item mostra o detalhe; id de pack (ou `combo:<id>`) mostra o combo. Senão, lista. `--sistema` só muda o detalhe.
@@ -58,9 +58,9 @@ R18. Com Node menor que 20, sai com 1 antes de ler os argumentos.
 - `packages/cli/test/cli.test.ts:110` — `parseArgs`: apelidos, opção desconhecida, valor faltando
 - `packages/cli/test/cli.test.ts:117` — comandos de verdade: sem comando, `ajuda instalar`, `--version`, `versão`, catálogo, `pc`, `pro xpto`, comando desconhecido
 - `packages/cli/test/controlador.test.ts:27` — `checkFlags` e `--ia`
-- Sem teste: saída 1 para opção de outro comando, `-h` e `-v` junto de um comando, `--`.
+- `packages/cli/test/flags-e-erros.test.ts` — `-v` junto de um comando, `-h` vence `-v` (R12)
+- Sem teste: saída 1 para opção de outro comando, `--`.
 
 ## Falhas conhecidas
 
-- `--versao`/`-v` junto de um comando é aceito e ignorado sem aviso: `catalogo -v` roda o catálogo (`packages/cli/src/run.ts:107-114`; só `versao` mostra a versão em `packages/cli/src/run.ts:56`).
 - `--projeto` é aceito em `biblioteca` (`packages/cli/src/args.ts:81`), mas só é lido em `roteador` (`packages/cli/src/commands/biblioteca.ts:66`). Em `guardar`, `devolver` (`packages/cli/src/commands/biblioteca.ts:72`) e na listagem, é ignorado sem aviso.
