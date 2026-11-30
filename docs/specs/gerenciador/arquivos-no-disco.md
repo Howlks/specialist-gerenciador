@@ -54,19 +54,19 @@ R11. Antes de regravar `~/.claude.json` ou `~/.claude/settings.json`, `writeConf
 - `apps/gerenciador/src/agente/web.ts:44` — arquivo da web
 - `apps/gerenciador/src/agente/inicio.ts:189` — arquivo das chaves de janela
 - `packages/cli/src/agente/caminhos.ts:29` — caminhos do agente instalado
-- `packages/cli/src/agente/instalacao.ts:379` — remover o agente; `:352` — a recusa do `--tudo`
+- `packages/cli/src/agente/instalacao.ts:411` — remover o agente; `:384` — a recusa do `--tudo`
 
 ## Testes
 
 - Cada arquivo é exercitado nos testes da feature dona, com uma pasta de usuário falsa (`apps/gerenciador/tests/agente/*.test.ts`).
 - `apps/gerenciador/tests/agente/core.test.ts:384` — arquivo ilegível não é regravado, BOM, `.sa-bak`, modo mantido e `disabled/mcp.json` com modo 600 (R6, R7, R11).
-- `packages/cli/test/agente.test.ts:53` — atalhos do Linux, ícone, remover sem e com `--tudo`; `:136` — "remover --tudo não apaga o que a pessoa guardou": a recusa (R8).
+- `packages/cli/test/agente.test.ts:242` — atalhos do Linux, ícone, remover sem e com `--tudo`; `:325` — "remover --tudo não apaga o que a pessoa guardou": a recusa (R8).
 - O temporário de R6 não tem teste; de R7, só a leitura antes de regravar tem.
 
 ## Falhas conhecidas
 
 - Só `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` e `disabled/mcp.json` são gravados com modo 600 (`estado.ts:33`, `servidor.ts:144`, `log.ts:30`, `apps/gerenciador/src/agente/account/cofre.ts:14`, `claude.ts:191`). Os outros herdam o padrão. O `disabled/mcp.json` guarda os tokens dos conectores em texto claro, e o modo não restringe nada no Windows (`files.ts:47`).
-- `agente.json`, `janelas.json`, `conta/conta.json` e `agente/atual.json` são gravados sem temporário (`estado.ts:33`, `servidor.ts:130`, `apps/gerenciador/src/agente/account/cofre.ts:14`, `atualizacao.ts:133`, `packages/cli/src/agente/instalacao.ts:83`, `packages/cli/src/agente/caminhos.ts:63`) e podem ficar pela metade se o processo cair.
+- `agente.json`, `janelas.json`, `conta/conta.json` e `agente/atual.json` são gravados sem temporário (`estado.ts:33`, `servidor.ts:130`, `apps/gerenciador/src/agente/account/cofre.ts:14`, `atualizacao.ts:133`, `packages/cli/src/agente/instalacao.ts:84`, `packages/cli/src/agente/caminhos.ts:63`) e podem ficar pela metade se o processo cair.
 - `writeJson` deixa `<arquivo>.<pid>.tmp` órfão se o processo cair entre gravar e trocar de nome (`files.ts:59-63`); nada limpa esses arquivos.
 - Não há versão de formato conferida na leitura (`store.ts:29`, `web.ts:45`, `versoes.ts:138`): um arquivo de versão futura é lido como se fosse da atual.
 - Nada limpa a `lixeira/` própria (`sistema.ts:146-148`) nem os `.zip` órfãos de `Para a web/`; esquecer um item apaga só os `.zip` dele (`web.ts:91-105`).

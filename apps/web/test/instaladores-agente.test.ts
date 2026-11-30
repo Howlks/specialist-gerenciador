@@ -74,4 +74,40 @@ describe('instalar.ps1', () => {
     expect(ps).toContain('Rename-Item -LiteralPath $velho')
     expect([...ps].every((c) => c.charCodeAt(0) < 128)).toBe(true)
   })
+
+  // As mensagens em português do script: o primeiro texto de cada Diga e Erro.
+  const mensagens = [...ps.matchAll(/(?:Diga|Erro) '((?:[^']|'')*)' '/g)].map((m) => m[1]!)
+  const converter = (s: string) => s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)))
+  const powershell = (linhas: string[]) => spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(['[Console]::OutputEncoding = [Text.Encoding]::UTF8', "$ErrorActionPreference = 'Stop'", ...linhas].join('\n'), 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 60000 })
+  const noWindows = process.platform === 'win32'
+
+  it('a mensagem com caminho não passa pelo Unescape, que quebrava em \\logs (#128)', () => {
+    expect(mensagens.length).toBeGreaterThan(10)
+    expect(mensagens.some((m) => m.includes('\\.specialist-agent\\logs\\agente.log'))).toBe(true)
+    expect(ps).not.toContain('[regex]::Unescape($p)')
+    expect(ps).toContain("[regex]::Replace($p, '\\\\u([0-9a-fA-F]{4})'")
+  })
+
+  it.skipIf(!noWindows)('o PowerShell de verdade mostra todas as mensagens em português, com a barra do caminho no lugar', () => {
+    const texto = /^ *function Texto\(\$p, \$e\) \{.*\}$/m.exec(ps)![0]
+    const r = powershell(['$pt = $true', texto, ...mensagens.map((m) => `[Console]::Out.WriteLine((Texto '${m}' 'x'))`)])
+    expect(r.status).toBe(0)
+    expect(r.stdout.split(/\r?\n/).filter(Boolean)).toEqual(mensagens.map((m) => converter(m.replace(/''/g, "'"))))
+    expect(r.stdout).toContain('%USERPROFILE%\\.specialist-agent\\logs\\agente.log')
+  }, 60000)
+
+  it('o Node de gerenciador de versões não serve: mise conta, e o destino de um link também (nvm do Windows)', () => {
+    expect(ps).toContain('\\\\mise\\\\')
+    expect(ps).toContain('$i.LinkType')
+    expect(ps).toContain('-not (NodeDeGerenciador $cmd.Source)')
+  })
+
+  it.skipIf(!noWindows)('a função NodeDeGerenciador roda no PowerShell de verdade', () => {
+    const ini = ps.indexOf('function NodeDeGerenciador($caminho) {')
+    const funcao = ps.slice(ini, ps.indexOf('$node = $null', ini))
+    const caminhos = ['C:\\Users\\x\\AppData\\Local\\mise\\installs\\node\\24.1.0\\node.exe', 'C:\\Users\\x\\AppData\\Local\\mise\\shims\\node.exe', 'C:\\Users\\x\\AppData\\Roaming\\nvm\\v22.18.0\\node.exe', 'C:\\Users\\x\\scoop\\apps\\nvm\\current\\node.exe', 'C:\\Windows\\System32\\cmd.exe', 'C:\\Program Files\\Outro\\node.exe']
+    const r = powershell([funcao, ...caminhos.map((c) => `[Console]::Out.WriteLine((NodeDeGerenciador '${c}'))`)])
+    expect(r.status).toBe(0)
+    expect(r.stdout.split(/\r?\n/).filter(Boolean)).toEqual(['True', 'True', 'True', 'True', 'False', 'False'])
+  }, 60000)
 })

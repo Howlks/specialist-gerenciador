@@ -1,6 +1,6 @@
 // Instala, configura e remove o agente no computador do usuário (sem administrador).
 import { spawn, spawnSync } from 'node:child_process'
-import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { IAS } from '@specialist-agent/core/controlador/tipos'
@@ -12,6 +12,7 @@ import { psCodificado } from '@specialist-agent/gerenciador/agente/sistema'
 import { CARREGADOR, type Caminhos } from './caminhos.ts'
 import {
   DESKTOP_LINK_LINUX,
+  MARCA_PATH_MUDOU,
   MIME_PROTOCOLO,
   NOME,
   ROTULO_MAC,
@@ -234,11 +235,15 @@ export function configurar(o: Configuracao): string[] {
 
   if (os === 'win') {
     mkdirSync(c.bin, { recursive: true })
-    writeFileSync(c.comando, comandoWindows(o.node, c.carregador))
-    const script = scriptConfigurarWindows({ ...alvo, icone: join(c.agente, 'icone.ico'), tamanhoKb: tamanhoKb(join(c.versoes, o.versao)) })
+    // %USERPROFILE% só vale no .cmd quando a instalação está na pasta do usuário de verdade (não num SA_HOME de teste).
+    const perfil = process.env.USERPROFILE && resolve(process.env.USERPROFILE).toLowerCase() === resolve(c.home).toLowerCase() ? c.home : undefined
+    writeFileSync(c.comando, comandoWindows(o.node, c.carregador, perfil))
+    const copiaDoPath = join(c.raiz, 'path-antes.txt')
+    const script = scriptConfigurarWindows({ ...alvo, icone: join(c.agente, 'icone.ico'), tamanhoKb: tamanhoKb(join(c.versoes, o.versao)), copiaDoPath })
     const r = run('powershell.exe', [...PS, psCodificado(script)])
     if (r.status !== 0) throw new Error(`não consegui criar os atalhos do Windows: ${(r.stderr || r.stdout).trim().slice(0, 300)}`)
     feito.push('atalho no menu Iniciar' + (o.areaDeTrabalho ? ' e na área de trabalho' : ''), 'Specialist Agent em Configurações > Aplicativos (para desinstalar)')
+    if (r.stdout.includes(MARCA_PATH_MUDOU)) feito.push(`a pasta ${c.bin} entrou no PATH do seu usuário (o valor de antes ficou em ${copiaDoPath})`)
   } else if (os === 'mac') {
     const app = appMac(c)
     rmSync(app, { recursive: true, force: true })
@@ -277,7 +282,22 @@ export function configurar(o: Configuracao): string[] {
   gravarPreferencias(c, { inicioAutomatico: o.inicioAutomatico, areaDeTrabalho: o.areaDeTrabalho, protocolo })
   if (o.inicioAutomatico) feito.push('o agente liga sozinho quando você entra no computador')
   feito.push(avisoComando || `o comando specialist-agent no terminal (${c.comando})`)
+  if (nodeDeGerenciador(o.node)) feito.push(`${PREFIXO_AVISO}os atalhos usam o Node de um gerenciador de versões (${o.node}). Se essa versão sair ou mudar de lugar, eles param de abrir: rode "npx specialist-agent abrir" de novo, ou instale pelo site, que traz um Node só do agente`)
   return feito
+}
+
+/**
+ * O Node está na pasta de um gerenciador de versões (nvm, fnm, volta, mise, asdf...)? Ela muda de lugar ou some na
+ * troca de versão, e os atalhos guardam o caminho. Olha também o destino do link (o nvm do Windows usa um).
+ */
+export function nodeDeGerenciador(node: string, real: (p: string) => string = realpathSync.native): boolean {
+  const vistos = [node]
+  try {
+    vistos.push(real(node))
+  } catch {
+    // caminho que não existe aqui (testes, outro sistema): vale só o texto
+  }
+  return vistos.some((p) => /[\\/](?:\.?nvm|nvm4w|\.?fnm|\.?volta|nodist|\.asdf|\.n|\.nodenv|mise|nvs)[\\/]|fnm_multishells/i.test(p))
 }
 
 /** Linha do cmd que espera uns 2 segundos (este processo e o .cmd que o chamou terminam) e apaga as pastas. */
@@ -299,6 +319,18 @@ export interface Remocao {
   /** Também apaga os ajustes, o registro e os logs (~/.specialist-agent). O que foi instalado continua. */
   tudo: boolean
   run?: Run
+  /** Troca o nome da pasta do agente (os testes passam uma que falha, como com arquivo em uso). */
+  renomear?: (de: string, para: string) => void
+}
+
+/** A remoção parou no meio: `feito` traz o que já saiu e a mensagem diz o que ficou. */
+export class ErroRemocaoParcial extends Error {
+  feito: string[]
+  constructor(message: string, feito: string[]) {
+    super(message)
+    this.name = 'ErroRemocaoParcial'
+    this.feito = feito
+  }
 }
 
 export interface ItensGuardados {
@@ -382,10 +414,46 @@ export function remover(o: Remocao): string[] {
   const recusa = o.tudo ? recusaRemoverTudo(c) : null
   if (recusa) throw new Error(recusa)
   const feito: string[] = []
+  // Windows: a pasta do agente sai de lado antes de tudo. Com arquivo em uso (antivírus, agente que não saiu) a troca
+  // de nome falha aqui, sem nada ter mudado; apagar depois dos atalhos deixava a pasta sem atalho nenhum.
+  const saindo = c.agente + '.saindo'
+  let deLado = false
+  if (os === 'win' && existsSync(c.agente)) {
+    try {
+      rmSync(saindo, { recursive: true, force: true })
+      ;(o.renomear || renameSync)(c.agente, saindo)
+      deLado = true
+    } catch (e) {
+      throw new Error(`a pasta do agente está em uso (${(e as NodeJS.ErrnoException).code || (e as Error).message}): ${c.agente}. Feche o Specialist Agent e tente de novo`)
+    }
+  }
+  /** Devolve a pasta ao lugar quando a remoção para antes do fim. */
+  const voltar = () => {
+    if (!deLado) return ''
+    try {
+      renameSync(saindo, c.agente)
+      return ''
+    } catch {
+      return ` A pasta do agente ficou em ${saindo}.`
+    }
+  }
   // O manifesto some com a pasta: antes, tira das configs das IAs o conector e a skill do roteador que o agente criou.
-  if (o.tudo) feito.push(...tirarCriados(c, os))
+  if (o.tudo) {
+    try {
+      feito.push(...tirarCriados(c, os))
+    } catch (e) {
+      voltar()
+      throw e
+    }
+  }
   if (os === 'win') {
-    run('powershell.exe', [...PS, psCodificado(scriptRemoverWindows(c.bin))])
+    const r = run('powershell.exe', [...PS, psCodificado(scriptRemoverWindows(c.bin))])
+    if (r.status !== 0) {
+      // O script escreve uma linha para cada coisa que não saiu. Sem linha nenhuma, ele nem terminou.
+      const sobras = r.stdout.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+      const ficou = sobras.length ? `ficou no Windows: ${sobras.join(', ')}` : 'o PowerShell não terminou'
+      throw new ErroRemocaoParcial(`não tirei tudo (${ficou}). As pastas do agente continuam no lugar: rode o remover de novo.${voltar()}`, feito)
+    }
     feito.push('atalhos, início automático, os links specialist-agent:// e a entrada em Configurações > Aplicativos')
   } else if (os === 'mac') {
     tirarProtocolo({ os, c, run })
@@ -400,9 +468,18 @@ export function remover(o: Remocao): string[] {
     tirarProtocolo({ os, c, run })
     feito.push('o atalho e o início automático')
   }
-  rmSync(c.agente, { recursive: true, force: true })
-  if (os === 'win') apagarDepois(o.tudo ? [c.raiz] : [c.bin, c.node])
-  else {
+  if (os === 'win') {
+    // A pasta já saiu de lado: se ainda assim não apagar agora, vai com as outras, logo depois.
+    let ficou = false
+    try {
+      rmSync(saindo, { recursive: true, force: true })
+      rmSync(c.agente, { recursive: true, force: true })
+    } catch {
+      ficou = true
+    }
+    apagarDepois(o.tudo ? [c.raiz] : [c.bin, c.node, ...(ficou ? [saindo] : [])])
+  } else {
+    rmSync(c.agente, { recursive: true, force: true })
     if (comandoEhNosso(c)) rmSync(c.comando, { force: true })
     else if (lstatSync(c.comando, { throwIfNoEntry: false })) feito.push(`${PREFIXO_AVISO}o arquivo ${c.comando} não é do agente e ficou no lugar`)
     rmSync(o.tudo ? c.raiz : c.node, { recursive: true, force: true })

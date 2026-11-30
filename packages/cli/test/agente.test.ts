@@ -1,14 +1,14 @@
 // O agente no computador: carregador, atalhos e início automático de cada sistema, instalar e remover.
 import { spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import { describe, expect, it } from 'vitest'
 import { CARREGADOR, caminhos } from '../src/agente/caminhos.ts'
-import { PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, marcarVersao, remover, versaoDaPasta } from '../src/agente/instalacao.ts'
-import { comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
+import { ErroRemocaoParcial, PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, marcarVersao, nodeDeGerenciador, remover, versaoDaPasta } from '../src/agente/instalacao.ts'
+import { MARCA_PATH_MUDOU, comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, linhasPathWindows, linhasSobrasWindows, linhasTirarPathWindows, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-agente-'))
 
@@ -24,8 +24,21 @@ describe('atalhos e início automático', () => {
     expect(s).toContain('HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SpecialistAgent')
     expect(s).toContain('agente remover')
     expect(s).not.toContain('HKLM')
-    expect(scriptConfigurarWindows({ ...alvo, inicioAutomatico: false, areaDeTrabalho: false, icone: 'x', tamanhoKb: 1 })).toContain("Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup'))")
-    expect(scriptRemoverWindows('C:\\B')).toContain('-ine $bin')
+    // Sem início automático e sem atalho, o que uma configuração anterior criou sai (#128).
+    const semNada = scriptConfigurarWindows({ ...alvo, inicioAutomatico: false, areaDeTrabalho: false, icone: 'x', tamanhoKb: 1 })
+    expect(semNada).toContain("Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup'))")
+    expect(semNada).toContain("Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Desktop'))")
+    expect(s).not.toContain("Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Desktop'))")
+    // O PATH do usuário é lido e gravado cru, pelo registro: nada de SetEnvironmentVariable('Path'), que grava texto fixo.
+    for (const script of [s, scriptRemoverWindows('C:\\B')]) {
+      expect(script).toContain('DoNotExpandEnvironmentNames')
+      expect(script).not.toMatch(/SetEnvironmentVariable\('Path'/)
+    }
+    expect(s).toContain("[IO.File]::WriteAllText('C:\\A\\path-antes.txt', $p")
+    expect(s).toContain(`[Console]::Out.WriteLine('${MARCA_PATH_MUDOU}')`)
+    // O remover confere o que ficou e sai com 1.
+    expect(scriptRemoverWindows('C:\\B')).toContain('if ($sobras.Count) {')
+    expect(scriptRemoverWindows('C:\\B')).toContain('exit 1')
     expect(comandoWindows('C:\\n\\node.exe', 'C:\\a\\iniciar.mjs')).toBe('@echo off\r\n"C:\\n\\node.exe" "C:\\a\\iniciar.mjs" %*\r\n')
     // O .cmd que chamou o remover ainda está rodando: as pastas saem depois, com cada caminho entre aspas.
     expect(linhaApagarDepois(['C:\\Users\\Tom & Ana\\.specialist-agent\\bin', 'C:\\N'])).toBe('"ping -n 3 127.0.0.1 >nul & rmdir /s /q "C:\\Users\\Tom & Ana\\.specialist-agent\\bin" & rmdir /s /q "C:\\N""')
@@ -47,6 +60,182 @@ describe('atalhos e início automático', () => {
 
   it('Linux: % no caminho vira %% no Exec (senão é código de campo)', () => {
     expect(desktopAbrirLinux({ node: '/home/a/100%/node', carregador: '/home/a/%u.mjs' }, '/i.png')).toContain('Exec="/home/a/100%%/node" "/home/a/%%u.mjs" "abrir"')
+  })
+})
+
+describe('Windows: comando com acento, PATH do usuário e remoção que confere (#128)', () => {
+  const semRun = () => ({ status: 0, stdout: '', stderr: '' })
+  const foraDoWindows = process.platform !== 'win32'
+  const reg = (...args: string[]) => spawnSync('reg.exe', args, { encoding: 'utf8' })
+  const aspas = (s: string) => "'" + s.replace(/'/g, "''") + "'"
+  /** Roda linhas no PowerShell do Windows, como o agente faz (UTF-16 em base64). */
+  const ps = (linhas: string[], preferencia: 'Stop' | 'SilentlyContinue' = 'Stop') =>
+    spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from([`$ErrorActionPreference = '${preferencia}'`, ...linhas].join('\n'), 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 60000 })
+
+  it('o .cmd fica só em ASCII quando o caminho está na pasta do usuário, e dobra o %', () => {
+    const cmd = comandoWindows('C:\\Users\\João\\.specialist-agent\\node\\node.exe', 'C:\\Users\\João\\.specialist-agent\\agente\\iniciar.mjs', 'C:\\Users\\João')
+    expect(cmd).toBe('@echo off\r\n"%USERPROFILE%\\.specialist-agent\\node\\node.exe" "%USERPROFILE%\\.specialist-agent\\agente\\iniciar.mjs" %*\r\n')
+    expect(comandoWindows('C:\\Program Files\\nodejs\\node.exe', 'c:\\users\\joão\\x\\iniciar.mjs', 'C:\\Users\\João\\')).toContain('"C:\\Program Files\\nodejs\\node.exe" "%USERPROFILE%\\x\\iniciar.mjs" %*')
+    expect(comandoWindows('C:\\100%\\node.exe', 'C:\\a\\i.mjs')).toContain('"C:\\100%%\\node.exe"')
+    // Fora da pasta do usuário e com acento: o console vai para UTF-8 só enquanto o comando roda.
+    const fora = comandoWindows('D:\\Programação\\node.exe', 'D:\\Programação\\iniciar.mjs', 'C:\\Users\\João')
+    expect(fora).toContain('chcp 65001 >nul\r\n"D:\\Programação\\node.exe" "D:\\Programação\\iniciar.mjs" %*\r\n')
+    expect(fora).toContain('if defined SA_PAGINA chcp %SA_PAGINA% >nul')
+    expect(fora.endsWith('exit /b %SA_SAIDA%\r\n')).toBe(true)
+  })
+
+  it.skipIf(foraDoWindows)('o .cmd roda de verdade numa pasta com acento, pelos dois caminhos, e devolve o código de saída', () => {
+    const perfil = join(tmp(), 'João Sá')
+    mkdirSync(join(perfil, 'sub'), { recursive: true })
+    const eco = join(perfil, 'sub', 'eco.mjs')
+    writeFileSync(eco, 'console.log(JSON.stringify(process.argv.slice(2)))\nprocess.exit(3)\n')
+    const arquivo = join(perfil, 'specialist-agent.cmd')
+    const comPerfil = comandoWindows(process.execPath, eco, perfil)
+    const semPerfil = comandoWindows(process.execPath, eco)
+    expect(comPerfil).not.toContain('chcp')
+    expect(semPerfil).toContain('chcp 65001')
+    for (const texto of [comPerfil, semPerfil]) {
+      writeFileSync(arquivo, texto)
+      const r = spawnSync('cmd.exe', ['/d', '/s', '/c', `""${arquivo}" um "dois tres""`], { encoding: 'utf8', windowsVerbatimArguments: true, env: { ...process.env, USERPROFILE: perfil }, timeout: 30000 })
+      expect(r.stdout).toContain('["um","dois tres"]')
+      expect(r.status).toBe(3)
+    }
+  }, 60000)
+
+  // Roda o PowerShell de verdade, mas numa chave só do teste: a Environment do usuário não é tocada.
+  it.skipIf(foraDoWindows)('o PATH do usuário mantém o tipo e as variáveis, e a cópia guarda o valor de antes', () => {
+    const chave = `Software\\SpecialistAgentTeste-${process.pid}-${Date.now()}`
+    const ver = () => {
+      const m = /Path\s+(REG_\w+)\s+(.*)/.exec(reg('query', `HKCU\\${chave}`, '/v', 'Path').stdout)
+      return m ? [m[1], m[2]!.trim()] : null
+    }
+    const bin = 'C:\\Users\\Ana\\.specialist-agent\\bin'
+    const copia = join(tmp(), 'path-antes.txt')
+    try {
+      reg('add', `HKCU\\${chave}`, '/v', 'Path', '/t', 'REG_EXPAND_SZ', '/d', '%USERPROFILE%\\bin;C:\\x;', '/f')
+      expect(ps(linhasPathWindows(bin, copia, chave)).stdout).toContain(MARCA_PATH_MUDOU)
+      expect(ver()).toEqual(['REG_EXPAND_SZ', `%USERPROFILE%\\bin;C:\\x;${bin}`])
+      expect(readFileSync(copia, 'utf8')).toBe('%USERPROFILE%\\bin;C:\\x;')
+      // De novo: a pasta já está lá, nada muda e nada é avisado.
+      expect(ps(linhasPathWindows(bin, copia, chave)).stdout).not.toContain(MARCA_PATH_MUDOU)
+      expect(ver()).toEqual(['REG_EXPAND_SZ', `%USERPROFILE%\\bin;C:\\x;${bin}`])
+      ps(linhasTirarPathWindows(bin, chave))
+      expect(ver()).toEqual(['REG_EXPAND_SZ', '%USERPROFILE%\\bin;C:\\x'])
+      // Sem a pasta no PATH, o remover não regrava o valor.
+      reg('add', `HKCU\\${chave}`, '/v', 'Path', '/t', 'REG_SZ', '/d', 'C:\\a;;C:\\b;', '/f')
+      ps(linhasTirarPathWindows(bin, chave))
+      expect(ver()).toEqual(['REG_SZ', 'C:\\a;;C:\\b;'])
+      // Texto simples continua texto simples.
+      ps(linhasPathWindows(bin, copia, chave))
+      expect(ver()).toEqual(['REG_SZ', `C:\\a;;C:\\b;${bin}`])
+    } finally {
+      reg('delete', `HKCU\\${chave}`, '/f')
+    }
+  }, 120000)
+
+  it.skipIf(foraDoWindows)('o fim do script de remover lista o que ficou e sai com 1; sem sobra, sai com 0', () => {
+    const chave = `Software\\SpecialistAgentTeste-${process.pid}-${Date.now()}-sobras`
+    const bin = 'C:\\Users\\Ana\\.specialist-agent\\bin'
+    const dir = tmp()
+    const ficou = join(dir, 'ficou.lnk')
+    writeFileSync(ficou, 'x')
+    const atalhos = `$atalhos = @(${aspas(ficou)}, ${aspas(join(dir, 'saiu.lnk'))})`
+    try {
+      reg('add', `HKCU\\${chave}`, '/v', 'Path', '/t', 'REG_EXPAND_SZ', '/d', `C:\\x;${bin}`, '/f')
+      const comSobra = ps([atalhos, `$bin = ${aspas(bin)}`, ...linhasSobrasWindows([`HKCU:\\${chave}`, `HKCU:\\${chave}-nao-existe`], chave)], 'SilentlyContinue')
+      expect(comSobra.stdout.split(/\r?\n/).filter(Boolean)).toEqual([ficou, `HKCU:\\${chave}`, 'PATH'])
+      expect(comSobra.status).toBe(1)
+      rmSync(ficou)
+      const limpo = ps([atalhos, ...linhasTirarPathWindows(bin, chave), ...linhasSobrasWindows([`HKCU:\\${chave}-nao-existe`], chave)], 'SilentlyContinue')
+      expect(limpo.stdout.trim()).toBe('')
+      expect(limpo.status).toBe(0)
+    } finally {
+      reg('delete', `HKCU\\${chave}`, '/f')
+    }
+  }, 120000)
+
+  // Só o analisador: os scripts inteiros mexem em atalhos e chaves de verdade e nunca rodam nos testes.
+  it.skipIf(foraDoWindows)('os scripts inteiros do Windows não têm erro de sintaxe no PowerShell', () => {
+    const dir = tmp()
+    const alvo = { node: "C:\\Users\\Ana D'Ávila\\node.exe", carregador: 'C:\\A\\iniciar.mjs', versao: '3.2.0', agenteDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', icone: 'C:\\A\\icone.ico', tamanhoKb: 1 }
+    const scripts = {
+      configurar: scriptConfigurarWindows({ ...alvo, inicioAutomatico: true, areaDeTrabalho: true }),
+      semAtalhos: scriptConfigurarWindows({ ...alvo, inicioAutomatico: false, areaDeTrabalho: false, protocolo: false }),
+      remover: scriptRemoverWindows('C:\\B'),
+    }
+    for (const [nome, texto] of Object.entries(scripts)) {
+      const arquivo = join(dir, `${nome}.ps1`)
+      // Com a marca de UTF-8 no começo, o PowerShell 5.1 lê os acentos do arquivo.
+      writeFileSync(arquivo, String.fromCharCode(0xfeff) + texto)
+      const r = ps(['$erros = $null', `[void][System.Management.Automation.Language.Parser]::ParseFile(${aspas(arquivo)}, [ref]$null, [ref]$erros)`, '$erros | ForEach-Object { [Console]::Out.WriteLine($_.Message) }', 'exit @($erros).Count'])
+      expect(r.stdout.trim(), nome).toBe('')
+      expect(r.status, nome).toBe(0)
+    }
+  }, 120000)
+
+  it('configurar avisa quando o PATH do usuário mudou e quando o Node é de um gerenciador de versões', () => {
+    const c = caminhos('win', tmp())
+    const base = { os: 'win' as const, c, versao: '3.2.0', distDir: join(tmp(), 'dist'), inicioAutomatico: false, areaDeTrabalho: false }
+    const mudou = configurar({ ...base, node: 'C:\\node\\node.exe', run: () => ({ status: 0, stdout: `${MARCA_PATH_MUDOU}\r\n`, stderr: '' }) })
+    expect(mudou.some((f) => f.includes('PATH do seu usuário') && f.includes(join(c.raiz, 'path-antes.txt')))).toBe(true)
+    expect(mudou.some((f) => f.startsWith(PREFIXO_AVISO))).toBe(false)
+    const igual = configurar({ ...base, node: 'C:\\Users\\a\\AppData\\Local\\mise\\installs\\node\\24.1.0\\node.exe', run: semRun })
+    expect(igual.some((f) => f.includes('PATH do seu usuário'))).toBe(false)
+    expect(igual.some((f) => f.startsWith(PREFIXO_AVISO) && f.includes('gerenciador de versões'))).toBe(true)
+  })
+
+  it('nodeDeGerenciador reconhece nvm, fnm, volta, mise, asdf e o link do nvm do Windows; nome parecido não conta', () => {
+    const mesmo = (p: string) => p
+    const sim = ['C:\\Users\\a\\AppData\\Roaming\\nvm\\v22.18.0\\node.exe', 'C:\\Users\\a\\AppData\\Local\\mise\\installs\\node\\24\\node.exe', 'C:\\Users\\a\\AppData\\Local\\mise\\shims\\node.exe', '/home/a/.nvm/versions/node/v24.1.0/bin/node', '/home/a/.local/share/mise/installs/node/24/bin/node', '/home/a/.volta/bin/node', '/run/user/1000/fnm_multishells/123/bin/node', '/home/a/.asdf/shims/node']
+    const nao = ['C:\\Program Files\\nodejs\\node.exe', '/usr/bin/node', '/home/voltaire/bin/node', 'C:\\Users\\nvmaria\\node.exe', '/opt/hostedtoolcache/node/24.1.0/x64/bin/node']
+    for (const p of sim) expect(nodeDeGerenciador(p, mesmo), p).toBe(true)
+    for (const p of nao) expect(nodeDeGerenciador(p, mesmo), p).toBe(false)
+    expect(nodeDeGerenciador('C:\\Program Files\\nodejs\\node.exe', () => 'C:\\Users\\a\\AppData\\Roaming\\nvm\\v22.18.0\\node.exe')).toBe(true)
+    const semArquivo = () => {
+      throw new Error('ENOENT')
+    }
+    expect(nodeDeGerenciador('/x/node', semArquivo)).toBe(false)
+  })
+
+  it('remover: PowerShell que falha não apaga as pastas e diz o que ficou', () => {
+    const c = caminhos('win', tmp())
+    mkdirSync(join(c.agente, 'versoes'), { recursive: true })
+    mkdirSync(c.bin, { recursive: true })
+    let erro: unknown
+    try {
+      remover({ os: 'win', c, tudo: false, run: () => ({ status: 1, stdout: 'PATH\r\nHKCU:\\Software\\Classes\\specialist-agent\r\n', stderr: '' }) })
+    } catch (e) {
+      erro = e
+    }
+    expect(erro).toBeInstanceOf(ErroRemocaoParcial)
+    expect((erro as Error).message).toContain('PATH, HKCU:\\Software\\Classes\\specialist-agent')
+    expect(existsSync(join(c.agente, 'versoes'))).toBe(true)
+    expect(existsSync(c.agente + '.saindo')).toBe(false)
+    expect(existsSync(c.bin)).toBe(true)
+    // PowerShell que nem terminou (tempo esgotado ou não abriu): também para.
+    expect(() => remover({ os: 'win', c, tudo: false, run: () => ({ status: -1, stdout: '', stderr: '' }) })).toThrow(/PowerShell não terminou/)
+    expect(existsSync(join(c.agente, 'versoes'))).toBe(true)
+  })
+
+  it('remover: pasta do agente em uso para antes de tirar qualquer coisa', () => {
+    const c = caminhos('win', tmp())
+    mkdirSync(c.agente, { recursive: true })
+    const chamadas: string[] = []
+    const emUso = () => {
+      throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })
+    }
+    expect(() => remover({ os: 'win', c, tudo: false, run: (cmd) => (chamadas.push(cmd), semRun()), renomear: emUso })).toThrow(/em uso \(EBUSY\)/)
+    expect(chamadas).toEqual([])
+    expect(existsSync(c.agente)).toBe(true)
+  })
+
+  it('remover: com tudo certo, a pasta do agente sai', () => {
+    const c = caminhos('win', tmp())
+    mkdirSync(join(c.agente, 'versoes', '3.2.0'), { recursive: true })
+    const feito = remover({ os: 'win', c, tudo: false, run: semRun })
+    expect(existsSync(c.agente)).toBe(false)
+    expect(existsSync(c.agente + '.saindo')).toBe(false)
+    expect(feito.join(' ')).toContain('atalhos')
   })
 })
 

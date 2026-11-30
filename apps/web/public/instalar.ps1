@@ -19,7 +19,8 @@ function Install-SpecialistAgent {
   $raiz = Join-Path $env:USERPROFILE '.specialist-agent'
   $fuso = try { (Get-TimeZone).Id } catch { '' }
   $pt = ((Get-UICulture).Name -like 'pt*') -or ((Get-Culture).Name -like 'pt*') -or ($fuso -match 'E\. South America|Central Brazilian|SA Eastern|Tocantins|Bahia')
-  function Texto($p, $e) { if ($pt) { [regex]::Unescape($p) } else { $e } }
+  # So o \uXXXX vira letra. O [regex]::Unescape quebrava em caminhos como \logs e comia a barra de \.specialist-agent.
+  function Texto($p, $e) { if ($pt) { [regex]::Replace($p, '\\u([0-9a-fA-F]{4})', { param($m) [string][char][Convert]::ToInt32($m.Groups[1].Value, 16) }) } else { $e } }
   function Diga($p, $e) { Write-Host ('  ' + (Texto $p $e)) }
   function Erro($p, $e) { Write-Host ''; Write-Host ('  ' + (Texto $p $e)) -ForegroundColor Red; Write-Host '' }
 
@@ -31,10 +32,23 @@ function Install-SpecialistAgent {
     $arq = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'arm64' } else { 'x64' }
 
     # Node.js: o do sistema, se for 20 ou mais novo e nao estiver numa pasta de gerenciador de versoes
-    # (nvm, fnm, volta...), que muda de lugar. Senao, o oficial do nodejs.org numa pasta so do agente.
+    # (nvm, fnm, volta, mise...), que muda de lugar. Senao, o oficial do nodejs.org numa pasta so do agente.
+    # O nvm-windows deixa um link em C:\Program Files\nodejs: o destino de cada link do caminho tambem conta.
+    function NodeDeGerenciador($caminho) {
+      $vistos = @($caminho)
+      $p = $caminho
+      while ($p) {
+        try { $i = Get-Item -LiteralPath $p -Force -ErrorAction Stop; if ($i.LinkType) { $vistos += @($i.Target) } } catch { }
+        $pai = Split-Path -Parent $p
+        if (-not $pai -or $pai -eq $p) { break }
+        $p = $pai
+      }
+      foreach ($v in $vistos) { if ([string]$v -match '\\nvm|\\fnm|\\volta|\\nodist|\\scoop\\apps\\nvm|\\mise\\|\\nvs\\') { return $true } }
+      return $false
+    }
     $node = $null
     $cmd = Get-Command node -ErrorAction SilentlyContinue
-    if ($cmd -and -not $env:SA_NODE_PROPRIO -and $cmd.Source -notmatch '\\nvm|\\fnm|\\volta|\\nodist|\\scoop\\apps\\nvm') {
+    if ($cmd -and -not $env:SA_NODE_PROPRIO -and -not (NodeDeGerenciador $cmd.Source)) {
       $maior = 0
       try { $maior = [int](& $cmd.Source -p "process.versions.node.split('.')[0]" 2>$null) } catch { }
       if ($maior -ge 20) { $node = $cmd.Source }

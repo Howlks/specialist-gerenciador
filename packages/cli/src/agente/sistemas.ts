@@ -31,10 +31,74 @@ export interface Alvo {
 
 // ---------- Windows ----------
 
-/** Comando no terminal (specialist-agent.cmd). */
-export const comandoWindows = (node: string, carregador: string) => `@echo off\r\n"${node}" "${carregador}" %*\r\n`
+const soAscii = (s: string) => /^[\x20-\x7e]*$/.test(s)
 
-export function scriptConfigurarWindows(a: Alvo & { icone: string; tamanhoKb: number }): string {
+/**
+ * Comando no terminal (specialist-agent.cmd). O cmd.exe lê o .cmd na página de código do console, e um caminho com
+ * acento (C:\Users\João) gravado em UTF-8 viraria lixo. Por isso o caminho dentro da pasta do usuário vai como
+ * %USERPROFILE%, que o cmd.exe troca na hora. Se ainda sobrar letra fora do ASCII (pasta fora do perfil), o console
+ * passa para UTF-8 só enquanto o comando roda e volta para a página de antes.
+ */
+export function comandoWindows(node: string, carregador: string, perfil?: string): string {
+  const base = perfil?.replace(/[\\/]+$/, '')
+  // Um % no texto do .cmd abriria uma variável: dobrado, vale como letra.
+  const literal = (s: string) => s.replace(/%/g, '%%')
+  const caminho = (p: string) => (base && p.toLowerCase().startsWith(base.toLowerCase() + '\\') ? '%USERPROFILE%' + literal(p.slice(base.length)) : literal(p))
+  const linha = `"${caminho(node)}" "${caminho(carregador)}" %*`
+  if (soAscii(linha)) return `@echo off\r\n${linha}\r\n`
+  return ['@echo off', 'setlocal', `for /f "tokens=2 delims=:." %%a in ('chcp') do set "SA_PAGINA=%%a"`, 'chcp 65001 >nul', linha, 'set "SA_SAIDA=%errorlevel%"', 'if defined SA_PAGINA chcp %SA_PAGINA% >nul', 'exit /b %SA_SAIDA%', ''].join('\r\n')
+}
+
+/** O script de configurar escreve esta linha quando mudou o PATH do usuário. */
+export const MARCA_PATH_MUDOU = 'PATH-MUDOU'
+const DESTE_BIN = "($_ -and ([Environment]::ExpandEnvironmentVariables($_).TrimEnd('\\') -ieq $bin.TrimEnd('\\')))"
+const SEM_EXPANDIR = '[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames'
+// Gravar pelo registro não avisa os programas abertos; apagar uma variável que não existe avisa (WM_SETTINGCHANGE) e não muda nada.
+const AVISAR_AMBIENTE = "[Environment]::SetEnvironmentVariable('SPECIALIST_AGENT_AVISO', $null, 'User')"
+
+/**
+ * A pasta do comando no PATH do usuário. Lê e grava o valor cru do registro, com o tipo que ele já tem: entradas como
+ * %USERPROFILE%\bin continuam com a variável. Antes de mudar, guarda o valor de antes em `copia` e diz PATH-MUDOU.
+ * `chave` só muda nos testes, para não tocar no ambiente de verdade.
+ */
+export function linhasPathWindows(bin: string, copia: string, chave = 'Environment'): string[] {
+  return [
+    '# O comando no terminal: a pasta bin no PATH do usuário, sem perder o tipo nem as variáveis do valor de antes',
+    `$bin = ${psTexto(bin)}`,
+    `$amb = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey(${psTexto(chave)})`,
+    `$p = [string]$amb.GetValue('Path', '', ${SEM_EXPANDIR})`,
+    `if (-not (($p -split ';') | Where-Object { ${DESTE_BIN} })) {`,
+    "  $tipo = if ($amb.GetValueNames() -contains 'Path') { $amb.GetValueKind('Path') } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }",
+    `  if ($p) { [IO.File]::WriteAllText(${psTexto(copia)}, $p, (New-Object Text.UTF8Encoding $false)) }`,
+    "  $amb.SetValue('Path', ((@($p.TrimEnd(';'), $bin) | Where-Object { $_ }) -join ';'), $tipo)",
+    `  ${AVISAR_AMBIENTE}`,
+    `  [Console]::Out.WriteLine(${psTexto(MARCA_PATH_MUDOU)})`,
+    '}',
+    '$amb.Close()',
+  ]
+}
+
+/** Tira a pasta do comando do PATH do usuário. Sem ela lá, o valor não é regravado. */
+export function linhasTirarPathWindows(bin: string, chave = 'Environment'): string[] {
+  return [
+    `$bin = ${psTexto(bin)}`,
+    `$amb = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${psTexto(chave)}, $true)`,
+    "if ($amb -and ($amb.GetValueNames() -contains 'Path')) {",
+    `  $p = [string]$amb.GetValue('Path', '', ${SEM_EXPANDIR})`,
+    "  $partes = @($p -split ';')",
+    `  $fica = @($partes | Where-Object { -not ${DESTE_BIN} })`,
+    '  if ($fica.Count -ne $partes.Count) {',
+    "    if (($fica -join ';')) { $amb.SetValue('Path', ($fica -join ';'), $amb.GetValueKind('Path')) } else { $amb.DeleteValue('Path', $false) }",
+    `    ${AVISAR_AMBIENTE}`,
+    '  }',
+    '}',
+    'if ($amb) { $amb.Close() }',
+  ]
+}
+
+const atalhoWindows = (pasta: 'Programs' | 'Desktop' | 'Startup', nome: string) => `(Join-Path ([Environment]::GetFolderPath('${pasta}')) '${nome}.lnk')`
+
+export function scriptConfigurarWindows(a: Alvo & { icone: string; tamanhoKb: number; copiaDoPath?: string }): string {
   const arg = (...partes: string[]) => psTexto(`"${a.carregador}" ${partes.join(' ')}`)
   return [
     "$ErrorActionPreference = 'Stop'",
@@ -49,11 +113,10 @@ export function scriptConfigurarWindows(a: Alvo & { icone: string; tamanhoKb: nu
     `  $s.Description = ${psTexto('Gerenciador de pacotes de IA para o Claude Code')}`,
     '  $s.Save()',
     '}',
-    `Atalho (Join-Path ([Environment]::GetFolderPath('Programs')) '${NOME}.lnk') ${arg('abrir')}`,
-    a.areaDeTrabalho ? `Atalho (Join-Path ([Environment]::GetFolderPath('Desktop')) '${NOME}.lnk') ${arg('abrir')}` : '',
-    a.inicioAutomatico
-      ? `Atalho (Join-Path ([Environment]::GetFolderPath('Startup')) '${NOME} (agente).lnk') ${arg('agente', 'iniciar', '--fundo')}`
-      : `Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup')) '${NOME} (agente).lnk') -ErrorAction SilentlyContinue`,
+    `Atalho ${atalhoWindows('Programs', NOME)} ${arg('abrir')}`,
+    // Sem o atalho pedido (--sem-atalho, --sem-inicio), o que uma configuração anterior criou sai.
+    a.areaDeTrabalho ? `Atalho ${atalhoWindows('Desktop', NOME)} ${arg('abrir')}` : `Remove-Item -LiteralPath ${atalhoWindows('Desktop', NOME)} -ErrorAction SilentlyContinue`,
+    a.inicioAutomatico ? `Atalho ${atalhoWindows('Startup', `${NOME} (agente)`)} ${arg('agente', 'iniciar', '--fundo')}` : `Remove-Item -LiteralPath ${atalhoWindows('Startup', `${NOME} (agente)`)} -ErrorAction SilentlyContinue`,
     '# Desinstalar em Configurações > Aplicativos, só para este usuário',
     `$k = ${psTexto(CHAVE_WINDOWS)}`,
     'New-Item -Path $k -Force | Out-Null',
@@ -69,13 +132,8 @@ export function scriptConfigurarWindows(a: Alvo & { icone: string; tamanhoKb: nu
     'Set-ItemProperty -Path $k -Name NoRepair -Value 1 -Type DWord',
     `Set-ItemProperty -Path $k -Name EstimatedSize -Value ${Math.max(1, Math.round(a.tamanhoKb))} -Type DWord`,
     ...(a.protocolo === false ? linhasTirarProtocoloWindows() : linhasProtocoloWindows(a.node, a.carregador, a.icone)),
-    '# O comando no terminal: a pasta bin no PATH do usuário',
-    `$bin = ${psTexto(a.bin)}`,
-    "$p = [Environment]::GetEnvironmentVariable('Path', 'User')",
-    "if (-not (($p -split ';') | Where-Object { $_ -ieq $bin })) { [Environment]::SetEnvironmentVariable('Path', ((@($p, $bin) | Where-Object { $_ }) -join ';'), 'User') }",
-  ]
-    .filter(Boolean)
-    .join('\n')
+    ...linhasPathWindows(a.bin, a.copiaDoPath ?? `${a.agenteDir}\\path-antes.txt`),
+  ].join('\n')
 }
 
 /** O link specialist-agent:// abre "node iniciar.mjs link <link>". O "%1" vai entre aspas e o comando link recusa sobras. */
@@ -96,16 +154,34 @@ function linhasProtocoloWindows(node: string, carregador: string, icone: string)
 
 const linhasTirarProtocoloWindows = () => [`Remove-Item -Path ${psTexto(CHAVE_PROTOCOLO_WINDOWS)} -Recurse -Force -ErrorAction SilentlyContinue`]
 
-export function scriptRemoverWindows(bin: string): string {
+/**
+ * Tira atalhos, protocolo, a entrada em Aplicativos e o PATH. No fim confere o que ficou: escreve uma linha para cada
+ * sobra e sai com 1, para o remover não apagar as pastas e dizer "removido" com restos apontando para elas.
+ */
+export function scriptRemoverWindows(bin: string, chaveAmbiente = 'Environment'): string {
   return [
     "$ErrorActionPreference = 'SilentlyContinue'",
     ...linhasTirarProtocoloWindows(),
-    `foreach ($a in @((Join-Path ([Environment]::GetFolderPath('Programs')) '${NOME}.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) '${NOME}.lnk'), (Join-Path ([Environment]::GetFolderPath('Startup')) '${NOME} (agente).lnk'))) { Remove-Item -LiteralPath $a -Force }`,
+    `$atalhos = @(${atalhoWindows('Programs', NOME)}, ${atalhoWindows('Desktop', NOME)}, ${atalhoWindows('Startup', `${NOME} (agente)`)})`,
+    'foreach ($a in $atalhos) { Remove-Item -LiteralPath $a -Force }',
     `Remove-Item -Path ${psTexto(CHAVE_WINDOWS)} -Recurse -Force`,
-    `$bin = ${psTexto(bin)}`,
-    "$p = [Environment]::GetEnvironmentVariable('Path', 'User')",
-    "if ($p) { [Environment]::SetEnvironmentVariable('Path', ((($p -split ';') | Where-Object { $_ -and $_ -ine $bin }) -join ';'), 'User') }",
+    ...linhasTirarPathWindows(bin, chaveAmbiente),
+    ...linhasSobrasWindows([CHAVE_WINDOWS, CHAVE_PROTOCOLO_WINDOWS], chaveAmbiente),
   ].join('\n')
+}
+
+/**
+ * O fim do script de remover: uma linha para cada atalho de $atalhos e cada chave que ainda existe, e PATH se a pasta
+ * $bin continua nele. Com alguma sobra, sai com 1.
+ */
+export function linhasSobrasWindows(chaves: string[], chaveAmbiente = 'Environment'): string[] {
+  return [
+    '$sobras = @($atalhos | Where-Object { Test-Path -LiteralPath $_ })',
+    `foreach ($k in @(${chaves.map(psTexto).join(', ')})) { if (Test-Path -Path $k) { $sobras += $k } }`,
+    `$amb = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${psTexto(chaveAmbiente)})`,
+    `if ($amb) { if ((([string]$amb.GetValue('Path', '', ${SEM_EXPANDIR})) -split ';') | Where-Object { ${DESTE_BIN} }) { $sobras += 'PATH' }; $amb.Close() }`,
+    'if ($sobras.Count) { $sobras | ForEach-Object { [Console]::Out.WriteLine($_) }; exit 1 }',
+  ]
 }
 
 // ---------- Mac ----------
