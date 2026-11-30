@@ -8,7 +8,7 @@ import { criarControlador } from '@specialist-agent/core/node/controlador/contro
 import { describe, expect, it } from 'vitest'
 import { CARREGADOR, caminhos } from '../src/agente/caminhos.ts'
 import { ErroRemocaoParcial, PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, marcarVersao, nodeDeGerenciador, remover, renomearComPaciencia, versaoDaPasta } from '../src/agente/instalacao.ts'
-import { MARCA_PATH_MUDOU, MARCA_PATH_MUDOU_SEM_COPIA, cabecalhoWindows, comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, linhasPathWindows, linhasSobrasWindows, linhasTirarPathWindows, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
+import { MARCA_PATH_MUDOU, MARCA_PATH_MUDOU_SEM_COPIA, cabecalhoWindows, comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, linhasAtalhosWindows, linhasPathWindows, linhasSobrasWindows, linhasTirarAtalhosWindows, linhasTirarPathWindows, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-agente-'))
 
@@ -18,17 +18,25 @@ describe('atalhos e início automático', () => {
   it('Windows: atalhos, entrada em Aplicativos e PATH do usuário, com aspas seguras', () => {
     const s = scriptConfigurarWindows({ ...alvo, icone: 'C:\\A\\icone.ico', tamanhoKb: 2048 })
     expect(s).toContain("$s.TargetPath = 'C:\\Users\\Ana D''Ávila\\node.exe'")
-    expect(s).toContain("GetFolderPath('Programs')")
-    expect(s).toContain("GetFolderPath('Startup')")
+    expect(s).toContain('function PastaDe($nome) { [Environment]::GetFolderPath($nome) }')
+    expect(s).toContain("Atalho 'Programs' 'Specialist Agent' '\"C:\\Users\\Ana D''Ávila\\.specialist-agent\\agente\\iniciar.mjs\" abrir'")
+    expect(s).toContain("Atalho 'Desktop' 'Specialist Agent' ")
+    expect(s).toContain("Atalho 'Startup' 'Specialist Agent (agente)' ")
     expect(s).toContain('agente iniciar --fundo')
     expect(s).toContain('HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SpecialistAgent')
     expect(s).toContain('agente remover')
     expect(s).not.toContain('HKLM')
     // Sem início automático e sem atalho, o que uma configuração anterior criou sai (#128).
     const semNada = scriptConfigurarWindows({ ...alvo, inicioAutomatico: false, areaDeTrabalho: false, icone: 'x', tamanhoKb: 1 })
-    expect(semNada).toContain("Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup'))")
-    expect(semNada).toContain("Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Desktop'))")
-    expect(s).not.toContain("Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Desktop'))")
+    expect(semNada).toContain("SemAtalho 'Startup' 'Specialist Agent (agente)'")
+    expect(semNada).toContain("SemAtalho 'Desktop' 'Specialist Agent'")
+    expect(semNada).not.toMatch(/^Atalho '(Desktop|Startup)'/m)
+    expect(s).not.toMatch(/^SemAtalho /m)
+    // Pasta especial ausente não derruba a lista do remover: cada atalho entra sozinho, pela mesma função.
+    const remover = scriptRemoverWindows('C:\\B')
+    expect(remover).toContain('function PastaDe($nome) { [Environment]::GetFolderPath($nome) }')
+    for (const atalho of ["'Programs' 'Specialist Agent'", "'Desktop' 'Specialist Agent'", "'Startup' 'Specialist Agent (agente)'"]) expect(remover).toContain(`$atalhos += @(ArquivoDoAtalho ${atalho})`)
+    expect(s + semNada + remover).not.toContain('Join-Path ([Environment]::GetFolderPath')
     // O PATH do usuário é lido e gravado cru, pelo registro: nada de SetEnvironmentVariable('Path'), que grava texto fixo.
     for (const script of [s, scriptRemoverWindows('C:\\B')]) {
       expect(script).toContain('DoNotExpandEnvironmentNames')
@@ -170,6 +178,80 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       reg('delete', `HKCU\\${chave}`, '/f')
     }
   }, 120000)
+
+  // Os .lnk do teste ficam em pastas temporárias: o menu Iniciar, a área de trabalho e a pasta Inicializar de verdade não entram.
+  it.skipIf(foraDoWindows)('atalhos em pastas de teste: o configurar cria e tira, o remover tira, e pasta ausente é pulada com SEM-PASTA', () => {
+    const dir = tmp()
+    const pastas = { Programs: join(dir, 'Programas'), Desktop: join(dir, 'Área de Trabalho'), Startup: join(dir, 'Inicializar') }
+    for (const p of Object.values(pastas)) mkdirSync(p)
+    const alvo = { node: process.execPath, carregador: join(dir, 'iniciar.mjs'), icone: join(dir, 'icone.ico') }
+    const lnk = { Programs: join(pastas.Programs, 'Specialist Agent.lnk'), Desktop: join(pastas.Desktop, 'Specialist Agent.lnk'), Startup: join(pastas.Startup, 'Specialist Agent (agente).lnk') }
+    const existem = () => [existsSync(lnk.Programs), existsSync(lnk.Desktop), existsSync(lnk.Startup)]
+    const cfg = (areaDeTrabalho: boolean, inicioAutomatico: boolean, p = pastas) => {
+      const r = psCru([...cabecalhoWindows('Stop'), ...linhasAtalhosWindows({ ...alvo, areaDeTrabalho, inicioAutomatico }, p)])
+      return [r.status, r.stderr, linhasDe(r.stdout)]
+    }
+    expect(cfg(true, true)).toEqual([0, '', []])
+    expect(existem()).toEqual([true, true, true])
+    const lido = psCru([...cabecalhoWindows('Stop'), `$s = (New-Object -ComObject WScript.Shell).CreateShortcut(${aspas(lnk.Startup)})`, '[Console]::Out.WriteLine($s.TargetPath)', '[Console]::Out.WriteLine($s.Arguments)'])
+    expect(linhasDe(lido.stdout)).toEqual([process.execPath, `"${alvo.carregador}" agente iniciar --fundo`])
+    // Sem o atalho pedido, o que a configuração anterior criou sai.
+    expect(cfg(false, false)).toEqual([0, '', []])
+    expect(existem()).toEqual([true, false, false])
+    // Área de trabalho ausente: o script não para (parava, até com --sem-atalho) e avisa.
+    const semDesktop = { ...pastas, Desktop: '' }
+    expect(cfg(false, true, semDesktop)).toEqual([0, '', ['SEM-PASTA Desktop']])
+    expect(cfg(true, true, semDesktop)).toEqual([0, '', ['SEM-PASTA Desktop']])
+    expect(existem()).toEqual([true, false, true])
+    expect(cfg(true, false, { Programs: '', Desktop: '', Startup: '' })).toEqual([0, '', ['SEM-PASTA Programs', 'SEM-PASTA Desktop', 'SEM-PASTA Startup']])
+    // O remover, com a conferência de sobras do fim (a chave do teste não existe: nada é criado no registro).
+    expect(cfg(true, true)).toEqual([0, '', []])
+    const chave = `Software\\SpecialistAgentTeste-${process.pid}-${Date.now()}-pastas`
+    const rem = (p = pastas) => {
+      const r = psCru([...cabecalhoWindows('SilentlyContinue'), ...linhasTirarAtalhosWindows(p), `$bin = ${aspas('C:\\B')}`, ...linhasSobrasWindows([`HKCU:\\${chave}`], chave)])
+      return [r.status, linhasDe(r.stdout)]
+    }
+    // Sem a área de trabalho, os outros dois saem (antes a lista inteira caía e nenhum saía) e o script sai com 0.
+    expect(rem(semDesktop)).toEqual([0, ['SEM-PASTA Desktop']])
+    expect(existem()).toEqual([false, true, false])
+    expect(rem()).toEqual([0, []])
+    expect(existem()).toEqual([false, false, false])
+    // Atalho que não sai continua sendo sobra, ao lado do aviso de pasta.
+    mkdirSync(join(lnk.Programs, 'preso'), { recursive: true })
+    expect(rem({ ...pastas, Startup: '' })).toEqual([1, ['SEM-PASTA Startup', lnk.Programs]])
+  }, 180000)
+
+  it('pasta especial ausente vira aviso: o configurar só afirma o atalho que criou e o remover diz que o de lá ficou', () => {
+    const c = caminhos('win', tmp())
+    const base = { os: 'win' as const, c, node: 'C:\\node\\node.exe', versao: '3.2.0', distDir: join(tmp(), 'dist') }
+    const com = (stdout: string, status = 0) => () => ({ status, stdout, stderr: '' })
+    const avisos = (feito: string[]) => feito.filter((f) => f.startsWith(PREFIXO_AVISO)).map((f) => f.slice(PREFIXO_AVISO.length))
+    const ligaSozinho = 'o agente liga sozinho quando você entra no computador'
+    const normal = configurar({ ...base, inicioAutomatico: true, areaDeTrabalho: true, run: semRun })
+    expect(normal).toContain('atalho no menu Iniciar e na área de trabalho')
+    expect(normal).toContain(ligaSozinho)
+    expect(avisos(normal)).toEqual([])
+    const semDuas = configurar({ ...base, inicioAutomatico: true, areaDeTrabalho: true, run: com('SEM-PASTA Desktop\r\nSEM-PASTA Startup\r\n') })
+    expect(semDuas).toContain('atalho no menu Iniciar')
+    expect(semDuas).not.toContain(ligaSozinho)
+    expect(avisos(semDuas)).toEqual(['a pasta da área de trabalho não foi encontrada, então o atalho de lá não foi criado', 'a pasta Inicializar não foi encontrada, então o agente não vai ligar sozinho quando você entrar no computador'])
+    // Sem atalho e sem início pedidos, o script só ia tirar o que havia: o aviso diz que o de lá ficou.
+    const soTirava = configurar({ ...base, inicioAutomatico: false, areaDeTrabalho: false, run: com('SEM-PASTA Programs\r\nSEM-PASTA Desktop\r\nSEM-PASTA Startup\r\n') })
+    expect(soTirava.some((f) => f.startsWith('atalho '))).toBe(false)
+    expect(avisos(soTirava)).toEqual(['a pasta do menu Iniciar não foi encontrada, então o atalho de lá não foi criado', 'a pasta da área de trabalho não foi encontrada: se havia um atalho lá, ele ficou', 'a pasta Inicializar não foi encontrada: se havia um atalho lá, ele ficou'])
+    // No remover, a linha SEM-PASTA não é sobra: vira aviso, com ou sem outra coisa que ficou.
+    let parou: ErroRemocaoParcial | undefined
+    try {
+      remover({ os: 'win', c, tudo: false, run: com('SEM-PASTA Desktop\r\nPATH\r\n', 1) })
+    } catch (e) {
+      parou = e as ErroRemocaoParcial
+    }
+    expect(parou).toBeInstanceOf(ErroRemocaoParcial)
+    expect(parou!.message).toContain('(ficou no Windows: PATH)')
+    expect(avisos(parou!.feito)).toEqual(['a pasta da área de trabalho não foi encontrada: se havia um atalho lá, ele ficou'])
+    expect(() => remover({ os: 'win', c, tudo: false, run: com('SEM-PASTA Desktop\r\n', 1) })).toThrow(/PowerShell não terminou/)
+    expect(avisos(remover({ os: 'win', c, tudo: false, run: com('SEM-PASTA Startup\r\n') }))).toEqual(['a pasta Inicializar não foi encontrada: se havia um atalho lá, ele ficou'])
+  })
 
   it('os dois scripts começam calando o progresso e pondo a saída em UTF-8; o de configurar leva o trap', () => {
     const comum = ["$ProgressPreference = 'SilentlyContinue'", '[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false']

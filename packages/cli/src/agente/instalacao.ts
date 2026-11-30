@@ -14,8 +14,11 @@ import {
   DESKTOP_LINK_LINUX,
   MARCA_PATH_MUDOU,
   MARCA_PATH_MUDOU_SEM_COPIA,
+  MARCA_SEM_PASTA,
   MIME_PROTOCOLO,
   NOME,
+  PASTAS_WINDOWS,
+  type PastaWindows,
   ROTULO_MAC,
   appleScriptLinkMac,
   comandoUnix,
@@ -150,6 +153,14 @@ function comandoEhNosso(c: Caminhos): boolean {
 /** Linhas do `feito` que começam assim são avisos, não sucesso: quem imprime mostra com outro símbolo. */
 export const PREFIXO_AVISO = 'aviso: '
 
+/** As pastas especiais do Windows que o script não achou (uma linha SEM-PASTA para cada). */
+const pastasAusentes = (linhas: string[]): PastaWindows[] => PASTAS_WINDOWS.filter((p) => linhas.includes(`${MARCA_SEM_PASTA} ${p}`))
+
+const NOME_DA_PASTA: Record<PastaWindows, string> = { Programs: 'a pasta do menu Iniciar', Desktop: 'a pasta da área de trabalho', Startup: 'a pasta Inicializar' }
+
+/** O aviso de pasta ausente. `faltou` diz o que deixou de ser criado; null quando o script só ia tirar o atalho de lá. */
+const avisoSemPasta = (pasta: PastaWindows, faltou: string | null) => `${PREFIXO_AVISO}${NOME_DA_PASTA[pasta]} não foi encontrada` + (faltou ? `, então ${faltou}` : ': se havia um atalho lá, ele ficou')
+
 /** Grava o comando do terminal (Mac e Linux) só se o lugar está livre ou já é nosso. Devolve o aviso, ou null se gravou. */
 function gravarComandoUnix(c: Caminhos, node: string): string | null {
   if (lstatSync(c.comando, { throwIfNoEntry: false }) && !comandoEhNosso(c)) return `${PREFIXO_AVISO}o comando specialist-agent no terminal não foi criado: já existe outro arquivo em ${c.comando} (não mexi nele)`
@@ -229,6 +240,8 @@ export function configurar(o: Configuracao): string[] {
   const run = o.run || rodar
   const feito: string[] = []
   let avisoComando: string | null = null
+  /** Windows sem a pasta Inicializar: o atalho do início automático não foi criado. */
+  let semInicio = false
   mkdirSync(c.agente, { recursive: true })
   for (const n of ['icone.png', 'icone.ico']) {
     const de = join(o.distDir, 'icones', n)
@@ -246,9 +259,17 @@ export function configurar(o: Configuracao): string[] {
     const script = scriptConfigurarWindows({ ...alvo, icone: join(c.agente, 'icone.ico'), tamanhoKb: tamanhoKb(join(c.versoes, o.versao)), copiaDoPath })
     const r = run('powershell.exe', [...PS, psCodificado(script)])
     if (r.status !== 0) throw new Error(`não consegui criar os atalhos do Windows: ${(r.stderr || r.stdout).trim().slice(0, 300)}`)
-    feito.push('atalho no menu Iniciar' + (o.areaDeTrabalho ? ' e na área de trabalho' : ''), 'Specialist Agent em Configurações > Aplicativos (para desinstalar)')
     // As marcas do script valem pela linha inteira: uma é o começo da outra.
     const linhas = linhasDe(r.stdout)
+    // Pasta especial que não existe: o atalho de lá foi pulado. Só entra em `feito` o atalho que foi criado.
+    const semPasta = pastasAusentes(linhas)
+    const atalhos = [!semPasta.includes('Programs') && 'no menu Iniciar', o.areaDeTrabalho && !semPasta.includes('Desktop') && 'na área de trabalho'].filter(Boolean)
+    if (atalhos.length) feito.push(`atalho ${atalhos.join(' e ')}`)
+    feito.push('Specialist Agent em Configurações > Aplicativos (para desinstalar)')
+    if (semPasta.includes('Programs')) feito.push(avisoSemPasta('Programs', 'o atalho de lá não foi criado'))
+    if (semPasta.includes('Desktop')) feito.push(avisoSemPasta('Desktop', o.areaDeTrabalho ? 'o atalho de lá não foi criado' : null))
+    if (semPasta.includes('Startup')) feito.push(avisoSemPasta('Startup', o.inicioAutomatico ? 'o agente não vai ligar sozinho quando você entrar no computador' : null))
+    semInicio = semPasta.includes('Startup')
     if (linhas.includes(MARCA_PATH_MUDOU)) feito.push(`a pasta ${c.bin} entrou no PATH do seu usuário (o valor de antes ficou em ${copiaDoPath})`)
     else if (linhas.includes(MARCA_PATH_MUDOU_SEM_COPIA)) feito.push(`a pasta ${c.bin} entrou no PATH do seu usuário (ele estava vazio antes)`)
   } else if (os === 'mac') {
@@ -287,7 +308,7 @@ export function configurar(o: Configuracao): string[] {
   } else if (os === 'win' || registrarProtocolo({ os, c, node: o.node, run })) feito.push('os botões Instalar e Remover do site abrem o gerenciador (links specialist-agent://, só para este usuário)')
   else feito.push('os links specialist-agent:// não foram registrados; o site mostra o link de sempre')
   gravarPreferencias(c, { inicioAutomatico: o.inicioAutomatico, areaDeTrabalho: o.areaDeTrabalho, protocolo })
-  if (o.inicioAutomatico) feito.push('o agente liga sozinho quando você entra no computador')
+  if (o.inicioAutomatico && !semInicio) feito.push('o agente liga sozinho quando você entra no computador')
   feito.push(avisoComando || `o comando specialist-agent no terminal (${c.comando})`)
   if (nodeDeGerenciador(o.node)) feito.push(`${PREFIXO_AVISO}os atalhos usam o Node de um gerenciador de versões (${o.node}). Se essa versão sair ou mudar de lugar, eles param de abrir: rode "npx specialist-agent abrir" de novo, ou instale pelo site, que traz um Node só do agente`)
   return feito
@@ -478,13 +499,16 @@ export function remover(o: Remocao): string[] {
   }
   if (os === 'win') {
     const r = run('powershell.exe', [...PS, psCodificado(scriptRemoverWindows(c.bin))])
+    const linhas = linhasDe(r.stdout)
+    // Pasta especial que não existe: o script não tinha como tirar o atalho de lá. Não é sobra, é aviso.
+    const semPasta = pastasAusentes(linhas).map((p) => avisoSemPasta(p, null))
     if (r.status !== 0) {
       // O script escreve uma linha para cada coisa que não saiu. Sem linha nenhuma, ele nem terminou.
-      const sobras = r.stdout.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+      const sobras = linhas.filter((l) => !l.startsWith(`${MARCA_SEM_PASTA} `))
       const ficou = sobras.length ? `ficou no Windows: ${sobras.join(', ')}` : 'o PowerShell não terminou'
-      throw new ErroRemocaoParcial(`não tirei tudo (${ficou}). As pastas do agente continuam no lugar: rode o remover de novo.${voltar()}`, feito)
+      throw new ErroRemocaoParcial(`não tirei tudo (${ficou}). As pastas do agente continuam no lugar: rode o remover de novo.${voltar()}`, [...feito, ...semPasta])
     }
-    feito.push('atalhos, início automático, os links specialist-agent:// e a entrada em Configurações > Aplicativos')
+    feito.push('atalhos, início automático, os links specialist-agent:// e a entrada em Configurações > Aplicativos', ...semPasta)
   } else if (os === 'mac') {
     tirarProtocolo({ os, c, run })
     const uid = typeof process.getuid === 'function' ? process.getuid() : 0

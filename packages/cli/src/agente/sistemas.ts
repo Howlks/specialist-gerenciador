@@ -102,7 +102,76 @@ export function linhasTirarPathWindows(bin: string, chave = CHAVE_AMBIENTE): str
   ]
 }
 
-const atalhoWindows = (pasta: 'Programs' | 'Desktop' | 'Startup', nome: string) => `(Join-Path ([Environment]::GetFolderPath('${pasta}')) '${nome}.lnk')`
+/** As pastas especiais do Windows que recebem atalho: menu Iniciar, área de trabalho e Inicializar. */
+export type PastaWindows = 'Programs' | 'Desktop' | 'Startup'
+export const PASTAS_WINDOWS: PastaWindows[] = ['Programs', 'Desktop', 'Startup']
+/** Só os testes passam: as três pastas como texto, no lugar das pastas de verdade do usuário. Vazio é pasta ausente. */
+export type PastasWindows = Record<PastaWindows, string>
+/** Os scripts escrevem "SEM-PASTA <nome>" quando a pasta especial não existe e o atalho de lá foi pulado. */
+export const MARCA_SEM_PASTA = 'SEM-PASTA'
+const ATALHO_ABRIR = NOME
+const ATALHO_INICIO = `${NOME} (agente)`
+
+/**
+ * `PastaDe` devolve a pasta especial, ou vazio quando ela não existe (área de trabalho redirecionada para um lugar que
+ * saiu do ar, por exemplo). `ArquivoDoAtalho` devolve o caminho do .lnk; sem a pasta, escreve SEM-PASTA e não devolve nada.
+ */
+function linhasPastaDe(pastas?: PastasWindows): string[] {
+  return [
+    ...(pastas ? [`$pastas = @{ ${PASTAS_WINDOWS.map((p) => `${p} = ${psTexto(pastas[p])}`).join('; ')} }`, 'function PastaDe($nome) { $pastas[$nome] }'] : ['function PastaDe($nome) { [Environment]::GetFolderPath($nome) }']),
+    'function ArquivoDoAtalho($pasta, $nome) {',
+    '  $d = PastaDe $pasta',
+    `  if ($d) { Join-Path $d ($nome + '.lnk') } else { [Console]::Out.WriteLine(${psTexto(MARCA_SEM_PASTA + ' ')} + $pasta) }`,
+    '}',
+  ]
+}
+
+/**
+ * Cria os atalhos do configurar. Sem o atalho pedido (--sem-atalho, --sem-inicio), o que uma configuração anterior
+ * criou sai. Pasta especial ausente não para o script: o atalho de lá é pulado, com a linha SEM-PASTA.
+ */
+export function linhasAtalhosWindows(a: Pick<Alvo, 'node' | 'carregador' | 'inicioAutomatico' | 'areaDeTrabalho'> & { icone: string }, pastas?: PastasWindows): string[] {
+  const arg = (...partes: string[]) => psTexto(`"${a.carregador}" ${partes.join(' ')}`)
+  const criar = (pasta: PastaWindows, nome: string, argumentos: string) => `Atalho ${psTexto(pasta)} ${psTexto(nome)} ${argumentos}`
+  const tirar = (pasta: PastaWindows, nome: string) => `SemAtalho ${psTexto(pasta)} ${psTexto(nome)}`
+  return [
+    '$ws = New-Object -ComObject WScript.Shell',
+    ...linhasPastaDe(pastas),
+    'function Atalho($pasta, $nome, $argumentos) {',
+    '  $arquivo = ArquivoDoAtalho $pasta $nome',
+    '  if (-not $arquivo) { return }',
+    '  $s = $ws.CreateShortcut($arquivo)',
+    `  $s.TargetPath = ${psTexto(a.node)}`,
+    '  $s.Arguments = $argumentos',
+    `  $s.IconLocation = ${psTexto(a.icone)}`,
+    '  $s.WorkingDirectory = $env:USERPROFILE',
+    '  $s.WindowStyle = 7',
+    `  $s.Description = ${psTexto('Gerenciador de pacotes de IA para o Claude Code')}`,
+    '  $s.Save()',
+    '}',
+    'function SemAtalho($pasta, $nome) {',
+    '  $arquivo = ArquivoDoAtalho $pasta $nome',
+    '  if ($arquivo) { Remove-Item -LiteralPath $arquivo -ErrorAction SilentlyContinue }',
+    '}',
+    criar('Programs', ATALHO_ABRIR, arg('abrir')),
+    a.areaDeTrabalho ? criar('Desktop', ATALHO_ABRIR, arg('abrir')) : tirar('Desktop', ATALHO_ABRIR),
+    a.inicioAutomatico ? criar('Startup', ATALHO_INICIO, arg('agente', 'iniciar', '--fundo')) : tirar('Startup', ATALHO_INICIO),
+  ]
+}
+
+/**
+ * Tira os atalhos no remover. A lista $atalhos (que a conferência de sobras usa) é montada um a um: pasta especial
+ * ausente fica fora dela, com a linha SEM-PASTA, em vez de derrubar a lista inteira.
+ */
+export function linhasTirarAtalhosWindows(pastas?: PastasWindows): string[] {
+  const atalhos: [PastaWindows, string][] = [['Programs', ATALHO_ABRIR], ['Desktop', ATALHO_ABRIR], ['Startup', ATALHO_INICIO]]
+  return [
+    ...linhasPastaDe(pastas),
+    '$atalhos = @()',
+    ...atalhos.map(([pasta, nome]) => `$atalhos += @(ArquivoDoAtalho ${psTexto(pasta)} ${psTexto(nome)})`),
+    'foreach ($a in $atalhos) { Remove-Item -LiteralPath $a -Force }',
+  ]
+}
 
 /**
  * O começo dos dois scripts. O Node lê a saída do PowerShell como UTF-8, e o PowerShell 5.1 escreve na página de código
@@ -120,24 +189,9 @@ export function cabecalhoWindows(preferencia: 'Stop' | 'SilentlyContinue'): stri
 }
 
 export function scriptConfigurarWindows(a: Alvo & { icone: string; tamanhoKb: number; copiaDoPath?: string }): string {
-  const arg = (...partes: string[]) => psTexto(`"${a.carregador}" ${partes.join(' ')}`)
   return [
     ...cabecalhoWindows('Stop'),
-    '$ws = New-Object -ComObject WScript.Shell',
-    'function Atalho($arquivo, $argumentos) {',
-    '  $s = $ws.CreateShortcut($arquivo)',
-    `  $s.TargetPath = ${psTexto(a.node)}`,
-    '  $s.Arguments = $argumentos',
-    `  $s.IconLocation = ${psTexto(a.icone)}`,
-    '  $s.WorkingDirectory = $env:USERPROFILE',
-    '  $s.WindowStyle = 7',
-    `  $s.Description = ${psTexto('Gerenciador de pacotes de IA para o Claude Code')}`,
-    '  $s.Save()',
-    '}',
-    `Atalho ${atalhoWindows('Programs', NOME)} ${arg('abrir')}`,
-    // Sem o atalho pedido (--sem-atalho, --sem-inicio), o que uma configuração anterior criou sai.
-    a.areaDeTrabalho ? `Atalho ${atalhoWindows('Desktop', NOME)} ${arg('abrir')}` : `Remove-Item -LiteralPath ${atalhoWindows('Desktop', NOME)} -ErrorAction SilentlyContinue`,
-    a.inicioAutomatico ? `Atalho ${atalhoWindows('Startup', `${NOME} (agente)`)} ${arg('agente', 'iniciar', '--fundo')}` : `Remove-Item -LiteralPath ${atalhoWindows('Startup', `${NOME} (agente)`)} -ErrorAction SilentlyContinue`,
+    ...linhasAtalhosWindows(a),
     '# Desinstalar em Configurações > Aplicativos, só para este usuário',
     `$k = ${psTexto(CHAVE_WINDOWS)}`,
     'New-Item -Path $k -Force | Out-Null',
@@ -178,13 +232,13 @@ const linhasTirarProtocoloWindows = () => [`Remove-Item -Path ${psTexto(CHAVE_PR
 /**
  * Tira atalhos, protocolo, a entrada em Aplicativos e o PATH. No fim confere o que ficou: escreve uma linha para cada
  * sobra e sai com 1, para o remover não apagar as pastas e dizer "removido" com restos apontando para elas.
+ * Pasta especial ausente não é sobra: o script escreve SEM-PASTA e, sem outra coisa que ficou, sai com 0.
  */
 export function scriptRemoverWindows(bin: string, chaveAmbiente = 'Environment'): string {
   return [
     ...cabecalhoWindows('SilentlyContinue'),
     ...linhasTirarProtocoloWindows(),
-    `$atalhos = @(${atalhoWindows('Programs', NOME)}, ${atalhoWindows('Desktop', NOME)}, ${atalhoWindows('Startup', `${NOME} (agente)`)})`,
-    'foreach ($a in $atalhos) { Remove-Item -LiteralPath $a -Force }',
+    ...linhasTirarAtalhosWindows(),
     `Remove-Item -Path ${psTexto(CHAVE_WINDOWS)} -Recurse -Force`,
     ...linhasTirarPathWindows(bin, chaveAmbiente),
     ...linhasSobrasWindows([CHAVE_WINDOWS, CHAVE_PROTOCOLO_WINDOWS], chaveAmbiente),
