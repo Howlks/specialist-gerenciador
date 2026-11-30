@@ -39,7 +39,7 @@ R20. O build grava `tok` no item `regra`: a conta de R4 (ou `custoRegra`) sobre 
 **Unificar e nunca regravar**
 R21. `regras unificar` olha a pasta atual. Com `AGENTS.md` legível e não vazio, e sem `CLAUDE.md` nem `.claude/CLAUDE.md` (arquivo, pasta ou atalho), cria `CLAUDE.md` com `@AGENTS.md` e uma quebra de linha: o Claude Code lê o que o Cursor e o Codex já leem. Se o `CLAUDE.md` existe, nada muda e sai com 0: sem `@AGENTS.md` nele, a saída diz a linha para pôr à mão; com, diz que já usa. Sem `AGENTS.md`, ou ilegível, sai com 1 e nada muda.
 R22. O `unificar` pede a confirmação de R17 (`[s/N]`, `--sim`, `--simular`, sem terminal sai com 1), mostra caminho e conteúdo antes e grava como R18.
-R23. Nenhuma ação de `regras` regrava arquivo que existe: `instalar` e `unificar` só criam (R18), guardar e devolver só movem, `listar` só lê. Arquivo que não deu para ler nunca é movido nem trocado (R8, R9). A gravação do JSON e do TOML das IAs segue `planejado/correcoes-antes-de-abrir.md` R1.
+R23. Nenhuma ação de `regras` regrava arquivo que existe: `instalar` e `unificar` só criam (R18), guardar e devolver só movem, `listar` só lê. Arquivo que não deu para ler nunca é movido nem trocado (R8, R9). A gravação do JSON e do TOML das IAs segue `nucleo/controlador-biblioteca.md` R16.
 
 ## Arquivos
 

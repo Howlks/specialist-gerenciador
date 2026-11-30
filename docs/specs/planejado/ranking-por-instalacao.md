@@ -10,7 +10,7 @@ Quem quiser liga, no gerenciador, uma contagem anônima: a cada item do catálog
 
 **Ligar**
 R1. Novo ajuste `contar`, padrão `false`, em `~/.specialist-agent/app-settings.json`. Só o booleano `true` liga; outro valor lido do arquivo vale desligado. Muda `gerenciador/ajustes.md` R1 e R3.
-R2. A chamada `settings` com `contar: true` exige a chave da janela, como as de `planejado/correcoes-antes-de-abrir.md` R7: sem ela, recusa com `PrecisaConfirmar` e nada muda. Pedido do site, do terminal ou do conector MCP não liga. `contar: false` não exige.
+R2. A chamada `settings` com `contar: true` exige a chave da janela, como as de `gerenciador/confirmacao-na-janela.md` R1: sem ela, recusa com `PrecisaConfirmar` e nada muda. Pedido do site, do terminal ou do conector MCP não liga. `contar: false` não exige.
 R3. Só a tela de Ajustes mostra a opção, desligada de início, com o que é enviado (R7) e o que não é. Instalar, atualizar ou abrir uma tela não a liga, e nenhuma pergunta aparece fora dela.
 R4. Com `DO_NOT_TRACK=1` ou `SA_NO_NET` no ambiente do agente, nada é enviado, mesmo com `contar` ligado.
 
@@ -70,7 +70,7 @@ R23. Nada liga sozinho: `CONTAGEM_URL` e `contagem.leitura` ficam vazios e o rep
 
 - A sugestão "Os mais instalados" é uma lista fixa de 6 ids, e o rótulo promete outra coisa. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`, `apps/gerenciador/src/interface/src/i18n/pt/base.ts:196`
 - O site é estático, sem servidor do projeto para guardar a contagem (`operacao/publicacao-do-site-e-manutencao.md`).
-- A chamada `settings` não pede a chave da janela para nenhum ajuste; `planejado/correcoes-antes-de-abrir.md` R7 passa a pedir para `base` e outros, e R2 daqui acrescenta `contar: true`. `apps/gerenciador/src/agente/rpc.ts:196`
+- A chamada `settings` já pede a chave da janela para todo ajuste (`gerenciador/confirmacao-na-janela.md` R1): `contar: true` já fica coberto. A R2 daqui deixa `contar: false` sem a chave, e o código de hoje pede a chave também nesse caso. `apps/gerenciador/src/agente/rpc.ts:223`
 - O arquivo de ajustes é lido sem validação. `apps/gerenciador/src/agente/store.ts:11`
 - O `git add` da Action lista os arquivos um a um: `data/instalacoes.json` ficaria fora do commit. `.github/workflows/atualizar-catalogo.yml:45`
 - Cinco textos dizem que não há telemetria. `apps/web/src/features/legal/app.ts:10`, `apps/web/src/features/legal/transparencia.ts:54`, `apps/web/src/features/legal/seguranca.ts:108`, `apps/web/src/lib/i18n/textos/apoio.ts:38`, `apps/web/src/lib/i18n/textos/inicio.ts:76`

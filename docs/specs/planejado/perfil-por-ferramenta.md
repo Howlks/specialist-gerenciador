@@ -19,9 +19,9 @@ R5. Claude Code: cada ferramenta desligada vira a entrada `mcp__<conector>__<fer
 R6. Codex: a tabela `[mcp_servers.<conector>]` ganha `enabled_tools = [...]` com as ferramentas ligadas, na ordem da medida; só a linha da chave muda. Se a chave já existe, a do perfil a substitui e a restauração volta o valor de antes (sem valor antes, tira a linha). Valor da chave em várias linhas não é mexido: o conector entra em `semFiltro` (`valor em várias linhas`).
 R7. Cursor não tem filtro: o conector que o perfil quer fica inteiro (ligado ou devolvido) e entra em `semFiltro` (`esta IA não filtra ferramenta`). O resultado traz os tokens do conector inteiro (`tokensCheio`, com `~` se estimado), para a pessoa ver quanto sobra; o conector nunca é guardado por causa do filtro.
 R8. Conector que o perfil quer filtrado e está na biblioteca é devolvido (`nucleo/controlador-perfis.md` R10) e filtrado em seguida.
-R9. `perfis.<ia>` do manifesto ganha `filtros[]`: conector, arquivo e o que foi acrescentado (Claude Code: as entradas; Codex: o valor de antes ou `null`). A anotação entra antes de mexer no arquivo e sai se a mudança falha (`nucleo/controlador-biblioteca.md` R4). A gravação segue `planejado/correcoes-antes-de-abrir.md` R1 e R2. Muda `nucleo/controlador-biblioteca.md` R3.
+R9. `perfis.<ia>` do manifesto ganha `filtros[]`: conector, arquivo e o que foi acrescentado (Claude Code: as entradas; Codex: o valor de antes ou `null`). A anotação entra antes de mexer no arquivo e sai se a mudança falha (`nucleo/controlador-biblioteca.md` R4). A gravação segue `nucleo/controlador-biblioteca.md` R16 e R17. Muda `nucleo/controlador-biblioteca.md` R3.
 R10. Perfil sobre perfil ativo tira os filtros que o novo não repete e grava os dele. `perfil --restaurar` tira todos os filtros da IA e deixa os arquivos de configuração como estavam antes do primeiro perfil. `biblioteca guardar` e `devolver` à mão não mexem nos filtros.
-R11. `--simular` calcula o filtro e não grava arquivo nem `filtros`. `ativar_perfil` nunca grava (`planejado/correcoes-antes-de-abrir.md` R4): o resultado traz o filtro como simulação.
+R11. `--simular` calcula o filtro e não grava arquivo nem `filtros`. `ativar_perfil` nunca grava (`nucleo/conector-mcp.md` R9): o resultado traz o filtro como simulação.
 R12. `perfil` não mede nem roda conector. A lista de bloqueio do Claude Code vem da última medida: ferramenta que o conector ganhar depois entra até nova medida e novo `perfil`. No Codex a lista é de permitidas: ferramenta nova fica desligada. `perfil` nunca liga o conector para medir.
 
 **Custo**
@@ -56,7 +56,6 @@ R17. `ativar_perfil` devolve também `filtradas` (`conector`, `ligadas`, `total`
 - `executar` conta o custo cheio de quem volta (`packages/core/src/node/controlador/controlador.ts:267`), sem filtro.
 - `--medir` só mede conector do usuário (`packages/core/src/node/controlador/controlador.ts:426`): plugin e projeto ficam fora (R3).
 - Suspeita: o Claude Code troca por `_` os caracteres do nome do conector que não são letra, número ou `-`; a conta e o `deny` usariam o nome cru (`packages/core/src/node/controlador/adaptador.ts:203`, `packages/core/src/controlador/tokens.ts:32`).
-- `ativar_perfil` grava sem confirmação (`packages/cli/src/mcp/controlador.ts:48-51`); `planejado/correcoes-antes-de-abrir.md` R4, que entra antes, corrige (R11).
 - Fora desta spec: conector de plugin e de projeto não são filtrados, porque a medida só pega conector do usuário (R3; `nucleo/controlador-medicao-de-custo.md`).
 - Fora desta spec: comando `perfil ferramentas`, que monta a lista por comando, no PR seguinte desta mesma área; a janela que edita a lista fica em `planejado/tela-de-perfis.md`; a IA que sugere a lista pela tarefa fica em `planejado/conselheiro.md`.
 - Fora desta spec: gravar o filtro por projeto em vez do `settings.json` do usuário fica em `planejado/mais-ias-e-manifesto.md` ("Perfil no manifesto").

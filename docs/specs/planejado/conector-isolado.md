@@ -68,7 +68,7 @@ R21. Leitura do sistema, só leitura, por sistema: no Mac, `/usr`, `/bin`, `/Sys
 - O lançador chega por `npx -y specialist-agent`, sem versão fixa, como o conector de hoje (`packages/core/src/controlador/roteador.ts:27`).
 - suspeita: `npx --offline` sobe só com o `npm cache add` feito antes, e o `bwrap` do runner do Ubuntu pode negar user namespaces sem o ajuste do AppArmor; o teste "Mecanismo" decide, e falhando ele, a regra R20 ou R18 muda antes de construir.
 - Fora desta spec: escolher os limites na janela, com `pickFolder` e o modal do plano, e levá-los no pedido do conector MCP (`gerenciador/confirmacao-na-janela.md` R16 e `gerenciador/plano-e-uso-avancado.md`).
-- Fora desta spec: isolar um conector que já está registrado, no Claude Code, no Cursor e no Codex (`planejado/correcoes-antes-de-abrir.md` R1 e R2, `planejado/gerenciar-cursor-e-codex.md`).
+- Fora desta spec: isolar um conector que já está registrado, no Claude Code, no Cursor e no Codex (`nucleo/controlador-biblioteca.md` R16 e R17, `planejado/gerenciar-cursor-e-codex.md`).
 - Fora desta spec: a medição passar pelo lançador (`nucleo/controlador-medicao-de-custo.md`).
 - Fora desta spec: conector que vem dentro de plugin (`nucleo/plugin-e-marketplace.md`).
 - Fora desta spec: isolamento no Windows (AppContainer ou token restrito, com programa auxiliar nativo), rede com lista de destinos no Linux (ponte entre o `bwrap` e o proxy), `uvx`, pasta só de leitura, curinga de nome e limites sugeridos pelo catálogo por item; ainda sem spec dona.
