@@ -3,7 +3,9 @@ import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, read
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { gravarJson, gravarTexto, mover } from '../src/node/controlador/arquivos.ts'
+import { ErroMudouNoMeio, gravarConfig, gravarJson, gravarTexto, mover } from '../src/node/controlador/arquivos.ts'
+import { criarControlador } from '../src/node/controlador/controlador.ts'
+import { montarCasa } from './casa-falsa.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
 const velho = (arquivo: string, segundos: number) => {
@@ -111,5 +113,88 @@ describe('mover para outro disco', () => {
     mkdirSync(para, { recursive: true })
     expect(() => mover(de, para, { renomear: outroDisco })).toThrow(/já existe/)
     expect(readFileSync(join(de, 'SKILL.md'), 'utf8')).toBe('inteira')
+  })
+})
+describe('arquivo de outra ferramenta que mudou entre a leitura e a gravação', () => {
+  const ler = (p: string) => readFileSync(p, 'utf8')
+
+  it('gravarConfig com o texto lido: grava se o arquivo ainda é o mesmo, recusa se mudou, sem cópia nem temporário', () => {
+    const dir = tmp()
+    const arquivo = join(dir, '.claude.json')
+    writeFileSync(arquivo, '{"a":1}')
+    gravarConfig(arquivo, '{"a":2}', new Set(), { esperado: '{"a":1}' })
+    expect(ler(arquivo)).toBe('{"a":2}')
+    expect(ler(arquivo + '.sa-bak')).toBe('{"a":1}')
+    // Outro programa gravou depois da leitura: a mudança não entra e o arquivo fica como o outro deixou.
+    writeFileSync(arquivo, '{"a":2,"doClaude":true}')
+    expect(() => gravarConfig(arquivo, '{"a":3}', new Set(), { esperado: '{"a":2}' })).toThrow(ErroMudouNoMeio)
+    expect(() => gravarConfig(arquivo, '{"a":3}', new Set(), { esperado: '{"a":2}' })).toThrow(arquivo)
+    expect(ler(arquivo)).toBe('{"a":2,"doClaude":true}')
+    expect(ler(arquivo + '.sa-bak')).toBe('{"a":1}')
+    expect(readdirSync(dir).sort()).toEqual(['.claude.json', '.claude.json.sa-bak'])
+  })
+
+  it('arquivo que não existia na leitura e apareceu, ou que existia e sumiu, também recusa', () => {
+    const dir = tmp()
+    const arquivo = join(dir, 'mcp.json')
+    gravarConfig(arquivo, '{}', new Set(), { esperado: null })
+    expect(ler(arquivo)).toBe('{}')
+    expect(() => gravarConfig(arquivo, '{"x":1}', new Set(), { esperado: null })).toThrow(ErroMudouNoMeio)
+    expect(ler(arquivo)).toBe('{}')
+    const sumiu = join(dir, 'sumiu.json')
+    expect(() => gravarTexto(sumiu, '{"x":1}', { esperado: '{}' })).toThrow(ErroMudouNoMeio)
+    expect(existsSync(sumiu)).toBe(false)
+  })
+
+  /** Um controlador em que outro programa regrava o arquivo logo depois de a biblioteca ler (uma vez só). */
+  function comIntruso(arquivo: (home: string) => string, novo: (antes: string) => string) {
+    const casa = montarCasa()
+    const alvo = arquivo(casa.home)
+    let armado = false
+    let gravado = ''
+    const agora = () => {
+      if (armado) {
+        armado = false
+        gravado = novo(ler(alvo))
+        writeFileSync(alvo, gravado)
+      }
+      return new Date('2026-11-09T12:00:00Z')
+    }
+    const ctl = criarControlador({ home: casa.home, projeto: casa.projeto, env: {}, os: 'linux', catalog: null, agora })
+    const item = (id: string) => ctl.universo(id.split(':')[0] as 'claude').find((i) => i.id === id)!
+    return { casa, ctl, alvo, item, armar: () => (armado = true), gravado: () => gravado }
+  }
+  const comChave = (antes: string) => JSON.stringify({ ...JSON.parse(antes), oauthAccount: { doClaude: true } }, null, 2) + '\n'
+
+  it('guardar um conector (json): a mudança do outro programa fica, o conector não sai e nada sobra na biblioteca', () => {
+    const t = comIntruso((home) => join(home, '.claude.json'), comChave)
+    const item = t.item('claude:mcp:playwright')
+    t.armar()
+    expect(() => t.ctl.biblioteca.guardar(item)).toThrow(ErroMudouNoMeio)
+    expect(ler(t.alvo)).toBe(t.gravado())
+    expect(JSON.parse(ler(t.alvo)).mcpServers.playwright).toBeDefined()
+    expect(t.ctl.biblioteca.ler().guardados).toEqual([])
+    expect(existsSync(join(t.casa.home, '.specialist-agent', 'biblioteca', 'claude', 'mcp', 'playwright.json'))).toBe(false)
+    // Sem ninguém no meio, a tentativa seguinte passa e leva a mudança do outro programa junto.
+    t.ctl.biblioteca.guardar(t.item('claude:mcp:playwright'))
+    const depois = JSON.parse(ler(t.alvo))
+    expect(depois.mcpServers.playwright).toBeUndefined()
+    expect(depois.oauthAccount).toEqual({ doClaude: true })
+  })
+
+  it('guardar um plugin (flag do settings.json) e um conector do Codex (toml): mesma recusa', () => {
+    const s = comIntruso((home) => join(home, '.claude', 'settings.json'), comChave)
+    const plugin = s.item('claude:plugin:vid@mkt')
+    s.armar()
+    expect(() => s.ctl.biblioteca.guardar(plugin)).toThrow(ErroMudouNoMeio)
+    expect(ler(s.alvo)).toBe(s.gravado())
+    expect(s.ctl.biblioteca.ler().guardados).toEqual([])
+
+    const c = comIntruso((home) => join(home, '.codex', 'config.toml'), (antes) => antes + '\n# linha do Codex\n')
+    const conector = c.item('codex:mcp:blender')
+    c.armar()
+    expect(() => c.ctl.biblioteca.guardar(conector)).toThrow(ErroMudouNoMeio)
+    expect(ler(c.alvo)).toBe(c.gravado())
+    expect(c.ctl.biblioteca.ler().guardados).toEqual([])
   })
 })

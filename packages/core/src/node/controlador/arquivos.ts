@@ -45,10 +45,10 @@ export function lerTextoEstrito(arquivo: string): string | null {
 /**
  * O JSON de um arquivo de configuração que vai ser regravado. Ausente vale vazio ({}). Erro de leitura, JSON que o
  * JSON.parse recusa (comentário e vírgula sobrando inclusive) e topo que não é objeto param com o caminho no erro:
- * regravar a partir de um padrão apagaria a configuração da pessoa.
+ * regravar a partir de um padrão apagaria a configuração da pessoa. Com `lido`, usa o texto já lido (null: ausente).
  */
-export function lerConfigJson(arquivo: string): Record<string, unknown> {
-  const t = lerTextoEstrito(arquivo)
+export function lerConfigJson(arquivo: string, lido?: string | null): Record<string, unknown> {
+  const t = lido === undefined ? lerTextoEstrito(arquivo) : lido
   if (t === null) return {}
   let dados: unknown
   try {
@@ -97,8 +97,9 @@ function limparTemporarios(arquivo: string): void {
 /**
  * Grava num temporário e troca de nome: nunca deixa o arquivo pela metade. Mantém o modo do arquivo (ou usa o pedido).
  * Se a gravação falha, o temporário sai. O temporário que um processo caído deixou sai na gravação seguinte do arquivo.
+ * Com `esperado`, confere logo antes da troca de nome que o arquivo ainda tem o texto lido (`ErroMudouNoMeio` se não).
  */
-export function gravarTexto(arquivo: string, texto: string, { modo }: { modo?: number } = {}): void {
+export function gravarTexto(arquivo: string, texto: string, { modo, esperado }: OpcoesGravar = {}): void {
   mkdirSync(dirname(arquivo), { recursive: true })
   limparTemporarios(arquivo)
   const tmp = `${arquivo}.${process.pid}.sa-tmp`
@@ -107,6 +108,7 @@ export function gravarTexto(arquivo: string, texto: string, { modo }: { modo?: n
     // O modo vale desde a criação: um arquivo com segredo não passa nem um instante aberto aos outros.
     writeFileSync(tmp, texto, m !== null && comModo ? { mode: m } : undefined)
     if (m !== null && comModo) chmodSync(tmp, m)
+    if (esperado !== undefined) conferirNaoMudou(arquivo, esperado)
     renameSync(tmp, arquivo)
   } catch (e) {
     rmSync(tmp, { force: true })
@@ -120,9 +122,10 @@ export type CopiasDaOperacao = Set<string>
 /**
  * Grava um arquivo de configuração de outra ferramenta. Na primeira gravação do arquivo na operação, guarda
  * <arquivo>.sa-bak com o conteúdo de antes e o mesmo modo, trocando a cópia da operação anterior. Arquivo que não
- * existia não tem cópia.
+ * existia não tem cópia. Com `esperado` (o texto lido), arquivo que outro programa regravou no meio não é tocado.
  */
-export function gravarConfig(arquivo: string, texto: string, copias: CopiasDaOperacao): void {
+export function gravarConfig(arquivo: string, texto: string, copias: CopiasDaOperacao, { esperado }: Pick<OpcoesGravar, 'esperado'> = {}): void {
+  if (esperado !== undefined) conferirNaoMudou(arquivo, esperado)
   if (!copias.has(arquivo)) {
     copias.add(arquivo)
     const modo = modoDe(arquivo)
@@ -132,10 +135,10 @@ export function gravarConfig(arquivo: string, texto: string, copias: CopiasDaOpe
       if (comModo) chmodSync(bak, modo)
     }
   }
-  gravarTexto(arquivo, texto)
+  gravarTexto(arquivo, texto, { esperado })
 }
 
-export const gravarJson = (arquivo: string, dados: unknown, opcoes?: { modo?: number }) => gravarTexto(arquivo, JSON.stringify(dados, null, 2) + '\n', opcoes)
+export const gravarJson = (arquivo: string, dados: unknown, opcoes?: OpcoesGravar) => gravarTexto(arquivo, JSON.stringify(dados, null, 2) + '\n', opcoes)
 
 export function ehPasta(p: string): boolean {
   try {
@@ -227,3 +230,22 @@ export function mover(de: string, para: string, ops: OpsMover = {}): void {
 }
 
 export const nomeSeguro = (s: string) => basename(s).replace(/[^\w.@-]+/g, '_').slice(0, 120) || 'item'
+
+/** O arquivo mudou entre a leitura e a gravação: outro programa gravou nele. Nada foi gravado. */
+export class ErroMudouNoMeio extends ErroArquivo {
+  constructor(arquivo: string) {
+    super(`${arquivo} mudou enquanto eu preparava a mudança (outro programa gravou nele). Não mudei nada nele; tente de novo.`)
+    this.name = 'ErroMudouNoMeio'
+  }
+}
+
+/** Para se o arquivo já não tem o texto que foi lido (`esperado`; null: não existia). */
+export function conferirNaoMudou(arquivo: string, esperado: string | null): void {
+  if (lerTextoEstrito(arquivo) !== esperado) throw new ErroMudouNoMeio(arquivo)
+}
+
+export interface OpcoesGravar {
+  modo?: number
+  /** O texto que o arquivo tinha quando foi lido (null: não existia). Se já não é esse, nada é gravado. */
+  esperado?: string | null
+}

@@ -32,12 +32,13 @@ R15. Sem ação, o comando lista. Apelidos: `adicionar`, `add` e `store` (guarda
 R16. Antes de regravar `~/.claude.json`, `~/.claude/settings.json`, `~/.cursor/mcp.json` ou o `config.toml` do Codex, a biblioteca lê o arquivo. Erro de leitura que não é arquivo ausente, JSON que o `JSON.parse` recusa (com comentário ou vírgula sobrando inclusive) e topo que não é objeto param a mudança daquele arquivo com um erro que cita o caminho, e o arquivo fica igual, byte a byte. Arquivo ausente vale como vazio. O BOM do começo sai antes do `JSON.parse`. No TOML só o erro de leitura conta.
 R17. Antes de regravar um desses quatro arquivos, a biblioteca guarda `<arquivo>.sa-bak` com o conteúdo de antes e o mesmo modo. A cópia nasce na primeira gravação do arquivo em cada operação (uma chamada de `guardar`, `devolver`, `aplicarPerfil`, `restaurar` ou `garantirRoteador` do controlador) e troca a da operação anterior; as outras gravações da mesma operação não mexem nela. Arquivo que não existia não tem cópia.
 R18. A `descricao` de um conector MCP não leva argumento nem endereço inteiro, que podem ter segredo. Por URL: a origem (esquema e host). Por comando: o executável e, para `npx`, `uvx`, `bunx` e `pnpm dlx`, o primeiro argumento que não é opção; para os outros (`docker`, `node <script>`), só o executável. `cmd /c npx ...` vale como o `npx ...` de dentro. É essa descrição que vai para o manifesto e para o `resumo` de `achar_skills`. Descrição já gravada com a linha inteira é trocada pela nova a cada leitura do manifesto.
+R19. A biblioteca guarda o texto que leu de cada um desses quatro arquivos e, logo antes de trocar o arquivo, confere que ele ainda tem esse texto. Se outro programa gravou nele no meio (o Claude Code, por exemplo), a mudança daquele item para com um erro que cita o caminho e pede para tentar de novo: o arquivo fica como o outro programa deixou, sem cópia `.sa-bak` nova, a anotação sai do manifesto e, no conector JSON, a cópia da biblioteca é apagada. Arquivo que não existia na leitura e apareceu, ou que existia e sumiu, conta como mudado.
 
 ## Arquivos
 
 - `packages/core/src/node/controlador/biblioteca.ts:92` — `ler`; `:98` — `lerEstrito`; `:117` — `guardar`; `:205` — `devolver`
-- `packages/core/src/node/controlador/biblioteca.ts:255` — `criar`; `:326` — `removerCriados`; `:72` — `operacao`
-- `packages/core/src/node/controlador/arquivos.ts:35` — `lerTextoEstrito`; `:50` — `lerConfigJson`; `:101` — escrita com temporário; `:125` — `gravarConfig` e a cópia `.sa-bak`; `:206` — `mover`
+- `packages/core/src/node/controlador/biblioteca.ts:255` — `criar`; `:326` — `removerCriados`; `:72` — `operacao`; `:390` — texto lido e gravação conferida
+- `packages/core/src/node/controlador/arquivos.ts:35` — `lerTextoEstrito`; `:50` — `lerConfigJson`; `:102` — escrita com temporário; `:127` — `gravarConfig` e a cópia `.sa-bak`; `:209` — `mover`; `:243` — conferência de que o arquivo não mudou
 - `packages/core/src/controlador/descricao-mcp.ts:30` — descrição do conector; `:56` — troca da descrição antiga
 - `packages/core/src/node/controlador/controlador.ts:339` — `guardar`; `:362` — `resolverEntre`; `:384` — `devolver`
 - `packages/cli/src/commands/biblioteca.ts:57` — comando
@@ -45,16 +46,16 @@ R18. A `descricao` de um conector MCP não leva argumento nem endereço inteiro,
 ## Testes
 
 - `packages/core/test/controlador-biblioteca.test.ts` — guardar e devolver nas quatro alavancas, `--simular` em `guardar`, alvo inexistente com `--ia`; `:276` — arquivo e manifesto ilegíveis, BOM, `.sa-bak` e modo (R3, R7, R16, R17); `:406` — alvos sem `--ia` (R9); `:525` — descrição sem segredo e conector guardado com modo 600 (R2, R18)
-- `packages/core/test/gravacao-atomica.test.ts` — troca de nome, temporário que sai na falha, temporário órfão apagado, modo desde a criação e `mover` em outro disco com cópia que falha e com sobra de antes (R7)
+- `packages/core/test/gravacao-atomica.test.ts` — troca de nome, temporário que sai na falha, temporário órfão apagado, modo desde a criação e `mover` em outro disco com cópia que falha e com sobra de antes (R7); arquivo que outro programa regravou entre a leitura e a gravação, nas alavancas `json`, `flag` e `toml` (R19)
 - `packages/cli/test/controlador.test.ts` — terminal; `:180` — saída 1 com alvo inexistente ou ambíguo (R9)
 
 ## Falhas conhecidas
 
 - R11 não vale em `biblioteca roteador --simular`: o comando cria o roteador assim mesmo (`packages/cli/src/commands/biblioteca.ts:64-70` não olha `flags.simular`; `packages/cli/src/args.ts:81` aceita a opção).
 - R6 reformata o arquivo: JSON numa linha só volta com várias linhas e recuo de 2 espaços (`packages/core/src/node/controlador/biblioteca.ts:49`, `:51`); outra formatação fora do padrão de `JSON.stringify` se perde. O teste só cobre 2 espaços com LF.
-- Em outro disco (com `CLAUDE_CONFIG_DIR` ou `CODEX_HOME` em outro disco), se o `rmSync` da origem falha no meio, depois da cópia inteira (`packages/core/src/node/controlador/arquivos.ts:226`), a anotação sai (`packages/core/src/node/controlador/biblioteca.ts:193-200`): a cópia inteira fica na biblioteca sem registro e a origem fica pela metade.
+- Em outro disco (com `CLAUDE_CONFIG_DIR` ou `CODEX_HOME` em outro disco), se o `rmSync` da origem falha no meio, depois da cópia inteira (`packages/core/src/node/controlador/arquivos.ts:229`), a anotação sai (`packages/core/src/node/controlador/biblioteca.ts:193-200`): a cópia inteira fica na biblioteca sem registro e a origem fica pela metade.
 - No Codex, a tabela do conector criada sai mesmo se a pessoa mudou os `args`: só o `command` é comparado (`packages/core/src/node/controlador/biblioteca.ts:360`).
 - A configuração do conector guardado (env, headers, tokens) fica em texto claro em `biblioteca/<ia>/mcp/*.json`, e o modo 600 de R2 não restringe nada no Windows (`packages/core/src/node/controlador/arquivos.ts:63`).
 - `descricaoDeComando` devolve o campo `command` inteiro (`packages/core/src/controlador/descricao-mcp.ts:31`, `:43`). Configuração que põe os argumentos dentro de `command` leva a linha toda para a `descricao`, com o segredo, contra R18.
 - `descricaoSemSegredo` separa a descrição por espaços a cada leitura do manifesto (`packages/core/src/controlador/descricao-mcp.ts:59`, `packages/core/src/node/controlador/biblioteca.ts:85`): executável com espaço no caminho (`C:\Program Files\...`) fica cortado no primeiro espaço.
-- Suspeita: `~/.claude.json` é regravado inteiro sem trava; uma sessão aberta do Claude Code pode sobrescrever a mudança.
+- Não há trava: entre a conferência de R19 e a troca de nome sobra um instante sem proteção. Suspeita: uma sessão aberta do Claude Code pode regravar o `~/.claude.json` depois, por cima da mudança.

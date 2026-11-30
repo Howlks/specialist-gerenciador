@@ -25,7 +25,7 @@ R14. Programa sem npm tem `can.remove` falso e não pode ser removido. "Já tenh
 R15. O último passo de toda remoção tira o item do `registry.json`. Ele só roda se os passos antes dele, no mesmo item, deram certo. Coisa sem item do catálogo não muda o `registry.json`.
 R16. Lixeira: Windows pela Lixeira do sistema (PowerShell); Linux por `gio trash`; Mac por `~/.Trash`. Se falhar, a pasta vai para `~/.specialist-agent/lixeira/<data>-<nome>`. Enquanto a lixeira espera o PowerShell ou o `gio`, o agente continua respondendo.
 R17. `toggle` e `remove` de coisa sem a permissão da ação (`can`) devolvem `null` e nada entra na fila. `update` não confere `can.update`: só a janela esconde o botão.
-R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp.json`, o agente lê o arquivo. Se ele não pode ser lido, o passo falha com uma linha no log que cita o caminho, nada é gravado e o conector ou o plugin fica como estava. Antes de regravar os dois primeiros, guarda a cópia `<arquivo>.sa-bak` (veja `arquivos-no-disco.md`, R7 e R11).
+R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp.json`, o agente lê o arquivo. Se ele não pode ser lido, o passo falha com uma linha no log que cita o caminho, nada é gravado e o conector ou o plugin fica como estava. Antes de regravar os dois primeiros, guarda a cópia `<arquivo>.sa-bak` (veja `arquivos-no-disco.md`, R7 e R11). Se outro programa grava no arquivo entre a leitura e a gravação, a mudança é refeita sobre o arquivo novo (R12 de lá).
 
 ## Arquivos
 

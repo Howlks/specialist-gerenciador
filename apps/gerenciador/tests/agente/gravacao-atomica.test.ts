@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 import { describe, expect, test } from 'vitest'
 import { atualizarCarregador, confirmarVersao, criarAtualizacao } from '../../src/agente/atualizacao'
 import { garantirToken, gravarEstado, lerEstado, limparProcesso } from '../../src/agente/estado'
-import { moveDir, writeJson } from '../../src/agente/files'
+import { ErroConfig, TENTATIVAS_DE_EDITAR, editConfig, emOperacao, moveDir, writeJson } from '../../src/agente/files'
 import { criarLog } from '../../src/agente/log'
 import { sha256 } from '../../src/agente/pacote'
 import { criarRpc } from '../../src/agente/rpc'
@@ -272,5 +272,61 @@ describe('moveDir para outro disco (desligar e ligar uma skill)', () => {
     expect(readFileSync(join(para, 'SKILL.md'), 'utf8')).toBe('inteira')
     expect(existsSync(de)).toBe(false)
     expect(() => moveDir(para, para)).toThrow('destino já existe')
+  })
+})
+describe('editConfig: o Claude Code grava no arquivo entre a leitura e a gravação', () => {
+  const ler = (p: string) => readFileSync(p, 'utf8')
+  const montar = () => {
+    const dir = tmp()
+    const arquivo = join(dir, '.claude.json')
+    writeFileSync(arquivo, JSON.stringify({ numStartups: 3, mcpServers: { playwright: { command: 'npx' }, postgres: { command: 'npx' } } }, null, 2) + '\n')
+    return { dir, arquivo }
+  }
+  /** O que o Claude Code gravaria no meio: o arquivo de agora com uma chave a mais. */
+  const intruso = (arquivo: string, chave: string) => writeFileSync(arquivo, JSON.stringify({ ...JSON.parse(ler(arquivo)), [chave]: true }, null, 2) + '\n')
+  const tirarPlaywright = (data: Record<string, unknown>) => delete (data.mcpServers as Record<string, unknown>).playwright
+
+  test('a mudança é refeita sobre o arquivo novo: a do Claude Code fica e a nossa entra', () => {
+    const { dir, arquivo } = montar()
+    let vez = 0
+    emOperacao(() =>
+      editConfig(arquivo, (data) => {
+        if (++vez === 1) intruso(arquivo, 'doClaude')
+        tirarPlaywright(data)
+      }),
+    )
+    expect(vez).toBe(2)
+    expect(JSON.parse(ler(arquivo))).toEqual({ numStartups: 3, mcpServers: { postgres: { command: 'npx' } }, doClaude: true })
+    // A cópia de antes é a do arquivo que foi mesmo trocado: já com a mudança do Claude Code.
+    expect(JSON.parse(ler(arquivo + '.sa-bak')).doClaude).toBe(true)
+    expect(readdirSync(dir).sort()).toEqual(['.claude.json', '.claude.json.sa-bak'])
+  })
+
+  test('mudando a cada tentativa, para com o caminho no erro e o arquivo fica como o Claude Code deixou', () => {
+    const { dir, arquivo } = montar()
+    let vez = 0
+    const mudar = (data: Record<string, unknown>) => {
+      intruso(arquivo, 'vez' + ++vez)
+      tirarPlaywright(data)
+    }
+    expect(() => editConfig(arquivo, mudar)).toThrow(ErroConfig)
+    expect(vez).toBe(TENTATIVAS_DE_EDITAR)
+    const ficou = JSON.parse(ler(arquivo))
+    expect(ficou.mcpServers.playwright).toBeDefined()
+    expect(ficou).toMatchObject({ vez1: true, vez2: true, vez3: true })
+    expect(readdirSync(dir)).toEqual(['.claude.json'])
+    expect(() => editConfig(arquivo, mudar)).toThrow(arquivo)
+  })
+
+  test('sem ninguém no meio, grava de primeira; arquivo ilegível para sem mudar nada', () => {
+    const { arquivo } = montar()
+    let vez = 0
+    editConfig(arquivo, (data) => (vez++, tirarPlaywright(data)))
+    expect(vez).toBe(1)
+    expect(JSON.parse(ler(arquivo)).mcpServers).toEqual({ postgres: { command: 'npx' } })
+    writeFileSync(arquivo, '{ "mcpServers": {}, }')
+    expect(() => editConfig(arquivo, () => vez++)).toThrow(ErroConfig)
+    expect(vez).toBe(1)
+    expect(ler(arquivo)).toBe('{ "mcpServers": {}, }')
   })
 })
