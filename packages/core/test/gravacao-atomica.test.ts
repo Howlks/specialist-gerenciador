@@ -1,9 +1,9 @@
 // Gravação de arquivos do controlador: temporário e troca de nome, sem sobra no disco. Tudo em pasta temporária.
-import { linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { gravarJson, gravarTexto } from '../src/node/controlador/arquivos.ts'
+import { gravarJson, gravarTexto, mover } from '../src/node/controlador/arquivos.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
 const velho = (arquivo: string, segundos: number) => {
@@ -53,5 +53,63 @@ describe('gravarTexto: temporário e troca de nome', () => {
     const arquivo = join(dir, 'segredo.json')
     gravarJson(arquivo, { token: 'x' }, { modo: 0o600 })
     expect(statSync(arquivo).mode & 0o777).toBe(0o600)
+  })
+})
+
+describe('mover para outro disco', () => {
+  const erro = (code: string) => Object.assign(new Error(code), { code })
+  /** Trocar de nome entre pastas diferentes falha como entre dois discos (EXDEV); na mesma pasta, funciona. */
+  const outroDisco = (de: string, para: string) => {
+    if (dirname(de) !== dirname(para)) throw erro('EXDEV')
+    renameSync(de, para)
+  }
+  /** Copia um arquivo e para, como num disco que encheu. */
+  const copiaQueFalha = (_de: string, para: string) => {
+    mkdirSync(para, { recursive: true })
+    writeFileSync(join(para, 'SKILL.md'), 'pela met')
+    throw erro('ENOSPC')
+  }
+  function montar() {
+    const raiz = tmp()
+    const de = join(raiz, 'origem', 'minha-skill')
+    mkdirSync(join(de, 'rules'), { recursive: true })
+    writeFileSync(join(de, 'SKILL.md'), 'inteira')
+    writeFileSync(join(de, 'rules', 'a.md'), 'regra')
+    return { de, para: join(raiz, 'biblioteca', 'minha-skill') }
+  }
+
+  it('copia e só então tira a origem', () => {
+    const { de, para } = montar()
+    mover(de, para, { renomear: outroDisco })
+    expect(readFileSync(join(para, 'rules', 'a.md'), 'utf8')).toBe('regra')
+    expect(existsSync(de)).toBe(false)
+    expect(readdirSync(dirname(para))).toEqual(['minha-skill'])
+  })
+
+  it('cópia que falha no meio não deixa nada no destino, a origem fica inteira e a tentativa seguinte passa', () => {
+    const { de, para } = montar()
+    expect(() => mover(de, para, { renomear: outroDisco, copiar: copiaQueFalha })).toThrow('ENOSPC')
+    expect(readdirSync(dirname(para))).toEqual([])
+    expect(readFileSync(join(de, 'SKILL.md'), 'utf8')).toBe('inteira')
+    expect(readFileSync(join(de, 'rules', 'a.md'), 'utf8')).toBe('regra')
+    mover(de, para, { renomear: outroDisco })
+    expect(readFileSync(join(para, 'SKILL.md'), 'utf8')).toBe('inteira')
+    expect(existsSync(de)).toBe(false)
+  })
+
+  it('a sobra de uma cópia que o processo deixou ao cair sai antes da nova cópia', () => {
+    const { de, para } = montar()
+    mkdirSync(`${para}.sa-movendo`, { recursive: true })
+    writeFileSync(join(`${para}.sa-movendo`, 'lixo.txt'), 'de antes')
+    mover(de, para, { renomear: outroDisco, copiar: (a, b) => cpSync(a, b, { recursive: true }) })
+    expect(readdirSync(para).sort()).toEqual(['SKILL.md', 'rules'])
+    expect(readdirSync(dirname(para))).toEqual(['minha-skill'])
+  })
+
+  it('destino que já existe continua recusado, sem mexer em nada', () => {
+    const { de, para } = montar()
+    mkdirSync(para, { recursive: true })
+    expect(() => mover(de, para, { renomear: outroDisco })).toThrow(/já existe/)
+    expect(readFileSync(join(de, 'SKILL.md'), 'utf8')).toBe('inteira')
   })
 })

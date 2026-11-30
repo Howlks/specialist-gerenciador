@@ -1,8 +1,8 @@
 // Leitura e escrita de arquivos com cuidado: JSON atômico, git sem rodar git, cabeçalho de skill.
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { gravarTexto } from '@specialist-agent/core/node/controlador/arquivos'
+import { chmodSync, copyFileSync, existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { type OpsMover, gravarTexto, mover } from '@specialist-agent/core/node/controlador/arquivos'
 
 const semBom = (t: string) => t.replace(/^﻿/, '')
 
@@ -122,17 +122,11 @@ export function realPath(p: string) {
   }
 }
 
-// Move uma pasta. Se for para outro disco, copia e apaga.
-export function moveDir(from: string, to: string) {
-  mkdirSync(dirname(to), { recursive: true })
+// Move uma pasta, pelo `mover` do núcleo. Em outro disco, copia ao lado do destino, troca de nome e só então apaga
+// a origem; cópia que falha no meio não deixa nada no destino.
+export function moveDir(from: string, to: string, ops?: OpsMover) {
   if (existsSync(to)) throw new Error('destino já existe: ' + to)
-  try {
-    renameSync(from, to)
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== 'EXDEV') throw e
-    cpSync(from, to, { recursive: true, verbatimSymlinks: true })
-    rmSync(from, { recursive: true, force: true })
-  }
+  mover(from, to, ops)
 }
 
 export interface Frontmatter {

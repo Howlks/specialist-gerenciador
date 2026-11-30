@@ -17,7 +17,7 @@ R6. Atualizar skill: `git -C <pasta real> pull --ff-only`. Pasta com remoto: `gi
 R7. Atualizar programa: `npm install -g <pacote>@latest` (npm) ou os passos de instalar do item, com `torch` `cpu`.
 R8. Antes de atualizar, o agente guarda a versão em uso (veja `voltar-ignorar-novidades.md`).
 R9. Ligar e desligar plugin: `claude plugin enable|disable <id> --json`. Sem o `claude`, grava `enabledPlugins[id]` em `~/.claude/settings.json`.
-R10. Desligar skill: move a pasta para `~/.specialist-agent/disabled/skills`. Ligar: move de volta. Se o destino já existe, o passo falha.
+R10. Desligar skill: move a pasta para `~/.specialist-agent/disabled/skills`. Ligar: move de volta. Se o destino já existe, o passo falha. Em outro disco, a pasta é copiada para `<destino>.sa-movendo`, troca de nome e só então a origem sai; se a cópia falha, nada fica no destino, a origem fica inteira e a tentativa seguinte não encontra destino ocupado (`mover`, veja `nucleo/controlador-biblioteca.md`, R7).
 R11. Desligar conector: guarda a configuração em `~/.specialist-agent/disabled/mcp.json` (modo 600 no Mac e no Linux) e roda `claude mcp remove <nome> -s user`. Se o comando falhar, a cópia guardada é desfeita. Ligar: `claude mcp add-json -s user <nome> <json>` e tira a cópia.
 R12. Sem o `claude`, ligar e desligar conector editam `mcpServers` em `~/.claude.json`.
 R13. Remover plugin: `claude plugin uninstall <id> --json`. Conector: tira a cópia guardada e roda `claude mcp remove`. Skill e pasta: lixeira. npm: `npm uninstall -g`.
@@ -40,6 +40,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 ## Testes
 
 - `apps/gerenciador/tests/agente/core.test.ts` — desligar skill e conector e devolver igual; passo com senha vira "copie e rode"; plano em inglês; `:384` — arquivo ilegível não é regravado, cópia `.sa-bak` e `disabled/mcp.json` com modo 600 (R11, R18).
+- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — mover a pasta da skill para outro disco com cópia que falha no meio (R10).
 - `apps/gerenciador/tests/agente/agente.test.ts:219` — com a lixeira esperando o sistema, as outras chamadas respondem (R16).
 - `apps/gerenciador/tests/interface/app.test.tsx` — instalar pelo Descobrir até a Fila; ligar e desligar com o item ocupado.
 - Sem teste para `can` falso nem para remoção que falha antes de tirar do `registry.json`.

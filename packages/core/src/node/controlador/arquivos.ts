@@ -192,17 +192,38 @@ export function caminhoLivre(p: string): string {
   for (let n = 2; ; n++) if (!existe(`${base}-${n}${ext}`)) return `${base}-${n}${ext}`
 }
 
-/** Move arquivo ou pasta (atalho vai como atalho). Em outro disco, copia e só então tira a origem. */
-export function mover(de: string, para: string): void {
+/** As operações de disco de `mover`. Os testes trocam para simular outro disco e uma cópia que falha. */
+export interface OpsMover {
+  renomear?: (de: string, para: string) => void
+  copiar?: (de: string, para: string) => void
+}
+
+/**
+ * Move arquivo ou pasta (atalho vai como atalho). Em outro disco, copia para `<destino>.sa-movendo`, troca o nome
+ * para o destino e só então tira a origem: o destino nunca aparece pela metade. Se a cópia falha, a parte copiada
+ * sai e a origem fica inteira; a sobra de um processo que caiu no meio sai na tentativa seguinte.
+ */
+export function mover(de: string, para: string, ops: OpsMover = {}): void {
   if (existe(para)) throw new Error(`já existe: ${para}`)
   mkdirSync(dirname(para), { recursive: true })
+  const renomear = ops.renomear ?? renameSync
   try {
-    renameSync(de, para)
+    renomear(de, para)
+    return
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'EXDEV') throw e
-    cpSync(de, para, { recursive: true, verbatimSymlinks: true })
-    rmSync(de, { recursive: true, force: true })
   }
+  const parcial = `${para}.sa-movendo`
+  rmSync(parcial, { recursive: true, force: true })
+  try {
+    if (ops.copiar) ops.copiar(de, parcial)
+    else cpSync(de, parcial, { recursive: true, verbatimSymlinks: true })
+    renomear(parcial, para)
+  } catch (e) {
+    rmSync(parcial, { recursive: true, force: true })
+    throw e
+  }
+  rmSync(de, { recursive: true, force: true })
 }
 
 export const nomeSeguro = (s: string) => basename(s).replace(/[^\w.@-]+/g, '_').slice(0, 120) || 'item'

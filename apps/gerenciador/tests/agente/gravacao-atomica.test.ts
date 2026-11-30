@@ -1,12 +1,12 @@
 // Gravação dos arquivos do agente: temporário e troca de nome, sem sobra no disco. Tudo em pasta temporária.
-import { linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, test } from 'vitest'
 import { atualizarCarregador, confirmarVersao, criarAtualizacao } from '../../src/agente/atualizacao'
 import { garantirToken, gravarEstado, lerEstado, limparProcesso } from '../../src/agente/estado'
-import { writeJson } from '../../src/agente/files'
+import { moveDir, writeJson } from '../../src/agente/files'
 import { criarLog } from '../../src/agente/log'
 import { sha256 } from '../../src/agente/pacote'
 import { criarRpc } from '../../src/agente/rpc'
@@ -245,5 +245,32 @@ describe('versoes-anteriores.json que não dá para gravar', () => {
     const rpc = criarRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
     await rpc.chamar('update', [[skill.key]], { idiomas: [], confirmado: true })
     expect(jobs[0]!.steps.map((s) => s.k)).toEqual(['header', 'exec'])
+  })
+})
+describe('moveDir para outro disco (desligar e ligar uma skill)', () => {
+  const erro = (code: string) => Object.assign(new Error(code), { code })
+  const outroDisco = (de: string, para: string) => {
+    if (dirname(de) !== dirname(para)) throw erro('EXDEV')
+    renameSync(de, para)
+  }
+
+  test('cópia que falha no meio não deixa pasta pela metade: a origem fica e a tentativa seguinte não bate em "destino já existe"', () => {
+    const raiz = tmp()
+    const de = join(raiz, 'skills', 'roblox')
+    const para = join(raiz, 'disabled', 'skills', 'roblox')
+    mkdirSync(de, { recursive: true })
+    writeFileSync(join(de, 'SKILL.md'), 'inteira')
+    const copiaQueFalha = (_de: string, destino: string) => {
+      mkdirSync(destino, { recursive: true })
+      writeFileSync(join(destino, 'SKILL.md'), 'pela met')
+      throw erro('ENOSPC')
+    }
+    expect(() => moveDir(de, para, { renomear: outroDisco, copiar: copiaQueFalha })).toThrow('ENOSPC')
+    expect(readdirSync(dirname(para))).toEqual([])
+    expect(readFileSync(join(de, 'SKILL.md'), 'utf8')).toBe('inteira')
+    moveDir(de, para, { renomear: outroDisco })
+    expect(readFileSync(join(para, 'SKILL.md'), 'utf8')).toBe('inteira')
+    expect(existsSync(de)).toBe(false)
+    expect(() => moveDir(para, para)).toThrow('destino já existe')
   })
 })
