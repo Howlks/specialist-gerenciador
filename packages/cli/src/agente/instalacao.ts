@@ -4,7 +4,7 @@ import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { IAS } from '@specialist-agent/core/controlador/tipos'
-import { lerConfigJson } from '@specialist-agent/core/node/controlador/arquivos'
+import { gravarTexto, lerConfigJson } from '@specialist-agent/core/node/controlador/arquivos'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import { copiarPasta } from '@specialist-agent/core/node/controlador/copiar'
 import type { OS } from '@specialist-agent/core/types'
@@ -89,12 +89,12 @@ export function copiarPacote(pkgDir: string, c: Caminhos, versao: string): strin
   return destino
 }
 
-/** Escreve o carregador e aponta para a versão (guardando a anterior para voltar se a nova nem abrir). */
+/** Escreve o carregador e aponta para a versão (guardando a anterior para voltar se a nova nem abrir). Os dois por temporário e troca de nome. */
 export function marcarVersao(c: Caminhos, versao: string) {
   mkdirSync(c.agente, { recursive: true })
   const anterior = versaoAtual(c.agente)
-  writeFileSync(c.carregador, CARREGADOR)
-  writeFileSync(c.atual, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
+  gravarTexto(c.carregador, CARREGADOR)
+  gravarTexto(c.atual, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
 }
 
 /** O que a pessoa escolheu em `agente configurar` (--sem-inicio, --sem-atalho, --sem-protocolo). Uma atualização pelo npx respeita isto. */

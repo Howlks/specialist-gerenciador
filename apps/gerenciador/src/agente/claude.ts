@@ -4,7 +4,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { ErroConfig, type GitInfo, isDir, isLink, listDirs, moveDir, readFrontmatter, readGitInfo, readJson, readJsonStrict, realPath, writeConfig, writeJson } from './files.ts'
+import { ErroConfig, type GitInfo, editConfig, isDir, isLink, listDirs, moveDir, readFrontmatter, readGitInfo, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
 
 type OnData = (text: string) => void
 export interface StepResult {
@@ -212,10 +212,10 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   }
 
   function editMcp(change: (m: Record<string, McpConfig>) => void) {
-    const data = readJsonStrict(ctx.claudeJson) as { mcpServers?: Record<string, McpConfig> }
-    data.mcpServers = data.mcpServers || {}
-    change(data.mcpServers)
-    writeConfig(ctx.claudeJson, data)
+    editConfig(ctx.claudeJson, (data) => {
+      data.mcpServers = data.mcpServers || {}
+      change(data.mcpServers as Record<string, McpConfig>)
+    })
   }
 
   const outcomeOk = (r: Awaited<ReturnType<typeof cli>>) => r.ok && (r.data as CliData | null)?.outcome !== 'failed'
@@ -225,9 +225,9 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     protegido(onData, async () => {
       const r = await cli(['plugin', on ? 'enable' : 'disable', id, '--json'], { json: true, onData })
       if (!r.missing) return { ok: outcomeOk(r), out: r.out + r.err }
-      const s = readJsonStrict(ctx.settingsJson) as { enabledPlugins?: Record<string, boolean> }
-      s.enabledPlugins = { ...(s.enabledPlugins || {}), [id]: !!on }
-      writeConfig(ctx.settingsJson, s)
+      editConfig(ctx.settingsJson, (s) => {
+        s.enabledPlugins = { ...((s.enabledPlugins as Record<string, boolean> | undefined) || {}), [id]: !!on }
+      })
       return { ok: true, out: 'settings.json' }
     })
 

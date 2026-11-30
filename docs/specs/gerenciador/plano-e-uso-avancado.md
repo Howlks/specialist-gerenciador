@@ -39,7 +39,7 @@ R21. Fechar o plano que veio do site ou de um link descarta o pedido pendente. P
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36` — marca e aviso no cartão do pack
 - `apps/gerenciador/src/interface/src/state/actions.ts:37` — abrir o plano; `:88` — fechar; `:149` — confirmar
 - `apps/gerenciador/src/agente/rpc.ts:141` — `plan`; `:145` — `install`, com a marca "li os avisos"
-- `apps/gerenciador/src/agente/ops.ts:54` — plano no agente
+- `apps/gerenciador/src/agente/ops.ts:55` — plano no agente
 
 ## Testes
 
