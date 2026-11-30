@@ -13,7 +13,7 @@ R2. Resultado: `pc` (sistema, marca, nome, VRAM, RAM, fonte, se é aproximado), 
 R3. O disco livre é o da pasta base, onde as instalações vão; pasta base que ainda não existe mede a primeira pasta acima dela que existe. Trocar a pasta base nos Ajustes detecta de novo.
 R4. Erro na detecção devolve um `pc` com a fonte `erro` e a mensagem em `note`.
 R5. Detecta ao ligar o agente e manda o resultado à janela no evento `hw`. A janela pede de novo ao abrir a tela sem dado e no botão "Atualizar", que apaga o dado da tela antes de pedir.
-R6. A tela mostra: sistema e versão do agente, RAM, placa ("lido por" e a fonte), VRAM ("valor aproximado" quando for) e "Livre no disco".
+R6. A tela mostra: sistema e versão do agente, RAM, placa ("lido por" e a fonte), VRAM ("valor aproximado" quando for) e "Livre no disco". Com a fonte `erro`, mostra "Não deu para ler a placa de vídeo" seguido da mensagem de `note`.
 R7. Em Apple, a VRAM aparece como compartilhada: 65% da RAM, arredondado para baixo, mesmo com `vram` nulo na detecção. Mac arm64 sem resposta do `system_profiler` vira Apple com a fonte `processador`.
 R8. "O que roda no seu PC" conta os itens do catálogo com ambiente `app` e `req.v` ou `req.r` (VRAM mínima ou recomendada), pelo veredito da janela: `ok` (Roda bem), `slow` (No limite), `no` (Não roda) e `none` (Sem dados). Item só com `req.ram` fica fora da conta.
 R9. "Ver o que roda bem" abre o Descobrir com o filtro "Roda no meu PC" (`cabe`) ligado.
@@ -43,12 +43,13 @@ R14. Item com `req.from` recebe o veredito do item base, na janela e no núcleo.
 - `packages/core/test/filtros.test.ts:136` — `faltaDisco`, a conta de R13.
 - `packages/core/test/disco-livre.test.ts` — disco da pasta pedida, mesmo sem ela existir (R3).
 - `apps/gerenciador/tests/agente/meu-pc.test.ts` — a detecção recebe a pasta base e roda de novo ao trocá-la (R3).
+- `apps/gerenciador/tests/interface/meu-pc.test.tsx` — a detecção que falhou mostra o motivo (R6).
 - O veredito da janela, a contagem, as ferramentas e a oferta de nuvem não têm teste.
 
 ## Falhas conhecidas
 
 - No Windows sem `nvidia-smi`, placa fora da tabela do núcleo fica com no máximo 4 GB de VRAM (`packages/core/src/hardware.ts:121`). Placa da tabela pega a VRAM da tabela. As duas saem marcadas como aproximadas (linha 122).
-- `pc.note` nunca aparece na janela: nem a mensagem de erro da R4 (`hw-worker.ts:16`), nem o aviso "use --vram" (`packages/core/src/hardware.ts:122`). `PcScreen.tsx` não lê `note`.
+- Fora o erro da R4, `pc.note` não aparece na janela: o aviso "use --vram" (`packages/core/src/hardware.ts:122`) fica de fora.
 - Não há como corrigir a placa ou a VRAM na janela; `applyOverrides` só é usado em `packages/cli` (`--gpu`, `--vram`, `--ram`).
 - A janela não usa o veredito do núcleo, e as cópias já diferem: Mac sem RAM dá `none` no núcleo (`packages/core/src/hardware.ts:213`) e, na janela, VRAM 0, que cai em `no` ou no caminho do processador (`apps/gerenciador/src/interface/src/lib/verdict.ts:22`).
 - Worker que cai (erro ou saída sem mensagem) devolve `hw` nulo (`apps/gerenciador/src/agente/controller.ts:132`). A tela fica no spinner "Detectando o seu computador" sem fim (`PcScreen.tsx:38`); depois de "Atualizar", o dado anterior se perde (`actions.ts:171`).

@@ -65,6 +65,7 @@ export const screens = {
   'pc.source': (s) => `read by ${s}`,
   'pc.vram': 'Graphics memory',
   'pc.approx': 'approximate',
+  'pc.error': (m) => `Could not read the graphics card: ${m}`,
   'pc.runs': 'What runs on your PC',
   'pc.runsSub': (n) => `Out of the ${n} apps that use a graphics card.`,
   'pc.seeFits': 'See what runs well',

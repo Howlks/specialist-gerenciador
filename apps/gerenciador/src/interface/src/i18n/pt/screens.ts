@@ -64,6 +64,7 @@ export const screens = {
   'pc.source': (s) => `lido por ${s}`,
   'pc.vram': 'Memória da placa',
   'pc.approx': 'valor aproximado',
+  'pc.error': (m) => `Não deu para ler a placa de vídeo: ${m}`,
   'pc.runs': 'O que roda no seu PC',
   'pc.runsSub': (n) => `Dos ${n} programas que usam placa de vídeo.`,
   'pc.seeFits': 'Ver o que roda bem',

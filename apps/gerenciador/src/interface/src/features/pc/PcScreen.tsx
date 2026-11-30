@@ -1,6 +1,6 @@
 import { Spinner, VerdictTag } from '../../components/Badges'
 import { Button } from '../../components/Button'
-import { Empty, PathText, SectionHeader, Tile, Tiles } from '../../components/Blocks'
+import { Empty, Note, PathText, SectionHeader, Tile, Tiles } from '../../components/Blocks'
 import { useJudge } from '../../hooks/useVerdict'
 import type { VerdictKind } from '../../lib/verdict'
 import { useActions, useI18n, useUi } from '../../state/context'
@@ -61,6 +61,7 @@ export function PcBody() {
         <Tile label={t('pc.vram')} value={vram} sub={h?.approx ? t('pc.approx') : undefined} />
         <Tile label={t('pc.disk')} value={hw.discoLivre != null ? hw.discoLivre + ' GB' : '—'} />
       </Tiles>
+      {h?.source === 'erro' && <Note icon="alert">{t('pc.error', h.note || '')}</Note>}
       <SectionHeader title={t('pc.runs')} sub={t('pc.runsSub', apps.length)} />
       <Tiles>
         {kinds.map((k) => (
