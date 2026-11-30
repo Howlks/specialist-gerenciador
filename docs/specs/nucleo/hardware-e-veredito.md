@@ -33,7 +33,7 @@ R21. MCP: `check_pc` conta só itens com `app` e com `req.v` ou `req.r`, e não 
 ## Arquivos
 
 - `packages/core/src/hardware.ts:199` — `verdict`; `:176` `applyOverrides`; `:230` `torchFor`; `:39` `parseGPU`
-- `packages/core/src/node/hardware.ts:93` — `detectHardware`; `:74` `nvidia-smi`
+- `packages/core/src/node/hardware.ts:115` — `detectHardware`; `:74` `nvidia-smi`
 - `packages/core/src/plan.ts:151` — aviso de item que não roda
 - `packages/cli/src/commands/catalogo.ts:117` — veredito em `catalogo <id>`
 - `packages/cli/src/mcp/tools.ts:232` — `check_pc`; `:195` PC guardado na sessão

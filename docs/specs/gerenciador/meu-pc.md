@@ -10,7 +10,7 @@ Detecta a placa de vídeo, a memória, o disco livre e as ferramentas instaladas
 
 R1. A detecção roda numa thread separada (`hw-worker`), com o PATH completo do agente.
 R2. Resultado: `pc` (sistema, marca, nome, VRAM, RAM, fonte, se é aproximado), `prereqs` (cada ferramenta: `true`, `false` ou `null`) e `discoLivre` em GB.
-R3. O disco livre é o da pasta do usuário, não o da pasta base.
+R3. O disco livre é o da pasta base, onde as instalações vão; pasta base que ainda não existe mede a primeira pasta acima dela que existe. Trocar a pasta base nos Ajustes detecta de novo.
 R4. Erro na detecção devolve um `pc` com a fonte `erro` e a mensagem em `note`.
 R5. Detecta ao ligar o agente e manda o resultado à janela no evento `hw`. A janela pede de novo ao abrir a tela sem dado e no botão "Atualizar", que apaga o dado da tela antes de pedir.
 R6. A tela mostra: sistema e versão do agente, RAM, placa ("lido por" e a fonte), VRAM ("valor aproximado" quando for) e "Livre no disco".
@@ -25,7 +25,8 @@ R14. Item com `req.from` recebe o veredito do item base, na janela e no núcleo.
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/workers/hw-worker.ts:13` — detecção, ferramentas e disco
+- `apps/gerenciador/src/agente/workers/hw-worker.ts:12` — detecção, ferramentas e disco (`discoLivreGB` em `packages/core/src/node/hardware.ts:91`)
+- `apps/gerenciador/src/agente/rpc.ts:226` — trocar a pasta base detecta de novo
 - `apps/gerenciador/src/agente/controller.ts:137` — `detectHw`; `runWorker` na linha 122
 - `apps/gerenciador/src/interface/src/state/actions.ts:170` — `refreshHw` e `seeFits`
 - `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:30` — a tela e a contagem (linha 51)
@@ -40,13 +41,14 @@ R14. Item com `req.from` recebe o veredito do item base, na janela e no núcleo.
 - `apps/gerenciador/tests/interface/descobrir.test.tsx:55` — o rótulo "Livre no disco" aparece no Meu PC (só o rótulo, com a API de demonstração, sem o worker).
 - `packages/core/test/core.test.ts:252` — detecção no núcleo, com comandos falsos.
 - `packages/core/test/filtros.test.ts:136` — `faltaDisco`, a conta de R13.
+- `packages/core/test/disco-livre.test.ts` — disco da pasta pedida, mesmo sem ela existir (R3).
+- `apps/gerenciador/tests/agente/meu-pc.test.ts` — a detecção recebe a pasta base e roda de novo ao trocá-la (R3).
 - O veredito da janela, a contagem, as ferramentas e a oferta de nuvem não têm teste.
 
 ## Falhas conhecidas
 
-- O disco medido é o da pasta do usuário. Com a pasta base em outro disco, o número não vale para as instalações. `apps/gerenciador/src/agente/workers/hw-worker.ts:30`
 - No Windows sem `nvidia-smi`, placa fora da tabela do núcleo fica com no máximo 4 GB de VRAM (`packages/core/src/hardware.ts:121`). Placa da tabela pega a VRAM da tabela. As duas saem marcadas como aproximadas (linha 122).
-- `pc.note` nunca aparece na janela: nem a mensagem de erro da R4 (`hw-worker.ts:17`), nem o aviso "use --vram" (`packages/core/src/hardware.ts:122`). `PcScreen.tsx` não lê `note`.
+- `pc.note` nunca aparece na janela: nem a mensagem de erro da R4 (`hw-worker.ts:16`), nem o aviso "use --vram" (`packages/core/src/hardware.ts:122`). `PcScreen.tsx` não lê `note`.
 - Não há como corrigir a placa ou a VRAM na janela; `applyOverrides` só é usado em `packages/cli` (`--gpu`, `--vram`, `--ram`).
 - A janela não usa o veredito do núcleo, e as cópias já diferem: Mac sem RAM dá `none` no núcleo (`packages/core/src/hardware.ts:213`) e, na janela, VRAM 0, que cai em `no` ou no caminho do processador (`apps/gerenciador/src/interface/src/lib/verdict.ts:22`).
 - Worker que cai (erro ou saída sem mensagem) devolve `hw` nulo (`apps/gerenciador/src/agente/controller.ts:132`). A tela fica no spinner "Detectando o seu computador" sem fim (`PcScreen.tsx:38`); depois de "Atualizar", o dado anterior se perde (`actions.ts:171`).

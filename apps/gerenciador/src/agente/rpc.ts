@@ -223,7 +223,11 @@ export function criarRpc(d: RpcDeps) {
       naJanela(null)
       const valido = ajustesValidos(patch)
       const s = settings.set(valido)
-      if (valido.base !== undefined) ctx.base = s.base || createEnv({ home: ctx.home }).base
+      if (valido.base !== undefined) {
+        ctx.base = s.base || createEnv({ home: ctx.home }).base
+        // O disco livre do Meu PC é o da pasta base: outra pasta pode estar em outro disco.
+        c.detectHw(true).catch(() => undefined)
+      }
       if (valido.autoUpdate !== undefined) atualizacao.setAuto(s.autoUpdate)
       return { settings: s, lang: lang(), paths: paths() }
     },

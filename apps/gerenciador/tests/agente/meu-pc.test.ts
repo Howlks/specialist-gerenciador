@@ -1,0 +1,63 @@
+// Meu PC no agente: a thread de detecção mede a pasta base, falha com motivo e não roda duas vezes ao mesmo tempo.
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, test } from 'vitest'
+import { createController } from '../../src/agente/controller'
+import { createEnv } from '../../src/agente/env'
+import { criarRpc } from '../../src/agente/rpc'
+import { createRegistry, createSettings } from '../../src/agente/store'
+import type { Hardware } from '../../src/shared/types'
+
+const tmp = (p = 'sa-meu-pc-') => mkdtempSync(join(tmpdir(), p))
+
+/**
+ * Agente com threads falsas numa pasta temporária. `hw` é o corpo do hw-worker.mjs: recebe `workerData` e `post`, e cada
+ * thread iniciada deixa uma linha em `inicios`.
+ */
+function montar(hw: string, usage = "post({ type: 'done', totals: {} })") {
+  const home = tmp()
+  const here = tmp('sa-threads-')
+  const inicios = join(here, 'inicios.txt')
+  writeFileSync(inicios, '')
+  const cabeca = `import { parentPort, workerData } from 'node:worker_threads'\nimport { appendFileSync } from 'node:fs'\nappendFileSync(${JSON.stringify(inicios)}, 'x')\nconst post = (m) => parentPort.postMessage(m)\n`
+  writeFileSync(join(here, 'hw-worker.mjs'), cabeca + hw)
+  writeFileSync(join(here, 'usage-worker.mjs'), cabeca + usage)
+  const ctx = createEnv({ home, os: 'linux', env: {} })
+  const settings = createSettings(ctx)
+  const eventos: { ev: string; data: unknown }[] = []
+  const c = createController({
+    ctx,
+    here,
+    settings,
+    registry: createRegistry(ctx),
+    lang: () => 'pt',
+    version: '0.0.0',
+    emit: (ev, data) => void eventos.push({ ev, data }),
+    fetch: async () => {
+      throw new Error('sem rede')
+    },
+    openUrl: () => undefined,
+    trash: async () => false,
+  })
+  const rpc = criarRpc({ c, ctx, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+  const janela = (metodo: string, ...args: unknown[]) => rpc.chamar(metodo, args, { idiomas: [], confirmado: true }) as Promise<any>
+  return { c, ctx, settings, eventos, janela, inicios: () => readFileSync(inicios, 'utf8').length }
+}
+
+const PC_OK = "{ os: 'linux', brand: 'nvidia', vram: 4, ram: 16, name: 'GeForce', source: 'teste', approx: true, note: '' }"
+/** Devolve a pasta que o agente mandou medir no lugar do número, para conferir. */
+const ECO_DA_BASE = `post({ pc: ${PC_OK}, prereqs: {}, discoLivre: 1, base: workerData.base })`
+
+describe('Meu PC no agente', () => {
+  test('a detecção recebe a pasta base, e trocar a pasta base detecta de novo com ela', async () => {
+    const { c, ctx, janela, eventos } = montar(ECO_DA_BASE)
+    const hw = (await c.detectHw()) as Hardware & { base: string }
+    expect(hw.base).toBe(ctx.base)
+    const outra = join(tmp(), 'outro-disco')
+    mkdirSync(outra)
+    await janela('settings', { base: outra })
+    await expect.poll(() => (c.hw as Hardware & { base: string } | null)?.base).toBe(outra)
+    expect(eventos.filter((e) => e.ev === 'hw').length).toBe(2)
+  })
+})

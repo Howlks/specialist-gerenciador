@@ -30,7 +30,7 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 ## Arquivos
 
 - `apps/gerenciador/src/agente/store.ts:6` — padrões, leitura e gravação
-- `apps/gerenciador/src/agente/rpc.ts:68` — validação dos ajustes; `:221` chamada `settings`, `:248` `pickFolder`
+- `apps/gerenciador/src/agente/rpc.ts:68` — validação dos ajustes; `:221` chamada `settings`, `:252` `pickFolder`
 - `apps/gerenciador/src/agente/sistema.ts:214` — diálogo de pasta; `:27` — programa do sistema sem travar o agente, com o limite de 10 minutos
 - `apps/gerenciador/src/agente/lang.ts:8` — regra do idioma e textos do agente
 - `apps/gerenciador/src/agente/inicio.ts:81` — `base` no início; `:87` idioma do sistema e por chamada; `:153` troca de versão sem janela

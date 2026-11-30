@@ -136,7 +136,7 @@ export function createController(d: Deps) {
 
   async function detectHw(refresh = false) {
     if (hw && !refresh) return hw
-    hw = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env) }, (m) => m as Hardware)
+    hw = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
     send('hw', hw)
     return hw
   }
