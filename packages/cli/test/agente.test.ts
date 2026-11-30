@@ -8,7 +8,7 @@ import { criarControlador } from '@specialist-agent/core/node/controlador/contro
 import { describe, expect, it } from 'vitest'
 import { CARREGADOR, caminhos } from '../src/agente/caminhos.ts'
 import { ErroRemocaoParcial, PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, marcarVersao, nodeDeGerenciador, remover, renomearComPaciencia, versaoDaPasta } from '../src/agente/instalacao.ts'
-import { MARCA_PATH_MUDOU, MARCA_PATH_MUDOU_SEM_COPIA, comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, linhasPathWindows, linhasSobrasWindows, linhasTirarPathWindows, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
+import { MARCA_PATH_MUDOU, MARCA_PATH_MUDOU_SEM_COPIA, cabecalhoWindows, comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, linhasPathWindows, linhasSobrasWindows, linhasTirarPathWindows, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-agente-'))
 
@@ -69,9 +69,9 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
   const reg = (...args: string[]) => spawnSync('reg.exe', args, { encoding: 'utf8' })
   const aspas = (s: string) => "'" + s.replace(/'/g, "''") + "'"
   const linhasDe = (saida: string) => saida.split(/\r?\n/).filter(Boolean)
-  /** Roda linhas no PowerShell do Windows, como o agente faz (UTF-16 em base64). */
-  const ps = (linhas: string[], preferencia: 'Stop' | 'SilentlyContinue' = 'Stop') =>
-    spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from([`$ErrorActionPreference = '${preferencia}'`, ...linhas].join('\n'), 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 60000 })
+  /** Roda linhas no PowerShell do Windows, como o agente faz (UTF-16 em base64, saída lida como UTF-8, sem janela). */
+  const psCru = (linhas: string[]) => spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(linhas.join('\n'), 'utf16le').toString('base64')], { encoding: 'utf8', windowsHide: true, timeout: 60000 })
+  const ps = (linhas: string[], preferencia: 'Stop' | 'SilentlyContinue' = 'Stop') => psCru([`$ErrorActionPreference = '${preferencia}'`, ...linhas])
 
   it('o .cmd fica só em ASCII quando o caminho está na pasta do usuário, e dobra o %', () => {
     const cmd = comandoWindows('C:\\Users\\João\\.specialist-agent\\node\\node.exe', 'C:\\Users\\João\\.specialist-agent\\agente\\iniciar.mjs', 'C:\\Users\\João')
@@ -169,6 +169,38 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     } finally {
       reg('delete', `HKCU\\${chave}`, '/f')
     }
+  }, 120000)
+
+  it('os dois scripts começam calando o progresso e pondo a saída em UTF-8; o de configurar leva o trap', () => {
+    const comum = ["$ProgressPreference = 'SilentlyContinue'", '[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false']
+    const trap = 'trap { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }'
+    expect(cabecalhoWindows('Stop')).toEqual([...comum, "$ErrorActionPreference = 'Stop'", trap])
+    expect(cabecalhoWindows('SilentlyContinue')).toEqual([...comum, "$ErrorActionPreference = 'SilentlyContinue'"])
+    const configurar = scriptConfigurarWindows({ node: 'C:\\n.exe', carregador: 'C:\\A\\iniciar.mjs', versao: '3.2.0', agenteDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', icone: 'C:\\A\\icone.ico', tamanhoKb: 1, inicioAutomatico: true, areaDeTrabalho: true })
+    expect(configurar.split('\n').slice(0, 4)).toEqual(cabecalhoWindows('Stop'))
+    expect(scriptRemoverWindows('C:\\B').split('\n').slice(0, 3)).toEqual(cabecalhoWindows('SilentlyContinue'))
+    expect(scriptRemoverWindows('C:\\B')).not.toContain('trap {')
+  })
+
+  // O mesmo spawnSync do `rodar` (saída lida como UTF-8), com um trecho no lugar do script inteiro.
+  it.skipIf(foraDoWindows)('com o cabeçalho, o erro do script chega legível ao Node e o caminho com acento chega inteiro', () => {
+    const caminho = 'C:\\Users\\João\\OneDrive\\Área de Trabalho\\Specialist Agent.lnk'
+    const falha = psCru([...cabecalhoWindows('Stop'), '$ws = New-Object -ComObject WScript.Shell', `throw ${aspas(`não deu em ${caminho}`)}`, "[Console]::Out.WriteLine('não chega aqui')"])
+    expect(falha.stderr.trim()).toBe(`não deu em ${caminho}`)
+    expect(falha.stderr).not.toContain('CLIXML')
+    expect(falha.stdout).toBe('')
+    expect(falha.status).toBe(1)
+    // Erro de um comando (não só de um throw): também sai como texto e para o script.
+    const comando = psCru([...cabecalhoWindows('Stop'), "Join-Path '' 'x.lnk'", "[Console]::Out.WriteLine('não chega aqui')"])
+    expect(comando.stderr.trim()).not.toBe('')
+    expect(comando.stderr).not.toMatch(/CLIXML|<Objs/)
+    expect(comando.stdout).toBe('')
+    expect(comando.status).toBe(1)
+    // A linha de uma sobra, como o script de remover escreve.
+    const sobra = psCru([...cabecalhoWindows('SilentlyContinue'), `[Console]::Out.WriteLine(${aspas(caminho)})`, 'exit 1'])
+    expect(linhasDe(sobra.stdout)).toEqual([caminho])
+    expect(sobra.stderr).toBe('')
+    expect(sobra.status).toBe(1)
   }, 120000)
 
   // Só o analisador: os scripts inteiros mexem em atalhos e chaves de verdade e nunca rodam nos testes.

@@ -104,10 +104,25 @@ export function linhasTirarPathWindows(bin: string, chave = CHAVE_AMBIENTE): str
 
 const atalhoWindows = (pasta: 'Programs' | 'Desktop' | 'Startup', nome: string) => `(Join-Path ([Environment]::GetFolderPath('${pasta}')) '${nome}.lnk')`
 
+/**
+ * O começo dos dois scripts. O Node lê a saída do PowerShell como UTF-8, e o PowerShell 5.1 escreve na página de código
+ * do console e manda o registro de progresso em CLIXML para o stderr: sem estas linhas, um caminho com acento chega
+ * trocado e a mensagem de erro chega enterrada no CLIXML. Com 'Stop', o erro que para o script sai como texto simples
+ * no stderr e o script termina com 1.
+ */
+export function cabecalhoWindows(preferencia: 'Stop' | 'SilentlyContinue'): string[] {
+  return [
+    "$ProgressPreference = 'SilentlyContinue'",
+    '[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false',
+    `$ErrorActionPreference = '${preferencia}'`,
+    ...(preferencia === 'Stop' ? ['trap { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }'] : []),
+  ]
+}
+
 export function scriptConfigurarWindows(a: Alvo & { icone: string; tamanhoKb: number; copiaDoPath?: string }): string {
   const arg = (...partes: string[]) => psTexto(`"${a.carregador}" ${partes.join(' ')}`)
   return [
-    "$ErrorActionPreference = 'Stop'",
+    ...cabecalhoWindows('Stop'),
     '$ws = New-Object -ComObject WScript.Shell',
     'function Atalho($arquivo, $argumentos) {',
     '  $s = $ws.CreateShortcut($arquivo)',
@@ -166,7 +181,7 @@ const linhasTirarProtocoloWindows = () => [`Remove-Item -Path ${psTexto(CHAVE_PR
  */
 export function scriptRemoverWindows(bin: string, chaveAmbiente = 'Environment'): string {
   return [
-    "$ErrorActionPreference = 'SilentlyContinue'",
+    ...cabecalhoWindows('SilentlyContinue'),
     ...linhasTirarProtocoloWindows(),
     `$atalhos = @(${atalhoWindows('Programs', NOME)}, ${atalhoWindows('Desktop', NOME)}, ${atalhoWindows('Startup', `${NOME} (agente)`)})`,
     'foreach ($a in $atalhos) { Remove-Item -LiteralPath $a -Force }',
