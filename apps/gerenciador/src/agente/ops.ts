@@ -113,7 +113,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       return steps
     }
     if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['install', '-g', `${e.npm}@latest`], label: T.updating(e.name) }]
-    if (e.source === 'program' && m) return [header, ...repoSteps(m, lang, 'cpu').map((s) => toJobStep(s))]
+    if (e.source === 'program' && m) return [header, ...repoSteps(m, lang, torchFor(ctx.os, pc)).map((s) => toJobStep(s))]
     return []
   }
 

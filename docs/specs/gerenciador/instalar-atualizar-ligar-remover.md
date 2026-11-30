@@ -14,7 +14,7 @@ R3. `plan` devolve o plano sem as funções, para a janela mostrar antes de conf
 R4. Atualizar plugin: `claude plugin marketplace update <mkt>` (3 min) e `claude plugin update <id> --json` (5 min). Marketplace `builtin` e `skills-dir` pulam o primeiro.
 R5. Se o marketplace pedir para rodar um comando, a tarefa para e mostra o comando e o sha256. Com o aceite, roda de novo com `--accept-command <valor>`. Sem o aceite, o passo falha.
 R6. Atualizar skill: `git -C <pasta real> pull --ff-only`. Pasta com remoto: `git -C <pasta> pull --ff-only`, sem resolver o link. Depois, item `pip`: `uv pip install --upgrade --torch-backend=auto <pkgs>`; item `repo`: os passos `shell` e `exec` que não são `git` do item, com o `torch` do PC.
-R7. Atualizar programa: `npm install -g <pacote>@latest` (npm) ou os passos de instalar do item, com `torch` `cpu`.
+R7. Atualizar programa: `npm install -g <pacote>@latest` (npm) ou os passos de instalar do item, com o `torch` do PC, como em R6.
 R8. Antes de atualizar, o agente guarda a versão em uso (veja `voltar-ignorar-novidades.md`).
 R9. Ligar e desligar plugin: `claude plugin enable|disable <id> --json`. Sem o `claude`, grava `enabledPlugins[id]` em `~/.claude/settings.json`.
 R10. Desligar skill: move a pasta para `~/.specialist-agent/disabled/skills`. Ligar: move de volta. Se o destino já existe, o passo falha. Em outro disco, a pasta é copiada para uma pasta oculta ao lado do destino (`.<nome>.<pid>.<n>.sa-movendo`, que não aparece na lista de skills), troca de nome e só então a origem sai; se a cópia falha, nada fica no destino, a origem fica inteira e a tentativa seguinte não encontra destino ocupado (`mover`, veja `nucleo/controlador-biblioteca.md`, R7). Se a pasta foi inteira para o destino mas a origem não saiu (no Windows, um terminal aberto nela), o passo falha com uma linha no log, em português ou em inglês, que diz que a skill está inteira no destino e pede para apagar a origem à mão.
@@ -41,6 +41,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 
 - `apps/gerenciador/tests/agente/core.test.ts` — desligar skill e conector e devolver igual; passo com senha vira "copie e rode"; plano em inglês; `:384` — arquivo ilegível não é regravado, cópia `.sa-bak` e `disabled/mcp.json` com modo 600 (R11, R18).
 - `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — mover a pasta da skill para outro disco com cópia que falha no meio, a cópia em andamento fora da lista de pastas, e a origem que não sai depois da cópia, com a linha do log nos dois idiomas (R10).
+- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — atualizar programa com `{TORCH}` usa `cuda` num PC NVIDIA (R7).
 - `apps/gerenciador/tests/agente/agente.test.ts:219` — com a lixeira esperando o sistema, as outras chamadas respondem (R16).
 - `apps/gerenciador/tests/interface/app.test.tsx` — instalar pelo Descobrir até a Fila; ligar e desligar com o item ocupado.
 - Sem teste para `can` falso nem para remoção que falha antes de tirar do `registry.json`.
@@ -53,7 +54,6 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - O ramo que abre `ms-settings:appsfeatures` ou mostra a nota de desinstalar nunca roda, porque programa sem npm não pode ser removido. `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/scanner.ts:153`
 - O plano entregue à janela não leva os avisos do núcleo (PC fraco, modelos grandes, poucas estrelas, PyTorch). `apps/gerenciador/src/agente/ops.ts:77`, `packages/core/src/plan.ts:229`
 - Falha no `claude plugin marketplace update` é ignorada e o `plugin update` roda mesmo assim. `apps/gerenciador/src/agente/claude.ts:242`
-- Atualizar programa pelos passos de instalar usa `torch` `cpu` fixo; a pasta `repo` usa o do PC. `apps/gerenciador/src/agente/ops.ts:116`, `apps/gerenciador/src/agente/ops.ts:109`
 - O `pip` de atualizar pasta monta o comando em shell com `pkgs` sem aspas. `apps/gerenciador/src/agente/ops.ts:107`
 - Item `skip` por falta de comando, num sistema que o item diz suportar, ainda conta em `neededPrereqs` e pode puxar pré-requisitos. `packages/core/src/prereqs.ts:15`, `packages/core/src/plan.ts:89`
 - `removeMcp` apaga a cópia guardada antes do `mcp remove`. Se o comando falha, a cópia já se perdeu. `apps/gerenciador/src/agente/claude.ts:293`
