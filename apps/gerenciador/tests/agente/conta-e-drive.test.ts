@@ -53,6 +53,48 @@ afterEach(() => {
 })
 
 describe('conta Google e Drive (#139)', () => {
+  test('Drive recusa duas vezes (401) mesmo depois de renovar: sai da conta, apaga o cofre e o próximo início continua fora (R3, R12)', async () => {
+    const { g, fetch } = google()
+    g.recusar = true
+    const { conta, cofre, local } = montar(fetch)
+    contas.push(conta)
+    await conta.start()
+    expect(g.renovacoes).toBe(2)
+    expect(conta.get()).toMatchObject({ user: null, chosen: [], error: 'sem-login', busy: null })
+    expect(cofre.valor).toBeNull()
+    expect(local.limpou).toBe(0)
+    // Próximo início, com o mesmo cofre: ninguém logado.
+    const depois = montar(fetch, cofre)
+    contas.push(depois.conta)
+    await depois.conta.start()
+    expect(depois.conta.get().user).toBeNull()
+  })
+
+  test('"Apagar meus dados do Drive" com o acesso recusado: sai da conta e apaga o cofre, sem apagar o perfil local (R13)', async () => {
+    const { g, fetch } = google()
+    const { conta, cofre, local } = montar(fetch)
+    contas.push(conta)
+    await conta.start()
+    expect(conta.get().user?.nome).toBe('Ana')
+    g.recusar = true
+    const estado = await conta.erase()
+    expect(estado).toMatchObject({ user: null, chosen: [], error: 'sem-login', busy: null })
+    expect(cofre.valor).toBeNull()
+    expect(local.limpou).toBe(0)
+  })
+
+  test('"Apagar" com outro erro (rede): continua logado, com o cofre, e o erro aparece (R13)', async () => {
+    const { fetch } = google()
+    let semRede = false
+    const comFalha = ((url: string, init?: RequestInit) => (semRede ? Promise.reject(new Error('sem rede')) : fetch(url, init))) as typeof globalThis.fetch
+    const { conta, cofre } = montar(comFalha)
+    contas.push(conta)
+    await conta.start()
+    semRede = true
+    expect(await conta.erase()).toMatchObject({ user: { nome: 'Ana' }, error: 'rede', busy: null })
+    expect(cofre.valor).toBe(GUARDADO)
+  })
+
   test('foco na janela: sincroniza só se a última sincronização tem mais de 2 minutos (R5)', async () => {
     const { g, fetch } = google()
     const { conta } = montar(fetch)

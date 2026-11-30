@@ -51,6 +51,12 @@ export function createAccount(d: AccountDeps) {
 
   const drive = (l: LoginDesktop) => criarDrive({ token: (forcar) => l.token(forcar), fetch: d.fetch })
 
+  /** O Google recusou o acesso (`sem-login`): sai da conta neste computador e apaga o cofre, sem apagar o perfil local. */
+  async function lost(l: LoginDesktop) {
+    await l.sair().catch(() => undefined)
+    return set({ busy: null, error: 'sem-login', user: null, chosen: [] })
+  }
+
   async function runSync() {
     const l = getLogin()
     if (!l || !state.user) return
@@ -65,7 +71,8 @@ export function createAccount(d: AccountDeps) {
       set({ busy: null, lastSync: new Date().toISOString(), chosen: chosen(r.perfil) })
     } catch (e) {
       const code = codeOf(e)
-      set({ busy: null, error: code, ...(code === 'sem-login' ? { user: null, chosen: [] } : {}) })
+      if (code === 'sem-login') await lost(l)
+      else set({ busy: null, error: code })
     }
   }
 
@@ -134,7 +141,8 @@ export function createAccount(d: AccountDeps) {
     try {
       await drive(l).apagar()
     } catch (e) {
-      return set({ busy: null, error: codeOf(e) })
+      const code = codeOf(e)
+      return code === 'sem-login' ? lost(l) : set({ busy: null, error: code })
     }
     return signOut()
   }
