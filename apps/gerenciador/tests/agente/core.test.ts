@@ -1,4 +1,5 @@
 // Testes do app sem abrir janela: idioma, catálogo, uso, ponte, scanner, ações e fila.
+import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -621,8 +622,9 @@ describe('issue 127: shell do Windows, processo teimoso e aprovação sem respos
   })
 
   // Neto que segura a saída: no Windows só com um shell tipo bash (Git Bash); sem bash o teste não vale.
+  // O bash.exe do System32 é só o atalho do WSL: sem distribuição instalada ele existe e sai com erro.
   const bash = () => createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), carenciaMs: 200 })
-  const comBash = bash().has('bash')
+  const comBash = bash().has('bash') && spawnSync('bash', ['-c', 'echo ok'], { encoding: 'utf8', timeout: 20000, windowsHide: true }).stdout?.trim() === 'ok'
 
   test.skipIf(!comBash)('o passo termina quando o processo sai mas um neto segura a saída aberta', async () => {
     const exec = bash()
