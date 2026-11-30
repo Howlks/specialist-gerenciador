@@ -1,7 +1,7 @@
 // Opções e erros dos comandos do terminal: --versao junto de um comando, --projeto fora do roteador,
 // erro do agente no voltar e o conector MCP com os alvos do núcleo. Nada roda de verdade.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { indexCatalog } from '@specialist-agent/core/catalog'
+import { advancedPacksFor, indexCatalog } from '@specialist-agent/core/catalog'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { UsageError } from '../src/args.ts'
 import { biblioteca } from '../src/commands/biblioteca.ts'
@@ -132,5 +132,18 @@ describe('conector MCP: alvos com a regra do núcleo', () => {
     expect(plano.error).toBeUndefined()
     expect(plano.advancedUse.packs.some((p: any) => p.id === 'reversa-ctf')).toBe(true)
     expect(indexCatalog(catalog).packById['reversa-ctf']).toBeTruthy()
+  })
+
+  it('install_plan avisa do pack de uso avançado pedido por pacote: mesmo quando os itens dele também estão num pack comum', async () => {
+    // Com os itens num pack comum, o aviso não vem pelos itens (advancedPacksFor): só pelo pack pedido.
+    const base = loadCliCatalog().catalog
+    const ctf = base.pacotes.find((p) => p.id === 'reversa-ctf')!
+    const comum = { ...ctf, id: 'comum-ctf', avancado: 0 } as typeof ctf
+    const catalog = { ...base, pacotes: [...base.pacotes, comum] }
+    expect(advancedPacksFor(ctf.mods, catalog.pacotes).map((p) => p.id)).not.toContain('reversa-ctf')
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => true })
+    const plano = (await tools.install_plan!({ ids: ['pacote:reversa-ctf'] })) as any
+    expect(plano.error).toBeUndefined()
+    expect(plano.advancedUse.packs.map((p: any) => p.id)).toContain('reversa-ctf')
   })
 })
