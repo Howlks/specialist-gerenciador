@@ -11,17 +11,39 @@ import { abrirEm } from './abrir.ts'
 
 type ChamarRpc = (metodo: string, args: unknown[]) => Promise<unknown>
 
-/** Chamada de leitura à API do agente com o código da sessão (só o usuário lê o arquivo do agente). */
-function rpcDoAgente(porta: number, token: string, f: typeof fetch = fetch): ChamarRpc {
+const SEM_RESPOSTA = 'o agente não respondeu em 30 s'
+
+/** O erro é do prazo da chamada (AbortSignal.timeout), na conexão ou na leitura da resposta. */
+const esgotou = (err: unknown) => {
+  const nome = (err as Error | null)?.name
+  return nome === 'TimeoutError' || nome === 'AbortError'
+}
+
+/**
+ * Chamada de leitura à API do agente com o código da sessão (só o usuário lê o arquivo do agente).
+ * Tempo esgotado, rede, resposta que não é JSON e resposta com erro viram um erro com a frase para a pessoa.
+ */
+export function rpcDoAgente(porta: number, token: string, f: typeof fetch = fetch): ChamarRpc {
   return async (metodo, args) => {
-    const r = await f(`http://127.0.0.1:${porta}/api/chamar/${metodo}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-      body: JSON.stringify(args),
-      signal: AbortSignal.timeout(30000),
-    })
-    const j = (await r.json()) as { ok?: boolean; valor?: unknown; erro?: string }
-    if (!r.ok || !j.ok) throw new Error(j.erro || `o agente respondeu ${r.status}`)
+    let r: Response
+    try {
+      r = await f(`http://127.0.0.1:${porta}/api/chamar/${metodo}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify(args),
+        signal: AbortSignal.timeout(30000),
+      })
+    } catch (err) {
+      throw new Error(esgotou(err) ? SEM_RESPOSTA : 'não consegui falar com o agente')
+    }
+    let j: { ok?: boolean; valor?: unknown; erro?: string } | null
+    try {
+      j = (await r.json()) as typeof j
+    } catch (err) {
+      // O prazo de 30 s vale também para a leitura da resposta: o agente pode mandar o 200 e travar antes dos dados.
+      throw new Error(esgotou(err) ? SEM_RESPOSTA : `o agente respondeu ${r.status} sem dados que eu entenda`)
+    }
+    if (!r.ok || !j?.ok) throw new Error(j?.erro || `o agente respondeu ${r.status}`)
     return j.valor
   }
 }
@@ -41,10 +63,19 @@ export interface Volta {
   /** Abre o gerenciador no caminho dado (a confirmação). */
   abrir: (ir: string) => Promise<number>
   dizer: (l?: string) => void
+  /** Mensagem de erro (no terminal, em vermelho na saída de erro); sem ela, vai para dizer. */
+  falhar?: (l: string) => void
 }
 
 export async function voltar(o: Volta): Promise<number> {
-  const boot = (await o.chamar('boot', [])) as BootData
+  let boot: BootData
+  try {
+    boot = (await o.chamar('boot', [])) as BootData
+  } catch (err) {
+    const falhar = o.falhar || o.dizer
+    falhar(`  Não consegui ler o estado do agente: ${err instanceof Error ? err.message : String(err)}. Veja se ele está no ar: ${CLI} agente status`)
+    return 1
+  }
   const achado = acharVolta(boot, o.alvo)
   if (!achado) {
     o.dizer(`  Não há versão anterior guardada para "${o.alvo}". Ela é guardada a cada atualização feita pelo gerenciador.`)
@@ -56,12 +87,14 @@ export async function voltar(o: Volta): Promise<number> {
   o.dizer(`  ${c.bold(e.name)}: ${agora} → ${para} (guardada em ${prev.at.slice(0, 10)})`)
   if (prev.code) o.dizer(c.dim(`  Código do plano: ${prev.code}`))
   if (prev.how === 'pagina') o.dizer(c.yellow('  Este tipo não volta sozinho: o gerenciador abre a página da versão para você baixar.'))
-  o.dizer('  Confirme no gerenciador, que está abrindo.')
-  return o.abrir('/?voltar=' + encodeURIComponent(e.key))
+  // A frase só sai depois que a janela abriu: se não abrir, abrirEm já explicou o motivo.
+  const aberto = await o.abrir('/?voltar=' + encodeURIComponent(e.key))
+  if (aberto === 0) o.dizer('  Confirme a volta no gerenciador.')
+  return aberto
 }
 
 export async function cmdVoltar(rest: string[], flags: Flags): Promise<number> {
-  if (rest.length !== 1) throw new UsageError(`Diga o que voltar: ${CLI} voltar <id do catálogo>`)
+  if (rest.length !== 1) throw new UsageError(`Diga o que voltar: ${CLI} voltar <id do catálogo ou chave>`)
   const cam = caminhos(currentOS(process.platform))
   const ag = await agenteDoEstado(cam.estado)
   if (!ag) {
@@ -69,5 +102,5 @@ export async function cmdVoltar(rest: string[], flags: Flags): Promise<number> {
     return 1
   }
   say()
-  return voltar({ alvo: rest[0]!, chamar: rpcDoAgente(ag.porta, ag.token), abrir: (ir) => abrirEm(ir, flags), dizer: say })
+  return voltar({ alvo: rest[0]!, chamar: rpcDoAgente(ag.porta, ag.token), abrir: (ir) => abrirEm(ir, flags), dizer: say, falhar: fail })
 }

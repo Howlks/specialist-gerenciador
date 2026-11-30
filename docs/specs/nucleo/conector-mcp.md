@@ -26,7 +26,7 @@ R5. Ferramenta que lança erro devolve texto `Error: ...` com `isError: true`. F
 | `carregar_skill` | `id`* | instruções (acima de 60000 caracteres, cortadas com `\n[...]`); para skill, pasta e até 40 arquivos; para subagente, `nota`. Para MCP ou plugin: `ligado`, `partes` (só se houver), `comoLigar` (`null` se não está guardado) |
 | `ativar_perfil` | `nome`* | `perfil`, `ligados[]`, `guardados` (número), `economia`, `reiniciar`, `comando`, `aviso`; nada muda no disco |
 
-R6. `ids` aceita id de item, `pack:<id>`, `combo:<id>`, id de pack puro e código `SA-`. Um texto solto vale como lista de um.
+R6. `ids` é lido como no terminal (`resolveTargets`, `alvos-e-dependencias.md`): id de item, `pack:<id>`, `combo:<id>`, `pacote:<id>`, id de pack puro e código `SA-`; alvo vazio ou nulo é pulado. Um texto solto vale como lista de um. `unknown` traz `{ target, kind, fromCode }`.
 R7. `install_plan` não executa nada. `open_in_app` só manda o pedido: a pessoa confirma na janela.
 R8. `open_in_app` liga o agente instalado se estiver parado. Sem agente instalado, `sent` é `false` e a mensagem ensina a instalar.
 R9. `ativar_perfil` nunca muda o disco. Simula o perfil na IA do cliente, como `perfil <nome> --simular`, e devolve o que ligaria e guardaria, com o `comando` `specialist-agent perfil <nome>`, que a pessoa roda no terminal. Não existe `confirmado`: a IA não confirma por ela (veja `controlador-perfis.md`, R25).
@@ -42,7 +42,7 @@ R17. Os avisos de `install_plan` juntam os packs de uso avançado pedidos por no
 ## Arquivos
 
 - `packages/cli/src/mcp/server.ts:27` — `handleMessage`; `:62` — `runMcp`, leitura das linhas e IA do processo
-- `packages/cli/src/mcp/tools.ts:26` — `mcpLang`; `:72` — lista de ferramentas; `:143` — `expandIds`; `:192` — `createTools`
+- `packages/cli/src/mcp/tools.ts:26` — `mcpLang`; `:72` — lista de ferramentas; `:143` — `expandIds`; `:172` — `createTools`
 - `packages/cli/src/mcp/controlador.ts:7` — lista das ferramentas do controlador; `:35` — as ferramentas; `:56` — `ativar_perfil`
 - `packages/core/src/node/controlador/controlador.ts:401` — `achar`; `:429` — `carregar`
 - `packages/cli/src/controlador.ts:29` — clientes atendidos; `:35` — `iaDoCliente`
@@ -51,15 +51,16 @@ R17. Os avisos de `install_plan` juntam os packs de uso avançado pedidos por no
 
 - `packages/cli/test/cli.test.ts` — "conector MCP": initialize, notificação, método desconhecido, busca, plano, pedido e avisos
 - `packages/cli/test/controlador.test.ts` — `:40` nome do cliente vira a IA ou `null`; `:55` modo compacto; `:85` cliente desconhecido, troca de IA por `initialize`, achar, carregar e `ativar_perfil` sem mudar a casa falsa (R9, R12)
+- `packages/cli/test/flags-e-erros.test.ts` — `ids` com `pacote:`, vazio e nulo, `unknown` com `kind` e `fromCode` (R6)
 - `mcpLang`, `-32602`, `-32700` e `-32600` não têm teste: os testes passam `lang: 'en'` fixo.
 
 ## Falhas conhecidas
 
 - O `comando` de `ativar_perfil` sai sem `--ia` (`packages/cli/src/mcp/controlador.ts:69`). No terminal, sem `--ia`, o perfil vale no Claude Code quando ele existe (`packages/cli/src/commands/perfil.ts:33`): para um cliente Cursor ou Codex, a prévia é de uma IA e o comando muda outra.
 - No núcleo, `aplicarPerfil`, `restaurar`, `achar` e `carregar` ainda têm `ia = 'claude'` como padrão (`packages/core/src/node/controlador/controlador.ts:284`, `:300`, `:401`, `:429`). O conector sempre passa a IA; outro chamador que não passe cai no Claude Code, contra R12.
-- `install_plan` não passa `has` nem `hasPrereq` (`packages/cli/src/mcp/tools.ts:242`): os pré-requisitos saem sempre com `found: null`, e no Linux todo item instalado com `brew` vira `manual`, mesmo com o `brew` presente (`packages/core/src/plan.ts:90`, `:203`).
-- `search_catalog.total` é o tamanho da página devolvida, não o total de resultados (`packages/cli/src/mcp/tools.ts:206`).
-- `open_in_app` diz "not installed" sempre que `sent` é `false` (`packages/cli/src/mcp/tools.ts:274`), também com o agente instalado que não sobe (`:169-171`) ou que recusa mais de 200 ids depois de expandir os packs (`apps/gerenciador/src/agente/servidor.ts:360`).
+- `install_plan` não passa `has` nem `hasPrereq` (`packages/cli/src/mcp/tools.ts:222`): os pré-requisitos saem sempre com `found: null`, e no Linux todo item instalado com `brew` vira `manual`, mesmo com o `brew` presente (`packages/core/src/plan.ts:90`, `:203`).
+- `search_catalog.total` é o tamanho da página devolvida, não o total de resultados (`packages/cli/src/mcp/tools.ts:186`).
+- `open_in_app` diz "not installed" sempre que `sent` é `false` (`packages/cli/src/mcp/tools.ts:254`), também com o agente instalado que não sobe (`:149-151`) ou que recusa mais de 200 ids depois de expandir os packs (`apps/gerenciador/src/agente/servidor.ts:360`).
 - `LANG` vence `LC_ALL`, ao contrário do POSIX: `LC_ALL=pt_BR` com `LANG=en_US` dá inglês (`packages/cli/src/mcp/tools.ts:27`).
-- A resposta mistura idiomas: textos do catálogo em português com dicas e erros em inglês, e erros do controlador sempre em português (`packages/cli/src/mcp/tools.ts:206`, `packages/core/src/node/controlador/controlador.ts:434`).
+- A resposta mistura idiomas: textos do catálogo em português com dicas e erros em inglês, e erros do controlador sempre em português (`packages/cli/src/mcp/tools.ts:186`, `packages/core/src/node/controlador/controlador.ts:434`).
 - O plugin do Claude Code registra o conector sem `--compacto` (veja `plugin-e-marketplace.md`).
