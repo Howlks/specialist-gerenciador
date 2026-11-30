@@ -54,13 +54,13 @@ R11. Antes de regravar `~/.claude.json` ou `~/.claude/settings.json`, `writeConf
 - `apps/gerenciador/src/agente/web.ts:44` — arquivo da web
 - `apps/gerenciador/src/agente/inicio.ts:189` — arquivo das chaves de janela
 - `packages/cli/src/agente/caminhos.ts:29` — caminhos do agente instalado
-- `packages/cli/src/agente/instalacao.ts:514` — remover o agente; `:447` — a recusa do `--tudo`
+- `packages/cli/src/agente/instalacao.ts:533` — remover o agente; `:447` — a recusa do `--tudo`
 
 ## Testes
 
 - Cada arquivo é exercitado nos testes da feature dona, com uma pasta de usuário falsa (`apps/gerenciador/tests/agente/*.test.ts`).
 - `apps/gerenciador/tests/agente/core.test.ts:384` — arquivo ilegível não é regravado, BOM, `.sa-bak`, modo mantido e `disabled/mcp.json` com modo 600 (R6, R7, R11).
-- `packages/cli/test/agente.test.ts:543` — atalhos do Linux, ícone, remover sem e com `--tudo`; `:626` — "remover --tudo não apaga o que a pessoa guardou": a recusa (R8).
+- `packages/cli/test/agente.test.ts:627` — atalhos do Linux, ícone, remover sem e com `--tudo`; `:710` — "remover --tudo não apaga o que a pessoa guardou": a recusa (R8).
 - O temporário de R6 não tem teste; de R7, só a leitura antes de regravar tem.
 
 ## Falhas conhecidas

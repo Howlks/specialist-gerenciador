@@ -474,6 +474,17 @@ function tirarCriados(c: Caminhos, os: OS): string[] {
 const apagarPasta = (pasta: string) => rmSync(pasta, { recursive: true, force: true })
 
 /**
+ * A linha que repete o remover pelo carregador, com o Node que está rodando o comando: quem instalou pelo site, sem
+ * Node no sistema, não tem npx. Sem nada no caminho que peça aspas, a linha serve no cmd e no PowerShell. Com aspas,
+ * só o cmd a entende: no PowerShell, uma linha que começa com aspas é um texto, não um comando.
+ */
+export function linhaRepetirRemocao(node: string, carregador: string, tudo: boolean): { linha: string; soCmd: boolean } {
+  const soCmd = [node, carregador].some((p) => !/^[\p{L}\p{N}_.:\\/-]+$/u.test(p))
+  const arg = (p: string) => (soCmd ? `"${p}"` : p)
+  return { linha: `${arg(node)} ${arg(carregador)} agente remover${tudo ? ' --tudo' : ''}`, soCmd }
+}
+
+/**
  * Windows, antes de tirar qualquer coisa: a pasta do agente muda de nome e volta, só como prova. Com arquivo em uso
  * (antivírus, agente que não saiu) a troca falha aqui, sem nada ter mudado; descobrir isso depois dos atalhos deixava
  * a pasta sem atalho nenhum. A pasta não fica fora do lugar enquanto o resto roda: quem interrompe o comando no meio
@@ -483,13 +494,21 @@ function provarPastaLivre(o: Remocao): void {
   const { c } = o
   const saindo = c.agente + '.saindo'
   const motivo = (e: unknown) => (e as NodeJS.ErrnoException).code || (e as Error).message
-  const repetir = 'Feche o Specialist Agent e rode: npx specialist-agent agente remover'
+  // Como repetir com a pasta parada em agente.saindo: o .cmd e os atalhos apontam para agente/ e não abrem. O
+  // carregador abre de onde estiver, e o remover devolve a pasta logo no começo. O npx fica como segunda saída.
+  const repetir = () => {
+    const npx = `npx specialist-agent agente remover${o.tudo ? ' --tudo' : ''}`
+    const carregador = join(saindo, 'iniciar.mjs')
+    if (!existsSync(carregador)) return `Feche o Specialist Agent e rode: ${npx}`
+    const { linha, soCmd } = linhaRepetirRemocao(process.execPath, carregador, o.tudo)
+    return `Feche o Specialist Agent e rode${soCmd ? ' no Prompt de Comando (cmd)' : ''}:\n    ${linha}\n  Quem tem o Node.js instalado no computador também pode rodar: ${npx}`
+  }
   // Remoção interrompida bem no meio da prova: a pasta ficou com o nome de saída. Volta ao nome certo e segue.
   if (!existsSync(c.agente) && existsSync(saindo)) {
     try {
       renomearComPaciencia(saindo, c.agente, o.renomear, o.esperar)
     } catch (e) {
-      throw new Error(`uma remoção anterior deixou a pasta do agente em ${saindo} e não consegui devolver ao nome certo (${motivo(e)}). ${repetir}`)
+      throw new Error(`uma remoção anterior deixou a pasta do agente em ${saindo} e não consegui devolver ao nome certo (${motivo(e)}). ${repetir()}`)
     }
   }
   if (!existsSync(c.agente)) return
@@ -507,7 +526,7 @@ function provarPastaLivre(o: Remocao): void {
   try {
     renomearComPaciencia(saindo, c.agente, o.renomear, o.esperar)
   } catch (e) {
-    throw new Error(`a pasta do agente ficou em ${saindo}: troquei o nome para conferir se ela estava livre e não consegui devolver (${motivo(e)}). Os atalhos e o comando no terminal não abrem enquanto ela estiver lá. ${repetir}`)
+    throw new Error(`a pasta do agente ficou em ${saindo}: troquei o nome para conferir se ela estava livre e não consegui devolver (${motivo(e)}). Os atalhos e o comando no terminal não abrem enquanto ela estiver lá. ${repetir()}`)
   }
 }
 

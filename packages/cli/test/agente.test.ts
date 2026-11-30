@@ -1,13 +1,13 @@
 // O agente no computador: carregador, atalhos e início automático de cada sistema, instalar e remover.
 import { spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import { describe, expect, it } from 'vitest'
 import { CARREGADOR, caminhos } from '../src/agente/caminhos.ts'
-import { ErroRemocaoParcial, PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, marcarVersao, nodeDeGerenciador, remover, renomearComPaciencia, versaoDaPasta } from '../src/agente/instalacao.ts'
+import { ErroRemocaoParcial, PREFIXO_AVISO, configurar, copiarPacote, itensGuardados, linhaApagarDepois, linhaRepetirRemocao, marcarVersao, nodeDeGerenciador, remover, renomearComPaciencia, versaoDaPasta } from '../src/agente/instalacao.ts'
 import { MARCA_PATH_MUDOU, MARCA_PATH_MUDOU_SEM_COPIA, cabecalhoWindows, comandoWindows, desktopAbrirLinux, desktopInicioLinux, executavelMac, infoPlistMac, launchAgentMac, linhasAtalhosWindows, linhasPathWindows, linhasSobrasWindows, linhasTirarAtalhosWindows, linhasTirarPathWindows, scriptConfigurarWindows, scriptRemoverWindows } from '../src/agente/sistemas.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-agente-'))
@@ -414,6 +414,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     const c = caminhos('win', tmp())
     const saindo = c.agente + '.saindo'
     mkdirSync(join(c.agente, 'versoes'), { recursive: true })
+    writeFileSync(join(c.agente, 'iniciar.mjs'), CARREGADOR)
     const chamadas: string[] = []
     const depois: string[][] = []
     const apagarDepois = (pastas: string[]) => void depois.push(pastas)
@@ -432,6 +433,10 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(erro).toBeInstanceOf(Error)
     expect(erro).not.toBeInstanceOf(ErroRemocaoParcial)
     expect((erro as Error).message).toContain(saindo)
+    // Quem instalou pelo site não tem npx: a primeira saída é o carregador que ficou em agente.saindo, com o Node em uso.
+    const pelaPasta = linhaRepetirRemocao(process.execPath, join(saindo, 'iniciar.mjs'), false).linha
+    expect((erro as Error).message).toContain(pelaPasta)
+    expect((erro as Error).message.indexOf(pelaPasta)).toBeLessThan((erro as Error).message.indexOf('npx specialist-agent agente remover'))
     expect((erro as Error).message).toContain('npx specialist-agent agente remover')
     expect((erro as Error).message).not.toContain('continuam no lugar')
     expect(chamadas).toEqual([])
@@ -442,8 +447,20 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     const presa = () => {
       throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })
     }
-    expect(() => remover({ os: 'win', c, tudo: false, apagarDepois, run: (cmd) => (chamadas.push(cmd), semRun()), renomear: presa, esperar: () => undefined })).toThrow(/agente\.saindo.*npx specialist-agent agente remover/)
+    let outra: unknown
+    try {
+      remover({ os: 'win', c, tudo: true, apagarDepois, run: (cmd) => (chamadas.push(cmd), semRun()), renomear: presa, esperar: () => undefined })
+    } catch (e) {
+      outra = e
+    }
+    expect((outra as Error).message).toMatch(/agente\.saindo[\s\S]*npx specialist-agent agente remover --tudo/)
+    // Quem pediu --tudo repete com --tudo.
+    expect((outra as Error).message).toContain(linhaRepetirRemocao(process.execPath, join(saindo, 'iniciar.mjs'), true).linha)
     expect(chamadas).toEqual([])
+    // Sem o carregador na pasta de saída, a mensagem não promete o que não abre: fica só o npx.
+    rmSync(join(saindo, 'iniciar.mjs'))
+    expect(() => remover({ os: 'win', c, tudo: false, apagarDepois, run: semRun, renomear: presa, esperar: () => undefined })).toThrow(/rode: npx specialist-agent agente remover$/)
+    writeFileSync(join(saindo, 'iniciar.mjs'), CARREGADOR)
     // Devolvida ao nome certo, a remoção segue; com o PowerShell falhando, a pasta está mesmo no lugar.
     expect(() => remover({ os: 'win', c, tudo: false, apagarDepois, run: () => ({ status: 1, stdout: 'PATH\r\n', stderr: '' }) })).toThrow(/As pastas do agente continuam no lugar/)
     expect(existsSync(join(c.agente, 'versoes'))).toBe(true)
@@ -456,6 +473,73 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(existsSync(saindo)).toBe(false)
     expect(depois).toEqual([[c.bin, c.node]])
   })
+
+  it('a linha de repetir o remover só leva aspas quando o caminho pede, e então é do cmd', () => {
+    const node = 'C:\\Users\\João\\.specialist-agent\\node\\node.exe'
+    const carregador = 'C:\\Users\\João\\.specialist-agent\\agente.saindo\\iniciar.mjs'
+    expect(linhaRepetirRemocao(node, carregador, false)).toEqual({ linha: `${node} ${carregador} agente remover`, soCmd: false })
+    expect(linhaRepetirRemocao(node, carregador, true).linha).toBe(`${node} ${carregador} agente remover --tudo`)
+    // Espaço, & ou parênteses: com aspas o cmd abre; o PowerShell leria a linha como um texto, não como um comando.
+    for (const pasta of ['C:\\Program Files\\nodejs', 'C:\\Tom & Ana', 'C:\\Node (x86)', "C:\\D'Ávila", 'C:\\a$b']) {
+      const n = pasta + '\\node.exe'
+      expect(linhaRepetirRemocao(n, carregador, false), pasta).toEqual({ linha: `"${n}" "${carregador}" agente remover`, soCmd: true })
+    }
+    expect(linhaRepetirRemocao(node, 'C:\\Users\\João Sá\\.specialist-agent\\agente.saindo\\iniciar.mjs', false).soCmd).toBe(true)
+  })
+
+  // O remover de verdade não roda aqui: a versão instalada é falsa e só faz o que ele faz logo no começo (devolve a pasta).
+  it.skipIf(foraDoWindows)('a linha de repetir abre o carregador de dentro de agente.saindo, no cmd e no PowerShell de verdade, e a pasta volta', () => {
+    for (const nome of ['perfil', 'João & Sá']) {
+      const c = caminhos('win', join(realpathSync.native(tmp()), nome))
+      const saindo = c.agente + '.saindo'
+      const dist = join(c.versoes, '9.9.9', 'dist')
+      mkdirSync(dist, { recursive: true })
+      writeFileSync(c.carregador, CARREGADOR)
+      writeFileSync(c.atual, JSON.stringify({ versao: '9.9.9' }) + '\n')
+      writeFileSync(
+        join(dist, 'specialist-agent.mjs'),
+        [
+          "import { renameSync, writeFileSync } from 'node:fs'",
+          "import { dirname, join } from 'node:path'",
+          "import { fileURLToPath } from 'node:url'",
+          "const saindo = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')",
+          "const agente = saindo.replace(/\\.saindo$/, '')",
+          'renameSync(saindo, agente)',
+          "writeFileSync(join(agente, 'chegou.json'), JSON.stringify(process.argv.slice(2)))",
+          '',
+        ].join('\n'),
+      )
+      let trocas = 0
+      const soAIda = (de: string, para: string) => {
+        if (++trocas > 1) throw Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM' })
+        renameSync(de, para)
+      }
+      let erro: unknown
+      try {
+        remover({ os: 'win', c, tudo: false, apagarDepois: () => undefined, run: semRun, renomear: soAIda, esperar: () => undefined })
+      } catch (e) {
+        erro = e
+      }
+      const { linha, soCmd } = linhaRepetirRemocao(process.execPath, join(saindo, 'iniciar.mjs'), false)
+      expect((erro as Error).message, nome).toContain(linha)
+      expect((erro as Error).message.includes('Prompt de Comando'), nome).toBe(soCmd)
+      if (nome !== 'perfil') expect(soCmd, nome).toBe(true)
+      const chegou = join(c.agente, 'chegou.json')
+      const conferir = (onde: string, r: { status: number | null; stderr: string }) => {
+        expect(r.status, `${nome}, ${onde}: ${r.stderr}`).toBe(0)
+        expect(JSON.parse(readFileSync(chegou, 'utf8')), `${nome}, ${onde}`).toEqual(['agente', 'remover'])
+        expect(existsSync(saindo), `${nome}, ${onde}`).toBe(false)
+      }
+      expect(existsSync(c.agente)).toBe(false)
+      conferir('cmd', spawnSync('cmd.exe', ['/d', '/s', '/c', `"${linha}"`], { encoding: 'utf8', windowsVerbatimArguments: true, windowsHide: true, timeout: 30000 }))
+      // Sem aspas, a mesma linha serve no PowerShell; com aspas, a mensagem manda usar o cmd.
+      if (!soCmd) {
+        rmSync(chegou)
+        renameSync(c.agente, saindo)
+        conferir('PowerShell', psCru([linha]))
+      }
+    }
+  }, 60000)
 
   it('remover: sobra de uma remoção antiga (agente.saindo ao lado de agente) sai antes da prova', () => {
     const c = caminhos('win', tmp())
