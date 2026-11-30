@@ -33,7 +33,7 @@ R13. O R4 só entra num lançamento depois de existir uma Release com o `.sigsto
 
 - `.github/workflows/lancar-versao.yml:77-136` — passo de atestação, permissões do job `lancar`, arquivos da Release (R1, R3); `:157-163` — job `npm` (R3)
 - `packages/cli/scripts/empacotar.mjs:71` — SBOM e `TERCEIROS.txt` pela mesma lista (R2)
-- `apps/gerenciador/src/agente/atualizacao.ts:102-127` — conferência entre o sha256 e a extração (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (novo) — baixa o `.sigstore.json`, confere e guarda a raiz em `confianca/` (R4, R12); `apps/gerenciador/package.json` — a biblioteca `sigstore` (R4)
+- `apps/gerenciador/src/agente/atualizacao.ts:103-128` — conferência entre o sha256 e a extração (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (novo) — baixa o `.sigstore.json`, confere e guarda a raiz em `confianca/` (R4, R12); `apps/gerenciador/package.json` — a biblioteca `sigstore` (R4)
 - `apps/gerenciador/src/agente/pacote.ts:12` — regra do endereço, também para o `.sigstore.json` (R4)
 - `apps/gerenciador/src/shared/types.ts:273` — `motivo` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — texto do erro; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `en/base.ts`
 - `scripts/seguranca-leitura.mjs` — `consultarPacote` (R8, R9); `scripts/catalogo-publico.mjs:12` — `seg.pacotes` (R10)
@@ -48,11 +48,11 @@ R13. O R4 só entra num lançamento depois de existir uma Release com o `.sigsto
 
 ## Falhas conhecidas
 
-- O pacote só tem sha256, gerado no mesmo job que o arquivo e o feed: `.github/workflows/lancar-versao.yml:120`, `apps/gerenciador/src/agente/atualizacao.ts:110`.
+- O pacote só tem sha256, gerado no mesmo job que o arquivo e o feed: `.github/workflows/lancar-versao.yml:120`, `apps/gerenciador/src/agente/atualizacao.ts:111`.
 - O job `lancar` tem só `contents: write` e o `npm`, publicado com proveniência, roda só com `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:32`, `:142`): o `.tgz` da Release hoje não tem atestação.
 - `consultarPacote` lê só `dist-tags` e `time` do registro (`scripts/seguranca.mjs:66-68`); `seg` não leva os pacotes (`scripts/catalogo-publico.mjs:15`).
 - A lista de `TERCEIROS.txt` é fixa (`packages/cli/scripts/empacotar.mjs:71`) e o bundle Node não tem a lista de componentes.
-- O erro de atualização não diz o motivo (`apps/gerenciador/src/agente/atualizacao.ts:125`).
+- O erro de atualização não diz o motivo (`apps/gerenciador/src/agente/atualizacao.ts:126`).
 - suspeita: a atestação do GitHub só existe com o repositório público; com ele privado, o passo do R1 falharia (`.github/workflows/lancar-versao.yml`; veja `cadeia-de-suprimentos.md` R10c).
 - suspeita: o endereço do feed ainda é o do dono antigo (`scripts/ligar-agente.mjs:17`). A atestação assinada em `Howlks/specialist-agent` não casaria com o repositório que o GitHub redireciona.
 - Fora desta spec: o instalador baixar um conferidor à parte, com versão e hash fixos, para a primeira instalação também conferir a assinatura. Sem spec dona ainda; vale para `site/instaladores.md`.

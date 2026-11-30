@@ -1,8 +1,9 @@
 // Atualização do próprio agente. Lê a versão no app.json do site, baixa o pacote das Releases do GitHub,
 // confere o sha256 publicado pelo site (duas origens diferentes) e troca de versão reiniciando o agente.
 // A versão anterior fica guardada; o carregador (iniciar.mjs) só aponta para a nova depois de conferida.
-import { existsSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
+import { apagar } from '@specialist-agent/core/node/controlador/apagar'
 import type { AppUpdateState } from '../shared/types.ts'
 import { writeText } from './files.ts'
 import { type Log, textoErro } from './log.ts'
@@ -129,19 +130,19 @@ export function criarAtualizacao(d: AtualizacaoDeps) {
     try {
       const dados = await baixar(v)
       if (sha256(dados) !== v.sha256) throw new Error('o pacote baixado não confere com o sha256 publicado')
-      rmSync(tmp, { recursive: true, force: true })
+      apagar(tmp)
       extrairTgz(dados, tmp)
       if (!existsSync(join(tmp, 'package', 'dist', 'specialist-agent.mjs'))) throw new Error('o pacote não tem o agente')
       const final = join(dir, 'versoes', v.versao)
-      rmSync(final, { recursive: true, force: true })
+      apagar(final)
       renameSync(join(tmp, 'package'), final)
-      rmSync(tmp, { recursive: true, force: true })
+      apagar(tmp)
       d.log.info('versão nova pronta', { versao: v.versao })
       const pronto = set({ status: 'ready', percent: 100 })
       talvezInstalar()
       return pronto
     } catch (e) {
-      rmSync(tmp, { recursive: true, force: true })
+      apagar(tmp)
       d.log.erro('a atualização falhou', { versao: v.versao, erro: textoErro(e) })
       return set({ status: 'error', falha: 'download', percent: null })
     }
@@ -219,7 +220,7 @@ export function limparVersoes(dir: string, atual: string) {
     .filter((n) => /^\d+\.\d+\.\d+$/.test(n))
     .sort(cmpVersion)
   const manter = new Set([atual, ...versoes.filter((n) => cmpVersion(n, atual) < 0).slice(-1)])
-  for (const n of readdirSync(pasta)) if (!manter.has(n)) rmSync(join(pasta, n), { recursive: true, force: true })
+  for (const n of readdirSync(pasta)) if (!manter.has(n)) apagar(join(pasta, n))
 }
 
 interface Atual {

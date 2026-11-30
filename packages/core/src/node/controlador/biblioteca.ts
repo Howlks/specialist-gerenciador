@@ -1,12 +1,13 @@
 // A biblioteca do Specialist Agent (~/.specialist-agent/biblioteca): o que sai do contexto vai para cá, nunca para
 // o lixo. O manifesto guarda o caminho de volta de cada item, o que o Specialist Agent criou (roteador e conector)
 // e o estado de antes do primeiro perfil, para a restauração.
-import { rmdirSync, rmSync } from 'node:fs'
+import { rmdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { descricaoSemSegredo } from '../../controlador/descricao-mcp.ts'
 import { NOME_ROTEADOR } from '../../controlador/roteador.ts'
 import { acrescentarTabela, definirChave, lerToml, removerTabela, tabelaPorCaminho } from '../../controlador/toml.ts'
 import type { Alavanca, Criado, EstadoPerfil, Guardado, IA, ItemContexto, Manifesto } from '../../controlador/tipos.ts'
+import { apagar } from './apagar.ts'
 import { type CopiasDaOperacao, ErroArquivo, ErroOrigemFicou, caminhoLivre, conferirNaoMudou, existe, gravarConfig, gravarJson, gravarTexto, lerConfigJson, lerJson, lerTexto, lerTextoEstrito, mover, nomeSeguro } from './arquivos.ts'
 
 type Obj = Record<string, unknown>
@@ -142,7 +143,7 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
         fazer = () => {
           gravarJson(destino, valor, { modo: 0o600 })
           tirar(dados, a.chave)
-          ouDesfaz(() => gravarJsonComo(a.arquivo, dados), () => rmSync(destino, { force: true }))
+          ouDesfaz(() => gravarJsonComo(a.arquivo, dados), () => apagar(destino))
         }
         break
       }
@@ -232,7 +233,7 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
         if (ordem) ordenar(pegar(dados, a.chave.slice(0, -1)), ordem)
         gravarJsonComo(a.arquivo, dados)
         // A cópia é do próprio Specialist Agent: depois de devolver, sai.
-        rmSync(g.para!, { force: true })
+        apagar(g.para!)
         break
       }
       case 'toml': {
@@ -346,7 +347,7 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
       let saiu = false
       if (a.modo === 'arquivo') {
         if (lerTexto(a.caminho) === String(c.valor)) {
-          rmSync(a.caminho, { force: true })
+          apagar(a.caminho)
           if (basename(dirname(a.caminho)) === NOME_ROTEADOR) {
             try {
               rmdirSync(dirname(a.caminho))
@@ -416,7 +417,7 @@ export function criarBiblioteca({ raiz, agora = () => new Date() }: { raiz: stri
   /** Apaga o arquivo de configuração que o Specialist Agent criou e esvaziou, só se ele ainda tem o texto lido. */
   function apagarCfg(arq: string): void {
     conferirNaoMudou(arq, lidos.get(arq) ?? null)
-    rmSync(arq, { force: true })
+    apagar(arq)
     lidos.set(arq, null)
   }
   /** O mesmo, para JSON: mantém o recuo, a quebra de linha e o fim de arquivo que ele tinha quando foi lido. */

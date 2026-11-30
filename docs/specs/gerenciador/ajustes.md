@@ -35,7 +35,7 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 - `apps/gerenciador/src/agente/lang.ts:8` — regra do idioma e textos do agente
 - `apps/gerenciador/src/agente/inicio.ts:81` — `base` no início; `:87` idioma do sistema e por chamada; `:153` troca de versão sem janela
 - `apps/gerenciador/src/agente/controller.ts:195` — verificação automática
-- `apps/gerenciador/src/agente/atualizacao.ts:140` — troca de versão sem perguntar
+- `apps/gerenciador/src/agente/atualizacao.ts:141` — troca de versão sem perguntar
 - `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:48` — a tela
 - `apps/gerenciador/src/interface/src/lib/avisos.ts:6` — permissão e notificação; pedido no clique em `apps/gerenciador/src/interface/src/state/actions.ts:16`, notificação em `apps/gerenciador/src/interface/src/state/events.ts:25`
 - `apps/gerenciador/src/interface/src/App.tsx:16` — `data-theme` e `lang` no `<html>`
