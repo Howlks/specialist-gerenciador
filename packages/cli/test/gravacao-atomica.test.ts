@@ -16,10 +16,12 @@ const fotoPorLink = (arquivo: string) => {
   return () => readFileSync(link, 'utf8')
 }
 
-/** Uma pasta de agente com versões falsas e o carregador de verdade. */
-function montar(versoes: Record<string, string>, atual: string | null) {
-  const dir = tmp()
+/** Uma pasta de agente com versões falsas e o carregador de verdade. `estado` é o texto do agente.json, ao lado dela. */
+function montar(versoes: Record<string, string>, atual: string | null, estado: string | null = null) {
+  const raiz = tmp()
+  const dir = join(raiz, 'agente')
   mkdirSync(join(dir, 'versoes'), { recursive: true })
+  if (estado !== null) writeFileSync(join(raiz, 'agente.json'), estado)
   for (const [v, corpo] of Object.entries(versoes)) {
     mkdirSync(join(dir, 'versoes', v, 'dist'), { recursive: true })
     writeFileSync(join(dir, 'versoes', v, 'dist', 'specialist-agent.mjs'), corpo)
@@ -74,6 +76,35 @@ describe('carregador: atual.json que não dá para ler', { timeout: 30000 }, () 
     const m = montar({ '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "throw new Error('quebrou')" }, '{"ver')
     expect(m.rodar().stdout).toContain('SUBIU 3.2.0')
     expect(m.atual()).toEqual({ versao: '3.2.0', ruins: ['3.3.0'] })
+  })
+
+  describe('com uma versão baixada que ainda espera instalar', () => {
+    const COM_BAIXADA = { '3.1.0': "console.log('SUBIU 3.1.0')", '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "console.log('SUBIU 3.3.0')" }
+    const estado = (versao: unknown) => JSON.stringify({ token: 'x'.repeat(43), geracao: 2, versao })
+
+    it('abre a última versão que subiu (a do agente.json), não a baixada, e a anterior é a instalada abaixo dela', () => {
+      const m = montar(COM_BAIXADA, '{"versao":"3.2', estado('3.2.0'))
+      const r = m.rodar()
+      expect(r.stdout).toContain('SUBIU 3.2.0')
+      expect(r.stderr).toContain('a última versão que subiu, a 3.2.0')
+      expect(m.atual()).toEqual({ versao: '3.2.0', anterior: '3.1.0' })
+    })
+
+    it('a mais velha instalada que subiu fica sem anterior', () => {
+      const m = montar(COM_BAIXADA, '', estado('3.1.0'))
+      expect(m.rodar().stdout).toContain('SUBIU 3.1.0')
+      expect(m.atual()).toEqual({ versao: '3.1.0' })
+    })
+
+    it('agente.json sem versão, com versão que não está instalada ou ilegível: vale a instalada mais nova', () => {
+      for (const e of [estado(undefined), estado('9.9.9'), estado(3), '{"versao":"3.1', 'null']) {
+        const m = montar(COM_BAIXADA, '{"versao":"3.2', e)
+        const r = m.rodar()
+        expect(r.stdout, e).toContain('SUBIU 3.3.0')
+        expect(r.stderr, e).toContain('a versão instalada mais nova, a 3.3.0')
+        expect(m.atual(), e).toEqual({ versao: '3.3.0', anterior: '3.2.0' })
+      }
+    })
   })
 
   it('se nem regravar dá, abre a versão escolhida assim mesmo e avisa com o código do erro', () => {

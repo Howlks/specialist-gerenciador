@@ -47,7 +47,7 @@ export function caminhos(os: OS, home: string = process.env.SA_HOME || homedir()
 
 /**
  * O carregador: abre a versão marcada em atual.json. Se ela nem carregar, volta para a anterior. Se o atual.json não
- * dá para ler, usa a versão instalada mais nova e regrava o arquivo.
+ * dá para ler, usa a última versão que subiu (ou, sem essa pista, a instalada mais nova) e regrava o arquivo.
  */
 export const CARREGADOR = `// Carregador do Specialist Agent: abre a versão marcada em atual.json.
 // A atualização troca só o atual.json; os atalhos continuam apontando para este arquivo.
@@ -78,28 +78,41 @@ const ler = () => {
     return null
   }
 }
-// atual.json ausente, cortado (queda de energia, disco cheio) ou sem a versão: vale a versão instalada mais nova,
-// com a segunda mais nova de anterior, e o arquivo é regravado.
+// atual.json ausente, cortado (queda de energia, disco cheio) ou sem a versão: vale a última versão que subiu (o
+// agente anota a sua em ../agente.json ao ligar), se ela ainda está instalada. Uma versão baixada que espera o
+// clique de instalar não é aberta por conta própria. Sem essa pista, vale a versão instalada mais nova. A anterior
+// é a instalada mais nova abaixo da escolhida, e o arquivo é regravado.
 const consertar = () => {
   const partes = (v) => v.split('.').map(Number)
+  // Negativo quando a é mais nova que b: ordena da mais nova para a mais velha.
+  const ordem = (a, b) => partes(b)[0] - partes(a)[0] || partes(b)[1] - partes(a)[1] || partes(b)[2] - partes(a)[2]
   let instaladas = []
   try {
     instaladas = readdirSync(join(aqui, 'versoes')).filter((v) => /^\\d+\\.\\d+\\.\\d+$/.test(v) && existsSync(pacote(v)))
   } catch {
     // sem a pasta das versões: nada instalado
   }
-  instaladas.sort((a, b) => partes(b)[0] - partes(a)[0] || partes(b)[1] - partes(a)[1] || partes(b)[2] - partes(a)[2])
+  instaladas.sort(ordem)
   if (!instaladas.length) {
     console.error('Não consegui ler ' + arquivo + ' e não achei nenhuma versão instalada. Instale de novo: npx specialist-agent abrir')
     process.exit(1)
   }
-  const dados = instaladas[1] ? { versao: instaladas[0], anterior: instaladas[1] } : { versao: instaladas[0] }
+  let subiu = null
+  try {
+    subiu = JSON.parse(readFileSync(join(aqui, '..', 'agente.json'), 'utf8')).versao
+  } catch {
+    // sem o arquivo do agente: ele nunca ligou ou o arquivo não dá para ler
+  }
+  const versao = instaladas.includes(subiu) ? subiu : instaladas[0]
+  const anterior = instaladas.find((v) => ordem(versao, v) < 0)
+  const dados = anterior ? { versao, anterior } : { versao }
+  const qual = (versao === subiu ? 'a última versão que subiu' : 'a versão instalada mais nova') + ', a ' + versao + '.'
   // Se nem regravar dá (disco ainda cheio, arquivo só de leitura), a versão escolhida abre assim mesmo.
   try {
     gravar(dados)
-    console.error('Não consegui ler ' + arquivo + '. Regravei o arquivo com a versão instalada mais nova, a ' + dados.versao + '.')
+    console.error('Não consegui ler ' + arquivo + '. Regravei o arquivo com ' + qual)
   } catch (erro) {
-    console.error('Não consegui ler ' + arquivo + ' nem regravar (' + (erro.code || erro.message) + '). Abri a versão instalada mais nova, a ' + dados.versao + '.')
+    console.error('Não consegui ler ' + arquivo + ' nem regravar (' + (erro.code || erro.message) + '). Abri ' + qual)
   }
   return dados
 }
