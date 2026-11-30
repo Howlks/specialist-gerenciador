@@ -138,8 +138,8 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         path,
         remote: git?.url || null,
         venv: existsSync(join(path, '.venv')),
-        // Só remove pasta ligada a um item do catálogo: com a base numa pasta pessoal, as outras não são do app.
-        can: { toggle: false, update: !!git?.url || m?.i?.t === 'pip', remove: !!itemId, open: true },
+        // Só atualiza e remove pasta ligada a um item do catálogo: com a base numa pasta pessoal, as outras não são do app.
+        can: { toggle: false, update: !!itemId && (!!git?.url || m?.i?.t === 'pip'), remove: !!itemId, open: true },
       }
     })
   }

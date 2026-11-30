@@ -27,24 +27,46 @@ vi.mock('node:fs', async (original) => {
   }
   return { ...fs, default: { ...fs, renameSync }, renameSync }
 })
-import { createSettings } from '../../src/agente/store'
+import { createRegistry, createSettings } from '../../src/agente/store'
+import type { Entry } from '../../src/shared/types'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-base-'))
 
 describe('pasta base', () => {
-  test('trocar a pasta base refaz a lista na hora; outro ajuste não', async () => {
-    const settings = createSettings({ settingsFile: join(tmp(), 'app-settings.json') })
+  test('trocar a pasta base refaz a lista na hora: o que o app instalou na base antiga sai dela; outro ajuste não', async () => {
+    const home = tmp()
+    const ctx = createEnv({ home, os: 'linux', env: {} })
+    const antiga = join(home, 'antiga')
+    const nova = join(home, 'nova')
+    ctx.base = antiga
+    mkdirSync(join(antiga, 'open-webui'), { recursive: true })
+    mkdirSync(nova)
+    const nada: ExecLike = { has: () => false, which: () => null, tool: async () => ({ code: null, out: '', err: '', missing: true }), shell: async () => ({ code: 0, out: '', err: '' }), killAll() {} }
+    const { scan } = createScanner(ctx, { claude: createClaude(ctx, nada), exec: nada })
+    const { cat } = loadCatalog(ctx)
+    const registry = createRegistry({ registryFile: join(home, 'registry.json') })
+    // O app instalou o Open WebUI na base antiga; o ComfyUI a pessoa marcou como "já tenho".
+    registry.mark('open-webui', 'app')
+    registry.mark('comfyui', 'mark')
     let scans = 0
-    const c = { rescan: async () => void scans++, stateForWindow: () => ({}) }
-    const ctx = { base: '/antiga', home: '/casa' }
-    const rpc = criarRpc({ c, ctx, settings, registry: {}, atualizacao: { setAuto: () => undefined }, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+    let entries: Entry[] = []
+    const c = { rescan: async () => void (scans++, (entries = (await scan(cat, registry.get())).entries)), stateForWindow: () => ({}), get entries() { return entries } }
+    await c.rescan()
+    expect(entries.map((e) => e.key)).toContain('folder:open-webui')
+    const settings = createSettings({ settingsFile: join(home, 'app-settings.json') })
+    const rpc = criarRpc({ c, ctx, settings, registry, atualizacao: { setAuto: () => undefined }, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
     const janela = (metodo: string, ...args: unknown[]) => rpc.chamar(metodo, args, { idiomas: [], confirmado: true }) as Promise<any>
     await janela('settings', { theme: 'dark' })
-    expect(scans).toBe(0)
-    const r = await janela('settings', { base: '/nova' })
-    expect(ctx.base).toBe('/nova')
-    expect(r.paths.base).toBe('/nova')
     expect(scans).toBe(1)
+    const r = await janela('settings', { base: nova })
+    expect(ctx.base).toBe(nova)
+    expect(r.paths.base).toBe(nova)
+    expect(scans).toBe(2)
+    // A pasta antiga fica onde estava, mas o Open WebUI sai da lista (não volta como "já tenho" sem a pasta).
+    expect(existsSync(join(antiga, 'open-webui'))).toBe(true)
+    expect(entries.filter((e) => e.itemId === 'open-webui')).toEqual([])
+    expect(Object.keys(registry.get().items)).toEqual(['comfyui'])
+    expect(entries.map((e) => e.key)).toContain('manual:comfyui')
   })
 
   test('lixeira própria em outro disco: só troca de nome, para a .sa-lixeira ao lado do item, sem copiar (Linux sem gio e Mac sem acesso à lixeira)', async () => {
@@ -102,18 +124,23 @@ describe('pasta base', () => {
     expect(readFileSync(join(propria, readdirSync(propria)[0]!, 'modelo.bin'), 'utf8')).toBe('pesado')
   })
 
-  test('pasta da base fora do catálogo não pode ser removida', async () => {
+  test('pasta da base fora do catálogo não pode ser removida nem atualizada', async () => {
     const home = tmp()
     const ctx = createEnv({ home, os: 'linux', env: {} })
     // A base trocada para a pasta pessoal: junto com a pasta do app, as da pessoa.
     ctx.base = home
     mkdirSync(join(home, 'open-webui'))
     mkdirSync(join(home, 'Documentos'))
+    // Um repositório da pessoa, com remoto: "Atualizar" rodaria git pull nele.
+    mkdirSync(join(home, 'projetos-x', '.git'), { recursive: true })
+    writeFileSync(join(home, 'projetos-x', '.git', 'config'), '[remote "origin"]\n\turl = https://github.com/pessoa/projetos-x.git\n')
     const nada: ExecLike = { has: () => false, which: () => null, tool: async () => ({ code: null, out: '', err: '', missing: true }), shell: async () => ({ code: 0, out: '', err: '' }), killAll() {} }
     const { scan } = createScanner(ctx, { claude: createClaude(ctx, nada), exec: nada })
     const by = Object.fromEntries((await scan(loadCatalog(ctx).cat)).entries.map((e) => [e.key, e]))
     expect(by['folder:open-webui']!.can.remove).toBe(true)
     expect(by['folder:Documentos']!.can.remove).toBe(false)
+    expect(by['folder:projetos-x']!.remote).toBe('https://github.com/pessoa/projetos-x.git')
+    expect(by['folder:projetos-x']!.can).toMatchObject({ update: false, remove: false, open: true })
   })
 
   test('programa do sistema sem npm pode ser removido: o Windows abre a lista, o Mac e o Linux só dizem como', async () => {

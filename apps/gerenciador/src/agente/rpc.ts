@@ -215,8 +215,11 @@ export function criarRpc(d: RpcDeps) {
       const valido = ajustesValidos(patch)
       const s = settings.set(valido)
       if (valido.base !== undefined) {
+        const antiga = ctx.base
         ctx.base = s.base || createEnv({ home: ctx.home }).base
-        // Nada é movido: as pastas da base antiga saem da lista agora, não no próximo scan.
+        // Nada é movido: as pastas da base antiga saem da lista agora, não no próximo scan. O que o app instalou nelas
+        // perde a marca do app; senão voltaria como "já tenho", sem a pasta e sem como removê-la.
+        if (ctx.base !== antiga) for (const e of c.entries) if (e.source === 'folder' && e.itemId && registry.get().items[e.itemId]?.via === 'app') registry.unmark(e.itemId)
         await c.rescan()
       }
       if (valido.autoUpdate !== undefined) atualizacao.setAuto(s.autoUpdate)
