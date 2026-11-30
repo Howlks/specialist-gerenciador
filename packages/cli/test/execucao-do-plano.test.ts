@@ -1,6 +1,6 @@
 // Execução do plano no terminal: pasta que não dá para criar e item que falha no meio.
 // Tudo numa pasta temporária; os comandos são o próprio Node, sem rede.
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -69,6 +69,40 @@ describe('executePlan', () => {
     expect(texto).toContain('cria a pasta')
     expect(texto).not.toMatch(/Ficou no lugar:[\s\S]*só um aviso/)
     expect(texto).toContain('e o que ficou no lugar.')
+  })
+
+  it('pasta que já existia antes não aparece como sobra do erro, e o que estava nela fica', () => {
+    const antiga = join(pasta, 'base', 'voz ção')
+    mkdirSync(antiga, { recursive: true })
+    writeFileSync(join(antiga, 'modelo-antigo.bin'), 'x')
+    const r = executePlan(plano(join(pasta, 'base'), [item('a', [{ type: 'mkdir', path: antiga }, node('process.exit(3)')])]))
+    expect(r.failed.map((it) => it.m.id)).toEqual(['a'])
+    expect(existsSync(join(antiga, 'modelo-antigo.bin'))).toBe(true)
+    const texto = linhas.join('\n')
+    expect(texto).toContain('Algo deu errado em A')
+    expect(texto).not.toContain('Não desfiz')
+    expect(texto).not.toContain('e o que ficou no lugar')
+  })
+
+  it('exec pulado por unlessExists (pasta que já existia) não aparece como sobra do erro', () => {
+    const marca = join(pasta, 'clonou.txt')
+    const existente = join(pasta, 'base', 'repo')
+    mkdirSync(existente, { recursive: true })
+    const clone: Step = { ...node(`require('fs').writeFileSync(${JSON.stringify(marca)}, '1')`), unlessExists: existente } as Step
+    executePlan(plano(join(pasta, 'base'), [item('a', [clone, node('process.exit(3)')])]))
+    expect(existsSync(marca)).toBe(false)
+    const texto = linhas.join('\n')
+    expect(texto).toContain('já existe. Vou usar ela.')
+    expect(texto).toContain('Algo deu errado em A')
+    expect(texto).not.toContain('Não desfiz')
+  })
+
+  it('shell lenient que terminou com erro (marketplace já adicionado) não aparece como sobra do erro', () => {
+    executePlan(plano(join(pasta, 'base'), [item('a', [{ type: 'shell', cmd: 'exit 1', lenient: true }, node('process.exit(3)')])]))
+    const texto = linhas.join('\n')
+    expect(texto).toContain('Seguindo: esse marketplace provavelmente já estava adicionado.')
+    expect(texto).toContain('Algo deu errado em A')
+    expect(texto).not.toContain('Não desfiz')
   })
 
   it('item que falha no primeiro passo não fala em sobras', () => {

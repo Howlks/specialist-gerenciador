@@ -37,15 +37,15 @@ R26. Os packs de uso avançado são os pedidos pelo nome e os que valem para os 
 R27. A recusa de `--sistema` sem `--simular` vem depois do download do `--atualizar` e da conferência dos alvos: alvo desconhecido dá o erro de R2 primeiro.
 R28. Item com estado `manual` conta como manual no resumo mesmo quando todos os passos rodaram.
 R29. Pasta que não dá para criar (sem permissão, arquivo no caminho) mostra `Não consegui criar a pasta …` com o código do erro. No passo `mkdir`, para só aquele item (R12). Na pasta base, nada roda: todo item ativo sai em "Com problema" no resumo, sem a linha da pasta, e a saída é 1.
-R30. Item que falha não é desfeito. Se algum passo `mkdir`, `exec` ou `shell` já tinha rodado (o `exec` pulado por R14 não conta), o terminal diz `Não desfiz o que já tinha rodado antes do erro` e lista esses passos; a linha "Com problema" do resumo pede para ver também `o que ficou no lugar`.
+R30. Item que falha não é desfeito. Se algum passo `mkdir`, `exec` ou `shell` já tinha rodado, o terminal diz `Não desfiz o que já tinha rodado antes do erro` e lista esses passos; a linha "Com problema" do resumo pede para ver também `o que ficou no lugar`. Não contam, porque não mudaram nada: o `mkdir` de uma pasta que já existia, o `exec` pulado por R14 e o `shell` `lenient` que deu erro (R20).
 
 ## Arquivos
 
 - `packages/cli/src/commands/instalar.ts:42` — `cmdInstalar`
 - `packages/cli/src/commands/instalar.ts:18` — `readPC`, hardware detectado e opções `--gpu`, `--vram`, `--ram`
 - `packages/cli/src/commands/instalar.ts:29` — `reportUnknown`, mensagens de alvo desconhecido
-- `packages/cli/src/install/execute.ts:105` — `executePlan`
-- `packages/cli/src/install/execute.ts:54` — `runStep`; `:44` — `criarPasta`
+- `packages/cli/src/install/execute.ts:116` — `executePlan`
+- `packages/cli/src/install/execute.ts:60` — `runStep`; `:44` — `criarPasta`
 - `packages/cli/src/install/execute.ts:14` — `extendPath` e `refreshPath`
 - `packages/cli/src/install/print.ts` — impressão do plano e dos avisos
 
@@ -53,11 +53,11 @@ R30. Item que falha não é desfeito. Se algum passo `mkdir`, `exec` ou `shell` 
 
 - `packages/cli/test/cli.test.ts` — sem alvo, id errado com sugestão, simulação, código `SA-`, aviso de uso avançado, `--sistema`
 - `packages/cli/test/avancado.test.ts` — `--sim` não basta com uso avançado
-- `packages/cli/test/execucao-do-plano.test.ts` — pasta do passo `mkdir` e pasta base que não dá para criar (R29), passos que ficaram no lugar depois do erro (R30)
+- `packages/cli/test/execucao-do-plano.test.ts` — pasta do passo `mkdir` e pasta base que não dá para criar (R29), passos que ficaram no lugar depois do erro, sem a pasta que já existia, o `exec` pulado e o `shell` `lenient` com erro (R30)
 - `executePlan` e `runStep` (R11 a R16, R20 a R24, R28): sem teste.
 
 ## Falhas conhecidas
 
-- Falha num passo de pré-requisito é ignorada: o retorno de `runStep` não é lido (`packages/cli/src/install/execute.ts:118`).
+- Falha num passo de pré-requisito é ignorada: o retorno de `runStep` não é lido (`packages/cli/src/install/execute.ts:129`).
 - Não há checagem de integridade do que é baixado (veja `plano-de-instalacao.md`).
 - O selo de segurança do item não bloqueia nem aparece como pergunta extra.

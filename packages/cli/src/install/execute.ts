@@ -51,24 +51,35 @@ function criarPasta(path: string, indent: string): boolean {
   }
 }
 
-function runStep(s: Step, indent: string): boolean {
-  if (s.type === 'mkdir') return criarPasta(s.path, indent)
+/**
+ * O que o passo fez: `rodou` (mexeu no disco ou rodou um comando), `pulou` (seguiu sem mudar nada:
+ * aviso, link, pasta que já existia, marketplace já adicionado) ou `falhou` (para o item).
+ */
+type Feito = 'rodou' | 'pulou' | 'falhou'
+
+function runStep(s: Step, indent: string): Feito {
+  if (s.type === 'mkdir') {
+    // Pasta que já existia não é sobra deste erro: pode ter a instalação de antes.
+    const jaExistia = existsSync(s.path)
+    if (!criarPasta(s.path, indent)) return 'falhou'
+    return jaExistia ? 'pulou' : 'rodou'
+  }
   if (s.type === 'msg') {
     say(c.yellow(wrap(s.text, indent.length)))
-    return true
+    return 'pulou'
   }
   if (s.type === 'open') {
     // Não abre o navegador sozinho: mostra o link para a pessoa abrir quando quiser.
     say(`${indent}Abra no navegador quando quiser: ${s.url}`)
-    return true
+    return 'pulou'
   }
   if (s.type === 'exec' && s.unlessExists && existsSync(s.unlessExists)) {
     say(c.dim(`${indent}A pasta ${tilde(s.unlessExists)} já existe. Vou usar ela.`))
-    return true
+    return 'pulou'
   }
   if (s.cwd && !existsSync(s.cwd)) {
     say(c.red(`${indent}A pasta ${tilde(s.cwd)} não existe.`))
-    return false
+    return 'falhou'
   }
   say(c.dim(`${indent}$ ${stepText(s)}`))
   const lenient = s.type === 'shell' && !!s.lenient
@@ -81,17 +92,17 @@ function runStep(s: Step, indent: string): boolean {
   if (r.error) {
     const code = (r.error as NodeJS.ErrnoException).code
     say(c.red(`${indent}Não consegui rodar ${s.type === 'exec' ? s.file : 'o comando'}${code === 'ENOENT' ? ': programa não encontrado' : ''}.`))
-    return lenient
+    return lenient ? 'pulou' : 'falhou'
   }
   if (r.status !== 0) {
     if (lenient) {
       say(c.dim(`${indent}Seguindo: esse marketplace provavelmente já estava adicionado.`))
-      return true
+      return 'pulou'
     }
     say(c.red(`${indent}O comando terminou com erro${r.status != null ? ` (código ${r.status})` : ''}.`))
-    return false
+    return 'falhou'
   }
-  return true
+  return 'rodou'
 }
 
 export interface Summary {
@@ -137,10 +148,9 @@ export function executePlan(plan: Plan): Summary {
     // Passos que mexeram no disco antes de um erro: nada é desfeito sozinho, então a pessoa fica sabendo quais foram.
     const rodaram: Step[] = []
     const ok = it.steps.every((s) => {
-      const usaPastaExistente = s.type === 'exec' && !!s.unlessExists && existsSync(s.unlessExists)
-      if (!runStep(s, '    ')) return false
-      if ((s.type === 'mkdir' || s.type === 'exec' || s.type === 'shell') && !usaPastaExistente) rodaram.push(s)
-      return true
+      const feito = runStep(s, '    ')
+      if (feito === 'rodou') rodaram.push(s)
+      return feito !== 'falhou'
     })
     if (!ok) {
       summary.failed.push(it)
