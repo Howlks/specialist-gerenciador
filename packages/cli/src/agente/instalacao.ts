@@ -359,6 +359,10 @@ export interface Remocao {
   renomear?: (de: string, para: string) => void
   /** Espera entre as tentativas de trocar o nome (os testes passam uma que não espera). */
   esperar?: (ms: number) => void
+  /** Apaga a pasta do agente no fim, no Windows (os testes passam uma que falha, como com arquivo em uso). */
+  apagar?: (pasta: string) => void
+  /** Apaga pastas uns 2 segundos depois, no Windows (os testes passam uma que só anota a lista). */
+  apagarDepois?: (pastas: string[]) => void
 }
 
 const dormir = (ms: number) => void Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
@@ -467,44 +471,55 @@ function tirarCriados(c: Caminhos, os: OS): string[] {
   return feito
 }
 
+const apagarPasta = (pasta: string) => rmSync(pasta, { recursive: true, force: true })
+
+/**
+ * Windows, antes de tirar qualquer coisa: a pasta do agente muda de nome e volta, só como prova. Com arquivo em uso
+ * (antivírus, agente que não saiu) a troca falha aqui, sem nada ter mudado; descobrir isso depois dos atalhos deixava
+ * a pasta sem atalho nenhum. A pasta não fica fora do lugar enquanto o resto roda: quem interrompe o comando no meio
+ * continua com a instalação inteira e pode repetir o remover.
+ */
+function provarPastaLivre(o: Remocao): void {
+  const { c } = o
+  const saindo = c.agente + '.saindo'
+  const motivo = (e: unknown) => (e as NodeJS.ErrnoException).code || (e as Error).message
+  const repetir = 'Feche o Specialist Agent e rode: npx specialist-agent agente remover'
+  // Remoção interrompida bem no meio da prova: a pasta ficou com o nome de saída. Volta ao nome certo e segue.
+  if (!existsSync(c.agente) && existsSync(saindo)) {
+    try {
+      renomearComPaciencia(saindo, c.agente, o.renomear, o.esperar)
+    } catch (e) {
+      throw new Error(`uma remoção anterior deixou a pasta do agente em ${saindo} e não consegui devolver ao nome certo (${motivo(e)}). ${repetir}`)
+    }
+  }
+  if (!existsSync(c.agente)) return
+  try {
+    // Sobra de uma remoção antiga: com ela no caminho, a troca de nome falharia como se a pasta estivesse em uso.
+    apagarPasta(saindo)
+  } catch (e) {
+    throw new Error(`não consegui apagar a sobra de uma remoção anterior (${motivo(e)}): ${saindo}. Apague essa pasta à mão e tente de novo`)
+  }
+  try {
+    renomearComPaciencia(c.agente, saindo, o.renomear, o.esperar)
+  } catch (e) {
+    throw new Error(`a pasta do agente está em uso (${motivo(e)}): ${c.agente}. Feche o Specialist Agent e tente de novo`)
+  }
+  try {
+    renomearComPaciencia(saindo, c.agente, o.renomear, o.esperar)
+  } catch (e) {
+    throw new Error(`a pasta do agente ficou em ${saindo}: troquei o nome para conferir se ela estava livre e não consegui devolver (${motivo(e)}). Os atalhos e o comando no terminal não abrem enquanto ela estiver lá. ${repetir}`)
+  }
+}
+
 export function remover(o: Remocao): string[] {
   const { c, os } = o
   const run = o.run || rodar
   const recusa = o.tudo ? recusaRemoverTudo(c) : null
   if (recusa) throw new Error(recusa)
   const feito: string[] = []
-  // Windows: a pasta do agente sai de lado antes de tudo. Com arquivo em uso (antivírus, agente que não saiu) a troca
-  // de nome falha aqui, sem nada ter mudado; apagar depois dos atalhos deixava a pasta sem atalho nenhum.
-  const saindo = c.agente + '.saindo'
-  let deLado = false
-  if (os === 'win' && existsSync(c.agente)) {
-    try {
-      rmSync(saindo, { recursive: true, force: true })
-      renomearComPaciencia(c.agente, saindo, o.renomear, o.esperar)
-      deLado = true
-    } catch (e) {
-      throw new Error(`a pasta do agente está em uso (${(e as NodeJS.ErrnoException).code || (e as Error).message}): ${c.agente}. Feche o Specialist Agent e tente de novo`)
-    }
-  }
-  /** Devolve a pasta ao lugar quando a remoção para antes do fim. */
-  const voltar = () => {
-    if (!deLado) return ''
-    try {
-      renomearComPaciencia(saindo, c.agente, o.renomear, o.esperar)
-      return ''
-    } catch {
-      return ` A pasta do agente ficou em ${saindo}.`
-    }
-  }
+  if (os === 'win') provarPastaLivre(o)
   // O manifesto some com a pasta: antes, tira das configs das IAs o conector e a skill do roteador que o agente criou.
-  if (o.tudo) {
-    try {
-      feito.push(...tirarCriados(c, os))
-    } catch (e) {
-      voltar()
-      throw e
-    }
-  }
+  if (o.tudo) feito.push(...tirarCriados(c, os))
   if (os === 'win') {
     const r = run('powershell.exe', [...PS, psCodificado(scriptRemoverWindows(c.bin))])
     const linhas = linhasDe(r.stdout)
@@ -514,7 +529,7 @@ export function remover(o: Remocao): string[] {
       // O script escreve uma linha para cada coisa que não saiu. Sem linha nenhuma, ele nem terminou.
       const sobras = linhas.filter((l) => !l.startsWith(`${MARCA_SEM_PASTA} `))
       const ficou = sobras.length ? `ficou no Windows: ${sobras.join(', ')}` : 'o PowerShell não terminou'
-      throw new ErroRemocaoParcial(`não tirei tudo (${ficou}). As pastas do agente continuam no lugar: rode o remover de novo.${voltar()}`, [...feito, ...semPasta])
+      throw new ErroRemocaoParcial(`não tirei tudo (${ficou}). As pastas do agente continuam no lugar: rode o remover de novo.`, [...feito, ...semPasta])
     }
     feito.push('atalhos, início automático, os links specialist-agent:// e a entrada em Configurações > Aplicativos', ...semPasta)
   } else if (os === 'mac') {
@@ -531,15 +546,16 @@ export function remover(o: Remocao): string[] {
     feito.push('o atalho e o início automático')
   }
   if (os === 'win') {
-    // A pasta já saiu de lado: se ainda assim não apagar agora, vai com as outras, logo depois.
+    // A prova do começo passou, mas um arquivo pode ter sido aberto de lá para cá: se a pasta não apagar agora, vai
+    // com as outras, logo depois.
     let ficou = false
     try {
-      rmSync(saindo, { recursive: true, force: true })
-      rmSync(c.agente, { recursive: true, force: true })
+      ;(o.apagar || apagarPasta)(c.agente)
     } catch {
       ficou = true
+      feito.push(`${PREFIXO_AVISO}a pasta ${c.agente} não apagou agora (arquivo em uso). Tento de novo em instantes; se ela continuar aí, apague à mão`)
     }
-    apagarDepois(o.tudo ? [c.raiz] : [c.bin, c.node, ...(ficou ? [saindo] : [])])
+    ;(o.apagarDepois || apagarDepois)(o.tudo ? [c.raiz] : [c.bin, c.node, ...(ficou ? [c.agente] : [])])
   } else {
     rmSync(c.agente, { recursive: true, force: true })
     if (comandoEhNosso(c)) rmSync(c.comando, { force: true })

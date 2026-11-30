@@ -250,7 +250,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(parou!.message).toContain('(ficou no Windows: PATH)')
     expect(avisos(parou!.feito)).toEqual(['a pasta da área de trabalho não foi encontrada: se havia um atalho lá, ele ficou'])
     expect(() => remover({ os: 'win', c, tudo: false, run: com('SEM-PASTA Desktop\r\n', 1) })).toThrow(/PowerShell não terminou/)
-    expect(avisos(remover({ os: 'win', c, tudo: false, run: com('SEM-PASTA Startup\r\n') }))).toEqual(['a pasta Inicializar não foi encontrada: se havia um atalho lá, ele ficou'])
+    expect(avisos(remover({ os: 'win', c, tudo: false, run: com('SEM-PASTA Startup\r\n'), apagarDepois: () => undefined }))).toEqual(['a pasta Inicializar não foi encontrada: se havia um atalho lá, ele ficou'])
   })
 
   it('os dois scripts começam calando o progresso e pondo a saída em UTF-8; o de configurar leva o trap', () => {
@@ -346,20 +346,102 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     const c = caminhos('win', tmp())
     mkdirSync(join(c.agente, 'versoes'), { recursive: true })
     mkdirSync(c.bin, { recursive: true })
+    const depois: string[][] = []
+    const apagarDepois = (pastas: string[]) => void depois.push(pastas)
     let erro: unknown
     try {
-      remover({ os: 'win', c, tudo: false, run: () => ({ status: 1, stdout: 'PATH\r\nHKCU:\\Software\\Classes\\specialist-agent\r\n', stderr: '' }) })
+      remover({ os: 'win', c, tudo: false, apagarDepois, run: () => ({ status: 1, stdout: 'PATH\r\nHKCU:\\Software\\Classes\\specialist-agent\r\n', stderr: '' }) })
     } catch (e) {
       erro = e
     }
     expect(erro).toBeInstanceOf(ErroRemocaoParcial)
     expect((erro as Error).message).toContain('PATH, HKCU:\\Software\\Classes\\specialist-agent')
+    // A mensagem diz que as pastas continuam no lugar, e elas continuam mesmo.
+    expect((erro as Error).message).toContain('As pastas do agente continuam no lugar: rode o remover de novo.')
+    expect((erro as Error).message).not.toContain('.saindo')
     expect(existsSync(join(c.agente, 'versoes'))).toBe(true)
     expect(existsSync(c.agente + '.saindo')).toBe(false)
     expect(existsSync(c.bin)).toBe(true)
     // PowerShell que nem terminou (tempo esgotado ou não abriu): também para.
-    expect(() => remover({ os: 'win', c, tudo: false, run: () => ({ status: -1, stdout: '', stderr: '' }) })).toThrow(/PowerShell não terminou/)
+    expect(() => remover({ os: 'win', c, tudo: false, apagarDepois, run: () => ({ status: -1, stdout: '', stderr: '' }) })).toThrow(/PowerShell não terminou/)
     expect(existsSync(join(c.agente, 'versoes'))).toBe(true)
+    // Nenhuma pasta foi para a fila de apagar depois (bin e node saem por lá, uns 2 segundos mais tarde).
+    expect(depois).toEqual([])
+  })
+
+  it('remover: a troca de nome é só uma prova; a pasta do agente está no lugar enquanto o PowerShell roda', () => {
+    const c = caminhos('win', tmp())
+    const saindo = c.agente + '.saindo'
+    mkdirSync(join(c.agente, 'versoes'), { recursive: true })
+    const trocas: string[][] = []
+    const vistos: boolean[][] = []
+    const run = () => {
+      // Quem interrompe o comando aqui (Ctrl+C, janela fechada) fica com a pasta inteira, no nome certo.
+      vistos.push([existsSync(join(c.agente, 'versoes')), existsSync(saindo)])
+      return semRun()
+    }
+    remover({ os: 'win', c, tudo: false, run, apagarDepois: () => undefined, renomear: (de, para) => (trocas.push([de, para]), renameSync(de, para)) })
+    expect(trocas).toEqual([[c.agente, saindo], [saindo, c.agente]])
+    expect(vistos).toEqual([[true, false]])
+    expect(existsSync(c.agente)).toBe(false)
+    expect(existsSync(saindo)).toBe(false)
+  })
+
+  it('remover: se a volta da prova falha, o erro diz onde a pasta ficou e como repetir; a vez seguinte devolve a pasta', () => {
+    const c = caminhos('win', tmp())
+    const saindo = c.agente + '.saindo'
+    mkdirSync(join(c.agente, 'versoes'), { recursive: true })
+    const chamadas: string[] = []
+    const depois: string[][] = []
+    const apagarDepois = (pastas: string[]) => void depois.push(pastas)
+    let trocas = 0
+    const soAIda = (de: string, para: string) => {
+      if (++trocas > 1) throw Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM' })
+      renameSync(de, para)
+    }
+    let erro: unknown
+    try {
+      remover({ os: 'win', c, tudo: false, apagarDepois, run: (cmd) => (chamadas.push(cmd), semRun()), renomear: soAIda, esperar: () => undefined })
+    } catch (e) {
+      erro = e
+    }
+    // Nada saiu: não é remoção parcial. A mensagem não diz que a pasta está no lugar, porque não está.
+    expect(erro).toBeInstanceOf(Error)
+    expect(erro).not.toBeInstanceOf(ErroRemocaoParcial)
+    expect((erro as Error).message).toContain(saindo)
+    expect((erro as Error).message).toContain('npx specialist-agent agente remover')
+    expect((erro as Error).message).not.toContain('continuam no lugar')
+    expect(chamadas).toEqual([])
+    expect(depois).toEqual([])
+    expect(existsSync(c.agente)).toBe(false)
+    expect(existsSync(join(saindo, 'versoes'))).toBe(true)
+    // De novo, com a pasta ainda em agente.saindo: sem conseguir devolver, para antes de tudo e diz onde ela está.
+    const presa = () => {
+      throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })
+    }
+    expect(() => remover({ os: 'win', c, tudo: false, apagarDepois, run: (cmd) => (chamadas.push(cmd), semRun()), renomear: presa, esperar: () => undefined })).toThrow(/agente\.saindo.*npx specialist-agent agente remover/)
+    expect(chamadas).toEqual([])
+    // Devolvida ao nome certo, a remoção segue; com o PowerShell falhando, a pasta está mesmo no lugar.
+    expect(() => remover({ os: 'win', c, tudo: false, apagarDepois, run: () => ({ status: 1, stdout: 'PATH\r\n', stderr: '' }) })).toThrow(/As pastas do agente continuam no lugar/)
+    expect(existsSync(join(c.agente, 'versoes'))).toBe(true)
+    expect(existsSync(saindo)).toBe(false)
+    expect(depois).toEqual([])
+    // Interrompida de novo no meio da prova e repetida com tudo certo: sai tudo.
+    renameSync(c.agente, saindo)
+    remover({ os: 'win', c, tudo: false, apagarDepois, run: semRun })
+    expect(existsSync(c.agente)).toBe(false)
+    expect(existsSync(saindo)).toBe(false)
+    expect(depois).toEqual([[c.bin, c.node]])
+  })
+
+  it('remover: sobra de uma remoção antiga (agente.saindo ao lado de agente) sai antes da prova', () => {
+    const c = caminhos('win', tmp())
+    const saindo = c.agente + '.saindo'
+    mkdirSync(join(c.agente, 'versoes'), { recursive: true })
+    mkdirSync(join(saindo, 'versoes', '3.1.0'), { recursive: true })
+    remover({ os: 'win', c, tudo: false, run: semRun, apagarDepois: () => undefined })
+    expect(existsSync(c.agente)).toBe(false)
+    expect(existsSync(saindo)).toBe(false)
   })
 
   it('remover: pasta do agente em uso para antes de tirar qualquer coisa', () => {
@@ -372,11 +454,13 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       tentativas++
       throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })
     }
-    expect(() => remover({ os: 'win', c, tudo: false, run: (cmd) => (chamadas.push(cmd), semRun()), renomear: emUso, esperar: (ms) => void esperas.push(ms) })).toThrow(/em uso \(EBUSY\)/)
+    const depois: string[][] = []
+    expect(() => remover({ os: 'win', c, tudo: false, run: (cmd) => (chamadas.push(cmd), semRun()), renomear: emUso, esperar: (ms) => void esperas.push(ms), apagarDepois: (pastas) => void depois.push(pastas) })).toThrow(/em uso \(EBUSY\)/)
     // Insiste por uns 4 segundos antes de desistir: o antivírus solta o arquivo logo.
     expect(tentativas).toBe(8)
     expect(esperas).toEqual([100, 200, 400, 800, 800, 800, 800])
     expect(chamadas).toEqual([])
+    expect(depois).toEqual([])
     expect(existsSync(c.agente)).toBe(true)
   })
 
@@ -388,8 +472,9 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       if (++tentativas <= 2) throw Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM' })
       renameSync(de, para)
     }
-    remover({ os: 'win', c, tudo: false, run: semRun, renomear: presoDuasVezes, esperar: () => undefined })
-    expect(tentativas).toBe(3)
+    remover({ os: 'win', c, tudo: false, run: semRun, renomear: presoDuasVezes, esperar: () => undefined, apagarDepois: () => undefined })
+    // Três tentativas na ida da prova e uma na volta.
+    expect(tentativas).toBe(4)
     expect(existsSync(c.agente)).toBe(false)
     let outras = 0
     const semPasta = () => {
@@ -400,13 +485,35 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(outras).toBe(1)
   })
 
-  it('remover: com tudo certo, a pasta do agente sai', () => {
+  it('remover: com tudo certo, a pasta do agente sai na hora e as outras vão para depois (bin e node; com --tudo, a raiz)', () => {
     const c = caminhos('win', tmp())
     mkdirSync(join(c.agente, 'versoes', '3.2.0'), { recursive: true })
-    const feito = remover({ os: 'win', c, tudo: false, run: semRun })
+    const depois: string[][] = []
+    const apagarDepois = (pastas: string[]) => void depois.push(pastas)
+    const feito = remover({ os: 'win', c, tudo: false, run: semRun, apagarDepois })
     expect(existsSync(c.agente)).toBe(false)
     expect(existsSync(c.agente + '.saindo')).toBe(false)
     expect(feito.join(' ')).toContain('atalhos')
+    expect(feito.some((f) => f.startsWith(PREFIXO_AVISO))).toBe(false)
+    expect(depois).toEqual([[c.bin, c.node]])
+    const tudo = caminhos('win', tmp())
+    mkdirSync(join(tudo.agente, 'versoes', '3.2.0'), { recursive: true })
+    remover({ os: 'win', c: tudo, tudo: true, run: semRun, apagarDepois })
+    expect(existsSync(tudo.agente)).toBe(false)
+    expect(depois).toEqual([[c.bin, c.node], [tudo.raiz]])
+  })
+
+  it('remover: pasta do agente que não apaga na hora vai para depois com as outras, e o comando avisa', () => {
+    const c = caminhos('win', tmp())
+    mkdirSync(join(c.agente, 'versoes', '3.2.0'), { recursive: true })
+    const depois: string[][] = []
+    const presa = () => {
+      throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })
+    }
+    const feito = remover({ os: 'win', c, tudo: false, run: semRun, apagar: presa, apagarDepois: (pastas) => void depois.push(pastas) })
+    expect(depois).toEqual([[c.bin, c.node, c.agente]])
+    expect(existsSync(c.agente)).toBe(true)
+    expect(feito.some((f) => f.startsWith(PREFIXO_AVISO) && f.includes(c.agente))).toBe(true)
   })
 })
 
