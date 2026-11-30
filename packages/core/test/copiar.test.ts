@@ -1,5 +1,5 @@
 // A cópia de pasta do núcleo, que não usa o fs.cpSync do Node.
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -62,6 +62,38 @@ describe('copiarPasta', () => {
     expect(lstatSync(copia).isSymbolicLink()).toBe(true)
     expect(readlinkSync(copia).replace(/[\\/]+$/, '')).toBe(readlinkSync(join(de, 'atalho')).replace(/[\\/]+$/, ''))
     expect(existsSync(join(copia, 'dentro.txt'))).toBe(true)
+  })
+
+  it('atalho com alvo relativo continua apontando para o mesmo lugar dentro da cópia', () => {
+    const base = tmp()
+    const de = join(base, 'de')
+    mkdirSync(join(de, 'alvo'), { recursive: true })
+    writeFileSync(join(de, 'alvo', 'dentro.txt'), 'x')
+    try {
+      symlinkSync('alvo', join(de, 'atalho'), 'dir')
+    } catch {
+      return // Windows sem permissão de atalho de pasta: a junção do teste anterior cobre
+    }
+    copiarPasta(de, join(base, 'para'))
+    const copia = join(base, 'para', 'atalho')
+    expect(lstatSync(copia).isSymbolicLink()).toBe(true)
+    // Do outro lado do atalho está a pasta copiada, não a de origem.
+    writeFileSync(join(base, 'para', 'alvo', 'so-na-copia.txt'), 'y')
+    expect(existsSync(join(copia, 'so-na-copia.txt'))).toBe(true)
+  })
+
+  it('com fsync, arquivo somente leitura é copiado e continua somente leitura', () => {
+    const base = tmp()
+    const de = join(base, 'de')
+    mkdirSync(join(de, 'sub'), { recursive: true })
+    writeFileSync(join(de, 'sub', 'travado.txt'), 'x')
+    chmodSync(join(de, 'sub', 'travado.txt'), 0o444)
+    // No Windows o fsync pede um descritor de escrita: sem tirar o somente leitura antes, dá EPERM.
+    copiarPasta(de, join(base, 'para'), { fsync: true })
+    const copia = join(base, 'para', 'sub', 'travado.txt')
+    expect(readFileSync(copia, 'utf8')).toBe('x')
+    expect(statSync(copia).mode & 0o200).toBe(0)
+    for (const f of [copia, join(de, 'sub', 'travado.txt')]) chmodSync(f, 0o644)
   })
 
   it('origem que não existe dá erro e não cria o destino', () => {

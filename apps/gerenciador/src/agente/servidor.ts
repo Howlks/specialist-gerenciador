@@ -12,11 +12,12 @@
 //   a janela aberta pelo atalho (ou pelo terminal) recebe, num # da URL, e que o navegador nunca manda sozinho.
 //   Quem só tem o cookie lê o estado e faz pedidos, mas nada roda sem a confirmação numa janela de verdade.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import { chmodSync, createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import { ORIGENS_PLAYER } from '@specialist-agent/core/midia'
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http'
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
 import type { Eventos } from './eventos.ts'
+import { writeText } from './files.ts'
 import { type Log, textoErro, textoErroSemCaminho } from './log.ts'
 
 export const PORTA_PADRAO = 47821
@@ -130,7 +131,7 @@ export function destinoSeguro(ir: string | null) {
 }
 
 /** Chaves de janela: guarda só o resumo, no arquivo do usuário (permissão 600). */
-function criarJanelas(arquivo: string | null | undefined) {
+export function criarJanelas(arquivo: string | null | undefined) {
   let lista: string[] = []
   try {
     if (arquivo && existsSync(arquivo)) lista = (JSON.parse(readFileSync(arquivo, 'utf8')) as { janelas?: string[] }).janelas?.filter((x) => /^[0-9a-f]{64}$/.test(x)) || []
@@ -141,8 +142,7 @@ function criarJanelas(arquivo: string | null | undefined) {
     if (!arquivo) return
     try {
       mkdirSync(dirname(arquivo), { recursive: true, mode: 0o700 })
-      writeFileSync(arquivo, JSON.stringify({ janelas: lista }) + '\n', { mode: 0o600 })
-      chmodSync(arquivo, 0o600)
+      writeText(arquivo, JSON.stringify({ janelas: lista }) + '\n', { mode: 0o600 })
     } catch {
       // sem gravar: a chave vale até o agente reiniciar
     }

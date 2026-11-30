@@ -15,7 +15,7 @@ import { texts } from './lang.ts'
 import type { ContextoChamada } from './servidor.ts'
 import type { Sistema } from './sistema.ts'
 import type { RegistryStore, SettingsStore } from './store.ts'
-import { novidades, passosVoltar } from './versoes.ts'
+import { avisoNaoGravado, novidades, passosVoltar } from './versoes.ts'
 
 interface RpcDeps {
   c: Controller
@@ -158,10 +158,10 @@ export function criarRpc(d: RpcDeps) {
       const list = lista(keys).map(c.entryByKey).filter((e) => !!e)
       const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
       if (!steps.length) return null
-      // Guarda a versão em uso de cada um (e o código SA- do plano) para o "Voltar versão".
+      // Guarda a versão em uso de cada um (e o código SA- do plano) para o "Voltar versão". Se não gravou, a tarefa começa com o aviso.
       await c.versoes.antesDeAtualizar(list, c.index.byId)
       const title = list.length === 1 ? T().update(list[0]!.name) : T().updateMany(list.length)
-      return c.jobs.add({ kind: 'update', title, steps, targets: list.map((e) => e.key) })
+      return c.jobs.add({ kind: 'update', title, steps: [...avisoNaoGravado(c.versoes.naoGravado(), T()), ...steps], targets: list.map((e) => e.key) })
     },
     toggle: async (key, on) => {
       const e = c.entryByKey(texto(key))

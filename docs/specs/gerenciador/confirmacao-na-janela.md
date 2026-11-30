@@ -31,7 +31,7 @@ R17. Quando a chamada volta vazia pelo 403 `confirmar`, a janela não mostra "Na
 - `apps/gerenciador/src/agente/rpc.ts:113` — `naJanela`: confere a chave ou guarda o pedido
 - `apps/gerenciador/src/agente/rpc.ts:145` — chamadas que mudam o computador
 - `apps/gerenciador/src/agente/rpc.ts:58` — conferência de argumentos; `:98` — o contexto de cada chamada
-- `apps/gerenciador/src/agente/servidor.ts:133` — chaves de janela guardadas; `:322` a chave vira `confirmado`; `:327` o 403 `confirmar`; `:331` o 400 `argumento`; `:358` `/api/pedido`
+- `apps/gerenciador/src/agente/servidor.ts:134` — chaves de janela guardadas; `:322` a chave vira `confirmado`; `:327` o 403 `confirmar`; `:331` o 400 `argumento`; `:358` `/api/pedido`
 - `apps/gerenciador/src/agente/controller.ts:159` — pedido pendente
 - `apps/gerenciador/src/agente/inicio.ts:108` — abre janela quando não há nenhuma
 - `apps/gerenciador/src/interface/src/api/http.ts:26` — troca do código pela chave; `:103` o 403 vira o evento `sa:sem-chave`

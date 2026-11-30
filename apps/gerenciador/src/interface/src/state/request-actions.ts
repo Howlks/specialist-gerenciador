@@ -62,7 +62,8 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
     },
     /** Ignora a versão nova (ou, com null, volta a avisar). */
     async ignoreVersion(key: string, version: string | null, done: string) {
-      const scan = await api.ignoreVersion(key, version)
+      // Erro do agente (não conseguiu gravar a escolha): avisa, e a situação fica como estava.
+      const scan = await api.ignoreVersion(key, version).catch(() => toast(translator(get().lang).t('err.action')))
       // Sem a chave da janela a chamada volta vazia: nada mudou.
       if (!scan) return
       set((s) => ({ scan: { ...scan, lastCheck: scan.lastCheck || s.scan.lastCheck } }))

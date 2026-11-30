@@ -1,8 +1,9 @@
 // O arquivo do agente (~/.specialist-agent/agente.json): o código secreto da sessão, a porta e o processo.
 // Só o usuário lê (permissão 600). Quem consegue ler este arquivo já é o próprio usuário no computador.
 import { randomBytes } from 'node:crypto'
-import { chmodSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { writeText } from './files.ts'
 
 /**
  * A geração do código secreto. Sobe quando muda o que sai dele (o cookie da janela passou a ser
@@ -28,14 +29,11 @@ export function lerEstado(arquivo: string): EstadoAgente | null {
   }
 }
 
+// Temporário e troca de nome: quem lê (o terminal, o conector) nunca pega o arquivo pela metade. No Windows o modo
+// não vale: a pasta do usuário já é só dele.
 function gravar(arquivo: string, e: EstadoAgente) {
   mkdirSync(dirname(arquivo), { recursive: true, mode: 0o700 })
-  writeFileSync(arquivo, JSON.stringify(e, null, 2) + '\n', { mode: 0o600 })
-  try {
-    chmodSync(arquivo, 0o600)
-  } catch {
-    // Windows: a pasta do usuário já é só dele
-  }
+  writeText(arquivo, JSON.stringify(e, null, 2) + '\n', { mode: 0o600 })
 }
 
 /** O código secreto: criado uma vez (256 bits aleatórios) e guardado. */

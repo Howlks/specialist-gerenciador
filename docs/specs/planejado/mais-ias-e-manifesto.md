@@ -34,8 +34,8 @@ R24. `projeto --gravar` monta `itens` com os itens do Claude Code que têm `cata
 
 - `packages/core/src/controlador/tipos.ts:5-7` — `IA`, `IAS` e `NOME_IA` ganham cada IA nova (R17, R20)
 - `packages/core/src/node/controlador/controlador.ts:88` — fábricas dos adaptadores (R1); `:202` e `:273` — `planoPerfil` e `aplicarPerfil` aceitam o `Perfil` do manifesto (R23)
-- `packages/core/src/node/controlador/arquivos.ts:13` — `lerJson` passa a ler JSONC; as gravações de `packages/core/src/node/controlador/biblioteca.ts:132`, `:188`, `:209` e `:237` mudam só a chave (R15)
-- `packages/core/src/node/controlador/claude.ts:23` — `RegistroPlugin` ganha `gitCommitSha`; `apps/gerenciador/src/agente/files.ts:117` — `readGitInfo` passa para `packages/core/src/node`, e o agente usa a do núcleo (R8, R24)
+- `packages/core/src/node/controlador/arquivos.ts:16` — `lerJson` passa a ler JSONC; as gravações de `packages/core/src/node/controlador/biblioteca.ts:133`, `:189`, `:215` e `:248` mudam só a chave (R15)
+- `packages/core/src/node/controlador/claude.ts:23` — `RegistroPlugin` ganha `gitCommitSha`; `apps/gerenciador/src/agente/files.ts:207` — `readGitInfo` passa para `packages/core/src/node`, e o agente usa a do núcleo (R8, R24)
 - `packages/cli/src/controlador.ts:20` — `lerIa`; `:29` — `iaDoCliente` (R3, R16, R17)
 - `packages/cli/src/help.ts:169`, `:173` e `:189`, `packages/cli/src/commands/perfil.ts:19` e `packages/cli/src/commands/contexto.ts:52` — textos com as três IAs fixas (R17); a ajuda ganha `projeto`
 - `packages/cli/src/args.ts:9` — comando novo; `:29` e `:35` — `conferir` e `gravar`; `:68` — opções de `projeto`; `packages/cli/src/run.ts:55` — distribuição
@@ -51,11 +51,11 @@ R24. `projeto --gravar` monta `itens` com os itens do Claude Code que têm `cata
 
 ## Falhas conhecidas
 
-- A biblioteca lê a configuração com `lerConfigJson`, que recusa comentário e vírgula no fim e para a mudança com o caminho no erro (`packages/core/src/node/controlador/arquivos.ts:50-61`; `nucleo/controlador-biblioteca.md` R16). Numa config JSONC, guardar, devolver e registrar o conector abortam sempre, até a R15.
+- A biblioteca lê a configuração com `lerConfigJson`, que recusa comentário e vírgula no fim e para a mudança com o caminho no erro (`packages/core/src/node/controlador/arquivos.ts:51-62`; `nucleo/controlador-biblioteca.md` R16). Numa config JSONC, guardar, devolver e registrar o conector abortam sempre, até a R15.
 - Os comentários de `packages/core/src/controlador/tipos.ts:4` e `packages/core/src/node/controlador/adaptador.ts:2` prometem adaptador próprio ao ChatGPT, contra a R3. `iaDoCliente` já devolve `null` para cliente desconhecido (`packages/cli/src/controlador.ts:35-41`; `nucleo/conector-mcp.md` R12), como a R3 pede.
 - Não há bateria comum: `packages/core/test/controlador-adaptadores.test.ts:17` tem um `describe` por IA, com casos próprios, e `packages/core/test/casa-falsa.ts:30` monta só Claude Code, Cursor e Codex.
 - O plano instala o HEAD (`packages/core/src/plan.ts:118`, `:128`) e `seg.commit` guarda 12 hex (`seguranca-do-catalogo.md` R13): nada instala nem confere o commit do manifesto antes de `seguranca-fase-2.md` R1 a R3.
-- O núcleo não lê o commit instalado: só o agente lê o `gitCommitSha` (`apps/gerenciador/src/agente/claude.ts:122`) e o `.git` das pastas (`apps/gerenciador/src/agente/files.ts:117`); o controlador lê `installed_plugins.json` sem o commit (`packages/core/src/node/controlador/claude.ts:23`).
+- O núcleo não lê o commit instalado: só o agente lê o `gitCommitSha` (`apps/gerenciador/src/agente/claude.ts:122`) e o `.git` das pastas (`apps/gerenciador/src/agente/files.ts:207`); o controlador lê `installed_plugins.json` sem o commit (`packages/core/src/node/controlador/claude.ts:23`).
 - Quase todo comando do catálogo instala no Claude Code (`packages/core/src/plan.ts:128`): por isso a R8 compara só com ele. Hoje 16 dos 62 itens de `kind` `skill`, `plugin`, `mod` e `mcp` só se ligam ao catálogo pelo id (`packages/core/src/controlador/catalogo.ts:37-47`): `emil` (`data/catalogo.json:365`) instala a skill `emil-design-eng` e, instalado, cairia em **falta**.
 - Fora desta spec: o adaptador de cada IA nova, com a tabela de pastas, leituras, escritas, roteador, conector e `clientInfo.name` confirmada antes de escrever: `adaptador-vscode` (VS Code com Copilot), `adaptador-opencode`, `adaptador-gemini-cli` (Gemini CLI, `~/.gemini`; `instalar-pela-web.md` passa a dizer "Gemini CLI") e `adaptador-windsurf`, uma spec e um PR cada, na bateria da R1.
 - Fora desta spec: `perfil exportar <perfil> --formato claude`, que empacotaria como plugin os itens da pessoa e apontaria os de terceiros pela origem (`source` com `sha`). Seria um valor novo de `--formato` de `perfis-compartilhados.md` R10, que hoje só aceita `sap` e `sa`; sem spec dona ainda. Agent Plugins, quando o formato fechar: sem spec dona ainda.
