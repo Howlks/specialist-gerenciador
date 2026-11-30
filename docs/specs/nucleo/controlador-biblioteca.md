@@ -54,7 +54,7 @@ R19. A biblioteca guarda o texto que leu de cada um desses quatro arquivos e, lo
 
 ## Falhas conhecidas
 
-- R11 não vale em `biblioteca roteador --simular`: o comando cria o roteador assim mesmo (`packages/cli/src/commands/biblioteca.ts:64-70` não olha `flags.simular`; `packages/cli/src/args.ts:81` aceita a opção).
+- R11 não vale em `biblioteca roteador --simular`: o comando cria o roteador assim mesmo (`packages/cli/src/commands/biblioteca.ts:66-72` não olha `flags.simular`; `packages/cli/src/args.ts:81` aceita a opção).
 - R6 reformata o arquivo: JSON numa linha só volta com várias linhas e recuo de 2 espaços (`packages/core/src/node/controlador/biblioteca.ts:50`, `:52`); outra formatação fora do padrão de `JSON.stringify` se perde. O teste só cobre 2 espaços com LF.
 - No Windows não há `fsync` de pasta (`packages/core/src/node/controlador/copiar.ts:68`): numa queda de energia logo depois de um `mover` para outro disco, a troca de nome da cópia pode não ter ficado, com a origem já apagada. A cópia inteira fica com o nome oculto `.<nome>.<pid>.<n>.sa-movendo`, e o próximo `mover` para o mesmo destino a apaga como sobra.
 - Em outro disco, se o processo cai no meio da cópia, a cópia parcial (`.<nome>.<pid>.<n>.sa-movendo`, oculta) fica na pasta do destino até alguém mover de novo para o mesmo destino. Se o número do processo foi reaproveitado por outro programa, ela fica enquanto esse programa existir.

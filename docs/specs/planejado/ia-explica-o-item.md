@@ -34,7 +34,7 @@ R11. A explicação não substitui o aviso de uso avançado: `advancedUse` conti
 
 - `packages/core/src/guia.ts` (novo, de guias-e-dicas) — `plano` opcional, `discoDe`, `acessoDe`, `leuDe` exportados e `textoDoTipo(catalogo, kind, lang)` (R1, R2, R7)
 - `packages/core/src/types.ts:111` — `Catalog` ganha `tiposInfo?` e `en?`, hoje lidos por cast (`packages/core/src/filtros.ts:342`)
-- `packages/cli/src/mcp/tools.ts:208` — `get_item` com `guia` (R1 a R4); `:239` — `install_plan` com `guia`, `comoFunciona` e `naoConfere` (R5, R6)
+- `packages/cli/src/mcp/tools.ts:188` — `get_item` com `guia` (R1 a R4); `:219` — `install_plan` com `guia`, `comoFunciona` e `naoConfere` (R5, R6)
 - `packages/cli/src/mcp/tools.ts:80`, `:98`, `:104` — descrições e `curta` (R10); `:125` — `podar` (R3, R8)
 - `docs/specs/nucleo/conector-mcp.md`, `docs/specs/planejado/guias-e-dicas.md`, `docs/specs/planejado/conector-hospedado.md` — mudam junto
 
@@ -48,9 +48,9 @@ R11. A explicação não substitui o aviso de uso avançado: `advancedUse` conti
 
 ## Falhas conhecidas
 
-- `get_item` devolve `securityCheck` cru, e uma verificação `conteudo` nula parece "não se aplica": a IA não sabe que o código não foi lido. No modo compacto o campo é cortado e a IA fica sem nada sobre segurança. `packages/cli/src/mcp/tools.ts:224`, `packages/cli/src/mcp/tools.ts:130`
+- `get_item` devolve `securityCheck` cru, e uma verificação `conteudo` nula parece "não se aplica": a IA não sabe que o código não foi lido. No modo compacto o campo é cortado e a IA fica sem nada sobre segurança. `packages/cli/src/mcp/tools.ts:204`, `packages/cli/src/mcp/tools.ts:130`
 - Nenhuma descrição manda a IA explicar o item: `install_plan` só pede os avisos de uso avançado e `open_in_app`, o sim da pessoa. `packages/cli/src/mcp/tools.ts:100`, `:106`
-- `install_plan` não passa `has` nem `hasPrereq`: no Linux o guia de item com `brew` sai `manual`, e os pré-requisitos, `found: null`. `packages/cli/src/mcp/tools.ts:242`
+- `install_plan` não passa `has` nem `hasPrereq`: no Linux o guia de item com `brew` sai `manual`, e os pré-requisitos, `found: null`. `packages/cli/src/mcp/tools.ts:222`
 - Os `steps` do `install_plan` saem em português ("cria a pasta", "página para baixar") dentro de uma resposta em inglês. `packages/cli/src/install/print.ts:11-12`
 - `Catalog` não tem `tiposInfo` nem `en`, e `guia.ts` não existe. Esta spec entra depois de `planejado/guias-e-dicas.md` R1 a R8 e do `recomendar` de `planejado/conselheiro.md` R4. `packages/core/src/types.ts:111`
 - O nível efetivo (a revisão vence) já está em `packages/cli/src/mcp/tools.ts:62`; `leuDe` não cria outra cópia, usa a do núcleo que guias-e-dicas consolidar.

@@ -30,8 +30,8 @@ R7. Desligado por padrão: nenhum arquivo de `.github/workflows` publica `apps/c
 
 - novo: `apps/conector/src/worker.ts`, `apps/conector/src/node.ts` — servidor MCP por HTTP e entrada local
 - novo: `apps/conector/scripts/montar.mjs` — gera `dist/conteudo.json` e `dist/worker.js`
-- novo: `packages/core/src/mcp-catalog.ts` — ferramentas de catálogo, tiradas de `packages/cli/src/mcp/tools.ts:192`, sem `node:*`
-- `packages/cli/src/mcp/tools.ts:192` — passa a usar `packages/core/src/mcp-catalog.ts`
+- novo: `packages/core/src/mcp-catalog.ts` — ferramentas de catálogo, tiradas de `packages/cli/src/mcp/tools.ts:172`, sem `node:*`
+- `packages/cli/src/mcp/tools.ts:172` — passa a usar `packages/core/src/mcp-catalog.ts`
 
 ## Testes
 
@@ -40,7 +40,7 @@ R7. Desligado por padrão: nenhum arquivo de `.github/workflows` publica `apps/c
 
 ## Falhas conhecidas
 
-- `packages/cli/src/mcp/tools.ts:4-21` importa no topo `node:fs`, `node:os`, o hardware, o agente e o controlador; `get_item` usa o hardware de quem roda (`packages/cli/src/mcp/tools.ts:221`); `achar_skills` e `carregar_skill` leem a biblioteca local (`packages/core/src/node/controlador/controlador.ts:352`, `:379`) e a descrição fala de "user's stored skills" (`packages/cli/src/mcp/controlador.ts:10`). `nucleo/conector-mcp.md` R1 (só stdio) e R11 (`LANG`) mudam com a R1.
+- `packages/cli/src/mcp/tools.ts:4-21` importa no topo `node:fs`, `node:os`, o hardware, o agente e o controlador; `get_item` usa o hardware de quem roda (`packages/cli/src/mcp/tools.ts:201`); `achar_skills` e `carregar_skill` leem a biblioteca local (`packages/core/src/node/controlador/controlador.ts:352`, `:379`) e a descrição fala de "user's stored skills" (`packages/cli/src/mcp/controlador.ts:10`). `nucleo/conector-mcp.md` R1 (só stdio) e R11 (`LANG`) mudam com a R1.
 - Fora desta spec: publicar o conector por workflow (com a trava `SA_AUTOMACAO`), que só vale depois de alguém criar a conta na plataforma. A contagem de instalações de `planejado/ranking-por-instalacao.md` usa o mesmo Worker, sem guardar IP.
 - Fora desta spec: o site mostrar o endereço do conector, que pede `app.conector` em `data/config.json`.
 - A confirmar antes de construir: quais clientes MCP carregam a extensão de skills (`skills/list`, `skills/get`), que volta como regra quando existir. Sessão do Claude Code na nuvem não instala plugin do repositório: ali o caminho é este conector ou a skill na conta.

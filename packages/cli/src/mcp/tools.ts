@@ -5,10 +5,10 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, matchesSearch, packHasAdvanced } from '@specialist-agent/core/catalog'
-import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { buildPlan } from '@specialist-agent/core/plan'
+import { resolveTargets } from '@specialist-agent/core/resolve'
 import type { IA } from '@specialist-agent/core/controlador/tipos'
 import type { Controlador } from '@specialist-agent/core/node/controlador/controlador'
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
@@ -138,29 +138,9 @@ export function podar(v: unknown): unknown {
 /** O agente às vezes manda um id só, como texto, em vez da lista. */
 const listaDeIds = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof ids === 'string' ? [ids] : [])
 
-// "pack:canal" ou "combo:canal" viram os itens do pack, e um código SA- vira os itens dele.
-// Ids desconhecidos voltam em "unknown".
-export function expandIds(ids: unknown, index: CatalogIndex): { ids: string[]; unknown: unknown[] } {
-  const out: string[] = []
-  const unknown: unknown[] = []
-  for (const raw of listaDeIds(ids)) {
-    const texto = String(raw).trim()
-    if (isSetupCode(texto)) {
-      const doCodigo = decodeCode(texto)
-      if (!doCodigo.length) unknown.push(raw)
-      for (const id of doCodigo) (index.byId[id] ? out : unknown).push(id)
-      continue
-    }
-    const id = texto.toLowerCase()
-    const pack = /^(pack|combo):(.+)$/.exec(id)
-    const doPack = pack ? index.packById[pack[2]!] : undefined
-    if (doPack) doPack.mods.forEach((x) => out.push(x))
-    else if (index.byId[id]) out.push(id)
-    else if (index.packById[id]) index.packById[id].mods.forEach((x) => out.push(x))
-    else unknown.push(raw)
-  }
-  return { ids: [...new Set(out)], unknown }
-}
+// A mesma leitura do terminal (resolveTargets do núcleo): "pack:", "combo:" e "pacote:" viram os itens do pack,
+// um código SA- vira os itens dele, alvo vazio é pulado e o que não existe volta em "unknown" com o tipo.
+export const expandIds = (ids: unknown, index: CatalogIndex) => resolveTargets(listaDeIds(ids), index)
 
 /** Manda o pedido para o agente local (liga o agente instalado se estiver desligado). Ele abre o gerenciador com o plano. */
 async function pedirAoGerenciador(ids: string[], os: OS): Promise<boolean> {
@@ -237,11 +217,11 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
       return { system: h.os, graphicsCard: h.name || h.brand || null, graphicsMemoryGB: h.vram, ramGB: h.ram, appsThatUseGPU: apps.length, runsWell: count.ok, atTheLimit: count.slow, wontRun: count.no, unknown: count.none }
     },
     install_plan({ ids }) {
-      const { ids: list, unknown } = expandIds(ids, index)
+      const { ids: list, unknown, used } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
       const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join })
       const ativos = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
-      const pedidos = new Set(listaDeIds(ids).map((x) => index.packById[String(x).trim().toLowerCase().replace(/^(pack|combo):/, '')]).filter((p): p is Pack => !!p && isAdvanced(p)).map((p) => p.id))
+      const pedidos = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
       for (const p of advancedPacksFor(ativos, catalog.pacotes)) pedidos.add(p.id)
       const packs = catalog.pacotes.filter((p) => pedidos.has(p.id))
       const advanced = advancedItems(ativos, index.byId)

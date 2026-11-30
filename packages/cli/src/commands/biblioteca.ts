@@ -58,6 +58,8 @@ export async function biblioteca(ctl: Controlador, rest: string[], flags: Flags)
   const [primeira, ...alvos] = rest
   const acao = primeira ? ACOES[primeira.toLowerCase()] : 'listar'
   if (!acao) throw new UsageError(`Ação desconhecida: ${primeira}. Use guardar, devolver ou roteador.`)
+  // Só o roteador lê --projeto: nas outras ações a opção seria jogada fora sem aviso.
+  if (flags.projeto && acao !== 'roteador') throw new UsageError(`A opção --projeto só serve para ${CLI} biblioteca roteador.`)
   const pedida = lerIa(flagText(flags, 'ia'))
   const ias = pedida && pedida !== 'todas' ? [pedida] : ctl.presentes()
   if (acao === 'listar') return listar(ctl, ias)
