@@ -3,6 +3,7 @@
 import { type SpawnOptions, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
+import { mover } from '@specialist-agent/core/node/controlador/arquivos'
 import type { OS } from '../shared/types.ts'
 import type { Env } from './env.ts'
 import { which } from './exec.ts'
@@ -180,7 +181,8 @@ export function criarSistema(d: Deps): Sistema {
   function moverParaPropria(caminho: string) {
     try {
       mkdirSync(d.lixeiraPropria, { recursive: true })
-      renameSync(caminho, join(d.lixeiraPropria, `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(caminho)}`))
+      // Em outro disco, `mover` copia e só depois tira a origem: a pasta nunca fica pela metade nos dois lados.
+      mover(caminho, join(d.lixeiraPropria, `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(caminho)}`))
       return true
     } catch {
       return false

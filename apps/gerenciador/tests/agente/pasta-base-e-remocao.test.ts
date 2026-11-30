@@ -1,9 +1,21 @@
 // Pasta base e remoção de itens (#132).
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { criarRpc } from '../../src/agente/rpc'
+import { criarSistema } from '../../src/agente/sistema'
+
+/** Caminhos que estão "em outro disco": trocar o nome deles dá EXDEV, como entre dois HDs. */
+const outroDisco = vi.hoisted(() => new Set<string>())
+vi.mock('node:fs', async (original) => {
+  const fs = await original<typeof import('node:fs')>()
+  const renameSync: typeof fs.renameSync = (de, para) => {
+    if (outroDisco.has(String(de))) throw Object.assign(new Error(`EXDEV: ${de}`), { code: 'EXDEV' })
+    return fs.renameSync(de, para)
+  }
+  return { ...fs, default: { ...fs, renameSync }, renameSync }
+})
 import { createSettings } from '../../src/agente/store'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-base-'))
@@ -22,6 +34,23 @@ describe('pasta base', () => {
     expect(ctx.base).toBe('/nova')
     expect(r.paths.base).toBe('/nova')
     expect(scans).toBe(1)
+  })
+
+  test('lixeira própria em outro disco: copia e tira a origem (Linux sem gio e Mac sem acesso à lixeira)', async () => {
+    for (const os of ['linux', 'mac'] as const) {
+      const casa = tmp()
+      const propria = join(tmp(), 'lixeira')
+      const alvo = join(tmp(), 'ollama')
+      mkdirSync(join(alvo, 'modelos'), { recursive: true })
+      writeFileSync(join(alvo, 'modelos', 'm.bin'), 'pesado')
+      // Toda troca de nome da própria pasta cruza o disco (EXDEV), como num segundo HD.
+      outroDisco.add(alvo)
+      const s = criarSistema({ os, env: {}, home: casa, lixeiraPropria: propria, achar: () => null })
+      expect(await s.lixeira(alvo)).toBe(true)
+      expect(existsSync(alvo)).toBe(false)
+      const [guardada] = readdirSync(propria)
+      expect(readFileSync(join(propria, guardada!, 'modelos', 'm.bin'), 'utf8')).toBe('pesado')
+    }
   })
 
   test('arquivo de ajustes editado à mão: valor inválido volta ao padrão', () => {

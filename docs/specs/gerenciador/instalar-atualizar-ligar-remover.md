@@ -23,7 +23,7 @@ R12. Sem o `claude`, ligar e desligar conector editam `mcpServers` em `~/.claude
 R13. Remover plugin: `claude plugin uninstall <id> --json`. Conector: tira a cópia guardada e roda `claude mcp remove`. Skill e pasta: lixeira. npm: `npm uninstall -g`.
 R14. Programa sem npm tem `can.remove` falso e não pode ser removido. "Já tenho": só tira a marca.
 R15. O último passo de toda remoção tira o item do `registry.json`. Ele só roda se os passos antes dele, no mesmo item, deram certo. Coisa sem item do catálogo não muda o `registry.json`.
-R16. Lixeira: Windows pela Lixeira do sistema (PowerShell); Linux por `gio trash`; Mac por `~/.Trash`. Se falhar, a pasta vai para `~/.specialist-agent/lixeira/<data>-<nome>`. Enquanto a lixeira espera o PowerShell ou o `gio`, o agente continua respondendo.
+R16. Lixeira: Windows pela Lixeira do sistema (PowerShell); Linux por `gio trash`; Mac por `~/.Trash`. Se falhar, a pasta vai para `~/.specialist-agent/lixeira/<data>-<nome>`; em outro disco, ela é copiada e a origem só sai com a cópia completa (`mover`, como em R10), e a remoção dá certo. Enquanto a lixeira espera o PowerShell ou o `gio`, o agente continua respondendo.
 R17. `toggle` e `remove` de coisa sem a permissão da ação (`can`) devolvem `null` e nada entra na fila. `update` não confere `can.update`: só a janela esconde o botão.
 R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp.json`, o agente lê o arquivo. Se ele não pode ser lido, o passo falha com uma linha no log que cita o caminho, nada é gravado e o conector ou o plugin fica como estava. Antes de regravar os dois primeiros, guarda a cópia `<arquivo>.sa-bak` (veja `arquivos-no-disco.md`, R7 e R11). Se outro programa grava no arquivo entre a leitura e a gravação, a mudança é refeita sobre o arquivo novo (R12 de lá).
 
@@ -32,7 +32,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - `apps/gerenciador/src/agente/ops.ts:55` — plano de instalar
 - `apps/gerenciador/src/agente/ops.ts:90` — passos de atualizar, ligar, desligar e remover
 - `apps/gerenciador/src/agente/claude.ts:224` — plugin; `:252` — skill; `:261` — conector; `:214` — `~/.claude.json` sem o `claude`
-- `apps/gerenciador/src/agente/sistema.ts:190` — lixeira
+- `apps/gerenciador/src/agente/sistema.ts:192` — lixeira; `:181` — pasta própria
 - `apps/gerenciador/src/agente/rpc.ts:129` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
 - `apps/gerenciador/src/agente/scanner.ts:70` — permissões (`can`) de cada tipo
 - `apps/gerenciador/src/agente/jobs.ts:191` — fila: passo que falha pula o resto do item
@@ -42,13 +42,13 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - `apps/gerenciador/tests/agente/core.test.ts` — desligar skill e conector e devolver igual; passo com senha vira "copie e rode"; plano em inglês; `:384` — arquivo ilegível não é regravado, cópia `.sa-bak` e `disabled/mcp.json` com modo 600 (R11, R18).
 - `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — mover a pasta da skill para outro disco com cópia que falha no meio, a cópia em andamento fora da lista de pastas, e a origem que não sai depois da cópia, com a linha do log nos dois idiomas (R10).
 - `apps/gerenciador/tests/agente/agente.test.ts:219` — com a lixeira esperando o sistema, as outras chamadas respondem (R16).
+- `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — lixeira própria com a pasta em outro disco, no Linux e no Mac (R16).
 - `apps/gerenciador/tests/interface/app.test.tsx` — instalar pelo Descobrir até a Fila; ligar e desligar com o item ocupado.
 - Sem teste para `can` falso nem para remoção que falha antes de tirar do `registry.json`.
 
 ## Falhas conhecidas
 
 - Nada é fixado por commit ou hash: instalar e atualizar pegam o HEAD do repositório de terceiros. O selo de segurança não bloqueia nada aqui.
-- A lixeira própria usa só `renameSync`, sem copiar entre discos. Pasta em outro disco que a lixeira do sistema recusou faz a remoção falhar. No Mac, pasta em outro volume falha nas duas. `apps/gerenciador/src/agente/sistema.ts:183`, `apps/gerenciador/src/agente/sistema.ts:205`
 - `update` ignora `can.update`: pede `git pull` em skill sem remoto e atualiza plugin `builtin`. `apps/gerenciador/src/agente/rpc.ts:143`, `apps/gerenciador/src/agente/scanner.ts:96`
 - O ramo que abre `ms-settings:appsfeatures` ou mostra a nota de desinstalar nunca roda, porque programa sem npm não pode ser removido. `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/scanner.ts:153`
 - O plano entregue à janela não leva os avisos do núcleo (PC fraco, modelos grandes, poucas estrelas, PyTorch). `apps/gerenciador/src/agente/ops.ts:77`, `packages/core/src/plan.ts:229`

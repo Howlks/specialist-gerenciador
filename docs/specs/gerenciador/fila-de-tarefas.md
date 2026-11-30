@@ -57,7 +57,7 @@ R27. Cada passo `exec` ou `shell` tem dois limites: 15 minutos sem nenhuma saíd
 ## Falhas conhecidas
 
 - A fila não é gravada em disco: reiniciar o agente perde as tarefas e os logs.
-- O passo `fn` que manda para a lixeira abre o PowerShell ou o `gio` fora do executor do agente: cancelar não mata esse processo, e a fila só segue quando ele termina (até 10 minutos). `apps/gerenciador/src/agente/ops.ts:153`, `apps/gerenciador/src/agente/sistema.ts:40`
+- O passo `fn` que manda para a lixeira abre o PowerShell ou o `gio` fora do executor do agente: cancelar não mata esse processo, e a fila só segue quando ele termina (até 10 minutos). `apps/gerenciador/src/agente/ops.ts:153`, `apps/gerenciador/src/agente/sistema.ts:41`
 - Passo `fn` não tem limite de tempo próprio na fila: vale só o de cada programa que ele abre. `apps/gerenciador/src/agente/jobs.ts:103`
 - Na espera de aprovação, clicar para fechar a tarefa não faz nada: `waiting` ignora o que a pessoa fechou. `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:43`
 - "Limpar" não manda evento: outras janelas abertas seguem mostrando as tarefas tiradas. `apps/gerenciador/src/agente/rpc.ts:200`

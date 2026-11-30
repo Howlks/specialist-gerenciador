@@ -44,7 +44,7 @@ R25. O `configurar` avisa quando o Node dos atalhos está na pasta de um gerenci
 - `packages/core/src/node/controlador/copiar.ts:87` — `copiarPasta`, a cópia sem `fs.cpSync`; `packages/cli/src/agente/instalacao.ts:80` — `copiarPacote` (R3)
 - `packages/cli/src/agente/instalacao.ts:241` — `configurar`; `:325` — `nodeDeGerenciador`; `:482` — `linhaRepetirRemocao` (a linha de repetir o remover, R24); `:494` — `provarPastaLivre` (a prova da pasta, R24); `:534` — `remover`
 - `packages/cli/src/agente/sistemas.ts` — scripts por sistema; `:43` — `comandoWindows`; `:73` e `:91` — PATH do usuário; `:136` e `:169` — atalhos do Windows e a pasta ausente; `:185` — `cabecalhoWindows`, o começo dos dois scripts; `:194` — `scriptConfigurarWindows`; `:240` — `scriptRemoverWindows`
-- `apps/gerenciador/src/agente/sistema.ts:89` — `psTexto`, o texto entre aspas simples dos scripts
+- `apps/gerenciador/src/agente/sistema.ts:90` — `psTexto`, o texto entre aspas simples dos scripts
 - `packages/cli/src/commands/agente.ts:23` — `cmdAgente`
 - `apps/web/public/instalar.sh:102` — extrai, configura e abre (o `instalar.ps1` faz o mesmo)
 
