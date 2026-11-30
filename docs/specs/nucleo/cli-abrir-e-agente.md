@@ -41,8 +41,8 @@ R25. O `configurar` avisa quando o Node dos atalhos está na pasta de um gerenci
 - `packages/cli/src/agente/caminhos.ts:29` — pastas e carregador
 - `packages/cli/src/agente/processo.ts` — `saude`, `agenteDoEstado`, `agenteSemEstado`, `esperarAgente`, `desligar`
 - `apps/gerenciador/src/agente/estado.ts` — `pegarTrava`, `soltarTrava`, `donoDaTrava`
-- `packages/core/src/node/controlador/copiar.ts:87` — `copiarPasta`, a cópia sem `fs.cpSync`; `packages/cli/src/agente/instalacao.ts:79` — `copiarPacote` (R3)
-- `packages/cli/src/agente/instalacao.ts:240` — `configurar`; `:324` — `nodeDeGerenciador`; `:483` — `linhaRepetirRemocao` (a linha de repetir o remover, R24); `:495` — `provarPastaLivre` (a prova da pasta, R24); `:535` — `remover`
+- `packages/core/src/node/controlador/copiar.ts:87` — `copiarPasta`, a cópia sem `fs.cpSync`; `packages/cli/src/agente/instalacao.ts:80` — `copiarPacote` (R3)
+- `packages/cli/src/agente/instalacao.ts:241` — `configurar`; `:325` — `nodeDeGerenciador`; `:482` — `linhaRepetirRemocao` (a linha de repetir o remover, R24); `:494` — `provarPastaLivre` (a prova da pasta, R24); `:534` — `remover`
 - `packages/cli/src/agente/sistemas.ts` — scripts por sistema; `:43` — `comandoWindows`; `:73` e `:91` — PATH do usuário; `:136` e `:169` — atalhos do Windows e a pasta ausente; `:185` — `cabecalhoWindows`, o começo dos dois scripts; `:194` — `scriptConfigurarWindows`; `:240` — `scriptRemoverWindows`
 - `apps/gerenciador/src/agente/sistema.ts:89` — `psTexto`, o texto entre aspas simples dos scripts
 - `packages/cli/src/commands/agente.ts:23` — `cmdAgente`
@@ -65,6 +65,6 @@ R25. O `configurar` avisa quando o Node dos atalhos está na pasta de um gerenci
 - Os scripts inteiros de configurar e de remover do Windows (atalhos, chaves e PATH de verdade) não rodam no vitest: lá rodam só os trechos (PATH, atalhos, sobras e o começo dos scripts), com chave de registro e pastas de teste. Quem os roda de verdade é o workflow "Testar a instalação" (`instalar.ps1`, que chama `agente configurar`, e depois `agente remover --tudo`), que não confere o PATH do usuário, o atalho da área de trabalho nem os links `specialist-agent://` (`docs/specs/operacao/teste-de-instalacao.md`, Falhas conhecidas).
 - `--sem-atalho` apaga `Specialist Agent.lnk` da área de trabalho pelo nome, sem conferir se o atalho é o do agente (`packages/cli/src/agente/sistemas.ts:155`).
 - Pasta especial ausente na hora do `agente remover` (R24): o atalho que estava nela fica, apontando para um agente que já saiu. O comando só avisa.
-- No Windows, se `agente/` não apaga na hora nem pelo `cmd` à parte (arquivo ainda em uso), a pasta fica, já sem atalhos nem comando no PATH: o comando avisa e pede para apagar à mão (`packages/cli/src/agente/instalacao.ts:577`).
+- No Windows, se `agente/` não apaga na hora nem pelo `cmd` à parte (arquivo ainda em uso), a pasta fica, já sem atalhos nem comando no PATH: o comando avisa e pede para apagar à mão (`packages/cli/src/agente/instalacao.ts:576`).
 - Se a volta da prova da pasta falha (R24), a instalação fica com `agente/` em `agente.saindo` até o remover ser repetido, pela linha que a mensagem traz ou pelo `npx`: os atalhos, o comando no terminal e a entrada em Configurações > Aplicativos não abrem nesse intervalo.
 - A linha de repetir o remover (R24) com aspas só serve no `cmd`. Dentro das aspas, o `cmd` ainda troca um `%NOME%` do caminho quando existe uma variável com esse nome.

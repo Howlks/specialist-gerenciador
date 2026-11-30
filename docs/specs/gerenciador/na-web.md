@@ -24,9 +24,9 @@ R13. O gerenciador não remove nada do Claude.ai: a pessoa remove lá e clica em
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/web.ts:15` — pasta, exclusões e limite
-- `apps/gerenciador/src/agente/web.ts:57` — gerar os `.zip` e escolher o nome
-- `apps/gerenciador/src/agente/web.ts:91` — tirar da lista
+- `apps/gerenciador/src/agente/web.ts:16` — pasta, exclusões e limite
+- `apps/gerenciador/src/agente/web.ts:58` — gerar os `.zip` e escolher o nome
+- `apps/gerenciador/src/agente/web.ts:92` — tirar da lista
 - `apps/gerenciador/src/agente/zip.ts` — gerador de `.zip` próprio
 - `apps/gerenciador/src/agente/rpc.ts:226` — chamadas `webList`, `webExport`, `webForget`
 - `apps/gerenciador/src/agente/account/account.ts:176` — registro do envio no perfil
@@ -48,5 +48,5 @@ R13. O gerenciador não remove nada do Claude.ai: a pessoa remove lá e clica em
 - O `.zip` é gerado da cópia local, sem conferir segurança nem fixar versão.
 - Skills desligadas têm a pasta em `disabled/skills` e geram normalmente; plugin desligado também. Não há aviso disso.
 - A tela conta as skills do inventário sem conferir o `SKILL.md`: oferece "Gerar" e mostra contagem que pode estar errada (`apps/gerenciador/src/interface/src/state/derived.ts:90`).
-- Trocar a pasta base deixa os `.zip` antigos no caminho velho; a lista segue apontando para lá, e a colisão compara caminhos completos (`apps/gerenciador/src/agente/web.ts:60`, `apps/gerenciador/src/agente/rpc.ts:199`).
+- Trocar a pasta base deixa os `.zip` antigos no caminho velho; a lista segue apontando para lá, e a colisão compara caminhos completos (`apps/gerenciador/src/agente/web.ts:61`, `apps/gerenciador/src/agente/rpc.ts:199`).
 - O perfil não migra registros antigos, com chave só pelo nome da skill: ficam com `on` ligado. Nada lê `perfil.web` hoje.

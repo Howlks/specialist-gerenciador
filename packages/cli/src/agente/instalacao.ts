@@ -1,9 +1,10 @@
 // Instala, configura e remove o agente no computador do usuário (sem administrador).
 import { spawn, spawnSync } from 'node:child_process'
-import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { IAS } from '@specialist-agent/core/controlador/tipos'
+import { apagar } from '@specialist-agent/core/node/controlador/apagar'
 import { gravarTexto, lerConfigJson } from '@specialist-agent/core/node/controlador/arquivos'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import { copiarPasta } from '@specialist-agent/core/node/controlador/copiar'
@@ -79,7 +80,7 @@ function tamanhoKb(pasta: string): number {
 export function copiarPacote(pkgDir: string, c: Caminhos, versao: string): string {
   const destino = join(c.versoes, versao)
   if (resolve(pkgDir) === resolve(destino)) return destino
-  rmSync(destino, { recursive: true, force: true })
+  apagar(destino)
   mkdirSync(destino, { recursive: true })
   for (const item of ['dist', 'package.json', 'README.md', 'LICENSE']) {
     const de = join(pkgDir, item)
@@ -173,14 +174,14 @@ function gravarComandoUnix(c: Caminhos, node: string): string | null {
 /** Ícone .icns do Mac a partir do PNG, com as ferramentas do próprio macOS (sips e iconutil). */
 function iconeMac(png: string, destino: string, run: Run) {
   const conjunto = join(tmpdir(), `sa-icone-${process.pid}.iconset`)
-  rmSync(conjunto, { recursive: true, force: true })
+  apagar(conjunto)
   mkdirSync(conjunto, { recursive: true })
   for (const n of [16, 32, 128, 256, 512]) {
     run('sips', ['-z', String(n), String(n), png, '--out', join(conjunto, `icon_${n}x${n}.png`)])
     run('sips', ['-z', String(n * 2), String(n * 2), png, '--out', join(conjunto, `icon_${n}x${n}@2x.png`)])
   }
   run('iconutil', ['-c', 'icns', conjunto, '-o', destino])
-  rmSync(conjunto, { recursive: true, force: true })
+  apagar(conjunto)
 }
 
 const appMac = (c: Caminhos) => join(c.home, 'Applications', `${NOME}.app`)
@@ -198,7 +199,7 @@ function registrarProtocolo(o: Pick<Configuracao, 'os' | 'c' | 'node'> & { run: 
   const { c, run } = o
   if (o.os === 'mac') {
     const app = appLinkMac(c)
-    rmSync(app, { recursive: true, force: true })
+    apagar(app)
     const r = run('osacompile', ['-o', app, ...appleScriptLinkMac(o.node, c.carregador).flatMap((l) => ['-e', l])])
     if (r.status !== 0) return false
     const plist = join(app, 'Contents', 'Info.plist')
@@ -223,9 +224,9 @@ function tirarProtocolo(o: { os: OS; c: Caminhos; run: Run }) {
   if (o.os === 'mac') {
     const app = appLinkMac(c)
     if (existsSync(app)) run(LSREGISTER, ['-u', app])
-    rmSync(app, { recursive: true, force: true })
+    apagar(app)
   } else if (o.os === 'linux') {
-    rmSync(linkLinux(c), { force: true })
+    apagar(linkLinux(c))
     const mime = mimeappsLinux(c)
     if (existsSync(mime)) {
       const antes = readFileSync(mime, 'utf8')
@@ -276,7 +277,7 @@ export function configurar(o: Configuracao): string[] {
     else if (linhas.includes(MARCA_PATH_MUDOU_SEM_COPIA)) feito.push(`a pasta ${c.bin} entrou no PATH do seu usuário (ele estava vazio antes)`)
   } else if (os === 'mac') {
     const app = appMac(c)
-    rmSync(app, { recursive: true, force: true })
+    apagar(app)
     mkdirSync(join(app, 'Contents', 'Resources'), { recursive: true })
     writeFileSync(join(app, 'Contents', 'Info.plist'), infoPlistMac(o.versao))
     gravarExecutavel(join(app, 'Contents', 'MacOS', 'specialist-agent'), executavelMac(o.node, c.carregador))
@@ -289,7 +290,7 @@ export function configurar(o: Configuracao): string[] {
     if (o.inicioAutomatico) {
       mkdirSync(dirname(plist), { recursive: true })
       writeFileSync(plist, launchAgentMac(alvo))
-    } else rmSync(plist, { force: true })
+    } else apagar(plist)
     avisoComando = gravarComandoUnix(c, o.node)
   } else {
     const icone = join(c.agente, 'icone.png')
@@ -302,7 +303,7 @@ export function configurar(o: Configuracao): string[] {
     if (o.inicioAutomatico) {
       mkdirSync(dirname(inicio), { recursive: true })
       writeFileSync(inicio, desktopInicioLinux(alvo))
-    } else rmSync(inicio, { force: true })
+    } else apagar(inicio)
     avisoComando = gravarComandoUnix(c, o.node)
   }
   if (!protocolo) {
@@ -473,8 +474,6 @@ function tirarCriados(c: Caminhos, os: OS): string[] {
   return feito
 }
 
-const apagarPasta = (pasta: string) => rmSync(pasta, { recursive: true, force: true })
-
 /**
  * A linha que repete o remover pelo carregador, com o Node que está rodando o comando: quem instalou pelo site, sem
  * Node no sistema, não tem npx. Sem nada no caminho que peça aspas, a linha serve no cmd e no PowerShell. Com aspas,
@@ -516,7 +515,7 @@ function provarPastaLivre(o: Remocao): void {
   if (!existsSync(c.agente)) return
   try {
     // Sobra de uma remoção antiga: com ela no caminho, a troca de nome falharia como se a pasta estivesse em uso.
-    apagarPasta(saindo)
+    apagar(saindo)
   } catch (e) {
     throw new Error(`não consegui apagar a sobra de uma remoção anterior (${motivo(e)}): ${saindo}. Apague essa pasta à mão e tente de novo`)
   }
@@ -557,12 +556,12 @@ export function remover(o: Remocao): string[] {
     tirarProtocolo({ os, c, run })
     const uid = typeof process.getuid === 'function' ? process.getuid() : 0
     run('launchctl', ['bootout', `gui/${uid}/${ROTULO_MAC}`])
-    rmSync(launchAgentArquivo(c), { force: true })
-    rmSync(appMac(c), { recursive: true, force: true })
+    apagar(launchAgentArquivo(c))
+    apagar(appMac(c))
     feito.push(`o app ${NOME}, o início automático e os links specialist-agent://`)
   } else {
-    rmSync(desktopLinux(c), { force: true })
-    rmSync(inicioLinux(c), { force: true })
+    apagar(desktopLinux(c))
+    apagar(inicioLinux(c))
     tirarProtocolo({ os, c, run })
     feito.push('o atalho e o início automático')
   }
@@ -571,17 +570,17 @@ export function remover(o: Remocao): string[] {
     // com as outras, logo depois.
     let ficou = false
     try {
-      ;(o.apagar || apagarPasta)(c.agente)
+      ;(o.apagar || apagar)(c.agente)
     } catch {
       ficou = true
       feito.push(`${PREFIXO_AVISO}a pasta ${c.agente} não apagou agora (arquivo em uso). Tento de novo em instantes; se ela continuar aí, apague à mão`)
     }
     ;(o.apagarDepois || apagarDepois)(o.tudo ? [c.raiz] : [c.bin, c.node, ...(ficou ? [c.agente] : [])])
   } else {
-    rmSync(c.agente, { recursive: true, force: true })
-    if (comandoEhNosso(c)) rmSync(c.comando, { force: true })
+    apagar(c.agente)
+    if (comandoEhNosso(c)) apagar(c.comando)
     else if (lstatSync(c.comando, { throwIfNoEntry: false })) feito.push(`${PREFIXO_AVISO}o arquivo ${c.comando} não é do agente e ficou no lugar`)
-    rmSync(o.tudo ? c.raiz : c.node, { recursive: true, force: true })
+    apagar(o.tudo ? c.raiz : c.node)
   }
   feito.push(o.tudo ? 'o agente e os dados dele (~/.specialist-agent)' : 'o agente (os seus ajustes ficam em ~/.specialist-agent)')
   return feito

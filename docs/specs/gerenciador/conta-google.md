@@ -30,7 +30,7 @@ R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 
 - `apps/gerenciador/src/agente/account/account.ts:30` — login, sincronização, sair, apagar
 - `apps/gerenciador/src/agente/account/snapshot.ts:47` — retrato do computador e escolhidos
-- `apps/gerenciador/src/agente/account/cofre.ts:7` — arquivo do refresh token
+- `apps/gerenciador/src/agente/account/cofre.ts:8` — arquivo do refresh token
 - `apps/gerenciador/src/agente/account/local.ts:6` — perfil local e id do computador
 - `apps/gerenciador/src/agente/inicio.ts:119` — credenciais vindas do build
 - `apps/gerenciador/src/agente/account/account.ts:59` — `sem-login`: sai do estado e só apaga o cofre com o 401 do Drive
@@ -51,7 +51,7 @@ R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 ## Falhas conhecidas
 
 - Não funciona em produção: `googleClientIdDesktop` está vazio em `data/config.json` e o segredo `SA_GOOGLE_DESKTOP_SECRET` não existe no repositório.
-- O modo 600 do cofre só vale quando o arquivo é criado e não tem efeito no Windows. `apps/gerenciador/src/agente/account/cofre.ts:20`
+- O modo 600 do cofre só vale quando o arquivo é criado e não tem efeito no Windows. `apps/gerenciador/src/agente/account/cofre.ts:15`
 - `accountDismiss` aceita qualquer `itemId` de até 200 caracteres, mesmo fora dos escolhidos. `apps/gerenciador/src/agente/rpc.ts:281`
 - Se o cofre não sai do disco, "Sair" engole o erro: a pessoa fica fora no estado, mas o próximo início volta logado. `apps/gerenciador/src/agente/account/account.ts:135`
 - O idioma nunca é sincronizado: `comIdioma` do `packages/sync` não é chamado pelo gerenciador.

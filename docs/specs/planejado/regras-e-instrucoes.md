@@ -45,7 +45,7 @@ R23. Nenhuma ação de `regras` regrava arquivo que existe: `instalar` e `unific
 
 - `packages/core/src/node/controlador/adaptador.ts:165` — `instrucoesEm`: ilegível, imports e limite em bytes (R5, R6, R8); `:133` — `markdownsEm`: regra do Claude Code e ilegível (R4, R8)
 - `packages/core/src/node/controlador/claude.ts:151` — `rules` do usuário e do projeto e `imports` nos quatro `CLAUDE.md` (R4, R5); `packages/core/src/node/controlador/cursor.ts:49` — `.cursorrules` (R7); `packages/core/src/node/controlador/codex.ts:11` — limite em bytes (R6)
-- `packages/core/src/node/controlador/arquivos.ts:6` — leitura que separa ausente de ilegível; `gravarNovo` (novo) (R8, R18)
+- `packages/core/src/node/controlador/arquivos.ts:7` — leitura que separa ausente de ilegível; `gravarNovo` (novo) (R8, R18)
 - `packages/core/src/node/controlador/controlador.ts:268` — `reiniciar` com regra (R11); `packages/core/src/controlador/tipos.ts:34` — `ilegivel` e `imports` no item (R5, R8)
 - `packages/core/src/node/controlador/regras.ts` (novo) — `instalarRegra` e `unificar`: download, destino, prévia e gravação (R14 a R18, R21, R22)
 - `packages/core/src/catalog.ts:7` e `:31` — `INSTALL_TYPES` e validação de `regra`; `packages/core/src/types.ts:5` — `InstallType` e `arq`; `packages/core/src/plan.ts:26` e `:107` — `isManual` e o passo `msg` (R12, R13); `scripts/validar.mjs:164` e `data/catalogo.json` — `tipos.regra` (R12)
@@ -61,10 +61,10 @@ R23. Nenhuma ação de `regras` regrava arquivo que existe: `instalar` e `unific
 
 ## Falhas conhecidas
 
-- Arquivo de instruções ou de regra que não dá para ler some sem aviso (`packages/core/src/node/controlador/adaptador.ts:136`, `:166`), porque `lerTexto` junta ausente e ilegível (`packages/core/src/node/controlador/arquivos.ts:6-12`).
+- Arquivo de instruções ou de regra que não dá para ler some sem aviso (`packages/core/src/node/controlador/adaptador.ts:136`, `:166`), porque `lerTexto` junta ausente e ilegível (`packages/core/src/node/controlador/arquivos.ts:7-13`).
 - `.claude/rules` e os imports `@` ficam fora da conta (`packages/core/src/node/controlador/claude.ts:151-161`), e o `.cursorrules` não é lido (`packages/core/src/node/controlador/cursor.ts:44-50`).
 - O corte do Codex conta caracteres (`packages/core/src/node/controlador/adaptador.ts:178`, `packages/core/src/node/controlador/codex.ts:11`). suspeita: o limite vale para a soma dos arquivos, e o código corta cada um.
-- Não há `gravarNovo`: `gravarTexto` renomeia sobre o destino e só se recusa a trocar um arquivo que já existe quando recebe `esperado: null` (`packages/core/src/node/controlador/arquivos.ts:104-126`).
+- Não há `gravarNovo`: `gravarTexto` renomeia sobre o destino e só se recusa a trocar um arquivo que já existe quando recebe `esperado: null` (`packages/core/src/node/controlador/arquivos.ts:105-127`).
 - `reiniciar` ignora regra (`packages/core/src/node/controlador/controlador.ts:268`). `INSTALL_TYPES` e `deveVarrer` não conhecem `regra` (`packages/core/src/catalog.ts:7`, `scripts/seguranca-regras.mjs:319`), e `INSTRUCOES` não cobre um `arq` qualquer (`scripts/seguranca-regras.mjs:152`).
 - suspeita: o campo `paths`, a pasta `rules` do usuário e a conta dos imports (5 níveis, `~/`, fora de código) vêm da documentação do Claude Code e não foram conferidos num Claude Code instalado; confira antes de construir R4 e R5.
 - Depende de `planejado/seguranca-fase-2.md` R1 e R16 (`seg.commit` inteiro) e de `planejado/conselheiro.md` R18 (`tok`): sem elas, R15 recusa todo item e R20 só grava o `tok` das regras.

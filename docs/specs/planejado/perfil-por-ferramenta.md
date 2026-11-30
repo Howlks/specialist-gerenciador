@@ -36,7 +36,7 @@ R17. `ativar_perfil` devolve também `filtradas` (`conector`, `ligadas`, `total`
 - `packages/core/src/controlador/tipos.ts:122` — `Perfil.ferramentas`; `:106` — `EstadoPerfil.filtros`; `:34` — `ferramentasLigadas` e `custoPorFerramenta` (R1, R9, R14)
 - `packages/core/src/controlador/perfis.ts:100` — `mesclarPerfis`; `:137` — `combina` (R1, R2)
 - `packages/core/src/node/controlador/controlador.ts:202` — `planoPerfil` calcula o filtro (R3, R4, R7); `:227` — `executar` e `:267` — `economia` (R8, R16); `:273` — `aplicarPerfil` e `:284` — `restaurar` (R10)
-- `packages/core/src/node/controlador/biblioteca.ts:316` — `filtrar` e `desfiltrar` novos, ao lado de `definirPerfil` (R5, R6, R9)
+- `packages/core/src/node/controlador/biblioteca.ts:317` — `filtrar` e `desfiltrar` novos, ao lado de `definirPerfil` (R5, R6, R9)
 - `packages/core/src/node/controlador/adaptador.ts:199` — `itemMcp` soma só as ligadas (R13, R14); `packages/core/src/node/controlador/claude.ts:100` e `:128` — lê `permissions.deny`; `packages/core/src/node/controlador/codex.ts:44` — lê `enabled_tools` e `disabled_tools`
 - `packages/core/src/controlador/toml.ts:161` — `definirChave` com lista (R6); `packages/core/src/controlador/tokens.ts:26` — `custoFerramenta`, que a conta por ferramenta reaproveita (R13)
 - `packages/cli/src/commands/contexto.ts:30` e `packages/cli/src/args.ts:62` — `--ferramentas` (R15); `packages/cli/src/commands/biblioteca.ts:16` — `mostrarMudanca` (R16); `packages/cli/src/mcp/controlador.ts:48` — `ativar_perfil` (R17)
