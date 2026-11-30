@@ -70,14 +70,48 @@ function modoDe(arquivo: string): number | null {
   }
 }
 
-/** Grava num temporário e troca de nome: nunca deixa o arquivo pela metade. Mantém o modo do arquivo (ou usa o pedido). */
+/** Temporário mais velho que isto é de um processo que caiu antes de trocar o nome: uma gravação leva milissegundos. */
+const TEMPORARIO_VELHO_MS = 60_000
+
+/** Apaga os temporários órfãos de um arquivo: `<arquivo>.<pid>.sa-tmp` e `<arquivo>.<pid>.tmp` (o nome que o gerenciador usava). */
+function limparTemporarios(arquivo: string): void {
+  const dir = dirname(arquivo)
+  const base = basename(arquivo) + '.'
+  let nomes: string[]
+  try {
+    nomes = readdirSync(dir)
+  } catch {
+    return
+  }
+  for (const n of nomes) {
+    if (!n.startsWith(base) || !/^\d+\.(?:sa-)?tmp$/.test(n.slice(base.length))) continue
+    try {
+      const p = join(dir, n)
+      if (Date.now() - statSync(p).mtimeMs > TEMPORARIO_VELHO_MS) rmSync(p, { force: true })
+    } catch {
+      // em uso ou já apagado por outro processo: fica para a próxima gravação
+    }
+  }
+}
+
+/**
+ * Grava num temporário e troca de nome: nunca deixa o arquivo pela metade. Mantém o modo do arquivo (ou usa o pedido).
+ * Se a gravação falha, o temporário sai. O temporário que um processo caído deixou sai na gravação seguinte do arquivo.
+ */
 export function gravarTexto(arquivo: string, texto: string, { modo }: { modo?: number } = {}): void {
   mkdirSync(dirname(arquivo), { recursive: true })
+  limparTemporarios(arquivo)
   const tmp = `${arquivo}.${process.pid}.sa-tmp`
   const m = modo ?? modoDe(arquivo)
-  writeFileSync(tmp, texto)
-  if (m !== null && comModo) chmodSync(tmp, m)
-  renameSync(tmp, arquivo)
+  try {
+    // O modo vale desde a criação: um arquivo com segredo não passa nem um instante aberto aos outros.
+    writeFileSync(tmp, texto, m !== null && comModo ? { mode: m } : undefined)
+    if (m !== null && comModo) chmodSync(tmp, m)
+    renameSync(tmp, arquivo)
+  } catch (e) {
+    rmSync(tmp, { force: true })
+    throw e
+  }
 }
 
 /** Os arquivos que já tiveram a cópia .sa-bak feita na operação em curso. */

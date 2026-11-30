@@ -1,7 +1,8 @@
 // Leitura e escrita de arquivos com cuidado: JSON atômico, git sem rodar git, cabeçalho de skill.
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { gravarTexto } from '@specialist-agent/core/node/controlador/arquivos'
 
 const semBom = (t: string) => t.replace(/^﻿/, '')
 
@@ -53,14 +54,17 @@ const modoDe = (file: string): number | null => {
   }
 }
 
-// Escreve num arquivo temporário e troca de nome: nunca deixa um JSON pela metade. Mantém o modo do arquivo (ou usa o pedido).
-export function writeJson(file: string, data: unknown, { mode }: { mode?: number } = {}) {
-  mkdirSync(dirname(file), { recursive: true })
-  const tmp = `${file}.${process.pid}.tmp`
-  const m = mode ?? modoDe(file)
-  writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n')
-  if (m !== null && comModo) chmodSync(tmp, m)
-  renameSync(tmp, file)
+/**
+ * Escreve num arquivo temporário e troca de nome: nunca deixa o arquivo pela metade. Mantém o modo do arquivo (ou usa
+ * o pedido). É a gravação do núcleo: o temporário sai se a gravação falha, e o que um processo caído deixou sai na
+ * gravação seguinte do mesmo arquivo.
+ */
+export function writeText(file: string, text: string, { mode }: { mode?: number } = {}) {
+  gravarTexto(file, text, { modo: mode })
+}
+
+export function writeJson(file: string, data: unknown, opts: { mode?: number } = {}) {
+  writeText(file, JSON.stringify(data, null, 2) + '\n', opts)
 }
 
 // Uma operação (uma tarefa da fila ou uma chamada do agente) guarda a cópia .sa-bak de cada arquivo uma vez.
