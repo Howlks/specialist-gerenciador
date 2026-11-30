@@ -58,4 +58,24 @@ describe('executePlan', () => {
     expect(texto).toContain('Com problema: A')
     expect(texto).not.toContain('Tudo ficou na pasta')
   })
+
+  it('item que falha no meio não é desfeito, e o terminal lista o que ficou no lugar', () => {
+    const feita = join(pasta, 'base', 'feita')
+    const r = executePlan(plano(join(pasta, 'base'), [item('a', [{ type: 'msg', text: 'só um aviso' }, { type: 'mkdir', path: feita }, node('process.exit(3)')])]))
+    expect(r.failed.map((it) => it.m.id)).toEqual(['a'])
+    expect(existsSync(feita)).toBe(true)
+    const texto = linhas.join('\n')
+    expect(texto).toContain('Não desfiz o que já tinha rodado antes do erro')
+    expect(texto).toContain('cria a pasta')
+    expect(texto).not.toMatch(/Ficou no lugar:[\s\S]*só um aviso/)
+    expect(texto).toContain('e o que ficou no lugar.')
+  })
+
+  it('item que falha no primeiro passo não fala em sobras', () => {
+    executePlan(plano(join(pasta, 'base'), [item('a', [node('process.exit(3)')])]))
+    const texto = linhas.join('\n')
+    expect(texto).toContain('Algo deu errado em A')
+    expect(texto).not.toContain('Não desfiz')
+    expect(texto).not.toContain('e o que ficou no lugar')
+  })
 })

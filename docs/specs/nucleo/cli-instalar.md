@@ -37,6 +37,7 @@ R26. Os packs de uso avançado são os pedidos pelo nome e os que valem para os 
 R27. A recusa de `--sistema` sem `--simular` vem depois do download do `--atualizar` e da conferência dos alvos: alvo desconhecido dá o erro de R2 primeiro.
 R28. Item com estado `manual` conta como manual no resumo mesmo quando todos os passos rodaram.
 R29. Pasta que não dá para criar (sem permissão, arquivo no caminho) mostra `Não consegui criar a pasta …` com o código do erro. No passo `mkdir`, para só aquele item (R12). Na pasta base, nada roda: todo item ativo sai em "Com problema" no resumo, sem a linha da pasta, e a saída é 1.
+R30. Item que falha não é desfeito. Se algum passo `mkdir`, `exec` ou `shell` já tinha rodado (o `exec` pulado por R14 não conta), o terminal diz `Não desfiz o que já tinha rodado antes do erro` e lista esses passos; a linha "Com problema" do resumo pede para ver também `o que ficou no lugar`.
 
 ## Arquivos
 
@@ -52,12 +53,11 @@ R29. Pasta que não dá para criar (sem permissão, arquivo no caminho) mostra `
 
 - `packages/cli/test/cli.test.ts` — sem alvo, id errado com sugestão, simulação, código `SA-`, aviso de uso avançado, `--sistema`
 - `packages/cli/test/avancado.test.ts` — `--sim` não basta com uso avançado
-- `packages/cli/test/execucao-do-plano.test.ts` — pasta do passo `mkdir` e pasta base que não dá para criar (R29)
+- `packages/cli/test/execucao-do-plano.test.ts` — pasta do passo `mkdir` e pasta base que não dá para criar (R29), passos que ficaram no lugar depois do erro (R30)
 - `executePlan` e `runStep` (R11 a R16, R20 a R24, R28): sem teste.
 
 ## Falhas conhecidas
 
 - Falha num passo de pré-requisito é ignorada: o retorno de `runStep` não é lido (`packages/cli/src/install/execute.ts:118`).
-- Não há rollback: o que um item instalou antes de falhar fica no lugar.
 - Não há checagem de integridade do que é baixado (veja `plano-de-instalacao.md`).
 - O selo de segurança do item não bloqueia nem aparece como pergunta extra.
