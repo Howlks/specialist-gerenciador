@@ -11,8 +11,8 @@ O repositório é um marketplace de plugins do Claude Code com um plugin só. O 
 **Marketplace e plugin**
 
 R1. `.claude-plugin/marketplace.json` declara o marketplace `specialist-agent`, dono `Howlks`, com um plugin de `source` `./plugins/specialist-agent`.
-R2. O plugin tem `plugin.json` (nome, descrição, autor, licença MIT) e `.mcp.json`.
-R3. `.mcp.json` registra `specialist-agent` com `npx -y specialist-agent mcp`, sem `--compacto`. É o mesmo comando do caminho manual da ajuda do terminal (`claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp`, `packages/cli/src/help.ts:160`), e o pacote do npm se chama `specialist-agent`.
+R2. O plugin tem `plugin.json` (nome, descrição, autor, licença MIT), `.mcp.json` e o lançador `bin/conector.mjs`.
+R3. `.mcp.json` registra `specialist-agent` com `command` `node` e `args` `["${CLAUDE_PLUGIN_ROOT}/bin/conector.mjs"]`. O lançador abre `npx -y specialist-agent mcp`, sem `--compacto`, com a entrada e a saída ligadas ao processo: por `cmd /c npx` no Windows e por `npx` nos outros sistemas. Ele sai com o código do filho. É o mesmo comando do caminho manual da ajuda do terminal (`claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp`, `packages/cli/src/help.ts:160`), e o pacote do npm se chama `specialist-agent`.
 R4. O plugin não traz skills, hooks, comandos nem agentes.
 R5. A instalação é `/plugin marketplace add Howlks/specialist-agent` e depois instalar o plugin `specialist-agent`.
 
@@ -34,6 +34,7 @@ R12. O README do plugin pede Node.js 20 ou mais novo, o mesmo `engines` `>=20` d
 - `.claude-plugin/marketplace.json` — marketplace
 - `plugins/specialist-agent/.claude-plugin/plugin.json` — manifesto do plugin
 - `plugins/specialist-agent/.mcp.json` — registro do conector
+- `plugins/specialist-agent/bin/conector.mjs` — lançador: escolhe `cmd /c npx` ou `npx` e repassa o código de saída
 - `plugins/specialist-agent/README.md` — instalação e requisito de Node
 - `packages/core/src/node/controlador/adaptador.ts:67` — `protegido`
 - `packages/core/src/node/controlador/claude.ts:85` — plugins no inventário, custo e motivo
@@ -42,13 +43,13 @@ R12. O README do plugin pede Node.js 20 ou mais novo, o mesmo `engines` `>=20` d
 
 ## Testes
 
-- `packages/cli/test/marketplace.test.ts` — nome e dono do marketplace, `source` em `./plugins/`, nome e licença MIT do `plugin.json`, conteúdo exato do `.mcp.json` e o vínculo com a ajuda do terminal e o nome do pacote.
+- `packages/cli/test/marketplace.test.ts` — nome e dono do marketplace, `source` em `./plugins/`, nome e licença MIT do `plugin.json`, conteúdo exato do `.mcp.json`, o comando do lançador por sistema e o vínculo com a ajuda do terminal e o nome do pacote. Roda o lançador com um `npx` falso no PATH e confere os argumentos e o código de saída.
 - `packages/core/test/controlador-adaptadores.test.ts:106` — plugin instalado no escopo do usuário, sem entrada em `enabledPlugins`: o roteador não registra o conector. Não cobre plugin desligado nem escopo de projeto.
 
 ## Falhas conhecidas
 
 - O `.mcp.json` do plugin não usa `--compacto`; o roteador registra com `--compacto` (`packages/core/src/controlador/roteador.ts:27`). Quem instala pelo plugin recebe as descrições longas.
-- O `.mcp.json` usa `npx` puro. No Windows, o Claude Code pede `cmd /c npx` (o roteador faz isso em `claude.ts:180`). Suspeita: o conector do plugin não inicia no Windows.
+- Não conferido: o plugin instalado de verdade no Claude Code, no Windows. O teste roda o lançador com um `npx` falso.
 - O `npx -y specialist-agent` sem versão pega sempre a última publicada.
 - `/plugin marketplace add Howlks/specialist-agent` só funciona com o repositório público.
 - O marketplace só lista o próprio conector. Os plugins do catálogo não são oferecidos por ele.

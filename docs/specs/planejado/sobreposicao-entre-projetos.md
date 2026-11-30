@@ -58,5 +58,5 @@ R14. Grupos em ordem de `sobra` maior, depois `copia`, `versoes`, `parecidos`, d
 - suspeita: `mtime` muda ao copiar a pasta, então `maisNovo` é uma pista, não prova de versão.
 - suspeita: o `descricao` do conector junta comando e argumentos (`packages/core/src/node/controlador/adaptador.ts:211`); segredo em argumento separado (`--token abc`) não é visto por R13.
 - Agente e comando em subpasta além do 4º nível não são vistos (`packages/core/src/node/controlador/arquivos.ts:75`). Cada pasta de worktree do mesmo repositório conta como um projeto.
-- Fora desta spec: aplicar a consolidação (tirar ou mover pasta de projeto, com confirmação na janela), tela no gerenciador e ferramenta no conector MCP. Dona: spec própria, depois de `planejado/correcoes-antes-de-abrir.md`.
+- Fora desta spec: aplicar a consolidação (tirar ou mover pasta de projeto, com confirmação na janela), tela no gerenciador e ferramenta no conector MCP. Dona: spec própria.
 - Fora desta spec: cópia entre IAs diferentes (cada IA precisa da dela), skill de plugin contra skill solta e projetos do Cursor e do Codex que o Claude Code nunca abriu (só entram pela pasta atual ou por `--pasta`).

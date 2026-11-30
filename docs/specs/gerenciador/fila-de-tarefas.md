@@ -20,7 +20,7 @@ R9. Erro num passo de um item pula os passos seguintes desse item e segue para o
 R10. Erro num passo fora de item (pré-requisito), sem tolerância (`lenient`), encerra a tarefa.
 R11. Estado final: `error` se algum item ou passo falhou; senão `manual` se sobrou passo da pessoa; senão `done`.
 R12. Aprovação: a tarefa fica em `waiting` com o comando e o sha256. Aceitar roda o passo de novo; recusar falha o passo.
-R13. Cancelar tarefa na fila só marca `canceled`. Cancelar tarefa rodando ou em espera também mata os processos filhos; um passo `fn` não é interrompido: a fila só segue quando ele termina. Cancelar na espera de aprovação mantém `canceled`.
+R13. Cancelar tarefa na fila só marca `canceled`. Cancelar tarefa rodando ou em espera também mata só os processos que os passos dela abriram pelo executor do agente, os de passo `fn` inclusive. Processo aberto fora da fila, como os do scan e da verificação de atualizações, segue até terminar. Cancelar na espera de aprovação mantém `canceled`.
 R14. "Limpar" tira as tarefas terminadas e devolve a lista só para a janela que pediu.
 R15. Depois de cada tarefa: instalação com `ok` marca o item no registro; voltar com `ok` tira a versão usada; reescaneia; sincroniza a conta; em instalar, atualizar e voltar, reconfere as atualizações dos alvos.
 R16. Na janela, a tarefa em `waiting` fica sempre aberta e não fecha. Rodando, na fila ou a primeira da lista abre sozinha, e a pessoa pode fechar e abrir. Depois da espera, a tarefa segue aberta até a pessoa fechar.
@@ -34,13 +34,14 @@ R23. Exceção num passo vira `error`, mesmo com `lenient`. Fora de item, com `l
 R24. Barra de progresso: 100% em qualquer estado final; antes disso, passos em `ok`, `error`, `manual`, `skipped` ou `canceled` sobre o total, sem contar `header`. O botão Cancelar só aparece em `queued`, `running` e `waiting`.
 R25. Com "Avisos" ligado, a permissão de notificação é pedida no clique que começa uma tarefa; ligar "Avisos" nos ajustes também pede.
 R26. Tarefa que chega à janela tira os alvos dela da lista de pendentes.
+R27. Cada passo `exec` ou `shell` tem dois limites: 15 minutos sem nenhuma saída e 2 horas no total. Um campo `timeout` (ms) no próprio passo vale no lugar dos dois. Ao estourar, os processos da tarefa morrem, o passo fica `error` como numa exceção (R23) e o log ganha uma linha com o limite.
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/jobs.ts:45` — a fila; execução de uma tarefa em `:128`; cancelar, responder e limpar em `:201`
-- `apps/gerenciador/src/agente/rpc.ts:184` — `cancel`, `answer` e `clearJobs` vindos da janela
-- `apps/gerenciador/src/agente/controller.ts:168` — o que roda depois de cada tarefa
-- `apps/gerenciador/src/agente/exec.ts:118` — processos filhos
+- `apps/gerenciador/src/agente/jobs.ts:57` — a fila; passo e limites de tempo em `:84`; execução de uma tarefa em `:178`; cancelar, responder e limpar em `:252`
+- `apps/gerenciador/src/agente/rpc.ts:209` — `cancel`, `answer` e `clearJobs` vindos da janela
+- `apps/gerenciador/src/agente/controller.ts:169` — o que roda depois de cada tarefa
+- `apps/gerenciador/src/agente/exec.ts:125` — processos filhos; `:276` — a marca da tarefa em cada processo e a morte só dos dela
 - `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:42` — quais tarefas abrem e "Limpar"
 - `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:20` — cartão da tarefa
 - `apps/gerenciador/src/interface/src/features/activity/ManualSteps.tsx:9` — "Sua vez"
@@ -49,14 +50,14 @@ R26. Tarefa que chega à janela tira os alvos dela da lista de pendentes.
 
 ## Testes
 
-- `apps/gerenciador/tests/agente/core.test.ts` — passos, passo manual, erro tolerado, aprovação, cancelar, limite de 60 e ordem.
+- `apps/gerenciador/tests/agente/core.test.ts` — passos, passo manual, erro tolerado, aprovação, cancelar, limite de 60 e ordem; `:477` — cancelar mata só os processos da tarefa (passo `exec` e `fn`), os limites de 15 minutos e de 2 horas e o `timeout` do passo (R13, R27).
 - `apps/gerenciador/tests/interface/regressoes.test.tsx` — o "há quanto tempo" avança com a tela aberta.
 - Aprovar, cancelar e limpar pela janela, abrir e fechar tarefas e os avisos de fim não têm teste.
 
 ## Falhas conhecidas
 
 - A fila não é gravada em disco: reiniciar o agente perde as tarefas e os logs.
-- Cancelar mata todos os processos filhos do agente, inclusive os de uma verificação de atualizações ou de um scan em curso. `apps/gerenciador/src/agente/jobs.ts:212`
-- Nenhum passo `exec` ou `shell` de tarefa tem limite de tempo: um comando preso segura a fila até alguém cancelar. `apps/gerenciador/src/agente/jobs.ts:97`
+- O passo `fn` que manda para a lixeira abre o PowerShell ou o `gio` fora do executor do agente: cancelar não mata esse processo, e a fila só segue quando ele termina (até 10 minutos). `apps/gerenciador/src/agente/ops.ts:138`, `apps/gerenciador/src/agente/sistema.ts:40`
+- Passo `fn` não tem limite de tempo próprio na fila: vale só o de cada programa que ele abre. `apps/gerenciador/src/agente/jobs.ts:103`
 - Na espera de aprovação, clicar para fechar a tarefa não faz nada: `waiting` ignora o que a pessoa fechou. `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:43`
-- "Limpar" não manda evento: outras janelas abertas seguem mostrando as tarefas tiradas. `apps/gerenciador/src/agente/rpc.ts:187`
+- "Limpar" não manda evento: outras janelas abertas seguem mostrando as tarefas tiradas. `apps/gerenciador/src/agente/rpc.ts:212`

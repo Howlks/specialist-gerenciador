@@ -4,7 +4,7 @@
 
 ## O que faz
 
-Um perfil liga só o que uma tarefa usa (vídeo, web, dados, jogos...) e guarda o resto na biblioteca. `specialist-agent perfil <nome>` aplica; `perfil --restaurar` volta ao estado de antes do primeiro perfil. A ferramenta MCP `ativar_perfil` também aplica.
+Um perfil liga só o que uma tarefa usa (vídeo, web, dados, jogos...) e guarda o resto na biblioteca. `specialist-agent perfil <nome>` aplica; `perfil --restaurar` volta ao estado de antes do primeiro perfil. A ferramenta MCP `ativar_perfil` só mostra o que o perfil mudaria.
 
 ## Regras
 
@@ -32,28 +32,28 @@ R21. A linha "Ficam (fixos ou com hooks)" lista só os fixos que estavam ligados
 R22. `biblioteca guardar --todos` também pula os fixos, os plugins com hooks e o que custa 0.
 R23. Itens com o mesmo id na mesma IA ganham o sufixo `#2`, `#3`... `restaurar` e `biblioteca devolver` tiram o sufixo antes de comparar com `antes`; `biblioteca guardar` grava em `antes` com o sufixo.
 R24. Depois de aplicar ou restaurar: sobrou algo na biblioteca, o roteador e o registro do conector são criados; biblioteca vazia e sem perfil ativo, o que foi criado sai (veja `controlador-biblioteca.md`, R12).
-R25. `ativar_perfil` (MCP) aplica direto, sem simulação, só na IA do cliente MCP (Cursor, Codex; senão Claude Code). Não há restauração pelo MCP: só `perfil --restaurar` no terminal.
+R25. `ativar_perfil` (MCP) nunca muda o disco. Simula o perfil só na IA do cliente MCP (Claude Code, Cursor ou Codex) e devolve `ligados`, `guardados`, `economia` e o `comando` `specialist-agent perfil <nome>`, que a pessoa roda no terminal. Cliente desconhecido recebe `error` (veja `conector-mcp.md`, R12). Não há restauração pelo MCP: só `perfil --restaurar` no terminal.
 R26. O perfil ativo também pesa fora deste comando: `achar_skills` sugere um perfil para a tarefa (`controlador-roteador-e-sugestao.md`, R10) e as recomendações pulam conectores que combinam com o perfil ativo (`controlador-medicao-de-custo.md`, R16).
 
 ## Arquivos
 
 - `packages/core/src/controlador/perfis.ts:16` — perfis padrão; `:100` — `mesclarPerfis`; `:137` — `combina`
 - `packages/core/src/controlador/catalogo.ts:28` — ligação com o catálogo
-- `packages/core/src/node/controlador/controlador.ts:139` — `universo` e o sufixo `#n`; `:202` — `planoPerfil`; `:227` — `executar`; `:273` — `aplicarPerfil`; `:284` — `restaurar`; `:416` — `mudarFixos`
+- `packages/core/src/node/controlador/controlador.ts:139` — `universo` e o sufixo `#n`; `:205` — `planoPerfil`; `:236` — `executar`; `:284` — `aplicarPerfil`; `:300` — `restaurar`; `:468` — `mudarFixos`
 - `packages/cli/src/commands/perfil.ts:36` — comando
 - `packages/cli/src/commands/biblioteca.ts:16` — `mostrarMudanca`, a saída do resultado
-- `packages/cli/src/mcp/controlador.ts:48` — ferramenta `ativar_perfil`
+- `packages/cli/src/mcp/controlador.ts:56` — ferramenta `ativar_perfil`
 
 ## Testes
 
 - `packages/core/test/controlador-puro.test.ts` — "perfis", "ligação com o catálogo"
 - `packages/core/test/controlador-biblioteca.test.ts` — "perfis: liga, desliga e restaura"
-- `packages/cli/test/controlador.test.ts` — "conector MCP: achar, carregar e ativar perfil"; "terminal: contexto, biblioteca e perfil"
+- `packages/cli/test/controlador.test.ts` — "conector MCP: achar, carregar e ativar perfil" (`:85`: `ativar_perfil` devolve o `comando` e a casa falsa fica igual, R25); "terminal: contexto, biblioteca e perfil"
 
 ## Falhas conhecidas
 
-- `fixos` são textos crus comparados com o id ou o nome exato. `perfil fixar caveman` não casa com o plugin `caveman@marketplace`, e o comando não avisa (`controlador.ts:199`, `:416`).
+- `fixos` são textos crus comparados com o id ou o nome exato. `perfil fixar caveman` não casa com o plugin `caveman@marketplace`, e o comando não avisa (`controlador.ts:202`, `:468`).
 - Suspeita: palavras genéricas (`code`, `test`, `web`, `data`, `model`, `image`, `git`, `token`) com limiar 2 incluem itens demais (`perfis.ts:137`).
-- `biblioteca guardar` grava em `antes` o id com `#n` (`controlador.ts:319`), mas `restaurar` procura o id sem sufixo (`controlador.ts:290`). Um item duplicado guardado à mão com perfil ativo volta a ser ligado no `--restaurar`.
-- `ativar_perfil` não tem o par para desfazer no MCP: a IA liga um perfil e só a pessoa, no terminal, restaura (`packages/cli/src/mcp/controlador.ts:48`).
+- `biblioteca guardar` grava em `antes` o id com `#n` (`controlador.ts:352`), mas `restaurar` procura o id sem sufixo (`controlador.ts:311`). Um item duplicado guardado à mão com perfil ativo volta a ser ligado no `--restaurar`.
+- `mudarFixos` lê `perfis.json` com a leitura que devolve vazio quando o JSON não pode ser lido, e regrava o arquivo (`controlador.ts:468-475`). Com o arquivo ilegível, `perfil fixar` ou `soltar` deixa só `versao` e `fixos`: os perfis da pessoa somem, contra R19.
 - Biblioteca e perfis não sincronizam entre computadores.

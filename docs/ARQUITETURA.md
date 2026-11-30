@@ -325,7 +325,7 @@ sequenceDiagram
 ```
 
 - Cada gravação usa um arquivo temporário e troca o nome; a anotação no manifesto vem antes da mudança e sai se a mudança falha (`biblioteca.ts`).
-- A IA vem de `--ia` (padrão: Claude Code, ou a primeira presente). No MCP vem do `clientInfo.name` do `initialize`, e o `ativar_perfil` de hoje muda o disco sem pedir confirmação; a [correção planejada](specs/planejado/correcoes-antes-de-abrir.md) (R4) muda isso.
+- A IA vem de `--ia` (padrão: Claude Code, ou a primeira presente). No MCP vem do `clientInfo.name` do `initialize`, e o `ativar_perfil` nunca muda o disco: devolve o que mudaria e o comando do terminal ([conector MCP](specs/nucleo/conector-mcp.md), R9).
 - O Cursor lê também `~/.claude/skills` e `~/.codex/skills`, mas só como leitura: o que mora lá não é guardado por ele.
 
 ### Publicar uma versão

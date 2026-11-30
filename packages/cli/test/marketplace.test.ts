@@ -1,7 +1,9 @@
 // O marketplace de plugins do Claude Code (.claude-plugin/marketplace.json) e o plugin que liga o conector MCP.
-import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { spawnSync } from 'node:child_process'
+import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { delimiter, dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
@@ -24,10 +26,29 @@ describe('marketplace do Claude Code', () => {
     }
   })
 
-  it('o plugin só liga o conector MCP do pacote do npm, o mesmo da ajuda do terminal', () => {
+  const CONECTOR = join(RAIZ, 'plugins', 'specialist-agent', 'bin', 'conector.mjs')
+
+  it('o plugin só liga o conector MCP do pacote do npm, o mesmo da ajuda do terminal, pelo lançador', async () => {
     const mcp = ler('plugins/specialist-agent/.mcp.json')
-    expect(mcp).toEqual({ mcpServers: { 'specialist-agent': { command: 'npx', args: ['-y', 'specialist-agent', 'mcp'] } } })
+    expect(mcp).toEqual({ mcpServers: { 'specialist-agent': { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/bin/conector.mjs'] } } })
+    const { comandoDoConector } = (await import(pathToFileURL(CONECTOR).href)) as { comandoDoConector: (p?: string) => { comando: string; args: string[] } }
+    expect(comandoDoConector('win32')).toEqual({ comando: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp'] })
+    for (const p of ['linux', 'darwin']) expect(comandoDoConector(p)).toEqual({ comando: 'npx', args: ['-y', 'specialist-agent', 'mcp'] })
     expect(readFileSync(join(RAIZ, 'packages', 'cli', 'src', 'help.ts'), 'utf8')).toContain('npx -y ${CLI} mcp')
     expect(ler('packages/cli/package.json').name).toBe('specialist-agent')
   })
+
+  // Um npx falso no começo do PATH: o lançador tem de passar os argumentos, a saída e o código de saída.
+  it('o lançador abre o npx do sistema e sai com o código dele', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sa-conector-'))
+    if (process.platform === 'win32') writeFileSync(join(dir, 'npx.cmd'), '@echo off\r\necho ARGS %*\r\nexit /b 7\r\n')
+    else {
+      writeFileSync(join(dir, 'npx'), '#!/bin/sh\necho "ARGS $@"\nexit 7\n')
+      chmodSync(join(dir, 'npx'), 0o755)
+    }
+    const chave = Object.keys(process.env).find((k) => k.toLowerCase() === 'path') ?? 'PATH'
+    const r = spawnSync(process.execPath, [CONECTOR], { encoding: 'utf8', env: { ...process.env, [chave]: dir + delimiter + (process.env[chave] ?? '') }, timeout: 30000 })
+    expect(r.stdout).toContain('ARGS -y specialist-agent mcp')
+    expect(r.status).toBe(7)
+  }, 30000)
 })
