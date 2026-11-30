@@ -3,7 +3,6 @@
 import { type SpawnOptions, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { mover } from '@specialist-agent/core/node/controlador/arquivos'
 import type { OS } from '../shared/types.ts'
 import type { Env } from './env.ts'
 import { which } from './exec.ts'
@@ -205,15 +204,23 @@ export function criarSistema(d: Deps): Sistema {
     return abrirPasta(dirname(caminho))
   }
 
+  /**
+   * Só troca de nome, nunca copia: copiar dezenas de GB travaria o agente e poderia encher o disco do sistema. Em outro
+   * disco (EXDEV), a pasta vai para `.sa-lixeira` ao lado dela, no mesmo disco (nome com ponto: fora da lista). Se a
+   * troca falha (pasta em uso), nada foi mexido.
+   */
   function moverParaPropria(caminho: string) {
-    try {
-      mkdirSync(d.lixeiraPropria, { recursive: true })
-      // Em outro disco, `mover` copia e só depois tira a origem: a pasta nunca fica pela metade nos dois lados.
-      mover(caminho, join(d.lixeiraPropria, `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(caminho)}`))
-      return true
-    } catch {
-      return false
+    const nome = `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(caminho)}`
+    for (const pasta of [d.lixeiraPropria, join(dirname(caminho), '.sa-lixeira')]) {
+      try {
+        mkdirSync(pasta, { recursive: true })
+        renameSync(caminho, join(pasta, nome))
+        return true
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'EXDEV') return false
+      }
     }
+    return false
   }
 
   async function lixeira(caminho: string) {

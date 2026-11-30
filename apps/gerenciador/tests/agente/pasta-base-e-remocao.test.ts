@@ -12,12 +12,17 @@ import { criarRpc } from '../../src/agente/rpc'
 import { createScanner } from '../../src/agente/scanner'
 import { criarSistema, scriptLixeiraWindows } from '../../src/agente/sistema'
 
-/** Caminhos que estão "em outro disco": trocar o nome deles dá EXDEV, como entre dois HDs. */
-const outroDisco = vi.hoisted(() => new Set<string>())
+/**
+ * `outro`: pastas que estão "em outro disco" (trocar o nome entre elas e o resto dá EXDEV, como entre dois HDs).
+ * `emUso`: caminhos que o Windows não deixa trocar de nome (um programa aberto neles).
+ */
+const disco = vi.hoisted(() => ({ outro: new Set<string>(), emUso: new Set<string>() }))
 vi.mock('node:fs', async (original) => {
   const fs = await original<typeof import('node:fs')>()
+  const noOutro = (p: string) => [...disco.outro].some((d) => p.startsWith(d))
   const renameSync: typeof fs.renameSync = (de, para) => {
-    if (outroDisco.has(String(de))) throw Object.assign(new Error(`EXDEV: ${de}`), { code: 'EXDEV' })
+    if (disco.emUso.has(String(de))) throw Object.assign(new Error(`EPERM: ${de}`), { code: 'EPERM' })
+    if (noOutro(String(de)) !== noOutro(String(para))) throw Object.assign(new Error(`EXDEV: ${de}`), { code: 'EXDEV' })
     return fs.renameSync(de, para)
   }
   return { ...fs, default: { ...fs, renameSync }, renameSync }
@@ -42,21 +47,38 @@ describe('pasta base', () => {
     expect(scans).toBe(1)
   })
 
-  test('lixeira própria em outro disco: copia e tira a origem (Linux sem gio e Mac sem acesso à lixeira)', async () => {
+  test('lixeira própria em outro disco: só troca de nome, para a .sa-lixeira ao lado do item, sem copiar (Linux sem gio e Mac sem acesso à lixeira)', async () => {
     for (const os of ['linux', 'mac'] as const) {
       const casa = tmp()
       const propria = join(tmp(), 'lixeira')
-      const alvo = join(tmp(), 'ollama')
+      // A pasta base num segundo HD: trocar o nome dela para a casa ou para a lixeira própria dá EXDEV.
+      const base = tmp()
+      disco.outro.add(base)
+      const alvo = join(base, 'ollama')
       mkdirSync(join(alvo, 'modelos'), { recursive: true })
       writeFileSync(join(alvo, 'modelos', 'm.bin'), 'pesado')
-      // Toda troca de nome da própria pasta cruza o disco (EXDEV), como num segundo HD.
-      outroDisco.add(alvo)
       const s = criarSistema({ os, env: {}, home: casa, lixeiraPropria: propria, achar: () => null })
       expect(await s.lixeira(alvo)).toBe(true)
       expect(existsSync(alvo)).toBe(false)
-      const [guardada] = readdirSync(propria)
-      expect(readFileSync(join(propria, guardada!, 'modelos', 'm.bin'), 'utf8')).toBe('pesado')
+      // Nada foi copiado para o outro disco.
+      expect(existsSync(propria) ? readdirSync(propria) : []).toEqual([])
+      const [guardada] = readdirSync(join(base, '.sa-lixeira'))
+      expect(guardada).toMatch(/-ollama$/)
+      expect(readFileSync(join(base, '.sa-lixeira', guardada!, 'modelos', 'm.bin'), 'utf8')).toBe('pesado')
     }
+  })
+
+  test('lixeira própria com a pasta em uso: a remoção falha e nada é mexido', async () => {
+    const propria = join(tmp(), 'lixeira')
+    const alvo = join(tmp(), 'open-webui')
+    mkdirSync(join(alvo, '.venv'), { recursive: true })
+    writeFileSync(join(alvo, '.venv', 'python.exe'), 'aberto')
+    disco.emUso.add(alvo)
+    const s = criarSistema({ os: 'win', env: {}, home: tmp(), lixeiraPropria: propria, run: async () => ({ status: 3, stdout: '' }) })
+    expect(await s.lixeira(alvo)).toBe(false)
+    expect(readFileSync(join(alvo, '.venv', 'python.exe'), 'utf8')).toBe('aberto')
+    expect(existsSync(propria) ? readdirSync(propria) : []).toEqual([])
+    disco.emUso.delete(alvo)
   })
 
   test('Lixeira do Windows: só manda quando ela guarda o item; senão vai para a pasta própria', async () => {
