@@ -1,9 +1,26 @@
 /** @vitest-environment jsdom */
 // Pasta base e remoção de itens (#132), na janela. Agente falso.
 import { describe, expect, test } from 'vitest'
+import type { Entry } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'
+import { translator } from '../../src/interface/src/i18n'
 import { createActions } from '../../src/interface/src/state/actions'
+import { removeNote } from '../../src/interface/src/state/derived'
 import { createStore, initialState } from '../../src/interface/src/state/store'
+
+describe('confirmar remoção de programa do sistema', () => {
+  const prog = { key: 'program:ollama', source: 'program', id: 'ollama', itemId: 'ollama', kind: 'app', name: 'Ollama', enabled: null, can: { toggle: false, update: false, remove: true, open: true } } as Entry
+  test('só o Windows promete abrir a lista; Mac e Linux dizem como, e npm diz o comando', () => {
+    for (const lang of ['pt', 'en'] as const) {
+      const { tl: t } = translator(lang)
+      expect(t(removeNote(prog, 'win'))).toMatch(lang === 'pt' ? /Eu abro/ : /open it/)
+      for (const os of ['mac', 'linux'] as const) expect(t(removeNote(prog, os))).not.toMatch(/Eu abro|open it/)
+      expect(t(removeNote(prog, 'mac'))).toMatch(lang === 'pt' ? /Lixo/ : /Trash/)
+      expect(t(removeNote({ ...prog, npm: 'yt-dlp' }, 'mac'))).toContain('npm uninstall -g')
+    }
+    expect(removeNote({ ...prog, source: 'skill' }, 'mac')).toBe('rm.skill')
+  })
+})
 
 describe('abrir pasta ou arquivo', () => {
   test('caminho que não existe (pasta base antes da primeira instalação, .zip apagado) avisa', async () => {

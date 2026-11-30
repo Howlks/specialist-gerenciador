@@ -155,7 +155,8 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     if (e.source === 'program') {
       const url = ctx.os === 'win' ? 'ms-settings:appsfeatures' : null
       const open: RunStep[] = url ? [{ k: 'open', url, label: T.uninstallApp(e.name), auto: true }] : []
-      return [header, ...open, { k: 'note', text: ctx.os === 'mac' ? T.uninstallMac(e.name) : T.uninstallApp(e.name) }, forget]
+      const nota = ctx.os === 'win' ? T.uninstallApp(e.name) : ctx.os === 'mac' ? T.uninstallMac(e.name) : T.uninstallLinux(e.name)
+      return [header, ...open, { k: 'note', text: nota }, forget]
     }
     if (e.source === 'manual') return [header, forget]
     return []

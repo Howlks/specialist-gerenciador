@@ -7,6 +7,7 @@ import { loadCatalog } from '../../src/agente/catalog'
 import { createClaude } from '../../src/agente/claude'
 import { createEnv } from '../../src/agente/env'
 import type { ExecLike } from '../../src/agente/exec'
+import { createOps } from '../../src/agente/ops'
 import { criarRpc } from '../../src/agente/rpc'
 import { createScanner } from '../../src/agente/scanner'
 import { criarSistema, scriptLixeiraWindows } from '../../src/agente/sistema'
@@ -91,6 +92,27 @@ describe('pasta base', () => {
     const by = Object.fromEntries((await scan(loadCatalog(ctx).cat)).entries.map((e) => [e.key, e]))
     expect(by['folder:open-webui']!.can.remove).toBe(true)
     expect(by['folder:Documentos']!.can.remove).toBe(false)
+  })
+
+  test('programa do sistema sem npm pode ser removido: o Windows abre a lista, o Mac e o Linux só dizem como', async () => {
+    const home = tmp()
+    const ctx = createEnv({ home, os: 'linux', env: {} })
+    const comOllama: ExecLike = { has: () => false, which: (c: string) => (c === 'ollama' ? '/usr/bin/ollama' : null), tool: async () => ({ code: null, out: '', err: '', missing: true }), shell: async () => ({ code: 0, out: '', err: '' }), killAll() {} }
+    const { scan } = createScanner(ctx, { claude: createClaude(ctx, comOllama), exec: comOllama })
+    const prog = (await scan(loadCatalog(ctx).cat)).entries.find((e) => e.key === 'program:ollama')!
+    expect(prog.npm).toBeUndefined()
+    expect(prog.can.remove).toBe(true)
+    const passos = (os: 'win' | 'mac' | 'linux', lang: 'pt' | 'en' = 'pt') =>
+      createOps({ ctx: { ...ctx, os }, claude: {} as never, exec: comOllama, trash: async () => true, registry: { unmark() {} } as never }).removeSteps(prog, { lang }) as { k: string; url?: string; text?: string }[]
+    expect(passos('win').map((s) => s.k)).toEqual(['header', 'open', 'note', 'fn'])
+    expect(passos('win')[1]!.url).toBe('ms-settings:appsfeatures')
+    for (const os of ['mac', 'linux'] as const) {
+      expect(passos(os).map((s) => s.k)).toEqual(['header', 'note', 'fn'])
+      // Nada foi aberto: a nota não diz que abriu.
+      expect(passos(os)[1]!.text).not.toMatch(/Abri|abro/)
+      expect(passos(os, 'en')[1]!.text).not.toMatch(/opened|open it/i)
+    }
+    expect(passos('linux')[1]!.text).toContain('gerenciador de programas')
   })
 
   test('arquivo de ajustes editado à mão: valor inválido volta ao padrão', () => {

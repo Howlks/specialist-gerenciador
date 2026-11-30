@@ -1,6 +1,6 @@
 // Contas feitas a partir do estado: status, contagens, uso e o que está ocupado.
 import type { CatalogItem } from '../../../shared/catalog'
-import type { Entry, ItemStatus, Job, ScanState, UsageTotals } from '../../../shared/types'
+import type { Entry, ItemStatus, Job, OS, ScanState, UsageTotals } from '../../../shared/types'
 import type { CatalogText } from '../lib/catalog'
 import type { Translate } from '../i18n'
 
@@ -97,6 +97,13 @@ export function sourceLine(e: Entry, t: Translate): string {
   if (e.source === 'program') return e.npm ? 'npm · ' + e.npm : e.path || t('src.program')
   if (e.source === 'manual') return t('src.manual')
   return ''
+}
+
+/** A chave do texto que diz o que remover faz. Programa do sistema: o caminho de cada sistema (só o Windows abre a lista). */
+export function removeNote(e: Entry, os: OS): string {
+  if (e.source !== 'program') return 'rm.' + e.source
+  if (e.npm) return 'rm.programNpm'
+  return os === 'win' ? 'rm.program' : os === 'mac' ? 'rm.programMac' : 'rm.programLinux'
 }
 
 export const versionText = (e: Entry) =>
