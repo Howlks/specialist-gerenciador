@@ -185,7 +185,8 @@ describe('remover --tudo não apaga o que a pessoa guardou (R3)', () => {
       expect(() => remover({ os: 'linux', c, tudo: true, run: semRun })).toThrow(/Não apaguei nada/)
       expect(existsSync(c.raiz)).toBe(true)
     }
-  })
+    // Quatro partidas do terminal: no Windows cada uma leva alguns segundos.
+  }, 60000)
 
   it('manifesto ou disabled/mcp.json ilegível também recusa', () => {
     const { home, c } = casa()
@@ -195,7 +196,7 @@ describe('remover --tudo não apaga o que a pessoa guardou (R3)', () => {
     expect(r.status).toBe(1)
     expect(r.stdout + r.stderr).toContain('manifesto.json')
     expect(existsSync(c.agente)).toBe(true)
-  })
+  }, 30000)
 
   it('sem --tudo, o remover não olha o que foi guardado; sem nenhum item, --tudo apaga a pasta inteira', () => {
     const { c } = casa()
