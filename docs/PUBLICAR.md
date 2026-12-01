@@ -79,7 +79,7 @@ When `HerbertJulio/specialist-agent` can be removed from the rules that accept t
 - at least one full release has gone by after step 2 (so going back to the previous version does not need the old address);
 - nobody will need to republish `/app.json` pointing to an old Release (3.2.0 or the transition one).
 
-Remove the old address from the five rules in the same release, and replace the tests that use `HerbertJulio` with tests that refuse it or use the new address: `apps/web/test/package-url-allowlist.test.ts`, `apps/gerenciador/tests/agente/agente.test.ts`, `apps/web/test/dados.test.ts`, `apps/web/test/logica.test.ts` and `apps/web/test/componentes.test.tsx` (find them with `git grep HerbertJulio -- '*.test.*'`). Installed agents keep accepting both until they update, which does no harm: the site only sends the new address.
+Remove the old address from the five rules in the same release, and replace the tests that use `HerbertJulio` with tests that refuse it or use the new address: `apps/web/test/package-url-allowlist.test.ts`, `apps/gerenciador/tests/agente/agente.test.ts`, `apps/gerenciador/tests/agente/gravacao-atomica.test.ts`, `apps/web/test/dados.test.ts`, `apps/web/test/logica.test.ts` and `apps/web/test/componentes.test.tsx` (find them with `git grep HerbertJulio -- '*.test.*'`). Installed agents keep accepting both until they update, which does no harm: the site only sends the new address.
 
 ## Publish the site by hand
 
