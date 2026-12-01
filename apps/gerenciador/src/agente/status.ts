@@ -8,14 +8,25 @@ import { repoFromUrl } from './files.ts'
 export const S = { OK: 'atualizado', UPDATE: 'atualizar', DEAD: 'descontinuado', STALE: 'parado', UNKNOWN: 'desconhecido' } as const
 const YEAR = 365 * 864e5
 
-/** Os números de uma versão e a pré-versão que vem depois deles ("v1.0.0-rc.1+abc" vira [1, 0, 0] e ["rc", "1"]). */
+const PRE_VERSAO = new Set(['a', 'alpha', 'b', 'beta', 'c', 'rc', 'pre', 'preview', 'dev', 'canary', 'nightly', 'snapshot'])
+const POS_VERSAO = new Set(['post', 'p', 'r', 'rev'])
+
+/**
+ * Os números de uma versão e o sufixo que vem depois deles ("v1.0.0-rc.1+abc" vira [1, 0, 0] e ["rc", "1"]).
+ * tipo: -1 pré-versão (marcada por "-" ou por alpha, beta, rc, dev…), 1 pós-versão (post, p, r, rev ou outro sufixo
+ * sem "-": "1.0.0.post1", "1.0.0_1"), 0 a final (sem sufixo).
+ */
 function partesVersao(v: string) {
   const s = String(v).trim().replace(/^\D+/, '').replace(/\+.*$/, '')
   const nums = /^[\d.]*/.exec(s)![0]
-  return { nums: nums.split('.').filter(Boolean).map(Number), pre: s.slice(nums.length).match(/\d+|[a-z]+/gi) || [] }
+  const resto = s.slice(nums.length)
+  const pre = resto.match(/\d+|[a-z]+/gi) || []
+  const marca = (pre[0] || '').toLowerCase()
+  const tipo = !pre.length ? 0 : POS_VERSAO.has(marca) ? 1 : resto.startsWith('-') || PRE_VERSAO.has(marca) ? -1 : 1
+  return { nums: nums.split('.').filter(Boolean).map(Number), pre, tipo }
 }
 
-/** Uma parte da pré-versão: número com número pelo valor, número antes de palavra, palavra com palavra pelo alfabeto. */
+/** Uma parte do sufixo (pré ou pós-versão): número com número pelo valor, número antes de palavra, palavra com palavra pelo alfabeto. */
 function cmpParte(x: string, y: string): number {
   const nx = /^\d+$/.test(x)
   const ny = /^\d+$/.test(y)
@@ -26,7 +37,7 @@ function cmpParte(x: string, y: string): number {
   return a === b ? 0 : a < b ? -1 : 1
 }
 
-/** "1.10.2" > "1.9.9". A pré-versão vem antes da final: "1.0.0-beta" < "1.0.0-rc.1" < "1.0.0". */
+/** "1.10.2" > "1.9.9". A pré-versão vem antes da final e a pós-versão depois: "1.0.0-rc.1" < "1.0.0" < "1.0.0.post1". */
 export function cmpVersion(a: string, b: string): number {
   const pa = partesVersao(a)
   const pb = partesVersao(b)
@@ -34,8 +45,9 @@ export function cmpVersion(a: string, b: string): number {
     const d = (pa.nums[i] || 0) - (pb.nums[i] || 0)
     if (d) return d > 0 ? 1 : -1
   }
-  // Mesmos números: quem não tem pré-versão é a final, e a final é a mais nova.
-  if (!pa.pre.length || !pb.pre.length) return Math.sign(pb.pre.length - pa.pre.length)
+  // Mesmos números: pré-versão, depois a final, depois a pós-versão. Do mesmo tipo, parte a parte.
+  if (pa.tipo !== pb.tipo) return Math.sign(pa.tipo - pb.tipo)
+  if (!pa.tipo) return 0
   for (let i = 0; i < Math.min(pa.pre.length, pb.pre.length); i++) {
     const d = cmpParte(pa.pre[i]!, pb.pre[i]!)
     if (d) return d

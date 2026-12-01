@@ -10,7 +10,7 @@ Confere se cada coisa instalada está em dia, tem atualização, foi descontinua
 
 R1. Situações: `atualizado`, `atualizar`, `descontinuado`, `parado`, `desconhecido`.
 R2. Plugins, menos os dos marketplaces `builtin` e `skills-dir`: atualiza cada marketplace desses plugins, um por vez (`claude plugin marketplace update <marketplace>`, 3 min cada), e compara a versão instalada com a do `marketplace.json` local. Sem versão dos dois lados, compara o commit (`source.sha`). Se a fonte do plugin no marketplace é um caminho e não traz versão, vale a do `plugin.json` dessa pasta. Se a atualização do marketplace do plugin falha, o plugin só sai `atualizar` (a cópia local já traz versão nova); senão fica `desconhecido` com o motivo `marketplace-failed`. Os plugins dos outros marketplaces seguem verificados. Sem o `claude`, todos ficam assim, com o motivo `no-claude`.
-R3. Versões são comparadas número a número ("1.10.2" é maior que "1.9.9"). O que vem antes do primeiro número e o `+build` não contam ("v2.0" empata com "2.0.0") e a parte que falta conta 0. O que vem depois dos números é pré-versão e fica antes da final ("1.0.0-beta" e "1.0.0-rc.1" são menores que "1.0.0"). Entre pré-versões, parte a parte: número pelo valor, palavra pelo alfabeto, número antes de palavra ("beta" < "rc.1" < "rc.2" < "rc.10").
+R3. Versões são comparadas número a número ("1.10.2" é maior que "1.9.9"). O que vem antes do primeiro número e o `+build` não contam ("v2.0" empata com "2.0.0") e a parte que falta conta 0. O que vem depois dos números é pré-versão quando começa com "-" ou com um marcador de pré-versão (`a`, `alpha`, `b`, `beta`, `c`, `rc`, `pre`, `preview`, `dev`, `canary`, `nightly`, `snapshot`) e fica antes da final ("1.0.0-beta", "1.0.0-rc.1" e "1.0.0rc1" são menores que "1.0.0"). Começando com `post`, `p`, `r` ou `rev` (mesmo depois de "-"), ou com outra coisa sem "-", é pós-versão e fica depois da final ("1.0.0.post1", "1.0.0_1" e "9.6p1" são maiores que "1.0.0" e "9.6"). Entre sufixos do mesmo tipo, parte a parte: número pelo valor, palavra pelo alfabeto, número antes de palavra ("beta" < "rc.1" < "rc.2" < "rc.10").
 R4. Skills e pastas com commit e remoto: remoto do GitHub (https ou SSH) vira `https://github.com/<dono>/<repo>`; outro remoto só entra se for https. Roda `git ls-remote <url> HEAD`, 4 em paralelo, 25 s cada. Commit diferente vira `atualizar`. Sem o `git` fica `desconhecido` com o motivo `no-git`; sem resposta (rede, timeout, erro), com `git-failed`.
 R5. Programas do npm: `npm outdated -g --json` (60 s). Com `latest` diferente de `current` vira `atualizar`; o resto vira `atualizado`. A saída só vale com código 0 ou 1 e um objeto JSON sem `error` (vazia, só com código 0). Senão, todo programa npm fica `desconhecido` com o motivo `no-npm` (sem o `npm`) ou `npm-failed` (morto, timeout, sem JSON).
 R6. Conector "sempre atual" (`@latest` ou URL) vira `atualizado`.
@@ -31,9 +31,9 @@ R20. Situação com motivo da verificação (`no-git`, `git-failed`, `no-npm`, `
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/status.ts:30` — comparação de versões
-- `apps/gerenciador/src/agente/status.ts:47` — situação de plugin e pelo catálogo (`:56`); `:94` — saída do `npm outdated`
-- `apps/gerenciador/src/agente/status.ts:120` — verificação completa; marketplaces um por vez em `:134`
+- `apps/gerenciador/src/agente/status.ts:41` — comparação de versões (pré e pós-versão em `:19`)
+- `apps/gerenciador/src/agente/status.ts:59` — situação de plugin e pelo catálogo (`:68`); `:106` — saída do `npm outdated`
+- `apps/gerenciador/src/agente/status.ts:132` — verificação completa; marketplaces um por vez em `:147`
 - `apps/gerenciador/src/agente/claude.ts:130` — versão mais nova no marketplace local; `:254` — atualizar um marketplace
 - `apps/gerenciador/src/agente/controller.ts:108` — `checkUpdates`; relógios em `:204`
 - `apps/gerenciador/src/agente/rpc.ts:120` — pedido `check` do botão
@@ -42,8 +42,8 @@ R20. Situação com motivo da verificação (`no-git`, `git-failed`, `no-npm`, `
 
 ## Testes
 
-- `apps/gerenciador/tests/agente/core.test.ts:118` — versões sem sufixo, commit, arquivado, parado, pior aviso e remoto SSH. Sem teste para `checkUpdates`, a gravação e a tela.
-- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — pré-versão (R3), marketplace que não se atualizou, inclusive um só entre dois (R2), `git` ausente ou sem resposta (R4), `npm` ausente ou morto (R5).
+- `apps/gerenciador/tests/agente/core.test.ts:181` — versões sem sufixo, commit, arquivado, parado, pior aviso e remoto SSH. Sem teste para `checkUpdates`, a gravação e a tela.
+- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — pré e pós-versão (R3), marketplace que não se atualizou, inclusive um só entre dois (R2), `git` ausente ou sem resposta (R4), `npm` ausente ou morto (R5).
 - `apps/gerenciador/tests/interface/status-motivo.test.ts` — texto de cada motivo nos dois idiomas (R20).
 
 ## Falhas conhecidas

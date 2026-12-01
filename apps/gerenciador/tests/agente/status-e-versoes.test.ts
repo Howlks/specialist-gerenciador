@@ -48,6 +48,27 @@ describe('comparação de versões', () => {
     expect(cmpVersion('1.0.0+build.5', '1.0.0')).toBe(0)
   })
 
+  test('pós-versão vem depois da final; só "-" ou um marcador de pré-versão fazem pré-versão', () => {
+    expect(cmpVersion('1.0.0.post1', '1.0.0')).toBe(1)
+    expect(cmpVersion('1.0.0', '1.0.0.post1')).toBe(-1)
+    expect(cmpVersion('1.0.0_1', '1.0.0')).toBe(1)
+    expect(cmpVersion('9.6p1', '9.6')).toBe(1)
+    expect(cmpVersion('1.0.0-post1', '1.0.0')).toBe(1)
+    expect(cmpVersion('1.0.0.post1', '1.0.0.post2')).toBe(-1)
+    expect(cmpVersion('1.0.0.post1', '1.0.0-rc.1')).toBe(1)
+    // Marcadores de pré-versão sem "-" (Python): continuam antes da final.
+    expect(cmpVersion('1.0.0rc1', '1.0.0')).toBe(-1)
+    expect(cmpVersion('1.0.0a1', '1.0.0b1')).toBe(-1)
+    expect(cmpVersion('1.0.0.dev1', '1.0.0')).toBe(-1)
+    expect(cmpVersion('1.0.0-1', '1.0.0')).toBe(-1)
+  })
+
+  test('plugin com pós-versão instalada não vê a final como atualização', async () => {
+    const claude = { refreshMarketplaces: async () => ({ ok: true, missing: false }), marketplaceLatest: () => ({ version: '1.0.0', source: {} }) }
+    const r = await createUpdater({ claude: claude as never, exec: execCom(() => semNada) }).check([{ ...plugin, version: '1.0.0.post1' }], cat)
+    expect(r[plugin.key]).toMatchObject({ status: S.OK })
+  })
+
   test('plugin com pré-versão instalada vê a final como atualização', async () => {
     const claude = { refreshMarketplaces: async () => ({ ok: true, missing: false }), marketplaceLatest: () => ({ version: '1.0.0', source: {} }) }
     const { check } = createUpdater({ claude: claude as never, exec: execCom(() => semNada) })

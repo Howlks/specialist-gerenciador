@@ -31,7 +31,7 @@ R17. O liberado de um repositório avança para o commit lido mais novo cuja pri
 - `scripts/seguranca-regras.mjs:114` — `montarSeg` (R13, R17); `scripts/catalogo-publico.mjs:13` — selo pelo liberado (R17)
 - `scripts/validar.mjs:10` — versão exata (R4); `scripts/dados.mjs:57-58` e `scripts/feed-app.mjs:16` — `catalogo.sha256` no `app.json` (R5); `data/catalogo.json` — migração das 22 linhas (R4)
 - `packages/core/src/plan.ts:116-130` — passos de `repo` e `skilldir` (R2) e plano sem passos (R13); `packages/core/src/catalog.ts:53` — formato de `seg.commit` (R16); `:147` — hash (R5); `packages/core/src/filtros.ts:16` — rótulo (R13); `packages/cli/src/context.ts:66` — `--atualizar` com hash (R5); `packages/cli/src/mcp/tools.ts:62` — rótulo no conector (R13)
-- `apps/gerenciador/src/agente/status.ts:158-162` e `apps/gerenciador/src/agente/ops.ts:103-106` — situação e atualização pelo `seg.commit` (R3); `apps/gerenciador/src/agente/catalog.ts:41` — hash (R5); `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `apps/gerenciador/src/interface/src/i18n/en/base.ts` — rótulo e textos (R13, R15)
+- `apps/gerenciador/src/agente/status.ts:170-174` e `apps/gerenciador/src/agente/ops.ts:103-106` — situação e atualização pelo `seg.commit` (R3); `apps/gerenciador/src/agente/catalog.ts:41` — hash (R5); `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `apps/gerenciador/src/interface/src/i18n/en/base.ts` — rótulo e textos (R13, R15)
 - `apps/web/src/features/seguranca/seguranca.ts:73` — commit curto e rótulo (R13, R15); `apps/web/src/lib/i18n/seg-ids.ts` — ids novos; `apps/web/src/app/(legal-pt)/seguranca/[id]/page.tsx` e `apps/web/src/app/(legal-en)/security/[id]/page.tsx` (novos) — relatório (R14)
 - Specs que mudam junto: `docs/specs/operacao/seguranca-do-catalogo.md` R13 e R15; `docs/specs/nucleo/catalogo-formato.md` R5; `docs/specs/nucleo/plano-de-instalacao.md` R10 e R11; `docs/specs/gerenciador/verificar-atualizacoes.md` R4; `docs/specs/gerenciador/instalar-atualizar-ligar-remover.md` R6; `docs/specs/site/seguranca-e-selos.md` R11 e R12; `docs/specs/site/rotas-e-exportacao.md` R2
 
@@ -44,7 +44,7 @@ R17. O liberado de um repositório avança para o commit lido mais novo cuja pri
 ## Falhas conhecidas
 
 - O commit vem do `git ls-remote` (`scripts/seguranca.mjs:87`, `:187`) e o conteúdo, de outro clone, feito depois (`:98`): se o HEAD anda entre os dois, o commit gravado não é o lido. Só 12 hex são guardados (`:199`).
-- A situação compara com o HEAD remoto (`apps/gerenciador/src/agente/status.ts:160`) e atualizar faz `git pull --ff-only` (`apps/gerenciador/src/agente/ops.ts:103`, `:106`), que falha em commit solto.
+- A situação compara com o HEAD remoto (`apps/gerenciador/src/agente/status.ts:172`) e atualizar faz `git pull --ff-only` (`apps/gerenciador/src/agente/ops.ts:103`, `:106`), que falha em commit solto.
 - O agente baixa o catálogo sem `downloadCatalog` (`apps/gerenciador/src/agente/catalog.ts:41`) e `validateCatalog` não olha `seg` (`packages/core/src/catalog.ts:79`).
 - `scripts/seguranca.mjs` chama `principal()` ao ser importado (`:214`): nenhum teste chama a varredura.
 - Dos 62 itens varridos, só 5 instalam por `repo` ou `skilldir`; os outros ficam `analisado`. Sete instalam de outro repositório que o varrido (`cache-tax`, `bmad`, `ida-mcp`, `superpowers`, `unity`, `unreal`, `expo`): o analisado não é o instalado.
