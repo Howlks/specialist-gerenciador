@@ -1,7 +1,7 @@
 // Google account with a fake Google and Drive: sign in, merge the setup, delete and sign out.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ESCOPOS } from '@specialist-agent/sync/google'
+import { SCOPES } from '@specialist-agent/sync/google'
 import { montarConfigPublica } from '@/lib/config'
 import { lerEstado, mudarEstado } from '@/lib/estado'
 import { BotaoConta } from '@/features/conta/BotaoConta'
@@ -49,7 +49,7 @@ beforeEach(() => {
   drive = driveFalso()
   vi.stubGlobal('fetch', drive.f)
   ;(window as unknown as { google: unknown }).google = {
-    accounts: { oauth2: { initTokenClient: (cfg: { callback: (r: object) => void }) => ({ requestAccessToken: () => cfg.callback({ access_token: 'tok', expires_in: 3600, scope: ESCOPOS.join(' ') }) }) } },
+    accounts: { oauth2: { initTokenClient: (cfg: { callback: (r: object) => void }) => ({ requestAccessToken: () => cfg.callback({ access_token: 'tok', expires_in: 3600, scope: SCOPES.join(' ') }) }) } },
   }
 })
 afterEach(() => {

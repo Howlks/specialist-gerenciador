@@ -1,133 +1,133 @@
 // The profile in the user's Google Drive, in the app's hidden folder (appDataFolder).
 // Only this app sees that folder; the user can delete everything at drive.google.com > Settings > Manage apps.
-import { mesclar, mesmoConteudo, normalizarPerfil, type Perfil } from './perfil.ts'
-import { ErroConta, URLS, pedir } from './google.ts'
+import { merge, sameContent, normalizeProfile, type Profile } from './profile.ts'
+import { AccountError, URLS, request } from './google.ts'
 
-export const ARQUIVO_PERFIL = 'specialist-agent.json'
+export const PROFILE_FILE = 'specialist-agent.json'
 
-export interface OpcoesDrive {
+export interface DriveOptions {
   /** Returns a valid access token. With `true`, asks for a new one (after a 401). */
-  token: (forcarNovo?: boolean) => Promise<string>
+  token: (forceNew?: boolean) => Promise<string>
   fetch?: typeof fetch
 }
 
-export interface ArquivoPerfil {
+export interface ProfileFile {
   id: string
-  perfil: Perfil
+  perfil: Profile
 }
 
 export interface Drive {
   /** Reads the profile. If there are duplicate copies (two devices creating at the same time), merges them all. */
-  ler(): Promise<ArquivoPerfil | null>
+  ler(): Promise<ProfileFile | null>
   /** Writes and returns the file id. Without an id, creates it. */
-  gravar(perfil: Perfil, id?: string | null): Promise<string>
+  gravar(profile: Profile, id?: string | null): Promise<string>
   /** Deletes the profile from Drive ("Apagar meus dados" button). */
   apagar(): Promise<void>
 }
 
-interface ItemLista {
+interface ListItem {
   id: string
   modifiedTime?: string
 }
 
-export function criarDrive(op: OpcoesDrive): Drive {
+export function createDrive(op: DriveOptions): Drive {
   const f = op.fetch || globalThis.fetch
 
-  async function chamar(url: string, init: RequestInit = {}, tentativa = 0): Promise<Response> {
-    const token = await op.token(tentativa > 0)
+  async function call(url: string, init: RequestInit = {}, attempt = 0): Promise<Response> {
+    const token = await op.token(attempt > 0)
     const headers = new Headers(init.headers)
     headers.set('Authorization', `Bearer ${token}`)
-    const r = await pedir(f, url, { ...init, headers })
-    if (r.status === 401 && tentativa === 0) return chamar(url, init, 1)
-    if (r.status === 401) throw new ErroConta('sem-login', 'o Google recusou o acesso', 401)
+    const r = await request(f, url, { ...init, headers })
+    if (r.status === 401 && attempt === 0) return call(url, init, 1)
+    if (r.status === 401) throw new AccountError('sem-login', 'o Google recusou o acesso', 401)
     if (r.status === 403) {
-      const motivo = await r.text().catch(() => '')
-      if (/insufficient|scope|permission/i.test(motivo)) throw new ErroConta('negado', 'sem permissão para a pasta do app no Drive', 403)
-      throw new ErroConta('google', 'o Drive limitou o acesso, tente de novo em instantes', 403)
+      const reason = await r.text().catch(() => '')
+      if (/insufficient|scope|permission/i.test(reason)) throw new AccountError('negado', 'sem permissão para a pasta do app no Drive', 403)
+      throw new AccountError('google', 'o Drive limitou o acesso, tente de novo em instantes', 403)
     }
-    if (!r.ok && r.status !== 404) throw new ErroConta('google', `o Drive respondeu ${r.status}`, r.status)
+    if (!r.ok && r.status !== 404) throw new AccountError('google', `o Drive respondeu ${r.status}`, r.status)
     return r
   }
 
-  async function listar(): Promise<ItemLista[]> {
+  async function list(): Promise<ListItem[]> {
     const q = new URLSearchParams({
       spaces: 'appDataFolder',
-      q: `name = '${ARQUIVO_PERFIL}' and trashed = false`,
+      q: `name = '${PROFILE_FILE}' and trashed = false`,
       fields: 'files(id,modifiedTime)',
       orderBy: 'modifiedTime desc',
       pageSize: '10',
     })
-    const r = await chamar(`${URLS.arquivos}?${q}`)
-    const d = (await r.json()) as { files?: ItemLista[] }
+    const r = await call(`${URLS.arquivos}?${q}`)
+    const d = (await r.json()) as { files?: ListItem[] }
     return (d.files || []).filter((x) => x && typeof x.id === 'string')
   }
 
-  async function baixar(id: string): Promise<Perfil | null> {
-    const r = await chamar(`${URLS.arquivos}/${encodeURIComponent(id)}?alt=media`)
+  async function download(id: string): Promise<Profile | null> {
+    const r = await call(`${URLS.arquivos}/${encodeURIComponent(id)}?alt=media`)
     if (r.status === 404) return null
-    const texto = await r.text()
+    const text = await r.text()
     try {
-      return normalizarPerfil(JSON.parse(texto))
+      return normalizeProfile(JSON.parse(text))
     } catch {
       return null
     }
   }
 
-  async function remover(id: string) {
-    await chamar(`${URLS.arquivos}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  async function remove(id: string) {
+    await call(`${URLS.arquivos}/${encodeURIComponent(id)}`, { method: 'DELETE' })
   }
 
-  async function gravar(perfil: Perfil, id?: string | null): Promise<string> {
-    const corpo = JSON.stringify(perfil)
+  async function gravar(profile: Profile, id?: string | null): Promise<string> {
+    const body = JSON.stringify(profile)
     if (id) {
-      const r = await chamar(`${URLS.envio}/${encodeURIComponent(id)}?uploadType=media&fields=id`, {
+      const r = await call(`${URLS.envio}/${encodeURIComponent(id)}?uploadType=media&fields=id`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-        body: corpo,
+        body: body,
       })
       if (r.status !== 404) return ((await r.json()) as { id: string }).id
     }
-    const limite = 'sa' + Math.random().toString(36).slice(2)
-    const meta = JSON.stringify({ name: ARQUIVO_PERFIL, parents: ['appDataFolder'], mimeType: 'application/json' })
-    const multi =
-      `--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n` +
-      `--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${corpo}\r\n--${limite}--`
-    const r = await chamar(`${URLS.envio}?uploadType=multipart&fields=id`, {
+    const boundary = 'sa' + Math.random().toString(36).slice(2)
+    const meta = JSON.stringify({ name: PROFILE_FILE, parents: ['appDataFolder'], mimeType: 'application/json' })
+    const multipart =
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n` +
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n--${boundary}--`
+    const r = await call(`${URLS.envio}?uploadType=multipart&fields=id`, {
       method: 'POST',
-      headers: { 'Content-Type': `multipart/related; boundary=${limite}` },
-      body: multi,
+      headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+      body: multipart,
     })
     return ((await r.json()) as { id: string }).id
   }
 
-  async function ler(): Promise<ArquivoPerfil | null> {
-    const lista = await listar()
-    let atual: ArquivoPerfil | null = null
-    const lidos: string[] = []
-    for (const item of lista.slice(0, 5)) {
-      const perfil = await baixar(item.id)
+  async function ler(): Promise<ProfileFile | null> {
+    const files = await list()
+    let current: ProfileFile | null = null
+    const readIds: string[] = []
+    for (const item of files.slice(0, 5)) {
+      const perfil = await download(item.id)
       if (!perfil) continue
-      lidos.push(item.id)
-      atual = atual ? { id: atual.id, perfil: mesclar(atual.perfil, perfil) } : { id: item.id, perfil }
+      readIds.push(item.id)
+      current = current ? { id: current.id, perfil: merge(current.perfil, perfil) } : { id: item.id, perfil }
     }
-    if (atual && lidos.length > 1) {
+    if (current && readIds.length > 1) {
       // Duplicate copies: writes the merge to the most recent one and deletes the others.
-      await gravar(atual.perfil, atual.id)
-      for (const id of lidos.slice(1)) await remover(id).catch(() => undefined)
+      await gravar(current.perfil, current.id)
+      for (const id of readIds.slice(1)) await remove(id).catch(() => undefined)
     }
-    return atual
+    return current
   }
 
   async function apagar() {
-    for (const item of await listar()) await remover(item.id)
+    for (const item of await list()) await remove(item.id)
   }
 
   return { ler, gravar, apagar }
 }
 
-export interface ResultadoSync {
+export interface SyncResult {
   /** The merged profile, which site and app start using. */
-  perfil: Perfil
+  perfil: Profile
   id: string
   /** Drive received changes from this device. */
   enviado: boolean
@@ -136,14 +136,14 @@ export interface ResultadoSync {
 }
 
 /** Reads Drive, merges with the local profile and writes if something changed. */
-export async function sincronizar(drive: Drive, local: Perfil): Promise<ResultadoSync> {
-  const remoto = await drive.ler()
-  if (!remoto) {
+export async function syncProfile(drive: Drive, local: Profile): Promise<SyncResult> {
+  const remote = await drive.ler()
+  if (!remote) {
     const id = await drive.gravar(local)
     return { perfil: local, id, enviado: true, recebido: false }
   }
-  const junto = mesclar(local, remoto.perfil)
-  const enviado = !mesmoConteudo(junto, remoto.perfil)
-  const id = enviado ? await drive.gravar(junto, remoto.id) : remoto.id
-  return { perfil: junto, id, enviado, recebido: !mesmoConteudo(junto, local) }
+  const merged = merge(local, remote.perfil)
+  const enviado = !sameContent(merged, remote.perfil)
+  const id = enviado ? await drive.gravar(merged, remote.id) : remote.id
+  return { perfil: merged, id, enviado, recebido: !sameContent(merged, local) }
 }

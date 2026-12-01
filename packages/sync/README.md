@@ -17,10 +17,10 @@ No password, conversation history or user file. The merge is item by item and th
 
 | Import | Where it runs | What it does |
 |---|---|---|
-| `@specialist-agent/sync/perfil` | anywhere | types, `perfilVazio`, `normalizarPerfil`, `mesclar`, `escolher`, `comSetup`, `escolhidos`, `salvarDispositivo`, `salvarEnvioWeb`, `instaladosPorItem` |
-| `@specialist-agent/sync/drive` | anywhere (fetch) | `criarDrive({ token })` with `ler`, `gravar`, `apagar`; `sincronizar(drive, local)` |
-| `@specialist-agent/sync/web` | browser | `criarLoginWeb({ clientId })`: Google Identity Services, 1-hour token |
-| `@specialist-agent/sync/node` | the manager's local agent (Node) | `criarLoginDesktop({ clientId, clientSecret, abrirNavegador, cofre })`: system browser, returns to `http://127.0.0.1:<porta>` with PKCE, refresh token in the vault |
-| `@specialist-agent/sync/google` | anywhere | scopes, addresses, `ErroConta` and its codes |
+| `@specialist-agent/sync/profile` | anywhere | types, `emptyProfile`, `normalizeProfile`, `merge`, `choose`, `withSetup`, `chosenIds`, `saveDevice`, `saveWebUpload`, `installedByItem` |
+| `@specialist-agent/sync/drive` | anywhere (fetch) | `createDrive({ token })` with `ler`, `gravar`, `apagar`; `syncProfile(drive, local)` |
+| `@specialist-agent/sync/web` | browser | `createWebLogin({ clientId })`: Google Identity Services, 1-hour token |
+| `@specialist-agent/sync/node` | the manager's local agent (Node) | `createDesktopLogin({ clientId, clientSecret, abrirNavegador, cofre })`: system browser, returns to `http://127.0.0.1:<porta>` with PKCE, refresh token in the vault |
+| `@specialist-agent/sync/google` | anywhere | scopes, addresses, `AccountError` (its `name` stays `ErroConta`) and its codes |
 
 Requested scopes: `openid email profile https://www.googleapis.com/auth/drive.appdata`. `drive.appdata` only sees the app's own folder and does not require Google verification. To turn on sign-in, see `docs/ACCOUNT.md`.

@@ -3,10 +3,10 @@
 // with the app file in the user's own Drive on sign-in, after changes (2 s later) and on
 // returning to the tab, while the 1-hour access is valid. Once expired, shows "Sincronizar" and waits for the click.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { criarDrive, sincronizar as sincronizarDrive } from '@specialist-agent/sync/drive'
-import { ehErroConta, type Usuario } from '@specialist-agent/sync/google'
-import type { Dispositivo, Perfil } from '@specialist-agent/sync/perfil'
-import { criarLoginWeb, type LoginWeb } from '@specialist-agent/sync/web'
+import { createDrive, syncProfile as sincronizarDrive } from '@specialist-agent/sync/drive'
+import { isAccountError, type User } from '@specialist-agent/sync/google'
+import type { Device, Profile } from '@specialist-agent/sync/profile'
+import { createWebLogin, type WebLogin } from '@specialist-agent/sync/web'
 import { useConfig } from '@/lib/config-contexto'
 import { lerEstado, mudarEstado, useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -17,12 +17,12 @@ import { computadores, computadoresPorItem, guardarPerfil, mesmaLista, perfilGua
 
 export interface ValorConta {
   ligada: boolean
-  usuario: Usuario | null
+  usuario: User | null
   /** Token valid now (syncs on its own). */
   ativa: boolean
   sincronizando: boolean
   ultimaSinc: number
-  dispositivos: Dispositivo[]
+  dispositivos: Device[]
   computadoresCom: (id: string) => string[]
   entrar: () => void
   sincronizar: () => Promise<void>
@@ -42,18 +42,18 @@ export function ContaProvider({ children }: { children: ReactNode }) {
   const clientId = conta.googleClientIdWeb
   // only in the browser and after hydration: the generated HTML never has the account button
   const montado = useMontado()
-  const login = useMemo<LoginWeb | null>(() => (clientId && montado ? criarLoginWeb({ clientId }) : null), [clientId, montado])
+  const login = useMemo<WebLogin | null>(() => (clientId && montado ? createWebLogin({ clientId }) : null), [clientId, montado])
   if (!login) return <Contexto.Provider value={DESLIGADA}>{children}</Contexto.Provider>
   return <ContaLigada login={login}>{children}</ContaLigada>
 }
 
-function ContaLigada({ login, children }: { login: LoginWeb; children: ReactNode }) {
+function ContaLigada({ login, children }: { login: WebLogin; children: ReactNode }) {
   const T = useT()
   const avisar = useToast()
   const { setup } = useEstado()
-  const [usuario, setUsuario] = useState<Usuario | null>(null)
+  const [usuario, setUsuario] = useState<User | null>(null)
   const [ativa, setAtiva] = useState(false)
-  const [perfil, setPerfil] = useState<Perfil | null>(null)
+  const [perfil, setPerfil] = useState<Profile | null>(null)
   const [sincronizando, setSincronizando] = useState(false)
   const [ultimaSinc, setUltimaSinc] = useState(0)
   const ocupado = useRef(false)
@@ -61,7 +61,7 @@ function ContaLigada({ login, children }: { login: LoginWeb; children: ReactNode
 
   const erro = useCallback(
     (e: unknown) => {
-      const codigo = ehErroConta(e) ? (e.codigo === 'tempo' ? 'rede' : e.codigo) : 'google'
+      const codigo = isAccountError(e) ? (e.codigo === 'tempo' ? 'rede' : e.codigo) : 'google'
       if (codigo === 'sem-login') setAtiva(false)
       if (codigo !== 'config') avisar(T.t(`conta.erro.${codigo}` as Chave), 6000)
     },
@@ -73,7 +73,7 @@ function ContaLigada({ login, children }: { login: LoginWeb; children: ReactNode
     ocupado.current = true
     setSincronizando(true)
     try {
-      const drive = criarDrive({ token: () => login.token() })
+      const drive = createDrive({ token: () => login.token() })
       const r = await sincronizarDrive(drive, perfilLocal(perfilGuardado(), lerEstado().setup))
       guardarPerfil(r.perfil)
       setPerfil(r.perfil)
@@ -147,7 +147,7 @@ function ContaLigada({ login, children }: { login: LoginWeb; children: ReactNode
 
   const apagar = useCallback(async () => {
     try {
-      await criarDrive({ token: () => login.token() }).apagar()
+      await createDrive({ token: () => login.token() }).apagar()
       guardarPerfil(null)
       setPerfil(null)
       pronta.current = false

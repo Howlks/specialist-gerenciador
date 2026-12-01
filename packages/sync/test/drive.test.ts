@@ -1,45 +1,45 @@
 import { describe, expect, it } from 'vitest'
-import { ARQUIVO_PERFIL, criarDrive, sincronizar } from '../src/drive.ts'
-import { escolher, escolhidos, perfilVazio } from '../src/perfil.ts'
+import { PROFILE_FILE, createDrive, syncProfile } from '../src/drive.ts'
+import { choose, chosenIds, emptyProfile } from '../src/profile.ts'
 
 // Fake in-memory Drive that understands the requests the module makes.
-function driveFalso() {
+function fakeDrive() {
   const arquivos = new Map<string, { nome: string; corpo: string; mod: number }>()
   let seq = 0
-  let tokensRecusados = 0
+  let rejectedTokens = 0
   const pedidos: string[] = []
   const f = (async (url: string, init: RequestInit = {}) => {
     const u = new URL(url)
-    const metodo = init.method || 'GET'
-    pedidos.push(`${metodo} ${u.pathname}`)
+    const method = init.method || 'GET'
+    pedidos.push(`${method} ${u.pathname}`)
     const auth = new Headers(init.headers).get('Authorization')
     if (auth === 'Bearer velho') {
-      tokensRecusados++
+      rejectedTokens++
       return new Response('{}', { status: 401 })
     }
     const id = u.pathname.split('/').pop()!
-    if (u.pathname === '/drive/v3/files' && metodo === 'GET') {
-      const files = [...arquivos.entries()].filter(([, a]) => a.nome === ARQUIVO_PERFIL).sort((a, b) => b[1].mod - a[1].mod).map(([id]) => ({ id }))
+    if (u.pathname === '/drive/v3/files' && method === 'GET') {
+      const files = [...arquivos.entries()].filter(([, a]) => a.nome === PROFILE_FILE).sort((a, b) => b[1].mod - a[1].mod).map(([id]) => ({ id }))
       return Response.json({ files })
     }
-    if (u.pathname.startsWith('/drive/v3/files/') && metodo === 'GET') {
+    if (u.pathname.startsWith('/drive/v3/files/') && method === 'GET') {
       const a = arquivos.get(id)
       return a ? new Response(a.corpo) : new Response('', { status: 404 })
     }
-    if (u.pathname.startsWith('/drive/v3/files/') && metodo === 'DELETE') {
+    if (u.pathname.startsWith('/drive/v3/files/') && method === 'DELETE') {
       arquivos.delete(id)
       return new Response(null, { status: 204 })
     }
-    if (u.pathname === '/upload/drive/v3/files' && metodo === 'POST') {
-      const corpo = String(init.body)
-      const partes = corpo.split(/\r\n\r\n/)
-      const meta = JSON.parse(partes[1]!.split('\r\n')[0]!)
-      const conteudo = partes[2]!.split('\r\n--')[0]!
-      const novo = 'f' + ++seq
-      arquivos.set(novo, { nome: meta.name, corpo: conteudo, mod: seq })
-      return Response.json({ id: novo })
+    if (u.pathname === '/upload/drive/v3/files' && method === 'POST') {
+      const body = String(init.body)
+      const parts = body.split(/\r\n\r\n/)
+      const meta = JSON.parse(parts[1]!.split('\r\n')[0]!)
+      const content = parts[2]!.split('\r\n--')[0]!
+      const next = 'f' + ++seq
+      arquivos.set(next, { nome: meta.name, corpo: content, mod: seq })
+      return Response.json({ id: next })
     }
-    if (u.pathname.startsWith('/upload/drive/v3/files/') && metodo === 'PATCH') {
+    if (u.pathname.startsWith('/upload/drive/v3/files/') && method === 'PATCH') {
       const a = arquivos.get(id)
       if (!a) return new Response('', { status: 404 })
       a.corpo = String(init.body)
@@ -48,45 +48,45 @@ function driveFalso() {
     }
     return new Response('?', { status: 500 })
   }) as typeof fetch
-  return { f, arquivos, pedidos, recusados: () => tokensRecusados }
+  return { f, arquivos, pedidos, recusados: () => rejectedTokens }
 }
 
 describe('drive', () => {
-  it('cria, lê, junta com o local e só grava quando muda', async () => {
-    const falso = driveFalso()
-    const drive = criarDrive({ token: async () => 'bom', fetch: falso.f })
+  it('creates, reads, merges with the local profile and writes only when it changes', async () => {
+    const fake = fakeDrive()
+    const drive = createDrive({ token: async () => 'bom', fetch: fake.f })
     expect(await drive.ler()).toBeNull()
-    const site = escolher(perfilVazio(), ['ollama'], true)
-    const r1 = await sincronizar(drive, site)
+    const site = choose(emptyProfile(), ['ollama'], true)
+    const r1 = await syncProfile(drive, site)
     expect(r1.enviado).toBe(true)
-    const app = escolher(perfilVazio(), ['comfyui'], true)
-    const r2 = await sincronizar(drive, app)
+    const app = choose(emptyProfile(), ['comfyui'], true)
+    const r2 = await syncProfile(drive, app)
     expect(r2.recebido).toBe(true)
-    expect(escolhidos(r2.perfil).sort()).toEqual(['comfyui', 'ollama'])
-    const antes = falso.pedidos.length
-    const r3 = await sincronizar(drive, r2.perfil)
+    expect(chosenIds(r2.perfil).sort()).toEqual(['comfyui', 'ollama'])
+    const before = fake.pedidos.length
+    const r3 = await syncProfile(drive, r2.perfil)
     expect(r3.enviado).toBe(false)
-    expect(falso.pedidos.slice(antes).some((p) => p.startsWith('PATCH'))).toBe(false)
-    expect(falso.arquivos.size).toBe(1)
+    expect(fake.pedidos.slice(before).some((p) => p.startsWith('PATCH'))).toBe(false)
+    expect(fake.arquivos.size).toBe(1)
   })
 
-  it('pede token novo depois de um 401', async () => {
-    const falso = driveFalso()
+  it('asks for a new token after a 401', async () => {
+    const fake = fakeDrive()
     let n = 0
-    const drive = criarDrive({ token: async (novo) => (novo ? 'bom' : n++ === 0 ? 'velho' : 'bom'), fetch: falso.f })
+    const drive = createDrive({ token: async (next) => (next ? 'bom' : n++ === 0 ? 'velho' : 'bom'), fetch: fake.f })
     expect(await drive.ler()).toBeNull()
-    expect(falso.recusados()).toBe(1)
+    expect(fake.recusados()).toBe(1)
   })
 
-  it('junta cópias repetidas e apaga as sobras', async () => {
-    const falso = driveFalso()
-    const drive = criarDrive({ token: async () => 'bom', fetch: falso.f })
-    await drive.gravar(escolher(perfilVazio(), ['a1'], true))
-    await drive.gravar(escolher(perfilVazio(), ['b2'], true))
-    const lido = await drive.ler()
-    expect(escolhidos(lido!.perfil).sort()).toEqual(['a1', 'b2'])
-    expect(falso.arquivos.size).toBe(1)
+  it('merges duplicate copies and deletes the extras', async () => {
+    const fake = fakeDrive()
+    const drive = createDrive({ token: async () => 'bom', fetch: fake.f })
+    await drive.gravar(choose(emptyProfile(), ['a1'], true))
+    await drive.gravar(choose(emptyProfile(), ['b2'], true))
+    const read = await drive.ler()
+    expect(chosenIds(read!.perfil).sort()).toEqual(['a1', 'b2'])
+    expect(fake.arquivos.size).toBe(1)
     await drive.apagar()
-    expect(falso.arquivos.size).toBe(0)
+    expect(fake.arquivos.size).toBe(0)
   })
 })

@@ -33,7 +33,7 @@ R16. Popup closed: error `cancelado`. Popup blocked: error `negado`. Any other p
 R17. The return only counts with the request's `state`: a request to `127.0.0.1` without the right `state` is ignored and the sign-in keeps waiting. The return page, in pt or en, shows success or error. A path other than `/` gets 404.
 R18. The request to Google carries `access_type=offline` and `prompt=consent`. The sign-in waits up to 5 minutes (changeable through `tempoLimiteMs`); past that, error `tempo`.
 R19. On the return, `access_denied` becomes `negado` and any other error becomes `google`. An exchange without `access_token` or without `refresh_token` becomes `google`. `invalid_grant` in the exchange becomes `sem-login`.
-R20. `criarLoginDesktop` throws `config` without a client ID or without a secret. The agent hides the account if either one is missing.
+R20. `createDesktopLogin` throws `config` without a client ID or without a secret. The agent hides the account if either one is missing.
 
 **Site: session and script**
 R21. The session only counts if `expiraEm - 60_000 > agora()`. Otherwise, `sessao()` returns null and `token()` fails with `sem-login`, but `ultimoUsuario()` still returns the last saved account.
@@ -46,8 +46,8 @@ R24. A network failure on a request becomes `rede`. The account lookup with a 40
 ## Files
 
 - `packages/sync/src/google.ts:5` — scopes, addresses, errors, account lookup and revocation
-- `packages/sync/src/node.ts:77` — `criarLoginDesktop`
-- `packages/sync/src/web.ts:109` — `criarLoginWeb`; the script load is in `carregarGIS` (line 70)
+- `packages/sync/src/node.ts:77` — `createDesktopLogin`
+- `packages/sync/src/web.ts:109` — `createWebLogin`; the script load is in `loadGIS` (line 70)
 - `apps/gerenciador/src/agente/account/account.ts:31` — account hidden without a client ID or secret
 - `packages/cli/scripts/empacotar.mjs:48` — client ID and secret at build time
 - `docs/ACCOUNT.md` — how to configure

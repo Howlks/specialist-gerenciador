@@ -56,6 +56,6 @@ R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" 
 - `accountDismiss` accepts any `itemId` of up to 200 characters, even outside the chosen items. `apps/gerenciador/src/agente/rpc.ts:289`
 - If the vault does not leave the disk, "Sair" (Sign out) swallows the error: the user is out in the state, but the next start comes back signed in. `apps/gerenciador/src/agente/account/account.ts:139`
 - "Sair" (Sign out) revokes the token at Google, and the revocation drops the app's access on every computer (R9 of `docs/specs/core/google-login.md`). Whoever is signed in with the same account on another computer is signed out at the next renewal, with "Sua sessão com o Google acabou" (Your Google session ended). It is still to be decided whether the regular "Sair" (Sign out) only forgets the token (`esquecer`) and revocation stays only for "Apagar meus dados do Drive" (Delete my data from Drive). `apps/gerenciador/src/agente/account/account.ts:139`
-- The language is never synced: `comIdioma` from `packages/sync` is not called by the manager.
+- The language is never synced: `withLanguage` from `packages/sync` is not called by the manager.
 - The library and the context controller's profiles do not go into the synced profile.
 - `accountSync` writes to Drive without the window key (only what the agent already syncs on its own).

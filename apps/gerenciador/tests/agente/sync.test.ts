@@ -3,7 +3,7 @@ import { mkdtempSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { perfilVazio, salvarDispositivo } from '@specialist-agent/sync/perfil'
+import { emptyProfile, saveDevice } from '@specialist-agent/sync/profile'
 import type { Entry } from '../../src/shared/types'
 import { createCofre } from '../../src/agente/account/cofre'
 import { chosenHere, deviceSnapshot, installedMap } from '../../src/agente/account/snapshot'
@@ -22,9 +22,9 @@ describe('perfil do computador', () => {
 
   test('sem mudança, o "visto em" não anda e o Drive não é gravado à toa', () => {
     const t0 = new Date('2026-11-02T10:00:00Z')
-    const first = deviceSnapshot(perfilVazio(t0), dev, t0)
+    const first = deviceSnapshot(emptyProfile(t0), dev, t0)
     expect(first.pc).toEqual({ marca: 'nvidia', gpu: 'RTX 4060', vram: 8, ram: 32 })
-    const p = salvarDispositivo(perfilVazio(t0), first, t0)
+    const p = saveDevice(emptyProfile(t0), first, t0)
     expect(deviceSnapshot(p, dev, new Date('2026-11-02T11:00:00Z')).vistoEm).toBe(first.vistoEm)
     expect(deviceSnapshot(p, dev, new Date('2026-11-03T11:00:00Z')).vistoEm).not.toBe(first.vistoEm)
     expect(deviceSnapshot(p, { ...dev, entries: dev.entries.slice(0, 1) }, new Date('2026-11-02T11:00:00Z')).vistoEm).not.toBe(first.vistoEm)

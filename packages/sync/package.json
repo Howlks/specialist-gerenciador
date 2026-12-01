@@ -7,7 +7,7 @@
   "author": "Herbert Vicente Cotta Julio <hello@howlks.com> (https://howlks.com)",
   "description": "Login com Google e o perfil do Specialist Agent guardado na pasta oculta do app no Google Drive do próprio usuário.",
   "exports": {
-    "./perfil": "./src/perfil.ts",
+    "./profile": "./src/profile.ts",
     "./drive": "./src/drive.ts",
     "./web": "./src/web.ts",
     "./node": "./src/node.ts",
