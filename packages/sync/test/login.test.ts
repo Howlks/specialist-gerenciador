@@ -136,15 +136,15 @@ describe('sign-in on the site', () => {
   it('signs in, stores the session, notifies and signs out', async () => {
     const g = fakeGoogle()
     const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })
-    let agora = 1_000_000
-    const login = createWebLogin({ clientId: 'id', armazenamento: memory(), carregar: async () => gis.g, fetch: g.f, agora: () => agora })
+    let now = 1_000_000
+    const login = createWebLogin({ clientId: 'id', armazenamento: memory(), carregar: async () => gis.g, fetch: g.f, agora: () => now })
     const seen: unknown[] = []
     login.aoMudar((s) => seen.push(s?.usuario.nome ?? null))
     await login.preparar()
     const s = await login.entrar()
     expect(s.usuario.nome).toBe('Ana')
     expect(await login.token()).toBe('web-1')
-    agora += 3600_000
+    now += 3600_000
     expect(login.sessao()).toBeNull()
     expect(login.ultimoUsuario()?.email).toBe('ana@exemplo.com')
     await expect(login.token()).rejects.toMatchObject({ codigo: 'sem-login' })

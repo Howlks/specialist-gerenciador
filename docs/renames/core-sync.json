@@ -2028,7 +2028,7 @@
     {
       "file": "packages/core/src/catalog.ts",
       "name": "todos",
-      "newName": "allPacks",
+      "newName": "plannedIds",
       "all": true
     },
     {
@@ -2042,6 +2042,30 @@
       "name": "campo",
       "newName": "field",
       "all": true
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "tipos",
+      "newName": "kinds",
+      "line": 81
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "ambientes",
+      "newName": "environments",
+      "line": 82
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "itens",
+      "newName": "items",
+      "line": 83
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "seg",
+      "newName": "analysis",
+      "line": 205
     },
     {
       "file": "packages/core/src/prereqs.ts",
@@ -3500,6 +3524,12 @@
       "all": true
     },
     {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "ia",
+      "newName": "ai",
+      "line": 501
+    },
+    {
       "file": "packages/core/test/link.test.ts",
       "name": "codigo",
       "newName": "code",
@@ -3750,6 +3780,12 @@
       "name": "vistos",
       "newName": "seen",
       "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "agora",
+      "newName": "now",
+      "line": 139
     },
     {
       "file": "packages/sync/test/perfil.test.ts",
@@ -4870,6 +4906,24 @@
       "reason": "feeds the property \"valor\" (packages/sync/src/perfil.ts:295)"
     },
     {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "em",
+      "line": 156,
+      "reason": "feeds the property \"em\" (packages/sync/src/perfil.ts:160)"
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "em",
+      "line": 172,
+      "reason": "feeds the property \"em\" (packages/sync/src/perfil.ts:176)"
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "em",
+      "line": 182,
+      "reason": "feeds the property \"em\" (packages/sync/src/perfil.ts:183)"
+    },
+    {
       "file": "packages/sync/src/drive.ts",
       "name": "perfil",
       "line": 108,
@@ -5552,6 +5606,48 @@
       "name": "agora",
       "line": 371,
       "reason": "feeds the property \"agora\" (packages/core/test/gravacao-atomica.test.ts:379)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "apagarOrigem",
+      "line": 256,
+      "reason": "feeds the property \"apagarOrigem\" (packages/core/test/gravacao-atomica.test.ts:260)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "ia",
+      "line": 485,
+      "reason": "feeds the property \"ia\" (packages/core/test/gravacao-atomica.test.ts:485, packages/core/test/gravacao-atomica.test.ts:487)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "alavanca",
+      "line": 485,
+      "reason": "feeds the property \"alavanca\" (packages/core/test/gravacao-atomica.test.ts:485, packages/core/test/gravacao-atomica.test.ts:487)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "alavanca",
+      "line": 501,
+      "reason": "feeds the property \"alavanca\" (packages/core/test/gravacao-atomica.test.ts:503)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "alavanca",
+      "line": 521,
+      "reason": "feeds the property \"alavanca\" (packages/core/test/gravacao-atomica.test.ts:522)"
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "checarFuturo",
+      "line": 65,
+      "reason": "feeds the property \"checarFuturo\" (packages/core/src/catalog.ts:65)"
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "siteEsperado",
+      "line": 167,
+      "reason": "feeds the property \"siteEsperado\" (packages/core/src/catalog.ts:167)"
     }
   ]
 }

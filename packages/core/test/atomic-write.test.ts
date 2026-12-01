@@ -498,11 +498,11 @@ describe('another tool\'s file that changed between the read and the write', () 
       const CMD = { command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp'] }
       t.bib.criar({ ia: 'cursor', alavanca: cursor, valor: NPX })
       t.bib.criar({ ia: 'codex', alavanca: codex, valor: NPX })
-      for (const [ia, alavanca, fresh] of [['cursor', cursor, withKeyOrNew], ['codex', codex, withLine]] as const) {
+      for (const [ai, alavanca, fresh] of [['cursor', cursor, withKeyOrNew], ['codex', codex, withLine]] as const) {
         const written = intruderOnRead(alavanca.arquivo, 1, fresh)
-        expect(() => t.bib.atualizarConector(ia, { alavanca, valor: CMD }), ia).toThrow(ErroMudouNoMeio)
-        expect(read(alavanca.arquivo), ia).toBe(written())
-        expect(read(alavanca.arquivo), ia).not.toContain('"cmd"')
+        expect(() => t.bib.atualizarConector(ai, { alavanca, valor: CMD }), ai).toThrow(ErroMudouNoMeio)
+        expect(read(alavanca.arquivo), ai).toBe(written())
+        expect(read(alavanca.arquivo), ai).not.toContain('"cmd"')
       }
       expect(t.bib.ler().criados.map((c) => c.valor)).toEqual([NPX, NPX])
     })

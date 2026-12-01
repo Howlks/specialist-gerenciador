@@ -78,12 +78,12 @@ export function validateCatalog(cat: unknown, { checarFuturo = false }: { checar
   if (!Array.isArray(cat.itens) || !cat.itens.length) e.push('falta a lista "itens"')
   if (!Array.isArray(cat.pacotes)) e.push('falta a lista "pacotes"')
   if (e.length) return e
-  const tipos = cat.tipos as Obj
-  const ambientes = cat.ambientes as Obj
-  const itens = cat.itens as unknown[]
+  const kinds = cat.tipos as Obj
+  const environments = cat.ambientes as Obj
+  const items = cat.itens as unknown[]
 
   const ids = new Set<string>()
-  itens.forEach((m, n) => {
+  items.forEach((m, n) => {
     const where = `item ${n + 1}${isObj(m) && typeof m.id === 'string' ? ` (${m.id})` : ''}`
     if (!isObj(m)) return void e.push(`${where}: não é um objeto`)
     if (typeof m.id !== 'string' || !ID_RE.test(m.id)) e.push(`${where}: id inválido`)
@@ -91,14 +91,14 @@ export function validateCatalog(cat: unknown, { checarFuturo = false }: { checar
     else ids.add(m.id)
     if (typeof m.name !== 'string' || !m.name.trim()) e.push(`${where}: falta o nome`)
     if (typeof m.repo !== 'string' || !REPO_RE.test(m.repo)) e.push(`${where}: repositório inválido`)
-    if (typeof m.kind !== 'string' || !(m.kind in tipos)) e.push(`${where}: tipo desconhecido`)
-    if (!isStrArr(m.env) || !m.env.length || m.env.some((x) => !(x in ambientes))) e.push(`${where}: "env" inválido`)
+    if (typeof m.kind !== 'string' || !(m.kind in kinds)) e.push(`${where}: tipo desconhecido`)
+    if (!isStrArr(m.env) || !m.env.length || m.env.some((x) => !(x in environments))) e.push(`${where}: "env" inválido`)
     for (const k of ['deps', 'need', 'cats']) if (m[k] !== undefined && !isStrArr(m[k])) e.push(`${where}: "${k}" precisa ser uma lista`)
     for (const k of ['os', 'req', 'gh']) if (m[k] !== undefined && !isObj(m[k])) e.push(`${where}: "${k}" inválido`)
     const err = checkInstall(m.i)
     if (err) e.push(`${where}: ${err}`)
   })
-  for (const m of itens) {
+  for (const m of items) {
     if (!isObj(m)) continue
     for (const d of isStrArr(m.deps) ? m.deps : []) if (!ids.has(d)) e.push(`${String(m.id)}: depende de "${d}", que não está no catálogo`)
     if (isObj(m.req) && m.req.from && !ids.has(String(m.req.from))) e.push(`${String(m.id)}: "req.from" aponta para um item que não existe`)
@@ -202,8 +202,8 @@ export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'limiteEstrelas'>) => (
 
 /** Level of the security analysis: the one reviewed by curation counts more than the automatic one. Without analysis, null. */
 export function securityLevel(m: object | null | undefined): string | null {
-  const seg = (m as { seg?: { nivel?: string; revisado?: { nivel?: string } } } | null | undefined)?.seg
-  return seg ? seg.revisado?.nivel || seg.nivel || null : null
+  const analysis = (m as { seg?: { nivel?: string; revisado?: { nivel?: string } } } | null | undefined)?.seg
+  return analysis ? analysis.revisado?.nivel || analysis.nivel || null : null
 }
 export const kindLabel = (m: CatalogItem, cat: Pick<Catalog, 'tipos'>) => cat.tipos[m.kind] || m.kind
 export const byStars = (a: CatalogItem, b: CatalogItem) => (b.gh.estrelas || 0) - (a.gh.estrelas || 0) || a.name.localeCompare(b.name, 'pt-BR')
@@ -298,9 +298,9 @@ export function advancedPacksFor(ids: readonly string[], packs: readonly Pack[])
  * computation behind the window's read-the-warnings check and the one the agent redoes before accepting the `install`.
  */
 export function advancedPacksForPlan(planned: readonly string[], active: readonly string[], packs: readonly Pack[]): Pack[] {
-  const allPacks = new Set(planned)
+  const plannedIds = new Set(planned)
   const enabled = new Set(active.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
-  return packs.filter((p) => enabled.has(p.id) || (isAdvanced(p) && p.mods.length > 0 && p.mods.every((id) => allPacks.has(id))))
+  return packs.filter((p) => enabled.has(p.id) || (isAdvanced(p) && p.mods.length > 0 && p.mods.every((id) => plannedIds.has(id))))
 }
 
 /** The plan needs the advanced use warning: some active item is advanced or some advanced pack applies to it. */
