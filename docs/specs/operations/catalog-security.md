@@ -1,68 +1,68 @@
-# Segurança do catálogo
+# Catalog security
 
-> Estado: parcial · Área: operação
+> Status: partial · Area: operations
 
-## O que faz
+## What it does
 
-Dá um selo a cada item (`ok`, `atencao`, `risco`) a partir de 8 checagens no build, de uma leitura diária do código e das instruções, e da conferência dos pacotes que o item roda por `npx` ou `uvx`. Item em `risco` só instala com o aviso de uso avançado aceito e sai dos packs comuns. O selo diz "analisado", nunca "seguro": leitura por padrões não pega ataque bem escrito.
+Gives each item a seal (`ok`, `atencao`, `risco`) from 8 checks in the build, a daily read of the code and the instructions, and a check of the packages the item runs through `npx` or `uvx`. An item in `risco` only installs with the advanced use warning accepted, and it leaves the common packs. The seal says "analyzed", never "safe": a pattern-based read does not catch a well-written attack.
 
-## Regras
+## Rules
 
-R1. O selo é o pior achado: algum `risco` dá `risco`; algum `atencao` dá `atencao`; senão `ok`. Achado `info` não muda o selo.
-R2. A revisão manual em `data/seguranca-revisao.json` (`{ itemId: { nivel, nota, notaEn } }`) vale por cima do robô, no selo e na trava da R14.
-R3. As 8 checagens (`true`, `false` ou `null` = não conferido): `origem` (R16); `licenca` (lista de licenças abertas; sem licença dá `false`, ou `null` se oficial); `manutencao` (`false` se arquivado ou sem push há mais de 365 dias; `null` sem data); `popular` (estrelas ≥ `config.curadoria.limiteEstrelas`, hoje 500); `comunidade` (3 contribuidores); `oficial` (`true` ou `null`, nunca `false`); `comandos` (`false` com `curl|wget … | sh` ou `irm|iwr … | iex` de site alheio, `sudo` ou apagar `~`, `$HOME`, `/`, `C:\`, `%USERPROFILE%`); `conteudo` (`false` se a varredura guardou achado acima de `info`, inclusive de pacote; `null` sem varredura ou com erro).
-R4. A varredura lê os tipos `plugin`, `mod`, `skill` e `mcp`: clone raso do HEAD (até 180 s), arquivos até 300 KB, no máximo 1.500 arquivos e 12 achados por repositório, os mais graves primeiro. Achado `info` entra uma vez por tipo no repositório; `atencao` e `risco`, uma vez por arquivo.
-R5. Repositório com o mesmo commit, a mesma `VERSAO_REGRAS` e sem erro é pulado. Mudar uma regra sobe `VERSAO_REGRAS` e refaz tudo. `--forcar` varre tudo; `--so a,b` só esses ids.
-R6. Se o clone falha e havia resultado sem erro, o resultado anterior fica (`scripts/seguranca.mjs:195`). Sem resultado anterior, grava `{ verificadoEm, erro: "clone" }`.
-R7. Instruções (`SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `.md` em `agents/`, `commands/`, `skills/`, `.claude/`):
+R1. The seal is the worst finding: any `risco` gives `risco`; any `atencao` gives `atencao`; otherwise `ok`. An `info` finding does not change the seal.
+R2. The manual review in `data/seguranca-revisao.json` (`{ itemId: { nivel, nota, notaEn } }`) overrides the robot, in the seal and in the R14 gate.
+R3. The 8 checks (`true`, `false` or `null` = not checked): `origem` (R16); `licenca` (list of open licenses; no license gives `false`, or `null` if official); `manutencao` (`false` if archived or no push for more than 365 days; `null` without a date); `popular` (stars ≥ `config.curadoria.limiteEstrelas`, 500 today); `comunidade` (3 contributors); `oficial` (`true` or `null`, never `false`); `comandos` (`false` with `curl|wget … | sh` or `irm|iwr … | iex` from someone else's site, `sudo`, or deleting `~`, `$HOME`, `/`, `C:\`, `%USERPROFILE%`); `conteudo` (`false` if the scan stored a finding above `info`, package findings included; `null` without a scan or with an error).
+R4. The scan reads the kinds `plugin`, `mod`, `skill` and `mcp`: shallow clone of HEAD (up to 180 s), files up to 300 KB, at most 1,500 files and 12 findings per repository, the most serious first. An `info` finding is stored once per kind in the repository; `atencao` and `risco`, once per file.
+R5. A repository with the same commit, the same `VERSAO_REGRAS` and no error is skipped. Changing a rule bumps `VERSAO_REGRAS` and redoes everything. `--forcar` scans everything; `--so a,b` only those ids.
+R6. If the clone fails and there was a result without an error, the previous result stays (`scripts/seguranca.mjs:195`). Without a previous result, it writes `{ verificadoEm, erro: "clone" }`.
+R7. Instructions (`SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `.md` in `agents/`, `commands/`, `skills/`, `.claude/`):
 
-- `injecao` (atenção): frases fixas que mandam ignorar as instruções. Frase entre aspas não conta.
-- `texto-oculto`: inversão de direção ou tags Unicode (risco); três ou mais caracteres de largura zero seguidos (atenção). Bandeira de região não conta.
-- `instrucao-escondida` (atenção): comentário HTML com ordem para o modelo (esconder algo do usuário, baixar, decodificar).
-- `credenciais` (atenção): manda ler chave ou senha. Frase que proíbe não conta.
-- `comando-ao-carregar`: `` !`cmd` `` roda ao carregar a skill (info); com rede, chave ou `rm` (atenção).
+- `injecao` (caution): fixed phrases that tell the model to ignore the instructions. A phrase in quotes does not count.
+- `texto-oculto`: direction override or Unicode tags (risk); three or more zero-width characters in a row (caution). A regional flag does not count.
+- `instrucao-escondida` (caution): HTML comment with an order for the model (hide something from the user, download, decode).
+- `credenciais` (caution): tells the model to read a key or password. A phrase that forbids it does not count.
+- `comando-ao-carregar`: `` !`cmd` `` runs when the skill loads (info); with network, a key or `rm` (caution).
 
-R8. Instruções e configuração (`hooks/hooks.json`, `.claude-plugin/plugin.json`, `.mcp.json`): `baixa-e-executa`, só com endereço de verdade na linha e sem frase que proíbe. Instalador conhecido ou endereço de casa (R16) é `info`; de outro site, atenção. Plugin com `hooks/hooks.json` ou `plugin.json` com `"hooks"` ganha `hooks` (info).
-R9. Código (`.sh .bash .zsh .ps1 .psm1 .bat .cmd .py .js .mjs .cjs .ts`, fora de `node_modules`, `dist`, `build`, `vendor`, `test(s)`, `__tests__`, `example(s)`, `fixtures`, `doc(s)` e `.github`) e configuração: `credenciais` (atenção, só na linha que lê o arquivo: `cat`, `readFile`, `open(`, `cp`…), `envia-dados` (risco), `apaga-arquivos` (risco), `ofuscado` (risco), `telemetria` (info). Linha de comentário não conta. `.tsx` e `.jsx` não são lidos.
-R10. Pacotes: os de `npx`, `bunx`, `pnpm dlx` e `uvx` nos comandos de instalação de todo item do catálogo e nos `mcpServers` de `.mcp.json`, `hooks/hooks.json` e `.claude-plugin/plugin.json` varridos. Caminho local fica de fora; endereço git fica de fora no `uvx --from`.
-R11. A cada rodada, mesmo sem commit novo, até 20 pacotes por repositório são conferidos no registro (npm, PyPI) e no OSV, na versão fixada ou na última:
+R8. Instructions and configuration (`hooks/hooks.json`, `.claude-plugin/plugin.json`, `.mcp.json`): `baixa-e-executa`, only with a real address on the line and without a phrase that forbids it. A known installer or a home address (R16) is `info`; from another site, caution. A plugin with `hooks/hooks.json` or a `plugin.json` with `"hooks"` gets `hooks` (info).
+R9. Code (`.sh .bash .zsh .ps1 .psm1 .bat .cmd .py .js .mjs .cjs .ts`, outside `node_modules`, `dist`, `build`, `vendor`, `test(s)`, `__tests__`, `example(s)`, `fixtures`, `doc(s)` and `.github`) and configuration: `credenciais` (caution, only on the line that reads the file: `cat`, `readFile`, `open(`, `cp`…), `envia-dados` (risk), `apaga-arquivos` (risk), `ofuscado` (risk), `telemetria` (info). A comment line does not count. `.tsx` and `.jsx` are not read.
+R10. Packages: the ones from `npx`, `bunx`, `pnpm dlx` and `uvx` in the install commands of every catalog item and in the `mcpServers` of the scanned `.mcp.json`, `hooks/hooks.json` and `.claude-plugin/plugin.json`. A local path is left out; a git address is left out in `uvx --from`.
+R11. On every run, even without a new commit, up to 20 packages per repository are checked in the registry (npm, PyPI) and in OSV, at the pinned version or the latest:
 
-- `pacote-inexistente` (risco): o nome não existe no registro.
-- `pacote-malicioso` (risco): aviso `MAL-` no OSV.
-- `pacote-vulneravel` (atenção): outra falha conhecida; guarda até 5 ids.
-- `pacote-recente`: pacote criado há menos de 30 dias (atenção); versão de menos de 7 dias (info).
+- `pacote-inexistente` (risk): the name does not exist in the registry.
+- `pacote-malicioso` (risk): a `MAL-` advisory in OSV.
+- `pacote-vulneravel` (caution): another known vulnerability; stores up to 5 ids.
+- `pacote-recente`: package created less than 30 days ago (caution); version less than 7 days old (info).
 
-R12. Registro ou OSV sem resposta em 15 s não marca nada nesta rodada. `SA_NO_NET=1` pula os pacotes.
-R13. Resultado em `data/seguranca.json`, por repositório: `verificadoEm`, `commit` (12 hex), `regras`, `achados` e `pacotes`, ou `erro`. O catálogo público sai sem `trecho` e sem `linha`; sem varredura, `verificadoEm` é a data das estatísticas. Item de outro tipo (programa, biblioteca) leva ao selo só os achados de pacote.
-R14. No build, item com selo efetivo `risco` ganha `avancado: 1` e o aviso padrão de risco; item que já era avançado fica com o aviso dele. O item sai dos packs que não são de uso avançado quando sobra outro item no pack. Site, gerenciador e terminal pedem o aceite para item avançado.
-R15. `--falhar-em-risco` não grava: monta o selo e sai com erro se houver item em risco. Roda no pull request que mexe em `data/catalogo.json`, `data/seguranca-revisao.json`, `scripts/seguranca*.mjs` ou `scripts/catalogo-publico.mjs`, depois de `tests/test-seguranca.mjs`.
-R16. Achados do build: `script-internet` (info de casa; atenção de outro site), `sudo` (atenção), `apaga-arquivos` (risco), `sem-licenca` (atenção; info se oficial), `nao-comercial` (info), `arquivado` (risco), `parado` (atenção) e `novo` (atenção: não oficial abaixo do limite de estrelas). É de casa o domínio com o nome do dono ou do projeto, `<dono>.github.io` e `github.com` ou `raw.githubusercontent.com` do dono ou de `anthropics`; `origem` também aceita `marketplace add` do dono ou de `anthropics` e `@claude-plugins-official`.
-R17. A rodada agendada (todo dia, 07:37 UTC) só roda com a variável `SA_AUTOMACAO=ligada`; a manual (`workflow_dispatch`) roda sempre. As duas varrem, rodam `scripts/build.mjs` e fazem commit e push de `data/seguranca.json` e `catalog/`.
+R12. A registry or OSV with no answer in 15 s marks nothing on this run. `SA_NO_NET=1` skips the packages.
+R13. Result in `data/seguranca.json`, per repository: `verificadoEm`, `commit` (12 hex), `regras`, `achados` and `pacotes`, or `erro`. The public catalog goes out without `trecho` and without `linha`; without a scan, `verificadoEm` is the stats date. An item of another kind (program, library) brings only the package findings to the seal.
+R14. In the build, an item with effective seal `risco` gets `avancado: 1` and the default risk warning; an item that was already advanced keeps its own warning. The item leaves the packs that are not advanced use when another item is left in the pack. The site, the manager and the terminal ask for acceptance for an advanced item.
+R15. `--falhar-em-risco` does not write: it builds the seal and exits with an error if any item is at risk. It runs on the pull request that touches `data/catalogo.json`, `data/seguranca-revisao.json`, `scripts/seguranca*.mjs` or `scripts/catalogo-publico.mjs`, after `tests/test-seguranca.mjs`.
+R16. Build findings: `script-internet` (info from home; caution from another site), `sudo` (caution), `apaga-arquivos` (risk), `sem-licenca` (caution; info if official), `nao-comercial` (info), `arquivado` (risk), `parado` (caution) and `novo` (caution: not official and below the star threshold). Home is a domain with the owner's or project's name, `<dono>.github.io`, and `github.com` or `raw.githubusercontent.com` of the owner or of `anthropics`; `origem` also accepts `marketplace add` from the owner or from `anthropics`, and `@claude-plugins-official`.
+R17. The scheduled run (every day, 07:37 UTC) only runs with the variable `SA_AUTOMACAO=ligada`; the manual one (`workflow_dispatch`) always runs. Both scan, run `scripts/build.mjs`, and commit and push `data/seguranca.json` and `catalog/`.
 
-## Arquivos
+## Files
 
 - `scripts/seguranca-regras.mjs` — `checarInstalacao`, `montarSeg`, `varrerArquivo`, `pacotesDe`, `pacotesDoArquivo`, `achadosDePacote`, `achadosDeHooks`
 - `scripts/seguranca.mjs` — `varrerRepo`, `consultarPacote`, `conferirPacotes`, `conferir`
 - `scripts/catalogo-publico.mjs` — `seloDe`, `travarRisco`, `nivelEfetivo`, `semRisco`
-- `.github/workflows/seguranca.yml` — rodada agendada ou manual (grava) e pull request (recusa risco)
-- `apps/web/src/lib/i18n/textos/seguranca.ts`, `apps/gerenciador/src/interface/src/i18n/*/base.ts` (chave `sega.<id>`) — texto de cada achado
+- `.github/workflows/seguranca.yml` — scheduled or manual run (writes) and pull request (refuses risk)
+- `apps/web/src/lib/i18n/textos/seguranca.ts`, `apps/gerenciador/src/interface/src/i18n/*/base.ts` (key `sega.<id>`) — text of each finding
 
-## Testes
+## Tests
 
-- `tests/test-seguranca.mjs` — regras de instalação, instruções, baixar e rodar, pacotes, trava de risco (pack com mais de um item), selo
-- `apps/web/test/textos.test.ts` — os 22 ids de `apps/web/src/lib/i18n/seg-ids.ts` têm texto no site
+- `tests/test-seguranca.mjs` — install rules, instructions, download and run, packages, risk gate (pack with more than one item), seal
+- `apps/web/test/textos.test.ts` — the 22 ids in `apps/web/src/lib/i18n/seg-ids.ts` have text on the site
 
-## Falhas conhecidas
+## Known failures
 
-- Erro de rede apaga alerta de pacote: `conferirPacotes` troca os achados de pacote pelos da rodada (`scripts/seguranca.mjs:150-151`), e sem resposta não volta nenhum (`:63`, `:71`, `:81`). Com `SA_NO_NET=1`, o repositório varrido de novo também perde os achados de pacote (`:199`).
-- Repositório com erro de clone e sem resultado anterior perde os achados de pacote (`scripts/seguranca.mjs:149`), e o selo não usa `dePacotes` quando há `conteudo` com erro (`scripts/catalogo-publico.mjs:17`).
-- O `npx` não tira endereço git: `npx -y github:dono/repo` vira `npm:github` e `npx git+https://…` vira `npm:git` (`scripts/seguranca-regras.mjs:257`).
-- Pack com todos os itens em risco fica inteiro, com os itens em risco (`scripts/catalogo-publico.mjs:61`).
-- suspeita: item já avançado e em risco não mostra o aviso padrão de risco (`scripts/catalogo-publico.mjs:30`).
-- O teste de textos compara com uma cópia feita à mão dos ids (`apps/web/src/lib/i18n/seg-ids.ts`), não com `NIVEL_ACHADO`; nenhum teste confere as chaves `sega.<id>` do gerenciador.
-- O `commit` varrido não é o instalado: a instalação pega o HEAD do dia. Veja `planned/security-phase-2.md`.
-- O agente não confere a marca "li os avisos": quem chama `install` com a chave da janela instala item avançado (`apps/gerenciador/src/agente/rpc.ts:113`).
-- Falta spec dos limites de operação: 3 varreduras em paralelo e 30 s no `ls-remote` e em cada `cat-file` (`scripts/seguranca.mjs:87`, `:113`, `:205`).
-- Não verificado: injeção de prompt em linguagem natural, o que o script de um hook faz além dos padrões, typosquatting, segredos, mudança de dono, assinatura e proveniência dos pacotes, OpenSSF Scorecard.
-- Não lidos: código de `app`, `lib` e `cli`; arquivos acima de 300 KB; binários; `.rb`, `.go`, `.rs`, `.php`; `postinstall`.
-- Só a primeira ocorrência de cada padrão por arquivo é registrada.
+- A network error erases a package alert: `conferirPacotes` replaces the package findings with the ones from the run (`scripts/seguranca.mjs:150-151`), and with no answer none come back (`:63`, `:71`, `:81`). With `SA_NO_NET=1`, a repository scanned again also loses its package findings (`:199`).
+- A repository with a clone error and no previous result loses its package findings (`scripts/seguranca.mjs:149`), and the seal does not use `dePacotes` when `conteudo` has an error (`scripts/catalogo-publico.mjs:17`).
+- `npx` does not strip a git address: `npx -y github:dono/repo` becomes `npm:github` and `npx git+https://…` becomes `npm:git` (`scripts/seguranca-regras.mjs:257`).
+- A pack with all items at risk stays whole, with the items at risk (`scripts/catalogo-publico.mjs:61`).
+- suspected: an item that is already advanced and at risk does not show the default risk warning (`scripts/catalogo-publico.mjs:30`).
+- The text test compares against a hand-made copy of the ids (`apps/web/src/lib/i18n/seg-ids.ts`), not against `NIVEL_ACHADO`; no test checks the manager's `sega.<id>` keys.
+- The scanned `commit` is not the installed one: the install takes the HEAD of the day. See `planned/security-phase-2.md`.
+- The agent does not check the "li os avisos" mark (read-the-warnings check): whoever calls `install` with the window key installs an advanced item (`apps/gerenciador/src/agente/rpc.ts:113`).
+- No spec for the operating limits: 3 scans in parallel and 30 s for `ls-remote` and for each `cat-file` (`scripts/seguranca.mjs:87`, `:113`, `:205`).
+- Not checked: prompt injection in natural language, what a hook's script does beyond the patterns, typosquatting, secrets, owner change, package signing and provenance, OpenSSF Scorecard.
+- Not read: code of `app`, `lib` and `cli`; files above 300 KB; binaries; `.rb`, `.go`, `.rs`, `.php`; `postinstall`.
+- Only the first occurrence of each pattern per file is recorded.

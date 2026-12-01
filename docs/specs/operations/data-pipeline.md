@@ -1,52 +1,52 @@
-# Pipeline de dados
+# Data pipeline
 
-> Estado: pronto · Área: operação
+> Status: ready · Area: operations
 
-## O que faz
+## What it does
 
-`node scripts/dados.mjs` confere o catálogo, os cursos e o config em `data/` e gera em `catalog/` os arquivos públicos que o site publica e que o terminal e o gerenciador usam. Roda antes de `build`, `dev`, `typecheck` e `app:previa`.
+`node scripts/dados.mjs` checks the catalog, the courses and the config in `data/` and generates in `catalog/` the public files that the site publishes and that the terminal and the manager use. It runs before `build`, `dev`, `typecheck` and `app:previa`.
 
-## Regras
+## Rules
 
-R1. Entrada, editada à mão ou por robô: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`.
-R2. Saída, sempre gerada: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`. Não edite à mão.
-R3. Qualquer problema de validação para tudo com saída 1, a mensagem `Dados parados` e a lista de problemas. Nada é gravado pela metade.
-R4. `catalog.json`: cada item ganha `os`, `deps` e `need` completos, `gh` (das estatísticas) e `seg` (selo de segurança).
-R5. `atualizadoEm` do catálogo público é o das estatísticas. `site` vem de `config.marca.url`.
-R6. Os achados de segurança saem sem `trecho` e sem `linha`: código de terceiros não vai para o site.
-R7. `app.json` é o feed do agente: `app.versao`, `app.agente` (`url`, `sha256`), afiliados, apoio (`githubSponsors`, `temPix`) e `cursos` (verdadeiro só com `config.cursos.mostrar === true`).
+R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`.
+R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`. Do not edit by hand.
+R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway.
+R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats) and `seg` (security seal).
+R5. `atualizadoEm` of the public catalog is the one from the stats. `site` comes from `config.marca.url`.
+R6. Security findings go out without `trecho` and without `linha`: third-party code does not go to the site.
+R7. `app.json` is the agent feed: `app.versao`, `app.agente` (`url`, `sha256`), affiliates, support (`githubSponsors`, `temPix`) and `cursos` (true only with `config.cursos.mostrar === true`).
 R8. The feed only accepts a package at `https://github.com/Howlks/specialist-gerenciador/releases/download/<tag>/<file>.tgz` or `https://github.com/HerbertJulio/specialist-agent/releases/download/<tag>/<file>.tgz` (old name, owner transition), with a 64-hex sha256. `Howlks/specialist-agent` is another repository and is refused. Otherwise `url` and `sha256` are empty. Same rule as `operations/supply-chain.md` R4.
-R9. O feed leva só dados públicos, campo a campo: nunca o responsável, o e-mail, o CNPJ nem a chave Pix.
-R10. `npm.json` guarda a versão publicada no npm, só se for a 3 ou mais nova. Sem internet ou com erro: vazio.
-R11. `config.cursos.supabaseAnonKey` com chave secreta (`sb_secret_` ou papel `service_role`) para o build.
-R12. `scripts/build.mjs` é um atalho para `dados.mjs`.
-R13. `npm run build` roda `dados.mjs`, o build do site e `scripts/manutencao.mjs`, nessa ordem.
-R14. Entradas opcionais, com padrão vazio quando faltam: `data/cursos.json` (`{ versao: 1, cursos: [] }`), `data/seguranca.json` (`{ conteudo: {} }`) e `data/seguranca-revisao.json` (`{}`).
-R15. Selo: `seg.verificadoEm` cai para `estatisticas.atualizadoEm` quando falta. Item que não é varrido (tipo fora de `plugin`, `mod`, `skill`, `mcp`) recebe só os achados de pacote (`npx`, `uvx`). `limiteEstrelas` vem de `config.curadoria.limiteEstrelas`, com padrão 500.
-R16. Trava de risco: item com selo efetivo `risco` (a revisão da curadoria vale por cima do robô) e sem `avancado` ganha `avancado: 1` e o aviso `risco` em PT e EN, e sai dos packs comuns. Detalhe em `operations/catalog-security.md` (R14).
-R17. `validarCursos` entra na mesma checagem: lista `cursos` obrigatória; `id` em letras minúsculas, números e hífen, sem repetir; `status` `em-breve` ou `aberto`; título no curso, no módulo e na aula; pelo menos um módulo e uma aula por módulo; `checkout`, quando vem, com `https://`; vídeo de aula de prévia só como id ou link do YouTube.
-R18. `catalog/cursos.json` leva só `id`, `status`, `titulo`, `subtitulo`, `nivel`, `duracao`, `preco`, `checkout`, `certificado`, `gratis`, `en` e `modulos`. O vídeo só vai na aula com `previa`, reduzido ao id do YouTube. `checkout` sem `https://` sai vazio.
-R19. `checarConfigCursos` confere também: `supabaseUrl` só como `https://<host>[:porta]` ou `http://localhost`/`127.0.0.1`; URL e chave vêm juntas; `listaEspera` com `https://`; `bucket` só com letras minúsculas, números, ponto, hífen e sublinhado; `login`, quando vem, lista não vazia só com `google` e `email`.
-R20. `npm test` passa por `dados.mjs` via `npm run build`.
-R21. Só `catalog/catalog.json` é versionado; os outros três estão no `.gitignore`. O teste exige `catalog/catalog.json` igual à saída gerada.
-R22. O build e o dev do site param com saída 1 se faltar algum dos quatro arquivos em `catalog/` (`apps/web/scripts/preparar.mjs`, via `predev` e `prebuild`).
+R9. The feed carries only public data, field by field: never the person in charge, the email, the CNPJ or the Pix key.
+R10. `npm.json` stores the version published on npm, only if it is 3 or newer. Without internet or on error: empty.
+R11. `config.cursos.supabaseAnonKey` with a secret key (`sb_secret_` or the `service_role` role) stops the build.
+R12. `scripts/build.mjs` is a shortcut for `dados.mjs`.
+R13. `npm run build` runs `dados.mjs`, the site build and `scripts/manutencao.mjs`, in that order.
+R14. Optional inputs, with an empty default when missing: `data/cursos.json` (`{ versao: 1, cursos: [] }`), `data/seguranca.json` (`{ conteudo: {} }`) and `data/seguranca-revisao.json` (`{}`).
+R15. Seal: `seg.verificadoEm` falls back to `estatisticas.atualizadoEm` when missing. An item that is not scanned (kind outside `plugin`, `mod`, `skill`, `mcp`) gets only the package findings (`npx`, `uvx`). `limiteEstrelas` comes from `config.curadoria.limiteEstrelas`, with default 500.
+R16. Risk gate: an item with effective seal `risco` (the curation review overrides the robot) and without `avancado` gets `avancado: 1` and the `risco` warning in PT and EN, and leaves the common packs. Details in `operations/catalog-security.md` (R14).
+R17. `validarCursos` is part of the same check: `cursos` list required; `id` in lowercase letters, digits and hyphen, no repeats; `status` `em-breve` or `aberto`; title on the course, the module and the lesson; at least one module and one lesson per module; `checkout`, when present, with `https://`; the video of a preview lesson only as a YouTube id or link.
+R18. `catalog/cursos.json` carries only `id`, `status`, `titulo`, `subtitulo`, `nivel`, `duracao`, `preco`, `checkout`, `certificado`, `gratis`, `en` and `modulos`. The video only goes in the lesson with `previa`, reduced to the YouTube id. `checkout` without `https://` goes out empty.
+R19. `checarConfigCursos` also checks: `supabaseUrl` only as `https://<host>[:porta]` or `http://localhost`/`127.0.0.1`; URL and key come together; `listaEspera` with `https://`; `bucket` only with lowercase letters, digits, dot, hyphen and underscore; `login`, when present, a non-empty list with only `google` and `email`.
+R20. `npm test` goes through `dados.mjs` via `npm run build`.
+R21. Only `catalog/catalog.json` is versioned; the other three are in `.gitignore`. The test requires `catalog/catalog.json` to equal the generated output.
+R22. The site build and dev stop with exit code 1 if any of the four files in `catalog/` is missing (`apps/web/scripts/preparar.mjs`, via `predev` and `prebuild`).
 
-## Arquivos
+## Files
 
 - `scripts/dados.mjs:37` — `gerarDados`; `:47` — `principal`; `:25` — `versaoNoNpm`
 - `scripts/catalogo-publico.mjs:34` — `montarCatalogoPublico`; `:13` — `seloDe`; `:29` — `travarRisco`
 - `scripts/feed-app.mjs:11` — `pacoteAgente`; `:18` — `montarFeedApp`
 - `scripts/cursos.mjs:29` — `validarCursos`; `:57` — `montarCursosPublicos`; `:99` — `checarConfigCursos`
-- `apps/web/scripts/preparar.mjs:14` — confere os arquivos de `catalog/`
+- `apps/web/scripts/preparar.mjs:14` — checks the files in `catalog/`
 - `package.json` — scripts `dados`, `build`, `dev`, `typecheck`, `app:previa`, `test`
 - `.gitignore:11-13` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`
 
-## Testes
+## Tests
 
-- `apps/web/test/dados.test.ts` — catálogo igual ao versionado, gate, feed, cursos públicos, chave secreta, versão do npm
-- `tests/test-seguranca.mjs` — catálogo público com selo e sem trecho de código; trava de risco e revisão
+- `apps/web/test/dados.test.ts` — catalog equal to the versioned one, gate, feed, public courses, secret key, npm version
+- `tests/test-seguranca.mjs` — public catalog with the seal and without code snippets; risk gate and review
 
-## Falhas conhecidas
+## Known failures
 
-- `data/config.json:54` aponta o pacote para `HerbertJulio/specialist-agent`. É intencional (transição de dono) e depende do redirecionamento do GitHub.
-- JSON inválido em `data/cursos.json` é lido fora do `try` (`scripts/dados.mjs:48`): o script cai com o erro bruto do Node, sem `Dados parados` e sem a lista de problemas. Não grava nada, mas a mensagem não diz qual arquivo conferir.
+- `data/config.json:54` points the package to `HerbertJulio/specialist-agent`. This is intentional (owner transition) and depends on the GitHub redirect.
+- Invalid JSON in `data/cursos.json` is read outside the `try` (`scripts/dados.mjs:48`): the script crashes with the raw Node error, without `Dados parados` and without the list of problems. It writes nothing, but the message does not say which file to check.

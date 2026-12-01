@@ -1,70 +1,70 @@
-# Travas, variáveis e segredos
+# Gates, variables and secrets
 
-> Estado: parcial · Área: operação
+> Status: partial · Area: operations
 
-## O que faz
+## What it does
 
-Reúne as chaves que ligam ou desligam a automação e os nomes dos segredos que os workflows usam. Nenhum valor de segredo aparece aqui nem no repositório.
+Gathers the switches that turn automation on or off and the names of the secrets the workflows use. No secret value appears here or in the repository.
 
-## Regras
+## Rules
 
-**Variáveis do repositório** (Settings > Secrets and variables > Actions > Variables)
-R1. `SA_AUTOMACAO=ligada` libera a execução automática de: "Lançar versão" (push em `main` e `v3`), "Publicar o site" (push em `main` e `v3`, fim de outro workflow), "Atualizar catálogo" (agenda), "Vitrine da comunidade" (agenda e issues), "Descobrir projetos" (agenda) e o job `varrer` de "Segurança do catálogo" (só a agenda), que grava e dá `git push`.
-R2. Sem `SA_AUTOMACAO`, esses workflows só rodam por "Run workflow".
-R3. `SA_NPM=ligado` libera o job `npm` de "Lançar versão". Sem ela, a versão sai na Release e no site, não no npm.
-R4. "Validar", "Testar a instalação" e o job `conferir` de "Segurança do catálogo" (em pull request) não têm trava e não gravam no repositório.
-R5. Ordem para ligar: trocar a publicação confiável no npm para `Howlks/specialist-gerenciador` + `lancar-versao.yml`, criar `SA_NPM`; com o repositório público, o Pages ligado e o domínio verificado, criar `SA_AUTOMACAO`.
+**Repository variables** (Settings > Secrets and variables > Actions > Variables)
+R1. `SA_AUTOMACAO=ligada` allows the automatic run of: "Lançar versão" (push to `main` and `v3`), "Publicar o site" (push to `main` and `v3`, end of another workflow), "Atualizar catálogo" (schedule), "Vitrine da comunidade" (schedule and issues), "Descobrir projetos" (schedule) and the `varrer` job of "Segurança do catálogo" (schedule only), which writes and runs `git push`.
+R2. Without `SA_AUTOMACAO`, these workflows only run through "Run workflow".
+R3. `SA_NPM=ligado` allows the `npm` job of "Lançar versão". Without it, the version goes out in the Release and on the site, not on npm.
+R4. "Validar", "Testar a instalação" and the `conferir` job of "Segurança do catálogo" (on pull requests) have no gate and do not write to the repository.
+R5. Order to turn on: switch the npm trusted publishing to `Howlks/specialist-gerenciador` + `lancar-versao.yml`, create `SA_NPM`; with the repository public, Pages on and the domain verified, create `SA_AUTOMACAO`.
 
-**Segredos**
-R6. `GITHUB_TOKEN` (automático): usado por todos os workflows que gravam ou leem a API.
-R7. `SA_GOOGLE_DESKTOP_SECRET` (opcional): segredo do app instalado do Google, lido só no build do pacote. Sem ele ou sem `conta.googleClientIdDesktop`, a conta do agente fica escondida.
-R8. O npm não usa segredo: a publicação é por OIDC.
+**Secrets**
+R6. `GITHUB_TOKEN` (automatic): used by every workflow that writes or reads the API.
+R7. `SA_GOOGLE_DESKTOP_SECRET` (optional): secret of the Google installed app, read only in the package build. Without it or without `conta.googleClientIdDesktop`, the agent's account stays hidden.
+R8. npm uses no secret: publishing is through OIDC.
 
-**Variáveis de ambiente de execução**
-R9. `SPECIALIST_CATALOG_URL`: endereço https de onde o terminal baixa o catálogo com `--atualizar`.
-R10. `SPECIALIST_PRO_REPO` (formato `dono/repositorio`), `SPECIALIST_PRO_URL` (aceita `https:` ou `http:`; outro esquema é ignorado): repositório e página do Pro.
-R11. `SA_HOME`: troca a pasta do usuário do agente. `SA_SEM_INSTALAR`: roda o agente do pacote, sem copiar. A pasta do Pro fica sempre em `~/.specialist-agent/pro`.
-R12. `SA_NO_NET`: desliga a rede do agente e pula a checagem de registro e OSV de `scripts/seguranca.mjs`; o CI de instalação roda com ela ligada. `MANUTENCAO=1`: aplica o modo manutenção num build local.
-R13. Instaladores: `SA_SITE`, `SA_PACOTE`, `SA_NODE_PROPRIO`, `SA_SEM_INICIO`, `SA_SEM_ABRIR`.
-R14. `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH`: lidas pelo controlador de contexto, como as próprias IAs leem.
+**Runtime environment variables**
+R9. `SPECIALIST_CATALOG_URL`: https address the terminal downloads the catalog from with `--atualizar`.
+R10. `SPECIALIST_PRO_REPO` (format `dono/repositorio`), `SPECIALIST_PRO_URL` (accepts `https:` or `http:`; another scheme is ignored): repository and page of Pro.
+R11. `SA_HOME`: changes the agent's home folder. `SA_SEM_INSTALAR`: runs the agent from the package, without copying. The Pro folder is always at `~/.specialist-agent/pro`.
+R12. `SA_NO_NET`: turns off the agent's network and skips the registry and OSV check of `scripts/seguranca.mjs`; the install CI runs with it on. `MANUTENCAO=1`: applies maintenance mode in a local build.
+R13. Installers: `SA_SITE`, `SA_PACOTE`, `SA_NODE_PROPRIO`, `SA_SEM_INICIO`, `SA_SEM_ABRIR`.
+R14. `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH`: read by the context controller, the same way the AIs themselves read them.
 
-**Configuração que esconde recurso** (`data/config.json`)
-R15. Campo vazio esconde o recurso: apoio (`apoio.githubSponsors`, `apoio.pix.chave` e `apoio.outros`, os três vazios), `afiliados`, `comunidade.giscus` (some se faltar um dos quatro campos) e a conta no site (`conta.googleClientIdWeb`).
-R16. `pro.ligado: false` mantém o Pro fechado mesmo com o Sponsors preenchido.
+**Configuration that hides a feature** (`data/config.json`)
+R15. An empty field hides the feature: support (`apoio.githubSponsors`, `apoio.pix.chave` and `apoio.outros`, all three empty), `afiliados`, `comunidade.giscus` (hidden if one of the four fields is missing) and the account on the site (`conta.googleClientIdWeb`).
+R16. `pro.ligado: false` keeps Pro closed even with Sponsors filled in.
 
-**Mais travas, segredos e configuração**
-R17. "Publicar o site" depois de "Atualizar catálogo" ou "Vitrine da comunidade" (evento `workflow_run`) só roda com `SA_AUTOMACAO` e com o outro workflow em `success`: rodar aqueles dois à mão não publica o site sem a trava. Chamado pela "Lançar versão", herda o evento de quem chamou.
-R18. "Run workflow" de "Lançar versão" com o campo `npm` preenchido pula os jobs `versao` e `lancar` e roda só o `npm`, que ainda exige `SA_NPM`.
-R19. "Segurança do código" (CodeQL e Scorecard) não usa `SA_AUTOMACAO`: a trava é o repositório ser público. Roda em push e pull request na `v3`, na agenda e por "Run workflow"; o Scorecard não roda em pull request e publica a nota para fora (`publish_results: true`).
-R20. `cursos.supabaseUrl` e `cursos.supabaseAnonKey` ficam no `data/config.json`. O build para se a chave for a `service_role` (`sb_secret_...` ou papel `service_role`). O site não leva esses campos ao navegador.
-R21. Analytics só liga com `analyticsToken` preenchido e `analytics` com um nome que contenha "cloudflare".
-R22. Cursos: no agente, o link aparece só com `cursos.mostrar === true`; no site, a área do aluno só existe com `cursos.supabaseUrl` preenchido.
-R23. `comunidade.repositorio` vazio ou inválido não esconde nada: cai em `Howlks/specialist-gerenciador`.
+**More gates, secrets and configuration**
+R17. "Publicar o site" after "Atualizar catálogo" or "Vitrine da comunidade" (`workflow_run` event) only runs with `SA_AUTOMACAO` and with the other workflow in `success`: running those two by hand does not publish the site without the gate. When called by "Lançar versão", it inherits the caller's event.
+R18. "Run workflow" of "Lançar versão" with the `npm` field filled in skips the `versao` and `lancar` jobs and runs only `npm`, which still requires `SA_NPM`.
+R19. "Segurança do código" (CodeQL and Scorecard) does not use `SA_AUTOMACAO`: the gate is the repository being public. It runs on push and pull request on `v3`, on the schedule and through "Run workflow"; Scorecard does not run on pull requests and publishes the score externally (`publish_results: true`).
+R20. `cursos.supabaseUrl` and `cursos.supabaseAnonKey` live in `data/config.json`. The build stops if the key is the `service_role` one (`sb_secret_...` or the `service_role` role). The site does not take these fields to the browser.
+R21. Analytics only turns on with `analyticsToken` filled in and `analytics` with a name that contains "cloudflare".
+R22. Courses: in the agent, the link only appears with `cursos.mostrar === true`; on the site, the student area only exists with `cursos.supabaseUrl` filled in.
+R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back to `Howlks/specialist-gerenciador`.
 
-## Arquivos
+## Files
 
-- `.github/workflows/*.yml` — condição `vars.SA_AUTOMACAO == 'ligada'` nos jobs de R1 (`seguranca.yml:43` só na agenda)
-- `.github/workflows/lancar-versao.yml:41,142` — trava de `versao` e condição `vars.SA_NPM == 'ligado'`
-- `.github/workflows/publicar-site.yml:33` — trava e `workflow_run`; `codigo.yml:19,36` — trava pela visibilidade
-- `packages/cli/src/pro/repo.ts`, `dono.ts` — Pro; `apps/web/src/lib/config.ts:44-80` — o que o site lê e esconde
-- `scripts/feed-app.mjs:22-38`, `scripts/cursos.mjs:99-109` — feed do agente e checagem dos cursos
-- `data/config.json` — configuração pública; `docs/PUBLISHING.md` — como ligar
+- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`seguranca.yml:43` only on the schedule)
+- `.github/workflows/lancar-versao.yml:41,142` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
+- `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
+- `packages/cli/src/pro/repo.ts`, `dono.ts` — Pro; `apps/web/src/lib/config.ts:44-80` — what the site reads and hides
+- `scripts/feed-app.mjs:22-38`, `scripts/cursos.mjs:99-109` — agent feed and course check
+- `data/config.json` — public configuration; `docs/PUBLISHING.md` — how to turn it on
 
-## Testes
+## Tests
 
-- `packages/core/test/core.test.ts:296-305` — `SPECIALIST_CATALOG_URL` e recusa de http (R9)
+- `packages/core/test/core.test.ts:296-305` — `SPECIALIST_CATALOG_URL` and http refused (R9)
 - `packages/cli/test/cli.test.ts:51-58` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
 - `packages/core/test/controlador-adaptadores.test.ts:88-202` — `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH` (R14)
-- `apps/web/test/dados.test.ts:84-85,112-119`, `componentes.test.tsx:87-100` — `service_role` recusada, apoio e giscus (R15, R20)
-- `apps/web/test/exportacao.test.ts:67` — o site gerado não leva `supabaseAnonKey` (R20)
-- Os workflows (R1 a R5, R17 a R19) não têm teste.
+- `apps/web/test/dados.test.ts:84-85,112-119`, `componentes.test.tsx:87-100` — `service_role` refused, support and giscus (R15, R20)
+- `apps/web/test/exportacao.test.ts:67` — the generated site does not carry `supabaseAnonKey` (R20)
+- The workflows (R1 to R5, R17 to R19) have no test.
 
-## Falhas conhecidas
+## Known failures
 
-- Nenhuma variável existe no repositório hoje: nada publica sozinho e o job `npm` nunca roda.
-- A trava só existe nas branches novas. A `v3` não tem `SA_AUTOMACAO` nos workflows: lá a automação roda sempre.
-- Sobras da v2 que nenhum workflow da v3 usa: `APP_ID`, `APP_PRIVATE_KEY`, `NPM_TOKEN`, `VITEPRESS_GA_ID`. Convém apagar.
-- As travas são variáveis, não ambientes protegidos: quem tem escrita no repositório muda o workflow e passa por cima.
-- suspeita: "Segurança do código" foge da trava e publica a nota do Scorecard para fora sem `SA_AUTOMACAO`, assim que o repositório abrir (`.github/workflows/codigo.yml:36,51`).
-- suspeita: a pasta do Pro ignora `SA_HOME` e fica sempre na pasta do usuário (`packages/cli/src/pro/repo.ts:20`).
-- suspeita: `SPECIALIST_PRO_URL` aceita `http:` (`packages/cli/src/pro/repo.ts:37`), enquanto o catálogo só aceita https.
+- No variable exists in the repository today: nothing publishes on its own and the `npm` job never runs.
+- The gate only exists on the new branches. `v3` does not have `SA_AUTOMACAO` in the workflows: there, automation always runs.
+- Leftovers from v2 that no v3 workflow uses: `APP_ID`, `APP_PRIVATE_KEY`, `NPM_TOKEN`, `VITEPRESS_GA_ID`. They should be deleted.
+- The gates are variables, not protected environments: anyone with write access to the repository can change the workflow and bypass them.
+- suspected: "Segurança do código" escapes the gate and publishes the Scorecard score externally without `SA_AUTOMACAO`, as soon as the repository opens (`.github/workflows/codigo.yml:36,51`).
+- suspected: the Pro folder ignores `SA_HOME` and always stays in the user's home folder (`packages/cli/src/pro/repo.ts:20`).
+- suspected: `SPECIALIST_PRO_URL` accepts `http:` (`packages/cli/src/pro/repo.ts:37`), while the catalog only accepts https.

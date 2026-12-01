@@ -1,48 +1,48 @@
-# Validação do catálogo
+# Catalog validation
 
-> Estado: pronto · Área: operação
+> Status: ready · Area: operations
 
-## O que faz
+## What it does
 
-`node scripts/validar.mjs` confere se `data/catalogo.json` está consistente antes de gerar o site. É o primeiro passo de `npm test` e roda dentro de `dados.mjs`. Cobra regras de conteúdo (vídeos, prévia, avisos, filtros) que o núcleo não cobra, mas não cobra tudo o que o núcleo cobra.
+`node scripts/validar.mjs` checks that `data/catalogo.json` is consistent before the site is generated. It is the first step of `npm test` and runs inside `dados.mjs`. It enforces content rules (videos, preview, warnings, filters) that the core does not enforce, but it does not enforce everything the core enforces.
 
-## Regras
+## Rules
 
-R1. Item, campos obrigatórios: `id`, `name`, `repo`, `kind`, `cats`, `env`, `sub`, `what`, `lvl`, `i`, `run`. Ausente ou texto vazio é erro.
-R2. Id de item e de pack: `^[a-z0-9][a-z0-9._-]{0,63}$`, único, e nunca começando com `sa-`, `pac-` ou `plug-` (em qualquer caixa).
-R3. `repo` no formato `dono/nome`. `kind`, `cats`, `env` e `need` precisam existir nas listas do topo (`tipos`, `categorias`, `ambientes`, `prerequisitos`).
-R4. Todo repositório precisa ter entrada em `data/estatisticas.json`.
-R5. Cada pré-requisito precisa de explicação em `prerequisitosInfo`. A explicação em `en.prerequisitosInfo` só é cobrada quando o catálogo tem `en.prerequisitos`.
-R6. `poderes` e `en.poderes`: de 2 a 4 frases, até 120 caracteres cada.
-R7. Instalação por tipo: `cmd` com lista não vazia; `one` com `win` e `mac` em texto; `open` com alguma página https; `info` com mensagem; `pip` com `dir` e `pkgs` em texto; `repo` e `skilldir` com `url` https e `dir` em texto.
-R8. `deps` e `req.from` apontam para itens que existem.
-R9. Uso avançado (item e pack): `avancado` só pode ser `1` ou `true`; `risco` é obrigatório, de 20 a 500 caracteres, com `en.risco`; `rede` só em item, com `en.rede`, também de 20 a 500. `risco` ou `rede` sem `avancado` é erro.
-R10. Vídeos (item e pack): de 1 a 6; `url` do YouTube ou do Instagram; `titulo` e `criador` de até 200 caracteres; `canal` do mesmo serviço; `verificado` (AAAA-MM-DD); `idioma` `pt` ou `en`; sem repetir nem chave desconhecida. O campo antigo `video` no item é erro.
-R11. Prévia (item e pack): só as chaves `antes`, `depois`, `tarefa`, `tarefaEn`, `clipe` e `credito`. `antes` e `depois` diferentes, imagem webp, avif, png ou jpg em `/previas/<pasta>/<arquivo>`, onde pasta e arquivo seguem o formato de id (a pasta não precisa ser o id do item); até 400 KB; `antes`, `depois` e `clipe` com `alt` e `altEn` (10 a 300); `tarefa` e `tarefaEn` (20 a 500); `clipe` opcional, mp4 ou webm até 3 MB, com `segundos` inteiro de 1 a 20; `credito.autor` de até 120 caracteres e `credito.licenca` da lista; licença diferente de `proprio` exige `fonte` https. O arquivo precisa existir em `apps/web/public`.
-R12. Filtros: `usos` e `alvos` em lista não vazia, sem repetir, com valores de `packages/core/src/filtros.ts`; `acesso` da lista de lá; `offline` 0, 1, `true` ou `false`; `disco` número maior que 0 e até 2000 (GB).
-R13. Pack: `name`, `goal`, `mods` não vazio com itens que existem, `tema` conhecido (quando o catálogo tem `temas`), sem `rede`.
-R14. Erro: imprime a lista e sai com 1. Sucesso: imprime a contagem de projetos e packs.
+R1. Item, required fields: `id`, `name`, `repo`, `kind`, `cats`, `env`, `sub`, `what`, `lvl`, `i`, `run`. Missing or empty text is an error.
+R2. Item and pack id: `^[a-z0-9][a-z0-9._-]{0,63}$`, unique, and never starting with `sa-`, `pac-` or `plug-` (in any case).
+R3. `repo` in the `dono/nome` format. `kind`, `cats`, `env` and `need` must exist in the top-level lists (`tipos`, `categorias`, `ambientes`, `prerequisitos`).
+R4. Every repository must have an entry in `data/estatisticas.json`.
+R5. Each prerequisite needs an explanation in `prerequisitosInfo`. The explanation in `en.prerequisitosInfo` is only required when the catalog has `en.prerequisitos`.
+R6. `poderes` and `en.poderes`: 2 to 4 sentences, up to 120 characters each.
+R7. Install by type: `cmd` with a non-empty list; `one` with `win` and `mac` as text; `open` with some https page; `info` with a message; `pip` with `dir` and `pkgs` as text; `repo` and `skilldir` with an https `url` and `dir` as text.
+R8. `deps` and `req.from` point to items that exist.
+R9. Advanced use (item and pack): `avancado` can only be `1` or `true`; `risco` is required, 20 to 500 characters, with `en.risco`; `rede` only on an item, with `en.rede`, also 20 to 500. `risco` or `rede` without `avancado` is an error.
+R10. Videos (item and pack): 1 to 6; YouTube or Instagram `url`; `titulo` and `criador` up to 200 characters; `canal` from the same service; `verificado` (YYYY-MM-DD); `idioma` `pt` or `en`; no repeats and no unknown key. The old `video` field on the item is an error.
+R11. Preview (item and pack): only the keys `antes`, `depois`, `tarefa`, `tarefaEn`, `clipe` and `credito`. `antes` and `depois` different, webp, avif, png or jpg image at `/previas/<pasta>/<arquivo>`, where folder and file follow the id format (the folder does not have to be the item id); up to 400 KB; `antes`, `depois` and `clipe` with `alt` and `altEn` (10 to 300); `tarefa` and `tarefaEn` (20 to 500); `clipe` optional, mp4 or webm up to 3 MB, with integer `segundos` from 1 to 20; `credito.autor` up to 120 characters and `credito.licenca` from the list; a license other than `proprio` requires an https `fonte`. The file must exist in `apps/web/public`.
+R12. Filters: `usos` and `alvos` as a non-empty list, no repeats, with values from `packages/core/src/filtros.ts`; `acesso` from the list there; `offline` 0, 1, `true` or `false`; `disco` a number greater than 0 and up to 2000 (GB).
+R13. Pack: `name`, `goal`, non-empty `mods` with items that exist, known `tema` (when the catalog has `temas`), no `rede`.
+R14. Error: prints the list and exits with 1. Success: prints the count of projects and packs.
 
-## Arquivos
+## Files
 
 - `scripts/validar.mjs:149` — `validarCatalogo`
 - `scripts/validar.mjs:24` — `validarId`; `:33` — `validarAvancado`
 - `scripts/validar.mjs:66` — `validarPrevia`; `:108` — `validarVideos`; `:134` — `validarFiltros`
-- `packages/core/src/filtros.ts` — listas `USOS`, `ALVOS` e `ACESSOS`
-- `scripts/dados.mjs:38` — roda a validação no build dos dados
-- `packages/core/src/catalog.ts:65` — validação do núcleo (formato mínimo)
+- `packages/core/src/filtros.ts` — lists `USOS`, `ALVOS` and `ACESSOS`
+- `scripts/dados.mjs:38` — runs the validation in the data build
+- `packages/core/src/catalog.ts:65` — core validation (minimal format)
 
-## Testes
+## Tests
 
-- `apps/web/test/dados.test.ts` — catálogo inconsistente para o build, uso avançado, ids e filtros
-- `apps/web/test/midia.test.tsx` — prévia (`:29-46`), vídeos e campo `video` antigo, e o catálogo inteiro passando nas regras (`:133-137`)
-- `npm test` roda o script sobre o catálogo real
+- `apps/web/test/dados.test.ts` — inconsistent catalog stops the build, advanced use, ids and filters
+- `apps/web/test/midia.test.tsx` — preview (`:29-46`), videos and the old `video` field, and the whole catalog passing the rules (`:133-137`)
+- `npm test` runs the script on the real catalog
 
-## Falhas conhecidas
+## Known failures
 
-- `one` aceita `win` ou `mac` como texto vazio (`scripts/validar.mjs:11`). Os itens `claude-squad`, `aoe`, `radare2` e `binwalk` têm `win` vazio (`data/catalogo.json:3218`, `:3269`, `:6770`, `:7437`): no Windows eles viram "sem comando".
-- Sem o bloco `en.prerequisitos`, um pré-requisito sem explicação em inglês passa (`scripts/validar.mjs:155`). Hoje o bloco existe no catálogo.
-- A duração real do clipe não é medida: vale o `segundos` declarado (`scripts/validar.mjs:87-88`).
-- Catálogo sem `itens`, `pacotes` ou `tipos` derruba o script com exceção em vez de listar o erro (`scripts/validar.mjs:157`, `:164`, `:185`).
-- A validação não confere se os comandos fixam versão, nem se o `repo` ainda pertence ao mesmo dono.
-- Existem duas validações com regras diferentes (esta e a do núcleo). Só o núcleo cobra `dir` seguro e `pkgs` não vazio em pip/repo/skilldir, `env` não vazio, `versao` e o tipo de `limiteEstrelas` (`packages/core/src/catalog.ts:42-46`, `:56-61`, `:77`). Um catálogo baixado passa só pela do núcleo.
+- `one` accepts `win` or `mac` as empty text (`scripts/validar.mjs:11`). The items `claude-squad`, `aoe`, `radare2` and `binwalk` have an empty `win` (`data/catalogo.json:3218`, `:3269`, `:6770`, `:7437`): on Windows they become "sem comando" (no command).
+- Without the `en.prerequisitos` block, a prerequisite with no English explanation passes (`scripts/validar.mjs:155`). Today the block exists in the catalog.
+- The real length of the clip is not measured: the declared `segundos` is what counts (`scripts/validar.mjs:87-88`).
+- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validar.mjs:157`, `:164`, `:185`).
+- The validation does not check whether the commands pin a version, nor whether the `repo` still belongs to the same owner.
+- There are two validations with different rules (this one and the core one). Only the core enforces a safe `dir` and non-empty `pkgs` in pip/repo/skilldir, non-empty `env`, `versao` and the type of `limiteEstrelas` (`packages/core/src/catalog.ts:42-46`, `:56-61`, `:77`). A downloaded catalog only goes through the core one.

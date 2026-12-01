@@ -1,55 +1,55 @@
-# Vitrine da comunidade
+# Community showcase
 
-> Estado: parcial · Área: operação
+> Status: partial · Area: operations
 
-## O que faz
+## What it does
 
-Mostra no site os packs que a comunidade envia como issue do GitHub e a curadoria aprova. A Action "Vitrine da comunidade" lê as issues e grava `data/comunidade.json`. Hoje a vitrine está vazia. O que o site faz com o arquivo (nova conferência, até 4 packs na página inicial, todos em `/packs`, estado vazio e botão de enviar) está em [site/community.md](../site/community.md).
+Shows on the site the packs that the community sends as GitHub issues and that curation approves. The "Vitrine da comunidade" Action reads the issues and writes `data/comunidade.json`. Today the showcase is empty. What the site does with the file (a new check, up to 4 packs on the home page, all of them at `/packs`, empty state and a submit button) is in [site/community.md](../site/community.md).
 
-## Regras
+## Rules
 
-R1. Um pack entra pelo formulário "Enviar um pack", que põe o rótulo `pack`. A curadoria aprova com o rótulo `aprovado`.
-R2. Só entram issues abertas com `pack` e `aprovado`. Pull request não entra.
-R3. Os itens vêm do primeiro código `SA-`, `PLUG-` ou `PAC-` no texto da issue, com o prefixo em maiúscula ou minúscula. Um id com formato inválido derruba o código inteiro. Ids fora do catálogo são descartados.
-R4. Pack sem item válido, sem título ou com link fora de `https://github.com/<dono>/<repo>/issues/<n>` fica fora.
-R5. Título: sem caracteres de controle, sem o prefixo `pack:`, até 80 caracteres.
-R6. Autor: login do GitHub válido e avatar só de `avatars.githubusercontent.com`. Fora disso, o campo sai vazio.
-R7. Pack editado (texto ou título) depois do último `aprovado`, por quem não aprovou, fica fora até nova aprovação.
-R8. Sem saber quando foi aprovado, o pack também fica fora.
-R9. O histórico de edições vem da API GraphQL, que exige `GITHUB_TOKEN`. Sem token, com HTTP de erro, com `errors` na resposta ou sem a lista de issues, o script sai com 1 e não grava `data/comunidade.json`.
-R10. Lê até 5 páginas de 50 issues. De cada uma: os 20 primeiros rótulos, as últimas 50 edições do texto e os últimos 100 eventos de rótulo e de troca de título.
-R11. Saída: `{ versao: 1, packs: [{ numero, titulo, autor, url, criadoEm, itens }] }`, do número mais alto para o mais baixo. `criadoEm` sai como `AAAA-MM-DD` (vazio se a data não tem esse formato) e `numero` inválido vira 0.
+R1. A pack comes in through the "Enviar um pack" form, which adds the `pack` label. Curation approves it with the `aprovado` label.
+R2. Only open issues with `pack` and `aprovado` come in. A pull request does not.
+R3. The items come from the first `SA-`, `PLUG-` or `PAC-` code in the issue text, with the prefix in upper or lower case. One id with an invalid format drops the whole code. Ids that are not in the catalog are discarded.
+R4. A pack with no valid item, no title, or a link outside `https://github.com/<dono>/<repo>/issues/<n>` is left out.
+R5. Title: no control characters, without the `pack:` prefix, up to 80 characters.
+R6. Author: a valid GitHub login and an avatar only from `avatars.githubusercontent.com`. Otherwise the field is empty.
+R7. A pack edited (text or title) after the last `aprovado`, by someone who did not approve it, is left out until a new approval.
+R8. When it is not known when the pack was approved, it is also left out.
+R9. The edit history comes from the GraphQL API, which requires `GITHUB_TOKEN`. With no token, with an HTTP error, with `errors` in the response or without the issue list, the script exits with 1 and does not write `data/comunidade.json`.
+R10. Reads up to 5 pages of 50 issues. From each one: the first 20 labels, the last 50 edits of the text and the last 100 label and title change events.
+R11. Output: `{ versao: 1, packs: [{ numero, titulo, autor, url, criadoEm, itens }] }`, from the highest number to the lowest. `criadoEm` goes out as `AAAA-MM-DD` (empty if the date does not have that format) and an invalid `numero` becomes 0.
 **Action**
-R12. Gatilhos: issue com rótulo `pack` que muda (rótulo, edição, fechar, reabrir), cron `23 8 * * *` e "Run workflow". Tirar o rótulo `pack` não dispara, porque a issue já não o tem. Issue e cron só rodam com `SA_AUTOMACAO=ligada`. "Run workflow" roda sempre.
-R13. Edição de issue aprovada por quem não tem permissão de escrita: tira `aprovado`, põe `em-analise` e comenta em português e inglês.
-R14. Os dados da issue entram no script por variável de ambiente, nunca colados no comando.
-R15. Se `data/comunidade.json` mudou, faz commit e push como `github-actions[bot]`. Sem mudança, não faz commit.
-R16. Permissões: `contents: write`, `issues: write`. Limite de 10 minutos. Grupo de concorrência `comunidade`, sem cancelar a execução em curso.
-R17. O repositório lido vem de `comunidade.repositorio` em `data/config.json`, como `dono/repo` ou endereço do GitHub. Vazio ou inválido, usa `Howlks/specialist-gerenciador`.
-R18. "Publicar o site" não roda pelo push da Vitrine. Roda pelo fim da Vitrine com sucesso, só com `SA_AUTOMACAO=ligada`, mesmo que a Vitrine tenha rodado por "Run workflow" e mesmo sem mudança no arquivo.
-R19. A cada execução, a Action cria ou força os rótulos `pack` e `aprovado`, com cor e descrição fixas.
+R12. Triggers: an issue with the `pack` label that changes (label, edit, close, reopen), cron `23 8 * * *` and "Run workflow". Removing the `pack` label does not trigger it, because the issue no longer has the label. Issue and cron runs only happen with `SA_AUTOMACAO=ligada`. "Run workflow" always runs.
+R13. An edit to an approved issue by someone without write permission: removes `aprovado`, adds `em-analise` and comments in Portuguese and English.
+R14. The issue data reaches the script through an environment variable, never pasted into the command.
+R15. If `data/comunidade.json` changed, it commits and pushes as `github-actions[bot]`. Without a change, it does not commit.
+R16. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `comunidade`, without canceling the run in progress.
+R17. The repository it reads comes from `comunidade.repositorio` in `data/config.json`, as `dono/repo` or a GitHub address. Empty or invalid, it uses `Howlks/specialist-gerenciador`.
+R18. "Publicar o site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMACAO=ligada`, even if the showcase ran through "Run workflow" and even without a change in the file.
+R19. On every run, the Action creates or forces the `pack` and `aprovado` labels, with a fixed color and description.
 
-## Arquivos
+## Files
 
 - `scripts/comunidade.mjs:18` — `repositorio`; `:41` — `precisaRevisar`; `:49` — `montarComunidade`; `:110` — `buscarIssues`
-- `packages/core/src/codes.ts:30` — `decodeCode`, leitura do código
+- `packages/core/src/codes.ts:30` — `decodeCode`, reading the code
 - `.github/workflows/comunidade.yml` — Action
-- `.github/workflows/publicar-site.yml:13` — publicação depois da Vitrine
-- `.github/ISSUE_TEMPLATE/pack.yml` — formulário
-- `data/comunidade.json` — vitrine (hoje com 0 packs)
-- `docs/COMMUNITY.md` — como ligar Discussions, giscus e apoio
+- `.github/workflows/publicar-site.yml:13` — publishing after the showcase
+- `.github/ISSUE_TEMPLATE/pack.yml` — form
+- `data/comunidade.json` — showcase (0 packs today)
+- `docs/COMMUNITY.md` — how to turn on Discussions, giscus and support
 
-## Testes
+## Tests
 
-- `apps/web/test/comunidade.test.ts` — montagem da vitrine, repositório do config, pack editado depois de aprovado, leitura da API GraphQL, paginação e erros
-- Sem teste da Action nem do disparo de "Publicar o site".
+- `apps/web/test/comunidade.test.ts` — building the showcase, repository from the config, pack edited after approval, reading the GraphQL API, pagination and errors
+- No test for the Action or for triggering "Publicar o site".
 
-## Falhas conhecidas
+## Known failures
 
-- Depende de repositório público com issues: hoje o repositório é privado e a vitrine não recebe nada.
-- O pack da comunidade não passa por checagem própria: vale o selo de cada item do catálogo.
-- Os quatro campos do giscus estão vazios (`data/config.json:42-47`): os comentários ficam escondidos (`apps/web/src/lib/config.ts:75`). A vitrine aparece, porque `comunidade.repositorio` vazio cai no repositório padrão (`scripts/comunidade.mjs:18-22`).
-- Nas branches `v3` e `origin/v3`, `.github/workflows/comunidade.yml:22` não tem a trava `SA_AUTOMACAO`: a Action roda todo dia. Na branch `docs/spec-gaps` a trava existe (`.github/workflows/comunidade.yml:26`).
-- Com `SA_AUTOMACAO` desligada, "Run workflow" grava o commit da vitrine, mas o site não é publicado (`.github/workflows/publicar-site.yml:33`). Com ela ligada, o site é publicado depois de toda execução com sucesso, mesmo sem mudança.
-- Tirar o rótulo `pack` não dispara a Action (`.github/workflows/comunidade.yml:26`): o pack só sai da vitrine na próxima execução.
-- Issue com `pack` depois do 20º rótulo some da vitrine (`scripts/comunidade.mjs:73`). Aprovação mais antiga que os últimos 100 eventos de rótulo e título se perde e o pack fica fora (`scripts/comunidade.mjs:75`).
+- Depends on a public repository with issues: today the repository is private and the showcase receives nothing.
+- A community pack has no check of its own: the seal of each catalog item is what counts.
+- The four giscus fields are empty (`data/config.json:42-47`): the comments stay hidden (`apps/web/src/lib/config.ts:75`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/comunidade.mjs:18-22`).
+- On the `v3` and `origin/v3` branches, `.github/workflows/comunidade.yml:22` does not have the `SA_AUTOMACAO` gate: the Action runs every day. On the `docs/spec-gaps` branch the gate exists (`.github/workflows/comunidade.yml:26`).
+- With `SA_AUTOMACAO` off, "Run workflow" writes the showcase commit, but the site is not published (`.github/workflows/publicar-site.yml:33`). With it on, the site is published after every successful run, even without a change.
+- Removing the `pack` label does not trigger the Action (`.github/workflows/comunidade.yml:26`): the pack only leaves the showcase on the next run.
+- An issue with `pack` after the 20th label disappears from the showcase (`scripts/comunidade.mjs:73`). An approval older than the last 100 label and title events is lost and the pack is left out (`scripts/comunidade.mjs:75`).

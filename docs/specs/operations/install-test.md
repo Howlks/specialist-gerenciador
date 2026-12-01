@@ -1,59 +1,59 @@
-# Teste de instalação
+# Install test
 
-> Estado: pronto · Área: operação
+> Status: ready · Area: operations
 
-## O que faz
+## What it does
 
-O workflow "Testar a instalação" instala o Specialist Agent de verdade, pelo mesmo comando do site, no Windows, no Mac e no Linux. Depois confere o agente instalado e desinstala. Roda a cada push em `main` e `v3`, em todo pull request e antes de cada versão.
+The "Testar a instalação" workflow installs Specialist Agent for real, with the same command as the site, on Windows, Mac and Linux. Then it checks the installed agent and uninstalls it. It runs on every push to `main` and `v3`, on every pull request and before each version.
 
-## Regras
+## Rules
 
-R1. É um workflow reutilizável (`workflow_call`). "Validar" o chama em todo pull request e a cada push em `main` e `v3`. "Lançar versão" o chama só quando `scripts/versao.mjs` decide lançar (`lancar == 'true'`), no commit que disparou o workflow. O input `ref` existe, mas nenhum dos dois o passa.
-R2. Matriz de 4 casos, com os mesmos nomes de antes (`<sistema> (Node sistema|proprio)`): Ubuntu com o Node do sistema e `HOME` numa pasta com espaço e acento (`José da Conceição`, dentro de `RUNNER_TEMP`); macOS com um `node` em `~/.nvm/versions/node/v24.0.0/bin` (link para o Node 24) na frente do `PATH`; Windows com o Node 18 na frente do `PATH`; Windows com o Node do sistema e `USERPROFILE` na pasta com espaço e acento.
-R3. Nenhum caso usa `SA_NODE_PROPRIO`. O Node próprio vem da recusa: o instalador não aceita o Node 18 (menor que 20) nem o `node` dentro de `/.nvm/` e baixa o Node.js oficial, como para quem não tem Node. O Node 18 e o link do nvm só ficam na frente do `PATH` no passo de instalar. O link do nvm é criado e entra no `PATH` só nesse passo; o Node 18, posto pelo `setup-node`, fica no `PATH` dos outros passos atrás do Node 24, então `npm ci`, `npm pack` e as conferências rodam no Node 24.
-R4. `SA_NO_NET=1` desliga a rede do agente durante o teste. Fica assim: a atualização do agente tem teste de unidade, não este.
-R5. Gera o pacote com `npm pack -w specialist-agent` e passa o arquivo local em `SA_PACOTE`. A pasta pessoal nova é gravada em `$GITHUB_ENV` por um passo `bash` depois do `npm pack` e antes de instalar (o nome é montado pelo Node, letra por letra), e vale para todos os passos seguintes: instalar, conferir, `agente status`, `remover` e `--removido`. No Windows, o passo também cria nela o menu Iniciar, a pasta Inicializar e a área de trabalho, e aponta `APPDATA` para lá: o Windows tira essas pastas de `%USERPROFILE%`, e o `GetFolderPath` devolve vazio para pasta que não existe, o que pularia os atalhos.
-R6. Mac e Linux rodam `sh apps/web/public/instalar.sh`. Windows roda `instalar.ps1` no PowerShell 5.1. Com `SA_SEM_ABRIR=1`, a janela não abre. Nenhum caso usa `SA_SEM_INICIO`: o início automático é sempre criado e conferido.
-R7. `scripts/conferir-agente.mjs` confere, com saída 1 em qualquer falha:
+R1. It is a reusable workflow (`workflow_call`). "Validar" calls it on every pull request and on every push to `main` and `v3`. "Lançar versão" calls it only when `scripts/versao.mjs` decides to release (`lancar == 'true'`), on the commit that triggered the workflow. The `ref` input exists, but neither of them passes it.
+R2. Matrix of 4 cases, with the same names as before (`<sistema> (Node sistema|proprio)`): Ubuntu with the system Node and `HOME` in a folder with a space and an accent (`José da Conceição`, inside `RUNNER_TEMP`); macOS with a `node` in `~/.nvm/versions/node/v24.0.0/bin` (a link to Node 24) at the front of `PATH`; Windows with Node 18 at the front of `PATH`; Windows with the system Node and `USERPROFILE` in the folder with a space and an accent.
+R3. No case uses `SA_NODE_PROPRIO`. The agent's own Node comes from the refusal: the installer does not accept Node 18 (below 20) nor the `node` inside `/.nvm/`, and downloads the official Node.js, as for someone who has no Node. Node 18 and the nvm link are only at the front of `PATH` in the install step. The nvm link is created and enters `PATH` only in that step; Node 18, put there by `setup-node`, stays in the `PATH` of the other steps behind Node 24, so `npm ci`, `npm pack` and the checks run on Node 24.
+R4. `SA_NO_NET=1` turns off the agent's network during the test. It stays that way: the agent update has a unit test, not this one.
+R5. Builds the package with `npm pack -w specialist-agent` and passes the local file in `SA_PACOTE`. The new home folder is written to `$GITHUB_ENV` by a `bash` step after `npm pack` and before installing (the name is built by Node, letter by letter), and it holds for all the following steps: install, check, `agente status`, `remover` and `--removido`. On Windows, the step also creates in it the Start menu, the Startup folder and the desktop, and points `APPDATA` there: Windows takes these folders from `%USERPROFILE%`, and `GetFolderPath` returns empty for a folder that does not exist, which would skip the shortcuts.
+R6. Mac and Linux run `sh apps/web/public/instalar.sh`. Windows runs `instalar.ps1` in PowerShell 5.1. With `SA_SEM_ABRIR=1`, the window does not open. No case uses `SA_SEM_INICIO`: autostart is always created and checked.
+R7. `scripts/conferir-agente.mjs` checks, with exit code 1 on any failure:
 
-- `agente.json` tem o código secreto como texto de pelo menos 43 caracteres; no Mac e no Linux, permissão 600;
-- agente no ar na versão de `agente/atual.json`, servindo a janela (`id="root"`) e o manifesto;
-- cabeçalho `frame-ancestors 'none'`;
-- API sem o código: 401; com `Origin` de outro site: 403; com `Host` de fora: 421;
-- API com o código: `boot` responde com a versão instalada e um catálogo com mais de 50 itens;
-- código de entrada abre a sessão (302) com cookie `HttpOnly; SameSite=Strict` e vale uma vez só (403 na segunda);
-- o cookie não é o código secreto, não instala sem confirmação (403) e não abre janela nova (403);
-- o agente não responde pelos 3 primeiros endereços IPv4 externos da máquina;
-- existem: no Windows, o atalho do menu Iniciar, o do início automático (cada um apontando para um Node e um carregador que existem), `bin\specialist-agent.cmd` e a entrada em Configurações > Aplicativos; no Mac, o app em `~/Applications` com ícone, o LaunchAgent e `~/.local/bin/specialist-agent`; no Linux, o `.desktop` do menu, o do autostart e `~/.local/bin/specialist-agent`;
-- com `--node=proprio`: existe `~/.specialist-agent/node`, o executável do processo do agente (pid de `/saude`) é o Node de lá e o comando no terminal aponta para ele; com `--node=sistema`: não existe `~/.specialist-agent/node` e o processo do agente roda fora de `~/.specialist-agent`.
+- `agente.json` has the secret code as text of at least 43 characters; on Mac and Linux, permission 600;
+- agent up at the version in `agente/atual.json`, serving the window (`id="root"`) and the manifest;
+- header `frame-ancestors 'none'`;
+- API without the code: 401; with an `Origin` from another site: 403; with an outside `Host`: 421;
+- API with the code: `boot` answers with the installed version and a catalog with more than 50 items;
+- the entry code opens the session (302) with an `HttpOnly; SameSite=Strict` cookie and works only once (403 the second time);
+- the cookie is not the secret code, does not install without confirmation (403) and does not open a new window (403);
+- the agent does not answer on the machine's first 3 external IPv4 addresses;
+- these exist: on Windows, the Start menu shortcut, the autostart one (each pointing to a Node and a loader that exist), `bin\specialist-agent.cmd` and the entry in Settings > Apps; on Mac, the app in `~/Applications` with an icon, the LaunchAgent and `~/.local/bin/specialist-agent`; on Linux, the menu `.desktop`, the autostart one and `~/.local/bin/specialist-agent`;
+- with `--node=proprio`: `~/.specialist-agent/node` exists, the executable of the agent process (pid from `/saude`) is the Node from there and the terminal command points to it; with `--node=sistema`: `~/.specialist-agent/node` does not exist and the agent process runs outside `~/.specialist-agent`.
 
-R8. Depois roda `agente status` e `agente remover --tudo` pelo comando instalado (no Windows, pelo `pwsh`) e espera 8 segundos, porque no Windows a pasta só sai depois que o agente fecha.
-R9. `conferir-agente.mjs --removido` confere que saíram `~/.specialist-agent/agente`, os mesmos arquivos da R7, a entrada de desinstalar (Windows) e a porta 47821.
-R10. Em caso de falha, o log do agente é impresso.
-R11. Permissão: `contents: read`. Sem segredos. Limite de 20 minutos por caso.
+R8. Then it runs `agente status` and `agente remover --tudo` through the installed command (on Windows, through `pwsh`) and waits 8 seconds, because on Windows the folder only goes away after the agent closes.
+R9. `conferir-agente.mjs --removido` checks that `~/.specialist-agent/agente`, the same files as R7, the uninstall entry (Windows) and port 47821 are gone.
+R10. On failure, the agent log is printed.
+R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 
-## Arquivos
+## Files
 
-- `.github/workflows/testar-instalacao.yml` — workflow; `:24` — matriz; `:76` — pasta pessoal com acento; `:147` — espera antes do `--removido`
-- `scripts/conferir-agente.mjs:26` — lista de atalhos; `:61` — checagem depois de remover; `:74` — checagens do agente no ar; `:81` — qual Node o agente usa
-- `apps/web/public/instalar.sh`, `apps/web/public/instalar.ps1` — instaladores
-- `.github/workflows/validar.yml:6` — gatilhos; `:27` — chamada
-- `.github/workflows/lancar-versao.yml:72` — chamada antes de lançar
+- `.github/workflows/testar-instalacao.yml` — workflow; `:24` — matrix; `:76` — home folder with an accent; `:147` — wait before `--removido`
+- `scripts/conferir-agente.mjs:26` — shortcut list; `:61` — check after removal; `:74` — checks of the running agent; `:81` — which Node the agent uses
+- `apps/web/public/instalar.sh`, `apps/web/public/instalar.ps1` — installers
+- `.github/workflows/validar.yml:6` — triggers; `:27` — call
+- `.github/workflows/lancar-versao.yml:72` — call before release
 - `packages/cli/src/agente/instalacao.ts:241` — `configurar`; `:534` — `remover`
 
-## Testes
+## Tests
 
-- O próprio workflow é o teste. Os instaladores não têm teste unitário.
+- The workflow itself is the test. The installers have no unit test.
 
-## Falhas conhecidas
+## Known failures
 
-- O teste usa sempre o pacote local (`SA_PACOTE`): o caminho real, que lê `app.json` do site e baixa o `.tgz` da Release conferindo o sha256, nunca é exercitado. Não dá para servir isso localmente sem enfraquecer o instalador: ele só aceita endereço `https://github.com/...` (`apps/web/public/instalar.sh:121`, `apps/web/public/instalar.ps1:89`), e o repositório é privado, então a Release não baixa sem login.
-- `SA_NODE_PROPRIO` não é usado por nenhum caso: só a recusa do Node (velho ou de gerenciador de versões) leva ao Node próprio.
-- A pasta com acento só é testada com o Node do sistema: o Node próprio baixado para uma pasta com acento não roda em nenhum caso.
-- Em "Lançar versão", o pacote testado é o do commit que disparou, não o do commit de release, que nasce depois do `git pull --rebase` e do `versao.mjs --aplicar` (`.github/workflows/lancar-versao.yml:113-117`).
-- O código secreto só tem o tamanho conferido (`scripts/conferir-agente.mjs:74`): nem formato nem entropia.
-- Só os 3 primeiros IPv4 externos são testados, e nenhum IPv6 (`scripts/conferir-agente.mjs:145-146`).
-- No Windows, o atalho da área de trabalho e os links `specialist-agent://` que `configurar` cria (`packages/cli/src/agente/instalacao.ts:269`, `:311`) não são conferidos na instalação nem na remoção (`scripts/conferir-agente.mjs:26`). A pasta `bin` no PATH do usuário (`packages/cli/src/agente/sistemas.ts:73`, `:91`) também não: o workflow chama o `.cmd` pelo caminho inteiro (`.github/workflows/testar-instalacao.yml:138`).
-- Depois de `remover --tudo`, só a saída de `~/.specialist-agent/agente` é conferida (`scripts/conferir-agente.mjs:62`); o Node próprio e os dados em `~/.specialist-agent`, que o remover apaga (`packages/cli/src/agente/instalacao.ts:578`, `:583`), não.
-- O conector MCP, o controlador de contexto e uma instalação de item do catálogo não entram neste teste.
-- `npm ci` roda os scripts de instalação das dependências (sem `--ignore-scripts`).
+- The test always uses the local package (`SA_PACOTE`): the real path, which reads `app.json` from the site and downloads the `.tgz` from the Release checking the sha256, is never exercised. It cannot be served locally without weakening the installer: it only accepts a `https://github.com/...` address (`apps/web/public/instalar.sh:121`, `apps/web/public/instalar.ps1:89`), and the repository is private, so the Release does not download without sign-in.
+- `SA_NODE_PROPRIO` is not used by any case: only the refusal of Node (old, or from a version manager) leads to the own Node.
+- The folder with an accent is only tested with the system Node: the own Node downloaded to a folder with an accent does not run in any case.
+- In "Lançar versão", the tested package is the one from the commit that triggered it, not from the release commit, which is created later by `git pull --rebase` and `versao.mjs --aplicar` (`.github/workflows/lancar-versao.yml:113-117`).
+- Only the length of the secret code is checked (`scripts/conferir-agente.mjs:74`): neither format nor entropy.
+- Only the first 3 external IPv4 addresses are tested, and no IPv6 (`scripts/conferir-agente.mjs:145-146`).
+- On Windows, the desktop shortcut and the `specialist-agent://` links that `configurar` creates (`packages/cli/src/agente/instalacao.ts:269`, `:311`) are not checked on install or on removal (`scripts/conferir-agente.mjs:26`). Neither is the `bin` folder in the user PATH (`packages/cli/src/agente/sistemas.ts:73`, `:91`): the workflow calls the `.cmd` by its full path (`.github/workflows/testar-instalacao.yml:138`).
+- After `remover --tudo`, only the removal of `~/.specialist-agent/agente` is checked (`scripts/conferir-agente.mjs:62`); the own Node and the data in `~/.specialist-agent`, which remove deletes (`packages/cli/src/agente/instalacao.ts:578`, `:583`), are not.
+- The MCP connector, the context controller and installing a catalog item are not part of this test.
+- `npm ci` runs the install scripts of the dependencies (without `--ignore-scripts`).

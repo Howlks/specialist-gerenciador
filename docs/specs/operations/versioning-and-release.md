@@ -1,51 +1,51 @@
-# Versão e lançamento
+# Versioning and release
 
-> Estado: pronto · Área: operação
+> Status: ready · Area: operations
 
-## O que faz
+## What it does
 
-A Action "Lançar versão" decide o número pelos commits, testa, instala de verdade nos três sistemas, gera o pacote, cria a tag e a Release, publica o mesmo arquivo no npm e publica o site. Há uma versão só para o gerenciador e para o pacote npm.
+The "Lançar versão" Action picks the number from the commits, tests, installs for real on the three systems, builds the package, creates the tag and the Release, publishes the same file to npm and publishes the site. There is a single version for the manager and for the npm package.
 
-## Regras
+## Rules
 
-**Número da versão** (`scripts/versao.mjs`)
-R1. Lê os commits desde a última tag `v*`, no padrão `tipo(escopo): mensagem`. A última tag é a maior versão semver, não a mais recente no histórico; tag `v*` fora do semver é ignorada.
-R2. `feat` sobe a versão do meio; `fix`, `perf`, `refactor` e `revert` sobem a última; `!` depois do tipo ou `BREAKING CHANGE:` no corpo sobe a primeira.
-R3. Commit `docs`, `ci`, `chore`, `test`, `style`, `build`, de tipo desconhecido ou fora do padrão (como `Merge ...`) não pesa. Sem commit que pese: não lança (`lancar=false`).
-R4. Sem a tag da versão que está no `package.json`, lança essa versão mesma.
-R5. `--tipo patch|minor|major` força o peso. `--aplicar <v>` grava a versão em `package.json`, `packages/cli/package.json` e `apps/gerenciador/package.json`. `--tipo` fora de `auto`, `patch`, `minor` e `major` lança erro; `--aplicar` com versão fora do semver também.
-R6. `--notas` gera as notas em Markdown, agrupadas em "Mudanças grandes", "Novidades" e "Correções e melhorias". Sem commit que pese, imprime `Ajustes internos.`.
+**Version number** (`scripts/versao.mjs`)
+R1. Reads the commits since the last `v*` tag, in the pattern `tipo(escopo): mensagem`. The last tag is the highest semver version, not the most recent in the history; a `v*` tag outside semver is ignored.
+R2. `feat` bumps the middle number; `fix`, `perf`, `refactor` and `revert` bump the last one; `!` after the type or `BREAKING CHANGE:` in the body bumps the first one.
+R3. A `docs`, `ci`, `chore`, `test`, `style`, `build` commit, of an unknown type or outside the pattern (such as `Merge ...`) has no weight. With no commit that has weight: no release (`lancar=false`).
+R4. Without the tag for the version in `package.json`, it releases that same version.
+R5. `--tipo patch|minor|major` forces the weight. `--aplicar <v>` writes the version to `package.json`, `packages/cli/package.json` and `apps/gerenciador/package.json`. A `--tipo` other than `auto`, `patch`, `minor` and `major` throws an error; so does `--aplicar` with a version outside semver.
+R6. `--notas` generates the notes in Markdown, grouped into "Mudanças grandes", "Novidades" and "Correções e melhorias". With no commit that has weight, it prints `Ajustes internos.`.
 
 **Action**
-R7. Gatilho: push em `main` ou `v3` que muda `apps/**`, `packages/**` ou `package-lock.json`, e "Run workflow". Só roda sozinha com `SA_AUTOMACAO=ligada`.
-R8. Ordem dos jobs: `versao`; `testar` (`npm ci`, `typecheck`, `test`) e `instalacao` em paralelo; `lancar`; depois `npm` e `site`.
-R9. `lancar` roda `git pull --rebase origin <branch>`, grava a versão, roda `npm install --package-lock-only`, roda `npm pack`, gera `SHA256SUMS.txt` e roda `ligar-agente.mjs`. Depois faz commit `chore(release): vX.Y.Z` (com o `package-lock.json`), cria a tag e dá push na branch.
-R10. `ligar-agente.mjs` grava em `data/config.json` a versão, o endereço do `.tgz` na Release e o sha256 dele. Recusa tag diferente de `v<versão>` e arquivo com outro nome. Um terceiro argumento, `dono/repositorio`, troca o `REPO_DO_PACOTE` no endereço.
-R11. A Release leva o `.tgz` e o `SHA256SUMS.txt`, marcada como a mais recente. As notas são as do `--notas` mais uma seção fixa "Como instalar", com os comandos do PowerShell, do curl e do `npx`.
-R12. O job `npm` só roda com `SA_NPM=ligado`. Recusa tag fora de `vX.Y.Z`. Baixa da Release só o `.tgz` e o `SHA256SUMS.txt`, confere com `sha256sum -c` e publica esse arquivo.
-R13. A publicação no npm usa OIDC (publicação confiável), sem token guardado, com proveniência (`publishConfig.provenance`).
-R14. Versão que já está no npm é pulada. O campo `npm` do "Run workflow" publica uma tag já lançada (formato `vX.Y.Z`).
-R15. O job `site` chama "Publicar o site" na tag nova. Ele depende só de `versao` e `lancar`: com `SA_NPM` desligado, a versão sai na Release e no site, mas não no npm. "Publicar o site" repete a trava `SA_AUTOMACAO` e roda `npm run build`, que roda `scripts/manutencao.mjs` no fim.
-R16. Permissões: o workflow tem só `contents: write`; o job `npm` troca para `contents: read` e `id-token: write`. Uma execução por vez (`concurrency: lancar-versao`, sem cancelar a que está rodando).
-R17. Segredo opcional: `SA_GOOGLE_DESKTOP_SECRET`, usado só no passo que gera o pacote.
+R7. Trigger: push to `main` or `v3` that changes `apps/**`, `packages/**` or `package-lock.json`, and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`.
+R8. Job order: `versao`; `testar` (`npm ci`, `typecheck`, `test`) and `instalacao` in parallel; `lancar`; then `npm` and `site`.
+R9. `lancar` runs `git pull --rebase origin <branch>`, writes the version, runs `npm install --package-lock-only`, runs `npm pack`, generates `SHA256SUMS.txt` and runs `ligar-agente.mjs`. Then it makes the commit `chore(release): vX.Y.Z` (with `package-lock.json`), creates the tag and pushes to the branch.
+R10. `ligar-agente.mjs` writes to `data/config.json` the version, the address of the `.tgz` in the Release and its sha256. It refuses a tag other than `v<versão>` and a file with another name. A third argument, `dono/repositorio`, replaces `REPO_DO_PACOTE` in the address.
+R11. The Release carries the `.tgz` and `SHA256SUMS.txt`, marked as the latest. The notes are the ones from `--notas` plus a fixed "Como instalar" section, with the PowerShell, curl and `npx` commands.
+R12. The `npm` job only runs with `SA_NPM=ligado`. It refuses a tag outside `vX.Y.Z`. It downloads only the `.tgz` and `SHA256SUMS.txt` from the Release, checks them with `sha256sum -c` and publishes that file.
+R13. Publishing to npm uses OIDC (trusted publishing), with no stored token, with provenance (`publishConfig.provenance`).
+R14. A version that is already on npm is skipped. The `npm` field of "Run workflow" publishes an already released tag (format `vX.Y.Z`).
+R15. The `site` job calls "Publicar o site" on the new tag. It depends only on `versao` and `lancar`: with `SA_NPM` off, the version goes out in the Release and on the site, but not on npm. "Publicar o site" repeats the `SA_AUTOMACAO` gate and runs `npm run build`, which runs `scripts/manutencao.mjs` at the end.
+R16. Permissions: the workflow has only `contents: write`; the `npm` job switches to `contents: read` and `id-token: write`. One run at a time (`concurrency: lancar-versao`, without canceling the one running).
+R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that builds the package.
 
-## Arquivos
+## Files
 
 - `scripts/versao.mjs:25` — `classificar`; `:45` — `proximaVersao`; `:80` — `ultimaTag`; `:95` — `aplicar`
-- `scripts/ligar-agente.mjs:15` — argumentos; `:17` — `REPO_DO_PACOTE`
-- `.github/workflows/lancar-versao.yml` — Action; `:32` permissões; `:110` passo de lançar; `:145` permissões do `npm`
-- `.github/workflows/publicar-site.yml:33` — trava do site
-- `package.json:12` — `build` com `manutencao.mjs`
-- `docs/PUBLISHING.md` — passo a passo e a transição de dono
+- `scripts/ligar-agente.mjs:15` — arguments; `:17` — `REPO_DO_PACOTE`
+- `.github/workflows/lancar-versao.yml` — Action; `:32` permissions; `:110` release step; `:145` `npm` permissions
+- `.github/workflows/publicar-site.yml:33` — site gate
+- `package.json:12` — `build` with `manutencao.mjs`
+- `docs/PUBLISHING.md` — step by step and the owner transition
 
-## Testes
+## Tests
 
-- `tests/test-versao.mjs` — peso de cada commit, próxima versão, notas
-- O workflow, `ligar-agente.mjs` e a escolha da última tag não têm teste.
+- `tests/test-versao.mjs` — weight of each commit, next version, notes
+- The workflow, `ligar-agente.mjs` and the choice of the last tag have no test.
 
-## Falhas conhecidas
+## Known failures
 
-- Com `data/manutencao.json` ligado, o job `testar` roda o build com o aviso de manutenção no lugar das páginas, e os testes do site exportado falham (`scripts/manutencao.mjs:16`, `apps/web/test/exportacao.test.ts`). Lançar versão exige desligar a manutenção antes.
-- O endereço gravado ainda é `HerbertJulio/specialist-agent` (`scripts/ligar-agente.mjs:17`). É a transição descrita em `docs/PUBLISHING.md`; depende do redirecionamento do GitHub.
-- O `.tgz` e o `SHA256SUMS.txt` não são assinados (veja `supply-chain.md`).
-- O robô faz commit e push direto na branch do produto (`.github/workflows/lancar-versao.yml:126`).
+- With `data/manutencao.json` on, the `testar` job runs the build with the maintenance notice in place of the pages, and the exported site tests fail (`scripts/manutencao.mjs:16`, `apps/web/test/exportacao.test.ts`). Releasing a version requires turning maintenance off first.
+- The written address is still `HerbertJulio/specialist-agent` (`scripts/ligar-agente.mjs:17`). This is the transition described in `docs/PUBLISHING.md`; it depends on the GitHub redirect.
+- The `.tgz` and `SHA256SUMS.txt` are not signed (see `supply-chain.md`).
+- The robot commits and pushes straight to the product branch (`.github/workflows/lancar-versao.yml:126`).

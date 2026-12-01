@@ -1,51 +1,51 @@
-# Publicação do site e modo manutenção
+# Site publishing and maintenance mode
 
-> Estado: parcial · Área: operação
+> Status: partial · Area: operations
 
-## O que faz
+## What it does
 
-O site é exportado como páginas estáticas em `apps/web/out` e publicado na branch `gh-pages`, que o GitHub Pages serve em `specialistagent.com.br`. O build termina com o modo manutenção, que pode trocar as páginas por um aviso antes da publicação. As regras do modo estão em [site/maintenance-mode.md](../site/maintenance-mode.md).
+The site is exported as static pages in `apps/web/out` and published to the `gh-pages` branch, which GitHub Pages serves at `specialistagent.com.br`. The build ends with maintenance mode, which can replace the pages with a notice before publishing. The rules of the mode are in [site/maintenance-mode.md](../site/maintenance-mode.md).
 
-## Regras
+## Rules
 
-**Action "Publicar o site"**
-R1. Gatilhos: push em `main` ou `v3` que muda `apps/web/**`, `packages/**`, `data/**`, `catalog/**` ou `scripts/**`; fim de "Atualizar catálogo" e de "Vitrine da comunidade" com sucesso; "Run workflow"; chamada por "Lançar versão".
-R2. Só roda sozinha com `SA_AUTOMACAO=ligada`.
-R3. Passos: `npm ci`, `npm run build`, conferir `index.html`, `CNAME`, `.nojekyll` e `catalog.json`, publicar `apps/web/out` em `gh-pages` (com `clean: true`).
-R4. Permissão: `contents: write`. Uma execução por vez. Limite de 20 minutos.
+**"Publicar o site" Action**
+R1. Triggers: push to `main` or `v3` that changes `apps/web/**`, `packages/**`, `data/**`, `catalog/**` or `scripts/**`; successful end of "Atualizar catálogo" and of "Vitrine da comunidade"; "Run workflow"; call from "Lançar versão".
+R2. It only runs on its own with `SA_AUTOMACAO=ligada`.
+R3. Steps: `npm ci`, `npm run build`, check `index.html`, `CNAME`, `.nojekyll` and `catalog.json`, publish `apps/web/out` to `gh-pages` (with `clean: true`).
+R4. Permission: `contents: write`. One run at a time. 20-minute limit.
 
-**Publicar à mão**
-R5. `npm run build && npm run publicar`. O script confere os quatro arquivos, apaga tudo da `gh-pages` (menos `.git`), copia `apps/web/out` por cima e dá push. O efeito é o mesmo de `clean`.
-R6. Cada publicação é um commit novo na `gh-pages`. Site igual ao publicado: não faz nada.
+**Publishing by hand**
+R5. `npm run build && npm run publicar`. The script checks the four files, deletes everything in `gh-pages` (except `.git`), copies `apps/web/out` over it and pushes. The effect is the same as `clean`.
+R6. Each publish is a new commit on `gh-pages`. A site equal to the published one: it does nothing.
 
 **Build**
-R11. `npm run build` roda, nesta ordem: `scripts/dados.mjs`, o build do `apps/web` (com o `postbuild`) e `scripts/manutencao.mjs`. Quando o modo age, todo `.html` de `apps/web/out` vira o aviso, `404.html` inclusive; quando não age, o script sai com 0 sem mexer em nada.
+R11. `npm run build` runs, in this order: `scripts/dados.mjs`, the `apps/web` build (with `postbuild`) and `scripts/manutencao.mjs`. When the mode acts, every `.html` in `apps/web/out` becomes the notice, `404.html` included; when it does not act, the script exits with 0 without touching anything.
 
-**Casos de borda**
-R12. Action chamada por outra, aceita o input `ref` (tag ou branch) e faz o checkout dele. "Lançar versão" passa a tag da versão nova: o site sai da tag, não da branch.
-R13. O `publicar` exige a branch `gh-pages` em `origin`. Sem ela, o `git fetch` falha e o script para.
-R14. O `postbuild` para o build se faltar `.nojekyll`, `index.html`, `404.html`, `catalog.json`, `app.json`, `cursos.json`, `termos.html`, `terms.html`, `.well-known/security.txt` ou `robots.txt`. Ele não cobra o `CNAME`: só a Action (R3) e o `publicar` (R5) cobram.
+**Edge cases**
+R12. An Action called by another one accepts the `ref` input (tag or branch) and checks it out. "Lançar versão" passes the tag of the new version: the site goes out from the tag, not from the branch.
+R13. `publicar` requires the `gh-pages` branch on `origin`. Without it, `git fetch` fails and the script stops.
+R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `catalog.json`, `app.json`, `cursos.json`, `termos.html`, `terms.html`, `.well-known/security.txt` or `robots.txt` is missing. It does not require `CNAME`: only the Action (R3) and `publicar` (R5) require it.
 
-## Arquivos
+## Files
 
-- `.github/workflows/publicar-site.yml:33` — trava e gatilhos; `:17` input `ref`
-- `.github/workflows/lancar-versao.yml:175` — chama a publicação com a tag
-- `scripts/publicar-site.mjs:23` — publicação manual
-- `scripts/manutencao.mjs:17` — quando o modo age
-- `data/manutencao.json` — chave e texto do aviso
-- `apps/web/scripts/pos-build.mjs:32` — confere o export e copia os arquivos de navegação
-- `package.json:12` — ordem do build
+- `.github/workflows/publicar-site.yml:33` — gate and triggers; `:17` `ref` input
+- `.github/workflows/lancar-versao.yml:175` — calls publishing with the tag
+- `scripts/publicar-site.mjs:23` — manual publishing
+- `scripts/manutencao.mjs:17` — when the mode acts
+- `data/manutencao.json` — switch and text of the notice
+- `apps/web/scripts/pos-build.mjs:32` — checks the export and copies the navigation files
+- `package.json:12` — build order
 
-## Testes
+## Tests
 
-- `apps/web/test/exportacao.test.ts` — site exportado. Só pula quando falta `index.html` (`apps/web/test/exportacao.test.ts:12`); não confere se a manutenção agiu. Com o aviso no lugar, falha.
-- Sem teste para `manutencao.mjs` e `publicar-site.mjs`.
+- `apps/web/test/exportacao.test.ts` — exported site. It only skips when `index.html` is missing (`apps/web/test/exportacao.test.ts:12`); it does not check whether maintenance acted. With the notice in place, it fails.
+- No test for `manutencao.mjs` and `publicar-site.mjs`.
 
-## Falhas conhecidas
+## Known failures
 
-- O site está fora do ar: o repositório é privado, o GitHub Pages grátis só publica repositório público, e o domínio devolve 404.
-- `data/manutencao.json:2` está com `ligada: true`. Qualquer publicação por Action sai como aviso.
-- Na `origin/v3` de hoje a trava `SA_AUTOMACAO` não existe (`.github/workflows/publicar-site.yml:30` de lá): "Publicar o site" roda a cada gatilho e grava a página de manutenção na `gh-pages`.
-- Com `ligada: true`, nenhuma versão sai. O job `testar` de "Lançar versão" roda `npm test` (`.github/workflows/lancar-versao.yml:70`), que faz o build numa Action que não é "Validar"; `scripts/manutencao.mjs:16` troca as páginas, e `apps/web/test/exportacao.test.ts:41` e `:45` cobram `<!DOCTYPE html>` e `Specialist <b>Agent</b>`, que o aviso não tem (`scripts/manutencao.mjs:25`). Conclusão por leitura; não foi rodado.
-- O agente instalado lê `/app.json` do site para se atualizar. Em manutenção o arquivo continua publicado; com o Pages desligado, ninguém se atualiza.
-- As páginas de aviso respondem 200 e a `404.html` trocada responde 404 com o aviso (`scripts/manutencao.mjs:67`). Buscadores veem `noindex`, mas não um código de indisponibilidade.
+- The site is offline: the repository is private, free GitHub Pages only publishes public repositories, and the domain returns 404.
+- `data/manutencao.json:2` has `ligada: true`. Any publish by Action goes out as the notice.
+- On today's `origin/v3` the `SA_AUTOMACAO` gate does not exist (`.github/workflows/publicar-site.yml:30` there): "Publicar o site" runs on every trigger and writes the maintenance page to `gh-pages`.
+- With `ligada: true`, no version goes out. The `testar` job of "Lançar versão" runs `npm test` (`.github/workflows/lancar-versao.yml:70`), which runs the build in an Action that is not "Validar"; `scripts/manutencao.mjs:16` replaces the pages, and `apps/web/test/exportacao.test.ts:41` and `:45` require `<!DOCTYPE html>` and `Specialist <b>Agent</b>`, which the notice does not have (`scripts/manutencao.mjs:25`). Conclusion from reading the code; it was not run.
+- The installed agent reads `/app.json` from the site to update itself. In maintenance the file stays published; with Pages off, nobody updates.
+- The notice pages answer 200 and the replaced `404.html` answers 404 with the notice (`scripts/manutencao.mjs:67`). Search engines see `noindex`, but not an unavailability code.
