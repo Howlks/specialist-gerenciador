@@ -12,11 +12,14 @@ import { DIST, loadCliCatalog, versaoPacote } from '../context.ts'
 import { BRAND, CLI, c, fail, say, tilde } from '../ui.ts'
 import { reportUnknown } from './instalar.ts'
 
-/** Para onde a janela vai: combos e códigos SA- viram os ids dos itens, que é o que o gerenciador entende. */
+/**
+ * Para onde a janela vai: combos e códigos SA- viram os ids dos itens, que é o que o gerenciador entende.
+ * `de=terminal` faz o plano não dizer que o pedido veio do site.
+ */
 export function destinoAbrir(alvos: string[], catalogo: Catalog): { ir: string; unknown: Unknown[] } {
   if (!alvos.length) return { ir: '/', unknown: [] }
   const { ids, unknown } = resolveTargets(alvos, indexCatalog(catalogo))
-  return { ir: '/?instalar=' + ids.map(encodeURIComponent).join(','), unknown }
+  return { ir: '/?instalar=' + ids.map(encodeURIComponent).join(',') + '&de=terminal', unknown }
 }
 
 export async function cmdAbrir(alvos: string[], flags: Flags): Promise<number> {

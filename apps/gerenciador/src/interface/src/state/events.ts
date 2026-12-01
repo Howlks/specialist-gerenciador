@@ -17,6 +17,7 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
     let pending = s.pending
     for (const k of j.targets) pending = toggled(pending, k, false)
     set({ jobs, pending, openJobs: j.state === 'waiting' ? toggled(s.openJobs, j.id, true) : s.openJobs })
+    if (i < 0) actions.jobAdded(j)
     if ((j.state === 'done' || j.state === 'error' || j.state === 'manual') && i >= 0 && !toasted.has(j.id)) {
       toasted.add(j.id)
       const { t } = translator(get().lang)
@@ -35,7 +36,7 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
     api.on('usage', (usage) => set((s) => ({ usage, progress: { ...s.progress, usage: null } }))),
     api.on('catalog', (catalog) => set({ catalog, byId: indexById(catalog) })),
     api.on('feed', (feed) => set({ feed: feed || {} })),
-    api.on('request', (r) => actions.openRequest(r, actions.openPlan)),
+    api.on('request', (r) => actions.receiveRequest(r, actions.openPlan)),
     api.on('update', (update) => set({ update })),
     api.on('account', (account) => set({ account })),
   ]

@@ -16,7 +16,7 @@ R5. A primeira cópia pelo `npx` roda `configurar` sem perguntar: início autom�
 R6. O carregador abre a versão de `atual.json`. Se ela não importa, grava a anterior e abre a anterior. Se o `atual.json` não dá para ler, usa a versão instalada mais nova e regrava o arquivo (veja `docs/specs/gerenciador/atualizacao-do-agente.md`, R17).
 R7. O agente do usuário é o processo que `agente.json` nomeia (`pid`) e que responde `/saude` na porta gravada nele, com o mesmo pid. Outro programa na porta, ou o agente de outro usuário, não conta e nunca recebe o código secreto. Agente no ar com versão mais velha que a do pacote é desligado (com o código de `agente.json`) e ligado de novo; se ele não desliga, `abrir` sai com 1 (`nao-desligou`) em vez de fingir que abriu a versão nova.
 R8. A janela abre por `/entrar?c=<código de uso único>&ir=<caminho>`. O código secreto nunca vai no endereço.
-R9. `abrir <itens>` resolve alvos e abre em `/?instalar=<ids>`. Alvo desconhecido: saída 1.
+R9. `abrir <itens>` resolve alvos e abre em `/?instalar=<ids>&de=terminal`: a janela mostra o pedido com origem `app`, não como vindo do site. Alvo desconhecido: saída 1.
 R10. `--sem-janela` liga o agente sem abrir a janela. `SA_SEM_INSTALAR` roda o agente do pacote, sem copiar.
 R11. `agente iniciar` roda em primeiro plano; `--fundo` solta o processo e espera até 15 s. Porta ocupada por outro programa (ou usuário): o agente tenta as `FAIXA_DE_PORTAS` (10) portas seguintes e grava a que usou em `agente.json`; no Windows, `EACCES` (faixa reservada) também passa para a seguinte. Faixa toda ocupada: saída 1. Se o agente já está no ar (trava, R23), `agente iniciar` diz isso e sai com 0.
 R12. `agente parar` usa o código secreto de `agente.json`; sem agente no ar, diz "O agente já está desligado." e sai com 0; se o agente não pode ser achado pelo estado mas existe (a trava tem um processo vivo, ou o `agente.json` está ilegível e um agente responde na porta padrão), não desliga nada, avisa e sai com 1; se o desligamento falha, sai com 1. `agente status` mostra versão no ar, versão instalada e o arquivo de registro. Antes de dar o agente por desligado, `agente status`, `parar` e `remover` esperam até 10 s quando a trava e o `agente.json` nomeiam o mesmo processo vivo e ele não respondeu o `/saude` a tempo (agente ocupado, como na primeira leitura do computador depois de ligar).
@@ -36,7 +36,7 @@ R25. O `configurar` avisa quando o Node dos atalhos está na pasta de um gerenci
 
 ## Arquivos
 
-- `packages/cli/src/commands/abrir.ts:22` — `cmdAbrir`; `:37` — `abrirEm` e as saídas
+- `packages/cli/src/commands/abrir.ts:25` — `cmdAbrir`; `:40` — `abrirEm` e as saídas
 - `packages/cli/src/agente/abrir.ts:32` — `garantirInstalacao`; `:47` — `abrirGerenciador`; `:77` — `pedirAoAgente`
 - `packages/cli/src/agente/caminhos.ts:29` — pastas e carregador
 - `packages/cli/src/agente/processo.ts` — `saude`, `agenteDoEstado`, `agenteSemEstado`, `esperarAgente`, `desligar`; `:53` — `agenteDoEstadoComPaciencia` (R12)

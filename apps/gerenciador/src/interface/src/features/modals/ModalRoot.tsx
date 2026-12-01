@@ -13,6 +13,6 @@ export function ModalRoot() {
   if (modal.type === 'web') return <WebModal files={modal.files} />
   if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
   if (modal.type === 'rollback') return <RollbackModal entryKey={modal.key} />
-  if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} />
+  if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} from={modal.from} />
   return <EraseModal />
 }

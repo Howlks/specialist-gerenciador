@@ -44,8 +44,8 @@ R19. O cálculo roda na janela, sem pedido de rede e sem enviar nada: o uso fica
 - `apps/gerenciador/src/agente/scanner.ts:42` — `tokens` e `tokensEstimado` pelo núcleo (R9); `apps/gerenciador/src/shared/types.ts:40` — `Entry`
 - `apps/gerenciador/src/interface/src/state/derived.ts:53` — `usageOf` com `porPasta` e `useDicas` (R4 a R8, R11); `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — veredito de R8
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:123` — faixa (R12); `apps/gerenciador/src/interface/src/features/dicas/DicasScreen.tsx` — novo (R13); `apps/gerenciador/src/interface/src/features/modals/DicaModal.tsx` — novo (R14)
-- `apps/gerenciador/src/interface/src/features/shell/views.ts:13` e `apps/gerenciador/src/interface/src/state/store.ts:25` — a view `dicas`
-- `apps/gerenciador/src/interface/src/state/actions.ts:150` — ações de R14 a R17; `apps/gerenciador/src/agente/store.ts:10` — `dicasDispensadas` em `AJUSTE_VALIDO`; `apps/gerenciador/src/agente/store.ts:7` — padrão
+- `apps/gerenciador/src/interface/src/features/shell/views.ts:13` e `apps/gerenciador/src/interface/src/state/store.ts:26` — a view `dicas`
+- `apps/gerenciador/src/interface/src/state/actions.ts:168` — ações de R14 a R17; `apps/gerenciador/src/agente/store.ts:10` — `dicasDispensadas` em `AJUSTE_VALIDO`; `apps/gerenciador/src/agente/store.ts:7` — padrão
 - `scripts/validar.mjs:134` — `equivale` (R18); `apps/gerenciador/src/interface/src/i18n/pt/screens.ts` e `en/screens.ts` — textos
 
 ## Testes
