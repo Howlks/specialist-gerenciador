@@ -217,4 +217,27 @@ describe('versões anteriores', () => {
     const sem = await novidades({ ...skill, commit: undefined }, byId.x, { status: 'atualizar', latest: '3333333' }, v.anterior(skill.key), undefined, 'pt')
     expect(sem?.compare).toBe(`https://github.com/dono/x/compare/${NOVO}...3333333`)
   })
+
+  test('novidades da tarefa terminada (Fila): começam na versão guardada antes da atualização', async () => {
+    const v = criarVersoes({ ctx: { data: tmp() } })
+    // Em NOVO, atualizou para SHA: a guardada é NOVO e a em uso, SHA.
+    await v.antesDeAtualizar([{ ...skill, itemId: 'x', commit: NOVO }], byId)
+    const depois = { ...skill, commit: SHA }
+    const feita = await novidades(depois, byId.x, { status: 'atualizado' }, v.anterior(skill.key), undefined, 'pt')
+    expect(feita?.compare).toBe(`https://github.com/dono/x/compare/${NOVO}...HEAD`)
+    // Antes da verificação de novo, a situação ainda diz "atualizar" para a versão que já está em uso.
+    const aindaVelha = await novidades(depois, byId.x, { status: 'atualizar', latest: SHA.slice(0, 7) }, v.anterior(skill.key), undefined, 'pt')
+    expect(aindaVelha?.compare).toBe(`https://github.com/dono/x/compare/${NOVO}...${SHA.slice(0, 7)}`)
+    // Sem versão guardada, vale a em uso.
+    expect((await novidades(depois, byId.x, { status: 'atualizado' }, null, undefined, 'pt'))?.compare).toBe(`https://github.com/dono/x/compare/${SHA}...HEAD`)
+  })
+
+  test('novidades por versão: o "de" segue a mesma regra', async () => {
+    const v = criarVersoes({ ctx: { data: tmp() } })
+    await v.antesDeAtualizar([{ ...plug, version: '1.0.0' }], byId)
+    const pendente = await novidades({ ...plug, version: '1.1.0' }, byId.x, { status: 'atualizar', latest: '1.2.0' }, v.anterior(plug.key), undefined, 'pt')
+    expect(pendente?.from).toBe('1.1.0')
+    const feita = await novidades({ ...plug, version: '1.1.0' }, byId.x, { status: 'atualizado', latest: '1.1.0' }, v.anterior(plug.key), undefined, 'pt')
+    expect(feita?.from).toBe('1.0.0')
+  })
 })

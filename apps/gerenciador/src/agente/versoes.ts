@@ -259,9 +259,15 @@ const limparNotas = (s: string) => s.replace(/\r\n/g, '\n').replace(/<[^>]*>/g, 
 export async function novidades(e: Entry, m: CatalogItem | null | undefined, status: StatusInfo | null | undefined, anterior: PreviousVersion | null, f: FetchLike | undefined, lang: Lang): Promise<Changelog | null> {
   const repo = repoDe(e, m)
   if (!repo) return null
-  // O "de" é o commit em uso: o guardado é de antes da última atualização e traria commits já instalados.
-  const de = [e.commit, anterior?.commit].find((c) => !!c && COMMIT.test(c)) || null
   const para = status?.latest || null
+  // Com atualização pendente (a gaveta, a tarefa na fila), o "de" é a versão em uso: a guardada é de antes da última
+  // atualização e traria o que já está instalado. Depois de atualizar (a tarefa terminada na Fila), o "de" é a guardada
+  // antes dela: a versão em uso já é a nova e a comparação sairia vazia.
+  const jaNaUltima = !!para && ((!!e.commit && e.commit.toLowerCase().startsWith(para.toLowerCase())) || (!!e.version && e.version.replace(/^v/, '') === para.replace(/^v/, '')))
+  const pendente = status?.status === 'atualizar' && !jaNaUltima
+  const ordem = <T>(emUso: T, guardada: T) => (pendente ? [emUso, guardada] : [guardada, emUso])
+  const de = ordem(e.commit, anterior?.commit).find((c) => !!c && COMMIT.test(c)) || null
+  const deVersao = ordem(e.version, anterior?.version).find((v) => !!v) || null
   const porCommit = !!de && COMMIT.test(de) && (!para || COMMIT.test(para))
   if (porCommit) {
     return { repo, from: de!.slice(0, 7), to: para, title: null, notes: null, url: null, compare: `https://github.com/${repo}/compare/${de}...${para || 'HEAD'}`, lang }
@@ -276,13 +282,13 @@ export async function novidades(e: Entry, m: CatalogItem | null | undefined, sta
         if (!r.ok) continue
         const j = (await r.json()) as { name?: string; tag_name?: string; body?: string; html_url?: string }
         const link = typeof j.html_url === 'string' && j.html_url.startsWith(`https://github.com/${repo}/`) ? j.html_url : `https://github.com/${repo}/releases`
-        return { repo, from: anterior?.version || e.version || null, to: versao || j.tag_name || null, title: String(j.name || j.tag_name || '').slice(0, 200) || null, notes: j.body ? limparNotas(String(j.body)) : null, url: link, compare: null, lang }
+        return { repo, from: deVersao, to: versao || j.tag_name || null, title: String(j.name || j.tag_name || '').slice(0, 200) || null, notes: j.body ? limparNotas(String(j.body)) : null, url: link, compare: null, lang }
       } catch {
         // sem internet: tenta o próximo e, no fim, devolve só o link
       }
     }
   }
-  return { repo, from: anterior?.version || e.version || null, to: versao, title: null, notes: null, url: `https://github.com/${repo}/releases`, compare: null, lang }
+  return { repo, from: deVersao, to: versao, title: null, notes: null, url: `https://github.com/${repo}/releases`, compare: null, lang }
 }
 
 /**
