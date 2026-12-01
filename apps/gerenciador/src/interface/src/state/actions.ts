@@ -165,11 +165,29 @@ export function createActions(store: Store, api: SaApi) {
         if (!job) set((st) => ({ pending: toggled(st.pending, key, false) }))
       }
     },
+    // Os ociosos do período que a tela mostra. Como o liga/desliga de um item: pula o ocupado e marca pendente antes de
+    // pedir, então um segundo clique não pede de novo o mesmo item.
     async disableIdle() {
       const s = get()
+      const ocupados = busyKeys(s.jobs, s.pending)
+      const alvos = idleEntries(s.scan.entries, s.usage?.[s.usageDays]).map((e) => e.key).filter((k) => !ocupados.has(k))
+      if (!alvos.length) return
+      set((st) => ({ pending: alvos.reduce((p, k) => toggled(p, k, true), st.pending) }))
       let feitas = 0
-      for (const e of idleEntries(s.scan.entries, s.usage?.[30])) if (await api.toggle(e.key, false)) feitas++
+      let falhou = false
+      for (const key of alvos) {
+        let job = null
+        try {
+          job = await api.toggle(key, false)
+        } catch {
+          falhou = true
+        }
+        if (job) feitas++
+        // Sem tarefa, o item não pode ficar ocupado esperando um evento que não vem.
+        else set((st) => ({ pending: toggled(st.pending, key, false) }))
+      }
       if (feitas) toast(tr()('toast.disabling'))
+      if (falhou) toast(tr()('err.action'))
     },
     askRemove: (key: string) => set({ modal: { type: 'remove', key } }),
     async remove(key: string) {
