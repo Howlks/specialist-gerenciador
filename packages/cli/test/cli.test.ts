@@ -36,6 +36,14 @@ function throws(fn: () => unknown, msg: string, check: (e: any) => boolean = () 
 const rejects = (p: Promise<unknown>, msg: string) => expect(p, msg).rejects.toBeTruthy()
 
 describe('terminal', () => {
+  it('mcp: as ferramentas do catálogo chamam o selo de análise, nunca de verificação', () => {
+    for (const nome of ['search_catalog', 'get_item']) {
+      const d = TOOLS.find((t) => t.name === nome)!.description
+      expect(d, nome).toMatch(/security analysis/)
+      expect(d, nome).not.toMatch(/verified|verify|security check|safe|guarantee/i)
+    }
+  })
+
   it('pro (sem internet)', async () => {
     eq(DEFAULT_PRO_REPO, '', 'sem conta patrocinada no código, o Pro não tem repositório')
     throws(() => proRepo({}), 'sem conta patrocinada, o Pro fica fechado', (e) => /ainda não abriu/.test(e.message))

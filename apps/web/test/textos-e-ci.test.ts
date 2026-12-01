@@ -13,4 +13,11 @@ describe('selo de segurança', () => {
     expect(selo.filter(([, v]) => PROMESSA.test(v.join(' ')))).toEqual([])
     expect(TEXTOS['seg.b.ok']).toEqual(['Analisado', 'Analyzed'])
   })
+
+  it('o selo de README aponta para a análise de cada projeto, sem prometer verificação', () => {
+    const [pt, en] = TEXTOS['selo.r3']!
+    expect([pt, en].join(' ')).not.toMatch(PROMESSA)
+    expect(pt).toMatch(/análise de segurança/)
+    expect(en).toMatch(/security analysis/)
+  })
 })

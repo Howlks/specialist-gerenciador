@@ -31,7 +31,7 @@ R16. O idioma do selo segue o da página até a pessoa escolher outro.
 ### Textos do selo de segurança na gaveta
 R17. O texto do achado usa primeiro a chave do nível (`seg.f.<id>.<nivel>`), depois a geral. Id fora dos 22 cai em `seg.f.outro`, com o id no texto.
 R18. Com selo, a seção "Confiança" da gaveta não repete os avisos de projeto novo e parado.
-R19. Os textos do selo e do resumo (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `seg.whenV`, `seg.revisado`, `seg.link`, `seg.packRisk`, `seg.setRisk`) dizem "Analisado" ("Analyzed") e "análise" ("analysis"), nunca verificado, seguro ou garantido.
+R19. Os textos do selo e do resumo (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `seg.whenV`, `seg.revisado`, `seg.link`, `seg.packRisk`, `seg.setRisk`) dizem "Analisado" ("Analyzed") e "análise" ("analysis"), nunca verificado, seguro ou garantido. O aviso de risco que o build grava no item (`risco`, `en.risco`, `scripts/catalogo-publico.mjs:26-27`), o `selo.r3` da página `/selo` e as descrições de `search_catalog` e `get_item` no MCP também falam em "análise de segurança" ("security analysis").
 
 ## Arquivos
 - `apps/web/src/features/seguranca/seguranca.ts:19` — nível com a revisão, texto do achado, commit curto
@@ -49,8 +49,9 @@ R19. Os textos do selo e do resumo (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`,
 - `apps/web/test/textos.test.ts` — 8 verificações e 22 avisos com os mesmos ids da checagem
 - `apps/web/test/legal.test.ts` — página de segurança: só as 8 verificações, não os 22 avisos
 - `apps/web/test/selo.test.tsx` — trecho, imagens, página e `?item=`
-- `apps/web/test/textos-e-ci.test.ts` — textos do selo sem verificado, seguro nem garantido (R19)
-- `tests/test-seguranca.mjs:104` — risco vira uso avançado, sai do pack e a revisão desfaz
+- `apps/web/test/textos-e-ci.test.ts` — textos do selo e `selo.r3` sem verificado, seguro nem garantido (R19)
+- `tests/test-seguranca.mjs:104` — risco vira uso avançado, sai do pack e a revisão desfaz; o aviso de risco diz "análise" (R19)
+- `packages/cli/test/cli.test.ts:39` — `search_catalog` e `get_item` dizem "security analysis" (R19)
 - Sem teste: R5 (commit curto, `notaEn`, link), R7 (descarte), R17 e R18.
 
 ## Falhas conhecidas

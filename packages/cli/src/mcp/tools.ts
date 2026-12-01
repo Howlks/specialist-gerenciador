@@ -79,7 +79,7 @@ export const TOOLS = [
   {
     name: 'get_item',
     curta: 'Details of one catalog item, with its risk warning when advancedUse.',
-    description: 'Full details of one catalog item: what it does, how to use it, requirements, whether it runs on this PC, its security check and the packs it belongs to.',
+    description: 'Full details of one catalog item: what it does, how to use it, requirements, whether it runs on this PC, its security analysis and the packs it belongs to.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
   {
