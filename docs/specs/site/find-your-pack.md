@@ -1,48 +1,48 @@
-# Ache o seu pack
+# Find your pack
 
-> Estado: pronto · Área: site
+> Status: ready · Area: site
 
-## O que faz
+## What it does
 
-A pessoa escreve o que quer fazer e o site sugere um pack e alguns itens do catálogo.
-É casamento de palavras no navegador. Sem IA, sem custo e sem enviar o texto.
+The user writes what they want to do and the site suggests a pack and some catalog items.
+It is word matching in the browser. No AI, no cost and the text is not sent anywhere.
 
-## Regras
+## Rules
 
-R1. Texto com menos de 3 caracteres, sem os espaços das pontas, mostra um aviso e não busca.
-R2. O texto é lido sem acento e em minúsculas. Vale em português e em inglês.
-R3. Raízes: o texto é cortado em tudo que não é `a-z` nem `0-9` (dígito conta como letra). Entra a palavra com 4 caracteres ou mais, fora a lista `PARAR`. Exceções de 3: `apk`, `api`, `ctf`. Esse limite vale só para as raízes, não para os sinônimos (R5).
-R4. Cada raiz é cortada nos 5 primeiros caracteres e conta quando aparece como trecho do texto comparado.
-R5. Há uma tabela de sinônimos por categoria (`SIN`) e outra por tema de pack (`TEMA_SIN`). Elas casam por trecho no texto inteiro, sem limite de tamanho: `dev`, `bug`, `app` e `3d` contam. Alguns termos levam espaço para pedir palavra solta, como `' dub '` e `'mod '`.
-R6. Pontos do pack: raízes no nome, objetivo e frase (PT e EN) valem 2 por acerto; no nome do tema (PT e EN), 1,5; mais os pontos do tema (R16); raízes nos nomes dos itens, 1; a média dos pontos de categoria dos itens do pack, vezes 1,5.
-R7. Só entra pack com 1,5 ponto ou mais. Ganha o de maior pontuação; no empate, o que vem antes no catálogo.
-R8. Itens extras: fora do pack escolhido, com 500 estrelas ou mais (`limiteEstrelas` do catálogo) ou do tipo `mod`.
-R9. Item que não roda no PC perde 3 pontos. Item com selo `risco` perde 5. Item com veredito `ok` ou `addon` ganha 0,5.
-R10. Só entra item com mais de 2 pontos, do maior para o menor; no empate, o de mais estrelas. No máximo 4 itens com pack, 6 sem pack.
-R11. Sem pack e sem item, a tela diz que não achou nada.
-R12. O resultado abre numa janela com o pedido da pessoa, o cartão do pack e a lista de itens com veredito e selo.
-R13. "Plugar" põe os itens sugeridos no setup. É o botão principal só quando não há pack. O pack é plugado pelo próprio cartão.
-R14. Quatro ideias prontas preenchem o campo e buscam na hora.
-R15. Cada sinônimo de categoria achado soma o peso da categoria: `pixel` 3; `dub` 2,5; `legenda`, `avatar`, `musica`, `jogos`, `local`, `auto` e `docs` 2; `voz`, `img`, `anim` e `mods` 1,5; as outras 1. Várias palavras da mesma categoria somam.
-R16. Cada sinônimo de tema achado soma 0,75 ao tema, até 3.
-R17. Pontos do item: raízes no nome, nome traduzido, `sub` e `what` (PT e EN) valem 1,5 por acerto; cada categoria do item soma 1,5 vezes os pontos dela (R15).
-R18. O nome do item fecha a janela e abre a gaveta dele. Com a janela fechada, o link `assist.again` reabre o último resultado.
+R1. Text with fewer than 3 characters, after trimming the spaces at the ends, shows a warning and does not search.
+R2. The text is read without accents and in lowercase. It works in Portuguese and in English.
+R3. Stems: the text is split on everything that is not `a-z` or `0-9` (a digit counts as a letter). A word with 4 characters or more goes in, except the `PARAR` list. 3-character exceptions: `apk`, `api`, `ctf`. This limit only applies to stems, not to synonyms (R5).
+R4. Each stem is cut to its first 5 characters and counts when it appears as a fragment of the compared text.
+R5. There is a synonym table per category (`SIN`) and another per pack theme (`TEMA_SIN`). They match by fragment on the whole text, with no length limit: `dev`, `bug`, `app` and `3d` count. Some terms carry a space to ask for a standalone word, such as `' dub '` and `'mod '`.
+R6. Pack score: stems in the name, goal and tagline (PT and EN) are worth 2 per hit; in the theme name (PT and EN), 1.5; plus the theme points (R16); stems in the item names, 1; the average of the category points of the pack items, times 1.5.
+R7. Only a pack with 1.5 points or more goes in. The highest score wins; on a tie, the one that comes first in the catalog.
+R8. Extra items: outside the chosen pack, with 500 stars or more (`limiteEstrelas` of the catalog) or of type `mod`.
+R9. An item that does not run on the PC loses 3 points. An item with the `risco` seal loses 5. An item with verdict `ok` or `addon` gains 0.5.
+R10. Only an item with more than 2 points goes in, from highest to lowest; on a tie, the one with more stars. At most 4 items with a pack, 6 without a pack.
+R11. With no pack and no item, the screen says it found nothing.
+R12. The result opens in a window with the user's request, the pack card and the item list with verdict and seal.
+R13. "Plugar" ("Plug in") puts the suggested items in the setup. It is the main button only when there is no pack. The pack is plugged in from its own card.
+R14. Four ready-made ideas fill the field and search right away.
+R15. Each category synonym found adds the category weight: `pixel` 3; `dub` 2.5; `legenda`, `avatar`, `musica`, `jogos`, `local`, `auto` and `docs` 2; `voz`, `img`, `anim` and `mods` 1.5; the others 1. Several words of the same category add up.
+R16. Each theme synonym found adds 0.75 to the theme, up to 3.
+R17. Item score: stems in the name, translated name, `sub` and `what` (PT and EN) are worth 1.5 per hit; each category of the item adds 1.5 times its points (R15).
+R18. The item name closes the window and opens its drawer. With the window closed, the `assist.again` link reopens the last result.
 
-## Arquivos
+## Files
 
-- `apps/web/src/features/achar-pack/achar.ts:10` — tabelas `SIN`, `PESO`, `TEMA_SIN`, `PARAR` e `CURTAS`
-- `apps/web/src/features/achar-pack/achar.ts:52` — pontos de categoria e de tema
-- `apps/web/src/features/achar-pack/achar.ts:60` — raízes e pontuação de packs e itens
-- `apps/web/src/features/achar-pack/CartaoAchar.tsx:23` — resultado: pack, itens e Plugar
-- `apps/web/src/features/achar-pack/CartaoAchar.tsx:69` — campo, ideias, aviso e janela
+- `apps/web/src/features/achar-pack/achar.ts:10` — tables `SIN`, `PESO`, `TEMA_SIN`, `PARAR` and `CURTAS`
+- `apps/web/src/features/achar-pack/achar.ts:52` — category and theme points
+- `apps/web/src/features/achar-pack/achar.ts:60` — stems and scoring of packs and items
+- `apps/web/src/features/achar-pack/CartaoAchar.tsx:23` — result: pack, items and Plugar
+- `apps/web/src/features/achar-pack/CartaoAchar.tsx:69` — field, ideas, warning and window
 
-## Testes
+## Tests
 
-- `apps/web/test/logica.test.ts:178` — pack certo nos dois idiomas, itens extras fora do pack e nada quando nada combina
-- Sem teste dos pesos, dos desempates nem da janela de resultado.
+- `apps/web/test/logica.test.ts:178` — right pack in both languages, extra items outside the pack and nothing when nothing matches
+- No test of the weights, the tie-breaks or the result window.
 
-## Falhas conhecidas
+## Known failures
 
-- As tabelas de sinônimos são fixas no código (`apps/web/src/features/achar-pack/achar.ts:10-40`). Tema novo só casa pelo nome (`apps/web/src/features/achar-pack/achar.ts:73`). Categoria nova não casa nem pelo nome: o rótulo da categoria no catálogo nunca é comparado (`apps/web/src/features/achar-pack/achar.ts:54` e `apps/web/src/features/achar-pack/achar.ts:70`). Hoje as 18 categorias e os 7 temas de `catalog/catalog.json` têm entrada nas tabelas.
-- Tudo casa por trecho, não por palavra inteira (`apps/web/src/features/achar-pack/achar.ts:54`, `:56` e `:66`). Dá falso positivo: `arte` (img) em "parte", `tema` (mods) em "sistema".
-- A regra de pontuação mora em `apps/web/src/features/achar-pack/achar.ts`, não em `packages/core`, como o `AGENTS.md` pede para regra de negócio.
+- The synonym tables are fixed in the code (`apps/web/src/features/achar-pack/achar.ts:10-40`). A new theme only matches by name (`apps/web/src/features/achar-pack/achar.ts:73`). A new category does not match even by name: the category label in the catalog is never compared (`apps/web/src/features/achar-pack/achar.ts:54` and `apps/web/src/features/achar-pack/achar.ts:70`). Today the 18 categories and the 7 themes of `catalog/catalog.json` have an entry in the tables.
+- Everything matches by fragment, not by whole word (`apps/web/src/features/achar-pack/achar.ts:54`, `:56` and `:66`). This gives false positives: `arte` (img) in "parte", `tema` (mods) in "sistema".
+- The scoring rule lives in `apps/web/src/features/achar-pack/achar.ts`, not in `packages/core`, as `AGENTS.md` asks for business rules.

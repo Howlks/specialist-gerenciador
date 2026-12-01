@@ -1,51 +1,51 @@
-# Meu setup
+# My setup
 
-> Estado: pronto · Área: site
+> Status: ready · Area: site
 
-## O que faz
-Mostra o que a pessoa plugou, com as dependências, separado por onde funciona.
-O painel ao lado leva à instalação: o gerenciador, os avisos e os scripts.
+## What it does
+Shows what the user plugged in, with the dependencies, grouped by where it works.
+The side panel leads to installation: the manager, the warnings and the scripts.
 
-## Regras
-R1. Plugar e desplugar um item (`alternar`) grava em `setup` e mostra um aviso. Ao plugar, o aviso cita as dependências diretas (`deps`) que ainda não estavam no setup.
-R2. As dependências são resolvidas pelo pacote core: cada uma entra antes de quem precisa dela.
-R3. Grupos: Claude Code no PC (item sem `app`), programas (`app`), Claude no navegador (`chat`) e Claude Code na web (`ccweb`). Um item pode aparecer em mais de um.
-R4. O cabeçalho mostra o total com dependências e quantos já estão instalados.
-R5. "Limpar" esvazia o setup sem confirmação e fecha a caixa de compartilhar. "Desfazer" aparece na tela vazia e vale só até sair da página.
-R6. Peso no contexto: soma o campo `ctx` dos itens com `ccpc` e sem `app`. Até 4 é leve, até 8 é médio, acima é pesado. O medidor vai de 4 a 100%, numa escala de 12.
-R7. O medidor de peso só aparece com algum item que não seja programa.
-R8. O que vai para o instalador: tudo menos o instalado. A caixa "incluir instalados" (`incl`) põe de volta.
-R9. Avisos do painel: uso avançado, selo `risco`, não roda no PC, roda devagar, sem versão para o sistema, baixa modelos grandes.
-R10. Cartão do gerenciador: sem o agente publicado (`app.agente.url` vazio), não aparece. No celular (`pc.os` ou navegador `mobile`), mostra só a nota `app.mobile`. No computador, mostra o comando de instalação, "Abrir o gerenciador" e, com itens a instalar, o botão "instalar" de um clique.
-R11. Os scripts ficam fechados quando o agente está publicado e abertos quando não está.
-R12. A régua no rodapé aparece nas páginas do grupo `(site)` com o setup não vazio, menos em `/setup`. Mostra até 12 tomadas, "+N" para o resto e o total com dependências. As páginas legais e a de página não encontrada não têm régua.
-R13. O cabeçalho mostra, ao lado do link, quantos itens foram escolhidos (sem dependências), quando há algum.
-R14. Com a conta ligada, o setup sincroniza 2 s depois de cada mudança, inclusive o "Limpar"; o "Desfazer" grava de novo (ver [site-google-account.md](site-google-account.md)).
-R15. Pacote, código, link e "Ache o seu pack" entram por `adicionar`: id desconhecido ou repetido fica fora. O aviso conta os novos ou diz `toast.already`, sem citar dependências.
-R16. Na linha, o X de desplugar só aparece no item escolhido. Uma dependência puxada por outro item não sai sozinha e mostra de quem é.
-R17. "Compartilhar" mostra o código do setup (`codigoDoSetup`, com o prefixo da marca).
-R18. O link "Abrir o gerenciador" leva ao endereço do gerenciador sem itens, ao `linkInstalar` com até 30 itens e ao `linkSetup` (código) acima de 30.
-R19. Com o setup vazio, o painel mostra só o cartão do gerenciador, sem itens.
-R20. Scripts: "Baixar" e "Copiar" só funcionam com o termo aceito. A caixa mostra o seletor de sistema, os pré-requisitos do sistema e a prévia do script. Sem nada a instalar, mostra `set.allInst` no lugar dos botões.
+## Rules
+R1. Plugging an item in and out (`alternar`) writes to `setup` and shows a toast. When plugging in, the toast names the direct dependencies (`deps`) not yet in the setup.
+R2. Dependencies are resolved by the core package: each one comes before whatever needs it.
+R3. Groups: Claude Code on the PC (item without `app`), programs (`app`), Claude in the browser (`chat`) and Claude Code on the web (`ccweb`). An item can show in more than one.
+R4. The header shows the total with dependencies and how many are already installed.
+R5. "Limpar" ("Clear") empties the setup without confirmation and closes the share box. "Desfazer" ("Undo") appears on the empty screen and only works until the user leaves the page.
+R6. Context weight: sums the `ctx` field of the items with `ccpc` and without `app`. Up to 4 is light, up to 8 is medium, above that is heavy. The meter goes from 4 to 100%, on a scale of 12.
+R7. The weight meter only shows with some item that is not a program.
+R8. What goes to the installer: everything except what is installed. The "incluir instalados" box (`incl`) puts them back.
+R9. Panel warnings: advanced use, `risco` seal, does not run on the PC, runs slowly, no version for the system, downloads large models.
+R10. Manager card: with no agent published (`app.agente.url` empty), it does not show. On a phone (`pc.os` or browser `mobile`), it only shows the `app.mobile` note. On a computer, it shows the install command, "Abrir o gerenciador" ("Open the manager") and, with items to install, the one-click "instalar" ("Install") button.
+R11. The scripts are collapsed when the agent is published and expanded when it is not.
+R12. The ruler in the footer shows on the pages of the `(site)` group with a non-empty setup, except on `/setup`. It shows up to 12 sockets, "+N" for the rest and the total with dependencies. The legal pages and the not-found page have no ruler.
+R13. The header shows, next to the link, how many items were chosen (without dependencies), when there are any.
+R14. With the account connected, the setup syncs 2 s after each change, including "Limpar"; "Desfazer" writes again (see [site-google-account.md](site-google-account.md)).
+R15. Package, code, link and "Ache o seu pack" ("Find your pack") come in through `adicionar`: an unknown or repeated id stays out. The toast counts the new ones or says `toast.already`, without naming dependencies.
+R16. In the row, the unplug X only shows on the chosen item. A dependency pulled by another item does not leave on its own and shows whose it is.
+R17. "Compartilhar" ("Share") shows the setup code (`codigoDoSetup`, with the brand prefix).
+R18. The "Abrir o gerenciador" ("Open the manager") link goes to the manager address with no items, to `linkInstalar` with up to 30 items and to `linkSetup` (code) above 30.
+R19. With an empty setup, the panel only shows the manager card, without items.
+R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the disclaimer accepted. The box shows the system selector, the system prerequisites and the script preview. With nothing to install, it shows `set.allInst` in place of the buttons.
 
-## Arquivos
-- `apps/web/src/features/setup/useSetup.ts:13` — plugar, adicionar e trocar tudo
-- `apps/web/src/features/setup/resolver.ts:30` — peso no contexto
-- `apps/web/src/features/setup/resolver.ts:41` — o que vai para o instalador
-- `apps/web/src/features/setup/MeuSetup.tsx:62` — limpar, desfazer e compartilhar
-- `apps/web/src/features/setup/GruposSetup.tsx:23` — grupos
-- `apps/web/src/features/setup/LinhaSetup.tsx:89` — desplugar pela linha
-- `apps/web/src/features/setup/PainelInstalar.tsx:17` — avisos e painel
-- `apps/web/src/features/setup/Scripts.tsx:37` — scripts e termo
-- `apps/web/src/features/app/CartaoApp.tsx:40` — cartão do gerenciador
-- `apps/web/src/features/layout/Regua.tsx:16` — régua, montada só em `apps/web/src/features/layout/Moldura.tsx:45`
-- `apps/web/src/features/layout/Cabecalho.tsx:40` — contagem no cabeçalho
+## Files
+- `apps/web/src/features/setup/useSetup.ts:13` — plug in, add and replace all
+- `apps/web/src/features/setup/resolver.ts:30` — context weight
+- `apps/web/src/features/setup/resolver.ts:41` — what goes to the installer
+- `apps/web/src/features/setup/MeuSetup.tsx:62` — clear, undo and share
+- `apps/web/src/features/setup/GruposSetup.tsx:23` — groups
+- `apps/web/src/features/setup/LinhaSetup.tsx:89` — unplug from the row
+- `apps/web/src/features/setup/PainelInstalar.tsx:17` — warnings and panel
+- `apps/web/src/features/setup/Scripts.tsx:37` — scripts and disclaimer
+- `apps/web/src/features/app/CartaoApp.tsx:40` — manager card
+- `apps/web/src/features/layout/Regua.tsx:16` — ruler, mounted only in `apps/web/src/features/layout/Moldura.tsx:45`
+- `apps/web/src/features/layout/Cabecalho.tsx:40` — count in the header
 
-## Testes
-- `apps/web/test/componentes.test.tsx` — título vazio, grupos, termo antes do download, plugar pelo cartão
-- `apps/web/test/logica.test.ts` — dependências antes, instalados fora, links do app
-- Sem teste: o cartão do gerenciador no setup (R10), a régua (R12), Limpar e Desfazer (R5).
+## Tests
+- `apps/web/test/componentes.test.tsx` — empty title, groups, disclaimer before download, plug in from the card
+- `apps/web/test/logica.test.ts` — dependencies first, installed left out, app links
+- No test: the manager card in the setup (R10), the ruler (R12), Clear and Undo (R5).
 
-## Falhas conhecidas
-- O peso no contexto é a soma de um campo manual do catálogo, não uma medida de tokens.
-- suspeita: no celular com o agente publicado, os scripts vêm fechados mesmo sem cartão do gerenciador. `apps/web/src/features/setup/PainelInstalar.tsx:94` usa `useTemApp`, que não olha o celular; `useNoCelular` existe em `apps/web/src/features/app/useTemApp.ts:20`.
+## Known failures
+- The context weight is the sum of a manual catalog field, not a token measurement.
+- suspected: on a phone with the agent published, the scripts come collapsed even without the manager card. `apps/web/src/features/setup/PainelInstalar.tsx:94` uses `useTemApp`, which does not check the phone; `useNoCelular` exists in `apps/web/src/features/app/useTemApp.ts:20`.

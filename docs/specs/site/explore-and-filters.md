@@ -1,55 +1,55 @@
-# Explorar e filtros
+# Explore and filters
 
-> Estado: pronto · Área: site
+> Status: ready · Area: site
 
-## O que faz
-Lista os itens do catálogo com busca, 15 grupos de filtro, faixas, ordem e contagens.
-A regra é a do pacote core, a mesma do gerenciador. O filtro vai para a URL e fica salvo no navegador.
+## What it does
+Lists the catalog items with search, 15 filter groups, ranges, sort order and counts.
+The rule is the one in the core package, the same as the manager's. The filter goes to the URL and stays saved in the browser.
 
-## Regras
-R1. Grupos: `tipo`, `alvo`, `uso`, `cat`, `env`, `so`, `gpu`, `licenca`, `seg`, `midia`, `linguagem`, `tamanho`, `rede`, `acesso`, `estado`. Valores do mesmo grupo somam; grupos diferentes se cruzam.
-R2. Fora dos grupos: "cabe no meu PC", estrelas mínimo e máximo, contribuidores, dias desde o último push, aceita apoio e "projetos novos".
-R3. Ordens: `relevancia`, `estrelas`, `atualizado`, `tamanho`, `nome`, `contrib`, `novos`.
-R4. Item com menos estrelas que `limiteEstrelas` (500) fica escondido. A tela mostra quantos e um botão para mostrar.
-R5. Busca: sem acento, nos dois idiomas. Casa a palavra igual, o começo da palavra e, com 3 letras ou mais, um trecho dela. Erro de digitação só em termo com 4 letras ou mais (1 erro; 2 erros com 8 letras ou mais), na palavra inteira ou no começo dela.
-R6. Parâmetros da URL: `q`, `ordem`, `emin`, `emax`, `contrib`, `dias`, `cabe`, `novos`, `apoio`, e por grupo `tipo`, `ia`, `uso`, `cat`, `onde`, `so`, `placa`, `lic`, `seg`, `midia`, `ling`, `tam`, `rede`, `conta`, `estado`.
-R7. Limites na leitura: `q` até 120 caracteres; 40 valores por grupo; cada valor no formato `^[\w.+#?-]{1,40}$`. Valor desconhecido de grupo fixo é descartado; `?` (não informado) é aceito.
-R8. Ao abrir: a URL manda quando tem qualquer chave de filtro, mesmo com todos os valores inválidos; aí o salvo é ignorado. Sem chave de filtro na URL, vale o salvo, que também é escrito na URL.
-R9. Cada mudança troca a URL com `replaceState`, sem passo no histórico. Os outros parâmetros da página (como `lang` e `item`) ficam.
-R10. Salvo em `f = { v: 2, p }`, onde `p` é a query sem a busca. Só grava quando `p` muda: digitar a busca não regrava. O formato antigo é convertido.
-R11. "Limpar" zera a busca e os filtros e mantém a ordem. Ele e "Copiar link" só aparecem com filtro ligado ou busca. A lista vazia mostra outro "Limpar".
-R12. "Copiar link" copia `location.href` e avisa com um toast.
-R13. "Cabe no meu PC" tira o item com veredito `no` ou que pede mais disco que o livre informado.
-R14. Grupos longos (`cat`, `licenca`, `linguagem`) só mostram valores com resultado ou marcados.
-R15. O painel de filtros sai aberto no HTML. No navegador, fecha em tela de até 880 px e reabre se a tela passar disso.
-R16. Estado `instalado`: item marcado "Já tenho" ou instalado em algum computador da conta.
-R17. Desempate: `relevancia`, `atualizado`, `tamanho`, `contrib` e `novos` desempatam por estrelas. Tamanho desconhecido vai para o fim. `nome` compara no idioma da página.
-R18. Pontos da busca: cada termo vale a melhor nota entre os campos, com peso 3 no nome, 2 nas etiquetas e 1 no texto. Termo que não casa em nenhum campo tira o item.
-R19. Números da URL: arredondados; zero, negativo ou inválido vira 0. Teto: `emin` e `emax` 10.000.000, `contrib` 100.000, `dias` 3650. Valor fora dos passos do painel vale (`dias=45`).
-R20. Conta de cada valor: as entradas que passam em tudo ou só falham no próprio grupo. As faixas de estrelas respeitam o máximo escolhido.
-R21. Grupos abertos de início: `tipo`, `alvo`, `uso` e `so`. Os outros abrem quando já têm valor marcado ao montar.
-R22. Grupo fixo mostra `?` quando algum item não informa o dado.
-R23. Com o PC não conhecido, o painel mostra o link para ajustá-lo.
-R24. Os Packs usam o mesmo painel sem salvar no navegador, sem esconder novos e sem a marca "projetos novos" (ver [packs.md](packs.md)).
+## Rules
+R1. Groups: `tipo`, `alvo`, `uso`, `cat`, `env`, `so`, `gpu`, `licenca`, `seg`, `midia`, `linguagem`, `tamanho`, `rede`, `acesso`, `estado`. Values in the same group add up; different groups intersect.
+R2. Outside the groups: "cabe no meu PC", minimum and maximum stars, contributors, days since the last push, accepts support and "projetos novos".
+R3. Sort orders: `relevancia`, `estrelas`, `atualizado`, `tamanho`, `nome`, `contrib`, `novos`.
+R4. An item with fewer stars than `limiteEstrelas` (500) is hidden. The screen shows how many and a button to show them.
+R5. Search: accent-insensitive, in both languages. It matches the exact word, the start of the word and, with 3 letters or more, a fragment of it. Typos only in terms with 4 letters or more (1 typo; 2 typos with 8 letters or more), on the whole word or its start.
+R6. URL parameters: `q`, `ordem`, `emin`, `emax`, `contrib`, `dias`, `cabe`, `novos`, `apoio`, and per group `tipo`, `ia`, `uso`, `cat`, `onde`, `so`, `placa`, `lic`, `seg`, `midia`, `ling`, `tam`, `rede`, `conta`, `estado`.
+R7. Limits on reading: `q` up to 120 characters; 40 values per group; each value in the format `^[\w.+#?-]{1,40}$`. An unknown value of a fixed group is dropped; `?` (not informed) is accepted.
+R8. On open: the URL wins when it has any filter key, even with all values invalid; then the saved filter is ignored. With no filter key in the URL, the saved filter applies, and it is also written to the URL.
+R9. Each change replaces the URL with `replaceState`, with no history step. The other page parameters (such as `lang` and `item`) stay.
+R10. Saved in `f = { v: 2, p }`, where `p` is the query without the search. It only writes when `p` changes: typing the search does not write again. The old format is converted.
+R11. "Limpar" ("Clear") resets the search and the filters and keeps the sort order. It and "Copiar link" ("Copy link") only appear with a filter on or a search. The empty list shows another "Limpar" ("Clear").
+R12. "Copiar link" ("Copy link") copies `location.href` and confirms with a toast.
+R13. "Cabe no meu PC" removes an item with verdict `no` or that needs more disk than the free space informed.
+R14. Long groups (`cat`, `licenca`, `linguagem`) only show values with results or checked values.
+R15. The filter panel comes open in the HTML. In the browser, it closes on screens up to 880 px and reopens if the screen grows past that.
+R16. Status `instalado`: an item marked "Já tenho" ("I have it") or installed on some computer of the account.
+R17. Tie-break: `relevancia`, `atualizado`, `tamanho`, `contrib` and `novos` break ties by stars. Unknown size goes to the end. `nome` compares in the page language.
+R18. Search score: each term is worth the best score among the fields, with weight 3 on the name, 2 on the tags and 1 on the text. A term that matches no field removes the item.
+R19. URL numbers: rounded; zero, negative or invalid becomes 0. Ceiling: `emin` and `emax` 10,000,000, `contrib` 100,000, `dias` 3650. A value outside the panel steps is valid (`dias=45`).
+R20. Count of each value: the entries that pass everything or only fail in their own group. The star ranges respect the chosen maximum.
+R21. Groups open from the start: `tipo`, `alvo`, `uso` and `so`. The others open when they already have a checked value on mount.
+R22. A fixed group shows `?` when some item does not inform the data.
+R23. With the PC unknown, the panel shows the link to set it up.
+R24. Packs use the same panel without saving in the browser, without hiding new projects and without the "projetos novos" check (see [packs.md](packs.md)).
 
-## Arquivos
-- `packages/core/src/filtros.ts:437` — `falhas`, a regra de cada filtro
-- `packages/core/src/filtros.ts:290` e `:308` — `casa` e `criarPontuador`, a busca
-- `packages/core/src/filtros.ts:490` — `filtrar`, contagens e ordem
-- `packages/core/src/filtros.ts:571` e `:598` — `deParams` e `temFiltroNaUrl`, leitura da URL
-- `apps/web/src/features/explorar/useFiltros.ts:26` — URL e filtro salvo
-- `apps/web/src/features/explorar/filtros.ts:16` — conversão do filtro antigo
-- `apps/web/src/features/explorar/Explorar.tsx:37` — contexto da pessoa (PC, instalado) e tela
-- `apps/web/src/features/explorar/PainelFiltros.tsx` — painel
+## Files
+- `packages/core/src/filtros.ts:437` — `falhas`, the rule of each filter
+- `packages/core/src/filtros.ts:290` and `:308` — `casa` and `criarPontuador`, the search
+- `packages/core/src/filtros.ts:490` — `filtrar`, counts and sort order
+- `packages/core/src/filtros.ts:571` and `:598` — `deParams` and `temFiltroNaUrl`, URL reading
+- `apps/web/src/features/explorar/useFiltros.ts:26` — URL and saved filter
+- `apps/web/src/features/explorar/filtros.ts:16` — conversion of the old filter
+- `apps/web/src/features/explorar/Explorar.tsx:37` — user context (PC, installed) and screen
+- `apps/web/src/features/explorar/PainelFiltros.tsx` — panel
 
-## Testes
-- `packages/core/test/filtros.test.ts` — grupos, busca, contagens, ordens, URL, cabe, estado e disco
-- `apps/web/test/explorar.test.tsx` — lista, URL, contagens, filtro do link, filtro salvo
-- `apps/web/test/logica.test.ts` — busca, filtro salvo, contagem de escondidos
-- `apps/web/test/componentes.test.tsx` — contagem de escondidos com busca vazia
-- R15 sem teste: o setup devolve `matches` falso (`apps/web/test/preparar.ts:15`).
+## Tests
+- `packages/core/test/filtros.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk
+- `apps/web/test/explorar.test.tsx` — list, URL, counts, filter from the link, saved filter
+- `apps/web/test/logica.test.ts` — search, saved filter, count of hidden items
+- `apps/web/test/componentes.test.tsx` — count of hidden items with an empty search
+- R15 no test: the setup returns `matches` false (`apps/web/test/preparar.ts:15`).
 
-## Falhas conhecidas
-- Grupo fechado por padrão não abre quando o filtro chega pelo link ou pelo salvo. O estado aberto é calculado antes de o filtro carregar. `apps/web/src/features/explorar/PainelFiltros.tsx:24`
-- O valor `atualizar` do grupo `estado` nunca casa: o site só informa `instalado` ou nada. `apps/web/src/features/explorar/Explorar.tsx:52`
-- Em tela pequena, o painel aparece aberto e só fecha depois da hidratação. `apps/web/src/features/explorar/Explorar.tsx:79`
+## Known failures
+- A group closed by default does not open when the filter comes from the link or from the saved filter. The open state is computed before the filter loads. `apps/web/src/features/explorar/PainelFiltros.tsx:24`
+- The `atualizar` value of the `estado` group never matches: the site only reports `instalado` or nothing. `apps/web/src/features/explorar/Explorar.tsx:52`
+- On a small screen, the panel shows open and only closes after hydration. `apps/web/src/features/explorar/Explorar.tsx:79`

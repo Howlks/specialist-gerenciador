@@ -1,54 +1,54 @@
-# Código de setup e compartilhar
+# Setup code and sharing
 
-> Estado: pronto · Área: site
+> Status: ready · Area: site
 
-## O que faz
+## What it does
 
-Transforma o setup da pessoa num código curto (`SA-...`) e num link para mandar a outra pessoa.
-O código entra por link (`?setup=`) ou colado na página de packs.
-O formato e a leitura do código são do pacote core: veja `docs/specs/core/setup-codes.md`. Esta spec trata só do uso no site.
+Turns the user's setup into a short code (`SA-...`) and a link to send to someone else.
+The code comes in by link (`?setup=`) or pasted on the packs page.
+The code format and reading belong to the core package: see `docs/specs/core/setup-codes.md`. This spec only covers the use on the site.
 
-## Regras
+## Rules
 
-R1. O site gera o código com o prefixo de `marca.prefixoCodigo` mais `-` e o base64url dos ids separados por vírgula. Sem valor no config, o prefixo é `SA`. Hoje o config traz `SA`.
-R2. A leitura aceita os prefixos `SA-`, `PLUG-` e `PAC-`, fixos no core, em qualquer caixa.
-R3. Cada id precisa casar com `^[a-z0-9][a-z0-9._-]{0,63}$`, depois de tirar os espaços das pontas. Um id fora do formato invalida o código inteiro.
-R4. O site fica só com os ids que existem no catálogo, na ordem e sem repetir.
-R5. "Compartilhar" abre uma caixa com `<origem>/?setup=<código>` e copia o link na hora em que a caixa abre.
-R6. O código leva só o que a pessoa plugou, sem as dependências resolvidas.
-R7. `?setup=<código>` vale só nas páginas do grupo `(site)`. As páginas legais (`(legal-pt)` e `(legal-en)`) ignoram o parâmetro.
-R8. "Recebeu um código?" na página de packs soma os itens ao setup. Código sem nenhum id válido mostra `import.bad`.
-R9. Itens que já estavam no setup não repetem. Se nada for novo, o aviso é `toast.already`.
-R10. Se o navegador não deixa copiar, o campo é selecionado para a pessoa copiar à mão.
-R11. Com a caixa aberta, cada mudança no setup gera um novo link e copia de novo.
-R12. Depois de copiar, sai um aviso: `copy.ok` quando copiou, `copy.sel` quando só selecionou o campo, `copy.fail` quando falhou.
-R13. "Limpar" fecha a caixa de compartilhar.
-R14. O `?setup=` é lido uma vez por carga da página, depois de o idioma estar pronto.
-R15. Com pelo menos um id válido, os itens entram no setup com o rótulo `toast.setupLink`. Sem nenhum id válido, nada entra e não há aviso.
-R16. Válido ou não, o parâmetro `setup` sai da URL com `history.replaceState`.
-R17. Colar um código válido limpa o campo. Um código inválido fica no campo.
+R1. The site generates the code with the `marca.prefixoCodigo` prefix plus `-` and the base64url of the comma-separated ids. With no value in the config, the prefix is `SA`. Today the config has `SA`.
+R2. Reading accepts the prefixes `SA-`, `PLUG-` and `PAC-`, fixed in the core, in any case.
+R3. Each id must match `^[a-z0-9][a-z0-9._-]{0,63}$`, after trimming the spaces at the ends. One id outside the format invalidates the whole code.
+R4. The site keeps only the ids that exist in the catalog, in order and without repeats.
+R5. "Compartilhar" ("Share") opens a box with `<origem>/?setup=<código>` and copies the link the moment the box opens.
+R6. The code carries only what the user plugged in, without the resolved dependencies.
+R7. `?setup=<código>` only works on the pages of the `(site)` group. The legal pages (`(legal-pt)` and `(legal-en)`) ignore the parameter.
+R8. "Recebeu um código?" on the packs page adds the items to the setup. A code with no valid id shows `import.bad`.
+R9. Items already in the setup do not repeat. If nothing is new, the toast is `toast.already`.
+R10. If the browser does not allow copying, the field is selected for the user to copy by hand.
+R11. With the box open, each setup change generates a new link and copies again.
+R12. After copying, a toast shows: `copy.ok` when it copied, `copy.sel` when it only selected the field, `copy.fail` when it failed.
+R13. "Limpar" ("Clear") closes the share box.
+R14. `?setup=` is read once per page load, after the language is ready.
+R15. With at least one valid id, the items go into the setup with the `toast.setupLink` label. With no valid id, nothing goes in and there is no toast.
+R16. Valid or not, the `setup` parameter leaves the URL with `history.replaceState`.
+R17. Pasting a valid code clears the field. An invalid code stays in the field.
 
-## Arquivos
+## Files
 
-- `apps/web/src/lib/codigos.ts:6-9` — `codigoDoSetup` (prefixo do config) e `idsDoCodigo` (filtro pelo catálogo)
-- `apps/web/src/lib/config.ts:52` — `marca.prefixoCodigo`, padrão `SA`
-- `packages/core/src/codes.ts:6` — prefixos aceitos na leitura e `decodeCode`
-- `apps/web/src/features/setup/MeuSetup.tsx:88` — caixa de compartilhar e "Limpar"
-- `apps/web/src/features/setup/Compartilhar.tsx:10` — link e cópia
+- `apps/web/src/lib/codigos.ts:6-9` — `codigoDoSetup` (config prefix) and `idsDoCodigo` (filter by catalog)
+- `apps/web/src/lib/config.ts:52` — `marca.prefixoCodigo`, default `SA`
+- `packages/core/src/codes.ts:6` — prefixes accepted on read and `decodeCode`
+- `apps/web/src/features/setup/MeuSetup.tsx:88` — share box and "Limpar"
+- `apps/web/src/features/setup/Compartilhar.tsx:10` — link and copy
 - `apps/web/src/lib/scripts-externos.ts:70` — `copiar`
 - `apps/web/src/features/layout/EfeitosDeUrl.tsx:41` — `?setup=`
-- `apps/web/src/features/layout/Moldura.tsx:37` — onde `EfeitosDeUrl` é montado
-- `apps/web/src/features/packs/ImportarCodigo.tsx:16` — colar o código
-- `apps/web/src/features/setup/useSetup.ts:26` — `adicionar` e os avisos
+- `apps/web/src/features/layout/Moldura.tsx:37` — where `EfeitosDeUrl` is mounted
+- `apps/web/src/features/packs/ImportarCodigo.tsx:16` — paste the code
+- `apps/web/src/features/setup/useSetup.ts:26` — `adicionar` and the toasts
 
-## Testes
+## Tests
 
-- `apps/web/test/logica.test.ts` — ida e volta com `SA` passado fixo (não lê o config), prefixo antigo `PLUG-` e id fora do catálogo
-- `apps/web/test/dados.test.ts` — id do catálogo não pode começar como um código
-- Sem teste da caixa de compartilhar, do `?setup=` nem do campo de colar.
+- `apps/web/test/logica.test.ts` — round trip with `SA` passed as a fixed value (it does not read the config), old `PLUG-` prefix and an id outside the catalog
+- `apps/web/test/dados.test.ts` — a catalog id cannot start like a code
+- No test of the share box, of `?setup=` or of the paste field.
 
-## Falhas conhecidas
+## Known failures
 
-- Prefixo do config não lido: o site gera com `marca.prefixoCodigo` (`apps/web/src/features/setup/MeuSetup.tsx:88`, `apps/web/src/features/comunidade/BotaoEnviar.tsx:24`, `apps/web/src/features/app/links.ts:8`), mas a leitura só aceita `SA`, `PLUG` e `PAC` (`packages/core/src/codes.ts:6`). Outro prefixo no config gera códigos que o próprio site não lê.
-- Prefixo misturado: `apps/web/src/features/app/protocolo.ts:12` e `apps/gerenciador/src/agente/versoes.ts:118` chamam `encodeSetup` sem o prefixo do config e geram sempre `SA-`.
-- Falta spec dos outros geradores de código no site: enviar pack para a comunidade (`apps/web/src/features/comunidade/BotaoEnviar.tsx:24`) e `?codigo=` para o gerenciador acima de 30 ids (`apps/web/src/features/app/CartaoApp.tsx:20`).
+- Config prefix not read: the site generates with `marca.prefixoCodigo` (`apps/web/src/features/setup/MeuSetup.tsx:88`, `apps/web/src/features/comunidade/BotaoEnviar.tsx:24`, `apps/web/src/features/app/links.ts:8`), but reading only accepts `SA`, `PLUG` and `PAC` (`packages/core/src/codes.ts:6`). Another prefix in the config generates codes that the site itself does not read.
+- Mixed prefix: `apps/web/src/features/app/protocolo.ts:12` and `apps/gerenciador/src/agente/versoes.ts:118` call `encodeSetup` without the config prefix and always generate `SA-`.
+- The other code generators on the site have no spec: sending a pack to the community (`apps/web/src/features/comunidade/BotaoEnviar.tsx:24`) and `?codigo=` for the manager above 30 ids (`apps/web/src/features/app/CartaoApp.tsx:20`).

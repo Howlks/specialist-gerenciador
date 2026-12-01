@@ -1,61 +1,61 @@
-# Scripts e .zip no navegador
+# Scripts and .zip in the browser
 
-> Estado: parcial · Área: site
+> Status: partial · Area: site
 
-## O que faz
+## What it does
 
-Gera, no navegador, os scripts que instalam o setup sem o gerenciador.
-A pessoa baixa um `.zip` ou copia o script. Nada é enviado para fora.
+Generates, in the browser, the scripts that install the setup without the manager.
+The user downloads a `.zip` or copies the script. Nothing is sent out.
 
-## Regras
+## Rules
 
-R1. Só há script para Windows (PowerShell) e Mac (bash). O sistema vem de `os` no estado local.
-R2. Baixar e copiar exigem o termo aceito (`termo`). Sem ele, os botões ficam desligados.
-R3. O `.zip` é montado com o JSZip local (`/vendor/jszip.min.js`), carregado só no clique.
-R4. Arquivos do `.zip`: `.bat` e `.ps1` (Windows), `.command` e `.sh` (Mac) e o LEIA-ME. Nomes no idioma da página.
-R5. O `.ps1` e o LEIA-ME saem com BOM e CRLF. O `.bat` sai com CRLF, sem BOM. O `.sh` e o `.command` saem com LF e permissão 755.
-R6. Os scripts, o `.bat` e as linhas da gaveta saem em ASCII (`ascii()`: sem acento, aspas tipográficas viram `'`). O LEIA-ME não passa por `ascii()`.
-R7. O LEIA-ME lista os itens, os pulados por já estarem instalados e as frases do termo.
-R8. Pré-requisitos (git, uv, node, ffmpeg, espeak, docker, claude) entram na ordem do pacote core.
-R9. Item sem versão para o sistema vira aviso e entra na lista de pulados do script.
-R10. `claude plugin marketplace add` repetido roda uma vez só e não conta como erro.
-R11. No Windows, `claude mcp add ... -- npx` ganha `cmd /c` antes do `npx`.
-R12. No item com `{TORCH}`, a troca é `cuda` só no Windows com a marca `nvidia` salva. Nos outros casos, `cpu`.
-R13. Tipos `open`, `info` e `repo` só com mensagem contam como passo manual.
-R14. A gaveta do item mostra as linhas do script daquele item, com o mesmo seletor de sistema. Cada item começa sem marketplace visto, então o `marketplace add` dele sempre aparece.
-R15. Falha ao gerar o `.zip` mostra aviso e não baixa nada.
-R16. Texto de tela que entra entre aspas no script passa por `psq` (Windows) ou `shq` (Mac): `"` vira `'`, `$` e crase saem. O `shq` tira também a `\`.
-R17. No Windows, item do tipo `cmd`: comando com ` -- ` vai inteiro dentro de `cmd /c "..."`. Com npx, fica `cmd /c "claude mcp add ... -- cmd /c npx ..."`.
-R18. Itens `pip` e `repo` com `pipLocal` instalam com `uv pip install --upgrade --torch-backend=auto`. A marca salva não entra nesse comando.
-R19. Os scripts trabalham em `~/SpecialistAgent` e gravam o log lá (`Start-Transcript` no Windows, `tee` no Mac).
-R20. Pré-requisitos no Windows: winget, e `irm ... | iex` para uv e claude. O eSpeak NG não é instalado: só entra o link na lista. No Mac: brew, e `curl ... | bash` para claude. Sem `brew`, o script instala o Homebrew pelo script remoto dele.
-R21. Itens `skilldir` e `repo` que já existem são atualizados com `git pull --ff-only`.
-R22. Copiar sem acesso à área de transferência abre a prévia e seleciona o texto, com o aviso `copy.sel`.
-R23. Lista vazia: no lugar dos botões aparece `set.allInst`. Baixar com a lista vazia avisa `dl.nothing`.
-R24. A caixa "Prefere scripts?" vem aberta quando a pessoa não tem o app e fechada quando tem.
-R25. Com `incl` ligado, os instalados voltam para a lista e o LEIA-ME fica sem pulados.
-R26. Depois do download, o aviso `dl.done` cita o nome do LEIA-ME.
+R1. There is a script only for Windows (PowerShell) and Mac (bash). The system comes from `os` in the local state.
+R2. Download and copy require the disclaimer accepted (`termo`). Without it, the buttons are disabled.
+R3. The `.zip` is built with the local JSZip (`/vendor/jszip.min.js`), loaded only on click.
+R4. Files in the `.zip`: `.bat` and `.ps1` (Windows), `.command` and `.sh` (Mac) and the README (LEIA-ME). Names in the page language.
+R5. The `.ps1` and the README come out with BOM and CRLF. The `.bat` comes out with CRLF, without BOM. The `.sh` and the `.command` come out with LF and mode 755.
+R6. The scripts, the `.bat` and the drawer lines come out in ASCII (`ascii()`: no accents, typographic quotes become `'`). The README does not go through `ascii()`.
+R7. The README lists the items, the ones skipped because they are already installed and the disclaimer sentences.
+R8. Prerequisites (git, uv, node, ffmpeg, espeak, docker, claude) go in the core package order.
+R9. An item with no version for the system becomes a warning and goes into the script's skipped list.
+R10. A repeated `claude plugin marketplace add` runs only once and does not count as an error.
+R11. On Windows, `claude mcp add ... -- npx` gets `cmd /c` before `npx`.
+R12. On the item with `{TORCH}`, the replacement is `cuda` only on Windows with the `nvidia` brand saved. In the other cases, `cpu`.
+R13. Types `open`, `info` and `repo` with only a message count as a manual step.
+R14. The item drawer shows the script lines of that item, with the same system selector. Each item starts with no marketplace seen, so its `marketplace add` always shows.
+R15. A failure generating the `.zip` shows a toast and downloads nothing.
+R16. Screen text that goes between quotes in the script passes through `psq` (Windows) or `shq` (Mac): `"` becomes `'`, `$` and backtick are removed. `shq` also removes `\`.
+R17. On Windows, an item of type `cmd`: a command with ` -- ` goes whole inside `cmd /c "..."`. With npx, it becomes `cmd /c "claude mcp add ... -- cmd /c npx ..."`.
+R18. `pip` and `repo` items with `pipLocal` install with `uv pip install --upgrade --torch-backend=auto`. The saved brand does not go into that command.
+R19. The scripts work in `~/SpecialistAgent` and write the log there (`Start-Transcript` on Windows, `tee` on Mac).
+R20. Prerequisites on Windows: winget, and `irm ... | iex` for uv and claude. eSpeak NG is not installed: only its link goes in the list. On Mac: brew, and `curl ... | bash` for claude. Without `brew`, the script installs Homebrew through its remote script.
+R21. `skilldir` and `repo` items that already exist are updated with `git pull --ff-only`.
+R22. Copying without clipboard access opens the preview and selects the text, with the `copy.sel` toast.
+R23. Empty list: `set.allInst` shows in place of the buttons. Downloading with the empty list shows `dl.nothing`.
+R24. The "Prefere scripts?" ("Prefer scripts?") box comes expanded when the user does not have the app and collapsed when they do.
+R25. With `incl` on, the installed items go back to the list and the README has no skipped items.
+R26. After the download, the `dl.done` toast names the README file.
 
-## Arquivos
+## Files
 
-- `apps/web/src/features/setup/Scripts.tsx:48` — baixar, copiar, 755 (`:56`) e caixa aberta (`:72`)
-- `apps/web/src/features/setup/PainelInstalar.tsx:94` — `incl`, pulados e `principal`
-- `apps/web/src/features/instalador/windows.ts` — script do PowerShell (`cmd /c` em `:35`, pip em `:42`)
-- `apps/web/src/features/instalador/mac.ts` — script do bash (Homebrew em `:75`)
-- `apps/web/src/features/instalador/pacote.ts:55` — arquivos do `.zip`, BOM e CRLF
-- `apps/web/src/features/instalador/comum.ts:16-18` — `psq`, `shq`, `torch` e `winMcp` (`:47`)
-- `apps/web/src/lib/scripts-externos.ts:51` — JSZip local e cópia com seleção (`:70`)
-- `apps/web/src/features/gaveta/ScriptItem.tsx:12` — seletor de sistema e linhas do item (`:32`)
+- `apps/web/src/features/setup/Scripts.tsx:48` — download, copy, 755 (`:56`) and expanded box (`:72`)
+- `apps/web/src/features/setup/PainelInstalar.tsx:94` — `incl`, skipped and `principal`
+- `apps/web/src/features/instalador/windows.ts` — PowerShell script (`cmd /c` at `:35`, pip at `:42`)
+- `apps/web/src/features/instalador/mac.ts` — bash script (Homebrew at `:75`)
+- `apps/web/src/features/instalador/pacote.ts:55` — files of the `.zip`, BOM and CRLF
+- `apps/web/src/features/instalador/comum.ts:16-18` — `psq`, `shq`, `torch` and `winMcp` (`:47`)
+- `apps/web/src/lib/scripts-externos.ts:51` — local JSZip and copy with selection (`:70`)
+- `apps/web/src/features/gaveta/ScriptItem.tsx:12` — system selector and item lines (`:32`)
 
-## Testes
+## Tests
 
-- `apps/web/test/instalador.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, LEIA-ME e nomes do `.zip`. BOM e CRLF só no `.ps1`; 755 e `.bat` sem conferência. O teste de CUDA passa sem conferir nada se o item com `{TORCH}` sumir (`:64`).
-- `apps/web/test/componentes.test.tsx` — download só depois do termo
+- `apps/web/test/instalador.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, README and `.zip` names. BOM and CRLF only on the `.ps1`; 755 and `.bat` not checked. The CUDA test passes without checking anything if the item with `{TORCH}` disappears (`:64`).
+- `apps/web/test/componentes.test.tsx` — download only after the disclaimer
 
-## Falhas conhecidas
+## Known failures
 
-- Não há script para Linux. Quem usa Linux recebe o do Windows, porque `os` só guarda `win` ou `mac`. `apps/web/src/features/setup/Scripts.tsx:45`
-- `radare2` tem `os.win = 1` e o comando `win` vazio: o script do Windows roda `powershell -Command ""` e marca como feito. `apps/web/src/features/instalador/windows.ts:37`
-- Os scripts instalam o que estiver no HEAD de cada repositório. Não fixam commit nem conferem hash. O Homebrew vem do HEAD do script remoto. `apps/web/src/features/instalador/mac.ts:77`
-- A marca salva só vale no único item com `{TORCH}` (`catalog/catalog.json:2430`). Nos 11 itens `pip` e no `pipLocal`, `--torch-backend=auto` ignora a marca. `apps/web/src/features/instalador/windows.ts:42`, `apps/web/src/features/instalador/mac.ts:36`
-- suspeita: `sw.installingX`, `sw.failX` e `sw.doneX` entram no script sem `psq`/`shq`. Uma tradução com `"` ou `$` quebraria o script. `apps/web/src/features/instalador/windows.ts:79`, `apps/web/src/features/instalador/windows.ts:84`, `apps/web/src/features/instalador/mac.ts:72`
+- There is no script for Linux. Linux users get the Windows one, because `os` only stores `win` or `mac`. `apps/web/src/features/setup/Scripts.tsx:45`
+- `radare2` has `os.win = 1` and an empty `win` command: the Windows script runs `powershell -Command ""` and marks it as done. `apps/web/src/features/instalador/windows.ts:37`
+- The scripts install whatever is at the HEAD of each repository. They do not pin a commit or check a hash. Homebrew comes from the HEAD of its remote script. `apps/web/src/features/instalador/mac.ts:77`
+- The saved brand only applies to the single item with `{TORCH}` (`catalog/catalog.json:2430`). In the 11 `pip` items and in `pipLocal`, `--torch-backend=auto` ignores the brand. `apps/web/src/features/instalador/windows.ts:42`, `apps/web/src/features/instalador/mac.ts:36`
+- suspected: `sw.installingX`, `sw.failX` and `sw.doneX` go into the script without `psq`/`shq`. A translation with `"` or `$` would break the script. `apps/web/src/features/instalador/windows.ts:79`, `apps/web/src/features/instalador/windows.ts:84`, `apps/web/src/features/instalador/mac.ts:72`

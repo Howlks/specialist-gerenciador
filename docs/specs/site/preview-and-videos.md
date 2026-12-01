@@ -1,67 +1,67 @@
-# Prévia e vídeos de criadores
+# Preview and creator videos
 
-> Estado: parcial · Área: site
+> Status: partial · Area: site
 
-## O que faz
+## What it does
 
-Cada item e cada pack pode mostrar uma prévia (o mesmo pedido sem e com ele) e vídeos de criadores.
-Hoje nenhum item ou pack tem prévia: só o estado vazio aparece. 39 itens têm vídeos.
-O gerenciador usa as mesmas regras (ver [drawer-and-media.md](../manager/drawer-and-media.md)). Os frames permitidos estão na R12 de [routes-and-static-export.md](routes-and-static-export.md).
+Each item and each pack can show a preview (the same request without it and with it) and creator videos.
+Today no item or pack has a preview: only the empty state shows. 39 items have videos.
+The manager uses the same rules (see [drawer-and-media.md](../manager/drawer-and-media.md)). The allowed frames are in R12 of [routes-and-static-export.md](routes-and-static-export.md).
 
-## Regras
+## Rules
 
-### Prévia (campo `previa` em `data/catalogo.json`, em item ou pack)
+### Preview (`previa` field in `data/catalogo.json`, on an item or pack)
 
-R1. `antes` e `depois` são obrigatórios e com `src` diferente. `src` em `/previas/<pasta>/<arquivo>`, nomes em minúsculas (`a-z0-9._-`, até 64 letras), extensão webp, avif, png, jpg ou jpeg.
-R2. Cada imagem com até 400 KB. O arquivo precisa existir em `apps/web/public/previas/`.
-R3. `alt` e `altEn` com 10 a 300 letras, em cada imagem e no clipe. `tarefa` e `tarefaEn` com 20 a 500 letras.
-R4. `clipe` é opcional: mp4 ou webm, até 3 MB, `segundos` inteiro de 1 a 20. Toca mudo, em laço, só com clique no controle, com a imagem `depois` como capa.
-R5. `credito.autor` obrigatório, até 120 letras. `credito.licenca` é uma destas: `proprio`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`.
-R6. Licença diferente de `proprio` exige `credito.fonte` com link https.
-R7. Endereço de fora no `src` é recusado pelo `npm run validar`.
-R8. Sem prévia, a tela mostra o estado vazio com o que o item ou pack instala e faz.
+R1. `antes` and `depois` are required and with different `src`. `src` in `/previas/<pasta>/<arquivo>`, lowercase names (`a-z0-9._-`, up to 64 letters), extension webp, avif, png, jpg or jpeg.
+R2. Each image up to 400 KB. The file must exist in `apps/web/public/previas/`.
+R3. `alt` and `altEn` with 10 to 300 letters, on each image and on the clip. `tarefa` and `tarefaEn` with 20 to 500 letters.
+R4. `clipe` is optional: mp4 or webm, up to 3 MB, `segundos` an integer from 1 to 20. It plays muted, looped, only on a click on the control, with the `depois` image as the cover.
+R5. `credito.autor` required, up to 120 letters. `credito.licenca` is one of these: `proprio`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`.
+R6. A license other than `proprio` requires `credito.fonte` with an https link.
+R7. An outside address in `src` is refused by `npm run validar`.
+R8. Without a preview, the screen shows the empty state with what the item or pack installs and does.
 
-### Vídeos (campo `videos`, em item ou pack)
+### Videos (`videos` field, on an item or pack)
 
-R10. Só `https://www.youtube.com/watch?v=<11 caracteres>` ou `https://www.instagram.com/(p|reel)/<id>/`.
-R11. De 1 a 6 vídeos, sem repetir. Cada um com `titulo`, `criador`, `canal` e `verificado` (AAAA-MM-DD). `idioma` é `pt` ou `en`.
-R12. Antes do clique, a tela mostra um cartão próprio. Nada é pedido ao YouTube ou ao Instagram, nem a miniatura.
-R13. Depois do clique, entra o player oficial: `youtube-nocookie.com/embed/<id>` ou `instagram.com/<p|reel>/<id>/embed`. Não toca sozinho.
-R14. O frame usa `referrerpolicy="strict-origin-when-cross-origin"`.
-R15. Os links do vídeo original e do canal ficam sempre à vista.
-R16. Ordem: vídeos no idioma da página primeiro, depois os sem idioma, depois os do outro idioma.
-R17. Pack com `videos` mostra até 4 deles. Pack sem `videos` mostra o primeiro vídeo de cada item, sem repetir, no máximo 4.
-R18. O vídeo nunca é baixado, cortado ou hospedado aqui.
+R10. Only `https://www.youtube.com/watch?v=<11 caracteres>` or `https://www.instagram.com/(p|reel)/<id>/`.
+R11. From 1 to 6 videos, without repeats. Each one with `titulo`, `criador`, `canal` and `verificado` (YYYY-MM-DD). `idioma` is `pt` or `en`.
+R12. Before the click, the screen shows its own card. Nothing is requested from YouTube or Instagram, not even the thumbnail.
+R13. After the click, the official player comes in: `youtube-nocookie.com/embed/<id>` or `instagram.com/<p|reel>/<id>/embed`. It does not autoplay.
+R14. The frame uses `referrerpolicy="strict-origin-when-cross-origin"`.
+R15. The links to the original video and to the channel are always visible.
+R16. Order: videos in the page language first, then the ones with no language, then the ones in the other language.
+R17. A pack with `videos` shows up to 4 of them. A pack without `videos` shows the first video of each item, without repeats, at most 4.
+R18. The video is never downloaded, cut or hosted here.
 
-### Detalhes da validação e da tela
+### Validation and screen details
 
-R19. Campo desconhecido em `previa` é recusado pelo `npm run validar`.
-R20. Na tela, o crédito mostra o autor e a licença. `proprio` vira o texto traduzido "feitas pelo Specialist Agent, CC BY 4.0". Com `fonte`, entra o link "fonte".
-R21. `titulo` e `criador` com até 200 letras. Campo desconhecido no vídeo é recusado. O campo antigo `video` no item é recusado.
-R22. `canal` no YouTube: `https://www.youtube.com/` com `@nome`, `channel/UC<22>`, `c/<nome>` ou `user/<nome>`. No Instagram: `https://www.instagram.com/<perfil>/`.
-R23. Abaixo da lista, um aviso diz que o player só carrega no clique.
-R24. Vídeo com link fora da R10 some da tela sem aviso: não entra na lista e o cartão não desenha nada.
-R25. No "Mais detalhes" do Meu setup, o link do tutorial é o primeiro vídeo do YouTube do item, na ordem da R16. Sem vídeo do YouTube, é uma busca no YouTube por `<nome> tutorial`.
+R19. An unknown field in `previa` is refused by `npm run validar`.
+R20. On screen, the credit shows the author and the license. `proprio` becomes the translated text "feitas pelo Specialist Agent, CC BY 4.0" ("made by Specialist Agent, CC BY 4.0"). With `fonte`, the "fonte" ("source") link goes in.
+R21. `titulo` and `criador` with up to 200 letters. An unknown field in the video is refused. The old `video` field on the item is refused.
+R22. `canal` on YouTube: `https://www.youtube.com/` with `@nome`, `channel/UC<22>`, `c/<nome>` or `user/<nome>`. On Instagram: `https://www.instagram.com/<perfil>/`.
+R23. Below the list, a notice says the player only loads on click.
+R24. A video with a link outside R10 disappears from the screen without a warning: it does not go into the list and the card draws nothing.
+R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the item's first YouTube video, in the R16 order. With no YouTube video, it is a YouTube search for `<nome> tutorial`.
 
-## Arquivos
+## Files
 
-- `packages/core/src/midia.ts:37` — links aceitos, player, ordem e vídeos do pack
-- `apps/web/src/features/midia/Previa.tsx:21` — prévia, crédito e estado vazio
-- `apps/web/src/features/midia/CartaoVideo.tsx:13` — cartão, player e lista
-- `scripts/validar.mjs:66` — regras da prévia
-- `scripts/validar.mjs:108` — regras dos vídeos
-- `apps/web/src/features/setup/LinhaSetup.tsx:26` — tutorial no Meu setup
-- `apps/web/src/features/setup/youtube.ts:10` — link do tutorial ou busca
+- `packages/core/src/midia.ts:37` — accepted links, player, order and pack videos
+- `apps/web/src/features/midia/Previa.tsx:21` — preview, credit and empty state
+- `apps/web/src/features/midia/CartaoVideo.tsx:13` — card, player and list
+- `scripts/validar.mjs:66` — preview rules
+- `scripts/validar.mjs:108` — video rules
+- `apps/web/src/features/setup/LinhaSetup.tsx:26` — tutorial in My setup
+- `apps/web/src/features/setup/youtube.ts:10` — tutorial link or search
 
-## Testes
+## Tests
 
-- `apps/web/test/midia.test.tsx` — regras da prévia e dos vídeos, cartão, player, pack e política de conteúdo
+- `apps/web/test/midia.test.tsx` — preview and video rules, card, player, pack and content policy
 
-## Falhas conhecidas
+## Known failures
 
-- Nenhum item ou pack tem `previa` e a pasta `apps/web/public/previas/` não existe.
-- O site não confere o `src` da prévia na tela: confia no `npm run validar` do build.
-- A pasta da prévia não é amarrada ao id do item ou pack, embora a mensagem diga `/previas/<id>/` (`scripts/validar.mjs:56`, `scripts/validar.mjs:75`).
-- "Diferentes" só compara o `src`: a mesma imagem com outro nome passa (`scripts/validar.mjs:83`).
-- `clipe.segundos` é só declarado: ninguém mede a duração real do arquivo (`scripts/validar.mjs:87`).
-- Pack aceita até 6 `videos` no validar (`scripts/validar.mjs:102`), mas a tela corta em 4 sem aviso (`packages/core/src/midia.ts:67`).
+- No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist.
+- The site does not check the preview `src` on screen: it trusts the build's `npm run validar`.
+- The preview folder is not tied to the item or pack id, although the message says `/previas/<id>/` (`scripts/validar.mjs:56`, `scripts/validar.mjs:75`).
+- "Different" only compares `src`: the same image with another name passes (`scripts/validar.mjs:83`).
+- `clipe.segundos` is only declared: nobody measures the real length of the file (`scripts/validar.mjs:87`).
+- A pack accepts up to 6 `videos` in validar (`scripts/validar.mjs:102`), but the screen cuts at 4 without a warning (`packages/core/src/midia.ts:67`).

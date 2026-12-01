@@ -1,49 +1,49 @@
-# SEO (título, canonical, sitemap)
+# SEO (title, canonical, sitemap)
 
-> Estado: parcial · Área: site
+> Status: partial · Area: site
 
-## O que faz
-Metadados para buscadores e redes sociais: título, descrição, canonical, idiomas alternativos, Open Graph, dados estruturados, sitemap e robots.
+## What it does
+Metadata for search engines and social networks: title, description, canonical, alternate languages, Open Graph, structured data, sitemap and robots.
 
-## Regras
-R1. O título padrão é o nome da marca. Cada página usa `<página> · <marca>`.
-R2. A descrição das páginas do grupo `(site)` é o slogan de `marca.slogan`.
-R3. Open Graph do grupo `(site)`: tipo `website`, `siteName` e `title` iguais a `marca.nome` em todas as páginas, descrição igual ao slogan, imagem `/og.png`, locale `pt_BR` com alternativo `en_US`. Twitter com cartão `summary_large_image`.
-R4. Dados estruturados `WebApplication` em JSON-LD: nome e descrição da marca, URL (só com `marca.url`), `applicationCategory` `DeveloperApplication`, `operatingSystem` `Windows, macOS, Linux`, `inLanguage` `pt-BR` e `en`, e oferta com `price` `0` e `priceCurrency` `BRL`.
-R5. O JSON-LD escapa `<` para não fechar a tag de script.
-R6. Idiomas alternativos das páginas do site: `/?lang=pt`, `/?lang=en` e `/` como `x-default`.
-R7. Sem `marca.url` no config, não saem `metadataBase`, canonical nem alternativos.
-R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, as rotas `/explorar`, `/packs`, `/setup`, `/como-funciona`, `/apoie`, `/selo` e as oito páginas legais (quatro em cada idioma).
-R9. Cada entrada do sitemap leva `lastmod` igual a `atualizadoEm` do catálogo e os alternativos `pt-BR`, `en` e `x-default`. No início são `/?lang=pt`, `/?lang=en` e `/`. Em cada rota são `<rota>?lang=pt`, `<rota>?lang=en` e `<rota>`. Nas legais são a página em português, a página em inglês e, como `x-default`, a página em português.
-R10. Com `marca.url`, o `robots.txt` é `User-agent: *`, `Allow: /` e `Sitemap: <url>/sitemap.xml`. Sem `marca.url`, sai sem a linha `Sitemap`.
-R11. As páginas legais têm canonical e alternativos próprios (ver [legal-pages.md](legal-pages.md)). O título é `<título da página> · <marca>` e a descrição vem do gerador da página, não do slogan.
-R12. A página de manutenção sai com `noindex`. O `robots.txt` e o `sitemap.xml` não mudam (ver [maintenance-mode.md](maintenance-mode.md)).
-R13. Estatísticas de visita: só o Cloudflare Web Analytics, sem cookie, só no grupo `(site)`. O script só sai com o token preenchido e com o nome do serviço contendo `cloudflare`, sem diferenciar maiúsculas.
-R14. Sem `marca.url`, o `sitemap.xml` sai vazio.
-R15. As páginas legais não têm Open Graph, Twitter, JSON-LD nem estatísticas de visita.
-R16. A página 404 só tem título, fixo no código: `Página não encontrada · Page not found · Specialist Agent`. Não tem descrição, canonical, alternativos nem Open Graph.
+## Rules
+R1. The default title is the brand name. Each page uses `<página> · <marca>`.
+R2. The description of the pages of the `(site)` group is the slogan from `marca.slogan`.
+R3. Open Graph of the `(site)` group: type `website`, `siteName` and `title` equal to `marca.nome` on every page, description equal to the slogan, image `/og.png`, locale `pt_BR` with alternate `en_US`. Twitter with a `summary_large_image` card.
+R4. `WebApplication` structured data in JSON-LD: brand name and description, URL (only with `marca.url`), `applicationCategory` `DeveloperApplication`, `operatingSystem` `Windows, macOS, Linux`, `inLanguage` `pt-BR` and `en`, and an offer with `price` `0` and `priceCurrency` `BRL`.
+R5. The JSON-LD escapes `<` so it does not close the script tag.
+R6. Alternate languages of the site pages: `/?lang=pt`, `/?lang=en` and `/` as `x-default`.
+R7. Without `marca.url` in the config, `metadataBase`, canonical and alternates do not come out.
+R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, the routes `/explorar`, `/packs`, `/setup`, `/como-funciona`, `/apoie`, `/selo` and the eight legal pages (four in each language).
+R9. Each sitemap entry carries `lastmod` equal to the catalog's `atualizadoEm` and the alternates `pt-BR`, `en` and `x-default`. On the home page they are `/?lang=pt`, `/?lang=en` and `/`. On each route they are `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>`. On the legal pages they are the Portuguese page, the English page and, as `x-default`, the Portuguese page.
+R10. With `marca.url`, `robots.txt` is `User-agent: *`, `Allow: /` and `Sitemap: <url>/sitemap.xml`. Without `marca.url`, it comes out without the `Sitemap` line.
+R11. The legal pages have their own canonical and alternates (see [legal-pages.md](legal-pages.md)). The title is `<título da página> · <marca>` and the description comes from the page generator, not from the slogan.
+R12. The maintenance page comes out with `noindex`. `robots.txt` and `sitemap.xml` do not change (see [maintenance-mode.md](maintenance-mode.md)).
+R13. Visit stats: only Cloudflare Web Analytics, with no cookie, only in the `(site)` group. The script only comes out with the token filled in and with the service name containing `cloudflare`, case-insensitive.
+R14. Without `marca.url`, `sitemap.xml` comes out empty.
+R15. The legal pages have no Open Graph, Twitter, JSON-LD or visit stats.
+R16. The 404 page only has a title, fixed in the code: `Página não encontrada · Page not found · Specialist Agent`. It has no description, canonical, alternates or Open Graph.
 
-## Arquivos
-- `apps/web/src/app/(site)/layout.tsx:15` — metadados do site; JSON-LD na linha 44
-- `apps/web/src/features/arquivos/publicos.ts:19` — sitemap; robots na linha 6
-- `apps/web/src/app/sitemap.xml/route.ts` e `apps/web/src/app/robots.txt/route.ts` — servem os dois arquivos com `marca.url` e `atualizadoEm`
-- `apps/web/src/features/legal/PaginaLegal.tsx:27` — metadados das páginas legais
-- `apps/web/src/features/legal/RaizLegal.tsx` — raiz das legais, sem Open Graph, JSON-LD nem estatísticas
-- `apps/web/src/features/analytics/Analytics.tsx:6` — estatísticas
-- `apps/web/src/app/global-not-found.tsx:8` — título da 404
-- `scripts/manutencao.mjs:30` — `noindex` da página de manutenção
+## Files
+- `apps/web/src/app/(site)/layout.tsx:15` — site metadata; JSON-LD on line 44
+- `apps/web/src/features/arquivos/publicos.ts:19` — sitemap; robots on line 6
+- `apps/web/src/app/sitemap.xml/route.ts` and `apps/web/src/app/robots.txt/route.ts` — serve the two files with `marca.url` and `atualizadoEm`
+- `apps/web/src/features/legal/PaginaLegal.tsx:27` — legal page metadata
+- `apps/web/src/features/legal/RaizLegal.tsx` — legal root, without Open Graph, JSON-LD or stats
+- `apps/web/src/features/analytics/Analytics.tsx:6` — stats
+- `apps/web/src/app/global-not-found.tsx:8` — 404 title
+- `scripts/manutencao.mjs:30` — `noindex` of the maintenance page
 
-## Testes
-- `apps/web/test/legal.test.ts` — sitemap, robots e CNAME
-- `apps/web/test/exportacao.test.ts` — idioma, alternativos e JSON-LD no início; `hreflang` das legais. Só roda com `apps/web/out` montado (`skipIf`, linha 12): sem build, R6 e R11 ficam sem prova.
-- `apps/web/test/selo.test.tsx` — `/selo` no sitemap
-- Sem teste para R4, R5, R12, R13, R14, R15 e R16.
+## Tests
+- `apps/web/test/legal.test.ts` — sitemap, robots and CNAME
+- `apps/web/test/exportacao.test.ts` — language, alternates and JSON-LD on the home page; `hreflang` of the legal pages. Only runs with `apps/web/out` built (`skipIf`, line 12): without a build, R6 and R11 have no proof.
+- `apps/web/test/selo.test.tsx` — `/selo` in the sitemap
+- No test for R4, R5, R12, R13, R14, R15 and R16.
 
-## Falhas conhecidas
-- Todas as páginas do grupo `(site)` saem com `canonical: '/'` e os alternativos do início. `/explorar`, `/packs` e as outras dizem ao buscador que a página certa é a inicial. `apps/web/src/app/(site)/layout.tsx:19`
-- `og:url` também é `/` e `og:title` é sempre o nome da marca em todas as páginas do grupo. `apps/web/src/app/(site)/layout.tsx:23` e `:25`
-- O sitemap e o HTML se contradizem: o sitemap dá a `/explorar` os alternativos `/explorar?lang=pt` e `/explorar?lang=en` (`apps/web/src/features/arquivos/publicos.ts:25`), e o HTML da mesma página diz `/?lang=pt` e `/?lang=en` (`apps/web/src/app/(site)/layout.tsx:19`).
-- No modo manutenção, o `robots.txt` continua liberando tudo e o `sitemap.xml` continua listando páginas que agora saem com `noindex`. O script só troca os `.html`. `scripts/manutencao.mjs:67`
-- O título da 404 tem o nome `Specialist Agent` escrito no código, fora de `marca.nome`. `apps/web/src/app/global-not-found.tsx:8`
-- Não há página por item nem por pack: o catálogo inteiro vive em `/explorar` e `/packs`, sem endereço indexável para cada um.
-- O HTML sai só em português. A versão em inglês depende de JavaScript.
+## Known failures
+- Every page of the `(site)` group comes out with `canonical: '/'` and the home page alternates. `/explorar`, `/packs` and the others tell the search engine that the right page is the home page. `apps/web/src/app/(site)/layout.tsx:19`
+- `og:url` is also `/` and `og:title` is always the brand name on every page of the group. `apps/web/src/app/(site)/layout.tsx:23` and `:25`
+- The sitemap and the HTML contradict each other: the sitemap gives `/explorar` the alternates `/explorar?lang=pt` and `/explorar?lang=en` (`apps/web/src/features/arquivos/publicos.ts:25`), and the HTML of the same page says `/?lang=pt` and `/?lang=en` (`apps/web/src/app/(site)/layout.tsx:19`).
+- In maintenance mode, `robots.txt` keeps allowing everything and `sitemap.xml` keeps listing pages that now come out with `noindex`. The script only replaces the `.html` files. `scripts/manutencao.mjs:67`
+- The 404 title has the name `Specialist Agent` written in the code, outside `marca.nome`. `apps/web/src/app/global-not-found.tsx:8`
+- There is no page per item or per pack: the whole catalog lives in `/explorar` and `/packs`, with no indexable address for each one.
+- The HTML comes out only in Portuguese. The English version depends on JavaScript.

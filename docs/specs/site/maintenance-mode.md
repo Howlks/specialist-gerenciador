@@ -1,44 +1,44 @@
-# Modo manutenção
+# Maintenance mode
 
-> Estado: pronto · Área: site
+> Status: ready · Area: site
 
-## O que faz
-Troca todas as páginas do site publicado por um aviso de manutenção.
-Os arquivos que o gerenciador e os instaladores leem continuam no ar.
-Hoje está ligado: `data/manutencao.json:2` tem `"ligada": true`.
-A publicação que usa o modo está em `docs/specs/operations/site-publishing-and-maintenance.md` e em `docs/specs/operations/versioning-and-release.md`.
+## What it does
+Replaces every page of the published site with a maintenance notice.
+The files that the manager and the installers read stay online.
+Today it is on: `data/manutencao.json:2` has `"ligada": true`.
+The publishing that uses this mode is in `docs/specs/operations/site-publishing-and-maintenance.md` and in `docs/specs/operations/versioning-and-release.md`.
 
-## Regras
-R1. Configuração em `data/manutencao.json`: `ligada` e `texto` (a frase do aviso).
-R2. O script roda no fim de `npm run build`.
-R3. Só age quando `ligada` tem valor verdadeiro para o JavaScript e uma destas vale: o build roda numa GitHub Action cujo `GITHUB_WORKFLOW` não seja "Validar", ou a variável `MANUTENCAO=1` está definida.
-R4. Troca todo arquivo `.html` de `apps/web/out`, em qualquer pasta, pela mesma página de aviso, `404.html` inclusive.
-R5. Não toca em nenhum arquivo que não termine em `.html`: `app.json`, `catalog.json`, `cursos.json`, `instalar.sh`, `instalar.ps1`, os dados de navegação `*.txt`, `sitemap.xml` e `robots.txt` saem com o conteúdo real.
-R6. A página de aviso tem `noindex`, tema claro e escuro, o título "Estamos preparando uma versão nova", o texto do config e o e-mail de contato.
-R7. O texto do config é escapado antes de entrar no HTML. Sem texto, vale "O site volta em breve."
-R8. Quando o modo age e falta `apps/web/out`, o script para com erro e código 1. Quando não age, sai com 0 sem conferir a pasta.
-R9. Para publicar em manutenção pelo computador: `MANUTENCAO=1 npm run build && npm run publicar`.
-R10. Para sair da manutenção: ponha `"ligada": false`, faça o commit e publique de novo.
-R11. Sem `data/manutencao.json`, o config vira vazio e o script sai com 0 sem trocar nada e sem avisar.
-R12. Ao terminar, o script imprime quantas páginas trocou.
-R13. Chamada pela "Lançar versão", a "Publicar o site" roda com o nome de quem chama, que não é "Validar", e também publica em manutenção.
+## Rules
+R1. Configuration in `data/manutencao.json`: `ligada` and `texto` (the notice sentence).
+R2. The script runs at the end of `npm run build`.
+R3. It only acts when `ligada` has a truthy value for JavaScript and one of these holds: the build runs in a GitHub Action whose `GITHUB_WORKFLOW` is not "Validar", or the `MANUTENCAO=1` variable is set.
+R4. It replaces every `.html` file in `apps/web/out`, in any folder, with the same notice page, `404.html` included.
+R5. It does not touch any file that does not end in `.html`: `app.json`, `catalog.json`, `cursos.json`, `instalar.sh`, `instalar.ps1`, the `*.txt` navigation data, `sitemap.xml` and `robots.txt` come out with the real content.
+R6. The notice page has `noindex`, light and dark theme, the title "Estamos preparando uma versão nova", the config text and the contact e-mail.
+R7. The config text is escaped before it goes into the HTML. With no text, "O site volta em breve." applies.
+R8. When the mode acts and `apps/web/out` is missing, the script stops with an error and exit code 1. When it does not act, it exits with 0 without checking the folder.
+R9. To publish in maintenance from the computer: `MANUTENCAO=1 npm run build && npm run publicar`.
+R10. To leave maintenance: set `"ligada": false`, commit and publish again.
+R11. With no `data/manutencao.json`, the config becomes empty and the script exits with 0 without replacing anything and without a warning.
+R12. When it finishes, the script prints how many pages it replaced.
+R13. When called by "Lançar versão", "Publicar o site" runs with the caller's name, which is not "Validar", and also publishes in maintenance.
 
-## Arquivos
-- `scripts/manutencao.mjs:15` — leitura do config
-- `scripts/manutencao.mjs:17` — quando age
-- `scripts/manutencao.mjs:25` — página de aviso
-- `scripts/manutencao.mjs:63` — troca das páginas
-- `data/manutencao.json` — configuração
-- `package.json:12` — `build` chama o script no fim
-- `.github/workflows/lancar-versao.yml:177` — chama a "Publicar o site"
+## Files
+- `scripts/manutencao.mjs:15` — config reading
+- `scripts/manutencao.mjs:17` — when it acts
+- `scripts/manutencao.mjs:25` — notice page
+- `scripts/manutencao.mjs:63` — page replacement
+- `data/manutencao.json` — configuration
+- `package.json:12` — `build` calls the script at the end
+- `.github/workflows/lancar-versao.yml:177` — calls "Publicar o site"
 
-## Testes
-- Sem teste.
+## Tests
+- No test.
 
-## Falhas conhecidas
-- Com a manutenção ligada, nenhuma versão sai. O job `testar` da "Lançar versão" roda `npm test` (`.github/workflows/lancar-versao.yml:70`), que faz o build com as páginas trocadas. O teste do export cobra `<!DOCTYPE html>` e `Specialist <b>Agent</b>` (`apps/web/test/exportacao.test.ts:41`, `:45`) e proíbe "em breve" fora da página Apoie (`:64`); o texto atual (`data/manutencao.json:3`) e o texto padrão (`scripts/manutencao.mjs:24`) têm "em breve". Conclusão por leitura; não foi rodado. A correção ainda não tem spec e vai num PR à parte: o `scripts/manutencao.mjs` age só com uma variável que o passo de build de `.github/workflows/publicar-site.yml` define. Muda R3 daqui e `operations/site-publishing-and-maintenance.md` R11.
-- `ligada` não é conferido como booleano: `"false"` como texto, `1` ou `"sim"` também ligam o modo. `scripts/manutencao.mjs:17`
-- A página de aviso só tem português, contra a regra de todo texto de tela em português e inglês. `scripts/manutencao.mjs:26`, `:31`, `:53-56`
-- O e-mail de contato está fixo no script, sem ler o config. `scripts/manutencao.mjs:56`
-- O `sitemap.xml` continua publicado e aponta para páginas que agora são aviso com `noindex`; os `*.txt` de navegação continuam com o conteúdo real das páginas. `scripts/manutencao.mjs:67`
-- Com a manutenção ligada, o gerenciador continua lendo as prévias (`apps/gerenciador/src/interface/src/features/midia/Midia.tsx:31`) e o catálogo (`apps/gerenciador/src/agente/catalog.ts:45`) do site, mas os links dele para páginas do site caem no aviso (`apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:78`, `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:128`, `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:49`).
+## Known failures
+- With maintenance on, no version ships. The `testar` job of "Lançar versão" runs `npm test` (`.github/workflows/lancar-versao.yml:70`), which builds with the pages replaced. The export test requires `<!DOCTYPE html>` and `Specialist <b>Agent</b>` (`apps/web/test/exportacao.test.ts:41`, `:45`) and forbids "em breve" outside the Apoie page (`:64`); the current text (`data/manutencao.json:3`) and the default text (`scripts/manutencao.mjs:24`) have "em breve". Conclusion from reading; not run. The fix has no spec yet and goes in a separate PR: `scripts/manutencao.mjs` acts only with a variable that the build step of `.github/workflows/publicar-site.yml` sets. It changes R3 here and `operations/site-publishing-and-maintenance.md` R11.
+- `ligada` is not checked as a boolean: `"false"` as text, `1` or `"sim"` also turn the mode on. `scripts/manutencao.mjs:17`
+- The notice page is only in Portuguese, against the rule that every screen text is in Portuguese and English. `scripts/manutencao.mjs:26`, `:31`, `:53-56`
+- The contact e-mail is fixed in the script, without reading the config. `scripts/manutencao.mjs:56`
+- `sitemap.xml` stays published and points to pages that are now a notice with `noindex`; the `*.txt` navigation files keep the real content of the pages. `scripts/manutencao.mjs:67`
+- With maintenance on, the manager keeps reading the previews (`apps/gerenciador/src/interface/src/features/midia/Midia.tsx:31`) and the catalog (`apps/gerenciador/src/agente/catalog.ts:45`) from the site, but its links to site pages land on the notice (`apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:78`, `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:128`, `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:49`).

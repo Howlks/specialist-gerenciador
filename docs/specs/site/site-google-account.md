@@ -1,62 +1,62 @@
-# Conta Google no site
+# Google account on the site
 
-> Estado: parcial · Área: site
+> Status: partial · Area: site
 
-## O que faz
+## What it does
 
-Com a conta ligada, o Meu setup do site aparece no gerenciador e o que o gerenciador instalou aparece no site.
-Os dados ficam num arquivo na pasta oculta do app no Google Drive da própria pessoa. Não há servidor nosso.
-Hoje o botão está escondido: `conta.googleClientIdWeb` está vazio em `data/config.json`.
-O passo a passo para ligar está em `docs/ACCOUNT.md`.
+With the account connected, the site's My setup shows in the manager and what the manager installed shows on the site.
+The data stays in a file in the app's hidden folder in the user's own Google Drive. There is no server of ours.
+Today the button is hidden: `conta.googleClientIdWeb` is empty in `data/config.json`.
+The step by step to turn it on is in `docs/ACCOUNT.md`.
 
-## Regras
+## Rules
 
-R1. Sem `googleClientIdWeb`, nada da conta aparece. O HTML gerado nunca tem o botão.
-R2. Login pelo Google Identity Services, modelo de token em janela. Escopos: `openid`, `email`, `profile`, `drive.appdata`.
-R3. Se a pessoa desmarcar a permissão do Drive, o login é recusado com o erro `negado`.
-R4. O token vale `expires_in` (padrão 3600 s) e conta como vencido 60 s antes. Vencido, o topo mostra "Sincronizar" e espera o clique.
-R5. Sincroniza: ao entrar, ao abrir a página com sessão válida, ao voltar o foco para a aba e no botão do menu. Também 2 s depois de mudar o setup, mas só depois da primeira sincronização da sessão; sair e apagar zeram isso.
-R6. O site manda o perfil guardado da última sincronização (computadores, envios web, idioma) com o Meu setup por cima. No site, só as escolhas mudam. A junção é item a item: o que mudou por último vence.
-R7. Depois de juntar, o setup local vira a lista do perfil, filtrada pelo catálogo.
-R8. O arquivo no Drive é `specialist-agent.json`. Ao ler: até 3000 escolhas e 24 dispositivos, e marcas de remoção com mais de 120 dias somem. Cópias repetidas do arquivo são juntadas no mais recente e as outras, apagadas. Um 401 ganha uma nova tentativa.
-R9. Guardado no navegador: `localStorage['sa-conta']` (usuário, token e validade) e `localStorage['sa-perfil']` (último perfil).
-R10. Com o perfil guardado, os computadores continuam aparecendo depois que o token vence.
-R11. "Seus computadores": nome, sistema, última vez visto, versão do gerenciador e itens instalados.
-R12. Item instalado num computador ganha a marca "Instalado no (nome do PC)"; em 2 ou mais, "Instalado em {n} computadores", com os nomes na dica. Ele conta como `instalado` no filtro.
-R13. "Sair" revoga o token no Google e apaga `sa-conta` e `sa-perfil`. O setup local fica.
-R14. "Apagar meus dados do Drive" pede confirmação na própria página, apaga o arquivo e o perfil guardado.
-R15. Erro de conta vira aviso de 6 s. Erro `sem-login` marca a sessão como vencida.
-R16. O frame do login (`accounts.google.com`) está liberado na política de conteúdo.
-R17. Se a junção muda o setup local e veio mudança de outro aparelho, aparece o aviso `conta.recebido`.
-R18. Entrar ou sair numa aba muda a sessão nas outras abas (evento `storage` de `sa-conta`).
-R19. Ao abrir a página, o script do Google já começa a carregar. Sem resposta em 15 s, vira erro `rede`.
-R20. Um novo login usa `prompt: ''` e o último e-mail como `login_hint`: se a pessoa já autorizou, a janela abre e fecha sozinha.
-R21. O menu mostra nome, e-mail e a hora da última sincronização, ou "nunca" antes da primeira.
-R22. A política de privacidade ganha a seção da conta se `googleClientIdWeb` ou `googleClientIdDesktop` estiver preenchido.
+R1. Without `googleClientIdWeb`, nothing of the account shows. The generated HTML never has the button.
+R2. Sign-in through Google Identity Services, popup token model. Scopes: `openid`, `email`, `profile`, `drive.appdata`.
+R3. If the user unchecks the Drive permission, the sign-in is refused with the `negado` error.
+R4. The token lasts `expires_in` (default 3600 s) and counts as expired 60 s before. When expired, the top bar shows "Sincronizar" ("Sync") and waits for the click.
+R5. It syncs: on sign-in, on opening the page with a valid session, when focus returns to the tab and with the menu button. Also 2 s after the setup changes, but only after the first sync of the session; signing out and deleting reset this.
+R6. The site sends the profile stored from the last sync (computers, web submissions, language) with My setup on top. On the site, only the choices change. The merge is item by item: the latest change wins.
+R7. After the merge, the local setup becomes the profile list, filtered by the catalog.
+R8. The file on Drive is `specialist-agent.json`. On read: up to 3000 choices and 24 devices, and removal marks older than 120 days disappear. Duplicate copies of the file are merged into the most recent one and the others are deleted. A 401 gets one retry.
+R9. Stored in the browser: `localStorage['sa-conta']` (user, token and expiry) and `localStorage['sa-perfil']` (last profile).
+R10. With the profile stored, the computers keep showing after the token expires.
+R11. "Seus computadores" ("Your computers"): name, system, last seen, manager version and installed items.
+R12. An item installed on one computer gets the mark "Instalado no (nome do PC)" ("Installed on (PC name)"); on 2 or more, "Instalado em {n} computadores" ("Installed on {n} computers"), with the names in the tooltip. It counts as `instalado` in the filter.
+R13. "Sair" ("Sign out") revokes the token with Google and deletes `sa-conta` and `sa-perfil`. The local setup stays.
+R14. "Apagar meus dados do Drive" ("Delete my data from Drive") asks for confirmation on the page itself, deletes the file and the stored profile.
+R15. An account error becomes a 6 s toast. The `sem-login` error marks the session as expired.
+R16. The sign-in frame (`accounts.google.com`) is allowed in the content policy.
+R17. If the merge changes the local setup and a change came from another device, the `conta.recebido` toast shows.
+R18. Signing in or out in one tab changes the session in the other tabs (`storage` event of `sa-conta`).
+R19. When the page opens, the Google script starts loading right away. With no response in 15 s, it becomes the `rede` error.
+R20. A new sign-in uses `prompt: ''` and the last e-mail as `login_hint`: if the user already authorized, the popup opens and closes on its own.
+R21. The menu shows name, e-mail and the time of the last sync, or "nunca" before the first one.
+R22. The privacy policy gets the account section if `googleClientIdWeb` or `googleClientIdDesktop` is filled in.
 
-## Arquivos
+## Files
 
-- `apps/web/src/features/conta/ContaProvider.tsx:71` — sincronização, foco da aba e espera de 2 s
-- `apps/web/src/features/conta/sincronia.ts:27` — perfil enviado e setup que volta do perfil
-- `apps/web/src/features/conta/MenuConta.tsx:24` — menu: sincronizar, sair e apagar
-- `apps/web/src/features/instalados/MarcasItem.tsx:50` — marca dos computadores
-- `packages/sync/src/web.ts:128` — sessão no navegador
-- `packages/sync/src/drive.ts:103` — leitura, cópias repetidas e gravação no Drive
-- `packages/sync/src/perfil.ts:216` — `mesclar`, a junção; `comSetup` na linha 253
+- `apps/web/src/features/conta/ContaProvider.tsx:71` — sync, tab focus and the 2 s wait
+- `apps/web/src/features/conta/sincronia.ts:27` — profile sent and setup that comes back from the profile
+- `apps/web/src/features/conta/MenuConta.tsx:24` — menu: sync, sign out and delete
+- `apps/web/src/features/instalados/MarcasItem.tsx:50` — computers mark
+- `packages/sync/src/web.ts:128` — session in the browser
+- `packages/sync/src/drive.ts:103` — reading, duplicate copies and writing on Drive
+- `packages/sync/src/perfil.ts:216` — `mesclar`, the merge; `comSetup` on line 253
 
-## Testes
+## Tests
 
-- `apps/web/test/conta.test.tsx` — escondida sem client ID; entrar, juntar, marca com 1 PC, apagar e sair; sincronia em 2 s
-- `packages/sync/test/` — perfil, Drive e login
-- Sem teste: token vencendo com a aba em foco, marca com 2 ou mais PCs, troca de aba.
+- `apps/web/test/conta.test.tsx` — hidden without a client ID; sign in, merge, mark with 1 PC, delete and sign out; sync in 2 s
+- `packages/sync/test/` — profile, Drive and sign-in
+- No test: token expiring with the tab in focus, mark with 2 or more PCs, tab switch.
 
-## Falhas conhecidas
+## Known failures
 
-- R4 não vale com a aba em foco: o token vence e `sincronizar` sai calado sem marcar a sessão como vencida (`apps/web/src/features/conta/ContaProvider.tsx:72`). A espera de 2 s e o botão do menu (`apps/web/src/features/conta/MenuConta.tsx:24`) não fazem nada nem avisam. O topo só mostra "Sincronizar" quando a aba perde e recupera o foco (`ContaProvider.tsx:120`).
-- Depois de apagar, a sessão continua ativa. No próximo foco ou clique em Sincronizar, o arquivo volta ao Drive com o setup local (`apps/web/src/features/conta/ContaProvider.tsx:119`, `packages/sync/src/drive.ts:141`).
-- Id que o catálogo deste site não conhece é tirado do setup local e, na sincronização seguinte, sai desligado para todos os aparelhos. `apps/web/src/features/conta/sincronia.ts:30`, `packages/sync/src/perfil.ts:253`
-- O idioma nunca é sincronizado: `comIdioma` não é chamado em lugar nenhum. `packages/sync/src/perfil.ts:293`
-- Os limites de 3000 e 24 só cortam o que é lido; a junção e a gravação podem passar deles. `packages/sync/src/perfil.ts:154`, `packages/sync/src/perfil.ts:164`
-- No site, a recusa por falta da permissão do Drive não revoga o token já concedido. `packages/sync/src/web.ts:151`
-- suspeita: item desligado (`ativo: false`) num computador conta como instalado na marca e no filtro. `packages/sync/src/perfil.ts:303`
-- O token de acesso fica em claro em `localStorage['sa-conta']`. `packages/sync/src/web.ts:128`
+- R4 does not hold with the tab in focus: the token expires and `sincronizar` exits silently without marking the session as expired (`apps/web/src/features/conta/ContaProvider.tsx:72`). The 2 s wait and the menu button (`apps/web/src/features/conta/MenuConta.tsx:24`) do nothing and do not warn. The top bar only shows "Sincronizar" ("Sync") when the tab loses and regains focus (`ContaProvider.tsx:120`).
+- After deleting, the session stays active. On the next focus or click on Sincronizar, the file comes back to Drive with the local setup (`apps/web/src/features/conta/ContaProvider.tsx:119`, `packages/sync/src/drive.ts:141`).
+- An id that this site's catalog does not know is removed from the local setup and, on the next sync, goes out disabled to every device. `apps/web/src/features/conta/sincronia.ts:30`, `packages/sync/src/perfil.ts:253`
+- The language is never synced: `comIdioma` is not called anywhere. `packages/sync/src/perfil.ts:293`
+- The limits of 3000 and 24 only cut what is read; the merge and the write can go past them. `packages/sync/src/perfil.ts:154`, `packages/sync/src/perfil.ts:164`
+- On the site, the refusal for the missing Drive permission does not revoke the token already granted. `packages/sync/src/web.ts:151`
+- suspected: an item disabled (`ativo: false`) on a computer counts as installed in the mark and in the filter. `packages/sync/src/perfil.ts:303`
+- The access token is stored in plain text in `localStorage['sa-conta']`. `packages/sync/src/web.ts:128`

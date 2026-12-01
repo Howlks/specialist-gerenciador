@@ -1,60 +1,60 @@
-# Um clique (links `specialist-agent://`)
+# One click (`specialist-agent://` links)
 
-> Estado: parcial · Área: site
+> Status: partial · Area: site
 
-## O que faz
+## What it does
 
-Os botões "Instalar" e "Remover" do site abrem o gerenciador no computador da pessoa.
-O site não conversa com o computador: só abre um link. O plano e a confirmação ficam na janela do gerenciador.
+The site's "Instalar" ("Install") and "Remover" ("Remove") buttons open the manager on the user's computer.
+The site does not talk to the computer: it only opens a link. The install plan and the confirmation stay in the manager window.
 
-## Regras
+## Rules
 
-R1. Os botões só aparecem com o agente publicado. The config only accepts an `app.agente.url` from a Release of `Howlks/specialist-gerenciador` or of `HerbertJulio/specialist-agent` (the old name, owner transition) ending in `.tgz`, with a 64-hex `sha256` (the rule of `operations/supply-chain.md` R4). `Howlks/specialist-agent` is another repository and is refused. Otherwise the url is empty and there is no agent.
-R2. Formato: `specialist-agent://<instalar|remover>?ids=<alvo>,<alvo>`. O site não gera `desligar`.
-R3. Alvo é um id de item, `combo:<id do pack>` ou um código `SA-`.
-R4. Pack inteiro vai como `combo:<id>`. Lista com mais de 30 ids vai como um código `SA-`, em Instalar e em Remover.
-R5. Remover nunca usa `combo`: leva os ids, ou o código `SA-` acima de 30 ids (R4).
-R6. O site espera 1500 ms. Se a página perder o foco ou ficar oculta, conta como aberto.
-R7. Se nada acontecer, aparece "Não abriu?" com o endereço local: `http://127.0.0.1:<porta>/?instalar=<ids>` com a lista inteira, mesmo acima de 30 ids, ou `?remover=<ids>`.
-R8. A porta vem de `app.porta` no config. Vazio, zero ou não número vira 47821. Não há conferência de faixa.
-R9. O cartão do gerenciador também oferece o endereço local direto: `?instalar=` até 30 ids, `?codigo=<prefixo>-...` acima disso, e só o endereço do gerenciador sem itens.
-R10. Enquanto um link está abrindo, os botões ficam desligados.
-R11. No celular não há botão Instalar nem Remover: só o aviso de abrir o site no computador. Hoje só vale no cartão do gerenciador (veja "Falhas conhecidas").
-R12. Gaveta do item: "Instalar com um clique" e "Remover" do item, sempre os dois, esteja o item instalado ou não.
-R13. Sem o agente publicado, a página inicial mostra o caminho dos scripts e, com a versão 3 no npm, `npx specialist-agent`.
-R14. O agente recusa o link inteiro se qualquer parte sair do formato. Limites e formato aceito: `docs/specs/core/specialist-agent-links.md`.
-R15. Cartão do pack: nada instalado, Instalar leva `combo:<id do pack>`. Parte instalada, Instalar leva os que faltam e Remover leva os instalados. Tudo instalado, só Remover.
-R16. Painel do Meu setup: o cartão do gerenciador com os itens a instalar. Tem Instalar e o link "Abrir com o gerenciador", sem Remover.
-R17. Janela "Como instalar" e Meu setup vazio: o cartão do gerenciador sem itens. Não há Instalar nem Remover, só o link para o endereço do gerenciador.
-R18. Gaveta e cartão do pack sempre mostram o botão "Como instalar", que abre essa janela.
-R19. O código do link usa sempre o prefixo `SA-` do núcleo. O `?codigo=` do cartão (R9) usa o prefixo `marca.prefixoCodigo` do config, padrão `SA`.
-R20. Com o agente publicado, a página inicial mostra o comando de instalação e o botão "Abrir o gerenciador". No celular, esse botão some.
+R1. The buttons only appear with the agent published. The config only accepts an `app.agente.url` from a Release of `Howlks/specialist-gerenciador` or of `HerbertJulio/specialist-agent` (the old name, owner transition) ending in `.tgz`, with a 64-hex `sha256` (the rule of `operations/supply-chain.md` R4). `Howlks/specialist-agent` is another repository and is refused. Otherwise the url is empty and there is no agent.
+R2. Format: `specialist-agent://<instalar|remover>?ids=<alvo>,<alvo>`. The site does not generate `desligar`.
+R3. A target is an item id, `combo:<id do pack>` or an `SA-` code.
+R4. A whole pack goes as `combo:<id>`. A list with more than 30 ids goes as an `SA-` code, in Install and in Remove.
+R5. Remove never uses `combo`: it carries the ids, or the `SA-` code above 30 ids (R4).
+R6. The site waits 1500 ms. If the page loses focus or becomes hidden, it counts as opened.
+R7. If nothing happens, "Não abriu?" shows with the local address: `http://127.0.0.1:<porta>/?instalar=<ids>` with the whole list, even above 30 ids, or `?remover=<ids>`.
+R8. The port comes from `app.porta` in the config. Empty, zero or not a number becomes 47821. There is no range check.
+R9. The manager card also offers the direct local address: `?instalar=` up to 30 ids, `?codigo=<prefixo>-...` above that, and only the manager address with no items.
+R10. While a link is opening, the buttons are disabled.
+R11. On a phone there is no Install or Remove button: only the notice to open the site on the computer. Today this only holds on the manager card (see "Known failures").
+R12. Item drawer: "Instalar com um clique" ("Install in one click") and "Remover" ("Remove") for the item, always both, whether the item is installed or not.
+R13. With no agent published, the home page shows the scripts path and, with version 3 on npm, `npx specialist-agent`.
+R14. The agent refuses the whole link if any part is outside the format. Limits and accepted format: `docs/specs/core/specialist-agent-links.md`.
+R15. Pack card: nothing installed, Install carries `combo:<id do pack>`. Partly installed, Install carries the missing ones and Remove carries the installed ones. All installed, only Remove.
+R16. My setup panel: the manager card with the items to install. It has Install and the "Abrir com o gerenciador" link, with no Remove.
+R17. "Como instalar" ("How to install") window and empty My setup: the manager card with no items. There is no Install or Remove, only the link to the manager address.
+R18. Drawer and pack card always show the "Como instalar" ("How to install") button, which opens that window.
+R19. The link code always uses the core's `SA-` prefix. The card's `?codigo=` (R9) uses the `marca.prefixoCodigo` prefix from the config, default `SA`.
+R20. With the agent published, the home page shows the install command and the "Abrir o gerenciador" ("Open the manager") button. On a phone, that button disappears.
 
-## Arquivos
+## Files
 
-- `apps/web/src/features/app/protocolo.ts:10` — alvos do link; `:18` abrir e detectar pelo foco
-- `apps/web/src/features/app/LinksApp.tsx:26` — tentativa e caminho de sempre; `:55` botões da gaveta e do pack
-- `apps/web/src/features/app/links.ts:7` — endereços locais; `:21` agente publicado
-- `apps/web/src/lib/config.ts:37` — url do agente aceita; `:61` porta
-- `apps/web/src/features/app/CartaoApp.tsx:16` — cartão do gerenciador e aviso do celular (`:46`)
-- `apps/web/src/features/packs/CartaoPack.tsx:127` — botões do pack
-- `apps/web/src/features/gaveta/GavetaItem.tsx:88` — botões do item
-- `apps/web/src/features/inicio/CartaoInstalar.tsx:13` — cartão da página inicial
-- `packages/core/src/link.ts:38` — leitura do link no agente
+- `apps/web/src/features/app/protocolo.ts:10` — link targets; `:18` open and detect by focus
+- `apps/web/src/features/app/LinksApp.tsx:26` — attempt and fallback path; `:55` drawer and pack buttons
+- `apps/web/src/features/app/links.ts:7` — local addresses; `:21` agent published
+- `apps/web/src/lib/config.ts:37` — accepted agent url; `:61` port
+- `apps/web/src/features/app/CartaoApp.tsx:16` — manager card and phone notice (`:46`)
+- `apps/web/src/features/packs/CartaoPack.tsx:127` — pack buttons
+- `apps/web/src/features/gaveta/GavetaItem.tsx:88` — item buttons
+- `apps/web/src/features/inicio/CartaoInstalar.tsx:13` — home page card
+- `packages/core/src/link.ts:38` — link reading in the agent
 
-## Testes
+## Tests
 
-- `apps/web/test/umclique.test.tsx` — combo, código `SA-` em Instalar, detecção pelo foco, "Não abriu?" de Remover
-- `apps/web/test/logica.test.ts` — endereços locais e agente publicado
+- `apps/web/test/umclique.test.tsx` — combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove
+- `apps/web/test/logica.test.ts` — local addresses and agent published
 - `apps/web/test/dados.test.ts:61` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule
-- `apps/web/test/componentes.test.tsx:136` — página inicial com e sem o agente (só `CartaoInstalar`, `FaixaApp` e `Terminal`)
-- Sem teste: botões de `LinksApp` e `CartaoApp` com e sem agente, celular, onde aparece (R11, R12, R15 a R18), Remover sem `combo` (R5).
+- `apps/web/test/componentes.test.tsx:136` — home page with and without the agent (only `CartaoInstalar`, `FaixaApp` and `Terminal`)
+- No test: `LinksApp` and `CartaoApp` buttons with and without the agent, phone, where they show (R11, R12, R15 to R18), Remove without `combo` (R5).
 
-## Falhas conhecidas
+## Known failures
 
-- R11 não vale na gaveta nem no cartão do pack: `LinksApp` não confere o celular. `apps/web/src/features/gaveta/GavetaItem.tsx:88` e `apps/web/src/features/packs/CartaoPack.tsx:127` só olham `useTemApp`; `useNoCelular` (`apps/web/src/features/app/useTemApp.ts:20`) não é usado ali. No celular, aparecem Instalar e Remover, e o "Não abriu?" aponta para o 127.0.0.1 do celular.
-- A porta não é conferida: `-1` ou `70000` passam e geram um endereço local inválido (`apps/web/src/lib/config.ts:61`).
-- suspeita: com `marca.prefixoCodigo` diferente de `SA`, o `?codigo=` do cartão sai com outro prefixo (`apps/web/src/features/app/CartaoApp.tsx:20`), e o núcleo só lê `SA-` (`packages/core/src/link.ts:31`). Não conferi o que o gerenciador aceita em `?codigo=`.
-- A detecção pelo foco é uma aproximação: um aviso do navegador que não tira o foco conta como "não abriu" (`apps/web/src/features/app/protocolo.ts:25`).
-- suspeita: o caminho de sempre usa `http://127.0.0.1`. Navegador que bloqueia página https abrindo endereço local não mostra o gerenciador. Não testado.
+- R11 does not hold in the drawer or on the pack card: `LinksApp` does not check the phone. `apps/web/src/features/gaveta/GavetaItem.tsx:88` and `apps/web/src/features/packs/CartaoPack.tsx:127` only look at `useTemApp`; `useNoCelular` (`apps/web/src/features/app/useTemApp.ts:20`) is not used there. On a phone, Install and Remove show, and "Não abriu?" points to the phone's 127.0.0.1.
+- The port is not checked: `-1` or `70000` pass and generate an invalid local address (`apps/web/src/lib/config.ts:61`).
+- suspected: with `marca.prefixoCodigo` other than `SA`, the card's `?codigo=` comes out with another prefix (`apps/web/src/features/app/CartaoApp.tsx:20`), and the core only reads `SA-` (`packages/core/src/link.ts:31`). I did not check what the manager accepts in `?codigo=`.
+- Detection by focus is an approximation: a browser prompt that does not take focus counts as "não abriu" (`apps/web/src/features/app/protocolo.ts:25`).
+- suspected: the fallback path uses `http://127.0.0.1`. A browser that blocks an https page from opening a local address does not show the manager. Not tested.

@@ -1,55 +1,55 @@
-# Meu PC e veredito
+# My PC and verdict
 
-> Estado: pronto · Área: site
+> Status: ready · Area: site
 
-## O que faz
-Detecta o computador da pessoa no navegador e diz, para cada item, se ele roda nesse PC.
-A pessoa pode corrigir os dados à mão. Nada sai do navegador.
+## What it does
+Detects the user's computer in the browser and says, for each item, whether it runs on that PC.
+The user can correct the data by hand. Nothing leaves the browser.
 
-## Regras
-R1. A cada abertura da página, enquanto `pc.src` estiver vazio, detecta sozinho: sistema pelo user agent, placa pelo WebGL, memória por `deviceMemory`. Detecção sem marca grava `src` `''` e tenta de novo na próxima abertura.
-R2. `deviceMemory` só vale abaixo de 8 GB, porque o navegador arredonda para no máximo 8.
-R3. A memória de vídeo é estimada por tabelas de modelo (NVIDIA desktop e notebook, AMD, Arc).
-R4. NVIDIA de desktop de modelo vendido com duas memórias ganha a nota `pc.noteVar` com as duas. Notebook com o mesmo modelo não ganha nota. A memória estimada é a da tabela: a RTX 2060 fica com 6 e a RTX 3060 com 12.
-R5. No celular a placa não é lida.
-R6. A janela deixa mudar sistema, marca da placa, memória de vídeo, RAM e disco livre.
-R7. Mudar sistema, marca, memória de vídeo ou RAM apaga a nota e põe `src` em `manual`. Mudar marca ou memória de vídeo também apaga o modelo detectado e `lap`. Mudar o disco só muda o disco.
-R8. Marca `none` põe a memória de vídeo em 0. Marca `apple` limpa a memória de vídeo.
-R9. Salvo em `pc` no estado local. `src` é `auto` (detecção com marca), `manual` (ajuste à mão) ou `''` (nada detectado). A leitura aceita também `ia`, que nada grava. A limpeza do que é lido está em `site/local-state.md`.
-R10. O sistema do PC, quando é `win` ou `mac`, também vira o sistema dos scripts (`os`).
-R11. Veredito de um item: `ok`, `slow`, `no`, `none` (falta configurar) ou `addon` (complemento do Claude).
-R12. Item sem `req.from` que não é programa é `addon`, a não ser que não tenha versão para o sistema.
-R13. Item sem versão para o sistema é `no`. No Windows, a nota cita o WSL quando o item menciona WSL.
-R14. Programa sem requisito de placa (`req.v` e `req.r`) é `ok`, mesmo que peça RAM.
-R15. PC sem marca ou sem memória de vídeo conhecida dá `none` em programa que pede placa.
-R16. Apple conta 65% da RAM como memória de vídeo. Apple sem RAM informada dá `none`.
-R17. Marca errada ou memória abaixo do mínimo: `no`, ou roda pela CPU quando o item permite (`slow`, ou `ok` com `cpuFast`).
-R18. Memória de vídeo entre o mínimo e o recomendado, ou RAM abaixo do pedido: `slow`.
-R19. Item com `req.from` herda o veredito do item apontado antes de qualquer outro teste: não passa pelo próprio teste de sistema nem vira `addon`. Ex.: `comfyui-mcp` herda o do `comfyui`.
-R20. O disco livre só entra no filtro "cabe no meu PC", não no veredito.
-R21. Intel sem modelo Arc ganha a nota `pc.noteIntel` e `vram` `0`. AMD sem modelo RX fica com `vram` `0`. Apple ganha a nota `pc.noteApple` e `vram` vazio.
-R22. Se o sistema dos scripts (`os`) está vazio, a detecção o põe em `mac` quando o PC é Mac e em `win` nos outros casos (Linux, celular, desconhecido).
-R23. "Detectar de novo": se acha a marca, grava a detecção com `src` `auto` no lugar do PC inteiro, inclusive ajustes à mão e disco. Sem marca, só avisa e não grava.
-R24. A pílula do topo mostra o modelo e a memória (`RTX 3060 · 12 GB`), o texto de celular, ou o pedido para configurar. O ponto ganha a classe `ok` com o PC conhecido. Clicar abre a janela.
-R25. Programa (`env` com `app`) no celular é `none`, com o texto `vd.pcT`.
-R26. O resumo de um pack é o pior caso entre os itens (`no`, depois `none`, `slow`, `ok`). `addon` conta como `ok`.
+## Rules
+R1. On each page open, while `pc.src` is empty, it detects on its own: system from the user agent, GPU from WebGL, memory from `deviceMemory`. A detection with no brand writes `src` `''` and tries again on the next open.
+R2. `deviceMemory` only counts below 8 GB, because the browser rounds to at most 8.
+R3. Video memory is estimated from model tables (NVIDIA desktop and laptop, AMD, Arc).
+R4. A desktop NVIDIA model sold with two memory sizes gets the `pc.noteVar` note with both. A laptop with the same model gets no note. The estimated memory is the table's: the RTX 2060 gets 6 and the RTX 3060 gets 12.
+R5. On a phone the GPU is not read.
+R6. The window lets the user change system, GPU brand, video memory, RAM and free disk.
+R7. Changing system, brand, video memory or RAM deletes the note and sets `src` to `manual`. Changing brand or video memory also deletes the detected model and `lap`. Changing the disk only changes the disk.
+R8. Brand `none` sets video memory to 0. Brand `apple` clears video memory.
+R9. Saved in `pc` in the local state. `src` is `auto` (detection with brand), `manual` (set by hand) or `''` (nothing detected). Reading also accepts `ia`, which nothing writes. The cleanup of what is read is in `site/local-state.md`.
+R10. The PC system, when it is `win` or `mac`, also becomes the scripts' system (`os`).
+R11. Verdict of an item: `ok`, `slow`, `no`, `none` (needs setting up) or `addon` (Claude add-on).
+R12. An item without `req.from` that is not a program is `addon`, unless it has no version for the system.
+R13. An item with no version for the system is `no`. On Windows, the note names WSL when the item mentions WSL.
+R14. A program with no GPU requirement (`req.v` and `req.r`) is `ok`, even if it asks for RAM.
+R15. A PC with no brand or no known video memory gives `none` for a program that needs a GPU.
+R16. Apple counts 65% of RAM as video memory. Apple with no RAM informed gives `none`.
+R17. Wrong brand or memory below the minimum: `no`, or it runs on the CPU when the item allows it (`slow`, or `ok` with `cpuFast`).
+R18. Video memory between the minimum and the recommended, or RAM below what is asked: `slow`.
+R19. An item with `req.from` inherits the verdict of the item it points to before any other test: it does not go through its own system test and does not become `addon`. E.g.: `comfyui-mcp` inherits the one from `comfyui`.
+R20. Free disk only counts in the "cabe no meu PC" filter, not in the verdict.
+R21. Intel with no Arc model gets the `pc.noteIntel` note and `vram` `0`. AMD with no RX model gets `vram` `0`. Apple gets the `pc.noteApple` note and an empty `vram`.
+R22. If the scripts' system (`os`) is empty, detection sets it to `mac` when the PC is a Mac and to `win` in the other cases (Linux, phone, unknown).
+R23. "Detectar de novo" ("Detect again"): if it finds the brand, it writes the detection with `src` `auto` in place of the whole PC, including manual settings and disk. With no brand, it only warns and does not write.
+R24. The top pill shows the model and memory (`RTX 3060 · 12 GB`), the phone text, or the request to set it up. The dot gets the `ok` class with the PC known. Clicking opens the window.
+R25. A program (`env` with `app`) on a phone is `none`, with the `vd.pcT` text.
+R26. A pack summary is the worst case among its items (`no`, then `none`, `slow`, `ok`). `addon` counts as `ok`.
 
-## Arquivos
-- `apps/web/src/features/meu-pc/deteccao.ts:25` — detecção automática
-- `apps/web/src/features/meu-pc/gpu.ts:51` — leitura do nome da placa e notas
-- `apps/web/src/features/meu-pc/veredito.ts:38` — veredito; `:60` resumo do pack
-- `apps/web/src/features/meu-pc/DialogoPC.tsx:20` — mudar um campo à mão; `:58` detectar de novo
-- `apps/web/src/features/meu-pc/usePC.ts:23` — detecção ao abrir a página
-- `apps/web/src/features/meu-pc/pc.ts:6` — PC conhecido e descrições curta e longa
-- `apps/web/src/features/meu-pc/PilulaPC.tsx:8` — pílula do topo
+## Files
+- `apps/web/src/features/meu-pc/deteccao.ts:25` — automatic detection
+- `apps/web/src/features/meu-pc/gpu.ts:51` — reading the GPU name and notes
+- `apps/web/src/features/meu-pc/veredito.ts:38` — verdict; `:60` pack summary
+- `apps/web/src/features/meu-pc/DialogoPC.tsx:20` — change a field by hand; `:58` detect again
+- `apps/web/src/features/meu-pc/usePC.ts:23` — detection on page open
+- `apps/web/src/features/meu-pc/pc.ts:6` — known PC and short and long descriptions
+- `apps/web/src/features/meu-pc/PilulaPC.tsx:8` — top pill
 
-## Testes
-- `apps/web/test/logica.test.ts` — nome da placa (nota da 3060), mesmas regras do core, casos conhecidos, resumo do pack, descrição curta, mudar à mão
-- Sem teste de "Detectar de novo", da detecção ao abrir a página, de `addon` com `req.from` nem do celular no veredito.
+## Tests
+- `apps/web/test/logica.test.ts` — GPU name (3060 note), same rules as the core, known cases, pack summary, short description, change by hand
+- No test of "Detectar de novo", of detection on page open, of `addon` with `req.from`, or of the phone in the verdict.
 
-## Falhas conhecidas
-- A detecção é uma estimativa: navegador que esconde o nome da placa deixa o PC como "não sei".
-- As tabelas de placa são fixas no código e precisam de manutenção a cada geração nova (`apps/web/src/features/meu-pc/gpu.ts:4`).
-- "Detectar de novo" apaga o disco livre e os ajustes à mão sem perguntar (`apps/web/src/features/meu-pc/DialogoPC.tsx:61`).
-- O veredito está duplicado em `apps/web/src/features/meu-pc/veredito.ts:38` e `packages/core/src/hardware.ts:199`, contra a regra do AGENTS.md de ter a regra de negócio só no core. Só o teste de paridade (`apps/web/test/logica.test.ts:86`) segura as duas iguais, e ele não testa o celular: o core não tem o caso de `veredito.ts:46`.
-- Falta spec da descrição longa do PC (`apps/web/src/features/meu-pc/pc.ts:23`).
+## Known failures
+- Detection is an estimate: a browser that hides the GPU name leaves the PC as "não sei" ("I don't know").
+- The GPU tables are fixed in the code and need upkeep with each new generation (`apps/web/src/features/meu-pc/gpu.ts:4`).
+- "Detectar de novo" deletes the free disk and the manual settings without asking (`apps/web/src/features/meu-pc/DialogoPC.tsx:61`).
+- The verdict is duplicated in `apps/web/src/features/meu-pc/veredito.ts:38` and `packages/core/src/hardware.ts:199`, against the AGENTS.md rule of keeping business rules only in the core. Only the parity test (`apps/web/test/logica.test.ts:86`) keeps the two equal, and it does not test the phone: the core does not have the case of `veredito.ts:46`.
+- The long PC description has no spec (`apps/web/src/features/meu-pc/pc.ts:23`).
