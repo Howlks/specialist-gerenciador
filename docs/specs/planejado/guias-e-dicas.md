@@ -58,7 +58,7 @@ R17. Sem catálogo carregado (`packages/cli/src/controlador.ts:13`), todo item c
 - `conteudo` nulo aparece como "não se aplica", igual a uma verificação que não vale para o item: a pessoa não sabe que o código não foi lido. 82 dos 144 itens estão assim. `apps/web/src/features/seguranca/seguranca.ts:45`
 - A varredura descarta quantos arquivos leu: `varrerRepo` devolve `arquivos` e o registro não o guarda. Até a fase 2, `arquivos` fica `null`. `scripts/seguranca.mjs:123`, `scripts/seguranca.mjs:199`
 - Nenhum texto explica os tipos: `tipos` só traz o rótulo. `data/catalogo.json:23`
-- O plano mostra o comando cru, sem dizer o que ele muda. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:19`
+- O plano mostra o comando cru, sem dizer o que ele muda. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18`
 - Conectores rodam a versão mais nova do pacote a cada abertura: `comfyui-mcp`, `playwright-mcp` e `task-master` usam `npx ...@latest`. O guia só mostra a linha. `data/catalogo.json:597`, `data/catalogo.json:2734`, `data/catalogo.json:3080`
 - O nível efetivo (a revisão vence) já existe em cinco cópias, e R8 acrescenta a sexta. `apps/web/src/features/seguranca/seguranca.ts:19`, `apps/gerenciador/src/interface/src/lib/catalog.ts:57`, `packages/core/src/filtros.ts:168`, `packages/cli/src/mcp/tools.ts:62`, `scripts/catalogo-publico.mjs:28`
 - `nomeMcp` devolve `null` quando o `--` vem antes do nome e hoje não é exportado. `packages/core/src/controlador/catalogo.ts:14`

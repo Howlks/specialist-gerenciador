@@ -56,3 +56,27 @@ test('a segurança da gaveta usa o limite de estrelas do catálogo, nos dois idi
     cleanup()
   }
 })
+
+test('cada pré-requisito diz ao leitor de tela se já tem, se falta ou se não foi verificado', async () => {
+  for (const lang of ['pt', 'en'] as const) {
+    await montar((boot) => {
+      const m = boot.catalog.itens[0]!
+      const plan: Plan = {
+        steps: [],
+        items: [{ id: m.id, name: m.name, status: 'install', reason: null, why: null }],
+        prereqs: [
+          { id: 'git', label: 'Git', found: true },
+          { id: 'node', label: 'Node.js', found: false },
+          { id: 'uv', label: 'uv', found: null },
+        ],
+        warnings: [],
+        torch: 'cpu',
+        base: '/casa/SpecialistAgent',
+      }
+      return <PlanModal plan={plan} from="app" />
+    }, lang)
+    const nomes = screen.getAllByRole('img').map((el) => el.getAttribute('aria-label'))
+    expect(nomes).toEqual(lang === 'pt' ? ['já tem', 'falta', 'não verificado'] : ['already there', 'missing', 'not checked'])
+    cleanup()
+  }
+})

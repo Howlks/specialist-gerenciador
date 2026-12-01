@@ -57,7 +57,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
             <Chips>
               {plan.prereqs.map((x) => (
                 <StaticChip key={x.id} title={preInfo(x.id)}>
-                  <Icon name={x.found === true ? 'check' : x.found === false ? 'x' : 'info'} />
+                  <Icon name={x.found === true ? 'check' : x.found === false ? 'x' : 'info'} label={t(x.found === true ? 'plan.preHas' : x.found === false ? 'plan.preMissing' : 'plan.preUnknown')} />
                   {lab('prerequisitos', x.id)}
                   {x.found === false ? ' · ' + t('plan.willInstall') : ''}
                 </StaticChip>
