@@ -237,9 +237,13 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   }
 
   // Atualiza o marketplace e o plugin. Se o marketplace pedir para rodar um comando, devolve para a pessoa aprovar.
+  // Marketplace que não se atualizou para tudo: o plugin seria comparado com a lista velha e daria "atualizado" sem a versão nova.
   async function updatePlugin(id: string, onData?: OnData, acceptSha?: string): Promise<StepResult> {
     const mkt = id.split('@')[1]
-    if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') await cli(['plugin', 'marketplace', 'update', mkt], { timeout: 180000, onData })
+    if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') {
+      const m = await cli(['plugin', 'marketplace', 'update', mkt], { timeout: 180000, onData })
+      if (!m.ok) return { ok: false, missing: m.missing, out: m.out + m.err }
+    }
     const r = await cli(['plugin', 'update', id, '--json', ...(acceptSha ? ['--accept-command', acceptSha] : [])], { json: true, timeout: 300000, onData })
     const shown = (r.data as CliData | null)?.shownCommand
     if (shown?.sha256 && !r.ok) return { ok: false, needsApproval: { command: shown.command || shown.text || '', sha256: shown.sha256 }, out: r.out + r.err }

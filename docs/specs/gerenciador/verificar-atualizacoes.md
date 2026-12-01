@@ -9,10 +9,10 @@ Confere se cada coisa instalada está em dia, tem atualização, foi descontinua
 ## Regras
 
 R1. Situações: `atualizado`, `atualizar`, `descontinuado`, `parado`, `desconhecido`.
-R2. Plugins, menos os dos marketplaces `builtin` e `skills-dir`: atualiza os marketplaces (`claude plugin marketplace update`, 5 min) e compara a versão instalada com a do `marketplace.json` local. Sem versão dos dois lados, compara o commit (`source.sha`). Se a fonte do plugin no marketplace é um caminho e não traz versão, vale a do `plugin.json` dessa pasta.
-R3. Versões são comparadas número a número ("1.10.2" é maior que "1.9.9"). Tudo que não é dígito só separa os números ("v2.0" empata com "2.0.0") e a parte que falta conta 0. Um sufixo sem número ("-beta") some; os números de um sufixo contam ("1.0.0-rc.1" é maior que "1.0.0").
-R4. Skills e pastas com commit e remoto: remoto do GitHub (https ou SSH) vira `https://github.com/<dono>/<repo>`; outro remoto só entra se for https. Roda `git ls-remote <url> HEAD`, 4 em paralelo, 25 s cada. Commit diferente vira `atualizar`; sem resposta, não dá sinal.
-R5. Programas do npm: `npm outdated -g --json` (60 s). Com `latest` diferente de `current` vira `atualizar`; o resto vira `atualizado`, mesmo quando a saída vem vazia ou não é JSON.
+R2. Plugins, menos os dos marketplaces `builtin` e `skills-dir`: atualiza os marketplaces (`claude plugin marketplace update`, 5 min) e compara a versão instalada com a do `marketplace.json` local. Sem versão dos dois lados, compara o commit (`source.sha`). Se a fonte do plugin no marketplace é um caminho e não traz versão, vale a do `plugin.json` dessa pasta. Se a atualização dos marketplaces falha, o plugin só sai `atualizar` (a cópia local já traz versão nova); senão fica `desconhecido` com o motivo `no-claude` (sem o `claude`) ou `marketplace-failed`.
+R3. Versões são comparadas número a número ("1.10.2" é maior que "1.9.9"). O que vem antes do primeiro número e o `+build` não contam ("v2.0" empata com "2.0.0") e a parte que falta conta 0. O que vem depois dos números é pré-versão e fica antes da final ("1.0.0-beta" e "1.0.0-rc.1" são menores que "1.0.0"). Entre pré-versões, parte a parte: número pelo valor, palavra pelo alfabeto, número antes de palavra ("beta" < "rc.1" < "rc.2" < "rc.10").
+R4. Skills e pastas com commit e remoto: remoto do GitHub (https ou SSH) vira `https://github.com/<dono>/<repo>`; outro remoto só entra se for https. Roda `git ls-remote <url> HEAD`, 4 em paralelo, 25 s cada. Commit diferente vira `atualizar`. Sem o `git` fica `desconhecido` com o motivo `no-git`; sem resposta (rede, timeout, erro), com `git-failed`.
+R5. Programas do npm: `npm outdated -g --json` (60 s). Com `latest` diferente de `current` vira `atualizar`; o resto vira `atualizado`. A saída só vale com código 0 ou 1 e um objeto JSON sem `error` (vazia, só com código 0). Senão, todo programa npm fica `desconhecido` com o motivo `no-npm` (sem o `npm`) ou `npm-failed` (morto, timeout, sem JSON).
 R6. Conector "sempre atual" (`@latest` ou URL) vira `atualizado`.
 R7. Pelo catálogo: projeto arquivado vira `descontinuado`; sem push há mais de 365 dias vira `parado`.
 R8. O pior aviso ganha: descontinuado, depois atualizar, parado, atualizado, desconhecido.
@@ -27,27 +27,26 @@ R16. Durante a verificação, o botão fica desligado e mostra "Verificando d de
 R17. Versão ignorada aparece como `atualizado` enquanto a última for a ignorada (veja `voltar-ignorar-novidades.md`).
 R18. O botão (pedido `check`) faz a verificação completa sempre com os marketplaces atualizados, mesmo com `SA_NO_NET` ou a verificação automática desligada, e devolve o estado inteiro da janela.
 R19. Cada situação guarda `checkedAt`, mostrado na gaveta do item. `lastCheck` também aparece em Ajustes, sob "verificação automática".
+R20. Situação com motivo da verificação (`no-git`, `git-failed`, `no-npm`, `npm-failed`, `no-claude`, `marketplace-failed`) mostra, na dica da situação e na gaveta, o texto do motivo (`sd.why.<motivo>`, em português e inglês) no lugar do texto geral.
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/status.ts:12` — comparação de versões
-- `apps/gerenciador/src/agente/status.ts:23` — situação de plugin e pelo catálogo (`:32`)
-- `apps/gerenciador/src/agente/status.ts:70` — verificação completa
+- `apps/gerenciador/src/agente/status.ts:30` — comparação de versões
+- `apps/gerenciador/src/agente/status.ts:47` — situação de plugin e pelo catálogo (`:56`); `:91` — saída do `npm outdated`
+- `apps/gerenciador/src/agente/status.ts:117` — verificação completa
 - `apps/gerenciador/src/agente/claude.ts:130` — versão mais nova no marketplace local
 - `apps/gerenciador/src/agente/controller.ts:101` — `checkUpdates`; relógios em `:195`
 - `apps/gerenciador/src/agente/rpc.ts:120` — pedido `check` do botão
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:26` — botão e progresso
-- `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` na gaveta
+- `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` e o motivo na gaveta; `apps/gerenciador/src/interface/src/components/StatusPill.tsx:10` — texto do motivo (R20)
 
 ## Testes
 
-- `apps/gerenciador/tests/agente/core.test.ts:118` — versões sem sufixo, commit, arquivado, parado, pior aviso e remoto SSH. Sem teste para `check`, `checkUpdates`, a gravação e a tela.
+- `apps/gerenciador/tests/agente/core.test.ts:118` — versões sem sufixo, commit, arquivado, parado, pior aviso e remoto SSH. Sem teste para `checkUpdates`, a gravação e a tela.
+- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — pré-versão (R3), marketplace que não se atualizou (R2), `git` ausente ou sem resposta (R4), `npm` ausente ou morto (R5).
+- `apps/gerenciador/tests/interface/status-motivo.test.ts` — texto de cada motivo nos dois idiomas (R20).
 
 ## Falhas conhecidas
 
-- Pré-versão empata com a final ou passa dela: quem tem "1.0.0-beta" nunca vê `atualizar` para "1.0.0", e "1.0.0-rc.1" conta como mais nova que "1.0.0". `apps/gerenciador/src/agente/status.ts:13`
-- Sem o `npm`, ou com o `npm outdated` morto por timeout ou por cancelar uma tarefa, a saída vem vazia e todo programa npm vira `atualizado`. `apps/gerenciador/src/agente/status.ts:104`, `apps/gerenciador/src/agente/exec.ts:186`, `apps/gerenciador/src/agente/jobs.ts:212`
-- Sem o `claude`, os marketplaces não se atualizam e o plugin é comparado com o `marketplace.json` antigo do computador, sem aviso. `apps/gerenciador/src/agente/claude.ts:130`
-- Sem o `git`, a skill ou pasta fica `desconhecido` (ou só com o sinal do catálogo) sem explicar o motivo. `apps/gerenciador/src/agente/status.ts:95`
 - Repositório renomeado ou transferido não é percebido: o `ls-remote` segue o redirecionamento do GitHub.
-- Cancelar uma tarefa mata o `git ls-remote` e o `npm outdated` de uma verificação em curso (veja `fila-de-tarefas.md`). `apps/gerenciador/src/agente/jobs.ts:212`
+- Cancelar uma tarefa mata o `git ls-remote` e o `npm outdated` de uma verificação em curso (veja `fila-de-tarefas.md`): as coisas deles ficam `desconhecido` com `git-failed` ou `npm-failed`. `apps/gerenciador/src/agente/jobs.ts:212`

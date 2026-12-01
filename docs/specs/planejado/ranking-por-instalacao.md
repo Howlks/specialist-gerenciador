@@ -68,7 +68,7 @@ R23. Nada liga sozinho: `CONTAGEM_URL` e `contagem.leitura` ficam vazios e o rep
 
 ## Falhas conhecidas
 
-- A sugestão "Os mais instalados" é uma lista fixa de 6 ids, e o rótulo promete outra coisa. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`, `apps/gerenciador/src/interface/src/i18n/pt/base.ts:196`
+- A sugestão "Os mais instalados" é uma lista fixa de 6 ids, e o rótulo promete outra coisa. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`, `apps/gerenciador/src/interface/src/i18n/pt/base.ts:202`
 - O site é estático, sem servidor do projeto para guardar a contagem (`operacao/publicacao-do-site-e-manutencao.md`).
 - A chamada `settings` já pede a chave da janela para todo ajuste (`gerenciador/confirmacao-na-janela.md` R1): `contar: true` já fica coberto. A R2 daqui deixa `contar: false` sem a chave, e o código de hoje pede a chave também nesse caso. `apps/gerenciador/src/agente/rpc.ts:223`
 - O arquivo de ajustes é lido sem validação. `apps/gerenciador/src/agente/store.ts:11`

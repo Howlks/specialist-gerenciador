@@ -1,0 +1,117 @@
+// Situação de atualização e versões anteriores: pré-versão, falha do npm, do git e do marketplace (sem dizer
+// "atualizado" sem ter conferido) e a lista de versões guardadas. Tudo com pasta temporária e comandos falsos.
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, test } from 'vitest'
+import type { Catalog } from '../../src/shared/catalog'
+import type { Entry } from '../../src/shared/types'
+import { createClaude } from '../../src/agente/claude'
+import { createEnv } from '../../src/agente/env'
+import type { ExecLike } from '../../src/agente/exec'
+import { S, cmpVersion, createUpdater, npmOutdated } from '../../src/agente/status'
+
+const tmp = () => mkdtempSync(join(tmpdir(), 'sa-status-'))
+const SHA = '9f2c1ab3d4e5f60718293a4b5c6d7e8f90a1b2c3'
+const can = { toggle: true, update: true, remove: true, open: true }
+const skill: Entry = { key: 'skill:x', source: 'skill', id: 'x', itemId: null, kind: 'skill', name: 'X', enabled: true, commit: SHA, remote: 'https://github.com/dono/x.git', path: '/casa/x', can }
+const prog: Entry = { key: 'program:ccusage', source: 'program', id: 'ccusage', itemId: null, kind: 'cli', name: 'ccusage', enabled: null, npm: 'ccusage', version: '15.2.0', can }
+const plugin: Entry = { key: 'plugin:p@m', source: 'plugin', id: 'p@m', itemId: null, kind: 'plugin', name: 'P', enabled: true, version: '1.0.0', can }
+const cat = { itens: [] } as unknown as Catalog
+
+type Saida = { code: number | null; out: string; err: string; missing?: boolean }
+const execCom = (tool: (cmd: string, args: string[]) => Saida): ExecLike => ({
+  has: () => true,
+  which: () => null,
+  tool: async (cmd, args = []) => tool(cmd, args),
+  shell: async () => ({ code: 0, out: '', err: '' }),
+  killAll() {},
+})
+const semNada = { code: null, out: '', err: '', missing: true }
+
+describe('comparação de versões', () => {
+  test('a pré-versão vem antes da final, e as pré-versões se comparam entre si', () => {
+    expect(cmpVersion('1.0.0', '1.0.0-beta')).toBe(1)
+    expect(cmpVersion('1.0.0-beta', '1.0.0')).toBe(-1)
+    expect(cmpVersion('1.0.0-rc.1', '1.0.0')).toBe(-1)
+    expect(cmpVersion('1.0.0-beta', '1.0.0-rc.1')).toBe(-1)
+    expect(cmpVersion('1.0.0-rc.2', '1.0.0-rc.10')).toBe(-1)
+    expect(cmpVersion('1.0.0-rc.1', '1.0.0-rc.1')).toBe(0)
+    expect(cmpVersion('1.0.0-alpha', '1.0.0-alpha.1')).toBe(-1)
+    expect(cmpVersion('1.0.1-beta', '1.0.0')).toBe(1)
+    expect(cmpVersion('v2.0', '2.0.0')).toBe(0)
+    expect(cmpVersion('1.10.0', '1.9.9')).toBe(1)
+    expect(cmpVersion('1.0.0+build.5', '1.0.0')).toBe(0)
+  })
+
+  test('plugin com pré-versão instalada vê a final como atualização', async () => {
+    const claude = { refreshMarketplaces: async () => ({ ok: true, missing: false }), marketplaceLatest: () => ({ version: '1.0.0', source: {} }) }
+    const { check } = createUpdater({ claude: claude as never, exec: execCom(() => semNada) })
+    const r = await check([{ ...plugin, version: '1.0.0-beta' }], cat)
+    expect(r[plugin.key]).toMatchObject({ status: S.UPDATE, latest: '1.0.0' })
+  })
+})
+
+describe('npm outdated', () => {
+  test('só vale a saída do npm que respondeu', () => {
+    expect(npmOutdated({ code: 1, out: '{"ccusage":{"current":"1.0.0","latest":"2.0.0"}}' })).toEqual({ ccusage: { current: '1.0.0', latest: '2.0.0' } })
+    expect(npmOutdated({ code: 0, out: '' })).toEqual({})
+    expect(npmOutdated({ code: 0, out: '{}' })).toEqual({})
+    expect(npmOutdated({ code: null, out: '', missing: true })).toBeNull()
+    expect(npmOutdated({ code: null, out: '{"ccus' })).toBeNull()
+    expect(npmOutdated({ code: 1, out: '' })).toBeNull()
+    expect(npmOutdated({ code: 1, out: '{"error":{"code":"ENOTFOUND"}}' })).toBeNull()
+    expect(npmOutdated({ code: 0, out: 'não é json' })).toBeNull()
+  })
+
+  test('sem npm ou com o npm morto, o programa fica desconhecido com o motivo, nunca atualizado', async () => {
+    const claude = { refreshMarketplaces: async () => ({ ok: true, missing: false }), marketplaceLatest: () => null }
+    const sem = await createUpdater({ claude: claude as never, exec: execCom(() => semNada) }).check([prog], cat)
+    expect(sem[prog.key]).toMatchObject({ status: S.UNKNOWN, reason: 'no-npm' })
+    const morto = await createUpdater({ claude: claude as never, exec: execCom(() => ({ code: null, out: '', err: '' })) }).check([prog], cat)
+    expect(morto[prog.key]).toMatchObject({ status: S.UNKNOWN, reason: 'npm-failed' })
+    const ok = await createUpdater({ claude: claude as never, exec: execCom(() => ({ code: 0, out: '{}', err: '' })) }).check([prog], cat)
+    expect(ok[prog.key]).toMatchObject({ status: S.OK })
+  })
+})
+
+describe('git e marketplace sem resposta', () => {
+  test('sem git ou sem resposta do repositório, a skill fica desconhecida com o motivo', async () => {
+    const claude = { refreshMarketplaces: async () => ({ ok: true, missing: false }), marketplaceLatest: () => null }
+    const sem = await createUpdater({ claude: claude as never, exec: execCom(() => semNada) }).check([skill], cat)
+    expect(sem[skill.key]).toMatchObject({ status: S.UNKNOWN, reason: 'no-git' })
+    const mudo = await createUpdater({ claude: claude as never, exec: execCom(() => ({ code: 128, out: '', err: 'fatal' })) }).check([skill], cat)
+    expect(mudo[skill.key]).toMatchObject({ status: S.UNKNOWN, reason: 'git-failed' })
+    const ok = await createUpdater({ claude: claude as never, exec: execCom(() => ({ code: 0, out: `${SHA}\tHEAD\n`, err: '' })) }).check([skill], cat)
+    expect(ok[skill.key]).toMatchObject({ status: S.OK })
+  })
+
+  test('marketplace que não se atualizou: o plugin não sai atualizado; a versão nova já conhecida ainda aparece', async () => {
+    const exec = execCom(() => semNada)
+    const igual = { refreshMarketplaces: async () => ({ ok: false, missing: true }), marketplaceLatest: () => ({ version: '1.0.0', source: {} }) }
+    expect((await createUpdater({ claude: igual as never, exec }).check([plugin], cat))[plugin.key]).toMatchObject({ status: S.UNKNOWN, reason: 'no-claude' })
+    const falhou = { ...igual, refreshMarketplaces: async () => ({ ok: false, missing: false }) }
+    expect((await createUpdater({ claude: falhou as never, exec }).check([plugin], cat))[plugin.key]).toMatchObject({ status: S.UNKNOWN, reason: 'marketplace-failed' })
+    const nova = { ...igual, marketplaceLatest: () => ({ version: '1.1.0', source: {} }) }
+    expect((await createUpdater({ claude: nova as never, exec }).check([plugin], cat))[plugin.key]).toMatchObject({ status: S.UPDATE, latest: '1.1.0' })
+    // Depois de instalar ou atualizar (sem atualizar os marketplaces), vale a cópia do computador.
+    expect((await createUpdater({ claude: igual as never, exec }).check([plugin], cat, { refresh: false }))[plugin.key]).toMatchObject({ status: S.OK })
+  })
+
+  test('atualizar plugin: marketplace que não se atualizou para antes do plugin update', async () => {
+    const ctx = createEnv({ home: tmp(), os: 'linux', env: {} })
+    const chamadas: string[] = []
+    const exec = execCom((_cmd, args) => {
+      chamadas.push(args.slice(0, 3).join(' '))
+      return args[1] === 'marketplace' ? { code: 1, out: '', err: 'falhou ao baixar' } : { code: 0, out: '{}', err: '' }
+    })
+    const r = await createClaude(ctx, exec).updatePlugin('p@m')
+    expect(r.ok).toBe(false)
+    expect(r.out).toContain('falhou ao baixar')
+    expect(chamadas).toEqual(['plugin marketplace update'])
+    const ok = execCom((_cmd, args) => (chamadas.push(args.slice(0, 2).join(' ')), { code: 0, out: '{}', err: '' }))
+    chamadas.length = 0
+    expect((await createClaude(ctx, ok).updatePlugin('p@m')).ok).toBe(true)
+    expect(chamadas).toEqual(['plugin marketplace', 'plugin update'])
+  })
+})
