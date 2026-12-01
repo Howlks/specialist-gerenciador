@@ -4,7 +4,7 @@ name: Publicar o site
 # Roda quando o site ou os dados mudam, depois do robô semanal e da vitrine, a cada versão lançada
 # e quando você pedir. Grátis em repositório público.
 # Desligada até o dono ligar: push, agenda e eventos só rodam com a variável do repositório SA_AUTOMACAO=ligada
-# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLICAR.md.
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLISHING.md.
 # Chamada pela Lançar versão, ela segue a trava de lá (o evento é o mesmo da chamada).
 on:
   push:

@@ -1,0 +1,52 @@
+# Support (Pix and GitHub Sponsors)
+
+> Status: partial · Area: site
+
+## What it does
+Shows how to support the project: Pix with a QR code generated in the browser, GitHub Sponsors, other links and marked affiliates.
+Today no support is turned on in `data/config.json`: the `/apoie` page shows "em breve" ("Coming soon").
+
+## Rules
+R1. Everything comes from `apoio` in the config: `githubSponsors`, `pix` (`chave`, `nome`, `cidade`) and `outros` (only `https://` links; the others disappear).
+R2. With no support turned on (`temApoio` false), the top button, the home banner and the "Apoiar" ("Support") button of the home Terminal section do not show. The last one also only exists with `npm.versao`.
+R3. The `/apoie` page always exists. What is not turned on shows as "em breve" ("Coming soon"), with no broken link.
+R4. `/apoie` is the only page where the text "em breve" can appear.
+R5. Pix: the site builds the "copia e cola" (BR Code) with a CRC16 at the end. There is no server.
+R6. Pix name with up to 25 characters and city with up to 15, without accents, in uppercase, with no character outside `[A-Za-z0-9 .-]`. Empty ones become `APOIO` and `BRASIL`.
+R7. The QR code is generated with the local library `/vendor/qrcode.js`, loaded on demand: in the window, when it opens; on `/apoie`, when the page opens, if Pix is turned on.
+R8. If the QR is not generated, the copy code is still available.
+R9. In Portuguese, Pix comes first. In English, GitHub Sponsors. This holds on the page and in the window.
+R10. The Sponsors link is `https://github.com/sponsors/<nome>`.
+R11. Affiliate links always show marked, with `rel="sponsored"` and the notice, on `/apoie` and in the item drawer (drawer rules in `site/item-drawer.md`).
+R12. There are no ads and no Pro for sale. Pro and the courses only show as "em breve" ("Coming soon") on `/apoie`.
+R13. The footer always shows the link to `/apoie`, with or without support turned on.
+R14. The Pix key shows as text ("Chave Pix: …" ("Pix key: …")). The copy button, if the clipboard fails, selects the field and shows a toast.
+R15. The window with nothing turned on shows "O apoio ainda não foi configurado." ("Support isn't set up yet."). It always carries the "Ver todas as formas de apoiar" ("See every way to support") link to `/apoie`.
+R16. An `outros` link with no name shows as "Outro jeito de apoiar" ("Another way to support"), on the page and in the window.
+R17. Affiliates on `/apoie`: "GPU na nuvem" ("Cloud GPU") in both languages; Amazon and the parts store only in Portuguese. With none, it shows "Nenhum programa de afiliado está ligado agora." ("No affiliate program is active right now.")
+R18. The affiliate notice is `en.avisoAfiliado` in English (if present), else `afiliados.aviso`, else the default text `afil.default`.
+R19. `/apoie` also shows "Outras formas de ajudar" ("Other ways to help") (star on the repository, `/setup` and the `CONTRIBUTING.md` of `v3`) and the link to the transparency page.
+R20. The Pix key is not validated: any non-empty text turns Pix on.
+
+## Files
+- `apps/web/src/features/apoio/pix.ts:32` — BR Code and CRC
+- `apps/web/src/features/apoio/DialogoApoio.tsx:40` — support window and the `Pix` block
+- `apps/web/src/features/apoio/Apoie.tsx:59` — the `/apoie` page and its affiliates
+- `apps/web/src/features/apoio/FaixaApoio.tsx` — home banner
+- `apps/web/src/features/inicio/Terminal.tsx:28` — support button of the Terminal section
+- `apps/web/src/features/layout/Rodape.tsx:41` — fixed link to `/apoie`
+- `apps/web/src/features/gaveta/Afiliados.tsx:17` — drawer affiliates
+- `apps/web/src/lib/config.ts:80` — `temApoio`
+- `apps/web/src/lib/scripts-externos.ts:40` — local QR code and `copiar`
+
+## Tests
+- `apps/web/test/logica.test.ts` — CRC of the Central Bank example and a well-formed code
+- `apps/web/test/componentes.test.tsx` — `/apoie` with and without Pix, Sponsors and affiliate; footer link; top button hidden without support (only `Cabecalho`)
+- `apps/web/test/textos.test.ts` — "em breve" only on the Apoie page
+- No test: `FaixaApoio`, the `Terminal` support button, the window, the on-demand QR loading and the drawer affiliates.
+
+## Known failures
+- `.github/FUNDING.yml` points to `/apoie`, which today only shows "em breve".
+- Transparency says without condition that donations go through GitHub Sponsors and Pix (`apps/web/src/features/legal/transparencia.ts:15` and `:42`), even with both turned off.
+- The Pix key is not validated (`apps/web/src/lib/config.ts:55`, `apps/web/src/features/apoio/pix.ts:33`): a wrong key generates a BR Code with no error on screen.
+- The message "O apoio ainda não foi configurado." (`apps/web/src/features/apoio/DialogoApoio.tsx:65`) does not show in practice: every button that opens the window requires `temApoio`.

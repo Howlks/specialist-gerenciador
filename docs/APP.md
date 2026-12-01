@@ -1,206 +1,206 @@
-# Gerenciador Specialist Agent (Windows, Mac e Linux)
+# Specialist Agent manager (Windows, Mac and Linux)
 
-O gerenciador é um gerenciador de pacotes de IA, no estilo dos gerenciadores de mods de jogos. Ele mostra tudo o que está instalado no Claude Code e no computador, avisa o que tem atualização, o que foi descontinuado e o que está parado, e deixa ativar, desativar, atualizar e remover com um clique.
+The manager is an AI package manager, in the style of game mod managers. It shows everything installed in Claude Code and on the computer, warns about what has an update, what was discontinued and what is stale, and lets you enable, disable, update and remove with one click.
 
-Ele tem duas partes:
+It has two parts:
 
-- **o agente local**, um programa pequeno em Node.js que fica na pasta do usuário e é quem instala, atualiza e remove as coisas no computador. Escuta só no endereço local `127.0.0.1`, porta 47821;
-- **a janela**, feita em React, que o agente serve para o navegador. Abre numa janela própria do Chrome, do Edge ou do Brave (ou no navegador padrão) e, no Chrome e no Edge, dá para instalar como app.
+- **the local agent**, a small Node.js program that lives in the home folder and is the one that installs, updates and removes things on the computer. It only listens on the local address `127.0.0.1`, port 47821;
+- **the window**, made in React, which the agent serves to the browser. It opens in its own Chrome, Edge or Brave window (or in the default browser) and, in Chrome and Edge, can be installed as an app.
 
-Não tem loja, conta de desenvolvedor, instalador assinado nem administrador no caminho, e por isso não aparece aviso de segurança na instalação.
+There is no store, developer account, signed installer or administrator along the way, and so no security warning shows during the install.
 
-## Como instalar
+## How to install
 
-| Onde | Comando |
+| Where | Command |
 |---|---|
 | Windows (PowerShell) | `irm https://specialistagent.com.br/instalar.ps1 \| iex` |
-| Mac e Linux (Terminal) | `curl -fsSL https://specialistagent.com.br/instalar.sh \| sh` |
-| Quem já tem Node.js 20 ou mais novo | `npx specialist-agent abrir` |
+| Mac and Linux (Terminal) | `curl -fsSL https://specialistagent.com.br/instalar.sh \| sh` |
+| Anyone who already has Node.js 20 or newer | `npx specialist-agent abrir` |
 
-O site mostra o comando certo para o sistema de quem visita. O instalador (o código está em `apps/web/public`):
+The site shows the right command for the visitor's system. The installer (the code is in `apps/web/public`):
 
-1. usa o Node.js do computador, se for 20 ou mais novo e não estiver numa pasta de gerenciador de versões (nvm, fnm, volta, asdf), que muda de lugar. Senão, baixa o Node.js oficial de `nodejs.org/dist/latest-v24.x`, confere pelo `SHASUMS256.txt` e guarda em `~/.specialist-agent/node`, só para o agente;
-2. lê o `/app.json` do site (versão, endereço do pacote e sha256), baixa o pacote das Releases do GitHub (só aceita endereço deste repositório) e confere o sha256. São duas origens diferentes: quem mexesse num lado só não passaria;
-3. guarda o pacote em `~/.specialist-agent/agente/versoes/<versão>` e roda `specialist-agent agente configurar`, que cria o atalho, o início automático e o comando no terminal;
-4. liga o agente e abre a janela.
+1. uses the computer's Node.js, if it is 20 or newer and is not in a version manager folder (nvm, fnm, volta, asdf), which moves around. Otherwise, it downloads the official Node.js from `nodejs.org/dist/latest-v24.x`, checks it against `SHASUMS256.txt` and keeps it in `~/.specialist-agent/node`, only for the agent;
+2. reads the site's `/app.json` (version, package address and sha256), downloads the package from the GitHub Releases (it only accepts an address of this repository) and checks the sha256. These are two different sources: someone who tampered with only one side would not get through;
+3. keeps the package in `~/.specialist-agent/agente/versoes/<versão>` and runs `specialist-agent agente configurar`, which creates the shortcut, the autostart and the terminal command;
+4. starts the agent and opens the window.
 
 | | Windows | Mac | Linux |
 |---|---|---|---|
-| Atalho | menu Iniciar e área de trabalho | `~/Applications/Specialist Agent.app` (aparece no Launchpad) | menu de aplicativos |
-| Liga ao entrar no computador | pasta Inicializar | LaunchAgent `br.com.specialistagent.agente` | `~/.config/autostart` |
-| Comando `specialist-agent` no terminal | `~\.specialist-agent\bin`, posto no PATH do usuário | `~/.local/bin` | `~/.local/bin` |
-| Desinstalar | **Configurações > Aplicativos** ou `specialist-agent agente remover` | `specialist-agent agente remover` | `specialist-agent agente remover` |
+| Shortcut | Start menu and desktop | `~/Applications/Specialist Agent.app` (shows in Launchpad) | applications menu |
+| Starts when you log in | Startup folder | LaunchAgent `br.com.specialistagent.agente` | `~/.config/autostart` |
+| `specialist-agent` command in the terminal | `~\.specialist-agent\bin`, added to the user PATH | `~/.local/bin` | `~/.local/bin` |
+| Uninstall | **Settings > Apps** or `specialist-agent agente remover` | `specialist-agent agente remover` | `specialist-agent agente remover` |
 
-O `remover` tira o agente, os atalhos e o início automático. Com `--tudo`, apaga também os ajustes e o registro. As skills, os plugins e os programas que o gerenciador instalou continuam onde estão.
+`remover` removes the agent, the shortcuts and the autostart. With `--tudo`, it also deletes the settings and the log. The skills, plugins and programs the manager installed stay where they are.
 
-## Segurança
+## Security
 
-Qualquer programa que instala coisas precisa de cuidado. O agente segue estas regras, e a Action **Testar a instalação** confere cada uma depois de instalar de verdade no Windows, no Mac e no Linux:
+Any program that installs things needs care. The agent follows these rules, and the **Testar a instalação** Action checks each one after a real install on Windows, Mac and Linux:
 
-- **Só no computador.** O servidor escuta em `127.0.0.1`, não na rede. Pedido com outro `Host` (o truque do DNS rebinding) recebe 421, e pedido feito por outro site (cabeçalhos `Origin` e `Sec-Fetch-Site`) recebe 403.
-- **Código secreto.** A instalação cria um código de 256 bits em `~/.specialist-agent/agente.json`, que só o usuário lê (permissão 600 no Mac e no Linux). Sem ele, a API responde 401. A janela entra com um código de uso único que vale 2 minutos e vira um cookie `HttpOnly` e `SameSite=Strict`, derivado do código secreto (o cookie não serve no lugar dele): o código secreto nunca aparece num endereço nem na lista de processos. O terminal só manda o código ao processo que o `agente.json` nomeia (pid), e, com a porta 47821 ocupada, o agente sobe numa das 9 seguintes e grava a porta.
-- **Toda mudança confirmada na janela.** Instalar, atualizar, ligar, desligar, remover, voltar versão, aceitar o comando de um marketplace e reiniciar na versão nova só rodam com a chave da janela, que chega uma vez no `#` da URL de entrada e vai no cabeçalho `X-SA-Janela` (fica na memória e no armazenamento deste endereço, nunca num cookie). Sem ela, o pedido vira um plano pendente que a janela mostra para a pessoa confirmar, e a chamada responde 403. Só o terminal (o código secreto) abre janela nova ou desliga o agente.
-- **Janela fechada.** Política de conteúdo (CSP) rígida, `frame-ancestors 'none'` e `X-Frame-Options: DENY` (não abre dentro de outro site), além de `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy`.
-- **Só o que está no catálogo.** A janela pede "instalar este item do catálogo", nunca um comando solto, e cada argumento é conferido antes de usar. Os pedidos que chegam de fora (link `specialist-agent://` do site, conector MCP) só abrem o plano ou a confirmação: nada é instalado, removido ou desligado sem a pessoa confirmar na janela.
-- **Sem administrador.** O agente roda como o usuário, na pasta do usuário.
-- **Pacote conferido.** Instalação e atualização baixam só das Releases deste repositório e conferem o sha256 publicado pelo site. A Release também traz o `SHA256SUMS.txt`, e o npm recebe o mesmo arquivo.
+- **Only on the computer.** The server listens on `127.0.0.1`, not on the network. A request with another `Host` (the DNS rebinding trick) gets 421, and a request made by another site (`Origin` and `Sec-Fetch-Site` headers) gets 403.
+- **Secret code.** The install creates a 256-bit code in `~/.specialist-agent/agente.json`, which only the user can read (permission 600 on Mac and Linux). Without it, the API answers 401. The window signs in with a single-use code that lasts 2 minutes and becomes an `HttpOnly` and `SameSite=Strict` cookie, derived from the secret code (the cookie cannot be used in its place): the secret code never shows in an address or in the process list. The terminal only sends the code to the process that `agente.json` names (pid), and, with port 47821 taken, the agent starts on one of the next 9 and records the port.
+- **Every change confirmed in the window.** Install, update, enable, disable, remove, roll back, accept a marketplace command and restart on the new version only run with the window key, which arrives once in the `#` of the entry URL and goes in the `X-SA-Janela` header (it stays in memory and in this address's storage, never in a cookie). Without it, the request becomes a pending plan that the window shows for the user to confirm, and the call answers 403. Only the terminal (the secret code) opens a new window or stops the agent.
+- **Closed window.** Strict content policy (CSP), `frame-ancestors 'none'` and `X-Frame-Options: DENY` (it does not open inside another site), plus `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
+- **Only what is in the catalog.** The window asks "install this catalog item", never a loose command, and each argument is checked before use. Requests that come from outside (`specialist-agent://` link from the site, MCP connector) only open the plan or the confirmation: nothing is installed, removed or disabled without the user confirming in the window.
+- **No administrator.** The agent runs as the user, in the home folder.
+- **Checked package.** Install and update only download from this repository's Releases and check the sha256 published by the site. The Release also carries `SHA256SUMS.txt`, and npm receives the same file.
 
-## Telas
+## Screens
 
-| Tela | O que tem |
+| Screen | What it has |
 |---|---|
-| Instalados | Plugins, mods, skills, conectores MCP e programas, com versão, situação e usos em 30 dias. Chave para ativar e desativar, atualizar, abrir a pasta e remover. |
-| Na web | Gera o arquivo de cada skill instalada para enviar ao Claude.ai, guarda a lista do que foi levado e gera de novo depois de uma atualização. |
-| Descobrir | O catálogo inteiro, com filtro por categoria, tipo e "roda no meu PC". |
-| Packs | Os packs separados por tema (Terminal e mods, Jogos, Design, Vídeo, Programação, IA no PC, Engenharia reversa), com o progresso de cada um e o botão "Instalar o que falta". |
-| Uso | Quais skills, plugins, conectores e agentes você mais usa, e o que está ligado sem uso (com o custo em tokens). |
-| Fila | Cada instalação, atualização ou mudança com os passos, o log ao vivo, cancelar, os passos que a pessoa precisa fazer e as novidades de cada atualização. |
-| Meu PC | Placa de vídeo, memória, o que roda bem e as ferramentas que já estão no computador. |
-| Ajustes | Idioma (automático, português ou inglês), tema, pasta dos programas, verificação automática, avisos, atualizar sozinho e como desinstalar. |
+| Instalados (Installed) | Plugins, mods, skills, MCP connectors and programs, with version, status and uses in 30 days. Switch to enable and disable, update, open the folder and remove. |
+| Na web (On the web) | Builds the file of each installed skill to upload to Claude.ai, keeps the list of what was taken and builds it again after an update. |
+| Descobrir (Discover) | The whole catalog, with filters by category, type and "Roda no meu PC" (Runs on my PC). |
+| Packs | The packs split by theme (Terminal and mods, Games, Design, Video, Programming, AI on the PC, Reverse engineering), with the progress of each one and the "Instalar o que falta" (Install what's missing) button. |
+| Uso (Usage) | Which skills, plugins, connectors and agents you use most, and what is enabled without use (with the cost in tokens). |
+| Fila (Activity) | Each install, update or change with its steps, the live log, cancel, the manual steps and the what's new of each update. |
+| Meu PC (My PC) | GPU, memory, what runs well and the tools already on the computer. |
+| Ajustes (Settings) | Language (automatic, Portuguese or English), theme, program folder, automatic check, warnings, auto-update and how to uninstall. |
 
-Sem o agente no ar (computador recém-ligado, agente parado), a janela instalada como app mostra como ligar de novo, em vez de uma página de erro.
+Without the agent running (computer just turned on, agent stopped), the window installed as an app shows how to start it again, instead of an error page.
 
-### Como cada coisa é ativada e desativada
+### How each thing is enabled and disabled
 
-| Tipo | Desativar | Ativar | Remover |
+| Type | Disable | Enable | Remove |
 |---|---|---|---|
-| Plugin e mod | `claude plugin disable` | `claude plugin enable` | `claude plugin uninstall` |
-| Skill em `~/.claude/skills` | a pasta vai para `~/.specialist-agent/disabled/skills` | a pasta volta | a pasta vai para a lixeira |
-| Conector MCP | a configuração é guardada em `~/.specialist-agent/disabled/mcp.json` e sai do Claude Code | `claude mcp add-json` com a mesma configuração | `claude mcp remove` |
-| Pasta em `~/SpecialistAgent` | (não tem) | (não tem) | a pasta vai para a lixeira |
+| Plugin and mod | `claude plugin disable` | `claude plugin enable` | `claude plugin uninstall` |
+| Skill in `~/.claude/skills` | the folder goes to `~/.specialist-agent/disabled/skills` | the folder comes back | the folder goes to the trash |
+| MCP connector | the configuration is kept in `~/.specialist-agent/disabled/mcp.json` and leaves Claude Code | `claude mcp add-json` with the same configuration | `claude mcp remove` |
+| Folder in `~/SpecialistAgent` | (none) | (none) | the folder goes to the trash |
 
-### Como ele sabe se tem atualização
+### How it knows there is an update
 
-- Plugins e mods: atualiza os marketplaces (`claude plugin marketplace update`) e compara a versão instalada com a do marketplace. Sem versão, compara o commit.
-- Skills e pastas que vieram do GitHub: compara o commit local com o do GitHub (`git ls-remote`).
-- Programas instalados pelo npm: `npm outdated -g`.
-- Projeto arquivado no GitHub vira "Descontinuado". Sem mudanças há mais de um ano vira "Parado". Esses dois vêm do catálogo, que o robô atualiza toda semana.
+- Plugins and mods: updates the marketplaces (`claude plugin marketplace update`) and compares the installed version with the marketplace one. Without a version, it compares the commit.
+- Skills and folders that came from GitHub: compares the local commit with the GitHub one (`git ls-remote`).
+- Programs installed by npm: `npm outdated -g`.
+- A project archived on GitHub becomes "Descontinuado" (Discontinued). With no changes for more than a year it becomes "Parado" (stale). These two come from the catalog, which the bot updates every week.
 
-### Voltar versão, ignorar versão e novidades
+### Roll back, skip version and what's new
 
-- **Voltar versão.** Antes de cada atualização, o agente guarda a versão em uso de cada item em `~/.specialist-agent/versoes-anteriores.json` (até 5 por item): o commit do git (skills e pastas), a versão do npm, as versões do pip dos pacotes do item e a versão do plugin ou do programa, junto com o código `SA-` do plano. O botão **Voltar versão** (na gaveta do item) e o comando `specialist-agent voltar <id>` mostram para qual versão vai; a volta só roda depois da confirmação na janela. Skills e pastas voltam com `git reset --keep <commit>` (recusa se houver mudança local, nada é apagado), programas do npm com `npm install -g pacote@versão`, pacotes do pip com as versões guardadas. Plugins e programas do sistema não têm como fixar versão: o gerenciador abre a página da versão no GitHub para você baixar.
-- **Ignorar uma versão.** Na gaveta de um item com atualização, **Ignorar a versão X** esconde o aviso até sair uma versão diferente de X. **Voltar a avisar** desfaz.
-- **Novidades.** Na gaveta e em cada atualização da **Fila**, **Novidades da versão** busca as notas da Release no GitHub (tag `v<versão>`, depois `<versão>`) só quando você abre. Para quem atualiza por commit, aparece o link de comparação (`/compare/<antes>...<depois>`). As notas aparecem como texto puro.
+- **Roll back.** Before each update, the agent keeps the version in use of each item in `~/.specialist-agent/versoes-anteriores.json` (up to 5 per item): the git commit (skills and folders), the npm version, the pip versions of the item's packages and the version of the plugin or program, together with the plan's `SA-` code. The **Voltar versão** (Roll back) button (in the item drawer) and the `specialist-agent voltar <id>` command show which version it goes to; the rollback only runs after confirmation in the window. Skills and folders go back with `git reset --keep <commit>` (it refuses if there is a local change, nothing is deleted), npm programs with `npm install -g pacote@versão`, pip packages with the kept versions. Plugins and system programs have no way to pin a version: the manager opens the version's page on GitHub for you to download.
+- **Skip a version.** In the drawer of an item with an update, **Ignorar a versão X** (Ignore version X) hides the warning until a version different from X comes out. **Voltar a avisar** (Notify me again) undoes it.
+- **What's new.** In the drawer and in each update in the **Fila** (Activity), **Novidades da versão** (What's new) fetches the Release notes on GitHub (tag `v<versão>`, then `<versão>`) only when you open it. For items that update by commit, the compare link shows (`/compare/<antes>...<depois>`). The notes show as plain text.
 
-### A atualização do próprio agente
+### Agent self-update
 
-O agente lê o `/app.json` do site 30 segundos depois de ligar e a cada 6 horas. Com versão nova, baixa o pacote da Release, confere o sha256 e guarda ao lado da versão em uso. Com **Atualizar sozinho** ligado (o padrão), a troca acontece assim que ninguém estiver usando: sem janela aberta e sem nada na fila. Com a janela aberta, aparece **Reiniciar e atualizar**. A janela recarrega sozinha na versão nova.
+The agent reads the site's `/app.json` 30 seconds after it starts and every 6 hours. With a new version, it downloads the package from the Release, checks the sha256 and keeps it next to the version in use. With **Atualizar sozinho** (Update automatically) on (the default), the switch happens as soon as nobody is using it: no window open and nothing in the queue. With the window open, **Reiniciar e atualizar** (Restart and update) shows. The window reloads by itself on the new version.
 
-A versão anterior fica guardada. Se a nova nem abrir, o carregador (`~/.specialist-agent/agente/iniciar.mjs`) volta para a anterior. Rodando sem instalar (pelo código, ou pelo `npx` com `SA_SEM_INSTALAR`), a janela só avisa e mostra como atualizar.
+The previous version stays kept. If the new one does not even open, the loader (`~/.specialist-agent/agente/iniciar.mjs`) goes back to the previous one. When running without installing (from the code, or through `npx` with `SA_SEM_INSTALAR`), the window only warns and shows how to update.
 
-### Uso das skills
+### Skill usage
 
-O gerenciador lê o histórico que o próprio Claude Code guarda no computador (`~/.claude/projects`) e conta as skills, os comandos, os agentes e os conectores usados por dia. Lê só o que é novo desde a última vez e guarda o resumo em `~/.specialist-agent/usage.json`. Nada sai do computador.
+The manager reads the history that Claude Code itself keeps on the computer (`~/.claude/projects`) and counts the skills, commands, agents and connectors used per day. It only reads what is new since the last time and keeps the summary in `~/.specialist-agent/usage.json`. Nothing leaves the computer.
 
-## Na web (Claude.ai e Claude Code na web)
+## On the web (Claude.ai and Claude Code on the web)
 
-O Claude.ai não tem API para outro app instalar, listar ou remover skills, plugins ou conectores na conta da pessoa. Então o caminho é este:
+Claude.ai has no API for another app to install, list or remove skills, plugins or connectors in the user's account. So the path is this:
 
-- O gerenciador gera um `.zip` por skill (a pasta com o `SKILL.md`, sem `.git` nem `node_modules`) na pasta `~/SpecialistAgent/Para a web`. Para plugin, gera um `.zip` para cada skill de dentro dele.
-- A pessoa envia uma vez no Claude.ai, em **Personalizar (Customize) › Skills › +**, com a execução de código ligada. Vale em todos os planos.
-- A skill enviada ao Claude.ai também vale nas sessões do Claude Code na web.
-- Para tirar, a pessoa remove no Claude.ai e clica em **Tirar da lista** no gerenciador. Depois de uma atualização, **Gerar de novo** e enviar o arquivo novo.
-- Comandos, agentes e conectores de um plugin não vão por arquivo. Conectores se adicionam no Claude.ai em **Personalizar › Conectores**. No Claude Code na web, o repositório pode trazer as skills em `.claude/skills` e os conectores em `.mcp.json`; plugins declarados no repositório não são instalados sozinhos na nuvem.
-- Times (Team e Enterprise) têm mais um caminho: o dono da organização sincroniza um marketplace de plugins do GitHub (repositório privado) e escolhe o que fica disponível ou instalado para todos.
+- The manager builds one `.zip` per skill (the folder with `SKILL.md`, without `.git` or `node_modules`) in the `~/SpecialistAgent/Para a web` folder. For a plugin, it builds one `.zip` for each skill inside it.
+- The user uploads it once in Claude.ai, in **Customize › Skills › +**, with code execution on. It works on all plans.
+- The skill uploaded to Claude.ai also works in Claude Code sessions on the web.
+- To remove it, the user removes it in Claude.ai and clicks **Tirar da lista** (Remove from list) in the manager. After an update, **Gerar de novo** (Build again) and upload the new file.
+- Commands, agents and connectors of a plugin do not go by file. Connectors are added in Claude.ai in **Customize › Connectors**. In Claude Code on the web, the repository can carry the skills in `.claude/skills` and the connectors in `.mcp.json`; plugins declared in the repository are not installed by themselves in the cloud.
+- Teams (Team and Enterprise) have one more path: the organization owner syncs a plugin marketplace from GitHub (private repository) and chooses what is available or installed for everyone.
 
-A lista do que foi levado fica em `~/.specialist-agent/web.json`.
+The list of what was taken lives in `~/.specialist-agent/web.json`.
 
-## Links do site
+## Site links
 
-O site nunca conversa com o agente. Os botões **Instalar com um clique** e **Remover** abrem um link `specialist-agent://`, que o sistema entrega ao agente:
+The site never talks to the agent. The **Instalar com um clique** (Install in one click) and **Remover** (Remove) buttons open a `specialist-agent://` link, which the system hands to the agent:
 
-| Link | O que abre no gerenciador |
+| Link | What it opens in the manager |
 |---|---|
-| `specialist-agent://instalar?ids=superpowers,context7` | o plano de instalação |
-| `specialist-agent://instalar?ids=combo%3Aia-local` | o plano do pack inteiro |
-| `specialist-agent://instalar?ids=SA-...` | o plano de um setup grande montado no site |
-| `specialist-agent://remover?ids=ollama` | a confirmação de remover |
-| `specialist-agent://desligar?ids=context7` | a confirmação de desligar |
+| `specialist-agent://instalar?ids=superpowers,context7` | the install plan |
+| `specialist-agent://instalar?ids=combo%3Aia-local` | the plan of the whole pack |
+| `specialist-agent://instalar?ids=SA-...` | the plan of a large setup built on the site |
+| `specialist-agent://remover?ids=ollama` | the remove confirmation |
+| `specialist-agent://desligar?ids=context7` | the disable confirmation |
 
-- **Só para o usuário.** O `agente configurar` (que os instaladores chamam) registra o link na conta da pessoa: `HKCU\Software\Classes\specialist-agent` no Windows, um app pequeno com `CFBundleURLTypes` dentro de `~/.specialist-agent/agente` no Mac (feito com o `osacompile` do próprio sistema) e `~/.local/share/applications/specialist-agent-link.desktop` com `x-scheme-handler/specialist-agent` no Linux. Nada vai para o computador todo. Para não registrar: `specialist-agent agente configurar --sem-protocolo`. O `agente remover` tira o registro.
-- **Lista permitida.** O comando `specialist-agent link <link>` só aceita as três ações, o parâmetro `ids` e alvos que existem no catálogo (`id`, `combo:<id>` ou código `SA-`). Qualquer sobra (outro parâmetro, usuário, porta, `#`, argumento a mais ou opção) recusa o link inteiro.
-- **Sempre com confirmação.** O link liga o agente, se ele estiver parado, e abre a janela no plano ou na confirmação. Nada é instalado, removido ou desligado antes do clique da pessoa.
-- **Sem o link.** Se a página não perder o foco logo depois do clique (agente antigo ou não instalado), o site mostra o caminho de sempre: `http://127.0.0.1:47821/?instalar=...` (ou `?codigo=SA-...`, `?remover=...`, `?desligar=...`) e como instalar. No Windows, o terminal do Node pode piscar por um instante ao abrir o link.
+- **Only for the user.** `agente configurar` (which the installers call) registers the link in the user's account: `HKCU\Software\Classes\specialist-agent` on Windows, a small app with `CFBundleURLTypes` inside `~/.specialist-agent/agente` on Mac (made with the system's own `osacompile`) and `~/.local/share/applications/specialist-agent-link.desktop` with `x-scheme-handler/specialist-agent` on Linux. Nothing goes to the whole computer. To skip registering: `specialist-agent agente configurar --sem-protocolo`. `agente remover` removes the registration.
+- **Allowlist.** The `specialist-agent link <link>` command only accepts the three actions, the `ids` parameter and targets that exist in the catalog (`id`, `combo:<id>` or an `SA-` code). Anything extra (another parameter, user, port, `#`, an extra argument or a flag) refuses the whole link.
+- **Always with confirmation.** The link starts the agent, if it is stopped, and opens the window on the plan or the confirmation. Nothing is installed, removed or disabled before the user's click.
+- **Without the link.** If the page does not lose focus right after the click (old agent or not installed), the site shows the usual path: `http://127.0.0.1:47821/?instalar=...` (or `?codigo=SA-...`, `?remover=...`, `?desligar=...`) and how to install. On Windows, the Node terminal may flash for a moment when the link opens.
 
-## Pedir direto ao Claude (conector MCP)
+## Ask Claude directly (MCP connector)
 
-O CLI tem um conector MCP. Ligado no Claude Code, o próprio Claude busca no catálogo, mostra os packs, confere o PC e manda o pedido para o agente, que abre o gerenciador com o plano e pede confirmação.
+The CLI has an MCP connector. Enabled in Claude Code, Claude itself searches the catalog, shows the packs, checks the PC and sends the request to the agent, which opens the manager with the plan and asks for confirmation.
 
 ```bash
 claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 ```
 
-Também dá para ligar pelo formato de plugins do Claude Code: o repositório traz um marketplace (`.claude-plugin/marketplace.json`) com o plugin `specialist-agent` (`plugins/specialist-agent`), que liga o mesmo conector.
+It can also be enabled through the Claude Code plugin format: the repository carries a marketplace (`.claude-plugin/marketplace.json`) with the `specialist-agent` plugin (`plugins/specialist-agent`), which enables the same connector.
 
 ```text
 /plugin marketplace add Howlks/specialist-gerenciador
 /plugin install specialist-agent@specialist-agent
 ```
 
-Para testar direto do código, antes de lançar: `claude mcp add --scope user specialist-agent -- node /caminho/do/projeto/packages/cli/src/main.ts mcp`.
+To test straight from the code, before a release: `claude mcp add --scope user specialist-agent -- node /caminho/do/projeto/packages/cli/src/main.ts mcp`.
 
-## Comandos do agente
+## Agent commands
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `specialist-agent abrir [itens]` | liga o agente, se precisar, e abre o gerenciador (com itens, já abre o plano deles) |
-| `specialist-agent agente status` | mostra se está no ar, a versão e onde fica o registro |
-| `specialist-agent agente iniciar [--fundo]` | liga o agente no terminal ou em segundo plano |
-| `specialist-agent agente parar` | desliga o agente |
-| `specialist-agent agente configurar` | cria de novo os atalhos, o início automático e os links `specialist-agent://` (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`) |
-| `specialist-agent voltar <id>` | mostra a versão de antes da última atualização e abre o gerenciador para confirmar a volta |
-| `specialist-agent link <link>` | o que o sistema roda num link `specialist-agent://` do site: confere, liga o agente e abre o plano |
-| `specialist-agent agente remover [--tudo]` | desinstala |
+| `specialist-agent abrir [itens]` | starts the agent, if needed, and opens the manager (with items, it opens their plan) |
+| `specialist-agent agente status` | shows whether it is running, the version and where the log is |
+| `specialist-agent agente iniciar [--fundo]` | starts the agent in the terminal or in the background |
+| `specialist-agent agente parar` | stops the agent |
+| `specialist-agent agente configurar` | creates the shortcuts, the autostart and the `specialist-agent://` links again (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`) |
+| `specialist-agent voltar <id>` | shows the version from before the last update and opens the manager to confirm the rollback |
+| `specialist-agent link <link>` | what the system runs on a `specialist-agent://` link from the site: checks it, starts the agent and opens the plan |
+| `specialist-agent agente remover [--tudo]` | uninstalls |
 
-## Rodar no seu computador
+## Run on your computer
 
-Precisa do Node.js 24 (ou 22.22 em diante). Tudo a partir da raiz do projeto:
+It needs Node.js 24 (or 22.22 and later). Everything from the project root:
 
 ```bash
 npm install
-npm run app                 # gera o pacote e abre o gerenciador do código, sem instalar nada
-npm run app -- --instalar   # instala de verdade, como o npx faz na primeira vez
-npm run app:previa          # a janela num HTML só, com dados de exemplo
+npm run app                 # builds the package and opens the manager from the code, without installing anything
+npm run app -- --instalar   # really installs, as npx does the first time
+npm run app:previa          # the window in a single HTML file, with sample data
 ```
 
-Se um agente instalado já estiver no ar, é ele que atende: desligue antes com `specialist-agent agente parar`. Dentro de `apps/gerenciador`:
+If an installed agent is already running, that one answers: stop it first with `specialist-agent agente parar`. Inside `apps/gerenciador`:
 
 ```bash
-npm test               # testes do agente e das telas
-npm run typecheck      # confere os tipos
-npm run demo           # a janela com dados de exemplo, em http://localhost:5199
+npm test               # agent and screen tests
+npm run typecheck      # checks the types
+npm run demo           # the window with sample data, at http://localhost:5199
 ```
 
-O código fica em `src/agente` (o agente: servidor local, instalar, escanear, atualizar, conta), `src/interface` (as telas em React, separadas por funcionalidade, e o PWA) e `src/shared` (os tipos da API entre as duas partes, em `src/shared/api.ts`). O pacote do npm (`packages/cli`) junta o terminal, o agente e a janela num arquivo só, com `npm run build -w specialist-agent`.
+The code lives in `src/agente` (the agent: local server, install, scan, update, account), `src/interface` (the React screens, split by feature, and the PWA) and `src/shared` (the API types between the two parts, in `src/shared/api.ts`). The npm package (`packages/cli`) bundles the terminal, the agent and the window into a single file, with `npm run build -w specialist-agent`.
 
-## Lançar versões (sozinho)
+## Release versions (automatic)
 
-Não precisa fazer nada. A cada funcionalidade nova que chega na branch do produto, a Action **Lançar versão**:
+There is nothing to do. With each new feature that reaches the product branch, the **Lançar versão** Action:
 
-1. dá o próximo número pelos commits (`feat` sobe de 3.1.0 para 3.2.0, `fix` de 3.1.0 para 3.1.1) e roda os testes;
-2. instala de verdade pelo comando do site no Windows (com e sem Node.js), no Mac e no Linux, confere as regras de segurança e desinstala. Se algo falhar, a versão não sai;
-3. gera o pacote (`specialist-agent-<versão>.tgz`), grava a versão e o sha256 no `data/config.json` e cria a Release `v3.x.y` com o pacote e o `SHA256SUMS.txt`;
-4. publica o mesmo arquivo no npm;
-5. publica o site, que passa a mandar quem instala, e os agentes já instalados, para a versão nova.
+1. picks the next number from the commits (`feat` goes from 3.1.0 to 3.2.0, `fix` from 3.1.0 to 3.1.1) and runs the tests;
+2. really installs through the site command on Windows (with and without Node.js), on Mac and on Linux, checks the security rules and uninstalls. If something fails, the version does not go out;
+3. builds the package (`specialist-agent-<versão>.tgz`), writes the version and the sha256 to `data/config.json` and creates the Release `v3.x.y` with the package and `SHA256SUMS.txt`;
+4. publishes the same file to npm;
+5. publishes the site, which starts sending new installs, and the agents already installed, to the new version.
 
-Para forçar uma versão, abra **Actions > Lançar versão > Run workflow** e escolha o tipo. Custo zero, porque o repositório é público.
+To force a version, open **Actions > Lançar versão > Run workflow** and choose the type. Zero cost, because the repository is public.
 
-## Apoio e afiliados dentro do gerenciador
+## Support and affiliates inside the manager
 
-O agente lê o `/app.json` do site (gerado pelo build a partir do `data/config.json`) ao ligar e uma vez por dia. Dali vêm:
+The agent reads the site's `/app.json` (generated by the build from `data/config.json`) when it starts and once a day. From there come:
 
-- **Afiliado de nuvem:** aparece em "Meu PC" e no detalhe de um programa que não roda no computador, sempre com o aviso de link de afiliado.
-- **Apoio:** o link "Apoiar" na barra lateral leva para a página [Apoie](https://specialistagent.com.br/apoie) do site, com o Pix e o GitHub Sponsors.
+- **Cloud affiliate:** shows in "Meu PC" (My PC) and in the details of a program that does not run on the computer, always with the affiliate link warning.
+- **Support:** the "Apoiar" (Support) link in the sidebar goes to the site's [Apoie](https://specialistagent.com.br/apoie) page, with Pix and GitHub Sponsors.
 
-O gerenciador não mostra anúncios nem patrocínio pago. Campo vazio no config deixa o espaço escondido. Nada muda a ordem, as estrelas ou as sugestões.
+The manager shows no ads and no paid sponsorship. An empty field in the config keeps the space hidden. Nothing changes the order, the stars or the suggestions.
 
-## Onde ficam os dados
+## Where the data lives
 
-| Pasta | O que tem |
+| Folder | What it has |
 |---|---|
-| `~/.specialist-agent/agente/` | o agente: `iniciar.mjs` (o carregador), `atual.json` (versão em uso e a anterior) e `versoes/` |
-| `~/.specialist-agent/agente.json` | porta e código secreto do agente (só o usuário lê) |
-| `~/.specialist-agent/logs/agente.log` | o registro do agente, uma linha JSON por acontecimento, sem código secreto nem dado pessoal |
-| `~/.specialist-agent/node/` | o Node.js oficial, só quando o computador não tinha um que servisse |
-| `~/.specialist-agent/` | também: ajustes, registro do que foi instalado, situação das atualizações, índice de uso, skills e conectores desativados |
-| `~/SpecialistAgent/` | programas e modelos instalados pelo gerenciador (dá para trocar em Ajustes) |
+| `~/.specialist-agent/agente/` | the agent: `iniciar.mjs` (the loader), `atual.json` (version in use and the previous one) and `versoes/` |
+| `~/.specialist-agent/agente.json` | the agent's port and secret code (only the user can read it) |
+| `~/.specialist-agent/logs/agente.log` | the agent's log, one JSON line per event, with no secret code or personal data |
+| `~/.specialist-agent/node/` | the official Node.js, only when the computer did not have a suitable one |
+| `~/.specialist-agent/` | also: settings, registry of what was installed, update status, usage index, disabled skills and connectors |
+| `~/SpecialistAgent/` | programs and models installed by the manager (can be changed in Settings) |

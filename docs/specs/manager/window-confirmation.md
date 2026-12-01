@@ -1,0 +1,54 @@
+# Confirmation in the window
+
+> Status: ready · Area: manager
+
+## What it does
+
+Install, update, enable, disable, remove, roll back, accept a command and restart on the new version only run with the key of a window opened from the shortcut or from the terminal. A call without the key does not run: it becomes a pending request, which the real window shows for the user to confirm. Every call that changes something, even metadata and lists, also asks for the key. Only read calls do not.
+
+## Rules
+
+R1. These ask for the key (`X-SA-Janela`): `install`, `update`, `toggle`, `remove`, `rollback`, `answer` (accept or refuse a marketplace's command, including with value `null`), `updateInstall` (restart on the new version), `settings` (every setting, with or without `base`), `mark`, `ignoreVersion`, `cancel`, `clearJobs`, `pickFolder`, `open`, `webExport`, `webForget`, `accountLogin`, `accountLogout`, `accountDismiss` and `accountErase`.
+R2. Without the key, the call answers 403 `confirmar` and does not go into the queue.
+R3. Without the key, `install`, `update`, `toggle`, `remove` and `rollback` store a pending request (source `link`) and send the `request` event. The other calls that ask for the key only refuse (the 403 carries `guardado: false`). Ids outside the catalog are dropped; with no known id, there is no request and no event.
+R4. The pending request of `update`, `toggle` and `remove` is by catalog item. The `rollback` one is by the key of the installed thing.
+R5. With no window connected, the agent opens a new window on the pending request.
+R6. With the key, the call puts the job in the queue and removes from the pending request the items it serves; with no item left, the request leaves, with the `request` `null` event to the windows (see `external-requests.md`, R16 and R19).
+R7. These do not ask for the key: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (returns `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync` and `accountFocus`. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` write something (the pending request, a downloaded file, Drive) and go on without a key: see the known failures.
+R8. Arguments checked before use: text of up to 500 characters, list of up to 200 texts of up to 200, settings by allowlist, `open` target with a single field (`url`, `path` or `reveal`, up to 2000). An invalid argument answers 400 `argumento`; the name of the check (`texto`, `lista`, `alvo`) only goes to the log, as a warning.
+R9. `toggle` and `remove` with a key that does not exist or without the permission (`can.toggle`, `can.remove`), and `rollback` without a saved version, answer 200 `null` before checking the window key: no 403 and no request.
+R10. In the window, the 403 `confirmar` closes the open modal and shows the banner "Esta janela não foi aberta pelo atalho" (This window wasn't opened from the Specialist Agent shortcut), with the "Abrir o gerenciador" (Open the manager) button (`POST /api/nova-janela`).
+R11. A window marked as having no key stops opening pending requests: the new window is the one that confirms.
+R12. Confirmation modals in the window: install plan, remove, roll back, bulk action (remove, disable, enable, update) and delete from Drive. The modal does not replace the key: `accountErase` also asks for it (R1).
+R13. Without a modal, straight to the queue: enable and disable, update one item, "Atualizar tudo" (Update all), "Desativar todos" (disable all) the idle ones, accept a command and "Reiniciar e atualizar" (Restart and update).
+R14. The window exchanges the single-use code from the URL's `#` (valid for 2 minutes) for the key on `POST /api/janela`. An invalid or expired code answers 403 `janela`.
+R15. The window keeps the key in memory and in the address's `localStorage`. The agent keeps the digest of the 20 newest keys in the user's file (permission 600), and they stay valid after a restart.
+R16. `POST /api/pedido`, with the cookie or with the secret code (`Bearer`), creates a pending install request with source `app`. It asks for 1 to 200 ids of fewer than 120 characters; outside that, 400 `ids`. The terminal and the MCP connector use this path and never run anything.
+R17. When the call comes back empty because of the 403 `confirmar`, the window does not show "Na fila" (Queued) nor "Desativando" (Disabling), does not go to the Fila (Activity) screen and removes the item from `pending`, so it does not stay busy. Applies to `update`, `updateAll`, `toggle`, `disableIdle`, `remove` and `confirmPlan`.
+
+## Files
+
+- `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`: checks the key or stores the request
+- `apps/gerenciador/src/agente/rpc.ts:133` — calls that change the computer
+- `apps/gerenciador/src/agente/rpc.ts:58` — argument check; `:86` — the context of each call
+- `apps/gerenciador/src/agente/servidor.ts:134` — stored window keys; `:322` the key becomes `confirmado`; `:327` the 403 `confirmar`; `:331` the 400 `argumento`; `:358` `/api/pedido`
+- `apps/gerenciador/src/agente/controller.ts:226` — pending request
+- `apps/gerenciador/src/agente/inicio.ts:108` — opens a window when there is none
+- `apps/gerenciador/src/interface/src/api/http.ts:26` — exchange of the code for the key; `:103` the 403 becomes the `sa:sem-chave` event
+- `apps/gerenciador/src/interface/src/state/actions.ts:164` — what the window does when the call comes back empty
+- `apps/gerenciador/src/interface/src/App.tsx:77` — banner for a window without a key
+- `apps/gerenciador/src/interface/src/features/shell/SemChave.tsx:6` — the banner
+- `packages/cli/src/agente/abrir.ts:73` — request from the terminal and the MCP connector
+
+## Tests
+
+- `apps/gerenciador/tests/agente/confirmacao.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:184` and `:206` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:246` — each call keeps its own language and key.
+- `apps/gerenciador/tests/interface/janela.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:62` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17).
+- `apps/gerenciador/tests/agente/agente.test.ts:719` — an invalid argument answers 400 `argumento` and becomes a warning in the log (R8).
+
+## Known failures
+
+- With no catalog id (a thing installed outside it in `update`, `toggle` and `remove`, or unknown ids in `install`), there is no pending request: only the 403 comes. `apps/gerenciador/src/agente/rpc.ts:103`, `apps/gerenciador/src/agente/controller.ts:228`
+- Without the key, `dismissRequest` clears the pending request, `updateDownload` writes the new version's file and `accountSync` and `accountFocus` write to Drive. They change little or only what the agent would do on its own, but the sentence "mudança pede a chave" (a change asks for the key) does not hold for them. `apps/gerenciador/src/agente/rpc.ts`
+- `confirmRollback` with the key and an empty return (no steps or no previous version) shows only the generic error warning. `apps/gerenciador/src/interface/src/state/request-actions.ts`
+- The key stays in the address's `localStorage`: a tab opened later on the same address, without the shortcut, inherits the key and confirms. `apps/gerenciador/src/interface/src/api/http.ts:18`, `apps/gerenciador/src/interface/src/api/http.ts:36`

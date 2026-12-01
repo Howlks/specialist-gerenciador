@@ -10,7 +10,7 @@ name: Lançar versão
 # Lança com commits feat, fix, perf, refactor ou revert. Só docs, ci, chore, test, style ou build não lançam nada.
 # Grátis em repositório público.
 # Desligada até o dono ligar: push, agenda e eventos só rodam com a variável do repositório SA_AUTOMACAO=ligada
-# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLICAR.md.
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLISHING.md.
 # O npm tem uma trava a mais: só publica com SA_NPM=ligado, depois de trocar a publicação confiável no npmjs.com para
 # Howlks/specialist-gerenciador + lancar-versao.yml. Sem ela, a versão sai na Release e no site, mas não no npm.
 on:
@@ -118,7 +118,7 @@ jobs:
           PACOTE="release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz"
           test -f "$PACOTE"
           (cd release && sha256sum "specialist-agent-${{ needs.versao.outputs.versao }}.tgz" > SHA256SUMS.txt)
-          # Sem o dono: o script usa o endereço da transição (HerbertJulio, que o GitHub redireciona). Veja docs/PUBLICAR.md.
+          # Sem o dono: o script usa o endereço da transição (HerbertJulio, que o GitHub redireciona). Veja docs/PUBLISHING.md.
           node scripts/ligar-agente.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE"
           git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json
           git commit -m "chore(release): ${{ needs.versao.outputs.tag }}"

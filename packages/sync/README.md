@@ -1,26 +1,26 @@
 # @specialist-agent/sync
 
-Login com Google e o perfil do usuário guardado na pasta oculta do app no Google Drive dele (`appDataFolder`). Não existe servidor do Specialist Agent no meio: o site e o gerenciador falam direto com o Google, e o arquivo fica na conta da própria pessoa.
+Sign-in with Google and the user's profile kept in the app's hidden folder in the user's Google Drive (`appDataFolder`). There is no Specialist Agent server in between: the site and the manager talk directly to Google, and the file stays in the user's own account.
 
-## O que fica salvo
+## What is saved
 
-Um único arquivo, `specialist-agent.json`, com:
+A single file, `specialist-agent.json`, with:
 
-- `escolhas`: os itens do Meu setup (ligados e os que saíram, para a remoção valer nos outros aparelhos);
-- `dispositivos`: cada computador com o gerenciador, com o que está instalado e um resumo do PC;
-- `web`: as skills preparadas para o Claude.ai na tela "Na web" do gerenciador;
+- `escolhas`: the items of My setup (enabled and the ones that left it, so the removal applies on the other devices);
+- `dispositivos`: each computer with the manager, with what is installed and a summary of the PC;
+- `web`: the skills prepared for Claude.ai on the manager's "Na web" (On the web) screen;
 - `idioma`.
 
-Nada de senha, histórico de conversa ou arquivo do usuário. A mesclagem é item a item e o que mudou por último vence, então site e gerenciador podem salvar em qualquer ordem.
+No password, conversation history or user file. The merge is item by item and the last change wins, so the site and the manager can save in any order.
 
-## Módulos
+## Modules
 
-| Importação | Onde roda | O que faz |
+| Import | Where it runs | What it does |
 |---|---|---|
-| `@specialist-agent/sync/perfil` | qualquer lugar | tipos, `perfilVazio`, `normalizarPerfil`, `mesclar`, `escolher`, `comSetup`, `escolhidos`, `salvarDispositivo`, `salvarEnvioWeb`, `instaladosPorItem` |
-| `@specialist-agent/sync/drive` | qualquer lugar (fetch) | `criarDrive({ token })` com `ler`, `gravar`, `apagar`; `sincronizar(drive, local)` |
-| `@specialist-agent/sync/web` | navegador | `criarLoginWeb({ clientId })`: Google Identity Services, token de 1 hora |
-| `@specialist-agent/sync/node` | agente local do gerenciador (Node) | `criarLoginDesktop({ clientId, clientSecret, abrirNavegador, cofre })`: navegador do sistema, volta em `http://127.0.0.1:<porta>` com PKCE, refresh token no cofre |
-| `@specialist-agent/sync/google` | qualquer lugar | escopos, endereços, `ErroConta` e seus códigos |
+| `@specialist-agent/sync/perfil` | anywhere | types, `perfilVazio`, `normalizarPerfil`, `mesclar`, `escolher`, `comSetup`, `escolhidos`, `salvarDispositivo`, `salvarEnvioWeb`, `instaladosPorItem` |
+| `@specialist-agent/sync/drive` | anywhere (fetch) | `criarDrive({ token })` with `ler`, `gravar`, `apagar`; `sincronizar(drive, local)` |
+| `@specialist-agent/sync/web` | browser | `criarLoginWeb({ clientId })`: Google Identity Services, 1-hour token |
+| `@specialist-agent/sync/node` | the manager's local agent (Node) | `criarLoginDesktop({ clientId, clientSecret, abrirNavegador, cofre })`: system browser, returns to `http://127.0.0.1:<porta>` with PKCE, refresh token in the vault |
+| `@specialist-agent/sync/google` | anywhere | scopes, addresses, `ErroConta` and its codes |
 
-Escopos pedidos: `openid email profile https://www.googleapis.com/auth/drive.appdata`. O `drive.appdata` só enxerga a pasta do próprio app e não exige verificação do Google. Para ligar o login, veja `docs/CONTA.md`.
+Requested scopes: `openid email profile https://www.googleapis.com/auth/drive.appdata`. `drive.appdata` only sees the app's own folder and does not require Google verification. To turn on sign-in, see `docs/ACCOUNT.md`.

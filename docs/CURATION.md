@@ -1,0 +1,120 @@
+# Catalog curation
+
+## Showcase rules
+
+- A project enters with 500 stars or more and an install method checked in the README.
+- Claude Code mods can enter earlier, with the new-project warning, because they are recent.
+- A project stale for more than a year gets the "sem atualização" (stale) seal. An archived project leaves the packs; the item can stay in the catalog so the manager tells those who already have it that it was discontinued.
+- Support and affiliate links never change any of this.
+- A dual-use project (reverse engineering, malware analysis, security testing, mods that change installed games) enters marked as **advanced use**, with the risk warning. See below.
+
+## Every week
+
+On Thursday, the **Descobrir projetos** Action opens an issue with candidates. For each one:
+
+1. Read the README, the license and the way to install on Windows and on Mac.
+2. If it gets in, add the project to `data/catalogo.json` (see the format below).
+3. If it does not fit, put the `dono/projeto` (owner/project) in `data/ignorados.json` so it does not show up again.
+4. Run `npm run atualizar` (with `GITHUB_TOKEN`) or wait for Monday, and then `npm test`.
+
+## Format of a project
+
+```json
+{
+ "id": "ollama",
+ "name": "Ollama",
+ "repo": "ollama/ollama",
+ "kind": "app",
+ "cats": ["local"],
+ "env": ["app"],
+ "sub": "IA no seu PC, de graça",
+ "what": "Uma ou duas frases sobre o que faz, para quem não é técnico.",
+ "lvl": "Fácil",
+ "req": { "v": 0, "r": 8, "ram": 16, "gpu": "any", "cpu": 1 },
+ "models": 1,
+ "need": [],
+ "i": { "t": "one", "win": "irm https://ollama.com/install.ps1 | iex", "mac": "curl -fsSL https://ollama.com/install.sh | sh" },
+ "run": "No terminal: ollama run llama3.2"
+}
+```
+
+| Field | What it is |
+|---|---|
+| `kind` | Type: `plugin`, `mod`, `skill`, `mcp`, `app`, `lib` or `cli` |
+| `cats` | Categories (list in `categorias` at the start of the file) |
+| `env` | Where it works: `chat` (Claude in the browser), `ccweb` (Claude Code on the web), `ccpc` (Claude Code on the PC), `app` (program on the PC) |
+| `req` | GPU: `v` minimum and `r` ideal in GB, `ram` in GB, `gpu` (`nvidia`, `nv+apple` or `any`), `cpu: 1` if it runs on the processor, `cpuFast: 1` if it runs well on it |
+| `os` | Only when a system is missing, for example `{ "mac": 0 }` |
+| `need` | What the installer puts in first: `git`, `uv`, `node`, `ffmpeg`, `espeak`, `docker`, `claude` |
+| `deps` | Other catalog projects that must come along |
+| `official`, `house` | Official seal (made by the company that owns the product: Anthropic, Unity, Epic, Roblox, Supabase...) and in-house project seal |
+| `note` | Something important, such as a non-commercial license |
+| `poderes` | From 2 to 4 short sentences with what you can do with the project. They show in "Mais detalhes" (More details) in My setup. English in `en.poderes`. |
+| `videos` | Optional, also in packs. Creator videos on YouTube or Instagram: `[{ "url", "titulo", "criador", "canal", "idioma", "verificado" }]`. See [PREVIEW.md](PREVIEW.md#creator-videos). |
+| `previa` | Optional, also in packs. The same request without and with the item: `antes` and `depois` images, an optional short clip and a credit with license. See [PREVIEW.md](PREVIEW.md). |
+| `detect` | Optional. How the manager recognizes the program on the computer: `{ "cmd": ["ollama"], "paths": { "mac": ["/Applications/Ollama.app"], "win": ["%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe"] } }`. Plugins, skills, connectors and folders are recognized by themselves from the install commands. |
+| `avancado`, `risco`, `rede` | Advanced use. See [Advanced use](#advanced-use). |
+| `en` | English texts: `name` (only when the name is translatable), `sub`, `what`, `run`, `note`, `msg`, `msgWin`, `msgMac`, `risco`, `rede`. Without the field, the site and the manager show the Portuguese. |
+
+### Install types (`i.t`)
+
+| Type | Fields | What the installer does |
+|---|---|---|
+| `cmd` | `c` (list) | Runs the commands in order |
+| `one` | `win`, `mac` | One command per system |
+| `pip` | `dir`, `pkgs` | Creates a Python environment with uv and installs the packages |
+| `repo` | `url`, `dir`, `all`, `venv`, `pipLocal`, `msg` | Clones the repository and runs the steps |
+| `skilldir` | `url`, `dir` | Clones a skill into `~/.claude/skills` |
+| `open` | `win`, `mac`, `msg` | Opens the download page (manual step) |
+| `info` | `msg` | Only shows an instruction (manual step) |
+
+## Format of a pack
+
+```json
+{
+ "id": "ia-local",
+ "name": "IA grátis no seu PC",
+ "goal": "Uma frase sobre o que o pack resolve.",
+ "tema": "local",
+ "pitch": "A frase de venda, do jeito que vai no anúncio: Quer usar IA de graça e sem internet?",
+ "mods": ["ollama", "open-webui", "anythingllm"],
+ "en": { "name": "Free AI on your PC", "goal": "...", "pitch": "..." }
+}
+```
+
+| Field | What it is |
+|---|---|
+| `tema` | One of the themes in `temas` at the start of the file: `terminal`, `jogos`, `design`, `midia`, `dev` or `local`. The site and the manager filter the packs by it. |
+| `pitch` | A short marketing line, highlighted on the pack card. |
+| `avancado`, `risco` | Advanced-use pack, with the pack's risk warning. See [Advanced use](#advanced-use). |
+| `en` | The name, the goal, the pitch and the `risco` in English. |
+
+## Advanced use
+
+Projects that can cause harm when used carelessly or without permission stay in the catalog marked as **advanced use**. Today these are the `reversa` theme (the 5 packs) and the items `remnux-mcp`, `ctf-skills`, `apktool`, `frida`, `objection`, `android-re`, `reverse-api`, `mitmproxy2swagger`, `universal-modder` and `x64dbg-mcp`.
+
+```json
+{
+ "id": "x64dbg-mcp",
+ "avancado": 1,
+ "risco": "O perigo, em uma ou duas frases, e como se proteger.",
+ "rede": "Só quando o programa abre uma porta na rede: o que fica exposto e como restringir.",
+ "en": { "risco": "...", "rede": "..." }
+}
+```
+
+| Field | What it is |
+|---|---|
+| `avancado` | `1` turns on the warning. Applies to items and to packs. |
+| `risco` | Required with `avancado`. From 20 to 500 characters, for non-technical users: what can go wrong and the rule of use. English in `en.risco`. |
+| `rede` | Items only, and only when the program listens on the network by default: what is exposed and the step to restrict it (for example, switching to `127.0.0.1`). English in `en.rede`. |
+
+An item that only exists in advanced-use packs (such as Ghidra, which is only in the `reversa-*` packs) inherits the pack's warning, even when installed alone, through an SA- code or through "complete pack". An item that is also in a regular pack (such as Chrome DevTools) does not inherit it.
+
+Where the warning shows:
+
+- **Site:** "Uso avançado" (Advanced use) seal on the card, full warning on the item page, warning on the pack card (including a regular pack that has a marked item) and in the install panel of My setup.
+- **Manager:** seal in Discover, in the drawer and in the pack; in the install plan, the install button is only enabled after the "Li os avisos de uso avançado" (I read the advanced-use warnings) checkbox.
+- **Terminal:** the warning prints before the install question. With `--sim`, the terminal refuses and asks for `--sim --avancado`. `catalogo <id>` and `combos` show the seal, and the MCP connector returns the warning in `get_item` and `install_plan`.
+
+Before saving, run `npm test`. It warns about a repeated id, a wrong category, a pack with an item that does not exist, an incomplete install and an advanced-use warning without the Portuguese or English text.

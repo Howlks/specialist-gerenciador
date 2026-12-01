@@ -1,0 +1,52 @@
+# Check for updates and status
+
+> Status: ready · Area: manager
+
+## What it does
+
+Checks whether each installed thing is up to date, has an update, was discontinued or is stale. The result shows as the status of each row in Installed.
+
+## Rules
+
+R1. Statuses: `atualizado`, `atualizar`, `descontinuado`, `parado`, `desconhecido`.
+R2. Plugins, except those from the `builtin` and `skills-dir` marketplaces: updates each marketplace of those plugins, one at a time (`claude plugin marketplace update <marketplace>`, 3 min each), and compares the installed version with the one in the local `marketplace.json`. With no version on either side, it compares the commit (`source.sha`). If the plugin's source in the marketplace is a path and carries no version, the version in that folder's `plugin.json` counts. If updating the plugin's marketplace fails, the plugin only comes out `atualizar` (the local copy already carries a new version); otherwise it stays `desconhecido` with reason `marketplace-failed`. Plugins from the other marketplaces keep being checked. Without `claude`, all of them stay like that, with reason `no-claude`.
+R3. Versions are compared number by number ("1.10.2" is greater than "1.9.9"). What comes before the first number and the `+build` do not count ("v2.0" ties with "2.0.0") and a missing part counts as 0. What comes after the numbers is a pre-release when it starts with "-" or with a pre-release marker (`a`, `alpha`, `b`, `beta`, `c`, `rc`, `pre`, `preview`, `dev`, `canary`, `nightly`, `snapshot`) and sorts before the final ("1.0.0-beta", "1.0.0-rc.1" and "1.0.0rc1" are lower than "1.0.0"). Starting with `post`, `p`, `r` or `rev` (even after "-"), or with anything else without "-", it is a post-release and sorts after the final ("1.0.0.post1", "1.0.0_1" and "9.6p1" are greater than "1.0.0" and "9.6"). Between suffixes of the same kind, part by part: number by value, word alphabetically, number before word ("beta" < "rc.1" < "rc.2" < "rc.10").
+R4. Skills and folders with a commit and a remote: a GitHub remote (https or SSH) becomes `https://github.com/<dono>/<repo>`; another remote only goes in if it is https. Runs `git ls-remote <url> HEAD`, 4 in parallel, 25 s each. A different commit becomes `atualizar`. Without `git` it stays `desconhecido` with reason `no-git`; with no answer (network, timeout, error), with `git-failed`.
+R5. npm apps: `npm outdated -g --json` (60 s). With `latest` different from `current` it becomes `atualizar`; the rest becomes `atualizado`. The output only counts with exit code 0 or 1 and a JSON object without `error` (empty, only with code 0). Otherwise, every npm app stays `desconhecido` with reason `no-npm` (without `npm`) or `npm-failed` (killed, timeout, no JSON).
+R6. An "always current" connector (`@latest` or URL) becomes `atualizado`.
+R7. From the catalog: an archived project becomes `descontinuado`; with no push for more than 365 days it becomes `parado`.
+R8. The worst notice wins: discontinued, then update, stale, up to date, unknown.
+R9. With no signal at all, the status is `desconhecido`.
+R10. Only one check at a time. A request during another one returns the current statuses, without checking.
+R11. Every check writes `~/.specialist-agent/status.json`; if the write fails, it goes on without a warning. The full one replaces all statuses (items that vanished leave) and writes `lastCheck` in `app-settings.json`. The partial one (by targets) merges the results and does not change `lastCheck`.
+R12. Automatic on start, if the last one was more than 6 hours ago, and every 6 hours. Only with the "verificação automática" (automatic check) setting on.
+R13. After install, update or roll back, it rechecks only the targets, without updating the marketplaces.
+R14. On start and then once a day, the agent downloads the catalog and the feed from the website again.
+R15. `SA_NO_NET` turns off the automatic check and the reading of the catalog and the feed.
+R16. During the check, the button is disabled and shows "Verificando d de n" (Checking d of n). The total counts all entries, but only plugins, git and npm move it forward; at the end it jumps to the total. Outside a check, the button says "Verificar atualizações" (Check for updates) and its tooltip shows "verificado há X" (checked X ago) (relative time).
+R17. A skipped version shows as `atualizado` as long as the latest one is the skipped one (see `rollback-skip-whats-new.md`).
+R18. The button (`check` request) runs the full check always with the marketplaces updated, even with `SA_NO_NET` or the automatic check off, and returns the window's whole state.
+R19. Each status keeps `checkedAt`, shown in the item drawer. `lastCheck` also shows in Settings, under "verificação automática" (automatic check).
+R20. A status with a check reason (`no-git`, `git-failed`, `no-npm`, `npm-failed`, `no-claude`, `marketplace-failed`) shows, in the status tooltip and in the drawer, the reason text (`sd.why.<motivo>`, in Portuguese and English) in place of the general text.
+
+## Files
+
+- `apps/gerenciador/src/agente/status.ts:41` — version comparison (pre- and post-release in `:19`)
+- `apps/gerenciador/src/agente/status.ts:59` — plugin status and from the catalog (`:68`); `:106` — output of `npm outdated`
+- `apps/gerenciador/src/agente/status.ts:132` — full check; marketplaces one at a time in `:147`
+- `apps/gerenciador/src/agente/claude.ts:141` — newest version in the local marketplace; `:131` — `marketplaceEntry`; `:263` — updating a marketplace
+- `apps/gerenciador/src/agente/controller.ts:117` — `checkUpdates`; timers in `:257`
+- `apps/gerenciador/src/agente/rpc.ts:108` — the `check` request from the button
+- `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:26` — button and progress
+- `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` and the reason in the drawer; `apps/gerenciador/src/interface/src/components/StatusPill.tsx:10` — reason text (R20)
+
+## Tests
+
+- `apps/gerenciador/tests/agente/core.test.ts:183` — versions without a suffix, commit, archived, stale, worst notice and SSH remote. No test for `checkUpdates`, the write and the screen.
+- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — pre- and post-release (R3), a marketplace that did not update, including only one out of two (R2), `git` missing or not answering (R4), `npm` missing or killed (R5).
+- `apps/gerenciador/tests/interface/status-motivo.test.ts` — text of each reason in both languages (R20).
+
+## Known failures
+
+- A renamed or transferred repository is not noticed: `ls-remote` follows GitHub's redirect.
+- Cancelling a job kills the `git ls-remote` and the `npm outdated` of a check in progress (see `job-queue.md`): their things stay `desconhecido` with `git-failed` or `npm-failed`. `apps/gerenciador/src/agente/jobs.ts:219`

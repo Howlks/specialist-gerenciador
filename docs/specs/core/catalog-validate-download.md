@@ -1,0 +1,56 @@
+# Catalog: validate, normalize, load and download
+
+> Status: ready · Area: core
+
+## What it does
+
+Checks the catalog format, fills the optional fields, chooses between the package's catalog and the downloaded copy, and downloads a new catalog when the user asks in the terminal. `packages/core/src/catalog.ts` imports nothing from Node; reading and writing on disk is in `packages/core/src/node/catalog.ts`. The manager loads and downloads on its own: see `manager/catalog-and-feed.md`.
+
+## Rules
+
+R1. `validateCatalog` returns the list of problems; an empty list means a valid catalog.
+R2. A missing `versao`, or one that is not a number, is rejected; a `versao` greater than 1 is rejected with the message "Atualize o specialist-agent".
+R3. A problem at the top stops the validation there, before the items: `versao` (R2), `categorias`, `tipos`, `ambientes` or `prerequisitos` missing as an object, `limiteEstrelas` present but not a number, `itens` missing or empty, `pacotes` missing.
+R4. Each item: valid and unique id, name, repo `dono/nome`, `kind` in `tipos`, `env` non-empty and known, `deps`/`need`/`cats` as a list of texts, `os`/`req`/`gh` as an object when present, `i` valid for its type.
+R5. `repo` and `skilldir` require an https `url` and a `dir` with only letters, digits, dot, hyphen and underscore, different from `.` and `..`. In `repo`, `all` is a list of texts when present.
+R6. `deps` and `req.from` must point to items that exist.
+R7. Each pack: valid and unique id, name, non-empty `mods` with ids that exist, `tema` in `temas` when `temas` exists.
+R8. `normalizeCatalog` fills: `limiteEstrelas` 500, `os` all 1, empty `deps`, `need`, `cats`, empty `req`, zeroed `gh`.
+R9. `loadCatalog` uses the package's catalog. The cache `~/.specialist-agent/catalog.json` is used only when its `atualizadoEm` is greater or equal.
+R10. A broken cache is ignored and the terminal warns (`cacheProblem`).
+R11. In the terminal, the download only happens with `--atualizar` (or `--update`). The address is `SPECIALIST_CATALOG_URL` or `<site>/catalog.json`, without a double slash. `catalogUrl` does not require https: the rejection is in `downloadCatalog`.
+R12. `downloadCatalog` rejects an address that is not https before connecting, waits up to 15 s, rejects a response that is not `ok`, rejects a `res.url` outside https and rejects a text above 5 MB.
+R13. The downloaded catalog goes through the same validation before it is used. `saveCache` writes to a temporary file and renames it.
+R14. A download failure does not stop the command: the terminal warns, shows up to 5 validation problems and goes on with the catalog it already has.
+R15. `matchesSearch` requires every word, ignoring accents; if nothing matches, it tries the typo-tolerant search of `filtros.ts`.
+R16. `resolveChoice` accepts an id, a label or an alias (`programa`, `conector`, `pc`...), ignoring accents and with a simple plural.
+R17. The other ways to install: `cmd` is a non-empty list of non-empty texts; `one` accepts `win` and `mac` as text or missing; `open` accepts `win` and `mac` as http or https, and `msg` as text; `info` requires a non-empty `msg`; `pip` requires `dir` as in R5 and a non-empty `pkgs`. A `t` outside the list is rejected.
+R18. Without an address (no `SPECIALIST_CATALOG_URL` and no `site`), the terminal warns and goes on without downloading.
+R19. With `--atualizar`, the downloaded valid catalog is used and written to the cache even when its `atualizadoEm` is lower than the package's. On the next run, R9 goes back to the package's catalog.
+
+## Files
+
+- `packages/core/src/catalog.ts:40` — `checkInstall` (ways to install)
+- `packages/core/src/catalog.ts:65` — `validateCatalog`
+- `packages/core/src/catalog.ts:120` — `normalizeCatalog`
+- `packages/core/src/catalog.ts:157` — `catalogUrl`
+- `packages/core/src/catalog.ts:165` — `downloadCatalog`
+- `packages/core/src/node/catalog.ts:23` — `loadCatalog`
+- `packages/core/src/node/catalog.ts:40` — `saveCache`
+- `packages/cli/src/context.ts:55` — `getCatalog` (`--atualizar`)
+- `packages/cli/src/args.ts:37` — `--atualizar` and `--update`
+
+## Tests
+
+- `packages/core/test/core.test.ts:281` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), newer, older and broken cache.
+- `packages/core/test/core.test.ts:61-69` — `resolveChoice` and `matchesSearch`.
+- No test: the 15 s limit, the 5 MB limit, R17, R18, R19 and the `--atualizar` gate. No test proves that the validation runs in the browser.
+
+## Known failures
+
+- The downloaded catalog has no hash and no signature: whoever controls `SPECIALIST_CATALOG_URL` or the site can swap the install commands (`packages/core/src/catalog.ts:165`).
+- The 5 MB limit counts characters (`text.length`), not bytes, and only after reading the whole body: a huge file goes fully into memory before the rejection (`packages/core/src/catalog.ts:167-168`).
+- The redirect rejection looks at `res.url` after `fetch` has already followed the redirect: the http request has already been made. An empty `res.url` passes (`packages/core/src/catalog.ts:161`, `:166`).
+- The manager does not use `downloadCatalog`: `refreshCatalog` does not check https, size or redirect and ignores `SPECIALIST_CATALOG_URL`. Its failures are in `manager/catalog-and-feed.md` (`apps/gerenciador/src/agente/catalog.ts:41-55`).
+- The terminal and the manager break a cache tie in different ways: the terminal compares `atualizadoEm` as text and keeps the cache on a tie (`packages/core/src/node/catalog.ts:29`); the manager compares dates and keeps the package's catalog (`apps/gerenciador/src/agente/catalog.ts:30`).
+- The core validation accepts `one` without `win` and without `mac`; the build validation requires both as text, but accepts empty text (`scripts/validar.mjs:11`).

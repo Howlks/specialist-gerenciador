@@ -1,0 +1,48 @@
+# CLI: roll back
+
+> Status: ready · Area: core
+
+## What it does
+
+`specialist-agent voltar <id or key>` (alias `rollback`) shows which version an item rolls back to and opens the manager on the confirmation. The terminal changes nothing: the rollback only runs after the click in the window.
+How each type rolls back is in `docs/specs/manager/rollback-skip-whats-new.md`.
+
+## Rules
+
+R1. Accepts exactly one argument. Any other number of arguments is a usage error, with the message `voltar <id do catálogo ou chave>` and exit 1.
+R2. Requires the agent running. Stopped: message `agente iniciar` and exit 1.
+R3. Reads the agent's state through the `boot` call, with the secret code from `agente.json` in the `Authorization: Bearer` header. It is the only call the terminal makes.
+R4. Looks first for the exact key of the entry; then for the catalog id, in lowercase (its first entry that is in `previous`).
+R5. Without the entry in `previous`: warns "Não há versão anterior guardada" and exits with 1. `previous` only brings items with a saved version and a way to roll back (non-null `comoVolta`); before the first scan, it is empty.
+R6. The agent saves the version before each update requested from the manager, only when there is a valid commit, version or pip packages. Up to 5 per item are kept; `previous` shows only the newest.
+R7. After a successful rollback, the version used leaves the top. A new `voltar` shows the one saved before it.
+R8. Shows: name, current version, target version, the date it was saved (`AAAA-MM-DD`) and the plan's code, when there is one. Without a version, each side shows the first 7 characters of the commit, or `?`.
+R9. When the type does not roll back on its own (`how: pagina`), it warns that the manager will open the version's page.
+R10. Opens the window at `/?voltar=<encoded key>` and, only after it opened, says "Confirme a volta no gerenciador". If the window does not open, that sentence does not show and the exit is 1.
+R11. Accepts no flag. `--sem-janela` is rejected with a usage error. The help (`voltar -h` and the general help) shows `voltar <id ou chave>`, with one example by id and another by key (`skill:<nome>`).
+R12. The call to the agent waits at most 30 s, counting the reading of the response. Timeout (`não respondeu em 30 s`), also when the agent sends the header and hangs before the data, network failure (`não consegui falar com o agente`), a response that is not JSON and a response with an error (the agent's sentence) come out as `Não consegui ler o estado do agente: …`, with the hint `agente status`, and exit 1, without an exception and without opening the window.
+R13. The guarantee that the terminal changes nothing is in the agent: the `rollback` RPC only runs with the window's confirmation; without it, it keeps the request and refuses.
+R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`. Any other key is ignored without a warning.
+
+## Files
+
+- `packages/cli/src/commands/voltar.ts:26` — `rpcDoAgente`, the call and the error sentences
+- `packages/cli/src/commands/voltar.ts:52` — `acharVolta`
+- `packages/cli/src/commands/voltar.ts:70` — `voltar`
+- `packages/cli/src/commands/voltar.ts:96` — `cmdVoltar`
+- `packages/cli/src/args.ts:18` — alias `rollback`; `args.ts:76`, no flag
+- `packages/cli/src/commands/abrir.ts:40` — `abrirEm`, opens the window
+- `apps/gerenciador/src/agente/controller.ts:79` — `previous`, only what has a way to roll back
+- `apps/gerenciador/src/agente/versoes.ts:60`, `:256`, `:202`, `:280` — `capturar`, `antesDeAtualizar`, `todas`, `usada`
+- `apps/gerenciador/src/agente/rpc.ts:150` — the `rollback` RPC, with `naJanela`
+- `apps/gerenciador/src/interface/src/pedido-da-url.ts:26` — reading of `?voltar=`
+
+## Tests
+
+- `packages/cli/test/voltar.test.ts` — by key, by id, without a saved version, only the `boot` call, path opened and text shown. No test for a stopped agent and `how: pagina`.
+- `packages/cli/test/flags-e-erros.test.ts` — timeout (also while reading the response), network, a response that is not JSON and an agent error (R12), the confirm sentence only after the window opens (R10), the usage message (R1) and the help with id and key (R11)
+
+## Known failures
+
+- `abrirEm` reads `flags.semJanela` (`packages/cli/src/commands/abrir.ts:44`), which `voltar` never receives (`packages/cli/src/args.ts:76`): the window always opens.
+- suspected: a key with a character outside `^[\w:@./-]` (for example, a space in the name of a skill's folder, `skill:<nome>`) is silently ignored by the window (`apps/gerenciador/src/interface/src/pedido-da-url.ts:26`), after the terminal said to confirm there.

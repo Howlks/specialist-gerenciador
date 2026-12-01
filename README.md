@@ -1,156 +1,160 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-completo-escuro-animado.svg"><img src="packages/brand/logos/logo-completo-animado.svg" alt="Specialist Agent" width="360"></picture></p>
 
-<p align="center"><b>Transforme o seu Claude Code num especialista.</b><br>
-O gerenciador de pacotes da sua IA: instale, atualize, ligue e desligue mods, skills, plugins e programas num lugar só.</p>
+<p align="center"><b>Turn your Claude Code into a specialist.</b><br>
+Your AI's package manager: install, update, enable and disable mods, skills, plugins and programs in one place.</p>
 
 <p align="center">
-<a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="Versão no npm"></a>
+<a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="npm version"></a>
 <a href="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validar.yml"><img src="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validar.yml/badge.svg?branch=v3" alt="Validar"></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/c%C3%B3digo-MIT-blue" alt="Código: MIT"></a>
-<a href="LICENSE-CONTENT.md"><img src="https://img.shields.io/badge/cat%C3%A1logo-CC%20BY%204.0-lightgrey" alt="Catálogo: CC BY 4.0"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue" alt="Code: MIT"></a>
+<a href="LICENSE-CONTENT.md"><img src="https://img.shields.io/badge/catalog-CC%20BY%204.0-lightgrey" alt="Catalog: CC BY 4.0"></a>
 </p>
 
 ---
 
-O Specialist Agent é um gerenciador de pacotes de IA para Windows, Mac e Linux. Ele instala e gerencia projetos famosos do GitHub para o Claude Code e para IA no seu computador: você escolhe um pack pronto (ou monta o seu no site), vê o que roda na sua máquina e o gerenciador instala, atualiza, liga, desliga e remove. Site e gerenciador em português e inglês, com troca automática.
+Specialist Agent is an AI package manager for Windows, Mac and Linux. It installs and manages well-known GitHub projects for Claude Code and for AI on your computer: you pick a ready-made pack (or build your own on the site), see what runs on your machine, and the manager installs, updates, enables, disables and removes. Site and manager in Portuguese and English, with automatic switching.
 
-## Instalar
+*Resumo em português no fim.*
 
-Um comando, do mesmo jeito que se instala o Claude Code. Sem loja, sem administrador e sem aviso de segurança.
+## Install
 
-| Onde | Comando |
+One command, the same way Claude Code is installed. No store, no administrator and no security warning.
+
+| Where | Command |
 |---|---|
 | Windows (PowerShell) | `irm https://specialistagent.com.br/instalar.ps1 \| iex` |
-| Mac e Linux (Terminal) | `curl -fsSL https://specialistagent.com.br/instalar.sh \| sh` |
-| Já tem Node.js | `npx specialist-agent abrir` |
+| Mac and Linux (Terminal) | `curl -fsSL https://specialistagent.com.br/instalar.sh \| sh` |
+| Already have Node.js | `npx specialist-agent abrir` |
 
-O instalador põe um agente pequeno na sua pasta de usuário, cria o atalho e abre o gerenciador no navegador, numa janela própria (no Chrome e no Edge dá para instalar como app). O código dos instaladores está em [apps/web/public](apps/web/public). Para desinstalar: `specialist-agent agente remover`.
+The installer puts a small agent in your home folder, creates the shortcut and opens the manager in the browser, in its own window (in Chrome and Edge it can be installed as an app). The installers' code is in [apps/web/public](apps/web/public). To uninstall: `specialist-agent agente remover`.
 
-<p align="center"><img src="docs/capturas/pt-1-instalados.png" alt="A tela Instalados do gerenciador: plugins, mods, skills, conectores e programas com versão, situação e usos" width="760"></p>
+<p align="center"><img src="docs/capturas/pt-1-instalados.png" alt="The manager's Installed screen: plugins, mods, skills, connectors and programs with version, status and uses" width="760"></p>
 
-## O que tem
+## What it has
 
-- **Gerenciador**: mostra o que está instalado, o que tem atualização e o que está parado, liga e desliga skills, plugins, mods e conectores com uma chave, mostra o que você mais usa e se atualiza sozinho. Veja [docs/APP.md](docs/APP.md).
-- **Seguro por padrão**: o agente só escuta no próprio computador (`127.0.0.1`), exige um código secreto criado na instalação, recusa pedidos de outros sites e só instala o que está no catálogo, depois da sua confirmação. Cada versão é instalada de verdade no Windows, no Mac e no Linux antes de sair.
-- **Conta com Google**: o que você escolhe no site aparece no gerenciador, e o que o gerenciador instalou aparece no site. Os dados ficam no Google Drive da própria pessoa, sem servidor nosso. Veja [docs/CONTA.md](docs/CONTA.md).
-- **144 projetos** com estrelas, contribuidores, licença e data de atualização vindos do GitHub, e **30 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (marcada como uso avançado, com aviso de risco antes de instalar).
-- **Checagem do PC**: diz o que roda bem, o que roda no limite e o que não roda.
-- **Filtros**: tipo, com qual IA funciona (Claude Code, Cursor, Codex, ChatGPT), para que serve, sistema, se roda no seu PC (memória, placa e disco), placa de vídeo, licença, estrelas, atualização, segurança, vídeo ou prévia, linguagem, tamanho, internet, conta ou chave e o que já está instalado. Cada valor mostra quantos sobram, a busca aceita erro de digitação e o filtro fica no link, igual no site e no gerenciador. O que o catálogo não informa aparece como "não informado".
-- **Terminal e conector MCP**: `npx specialist-agent` também instala pelo terminal e liga o catálogo ao Claude Code.
-- **Vitrine da comunidade**: packs enviados como issue e aprovados pela curadoria aparecem no site.
-- **Análise de segurança**: 8 checagens automáticas por projeto, mostradas no site e no gerenciador.
-- **Custo zero**: site no GitHub Pages, robôs, testes de instalação e pacotes no GitHub Actions, login no Drive de cada pessoa.
+- **Manager**: shows what is installed, what has an update and what is stale, enables and disables skills, plugins, mods and connectors with a switch, shows what you use most and updates itself. See [docs/APP.md](docs/APP.md).
+- **Secure by default**: the agent only listens on the computer itself (`127.0.0.1`), requires a secret code created at install time, refuses requests from other sites and only installs what is in the catalog, after your confirmation. Each version is really installed on Windows, Mac and Linux before it goes out.
+- **Google account**: what you pick on the site shows up in the manager, and what the manager installed shows up on the site. The data lives in the user's own Google Drive, with no server of ours. See [docs/ACCOUNT.md](docs/ACCOUNT.md).
+- **144 projects** with stars, contributors, license and update date from GitHub, and **30 ready-made packs** by theme: Terminal and mods, Games, Design, Video and voice, Programming, AI on the PC and Reverse engineering (marked as advanced use, with a risk warning before installing).
+- **PC check**: says what runs well, what runs at the limit and what does not run.
+- **Filters**: type, which AI it works with (Claude Code, Cursor, Codex, ChatGPT), what it is for, system, whether it runs on your PC (memory, GPU and disk), GPU, license, stars, update, security, video or preview, language, size, internet, account or key, and what is already installed. Each value shows how many remain, the search tolerates typos and the filter stays in the link, the same on the site and in the manager. What the catalog does not state shows as "não informado" (not stated).
+- **Terminal and MCP connector**: `npx specialist-agent` also installs from the terminal and connects the catalog to Claude Code.
+- **Community showcase**: packs sent as an issue and approved by curation show up on the site.
+- **Security analysis**: 8 automatic checks per project, shown on the site and in the manager.
+- **Zero cost**: site on GitHub Pages, bots, install tests and packages on GitHub Actions, sign-in data in each user's Drive.
 
-## Contexto: só o que a tarefa usa
+## Context: only what the task uses
 
-Cada skill, agente, comando, plugin e conector MCP instalado põe a descrição (e os esquemas das ferramentas) em toda conversa, mesmo quando a tarefa não usa. O Specialist Agent mostra esse custo e guarda o que sobra, no Claude Code, no Cursor e no Codex:
+Each installed skill, agent, command, plugin and MCP connector puts its description (and the tool schemas) in every conversation, even when the task does not use it. Specialist Agent shows this cost and stashes what is not needed, in Claude Code, Cursor and Codex:
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `specialist-agent contexto` | uma tabela por IA com o custo em tokens de cada item e o total sempre carregado, e onde economizar; `--medir` liga os conectores MCP e mede as ferramentas de verdade |
-| `specialist-agent biblioteca guardar <item>` | move o item para `~/.specialist-agent/biblioteca` com um manifesto (nada é apagado); `devolver` põe de volta igual |
-| `specialist-agent perfil video` | liga só o que é de vídeo e guarda o resto (`video`, `web`, `dados`, `jogos`, `dev`... vêm dos temas do catálogo); `perfil --restaurar` volta ao que era |
+| `specialist-agent contexto` | a table per AI with the token cost of each item and the always-loaded total, and where to save; `--medir` starts the MCP connectors and measures the real tools |
+| `specialist-agent biblioteca guardar <item>` | moves the item to `~/.specialist-agent/biblioteca` with a manifest (nothing is deleted); `devolver` puts it back as it was |
+| `specialist-agent perfil video` | enables only what is for video and stashes the rest (`video`, `web`, `dados`, `jogos`, `dev`... come from the catalog themes); `perfil --restaurar` goes back to how it was |
 
-Com algo guardado, entra um roteador de uma linha (uma skill) e o conector MCP com `--compacto`. A IA chama `achar_skills` com a tarefa (ranking local, sem rede e sem modelo), `carregar_skill` para ler só as instruções que vai usar e `ativar_perfil` para trocar de perfil. Só os itens do usuário mudam: Claude Code (`~/.claude/skills`, `agents`, `commands`, `enabledPlugins` e os conectores do `~/.claude.json`), Cursor (`~/.cursor/skills` e `~/.cursor/mcp.json`) e Codex (`~/.agents/skills` e `enabled = false` no `~/.codex/config.toml`). O que é do projeto aparece só na conta.
+With something stashed, a one-line router (a skill) and the MCP connector with `--compacto` come in. The AI calls `achar_skills` with the task (local ranking, no network and no model), `carregar_skill` to read only the instructions it will use and `ativar_perfil` to switch profiles. Only the user's items change: Claude Code (`~/.claude/skills`, `agents`, `commands`, `enabledPlugins` and the connectors in `~/.claude.json`), Cursor (`~/.cursor/skills` and `~/.cursor/mcp.json`) and Codex (`~/.agents/skills` and `enabled = false` in `~/.codex/config.toml`). What belongs to the project only shows in the count.
 
-## Como está organizado
+## How it is organized
 
-Monorepo com npm workspaces, TypeScript em tudo e as regras de negócio num pacote só. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+Monorepo with npm workspaces, TypeScript everywhere and the business rules in a single package. Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```
-apps/web/          o site (Next.js, exportado estático para o GitHub Pages) e os instaladores
-apps/gerenciador/  o agente local (Node, em 127.0.0.1) e a janela do gerenciador (React, PWA)
-packages/core/     regras compartilhadas: catálogo, códigos SA-, dependências, plano de instalação, PC
-packages/sync/     login com Google e o perfil no Drive do próprio usuário
-packages/cli/      o pacote do npm specialist-agent (terminal, agente, janela e conector MCP)
-packages/brand/    cores, fontes e logos
-data/              catálogo, curadoria e configuração (editados à mão)
-catalog/           o catálogo público gerado
-scripts/           dados, segurança, curadoria, versão e publicação
-docs/              arquitetura, gerenciador, conta, publicação e curadoria
+apps/web/          the site (Next.js, static export to GitHub Pages) and the installers
+apps/gerenciador/  the local agent (Node, on 127.0.0.1) and the manager window (React, PWA)
+packages/core/     shared rules: catalog, SA- codes, dependencies, install plan, PC
+packages/sync/     sign-in with Google and the profile in the user's own Drive
+packages/cli/      the specialist-agent npm package (terminal, agent, window and MCP connector)
+packages/brand/    colors, fonts and logos
+data/              catalog, curation and configuration (edited by hand)
+catalog/           the generated public catalog
+scripts/           data, security, curation, versioning and publishing
+docs/              architecture, manager, account, publishing and curation
 ```
 
-## Rodar no seu computador
+## Run on your computer
 
-Precisa do [Node.js](https://nodejs.org) 24 (ou 22.22 em diante).
+It needs [Node.js](https://nodejs.org) 24 (or 22.22 and later).
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abra http://localhost:4321. Para parar, aperte Ctrl+C.
+Open http://localhost:4321. To stop, press Ctrl+C.
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `npm run dev` | site em modo de desenvolvimento |
-| `npm run build` | gera os dados e o site exportado em `apps/web/out` |
-| `npm run servir` | serve `apps/web/out` como no GitHub Pages |
-| `npm run app` | abre o gerenciador direto do código, sem instalar |
-| `npm run cli -- catalogo voz` | usa o terminal direto do código |
-| `npm test` | valida o catálogo e roda todos os testes |
-| `npm run typecheck` | confere os tipos de todos os pacotes |
-| `npm run atualizar` | busca estrelas e datas no GitHub (precisa de `GITHUB_TOKEN`) |
-| `npm run descobrir` | lista projetos populares que ainda não estão no catálogo |
+| `npm run dev` | site in development mode |
+| `npm run build` | builds the data and the exported site in `apps/web/out` |
+| `npm run servir` | serves `apps/web/out` as on GitHub Pages |
+| `npm run app` | opens the manager straight from the code, without installing |
+| `npm run cli -- catalogo voz` | uses the terminal straight from the code |
+| `npm test` | validates the catalog and runs all the tests |
+| `npm run typecheck` | checks the types of all packages |
+| `npm run atualizar` | fetches stars and dates from GitHub (needs `GITHUB_TOKEN`) |
+| `npm run descobrir` | lists popular projects that are not in the catalog yet |
 
-## Automação sem custo
+## Zero-cost automation
 
-As Actions que publicam, lançam versão ou gravam no repositório ficam desligadas até a variável `SA_AUTOMACAO=ligada` existir no repositório; o npm pede também `SA_NPM=ligado`. Detalhes em [docs/PUBLICAR.md](docs/PUBLICAR.md#automation-stays-off-until-you-turn-it-on).
+The Actions that publish, release a version or write to the repository stay off until the variable `SA_AUTOMACAO=ligada` exists in the repository; npm also needs `SA_NPM=ligado`. Details in [docs/PUBLISHING.md](docs/PUBLISHING.md#automation-stays-off-until-you-turn-it-on).
 
-| Quando (com a automação ligada) | O que acontece |
+| When (with the automation on) | What happens |
 |---|---|
-| A cada funcionalidade nova | A Action **Lançar versão** dá o próximo número pelos commits, roda os testes, instala de verdade no Windows, no Mac e no Linux, cria a Release com o pacote do agente, publica o mesmo pacote no npm e atualiza o site. Os gerenciadores instalados se atualizam sozinhos. |
-| A cada envio | **Validar** roda os testes, confere os tipos e testa a instalação nos três sistemas. **Publicar o site** publica o site quando ele ou os dados mudam. |
-| Toda segunda | **Atualizar catálogo** busca estrelas, contribuidores, licença e datas e roda a verificação de segurança. |
-| Toda quinta | **Descobrir projetos** abre uma issue com projetos populares para a curadoria avaliar. Nada entra sozinho. |
-| Quando uma issue de pack muda | **Vitrine da comunidade** monta a lista com os packs aprovados. |
+| With each new feature | The **Lançar versão** Action picks the next number from the commits, runs the tests, really installs on Windows, Mac and Linux, creates the Release with the agent package, publishes the same package to npm and updates the site. Installed managers update themselves. |
+| With each push | **Validar** runs the tests, checks the types and tests the install on the three systems. **Publicar o site** publishes the site when it or the data changes. |
+| Every Monday | **Atualizar catálogo** fetches stars, contributors, license and dates and runs the security check. |
+| Every Thursday | **Descobrir projetos** opens an issue with popular projects for curation to review. Nothing gets in by itself. |
+| When a pack issue changes | **Vitrine da comunidade** builds the list with the approved packs. |
 
-Como publicar e o que configurar uma vez: [docs/PUBLICAR.md](docs/PUBLICAR.md).
+How to publish and what to set up once: [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
-## Como o projeto se mantém
+## How the project sustains itself
 
-O Specialist Agent é grátis e não tem anúncios. Ele se mantém com doações (Pix e GitHub Sponsors, na página [Apoie](https://specialistagent.com.br/apoie)) e com links de afiliado sinalizados, que nunca mudam a ordem, as estrelas ou os filtros do catálogo. Tudo está na página de [transparência](https://specialistagent.com.br/transparencia).
+Specialist Agent is free and has no ads. It is funded by donations (Pix and GitHub Sponsors, on the [Apoie](https://specialistagent.com.br/apoie) page) and by labeled affiliate links, which never change the order, the stars or the filters of the catalog. Everything is on the [transparency](https://specialistagent.com.br/transparencia) page.
 
-## Selo para o seu projeto
+## Seal for your project
 
-Projeto no catálogo pode pôr o selo no README. Ele leva para a página do projeto no site, onde um clique abre o gerenciador com o plano (nada é instalado sem confirmação). Gere o trecho para o seu projeto em [specialistagent.com.br/selo](https://specialistagent.com.br/selo):
+A project in the catalog can put the seal in its README. It leads to the project's page on the site, where one click opens the manager with the plan (nothing is installed without confirmation). Generate the snippet for your project at [specialistagent.com.br/selo](https://specialistagent.com.br/selo?lang=en):
 
-[![Instalar com Specialist Agent](https://specialistagent.com.br/selo/instalar.svg)](https://specialistagent.com.br/explorar?item=superpowers)
+[![Install with Specialist Agent](https://specialistagent.com.br/selo/install.svg)](https://specialistagent.com.br/explorar?item=superpowers)
 
 ```markdown
-[![Instalar com Specialist Agent](https://specialistagent.com.br/selo/instalar.svg)](https://specialistagent.com.br/explorar?item=<id do projeto>)
+[![Install with Specialist Agent](https://specialistagent.com.br/selo/install.svg)](https://specialistagent.com.br/explorar?item=<project id>)
 ```
 
-## Comunidade
+The Portuguese seal is `https://specialistagent.com.br/selo/instalar.svg` ("Instalar com Specialist Agent").
 
-- Dúvidas, ideias e setups: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions).
-- Sugerir um projeto, mandar um pack ou relatar um erro: [issues](https://github.com/Howlks/specialist-gerenciador/issues/new/choose).
-- Como contribuir e as regras da curadoria: [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/CURADORIA.md](docs/CURADORIA.md). Código de conduta: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-- Falha de segurança: nunca em issue pública. Veja [SECURITY.md](SECURITY.md).
-- Contato: hello@howlks.com.
+## Community
 
-## Apoie
+- Questions, ideas and setups: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions).
+- Suggest a project, send a pack or report a bug: [issues](https://github.com/Howlks/specialist-gerenciador/issues/new/choose).
+- How to contribute and the curation rules: [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/CURATION.md](docs/CURATION.md). Code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Security flaw: never in a public issue. See [SECURITY.md](SECURITY.md).
+- Contact: hello@howlks.com.
 
-Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/apoie). Dar uma estrela no repositório e mandar o seu setup para a vitrine também ajudam.
+## Support
 
-## Aviso
+Pix and GitHub Sponsors on the [Apoie](https://specialistagent.com.br/apoie?lang=en) page. Starring the repository and sending your setup to the showcase also help.
 
-O Specialist Agent não é dono, autor nem mantenedor dos projetos listados. Cada projeto pertence aos seus autores e segue a própria licença. O Specialist Agent não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic.
+## Disclaimer
 
-## Licença
+Specialist Agent is not the owner, author or maintainer of the listed projects. Each project belongs to its authors and follows its own license. Specialist Agent is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.
 
-O código usa a licença [MIT](LICENSE). O catálogo e a documentação usam a [CC BY 4.0](LICENSE-CONTENT.md). O nome e os logos do Specialist Agent não são licenciados ([MARCA.md](MARCA.md)). As fontes em `packages/brand/fonts` usam a SIL Open Font License 1.1.
+## License
+
+The code uses the [MIT](LICENSE) license. The catalog and the documentation use [CC BY 4.0](LICENSE-CONTENT.md). The Specialist Agent name and logos are not licensed ([BRAND.md](BRAND.md)). The fonts in `packages/brand/fonts` use the SIL Open Font License 1.1.
 
 ---
 
-## In English
+## Em português
 
-Specialist Agent is a free, open source, ad-free package manager for Claude Code and local AI on Windows, Mac and Linux. It installs well-known GitHub projects (mods, skills, plugins, MCP connectors and desktop apps) from a curated catalog of ready-made packs, checks what runs on your PC, and lets you update, enable, disable and remove them from a local manager that opens in your browser. The website and the manager are available in Portuguese and English.
+O Specialist Agent é um gerenciador de pacotes de IA grátis, de código aberto e sem anúncios, para o Claude Code e para IA no seu computador, no Windows, no Mac e no Linux. Ele instala projetos famosos do GitHub (mods, skills, plugins, conectores MCP e programas) a partir de um catálogo com curadoria e packs prontos, confere o que roda no seu PC e deixa atualizar, ligar, desligar e remover tudo num gerenciador local que abre no navegador. O site e o gerenciador estão em português e em inglês.
 
-- Projects in the catalog can add an "Install with Specialist Agent" badge to their README (`https://specialistagent.com.br/selo/install.svg`); get the snippet at [specialistagent.com.br/selo](https://specialistagent.com.br/selo?lang=en).
-- Install: `irm https://specialistagent.com.br/instalar.ps1 | iex` (Windows) or `curl -fsSL https://specialistagent.com.br/instalar.sh | sh` (Mac and Linux), or `npx specialist-agent abrir` with Node.js.
-- Context control: `specialist-agent contexto` shows what Claude Code, Cursor and Codex load in every session and its token cost; `biblioteca` moves items out of the context (with a manifest, never deleted) and `perfil video|web|dados|jogos` keeps on only what a task needs (`perfil --restaurar` undoes it). The MCP connector adds `achar_skills`, `carregar_skill` and `ativar_perfil`, and `mcp --compacto` gives short answers.
-- Reverse engineering, malware analysis and similar dual-use tools are marked as **advanced use** and show a risk warning on the site, in the manager and in the CLI before anything is installed.
-- Questions and ideas: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Contact: hello@howlks.com.
-- Support: Pix and GitHub Sponsors on the [support page](https://specialistagent.com.br/apoie?lang=en). Affiliate links are always labeled and never change the catalog order.
-- License: code under [MIT](LICENSE), catalog and docs under [CC BY 4.0](LICENSE-CONTENT.md); the name and logos are not licensed ([MARCA.md](MARCA.md)). Not affiliated with Anthropic.
+- Projetos do catálogo podem pôr o selo "Instalar com Specialist Agent" no README (`https://specialistagent.com.br/selo/instalar.svg`); gere o trecho em [specialistagent.com.br/selo](https://specialistagent.com.br/selo).
+- Instalar: `irm https://specialistagent.com.br/instalar.ps1 | iex` (Windows) ou `curl -fsSL https://specialistagent.com.br/instalar.sh | sh` (Mac e Linux), ou `npx specialist-agent abrir` com Node.js.
+- Controle de contexto: `specialist-agent contexto` mostra o que o Claude Code, o Cursor e o Codex carregam em toda sessão e o custo em tokens; `biblioteca` tira itens do contexto (com um manifesto, nada é apagado) e `perfil video|web|dados|jogos` deixa ligado só o que a tarefa usa (`perfil --restaurar` desfaz). O conector MCP traz `achar_skills`, `carregar_skill` e `ativar_perfil`, e `mcp --compacto` dá respostas curtas.
+- Engenharia reversa, análise de malware e ferramentas parecidas de uso duplo são marcadas como **uso avançado** e mostram um aviso de risco no site, no gerenciador e no terminal antes de instalar qualquer coisa.
+- Dúvidas e ideias: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md). Segurança: [SECURITY.md](SECURITY.md). Contato: hello@howlks.com.
+- Apoio: Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/apoie). Links de afiliado são sempre sinalizados e nunca mudam a ordem do catálogo.
+- Licença: código em [MIT](LICENSE), catálogo e documentação em [CC BY 4.0](LICENSE-CONTENT.md); o nome e os logos não são licenciados ([BRAND.md](BRAND.md)). Não é afiliado à Anthropic.

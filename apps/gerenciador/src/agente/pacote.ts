@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib'
 /**
  * Accepted address to download the agent: only the Releases of this repository, over https.
  * This repository is Howlks/specialist-gerenciador. The old name HerbertJulio/specialist-agent redirects here
- * and stays accepted for the owner transition (see "Owner transition" in docs/PUBLICAR.md).
+ * and stays accepted for the owner transition (see "Owner transition" in docs/PUBLISHING.md).
  * Howlks/specialist-agent is a different repository and is never accepted.
  * The same rule is copied in apps/web/src/lib/config.ts, scripts/feed-app.mjs and both installers
  * (apps/web/public/instalar.ps1 and instalar.sh); apps/web/test/package-url-allowlist.test.ts keeps them equal.

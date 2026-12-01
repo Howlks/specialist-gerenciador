@@ -1,0 +1,70 @@
+# Guides and tips: how it works, is it safe, how the big ones do it
+
+> Status: planned · Area: core, manager and site
+
+## What it does
+
+Before installing or enabling, the user reads in plain words what the item is, how it works, what changes on their computer and what the security check read and did not read. The controller profile gets the same in the terminal. This spec only explains: choosing what to enable for the task belongs to `planned/advisor.md`. It is the first slice of "guides and tips": reference setups, system tips and community tips are in other specs (see "Known failures").
+
+## Rules
+
+**How it works**
+R1. `data/catalogo.json` gains `tiposInfo`, one text per `tipos` key, and `en.tiposInfo` with the same in English, like `prerequisitosInfo` (`scripts/validar.mjs:154-155`). The build refuses a `tipos` key without text in both languages and `scripts/catalogo-publico.mjs:73` takes the field to the public catalog. Each text says what the type is and when the AI uses it, with no number. Changes `core/catalog-format.md` R1 and `operations/catalog-validation.md` R5.
+R2. The drawer shows the "Como funciona" ("How it works") block with `tiposInfo[kind]` in the screen's language. A catalog without `tiposInfo`, or without the `kind` key, has no block and no error.
+
+**What changes on the computer**
+R3. `guiaDoItem(item, { os, base, home })` (`packages/core/src/guia.ts`, new, no `node:*`) calls `itemSteps` (`packages/core/src/plan.ts:69`), the same code as the plan, and returns `{ status, efeitos, disco, acesso, leu }`. It does not read the disk, does not use the network and does not run anything. It passes `{TORCH}` as `torch`: the plan is what chooses.
+R4. `efeitos` has one effect per step, in order. `pasta` (`mkdir`; `git clone` with `unlessExists`: `caminho` and, for the clone, `de`), `plugin` and `marketplace` (`claude plugin install` and `claude plugin marketplace add`: `nome`), `conector` (`claude mcp add`: `nome` through `nomeMcp` and `lancamento`, the text after ` -- ` or, for `--transport`, the URL), `programa` (`npm install -g` or `--global`, `uv tool install`, `uv pip install`: `cmd`), `instalador` (`exec` of `powershell` or `bash`: the `linha` that downloads and runs), `pagina` (`open`: `url`), `manual` (`msg`, only with `status` `manual`: `texto`) and `comando` (any other `shell`: `cmd`). `uv venv` and `msg` outside `manual` produce no effect. A step that no case recognizes becomes `comando`: it never disappears.
+R5. `conector` and `comando` keep the text as the step has it (on Windows, with `cmd /c` before `npx`). The screen does not hide `@latest` or a missing version; pinning the version belongs to `planned/security-phase-2.md` R4.
+R6. `status` `skip` gives empty `efeitos` and the screen says "sem versão para <sistema>" (`TXT.noOs`, `packages/core/src/plan.ts:41`). `status` `manual` makes the screen say the install is done by the user.
+R7. `disco` is the item's `disco` field (GB, greater than 0), otherwise `null`. `acesso` is the `acesso` field when it is `conta`, `chave` or `pago`, otherwise `null`.
+
+**What the check read**
+R8. `leu` is `null` without `seg` (as in `site/security-and-seals.md` R1). With `seg`, the layers are the five of `planned/security-phase-2.md` R14, in this order: `instalacao` (check `comandos`), `instrucoes` and `codigo` (both by the `conteudo` check, which reads both), `pacotes` (only when the item's plan runs a package through `npx`, `bunx`, `pnpm dlx` or `uvx`; otherwise the layer is not included) and `reputacao` (any of `licenca`, `manutencao`, `popular`, `comunidade`). Each one is `leu` when `ok` is true or false and `nao-leu` when it is `null` or missing; `pacotes` is `leu` with `seg` present; `arquivos` is `seg.arquivos` (`planned/security-phase-2.md` R1) or `null`; plus `nivel` (the review wins), `data` and `commit`.
+R9. The "O que foi lido" block of the Security section (`planned/full-catalog-scan.md` R11, which comes first) gains one line per R8 layer, "Não li o código deste item" when `codigo` is `nao-leu`, and a fixed list of what no read checks (natural-language injection, what a hook's script does beyond the patterns, secrets and binary content; `operations/catalog-security.md`). The number of files read, the large ones, the cut, the binaries and the code in other languages come from `seg.leitura`, not from this list; without `seg.leitura`, the `arquivos` number applies when it exists. It does not change the seal or the 8 checks of `site/security-and-seals.md` R7, and it complements the report of `planned/security-phase-2.md` R14. Changes `site/security-and-seals.md` R5 and `manager/drawer-and-media.md` R12.
+
+**Screens**
+R10. Site: the drawer shows "Como funciona" and "O que muda no seu computador" between the verdict and the affiliates. The `os` is the global state's (`site/item-drawer.md` R18) and `base` is `~/SpecialistAgent`. "O que muda" goes away with the item in `have`. Changes `site/item-drawer.md` R6.
+R11. Manager: `CatalogDetails` shows the same two blocks between the PC verdict and "Como usar" ("How to use"). "O que muda" only shows with the item not installed. Changes `manager/drawer-and-media.md` R10.
+R12. The blocks only inform: they do not enable, install or write anything. Installing follows the plan and the confirmation of `manager/install-plan-and-advanced-use.md` R19 and R20.
+R13. The new texts (types, effects and layers) exist in Portuguese and English on the site and in the manager, never with "seguro", "safe" or "secure" (`planned/security-phase-2.md` R15; the seal says "analisado" ("analyzed")).
+
+**Profile, in the terminal**
+R14. `perfil <id> --explicar` (new flag, `packages/cli/src/args.ts:82`) prints and exits with 0 without changing anything, also without `--simular`. The AI follows `--ia`. With `--restaurar`, with no name, or with `fixar` or `soltar`, it is a usage error. An unknown profile gives the error of `core/controller-profiles.md` R17. Changes `core/controller-profiles.md` R14 and the table of `core/cli-commands.md`.
+R15. The output has five parts, in this order. **What it is**: `nome` and `descricao`. **How it works**: fixed text (enables what matches, stashes the rest in the library without deleting anything, `perfil --restaurar` goes back; `core/controller-profiles.md` R10 and R11). **What changes**: the "Liga", "Guarda" and "Ficam" lines and the savings from `mostrarMudanca` (`packages/cli/src/commands/biblioteca.ts:16`). **Files that change**: without repetition, the `caminho` or the `arquivo` of the `alavanca` of each item of `ligar` and `guardar` (when it has one) and the library folder. **Security of what it enables** (R16).
+R16. For each item of `ligar` with `catalogo`, the catalog's effective level applies (the review wins). The part counts `ok`, `atencao`, `risco` and "sem análise" (no `catalogo` or no `seg`) and lists the names of `atencao` and `risco`. What is already enabled is not included.
+R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item counts as "sem análise", the output says the catalog did not load and the other four parts come out the same.
+
+## Files
+
+- `packages/core/src/guia.ts` (new) — `guiaDoItem` (R3 to R8); `packages/core/src/plan.ts:69` — `itemSteps`, the source of the effects
+- `packages/core/src/controlador/catalogo.ts:14` — `nomeMcp`, which becomes exported (R4)
+- `packages/core/src/controlador/explicar.ts` (new) — files that change and security count (R15, R16); `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil`, base of the new `explicarPerfil`
+- `packages/cli/src/commands/perfil.ts:36` and `packages/cli/src/args.ts:82` — `--explicar` (R14)
+- `data/catalogo.json`, `scripts/validar.mjs`, `scripts/catalogo-publico.mjs` — `tiposInfo` (R1)
+- `apps/web/src/lib/catalogo/tipos.ts` — `tiposInfo` in the type; `apps/web/src/features/gaveta/GavetaItem.tsx:34` — blocks (R10); `apps/web/src/features/seguranca/SecaoSeguranca.tsx:33` — "O que leu" (R9); `apps/web/src/lib/i18n/textos/gaveta.ts` and `seguranca.ts` — texts
+- `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:18` and `SecuritySection.tsx:14` — blocks (R11, R9); `apps/gerenciador/src/shared/catalog.ts` — type; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
+
+## Tests
+
+- **Effects:** `packages/core/test/guia.test.ts` (new) — one fake item per R4 effect (`skilldir`, `repo` with `venv`, `claude plugin install` and `marketplace add`, `claude mcp add` with `npx` and with `--transport http`, `npm install -g`, `one` on Windows and on Mac, `open`, `info`, an unknown `shell`); `skip` without a version; `disco` and `acesso`; `isomorfico.test.ts` keeps passing (R3 to R7).
+- **What it read:** `packages/core/test/guia.test.ts` — null `conteudo` gives `nao-leu` in `instrucoes` and `codigo`, without `seg` gives `leu: null`, `pacotes` only with `npx` or `uvx` in the plan, the review wins (R8).
+- **Catalog and texts:** `apps/web/test/dados.test.ts` — the build refuses `tipos` without `tiposInfo` in pt or en (R1). `apps/web/test/textos.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — keys in both languages and without "seguro", "safe" or "secure" (R13).
+- **Screens:** `apps/web/test/componentes.test.tsx` — the blocks in the drawer, `os` changing the text, "O que muda" going away with `have`, catalog without `tiposInfo` (R2, R9, R10). `apps/gerenciador/tests/interface/app.test.tsx` — installed item without "O que muda"; no click on the block calls the agent (R11, R12).
+- **Profile:** `packages/cli/test/controlador.test.ts` — `perfil video --explicar` in the fake home has the five parts and leaves the home unchanged (`fotografar`); `--restaurar` together exits with 1; without a catalog, everything "sem análise" (R14 to R17).
+
+## Known failures
+
+- A null `conteudo` shows as "não se aplica", the same as a check that does not apply to the item: the user does not know the code was not read. 82 of the 144 items are like this. `apps/web/src/features/seguranca/seguranca.ts:45`
+- The scan discards how many files it read: `varrerRepo` returns `arquivos` and the record does not keep it. Until phase 2, `arquivos` stays `null`. `scripts/seguranca.mjs:123`, `scripts/seguranca.mjs:199`
+- No text explains the types: `tipos` only carries the label. `data/catalogo.json:23`
+- The plan shows the raw command, without saying what it changes. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18`
+- Connectors run the newest version of the package on every start: `comfyui-mcp`, `playwright-mcp` and `task-master` use `npx ...@latest`. The guide only shows the line. `data/catalogo.json:597`, `data/catalogo.json:2734`, `data/catalogo.json:3080`
+- The effective level (the review wins) already exists in five copies, and R8 adds a sixth. `apps/web/src/features/seguranca/seguranca.ts:19`, `packages/core/src/catalog.ts:204`, `packages/core/src/filtros.ts:168`, `packages/cli/src/mcp/tools.ts:62`, `scripts/catalogo-publico.mjs:28`
+- `nomeMcp` returns `null` when the `--` comes before the name and is not exported today. `packages/core/src/controlador/catalogo.ts:14`
+- Outside this spec: system tips (based on `manager/usage.md`; today only the tip about 3 unused items exists, `manager/installed-screen.md` R18) and "two items that do the same thing" (an `equivale` field curated and validated in the build, plus the exact duplicate of `manager/installed-screen.md` R17). Owner spec: `system-tips`.
+- Outside this spec: reference setups ("how so-and-so sets up the AI for web"): a pack with a `fonte` field (author, URL, check date) and a summary written by curation, only from public sources, without copying text or files. Owner spec: `reference-setups`.
+- Outside this spec: moderated community tips: an issue with the labels `dica` and `aprovado`, read by the Action like the showcase (`operations/community-showcase.md`), with no server and no collection. Owner spec: `community-tips`.
+- Outside this spec: the AI explaining the item in the conversation (`get_item` and `install_plan` of the connector with `guia`, parts of R3 to R8), after the `recomendar` of `planned/advisor.md` R4. Owner spec: `ai-explains-item`.
+- Outside this spec: the profile outside the terminal (a profiles screen in the manager with the same text as R15). Owner spec: `profiles-screen`.
+- suspected: the catalog does not record whether the package registry answered (`SA_NO_NET=1` or 15 s without an answer, `operations/catalog-security.md` R12), so `pacotes` is `leu` with `seg` present even in a run that skipped the packages. `scripts/seguranca-regras.mjs:128`

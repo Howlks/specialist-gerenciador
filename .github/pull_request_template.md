@@ -1,19 +1,19 @@
-<!-- Obrigado! Leia o CONTRIBUTING.md antes. Thanks! Please read CONTRIBUTING.md first. -->
+<!-- Thanks! Please read CONTRIBUTING.md first. Obrigado! Leia o CONTRIBUTING.md antes. -->
 
-## O que muda
+## What changes
 
-<!-- Uma ou duas frases. Ligue a issue, se houver: "Fecha #123". -->
+<!-- One or two sentences. Link the issue, if there is one: "Closes #123". -->
 
-## Como testei
+## How I tested
 
-<!-- Comandos que você rodou e o que conferiu na tela. -->
+<!-- Commands you ran and what you checked on screen. -->
 
-## Antes de pedir revisão
+## Before asking for review
 
-- [ ] `npm test` e `npm run typecheck` passam.
-- [ ] O título segue os Conventional Commits (`feat(catalogo): ...`, `fix(agente): ...`, `docs: ...`).
-- [ ] Os commits têm `Signed-off-by` (`git commit -s`).
-- [ ] Não tem chave, senha, token, `.env` nem dado pessoal.
-- [ ] Texto novo para quem usa está em português e em inglês.
-- [ ] Projeto novo no catálogo: conferi a licença, o jeito de instalar no Windows ou no Mac e as regras da curadoria.
-- [ ] Projeto de uso duplo: marquei `avancado` com o `risco` (e a `rede`, se ele abre uma porta) nos dois idiomas.
+- [ ] `npm test` and `npm run typecheck` pass.
+- [ ] The title follows Conventional Commits (`feat(catalogo): ...`, `fix(agente): ...`, `docs: ...`).
+- [ ] The commits have `Signed-off-by` (`git commit -s`).
+- [ ] No key, password, token, `.env` or personal data.
+- [ ] New text for users is in Portuguese and in English.
+- [ ] New project in the catalog: I checked the license, the way to install on Windows or Mac and the curation rules.
+- [ ] Dual-use project: I marked `avancado` with the `risco` (and the `rede`, if it opens a port) in both languages.

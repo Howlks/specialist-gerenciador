@@ -1,0 +1,56 @@
+# Hardware and verdict
+
+> Status: partial · Area: core
+
+## What it does
+
+Detects the computer's GPU and memory and says whether each item runs well on it. The rule is in `packages/core` and applies in the terminal (`pc`, `instalar`, `catalogo <id>`) and in the MCP connector (`check_pc`, `get_item`). The site and the manager have their own copies of the rule.
+
+## Rules
+
+R1. Windows and Linux: tries `nvidia-smi` first; on Windows, if it fails, tries `C:\Program Files\NVIDIA Corporation\NVSMI\nvidia-smi.exe`. With a response, the brand is `nvidia`, the VRAM is that of the largest NVIDIA card and cards of other brands are not looked at.
+R2. Windows without `nvidia-smi`: `Win32_VideoController` through PowerShell. A model that is in the `parseGPU` table gets the table's VRAM. Outside the table, it uses `AdapterRAM`, and 3.9 GB or more becomes 4. The value is always marked as approximate (`approx`).
+R3. Mac: `system_profiler SPDisplaysDataType -json` (waits 30 s). On `arm64` without a response, it assumes an Apple chip.
+R4. Linux without `nvidia-smi`: `lspci`; without `lspci`, reads the vendor in `/sys/bus/pci/devices`. A dedicated AMD card reads the VRAM in `/sys/class/drm`.
+R5. With several cards, the main one is NVIDIA, then Apple, then the one with the most memory.
+R6. The RAM comes from `os.totalmem()`, rounded in GB.
+R7. `--gpu`, `--vram` and `--ram` replace what was detected. `--gpu` accepts `nvidia`, `amd`, `intel`, `apple`, `none` and synonyms. A number outside 0 to 1024 is a usage error.
+R8. Verdicts: `ok`, `slow`, `no`, `none` (don't know), `addon` (runs in Claude, any PC).
+R9. An item with `req.from` inherits the verdict of the item it points to; the text starts with "Depende do" ("Depends on"), followed by the item's name.
+R10. An item without a version for the system: `no`. An item without `app` in `env`: `addon`. An item without `req.v` and without `req.r`: `ok`.
+R11. No known PC: `none`. A Mac with an Apple chip and no RAM given: `none`.
+R12. On Mac, the usable video memory is 65% of the RAM, rounded down.
+R13. Wrong brand or VRAM below the minimum: `no`, or `slow`/`ok` if the item runs on the processor (`cpu`, `cpuFast`). Without `req.v`, the minimum is 1 GB.
+R14. VRAM below the ideal or RAM below the recommended: `slow`.
+R15. `torchFor` returns `cuda` only with NVIDIA on Windows or Linux; otherwise `cpu`.
+R16. `--gpu` with a brand different from the detected one clears the name and leaves the VRAM open (`null`). `--gpu none` sets VRAM to 0.
+R17. The site reads the GPU name through WebGL (`WEBGL_debug_renderer_info`, otherwise `RENDERER`). The RAM comes from `navigator.deviceMemory`, only when it is less than 8. On a phone, it does not read the GPU.
+R18. Site: an item with `app` and system `mobile` gives `none` before any other rule.
+R19. The `no` verdict does not block the install: the plan only shows the warning "Dá para instalar, mas vai falhar ou ficar muito lento." ("You can install them, but they will fail or be very slow.").
+R20. `catalogo <id>` shows the verdict with the detected PC. It does not accept `--gpu`, `--vram` or `--ram`, and judges the real system even with `--sistema` set to another one.
+R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, and does not accept overrides. The PC is detected once and kept for the session.
+
+## Files
+
+- `packages/core/src/hardware.ts:199` — `verdict`; `:176` `applyOverrides`; `:230` `torchFor`; `:39` `parseGPU`
+- `packages/core/src/node/hardware.ts:115` — `detectHardware`; `:74` `nvidia-smi`
+- `packages/core/src/plan.ts:170` — warning for an item that does not run
+- `packages/cli/src/commands/catalogo.ts:117` — verdict in `catalogo <id>`
+- `packages/cli/src/mcp/tools.ts:212` — `check_pc`; `:175` PC kept in the session
+- `apps/web/src/features/meu-pc/veredito.ts:38` — copy of the verdict on the site
+- `apps/web/src/features/meu-pc/deteccao.ts:25` — detection in the browser
+- `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — copy of the verdict in the manager
+
+## Tests
+
+- `packages/core/test/core.test.ts` — verdicts, detection per system with a fake `run`, overrides (`:274-275` brand change and `none`)
+- `apps/web/test/logica.test.ts` — the site's `parseGPU` and `detectOS`; the site's verdict equal to the core's in 4 profiles (`:87-94`)
+- No test for the manager's copy.
+
+## Known failures
+
+- On Windows without `nvidia-smi`, a card whose model is not in the `parseGPU` table gets at most 4 GB; only the note warns (`packages/core/src/hardware.ts:119-122`). This also applies to NVIDIA when `nvidia-smi` is missing.
+- The verdict exists in three hand-written copies (core, site and manager), and the repository rule asks for a single one, in `packages/core`.
+- The manager does not follow R11: a Mac with an Apple chip and no RAM gives `v = 0` and comes out `no` or the processor verdict, never `none` (`apps/gerenciador/src/interface/src/lib/verdict.ts:19-22`). Today this is hard to reach, because the `hw-worker` fills in the RAM.
+- The manager does not follow the text of R9: it inherits the verdict without "Depende do" ("Depends on") (`apps/gerenciador/src/interface/src/lib/verdict.ts:15`).
+- An item without `req.v` and without `cpu` shows "Pede pelo menos undefined GB" (`packages/core/src/hardware.ts:222`). Today the items without `req.v` have `cpu`.

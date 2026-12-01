@@ -1,0 +1,110 @@
+# How to publish
+
+The code lives on the `v3` branch (the default branch) of the private repository `Howlks/specialist-gerenciador` (formerly `HerbertJulio/specialist-agent`; see [Owner transition](#owner-transition)). The domain `specialistagent.com.br` is served by GitHub Pages from the `gh-pages` branch, which needs the repository to be public (see [Where to host](#where-to-host)).
+
+## While the repository is private
+
+GitHub answers **404** to Release downloads of a private repository when there is no login, and the installers and the agent download without one. So, until this repository is public:
+
+- **nobody can install** the agent with the command on the site: the installer stops at the package download;
+- **no installed agent can update itself**: the update ends with an error at the download.
+
+The same goes for the old address `HerbertJulio/specialist-agent`, which only redirects here. `/plugin marketplace add Howlks/specialist-gerenciador` also only works with the repository public.
+
+## Automation stays off until you turn it on
+
+So that nothing goes out by accident when the repository becomes public, the Actions that publish, release a version or write to the repository **only run by themselves with the variable `SA_AUTOMACAO=ligada`**. Without it, push, schedule and issue events do nothing in them. **Run workflow** (Actions tab) always runs, because it is you asking.
+
+| Action | Runs by itself on | Gate | Secrets and permissions |
+|---|---|---|---|
+| **Lançar versão** | push to `v3` or `main` with `feat`, `fix`, `perf`, `refactor` or `revert` | `SA_AUTOMACAO=ligada`; the npm step also needs `SA_NPM=ligado` | `GITHUB_TOKEN` (automatic), npm trusted publishing (OIDC, no secret). Optional: `SA_GOOGLE_DESKTOP_SECRET` (Google sign-in; does not exist yet). |
+| **Publicar o site** | push that changes the site or the data, and after the two below | `SA_AUTOMACAO=ligada` (when called by Lançar versão, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. |
+| **Atualizar catálogo** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access (writes to `v3`) |
+| **Vitrine da comunidade** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
+| **Descobrir projetos** | every Thursday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (opens an issue) |
+| **Validar** and **Testar a instalação** | push and pull request | none: they only test | none |
+
+Secrets left over from v2 that no v3 Action uses: `APP_ID`, `APP_PRIVATE_KEY` (the v2 release bot), `VITEPRESS_GA_ID` (the v2 site) and `NPM_TOKEN` (Lançar versão now publishes only through trusted publishing). They do not move to the organization by themselves; there is no need to create them.
+
+Before making the repository public, turn on private vulnerability reporting (see [COMMUNITY.md](COMMUNITY.md#before-making-the-repository-public)): `SECURITY.md` points to it.
+
+To turn the automation on, in **Settings > Secrets and variables > Actions > Variables**:
+
+1. After switching the npm trusted publisher (step 2 below), create `SA_NPM` with the value `ligado`.
+2. With the repository public, Pages on and the domain verified, create `SA_AUTOMACAO` with the value `ligada`.
+
+To turn it off again, delete the variable (or change its value). Nothing else changes.
+
+## What happens by itself (with the automation on)
+
+| When | Action | What it does |
+|---|---|---|
+| A new change arrives (`feat`, `fix`, `perf`, `refactor`) | **Lançar versão** | Picks the next number, runs the tests, really installs on Windows, Mac and Linux (**Testar a instalação**), builds the agent package, creates the Release with it, publishes the same file to npm and updates the site. Installed agents update themselves. |
+| The site or the data change | **Publicar o site** | Builds the site and publishes it on the domain. |
+| Every push and pull request | **Validar** | Tests, types and the real installation on the three systems. |
+| Every Monday | **Atualizar catálogo** | Stars, dates, licenses and the security analysis; then publishes the site. |
+| A pack issue changes | **Vitrine da comunidade** | Builds the showcase with the approved packs; then publishes the site. |
+
+Commits with only `docs`, `ci`, `chore`, `test`, `style` or `build` do not release a version. To force one, open **Actions > Lançar versão > Run workflow**.
+
+## Set up once
+
+1. **`v3` is the default branch.** It is already set in **Settings > General > Default branch**; keep it. Without it, GitHub does not run the scheduled Actions (Monday catalog, showcase, discovery), and the old `main` could still publish the old site on top with the **Deploy Docs** Action.
+2. **Publishing to npm without a token.** On [npmjs.com](https://www.npmjs.com/package/specialist-agent), open **Settings > Trusted Publisher**, choose **GitHub Actions** and fill in: owner `Howlks`, repository `specialist-gerenciador`, workflow file `lancar-versao.yml`. Version 3.2.0 was published with the old owner and repository (`HerbertJulio/specialist-agent`): switch it before the next version, otherwise npm refuses the publication. The `repository` field of `packages/cli/package.json` already names `Howlks/specialist-gerenciador`, which npm compares with the provenance. Done: the Action publishes with provenance and without a stored password; then create the variable `SA_NPM=ligado`. To send to npm a version that was released before that, open **Actions > Lançar versão > Run workflow** and fill the **npm** field with the tag (for example `v3.2.0`).
+3. **Google sign-in (optional).** Follow [ACCOUNT.md](ACCOUNT.md). Until it is set up, the sign-in button stays hidden.
+
+No store, no Microsoft or Apple developer account and no certificate are needed: the manager is installed by a command, in the home folder, and the package is checked by its sha256 (see [APP.md](APP.md)).
+
+## Owner transition
+
+On 2026-11-07 the repository moved from `HerbertJulio/specialist-agent` to the Howlks organization, and today it is `Howlks/specialist-gerenciador`. GitHub redirects the old address `HerbertJulio/specialist-agent` here (code, pages and Release downloads) as long as nobody creates a repository with that name again. **Never create `HerbertJulio/specialist-agent`:** the redirect ends and the old agents stop updating.
+
+**`Howlks/specialist-agent` is a different repository** (the context-controller library, created on 2026-11-21). It does not redirect here and **must never appear in a package URL**: not in `REPO_DO_PACOTE`, `data/config.json`, `/app.json` or the URL rules. The agent, the site, the feed and the installers refuse it, and installed agents never accepted it.
+
+Installed 3.2.0 agents only accept packages from `github.com/HerbertJulio/specialist-agent/releases/...`. So that they update by themselves, the switch happens in two steps:
+
+1. **Transition release** (the first one after 3.2.0). The agent, the site, the installers and the `/app.json` feed accept Release URLs of `Howlks/specialist-gerenciador` and of `HerbertJulio/specialist-agent`. The address recorded in `data/config.json` stays the old one (`REPO_DO_PACOTE` in `scripts/ligar-agente.mjs`), and GitHub redirects the download to this repository's Release. The 3.2.0 agents download this release and, from then on, accept both addresses.
+2. **New address.** When the conditions below are met, switch `REPO_DO_PACOTE` to `Howlks/specialist-gerenciador`. The next release already goes out with the new address.
+
+When the old address can be dropped (all conditions):
+
+- the transition release has been live for at least 30 days **with the site published** (the agent reads the site's `/app.json` every 6 hours; with the site in maintenance or Pages off, nobody updates);
+- the package downloads of the transition release stopped growing from automatic updates (`gh release view <tag> --json assets` shows the `downloadCount`).
+
+Anyone still on 3.2.0 after that no longer updates by themselves. Running the install command from the site again is enough: the installers accept both addresses.
+
+When `HerbertJulio/specialist-agent` can be removed from the rules that accept the address (`urlDoPacote` in `apps/gerenciador/src/agente/pacote.ts`, `pacoteAgente` in `apps/web/src/lib/config.ts` and in `scripts/feed-app.mjs`, and the two installers), all conditions:
+
+- step 2 has shipped: `data/config.json` and the published `/app.json` point to `Howlks/specialist-gerenciador`, and no new release writes the old address again;
+- at least one full release has gone by after step 2 (so going back to the previous version does not need the old address);
+- nobody will need to republish `/app.json` pointing to an old Release (3.2.0 or the transition one).
+
+Remove the old address from the five rules in the same release, and replace the tests that use `HerbertJulio` with tests that refuse it or use the new address: `apps/web/test/package-url-allowlist.test.ts`, `apps/gerenciador/tests/agente/agente.test.ts`, `apps/gerenciador/tests/agente/gravacao-atomica.test.ts`, `apps/web/test/dados.test.ts`, `apps/web/test/logica.test.ts` and `apps/web/test/componentes.test.tsx` (find them with `git grep HerbertJulio -- '*.test.*'`). Installed agents keep accepting both until they update, which does no harm: the site only sends the new address.
+
+## Publish the site by hand
+
+```bash
+npm run build      # builds the data and the site in apps/web/out (with CNAME and .nojekyll)
+npm run publicar   # sends apps/web/out to the gh-pages branch
+```
+
+GitHub Pages updates the domain in a minute or two. Each publication becomes a new commit on `gh-pages`, so the old site stays in the history and you can go back.
+
+## Where to host
+
+| Option | Allows donations, affiliate links and sales? |
+|---|---|
+| GitHub Pages (current) | Only with a public repository. Fits a site with donations and affiliate links, not a store. |
+| Cloudflare Pages | Yes. Accepts a private repository. |
+| Vercel Hobby | No. That plan is for non-commercial use only. |
+| Vercel Pro | Yes. |
+
+The site is exported as static pages, so any of them works. On Cloudflare Pages or Vercel: build command `npm run build` and output folder `apps/web/out`. With affiliate links and sponsorship, stay on GitHub Pages or move to Cloudflare Pages.
+
+## Cookie-free visit statistics
+
+Cloudflare has cookie-free visit statistics (Web Analytics). When you turn it on, put the token in `"analyticsToken"` and the name in `"analytics"` in `data/config.json`, so the privacy policy mentions it.
+
+## Site address
+
+Check `"url"` in `data/config.json` (today `https://specialistagent.com.br`). It goes into the sitemap, the canonical link and the share image.

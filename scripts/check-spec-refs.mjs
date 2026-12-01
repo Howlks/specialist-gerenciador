@@ -14,7 +14,7 @@
 // Containers: a name followed by "em `Y`", "in `Y`", "ao lado de `Y`" or "next to `Y`" (after an
 // optional "(novo)" or "(new)" mark) may be cited at its container `Y`; a dotted name
 // (`Perfil.ferramentas`) may be cited at its first segment (`Perfil`). Planned code: in
-// docs/specs/planejado/, a name that is nowhere in the cited file does not exist yet, so only
+// docs/specs/planned/, a name that is nowhere in the cited file does not exist yet, so only
 // its line range is checked.
 //
 // Rules:
@@ -47,7 +47,7 @@ const NAMES = "(`[^`\\n]+`(?:(?:\\s*,\\s*|\\s+(?:e|and)\\s+)`[^`\\n]+`)*)";
 const NAME_LIST = new RegExp(`^\\s*—\\s*${NAMES}`);
 const NEW_MARK = /^\s*\(?(?:nov[oa]s?|new)\b\)?\s*,?/;
 const OWN_REF = /^\s*\(`:\d[\d,-]*`\)/;
-const PLANNED_SPECS = "docs/specs/planejado/";
+const PLANNED_SPECS = "docs/specs/planned/";
 const CONTAINER = new RegExp(`^\\s*(?:em|in|ao lado de|next to)\\s+${NAMES}`);
 const SYMBOL = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*(?:\(\))?$/;
 const FENCE = /^\s*(```|~~~)/;

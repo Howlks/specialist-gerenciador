@@ -1,0 +1,44 @@
+# Account and sync (sign in with Google)
+
+With the account connected, what the user picks on the site shows up in the manager on the computer, and what the manager installed shows up on the site. Everything lives in one file in the **app's hidden folder in the user's own Google Drive** (`appDataFolder`). There is no Specialist Agent server in between, no database of ours and no cost.
+
+## What is saved
+
+One `specialist-agent.json` file with:
+
+- the items of My setup (and the ones that left it, so the removal applies on the other devices);
+- each computer with the manager: name, system, manager version, a summary of the GPU and memory, and the list of what is installed and enabled;
+- the skills prepared for Claude.ai on the "Na web" (On the web) screen;
+- the language.
+
+No password, conversation, personal file or browsing history. The `drive.appdata` scope only sees the app's own folder: Specialist Agent cannot see any other file in the Drive. The user deletes everything with the **Apagar meus dados do Drive** (Delete my data from Drive) button (site or manager) or at drive.google.com, Settings, Manage apps.
+
+## Turn on sign-in (once, about 10 minutes, free)
+
+While the fields below are empty, the sign-in button does not show on the site or in the manager.
+
+1. Open [console.cloud.google.com](https://console.cloud.google.com) with your Google account and create a project named **Specialist Agent**.
+2. In **APIs & Services > Library**, search for **Google Drive API** and click **Enable**.
+3. In **Google Auth Platform > Branding** (OAuth consent screen), fill in:
+   - app name: Specialist Agent; support email: yours;
+   - home page: `https://specialistagent.com.br`; privacy policy: `https://specialistagent.com.br/privacidade.html`; terms: `https://specialistagent.com.br/termos.html`;
+   - authorized domain: `specialistagent.com.br`.
+4. In **Audience**, choose **External** and then **Publish app** (leaves testing mode). Since the app only asks for non-sensitive scopes, Google does not require app verification.
+5. In **Data access**, add the scopes `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` and `.../auth/drive.appdata`. Do not add others.
+6. In **Clients**, create two:
+   - **Web application** (the site): in **Authorized JavaScript origins**, put `https://specialistagent.com.br` and, to test on your computer, `http://localhost:4321`. No redirect URI is needed. Copy the **Client ID** to `data/config.json`, field `conta.googleClientIdWeb`.
+   - **Desktop app** (the manager): copy the **Client ID** to `conta.googleClientIdDesktop`. The **client secret** does not go into the repository: create the secret `SA_GOOGLE_DESKTOP_SECRET` in GitHub, Settings, Secrets and variables, Actions, and paste it there. The **Lançar versão** Action puts the key inside the package at build time (for an installed app, Google does not treat this key as a real secret; the protection is PKCE).
+7. Commit `data/config.json`. The site publishes by itself with the sign-in button, and the next manager version already ships with sign-in.
+
+### Optional: name and logo on the Google screen
+
+Without brand verification, the Google screen shows the domain instead of the name and logo. To show the name and logo, request brand verification in **Branding** (free): Google asks you to prove the domain is yours through [Google Search Console](https://search.google.com/search-console), with a TXT record at Registro.br.
+
+## How it works inside
+
+| Where | How it signs in | How long it lasts |
+|---|---|---|
+| Site | Google Identity Services (Google window, token model, no server). | The token lasts about 1 hour. After that, one click on **Sincronizar** (Sync) asks for another; if the user already authorized, the window opens and closes by itself. |
+| Manager | The system's default browser, returning to `http://127.0.0.1:<porta>` with PKCE (the way Google recommends for installed apps). | Until the user signs out. The refresh token stays in `~/.specialist-agent/conta/`, in a file only the user can read (permission 600), as `gh` and `gcloud` do. |
+
+The data is merged item by item: the last change wins, so the site and the manager can save in any order and on any device. The code is in `packages/sync` (with tests) and is the same on the site and in the manager.

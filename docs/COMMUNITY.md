@@ -1,0 +1,80 @@
+# Community
+
+Everything in the community happens for free, inside GitHub. The site only shows what happens there. Participants need a free GitHub account. Discord comes later, when GitHub can no longer handle the conversation.
+
+## What is already in the repository
+
+| Piece | Where | What for |
+|---|---|---|
+| Contribution rules | [CONTRIBUTING.md](../CONTRIBUTING.md) | How to run it, how to suggest a project, how to send a pack, commits and curation rules |
+| Code of conduct | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Contributor Covenant 2.1, with the contact hello@howlks.com |
+| Security | [SECURITY.md](../SECURITY.md) | How to report a flaw privately |
+| Issue forms | `.github/ISSUE_TEMPLATE/` | Suggest a project, send a pack, report a bug. Blank issues turned off; questions go to Discussions |
+| Pull request template | `.github/pull_request_template.md` | Checkboxes for tests, secrets, license and advanced use |
+| Discussion forms | `.github/DISCUSSION_TEMPLATE/` | Ideas, questions and "mostre seu setup" (show your setup), with ready-made fields |
+| Comments on packages | `apps/web/src/features/gaveta/Comentarios.tsx` | giscus, hidden until the config has the four fields |
+| Support page | `/apoie` on the site | Pix and GitHub Sponsors from the config; "em breve" (Coming soon) while they are empty |
+
+## Before making the repository public
+
+Turn on **private vulnerability reporting** in **Settings > Code security > Private vulnerability reporting**. `SECURITY.md` and the issue form point to `https://github.com/Howlks/specialist-gerenciador/security/advisories/new`, which returns 404 while it is off. Also turn on secret scanning with push protection, on the same screen.
+
+## Turn on Discussions
+
+1. In **Settings > General > Features**, check **Discussions**.
+2. Create (or rename) the categories. The file names in `.github/DISCUSSION_TEMPLATE/` must match the category *slug*:
+
+   | Category | Slug | Format | What for |
+   |---|---|---|---|
+   | Novidades (News) | `novidades` | Announcement | Versions, new packs, rule changes |
+   | Dúvidas (Questions) | `duvidas` | Question and answer | Help to install and use |
+   | Ideias (Ideas) | `ideias` | Open | Feature requests and requests for packs that do not exist yet |
+   | Mostre seu setup (Show your setup) | `mostre-seu-setup` | Open | What each user built, with the SA- code |
+   | Pacotes (Packages) | `pacotes` | Announcement | One conversation per catalog project, opened by giscus |
+
+3. Pin a "Comece aqui" (Start here) conversation in Novidades, with the rules and the link to the code of conduct.
+
+## Turn on comments (giscus)
+
+The comments of each package are stored as replies in Discussions. The site only loads giscus when the user clicks "Ver comentários" (Show comments).
+
+1. With the repository public and Discussions on, install the giscus app on this repository only: <https://github.com/apps/giscus>.
+2. Open <https://giscus.app>, enter `Howlks/specialist-gerenciador`, choose the **Pacotes** category and the "specific term" mapping. The page shows the `data-repo-id` and the `data-category-id`.
+3. Fill in `data/config.json`:
+   ```json
+   "comunidade": {
+    "repositorio": "",
+    "giscus": { "repo": "Howlks/specialist-gerenciador", "repoId": "R_...", "categoria": "Pacotes", "categoriaId": "DIC_..." }
+   }
+   ```
+4. Run `npm test` and publish the site. With the four fields filled in, each package's page gets the comments area and the privacy policy gets the "Comentários" (Comments) section. With any field empty, nothing shows.
+
+Each package uses the fixed term `pacote:<id>` (for example `pacote:ollama`). So changing the page address does not lose the comments.
+
+## Support: Pix and GitHub Sponsors
+
+Both live in `apoio` in `data/config.json`. Empty, the `/apoie` page shows "em breve" (Coming soon), with no link.
+
+- **Pix:** use a random key (never a CPF or a phone number). The QR code and the copy-and-paste code are generated in the browser, with no outside service. Test with R$ 1 before announcing it.
+- **GitHub Sponsors:** `apoio.githubSponsors` is the **only** owner setting. It turns on the site's button. After filling it in, replace the `custom:` in `.github/FUNDING.yml` with `github: [<conta>]`.
+- **Pro:** stays closed while `pro.ligado` is `false` (the default), even with Sponsors filled in for donations. With `true`, `specialist-agent pro instalar` starts downloading `<conta patrocinada>/specialist-agent-pro`, because GitHub Sponsors only gives access to repositories of the sponsored account.
+- **Pending owner decision:** sponsor the personal account (`HerbertJulio`) or the organization (`Howlks`). Until this is decided, the field stays empty and Pro stays closed.
+
+## Curation of community packs
+
+| Stage | Label | Who |
+|---|---|---|
+| Arrived | `pack` (automatic) | "Enviar um pack" (Send a pack) form |
+| Approved | `aprovado` | Curation. The **Vitrine da comunidade** Action builds `data/comunidade.json` and the site publishes |
+| Rejected | close the issue, with a reply explaining why | Curation |
+
+A pack edited (text or title) after the last `aprovado`, by someone other than the approver, leaves the showcase on the next run of the Action, even if the label is still there: `scripts/comunidade.mjs` reads the edit history through the GitHub GraphQL API (that is why it needs `GITHUB_TOKEN`). To approve again, remove and re-add the `aprovado` label.
+
+Advanced-use packages enter the showcase only with the risk warning of each item (see [CURATION.md](CURATION.md#advanced-use)).
+
+## Moderation
+
+- Written rules: the code of conduct and the "Comece aqui" (Start here) conversation.
+- Free GitHub tools: hide a comment, lock a conversation, block the user in the organization and limit interaction for a while.
+- Never ask for a key, password or `.env` in a comment. If someone pastes one, hide it right away and tell the user to rotate it.
+- Affiliate links never go into an issue, discussion or comment.

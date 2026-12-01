@@ -1,13 +1,13 @@
 # @specialist-agent/brand
 
-Cores, fontes e logos do Specialist Agent, usados pelo site (`apps/web`) e pelo gerenciador (`apps/gerenciador`).
+Specialist Agent colors, fonts and logos, used by the site (`apps/web`) and by the manager (`apps/gerenciador`).
 
-- `tokens.css`: variáveis de cor e fonte, claro e escuro (`prefers-color-scheme` ou `data-theme`).
-- `fonts/fonts.css`: Unbounded, Figtree e JetBrains Mono servidas pelo próprio projeto (licença SIL OFL 1.1, arquivos `OFL-*.txt`).
-- `logos/`: logo, logo completo (claro, escuro e animado), favicon e ícone da Apple.
+- `tokens.css`: color and font variables, light and dark (`prefers-color-scheme` or `data-theme`).
+- `fonts/fonts.css`: Unbounded, Figtree and JetBrains Mono served by the project itself (SIL OFL 1.1 license, `OFL-*.txt` files).
+- `logos/`: logo, full logo (light, dark and animated), favicon and Apple icon.
 
-## Licenças
+## Licenses
 
-- `tokens.css`: MIT, como o resto do código.
-- `fonts/`: fontes de terceiros, SIL Open Font License 1.1 (arquivos `OFL-*.txt`). O pacote do npm leva esses textos em `dist/licencas/`.
-- `logos/`: o nome e os logos do Specialist Agent **não são licenciados**. Veja [MARCA.md](../../MARCA.md).
+- `tokens.css`: MIT, like the rest of the code.
+- `fonts/`: third-party fonts, SIL Open Font License 1.1 (`OFL-*.txt` files). The npm package carries these texts in `dist/licencas/`.
+- `logos/`: the Specialist Agent name and logos **are not licensed**. See [BRAND.md](../../BRAND.md).

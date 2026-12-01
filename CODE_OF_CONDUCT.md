@@ -1,8 +1,8 @@
-# Código de conduta
+# Code of conduct
 
-O Specialist Agent adota o **Contributor Covenant, versão 2.1**, reproduzido abaixo na versão original em inglês. A tradução oficial em português está em <https://www.contributor-covenant.org/pt-br/version/2/1/code_of_conduct/>; se houver diferença, vale o texto em inglês.
+Specialist Agent adopts the **Contributor Covenant, version 2.1**, reproduced below in its original English version. The official Portuguese translation is at <https://www.contributor-covenant.org/pt-br/version/2/1/code_of_conduct/>; if they differ, the English text applies.
 
-Em resumo: trate todo mundo com respeito, sem assédio, sem ataque pessoal e sem expor dados de ninguém. Vale para as issues, os pull requests, as Discussions, os comentários do site e qualquer espaço do projeto. Para relatar um problema, escreva para **hello@howlks.com**. O relato é tratado em sigilo.
+In short: treat everyone with respect, with no harassment, no personal attacks and no exposing anyone's data. This applies to issues, pull requests, Discussions, the site's comments and any space of the project. To report a problem, write to **hello@howlks.com**. The report is handled confidentially.
 
 ---
 
