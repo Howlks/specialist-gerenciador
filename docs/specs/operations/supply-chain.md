@@ -55,7 +55,7 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 
 - `.github/workflows/testar-instalacao.yml` — real install (with a local package through `SA_PACOTE`)
 - `apps/gerenciador/tests/agente/agente.test.ts` — refuses a package outside the rule and a wrong sha256; keeps only the version in use and the previous one
-- `apps/web/test/package-url-allowlist.test.ts` — R4: the same accepted and refused URLs against the five copies (`urlDoPacote`, both `pacoteAgente`, the `.sh` check run with Node and the `.ps1` pattern, plus real PowerShell on Windows)
+- `apps/web/test/package-url-allowlist.test.ts` — R4: the same accepted and refused URLs against the five copies (`urlDoPacote`, `pacoteAgente` in `apps/web/src/lib/config.ts`, `agentPackage` in `scripts/feed-app.mjs`, the `.sh` check run with Node and the `.ps1` pattern, plus real PowerShell on Windows)
 
 ## Known failures
 

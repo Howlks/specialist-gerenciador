@@ -73,7 +73,7 @@ When the old address can be dropped (all conditions):
 
 Anyone still on 3.2.0 after that no longer updates by themselves. Running the install command from the site again is enough: the installers accept both addresses.
 
-When `HerbertJulio/specialist-agent` can be removed from the rules that accept the address (`urlDoPacote` in `apps/gerenciador/src/agente/pacote.ts`, `pacoteAgente` in `apps/web/src/lib/config.ts` and in `scripts/feed-app.mjs`, and the two installers), all conditions:
+When `HerbertJulio/specialist-agent` can be removed from the rules that accept the address (`urlDoPacote` in `apps/gerenciador/src/agente/pacote.ts`, `pacoteAgente` in `apps/web/src/lib/config.ts`, `agentPackage` in `scripts/feed-app.mjs`, and the two installers), all conditions:
 
 - step 2 has shipped: `data/config.json` and the published `/app.json` point to `Howlks/specialist-gerenciador`, and no new release writes the old address again;
 - at least one full release has gone by after step 2 (so going back to the previous version does not need the old address);
