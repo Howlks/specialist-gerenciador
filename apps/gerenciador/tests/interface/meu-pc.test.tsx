@@ -6,6 +6,7 @@ import type { SaApi } from '../../src/shared/api'
 import type { Hardware, Progress, Settings, UsageByDays } from '../../src/shared/types'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
+import { ErroAgente } from '../../src/interface/src/api/http'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
@@ -68,14 +69,36 @@ describe('Meu PC', () => {
   test('"Detectar de novo" que falha mostra o motivo e a leitura de antes, sem ficar em "Detectando"', async () => {
     const { store } = await abrirMeuPc({
       hw: async () => {
-        throw new Error('agente fora do ar')
+        throw new ErroAgente('sem-agente')
       },
     })
     const antes = store.get().hw
     fireEvent.click(screen.getByRole('button', { name: 'Detectar de novo' }))
-    expect(await screen.findByText('A detecção não respondeu: agente fora do ar. Os dados abaixo são da última leitura que deu certo.')).toBeTruthy()
+    expect(await screen.findByText('A detecção não respondeu: o agente não respondeu. Os dados abaixo são da última leitura que deu certo.')).toBeTruthy()
     expect(screen.queryByText('Detectando o seu computador')).toBeNull()
     expect(store.get().hw?.pc).toEqual(antes?.pc)
+  })
+
+  test('a chamada que falha mostra o motivo no idioma da janela, nunca o código do cliente nem o do agente', async () => {
+    const falhas: [ErroAgente, string][] = [
+      [new ErroAgente('sem-agente'), 'the agent did not answer'],
+      [new ErroAgente('sem-sessao'), 'open the window from the Specialist Agent shortcut'],
+      [new ErroAgente('erro', 'interno'), 'the agent hit an error'],
+      [new ErroAgente('erro'), 'the agent hit an error'],
+    ]
+    for (const [erro, texto] of falhas) {
+      await abrirMeuPc(
+        {
+          hw: async () => {
+            throw erro
+          },
+        },
+        null,
+        'en',
+      )
+      expect(await screen.findByText(`Detection did not answer: ${texto}.`)).toBeTruthy()
+      cleanup()
+    }
   })
 
   test('sem leitura nenhuma e a thread caída: o motivo no lugar do "Detectando"', async () => {

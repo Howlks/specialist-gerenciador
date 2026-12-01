@@ -209,12 +209,14 @@ export interface Hardware {
 }
 
 /**
- * Por que a detecção não respondeu: `motivo` é a mensagem do que a thread ou a chamada lançou; `codigo`, o código com
- * que a thread saiu calada. Sem os dois, o agente não mandou o resultado. A janela monta o texto no idioma dela.
+ * Por que a detecção não respondeu: `motivo` é a mensagem do que a thread lançou; `codigo`, o código com que a thread
+ * saiu calada; `chamada`, só na janela, a chamada ao agente que falhou (sem agente, sem sessão ou erro do agente). Sem
+ * nenhum dos três, o agente não mandou o resultado. A janela monta o texto no idioma dela.
  */
 export interface HwErro {
   motivo?: string
   codigo?: number
+  chamada?: 'sem-agente' | 'sem-sessao' | 'erro'
 }
 
 export interface UsageTotals {

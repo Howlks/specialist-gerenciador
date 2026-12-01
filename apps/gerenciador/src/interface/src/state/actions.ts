@@ -1,6 +1,7 @@
 // O que a janela faz quando a pessoa clica: chama o agente e atualiza o estado.
 import type { SaApi } from '../../../shared/api'
 import type { Hardware, HwErro, OpenTarget, RequestOrigin, ScanState, Settings } from '../../../shared/types'
+import { ErroAgente } from '../api/http'
 import { translator } from '../i18n'
 import { pedirAvisos } from '../lib/avisos'
 import { busyKeys, idleEntries, statusOf } from './derived'
@@ -66,7 +67,8 @@ export function createActions(store: Store, api: SaApi) {
     try {
       set({ hw: (await api.hw(refresh)) || semResposta({}) })
     } catch (e) {
-      set({ hw: semResposta({ motivo: String((e as Error)?.message || e) }) })
+      // A mensagem do cliente é um código ('sem-agente', 'interno'...): a tela traduz pelo código da chamada.
+      set({ hw: semResposta(e instanceof ErroAgente ? { chamada: e.codigo } : { motivo: String((e as Error)?.message || e) }) })
     }
   }
 
