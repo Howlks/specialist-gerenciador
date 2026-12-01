@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
 import type { Entry, Job, Settings } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'
+import { DiscoverBody } from '../../src/interface/src/features/discover/DiscoverScreen'
 import { CloudOffer } from '../../src/interface/src/features/pc/CloudOffer'
 import { SettingsBody } from '../../src/interface/src/features/settings/SettingsScreen'
 import { createActions } from '../../src/interface/src/state/actions'
@@ -126,6 +127,26 @@ describe('aviso de afiliado da nuvem (item 3)', () => {
     cleanup()
     await oferta({ nuvem, aviso: ' ', avisoEn: '  ' }, 'en')
     expect(screen.getByText(/Affiliate link: we may earn a commission/)).toBeTruthy()
+  })
+})
+
+describe('filtro "novos" no Descobrir (item 4)', () => {
+  afterEach(() => history.replaceState(null, '', '/'))
+
+  test('o link com novos=1 mostra o chip, que desliga o filtro e tira a contagem', async () => {
+    const m = await montar()
+    m.store.set({ filters: { ...m.store.get().filters, discover: { ...m.store.get().filters.discover, novos: true } } })
+    render(
+      <AppProvider store={m.store} api={m.api}>
+        <DiscoverBody />
+      </AppProvider>,
+    )
+    expect(screen.getByRole('button', { name: /^Filtros \(1\)/ })).toBeTruthy()
+    const chip = screen.getByRole('button', { name: /Mostrar projetos novos/, pressed: true })
+    fireEvent.click(chip)
+    expect(m.store.get().filters.discover.novos).toBe(false)
+    expect(screen.queryByRole('button', { name: /Mostrar projetos novos/ })).toBeNull()
+    expect(screen.getByRole('button', { name: /^Filtros$/ })).toBeTruthy()
   })
 })
 

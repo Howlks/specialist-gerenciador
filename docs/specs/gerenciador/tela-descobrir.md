@@ -21,7 +21,7 @@ R10. "Estado" tem `instalado`, `nao` e `atualizar`, pelo scan e pela última ver
 R11. "Não cabe": o veredito do PC é "não roda", ou o item pede mais disco que o livre. Sem disco livre lido, o disco é ignorado. Sem PC lido, o veredito é "configure seu PC" e o item só sai pelo disco.
 R12. A data de referência dos filtros de tempo é o `atualizadoEm` do catálogo.
 R13. Cartão: nome, marcas (oficial, novo, uso avançado), tipo, estrelas, selo de segurança, resumo, veredito do PC e "Instalar" ou "Instalado".
-R14. "Novo" é o item com menos estrelas que o `limiteEstrelas` do catálogo (500 por padrão). Aqui os novos aparecem sempre; não há o "escondidos · mostrar" do site.
+R14. "Novo" é o item com menos estrelas que o `limiteEstrelas` do catálogo (500 por padrão). Aqui os novos aparecem sempre; não há o "escondidos · mostrar" do site. Um link com `novos=1` liga o filtro, que conta em "Filtros (n)" e aparece na barra como o chip "Mostrar projetos novos" marcado; clicar nele desliga o filtro e o chip some.
 R15. "Instalar" abre o plano. Clicar no cartão abre a gaveta do item.
 R16. A contagem de resultados é anunciada (`aria-live`).
 R17. Sair da tela limpa o `#`, mas o filtro continua guardado. Ao voltar, o `#` é reescrito e o painel abre se houver filtro.
@@ -41,6 +41,7 @@ R17. Sair da tela limpa o `#`, mas o filtro continua guardado. Ao voltar, o `#` 
 
 - `apps/gerenciador/tests/interface/descobrir.test.tsx` — grupos com contagem, valores que somam, estado no computador, "Limpar tudo"; o link `#descobrir` abre com o filtro.
 - `apps/gerenciador/tests/interface/app.test.tsx` — instalar pelo Descobrir até a Fila.
+- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — o chip de novos aparece com o filtro ligado e o desliga (R14).
 
 ## Falhas conhecidas
 
@@ -48,5 +49,4 @@ R17. Sair da tela limpa o `#`, mas o filtro continua guardado. Ao voltar, o `#` 
 - O selo de segurança só informa. Um item com `risco` instala pelo mesmo botão: o plano só pede confirmação para uso avançado (`apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:41`).
 - O `#descobrir` se perde ao entrar por `/entrar`: o servidor corta o `#` do destino (`apps/gerenciador/src/agente/servidor.ts:347`; veja `sessao-e-chave-da-janela.md`).
 - Valor marcado que fica com contagem 0 está ligado e desligado ao mesmo tempo: não dá para desmarcar, só pelo "Limpar tudo" (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:138`).
-- Um link com `novos=1` conta em "Filtros (n)", mas a tela não tem controle nem efeito para ele (`packages/core/src/filtros.ts:526`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:158`).
 - Não há recomendação por tarefa: a busca é por texto e facetas.

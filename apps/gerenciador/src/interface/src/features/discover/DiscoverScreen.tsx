@@ -153,6 +153,13 @@ export function DiscoverBody() {
           <Icon name="cpu" />
           {t('disc.fits')}
         </Chip>
+        {/* Os novos sempre aparecem aqui; "novos" só chega por link e conta em "Filtros (n)": o chip deixa desligar. */}
+        {f.novos && (
+          <Chip pressed onClick={() => mudar({ ...f, novos: false })}>
+            {textoFiltro('novos', lang)}
+            <Icon name="x" />
+          </Chip>
+        )}
         <Button small aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
           {textoFiltro('filtros', lang)}
           {n ? ` (${n})` : ''}
