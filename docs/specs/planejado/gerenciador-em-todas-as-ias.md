@@ -26,7 +26,7 @@ R10. Entrada de `ia` `cursor` ou `codex` não tem uso: `usageOf` dá `null`, a c
 
 - `apps/gerenciador/src/agente/scanner.ts:180` — `scan`: junta a fonte nova em `:183` e põe os `itemId` dela em `known` (`:184`) (R1)
 - novo: `apps/gerenciador/src/agente/other-ias.ts` — lê os adaptadores, aplica a dona da pasta e monta as entradas (R1 a R8)
-- `packages/core/src/node/controlador/cursor.ts:35` e `packages/core/src/node/controlador/codex.ts:37` — `inventario`, usado sem mudança; `packages/core/src/node/controlador/adaptador.ts:51` — `Adaptador`
+- `packages/core/src/node/controlador/cursor.ts:35` e `packages/core/src/node/controlador/codex.ts:37` — `inventario`, usado sem mudança; `packages/core/src/node/controlador/adaptador.ts:57` — `Adaptador`
 - `apps/gerenciador/src/shared/types.ts:40` — `Entry` ganha `ia` (R3)
 - `apps/gerenciador/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:55` — `usageOf` (R10); `:98` — `sourceLine` (R9)
 - `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:70` — linhas da tela Uso (R10)

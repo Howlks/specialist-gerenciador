@@ -54,7 +54,7 @@ R19. Em "Ache o seu pack", o resultado com pack de tema `design`, `midia` ou `jo
 
 ## Falhas conhecidas
 
-- O campo de colar só lê `decodeCode` (`apps/web/src/lib/codigos.ts:10`) e mostra `import.bad` para `SAP-` (`apps/web/src/features/packs/ImportarCodigo.tsx:16-19`).
+- O campo de colar só lê `decodeCode` (`apps/web/src/lib/codigos.ts:9`) e mostra `import.bad` para `SAP-` (`apps/web/src/features/packs/ImportarCodigo.tsx:16-19`).
 - `codigoDaIssue` usa `\b` e tira `SA-defg` de dentro de um `SAP-` (`scripts/comunidade.mjs:25`); o conserto é de `perfis-compartilhados.md` R7, e a leitura de R7 daqui não depende dele.
 - A consulta e o filtro só olham `pack` (`scripts/comunidade.mjs:123`, `.github/workflows/comunidade.yml:26`), e `data/comunidade.json` não tem `perfis`.
 - O catálogo não tem `tok`: o custo sai "sem estimativa" até `planejado/conselheiro.md` R18 entrar; só `ctx` existe, em 81 dos 144 itens.

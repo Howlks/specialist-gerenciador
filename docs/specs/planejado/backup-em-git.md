@@ -51,7 +51,7 @@ R25. Só `copia enviar` faz `push`. `biblioteca guardar`, `biblioteca devolver` 
 - `packages/core/src/node/copia/git.ts` — novo: chama o `git`, valida a URL, confere repositório aberto e guarda `copia.json` (R2 a R4, R14, R16, R17, R22, R24); o modelo de chamada é `packages/cli/src/pro/repo.ts:56-72`
 - `packages/core/src/copia/segredos.ts` — novo, sem `node:`: o detector de R8 e a troca de caminho de R7
 - `packages/core/src/node/controlador/biblioteca.ts:332` — novo `importar(guardado)`, que anota e grava como `guardar` (R21); `:68` — leitura que separa manifesto ilegível de vazio (R11)
-- `packages/core/src/node/controlador/controlador.ts:430` — o objeto devolvido: o controlador expõe o envio e `importar`; `:219` — `garantirRoteador` (R21)
+- `packages/core/src/node/controlador/controlador.ts:482` — o objeto devolvido: o controlador expõe o envio e `importar`; `:222` — `garantirRoteador` (R21)
 
 ## Testes
 

@@ -27,11 +27,11 @@ R16. `credito.autor` é obrigatório, até 120 letras. `credito.licenca` é uma 
 
 ## Arquivos
 
-- `packages/core/src/midia.ts:35` — `ORIGENS_PLAYER`, `plataformaDoVideo`, `playerDoVideo`
-- `packages/core/src/midia.ts:59` — `videosParaMostrar`, `videosDoPack`
+- `packages/core/src/midia.ts:35`, `:43`, `:49` — `ORIGENS_PLAYER`, `plataformaDoVideo`, `playerDoVideo`
+- `packages/core/src/midia.ts:59`, `:66` — `videosParaMostrar`, `videosDoPack`
 - `scripts/validar.mjs:66` — `validarPrevia`
 - `scripts/validar.mjs:108` — `validarVideos`
-- `apps/web/src/lib/csp.ts:6` — `frame-src` do site
+- `apps/web/src/lib/csp.ts:8` — `frame-src` do site
 - `apps/web/src/features/midia/CartaoVideo.tsx:13` — cartão e lista de vídeos no site
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — prévia e cartão no gerenciador
 - `apps/gerenciador/src/agente/servidor.ts:43` — `ORIGEM_SITE` e a política de conteúdo
@@ -47,4 +47,4 @@ R16. `credito.autor` é obrigatório, até 120 letras. `credito.licenca` é uma 
 - Nenhum item nem pack tem `previa` hoje, e a pasta `apps/web/public/previas/` não existe: só o estado vazio aparece.
 - `docs/PREVIA.md:88` diz "o primeiro vídeo de cada item"; o código corta em 4 e pega o primeiro depois da ordem por idioma (`packages/core/src/midia.ts:70-73`).
 - Os regex de URL estão copiados em `packages/core/src/midia.ts:37-38` e `scripts/validar.mjs:103-104`, sem fonte única: se um mudar sozinho, o build aceita link que a tela descarta.
-- suspeita: o gerenciador monta o endereço da prévia com `siteUrl(catalog)` (`apps/gerenciador/src/interface/src/lib/catalog.ts:63`), que usa `catalog.site` se existir; outra origem ali seria bloqueada pela CSP, que só libera `ORIGEM_SITE` (`apps/gerenciador/src/agente/servidor.ts:43-44`).
+- suspeita: o gerenciador monta o endereço da prévia com `siteUrl(catalog)` (`apps/gerenciador/src/interface/src/lib/catalog.ts:57`), que usa `catalog.site` se existir; outra origem ali seria bloqueada pela CSP, que só libera `ORIGEM_SITE` (`apps/gerenciador/src/agente/servidor.ts:43-44`).

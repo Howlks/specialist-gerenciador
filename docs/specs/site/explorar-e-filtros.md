@@ -34,9 +34,9 @@ R24. Os Packs usam o mesmo painel sem salvar no navegador, sem esconder novos e 
 
 ## Arquivos
 - `packages/core/src/filtros.ts:437` — `falhas`, a regra de cada filtro
-- `packages/core/src/filtros.ts:290` — `casa` e `criarPontuador`, a busca
+- `packages/core/src/filtros.ts:290` e `:308` — `casa` e `criarPontuador`, a busca
 - `packages/core/src/filtros.ts:490` — `filtrar`, contagens e ordem
-- `packages/core/src/filtros.ts:571` — `deParams` e `temFiltroNaUrl`, leitura da URL
+- `packages/core/src/filtros.ts:571` e `:598` — `deParams` e `temFiltroNaUrl`, leitura da URL
 - `apps/web/src/features/explorar/useFiltros.ts:26` — URL e filtro salvo
 - `apps/web/src/features/explorar/filtros.ts:16` — conversão do filtro antigo
 - `apps/web/src/features/explorar/Explorar.tsx:37` — contexto da pessoa (PC, instalado) e tela

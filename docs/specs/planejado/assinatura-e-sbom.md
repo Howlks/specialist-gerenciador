@@ -35,8 +35,8 @@ R13. O R4 só entra num lançamento depois de existir uma Release com o `.sigsto
 - `packages/cli/scripts/empacotar.mjs:71` — SBOM e `TERCEIROS.txt` pela mesma lista (R2)
 - `apps/gerenciador/src/agente/atualizacao.ts:103-128` — conferência entre o sha256 e a extração (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (novo) — baixa o `.sigstore.json`, confere e guarda a raiz em `confianca/` (R4, R12); `apps/gerenciador/package.json` — a biblioteca `sigstore` (R4)
 - `apps/gerenciador/src/agente/pacote.ts:19` — regra do endereço, também para o `.sigstore.json` (R4)
-- `apps/gerenciador/src/shared/types.ts:308` — `motivo` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — texto do erro; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `en/base.ts`
-- `scripts/seguranca-leitura.mjs` — `consultarPacote` (R8, R9); `scripts/catalogo-publico.mjs:12` — `seg.pacotes` (R10)
+- `apps/gerenciador/src/shared/types.ts:308` — `motivo` em `AppUpdateState` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — texto do erro; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `en/base.ts`
+- `scripts/seguranca-leitura.mjs` — `consultarPacote` (R8, R9); `scripts/catalogo-publico.mjs` — `seg.pacotes` (R10)
 - `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:47`, `apps/web/src/features/seguranca/SecaoSeguranca.tsx:40` — camada `pacotes` (R11)
 - `README.md:17` — como conferir o `.tgz` com `gh attestation verify` (R7)
 

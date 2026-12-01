@@ -31,12 +31,12 @@ R19. No Mac, se o `osacompile` falhar, a instalação segue sem o link e avisa q
 ## Arquivos
 
 - `packages/core/src/link.ts:38` — `lerLink`
-- `packages/core/src/link.ts:83` — `montarLink` e `caminhoDoPedido` (linha 88)
+- `packages/core/src/link.ts:83` — `montarLink` e `caminhoDoPedido` (`:88`)
 - `packages/cli/src/commands/link.ts:11` — comando `link`
 - `packages/cli/src/args.ts:126` — `checkFlags`, que sempre aceita `ajuda` e `versao`
 - `packages/cli/src/agente/sistemas.ts:14` — chave e comando do protocolo no Windows (linhas 218 e 220)
 - `packages/cli/src/agente/sistemas.ts:326` — applet do Mac e `.desktop` do Linux (linha 385)
-- `packages/cli/src/agente/instalacao.ts:198` — `registrarProtocolo` e `tirarProtocolo` (linha 219)
+- `packages/cli/src/agente/instalacao.ts:198` — `registrarProtocolo` e `tirarProtocolo` (`:222`)
 
 ## Testes
 

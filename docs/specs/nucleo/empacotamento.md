@@ -34,14 +34,14 @@ R17. No lançamento, `lancar-versao.yml` gera o `.tgz` com `npm pack` (que dispa
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`, catálogo do pacote ou cópia baixada
 - `packages/cli/src/pro/dono.ts:10` — `donoDoPro`, valor de `__SA_SPONSORS__`
 - `scripts/feed-app.mjs:18` — `montarFeedApp`, usado no build
-- `scripts/app.mjs:14` — `npm run app`
-- `.github/workflows/lancar-versao.yml:117` — `npm pack` e `SHA256SUMS.txt` no lançamento
+- `scripts/app.mjs:2` — `npm run app`
+- `.github/workflows/lancar-versao.yml:117-120` — `npm pack` e `SHA256SUMS.txt` no lançamento
 
 ## Testes
 
 - `packages/cli/test/cli.test.ts:51` — `donoDoPro` (R14): Sponsors sem `pro.ligado`, Pro ligado, login estranho e o config do repositório.
 - `apps/web/test/dados.test.ts:59` — `montarFeedApp` (R15): refuses a package outside the Releases, accepts `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent`; `apps/web/test/package-url-allowlist.test.ts` runs the full list of accepted and refused URLs.
-- `packages/core/test/core.test.ts:312` — `loadCatalog` (R12): cópia mais nova, mais velha e quebrada.
+- `packages/core/test/core.test.ts:320` — `loadCatalog` (R12): cópia mais nova, mais velha e quebrada.
 - O build em si não tem teste unitário. O pacote gerado é instalado de verdade em `.github/workflows/testar-instalacao.yml:69`.
 
 ## Falhas conhecidas

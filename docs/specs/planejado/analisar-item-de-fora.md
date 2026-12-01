@@ -42,7 +42,7 @@ R20. `analisar` funciona no pacote publicado, sem o repositório: o esbuild embu
 
 - `scripts/seguranca-leitura.mjs` (novo) — `varrerLidos`, `consultarPacote` (tirada de `scripts/seguranca.mjs:59`), `conferirPacotes` (limites de R8) e `enderecoGithub` (R1); `scripts/seguranca-leitura.d.mts` (novo) — tipos para `packages/`
 - `scripts/seguranca.mjs:47-127` — passa a importar essas funções; `:214` — `principal()` só roda quando o arquivo é o chamado (feito por `planejado/seguranca-fase-2.md`, que entra antes; `planejado/envio-pela-url.md` parte desta spec e dela)
-- `scripts/seguranca-regras.mjs:8`, `:153-154` — `NIVEL_ACHADO`, `CODIGO` e `IGNORAR` exportados; `:114` — `foraDoCatalogo` (R10); constantes `FONTE` e `BINARIO`, se `planejado/varredura-de-todo-item.md` ainda não as criou (R3)
+- `scripts/seguranca-regras.mjs:8`, `:153-154` — `NIVEL_ACHADO`, `CODIGO` e `IGNORAR` exportados; `scripts/seguranca-regras.mjs` — `foraDoCatalogo` (R10); constantes `FONTE` e `BINARIO`, se `planejado/varredura-de-todo-item.md` ainda não as criou (R3)
 - `packages/core/src/node/analise.ts` (novo) — `analisarPasta`, `analisarEndereco`, `analisarComando`, camadas, rótulo, limpeza e limites (R2 a R15)
 - `packages/cli/src/commands/analisar.ts` (novo) — pergunta, saída e frase por `id` (R1, R7, R13); `packages/cli/src/args.ts:9`, `:11`, `:35`, `:68` e `packages/cli/src/run.ts:76` — comando, apelido e opção `--sem-rede`; `packages/cli/src/help.ts:219` — ajuda
 - `apps/gerenciador/src/agente/analise.ts` (novo) — resolve `key` em alvo, uma por vez (R5, R16); `apps/gerenciador/src/agente/rpc.ts:113` — chamada `analisar` com `naJanela(null)`; `apps/gerenciador/src/shared/api.ts:58`, `:98` — tipo e lista de chamadas; `apps/gerenciador/src/agente/claude.ts:197` — só `command` e `args` do conector
@@ -66,7 +66,7 @@ R20. `analisar` funciona no pacote publicado, sem o repositório: o esbuild embu
 - Coisa instalada fora do catálogo não tem informação de segurança: `SecuritySection` sai sem `seg` (`apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:21`) e só a parte do catálogo a usa (`apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:61`).
 - `listMcp` devolve a configuração inteira do conector, com `env` (`apps/gerenciador/src/agente/claude.ts:194-205`): a R5 exige uma leitura que só passe `command` e `args`.
 - O código em `dist`, `build` e `vendor` nunca é lido (`scripts/seguranca-regras.mjs:154`), e muitos plugins rodam o `dist` versionado. Esta spec só o conta em `ignorados`.
-- Só o agente enxerga o que está instalado (`apps/gerenciador/src/agente/scanner.ts:42`); o terminal só recebe pasta ou endereço.
+- Só o agente enxerga o que está instalado (`apps/gerenciador/src/agente/scanner.ts:180`); o terminal só recebe pasta ou endereço.
 - suspeita: a consulta ao GitHub sem token tem limite de 60 por hora por endereço de rede; passado o limite, `fatos` fica `null` e `licenca`, `manutencao` e `popular` saem "não conferido".
 - Fora desta spec: ler o pacote publicado no npm e no PyPI que um conector roda (a análise do conector só confere o comando e o pacote no registro e no OSV). É a spec "Varredura do que se instala" de `planejado/varredura-de-todo-item.md`.
 - Fora desta spec: ferramenta MCP `analisar`. A IA lê texto de terceiros e não deve disparar a leitura do disco sozinha.

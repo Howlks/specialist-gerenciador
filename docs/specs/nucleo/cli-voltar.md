@@ -33,7 +33,7 @@ R14. A janela só aceita em `?voltar=` chaves que casam com `^[\w:@./-]{1,200}$`
 - `packages/cli/src/args.ts:18` — apelido `rollback`; `args.ts:76`, nenhuma opção
 - `packages/cli/src/commands/abrir.ts:40` — `abrirEm`, abre a janela
 - `apps/gerenciador/src/agente/controller.ts:79` — `previous`, só o que tem jeito de voltar
-- `apps/gerenciador/src/agente/versoes.ts:60` — `capturar`, `antesDeAtualizar`, `todas`, `usada`
+- `apps/gerenciador/src/agente/versoes.ts:60`, `:256`, `:202`, `:280` — `capturar`, `antesDeAtualizar`, `todas`, `usada`
 - `apps/gerenciador/src/agente/rpc.ts:150` — RPC `rollback`, com `naJanela`
 - `apps/gerenciador/src/interface/src/pedido-da-url.ts:26` — leitura de `?voltar=`
 

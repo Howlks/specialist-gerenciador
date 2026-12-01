@@ -43,7 +43,7 @@ R26. Depois do download, o aviso `dl.done` cita o nome do LEIA-ME.
 - `apps/web/src/features/instalador/windows.ts` — script do PowerShell (`cmd /c` em `:35`, pip em `:42`)
 - `apps/web/src/features/instalador/mac.ts` — script do bash (Homebrew em `:75`)
 - `apps/web/src/features/instalador/pacote.ts:55` — arquivos do `.zip`, BOM e CRLF
-- `apps/web/src/features/instalador/comum.ts:16` — `psq`, `shq`, `torch` e `winMcp` (`:47`)
+- `apps/web/src/features/instalador/comum.ts:16-18` — `psq`, `shq`, `torch` e `winMcp` (`:47`)
 - `apps/web/src/lib/scripts-externos.ts:51` — JSZip local e cópia com seleção (`:70`)
 - `apps/web/src/features/gaveta/ScriptItem.tsx:12` — seletor de sistema e linhas do item (`:32`)
 

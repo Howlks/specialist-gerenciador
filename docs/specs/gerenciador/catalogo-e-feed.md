@@ -33,7 +33,7 @@ R13. Os links do afiliado, do apoio e dos cursos abrem no navegador do sistema s
 - `apps/gerenciador/src/agente/sistema.ts:75` — endereços que podem abrir
 - `apps/gerenciador/src/interface/src/features/shell/SideFoot.tsx:9` — apoio, cursos e site
 - `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — afiliado de nuvem (usado em `PcScreen.tsx:83` e `CatalogDetails.tsx:68`)
-- `apps/gerenciador/src/interface/src/lib/catalog.ts:63` — site padrão da janela
+- `apps/gerenciador/src/interface/src/lib/catalog.ts:57` — site padrão da janela
 
 ## Testes
 
@@ -49,5 +49,5 @@ R13. Os links do afiliado, do apoio e dos cursos abrem no navegador do sistema s
 - O feed é aceito sem conferir os campos, além de `versao: 1`. A URL do afiliado vai direto para um link, filtrada só por `http`/`https`. `apps/gerenciador/src/agente/catalog.ts:153`
 - O feed do site não confere `geradoEm`: um feed mais velho sobrescreve o cache. `apps/gerenciador/src/agente/catalog.ts:154`
 - O catálogo do pacote é lido fora do `try`. Se for inválido, ou se faltar o arquivo (o padrão `{"itens":[],"combos":[]}` não passa na validação), `loadCatalog` lança erro mesmo com cache válido. `apps/gerenciador/src/agente/catalog.ts:26`
-- A variável `SPECIALIST_CATALOG_URL`, que o core respeita (`packages/core/src/catalog.ts:139`), é ignorada pelo gerenciador. `apps/gerenciador/src/agente/catalog.ts:42`
+- A variável `SPECIALIST_CATALOG_URL`, que o core respeita (`packages/core/src/catalog.ts:158`), é ignorada pelo gerenciador. `apps/gerenciador/src/agente/catalog.ts:42`
 - Com o site fora do ar, o agente fica com o catálogo que tem, sem aviso de que está velho. `apps/gerenciador/src/agente/catalog.ts:52`

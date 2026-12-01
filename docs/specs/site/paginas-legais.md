@@ -47,8 +47,8 @@ R19. Cada idioma tem a sua raiz, com `<html lang>` próprio (`pt-BR` ou `en`) e 
 
 ## Falhas conhecidas
 - R9 não vale com a área do aluno ligada e nenhum curso à venda: os termos põem a seção Cursos, com o art. 49 e os 7 dias. `apps/web/src/features/legal/termos.ts:26`
-- Sem e-mail, o texto de contato quebra a frase: "Fale com a gente em pelos canais…", "Contact us at through…", "Escreva para pelos canais…", "Write to through…". `apps/web/src/features/legal/termos.ts:57`, `termos.ts:87`, `seguranca.ts:61`, `seguranca.ts:114`
+- Sem e-mail, o texto de contato quebra a frase: "Fale com a gente em pelos canais…", "Contact us at through…", "Escreva para pelos canais…", "Write to through…". `apps/web/src/features/legal/termos.ts:57`, `termos.ts:87`, `apps/web/src/features/legal/seguranca.ts:61`, `apps/web/src/features/legal/seguranca.ts:114`
 - Sem e-mail, o contato das páginas não tem link nem usa `comunidade.repositorio`. `apps/web/src/features/legal/comum.ts:100`
-- Os trechos sobre o agente citam `specialistagent.com.br` fixo, sem ler `marca.url`. `apps/web/src/features/legal/app.ts:7`, `app.ts:17`, `app.ts:30`, `app.ts:39`
+- Os trechos sobre o agente citam `specialistagent.com.br` fixo, sem ler `marca.url`. `apps/web/src/features/legal/app.ts:7`, `apps/web/src/features/legal/app.ts:17`, `apps/web/src/features/legal/app.ts:30`, `apps/web/src/features/legal/app.ts:39`
 - suspeita: as remissões fixas ("veja o item 8", "item 4", "item 1", "item 3") só batem com a ordem atual das seções; mudar a ordem as quebra sem aviso. `apps/web/src/features/legal/privacidade.ts:105`, `privacidade.ts:139`, `apps/web/src/features/legal/app.ts:11`
 - Os textos não passaram por revisão de advogado.

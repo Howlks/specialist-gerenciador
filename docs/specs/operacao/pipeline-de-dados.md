@@ -39,7 +39,7 @@ R22. O build e o dev do site param com saída 1 se faltar algum dos quatro arqui
 - `scripts/cursos.mjs:29` — `validarCursos`; `:57` — `montarCursosPublicos`; `:99` — `checarConfigCursos`
 - `apps/web/scripts/preparar.mjs:14` — confere os arquivos de `catalog/`
 - `package.json` — scripts `dados`, `build`, `dev`, `typecheck`, `app:previa`, `test`
-- `.gitignore:11` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`
+- `.gitignore:11-13` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`
 
 ## Testes
 

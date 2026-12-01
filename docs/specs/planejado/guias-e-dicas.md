@@ -39,10 +39,10 @@ R17. Sem catálogo carregado (`packages/cli/src/controlador.ts:13`), todo item c
 
 - `packages/core/src/guia.ts` (novo) — `guiaDoItem` (R3 a R8); `packages/core/src/plan.ts:69` — `itemSteps`, a fonte dos efeitos
 - `packages/core/src/controlador/catalogo.ts:14` — `nomeMcp`, que passa a ser exportado (R4)
-- `packages/core/src/controlador/explicar.ts` (novo) — arquivos que mudam e contagem de segurança (R15, R16); `packages/core/src/node/controlador/controlador.ts:202` — `planoPerfil`, base do novo `explicarPerfil`
+- `packages/core/src/controlador/explicar.ts` (novo) — arquivos que mudam e contagem de segurança (R15, R16); `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil`, base do novo `explicarPerfil`
 - `packages/cli/src/commands/perfil.ts:36` e `packages/cli/src/args.ts:82` — `--explicar` (R14)
-- `data/catalogo.json:23`, `scripts/validar.mjs:154`, `scripts/catalogo-publico.mjs:73` — `tiposInfo` (R1)
-- `apps/web/src/lib/catalogo/tipos.ts:163` — `tiposInfo` no tipo; `apps/web/src/features/gaveta/GavetaItem.tsx:34` — blocos (R10); `apps/web/src/features/seguranca/SecaoSeguranca.tsx:33` — "O que leu" (R9); `apps/web/src/lib/i18n/textos/gaveta.ts` e `seguranca.ts` — textos
+- `data/catalogo.json`, `scripts/validar.mjs`, `scripts/catalogo-publico.mjs` — `tiposInfo` (R1)
+- `apps/web/src/lib/catalogo/tipos.ts` — `tiposInfo` no tipo; `apps/web/src/features/gaveta/GavetaItem.tsx:34` — blocos (R10); `apps/web/src/features/seguranca/SecaoSeguranca.tsx:33` — "O que leu" (R9); `apps/web/src/lib/i18n/textos/gaveta.ts` e `seguranca.ts` — textos
 - `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:18` e `SecuritySection.tsx:14` — blocos (R11, R9); `apps/gerenciador/src/shared/catalog.ts` — tipo; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `en/base.ts` — textos
 
 ## Testes

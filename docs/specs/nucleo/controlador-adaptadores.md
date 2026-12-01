@@ -54,7 +54,7 @@ R23. Codex: cada `AGENTS.md` conta no máximo 32 KiB.
 
 ## Testes
 
-- `packages/core/test/controlador-adaptadores.test.ts` — leitura dos três e roteador, sobre `packages/core/test/casa-falsa.ts`; `:203` — conector com `cmd /c npx` no Windows nas três IAs (R7)
+- `packages/core/test/controlador-adaptadores.test.ts` — leitura dos três e roteador, sobre `packages/core/test/casa-falsa.ts`; `controlador-adaptadores.test.ts:219` — conector com `cmd /c npx` no Windows nas três IAs (R7)
 - `packages/core/test/controlador-biblioteca.test.ts` — escrita: guardar e devolver por arquivo, json, flag e toml; perfis; roteador; `:525` — descrição do conector sem segredo
 - `packages/core/test/controlador-puro.test.ts` — TOML do Codex, cabeçalho YAML
 
@@ -63,9 +63,9 @@ R23. Codex: cada `AGENTS.md` conta no máximo 32 KiB.
 - Suspeita: ninguém conferiu num Windows de verdade se o conector `cmd /c npx` inicia no Cursor e no Codex. Os testes só conferem o que é gravado (`cursor.ts:64`, `codex.ts:72`).
 - Suspeita: o Cursor não cria roteador quando enxerga o do Claude Code; se a biblioteca do Claude esvazia, o roteador some e o Cursor fica sem (`cursor.ts:71`).
 - Cursor: `--projeto` sem projeto aberto cria a skill do usuário sem avisar (`cursor.ts:67`).
-- Suspeita: plugin do usuário ausente de `enabledPlugins` é tratado como ligado (`claude.ts:96`).
-- Suspeita: conectores do `.mcp.json` do projeto contam como ligados sem conferir `enabledMcpjsonServers` nem `enableAllProjectMcpServers` (`claude.ts:159`).
-- Codex com `mcp_servers` em tabela inline ou chave pontilhada: os conectores não são listados (`codex.ts:24`), o roteador não acha o `specialist-agent` (`codex.ts:71`) e a escrita acrescenta `[mcp_servers.specialist-agent]` (`biblioteca.ts:287`, `biblioteca.ts:289`). Isso define a mesma chave duas vezes e deixa o `config.toml` inválido.
+- Suspeita: plugin do usuário ausente de `enabledPlugins` é tratado como ligado (`packages/core/src/node/controlador/claude.ts:96`).
+- Suspeita: conectores do `.mcp.json` do projeto contam como ligados sem conferir `enabledMcpjsonServers` nem `enableAllProjectMcpServers` (`packages/core/src/node/controlador/claude.ts:159`).
+- Codex com `mcp_servers` em tabela inline ou chave pontilhada: os conectores não são listados (`codex.ts:24`), o roteador não acha o `specialist-agent` (`codex.ts:71`) e a escrita acrescenta `[mcp_servers.specialist-agent]` (`packages/core/src/node/controlador/biblioteca.ts:287`, `packages/core/src/node/controlador/biblioteca.ts:289`). Isso define a mesma chave duas vezes e deixa o `config.toml` inválido.
 - Suspeita: o `[[skills.config]]` do `.codex/config.toml` do projeto é ignorado (`codex.ts:38`).
 - Suspeita: o Codex junta os `AGENTS.md` da raiz do repositório até a pasta aberta; o adaptador lê só o da pasta aberta (`codex.ts:57`).
 - Não lidos: comandos e `.cursorrules` do Cursor, prompts do Codex.

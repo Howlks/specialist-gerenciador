@@ -45,7 +45,7 @@ R21. O retrato do computador que vai para o Drive deixa de fora o que está liga
 - `packages/cli/src/commands/privado.ts` (novo); `packages/cli/src/args.ts:9`, `:11`, `:78` e `packages/cli/src/run.ts:76` — comando, apelido `private` e opção `sim` (R1 a R8)
 - `packages/cli/src/pro/repo.ts:46` — extrair `syncGit(url, dir, env)`; `syncProRepo` chama com o endereço de `:56` e não muda. A pasta vem por parâmetro, porque `PRO_DIR` (`:20`) usa a pasta real
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` e `getCatalog` juntam (R14)
-- `packages/cli/src/commands/catalogo.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — marca, `--todos` e código sem privados (R15 a R17); `packages/cli/src/mcp/tools.ts:53` — `private` (R15)
+- `packages/cli/src/commands/catalogo.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — marca, `--todos` e código sem privados (R15 a R17); `packages/cli/src/mcp/tools.ts` — `private` (R15)
 - `apps/gerenciador/src/agente/controller.ts:64`, `:234`; `apps/gerenciador/src/agente/catalog.ts:25`; `apps/gerenciador/src/agente/rpc.ts:89`, `:107` — leitura, nova junção, `boot` e `scan` (R18)
 - `apps/gerenciador/src/agente/account/snapshot.ts:8` — `installedMap` sem privados (R21)
 - `apps/gerenciador/src/interface/src/lib/catalog.ts:55`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24`, `packages/core/src/plan.ts:175` — marca e aviso (R19)

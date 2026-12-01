@@ -31,10 +31,10 @@ R16. O script antes da primeira pintura lê `lang` direto da mesma chave, fora d
 - `apps/web/src/lib/estado.ts:89` — `limparEstado`, a conferência de cada campo
 - `apps/web/src/lib/estado.ts:71` — `limparPC`, campos do PC e nomes antigos de placa
 - `apps/web/src/lib/estado.ts:65` — `listaIds`, filtro pelos ids do catálogo
-- `apps/web/src/lib/estado.ts:110` — `carregar` e `extras`, os campos antigos preservados
+- `apps/web/src/lib/estado.ts:107-110` — `carregar` e `extras`, os campos antigos preservados
 - `apps/web/src/lib/estado.ts:122` — `mudarEstado`
 - `apps/web/src/lib/i18n/detectar.ts:12` — `normLang`
-- `apps/web/src/features/meu-pc/usePC.ts:18` — `salvarPC` e `detectarNaPrimeiraVisita`
+- `apps/web/src/features/meu-pc/usePC.ts:18-23` — `salvarPC` e `detectarNaPrimeiraVisita`
 - `apps/web/src/lib/i18n/script-idioma.ts:7` — leitura de `lang` antes da pintura
 - `packages/sync/src/web.ts:64` — chave `sa-conta`
 

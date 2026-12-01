@@ -41,7 +41,7 @@ R15. `next.config.ts` usa `trailingSlash: false` (cada página sai como `<rota>.
 
 ## Testes
 
-- `apps/web/test/exportacao.test.ts` — arquivos do export, `index.html` por pasta, dados de navegação. O arquivo inteiro é pulado quando falta `apps/web/out/index.html` (`:12`): sem o build antes, R1-R4 e R7-R8 ficam sem prova.
+- `apps/web/test/exportacao.test.ts` — arquivos do export, `index.html` por pasta, dados de navegação. O arquivo inteiro é pulado quando falta `apps/web/out/index.html` (`apps/web/test/exportacao.test.ts:12`): sem o build antes, R1-R4 e R7-R8 ficam sem prova.
 - `apps/web/test/legal.test.ts:89` — sitemap, robots, CNAME e security.txt
 - `apps/web/test/logica.test.ts:164` — links antigos com hash (`#explorar`, `#pacotes`, `#cursos/zero` e hash desconhecido)
 - `apps/web/test/midia.test.tsx:126` — política de conteúdo: origens do `frame-src` e `object-src 'none'`
