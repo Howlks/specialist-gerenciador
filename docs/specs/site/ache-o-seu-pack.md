@@ -43,6 +43,6 @@ R18. O nome do item fecha a janela e abre a gaveta dele. Com a janela fechada, o
 
 ## Falhas conhecidas
 
-- As tabelas de sinônimos são fixas no código (`apps/web/src/features/achar-pack/achar.ts:10-40`). Tema novo só casa pelo nome (`achar.ts:73`). Categoria nova não casa nem pelo nome: o rótulo da categoria no catálogo nunca é comparado (`achar.ts:54` e `achar.ts:70`). Hoje as 18 categorias e os 7 temas de `catalog/catalog.json` têm entrada nas tabelas.
+- As tabelas de sinônimos são fixas no código (`apps/web/src/features/achar-pack/achar.ts:10-40`). Tema novo só casa pelo nome (`apps/web/src/features/achar-pack/achar.ts:73`). Categoria nova não casa nem pelo nome: o rótulo da categoria no catálogo nunca é comparado (`apps/web/src/features/achar-pack/achar.ts:54` e `apps/web/src/features/achar-pack/achar.ts:70`). Hoje as 18 categorias e os 7 temas de `catalog/catalog.json` têm entrada nas tabelas.
 - Tudo casa por trecho, não por palavra inteira (`apps/web/src/features/achar-pack/achar.ts:54`, `:56` e `:66`). Dá falso positivo: `arte` (img) em "parte", `tema` (mods) em "sistema".
 - A regra de pontuação mora em `apps/web/src/features/achar-pack/achar.ts`, não em `packages/core`, como o `AGENTS.md` pede para regra de negócio.
