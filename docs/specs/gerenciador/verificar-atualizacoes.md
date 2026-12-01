@@ -34,7 +34,7 @@ R20. Situação com motivo da verificação (`no-git`, `git-failed`, `no-npm`, `
 - `apps/gerenciador/src/agente/status.ts:41` — comparação de versões (pré e pós-versão em `:19`)
 - `apps/gerenciador/src/agente/status.ts:59` — situação de plugin e pelo catálogo (`:68`); `:106` — saída do `npm outdated`
 - `apps/gerenciador/src/agente/status.ts:132` — verificação completa; marketplaces um por vez em `:147`
-- `apps/gerenciador/src/agente/claude.ts:130` — versão mais nova no marketplace local; `:263` — atualizar um marketplace
+- `apps/gerenciador/src/agente/claude.ts:141` — versão mais nova no marketplace local; `:131` — `marketplaceEntry`; `:263` — atualizar um marketplace
 - `apps/gerenciador/src/agente/controller.ts:117` — `checkUpdates`; relógios em `:257`
 - `apps/gerenciador/src/agente/rpc.ts:108` — pedido `check` do botão
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:26` — botão e progresso
