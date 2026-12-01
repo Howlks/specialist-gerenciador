@@ -56,7 +56,7 @@ const VALORES: Partial<Record<Faceta, Record<string, Par>>> = {
     cpu: ['Roda sem placa', 'Runs without a GPU'],
     nenhuma: ['Não usa placa', 'No GPU needed'],
   },
-  seg: { ok: ['Verificado', 'Verified'], atencao: ['Atenção', 'Caution'], risco: ['Risco', 'Risk'] },
+  seg: { ok: ['Analisado', 'Analyzed'], atencao: ['Atenção', 'Caution'], risco: ['Risco', 'Risk'] },
   midia: { video: ['Tem vídeo', 'Has a video'], 'video-pt': ['Vídeo em português', 'Video in Portuguese'], 'video-en': ['Vídeo em inglês', 'Video in English'], previa: ['Tem prévia', 'Has a preview'] },
   licenca: { NOASSERTION: ['Outra licença', 'Other license'] },
   tamanho: { ate10: ['Até 10 MB', 'Up to 10 MB'], ate100: ['10 a 100 MB', '10 to 100 MB'], ate1g: ['100 MB a 1 GB', '100 MB to 1 GB'], mais1g: ['Mais de 1 GB', 'Over 1 GB'] },

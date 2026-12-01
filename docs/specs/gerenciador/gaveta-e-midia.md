@@ -19,7 +19,7 @@ R8. "Onde fica" mostra o caminho. "O que tem dentro" lista até 18 skills, coman
 R9. Bloco "Na web" aparece para o que tem skills (veja `na-web.md`).
 R10. Parte do catálogo: o que faz, aviso de uso avançado, prévia, vídeos, poderes, números (estrelas, contribuidores, licença, último push, nível e ambientes), segurança, veredito do PC, como usar, nota e packs que o contêm.
 R11. Ações do catálogo: "Instalar" e "Já tenho" (não instalado), "Gerenciar" (aberta pelo id de um item instalado; reabre a gaveta pela chave) e link do GitHub.
-R12. Segurança: o selo, a data da verificação, as 8 checagens (passou, falhou ou sem dado), os achados, o "bom saber" (achados `info`), a nota da curadoria e o link "como verificamos". Sem `seg` ou sem nível, a seção não aparece.
+R12. Segurança: o selo, a data da análise, as 8 checagens (passou, falhou ou sem dado), os achados, o "bom saber" (achados `info`), a nota da curadoria e o link "como analisamos". Sem `seg` ou sem nível, a seção não aparece. Os textos do selo (`seg.*` e o subtítulo de Descobrir, `disc.sub`) dizem "Analisado" ("Analyzed") e "análise" ("analysis"), nunca verificado, seguro ou garantido; o filtro do selo (`packages/core/src/filtros-textos.ts`) também.
 R13. O nível mostrado é o revisado pela curadoria, quando existe; senão o automático.
 R14. Com veredito "não roda", aparece a oferta de nuvem (se o feed traz o afiliado). Com veredito `addon`, o bloco do PC não aparece.
 R15. Prévia: tarefa, imagem antes e depois, clipe opcional (mudo, sem tocar sozinho, `preload="none"`) e crédito. Os arquivos vêm de `<site do catálogo> + src`. Licença `proprio` aparece como "feitas pelo Specialist Agent, CC BY 4.0".
@@ -49,6 +49,7 @@ R21. Confirmar instalação, remover, voltar versão, atualizar tudo, confirmar 
 - `apps/gerenciador/tests/agente/midia.test.ts` — política de conteúdo para frames e prévia.
 - `apps/gerenciador/tests/interface/regressoes.test.tsx` — títulos sem pular nível.
 - `apps/gerenciador/tests/agente/textos.test.ts` — títulos da gaveta não se repetem.
+- `apps/gerenciador/tests/interface/textos-e-ci.test.ts` — textos do selo, nos dois idiomas e no filtro do core, sem verificado, seguro nem garantido (R12).
 
 ## Falhas conhecidas
 

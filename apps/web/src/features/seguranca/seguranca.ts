@@ -30,7 +30,7 @@ export function dataSeg(m: Item, T: Tradutor): string {
   return T.data(d)
 }
 
-/** "Verificado em 2 de novembro de 2026. Revisado pela curadoria." */
+/** "Analisado em 2 de novembro de 2026. Revisado pela curadoria." */
 export function dicaSeg(m: Item, T: Tradutor): string {
   const k = nivelSeg(m)
   if (!k) return ''
