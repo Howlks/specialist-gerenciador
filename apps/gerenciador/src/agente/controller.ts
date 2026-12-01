@@ -39,7 +39,8 @@ interface Deps {
   emit: <E extends SaEvent>(event: E, data: SaEvents[E]) => void
   fetch: FetchLike
   openUrl: (url: string) => unknown
-  trash: (path: string) => Promise<boolean>
+  /** true: lixeira do sistema; texto: onde ficou na pasta própria; false: não saiu. */
+  trash: (path: string) => Promise<boolean | string>
   /** Chegou um pedido de instalação (do site, do terminal ou do conector MCP). */
   onRequest?: (request: PlanRequest) => void
   /** Depois de cada tarefa que mexe no que está instalado (para sincronizar a conta). */

@@ -137,7 +137,7 @@ export const screens = {
   'rm.plugin': 'Uninstalls it from Claude Code. To use it again, just install it again.',
   'rm.skill': 'The skill folder goes to the trash. You can restore it from there.',
   'rm.mcp': 'Removes the connector from Claude Code. Its settings are deleted.',
-  'rm.folder': 'The folder goes to the trash, with any models inside. You can restore it from there.',
+  'rm.folder': "The folder goes to the trash, with any models inside. You can restore it from there. If the system trash does not take it (too big, or a drive without a trash), it is kept in a folder of the app, and the task says where.",
   'rm.program': "System apps are uninstalled from the system's app list. I'll open it for you.",
   'rm.programMac': "Mac apps are uninstalled by dragging the app from Applications to the Trash. I'll tell you how; nothing is removed from here.",
   'rm.programLinux': "Linux apps are uninstalled with the system's software or package manager. I'll tell you how; nothing is removed from here.",

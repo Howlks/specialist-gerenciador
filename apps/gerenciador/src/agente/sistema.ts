@@ -11,7 +11,8 @@ export interface Sistema {
   abrirUrl(url: string): boolean
   abrirPasta(caminho: string): boolean
   revelar(caminho: string): boolean
-  lixeira(caminho: string): Promise<boolean>
+  /** true: foi para a lixeira do sistema; texto: ficou guardada na pasta própria, nesse caminho; false: não saiu. */
+  lixeira(caminho: string): Promise<boolean | string>
   escolherPasta(inicial: string, titulo: string): Promise<string | null>
   /** Abre o endereço do gerenciador em janela de app (Chrome, Edge ou Brave); sem eles, no navegador padrão. */
   abrirJanela(url: string): Promise<boolean>
@@ -207,15 +208,15 @@ export function criarSistema(d: Deps): Sistema {
   /**
    * Só troca de nome, nunca copia: copiar dezenas de GB travaria o agente e poderia encher o disco do sistema. Em outro
    * disco (EXDEV), a pasta vai para `.sa-lixeira` ao lado dela, no mesmo disco (nome com ponto: fora da lista). Se a
-   * troca falha (pasta em uso), nada foi mexido.
+   * troca falha (pasta em uso), nada foi mexido. Devolve onde a pasta ficou: a lixeira do sistema não a mostra.
    */
-  function moverParaPropria(caminho: string) {
+  function moverParaPropria(caminho: string): string | false {
     const nome = `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(caminho)}`
     for (const pasta of [d.lixeiraPropria, join(dirname(caminho), '.sa-lixeira')]) {
       try {
         mkdirSync(pasta, { recursive: true })
         renameSync(caminho, join(pasta, nome))
-        return true
+        return join(pasta, nome)
       } catch (e) {
         if ((e as NodeJS.ErrnoException).code !== 'EXDEV') return false
       }
@@ -223,7 +224,7 @@ export function criarSistema(d: Deps): Sistema {
     return false
   }
 
-  async function lixeira(caminho: string) {
+  async function lixeira(caminho: string): Promise<boolean | string> {
     if (!caminho || !existe(caminho)) return false
     if (os === 'win') {
       if ((await run('powershell.exe', [...PS, psCodificado(scriptLixeiraWindows(caminho))])).status === 0 && !existe(caminho)) return true

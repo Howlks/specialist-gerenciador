@@ -136,7 +136,7 @@ export const screens = {
   'rm.plugin': 'Desinstala do Claude Code. Para usar de novo, é só instalar outra vez.',
   'rm.skill': 'A pasta da skill vai para a lixeira. Dá para recuperar de lá.',
   'rm.mcp': 'Tira o conector do Claude Code. A configuração é apagada.',
-  'rm.folder': 'A pasta vai para a lixeira, com os modelos que estiverem dentro. Dá para recuperar de lá.',
+  'rm.folder': 'A pasta vai para a lixeira, com os modelos que estiverem dentro. Dá para recuperar de lá. Se a lixeira do sistema não receber (pasta grande demais ou disco sem lixeira), ela fica guardada numa pasta do app, e a tarefa diz onde.',
   'rm.program': 'Programas do sistema se desinstalam pela lista de programas. Eu abro para você.',
   'rm.programMac': 'Programas do Mac se desinstalam arrastando o app da pasta Aplicativos para o Lixo. Eu digo como; daqui não sai nada.',
   'rm.programLinux': 'Programas do Linux se desinstalam pelo gerenciador de programas ou de pacotes do sistema. Eu digo como; daqui não sai nada.',

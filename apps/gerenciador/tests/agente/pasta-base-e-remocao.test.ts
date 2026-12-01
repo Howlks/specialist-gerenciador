@@ -1,5 +1,5 @@
 // Pasta base e remoção de itens (#132).
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test, vi } from 'vitest'
@@ -80,12 +80,14 @@ describe('pasta base', () => {
       mkdirSync(join(alvo, 'modelos'), { recursive: true })
       writeFileSync(join(alvo, 'modelos', 'm.bin'), 'pesado')
       const s = criarSistema({ os, env: {}, home: casa, lixeiraPropria: propria, achar: () => null })
-      expect(await s.lixeira(alvo)).toBe(true)
+      const onde = await s.lixeira(alvo)
       expect(existsSync(alvo)).toBe(false)
       // Nada foi copiado para o outro disco.
       expect(existsSync(propria) ? readdirSync(propria) : []).toEqual([])
       const [guardada] = readdirSync(join(base, '.sa-lixeira'))
       expect(guardada).toMatch(/-ollama$/)
+      // Devolve onde ficou: a lixeira do sistema não mostra a pasta.
+      expect(onde).toBe(join(base, '.sa-lixeira', guardada!))
       expect(readFileSync(join(base, '.sa-lixeira', guardada!, 'modelos', 'm.bin'), 'utf8')).toBe('pesado')
     }
   })
@@ -119,9 +121,34 @@ describe('pasta base', () => {
     mkdirSync(alvo)
     writeFileSync(join(alvo, 'modelo.bin'), 'pesado')
     const s = criarSistema({ os: 'win', env: {}, home: tmp(), lixeiraPropria: propria, run: async () => ({ status: 3, stdout: '' }) })
-    expect(await s.lixeira(alvo)).toBe(true)
+    const onde = await s.lixeira(alvo)
     expect(existsSync(alvo)).toBe(false)
+    expect(onde).toBe(join(propria, readdirSync(propria)[0]!))
     expect(readFileSync(join(propria, readdirSync(propria)[0]!, 'modelo.bin'), 'utf8')).toBe('pesado')
+    // A Lixeira do Windows guardou (saída 0 e a pasta saiu): nada a avisar.
+    const outro = join(tmp(), 'pequena')
+    mkdirSync(outro)
+    const rmdir = async () => (rmSync(outro, { recursive: true }), { status: 0, stdout: '' })
+    expect(await criarSistema({ os: 'win', env: {}, home: tmp(), lixeiraPropria: propria, run: rmdir }).lixeira(outro)).toBe(true)
+  })
+
+  test('remover pasta que ficou na pasta própria: a tarefa avisa onde ela está; na lixeira do sistema, não', async () => {
+    const pasta = { key: 'folder:comfyui', source: 'folder', id: 'comfyui', itemId: 'comfyui', kind: 'app', name: 'ComfyUI', enabled: null, path: '/base/ComfyUI', can: { toggle: false, update: false, remove: true, open: true } } as Entry
+    const ctx = createEnv({ home: tmp(), os: 'win', env: {} })
+    for (const lang of ['pt', 'en'] as const) {
+      for (const [resposta, aviso] of [['D:\\SpecialistAgent\\.sa-lixeira\\2026-ComfyUI', true], [true, false], [false, false]] as const) {
+        const ops = createOps({ ctx, claude: {} as never, exec: {} as never, trash: async () => resposta, registry: { unmark() {} } as never })
+        const passo = ops.removeSteps(pasta, { lang })[1]!
+        const linhas: string[] = []
+        expect(await passo.run!((l) => void linhas.push(l), {} as never)).toEqual({ ok: resposta !== false })
+        if (aviso) {
+          expect(linhas).toHaveLength(1)
+          expect(linhas[0]).toMatch(/^! /)
+          expect(linhas[0]).toContain('D:\\SpecialistAgent\\.sa-lixeira\\2026-ComfyUI')
+          expect(linhas[0]).toMatch(lang === 'pt' ? /apague de lá/ : /delete it from there/)
+        } else expect(linhas).toEqual([])
+      }
+    }
   })
 
   test('pasta da base fora do catálogo não pode ser removida nem atualizada', async () => {
