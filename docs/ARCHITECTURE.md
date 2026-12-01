@@ -206,7 +206,7 @@ flowchart TB
     rotinas --> dados
 ```
 
-- `apps/gerenciador` is private: it does not go to npm on its own. `packages/cli` packages it (`packages/cli/scripts/empacotar.mjs`) together with the terminal, the MCP connector and the already built window into a single `.tgz`.
+- `apps/gerenciador` is private: it does not go to npm on its own. `packages/cli` packages it (`packages/cli/scripts/package.mjs`) together with the terminal, the MCP connector and the already built window into a single `.tgz`.
 - `packages/core` has no interface. The `node/` part (hardware, installed programs, file reading, context controller) only runs in Node; the rest also runs in the browser.
 - The three controller adapters (`claude.ts`, `cursor.ts`, `codex.ts` in `packages/core/src/node/controlador/`) implement the same `Adaptador` interface.
 
@@ -356,7 +356,7 @@ sequenceDiagram
         TI-->>AV: agent installed, running and removed successfully
     end
     AV->>AV: lancar job: versao --aplicar writes the version to 3 package.json files
-    AV->>AV: npm pack -w specialist-agent (prepack runs empacotar.mjs)<br/>and generates SHA256SUMS.txt
+    AV->>AV: npm pack -w specialist-agent (prepack runs package.mjs)<br/>and generates SHA256SUMS.txt
     AV->>AV: ligar-agente.mjs writes app.versao and app.agente (url and sha256) to data/config.json
     AV->>AV: chore(release) commit, vX.Y.Z tag and push to the branch
     AV->>RE: creates the Release with the .tgz and SHA256SUMS.txt

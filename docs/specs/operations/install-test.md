@@ -39,7 +39,7 @@ R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 - `apps/web/public/instalar.sh`, `apps/web/public/instalar.ps1` — installers
 - `.github/workflows/validar.yml:6` — triggers; `:27` — call
 - `.github/workflows/lancar-versao.yml:72` — call before release
-- `packages/cli/src/agente/instalacao.ts:241` — `configurar`; `:534` — `remover`
+- `packages/cli/src/agent/installation.ts:241` — `configure`; `:534` — `remove`
 
 ## Tests
 
@@ -53,7 +53,7 @@ R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 - In "Lançar versão", the tested package is the one from the commit that triggered it, not from the release commit, which is created later by `git pull --rebase` and `versao.mjs --aplicar` (`.github/workflows/lancar-versao.yml:113-117`).
 - Only the length of the secret code is checked (`scripts/conferir-agente.mjs:74`): neither format nor entropy.
 - Only the first 3 external IPv4 addresses are tested, and no IPv6 (`scripts/conferir-agente.mjs:145-146`).
-- On Windows, the desktop shortcut and the `specialist-agent://` links that `configurar` creates (`packages/cli/src/agente/instalacao.ts:269`, `:311`) are not checked on install or on removal (`scripts/conferir-agente.mjs:26`). Neither is the `bin` folder in the user PATH (`packages/cli/src/agente/sistemas.ts:73`, `:91`): the workflow calls the `.cmd` by its full path (`.github/workflows/testar-instalacao.yml:138`).
-- After `remover --tudo`, only the removal of `~/.specialist-agent/agente` is checked (`scripts/conferir-agente.mjs:62`); the own Node and the data in `~/.specialist-agent`, which remove deletes (`packages/cli/src/agente/instalacao.ts:578`, `:583`), are not.
+- On Windows, the desktop shortcut and the `specialist-agent://` links that `configure` creates (`packages/cli/src/agent/installation.ts:269`, `:311`) are not checked on install or on removal (`scripts/conferir-agente.mjs:26`). Neither is the `bin` folder in the user PATH (`packages/cli/src/agent/systems.ts:73`, `:91`): the workflow calls the `.cmd` by its full path (`.github/workflows/testar-instalacao.yml:138`).
+- After `remover --tudo`, only the removal of `~/.specialist-agent/agente` is checked (`scripts/conferir-agente.mjs:62`); the own Node and the data in `~/.specialist-agent`, which remove deletes (`packages/cli/src/agent/installation.ts:578`, `:583`), are not.
 - The MCP connector, the context controller and installing a catalog item are not part of this test.
 - `npm ci` runs the install scripts of the dependencies (without `--ignore-scripts`).

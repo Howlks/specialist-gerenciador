@@ -41,20 +41,20 @@ R30. A failed item is not undone. If some `mkdir`, `exec` or `shell` step had al
 
 ## Files
 
-- `packages/cli/src/commands/instalar.ts:42` — `cmdInstalar`
-- `packages/cli/src/commands/instalar.ts:18` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
-- `packages/cli/src/commands/instalar.ts:29` — `reportUnknown`, unknown target messages
+- `packages/cli/src/commands/install.ts:42` — `cmdInstall`
+- `packages/cli/src/commands/install.ts:18` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
+- `packages/cli/src/commands/install.ts:29` — `reportUnknown`, unknown target messages
 - `packages/cli/src/install/execute.ts:122` — `executePlan`
-- `packages/cli/src/install/execute.ts:61` — `runStep`; `:45` — `criarPasta`
+- `packages/cli/src/install/execute.ts:61` — `runStep`; `:45` — `createFolder`
 - `packages/cli/src/install/execute.ts:15` and `:25` — `extendPath` and `refreshPath`
 - `packages/cli/src/install/print.ts` — printing of the plan and the warnings
 
 ## Tests
 
 - `packages/cli/test/cli.test.ts` — no target, wrong id with a suggestion, simulation, `SA-` code, advanced-use warning, `--sistema`
-- `packages/cli/test/avancado.test.ts` — `--sim` is not enough with advanced use
-- `packages/cli/test/execucao-do-plano.test.ts` — folder of the `mkdir` step and base folder that cannot be created (R29), steps left in place after the error, without the folder that already existed, the skipped `exec` and the `lenient` `shell` with an error (R30)
-- `packages/cli/test/pasta-do-clone.test.ts` — a folder that already exists and is not a clone of the address makes the item fail without changing it; a clone of the same address is used (R14)
+- `packages/cli/test/advanced.test.ts` — `--sim` is not enough with advanced use
+- `packages/cli/test/plan-execution.test.ts` — folder of the `mkdir` step and base folder that cannot be created (R29), steps left in place after the error, without the folder that already existed, the skipped `exec` and the `lenient` `shell` with an error (R30)
+- `packages/cli/test/clone-folder.test.ts` — a folder that already exists and is not a clone of the address makes the item fail without changing it; a clone of the same address is used (R14)
 - `executePlan` and `runStep` (R11 to R13, R15, R16, R20 to R24, R28): no test.
 
 ## Known failures

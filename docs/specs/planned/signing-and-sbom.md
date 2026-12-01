@@ -10,7 +10,7 @@ The project package leaves the Release signed by the release run itself and with
 
 **Release**
 R1. In the `lancar` job, after `npm pack` and `SHA256SUMS.txt`, the workflow creates the provenance attestation of the `.tgz` (`actions/attest-build-provenance`) and puts in the Release the file `specialist-agent-<versão>.tgz.sigstore.json`, next to the `.tgz` and `SHA256SUMS.txt`. Only the `lancar` job gets `id-token: write` and `attestations: write`; the action is pinned by commit (`operations/supply-chain.md` R10a). Changes `supply-chain.md` R10d and R13, and `operations/versioning-and-release.md` R11 and R16.
-R2. `packages/cli/scripts/empacotar.mjs` writes `dist/sbom.cdx.json`, CycloneDX in JSON: the package `specialist-agent@<versão>` and, per component, `name`, `version`, `purl` and `licenses` of each `node_modules` package that went into some bundle (the three from esbuild and the window's), plus each `OFL-*.txt` font with its license. A package that only runs at build time (`esbuild`, `vite`, `vitest`) is not included. `dist/licencas/TERCEIROS.txt` comes from the same list, and no longer from a fixed `react`, `react-dom` and `scheduler`. Changes `core/packaging.md` R6 and R7.
+R2. `packages/cli/scripts/package.mjs` writes `dist/sbom.cdx.json`, CycloneDX in JSON: the package `specialist-agent@<versão>` and, per component, `name`, `version`, `purl` and `licenses` of each `node_modules` package that went into some bundle (the three from esbuild and the window's), plus each `OFL-*.txt` font with its license. A package that only runs at build time (`esbuild`, `vite`, `vitest`) is not included. `dist/licencas/TERCEIROS.txt` comes from the same list, and no longer from a fixed `react`, `react-dom` and `scheduler`. Changes `core/packaging.md` R6 and R7.
 R3. The Release also carries `specialist-agent-<versão>.sbom.cdx.json`, an exact copy of `package/dist/sbom.cdx.json` from the `.tgz`, with its line in `SHA256SUMS.txt`. The `npm` job downloads the SBOM too, so `sha256sum -c` keeps checking every line, and publishes the same `.tgz` (changes `versioning-and-release.md` R12).
 
 **Check in the agent**
@@ -32,7 +32,7 @@ R13. R4 only goes into a release after a Release exists with the `.sigstore.json
 ## Files
 
 - `.github/workflows/lancar-versao.yml:77-136` — attestation step, `lancar` job permissions, Release files (R1, R3); `:157-163` — the `npm` job (R3)
-- `packages/cli/scripts/empacotar.mjs:71` — SBOM and `TERCEIROS.txt` from the same list (R2)
+- `packages/cli/scripts/package.mjs:71` — SBOM and `TERCEIROS.txt` from the same list (R2)
 - `apps/gerenciador/src/agente/atualizacao.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/gerenciador/package.json` — the `sigstore` library (R4)
 - `apps/gerenciador/src/agente/pacote.ts:19` — address rule, also for the `.sigstore.json` (R4)
 - `apps/gerenciador/src/shared/types.ts:308` — `motivo` in `AppUpdateState` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
@@ -51,7 +51,7 @@ R13. R4 only goes into a release after a Release exists with the `.sigstore.json
 - The package only has a sha256, generated in the same job as the file and the feed: `.github/workflows/lancar-versao.yml:120`, `apps/gerenciador/src/agente/atualizacao.ts:111`.
 - The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:32`, `:142`): the Release's `.tgz` has no attestation today.
 - `consultarPacote` only reads `dist-tags` and `time` from the registry (`scripts/seguranca.mjs:66-68`); `seg` does not carry the packages (`scripts/catalogo-publico.mjs:15`).
-- The `TERCEIROS.txt` list is fixed (`packages/cli/scripts/empacotar.mjs:71`) and the Node bundle has no SBOM.
+- The `TERCEIROS.txt` list is fixed (`packages/cli/scripts/package.mjs:71`) and the Node bundle has no SBOM.
 - The update error does not say the reason (`apps/gerenciador/src/agente/atualizacao.ts:126`).
 - suspected: the GitHub attestation only exists with a public repository; with it private, the step of R1 would fail (`.github/workflows/lancar-versao.yml`; see `supply-chain.md` R10c).
 - suspected: the feed address is still the old owner's (`scripts/ligar-agente.mjs:17`). The attestation signed in `Howlks/specialist-gerenciador` would not match the repository GitHub redirects to.

@@ -9,51 +9,51 @@ import type { Step } from '@specialist-agent/core/types'
 import { executePlan } from '../src/install/execute.ts'
 
 const URL = 'https://github.com/dono/projeto'
-let pasta: string
-let linhas: string[]
+let folder: string
+let lines: string[]
 
 beforeEach(() => {
-  pasta = mkdtempSync(join(tmpdir(), 'sa-clone-cli-'))
-  linhas = []
-  vi.spyOn(console, 'log').mockImplementation((l = '') => void linhas.push(String(l)))
+  folder = mkdtempSync(join(tmpdir(), 'sa-clone-cli-'))
+  lines = []
+  vi.spyOn(console, 'log').mockImplementation((l = '') => void lines.push(String(l)))
 })
 
 afterEach(() => {
   vi.restoreAllMocks()
-  rmSync(pasta, { recursive: true, force: true })
+  rmSync(folder, { recursive: true, force: true })
 })
 
-function plano(steps: Step[]): Plan {
+function plan(steps: Step[]): Plan {
   const item = { m: { id: 'a', name: 'A', need: [] }, status: 'install', steps, why: null }
-  return { os: 'linux', base: join(pasta, 'base'), home: pasta, torch: 'cpu', items: [item], prereqs: [], prereqSteps: [], notices: [], warnings: [], installsClaude: false, hasPrereq: () => null, labels: {} } as unknown as Plan
+  return { os: 'linux', base: join(folder, 'base'), home: folder, torch: 'cpu', items: [item], prereqs: [], prereqSteps: [], notices: [], warnings: [], installsClaude: false, hasPrereq: () => null, labels: {} } as unknown as Plan
 }
 
-function passos(dir: string) {
-  const marca = join(pasta, 'clonou.txt')
+function cloneSteps(dir: string) {
+  const marca = join(folder, 'clonou.txt')
   const clone: Step = { type: 'exec', file: process.execPath, args: ['-e', `require('fs').writeFileSync(${JSON.stringify(marca)}, '1')`], unlessExists: dir, cloneOf: URL }
   return { marca, steps: [clone] }
 }
 
-it('pasta que já existe e não é um clone do endereço faz o item falhar, sem mexer nela', () => {
-  const dir = join(pasta, 'base', 'projeto')
+it('a folder that already exists and is not a clone of the address makes the item fail, without touching it', () => {
+  const dir = join(folder, 'base', 'projeto')
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'meu.txt'), 'da pessoa')
-  const { marca, steps } = passos(dir)
-  const r = executePlan(plano(steps))
+  const { marca, steps } = cloneSteps(dir)
+  const r = executePlan(plan(steps))
   expect(r.failed.map((it) => it.m.id)).toEqual(['a'])
   expect(existsSync(marca)).toBe(false)
   expect(readFileSync(join(dir, 'meu.txt'), 'utf8')).toBe('da pessoa')
   // The line is wrapped at the terminal width.
-  expect(linhas.join(' ').replace(/\s+/g, ' ')).toContain('não é um clone de ' + URL)
+  expect(lines.join(' ').replace(/\s+/g, ' ')).toContain('não é um clone de ' + URL)
 })
 
-it('pasta que já é um clone do mesmo endereço é usada como está', () => {
-  const dir = join(pasta, 'base', 'projeto')
+it('a folder that is already a clone of the same address is used as it is', () => {
+  const dir = join(folder, 'base', 'projeto')
   mkdirSync(join(dir, '.git'), { recursive: true })
   writeFileSync(join(dir, '.git', 'config'), `[remote "origin"]\n\turl = ${URL}.git\n`)
-  const { marca, steps } = passos(dir)
-  const r = executePlan(plano(steps))
+  const { marca, steps } = cloneSteps(dir)
+  const r = executePlan(plan(steps))
   expect(r.ok.map((it) => it.m.id)).toEqual(['a'])
   expect(existsSync(marca)).toBe(false)
-  expect(linhas.join('\n')).toContain('sem atualizar')
+  expect(lines.join('\n')).toContain('sem atualizar')
 })

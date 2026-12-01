@@ -33,7 +33,7 @@ R13. Sample installed items that point to an item outside the real catalog are d
 - `apps/gerenciador/vite.demo.config.ts:12` — flag, port, outputs and embedded fonts
 - `apps/gerenciador/scripts/previa.mjs:13` — single HTML
 - `scripts/app.mjs:15` — running the manager from the source code
-- `packages/cli/src/agente/abrir.ts:49` — restart an older agent that is up
+- `packages/cli/src/agent/open.ts:49` — restart an older agent that is up
 
 ## Tests
 

@@ -51,7 +51,7 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 - **What it read:** `packages/core/test/guia.test.ts` — null `conteudo` gives `nao-leu` in `instrucoes` and `codigo`, without `seg` gives `leu: null`, `pacotes` only with `npx` or `uvx` in the plan, the review wins (R8).
 - **Catalog and texts:** `apps/web/test/dados.test.ts` — the build refuses `tipos` without `tiposInfo` in pt or en (R1). `apps/web/test/textos.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — keys in both languages and without "seguro", "safe" or "secure" (R13).
 - **Screens:** `apps/web/test/componentes.test.tsx` — the blocks in the drawer, `os` changing the text, "O que muda" going away with `have`, catalog without `tiposInfo` (R2, R9, R10). `apps/gerenciador/tests/interface/app.test.tsx` — installed item without "O que muda"; no click on the block calls the agent (R11, R12).
-- **Profile:** `packages/cli/test/controlador.test.ts` — `perfil video --explicar` in the fake home has the five parts and leaves the home unchanged (`snapshot`); `--restaurar` together exits with 1; without a catalog, everything "sem análise" (R14 to R17).
+- **Profile:** `packages/cli/test/controller.test.ts` — `perfil video --explicar` in the fake home has the five parts and leaves the home unchanged (`snapshot`); `--restaurar` together exits with 1; without a catalog, everything "sem análise" (R14 to R17).
 
 ## Known failures
 

@@ -6,7 +6,7 @@ import { dirname, join, relative } from 'node:path'
 import { c, say, tilde } from '../ui.ts'
 
 /** Site support page: donations by Pix and GitHub Sponsors. Pro has not opened yet. */
-export const APOIE_URL = 'https://specialistagent.com.br/apoie'
+export const SUPPORT_URL = 'https://specialistagent.com.br/apoie'
 
 declare const __SA_SPONSORS__: string | undefined
 /**
@@ -24,7 +24,7 @@ type Env = Record<string, string | undefined>
 
 export function proRepo(env: Env = process.env): string {
   const repo = String(env.SPECIALIST_PRO_REPO || DEFAULT_PRO_REPO).trim()
-  if (!repo) throw new Error(`O Specialist Agent Pro ainda não abriu. Para apoiar o projeto: ${APOIE_URL}`)
+  if (!repo) throw new Error(`O Specialist Agent Pro ainda não abriu. Para apoiar o projeto: ${SUPPORT_URL}`)
   if (!REPO_RE.test(repo)) throw new Error('SPECIALIST_PRO_REPO precisa estar no formato dono/repositorio, por exemplo Howlks/specialist-agent-pro.')
   return repo
 }

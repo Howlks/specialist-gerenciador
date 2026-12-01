@@ -50,4 +50,4 @@ R19. The terminal's `pc` command lists every id of R1 with ✓ or ✗.
 - The installers of `uv`, `claude` and Homebrew run straight from the internet, without a hash (`packages/core/src/prereqs.ts:61`, `:62`, `:73`, `:80`, `:101`, `:102`).
 - In the terminal, a failure in a prerequisite step does not stop the install (see `cli-install.md`).
 - The `pc` command shows `null` (cannot check) as ✗, the same as missing (`packages/cli/src/commands/pc.ts:26`).
-- The item sheet shown for another system assumes `brew` is present (`packages/cli/src/commands/catalogo.ts:131`). The spec for this behavior is missing.
+- The item sheet shown for another system assumes `brew` is present (`packages/cli/src/commands/catalog.ts:131`). The spec for this behavior is missing.

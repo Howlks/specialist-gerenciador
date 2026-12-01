@@ -47,7 +47,7 @@ R14. Groups ordered by larger `sobra`, then `copia`, `versoes`, `parecidos`, the
 - **Similar items and connectors:** the same file — two descriptions with 9 terms and Jaccard 0.6 give `parecidos`; with 7 terms or Jaccard 0.5, they do not; a connector with the same name and `@latest` against a pinned version gives `versoes`; different names and the same command give `parecidos`; an address with `?token=` and `--token=abc` come out clean (R9, R13).
 - **Where and per AI:** the same file — a project that does not exist, the home folder, a symbolic link, 201 projects (200 read and `foraDoLimite: 1`), `--pasta` instead of the list; `~/.cursor/skills/x` and `~/.claude/skills/x` give a group only in Cursor; an item stashed in the library and the router are not included (R3 to R5).
 - **Cost and usage:** the same file — `sobra` with 2 projects and a global one; a disabled item weighs 0; `usos30` with a fake `usage.json`, `null` in Cursor and without the file, and `maisUsado` only with a unique highest; `snapshot` of the home equal before and after, with `fetch` swapped for one that fails (R1, R10, R11).
-- **Terminal:** `packages/cli/test/sobreposicao.test.ts` (new), through `main.ts` with a fake `HOME` like `packages/cli/test/controlador.test.ts`: aliases, exit 0 with findings, `Nenhuma sobreposição`, group order, a missing `--pasta` and a positional argument exit with 1, `--todos` is refused (R1, R2, R14).
+- **Terminal:** `packages/cli/test/sobreposicao.test.ts` (new), through `main.ts` with a fake `HOME` like `packages/cli/test/controller.test.ts`: aliases, exit 0 with findings, `Nenhuma sobreposição`, group order, a missing `--pasta` and a positional argument exit with 1, `--todos` is refused (R1, R2, R14).
 
 ## Known failures
 

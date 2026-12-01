@@ -13,6 +13,6 @@ const node = (args, env = process.env) => spawnSync(process.execPath, args, { st
 
 const instalar = process.argv.includes("--instalar");
 let saida = node([join("scripts", "dados.mjs")]);
-if (!saida) saida = node([join("packages", "cli", "scripts", "empacotar.mjs")]);
+if (!saida) saida = node([join("packages", "cli", "scripts", "package.mjs")]);
 if (!saida) saida = node([join("packages", "cli", "dist", "specialist-agent.mjs"), "abrir"], instalar ? process.env : { ...process.env, SA_SEM_INSTALAR: "1" });
 process.exit(saida);

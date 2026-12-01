@@ -15,26 +15,26 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build as viteBuild } from 'vite'
 import { montarFeedApp } from '../../../scripts/feed-app.mjs'
-import { donoDoPro } from '../src/pro/dono.ts'
+import { proOwner } from '../src/pro/owner.ts'
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), '..')
-const RAIZ = join(PKG, '..', '..')
-const GER = join(RAIZ, 'apps', 'gerenciador')
+const ROOT = join(PKG, '..', '..')
+const MANAGER = join(ROOT, 'apps', 'gerenciador')
 const DIST = join(PKG, 'dist')
-const config = JSON.parse(readFileSync(join(RAIZ, 'data', 'config.json'), 'utf8'))
+const config = JSON.parse(readFileSync(join(ROOT, 'data', 'config.json'), 'utf8'))
 
 rmSync(DIST, { recursive: true, force: true })
 mkdirSync(DIST, { recursive: true })
 
 // The manager window.
-await viteBuild({ configFile: join(GER, 'vite.config.ts'), logLevel: 'warn', build: { outDir: join(DIST, 'interface'), emptyOutDir: true } })
+await viteBuild({ configFile: join(MANAGER, 'vite.config.ts'), logLevel: 'warn', build: { outDir: join(DIST, 'interface'), emptyOutDir: true } })
 
 // The terminal and the agent. Sign in with Google: the client ID comes from the config; the secret, only from the build environment variable.
 await build({
   entryPoints: {
     'specialist-agent': join(PKG, 'src', 'main.ts'),
-    'hw-worker': join(GER, 'src', 'agente', 'workers', 'hw-worker.ts'),
-    'usage-worker': join(GER, 'src', 'agente', 'workers', 'usage-worker.ts'),
+    'hw-worker': join(MANAGER, 'src', 'agente', 'workers', 'hw-worker.ts'),
+    'usage-worker': join(MANAGER, 'src', 'agente', 'workers', 'usage-worker.ts'),
   },
   outdir: DIST,
   outExtension: { '.js': '.mjs' },
@@ -49,29 +49,29 @@ await build({
     __SA_GOOGLE_SECRET__: JSON.stringify(String(process.env.SA_GOOGLE_DESKTOP_SECRET || '')),
     // Pro only opens with pro.ligado = true; its repository lives in the sponsored account (apoio.githubSponsors).
     // Filling in Sponsors only to receive donations does not turn Pro on.
-    __SA_SPONSORS__: JSON.stringify(donoDoPro(config)),
+    __SA_SPONSORS__: JSON.stringify(proOwner(config)),
     // Affiliates, support and courses for the first use without internet (the agent downloads the new feed later).
     __SA_FEED__: JSON.stringify(montarFeedApp({ config })),
   },
 })
 
 mkdirSync(join(DIST, 'icones'), { recursive: true })
-for (const n of ['icone.png', 'icone.ico']) copyFileSync(join(GER, 'build', n), join(DIST, 'icones', n))
-copyFileSync(join(RAIZ, 'catalog', 'catalog.json'), join(DIST, 'catalog.json'))
-copyFileSync(join(RAIZ, 'LICENSE'), join(PKG, 'LICENSE'))
+for (const n of ['icone.png', 'icone.ico']) copyFileSync(join(MANAGER, 'build', n), join(DIST, 'icones', n))
+copyFileSync(join(ROOT, 'catalog', 'catalog.json'), join(DIST, 'catalog.json'))
+copyFileSync(join(ROOT, 'LICENSE'), join(PKG, 'LICENSE'))
 // The window carries the brand fonts (SIL OFL 1.1), which require the license text alongside; the catalog is CC BY 4.0.
-const LICENCAS = join(DIST, 'licencas')
-const FONTES = join(RAIZ, 'packages', 'brand', 'fonts')
-mkdirSync(LICENCAS, { recursive: true })
-const ofl = readdirSync(FONTES).filter((n) => /^OFL-.+\.txt$/.test(n))
+const LICENSES = join(DIST, 'licencas')
+const SOURCES = join(ROOT, 'packages', 'brand', 'fonts')
+mkdirSync(LICENSES, { recursive: true })
+const ofl = readdirSync(SOURCES).filter((n) => /^OFL-.+\.txt$/.test(n))
 if (!ofl.length) throw new Error('faltam os arquivos OFL-*.txt das fontes em packages/brand/fonts')
-for (const n of ofl) copyFileSync(join(FONTES, n), join(LICENCAS, n))
-for (const n of ['LICENSE-CONTENT.md', 'BRAND.md']) copyFileSync(join(RAIZ, n), join(LICENCAS, n))
+for (const n of ofl) copyFileSync(join(SOURCES, n), join(LICENSES, n))
+for (const n of ['LICENSE-CONTENT.md', 'BRAND.md']) copyFileSync(join(ROOT, n), join(LICENSES, n))
 // The window carries the bundled React without the license comments: its MIT texts go in TERCEIROS.txt.
-const TERCEIROS = ['react', 'react-dom', 'scheduler'].map((nome) => {
-  const pasta = join(RAIZ, 'node_modules', nome)
-  const versao = JSON.parse(readFileSync(join(pasta, 'package.json'), 'utf8')).version
-  return `${nome} ${versao}\n\n${readFileSync(join(pasta, 'LICENSE'), 'utf8').trim()}\n`
+const THIRD_PARTY = ['react', 'react-dom', 'scheduler'].map((name) => {
+  const folder = join(ROOT, 'node_modules', name)
+  const version = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')).version
+  return `${name} ${version}\n\n${readFileSync(join(folder, 'LICENSE'), 'utf8').trim()}\n`
 })
-writeFileSync(join(LICENCAS, 'TERCEIROS.txt'), 'Bibliotecas de terceiros empacotadas na janela do gerenciador (dist/interface).\n\n' + TERCEIROS.join('\n---\n\n'))
+writeFileSync(join(LICENSES, 'TERCEIROS.txt'), 'Bibliotecas de terceiros empacotadas na janela do gerenciador (dist/interface).\n\n' + THIRD_PARTY.join('\n---\n\n'))
 console.log('Pacote pronto em packages/cli/dist.')

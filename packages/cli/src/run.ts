@@ -2,15 +2,15 @@
 import { CatalogError, indexCatalog } from '@specialist-agent/core/catalog'
 import type { Catalog } from '@specialist-agent/core/types'
 import { COMMANDS, UsageError, checkFlags, parseArgs, type Command, type Flags } from './args.ts'
-import { cmdAbrir } from './commands/abrir.ts'
-import { cmdAgente } from './commands/agente.ts'
+import { cmdOpen } from './commands/open.ts'
+import { cmdAgent } from './commands/agent.ts'
 import { cmdBiblioteca } from './commands/biblioteca.ts'
-import { cmdCatalogo } from './commands/catalogo.ts'
+import { cmdCatalog } from './commands/catalog.ts'
 import { cmdCombos } from './commands/combos.ts'
 import { cmdContexto } from './commands/contexto.ts'
-import { cmdInstalar } from './commands/instalar.ts'
+import { cmdInstall } from './commands/install.ts'
 import { cmdLink } from './commands/link.ts'
-import { cmdVoltar } from './commands/voltar.ts'
+import { cmdRollback } from './commands/rollback.ts'
 import { cmdPC } from './commands/pc.ts'
 import { cmdPerfil } from './commands/perfil.ts'
 import { runPro } from './commands/pro.ts'
@@ -28,17 +28,17 @@ function catalogOrNull(): Catalog | null {
 }
 
 /** No command: in a real terminal, offers to open the manager; otherwise, shows the help. */
-async function semComando(flags: Flags, version: string): Promise<number> {
+async function noCommand(flags: Flags, version: string): Promise<number> {
   if (flags.versao && !flags.ajuda) {
     say(`${BRAND} ${version}`)
     return 0
   }
   printHelp(null, { version })
-  if (!flags.ajuda && isInteractive() && isYes(await ask(`  Abrir o gerenciador agora? [s/N] `))) return cmdAbrir([], {})
+  if (!flags.ajuda && isInteractive() && isYes(await ask(`  Abrir o gerenciador agora? [s/N] `))) return cmdOpen([], {})
   return 0
 }
 
-function comandoDesconhecido(first: string): number {
+function unknownCommand(first: string): number {
   fail(`  Comando desconhecido: ${first}`)
   const catalog = catalogOrNull()
   if (catalog) {
@@ -51,25 +51,25 @@ function comandoDesconhecido(first: string): number {
   return 1
 }
 
-async function executar(command: Command, rest: string[], flags: Flags, version: string): Promise<number> {
+async function execute(command: Command, rest: string[], flags: Flags, version: string): Promise<number> {
   switch (command) {
     case 'versao':
       say(`${BRAND} ${version}`)
       return 0
     case 'app':
-      return cmdAbrir(rest, flags)
+      return cmdOpen(rest, flags)
     case 'agente':
-      return cmdAgente(rest, flags)
+      return cmdAgent(rest, flags)
     case 'catalogo':
-      return cmdCatalogo(rest, flags)
+      return cmdCatalog(rest, flags)
     case 'combos':
       return cmdCombos(rest, flags)
     case 'instalar':
-      return cmdInstalar(rest, flags)
+      return cmdInstall(rest, flags)
     case 'link':
       return cmdLink(rest, flags)
     case 'voltar':
-      return cmdVoltar(rest, flags)
+      return cmdRollback(rest, flags)
     case 'pc':
       if (rest.length) throw new UsageError(`O comando pc não recebe "${rest[0]}". Use as opções --gpu, --vram e --ram.`)
       return cmdPC(flags)
@@ -101,9 +101,9 @@ export async function run(argv: readonly string[]): Promise<number> {
   const { positional, flags } = parsed
   const [first, ...rest] = positional
   const version = readVersion()
-  if (!first) return semComando(flags, version)
+  if (!first) return noCommand(flags, version)
   const command = COMMANDS[first.toLowerCase()]
-  if (!command) return comandoDesconhecido(first)
+  if (!command) return unknownCommand(first)
   if (command === 'ajuda' || flags.ajuda) {
     const topic = command === 'ajuda' ? COMMANDS[String(rest[0] || '').toLowerCase()] : command
     printHelp(topic, { version, catalog: catalogOrNull() })
@@ -116,7 +116,7 @@ export async function run(argv: readonly string[]): Promise<number> {
   }
   try {
     checkFlags(command, flags)
-    return await executar(command, rest, flags, version)
+    return await execute(command, rest, flags, version)
   } catch (err) {
     if (err instanceof UsageError) {
       fail('  ' + err.message)

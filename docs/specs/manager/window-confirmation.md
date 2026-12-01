@@ -38,7 +38,7 @@ R17. When the call comes back empty because of the 403 `confirmar`, the window d
 - `apps/gerenciador/src/interface/src/state/actions.ts:164` — what the window does when the call comes back empty
 - `apps/gerenciador/src/interface/src/App.tsx:77` — banner for a window without a key
 - `apps/gerenciador/src/interface/src/features/shell/SemChave.tsx:6` — the banner
-- `packages/cli/src/agente/abrir.ts:73` — request from the terminal and the MCP connector
+- `packages/cli/src/agent/open.ts:73` — request from the terminal and the MCP connector
 
 ## Tests
 

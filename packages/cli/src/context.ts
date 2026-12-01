@@ -11,8 +11,8 @@ import { c, fmtDate, say, tilde, wrap } from './ui.ts'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 // In the npm package, the catalog sits next to the file (dist/); in the repository, it uses the one at the root.
-const NO_PACOTE = join(HERE, 'catalog.json')
-const CATALOG_PATH = existsSync(NO_PACOTE) ? NO_PACOTE : join(HERE, '..', '..', '..', 'catalog', 'catalog.json')
+const IN_PACKAGE = join(HERE, 'catalog.json')
+const CATALOG_PATH = existsSync(IN_PACKAGE) ? IN_PACKAGE : join(HERE, '..', '..', '..', 'catalog', 'catalog.json')
 const USER_DIR = join(homedir(), '.specialist-agent')
 const CACHE_PATH = join(USER_DIR, 'catalog.json')
 
@@ -23,7 +23,7 @@ export const defaultBase = (home: string = homedir()) => join(home, BASE_DIR_NAM
 export const DIST = HERE
 
 /** Package version (x.y.z), the same as the agent's. */
-export function versaoPacote(): string {
+export function packageVersion(): string {
   try {
     const v = (JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8')) as { version?: string }).version
     if (v && /^\d+\.\d+\.\d+/.test(v)) return v

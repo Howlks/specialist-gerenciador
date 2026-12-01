@@ -46,7 +46,7 @@ R17. `ativar_perfil` also returns `filtradas` (`conector`, `ligadas`, `total`) a
 - **Profile:** `packages/core/test/controller-pure.test.ts` — `mesclarPerfis` and `combina` with valid, invalid and empty `ferramentas`; `excluir` wins (R1, R2).
 - **Apply:** `packages/core/test/controller-library.test.ts` — fake home with measured `playwright` (3 tools) and `blender` in Codex: Claude Code gets the `deny`, Codex gets the `enabled_tools`, Cursor, pinned and unmeasured give `semFiltro`; unknown name; connector that comes from the library; profile over profile; `--restaurar` and `--simular` leave the home unchanged (`snapshot`); the user's `deny` stays; `enabled_tools` over several lines is not touched (R3 to R12).
 - **Cost:** `packages/core/test/controller-adapters.test.ts` — `deny` and `enabled_tools` written by hand change `tokens`, `custo` and `custoPorFerramenta` and keep `tokensCheio`; with `ENABLE_TOOL_SEARCH=false` the count is full; an unmeasured connector does not change (R13, R14).
-- **Terminal and MCP:** `packages/cli/test/controlador.test.ts` — `contexto --ferramentas playwright` (table, not measured, ambiguous name exits with 1); `perfil --simular` with tokens per tool; `ativar_perfil` returns `filtradas` and `semFiltro` (R15 to R17).
+- **Terminal and MCP:** `packages/cli/test/controller.test.ts` — `contexto --ferramentas playwright` (table, not measured, ambiguous name exits with 1); `perfil --simular` with tokens per tool; `ativar_perfil` returns `filtradas` and `semFiltro` (R15 to R17).
 
 ## Known failures
 

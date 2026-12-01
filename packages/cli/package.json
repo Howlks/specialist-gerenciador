@@ -12,8 +12,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "node scripts/empacotar.mjs",
-    "prepack": "node scripts/empacotar.mjs",
+    "build": "node scripts/package.mjs",
+    "prepack": "node scripts/package.mjs",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json"
   },

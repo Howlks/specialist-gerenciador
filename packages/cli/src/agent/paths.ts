@@ -12,7 +12,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { OS } from '@specialist-agent/core/types'
 
-export interface Caminhos {
+export interface AgentPaths {
   home: string
   raiz: string
   agente: string
@@ -26,7 +26,7 @@ export interface Caminhos {
   comando: string
 }
 
-export function caminhos(os: OS, home: string = process.env.SA_HOME || homedir()): Caminhos {
+export function agentPaths(os: OS, home: string = process.env.SA_HOME || homedir()): AgentPaths {
   const raiz = join(home, '.specialist-agent')
   const agente = join(raiz, 'agente')
   const bin = os === 'win' ? join(raiz, 'bin') : join(home, '.local', 'bin')
@@ -49,7 +49,7 @@ export function caminhos(os: OS, home: string = process.env.SA_HOME || homedir()
  * The loader: opens the version marked in atual.json. If it does not even load, goes back to the previous one. If atual.json
  * cannot be read, uses the last version that started (or, without that hint, the newest installed one) and rewrites the file.
  */
-export const CARREGADOR = `// Carregador do Specialist Agent: abre a versão marcada em atual.json.
+export const LOADER = `// Carregador do Specialist Agent: abre a versão marcada em atual.json.
 // A atualização troca só o atual.json; os atalhos continuam apontando para este arquivo.
 import { closeSync, existsSync, fsyncSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

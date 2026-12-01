@@ -50,8 +50,8 @@ R17. The warnings of `install_plan` join the advanced-use packs asked for by nam
 ## Tests
 
 - `packages/cli/test/cli.test.ts` — "conector MCP": initialize, notification, unknown method, search, plan, request and warnings
-- `packages/cli/test/controlador.test.ts` — `:40` the client name becomes the AI or `null`; `:55` compact mode; `:85` unknown client, AI change through `initialize`, find, load and `ativar_perfil` without changing the fake home (R9, R12)
-- `packages/cli/test/flags-e-erros.test.ts` — `ids` with `pacote:`, empty and null, `unknown` with `kind` and `fromCode` (R6)
+- `packages/cli/test/controller.test.ts` — `:40` the client name becomes the AI or `null`; `:55` compact mode; `:85` unknown client, AI change through `initialize`, find, load and `ativar_perfil` without changing the fake home (R9, R12)
+- `packages/cli/test/flags-and-errors.test.ts` — `ids` with `pacote:`, empty and null, `unknown` with `kind` and `fromCode` (R6)
 - `mcpLang`, `-32602`, `-32700` and `-32600` have no test: the tests pass a fixed `lang: 'en'`.
 
 ## Known failures

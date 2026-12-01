@@ -28,15 +28,15 @@ function choices(value: string | undefined, dict: Record<string, string | Enviro
 
 function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number {
   const cat = res.catalog
-  const tipos = choices(flagText(flags, 'tipo'), cat.tipos, 'tipo')
+  const types = choices(flagText(flags, 'tipo'), cat.tipos, 'tipo')
   const cats = choices(flagText(flags, 'categoria'), cat.categorias, 'categoria')
-  const ondes = choices(flagText(flags, 'onde'), cat.ambientes, 'onde')
+  const locations = choices(flagText(flags, 'onde'), cat.ambientes, 'onde')
   const match = cat.itens.filter(
     (m) =>
       matchesSearch(m, terms, cat) &&
-      (!tipos || tipos.includes(m.kind)) &&
+      (!types || types.includes(m.kind)) &&
       (!cats || m.cats.some((k) => cats.includes(k))) &&
-      (!ondes || m.env.some((e) => ondes.includes(e))),
+      (!locations || m.env.some((e) => locations.includes(e))),
   )
   const hidden = flags.todos ? [] : match.filter((m) => isNew(m, cat) && m.kind !== 'mod')
   const list = match.filter((m) => !hidden.includes(m)).sort(byStars)
@@ -44,9 +44,9 @@ function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number 
   say('  ' + c.bold(`Catálogo do ${BRAND}`) + c.dim(` · ${list.length} de ${cat.itens.length} projetos · ${catalogNote(res)}`))
   const filters = [
     terms.length && `busca "${terms.join(' ')}"`,
-    tipos && `tipo ${tipos.map((t) => cat.tipos[t]).join(' ou ')}`,
+    types && `tipo ${types.map((t) => cat.tipos[t]).join(' ou ')}`,
     cats && `categoria ${cats.map((k) => cat.categorias[k]).join(' ou ')}`,
-    ondes && `onde ${ondes.map((e) => cat.ambientes[e]?.curto).join(' ou ')}`,
+    locations && `onde ${locations.map((e) => cat.ambientes[e]?.curto).join(' ou ')}`,
   ].filter(Boolean)
   if (filters.length) say('  ' + c.dim('Filtro: ' + filters.join(' · ')))
   say()
@@ -95,8 +95,8 @@ function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: O
   if (isAdvanced(m)) {
     say()
     say(c.yellow(wrap('Uso avançado: ' + advancedText(m, 'risco'), 2)))
-    const rede = advancedText(m, 'rede')
-    if (rede) say(c.yellow(wrap('Rede: ' + rede, 2)))
+    const network = advancedText(m, 'rede')
+    if (network) say(c.yellow(wrap('Rede: ' + network, 2)))
   }
   for (const p of advancedPacksOf(m.id, cat.pacotes)) say(c.yellow(wrap(`Uso avançado (pack ${p.name}): ${advancedText(p, 'risco')}`, 2)))
   say()
@@ -140,14 +140,14 @@ function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: O
   return 0
 }
 
-export async function cmdCatalogo(terms: string[], flags: Flags): Promise<number> {
+export async function cmdCatalog(terms: string[], flags: Flags): Promise<number> {
   const res = await getCatalog(flags)
   const cat = res.catalog
   const index = indexCatalog(cat)
   if (terms.length === 1 && !flags.tipo && !flags.categoria && !flags.onde) {
     const id = terms[0]!.toLowerCase()
-    const sistema = flagText(flags, 'sistema')
-    if (index.byId[id]) return showItem(index.byId[id], cat, index, sistema ? parseOS(sistema) : null)
+    const system = flagText(flags, 'sistema')
+    if (index.byId[id]) return showItem(index.byId[id], cat, index, system ? parseOS(system) : null)
     const combo = id.replace(/^combo:/, '')
     if (index.packById[combo]) return showCombo(index.packById[combo], cat, index)
   }

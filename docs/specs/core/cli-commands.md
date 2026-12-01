@@ -59,8 +59,8 @@ R19. `--projeto` only works on `biblioteca roteador`. On `guardar`, `devolver`, 
 
 - `packages/cli/test/cli.test.ts:119` — `parseArgs`: aliases, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:125` — real commands: no command, `ajuda instalar`, `--version`, `versão`, catalog, `pc`, `pro xpto`, unknown command
-- `packages/cli/test/controlador.test.ts:33-37` — `checkFlags` and `--ia`
-- `packages/cli/test/flags-e-erros.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--projeto` outside the router (R19)
+- `packages/cli/test/controller.test.ts:33-37` — `checkFlags` and `--ia`
+- `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--projeto` outside the router (R19)
 - No test: exit 1 for a flag of another command, `--`.
 
 ## Known failures

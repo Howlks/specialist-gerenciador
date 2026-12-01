@@ -23,8 +23,8 @@ function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
 }
 
 /** When simulating another system, the installers that system usually has (Linux without Homebrew, with apt-get and sudo). */
-const NA_PREVIA: Record<OS, readonly string[]> = { win: ['winget'], mac: ['brew'], linux: ['apt-get', 'sudo'] }
-export const temNaPrevia = (os: OS) => (cmd: string) => NA_PREVIA[os].includes(cmd)
+const IN_PREVIEW: Record<OS, readonly string[]> = { win: ['winget'], mac: ['brew'], linux: ['apt-get', 'sudo'] }
+export const hasInPreview = (os: OS) => (cmd: string) => IN_PREVIEW[os].includes(cmd)
 
 export function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
   for (const u of unknown) {
@@ -39,7 +39,7 @@ export function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknow
   say(`  Nada foi instalado. Veja os ids com: ${CLI} catalogo`)
 }
 
-export async function cmdInstalar(targets: string[], flags: Flags): Promise<number> {
+export async function cmdInstall(targets: string[], flags: Flags): Promise<number> {
   if (!targets.length) {
     fail('  Diga o que instalar.')
     say(`  Exemplos: ${CLI} instalar ollama   ·   ${CLI} instalar combo:canal`)
@@ -54,10 +54,10 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
     return 1
   }
   const here = currentOS(process.platform)
-  const sistema = flagText(flags, 'sistema')
-  const os = sistema ? parseOS(sistema) : here
+  const system = flagText(flags, 'sistema')
+  const os = system ? parseOS(system) : here
   // --sistema is only for viewing the plan: even when equal to this system, without --simular it is refused (on every system).
-  if (sistema && !flags.simular) throw new UsageError('--sistema só funciona junto com --simular (para ver o plano de outro sistema).')
+  if (system && !flags.simular) throw new UsageError('--sistema só funciona junto com --simular (para ver o plano de outro sistema).')
   const preview = os !== here
   const list = resolveDeps(ids, index.byId).ids.map((id) => index.byId[id]!)
   const needsPC = !preview && list.some((m) => ((m.env.includes('app') || m.req.from) && (m.req.r || m.req.v || m.req.from)) || hasTorch(m))
@@ -70,7 +70,7 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
     cat,
     index,
     preview
-      ? { os, pc, base, home, join, has: temNaPrevia(os), hasPrereq: () => false }
+      ? { os, pc, base, home, join, has: hasInPreview(os), hasPrereq: () => false }
       : {
           os,
           pc,
@@ -90,9 +90,9 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
     index.byId,
   )
   // Advanced-use packs: the ones requested by name and the ones that apply to the plan items (SA- code, single item).
-  const pedidos = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
-  for (const p of advancedPacksFor(active.map((it) => it.m.id), cat.pacotes)) pedidos.add(p.id)
-  const advPacks = cat.pacotes.filter((p) => pedidos.has(p.id))
+  const requests = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
+  for (const p of advancedPacksFor(active.map((it) => it.m.id), cat.pacotes)) requests.add(p.id)
+  const advPacks = cat.pacotes.filter((p) => requests.has(p.id))
   const advanced = advItems.length + advPacks.length > 0
   if (active.length) printAdvanced(advItems, advPacks)
   if (!active.length) {
