@@ -39,7 +39,7 @@ R22. Se nada sobra depois da busca e dos filtros, a tabela mostra a linha `f.non
 - `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:13` — sugestões
 - `apps/gerenciador/src/interface/src/features/installed/ChosenOnSite.tsx:8` — escolhidos no site
 - `apps/gerenciador/src/interface/src/state/derived.ts:10` — situação, contagens, nome, versão e uso
-- `apps/gerenciador/src/interface/src/state/actions.ts:112` — verificar; `:121` — atualizar; `:126` — atualizar tudo; `:133` — ligar/desligar
+- `apps/gerenciador/src/interface/src/state/actions.ts:114` — verificar; `:123` — atualizar; `:128` — atualizar tudo; `:135` — ligar/desligar
 - `apps/gerenciador/src/interface/src/state/events.ts:13` — evento de tarefa que tira o item de ocupado
 - `apps/gerenciador/src/agente/rpc.ts:143` — `update`; `:157` — `toggle` no agente
 
@@ -51,8 +51,8 @@ R22. Se nada sobra depois da busca e dos filtros, a tabela mostra a linha `f.non
 
 ## Falhas conhecidas
 
-- As ações não tratam erro: uma chamada que falha vira rejeição solta. `apps/gerenciador/src/interface/src/state/actions.ts:121`
-- "Atualizar tudo (n)" conta itens sem `can.update`, que o clique não envia. `apps/gerenciador/src/interface/src/state/derived.ts:29`, `apps/gerenciador/src/interface/src/state/actions.ts:129`
+- As ações não tratam erro: uma chamada que falha vira rejeição solta. `apps/gerenciador/src/interface/src/state/actions.ts:123`
+- "Atualizar tudo (n)" conta itens sem `can.update`, que o clique não envia. `apps/gerenciador/src/interface/src/state/derived.ts:29`, `apps/gerenciador/src/interface/src/state/actions.ts:131`
 - A lista de populares é fixa no código. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`
 - Os populares não passam pelo filtro de "roda no PC" nem pelo de arquivados. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:31`
 - As sugestões só olham categoria e estrelas. Não usam uso real, perfil de tarefa nem custo de contexto. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:23`

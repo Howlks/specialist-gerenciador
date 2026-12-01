@@ -31,10 +31,10 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 
 - `apps/gerenciador/src/agente/store.ts:6` — padrões; `:9` — o valor válido de cada ajuste; `:29` — leitura e gravação
 - `apps/gerenciador/src/agente/rpc.ts:68` — o que a janela pode ajustar; `:212` chamada `settings`, `:246` `pickFolder`
-- `apps/gerenciador/src/agente/sistema.ts:244` — diálogo de pasta; `:27` — programa do sistema sem travar o agente, com o limite de 10 minutos
+- `apps/gerenciador/src/agente/sistema.ts:245` — diálogo de pasta; `:28` — programa do sistema sem travar o agente, com o limite de 10 minutos
 - `apps/gerenciador/src/agente/lang.ts:8` — regra do idioma e textos do agente
 - `apps/gerenciador/src/agente/inicio.ts:81` — `base` no início; `:87` idioma do sistema e por chamada; `:153` troca de versão sem janela
-- `apps/gerenciador/src/agente/controller.ts:195` — verificação automática
+- `apps/gerenciador/src/agente/controller.ts:196` — verificação automática
 - `apps/gerenciador/src/agente/atualizacao.ts:141` — troca de versão sem perguntar
 - `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:48` — a tela
 - `apps/gerenciador/src/interface/src/lib/avisos.ts:6` — permissão e notificação; pedido no clique em `apps/gerenciador/src/interface/src/state/actions.ts:16`, notificação em `apps/gerenciador/src/interface/src/state/events.ts:25`
@@ -53,4 +53,4 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 ## Falhas conhecidas
 
 - A pasta base muda sem conferir se existe, se é gravável ou se é um caminho absoluto. `apps/gerenciador/src/agente/store.ts:12`, `apps/gerenciador/src/agente/rpc.ts:219`
-- Ligar/desligar, remover e voltar versão começam tarefa sem pedir a permissão de aviso: sem a permissão já dada, essas tarefas não notificam. `apps/gerenciador/src/interface/src/state/actions.ts:133`, `:153`; `apps/gerenciador/src/interface/src/state/request-actions.ts:46`
+- Ligar/desligar, remover e voltar versão começam tarefa sem pedir a permissão de aviso: sem a permissão já dada, essas tarefas não notificam. `apps/gerenciador/src/interface/src/state/actions.ts:135`, `:155`; `apps/gerenciador/src/interface/src/state/request-actions.ts:46`

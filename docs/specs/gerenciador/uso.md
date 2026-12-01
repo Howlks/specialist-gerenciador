@@ -31,7 +31,7 @@ R16. Com 3 ou mais itens sem uso em 30 dias, Instalados mostra uma dica que leva
 - `apps/gerenciador/src/agente/usage.ts:125` — leitura incremental
 - `apps/gerenciador/src/agente/usage.ts:160` — totais por janela
 - `apps/gerenciador/src/agente/workers/usage-worker.ts:5` — thread e janelas
-- `apps/gerenciador/src/agente/controller.ts:144` — `refreshUsage`
+- `apps/gerenciador/src/agente/controller.ts:145` — `refreshUsage`
 - `apps/gerenciador/src/agente/env.ts:41` — pasta do Claude e `projectsDir`
 - `apps/gerenciador/src/interface/src/state/derived.ts:53` — uso por coisa e regra do "sem uso"
 - `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:43` — a tela
@@ -46,12 +46,12 @@ R16. Com 3 ou mais itens sem uso em 30 dias, Instalados mostra uma dica que leva
 
 ## Falhas conhecidas
 
-- Plugin que não foi aberto na gaveta aparece sem tokens e fica fora da soma: os tokens dele só chegam por `loadDetails`, chamado ao abrir a gaveta, e só skill tem estimativa. `apps/gerenciador/src/interface/src/features/usage/IdleList.tsx:23`, `apps/gerenciador/src/interface/src/state/actions.ts:92`, `apps/gerenciador/src/agente/scanner.ts:95`
-- "Desativar todos" usa sempre os ociosos de 30 dias, mesmo com a tela em 7 ou 90. O número no botão é o do período da tela. `apps/gerenciador/src/interface/src/state/actions.ts:137`
-- "Desativar todos" não marca o item como pendente nem pula item ocupado, como o liga/desliga de um item faz. `apps/gerenciador/src/interface/src/state/actions.ts:135`
+- Plugin que não foi aberto na gaveta aparece sem tokens e fica fora da soma: os tokens dele só chegam por `loadDetails`, chamado ao abrir a gaveta, e só skill tem estimativa. `apps/gerenciador/src/interface/src/features/usage/IdleList.tsx:23`, `apps/gerenciador/src/interface/src/state/actions.ts:94`, `apps/gerenciador/src/agente/scanner.ts:95`
+- "Desativar todos" usa sempre os ociosos de 30 dias, mesmo com a tela em 7 ou 90. O número no botão é o do período da tela. `apps/gerenciador/src/interface/src/state/actions.ts:139`
+- "Desativar todos" não marca o item como pendente nem pula item ocupado, como o liga/desliga de um item faz. `apps/gerenciador/src/interface/src/state/actions.ts:137`
 - A regra de uso por coisa existe em duas cópias que já divergem: `usageForEntry` dá `{ uses: 0 }` para pasta, programa e marcado; `usageOf` dá `null`. Só a cópia sem uso em produção tem teste. `apps/gerenciador/src/agente/usage.ts:183`, `apps/gerenciador/src/interface/src/state/derived.ts:53`
-- Nada impede duas leituras ao mesmo tempo: a do início e um clique em "Atualizar" podem rodar dois workers que gravam o mesmo `usage.json`. `apps/gerenciador/src/agente/controller.ts:144`
-- Se `api.usage` falhar, o progresso fica em 0/1 e o botão "Atualizar" fica travado em "lendo". `apps/gerenciador/src/interface/src/state/actions.ts:108`
+- Nada impede duas leituras ao mesmo tempo: a do início e um clique em "Atualizar" podem rodar dois workers que gravam o mesmo `usage.json`. `apps/gerenciador/src/agente/controller.ts:145`
+- Se `api.usage` falhar, o progresso fica em 0/1 e o botão "Atualizar" fica travado em "lendo". `apps/gerenciador/src/interface/src/state/actions.ts:110`
 - O registro de um transcript apagado nunca sai do índice, e o número de arquivos conta esses registros. `apps/gerenciador/src/agente/usage.ts:149`, `apps/gerenciador/src/agente/usage.ts:176`
 - Caractere UTF-8 de vários bytes cortado na divisa de um bloco de 4 MB vira caractere de substituição. Se cair no resto da última linha, o offset gravado sai errado. `apps/gerenciador/src/agente/usage.ts:105`, `apps/gerenciador/src/agente/usage.ts:117`
 - Plugin com `_` no nome é contado com o nome cortado no primeiro `_`. `apps/gerenciador/src/agente/usage.ts:39`

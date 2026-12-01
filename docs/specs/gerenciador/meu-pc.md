@@ -19,15 +19,15 @@ R8. "O que roda no seu PC" conta os itens do catálogo com ambiente `app` e `req
 R9. "Ver o que roda bem" abre o Descobrir com o filtro "Roda no meu PC" (`cabe`) ligado.
 R10. As ferramentas aparecem na ordem do núcleo: git, uv, node, ffmpeg, espeak, docker, claude. Cada uma mostra "Instalado", "Não encontrado" ou "Não verificado" (ícone `check`, `x` ou `info`). O "?" abre a explicação e quantos itens do catálogo a usam.
 R11. A oferta de placa na nuvem aparece só se o feed traz `afiliados.nuvem.url`, sempre com o aviso de link de afiliado. No Meu PC, quando a conta de `no` passa de zero, com o subtítulo. No detalhe de um item com veredito `no`, sem o subtítulo.
-R12. A tela mostra a pasta base e o botão para abri-la. Se ela ainda não existe (antes da primeira instalação), o botão mostra o aviso "não achei para abrir", que diz que a pasta é criada na primeira instalação.
+R12. A tela mostra a pasta base e o botão para abri-la. Se ela ainda não existe (antes da primeira instalação), o botão mostra o aviso "não achei para abrir", que diz que a pasta é criada na primeira instalação. Se a chamada falha (agente fora ou com erro), o aviso é o genérico "não consegui fazer isso agora", sem dizer que a pasta sumiu.
 R13. No Descobrir, "não cabe" também considera o disco: item que precisa de mais espaço que o livre não cabe.
 R14. Item com `req.from` recebe o veredito do item base, na janela e no núcleo.
 
 ## Arquivos
 
 - `apps/gerenciador/src/agente/workers/hw-worker.ts:13` — detecção, ferramentas e disco
-- `apps/gerenciador/src/agente/controller.ts:137` — `detectHw`; `runWorker` na linha 122
-- `apps/gerenciador/src/interface/src/state/actions.ts:180` — `refreshHw` e `seeFits`; `:62` — abrir, com o aviso quando não deu
+- `apps/gerenciador/src/agente/controller.ts:138` — `detectHw`; `runWorker` na linha 123
+- `apps/gerenciador/src/interface/src/state/actions.ts:182` — `refreshHw` e `seeFits`; `:62` — abrir, com o aviso quando não deu
 - `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:30` — a tela e a contagem (linha 51)
 - `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — oferta de nuvem
 - `apps/gerenciador/src/interface/src/features/pc/PrereqCell.tsx:7` — cada ferramenta
@@ -40,7 +40,7 @@ R14. Item com `req.from` recebe o veredito do item base, na janela e no núcleo.
 - `apps/gerenciador/tests/interface/descobrir.test.tsx:55` — o rótulo "Livre no disco" aparece no Meu PC (só o rótulo, com a API de demonstração, sem o worker).
 - `packages/core/test/core.test.ts:252` — detecção no núcleo, com comandos falsos.
 - `packages/core/test/filtros.test.ts:136` — `faltaDisco`, a conta de R13.
-- `apps/gerenciador/tests/interface/pasta-base-e-remocao.test.ts` — abrir caminho que não existe mostra o aviso; abrir que deu certo ou sem a chave não mostra (R12).
+- `apps/gerenciador/tests/interface/pasta-base-e-remocao.test.ts` — abrir caminho que não existe mostra o aviso; abrir que deu certo ou sem a chave não mostra; a chamada que falha mostra o aviso genérico (R12).
 - O veredito da janela, a contagem, as ferramentas e a oferta de nuvem não têm teste.
 
 ## Falhas conhecidas
@@ -50,6 +50,6 @@ R14. Item com `req.from` recebe o veredito do item base, na janela e no núcleo.
 - `pc.note` nunca aparece na janela: nem a mensagem de erro da R4 (`hw-worker.ts:17`), nem o aviso "use --vram" (`packages/core/src/hardware.ts:122`). `PcScreen.tsx` não lê `note`.
 - Não há como corrigir a placa ou a VRAM na janela; `applyOverrides` só é usado em `packages/cli` (`--gpu`, `--vram`, `--ram`).
 - A janela não usa o veredito do núcleo, e as cópias já diferem: Mac sem RAM dá `none` no núcleo (`packages/core/src/hardware.ts:213`) e, na janela, VRAM 0, que cai em `no` ou no caminho do processador (`apps/gerenciador/src/interface/src/lib/verdict.ts:22`).
-- Worker que cai (erro ou saída sem mensagem) devolve `hw` nulo (`apps/gerenciador/src/agente/controller.ts:132`). A tela fica no spinner "Detectando o seu computador" sem fim (`PcScreen.tsx:38`); depois de "Atualizar", o dado anterior se perde (`actions.ts:181`).
-- `detectHw` não junta pedidos simultâneos: se a janela pede antes de acabar a detecção do início, roda outro worker. `apps/gerenciador/src/agente/controller.ts:138`
+- Worker que cai (erro ou saída sem mensagem) devolve `hw` nulo (`apps/gerenciador/src/agente/controller.ts:133`). A tela fica no spinner "Detectando o seu computador" sem fim (`PcScreen.tsx:38`); depois de "Atualizar", o dado anterior se perde (`actions.ts:183`).
+- `detectHw` não junta pedidos simultâneos: se a janela pede antes de acabar a detecção do início, roda outro worker. `apps/gerenciador/src/agente/controller.ts:139`
 - Item com `req.from` só entra na conta do Meu PC se tiver `req.v` ou `req.r` próprio, embora o veredito siga o item base. `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:51`

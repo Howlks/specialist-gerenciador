@@ -71,4 +71,4 @@ R12. Sem o comando `claude`, a mudança em `~/.claude.json` ou `~/.claude/settin
 - `conta/conta.json` é gravado sem temporário (`apps/gerenciador/src/agente/account/cofre.ts:15`) e pode ficar pela metade se o processo cair.
 - O `fsync` de R6 é só do arquivo. A pasta não é mandada para o disco: depois de uma queda de energia, a troca de nome pode não ter ficado e o arquivo volta inteiro com o conteúdo de antes. A pasta copiada por `mover` em outro disco vai para o disco antes de a origem sair, mas no Windows sem o `fsync` das pastas (veja `nucleo/controlador-biblioteca.md`, R7).
 - Não há versão de formato conferida na leitura (`store.ts:44`, `web.ts:46`, `versoes.ts:138`): um arquivo de versão futura é lido como se fosse da atual.
-- Nada limpa a `lixeira/` própria nem as `.sa-lixeira/` ao lado dos itens (`sistema.ts:212`), nem os `.zip` órfãos de `Para a web/`; esquecer um item apaga só os `.zip` dele (`web.ts:92-105`).
+- Nada limpa a `lixeira/` própria nem as `.sa-lixeira/` ao lado dos itens (`sistema.ts:213`), nem os `.zip` órfãos de `Para a web/`; esquecer um item apaga só os `.zip` dele (`web.ts:92-105`).
