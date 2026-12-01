@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 // Confere a instalação de verdade do Specialist Agent (a Action "Testar a instalação" roda isto depois do instalador).
-// Uso: node scripts/conferir-agente.mjs [--removido]
+// Uso: node scripts/conferir-agente.mjs [--removido] [--node=sistema|proprio]
 //   sem opção: o agente está no ar só em 127.0.0.1, serve a janela com CSP, a API recusa quem não tem o código,
 //              o código de entrada de uso único funciona, e os atalhos e o início automático existem;
+//   --node=proprio: o instalador baixou o Node próprio, e o agente no ar e o comando no terminal usam ele;
+//   --node=sistema: o instalador aceitou o Node do sistema (não baixou outro), e o agente no ar usa ele;
 //   --removido: depois do "agente remover --tudo", não sobrou agente, atalho, início automático nem porta aberta.
 import { execFileSync } from "node:child_process";
 import { request } from "node:http";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir, networkInterfaces } from "node:os";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 
 const HOME = homedir();
 const RAIZ = join(HOME, ".specialist-agent");
+console.log(`pasta do agente: ${RAIZ}`);
 const so = process.platform === "win32" ? "win" : process.platform === "darwin" ? "mac" : "linux";
 let falhas = 0;
 const ok = (cond, msg) => {
@@ -73,6 +76,45 @@ if (so !== "win") ok((Number(execFileSync("stat", so === "mac" ? ["-f", "%Lp", j
 const saude = await pedir(`${base}/saude`);
 const s = saude && (await saude.json());
 ok(s?.app === "specialist-agent" && s.versao === versao, `agente no ar na versão ${versao}`);
+
+/** O executável do processo do agente (o pid vem de /saude), com os links resolvidos. */
+function executavel(pid) {
+  if (!Number.isInteger(pid)) return "";
+  try {
+    if (so === "linux") return readlinkSync(`/proc/${pid}/exe`);
+    if (so === "mac") return realpathSync(execFileSync("ps", ["-o", "comm=", "-p", String(pid)]).toString().trim());
+    const ps = `[Console]::OutputEncoding = [Text.Encoding]::UTF8; (Get-Process -Id ${pid}).Path`;
+    return execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps]).toString().trim();
+  } catch {
+    return "";
+  }
+}
+const real = (p) => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return resolve(p);
+  }
+};
+const igual = (a, b) => (so === "win" ? a.toLowerCase() === b.toLowerCase() : a === b);
+const dentro = (p, pasta) => igual(p.slice(0, pasta.length + 1), pasta + sep);
+const nodeEsperado = (process.argv.find((a) => a.startsWith("--node=")) || "").slice("--node=".length);
+if (nodeEsperado) {
+  const pastaNode = join(RAIZ, "node");
+  const proprio = join(pastaNode, so === "win" ? "node.exe" : join("bin", "node"));
+  const exe = executavel(s?.pid);
+  if (nodeEsperado === "proprio") {
+    ok(existsSync(proprio), `o instalador baixou o Node próprio (${proprio})`);
+    ok(!!exe && igual(exe, real(proprio)), `o agente no ar usa o Node próprio (${exe || "não achei o processo"})`);
+    const comando = so === "win" ? join(RAIZ, "bin", "specialist-agent.cmd") : join(HOME, ".local", "bin", "specialist-agent");
+    const texto = existsSync(comando) ? readFileSync(comando, "utf8") : "";
+    const nodeNoComando = join(".specialist-agent", "node", so === "win" ? "node.exe" : join("bin", "node"));
+    ok(texto.includes(nodeNoComando), `o comando no terminal usa o Node próprio (${comando})`);
+  } else {
+    ok(!existsSync(pastaNode), "o instalador aceitou o Node do sistema (não baixou o próprio)");
+    ok(!!exe && !dentro(exe, real(RAIZ)) && !dentro(exe, RAIZ), `o agente no ar usa o Node do sistema (${exe || "não achei o processo"})`);
+  }
+}
 
 const pagina = await pedir(`${base}/`);
 ok(pagina?.status === 200 && (await pagina.text()).includes('id="root"'), "serve a janela do gerenciador");

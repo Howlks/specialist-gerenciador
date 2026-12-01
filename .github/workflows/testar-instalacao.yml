@@ -2,8 +2,10 @@ name: Testar a instalação
 
 # Instala o Specialist Agent de verdade, pelo mesmo comando do site, no Windows, no Mac e no Linux:
 # gera o pacote, roda o instalador do site (instalar.ps1 ou instalar.sh) com ele, confere o agente
-# (só em 127.0.0.1, janela com CSP, API recusando quem não tem o código, atalhos e início automático)
-# e desinstala. Num dos casos o instalador baixa o Node.js oficial, como para quem não tem Node.
+# (só em 127.0.0.1, janela com CSP, API recusando quem não tem o código, atalhos, início automático
+# e qual Node ele usa) e desinstala. Cada caso põe o instalador numa situação que a pessoa pode ter:
+# pasta pessoal com espaço e acento, Node 18 no PATH (velho: o instalador baixa o Node.js oficial)
+# e Node de um gerenciador de versões no PATH (muda de lugar: o instalador também baixa o oficial).
 on:
   workflow_call:
     inputs:
@@ -21,14 +23,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # node: o Node que o agente tem de usar no fim (sistema: o do PATH; proprio: o que o instalador baixa).
+          # casa: acento troca a pasta pessoal (HOME ou USERPROFILE) por uma com espaço e acento.
+          # antes: o que fica na frente do PATH só no passo de instalar (node18, ou nvm: um node em ~/.nvm).
           - os: ubuntu-latest
             node: sistema
+            casa: acento
           - os: macos-latest
             node: proprio
+            antes: nvm
           - os: windows-latest
             node: proprio
+            antes: node18
           - os: windows-latest
             node: sistema
+            casa: acento
     name: ${{ matrix.os }} (Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -38,6 +47,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
+      - name: Node 18, para o instalador recusar
+        if: matrix.antes == 'node18'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 18
+      - name: Guardar a pasta do Node 18
+        if: matrix.antes == 'node18'
+        shell: bash
+        run: |
+          node -e "require('fs').appendFileSync(process.env.GITHUB_ENV, 'SA_TESTE_NODE18=' + require('path').dirname(process.execPath) + '\n')"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -49,13 +68,35 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pacote"
           npm pack -w specialist-agent --pack-destination "$RUNNER_TEMP/pacote"
           ls -la "$RUNNER_TEMP/pacote"
+      # Depois do npm ci e do npm pack: daqui em diante todos os passos usam a pasta pessoal nova.
+      # O nome é montado pelo Node, letra por letra, para o acento não depender da página de código do shell.
+      - name: Pasta pessoal com espaço e acento
+        if: matrix.casa == 'acento'
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const nome = "Jos" + String.fromCharCode(233) + " da Concei" + String.fromCharCode(231, 227) + "o";
+            const casa = path.join(process.env.RUNNER_TEMP, nome);
+            fs.mkdirSync(casa, { recursive: true });
+            const variavel = process.platform === "win32" ? "USERPROFILE" : "HOME";
+            fs.appendFileSync(process.env.GITHUB_ENV, variavel + "=" + casa + "\n");
+            console.log(variavel + " = " + casa);
+          '
       - name: Instalar pelo comando do site (Mac e Linux)
         if: runner.os != 'Windows'
         shell: bash
         run: |
           export SA_PACOTE="$(ls "$RUNNER_TEMP"/pacote/specialist-agent-*.tgz)"
           export SA_SEM_ABRIR=1
-          if [ "${{ matrix.node }}" = "proprio" ]; then export SA_NODE_PROPRIO=1; fi
+          if [ "${{ matrix.antes }}" = "nvm" ]; then
+            NVM_BIN="$HOME/.nvm/versions/node/v24.0.0/bin"
+            mkdir -p "$NVM_BIN"
+            ln -sf "$(command -v node)" "$NVM_BIN/node"
+            export PATH="$NVM_BIN:$PATH"
+            test "$(command -v node)" = "$NVM_BIN/node"
+          fi
+          echo "node no PATH: $(command -v node) ($(node -v)); casa: $HOME"
           sh apps/web/public/instalar.sh
       - name: Instalar pelo comando do site (Windows PowerShell 5.1)
         if: runner.os == 'Windows'
@@ -63,22 +104,34 @@ jobs:
         run: |
           $env:SA_PACOTE = (Get-ChildItem "$env:RUNNER_TEMP\pacote\specialist-agent-*.tgz").FullName
           $env:SA_SEM_ABRIR = '1'
-          if ('${{ matrix.node }}' -eq 'proprio') { $env:SA_NODE_PROPRIO = '1' }
+          if ($env:SA_TESTE_NODE18) {
+            $env:Path = "$env:SA_TESTE_NODE18;$env:Path"
+            $v = (node -v)
+            if ($v -notlike 'v18.*') { throw "the node in front of PATH should be 18, got $v" }
+          }
+          Write-Output "node no PATH: $((Get-Command node).Source) ($(node -v))"
           Get-Content -Raw apps/web/public/instalar.ps1 | Invoke-Expression
       - name: Conferir o agente instalado
         shell: bash
-        run: node scripts/conferir-agente.mjs
-      - name: O comando no terminal e a desinstalação
+        run: node scripts/conferir-agente.mjs --node=${{ matrix.node }}
+      - name: O comando no terminal e a desinstalação (Mac e Linux)
+        if: runner.os != 'Windows'
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            CMD="$USERPROFILE\\.specialist-agent\\bin\\specialist-agent.cmd"
-            cmd //c "$CMD" agente status
-            cmd //c "$CMD" agente remover --tudo
-          else
-            "$HOME/.local/bin/specialist-agent" agente status
-            "$HOME/.local/bin/specialist-agent" agente remover --tudo
-          fi
+          "$HOME/.local/bin/specialist-agent" agente status
+          "$HOME/.local/bin/specialist-agent" agente remover --tudo
+      - name: O comando no terminal e a desinstalação (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $cmd = Join-Path $env:USERPROFILE '.specialist-agent\bin\specialist-agent.cmd'
+          & $cmd agente status
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $cmd agente remover --tudo
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Conferir a desinstalação
+        shell: bash
+        run: |
           # No Windows a pasta sai logo depois que o agente fecha (o Node em uso não deixa apagar antes).
           sleep 8
           node scripts/conferir-agente.mjs --removido

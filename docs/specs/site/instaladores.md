@@ -37,10 +37,10 @@ R17. Abaixo do comando vem sempre o aviso `app.safe`. Fora do modo compacto, vê
 - `packages/cli/src/commands/agente.ts:93` — `agente configurar`
 
 ## Testes
-- `.github/workflows/testar-instalacao.yml` — roda os scripts com `SA_PACOTE` e `SA_SEM_ABRIR`: Ubuntu com o Node do sistema, Mac com o Node próprio, Windows com os dois. Só roda chamado por `.github/workflows/validar.yml:28` e `.github/workflows/lancar-versao.yml:75`.
+- `.github/workflows/testar-instalacao.yml` — roda os scripts com `SA_PACOTE` e `SA_SEM_ABRIR`, sem `SA_NODE_PROPRIO`: Ubuntu com o Node do sistema e `HOME` com espaço e acento; Mac com um `node` em `~/.nvm` na frente do `PATH` (R3: baixa o Node próprio); Windows com o Node 18 na frente do `PATH` (R3: recusa e baixa o Node próprio); Windows com o Node do sistema e `USERPROFILE` com espaço e acento. Confere qual Node o agente usa no fim. Só roda chamado por `.github/workflows/validar.yml:28` e `.github/workflows/lancar-versao.yml:75`.
 - `apps/web/test/logica.test.ts:173` — comando de cada sistema
 - `apps/web/test/instaladores-agente.test.ts` — o que os scripts não podem fazer, lendo o texto deles. Só no Windows: roda no PowerShell a função das mensagens com todas as mensagens em português (R13) e a `NodeDeGerenciador` (R3)
-- Sem teste do caminho que baixa da Release, nem de `abrir` com janela.
+- Sem teste do caminho que baixa da Release (R5, R6: o repositório é privado e o instalador só aceita endereço do GitHub; veja `operacao/teste-de-instalacao.md`), nem de `abrir` com janela, nem de `SA_NODE_PROPRIO`.
 
 ## Falhas conhecidas
 - A Release precisa ser pública. Com o repositório privado, o download do `.tgz` sem login falha.
