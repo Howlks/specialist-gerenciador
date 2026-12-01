@@ -9,6 +9,7 @@ import type { Entry, Job, Settings } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { ErroAgente } from '../../src/interface/src/api/http'
 import { DiscoverBody } from '../../src/interface/src/features/discover/DiscoverScreen'
+import { InstalledTop } from '../../src/interface/src/features/installed/InstalledScreen'
 import { CloudOffer } from '../../src/interface/src/features/pc/CloudOffer'
 import { SettingsBody } from '../../src/interface/src/features/settings/SettingsScreen'
 import { createActions } from '../../src/interface/src/state/actions'
@@ -180,6 +181,30 @@ describe('falha do agente nas ações (item 5)', () => {
     m.a.answer('j', null)
     await new Promise((r) => setTimeout(r, 0))
     expect(avisos()).toBe(8)
+  })
+})
+
+describe('"Atualizar tudo" conta só o que pode atualizar (item 6)', () => {
+  async function topo(entries: Entry[]) {
+    const m = await montar()
+    const statuses = Object.fromEntries(entries.map((e) => [e.key, { status: 'atualizar' }]))
+    m.store.set({ scan: { ...m.store.get().scan, entries, statuses: statuses as never } })
+    render(
+      <AppProvider store={m.store} api={m.api}>
+        <InstalledTop />
+      </AppProvider>,
+    )
+  }
+  const sem = { ...can, update: false }
+
+  test('item sem can.update fica fora do número', async () => {
+    await topo([ent('a'), ent('b'), ent('c', { can: sem })])
+    expect(screen.getByRole('button', { name: 'Atualizar tudo (2)' })).toBeTruthy()
+  })
+
+  test('nenhum pode atualizar: o botão não aparece', async () => {
+    await topo([ent('a', { can: sem }), ent('b', { can: sem })])
+    expect(screen.queryByRole('button', { name: /Atualizar tudo/ })).toBeNull()
   })
 })
 
