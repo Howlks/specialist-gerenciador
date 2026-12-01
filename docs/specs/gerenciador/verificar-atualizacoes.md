@@ -35,7 +35,7 @@ R20. Situação com motivo da verificação (`no-git`, `git-failed`, `no-npm`, `
 - `apps/gerenciador/src/agente/status.ts:59` — situação de plugin e pelo catálogo (`:68`); `:106` — saída do `npm outdated`
 - `apps/gerenciador/src/agente/status.ts:132` — verificação completa; marketplaces um por vez em `:147`
 - `apps/gerenciador/src/agente/claude.ts:130` — versão mais nova no marketplace local; `:254` — atualizar um marketplace
-- `apps/gerenciador/src/agente/controller.ts:110` — `checkUpdates`; relógios em `:255`
+- `apps/gerenciador/src/agente/controller.ts:117` — `checkUpdates`; relógios em `:255`
 - `apps/gerenciador/src/agente/rpc.ts:108` — pedido `check` do botão
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:26` — botão e progresso
 - `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` e o motivo na gaveta; `apps/gerenciador/src/interface/src/components/StatusPill.tsx:10` — texto do motivo (R20)
@@ -49,4 +49,4 @@ R20. Situação com motivo da verificação (`no-git`, `git-failed`, `no-npm`, `
 ## Falhas conhecidas
 
 - Repositório renomeado ou transferido não é percebido: o `ls-remote` segue o redirecionamento do GitHub.
-- Cancelar uma tarefa mata o `git ls-remote` e o `npm outdated` de uma verificação em curso (veja `fila-de-tarefas.md`): as coisas deles ficam `desconhecido` com `git-failed` ou `npm-failed`. `apps/gerenciador/src/agente/jobs.ts:212`
+- Cancelar uma tarefa mata o `git ls-remote` e o `npm outdated` de uma verificação em curso (veja `fila-de-tarefas.md`): as coisas deles ficam `desconhecido` com `git-failed` ou `npm-failed`. `apps/gerenciador/src/agente/jobs.ts:219`

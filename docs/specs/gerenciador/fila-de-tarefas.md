@@ -15,7 +15,7 @@ R4. A lista guarda até 60 tarefas. As que ainda vão rodar nunca saem; saem as 
 R5. Log: até 3000 linhas por tarefa, 2000 caracteres por linha, sem códigos ANSI. Linhas em branco são descartadas e `\r` sozinho vira quebra de linha. A janela recebe as 400 últimas. Os envios de log são agrupados num só timer de 120 ms, que manda a tarefa que o armou.
 R6. Tipos de passo: `header` (abre um item), `mkdir`, `exec`, `shell`, `fn`, `note`, `copy`, `open`.
 R7. `note`, `copy` e `open` viram passo da pessoa (`manual`). Só `open` com `auto` abre sozinho (ajustes do sistema).
-R8. Passo com `unlessExists` é pulado se o caminho já existe.
+R8. Passo com `unlessExists` é pulado se o caminho já existe e, com `cloneOf`, é um clone desse endereço, com uma linha no log que diz que a pasta foi usada sem atualizar. Pasta que existe e não é clone desse endereço faz o passo falhar, com a pasta e o endereço no log, em português e em inglês, sem mexer nela (`nucleo/plano-de-instalacao.md` R24).
 R9. Erro num passo de um item pula os passos seguintes desse item e segue para o próximo item.
 R10. Erro num passo fora de item (pré-requisito), sem tolerância (`lenient`), encerra a tarefa.
 R11. Estado final: `error` se algum item ou passo falhou; senão `manual` se sobrou passo da pessoa; senão `done`.
@@ -38,7 +38,7 @@ R27. Cada passo `exec` ou `shell` tem dois limites: 15 minutos sem nenhuma saíd
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/jobs.ts:57` — a fila; passo e limites de tempo em `:84`; execução de uma tarefa em `:178`; cancelar, responder e limpar em `:252`
+- `apps/gerenciador/src/agente/jobs.ts:58` — a fila; passo e limites de tempo em `:85`; execução de uma tarefa em `:185`; cancelar, responder e limpar em `:259`
 - `apps/gerenciador/src/agente/rpc.ts:200` — `cancel`, `answer` e `clearJobs` vindos da janela
 - `apps/gerenciador/src/agente/controller.ts:234` — o que roda depois de cada tarefa
 - `apps/gerenciador/src/agente/exec.ts:125` — processos filhos; `:276` — a marca da tarefa em cada processo e a morte só dos dela
@@ -51,13 +51,14 @@ R27. Cada passo `exec` ou `shell` tem dois limites: 15 minutos sem nenhuma saíd
 ## Testes
 
 - `apps/gerenciador/tests/agente/core.test.ts` — passos, passo manual, erro tolerado, aprovação, cancelar, limite de 60 e ordem; `:477` — cancelar mata só os processos da tarefa (passo `exec` e `fn`), os limites de 15 minutos e de 2 horas e o `timeout` do passo (R13, R27).
+- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — pasta que já existe e não é clone do endereço falha sem mudar; clone do mesmo endereço é pulado (R8).
 - `apps/gerenciador/tests/interface/regressoes.test.tsx` — o "há quanto tempo" avança com a tela aberta.
 - Aprovar, cancelar e limpar pela janela, abrir e fechar tarefas e os avisos de fim não têm teste.
 
 ## Falhas conhecidas
 
 - A fila não é gravada em disco: reiniciar o agente perde as tarefas e os logs.
-- O passo `fn` que manda para a lixeira abre o PowerShell ou o `gio` fora do executor do agente: cancelar não mata esse processo, e a fila só segue quando ele termina (até 10 minutos). `apps/gerenciador/src/agente/ops.ts:154`, `apps/gerenciador/src/agente/sistema.ts:41`
-- Passo `fn` não tem limite de tempo próprio na fila: vale só o de cada programa que ele abre. `apps/gerenciador/src/agente/jobs.ts:103`
+- O passo `fn` que manda para a lixeira abre o PowerShell ou o `gio` fora do executor do agente: cancelar não mata esse processo, e a fila só segue quando ele termina (até 10 minutos). `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/sistema.ts:41`
+- Passo `fn` não tem limite de tempo próprio na fila: vale só o de cada programa que ele abre. `apps/gerenciador/src/agente/jobs.ts:110`
 - Na espera de aprovação, clicar para fechar a tarefa não faz nada: `waiting` ignora o que a pessoa fechou. `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:43`
 - "Limpar" não manda evento: outras janelas abertas seguem mostrando as tarefas tiradas. `apps/gerenciador/src/agente/rpc.ts:203`

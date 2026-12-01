@@ -28,7 +28,7 @@ R13. Cada item e pack privado ganha `privado: true`, e o valor do arquivo é ign
 **Terminal e conector MCP**
 R14. `loadCliCatalog` devolve o catálogo juntado e `privado` (`itens`, `packs`, `problemas`). `catalogo`, `combos`, `instalar`, `abrir`, `link` e o conector passam a ver os privados. `--atualizar` baixa só o público e junta de novo. O conector lê ao iniciar: privado novo só vale depois de reiniciá-lo.
 R15. `catalogo` e `combos` mostram "privado" no item e no pack, na lista e no detalhe, e nunca "Verificado". No conector, `private: true` nos cartões de `search_catalog` e `get_item` e nos packs de `list_packs`; `security` fica `null`. Muda a tabela de ferramentas de `nucleo/conector-mcp.md` (campos de `search_catalog`, `get_item` e `list_packs`). Sem `seg`, o item privado não ganha o rótulo de `planejado/seguranca-fase-2.md` R13.
-R16. `isNew` é falso para item privado: `catalogo` não o esconde sem `--todos` (`nucleo/cli-comandos.md` R7) nem o marca como novo. O aviso de projetos novos do plano não o cita (`nucleo/plano-de-instalacao.md` R22). No lugar, o plano traz "Itens privados, sem verificação do Specialist Agent: (os nomes). Confira o código antes de instalar." Vale também na cópia dos avisos da janela.
+R16. `isNew` é falso para item privado: `catalogo` não o esconde sem `--todos` (`nucleo/cli-comandos.md` R7) nem o marca como novo. O aviso de projetos novos do plano não o cita (`nucleo/plano-de-instalacao.md` R22). No lugar, o plano traz "Itens privados, sem verificação do Specialist Agent: (os nomes). Confira o código antes de instalar." A janela recebe o aviso do núcleo e só põe o texto no idioma dela (`apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:6`).
 R17. `combos <pack>` imprime o código `SA-` só com os ids públicos e diz quantos privados ficaram de fora. Pack só de privados não imprime código.
 
 **Gerenciador**
@@ -41,14 +41,14 @@ R21. O retrato do computador que vai para o Drive deixa de fora o que está liga
 
 - `packages/core/src/catalogo-privado.ts` (novo) — `validarUrlPrivada` (R1) e `juntarPrivado`: dicionários, conferência, ids, `privado: true` e descartes (R9 a R13)
 - `packages/core/src/node/privado.ts` (novo) — lê `privado.json` e `catalog.json` da pasta, com o limite de 5 MB (R4, R9)
-- `packages/core/src/catalog.ts:180` — `isNew` falso para privado (R16); `packages/core/src/plan.ts:145` — aviso de itens privados
+- `packages/core/src/catalog.ts:201` — `isNew` falso para privado (R16); `packages/core/src/plan.ts:160` — aviso de itens privados
 - `packages/cli/src/commands/privado.ts` (novo); `packages/cli/src/args.ts:9`, `:11`, `:78` e `packages/cli/src/run.ts:76` — comando, apelido `private` e opção `sim` (R1 a R8)
 - `packages/cli/src/pro/repo.ts:46` — extrair `syncGit(url, dir, env)`; `syncProRepo` chama com o endereço de `:56` e não muda. A pasta vem por parâmetro, porque `PRO_DIR` (`:20`) usa a pasta real
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` e `getCatalog` juntam (R14)
 - `packages/cli/src/commands/catalogo.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — marca, `--todos` e código sem privados (R15 a R17); `packages/cli/src/mcp/tools.ts:53` — `private` (R15)
 - `apps/gerenciador/src/agente/controller.ts:64`, `:232`; `apps/gerenciador/src/agente/catalog.ts:25`; `apps/gerenciador/src/agente/rpc.ts:89`, `:107` — leitura, nova junção, `boot` e `scan` (R18)
 - `apps/gerenciador/src/agente/account/snapshot.ts:8` — `installedMap` sem privados (R21)
-- `apps/gerenciador/src/interface/src/lib/catalog.ts:61`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24`, `apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:15` — marca e aviso (R19)
+- `apps/gerenciador/src/interface/src/lib/catalog.ts:55`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24`, `packages/core/src/plan.ts:175` — marca e aviso (R19)
 
 ## Testes
 
@@ -61,8 +61,8 @@ R21. O retrato do computador que vai para o Drive deixa de fora o que está liga
 
 - `syncProRepo` só monta endereço do `github.com` (`packages/cli/src/pro/repo.ts:56`) e `PRO_DIR` usa a pasta real do usuário (`:20`).
 - `validateCatalog` exige `categorias`, `tipos`, `ambientes` e `prerequisitos` (`packages/core/src/catalog.ts:58`) e que `deps` e `mods` existam no mesmo arquivo (`:85`, `:95`): um catálogo privado de hoje não tem pack misto.
-- `isNew` usa `gh.estrelas`, que é 0 sem checagem: item privado sairia escondido do `catalogo` e marcado como novo (`packages/core/src/catalog.ts:180`, `packages/cli/src/commands/catalogo.ts:41`, `apps/gerenciador/src/interface/src/lib/catalog.ts:61`).
-- O passo de instalação do terminal roda `git` sem `GIT_TERMINAL_PROMPT=0` (`packages/cli/src/install/execute.ts:88`): o Git pode pedir senha no terminal. O gerenciador roda com `GIT_TERMINAL_PROMPT=0` e `GCM_INTERACTIVE=never` (`apps/gerenciador/src/agente/exec.ts:121`): um `repo` ou `skilldir` privado só instala com a credencial já guardada, senão o passo falha.
+- `isNew` usa `gh.estrelas`, que é 0 sem checagem: item privado sairia escondido do `catalogo` e marcado como novo (`packages/core/src/catalog.ts:201`, `packages/cli/src/commands/catalogo.ts:41`, `apps/gerenciador/src/interface/src/lib/catalog.ts:55`).
+- O passo de instalação do terminal roda `git` sem `GIT_TERMINAL_PROMPT=0` (`packages/cli/src/install/execute.ts:94`): o Git pode pedir senha no terminal. O gerenciador roda com `GIT_TERMINAL_PROMPT=0` e `GCM_INTERACTIVE=never` (`apps/gerenciador/src/agente/exec.ts:121`): um `repo` ou `skilldir` privado só instala com a credencial já guardada, senão o passo falha.
 - O retrato do computador manda nome e id de tudo o que está ligado a um item do catálogo (`apps/gerenciador/src/agente/account/snapshot.ts:11-12`).
 - `combos` imprime o código com todos os `mods` (`packages/cli/src/commands/combos.ts:46`); id que o catálogo de outra pessoa não tem é descartado por quem lê (`packages/core/src/resolve.ts:41`).
 - O conector lê o catálogo uma vez, ao iniciar (`packages/cli/src/mcp/server.ts:63`).

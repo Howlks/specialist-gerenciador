@@ -49,7 +49,8 @@ export function prereqSteps(missing: readonly string[], os: OS, env: PrereqEnv, 
   const T = { ...PRE_TXT, ...(env.tx || {}) }
   const DOCKER_NOTE = T.docker
   const label = (id: string) => labels[id] || PRE_LABELS[id] || id
-  const manual = (id: string, text: string) => steps.push({ type: 'msg', text, label: label(id), manual: true })
+  // O rótulo é o do id, ou o texto pronto quando o passo cobre vários (o comando único do Linux).
+  const manual = (id: string, text: string, rotulo = label(id)) => steps.push({ type: 'msg', text, label: rotulo, manual: true })
   if (os === 'win') {
     const hasWinget = env.has('winget')
     for (const id of missing) {
@@ -88,12 +89,12 @@ export function prereqSteps(missing: readonly string[], os: OS, env: PrereqEnv, 
     const sudo = env.isRoot ? '' : 'sudo '
     const pkgs = env.has('brew') ? system.map((id) => BREW[id]).join(' ') : system.map((id) => LINUX_PKG[id]).join(' ')
     if (env.has('brew')) steps.push({ type: 'shell', cmd: `brew install ${pkgs}`, label: names })
-    else if (!env.isRoot && !env.has('sudo')) manual(system[0]!, T.distro(names))
+    else if (!env.isRoot && !env.has('sudo')) manual(system[0]!, T.distro(names), names)
     else if (env.has('apt-get')) steps.push({ type: 'shell', cmd: `${sudo}apt-get update && ${sudo}apt-get install -y ${pkgs}`, label: names })
     else if (env.has('dnf')) steps.push({ type: 'shell', cmd: `${sudo}dnf install -y ${pkgs}`, label: names })
     else if (env.has('pacman')) steps.push({ type: 'shell', cmd: `${sudo}pacman -S --needed --noconfirm ${pkgs}`, label: names })
     else if (env.has('zypper')) steps.push({ type: 'shell', cmd: `${sudo}zypper install -y ${pkgs}`, label: names })
-    else manual(system[0]!, T.distro(names))
+    else manual(system[0]!, T.distro(names), names)
   }
   for (const id of missing) {
     if (LINUX_PKG[id]) continue

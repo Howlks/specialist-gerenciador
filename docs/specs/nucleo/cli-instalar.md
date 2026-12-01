@@ -21,7 +21,7 @@ R10. Sem `--sim`, pergunta `[s/N]`. Resposta diferente de sim cancela com saída
 R11. Execução: cria a pasta base, roda os passos de pré-requisito, relê o PATH, roda os passos de cada item.
 R12. Um passo com erro para o item; os próximos itens continuam.
 R13. Passo `open` não abre o navegador: imprime o link.
-R14. Passo `exec` com `unlessExists` é pulado quando a pasta já existe.
+R14. Passo `exec` com `unlessExists` é pulado quando a pasta já existe e, com `cloneOf`, é um clone desse endereço ("Vou usar ela como está, sem atualizar"). Pasta que existe e não é clone desse endereço faz o item falhar, sem mexer nela (`nucleo/plano-de-instalacao.md` R24).
 R15. Passo `shell` roda com `shell: true`; passo `exec` roda sem shell. A saída vai direto para o terminal.
 R16. Resumo final: prontos, manuais, pulados e com problema. Saída 1 quando algum item falhou.
 R17. Tudo roda como usuário comum. `sudo` só aparece nos pacotes de sistema do Linux.
@@ -44,9 +44,9 @@ R30. Item que falha não é desfeito. Se algum passo `mkdir`, `exec` ou `shell` 
 - `packages/cli/src/commands/instalar.ts:42` — `cmdInstalar`
 - `packages/cli/src/commands/instalar.ts:18` — `readPC`, hardware detectado e opções `--gpu`, `--vram`, `--ram`
 - `packages/cli/src/commands/instalar.ts:29` — `reportUnknown`, mensagens de alvo desconhecido
-- `packages/cli/src/install/execute.ts:116` — `executePlan`
-- `packages/cli/src/install/execute.ts:60` — `runStep`; `:44` — `criarPasta`
-- `packages/cli/src/install/execute.ts:14` — `extendPath` e `refreshPath`
+- `packages/cli/src/install/execute.ts:122` — `executePlan`
+- `packages/cli/src/install/execute.ts:61` — `runStep`; `:45` — `criarPasta`
+- `packages/cli/src/install/execute.ts:15` — `extendPath` e `refreshPath`
 - `packages/cli/src/install/print.ts` — impressão do plano e dos avisos
 
 ## Testes
@@ -54,10 +54,11 @@ R30. Item que falha não é desfeito. Se algum passo `mkdir`, `exec` ou `shell` 
 - `packages/cli/test/cli.test.ts` — sem alvo, id errado com sugestão, simulação, código `SA-`, aviso de uso avançado, `--sistema`
 - `packages/cli/test/avancado.test.ts` — `--sim` não basta com uso avançado
 - `packages/cli/test/execucao-do-plano.test.ts` — pasta do passo `mkdir` e pasta base que não dá para criar (R29), passos que ficaram no lugar depois do erro, sem a pasta que já existia, o `exec` pulado e o `shell` `lenient` com erro (R30)
-- `executePlan` e `runStep` (R11 a R16, R20 a R24, R28): sem teste.
+- `packages/cli/test/pasta-do-clone.test.ts` — pasta que já existe e não é clone do endereço faz o item falhar sem mudar; clone do mesmo endereço é usado (R14)
+- `executePlan` e `runStep` (R11 a R13, R15, R16, R20 a R24, R28): sem teste.
 
 ## Falhas conhecidas
 
-- Falha num passo de pré-requisito é ignorada: o retorno de `runStep` não é lido (`packages/cli/src/install/execute.ts:129`).
+- Falha num passo de pré-requisito é ignorada: o retorno de `runStep` não é lido (`packages/cli/src/install/execute.ts:135`).
 - Não há checagem de integridade do que é baixado (veja `plano-de-instalacao.md`).
 - O selo de segurança do item não bloqueia nem aparece como pergunta extra.

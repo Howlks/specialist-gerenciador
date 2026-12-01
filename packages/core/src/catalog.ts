@@ -199,6 +199,12 @@ export function indexCatalog(cat: Pick<Catalog, 'itens' | 'pacotes'>): CatalogIn
 }
 
 export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'limiteEstrelas'>) => (m.gh.estrelas || 0) < cat.limiteEstrelas
+
+/** Nível da análise de segurança: o revisado pela curadoria vale mais que o automático. Sem análise, null. */
+export function securityLevel(m: object | null | undefined): string | null {
+  const seg = (m as { seg?: { nivel?: string; revisado?: { nivel?: string } } } | null | undefined)?.seg
+  return seg ? seg.revisado?.nivel || seg.nivel || null : null
+}
 export const kindLabel = (m: CatalogItem, cat: Pick<Catalog, 'tipos'>) => cat.tipos[m.kind] || m.kind
 export const byStars = (a: CatalogItem, b: CatalogItem) => (b.gh.estrelas || 0) - (a.gh.estrelas || 0) || a.name.localeCompare(b.name, 'pt-BR')
 

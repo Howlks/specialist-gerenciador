@@ -22,7 +22,7 @@ const NEEDS_TTY = /(^|[\s;&|(])sudo\s|Homebrew\/install/
 export function toJobStep(s: Step, extra: Partial<RunStep> = {}): RunStep {
   switch (s.type) {
     case 'exec':
-      return { k: 'exec', file: s.file, args: s.args, cwd: s.cwd, lenient: false, unlessExists: s.unlessExists, label: s.label, ...extra }
+      return { k: 'exec', file: s.file, args: s.args, cwd: s.cwd, lenient: false, unlessExists: s.unlessExists, cloneOf: s.cloneOf, label: s.label, ...extra }
     case 'shell':
       return NEEDS_TTY.test(s.cmd) ? { k: 'copy', cmd: s.cmd, label: s.label, ...extra } : { k: 'shell', cmd: s.cmd, cwd: s.cwd, lenient: !!s.lenient, label: s.label, ...extra }
     case 'open':
@@ -79,6 +79,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       steps,
       items: plan.items.map((it) => ({ id: it.m.id, name: it.m.name, status: it.status, reason: it.reason || null, why: it.why ? it.why.id : null })),
       prereqs: plan.prereqs.map((p) => ({ id: p.id, label: p.label, found: p.found })),
+      warnings: plan.notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) })),
       torch: plan.torch,
       base: plan.base,
     }
@@ -114,7 +115,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       return steps
     }
     if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['install', '-g', `${e.npm}@latest`], label: T.updating(e.name) }]
-    if (e.source === 'program' && m) return [header, ...repoSteps(m, lang, 'cpu').map((s) => toJobStep(s))]
+    if (e.source === 'program' && m) return [header, ...repoSteps(m, lang, torchFor(ctx.os, pc)).map((s) => toJobStep(s))]
     return []
   }
 
