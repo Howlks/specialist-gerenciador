@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 // Telas Instalados, Descobrir e Ajustes (#136): permissão dos avisos no clique de toda ação que começa tarefa, o
 // interruptor de avisos com o navegador bloqueando, o aviso de afiliado que não some, o chip de "novos" e a falha do
-// agente nas ações virando aviso.
+// agente nas ações virando aviso, "Atualizar tudo", os populares das sugestões e a fila limpa em outra janela.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
@@ -16,6 +16,7 @@ import { CloudOffer } from '../../src/interface/src/features/pc/CloudOffer'
 import { SettingsBody } from '../../src/interface/src/features/settings/SettingsScreen'
 import { createActions } from '../../src/interface/src/state/actions'
 import { AppProvider } from '../../src/interface/src/state/context'
+import { connectEvents } from '../../src/interface/src/state/events'
 import { createRequestActions } from '../../src/interface/src/state/request-actions'
 import { createStore, initialState, type UiState } from '../../src/interface/src/state/store'
 
@@ -218,6 +219,18 @@ describe('sugestões populares (item 7)', () => {
     const r = suggestions({ itens, pacotes: [] } as never, byId, new Set(), (m) => m.id !== 'frontend-design')
     expect(r.map((s) => s.item.id)).toEqual(['anthropic-skills', 'claude-hud'])
     expect(r.every((s) => s.why === 'popular')).toBe(true)
+  })
+})
+
+describe('fila limpa em outra janela (item 8)', () => {
+  test('o evento jobs troca a lista de tarefas da janela', async () => {
+    const ouvintes = new Map<string, (d: unknown) => void>()
+    const m = await montar({ jobs: [job('a', ['x']), job('b', ['y'])] })
+    const api = { ...m.api, on: (ev: string, fn: (d: unknown) => void) => (ouvintes.set(ev, fn), () => undefined) } as unknown as SaApi
+    const desligar = connectEvents(m.store, api, {} as never)
+    ouvintes.get('jobs')?.([job('b', ['y'])])
+    expect(m.store.get().jobs.map((j) => j.id)).toEqual(['b'])
+    desligar()
   })
 })
 

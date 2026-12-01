@@ -33,7 +33,7 @@ R17. Os conectores do inventário de um plugin vêm do `.mcp.json` da pasta dele
 - `apps/gerenciador/src/agente/usage.ts:164` — totais por janela
 - `apps/gerenciador/src/agente/workers/usage-worker.ts:5` — thread e janelas
 - `apps/gerenciador/src/agente/controller.ts:207` — `refreshUsage`, uma leitura por vez
-- `apps/gerenciador/src/interface/src/state/events.ts:34` — progresso com `erro` (R8)
+- `apps/gerenciador/src/interface/src/state/events.ts:36` — progresso com `erro` (R8)
 - `apps/gerenciador/src/agente/env.ts:41` — pasta do Claude e `projectsDir`
 - `apps/gerenciador/src/interface/src/state/derived.ts:55` — uso por coisa (a única cópia da regra) e regra do "sem uso"
 - `packages/core/src/node/controlador/conectores-de-plugin.ts:28` — conectores de um plugin (R17), a mesma leitura do custo do plugin no núcleo; `apps/gerenciador/src/agente/claude.ts:154` — inventário do plugin, com a entrada do marketplace

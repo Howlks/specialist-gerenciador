@@ -16,7 +16,7 @@ R5. `/saude` responde sem autenticação: `{app, versao, pid}`.
 R6. `POST /api/chamar/<método>`: o corpo é a lista de argumentos; corpo que não é lista vira `[]`, sem erro. Nome com caractere fora de `[A-Za-z]` recebe 404 `nao-achei`; método fora da lista do agente, 404 `metodo`. `Accept-Language` vira `ctx.idiomas`, sem os pesos `;q=`.
 R7. Resposta de uma chamada: 200 `{ok: true, valor}`; 403 `{erro: "confirmar"}` quando falta a chave da janela; 400 `{erro: "avisos"}` quando o `install` de uso avançado chega sem a marca "li os avisos"; 400 `{erro: "argumento"}` quando o argumento é inválido (registro de aviso); 500 `{erro: "interno"}` nos demais erros, com a causa no log (sem o caminho da pasta do usuário) e nunca na resposta. O idioma e a chave da janela de cada chamada valem só para ela, mesmo com outras rodando ao mesmo tempo.
 R8. `GET /api/eventos` abre o SSE. O primeiro evento é `pronto`, com a versão. Há um pulso a cada 25 s e `retry: 2000`.
-R9. Eventos enviados: `state`, `job`, `progress`, `hw`, `usage`, `request`, `catalog`, `feed`, `update`, `account`.
+R9. Eventos enviados: `state`, `job`, `jobs`, `progress`, `hw`, `usage`, `request`, `catalog`, `feed`, `update`, `account`.
 R10. Toda resposta leva `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy` em `same-origin`, `Referrer-Policy: strict-origin-when-cross-origin` e `Permissions-Policy` sem câmera, microfone e localização.
 R11. Todo HTML leva a CSP: `default-src`, `script-src`, `font-src`, `connect-src`, `manifest-src` e `worker-src` em `'self'`; `style-src 'self' 'unsafe-inline'`; `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`.
 R12. A CSP libera imagens `data:`, imagens e mídia de `https://specialistagent.com.br` (valor fixo), fotos de `*.googleusercontent.com` e frames só dos players oficiais de vídeo.
@@ -39,7 +39,7 @@ R19. Erro não tratado num pedido: 500 `{erro: "interno"}` e log `pedido falhou`
 - `apps/gerenciador/src/agente/servidor.ts:377` — entrada de cada pedido (Host, `/saude`, `/entrar`)
 - `apps/gerenciador/src/agente/servidor.ts:404` — subir e parar, erro não tratado
 - `apps/gerenciador/src/agente/eventos.ts:9` — SSE
-- `apps/gerenciador/src/shared/api.ts:102` — lista de eventos
+- `apps/gerenciador/src/shared/api.ts:104` — lista de eventos
 
 ## Testes
 
