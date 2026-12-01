@@ -54,6 +54,7 @@ R17. Os conectores do inventário de um plugin vêm do `.mcp.json` da pasta dele
 ## Falhas conhecidas
 
 - O índice gravado antes desta versão guarda o conector de plugin como `plugin:<nome cortado no primeiro _>`: esse uso antigo de um plugin com `_` no nome conta para o plugin com o nome cortado, se houver. `apps/gerenciador/src/interface/src/state/derived.ts:62`
+- Dois plugins cujos `<plugin>_<servidor>` dão o mesmo texto somam o mesmo uso, porque o nome da ferramenta não separa o plugin do servidor: plugin `a` com servidor `b_c` e plugin `a_b` com servidor `c` dão os dois `plugin:a_b_c`. `apps/gerenciador/src/interface/src/state/derived.ts:66`
 - A reserva de R9 vale para plugin sem conector lido: o plugin `meu`, sem conector, soma o uso do conector do plugin `meu_x`. `apps/gerenciador/src/interface/src/state/derived.ts:61`
 - Só lê o histórico do Claude Code. Cursor, Codex e outras IAs não contam.
 - Os tokens são estimativa: `claude plugin details` para plugin e descrição/4 + 20 para skill. Conector não tem número.
