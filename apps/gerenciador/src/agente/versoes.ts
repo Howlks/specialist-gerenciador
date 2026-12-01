@@ -168,22 +168,28 @@ export function criarVersoes(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike, 
     return Object.keys(v).length ? v : undefined
   }
 
-  // Voltas por passo da pessoa (página de releases): conferidas a cada leitura do que está instalado, até acontecerem.
-  const voltasManuais = new Set<string>()
+  // Coisas com a versão em uso sendo guardada, antes de a tarefa de atualizar entrar na fila.
+  const emPreparo = new Set<string>()
 
-  /** Tira do topo a versão guardada igual à que está em uso: a atualização não mudou nada ou a volta já aconteceu. */
+  /**
+   * Tira do topo a versão guardada igual à que está em uso: a atualização não mudou nada (falhou, foi cancelada, o
+   * agente fechou antes dela) ou a volta já aconteceu (inclusive a feita pela pessoa). Voltar para ela não mudaria nada.
+   */
   async function conferir(entries: Entry[], byId: Record<string, CatalogItem>): Promise<boolean> {
     let mudou = false
     for (const e of entries) {
       const topo = dados.anteriores[e.key]?.[0]
-      if (!topo) continue
+      // A que acabou de ser guardada para uma atualização que ainda vai entrar na fila fica.
+      if (!topo || emPreparo.has(e.key)) continue
       const m = e.itemId ? byId[e.itemId] : null
+      // Versão ou commit diferentes já bastam: nem lê o pip.
+      const semPip = capturar(e, m, { codigo: '' })
+      if ((semPip?.version ?? null) !== topo.version || (semPip?.commit ?? null) !== topo.commit) continue
       const atual = capturar(e, m, { pip: topo.pip ? await pipDe(e, m) : undefined, codigo: '' })
       // Sem o pip de agora (uv ausente ou falhou), não dá para dizer que é a mesma: fica.
       if (!atual || !mesmaVersao(atual, topo) || dados.anteriores[e.key]?.[0] !== topo) continue
       dados.anteriores[e.key]!.shift()
       if (!dados.anteriores[e.key]!.length) delete dados.anteriores[e.key]
-      voltasManuais.delete(e.key)
       mudou = true
     }
     if (mudou) gravar()
@@ -194,25 +200,24 @@ export function criarVersoes(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike, 
     /** Antes de atualizar: guarda a versão em uso de cada coisa e devolve o código SA- do plano. */
     async antesDeAtualizar(entries: Entry[], byId: Record<string, CatalogItem>): Promise<string> {
       const codigo = codigoDoPlano(entries)
-      for (const e of entries) voltasManuais.delete(e.key)
-      for (const e of entries) {
-        const m = e.itemId ? byId[e.itemId] : null
-        const v = capturar(e, m, { pip: await pipDe(e, m), codigo, agora: o.agora?.() })
-        if (!v) continue
-        const lista = (dados.anteriores[e.key] || []).filter((x) => !mesmaVersao(x, v))
-        dados.anteriores[e.key] = [v, ...lista].slice(0, MAX_ANTERIORES)
+      for (const e of entries) emPreparo.add(e.key)
+      try {
+        for (const e of entries) {
+          const m = e.itemId ? byId[e.itemId] : null
+          const v = capturar(e, m, { pip: await pipDe(e, m), codigo, agora: o.agora?.() })
+          if (!v) continue
+          const lista = (dados.anteriores[e.key] || []).filter((x) => !mesmaVersao(x, v))
+          dados.anteriores[e.key] = [v, ...lista].slice(0, MAX_ANTERIORES)
+        }
+        gravar()
+      } finally {
+        // Logo depois, a tarefa entra na fila e as coisas dela ficam de fora da conferência por estarem numa tarefa viva.
+        for (const e of entries) emPreparo.delete(e.key)
       }
-      gravar()
       return codigo
     },
-    /** Depois de atualizar: a versão guardada que ficou igual à em uso (nada mudou) sai da lista. */
+    /** A cada leitura do que está instalado (fora das coisas de uma tarefa viva): a guardada igual à em uso sai da lista. */
     conferir,
-    /** Volta que terminou como passo da pessoa: a versão sai da lista quando o que está instalado ficar igual a ela. */
-    voltaManual(key: string) {
-      voltasManuais.add(key)
-    },
-    /** A cada leitura do que está instalado: confere as voltas manuais pendentes. */
-    conferirManuais: (entries: Entry[], byId: Record<string, CatalogItem>) => conferir(entries.filter((e) => voltasManuais.has(e.key)), byId),
     anterior: (key: string): PreviousVersion | null => dados.anteriores[key]?.[0] || null,
     /** A mais nova de cada item, para a janela. */
     todas(): Record<string, PreviousVersion> {

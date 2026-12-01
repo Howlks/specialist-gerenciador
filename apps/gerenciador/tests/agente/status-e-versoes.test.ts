@@ -1,14 +1,16 @@
 // Situação de atualização e versões anteriores: pré-versão, falha do npm, do git e do marketplace (sem dizer
 // "atualizado" sem ter conferido) e a lista de versões guardadas. Tudo com pasta temporária e comandos falsos.
-import { mkdtempSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import type { Catalog } from '../../src/shared/catalog'
 import type { Entry } from '../../src/shared/types'
 import { createClaude } from '../../src/agente/claude'
+import { createController } from '../../src/agente/controller'
 import { createEnv } from '../../src/agente/env'
-import type { ExecLike } from '../../src/agente/exec'
+import { type ExecLike, createExec } from '../../src/agente/exec'
+import { createRegistry, createSettings } from '../../src/agente/store'
 import { S, cmpVersion, createUpdater, npmOutdated } from '../../src/agente/status'
 import { criarVersoes, novidades } from '../../src/agente/versoes'
 import type { CatalogItem } from '../../src/shared/catalog'
@@ -188,25 +190,26 @@ describe('versões anteriores', () => {
     await v.antesDeAtualizar([{ ...plug, version: '1.0.0' }], byId)
     await v.antesDeAtualizar([{ ...plug, version: '1.1.0' }], byId)
     // Em 1.2.0; a volta para 1.1.0 terminou como passo da pessoa.
-    v.voltaManual(plug.key)
-    expect(await v.conferirManuais([{ ...plug, version: '1.2.0' }], byId)).toBe(false)
+    expect(await v.conferir([{ ...plug, version: '1.2.0' }], byId)).toBe(false)
     expect(v.anterior(plug.key)?.version).toBe('1.1.0')
     // A pessoa baixou a 1.1.0: a próxima leitura tira a usada e o Voltar oferece a 1.0.0.
-    expect(await v.conferirManuais([{ ...plug, version: '1.1.0' }], byId)).toBe(true)
+    expect(await v.conferir([{ ...plug, version: '1.1.0' }], byId)).toBe(true)
     expect(v.anterior(plug.key)?.version).toBe('1.0.0')
     expect(criarVersoes({ ctx }).anterior(plug.key)?.version).toBe('1.0.0')
-    // Sem volta manual pendente, a leitura não mexe na lista.
-    expect(await v.conferirManuais([{ ...plug, version: '1.0.0' }], byId)).toBe(false)
-    expect(v.anterior(plug.key)?.version).toBe('1.0.0')
   })
 
-  test('atualizar de novo tira a volta manual pendente', async () => {
-    const v = criarVersoes({ ctx: { data: tmp() } })
-    await v.antesDeAtualizar([{ ...plug, version: '1.0.0' }], byId)
-    v.voltaManual(plug.key)
-    await v.antesDeAtualizar([{ ...plug, version: '1.1.0' }], byId)
-    expect(await v.conferirManuais([{ ...plug, version: '1.1.0' }], byId)).toBe(false)
-    expect(v.anterior(plug.key)?.version).toBe('1.1.0')
+  test('a versão sendo guardada para uma atualização não sai numa leitura no meio', async () => {
+    let solta: (() => void) | null = null
+    const exec = { tool: () => new Promise((r) => (solta = () => r({ code: 0, err: '', out: 'kokoro==0.9.1\n' }))) }
+    const v = criarVersoes({ ctx: { data: tmp() }, exec: exec as never })
+    const plugAtual = { ...plug, version: '1.0.0' }
+    // Guarda o plugin (na hora) e espera o pip da pasta.
+    const guardando = v.antesDeAtualizar([plugAtual, pasta], byId)
+    await new Promise((r) => setTimeout(r, 10))
+    expect(await v.conferir([plugAtual], byId)).toBe(false)
+    solta!()
+    await guardando
+    expect(v.anterior(plug.key)?.version).toBe('1.0.0')
   })
 
   test('novidades por commit começam no commit em uso, não no guardado de antes da última atualização', async () => {
@@ -239,5 +242,109 @@ describe('versões anteriores', () => {
     expect(pendente?.from).toBe('1.1.0')
     const feita = await novidades({ ...plug, version: '1.1.0' }, byId.x, { status: 'atualizado', latest: '1.1.0' }, v.anterior(plug.key), undefined, 'pt')
     expect(feita?.from).toBe('1.0.0')
+  })
+})
+
+describe('versões anteriores no agente (fila e leitura do que está instalado)', () => {
+  const C0 = 'a'.repeat(40)
+  const C1 = 'b'.repeat(40)
+  const C2 = 'c'.repeat(40)
+  const KEY = 'skill:x'
+
+  /** O agente numa casa falsa, com PATH vazio (nenhum comando de verdade roda) e a skill x num commit qualquer. */
+  function agente(casa: string) {
+    const ctx = createEnv({ home: casa, os: 'linux', env: {} })
+    const exec = createExec({ os: ctx.os, env: {}, home: casa, path: mkdtempSync(join(tmpdir(), 'sa-path-')) })
+    let avisar: (() => void) | null = null
+    const c = createController({
+      ctx, here: casa, settings: createSettings(ctx), registry: createRegistry(ctx), lang: () => 'pt', version: '0.0.0', emit: () => {},
+      fetch: async () => new Response('', { status: 404 }), openUrl: () => {}, trash: async () => false, exec, onChanged: () => avisar?.(),
+    })
+    /** Espera o fim do que vem depois da próxima tarefa (o rescan). */
+    const depoisDaTarefa = () => new Promise<void>((r) => (avisar = r))
+    return { c, ctx, depoisDaTarefa }
+  }
+  function skillNoCommit(casa: string, commit: string) {
+    const dir = join(casa, '.claude', 'skills', 'x')
+    mkdirSync(join(dir, '.git'), { recursive: true })
+    writeFileSync(join(dir, 'SKILL.md'), '---\nname: x\ndescription: teste\n---\n')
+    writeFileSync(join(dir, '.git', 'config'), '[remote "origin"]\n\turl = https://github.com/dono/x.git\n')
+    writeFileSync(join(dir, '.git', 'HEAD'), commit + '\n')
+  }
+  /** Guarda as versões C0 e C1 (C1 no topo), como duas atualizações feitas. */
+  async function comHistorico(c: ReturnType<typeof agente>['c'], casa: string) {
+    skillNoCommit(casa, C0)
+    await c.rescan()
+    await c.versoes.antesDeAtualizar(c.entries, c.index.byId)
+    skillNoCommit(casa, C1)
+    await c.rescan()
+    await c.versoes.antesDeAtualizar(c.entries, c.index.byId)
+  }
+
+  test('atualização que termina sem mudar o commit: a guardada sai e a útil volta ao topo', async () => {
+    const casa = tmp()
+    const { c, depoisDaTarefa } = agente(casa)
+    await comHistorico(c, casa)
+    expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
+    // Uma leitura no meio, com a tarefa ainda na fila, não mexe na guardada.
+    let soltar: (() => void) | null = null
+    c.jobs.add({ kind: 'update', title: 'x', targets: [KEY], steps: [{ k: 'fn', label: 'git pull', run: () => new Promise((r) => (soltar = () => r({ ok: false }))) }] })
+    await new Promise((r) => setTimeout(r, 20))
+    await c.rescan()
+    expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
+    const fim = depoisDaTarefa()
+    soltar!()
+    await fim
+    expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
+  })
+
+  test('atualização cancelada na fila: a guardada sai assim que ela sai da fila', async () => {
+    const casa = tmp()
+    const { c, depoisDaTarefa } = agente(casa)
+    await comHistorico(c, casa)
+    let soltar: (() => void) | null = null
+    c.jobs.add({ kind: 'enable', title: 'outra', steps: [{ k: 'fn', label: 'espera', run: () => new Promise((r) => (soltar = () => r({ ok: true }))) }] })
+    const job = c.jobs.add({ kind: 'update', title: 'x', targets: [KEY], steps: [{ k: 'fn', label: 'git pull', run: () => ({ ok: true }) }] })
+    await new Promise((r) => setTimeout(r, 20))
+    const fim = depoisDaTarefa()
+    expect(c.jobs.cancel(job.id)).toBe(true)
+    await fim
+    expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
+    soltar!()
+  })
+
+  test('o agente reiniciou com a atualização perdida: a primeira leitura tira a guardada', async () => {
+    const casa = tmp()
+    await comHistorico(agente(casa).c, casa)
+    const { c } = agente(casa)
+    expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
+    await c.rescan()
+    expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
+  })
+
+  test('volta com resultado ok: só a versão usada sai (a leitura depois dela não tira mais uma)', async () => {
+    const casa = tmp()
+    const { c, depoisDaTarefa } = agente(casa)
+    await comHistorico(c, casa)
+    skillNoCommit(casa, C2)
+    await c.rescan()
+    const fim = depoisDaTarefa()
+    c.jobs.add({ kind: 'rollback', title: 'x', targets: [KEY], steps: [{ k: 'header', key: KEY, label: 'x' }, { k: 'fn', label: 'git reset', run: () => (skillNoCommit(casa, C1), { ok: true }) }] })
+    await fim
+    expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
+  })
+
+  test('volta feita pela pessoa: a leitura seguinte tira a versão já em uso', async () => {
+    const casa = tmp()
+    const { c } = agente(casa)
+    await comHistorico(c, casa)
+    // Atualizou de C1 para C2 de verdade: a guardada fica.
+    skillNoCommit(casa, C2)
+    await c.rescan()
+    expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
+    // A pessoa voltou para C1 por fora: o Voltar passa a oferecer C0.
+    skillNoCommit(casa, C1)
+    await c.rescan()
+    expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
   })
 })

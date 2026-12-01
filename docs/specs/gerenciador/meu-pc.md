@@ -26,7 +26,7 @@ R14. Item com `req.from` recebe o veredito do item base, na janela e no núcleo.
 ## Arquivos
 
 - `apps/gerenciador/src/agente/workers/hw-worker.ts:13` — detecção, ferramentas e disco
-- `apps/gerenciador/src/agente/controller.ts:139` — `detectHw`; `runWorker` na linha 124
+- `apps/gerenciador/src/agente/controller.ts:144` — `detectHw`; `runWorker` na linha 129
 - `apps/gerenciador/src/interface/src/state/actions.ts:170` — `refreshHw` e `seeFits`
 - `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:30` — a tela e a contagem (linha 51)
 - `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — oferta de nuvem
@@ -49,6 +49,6 @@ R14. Item com `req.from` recebe o veredito do item base, na janela e no núcleo.
 - `pc.note` nunca aparece na janela: nem a mensagem de erro da R4 (`hw-worker.ts:17`), nem o aviso "use --vram" (`packages/core/src/hardware.ts:122`). `PcScreen.tsx` não lê `note`.
 - Não há como corrigir a placa ou a VRAM na janela; `applyOverrides` só é usado em `packages/cli` (`--gpu`, `--vram`, `--ram`).
 - A janela não usa o veredito do núcleo, e as cópias já diferem: Mac sem RAM dá `none` no núcleo (`packages/core/src/hardware.ts:213`) e, na janela, VRAM 0, que cai em `no` ou no caminho do processador (`apps/gerenciador/src/interface/src/lib/verdict.ts:22`).
-- Worker que cai (erro ou saída sem mensagem) devolve `hw` nulo (`apps/gerenciador/src/agente/controller.ts:134`). A tela fica no spinner "Detectando o seu computador" sem fim (`PcScreen.tsx:38`); depois de "Atualizar", o dado anterior se perde (`actions.ts:171`).
-- `detectHw` não junta pedidos simultâneos: se a janela pede antes de acabar a detecção do início, roda outro worker. `apps/gerenciador/src/agente/controller.ts:140`
+- Worker que cai (erro ou saída sem mensagem) devolve `hw` nulo (`apps/gerenciador/src/agente/controller.ts:139`). A tela fica no spinner "Detectando o seu computador" sem fim (`PcScreen.tsx:38`); depois de "Atualizar", o dado anterior se perde (`actions.ts:171`).
+- `detectHw` não junta pedidos simultâneos: se a janela pede antes de acabar a detecção do início, roda outro worker. `apps/gerenciador/src/agente/controller.ts:145`
 - Item com `req.from` só entra na conta do Meu PC se tiver `req.v` ou `req.r` próprio, embora o veredito siga o item base. `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:51`

@@ -35,7 +35,7 @@ R17. Plugin do marketplace `skills-dir` vira `kind: 'skill'`. Dois plugins ligad
 - `apps/gerenciador/src/agente/store.ts:29` — registro do "já tenho"
 - `apps/gerenciador/src/agente/ops.ts:147` — passo `forget` ao remover
 - `apps/gerenciador/src/agente/rpc.ts:199` — `settings` e `mark`
-- `apps/gerenciador/src/agente/controller.ts:95` — `rescan`
+- `apps/gerenciador/src/agente/controller.ts:97` — `rescan`
 
 ## Testes
 

@@ -17,7 +17,7 @@ R6. Programa do npm: `npm install -g <pacote>@<versão>`.
 R7. Plugin e programa sem npm: a página de releases do GitHub filtrada pela versão, como passo da pessoa.
 R8. Sem jeito de voltar, a coisa não mostra o botão.
 R9. A volta pede a chave da janela e sempre passa pelo modal, que mostra a versão alvo, de quando é, o código do plano e se é passo manual.
-R10. Depois de uma volta com resultado `ok`, a versão usada sai da lista. Volta com resultado `manual` (passo da pessoa) fica pendente até o agente reiniciar: a cada leitura do que está instalado, se a versão em uso ficou igual à guardada (mesmos `version`, `commit` e pip), ela sai da lista. Uma atualização nova da coisa tira a pendência. Depois de uma atualização, se a versão em uso é igual à guardada antes dela (a atualização falhou ou já estava na última), a guardada sai da lista e a anterior volta ao topo. Com pip guardado e sem conseguir ler o pip de agora, nada sai.
+R10. Depois de uma volta com resultado `ok`, a versão usada sai da lista. A cada leitura do que está instalado (a do início do agente, a do fim de cada tarefa, inclusive a cancelada na fila, e o botão), a versão guardada mais nova que ficou igual à em uso (mesmos `version`, `commit` e pip) sai da lista e a anterior volta ao topo: a atualização não mudou nada (falhou, já estava na última, foi cancelada ou se perdeu ao fechar o agente) ou a volta já aconteceu (inclusive a feita pela pessoa, como a do plugin pela página). Ficam de fora as coisas de uma tarefa na fila, rodando ou em espera, e as que estão sendo guardadas para uma atualização. Com versão ou commit diferentes, nem lê o pip; com pip guardado e sem conseguir ler o pip de agora, nada sai.
 R11. Ignorar: `ignoreVersion(chave, versão)`, só com a chave da janela (sem ela, 403 `confirmar`). A versão segue `^[\w.+-]{1,64}$`. Chave desconhecida ou versão inválida dá erro.
 R12. Versão ignorada: a situação vira `atualizado` com a marca `ignored`, enquanto a última versão for igual à ignorada. A marca fica gravada até `ignoreVersion(chave, null)`, que volta a avisar.
 R13. Novidades por commit: só o link `https://github.com/<repo>/compare/<de>...<para|HEAD>`, sem chamar a rede. Com atualização pendente (situação `atualizar` para uma versão diferente da em uso: a gaveta e a tarefa que ainda não rodou), o `de` é o commit em uso; sem ele, o commit guardado mais novo. Senão (a tarefa terminada na Fila, com a versão nova já em uso), o `de` é o commit guardado mais novo; sem ele, o em uso. O `from` das novidades por versão segue a mesma regra com a versão.
@@ -38,24 +38,22 @@ R23. `ignoreVersion` sem conseguir gravar dá erro e a marca não fica valendo; 
 - `apps/gerenciador/src/agente/versoes.ts:94` — como cada coisa volta
 - `apps/gerenciador/src/agente/versoes.ts:107` — passos de voltar
 - `apps/gerenciador/src/agente/versoes.ts:132` — versão ignorada
-- `apps/gerenciador/src/agente/versoes.ts:151` — gravação e a falha guardada; `:175` — a guardada igual à em uso sai; `:292` — passo de aviso da tarefa
-- `apps/gerenciador/src/agente/versoes.ts:259` — novidades
+- `apps/gerenciador/src/agente/versoes.ts:151` — gravação e a falha guardada; `:178` — a guardada igual à em uso sai (R10); `:303` — passo de aviso da tarefa
+- `apps/gerenciador/src/agente/versoes.ts:264` — novidades
 - `apps/gerenciador/src/agente/rpc.ts:159` — chamadas `rollback`, `ignoreVersion`, `changelog`
-- `apps/gerenciador/src/agente/controller.ts:171` — depois da tarefa: tira a versão usada, marca a volta manual, confere a atualização e verifica de novo; `:95` — a cada leitura, as voltas manuais
+- `apps/gerenciador/src/agente/controller.ts:176` — depois da tarefa: tira a versão usada e verifica de novo; `:97` — a cada leitura, a guardada igual à em uso sai (R10); `apps/gerenciador/src/agente/jobs.ts:252` — a tarefa cancelada na fila também passa pelo fim
 - `apps/gerenciador/src/interface/src/features/versoes/Versoes.tsx:14` — novidades, ações na gaveta e modal de voltar
 - `apps/gerenciador/src/interface/src/main.tsx:35` — link `?voltar=`
 
 ## Testes
 
 - `apps/gerenciador/tests/agente/versoes.test.ts` — o que é guardado, limite de 5 (só com commit), cada jeito de voltar, ignorar, novidades por commit e por versão, sem internet.
-- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — tirar a repetida com pip (R3), atualização que não mudou nada, pip que não deu para ler e volta manual (R10), `de` das novidades (R13). Sem teste da ligação no `controller.ts`.
+- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — tirar a repetida com pip (R3), atualização que não mudou nada, pip que não deu para ler, volta manual e a versão sendo guardada (R10), `de` das novidades antes e depois de atualizar (R13); com o agente numa casa falsa: atualização que termina sem mudar o commit, cancelada na fila, perdida ao reiniciar, volta `ok` e volta feita pela pessoa (R10).
 - `apps/gerenciador/tests/interface/versoes.test.tsx` — modal de voltar, ignorar e desfazer, novidades só ao abrir.
 - `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — arquivo que não grava: versão na memória, aviso na tarefa em português e inglês, gravação seguinte e erro ao ignorar (R22, R23); `apps/gerenciador/tests/interface/versao-nao-gravada.test.ts` — o aviso na janela (R23).
 
 ## Falhas conhecidas
 
-- Volta manual pendente vale só na memória: se o agente reinicia antes de a pessoa voltar, a versão guardada já em uso fica no topo até a próxima atualização. `apps/gerenciador/src/agente/versoes.ts:172`
-- Depois de uma volta (R10), se o arquivo não grava, a versão usada sai da lista só na memória, sem aviso: ao reiniciar, o botão oferece de novo a versão já em uso. `apps/gerenciador/src/agente/versoes.ts:224`
 - Se o filtro tira todos os pacotes do pip, o passo vira `uv pip install --torch-backend=auto` sem pacote (suspeita: o uv recusa e a volta falha). `apps/gerenciador/src/agente/versoes.ts:123`
-- A API do GitHub é chamada sem token: o limite de 60 pedidos por hora por IP esgota fácil. `apps/gerenciador/src/agente/versoes.ts:275`
+- A API do GitHub é chamada sem token: o limite de 60 pedidos por hora por IP esgota fácil. `apps/gerenciador/src/agente/versoes.ts:286`
 - Plugin não tem como fixar versão: voltar de verdade depende de a pessoa baixar à mão.

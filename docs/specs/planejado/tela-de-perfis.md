@@ -43,7 +43,7 @@ R24. Os textos novos saem em português e em inglês. O modo demonstração tem 
 ## Arquivos
 
 - `apps/gerenciador/src/agente/perfis.ts` (novo) — cria o controlador do núcleo e implementa `contexto`, `perfis`, `perfilPlano`, `perfilSalvar`, `perfilApagar`, `perfilFixar`, `tetoSalvar` e os passos das tarefas
-- `apps/gerenciador/src/agente/rpc.ts:93` — `naJanela` e as chamadas novas; `apps/gerenciador/src/agente/controller.ts:161` — `handleRequest` para `profile` e `restore`
+- `apps/gerenciador/src/agente/rpc.ts:93` — `naJanela` e as chamadas novas; `apps/gerenciador/src/agente/controller.ts:166` — `handleRequest` para `profile` e `restore`
 - `apps/gerenciador/src/agente/servidor.ts:315` — `/api/pedido` com `perfil`, `restaurar`, `abrir` e `janela`; `apps/gerenciador/src/agente/inicio.ts:144` — `aoPedido`
 - `apps/gerenciador/src/shared/api.ts:25` — `SaCalls`; `apps/gerenciador/src/shared/types.ts:144` — `JobKind`; `:253` — `RequestAction` e `PlanRequest` com `ia`
 - `apps/gerenciador/src/interface/src/features/perfis/` (novo) — `PerfisScreen`, abas, editor, `PerfilModal`; `apps/gerenciador/src/interface/src/features/shell/views.ts:12` e `apps/gerenciador/src/interface/src/features/shell/Sidebar.tsx:11` — a tela e o item do menu; `apps/gerenciador/src/interface/src/state/store.ts:25` — `View` e `Modal`; `apps/gerenciador/src/interface/src/state/request-actions.ts:30` — `openRequest`
@@ -60,7 +60,7 @@ R24. Os textos novos saem em português e em inglês. O modo demonstração tem 
 
 ## Falhas conhecidas
 
-- O gerenciador não usa o controlador: Instalados não mostra o que a biblioteca guardou, e a skill guardada por um perfil some de lá (`apps/gerenciador/src/agente/controller.ts:96`; veja `planejado/gerenciador-em-todas-as-ias.md`).
+- O gerenciador não usa o controlador: Instalados não mostra o que a biblioteca guardou, e a skill guardada por um perfil some de lá (`apps/gerenciador/src/agente/controller.ts:98`; veja `planejado/gerenciador-em-todas-as-ias.md`).
 - As duas contas de tokens de skill divergem: `apps/gerenciador/src/agente/scanner.ts:95` e `packages/core/src/controlador/tokens.ts:15`. A tela Perfis usa a do núcleo; Instalados, a outra.
 - `perfil` aplica sem perguntar (`packages/cli/src/commands/perfil.ts:63`) e o `--sim` é recusado por `checkFlags` (`packages/cli/src/args.ts:126`).
 - `mudarFixos` lê `perfis.json` ilegível como `{}` e regrava o arquivo só com `fixos` (`packages/core/src/node/controlador/controlador.ts:420`); `configPerfis` descarta `orcamento` e `ferramentas` (`:98-101`).
