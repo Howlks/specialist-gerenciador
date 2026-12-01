@@ -78,6 +78,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       steps,
       items: plan.items.map((it) => ({ id: it.m.id, name: it.m.name, status: it.status, reason: it.reason || null, why: it.why ? it.why.id : null })),
       prereqs: plan.prereqs.map((p) => ({ id: p.id, label: p.label, found: p.found })),
+      warnings: plan.notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) })),
       torch: plan.torch,
       base: plan.base,
     }

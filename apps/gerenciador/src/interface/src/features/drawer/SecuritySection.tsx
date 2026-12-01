@@ -14,6 +14,8 @@ const TONE_CLASS = { ok: s.ok, stale: s.stale, dead: s.dead }
 export function SecuritySection({ item: m }: { item: CatalogItem }) {
   const { t, tl, en, relDay } = useI18n()
   const catalog = useUi((st) => st.catalog)
+  // O alerta de projeto novo e o ponto de popular usam o limite de estrelas do catálogo.
+  const limite = catalog?.limiteEstrelas ?? 500
   const sg = m.seg
   const n = securityLevel(m)
   if (!sg || !n) return null
@@ -23,7 +25,7 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
     <div key={x.id + i} className={cx(s.finding, x.nivel === 'risco' && s.risco, x.nivel === 'info' && s.info)}>
       <Icon name={x.nivel === 'info' ? 'info' : 'alert'} />
       <span>
-        {tl('sega.' + x.id)}
+        {tl('sega.' + x.id, limite)}
         {x.arquivo && (
           <>
             {' '}
@@ -56,7 +58,7 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
               ) : (
                 <span className={s.unknown}>—</span>
               )}
-              <span>{tl('segc.' + c.id)}</span>
+              <span>{tl('segc.' + c.id, limite)}</span>
             </div>
           ))}
         </div>

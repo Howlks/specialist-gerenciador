@@ -1,4 +1,5 @@
 // Dados que passam entre o agente local e a janela do gerenciador.
+import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { PC as CorePC } from '@specialist-agent/core/types'
 import type { Catalog, OS } from './catalog.ts'
 
@@ -176,10 +177,17 @@ export interface PlanItem {
   why: string | null
 }
 
+/** Um aviso do plano, montado pelo núcleo (planNotices); a janela escreve o texto no idioma dela. */
+export interface PlanWarning {
+  k: PlanNoticeKind
+  ids: string[]
+}
+
 export interface Plan {
   steps: JobStep[]
   items: PlanItem[]
   prereqs: { id: string; label: string; found: boolean | null }[]
+  warnings: PlanWarning[]
   torch: string
   base: string
 }

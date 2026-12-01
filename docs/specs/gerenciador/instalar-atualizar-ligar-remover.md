@@ -10,7 +10,7 @@ Monta os passos de cada ação e põe na fila. O plano de instalar vem do núcle
 
 R1. Instalar: o primeiro passo cria a pasta base. Depois vêm os pré-requisitos que faltam e, por item, um cabeçalho e os passos dele. Item sem versão para o sistema (`skip`) fica fora.
 R2. Passo com `sudo` ou com o instalador do Homebrew não roda na janela: vira "copie e rode no terminal".
-R3. `plan` devolve o plano sem as funções, para a janela mostrar antes de confirmar. Leva itens, pré-requisitos, `torch` e pasta base.
+R3. `plan` devolve o plano sem as funções, para a janela mostrar antes de confirmar. Leva itens, pré-requisitos, os avisos do núcleo (tipo e ids, `planNotices`), `torch` e pasta base.
 R4. Atualizar plugin: `claude plugin marketplace update <mkt>` (3 min) e `claude plugin update <id> --json` (5 min). Marketplace `builtin` e `skills-dir` pulam o primeiro.
 R5. Se o marketplace pedir para rodar um comando, a tarefa para e mostra o comando e o sha256. Com o aceite, roda de novo com `--accept-command <valor>`. Sem o aceite, o passo falha.
 R6. Atualizar skill: `git -C <pasta real> pull --ff-only`. Pasta com remoto: `git -C <pasta> pull --ff-only`, sem resolver o link. Depois, item `pip`: `uv pip install --upgrade --torch-backend=auto <pkgs>`; item `repo`: os passos `shell` e `exec` que não são `git` do item, com o `torch` do PC.
@@ -30,7 +30,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 ## Arquivos
 
 - `apps/gerenciador/src/agente/ops.ts:55` — plano de instalar
-- `apps/gerenciador/src/agente/ops.ts:90` — passos de atualizar, ligar, desligar e remover
+- `apps/gerenciador/src/agente/ops.ts:91` — passos de atualizar, ligar, desligar e remover
 - `apps/gerenciador/src/agente/claude.ts:224` — plugin; `:252` — skill; `:261` — conector; `:214` — `~/.claude.json` sem o `claude`
 - `apps/gerenciador/src/agente/sistema.ts:190` — lixeira
 - `apps/gerenciador/src/agente/rpc.ts:141` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
@@ -41,7 +41,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 
 - `apps/gerenciador/tests/agente/core.test.ts` — desligar skill e conector e devolver igual; passo com senha vira "copie e rode"; plano em inglês; `:384` — arquivo ilegível não é regravado, cópia `.sa-bak` e `disabled/mcp.json` com modo 600 (R11, R18).
 - `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — mover a pasta da skill para outro disco com cópia que falha no meio, a cópia em andamento fora da lista de pastas, e a origem que não sai depois da cópia, com a linha do log nos dois idiomas (R10).
-- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — atualizar programa com `{TORCH}` usa `cuda` num PC NVIDIA (R7).
+- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — atualizar programa com `{TORCH}` usa `cuda` num PC NVIDIA (R7); o plano leva os avisos do núcleo (R3).
 - `apps/gerenciador/tests/agente/agente.test.ts:219` — com a lixeira esperando o sistema, as outras chamadas respondem (R16).
 - `apps/gerenciador/tests/interface/app.test.tsx` — instalar pelo Descobrir até a Fila; ligar e desligar com o item ocupado.
 - Sem teste para `can` falso nem para remoção que falha antes de tirar do `registry.json`.
@@ -51,9 +51,8 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - Nada é fixado por commit ou hash: instalar e atualizar pegam o HEAD do repositório de terceiros. O selo de segurança não bloqueia nada aqui.
 - A lixeira própria usa só `renameSync`, sem copiar entre discos. Pasta em outro disco que a lixeira do sistema recusou faz a remoção falhar. No Mac, pasta em outro volume falha nas duas. `apps/gerenciador/src/agente/sistema.ts:183`, `apps/gerenciador/src/agente/sistema.ts:205`
 - `update` ignora `can.update`: pede `git pull` em skill sem remoto e atualiza plugin `builtin`. `apps/gerenciador/src/agente/rpc.ts:155`, `apps/gerenciador/src/agente/scanner.ts:96`
-- O ramo que abre `ms-settings:appsfeatures` ou mostra a nota de desinstalar nunca roda, porque programa sem npm não pode ser removido. `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/scanner.ts:153`
-- O plano entregue à janela não leva os avisos do núcleo (PC fraco, modelos grandes, poucas estrelas, PyTorch). `apps/gerenciador/src/agente/ops.ts:77`, `packages/core/src/plan.ts:229`
+- O ramo que abre `ms-settings:appsfeatures` ou mostra a nota de desinstalar nunca roda, porque programa sem npm não pode ser removido. `apps/gerenciador/src/agente/ops.ts:156`, `apps/gerenciador/src/agente/scanner.ts:153`
 - Falha no `claude plugin marketplace update` é ignorada e o `plugin update` roda mesmo assim. `apps/gerenciador/src/agente/claude.ts:242`
-- O `pip` de atualizar pasta monta o comando em shell com `pkgs` sem aspas. `apps/gerenciador/src/agente/ops.ts:107`
+- O `pip` de atualizar pasta monta o comando em shell com `pkgs` sem aspas. `apps/gerenciador/src/agente/ops.ts:108`
 - `removeMcp` apaga a cópia guardada antes do `mcp remove`. Se o comando falha, a cópia já se perdeu. `apps/gerenciador/src/agente/claude.ts:293`
 - O agente não confere se o valor do aceite é o sha256 mostrado; confia na janela. `apps/gerenciador/src/agente/rpc.ts:211`, `apps/gerenciador/src/agente/jobs.ts:166`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`

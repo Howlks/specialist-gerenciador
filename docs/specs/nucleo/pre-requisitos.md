@@ -33,7 +33,7 @@ R19. O comando `pc` do terminal lista todos os ids de R1 com ✓ ou ✗.
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`
 - `packages/core/src/prereqs.ts:47` — `prereqSteps`
 - `packages/core/src/node/prereqs.ts:21` — `hasPrereq`
-- `packages/core/src/plan.ts:215` — rótulos, `missing` e `installsClaude` no plano
+- `packages/core/src/plan.ts:260` — rótulos, `missing` e `installsClaude` no plano
 - `packages/cli/src/install/print.ts:56` — marca ✓, ✗ ou ? no plano do terminal
 - `packages/cli/src/commands/pc.ts:26` — linha "Ferramentas" do comando `pc`
 

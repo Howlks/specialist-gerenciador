@@ -1,6 +1,6 @@
 // Plano de instalação: a lista de passos de cada item, os pré-requisitos e os avisos.
 // Não executa nada: o terminal e o app recebem o plano e rodam do jeito deles.
-import { isNew } from './catalog.ts'
+import { isNew, securityLevel } from './catalog.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, type PrereqTexts } from './prereqs.ts'
 import { resolveDeps } from './resolve.ts'
@@ -141,23 +141,66 @@ export interface PlannedItem extends ItemPlan {
   why: CatalogItem | null
 }
 
-/** Avisos do plano: o que não roda no PC, modelos grandes, projetos novos e a versão do PyTorch. */
-export function planWarnings(items: PlannedItem[], cat: Pick<Catalog, 'limiteEstrelas'>, index: CatalogIndex, { pc, torch }: { pc: Partial<PC> | null; torch: string }): string[] {
-  const w: string[] = []
+/**
+ * Tipo de aviso do plano: risco na análise de segurança, não roda no PC, no limite, não sei se roda,
+ * modelos grandes, projeto novo e versão do PyTorch.
+ */
+export type PlanNoticeKind = 'risco' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch'
+
+export interface PlanNotice {
+  k: PlanNoticeKind
+  /** Os itens do aviso; `d` é o motivo do veredito (só em `no` e `slow`). */
+  items: { m: CatalogItem; d?: string }[]
+}
+
+/**
+ * Os avisos do plano, sem texto: o terminal mostra com `planWarnings` e o gerenciador, no idioma da janela.
+ * Só olham os itens não pulados.
+ */
+export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'limiteEstrelas'>, index: Pick<CatalogIndex, 'byId'>, { pc }: { pc: Partial<PC> | null; torch: string }): PlanNotice[] {
+  const out: PlanNotice[] = []
+  const add = (k: PlanNoticeKind, list: PlanNotice['items']) => {
+    if (list.length) out.push({ k, items: list })
+  }
   const active = items.filter((it) => it.status !== 'skip').map((it) => it.m)
+  add('risco', active.filter((m) => securityLevel(m) === 'risco').map((m) => ({ m })))
   if (pc) {
     const judged = active.filter((m) => m.env.includes('app') || m.req.from).map((m) => ({ m, v: verdict(m, pc, index.byId) }))
     const pick = (k: string) => judged.filter((x) => x.v.k === k)
-    if (pick('no').length) w.push(`Não rodam bem no seu PC: ${pick('no').map((x) => `${x.m.name} (${reason(x.v.d)})`).join(', ')}. Dá para instalar, mas vai falhar ou ficar muito lento.`)
-    if (pick('slow').length) w.push(`No limite no seu PC: ${pick('slow').map((x) => `${x.m.name} (${reason(x.v.t)})`).join(', ')}.`)
-    if (pick('none').length) w.push(`Não sei se rodam no seu PC: ${names(pick('none').map((x) => x.m))}. Veja com: ${CLI} pc`)
+    add('no', pick('no').map((x) => ({ m: x.m, d: reason(x.v.d) })))
+    add('slow', pick('slow').map((x) => ({ m: x.m, d: reason(x.v.t) })))
+    add('none', pick('none').map((x) => ({ m: x.m })))
   }
-  const models = active.filter((m) => m.models)
-  if (models.length) w.push(`Baixam modelos de IA de vários GB na primeira vez: ${names(models)}. Deixe espaço livre no disco.`)
-  const fresh = active.filter((m) => isNew(m, cat))
-  if (fresh.length) w.push(`Projetos novos, com menos de ${cat.limiteEstrelas} estrelas: ${names(fresh)}. Confira o código antes de instalar.`)
-  if (active.some(hasTorch)) w.push(`Programas com PyTorch vão usar a versão ${torch === 'cuda' ? 'para placa NVIDIA (cuda)' : 'para processador (cpu)'}.`)
-  return w
+  add('models', active.filter((m) => m.models).map((m) => ({ m })))
+  add('new', active.filter((m) => isNew(m, cat)).map((m) => ({ m })))
+  add('torch', active.filter(hasTorch).map((m) => ({ m })))
+  return out
+}
+
+/** Avisos do plano em português, para o terminal. */
+export function planWarnings(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'limiteEstrelas'>, index: Pick<CatalogIndex, 'byId'>, opts: { pc: Partial<PC> | null; torch: string }): string[] {
+  return planNotices(items, cat, index, opts).map((n) => noticeText(n, cat, opts.torch))
+}
+
+function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'limiteEstrelas'>, torch: string): string {
+  const list = names(items.map((x) => x.m))
+  const withWhy = items.map((x) => `${x.m.name} (${x.d})`).join(', ')
+  switch (k) {
+    case 'risco':
+      return `A análise de segurança achou risco em: ${list}. Leia os alertas do item antes de instalar.`
+    case 'no':
+      return `Não rodam bem no seu PC: ${withWhy}. Dá para instalar, mas vai falhar ou ficar muito lento.`
+    case 'slow':
+      return `No limite no seu PC: ${withWhy}.`
+    case 'none':
+      return `Não sei se rodam no seu PC: ${list}. Veja com: ${CLI} pc`
+    case 'models':
+      return `Baixam modelos de IA de vários GB na primeira vez: ${list}. Deixe espaço livre no disco.`
+    case 'new':
+      return `Projetos novos, com menos de ${cat.limiteEstrelas} estrelas: ${list}. Confira o código antes de instalar.`
+    case 'torch':
+      return `Programas com PyTorch vão usar a versão ${torch === 'cuda' ? 'para placa NVIDIA (cuda)' : 'para processador (cpu)'}.`
+  }
 }
 
 export interface PlanOptions {
@@ -191,6 +234,8 @@ export interface Plan {
   items: PlannedItem[]
   prereqs: PrereqStatus[]
   prereqSteps: Step[]
+  /** Os avisos sem texto, para quem mostra em outro idioma. */
+  notices: PlanNotice[]
   warnings: string[]
   installsClaude: boolean
   hasPrereq: (id: string) => boolean | null
@@ -219,6 +264,7 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
   const missing = prereqs.filter((p) => p.found === false).map((p) => p.id)
   const wantBrew = os === 'mac' && items.some((it) => it.status !== 'skip' && it.m.i.t === 'one' && /^brew\s/.test(it.m.i.mac || ''))
   const preSteps = prereqSteps(missing, os, { has, isRoot: !!opts.isRoot, wantBrew, tx: opts.prereqTx }, labels)
+  const notices = planNotices(items, cat, index, { pc, torch })
   return {
     os,
     base,
@@ -227,7 +273,8 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
     items,
     prereqs,
     prereqSteps: preSteps,
-    warnings: planWarnings(items, cat, index, { pc, torch }),
+    notices,
+    warnings: notices.map((n) => noticeText(n, cat, torch)),
     installsClaude: missing.includes('claude'),
     hasPrereq,
     labels,

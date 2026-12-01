@@ -41,7 +41,7 @@ R21. O retrato do computador que vai para o Drive deixa de fora o que está liga
 
 - `packages/core/src/catalogo-privado.ts` (novo) — `validarUrlPrivada` (R1) e `juntarPrivado`: dicionários, conferência, ids, `privado: true` e descartes (R9 a R13)
 - `packages/core/src/node/privado.ts` (novo) — lê `privado.json` e `catalog.json` da pasta, com o limite de 5 MB (R4, R9)
-- `packages/core/src/catalog.ts:180` — `isNew` falso para privado (R16); `packages/core/src/plan.ts:145` — aviso de itens privados
+- `packages/core/src/catalog.ts:180` — `isNew` falso para privado (R16); `packages/core/src/plan.ts:160` — aviso de itens privados
 - `packages/cli/src/commands/privado.ts` (novo); `packages/cli/src/args.ts:9`, `:11`, `:78` e `packages/cli/src/run.ts:76` — comando, apelido `private` e opção `sim` (R1 a R8)
 - `packages/cli/src/pro/repo.ts:46` — extrair `syncGit(url, dir, env)`; `syncProRepo` chama com o endereço de `:56` e não muda. A pasta vem por parâmetro, porque `PRO_DIR` (`:20`) usa a pasta real
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` e `getCatalog` juntam (R14)
