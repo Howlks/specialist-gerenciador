@@ -145,7 +145,23 @@ ok((await pedir(`${base}/api/entrada`, { method: "POST", headers: daJanela, body
 const ips = Object.values(networkInterfaces()).flat().filter((i) => i && i.family === "IPv4" && !i.internal).map((i) => i.address);
 for (const ip of ips.slice(0, 3)) ok(!(await pedir(`http://${ip}:${estado.porta}/saude`)), `não responde pela rede (${ip})`);
 
+/**
+ * No Windows, o atalho tem de apontar para o que existe: o Node (TargetPath) e o carregador (o primeiro argumento, entre
+ * aspas). O caminho do atalho vai pelo ambiente e a resposta volta só em ASCII, para o acento não depender da página de código.
+ */
+function atalhoAponta(lnk) {
+  const ps = `$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:SA_ATALHO)
+$c = if ($s.Arguments -match '^"([^"]+)"') { $Matches[1] } else { '' }
+'alvo=' + [int]([bool]$s.TargetPath -and (Test-Path -LiteralPath $s.TargetPath)) + ' carregador=' + [int]([bool]$c -and (Test-Path -LiteralPath $c))`;
+  try {
+    return execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], { env: { ...process.env, SA_ATALHO: lnk } }).toString().trim() === "alvo=1 carregador=1";
+  } catch {
+    return false;
+  }
+}
+
 for (const a of atalhos) ok(existsSync(a), `atalho ou início automático: ${a}`);
+if (so === "win") for (const a of atalhos.filter((x) => x.endsWith(".lnk") && existsSync(x))) ok(atalhoAponta(a), `o atalho aponta para o Node e o carregador que existem: ${a}`);
 if (so === "win") ok(chaveDesinstalar(), "aparece em Configurações > Aplicativos (para desinstalar)");
 if (so === "mac") ok(existsSync(join(HOME, "Applications", "Specialist Agent.app", "Contents", "Resources", "icone.icns")), "ícone do app no Mac");
 

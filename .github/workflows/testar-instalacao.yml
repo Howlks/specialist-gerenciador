@@ -70,6 +70,9 @@ jobs:
           ls -la "$RUNNER_TEMP/pacote"
       # Depois do npm ci e do npm pack: daqui em diante todos os passos usam a pasta pessoal nova.
       # O nome é montado pelo Node, letra por letra, para o acento não depender da página de código do shell.
+      # No Windows, o menu Iniciar, a pasta Inicializar e a área de trabalho saem de %USERPROFILE%, e o
+      # GetFolderPath devolve vazio para pasta que não existe: elas são criadas na casa nova, e o APPDATA
+      # passa a apontar para lá, como numa conta de verdade com acento no nome.
       - name: Pasta pessoal com espaço e acento
         if: matrix.casa == 'acento'
         shell: bash
@@ -79,9 +82,17 @@ jobs:
             const nome = "Jos" + String.fromCharCode(233) + " da Concei" + String.fromCharCode(231, 227) + "o";
             const casa = path.join(process.env.RUNNER_TEMP, nome);
             fs.mkdirSync(casa, { recursive: true });
-            const variavel = process.platform === "win32" ? "USERPROFILE" : "HOME";
-            fs.appendFileSync(process.env.GITHUB_ENV, variavel + "=" + casa + "\n");
-            console.log(variavel + " = " + casa);
+            const linhas = [];
+            if (process.platform === "win32") {
+              const roaming = path.join(casa, "AppData", "Roaming");
+              fs.mkdirSync(path.join(roaming, "Microsoft", "Windows", "Start Menu", "Programs", "Startup"), { recursive: true });
+              fs.mkdirSync(path.join(casa, "Desktop"), { recursive: true });
+              linhas.push("USERPROFILE=" + casa, "APPDATA=" + roaming);
+            } else {
+              linhas.push("HOME=" + casa);
+            }
+            fs.appendFileSync(process.env.GITHUB_ENV, linhas.join("\n") + "\n");
+            console.log(linhas.join("\n"));
           '
       - name: Instalar pelo comando do site (Mac e Linux)
         if: runner.os != 'Windows'
