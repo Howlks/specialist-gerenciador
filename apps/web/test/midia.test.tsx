@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { videoPlayer, packVideos, videosToShow, type CreatorVideo } from '@specialist-agent/core/media'
-import { validarCatalogo, validarPrevia, validarVideos } from '../../../scripts/validar.mjs'
+import { validateCatalog, validatePreview, validateVideos } from '../../../scripts/validate.mjs'
 import { itemPorId, packPorId, ITENS, PACKS } from '@/lib/catalogo'
 import { CSP_SITE } from '@/lib/csp'
 import { CartaoVideo, Videos } from '@/features/midia/CartaoVideo'
@@ -28,11 +28,11 @@ const existe = () => 1000
 
 describe('regras da prévia', () => {
   it('aceita a prévia completa com arquivos do próprio site', () => {
-    expect(validarPrevia(previa, 'pack x', { tamanho: existe })).toEqual([])
-    expect(validarPrevia({ ...previa, clipe: { ...imagem('/previas/agencia/clipe.mp4'), segundos: 12 } }, 'pack x', { tamanho: existe })).toEqual([])
+    expect(validatePreview(previa, 'pack x', { tamanho: existe })).toEqual([])
+    expect(validatePreview({ ...previa, clipe: { ...imagem('/previas/agencia/clipe.mp4'), segundos: 12 } }, 'pack x', { tamanho: existe })).toEqual([])
   })
   it('recusa link para fora, arquivo que falta ou grande, sem alt e licença fora da lista', () => {
-    const erros = (p: unknown, tamanho: (s: string) => number | null = existe) => validarPrevia(p, 'pack x', { tamanho }).join('\n')
+    const erros = (p: unknown, tamanho: (s: string) => number | null = existe) => validatePreview(p, 'pack x', { tamanho }).join('\n')
     expect(erros({ ...previa, antes: imagem('https://outro.site/imagem.webp') })).toMatch(/sem link para fora/)
     expect(erros(previa, () => null)).toMatch(/não existe/)
     expect(erros(previa, () => 900 * 1024)).toMatch(/passa de 400 KB/)
@@ -47,15 +47,15 @@ describe('regras da prévia', () => {
 
 describe('regras dos vídeos', () => {
   it('só YouTube e Instagram, com título, criador, canal e data', () => {
-    expect(validarVideos([video], 'item x')).toEqual([])
+    expect(validateVideos([video], 'item x')).toEqual([])
     const ig = { url: 'https://www.instagram.com/reel/C9abcdEFG/', titulo: 'Demo', criador: 'Ana', canal: 'https://www.instagram.com/ana.dev/', verificado: '2026-11-09' }
-    expect(validarVideos([ig], 'item x')).toEqual([])
-    expect(validarVideos([{ ...video, url: 'https://vimeo.com/1' }], 'item x').join()).toMatch(/youtube/)
-    expect(validarVideos([{ ...video, url: 'https://youtu.be/UtSSMs6ObqY' }], 'item x').join()).toMatch(/url/)
-    expect(validarVideos([{ ...video, canal: 'https://exemplo.com' }], 'item x').join()).toMatch(/canal/)
-    expect(validarVideos([{ ...video, verificado: undefined }], 'item x').join()).toMatch(/verificado/)
-    expect(validarVideos([video, video], 'item x').join()).toMatch(/repetido/)
-    expect(validarVideos([], 'item x').join()).toMatch(/lista/)
+    expect(validateVideos([ig], 'item x')).toEqual([])
+    expect(validateVideos([{ ...video, url: 'https://vimeo.com/1' }], 'item x').join()).toMatch(/youtube/)
+    expect(validateVideos([{ ...video, url: 'https://youtu.be/UtSSMs6ObqY' }], 'item x').join()).toMatch(/url/)
+    expect(validateVideos([{ ...video, canal: 'https://exemplo.com' }], 'item x').join()).toMatch(/canal/)
+    expect(validateVideos([{ ...video, verificado: undefined }], 'item x').join()).toMatch(/verificado/)
+    expect(validateVideos([video, video], 'item x').join()).toMatch(/repetido/)
+    expect(validateVideos([], 'item x').join()).toMatch(/lista/)
   })
   it('o catálogo migrou o campo antigo e tem 20 ou mais vídeos conferidos', () => {
     const cat = ler('data/catalogo.json')
@@ -68,7 +68,7 @@ describe('regras dos vídeos', () => {
       expect(itemPorId(id)!.videos!.some((v) => v.url === `https://www.youtube.com/watch?v=${yt}`)).toBe(true)
     }
     const velho = { ...cat, itens: cat.itens.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, video: 'https://youtu.be/NTUUzC7L_NQ' })) }
-    expect(validarCatalogo({ catalogo: velho, estatisticas: null }).join()).toMatch(/virou "videos"/)
+    expect(validateCatalog({ catalogo: velho, estatisticas: null }).join()).toMatch(/virou "videos"/)
   })
   it('player oficial sem tocar sozinho e os do idioma da página primeiro', () => {
     expect(videoPlayer(video.url)).toBe('https://www.youtube-nocookie.com/embed/UtSSMs6ObqY')
@@ -133,6 +133,6 @@ describe('política de conteúdo do site', () => {
   it('o catálogo inteiro passa nas regras', () => {
     expect(ITENS.length).toBeGreaterThan(100)
     expect(PACKS.length).toBeGreaterThan(10)
-    expect(validarCatalogo({ catalogo: ler('data/catalogo.json'), estatisticas: ler('data/estatisticas.json') })).toEqual([])
+    expect(validateCatalog({ catalogo: ler('data/catalogo.json'), estatisticas: ler('data/estatisticas.json') })).toEqual([])
   })
 })

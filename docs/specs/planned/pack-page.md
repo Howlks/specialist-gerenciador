@@ -12,7 +12,7 @@ R1. Static route `/packs/<id>` for each pack in `catalog/catalog.json`, generate
 R2. "Instalar" ("Install") tab, always the first: theme, name, tagline, goal, items with type and level, PC verdict, warnings, preview, videos and actions. The data and the actions are the card's (`site/packs.md` R8 to R14 and R16), with no new install rule.
 R3. "Segurança" ("Security") tab: one line per item, with the effective seal (`seg.revisado.nivel`, otherwise `seg.nivel`), the date of `seg.verificadoEm`, the commit when there is one and the count of findings per level. An item the daily check does not cover shows as "não lido" (`operations/catalog-security.md` R4 and R13). Each line opens the item's drawer.
 R4. "Aprender" tab: the pack's videos (`packVideos`, at most 4) and the courses in `catalog/cursos.json` that cite the pack in the `packs[]` field. With no video and no course, the tab does not exist.
-R5. `data/cursos.json` gets the optional `packs[]` field in each course, with pack ids. `validarCursos` rejects an id that is not a pack in the catalog and a repeated id.
+R5. `data/cursos.json` gets the optional `packs[]` field in each course, with pack ids. `validateCourses` rejects an id that is not a pack in the catalog and a repeated id.
 R6. "Comunidade" ("Community") tab: the approved packs in `data/comunidade.json` that contain all items of this pack, newest to oldest, up to 6, and the submit button (`site/community.md`). With none, the tab shows only the button.
 R7. "Ajuda" tab: exists only when `data/config.json` has `ajuda.url` with an https address. It shows a fixed text and the link. An empty or invalid field hides the tab, like the features in `operations/gates-and-secrets.md` R15.
 R8. The open tab is kept in `?aba=` (`instalar`, `seguranca`, `aprender`, `comunidade`, `ajuda`). An unknown value, or the value of a tab with no content, opens "Instalar". Switching tabs uses `history.replaceState`, without reloading.
@@ -27,7 +27,7 @@ R12. The sitemap gets one entry per pack. Every new text exists in Portuguese an
 - `apps/web/src/features/packs/PaginaPack.tsx` and `AbasPack.tsx` (new) — tabs, `?aba=` and keyboard (R2 to R9)
 - `apps/web/src/features/packs/CartaoPack.tsx:42` — link "Ver o pack" (R10)
 - `packages/core/src/media.ts:66` — `packVideos` (R4)
-- `scripts/cursos.mjs:29` and `:57` — `packs[]` in the validation and in the public file (R5)
+- `scripts/courses.mjs:29` and `:57` — `packs[]` in the validation and in the public file (R5)
 - `apps/web/src/lib/config.ts` — `ajuda.url` in the public config (R7)
 - `apps/web/src/features/arquivos/publicos.ts:22` — sitemap; `apps/web/src/lib/i18n/textos/packs.ts` — texts (R12)
 - `apps/web/scripts/pos-build.mjs:32` — export check with the `packs/` folder (R1)
@@ -41,6 +41,6 @@ R12. The sitemap gets one entry per pack. Every new text exists in Portuguese an
 ## Known failures
 
 - Today there is no page per pack: the pack only shows as a card (`apps/web/src/features/packs/CartaoPack.tsx:42`), and `?pack=<id>` only scrolls to it (`apps/web/src/features/layout/EfeitosDeUrl.tsx:51`).
-- `data/cursos.json` does not link a course to a pack (`scripts/cursos.mjs:29`).
+- `data/cursos.json` does not link a course to a pack (`scripts/courses.mjs:29`).
 - suspected: with `trailingSlash: false`, `packs.html` and the `packs/` folder start to exist together; the copy in `apps/web/scripts/pos-build.mjs:32` was written for one level only.
 - Outside this spec: a page for a pack submitted by the community; comments per pack; the same tabs on the manager's Packs screen (`manager/packs-screen.md`).

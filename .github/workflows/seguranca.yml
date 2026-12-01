@@ -11,8 +11,8 @@ on:
     paths:
       - "data/catalogo.json"
       - "data/seguranca-revisao.json"
-      - "scripts/seguranca*.mjs"
-      - "scripts/catalogo-publico.mjs"
+      - "scripts/security*.mjs"
+      - "scripts/public-catalog.mjs"
   workflow_dispatch:
 
 permissions:
@@ -35,9 +35,9 @@ jobs:
         with:
           node-version: 24
       - name: Testar as regras
-        run: node --test tests/test-seguranca.mjs
+        run: node --test tests/test-security.mjs
       - name: Verificar o catálogo e recusar item em risco
-        run: node scripts/seguranca.mjs --falhar-em-risco
+        run: node scripts/security.mjs --falhar-em-risco
 
   varrer:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.SA_AUTOMACAO == 'ligada')
@@ -51,7 +51,7 @@ jobs:
         with:
           node-version: 24
       - name: Verificar a segurança das skills, plugins, mods e conectores
-        run: node scripts/seguranca.mjs
+        run: node scripts/security.mjs
       - name: Gerar o catálogo
         run: node scripts/build.mjs
       - name: Salvar se algo mudou

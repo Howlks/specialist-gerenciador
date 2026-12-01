@@ -31,7 +31,7 @@ R19. On every run, the Action creates or forces the `pack` and `aprovado` labels
 
 ## Files
 
-- `scripts/comunidade.mjs:18` — `repositorio`; `:41` — `precisaRevisar`; `:49` — `montarComunidade`; `:110` — `buscarIssues`
+- `scripts/community.mjs:18` — `repository`; `:41` — `needsReview`; `:49` — `buildCommunity`; `:110` — `searchIssues`
 - `packages/core/src/codes.ts:30` — `decodeCode`, reading the code
 - `.github/workflows/comunidade.yml` — Action
 - `.github/workflows/publicar-site.yml:13` — publishing after the showcase
@@ -48,8 +48,8 @@ R19. On every run, the Action creates or forces the `pack` and `aprovado` labels
 
 - Depends on a public repository with issues: today the repository is private and the showcase receives nothing.
 - A community pack has no check of its own: the seal of each catalog item is what counts.
-- The four giscus fields are empty (`data/config.json:42-47`): the comments stay hidden (`apps/web/src/lib/config.ts:75`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/comunidade.mjs:18-22`).
+- The four giscus fields are empty (`data/config.json:42-47`): the comments stay hidden (`apps/web/src/lib/config.ts:75`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:18-22`).
 - On the `v3` and `origin/v3` branches, `.github/workflows/comunidade.yml:22` does not have the `SA_AUTOMACAO` gate: the Action runs every day. On the `docs/spec-gaps` branch the gate exists (`.github/workflows/comunidade.yml:26`).
 - With `SA_AUTOMACAO` off, "Run workflow" writes the showcase commit, but the site is not published (`.github/workflows/publicar-site.yml:33`). With it on, the site is published after every successful run, even without a change.
 - Removing the `pack` label does not trigger the Action (`.github/workflows/comunidade.yml:26`): the pack only leaves the showcase on the next run.
-- An issue with `pack` after the 20th label disappears from the showcase (`scripts/comunidade.mjs:73`). An approval older than the last 100 label and title events is lost and the pack is left out (`scripts/comunidade.mjs:75`).
+- An issue with `pack` after the 20th label disappears from the showcase (`scripts/community.mjs:73`). An approval older than the last 100 label and title events is lost and the pack is left out (`scripts/community.mjs:75`).

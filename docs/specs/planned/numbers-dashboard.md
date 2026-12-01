@@ -22,7 +22,7 @@ R9. The build copies the file to `catalog/numeros.json` and the site serves it a
 
 - `scripts/numeros.mjs` (new) — sources, merge and week limit (R1 to R7)
 - `.github/workflows/numeros.yml` (new) — Action, with the gate from `.github/workflows/atualizar-catalogo.yml:21` (R8)
-- `scripts/dados.mjs:37` — `gerarDados` takes the numbers to `catalog/` (R9)
+- `scripts/data.mjs:37` — `generateData` takes the numbers to `catalog/` (R9)
 - `apps/web/src/app/numeros.json/route.ts` (new), modeled on `apps/web/src/app/cursos.json/route.ts` (R9)
 - `data/numeros.json` (new) — versioned file; `data/comunidade.json` — source of `packsAprovados` (R3)
 - `docs/specs/operations/gates-and-secrets.md` — the Action joins the list in R1
@@ -35,7 +35,7 @@ R9. The build copies the file to `catalog/numeros.json` and the site serves it a
 
 ## Known failures
 
-- Today these numbers only exist on the GitHub and npm screens: no project file keeps them, and the weekly stars report only goes to the log (`scripts/atualizar.mjs:141`).
+- Today these numbers only exist on the GitHub and npm screens: no project file keeps them, and the weekly stars report only goes to the log (`scripts/update.mjs:141`).
 - `releases` adds up new installs and auto-updates: GitHub does not separate the two.
 - npm downloads count bots and mirrors together with people.
 - The bot pushes directly to the product branch, like "Atualizar catálogo" (`operations/stats-update.md`, "Known failures").

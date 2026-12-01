@@ -8,11 +8,11 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RAIZ = join(fileURLToPath(new URL(".", import.meta.url)), "..");
-const node = (args, env = process.env) => spawnSync(process.execPath, args, { stdio: "inherit", cwd: RAIZ, env }).status ?? 1;
+const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
+const node = (args, env = process.env) => spawnSync(process.execPath, args, { stdio: "inherit", cwd: ROOT, env }).status ?? 1;
 
-const instalar = process.argv.includes("--instalar");
-let saida = node([join("scripts", "dados.mjs")]);
-if (!saida) saida = node([join("packages", "cli", "scripts", "package.mjs")]);
-if (!saida) saida = node([join("packages", "cli", "dist", "specialist-agent.mjs"), "abrir"], instalar ? process.env : { ...process.env, SA_SEM_INSTALAR: "1" });
-process.exit(saida);
+const install = process.argv.includes("--instalar");
+let output = node([join("scripts", "data.mjs")]);
+if (!output) output = node([join("packages", "cli", "scripts", "package.mjs")]);
+if (!output) output = node([join("packages", "cli", "dist", "specialist-agent.mjs"), "abrir"], install ? process.env : { ...process.env, SA_SEM_INSTALAR: "1" });
+process.exit(output);

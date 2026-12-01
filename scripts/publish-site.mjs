@@ -8,9 +8,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = join(RAIZ, "apps", "web", "out");
-const git = (args, cwd = RAIZ) => execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "inherit"] }).toString().trim();
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = join(ROOT, "apps", "web", "out");
+const git = (args, cwd = ROOT) => execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "inherit"] }).toString().trim();
 
 for (const f of ["index.html", "CNAME", ".nojekyll", "catalog.json"]) {
   if (!existsSync(join(SITE, f))) {
@@ -19,27 +19,27 @@ for (const f of ["index.html", "CNAME", ".nojekyll", "catalog.json"]) {
   }
 }
 
-const remoto = "origin";
-git(["fetch", remoto, "gh-pages"]);
-const pasta = mkdtempSync(join(tmpdir(), "sa-pages-"));
+const remote = "origin";
+git(["fetch", remote, "gh-pages"]);
+const folder = mkdtempSync(join(tmpdir(), "sa-pages-"));
 try {
-  git(["worktree", "add", "--detach", pasta, `${remoto}/gh-pages`]);
-  for (const n of readdirSync(pasta)) if (n !== ".git") rmSync(join(pasta, n), { recursive: true, force: true });
-  cpSync(SITE, pasta, { recursive: true });
-  git(["add", "-A"], pasta);
-  if (!git(["status", "--porcelain"], pasta)) {
+  git(["worktree", "add", "--detach", folder, `${remote}/gh-pages`]);
+  for (const n of readdirSync(folder)) if (n !== ".git") rmSync(join(folder, n), { recursive: true, force: true });
+  cpSync(SITE, folder, { recursive: true });
+  git(["add", "-A"], folder);
+  if (!git(["status", "--porcelain"], folder)) {
     console.log("O site publicado já está igual a este. Nada para fazer.");
   } else {
-    const versao = git(["rev-parse", "--short", "HEAD"]);
-    git(["commit", "-q", "-m", `Publica o site (${versao})`], pasta);
-    git(["push", remoto, "HEAD:gh-pages"], pasta);
+    const version = git(["rev-parse", "--short", "HEAD"]);
+    git(["commit", "-q", "-m", `Publica o site (${version})`], folder);
+    git(["push", remote, "HEAD:gh-pages"], folder);
     console.log("Site publicado. O GitHub Pages atualiza o domínio em um ou dois minutos.");
   }
 } finally {
   try {
-    git(["worktree", "remove", "--force", pasta]);
+    git(["worktree", "remove", "--force", folder]);
   } catch {
     // the temporary folder is deleted right below
   }
-  rmSync(pasta, { recursive: true, force: true });
+  rmSync(folder, { recursive: true, force: true });
 }

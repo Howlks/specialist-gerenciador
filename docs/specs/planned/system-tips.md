@@ -46,7 +46,7 @@ R19. The computation runs in the window, with no network request and without sen
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:124` — banner (R12); `apps/gerenciador/src/interface/src/features/dicas/DicasScreen.tsx` — new (R13); `apps/gerenciador/src/interface/src/features/modals/DicaModal.tsx` — new (R14)
 - `apps/gerenciador/src/interface/src/features/shell/views.ts:13` and `apps/gerenciador/src/interface/src/state/store.ts:26` — the `dicas` view
 - `apps/gerenciador/src/interface/src/state/actions.ts:173` — actions of R14 to R17; `apps/gerenciador/src/agente/store.ts:10` — `dicasDispensadas` in `AJUSTE_VALIDO`; `apps/gerenciador/src/agente/store.ts:7` — default
-- `scripts/validar.mjs` — `equivale` (R18); `apps/gerenciador/src/interface/src/i18n/pt/screens.ts` and `en/screens.ts` — texts
+- `scripts/validate.mjs` — `equivale` (R18); `apps/gerenciador/src/interface/src/i18n/pt/screens.ts` and `en/screens.ts` — texts
 
 ## Tests
 

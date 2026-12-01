@@ -16,7 +16,7 @@ R5. `packVideos`: if the pack's `videos` list is not empty, it uses only that li
 R6. A pack shows at most 4 videos.
 R7. Each video in the catalog has `url`, `titulo` and `criador` (up to 200 letters), `canal`, `verificado` (AAAA-MM-DD) and an optional `idioma` (`pt` or `en`). From 1 to 6 per item or pack. An unknown field, a repeated video and the old `video` field on the item are errors.
 R8. The preview has `antes`, `depois`, `tarefa`, `tarefaEn`, an optional `clipe` and `credito`. Any other field is an error.
-R9. Rules R7, R8 and R13 to R16 are checked at build time (`scripts/validar.mjs`), not in `packages/core/src/media.ts`.
+R9. Rules R7, R8 and R13 to R16 are checked at build time (`scripts/validate.mjs`), not in `packages/core/src/media.ts`.
 R10. The video card shows title, creator and platform, without fetching a thumbnail. The iframe is only created after the click, without `autoplay` and with `referrerPolicy` `strict-origin-when-cross-origin`. The links to the original video and to the channel are always visible.
 R11. The preview clip plays muted, in a loop, with controls, without `autoplay` and with `preload="none"`.
 R12. In the manager, the preview images and clip come from the site (`ORIGEM_SITE`, `https://specialistagent.com.br`), the only outside origin in `media-src` and the only extra one in `img-src` besides `*.googleusercontent.com`. It sends `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
@@ -29,8 +29,8 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 
 - `packages/core/src/media.ts:35`, `:43`, `:49` — `PLAYER_ORIGINS`, `videoPlatform`, `videoPlayer`
 - `packages/core/src/media.ts:59`, `:66` — `videosToShow`, `packVideos`
-- `scripts/validar.mjs:66` — `validarPrevia`
-- `scripts/validar.mjs:108` — `validarVideos`
+- `scripts/validate.mjs:66` — `validatePreview`
+- `scripts/validate.mjs:108` — `validateVideos`
 - `apps/web/src/lib/csp.ts:8` — the site's `frame-src`
 - `apps/web/src/features/midia/CartaoVideo.tsx:13` — video card and list on the site
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — preview and card in the manager
@@ -46,5 +46,5 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 
 - No item or pack has `previa` today, and the folder `apps/web/public/previas/` does not exist: only the empty state shows.
 - `docs/PREVIEW.md:88` says "the first video of each item"; the code cuts at 4 and takes the first one after the order by language (`packages/core/src/media.ts:70-73`).
-- The URL regexes are copied in `packages/core/src/media.ts:37-38` and `scripts/validar.mjs:103-104`, without a single source: if one changes alone, the build accepts a link that the screen drops.
+- The URL regexes are copied in `packages/core/src/media.ts:37-38` and `scripts/validate.mjs:103-104`, without a single source: if one changes alone, the build accepts a link that the screen drops.
 - suspected: the manager builds the preview address with `siteUrl(catalog)` (`apps/gerenciador/src/interface/src/lib/catalog.ts:57`), which uses `catalog.site` if it exists; any other origin there would be blocked by the CSP, which only allows `ORIGEM_SITE` (`apps/gerenciador/src/agente/servidor.ts:43-44`).

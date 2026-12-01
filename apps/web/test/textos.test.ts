@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CHECKS } from '../../../scripts/seguranca-regras.mjs'
+import { CHECKS } from '../../../scripts/security-rules.mjs'
 import { SEG_IDS } from '@/lib/i18n/seg-ids'
 import { TEXTOS, temChave } from '@/lib/i18n/textos'
 

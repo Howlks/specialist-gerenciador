@@ -24,7 +24,7 @@ R10. The count only writes the `contar` setting to disk. It does not read `usage
 
 **Publishing**
 R11. `scripts/instalacoes.mjs` (new) reads the total per item from `contagem.leitura` in `data/config.json` (`https://`, empty at first; empty, the script does nothing) and writes `data/instalacoes.json` (`{ atualizadoEm, itens: { <id>: n } }`), only with catalog ids and integers greater than 0. A read failure keeps the file and does not bring down the Action. It runs before the build in "Atualizar catálogo", and the `git add` includes the file.
-R12. `montarCatalogoPublico` puts `inst` on the item only with a total of at least 10 (constant `INST_MINIMO`). Below that, or without the file, the item has no `inst` and the catalog comes out the same as today (`operations/data-pipeline.md` R14). Changes `core/catalog-format.md` R5 and `operations/data-pipeline.md` R1 and R4.
+R12. `buildPublicCatalog` puts `inst` on the item only with a total of at least 10 (constant `INST_MINIMO`). Below that, or without the file, the item has no `inst` and the catalog comes out the same as today (`operations/data-pipeline.md` R14). Changes `core/catalog-format.md` R5 and `operations/data-pipeline.md` R1 and R4.
 R13. `inst` is an item field, outside `gh`. `normalizeCatalog` does not fill it in: missing means "no data", never 0 on the screen. The total is cumulative, with no time window.
 
 **Showing**
@@ -51,7 +51,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 - `apps/gerenciador/src/agente/store.ts:7` and `apps/gerenciador/src/shared/types.ts:10` — default and type (R1)
 - `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:79` — the option (R3)
 - `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:29` — weekly read (R11)
-- `scripts/catalogo-publico.mjs` and `scripts/dados.mjs` — `inst` in the public catalog (R12)
+- `scripts/public-catalog.mjs` and `scripts/data.mjs` — `inst` in the public catalog (R12)
 - `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:112`, `packages/core/src/filters.ts:25`, `:247`, `:477` and `filter-texts.ts:73` — `inst` field and order (R13 to R15)
 - `apps/web/src/features/explorar/Explorar.tsx:100`, `apps/web/src/features/packs/Packs.tsx:77`, `apps/web/src/features/gaveta/Confianca.tsx:18`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:151` and `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:53` — selectors and number (R16, R17)
 - `apps/web/src/features/legal/app.ts:10`, `transparencia.ts:54`, `apps/web/src/features/legal/seguranca.ts:108`, `privacidade.ts` and `apps/web/src/lib/i18n/textos/apoio.ts:38`, `apps/web/src/lib/i18n/textos/inicio.ts:76` — texts (R18)

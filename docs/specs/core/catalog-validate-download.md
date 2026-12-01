@@ -53,4 +53,4 @@ R19. With `--atualizar`, the downloaded valid catalog is used and written to the
 - The redirect rejection looks at `res.url` after `fetch` has already followed the redirect: the http request has already been made. An empty `res.url` passes (`packages/core/src/catalog.ts:161`, `:166`).
 - The manager does not use `downloadCatalog`: `refreshCatalog` does not check https, size or redirect and ignores `SPECIALIST_CATALOG_URL`. Its failures are in `manager/catalog-and-feed.md` (`apps/gerenciador/src/agente/catalog.ts:41-55`).
 - The terminal and the manager break a cache tie in different ways: the terminal compares `atualizadoEm` as text and keeps the cache on a tie (`packages/core/src/node/catalog.ts:29`); the manager compares dates and keeps the package's catalog (`apps/gerenciador/src/agente/catalog.ts:30`).
-- The core validation accepts `one` without `win` and without `mac`; the build validation requires both as text, but accepts empty text (`scripts/validar.mjs:11`).
+- The core validation accepts `one` without `win` and without `mac`; the build validation requires both as text, but accepts empty text (`scripts/validate.mjs:11`).

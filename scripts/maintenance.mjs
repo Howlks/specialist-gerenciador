@@ -8,21 +8,21 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = join(RAIZ, "apps", "web", "out");
-const CONFIG = join(RAIZ, "data", "manutencao.json");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = join(ROOT, "apps", "web", "out");
+const CONFIG = join(ROOT, "data", "manutencao.json");
 
 const config = existsSync(CONFIG) ? JSON.parse(readFileSync(CONFIG, "utf8")) : {};
-const publicando = process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_WORKFLOW !== "Validar";
-if (!config.ligada || !(publicando || process.env.MANUTENCAO === "1")) process.exit(0);
+const publishing = process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_WORKFLOW !== "Validar";
+if (!config.ligada || !(publishing || process.env.MANUTENCAO === "1")) process.exit(0);
 if (!existsSync(SITE)) {
   console.error("Falta apps/web/out. Rode o build antes.");
   process.exit(1);
 }
 
-const escapar = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const texto = escapar(config.texto || "O site volta em breve.");
-const pagina = `<!doctype html>
+const escapeText = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const text = escapeText(config.texto || "O site volta em breve.");
+const page = `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -52,23 +52,23 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3p
   <span class="marca"><svg viewBox="5 10.9 54 54" aria-hidden="true"><polygon points="32,13 54,25.7 32,38.4 10,25.7" fill="#FFB25E" stroke="#FFB25E" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,25.7 32,38.4 32,62.8 10,50.1" fill="#F07B1F" stroke="#F07B1F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="32,38.4 54,25.7 54,50.1 32,62.8" fill="#C7570F" stroke="#C7570F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,31.9 32,44.6 32,48.8 10,36.1" fill="#FFF4E8"/><polygon points="32,44.6 54,31.9 54,36.1 32,48.8" fill="#F1D4BB"/><polygon points="10,39.3 32,52 32,56.2 10,43.5" fill="#FFF4E8"/><polygon points="32,52 54,39.3 54,43.5 32,56.2" fill="#F1D4BB"/></svg><span>Specialist Agent</span></span>
   <span class="tag">Em manutenção</span>
   <h1>Estamos preparando uma versão nova</h1>
-  <p>${texto}</p>
+  <p>${text}</p>
   <p class="contato">Fale com a gente pelo <a href="mailto:hello@howlks.com">hello@howlks.com</a></p>
 </main>
 </body>
 </html>
 `;
 
-let trocadas = 0;
-const trocar = (pasta) => {
-  for (const nome of readdirSync(pasta)) {
-    const caminho = join(pasta, nome);
-    if (statSync(caminho).isDirectory()) trocar(caminho);
-    else if (nome.endsWith(".html")) {
-      writeFileSync(caminho, pagina);
-      trocadas++;
+let swapped = 0;
+const replace = (folder) => {
+  for (const name of readdirSync(folder)) {
+    const filePath = join(folder, name);
+    if (statSync(filePath).isDirectory()) replace(filePath);
+    else if (name.endsWith(".html")) {
+      writeFileSync(filePath, page);
+      swapped++;
     }
   }
 };
-trocar(SITE);
-console.log(`Modo manutenção: ${trocadas} páginas trocadas pelo aviso.`);
+replace(SITE);
+console.log(`Modo manutenção: ${swapped} páginas trocadas pelo aviso.`);

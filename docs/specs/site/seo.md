@@ -31,7 +31,7 @@ R16. The 404 page only has a title, fixed in the code: `Página não encontrada 
 - `apps/web/src/features/legal/RaizLegal.tsx` — legal root, without Open Graph, JSON-LD or stats
 - `apps/web/src/features/analytics/Analytics.tsx:6` — stats
 - `apps/web/src/app/global-not-found.tsx:8` — 404 title
-- `scripts/manutencao.mjs:30` — `noindex` of the maintenance page
+- `scripts/maintenance.mjs:30` — `noindex` of the maintenance page
 
 ## Tests
 - `apps/web/test/legal.test.ts` — sitemap, robots and CNAME
@@ -43,7 +43,7 @@ R16. The 404 page only has a title, fixed in the code: `Página não encontrada 
 - Every page of the `(site)` group comes out with `canonical: '/'` and the home page alternates. `/explorar`, `/packs` and the others tell the search engine that the right page is the home page. `apps/web/src/app/(site)/layout.tsx:19`
 - `og:url` is also `/` and `og:title` is always the brand name on every page of the group. `apps/web/src/app/(site)/layout.tsx:23` and `:25`
 - The sitemap and the HTML contradict each other: the sitemap gives `/explorar` the alternates `/explorar?lang=pt` and `/explorar?lang=en` (`apps/web/src/features/arquivos/publicos.ts:25`), and the HTML of the same page says `/?lang=pt` and `/?lang=en` (`apps/web/src/app/(site)/layout.tsx:19`).
-- In maintenance mode, `robots.txt` keeps allowing everything and `sitemap.xml` keeps listing pages that now come out with `noindex`. The script only replaces the `.html` files. `scripts/manutencao.mjs:67`
+- In maintenance mode, `robots.txt` keeps allowing everything and `sitemap.xml` keeps listing pages that now come out with `noindex`. The script only replaces the `.html` files. `scripts/maintenance.mjs:67`
 - The 404 title has the name `Specialist Agent` written in the code, outside `marca.nome`. `apps/web/src/app/global-not-found.tsx:8`
 - There is no page per item or per pack: the whole catalog lives in `/explorar` and `/packs`, with no indexable address for each one.
 - The HTML comes out only in Portuguese. The English version depends on JavaScript.

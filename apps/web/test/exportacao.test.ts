@@ -15,7 +15,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('site exportado', () => {
     expect(arquivos.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
     expect(ler('CNAME')).toBe(new URL(config.marca.url).hostname + '\n')
     expect(JSON.parse(ler('catalog.json'))).toEqual(JSON.parse(readFileSync(join(RAIZ, 'catalog/catalog.json'), 'utf8')))
-    // geradoEm changes on every "node scripts/dados.mjs" (typecheck, dev, preview): compares the rest of the feed.
+    // geradoEm changes on every "node scripts/data.mjs" (typecheck, dev, preview): compares the rest of the feed.
     const semHora = (texto: string) => ({ ...JSON.parse(texto), geradoEm: null })
     expect(semHora(ler('app.json'))).toEqual(semHora(readFileSync(join(RAIZ, 'catalog/app.json'), 'utf8')))
   })

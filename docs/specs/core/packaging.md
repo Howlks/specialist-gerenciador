@@ -20,7 +20,7 @@ R9. The package publishes only `dist`, `README.md` and `LICENSE`. The executable
 R10. Declared license: `MIT AND CC-BY-4.0 AND OFL-1.1`. `publishConfig`: `access: public`, `provenance: true`.
 R11. The package requires Node 20 or newer. The repository, for development, requires Node 22.22 or newer.
 R12. The terminal finds the catalog in `dist/catalog.json`; running from source, it uses the root `catalog/catalog.json`. A downloaded copy in `~/.specialist-agent/catalog.json` takes precedence when its `atualizadoEm` is equal or greater; a broken copy causes a warning and the terminal keeps the package's (details in `core/catalog-validate-download.md`, R9 and R10).
-R13. `npm run app` runs `scripts/dados.mjs`, then `package.mjs`, and opens `dist/specialist-agent.mjs abrir`. Without `--instalar`, it passes `SA_SEM_INSTALAR=1`. It stops at the first step that fails.
+R13. `npm run app` runs `scripts/data.mjs`, then `package.mjs`, and opens `dist/specialist-agent.mjs abrir`. Without `--instalar`, it passes `SA_SEM_INSTALAR=1`. It stops at the first step that fails.
 R14. `__SA_SPONSORS__` is the login of `apoio.githubSponsors` only when `pro.ligado === true` and the login matches `^[A-Za-z0-9-]{1,39}$`; otherwise, empty text.
 R15. `__SA_FEED__` is `montarFeedApp({ config })`, with `geradoEm` equal to the build time. The agent package only goes in with a Release URL of `Howlks/specialist-gerenciador` or `HerbertJulio/specialist-agent` (old name, owner transition) ending in `.tgz` and a 64-hex sha256; otherwise `url` and `sha256` are empty. `Howlks/specialist-agent` is another repository and is refused.
 R16. esbuild strips the license comments (`legalComments: 'none'`) from the three files of R4, not only from the window.
@@ -33,14 +33,14 @@ R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which tr
 - `packages/cli/src/context.ts:13` — where the terminal finds the catalog
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`, package catalog or downloaded copy
 - `packages/cli/src/pro/owner.ts:10` — `proOwner`, value of `__SA_SPONSORS__`
-- `scripts/feed-app.mjs:18` — `montarFeedApp`, used in the build
+- `scripts/feed-app.mjs:18` — `buildAppFeed`, used in the build
 - `scripts/app.mjs:2` — `npm run app`
 - `.github/workflows/lancar-versao.yml:117-120` — `npm pack` and `SHA256SUMS.txt` on release
 
 ## Tests
 
 - `packages/cli/test/cli.test.ts:51` — `proOwner` (R14): Sponsors without `pro.ligado`, Pro on, odd login and the repository's config.
-- `apps/web/test/dados.test.ts:59` — `montarFeedApp` (R15): refuses a package outside the Releases, accepts `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent`; `apps/web/test/package-url-allowlist.test.ts` runs the full list of accepted and refused URLs.
+- `apps/web/test/dados.test.ts:59` — `buildAppFeed` (R15): refuses a package outside the Releases, accepts `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent`; `apps/web/test/package-url-allowlist.test.ts` runs the full list of accepted and refused URLs.
 - `packages/core/test/core.test.ts:320` — `loadCatalog` (R12): newer, older and broken copy.
 - The build itself has no unit test. The generated package is really installed in `.github/workflows/testar-instalacao.yml:69`.
 

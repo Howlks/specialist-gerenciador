@@ -26,11 +26,11 @@ R12. `nav.boletim` goes into the site header and the pages go into the sitemap. 
 - `scripts/boletim.mjs` (new) — comparison, template and rewriting the sections (R1 to R7)
 - `.github/workflows/boletim.yml` (new) — Action and pull request (R8)
 - `data/boletim/` (new) — one file per week
-- `scripts/atualizar.mjs:141` — stars, archived and renamed report, today only in the log (R4, R5)
-- `scripts/catalogo-publico.mjs` — `nivelEfetivo`, for the old and new seal (R3)
+- `scripts/update.mjs:141` — stars, archived and renamed report, today only in the log (R4, R5)
+- `scripts/public-catalog.mjs` — `effectiveLevel`, for the old and new seal (R3)
 - `apps/web/src/app/(site)/boletim/page.tsx`, `[semana]/page.tsx` and `apps/web/src/app/boletim.xml/route.ts` (new) — pages and feed (R9, R10)
 - `apps/web/src/features/layout/Cabecalho.tsx:17` and `apps/web/src/features/arquivos/publicos.ts:22` — menu and sitemap (R12)
-- `scripts/dados.mjs:37` — check of R11 in the build
+- `scripts/data.mjs:37` — check of R11 in the build
 
 ## Tests
 
@@ -41,7 +41,7 @@ R12. `nav.boletim` goes into the site header and the pages go into the sitemap. 
 
 ## Known failures
 
-- Today the weekly stars, archived and renamed report only goes to the Action log (`scripts/atualizar.mjs:173-174`).
+- Today the weekly stars, archived and renamed report only goes to the Action log (`scripts/update.mjs:173-174`).
 - No project Action opens a pull request: the ones that write push directly to the branch (`operations/stats-update.md`, "Known failures").
 - The Actions checkout is shallow: "Boletim" needs at least 8 days of history.
 - Outside this spec: sending by email; Discord notification (`planned/discord-notifications.md`); quarterly report (`planned/ecosystem-report.md`).

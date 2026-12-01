@@ -24,21 +24,21 @@ R12. When it finishes, the script prints how many pages it replaced.
 R13. When called by "Lançar versão", "Publicar o site" runs with the caller's name, which is not "Validar", and also publishes in maintenance.
 
 ## Files
-- `scripts/manutencao.mjs:15` — config reading
-- `scripts/manutencao.mjs:17` — when it acts
-- `scripts/manutencao.mjs:25` — notice page
-- `scripts/manutencao.mjs:63` — page replacement
+- `scripts/maintenance.mjs:15` — config reading
+- `scripts/maintenance.mjs:17` — when it acts
+- `scripts/maintenance.mjs:25` — notice page
+- `scripts/maintenance.mjs:63` — page replacement
 - `data/manutencao.json` — configuration
-- `package.json:12` — `build` calls the script at the end
+- `package.json:13` — `build` calls the script at the end
 - `.github/workflows/lancar-versao.yml:177` — calls "Publicar o site"
 
 ## Tests
 - No test.
 
 ## Known failures
-- With maintenance on, no version ships. The `testar` job of "Lançar versão" runs `npm test` (`.github/workflows/lancar-versao.yml:70`), which builds with the pages replaced. The export test requires `<!DOCTYPE html>` and `Specialist <b>Agent</b>` (`apps/web/test/exportacao.test.ts:41`, `:45`) and forbids "em breve" outside the Apoie page (`:64`); the current text (`data/manutencao.json:3`) and the default text (`scripts/manutencao.mjs:24`) have "em breve". Conclusion from reading; not run. The fix has no spec yet and goes in a separate PR: `scripts/manutencao.mjs` acts only with a variable that the build step of `.github/workflows/publicar-site.yml` sets. It changes R3 here and `operations/site-publishing-and-maintenance.md` R11.
-- `ligada` is not checked as a boolean: `"false"` as text, `1` or `"sim"` also turn the mode on. `scripts/manutencao.mjs:17`
-- The notice page is only in Portuguese, against the rule that every screen text is in Portuguese and English. `scripts/manutencao.mjs:26`, `:31`, `:53-56`
-- The contact e-mail is fixed in the script, without reading the config. `scripts/manutencao.mjs:56`
-- `sitemap.xml` stays published and points to pages that are now a notice with `noindex`; the `*.txt` navigation files keep the real content of the pages. `scripts/manutencao.mjs:67`
+- With maintenance on, no version ships. The `testar` job of "Lançar versão" runs `npm test` (`.github/workflows/lancar-versao.yml:70`), which builds with the pages replaced. The export test requires `<!DOCTYPE html>` and `Specialist <b>Agent</b>` (`apps/web/test/exportacao.test.ts:41`, `:45`) and forbids "em breve" outside the Apoie page (`:64`); the current text (`data/manutencao.json:3`) and the default text (`scripts/maintenance.mjs:24`) have "em breve". Conclusion from reading; not run. The fix has no spec yet and goes in a separate PR: `scripts/maintenance.mjs` acts only with a variable that the build step of `.github/workflows/publicar-site.yml` sets. It changes R3 here and `operations/site-publishing-and-maintenance.md` R11.
+- `ligada` is not checked as a boolean: `"false"` as text, `1` or `"sim"` also turn the mode on. `scripts/maintenance.mjs:17`
+- The notice page is only in Portuguese, against the rule that every screen text is in Portuguese and English. `scripts/maintenance.mjs:26`, `:31`, `:53-56`
+- The contact e-mail is fixed in the script, without reading the config. `scripts/maintenance.mjs:56`
+- `sitemap.xml` stays published and points to pages that are now a notice with `noindex`; the `*.txt` navigation files keep the real content of the pages. `scripts/maintenance.mjs:67`
 - With maintenance on, the manager keeps reading the previews (`apps/gerenciador/src/interface/src/features/midia/Midia.tsx:31`) and the catalog (`apps/gerenciador/src/agente/catalog.ts:45`) from the site, but its links to site pages land on the notice (`apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:78`, `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:128`, `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:49`).

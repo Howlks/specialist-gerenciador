@@ -1,7 +1,7 @@
 name: Lançar versão
 
 # For every new feature that reaches the product branch, releases a version of everything, on its own:
-#   1. picks the number from the commits (scripts/versao.mjs) and runs the tests;
+#   1. picks the number from the commits (scripts/version.mjs) and runs the tests;
 #   2. really installs on Windows, Mac and Linux with the site's command ("Testar a instalação");
 #   3. builds the agent package (the same .tgz as npm), writes the version and the sha256 to the config, creates the tag
 #      and the GitHub Release with the package (the install command and the agent self-update download from there);
@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: 24
       - id: v
-        run: node scripts/versao.mjs --tipo "${{ inputs.tipo || 'auto' }}" | tee -a "$GITHUB_OUTPUT"
+        run: node scripts/version.mjs --tipo "${{ inputs.tipo || 'auto' }}" | tee -a "$GITHUB_OUTPUT"
 
   testar:
     needs: versao
@@ -90,7 +90,7 @@ jobs:
       - name: Notas da versão
         run: |
           {
-            node scripts/versao.mjs --notas
+            node scripts/version.mjs --notas
             echo
             echo "### Como instalar"
             echo
@@ -111,7 +111,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin "${GITHUB_REF_NAME}"
-          node scripts/versao.mjs --aplicar "${{ needs.versao.outputs.versao }}"
+          node scripts/version.mjs --aplicar "${{ needs.versao.outputs.versao }}"
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           mkdir -p release
           npm pack -w specialist-agent --pack-destination release
@@ -119,7 +119,7 @@ jobs:
           test -f "$PACOTE"
           (cd release && sha256sum "specialist-agent-${{ needs.versao.outputs.versao }}.tgz" > SHA256SUMS.txt)
           # Without the owner: the script uses the transition address (HerbertJulio, which GitHub redirects). See docs/PUBLISHING.md.
-          node scripts/ligar-agente.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE"
+          node scripts/link-agent-release.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE"
           git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json
           git commit -m "chore(release): ${{ needs.versao.outputs.tag }}"
           git tag "${{ needs.versao.outputs.tag }}"

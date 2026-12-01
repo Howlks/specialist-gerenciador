@@ -45,7 +45,7 @@ R19. Unhandled error in a request: 500 `{erro: "interno"}` and log `pedido falho
 
 - `apps/gerenciador/tests/agente/agente.test.ts` — Host and `/saude`, 401 and 403 by origin, 415, method 404, Authorization, CSP, `/assets` cache, a secret outside the folder does not leak (without checking the status), 404 with extension, SSE.
 - `apps/gerenciador/tests/agente/midia.test.ts` — frames only from the players, preview only from the website, `Referrer-Policy`.
-- `scripts/conferir-agente.mjs` — checks the same rules on a really installed agent (install workflow).
+- `scripts/check-agent.mjs` — checks the same rules on a really installed agent (install workflow).
 - 405, 400 `caminho` and `/sw.js` have no test. The 413, the 400 `argumento`, the 500 `interno`, the port range, the merging of `/api/nova-janela`, the cookie without Origin and the malformed cookie (`apps/gerenciador/tests/agente/agente.test.ts:197`) do (`agente.test.ts`); the events reconnection, `tests/interface/eventos.test.ts`.
 
 ## Known failures

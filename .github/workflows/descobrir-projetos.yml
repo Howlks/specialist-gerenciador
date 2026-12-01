@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 24
       - name: Procurar candidatos
-        run: node scripts/descobrir.mjs > candidatos.md
+        run: node scripts/discover.mjs > candidatos.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Abrir issue para a curadoria

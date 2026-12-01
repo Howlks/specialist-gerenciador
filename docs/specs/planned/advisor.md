@@ -31,7 +31,7 @@ R15. The `guardar` of `recomendar` and the `proposta` of R11 never include an it
 
 **Outside the connector**
 R16. `recomendar` and `ver_contexto` make no network request and do not write to disk: the order of `instalar` uses only the loaded catalog (R5).
-R18. The build writes `tok` into each item of the generated catalog: the estimate (`estimarTokens`) of the listing line with the description from `SKILL.md`, or with the plugin's parts, read from the shallow clone that `scripts/seguranca.mjs:98` already makes. An item without a clone has no `tok`. `instalar` returns `tokens` equal to `tok` with `estimado: true` (the text shows `~`); without `tok`, `tokens` is `null`. `ctx` does not change: the site reads it.
+R18. The build writes `tok` into each item of the generated catalog: the estimate (`estimarTokens`) of the listing line with the description from `SKILL.md`, or with the plugin's parts, read from the shallow clone that `scripts/security.mjs:98` already makes. An item without a clone has no `tok`. `instalar` returns `tokens` equal to `tok` with `estimado: true` (the text shows `~`); without `tok`, `tokens` is `null`. `ctx` does not change: the site reads it.
 R19. `perfil <nome>` and `perfil --restaurar` in the terminal show what changes and ask `[s/N]` before writing, as in `core/cli-install.md` R10, but without `--sim`: the question always shows (`planned/shared-profiles.md` R20). Any answer other than yes cancels with 0 and nothing changes. `--simular` does not ask. Without an interactive terminal, it exits with 1 and nothing changes. With the agent running and a window connected, the question moves to the window (`planned/profiles-screen.md` R22).
 
 ## Files
@@ -43,7 +43,7 @@ R19. `perfil <nome>` and `perfil --restaurar` in the terminal show what changes 
 - `packages/core/src/node/controlador/uso.ts` (new) — usage per item, taken from `apps/gerenciador/src/interface/src/state/derived.ts:55` (R11)
 - `packages/core/src/controlador/perfis.ts:151` — threshold in `sugerirPerfil` (R6); `packages/core/src/controlador/tipos.ts:138` — `ConfigPerfis` with `orcamento` and `roteador` (R2, R9)
 - `packages/core/src/controlador/roteador.ts:7-15` — router description and body with `recomendar` (R2); `packages/core/src/controlador/tokens.ts:6` — item estimate (R18)
-- `scripts/seguranca.mjs:98` — the clone that `tok` comes from (R18)
+- `scripts/security.mjs:98` — the clone that `tok` comes from (R18)
 - `packages/cli/src/commands/perfil.ts:36` — the question before writing (R19)
 
 ## Tests

@@ -3,19 +3,19 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { montarSeg, deveVarrer } from "./seguranca-regras.mjs";
+import { buildSecurity, shouldScan } from "./security-rules.mjs";
 
-const DADOS = join(dirname(fileURLToPath(import.meta.url)), "..", "data");
-const lerSeExiste = (nome, padrao) => (existsSync(join(DADOS, nome)) ? JSON.parse(readFileSync(join(DADOS, nome), "utf8")) : padrao);
+const DATA = join(dirname(fileURLToPath(import.meta.url)), "..", "data");
+const readIfExists = (name, defaultValue) => (existsSync(join(DATA, name)) ? JSON.parse(readFileSync(join(DATA, name), "utf8")) : defaultValue);
 
 
 // Security seal: build checks + code scan (data/seguranca.json) + curation review.
-function seloDe(item, s, { seguranca, revisao, estatisticas, limite }) {
-  const bruto = seguranca.conteudo?.[item.repo] || null;
-  const conteudo = deveVarrer(item) ? bruto : null;
+function sealOf(item, s, { seguranca, revisao, estatisticas, limite }) {
+  const raw = seguranca.conteudo?.[item.repo] || null;
+  const conteudo = shouldScan(item) ? raw : null;
   // Programs and libraries do not have their code read, but the package the install command runs (npx, uvx) is checked.
-  const dePacotes = !conteudo && bruto && Array.isArray(bruto.achados) ? bruto.achados.filter((a) => a.pacote) : [];
-  const seg = montarSeg({ item, stats: s, conteudo, dePacotes, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
+  const dePacotes = !conteudo && raw && Array.isArray(raw.achados) ? raw.achados.filter((a) => a.pacote) : [];
+  const seg = buildSecurity({ item, stats: s, conteudo, dePacotes, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
   seg.verificadoEm = seg.verificadoEm || estatisticas.atualizadoEm || null;
   seg.achados = seg.achados.map(({ trecho, linha, ...a }) => a);
   return seg;
@@ -23,19 +23,19 @@ function seloDe(item, s, { seguranca, revisao, estatisticas, limite }) {
 
 // An item that the security analysis marks as risk only installs with the advanced use warning accepted, on the site, in the manager
 // and in the terminal, and it leaves the regular packs. The curation review overrides the bot.
-const AVISO_RISCO = "A análise de segurança marcou este projeto como risco. Leia os pontos encontrados na seção Segurança antes de instalar.";
-const AVISO_RISCO_EN = "The security analysis flagged this project as a risk. Read the findings in the Security section before installing.";
-export const nivelEfetivo = (seg) => (seg && ((seg.revisado && seg.revisado.nivel) || seg.nivel)) || "ok";
-function travarRisco(item) {
-  if (nivelEfetivo(item.seg) !== "risco" || item.avancado) return item;
-  return { ...item, avancado: 1, risco: AVISO_RISCO, en: { ...(item.en || {}), risco: AVISO_RISCO_EN } };
+const RISK_WARNING = "A análise de segurança marcou este projeto como risco. Leia os pontos encontrados na seção Segurança antes de instalar.";
+const RISK_WARNING_EN = "The security analysis flagged this project as a risk. Read the findings in the Security section before installing.";
+export const effectiveLevel = (seg) => (seg && ((seg.revisado && seg.revisado.nivel) || seg.nivel)) || "ok";
+function gateRisk(item) {
+  if (effectiveLevel(item.seg) !== "risco" || item.avancado) return item;
+  return { ...item, avancado: 1, risco: RISK_WARNING, en: { ...(item.en || {}), risco: RISK_WARNING_EN } };
 }
 
-export function montarCatalogoPublico({ catalogo, estatisticas, config, seguranca = lerSeExiste("seguranca.json", { conteudo: {} }), revisao = lerSeExiste("seguranca-revisao.json", {}) }) {
+export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("seguranca.json", { conteudo: {} }), revisao = readIfExists("seguranca-revisao.json", {}) }) {
   const limite = config.curadoria?.limiteEstrelas ?? 500;
   const itens = catalogo.itens.map((item) => {
     const s = estatisticas.repos[item.repo] || {};
-    return travarRisco({
+    return gateRisk({
       ...item,
       os: { win: 1, mac: 1, linux: 1, ...(item.os || {}) },
       deps: item.deps || [],
@@ -51,13 +51,13 @@ export function montarCatalogoPublico({ catalogo, estatisticas, config, seguranc
         linguagem: s.linguagem ?? null,
         tamanho: s.tamanho ?? null,
       },
-      seg: seloDe(item, s, { seguranca, revisao, estatisticas, limite }),
+      seg: sealOf(item, s, { seguranca, revisao, estatisticas, limite }),
     });
   });
-  const emRisco = new Set(itens.filter((m) => nivelEfetivo(m.seg) === "risco").map((m) => m.id));
-  const semRisco = (p) => {
+  const atRisk = new Set(itens.filter((m) => effectiveLevel(m.seg) === "risco").map((m) => m.id));
+  const noRisk = (p) => {
     if (p.avancado) return p;
-    const mods = p.mods.filter((id) => !emRisco.has(id));
+    const mods = p.mods.filter((id) => !atRisk.has(id));
     return mods.length && mods.length < p.mods.length ? { ...p, mods } : p;
   };
   return {
@@ -74,6 +74,6 @@ export function montarCatalogoPublico({ catalogo, estatisticas, config, seguranc
     temas: catalogo.temas || {},
     en: catalogo.en || {},
     itens,
-    pacotes: catalogo.pacotes.map(semRisco),
+    pacotes: catalogo.pacotes.map(noRisk),
   };
 }

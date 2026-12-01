@@ -87,13 +87,13 @@ Open http://localhost:4321. To stop, press Ctrl+C.
 |---|---|
 | `npm run dev` | site in development mode |
 | `npm run build` | builds the data and the exported site in `apps/web/out` |
-| `npm run servir` | serves `apps/web/out` as on GitHub Pages |
+| `npm run servir` (or `serve`) | serves `apps/web/out` as on GitHub Pages |
 | `npm run app` | opens the manager straight from the code, without installing |
 | `npm run cli -- catalogo voz` | uses the terminal straight from the code |
 | `npm test` | validates the catalog and runs all the tests |
 | `npm run typecheck` | checks the types of all packages |
-| `npm run atualizar` | fetches stars and dates from GitHub (needs `GITHUB_TOKEN`) |
-| `npm run descobrir` | lists popular projects that are not in the catalog yet |
+| `npm run atualizar` (or `update-stats`) | fetches stars and dates from GitHub (needs `GITHUB_TOKEN`) |
+| `npm run descobrir` (or `discover`) | lists popular projects that are not in the catalog yet |
 
 ## Zero-cost automation
 

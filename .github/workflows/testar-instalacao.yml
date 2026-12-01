@@ -124,7 +124,7 @@ jobs:
           Get-Content -Raw apps/web/public/instalar.ps1 | Invoke-Expression
       - name: Conferir o agente instalado
         shell: bash
-        run: node scripts/conferir-agente.mjs --node=${{ matrix.node }}
+        run: node scripts/check-agent.mjs --node=${{ matrix.node }}
       - name: O comando no terminal e a desinstalação (Mac e Linux)
         if: runner.os != 'Windows'
         shell: bash
@@ -145,7 +145,7 @@ jobs:
         run: |
           # On Windows the folder goes away right after the agent closes (the Node in use does not allow deleting it before).
           sleep 8
-          node scripts/conferir-agente.mjs --removido
+          node scripts/check-agent.mjs --removido
       - name: Registro do agente (se algo falhou)
         if: failure()
         shell: bash

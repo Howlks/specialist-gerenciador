@@ -4,7 +4,7 @@
 
 ## What it does
 
-`node scripts/validar.mjs` checks that `data/catalogo.json` is consistent before the site is generated. It is the first step of `npm test` and runs inside `dados.mjs`. It enforces content rules (videos, preview, warnings, filters) that the core does not enforce, but it does not enforce everything the core enforces.
+`node scripts/validate.mjs` checks that `data/catalogo.json` is consistent before the site is generated. It is the first step of `npm test` and runs inside `data.mjs`. It enforces content rules (videos, preview, warnings, filters) that the core does not enforce, but it does not enforce everything the core enforces.
 
 ## Rules
 
@@ -25,11 +25,11 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 ## Files
 
-- `scripts/validar.mjs:149` — `validarCatalogo`
-- `scripts/validar.mjs:24` — `validarId`; `:33` — `validarAvancado`
-- `scripts/validar.mjs:66` — `validarPrevia`; `:108` — `validarVideos`; `:134` — `validarFiltros`
+- `scripts/validate.mjs:149` — `validateCatalog`
+- `scripts/validate.mjs:24` — `validateId`; `:33` — `validateAdvanced`
+- `scripts/validate.mjs:66` — `validatePreview`; `:108` — `validateVideos`; `:134` — `validateFilters`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
-- `scripts/dados.mjs:38` — runs the validation in the data build
+- `scripts/data.mjs:38` — runs the validation in the data build
 - `packages/core/src/catalog.ts:65` — core validation (minimal format)
 
 ## Tests
@@ -40,9 +40,9 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 ## Known failures
 
-- `one` accepts `win` or `mac` as empty text (`scripts/validar.mjs:11`). The items `claude-squad`, `aoe`, `radare2` and `binwalk` have an empty `win` (`data/catalogo.json:3218`, `:3269`, `:6770`, `:7437`): on Windows they become "sem comando" (no command).
-- Without the `en.prerequisitos` block, a prerequisite with no English explanation passes (`scripts/validar.mjs:155`). Today the block exists in the catalog.
-- The real length of the clip is not measured: the declared `segundos` is what counts (`scripts/validar.mjs:87-88`).
-- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validar.mjs:157`, `:164`, `:185`).
+- `one` accepts `win` or `mac` as empty text (`scripts/validate.mjs:11`). The items `claude-squad`, `aoe`, `radare2` and `binwalk` have an empty `win` (`data/catalogo.json:3218`, `:3269`, `:6770`, `:7437`): on Windows they become "sem comando" (no command).
+- Without the `en.prerequisitos` block, a prerequisite with no English explanation passes (`scripts/validate.mjs:155`). Today the block exists in the catalog.
+- The real length of the clip is not measured: the declared `segundos` is what counts (`scripts/validate.mjs:87-88`).
+- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:157`, `:164`, `:185`).
 - The validation does not check whether the commands pin a version, nor whether the `repo` still belongs to the same owner.
 - There are two validations with different rules (this one and the core one). Only the core enforces a safe `dir` and non-empty `pkgs` in pip/repo/skilldir, non-empty `env`, `versao` and the type of `limiteEstrelas` (`packages/core/src/catalog.ts:42-46`, `:56-61`, `:77`). A downloaded catalog only goes through the core one.
