@@ -20,12 +20,21 @@ export function entriesForRequest(entries: readonly Entry[], ids: readonly strin
   return entries.filter((e) => !!e.itemId && wanted.has(e.itemId) && PODE[action](e))
 }
 
+/** Os ids fora do catálogo no aviso: até 5 nomes. */
+export const listaFora = (fora: readonly string[]) => fora.slice(0, 5).join(', ') + (fora.length > 5 ? '...' : '')
+
 export function createRequestActions(store: Store, api: SaApi, toast: (text: string) => void) {
   const { get, set } = store
   type OpenPlan = (ids: string[], from: RequestOrigin, pedido?: boolean) => unknown
+  const t = () => translator(get().lang).t
+  /** Como no plano: ids fora do catálogo viram um aviso em vez de sumir. Devolve se o modal abriu. */
   function openBulk(action: BulkAction, ids: string[], from: RequestOrigin, pedido = false) {
-    const known = [...new Set(ids)].filter((id) => get().byId[id])
+    const pedidos = [...new Set(ids)]
+    const known = pedidos.filter((id) => get().byId[id])
+    const fora = pedidos.filter((id) => !get().byId[id])
+    if (fora.length) toast(t()('err.unknownIds', listaFora(fora)))
     if (known.length) set({ modal: { type: 'bulk', action, ids: known, from, ...(pedido ? { pedido } : {}) } })
+    return known.length > 0
   }
   /**
    * Um pedido (do site, do terminal ou de uma chamada sem a chave da janela) abre a confirmação certa.
@@ -33,10 +42,15 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
    */
   function openRequest(r: PlanRequest, openPlan: OpenPlan, pedido = false) {
     if (get().needWindow) return
-    if (r.action === 'rollback') {
-      if (r.ids[0] && get().scan.previous?.[r.ids[0]]) set({ modal: { type: 'rollback', key: r.ids[0], ...(pedido ? { pedido } : {}) } })
-    } else if (r.action && r.action !== 'install') openBulk(r.action, r.ids, r.from, pedido)
-    else void openPlan(r.ids, r.from, pedido)
+    if (r.action !== 'rollback' && (!r.action || r.action === 'install')) return void openPlan(r.ids, r.from, pedido)
+    let abriu = false
+    if (r.action !== 'rollback') abriu = openBulk(r.action, r.ids, r.from, pedido)
+    else if (r.ids[0] && get().scan.previous?.[r.ids[0]]) {
+      set({ modal: { type: 'rollback', key: r.ids[0], ...(pedido ? { pedido } : {}) } })
+      abriu = true
+    } else toast(t()('rb.none'))
+    // Pedido pendente que não abre nada já avisou: sai do agente, senão volta a cada janela nova.
+    if (!abriu && pedido) void api.dismissRequest().catch(() => undefined)
   }
   return {
     openRequest,

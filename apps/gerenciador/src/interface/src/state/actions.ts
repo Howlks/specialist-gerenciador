@@ -5,6 +5,7 @@ import { ErroAgente } from '../api/http'
 import { translator } from '../i18n'
 import { pedirAvisos } from '../lib/avisos'
 import { busyKeys, idleEntries, statusOf } from './derived'
+import { listaFora } from './request-actions'
 import { type Filters, type Store, type View, toggled } from './store'
 
 
@@ -41,15 +42,28 @@ export function createActions(store: Store, api: SaApi) {
     const known = pedidos.filter((id) => get().byId[id])
     // Link do site, do terminal ou do conector com id fora do catálogo (ou código inválido): avisa em vez de sumir.
     const fora = pedidos.filter((id) => !get().byId[id])
-    if (fora.length) toast(tr()('err.unknownIds', fora.slice(0, 5).join(', ') + (fora.length > 5 ? '...' : '')))
-    if (!known.length) return
-    const marca = pedido ? { pedido } : {}
-    set({ modal: { type: 'plan', ids: known, from, plan: null, ...marca } })
+    if (fora.length) toast(tr()('err.unknownIds', listaFora(fora)))
+    // O pedido pendente que não abre (todos fora) ou cujo plano falha já avisou: sai do agente, senão volta a cada janela.
+    const descartar = () => void api.dismissRequest().catch(() => undefined)
+    if (!known.length) {
+      if (pedido) descartar()
+      return
+    }
+    set({ modal: { type: 'plan', ids: known, from, plan: null, ...(pedido ? { pedido } : {}) } })
+    // Ainda é este plano? A pessoa pode ter fechado com Esc, ou outro modal pode ter entrado, enquanto o agente montava.
+    const aberto = () => {
+      const m = get().modal
+      return m?.type === 'plan' && m.ids === known ? m : null
+    }
     try {
       const plan = await api.plan(known)
-      set({ modal: { type: 'plan', ids: known, from, plan, ...marca } })
+      const m = aberto()
+      if (m) set({ modal: { ...m, plan } })
     } catch {
+      const m = aberto()
+      if (!m) return
       set({ modal: null })
+      if (m.pedido) descartar()
       toast(tr()('err.plan'))
     }
   }

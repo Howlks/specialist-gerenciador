@@ -146,6 +146,71 @@ describe('pedido pendente e modais', () => {
     expect(screen.queryByText(/Pedido vindo do site/)).toBeNull()
   })
 
+  test('confirmação em lote e voltar versão sem nada conhecido avisam, e o pedido pendente sai do agente', async () => {
+    const { store, chamadas, evento } = await mount()
+    evento({ ids: ['nao-existe'], from: 'link', action: 'remove' })
+    expect(store.get().modal).toBeNull()
+    expect(await screen.findByText(/Não achei no catálogo: nao-existe/)).toBeTruthy()
+    expect(chamadas).toEqual(['dismissRequest'])
+
+    evento({ ids: ['superpowers', 'tambem-nao'], from: 'link', action: 'remove' })
+    expect(store.get().modal).toMatchObject({ type: 'bulk', ids: ['superpowers'] })
+    expect(await screen.findByText(/Não achei no catálogo: tambem-nao/)).toBeTruthy()
+    expect(chamadas).toEqual(['dismissRequest'])
+    act(() => store.set({ modal: null }))
+
+    evento({ ids: ['plugin:sem-versao@x'], from: 'link', action: 'rollback' })
+    expect(store.get().modal).toBeNull()
+    expect(await screen.findByText(/Sem versão anterior guardada/)).toBeTruthy()
+    expect(chamadas).toEqual(['dismissRequest', 'dismissRequest'])
+  })
+
+  test('plano do pedido pendente que falha avisa e descarta o pedido; o plano de um clique na janela não descarta', async () => {
+    const { api, store, chamadas, evento, acoes } = await mount()
+    api.plan = async () => {
+      throw new Error('agente caiu')
+    }
+    evento({ ids: ['ollama'], from: 'app' })
+    await waitFor(() => expect(chamadas).toEqual(['dismissRequest']))
+    expect(store.get().modal).toBeNull()
+    expect(await screen.findByText('Não consegui montar o plano.')).toBeTruthy()
+
+    await act(async () => void (await acoes.openPlan(['ollama'], 'app')))
+    expect(store.get().modal).toBeNull()
+    expect(chamadas).toEqual(['dismissRequest'])
+  })
+
+  test('o plano que chega depois de a pessoa fechar não reabre nem troca outro modal; o erro não fecha modal alheio', async () => {
+    const { api, store, acoes } = await mount()
+    const plano = api.plan.bind(api)
+    let soltar: (falhar: boolean) => void = () => undefined
+    api.plan = (ids) =>
+      new Promise((ok, falha) => {
+        soltar = (falhar) => (falhar ? falha(new Error('x')) : ok(plano(ids)))
+      })
+
+    // Esc com o plano carregando: a resposta não reabre o plano.
+    let pronto = acoes.openPlan(['ollama'], 'app')
+    expect(store.get().modal).toMatchObject({ type: 'plan', plan: null })
+    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+    await act(async () => (soltar(false), await pronto))
+    expect(store.get().modal).toBeNull()
+
+    // Outro modal entrou enquanto o plano carregava: a resposta não o troca.
+    pronto = acoes.openPlan(['ollama'], 'app')
+    const outro = { type: 'remove' as const, key: 'plugin:superpowers@claude-plugins-official' }
+    act(() => store.set({ modal: outro }))
+    await act(async () => (soltar(false), await pronto))
+    expect(store.get().modal).toBe(outro)
+
+    // E o erro do plano não fecha o modal alheio.
+    act(() => store.set({ modal: null }))
+    pronto = acoes.openPlan(['ollama'], 'app')
+    act(() => store.set({ modal: outro }))
+    await act(async () => (soltar(true), await pronto))
+    expect(store.get().modal).toBe(outro)
+  })
+
   test('pedido da URL que não abre nada não esconde o pendente do agente', async () => {
     const { store } = await mount({ url: { ids: ['nao-existe'], from: 'site', action: 'remove' }, pendente: { ids: ['playwright-mcp'], from: 'link', action: 'disable' } })
     await screen.findByRole('dialog', { name: /Desligar 1 item\?/ })

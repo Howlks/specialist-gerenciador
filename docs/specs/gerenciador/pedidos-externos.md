@@ -19,7 +19,7 @@ R8. `?voltar` só aceita `^[\w:@./-]{1,200}$` e abre a confirmação de voltar v
 R9. `?codigo` é decodificado pelo agente (`decode`), que devolve só ids do catálogo. Código que não abre nenhum item vira um aviso "não achei", com os 80 primeiros caracteres.
 R10. O pedido da URL abre primeiro; o pendente do `boot` vem em seguida, como um evento `request` (R18). O da URL não esconde o pendente, nem quando não abre nada.
 R11. Instalar abre o plano. Remover, desligar, ligar e atualizar abrem a confirmação em lote. Voltar abre a confirmação de voltar versão. Nada roda antes do clique.
-R12. No plano, ids fora do catálogo viram um aviso com até 5 nomes; com todos fora, o plano não abre. Na confirmação em lote, ids fora do catálogo saem sem aviso; com todos fora, nada abre. No voltar versão, chave sem versão guardada não abre nada.
+R12. No plano e na confirmação em lote, ids fora do catálogo viram um aviso com até 5 nomes; com todos fora, nada abre. No voltar versão, chave sem versão guardada não abre nada e avisa "Sem versão anterior guardada". O pedido pendente que não abre nada, ou cujo plano falha, sai do agente (`dismissRequest`) depois do aviso.
 R13. A confirmação em lote lista só o que está instalado e aceita a ação. Sem nenhum, o botão fica desligado. Com ao menos um, diz quais pedidos não estão instalados ali. Com a lista vazia, o título conta os ids pedidos. Enquanto a primeira leitura não termina, mostra "procurando". O subtítulo diz a origem: do site (`site`), de um link (`link`) ou do terminal ou do conector (`app`). No plano, `site` e `link` têm frase própria e `app` mostra a pasta base.
 R14. Fechar (Cancelar ou Esc) o plano, a confirmação em lote ou a de voltar versão aberto pelo pedido pendente do agente descarta esse pedido (`dismissRequest`), de qualquer origem. Fechar o modal do pedido da URL ou de um clique na própria janela não descarta nada.
 R15. Sem a chave da janela, chamar `install`, `update`, `toggle`, `remove` ou `rollback` responde 403 `confirmar` e guarda um pedido pendente com origem `link` e a ação (`install`, `update`, `enable`, `disable`, `remove`, `rollback`). `update`, `toggle` e `remove` levam o id do item; `rollback` leva a chave. `toggle`, `remove` e `rollback` com chave desconhecida devolvem `null` sem pedido.
@@ -35,8 +35,8 @@ R19. O pedido pendente que sai (R14 ou R16) manda o evento `request` com `null`,
 - `apps/gerenciador/src/agente/controller.ts:210` — `handleRequest`; `:303` o pedido que sai manda `request` com `null`
 - `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`; `decode` e `dismissRequest` nas linhas 250 e 254; `atendeu` (R16) na linha 288
 - `apps/gerenciador/src/interface/src/pedido-da-url.ts:17` — parâmetros da URL; `apps/gerenciador/src/interface/src/App.tsx:73` — pedido da URL e o pendente do `boot`; `:62` — o pedido que esperava abre quando o modal fecha
-- `apps/gerenciador/src/interface/src/state/request-actions.ts:34` — qual modal abre; `:44` — `receiveRequest`, o pedido pendente, o que espera e o `null`
-- `apps/gerenciador/src/interface/src/state/actions.ts:38` — abrir o plano e avisar ids desconhecidos
+- `apps/gerenciador/src/interface/src/state/request-actions.ts:43` — qual modal abre; `:58` — `receiveRequest`, o pedido pendente, o que espera e o `null`
+- `apps/gerenciador/src/interface/src/state/actions.ts:39` — abrir o plano e avisar ids desconhecidos
 - `apps/gerenciador/src/interface/src/features/modals/BulkModal.tsx:12` — confirmação em lote
 
 ## Testes
@@ -45,12 +45,11 @@ R19. O pedido pendente que sai (R14 ou R16) manda o evento `request` com `null`,
 - `apps/gerenciador/tests/interface/app.test.tsx` — id fora do catálogo avisa no plano em vez de sumir.
 - `apps/gerenciador/tests/agente/agente.test.ts` — `/api/pedido` com o código do terminal chega ao agente.
 - `apps/gerenciador/tests/agente/confirmacao.test.ts` e `versoes.test.ts` — chamada sem chave vira pedido pendente com a ação (R15), com controlador falso.
-- `apps/gerenciador/tests/interface/pedidos-e-modais.test.tsx` — cancelar o modal do pedido pendente o descarta e o da URL não (R14); `null` fecha só o modal do pendente (R19); o pedido da URL não esconde o pendente (R10); pedido novo com modal aberto espera, e fechar o modal anterior não o descarta (R18); `?de=terminal` vira origem `app` (R6) e o subtítulo da confirmação em lote diz a origem (R13).
+- `apps/gerenciador/tests/interface/pedidos-e-modais.test.tsx` — cancelar o modal do pedido pendente o descarta e o da URL não (R14); `null` fecha só o modal do pendente (R19); o pedido da URL não esconde o pendente (R10); pedido novo com modal aberto espera, e fechar o modal anterior não o descarta (R18); `?de=terminal` vira origem `app` (R6) e o subtítulo da confirmação em lote diz a origem (R13); lote, voltar versão e plano sem nada conhecido avisam e descartam o pedido pendente (R12).
 - `apps/gerenciador/tests/agente/pedidos-e-modais.test.ts` — o pedido que sai manda `null` uma vez (R19); tarefa de outro item ou de outra ação não zera o pedido (R16).
 - Sem teste: o filtro de `handleRequest` (R2).
 
 ## Falhas conhecidas
 
 - Um segundo link ou chamada apaga o pedido anterior sem aviso. `apps/gerenciador/src/agente/controller.ts:214`
-- Confirmação em lote e voltar versão sem nada conhecido somem sem aviso; só o plano avisa. `apps/gerenciador/src/interface/src/state/request-actions.ts:26` e `:36`
 - `?desligar=` existe na janela, mas o site não gera esse caminho (veja as specs do site).

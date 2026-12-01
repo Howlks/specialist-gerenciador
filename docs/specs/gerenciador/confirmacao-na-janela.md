@@ -35,7 +35,7 @@ R17. Quando a chamada volta vazia pelo 403 `confirmar`, a janela não mostra "Na
 - `apps/gerenciador/src/agente/controller.ts:210` — pedido pendente
 - `apps/gerenciador/src/agente/inicio.ts:108` — abre janela quando não há nenhuma
 - `apps/gerenciador/src/interface/src/api/http.ts:26` — troca do código pela chave; `:103` o 403 vira o evento `sa:sem-chave`
-- `apps/gerenciador/src/interface/src/state/actions.ts:145` — o que a janela faz quando a chamada volta vazia
+- `apps/gerenciador/src/interface/src/state/actions.ts:159` — o que a janela faz quando a chamada volta vazia
 - `apps/gerenciador/src/interface/src/App.tsx:77` — faixa de janela sem chave
 - `apps/gerenciador/src/interface/src/features/shell/SemChave.tsx:6` — a faixa
 - `packages/cli/src/agente/abrir.ts:73` — pedido do terminal e do conector MCP
