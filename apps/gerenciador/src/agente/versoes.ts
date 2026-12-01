@@ -4,6 +4,7 @@
 //   do pip, versão do plugin ou do programa) e um código SA- do plano. "Voltar versão" usa esse registro.
 // - "Ignorar a versão X" esconde o aviso de atualização até sair uma versão diferente de X.
 // - As novidades vêm das notas da versão no GitHub ou, para quem atualiza por commit, do link de comparação.
+import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import type { CatalogItem } from '../shared/catalog.ts'
@@ -74,6 +75,35 @@ export function capturar(e: Entry, m: CatalogItem | null | undefined, extra: { p
     at: (extra.agora || new Date()).toISOString(),
     code: extra.codigo,
   }
+}
+
+/**
+ * A marca do pip de uma pasta: a hora da última mudança de cada site-packages do .venv dela (instalar, trocar ou tirar
+ * um pacote mexe na lista dessa pasta). Sem .venv, null.
+ */
+export function marcaDoPip(pasta: string | null | undefined): string | null {
+  if (!pasta) return null
+  const marcas = new Set<string>()
+  // Windows: .venv/Lib/site-packages; Linux e macOS: .venv/lib/pythonX.Y/site-packages.
+  for (const lib of ['Lib', 'lib']) {
+    const dir = join(pasta, '.venv', lib)
+    let nomes: string[]
+    try {
+      nomes = readdirSync(dir)
+    } catch {
+      continue
+    }
+    for (const n of nomes) {
+      const sp = n.toLowerCase() === 'site-packages' ? join(dir, n) : /^python/i.test(n) ? join(dir, n, 'site-packages') : null
+      if (!sp) continue
+      try {
+        marcas.add(`${n}:${statSync(sp).mtimeMs}`)
+      } catch {
+        // sem site-packages nesta: segue
+      }
+    }
+  }
+  return marcas.size ? [...marcas].sort().join('|') : null
 }
 
 const pipTexto = (pip: Record<string, string> | undefined) => JSON.stringify(Object.entries(pip || {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
@@ -168,26 +198,51 @@ export function criarVersoes(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike, 
     return Object.keys(v).length ? v : undefined
   }
 
+  /** A mais nova de cada item (o próprio objeto guardado: serve para ver se o topo mudou). */
+  function todas(): Record<string, PreviousVersion> {
+    const out: Record<string, PreviousVersion> = {}
+    for (const [k, l] of Object.entries(dados.anteriores)) if (l[0]) out[k] = l[0]
+    return out
+  }
+
   // Coisas com a versão em uso sendo guardada, antes de a tarefa de atualizar entrar na fila.
   const emPreparo = new Set<string>()
+  // Por chave: a versão guardada cujo pip já foi lido diferente do de agora, com a marca do .venv nessa hora. Enquanto
+  // os dois não mudam, o pip não é lido de novo (a pasta só com pip passaria por ele em toda leitura).
+  const pipDiferente = new Map<string, { topo: PreviousVersion; marca: string }>()
 
   /**
    * Tira do topo a versão guardada igual à que está em uso: a atualização não mudou nada (falhou, foi cancelada, o
    * agente fechou antes dela) ou a volta já aconteceu (inclusive a feita pela pessoa). Voltar para ela não mudaria nada.
+   *
+   * `entries` pode ser de uma leitura que começou antes: `desde` são os topos de antes dela (sem ele, os de agora) e
+   * `vivo` diz se a coisa está, ou esteve durante a leitura, numa tarefa. As duas regras valem de novo depois de cada
+   * espera, porque uma atualização pode guardar uma versão ou terminar no meio.
    */
-  async function conferir(entries: Entry[], byId: Record<string, CatalogItem>): Promise<boolean> {
+  async function conferir(entries: Entry[], byId: Record<string, CatalogItem>, o: { desde?: Record<string, PreviousVersion>; vivo?: (key: string) => boolean } = {}): Promise<boolean> {
+    const desde = o.desde || todas()
     let mudou = false
     for (const e of entries) {
       const topo = dados.anteriores[e.key]?.[0]
-      // A que acabou de ser guardada para uma atualização que ainda vai entrar na fila fica.
-      if (!topo || emPreparo.has(e.key)) continue
+      // Fica: a que mudou desde antes da leitura (a leitura pode ser de antes dela), a que acabou de ser guardada para
+      // uma atualização que ainda vai entrar na fila e a de uma coisa numa tarefa.
+      const fica = () => dados.anteriores[e.key]?.[0] !== topo || desde[e.key] !== topo || emPreparo.has(e.key) || !!o.vivo?.(e.key)
+      if (!topo || fica()) continue
       const m = e.itemId ? byId[e.itemId] : null
       // Versão ou commit diferentes já bastam: nem lê o pip.
       const semPip = capturar(e, m, { codigo: '' })
       if ((semPip?.version ?? null) !== topo.version || (semPip?.commit ?? null) !== topo.commit) continue
-      const atual = capturar(e, m, { pip: topo.pip ? await pipDe(e, m) : undefined, codigo: '' })
+      let pip: Record<string, string> | undefined
+      if (topo.pip) {
+        const marca = marcaDoPip(e.path)
+        const visto = pipDiferente.get(e.key)
+        if (marca && visto && visto.topo === topo && visto.marca === marca) continue
+        pip = await pipDe(e, m)
+        if (marca && pip && !mesmaVersao({ ...topo, pip }, topo)) pipDiferente.set(e.key, { topo, marca })
+      }
+      const atual = capturar(e, m, { pip, codigo: '' })
       // Sem o pip de agora (uv ausente ou falhou), não dá para dizer que é a mesma: fica.
-      if (!atual || !mesmaVersao(atual, topo) || dados.anteriores[e.key]?.[0] !== topo) continue
+      if (!atual || !mesmaVersao(atual, topo) || fica()) continue
       dados.anteriores[e.key]!.shift()
       if (!dados.anteriores[e.key]!.length) delete dados.anteriores[e.key]
       mudou = true
@@ -216,15 +271,11 @@ export function criarVersoes(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike, 
       }
       return codigo
     },
-    /** A cada leitura do que está instalado (fora das coisas de uma tarefa viva): a guardada igual à em uso sai da lista. */
+    /** A cada leitura do que está instalado (fora das coisas de uma tarefa viva durante ela): a guardada igual à em uso sai da lista. */
     conferir,
     anterior: (key: string): PreviousVersion | null => dados.anteriores[key]?.[0] || null,
     /** A mais nova de cada item, para a janela. */
-    todas(): Record<string, PreviousVersion> {
-      const out: Record<string, PreviousVersion> = {}
-      for (const [k, l] of Object.entries(dados.anteriores)) if (l[0]) out[k] = l[0]
-      return out
-    },
+    todas,
     /** Depois de voltar: a versão usada sai do topo da lista. */
     usada(key: string) {
       const l = dados.anteriores[key]

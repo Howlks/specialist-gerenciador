@@ -96,13 +96,20 @@ export function createController(d: Deps) {
   })
   const pushState = () => send('state', stateForWindow())
 
+  /** As coisas de uma tarefa na fila, rodando ou em espera. */
+  const vivas = () => new Set(jobs.list().flatMap((j) => (j.state === 'queued' || j.state === 'running' || j.state === 'waiting' ? j.targets : [])))
+
   async function rescan() {
+    // Antes da leitura: as coisas numa tarefa e a versão guardada mais nova de cada uma. Uma tarefa que termina no meio
+    // da leitura deixa a leitura com a versão de antes dela.
+    const antes = vivas()
+    const desde = versoes.todas()
     lastScan = await scanner.scan(catalog, registry.get())
     // A versão guardada que já é a em uso sai da lista: atualização que não mudou nada (falhou, cancelada, perdida ao
-    // reiniciar) ou volta que já aconteceu (inclusive a feita pela pessoa). Coisas de uma tarefa viva ficam de fora:
-    // a atualização ainda vai rodar, ou a volta ainda vai tirar a usada.
-    const vivas = new Set(jobs.list().flatMap((j) => (j.state === 'queued' || j.state === 'running' || j.state === 'waiting' ? j.targets : [])))
-    await versoes.conferir(lastScan.entries.filter((e) => !vivas.has(e.key)), index.byId)
+    // reiniciar) ou volta que já aconteceu (inclusive a feita pela pessoa). Ficam de fora as coisas de uma tarefa viva
+    // em algum momento da leitura (a atualização ainda vai rodar, a volta ainda vai tirar a usada, ou a leitura é de
+    // antes delas) e as que ganharam uma versão guardada nova durante ela.
+    await versoes.conferir(lastScan.entries, index.byId, { desde, vivo: (key) => antes.has(key) || vivas().has(key) })
     pushState()
     return lastScan
   }

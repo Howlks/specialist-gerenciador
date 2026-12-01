@@ -1,6 +1,6 @@
 // Situação de atualização e versões anteriores: pré-versão, falha do npm, do git e do marketplace (sem dizer
 // "atualizado" sem ter conferido) e a lista de versões guardadas. Tudo com pasta temporária e comandos falsos.
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
@@ -247,6 +247,50 @@ describe('versões anteriores', () => {
     expect(v.anterior(plug.key)?.version).toBe('1.0.0')
   })
 
+  test('uma atualização guardada no meio da conferência não sai por causa da leitura de antes dela', async () => {
+    let segura: Promise<void> | null = null
+    const exec = { tool: async () => (await segura, { code: 0, err: '', out: 'kokoro==0.9.2\nsoundfile==0.12.1\n' }) }
+    const v = criarVersoes({ ctx: { data: tmp() }, exec: exec as never })
+    await v.antesDeAtualizar([pasta, { ...plug, version: '0.9.0' }], byId)
+    const plugAtual = { ...plug, version: '1.0.0' }
+    // A leitura (plugin em 1.0.0) espera o pip da pasta; nisso, a atualização do plugin guarda a 1.0.0.
+    let soltar: (() => void) | null = null
+    segura = new Promise((r) => (soltar = r))
+    const conferindo = v.conferir([pasta, plugAtual], byId)
+    await new Promise((r) => setTimeout(r, 10))
+    segura = null
+    await v.antesDeAtualizar([plugAtual], byId)
+    soltar!()
+    await conferindo
+    expect(v.anterior(plug.key)?.version).toBe('1.0.0')
+  })
+
+  test('pasta com pip já lido diferente: não lê o pip de novo até o .venv mudar', async () => {
+    const dir = tmp()
+    const sp = join(dir, '.venv', 'lib', 'python3.12', 'site-packages')
+    mkdirSync(sp, { recursive: true })
+    const aqui: Entry = { ...pasta, path: dir }
+    let kv = '0.9.1'
+    let leituras = 0
+    const exec = { tool: async () => (leituras++, { code: 0, err: '', out: `kokoro==${kv}\nsoundfile==0.12.1\n` }) }
+    const v = criarVersoes({ ctx: { data: tmp() }, exec: exec as never })
+    await v.antesDeAtualizar([aqui], byId)
+    // Atualizou para 0.9.2: a primeira leitura vê o pip diferente e as seguintes nem chamam o uv.
+    kv = '0.9.2'
+    leituras = 0
+    utimesSync(sp, new Date(1_000_000), new Date(1_000_000))
+    expect(await v.conferir([aqui], byId)).toBe(false)
+    expect(await v.conferir([aqui], byId)).toBe(false)
+    expect(leituras).toBe(1)
+    expect(v.anterior(aqui.key)?.pip?.kokoro).toBe('0.9.1')
+    // A pessoa voltou a 0.9.1 por fora: o site-packages mudou, o pip é lido de novo e a guardada sai.
+    kv = '0.9.1'
+    utimesSync(sp, new Date(2_000_000), new Date(2_000_000))
+    expect(await v.conferir([aqui], byId)).toBe(true)
+    expect(leituras).toBe(2)
+    expect(v.anterior(aqui.key)).toBeNull()
+  })
+
   test('novidades por commit começam no commit em uso, não no guardado de antes da última atualização', async () => {
     const v = criarVersoes({ ctx: { data: tmp() } })
     await v.antesDeAtualizar([{ ...skill, itemId: 'x', commit: NOVO }], byId)
@@ -287,9 +331,17 @@ describe('versões anteriores no agente (fila e leitura do que está instalado)'
   const KEY = 'skill:x'
 
   /** O agente numa casa falsa, com PATH vazio (nenhum comando de verdade roda) e a skill x num commit qualquer. */
-  function agente(casa: string) {
+  function agente(casa: string, o: { npmLs?: () => Promise<void> | null } = {}) {
     const ctx = createEnv({ home: casa, os: 'linux', env: {} })
-    const exec = createExec({ os: ctx.os, env: {}, home: casa, path: mkdtempSync(join(tmpdir(), 'sa-path-')) })
+    const real = createExec({ os: ctx.os, env: {}, home: casa, path: mkdtempSync(join(tmpdir(), 'sa-path-')) })
+    // Com `npmLs`, a leitura dos programas (o `npm ls` falso) espera a promessa que ele devolve.
+    const exec: typeof real = !o.npmLs
+      ? real
+      : {
+          ...real,
+          has: (cmd: string) => cmd === 'npm' || real.has(cmd),
+          tool: async (cmd, args = [], opts) => (cmd === 'npm' && args[0] === 'ls' ? (await o.npmLs!(), { code: 0, out: '{}', err: '' }) : real.tool(cmd, args, opts)),
+        }
     let avisar: (() => void) | null = null
     const c = createController({
       ctx, here: casa, settings: createSettings(ctx), registry: createRegistry(ctx), lang: () => 'pt', version: '0.0.0', emit: () => {},
@@ -346,6 +398,30 @@ describe('versões anteriores no agente (fila e leitura do que está instalado)'
     await fim
     expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
     soltar!()
+  })
+
+  test('atualização que termina no meio de uma leitura: a versão guardada antes dela fica', async () => {
+    const casa = tmp()
+    let segura: Promise<void> | null = null
+    const { c, depoisDaTarefa } = agente(casa, { npmLs: () => segura })
+    await comHistorico(c, casa)
+    let soltarTarefa: (() => void) | null = null
+    c.jobs.add({ kind: 'update', title: 'x', targets: [KEY], steps: [{ k: 'fn', label: 'git pull', run: () => new Promise((r) => (soltarTarefa = () => (skillNoCommit(casa, C2), r({ ok: true })))) }] })
+    await new Promise((r) => setTimeout(r, 20))
+    // Escanear: a leitura vê a skill em C1 e fica esperando o `npm ls`; nisso, a atualização vai para C2 e termina.
+    let soltarNpm: (() => void) | null = null
+    segura = new Promise((r) => (soltarNpm = r))
+    const lendo = c.rescan()
+    await new Promise((r) => setTimeout(r, 20))
+    const fim = depoisDaTarefa()
+    soltarTarefa!()
+    await new Promise((r) => setTimeout(r, 20))
+    segura = null
+    soltarNpm!()
+    await lendo
+    await fim
+    expect(c.entries.find((e) => e.key === KEY)?.commit).toBe(C2)
+    expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
   })
 
   test('o agente reiniciou com a atualização perdida: a primeira leitura tira a guardada', async () => {
