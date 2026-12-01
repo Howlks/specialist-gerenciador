@@ -61,7 +61,7 @@ R17. A rodada agendada (todo dia, 07:37 UTC) só roda com a variável `SA_AUTOMA
 - suspeita: item já avançado e em risco não mostra o aviso padrão de risco (`scripts/catalogo-publico.mjs:30`).
 - O teste de textos compara com uma cópia feita à mão dos ids (`apps/web/src/lib/i18n/seg-ids.ts`), não com `NIVEL_ACHADO`; nenhum teste confere as chaves `sega.<id>` do gerenciador.
 - O `commit` varrido não é o instalado: a instalação pega o HEAD do dia. Veja `planejado/seguranca-fase-2.md`.
-- O agente não confere a marca "li os avisos": quem chama `install` com a chave da janela instala item avançado (`apps/gerenciador/src/agente/rpc.ts:125`).
+- O agente não confere a marca "li os avisos": quem chama `install` com a chave da janela instala item avançado (`apps/gerenciador/src/agente/rpc.ts:113`).
 - Falta spec dos limites de operação: 3 varreduras em paralelo e 30 s no `ls-remote` e em cada `cat-file` (`scripts/seguranca.mjs:87`, `:113`, `:205`).
 - Não verificado: injeção de prompt em linguagem natural, o que o script de um hook faz além dos padrões, typosquatting, segredos, mudança de dono, assinatura e proveniência dos pacotes, OpenSSF Scorecard.
 - Não lidos: código de `app`, `lib` e `cli`; arquivos acima de 300 KB; binários; `.rb`, `.go`, `.rs`, `.php`; `postinstall`.

@@ -138,7 +138,8 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         path,
         remote: git?.url || null,
         venv: existsSync(join(path, '.venv')),
-        can: { toggle: false, update: !!git?.url || m?.i?.t === 'pip', remove: true, open: true },
+        // Só atualiza e remove pasta ligada a um item do catálogo: com a base numa pasta pessoal, as outras não são do app.
+        can: { toggle: false, update: !!itemId && (!!git?.url || m?.i?.t === 'pip'), remove: !!itemId, open: true },
       }
     })
   }
@@ -150,7 +151,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       if (!itemId || seen.has(itemId)) return
       seen.add(itemId)
       const m = byId[itemId]!
-      out.push({ key: 'program:' + itemId, source: 'program', id: itemId, name: m.name, itemId, kind: m.kind, enabled: null, can: { toggle: false, update: m.i.t === 'one' || !!extra.npm, remove: !!extra.npm, open: !!extra.path }, ...extra })
+      out.push({ key: 'program:' + itemId, source: 'program', id: itemId, name: m.name, itemId, kind: m.kind, enabled: null, can: { toggle: false, update: m.i.t === 'one' || !!extra.npm, remove: true, open: !!extra.path }, ...extra })
     }
     for (const [cmd, ids] of index(cat).cmd) {
       const found = exec.which(cmd)

@@ -8,10 +8,10 @@ Guarda as preferências do gerenciador: idioma, tema, pasta dos programas, verif
 
 ## Regras
 
-R1. Ajustes e padrões: `lang` (`auto`), `theme` (`auto`), `base` (vazio, que significa `~/SpecialistAgent`), `autoCheck` (ligado), `notify` (ligado), `autoUpdate` (desligado). `lastCheck` é só do agente.
+R1. Ajustes e padrões: `lang` (`auto`), `theme` (`auto`), `base` (vazio, que significa `~/SpecialistAgent`), `autoCheck` (ligado), `notify` (ligado), `autoUpdate` (desligado), `placa` (nulo: a placa detectada; veja `meu-pc.md`, R15). `lastCheck` é só do agente.
 R2. Ficam em `~/.specialist-agent/app-settings.json`.
-R3. A chamada `settings` aceita só chaves conhecidas com valor válido: `lang` em `auto|pt|en`, `theme` em `auto|light|dark`, `base` texto com menos de 1000 caracteres, os demais booleanos. O resto é ignorado. Todo ajuste, com ou sem `base`, pede a chave da janela; sem ela, 403 `confirmar` e nada muda (veja `confirmacao-na-janela.md`, R1).
-R4. Trocar `base` vale na hora para as próximas instalações, para o scan de pastas e para a pasta de exportação para a web. Vazio volta ao padrão. Um `base` gravado no arquivo vale desde o início do agente.
+R3. A chamada `settings` aceita só chaves conhecidas com valor válido: `lang` em `auto|pt|en`, `theme` em `auto|light|dark`, `base` texto com menos de 1000 caracteres, `placa` nulo ou `{ gpu, vram }` com os valores que o `--gpu` e o `--vram` do terminal aceitam, os demais booleanos. O resto é ignorado. O arquivo de ajustes passa pela mesma regra ao ser lido e ao ser gravado: chave desconhecida sai e valor inválido volta ao padrão. Todo ajuste, com ou sem `base`, pede a chave da janela; sem ela, 403 `confirmar` e nada muda (veja `confirmacao-na-janela.md`, R1).
+R4. Trocar `base` vale na hora para as próximas instalações, para o scan de pastas, para a pasta de exportação para a web e para o disco livre do Meu PC, que é detectado de novo, e refaz a lista de instalados na hora. Nada é movido: o que está na pasta antiga fica nela e sai da lista, e a tela diz isso ao lado do ajuste. O item que o app instalou numa pasta da base antiga perde a marca do app no `registry.json` (`via: 'app'`), para não voltar como "já tenho" sem a pasta; a marca "já tenho" que a pessoa pôs fica. Voltar para a base antiga traz as pastas de novo, sem essa marca. Vazio volta ao padrão. Um `base` válido gravado no arquivo vale desde o início do agente.
 R5. A pasta é escolhida por diálogo nativo: PowerShell no Windows, `osascript` no Mac, `zenity` ou `kdialog` no Linux. Sem nenhum, nada acontece. O título do diálogo segue o idioma da chamada. `pickFolder` pede a chave da janela. Com o diálogo aberto, o agente continua respondendo às outras chamadas e ao `/saude`. Passados 10 minutos, o diálogo é encerrado e nada muda.
 R6. Idioma `auto` numa chamada da janela: com `Accept-Language`, é português se algum idioma da lista começa por `pt` (qualquer variante, em qualquer posição) ou se o fuso do sistema é do Brasil; sem o cabeçalho, conta o idioma do sistema (locale, `LC_ALL`, `LANG`) e o fuso. Fora disso, inglês.
 R7. Tema: `light` e `dark` viram `data-theme` no `<html>`; `auto` segue o sistema.
@@ -29,21 +29,22 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/store.ts:6` — padrões, leitura e gravação
-- `apps/gerenciador/src/agente/rpc.ts:68` — validação dos ajustes; `:221` chamada `settings`, `:248` `pickFolder`
-- `apps/gerenciador/src/agente/sistema.ts:214` — diálogo de pasta; `:27` — programa do sistema sem travar o agente, com o limite de 10 minutos
+- `apps/gerenciador/src/agente/store.ts:7` — padrões; `:10` — o valor válido de cada ajuste; `:46` — leitura e gravação
+- `apps/gerenciador/src/agente/rpc.ts:68` — o que a janela pode ajustar; `:212` chamada `settings`, `:249` `pickFolder`
+- `apps/gerenciador/src/agente/sistema.ts:245` — diálogo de pasta; `:28` — programa do sistema sem travar o agente, com o limite de 10 minutos
 - `apps/gerenciador/src/agente/lang.ts:8` — regra do idioma e textos do agente
 - `apps/gerenciador/src/agente/inicio.ts:81` — `base` no início; `:87` idioma do sistema e por chamada; `:153` troca de versão sem janela
-- `apps/gerenciador/src/agente/controller.ts:195` — verificação automática
+- `apps/gerenciador/src/agente/controller.ts:246` — verificação automática
 - `apps/gerenciador/src/agente/atualizacao.ts:141` — troca de versão sem perguntar
 - `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:48` — a tela
-- `apps/gerenciador/src/interface/src/lib/avisos.ts:6` — permissão e notificação; pedido no clique em `apps/gerenciador/src/interface/src/state/actions.ts:16`, notificação em `apps/gerenciador/src/interface/src/state/events.ts:25`
+- `apps/gerenciador/src/interface/src/lib/avisos.ts:6` — permissão e notificação; pedido no clique em `apps/gerenciador/src/interface/src/state/actions.ts:17`, notificação em `apps/gerenciador/src/interface/src/state/events.ts:25`
 - `apps/gerenciador/src/interface/src/App.tsx:16` — `data-theme` e `lang` no `<html>`
 
 ## Testes
 
 - `apps/gerenciador/tests/agente/agente.test.ts` — só ajustes conhecidos e válidos; troca de versão sozinha só sem ninguém usando; `:219` — com o diálogo de pasta aberto, as outras chamadas e o `/saude` respondem (R5).
-- `apps/gerenciador/tests/agente/confirmacao.test.ts:184` — ajuste sem a chave da janela dá 403 e nada muda (R3).
+- `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — trocar a pasta base refaz a lista na hora, e o item que o app instalou na base antiga sai dela, com a marca "já tenho" da pessoa mantida; arquivo de ajustes com valor inválido volta ao padrão (R3, R4).
+- `apps/gerenciador/tests/agente/confirmacao.test.ts:187` — ajuste sem a chave da janela dá 403 e nada muda (R3).
 - `apps/gerenciador/tests/agente/core.test.ts` — idioma pela lista e pelo fuso, inclusive `en-US` com fuso do Brasil.
 - `apps/gerenciador/tests/agente/textos.test.ts` — mesmas chaves nos dois idiomas; nenhum "em breve".
 - `apps/gerenciador/tests/interface/app.test.tsx` — trocar o idioma muda os textos.
@@ -51,7 +52,5 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 
 ## Falhas conhecidas
 
-- A pasta base muda sem conferir se existe, se é gravável ou se é um caminho absoluto. `apps/gerenciador/src/agente/rpc.ts:71`, `:226`
-- Trocar a pasta base não move o que já foi instalado: as pastas antigas somem da lista de instalados. Também não faz um novo scan: a lista só muda no próximo. `apps/gerenciador/src/agente/rpc.ts:226`
-- O arquivo de ajustes é lido sem validação: um `base` inválido gravado à mão vale no início, e booleano inválido passa. `set` só corrige `lang` e `theme`. `apps/gerenciador/src/agente/store.ts:11`, `:19`; `apps/gerenciador/src/agente/inicio.ts:81`
-- Ligar/desligar, remover e voltar versão começam tarefa sem pedir a permissão de aviso: sem a permissão já dada, essas tarefas não notificam. `apps/gerenciador/src/interface/src/state/actions.ts:123`, `:143`; `apps/gerenciador/src/interface/src/state/request-actions.ts:46`
+- A pasta base muda sem conferir se existe, se é gravável ou se é um caminho absoluto. `apps/gerenciador/src/agente/store.ts:13`, `apps/gerenciador/src/agente/rpc.ts:219`
+- Ligar/desligar, remover e voltar versão começam tarefa sem pedir a permissão de aviso: sem a permissão já dada, essas tarefas não notificam. `apps/gerenciador/src/interface/src/state/actions.ts:155`, `:175`; `apps/gerenciador/src/interface/src/state/request-actions.ts:46`

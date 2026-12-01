@@ -17,6 +17,14 @@ export interface Settings {
   /** Baixa e instala as versões novas do agente sozinho. */
   autoUpdate: boolean
   lastCheck: string | null
+  /** A placa que a pessoa informou no Meu PC, por cima da detectada (como o --gpu e o --vram do terminal). */
+  placa?: PlacaInformada | null
+}
+
+/** Marca (nvidia, amd, intel, apple ou none) e memória da placa em GB; o que faltar segue o detectado. */
+export interface PlacaInformada {
+  gpu?: string
+  vram?: number
 }
 
 export type Source = 'plugin' | 'skill' | 'mcp' | 'folder' | 'program' | 'manual'
@@ -204,8 +212,21 @@ export interface PC extends CorePC {
 export interface Hardware {
   pc: PC | null
   prereqs: Record<string, boolean | null>
-  /** GB livres no disco da pasta do usuário (null = não deu para ler). */
+  /** GB livres no disco da pasta base (null = não deu para ler). */
   discoLivre?: number | null
+  /** A última detecção não respondeu: o motivo. O resto é da última leitura que deu certo (ou vazio). */
+  erro?: HwErro
+}
+
+/**
+ * Por que a detecção não respondeu: `motivo` é a mensagem do que a thread lançou; `codigo`, o código com que a thread
+ * saiu calada; `chamada`, só na janela, a chamada ao agente que falhou (sem agente, sem sessão ou erro do agente). Sem
+ * nenhum dos três, o agente não mandou o resultado. A janela monta o texto no idioma dela.
+ */
+export interface HwErro {
+  motivo?: string
+  codigo?: number
+  chamada?: 'sem-agente' | 'sem-sessao' | 'erro'
 }
 
 export interface UsageTotals {
@@ -276,6 +297,8 @@ export interface Progress {
   done: number
   total: number
   label?: string
+  /** A leitura do uso acabou sem resultado: a janela solta o botão e mostra o erro. */
+  erro?: boolean
 }
 
 /**

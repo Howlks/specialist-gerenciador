@@ -40,8 +40,8 @@ R23. `ignoreVersion` sem conseguir gravar dá erro e a marca não fica valendo; 
 - `apps/gerenciador/src/agente/versoes.ts:126` — versão ignorada
 - `apps/gerenciador/src/agente/versoes.ts:145` — gravação e a falha guardada; `:254` — passo de aviso da tarefa
 - `apps/gerenciador/src/agente/versoes.ts:222` — novidades
-- `apps/gerenciador/src/agente/rpc.ts:159` — chamadas `rollback`, `ignoreVersion`, `changelog`
-- `apps/gerenciador/src/agente/controller.ts:168` — depois da tarefa: tira a versão usada e verifica de novo
+- `apps/gerenciador/src/agente/rpc.ts:150` — chamadas `rollback`, `ignoreVersion`, `changelog`
+- `apps/gerenciador/src/agente/controller.ts:220` — depois da tarefa: tira a versão usada e verifica de novo
 - `apps/gerenciador/src/interface/src/features/versoes/Versoes.tsx:14` — novidades, ações na gaveta e modal de voltar
 - `apps/gerenciador/src/interface/src/main.tsx:35` — link `?voltar=`
 
@@ -54,7 +54,7 @@ R23. `ignoreVersion` sem conseguir gravar dá erro e a marca não fica valendo; 
 ## Falhas conhecidas
 
 - Pasta só com pip tem `version` e `commit` nulos: cada atualização apaga as anteriores dela, mesmo com pip diferente, e guarda só 1. `apps/gerenciador/src/agente/versoes.ts:173`
-- Plugin e programa sem npm voltam por passo manual, o resultado fica `manual` e a versão guardada nunca sai da lista. `apps/gerenciador/src/agente/controller.ts:170`
+- Plugin e programa sem npm voltam por passo manual, o resultado fica `manual` e a versão guardada nunca sai da lista. `apps/gerenciador/src/agente/controller.ts:221`
 - Depois de uma atualização, o `de` das novidades por commit é o commit de antes dela: o link inclui o que já foi instalado. `apps/gerenciador/src/agente/versoes.ts:225`
 - Depois de uma volta (R10), se o arquivo não grava, a versão usada sai da lista só na memória, sem aviso: ao reiniciar, o botão oferece de novo a versão já em uso. `apps/gerenciador/src/agente/versoes.ts:187`
 - Se o filtro tira todos os pacotes do pip, o passo vira `uv pip install --torch-backend=auto` sem pacote (suspeita: o uv recusa e a volta falha). `apps/gerenciador/src/agente/versoes.ts:117`

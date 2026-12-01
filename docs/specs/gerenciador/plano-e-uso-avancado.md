@@ -33,19 +33,19 @@ R21. Fechar o plano que veio do site ou de um link descarta o pedido pendente. P
 ## Arquivos
 
 - `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18` — conteúdo do plano
-- `apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:6` — texto dos avisos; `apps/gerenciador/src/agente/ops.ts:81` — os avisos do núcleo no plano
+- `apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:6` — texto dos avisos; `apps/gerenciador/src/agente/ops.ts:82` — os avisos do núcleo no plano
 - `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:10` — avisos da gaveta, do cartão do pack e do plano (com a caixa, linha 55)
 - `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — regras de uso avançado; `packages/core/src/catalog.ts:300` — a conta do plano, uma só para a janela e o agente
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36` — marca e aviso no cartão do pack
-- `apps/gerenciador/src/interface/src/state/actions.ts:37` — abrir o plano; `:88` — fechar; `:149` — confirmar
-- `apps/gerenciador/src/agente/rpc.ts:141` — `plan`; `:145` — `install`, com a marca "li os avisos"
-- `apps/gerenciador/src/agente/ops.ts:55` — plano no agente
+- `apps/gerenciador/src/interface/src/state/actions.ts:38` — abrir o plano; `:112` — fechar; `:176` — confirmar
+- `apps/gerenciador/src/agente/rpc.ts:129` — `plan`; `:133` — `install`, com a marca "li os avisos"
+- `apps/gerenciador/src/agente/ops.ts:56` — plano no agente
 
 ## Testes
 
 - `apps/gerenciador/tests/interface/app.test.tsx` — plano, confirmação e Fila; marca no cartão do item e caixa no plano; pack marcado com item sozinho.
 - `apps/gerenciador/tests/interface/advanced.test.ts` — packs de uso avançado no plano (inteiro, item exclusivo, instalado em parte).
-- `apps/gerenciador/tests/agente/confirmacao.test.ts:163` — `install` de uso avançado sem a marca falha com `avisos` e não cria tarefa; com a marca, roda (R20).
+- `apps/gerenciador/tests/agente/confirmacao.test.ts:166` — `install` de uso avançado sem a marca falha com `avisos` e não cria tarefa; com a marca, roda (R20).
 - `apps/gerenciador/tests/interface/janela.test.tsx:98` — confirmar com 403 não vai para a Fila, e a chamada leva a marca (R19).
 - `apps/gerenciador/tests/interface/plano-de-instalacao.test.tsx` — avisos de risco, `none`, PyTorch e projeto novo com o limite do catálogo; ponto "popular" da gaveta com o limite, nos dois idiomas (R6); nome do ícone de cada pré-requisito para o leitor de tela (R5).
 - `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — o plano do agente leva os avisos do núcleo (R6).
@@ -54,8 +54,8 @@ R21. Fechar o plano que veio do site ou de um link descarta o pedido pendente. P
 ## Falhas conhecidas
 
 - A marca do pack e o aviso do cartão contam só itens de marca própria; a marca do item conta também o pack. As duas regras divergem. `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/gerenciador/src/interface/src/lib/catalog.ts:26`
-- suspeita: o agente remonta o plano no `install`; se o PC ou o catálogo mudou desde que o plano foi mostrado, o que roda pode diferir do que a pessoa viu. `apps/gerenciador/src/agente/rpc.ts:147`
-- suspeita: plano que falha deixa o pedido do site ou do link em `pendingRequest` no agente. `apps/gerenciador/src/interface/src/state/actions.ts:48`
+- suspeita: o agente remonta o plano no `install`; se o PC ou o catálogo mudou desde que o plano foi mostrado, o que roda pode diferir do que a pessoa viu. `apps/gerenciador/src/agente/rpc.ts:135`
+- suspeita: plano que falha deixa o pedido do site ou do link em `pendingRequest` no agente. `apps/gerenciador/src/interface/src/state/actions.ts:49`
 - O modal "carregando" não tem como cancelar se o agente demorar. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:100`
 - O plano não mostra de qual commit ou versão cada item vai ser instalado, porque nada é fixado.
 - O plano não mostra o custo em tokens do que vai entrar no contexto.
