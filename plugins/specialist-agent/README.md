@@ -3,7 +3,7 @@
 Liga o conector MCP do Specialist Agent no Claude Code pelo formato de plugins. É o mesmo conector do `claude mcp add ... npx -y specialist-agent mcp`: o Claude busca no catálogo, mostra os packs, confere o PC e manda o pedido para o gerenciador, que mostra o plano. Nada é instalado sem a sua confirmação na janela do gerenciador.
 
 ```text
-/plugin marketplace add Howlks/specialist-agent
+/plugin marketplace add Howlks/specialist-gerenciador
 /plugin install specialist-agent@specialist-agent
 ```
 

@@ -133,7 +133,7 @@ claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 Também dá para ligar pelo formato de plugins do Claude Code: o repositório traz um marketplace (`.claude-plugin/marketplace.json`) com o plugin `specialist-agent` (`plugins/specialist-agent`), que liga o mesmo conector.
 
 ```text
-/plugin marketplace add Howlks/specialist-agent
+/plugin marketplace add Howlks/specialist-gerenciador
 /plugin install specialist-agent@specialist-agent
 ```
 

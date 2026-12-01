@@ -5,7 +5,7 @@ O gerenciador de pacotes da sua IA: instale, atualize, ligue e desligue mods, sk
 
 <p align="center">
 <a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="Versão no npm"></a>
-<a href="https://github.com/Howlks/specialist-agent/actions/workflows/validar.yml"><img src="https://github.com/Howlks/specialist-agent/actions/workflows/validar.yml/badge.svg?branch=v3" alt="Validar"></a>
+<a href="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validar.yml"><img src="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validar.yml/badge.svg?branch=v3" alt="Validar"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/c%C3%B3digo-MIT-blue" alt="Código: MIT"></a>
 <a href="LICENSE-CONTENT.md"><img src="https://img.shields.io/badge/cat%C3%A1logo-CC%20BY%204.0-lightgrey" alt="Catálogo: CC BY 4.0"></a>
 </p>
@@ -123,8 +123,8 @@ Projeto no catálogo pode pôr o selo no README. Ele leva para a página do proj
 
 ## Comunidade
 
-- Dúvidas, ideias e setups: [Discussions](https://github.com/Howlks/specialist-agent/discussions).
-- Sugerir um projeto, mandar um pack ou relatar um erro: [issues](https://github.com/Howlks/specialist-agent/issues/new/choose).
+- Dúvidas, ideias e setups: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions).
+- Sugerir um projeto, mandar um pack ou relatar um erro: [issues](https://github.com/Howlks/specialist-gerenciador/issues/new/choose).
 - Como contribuir e as regras da curadoria: [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/CURADORIA.md](docs/CURADORIA.md). Código de conduta: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - Falha de segurança: nunca em issue pública. Veja [SECURITY.md](SECURITY.md).
 - Contato: hello@howlks.com.
@@ -151,6 +151,6 @@ Specialist Agent is a free, open source, ad-free package manager for Claude Code
 - Install: `irm https://specialistagent.com.br/instalar.ps1 | iex` (Windows) or `curl -fsSL https://specialistagent.com.br/instalar.sh | sh` (Mac and Linux), or `npx specialist-agent abrir` with Node.js.
 - Context control: `specialist-agent contexto` shows what Claude Code, Cursor and Codex load in every session and its token cost; `biblioteca` moves items out of the context (with a manifest, never deleted) and `perfil video|web|dados|jogos` keeps on only what a task needs (`perfil --restaurar` undoes it). The MCP connector adds `achar_skills`, `carregar_skill` and `ativar_perfil`, and `mcp --compacto` gives short answers.
 - Reverse engineering, malware analysis and similar dual-use tools are marked as **advanced use** and show a risk warning on the site, in the manager and in the CLI before anything is installed.
-- Questions and ideas: [Discussions](https://github.com/Howlks/specialist-agent/discussions). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Contact: hello@howlks.com.
+- Questions and ideas: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Contact: hello@howlks.com.
 - Support: Pix and GitHub Sponsors on the [support page](https://specialistagent.com.br/apoie?lang=en). Affiliate links are always labeled and never change the catalog order.
 - License: code under [MIT](LICENSE), catalog and docs under [CC BY 4.0](LICENSE-CONTENT.md); the name and logos are not licensed ([MARCA.md](MARCA.md)). Not affiliated with Anthropic.

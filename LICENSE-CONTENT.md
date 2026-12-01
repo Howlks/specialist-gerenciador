@@ -22,7 +22,7 @@ Os números vindos do GitHub em `data/estatisticas.json` e `data/seguranca.json`
 
 Ao copiar, adaptar ou publicar o conteúdo, inclusive com fins comerciais, cite assim:
 
-> Catálogo e documentação do Specialist Agent, por Herbert Vicente Cotta Julio (Howlks), CC BY 4.0, <https://github.com/Howlks/specialist-agent>
+> Catálogo e documentação do Specialist Agent, por Herbert Vicente Cotta Julio (Howlks), CC BY 4.0, <https://github.com/Howlks/specialist-gerenciador>
 
 Diga também se você mudou alguma coisa.
 
@@ -39,6 +39,6 @@ Diga também se você mudou alguma coisa.
 
 Specialist Agent's **code** is MIT licensed (see [LICENSE](LICENSE)); everything not listed as content below, including configuration and operational data such as `data/config.json`, is MIT. Its **content** (the curated catalog in `data/catalogo.json`, `data/seguranca-revisao.json`, `data/cursos.json` and the generated `catalog/`, the documentation in `docs/`, and the Markdown files at the repository root) is licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)**: <https://creativecommons.org/licenses/by/4.0/>.
 
-Attribution: "Specialist Agent catalog and documentation, by Herbert Vicente Cotta Julio (Howlks), CC BY 4.0, https://github.com/Howlks/specialist-agent", and say whether you changed anything.
+Attribution: "Specialist Agent catalog and documentation, by Herbert Vicente Cotta Julio (Howlks), CC BY 4.0, https://github.com/Howlks/specialist-gerenciador", and say whether you changed anything.
 
 The license does not cover the "Specialist Agent" name, logos or icons (see [MARCA.md](MARCA.md)), the bundled fonts (SIL OFL 1.1), the third-party libraries (JSZip, MIT or GPLv3, and qrcode-generator, MIT, in `apps/web/public/vendor`; React, MIT, bundled in the manager, with its notice in `dist/licencas/TERCEIROS.txt` of the npm package), or the third-party projects the catalog points to, which belong to their authors under their own licenses.

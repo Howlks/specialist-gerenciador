@@ -1,6 +1,6 @@
 # Como contribuir
 
-Obrigado por querer ajudar o Specialist Agent. Dá para contribuir sem programar: sugerindo um projeto para o catálogo, mandando um pack, relatando um erro ou ajudando nas [Discussions](https://github.com/Howlks/specialist-agent/discussions). Ao participar, você concorda com o [código de conduta](CODE_OF_CONDUCT.md).
+Obrigado por querer ajudar o Specialist Agent. Dá para contribuir sem programar: sugerindo um projeto para o catálogo, mandando um pack, relatando um erro ou ajudando nas [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Ao participar, você concorda com o [código de conduta](CODE_OF_CONDUCT.md).
 
 *English summary at the end.*
 
@@ -10,9 +10,9 @@ Obrigado por querer ajudar o Specialist Agent. Dá para contribuir sem programar
 |---|---|
 | Tirar uma dúvida | Discussions > Dúvidas |
 | Pedir um recurso ou um pack que ainda não existe | Discussions > Ideias |
-| Sugerir um projeto do GitHub para o catálogo | [Issue "Sugerir um projeto"](https://github.com/Howlks/specialist-agent/issues/new?template=sugerir-projeto.yml) |
-| Mandar o meu setup para a vitrine da comunidade | No site, em **Meu setup > Enviar para a vitrine** (abre a [issue "Enviar um pack"](https://github.com/Howlks/specialist-agent/issues/new?template=pack.yml) já preenchida) |
-| Relatar um erro | [Issue "Relatar um erro"](https://github.com/Howlks/specialist-agent/issues/new?template=erro.yml) |
+| Sugerir um projeto do GitHub para o catálogo | [Issue "Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=sugerir-projeto.yml) |
+| Mandar o meu setup para a vitrine da comunidade | No site, em **Meu setup > Enviar para a vitrine** (abre a [issue "Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) já preenchida) |
+| Relatar um erro | [Issue "Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=erro.yml) |
 | Relatar uma falha de segurança | **Nunca em issue pública.** Veja [SECURITY.md](SECURITY.md) |
 | Mudar código ou documentação | Pull request (veja abaixo) |
 
@@ -71,4 +71,4 @@ Ao contribuir, você concorda que o seu código entra sob a licença [MIT](LICEN
 
 ## English summary
 
-Questions and ideas go to [Discussions](https://github.com/Howlks/specialist-agent/discussions). Suggest a catalog project, send a community pack or report a bug with the issue forms; report security issues privately (see [SECURITY.md](SECURITY.md)). Projects need 500+ stars, install instructions for Windows or Mac and a clear license; nothing for piracy, cheating in online games, attacking other people's systems or malware. Dual-use tools may be listed as **advanced use** with a risk warning in Portuguese and English. Pull requests need `npm test` and `npm run typecheck` to pass, Conventional Commits and a DCO sign-off (`git commit -s`). Code contributions are MIT, catalog data and docs are CC BY 4.0.
+Questions and ideas go to [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Suggest a catalog project, send a community pack or report a bug with the issue forms; report security issues privately (see [SECURITY.md](SECURITY.md)). Projects need 500+ stars, install instructions for Windows or Mac and a clear license; nothing for piracy, cheating in online games, attacking other people's systems or malware. Dual-use tools may be listed as **advanced use** with a risk warning in Portuguese and English. Pull requests need `npm test` and `npm run typecheck` to pass, Conventional Commits and a DCO sign-off (`git commit -s`). Code contributions are MIT, catalog data and docs are CC BY 4.0.

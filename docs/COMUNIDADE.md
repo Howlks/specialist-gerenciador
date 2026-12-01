@@ -17,7 +17,7 @@ Tudo da comunidade acontece de graça, dentro do GitHub. O site só mostra o que
 
 ## Antes de tornar o repositório público
 
-Ligue o **relato privado de vulnerabilidade** em **Settings > Code security > Private vulnerability reporting**. O `SECURITY.md` e o formulário de issue apontam para `https://github.com/Howlks/specialist-agent/security/advisories/new`, que dá 404 enquanto ele estiver desligado. Ligue também a varredura de segredos com bloqueio no push, na mesma tela.
+Ligue o **relato privado de vulnerabilidade** em **Settings > Code security > Private vulnerability reporting**. O `SECURITY.md` e o formulário de issue apontam para `https://github.com/Howlks/specialist-gerenciador/security/advisories/new`, que dá 404 enquanto ele estiver desligado. Ligue também a varredura de segredos com bloqueio no push, na mesma tela.
 
 ## Ligar as Discussions
 
@@ -39,12 +39,12 @@ Ligue o **relato privado de vulnerabilidade** em **Settings > Code security > Pr
 Os comentários de cada pacote ficam guardados como respostas nas Discussions. O site só carrega o giscus quando a pessoa clica em "Ver comentários".
 
 1. Com o repositório público e as Discussions ligadas, instale o app giscus só neste repositório: <https://github.com/apps/giscus>.
-2. Abra <https://giscus.app>, informe `Howlks/specialist-agent`, escolha a categoria **Pacotes** e o mapeamento "termo específico". A página mostra o `data-repo-id` e o `data-category-id`.
+2. Abra <https://giscus.app>, informe `Howlks/specialist-gerenciador`, escolha a categoria **Pacotes** e o mapeamento "termo específico". A página mostra o `data-repo-id` e o `data-category-id`.
 3. Preencha em `data/config.json`:
    ```json
    "comunidade": {
     "repositorio": "",
-    "giscus": { "repo": "Howlks/specialist-agent", "repoId": "R_...", "categoria": "Pacotes", "categoriaId": "DIC_..." }
+    "giscus": { "repo": "Howlks/specialist-gerenciador", "repoId": "R_...", "categoria": "Pacotes", "categoriaId": "DIC_..." }
    }
    ```
 4. Rode `npm test` e publique o site. Com os quatro campos preenchidos, a ficha de cada pacote ganha a área de comentários e a política de privacidade ganha a seção "Comentários". Com qualquer campo vazio, nada aparece.
