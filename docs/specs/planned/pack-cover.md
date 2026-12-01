@@ -21,15 +21,15 @@ R8. The manager uses the same covers, read from the site at the `marca.url` addr
 
 - `apps/web/public/capas/` (new) — cover files (R1)
 - `scripts/validate.mjs:149` — name, size and file size check (R2)
-- `apps/web/src/features/packs/CartaoPack.tsx:42` — cover on the card (R3, R5, R7)
+- `apps/web/src/features/packs/PackCard.tsx:42` — cover on the card (R3, R5, R7)
 - `apps/web/src/app/(site)/layout.tsx:26` — today's default image; the pack page replaces it with the cover (R4)
 - `apps/gerenciador/src/interface/src/features/packs/` — cover on the Packs screen (R8)
 
 ## Tests
 
-- `apps/web/test/dados.test.ts` — name that is neither pack nor theme; wrong size; file above 200 KB; file that is not PNG (R2).
-- `apps/web/test/componentes.test.tsx` — order pack, theme and default; empty `alt`; advanced-use tag with a cover (R3, R5, R7).
-- `apps/web/test/exportacao.test.ts` — the page of a pack with a cover points to it in the share image (R4).
+- `apps/web/test/data.test.ts` — name that is neither pack nor theme; wrong size; file above 200 KB; file that is not PNG (R2).
+- `apps/web/test/components.test.tsx` — order pack, theme and default; empty `alt`; advanced-use tag with a cover (R3, R5, R7).
+- `apps/web/test/export.test.ts` — the page of a pack with a cover points to it in the share image (R4).
 
 ## Known failures
 

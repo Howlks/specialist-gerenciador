@@ -28,7 +28,7 @@ R12. The card shows name, note, task, "Curado" or "por <login>" with the date, h
 R13. `previaDoPerfil` (`packages/core/src/controlador/vitrine.ts`, new, pure) returns the `ligados` and `guardados` items with the catalog name, the seal (the function from `shared-profiles.md` R18, with `sem selo`), the advanced-use mark (`isAdvancedItem`) and the dependencies of the enabled ones (R16 there) as "e mais N que eles pedem", plus the count of items per seal.
 R14. The cost is the sum of `tok` (`planned/advisor.md` R18) of the enabled items and their dependencies, each id once; a stashed item weighs nothing. It shows as `~N tokens sempre ligados`. An item without `tok` counts as 0 and the card says how many there are; with no `tok` at all, it says "sem estimativa" instead of the number.
 R15. "Funcionou?" only on community ones. With `sim + nao` of 3 or more, the card says "<sim> de <sim + nao> dizem que funcionou"; with fewer, it shows "poucos votos" and both numbers. The link "Contar se funcionou" goes to the issue and the text says the vote is a 👍 or 👎 reaction from someone with a GitHub account and does not prove the person installed it.
-R16. The new texts (`apps/web/src/lib/i18n/textos/perfis.ts`, new) exist in Portuguese and English and do not have "seguro", "segura", "safe" or "secure" (`planned/security-phase-2.md` R15). "Perfil" is the controller's profile; what Drive keeps is "conta sincronizada".
+R16. The new texts (`apps/web/src/lib/i18n/texts/profiles.ts`, new) exist in Portuguese and English and do not have "seguro", "segura", "safe" or "secure" (`planned/security-phase-2.md` R15). "Perfil" is the controller's profile; what Drive keeps is "conta sincronizada".
 R17. The paste-a-code field on `/packs` reads `SAP-`: it shows the preview and the command of R12 and R13 and adds nothing to My setup. `versao` shows "atualize o Specialist Agent"; `forma` or an id outside the catalog shows `import.bad`. `SA-`, `PLUG-` and `PAC-` work as today.
 R18. The page reads only `data/perfis.json` and `data/comunidade.json` from the build: no server, new account or profile usage count. `site/legal-pages.md` does not change.
 R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `design`, `midia` or `jogos` gets the link "Ver perfis de <tarefa>" to `/perfis?tarefa=web`, `video` or `jogos`. Changes `site/find-your-pack.md` R12.
@@ -39,22 +39,22 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 - `.github/ISSUE_TEMPLATE/perfil.yml` (new) and `.github/workflows/comunidade.yml:26` and `:36` — form, filter by label and `perfil` label (R3, R4)
 - `scripts/community.mjs:49` — `buildCommunity`; `:65` — query with `reactions`; `:110` — `searchIssues` (R4 to R9)
 - `packages/core/src/controlador/vitrine.ts` (new), with `encodePerfil`, `decodePerfil` and `compartilhar.ts` from `shared-profiles.md` — preview and cost (R13, R14)
-- `apps/web/src/app/(site)/perfis/page.tsx` and `apps/web/src/features/perfis/` (new) — page, data, card and chips (R10 to R15); `apps/web/src/features/comunidade/dados.ts:17` — model for the check (R11)
-- `apps/web/src/features/comunidade/enviar.ts:11` — `urlEnviarPerfil` next to `urlEnviarPack` (R10)
-- `apps/web/src/features/layout/Cabecalho.tsx:16`, `apps/web/src/features/layout/TituloPagina.tsx:11` and `apps/web/src/features/arquivos/publicos.ts:22` — route (R10)
-- `apps/web/src/features/packs/ImportarCodigo.tsx:16` — reading `SAP-` (R17); `apps/web/src/features/achar-pack/CartaoAchar.tsx:23` — link (R19)
-- `apps/web/src/lib/i18n/textos/index.ts:11` — adds `perfis.ts` (R16); `CONTRIBUTING.md` and `docs/COMMUNITY.md` — profile submission
+- `apps/web/src/app/(site)/perfis/page.tsx` and `apps/web/src/features/perfis/` (new) — page, data, card and chips (R10 to R15); `apps/web/src/features/community/data.ts:17` — model for the check (R11)
+- `apps/web/src/features/community/submit.ts:11` — `urlEnviarPerfil` next to `submitPackUrl` (R10)
+- `apps/web/src/features/layout/Header.tsx:16`, `apps/web/src/features/layout/PageTitle.tsx:11` and `apps/web/src/features/files/public-files.ts:22` — route (R10)
+- `apps/web/src/features/packs/ImportCode.tsx:16` — reading `SAP-` (R17); `apps/web/src/features/find-pack/FindCard.tsx:23` — link (R19)
+- `apps/web/src/lib/i18n/texts/index.ts:11` — adds `perfis.ts` (R16); `CONTRIBUTING.md` and `docs/COMMUNITY.md` — profile submission
 
 ## Tests
 
 - **Curated:** `apps/web/test/perfis-dados.test.ts` (new) — the real `data/perfis.json` passes; one case per error in R2, with id `video`, a missing item and a `risco` item (R1, R2).
-- **Community:** `apps/web/test/comunidade.test.ts` — a valid profile becomes the entry of R5 with the normalized code; `SAP-abc-SA-defg` does not give `SA-`; `forma`, `versao`, id outside the catalog, edit after approval and `pack` and `perfil` together; `tarefa` with an odd value becomes `outra`; `funcionou` from fake `reactions`; 101 profiles give 100; `packs` equal to today's (R4 to R9).
+- **Community:** `apps/web/test/community.test.ts` — a valid profile becomes the entry of R5 with the normalized code; `SAP-abc-SA-defg` does not give `SA-`; `forma`, `versao`, id outside the catalog, edit after approval and `pack` and `perfil` together; `tarefa` with an odd value becomes `outra`; `funcionou` from fake `reactions`; 101 profiles give 100; `packs` equal to today's (R4 to R9).
 - **Preview and cost:** `packages/core/test/vitrine.test.ts` (new) — seals, advanced use, dependencies, sum of `tok` without repeating ids, item without `tok` counted, stashed item without weight (R13, R14).
-- **Page:** `apps/web/test/perfis.test.tsx` (new) — chips and `?tarefa=`, empty state and the button, the filters of R11, card with copied command and code, "funcionou?" with 2 and with 5 votes, fake `fetch` that fails without being called, texts without the words of R16 (R10 to R16, R18). `apps/web/test/componentes.test.tsx` — pasting `SAP-` shows the preview, `SA-` still adds to the setup, `versao` and `forma` warn; the "Ache o seu pack" link (R17, R19).
+- **Page:** `apps/web/test/perfis.test.tsx` (new) — chips and `?tarefa=`, empty state and the button, the filters of R11, card with copied command and code, "funcionou?" with 2 and with 5 votes, fake `fetch` that fails without being called, texts without the words of R16 (R10 to R16, R18). `apps/web/test/components.test.tsx` — pasting `SAP-` shows the preview, `SA-` still adds to the setup, `versao` and `forma` warn; the "Ache o seu pack" link (R17, R19).
 
 ## Known failures
 
-- The paste field only reads `decodeCode` (`apps/web/src/lib/codigos.ts:9`) and shows `import.bad` for `SAP-` (`apps/web/src/features/packs/ImportarCodigo.tsx:16-19`).
+- The paste field only reads `decodeCode` (`apps/web/src/lib/codes.ts:9`) and shows `import.bad` for `SAP-` (`apps/web/src/features/packs/ImportCode.tsx:16-19`).
 - `issueCode` uses `\b` and pulls `SA-defg` out of a `SAP-` (`scripts/community.mjs:25`); the fix belongs to `shared-profiles.md` R7, and the reading in R7 here does not depend on it.
 - The query and the filter only look at `pack` (`scripts/community.mjs:123`, `.github/workflows/comunidade.yml:26`), and `data/comunidade.json` has no `perfis`.
 - The catalog has no `tok`: the cost shows "sem estimativa" until `planned/advisor.md` R18 lands; only `ctx` exists, in 81 of the 144 items.

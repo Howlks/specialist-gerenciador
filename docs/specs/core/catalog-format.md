@@ -56,5 +56,5 @@ R19. The build removes the `risco` items from regular packs. An advanced-use pac
 - `seg.commit` is the scanned commit, not the one that will be installed: the plan does not use it (`packages/core/src/plan.ts:118`).
 - `docs/CURATION.md:87` lists 6 themes; the catalog has 7 (`reversa` is missing).
 - The core does not reject an id that starts with `sa-`, `pac-` or `plug-` (`packages/core/src/catalog.ts:71`, `:92`). In a downloaded catalog, the terminal and the MCP connector read such an id as a setup code, and the item is not found (`packages/core/src/resolve.ts:35`).
-- No validation limits the values of `lvl` (`scripts/validate.mjs:18`). On the English site, a value without `en.niveis` and without a `lvl.*` key shows as it is, untranslated (`apps/web/src/lib/i18n/traduzir.ts:86-92`).
+- No validation limits the values of `lvl` (`scripts/validate.mjs:18`). On the English site, a value without `en.niveis` and without a `lvl.*` key shows as it is, untranslated (`apps/web/src/lib/i18n/translate.ts:86-92`).
 - suspected: a regular pack in which every item is `risco` leaves the build unchanged (`scripts/public-catalog.mjs:61`); only the `packHasAdvanced` warning protects the person who installs.

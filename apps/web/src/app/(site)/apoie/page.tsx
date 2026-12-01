@@ -1,7 +1,7 @@
-import { Apoie } from '@/features/apoio/Apoie'
+import { Support } from '@/features/support/Support'
 
 export const metadata = { title: 'Apoie' }
 
 export default function Page() {
-  return <Apoie />
+  return <Support />
 }

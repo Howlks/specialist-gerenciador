@@ -1,0 +1,66 @@
+'use client'
+// Creator video: before the click, our own card with the title and the creator (nothing is fetched from YouTube or
+// Instagram, not even the thumbnail). After the click, only the official player, with no autoplay. The original video link
+// and the channel link are always visible. Nothing is downloaded, cut or hosted here.
+import { useState } from 'react'
+import { videoPlatform, videoPlayer, type CreatorVideo } from '@specialist-agent/core/media'
+import { useT } from '@/lib/i18n/LanguageProvider'
+import { Icon } from '@/components/Icon'
+import s from './Media.module.css'
+
+const PLATFORM_NAME = { youtube: 'YouTube', instagram: 'Instagram' } as const
+
+export function VideoCard({ video }: { video: CreatorVideo }) {
+  const T = useT()
+  const [playing, setPlaying] = useState(false)
+  const player = videoPlayer(video.url)
+  const platform = videoPlatform(video.url)
+  if (!player || !platform) return null
+  return (
+    <figure className={s.video} data-plataforma={platform}>
+      {playing ? (
+        <div className={s.quadro}>
+          <iframe src={player} title={video.titulo} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+        </div>
+      ) : (
+        <button type="button" className={s.capa} onClick={() => setPlaying(true)} aria-label={T.t('vd.play', { t: video.titulo })}>
+          <span className={s.botaoPlay} aria-hidden="true">
+            <Icon nome="play" />
+          </span>
+          <b>{video.titulo}</b>
+          <span className={s.criador}>{video.criador}</span>
+          <small>{PLATFORM_NAME[platform]}</small>
+        </button>
+      )}
+      <figcaption className={s.legenda}>
+        <a className="link" href={video.url} target="_blank" rel="noopener">
+          {T.t('vd.original')}
+        </a>
+        <span aria-hidden="true">·</span>
+        <a className="link" href={video.canal} target="_blank" rel="noopener">
+          {T.t('vd.channel')}: {video.criador}
+        </a>
+      </figcaption>
+    </figure>
+  )
+}
+
+/** List of creator videos, with the notice that the player only loads on click. */
+export function Videos({ videos, id, nivel = 3 }: { videos: readonly CreatorVideo[]; id: string; nivel?: 3 | 4 | 5 }) {
+  const T = useT()
+  const H = `h${nivel}` as const
+  if (!videos.length) return null
+  return (
+    <section className={s.secao} aria-labelledby={id}>
+      <H id={id} className="h4">
+        {T.t('vd.h')}
+      </H>
+      <div className={s.videos}>
+        {videos.map((v) => (
+          <VideoCard key={v.url} video={v} />
+        ))}
+      </div>
+      <p className="note">{T.t('vd.note')}</p>
+    </section>
+  )
+}

@@ -3,28 +3,28 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import s from './Toast.module.css'
 
-type Avisar = (mensagem: string, ms?: number) => void
-const Contexto = createContext<Avisar>(() => undefined)
+type Notify = (message: string, ms?: number) => void
+const Context = createContext<Notify>(() => undefined)
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [msg, setMsg] = useState('')
-  const [visivel, setVisivel] = useState(false)
-  const tempo = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const avisar = useCallback<Avisar>((mensagem, ms = 2600) => {
-    setMsg(mensagem)
-    setVisivel(true)
-    clearTimeout(tempo.current)
-    tempo.current = setTimeout(() => setVisivel(false), ms)
+  const [visible, setVisible] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const notify = useCallback<Notify>((message, ms = 2600) => {
+    setMsg(message)
+    setVisible(true)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setVisible(false), ms)
   }, [])
-  useEffect(() => () => clearTimeout(tempo.current), [])
+  useEffect(() => () => clearTimeout(timer.current), [])
   return (
-    <Contexto.Provider value={avisar}>
+    <Context.Provider value={notify}>
       {children}
-      <div className={[s.toast, visivel && s.visivel].filter(Boolean).join(' ')} role="status" aria-live="polite">
+      <div className={[s.toast, visible && s.visivel].filter(Boolean).join(' ')} role="status" aria-live="polite">
         {msg}
       </div>
-    </Contexto.Provider>
+    </Context.Provider>
   )
 }
 
-export const useToast = () => useContext(Contexto)
+export const useToast = () => useContext(Context)

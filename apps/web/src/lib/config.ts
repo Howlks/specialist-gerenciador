@@ -1,6 +1,6 @@
 // What the site uses from data/config.json. Only these fields reach the browser:
 // nothing about the responsible party (name, e-mail, CNPJ), none of the course keys.
-import { normalizarRepo } from '@/features/comunidade/enviar'
+import { normalizeRepo } from '@/features/community/submit'
 
 interface Link {
   nome: string
@@ -15,7 +15,7 @@ interface Giscus {
   categoriaId: string
 }
 
-export interface ConfigPublica {
+export interface PublicConfig {
   marca: { nome: string; slogan: string; sloganEn: string; url: string; prefixoCodigo: string }
   apoio: { githubSponsors: string; pix: { chave: string; nome: string; cidade: string }; outros: Link[] }
   afiliados: { aviso: string; avisoEn: string; nuvem: Link; amazonTag: string; lojaPecas: Link }
@@ -28,37 +28,37 @@ export interface ConfigPublica {
   npm: { versao: string }
 }
 
-type Bruto = Record<string, unknown>
-const obj = (x: unknown): Bruto => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Bruto) : {})
+type Raw = Record<string, unknown>
+const obj = (x: unknown): Raw => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Raw) : {})
 const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '')
 const https = (x: unknown) => (/^https:\/\/\S+$/.test(txt(x)) ? txt(x) : '')
 const link = (x: unknown): Link => ({ nome: txt(obj(x).nome), url: https(obj(x).url) })
 /** Agent package with its sha256, only from this repository's Releases: Howlks/specialist-gerenciador or the old name HerbertJulio/specialist-agent (owner transition), never Howlks/specialist-agent (another repository). Same rule as urlDoPacote in apps/gerenciador/src/agente/pacote.ts. */
-function pacoteAgente(x: unknown) {
+function agentPackage(x: unknown) {
   const url = txt(obj(x).url)
   const sha256 = txt(obj(x).sha256).toLowerCase()
   const ok = /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256)
   return ok ? { url, sha256 } : { url: '', sha256: '' }
 }
 
-export function montarConfigPublica(config: unknown, npm: unknown = {}): ConfigPublica {
+export function buildPublicConfig(config: unknown, npm: unknown = {}): PublicConfig {
   const c = obj(config)
-  const marca = obj(c.marca)
-  const apoio = obj(c.apoio)
-  const pix = obj(apoio.pix)
-  const afil = obj(c.afiliados)
+  const brand = obj(c.marca)
+  const support = obj(c.apoio)
+  const pix = obj(support.pix)
+  const aff = obj(c.afiliados)
   const app = obj(c.app)
   return {
-    marca: { nome: txt(marca.nome) || 'Specialist Agent', slogan: txt(marca.slogan), sloganEn: txt(obj(c.en).slogan), url: txt(marca.url).replace(/\/$/, ''), prefixoCodigo: txt(marca.prefixoCodigo) || 'SA' },
+    marca: { nome: txt(brand.nome) || 'Specialist Agent', slogan: txt(brand.slogan), sloganEn: txt(obj(c.en).slogan), url: txt(brand.url).replace(/\/$/, ''), prefixoCodigo: txt(brand.prefixoCodigo) || 'SA' },
     apoio: {
-      githubSponsors: txt(apoio.githubSponsors),
+      githubSponsors: txt(support.githubSponsors),
       pix: { chave: txt(pix.chave), nome: txt(pix.nome), cidade: txt(pix.cidade) },
-      outros: (Array.isArray(apoio.outros) ? apoio.outros : []).map(link).filter((o) => o.url),
+      outros: (Array.isArray(support.outros) ? support.outros : []).map(link).filter((o) => o.url),
     },
-    afiliados: { aviso: txt(afil.aviso), avisoEn: txt(obj(c.en).avisoAfiliado), nuvem: link(afil.nuvem), amazonTag: txt(afil.amazonTag), lojaPecas: link(afil.lojaPecas) },
-    comunidade: { repositorio: normalizarRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus) },
+    afiliados: { aviso: txt(aff.aviso), avisoEn: txt(obj(c.en).avisoAfiliado), nuvem: link(aff.nuvem), amazonTag: txt(aff.amazonTag), lojaPecas: link(aff.lojaPecas) },
+    comunidade: { repositorio: normalizeRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus) },
     analytics: { nome: txt(c.analytics), token: txt(c.analyticsToken) },
-    app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: pacoteAgente(app.agente), porta: Number(app.porta) || 47821 },
+    app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: Number(app.porta) || 47821 },
     conta: { googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb) },
     npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
   }
@@ -72,9 +72,9 @@ function giscus(x: unknown): Giscus {
 }
 
 /** Comments only show with the four giscus fields filled (after turning on Discussions). */
-export const giscusLigado = (c: Pick<ConfigPublica, 'comunidade'>) => {
+export const giscusOn = (c: Pick<PublicConfig, 'comunidade'>) => {
   const g = c.comunidade.giscus
   return !!(g.repo && g.repoId && g.categoria && g.categoriaId)
 }
 
-export const temApoio = (c: ConfigPublica) => !!(c.apoio.githubSponsors || c.apoio.pix.chave || c.apoio.outros.length)
+export const hasSupport = (c: PublicConfig) => !!(c.apoio.githubSponsors || c.apoio.pix.chave || c.apoio.outros.length)

@@ -1,0 +1,226 @@
+import { describe, expect, it } from 'vitest'
+import { decodeCode as decodeCore } from '@specialist-agent/core/codes'
+import { pcKnown as pcConhecidoCore, verdict as vereditoCore } from '@specialist-agent/core/hardware'
+import { ITEMS, STAR_THRESHOLD, PACKS, itemById } from '@/lib/catalog'
+import { setupCode, codeIds } from '@/lib/codes'
+import { BRAZIL_TIME_ZONES, detectLang } from '@/lib/i18n/detect'
+import { crc16, pixPayload } from '@/features/support/pix'
+import { findPack } from '@/features/find-pack/find'
+import { normalizeRepo, submitPackUrl, DEFAULT_REPO } from '@/features/community/submit'
+import { readCommunity } from '@/features/community/data'
+import { filterEntries, emptyFilter } from '@specialist-agent/core/filters'
+import { ITEM_ENTRIES, fromSaved, toSave } from '@/features/explore/filters'
+import { detectOS, parseGPU } from '@/features/my-pc/gpu'
+import { pcIsKnown, shortPc, longPc } from '@/features/my-pc/pc'
+import { verdict, packVerdict } from '@/features/my-pc/verdict'
+import { changeField } from '@/features/my-pc/PCDialog'
+import { securityLevel, withRisk, checkStatus } from '@/features/security/security'
+import { contextInfo, forInstall, resolveSetup } from '@/features/setup/resolve'
+import { youTubeId, tutorialLink } from '@/features/setup/youtube'
+import { hashRoute } from '@/features/layout/UrlEffects'
+import { installCommand, managerAddress, installLink, setupLink, hasAgent } from '@/features/app/links'
+import { EN, PT, pc } from './support'
+
+describe('setup codes', () => {
+  it('round-trips with the config prefix and accepts the old ones', () => {
+    const c = setupCode(['ollama', 'open-webui'], 'SA')
+    expect(c.startsWith('SA-')).toBe(true)
+    expect(codeIds(c)).toEqual(['ollama', 'open-webui'])
+    expect(decodeCore(c)).toEqual(['ollama', 'open-webui'])
+    expect(codeIds('PLUG-' + Buffer.from('ollama').toString('base64').replace(/=+$/, ''))).toEqual(['ollama'])
+    expect(codeIds('SA-' + Buffer.from('ollama,nao-existe').toString('base64url'))).toEqual(['ollama'])
+    expect(codeIds('qualquer coisa')).toEqual([])
+  })
+  it('app links to install and to a setup', () => {
+    expect(installLink(['a', 'b'], 47821)).toBe('http://127.0.0.1:47821/?instalar=a,b')
+    expect(setupLink(['ollama'], 'SA', 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
+    expect(managerAddress(47822)).toBe('http://127.0.0.1:47822/')
+  })
+})
+
+describe('Pix', () => {
+  it('CRC matches the Central Bank example', () => {
+    expect(crc16('00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***6304')).toBe('1D3D')
+  })
+  it('well-formed copy-and-paste code, without accents and with the right CRC', () => {
+    const pix = pixPayload({ chave: 'teste@exemplo.com', nome: 'Fulana Júlia', cidade: 'Sao Paulo' })
+    expect(pix.startsWith('000201')).toBe(true)
+    expect(pix).toContain('br.gov.bcb.pix')
+    expect(pix).toContain('FULANA JULIA')
+    expect(pix).toMatch(/6304[0-9A-F]{4}$/)
+    expect(crc16(pix.slice(0, -4))).toBe(pix.slice(-4))
+  })
+})
+
+describe('language', () => {
+  it('?lang wins, then the saved choice, then the browser and the time zone', () => {
+    expect(detectLang({ param: 'en', saved: 'pt', languages: ['pt-BR'], timeZone: 'America/Sao_Paulo' })).toBe('en')
+    expect(detectLang({ param: 'pt-BR', saved: 'en', languages: ['en-US'] })).toBe('pt')
+    expect(detectLang({ param: 'fr', saved: 'en', languages: ['pt-BR'] })).toBe('en')
+    expect(detectLang({ saved: 'pt', languages: ['en-US'], timeZone: 'Europe/London' })).toBe('pt')
+    expect(detectLang({ languages: ['en-US', 'pt-BR'], timeZone: 'America/New_York' })).toBe('pt')
+    expect(detectLang({ languages: ['pt-PT'], timeZone: 'Europe/Lisbon' })).toBe('pt')
+    expect(BRAZIL_TIME_ZONES.every((tz) => detectLang({ languages: ['en-US'], timeZone: tz }) === 'pt')).toBe(true)
+    expect(BRAZIL_TIME_ZONES).toHaveLength(16)
+    expect(detectLang({ languages: ['es-AR'], timeZone: 'America/Argentina/Buenos_Aires' })).toBe('en')
+    expect(detectLang({})).toBe('en')
+  })
+  it('English catalog texts fall back to Portuguese when a translation is missing', () => {
+    const withEn = ITEMS.find((m) => m.en?.what)!
+    expect(EN.tx(withEn, 'what')).toBe(withEn.en!.what)
+    expect(EN.tx({ what: 'Só em português' } as never, 'what')).toBe('Só em português')
+    expect(EN.t('pk.prog', { n: 3, tot: 4 })).toBe('3 of 4 installed')
+    expect(PT.tn('ex.count', 1)).not.toBe(PT.tn('ex.count', 2))
+  })
+})
+
+describe('My PC and verdict', () => {
+  it('reads the GPU name', () => {
+    expect(parseGPU('ANGLE (NVIDIA GeForce RTX 3060 Direct3D11)')).toMatchObject({ brand: 'nvidia', gpu: 'RTX 3060', vram: '12', note: { k: 'pc.noteVar' } })
+    expect(parseGPU('NVIDIA GeForce RTX 4060 Laptop GPU')).toMatchObject({ gpu: 'RTX 4060', vram: '8', lap: 1 })
+    expect(parseGPU('AMD Radeon RX 7900 XTX')).toMatchObject({ brand: 'amd', vram: '24' })
+    expect(parseGPU('Intel(R) UHD Graphics 630')).toMatchObject({ brand: 'intel', vram: '0', note: { k: 'pc.noteIntel' } })
+    expect(parseGPU('Apple M2')).toMatchObject({ brand: 'apple' })
+    expect(detectOS('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('win')
+    expect(detectOS('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')).toBe('mobile')
+  })
+  it('same rules as the core package', () => {
+    const cases = [pc({ os: 'win', brand: 'nvidia', vram: '8', ram: '16' }), pc({ os: 'mac', brand: 'apple', ram: '16' }), pc({ os: 'linux', brand: 'amd', vram: '0', ram: '8' }), pc({})]
+    for (const p of cases) {
+      const toCore = { os: p.os || undefined, brand: p.brand, vram: p.vram === '' ? null : Number(p.vram), ram: p.ram === '' ? null : Number(p.ram) }
+      expect(pcIsKnown(p)).toBe(pcConhecidoCore(toCore as never))
+      for (const m of ITEMS) expect([m.id, verdict(m, p, PT).k]).toEqual([m.id, vereditoCore(m as never, toCore as never, Object.fromEntries(ITEMS.map((x) => [x.id, x])) as never).k])
+    }
+  })
+  it('known cases', () => {
+    const nv8 = pc({ os: 'win', brand: 'nvidia', vram: '8', ram: '16' })
+    expect(verdict(itemById('framepack')!, nv8, PT).k).toBe('ok')
+    expect(verdict(itemById('ltx-desktop')!, nv8, PT).k).toBe('no')
+    expect(verdict(itemById('terminal-browser')!, nv8, PT).k).toBe('no')
+    expect(verdict(itemById('framepack')!, pc({ os: 'mac', brand: 'apple', ram: '16' }), PT).k).toBe('no')
+    expect(packVerdict(['addon', 'ok'])).toBe('ok')
+    expect(packVerdict(['ok', 'slow', 'none'])).toBe('none')
+  })
+  it('describes the PC and clears the GPU when the person changes it by hand', () => {
+    const p = pc({ os: 'win', brand: 'nvidia', vram: '12', ram: '32', gpu: 'RTX 3060' })
+    expect(shortPc(p, PT)).toBe('RTX 3060 · 12 GB')
+    expect(longPc(p, EN)).toContain('Windows')
+    expect(changeField(p, 'brand', 'apple')).toMatchObject({ brand: 'apple', vram: '', gpu: '', src: 'manual' })
+    expect(changeField(p, 'brand', 'none').vram).toBe('0')
+    expect(changeField(p, 'ram', '64').gpu).toBe('RTX 3060')
+  })
+})
+
+describe('Explore, setup and security', () => {
+  it('saved filters: the current format and the previous one, without the search', () => {
+    const old = fromSaved({ q: 'x', env: ['ccpc', 3], kind: ['mod'], stars: 2, sort: 'name', fits: true, novos: true, recent: true, perm: true })
+    expect(old).toMatchObject({ q: '', f: { env: ['ccpc'], tipo: ['mod'], licenca: ['MIT', 'Apache-2.0'] }, estrelasMin: 1000, ordem: 'nome', cabe: true, novos: true, dias: 90 })
+    expect(fromSaved(null)).toEqual(emptyFilter())
+    expect(fromSaved(toSave({ ...old, q: 'busca' }))).toEqual(old)
+  })
+  it('search in both languages, without accents and with typos', () => {
+    const ctx = { agora: Date.now() }
+    const found = (q: string) => filterEntries(ITEM_ENTRIES, { ...emptyFilter(), q, novos: true }, ctx).lista.some((e) => e.id === 'superpowers')
+    expect(found('metodo')).toBe(true)
+    expect(found('engineer')).toBe(true)
+    expect(found('superpowrs')).toBe(true)
+    expect(found('xyzzy')).toBe(false)
+  })
+  it('the count of hidden new projects follows the search and the filters', () => {
+    const ctx = { agora: Date.now(), limiteEstrelas: STAR_THRESHOLD }
+    const added = ITEMS.filter((m) => m.gh.estrelas < STAR_THRESHOLD)
+    const hidden = (change: object) => filterEntries(ITEM_ENTRIES, { ...emptyFilter(), ...change }, ctx).contagens.novos
+    expect(added.length).toBeGreaterThan(0)
+    expect(hidden({})).toBe(added.length)
+    expect(hidden({ q: 'zzzqqqxx' })).toBe(0)
+    expect(hidden({ f: { tipo: [added[0]!.kind] } })).toBe(added.filter((m) => m.kind === added[0]!.kind).length)
+    expect(hidden({ novos: true })).toBe(0)
+  })
+  it('dependencies come first and what is installed is left out, unless the person asks for it', () => {
+    const withDep = ITEMS.find((m) => m.deps.length)!
+    const r = resolveSetup([withDep.id])
+    expect(r.ids.indexOf(withDep.deps[0])).toBeLessThan(r.ids.indexOf(withDep.id))
+    expect(r.porque[withDep.deps[0]]).toBe(withDep.id)
+    const pack = PACKS.find((p) => p.mods.length > 1)!
+    const list = pack.mods.slice(0, 2).map((id) => itemById(id)!)
+    expect(forInstall(list, (id) => id === pack.mods[0], false).map((m) => m.id)).toEqual([pack.mods[1]])
+    expect(forInstall(list, (id) => id === pack.mods[0], true)).toHaveLength(2)
+    expect(contextInfo([], PT).k).toBe('ok')
+  })
+  it('the curation review wins over the check', () => {
+    const base = itemById('superpowers')!
+    expect(securityLevel({ ...base, seg: { nivel: 'risco', revisado: { nivel: 'ok', nota: 'Engano' } } })).toBe('ok')
+    expect(securityLevel({ ...base, seg: { nivel: 'ok', revisado: { nivel: 'risco' } } })).toBe('risco')
+    expect(securityLevel({ ...base, seg: undefined })).toBe('')
+    expect(withRisk([{ ...base, seg: { nivel: 'risco' } }, base])).toHaveLength(1)
+    expect(checkStatus({ id: 'oficial', ok: false })).toBe('na')
+    expect(checkStatus({ id: 'conteudo', ok: false })).toBe('no')
+  })
+  it('YouTube: only a YouTube id or link', () => {
+    expect(youTubeId('https://youtu.be/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ')
+    expect(youTubeId('x" onload="alert(1)')).toBe('')
+    expect(tutorialLink(undefined, 'Ollama').url).toBe('https://www.youtube.com/results?search_query=Ollama%20tutorial')
+  })
+  it('old links with # lead to the new pages', () => {
+    expect(hashRoute('#explorar')).toBe('/explorar')
+    expect(hashRoute('#pacotes')).toBe('/packs')
+    expect(hashRoute('#cursos/zero')).toBe('/')
+    expect(hashRoute('#qualquer')).toBe('')
+  })
+  it('published agent and the install command for each system', () => {
+    expect(hasAgent({ agente: { url: '' } })).toBe(false)
+    expect(hasAgent({ agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz' } })).toBe(true)
+    expect(installCommand('win', 'https://specialistagent.com.br/')).toBe('irm https://specialistagent.com.br/instalar.ps1 | iex')
+    expect(installCommand('mac', 'https://specialistagent.com.br')).toBe('curl -fsSL https://specialistagent.com.br/instalar.sh | sh')
+  })
+})
+
+describe('Find your pack', () => {
+  const findPacks = (q: string) => findPack(q, PT, () => 'ok').pack
+  it('finds the right pack in Portuguese and in English', () => {
+    expect(findPacks('quero fazer jogos de Roblox')).toBe('jogos-roblox')
+    expect(findPack('I want to make Roblox games', EN, () => 'ok').pack).toBe('jogos-roblox')
+    expect(findPacks('criar jogos na Unity para celular')).toBe('jogos-unity')
+    expect(findPacks('make games with Godot')).toBe('jogos-godot')
+    expect(findPacks('dublar vídeos com a voz original')).toBe('dublagem')
+    expect(findPacks('IA grátis no meu PC, sem internet')).toBe('ia-local')
+    expect(findPacks('engenharia reversa de um binário')).toBe('reversa-pc')
+    expect(findPacks('reverse engineering an APK')).toBe('reversa-android')
+    expect(findPacks('quero entender como um app Android funciona')).toBe('reversa-android')
+    expect(findPacks('descobrir a API de um site')).toBe('reversa-web')
+    expect(findPacks('analisar firmware de roteador')).toBe('reversa-firmware')
+    expect(findPacks('quero aprender CTF')).toBe('reversa-ctf')
+  })
+  it('suggests other items outside the pack, and nothing when nothing matches', () => {
+    const r = findPack('quero fazer jogos de Roblox', PT, () => 'ok')
+    const pack = PACKS.find((p) => p.id === 'jogos-roblox')!
+    expect(r.ids.length).toBeGreaterThan(0)
+    expect(r.ids.some((id) => pack.mods.includes(id))).toBe(false)
+    expect(findPack('xyzzy qwerty', PT, () => 'ok')).toEqual({ pack: '', ids: [] })
+  })
+})
+
+describe('community', () => {
+  it('default repository and issue link with the code and the items', () => {
+    expect(normalizeRepo('')).toBe(DEFAULT_REPO)
+    expect(normalizeRepo('https://github.com/fulano/repo/')).toBe('fulano/repo')
+    const u = new URL(submitPackUrl('fulano/repo', 'SA-abc', ['Ollama', 'Open WebUI']))
+    expect(u.pathname).toBe('/fulano/repo/issues/new')
+    expect(u.searchParams.get('template')).toBe('pack.yml')
+    expect(u.searchParams.get('codigo')).toBe('SA-abc')
+    expect(u.searchParams.get('itens')).toBe('Ollama, Open WebUI')
+  })
+  it('in the browser, only packs with catalog items and GitHub links', () => {
+    const list = readCommunity({
+      packs: [
+        { numero: 1, titulo: 'Bom', autor: { login: 'a', avatar: 'https://avatars.githubusercontent.com/u/1?v=4' }, url: 'https://github.com/x/y/issues/1', criadoEm: '2026-11-01', itens: ['ollama', 'nao-existe'] },
+        { numero: 2, titulo: 'Sem itens', url: 'https://github.com/x/y/issues/2', itens: ['nao-existe'] },
+        { numero: 3, titulo: 'Link ruim', url: 'javascript:alert(1)', itens: ['ollama'] },
+        { numero: 4, titulo: 'Avatar ruim', autor: { login: 'b', avatar: 'https://evil.example/a.png' }, url: 'https://github.com/x/y/issues/4', itens: ['ollama'] },
+      ],
+    })
+    expect(list.map((p) => p.numero)).toEqual([1, 4])
+    expect(list[0].itens).toEqual(['ollama'])
+    expect(list[1].autor.avatar).toBe('')
+  })
+})

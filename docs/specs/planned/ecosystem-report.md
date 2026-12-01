@@ -26,14 +26,14 @@ R10. No Action of its own: it runs by hand, or in the "Boletim" of the first wee
 - `scripts/security-rules.mjs` — `RULES_VERSION` and the finding ids (R2)
 - `scripts/public-catalog.mjs` — `effectiveLevel` (R2, R4)
 - `apps/web/src/app/(site)/relatorio/page.tsx` and `[trimestre]/page.tsx` (new) — pages (R7, R8)
-- `apps/web/src/lib/i18n/textos/seguranca.ts` — name of each finding, already translated (R7)
+- `apps/web/src/lib/i18n/texts/security.ts` — name of each finding, already translated (R7)
 - `scripts/data.mjs:37` — R5 check in the build
 
 ## Tests
 
 - `tests/test-relatorio.mjs` (new), with fake data — totals per type, per seal and per finding; a manual review that overrides the robot; `atencao` without an item name; `risco` with id; seal change between two quarters; a rewrite that keeps `resumo` (R1 to R6).
 - `apps/web/test/relatorio.test.tsx` (new) — only published shows; fixed notice; covered and left-out types; texts without the R9 words (R7 to R9).
-- `apps/web/test/dados.test.ts` — `publicado: true` with an empty `resumo` stops the build (R5).
+- `apps/web/test/data.test.ts` — `publicado: true` with an empty `resumo` stops the build (R5).
 
 ## Known failures
 

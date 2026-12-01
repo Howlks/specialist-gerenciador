@@ -1,7 +1,7 @@
-import { Selo } from '@/features/selo/Selo'
+import { Seal } from '@/features/seal/Seal'
 
 export const metadata = { title: 'Selo para o README' }
 
 export default function Page() {
-  return <Selo />
+  return <Seal />
 }

@@ -45,7 +45,7 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that bui
 
 ## Known failures
 
-- With `data/manutencao.json` on, the `testar` job runs the build with the maintenance notice in place of the pages, and the exported site tests fail (`scripts/maintenance.mjs:16`, `apps/web/test/exportacao.test.ts`). Releasing a version requires turning maintenance off first.
+- With `data/manutencao.json` on, the `testar` job runs the build with the maintenance notice in place of the pages, and the exported site tests fail (`scripts/maintenance.mjs:16`, `apps/web/test/export.test.ts`). Releasing a version requires turning maintenance off first.
 - The written address is still `HerbertJulio/specialist-agent` (`scripts/link-agent-release.mjs:17`). This is the transition described in `docs/PUBLISHING.md`; it depends on the GitHub redirect.
 - The `.tgz` and `SHA256SUMS.txt` are not signed (see `supply-chain.md`).
 - The robot commits and pushes straight to the product branch (`.github/workflows/lancar-versao.yml:126`).

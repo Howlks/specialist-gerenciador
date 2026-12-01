@@ -46,12 +46,12 @@ R23. `installedByItem` returns, for each `itemId`, the computers that have the i
 
 ## Known failures
 
-- The site does not ask for a new token after a 401: it passes `token: () => login.token()`, which ignores `forceNew`, and `token()` returns the same stored `accessToken`. The second attempt repeats the rejected token (`apps/web/src/features/conta/ContaProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:199`). The manager passes the parameter on (`apps/gerenciador/src/agente/account/account.ts:54`).
+- The site does not ask for a new token after a 401: it passes `token: () => login.token()`, which ignores `forceNew`, and `token()` returns the same stored `accessToken`. The second attempt repeats the rejected token (`apps/web/src/features/account/AccountProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:199`). The manager passes the parameter on (`apps/gerenciador/src/agente/account/account.ts:54`).
 - `ler` writes the merge to the newest copy it could read, not to the newest one in Drive. Corrupted copies and the ones past 5 are never deleted; if all of them are corrupted, `syncProfile` creates one more each time (`packages/sync/src/drive.ts:107`, `:109`, `:141`).
 - `apagar` does not page the listing (`pageSize` 10): above 10 copies, files are left in Drive (`packages/sync/src/drive.ts:58`, `:122`).
 - `gravar` does a `PATCH` without `If-Match`: two devices that read and write at the same time lose each other's change, because the last write replaces the whole file (`packages/sync/src/drive.ts:83`).
 - The count cut comes before the validation: a file with many invalid entries at the start makes valid entries disappear (`packages/sync/src/profile.ts:154`, `:164`, `:170`).
 - `forgetDevice` has no caller and leaves no removal mark: a computer removed only locally comes back on the next merge with Drive (`packages/sync/src/profile.ts:275`).
 - `withLanguage` exists and no caller uses it: the language is never synced (`packages/sync/src/profile.ts:293`). `docs/ACCOUNT.md:12` says the language is saved.
-- The site filters the chosen items by the local catalog and then calls `withSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/conta/sincronia.ts:27`, `:30`; `packages/sync/src/profile.ts:253`).
+- The site filters the chosen items by the local catalog and then calls `withSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/account/sync.ts:27`, `:30`; `packages/sync/src/profile.ts:253`).
 - The library and the context controller profiles are not part of this profile.

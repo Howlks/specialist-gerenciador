@@ -30,25 +30,25 @@ R17. Pasting a valid code clears the field. An invalid code stays in the field.
 
 ## Files
 
-- `apps/web/src/lib/codigos.ts:6-9` — `codigoDoSetup` (config prefix) and `idsDoCodigo` (filter by catalog)
+- `apps/web/src/lib/codes.ts:6-9` — `setupCode` (config prefix) and `codeIds` (filter by catalog)
 - `apps/web/src/lib/config.ts:52` — `marca.prefixoCodigo`, default `SA`
 - `packages/core/src/codes.ts:6` — prefixes accepted on read and `decodeCode`
-- `apps/web/src/features/setup/MeuSetup.tsx:88` — share box and "Limpar"
-- `apps/web/src/features/setup/Compartilhar.tsx:10` — link and copy
-- `apps/web/src/lib/scripts-externos.ts:70` — `copiar`
-- `apps/web/src/features/layout/EfeitosDeUrl.tsx:41` — `?setup=`
-- `apps/web/src/features/layout/Moldura.tsx:37` — where `EfeitosDeUrl` is mounted
-- `apps/web/src/features/packs/ImportarCodigo.tsx:16` — paste the code
+- `apps/web/src/features/setup/MySetup.tsx:88` — share box and "Limpar"
+- `apps/web/src/features/setup/Share.tsx:10` — link and copy
+- `apps/web/src/lib/external-scripts.ts:70` — `copy`
+- `apps/web/src/features/layout/UrlEffects.tsx:41` — `?setup=`
+- `apps/web/src/features/layout/Frame.tsx:37` — where `UrlEffects` is mounted
+- `apps/web/src/features/packs/ImportCode.tsx:16` — paste the code
 - `apps/web/src/features/setup/useSetup.ts:26` — `adicionar` and the toasts
 
 ## Tests
 
-- `apps/web/test/logica.test.ts` — round trip with `SA` passed as a fixed value (it does not read the config), old `PLUG-` prefix and an id outside the catalog
-- `apps/web/test/dados.test.ts` — a catalog id cannot start like a code
+- `apps/web/test/logic.test.ts` — round trip with `SA` passed as a fixed value (it does not read the config), old `PLUG-` prefix and an id outside the catalog
+- `apps/web/test/data.test.ts` — a catalog id cannot start like a code
 - No test of the share box, of `?setup=` or of the paste field.
 
 ## Known failures
 
-- Config prefix not read: the site generates with `marca.prefixoCodigo` (`apps/web/src/features/setup/MeuSetup.tsx:88`, `apps/web/src/features/comunidade/BotaoEnviar.tsx:24`, `apps/web/src/features/app/links.ts:8`), but reading only accepts `SA`, `PLUG` and `PAC` (`packages/core/src/codes.ts:6`). Another prefix in the config generates codes that the site itself does not read.
-- Mixed prefix: `apps/web/src/features/app/protocolo.ts:12` and `apps/gerenciador/src/agente/versoes.ts:118` call `encodeSetup` without the config prefix and always generate `SA-`.
-- The other code generators on the site have no spec: sending a pack to the community (`apps/web/src/features/comunidade/BotaoEnviar.tsx:24`) and `?codigo=` for the manager above 30 ids (`apps/web/src/features/app/CartaoApp.tsx:20`).
+- Config prefix not read: the site generates with `marca.prefixoCodigo` (`apps/web/src/features/setup/MySetup.tsx:88`, `apps/web/src/features/community/SubmitButton.tsx:24`, `apps/web/src/features/app/links.ts:8`), but reading only accepts `SA`, `PLUG` and `PAC` (`packages/core/src/codes.ts:6`). Another prefix in the config generates codes that the site itself does not read.
+- Mixed prefix: `apps/web/src/features/app/protocol.ts:12` and `apps/gerenciador/src/agente/versoes.ts:118` call `encodeSetup` without the config prefix and always generate `SA-`.
+- The other code generators on the site have no spec: sending a pack to the community (`apps/web/src/features/community/SubmitButton.tsx:24`) and `?codigo=` for the manager above 30 ids (`apps/web/src/features/app/AppCard.tsx:20`).

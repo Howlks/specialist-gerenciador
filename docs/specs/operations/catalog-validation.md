@@ -34,8 +34,8 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 ## Tests
 
-- `apps/web/test/dados.test.ts` — inconsistent catalog stops the build, advanced use, ids and filters
-- `apps/web/test/midia.test.tsx` — preview (`:29-46`), videos and the old `video` field, and the whole catalog passing the rules (`:133-137`)
+- `apps/web/test/data.test.ts` — inconsistent catalog stops the build, advanced use, ids and filters
+- `apps/web/test/media.test.tsx` — preview (`:29-46`), videos and the old `video` field, and the whole catalog passing the rules (`:133-137`)
 - `npm test` runs the script on the real catalog
 
 ## Known failures

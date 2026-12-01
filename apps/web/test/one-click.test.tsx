@@ -1,0 +1,71 @@
+// One click on the site: specialist-agent:// link, detection that it opened and the usual path when it does not open.
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { readLink } from '@specialist-agent/core/link'
+import { CATALOG, itemById } from '@/lib/catalog'
+import { actionLink } from '@/features/app/links'
+import { openThroughProtocol, linkTargets, oneClickLink } from '@/features/app/protocol'
+import { Providers } from './support'
+
+const index = {
+  byId: Object.fromEntries(CATALOG.itens.map((m) => [m.id, m])),
+  packById: Object.fromEntries(CATALOG.pacotes.map((p) => [p.id, p])),
+} as unknown as Parameters<typeof readLink>[1]
+
+/** Fake window: stores the address and lets the test fire blur. */
+function fakeWindow() {
+  const listeners = new Map<string, () => void>()
+  const doc = { visibilityState: 'visible', addEventListener: vi.fn(), removeEventListener: vi.fn() }
+  const w = {
+    document: doc,
+    location: { href: '' },
+    addEventListener: (n: string, f: () => void) => listeners.set(n, f),
+    removeEventListener: (n: string) => listeners.delete(n),
+  }
+  return { w: w as unknown as Window, sair: () => listeners.get('blur')?.(), href: () => w.location.href }
+}
+
+describe('site links', () => {
+  it('the whole pack goes as a combo, a large list as an SA- code, and the agent accepts both', () => {
+    expect(oneClickLink('instalar', ['ollama'], 'ia-local')).toBe('specialist-agent://instalar?ids=combo%3Aia-local')
+    expect(readLink(oneClickLink('instalar', ['ollama'], 'ia-local'), index)?.ids).toEqual(CATALOG.pacotes.find((p) => p.id === 'ia-local')!.mods)
+    const many = CATALOG.itens.slice(0, 35).map((m) => m.id)
+    expect(linkTargets(many)[0]!.startsWith('SA-')).toBe(true)
+    expect(readLink(oneClickLink('instalar', many), index)?.ids).toEqual(many)
+    expect(readLink(oneClickLink('remover', ['ollama']), index)).toEqual({ acao: 'remover', alvos: ['ollama'], ids: ['ollama'] })
+    expect(actionLink('remover', ['ollama'], 47821)).toBe('http://127.0.0.1:47821/?remover=ollama')
+  })
+
+  it('opened when the page loses focus; not opened when nothing happens', async () => {
+    const a = fakeWindow()
+    const p = openThroughProtocol('specialist-agent://instalar?ids=ollama', { w: a.w, espera: 1000 })
+    expect(a.href()).toBe('specialist-agent://instalar?ids=ollama')
+    a.sair()
+    await expect(p).resolves.toBe(true)
+    const b = fakeWindow()
+    await expect(openThroughProtocol('specialist-agent://instalar?ids=ollama', { w: b.w, espera: 10 })).resolves.toBe(false)
+  })
+})
+
+describe('Install and Remove buttons', () => {
+  it('without the manager, it shows the usual local address', async () => {
+    vi.useFakeTimers()
+    const { AppLinks } = await import('@/features/app/AppLinks')
+    render(
+      <Providers>
+        <AppLinks ids={[itemById('ollama')!.id]} remover={['ollama']} />
+      </Providers>,
+    )
+    // jsdom does not navigate to specialist-agent://: the page does not lose focus and the time runs out.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    fireEvent.click(screen.getByRole('button', { name: /Remover/ }))
+    await act(async () => {
+      vi.advanceTimersByTime(2000)
+    })
+    vi.useRealTimers()
+    error.mockRestore()
+    await waitFor(() => expect(screen.getByText(/não abriu pelo link/)).toBeTruthy())
+    expect(screen.getByRole('link', { name: 'Remover no gerenciador' }).getAttribute('href')).toBe('http://127.0.0.1:47821/?remover=ollama')
+    expect(screen.getByRole('button', { name: /Instalar com um clique/ })).toBeTruthy()
+  })
+})

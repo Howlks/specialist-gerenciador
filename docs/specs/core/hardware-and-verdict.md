@@ -37,14 +37,14 @@ R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, a
 - `packages/core/src/plan.ts:170` — warning for an item that does not run
 - `packages/cli/src/commands/catalog.ts:117` — verdict in `catalogo <id>`
 - `packages/cli/src/mcp/tools.ts:212` — `check_pc`; `:175` PC kept in the session
-- `apps/web/src/features/meu-pc/veredito.ts:38` — copy of the verdict on the site
-- `apps/web/src/features/meu-pc/deteccao.ts:25` — detection in the browser
+- `apps/web/src/features/my-pc/verdict.ts:38` — copy of the verdict on the site
+- `apps/web/src/features/my-pc/detection.ts:25` — detection in the browser
 - `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — copy of the verdict in the manager
 
 ## Tests
 
 - `packages/core/test/core.test.ts` — verdicts, detection per system with a fake `run`, overrides (`:274-275` brand change and `none`)
-- `apps/web/test/logica.test.ts` — the site's `parseGPU` and `detectOS`; the site's verdict equal to the core's in 4 profiles (`:87-94`)
+- `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`; the site's verdict equal to the core's in 4 profiles (`:87-94`)
 - No test for the manager's copy.
 
 ## Known failures

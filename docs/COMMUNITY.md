@@ -12,7 +12,7 @@ Everything in the community happens for free, inside GitHub. The site only shows
 | Issue forms | `.github/ISSUE_TEMPLATE/` | Suggest a project, send a pack, report a bug. Blank issues turned off; questions go to Discussions |
 | Pull request template | `.github/pull_request_template.md` | Checkboxes for tests, secrets, license and advanced use |
 | Discussion forms | `.github/DISCUSSION_TEMPLATE/` | Ideas, questions and "mostre seu setup" (show your setup), with ready-made fields |
-| Comments on packages | `apps/web/src/features/gaveta/Comentarios.tsx` | giscus, hidden until the config has the four fields |
+| Comments on packages | `apps/web/src/features/drawer/Comments.tsx` | giscus, hidden until the config has the four fields |
 | Support page | `/apoie` on the site | Pix and GitHub Sponsors from the config; "em breve" (Coming soon) while they are empty |
 
 ## Before making the repository public

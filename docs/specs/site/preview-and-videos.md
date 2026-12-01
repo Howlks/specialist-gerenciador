@@ -46,16 +46,16 @@ R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the it
 ## Files
 
 - `packages/core/src/media.ts:37` — accepted links, player, order and pack videos
-- `apps/web/src/features/midia/Previa.tsx:21` — preview, credit and empty state
-- `apps/web/src/features/midia/CartaoVideo.tsx:13` — card, player and list
+- `apps/web/src/features/media/Preview.tsx:21` — preview, credit and empty state
+- `apps/web/src/features/media/VideoCard.tsx:13` — card, player and list
 - `scripts/validate.mjs:66` — preview rules
 - `scripts/validate.mjs:108` — video rules
-- `apps/web/src/features/setup/LinhaSetup.tsx:26` — tutorial in My setup
+- `apps/web/src/features/setup/SetupRow.tsx:26` — tutorial in My setup
 - `apps/web/src/features/setup/youtube.ts:10` — tutorial link or search
 
 ## Tests
 
-- `apps/web/test/midia.test.tsx` — preview and video rules, card, player, pack and content policy
+- `apps/web/test/media.test.tsx` — preview and video rules, card, player, pack and content policy
 
 ## Known failures
 

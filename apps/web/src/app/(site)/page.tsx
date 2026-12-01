@@ -1,5 +1,5 @@
-import { Inicio } from '@/features/inicio/Inicio'
+import { Home } from '@/features/home/Home'
 
 export default function Page() {
-  return <Inicio />
+  return <Home />
 }

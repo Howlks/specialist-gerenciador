@@ -32,29 +32,29 @@ R20. With the agent published, the home page shows the install command and the "
 
 ## Files
 
-- `apps/web/src/features/app/protocolo.ts:10` — link targets; `:18` open and detect by focus
-- `apps/web/src/features/app/LinksApp.tsx:26` — attempt and fallback path; `:55` drawer and pack buttons
+- `apps/web/src/features/app/protocol.ts:10` — link targets; `:18` open and detect by focus
+- `apps/web/src/features/app/AppLinks.tsx:26` — attempt and fallback path; `:55` drawer and pack buttons
 - `apps/web/src/features/app/links.ts:7` — local addresses; `:21` agent published
 - `apps/web/src/lib/config.ts:37` — accepted agent url; `:61` port
-- `apps/web/src/features/app/CartaoApp.tsx:16` — manager card and phone notice (`:46`)
-- `apps/web/src/features/packs/CartaoPack.tsx:127` — pack buttons
-- `apps/web/src/features/gaveta/GavetaItem.tsx:88` — item buttons
-- `apps/web/src/features/inicio/CartaoInstalar.tsx:13` — home page card
+- `apps/web/src/features/app/AppCard.tsx:16` — manager card and phone notice (`:46`)
+- `apps/web/src/features/packs/PackCard.tsx:127` — pack buttons
+- `apps/web/src/features/drawer/ItemDrawer.tsx:88` — item buttons
+- `apps/web/src/features/home/InstallCard.tsx:13` — home page card
 - `packages/core/src/link.ts:38` — link reading in the agent
 
 ## Tests
 
-- `apps/web/test/umclique.test.tsx` — combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove
-- `apps/web/test/logica.test.ts` — local addresses and agent published
-- `apps/web/test/dados.test.ts:61` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config
+- `apps/web/test/one-click.test.tsx` — combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove
+- `apps/web/test/logic.test.ts` — local addresses and agent published
+- `apps/web/test/data.test.ts:61` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule
-- `apps/web/test/componentes.test.tsx:136` — home page with and without the agent (only `CartaoInstalar`, `FaixaApp` and `Terminal`)
-- No test: `LinksApp` and `CartaoApp` buttons with and without the agent, phone, where they show (R11, R12, R15 to R18), Remove without `combo` (R5).
+- `apps/web/test/components.test.tsx:136` — home page with and without the agent (only `InstallCard`, `AppBanner` and `Terminal`)
+- No test: `AppLinks` and `AppCard` buttons with and without the agent, phone, where they show (R11, R12, R15 to R18), Remove without `combo` (R5).
 
 ## Known failures
 
-- R11 does not hold in the drawer or on the pack card: `LinksApp` does not check the phone. `apps/web/src/features/gaveta/GavetaItem.tsx:88` and `apps/web/src/features/packs/CartaoPack.tsx:127` only look at `useTemApp`; `useNoCelular` (`apps/web/src/features/app/useTemApp.ts:20`) is not used there. On a phone, Install and Remove show, and "Não abriu?" points to the phone's 127.0.0.1.
+- R11 does not hold in the drawer or on the pack card: `AppLinks` does not check the phone. `apps/web/src/features/drawer/ItemDrawer.tsx:88` and `apps/web/src/features/packs/PackCard.tsx:127` only look at `useHasApp`; `useOnPhone` (`apps/web/src/features/app/useHasApp.ts:20`) is not used there. On a phone, Install and Remove show, and "Não abriu?" points to the phone's 127.0.0.1.
 - The port is not checked: `-1` or `70000` pass and generate an invalid local address (`apps/web/src/lib/config.ts:61`).
-- suspected: with `marca.prefixoCodigo` other than `SA`, the card's `?codigo=` comes out with another prefix (`apps/web/src/features/app/CartaoApp.tsx:20`), and the core only reads `SA-` (`packages/core/src/link.ts:31`). I did not check what the manager accepts in `?codigo=`.
-- Detection by focus is an approximation: a browser prompt that does not take focus counts as "não abriu" (`apps/web/src/features/app/protocolo.ts:25`).
+- suspected: with `marca.prefixoCodigo` other than `SA`, the card's `?codigo=` comes out with another prefix (`apps/web/src/features/app/AppCard.tsx:20`), and the core only reads `SA-` (`packages/core/src/link.ts:31`). I did not check what the manager accepts in `?codigo=`.
+- Detection by focus is an approximation: a browser prompt that does not take focus counts as "não abriu" (`apps/web/src/features/app/protocol.ts:25`).
 - suspected: the fallback path uses `http://127.0.0.1`. A browser that blocks an https page from opening a local address does not show the manager. Not tested.

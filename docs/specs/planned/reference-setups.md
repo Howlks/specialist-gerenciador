@@ -20,7 +20,7 @@ R6. `referenciaDoPack(pack, lang, hoje)` (`packages/core/src/referencia.ts`, new
 R7. Pack search gets `autor` with name weight (3) and `resumo` and `en.resumo` with text weight (1) (`core/filters-and-search.md`; `site/packs.md` R17). A pack without `fonte` searches as today.
 
 **Show**
-R8. With no pack with `fonte`, nothing new shows: no chip, no group and no text (a theme only has a chip when it has a pack, `apps/web/src/lib/catalogo/index.ts:41`). With them, the `referencia` theme is a regular theme of `site/packs.md` R1 and R7 and of `manager/packs-screen.md` R2. There is no new filter.
+R8. With no pack with `fonte`, nothing new shows: no chip, no group and no text (a theme only has a chip when it has a pack, `apps/web/src/lib/catalog/index.ts:41`). With them, the `referencia` theme is a regular theme of `site/packs.md` R1 and R7 and of `manager/packs-screen.md` R2. There is no new filter.
 R9. The pack card, on the site and in the manager, shows for a reference setup: the tag "Setup de referência" (pt and en); the `resumo`; "Fonte: <autor>, <titulo ou host>" as a link; "Conferido em <data>"; "Fora do catálogo: <fora>" when present; and the fixed text "Montado pela curadoria a partir de uma fonte pública. Não é um pack do autor nem foi aprovado por ele." With `velha`, it adds "Conferido há mais de 6 meses: o setup pode ter mudado." Changes `site/packs.md` R8 and R21 and `manager/packs-screen.md` R3.
 R10. The source link opens in another tab with `rel="noopener noreferrer"`, only after the click. Nothing from the source is fetched or preloaded: no image, favicon, iframe or network request, and no request to the local agent. A video by the author goes in `videos` (only YouTube or Instagram, `core/media.md` R1, R7 and R13); the `fonte` never becomes a player.
 R11. The new texts exist in Portuguese and English on the site and in the manager. They do not contain "seguro", "safe", "secure", "oficial", "official" or "aprovado pelo autor" (`AGENTS.md`).
@@ -36,10 +36,10 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 
 - `packages/core/src/referencia.ts` (new) — `TEMA_REFERENCIA`, `DIAS_FONTE_VELHA`, `referenciaDoPack` (R6)
 - `packages/core/src/catalog.ts:89-97` — `fonte` in `validateCatalog` (R5); `packages/core/src/filters.ts:365-387` — pack search (R7)
-- `packages/core/src/types.ts:95`, `apps/web/src/lib/catalogo/tipos.ts:135`, `apps/gerenciador/src/shared/catalog.ts:64` — new `Pack` fields
+- `packages/core/src/types.ts:95`, `apps/web/src/lib/catalog/types.ts:135`, `apps/gerenciador/src/shared/catalog.ts:64` — new `Pack` fields
 - `scripts/validate.mjs:185-195` — pack with `fonte` (R1 to R3), `hoje` and the list of stale sources (R4); `scripts/data.mjs:38` — passes `agora`
 - `data/catalogo.json` — `temas.referencia` and `en.temas.referencia` (R3)
-- `apps/web/src/features/packs/CartaoPack.tsx:61-69` — tag and source block (R9, R10); `apps/web/src/lib/i18n/textos/packs.ts` — texts
+- `apps/web/src/features/packs/PackCard.tsx:61-69` — tag and source block (R9, R10); `apps/web/src/lib/i18n/texts/packs.ts` — texts
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24-64` — the same on the card; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
 - `packages/cli/src/commands/combos.ts:11`, `:27` and `packages/cli/src/args.ts:70` — list, detail and `--referencia` (R13)
 - `packages/cli/src/mcp/tools.ts:86-90`, `:208` — `reference` and the description (R14)
@@ -47,9 +47,9 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 
 ## Tests
 
-- **Format:** `apps/web/test/dados.test.ts` — `fonte` with an `http://` `url`, with a user, with an IP, with no dot, with an extra key, fake date, future date (with a fixed `hoje`), short `resumo`, no `en.resumo`, pack with `house`, `fora` with 9 names, `resumo` without `fonte`, `referencia` theme without `fonte`: each gives an error; a correct pack passes; a 181-day-old source goes into the stale list and does not break the build (R1 to R4). `packages/core/test/core.test.ts` — `fonte.url` `javascript:` or `http:` rejects the catalog (R5).
+- **Format:** `apps/web/test/data.test.ts` — `fonte` with an `http://` `url`, with a user, with an IP, with no dot, with an extra key, fake date, future date (with a fixed `hoje`), short `resumo`, no `en.resumo`, pack with `house`, `fora` with 9 names, `resumo` without `fonte`, `referencia` theme without `fonte`: each gives an error; a correct pack passes; a 181-day-old source goes into the stale list and does not break the build (R1 to R4). `packages/core/test/core.test.ts` — `fonte.url` `javascript:` or `http:` rejects the catalog (R5).
 - **Core:** `packages/core/test/referencia.test.ts` (new) — pack without `fonte` gives `null`; language and fallback to Portuguese; control (`\u001b[31m`) becomes a space; `velha` on day 180 and on day 181; `isomorphic.test.ts` keeps passing (R6). `packages/core/test/filters.test.ts` — find the pack by author and by summary; a regular pack unchanged (R7).
-- **Screens:** `apps/web/test/componentes.test.tsx` — card with all blocks, the link's `target` and `rel`, no `<img>`, `<iframe>` or `fetch`, stale-source warning, regular pack with nothing new; with no setup in the catalog there is no chip or group (R8 to R10). `apps/gerenciador/tests/interface/referencia.test.tsx` (new) — the same on the card, and no click calls the agent (R8 to R10). `apps/web/test/textos.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — keys in both languages and without the words of R11.
+- **Screens:** `apps/web/test/components.test.tsx` — card with all blocks, the link's `target` and `rel`, no `<img>`, `<iframe>` or `fetch`, stale-source warning, regular pack with nothing new; with no setup in the catalog there is no chip or group (R8 to R10). `apps/gerenciador/tests/interface/referencia.test.tsx` (new) — the same on the card, and no click calls the agent (R8 to R10). `apps/web/test/texts.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — keys in both languages and without the words of R11.
 - **Install:** `packages/cli/test/cli.test.ts` — the plan of the setup's `combo:<id>` is that of the `mods`; a `resumo` with `; rm -rf` is only printed; the `SA-` does not carry `fonte` (R12).
 - **Terminal and connector:** `packages/cli/test/cli.test.ts` — `combos`, `combos --referencia`, `combos <id>` with a fake catalog, `--referencia` on another command is a usage error, text without control characters. Test of `list_packs` with `reference` and `theme: "referencia"` (R13, R14).
 
@@ -59,7 +59,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 - `validateCatalog` does not receive the date (`scripts/validate.mjs:149`) and `generateData` does not pass `agora` to it (`scripts/data.mjs:38`): without R4, the date check would depend on the machine's clock.
 - The chosen theme does not go into the URL (`site/packs.md`, "Known failures"): the link to the setup list does not open the theme. `?pack=<id>` opens a setup (`site/packs.md` R15).
 - The `list_packs` description hardcodes the 7 current themes (`packages/cli/src/mcp/tools.ts:88`).
-- No color of its own for `referencia` in `COR_TEMA` (`apps/web/src/lib/catalogo/index.ts:28-36`): it uses the default gray of `corTema`.
+- No color of its own for `referencia` in `THEME_COLOR` (`apps/web/src/lib/catalog/index.ts:28-36`): it uses the default gray of `themeColor`.
 - The catalog cannot prove that the `resumo` does not copy the source: only curation checks it, following the guide in `docs/CURATION.md`.
 - Outside this spec: checking whether the source link still responds (needs network in the build or in the stats Action); no owning spec yet.
 - Outside this spec: applying a reference setup as a controller profile (enable what matches and stash the rest, `core/controller-profiles.md`); no owning spec yet.

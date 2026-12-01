@@ -37,14 +37,14 @@ R13. R4 only goes into a release after a Release exists with the `.sigstore.json
 - `apps/gerenciador/src/agente/pacote.ts:19` — address rule, also for the `.sigstore.json` (R4)
 - `apps/gerenciador/src/shared/types.ts:308` — `motivo` in `AppUpdateState` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
 - `scripts/seguranca-leitura.mjs` — `queryPackage` (R8, R9); `scripts/public-catalog.mjs` — `seg.pacotes` (R10)
-- `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:47`, `apps/web/src/features/seguranca/SecaoSeguranca.tsx:40` — `pacotes` layer (R11)
+- `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:47`, `apps/web/src/features/security/SecuritySection.tsx:40` — `pacotes` layer (R11)
 - `README.md:17` — how to check the `.tgz` with `gh attestation verify` (R7)
 
 ## Tests
 
 - **Release:** `packages/cli/test/sbom.test.ts` (new) — the SBOM lists only what went into the bundles (a fake package goes in, `esbuild` does not) and `TERCEIROS.txt` matches it (R2). The workflow has no test: the first release checks with `gh attestation verify` and `sha256sum -c` (R1, R3). The order of R13 is checked on the first release, before R4 goes in.
 - **Check in the agent:** `apps/gerenciador/tests/agente/agente.test.ts` — with the verifier replaced by a fake: a good signature extracts; bad, no file (404) and no network give `error` with each one's `motivo`, without extracting and without touching `atual.json` (R4 to R6). With `SA_NO_NET` and no stored root, `motivo: sem-rede` (R12). A check with a real bundle stays out of the test, since it needs network.
-- **Item card:** `tests/test-security.mjs` — with a simulated `fetch`: `declarada` with and without `construidoEm`, `ausente`, 404 and no response (R8, R9); the public catalog carries `seg.pacotes` without changing `seg.nivel` (R10). `apps/web/test/textos.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — texts in both languages, without "seguro" (R11).
+- **Item card:** `tests/test-security.mjs` — with a simulated `fetch`: `declarada` with and without `construidoEm`, `ausente`, 404 and no response (R8, R9); the public catalog carries `seg.pacotes` without changing `seg.nivel` (R10). `apps/web/test/texts.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — texts in both languages, without "seguro" (R11).
 
 ## Known failures
 

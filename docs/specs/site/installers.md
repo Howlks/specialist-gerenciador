@@ -32,14 +32,14 @@ R17. Below the command there is always the `app.safe` warning. Outside compact m
 - `apps/web/public/instalar.sh:78` — version manager folders
 - `apps/web/public/instalar.sh:116` — `app.json` check
 - `apps/web/src/features/app/links.ts:13` — command per system
-- `apps/web/src/features/app/useTemApp.ts:14` — system of the command
-- `apps/web/src/features/app/ComandoInstalar.tsx:20` — selector, copy, warning and steps
+- `apps/web/src/features/app/useHasApp.ts:14` — system of the command
+- `apps/web/src/features/app/InstallCommand.tsx:20` — selector, copy, warning and steps
 - `packages/cli/src/commands/agent.ts:94` — `agente configurar`
 
 ## Tests
 - `.github/workflows/testar-instalacao.yml` — runs the scripts with `SA_PACOTE` and `SA_SEM_ABRIR`, without `SA_NODE_PROPRIO`: Ubuntu with the system Node and a `HOME` with a space and an accent; Mac with a `node` in `~/.nvm` at the front of the `PATH` (R3: downloads its own Node); Windows with Node 18 at the front of the `PATH` (R3: refuses and downloads its own Node); Windows with the system Node and a `USERPROFILE` with a space and an accent. Checks which Node the agent uses at the end. Only runs when called by `.github/workflows/validar.yml:28` and `.github/workflows/lancar-versao.yml:75`.
-- `apps/web/test/logica.test.ts:173` — command for each system
-- `apps/web/test/instaladores-agente.test.ts` — what the scripts must not do, by reading their text. Windows only: runs in PowerShell the message function with every Portuguese message (R13) and `NodeDeGerenciador` (R3)
+- `apps/web/test/logic.test.ts:173` — command for each system
+- `apps/web/test/agent-installers.test.ts` — what the scripts must not do, by reading their text. Windows only: runs in PowerShell the message function with every Portuguese message (R13) and `NodeDeGerenciador` (R3)
 - `apps/web/test/package-url-allowlist.test.ts` — R5: runs the real `node -e` check of the `.sh` and the `.ps1` pattern (and, on Windows only, real PowerShell) against the same accepted and refused URLs as the other three copies of the rule
 - No test of the path that downloads from the Release (R5, R6: the repository is private and the installer only accepts a GitHub address; see `operations/install-test.md`), nor of `abrir` with a window, nor of `SA_NODE_PROPRIO`.
 

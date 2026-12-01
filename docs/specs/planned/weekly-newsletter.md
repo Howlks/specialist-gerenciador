@@ -29,14 +29,14 @@ R12. `nav.boletim` goes into the site header and the pages go into the sitemap. 
 - `scripts/update.mjs:141` — stars, archived and renamed report, today only in the log (R4, R5)
 - `scripts/public-catalog.mjs` — `effectiveLevel`, for the old and new seal (R3)
 - `apps/web/src/app/(site)/boletim/page.tsx`, `[semana]/page.tsx` and `apps/web/src/app/boletim.xml/route.ts` (new) — pages and feed (R9, R10)
-- `apps/web/src/features/layout/Cabecalho.tsx:17` and `apps/web/src/features/arquivos/publicos.ts:22` — menu and sitemap (R12)
+- `apps/web/src/features/layout/Header.tsx:17` and `apps/web/src/features/files/public-files.ts:22` — menu and sitemap (R12)
 - `scripts/data.mjs:37` — check of R11 in the build
 
 ## Tests
 
 - `tests/test-boletim.mjs` (new), with two sets of fake data — seal that changed; new finding without `trecho`; item and pack that entered and left; 8 biggest gains; section with no change; rewrite that keeps the person's text; error without the old commit (R1 to R7).
 - `apps/web/test/boletim.test.tsx` (new) — only `publicado: true` shows; order; feed with 20; HTML shown as text (R9, R10).
-- `apps/web/test/dados.test.ts` — the three errors of R11. `apps/web/test/legal.test.ts:89` — sitemap (R12).
+- `apps/web/test/data.test.ts` — the three errors of R11. `apps/web/test/legal.test.ts:89` — sitemap (R12).
 - The Action (R8) has no test.
 
 ## Known failures

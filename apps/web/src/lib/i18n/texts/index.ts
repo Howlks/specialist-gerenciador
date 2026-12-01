@@ -1,0 +1,36 @@
+// Site dictionary: "key": ["português", "english"]. Keys ending in ".1" are the singular.
+// {nome} is replaced on the fly: t("ex.count", { n: 5 }). Script texts (sw.*, bat.*, cmd.*) only in ASCII English.
+import { findPacks } from './find'
+import { support } from './support'
+import { app } from './app'
+import { common } from './common'
+import { account } from './account'
+import { explore } from './explore'
+import { drawer } from './drawer'
+import { home } from './home'
+import { packs } from './packs'
+import { pc } from './pc'
+import { scripts } from './scripts'
+import { security } from './security'
+import { setup } from './setup'
+import { oneClick } from './one-click'
+
+export const TEXTS = {
+  ...common,
+  ...home,
+  ...findPacks,
+  ...pc,
+  ...explore,
+  ...packs,
+  ...setup,
+  ...drawer,
+  ...app,
+  ...support,
+  ...scripts,
+  ...security,
+  ...account,
+  ...oneClick,
+}
+
+export type Key = keyof typeof TEXTS
+export const hasKey = (k: string): k is Key => Object.prototype.hasOwnProperty.call(TEXTS, k)

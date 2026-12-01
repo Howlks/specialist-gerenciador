@@ -1,7 +1,7 @@
-import { PaginaLegal, metadadosLegal } from '@/features/legal/PaginaLegal'
+import { LegalPage, legalMetadata } from '@/features/legal/LegalPage'
 
-export const metadata = metadadosLegal('seguranca', 'pt')
+export const metadata = legalMetadata('seguranca', 'pt')
 
 export default function Page() {
-  return <PaginaLegal pagina="seguranca" lang="pt" />
+  return <LegalPage pagina="seguranca" lang="pt" />
 }

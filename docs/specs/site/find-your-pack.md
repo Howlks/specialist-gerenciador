@@ -11,9 +11,9 @@ It is word matching in the browser. No AI, no cost and the text is not sent anyw
 
 R1. Text with fewer than 3 characters, after trimming the spaces at the ends, shows a warning and does not search.
 R2. The text is read without accents and in lowercase. It works in Portuguese and in English.
-R3. Stems: the text is split on everything that is not `a-z` or `0-9` (a digit counts as a letter). A word with 4 characters or more goes in, except the `PARAR` list. 3-character exceptions: `apk`, `api`, `ctf`. This limit only applies to stems, not to synonyms (R5).
+R3. Stems: the text is split on everything that is not `a-z` or `0-9` (a digit counts as a letter). A word with 4 characters or more goes in, except the `STOP_WORDS` list. 3-character exceptions: `apk`, `api`, `ctf`. This limit only applies to stems, not to synonyms (R5).
 R4. Each stem is cut to its first 5 characters and counts when it appears as a fragment of the compared text.
-R5. There is a synonym table per category (`SIN`) and another per pack theme (`TEMA_SIN`). They match by fragment on the whole text, with no length limit: `dev`, `bug`, `app` and `3d` count. Some terms carry a space to ask for a standalone word, such as `' dub '` and `'mod '`.
+R5. There is a synonym table per category (`SYNONYMS`) and another per pack theme (`THEME_SYNONYMS`). They match by fragment on the whole text, with no length limit: `dev`, `bug`, `app` and `3d` count. Some terms carry a space to ask for a standalone word, such as `' dub '` and `'mod '`.
 R6. Pack score: stems in the name, goal and tagline (PT and EN) are worth 2 per hit; in the theme name (PT and EN), 1.5; plus the theme points (R16); stems in the item names, 1; the average of the category points of the pack items, times 1.5.
 R7. Only a pack with 1.5 points or more goes in. The highest score wins; on a tie, the one that comes first in the catalog.
 R8. Extra items: outside the chosen pack, with 500 stars or more (`limiteEstrelas` of the catalog) or of type `mod`.
@@ -30,19 +30,19 @@ R18. The item name closes the window and opens its drawer. With the window close
 
 ## Files
 
-- `apps/web/src/features/achar-pack/achar.ts:10` — tables `SIN`, `PESO`, `TEMA_SIN`, `PARAR` and `CURTAS`
-- `apps/web/src/features/achar-pack/achar.ts:52` — category and theme points
-- `apps/web/src/features/achar-pack/achar.ts:60` — stems and scoring of packs and items
-- `apps/web/src/features/achar-pack/CartaoAchar.tsx:23` — result: pack, items and Plugar
-- `apps/web/src/features/achar-pack/CartaoAchar.tsx:69` — field, ideas, warning and window
+- `apps/web/src/features/find-pack/find.ts:10` — tables `SYNONYMS`, `WEIGHT`, `THEME_SYNONYMS`, `STOP_WORDS` and `SHORT_WORDS`
+- `apps/web/src/features/find-pack/find.ts:52` — category and theme points
+- `apps/web/src/features/find-pack/find.ts:60` — stems and scoring of packs and items
+- `apps/web/src/features/find-pack/FindCard.tsx:23` — result: pack, items and Plugar
+- `apps/web/src/features/find-pack/FindCard.tsx:69` — field, ideas, warning and window
 
 ## Tests
 
-- `apps/web/test/logica.test.ts:178` — right pack in both languages, extra items outside the pack and nothing when nothing matches
+- `apps/web/test/logic.test.ts:178` — right pack in both languages, extra items outside the pack and nothing when nothing matches
 - No test of the weights, the tie-breaks or the result window.
 
 ## Known failures
 
-- The synonym tables are fixed in the code (`apps/web/src/features/achar-pack/achar.ts:10-40`). A new theme only matches by name (`apps/web/src/features/achar-pack/achar.ts:73`). A new category does not match even by name: the category label in the catalog is never compared (`apps/web/src/features/achar-pack/achar.ts:54` and `apps/web/src/features/achar-pack/achar.ts:70`). Today the 18 categories and the 7 themes of `catalog/catalog.json` have an entry in the tables.
-- Everything matches by fragment, not by whole word (`apps/web/src/features/achar-pack/achar.ts:54`, `:56` and `:66`). This gives false positives: `arte` (img) in "parte", `tema` (mods) in "sistema".
-- The scoring rule lives in `apps/web/src/features/achar-pack/achar.ts`, not in `packages/core`, as `AGENTS.md` asks for business rules.
+- The synonym tables are fixed in the code (`apps/web/src/features/find-pack/find.ts:10-40`). A new theme only matches by name (`apps/web/src/features/find-pack/find.ts:73`). A new category does not match even by name: the category label in the catalog is never compared (`apps/web/src/features/find-pack/find.ts:54` and `apps/web/src/features/find-pack/find.ts:70`). Today the 18 categories and the 7 themes of `catalog/catalog.json` have an entry in the tables.
+- Everything matches by fragment, not by whole word (`apps/web/src/features/find-pack/find.ts:54`, `:56` and `:66`). This gives false positives: `arte` (img) in "parte", `tema` (mods) in "sistema".
+- The scoring rule lives in `apps/web/src/features/find-pack/find.ts`, not in `packages/core`, as `AGENTS.md` asks for business rules.

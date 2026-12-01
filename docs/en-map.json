@@ -365,7 +365,7 @@
     "projeto": "project"
   },
   "keep": {
-    "note": "These stay Portuguese in the English docs because they are public contracts. Write them in code spans or quotes exactly as they are. Code identifiers and repository paths quoted in docs (apps/gerenciador, src/agente, aoPedido, lerLink, apps/web/scripts/pos-build.mjs...) also stay as written until the code itself is renamed.",
+    "note": "These stay Portuguese in the English docs because they are public contracts. Write them in code spans or quotes exactly as they are. Code identifiers and repository paths quoted in docs (apps/gerenciador, src/agente, aoPedido, lerLink...) also stay as written until the code itself is renamed.",
     "issueLabels": ["pack", "aprovado", "curadoria", "dica", "erro", "bug", "perfil", "risco"],
     "cliCommands": ["abrir", "agente", "agente remover", "catalogo", "combos", "instalar", "link", "voltar", "pc", "pro", "mcp", "contexto", "biblioteca", "biblioteca devolver", "perfil", "regras", "politica", "isolar", "sobreposicao", "privado", "skill", "copia", "analisar", "projeto", "relatorio", "remover", "ajuda"],
     "cliFlags": ["--ajuda", "--aplicar", "--arquivo", "--atualizar", "--avancado", "--categoria", "--compacto", "--comparar", "--conferir", "--de", "--explicar", "--falhar-em-risco", "--ferramentas", "--forcar", "--formato", "--fundo", "--gravar", "--ia", "--instalados", "--instalar", "--isolar", "--medir", "--notas", "--onde", "--pasta", "--placa", "--projeto", "--rede", "--referencia", "--removido", "--restaurar", "--sem-atalho", "--sem-falhar", "--sem-inicio", "--sem-janela", "--sem-protocolo", "--sem-rede", "--sim", "--simular", "--sistema", "--so", "--sobrescrever", "--tipo", "--todos", "--trimestre", "--tudo", "--versao", "todas (value of --ia)"],

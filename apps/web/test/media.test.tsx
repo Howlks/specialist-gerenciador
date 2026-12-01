@@ -1,0 +1,138 @@
+// Preview and creator videos: catalog rules, the card that only loads the player on click and the frame policy.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { videoPlayer, packVideos, videosToShow, type CreatorVideo } from '@specialist-agent/core/media'
+import { validateCatalog, validatePreview, validateVideos } from '../../../scripts/validate.mjs'
+import { itemById, packById, ITEMS, PACKS } from '@/lib/catalog'
+import { CSP_SITE } from '@/lib/csp'
+import { VideoCard, Videos } from '@/features/media/VideoCard'
+import { Preview } from '@/features/media/Preview'
+import { PackCard } from '@/features/packs/PackCard'
+import { Providers } from './support'
+
+const ROOT = join(__dirname, '..', '..', '..')
+const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
+
+const video: CreatorVideo = { url: 'https://www.youtube.com/watch?v=UtSSMs6ObqY', titulo: 'Learn Ollama in 15 Minutes', criador: 'Tech With Tim', canal: 'https://www.youtube.com/@TechWithTim', idioma: 'en', verificado: '2026-11-09' }
+const image = (src: string) => ({ src, alt: 'Uma página de preços simples', altEn: 'A simple pricing page' })
+const preview = {
+  antes: image('/previas/agencia/antes.webp'),
+  depois: image('/previas/agencia/depois.webp'),
+  tarefa: 'Crie uma página de preços com três planos.',
+  tarefaEn: 'Build a pricing page with three plans.',
+  credito: { autor: 'Specialist Agent', licenca: 'proprio' },
+}
+const exists = () => 1000
+
+describe('preview rules', () => {
+  it('accepts a complete preview with files from the site itself', () => {
+    expect(validatePreview(preview, 'pack x', { tamanho: exists })).toEqual([])
+    expect(validatePreview({ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }, 'pack x', { tamanho: exists })).toEqual([])
+  })
+  it('refuses an outside link, a missing or large file, no alt and a license not on the list', () => {
+    const errors = (p: unknown, tamanho: (s: string) => number | null = exists) => validatePreview(p, 'pack x', { tamanho }).join('\n')
+    expect(errors({ ...preview, antes: image('https://outro.site/imagem.webp') })).toMatch(/sem link para fora/)
+    expect(errors(preview, () => null)).toMatch(/não existe/)
+    expect(errors(preview, () => 900 * 1024)).toMatch(/passa de 400 KB/)
+    expect(errors({ ...preview, depois: { src: '/previas/agencia/depois.webp', alt: 'x' } })).toMatch(/"alt" e "altEn"/)
+    expect(errors({ ...preview, depois: preview.antes })).toMatch(/mesma imagem/)
+    expect(errors({ ...preview, credito: { autor: 'Fulano', licenca: 'CC-BY-NC-4.0' } })).toMatch(/licenca/)
+    expect(errors({ ...preview, credito: { autor: 'Fulano', licenca: 'CC-BY-4.0' } })).toMatch(/fonte/)
+    expect(errors({ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 90 } })).toMatch(/1 a 20/)
+    expect(errors({ ...preview, extra: 1 })).toMatch(/não existe/)
+  })
+})
+
+describe('video rules', () => {
+  it('only YouTube and Instagram, with title, creator, channel and date', () => {
+    expect(validateVideos([video], 'item x')).toEqual([])
+    const ig = { url: 'https://www.instagram.com/reel/C9abcdEFG/', titulo: 'Demo', criador: 'Ana', canal: 'https://www.instagram.com/ana.dev/', verificado: '2026-11-09' }
+    expect(validateVideos([ig], 'item x')).toEqual([])
+    expect(validateVideos([{ ...video, url: 'https://vimeo.com/1' }], 'item x').join()).toMatch(/youtube/)
+    expect(validateVideos([{ ...video, url: 'https://youtu.be/UtSSMs6ObqY' }], 'item x').join()).toMatch(/url/)
+    expect(validateVideos([{ ...video, canal: 'https://exemplo.com' }], 'item x').join()).toMatch(/canal/)
+    expect(validateVideos([{ ...video, verificado: undefined }], 'item x').join()).toMatch(/verificado/)
+    expect(validateVideos([video, video], 'item x').join()).toMatch(/repetido/)
+    expect(validateVideos([], 'item x').join()).toMatch(/lista/)
+  })
+  it('the catalog migrated the old field and has 20 or more checked videos', () => {
+    const cat = read('data/catalogo.json')
+    expect(cat.itens.filter((m: { video?: string }) => m.video)).toEqual([])
+    const all = cat.itens.flatMap((m: { videos?: CreatorVideo[] }) => m.videos || [])
+    expect(all.length).toBeGreaterThanOrEqual(20)
+    expect(all.every((v: CreatorVideo) => /^\d{4}-\d{2}-\d{2}$/.test(v.verificado) && videoPlayer(v.url))).toBe(true)
+    // The 12 old links are still there, now with title, creator and channel.
+    for (const [id, yt] of [['floorplan', 'NTUUzC7L_NQ'], ['context7', '-ls0D-rtET4'], ['phaser', 'XLhi9IW0rxg']]) {
+      expect(itemById(id)!.videos!.some((v) => v.url === `https://www.youtube.com/watch?v=${yt}`)).toBe(true)
+    }
+    const old = { ...cat, itens: cat.itens.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, video: 'https://youtu.be/NTUUzC7L_NQ' })) }
+    expect(validateCatalog({ catalogo: old, estatisticas: null }).join()).toMatch(/virou "videos"/)
+  })
+  it('official player without autoplay, and the ones in the page language first', () => {
+    expect(videoPlayer(video.url)).toBe('https://www.youtube-nocookie.com/embed/UtSSMs6ObqY')
+    expect(videoPlayer('https://www.instagram.com/p/C9abcdEFG/')).toBe('https://www.instagram.com/p/C9abcdEFG/embed')
+    expect(videoPlayer('https://www.youtube.com/watch?v=UtSSMs6ObqY&autoplay=1')).toBeNull()
+    const pt = { ...video, url: 'https://www.youtube.com/watch?v=XzEc6teAufU', idioma: 'pt' as const }
+    expect(videosToShow([video, pt], 'pt')[0]).toBe(pt)
+    expect(packVideos({}, [{ videos: [video] }, { videos: [pt] }, {}], 'en')).toEqual([video, pt])
+  })
+})
+
+describe('video card', () => {
+  it('before the click, nothing from YouTube; after it, only the official player with a strict referrer', () => {
+    const { container } = render(<Providers><VideoCard video={video} /></Providers>)
+    expect(container.querySelector('iframe')).toBeNull()
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Ver no site original' }).getAttribute('href')).toBe(video.url)
+    expect(screen.getByRole('link', { name: /Canal: Tech With Tim/ }).getAttribute('href')).toBe(video.canal)
+    fireEvent.click(screen.getByRole('button', { name: /Assistir aqui: Learn Ollama/ }))
+    const frame = container.querySelector('iframe')!
+    expect(frame.getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/UtSSMs6ObqY')
+    expect(frame.getAttribute('src')).not.toMatch(/autoplay/)
+    expect(frame.getAttribute('referrerpolicy')).toBe('strict-origin-when-cross-origin')
+    expect(frame.getAttribute('allow')).not.toMatch(/autoplay/)
+  })
+  it('list with the notice that it loads only on click', () => {
+    render(<Providers><Videos videos={videosToShow(itemById('ollama')!.videos, 'pt')} id="v" /></Providers>)
+    expect(screen.getByRole('heading', { name: 'Vídeos de quem usa' })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: /Assistir aqui/ }).length).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('preview on screen', () => {
+  it('without a preview, it says what it installs and does', () => {
+    render(<Providers><Preview id="p" resumo="Instala 3 itens: Ollama, Open WebUI, AnythingLLM." /></Providers>)
+    expect(screen.getByRole('heading', { name: 'Ainda sem prévia' })).toBeTruthy()
+    expect(screen.getByText(/Instala 3 itens/)).toBeTruthy()
+  })
+  it('with a preview, before and after with alt, and the credit', () => {
+    render(<Providers><Preview id="p" previa={{ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }} resumo="" /></Providers>)
+    expect(screen.getAllByRole('img').map((i) => i.getAttribute('src'))).toEqual(['/previas/agencia/antes.webp', '/previas/agencia/depois.webp'])
+    expect(screen.getByText(/feitas pelo Specialist Agent/)).toBeTruthy()
+    const clip = document.querySelector('video')!
+    expect(clip.muted).toBe(true)
+    expect(clip.autoplay).toBe(false)
+  })
+  it('the pack shows the preview (or the empty state) and the items\' videos', () => {
+    render(<Providers><PackCard pack={packById('ia-local')!} /></Providers>)
+    fireEvent.click(screen.getByText('Prévia e vídeos'))
+    expect(screen.getByText(/Instala 3 itens: Ollama/)).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: /Assistir aqui/ }).length).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('site content policy', () => {
+  it('frames only from the official player, Google sign-in and giscus', () => {
+    const frames = CSP_SITE.split('; ').find((d) => d.startsWith('frame-src'))!
+    expect(frames.split(' ').slice(1).sort()).toEqual(['https://accounts.google.com', 'https://giscus.app', 'https://www.instagram.com', 'https://www.youtube-nocookie.com'])
+    expect(CSP_SITE).toContain("object-src 'none'")
+    expect(CSP_SITE).not.toMatch(/youtube\.com(?!-)|\*/)
+  })
+  it('the whole catalog passes the rules', () => {
+    expect(ITEMS.length).toBeGreaterThan(100)
+    expect(PACKS.length).toBeGreaterThan(10)
+    expect(validateCatalog({ catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json') })).toEqual([])
+  })
+})
