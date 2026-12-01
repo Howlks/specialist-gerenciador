@@ -68,6 +68,14 @@ test("parser: only identifier-like names after the dash are symbols", () => {
   assert.equal(symbolName("AGENTS.override.md"), "AGENTS.override.md");
 });
 
+test("parser: a list of references pairs with a list of names, in order", () => {
+  const pairs = (line) => parseRefs(line).map((r) => [r.start, r.symbol]);
+  assert.deepEqual(pairs("`a/b.ts:3` e `:9` — `x` e `y`"), [[3, "x"], [9, "y"]]);
+  assert.deepEqual(pairs("`a/b.ts:3`, `:9` and `:12` — `x`, `y` and `z`"), [[3, "x"], [9, "y"], [12, "z"]]);
+  assert.deepEqual(pairs("`a/b.ts:3` e `:9` — `x`"), [[3, null], [9, null]]);
+  assert.deepEqual(pairs("`a/b.ts:3` — `x`, `y`; `:9` — `z`"), [[3, "x"], [9, "z"]]);
+});
+
 test("resolver: full path, unique suffix, unique name, elided prefix", () => {
   const resolve = createResolver(["apps/x/src/estado.ts", "apps/web/lib/estado.ts", "packages/core/src/plan.ts"]);
   assert.deepEqual(resolve("packages/core/src/plan.ts"), { file: "packages/core/src/plan.ts" });
@@ -86,7 +94,8 @@ test("declarations: functions, variables, classes, methods and keys", () => {
   assert.deepEqual(findDeclarations(lines, "beta"), [7]);
   assert.deepEqual(findDeclarations(lines, "Store"), [8]);
   assert.deepEqual(findDeclarations(lines, "load"), [9]);
-  assert.deepEqual(findDeclarations(["const o = {", "  porta: 4242,", "}"], "porta"), [2]);
+  assert.deepEqual(findDeclarations(["const o = {", "  porta: 4242,", "}"], "porta"), []);
+  assert.deepEqual(findDeclarations(["const o = {", "  porta: 4242,", "}"], "porta", { keys: true }), [2]);
   assert.deepEqual(findDeclarations(["function Get-Pasta {", "}"], "Get-Pasta"), [1]);
   assert.deepEqual(findDeclarations(["baixar() {", "}"], "baixar"), [1]);
 });
@@ -100,7 +109,7 @@ test("checker: a correct ref, a symbol on the line and inside a range pass", () 
   const problems = checkSpecRefs(files, read);
   assert.equal(problems.length, 1);
   assert.equal(problems[0].ref, "`:8` — Store.load");
-  assert.equal(problems[0].suggestion, ":9");
+  assert.equal(problems[0].suggestion, "`load` is declared on line 9; check that it belongs to `Store.load`");
 });
 
 test("checker: unknown, ambiguous and out-of-range paths", () => {
@@ -144,6 +153,26 @@ test("checker: a symbol that moved gets a fix; a missing or repeated one does no
   assert.match(problems[2].reason, /`gone` is not in src\/a\.ts/);
   const fixed = applyFixes(read("docs/specs/x.md"), problems.filter((p) => p.fix).map((p) => p.fix));
   assert.equal(fixed, "- `src/a.ts:3` — `alpha`; `:7-8` — `beta`\n- `src/a.ts:1` — `gone`; `:2` — `a`\n");
+});
+
+test("checker: a symbol found only as a key gets a hint, not a fix", () => {
+  const { files, read } = repo({
+    "src/c.ts": "type A = {\n  motivo?: string\n}\nexport interface B {\n}\n",
+    "docs/specs/x.md": "- `src/c.ts:4` — `motivo` (new field of `B`)\n",
+  });
+  const [problem] = checkSpecRefs(files, read);
+  assert.equal(problem.suggestion, "`motivo` is a key on line 2");
+  assert.equal(problem.fix, null);
+});
+
+test("checker: a dotted symbol gets a hint, not a fix", () => {
+  const { files, read } = repo({
+    "src/a.ts": SOURCE,
+    "docs/specs/x.md": "- `src/a.ts:1` — `Other.beta`\n",
+  });
+  const [problem] = checkSpecRefs(files, read);
+  assert.equal(problem.suggestion, "`beta` is declared on line 7; check that it belongs to `Other.beta`");
+  assert.equal(problem.fix, null);
 });
 
 test("applyFixes keeps CRLF and skips a fix whose text changed", () => {
