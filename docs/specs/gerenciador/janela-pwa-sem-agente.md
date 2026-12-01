@@ -42,7 +42,7 @@ R24. Na demonstração, `open` só abre URL `http:` ou `https:`, com `noopener`.
 - `apps/gerenciador/src/interface/src/pwa.ts:16` — convite de instalar e registro; botão em `apps/gerenciador/src/interface/src/features/shell/InstalarApp.tsx`
 - `apps/gerenciador/src/interface/src/tela-sem-agente.ts:20` — tela sem agente
 - `apps/gerenciador/src/interface/src/api/http.ts:108` — SSE, recarregar e `open`; servidor em `apps/gerenciador/src/agente/servidor.ts:273` e `apps/gerenciador/src/agente/eventos.ts:31`
-- `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:12` — links para fora; demonstração em `apps/gerenciador/src/interface/src/api/demo/index.ts:150`
+- `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:12` — links para fora; demonstração em `apps/gerenciador/src/interface/src/api/demo/index.ts:155`
 - `apps/gerenciador/src/interface/src/App.tsx:27` — atalhos
 - `apps/gerenciador/src/interface/src/features/shell/Sidebar.tsx:11` — menu; `Layout.tsx` (rolagem e faixa), `ConexaoAgente.tsx` (faixa), `SideFoot.tsx` (rodapé)
 
@@ -57,5 +57,4 @@ R24. Na demonstração, `open` só abre URL `http:` ou `https:`, com `noopener`.
 - No app, `window.open` recebe a URL sem conferir o esquema. As URLs vêm do catálogo e do feed. `apps/gerenciador/src/interface/src/api/http.ts:139`
 - Com 401 no SSE, a faixa "Tentando de novo" fica para sempre. O servidor responde 401 em `/api/eventos` sem sessão (`apps/gerenciador/src/agente/servidor.ts:273`), e o `EventSource` não reconecta depois de resposta que não é 200. `apps/gerenciador/src/interface/src/api/http.ts:115`
 - A faixa só some recarregando a página: `EVENTO_CONEXAO` só é disparado com `detail: true`, embora o comentário fale em `false` quando volta. `apps/gerenciador/src/interface/src/api/http.ts:118`
-- O comentário diz que, no app, o link abre "no navegador do sistema". Na verdade abre com `window.open` da própria janela. `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:11`
 - No Firefox e no Safari não há modo app nem PWA: a janela abre como aba comum. `apps/gerenciador/src/agente/sistema.ts:125`

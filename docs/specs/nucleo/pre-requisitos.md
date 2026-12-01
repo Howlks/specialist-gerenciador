@@ -42,7 +42,7 @@ R19. O comando `pc` do terminal lista todos os ids de R1 com ✓ ou ✗.
 - `packages/core/test/core.test.ts:192` — ordem, Windows com e sem winget, `installsClaude`, Mac com e sem Homebrew, Linux com apt e `sudo`, Linux como root sem `sudo`, R2
 - `packages/core/test/pre-requisitos.test.ts` — Linux sem `sudo` e sem gerenciador conhecido: passo manual com o rótulo de todos (R10)
 - `packages/core/test/plano-de-instalacao.test.ts` — item pulado por falta de comando não puxa pré-requisito (R2)
-- `packages/cli/test/cli.test.ts:92` — simulação de Linux, Mac e Windows
+- `packages/cli/test/cli.test.ts:100` — simulação de Linux, Mac e Windows
 - Sem teste: R12 (nota do Docker), R14, R18, R19.
 
 ## Falhas conhecidas

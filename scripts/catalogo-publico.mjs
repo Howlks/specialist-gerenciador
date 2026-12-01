@@ -21,10 +21,10 @@ function seloDe(item, s, { seguranca, revisao, estatisticas, limite }) {
   return seg;
 }
 
-// Item que a verificação marca como risco só instala com o aviso de uso avançado aceito, no site, no gerenciador
+// Item que a análise de segurança marca como risco só instala com o aviso de uso avançado aceito, no site, no gerenciador
 // e no terminal, e sai dos packs comuns. A revisão da curadoria vale por cima do robô.
-const AVISO_RISCO = "A verificação de segurança marcou este projeto como risco. Leia os pontos encontrados na seção Segurança antes de instalar.";
-const AVISO_RISCO_EN = "The security check flagged this project as a risk. Read the findings in the Security section before installing.";
+const AVISO_RISCO = "A análise de segurança marcou este projeto como risco. Leia os pontos encontrados na seção Segurança antes de instalar.";
+const AVISO_RISCO_EN = "The security analysis flagged this project as a risk. Read the findings in the Security section before installing.";
 export const nivelEfetivo = (seg) => (seg && ((seg.revisado && seg.revisado.nivel) || seg.nivel)) || "ok";
 function travarRisco(item) {
   if (nivelEfetivo(item.seg) !== "risco" || item.avancado) return item;

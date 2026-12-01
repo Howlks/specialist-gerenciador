@@ -44,7 +44,7 @@ R19. O conector MCP (`expandIds`) usa `resolveTargets`: aceita os mesmos alvos, 
 
 - `packages/core/test/core.test.ts:100` — dependências em cadeia e em ciclo, `why`
 - `packages/core/test/core.test.ts:113` — alvos, combos, caixa do prefixo, código, sem repetir, sugestão por distância de edição
-- `packages/cli/test/cli.test.ts:218` — `expandIds` com `combo:`, código e id em texto solto
+- `packages/cli/test/cli.test.ts:226` — `expandIds` com `combo:`, código e id em texto solto
 - `packages/cli/test/flags-e-erros.test.ts` — `expandIds` com `pacote:`, vazio e nulo pulados, `unknown` com `kind` e `fromCode`, `install_plan` com `pacote:`, e o aviso do pack de uso avançado pedido por `pacote:` com os itens também num pack comum (R19)
 - Sem teste: aparar, `used` de código, pontos 3 e 2 e normalização de `suggest`.
 

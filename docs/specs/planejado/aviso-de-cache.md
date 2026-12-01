@@ -35,7 +35,7 @@ R14. Os textos saem em português e em inglês. O modo demonstração devolve um
 - `apps/gerenciador/src/shared/api.ts:25` — `SaCalls` com `sessoes` (R8)
 - `apps/gerenciador/src/interface/src/state/actions.ts:173` — `toggle`; `:188` — `disableIdle` (R11)
 - `apps/gerenciador/src/interface/src/features/perfis/` (novo, de `tela-de-perfis`) — o texto nos modais de perfil (R9); o modal de lote (R10)
-- `apps/gerenciador/src/interface/src/api/demo/index.ts:129` — `sessoes` de exemplo; `i18n/pt/base.ts` e `i18n/en/base.ts` — textos (R14)
+- `apps/gerenciador/src/interface/src/api/demo/index.ts:134` — `sessoes` de exemplo; `i18n/pt/base.ts` e `i18n/en/base.ts` — textos (R14)
 - `packages/cli/src/commands/perfil.ts:63` — a linha no plano (R12); `packages/cli/src/mcp/controlador.ts:48` — `cache` (R13)
 
 ## Testes
