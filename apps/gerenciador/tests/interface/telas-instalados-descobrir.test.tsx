@@ -1,11 +1,12 @@
 /** @vitest-environment jsdom */
 // Telas Instalados, Descobrir e Ajustes (#136): permissão dos avisos no clique de toda ação que começa tarefa, o
-// interruptor de avisos com o navegador bloqueando.
+// interruptor de avisos com o navegador bloqueando, o aviso de afiliado que não some.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
 import type { Entry, Job, Settings } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'
+import { CloudOffer } from '../../src/interface/src/features/pc/CloudOffer'
 import { SettingsBody } from '../../src/interface/src/features/settings/SettingsScreen'
 import { createActions } from '../../src/interface/src/state/actions'
 import { AppProvider } from '../../src/interface/src/state/context'
@@ -100,6 +101,31 @@ describe('permissão dos avisos no clique (item 1)', () => {
     await m.a.toggle('k')
     await m.a.remove('k')
     expect(pedir).not.toHaveBeenCalled()
+  })
+})
+
+describe('aviso de afiliado da nuvem (item 3)', () => {
+  async function oferta(afiliados: Record<string, unknown>, lang: 'pt' | 'en' = 'pt') {
+    const m = await montar({ lang, feed: { afiliados } as never })
+    render(
+      <AppProvider store={m.store} api={m.api}>
+        <CloudOffer />
+      </AppProvider>,
+    )
+  }
+  const nuvem = { url: 'https://exemplo.com', nome: 'Nuvem' }
+
+  test('aviso em branco no feed: entra o texto padrão', async () => {
+    await oferta({ nuvem, aviso: '   ', avisoEn: ' ' })
+    expect(screen.getByText(/Link de afiliado: podemos ganhar uma comissão/)).toBeTruthy()
+  })
+
+  test('em inglês, avisoEn em branco cai no aviso do feed; os dois em branco, no padrão', async () => {
+    await oferta({ nuvem, aviso: 'Aviso do feed', avisoEn: '  ' }, 'en')
+    expect(screen.getByText('Aviso do feed')).toBeTruthy()
+    cleanup()
+    await oferta({ nuvem, aviso: ' ', avisoEn: '  ' }, 'en')
+    expect(screen.getByText(/Affiliate link: we may earn a commission/)).toBeTruthy()
   })
 })
 

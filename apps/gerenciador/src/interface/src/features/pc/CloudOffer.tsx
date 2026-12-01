@@ -9,9 +9,12 @@ export function CloudOffer({ withSub }: { withSub?: boolean }) {
   const { t, en } = useI18n()
   const aff = useUi((st) => st.feed.afiliados)
   if (!aff?.nuvem?.url) return null
+  // O aviso de afiliado nunca some: texto em branco do feed não conta, e entra o padrão.
+  const texto = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+  const aviso = (en && texto(aff.avisoEn)) || texto(aff.aviso) || t('ad.affiliate')
   return (
     <div className={s.aff}>
-      <small>{(en && aff.avisoEn) || aff.aviso || t('ad.affiliate')}</small>
+      <small>{aviso}</small>
       <b>{t('pc.cloud', aff.nuvem.nome || 'GPU')}</b>
       {withSub && <span style={{ color: 'var(--muted)' }}>{t('pc.cloudSub')}</span>}
       <div>
