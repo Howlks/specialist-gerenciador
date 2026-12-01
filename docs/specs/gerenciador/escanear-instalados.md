@@ -34,8 +34,8 @@ R17. Plugin do marketplace `skills-dir` vira `kind: 'skill'`. Dois plugins ligad
 - `apps/gerenciador/src/agente/files.ts` — leitura de git e de frontmatter sem rodar comando
 - `apps/gerenciador/src/agente/store.ts:29` — registro do "já tenho"
 - `apps/gerenciador/src/agente/ops.ts:147` — passo `forget` ao remover
-- `apps/gerenciador/src/agente/rpc.ts:199` — `settings` e `mark`
-- `apps/gerenciador/src/agente/controller.ts:95` — `rescan`
+- `apps/gerenciador/src/agente/rpc.ts:216` — `settings` e `mark`
+- `apps/gerenciador/src/agente/controller.ts:96` — `rescan`
 
 ## Testes
 
@@ -46,4 +46,4 @@ R17. Plugin do marketplace `skills-dir` vira `kind: 'skill'`. Dois plugins ligad
 - Só enxerga o Claude Code. Cursor, Codex e outras IAs ficam fora (o controlador de contexto do núcleo já os lê).
 - Conectores de projeto (`.mcp.json`) e de plugin não aparecem como entrada própria.
 - `CLAUDE_CONFIG_DIR` é respeitado, mas `CODEX_HOME` e afins não se aplicam aqui.
-- suspeita: trocar a pasta base deixa a lista com as pastas da base antiga até o próximo escaneamento (`apps/gerenciador/src/agente/rpc.ts:199`).
+- suspeita: trocar a pasta base deixa a lista com as pastas da base antiga até o próximo escaneamento (`apps/gerenciador/src/agente/rpc.ts:216`).

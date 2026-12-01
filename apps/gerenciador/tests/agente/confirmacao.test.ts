@@ -46,6 +46,7 @@ function controlador() {
     catalog: { pacotes: [{ id: 'marcado', avancado: 1, mods: ['a1', 'a2'] }, { id: 'comum', mods: ['ollama'] }] },
     web: { exportar: () => (efeitos.push('webExport'), { ok: true, files: [] }), forget: () => (efeitos.push('webForget'), []), get: () => null },
     hw: null,
+    detectHw: async () => null,
     pendingRequest: null as unknown,
     entryByKey: (k: string) => (k === plugin.key ? plugin : null),
     // Como o de verdade: só guarda (e diz que guardou) quando algum id existe no catálogo.

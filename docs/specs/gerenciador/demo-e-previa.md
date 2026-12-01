@@ -25,7 +25,7 @@ R13. Instalados de exemplo que apontam para um item fora do catálogo real são 
 ## Arquivos
 
 - `apps/gerenciador/src/interface/src/api/client.ts:5` — escolha entre API real e demonstração
-- `apps/gerenciador/src/interface/src/api/demo/index.ts:18` — cenários, versão e API falsa
+- `apps/gerenciador/src/interface/src/api/demo/index.ts:19` — cenários, versão e API falsa
 - `apps/gerenciador/src/interface/src/api/demo/data.ts:60` — dados de exemplo; filtro pelo catálogo
 - `apps/gerenciador/src/interface/src/api/demo/jobs.ts`, `apps/gerenciador/src/interface/src/api/demo/account.ts`, `apps/gerenciador/src/interface/src/api/demo/versoes.ts` — fila, conta e versões falsas
 - `apps/gerenciador/src/interface/src/main.tsx:51` — sem service worker nem chave na demonstração; pedidos pela URL
@@ -45,5 +45,5 @@ R13. Instalados de exemplo que apontam para um item fora do catálogo real são 
 
 - Nenhum teste de interface roda contra o agente de verdade: a API real só é provada com `fetch` falso (`apps/gerenciador/tests/interface/janela.test.tsx:35`). Um desvio entre agente e janela só aparece nos testes do agente.
 - O comentário de `demo/index.ts` ainda fala em `window.sa (preload)`, do tempo do Electron. `apps/gerenciador/src/interface/src/api/demo/index.ts:2`
-- O comentário diz que `limpo` tira patrocínio, afiliado e Pro, mas o código só esvazia `afiliados` (`apps/gerenciador/src/interface/src/api/demo/index.ts:17`, `:51`).
-- A versão do cenário `atualizacao` é fixa em `1.1.0`, menor que a atual. `apps/gerenciador/src/interface/src/api/demo/index.ts:36`
+- O comentário diz que `limpo` tira patrocínio, afiliado e Pro, mas o código só esvazia `afiliados` (`apps/gerenciador/src/interface/src/api/demo/index.ts:18`, `:54`).
+- A versão do cenário `atualizacao` é fixa em `1.1.0`, menor que a atual. `apps/gerenciador/src/interface/src/api/demo/index.ts:39`

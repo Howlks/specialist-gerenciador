@@ -1,6 +1,7 @@
 // Modo demonstração: a mesma janela, com dados de exemplo, para a prévia no navegador, capturas de tela e testes.
 // No app de verdade quem responde é o window.sa (preload); este arquivo nem entra no build do app.
 import { normalizeCatalog } from '@specialist-agent/core/catalog'
+import { applyOverrides } from '@specialist-agent/core/hardware'
 import catalogJson from '@repo/catalog/catalog.json'
 import desktopPkg from '@repo/apps/gerenciador/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
@@ -31,6 +32,8 @@ export function createDemoApi(): SaApi {
   const statuses = demoStatuses(entries, settings.lastCheck || '')
   const usage = demoUsage()
   const hw = demoHardware(os)
+  // A placa informada no Meu PC por cima da de exemplo, como o agente faz.
+  const comPlaca = () => (settings.placa && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.placa) } : hw)
   const registry: Registry = { versao: 1, items: {} }
   let web: WebRecord[] = []
   let update: AppUpdateState = scenario('atualizacao') ? { status: 'ready', version: '1.1.0', percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
@@ -124,7 +127,7 @@ export function createDemoApi(): SaApi {
     answer: async () => true,
     clearJobs: async () => jobs.clear(),
     usage: async () => usage,
-    hw: async () => hw,
+    hw: async () => comPlaca(),
     details: async (key) => {
       const e = find(key)
       if (e?.source === 'plugin') return { tokens: 180 + (e.inventory?.skills.length || 0) * 95 }
@@ -132,6 +135,7 @@ export function createDemoApi(): SaApi {
     },
     settings: async (patch) => {
       Object.assign(settings, patch)
+      if (patch.placa !== undefined) emit('hw', comPlaca())
       return { settings: { ...settings }, lang: lang(), paths }
     },
     mark: async (id, on) => {

@@ -40,8 +40,8 @@ R15. Com **Falta** não vazia, termina com `specialist-agent instalar <ids>`, se
 - `packages/cli/src/commands/instalar.ts:68` — chama `buildPlan` com a política; `:85` — a recusa antes de imprimir o plano (R8)
 - `packages/cli/src/commands/politica.ts` (novo) — o comando (R13 a R15); `packages/cli/src/args.ts:9` e `:11` — comando e apelido; `packages/cli/src/run.ts:55` — distribuição
 - `packages/cli/src/mcp/tools.ts:219` — `install_plan`; `:244` — `open_in_app` (R9)
-- `apps/gerenciador/src/agente/ops.ts:55` — `installPlan` passa a política (R7, R10); `apps/gerenciador/src/agente/rpc.ts:93` — a checagem ao lado de `naJanela`; `:121-165` — `plan`, `install`, `update`, `toggle`, `remove` e `rollback` (R10, R11)
-- `apps/gerenciador/src/agente/servidor.ts:297` — o 403 `politica` ao lado do `confirmar`; `apps/gerenciador/src/shared/types.ts:177` — `Plan` ganha `recusados`
+- `apps/gerenciador/src/agente/ops.ts:55` — `installPlan` passa a política (R7, R10); `apps/gerenciador/src/agente/rpc.ts:110` — a checagem ao lado de `naJanela`; `:138-182` — `plan`, `install`, `update`, `toggle`, `remove` e `rollback` (R10, R11)
+- `apps/gerenciador/src/agente/servidor.ts:297` — o 403 `politica` ao lado do `confirmar`; `apps/gerenciador/src/shared/types.ts:185` — `Plan` ganha `recusados`
 - `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:27` — recusados e botão; `apps/gerenciador/src/interface/src/api/http.ts:100` — o 403 `politica` (R12)
 - Specs que mudam junto: `nucleo/cli-comandos.md` R1, `nucleo/cli-instalar.md` R7 e R9, `nucleo/conector-mcp.md` R7 e R8, `nucleo/plano-de-instalacao.md` R1, `gerenciador/plano-e-uso-avancado.md` R4 e R10, `gerenciador/confirmacao-na-janela.md`, `gerenciador/arquivos-no-disco.md` R1, `planejado/conselheiro.md` R4 e R5 (`instalar` sem recusado)
 
@@ -55,7 +55,7 @@ R15. Com **Falta** não vazia, termina com `specialist-agent instalar <ids>`, se
 
 ## Falhas conhecidas
 
-- Nada filtra o catálogo: `buildPlan` monta plano para qualquer id (`packages/core/src/plan.ts:201`), o agente instala com a chave (`apps/gerenciador/src/agente/rpc.ts:125`) e `open_in_app` manda qualquer id (`packages/cli/src/mcp/tools.ts:244`).
+- Nada filtra o catálogo: `buildPlan` monta plano para qualquer id (`packages/core/src/plan.ts:201`), o agente instala com a chave (`apps/gerenciador/src/agente/rpc.ts:142`) e `open_in_app` manda qualquer id (`packages/cli/src/mcp/tools.ts:244`).
 - O controlador não lê política: `planoPerfil` (`packages/core/src/node/controlador/controlador.ts:202`) e `devolver` (`:337`) ligam item proibido, e `guardar` (`:312`) e o perfil guardam obrigatório. Os `fixos` são textos crus (`nucleo/controlador-perfis.md`, Falhas conhecidas).
 - O agente só recebe ids: `/api/pedido` não leva a pasta do projeto (`apps/gerenciador/src/agente/servidor.ts:315`), então a política do projeto não vale na janela.
 - O dono vem de `repo`, mas sete itens instalam de outro repositório (`seguranca-fase-2.md`, Falhas conhecidas) e `repo` e `skilldir` clonam `i.url` (`packages/core/src/plan.ts:118`, `:128`): `donos` pode não ser o da origem real.

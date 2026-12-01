@@ -1,8 +1,8 @@
 // Detecta a placa de vídeo e a memória do computador (só no Node: terminal e app).
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statfsSync } from 'node:fs'
 import { totalmem } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { currentOS, parseGPU, parseLspci, parseMacDisplays, parseNvidiaSmi, parseWinVideo, pickBest, type FoundGPU } from '../hardware.ts'
 import type { OS, PC } from '../types.ts'
 
@@ -79,6 +79,28 @@ function nvidiaSmi(run: Runner, os: OS) {
   if (r.status !== 0) return null
   const gpus = parseNvidiaSmi(r.stdout).sort((a, b) => b.vram - a.vram)
   return gpus[0] || null
+}
+
+/** Lê o espaço de um disco (`statfsSync`; trocado nos testes). */
+export type LerDisco = (pasta: string) => { bavail: number | bigint; bsize: number | bigint }
+
+/**
+ * GB livres no disco onde fica a pasta (a pasta base: é lá que as instalações vão). Pasta que ainda não existe mede a
+ * primeira acima dela que existe. null = não deu para ler.
+ */
+export function discoLivreGB(pasta: string, lerDisco: LerDisco = statfsSync): number | null {
+  let p = resolve(pasta)
+  while (!existsSync(p)) {
+    const acima = dirname(p)
+    if (acima === p) return null
+    p = acima
+  }
+  try {
+    const st = lerDisco(p)
+    return Math.floor((Number(st.bavail) * Number(st.bsize)) / 2 ** 30)
+  } catch {
+    return null
+  }
 }
 
 export interface DetectOptions {

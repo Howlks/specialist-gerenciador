@@ -1,15 +1,18 @@
 import { Spinner, VerdictTag } from '../../components/Badges'
 import { Button } from '../../components/Button'
-import { Empty, PathText, SectionHeader, Tile, Tiles } from '../../components/Blocks'
+import { Empty, Note, PathText, SectionHeader, Tile, Tiles } from '../../components/Blocks'
 import { useJudge } from '../../hooks/useVerdict'
 import type { VerdictKind } from '../../lib/verdict'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { SettingRow, SettingsList } from '../settings/SettingRow'
 import { TopBar } from '../shell/TopBar'
 import { CloudOffer } from './CloudOffer'
+import { FixGpu } from './FixGpu'
 import { PrereqCell, preGridClass } from './PrereqCell'
 
 const OS_NAME: Record<string, string> = { win: 'Windows', mac: 'macOS', linux: 'Linux' }
+/** O texto de cada chamada que falhou na janela (R16). */
+const CHAMADA = { 'sem-agente': 'pc.noAgent', 'sem-sessao': 'pc.noSession', erro: 'pc.agentError' } as const
 
 export function PcTop() {
   const { t } = useI18n()
@@ -34,6 +37,7 @@ export function PcBody() {
   const version = useUi((s) => s.version)
   const catalog = useUi((s) => s.catalog)
   const base = useUi((s) => s.paths.base)
+  const placa = useUi((s) => s.settings.placa)
   const judge = useJudge()
   if (!hw)
     return (
@@ -57,10 +61,15 @@ export function PcBody() {
       <Tiles compact>
         <Tile label={t('pc.os')} value={OS_NAME[h?.os || ''] || h?.os || '—'} sub={version ? 'Specialist Agent ' + version : ''} />
         <Tile label={t('pc.ram')} value={h?.ram != null ? h.ram + ' GB' : '—'} />
-        <Tile label={t('pc.gpu')} value={gpu} valueStyle={{ fontSize: 14 }} sub={h?.source ? t('pc.source', h.source) : ''} />
-        <Tile label={t('pc.vram')} value={vram} sub={h?.approx ? t('pc.approx') : undefined} />
+        {/* Sem PC lido, a placa informada não tem onde entrar: nada de "informado por você" num valor que não é o dela. */}
+        <Tile label={t('pc.gpu')} value={gpu} valueStyle={{ fontSize: 14 }} sub={h && placa?.gpu ? t('pc.informed') : h?.source ? t('pc.source', h.source) : ''} />
+        <Tile label={t('pc.vram')} value={vram} sub={h && placa?.vram != null ? t('pc.informed') : h?.approx ? t('pc.approx') : undefined} />
         <Tile label={t('pc.disk')} value={hw.discoLivre != null ? hw.discoLivre + ' GB' : '—'} />
       </Tiles>
+      {hw.erro && <Note icon="alert">{t('pc.failed', hw.erro.chamada ? t(CHAMADA[hw.erro.chamada]) : hw.erro.motivo || (hw.erro.codigo != null ? t('pc.exited', hw.erro.codigo) : t('pc.noAnswer'))) + (h ? ' ' + t('pc.lastRead') : '')}</Note>}
+      {h?.source === 'erro' && <Note icon="alert">{t('pc.error', h.note || '')}</Note>}
+      {h?.source !== 'erro' && !placa && (h?.approx || h?.note) && <Note icon="info">{t('pc.check')}</Note>}
+      <FixGpu />
       <SectionHeader title={t('pc.runs')} sub={t('pc.runsSub', apps.length)} />
       <Tiles>
         {kinds.map((k) => (
