@@ -1,59 +1,59 @@
-# Instalar, atualizar, ligar, desligar e remover
+# Install, update, enable, disable and remove
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-Monta os passos de cada ação e põe na fila. O plano de instalar vem do núcleo (`packages/core/src/plan.ts`). As outras ações dependem do tipo da coisa instalada.
+Builds the steps of each action and puts them in the queue. The install plan comes from the core (`packages/core/src/plan.ts`). The other actions depend on the type of the installed thing.
 
-## Regras
+## Rules
 
-R1. Instalar: o primeiro passo cria a pasta base. Depois vêm os pré-requisitos que faltam e, por item, um cabeçalho e os passos dele. Item sem versão para o sistema (`skip`) fica fora.
-R2. Passo com `sudo` ou com o instalador do Homebrew não roda na janela: vira "copie e rode no terminal".
-R3. `plan` devolve o plano sem as funções, para a janela mostrar antes de confirmar. Leva itens, pré-requisitos, os avisos do núcleo (tipo e ids, `planNotices`), `torch` e pasta base.
-R4. Atualizar plugin: `claude plugin marketplace update <mkt>` (3 min) e `claude plugin update <id> --json` (5 min). Marketplace `builtin` e `skills-dir` pulam o primeiro. Se o primeiro falha (ou falta o `claude`), o passo falha com a saída dele e o `plugin update` não roda.
-R5. Se o marketplace pedir para rodar um comando, a tarefa para e mostra o comando e o sha256. Com o aceite, roda de novo com `--accept-command <valor>`. Sem o aceite, o passo falha.
-R6. Atualizar skill: `git -C <pasta real> pull --ff-only`. Pasta com remoto: `git -C <pasta> pull --ff-only`, sem resolver o link. Depois, item `pip`: `uv pip install --upgrade --torch-backend=auto <pkgs>`; item `repo`: os passos `shell` e `exec` que não são `git` do item, com o `torch` do PC.
-R7. Atualizar programa: `npm install -g <pacote>@latest` (npm) ou os passos de instalar do item, com o `torch` do PC, como em R6.
-R8. Antes de atualizar, o agente guarda a versão em uso (veja `rollback-skip-whats-new.md`).
-R9. Ligar e desligar plugin: `claude plugin enable|disable <id> --json`. Sem o `claude`, grava `enabledPlugins[id]` em `~/.claude/settings.json`.
-R10. Desligar skill: move a pasta para `~/.specialist-agent/disabled/skills`. Ligar: move de volta. Se o destino já existe, o passo falha. Em outro disco, a pasta é copiada para uma pasta oculta ao lado do destino (`.<nome>.<pid>.<n>.sa-movendo`, que não aparece na lista de skills), troca de nome e só então a origem sai; se a cópia falha, nada fica no destino, a origem fica inteira e a tentativa seguinte não encontra destino ocupado (`mover`, veja `core/controller-library.md`, R7). Se a pasta foi inteira para o destino mas a origem não saiu (no Windows, um terminal aberto nela), o passo falha com uma linha no log, em português ou em inglês, que diz que a skill está inteira no destino e pede para apagar a origem à mão.
-R11. Desligar conector: guarda a configuração em `~/.specialist-agent/disabled/mcp.json` (modo 600 no Mac e no Linux) e roda `claude mcp remove <nome> -s user`. Se o comando falhar, a cópia guardada é desfeita. Ligar: `claude mcp add-json -s user <nome> <json>` e tira a cópia.
-R12. Sem o `claude`, ligar e desligar conector editam `mcpServers` em `~/.claude.json`.
-R13. Remover plugin: `claude plugin uninstall <id> --json`. Conector: tira a cópia guardada e roda `claude mcp remove`. Skill e pasta: lixeira. Pasta da pasta base só pode ser removida (`can.remove`) ou atualizada (`can.update`) quando está ligada a um item do catálogo; as outras ficam sem os botões, mesmo um repositório git com remoto. npm: `npm uninstall -g`.
-R14. Programa sem npm pode ser removido, sem nada apagado pelo agente: no Windows, um passo abre a lista de programas (`ms-settings:appsfeatures`) e uma nota diz o que fazer; no Mac (arrastar para o Lixo) e no Linux (gerenciador de programas ou de pacotes), só a nota, que não diz que abriu nada. A confirmação na janela segue o sistema: só a do Windows diz que abre a lista, e a de programa do npm cita `npm uninstall -g`. "Já tenho": só tira a marca.
-R15. O último passo de toda remoção tira o item do `registry.json`. Ele só roda se os passos antes dele, no mesmo item, deram certo. Coisa sem item do catálogo não muda o `registry.json`.
-R16. Lixeira: Windows pela Lixeira do sistema (PowerShell), só quando ela guarda o item; com o disco que não é fixo, a Lixeira desligada no disco ou por política, a configuração dela que não deu para ler ou o item do tamanho dela ou maior, nada é apagado e a pasta vai direto para a pasta própria; Linux por `gio trash`; Mac por `~/.Trash`. Se falhar, a pasta vai para `~/.specialist-agent/lixeira/<data>-<nome>`. Essa pasta própria só troca de nome, nunca copia: com o item em outro disco, ele vai para `.sa-lixeira/<data>-<nome>` ao lado dele, no mesmo disco (nome com ponto: fica fora da lista), e a remoção dá certo na hora, sem ocupar o disco do sistema. Se a troca de nome falha (no Windows, um programa aberto na pasta), a remoção falha e nada é mexido. Quando a pasta fica na pasta própria ou na `.sa-lixeira`, o passo dá certo e deixa no log da tarefa uma linha de aviso (`!`) com o caminho onde ela ficou, que diz para apagar de lá para liberar o espaço; a confirmação de remover pasta avisa que isso pode acontecer e que a tarefa diz onde. Enquanto a lixeira espera o PowerShell ou o `gio`, o agente continua respondendo.
-R17. `toggle`, `remove` e `update` de coisa sem a permissão da ação (`can`) devolvem `null` e nada entra na fila; num `update` com várias coisas, as sem `can.update` ficam de fora.
-R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp.json`, o agente lê o arquivo. Se ele não pode ser lido, o passo falha com uma linha no log que cita o caminho, nada é gravado e o conector ou o plugin fica como estava. Antes de regravar os dois primeiros, guarda a cópia `<arquivo>.sa-bak` (veja `files-on-disk.md`, R7 e R11). Se outro programa grava no arquivo entre a leitura e a gravação, a mudança é refeita sobre o arquivo novo (R12 de lá).
+R1. Install: the first step creates the base folder. Then come the missing prerequisites and, per item, a header and its steps. An item with no version for the system (`skip`) stays out.
+R2. A step with `sudo` or with the Homebrew installer does not run in the window: it becomes "copie e rode no terminal" (copy and run in the terminal).
+R3. `plan` returns the plan without the functions, for the window to show before confirming. It carries items, prerequisites, the core warnings (type and ids, `planNotices`), `torch` and base folder.
+R4. Update plugin: `claude plugin marketplace update <mkt>` (3 min) and `claude plugin update <id> --json` (5 min). Marketplaces `builtin` and `skills-dir` skip the first one. If the first one fails (or `claude` is missing), the step fails with its output and `plugin update` does not run.
+R5. If the marketplace asks to run a command, the job stops and shows the command and the sha256. With the acceptance, it runs again with `--accept-command <valor>`. Without the acceptance, the step fails.
+R6. Update skill: `git -C <pasta real> pull --ff-only`. Folder with a remote: `git -C <pasta> pull --ff-only`, without resolving the link. Then, `pip` item: `uv pip install --upgrade --torch-backend=auto <pkgs>`; `repo` item: the item's `shell` and `exec` steps that are not `git`, with the PC's `torch`.
+R7. Update app: `npm install -g <pacote>@latest` (npm) or the item's install steps, with the PC's `torch`, as in R6.
+R8. Before updating, the agent saves the version in use (see `rollback-skip-whats-new.md`).
+R9. Enable and disable plugin: `claude plugin enable|disable <id> --json`. Without `claude`, it writes `enabledPlugins[id]` in `~/.claude/settings.json`.
+R10. Disable skill: moves the folder to `~/.specialist-agent/disabled/skills`. Enable: moves it back. If the destination already exists, the step fails. On another disk, the folder is copied to a hidden folder next to the destination (`.<nome>.<pid>.<n>.sa-movendo`, which does not show in the skills list), renamed and only then is the source removed; if the copy fails, nothing stays at the destination, the source stays whole and the next attempt does not find the destination taken (`mover`, see `core/controller-library.md`, R7). If the folder went whole to the destination but the source was not removed (on Windows, a terminal open in it), the step fails with a line in the log, in Portuguese or English, that says the skill is whole at the destination and asks to delete the source by hand.
+R11. Disable connector: saves the configuration in `~/.specialist-agent/disabled/mcp.json` (mode 600 on Mac and Linux) and runs `claude mcp remove <nome> -s user`. If the command fails, the saved copy is undone. Enable: `claude mcp add-json -s user <nome> <json>` and removes the copy.
+R12. Without `claude`, enabling and disabling a connector edit `mcpServers` in `~/.claude.json`.
+R13. Remove plugin: `claude plugin uninstall <id> --json`. Connector: removes the saved copy and runs `claude mcp remove`. Skill and folder: trash. A folder in the base folder can only be removed (`can.remove`) or updated (`can.update`) when it is linked to a catalog item; the others have no buttons, even a git repository with a remote. npm: `npm uninstall -g`.
+R14. An app without npm can be removed, with nothing deleted by the agent: on Windows, a step opens the apps list (`ms-settings:appsfeatures`) and a note says what to do; on Mac (drag to the Trash) and on Linux (app or package manager), only the note, which does not say it opened anything. The confirmation in the window follows the system: only the Windows one says it opens the list, and the one for an npm app cites `npm uninstall -g`. "Já tenho" (I have it): only removes the mark.
+R15. The last step of every removal removes the item from `registry.json`. It only runs if the steps before it, on the same item, worked. A thing without a catalog item does not change `registry.json`.
+R16. Trash: Windows through the system Recycle Bin (PowerShell), only when it keeps the item; with a disk that is not fixed, the Recycle Bin turned off on the disk or by policy, its configuration that could not be read or the item as large as it or larger, nothing is deleted and the folder goes straight to the agent's own folder; Linux through `gio trash`; Mac through `~/.Trash`. If it fails, the folder goes to `~/.specialist-agent/lixeira/<data>-<nome>`. That own folder only renames, never copies: with the item on another disk, it goes to `.sa-lixeira/<data>-<nome>` next to it, on the same disk (name with a dot: it stays out of the list), and the removal works at once, without using space on the system disk. If the rename fails (on Windows, a program open in the folder), the removal fails and nothing is touched. When the folder stays in the own folder or in `.sa-lixeira`, the step works and leaves in the job log a warning line (`!`) with the path where it stayed, which says to delete it from there to free the space; the remove-folder confirmation warns that this can happen and that the job says where. While the trash waits for PowerShell or `gio`, the agent keeps answering.
+R17. `toggle`, `remove` and `update` of a thing without the action's permission (`can`) return `null` and nothing goes into the queue; in an `update` with several things, those without `can.update` stay out.
+R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mcp.json`, the agent reads the file. If it cannot be read, the step fails with a line in the log that cites the path, nothing is written and the connector or the plugin stays as it was. Before rewriting the first two, it keeps the copy `<arquivo>.sa-bak` (see `files-on-disk.md`, R7 and R11). If another program writes to the file between the read and the write, the change is redone on the new file (R12 there).
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/ops.ts:56` — plano de instalar
-- `apps/gerenciador/src/agente/ops.ts:92` — passos de atualizar, ligar, desligar e remover
-- `apps/gerenciador/src/agente/claude.ts:233` — plugin; `:266` — skill; `:275` — conector; `:293-296` — `~/.claude.json` sem o `claude`
-- `apps/gerenciador/src/agente/sistema.ts:227` — lixeira; `:102` — o script da Lixeira do Windows; `:213` — pasta própria e `.sa-lixeira`
-- `apps/gerenciador/src/agente/rpc.ts:129` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
-- `apps/gerenciador/src/agente/scanner.ts:70` — permissões (`can`) de cada tipo
-- `apps/gerenciador/src/interface/src/state/derived.ts:109` — o texto da confirmação de remover, por tipo e por sistema
-- `apps/gerenciador/src/agente/jobs.ts:198` — fila: passo que falha pula o resto do item
+- `apps/gerenciador/src/agente/ops.ts:56` — install plan
+- `apps/gerenciador/src/agente/ops.ts:92` — update, enable, disable and remove steps
+- `apps/gerenciador/src/agente/claude.ts:233` — plugin; `:266` — skill; `:275` — connector; `:293-296` — `~/.claude.json` without `claude`
+- `apps/gerenciador/src/agente/sistema.ts:227` — trash; `:102` — the Windows Recycle Bin script; `:213` — own folder and `.sa-lixeira`
+- `apps/gerenciador/src/agente/rpc.ts:129` — the `plan`, `install`, `update`, `toggle`, `remove` calls
+- `apps/gerenciador/src/agente/scanner.ts:70` — permissions (`can`) of each type
+- `apps/gerenciador/src/interface/src/state/derived.ts:109` — the text of the remove confirmation, by type and by system
+- `apps/gerenciador/src/agente/jobs.ts:198` — queue: a step that fails skips the rest of the item
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/agente/core.test.ts` — desligar skill e conector e devolver igual; passo com senha vira "copie e rode"; plano em inglês; `:384` — arquivo ilegível não é regravado, cópia `.sa-bak` e `disabled/mcp.json` com modo 600 (R11, R18).
-- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — mover a pasta da skill para outro disco com cópia que falha no meio, a cópia em andamento fora da lista de pastas, e a origem que não sai depois da cópia, com a linha do log nos dois idiomas (R10).
-- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — atualizar programa com `{TORCH}` usa `cuda` num PC NVIDIA (R7); o plano leva os avisos do núcleo (R3).
-- `apps/gerenciador/tests/agente/agente.test.ts:219` — com a lixeira esperando o sistema, as outras chamadas respondem (R16).
-- `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — com a pasta em outro disco, no Linux e no Mac, ela vai para a `.sa-lixeira` ao lado, sem cópia; pasta em uso não é mexida; a Lixeira do Windows confere disco, política, configuração e tamanho antes de apagar; a lixeira devolve onde a pasta ficou, e o passo de remover põe no log, nos dois idiomas, a linha com esse caminho (R16); pasta da base fora do catálogo, até repositório com remoto, sem `can.remove` nem `can.update` (R13); programa sem npm removível, com os passos e as notas de cada sistema (R14); `update` sem `can.update` não entra na fila (R17).
-- `apps/gerenciador/tests/interface/pasta-base-e-remocao.test.ts` — a confirmação de remover programa em cada sistema e idioma (R14).
-- `apps/gerenciador/tests/interface/app.test.tsx` — instalar pelo Descobrir até a Fila; ligar e desligar com o item ocupado.
-- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — marketplace que não se atualizou para antes do `plugin update` (R4).
-- Sem teste para `toggle` e `remove` com `can` falso nem para remoção que falha antes de tirar do `registry.json`.
+- `apps/gerenciador/tests/agente/core.test.ts` — disable skill and connector and restore them the same; a step with a password becomes "copie e rode" (copy and run); plan in English; `:384` — unreadable file is not rewritten, `.sa-bak` copy and `disabled/mcp.json` with mode 600 (R11, R18).
+- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — moving the skill folder to another disk with a copy that fails midway, the copy in progress out of the folders list, and the source that is not removed after the copy, with the log line in both languages (R10).
+- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — updating an app with `{TORCH}` uses `cuda` on an NVIDIA PC (R7); the plan carries the core warnings (R3).
+- `apps/gerenciador/tests/agente/agente.test.ts:219` — with the trash waiting for the system, the other calls answer (R16).
+- `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — with the folder on another disk, on Linux and Mac, it goes to the `.sa-lixeira` next to it, without a copy; a folder in use is not touched; the Windows Recycle Bin checks disk, policy, configuration and size before deleting; the trash returns where the folder stayed, and the remove step puts in the log, in both languages, the line with that path (R16); base folder entry outside the catalog, even a repository with a remote, without `can.remove` or `can.update` (R13); app without npm removable, with the steps and notes of each system (R14); `update` without `can.update` does not go into the queue (R17).
+- `apps/gerenciador/tests/interface/pasta-base-e-remocao.test.ts` — the remove-app confirmation on each system and language (R14).
+- `apps/gerenciador/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen; enable and disable with the item busy.
+- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — a marketplace that did not update stops before `plugin update` (R4).
+- No test for `toggle` and `remove` with a false `can` nor for a removal that fails before leaving `registry.json`.
 
-## Falhas conhecidas
+## Known failures
 
-- Nada é fixado por commit ou hash: instalar e atualizar pegam o HEAD do repositório de terceiros. O selo de segurança não bloqueia nada aqui.
-- O `pip` de atualizar pasta monta o comando em shell com `pkgs` sem aspas. `apps/gerenciador/src/agente/ops.ts:109`
-- Fora da tarefa, nada mostra a pasta própria nem as `.sa-lixeira`: depois que o log da tarefa sai da Fila, a pessoa não tem onde ver o que ficou guardado ali, e nada limpa essas pastas (veja `files-on-disk.md`). A confirmação de remover skill não avisa que a pasta pode ir para lá. `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/rpc.ts:98`
-- `removeMcp` apaga a cópia guardada antes do `mcp remove`. Se o comando falha, a cópia já se perdeu. `apps/gerenciador/src/agente/claude.ts:307`
-- O agente não confere se o valor do aceite é o sha256 mostrado; confia na janela. `apps/gerenciador/src/agente/rpc.ts:202`, `apps/gerenciador/src/agente/jobs.ts:173`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`
+- Nothing is pinned by commit or hash: install and update take the HEAD of the third-party repository. The security seal blocks nothing here.
+- The folder update `pip` builds the shell command with `pkgs` unquoted. `apps/gerenciador/src/agente/ops.ts:109`
+- Outside the job, nothing shows the own folder nor the `.sa-lixeira` folders: after the job log leaves the Fila (Activity) screen, the user has nowhere to see what was kept there, and nothing cleans those folders (see `files-on-disk.md`). The remove-skill confirmation does not warn that the folder may go there. `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/rpc.ts:98`
+- `removeMcp` deletes the saved copy before `mcp remove`. If the command fails, the copy is already lost. `apps/gerenciador/src/agente/claude.ts:307`
+- The agent does not check whether the acceptance value is the sha256 shown; it trusts the window. `apps/gerenciador/src/agente/rpc.ts:202`, `apps/gerenciador/src/agente/jobs.ts:173`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`

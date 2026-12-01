@@ -1,54 +1,54 @@
-# Confirmação na janela
+# Confirmation in the window
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-Instalar, atualizar, ligar, desligar, remover, voltar versão, aceitar comando e reiniciar na versão nova só rodam com a chave de uma janela aberta pelo atalho ou pelo terminal. Uma chamada sem a chave não roda: vira um pedido pendente, que a janela de verdade mostra para a pessoa confirmar. Toda chamada que muda algo, até metadado e lista, também pede a chave. Só as de leitura não pedem.
+Install, update, enable, disable, remove, roll back, accept a command and restart on the new version only run with the key of a window opened from the shortcut or from the terminal. A call without the key does not run: it becomes a pending request, which the real window shows for the user to confirm. Every call that changes something, even metadata and lists, also asks for the key. Only read calls do not.
 
-## Regras
+## Rules
 
-R1. Pedem a chave (`X-SA-Janela`): `install`, `update`, `toggle`, `remove`, `rollback`, `answer` (aceitar ou recusar o comando de um marketplace, inclusive com valor `null`), `updateInstall` (reiniciar na versão nova), `settings` (todo ajuste, com ou sem `base`), `mark`, `ignoreVersion`, `cancel`, `clearJobs`, `pickFolder`, `open`, `webExport`, `webForget`, `accountLogin`, `accountLogout`, `accountDismiss` e `accountErase`.
-R2. Sem a chave, a chamada responde 403 `confirmar` e não entra na fila.
-R3. Sem a chave, `install`, `update`, `toggle`, `remove` e `rollback` guardam um pedido pendente (origem `link`) e mandam o evento `request`. As demais chamadas que pedem a chave só recusam (o 403 leva `guardado: false`). Ids fora do catálogo são descartados; sem nenhum id conhecido, não há pedido nem evento.
-R4. O pedido pendente de `update`, `toggle` e `remove` é por item do catálogo. O de `rollback` é pela chave da coisa instalada.
-R5. Com nenhuma janela conectada, o agente abre uma janela nova no pedido pendente.
-R6. Com a chave, a chamada põe a tarefa na fila e tira do pedido pendente os itens que ela atende; sem item sobrando, o pedido sai, com o evento `request` `null` para as janelas (veja `external-requests.md`, R16 e R19).
-R7. Não pedem a chave: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (devolve `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync` e `accountFocus`. `dismissRequest`, `updateDownload`, `accountSync` e `accountFocus` gravam algo (o pedido pendente, um arquivo baixado, o Drive) e seguem sem chave: ver as falhas conhecidas.
-R8. Argumentos conferidos antes do uso: texto de até 500 caracteres, lista de até 200 textos de até 200, ajustes por lista permitida, alvo de `open` com um campo só (`url`, `path` ou `reveal`, até 2000). Argumento inválido responde 400 `argumento`; o nome da conferência (`texto`, `lista`, `alvo`) vai só para o log, como aviso.
-R9. `toggle` e `remove` com chave que não existe ou sem a permissão (`can.toggle`, `can.remove`), e `rollback` sem versão guardada, respondem 200 `null` antes de conferir a chave da janela: sem 403 e sem pedido.
-R10. Na janela, o 403 `confirmar` fecha o modal aberto e mostra a faixa "Esta janela não foi aberta pelo atalho", com o botão "Abrir o gerenciador" (`POST /api/nova-janela`).
-R11. Uma janela marcada como sem chave deixa de abrir pedidos pendentes: quem confirma é a janela nova.
-R12. Modais de confirmação na janela: plano de instalar, remover, voltar versão, ação em lote (remover, desligar, ligar, atualizar) e apagar do Drive. O modal não dispensa a chave: `accountErase` também a pede (R1).
-R13. Sem modal, direto para a fila: ligar e desligar, atualizar um item, "Atualizar tudo", "Desativar todos" os ociosos, aceitar comando e "Reiniciar e atualizar".
-R14. A janela troca o código de uso único do `#` da URL (vale 2 minutos) pela chave em `POST /api/janela`. Código inválido ou vencido responde 403 `janela`.
-R15. A janela guarda a chave na memória e no `localStorage` do endereço. O agente guarda o resumo das 20 chaves mais novas no arquivo do usuário (permissão 600), e elas valem depois de reiniciar.
-R16. `POST /api/pedido`, com o cookie ou com o código secreto (`Bearer`), cria um pedido pendente de instalar com origem `app`. Pede de 1 a 200 ids de menos de 120 caracteres; fora disso, 400 `ids`. O terminal e o conector MCP usam esse caminho e nunca rodam nada.
-R17. Quando a chamada volta vazia pelo 403 `confirmar`, a janela não mostra "Na fila" nem "Desativando", não vai para a Fila e tira o item de `pending`, para ele não ficar ocupado. Vale para `update`, `updateAll`, `toggle`, `disableIdle`, `remove` e `confirmPlan`.
+R1. These ask for the key (`X-SA-Janela`): `install`, `update`, `toggle`, `remove`, `rollback`, `answer` (accept or refuse a marketplace's command, including with value `null`), `updateInstall` (restart on the new version), `settings` (every setting, with or without `base`), `mark`, `ignoreVersion`, `cancel`, `clearJobs`, `pickFolder`, `open`, `webExport`, `webForget`, `accountLogin`, `accountLogout`, `accountDismiss` and `accountErase`.
+R2. Without the key, the call answers 403 `confirmar` and does not go into the queue.
+R3. Without the key, `install`, `update`, `toggle`, `remove` and `rollback` store a pending request (source `link`) and send the `request` event. The other calls that ask for the key only refuse (the 403 carries `guardado: false`). Ids outside the catalog are dropped; with no known id, there is no request and no event.
+R4. The pending request of `update`, `toggle` and `remove` is by catalog item. The `rollback` one is by the key of the installed thing.
+R5. With no window connected, the agent opens a new window on the pending request.
+R6. With the key, the call puts the job in the queue and removes from the pending request the items it serves; with no item left, the request leaves, with the `request` `null` event to the windows (see `external-requests.md`, R16 and R19).
+R7. These do not ask for the key: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (returns `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync` and `accountFocus`. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` write something (the pending request, a downloaded file, Drive) and go on without a key: see the known failures.
+R8. Arguments checked before use: text of up to 500 characters, list of up to 200 texts of up to 200, settings by allowlist, `open` target with a single field (`url`, `path` or `reveal`, up to 2000). An invalid argument answers 400 `argumento`; the name of the check (`texto`, `lista`, `alvo`) only goes to the log, as a warning.
+R9. `toggle` and `remove` with a key that does not exist or without the permission (`can.toggle`, `can.remove`), and `rollback` without a saved version, answer 200 `null` before checking the window key: no 403 and no request.
+R10. In the window, the 403 `confirmar` closes the open modal and shows the banner "Esta janela não foi aberta pelo atalho" (This window wasn't opened from the Specialist Agent shortcut), with the "Abrir o gerenciador" (Open the manager) button (`POST /api/nova-janela`).
+R11. A window marked as having no key stops opening pending requests: the new window is the one that confirms.
+R12. Confirmation modals in the window: install plan, remove, roll back, bulk action (remove, disable, enable, update) and delete from Drive. The modal does not replace the key: `accountErase` also asks for it (R1).
+R13. Without a modal, straight to the queue: enable and disable, update one item, "Atualizar tudo" (Update all), "Desativar todos" (disable all) the idle ones, accept a command and "Reiniciar e atualizar" (Restart and update).
+R14. The window exchanges the single-use code from the URL's `#` (valid for 2 minutes) for the key on `POST /api/janela`. An invalid or expired code answers 403 `janela`.
+R15. The window keeps the key in memory and in the address's `localStorage`. The agent keeps the digest of the 20 newest keys in the user's file (permission 600), and they stay valid after a restart.
+R16. `POST /api/pedido`, with the cookie or with the secret code (`Bearer`), creates a pending install request with source `app`. It asks for 1 to 200 ids of fewer than 120 characters; outside that, 400 `ids`. The terminal and the MCP connector use this path and never run anything.
+R17. When the call comes back empty because of the 403 `confirmar`, the window does not show "Na fila" (Queued) nor "Desativando" (Disabling), does not go to the Fila (Activity) screen and removes the item from `pending`, so it does not stay busy. Applies to `update`, `updateAll`, `toggle`, `disableIdle`, `remove` and `confirmPlan`.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`: confere a chave ou guarda o pedido
-- `apps/gerenciador/src/agente/rpc.ts:133` — chamadas que mudam o computador
-- `apps/gerenciador/src/agente/rpc.ts:58` — conferência de argumentos; `:86` — o contexto de cada chamada
-- `apps/gerenciador/src/agente/servidor.ts:134` — chaves de janela guardadas; `:322` a chave vira `confirmado`; `:327` o 403 `confirmar`; `:331` o 400 `argumento`; `:358` `/api/pedido`
-- `apps/gerenciador/src/agente/controller.ts:226` — pedido pendente
-- `apps/gerenciador/src/agente/inicio.ts:108` — abre janela quando não há nenhuma
-- `apps/gerenciador/src/interface/src/api/http.ts:26` — troca do código pela chave; `:103` o 403 vira o evento `sa:sem-chave`
-- `apps/gerenciador/src/interface/src/state/actions.ts:164` — o que a janela faz quando a chamada volta vazia
-- `apps/gerenciador/src/interface/src/App.tsx:77` — faixa de janela sem chave
-- `apps/gerenciador/src/interface/src/features/shell/SemChave.tsx:6` — a faixa
-- `packages/cli/src/agente/abrir.ts:73` — pedido do terminal e do conector MCP
+- `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`: checks the key or stores the request
+- `apps/gerenciador/src/agente/rpc.ts:133` — calls that change the computer
+- `apps/gerenciador/src/agente/rpc.ts:58` — argument check; `:86` — the context of each call
+- `apps/gerenciador/src/agente/servidor.ts:134` — stored window keys; `:322` the key becomes `confirmado`; `:327` the 403 `confirmar`; `:331` the 400 `argumento`; `:358` `/api/pedido`
+- `apps/gerenciador/src/agente/controller.ts:226` — pending request
+- `apps/gerenciador/src/agente/inicio.ts:108` — opens a window when there is none
+- `apps/gerenciador/src/interface/src/api/http.ts:26` — exchange of the code for the key; `:103` the 403 becomes the `sa:sem-chave` event
+- `apps/gerenciador/src/interface/src/state/actions.ts:164` — what the window does when the call comes back empty
+- `apps/gerenciador/src/interface/src/App.tsx:77` — banner for a window without a key
+- `apps/gerenciador/src/interface/src/features/shell/SemChave.tsx:6` — the banner
+- `packages/cli/src/agente/abrir.ts:73` — request from the terminal and the MCP connector
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/agente/confirmacao.test.ts` — só com cookie nada roda; com a chave a mesma chamada roda; a chave vale depois de reiniciar; `:184` e `:206` — ajustes, abrir, `.zip`, dados do Drive, metadado e lista pedem a chave (R1); `:246` — cada chamada segue com o idioma e a chave dela.
-- `apps/gerenciador/tests/interface/janela.test.tsx` — chamada volta vazia, a faixa aparece e o botão pede outra janela; `:62` — depois do 403, nada de "Na fila", a tela fica e o item não fica ocupado (R17).
-- `apps/gerenciador/tests/agente/agente.test.ts:719` — argumento inválido responde 400 `argumento` e vira aviso no log (R8).
+- `apps/gerenciador/tests/agente/confirmacao.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:184` and `:206` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:246` — each call keeps its own language and key.
+- `apps/gerenciador/tests/interface/janela.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:62` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17).
+- `apps/gerenciador/tests/agente/agente.test.ts:719` — an invalid argument answers 400 `argumento` and becomes a warning in the log (R8).
 
-## Falhas conhecidas
+## Known failures
 
-- Sem id do catálogo (coisa instalada fora dele em `update`, `toggle` e `remove`, ou ids desconhecidos em `install`), não há pedido pendente: só vem o 403. `apps/gerenciador/src/agente/rpc.ts:103`, `apps/gerenciador/src/agente/controller.ts:228`
-- Sem a chave, `dismissRequest` zera o pedido pendente, `updateDownload` grava o arquivo da versão nova e `accountSync` e `accountFocus` gravam no Drive. Mudam pouco ou só o que o agente já faria sozinho, mas a frase "mudança pede a chave" não vale para elas. `apps/gerenciador/src/agente/rpc.ts`
-- `confirmRollback` com a chave e retorno vazio (sem passos ou sem versão anterior) mostra só o aviso de erro genérico. `apps/gerenciador/src/interface/src/state/request-actions.ts`
-- A chave fica no `localStorage` do endereço: uma aba aberta depois no mesmo endereço, sem o atalho, herda a chave e confirma. `apps/gerenciador/src/interface/src/api/http.ts:18`, `apps/gerenciador/src/interface/src/api/http.ts:36`
+- With no catalog id (a thing installed outside it in `update`, `toggle` and `remove`, or unknown ids in `install`), there is no pending request: only the 403 comes. `apps/gerenciador/src/agente/rpc.ts:103`, `apps/gerenciador/src/agente/controller.ts:228`
+- Without the key, `dismissRequest` clears the pending request, `updateDownload` writes the new version's file and `accountSync` and `accountFocus` write to Drive. They change little or only what the agent would do on its own, but the sentence "mudança pede a chave" (a change asks for the key) does not hold for them. `apps/gerenciador/src/agente/rpc.ts`
+- `confirmRollback` with the key and an empty return (no steps or no previous version) shows only the generic error warning. `apps/gerenciador/src/interface/src/state/request-actions.ts`
+- The key stays in the address's `localStorage`: a tab opened later on the same address, without the shortcut, inherits the key and confirms. `apps/gerenciador/src/interface/src/api/http.ts:18`, `apps/gerenciador/src/interface/src/api/http.ts:36`

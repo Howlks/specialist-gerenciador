@@ -1,48 +1,48 @@
-# Demonstração e prévia da janela
+# Window demo and preview
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-A mesma janela roda sem agente, com dados de exemplo. Serve para desenvolver as telas, tirar capturas e rodar os testes de interface. Não entra no pacote publicado.
+The same window runs without the agent, with sample data. It is used to develop the screens, take screenshots and run the interface tests. It does not go into the published package.
 
-## Regras
+## Rules
 
-R1. A flag de build `__SA_DEMO__` troca a API real pela de demonstração. No app de verdade (`vite.config.ts`, flag `'false'`) a demonstração nem entra no build.
-R2. A demonstração usa o catálogo real (`catalog/catalog.json`) e dados falsos de instalados, situação, uso, PC, fila, versões, novidades e conta. "Na web" guarda tudo só na memória.
-R3. Na demonstração não há chave da janela, nem service worker.
-R4. Cenários pela URL: `?cenario=conta` (conta ligada), `?cenario=atualizacao` (versão nova pronta: o próximo minor da versão do app, sempre maior que ela), `?cenario=limpo` (sem afiliado). Aceita vários, separados só por vírgula: espaço depois da vírgula não é tirado e o nome não casa.
-R5. `npm run demo` (em `apps/gerenciador`) serve a demonstração em `http://localhost:5199`, porta fixa. `npm run demo:build` gera a demonstração em `apps/gerenciador/dist-demo/`.
-R6. `npm run previa` gera `apps/gerenciador/dist-previa/app-previa.html`: um HTML só, com o código, os estilos e as fontes dentro, e título `Specialist Agent App`. Na raiz, `npm run app:previa` gera os dados antes.
-R7. Na demonstração, `boot` devolve `demo: true`, e links para fora abrem em aba nova pelo próprio navegador, sem passar pelo `open` da API.
-R8. Os testes de interface montam a janela sobre a API de demonstração (`createDemoApi`). `vitest.config.ts` liga `__SA_DEMO__` em todos os testes do gerenciador. A exceção é `janela.test.tsx`, que também testa a API real (`criarApiHttp`, `reivindicarJanela`) com `fetch` falso.
-R9. Rodar o gerenciador de verdade a partir do código: `npm run app` (raiz) gera os dados (`scripts/dados.mjs`), empacota a CLI e abre o gerenciador sem instalar; `npm run app -- --instalar` instala como o `npx`.
-R10. Sem `--instalar`, se um agente instalado já estiver no ar, é ele que atende: pare antes com `specialist-agent agente parar`. Com `--instalar`, um agente no ar com versão menor que a do código é desligado e religado.
-R11. Na demonstração, os pedidos pela URL (`?instalar`, `?codigo`, `?remover`, `?desligar`, `?voltar`) valem como no app.
-R12. Na demonstração, a versão mostrada é a de `apps/gerenciador/package.json`.
-R13. Instalados de exemplo que apontam para um item fora do catálogo real são descartados; os sem item de catálogo ficam.
+R1. The build flag `__SA_DEMO__` swaps the real API for the demo one. In the real app (`vite.config.ts`, flag `'false'`) the demo does not even go into the build.
+R2. The demo uses the real catalog (`catalog/catalog.json`) and fake data for installed items, status, usage, PC, queue, versions, what's new and account. "Na web" (On the web) keeps everything in memory only.
+R3. In the demo there is no window key and no service worker.
+R4. Scenarios through the URL: `?cenario=conta` (account signed in), `?cenario=atualizacao` (new version ready: the next minor of the app version, always greater than it), `?cenario=limpo` (no affiliate). It accepts several, separated only by a comma: a space after the comma is not trimmed and the name does not match.
+R5. `npm run demo` (in `apps/gerenciador`) serves the demo at `http://localhost:5199`, fixed port. `npm run demo:build` builds the demo in `apps/gerenciador/dist-demo/`.
+R6. `npm run previa` builds `apps/gerenciador/dist-previa/app-previa.html`: a single HTML file, with the code, styles and fonts inside, and title `Specialist Agent App`. At the root, `npm run app:previa` builds the data first.
+R7. In the demo, `boot` returns `demo: true`, and external links open in a new tab through the browser itself, without going through the API `open`.
+R8. The interface tests mount the window on the demo API (`createDemoApi`). `vitest.config.ts` turns on `__SA_DEMO__` in every manager test. The exception is `janela.test.tsx`, which also tests the real API (`criarApiHttp`, `reivindicarJanela`) with a fake `fetch`.
+R9. Running the real manager from the source code: `npm run app` (root) builds the data (`scripts/dados.mjs`), packs the CLI and opens the manager without installing; `npm run app -- --instalar` installs like `npx`.
+R10. Without `--instalar`, if an installed agent is already up, that one answers: stop it first with `specialist-agent agente parar`. With `--instalar`, an agent that is up with a version lower than the source code's is stopped and started again.
+R11. In the demo, URL requests (`?instalar`, `?codigo`, `?remover`, `?desligar`, `?voltar`) work as in the app.
+R12. In the demo, the version shown is the one in `apps/gerenciador/package.json`.
+R13. Sample installed items that point to an item outside the real catalog are dropped; those without a catalog item stay.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/interface/src/api/client.ts:5` — escolha entre API real e demonstração
-- `apps/gerenciador/src/interface/src/api/demo/index.ts:19` — cenários, versão e API falsa
-- `apps/gerenciador/src/interface/src/api/demo/data.ts:60` — dados de exemplo; filtro pelo catálogo
-- `apps/gerenciador/src/interface/src/api/demo/jobs.ts`, `apps/gerenciador/src/interface/src/api/demo/account.ts`, `apps/gerenciador/src/interface/src/api/demo/versoes.ts` — fila, conta e versões falsas
-- `apps/gerenciador/src/interface/src/main.tsx:20` — sem service worker nem chave na demonstração; pedidos pela URL
-- `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:24` — link para fora na demonstração
-- `apps/gerenciador/vite.demo.config.ts:12` — flag, porta, saídas e fontes embutidas
-- `apps/gerenciador/scripts/previa.mjs:13` — HTML único
-- `scripts/app.mjs:15` — rodar o gerenciador do código
-- `packages/cli/src/agente/abrir.ts:49` — religar agente mais velho que está no ar
+- `apps/gerenciador/src/interface/src/api/client.ts:5` — choice between real API and demo
+- `apps/gerenciador/src/interface/src/api/demo/index.ts:19` — scenarios, version and fake API
+- `apps/gerenciador/src/interface/src/api/demo/data.ts:60` — sample data; filter by the catalog
+- `apps/gerenciador/src/interface/src/api/demo/jobs.ts`, `apps/gerenciador/src/interface/src/api/demo/account.ts`, `apps/gerenciador/src/interface/src/api/demo/versoes.ts` — fake queue, account and versions
+- `apps/gerenciador/src/interface/src/main.tsx:20` — no service worker and no key in the demo; URL requests
+- `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:24` — external link in the demo
+- `apps/gerenciador/vite.demo.config.ts:12` — flag, port, outputs and embedded fonts
+- `apps/gerenciador/scripts/previa.mjs:13` — single HTML
+- `scripts/app.mjs:15` — running the manager from the source code
+- `packages/cli/src/agente/abrir.ts:49` — restart an older agent that is up
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/interface/*.test.tsx` — a janela sobre a demonstração.
-- `apps/gerenciador/tests/interface/janela.test.tsx:19` — API real com `fetch` falso, inclusive o 403 `confirmar`.
-- `apps/gerenciador/tests/interface/textos-e-ci.test.ts` — o cenário `atualizacao` oferece versão maior que a do app (R4, R12).
-- Sem teste para os outros cenários (R4), a prévia (R6) e `npm run app` (R9, R10).
+- `apps/gerenciador/tests/interface/*.test.tsx` — the window on the demo.
+- `apps/gerenciador/tests/interface/janela.test.tsx:19` — real API with a fake `fetch`, including the 403 `confirmar`.
+- `apps/gerenciador/tests/interface/textos-e-ci.test.ts` — the `atualizacao` scenario offers a version greater than the app's (R4, R12).
+- No test for the other scenarios (R4), the preview (R6) and `npm run app` (R9, R10).
 
-## Falhas conhecidas
+## Known failures
 
-- Nenhum teste de interface roda contra o agente de verdade: a API real só é provada com `fetch` falso (`apps/gerenciador/tests/interface/janela.test.tsx:35`). Um desvio entre agente e janela só aparece nos testes do agente.
-- O comentário diz que `limpo` tira patrocínio, afiliado e Pro, mas o código só esvazia `afiliados` (`apps/gerenciador/src/interface/src/api/demo/index.ts:18`, `:59`).
+- No interface test runs against the real agent: the real API is only proven with a fake `fetch` (`apps/gerenciador/tests/interface/janela.test.tsx:35`). A drift between agent and window only shows in the agent tests.
+- The comment says `limpo` removes sponsorship, affiliate and Pro, but the code only empties `afiliados` (`apps/gerenciador/src/interface/src/api/demo/index.ts:18`, `:59`).

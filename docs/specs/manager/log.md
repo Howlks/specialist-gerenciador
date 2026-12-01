@@ -1,45 +1,45 @@
-# Registro (log)
+# Log
 
-> Estado: parcial · Área: gerenciador
+> Status: partial · Area: manager
 
-## O que faz
+## What it does
 
-O agente escreve um registro em disco para diagnosticar problemas. Cada acontecimento é uma linha JSON. Nenhuma chamada de registro passa o código secreto ou tokens da conta; a promessa de nunca levar conteúdo de arquivos do usuário ainda não vale (veja "Falhas conhecidas").
+The agent writes a log to disk to diagnose problems. Each event is a JSON line. No log call passes the secret code or account tokens; the promise of never carrying content from the user's files does not hold yet (see "Known failures").
 
-## Regras
+## Rules
 
-R1. Arquivo: `<home>/.specialist-agent/logs/agente.log`. `<home>` é a variável `SA_HOME` quando definida; sem ela, a pasta do usuário. O arquivo é criado com modo 600; a pasta `logs` é criada sem modo próprio.
-R2. Formato da linha: `{ts, nivel, servico: "specialist-agent", pid, mensagem, …extra}`. Os campos de `extra` vêm depois e sobrescrevem um campo fixo de mesmo nome.
-R3. Níveis: `info`, `aviso`, `erro`.
-R4. Antes de cada linha, o agente lê o tamanho do arquivo. Passando de 1 MB, o arquivo vira `agente.log.1` (um só, o anterior é sobrescrito) e começa outro.
-R5. Sem disco ou sem permissão, o agente segue funcionando sem registrar.
-R6. Com `console` ligado (`agente iniciar` no terminal), cada linha também sai no stderr. Ela sai antes da tentativa de gravar, mesmo quando o arquivo não pode ser gravado.
-R7. Mensagens de erro são cortadas em 300 caracteres e vão sem pilha.
-R8. O que é registrado hoje: agente no ar (porta, versão, se é instalação), desligando, entrada recusada, chamada que falhou (método e erro), pedido que falhou, versão nova pronta, falha de atualização, reinício na versão nova, falha ao procurar versão, falha ao limpar versões antigas e falha ao carregar.
-R9. Nenhuma linha leva o código secreto, tokens da conta nem conteúdo de arquivos do usuário.
-R10. Chamada que falhou volta ao cliente HTTP com 500 e `{ok: false, erro}`, com o mesmo texto curto do registro. O erro `confirmar` vira 403 e não é registrado. Pedido que falhou volta com 500 e `{erro: "interno"}`.
+R1. File: `<home>/.specialist-agent/logs/agente.log`. `<home>` is the `SA_HOME` variable when set; without it, the home folder. The file is created with mode 600; the `logs` folder is created without a mode of its own.
+R2. Line format: `{ts, nivel, servico: "specialist-agent", pid, mensagem, …extra}`. The `extra` fields come after and overwrite a fixed field with the same name.
+R3. Levels: `info`, `aviso`, `erro`.
+R4. Before each line, the agent reads the file size. Over 1 MB, the file becomes `agente.log.1` (only one, the previous one is overwritten) and another one starts.
+R5. With no disk or no permission, the agent keeps working without logging.
+R6. With `console` on (`agente iniciar` in the terminal), each line also goes to stderr. It goes out before the write attempt, even when the file cannot be written.
+R7. Error messages are cut at 300 characters and go without a stack.
+R8. What is logged today: agent up (port, version, whether it is an install), stopping, refused entry, failed call (method and error), failed request, new version ready, update failure, restart on the new version, failure to check for a version, failure to clean old versions and failure to load.
+R9. No line carries the secret code, account tokens or content from the user's files.
+R10. A failed call goes back to the HTTP client with 500 and `{ok: false, erro}`, with the same short text as the log. The `confirmar` error becomes 403 and is not logged. A failed request goes back with 500 and `{erro: "interno"}`.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/log.ts:11` — gravação e giro do arquivo
-- `apps/gerenciador/src/agente/log.ts:39` — texto curto do erro
-- `apps/gerenciador/src/agente/inicio.ts:45` — raiz por `SA_HOME` e criação do registro
-- `apps/gerenciador/src/agente/env.ts:66` — pasta `logs`
-- `apps/gerenciador/src/agente/servidor.ts:298` — registro e resposta de chamada que falhou
-- `apps/gerenciador/src/agente/servidor.ts:365` — registro e resposta de pedido que falhou
+- `apps/gerenciador/src/agente/log.ts:11` — writing and rotating the file
+- `apps/gerenciador/src/agente/log.ts:39` — short error text
+- `apps/gerenciador/src/agente/inicio.ts:45` — root from `SA_HOME` and creation of the log
+- `apps/gerenciador/src/agente/env.ts:66` — `logs` folder
+- `apps/gerenciador/src/agente/servidor.ts:298` — log and response of a failed call
+- `apps/gerenciador/src/agente/servidor.ts:365` — log and response of a failed request
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/agente/agente.test.ts:622` — uma linha JSON com `ts`, `nivel`, `servico`, `mensagem` e o campo extra. Apesar do nome ("sem o código"), não confere a ausência do código secreto nem de token.
-- Giro, falta de disco, console, corte em 300 caracteres e R9 e R10: sem teste.
+- `apps/gerenciador/tests/agente/agente.test.ts:622` — one JSON line with `ts`, `nivel`, `servico`, `mensagem` and the extra field. Despite its name ("sem o código", without the code), it does not check the absence of the secret code or of a token.
+- Rotation, no disk, console, cut at 300 characters and R9 and R10: no test.
 
-## Falhas conhecidas
+## Known failures
 
-- R9 não vale para erros: `apps/gerenciador/src/agente/servidor.ts:298` grava a mensagem de qualquer erro lançado por um método. No Node 22, o erro do `JSON.parse` traz um trecho do texto lido, e os erros de `fs` trazem o caminho completo. Nada filtra isso. O mesmo texto volta ao cliente em `servidor.ts:299`.
-- O modo 600 de `apps/gerenciador/src/agente/log.ts:29` não restringe nada no Windows, e a pasta de `log.ts:21` é criada sem modo restrito.
-- Se o `renameSync` do giro falha, o erro é engolido como "primeiro registro" (`apps/gerenciador/src/agente/log.ts:26`) e o arquivo cresce sem limite.
-- Um `extra` com `ts`, `nivel`, `servico`, `pid` ou `mensagem` sobrescreve o campo fixo (`apps/gerenciador/src/agente/log.ts:16`). Hoje nenhuma chamada faz isso.
-- `statSync` a cada linha gravada (`apps/gerenciador/src/agente/log.ts:25`).
-- As tarefas da fila não vão para o registro: instalar, atualizar, remover e seus comandos só existem no log da tarefa, na memória. Depois de reiniciar, não há histórico do que foi instalado ou removido.
-- Não há registro de auditoria de quem pediu cada mudança (janela, link, terminal ou conector MCP).
-- A janela não mostra o registro; só o botão que abre a pasta de dados.
+- R9 does not hold for errors: `apps/gerenciador/src/agente/servidor.ts:298` writes the message of any error thrown by a method. On Node 22, the `JSON.parse` error carries a piece of the text read, and `fs` errors carry the full path. Nothing filters this. The same text goes back to the client in `servidor.ts:299`.
+- The mode 600 in `apps/gerenciador/src/agente/log.ts:29` restricts nothing on Windows, and the folder in `log.ts:21` is created without a restricted mode.
+- If the rotation's `renameSync` fails, the error is swallowed as "primeiro registro" (first entry) (`apps/gerenciador/src/agente/log.ts:26`) and the file grows without limit.
+- An `extra` with `ts`, `nivel`, `servico`, `pid` or `mensagem` overwrites the fixed field (`apps/gerenciador/src/agente/log.ts:16`). Today no call does this.
+- `statSync` on every line written (`apps/gerenciador/src/agente/log.ts:25`).
+- Queue jobs do not go to the log: install, update, remove and their commands only exist in the job log, in memory. After a restart, there is no history of what was installed or removed.
+- There is no audit log of who asked for each change (window, link, terminal or MCP connector).
+- The window does not show the log; only the button that opens the data folder.

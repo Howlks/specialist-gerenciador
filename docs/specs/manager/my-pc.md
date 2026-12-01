@@ -1,58 +1,58 @@
-# Meu PC
+# My PC
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-Detecta a placa de vídeo, a memória, o disco livre e as ferramentas instaladas. Com isso, a janela diz o que roda bem neste computador e avisa antes de instalar algo que não roda. A detecção vem do núcleo (`packages/core/src/node/hardware.ts`); o veredito na janela é uma cópia própria, em `apps/gerenciador/src/interface/src/lib/verdict.ts`.
+Detects the GPU, the memory, the free disk and the installed tools. With that, the window says what runs well on this computer and warns before installing something that does not run. Detection comes from the core (`packages/core/src/node/hardware.ts`); the verdict in the window is its own copy, in `apps/gerenciador/src/interface/src/lib/verdict.ts`.
 
-## Regras
+## Rules
 
-R1. A detecção roda numa thread separada (`hw-worker`), com o PATH completo do agente.
-R2. Resultado: `pc` (sistema, marca, nome, VRAM, RAM, fonte, se é aproximado), `prereqs` (cada ferramenta: `true`, `false` ou `null`) e `discoLivre` em GB.
-R3. O disco livre é o da pasta base, onde as instalações vão; pasta base que ainda não existe mede a primeira pasta acima dela que existe. Trocar a pasta base nos Ajustes detecta de novo.
-R4. Erro na detecção devolve um `pc` com a fonte `erro` e a mensagem em `note`.
-R5. Detecta ao ligar o agente e manda o resultado à janela no evento `hw`. A janela pede de novo ao abrir a tela sem dado e no botão "Detectar de novo", que mostra "Detectando o seu computador" até a resposta. Pedido no meio de uma detecção espera a mesma, sem outra thread; com a pasta base ou o PATH trocados no meio, detecta de novo quando a que está rodando acabar. O PATH do shell de login chega depois que a janela já pode abrir: leitura feita com outra pasta base ou outro PATH não serve nem para o pedido sem "Detectar de novo", que detecta de novo.
-R6. A tela mostra: sistema e versão do agente, RAM, placa ("lido por" e a fonte), VRAM ("valor aproximado" quando for) e "Livre no disco". Com a fonte `erro`, mostra "Não deu para ler a placa de vídeo" seguido da mensagem de `note`. Sem erro e sem placa informada (R15), VRAM aproximada ou `note` preenchido mostram "Confira a placa e a memória dela" no lugar do texto do núcleo, que fala das opções do terminal.
-R7. Em Apple, a VRAM aparece como compartilhada: 65% da RAM, arredondado para baixo, mesmo com `vram` nulo na detecção. Mac arm64 sem resposta do `system_profiler` vira Apple com a fonte `processador`.
-R8. "O que roda no seu PC" conta os itens do catálogo com ambiente `app` e `req.v` ou `req.r` (VRAM mínima ou recomendada), pelo veredito da janela: `ok` (Roda bem), `slow` (No limite), `no` (Não roda) e `none` (Sem dados). Item só com `req.ram` fica fora da conta.
-R9. "Ver o que roda bem" abre o Descobrir com o filtro "Roda no meu PC" (`cabe`) ligado.
-R10. As ferramentas aparecem na ordem do núcleo: git, uv, node, ffmpeg, espeak, docker, claude. Cada uma mostra "Instalado", "Não encontrado" ou "Não verificado" (ícone `check`, `x` ou `info`). O "?" abre a explicação e quantos itens do catálogo a usam.
-R11. A oferta de placa na nuvem aparece só se o feed traz `afiliados.nuvem.url`, sempre com o aviso de link de afiliado. No Meu PC, quando a conta de `no` passa de zero, com o subtítulo. No detalhe de um item com veredito `no`, sem o subtítulo.
-R12. A tela mostra a pasta base e o botão para abri-la. Se ela ainda não existe (antes da primeira instalação), o botão mostra o aviso "não achei para abrir", que diz que a pasta é criada na primeira instalação. Se a chamada falha (agente fora ou com erro), o aviso é o genérico "não consegui fazer isso agora", sem dizer que a pasta sumiu.
-R13. No Descobrir, "não cabe" também considera o disco: item que precisa de mais espaço que o livre não cabe.
-R14. Item com `req.from` recebe o veredito do item base, na janela e no núcleo.
-R15. "Corrigir a placa de vídeo": a pessoa escolhe a marca (ou "A detectada") e a memória em GB e salva no ajuste `placa`; "Usar a detectada" apaga o ajuste. O agente põe a placa informada por cima da detectada com `applyOverrides` do núcleo, a regra do `--gpu` e do `--vram` do terminal, e o resultado vale no evento `hw`, no veredito da janela e nos planos. Valor que o terminal recusa não é gravado. A placa e a VRAM informadas aparecem como "informado por você". Sem `pc` lido (R16), a placa informada não tem onde entrar e a tela não mostra "informado por você".
-R16. Thread que lança ou termina sem resposta não deixa o PC nulo: o agente guarda e manda o motivo em `erro` (`motivo`, a mensagem do que a thread lançou, ou `codigo`, o código com que ela saiu calada), com a última leitura que deu certo (ou `pc` nulo, sem ferramentas e sem disco). Chamada que falha ou volta vazia na janela faz o mesmo. A tela mostra "A detecção não respondeu" com o motivo e, havendo `pc`, "Os dados abaixo são da última leitura que deu certo". O texto do motivo é montado na janela, no idioma dela: "a thread terminou sem resposta" com o código, ou "o agente não mandou o resultado" sem motivo nem código. Chamada da janela que falha guarda só o código dela em `chamada`, nunca a mensagem do cliente, que é um código cru (`sem-agente`, `interno`): "o agente não respondeu" (`sem-agente`), "abra a janela pelo atalho do Specialist Agent" (`sem-sessao`) ou "o agente deu erro" (`erro`).
+R1. Detection runs in a separate thread (`hw-worker`), with the agent's full PATH.
+R2. Result: `pc` (system, brand, name, VRAM, RAM, source, whether it is approximate), `prereqs` (each tool: `true`, `false` or `null`) and `discoLivre` in GB.
+R3. The free disk is the base folder's, where installs go; a base folder that does not exist yet measures the first folder above it that exists. Changing the base folder in Settings detects again.
+R4. A detection error returns a `pc` with source `erro` and the message in `note`.
+R5. Detects on agent start and sends the result to the window in the `hw` event. The window asks again when opening the screen with no data and on the "Detectar de novo" (Detect again) button, which shows "Detectando o seu computador" (Detecting your computer) until the answer. A request in the middle of a detection waits for the same one, without another thread; with the base folder or the PATH changed in the middle, it detects again when the running one ends. The login shell's PATH arrives after the window can already open: a read made with another base folder or another PATH is not good even for the request without "Detectar de novo" (Detect again), which detects again.
+R6. The screen shows: system and agent version, RAM, GPU ("lido por" (read by) and the source), VRAM ("valor aproximado" (approximate) when it is) and "Livre no disco" (Free disk space). With source `erro`, it shows "Não deu para ler a placa de vídeo" (could not read the GPU) followed by the `note` message. With no error and no GPU entered (R15), an approximate VRAM or a filled `note` show "Confira a placa e a memória dela" (Check the graphics card and its memory) in place of the core's text, which talks about the terminal flags.
+R7. On Apple, VRAM shows as shared: 65% of RAM, rounded down, even with a null `vram` in the detection. Mac arm64 with no answer from `system_profiler` becomes Apple with source `processador`.
+R8. "O que roda no seu PC" (What runs on your PC) counts the catalog items with environment `app` and `req.v` or `req.r` (minimum or recommended VRAM), by the window's verdict: `ok` (Roda bem, Runs well), `slow` (No limite, At the limit), `no` (Não roda, Won't run) and `none` (Sem dados, Unknown). An item with only `req.ram` stays out of the count.
+R9. "Ver o que roda bem" (See what runs well) opens Discover with the "Roda no meu PC" (Runs on my PC) filter (`cabe`) on.
+R10. Tools show in the core's order: git, uv, node, ffmpeg, espeak, docker, claude. Each one shows "Instalado" (Installed), "Não encontrado" (Not found) or "Não verificado" (Not checked) (icon `check`, `x` or `info`). The "?" opens the explanation and how many catalog items use it.
+R11. The cloud GPU offer only shows if the feed brings `afiliados.nuvem.url`, always with the affiliate link notice. In My PC, when the `no` count is above zero, with the subtitle. In the details of an item with verdict `no`, without the subtitle.
+R12. The screen shows the base folder and the button to open it. If it does not exist yet (before the first install), the button shows the "não achei para abrir" (Couldn't find it to open) warning, which says the folder is created on the first install. If the call fails (agent down or with an error), the warning is the generic "não consegui fazer isso agora" (Couldn't do that right now), without saying the folder is gone.
+R13. In Discover, "não cabe" (does not fit) also considers the disk: an item that needs more space than is free does not fit.
+R14. An item with `req.from` gets the base item's verdict, in the window and in the core.
+R15. "Corrigir a placa de vídeo" (Fix the graphics card): the user picks the brand (or "A detectada" (The detected one)) and the memory in GB and saves it in the `placa` setting; "Usar a detectada" (Use the detected one) deletes the setting. The agent puts the entered GPU over the detected one with the core's `applyOverrides`, the rule of the terminal's `--gpu` and `--vram`, and the result applies in the `hw` event, in the window's verdict and in the plans. A value the terminal refuses is not saved. The entered GPU and VRAM show as "informado por você" (entered by you). With no `pc` read (R16), the entered GPU has nowhere to go and the screen does not show "informado por você" (entered by you).
+R16. A thread that throws or ends without an answer does not leave the PC null: the agent keeps and sends the reason in `erro` (`motivo`, the message of what the thread threw, or `codigo`, the code it exited with silently), with the last read that worked (or a null `pc`, no tools and no disk). A call that fails or comes back empty in the window does the same. The screen shows "A detecção não respondeu" (Detection did not answer) with the reason and, when there is a `pc`, "Os dados abaixo são da última leitura que deu certo" (The data below is from the last reading that worked.). The reason text is built in the window, in its language: "a thread terminou sem resposta" (the thread ended without an answer) with the code, or "o agente não mandou o resultado" (the agent did not send the result) with no reason or code. A window call that fails keeps only its code in `chamada`, never the client's message, which is a raw code (`sem-agente`, `interno`): "o agente não respondeu" (the agent did not answer) (`sem-agente`), "abra a janela pelo atalho do Specialist Agent" (open the window from the Specialist Agent shortcut) (`sem-sessao`) or "o agente deu erro" (the agent hit an error) (`erro`).
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/workers/hw-worker.ts:12` — detecção, ferramentas e disco (`discoLivreGB` em `packages/core/src/node/hardware.ts:91`)
-- `apps/gerenciador/src/agente/rpc.ts:224` — trocar a pasta base detecta de novo
-- `apps/gerenciador/src/agente/controller.ts:181` — `detectHw`; `runWorker` (R16) na linha 142; `comPlaca` (R15) na linha 159
-- `apps/gerenciador/src/agente/store.ts:22` — `placaValida`, a conferência do ajuste `placa`
-- `apps/gerenciador/src/interface/src/features/pc/FixGpu.tsx:11` — corrigir a placa
-- `apps/gerenciador/src/interface/src/state/actions.ts:266-271` — `refreshHw` e `seeFits`; `lerHw` (R16) na linha 98; `:84` — abrir, com o aviso quando não deu
-- `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:33` — a tela e a contagem (linha 55); "informado por você" (R15) na linha 65; o texto do motivo (R16) na linha 69
-- `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — oferta de nuvem
-- `apps/gerenciador/src/interface/src/features/pc/PrereqCell.tsx:7` — cada ferramenta
-- `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — veredito na janela
-- `packages/core/src/hardware.ts:199` — veredito do núcleo; `parseWinVideo` na linha 107
-- `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:118` — "não cabe" com disco
+- `apps/gerenciador/src/agente/workers/hw-worker.ts:12` — detection, tools and disk (`discoLivreGB` in `packages/core/src/node/hardware.ts:91`)
+- `apps/gerenciador/src/agente/rpc.ts:224` — changing the base folder detects again
+- `apps/gerenciador/src/agente/controller.ts:181` — `detectHw`; `runWorker` (R16) on line 142; `comPlaca` (R15) on line 159
+- `apps/gerenciador/src/agente/store.ts:22` — `placaValida`, the check of the `placa` setting
+- `apps/gerenciador/src/interface/src/features/pc/FixGpu.tsx:11` — fixing the GPU
+- `apps/gerenciador/src/interface/src/state/actions.ts:266-271` — `refreshHw` and `seeFits`; `lerHw` (R16) on line 98; `:84` — open, with the warning when it did not work
+- `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:33` — the screen and the count (line 55); "informado por você" (R15) on line 65; the reason text (R16) on line 69
+- `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — cloud offer
+- `apps/gerenciador/src/interface/src/features/pc/PrereqCell.tsx:7` — each tool
+- `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — verdict in the window
+- `packages/core/src/hardware.ts:199` — core verdict; `parseWinVideo` on line 107
+- `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:118` — "não cabe" (does not fit) with disk
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/interface/descobrir.test.tsx:55` — o rótulo "Livre no disco" aparece no Meu PC (só o rótulo, com a API de demonstração, sem o worker).
-- `packages/core/test/core.test.ts:252` — detecção no núcleo, com comandos falsos.
-- `packages/core/test/filtros.test.ts:136` — `faltaDisco`, a conta de R13.
-- `packages/core/test/disco-livre.test.ts` — disco da pasta pedida, mesmo sem ela existir (R3).
-- `apps/gerenciador/tests/agente/meu-pc.test.ts` — a detecção recebe a pasta base e roda de novo ao trocá-la (R3); a placa informada vai por cima da detectada e valor inválido não entra (R15); thread que lança ou sai calada dá `erro` com a leitura anterior (R16); pedidos durante a detecção usam a mesma thread, e a detecção pedida antes do PATH do shell de login roda de novo quando ele chega, rodando ou já acabada (R5).
-- `apps/gerenciador/tests/interface/meu-pc.test.tsx` — a detecção que falhou mostra o motivo, a thread caída e a chamada que falha mostram o motivo sem ficar em "Detectando", em português e em inglês, e a chamada que falha nunca mostra o código cru (R16), sem `pc` a placa informada não aparece como "informado por você" (R15), a VRAM aproximada pede para conferir (R6), e corrigir a memória salva, aparece e volta ao detectado (R15).
-- `apps/gerenciador/tests/interface/pasta-base-e-remocao.test.ts` — abrir caminho que não existe mostra o aviso; abrir que deu certo ou sem a chave não mostra; a chamada que falha mostra o aviso genérico (R12).
-- O veredito da janela, a contagem, as ferramentas e a oferta de nuvem não têm teste.
+- `apps/gerenciador/tests/interface/descobrir.test.tsx:55` — the "Livre no disco" (Free disk space) label shows in My PC (only the label, with the demo API, without the worker).
+- `packages/core/test/core.test.ts:252` — detection in the core, with fake commands.
+- `packages/core/test/filtros.test.ts:136` — `faltaDisco`, the R13 computation.
+- `packages/core/test/disco-livre.test.ts` — disk of the requested folder, even when it does not exist (R3).
+- `apps/gerenciador/tests/agente/meu-pc.test.ts` — detection receives the base folder and runs again when it changes (R3); the entered GPU goes over the detected one and an invalid value does not go in (R15); a thread that throws or exits silently gives `erro` with the previous read (R16); requests during detection use the same thread, and a detection requested before the login shell's PATH runs again when it arrives, running or already finished (R5).
+- `apps/gerenciador/tests/interface/meu-pc.test.tsx` — the failed detection shows the reason, the crashed thread and the failed call show the reason without staying on "Detectando" (Detecting), in Portuguese and English, and the failed call never shows the raw code (R16), without `pc` the entered GPU does not show as "informado por você" (entered by you) (R15), the approximate VRAM asks to check (R6), and fixing the memory saves, shows and goes back to the detected one (R15).
+- `apps/gerenciador/tests/interface/pasta-base-e-remocao.test.ts` — opening a path that does not exist shows the warning; opening that worked or without the key does not; the failed call shows the generic warning (R12).
+- The window's verdict, the count, the tools and the cloud offer have no test.
 
-## Falhas conhecidas
+## Known failures
 
-- No Windows sem `nvidia-smi`, placa fora da tabela do núcleo é detectada com no máximo 4 GB de VRAM (`packages/core/src/hardware.ts:121`); a pessoa corrige pela R15. Placa da tabela pega a VRAM da tabela. As duas saem marcadas como aproximadas (linha 122).
-- A janela não usa o veredito do núcleo, e as cópias já diferem: Mac sem RAM dá `none` no núcleo (`packages/core/src/hardware.ts:213`) e, na janela, VRAM 0, que cai em `no` ou no caminho do processador (`apps/gerenciador/src/interface/src/lib/verdict.ts:22`).
-- Item com `req.from` só entra na conta do Meu PC se tiver `req.v` ou `req.r` próprio, embora o veredito siga o item base. `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:55`
+- On Windows without `nvidia-smi`, a GPU outside the core's table is detected with at most 4 GB of VRAM (`packages/core/src/hardware.ts:121`); the user fixes it through R15. A GPU in the table gets the table's VRAM. Both come out marked as approximate (line 122).
+- The window does not use the core's verdict, and the copies already differ: a Mac with no RAM gives `none` in the core (`packages/core/src/hardware.ts:213`) and, in the window, VRAM 0, which falls into `no` or into the processor path (`apps/gerenciador/src/interface/src/lib/verdict.ts:22`).
+- An item with `req.from` only goes into the My PC count if it has its own `req.v` or `req.r`, although the verdict follows the base item. `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:55`

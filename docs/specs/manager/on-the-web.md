@@ -1,52 +1,52 @@
-# Na web (skills para o Claude.ai)
+# On the web (skills for Claude.ai)
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-O Claude.ai não deixa outro app instalar skills na conta da pessoa. Então o gerenciador gera um `.zip` por skill instalada, e a pessoa envia uma vez em Personalizar › Skills. A skill enviada vale no Claude.ai e no Claude Code na web.
+Claude.ai does not let another app install skills in the user's account. So the manager builds one `.zip` per installed skill, and the user uploads it once under Personalizar › Skills (Customize › Skills). The uploaded skill works in Claude.ai and in Claude Code on the web.
 
-## Regras
+## Rules
 
-R1. Serve para skill solta com `SKILL.md` e para plugin (um `.zip` por skill do inventário que tem `SKILL.md`). Chave que não está instalada devolve `sem-item`; outro tipo, ou nenhuma pasta com `SKILL.md`, devolve `sem-skill`.
-R2. Os arquivos vão para `<pasta base>/Para a web/<nome da pasta>.zip`.
-R3. O `.zip` leva a pasta inteira, menos `.git`, `node_modules`, `__pycache__`, `.DS_Store`, `.venv`, `venv` e atalhos (links).
-R4. Se a soma dos arquivos crus de uma skill passa de 30 MiB (31.457.280 bytes; exatamente 30 MiB passa), devolve `grande` com o nome da skill e o item não entra na lista.
-R5. Se `nome.zip` já está nos arquivos de outro item do `web.json`, ou já existe na pasta e não é do registro anterior do próprio item (arquivo da pessoa, nunca regravado), sem diferenciar maiúsculas, vira `nome (rótulo).zip`, depois `nome (rótulo 2).zip`. O rótulo é a chave com cada trecho fora de letra, número, `_`, `.` e `-` trocado por `-` (`plugin:a@m` vira `plugin-a-m`). Os `.zip` do registro anterior do próprio item não contam, e o nome é calculado de novo a cada geração. Os `.zip` do registro anterior que a nova geração não usa mais são apagados; só se apaga `.zip` dentro de uma pasta `Para a web`. Todos os `.zip` são montados na memória antes de gravar; se a gravação falha, os `.zip` novos desta geração são apagados e o erro sobe, sem mudar o `web.json`.
-R6. A lista do que foi levado fica em `~/.specialist-agent/web.json`: chave, nome, item, arquivos e data.
-R7. "Tirar da lista" apaga os `.zip` do item, menos os que outro item também lista. Falha ao apagar só tira da lista.
-R8. Com conta Google, gerar e tirar marcam no perfil sincronizado cada skill por `<chave do item>/<nome>`, com o item e `on` ligado ou desligado.
-R9. A tela tem três partes: como funciona (3 passos), "Já levadas" (gerar de novo, só se o item ainda está instalado; mostrar na pasta; tirar da lista) e "Dá para levar" (gerar).
-R10. Gerar com sucesso fecha a gaveta, recarrega a lista e abre um modal com cada skill pelo nome real do arquivo e o tamanho, os passos 2 e 3 e os botões "Mostrar na pasta" (o primeiro arquivo; se ele foi apagado, aparece o aviso "não achei para abrir"), "Abrir o Claude.ai" e "Pronto". Falha mostra um aviso: um para `grande`, outro para o resto.
-R11. A gaveta de um item com skills mostra a mesma ação e a data do último envio.
-R12. Gerar (`webExport`) e tirar da lista (`webForget`) pedem a chave da janela; `webList` não pede.
-R13. O gerenciador não remove nada do Claude.ai: a pessoa remove lá e clica em "Tirar da lista".
+R1. Works for a standalone skill with `SKILL.md` and for a plugin (one `.zip` per skill of the inventory that has `SKILL.md`). A key that is not installed returns `sem-item`; another type, or no folder with `SKILL.md`, returns `sem-skill`.
+R2. The files go to `<pasta base>/Para a web/<nome da pasta>.zip`.
+R3. The `.zip` carries the whole folder, except `.git`, `node_modules`, `__pycache__`, `.DS_Store`, `.venv`, `venv` and shortcuts (links).
+R4. If the sum of a skill's raw files goes over 30 MiB (31,457,280 bytes; exactly 30 MiB passes), it returns `grande` with the skill name and the item does not go into the list.
+R5. If `nome.zip` is already among the files of another item in `web.json`, or already exists in the folder and is not from the item's own previous record (the user's file, never rewritten), case-insensitive, it becomes `nome (rótulo).zip`, then `nome (rótulo 2).zip`. The label is the key with each run of characters outside letter, digit, `_`, `.` and `-` replaced by `-` (`plugin:a@m` becomes `plugin-a-m`). The `.zip` files of the item's own previous record do not count, and the name is computed again on every build. The `.zip` files of the previous record that the new build no longer uses are deleted; a `.zip` is only deleted inside a `Para a web` folder. All `.zip` files are built in memory before writing; if the write fails, this build's new `.zip` files are deleted and the error is raised, without changing `web.json`.
+R6. The list of what was taken lives in `~/.specialist-agent/web.json`: key, name, item, files and date.
+R7. "Tirar da lista" (Remove from list) deletes the item's `.zip` files, except those that another item also lists. A failure to delete only removes it from the list.
+R8. With a Google account, building and removing mark in the synced profile each skill by `<chave do item>/<nome>`, with the item and `on` turned on or off.
+R9. The screen has three parts: how it works (3 steps), "Já levadas" (Brought to the web) (build again, only if the item is still installed; show in folder; remove from list) and "Dá para levar" (Skills you can bring) (build).
+R10. A successful build closes the drawer, reloads the list and opens a modal with each skill by the real file name and the size, steps 2 and 3 and the buttons "Mostrar na pasta" (show in folder) (the first file; if it was deleted, the "não achei para abrir" (Couldn't find it to open) warning shows), "Abrir o Claude.ai" (Open Claude.ai) and "Pronto" (Done). A failure shows a warning: one for `grande`, another for the rest.
+R11. The drawer of an item with skills shows the same action and the date of the last upload.
+R12. Build (`webExport`) and remove from list (`webForget`) ask for the window key; `webList` does not.
+R13. The manager removes nothing from Claude.ai: the user removes it there and clicks "Tirar da lista" (Remove from list).
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/web.ts:16` — pasta, exclusões e limite
-- `apps/gerenciador/src/agente/web.ts:58` — gerar os `.zip` e escolher o nome
-- `apps/gerenciador/src/agente/web.ts:92` — tirar da lista
-- `apps/gerenciador/src/agente/zip.ts` — gerador de `.zip` próprio
-- `apps/gerenciador/src/agente/rpc.ts:224` — chamadas `webList`, `webExport`, `webForget`
-- `apps/gerenciador/src/agente/account/account.ts:180` — registro do envio no perfil
-- `apps/gerenciador/src/interface/src/state/actions.ts:252` — gerar e tirar na tela, avisos
-- `apps/gerenciador/src/interface/src/features/web/WebScreen.tsx:116` — a tela
-- `apps/gerenciador/src/interface/src/features/web/WebModal.tsx:11` — modal depois de gerar
-- `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:95` — bloco na gaveta
+- `apps/gerenciador/src/agente/web.ts:16` — folder, exclusions and limit
+- `apps/gerenciador/src/agente/web.ts:58` — building the `.zip` files and picking the name
+- `apps/gerenciador/src/agente/web.ts:92` — remove from list
+- `apps/gerenciador/src/agente/zip.ts` — in-house `.zip` builder
+- `apps/gerenciador/src/agente/rpc.ts:224` — the `webList`, `webExport`, `webForget` calls
+- `apps/gerenciador/src/agente/account/account.ts:180` — upload record in the profile
+- `apps/gerenciador/src/interface/src/state/actions.ts:252` — build and remove on the screen, warnings
+- `apps/gerenciador/src/interface/src/features/web/WebScreen.tsx:116` — the screen
+- `apps/gerenciador/src/interface/src/features/web/WebModal.tsx:11` — modal after building
+- `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:95` — block in the drawer
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/agente/web.test.ts` — `.zip` com a pasta e o `SKILL.md`, sem `.git`; tipo errado recusado; skill de plugin sem `SKILL.md` pulada; nomes separados para a mesma pasta em três itens, mesmo nome ao gerar de novo, e "tirar" sem apagar o do outro.
-- Também cobertos: arquivo da pessoa não regravado, limite no meio do plugin sem `.zip` solto, apagar o `.zip` que o registro não usa mais, falha de gravação sem órfão, caminho fora de `Para a web` não apagado, e a chave do perfil.
-- `sem-item` e a tela não têm teste.
+- `apps/gerenciador/tests/agente/web.test.ts` — `.zip` with the folder and `SKILL.md`, without `.git`; wrong type refused; plugin skill without `SKILL.md` skipped; separate names for the same folder in three items, same name when building again, and "tirar" (remove) without deleting the other one's.
+- Also covered: the user's file not rewritten, limit in the middle of the plugin without a loose `.zip`, deleting the `.zip` that the record no longer uses, write failure without an orphan, path outside `Para a web` not deleted, and the profile key.
+- `sem-item` and the screen have no test.
 
-## Falhas conhecidas
+## Known failures
 
-- É o único caminho para a web e é manual. Não cobre os caminhos sem arquivo: marketplace de plugins no Claude.ai e conector MCP remoto (planejados; veja as specs de instalação pela web).
-- Comandos, agentes, hooks e conectores de um plugin não vão no `.zip`.
-- O `.zip` é gerado da cópia local, sem conferir segurança nem fixar versão.
-- Skills desligadas têm a pasta em `disabled/skills` e geram normalmente; plugin desligado também. Não há aviso disso.
-- A tela conta as skills do inventário sem conferir o `SKILL.md`: oferece "Gerar" e mostra contagem que pode estar errada (`apps/gerenciador/src/interface/src/state/derived.ts:96`).
-- Trocar a pasta base deixa os `.zip` antigos no caminho velho; a lista segue apontando para lá, e a colisão compara caminhos completos (`apps/gerenciador/src/agente/web.ts:61`, `apps/gerenciador/src/agente/rpc.ts:219`).
-- O perfil não migra registros antigos, com chave só pelo nome da skill: ficam com `on` ligado. Nada lê `perfil.web` hoje.
+- It is the only path to the web and it is manual. It does not cover the paths without a file: plugin marketplace in Claude.ai and remote MCP connector (planned; see the install-from-web specs).
+- A plugin's commands, agents, hooks and connectors do not go in the `.zip`.
+- The `.zip` is built from the local copy, without checking security or pinning a version.
+- Disabled skills have their folder in `disabled/skills` and build normally; a disabled plugin too. There is no warning about this.
+- The screen counts the inventory's skills without checking `SKILL.md`: it offers "Gerar" (Build file) and shows a count that may be wrong (`apps/gerenciador/src/interface/src/state/derived.ts:96`).
+- Changing the base folder leaves the old `.zip` files on the old path; the list keeps pointing there, and the collision compares full paths (`apps/gerenciador/src/agente/web.ts:61`, `apps/gerenciador/src/agente/rpc.ts:219`).
+- The profile does not migrate old records, keyed only by the skill name: they stay with `on` turned on. Nothing reads `perfil.web` today.

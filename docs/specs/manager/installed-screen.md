@@ -1,57 +1,57 @@
-# Tela Instalados
+# Installed screen
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-É a tela inicial. Lista tudo o que o scan achou, com versão, situação e uso. Daqui a pessoa liga, desliga, atualiza, abre a pasta e chega aos detalhes.
+It is the start screen. It lists everything the scan found, with version, status and usage. From here the user enables, disables, updates, opens the folder and reaches the details.
 
-## Regras
+## Rules
 
-R1. O topo mostra o total, quantos têm atualização e quantos estão desligados.
-R2. "Verificar" pede a verificação completa e mostra o progresso. O `title` do botão traz a hora da última verificação. Se a verificação falha, o botão volta ao normal e aparece o aviso `err.check`.
-R3. Avisos no topo: sem o comando `claude` (com o botão de instalar o `claude-code`, se o catálogo tem); itens instalados com selo `risco`, com o nome de todos eles e o botão que abre o primeiro.
-R4. Antes da primeira leitura, mostra os avisos e "procurando" com a animação. Sem nada instalado, mostra os avisos, "Escolhidos no site", o vazio com o botão para Packs e as sugestões.
-R5. "Escolhidos no site" aparece com conta ligada e itens do Meu setup que faltam aqui (veja `google-account.md`). Cada item tem "Instalar" e "Dispensar", e a linha abre a gaveta do item do catálogo. "Instalar todos" só aparece com mais de 1 item.
-R6. Busca pelo nome traduzido, nome, id e descrição, sem diferenciar maiúsculas.
-R7. Filtro de situação: todos, com atualização, desligados, descontinuados, parados. Cada chip mostra a contagem. Só aparecem os que têm pelo menos 1.
-R8. Filtro de tipo: todos, plugin, mod, skill, MCP, app. Tudo o que não é plugin, mod, skill ou MCP conta como app. Cada chip mostra a contagem. Só aparecem os tipos com pelo menos 1.
-R9. Os filtros desta tela ficam só na memória; não vão para a URL.
-R10. Ordem: pior situação primeiro (descontinuado, atualizar, parado, atualizado, desconhecido); depois, nome.
-R11. Colunas: chave de ligar (só para quem aceita), nome com origem, tipo, versão, situação, usos e ações.
-R12. A versão mostra `v<versão>`, `latest`, os 7 primeiros caracteres do commit ou `—`.
-R13. Os usos seguem o período escolhido na tela Uso e mostram o número ou `0`. Mostram `—` quando o uso ainda não carregou, quando o item é mod ou plugin sem inventário, e quando a origem não é plugin, skill nem MCP.
-R14. Ações da linha: atualizar (se há atualização e `can.update`), abrir a pasta (se há pasta) e detalhes. A linha inteira abre a gaveta.
-R15. Um item ocupado (tarefa na fila ou clique recente) mostra o indicador e não aceita outro ligar/desligar. O clique sai do estado ocupado quando chega um evento de tarefa com aquele item, ou na hora, se a chamada volta sem tarefa (403 `confirmar` ou `null`).
-R16. Item com selo `risco` leva a marca na linha. Item desligado leva "desligado".
-R17. Item de catálogo com vários plugins mostra `<nome> · <plugin>`.
-R18. Dica no rodapé com 3 ou mais itens sem uso em 30 dias.
-R19. "Combina com o que você tem": até 2 packs quase completos (menos itens faltando primeiro), cada um pelo primeiro item faltante; depois itens das mesmas categorias, não arquivados e que rodam no PC, até somar 4. Com menos de 3 sugestões, completa até 4 com populares fixos, também só os não arquivados e que rodam no PC.
-R20. Não há seleção em massa na tabela.
-R21. "Atualizar tudo (n)" aparece com 1 ou mais itens na situação `atualizar` que têm `can.update`, e `n` conta só esses; sem nenhum, o botão não aparece, como o "Atualizar" da linha. O clique manda esses para a fila, sem modal, e abre a Fila quando a tarefa é criada. "Atualizar" de um item só mostra "Na fila" quando a tarefa é criada. Sem tarefa (403 `confirmar` ou nenhum passo), a tela fica onde estava.
-R22. Se nada sobra depois da busca e dos filtros, a tabela mostra a linha `f.none`.
-R23. Se a chamada ao agente falha (agente fora ou erro) em atualizar, atualizar tudo, ligar/desligar, remover, marcar como feito, confirmar a instalação, cancelar, responder ou limpar a fila, a janela mostra o aviso `err.action`, sem rejeição solta: a tela fica onde estava, o modal de remover segue aberto e o item não fica ocupado.
+R1. The top shows the total, how many have an update and how many are disabled.
+R2. "Verificar" (Check for updates) asks for the full check and shows the progress. The button's `title` carries the time of the last check. If the check fails, the button goes back to normal and the `err.check` warning shows.
+R3. Warnings at the top: no `claude` command (with the button to install `claude-code`, if the catalog has it); installed items with the `risco` seal, with all their names and the button that opens the first one.
+R4. Before the first read, it shows the warnings and "procurando" (Checking) with the animation. With nothing installed, it shows the warnings, "Escolhidos no site" (Chosen on the website), the empty state with the button to Packs and the suggestions.
+R5. "Escolhidos no site" (Chosen on the website) shows with an account signed in and My setup items that are missing here (see `google-account.md`). Each item has "Instalar" (Install) and "Dispensar" (Dismiss), and the row opens the drawer of the catalog item. "Instalar todos" (install all) only shows with more than 1 item.
+R6. Search by translated name, name, id and description, case-insensitive.
+R7. Status filter: all, with update, disabled, discontinued, stale. Each chip shows the count. Only those with at least 1 show.
+R8. Type filter: all, plugin, mod, skill, MCP, app. Everything that is not plugin, mod, skill or MCP counts as app. Each chip shows the count. Only types with at least 1 show.
+R9. This screen's filters live only in memory; they do not go to the URL.
+R10. Order: worst status first (discontinued, update, stale, up to date, unknown); then, name.
+R11. Columns: enable switch (only for those that accept it), name with source, type, version, status, uses and actions.
+R12. The version shows `v<versão>`, `latest`, the first 7 characters of the commit or `—`.
+R13. Uses follow the period chosen on the Usage screen and show the number or `0`. They show `—` when usage has not loaded yet, when the item is a mod or a plugin without an inventory, and when the source is not plugin, skill or MCP.
+R14. Row actions: update (if there is an update and `can.update`), open the folder (if there is a folder) and details. The whole row opens the drawer.
+R15. A busy item (job in the queue or recent click) shows the indicator and does not accept another enable/disable. The click leaves the busy state when a job event with that item arrives, or at once, if the call comes back without a job (403 `confirmar` or `null`).
+R16. An item with the `risco` seal carries the mark on the row. A disabled item carries "desligado" (Off).
+R17. A catalog item with several plugins shows `<nome> · <plugin>`.
+R18. Tip in the footer with 3 or more items unused in 30 days.
+R19. "Combina com o que você tem" (goes well with what you have): up to 2 almost complete packs (fewer missing items first), each one through its first missing item; then items from the same categories, not archived and that run on the PC, up to a total of 4. With fewer than 3 suggestions, it fills up to 4 with fixed popular items, also only those not archived and that run on the PC.
+R20. There is no bulk selection in the table.
+R21. "Atualizar tudo (n)" (Update all (n)) shows with 1 or more items in the `atualizar` status that have `can.update`, and `n` counts only those; with none, the button does not show, like the row's "Atualizar" (Update). The click sends those to the queue, without a modal, and opens the Fila (Activity) screen when the job is created. A single item's "Atualizar" (Update) only shows "Na fila" (Queued) when the job is created. With no job (403 `confirmar` or no step), the screen stays where it was.
+R22. If nothing is left after search and filters, the table shows the `f.none` row.
+R23. If the call to the agent fails (agent down or error) in update, update all, enable/disable, remove, mark as done, confirm the install, cancel, answer or clear the queue, the window shows the `err.action` warning, without a loose rejection: the screen stays where it was, the remove modal stays open and the item does not stay busy.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:14` — topo, avisos e corpo
-- `apps/gerenciador/src/interface/src/features/installed/EntryTable.tsx:18` — busca, filtros e ordem
-- `apps/gerenciador/src/interface/src/features/installed/EntryRow.tsx:20` — a linha
-- `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:13` — sugestões
-- `apps/gerenciador/src/interface/src/features/installed/ChosenOnSite.tsx:8` — escolhidos no site
-- `apps/gerenciador/src/interface/src/state/derived.ts:10` — situação, contagens, nome, versão e uso
-- `apps/gerenciador/src/interface/src/state/actions.ts:157` — verificar; `:166` — atualizar; `:171` — atualizar tudo; `:178` — ligar/desligar
-- `apps/gerenciador/src/interface/src/state/events.ts:13` — evento de tarefa que tira o item de ocupado
-- `apps/gerenciador/src/agente/rpc.ts:143` — `update`; `:157` — `toggle` no agente
+- `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body
+- `apps/gerenciador/src/interface/src/features/installed/EntryTable.tsx:18` — search, filters and order
+- `apps/gerenciador/src/interface/src/features/installed/EntryRow.tsx:20` — the row
+- `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
+- `apps/gerenciador/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
+- `apps/gerenciador/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage
+- `apps/gerenciador/src/interface/src/state/actions.ts:157` — check; `:166` — update; `:171` — update all; `:178` — enable/disable
+- `apps/gerenciador/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
+- `apps/gerenciador/src/agente/rpc.ts:143` — `update`; `:157` — `toggle` in the agent
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/interface/app.test.tsx` — lista com situação e "Atualizar tudo"; ligar e desligar com o item ocupado; estado de procura; a linha abre a gaveta.
-- `apps/gerenciador/tests/interface/janela.test.tsx:83` — chamada sem tarefa: nada de "Na fila", a tela fica e o item não fica ocupado (R15, R21).
-- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — falha do agente nas ações vira aviso, sem item ocupado (R23); "Atualizar tudo" sem os itens sem `can.update` e sumido sem nenhum (R21); populares arquivados ou que não rodam no PC ficam fora das sugestões (R19).
-- O resto das sugestões, os filtros da tabela e "Escolhidos no site" nesta tela não têm teste.
+- `apps/gerenciador/tests/interface/app.test.tsx` — list with status and "Atualizar tudo" (Update all); enable and disable with the item busy; checking state; the row opens the drawer.
+- `apps/gerenciador/tests/interface/janela.test.tsx:83` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
+- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
+- The rest of the suggestions, the table filters and "Escolhidos no site" (Chosen on the website) on this screen have no test.
 
-## Falhas conhecidas
+## Known failures
 
-- A lista de populares é fixa no código. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`
-- As sugestões só olham categoria e estrelas. Não usam uso real, perfil de tarefa nem custo de contexto. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:23`
+- The popular list is fixed in the code. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`
+- Suggestions only look at category and stars. They do not use real usage, task profile or context cost. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:23`

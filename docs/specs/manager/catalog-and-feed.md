@@ -1,53 +1,53 @@
-# Catálogo e feed dentro do agente
+# Catalog and feed inside the agent
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-O agente carrega o catálogo e o feed do site para mostrar na janela. Usa o que veio no pacote e troca pelo do site quando há um mais novo. Do feed, a janela usa o afiliado de nuvem e a marca de cursos. O link de apoio e o do site vêm do catálogo.
+The agent loads the catalog and the feed from the website to show in the window. It uses the ones that came in the package and swaps them for the website's when there is a newer one. From the feed, the window uses the cloud affiliate and the courses mark. The support link and the website link come from the catalog.
 
-## Regras
+## Rules
 
-R1. Catálogo ao ligar: o do pacote (`dist/catalog.json`) ou o do cache (`~/.specialist-agent/catalog.json`), o que tiver `atualizadoEm` maior. No empate, fica o do pacote. Cache estragado é ignorado.
-R2. Catálogo do site: `<site do catálogo>/catalog.json`, limite de 15 s. Só é aceito se for válido e com `atualizadoEm` maior que o atual; aí é gravado no cache e a janela recebe o evento `catalog`.
-R3. Feed ao ligar: o do cache (`~/.specialist-agent/app-feed.json`) ou o do pacote, o de `geradoEm` maior. No empate, fica o do cache.
-R4. Feed do site: `<site do catálogo>/app.json`, limite de 15 s. É aceito com `versao: 1`, sem olhar a data; aí sobrescreve o cache e a janela recebe o evento `feed`.
-R5. Os dois são buscados ao ligar e uma vez por dia, primeiro o catálogo. O feed vem do `site` do catálogo que acabou de ser aceito, na mesma rodada. `SA_NO_NET` desliga.
-R6. Chegando catálogo novo, o agente refaz o scan, porque a ligação ao catálogo pode mudar.
-R7. Idioma: com inglês, os textos do item vêm do bloco `en`, quando existem (nome, resumo, o que faz, como usar, nota e mensagens de instalação).
-R8. Afiliado de nuvem: aparece em Meu PC só quando há item que não roda, e na gaveta de um item que não roda. Sem `afiliados.nuvem.url` no feed, some. O aviso é `afiliados.avisoEn` (em inglês) ou `afiliados.aviso`, e sem eles o texto padrão `ad.affiliate`; texto só de espaços conta como ausente, e o aviso nunca fica vazio. O nome da nuvem vem de `afiliados.nuvem.nome`, padrão `GPU`.
-R9. Apoio: o link "Apoiar" leva para `<site>/apoie`. Cursos: o link `<site>/#cursos` só aparece com `cursos` no feed. `<site>` é o `site` do catálogo, ou `https://specialistagent.com.br` quando falta.
-R10. O gerenciador não mostra anúncio nem patrocínio. Do feed, a janela só lê `afiliados` e `cursos`; `apoio` e `app` não são usados. Nada do feed muda a ordem, as estrelas ou as sugestões.
-R11. A atualização do próprio agente lê outro endereço, fixo (veja `agent-self-update.md`).
-R12. Sem `site` no catálogo carregado, nem o catálogo nem o feed são buscados.
-R13. Os links do afiliado, do apoio e dos cursos abrem no navegador do sistema só se forem `http` ou `https`.
+R1. Catalog on start: the package one (`dist/catalog.json`) or the cached one (`~/.specialist-agent/catalog.json`), whichever has the greater `atualizadoEm`. On a tie, the package one stays. A broken cache is ignored.
+R2. Website catalog: `<catalog site>/catalog.json`, timeout of 15 s. It is only accepted if it is valid and has an `atualizadoEm` greater than the current one; then it is written to the cache and the window receives the `catalog` event.
+R3. Feed on start: the cached one (`~/.specialist-agent/app-feed.json`) or the package one, whichever has the greater `geradoEm`. On a tie, the cached one stays.
+R4. Website feed: `<catalog site>/app.json`, timeout of 15 s. It is accepted with `versao: 1`, without looking at the date; then it overwrites the cache and the window receives the `feed` event.
+R5. Both are fetched on start and once a day, catalog first. The feed comes from the `site` of the catalog that was just accepted, in the same round. `SA_NO_NET` turns this off.
+R6. When a new catalog arrives, the agent runs the scan again, because the link to the catalog may change.
+R7. Language: in English, the item texts come from the `en` block, when they exist (name, summary, what it does, how to use, note and install messages).
+R8. Cloud affiliate: shows in My PC only when there is an item that does not run, and in the drawer of an item that does not run. Without `afiliados.nuvem.url` in the feed, it is hidden. The notice is `afiliados.avisoEn` (in English) or `afiliados.aviso`, and without them the default text `ad.affiliate`; text with only spaces counts as missing, and the notice is never empty. The cloud name comes from `afiliados.nuvem.nome`, default `GPU`.
+R9. Support: the "Apoiar" (Support) link leads to `<site>/apoie`. Courses: the `<site>/#cursos` link only shows with `cursos` in the feed. `<site>` is the catalog's `site`, or `https://specialistagent.com.br` when it is missing.
+R10. The manager shows no ads or sponsorship. From the feed, the window only reads `afiliados` and `cursos`; `apoio` and `app` are not used. Nothing from the feed changes the order, the stars or the suggestions.
+R11. The agent self-update reads another address, a fixed one (see `agent-self-update.md`).
+R12. Without `site` in the loaded catalog, neither the catalog nor the feed is fetched.
+R13. The affiliate, support and courses links open in the system browser only if they are `http` or `https`.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/catalog.ts:25` — catálogo do pacote ou do cache
-- `apps/gerenciador/src/agente/catalog.ts:41` — catálogo do site
-- `apps/gerenciador/src/agente/catalog.ts:58` — tradução do item
-- `apps/gerenciador/src/agente/catalog.ts:141` — feed do cache, do pacote e do site
-- `apps/gerenciador/src/agente/controller.ts:248` — rodada de busca e leitura diária
-- `apps/gerenciador/src/agente/inicio.ts:169` — busca ao ligar
-- `apps/gerenciador/src/agente/sistema.ts:75` — endereços que podem abrir
-- `apps/gerenciador/src/interface/src/features/shell/SideFoot.tsx:9` — apoio, cursos e site
-- `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — afiliado de nuvem (usado em `PcScreen.tsx:83` e `CatalogDetails.tsx:68`)
-- `apps/gerenciador/src/interface/src/lib/catalog.ts:57` — site padrão da janela
+- `apps/gerenciador/src/agente/catalog.ts:25` — package or cached catalog
+- `apps/gerenciador/src/agente/catalog.ts:41` — website catalog
+- `apps/gerenciador/src/agente/catalog.ts:58` — item translation
+- `apps/gerenciador/src/agente/catalog.ts:141` — cached, package and website feed
+- `apps/gerenciador/src/agente/controller.ts:248` — fetch round and daily read
+- `apps/gerenciador/src/agente/inicio.ts:169` — fetch on start
+- `apps/gerenciador/src/agente/sistema.ts:75` — addresses that can open
+- `apps/gerenciador/src/interface/src/features/shell/SideFoot.tsx:9` — support, courses and website
+- `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — cloud affiliate (used in `PcScreen.tsx:83` and `CatalogDetails.tsx:68`)
+- `apps/gerenciador/src/interface/src/lib/catalog.ts:57` — window default site
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/agente/core.test.ts` — o catálogo do app, o cache só quando é mais novo e o cache estragado ignorado; tradução do item.
-- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — aviso de afiliado em branco no feed cai no seguinte ou no padrão, nos dois idiomas (R8).
-- O catálogo do site e o feed não têm teste.
+- `apps/gerenciador/tests/agente/core.test.ts` — the app catalog, the cache only when it is newer and the broken cache ignored; item translation.
+- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — a blank affiliate notice in the feed falls back to the next one or to the default, in both languages (R8).
+- The website catalog and the feed have no test.
 
-## Falhas conhecidas
+## Known failures
 
-- O catálogo baixado não tem hash nem assinatura, só validação de formato. Quem controlar o site troca os comandos de instalação de todos os itens. `apps/gerenciador/src/agente/catalog.ts:48`
-- O catálogo do site não exige https: `refreshCatalog` não usa o `downloadCatalog` do core (`packages/core/src/catalog.ts:157`), e `validateCatalog` não confere `site`. `apps/gerenciador/src/agente/catalog.ts:45`
-- O `site` vem de dentro do próprio catálogo. Um catálogo aceito com outro `site`, até `http://`, muda de onde vêm os próximos catálogos e o feed. `apps/gerenciador/src/agente/catalog.ts:42`
-- O feed é aceito sem conferir os campos, além de `versao: 1`. A URL do afiliado vai direto para um link, filtrada só por `http`/`https`. `apps/gerenciador/src/agente/catalog.ts:153`
-- O feed do site não confere `geradoEm`: um feed mais velho sobrescreve o cache. `apps/gerenciador/src/agente/catalog.ts:154`
-- O catálogo do pacote é lido fora do `try`. Se for inválido, ou se faltar o arquivo (o padrão `{"itens":[],"combos":[]}` não passa na validação), `loadCatalog` lança erro mesmo com cache válido. `apps/gerenciador/src/agente/catalog.ts:26`
-- A variável `SPECIALIST_CATALOG_URL`, que o core respeita (`packages/core/src/catalog.ts:158`), é ignorada pelo gerenciador. `apps/gerenciador/src/agente/catalog.ts:42`
-- Com o site fora do ar, o agente fica com o catálogo que tem, sem aviso de que está velho. `apps/gerenciador/src/agente/catalog.ts:52`
+- The downloaded catalog has no hash or signature, only format validation. Whoever controls the website swaps the install commands of every item. `apps/gerenciador/src/agente/catalog.ts:48`
+- The website catalog does not require https: `refreshCatalog` does not use the core's `downloadCatalog` (`packages/core/src/catalog.ts:157`), and `validateCatalog` does not check `site`. `apps/gerenciador/src/agente/catalog.ts:45`
+- The `site` comes from inside the catalog itself. An accepted catalog with another `site`, even `http://`, changes where the next catalogs and the feed come from. `apps/gerenciador/src/agente/catalog.ts:42`
+- The feed is accepted without checking the fields, beyond `versao: 1`. The affiliate URL goes straight into a link, filtered only by `http`/`https`. `apps/gerenciador/src/agente/catalog.ts:153`
+- The website feed does not check `geradoEm`: an older feed overwrites the cache. `apps/gerenciador/src/agente/catalog.ts:154`
+- The package catalog is read outside the `try`. If it is invalid, or if the file is missing (the default `{"itens":[],"combos":[]}` does not pass validation), `loadCatalog` throws even with a valid cache. `apps/gerenciador/src/agente/catalog.ts:26`
+- The `SPECIALIST_CATALOG_URL` variable, which the core respects (`packages/core/src/catalog.ts:158`), is ignored by the manager. `apps/gerenciador/src/agente/catalog.ts:42`
+- With the website down, the agent keeps the catalog it has, with no warning that it is old. `apps/gerenciador/src/agente/catalog.ts:52`

@@ -1,64 +1,64 @@
-# Fila de tarefas
+# Job queue
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-Toda mudança vira uma tarefa com passos. A fila roda uma tarefa por vez, mostra o log ao vivo, deixa cancelar e para quando um comando pede aprovação. A tela Fila mostra tudo isso.
+Every change becomes a job with steps. The queue runs one job at a time, shows the live log, allows cancelling and stops when a command asks for approval. The Fila (Activity) screen shows all of this.
 
-## Regras
+## Rules
 
-R1. Uma tarefa por vez, na ordem de chegada.
-R2. Tipos de tarefa: `install`, `update`, `enable`, `disable`, `remove`, `rollback`.
-R3. Estados: `queued`, `running`, `waiting` (espera aprovação), `done`, `manual`, `error`, `canceled`.
-R4. A lista guarda até 60 tarefas. As que ainda vão rodar nunca saem; saem as terminadas mais antigas.
-R5. Log: até 3000 linhas por tarefa, 2000 caracteres por linha, sem códigos ANSI. Linhas em branco são descartadas e `\r` sozinho vira quebra de linha. A janela recebe as 400 últimas. Os envios de log são agrupados num só timer de 120 ms, que manda a tarefa que o armou.
-R6. Tipos de passo: `header` (abre um item), `mkdir`, `exec`, `shell`, `fn`, `note`, `copy`, `open`.
-R7. `note`, `copy` e `open` viram passo da pessoa (`manual`). Só `open` com `auto` abre sozinho (ajustes do sistema).
-R8. Passo com `unlessExists` é pulado se o caminho já existe e, com `cloneOf`, é um clone desse endereço, com uma linha no log que diz que a pasta foi usada sem atualizar. Pasta que existe e não é clone desse endereço faz o passo falhar, com a pasta e o endereço no log, em português e em inglês, sem mexer nela (`core/install-plan.md` R24).
-R9. Erro num passo de um item pula os passos seguintes desse item e segue para o próximo item.
-R10. Erro num passo fora de item (pré-requisito), sem tolerância (`lenient`), encerra a tarefa.
-R11. Estado final: `error` se algum item ou passo falhou; senão `manual` se sobrou passo da pessoa; senão `done`.
-R12. Aprovação: a tarefa fica em `waiting` com o comando e o sha256. Aceitar roda o passo de novo; recusar falha o passo.
-R13. Cancelar tarefa na fila marca `canceled` e roda o que vem depois de cada tarefa (R15), sem rodar os passos. Cancelar tarefa rodando ou em espera também mata só os processos que os passos dela abriram pelo executor do agente, os de passo `fn` inclusive. Processo aberto fora da fila, como os do scan e da verificação de atualizações, segue até terminar. Cancelar na espera de aprovação mantém `canceled`.
-R14. "Limpar" tira as tarefas terminadas, devolve a lista à janela que pediu e manda a lista nova a todas as janelas pelo evento `jobs`; cada janela troca a lista que tem por ela.
-R15. Depois de cada tarefa: instalação com `ok` marca o item no registro; voltar com `ok` tira a versão usada; reescaneia, o que tira a versão guardada que ficou igual à em uso (veja `rollback-skip-whats-new.md`, R10); sincroniza a conta; em instalar, atualizar e voltar, reconfere as atualizações dos alvos.
-R16. Na janela, a tarefa em `waiting` fica sempre aberta e não fecha. Rodando, na fila ou a primeira da lista abre sozinha, e a pessoa pode fechar e abrir. Depois da espera, a tarefa segue aberta até a pessoa fechar.
-R17. A janela mostra: estado, barra de progresso, aprovação (aceitar ou recusar), "Sua vez" (copiar comando, abrir página, marcar como feito), passos, log e "copiar log".
-R18. Tarefa de atualizar mostra "Novidades da versão" de até 5 itens.
-R19. Quando uma tarefa que já está na lista da janela passa a `done`, `manual` ou `error`, a janela mostra um aviso na tela, uma vez por tarefa. `canceled` não avisa, nem tarefa que chega à janela já terminada. Com "Avisos" ligado, permissão do navegador concedida e a janela fora de vista, também manda uma notificação.
-R20. `cancel`, `clearJobs` e `answer` pedem a chave da janela.
-R21. Aceitar repassa ao passo o texto recebido (até 2000 caracteres) como sha aceito. O agente não compara esse texto com o sha256 mostrado; a janela manda o sha256 da aprovação.
-R22. Passo `exec`, `shell` ou `fn` cria o `cwd` se ele não existe. Programa ausente põe `! <arquivo>: not found` no log e o passo falha, salvo `lenient`. Passo com `refreshPath` (os pré-requisitos) relê o PATH depois de rodar.
-R23. Exceção num passo vira `error`, mesmo com `lenient`. Fora de item, com `lenient`, a tarefa segue.
-R24. Barra de progresso: 100% em qualquer estado final; antes disso, passos em `ok`, `error`, `manual`, `skipped` ou `canceled` sobre o total, sem contar `header`. O botão Cancelar só aparece em `queued`, `running` e `waiting`.
-R25. Com "Avisos" ligado, a permissão de notificação é pedida no clique que começa uma tarefa; ligar "Avisos" nos ajustes também pede.
-R26. Tarefa que chega à janela tira os alvos dela da lista de pendentes.
-R27. Cada passo `exec` ou `shell` tem dois limites: 15 minutos sem nenhuma saída e 2 horas no total. Um campo `timeout` (ms) no próprio passo vale no lugar dos dois. Ao estourar, os processos da tarefa morrem, o passo fica `error` como numa exceção (R23) e o log ganha uma linha com o limite.
+R1. One job at a time, in order of arrival.
+R2. Job types: `install`, `update`, `enable`, `disable`, `remove`, `rollback`.
+R3. States: `queued`, `running`, `waiting` (waiting for approval), `done`, `manual`, `error`, `canceled`.
+R4. The list keeps up to 60 jobs. Those still to run never leave; the oldest finished ones leave.
+R5. Log: up to 3000 lines per job, 2000 characters per line, with no ANSI codes. Blank lines are dropped and a lone `\r` becomes a line break. The window receives the last 400. Log sends are grouped in a single 120 ms timer, which sends the job that set it.
+R6. Step types: `header` (opens an item), `mkdir`, `exec`, `shell`, `fn`, `note`, `copy`, `open`.
+R7. `note`, `copy` and `open` become a manual step (`manual`). Only `open` with `auto` opens on its own (system settings).
+R8. A step with `unlessExists` is skipped if the path already exists and, with `cloneOf`, is a clone of that address, with a line in the log that says the folder was used without updating. A folder that exists and is not a clone of that address makes the step fail, with the folder and the address in the log, in Portuguese and English, without touching it (`core/install-plan.md` R24).
+R9. An error in an item's step skips the following steps of that item and moves on to the next item.
+R10. An error in a step outside an item (prerequisite), without tolerance (`lenient`), ends the job.
+R11. Final state: `error` if any item or step failed; otherwise `manual` if a manual step is left; otherwise `done`.
+R12. Approval: the job stays in `waiting` with the command and the sha256. Accepting runs the step again; refusing fails the step.
+R13. Cancelling a queued job marks it `canceled` and runs what comes after each job (R15), without running the steps. Cancelling a running or waiting job also kills only the processes its steps opened through the agent's executor, including those of `fn` steps. A process opened outside the queue, such as those of the scan and the update check, goes on until it ends. Cancelling while waiting for approval keeps `canceled`.
+R14. "Limpar" (Clear) removes the finished jobs, returns the list to the window that asked and sends the new list to every window through the `jobs` event; each window replaces the list it has with it.
+R15. After each job: an install with `ok` marks the item in the registry; a roll back with `ok` removes the used version; it rescans, which removes the saved version that became equal to the one in use (see `rollback-skip-whats-new.md`, R10); it syncs the account; on install, update and roll back, it rechecks the targets' updates.
+R16. In the window, a job in `waiting` always stays open and does not close. Running, queued or the first in the list opens on its own, and the user can close and open it. After the wait, the job stays open until the user closes it.
+R17. The window shows: state, progress bar, approval (accept or refuse), "Sua vez" (Your turn) (copy command, open page, mark as done), steps, log and "copiar log" (copy log).
+R18. An update job shows "Novidades da versão" (What's new) for up to 5 items.
+R19. When a job already in the window's list moves to `done`, `manual` or `error`, the window shows a toast, once per job. `canceled` does not notify, nor does a job that reaches the window already finished. With "Avisos" (notifications) on, browser permission granted and the window out of view, it also sends a notification.
+R20. `cancel`, `clearJobs` and `answer` ask for the window key.
+R21. Accepting passes the received text (up to 2000 characters) to the step as the accepted sha. The agent does not compare that text with the sha256 shown; the window sends the approval's sha256.
+R22. An `exec`, `shell` or `fn` step creates the `cwd` if it does not exist. A missing program puts `! <arquivo>: not found` in the log and the step fails, unless `lenient`. A step with `refreshPath` (the prerequisites) rereads the PATH after running.
+R23. An exception in a step becomes `error`, even with `lenient`. Outside an item, with `lenient`, the job goes on.
+R24. Progress bar: 100% in any final state; before that, steps in `ok`, `error`, `manual`, `skipped` or `canceled` over the total, not counting `header`. The Cancel button only shows in `queued`, `running` and `waiting`.
+R25. With "Avisos" (notifications) on, the notification permission is asked on the click that starts a job; turning "Avisos" on in the settings also asks.
+R26. A job that reaches the window removes its targets from the pending list.
+R27. Each `exec` or `shell` step has two limits: 15 minutes without any output and 2 hours in total. A `timeout` field (ms) in the step itself replaces both. When one runs out, the job's processes die, the step becomes `error` as in an exception (R23) and the log gets a line with the limit.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/jobs.ts:58` — a fila; passo e limites de tempo em `:85`; execução de uma tarefa em `:185`; cancelar, responder e limpar em `:259`
-- `apps/gerenciador/src/agente/rpc.ts:200-204` — `cancel`, `answer` e `clearJobs` vindos da janela
-- `apps/gerenciador/src/agente/controller.ts:236` — o que roda depois de cada tarefa
-- `apps/gerenciador/src/agente/exec.ts:125` — processos filhos; `:276` — a marca da tarefa em cada processo e a morte só dos dela
-- `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:42` — quais tarefas abrem e "Limpar"
-- `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:20` — cartão da tarefa
-- `apps/gerenciador/src/interface/src/features/activity/ManualSteps.tsx:9` — "Sua vez"
-- `apps/gerenciador/src/interface/src/state/events.ts:13` — tarefa chegando à janela e aviso de fim
-- `apps/gerenciador/src/interface/src/lib/avisos.ts:12` — pedido de permissão (`:12`) e notificação (`:26`)
+- `apps/gerenciador/src/agente/jobs.ts:58` — the queue; step and time limits in `:85`; running a job in `:185`; cancel, answer and clear in `:259`
+- `apps/gerenciador/src/agente/rpc.ts:200-204` — `cancel`, `answer` and `clearJobs` coming from the window
+- `apps/gerenciador/src/agente/controller.ts:236` — what runs after each job
+- `apps/gerenciador/src/agente/exec.ts:125` — child processes; `:276` — the job mark on each process and killing only its own
+- `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:42` — which jobs open and "Limpar" (Clear)
+- `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:20` — job card
+- `apps/gerenciador/src/interface/src/features/activity/ManualSteps.tsx:9` — "Sua vez" (Your turn)
+- `apps/gerenciador/src/interface/src/state/events.ts:13` — job reaching the window and end toast
+- `apps/gerenciador/src/interface/src/lib/avisos.ts:12` — permission request (`:12`) and notification (`:26`)
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/agente/core.test.ts` — passos, passo manual, erro tolerado, aprovação, cancelar, limite de 60 e ordem; `:477` — cancelar mata só os processos da tarefa (passo `exec` e `fn`), os limites de 15 minutos e de 2 horas e o `timeout` do passo (R13, R27).
-- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — pasta que já existe e não é clone do endereço falha sem mudar; clone do mesmo endereço é pulado (R8).
-- `apps/gerenciador/tests/interface/regressoes.test.tsx` — o "há quanto tempo" avança com a tela aberta.
-- `apps/gerenciador/tests/agente/telas-instalados-descobrir.test.ts` e `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — "Limpar" manda o evento `jobs` e a janela troca a lista (R14).
-- Aprovar e cancelar pela janela, abrir e fechar tarefas e os avisos de fim não têm teste.
+- `apps/gerenciador/tests/agente/core.test.ts` — steps, manual step, tolerated error, approval, cancel, limit of 60 and order; `:477` — cancel kills only the job's processes (`exec` and `fn` step), the 15-minute and 2-hour limits and the step `timeout` (R13, R27).
+- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — a folder that already exists and is not a clone of the address fails without changes; a clone of the same address is skipped (R8).
+- `apps/gerenciador/tests/interface/regressoes.test.tsx` — the "há quanto tempo" (how long ago) moves forward with the screen open.
+- `apps/gerenciador/tests/agente/telas-instalados-descobrir.test.ts` and `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — "Limpar" (Clear) sends the `jobs` event and the window replaces the list (R14).
+- Approving and cancelling from the window, opening and closing jobs and the end toasts have no test.
 
-## Falhas conhecidas
+## Known failures
 
-- A fila não é gravada em disco: reiniciar o agente perde as tarefas e os logs.
-- O passo `fn` que manda para a lixeira abre o PowerShell ou o `gio` fora do executor do agente: cancelar não mata esse processo, e a fila só segue quando ele termina (até 10 minutos). `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/sistema.ts:41`
-- Passo `fn` não tem limite de tempo próprio na fila: vale só o de cada programa que ele abre. `apps/gerenciador/src/agente/jobs.ts:110`
-- Na espera de aprovação, clicar para fechar a tarefa não faz nada: `waiting` ignora o que a pessoa fechou. `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:43`
+- The queue is not written to disk: restarting the agent loses the jobs and the logs.
+- The `fn` step that sends to the trash opens PowerShell or `gio` outside the agent's executor: cancelling does not kill that process, and the queue only goes on when it ends (up to 10 minutes). `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/sistema.ts:41`
+- An `fn` step has no time limit of its own in the queue: only the limit of each program it opens applies. `apps/gerenciador/src/agente/jobs.ts:110`
+- While waiting for approval, clicking to close the job does nothing: `waiting` ignores what the user closed. `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:43`

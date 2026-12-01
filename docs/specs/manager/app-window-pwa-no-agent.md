@@ -1,60 +1,60 @@
-# Janela de app, PWA e tela sem agente
+# App window, PWA and no-agent screen
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-A janela é uma página do navegador que o agente serve. Ela abre em modo "app" (sem barra de endereço), pode ser instalada como PWA e continua abrindo com o agente desligado, quando mostra como ligar de novo.
+The window is a browser page that the agent serves. It opens in "app" mode (no address bar), can be installed as a PWA and keeps opening with the agent off, when it shows how to start it again.
 
-## Regras
+## Rules
 
-R1. Abrir a janela: `--app=<url> --window-size=1280,840` no Chrome, Edge ou Brave (e Chromium no Mac e no Linux).
-R2. No Windows, usa o navegador padrão se for Chrome, Edge ou Brave; senão, o Edge. No Mac e no Linux, o primeiro da lista que existir.
-R3. Sem nenhum desses navegadores, abre a URL no navegador padrão.
-R4. Só abre URL `http:` ou `https:`. A única exceção é `ms-settings:appsfeatures`, no Windows.
-R5. Links para fora (`ExternalLink`), no app: o clique chama `open({url})` e a própria janela faz `window.open(url, '_blank', 'noopener,noreferrer')`, sem conferir o esquema. Na demonstração: o link segue nativo, com `target="_blank"` e `rel="noopener"`. Pastas e "mostrar na pasta" quem abre é o agente, no gerenciador de arquivos.
-R6. Abrir a pasta de um programa ou de um app do Mac mostra o arquivo na pasta, sem rodar.
-R7. PWA: manifesto `standalone` (também em `display_override`), `lang` `pt-BR`, ícones de 192 e 512 e um de 512 `maskable`. "Instalar como app" aparece na barra lateral quando o navegador oferece e a janela ainda não é o app instalado.
-R8. O service worker só é registrado em `127.0.0.1` ou `localhost`, e não na demonstração.
-R9. O service worker guarda `/`, o manifesto, o ícone e os `/assets/`. Nunca guarda `/api/`, `/entrar` nem `/saude`. Ignora pedidos que não são `GET` e os de outra origem.
-R10. Navegação: rede primeiro; sem rede, a página guardada. A cada página nova guardada, apaga os `/assets/` que o HTML não cita.
-R11. Sem o agente (falha de rede no `boot`), a janela mostra "O agente está desligado". Sem sessão (401), "Entre pelo atalho". Outro erro, "Algo deu errado". Sempre com o comando `specialist-agent abrir` e "Tentar de novo", que recarrega a página.
-R12. Essa tela não usa React e escolhe o idioma pelo navegador: português se algum idioma começa por `pt`, senão inglês.
-R13. A janela recebe eventos por SSE. Se a conexão cai, aparece a faixa "Sem conexão com o agente. Tentando de novo...". Quando o agente volta (evento `pronto`), a página recarrega.
-R14. Atalhos: `Esc` fecha o modal ou, sem modal, a gaveta. `Ctrl/Cmd+F` foca a busca da tela (`main input[data-search]`); sem esse campo, a busca do navegador abre.
-R15. Menu lateral: Instalados, Na web, Descobrir, Packs, Uso, Fila, Meu PC, Ajustes. Instalados mostra o número de atualizações (ou o total); Fila mostra as tarefas ativas.
-R16. Rodapé lateral: "Apoiar" (`<site>/apoie`), "Cursos" (`<site>/#cursos`, só se o feed traz `cursos`) e "Site". Sem anúncio.
-R17. Trocar de tela volta a rolagem para o topo.
-R18. A tela sem agente põe o título `Specialist Agent` e manda abrir pelo atalho do computador (menu Iniciar, Aplicativos ou Launchpad).
-R19. O service worker novo assume na hora (`skipWaiting` e `clients.claim`) e, ao ativar, apaga os caches de outro nome.
-R20. Toda navegação bem-sucedida, em qualquer caminho, grava o HTML na chave `/`. Sem rede, qualquer caminho recebe esse `/`.
-R21. A conexão SSE só abre no primeiro `api.on()`, que o `App` faz ao montar, depois do `boot`.
-R22. Depois de uma queda, qualquer `pronto` recarrega a página. A versão que o `pronto` traz não é lida.
-R23. O evento `appinstalled` esconde "Instalar como app". Depois de `instalarComoApp`, o convite é descartado, mesmo se a pessoa recusar.
-R24. Na demonstração, `open` só abre URL `http:` ou `https:`, com `noopener`.
+R1. Opening the window: `--app=<url> --window-size=1280,840` in Chrome, Edge or Brave (and Chromium on Mac and Linux).
+R2. On Windows, it uses the default browser if it is Chrome, Edge or Brave; otherwise, Edge. On Mac and Linux, the first one in the list that exists.
+R3. With none of these browsers, it opens the URL in the default browser.
+R4. It only opens an `http:` or `https:` URL. The only exception is `ms-settings:appsfeatures`, on Windows.
+R5. External links (`ExternalLink`), in the app: the click calls `open({url})` and the window itself does `window.open(url, '_blank', 'noopener,noreferrer')`, without checking the scheme. In the demo: the link stays native, with `target="_blank"` and `rel="noopener"`. Folders and "mostrar na pasta" (show in folder) are opened by the agent, in the file manager.
+R6. Opening the folder of an app or of a Mac app shows the file in the folder, without running it.
+R7. PWA: `standalone` manifest (also in `display_override`), `lang` `pt-BR`, icons of 192 and 512 and one 512 `maskable`. "Instalar como app" (Install as app) shows in the sidebar when the browser offers it and the window is not yet the installed app.
+R8. The service worker is only registered on `127.0.0.1` or `localhost`, and not in the demo.
+R9. The service worker caches `/`, the manifest, the icon and `/assets/`. It never caches `/api/`, `/entrar` or `/saude`. It ignores requests that are not `GET` and those from another origin.
+R10. Navigation: network first; with no network, the cached page. On every new cached page, it deletes the `/assets/` that the HTML does not cite.
+R11. Without the agent (network failure in `boot`), the window shows "O agente está desligado". Without a session (401), "Entre pelo atalho". Any other error, "Algo deu errado". Always with the `specialist-agent abrir` command and "Tentar de novo", which reloads the page.
+R12. This screen does not use React and picks the language from the browser: Portuguese if any language starts with `pt`, otherwise English.
+R13. The window receives events through SSE. If the connection drops, the banner "Sem conexão com o agente. Tentando de novo..." (Lost connection to the agent. Retrying...) shows. When the agent comes back (`pronto` event), the page reloads.
+R14. Shortcuts: `Esc` closes the modal or, with no modal, the drawer. `Ctrl/Cmd+F` focuses the screen's search (`main input[data-search]`); without that field, the browser search opens.
+R15. Side menu: "Instalados" (Installed), "Na web" (On the web), "Descobrir" (Discover), "Packs", "Uso" (Usage), "Fila" (Activity), "Meu PC" (My PC), "Ajustes" (Settings). Installed shows the number of updates (or the total); Fila (Activity) shows the active jobs.
+R16. Side footer: "Apoiar" (Support) (`<site>/apoie`), "Cursos" (Courses) (`<site>/#cursos`, only if the feed brings `cursos`) and "Site" (Website). No ads.
+R17. Switching screens scrolls back to the top.
+R18. The no-agent screen sets the title `Specialist Agent` and says to open it from the computer shortcut (Start menu, Applications or Launchpad).
+R19. The new service worker takes over at once (`skipWaiting` and `clients.claim`) and, on activation, deletes caches with another name.
+R20. Every successful navigation, on any path, writes the HTML under the `/` key. With no network, any path receives that `/`.
+R21. The SSE connection only opens on the first `api.on()`, which `App` does on mount, after `boot`.
+R22. After a drop, any `pronto` reloads the page. The version that `pronto` brings is not read.
+R23. The `appinstalled` event hides "Instalar como app" (Install as app). After `instalarComoApp`, the prompt is discarded, even if the user declines.
+R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/sistema.ts:75` — URLs permitidas (`:125` navegadores com modo app, `:276` abrir a janela)
-- `apps/gerenciador/src/interface/src/main.tsx:15` — registra o SW e decide entre o `App` e a tela sem agente
+- `apps/gerenciador/src/agente/sistema.ts:75` — allowed URLs (`:125` browsers with app mode, `:276` opening the window)
+- `apps/gerenciador/src/interface/src/main.tsx:15` — registers the SW and decides between `App` and the no-agent screen
 - `apps/gerenciador/src/interface/public/sw.js:3` — service worker
-- `apps/gerenciador/src/interface/public/manifest.webmanifest` — manifesto
-- `apps/gerenciador/src/interface/src/pwa.ts:16` — convite de instalar e registro; botão em `apps/gerenciador/src/interface/src/features/shell/InstalarApp.tsx`
-- `apps/gerenciador/src/interface/src/tela-sem-agente.ts:20` — tela sem agente
-- `apps/gerenciador/src/interface/src/api/http.ts:108` — SSE, recarregar e `open`; servidor em `apps/gerenciador/src/agente/servidor.ts:273` e `apps/gerenciador/src/agente/eventos.ts:31`
-- `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:12` — links para fora; demonstração em `apps/gerenciador/src/interface/src/api/demo/index.ts:155`
-- `apps/gerenciador/src/interface/src/App.tsx:27` — atalhos
-- `apps/gerenciador/src/interface/src/features/shell/Sidebar.tsx:11` — menu; `Layout.tsx` (rolagem e faixa), `ConexaoAgente.tsx` (faixa), `SideFoot.tsx` (rodapé)
+- `apps/gerenciador/src/interface/public/manifest.webmanifest` — manifest
+- `apps/gerenciador/src/interface/src/pwa.ts:16` — install prompt and registration; button in `apps/gerenciador/src/interface/src/features/shell/InstalarApp.tsx`
+- `apps/gerenciador/src/interface/src/tela-sem-agente.ts:20` — no-agent screen
+- `apps/gerenciador/src/interface/src/api/http.ts:108` — SSE, reload and `open`; server in `apps/gerenciador/src/agente/servidor.ts:273` and `apps/gerenciador/src/agente/eventos.ts:31`
+- `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:12` — external links; demo in `apps/gerenciador/src/interface/src/api/demo/index.ts:155`
+- `apps/gerenciador/src/interface/src/App.tsx:27` — shortcuts
+- `apps/gerenciador/src/interface/src/features/shell/Sidebar.tsx:11` — menu; `Layout.tsx` (scroll and banner), `ConexaoAgente.tsx` (banner), `SideFoot.tsx` (footer)
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/agente/agente.test.ts` — só endereços da web, janela de app no padrão do Windows, pasta de programa sem rodar.
-- `apps/gerenciador/tests/interface/app.test.tsx` — cada tela do menu abre; `Esc` fecha a gaveta.
-- PWA, service worker, tela sem agente, `ExternalLink` e SSE no cliente não têm teste.
+- `apps/gerenciador/tests/agente/agente.test.ts` — web addresses only, app window on the Windows default, app folder without running it.
+- `apps/gerenciador/tests/interface/app.test.tsx` — each menu screen opens; `Esc` closes the drawer.
+- PWA, service worker, no-agent screen, `ExternalLink` and SSE on the client have no test.
 
-## Falhas conhecidas
+## Known failures
 
-- No app, `window.open` recebe a URL sem conferir o esquema. As URLs vêm do catálogo e do feed. `apps/gerenciador/src/interface/src/api/http.ts:139`
-- Com 401 no SSE, a faixa "Tentando de novo" fica para sempre. O servidor responde 401 em `/api/eventos` sem sessão (`apps/gerenciador/src/agente/servidor.ts:273`), e o `EventSource` não reconecta depois de resposta que não é 200. `apps/gerenciador/src/interface/src/api/http.ts:115`
-- A faixa só some recarregando a página: `EVENTO_CONEXAO` só é disparado com `detail: true`, embora o comentário fale em `false` quando volta. `apps/gerenciador/src/interface/src/api/http.ts:118`
-- No Firefox e no Safari não há modo app nem PWA: a janela abre como aba comum. `apps/gerenciador/src/agente/sistema.ts:125`
+- In the app, `window.open` receives the URL without checking the scheme. The URLs come from the catalog and the feed. `apps/gerenciador/src/interface/src/api/http.ts:139`
+- With 401 on SSE, the "Tentando de novo" (Retrying) banner stays forever. The server answers 401 on `/api/eventos` without a session (`apps/gerenciador/src/agente/servidor.ts:273`), and `EventSource` does not reconnect after a response that is not 200. `apps/gerenciador/src/interface/src/api/http.ts:115`
+- The banner only goes away by reloading the page: `EVENTO_CONEXAO` is only fired with `detail: true`, although the comment speaks of `false` when it comes back. `apps/gerenciador/src/interface/src/api/http.ts:118`
+- In Firefox and Safari there is no app mode or PWA: the window opens as a normal tab. `apps/gerenciador/src/agente/sistema.ts:125`

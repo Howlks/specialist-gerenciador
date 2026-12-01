@@ -1,59 +1,59 @@
-# Voltar versão, ignorar versão e novidades
+# Roll back, skip version and what's new
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-Antes de cada atualização, o agente guarda a versão em uso. Com isso a pessoa pode voltar para ela. Também dá para esconder o aviso de uma versão específica e ler as novidades antes de atualizar.
+Before each update, the agent saves the version in use. With that the user can roll back to it. It is also possible to hide the notice for a specific version and read what's new before updating.
 
-## Regras
+## Rules
 
-R1. Antes de atualizar, guarda por coisa: commit do git, versão (menos `latest`), pacote do npm, versões do pip (`uv pip freeze`, 30 s, só os pacotes do item) e o código `SA-` do plano.
-R2. Sem commit, versão nem pip, nada é guardado.
-R3. Guarda até 5 versões por coisa, da mais nova para a mais velha, em `~/.specialist-agent/versoes-anteriores.json`. Ao guardar, sai da lista a que tem o mesmo `version`, o mesmo `commit` e as mesmas versões do pip da nova.
-R4. Como volta: skill e pasta com commit, por `git -C <pasta> reset --keep <commit>`, mais o pip guardado, se houver. Nada é apagado: o git recusa só se houver mudança local num arquivo que difere entre o commit atual e o alvo; as outras mudanças locais ficam.
-R5. Pasta só com pip: `uv pip install --torch-backend=auto "pacote==versão" …`.
-R6. Programa do npm: `npm install -g <pacote>@<versão>`.
-R7. Plugin e programa sem npm: a página de releases do GitHub filtrada pela versão, como passo da pessoa.
-R8. Sem jeito de voltar, a coisa não mostra o botão.
-R9. A volta pede a chave da janela e sempre passa pelo modal, que mostra a versão alvo, de quando é, o código do plano e se é passo manual.
-R10. Depois de uma volta com resultado `ok`, a versão usada sai da lista. A cada leitura do que está instalado (a do início do agente, a do fim de cada tarefa, inclusive a cancelada na fila, e o botão), a versão guardada mais nova que ficou igual à em uso (mesmos `version`, `commit` e pip) sai da lista e a anterior volta ao topo: a atualização não mudou nada (falhou, já estava na última, foi cancelada ou se perdeu ao fechar o agente) ou a volta já aconteceu (inclusive a feita pela pessoa, como a do plugin pela página). Ficam de fora as coisas que estiveram numa tarefa na fila, rodando ou em espera em algum momento da leitura (antes dela, depois dela ou depois de cada espera da conferência), as que estão sendo guardadas para uma atualização e as que ganharam uma versão guardada nova durante a leitura: a leitura pode ser de antes da tarefa. Com versão ou commit diferentes, nem lê o pip; com pip guardado e sem conseguir ler o pip de agora, nada sai. O pip já lido diferente do guardado não é lido de novo enquanto a versão guardada mais nova e a hora da última mudança do `site-packages` do `.venv` da pasta ficam as mesmas; sem `.venv`, é lido a cada leitura.
-R11. Ignorar: `ignoreVersion(chave, versão)`, só com a chave da janela (sem ela, 403 `confirmar`). A versão segue `^[\w.+-]{1,64}$`. Chave desconhecida ou versão inválida dá erro.
-R12. Versão ignorada: a situação vira `atualizado` com a marca `ignored`, enquanto a última versão for igual à ignorada. A marca fica gravada até `ignoreVersion(chave, null)`, que volta a avisar.
-R13. Novidades por commit: só o link `https://github.com/<repo>/compare/<de>...<para|HEAD>`, sem chamar a rede. Com atualização pendente (situação `atualizar` para uma versão diferente da em uso: a gaveta e a tarefa que ainda não rodou), o `de` é o commit em uso; sem ele, o commit guardado mais novo. Senão (a tarefa terminada na Fila, com a versão nova já em uso), o `de` é o commit guardado mais novo; sem ele, o em uso. O `from` das novidades por versão segue a mesma regra com a versão.
-R14. Novidades por versão: API do GitHub, nesta ordem: `releases/tags/v<versão>`, `releases/tags/<versão>`. Sem tag correspondente, só os links (nunca as notas de outra versão). `releases/latest` só vale quando a última versão não é conhecida. 8 s cada.
-R15. As notas perdem as tags HTML e são cortadas em 6000 caracteres. A janela mostra como texto puro (`<pre>`). O título é cortado em 200 caracteres e aparece mesmo sem notas.
-R16. O link da release só vale se for do próprio repositório; senão usa a página de releases.
-R17. Sem internet, sem notas ou com `SA_NO_NET`: só os links. Sem repositório conhecido: nada.
-R18. As novidades só são buscadas quando a pessoa abre a seção. Na gaveta, aparecem só com a situação `atualizar`. Na Fila, só em tarefas `update` e só para os 5 primeiros itens.
-R19. Só a versão guardada mais nova é mostrada e restaurada; as outras ficam no arquivo.
-R20. O link `?voltar=<chave>` (chave `^[\w:@./-]{1,200}$`) abre o modal de voltar. Sem versão guardada para a chave, nada abre.
-R21. Depois de instalar, atualizar ou voltar, o agente verifica de novo as atualizações só das coisas da tarefa.
-R22. Se `versoes-anteriores.json` não grava antes de uma atualização, a versão guardada vale na memória (o botão de voltar aparece) e a tarefa começa com um passo de aviso: a linha no log cita o arquivo, o erro e que o Voltar versão vale só até o agente reiniciar. A atualização segue. A gravação seguinte que dá certo leva tudo o que está na memória.
-R23. `ignoreVersion` sem conseguir gravar dá erro e a marca não fica valendo; a janela mostra `Não consegui fazer isso agora.` e a situação fica como estava.
+R1. Before updating, it saves per thing: git commit, version (except `latest`), npm package, pip versions (`uv pip freeze`, 30 s, only the item's packages) and the plan's `SA-` code.
+R2. With no commit, version or pip, nothing is saved.
+R3. It saves up to 5 versions per thing, from newest to oldest, in `~/.specialist-agent/versoes-anteriores.json`. When saving, the entry with the same `version`, the same `commit` and the same pip versions as the new one leaves the list.
+R4. How it rolls back: skill and folder with a commit, through `git -C <pasta> reset --keep <commit>`, plus the saved pip, if any. Nothing is deleted: git refuses only if there is a local change in a file that differs between the current commit and the target; the other local changes stay.
+R5. Folder with pip only: `uv pip install --torch-backend=auto "pacote==versão" …`.
+R6. npm app: `npm install -g <pacote>@<versão>`.
+R7. Plugin and app without npm: the GitHub releases page filtered by the version, as a manual step.
+R8. With no way to roll back, the thing does not show the button.
+R9. Roll back asks for the window key and always goes through the modal, which shows the target version, when it is from, the plan code and whether it is a manual step.
+R10. After a roll back with result `ok`, the used version leaves the list. On every read of what is installed (the one at agent start, the one at the end of each job, including one cancelled in the queue, and the button), the newest saved version that became equal to the one in use (same `version`, `commit` and pip) leaves the list and the previous one goes back to the top: the update changed nothing (it failed, it was already on the latest, it was cancelled or it was lost when the agent closed) or the roll back already happened (including one done by the user, such as the plugin one through the page). Left out are the things that were in a job queued, running or waiting at any moment of the read (before it, after it or after each wait of the check), those being saved for an update and those that got a new saved version during the read: the read may be from before the job. With a different version or commit, it does not even read pip; with pip saved and no way to read the current pip, nothing leaves. A pip already read as different from the saved one is not read again while the newest saved version and the last change time of the folder's `.venv` `site-packages` stay the same; with no `.venv`, it is read on every read.
+R11. Skip: `ignoreVersion(chave, versão)`, only with the window key (without it, 403 `confirmar`). The version follows `^[\w.+-]{1,64}$`. An unknown key or an invalid version gives an error.
+R12. Skipped version: the status becomes `atualizado` with the `ignored` mark, as long as the latest version is equal to the skipped one. The mark stays saved until `ignoreVersion(chave, null)`, which warns again.
+R13. What's new by commit: only the link `https://github.com/<repo>/compare/<de>...<para|HEAD>`, without calling the network. With a pending update (status `atualizar` to a version different from the one in use: the drawer and the job that has not run yet), the `de` is the commit in use; without it, the newest saved commit. Otherwise (the finished job in the Fila (Activity) screen, with the new version already in use), the `de` is the newest saved commit; without it, the one in use. The `from` of what's new by version follows the same rule with the version.
+R14. What's new by version: GitHub API, in this order: `releases/tags/v<versão>`, `releases/tags/<versão>`. With no matching tag, only the links (never the notes of another version). `releases/latest` only applies when the latest version is not known. 8 s each.
+R15. The notes lose the HTML tags and are cut at 6000 characters. The window shows them as plain text (`<pre>`). The title is cut at 200 characters and shows even without notes.
+R16. The release link only counts if it is from the repository itself; otherwise it uses the releases page.
+R17. With no internet, no notes or with `SA_NO_NET`: only the links. With no known repository: nothing.
+R18. What's new is only fetched when the user opens the section. In the drawer, it shows only with the `atualizar` status. In the Fila (Activity) screen, only in `update` jobs and only for the first 5 items.
+R19. Only the newest saved version is shown and restored; the others stay in the file.
+R20. The `?voltar=<chave>` link (key `^[\w:@./-]{1,200}$`) opens the roll back modal. With no saved version for the key, nothing opens.
+R21. After install, update or roll back, the agent checks again for updates only of the job's things.
+R22. If `versoes-anteriores.json` does not save before an update, the saved version holds in memory (the roll back button shows) and the job starts with a warning step: the line in the log cites the file, the error and that Roll back only works until the agent restarts. The update goes on. The next write that works carries everything in memory.
+R23. `ignoreVersion` that cannot write gives an error and the mark does not take effect; the window shows `Não consegui fazer isso agora.` (Couldn't do that right now.) and the status stays as it was.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/versoes.ts:60` — o que é guardado; `:84` — a marca do pip (R10); `:112` — a mesma versão (R3, R10)
-- `apps/gerenciador/src/agente/versoes.ts:124` — como cada coisa volta
-- `apps/gerenciador/src/agente/versoes.ts:137` — passos de voltar
-- `apps/gerenciador/src/agente/versoes.ts:162` — versão ignorada
-- `apps/gerenciador/src/agente/versoes.ts:181` — gravação e a falha guardada; `:222` — a guardada igual à em uso sai (R10); `:354` — passo de aviso da tarefa
-- `apps/gerenciador/src/agente/versoes.ts:315` — novidades
-- `apps/gerenciador/src/agente/rpc.ts:150` — chamadas `rollback`, `ignoreVersion`, `changelog`
-- `apps/gerenciador/src/agente/controller.ts:236` — depois da tarefa: tira a versão usada e verifica de novo; `:102` — a cada leitura, a guardada igual à em uso sai (R10); `apps/gerenciador/src/agente/jobs.ts:259` — a tarefa cancelada na fila também passa pelo fim
-- `apps/gerenciador/src/interface/src/features/versoes/Versoes.tsx:14` — novidades, ações na gaveta e modal de voltar
-- `apps/gerenciador/src/interface/src/pedido-da-url.ts:26` — link `?voltar=`
+- `apps/gerenciador/src/agente/versoes.ts:60` — what is saved; `:84` — the pip mark (R10); `:112` — the same version (R3, R10)
+- `apps/gerenciador/src/agente/versoes.ts:124` — how each thing rolls back
+- `apps/gerenciador/src/agente/versoes.ts:137` — roll back steps
+- `apps/gerenciador/src/agente/versoes.ts:162` — skipped version
+- `apps/gerenciador/src/agente/versoes.ts:181` — write and the stored failure; `:222` — the saved one equal to the one in use leaves (R10); `:354` — job warning step
+- `apps/gerenciador/src/agente/versoes.ts:315` — what's new
+- `apps/gerenciador/src/agente/rpc.ts:150` — the `rollback`, `ignoreVersion`, `changelog` calls
+- `apps/gerenciador/src/agente/controller.ts:236` — after the job: removes the used version and checks again; `:102` — on every read, the saved one equal to the one in use leaves (R10); `apps/gerenciador/src/agente/jobs.ts:259` — the job cancelled in the queue also goes through the end
+- `apps/gerenciador/src/interface/src/features/versoes/Versoes.tsx:14` — what's new, actions in the drawer and roll back modal
+- `apps/gerenciador/src/interface/src/pedido-da-url.ts:26` — `?voltar=` link
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/agente/versoes.test.ts` — o que é guardado, limite de 5 (só com commit), cada jeito de voltar, ignorar, novidades por commit e por versão, sem internet.
-- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — tirar a repetida com pip (R3), atualização que não mudou nada, pip que não deu para ler, volta manual, a versão sendo guardada, a atualização guardada no meio da conferência e o pip que não é lido de novo até o `.venv` mudar (R10), `de` das novidades antes e depois de atualizar (R13); com o agente numa casa falsa: atualização que termina sem mudar o commit, cancelada na fila, terminada no meio de uma leitura, perdida ao reiniciar, volta `ok` e volta feita pela pessoa (R10).
-- `apps/gerenciador/tests/interface/versoes.test.tsx` — modal de voltar, ignorar e desfazer, novidades só ao abrir.
-- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — arquivo que não grava: versão na memória, aviso na tarefa em português e inglês, gravação seguinte e erro ao ignorar (R22, R23); `apps/gerenciador/tests/interface/versao-nao-gravada.test.ts` — o aviso na janela (R23).
+- `apps/gerenciador/tests/agente/versoes.test.ts` — what is saved, limit of 5 (only with commit), each way of rolling back, skip, what's new by commit and by version, no internet.
+- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — removing the repeat with pip (R3), update that changed nothing, pip that could not be read, manual roll back, the version being saved, the update saved in the middle of the check and the pip that is not read again until `.venv` changes (R10), `de` of what's new before and after updating (R13); with the agent in a fake home: update that ends without changing the commit, cancelled in the queue, finished in the middle of a read, lost on restart, roll back `ok` and roll back done by the user (R10).
+- `apps/gerenciador/tests/interface/versoes.test.tsx` — roll back modal, skip and undo, what's new only on open.
+- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — file that does not save: version in memory, warning in the job in Portuguese and English, next write and error on skip (R22, R23); `apps/gerenciador/tests/interface/versao-nao-gravada.test.ts` — the warning in the window (R23).
 
-## Falhas conhecidas
+## Known failures
 
-- Se o filtro tira todos os pacotes do pip, o passo vira `uv pip install --torch-backend=auto` sem pacote (suspeita: o uv recusa e a volta falha). `apps/gerenciador/src/agente/versoes.ts:153`
-- A API do GitHub é chamada sem token: o limite de 60 pedidos por hora por IP esgota fácil. `apps/gerenciador/src/agente/versoes.ts:337`
-- Plugin não tem como fixar versão: voltar de verdade depende de a pessoa baixar à mão.
+- If the filter removes all pip packages, the step becomes `uv pip install --torch-backend=auto` with no package (suspected: uv refuses and the roll back fails). `apps/gerenciador/src/agente/versoes.ts:153`
+- The GitHub API is called without a token: the limit of 60 requests per hour per IP runs out easily. `apps/gerenciador/src/agente/versoes.ts:337`
+- A plugin has no way to pin a version: really rolling back depends on the user downloading by hand.

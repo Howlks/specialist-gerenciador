@@ -1,74 +1,74 @@
-# Arquivos no disco
+# Files on disk
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-Mapa de tudo o que o agente lê e grava no computador. Tudo fica na pasta do usuário, sem administrador. `SA_HOME` troca a pasta do usuário no gerenciador e nos caminhos do agente (usado nos testes); `CLAUDE_CONFIG_DIR` troca a do Claude Code.
+Map of everything the agent reads and writes on the computer. Everything lives in the home folder, without administrator rights. `SA_HOME` changes the home folder in the manager and in the agent paths (used in tests); `CLAUDE_CONFIG_DIR` changes Claude Code's.
 
-## Regras
+## Rules
 
-R1. Dados do agente em `~/.specialist-agent/`:
+R1. Agent data in `~/.specialist-agent/`:
 
-| Caminho | O que tem | Quem grava |
+| Path | What it holds | Who writes it |
 | --- | --- | --- |
-| `agente.json` | código secreto, geração, porta, pid, versão, início (modo 600) | `estado.ts` |
-| `janelas.json` | sha256 das 20 chaves de janela (modo 600) | `servidor.ts` |
-| `app-settings.json` | ajustes e `lastCheck` | `store.ts` |
-| `registry.json` | o que o app instalou ou a pessoa marcou | `store.ts` |
-| `status.json` | situação de cada coisa instalada | `controller.ts` |
-| `usage.json` | índice de uso por arquivo e por dia | `usage.ts` |
-| `versoes-anteriores.json` | versões para voltar e versões ignoradas | `versoes.ts` |
-| `web.json` | skills levadas para a web | `web.ts` |
-| `catalog.json` | catálogo baixado do site | `catalog.ts` e o terminal (`packages/cli/src/context.ts:67`) |
-| `app-feed.json` | feed baixado do site | `catalog.ts` |
-| `disabled/skills/` | pastas das skills desligadas | `claude.ts` |
-| `disabled/mcp.json` | configuração dos conectores desligados (modo 600) | `claude.ts` |
-| `lixeira/` | pastas removidas quando o sistema não tem lixeira | `sistema.ts` |
-| `logs/agente.log`, `.1` | registro; passou de 1 MB, vira `.1` (`log.ts:6,25`) | `log.ts` |
-| `conta/conta.json` | refresh token do Google (modo 600) | `account/cofre.ts` |
-| `conta/perfil.json`, `conta/dispositivo.json` | perfil local e id do computador | `account/local.ts` |
-| `agente/versoes/<v>/`, `agente/atual.json`, `agente/iniciar.mjs`, `agente/icone.*` | o agente instalado, o carregador e o ícone dos atalhos | `atualizacao.ts` e `packages/cli` |
+| `agente.json` | secret code, generation, port, pid, version, start (mode 600) | `estado.ts` |
+| `janelas.json` | sha256 of the 20 window keys (mode 600) | `servidor.ts` |
+| `app-settings.json` | settings and `lastCheck` | `store.ts` |
+| `registry.json` | what the app installed or the user marked | `store.ts` |
+| `status.json` | status of each installed thing | `controller.ts` |
+| `usage.json` | usage index by file and by day | `usage.ts` |
+| `versoes-anteriores.json` | versions to roll back to and skipped versions | `versoes.ts` |
+| `web.json` | skills taken to the web | `web.ts` |
+| `catalog.json` | catalog downloaded from the website | `catalog.ts` and the terminal (`packages/cli/src/context.ts:67`) |
+| `app-feed.json` | feed downloaded from the website | `catalog.ts` |
+| `disabled/skills/` | folders of disabled skills | `claude.ts` |
+| `disabled/mcp.json` | configuration of disabled connectors (mode 600) | `claude.ts` |
+| `lixeira/` | removed folders when the system has no trash | `sistema.ts` |
+| `logs/agente.log`, `.1` | log; over 1 MB, it becomes `.1` (`log.ts:6,25`) | `log.ts` |
+| `conta/conta.json` | Google refresh token (mode 600) | `account/cofre.ts` |
+| `conta/perfil.json`, `conta/dispositivo.json` | local profile and computer id | `account/local.ts` |
+| `agente/versoes/<v>/`, `agente/atual.json`, `agente/iniciar.mjs`, `agente/icone.*` | the installed agent, the loader and the shortcut icon | `atualizacao.ts` and `packages/cli` |
 
-R2. Também ficam em `~/.specialist-agent/`, gravados por outras partes: `node/` e `bin/` (instaladores), `biblioteca/`, `perfis.json` e `mcp-medidas.json` (controlador de contexto, no núcleo) e `pro/` (comando `pro`).
-R3. Pasta base, `~/SpecialistAgent/` por padrão: programas e modelos instalados. `Para a web/` guarda os `.zip` das skills. O ajuste `base` troca a pasta (`apps/gerenciador/src/agente/inicio.ts:81`, `rpc.ts:226`). Item removido de um disco diferente do de `~/.specialist-agent` vai para `.sa-lixeira/` ao lado dele (veja `install-update-toggle-remove.md`, R16).
-R4. Arquivos do Claude Code que o agente lê: `~/.claude/plugins/installed_plugins.json`, `known_marketplaces.json`, os marketplaces locais, `plugin.json`, `.mcp.json` e os arquivos de conectores que o `plugin.json` aponta dentro da pasta de cada plugin (`apps/gerenciador/src/agente/claude.ts:164-165`), `~/.claude/skills/`, `~/.claude/settings.json`, `~/.claude.json` e `~/.claude/projects/` (só leitura, para o uso).
-R5. Arquivos do Claude Code que o agente altera: `~/.claude/skills/` (move pastas ao ligar e desligar); `~/.claude.json` e `~/.claude/settings.json` só quando o comando `claude` não existe.
-R6. Arquivo gravado por `writeJson` e `writeText` (`files.ts:62-68`) passa pela gravação do núcleo (`gravarTexto`, `packages/core/src/node/controlador/arquivos.ts:105`): vai para `<arquivo>.<pid>.sa-tmp`, é mandado para o disco (`fsync`) e troca de nome, para o arquivo novo não aparecer vazio depois de uma queda de energia; no Mac e no Linux, o temporário nasce com o modo que o arquivo tinha (ou o pedido). Se a gravação ou o `fsync` falha, o temporário sai, o arquivo de antes fica e o erro sobe. Antes de gravar, saem os temporários do mesmo arquivo com mais de 1 minuto (`<arquivo>.<pid>.sa-tmp` e o nome antigo, `<arquivo>.<pid>.tmp`), deixados por um processo que caiu. O cache do catálogo do terminal usa `<arquivo>.tmp`, sem essa limpeza (`packages/core/src/node/catalog.ts:40-45`). `agente.json`, `janelas.json`, `agente/atual.json` e `agente/iniciar.mjs` passam pela mesma gravação (`apps/gerenciador/src/agente/estado.ts:36`, `servidor.ts:145`, `atualizacao.ts:168`, `packages/cli/src/agente/instalacao.ts:85`); o carregador grava o `atual.json` com temporário próprio, `fsync` e troca de nome (`packages/cli/src/agente/caminhos.ts:64`). `conta/conta.json` é gravado direto, sem temporário.
-R7. JSON que não pode ser lido vale como vazio (o padrão de cada arquivo), menos quando o arquivo vai ser regravado. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp.json`, o agente lê o arquivo (`readJsonStrict`, `files.ts:29`). Erro de leitura que não é arquivo ausente, JSON que o `JSON.parse` recusa (com comentário ou vírgula sobrando inclusive) e topo que não é objeto fazem o passo falhar com o caminho no log, e o arquivo fica igual, byte a byte. Arquivo ausente vale como vazio. O BOM do começo sai antes do `JSON.parse`.
-R8. `specialist-agent agente remover` tira os atalhos, o início automático e os links `specialist-agent://`, e apaga `agente/`, `node/` e o comando no terminal (no Windows, `bin/` e `node/` somem uns 2 segundos depois). Com `--tudo`, apaga `~/.specialist-agent` inteira, junto com `disabled/`, `biblioteca/` e `pro/`. Antes, recusa com saída 1, sem desligar o agente nem apagar nada, se a pasta guarda item na biblioteca, skill em `disabled/skills/`, conector em `disabled/mcp.json`, `perfis.json`, ou `lixeira/` ou `conta/` com conteúdo; arquivo ilegível conta como cheio. A mensagem traz quantos itens estão guardados e quantos desligados, o comando `specialist-agent biblioteca devolver --todos` e, para os desligados, "ligue na janela" (`recusaRemoverTudo`, `packages/cli/src/agente/instalacao.ts:385`; veja `core/cli-open-and-agent.md`, R16). A pasta base, `~/.claude/` e `~/.claude.json` ficam; com `--tudo`, só saem deles o conector e a skill do roteador que o agente criou.
-R9. Fora de `~/.specialist-agent`, o instalador do agente grava (`packages/cli/src/agente/instalacao.ts:120-125`):
+R2. Also in `~/.specialist-agent/`, written by other parts: `node/` and `bin/` (installers), `biblioteca/`, `perfis.json` and `mcp-medidas.json` (context controller, in the core) and `pro/` (`pro` command).
+R3. Base folder, `~/SpecialistAgent/` by default: installed apps and models. `Para a web/` holds the skill `.zip` files. The `base` setting changes the folder (`apps/gerenciador/src/agente/inicio.ts:81`, `rpc.ts:226`). An item removed from a disk other than the one of `~/.specialist-agent` goes to `.sa-lixeira/` next to it (see `install-update-toggle-remove.md`, R16).
+R4. Claude Code files the agent reads: `~/.claude/plugins/installed_plugins.json`, `known_marketplaces.json`, the local marketplaces, `plugin.json`, `.mcp.json` and the connector files that `plugin.json` points to inside each plugin's folder (`apps/gerenciador/src/agente/claude.ts:164-165`), `~/.claude/skills/`, `~/.claude/settings.json`, `~/.claude.json` and `~/.claude/projects/` (read only, for usage).
+R5. Claude Code files the agent changes: `~/.claude/skills/` (moves folders on enable and disable); `~/.claude.json` and `~/.claude/settings.json` only when the `claude` command does not exist.
+R6. A file written by `writeJson` and `writeText` (`files.ts:62-68`) goes through the core's write (`gravarTexto`, `packages/core/src/node/controlador/arquivos.ts:105`): it goes to `<arquivo>.<pid>.sa-tmp`, is flushed to disk (`fsync`) and renamed, so the new file does not show up empty after a power cut; on Mac and Linux, the temporary file is created with the mode the file had (or the requested one). If the write or the `fsync` fails, the temporary file is removed, the old file stays and the error is raised. Before writing, temporary files of the same file older than 1 minute are removed (`<arquivo>.<pid>.sa-tmp` and the old name, `<arquivo>.<pid>.tmp`), left by a process that crashed. The terminal's catalog cache uses `<arquivo>.tmp`, without that cleanup (`packages/core/src/node/catalog.ts:40-45`). `agente.json`, `janelas.json`, `agente/atual.json` and `agente/iniciar.mjs` go through the same write (`apps/gerenciador/src/agente/estado.ts:36`, `servidor.ts:145`, `atualizacao.ts:168`, `packages/cli/src/agente/instalacao.ts:85`); the loader writes `atual.json` with its own temporary file, `fsync` and rename (`packages/cli/src/agente/caminhos.ts:64`). `conta/conta.json` is written directly, with no temporary file.
+R7. JSON that cannot be read counts as empty (the default of each file), except when the file is about to be rewritten. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mcp.json`, the agent reads the file (`readJsonStrict`, `files.ts:29`). A read error that is not a missing file, JSON that `JSON.parse` refuses (including with a comment or a trailing comma) and a top level that is not an object make the step fail with the path in the log, and the file stays the same, byte for byte. A missing file counts as empty. A leading BOM is removed before `JSON.parse`.
+R8. `specialist-agent agente remover` removes the shortcuts, the autostart and the `specialist-agent://` links, and deletes `agente/`, `node/` and the terminal command (on Windows, `bin/` and `node/` go away about 2 seconds later). With `--tudo`, it deletes the whole `~/.specialist-agent`, along with `disabled/`, `biblioteca/` and `pro/`. Before that, it refuses with exit 1, without stopping the agent or deleting anything, if the folder holds an item in the library, a skill in `disabled/skills/`, a connector in `disabled/mcp.json`, `perfis.json`, or `lixeira/` or `conta/` with content; an unreadable file counts as full. The message gives how many items are stashed and how many are disabled, the `specialist-agent biblioteca devolver --todos` command and, for the disabled ones, "ligue na janela" (enable them in the window) (`recusaRemoverTudo`, `packages/cli/src/agente/instalacao.ts:385`; see `core/cli-open-and-agent.md`, R16). The base folder, `~/.claude/` and `~/.claude.json` stay; with `--tudo`, only the router connector and skill that the agent created are removed from them.
+R9. Outside `~/.specialist-agent`, the agent installer writes (`packages/cli/src/agente/instalacao.ts:120-125`):
 
-- Linux: `~/.local/share/applications/specialist-agent.desktop` e `specialist-agent-link.desktop`, `~/.config/autostart/specialist-agent-agente.desktop`, `~/.local/bin/specialist-agent` e, pelo `xdg-mime`, `~/.config/mimeapps.list`;
-- Mac: `~/Applications/` (o app), `~/Library/LaunchAgents/` (início automático) e `~/.local/bin/specialist-agent`;
-- Windows: atalhos no menu Iniciar, na área de trabalho e na pasta Inicializar, e as chaves do HKCU `...\Uninstall\SpecialistAgent` e `Software\Classes\<protocolo>` (`packages/cli/src/agente/sistemas.ts:11,14`).
-R10. `SA_HOME` vale no gerenciador (`apps/gerenciador/src/agente/inicio.ts:59`) e em `packages/cli/src/agente/caminhos.ts:29`. O controlador (`packages/cli/src/controlador.ts:16`), `pro/` (`packages/cli/src/pro/repo.ts:20`) e o cache do catálogo do terminal (`packages/cli/src/context.ts:16`) usam sempre a pasta real do usuário.
-R11. Antes de regravar `~/.claude.json` ou `~/.claude/settings.json`, `writeConfig` (`files.ts:78`) guarda `<arquivo>.sa-bak` com o conteúdo de antes e o mesmo modo. A cópia nasce na primeira gravação do arquivo em cada operação (uma tarefa da fila ou uma chamada do agente) e troca a da operação anterior; as outras gravações da mesma operação não mexem nela. Arquivo que não existia não tem cópia.
-R12. Sem o comando `claude`, a mudança em `~/.claude.json` ou `~/.claude/settings.json` passa por `editConfig` (`files.ts:101`): lê, muda e, logo antes de trocar o arquivo, confere que ele ainda tem o texto lido. Se outro programa gravou nele no meio (o Claude Code, por exemplo), lê de novo e refaz a mudança sobre o arquivo novo, até 3 tentativas; na terceira, o passo falha com o caminho no log e o arquivo fica como o outro programa deixou, sem cópia `.sa-bak` nova.
+- Linux: `~/.local/share/applications/specialist-agent.desktop` and `specialist-agent-link.desktop`, `~/.config/autostart/specialist-agent-agente.desktop`, `~/.local/bin/specialist-agent` and, through `xdg-mime`, `~/.config/mimeapps.list`;
+- Mac: `~/Applications/` (the app), `~/Library/LaunchAgents/` (autostart) and `~/.local/bin/specialist-agent`;
+- Windows: shortcuts in the Start menu, on the desktop and in the Startup folder, and the HKCU keys `...\Uninstall\SpecialistAgent` and `Software\Classes\<protocolo>` (`packages/cli/src/agente/sistemas.ts:11,14`).
+R10. `SA_HOME` applies in the manager (`apps/gerenciador/src/agente/inicio.ts:59`) and in `packages/cli/src/agente/caminhos.ts:29`. The controller (`packages/cli/src/controlador.ts:16`), `pro/` (`packages/cli/src/pro/repo.ts:20`) and the terminal's catalog cache (`packages/cli/src/context.ts:16`) always use the real home folder.
+R11. Before rewriting `~/.claude.json` or `~/.claude/settings.json`, `writeConfig` (`files.ts:78`) keeps `<arquivo>.sa-bak` with the previous content and the same mode. The copy is created on the file's first write in each operation (a queue job or an agent call) and replaces the previous operation's copy; the other writes of the same operation do not touch it. A file that did not exist has no copy.
+R12. Without the `claude` command, a change to `~/.claude.json` or `~/.claude/settings.json` goes through `editConfig` (`files.ts:101`): it reads, changes and, right before replacing the file, checks that it still has the text it read. If another program wrote to it in between (Claude Code, for example), it reads again and redoes the change on the new file, up to 3 attempts; on the third, the step fails with the path in the log and the file stays as the other program left it, with no new `.sa-bak` copy.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/env.ts:40` — todos os caminhos do gerenciador
-- `apps/gerenciador/src/agente/files.ts:9` — leitura de JSON; `:29` — leitura antes de regravar; `:62` — gravação; `:78` — cópia `.sa-bak`; `:101` — ler, mudar e regravar conferindo
-- `apps/gerenciador/src/agente/claude.ts:195` — conectores desligados e as mudanças em `~/.claude.json` e `settings.json`
-- `apps/gerenciador/src/agente/versoes.ts:33` — arquivo das versões
-- `apps/gerenciador/src/agente/web.ts:45` — arquivo da web
-- `apps/gerenciador/src/agente/inicio.ts:189` — arquivo das chaves de janela
-- `packages/cli/src/agente/caminhos.ts:29` — caminhos do agente instalado
-- `packages/cli/src/agente/instalacao.ts:534` — remover o agente; `:450` — a recusa do `--tudo`
+- `apps/gerenciador/src/agente/env.ts:40` — all manager paths
+- `apps/gerenciador/src/agente/files.ts:9` — JSON read; `:29` — read before rewriting; `:62` — write; `:78` — the `.sa-bak` copy; `:101` — read, change and rewrite with a check
+- `apps/gerenciador/src/agente/claude.ts:195` — disabled connectors and the changes to `~/.claude.json` and `settings.json`
+- `apps/gerenciador/src/agente/versoes.ts:33` — versions file
+- `apps/gerenciador/src/agente/web.ts:45` — web file
+- `apps/gerenciador/src/agente/inicio.ts:189` — window keys file
+- `packages/cli/src/agente/caminhos.ts:29` — installed agent paths
+- `packages/cli/src/agente/instalacao.ts:534` — removing the agent; `:450` — the `--tudo` refusal
 
-## Testes
+## Tests
 
-- Cada arquivo é exercitado nos testes da feature dona, com uma pasta de usuário falsa (`apps/gerenciador/tests/agente/*.test.ts`).
-- `apps/gerenciador/tests/agente/core.test.ts:386` — arquivo ilegível não é regravado, BOM, `.sa-bak`, modo mantido e `disabled/mcp.json` com modo 600 (R6, R7, R11).
-- `packages/cli/test/agente.test.ts:645` — atalhos do Linux, ícone, remover sem e com `--tudo`; `:728` — "remover --tudo não apaga o que a pessoa guardou": a recusa (R8).
-- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — troca de nome, temporário que sai na falha e temporário órfão apagado na gravação seguinte, e `agente.json`, `janelas.json`, `atual.json` e `iniciar.mjs` trocados inteiros (R6); `editConfig` com outro programa gravando no meio (R12); `packages/core/test/gravacao-atomica.test.ts` cobre o mesmo no núcleo e `packages/cli/test/gravacao-atomica.test.ts`, a instalação e o carregador.
-- De R7, só a leitura antes de regravar tem teste.
+- Each file is exercised in the tests of the feature that owns it, with a fake home folder (`apps/gerenciador/tests/agente/*.test.ts`).
+- `apps/gerenciador/tests/agente/core.test.ts:386` — unreadable file is not rewritten, BOM, `.sa-bak`, mode kept and `disabled/mcp.json` with mode 600 (R6, R7, R11).
+- `packages/cli/test/agente.test.ts:645` — Linux shortcuts, icon, remove without and with `--tudo`; `:728` — "remover --tudo não apaga o que a pessoa guardou" (remove --tudo does not delete what the user stored): the refusal (R8).
+- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — rename, temporary file removed on failure and orphan temporary file deleted on the next write, and `agente.json`, `janelas.json`, `atual.json` and `iniciar.mjs` replaced whole (R6); `editConfig` with another program writing in between (R12); `packages/core/test/gravacao-atomica.test.ts` covers the same in the core and `packages/cli/test/gravacao-atomica.test.ts`, the install and the loader.
+- Of R7, only the read before rewriting has a test.
 
-## Falhas conhecidas
+## Known failures
 
-- Só `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` e `disabled/mcp.json` são gravados com modo 600 (`apps/gerenciador/src/agente/estado.ts:36`, `servidor.ts:145`, `log.ts:30`, `apps/gerenciador/src/agente/account/cofre.ts:15`, `apps/gerenciador/src/agente/claude.ts:200`). Os outros herdam o padrão. O `disabled/mcp.json` guarda os tokens dos conectores em texto claro, e o modo não restringe nada no Windows (`files.ts:48`).
-- `conta/conta.json` é gravado sem temporário (`apps/gerenciador/src/agente/account/cofre.ts:15`) e pode ficar pela metade se o processo cair.
-- O `fsync` de R6 é só do arquivo. A pasta não é mandada para o disco: depois de uma queda de energia, a troca de nome pode não ter ficado e o arquivo volta inteiro com o conteúdo de antes. A pasta copiada por `mover` em outro disco vai para o disco antes de a origem sair, mas no Windows sem o `fsync` das pastas (veja `core/controller-library.md`, R7).
-- Não há versão de formato conferida na leitura (`apps/gerenciador/src/agente/store.ts:62`, `apps/gerenciador/src/agente/web.ts:49`, `apps/gerenciador/src/agente/versoes.ts:173`): um arquivo de versão futura é lido como se fosse da atual.
-- Nada limpa a `lixeira/` própria nem as `.sa-lixeira/` ao lado dos itens (`sistema.ts:213`), nem os `.zip` órfãos de `Para a web/`; esquecer um item apaga só os `.zip` dele (`apps/gerenciador/src/agente/web.ts:123-139`).
+- Only `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` and `disabled/mcp.json` are written with mode 600 (`apps/gerenciador/src/agente/estado.ts:36`, `servidor.ts:145`, `log.ts:30`, `apps/gerenciador/src/agente/account/cofre.ts:15`, `apps/gerenciador/src/agente/claude.ts:200`). The others inherit the default. `disabled/mcp.json` keeps the connectors' tokens in plain text, and the mode restricts nothing on Windows (`files.ts:48`).
+- `conta/conta.json` is written without a temporary file (`apps/gerenciador/src/agente/account/cofre.ts:15`) and can be left half-written if the process crashes.
+- The `fsync` in R6 is only for the file. The folder is not flushed to disk: after a power cut, the rename may not have stuck and the file comes back whole with the previous content. A folder copied by `mover` to another disk is flushed to disk before the source is removed, but on Windows without the folders' `fsync` (see `core/controller-library.md`, R7).
+- There is no format version checked on read (`apps/gerenciador/src/agente/store.ts:62`, `apps/gerenciador/src/agente/web.ts:49`, `apps/gerenciador/src/agente/versoes.ts:173`): a file from a future version is read as if it were from the current one.
+- Nothing cleans the agent's own `lixeira/` nor the `.sa-lixeira/` folders next to the items (`sistema.ts:213`), nor the orphan `.zip` files in `Para a web/`; forgetting an item deletes only its own `.zip` files (`apps/gerenciador/src/agente/web.ts:123-139`).

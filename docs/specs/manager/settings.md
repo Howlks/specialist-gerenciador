@@ -1,56 +1,56 @@
-# Ajustes
+# Settings
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-Guarda as preferências do gerenciador: idioma, tema, pasta dos programas, verificação automática, avisos e atualização automática. A tela também mostra a conta, a versão e como desinstalar.
+Keeps the manager's preferences: language, theme, apps folder, automatic check, notifications and auto-update. The screen also shows the account, the version and how to uninstall.
 
-## Regras
+## Rules
 
-R1. Ajustes e padrões: `lang` (`auto`), `theme` (`auto`), `base` (vazio, que significa `~/SpecialistAgent`), `autoCheck` (ligado), `notify` (ligado), `autoUpdate` (desligado), `placa` (nulo: a placa detectada; veja `my-pc.md`, R15). `lastCheck` é só do agente.
-R2. Ficam em `~/.specialist-agent/app-settings.json`.
-R3. A chamada `settings` aceita só chaves conhecidas com valor válido: `lang` em `auto|pt|en`, `theme` em `auto|light|dark`, `base` texto com menos de 1000 caracteres, `placa` nulo ou `{ gpu, vram }` com os valores que o `--gpu` e o `--vram` do terminal aceitam, os demais booleanos. O resto é ignorado. O arquivo de ajustes passa pela mesma regra ao ser lido e ao ser gravado: chave desconhecida sai e valor inválido volta ao padrão. Todo ajuste, com ou sem `base`, pede a chave da janela; sem ela, 403 `confirmar` e nada muda (veja `window-confirmation.md`, R1).
-R4. Trocar `base` vale na hora para as próximas instalações, para o scan de pastas, para a pasta de exportação para a web e para o disco livre do Meu PC, que é detectado de novo, e refaz a lista de instalados na hora. Nada é movido: o que está na pasta antiga fica nela e sai da lista, e a tela diz isso ao lado do ajuste. O item que o app instalou numa pasta da base antiga perde a marca do app no `registry.json` (`via: 'app'`), para não voltar como "já tenho" sem a pasta; a marca "já tenho" que a pessoa pôs fica. Voltar para a base antiga traz as pastas de novo, sem essa marca. Vazio volta ao padrão. Um `base` válido gravado no arquivo vale desde o início do agente.
-R5. A pasta é escolhida por diálogo nativo: PowerShell no Windows, `osascript` no Mac, `zenity` ou `kdialog` no Linux. Sem nenhum, nada acontece. O título do diálogo segue o idioma da chamada. `pickFolder` pede a chave da janela. Com o diálogo aberto, o agente continua respondendo às outras chamadas e ao `/saude`. Passados 10 minutos, o diálogo é encerrado e nada muda.
-R6. Idioma `auto` numa chamada da janela: com `Accept-Language`, é português se algum idioma da lista começa por `pt` (qualquer variante, em qualquer posição) ou se o fuso do sistema é do Brasil; sem o cabeçalho, conta o idioma do sistema (locale, `LC_ALL`, `LANG`) e o fuso. Fora disso, inglês.
-R7. Tema: `light` e `dark` viram `data-theme` no `<html>`; `auto` segue o sistema.
-R8. "Avisar quando uma tarefa terminar": ao ligar, a tela pede a permissão de notificação do navegador e só liga se a pessoa permitir; recusada, o interruptor fica desligado. Com os avisos bloqueados no navegador, o interruptor aparece desligado, não liga e a linha diz que o navegador bloqueou e onde liberar (`set.notifyBlocked`). O clique segue o que o interruptor mostra, não o ajuste gravado: ligado e bloqueado, depois de a pessoa liberar pelo cadeado com a tela aberta, o primeiro clique liga (pergunta antes, se a permissão voltou a ficar em aberto) e nunca grava desligado. Com o ajuste ligado, a permissão também é pedida no clique de toda ação que começa tarefa (atualizar, atualizar tudo, confirmar a instalação, ligar/desligar, desativar os sem uso, remover, voltar versão e confirmar um lote), antes de a ação esperar o agente. O navegador só pergunta se a permissão ainda não foi decidida.
-R9. "Atualizar sozinho" só aparece quando o agente roda da instalação. Ligar com versão disponível começa o download.
-R10. A linha da verificação automática mostra há quanto tempo foi a última.
-R11. "Sobre": versão, situação da atualização, botão "Procurar agora" ou "Reiniciar e atualizar", e link do site.
-R12. "Dados": abre `~/.specialist-agent`. "Desinstalar": mostra e copia `specialist-agent agente remover`.
-R13. Os textos da janela existem em português e em inglês, com as mesmas chaves.
-R14. Fora de uma chamada da janela, o `auto` do agente segue só o idioma do sistema e o fuso, nunca o navegador.
-R15. O idioma escolhido vira o atributo `lang` do `<html>`: `en` ou `pt-BR`.
-R16. Com "Avisar quando uma tarefa terminar" ligado e a permissão dada, uma tarefa que termina (pronta, com erro ou com passo manual) gera uma notificação do navegador, só com a janela em segundo plano. O toast na janela aparece com o ajuste ligado ou desligado.
-R17. Com "Atualizar sozinho" ligado e a versão nova baixada, o agente troca de versão sem perguntar um minuto depois de a última janela fechar, se nenhuma tarefa estiver rodando.
-R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a última passou de 6 horas, e depois a cada 6 horas. `lastCheck` só é gravado na verificação de todos os itens, não na de itens escolhidos.
+R1. Settings and defaults: `lang` (`auto`), `theme` (`auto`), `base` (empty, which means `~/SpecialistAgent`), `autoCheck` (on), `notify` (on), `autoUpdate` (off), `placa` (null: the detected GPU; see `my-pc.md`, R15). `lastCheck` belongs to the agent only.
+R2. They live in `~/.specialist-agent/app-settings.json`.
+R3. The `settings` call only accepts known keys with a valid value: `lang` in `auto|pt|en`, `theme` in `auto|light|dark`, `base` a text with fewer than 1000 characters, `placa` null or `{ gpu, vram }` with the values that the terminal's `--gpu` and `--vram` accept, the others booleans. The rest is ignored. The settings file goes through the same rule when read and when written: an unknown key is removed and an invalid value goes back to the default. Every setting, with or without `base`, asks for the window key; without it, 403 `confirmar` and nothing changes (see `window-confirmation.md`, R1).
+R4. Changing `base` applies at once to the next installs, to the folder scan, to the web export folder and to My PC's free disk, which is detected again, and redoes the installed list at once. Nothing is moved: what is in the old folder stays in it and leaves the list, and the screen says so next to the setting. An item the app installed in a folder of the old base loses the app mark in `registry.json` (`via: 'app'`), so it does not come back as "já tenho" (I have it) without the folder; the "já tenho" (I have it) mark the user set stays. Going back to the old base brings the folders back, without that mark. Empty goes back to the default. A valid `base` saved in the file applies from agent start.
+R5. The folder is picked through a native dialog: PowerShell on Windows, `osascript` on Mac, `zenity` or `kdialog` on Linux. With none, nothing happens. The dialog title follows the call's language. `pickFolder` asks for the window key. With the dialog open, the agent keeps answering the other calls and `/saude`. After 10 minutes, the dialog is closed and nothing changes.
+R6. `auto` language in a window call: with `Accept-Language`, it is Portuguese if any language in the list starts with `pt` (any variant, in any position) or if the system time zone is Brazil's; without the header, the system language (locale, `LC_ALL`, `LANG`) and the time zone count. Otherwise, English.
+R7. Theme: `light` and `dark` become `data-theme` on `<html>`; `auto` follows the system.
+R8. "Avisar quando uma tarefa terminar" (Notify me when a task finishes): when turned on, the screen asks for the browser's notification permission and only turns on if the user allows it; if refused, the switch stays off. With notifications blocked in the browser, the switch shows off, does not turn on and the row says the browser blocked them and where to allow them (`set.notifyBlocked`). The click follows what the switch shows, not the saved setting: on and blocked, after the user allows it through the lock with the screen open, the first click turns it on (asks first, if the permission became undecided again) and never saves off. With the setting on, the permission is also asked on the click of every action that starts a job (update, update all, confirm the install, enable/disable, disable the unused ones, remove, roll back and confirm a bulk action), before the action waits for the agent. The browser only asks if the permission has not been decided yet.
+R9. "Atualizar sozinho" (Update automatically) only shows when the agent runs from the install. Turning it on with a version available starts the download.
+R10. The automatic check row shows how long ago the last one was.
+R11. "Sobre" (About): version, update status, "Procurar agora" (Check now) or "Reiniciar e atualizar" (Restart and update) button, and website link.
+R12. "Dados" (data): opens `~/.specialist-agent`. "Desinstalar" (uninstall): shows and copies `specialist-agent agente remover`.
+R13. The window texts exist in Portuguese and English, with the same keys.
+R14. Outside a window call, the agent's `auto` follows only the system language and the time zone, never the browser.
+R15. The chosen language becomes the `lang` attribute of `<html>`: `en` or `pt-BR`.
+R16. With "Avisar quando uma tarefa terminar" (Notify me when a task finishes) on and the permission granted, a job that ends (done, with an error or with a manual step) creates a browser notification, only with the window in the background. The toast in the window shows with the setting on or off.
+R17. With "Atualizar sozinho" (Update automatically) on and the new version downloaded, the agent switches version without asking one minute after the last window closes, if no job is running.
+R18. With the automatic check on, the agent checks on start, if the last one is more than 6 hours old, and then every 6 hours. `lastCheck` is only written on the check of all items, not on the check of chosen items.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/store.ts:7` — padrões; `:10` — o valor válido de cada ajuste; `:46` — leitura e gravação
-- `apps/gerenciador/src/agente/rpc.ts:68` — o que a janela pode ajustar; `:219` chamada `settings`, `:256` `pickFolder`
-- `apps/gerenciador/src/agente/sistema.ts:245` — diálogo de pasta; `:28` — programa do sistema sem travar o agente, com o limite de 10 minutos
-- `apps/gerenciador/src/agente/lang.ts:8` — regra do idioma e textos do agente
-- `apps/gerenciador/src/agente/inicio.ts:81` — `base` no início; `:87` idioma do sistema e por chamada; `:153` troca de versão sem janela
-- `apps/gerenciador/src/agente/controller.ts:264` — verificação automática
-- `apps/gerenciador/src/agente/atualizacao.ts:141` — troca de versão sem perguntar
-- `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:79` — a tela; `:54` — o interruptor de avisos
-- `apps/gerenciador/src/interface/src/lib/avisos.ts:12` — pedido de permissão; `:22` — pedido nas ações, só com o ajuste ligado; `:26` — notificação; pedido no clique em `apps/gerenciador/src/interface/src/state/actions.ts:18` e `apps/gerenciador/src/interface/src/state/request-actions.ts:127`, notificação em `apps/gerenciador/src/interface/src/state/events.ts:26`
-- `apps/gerenciador/src/interface/src/App.tsx:12-22` — `data-theme` e `lang` no `<html>`
+- `apps/gerenciador/src/agente/store.ts:7` — defaults; `:10` — the valid value of each setting; `:46` — read and write
+- `apps/gerenciador/src/agente/rpc.ts:68` — what the window can set; `:219` `settings` call, `:256` `pickFolder`
+- `apps/gerenciador/src/agente/sistema.ts:245` — folder dialog; `:28` — system program without blocking the agent, with the 10-minute limit
+- `apps/gerenciador/src/agente/lang.ts:8` — language rule and agent texts
+- `apps/gerenciador/src/agente/inicio.ts:81` — `base` on start; `:87` system and per-call language; `:153` version switch without a window
+- `apps/gerenciador/src/agente/controller.ts:264` — automatic check
+- `apps/gerenciador/src/agente/atualizacao.ts:141` — version switch without asking
+- `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:79` — the screen; `:54` — the notifications switch
+- `apps/gerenciador/src/interface/src/lib/avisos.ts:12` — permission request; `:22` — request on actions, only with the setting on; `:26` — notification; request on click in `apps/gerenciador/src/interface/src/state/actions.ts:18` and `apps/gerenciador/src/interface/src/state/request-actions.ts:127`, notification in `apps/gerenciador/src/interface/src/state/events.ts:26`
+- `apps/gerenciador/src/interface/src/App.tsx:12-22` — `data-theme` and `lang` on `<html>`
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/agente/agente.test.ts` — só ajustes conhecidos e válidos; troca de versão sozinha só sem ninguém usando; `:219` — com o diálogo de pasta aberto, as outras chamadas e o `/saude` respondem (R5).
-- `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — trocar a pasta base refaz a lista na hora, e o item que o app instalou na base antiga sai dela, com a marca "já tenho" da pessoa mantida; arquivo de ajustes com valor inválido volta ao padrão (R3, R4).
-- `apps/gerenciador/tests/agente/confirmacao.test.ts:187` — ajuste sem a chave da janela dá 403 e nada muda (R3).
-- `apps/gerenciador/tests/agente/core.test.ts` — idioma pela lista e pelo fuso, inclusive `en-US` com fuso do Brasil.
-- `apps/gerenciador/tests/agente/textos.test.ts` — mesmas chaves nos dois idiomas; nenhum "em breve".
-- `apps/gerenciador/tests/interface/app.test.tsx` — trocar o idioma muda os textos.
-- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — cada ação que começa tarefa pede a permissão antes de esperar o agente, e nenhuma pede com o ajuste desligado; o interruptor com o navegador bloqueando, com a permissão recusada, com a permissão dada e com a permissão liberada depois de a tela abrir (R8).
-- Sem teste para a notificação (R16), a verificação automática (R18) e o `lang` do `<html>` (R15).
+- `apps/gerenciador/tests/agente/agente.test.ts` — only known and valid settings; version switch on its own only with nobody using it; `:219` — with the folder dialog open, the other calls and `/saude` answer (R5).
+- `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — changing the base folder redoes the list at once, and the item the app installed in the old base leaves it, with the user's "já tenho" (I have it) mark kept; a settings file with an invalid value goes back to the default (R3, R4).
+- `apps/gerenciador/tests/agente/confirmacao.test.ts:187` — a setting without the window key gives 403 and nothing changes (R3).
+- `apps/gerenciador/tests/agente/core.test.ts` — language from the list and from the time zone, including `en-US` with a Brazil time zone.
+- `apps/gerenciador/tests/agente/textos.test.ts` — same keys in both languages; no "em breve" (Coming soon).
+- `apps/gerenciador/tests/interface/app.test.tsx` — changing the language changes the texts.
+- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — each action that starts a job asks for the permission before waiting for the agent, and none asks with the setting off; the switch with the browser blocking, with the permission refused, with the permission granted and with the permission allowed after the screen opened (R8).
+- No test for the notification (R16), the automatic check (R18) and the `lang` of `<html>` (R15).
 
-## Falhas conhecidas
+## Known failures
 
-- A pasta base muda sem conferir se existe, se é gravável ou se é um caminho absoluto. `apps/gerenciador/src/agente/store.ts:13`, `apps/gerenciador/src/agente/rpc.ts:226`
+- The base folder changes without checking whether it exists, is writable or is an absolute path. `apps/gerenciador/src/agente/store.ts:13`, `apps/gerenciador/src/agente/rpc.ts:226`

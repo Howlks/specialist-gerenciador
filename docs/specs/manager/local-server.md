@@ -1,55 +1,55 @@
-# Servidor local e defesas de rede
+# Local server and network defenses
 
-> Estado: parcial · Área: gerenciador
+> Status: partial · Area: manager
 
-## O que faz
+## What it does
 
-O agente sobe um servidor HTTP só no próprio computador. Ele serve a janela (arquivos estáticos), a API da janela e os eventos ao vivo (SSE). Nenhum outro site e nenhum outro computador da rede conseguem chamá-lo. Entrada, cookie e chave da janela estão em [Sessão, código secreto e chave da janela](session-and-window-key.md); `/api/pedido`, em [Pedidos externos](external-requests.md).
+The agent starts an HTTP server on the computer itself only. It serves the window (static files), the window API and the live events (SSE). No other website and no other computer on the network can call it. Entry, cookie and window key are in [Session, secret code and window key](session-and-window-key.md); `/api/pedido`, in [External requests](external-requests.md).
 
-## Regras
+## Rules
 
-R1. Escuta só em `127.0.0.1`, porta `47821` por padrão. Com ela ocupada (outro usuário, outro programa), tenta as 9 seguintes (`FAIXA_DE_PORTAS`) e grava a que valeu em `agente.json`. Sem porta livre na faixa, o início falha com `EADDRINUSE` e o agente registra `o agente não subiu` com a causa no `agente.log`. Só um agente por usuário sobe: a trava `agente.json.lock` (veja `docs/specs/core/cli-open-and-agent.md`, R23) impede o segundo, para a faixa de portas não gerar agentes órfãos; no Windows, `EACCES` também passa à porta seguinte. Qualquer falha de subida vai ao `agente.log`. O CLI lê a porta do `agente.json` e só trata como agente o processo cujo pid é o do `agente.json`: a quem não é, nunca manda o código secreto.
-R2. `Host` diferente de `127.0.0.1:<porta>` ou `localhost:<porta>` recebe 421 `host` (defesa contra DNS rebinding).
-R3. Na API, `Origin` de fora ou `Sec-Fetch-Site` diferente de `same-origin` e `none` recebe 403 `origem`.
-R4. Na API, sem cookie válido e sem `Authorization: Bearer <código secreto>`, a resposta é 401 `sem-sessao`. O cookie se chama `sa_sessao_<porta>` (dois agentes no mesmo navegador não pisam um no outro) e só vale se o pedido se diz da própria janela (`Origin` deste endereço ou `Sec-Fetch-Site: same-origin`); o `Bearer` não tem essa exigência. Cookie com `%` malformado, que o `decodeURIComponent` recusa, conta como cookie ausente: 401 `sem-sessao`, nunca 500, e a janela entra de novo pelo `/entrar`.
-R5. `/saude` responde sem autenticação: `{app, versao, pid}`.
-R6. `POST /api/chamar/<método>`: o corpo é a lista de argumentos; corpo que não é lista vira `[]`, sem erro. Nome com caractere fora de `[A-Za-z]` recebe 404 `nao-achei`; método fora da lista do agente, 404 `metodo`. `Accept-Language` vira `ctx.idiomas`, sem os pesos `;q=`.
-R7. Resposta de uma chamada: 200 `{ok: true, valor}`; 403 `{erro: "confirmar"}` quando falta a chave da janela; 400 `{erro: "avisos"}` quando o `install` de uso avançado chega sem a marca "li os avisos"; 400 `{erro: "argumento"}` quando o argumento é inválido (registro de aviso); 500 `{erro: "interno"}` nos demais erros, com a causa no log (sem o caminho da pasta do usuário) e nunca na resposta. O idioma e a chave da janela de cada chamada valem só para ela, mesmo com outras rodando ao mesmo tempo.
-R8. `GET /api/eventos` abre o SSE. O primeiro evento é `pronto`, com a versão. Há um pulso a cada 25 s e `retry: 2000`.
-R9. Eventos enviados: `state`, `job`, `jobs`, `progress`, `hw`, `usage`, `request`, `catalog`, `feed`, `update`, `account`.
-R10. Toda resposta leva `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy` em `same-origin`, `Referrer-Policy: strict-origin-when-cross-origin` e `Permissions-Policy` sem câmera, microfone e localização.
-R11. Todo HTML leva a CSP: `default-src`, `script-src`, `font-src`, `connect-src`, `manifest-src` e `worker-src` em `'self'`; `style-src 'self' 'unsafe-inline'`; `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`.
-R12. A CSP libera imagens `data:`, imagens e mídia de `https://specialistagent.com.br` (valor fixo), fotos de `*.googleusercontent.com` e frames só dos players oficiais de vídeo.
-R13. Arquivos estáticos: só `GET` e `HEAD` (405 `metodo`). URI malformada ou com `\0` recebe 400 `caminho`. O caminho é normalizado a partir da raiz da janela: `..` não sai da pasta. Arquivo que não existe: com extensão, 404 `nao-achei`; sem extensão, o `index.html`. Sem pasta da janela ou sem `index.html`, página HTML 404.
-R14. `/assets/*` vai com cache imutável de 1 ano. O resto vai com `no-cache`. `/sw.js` leva `Service-Worker-Allowed: /`.
-R15. Ao parar, o servidor fecha os SSE e todas as conexões.
-R16. Na API, todo pedido que não é `GET /api/eventos` tem de ser `POST`; outro verbo recebe 405 `metodo`. Antes de olhar a rota, o `POST` exige `Content-Type: application/json` (415 `tipo`), corpo de até 1 MB (413 `corpo`) e JSON válido (400 `corpo`). Corpo vazio vale como `null`. Rota de API que não existe recebe 404 `nao-achei`.
-R17. `POST /api/nova-janela` chama `aoPedirJanela` (o agente abre uma janela pelo `/entrar`) e responde 200. Pedidos em menos de 15 s do anterior respondem 200 sem abrir outra janela. `POST /api/desligar` responde 200 e chama `aoDesligar` 50 ms depois.
-R18. Quando a última conexão SSE fecha, o servidor chama `aoFicarSemJanelas` (o agente usa para a troca automática de versão).
-R19. Erro não tratado num pedido: 500 `{erro: "interno"}` e log `pedido falhou`; se os cabeçalhos já saíram, a conexão é cortada. `keepAliveTimeout` é de 5 s.
+R1. Listens only on `127.0.0.1`, port `47821` by default. With it taken (another user, another program), it tries the next 9 (`FAIXA_DE_PORTAS`) and writes the one that worked in `agente.json`. With no free port in the range, the start fails with `EADDRINUSE` and the agent logs `o agente não subiu` (the agent did not start) with the cause in `agente.log`. Only one agent per user starts: the `agente.json.lock` lock (see `docs/specs/core/cli-open-and-agent.md`, R23) blocks the second one, so the port range does not create orphan agents; on Windows, `EACCES` also moves to the next port. Any start failure goes to `agente.log`. The CLI reads the port from `agente.json` and only treats as the agent the process whose pid is the one in `agente.json`: it never sends the secret code to one that is not.
+R2. A `Host` other than `127.0.0.1:<porta>` or `localhost:<porta>` gets 421 `host` (defense against DNS rebinding).
+R3. In the API, an outside `Origin` or a `Sec-Fetch-Site` other than `same-origin` and `none` gets 403 `origem`.
+R4. In the API, without a valid cookie and without `Authorization: Bearer <código secreto>`, the response is 401 `sem-sessao`. The cookie is named `sa_sessao_<porta>` (two agents in the same browser do not step on each other) and only counts if the request says it comes from the window itself (`Origin` of this address or `Sec-Fetch-Site: same-origin`); the `Bearer` has no such requirement. A cookie with a malformed `%`, which `decodeURIComponent` refuses, counts as a missing cookie: 401 `sem-sessao`, never 500, and the window enters again through `/entrar`.
+R5. `/saude` answers without authentication: `{app, versao, pid}`.
+R6. `POST /api/chamar/<método>`: the body is the argument list; a body that is not a list becomes `[]`, without an error. A name with a character outside `[A-Za-z]` gets 404 `nao-achei`; a method outside the agent's list, 404 `metodo`. `Accept-Language` becomes `ctx.idiomas`, without the `;q=` weights.
+R7. Response to a call: 200 `{ok: true, valor}`; 403 `{erro: "confirmar"}` when the window key is missing; 400 `{erro: "avisos"}` when the advanced-use `install` arrives without the "li os avisos" (read-the-warnings) check; 400 `{erro: "argumento"}` when the argument is invalid (warning log entry); 500 `{erro: "interno"}` for the other errors, with the cause in the log (without the home folder path) and never in the response. The language and the window key of each call apply only to it, even with others running at the same time.
+R8. `GET /api/eventos` opens the SSE. The first event is `pronto`, with the version. There is a heartbeat every 25 s and `retry: 2000`.
+R9. Events sent: `state`, `job`, `jobs`, `progress`, `hw`, `usage`, `request`, `catalog`, `feed`, `update`, `account`.
+R10. Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy` set to `same-origin`, `Referrer-Policy: strict-origin-when-cross-origin` and `Permissions-Policy` without camera, microphone and location.
+R11. Every HTML carries the CSP: `default-src`, `script-src`, `font-src`, `connect-src`, `manifest-src` and `worker-src` set to `'self'`; `style-src 'self' 'unsafe-inline'`; `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`.
+R12. The CSP allows `data:` images, images and media from `https://specialistagent.com.br` (fixed value), photos from `*.googleusercontent.com` and frames only from the official video players.
+R13. Static files: only `GET` and `HEAD` (405 `metodo`). A malformed URI or one with `\0` gets 400 `caminho`. The path is normalized from the window root: `..` does not leave the folder. A file that does not exist: with an extension, 404 `nao-achei`; without an extension, `index.html`. With no window folder or no `index.html`, an HTML 404 page.
+R14. `/assets/*` goes with an immutable 1-year cache. The rest goes with `no-cache`. `/sw.js` carries `Service-Worker-Allowed: /`.
+R15. On stop, the server closes the SSE streams and all connections.
+R16. In the API, every request that is not `GET /api/eventos` must be `POST`; another verb gets 405 `metodo`. Before looking at the route, `POST` requires `Content-Type: application/json` (415 `tipo`), a body of up to 1 MB (413 `corpo`) and valid JSON (400 `corpo`). An empty body counts as `null`. An API route that does not exist gets 404 `nao-achei`.
+R17. `POST /api/nova-janela` calls `aoPedirJanela` (the agent opens a window through `/entrar`) and answers 200. Requests less than 15 s after the previous one answer 200 without opening another window. `POST /api/desligar` answers 200 and calls `aoDesligar` 50 ms later.
+R18. When the last SSE connection closes, the server calls `aoFicarSemJanelas` (the agent uses it for the automatic version switch).
+R19. Unhandled error in a request: 500 `{erro: "interno"}` and log `pedido falhou` (request failed); if the headers were already sent, the connection is cut. `keepAliveTimeout` is 5 s.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/servidor.ts:23` — porta, limites e CSP
-- `apps/gerenciador/src/agente/servidor.ts:111` — leitura do cookie
-- `apps/gerenciador/src/agente/servidor.ts:182` — leitura do corpo (limite de 1 MB)
-- `apps/gerenciador/src/agente/servidor.ts:256` — conferência de origem
-- `apps/gerenciador/src/agente/servidor.ts:263` — arquivos estáticos; o 403 de `:274` é uma segunda barreira que a normalização de `:273` deixa sem uso
-- `apps/gerenciador/src/agente/servidor.ts:298` — rotas da API
-- `apps/gerenciador/src/agente/servidor.ts:377` — entrada de cada pedido (Host, `/saude`, `/entrar`)
-- `apps/gerenciador/src/agente/servidor.ts:404` — subir e parar, erro não tratado
+- `apps/gerenciador/src/agente/servidor.ts:23` — port, limits and CSP
+- `apps/gerenciador/src/agente/servidor.ts:111` — cookie read
+- `apps/gerenciador/src/agente/servidor.ts:182` — body read (1 MB limit)
+- `apps/gerenciador/src/agente/servidor.ts:256` — origin check
+- `apps/gerenciador/src/agente/servidor.ts:263` — static files; the 403 at `:274` is a second barrier that the normalization at `:273` leaves unused
+- `apps/gerenciador/src/agente/servidor.ts:298` — API routes
+- `apps/gerenciador/src/agente/servidor.ts:377` — entry of each request (Host, `/saude`, `/entrar`)
+- `apps/gerenciador/src/agente/servidor.ts:404` — start and stop, unhandled error
 - `apps/gerenciador/src/agente/eventos.ts:9` — SSE
-- `apps/gerenciador/src/shared/api.ts:104` — lista de eventos
+- `apps/gerenciador/src/shared/api.ts:104` — event list
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/agente/agente.test.ts` — Host e `/saude`, 401 e 403 por origem, 415, 404 de método, Authorization, CSP, cache de `/assets`, segredo fora da pasta não vaza (sem conferir o status), 404 com extensão, SSE.
-- `apps/gerenciador/tests/agente/midia.test.ts` — frames só dos players, prévia só do site, `Referrer-Policy`.
-- `scripts/conferir-agente.mjs` — confere as mesmas regras num agente instalado de verdade (workflow de instalação).
-- 405, 400 `caminho` e `/sw.js` não têm teste. O 413, o 400 `argumento`, o 500 `interno`, a faixa de portas, a junção de `/api/nova-janela`, o cookie sem Origin e o cookie malformado (`apps/gerenciador/tests/agente/agente.test.ts:197`) têm (`agente.test.ts`); a reconexão dos eventos, `tests/interface/eventos.test.ts`.
+- `apps/gerenciador/tests/agente/agente.test.ts` — Host and `/saude`, 401 and 403 by origin, 415, method 404, Authorization, CSP, `/assets` cache, a secret outside the folder does not leak (without checking the status), 404 with extension, SSE.
+- `apps/gerenciador/tests/agente/midia.test.ts` — frames only from the players, preview only from the website, `Referrer-Policy`.
+- `scripts/conferir-agente.mjs` — checks the same rules on a really installed agent (install workflow).
+- 405, 400 `caminho` and `/sw.js` have no test. The 413, the 400 `argumento`, the 500 `interno`, the port range, the merging of `/api/nova-janela`, the cookie without Origin and the malformed cookie (`apps/gerenciador/tests/agente/agente.test.ts:197`) do (`agente.test.ts`); the events reconnection, `tests/interface/eventos.test.ts`.
 
-## Falhas conhecidas
+## Known failures
 
-- O cookie da janela não tem escopo de porta: outro servidor local, numa porta diferente de `127.0.0.1`, também o recebe quando a pessoa o visita. A exigência de `Origin` ou `Sec-Fetch-Site` barra só quem repete o cookie fora de um navegador; quem forja os cabeçalhos ainda lê o estado. Fechar de vez pede tirar a sessão do cookie e mandá-la num cabeçalho guardado pela janela (decisão de produto: a janela sem chave hoje lê o estado só com o cookie).
-- A origem do site é fixa na CSP. Um catálogo com outro `site` deixa as prévias bloqueadas. `apps/gerenciador/src/agente/servidor.ts:43`
-- O site e os links `?instalar=` assumem a porta 47821: com o agente numa porta seguinte, só o terminal (`abrir`) e o atalho, que leem a porta do `agente.json`, levam à janela certa.
+- The window cookie has no port scope: another local server, on a different port of `127.0.0.1`, also receives it when the user visits it. The `Origin` or `Sec-Fetch-Site` requirement only blocks whoever replays the cookie outside a browser; whoever forges the headers still reads the state. Closing this for good requires taking the session out of the cookie and sending it in a header kept by the window (product decision: the window without a key today reads the state with the cookie only).
+- The website origin is fixed in the CSP. A catalog with another `site` leaves the previews blocked. `apps/gerenciador/src/agente/servidor.ts:43`
+- The website and the `?instalar=` links assume port 47821: with the agent on a following port, only the terminal (`abrir`) and the shortcut, which read the port from `agente.json`, lead to the right window.

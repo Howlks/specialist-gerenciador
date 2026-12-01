@@ -1,61 +1,61 @@
-# Plano de instalação e uso avançado
+# Install plan and advanced use
 
-> Estado: pronto · Área: gerenciador
+> Status: ready · Area: manager
 
-## O que faz
+## What it does
 
-Antes de instalar, a janela mostra o plano: o que entra, o que falta no computador, os avisos e todos os comandos. Só o clique em "Instalar" põe a tarefa na fila. Itens de uso avançado exigem que a pessoa marque que leu os avisos.
+Before installing, the window shows the plan: what goes in, what is missing on the computer, the warnings and all the commands. Only the click on "Instalar" (Install) puts the job in the queue. Advanced-use items require the user to check that they read the warnings.
 
-## Regras
+## Rules
 
-R1. O plano abre por: Descobrir, gaveta, Packs, sugestões, escolhidos no site, aviso de falta do `claude`, e pedidos externos.
-R2. Ids repetidos são unidos. Ids fora do catálogo viram um aviso, em qualquer origem (também a própria janela); com todos fora, o plano não abre.
-R3. Enquanto o agente monta o plano, o modal mostra "carregando", sem botão de fechar (o Esc fecha). A resposta só entra se esse plano ainda está aberto: fechado ou trocado por outro modal, nada reabre nem é trocado. Se falhar, fecha o plano (só ele) e avisa.
-R4. Cada item aparece com um estado: entra (com "vem junto porque X precisa" quando é dependência), passo manual, ou pulado (com o motivo).
-R5. Pré-requisitos: cada ferramenta vira um chip com um ícone (certo quando tem, x quando falta, i quando não se sabe), o nome e, só quando falta, " · vou instalar". O ícone tem nome para o leitor de tela: "já tem", "falta" ou "não verificado" (em inglês, "already there", "missing" ou "not checked"). A explicação vai no `title`.
-R6. Avisos: os do núcleo (`core/install-plan.md`, R15 e R22), que o agente manda com o tipo e os ids: risco na análise de segurança, não roda neste PC, roda no limite, não sei se roda, baixa modelos grandes, projeto novo (com o `limiteEstrelas` do catálogo no texto, 500 quando não vem) e versão do PyTorch. A janela só escreve o texto, em português ou em inglês, com os nomes no idioma dela. O aviso de risco não pede a marca "li os avisos" (R15 vale só para uso avançado). Na gaveta, o alerta de projeto novo e o ponto "popular" da segurança também levam o `limiteEstrelas` do catálogo.
-R7. "Ver os comandos (n)" lista tudo o que vai rodar, por item. `(terminal) $` marca o que a pessoa roda à mão; `→` marca páginas; `i` marca notas.
-R8. O subtítulo diz a origem: do site, de um link, ou a pasta base.
-R9. O rodapé leva o texto legal do plano.
-R10. "Instalar (n)" fica desligado sem item ativo.
-R11. Uso avançado: item marcado `avancado`, ou pack marcado que vale para o item.
-R12. Um pack marcado vale para um item quando o item só existe em packs marcados.
-R13. O plano avisa de um pack marcado quando: vale para algum item ativo, ou o pack vem inteiro no plano (mesmo com itens já instalados e pulados).
-R14. O aviso do plano lista o risco de cada pack da R13 e, para cada item ativo com a marca própria `avancado`, o risco e, quando há, o aviso de rede. Item que é de uso avançado só pelo pack não aparece nessa lista: o catálogo não deixa item sem a marca própria ter `risco` nem `rede` (`scripts/validar.mjs:41`), então não há aviso de rede dele que falte.
-R15. Com qualquer aviso de uso avançado, "Instalar" só liga depois de marcar "li os avisos".
-R16. A gaveta do item mostra o aviso completo, sem a caixa: o risco do item marcado, o risco de cada pack que vale para ele, a rede e o rodapé.
-R17. O cartão do pack mostra outro aviso: o risco do pack marcado e "Tem item de uso avançado" com os nomes dos itens de marca própria.
-R18. A marca "uso avançado" sai no item (Descobrir e gaveta) quando ele vale pela R11, e no pack quando ele é marcado ou tem algum item de marca própria.
-R19. Confirmar pede a permissão de avisos (se ligada) e manda ao agente os ids pedidos e a marca "li os avisos". Com a tarefa criada, fecha o modal e a gaveta e vai para a Fila. Sem tarefa (403 `confirmar`), a janela não vai para a Fila (veja `window-confirmation.md`, R10 e R17).
-R20. No `install`, o agente exige a chave da janela e monta o plano de novo com os ids recebidos. Com item ou pack de uso avançado nesse plano (a conta de R11 a R13, a mesma da janela) e sem a marca "li os avisos", a chamada falha com 400 `avisos`, sem tarefa. Plano sem uso avançado não pede a marca. Aceita, a chamada tira esses ids do pedido pendente de instalar (sem id sobrando, ele sai) e põe a tarefa na fila. O `plan` só lê e não exige a chave.
-R21. Fechar o plano aberto pelo pedido pendente do agente descarta esse pedido, de qualquer origem (site, link, terminal ou conector). O plano da URL ou de um clique na janela não descarta nada. O pedido pendente cujo plano falha ou não abre (todos os ids fora) também sai do agente, depois do aviso.
+R1. The plan opens from: Discover, drawer, Packs, suggestions, chosen on the website, warning about a missing `claude`, and external requests.
+R2. Repeated ids are merged. Ids outside the catalog become a warning, from any source (including the window itself); with all of them outside, the plan does not open.
+R3. While the agent builds the plan, the modal shows "carregando" (loading), without a close button (Esc closes it). The answer only goes in if that plan is still open: closed or replaced by another modal, nothing reopens or is replaced. If it fails, it closes the plan (only it) and warns.
+R4. Each item shows with a state: goes in (with "vem junto porque X precisa" (comes along because X needs it) when it is a dependency), manual step, or skipped (with the reason).
+R5. Prerequisites: each tool becomes a chip with an icon (check when present, x when missing, i when unknown), the name and, only when missing, " · vou instalar" (I will install). The icon has a name for the screen reader: "já tem", "falta" or "não verificado" (in English, "already there", "missing" or "not checked"). The explanation goes in the `title`.
+R6. Warnings: the core ones (`core/install-plan.md`, R15 and R22), which the agent sends with the type and the ids: risk in the security analysis, does not run on this PC, runs at the limit, unknown whether it runs, downloads large models, new project (with the catalog's `limiteEstrelas` in the text, 500 when missing) and PyTorch version. The window only writes the text, in Portuguese or English, with the names in its own language. The risk warning does not ask for the "li os avisos" (read-the-warnings) check (R15 applies only to advanced use). In the drawer, the new-project alert and the "popular" point of security also carry the catalog's `limiteEstrelas`.
+R7. "Ver os comandos (n)" (See the commands (n)) lists everything that will run, by item. `(terminal) $` marks what the user runs by hand; `→` marks pages; `i` marks notes.
+R8. The subtitle says the source: from the website, from a link, or the base folder.
+R9. The footer carries the plan's legal text.
+R10. "Instalar (n)" (Install (n)) is disabled with no active item.
+R11. Advanced use: an item marked `avancado`, or a marked pack that applies to the item.
+R12. A marked pack applies to an item when the item only exists in marked packs.
+R13. The plan warns about a marked pack when: it applies to some active item, or the whole pack comes in the plan (even with items already installed and skipped).
+R14. The plan's warning lists the risk of each pack from R13 and, for each active item with its own `avancado` mark, the risk and, when there is one, the network warning. An item that is advanced use only through the pack does not show in that list: the catalog does not let an item without its own mark have `risco` or `rede` (`scripts/validar.mjs:41`), so there is no network warning of it that could be missing.
+R15. With any advanced-use warning, "Instalar" (Install) is only enabled after checking "li os avisos".
+R16. The item drawer shows the full warning, without the checkbox: the marked item's risk, the risk of each pack that applies to it, the network and the footer.
+R17. The pack card shows another warning: the marked pack's risk and "Tem item de uso avançado" (It has advanced-use items) with the names of the items with their own mark.
+R18. The "uso avançado" (Advanced use) mark shows on the item (Discover and drawer) when it applies by R11, and on the pack when it is marked or has some item with its own mark.
+R19. Confirming asks for the notification permission (if turned on) and sends to the agent the requested ids and the "li os avisos" check. With the job created, it closes the modal and the drawer and goes to the Fila (Activity) screen. With no job (403 `confirmar`), the window does not go to the Fila (Activity) screen (see `window-confirmation.md`, R10 and R17).
+R20. On `install`, the agent requires the window key and builds the plan again with the ids it received. With an advanced-use item or pack in that plan (the R11 to R13 computation, the same as the window's) and without the "li os avisos" check, the call fails with 400 `avisos`, with no job. A plan without advanced use does not ask for the check. Once accepted, the call removes those ids from the pending install request (with no id left, it leaves) and puts the job in the queue. `plan` only reads and does not require the key.
+R21. Closing the plan opened by the agent's pending request discards that request, from any source (website, link, terminal or connector). The plan from the URL or from a click in the window discards nothing. The pending request whose plan fails or does not open (all ids outside) also leaves the agent, after the warning.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18` — conteúdo do plano
-- `apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:6` — texto dos avisos; `apps/gerenciador/src/agente/ops.ts:82` — os avisos do núcleo no plano
-- `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:10` — avisos da gaveta, do cartão do pack e do plano (com a caixa, linha 55)
-- `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — regras de uso avançado; `packages/core/src/catalog.ts:300` — a conta do plano, uma só para a janela e o agente
-- `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36` — marca e aviso no cartão do pack
-- `apps/gerenciador/src/interface/src/state/actions.ts:45` — abrir o plano; `:138` — fechar; `:221` — confirmar
-- `apps/gerenciador/src/agente/rpc.ts:129` — `plan`; `:133` — `install`, com a marca "li os avisos"
-- `apps/gerenciador/src/agente/ops.ts:56` — plano no agente
+- `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18` — plan content
+- `apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:6` — warnings text; `apps/gerenciador/src/agente/ops.ts:82` — the core warnings in the plan
+- `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:10` — warnings of the drawer, the pack card and the plan (with the checkbox, line 55)
+- `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — advanced-use rules; `packages/core/src/catalog.ts:300` — the plan computation, a single one for the window and the agent
+- `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
+- `apps/gerenciador/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
+- `apps/gerenciador/src/agente/rpc.ts:129` — `plan`; `:133` — `install`, with the "li os avisos" check
+- `apps/gerenciador/src/agente/ops.ts:56` — plan in the agent
 
-## Testes
+## Tests
 
-- `apps/gerenciador/tests/interface/app.test.tsx` — plano, confirmação e Fila; marca no cartão do item e caixa no plano; pack marcado com item sozinho.
-- `apps/gerenciador/tests/interface/advanced.test.ts` — packs de uso avançado no plano (inteiro, item exclusivo, instalado em parte).
-- `apps/gerenciador/tests/agente/confirmacao.test.ts:166` — `install` de uso avançado sem a marca falha com `avisos` e não cria tarefa; com a marca, roda (R20).
-- `apps/gerenciador/tests/interface/janela.test.tsx:98` — confirmar com 403 não vai para a Fila, e a chamada leva a marca (R19).
-- `apps/gerenciador/tests/interface/plano-de-instalacao.test.tsx` — avisos de risco, `none`, PyTorch e projeto novo com o limite do catálogo; ponto "popular" da gaveta com o limite, nos dois idiomas (R6); nome do ícone de cada pré-requisito para o leitor de tela (R5).
-- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — o plano do agente leva os avisos do núcleo (R6).
-- `apps/gerenciador/tests/interface/pedidos-e-modais.test.tsx` — fechar o plano do pedido pendente de origem `app` o descarta; o da URL não; o do pedido pendente que falha descarta e o de um clique na janela não (R21); a resposta que chega depois de fechar não reabre nem troca outro modal, e o erro não fecha modal alheio (R3).
-- Sem teste: aviso da gaveta e do cartão do pack (R16, R17).
+- `apps/gerenciador/tests/interface/app.test.tsx` — plan, confirmation and Fila (Activity); mark on the item card and checkbox in the plan; marked pack with a lone item.
+- `apps/gerenciador/tests/interface/advanced.test.ts` — advanced-use packs in the plan (whole, exclusive item, partly installed).
+- `apps/gerenciador/tests/agente/confirmacao.test.ts:166` — advanced-use `install` without the check fails with `avisos` and creates no job; with the check, it runs (R20).
+- `apps/gerenciador/tests/interface/janela.test.tsx:98` — confirming with 403 does not go to the Fila (Activity) screen, and the call carries the check (R19).
+- `apps/gerenciador/tests/interface/plano-de-instalacao.test.tsx` — risk, `none`, PyTorch and new-project warnings with the catalog's limit; the drawer's "popular" point with the limit, in both languages (R6); icon name of each prerequisite for the screen reader (R5).
+- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — the agent's plan carries the core warnings (R6).
+- `apps/gerenciador/tests/interface/pedidos-e-modais.test.tsx` — closing the plan of the pending request with source `app` discards it; the URL one does not; the one from a pending request that fails discards and the one from a click in the window does not (R21); the answer that arrives after closing does not reopen or replace another modal, and the error does not close someone else's modal (R3).
+- No test: drawer and pack card warnings (R16, R17).
 
-## Falhas conhecidas
+## Known failures
 
-- A marca do pack e o aviso do cartão contam só itens de marca própria; a marca do item conta também o pack. As duas regras divergem. `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/gerenciador/src/interface/src/lib/catalog.ts:26`
-- suspeita: o agente remonta o plano no `install`; se o PC ou o catálogo mudou desde que o plano foi mostrado, o que roda pode diferir do que a pessoa viu. `apps/gerenciador/src/agente/rpc.ts:135`
-- O modal "carregando" não tem como cancelar se o agente demorar. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:100`
-- O plano não mostra de qual commit ou versão cada item vai ser instalado, porque nada é fixado.
-- O plano não mostra o custo em tokens do que vai entrar no contexto.
+- The pack mark and the card warning count only items with their own mark; the item mark also counts the pack. The two rules drift apart. `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/gerenciador/src/interface/src/lib/catalog.ts:26`
+- suspected: the agent rebuilds the plan on `install`; if the PC or the catalog changed since the plan was shown, what runs may differ from what the user saw. `apps/gerenciador/src/agente/rpc.ts:135`
+- The "carregando" (loading) modal has no way to cancel if the agent takes long. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:100`
+- The plan does not show from which commit or version each item will be installed, because nothing is pinned.
+- The plan does not show the token cost of what will go into the context.
