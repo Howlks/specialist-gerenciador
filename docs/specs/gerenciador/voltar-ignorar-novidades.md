@@ -10,17 +10,17 @@ Antes de cada atualização, o agente guarda a versão em uso. Com isso a pessoa
 
 R1. Antes de atualizar, guarda por coisa: commit do git, versão (menos `latest`), pacote do npm, versões do pip (`uv pip freeze`, 30 s, só os pacotes do item) e o código `SA-` do plano.
 R2. Sem commit, versão nem pip, nada é guardado.
-R3. Guarda até 5 versões por coisa, da mais nova para a mais velha, em `~/.specialist-agent/versoes-anteriores.json`. Ao guardar, sai da lista a que tem o mesmo `version` e o mesmo `commit` da nova.
+R3. Guarda até 5 versões por coisa, da mais nova para a mais velha, em `~/.specialist-agent/versoes-anteriores.json`. Ao guardar, sai da lista a que tem o mesmo `version`, o mesmo `commit` e as mesmas versões do pip da nova.
 R4. Como volta: skill e pasta com commit, por `git -C <pasta> reset --keep <commit>`, mais o pip guardado, se houver. Nada é apagado: o git recusa só se houver mudança local num arquivo que difere entre o commit atual e o alvo; as outras mudanças locais ficam.
 R5. Pasta só com pip: `uv pip install --torch-backend=auto "pacote==versão" …`.
 R6. Programa do npm: `npm install -g <pacote>@<versão>`.
 R7. Plugin e programa sem npm: a página de releases do GitHub filtrada pela versão, como passo da pessoa.
 R8. Sem jeito de voltar, a coisa não mostra o botão.
 R9. A volta pede a chave da janela e sempre passa pelo modal, que mostra a versão alvo, de quando é, o código do plano e se é passo manual.
-R10. Depois de uma volta com resultado `ok`, a versão usada sai da lista.
+R10. Depois de uma volta com resultado `ok`, a versão usada sai da lista. Volta com resultado `manual` (passo da pessoa) fica pendente até o agente reiniciar: a cada leitura do que está instalado, se a versão em uso ficou igual à guardada (mesmos `version`, `commit` e pip), ela sai da lista. Uma atualização nova da coisa tira a pendência. Depois de uma atualização, se a versão em uso é igual à guardada antes dela (a atualização falhou ou já estava na última), a guardada sai da lista e a anterior volta ao topo. Com pip guardado e sem conseguir ler o pip de agora, nada sai.
 R11. Ignorar: `ignoreVersion(chave, versão)`, só com a chave da janela (sem ela, 403 `confirmar`). A versão segue `^[\w.+-]{1,64}$`. Chave desconhecida ou versão inválida dá erro.
 R12. Versão ignorada: a situação vira `atualizado` com a marca `ignored`, enquanto a última versão for igual à ignorada. A marca fica gravada até `ignoreVersion(chave, null)`, que volta a avisar.
-R13. Novidades por commit: só o link `https://github.com/<repo>/compare/<de>...<para|HEAD>`, sem chamar a rede. O `de` é o commit guardado mais novo; sem ele, o commit atual.
+R13. Novidades por commit: só o link `https://github.com/<repo>/compare/<de>...<para|HEAD>`, sem chamar a rede. O `de` é o commit em uso; sem ele, o commit guardado mais novo.
 R14. Novidades por versão: API do GitHub, nesta ordem: `releases/tags/v<versão>`, `releases/tags/<versão>`. Sem tag correspondente, só os links (nunca as notas de outra versão). `releases/latest` só vale quando a última versão não é conhecida. 8 s cada.
 R15. As notas perdem as tags HTML e são cortadas em 6000 caracteres. A janela mostra como texto puro (`<pre>`). O título é cortado em 200 caracteres e aparece mesmo sem notas.
 R16. O link da release só vale se for do próprio repositório; senão usa a página de releases.
@@ -34,29 +34,28 @@ R23. `ignoreVersion` sem conseguir gravar dá erro e a marca não fica valendo; 
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/versoes.ts:59` — o que é guardado
-- `apps/gerenciador/src/agente/versoes.ts:88` — como cada coisa volta
-- `apps/gerenciador/src/agente/versoes.ts:101` — passos de voltar
-- `apps/gerenciador/src/agente/versoes.ts:126` — versão ignorada
-- `apps/gerenciador/src/agente/versoes.ts:145` — gravação e a falha guardada; `:254` — passo de aviso da tarefa
-- `apps/gerenciador/src/agente/versoes.ts:222` — novidades
+- `apps/gerenciador/src/agente/versoes.ts:59` — o que é guardado; `:82` — a mesma versão (R3, R10)
+- `apps/gerenciador/src/agente/versoes.ts:94` — como cada coisa volta
+- `apps/gerenciador/src/agente/versoes.ts:107` — passos de voltar
+- `apps/gerenciador/src/agente/versoes.ts:132` — versão ignorada
+- `apps/gerenciador/src/agente/versoes.ts:151` — gravação e a falha guardada; `:175` — a guardada igual à em uso sai; `:292` — passo de aviso da tarefa
+- `apps/gerenciador/src/agente/versoes.ts:259` — novidades
 - `apps/gerenciador/src/agente/rpc.ts:159` — chamadas `rollback`, `ignoreVersion`, `changelog`
-- `apps/gerenciador/src/agente/controller.ts:168` — depois da tarefa: tira a versão usada e verifica de novo
+- `apps/gerenciador/src/agente/controller.ts:171` — depois da tarefa: tira a versão usada, marca a volta manual, confere a atualização e verifica de novo; `:95` — a cada leitura, as voltas manuais
 - `apps/gerenciador/src/interface/src/features/versoes/Versoes.tsx:14` — novidades, ações na gaveta e modal de voltar
 - `apps/gerenciador/src/interface/src/main.tsx:35` — link `?voltar=`
 
 ## Testes
 
-- `apps/gerenciador/tests/agente/versoes.test.ts` — o que é guardado, limite de 5 (só com commit), cada jeito de voltar, ignorar, novidades por commit e por versão, sem internet. A regra de tirar a repetida (R3) não tem teste.
+- `apps/gerenciador/tests/agente/versoes.test.ts` — o que é guardado, limite de 5 (só com commit), cada jeito de voltar, ignorar, novidades por commit e por versão, sem internet.
+- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — tirar a repetida com pip (R3), atualização que não mudou nada, pip que não deu para ler e volta manual (R10), `de` das novidades (R13). Sem teste da ligação no `controller.ts`.
 - `apps/gerenciador/tests/interface/versoes.test.tsx` — modal de voltar, ignorar e desfazer, novidades só ao abrir.
 - `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — arquivo que não grava: versão na memória, aviso na tarefa em português e inglês, gravação seguinte e erro ao ignorar (R22, R23); `apps/gerenciador/tests/interface/versao-nao-gravada.test.ts` — o aviso na janela (R23).
 
 ## Falhas conhecidas
 
-- Pasta só com pip tem `version` e `commit` nulos: cada atualização apaga as anteriores dela, mesmo com pip diferente, e guarda só 1. `apps/gerenciador/src/agente/versoes.ts:173`
-- Plugin e programa sem npm voltam por passo manual, o resultado fica `manual` e a versão guardada nunca sai da lista. `apps/gerenciador/src/agente/controller.ts:170`
-- Depois de uma atualização, o `de` das novidades por commit é o commit de antes dela: o link inclui o que já foi instalado. `apps/gerenciador/src/agente/versoes.ts:225`
-- Depois de uma volta (R10), se o arquivo não grava, a versão usada sai da lista só na memória, sem aviso: ao reiniciar, o botão oferece de novo a versão já em uso. `apps/gerenciador/src/agente/versoes.ts:187`
-- Se o filtro tira todos os pacotes do pip, o passo vira `uv pip install --torch-backend=auto` sem pacote (suspeita: o uv recusa e a volta falha). `apps/gerenciador/src/agente/versoes.ts:117`
-- A API do GitHub é chamada sem token: o limite de 60 pedidos por hora por IP esgota fácil. `apps/gerenciador/src/agente/versoes.ts:237`
+- Volta manual pendente vale só na memória: se o agente reinicia antes de a pessoa voltar, a versão guardada já em uso fica no topo até a próxima atualização. `apps/gerenciador/src/agente/versoes.ts:172`
+- Depois de uma volta (R10), se o arquivo não grava, a versão usada sai da lista só na memória, sem aviso: ao reiniciar, o botão oferece de novo a versão já em uso. `apps/gerenciador/src/agente/versoes.ts:224`
+- Se o filtro tira todos os pacotes do pip, o passo vira `uv pip install --torch-backend=auto` sem pacote (suspeita: o uv recusa e a volta falha). `apps/gerenciador/src/agente/versoes.ts:123`
+- A API do GitHub é chamada sem token: o limite de 60 pedidos por hora por IP esgota fácil. `apps/gerenciador/src/agente/versoes.ts:275`
 - Plugin não tem como fixar versão: voltar de verdade depende de a pessoa baixar à mão.

@@ -94,6 +94,8 @@ export function createController(d: Deps) {
 
   async function rescan() {
     lastScan = await scanner.scan(catalog, registry.get())
+    // Volta por passo da pessoa que já aconteceu: a versão guardada, agora em uso, sai da lista.
+    await versoes.conferirManuais(lastScan.entries, index.byId)
     pushState()
     return lastScan
   }
@@ -168,8 +170,14 @@ export function createController(d: Deps) {
 
   async function onJobDone(job: Job) {
     if (job.kind === 'install') for (const [id, r] of Object.entries(job.results)) if (r === 'ok') registry.mark(id, 'app')
-    if (job.kind === 'rollback') for (const [key, r] of Object.entries(job.results)) if (r === 'ok') versoes.usada(key)
+    if (job.kind === 'rollback')
+      for (const [key, r] of Object.entries(job.results)) {
+        if (r === 'ok') versoes.usada(key)
+        else if (r === 'manual') versoes.voltaManual(key)
+      }
     await rescan()
+    // Atualização que não mudou nada (falhou ou já estava na última): a versão guardada é a em uso e sai da lista.
+    if (job.kind === 'update' && (await versoes.conferir(lastScan?.entries.filter((e) => job.targets.includes(e.key)) || [], index.byId))) pushState()
     d.onChanged?.()
     if (job.kind === 'install' || job.kind === 'update' || job.kind === 'rollback') checkUpdates({ refresh: false, keys: job.targets }).catch(() => undefined)
   }

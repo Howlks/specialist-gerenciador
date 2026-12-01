@@ -10,6 +10,8 @@ import { createClaude } from '../../src/agente/claude'
 import { createEnv } from '../../src/agente/env'
 import type { ExecLike } from '../../src/agente/exec'
 import { S, cmpVersion, createUpdater, npmOutdated } from '../../src/agente/status'
+import { criarVersoes, novidades } from '../../src/agente/versoes'
+import type { CatalogItem } from '../../src/shared/catalog'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-status-'))
 const SHA = '9f2c1ab3d4e5f60718293a4b5c6d7e8f90a1b2c3'
@@ -113,5 +115,106 @@ describe('git e marketplace sem resposta', () => {
     chamadas.length = 0
     expect((await createClaude(ctx, ok).updatePlugin('p@m')).ok).toBe(true)
     expect(chamadas).toEqual(['plugin marketplace', 'plugin update'])
+  })
+})
+
+describe('versões anteriores', () => {
+  const NOVO = '1111111222222233333334444444555555566666'
+  const pasta: Entry = { key: 'folder:kokoro', source: 'folder', id: 'kokoro', itemId: 'kokoro', kind: 'lib', name: 'Kokoro', enabled: null, path: '/casa/kokoro', can }
+  const kokoro = { id: 'kokoro', repo: 'hexgrad/kokoro', i: { t: 'pip', dir: 'kokoro', pkgs: 'kokoro soundfile' } } as unknown as CatalogItem
+  const byId: Record<string, CatalogItem> = { kokoro, x: { id: 'x', repo: 'dono/x', i: { t: 'cmd', c: [] } } as unknown as CatalogItem }
+  /** uv pip freeze falso, com a versão do kokoro que o teste escolhe. */
+  const comFreeze = (versao: () => string) => ({ tool: async () => ({ code: 0, err: '', out: `kokoro==${versao()}\nsoundfile==0.12.1\n` }) })
+  const plug: Entry = { ...plugin, itemId: 'x' }
+
+  test('pasta só com pip guarda cada pip diferente; o mesmo commit com pip diferente também fica', async () => {
+    let kv = '0.9.1'
+    const v = criarVersoes({ ctx: { data: tmp() }, exec: comFreeze(() => kv) as never })
+    for (const x of ['0.9.1', '0.9.2', '0.9.3']) {
+      kv = x
+      await v.antesDeAtualizar([pasta], byId)
+    }
+    kv = '0.9.2'
+    await v.antesDeAtualizar([pasta], byId)
+    expect(v.todas()[pasta.key]?.pip).toEqual({ kokoro: '0.9.2', soundfile: '0.12.1' })
+    // Só a repetida (0.9.2) saiu do meio da lista: as outras seguem atrás dela.
+    v.usada(pasta.key)
+    expect(v.anterior(pasta.key)?.pip?.kokoro).toBe('0.9.3')
+    v.usada(pasta.key)
+    expect(v.anterior(pasta.key)?.pip?.kokoro).toBe('0.9.1')
+    const v2 = criarVersoes({ ctx: { data: tmp() }, exec: comFreeze(() => kv) as never })
+    const comCommit: Entry = { ...pasta, commit: SHA, remote: 'https://github.com/hexgrad/kokoro' }
+    kv = '1.0.0'
+    await v2.antesDeAtualizar([comCommit], byId)
+    kv = '1.1.0'
+    await v2.antesDeAtualizar([comCommit], byId)
+    v2.usada(pasta.key)
+    expect(v2.anterior(pasta.key)?.pip?.kokoro).toBe('1.0.0')
+  })
+
+  test('atualização que não mudou nada: a versão guardada igual à em uso sai e a útil volta ao topo', async () => {
+    const ctx = { data: tmp() }
+    const v = criarVersoes({ ctx })
+    const antigo = { ...skill, itemId: 'x', commit: NOVO }
+    await v.antesDeAtualizar([antigo], byId)
+    // Atualizou de NOVO para SHA; depois uma segunda atualização falha e fica em SHA.
+    const atual = { ...antigo, commit: SHA }
+    await v.antesDeAtualizar([atual], byId)
+    expect(v.anterior(skill.key)?.commit).toBe(SHA)
+    expect(await v.conferir([atual], byId)).toBe(true)
+    expect(v.anterior(skill.key)?.commit).toBe(NOVO)
+    expect(criarVersoes({ ctx }).anterior(skill.key)?.commit).toBe(NOVO)
+    // Atualização que mudou: a guardada fica.
+    await v.antesDeAtualizar([atual], byId)
+    expect(await v.conferir([{ ...atual, commit: '2'.repeat(40) }], byId)).toBe(false)
+    expect(v.anterior(skill.key)?.commit).toBe(SHA)
+  })
+
+  test('pasta com pip: sem o pip de agora não dá para saber se é a mesma, e a versão fica', async () => {
+    let falha = false
+    const exec = { tool: async () => (falha ? { code: 1, out: '', err: 'sem uv' } : { code: 0, err: '', out: 'kokoro==0.9.1\nsoundfile==0.12.1\n' }) }
+    const v = criarVersoes({ ctx: { data: tmp() }, exec: exec as never })
+    await v.antesDeAtualizar([pasta], byId)
+    falha = true
+    expect(await v.conferir([pasta], byId)).toBe(false)
+    falha = false
+    expect(await v.conferir([pasta], byId)).toBe(true)
+    expect(v.anterior(pasta.key)).toBeNull()
+  })
+
+  test('volta manual (plugin pela página): sai da lista quando a versão em uso fica igual à guardada', async () => {
+    const ctx = { data: tmp() }
+    const v = criarVersoes({ ctx })
+    await v.antesDeAtualizar([{ ...plug, version: '1.0.0' }], byId)
+    await v.antesDeAtualizar([{ ...plug, version: '1.1.0' }], byId)
+    // Em 1.2.0; a volta para 1.1.0 terminou como passo da pessoa.
+    v.voltaManual(plug.key)
+    expect(await v.conferirManuais([{ ...plug, version: '1.2.0' }], byId)).toBe(false)
+    expect(v.anterior(plug.key)?.version).toBe('1.1.0')
+    // A pessoa baixou a 1.1.0: a próxima leitura tira a usada e o Voltar oferece a 1.0.0.
+    expect(await v.conferirManuais([{ ...plug, version: '1.1.0' }], byId)).toBe(true)
+    expect(v.anterior(plug.key)?.version).toBe('1.0.0')
+    expect(criarVersoes({ ctx }).anterior(plug.key)?.version).toBe('1.0.0')
+    // Sem volta manual pendente, a leitura não mexe na lista.
+    expect(await v.conferirManuais([{ ...plug, version: '1.0.0' }], byId)).toBe(false)
+    expect(v.anterior(plug.key)?.version).toBe('1.0.0')
+  })
+
+  test('atualizar de novo tira a volta manual pendente', async () => {
+    const v = criarVersoes({ ctx: { data: tmp() } })
+    await v.antesDeAtualizar([{ ...plug, version: '1.0.0' }], byId)
+    v.voltaManual(plug.key)
+    await v.antesDeAtualizar([{ ...plug, version: '1.1.0' }], byId)
+    expect(await v.conferirManuais([{ ...plug, version: '1.1.0' }], byId)).toBe(false)
+    expect(v.anterior(plug.key)?.version).toBe('1.1.0')
+  })
+
+  test('novidades por commit começam no commit em uso, não no guardado de antes da última atualização', async () => {
+    const v = criarVersoes({ ctx: { data: tmp() } })
+    await v.antesDeAtualizar([{ ...skill, itemId: 'x', commit: NOVO }], byId)
+    const c = await novidades({ ...skill, commit: SHA }, byId.x, { status: 'atualizar', latest: '3333333' }, v.anterior(skill.key), undefined, 'pt')
+    expect(c?.compare).toBe(`https://github.com/dono/x/compare/${SHA}...3333333`)
+    const sem = await novidades({ ...skill, commit: undefined }, byId.x, { status: 'atualizar', latest: '3333333' }, v.anterior(skill.key), undefined, 'pt')
+    expect(sem?.compare).toBe(`https://github.com/dono/x/compare/${NOVO}...3333333`)
   })
 })

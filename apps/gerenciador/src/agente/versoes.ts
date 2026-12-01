@@ -76,6 +76,12 @@ export function capturar(e: Entry, m: CatalogItem | null | undefined, extra: { p
   }
 }
 
+const pipTexto = (pip: Record<string, string> | undefined) => JSON.stringify(Object.entries(pip || {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+
+/** Duas versões guardadas são a mesma quando batem versão, commit e as versões do pip. */
+export const mesmaVersao = (a: Pick<PreviousVersion, 'version' | 'commit' | 'pip'>, b: Pick<PreviousVersion, 'version' | 'commit' | 'pip'>) =>
+  a.version === b.version && a.commit === b.commit && pipTexto(a.pip) === pipTexto(b.pip)
+
 /** Código SA- do plano de atualização (os itens do catálogo, na ordem). */
 export const codigoDoPlano = (entries: Entry[]) => {
   const ids = [...new Set(entries.map((e) => e.itemId).filter((x): x is string => !!x))]
@@ -162,20 +168,51 @@ export function criarVersoes(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike, 
     return Object.keys(v).length ? v : undefined
   }
 
+  // Voltas por passo da pessoa (página de releases): conferidas a cada leitura do que está instalado, até acontecerem.
+  const voltasManuais = new Set<string>()
+
+  /** Tira do topo a versão guardada igual à que está em uso: a atualização não mudou nada ou a volta já aconteceu. */
+  async function conferir(entries: Entry[], byId: Record<string, CatalogItem>): Promise<boolean> {
+    let mudou = false
+    for (const e of entries) {
+      const topo = dados.anteriores[e.key]?.[0]
+      if (!topo) continue
+      const m = e.itemId ? byId[e.itemId] : null
+      const atual = capturar(e, m, { pip: topo.pip ? await pipDe(e, m) : undefined, codigo: '' })
+      // Sem o pip de agora (uv ausente ou falhou), não dá para dizer que é a mesma: fica.
+      if (!atual || !mesmaVersao(atual, topo) || dados.anteriores[e.key]?.[0] !== topo) continue
+      dados.anteriores[e.key]!.shift()
+      if (!dados.anteriores[e.key]!.length) delete dados.anteriores[e.key]
+      voltasManuais.delete(e.key)
+      mudou = true
+    }
+    if (mudou) gravar()
+    return mudou
+  }
+
   return {
     /** Antes de atualizar: guarda a versão em uso de cada coisa e devolve o código SA- do plano. */
     async antesDeAtualizar(entries: Entry[], byId: Record<string, CatalogItem>): Promise<string> {
       const codigo = codigoDoPlano(entries)
+      for (const e of entries) voltasManuais.delete(e.key)
       for (const e of entries) {
         const m = e.itemId ? byId[e.itemId] : null
         const v = capturar(e, m, { pip: await pipDe(e, m), codigo, agora: o.agora?.() })
         if (!v) continue
-        const lista = (dados.anteriores[e.key] || []).filter((x) => !(x.version === v.version && x.commit === v.commit))
+        const lista = (dados.anteriores[e.key] || []).filter((x) => !mesmaVersao(x, v))
         dados.anteriores[e.key] = [v, ...lista].slice(0, MAX_ANTERIORES)
       }
       gravar()
       return codigo
     },
+    /** Depois de atualizar: a versão guardada que ficou igual à em uso (nada mudou) sai da lista. */
+    conferir,
+    /** Volta que terminou como passo da pessoa: a versão sai da lista quando o que está instalado ficar igual a ela. */
+    voltaManual(key: string) {
+      voltasManuais.add(key)
+    },
+    /** A cada leitura do que está instalado: confere as voltas manuais pendentes. */
+    conferirManuais: (entries: Entry[], byId: Record<string, CatalogItem>) => conferir(entries.filter((e) => voltasManuais.has(e.key)), byId),
     anterior: (key: string): PreviousVersion | null => dados.anteriores[key]?.[0] || null,
     /** A mais nova de cada item, para a janela. */
     todas(): Record<string, PreviousVersion> {
@@ -222,7 +259,8 @@ const limparNotas = (s: string) => s.replace(/\r\n/g, '\n').replace(/<[^>]*>/g, 
 export async function novidades(e: Entry, m: CatalogItem | null | undefined, status: StatusInfo | null | undefined, anterior: PreviousVersion | null, f: FetchLike | undefined, lang: Lang): Promise<Changelog | null> {
   const repo = repoDe(e, m)
   if (!repo) return null
-  const de = anterior?.commit || e.commit || null
+  // O "de" é o commit em uso: o guardado é de antes da última atualização e traria commits já instalados.
+  const de = [e.commit, anterior?.commit].find((c) => !!c && COMMIT.test(c)) || null
   const para = status?.latest || null
   const porCommit = !!de && COMMIT.test(de) && (!para || COMMIT.test(para))
   if (porCommit) {

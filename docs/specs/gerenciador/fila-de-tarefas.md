@@ -22,7 +22,7 @@ R11. Estado final: `error` se algum item ou passo falhou; senão `manual` se sob
 R12. Aprovação: a tarefa fica em `waiting` com o comando e o sha256. Aceitar roda o passo de novo; recusar falha o passo.
 R13. Cancelar tarefa na fila só marca `canceled`. Cancelar tarefa rodando ou em espera também mata só os processos que os passos dela abriram pelo executor do agente, os de passo `fn` inclusive. Processo aberto fora da fila, como os do scan e da verificação de atualizações, segue até terminar. Cancelar na espera de aprovação mantém `canceled`.
 R14. "Limpar" tira as tarefas terminadas e devolve a lista só para a janela que pediu.
-R15. Depois de cada tarefa: instalação com `ok` marca o item no registro; voltar com `ok` tira a versão usada; reescaneia; sincroniza a conta; em instalar, atualizar e voltar, reconfere as atualizações dos alvos.
+R15. Depois de cada tarefa: instalação com `ok` marca o item no registro; voltar com `ok` tira a versão usada e com `manual` fica para conferir; reescaneia; atualizar tira a versão guardada que ficou igual à em uso (veja `voltar-ignorar-novidades.md`, R10); sincroniza a conta; em instalar, atualizar e voltar, reconfere as atualizações dos alvos.
 R16. Na janela, a tarefa em `waiting` fica sempre aberta e não fecha. Rodando, na fila ou a primeira da lista abre sozinha, e a pessoa pode fechar e abrir. Depois da espera, a tarefa segue aberta até a pessoa fechar.
 R17. A janela mostra: estado, barra de progresso, aprovação (aceitar ou recusar), "Sua vez" (copiar comando, abrir página, marcar como feito), passos, log e "copiar log".
 R18. Tarefa de atualizar mostra "Novidades da versão" de até 5 itens.
@@ -40,7 +40,7 @@ R27. Cada passo `exec` ou `shell` tem dois limites: 15 minutos sem nenhuma saíd
 
 - `apps/gerenciador/src/agente/jobs.ts:57` — a fila; passo e limites de tempo em `:84`; execução de uma tarefa em `:178`; cancelar, responder e limpar em `:252`
 - `apps/gerenciador/src/agente/rpc.ts:209` — `cancel`, `answer` e `clearJobs` vindos da janela
-- `apps/gerenciador/src/agente/controller.ts:169` — o que roda depois de cada tarefa
+- `apps/gerenciador/src/agente/controller.ts:171` — o que roda depois de cada tarefa
 - `apps/gerenciador/src/agente/exec.ts:125` — processos filhos; `:276` — a marca da tarefa em cada processo e a morte só dos dela
 - `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:42` — quais tarefas abrem e "Limpar"
 - `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:20` — cartão da tarefa
