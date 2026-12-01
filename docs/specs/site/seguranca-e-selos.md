@@ -51,7 +51,7 @@ R19. Os textos do selo e do resumo (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`,
 - `apps/web/test/selo.test.tsx` — trecho, imagens, página e `?item=`
 - `apps/web/test/textos-e-ci.test.ts` — textos do selo e `selo.r3` sem verificado, seguro nem garantido (R19)
 - `tests/test-seguranca.mjs:104` — risco vira uso avançado, sai do pack e a revisão desfaz; o aviso de risco diz "análise" (R19)
-- `packages/cli/test/cli.test.ts:39` — `search_catalog` e `get_item` dizem "security analysis" (R19)
+- `packages/cli/test/cli.test.ts:40` — `search_catalog` e `get_item` dizem "security analysis" (R19)
 - Sem teste: R5 (commit curto, `notaEn`, link), R7 (descarte), R17 e R18.
 
 ## Falhas conhecidas

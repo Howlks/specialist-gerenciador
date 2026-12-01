@@ -39,7 +39,7 @@ R17. No lançamento, `lancar-versao.yml` gera o `.tgz` com `npm pack` (que dispa
 
 ## Testes
 
-- `packages/cli/test/cli.test.ts:43` — `donoDoPro` (R14): Sponsors sem `pro.ligado`, Pro ligado, login estranho e o config do repositório.
+- `packages/cli/test/cli.test.ts:51` — `donoDoPro` (R14): Sponsors sem `pro.ligado`, Pro ligado, login estranho e o config do repositório.
 - `apps/web/test/dados.test.ts:59` — `montarFeedApp` (R15): recusa pacote fora das Releases, aceita o de Howlks e HerbertJulio.
 - `packages/core/test/core.test.ts:312` — `loadCatalog` (R12): cópia mais nova, mais velha e quebrada.
 - O build em si não tem teste unitário. O pacote gerado é instalado de verdade em `.github/workflows/testar-instalacao.yml:69`.
