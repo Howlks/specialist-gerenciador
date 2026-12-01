@@ -1,50 +1,50 @@
-# Links specialist-agent://
+# specialist-agent:// links
 
-> Estado: pronto · Área: núcleo
+> Status: ready · Area: core
 
-## O que faz
+## What it does
 
-Lê e monta os links que o site abre com um clique. O sistema entrega o link ao comando `specialist-agent link`, que liga o agente se ele estiver parado e abre o gerenciador no plano ou na confirmação. Nada roda sem a pessoa confirmar na janela. O lado do site está em `docs/specs/site/one-click.md`.
+Reads and builds the links that the site opens with one click. The system hands the link to the `specialist-agent link` command, which starts the agent if it is stopped and opens the manager on the plan or on the confirmation. Nothing runs without the user confirming in the window. The site side is in `docs/specs/site/one-click.md`.
 
-## Regras
+## Rules
 
-R1. Formato: `specialist-agent://<ação>?ids=<alvo>,<alvo>`.
-R2. Ações aceitas: `instalar`, `remover`, `desligar`.
-R3. Alvos aceitos: id de item do catálogo (`^[a-z0-9][a-z0-9._-]{0,63}$`), `combo:<id do pack>` e código `SA-` seguido de 2 a 1800 caracteres `[A-Za-z0-9_-]` (o código inteiro tem de 5 a 1803).
-R4. O link é recusado inteiro (`null`) quando qualquer parte foge da lista permitida.
-R5. Os espaços nas pontas do link são tirados antes de tudo. Depois disso, recusa: mais de 2048 caracteres; espaço, caractere de controle, aspas, crase, `<`, `>` ou barra invertida no texto cru.
-R6. Recusa: usuário, senha, porta ou `#` com conteúdo; caminho diferente de vazio ou `/`; qualquer parâmetro além de um único `ids`. `@`, `:` e `#` vazios passam, porque o `URL` os lê como vazios.
-R7. Recusa: nenhum alvo, mais de 60 alvos (os repetidos contam), ou mais de 200 itens depois de expandir.
-R8. Recusa: id ou pack fora do catálogo; código `SA-` que não decodifica em nenhum id ou que tem algum id fora do catálogo.
-R9. `lerLink` devolve `acao`, `alvos` e `ids`, sem repetir. Ids e combos vão para `alvos` em minúscula; o código `SA-` vai como veio. `ids` são os itens que os alvos pedem.
-R10. `montarLink` codifica cada alvo com `encodeURIComponent` e junta com vírgula.
-R11. `caminhoDoPedido`: instalar vira `/?instalar=<ids>`; com mais de 30 ids vira `/?codigo=SA-...`. Remover e desligar viram `/?remover=` e `/?desligar=`.
-R12. O comando `link` aceita exatamente um argumento. Só as opções de todo comando passam: `--ajuda` (`-h`) mostra a ajuda e sai com 0; com `--versao` (`-v`) o link roda normalmente. Qualquer outra opção ou argumento a mais sai com 1.
-R13. O registro do protocolo é só para o usuário: `HKCU\Software\Classes\specialist-agent` no Windows, applet `Specialist Agent Link.app` em `~/.specialist-agent/agente` no Mac, `.desktop` com `xdg-mime` no Linux.
-R14. Ação, id e combo não diferenciam maiúscula de minúscula. O código diferencia: só `SA-` maiúsculo vale, e `PLUG-` e `PAC-` são recusados.
-R15. O valor de `ids` é decodificado (`%20` e `+` viram espaço), cortado nas vírgulas, e cada parte perde os espaços das pontas. Partes vazias (`a,,b`) são ignoradas.
-R16. Link válido: mostra a ação e os ids no terminal e chama `abrirEm` com o `caminhoDoPedido`. Link inválido: mostra "Link inválido" e sai com 1.
-R17. O comando registrado: no Windows `"<node>" "<carregador>" link "%1"`; no Mac o applet recebe o link por `on open location` e passa `quoted form` ao `link`; no Linux `Exec=... "link" %u`, com `%u` sem aspas.
-R18. Ao desinstalar e com `--sem-protocolo`, o registro sai: no Windows a chave do HKCU é apagada; no Mac `lsregister -u` e o applet apagado; no Linux o `.desktop` apagado e a linha do esquema tirada do `mimeapps.list`.
-R19. No Mac, se o `osacompile` falhar, a instalação segue sem o link e avisa que os links não foram registrados.
+R1. Format: `specialist-agent://<ação>?ids=<alvo>,<alvo>`.
+R2. Accepted actions: `instalar`, `remover`, `desligar`.
+R3. Accepted targets: catalog item id (`^[a-z0-9][a-z0-9._-]{0,63}$`), `combo:<id do pack>` and an `SA-` code followed by 2 to 1800 `[A-Za-z0-9_-]` characters (the whole code has 5 to 1803).
+R4. The whole link is rejected (`null`) when any part falls outside the allowlist.
+R5. The spaces at the ends of the link are trimmed before anything else. After that, it rejects: more than 2048 characters; a space, control character, quotes, backtick, `<`, `>` or backslash in the raw text.
+R6. Rejects: user, password, port or a `#` with content; a path other than empty or `/`; any parameter besides a single `ids`. Empty `@`, `:` and `#` pass, because `URL` reads them as empty.
+R7. Rejects: no target, more than 60 targets (repeated ones count), or more than 200 items after expanding.
+R8. Rejects: an id or pack outside the catalog; an `SA-` code that does not decode to any id or that has some id outside the catalog.
+R9. `lerLink` returns `acao`, `alvos` and `ids`, without repeats. Ids and combos go into `alvos` in lowercase; the `SA-` code goes as it came. `ids` are the items the targets ask for.
+R10. `montarLink` encodes each target with `encodeURIComponent` and joins them with commas.
+R11. `caminhoDoPedido`: install becomes `/?instalar=<ids>`; with more than 30 ids it becomes `/?codigo=SA-...`. Remove and disable become `/?remover=` and `/?desligar=`.
+R12. The `link` command accepts exactly one argument. Only the flags of every command pass: `--ajuda` (`-h`) shows the help and exits with 0; with `--versao` (`-v`) the link runs normally. Any other flag or extra argument exits with 1.
+R13. The protocol registration is per user only: `HKCU\Software\Classes\specialist-agent` on Windows, the applet `Specialist Agent Link.app` in `~/.specialist-agent/agente` on Mac, `.desktop` with `xdg-mime` on Linux.
+R14. Action, id and combo are case-insensitive. The code is case-sensitive: only uppercase `SA-` is valid, and `PLUG-` and `PAC-` are rejected.
+R15. The value of `ids` is decoded (`%20` and `+` become spaces), split at the commas, and each part has the spaces at its ends trimmed. Empty parts (`a,,b`) are ignored.
+R16. Valid link: shows the action and the ids in the terminal and calls `abrirEm` with the `caminhoDoPedido`. Invalid link: shows "Link inválido" and exits with 1.
+R17. The registered command: on Windows `"<node>" "<carregador>" link "%1"`; on Mac the applet receives the link through `on open location` and passes `quoted form` to `link`; on Linux `Exec=... "link" %u`, with `%u` unquoted.
+R18. On uninstall and with `--sem-protocolo`, the registration is removed: on Windows the HKCU key is deleted; on Mac `lsregister -u` and the applet is deleted; on Linux the `.desktop` is deleted and the scheme line is removed from `mimeapps.list`.
+R19. On Mac, if `osacompile` fails, the install goes on without the link and warns that the links were not registered.
 
-## Arquivos
+## Files
 
 - `packages/core/src/link.ts:38` — `lerLink`
-- `packages/core/src/link.ts:83` — `montarLink` e `caminhoDoPedido` (`:88`)
-- `packages/cli/src/commands/link.ts:11` — comando `link`
-- `packages/cli/src/args.ts:126` — `checkFlags`, que sempre aceita `ajuda` e `versao`
-- `packages/cli/src/agente/sistemas.ts:14` — chave e comando do protocolo no Windows (linhas 218 e 220)
-- `packages/cli/src/agente/sistemas.ts:326` — applet do Mac e `.desktop` do Linux (linha 385)
-- `packages/cli/src/agente/instalacao.ts:198` — `registrarProtocolo` e `tirarProtocolo` (`:222`)
+- `packages/core/src/link.ts:83` — `montarLink` and `caminhoDoPedido` (`:88`)
+- `packages/cli/src/commands/link.ts:11` — the `link` command
+- `packages/cli/src/args.ts:126` — `checkFlags`, which always accepts `ajuda` and `versao`
+- `packages/cli/src/agente/sistemas.ts:14` — protocol key and command on Windows (lines 218 and 220)
+- `packages/cli/src/agente/sistemas.ts:326` — Mac applet and Linux `.desktop` (line 385)
+- `packages/cli/src/agente/instalacao.ts:198` — `registrarProtocolo` and `tirarProtocolo` (`:222`)
 
-## Testes
+## Tests
 
-- `packages/core/test/link.test.ts` — lista permitida, limites, minúscula, códigos, `PLUG-` recusado
-- `packages/cli/test/protocolo.test.ts` — registro e remoção por sistema, falha do `osacompile`, comando `link` com sobra e `--tudo`
-- Sem teste: espaço nas pontas, `#`/`@`/`:` vazios, `--ajuda` e `--versao` no `link`.
+- `packages/core/test/link.test.ts` — allowlist, limits, lowercase, codes, `PLUG-` rejected
+- `packages/cli/test/protocolo.test.ts` — registration and removal per system, `osacompile` failure, `link` command with an extra argument and `--tudo`
+- No test: spaces at the ends, empty `#`/`@`/`:`, `--ajuda` and `--versao` on `link`.
 
-## Falhas conhecidas
+## Known failures
 
-- `link <url> --versao` não é recusado: `checkFlags` aceita `versao` em todo comando (`packages/cli/src/args.ts:127`), embora o comentário diga que o link não tem opção (`packages/cli/src/args.ts:74`). A opção é ignorada e o link roda.
-- O site não gera link `desligar`; a ação existe só no leitor.
+- `link <url> --versao` is not rejected: `checkFlags` accepts `versao` on every command (`packages/cli/src/args.ts:127`), although the comment says the link has no flags (`packages/cli/src/args.ts:74`). The flag is ignored and the link runs.
+- The site does not generate a `desligar` link; the action only exists in the reader.

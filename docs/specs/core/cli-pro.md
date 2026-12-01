@@ -1,52 +1,52 @@
 # CLI: pro
 
-> Estado: parcial · Área: núcleo
+> Status: partial · Area: core
 
-## O que faz
+## What it does
 
-`specialist-agent pro instalar` baixa packs de um repositório privado e copia agentes e skills para o projeto aberto. O código existe e está desligado: o comando sem argumento diz que o Pro ainda não abriu.
+`specialist-agent pro instalar` downloads packs from a private repository and copies agents and skills into the open project. The code exists and is turned off: the command without an argument says that Pro has not opened yet.
 
-## Regras
+## Rules
 
-R1. O dono do repositório é decidido no build: só existe quando `pro.ligado` é `true` e `apoio.githubSponsors` é uma conta válida em `data/config.json`.
-R2. O repositório é `<dono>/specialist-agent-pro`. A variável `SPECIALIST_PRO_REPO` (`dono/repositorio`) substitui.
-R3. `pro` sem argumento: mostra "ainda não disponível", o link de apoio e sai com 0.
-R4. `pro <outra coisa>`: mensagem de uso e saída 1.
-R5. `pro instalar` confere primeiro o repositório e depois o Git. Sem repositório (pacote publicado e sem `SPECIALIST_PRO_REPO`): diz que o Pro ainda não abriu e sai com 1, sem procurar o Git. Sem Git: saída 1.
-R6. Clona com `git clone --depth 1 https://github.com/<repo>.git` em `~/.specialist-agent/pro`. Se já existe, `git pull --ff-only`.
-R7. Sem acesso ou sem internet com cópia local: usa a cópia e avisa. Sem cópia: explica como receber acesso e sai com 1.
-R8. Pack é cada pasta de `packs/` com `agents/` ou `skills/`. Pastas que começam com `.` ficam de fora.
-R9. Sem nome e em terminal interativo: lista os packs e pergunta quais. Sem terminal: lista, pede o nome e sai com 1.
-R10. Copia para `<pasta atual>/.claude/`. Avisa quando a pasta atual é a pasta pessoal.
-R11. Arquivo igual é pulado. Arquivo diferente: pergunta (sim, não, todos, pular todos). Sem terminal, nunca substitui.
-R12. `--sim` pula a pergunta "Continuar?", não a de substituir.
-R13. `SPECIALIST_PRO_REPO` fora do formato `dono/repositorio` (letras, números, `_`, `.` e `-`) é recusado: `pro instalar` mostra o erro e sai com 1.
-R14. `SPECIALIST_PRO_URL` é um link de compra opcional. Só vale com `http` ou `https`; aparece em `pro` e na explicação de acesso (R7).
-R15. O subcomando aceita `instalar` e o apelido `install`, sem diferença de maiúscula.
-R16. O git roda com `GIT_TERMINAL_PROMPT=0`: nunca pede senha no terminal.
-R17. Se `~/.specialist-agent/pro` existe sem `.git`, o comando manda apagar a pasta e sai com 1.
-R18. A descrição do pack vem de `pack.json` (`descricao` ou `description`) ou, sem ela, da primeira linha não vazia do `README.md`, sem os `#`.
-R19. Nenhum pack no repositório: saída 1.
-R20. Nome de pack é comparado sem diferença de maiúscula nem acento. Nome desconhecido lista os disponíveis e sai com 1.
-R21. A resposta aceita números separados por vírgula, espaço ou `;`, ou `todos`, `all` ou `t`. Resposta vazia diz "Nada foi instalado" e sai com 0. Número inválido sai com 1.
-R22. Só arquivos comuns são copiados: atalhos (symlinks) dentro do pack ficam de fora.
-R23. Dois packs com o mesmo arquivo: o plano marca o segundo como conflito, e a cópia trata o que o primeiro gravou como arquivo diferente (R11).
-R24. "Continuar?" tem não como padrão. Cancelar diz "Nada foi copiado" e sai com 0.
-R25. Falha ao copiar um arquivo: mostra o erro, segue com os outros e sai com 1.
+R1. The repository owner is decided at build time: it only exists when `pro.ligado` is `true` and `apoio.githubSponsors` is a valid account in `data/config.json`.
+R2. The repository is `<dono>/specialist-agent-pro`. The variable `SPECIALIST_PRO_REPO` (`dono/repositorio`) overrides it.
+R3. `pro` without an argument: shows "ainda não disponível", the support link and exits with 0.
+R4. `pro <anything else>`: usage message and exit 1.
+R5. `pro instalar` checks the repository first and Git second. Without a repository (published package and no `SPECIALIST_PRO_REPO`): says that Pro has not opened yet and exits with 1, without looking for Git. Without Git: exit 1.
+R6. Clones with `git clone --depth 1 https://github.com/<repo>.git` into `~/.specialist-agent/pro`. If it already exists, `git pull --ff-only`.
+R7. No access or no internet, with a local copy: uses the copy and warns. Without a copy: explains how to get access and exits with 1.
+R8. A pack is each folder of `packs/` with `agents/` or `skills/`. Folders that start with `.` are left out.
+R9. No name and an interactive terminal: lists the packs and asks which ones. No terminal: lists, asks for the name and exits with 1.
+R10. Copies into `<current folder>/.claude/`. Warns when the current folder is the home folder.
+R11. An identical file is skipped. A different file: asks (yes, no, all, skip all). Without a terminal, it never replaces.
+R12. `--sim` skips the "Continuar?" question, not the replace question.
+R13. A `SPECIALIST_PRO_REPO` outside the `dono/repositorio` format (letters, digits, `_`, `.` and `-`) is rejected: `pro instalar` shows the error and exits with 1.
+R14. `SPECIALIST_PRO_URL` is an optional purchase link. It only applies with `http` or `https`; it shows in `pro` and in the access explanation (R7).
+R15. The subcommand accepts `instalar` and the alias `install`, case-insensitive.
+R16. Git runs with `GIT_TERMINAL_PROMPT=0`: it never asks for a password in the terminal.
+R17. If `~/.specialist-agent/pro` exists without `.git`, the command says to delete the folder and exits with 1.
+R18. The pack description comes from `pack.json` (`descricao` or `description`) or, without it, from the first non-empty line of `README.md`, without the `#`.
+R19. No pack in the repository: exit 1.
+R20. A pack name is compared ignoring case and accents. An unknown name lists the available ones and exits with 1.
+R21. The answer accepts numbers separated by comma, space or `;`, or `todos`, `all` or `t`. An empty answer says "Nada foi instalado" and exits with 0. An invalid number exits with 1.
+R22. Only regular files are copied: shortcuts (symlinks) inside the pack are left out.
+R23. Two packs with the same file: the plan marks the second one as a conflict, and the copy treats what the first one wrote as a different file (R11).
+R24. "Continuar?" defaults to no. Cancelling says "Nada foi copiado" and exits with 0.
+R25. A failure copying a file: shows the error, goes on with the others and exits with 1.
 
-## Arquivos
+## Files
 
 - `packages/cli/src/commands/pro.ts:142` — `runPro`; `:94` — `proInstall`; `:41` — `choosePacks`
 - `packages/cli/src/pro/repo.ts:25` — `proRepo`; `:32` — `buyUrl`; `:46` — `syncProRepo`
 - `packages/cli/src/pro/repo.ts:88` — `listPacks`; `:128` — `planPackCopy`; `:161` — `copyPackFiles`
 - `packages/cli/src/pro/dono.ts:10` — `donoDoPro`
-- `packages/cli/scripts/empacotar.mjs:52` — `__SA_SPONSORS__` no build
+- `packages/cli/scripts/empacotar.mjs:52` — `__SA_SPONSORS__` at build time
 
-## Testes
+## Tests
 
-- `packages/cli/test/cli.test.ts` — "pro (sem internet)": R1, R2, R13, R14, R8, R22, R11, R23 e "todos"
-- `packages/cli/test/cli.test.ts:188` — `pro` e `pro xpto` (R3, R4)
+- `packages/cli/test/cli.test.ts` — "pro (sem internet)": R1, R2, R13, R14, R8, R22, R11, R23 and "todos"
+- `packages/cli/test/cli.test.ts:188` — `pro` and `pro xpto` (R3, R4)
 
-## Falhas conhecidas
+## Known failures
 
-- `data/config.json` está com `pro.ligado: false` e `githubSponsors` vazio: no pacote publicado, `pro instalar` falha sem `SPECIALIST_PRO_REPO` (`packages/cli/src/pro/repo.ts:27`).
+- `data/config.json` has `pro.ligado: false` and an empty `githubSponsors`: in the published package, `pro instalar` fails without `SPECIALIST_PRO_REPO` (`packages/cli/src/pro/repo.ts:27`).

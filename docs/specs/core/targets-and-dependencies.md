@@ -1,53 +1,53 @@
-# Alvos e dependências
+# Targets and dependencies
 
-> Estado: pronto · Área: núcleo
+> Status: ready · Area: core
 
-## O que faz
+## What it does
 
-Transforma o que a pessoa digitou (ids, packs, códigos) na lista final de itens, com as dependências na ordem certa. Também sugere ids parecidos quando o alvo não existe.
+Turns what the user typed (ids, packs, codes) into the final list of items, with the dependencies in the right order. It also suggests similar ids when the target does not exist.
 
-## Regras
+## Rules
 
-R1. Alvos aceitos: id de item, `combo:<id>`, `pacote:<id>`, `pack:<id>`, id de pack puro e código `SA-`, `PLUG-` ou `PAC-`.
-R2. A leitura apara as pontas e pula alvo vazio ou nulo. Id de item, id de pack e o prefixo `combo:`/`pacote:`/`pack:` ignoram maiúsculas. No código, só o prefixo `SA-`/`PLUG-`/`PAC-` ignora maiúsculas; o resto respeita a caixa. O espaço depois de `combo:` não é aparado: `combo: metodo` vira `unknown`.
-R3. Quando um id é de item e de pack ao mesmo tempo, o item ganha.
-R4. Pack vira os itens de `mods`, na ordem do pack. A lista final não repete id.
-R5. Código que não decodifica vira `unknown` do tipo `code`.
-R6. Código com id fora do catálogo: os ids conhecidos entram e cada id desconhecido vira `unknown` do tipo `item`, com `fromCode`.
-R7. `resolveTargets` devolve `ids`, `unknown` e `used` (packs e códigos usados).
-R8. `resolveDeps` põe cada dependência antes de quem precisa dela.
-R9. `why[dep]` diz quem puxou a dependência que a pessoa não escolheu.
-R10. Ciclo de dependência não trava: um item em visita não é visitado de novo.
-R11. `suggest` dá pontos ao texto normalizado (R18): 3 quando o id contém o texto ou o texto contém o id; 2 quando o nome normalizado contém o texto; 1 quando a distância de edição entre texto e id é no máximo `max(1, floor(tamanho do id / 4))`. Ordena por pontos e, no empate, por estrelas (pack tem 0 estrelas). Devolve até `limit` sugestões, 3 por padrão.
-R12. Sugestão de pack sai como `combo:<id>`.
+R1. Accepted targets: item id, `combo:<id>`, `pacote:<id>`, `pack:<id>`, a bare pack id and an `SA-`, `PLUG-` or `PAC-` code.
+R2. Reading trims the ends and skips an empty or null target. Item id, pack id and the `combo:`/`pacote:`/`pack:` prefix are case-insensitive. In the code, only the `SA-`/`PLUG-`/`PAC-` prefix is case-insensitive; the rest keeps its case. The space after `combo:` is not trimmed: `combo: metodo` becomes `unknown`.
+R3. When an id is both an item and a pack, the item wins.
+R4. A pack becomes the items of `mods`, in the pack's order. The final list does not repeat an id.
+R5. A code that does not decode becomes an `unknown` of type `code`.
+R6. A code with an id outside the catalog: the known ids go in and each unknown id becomes an `unknown` of type `item`, with `fromCode`.
+R7. `resolveTargets` returns `ids`, `unknown` and `used` (packs and codes used).
+R8. `resolveDeps` puts each dependency before whoever needs it.
+R9. `why[dep]` says who pulled in a dependency that the user did not choose.
+R10. A dependency cycle does not hang: an item being visited is not visited again.
+R11. `suggest` scores the normalized text (R18): 3 when the id contains the text or the text contains the id; 2 when the normalized name contains the text; 1 when the edit distance between text and id is at most `max(1, floor(tamanho do id / 4))`. It sorts by points and, on a tie, by stars (a pack has 0 stars). It returns up to `limit` suggestions, 3 by default.
+R12. A pack suggestion comes out as `combo:<id>`.
 
-**Detalhes da leitura**
+**Reading details**
 
-R13. A ordem de leitura é: prefixo `combo:`/`pacote:`/`pack:`, código, id de item, id de pack. Texto com formato de código (`sa-…`, `plug-…`, `pac-…`) nunca é lido como item nem como pack.
-R14. Prefixo com pack inexistente vira `unknown` do tipo `combo`. Texto que não é item nem pack vira `unknown` do tipo `item`.
-R15. `unknown.target` guarda o alvo aparado, com as maiúsculas de origem. No `unknown` que veio de código, `target` é o id decodificado e `fromCode` é o código.
-R16. `used` do tipo `code` leva todos os ids decodificados, inclusive os que foram para `unknown`.
-R17. Id pedido ou dependência fora de `byId` é descartado sem aviso. `why` ainda pode apontar para essa dependência.
-R18. Em `suggest`, o texto perde o prefixo `combo:`/`pacote:`/`pack:` e é normalizado: sem acento, em minúsculas, com espaços juntados. Texto vazio depois disso devolve `[]`. O id do catálogo não é normalizado.
-R19. O conector MCP (`expandIds`) usa `resolveTargets`: aceita os mesmos alvos, pula vazio e nulo, e devolve `ids`, `unknown` (com `kind` e `fromCode`) e `used`.
+R13. The reading order is: `combo:`/`pacote:`/`pack:` prefix, code, item id, pack id. Text shaped like a code (`sa-…`, `plug-…`, `pac-…`) is never read as an item or a pack.
+R14. A prefix with a pack that does not exist becomes an `unknown` of type `combo`. Text that is neither an item nor a pack becomes an `unknown` of type `item`.
+R15. `unknown.target` keeps the trimmed target, with its original case. In an `unknown` that came from a code, `target` is the decoded id and `fromCode` is the code.
+R16. `used` of type `code` carries every decoded id, including the ones that went to `unknown`.
+R17. A requested id or a dependency outside `byId` is dropped without a warning. `why` can still point to that dependency.
+R18. In `suggest`, the text loses the `combo:`/`pacote:`/`pack:` prefix and is normalized: without accents, in lowercase, with spaces collapsed. An empty text after that returns `[]`. The catalog id is not normalized.
+R19. The MCP connector (`expandIds`) uses `resolveTargets`: it accepts the same targets, skips empty and null, and returns `ids`, `unknown` (with `kind` and `fromCode`) and `used`.
 
-## Arquivos
+## Files
 
 - `packages/core/src/resolve.ts:14` — `resolveTargets`
 - `packages/core/src/resolve.ts:59` — `resolveDeps`
 - `packages/core/src/resolve.ts:94` — `suggest`
-- `packages/core/src/codes.ts:6` — formato do código e caixa do prefixo
-- `packages/core/src/text.ts:5` — `norm`, usada nas sugestões
-- `packages/cli/src/mcp/tools.ts:143` — `expandIds`, a leitura do conector MCP com `resolveTargets`
+- `packages/core/src/codes.ts:6` — code format and prefix case
+- `packages/core/src/text.ts:5` — `norm`, used in the suggestions
+- `packages/cli/src/mcp/tools.ts:143` — `expandIds`, the MCP connector's reading with `resolveTargets`
 
-## Testes
+## Tests
 
-- `packages/core/test/core.test.ts:100` — dependências em cadeia e em ciclo, `why`
-- `packages/core/test/core.test.ts:113` — alvos, combos, caixa do prefixo, código, sem repetir, sugestão por distância de edição
-- `packages/cli/test/cli.test.ts:226` — `expandIds` com `combo:`, código e id em texto solto
-- `packages/cli/test/flags-e-erros.test.ts` — `expandIds` com `pacote:`, vazio e nulo pulados, `unknown` com `kind` e `fromCode`, `install_plan` com `pacote:`, e o aviso do pack de uso avançado pedido por `pacote:` com os itens também num pack comum (R19)
-- Sem teste: aparar, `used` de código, pontos 3 e 2 e normalização de `suggest`.
+- `packages/core/test/core.test.ts:100` — chained and cyclic dependencies, `why`
+- `packages/core/test/core.test.ts:113` — targets, combos, prefix case, code, no repeats, suggestion by edit distance
+- `packages/cli/test/cli.test.ts:226` — `expandIds` with `combo:`, code and an id as a single text
+- `packages/cli/test/flags-e-erros.test.ts` — `expandIds` with `pacote:`, empty and null skipped, `unknown` with `kind` and `fromCode`, `install_plan` with `pacote:`, and the warning of the advanced-use pack requested through `pacote:` with the items also in a regular pack (R19)
+- No test: trimming, `used` of a code, points 3 and 2 and the normalization of `suggest`.
 
-## Falhas conhecidas
+## Known failures
 
-- Dependência que não está no catálogo some sem aviso: o item entra sem ela e `why` aponta para um id que não está em `ids` (`packages/core/src/resolve.ts:66`, `:69`).
+- A dependency that is not in the catalog disappears without a warning: the item goes in without it and `why` points to an id that is not in `ids` (`packages/core/src/resolve.ts:66`, `:69`).

@@ -1,57 +1,57 @@
-# Controlador: medição de custo
+# Controller: cost measurement
 
-> Estado: parcial · Área: núcleo
+> Status: partial · Area: core
 
-## O que faz
+## What it does
 
-Estima quantos tokens cada skill, agente, comando, plugin, conector MCP e arquivo de instruções custa em toda conversa. `specialist-agent contexto` mostra a tabela por IA e recomenda onde economizar. É uma estimativa para comparar, não uma medida exata.
+Estimates how many tokens each skill, agent, command, plugin, MCP connector and instructions file costs in every conversation. `specialist-agent contexto` shows the table per AI and recommends where to save. It is an estimate for comparison, not an exact measure.
 
-## Regras
+## Rules
 
-R1. A conta é `ceil(caracteres / 4)`. Não há tokenizador.
-R2. Skill: a linha `- nome: descrição`, com a descrição (mais `when_to_use`) cortada em 1.536 caracteres. Sem `description`, vale a primeira linha do corpo.
-R3. Skill com `disable-model-invocation: true` custa 0.
-R4. Claude Code: `skillOverrides` `off` e `user-invocable-only` contam como desligada; `name-only` custa só o nome.
-R5. Codex: a linha da skill soma o caminho do `SKILL.md`. `[[skills.config]]` com `enabled = false` desliga pelo nome ou pelo caminho.
-R6. Agente e comando: a linha de listagem; com `disable-model-invocation: true` custam 0. Instruções contam o texto inteiro de cada arquivo: no Claude Code, o `CLAUDE.md` da pasta da IA e, no projeto, `CLAUDE.md`, `.claude/CLAUDE.md` e `CLAUDE.local.md`; no Cursor, o `AGENTS.md` do projeto.
-R7. Regra do Cursor: `alwaysApply` custa corpo mais descrição; com descrição e sem `globs` custa a linha; o resto custa 0.
-R8. Plugin: soma das partes (skills, agentes, comandos) mais os conectores MCP do plugin. Parte com `disable-model-invocation: true` fica fora; nas partes, `when_to_use` e `skillOverrides` não entram.
-R9. Conector medido: o JSON de nome, descrição e esquema de cada ferramenta.
-R10. Conector não medido: estimativa de 10 ferramentas de 150 tokens (cheio) ou de 8 tokens (só nomes), marcada com `~`.
-R11. Claude Code com busca de ferramentas ligada conta só os nomes: `mcp__<servidor>__<ferramenta>` mais 1 token por ferramenta. Ligada é `ENABLE_TOOL_SEARCH` ausente, vazio, `true` ou `1`, lido do ambiente e depois do `settings.json` da pasta da IA (o do projeto não é lido). `auto` e qualquer outro valor contam cheio. `alwaysLoad: true` conta cheio.
-R12. `contexto --medir` pega os conectores do usuário, ligados ou desligados, e mede todos ao mesmo tempo: liga o processo, faz `initialize` e `tools/list` (até 10 páginas, 20 s para cada um) e mata o processo. Conector remoto sai na lista como erro.
-R13. As medidas ficam em `~/.specialist-agent/mcp-medidas.json`, pela impressão digital de comando, argumentos e endereço. Conectores que só mudam no `env` dividem a mesma medida. A configuração e as variáveis de ambiente nunca são gravadas.
-R14. Conector remoto (`url`) não é medido. O conector do próprio Specialist Agent não é medido.
-R15. A tabela esconde item de custo 0 (menos os da biblioteca) e mostra 12 linhas por IA; `--todos` mostra tudo. Estados: ligado, desligado, biblioteca, projeto, sempre, fixo, outra IA.
-R16. Recomendações: conector gerenciável ligado com 300 tokens ou mais e fora do perfil ativo; conector do Specialist Agent sem `--compacto`; `ENABLE_TOOL_SEARCH` desligado. Ordem pela economia; a tela mostra no máximo 8.
-R17. Codex: em cada pasta (`CODEX_HOME` e projeto), `AGENTS.override.md` não vazio entra no lugar do `AGENTS.md`. Cada arquivo conta só os primeiros 32.768 caracteres.
-R18. Cursor: lista as skills de `~/.claude/skills` e `~/.codex/skills` como "outra IA". `~/.agents/skills` só é gerenciável pelo Cursor quando o Codex não está instalado.
+R1. The formula is `ceil(caracteres / 4)`. There is no tokenizer.
+R2. Skill: the line `- nome: descrição`, with the description (plus `when_to_use`) cut at 1,536 characters. Without `description`, the first line of the body counts.
+R3. A skill with `disable-model-invocation: true` costs 0.
+R4. Claude Code: `skillOverrides` `off` and `user-invocable-only` count as disabled; `name-only` costs only the name.
+R5. Codex: the skill line adds the path of `SKILL.md`. `[[skills.config]]` with `enabled = false` disables by name or by path.
+R6. Agent and command: the listing line; with `disable-model-invocation: true` they cost 0. Instructions count the whole text of each file: in Claude Code, the `CLAUDE.md` of the AI's folder and, in the project, `CLAUDE.md`, `.claude/CLAUDE.md` and `CLAUDE.local.md`; in Cursor, the project's `AGENTS.md`.
+R7. Cursor rule: `alwaysApply` costs body plus description; with a description and without `globs` it costs the line; the rest costs 0.
+R8. Plugin: sum of the parts (skills, agents, commands) plus the plugin's MCP connectors. A part with `disable-model-invocation: true` is left out; in the parts, `when_to_use` and `skillOverrides` are not counted.
+R9. Measured connector: the JSON of name, description and schema of each tool.
+R10. Unmeasured connector: an estimate of 10 tools of 150 tokens (full) or of 8 tokens (names only), marked with `~`.
+R11. Claude Code with tool search on counts only the names: `mcp__<servidor>__<ferramenta>` plus 1 token per tool. On means `ENABLE_TOOL_SEARCH` missing, empty, `true` or `1`, read from the environment and then from the `settings.json` of the AI's folder (the project's is not read). `auto` and any other value count full. `alwaysLoad: true` counts full.
+R12. `contexto --medir` takes the user's connectors, enabled or disabled, and measures all of them at the same time: starts the process, does `initialize` and `tools/list` (up to 10 pages, 20 s for each) and kills the process. A remote connector shows in the list as an error.
+R13. The measurements live in `~/.specialist-agent/mcp-medidas.json`, keyed by the fingerprint of command, arguments and address. Connectors that only differ in `env` share the same measurement. The configuration and the environment variables are never written.
+R14. A remote connector (`url`) is not measured. Specialist Agent's own connector is not measured.
+R15. The table hides items with cost 0 (except the library ones) and shows 12 lines per AI; `--todos` shows everything. States: `ligado`, `desligado`, `biblioteca`, `projeto`, `sempre`, `fixo`, `outra IA` (enabled, disabled, library, project, always, pinned, other AI).
+R16. Recommendations: a manageable enabled connector with 300 tokens or more and outside the active profile; the Specialist Agent connector without `--compacto`; `ENABLE_TOOL_SEARCH` turned off. Ordered by savings; the screen shows at most 8.
+R17. Codex: in each folder (`CODEX_HOME` and project), a non-empty `AGENTS.override.md` takes the place of `AGENTS.md`. Each file counts only its first 32,768 characters.
+R18. Cursor: lists the skills of `~/.claude/skills` and `~/.codex/skills` as `outra IA` (other AI). `~/.agents/skills` is only manageable by Cursor when Codex is not installed.
 
-## Arquivos
+## Files
 
-- `packages/core/src/controlador/tokens.ts:6` — `estimarTokens` e custos
+- `packages/core/src/controlador/tokens.ts:6` — `estimarTokens` and costs
 - `packages/core/src/node/controlador/adaptador.ts:91` — `skillsEm`; `:171` — `instrucoesEm`; `:205` — `itemMcp`
-- `packages/core/src/node/controlador/claude.ts:58` — busca de ferramentas; `:64` — partes do plugin
+- `packages/core/src/node/controlador/claude.ts:58` — tool search; `:64` — plugin parts
 - `packages/core/src/node/controlador/codex.ts:12` — `LIMITE_AGENTS`; `:29` — `AGENTS.override.md`
-- `packages/core/src/node/controlador/cursor.ts:35` — inventário do Cursor
+- `packages/core/src/node/controlador/cursor.ts:35` — Cursor inventory
 - `packages/core/src/node/controlador/medir.ts:11` — `medirServidor`; `:64` — `medirTodos`
 - `packages/core/src/node/controlador/controlador.ts:155` — `contexto`; `:173` — `recomendacoes`
-- `packages/cli/src/commands/contexto.ts:48` — comando
+- `packages/cli/src/commands/contexto.ts:48` — command
 
-## Testes
+## Tests
 
 - `packages/core/test/controlador-puro.test.ts` — "custo de contexto"
 - `packages/core/test/controlador-biblioteca.test.ts` — "contexto e recomendações"
-- `packages/core/test/controlador-adaptadores.test.ts` — R3, R4, R5, R7, R8, R10, R11 e o `AGENTS.override.md` de R17; o corte de 32.768 caracteres não tem teste
-- `packages/cli/test/controlador.test.ts:118` — tabela, total e recomendações no terminal
+- `packages/core/test/controlador-adaptadores.test.ts` — R3, R4, R5, R7, R8, R10, R11 and the `AGENTS.override.md` of R17; the 32,768-character cut has no test
+- `packages/cli/test/controlador.test.ts:118` — table, total and recommendations in the terminal
 
-## Falhas conhecidas
+## Known failures
 
-- `--medir` só mede conectores do usuário. Os de plugin e de projeto ficam na estimativa (`packages/core/src/node/controlador/controlador.ts:426`).
-- `--medir` liga também conectores que a pessoa desligou (`enabled = false` no Codex, `disabledMcpServers` no Claude Code) e tenta os remotos só para dar erro (`codex.ts:69`, `packages/core/src/node/controlador/claude.ts:174`, `medir.ts:12`).
-- O corte do Codex conta caracteres, mas o comentário fala em 32 KiB: texto com acento passa do limite real em bytes (`codex.ts:11`, `adaptador.ts:178`). Suspeita: o limite do Codex vale para a soma dos arquivos, e o código corta cada um em separado.
-- A recomendação de `ENABLE_TOOL_SEARCH` lê só o ambiente; o cálculo lê também `settings.json` (`packages/core/src/node/controlador/controlador.ts:194`, `packages/core/src/node/controlador/claude.ts:59`).
-- O aviso "sem --compacto" não cobre o conector que vem pelo plugin (`packages/core/src/node/controlador/controlador.ts:188`).
-- Plugin com conector ainda não medido não ganha o `~` na tabela (`packages/cli/src/commands/contexto.ts:38` só olha `estimado`, que o plugin não tem em `packages/core/src/node/controlador/claude.ts:106`).
-- Fora da conta: hooks, `.claude/rules`, imports `@` do `CLAUDE.md`, instruções de servidores MCP e o prompt do sistema.
-- Suspeita: `stdin.write` sem tratar erro pode gerar `EPIPE` quando o conector morre cedo (`medir.ts:18`).
+- `--medir` only measures the user's connectors. Plugin and project connectors stay estimated (`packages/core/src/node/controlador/controlador.ts:426`).
+- `--medir` also starts connectors that the user disabled (`enabled = false` in Codex, `disabledMcpServers` in Claude Code) and tries the remote ones only to get an error (`codex.ts:69`, `packages/core/src/node/controlador/claude.ts:174`, `medir.ts:12`).
+- The Codex cut counts characters, but the comment says 32 KiB: text with accents goes over the real limit in bytes (`codex.ts:11`, `adaptador.ts:178`). Suspected: the Codex limit applies to the sum of the files, and the code cuts each one separately.
+- The `ENABLE_TOOL_SEARCH` recommendation reads only the environment; the calculation also reads `settings.json` (`packages/core/src/node/controlador/controlador.ts:194`, `packages/core/src/node/controlador/claude.ts:59`).
+- The "sem --compacto" warning does not cover the connector that comes through the plugin (`packages/core/src/node/controlador/controlador.ts:188`).
+- A plugin with a not-yet-measured connector does not get the `~` in the table (`packages/cli/src/commands/contexto.ts:38` only looks at `estimado`, which the plugin does not have in `packages/core/src/node/controlador/claude.ts:106`).
+- Not counted: hooks, `.claude/rules`, `@` imports of `CLAUDE.md`, MCP server instructions and the system prompt.
+- Suspected: `stdin.write` without error handling can cause `EPIPE` when the connector dies early (`medir.ts:18`).

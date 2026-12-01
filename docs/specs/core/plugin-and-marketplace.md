@@ -1,58 +1,58 @@
-# Plugin e marketplace do Claude Code
+# Claude Code plugin and marketplace
 
-> Estado: parcial · Área: núcleo
+> Status: partial · Area: core
 
-## O que faz
+## What it does
 
-O repositório é um marketplace de plugins do Claude Code com um plugin só. O plugin registra o conector MCP do Specialist Agent. É o caminho para ter o conector sem instalar o gerenciador.
+The repository is a Claude Code plugin marketplace with a single plugin. The plugin registers the Specialist Agent MCP connector. It is the way to get the connector without installing the manager.
 
-## Regras
+## Rules
 
-**Marketplace e plugin**
+**Marketplace and plugin**
 
-R1. `.claude-plugin/marketplace.json` declara o marketplace `specialist-agent`, dono `Howlks`, com um plugin de `source` `./plugins/specialist-agent`.
-R2. O plugin tem `plugin.json` (nome, descrição, autor, licença MIT), `.mcp.json` e o lançador `bin/conector.mjs`.
-R3. `.mcp.json` registra `specialist-agent` com `command` `node` e `args` `["${CLAUDE_PLUGIN_ROOT}/bin/conector.mjs"]`. O lançador abre `npx -y specialist-agent mcp`, sem `--compacto`, com a entrada e a saída ligadas ao processo: por `cmd /c npx` no Windows e por `npx` nos outros sistemas. Ele sai com o código do filho. É o mesmo comando do caminho manual da ajuda do terminal (`claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp`, `packages/cli/src/help.ts:162`), e o pacote do npm se chama `specialist-agent`.
-R4. O plugin não traz skills, hooks, comandos nem agentes.
-R5. A instalação é `/plugin marketplace add Howlks/specialist-gerenciador` e depois instalar o plugin `specialist-agent`.
+R1. `.claude-plugin/marketplace.json` declares the `specialist-agent` marketplace, owner `Howlks`, with one plugin with `source` `./plugins/specialist-agent`.
+R2. The plugin has `plugin.json` (name, description, author, MIT license), `.mcp.json` and the launcher `bin/conector.mjs`.
+R3. `.mcp.json` registers `specialist-agent` with `command` `node` and `args` `["${CLAUDE_PLUGIN_ROOT}/bin/conector.mjs"]`. The launcher opens `npx -y specialist-agent mcp`, without `--compacto`, with input and output connected to the process: through `cmd /c npx` on Windows and through `npx` on the other systems. It exits with the child's code. It is the same command as the manual path in the terminal help (`claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp`, `packages/cli/src/help.ts:162`), and the npm package is called `specialist-agent`.
+R4. The plugin brings no skills, hooks, commands or agents.
+R5. The install is `/plugin marketplace add Howlks/specialist-gerenciador` and then installing the `specialist-agent` plugin.
 
-**No controlador**
+**In the controller**
 
-R6. O controlador trata como protegido todo plugin cujo id, antes do `@`, é `specialist-agent`, de qualquer marketplace. Protegido nunca vai para a biblioteca (`gerenciavel` falso).
-R7. O roteador não registra o conector no `~/.claude.json` quando já existe `mcpServers.specialist-agent` lá, ou quando `installed_plugins.json` tem um plugin `specialist-agent@<qualquer marketplace>`, em qualquer escopo, que o `enabledPlugins` do usuário não marca como `false`.
-R8. No inventário, o plugin protegido aparece com o motivo `conector do Specialist Agent`.
-R9. A busca `achar_skills` pula o plugin protegido e as partes dele.
-R10. O custo em tokens do plugin soma a listagem das partes e os conectores MCP do `.mcp.json` dele (com ou sem a chave `mcpServers`) mais os do `mcpServers` do `plugin.json` (objeto, caminho relativo à pasta do plugin ou lista dos dois), como em `manager/usage.md` R17 (`packages/core/src/node/controlador/conectores-de-plugin.ts:28`).
+R6. The controller treats as protected every plugin whose id, before the `@`, is `specialist-agent`, from any marketplace. A protected plugin never goes to the library (`gerenciavel` false).
+R7. The router does not register the connector in `~/.claude.json` when `mcpServers.specialist-agent` already exists there, or when `installed_plugins.json` has a `specialist-agent@<any marketplace>` plugin, in any scope, that the user's `enabledPlugins` does not mark as `false`.
+R8. In the inventory, the protected plugin shows with the reason `conector do Specialist Agent`.
+R9. The `achar_skills` search skips the protected plugin and its parts.
+R10. The plugin's token cost adds the listing of its parts and the MCP connectors of its `.mcp.json` (with or without the `mcpServers` key) plus those of the `mcpServers` of `plugin.json` (an object, a path relative to the plugin folder or a list of both), as in `manager/usage.md` R17 (`packages/core/src/node/controlador/conectores-de-plugin.ts:28`).
 
-**Manifesto e requisitos**
+**Manifest and requirements**
 
-R11. O `marketplace.json` traz ainda `owner.email` e `metadata.description`. A entrada do plugin traz `description`, `license` `MIT`, `homepage`, `repository`, `keywords` e `category` `productivity`.
-R12. O README do plugin pede Node.js 20 ou mais novo, o mesmo `engines` `>=20` de `packages/cli/package.json`.
+R11. `marketplace.json` also brings `owner.email` and `metadata.description`. The plugin entry brings `description`, `license` `MIT`, `homepage`, `repository`, `keywords` and `category` `productivity`.
+R12. The plugin's README asks for Node.js 20 or newer, the same `engines` `>=20` as `packages/cli/package.json`.
 
-## Arquivos
+## Files
 
 - `.claude-plugin/marketplace.json` — marketplace
-- `plugins/specialist-agent/.claude-plugin/plugin.json` — manifesto do plugin
-- `plugins/specialist-agent/.mcp.json` — registro do conector
-- `plugins/specialist-agent/bin/conector.mjs` — lançador: escolhe `cmd /c npx` ou `npx` e repassa o código de saída
-- `plugins/specialist-agent/README.md` — instalação e requisito de Node
+- `plugins/specialist-agent/.claude-plugin/plugin.json` — plugin manifest
+- `plugins/specialist-agent/.mcp.json` — connector registration
+- `plugins/specialist-agent/bin/conector.mjs` — launcher: chooses `cmd /c npx` or `npx` and passes on the exit code
+- `plugins/specialist-agent/README.md` — install and Node requirement
 - `packages/core/src/node/controlador/adaptador.ts:73` — `protegido`
-- `packages/core/src/node/controlador/claude.ts:86` — plugins no inventário, custo e motivo
+- `packages/core/src/node/controlador/claude.ts:86` — plugins in the inventory, cost and reason
 - `packages/core/src/node/controlador/claude.ts:179` — `temConector`
-- `packages/core/src/node/controlador/controlador.ts:401` — `achar` pula protegidos
+- `packages/core/src/node/controlador/controlador.ts:401` — `achar` skips protected items
 
-## Testes
+## Tests
 
-- `packages/cli/test/marketplace.test.ts` — nome e dono do marketplace, `source` em `./plugins/`, nome e licença MIT do `plugin.json`, conteúdo exato do `.mcp.json`, o comando do lançador por sistema e o vínculo com a ajuda do terminal e o nome do pacote. Roda o lançador com um `npx` falso no PATH e confere os argumentos e o código de saída.
-- `packages/core/test/controlador-adaptadores.test.ts:61` — conectores do plugin no `.mcp.json` sem a chave `mcpServers` e no `plugin.json` por caminho ou lista; caminho absoluto ou para fora da pasta fica fora do custo (R10).
-- `packages/core/test/controlador-adaptadores.test.ts:122` — plugin instalado no escopo do usuário, sem entrada em `enabledPlugins`: o roteador não registra o conector. Não cobre plugin desligado nem escopo de projeto.
+- `packages/cli/test/marketplace.test.ts` — marketplace name and owner, `source` in `./plugins/`, name and MIT license of `plugin.json`, exact content of `.mcp.json`, the launcher command per system and the link with the terminal help and the package name. Runs the launcher with a fake `npx` in the PATH and checks the arguments and the exit code.
+- `packages/core/test/controlador-adaptadores.test.ts:61` — plugin connectors in `.mcp.json` without the `mcpServers` key and in `plugin.json` by path or list; an absolute path or one pointing outside the folder stays out of the cost (R10).
+- `packages/core/test/controlador-adaptadores.test.ts:122` — plugin installed in the user scope, without an entry in `enabledPlugins`: the router does not register the connector. It does not cover a disabled plugin or the project scope.
 
-## Falhas conhecidas
+## Known failures
 
-- O `.mcp.json` do plugin não usa `--compacto`; o roteador registra com `--compacto` (`packages/core/src/controlador/roteador.ts:27`). Quem instala pelo plugin recebe as descrições longas.
-- Não conferido: o plugin instalado de verdade no Claude Code, no Windows. O teste roda o lançador com um `npx` falso.
-- O `npx -y specialist-agent` sem versão pega sempre a última publicada.
-- `/plugin marketplace add Howlks/specialist-gerenciador` só funciona com o repositório público.
-- O marketplace só lista o próprio conector. Os plugins do catálogo não são oferecidos por ele.
-- O custo do plugin no núcleo não lê a entrada do marketplace: conectores declarados só lá (plugin com `strict: false`) ficam fora da conta. O gerenciador lê, para o uso (`manager/usage.md` R17). `packages/core/src/node/controlador/claude.ts:100`
-- `temConector` (`packages/core/src/node/controlador/claude.ts:177-179`) não lê `scope` nem `projectPath` do `installed_plugins.json`, nem o `enabledPlugins` do projeto. Um plugin instalado só no escopo de outro projeto, ou desligado só neste projeto, conta como ligado, e o roteador não registra conector nenhum. O inventário (`packages/core/src/node/controlador/claude.ts:94-96`) faz essa conta certa.
+- The plugin's `.mcp.json` does not use `--compacto`; the router registers with `--compacto` (`packages/core/src/controlador/roteador.ts:27`). Whoever installs through the plugin gets the long descriptions.
+- Not checked: the plugin really installed in Claude Code, on Windows. The test runs the launcher with a fake `npx`.
+- `npx -y specialist-agent` without a version always takes the latest published one.
+- `/plugin marketplace add Howlks/specialist-gerenciador` only works with the public repository.
+- The marketplace only lists the connector itself. The catalog's plugins are not offered through it.
+- The plugin cost in the core does not read the marketplace entry: connectors declared only there (plugin with `strict: false`) stay out of the count. The manager reads it, for usage (`manager/usage.md` R17). `packages/core/src/node/controlador/claude.ts:100`
+- `temConector` (`packages/core/src/node/controlador/claude.ts:177-179`) does not read `scope` or `projectPath` from `installed_plugins.json`, or the project's `enabledPlugins`. A plugin installed only in another project's scope, or disabled only in this project, counts as enabled, and the router registers no connector. The inventory (`packages/core/src/node/controlador/claude.ts:94-96`) gets this count right.

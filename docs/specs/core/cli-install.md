@@ -1,64 +1,64 @@
-# CLI: instalar
+# CLI: install
 
-> Estado: parcial · Área: núcleo
+> Status: partial · Area: core
 
-## O que faz
+## What it does
 
-`specialist-agent instalar <alvos>` mostra o plano com todos os comandos, pede confirmação e executa passo a passo no terminal. É o único caminho que instala sem o gerenciador.
+`specialist-agent instalar <alvos>` shows the plan with every command, asks for confirmation and runs it step by step in the terminal. It is the only path that installs without the manager.
 
-## Regras
+## Rules
 
-R1. Sem alvo: mensagem de uso e saída 1.
-R2. Alvo desconhecido: lista os problemas, sugere ids parecidos, não instala nada, saída 1.
-R3. `--atualizar` baixa o catálogo antes (veja `catalog-validate-download.md`).
-R4. `--sistema win|mac|linux` só funciona com `--simular`. Sem ele é erro de uso.
-R5. Simulando outro sistema, os pré-requisitos aparecem como se faltassem e o hardware não é detectado.
-R6. O hardware só é detectado quando algum item depende de placa ou usa `{TORCH}`.
-R7. O plano é sempre impresso antes de qualquer pergunta.
-R8. Uso avançado: o aviso sai antes da pergunta. `--sim` sozinho é recusado com saída 1; precisa de `--sim --avancado`.
-R9. `--simular`: imprime o plano e sai com 0, sem instalar.
-R10. Sem `--sim`, pergunta `[s/N]`. Resposta diferente de sim cancela com saída 0.
-R11. Execução: cria a pasta base, roda os passos de pré-requisito, relê o PATH, roda os passos de cada item.
-R12. Um passo com erro para o item; os próximos itens continuam.
-R13. Passo `open` não abre o navegador: imprime o link.
-R14. Passo `exec` com `unlessExists` é pulado quando a pasta já existe e, com `cloneOf`, é um clone desse endereço ("Vou usar ela como está, sem atualizar"). Pasta que existe e não é clone desse endereço faz o item falhar, sem mexer nela (`core/install-plan.md` R24).
-R15. Passo `shell` roda com `shell: true`; passo `exec` roda sem shell. A saída vai direto para o terminal.
-R16. Resumo final: prontos, manuais, pulados e com problema. Saída 1 quando algum item falhou.
-R17. Tudo roda como usuário comum. `sudo` só aparece nos pacotes de sistema do Linux.
-R18. Plano sem item ativo (tudo pulado no sistema): imprime `Nada para instalar no <sistema>` e sai com 0, antes do `--simular` e da pergunta.
-R19. `--gpu`, `--vram` e `--ram` valem por cima do hardware detectado. Sem detecção (simulação ou nenhum item precisa), partem de um computador vazio.
-R20. Passo `shell` marcado `lenient` (marketplace já adicionado) não para o item, nem com erro ao rodar nem com código diferente de 0.
-R21. Passo com `cwd` que não existe falha sem rodar o comando.
-R22. Depois dos pré-requisitos, o que ainda falta sai em "Ainda não encontrei: …". Cada item que precisa dele mostra "Atenção: falta …" e roda mesmo assim.
-R23. Antes de tudo, o PATH ganha `~/.local/bin`; no Mac, `/opt/homebrew/bin` e `/usr/local/bin`; no Linux, `/home/linuxbrew/.linuxbrew/bin`. No Windows, depois dos pré-requisitos, ganha o PATH de Machine e User lido pelo PowerShell; sem PowerShell, segue com o atual.
-R24. O resumo traz "Como usar" de cada item pronto ou manual que tem `run`. Quando o plano instala o Claude Code, traz a dica de primeiro uso.
-R25. Código `SA-` inválido e código com item fora do catálogo têm mensagens próprias; a segunda sugere `--atualizar`.
-R26. Os packs de uso avançado são os pedidos pelo nome e os que valem para os itens ativos do plano.
-R27. A recusa de `--sistema` sem `--simular` vem depois do download do `--atualizar` e da conferência dos alvos: alvo desconhecido dá o erro de R2 primeiro.
-R28. Item com estado `manual` conta como manual no resumo mesmo quando todos os passos rodaram.
-R29. Pasta que não dá para criar (sem permissão, arquivo no caminho) mostra `Não consegui criar a pasta …` com o código do erro. No passo `mkdir`, para só aquele item (R12). Na pasta base, nada roda: todo item ativo sai em "Com problema" no resumo, sem a linha da pasta, e a saída é 1.
-R30. Item que falha não é desfeito. Se algum passo `mkdir`, `exec` ou `shell` já tinha rodado, o terminal diz `Não desfiz o que já tinha rodado antes do erro` e lista esses passos; a linha "Com problema" do resumo pede para ver também `o que ficou no lugar`. Não contam, porque não mudaram nada: o `mkdir` de uma pasta que já existia, o `exec` pulado por R14 e o `shell` `lenient` que deu erro (R20).
+R1. No target: usage message and exit 1.
+R2. Unknown target: lists the problems, suggests similar ids, installs nothing, exit 1.
+R3. `--atualizar` downloads the catalog first (see `catalog-validate-download.md`).
+R4. `--sistema win|mac|linux` only works with `--simular`. Without it, it is a usage error.
+R5. When simulating another system, the prerequisites show as missing and the hardware is not detected.
+R6. The hardware is detected only when some item depends on a GPU or uses `{TORCH}`.
+R7. The plan is always printed before any question.
+R8. Advanced use: the warning comes before the question. `--sim` alone is rejected with exit 1; it needs `--sim --avancado`.
+R9. `--simular`: prints the plan and exits with 0, without installing.
+R10. Without `--sim`, it asks `[s/N]`. Any answer other than yes cancels with exit 0.
+R11. Execution: creates the base folder, runs the prerequisite steps, rereads the PATH, runs the steps of each item.
+R12. A step with an error stops the item; the next items go on.
+R13. An `open` step does not open the browser: it prints the link.
+R14. An `exec` step with `unlessExists` is skipped when the folder already exists and, with `cloneOf`, is a clone of that address ("Vou usar ela como está, sem atualizar"). A folder that exists and is not a clone of that address makes the item fail, without touching it (`core/install-plan.md` R24).
+R15. A `shell` step runs with `shell: true`; an `exec` step runs without a shell. The output goes straight to the terminal.
+R16. Final summary: ready, manual, skipped and with a problem. Exit 1 when some item failed.
+R17. Everything runs as a regular user. `sudo` only appears in the Linux system packages.
+R18. A plan with no active item (everything skipped on the system): prints `Nada para instalar no <sistema>` and exits with 0, before `--simular` and the question.
+R19. `--gpu`, `--vram` and `--ram` override the detected hardware. Without detection (simulation, or no item needs it), they start from an empty computer.
+R20. A `shell` step marked `lenient` (marketplace already added) does not stop the item, neither on an error while running nor on a non-zero code.
+R21. A step with a `cwd` that does not exist fails without running the command.
+R22. After the prerequisites, what is still missing shows in "Ainda não encontrei: …". Each item that needs it shows "Atenção: falta …" and runs anyway.
+R23. Before anything, the PATH gets `~/.local/bin`; on Mac, `/opt/homebrew/bin` and `/usr/local/bin`; on Linux, `/home/linuxbrew/.linuxbrew/bin`. On Windows, after the prerequisites, it gets the Machine and User PATH read by PowerShell; without PowerShell, it keeps the current one.
+R24. The summary brings "Como usar" for each ready or manual item that has `run`. When the plan installs Claude Code, it brings the first-use tip.
+R25. An invalid `SA-` code and a code with an item outside the catalog have their own messages; the second one suggests `--atualizar`.
+R26. The advanced-use packs are the ones asked for by name and the ones that apply to the active items of the plan.
+R27. The rejection of `--sistema` without `--simular` comes after the `--atualizar` download and the target check: an unknown target gives the R2 error first.
+R28. An item with status `manual` counts as manual in the summary even when every step ran.
+R29. A folder that cannot be created (no permission, a file in the path) shows `Não consegui criar a pasta …` with the error code. In the `mkdir` step, only that item stops (R12). For the base folder, nothing runs: every active item shows under "Com problema" in the summary, without the folder line, and the exit is 1.
+R30. A failed item is not undone. If some `mkdir`, `exec` or `shell` step had already run, the terminal says `Não desfiz o que já tinha rodado antes do erro` and lists those steps; the "Com problema" line of the summary also asks to check `o que ficou no lugar`. These do not count, because they changed nothing: the `mkdir` of a folder that already existed, the `exec` skipped by R14 and the `lenient` `shell` that gave an error (R20).
 
-## Arquivos
+## Files
 
 - `packages/cli/src/commands/instalar.ts:42` — `cmdInstalar`
-- `packages/cli/src/commands/instalar.ts:18` — `readPC`, hardware detectado e opções `--gpu`, `--vram`, `--ram`
-- `packages/cli/src/commands/instalar.ts:29` — `reportUnknown`, mensagens de alvo desconhecido
+- `packages/cli/src/commands/instalar.ts:18` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
+- `packages/cli/src/commands/instalar.ts:29` — `reportUnknown`, unknown target messages
 - `packages/cli/src/install/execute.ts:122` — `executePlan`
 - `packages/cli/src/install/execute.ts:61` — `runStep`; `:45` — `criarPasta`
-- `packages/cli/src/install/execute.ts:15` e `:25` — `extendPath` e `refreshPath`
-- `packages/cli/src/install/print.ts` — impressão do plano e dos avisos
+- `packages/cli/src/install/execute.ts:15` and `:25` — `extendPath` and `refreshPath`
+- `packages/cli/src/install/print.ts` — printing of the plan and the warnings
 
-## Testes
+## Tests
 
-- `packages/cli/test/cli.test.ts` — sem alvo, id errado com sugestão, simulação, código `SA-`, aviso de uso avançado, `--sistema`
-- `packages/cli/test/avancado.test.ts` — `--sim` não basta com uso avançado
-- `packages/cli/test/execucao-do-plano.test.ts` — pasta do passo `mkdir` e pasta base que não dá para criar (R29), passos que ficaram no lugar depois do erro, sem a pasta que já existia, o `exec` pulado e o `shell` `lenient` com erro (R30)
-- `packages/cli/test/pasta-do-clone.test.ts` — pasta que já existe e não é clone do endereço faz o item falhar sem mudar; clone do mesmo endereço é usado (R14)
-- `executePlan` e `runStep` (R11 a R13, R15, R16, R20 a R24, R28): sem teste.
+- `packages/cli/test/cli.test.ts` — no target, wrong id with a suggestion, simulation, `SA-` code, advanced-use warning, `--sistema`
+- `packages/cli/test/avancado.test.ts` — `--sim` is not enough with advanced use
+- `packages/cli/test/execucao-do-plano.test.ts` — folder of the `mkdir` step and base folder that cannot be created (R29), steps left in place after the error, without the folder that already existed, the skipped `exec` and the `lenient` `shell` with an error (R30)
+- `packages/cli/test/pasta-do-clone.test.ts` — a folder that already exists and is not a clone of the address makes the item fail without changing it; a clone of the same address is used (R14)
+- `executePlan` and `runStep` (R11 to R13, R15, R16, R20 to R24, R28): no test.
 
-## Falhas conhecidas
+## Known failures
 
-- Falha num passo de pré-requisito é ignorada: o retorno de `runStep` não é lido (`packages/cli/src/install/execute.ts:135`).
-- Não há checagem de integridade do que é baixado (veja `install-plan.md`).
-- O selo de segurança do item não bloqueia nem aparece como pergunta extra.
+- A failure in a prerequisite step is ignored: the return of `runStep` is not read (`packages/cli/src/install/execute.ts:135`).
+- There is no integrity check of what is downloaded (see `install-plan.md`).
+- The item's security seal does not block and does not show as an extra question.

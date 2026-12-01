@@ -1,52 +1,52 @@
-# Filtros e busca do catálogo
+# Catalog filters and search
 
-> Estado: pronto · Área: núcleo
+> Status: ready · Area: core
 
-## O que faz
+## What it does
 
-Calcula os atributos de cada item e pack, filtra, conta, ordena e lê o filtro do endereço. O Explorar e a página Packs do site e o Descobrir do gerenciador usam o módulo inteiro. A busca do terminal e a do conector MCP usam só o pontuador.
+Computes the attributes of each item and pack, filters, counts, sorts and reads the filter from the address. The site's Explore and Packs pages and the manager's Discover use the whole module. The terminal search and the MCP connector search use only the scorer.
 
-## Regras
+## Rules
 
-R1. São 15 grupos de filtro (`FACETAS`): `tipo`, `alvo`, `uso`, `cat`, `env`, `so`, `gpu`, `licenca`, `seg`, `midia`, `linguagem`, `tamanho`, `rede`, `acesso`, `estado`.
-R2. Valores fixos: `alvo` (`claude-code`, `claude-app`, `cursor`, `codex`, `chatgpt`, `outra`), `uso` (10 valores), `seg` (`ok`, `atencao`, `risco`), `acesso` (`livre`, `claude`, `conta`, `chave`, `pago`), `estado` (`instalado`, `nao`, `atualizar`).
-R3. Fora dos grupos: estrelas mínima e máxima, contribuidores, dias desde a última mudança, "cabe no meu PC", "mostrar novos" e "aceita apoio".
-R4. São 7 ordens: `relevancia`, `estrelas`, `atualizado`, `tamanho`, `nome`, `contrib`, `novos`.
-R5. Os atributos de um item saem de `env`, `kind`, `cats`, `os`, `req`, `gh`, `seg`, `models`, `videos`, `previa`, dos comandos de instalação (`i.c`) e dos packs do tema `reversa`. `usos` e `alvos` acrescentam só valores válidos. `acesso` substitui a dedução só com um valor de `ACESSOS`. `offline` (1, `true`, 0, `false`) substitui a rede. `disco` em GB, vezes 1024, substitui o tamanho.
-R6. Conector MCP conta como `cursor` e `codex`. Ganha `chatgpt` só quando os comandos casam com `/--transport (http|sse) \S+ https:\/\//`: uma palavra só entre o transporte e o endereço https.
-R6a. Pack: tipos, usos e licenças somam; sistema e placa são o que todos os itens aceitam; segurança e acesso ficam com o pior item.
-R7. A busca ignora acento e caixa. Termo com menos de 4 letras não aceita erro de digitação. De 4 a 7 letras aceita distância de edição 1; com 8 letras ou mais, 2. O erro vale na palavra inteira ou no começo dela.
-R8. `filtrar` devolve os resultados e as contagens. A conta de um valor é quantas entradas aparecem ao marcar só ele no grupo, com os outros filtros mantidos.
-R9. `paraParams` e `deParams` levam o filtro para o endereço e de volta. `temFiltroNaUrl` diz se o endereço tem filtro. Chaves renomeadas: `alvo` vira `ia`, `env` `onde`, `gpu` `placa`, `licenca` `lic`, `linguagem` `ling`, `tamanho` `tam`, `acesso` `conta`.
-R10. O terminal e o conector MCP usam só o pontuador (`criarPontuador`), como segunda tentativa depois da busca exata.
-R11. Dedução: o uso vem de `cats` pela tabela `CAT_USO`; `local` quando o item tem `models`; `seguranca` quando o item só aparece em packs do tema `reversa`. A placa herda a do item de `req.from`. O tamanho do repositório só conta quando o item não tem `models` e a instalação baixa o próprio repositório. O nível revisado de `seg` vale antes do nível automático.
-R12. Pack: a rede é `online` se algum item for. Estrelas e contribuidores somam; último push e criação ficam com o maior valor. O tamanho só soma quando todos os tamanhos são conhecidos. Apoio vale se algum item aceita. Vídeos e prévia do próprio pack entram em `midia`.
-R13. Toda palavra da busca precisa casar em algum campo. Pesos: nome 3, etiquetas 2, texto 1. Nota da palavra: igual 1; prefixo 0,9 (0,5 com termo de 1 letra); contém, com 3 letras ou mais, 0,7; erro de digitação 0,6; erro no começo 0,5. Os campos incluem os textos em inglês do catálogo.
-R14. Estado: sem a função `estado` no contexto, qualquer filtro de estado esvazia a lista. Item com atualização conta como `atualizar` e `instalado`. Um pack só é `instalado` se todos os itens forem.
-R15. Sem "mostrar novos", item com menos estrelas que `limiteEstrelas` fica escondido; pack nunca. "Cabe no meu PC" não filtra quando o contexto não traz `naoCabe`. O filtro de dias tira a entrada sem data de push.
-R16. Ordem: tamanho desconhecido vai para o fim; o desempate é por estrelas; a ordem por nome segue o idioma (`pt-BR` ou `en`).
-R17. `deParams` corta `q` em 120 caracteres, cada valor em 40 caracteres e cada grupo em 40 valores. Em grupo fixo, aceita só os valores da lista e `?`. Limites: estrelas 10.000.000, contribuidores 100.000, dias 3650.
-R18. `valoresDaFaceta` dá os valores fixos na ordem da lista, com `?` no fim se alguma entrada o tem; licença e linguagem vão da mais comum para a menos comum. `filtrosAtivos` não conta busca nem ordem. `faltaDisco` só é verdade com tamanho e espaço livre conhecidos.
-R19. `scripts/validar.mjs` recusa no catálogo `usos`, `alvos` e `acesso` fora de `USOS`, `ALVOS` e `ACESSOS`.
+R1. There are 15 filter groups (`FACETAS`): `tipo`, `alvo`, `uso`, `cat`, `env`, `so`, `gpu`, `licenca`, `seg`, `midia`, `linguagem`, `tamanho`, `rede`, `acesso`, `estado`.
+R2. Fixed values: `alvo` (`claude-code`, `claude-app`, `cursor`, `codex`, `chatgpt`, `outra`), `uso` (10 values), `seg` (`ok`, `atencao`, `risco`), `acesso` (`livre`, `claude`, `conta`, `chave`, `pago`), `estado` (`instalado`, `nao`, `atualizar`).
+R3. Outside the groups: minimum and maximum stars, contributors, days since the last change, "cabe no meu PC" ("Runs on my PC"), "mostrar novos" ("Show new projects") and "aceita apoio" ("Accepts donations").
+R4. There are 7 sort orders: `relevancia`, `estrelas`, `atualizado`, `tamanho`, `nome`, `contrib`, `novos`.
+R5. An item's attributes come from `env`, `kind`, `cats`, `os`, `req`, `gh`, `seg`, `models`, `videos`, `previa`, from the install commands (`i.c`) and from the packs of the `reversa` theme. `usos` and `alvos` add only valid values. `acesso` replaces the deduction only with a value of `ACESSOS`. `offline` (1, `true`, 0, `false`) replaces the network. `disco` in GB, times 1024, replaces the size.
+R6. An MCP connector counts as `cursor` and `codex`. It gets `chatgpt` only when the commands match `/--transport (http|sse) \S+ https:\/\//`: a single word between the transport and the https address.
+R6a. Pack: kinds, uses and licenses add up; system and GPU are what every item accepts; security and access take the worst item.
+R7. The search ignores accents and case. A term with fewer than 4 letters does not accept typos. From 4 to 7 letters it accepts edit distance 1; with 8 letters or more, 2. The typo applies to the whole word or to its start.
+R8. `filtrar` returns the results and the counts. The count of a value is how many entries show when only that value is checked in the group, with the other filters kept.
+R9. `paraParams` and `deParams` take the filter to the address and back. `temFiltroNaUrl` says whether the address has a filter. Renamed keys: `alvo` becomes `ia`, `env` `onde`, `gpu` `placa`, `licenca` `lic`, `linguagem` `ling`, `tamanho` `tam`, `acesso` `conta`.
+R10. The terminal and the MCP connector use only the scorer (`criarPontuador`), as a second attempt after the exact search.
+R11. Deduction: the use comes from `cats` through the `CAT_USO` table; `local` when the item has `models`; `seguranca` when the item only appears in packs of the `reversa` theme. The GPU inherits that of the `req.from` item. The repository size only counts when the item has no `models` and the install downloads the repository itself. The reviewed `seg` level applies before the automatic level.
+R12. Pack: the network is `online` if any item is. Stars and contributors add up; last push and creation take the highest value. The size only adds up when every size is known. Support applies if any item accepts it. The pack's own videos and preview go into `midia`.
+R13. Every search word must match in some field. Weights: name 3, tags 2, text 1. Word score: equal 1; prefix 0.9 (0.5 with a 1-letter term); contains, with 3 letters or more, 0.7; typo 0.6; typo at the start 0.5. The fields include the catalog's English texts.
+R14. Status: without the `estado` function in the context, any status filter empties the list. An item with an update counts as `atualizar` and `instalado`. A pack is only `instalado` if every item is.
+R15. Without "mostrar novos" ("Show new projects"), an item with fewer stars than `limiteEstrelas` stays hidden; a pack never does. "Cabe no meu PC" ("Runs on my PC") does not filter when the context does not bring `naoCabe`. The days filter removes an entry without a push date.
+R16. Order: unknown size goes to the end; ties are broken by stars; the order by name follows the language (`pt-BR` or `en`).
+R17. `deParams` cuts `q` at 120 characters, each value at 40 characters and each group at 40 values. In a fixed group, it accepts only the values of the list and `?`. Limits: stars 10,000,000, contributors 100,000, days 3650.
+R18. `valoresDaFaceta` gives the fixed values in list order, with `?` at the end if some entry has it; license and language go from most to least common. `filtrosAtivos` does not count search or order. `faltaDisco` is only true with known size and free space.
+R19. `scripts/validar.mjs` rejects in the catalog `usos`, `alvos` and `acesso` outside `USOS`, `ALVOS` and `ACESSOS`.
 
-## Arquivos
+## Files
 
-- `packages/core/src/filtros.ts:34` — `FACETAS` e valores fixos
+- `packages/core/src/filtros.ts:34` — `FACETAS` and fixed values
 - `packages/core/src/filtros.ts:147` — `atributosDoItem`; `:217` — `atributosDoPack`
-- `packages/core/src/filtros.ts:290` — `casa` e `criarPontuador` (`:308`)
-- `packages/core/src/filtros.ts:427` e `:437` — `estadoDe` e `falhas`; `:490` — `filtrar`
+- `packages/core/src/filtros.ts:290` — `casa` and `criarPontuador` (`:308`)
+- `packages/core/src/filtros.ts:427` and `:437` — `estadoDe` and `falhas`; `:490` — `filtrar`
 - `packages/core/src/filtros.ts:554` — `paraParams`; `:571` — `deParams`
 - `packages/core/src/filtros.ts:530` — `valoresDaFaceta`
-- `packages/core/src/catalog.ts:225` — `matchesSearch`, a busca do terminal e do MCP
-- `packages/core/src/filtros-textos.ts` — nomes dos filtros em pt e en
-- `scripts/validar.mjs:141` — validação dos campos dos filtros
+- `packages/core/src/catalog.ts:225` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/filtros-textos.ts` — filter names in pt and en
+- `scripts/validar.mjs:141` — validation of the filter fields
 
-## Testes
+## Tests
 
-- `packages/core/test/filtros.test.ts` — atributos (`:22`), busca (`:77`), contagens e estado (`:97`), ordem (`:144`), endereço (`:160`), valores (`:183`), nomes (`:205`). Nenhum teste prova a fronteira de 4 e 8 letras da R7.
-- `packages/core/test/core.test.ts:68` — busca do terminal com erro de digitação (R10)
+- `packages/core/test/filtros.test.ts` — attributes (`:22`), search (`:77`), counts and status (`:97`), order (`:144`), address (`:160`), values (`:183`), names (`:205`). No test proves the 4- and 8-letter boundary of R7.
+- `packages/core/test/core.test.ts:68` — terminal search with a typo (R10)
 
-## Falhas conhecidas
+## Known failures
 
-- O valor `estado: atualizar` nunca casa no site: o contexto dele só devolve `instalado` ou nada (`apps/web/src/features/explorar/Explorar.tsx:52`). O gerenciador informa a atualização (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:122`).
-- suspeita: um conector remoto com outra opção entre o transporte e o endereço (`--transport http --scope user nome https://...`) não ganha `chatgpt` (`packages/core/src/filtros.ts:159`).
+- The value `estado: atualizar` never matches on the site: its context only returns `instalado` or nothing (`apps/web/src/features/explorar/Explorar.tsx:52`). The manager reports the update (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:122`).
+- suspected: a remote connector with another flag between the transport and the address (`--transport http --scope user nome https://...`) does not get `chatgpt` (`packages/core/src/filtros.ts:159`).

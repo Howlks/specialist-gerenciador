@@ -1,58 +1,58 @@
-# Plano de instalação
+# Install plan
 
-> Estado: pronto · Área: núcleo
+> Status: ready · Area: core
 
-## O que faz
+## What it does
 
-Monta a lista de passos de cada item, os pré-requisitos e os avisos, para um sistema. Não executa nada: o terminal e o gerenciador recebem o plano e rodam cada um do seu jeito.
+Builds the list of steps of each item, the prerequisites and the warnings, for one system. It runs nothing: the terminal and the manager receive the plan and each runs it in its own way.
 
-## Regras
+## Rules
 
-R1. `buildPlan` resolve as dependências, calcula o `torch` (`cuda` ou `cpu`) e devolve `items`, `prereqs`, `prereqSteps`, `notices`, `warnings`, `installsClaude`.
-R2. Cada item sai com `status`: `install`, `manual` ou `skip`.
-R3. `skip`: o item não tem versão para o sistema (`os[sistema]` falso) ou `one` não tem comando para ele.
-R4. `manual`: `open`, `info`, ou `repo` sem `all`, sem `pipLocal` e com mensagem.
-R5. `cmd`: um passo `shell` por comando, na pasta base.
-R6. `one`: PowerShell com `-ExecutionPolicy Bypass` no Windows; `bash -c` no Mac e no Linux. No Windows a linha usa `win`; no Mac e no Linux, `mac`.
-R7. `one` com `brew` no Linux sem Homebrew vira passo manual com a instrução.
-R8. `open`: no Windows usa a URL `win` (ou a `mac`, se faltar); no Mac e no Linux, a `mac` (ou a `win`). Com URL, sai um passo `open` e a mensagem "Abri a página do {nome}." seguida de `msg` ou, sem `msg`, de "Baixe e instale por lá.". Sem URL, só essa mensagem. `info`: só a `msg`.
-R9. `pip`: cria a pasta, `uv venv --python 3.11 --allow-existing`, `uv pip install --torch-backend=auto <pkgs>`.
-R10. `repo`: `git clone --depth 1 <url> <dir>` na pasta base, com `unlessExists` na pasta do item e `cloneOf` com a `url`. Depois, na pasta do item: `uv venv` se `venv`; `uv pip install --torch-backend=auto .` se `pipLocal`; um passo `shell` por comando `all`, com `{TORCH}` trocado. Por fim a mensagem: `msgWin` ou `msg` no Windows; `msgMac` ou `msg` no Mac e no Linux.
-R11. `skilldir`: `git clone --depth 1` em `~/.claude/skills/<dir>`, com `unlessExists` nessa pasta e `cloneOf` com a `url`.
-R12. No Windows, os passos `shell` de `cmd` e de `repo.all` passam por `winMcp` e `cmdQuotes`: `claude mcp add ... -- npx` ganha `cmd /c` antes do `npx` e aspas simples viram duplas. O `pip` passa só por `cmdQuotes`. A linha de `one` não passa por nenhuma.
-R13. `claude plugin marketplace add` repetido no mesmo plano é pulado. O primeiro tolera erro (`lenient`).
-R14. A pasta base padrão é `~/SpecialistAgent` (`BASE_DIR_NAME`).
-R15. `planNotices` monta os avisos sem texto (`k` e os itens), só com os itens não pulados. Os de PC saem só com `pc` e só para itens com ambiente `app` ou `req.from`, pelo veredito: `no` ("Não rodam bem no seu PC"), `slow` ("No limite no seu PC") e `none` ("Não sei se rodam no seu PC"). `buildPlan` devolve esses avisos em `notices` e o texto em português de cada um em `warnings`, na mesma ordem; `planWarnings` dá só os textos.
-R16. Sem `hasPrereq`, todo pré-requisito sai com `found: null` e nenhum conta como faltando. Os passos de pré-requisito ficam vazios, salvo o Homebrew da R20.
-R17. Cada item sai com `why`: o item que puxou a dependência, ou `null` quando a pessoa o escolheu.
-R18. `installsClaude` só é verdadeiro quando `hasPrereq('claude')` responde `false`. Sem `hasPrereq`, é sempre falso.
-R19. `prereqs` junta o `need` dos itens não pulados (R3), na ordem `PRE_ORDER` (git, uv, node, ffmpeg, espeak, docker, claude); ids fora dela vêm no fim. `prereqSteps` só cobre os que saíram com `found: false`.
-R20. No Mac, um item não pulado do tipo `one` cuja linha `mac` começa por `brew` põe o passo de instalar o Homebrew em `prereqSteps` quando `has('brew')` é falso, mesmo sem pré-requisito faltando. Sem `has`, `has('brew')` é falso.
-R21. `tx` troca os textos dos passos (`TXT`) e `prereqTx` os dos pré-requisitos. `localize` troca o item só para gerar os passos: o `m` do plano continua o item original.
-R22. Para todos os itens não pulados: nível de segurança `risco` (o revisado, ou o automático sem revisão) gera o aviso `risco`, o primeiro da lista ("A análise de segurança achou risco em"); `models` gera o de modelos de vários GB; `gh.estrelas` menor que `limiteEstrelas` gera o de projetos novos, com o número do catálogo no texto; `{TORCH}` em `i` ou `run` gera o da versão do PyTorch (`cuda` ou `cpu`).
-R23. `{TORCH}` só é trocado nos comandos `all` do `repo`. Em `pip.pkgs` e em `cmd.c` fica literal.
-R24. O plano não confere pasta nenhuma. Quem confere é o executor (`packages/cli/src/install/execute.ts:77` e `apps/gerenciador/src/agente/jobs.ts:99`), com `conferirClone`, que lê o `.git/config` sem rodar o git (num worktree ou submódulo, `.git` é um arquivo que aponta para a pasta do git; num worktree, o config é o da pasta comum, indicada pelo `commondir`): pasta do `unlessExists` que é clone do endereço de `cloneOf` (sem diferença de maiúsculas, `.git`, barra no fim ou `git@`) é usada como está, sem atualizar, e o passo é pulado; pasta que existe e não é clone desse endereço, ou não é clone, faz o passo falhar com a pasta e o endereço na mensagem, sem mexer nela.
+R1. `buildPlan` resolves the dependencies, computes `torch` (`cuda` or `cpu`) and returns `items`, `prereqs`, `prereqSteps`, `notices`, `warnings`, `installsClaude`.
+R2. Each item comes out with a `status`: `install`, `manual` or `skip`.
+R3. `skip`: the item has no version for the system (`os[sistema]` false) or `one` has no command for it.
+R4. `manual`: `open`, `info`, or `repo` without `all`, without `pipLocal` and with a message.
+R5. `cmd`: one `shell` step per command, in the base folder.
+R6. `one`: PowerShell with `-ExecutionPolicy Bypass` on Windows; `bash -c` on Mac and Linux. On Windows the line uses `win`; on Mac and Linux, `mac`.
+R7. `one` with `brew` on Linux without Homebrew becomes a manual step with the instruction.
+R8. `open`: on Windows it uses the `win` URL (or the `mac` one, if missing); on Mac and Linux, the `mac` one (or the `win` one). With a URL, there is an `open` step and the message "Abri a página do {nome}." followed by `msg` or, without `msg`, by "Baixe e instale por lá.". Without a URL, only that message. `info`: only the `msg`.
+R9. `pip`: creates the folder, `uv venv --python 3.11 --allow-existing`, `uv pip install --torch-backend=auto <pkgs>`.
+R10. `repo`: `git clone --depth 1 <url> <dir>` in the base folder, with `unlessExists` on the item's folder and `cloneOf` with the `url`. Then, in the item's folder: `uv venv` if `venv`; `uv pip install --torch-backend=auto .` if `pipLocal`; one `shell` step per `all` command, with `{TORCH}` replaced. Finally the message: `msgWin` or `msg` on Windows; `msgMac` or `msg` on Mac and Linux.
+R11. `skilldir`: `git clone --depth 1` into `~/.claude/skills/<dir>`, with `unlessExists` on that folder and `cloneOf` with the `url`.
+R12. On Windows, the `shell` steps of `cmd` and `repo.all` go through `winMcp` and `cmdQuotes`: `claude mcp add ... -- npx` gets `cmd /c` before `npx` and single quotes become double quotes. `pip` goes only through `cmdQuotes`. The `one` line goes through neither.
+R13. A repeated `claude plugin marketplace add` in the same plan is skipped. The first one tolerates errors (`lenient`).
+R14. The default base folder is `~/SpecialistAgent` (`BASE_DIR_NAME`).
+R15. `planNotices` builds the warnings without text (`k` and the items), only with the non-skipped items. The PC ones only come out with `pc` and only for items with environment `app` or `req.from`, by verdict: `no` ("Não rodam bem no seu PC" / "Won't run well on your PC"), `slow` ("No limite no seu PC" / "At the limit on your PC") and `none` ("Não sei se rodam no seu PC" / "Not sure they run on your PC"). `buildPlan` returns these warnings in `notices` and the Portuguese text of each one in `warnings`, in the same order; `planWarnings` gives only the texts.
+R16. Without `hasPrereq`, every prerequisite comes out with `found: null` and none counts as missing. The prerequisite steps are empty, except the Homebrew one of R20.
+R17. Each item comes out with `why`: the item that pulled in the dependency, or `null` when the user chose it.
+R18. `installsClaude` is only true when `hasPrereq('claude')` answers `false`. Without `hasPrereq`, it is always false.
+R19. `prereqs` joins the `need` of the non-skipped items (R3), in the `PRE_ORDER` order (git, uv, node, ffmpeg, espeak, docker, claude); ids outside it come at the end. `prereqSteps` only covers the ones that came out with `found: false`.
+R20. On Mac, a non-skipped item of type `one` whose `mac` line starts with `brew` puts the Homebrew install step in `prereqSteps` when `has('brew')` is false, even without a missing prerequisite. Without `has`, `has('brew')` is false.
+R21. `tx` replaces the texts of the steps (`TXT`) and `prereqTx` those of the prerequisites. `localize` replaces the item only to generate the steps: the plan's `m` stays the original item.
+R22. For every non-skipped item: security level `risco` (the reviewed one, or the automatic one without review) generates the `risco` warning, the first of the list ("A análise de segurança achou risco em" / "The security analysis found risk in"); `models` generates the one about multi-GB models; `gh.estrelas` lower than `limiteEstrelas` generates the one about new projects, with the catalog's number in the text; `{TORCH}` in `i` or `run` generates the one about the PyTorch version (`cuda` or `cpu`).
+R23. `{TORCH}` is only replaced in the `all` commands of `repo`. In `pip.pkgs` and `cmd.c` it stays literal.
+R24. The plan checks no folder. The executor does (`packages/cli/src/install/execute.ts:77` and `apps/gerenciador/src/agente/jobs.ts:99`), with `conferirClone`, which reads `.git/config` without running git (in a worktree or submodule, `.git` is a file that points to the git folder; in a worktree, the config is that of the common folder, given by `commondir`): an `unlessExists` folder that is a clone of the `cloneOf` address (ignoring case, `.git`, a trailing slash or `git@`) is used as it is, without updating, and the step is skipped; a folder that exists and is not a clone of that address, or is not a clone, makes the step fail with the folder and the address in the message, without touching it.
 
-## Arquivos
+## Files
 
 - `packages/core/src/plan.ts:69` — `itemSteps`
-- `packages/core/src/node/clone.ts:61` — `conferirClone`, a pasta que já existe no lugar do clone
+- `packages/core/src/node/clone.ts:61` — `conferirClone`, the folder that already exists in place of the clone
 - `packages/core/src/plan.ts:160` — `planNotices`; `:181` — `planWarnings`
 - `packages/core/src/plan.ts:246` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
 - `packages/core/src/catalog.ts:201` — `isNew`; `:204` — `securityLevel`
-- `packages/core/src/types.ts:132` — tipo `Step`
-- `packages/cli/src/install/print.ts:63` — o terminal mostra os `warnings`
+- `packages/core/src/types.ts:132` — type `Step`
+- `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 
-## Testes
+## Tests
 
-- `packages/core/test/core.test.ts:130` — plano por sistema, `repo` com `unlessExists` e `msgWin`/`msgMac`, marketplace repetido, `cmd /c` no Windows, `{TORCH}`, `why`, ordem dos pré-requisitos, `installsClaude`, Homebrew no Mac
-- `packages/core/test/plano-de-instalacao.test.ts` — item pulado por falta de comando não puxa pré-requisito (R19); avisos de risco, `none`, PyTorch e projeto novo com o limite do catálogo, sem itens pulados (R15, R22)
-- `packages/core/test/plano-de-instalacao.test.ts` — `cloneOf` em `repo` e `skilldir` (R10, R11); `packages/core/test/pasta-do-clone.test.ts`, `packages/cli/test/pasta-do-clone.test.ts` e `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — pasta existente de outro endereço falha sem mudar, clone do mesmo endereço é usado, também num worktree e num submódulo (R24)
-- Sem teste para `found: null` (R16).
+- `packages/core/test/core.test.ts:130` — plan per system, `repo` with `unlessExists` and `msgWin`/`msgMac`, repeated marketplace, `cmd /c` on Windows, `{TORCH}`, `why`, prerequisite order, `installsClaude`, Homebrew on Mac
+- `packages/core/test/plano-de-instalacao.test.ts` — an item skipped for lack of a command does not pull a prerequisite (R19); risk, `none`, PyTorch and new-project warnings with the catalog's limit, without skipped items (R15, R22)
+- `packages/core/test/plano-de-instalacao.test.ts` — `cloneOf` in `repo` and `skilldir` (R10, R11); `packages/core/test/pasta-do-clone.test.ts`, `packages/cli/test/pasta-do-clone.test.ts` and `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — an existing folder of another address fails without changing, a clone of the same address is used, also in a worktree and in a submodule (R24)
+- No test for `found: null` (R16).
 
-## Falhas conhecidas
+## Known failures
 
-- Nenhum passo fixa commit, versão ou hash: o clone pega o HEAD e os comandos `npx`/`uvx` pegam a última versão (`packages/core/src/plan.ts:118`, `:128`).
-- Clone do mesmo endereço que já existe é reaproveitado sem atualizar e sem conferir se está inteiro nem em que commit está (`packages/core/src/node/clone.ts:61`).
-- A pasta base do gerenciador é um literal `'SpecialistAgent'` (`apps/gerenciador/src/agente/env.ts:63`), não o `BASE_DIR_NAME` do núcleo.
+- No step pins a commit, version or hash: the clone takes HEAD and the `npx`/`uvx` commands take the latest version (`packages/core/src/plan.ts:118`, `:128`).
+- An existing clone of the same address is reused without updating and without checking whether it is whole or which commit it is on (`packages/core/src/node/clone.ts:61`).
+- The manager's base folder is a literal `'SpecialistAgent'` (`apps/gerenciador/src/agente/env.ts:63`), not the core's `BASE_DIR_NAME`.

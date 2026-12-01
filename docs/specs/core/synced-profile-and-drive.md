@@ -1,57 +1,57 @@
-# Perfil sincronizado e Drive
+# Synced profile and Drive
 
-> Estado: pronto · Área: núcleo
+> Status: ready · Area: core
 
-## O que faz
+## What it does
 
-Guarda o setup da conta (escolhas do site, computadores e o que cada um tem instalado, skills enviadas ao Claude.ai) num arquivo na pasta oculta do app no Google Drive da própria pessoa. O site e o gerenciador usam o mesmo pacote. Quando cada app sincroniza, o que "Apagar" e "Dispensar" fazem lá estão em `site/site-google-account.md` e `manager/google-account.md`. Este "perfil" não tem relação com os perfis do controlador de contexto.
+Keeps the account's setup (choices from the site, computers and what each one has installed, skills sent to Claude.ai) in a file in the app's hidden folder in the user's own Google Drive. The site and the manager use the same package. When each app syncs, and what "Apagar" ("Delete") and "Dispensar" ("Dismiss") do there, is in `site/site-google-account.md` and `manager/google-account.md`. This "profile" has nothing to do with the profiles of the context controller.
 
-## Regras
+## Rules
 
-R1. O perfil tem `versao: 1`, `atualizadoEm`, `escolhas`, `dispositivos`, `web` e `idioma` opcional.
-R2. Limites de quantidade: 3.000 escolhas, 24 dispositivos, 3.000 instalados por dispositivo, 600 envios web.
-R3. `normalizarPerfil` pega só as primeiras N entradas de cada mapa (N do R2) e só depois valida: uma entrada inválida ocupa vaga e as válidas depois do limite somem.
-R4. `mesclar(a, b)` é comutativa e idempotente: o resultado não depende da ordem.
-R5. Escolha e envio web: vence o `em` mais novo; no empate, ligado vence desligado.
-R6. Dispositivo: vence o `vistoEm` mais novo, com o retrato inteiro.
-R7. Marca de remoção (escolha ou envio web desligado) some depois de 120 dias (`DIAS_MARCA`).
-R8. `comSetup(ids)` liga o que está na lista e desliga o resto do que estava ligado.
-R9. `escolhidos` devolve os ids ligados, do mais antigo para o mais novo.
-R10. O arquivo no Drive se chama `specialist-agent.json`, em `appDataFolder`. O app não enxerga nenhum outro arquivo do Drive.
-R11. `ler` lista até 10 cópias com esse nome, da mais recente para a mais antiga, e baixa até 5. Junta as que deram para ler, grava a junção na primeira lida e apaga as outras lidas. Cópia com JSON inválido é pulada e fica no Drive. Nenhuma lida: devolve `null`.
-R12. `gravar` com id faz `PATCH`; se o arquivo sumiu (404), cria outro.
-R13. `sincronizar`: lê o Drive, junta com o local e só grava quando a junção difere do que está no Drive. Sem arquivo lido, cria um com o perfil local. Devolve `enviado` e `recebido`.
-R14. Resposta 401: `criarDrive` chama `token(true)` e tenta uma vez. De novo 401: erro `sem-login`.
-R15. Resposta 403 com falta de permissão: erro `negado`. Outro 403: erro `google` (limite, tentar de novo).
-R16. `apagar` remove, uma por vez, as cópias que a listagem devolve (até 10). Um erro no meio interrompe e deixa o resto.
-R17. Texto acima do teto é cortado, não descartado. Teto geral de 200 caracteres; `tipo` e `marca` 24, `versao` e `app` 40, nome do PC 60, `gpu` 80. Nome de PC vazio vira `Computador`.
-R18. Id de escolha e `itemId` seguem `^[a-z0-9][a-z0-9._-]{0,63}$`. Id de dispositivo segue `^[A-Za-z0-9_-]{6,64}$`; `novoIdDispositivo` gera 24 caracteres hex. A chave de envio web só precisa de texto não vazio. Escolha ou dispositivo com id fora do formato é descartado; `itemId` fora do formato só some do item.
-R19. Dispositivo com `so` fora de `win`, `mac`, `linux` ou `vistoEm` inválido é descartado. Escolha ou envio web sem data válida em `em` é descartado. `atualizadoEm` inválido vira `1970-01-01T00:00:00.000Z`.
-R20. Padrões: escolha sem `on: true` vale desligada; envio web sem `on: false` vale ligado; instalado sem `ativo: false` vale ativo.
-R21. Fora 401 e 403: resposta 404 passa sem erro, outro status não-ok vira `google` e falha de rede vira `rede`.
-R22. `salvarEnvioWeb` devolve o mesmo perfil quando `on` e `itemId` não mudaram. `salvarDispositivo` normaliza o computador e troca o retrato inteiro; computador inválido é ignorado.
-R23. `instaladosPorItem` devolve, para cada `itemId`, os computadores que têm o item instalado.
+R1. The profile has `versao: 1`, `atualizadoEm`, `escolhas`, `dispositivos`, `web` and an optional `idioma`.
+R2. Count limits: 3,000 choices, 24 devices, 3,000 installed items per device, 600 web uploads.
+R3. `normalizarPerfil` takes only the first N entries of each map (N from R2) and only then validates: an invalid entry takes a slot and the valid ones past the limit disappear.
+R4. `mesclar(a, b)` is commutative and idempotent: the result does not depend on the order.
+R5. Choice and web upload: the newest `em` wins; on a tie, on wins over off.
+R6. Device: the newest `vistoEm` wins, with the whole snapshot.
+R7. A removal mark (a choice or web upload turned off) disappears after 120 days (`DIAS_MARCA`).
+R8. `comSetup(ids)` turns on what is in the list and turns off the rest of what was on.
+R9. `escolhidos` returns the ids that are on, from oldest to newest.
+R10. The file in Drive is called `specialist-agent.json`, in `appDataFolder`. The app sees no other Drive file.
+R11. `ler` lists up to 10 copies with that name, from newest to oldest, and downloads up to 5. It merges the ones it could read, writes the merge to the first one read and deletes the other ones read. A copy with invalid JSON is skipped and stays in Drive. None read: returns `null`.
+R12. `gravar` with an id does a `PATCH`; if the file disappeared (404), it creates another.
+R13. `sincronizar`: reads Drive, merges with the local one and only writes when the merge differs from what is in Drive. With no file read, it creates one with the local profile. Returns `enviado` and `recebido`.
+R14. A 401 response: `criarDrive` calls `token(true)` and tries once more. Another 401: error `sem-login`.
+R15. A 403 response for missing permission: error `negado`. Any other 403: error `google` (rate limit, try again).
+R16. `apagar` removes, one at a time, the copies the listing returns (up to 10). An error in the middle stops it and leaves the rest.
+R17. Text above the ceiling is cut, not dropped. General ceiling of 200 characters; `tipo` and `marca` 24, `versao` and `app` 40, PC name 60, `gpu` 80. An empty PC name becomes `Computador`.
+R18. Choice id and `itemId` follow `^[a-z0-9][a-z0-9._-]{0,63}$`. Device id follows `^[A-Za-z0-9_-]{6,64}$`; `novoIdDispositivo` generates 24 hex characters. The web upload key only needs non-empty text. A choice or device with an id outside the format is dropped; an `itemId` outside the format only disappears from the item.
+R19. A device with `so` outside `win`, `mac`, `linux` or an invalid `vistoEm` is dropped. A choice or web upload without a valid date in `em` is dropped. An invalid `atualizadoEm` becomes `1970-01-01T00:00:00.000Z`.
+R20. Defaults: a choice without `on: true` counts as off; a web upload without `on: false` counts as on; an installed item without `ativo: false` counts as active.
+R21. Besides 401 and 403: a 404 response passes without an error, any other non-ok status becomes `google` and a network failure becomes `rede`.
+R22. `salvarEnvioWeb` returns the same profile when `on` and `itemId` did not change. `salvarDispositivo` normalizes the computer and replaces the whole snapshot; an invalid computer is ignored.
+R23. `instaladosPorItem` returns, for each `itemId`, the computers that have the item installed.
 
-## Arquivos
+## Files
 
-- `packages/sync/src/perfil.ts:70` — limites; `:74` — formato de id; `:148` — `normalizarPerfil`; `:216` — `mesclar`
+- `packages/sync/src/perfil.ts:70` — limits; `:74` — id format; `:148` — `normalizarPerfil`; `:216` — `mesclar`
 - `packages/sync/src/perfil.ts:253` — `comSetup`; `:268` — `salvarDispositivo`; `:283` — `salvarEnvioWeb`
 - `packages/sync/src/drive.ts:33` — `criarDrive`; `:103` — `ler`; `:139` — `sincronizar`
-- `packages/sync/src/google.ts:46` — `pedir` (falha de rede)
+- `packages/sync/src/google.ts:46` — `pedir` (network failure)
 
-## Testes
+## Tests
 
-- `packages/sync/test/perfil.test.ts` — formato, id inválido, marca velha, junção comutativa, `comSetup`, retrato mais novo, envio web sem regravar. Os limites de quantidade e o corte de texto não têm teste.
-- `packages/sync/test/drive.test.ts` — ler, duas cópias válidas juntadas, primeiro 401 com nova tentativa, só grava se mudou, apagar com 1 arquivo. O segundo 401 virando `sem-login`, cópia corrompida e mais de 10 cópias não têm teste.
+- `packages/sync/test/perfil.test.ts` — format, invalid id, old mark, commutative merge, `comSetup`, newest snapshot, web upload without rewriting. The count limits and the text cut have no test.
+- `packages/sync/test/drive.test.ts` — read, two valid copies merged, first 401 with a retry, only writes if it changed, delete with 1 file. The second 401 becoming `sem-login`, a corrupted copy and more than 10 copies have no test.
 
-## Falhas conhecidas
+## Known failures
 
-- O site não pede token novo depois de um 401: passa `token: () => login.token()`, que ignora `forcarNovo`, e `token()` devolve o mesmo `accessToken` guardado. A segunda tentativa repete o token recusado (`apps/web/src/features/conta/ContaProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:199`). O gerenciador repassa o parâmetro (`apps/gerenciador/src/agente/account/account.ts:54`).
-- `ler` grava a junção na cópia mais recente que deu para ler, não na mais recente do Drive. Cópias corrompidas e as que passam de 5 nunca são apagadas; se todas estiverem corrompidas, `sincronizar` cria mais uma a cada vez (`packages/sync/src/drive.ts:107`, `:109`, `:141`).
-- `apagar` não pagina a listagem (`pageSize` 10): acima de 10 cópias, sobram arquivos no Drive (`packages/sync/src/drive.ts:58`, `:122`).
-- `gravar` faz `PATCH` sem `If-Match`: dois aparelhos que leem e gravam ao mesmo tempo perdem a mudança um do outro, porque a última gravação troca o arquivo inteiro (`packages/sync/src/drive.ts:83`).
-- O corte por quantidade vem antes da validação: um arquivo com muitas entradas inválidas no começo faz entradas válidas sumirem (`packages/sync/src/perfil.ts:154`, `:164`, `:170`).
-- `esquecerDispositivo` não tem chamador e não deixa marca de remoção: um computador tirado só localmente volta na próxima junção com o Drive (`packages/sync/src/perfil.ts:275`).
-- `comIdioma` existe e nenhum chamador o usa: o idioma nunca é sincronizado (`packages/sync/src/perfil.ts:293`). `docs/ACCOUNT.md:12` diz que o idioma fica salvo.
-- O site filtra os escolhidos pelo catálogo local e depois chama `comSetup`: uma escolha cujo id este navegador não conhece é desligada em todos os aparelhos (`apps/web/src/features/conta/sincronia.ts:27`, `:30`; `packages/sync/src/perfil.ts:253`).
-- A biblioteca e os perfis do controlador de contexto não entram neste perfil.
+- The site does not ask for a new token after a 401: it passes `token: () => login.token()`, which ignores `forcarNovo`, and `token()` returns the same stored `accessToken`. The second attempt repeats the rejected token (`apps/web/src/features/conta/ContaProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:199`). The manager passes the parameter on (`apps/gerenciador/src/agente/account/account.ts:54`).
+- `ler` writes the merge to the newest copy it could read, not to the newest one in Drive. Corrupted copies and the ones past 5 are never deleted; if all of them are corrupted, `sincronizar` creates one more each time (`packages/sync/src/drive.ts:107`, `:109`, `:141`).
+- `apagar` does not page the listing (`pageSize` 10): above 10 copies, files are left in Drive (`packages/sync/src/drive.ts:58`, `:122`).
+- `gravar` does a `PATCH` without `If-Match`: two devices that read and write at the same time lose each other's change, because the last write replaces the whole file (`packages/sync/src/drive.ts:83`).
+- The count cut comes before the validation: a file with many invalid entries at the start makes valid entries disappear (`packages/sync/src/perfil.ts:154`, `:164`, `:170`).
+- `esquecerDispositivo` has no caller and leaves no removal mark: a computer removed only locally comes back on the next merge with Drive (`packages/sync/src/perfil.ts:275`).
+- `comIdioma` exists and no caller uses it: the language is never synced (`packages/sync/src/perfil.ts:293`). `docs/ACCOUNT.md:12` says the language is saved.
+- The site filters the chosen items by the local catalog and then calls `comSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/conta/sincronia.ts:27`, `:30`; `packages/sync/src/perfil.ts:253`).
+- The library and the context controller profiles are not part of this profile.

@@ -1,48 +1,48 @@
-# CLI: voltar
+# CLI: roll back
 
-> Estado: pronto · Área: núcleo
+> Status: ready · Area: core
 
-## O que faz
+## What it does
 
-`specialist-agent voltar <id ou chave>` (apelido `rollback`) mostra para qual versão um item volta e abre o gerenciador na confirmação. O terminal não muda nada: a volta só roda depois do clique na janela.
-Como cada tipo volta está em `docs/specs/manager/rollback-skip-whats-new.md`.
+`specialist-agent voltar <id or key>` (alias `rollback`) shows which version an item rolls back to and opens the manager on the confirmation. The terminal changes nothing: the rollback only runs after the click in the window.
+How each type rolls back is in `docs/specs/manager/rollback-skip-whats-new.md`.
 
-## Regras
+## Rules
 
-R1. Aceita exatamente um argumento. Outro número de argumentos é erro de uso, com a mensagem `voltar <id do catálogo ou chave>` e saída 1.
-R2. Exige o agente ligado. Desligado: mensagem `agente iniciar` e saída 1.
-R3. Lê o estado do agente pela chamada `boot`, com o código secreto de `agente.json` no cabeçalho `Authorization: Bearer`. É a única chamada que o terminal faz.
-R4. Procura primeiro pela chave exata da entrada; depois pelo id do catálogo, em minúsculas (a primeira entrada dele que está em `previous`).
-R5. Sem a entrada em `previous`: avisa "Não há versão anterior guardada" e sai com 1. `previous` traz só itens com versão guardada e com jeito de voltar (`comoVolta` não nulo); antes do primeiro escaneamento, vem vazio.
-R6. A versão é guardada pelo agente antes de cada atualização pedida ao gerenciador, só quando há commit, versão ou pacotes do pip válidos. Ficam até 5 por item; `previous` mostra só a mais nova.
-R7. Depois de uma volta bem-sucedida, a versão usada sai do topo. Um novo `voltar` mostra a guardada antes dela.
-R8. Mostra: nome, versão atual, versão de destino, data em que foi guardada (`AAAA-MM-DD`) e o código do plano, quando existe. Sem versão, cada lado mostra os 7 primeiros caracteres do commit, ou `?`.
-R9. Quando o tipo não volta sozinho (`how: pagina`), avisa que o gerenciador vai abrir a página da versão.
-R10. Abre a janela em `/?voltar=<chave codificada>` e, só depois que ela abriu, diz "Confirme a volta no gerenciador". Se a janela não abre, essa frase não sai e a saída é 1.
-R11. Não aceita nenhuma opção. `--sem-janela` é recusado com erro de uso. A ajuda (`voltar -h` e a ajuda geral) mostra `voltar <id ou chave>`, com um exemplo por id e outro por chave (`skill:<nome>`).
-R12. A chamada ao agente espera no máximo 30 s, contando a leitura da resposta. Tempo esgotado (`não respondeu em 30 s`), também quando o agente manda o cabeçalho e trava antes dos dados, falha de rede (`não consegui falar com o agente`), resposta que não é JSON e resposta com erro (a frase do agente) saem como `Não consegui ler o estado do agente: …`, com a dica `agente status`, e saída 1, sem exceção e sem abrir a janela.
-R13. A garantia de que o terminal não muda nada está no agente: o RPC `rollback` só roda com a confirmação da janela; sem ela, guarda o pedido e recusa.
-R14. A janela só aceita em `?voltar=` chaves que casam com `^[\w:@./-]{1,200}$`. Outra chave é ignorada sem aviso.
+R1. Accepts exactly one argument. Any other number of arguments is a usage error, with the message `voltar <id do catálogo ou chave>` and exit 1.
+R2. Requires the agent running. Stopped: message `agente iniciar` and exit 1.
+R3. Reads the agent's state through the `boot` call, with the secret code from `agente.json` in the `Authorization: Bearer` header. It is the only call the terminal makes.
+R4. Looks first for the exact key of the entry; then for the catalog id, in lowercase (its first entry that is in `previous`).
+R5. Without the entry in `previous`: warns "Não há versão anterior guardada" and exits with 1. `previous` only brings items with a saved version and a way to roll back (non-null `comoVolta`); before the first scan, it is empty.
+R6. The agent saves the version before each update requested from the manager, only when there is a valid commit, version or pip packages. Up to 5 per item are kept; `previous` shows only the newest.
+R7. After a successful rollback, the version used leaves the top. A new `voltar` shows the one saved before it.
+R8. Shows: name, current version, target version, the date it was saved (`AAAA-MM-DD`) and the plan's code, when there is one. Without a version, each side shows the first 7 characters of the commit, or `?`.
+R9. When the type does not roll back on its own (`how: pagina`), it warns that the manager will open the version's page.
+R10. Opens the window at `/?voltar=<encoded key>` and, only after it opened, says "Confirme a volta no gerenciador". If the window does not open, that sentence does not show and the exit is 1.
+R11. Accepts no flag. `--sem-janela` is rejected with a usage error. The help (`voltar -h` and the general help) shows `voltar <id ou chave>`, with one example by id and another by key (`skill:<nome>`).
+R12. The call to the agent waits at most 30 s, counting the reading of the response. Timeout (`não respondeu em 30 s`), also when the agent sends the header and hangs before the data, network failure (`não consegui falar com o agente`), a response that is not JSON and a response with an error (the agent's sentence) come out as `Não consegui ler o estado do agente: …`, with the hint `agente status`, and exit 1, without an exception and without opening the window.
+R13. The guarantee that the terminal changes nothing is in the agent: the `rollback` RPC only runs with the window's confirmation; without it, it keeps the request and refuses.
+R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`. Any other key is ignored without a warning.
 
-## Arquivos
+## Files
 
-- `packages/cli/src/commands/voltar.ts:26` — `rpcDoAgente`, a chamada e as frases de erro
+- `packages/cli/src/commands/voltar.ts:26` — `rpcDoAgente`, the call and the error sentences
 - `packages/cli/src/commands/voltar.ts:52` — `acharVolta`
 - `packages/cli/src/commands/voltar.ts:70` — `voltar`
 - `packages/cli/src/commands/voltar.ts:96` — `cmdVoltar`
-- `packages/cli/src/args.ts:18` — apelido `rollback`; `args.ts:76`, nenhuma opção
-- `packages/cli/src/commands/abrir.ts:40` — `abrirEm`, abre a janela
-- `apps/gerenciador/src/agente/controller.ts:79` — `previous`, só o que tem jeito de voltar
+- `packages/cli/src/args.ts:18` — alias `rollback`; `args.ts:76`, no flag
+- `packages/cli/src/commands/abrir.ts:40` — `abrirEm`, opens the window
+- `apps/gerenciador/src/agente/controller.ts:79` — `previous`, only what has a way to roll back
 - `apps/gerenciador/src/agente/versoes.ts:60`, `:256`, `:202`, `:280` — `capturar`, `antesDeAtualizar`, `todas`, `usada`
-- `apps/gerenciador/src/agente/rpc.ts:150` — RPC `rollback`, com `naJanela`
-- `apps/gerenciador/src/interface/src/pedido-da-url.ts:26` — leitura de `?voltar=`
+- `apps/gerenciador/src/agente/rpc.ts:150` — the `rollback` RPC, with `naJanela`
+- `apps/gerenciador/src/interface/src/pedido-da-url.ts:26` — reading of `?voltar=`
 
-## Testes
+## Tests
 
-- `packages/cli/test/voltar.test.ts` — por chave, por id, sem versão guardada, só a chamada `boot`, caminho aberto e texto mostrado. Sem teste para agente desligado e `how: pagina`.
-- `packages/cli/test/flags-e-erros.test.ts` — tempo esgotado (também na leitura da resposta), rede, resposta que não é JSON e erro do agente (R12), a frase de confirmar só depois de a janela abrir (R10), a mensagem de uso (R1) e a ajuda com id e chave (R11)
+- `packages/cli/test/voltar.test.ts` — by key, by id, without a saved version, only the `boot` call, path opened and text shown. No test for a stopped agent and `how: pagina`.
+- `packages/cli/test/flags-e-erros.test.ts` — timeout (also while reading the response), network, a response that is not JSON and an agent error (R12), the confirm sentence only after the window opens (R10), the usage message (R1) and the help with id and key (R11)
 
-## Falhas conhecidas
+## Known failures
 
-- `abrirEm` lê `flags.semJanela` (`packages/cli/src/commands/abrir.ts:44`), que o `voltar` nunca recebe (`packages/cli/src/args.ts:76`): a janela sempre abre.
-- suspeita: uma chave com caractere fora de `^[\w:@./-]` (por exemplo, espaço no nome da pasta de uma skill, `skill:<nome>`) é ignorada em silêncio pela janela (`apps/gerenciador/src/interface/src/pedido-da-url.ts:26`), depois de o terminal mandar confirmar nela.
+- `abrirEm` reads `flags.semJanela` (`packages/cli/src/commands/abrir.ts:44`), which `voltar` never receives (`packages/cli/src/args.ts:76`): the window always opens.
+- suspected: a key with a character outside `^[\w:@./-]` (for example, a space in the name of a skill's folder, `skill:<nome>`) is silently ignored by the window (`apps/gerenciador/src/interface/src/pedido-da-url.ts:26`), after the terminal said to confirm there.

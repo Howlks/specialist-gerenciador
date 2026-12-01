@@ -1,68 +1,68 @@
-# CLI: comandos e opções
+# CLI: commands and flags
 
-> Estado: pronto · Área: núcleo
+> Status: ready · Area: core
 
-## O que faz
+## What it does
 
-O pacote npm `specialist-agent` (versão 3.2.0) tem um executável só. Comandos e opções são em português, com apelidos em inglês. Cada comando aceita só as opções dele. O detalhe de `abrir`, `agente`, `instalar`, `link`, `voltar`, `pro`, `mcp`, `contexto`, `biblioteca` e `perfil` fica nas specs desses comandos, nesta pasta.
+The npm package `specialist-agent` (version 3.2.0) has a single executable. Commands and flags are in Portuguese, with English aliases. Each command accepts only its own flags. The details of `abrir`, `agente`, `instalar`, `link`, `voltar`, `pro`, `mcp`, `contexto`, `biblioteca` and `perfil` are in the specs of those commands, in this folder.
 
-## Regras
+## Rules
 
-R1. Comandos, apelidos e opções (`-y` é `--sim`):
+R1. Commands, aliases and flags (`-y` is `--sim`):
 
-| Comando (apelidos) | Opções | Faz |
+| Command (aliases) | Flags | Does |
 |---|---|---|
-| `abrir [itens]` (`app`, `gerenciador`, `manager`, `open`) | `--sem-janela` | instala e liga o agente, abre o gerenciador |
-| `agente [status\|iniciar\|parar\|configurar\|remover]` (`agent`) | `--fundo`, `--tudo`, `--sem-inicio`, `--sem-atalho`, `--sem-protocolo` | gerencia o agente local |
-| `catalogo [busca\|id]` (`catálogo`, `catalog`) | `--todos`, `--atualizar`, `--tipo`, `--categoria`, `--onde`, `--sistema` | lista ou detalha |
-| `combos [id]` (`combo`, `packs`, `pacotes`) | `--atualizar` | lista ou detalha packs |
-| `instalar <alvos>` (`install`) | `--sim`, `--simular`, `--atualizar`, `--gpu`, `--vram`, `--ram`, `--sistema`, `--avancado` | plano e execução |
-| `link <url>` | nenhuma | recebe o link do site |
-| `voltar <id>` (`rollback`) | nenhuma | abre a confirmação de voltar versão |
-| `pc` (`doctor`) | `--gpu`, `--vram`, `--ram` | hardware e vereditos |
-| `pro [instalar] [nome]` | `--sim` | Pro (fechado por padrão) |
-| `mcp` (`conector`) | `--compacto` | servidor MCP por stdio |
-| `contexto` (`context`) | `--ia`, `--medir`, `--todos` | custo sempre ligado por IA |
-| `biblioteca [guardar\|devolver\|roteador\|listar]` (`library`) | `--ia`, `--todos`, `--simular`, `--projeto` | guarda e devolve itens |
-| `perfil [nome\|fixar X\|soltar X]` (`perfis`, `profile`) | `--ia`, `--simular`, `--restaurar` | perfis por tarefa |
-| `ajuda [comando]` (`help`), `versao` (`versão`, `version`) | nenhuma | |
+| `abrir [itens]` (`app`, `gerenciador`, `manager`, `open`) | `--sem-janela` | installs and starts the agent, opens the manager |
+| `agente [status\|iniciar\|parar\|configurar\|remover]` (`agent`) | `--fundo`, `--tudo`, `--sem-inicio`, `--sem-atalho`, `--sem-protocolo` | manages the local agent |
+| `catalogo [busca\|id]` (`catálogo`, `catalog`) | `--todos`, `--atualizar`, `--tipo`, `--categoria`, `--onde`, `--sistema` | lists or shows details |
+| `combos [id]` (`combo`, `packs`, `pacotes`) | `--atualizar` | lists packs or shows details |
+| `instalar <alvos>` (`install`) | `--sim`, `--simular`, `--atualizar`, `--gpu`, `--vram`, `--ram`, `--sistema`, `--avancado` | plan and execution |
+| `link <url>` | none | receives the link from the site |
+| `voltar <id>` (`rollback`) | none | opens the roll-back confirmation |
+| `pc` (`doctor`) | `--gpu`, `--vram`, `--ram` | hardware and verdicts |
+| `pro [instalar] [nome]` | `--sim` | Pro (closed by default) |
+| `mcp` (`conector`) | `--compacto` | MCP server over stdio |
+| `contexto` (`context`) | `--ia`, `--medir`, `--todos` | always-on cost per AI |
+| `biblioteca [guardar\|devolver\|roteador\|listar]` (`library`) | `--ia`, `--todos`, `--simular`, `--projeto` | stashes and restores items |
+| `perfil [nome\|fixar X\|soltar X]` (`perfis`, `profile`) | `--ia`, `--simular`, `--restaurar` | profiles per task |
+| `ajuda [comando]` (`help`), `versao` (`versão`, `version`) | none | |
 
-R2. Opção desconhecida, opção de outro comando, valor faltando ou `=valor` em opção sem valor: mensagem de uso e saída 1. Exceções: R5 e R11.
-R3. Opções com valor: `--tipo`, `--categoria`, `--onde`, `--gpu`, `--vram`, `--ram`, `--sistema`, `--ia`. Aceitam `--x valor` e `--x=valor`. Valor que começa com `--` é recusado; valor com um hífen só (`--tipo -h`) é aceito.
-R4. `--ia` aceita `claude` (ou `claude-code`), `cursor`, `codex`, `todas` (ou `all`), sem diferença de maiúscula.
-R5. Sem comando: mostra a ajuda e sai com 0; em terminal interativo, pergunta se abre o gerenciador. Com `--versao` e sem `--ajuda`, mostra só a versão. Sem comando, a opção de outro comando não é conferida.
-R6. Comando desconhecido sai com 1. Se é id de item, sugere `catalogo <id>` e `instalar <id>`; se é id de pack, sugere `combos <id>`.
-R7. `catalogo` esconde projeto com menos de `limiteEstrelas` estrelas (menos os `mod`) sem `--todos`.
-R8. `pc` e `contexto` não aceitam argumento posicional.
-R9. Erros `UsageError`, `CatalogError` e os marcados com `userInput` saem com 1. Os outros sobem até `main.ts`, que mostra "Algo deu errado" e sai com 1.
-R10. Não existe comando de terminal para atualizar ou remover item do catálogo: `voltar` e `link` só abrem a confirmação no gerenciador. `biblioteca guardar`/`devolver` e `perfil` tiram e põem itens instalados no contexto da IA direto do terminal.
-R11. `--ajuda`/`-h` em qualquer comando mostra a ajuda dele e sai com 0, antes de conferir as opções. `ajuda` com comando desconhecido mostra a ajuda geral.
-R12. `--versao`/`-v` junto de qualquer comando mostra só a versão e sai com 0, antes de conferir as opções e os argumentos: o comando não roda. `--ajuda` vence (R11).
-R13. `--` encerra as opções: o resto vira argumento. Opção curta é só `-` mais uma letra (`-h`, `-v`, `-y`); `-abc` vira argumento.
-R14. Nomes em inglês: `--all`, `--update`, `--yes`, `--dry-run`, `--help`, `--version`, `--background`, `--all-data`, `--no-autostart`, `--no-window`, `--no-desktop`, `--no-protocol`, `--type`, `--category`, `--where`, `--os`, `--advanced`, `--ai`, `--measure`, `--restore`, `--compact`, `--project`. `--gpu` aceita `--placa`.
-R15. `catalogo` com um termo só e sem `--tipo`, `--categoria` ou `--onde`: id de item mostra o detalhe; id de pack (ou `combo:<id>`) mostra o combo. Senão, lista. `--sistema` só muda o detalhe.
-R16. `agente` sem ação faz `status`; apelidos: `start`/`ligar`, `stop`/`desligar`, `estado`, `setup`, `desinstalar`/`uninstall`. `biblioteca` sem ação lista; apelidos: `adicionar`/`add`/`store`, `return`, `router`, `list`. Ação desconhecida: uso e saída 1.
-R17. `--atualizar` em `catalogo`, `combos` e `instalar` baixa o catálogo novo antes de rodar.
-R18. Com Node menor que 20, sai com 1 antes de ler os argumentos.
-R19. `--projeto` só vale em `biblioteca roteador`. Em `guardar`, `devolver`, `listar` ou sem ação, é erro de uso (`--projeto só serve para … biblioteca roteador`) e sai com 1, antes de ler ou mudar qualquer coisa.
+R2. Unknown flag, flag of another command, missing value or `=valor` on a flag without a value: usage message and exit 1. Exceptions: R5 and R11.
+R3. Flags with a value: `--tipo`, `--categoria`, `--onde`, `--gpu`, `--vram`, `--ram`, `--sistema`, `--ia`. They accept `--x valor` and `--x=valor`. A value that starts with `--` is rejected; a value with a single hyphen (`--tipo -h`) is accepted.
+R4. `--ia` accepts `claude` (or `claude-code`), `cursor`, `codex`, `todas` (or `all`), case-insensitive.
+R5. No command: shows the help and exits with 0; in an interactive terminal, asks whether to open the manager. With `--versao` and without `--ajuda`, shows only the version. Without a command, a flag of another command is not checked.
+R6. An unknown command exits with 1. If it is an item id, it suggests `catalogo <id>` and `instalar <id>`; if it is a pack id, it suggests `combos <id>`.
+R7. Without `--todos`, `catalogo` hides a project with fewer than `limiteEstrelas` stars (except the `mod` ones).
+R8. `pc` and `contexto` do not accept a positional argument.
+R9. `UsageError`, `CatalogError` and errors marked with `userInput` exit with 1. The others go up to `main.ts`, which shows "Algo deu errado" and exits with 1.
+R10. There is no terminal command to update or remove a catalog item: `voltar` and `link` only open the confirmation in the manager. `biblioteca guardar`/`devolver` and `perfil` take installed items out of the AI context and put them back, straight from the terminal.
+R11. `--ajuda`/`-h` on any command shows that command's help and exits with 0, before checking the flags. `ajuda` with an unknown command shows the general help.
+R12. `--versao`/`-v` together with any command shows only the version and exits with 0, before checking the flags and arguments: the command does not run. `--ajuda` wins (R11).
+R13. `--` ends the flags: the rest becomes arguments. A short flag is only `-` plus one letter (`-h`, `-v`, `-y`); `-abc` becomes an argument.
+R14. English names: `--all`, `--update`, `--yes`, `--dry-run`, `--help`, `--version`, `--background`, `--all-data`, `--no-autostart`, `--no-window`, `--no-desktop`, `--no-protocol`, `--type`, `--category`, `--where`, `--os`, `--advanced`, `--ai`, `--measure`, `--restore`, `--compact`, `--project`. `--gpu` accepts `--placa`.
+R15. `catalogo` with a single term and without `--tipo`, `--categoria` or `--onde`: an item id shows the details; a pack id (or `combo:<id>`) shows the combo. Otherwise, it lists. `--sistema` only changes the details.
+R16. `agente` without an action runs `status`; aliases: `start`/`ligar`, `stop`/`desligar`, `estado`, `setup`, `desinstalar`/`uninstall`. `biblioteca` without an action lists; aliases: `adicionar`/`add`/`store`, `return`, `router`, `list`. Unknown action: usage and exit 1.
+R17. `--atualizar` on `catalogo`, `combos` and `instalar` downloads the new catalog before running.
+R18. With Node older than 20, exits with 1 before reading the arguments.
+R19. `--projeto` only works on `biblioteca roteador`. On `guardar`, `devolver`, `listar` or without an action, it is a usage error (`--projeto só serve para … biblioteca roteador`) and exits with 1, before reading or changing anything.
 
-## Arquivos
+## Files
 
-- `packages/cli/src/main.ts:5` — versão do Node e erro inesperado
-- `packages/cli/src/args.ts:11` — comandos e apelidos; `:35` nomes das opções; `:68` opções por comando
-- `packages/cli/src/run.ts:92` — distribuição, ajuda, versão e tratamento de erro
-- `packages/cli/src/help.ts:219` — textos de ajuda
-- `packages/cli/src/commands/biblioteca.ts:62` — `--projeto` só no roteador
-- `packages/cli/src/commands/` — um arquivo por comando, menos `mcp` (`packages/cli/src/mcp/server.ts`), `ajuda` e `versao` (em `run.ts`); `item-lines.ts` é auxiliar
+- `packages/cli/src/main.ts:5` — Node version and unexpected error
+- `packages/cli/src/args.ts:11` — commands and aliases; `:35` flag names; `:68` flags per command
+- `packages/cli/src/run.ts:92` — dispatch, help, version and error handling
+- `packages/cli/src/help.ts:219` — help texts
+- `packages/cli/src/commands/biblioteca.ts:62` — `--projeto` only on the router
+- `packages/cli/src/commands/` — one file per command, except `mcp` (`packages/cli/src/mcp/server.ts`), `ajuda` and `versao` (in `run.ts`); `item-lines.ts` is a helper
 
-## Testes
+## Tests
 
-- `packages/cli/test/cli.test.ts:119` — `parseArgs`: apelidos, opção desconhecida, valor faltando
-- `packages/cli/test/cli.test.ts:125` — comandos de verdade: sem comando, `ajuda instalar`, `--version`, `versão`, catálogo, `pc`, `pro xpto`, comando desconhecido
-- `packages/cli/test/controlador.test.ts:33-37` — `checkFlags` e `--ia`
-- `packages/cli/test/flags-e-erros.test.ts` — `-v` junto de um comando, `-h` vence `-v` (R12); `--projeto` fora do roteador (R19)
-- Sem teste: saída 1 para opção de outro comando, `--`.
+- `packages/cli/test/cli.test.ts:119` — `parseArgs`: aliases, unknown flag, missing value
+- `packages/cli/test/cli.test.ts:125` — real commands: no command, `ajuda instalar`, `--version`, `versão`, catalog, `pc`, `pro xpto`, unknown command
+- `packages/cli/test/controlador.test.ts:33-37` — `checkFlags` and `--ia`
+- `packages/cli/test/flags-e-erros.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--projeto` outside the router (R19)
+- No test: exit 1 for a flag of another command, `--`.
 
-## Falhas conhecidas
+## Known failures
 
-Nenhuma.
+None.

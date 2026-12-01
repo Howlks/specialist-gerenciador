@@ -1,60 +1,60 @@
-# Formato do catálogo
+# Catalog format
 
-> Estado: pronto · Área: núcleo
+> Status: ready · Area: core
 
-## O que faz
+## What it does
 
-Define o arquivo `catalog/catalog.json`, que o site, o gerenciador, o terminal e o conector MCP leem. A fonte editada à mão é `data/catalogo.json`; o build junta as estatísticas e o selo (veja `operations/data-pipeline.md`).
+Defines the file `catalog/catalog.json`, which the site, the manager, the terminal and the MCP connector read. The hand-edited source is `data/catalogo.json`; the build adds the stats and the seal (see `operations/data-pipeline.md`).
 
-## Regras
+## Rules
 
-R1. Topo do arquivo: `nome`, `site`, `versao` (hoje 1), `atualizadoEm`, `limiteEstrelas` (500), `categorias`, `tipos`, `ambientes`, `prerequisitos`, `prerequisitosInfo`, `temas`, `en`, `itens`, `pacotes`.
-R2. Item, campos que a validação do núcleo exige: `id`, `name`, `repo` (`dono/nome`), `kind` (chave de `tipos`), `env` (lista não vazia de chaves de `ambientes`), `i` (jeito de instalar).
-R3. Item, campos que só a validação do build exige: `cats`, `sub`, `what`, `lvl`, `run` (veja `operations/catalog-validation.md`).
-R4. Item, campos opcionais: `official`, `chat`, `ctx`, `note`, `models`, `poderes`, `videos`, `previa`, `detect`, `os`, `deps`, `need`, `req`, `usos`, `alvos`, `acesso`, `offline`, `disco`, `avancado`, `risco`, `rede`, `en`. O formato de `previa` (`antes`, `depois`, `tarefa`, `tarefaEn`, `clipe`, `credito`) e o de `videos` estão em `operations/catalog-validation.md` (R10, R11).
-R5. Campos que o build acrescenta: `gh` (`estrelas`, `contribuidores`, `apoio`, `licenca`, `push`, `criado`, `arquivado`, `linguagem`, `tamanho`) e `seg` (`nivel`, `verificadoEm`, `checks`, `achados`, `commit?`, `revisado?`).
-R6. `id` de item e de pack segue `^[a-z0-9][a-z0-9._-]{0,63}$` nas duas validações. Só o build recusa id que começa com `sa-`, `pac-` ou `plug-`, em qualquer caixa (`scripts/validar.mjs:23-27`).
-R7. `i.t` é um de: `cmd` (`c[]`), `one` (`win`, `mac`), `open` (`win`, `mac`, `msg`), `info` (`msg`), `pip` (`dir`, `pkgs`), `repo` (`url`, `dir`, `all[]`, `venv`, `pipLocal`, `msg`, `msgWin`, `msgMac`), `skilldir` (`url`, `dir`).
-R8. `req`: `v` (VRAM mínima, GB), `r` (VRAM ideal), `ram`, `gpu` (`any`, `nvidia`, `nv+apple`), `cpu`, `cpuFast`, `from` (id de outro item).
-R9. Pack: o núcleo exige `id` único, `name` e `mods[]` não vazio com ids de itens que existem; `tema`, quando vem, precisa ser chave de `temas` (`packages/core/src/catalog.ts:92-96`). O build exige também `goal`, recusa `tema` ausente ou desconhecido quando há `temas` e recusa `rede` (`scripts/validar.mjs:189-192`). Opcionais: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; nenhuma validação exige `pitch` nem `en`.
-R10. Uso avançado: `avancado: 1` liga o aviso; o build exige `risco` e só aceita `rede` em item. Os textos em inglês ficam em `en.risco` e `en.rede`.
-R11. Item que só aparece em packs de uso avançado herda o aviso do pack. Item que também está num pack comum não herda. Pack comum com algum item de uso avançado também pede o aviso (`packHasAdvanced`, `packages/core/src/catalog.ts:256`).
-R12. Números de hoje: 144 itens, 30 packs, 18 categorias, 7 tipos, 7 temas, 4 ambientes.
-R13. `lvl` é texto livre: o build só exige que exista (`scripts/validar.mjs:18`). Hoje o catálogo usa `Fácil`, `Médio` e `Avançado`.
+R1. Top of the file: `nome`, `site`, `versao` (1 today), `atualizadoEm`, `limiteEstrelas` (500), `categorias`, `tipos`, `ambientes`, `prerequisitos`, `prerequisitosInfo`, `temas`, `en`, `itens`, `pacotes`.
+R2. Item, fields the core validation requires: `id`, `name`, `repo` (`dono/nome`), `kind` (key of `tipos`), `env` (non-empty list of keys of `ambientes`), `i` (how to install).
+R3. Item, fields only the build validation requires: `cats`, `sub`, `what`, `lvl`, `run` (see `operations/catalog-validation.md`).
+R4. Item, optional fields: `official`, `chat`, `ctx`, `note`, `models`, `poderes`, `videos`, `previa`, `detect`, `os`, `deps`, `need`, `req`, `usos`, `alvos`, `acesso`, `offline`, `disco`, `avancado`, `risco`, `rede`, `en`. The format of `previa` (`antes`, `depois`, `tarefa`, `tarefaEn`, `clipe`, `credito`) and of `videos` is in `operations/catalog-validation.md` (R10, R11).
+R5. Fields the build adds: `gh` (`estrelas`, `contribuidores`, `apoio`, `licenca`, `push`, `criado`, `arquivado`, `linguagem`, `tamanho`) and `seg` (`nivel`, `verificadoEm`, `checks`, `achados`, `commit?`, `revisado?`).
+R6. Item and pack `id` follows `^[a-z0-9][a-z0-9._-]{0,63}$` in both validations. Only the build rejects an id that starts with `sa-`, `pac-` or `plug-`, in any case (`scripts/validar.mjs:23-27`).
+R7. `i.t` is one of: `cmd` (`c[]`), `one` (`win`, `mac`), `open` (`win`, `mac`, `msg`), `info` (`msg`), `pip` (`dir`, `pkgs`), `repo` (`url`, `dir`, `all[]`, `venv`, `pipLocal`, `msg`, `msgWin`, `msgMac`), `skilldir` (`url`, `dir`).
+R8. `req`: `v` (minimum VRAM, GB), `r` (ideal VRAM), `ram`, `gpu` (`any`, `nvidia`, `nv+apple`), `cpu`, `cpuFast`, `from` (id of another item).
+R9. Pack: the core requires a unique `id`, `name` and a non-empty `mods[]` with ids of items that exist; `tema`, when present, must be a key of `temas` (`packages/core/src/catalog.ts:92-96`). The build also requires `goal`, rejects a missing or unknown `tema` when `temas` exists, and rejects `rede` (`scripts/validar.mjs:189-192`). Optional: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; no validation requires `pitch` or `en`.
+R10. Advanced use: `avancado: 1` turns the warning on; the build requires `risco` and accepts `rede` only on an item. The English texts are in `en.risco` and `en.rede`.
+R11. An item that only appears in advanced-use packs inherits the pack's warning. An item that is also in a regular pack does not inherit it. A regular pack with any advanced-use item also asks for the warning (`packHasAdvanced`, `packages/core/src/catalog.ts:256`).
+R12. Current numbers: 144 items, 30 packs, 18 categories, 7 kinds, 7 themes, 4 environments.
+R13. `lvl` is free text: the build only requires that it exists (`scripts/validar.mjs:18`). Today the catalog uses `Fácil`, `Médio` and `Avançado`.
 
-**O núcleo recusa**
+**The core rejects**
 
-R14. `versao` ausente ou maior que `SUPPORTED_VERSION` (1) (`packages/core/src/catalog.ts:56-57`).
-R15. `dir` de `pip`, `repo` e `skilldir` fora de `^[A-Za-z0-9._-]+$` ou igual a `.` ou `..`; `url` de `repo` e `skilldir` sem https; página de `open` que não seja http ou https (`packages/core/src/catalog.ts:14-20, 38-46`).
+R14. `versao` missing or greater than `SUPPORTED_VERSION` (1) (`packages/core/src/catalog.ts:56-57`).
+R15. A `dir` of `pip`, `repo` and `skilldir` outside `^[A-Za-z0-9._-]+$` or equal to `.` or `..`; a `url` of `repo` and `skilldir` without https; an `open` page that is not http or https (`packages/core/src/catalog.ts:14-20, 38-46`).
 
-**O que o build e o núcleo completam**
+**What the build and the core fill in**
 
-R16. O build preenche `os` (`win`, `mac`, `linux` em 1), `deps` e `need` vazios (`scripts/catalogo-publico.mjs:40-42`).
-R17. O núcleo completa `limiteEstrelas` 500, `os`, `deps`, `need`, `cats`, `req` e `gh` zerado (`packages/core/src/catalog.ts:102-115`).
-R18. Item com selo efetivo `risco` (o `seg.revisado.nivel` vale por cima de `seg.nivel`) e sem `avancado` ganha `avancado: 1`, `risco` e `en.risco` com texto fixo (`scripts/catalogo-publico.mjs:26-32`).
-R19. O build tira os itens em `risco` dos packs comuns. Pack de uso avançado fica igual. Pack comum em que todos os itens estão em `risco` também fica igual (`scripts/catalogo-publico.mjs:57-62`).
+R16. The build fills `os` (`win`, `mac`, `linux` at 1), and empty `deps` and `need` (`scripts/catalogo-publico.mjs:40-42`).
+R17. The core fills `limiteEstrelas` 500, `os`, `deps`, `need`, `cats`, `req` and a zeroed `gh` (`packages/core/src/catalog.ts:102-115`).
+R18. An item whose effective seal is `risco` (`seg.revisado.nivel` overrides `seg.nivel`) and that has no `avancado` gets `avancado: 1`, `risco` and `en.risco` with a fixed text (`scripts/catalogo-publico.mjs:26-32`).
+R19. The build removes the `risco` items from regular packs. An advanced-use pack stays the same. A regular pack in which every item is `risco` also stays the same (`scripts/catalogo-publico.mjs:57-62`).
 
-## Arquivos
+## Files
 
-- `packages/core/src/types.ts:5` — tipos `InstallSpec`, `CatalogItem`, `Pack`, `Catalog`
+- `packages/core/src/types.ts:5` — types `InstallSpec`, `CatalogItem`, `Pack`, `Catalog`
 - `packages/core/src/catalog.ts:65` — `validateCatalog`; `:120` — `normalizeCatalog`
 - `packages/core/src/catalog.ts:263`, `:277`, `:284`, `:311` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
-- `scripts/validar.mjs:149` — validação do build
-- `scripts/catalogo-publico.mjs:34` — `montarCatalogoPublico` (padrões, trava de risco)
-- `data/catalogo.json` — fonte editada à mão
-- `catalog/catalog.json` — arquivo público gerado
-- `docs/CURATION.md` — guia de preenchimento para a curadoria
+- `scripts/validar.mjs:149` — build validation
+- `scripts/catalogo-publico.mjs:34` — `montarCatalogoPublico` (defaults, risk gate)
+- `data/catalogo.json` — hand-edited source
+- `catalog/catalog.json` — generated public file
+- `docs/CURATION.md` — fill-in guide for curation
 
-## Testes
+## Tests
 
-- `packages/core/test/core.test.ts` — catálogo real carrega, uso avançado, `packHasAdvanced`
-- `tests/test-seguranca.mjs` — todo item do catálogo público tem `seg`; item em risco sai do pack comum e a revisão o devolve
+- `packages/core/test/core.test.ts` — the real catalog loads, advanced use, `packHasAdvanced`
+- `tests/test-seguranca.mjs` — every item of the public catalog has `seg`; a risk item leaves the regular pack and the review puts it back
 
-## Falhas conhecidas
+## Known failures
 
-- O campo `ctx` existe em 81 itens e nenhum código de `packages/core` ou `packages/cli` o lê.
-- `seg.commit` é o commit varrido, não o que será instalado: o plano não o usa (`packages/core/src/plan.ts:118`).
-- `docs/CURATION.md:87` lista 6 temas; o catálogo tem 7 (falta `reversa`).
-- O núcleo não recusa id que começa com `sa-`, `pac-` ou `plug-` (`packages/core/src/catalog.ts:71`, `:92`). Num catálogo baixado, esse id é lido como código de setup pelo terminal e pelo conector MCP, e o item não é achado (`packages/core/src/resolve.ts:35`).
-- Nenhuma validação limita os valores de `lvl` (`scripts/validar.mjs:18`). No site em inglês, valor sem `en.niveis` e sem chave `lvl.*` aparece como está, sem tradução (`apps/web/src/lib/i18n/traduzir.ts:86-92`).
-- suspeita: pack comum em que todos os itens estão em `risco` sai do build sem mudança (`scripts/catalogo-publico.mjs:61`); só o aviso de `packHasAdvanced` protege quem instala.
+- The `ctx` field exists in 81 items and no code in `packages/core` or `packages/cli` reads it.
+- `seg.commit` is the scanned commit, not the one that will be installed: the plan does not use it (`packages/core/src/plan.ts:118`).
+- `docs/CURATION.md:87` lists 6 themes; the catalog has 7 (`reversa` is missing).
+- The core does not reject an id that starts with `sa-`, `pac-` or `plug-` (`packages/core/src/catalog.ts:71`, `:92`). In a downloaded catalog, the terminal and the MCP connector read such an id as a setup code, and the item is not found (`packages/core/src/resolve.ts:35`).
+- No validation limits the values of `lvl` (`scripts/validar.mjs:18`). On the English site, a value without `en.niveis` and without a `lvl.*` key shows as it is, untranslated (`apps/web/src/lib/i18n/traduzir.ts:86-92`).
+- suspected: a regular pack in which every item is `risco` leaves the build unchanged (`scripts/catalogo-publico.mjs:61`); only the `packHasAdvanced` warning protects the person who installs.

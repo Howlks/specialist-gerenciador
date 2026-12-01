@@ -1,59 +1,59 @@
-# Controlador: perfis
+# Controller: profiles
 
-> Estado: pronto · Área: núcleo
+> Status: ready · Area: core
 
-## O que faz
+## What it does
 
-Um perfil liga só o que uma tarefa usa (vídeo, web, dados, jogos...) e guarda o resto na biblioteca. `specialist-agent perfil <nome>` aplica; `perfil --restaurar` volta ao estado de antes do primeiro perfil. A ferramenta MCP `ativar_perfil` só mostra o que o perfil mudaria.
+A profile enables only what a task uses (video, web, data, games...) and stashes the rest in the library. `specialist-agent perfil <nome>` applies it; `perfil --restaurar` goes back to the state before the first profile. The MCP tool `ativar_perfil` only shows what the profile would change.
 
-## Regras
+## Rules
 
-R1. Perfis padrão, fixos no código: `video` (tema `midia`), `web` (`design`), `dados` (sem tema), `jogos`, `dev`, `terminal`, `local`, `reversa`. O tema também entra em `categorias`; `dados` tem a categoria `docs`.
-R2. Cada perfil tem `nome`, `descricao`, `palavras[]`, `categorias[]`, `itensCatalogo[]`, `incluir[]`, `excluir[]`.
-R3. `itensCatalogo` do padrão são os itens dos packs do tema no catálogo.
-R4. A pessoa muda ou cria perfis em `~/.specialist-agent/perfis.json`: `{ versao: 1, fixos: [], perfis: { <id>: {...} } }`. O dela ganha, campo a campo. Id: `^[a-z0-9][a-z0-9-]{0,31}$`.
-R5. Um item entra no perfil, nesta ordem: não está em `excluir`; está em `incluir`; é item do catálogo em `itensCatalogo`; tem etiqueta em `categorias`; soma 2 pontos ou mais com as palavras.
-R6. Pontos: 2 por palavra no nome ou nas etiquetas; 1 na descrição. As palavras são comparadas pela raiz (até 6 letras).
-R7. Plugin entra também quando alguma parte dele (skill, agente, comando) combina.
-R8. As etiquetas vêm do catálogo: o item instalado é ligado ao item do catálogo por nome único (id, pasta da skill, `plugin install X@`, `mcp add NOME`). Nome que aponta para dois itens não liga.
-R9. Ficam sempre ligados: os `fixos` e os plugins com hooks.
-R10. Aplicar: devolve o que combina e está na biblioteca; guarda o que não combina, é gerenciável, está ligado e custa mais que 0.
-R11. Antes do primeiro perfil, `antes` registra o que já estava guardado. `perfil --restaurar` volta a esse estado e apaga o perfil ativo.
-R12. Guardar ou devolver à mão com perfil ativo atualiza `antes`.
-R13. `--ia` não dito: Claude Code, ou a primeira IA presente. `--ia todas` aplica em todas.
-R14. `--simular` mostra o plano sem mexer. Um perfil por vez.
-R15. `perfil fixar <x>` e `perfil soltar <x>` mudam a lista `fixos`. `perfil` sem nome lista os perfis e o ativo.
-R16. O resultado diz a economia em tokens e avisa que conectores MCP, plugins e agentes mudam numa sessão nova.
-R17. O nome do perfil não diferencia maiúsculas. Nome desconhecido é erro `Perfil desconhecido: <nome>. Perfis: <ids>` e sai com código 1. Item que falha ao ligar ou guardar também faz `perfil` sair com 1.
-R18. `fixar` e `soltar` são palavras reservadas (sem diferenciar maiúsculas): um perfil da pessoa com esse id não se aplica pelo terminal. Sem alvo, é erro de uso.
-R19. `perfil fixar|soltar` regrava `perfis.json` com as outras chaves como estavam, `versao: 1` e a nova lista `fixos`.
-R20. `perfil --restaurar <nome>` é erro de uso. Sem perfil ativo, avisa e sugere `biblioteca devolver --todos`; sai com 0.
-R21. A linha "Ficam (fixos ou com hooks)" lista só os fixos que estavam ligados ou na biblioteca.
-R22. `biblioteca guardar --todos` também pula os fixos, os plugins com hooks e o que custa 0.
-R23. Itens com o mesmo id na mesma IA ganham o sufixo `#2`, `#3`... `restaurar` e `biblioteca devolver` tiram o sufixo antes de comparar com `antes`; `biblioteca guardar` grava em `antes` com o sufixo.
-R24. Depois de aplicar ou restaurar: sobrou algo na biblioteca, o roteador e o registro do conector são criados; biblioteca vazia e sem perfil ativo, o que foi criado sai (veja `controller-library.md`, R12).
-R25. `ativar_perfil` (MCP) nunca muda o disco. Simula o perfil só na IA do cliente MCP (Claude Code, Cursor ou Codex) e devolve `ligados`, `guardados`, `economia` e o `comando` `specialist-agent perfil <nome>`, que a pessoa roda no terminal. Cliente desconhecido recebe `error` (veja `mcp-connector.md`, R12). Não há restauração pelo MCP: só `perfil --restaurar` no terminal.
-R26. O perfil ativo também pesa fora deste comando: `achar_skills` sugere um perfil para a tarefa (`controller-router-and-suggestion.md`, R10) e as recomendações pulam conectores que combinam com o perfil ativo (`controller-cost-measurement.md`, R16).
+R1. Default profiles, fixed in the code: `video` (theme `midia`), `web` (`design`), `dados` (no theme), `jogos`, `dev`, `terminal`, `local`, `reversa`. The theme also goes into `categorias`; `dados` has the category `docs`.
+R2. Each profile has `nome`, `descricao`, `palavras[]`, `categorias[]`, `itensCatalogo[]`, `incluir[]`, `excluir[]`.
+R3. The `itensCatalogo` of a default profile are the items of the packs of its theme in the catalog.
+R4. The user changes or creates profiles in `~/.specialist-agent/perfis.json`: `{ versao: 1, fixos: [], perfis: { <id>: {...} } }`. The user's version wins, field by field. Id: `^[a-z0-9][a-z0-9-]{0,31}$`.
+R5. An item enters the profile, in this order: it is not in `excluir`; it is in `incluir`; it is a catalog item in `itensCatalogo`; it has a tag in `categorias`; it scores 2 points or more with the words.
+R6. Points: 2 per word in the name or the tags; 1 in the description. Words are compared by their stem (up to 6 letters).
+R7. A plugin also enters when some part of it (skill, agent, command) matches.
+R8. The tags come from the catalog: the installed item is linked to the catalog item by a unique name (id, skill folder, `plugin install X@`, `mcp add NOME`). A name that points to two items does not link.
+R9. Always stay enabled: the `fixos` and the plugins with hooks.
+R10. Applying: restores what matches and is in the library; stashes what does not match, is manageable, is enabled and costs more than 0.
+R11. Before the first profile, `antes` records what was already stashed. `perfil --restaurar` goes back to that state and clears the active profile.
+R12. Stashing or restoring by hand with an active profile updates `antes`.
+R13. `--ia` not given: Claude Code, or the first AI present. `--ia todas` applies to all of them.
+R14. `--simular` shows the plan without touching anything. One profile at a time.
+R15. `perfil fixar <x>` and `perfil soltar <x>` change the `fixos` list. `perfil` without a name lists the profiles and the active one.
+R16. The result gives the savings in tokens and warns that MCP connectors, plugins and agents change in a new session.
+R17. The profile name is case-insensitive. An unknown name is the error `Perfil desconhecido: <nome>. Perfis: <ids>` and exits with code 1. An item that fails to enable or stash also makes `perfil` exit with 1.
+R18. `fixar` and `soltar` are reserved words (case-insensitive): a user profile with that id cannot be applied from the terminal. Without a target, it is a usage error.
+R19. `perfil fixar|soltar` rewrites `perfis.json` with the other keys as they were, `versao: 1` and the new `fixos` list.
+R20. `perfil --restaurar <nome>` is a usage error. Without an active profile, it warns and suggests `biblioteca devolver --todos`; exits with 0.
+R21. The line "Ficam (fixos ou com hooks)" lists only the pinned items that were enabled or in the library.
+R22. `biblioteca guardar --todos` also skips the pinned items, the plugins with hooks and what costs 0.
+R23. Items with the same id in the same AI get the suffix `#2`, `#3`... `restaurar` and `biblioteca devolver` remove the suffix before comparing with `antes`; `biblioteca guardar` writes to `antes` with the suffix.
+R24. After applying or restoring: if something is left in the library, the router and the connector entry are created; with an empty library and no active profile, what was created is removed (see `controller-library.md`, R12).
+R25. `ativar_perfil` (MCP) never changes the disk. It simulates the profile only in the AI of the MCP client (Claude Code, Cursor or Codex) and returns `ligados`, `guardados`, `economia` and the `comando` `specialist-agent perfil <nome>`, which the user runs in the terminal. An unknown client gets `error` (see `mcp-connector.md`, R12). There is no restore through MCP: only `perfil --restaurar` in the terminal.
+R26. The active profile also matters outside this command: `achar_skills` suggests a profile for the task (`controller-router-and-suggestion.md`, R10) and the recommendations skip connectors that match the active profile (`controller-cost-measurement.md`, R16).
 
-## Arquivos
+## Files
 
-- `packages/core/src/controlador/perfis.ts:16` — perfis padrão; `:100` — `mesclarPerfis`; `:137` — `combina`
-- `packages/core/src/controlador/catalogo.ts:28` — ligação com o catálogo
-- `packages/core/src/node/controlador/controlador.ts:139` — `universo` e o sufixo `#n`; `:205` — `planoPerfil`; `:236` — `executar`; `:284` — `aplicarPerfil`; `:300` — `restaurar`; `:468` — `mudarFixos`
-- `packages/cli/src/commands/perfil.ts:36` — comando
-- `packages/cli/src/commands/biblioteca.ts:16` — `mostrarMudanca`, a saída do resultado
-- `packages/cli/src/mcp/controlador.ts:56` — ferramenta `ativar_perfil`
+- `packages/core/src/controlador/perfis.ts:16` — default profiles; `:100` — `mesclarPerfis`; `:137` — `combina`
+- `packages/core/src/controlador/catalogo.ts:28` — link with the catalog
+- `packages/core/src/node/controlador/controlador.ts:139` — `universo` and the `#n` suffix; `:205` — `planoPerfil`; `:236` — `executar`; `:284` — `aplicarPerfil`; `:300` — `restaurar`; `:468` — `mudarFixos`
+- `packages/cli/src/commands/perfil.ts:36` — command
+- `packages/cli/src/commands/biblioteca.ts:16` — `mostrarMudanca`, the output of the result
+- `packages/cli/src/mcp/controlador.ts:56` — tool `ativar_perfil`
 
-## Testes
+## Tests
 
 - `packages/core/test/controlador-puro.test.ts` — "perfis", "ligação com o catálogo"
 - `packages/core/test/controlador-biblioteca.test.ts` — "perfis: liga, desliga e restaura"
-- `packages/cli/test/controlador.test.ts` — "conector MCP: achar, carregar e ativar perfil" (`:85`: `ativar_perfil` devolve o `comando` e a casa falsa fica igual, R25); "terminal: contexto, biblioteca e perfil"
+- `packages/cli/test/controlador.test.ts` — "conector MCP: achar, carregar e ativar perfil" (`:85`: `ativar_perfil` returns the `comando` and the fake home stays the same, R25); "terminal: contexto, biblioteca e perfil"
 
-## Falhas conhecidas
+## Known failures
 
-- `fixos` são textos crus comparados com o id ou o nome exato. `perfil fixar caveman` não casa com o plugin `caveman@marketplace`, e o comando não avisa (`packages/core/src/node/controlador/controlador.ts:202`, `:468`).
-- Suspeita: palavras genéricas (`code`, `test`, `web`, `data`, `model`, `image`, `git`, `token`) com limiar 2 incluem itens demais (`perfis.ts:137`).
-- `biblioteca guardar` grava em `antes` o id com `#n` (`packages/core/src/node/controlador/controlador.ts:352`), mas `restaurar` procura o id sem sufixo (`packages/core/src/node/controlador/controlador.ts:311`). Um item duplicado guardado à mão com perfil ativo volta a ser ligado no `--restaurar`.
-- `mudarFixos` lê `perfis.json` com a leitura que devolve vazio quando o JSON não pode ser lido, e regrava o arquivo (`packages/core/src/node/controlador/controlador.ts:468-475`). Com o arquivo ilegível, `perfil fixar` ou `soltar` deixa só `versao` e `fixos`: os perfis da pessoa somem, contra R19.
-- Biblioteca e perfis não sincronizam entre computadores.
+- `fixos` are raw texts compared with the exact id or name. `perfil fixar caveman` does not match the plugin `caveman@marketplace`, and the command does not warn (`packages/core/src/node/controlador/controlador.ts:202`, `:468`).
+- Suspected: generic words (`code`, `test`, `web`, `data`, `model`, `image`, `git`, `token`) with a threshold of 2 include too many items (`perfis.ts:137`).
+- `biblioteca guardar` writes the id with `#n` to `antes` (`packages/core/src/node/controlador/controlador.ts:352`), but `restaurar` looks for the id without the suffix (`packages/core/src/node/controlador/controlador.ts:311`). A duplicated item stashed by hand with an active profile is enabled again on `--restaurar`.
+- `mudarFixos` reads `perfis.json` with the read that returns empty when the JSON cannot be read, and rewrites the file (`packages/core/src/node/controlador/controlador.ts:468-475`). With an unreadable file, `perfil fixar` or `soltar` leaves only `versao` and `fixos`: the user's profiles disappear, against R19.
+- Library and profiles do not sync between computers.

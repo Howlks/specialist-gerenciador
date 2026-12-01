@@ -1,50 +1,50 @@
-# Mídia: prévia e vídeos de criadores
+# Media: preview and creator videos
 
-> Estado: parcial · Área: núcleo
+> Status: partial · Area: core
 
-## O que faz
+## What it does
 
-Regras comuns ao site e ao gerenciador para mostrar a prévia (antes e depois) e os vídeos de criadores de um item ou pack. Nada é baixado nem hospedado: só o player oficial, depois do clique.
+Rules shared by the site and the manager for showing the preview (before and after) and the creator videos of an item or pack. Nothing is downloaded or hosted: only the official player, after the click.
 
-## Regras
+## Rules
 
-R1. Só dois formatos de vídeo valem: `https://www.youtube.com/watch?v=<11 caracteres>` e `https://www.instagram.com/(p|reel)/<5 a 40 caracteres>/`.
-R2. O player do YouTube é `https://www.youtube-nocookie.com/embed/<id>`. O do Instagram é `https://www.instagram.com/<p|reel>/<id>/embed`.
-R3. `ORIGENS_PLAYER` tem só `https://www.youtube-nocookie.com` e `https://www.instagram.com`. O `frame-src` do gerenciador é só essa lista. O do site soma `https://accounts.google.com` e `https://giscus.app`.
-R4. `videosParaMostrar` descarta links fora do formato e põe primeiro os vídeos no idioma da página, depois os sem idioma, depois os do outro idioma.
-R5. `videosDoPack`: se a lista `videos` do pack não está vazia, usa só ela, já filtrada e ordenada (R4), mesmo que nenhum link sobre. Se está vazia ou falta, pega de cada item o primeiro vídeo depois de R4; se esse já saiu, o item fica sem vídeo.
-R6. Um pack mostra no máximo 4 vídeos.
-R7. Cada vídeo no catálogo tem `url`, `titulo` e `criador` (até 200 letras), `canal`, `verificado` (AAAA-MM-DD) e `idioma` opcional (`pt` ou `en`). De 1 a 6 por item ou pack. Campo desconhecido, vídeo repetido e o campo antigo `video` no item são erro.
-R8. A prévia tem `antes`, `depois`, `tarefa`, `tarefaEn`, `clipe` opcional e `credito`. Qualquer outro campo é erro.
-R9. As regras R7, R8 e R13 a R16 são conferidas no build (`scripts/validar.mjs`), não em `packages/core/src/midia.ts`.
-R10. O cartão do vídeo mostra título, criador e plataforma, sem buscar miniatura. O iframe só nasce depois do clique, sem `autoplay` e com `referrerPolicy` `strict-origin-when-cross-origin`. Os links do vídeo original e do canal ficam sempre à vista.
-R11. O clipe da prévia toca mudo, em loop, com controles, sem `autoplay` e com `preload="none"`.
-R12. No gerenciador, as imagens e o clipe da prévia vêm do site (`ORIGEM_SITE`, `https://specialistagent.com.br`), a única origem de fora em `media-src` e a única a mais em `img-src` além de `*.googleusercontent.com`. Ele manda `Referrer-Policy: strict-origin-when-cross-origin` e `X-Frame-Options: DENY`.
-R13. O `canal` casa com a plataforma: no YouTube, `@nome`, `channel/UC…`, `c/` ou `user/`; no Instagram, o perfil `https://www.instagram.com/<nome>/`.
-R14. `antes` e `depois` são webp, avif, png, jpg ou jpeg em `/previas/<id>/`, até 400 KB, e não podem ser o mesmo arquivo. O clipe é mp4 ou webm, até 3 MB, de 1 a 20 s. Cada arquivo precisa existir em `apps/web/public`.
-R15. Cada imagem e o clipe têm `alt` e `altEn` de 10 a 300 letras. `tarefa` e `tarefaEn` têm de 20 a 500 letras.
-R16. `credito.autor` é obrigatório, até 120 letras. `credito.licenca` é uma de `proprio`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause` e `BSD-3-Clause`. Fora de `proprio`, `credito.fonte` é um link `https://`.
+R1. Only two video formats are valid: `https://www.youtube.com/watch?v=<11 caracteres>` and `https://www.instagram.com/(p|reel)/<5 a 40 caracteres>/`.
+R2. The YouTube player is `https://www.youtube-nocookie.com/embed/<id>`. The Instagram one is `https://www.instagram.com/<p|reel>/<id>/embed`.
+R3. `ORIGENS_PLAYER` has only `https://www.youtube-nocookie.com` and `https://www.instagram.com`. The manager's `frame-src` is only this list. The site's adds `https://accounts.google.com` and `https://giscus.app`.
+R4. `videosParaMostrar` drops links outside the format and puts first the videos in the page's language, then the ones without a language, then the ones in the other language.
+R5. `videosDoPack`: if the pack's `videos` list is not empty, it uses only that list, already filtered and sorted (R4), even if no link is left. If it is empty or missing, it takes from each item the first video after R4; if that one is already in, the item gets no video.
+R6. A pack shows at most 4 videos.
+R7. Each video in the catalog has `url`, `titulo` and `criador` (up to 200 letters), `canal`, `verificado` (AAAA-MM-DD) and an optional `idioma` (`pt` or `en`). From 1 to 6 per item or pack. An unknown field, a repeated video and the old `video` field on the item are errors.
+R8. The preview has `antes`, `depois`, `tarefa`, `tarefaEn`, an optional `clipe` and `credito`. Any other field is an error.
+R9. Rules R7, R8 and R13 to R16 are checked at build time (`scripts/validar.mjs`), not in `packages/core/src/midia.ts`.
+R10. The video card shows title, creator and platform, without fetching a thumbnail. The iframe is only created after the click, without `autoplay` and with `referrerPolicy` `strict-origin-when-cross-origin`. The links to the original video and to the channel are always visible.
+R11. The preview clip plays muted, in a loop, with controls, without `autoplay` and with `preload="none"`.
+R12. In the manager, the preview images and clip come from the site (`ORIGEM_SITE`, `https://specialistagent.com.br`), the only outside origin in `media-src` and the only extra one in `img-src` besides `*.googleusercontent.com`. It sends `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
+R13. The `canal` matches the platform: on YouTube, `@nome`, `channel/UC…`, `c/` or `user/`; on Instagram, the profile `https://www.instagram.com/<nome>/`.
+R14. `antes` and `depois` are webp, avif, png, jpg or jpeg in `/previas/<id>/`, up to 400 KB, and cannot be the same file. The clip is mp4 or webm, up to 3 MB, from 1 to 20 s. Each file must exist in `apps/web/public`.
+R15. Each image and the clip have `alt` and `altEn` of 10 to 300 letters. `tarefa` and `tarefaEn` have 20 to 500 letters.
+R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of `proprio`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause` and `BSD-3-Clause`. Outside `proprio`, `credito.fonte` is an `https://` link.
 
-## Arquivos
+## Files
 
 - `packages/core/src/midia.ts:35`, `:43`, `:49` — `ORIGENS_PLAYER`, `plataformaDoVideo`, `playerDoVideo`
 - `packages/core/src/midia.ts:59`, `:66` — `videosParaMostrar`, `videosDoPack`
 - `scripts/validar.mjs:66` — `validarPrevia`
 - `scripts/validar.mjs:108` — `validarVideos`
-- `apps/web/src/lib/csp.ts:8` — `frame-src` do site
-- `apps/web/src/features/midia/CartaoVideo.tsx:13` — cartão e lista de vídeos no site
-- `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — prévia e cartão no gerenciador
-- `apps/gerenciador/src/agente/servidor.ts:43` — `ORIGEM_SITE` e a política de conteúdo
+- `apps/web/src/lib/csp.ts:8` — the site's `frame-src`
+- `apps/web/src/features/midia/CartaoVideo.tsx:13` — video card and list on the site
+- `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — preview and card in the manager
+- `apps/gerenciador/src/agente/servidor.ts:43` — `ORIGEM_SITE` and the content policy
 
-## Testes
+## Tests
 
-- `apps/web/test/midia.test.tsx` — validação da prévia e dos vídeos, player, ordem por idioma, `videosDoPack` (só o caminho feliz), cartão do site, clipe mudo e sem `autoplay`, `frame-src` do site.
-- `apps/gerenciador/tests/agente/midia.test.ts` — política de conteúdo e cabeçalhos do gerenciador.
-- Sem teste em `packages/core`. Sem teste do cartão e da prévia do gerenciador, nem de `preload="none"`.
+- `apps/web/test/midia.test.tsx` — validation of the preview and the videos, player, order by language, `videosDoPack` (only the happy path), the site's card, muted clip without `autoplay`, the site's `frame-src`.
+- `apps/gerenciador/tests/agente/midia.test.ts` — the manager's content policy and headers.
+- No test in `packages/core`. No test of the manager's card and preview, or of `preload="none"`.
 
-## Falhas conhecidas
+## Known failures
 
-- Nenhum item nem pack tem `previa` hoje, e a pasta `apps/web/public/previas/` não existe: só o estado vazio aparece.
-- `docs/PREVIEW.md:88` diz "o primeiro vídeo de cada item"; o código corta em 4 e pega o primeiro depois da ordem por idioma (`packages/core/src/midia.ts:70-73`).
-- Os regex de URL estão copiados em `packages/core/src/midia.ts:37-38` e `scripts/validar.mjs:103-104`, sem fonte única: se um mudar sozinho, o build aceita link que a tela descarta.
-- suspeita: o gerenciador monta o endereço da prévia com `siteUrl(catalog)` (`apps/gerenciador/src/interface/src/lib/catalog.ts:57`), que usa `catalog.site` se existir; outra origem ali seria bloqueada pela CSP, que só libera `ORIGEM_SITE` (`apps/gerenciador/src/agente/servidor.ts:43-44`).
+- No item or pack has `previa` today, and the folder `apps/web/public/previas/` does not exist: only the empty state shows.
+- `docs/PREVIEW.md:88` says "the first video of each item"; the code cuts at 4 and takes the first one after the order by language (`packages/core/src/midia.ts:70-73`).
+- The URL regexes are copied in `packages/core/src/midia.ts:37-38` and `scripts/validar.mjs:103-104`, without a single source: if one changes alone, the build accepts a link that the screen drops.
+- suspected: the manager builds the preview address with `siteUrl(catalog)` (`apps/gerenciador/src/interface/src/lib/catalog.ts:57`), which uses `catalog.site` if it exists; any other origin there would be blocked by the CSP, which only allows `ORIGEM_SITE` (`apps/gerenciador/src/agente/servidor.ts:43-44`).

@@ -1,71 +1,71 @@
-# Controlador: adaptadores (Claude Code, Cursor, Codex)
+# Controller: adapters (Claude Code, Cursor, Codex)
 
-> Estado: parcial · Área: núcleo
+> Status: partial · Area: core
 
-## O que faz
+## What it does
 
-Cada adaptador lista o que uma IA carrega, diz como desligar cada item e onde mora o roteador. Hoje existem três: Claude Code, Cursor e Codex. ChatGPT, Gemini e outras IAs não têm adaptador.
+Each adapter lists what an AI loads, says how to disable each item and where the router lives. Today there are three: Claude Code, Cursor and Codex. ChatGPT, Gemini and other AIs have no adapter.
 
-## Regras
+## Rules
 
-R1. Uma IA está presente quando a pasta dela existe: `~/.claude` ou `~/.claude.json`; `~/.cursor`; `~/.codex` (ou `CODEX_HOME`).
-R2. Id do item: `<ia>:<tipo>:<nome>`; item de projeto: `<ia>:projeto:<tipo>:<nome>`. Id repetido no inventário ganha sufixo `#2`, `#3`.
+R1. An AI is present when its folder exists: `~/.claude` or `~/.claude.json`; `~/.cursor`; `~/.codex` (or `CODEX_HOME`).
+R2. Item id: `<ia>:<tipo>:<nome>`; project item: `<ia>:projeto:<tipo>:<nome>`. A repeated id in the inventory gets a suffix `#2`, `#3`.
 
-**Claude Code** (`CLAUDE_CONFIG_DIR` troca a pasta)
-R3. Lê: `skills/`, `agents/`, `commands/`, `plugins/installed_plugins.json`, `settings.json` (`enabledPlugins`, `skillOverrides`, `env`), `~/.claude.json` (`mcpServers` do usuário e por projeto, `disabledMcpServers`), `CLAUDE.md`.
-R4. Lê do projeto: `.claude/skills|agents|commands`, `.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json`, `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`.
-R5. Escreve: move skills, agentes e comandos; edita `~/.claude.json` e `settings.json`.
-R6. Plugin do usuário é gerenciável pela `flag`. Plugin de projeto não é. Plugin com hooks nunca é guardado por perfil.
-R7. Roteador: `~/.claude/skills/specialist-roteador/SKILL.md`. Conector: `mcpServers.specialist-agent`. No Windows (`os: 'win'`), o conector do Specialist Agent tem `command` `cmd` e `args` `["/c", "npx", ...]` nas três IAs: Claude Code, Cursor (R11) e Codex (R15). Fora do Windows, `npx` (veja `controller-router-and-suggestion.md`, R3).
+**Claude Code** (`CLAUDE_CONFIG_DIR` changes the folder)
+R3. Reads: `skills/`, `agents/`, `commands/`, `plugins/installed_plugins.json`, `settings.json` (`enabledPlugins`, `skillOverrides`, `env`), `~/.claude.json` (user and per-project `mcpServers`, `disabledMcpServers`), `CLAUDE.md`.
+R4. Reads from the project: `.claude/skills|agents|commands`, `.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json`, `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`.
+R5. Writes: moves skills, agents and commands; edits `~/.claude.json` and `settings.json`.
+R6. A user plugin can be managed through the `flag`. A project plugin cannot. A plugin with hooks is never stashed by a profile.
+R7. Router: `~/.claude/skills/specialist-roteador/SKILL.md`. Connector: `mcpServers.specialist-agent`. On Windows (`os: 'win'`), the Specialist Agent connector has `command` `cmd` and `args` `["/c", "npx", ...]` in the three AIs: Claude Code, Cursor (R11) and Codex (R15). Outside Windows, `npx` (see `controller-router-and-suggestion.md`, R3).
 
 **Cursor**
-R8. Lê: `~/.cursor/skills`, `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.cursor/mcp.json`. As pastas do Claude Code e do Codex são fixas: ignora `CLAUDE_CONFIG_DIR` e `CODEX_HOME`.
-R9. `~/.claude/skills` e `~/.codex/skills` são só leitura. `~/.agents/skills` é só leitura quando o Codex existe.
-R10. Lê do projeto: skills em `.cursor`, `.agents`, `.claude`, `.codex`; `.cursor/rules/*.mdc`; `.cursor/mcp.json`; `AGENTS.md`.
-R11. Escreve: move skills de `~/.cursor/skills` e, quando o Codex não existe, de `~/.agents/skills`; edita `~/.cursor/mcp.json`. Roteador como skill em `~/.cursor/skills` ou, com `--projeto` e projeto aberto, como `.cursor/rules/specialist-roteador.mdc`. O conector vai sempre para `~/.cursor/mcp.json`.
-R12. As regras do usuário do Cursor ficam fora de arquivo: não são lidas.
+R8. Reads: `~/.cursor/skills`, `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.cursor/mcp.json`. The Claude Code and Codex folders are fixed: it ignores `CLAUDE_CONFIG_DIR` and `CODEX_HOME`.
+R9. `~/.claude/skills` and `~/.codex/skills` are read-only. `~/.agents/skills` is read-only when Codex exists.
+R10. Reads from the project: skills in `.cursor`, `.agents`, `.claude`, `.codex`; `.cursor/rules/*.mdc`; `.cursor/mcp.json`; `AGENTS.md`.
+R11. Writes: moves skills from `~/.cursor/skills` and, when Codex does not exist, from `~/.agents/skills`; edits `~/.cursor/mcp.json`. Router as a skill in `~/.cursor/skills` or, with `--projeto` and an open project, as `.cursor/rules/specialist-roteador.mdc`. The connector always goes to `~/.cursor/mcp.json`.
+R12. Cursor's user rules live outside files: they are not read.
 
 **Codex**
-R13. Lê: `~/.agents/skills`, `~/.codex/skills`, `config.toml` (`[mcp_servers.<nome>]`, `[[skills.config]]`), `AGENTS.override.md` ou `AGENTS.md`.
-R14. Lê do projeto: `.agents/skills`, `.codex/config.toml` (só os conectores), o `AGENTS.override.md` ou `AGENTS.md` da pasta aberta.
-R15. Escreve: move skills, edita a linha `enabled` da tabela e acrescenta `[mcp_servers.specialist-agent]`.
+R13. Reads: `~/.agents/skills`, `~/.codex/skills`, `config.toml` (`[mcp_servers.<nome>]`, `[[skills.config]]`), `AGENTS.override.md` or `AGENTS.md`.
+R14. Reads from the project: `.agents/skills`, `.codex/config.toml` (only the connectors), the `AGENTS.override.md` or `AGENTS.md` of the open folder.
+R15. Writes: moves skills, edits the `enabled` line of the table and appends `[mcp_servers.specialist-agent]`.
 
-**Custo e estado**
-R16. Skill, agente ou comando com `disable-model-invocation: true` custa 0.
-R17. O roteador `specialist-roteador` e o conector `specialist-agent` (também como plugin) nunca são gerenciáveis.
-R18. Claude Code: `skillOverrides` (o do projeto vence o do usuário): `off` e `user-invocable-only` desligam a skill; `name-only` custa só o nome.
-R19. Claude Code: `ENABLE_TOOL_SEARCH` (do ambiente ou do `env` do `settings.json`) ausente, vazio, `true` ou `1`: conector MCP custa só os nomes das ferramentas, salvo `alwaysLoad: true`. Outro valor: custa as ferramentas inteiras.
-R20. Claude Code: `disabledMcpServers` do projeto aberto desliga o conector com aquele nome, seja do usuário ou do projeto.
-R21. Claude Code: plugin do usuário fica ligado salvo `false` no `enabledPlugins` do usuário ou do projeto. Plugin de projeto só fica ligado com `true` num dos dois.
-R22. Codex: `[[skills.config]]` com `enabled = false` do `config.toml` do usuário desliga a skill pelo `name` ou pelo `path`, também as do projeto.
-R23. Codex: cada `AGENTS.md` conta no máximo 32 KiB.
+**Cost and state**
+R16. A skill, agent or command with `disable-model-invocation: true` costs 0.
+R17. The router `specialist-roteador` and the connector `specialist-agent` (also as a plugin) are never manageable.
+R18. Claude Code: `skillOverrides` (the project's wins over the user's): `off` and `user-invocable-only` disable the skill; `name-only` costs only the name.
+R19. Claude Code: `ENABLE_TOOL_SEARCH` (from the environment or from the `env` of `settings.json`) missing, empty, `true` or `1`: an MCP connector costs only the tool names, unless `alwaysLoad: true`. Any other value: it costs the whole tools.
+R20. Claude Code: `disabledMcpServers` of the open project disables the connector with that name, whether it is the user's or the project's.
+R21. Claude Code: a user plugin stays enabled unless `false` in the user's or the project's `enabledPlugins`. A project plugin is only enabled with `true` in one of the two.
+R22. Codex: `[[skills.config]]` with `enabled = false` in the user's `config.toml` disables the skill by `name` or by `path`, the project's ones too.
+R23. Codex: each `AGENTS.md` counts at most 32 KiB.
 
-## Arquivos
+## Files
 
-- `packages/core/src/node/controlador/adaptador.ts:57` — interface `Adaptador` e leituras comuns; `:55` — comando do conector por sistema; `:73` — `protegido`; `:205` — `itemMcp`
-- `packages/core/src/controlador/descricao-mcp.ts:47` — descrição do conector, sem argumento nem endereço inteiro (`controller-library.md`, R18)
+- `packages/core/src/node/controlador/adaptador.ts:57` — interface `Adaptador` and common reads; `:55` — connector command per system; `:73` — `protegido`; `:205` — `itemMcp`
+- `packages/core/src/controlador/descricao-mcp.ts:47` — connector description, without arguments or the full address (`controller-library.md`, R18)
 - `packages/core/src/node/controlador/claude.ts:48` — `criarClaude`
 - `packages/core/src/node/controlador/cursor.ts:30` — `criarCursor`
 - `packages/core/src/node/controlador/codex.ts:33` — `criarCodex`
-- `packages/core/src/node/controlador/controlador.ts:139` — `universo`, sufixo dos ids repetidos
-- `packages/core/src/node/controlador/biblioteca.ts:268` — `criar`, grava roteador e conector
-- `packages/core/src/controlador/toml.ts` — leitura e edição do TOML
+- `packages/core/src/node/controlador/controlador.ts:139` — `universo`, suffix of repeated ids
+- `packages/core/src/node/controlador/biblioteca.ts:268` — `criar`, writes router and connector
+- `packages/core/src/controlador/toml.ts` — TOML reading and editing
 - `packages/core/src/controlador/tipos.ts:6` — `IAS`
 
-## Testes
+## Tests
 
-- `packages/core/test/controlador-adaptadores.test.ts` — leitura dos três e roteador, sobre `packages/core/test/casa-falsa.ts`; `controlador-adaptadores.test.ts:219` — conector com `cmd /c npx` no Windows nas três IAs (R7)
-- `packages/core/test/controlador-biblioteca.test.ts` — escrita: guardar e devolver por arquivo, json, flag e toml; perfis; roteador; `:525` — descrição do conector sem segredo
-- `packages/core/test/controlador-puro.test.ts` — TOML do Codex, cabeçalho YAML
+- `packages/core/test/controlador-adaptadores.test.ts` — reading of the three and router, over `packages/core/test/casa-falsa.ts`; `controlador-adaptadores.test.ts:219` — connector with `cmd /c npx` on Windows in the three AIs (R7)
+- `packages/core/test/controlador-biblioteca.test.ts` — writing: stash and restore by file, json, flag and toml; profiles; router; `:525` — connector description without a secret
+- `packages/core/test/controlador-puro.test.ts` — Codex TOML, YAML header
 
-## Falhas conhecidas
+## Known failures
 
-- Suspeita: ninguém conferiu num Windows de verdade se o conector `cmd /c npx` inicia no Cursor e no Codex. Os testes só conferem o que é gravado (`cursor.ts:64`, `codex.ts:72`).
-- Suspeita: o Cursor não cria roteador quando enxerga o do Claude Code; se a biblioteca do Claude esvazia, o roteador some e o Cursor fica sem (`cursor.ts:71`).
-- Cursor: `--projeto` sem projeto aberto cria a skill do usuário sem avisar (`cursor.ts:67`).
-- Suspeita: plugin do usuário ausente de `enabledPlugins` é tratado como ligado (`packages/core/src/node/controlador/claude.ts:96`).
-- Suspeita: conectores do `.mcp.json` do projeto contam como ligados sem conferir `enabledMcpjsonServers` nem `enableAllProjectMcpServers` (`packages/core/src/node/controlador/claude.ts:159`).
-- Codex com `mcp_servers` em tabela inline ou chave pontilhada: os conectores não são listados (`codex.ts:24`), o roteador não acha o `specialist-agent` (`codex.ts:71`) e a escrita acrescenta `[mcp_servers.specialist-agent]` (`packages/core/src/node/controlador/biblioteca.ts:287`, `packages/core/src/node/controlador/biblioteca.ts:289`). Isso define a mesma chave duas vezes e deixa o `config.toml` inválido.
-- Suspeita: o `[[skills.config]]` do `.codex/config.toml` do projeto é ignorado (`codex.ts:38`).
-- Suspeita: o Codex junta os `AGENTS.md` da raiz do repositório até a pasta aberta; o adaptador lê só o da pasta aberta (`codex.ts:57`).
-- Não lidos: comandos e `.cursorrules` do Cursor, prompts do Codex.
+- Suspected: nobody checked on a real Windows whether the `cmd /c npx` connector starts in Cursor and Codex. The tests only check what is written (`cursor.ts:64`, `codex.ts:72`).
+- Suspected: Cursor does not create a router when it sees Claude Code's; if the Claude library empties, the router disappears and Cursor is left without one (`cursor.ts:71`).
+- Cursor: `--projeto` without an open project creates the user skill without warning (`cursor.ts:67`).
+- Suspected: a user plugin missing from `enabledPlugins` is treated as enabled (`packages/core/src/node/controlador/claude.ts:96`).
+- Suspected: connectors from the project's `.mcp.json` count as enabled without checking `enabledMcpjsonServers` or `enableAllProjectMcpServers` (`packages/core/src/node/controlador/claude.ts:159`).
+- Codex with `mcp_servers` as an inline table or a dotted key: the connectors are not listed (`codex.ts:24`), the router does not find `specialist-agent` (`codex.ts:71`) and the writing appends `[mcp_servers.specialist-agent]` (`packages/core/src/node/controlador/biblioteca.ts:287`, `packages/core/src/node/controlador/biblioteca.ts:289`). This defines the same key twice and leaves `config.toml` invalid.
+- Suspected: the `[[skills.config]]` of the project's `.codex/config.toml` is ignored (`codex.ts:38`).
+- Suspected: Codex joins the `AGENTS.md` files from the repository root down to the open folder; the adapter reads only the one in the open folder (`codex.ts:57`).
+- Not read: Cursor's commands and `.cursorrules`, Codex prompts.
