@@ -51,7 +51,7 @@ R12. Sem o comando `claude`, a mudança em `~/.claude.json` ou `~/.claude/settin
 - `apps/gerenciador/src/agente/env.ts:40` — todos os caminhos do gerenciador
 - `apps/gerenciador/src/agente/files.ts:9` — leitura de JSON; `:29` — leitura antes de regravar; `:62` — gravação; `:78` — cópia `.sa-bak`; `:101` — ler, mudar e regravar conferindo
 - `apps/gerenciador/src/agente/claude.ts:186` — conectores desligados e as mudanças em `~/.claude.json` e `settings.json`
-- `apps/gerenciador/src/agente/versoes.ts:32` — arquivo das versões
+- `apps/gerenciador/src/agente/versoes.ts:33` — arquivo das versões
 - `apps/gerenciador/src/agente/web.ts:45` — arquivo da web
 - `apps/gerenciador/src/agente/inicio.ts:189` — arquivo das chaves de janela
 - `packages/cli/src/agente/caminhos.ts:29` — caminhos do agente instalado
@@ -70,5 +70,5 @@ R12. Sem o comando `claude`, a mudança em `~/.claude.json` ou `~/.claude/settin
 - Só `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` e `disabled/mcp.json` são gravados com modo 600 (`estado.ts:36`, `servidor.ts:145`, `log.ts:30`, `apps/gerenciador/src/agente/account/cofre.ts:15`, `claude.ts:191`). Os outros herdam o padrão. O `disabled/mcp.json` guarda os tokens dos conectores em texto claro, e o modo não restringe nada no Windows (`files.ts:48`).
 - `conta/conta.json` é gravado sem temporário (`apps/gerenciador/src/agente/account/cofre.ts:15`) e pode ficar pela metade se o processo cair.
 - O `fsync` de R6 é só do arquivo. A pasta não é mandada para o disco: depois de uma queda de energia, a troca de nome pode não ter ficado e o arquivo volta inteiro com o conteúdo de antes. A pasta copiada por `mover` em outro disco vai para o disco antes de a origem sair, mas no Windows sem o `fsync` das pastas (veja `nucleo/controlador-biblioteca.md`, R7).
-- Não há versão de formato conferida na leitura (`store.ts:44`, `web.ts:46`, `versoes.ts:138`): um arquivo de versão futura é lido como se fosse da atual.
+- Não há versão de formato conferida na leitura (`store.ts:44`, `web.ts:46`, `versoes.ts:173`): um arquivo de versão futura é lido como se fosse da atual.
 - Nada limpa a `lixeira/` própria nem as `.sa-lixeira/` ao lado dos itens (`sistema.ts:213`), nem os `.zip` órfãos de `Para a web/`; esquecer um item apaga só os `.zip` dele (`web.ts:92-105`).

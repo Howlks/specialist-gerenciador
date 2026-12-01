@@ -30,7 +30,7 @@ R10. Entrada de `ia` `cursor` ou `codex` não tem uso: `usageOf` e `usageForEntr
 - `apps/gerenciador/src/shared/types.ts:40` — `Entry` ganha `ia` (R3)
 - `apps/gerenciador/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:53` — `usageOf` (R10); `:92` — `sourceLine` (R9)
 - `apps/gerenciador/src/agente/usage.ts:183` — `usageForEntry` (R10); `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:70` — linhas da tela Uso (R10)
-- `apps/gerenciador/src/interface/src/features/installed/EntryTable.tsx:18` e `apps/gerenciador/src/interface/src/state/store.ts:43` — fileira de chips e filtro por IA (R9); textos em `apps/gerenciador/src/interface/src/i18n/pt/base.ts:124` e `apps/gerenciador/src/interface/src/i18n/en/base.ts:125`
+- `apps/gerenciador/src/interface/src/features/installed/EntryTable.tsx:18` e `apps/gerenciador/src/interface/src/state/store.ts:43` — fileira de chips e filtro por IA (R9); textos em `apps/gerenciador/src/interface/src/i18n/pt/base.ts:130` e `apps/gerenciador/src/interface/src/i18n/en/base.ts:131`
 - `apps/gerenciador/src/interface/src/api/demo/data.ts:35` — entradas do Cursor e do Codex no modo demonstração
 
 ## Testes
@@ -50,8 +50,8 @@ R10. Entrada de `ia` `cursor` ou `codex` não tem uso: `usageOf` e `usageForEntr
 - O Codex com `mcp_servers` em tabela inline ou chave pontilhada não lista os conectores (`packages/core/src/node/controlador/codex.ts:22`); o mesmo vale aqui.
 - `sourceLine` escreve `~/.claude/skills/` para toda skill (`apps/gerenciador/src/interface/src/state/derived.ts:94`).
 - suspeita: com `CLAUDE_CONFIG_DIR` definido, o conteúdo de `~/.claude/skills` que o Cursor lê não é listado por ninguém: o Claude Code do gerenciador lê a pasta trocada (`apps/gerenciador/src/agente/env.ts:41`) e R4 tira a skill do Cursor.
-- suspeita: skill instalada em mais de uma IA por link simbólico para a mesma pasta aparece uma vez por IA, e uma atualização roda o `git pull` na pasta real e vale para todas (`apps/gerenciador/src/agente/ops.ts:104`).
+- suspeita: skill instalada em mais de uma IA por link simbólico para a mesma pasta aparece uma vez por IA, e uma atualização roda o `git pull` na pasta real e vale para todas (`apps/gerenciador/src/agente/ops.ts:105`).
 - Só o escopo do usuário: regras, comandos e agentes do Cursor, conectores e skills de projeto não aparecem (`packages/core/src/node/controlador/cursor.ts:44`), como os conectores de projeto do Claude Code em `escanear-instalados.md`.
-- Fora desta spec: ligar, desligar e remover skill e conector do Cursor e do Codex (`apps/gerenciador/src/agente/ops.ts:121`). Dona: `gerenciar-cursor-e-codex`, que parte de `guardar` e `devolver` da biblioteca do núcleo (`nucleo/controlador-biblioteca.md`), com a lista mostrando o guardado como desligado, e de remover pela lixeira com confirmação na janela.
+- Fora desta spec: ligar, desligar e remover skill e conector do Cursor e do Codex (`apps/gerenciador/src/agente/ops.ts:122`). Dona: `gerenciar-cursor-e-codex`, que parte de `guardar` e `devolver` da biblioteca do núcleo (`nucleo/controlador-biblioteca.md`), com a lista mostrando o guardado como desligado, e de remover pela lixeira com confirmação na janela.
 - Fora desta spec: instalar no Cursor e no Codex (`packages/core/src/filtros.ts:158`). Dona: `gerenciar-cursor-e-codex`, que deriva a receita (skill com o `-a` da IA, conector pelo adaptador a partir do campo `mcp` de `instalar-pela-web.md` R14, plugin só no Claude Code), mostra a IA de destino no plano da janela e passa `installedIds` a ser por IA.
 - Fora desta spec: uso de skill e conector do Cursor e do Codex, e `tokens` do conector (estimativa com `~`, `nucleo/controlador-medicao-de-custo.md` R10). Dona: `gerenciar-cursor-e-codex`; até lá vale R10 e a coluna mostra `—`. A fonte de uso do controlador (`conselheiro.md`, "Fonte do uso") é a mesma pergunta.

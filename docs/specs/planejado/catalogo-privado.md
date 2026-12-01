@@ -46,7 +46,7 @@ R21. O retrato do computador que vai para o Drive deixa de fora o que está liga
 - `packages/cli/src/pro/repo.ts:46` — extrair `syncGit(url, dir, env)`; `syncProRepo` chama com o endereço de `:56` e não muda. A pasta vem por parâmetro, porque `PRO_DIR` (`:20`) usa a pasta real
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` e `getCatalog` juntam (R14)
 - `packages/cli/src/commands/catalogo.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — marca, `--todos` e código sem privados (R15 a R17); `packages/cli/src/mcp/tools.ts:53` — `private` (R15)
-- `apps/gerenciador/src/agente/controller.ts:62`, `:224`; `apps/gerenciador/src/agente/catalog.ts:25`; `apps/gerenciador/src/agente/rpc.ts:89`, `:107` — leitura, nova junção, `boot` e `scan` (R18)
+- `apps/gerenciador/src/agente/controller.ts:64`, `:232`; `apps/gerenciador/src/agente/catalog.ts:25`; `apps/gerenciador/src/agente/rpc.ts:89`, `:107` — leitura, nova junção, `boot` e `scan` (R18)
 - `apps/gerenciador/src/agente/account/snapshot.ts:8` — `installedMap` sem privados (R21)
 - `apps/gerenciador/src/interface/src/lib/catalog.ts:55`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24`, `packages/core/src/plan.ts:175` — marca e aviso (R19)
 
@@ -68,7 +68,7 @@ R21. O retrato do computador que vai para o Drive deixa de fora o que está liga
 - O conector lê o catálogo uma vez, ao iniciar (`packages/cli/src/mcp/server.ts:63`).
 - suspeita: item privado com o mesmo `repo` de um público deixa as duas ligações ambíguas e a coisa instalada perde o `itemId`, porque `one` só aceita resposta única (`apps/gerenciador/src/agente/catalog.ts:125`, `:136`; `escanear-instalados.md` R9).
 - suspeita: `git pull --ff-only` num clone raso falha se o histórico remoto for reescrito, e o comando segue com a cópia velha, só com aviso (`packages/cli/src/pro/repo.ts:52-53`).
-- A construção é em duas entregas: primeiro R1 a R17 (terminal, conferência e conector), depois R18 a R21 (gerenciador). Até a segunda, `open_in_app` devolve `unknown` para id privado, porque o agente não o conhece (`apps/gerenciador/src/agente/controller.ts:212`).
+- A construção é em duas entregas: primeiro R1 a R17 (terminal, conferência e conector), depois R18 a R21 (gerenciador). Até a segunda, `open_in_app` devolve `unknown` para id privado, porque o agente não o conhece (`apps/gerenciador/src/agente/controller.ts:226`).
 - Fora desta spec: a tela de Ajustes para adicionar, atualizar e remover o catálogo privado (sem spec dona ainda).
 - Fora desta spec: mais de um catálogo privado e atualização automática pelo agente (sem spec dona ainda).
 - Fora desta spec: endereço `ssh` (`git@host:dono/repo.git`), porque a senha da chave trava sem terminal com `GIT_TERMINAL_PROMPT=0` (sem spec dona ainda).
