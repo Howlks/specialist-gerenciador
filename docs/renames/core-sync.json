@@ -1,0 +1,5557 @@
+{
+  "about": "English names for packages/sync and packages/core (except the controller copy in src/controlador and src/node/controlador). Paths are relative to the repository root. \"symbols\" and \"testTitles\" name the file by its old path; \"files\" moves files. Property names, type members and string literals were not renamed. Entries marked \"alias\" keep a property name (`{ old }` became `{ old: new }`); a local bound to a property name without \"alias\" kept its name (listed in \"kept\"). A re-export in another package that named a renamed symbol keeps its own exported name (`export type { CreatorVideo as VideoCriador }`) until that package is migrated.",
+  "tool": "Applied with a ts-morph rename tool kept outside the repository: symbols through the TypeScript language service (every reference in every workspace), files through ts-morph moves with the import specifiers rewritten in their own style.",
+  "files": {
+    "packages/sync/src/perfil.ts": "packages/sync/src/profile.ts",
+    "packages/sync/test/perfil.test.ts": "packages/sync/test/profile.test.ts",
+    "packages/core/src/filtros.ts": "packages/core/src/filters.ts",
+    "packages/core/src/filtros-textos.ts": "packages/core/src/filter-texts.ts",
+    "packages/core/src/midia.ts": "packages/core/src/media.ts",
+    "packages/core/test/apagar.test.ts": "packages/core/test/delete.test.ts",
+    "packages/core/test/casa-falsa.ts": "packages/core/test/fake-home.ts",
+    "packages/core/test/controlador-adaptadores.test.ts": "packages/core/test/controller-adapters.test.ts",
+    "packages/core/test/controlador-biblioteca.test.ts": "packages/core/test/controller-library.test.ts",
+    "packages/core/test/controlador-puro.test.ts": "packages/core/test/controller-pure.test.ts",
+    "packages/core/test/copiar.test.ts": "packages/core/test/copy.test.ts",
+    "packages/core/test/disco-livre.test.ts": "packages/core/test/free-disk.test.ts",
+    "packages/core/test/filtros.test.ts": "packages/core/test/filters.test.ts",
+    "packages/core/test/gravacao-atomica.test.ts": "packages/core/test/atomic-write.test.ts",
+    "packages/core/test/isomorfico.test.ts": "packages/core/test/isomorphic.test.ts",
+    "packages/core/test/pasta-do-clone.test.ts": "packages/core/test/clone-folder.test.ts",
+    "packages/core/test/plano-de-instalacao.test.ts": "packages/core/test/install-plan.test.ts",
+    "packages/core/test/pre-requisitos.test.ts": "packages/core/test/prerequisites.test.ts"
+  },
+  "symbols": [
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "PERFIL_VERSAO",
+      "newName": "PROFILE_VERSION",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "SistemaOperacional",
+      "newName": "OperatingSystem",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "Idioma",
+      "newName": "Language",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "Escolha",
+      "newName": "Choice",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "Instalado",
+      "newName": "InstalledItem",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "ResumoPC",
+      "newName": "PcSummary",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "Dispositivo",
+      "newName": "Device",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "EnvioWeb",
+      "newName": "WebUpload",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "Perfil",
+      "newName": "Profile",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "LIMITES",
+      "newName": "LIMITS",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "DIAS_MARCA",
+      "newName": "REMOVAL_MARK_DAYS",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "SOS",
+      "newName": "OPERATING_SYSTEMS",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "EPOCA",
+      "newName": "EPOCH",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "agora",
+      "newName": "now",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "ehObjeto",
+      "newName": "isObject",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "texto",
+      "newName": "text",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "data",
+      "newName": "parseDate",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "numero",
+      "newName": "toNumber",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "depois",
+      "newName": "isAfter",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "maisNova",
+      "newName": "latest",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "idValido",
+      "newName": "isValidId",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "perfilVazio",
+      "newName": "emptyProfile",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "normalizarInstalado",
+      "newName": "normalizeInstalled",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "chave",
+      "newName": "key",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "nome",
+      "newName": "name",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "tipo",
+      "newName": "kind",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "versao",
+      "newName": "version",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "normalizarPC",
+      "newName": "normalizePc",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "marca",
+      "newName": "brand",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "normalizarDispositivo",
+      "newName": "normalizeDevice",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "so",
+      "newName": "os",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "vistoEm",
+      "newName": "seenAt",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "instalados",
+      "newName": "installed",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "normalizarPerfil",
+      "newName": "normalizeProfile",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "dado",
+      "newName": "raw",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "limite",
+      "newName": "cutoff",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "envio",
+      "newName": "upload",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "venceEscolha",
+      "newName": "winningChoice",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "venceDispositivo",
+      "newName": "winningDevice",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "mesclarMapa",
+      "newName": "mergeMap",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "vence",
+      "newName": "pickWinner",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "saida",
+      "newName": "result",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "mesclar",
+      "newName": "merge",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "idioma",
+      "newName": "language",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "venceIdioma",
+      "newName": "winningLanguage",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "tocar",
+      "newName": "touch",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "escolher",
+      "newName": "choose",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "escolhas",
+      "newName": "choices",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "mudou",
+      "newName": "changed",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "comSetup",
+      "newName": "withSetup",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "quer",
+      "newName": "wanted",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "sai",
+      "newName": "leaving",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "escolhidos",
+      "newName": "chosenIds",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "salvarDispositivo",
+      "newName": "saveDevice",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "limpo",
+      "newName": "clean",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "esquecerDispositivo",
+      "newName": "forgetDevice",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "dispositivos",
+      "newName": "devices",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "salvarEnvioWeb",
+      "newName": "saveWebUpload",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "atual",
+      "newName": "current",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "novo",
+      "newName": "entry",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "comIdioma",
+      "newName": "withLanguage",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "valor",
+      "newName": "value",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "instaladosPorItem",
+      "newName": "installedByItem",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "mapa",
+      "newName": "byItem",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "lista",
+      "newName": "list",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "mesmoConteudo",
+      "newName": "sameContent",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "semData",
+      "newName": "withoutDate",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "ordenar",
+      "newName": "sortKeys",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "ord",
+      "newName": "sortRecord",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "novoIdDispositivo",
+      "newName": "newDeviceId",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "aleatorio",
+      "newName": "random",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "ESCOPO_DRIVE",
+      "newName": "DRIVE_SCOPE",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "ESCOPOS",
+      "newName": "SCOPES",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "Usuario",
+      "newName": "User",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "CodigoErro",
+      "newName": "ErrorCode",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "ErroConta",
+      "newName": "AccountError",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "codigo",
+      "newName": "code",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "mensagem",
+      "newName": "message",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "ehErroConta",
+      "newName": "isAccountError",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "pedir",
+      "newName": "request",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "buscarUsuario",
+      "newName": "fetchUser",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "revogar",
+      "newName": "revoke",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "temEscopoDrive",
+      "newName": "hasDriveScope",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/google.ts",
+      "name": "escopos",
+      "newName": "scopes",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "ARQUIVO_PERFIL",
+      "newName": "PROFILE_FILE",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "OpcoesDrive",
+      "newName": "DriveOptions",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "forcarNovo",
+      "newName": "forceNew",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "ArquivoPerfil",
+      "newName": "ProfileFile",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "perfil",
+      "newName": "profile",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "ItemLista",
+      "newName": "ListItem",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "criarDrive",
+      "newName": "createDrive",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "chamar",
+      "newName": "call",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "tentativa",
+      "newName": "attempt",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "motivo",
+      "newName": "reason",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "listar",
+      "newName": "list",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "baixar",
+      "newName": "download",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "texto",
+      "newName": "text",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "remover",
+      "newName": "remove",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "gravar",
+      "newName": "write",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "corpo",
+      "newName": "body",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "limite",
+      "newName": "boundary",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "multi",
+      "newName": "multipart",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "ler",
+      "newName": "read",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "lista",
+      "newName": "files",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "atual",
+      "newName": "current",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "lidos",
+      "newName": "readIds",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "apagar",
+      "newName": "erase",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "ResultadoSync",
+      "newName": "SyncResult",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "sincronizar",
+      "newName": "syncProfile",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "remoto",
+      "newName": "remote",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "junto",
+      "newName": "merged",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "enviado",
+      "newName": "sent",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "Cofre",
+      "newName": "Vault",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "valor",
+      "newName": "value",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "OpcoesLoginDesktop",
+      "newName": "DesktopLoginOptions",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "LoginDesktop",
+      "newName": "DesktopLogin",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "forcarNovo",
+      "newName": "forceNew",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "Guardado",
+      "newName": "Stored",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "RespostaToken",
+      "newName": "TokenResponse",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "aleatorio",
+      "newName": "random",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "PAGINA",
+      "newName": "PAGE_TEXTS",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "pagina",
+      "newName": "resultPage",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "idioma",
+      "newName": "language",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "criarLoginDesktop",
+      "newName": "createDesktopLogin",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "agora",
+      "newName": "now",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "acesso",
+      "newName": "access",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "andamento",
+      "newName": "inProgress",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "lerCofre",
+      "newName": "readVault",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "trocar",
+      "newName": "exchange",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "campos",
+      "newName": "fields",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "abrirServidor",
+      "newName": "startServer",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "estado",
+      "newName": "state",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "pronto",
+      "newName": "ready",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "falhou",
+      "newName": "failed",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "resolver",
+      "newName": "resolveCode",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "rejeitar",
+      "newName": "rejectCode",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "codigo",
+      "newName": "code",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "nao",
+      "newName": "fail",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "servidor",
+      "newName": "server",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "doLogin",
+      "newName": "fromSignIn",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "erro",
+      "newName": "error",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "recebido",
+      "newName": "received",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "porta",
+      "newName": "port",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "entrar",
+      "newName": "signIn",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "limite",
+      "newName": "timer",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "fechar",
+      "newName": "closeServer",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "usuario",
+      "newName": "user",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "cancelar",
+      "newName": "cancel",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "sair",
+      "newName": "signOut",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "esquecer",
+      "newName": "forget",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "SessaoWeb",
+      "newName": "WebSession",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "RespostaToken",
+      "newName": "TokenResponse",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "ClienteToken",
+      "newName": "TokenClient",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "opcoes",
+      "newName": "options",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "OpcoesLoginWeb",
+      "newName": "WebLoginOptions",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "LoginWeb",
+      "newName": "WebLogin",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "CHAVE",
+      "newName": "STORAGE_KEY",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "FOLGA_MS",
+      "newName": "MARGIN_MS",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "JanelaComGoogle",
+      "newName": "WindowWithGoogle",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "carregarGIS",
+      "newName": "loadGIS",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "tempoLimiteMs",
+      "newName": "timeoutMs",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "janela",
+      "newName": "view",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "pronto",
+      "newName": "ready",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "ja",
+      "newName": "already",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "fim",
+      "newName": "timer",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "conferir",
+      "newName": "check",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "storagePadrao",
+      "newName": "defaultStorage",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "criarLoginWeb",
+      "newName": "createWebLogin",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "guardar",
+      "newName": "storage",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "agora",
+      "newName": "now",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "carregar",
+      "newName": "load",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "ouvintes",
+      "newName": "listeners",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "carregando",
+      "newName": "loading",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "pendente",
+      "newName": "pending",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "cliente",
+      "newName": "client",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "lerGuardada",
+      "newName": "readStored",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "gravar",
+      "newName": "save",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "memoria",
+      "newName": "memory",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "sessaoValida",
+      "newName": "validSession",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "aoReceber",
+      "newName": "onToken",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "usuario",
+      "newName": "user",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "preparar",
+      "newName": "prepare",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "pedirToken",
+      "newName": "requestToken",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "dica",
+      "newName": "hint",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "entrar",
+      "newName": "signIn",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "sair",
+      "newName": "signOut",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "aoMudar",
+      "newName": "onChange",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "outraAba",
+      "newName": "otherTab",
+      "all": true
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "_interno",
+      "newName": "_internal",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/types.ts",
+      "name": "campo",
+      "newName": "field",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/types.ts",
+      "name": "Ambiente",
+      "newName": "Environment",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "DESCONHECIDO",
+      "newName": "UNKNOWN",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "ALVOS",
+      "newName": "TARGETS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "USOS",
+      "newName": "USES",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "SISTEMAS",
+      "newName": "SYSTEMS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "SEGURANCAS",
+      "newName": "SECURITY_LEVELS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "MIDIAS",
+      "newName": "MEDIA_TYPES",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "REDES",
+      "newName": "NETWORKS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "ACESSOS",
+      "newName": "ACCESS_TYPES",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "TAMANHOS",
+      "newName": "SIZES",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "ESTADOS",
+      "newName": "STATUSES",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "ORDENS",
+      "newName": "SORT_ORDERS",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "PASSOS_DIAS",
+      "newName": "DAY_STEPS",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "PASSOS_ESTRELAS",
+      "newName": "STAR_STEPS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "PASSOS_CONTRIB",
+      "newName": "CONTRIB_STEPS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "Ordem",
+      "newName": "SortOrder",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "FACETAS",
+      "newName": "FACETS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "Faceta",
+      "newName": "Facet",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "VALORES_FIXOS",
+      "newName": "FIXED_VALUES",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "CAT_USO",
+      "newName": "CATEGORY_USES",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "Atributos",
+      "newName": "Attributes",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "Entrada",
+      "newName": "Entry",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "CamposBusca",
+      "newName": "SearchFields",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "ItemFiltravel",
+      "newName": "FilterableItem",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "lista",
+      "newName": "toList",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "data",
+      "newName": "toTime",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "usaClaude",
+      "newName": "usesClaude",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "comandos",
+      "newName": "commandsOf",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "baixaORepositorio",
+      "newName": "downloadsRepository",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "faixaTamanho",
+      "newName": "sizeBand",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "soEmPacksDeSeguranca",
+      "newName": "onlyInSecurityPacks",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "com",
+      "newName": "containing",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "gpuDe",
+      "newName": "gpusOf",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "vistos",
+      "newName": "seen",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "placas",
+      "newName": "vendors",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "atributosDoItem",
+      "newName": "itemAttributes",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "modelos",
+      "newName": "hasModels",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "roda",
+      "newName": "runsLocally",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "alvo",
+      "newName": "target",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "uso",
+      "newName": "uses",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "nivel",
+      "newName": "level",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "midia",
+      "newName": "media",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "disco",
+      "newName": "disk",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "tamanhoMb",
+      "newName": "sizeMb",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "rede",
+      "newName": "network",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "acessoExplicito",
+      "newName": "explicitAccess",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "acesso",
+      "newName": "access",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "PIOR_SEG",
+      "newName": "SECURITY_WORST_FIRST",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "PIOR_ACESSO",
+      "newName": "ACCESS_WORST_FIRST",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "atributosDoPack",
+      "newName": "packAttributes",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "itens",
+      "newName": "items",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "juntar",
+      "newName": "union",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "todos",
+      "newName": "inAll",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "QUALQUER",
+      "newName": "ANY_GPU",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "pior",
+      "newName": "worst",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "ordem",
+      "newName": "order",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "redes",
+      "newName": "networks",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "tamanhos",
+      "newName": "sizes",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "palavras",
+      "newName": "wordsOf",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "textos",
+      "newName": "texts",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "distancia",
+      "newName": "distance",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "limite",
+      "newName": "limit",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "menor",
+      "newName": "rowMin",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "custo",
+      "newName": "cost",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "casa",
+      "newName": "matchScore",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "termo",
+      "newName": "term",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "palavra",
+      "newName": "word",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "PESOS",
+      "newName": "WEIGHTS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "criarPontuador",
+      "newName": "createScorer",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "busca",
+      "newName": "fields",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "termos",
+      "newName": "terms",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "tabelas",
+      "newName": "tables",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "nota",
+      "newName": "score",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "melhor",
+      "newName": "best",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "campo",
+      "newName": "field",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "peso",
+      "newName": "weight",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "pontuar",
+      "newName": "scoreSearch",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "Rotulos",
+      "newName": "Labels",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "rotulosDe",
+      "newName": "labelsOf",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "grupo",
+      "newName": "group",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "entradasDeItens",
+      "newName": "itemEntries",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "rot",
+      "newName": "label",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "atr",
+      "newName": "attrs",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "entradasDePacks",
+      "newName": "packEntries",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "porId",
+      "newName": "byId",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "dentro",
+      "newName": "members",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "Filtro",
+      "newName": "Filter",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "filtroVazio",
+      "newName": "emptyFilter",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "ContextoFiltro",
+      "newName": "FilterContext",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "Regra",
+      "newName": "Rule",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "estadoDe",
+      "newName": "statusOf",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "valoresDe",
+      "newName": "valuesOf",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "falhas",
+      "newName": "failedRules",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "pontos",
+      "newName": "points",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "quer",
+      "newName": "wanted",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "Contagens",
+      "newName": "Counts",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "contagens",
+      "newName": "counts",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "Resultado",
+      "newName": "FilterResult",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "comparar",
+      "newName": "comparator",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "nome",
+      "newName": "name",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "tamanho",
+      "newName": "size",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "porEstrelas",
+      "newName": "byStars",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "tabela",
+      "newName": "table",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "filtrar",
+      "newName": "filterEntries",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "entradas",
+      "newName": "entries",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "somar",
+      "newName": "countValues",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "pontuador",
+      "newName": "scorer",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "fs",
+      "newName": "failed",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "so",
+      "newName": "onlyFailure",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "filtrosAtivos",
+      "newName": "activeFilterCount",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "grupos",
+      "newName": "groups",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "valoresDaFaceta",
+      "newName": "facetValues",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "fixos",
+      "newName": "fixed",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "tipos",
+      "newName": "kinds",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "conta",
+      "newName": "tally",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "CHAVE_URL",
+      "newName": "URL_KEYS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "VALOR_URL",
+      "newName": "URL_VALUE",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "paraParams",
+      "newName": "toParams",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "deParams",
+      "newName": "fromParams",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "temFiltroNaUrl",
+      "newName": "hasFilterInUrl",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "alternar",
+      "newName": "toggle",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "atual",
+      "newName": "current",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "novo",
+      "newName": "next",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "faltaDisco",
+      "newName": "notEnoughDisk",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "livreGb",
+      "newName": "freeGb",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "Par",
+      "newName": "Pair",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "Lingua",
+      "newName": "Lang",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "par",
+      "newName": "pick",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "GRUPOS",
+      "newName": "GROUPS",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "VALORES",
+      "newName": "VALUE_LABELS",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "ORDENS",
+      "newName": "ORDER_LABELS",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "TEXTOS",
+      "newName": "TEXTS",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "TextoFiltro",
+      "newName": "FilterText",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "rotuloGrupo",
+      "newName": "groupLabel",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "rotuloValor",
+      "newName": "valueLabel",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "rotuloOrdem",
+      "newName": "orderLabel",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "textoFiltro",
+      "newName": "filterText",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "rotuloDias",
+      "newName": "daysLabel",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/filtros-textos.ts",
+      "name": "_paraTeste",
+      "newName": "_forTests",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "DIA_MS",
+      "newName": "DAY_MS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "origem",
+      "newName": "source",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "ligados",
+      "newName": "enabled",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "todos",
+      "newName": "allPacks",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "com",
+      "newName": "containing",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/catalog.ts",
+      "name": "campo",
+      "newName": "field",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/prereqs.ts",
+      "name": "rotulo",
+      "newName": "itemLabel",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/plan.ts",
+      "name": "joinSimples",
+      "newName": "simpleJoin",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "VideoCriador",
+      "newName": "CreatorVideo",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "ImagemPrevia",
+      "newName": "PreviewImage",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "Previa",
+      "newName": "Preview",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "ORIGENS_PLAYER",
+      "newName": "PLAYER_ORIGINS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "Plataforma",
+      "newName": "Platform",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "plataformaDoVideo",
+      "newName": "videoPlatform",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "playerDoVideo",
+      "newName": "videoPlayer",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "videosParaMostrar",
+      "newName": "videosToShow",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "validos",
+      "newName": "valid",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "peso",
+      "newName": "weight",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "videosDoPack",
+      "newName": "packVideos",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/midia.ts",
+      "name": "itens",
+      "newName": "items",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "PROTOCOLO",
+      "newName": "PROTOCOL",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "ACOES_LINK",
+      "newName": "LINK_ACTIONS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "AcaoLink",
+      "newName": "LinkAction",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "PedidoLink",
+      "newName": "LinkRequest",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "MAX_ALVOS",
+      "newName": "MAX_TARGETS",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "MAX_IDS_NA_URL",
+      "newName": "MAX_IDS_IN_URL",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "CODIGO",
+      "newName": "CODE",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "PROIBIDO",
+      "newName": "FORBIDDEN",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "ehAcaoLink",
+      "newName": "isLinkAction",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "lerLink",
+      "newName": "readLink",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "texto",
+      "newName": "text",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "acao",
+      "newName": "action",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "chaves",
+      "newName": "keys",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "partes",
+      "newName": "parts",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "alvos",
+      "newName": "targets",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "por",
+      "newName": "add",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "parte",
+      "newName": "part",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "baixo",
+      "newName": "lower",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "doCodigo",
+      "newName": "fromCode",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "montarLink",
+      "newName": "buildLink",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "caminhoDoPedido",
+      "newName": "requestPath",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "lista",
+      "newName": "list",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "PastaDoClone",
+      "newName": "CloneFolder",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "enderecoDoRepo",
+      "newName": "repoAddress",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "pastaDoGit",
+      "newName": "gitFolder",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "alvo",
+      "newName": "target",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "pastaDoConfig",
+      "newName": "configFolder",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "comum",
+      "newName": "common",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "origemDoConfig",
+      "newName": "originFromConfig",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "texto",
+      "newName": "text",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "naOrigem",
+      "newName": "inOrigin",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "linha",
+      "newName": "line",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "secao",
+      "newName": "section",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "conferirClone",
+      "newName": "checkClone",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/clone.ts",
+      "name": "origem",
+      "newName": "origin",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/codes.ts",
+      "name": "paraBase64Url",
+      "newName": "toBase64Url",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/codes.ts",
+      "name": "texto",
+      "newName": "text",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/codes.ts",
+      "name": "deBase64",
+      "newName": "fromBase64",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/codes.ts",
+      "name": "prefixo",
+      "newName": "prefix",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/hardware.ts",
+      "name": "LerDisco",
+      "newName": "DiskReader",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/hardware.ts",
+      "name": "pasta",
+      "newName": "folder",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/hardware.ts",
+      "name": "discoLivreGB",
+      "newName": "freeDiskGB",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/hardware.ts",
+      "name": "lerDisco",
+      "newName": "readDisk",
+      "all": true
+    },
+    {
+      "file": "packages/core/src/node/hardware.ts",
+      "name": "acima",
+      "newName": "above",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "escrever",
+      "newName": "write",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "arquivo",
+      "newName": "file",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "texto",
+      "newName": "text",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "nome",
+      "newName": "name",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "descricao",
+      "newName": "description",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "fotografar",
+      "newName": "snapshot",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "raiz",
+      "newName": "root",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "ignorar",
+      "newName": "ignore",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "andar",
+      "newName": "walk",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "montarCasa",
+      "newName": "createFakeHome",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "projeto",
+      "newName": "project",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/apagar.test.ts",
+      "name": "rmQueNaoApaga",
+      "newName": "rmThatKeepsFiles",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/apagar.test.ts",
+      "name": "arvore",
+      "newName": "makeTree",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/apagar.test.ts",
+      "name": "raiz",
+      "newName": "root",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/apagar.test.ts",
+      "name": "fora",
+      "newName": "outside",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "porId",
+      "newName": "byId",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "lista",
+      "newName": "list",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "ferramentas",
+      "newName": "tools",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "casa",
+      "newName": "home",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "amb",
+      "newName": "env",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "itens",
+      "newName": "items",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "raiz",
+      "newName": "root",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "um",
+      "newName": "one",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "custo",
+      "newName": "cost",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "medidas",
+      "newName": "measures",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "medido",
+      "newName": "measured",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "semBusca",
+      "newName": "noToolSearch",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "outra",
+      "newName": "other",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "regra",
+      "newName": "rule",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "vazia",
+      "newName": "empty",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "criar",
+      "newName": "create",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "AGORA",
+      "newName": "NOW",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "novo",
+      "newName": "freshHome",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "newName": "home",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "newName": "snapshot",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "lista",
+      "newName": "list",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "antes",
+      "newName": "before",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "resumo",
+      "newName": "summary",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "guardados",
+      "newName": "stashed",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "volta",
+      "newName": "back",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "ida",
+      "newName": "away",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "naBib",
+      "newName": "inLibrary",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "servidor",
+      "newName": "server",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "medidas",
+      "newName": "measures",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "falso",
+      "newName": "fake",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "SERVIDOR_FALSO",
+      "newName": "FAKE_SERVER",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "ler",
+      "newName": "read",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "achar",
+      "newName": "find",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "alvo",
+      "newName": "target",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "ruim",
+      "newName": "bad",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "arq",
+      "newName": "file",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "manifesto",
+      "newName": "manifest",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "meio",
+      "newName": "middle",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "settingsAntes",
+      "newName": "settingsBefore",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "pedida",
+      "newName": "requested",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "comOs",
+      "newName": "withOs",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "editado",
+      "newName": "edited",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "SEGREDO",
+      "newName": "SECRET",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "comSegredo",
+      "newName": "withSecret",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "nome",
+      "newName": "name",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "achados",
+      "newName": "found",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "guardada",
+      "newName": "stashedEntry",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "lidos",
+      "newName": "readEntries",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "montar",
+      "newName": "build",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "longa",
+      "newName": "longText",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "cheio",
+      "newName": "full",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "indice",
+      "newName": "index",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "campos",
+      "newName": "fields",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "corpo",
+      "newName": "body",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "texto",
+      "newName": "text",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "lista",
+      "newName": "list",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "desligado",
+      "newName": "disabled",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "devolvido",
+      "newName": "restored",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "ligado",
+      "newName": "enabled",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "com",
+      "newName": "withItem",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "sem",
+      "newName": "withoutItem",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "perfis",
+      "newName": "profiles",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "nome",
+      "newName": "name",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "descricao",
+      "newName": "description",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "ligar",
+      "newName": "enable",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "nova",
+      "newName": "fresh",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "name": "de",
+      "newName": "source",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "name": "para",
+      "newName": "dest",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "name": "alvo",
+      "newName": "target",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "name": "copia",
+      "newName": "copy",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "name": "erro",
+      "newName": "error",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "name": "itens",
+      "newName": "items",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "name": "pacotes",
+      "newName": "packs",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "name": "reversa",
+      "newName": "reverse",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "name": "metodo",
+      "newName": "method",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "name": "outroSite",
+      "newName": "otherSite",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "name": "futuro",
+      "newName": "future",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/disco-livre.test.ts",
+      "name": "pasta",
+      "newName": "folder",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/disco-livre.test.ts",
+      "name": "medidas",
+      "newName": "measured",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/disco-livre.test.ts",
+      "name": "livre",
+      "newName": "free",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "CATALOGO",
+      "newName": "CATALOG",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "ITENS",
+      "newName": "ITEMS",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "AGORA",
+      "newName": "NOW",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "um",
+      "newName": "one",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "com",
+      "newName": "withChange",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "mudanca",
+      "newName": "change",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "semLicenca",
+      "newName": "noLicense",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "buscar",
+      "newName": "search",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "skillsEPlugins",
+      "newName": "skillsAndPlugins",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "jogos",
+      "newName": "games",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "tipo",
+      "newName": "kind",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "marcado",
+      "newName": "checked",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "so",
+      "newName": "osOnly",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "semana",
+      "newName": "week",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "padrao",
+      "newName": "defaults",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "naoCabe",
+      "newName": "doesNotFit",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "estado",
+      "newName": "status",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "lista",
+      "newName": "list",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "ordem",
+      "newName": "order",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "est",
+      "newName": "stars",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "tam",
+      "newName": "size",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "nomes",
+      "newName": "names",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "lic",
+      "newName": "license",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "melhor",
+      "newName": "best",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "itens",
+      "newName": "items",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "rotuloGrupo",
+      "newName": "groupLabel",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "rotuloValor",
+      "newName": "valueLabel",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "rotuloOrdem",
+      "newName": "orderLabel",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "rotuloDias",
+      "newName": "daysLabel",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "VALORES_FIXOS",
+      "newName": "FIXED_VALUES",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "ORDENS",
+      "newName": "SORT_ORDERS",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "PASSOS_DIAS",
+      "newName": "DAY_STEPS",
+      "alias": true,
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "fsReal",
+      "newName": "realFs",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "velho",
+      "newName": "age",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "arquivo",
+      "newName": "file",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "segundos",
+      "newName": "seconds",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "quando",
+      "newName": "when",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "orfaos",
+      "newName": "orphans",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "recente",
+      "newName": "recent",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "alheios",
+      "newName": "foreign",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "espiao",
+      "newName": "spy",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "temporario",
+      "newName": "temp",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "erro",
+      "newName": "error",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "outroDisco",
+      "newName": "crossDevice",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "newName": "source",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "newName": "dest",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "copiaQueFalha",
+      "newName": "failingCopy",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "_de",
+      "newName": "_source",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "montar",
+      "newName": "build",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "raiz",
+      "newName": "root",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "parcialDe",
+      "newName": "partialOf",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "pidMorto",
+      "newName": "deadPid",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "sobra",
+      "newName": "leftover",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "emCurso",
+      "newName": "inProgress",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "segundo",
+      "newName": "second",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "copiaComOutroNoMeio",
+      "newName": "copyWithOtherInBetween",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "copiaEOutroTermina",
+      "newName": "copyAndOtherFinishes",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "durante",
+      "newName": "during",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "noDisco",
+      "newName": "onDisk",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "fsyncsAntes",
+      "newName": "fsyncsBefore",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "abertos",
+      "newName": "opened",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "naCopia",
+      "newName": "inCopy",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "fim",
+      "newName": "end",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "origemPresa",
+      "newName": "lockedSource",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "presa",
+      "newName": "locked",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "origem",
+      "newName": "lockedPath",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "casa",
+      "newName": "home",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "outros",
+      "newName": "others",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "ler",
+      "newName": "read",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "sumiu",
+      "newName": "gone",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "comIntruso",
+      "newName": "withIntruder",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "novo",
+      "newName": "fresh",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "antes",
+      "newName": "before",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "alvo",
+      "newName": "target",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "armado",
+      "newName": "armed",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "gravado",
+      "newName": "written",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "agora",
+      "newName": "now",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "comChave",
+      "newName": "withKey",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "depois",
+      "newName": "after",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "conector",
+      "newName": "connector",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "intrusoNaLeitura",
+      "newName": "intruderOnRead",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "faltam",
+      "newName": "missing",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "lerDeVerdade",
+      "newName": "realRead",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "lido",
+      "newName": "readText",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "comLinha",
+      "newName": "withLine",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "comChaveOuNovo",
+      "newName": "withKeyOrNew",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "casos",
+      "newName": "cases",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "caso",
+      "newName": "testCase",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/link.test.ts",
+      "name": "codigo",
+      "newName": "code",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/link.test.ts",
+      "name": "ruins",
+      "newName": "bad",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/link.test.ts",
+      "name": "muitos",
+      "newName": "many",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/link.test.ts",
+      "name": "caminho",
+      "newName": "route",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/pasta-do-clone.test.ts",
+      "name": "comoArquivo",
+      "newName": "asFile",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/pasta-do-clone.test.ts",
+      "name": "raiz",
+      "newName": "root",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/pasta-do-clone.test.ts",
+      "name": "principal",
+      "newName": "main",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/pasta-do-clone.test.ts",
+      "name": "solta",
+      "newName": "standalone",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/pasta-do-clone.test.ts",
+      "name": "semOrigin",
+      "newName": "noOrigin",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/pasta-do-clone.test.ts",
+      "name": "semConfig",
+      "newName": "noConfig",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/plano-de-instalacao.test.ts",
+      "name": "itens",
+      "newName": "items",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/plano-de-instalacao.test.ts",
+      "name": "por",
+      "newName": "idsFor",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/plano-de-instalacao.test.ts",
+      "name": "vagos",
+      "newName": "unknownPc",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/pre-requisitos.test.ts",
+      "name": "semSudo",
+      "newName": "noSudo",
+      "all": true
+    },
+    {
+      "file": "packages/core/test/pre-requisitos.test.ts",
+      "name": "semGerenciador",
+      "newName": "noManager",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "driveFalso",
+      "newName": "fakeDrive",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "arquivos",
+      "newName": "files",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "tokensRecusados",
+      "newName": "rejectedTokens",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "pedidos",
+      "newName": "requests",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "metodo",
+      "newName": "method",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "corpo",
+      "newName": "body",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "partes",
+      "newName": "parts",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "conteudo",
+      "newName": "content",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "novo",
+      "newName": "next",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "falso",
+      "newName": "fake",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "antes",
+      "newName": "before",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "lido",
+      "newName": "read",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "usuario",
+      "newName": "user",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "googleFalso",
+      "newName": "fakeGoogle",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "escopo",
+      "newName": "scope",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "trocas",
+      "newName": "exchanges",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "revogados",
+      "newName": "revoked",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "cofreMemoria",
+      "newName": "memoryVault",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "valor",
+      "newName": "value",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "esperado",
+      "newName": "expected",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "cofre",
+      "newName": "vault",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "volta",
+      "newName": "callback",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "gisFalso",
+      "newName": "fakeGis",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "resposta",
+      "newName": "response",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "pedidos",
+      "newName": "requests",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "memoria",
+      "newName": "memory",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "vistos",
+      "newName": "seen",
+      "all": true
+    },
+    {
+      "file": "packages/sync/test/perfil.test.ts",
+      "name": "junto",
+      "newName": "merged",
+      "all": true
+    }
+  ],
+  "testTitles": [
+    {
+      "file": "packages/core/test/apagar.test.ts",
+      "from": "apaga a pasta inteira num caminho com acento e espaço",
+      "to": "deletes the whole folder in a path with an accent and a space"
+    },
+    {
+      "file": "packages/core/test/apagar.test.ts",
+      "from": "com o rmSync que não apaga, apaga item por item, arquivo somente leitura inclusive",
+      "to": "with an rmSync that does not delete, deletes item by item, read-only files included"
+    },
+    {
+      "file": "packages/core/test/apagar.test.ts",
+      "from": "com o rmSync que não apaga, apaga um arquivo só",
+      "to": "with an rmSync that does not delete, deletes a single file"
+    },
+    {
+      "file": "packages/core/test/apagar.test.ts",
+      "from": "caminho que não existe não é erro",
+      "to": "a path that does not exist is not an error"
+    },
+    {
+      "file": "packages/core/test/apagar.test.ts",
+      "from": "atalho para fora sai como atalho: o que está do outro lado fica",
+      "to": "a link pointing outside is removed as a link: what is on the other side stays"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "adaptador do Claude Code",
+      "to": "Claude Code adapter"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "acha skills, agentes, comandos, plugins, conectores e o CLAUDE.md, do usuário e do projeto",
+      "to": "finds skills, agents, commands, plugins, connectors and CLAUDE.md, of the user and of the project"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "custo: descrição da skill, zero para skill manual, CLAUDE.md inteiro",
+      "to": "cost: skill description, zero for a manual skill, the whole CLAUDE.md"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "plugin soma as partes e marca hooks; desligar é por enabledPlugins",
+      "to": "a plugin adds up its parts and flags hooks; disabling goes through enabledPlugins"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "conectores do plugin: .mcp.json sem a chave mcpServers e mcpServers do plugin.json em caminho ou lista entram no custo",
+      "to": "plugin connectors: .mcp.json without the mcpServers key and plugin.json mcpServers as a path or a list count in the cost"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "MCP: com a busca de ferramentas (padrão) só os nomes; medido usa as ferramentas reais",
+      "to": "MCP: with tool search (the default) only the names; measured uses the real tools"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "skillOverrides e disabledMcpServers contam como desligados",
+      "to": "skillOverrides and disabledMcpServers count as disabled"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "CLAUDE_CONFIG_DIR troca a pasta",
+      "to": "CLAUDE_CONFIG_DIR changes the folder"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "roteador: skill em ~/.claude/skills e o conector em ~/.claude.json (cmd /c no Windows)",
+      "to": "router: skill in ~/.claude/skills and the connector in ~/.claude.json (cmd /c on Windows)"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "com o plugin do Specialist Agent ligado, não registra o conector de novo",
+      "to": "with the Specialist Agent plugin enabled, does not register the connector again"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "adaptador do Cursor",
+      "to": "Cursor adapter"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "lê as próprias skills e as do Claude Code e do Codex (sem mexer nelas)",
+      "to": "reads its own skills and the Claude Code and Codex ones (without touching them)"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "regras: sempre aplicada custa o texto, pela IA custa a descrição, por arquivo não custa",
+      "to": "rules: always applied costs the text, applied by the AI costs the description, per file costs nothing"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "conector remoto (figma) fica na estimativa; o do projeto não é gerenciável",
+      "to": "a remote connector (figma) stays in the estimate; the project one is not manageable"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "roteador: skill do usuário, ou regra .mdc do projeto com --projeto",
+      "to": "router: user skill, or a project .mdc rule with --projeto"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "não cria outro roteador se já enxerga o do Claude Code",
+      "to": "does not create another router when it already sees the Claude Code one"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "adaptador do Codex",
+      "to": "Codex adapter"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "skills de ~/.agents/skills com o caminho no custo; skills.config desliga",
+      "to": "skills from ~/.agents/skills with the path in the cost; skills.config disables"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "conectores do config.toml, com enabled = false e alavanca toml",
+      "to": "connectors from config.toml, with enabled = false and the toml toggle"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "AGENTS.md do CODEX_HOME (o override ganha) e do projeto",
+      "to": "AGENTS.md from CODEX_HOME (the override wins) and from the project"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "CODEX_HOME troca a pasta; roteador em ~/.agents/skills e tabela no config.toml",
+      "to": "CODEX_HOME changes the folder; router in ~/.agents/skills and a table in config.toml"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "sem a pasta da IA, ela não está presente",
+      "to": "without the AI's folder, the AI is not present"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "conector do Specialist Agent no Windows: cmd /c npx (R14)",
+      "to": "Specialist Agent connector on Windows: cmd /c npx (R14)"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "from": "Cursor e Codex com os: win registram cmd /c npx, como o Claude Code; fora do Windows continua npx",
+      "to": "Cursor and Codex with os: win register cmd /c npx, like Claude Code; outside Windows it stays npx"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "biblioteca: guardar e devolver",
+      "to": "library: stash and restore"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "skill (pasta), agente e comando (arquivo) vão para a biblioteca e voltam iguais",
+      "to": "skill (folder), agent and command (file) go to the library and come back the same"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "conector MCP (json): a entrada sai do ~/.claude.json e volta com tudo o que tinha",
+      "to": "MCP connector (json): the entry leaves ~/.claude.json and comes back with everything it had"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "plugin (flag): enabledPlugins = false e volta ao valor de antes",
+      "to": "plugin (flag): enabledPlugins = false and back to the previous value"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "Codex (toml): enabled = false na tabela, e a linha sai na volta",
+      "to": "Codex (toml): enabled = false in the table, and the line goes away on restore"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "Cursor (json do mcp.json e skill própria)",
+      "to": "Cursor (mcp.json json and its own skill)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "não mexe no que não é gerenciável e não sobrescreve quem ocupou o lugar",
+      "to": "does not touch what is not manageable and does not overwrite what took the place"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "se mover falha, a anotação no manifesto sai e o erro aparece",
+      "to": "when the move fails, the manifest entry goes away and the error shows"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "--simular não muda nada",
+      "to": "--simular changes nothing"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "perfis: liga, desliga e restaura",
+      "to": "profiles: enable, disable and restore"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "perfil video deixa ligado só o que é de vídeo (e os fixos), e a restauração volta tudo",
+      "to": "the video profile keeps only the video items enabled (and the pinned ones), and the restore brings everything back"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "a economia do perfil e a da volta se anulam",
+      "to": "the profile savings and the restore savings cancel out"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "a restauração respeita o que já estava guardado antes do perfil e o que a pessoa guardou depois",
+      "to": "the restore respects what was already stashed before the profile and what the user stashed afterwards"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "perfil no Codex usa enabled = false e volta",
+      "to": "a profile in Codex uses enabled = false and comes back"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "simular mostra o plano sem mudar; perfil desconhecido é erro",
+      "to": "simulate shows the plan without changing anything; an unknown profile is an error"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "roteador sob demanda: achar e carregar",
+      "to": "on-demand router: find and load"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "acha na biblioteca, com o perfil sugerido, e carrega as instruções",
+      "to": "finds in the library, with the suggested profile, and loads the instructions"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "acha e carrega uma skill de dentro de um plugin desligado",
+      "to": "finds and loads a skill from inside a disabled plugin"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "contexto e recomendações",
+      "to": "context and recommendations"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "total por IA, conectores pesados fora do perfil e a medida real",
+      "to": "total per AI, heavy connectors outside the profile and the real measurement"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "o medidor recusa conector remoto e avisa quando o servidor não responde",
+      "to": "the meter refuses a remote connector and warns when the server does not answer"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "configuração: nunca perder e sempre ter volta (R1, R2)",
+      "to": "configuration: never lose it and always have a way back (R1, R2)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "guardar (flag) para com o caminho no erro e deixa o settings.json igual byte a byte",
+      "to": "stash (flag) stops with the path in the error and leaves settings.json the same byte for byte"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "guardar (json) com o ~/.claude.json ilegível não mexe em nada e o item não vai para a biblioteca",
+      "to": "stash (json) with an unreadable ~/.claude.json touches nothing and the item does not go to the library"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "erro de leitura que não é arquivo ausente também para (pasta no lugar do arquivo)",
+      "to": "a read error that is not a missing file also stops (a folder in place of the file)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "devolver (json e flag) com o arquivo ilegível para e o item continua guardado",
+      "to": "restore (json and flag) with an unreadable file stops and the item stays stashed"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "criar (json e toml) com o arquivo ilegível não grava o roteador e não anota nada",
+      "to": "create (json and toml) with an unreadable file does not write the router and records nothing"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "manifesto ilegível ou de outra versão: nada muda, nem o item que ia para a biblioteca",
+      "to": "an unreadable manifest or one of another version: nothing changes, not even the item that was going to the library"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "JSON com BOM é lido e regravado",
+      "to": "JSON with a BOM is read and written back"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": ".sa-bak guarda o conteúdo de antes, uma só por operação, e a operação seguinte troca a cópia",
+      "to": ".sa-bak keeps the previous content, only one per operation, and the next operation replaces the copy"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "arquivo que não existia não tem cópia; o toml do Codex tem",
+      "to": "a file that did not exist has no copy; the Codex toml has one"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "o arquivo regravado e a cópia mantêm o modo de antes; o conector guardado nasce 600",
+      "to": "the rewritten file and the copy keep the previous mode; the stashed connector is created as 600"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "guardar e devolver sem --ia conferem os alvos como com uma IA só (R13)",
+      "to": "stash and restore without --ia check the targets as with a single AI (R13)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "alvo que não existe em nenhuma IA presente: erro, e nem os outros alvos mudam",
+      "to": "a target that exists in no present AI: error, and the other targets do not change either"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "alvo ambíguo dentro de uma IA dá a lista dos ids, e nada muda",
+      "to": "an ambiguous target inside an AI gives the list of ids, and nothing changes"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "alvo que existe numa IA e não na outra vale só onde existe",
+      "to": "a target that exists in one AI and not in the other applies only where it exists"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "devolver confere do mesmo jeito",
+      "to": "restore checks the same way"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "o registro npx do conector no Windows (R14) e o segredo fora da descrição (R16)",
+      "to": "the connector npx registration on Windows (R14) and the secret kept out of the description (R16)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "o registro npx que o Specialist criou vira cmd /c npx; o manifesto acompanha e a remoção continua achando",
+      "to": "the npx registration Specialist created becomes cmd /c npx; the manifest follows and the removal still finds it"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "registro npx que a pessoa criou ou mudou fica como está",
+      "to": "an npx registration the user created or changed stays as it is"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "a descrição do conector não leva segredo: só a origem, ou o executável e o pacote",
+      "to": "the connector description carries no secret: only the origin, or the executable and the package"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "guardar não põe segredo no manifesto nem no resumo de achar; a configuração inteira vai para a biblioteca com modo 600",
+      "to": "stash puts no secret in the manifest nor in the find summary; the whole configuration goes to the library with mode 600"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "descrição já gravada com a linha inteira é trocada na próxima leitura do manifesto",
+      "to": "a description already written with the whole line is replaced on the next manifest read"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "from": "recomendações olham a configuração do conector, não a descrição",
+      "to": "recommendations look at the connector configuration, not at the description"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "custo de contexto",
+      "to": "context cost"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "estima ~4 caracteres por token",
+      "to": "estimates ~4 characters per token"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "a lista de skills corta a descrição em 1.536 caracteres",
+      "to": "the skill list cuts the description at 1,536 characters"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "ferramentas MCP: esquema inteiro custa mais que só os nomes",
+      "to": "MCP tools: the whole schema costs more than the names only"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "formata em mil",
+      "to": "formats in thousands"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "ranking local (BM25)",
+      "to": "local ranking (BM25)"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "raízes juntam plural e gerúndio",
+      "to": "stems join plural and gerund"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "acha as skills certas para a tarefa, nome antes da descrição",
+      "to": "finds the right skills for the task, name before description"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "sinônimos ligam português e inglês",
+      "to": "synonyms link Portuguese and English"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "sem palavra útil ou sem acerto, não devolve nada",
+      "to": "without a useful word or without a match, returns nothing"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "respeita o limite",
+      "to": "respects the limit"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "cabeçalho YAML",
+      "to": "YAML front matter"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "lê texto, aspas, booleanos, listas e blocos",
+      "to": "reads text, quotes, booleans, lists and blocks"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "sem cabeçalho, tudo é corpo; aceita CRLF e BOM",
+      "to": "without front matter, everything is body; accepts CRLF and BOM"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "o roteador é pequeno e se lê de volta",
+      "to": "the router is small and reads back"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "TOML do Codex",
+      "to": "Codex TOML"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "lê tabelas, listas de várias linhas e tabelas em linha",
+      "to": "reads tables, multi-line lists and inline tables"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "muda uma chave mexendo só na linha dela",
+      "to": "changes a key touching only its line"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "acrescenta e tira uma tabela inteira",
+      "to": "adds and removes a whole table"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "perfis",
+      "to": "profiles"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "vêm dos temas do catálogo, com video, web, dados e jogos",
+      "to": "come from the catalog themes, with video, web, dados and jogos"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "o item entra pelo nome, pelas etiquetas ou por duas palavras na descrição",
+      "to": "an item gets in by its name, by its tags or by two words in the description"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "a pessoa muda e cria perfis; incluir e excluir ganham das palavras",
+      "to": "the user changes and creates profiles; include and exclude win over the words"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "sugere o perfil da tarefa",
+      "to": "suggests the profile for the task"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "ligação com o catálogo",
+      "to": "link with the catalog"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "reconhece item pelo id, plugin e conector, e herda categorias e tema",
+      "to": "recognizes an item by id, plugin and connector, and inherits categories and theme"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "descrição de um conector sem segredo (R16)",
+      "to": "connector description without a secret (R16)"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "por endereço: só esquema e host; por comando: o executável e, nos lançadores, o pacote",
+      "to": "by address: only scheme and host; by command: the executable and, for launchers, the package"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "from": "uma descrição gravada com a linha inteira vira a nova, e a nova fica como está",
+      "to": "a description written with the whole line becomes the new one, and the new one stays as it is"
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "from": "copia a pasta inteira num caminho com acento e espaço",
+      "to": "copies the whole folder in a path with an accent and a space"
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "from": "copia um arquivo só, criando a pasta do destino",
+      "to": "copies a single file, creating the destination folder"
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "from": "pasta de destino que já existe recebe o conteúdo por cima e guarda o que só ela tinha",
+      "to": "an existing destination folder receives the content on top and keeps what only it had"
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "from": "atalho para pasta vai como atalho, sem copiar o que está do outro lado",
+      "to": "a link to a folder goes as a link, without copying what is on the other side"
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "from": "atalho com alvo relativo continua apontando para o mesmo lugar dentro da cópia",
+      "to": "a link with a relative target keeps pointing to the same place inside the copy"
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "from": "com fsync, arquivo somente leitura é copiado e continua somente leitura",
+      "to": "with fsync, a read-only file is copied and stays read-only"
+    },
+    {
+      "file": "packages/core/test/copiar.test.ts",
+      "from": "origem que não existe dá erro e não cria o destino",
+      "to": "a source that does not exist is an error and does not create the destination"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "from": "núcleo",
+      "to": "core"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "from": "catálogo",
+      "to": "catalog"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "from": "uso avançado",
+      "to": "advanced use"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "from": "códigos de setup",
+      "to": "setup codes"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "from": "dependências",
+      "to": "dependencies"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "from": "alvos e combos",
+      "to": "targets and combos"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "from": "plano por sistema",
+      "to": "plan per operating system"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "from": "vereditos (mesma regra do site)",
+      "to": "verdicts (same rule as the site)"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "from": "detecção de hardware",
+      "to": "hardware detection"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "from": "validação e atualização do catálogo",
+      "to": "catalog validation and update"
+    },
+    {
+      "file": "packages/core/test/disco-livre.test.ts",
+      "from": "discoLivreGB",
+      "to": "freeDiskGB"
+    },
+    {
+      "file": "packages/core/test/disco-livre.test.ts",
+      "from": "mede a pasta pedida, não a do usuário",
+      "to": "measures the requested folder, not the home folder"
+    },
+    {
+      "file": "packages/core/test/disco-livre.test.ts",
+      "from": "pasta que ainda não existe: mede a primeira acima dela que existe",
+      "to": "a folder that does not exist yet: measures the first existing one above it"
+    },
+    {
+      "file": "packages/core/test/disco-livre.test.ts",
+      "from": "sem conseguir ler o disco: null",
+      "to": "when the disk cannot be read: null"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "atributos de cada item",
+      "to": "attributes of each item"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "saem dos dados: IA, uso, rede, acesso, placa e tamanho",
+      "to": "come from the data: AI, use, network, access, GPU and size"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "o que o catálogo não diz fica \"não informado\", nunca inventado",
+      "to": "what the catalog does not say stays \"não informado\", never made up"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "pack: soma o que tem, cruza onde roda, fica com o pior nível de segurança",
+      "to": "pack: adds up what it has, intersects where it runs, takes the worst security level"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "busca",
+      "to": "search"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "aguenta erro de digitação, acento e o começo da palavra",
+      "to": "tolerates typos, accents and the beginning of the word"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "procura no nome, na descrição e nas etiquetas, e o nome pesa mais",
+      "to": "searches the name, the description and the tags, and the name weighs more"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "filtro e contagens",
+      "to": "filter and counts"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "valores do mesmo grupo somam; grupos diferentes se cruzam",
+      "to": "values of the same group add up; different groups intersect"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "a conta de cada valor é o que aparece ao marcar só ele, mantendo os outros grupos",
+      "to": "the count of each value is what shows up when only it is checked, keeping the other groups"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "estrelas de/até, atualizado há pouco, apoio e os novos escondidos",
+      "to": "stars from/to, recently updated, support and the hidden new ones"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "cabe no PC e situação no computador vêm do contexto",
+      "to": "fits on the PC and status on the computer come from the context"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "falta de disco só quando o tamanho e o espaço livre são conhecidos",
+      "to": "not enough disk only when the size and the free space are known"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "ordem",
+      "to": "sort order"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "relevância, estrelas, atualizado, tamanho e nome",
+      "to": "relevance, stars, updated, size and name"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "endereço",
+      "to": "address"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "vai e volta pela URL, sem perder os outros parâmetros",
+      "to": "round-trips through the URL, without losing the other parameters"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "valor desconhecido ou fora do formato fica de fora",
+      "to": "an unknown or malformed value is left out"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "valores de cada grupo",
+      "to": "values of each group"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "fixos na ordem, e licença e linguagem pelas mais comuns, com \"não informado\" no fim",
+      "to": "fixed ones in order, and license and language by the most common, with \"não informado\" at the end"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "rápido: o catálogo inteiro, com busca e contagens, em poucos milissegundos",
+      "to": "fast: the whole catalog, with search and counts, in a few milliseconds"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "nomes dos filtros",
+      "to": "filter names"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "from": "todo grupo e todo valor fixo têm português e inglês diferentes do código",
+      "to": "every group and every fixed value has Portuguese and English different from the code"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "gravarTexto: temporário e troca de nome",
+      "to": "gravarTexto: temporary file and rename"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "troca o arquivo inteiro: um link para o arquivo de antes continua com o conteúdo de antes",
+      "to": "replaces the whole file: a link to the previous file keeps the previous content"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "se a troca de nome falha, o temporário sai e o erro sobe",
+      "to": "when the rename fails, the temporary file goes away and the error is thrown"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "a gravação seguinte apaga o temporário órfão de outro processo com mais de 1 minuto",
+      "to": "the next write deletes another process's orphan temporary file older than 1 minute"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "o temporário já nasce com o modo pedido",
+      "to": "the temporary file is created with the requested mode"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "o texto vai para o disco (fsync) antes da troca de nome",
+      "to": "the text goes to the disk (fsync) before the rename"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "se o fsync falha, a troca de nome não acontece, o temporário sai e o arquivo de antes fica",
+      "to": "when fsync fails, the rename does not happen, the temporary file goes away and the previous file stays"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "mover para outro disco",
+      "to": "move to another disk"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "copia e só então tira a origem",
+      "to": "copies and only then removes the source"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "copia num caminho com acento e espaço (a pasta do usuário João Sá)",
+      "to": "copies in a path with an accent and a space (the home folder of João Sá)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "cópia que falha no meio não deixa nada no destino, a origem fica inteira e a tentativa seguinte passa",
+      "to": "a copy that fails halfway leaves nothing at the destination, the source stays whole and the next attempt passes"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "a sobra de uma cópia que o processo deixou ao cair sai antes da nova cópia",
+      "to": "the leftover of a copy a crashed process left goes away before the new copy"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "a cópia parcial de um processo que ainda existe não é apagada",
+      "to": "the partial copy of a process that still exists is not deleted"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "dois movers para o mesmo destino: o segundo, que falha, não apaga a cópia em andamento do primeiro",
+      "to": "two moves to the same destination: the second one, which fails, does not delete the first one's copy in progress"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "o destino que outro processo criou durante a cópia não é trocado, e a origem fica",
+      "to": "the destination another process created during the copy is not replaced, and the source stays"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "a cópia parcial tem nome oculto: não aparece como pasta na listagem enquanto a cópia corre",
+      "to": "the partial copy has a hidden name: it does not show up as a folder in the listing while the copy runs"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "destino que já existe continua recusado, sem mexer em nada",
+      "to": "an existing destination is still refused, without touching anything"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "origem que não sai depois do destino completo: ErroOrigemFicou, com o destino inteiro e a sobra citada",
+      "to": "a source that does not go away after the complete destination: ErroOrigemFicou, with the whole destination and the leftover named"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "a cópia vai para o disco (fsync) antes de a origem sair",
+      "to": "the copy goes to the disk (fsync) before the source goes away"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "guardar e devolver em outro disco, com a origem em uso",
+      "to": "stash and restore on another disk, with the source in use"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "guardar: a anotação fica (a skill está inteira na biblioteca) e o erro cita a sobra",
+      "to": "stash: the entry stays (the skill is whole in the library) and the error names the leftover"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "devolver: a skill volta inteira, a anotação sai e o erro cita a sobra na biblioteca",
+      "to": "restore: the skill comes back whole, the entry goes away and the error names the leftover in the library"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "arquivo de outra ferramenta que mudou entre a leitura e a gravação",
+      "to": "another tool's file that changed between the read and the write"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "gravarConfig com o texto lido: grava se o arquivo ainda é o mesmo, recusa se mudou, sem cópia nem temporário",
+      "to": "gravarConfig with the text read: writes when the file is still the same, refuses when it changed, without a copy or a temporary file"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "arquivo que não existia na leitura e apareceu, ou que existia e sumiu, também recusa",
+      "to": "a file that did not exist at the read and showed up, or existed and went away, is also refused"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "guardar um conector (json): a mudança do outro programa fica, o conector não sai e nada sobra na biblioteca",
+      "to": "stash a connector (json): the other program's change stays, the connector does not leave and nothing is left in the library"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "guardar um plugin (flag do settings.json) e um conector do Codex (toml): mesma recusa",
+      "to": "stash a plugin (settings.json flag) and a Codex connector (toml): same refusal"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "fora de guardar: devolver, criar, atualizarConector e removerCriados",
+      "to": "besides stash: restore, create, atualizarConector and removerCriados"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "devolver um conector (json), um plugin (flag) e um conector do Codex (toml): recusa e o item continua guardado",
+      "to": "restore a connector (json), a plugin (flag) and a Codex connector (toml): refusal and the item stays stashed"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "criar o registro do conector (json e toml, em arquivo que existe e em arquivo novo): recusa e nada é anotado",
+      "to": "create the connector registration (json and toml, in an existing file and in a new file): refusal and nothing is recorded"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "atualizarConector: recusa e o manifesto continua com o registro de antes",
+      "to": "atualizarConector: refusal and the manifest keeps the previous registration"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "from": "removerCriados: não regrava nem apaga o arquivo em que outro programa gravou depois da leitura",
+      "to": "removerCriados: does not rewrite or delete the file another program wrote after the read"
+    },
+    {
+      "file": "packages/core/test/isomorfico.test.ts",
+      "from": "núcleo no navegador",
+      "to": "core in the browser"
+    },
+    {
+      "file": "packages/core/test/isomorfico.test.ts",
+      "from": "códigos de setup iguais aos do Node (base64url)",
+      "to": "setup codes equal to the Node ones (base64url)"
+    },
+    {
+      "file": "packages/core/test/isomorfico.test.ts",
+      "from": "sem o join do node:path, junta caminhos com barra",
+      "to": "without the node:path join, joins paths with a slash"
+    },
+    {
+      "file": "packages/core/test/link.test.ts",
+      "from": "lê instalar, remover e desligar com ids, combos e códigos SA-",
+      "to": "reads instalar, remover and desligar with ids, combos and SA- codes"
+    },
+    {
+      "file": "packages/core/test/link.test.ts",
+      "from": "montarLink e lerLink se entendem",
+      "to": "buildLink and readLink agree"
+    },
+    {
+      "file": "packages/core/test/link.test.ts",
+      "from": "recusa o que não está na lista permitida",
+      "to": "refuses what is not on the allowlist"
+    },
+    {
+      "file": "packages/core/test/link.test.ts",
+      "from": "caminho do gerenciador para cada ação",
+      "to": "manager path for each action"
+    },
+    {
+      "file": "packages/core/test/pasta-do-clone.test.ts",
+      "from": "clone do mesmo endereço, com ou sem .git, barra no fim, maiúsculas ou por ssh, é o mesmo",
+      "to": "a clone of the same address, with or without .git, a trailing slash, uppercase or over ssh, is the same"
+    },
+    {
+      "file": "packages/core/test/pasta-do-clone.test.ts",
+      "from": "worktree (git worktree add) lê o config da pasta comum do git",
+      "to": "a worktree (git worktree add) reads the config from the common git folder"
+    },
+    {
+      "file": "packages/core/test/pasta-do-clone.test.ts",
+      "from": "clone de outro endereço é outro; pasta sem git, sem origin ou com config ilegível é sem-git",
+      "to": "a clone of another address is another; a folder without git, without origin or with an unreadable config is sem-git"
+    },
+    {
+      "file": "packages/core/test/plano-de-instalacao.test.ts",
+      "from": "item pulado por falta de comando não puxa pré-requisito",
+      "to": "an item skipped for a missing command does not pull a prerequisite"
+    },
+    {
+      "file": "packages/core/test/plano-de-instalacao.test.ts",
+      "from": "avisos: risco na análise de segurança, só itens não pulados, PyTorch, veredito none e o limite de estrelas do catálogo",
+      "to": "notices: risk in the security analysis, only items not skipped, PyTorch, verdict none and the catalog star threshold"
+    },
+    {
+      "file": "packages/core/test/plano-de-instalacao.test.ts",
+      "from": "o clone de repo e de skilldir diz de que endereço a pasta existente tem de ser para ser reaproveitada",
+      "to": "the repo and skilldir clone says which address the existing folder must have to be reused"
+    },
+    {
+      "file": "packages/core/test/pre-requisitos.test.ts",
+      "from": "Linux sem sudo ou sem gerenciador conhecido: o passo manual leva o rótulo de todos os ids",
+      "to": "Linux without sudo or without a known package manager: the manual step carries the label of every id"
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "from": "cria, lê, junta com o local e só grava quando muda",
+      "to": "creates, reads, merges with the local profile and writes only when it changes"
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "from": "pede token novo depois de um 401",
+      "to": "asks for a new token after a 401"
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "from": "junta cópias repetidas e apaga as sobras",
+      "to": "merges duplicate copies and deletes the extras"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "login no app do computador",
+      "to": "sign-in in the desktop app"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "PKCE: challenge é o SHA-256 do verifier",
+      "to": "PKCE: the challenge is the SHA-256 of the verifier"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "abre o navegador, recebe o código no 127.0.0.1, guarda no cofre e renova sozinho",
+      "to": "opens the browser, receives the code on 127.0.0.1, stores it in the vault and renews by itself"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "sem a permissão do Drive, recusa e revoga",
+      "to": "without the Drive permission, refuses and revokes"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "refresh token revogado limpa o cofre e pede login",
+      "to": "a revoked refresh token clears the vault and asks to sign in"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "esquecer apaga o cofre e o token da memória sem revogar no Google",
+      "to": "forget deletes the vault and the token from memory without revoking at Google"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "cancelar desiste do login em andamento",
+      "to": "cancel gives up on the sign-in in progress"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "login no site",
+      "to": "sign-in on the site"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "entra, guarda a sessão, avisa e sai",
+      "to": "signs in, stores the session, notifies and signs out"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "sem a permissão do Drive, não entra",
+      "to": "without the Drive permission, does not sign in"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "from": "sem client ID, o login nem é criado",
+      "to": "without a client ID, the sign-in is not even created"
+    },
+    {
+      "file": "packages/sync/test/perfil.test.ts",
+      "from": "perfil",
+      "to": "profile"
+    },
+    {
+      "file": "packages/sync/test/perfil.test.ts",
+      "from": "escolhas: o que mudou por último vence, nos dois sentidos",
+      "to": "choices: the last change wins, in both directions"
+    },
+    {
+      "file": "packages/sync/test/perfil.test.ts",
+      "from": "comSetup marca o que saiu da lista",
+      "to": "withSetup marks what left the list"
+    },
+    {
+      "file": "packages/sync/test/perfil.test.ts",
+      "from": "aparelhos: cada um fica com o retrato mais novo",
+      "to": "devices: each one keeps the newest snapshot"
+    },
+    {
+      "file": "packages/sync/test/perfil.test.ts",
+      "from": "normalizar descarta o que não serve e limpa marcas velhas",
+      "to": "normalize discards what does not fit and cleans old marks"
+    },
+    {
+      "file": "packages/sync/test/perfil.test.ts",
+      "from": "envio para a web registra e não grava de novo à toa",
+      "to": "web upload records and does not write again for nothing"
+    }
+  ],
+  "kept": [
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "nome",
+      "line": 100,
+      "reason": "feeds the property \"nome\" (packages/sync/src/perfil.ts:103)"
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "tipo",
+      "line": 101,
+      "reason": "feeds the property \"tipo\" (packages/sync/src/perfil.ts:103)"
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "so",
+      "line": 126,
+      "reason": "feeds the property \"so\" (packages/sync/src/perfil.ts:136)"
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "vistoEm",
+      "line": 127,
+      "reason": "feeds the property \"vistoEm\" (packages/sync/src/perfil.ts:136)"
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "instalados",
+      "line": 129,
+      "reason": "feeds the property \"instalados\" (packages/sync/src/perfil.ts:136)"
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "escolhas",
+      "line": 241,
+      "reason": "feeds the property \"escolhas\" (packages/sync/src/perfil.ts:249)"
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "dispositivos",
+      "line": 277,
+      "reason": "feeds the property \"dispositivos\" (packages/sync/src/perfil.ts:279)"
+    },
+    {
+      "file": "packages/sync/src/perfil.ts",
+      "name": "valor",
+      "line": 293,
+      "reason": "feeds the property \"valor\" (packages/sync/src/perfil.ts:295)"
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "perfil",
+      "line": 108,
+      "reason": "feeds the property \"perfil\" (packages/sync/src/drive.ts:111)"
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "gravar",
+      "line": 80,
+      "reason": "feeds the property \"gravar\" (packages/sync/src/drive.ts:125)"
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "ler",
+      "line": 103,
+      "reason": "feeds the property \"ler\" (packages/sync/src/drive.ts:125)"
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "apagar",
+      "line": 121,
+      "reason": "feeds the property \"apagar\" (packages/sync/src/drive.ts:125)"
+    },
+    {
+      "file": "packages/sync/src/drive.ts",
+      "name": "enviado",
+      "line": 146,
+      "reason": "feeds the property \"enviado\" (packages/sync/src/drive.ts:148)"
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "rejeitar",
+      "line": 114,
+      "reason": "feeds the property \"rejeitar\" (packages/sync/src/node.ts:139)"
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "codigo",
+      "line": 115,
+      "reason": "feeds the property \"codigo\" (packages/sync/src/node.ts:140)"
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "codigo",
+      "line": 149,
+      "reason": "feeds the property \"codigo\" (packages/sync/src/node.ts:149)"
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "servidor",
+      "line": 120,
+      "reason": "feeds the property \"servidor\" (packages/sync/src/node.ts:139)"
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "entrar",
+      "line": 145,
+      "reason": "feeds the property \"entrar\" (packages/sync/src/node.ts:229)"
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "usuario",
+      "line": 172,
+      "reason": "feeds the property \"usuario\" (packages/sync/src/node.ts:173)"
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "cancelar",
+      "line": 188,
+      "reason": "feeds the property \"cancelar\" (packages/sync/src/node.ts:230)"
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "sair",
+      "line": 213,
+      "reason": "feeds the property \"sair\" (packages/sync/src/node.ts:232)"
+    },
+    {
+      "file": "packages/sync/src/node.ts",
+      "name": "esquecer",
+      "line": 221,
+      "reason": "feeds the property \"esquecer\" (packages/sync/src/node.ts:233)"
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "CHAVE",
+      "line": 64,
+      "reason": "feeds the property \"CHAVE\" (packages/sync/src/web.ts:236)"
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "usuario",
+      "line": 154,
+      "reason": "feeds the property \"usuario\" (packages/sync/src/web.ts:155)"
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "preparar",
+      "line": 163,
+      "reason": "feeds the property \"preparar\" (packages/sync/src/web.ts:225)"
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "entrar",
+      "line": 193,
+      "reason": "feeds the property \"entrar\" (packages/sync/src/web.ts:228)"
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "sair",
+      "line": 205,
+      "reason": "feeds the property \"sair\" (packages/sync/src/web.ts:230)"
+    },
+    {
+      "file": "packages/sync/src/web.ts",
+      "name": "aoMudar",
+      "line": 211,
+      "reason": "feeds the property \"aoMudar\" (packages/sync/src/web.ts:231)"
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "arquivos",
+      "line": 7,
+      "reason": "feeds the property \"arquivos\" (packages/sync/test/drive.test.ts:51)"
+    },
+    {
+      "file": "packages/sync/test/drive.test.ts",
+      "name": "pedidos",
+      "line": 10,
+      "reason": "feeds the property \"pedidos\" (packages/sync/test/drive.test.ts:51)"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "trocas",
+      "line": 10,
+      "reason": "feeds the property \"trocas\" (packages/sync/test/login.test.ts:27)"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "revogados",
+      "line": 11,
+      "reason": "feeds the property \"revogados\" (packages/sync/test/login.test.ts:27)"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "cofre",
+      "line": 45,
+      "reason": "feeds the property \"cofre\" (packages/sync/test/login.test.ts:49)"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "cofre",
+      "line": 93,
+      "reason": "feeds the property \"cofre\" (packages/sync/test/login.test.ts:95)"
+    },
+    {
+      "file": "packages/sync/test/login.test.ts",
+      "name": "cofre",
+      "line": 102,
+      "reason": "feeds the property \"cofre\" (packages/sync/test/login.test.ts:104)"
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "lista",
+      "line": 498,
+      "reason": "feeds the property \"lista\" (packages/core/src/filtros.ts:520)"
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "midia",
+      "line": 169,
+      "reason": "feeds the property \"midia\" (packages/core/src/filtros.ts:196)"
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "midia",
+      "line": 227,
+      "reason": "feeds the property \"midia\" (packages/core/src/filtros.ts:242)"
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "tamanhoMb",
+      "line": 178,
+      "reason": "feeds the property \"tamanhoMb\" (packages/core/src/filtros.ts:205)"
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "tamanhoMb",
+      "line": 231,
+      "reason": "feeds the property \"tamanhoMb\" (packages/core/src/filtros.ts:251)"
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "atr",
+      "line": 346,
+      "reason": "feeds the property \"atr\" (packages/core/src/filtros.ts:353)"
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "pontos",
+      "line": 497,
+      "reason": "feeds the property \"pontos\" (packages/core/src/filtros.ts:520)"
+    },
+    {
+      "file": "packages/core/src/filtros.ts",
+      "name": "contagens",
+      "line": 491,
+      "reason": "feeds the property \"contagens\" (packages/core/src/filtros.ts:520)"
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "acao",
+      "line": 48,
+      "reason": "feeds the property \"acao\" (packages/core/src/link.ts:79)"
+    },
+    {
+      "file": "packages/core/src/link.ts",
+      "name": "alvos",
+      "line": 57,
+      "reason": "feeds the property \"alvos\" (packages/core/src/link.ts:79)"
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "raiz",
+      "line": 31,
+      "reason": "feeds the property \"raiz\" (packages/core/test/casa-falsa.ts:107)"
+    },
+    {
+      "file": "packages/core/test/casa-falsa.ts",
+      "name": "projeto",
+      "line": 33,
+      "reason": "feeds the property \"projeto\" (packages/core/test/casa-falsa.ts:107)"
+    },
+    {
+      "file": "packages/core/test/controlador-adaptadores.test.ts",
+      "name": "ferramentas",
+      "line": 12,
+      "reason": "feeds the property \"ferramentas\" (packages/core/test/controlador-adaptadores.test.ts:82)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 18,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:22)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 29,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:29)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 53,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:53)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 65,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:65)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 77,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:77)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 91,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:91)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 101,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:101)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 113,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:113)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 132,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:132)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 238,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:238)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 281,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:281)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 293,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:293)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 305,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:305)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 315,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:315)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 331,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:331)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 344,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:344)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 358,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:358)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 367,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:367)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 381,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:381)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 396,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:396)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 408,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:408)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 422,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:422)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 461,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:461)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 488,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:488)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 537,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:537)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "casa",
+      "line": 566,
+      "reason": "feeds the property \"casa\" (packages/core/test/controlador-biblioteca.test.ts:566)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 21,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:22)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 29,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:29)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 53,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:53)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 65,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:65)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 77,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:77)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 91,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:91)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 121,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:121)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 132,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:132)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 182,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:182)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 193,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:193)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 408,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:408)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 422,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:422)"
+    },
+    {
+      "file": "packages/core/test/controlador-biblioteca.test.ts",
+      "name": "foto",
+      "line": 444,
+      "reason": "feeds the property \"foto\" (packages/core/test/controlador-biblioteca.test.ts:444)"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "campos",
+      "line": 116,
+      "reason": "feeds the property \"campos\" (packages/core/test/controlador-puro.test.ts:116)"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "corpo",
+      "line": 116,
+      "reason": "feeds the property \"corpo\" (packages/core/test/controlador-puro.test.ts:116)"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "nome",
+      "line": 215,
+      "reason": "feeds the property \"nome\" (packages/core/test/controlador-puro.test.ts:215)"
+    },
+    {
+      "file": "packages/core/test/controlador-puro.test.ts",
+      "name": "descricao",
+      "line": 215,
+      "reason": "feeds the property \"descricao\" (packages/core/test/controlador-puro.test.ts:215)"
+    },
+    {
+      "file": "packages/core/test/core.test.ts",
+      "name": "pacotes",
+      "line": 47,
+      "reason": "feeds the property \"pacotes\" (packages/core/test/core.test.ts:49)"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "naoCabe",
+      "line": 124,
+      "reason": "feeds the property \"naoCabe\" (packages/core/test/filtros.test.ts:125, packages/core/test/filtros.test.ts:132)"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "estado",
+      "line": 128,
+      "reason": "feeds the property \"estado\" (packages/core/test/filtros.test.ts:129, packages/core/test/filtros.test.ts:130, packages/core/test/filtros.test.ts:131)"
+    },
+    {
+      "file": "packages/core/test/filtros.test.ts",
+      "name": "ordem",
+      "line": 145,
+      "reason": "feeds the property \"ordem\" (packages/core/test/filtros.test.ts:145)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 112,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:116)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 120,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:120)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 141,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:141)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 157,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:157)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 167,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:167)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 177,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:177)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 199,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:199)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 212,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:212)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 230,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:230)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 237,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:237)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "de",
+      "line": 253,
+      "reason": "feeds the property \"de\" (packages/core/test/gravacao-atomica.test.ts:253)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "line": 120,
+      "reason": "feeds the property \"para\" (packages/core/test/gravacao-atomica.test.ts:120)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "line": 141,
+      "reason": "feeds the property \"para\" (packages/core/test/gravacao-atomica.test.ts:141)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "line": 157,
+      "reason": "feeds the property \"para\" (packages/core/test/gravacao-atomica.test.ts:157)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "line": 167,
+      "reason": "feeds the property \"para\" (packages/core/test/gravacao-atomica.test.ts:167)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "line": 177,
+      "reason": "feeds the property \"para\" (packages/core/test/gravacao-atomica.test.ts:177)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "line": 199,
+      "reason": "feeds the property \"para\" (packages/core/test/gravacao-atomica.test.ts:199)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "line": 212,
+      "reason": "feeds the property \"para\" (packages/core/test/gravacao-atomica.test.ts:212)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "line": 230,
+      "reason": "feeds the property \"para\" (packages/core/test/gravacao-atomica.test.ts:230)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "line": 237,
+      "reason": "feeds the property \"para\" (packages/core/test/gravacao-atomica.test.ts:237)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "para",
+      "line": 253,
+      "reason": "feeds the property \"para\" (packages/core/test/gravacao-atomica.test.ts:253)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "casa",
+      "line": 299,
+      "reason": "feeds the property \"casa\" (packages/core/test/gravacao-atomica.test.ts:302)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "casa",
+      "line": 367,
+      "reason": "feeds the property \"casa\" (packages/core/test/gravacao-atomica.test.ts:381)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "casa",
+      "line": 445,
+      "reason": "feeds the property \"casa\" (packages/core/test/gravacao-atomica.test.ts:448)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "novo",
+      "line": 485,
+      "reason": "feeds the property \"novo\" (packages/core/test/gravacao-atomica.test.ts:485)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "alvo",
+      "line": 368,
+      "reason": "feeds the property \"alvo\" (packages/core/test/gravacao-atomica.test.ts:381)"
+    },
+    {
+      "file": "packages/core/test/gravacao-atomica.test.ts",
+      "name": "agora",
+      "line": 371,
+      "reason": "feeds the property \"agora\" (packages/core/test/gravacao-atomica.test.ts:379)"
+    }
+  ]
+}
