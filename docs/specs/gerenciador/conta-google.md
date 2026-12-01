@@ -35,10 +35,10 @@ R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 - `apps/gerenciador/src/agente/account/local.ts:6` — perfil local e id do computador
 - `apps/gerenciador/src/agente/inicio.ts:119` — credenciais vindas do build
 - `apps/gerenciador/src/agente/account/account.ts:61` — `sem-login`: sai do estado e só apaga o cofre com o 401 do Drive
-- `apps/gerenciador/src/agente/rpc.ts:273` — chamadas de conta vindas da janela
+- `apps/gerenciador/src/agente/rpc.ts:276` — chamadas de conta vindas da janela
 - `apps/gerenciador/src/interface/src/features/account/AccountCard.tsx:64` — cartão em Ajustes
 - `apps/gerenciador/src/interface/src/features/installed/ChosenOnSite.tsx:8` — escolhidos no site
-- `apps/gerenciador/src/interface/src/state/events.ts:42` — foco da janela chama `accountFocus`
+- `apps/gerenciador/src/interface/src/state/events.ts:43` — foco da janela chama `accountFocus`
 
 ## Testes
 
@@ -53,7 +53,7 @@ R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 
 - Não funciona em produção: `googleClientIdDesktop` está vazio em `data/config.json` e o segredo `SA_GOOGLE_DESKTOP_SECRET` não existe no repositório.
 - O modo 600 do cofre só vale quando o arquivo é criado e não tem efeito no Windows. `apps/gerenciador/src/agente/account/cofre.ts:15`
-- `accountDismiss` aceita qualquer `itemId` de até 200 caracteres, mesmo fora dos escolhidos. `apps/gerenciador/src/agente/rpc.ts:279`
+- `accountDismiss` aceita qualquer `itemId` de até 200 caracteres, mesmo fora dos escolhidos. `apps/gerenciador/src/agente/rpc.ts:282`
 - Se o cofre não sai do disco, "Sair" engole o erro: a pessoa fica fora no estado, mas o próximo início volta logado. `apps/gerenciador/src/agente/account/account.ts:139`
 - "Sair" revoga o token no Google, e a revogação derruba o acesso do app em todos os computadores (R9 de `docs/specs/nucleo/login-google.md`). Quem está logado com a mesma conta em outro computador sai na próxima renovação, com "Sua sessão com o Google acabou". Falta decidir se o "Sair" comum só esquece o token (`esquecer`) e a revogação fica só para "Apagar meus dados do Drive". `apps/gerenciador/src/agente/account/account.ts:139`
 - O idioma nunca é sincronizado: `comIdioma` do `packages/sync` não é chamado pelo gerenciador.

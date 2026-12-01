@@ -32,10 +32,10 @@ R17. Plugin do marketplace `skills-dir` vira `kind: 'skill'`. Dois plugins ligad
 - `apps/gerenciador/src/agente/claude.ts:113` — plugins, skills e conectores no Claude Code
 - `apps/gerenciador/src/agente/catalog.ts:119` — índices de ligação ao catálogo
 - `apps/gerenciador/src/agente/files.ts` — leitura de git e de frontmatter sem rodar comando
-- `apps/gerenciador/src/agente/store.ts:44` — registro do "já tenho"
+- `apps/gerenciador/src/agente/store.ts:61` — registro do "já tenho"
 - `apps/gerenciador/src/agente/ops.ts:148` — passo `forget` ao remover
-- `apps/gerenciador/src/agente/rpc.ts:212` — `settings` e `mark`
-- `apps/gerenciador/src/agente/controller.ts:96` — `rescan`
+- `apps/gerenciador/src/agente/rpc.ts:190` — `settings` e `mark`
+- `apps/gerenciador/src/agente/controller.ts:97` — `rescan`
 
 ## Testes
 

@@ -1,9 +1,10 @@
 // O estado do agente: catálogo, o que está instalado, status, PC, uso e a fila.
 import { Worker } from 'node:worker_threads'
 import { join } from 'node:path'
+import { applyOverrides } from '@specialist-agent/core/hardware'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
-import type { Hardware, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
+import type { Hardware, HwErro, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { createClaude } from './claude.ts'
 import type { Ctx } from './env.ts'
@@ -120,30 +121,76 @@ export function createController(d: Deps) {
     return statuses
   }
 
-  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<T | null> {
+  /**
+   * Roda uma thread. Sem resposta útil, `erro` diz o motivo: a mensagem do que a thread lançou ou o código com que ela
+   * saiu calada. A janela monta o texto no idioma dela.
+   */
+  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<{ result: T | null; erro: HwErro | null }> {
     return new Promise((resolve) => {
+      const motivo = (e: unknown): HwErro => ({ motivo: String((e as Error)?.message || e) })
       let w: Worker
       try {
         w = new Worker(join(d.here, file), { workerData: data })
-      } catch {
-        return resolve(null)
+      } catch (e) {
+        return resolve({ result: null, erro: motivo(e) })
       }
       let result: T | null = null
       w.on('message', (m) => (result = onMessage(m) ?? result))
-      w.on('error', () => resolve(result))
-      w.on('exit', () => resolve(result))
+      w.on('error', (e) => resolve({ result, erro: result ? null : motivo(e) }))
+      w.on('exit', (code) => resolve({ result, erro: result ? null : { codigo: code } }))
     })
   }
 
-  async function detectHw(refresh = false) {
-    if (hw && !refresh) return hw
-    hw = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env) }, (m) => m as Hardware)
-    send('hw', hw)
-    return hw
+  /** O PC lido com a placa que a pessoa informou no Meu PC por cima (a mesma regra do --gpu e do --vram do terminal). */
+  function comPlaca(h: Hardware | null): Hardware | null {
+    const placa = settings.get().placa
+    if (!h?.pc || !placa) return h
+    try {
+      return { ...h, pc: applyOverrides(h.pc, placa) }
+    } catch {
+      return h
+    }
+  }
+
+  /** Manda à janela o PC de novo (a placa informada mudou). */
+  function mostrarHw() {
+    if (hw) send('hw', comPlaca(hw))
+  }
+
+  /** O que a detecção mede: a pasta base (o disco livre) e o PATH (as ferramentas). */
+  const chaveHw = () => ctx.base + '\0' + exec.path
+  /** A chave da leitura que está em `hw`. */
+  let hwChave = ''
+  /** A detecção que está rodando e a chave com que foi pedida. */
+  let lendoHw: { chave: string; p: Promise<Hardware | null> } | null = null
+
+  function detectHw(refresh = false): Promise<Hardware | null> {
+    const chave = chaveHw()
+    // Leitura com outra pasta base ou outro PATH (a janela pediu antes de chegar o PATH do shell de login) não serve.
+    if (hw && !refresh && hwChave === chave) return Promise.resolve(comPlaca(hw))
+    // Pedido no meio de uma detecção (a do início, outro clique em "Detectar de novo"): espera a mesma, sem outra thread.
+    if (lendoHw && lendoHw.chave === chave) return lendoHw.p
+    // A pasta base ou o PATH mudou no meio: detecta de novo depois da que está rodando.
+    const antes = lendoHw?.p
+    const p: Promise<Hardware | null> = (antes ? antes.then(lerHw, lerHw) : lerHw()).finally(() => {
+      if (lendoHw?.p === p) lendoHw = null
+    })
+    lendoHw = { chave, p }
+    return p
+  }
+
+  async function lerHw() {
+    const chave = chaveHw()
+    const { result, erro } = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
+    hwChave = chave
+    // A thread caiu: a janela recebe o motivo e fica com a última leitura que deu certo (se houver).
+    hw = result || { ...(hw || { pc: null, prereqs: {}, discoLivre: null }), erro: erro || {} }
+    send('hw', comPlaca(hw))
+    return comPlaca(hw)
   }
 
   async function refreshUsage() {
-    const r = await runWorker<UsageByDays>('usage-worker.mjs', { ctx: { projectsDir: ctx.projectsDir, usageFile: ctx.usageFile } }, (m) => {
+    const { result: r } = await runWorker<UsageByDays>('usage-worker.mjs', { ctx: { projectsDir: ctx.projectsDir, usageFile: ctx.usageFile } }, (m) => {
       const msg = m as { type: string; done?: number; total?: number; totals?: UsageByDays }
       if (msg.type === 'progress') send('progress', { kind: 'usage', done: msg.done || 0, total: msg.total || 0 })
       return msg.type === 'done' ? msg.totals : null
@@ -152,6 +199,9 @@ export function createController(d: Deps) {
       usage = r
       send('usage', usage)
       pushState()
+    } else {
+      // Sem resultado (a thread caiu depois de mandar progresso): a janela solta o botão e mostra o erro, em vez de "lendo".
+      send('progress', { kind: 'usage', done: 0, total: 0, erro: true })
     }
     return usage
   }
@@ -218,6 +268,7 @@ export function createController(d: Deps) {
     stateForWindow,
     checkUpdates,
     detectHw,
+    mostrarHw,
     refreshUsage,
     handleRequest,
     refreshRemote,
@@ -233,7 +284,7 @@ export function createController(d: Deps) {
       return feed
     },
     get hw() {
-      return hw
+      return comPlaca(hw)
     },
     get usage() {
       return usage

@@ -40,7 +40,7 @@ R27. Cada passo `exec` ou `shell` tem dois limites: 15 minutos sem nenhuma saíd
 
 - `apps/gerenciador/src/agente/jobs.ts:57` — a fila; passo e limites de tempo em `:84`; execução de uma tarefa em `:178`; cancelar, responder e limpar em `:252`
 - `apps/gerenciador/src/agente/rpc.ts:200` — `cancel`, `answer` e `clearJobs` vindos da janela
-- `apps/gerenciador/src/agente/controller.ts:170` — o que roda depois de cada tarefa
+- `apps/gerenciador/src/agente/controller.ts:220` — o que roda depois de cada tarefa
 - `apps/gerenciador/src/agente/exec.ts:125` — processos filhos; `:276` — a marca da tarefa em cada processo e a morte só dos dela
 - `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:42` — quais tarefas abrem e "Limpar"
 - `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:20` — cartão da tarefa

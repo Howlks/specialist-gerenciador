@@ -66,7 +66,7 @@ const lista = (v: unknown, max = 200): string[] => {
 const sim = (v: unknown) => v === true
 
 /** O que a janela pode mudar (`lastCheck` é só do agente). */
-const DA_JANELA: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate']
+const DA_JANELA: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa']
 
 /** Só passa ajustes conhecidos e com valores válidos. */
 export const ajustesValidos = (patch: unknown): Partial<Settings> => soAjustesValidos(patch, DA_JANELA)
@@ -221,7 +221,10 @@ export function criarRpc(d: RpcDeps) {
         // perde a marca do app; senão voltaria como "já tenho", sem a pasta e sem como removê-la.
         if (ctx.base !== antiga) for (const e of c.entries) if (e.source === 'folder' && e.itemId && registry.get().items[e.itemId]?.via === 'app') registry.unmark(e.itemId)
         await c.rescan()
+        // O disco livre do Meu PC é o da pasta base: outra pasta pode estar em outro disco.
+        c.detectHw(true).catch(() => undefined)
       }
+      if (valido.placa !== undefined) c.mostrarHw()
       if (valido.autoUpdate !== undefined) atualizacao.setAuto(s.autoUpdate)
       return { settings: s, lang: lang(), paths: paths() }
     },
