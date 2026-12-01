@@ -1,5 +1,5 @@
-// specialist-agent perfil: liga só o que a tarefa usa (video, web, dados, jogos...) e guarda o resto na biblioteca.
-// perfil --restaurar volta ao estado de antes do primeiro perfil.
+// specialist-agent perfil: enables only what the job uses (video, web, dados, jogos...) and stashes the rest in the library.
+// perfil --restaurar goes back to the state before the first profile.
 import { NOME_IA, type IA } from '@specialist-agent/core/controlador/tipos'
 import type { Controlador } from '@specialist-agent/core/node/controlador/controlador'
 import { UsageError, flagText, type Flags } from '../args.ts'
@@ -24,7 +24,7 @@ function listar(ctl: Controlador): number {
   return 0
 }
 
-/** --ia não dito: o Claude Code (o primeiro atendido), ou a primeira IA que estiver no computador. */
+/** --ia not given: Claude Code (the first one supported), or the first AI found on the computer. */
 function iasPedidas(ctl: Controlador, flags: Flags): IA[] {
   const pedida = lerIa(flagText(flags, 'ia'))
   if (pedida === 'todas') return ctl.presentes()

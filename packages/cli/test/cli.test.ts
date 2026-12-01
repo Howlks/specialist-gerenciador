@@ -1,4 +1,4 @@
-// O terminal de verdade (só leitura), o Pro sem internet, os argumentos e o conector MCP.
+// The real terminal (read only), Pro without internet, the arguments and the MCP connector.
 import { describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'

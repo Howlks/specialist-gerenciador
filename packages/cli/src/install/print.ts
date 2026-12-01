@@ -1,4 +1,4 @@
-// Mostra o plano de instalação no terminal, com todos os comandos antes de rodar.
+// Shows the install plan in the terminal, with all commands before running.
 import { advancedText } from '@specialist-agent/core/catalog'
 import { OS_NAMES } from '@specialist-agent/core/hardware'
 import type { Plan } from '@specialist-agent/core/plan'
@@ -77,7 +77,7 @@ export function printPlan(plan: Plan, { catalogNote }: { catalogNote?: string } 
   say(c.dim(wrap('Cada projeto vem direto do repositório original no GitHub. Estrelas não garantem segurança: confira os comandos acima. Você instala por sua conta e risco.', 2)))
 }
 
-/** Uso avançado: o risco de cada pack e de cada item marcado, antes da pergunta de instalar. */
+/** Advanced use: the risk of each pack and of each flagged item, before the install question. */
 export function printAdvanced(items: readonly CatalogItem[], packs: readonly Pack[]): void {
   if (!items.length && !packs.length) return
   say()

@@ -1,6 +1,6 @@
-// Conector MCP do Specialist Agent: o próprio Claude (ou outro agente) busca no catálogo, vê packs,
-// confere o PC e monta o plano. Instalar mesmo só com a confirmação da pessoa: o conector manda o pedido
-// para o agente local, que abre o gerenciador com o plano, ou devolve os comandos para ela rodar.
+// Specialist Agent MCP connector: Claude itself (or another agent) searches the catalog, views packs,
+// checks the PC and builds the plan. Actually installing only with the user's confirmation: the connector sends the request
+// to the local agent, which opens the manager with the plan, or returns the commands for the user to run.
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -22,14 +22,14 @@ import { TOOLS_CONTROLADOR, ferramentasDoControlador } from './controlador.ts'
 
 const BR = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
 
-// Português no Brasil ou com o sistema em português; inglês no resto do mundo.
+// Portuguese in Brazil or with the system in Portuguese; English in the rest of the world.
 function mcpLang(env: Record<string, string | undefined> = process.env): 'pt' | 'en' {
   if (/^pt/i.test(env.LANG || env.LC_ALL || '')) return 'pt'
   try {
     const o = Intl.DateTimeFormat().resolvedOptions()
     if (/^pt/i.test(o.locale) || BR.test(o.timeZone)) return 'pt'
   } catch {
-    // sem Intl completo: inglês
+    // no full Intl: English
   }
   return 'en'
 }
@@ -42,7 +42,7 @@ const pick = (m: CatalogItem | Pack, f: string, lang: Lang): string => {
 }
 type Seg = { nivel?: string; revisado?: { nivel?: string } }
 
-/** Busca também nos textos em inglês do item. */
+/** Also searches the item's English texts. */
 function matchesEnglish(m: CatalogItem, words: string[]): boolean {
   const en = (m as Localizable).en
   if (!en) return false
@@ -65,7 +65,7 @@ function itemCard(m: CatalogItem, lang: Lang, packs: readonly Pack[]) {
   }
 }
 
-/** Uso avançado: o risco (e o aviso de rede) que o agente precisa mostrar à pessoa antes de instalar. */
+/** Advanced use: the risk (and the network warning) the agent needs to show the user before installing. */
 const advancedWarning = (m: CatalogItem | Pack, lang: Lang) =>
   isAdvanced(m) ? { risk: advancedText(m, 'risco', lang), network: advancedText(m, 'rede', lang) || null } : null
 
@@ -110,18 +110,18 @@ export const TOOLS = [
 ]
 
 type Esquema = Record<string, unknown>
-// Sem as descrições dos parâmetros: o esquema curto do modo compacto.
+// Without the parameter descriptions: the short schema of compact mode.
 const semDescricoes = (e: unknown): unknown => {
   if (Array.isArray(e)) return e.map(semDescricoes)
   if (!e || typeof e !== 'object') return e
   return Object.fromEntries(Object.entries(e as Esquema).filter(([k, v]) => !(k === 'description' && typeof v === 'string')).map(([k, v]) => [k, semDescricoes(v)]))
 }
 
-/** A lista que vai no tools/list. No modo compacto, descrições curtas e sem as dos parâmetros (menos tokens em toda conversa). */
+/** The list that goes in tools/list. In compact mode, short descriptions and none for the parameters (fewer tokens in every conversation). */
 export const listaDeFerramentas = (compacto = false) =>
   TOOLS.map((t) => ({ name: t.name, description: compacto ? t.curta : t.description, inputSchema: compacto ? semDescricoes(t.inputSchema) : t.inputSchema }))
 
-/** Resposta curta: sem campos vazios, nulos, dicas e a checagem de segurança detalhada. */
+/** Short response: without empty fields, nulls, tips and the detailed security check. */
 export function podar(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(podar)
   if (!v || typeof v !== 'object') return v
@@ -135,14 +135,14 @@ export function podar(v: unknown): unknown {
   return out
 }
 
-/** O agente às vezes manda um id só, como texto, em vez da lista. */
+/** The agent sometimes sends a single id, as text, instead of the list. */
 const listaDeIds = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof ids === 'string' ? [ids] : [])
 
-// A mesma leitura do terminal (resolveTargets do núcleo): "pack:", "combo:" e "pacote:" viram os itens do pack,
-// um código SA- vira os itens dele, alvo vazio é pulado e o que não existe volta em "unknown" com o tipo.
+// The same parsing as the terminal (resolveTargets from the core): "pack:", "combo:" and "pacote:" become the pack items,
+// an SA- code becomes its items, an empty target is skipped and what does not exist comes back in "unknown" with the type.
 export const expandIds = (ids: unknown, index: CatalogIndex) => resolveTargets(listaDeIds(ids), index)
 
-/** Manda o pedido para o agente local (liga o agente instalado se estiver desligado). Ele abre o gerenciador com o plano. */
+/** Sends the request to the local agent (starts the installed agent if it is stopped). It opens the manager with the plan. */
 async function pedirAoGerenciador(ids: string[], os: OS): Promise<boolean> {
   const c = caminhos(os)
   if (await pedirAoAgente(c, ids)) return true
@@ -156,11 +156,11 @@ export interface ToolOptions {
   os?: OS
   lang?: Lang
   detect?: () => PC
-  /** Entrega o pedido ao gerenciador (no teste, uma função falsa). */
+  /** Delivers the request to the manager (in the test, a fake function). */
   pedir?: (ids: string[], os: OS) => Promise<boolean>
-  /** O controlador de contexto (no teste, um com a pasta falsa). Criado só no primeiro uso. */
+  /** The context controller (in the test, one with the fake folder). Created only on first use. */
   controlador?: () => Controlador
-  /** A IA que chamou (do initialize do MCP); null enquanto o cliente é desconhecido. */
+  /** The AI that called (from the MCP initialize); null while the client is unknown. */
   ia?: () => IA | null
 }
 
@@ -168,7 +168,7 @@ type Args = Record<string, unknown>
 type Saida = Record<string, unknown>
 export type Tools = Record<string, (args: Args) => Saida | Promise<Saida>>
 
-/** Cada ferramenta devolve um objeto; o servidor transforma em texto JSON para o agente. */
+/** Each tool returns an object; the server turns it into JSON text for the agent. */
 export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = pedirAoGerenciador, controlador = abrirControlador, ia = () => null }: ToolOptions): Tools {
   const index = indexCatalog(catalog)
   let pc: PC | null = null

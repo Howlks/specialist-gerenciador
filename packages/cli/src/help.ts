@@ -1,4 +1,4 @@
-// Textos de ajuda, em português.
+// Help texts, in Portuguese.
 import type { Catalog } from '@specialist-agent/core/types'
 import type { Command } from './args.ts'
 import { c, say, BRAND, CLI } from './ui.ts'

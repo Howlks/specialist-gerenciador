@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Entrada do terminal do Specialist Agent.
+// Specialist Agent terminal entry point.
 export {}
 
 const major = Number(process.versions.node.split('.')[0])

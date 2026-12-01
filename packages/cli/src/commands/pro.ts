@@ -1,4 +1,4 @@
-// specialist-agent pro [instalar] [nome...]
+// specialist-agent pro [instalar] [name...]
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'

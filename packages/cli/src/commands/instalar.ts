@@ -1,4 +1,4 @@
-// specialist-agent instalar <alvos> [--simular] [--sim] [--sistema win|mac|linux]
+// specialist-agent instalar <targets> [--simular] [--sim] [--sistema win|mac|linux]
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { advancedItems, advancedPacksFor, indexCatalog, isAdvanced } from '@specialist-agent/core/catalog'
@@ -14,7 +14,7 @@ import { executePlan } from '../install/execute.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
 import { CLI, ask, c, fail, isYes, say, wrap } from '../ui.ts'
 
-/** O computador para o plano: detectado e/ou informado com --gpu, --vram e --ram. */
+/** The computer for the plan: detected and/or given with --gpu, --vram and --ram. */
 function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
   const overrides = { gpu: flagText(flags, 'gpu'), vram: flagText(flags, 'vram'), ram: flagText(flags, 'ram') }
   if (!needed && overrides.gpu == null && overrides.vram == null && overrides.ram == null) return null
@@ -22,7 +22,7 @@ function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
   return applyOverrides(detected, overrides)
 }
 
-/** Na simulação de outro sistema, os instaladores que esse sistema costuma ter (Linux sem Homebrew, com apt-get e sudo). */
+/** When simulating another system, the installers that system usually has (Linux without Homebrew, with apt-get and sudo). */
 const NA_PREVIA: Record<OS, readonly string[]> = { win: ['winget'], mac: ['brew'], linux: ['apt-get', 'sudo'] }
 export const temNaPrevia = (os: OS) => (cmd: string) => NA_PREVIA[os].includes(cmd)
 
@@ -56,7 +56,7 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
   const here = currentOS(process.platform)
   const sistema = flagText(flags, 'sistema')
   const os = sistema ? parseOS(sistema) : here
-  // --sistema é só para ver o plano: mesmo igual a este sistema, sem --simular é recusado (em todo sistema).
+  // --sistema is only for viewing the plan: even when equal to this system, without --simular it is refused (on every system).
   if (sistema && !flags.simular) throw new UsageError('--sistema só funciona junto com --simular (para ver o plano de outro sistema).')
   const preview = os !== here
   const list = resolveDeps(ids, index.byId).ids.map((id) => index.byId[id]!)
@@ -64,7 +64,7 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
   const pc = readPC(flags, os, needsPC)
   const base = defaultBase()
   const home = homedir()
-  // Simulando outro sistema não dá para checar o que já está instalado lá: mostra como instalaria tudo.
+  // Simulating another system there is no way to check what is already installed there: shows how it would install everything.
   const plan = buildPlan(
     ids,
     cat,
@@ -84,12 +84,12 @@ export async function cmdInstalar(targets: string[], flags: Flags): Promise<numb
   )
   printPlan(plan, { catalogNote: 'Catálogo com ' + catalogNote(res) + (preview ? `. Simulação para ${OS_NAMES[os]}: os pré-requisitos aparecem como se faltassem.` : '') })
   const active = plan.items.filter((it) => it.status !== 'skip')
-  // Uso avançado: o aviso aparece sempre antes da pergunta, e o --sim sozinho não basta para instalar.
+  // Advanced use: the warning always appears before the question, and --sim alone is not enough to install.
   const advItems = advancedItems(
     active.map((it) => it.m.id),
     index.byId,
   )
-  // Packs de uso avançado: os pedidos pelo nome e os que valem para os itens do plano (código SA-, item solto).
+  // Advanced-use packs: the ones requested by name and the ones that apply to the plan items (SA- code, single item).
   const pedidos = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
   for (const p of advancedPacksFor(active.map((it) => it.m.id), cat.pacotes)) pedidos.add(p.id)
   const advPacks = cat.pacotes.filter((p) => pedidos.has(p.id))

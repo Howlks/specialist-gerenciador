@@ -1,4 +1,4 @@
-// Distribui o comando digitado para o módulo certo e trata os erros de uso.
+// Dispatches the typed command to the right module and handles usage errors.
 import { CatalogError, indexCatalog } from '@specialist-agent/core/catalog'
 import type { Catalog } from '@specialist-agent/core/types'
 import { COMMANDS, UsageError, checkFlags, parseArgs, type Command, type Flags } from './args.ts'
@@ -27,7 +27,7 @@ function catalogOrNull(): Catalog | null {
   }
 }
 
-/** Sem comando: no terminal de verdade, oferece abrir o gerenciador; senão, mostra a ajuda. */
+/** No command: in a real terminal, offers to open the manager; otherwise, shows the help. */
 async function semComando(flags: Flags, version: string): Promise<number> {
   if (flags.versao && !flags.ajuda) {
     say(`${BRAND} ${version}`)
@@ -109,7 +109,7 @@ export async function run(argv: readonly string[]): Promise<number> {
     printHelp(topic, { version, catalog: catalogOrNull() })
     return 0
   }
-  // --versao junto de um comando mostra só a versão, como sem comando: o comando não roda.
+  // --versao together with a command shows only the version, as with no command: the command does not run.
   if (flags.versao) {
     say(`${BRAND} ${version}`)
     return 0

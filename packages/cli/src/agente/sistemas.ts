@@ -1,8 +1,8 @@
-// Atalhos, início automático e o comando no terminal, em cada sistema. Tudo na conta do usuário, sem administrador.
-// Windows: menu Iniciar, área de trabalho, pasta Inicializar e a entrada em Configurações > Aplicativos.
-// Mac: o app "Specialist Agent" em ~/Applications (abre pelo Launchpad e pelo Spotlight) e um LaunchAgent.
-// Linux: a entrada no menu de aplicativos e o início automático da sessão (XDG).
-// Nos três: os links specialist-agent:// do site, registrados só para o usuário e tirados ao desinstalar.
+// Shortcuts, autostart and the terminal command, on each system. Everything in the user's account, without administrator.
+// Windows: Start menu, desktop, Startup folder and the entry in Settings > Apps.
+// Mac: the "Specialist Agent" app in ~/Applications (opens from Launchpad and Spotlight) and a LaunchAgent.
+// Linux: the entry in the applications menu and the session autostart (XDG).
+// On all three: the site's specialist-agent:// links, registered for the user only and removed on uninstall.
 import { psTexto } from '@specialist-agent/gerenciador/agente/sistema'
 
 export const NOME = 'Specialist Agent'
@@ -10,7 +10,7 @@ const EDITOR = 'Herbert Vicente Cotta Julio'
 export const ROTULO_MAC = 'br.com.specialistagent.agente'
 const CHAVE_WINDOWS = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SpecialistAgent'
 const PROTOCOLO = 'specialist-agent'
-/** Só na conta do usuário (HKCU\Software\Classes), nunca no computador todo (HKLM). */
+/** Only in the user's account (HKCU\Software\Classes), never for the whole computer (HKLM). */
 export const CHAVE_PROTOCOLO_WINDOWS = `HKCU:\\Software\\Classes\\${PROTOCOLO}`
 const ID_APP_LINK_MAC = 'br.com.specialistagent.link'
 export const DESKTOP_LINK_LINUX = 'specialist-agent-link.desktop'
@@ -25,7 +25,7 @@ export interface Alvo {
   logs: string
   inicioAutomatico: boolean
   areaDeTrabalho: boolean
-  /** Registra os links specialist-agent:// (padrão: sim). */
+  /** Registers the specialist-agent:// links (default: yes). */
   protocolo?: boolean
 }
 
@@ -34,41 +34,41 @@ export interface Alvo {
 const soAscii = (s: string) => /^[\x20-\x7e]*$/.test(s)
 
 /**
- * Comando no terminal (specialist-agent.cmd). O cmd.exe lê o .cmd na página de código do console, e um caminho com
- * acento (C:\Users\João) gravado em UTF-8 viraria lixo. Por isso o caminho dentro da pasta do usuário vai como
- * %USERPROFILE%, que o cmd.exe troca na hora. Se ainda sobrar letra fora do ASCII (pasta fora do perfil), o console
- * passa para UTF-8 só enquanto o comando roda e volta para a página de antes. Nas duas formas, a expansão atrasada
- * fica desligada dentro do .cmd, para um ! do caminho chegar inteiro.
+ * Terminal command (specialist-agent.cmd). cmd.exe reads the .cmd in the console code page, and a path with an
+ * accent (C:\Users\João) written in UTF-8 would turn into garbage. So the path inside the home folder goes as
+ * %USERPROFILE%, which cmd.exe expands on the spot. If a non-ASCII letter still remains (folder outside the profile), the console
+ * switches to UTF-8 only while the command runs and goes back to the previous page. In both forms, delayed expansion
+ * stays off inside the .cmd, so a ! in the path arrives intact.
  */
 export function comandoWindows(node: string, carregador: string, perfil?: string): string {
   const base = perfil?.replace(/[\\/]+$/, '')
-  // Um % no texto do .cmd abriria uma variável: dobrado, vale como letra.
+  // A % in the .cmd text would open a variable: doubled, it counts as a letter.
   const literal = (s: string) => s.replace(/%/g, '%%')
   const caminho = (p: string) => (base && p.toLowerCase().startsWith(base.toLowerCase() + '\\') ? '%USERPROFILE%' + literal(p.slice(base.length)) : literal(p))
   const linha = `"${caminho(node)}" "${caminho(carregador)}" %*`
-  // Com a expansão atrasada ligada (cmd /v:on, ou pelo registro), o cmd comeria um ! do caminho: o .cmd a desliga.
+  // With delayed expansion on (cmd /v:on, or through the registry), cmd would eat a ! in the path: the .cmd turns it off.
   const comeco = ['@echo off', 'setlocal DisableDelayedExpansion']
   if (soAscii(linha)) return [...comeco, linha, ''].join('\r\n')
   return [...comeco, `for /f "tokens=2 delims=:." %%a in ('chcp') do set "SA_PAGINA=%%a"`, 'chcp 65001 >nul', linha, 'set "SA_SAIDA=%errorlevel%"', 'if defined SA_PAGINA chcp %SA_PAGINA% >nul', 'exit /b %SA_SAIDA%', ''].join('\r\n')
 }
 
-/** O script de configurar escreve esta linha quando mudou o PATH do usuário e guardou o valor de antes na cópia. */
+/** The configure script writes this line when it changed the user's PATH and saved the previous value in the backup. */
 export const MARCA_PATH_MUDOU = 'PATH-MUDOU'
-/** E esta quando mudou o PATH que estava ausente ou vazio: não havia valor de antes, e a cópia não foi gravada. */
+/** And this one when it changed a PATH that was missing or empty: there was no previous value, and the backup was not written. */
 export const MARCA_PATH_MUDOU_SEM_COPIA = 'PATH-MUDOU-SEM-COPIA'
 const CHAVE_AMBIENTE = 'Environment'
 const DESTE_BIN = "($_ -and ([Environment]::ExpandEnvironmentVariables($_).TrimEnd('\\') -ieq $bin.TrimEnd('\\')))"
 const SEM_EXPANDIR = '[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames'
-// Gravar pelo registro não avisa os programas abertos; apagar uma variável que não existe avisa (WM_SETTINGCHANGE) e não muda nada.
+// Writing through the registry does not notify open programs; deleting a variable that does not exist notifies (WM_SETTINGCHANGE) and changes nothing.
 const AVISAR_AMBIENTE = "[Environment]::SetEnvironmentVariable('SPECIALIST_AGENT_AVISO', $null, 'User')"
-/** O aviso abre o ambiente de verdade do usuário: com a chave de um teste, ele não entra no script. */
+/** The notification opens the user's real environment: with a test key, it does not go into the script. */
 const avisarAmbiente = (chave: string, recuo: string) => (chave === CHAVE_AMBIENTE ? [recuo + AVISAR_AMBIENTE] : [])
 
 /**
- * A pasta do comando no PATH do usuário. Lê e grava o valor cru do registro, com o tipo que ele já tem: entradas como
- * %USERPROFILE%\bin continuam com a variável. Antes de mudar, guarda o valor de antes em `copia` e diz PATH-MUDOU.
- * Com o PATH ausente ou vazio não há o que guardar: a cópia de uma instalação anterior sai e a marca é
- * PATH-MUDOU-SEM-COPIA. `chave` só muda nos testes, para não tocar no ambiente de verdade.
+ * The command folder in the user's PATH. Reads and writes the raw registry value, with the type it already has: entries like
+ * %USERPROFILE%\bin keep the variable. Before changing, saves the previous value in `copia` and says PATH-MUDOU.
+ * With PATH missing or empty there is nothing to save: the backup from a previous installation goes away and the marker is
+ * PATH-MUDOU-SEM-COPIA. `chave` only changes in tests, so the real environment is not touched.
  */
 export function linhasPathWindows(bin: string, copia: string, chave = CHAVE_AMBIENTE): string[] {
   return [
@@ -87,7 +87,7 @@ export function linhasPathWindows(bin: string, copia: string, chave = CHAVE_AMBI
   ]
 }
 
-/** Tira a pasta do comando do PATH do usuário. Sem ela lá, o valor não é regravado. */
+/** Removes the command folder from the user's PATH. Without it there, the value is not rewritten. */
 export function linhasTirarPathWindows(bin: string, chave = CHAVE_AMBIENTE): string[] {
   return [
     `$bin = ${psTexto(bin)}`,
@@ -105,19 +105,19 @@ export function linhasTirarPathWindows(bin: string, chave = CHAVE_AMBIENTE): str
   ]
 }
 
-/** As pastas especiais do Windows que recebem atalho: menu Iniciar, área de trabalho e Inicializar. */
+/** The Windows special folders that get a shortcut: Start menu, desktop and Startup. */
 export type PastaWindows = 'Programs' | 'Desktop' | 'Startup'
 export const PASTAS_WINDOWS: PastaWindows[] = ['Programs', 'Desktop', 'Startup']
-/** Só os testes passam: as três pastas como texto, no lugar das pastas de verdade do usuário. Vazio é pasta ausente. */
+/** Only tests pass this: the three folders as text, in place of the user's real folders. Empty means a missing folder. */
 export type PastasWindows = Record<PastaWindows, string>
-/** Os scripts escrevem "SEM-PASTA <nome>" quando a pasta especial não existe e o atalho de lá foi pulado. */
+/** The scripts write "SEM-PASTA <nome>" when the special folder does not exist and the shortcut there was skipped. */
 export const MARCA_SEM_PASTA = 'SEM-PASTA'
 const ATALHO_ABRIR = NOME
 const ATALHO_INICIO = `${NOME} (agente)`
 
 /**
- * `PastaDe` devolve a pasta especial, ou vazio quando ela não existe (área de trabalho redirecionada para um lugar que
- * saiu do ar, por exemplo). `ArquivoDoAtalho` devolve o caminho do .lnk; sem a pasta, escreve SEM-PASTA e não devolve nada.
+ * `PastaDe` returns the special folder, or empty when it does not exist (desktop redirected to a place that
+ * went offline, for example). `ArquivoDoAtalho` returns the .lnk path; without the folder, it writes SEM-PASTA and returns nothing.
  */
 function linhasPastaDe(pastas?: PastasWindows): string[] {
   return [
@@ -130,8 +130,8 @@ function linhasPastaDe(pastas?: PastasWindows): string[] {
 }
 
 /**
- * Cria os atalhos do configurar. Sem o atalho pedido (--sem-atalho, --sem-inicio), o que uma configuração anterior
- * criou sai. Pasta especial ausente não para o script: o atalho de lá é pulado, com a linha SEM-PASTA.
+ * Creates the configure shortcuts. Without the requested shortcut (--sem-atalho, --sem-inicio), what a previous configuration
+ * created goes away. A missing special folder does not stop the script: the shortcut there is skipped, with the SEM-PASTA line.
  */
 export function linhasAtalhosWindows(a: Pick<Alvo, 'node' | 'carregador' | 'inicioAutomatico' | 'areaDeTrabalho'> & { icone: string }, pastas?: PastasWindows): string[] {
   const arg = (...partes: string[]) => psTexto(`"${a.carregador}" ${partes.join(' ')}`)
@@ -163,8 +163,8 @@ export function linhasAtalhosWindows(a: Pick<Alvo, 'node' | 'carregador' | 'inic
 }
 
 /**
- * Tira os atalhos no remover. A lista $atalhos (que a conferência de sobras usa) é montada um a um: pasta especial
- * ausente fica fora dela, com a linha SEM-PASTA, em vez de derrubar a lista inteira.
+ * Removes the shortcuts on remove. The $atalhos list (which the leftover check uses) is built one by one: a missing special
+ * folder stays out of it, with the SEM-PASTA line, instead of breaking the whole list.
  */
 export function linhasTirarAtalhosWindows(pastas?: PastasWindows): string[] {
   const atalhos: [PastaWindows, string][] = [['Programs', ATALHO_ABRIR], ['Desktop', ATALHO_ABRIR], ['Startup', ATALHO_INICIO]]
@@ -177,10 +177,10 @@ export function linhasTirarAtalhosWindows(pastas?: PastasWindows): string[] {
 }
 
 /**
- * O começo dos dois scripts. O Node lê a saída do PowerShell como UTF-8, e o PowerShell 5.1 escreve na página de código
- * do console e manda o registro de progresso em CLIXML para o stderr: sem estas linhas, um caminho com acento chega
- * trocado e a mensagem de erro chega enterrada no CLIXML. Com 'Stop', o erro que para o script sai como texto simples
- * no stderr e o script termina com 1.
+ * The start of both scripts. Node reads PowerShell's output as UTF-8, and PowerShell 5.1 writes in the console code page
+ * and sends the progress record as CLIXML to stderr: without these lines, a path with an accent arrives
+ * garbled and the error message arrives buried in the CLIXML. With 'Stop', the error that stops the script comes out as plain text
+ * on stderr and the script exits with 1.
  */
 export function cabecalhoWindows(preferencia: 'Stop' | 'SilentlyContinue'): string[] {
   return [
@@ -214,7 +214,7 @@ export function scriptConfigurarWindows(a: Alvo & { icone: string; tamanhoKb: nu
   ].join('\n')
 }
 
-/** O link specialist-agent:// abre "node iniciar.mjs link <link>". O "%1" vai entre aspas e o comando link recusa sobras. */
+/** The specialist-agent:// link opens "node iniciar.mjs link <link>". The "%1" goes in quotes and the link command refuses leftovers. */
 export const comandoProtocoloWindows = (node: string, carregador: string) => `"${node}" "${carregador}" link "%1"`
 
 function linhasProtocoloWindows(node: string, carregador: string, icone: string): string[] {
@@ -233,9 +233,9 @@ function linhasProtocoloWindows(node: string, carregador: string, icone: string)
 const linhasTirarProtocoloWindows = () => [`Remove-Item -Path ${psTexto(CHAVE_PROTOCOLO_WINDOWS)} -Recurse -Force -ErrorAction SilentlyContinue`]
 
 /**
- * Tira atalhos, protocolo, a entrada em Aplicativos e o PATH. No fim confere o que ficou: escreve uma linha para cada
- * sobra e sai com 1, para o remover não apagar as pastas e dizer "removido" com restos apontando para elas.
- * Pasta especial ausente não é sobra: o script escreve SEM-PASTA e, sem outra coisa que ficou, sai com 0.
+ * Removes shortcuts, protocol, the entry in Apps and the PATH. At the end checks what stayed: writes one line for each
+ * leftover and exits with 1, so remove does not delete the folders and say "removido" with leftovers pointing to them.
+ * A missing special folder is not a leftover: the script writes SEM-PASTA and, with nothing else left, exits with 0.
  */
 export function scriptRemoverWindows(bin: string, chaveAmbiente = 'Environment'): string {
   return [
@@ -249,8 +249,8 @@ export function scriptRemoverWindows(bin: string, chaveAmbiente = 'Environment')
 }
 
 /**
- * O fim do script de remover: uma linha para cada atalho de $atalhos e cada chave que ainda existe, e PATH se a pasta
- * $bin continua nele. Com alguma sobra, sai com 1.
+ * The end of the remove script: one line for each shortcut in $atalhos and each key that still exists, and PATH if the folder
+ * $bin is still in it. With any leftover, exits with 1.
  */
 export function linhasSobrasWindows(chaves: string[], chaveAmbiente = 'Environment'): string[] {
   return [
@@ -267,7 +267,7 @@ export function linhasSobrasWindows(chaves: string[], chaveAmbiente = 'Environme
 const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const sh = (s: string) => "'" + s.replace(/'/g, "'\\''") + "'"
 
-/** Info.plist do app que abre o gerenciador (LSUIElement: não fica pulando no Dock enquanto abre). */
+/** Info.plist of the app that opens the manager (LSUIElement: it does not keep bouncing in the Dock while it opens). */
 export function infoPlistMac(versao: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -291,7 +291,7 @@ export function infoPlistMac(versao: string): string {
 
 export const executavelMac = (node: string, carregador: string) => `#!/bin/sh\n# Abre o gerenciador do Specialist Agent (liga o agente se precisar).\nexec ${sh(node)} ${sh(carregador)} abrir "$@"\n`
 
-/** LaunchAgent: liga o agente ao entrar na conta. AbandonProcessGroup deixa a atualização reiniciar o agente. */
+/** LaunchAgent: starts the agent on login. AbandonProcessGroup lets the update restart the agent. */
 export function launchAgentMac(a: Pick<Alvo, 'node' | 'carregador' | 'logs'>): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -315,13 +315,13 @@ export function launchAgentMac(a: Pick<Alvo, 'node' | 'carregador' | 'logs'>): s
 `
 }
 
-/** Texto entre aspas para o AppleScript. */
+/** Quoted text for AppleScript. */
 const asTexto = (s: string) => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'
 
 /**
- * O app que recebe os links no Mac. O macOS entrega o link por Apple Event (não pela linha de comando),
- * então ele é um applet do AppleScript (osacompile, que vem no sistema) com "on open location".
- * Fica dentro da pasta do agente, fora do Launchpad, e sai junto com ela.
+ * The app that receives the links on Mac. macOS delivers the link by Apple Event (not on the command line),
+ * so it is an AppleScript applet (osacompile, which comes with the system) with "on open location".
+ * It lives inside the agent folder, outside Launchpad, and goes away with it.
  */
 export function appleScriptLinkMac(node: string, carregador: string): string[] {
   const base = `quoted form of ${asTexto(node)} & " " & quoted form of ${asTexto(carregador)}`
@@ -335,7 +335,7 @@ export function appleScriptLinkMac(node: string, carregador: string): string[] {
   ]
 }
 
-/** Comandos do PlistBuddy que dão ao applet o id próprio, o esquema specialist-agent e escondem o ícone do Dock. */
+/** PlistBuddy commands that give the applet its own id, the specialist-agent scheme, and hide the Dock icon. */
 export const plistLinkMac = (): string[] => [
   'Delete :CFBundleIdentifier',
   `Add :CFBundleIdentifier string ${ID_APP_LINK_MAC}`,
@@ -349,10 +349,10 @@ export const plistLinkMac = (): string[] => [
   `Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string ${PROTOCOLO}`,
 ]
 
-// ---------- Linux e o comando no Mac ----------
+// ---------- Linux and the command on Mac ----------
 
-/** Exec= de um .desktop: argumentos entre aspas, com \\ " ` $ escapados e % dobrado (especificação do freedesktop:
- *  um % solto vira código de campo, como %u ou %f). */
+/** Exec= of a .desktop: arguments in quotes, with \\ " ` $ escaped and % doubled (freedesktop specification:
+ *  a lone % becomes a field code, like %u or %f). */
 const execDesktop = (args: string[]) => args.map((a) => '"' + a.replace(/[\\"`$]/g, (m) => '\\' + m).replace(/%/g, '%%') + '"').join(' ')
 
 export function desktopAbrirLinux(a: Pick<Alvo, 'node' | 'carregador'>, icone: string): string {
@@ -381,7 +381,7 @@ X-GNOME-Autostart-enabled=true
 `
 }
 
-/** Recebe os links specialist-agent:// (x-scheme-handler). %u fica sem aspas, como pede a especificação. */
+/** Receives the specialist-agent:// links (x-scheme-handler). %u stays unquoted, as the specification asks. */
 export function desktopLinkLinux(a: Pick<Alvo, 'node' | 'carregador'>): string {
   return `[Desktop Entry]
 Type=Application
@@ -394,7 +394,7 @@ MimeType=${MIME_PROTOCOLO};
 `
 }
 
-/** Tira o specialist-agent do mimeapps.list (o xdg-mime grava lá o padrão do esquema). */
+/** Removes specialist-agent from mimeapps.list (xdg-mime writes the scheme default there). */
 export function semProtocoloMimeapps(texto: string): string {
   return texto
     .split('\n')
@@ -404,5 +404,5 @@ export function semProtocoloMimeapps(texto: string): string {
 
 export const comandoUnix = (node: string, carregador: string) => `#!/bin/sh\nexec ${sh(node)} ${sh(carregador)} "$@"\n`
 
-/** O texto é o comando que o agente gera (aponta para o carregador dele)? Só esse arquivo o agente regrava ou apaga. */
+/** Is the text the command the agent generates (pointing to its loader)? Only that file is rewritten or deleted by the agent. */
 export const ehComandoUnixNosso = (texto: string, carregador: string) => texto.startsWith('#!/bin/sh\nexec ') && texto.endsWith(` ${sh(carregador)} "$@"\n`)

@@ -1,4 +1,4 @@
-// O marketplace de plugins do Claude Code (.claude-plugin/marketplace.json) e o plugin que liga o conector MCP.
+// The Claude Code plugin marketplace (.claude-plugin/marketplace.json) and the plugin that enables the MCP connector.
 import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -38,7 +38,7 @@ describe('marketplace do Claude Code', () => {
     expect(ler('packages/cli/package.json').name).toBe('specialist-agent')
   })
 
-  // Um npx falso no começo do PATH: o lançador tem de passar os argumentos, a saída e o código de saída.
+  // A fake npx at the start of PATH: the launcher has to pass on the arguments, the output and the exit code.
   it('o lançador abre o npx do sistema e sai com o código dele', () => {
     const dir = mkdtempSync(join(tmpdir(), 'sa-conector-'))
     if (process.platform === 'win32') writeFileSync(join(dir, 'npx.cmd'), '@echo off\r\necho ARGS %*\r\nexit /b 7\r\n')

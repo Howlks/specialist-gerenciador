@@ -1,4 +1,4 @@
-// Servidor MCP pelo stdin/stdout (JSON-RPC, uma mensagem por linha). Erros vão para o stderr.
+// MCP server over stdin/stdout (JSON-RPC, one message per line). Errors go to stderr.
 import { createInterface } from 'node:readline'
 import type { IA } from '@specialist-agent/core/controlador/tipos'
 import { loadCliCatalog } from '../context.ts'
@@ -15,17 +15,17 @@ export interface RpcMessage {
 }
 
 export interface OpcoesMcp {
-  /** Descrições curtas e respostas sem espaços nem campos vazios: menos tokens. */
+  /** Short descriptions and responses without whitespace or empty fields: fewer tokens. */
   compacto?: boolean
-  /** Recebe o nome do cliente (claude-code, cursor-vscode, codex-mcp-client) no initialize. */
+  /** Receives the client name (claude-code, cursor-vscode, codex-mcp-client) in initialize. */
   cliente?: (nome: string | undefined) => void
 }
 
 type RpcReply = { jsonrpc: '2.0'; id: RpcMessage['id']; result?: unknown; error?: { code: number; message: string } }
 
-/** Responde uma mensagem JSON-RPC. Devolve null para notificações. */
+/** Answers a JSON-RPC message. Returns null for notifications. */
 export async function handleMessage(msg: RpcMessage, tools: Tools, version: string, opcoes: OpcoesMcp = {}): Promise<RpcReply | null> {
-  // Uma linha JSON que não é um objeto (null, número, lista) recebe erro e não derruba o conector.
+  // A JSON line that is not an object (null, number, list) gets an error and does not bring the connector down.
   if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } }
   const reply = (result: unknown): RpcReply | null => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, result })
   const error = (code: number, message: string): RpcReply | null => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, error: { code, message } })

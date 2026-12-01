@@ -1,5 +1,5 @@
-// specialist-agent biblioteca: guarda itens fora do contexto (~/.specialist-agent/biblioteca) e devolve quando quiser.
-// Nada é apagado: cada item vai com o caminho de volta no manifesto.
+// specialist-agent biblioteca: stashes items outside the context (~/.specialist-agent/biblioteca) and restores them when you want.
+// Nothing is deleted: each item goes with its way back in the manifest.
 import { formatarTokens } from '@specialist-agent/core/controlador/tokens'
 import { NOME_IA, type IA, type ItemContexto } from '@specialist-agent/core/controlador/tipos'
 import type { Controlador, ResultadoMudanca } from '@specialist-agent/core/node/controlador/controlador'
@@ -12,7 +12,7 @@ const nomes = (lista: readonly ItemContexto[], max = 12) => {
   return n.length > max ? `${n.slice(0, max).join(', ')} e mais ${n.length - max}` : n.join(', ')
 }
 
-/** Mostra o que mudou (ou mudaria, com --simular). */
+/** Shows what changed (or would change, with --simular). */
 export function mostrarMudanca(r: ResultadoMudanca): void {
   const titulo = r.perfil ? `Perfil ${c.bold(r.perfil)} no ${NOME_IA[r.ia]}` : NOME_IA[r.ia]
   say()
@@ -58,7 +58,7 @@ export async function biblioteca(ctl: Controlador, rest: string[], flags: Flags)
   const [primeira, ...alvos] = rest
   const acao = primeira ? ACOES[primeira.toLowerCase()] : 'listar'
   if (!acao) throw new UsageError(`Ação desconhecida: ${primeira}. Use guardar, devolver ou roteador.`)
-  // Só o roteador lê --projeto: nas outras ações a opção seria jogada fora sem aviso.
+  // Only the router reads --projeto: in the other actions the flag would be thrown away without warning.
   if (flags.projeto && acao !== 'roteador') throw new UsageError(`A opção --projeto só serve para ${CLI} biblioteca roteador.`)
   const pedida = lerIa(flagText(flags, 'ia'))
   const ias = pedida && pedida !== 'todas' ? [pedida] : ctl.presentes()

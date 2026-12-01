@@ -1,4 +1,4 @@
-// Abrir, parar e remover com um agente falso no ar (#124). Só rede local, pasta temporária e SA_HOME.
+// Open, stop and remove with a fake agent up (#124). Only local network, temporary folder and SA_HOME.
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -16,10 +16,10 @@ afterEach(() => {
   for (const s of servidores.splice(0)) s.close()
 })
 
-/** Os cabeçalhos Authorization que os agentes falsos receberam (quem recebe o código secreto). */
+/** The Authorization headers the fake agents received (who gets the secret code). */
 const autorizacoes: string[] = []
 
-/** Agente falso: responde /saude e ignora /api/desligar (não desliga). */
+/** Fake agent: answers /saude and ignores /api/desligar (does not stop). */
 function agenteFalso(versao: string, porta = 0, pid = 1): Promise<number> {
   return new Promise((ok, erro) => {
     const s = createServer((req, res) => {
@@ -99,13 +99,13 @@ describe('remover com o agente no ar que não desliga', () => {
 describe('o código secreto só vai a quem o estado nomeia (#130)', () => {
   it('outro processo na porta (pid diferente do estado) não é o agente e nunca recebe o código', async () => {
     const porta = await agenteFalso('1.0.0', 0, 7)
-    const { home, c } = casa(porta) // o estado diz pid 1; quem responde é o pid 7
+    const { home, c } = casa(porta) // the state says pid 1; the one answering is pid 7
     autorizacoes.length = 0
     expect(await agenteDoEstado(c.estado)).toBeNull()
     expect(await pedirAoAgente(c, ['x'])).toBe(false)
     const alvo = { porta, token: TOKEN, pid: 1 }
     await expect(chamarAgente(alvo, '/api/pedido', { ids: ['x'] })).rejects.toThrow()
-    // Quem está na porta já não é o agente: nada a desligar.
+    // Whoever is on the port is no longer the agent: nothing to stop.
     expect(await desligar(alvo)).toBe(true)
     const antes = process.env.SA_HOME
     process.env.SA_HOME = home
@@ -138,7 +138,7 @@ describe('o código secreto só vai a quem o estado nomeia (#130)', () => {
   it('esperarAgente acompanha o estado: a porta que o agente gravou depois é a que vale', async () => {
     const porta = await agenteFalso('2.0.0')
     const { c } = casa(porta)
-    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: porta + 1, pid: 1 })) // porta errada no começo
+    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: porta + 1, pid: 1 })) // wrong port at first
     setTimeout(() => writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta, pid: 1 })), 400)
     expect((await esperarAgente(c.estado, 5000))?.porta).toBe(porta)
   })
@@ -161,9 +161,9 @@ describe('parar e remover sem o estado achar o agente (#130)', () => {
     try {
       porta = await agenteFalso('1.0.0', 47821)
     } catch {
-      return t.skip() // a porta padrão está em uso nesta máquina
+      return t.skip() // the default port is in use on this machine
     }
-    const { home, c } = casa(porta, false) // sem o código, o estado não lê
+    const { home, c } = casa(porta, false) // without the code, the state does not read
     await comHome(home, async () => {
       expect(await cmdAgente(['parar'], {})).toBe(1)
       expect(await cmdAgente(['remover'], {})).toBe(1)
@@ -180,16 +180,16 @@ describe('parar e remover sem o estado achar o agente (#130)', () => {
       return t.skip()
     }
     const { home, c } = casa(porta)
-    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: 1 })) // sem pid
+    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: 1 })) // no pid
     await comHome(home, async () => {
       expect(await cmdAgente(['parar'], {})).toBe(0)
     })
   })
 
   it('a trava nomeia um agente vivo que o estado não acha: parar e remover recusam', async () => {
-    const { home, c } = casa(1) // porta 1: ninguém responde
+    const { home, c } = casa(1) // port 1: nobody answers
     writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: 1 }))
-    writeFileSync(c.estado + '.lock', String(process.pid)) // um processo vivo
+    writeFileSync(c.estado + '.lock', String(process.pid)) // a live process
     await comHome(home, async () => {
       expect(await cmdAgente(['parar'], {})).toBe(1)
       expect(await cmdAgente(['remover'], {})).toBe(1)

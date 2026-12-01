@@ -1,5 +1,5 @@
-// Ferramentas MCP do controlador de contexto: a IA acha e carrega só o que a tarefa precisa, sob demanda,
-// e vê o que um perfil ligaria. Ranking local: sem rede e sem modelo. Nenhuma ferramenta muda o disco.
+// MCP tools of the context controller: the AI finds and loads only what the job needs, on demand,
+// and sees what a profile would enable. Local ranking: no network and no model. No tool changes the disk.
 import type { IA } from '@specialist-agent/core/controlador/tipos'
 import type { Controlador } from '@specialist-agent/core/node/controlador/controlador'
 import { CLIENTES_MCP } from '../controlador.ts'
@@ -29,7 +29,7 @@ export const TOOLS_CONTROLADOR = [
 
 type Args = Record<string, unknown>
 
-/** O cliente MCP não se identificou como um dos atendidos: nada é lido nem mudado em nenhuma IA. */
+/** The MCP client did not identify itself as one of the supported ones: nothing is read or changed in any AI. */
 const DESCONHECIDO = `Unknown MCP client. Clients served: ${CLIENTES_MCP}.`
 
 export function ferramentasDoControlador(ctl: () => Controlador, ia: () => IA | null) {
@@ -58,7 +58,7 @@ export function ferramentasDoControlador(ctl: () => Controlador, ia: () => IA | 
       const quem = ia()
       if (!quem) return { error: DESCONHECIDO }
       try {
-        // Só simula: quem muda o disco é a pessoa, no terminal. Não existe "confirmado": a IA não confirma por ela.
+        // Only simulates: the user is the one who changes the disk, in the terminal. There is no "confirmado": the AI does not confirm for them.
         const r = ctl().aplicarPerfil(String(nome), quem, { simular: true })
         return {
           perfil: r.perfil,

@@ -1,4 +1,4 @@
-// Onde o terminal acha o catálogo e a versão, e como atualiza o catálogo com --atualizar.
+// Where the terminal finds the catalog and the version, and how it updates the catalog with --atualizar.
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -10,25 +10,25 @@ import type { Flags } from './args.ts'
 import { c, fmtDate, say, tilde, wrap } from './ui.ts'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-// No pacote do npm, o catálogo fica ao lado do arquivo (dist/); no repositório, usa o da raiz.
+// In the npm package, the catalog sits next to the file (dist/); in the repository, it uses the one at the root.
 const NO_PACOTE = join(HERE, 'catalog.json')
 const CATALOG_PATH = existsSync(NO_PACOTE) ? NO_PACOTE : join(HERE, '..', '..', '..', 'catalog', 'catalog.json')
 const USER_DIR = join(homedir(), '.specialist-agent')
 const CACHE_PATH = join(USER_DIR, 'catalog.json')
 
-/** Pasta onde os programas ficam: ~/SpecialistAgent. */
+/** Folder where the programs live: ~/SpecialistAgent. */
 export const defaultBase = (home: string = homedir()) => join(home, BASE_DIR_NAME)
 
-/** Pasta dist do pacote em uso: as threads, o catálogo, os ícones e a janela do gerenciador. */
+/** dist folder of the package in use: the threads, the catalog, the icons and the manager window. */
 export const DIST = HERE
 
-/** Versão do pacote (x.y.z), a mesma do agente. */
+/** Package version (x.y.z), the same as the agent's. */
 export function versaoPacote(): string {
   try {
     const v = (JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8')) as { version?: string }).version
     if (v && /^\d+\.\d+\.\d+/.test(v)) return v
   } catch {
-    // código do repositório: versão de desenvolvimento
+    // repository code: development version
   }
   return '0.0.0'
 }
@@ -38,12 +38,12 @@ export function readVersion(): string {
   try {
     if (existsSync(file)) return 'v' + (JSON.parse(readFileSync(file, 'utf8')) as { version: string }).version
   } catch {
-    // sem package.json: versão de desenvolvimento
+    // no package.json: development version
   }
   return 'versão de desenvolvimento'
 }
 
-/** O catálogo que vem com o programa, ou a cópia atualizada se for mais nova. */
+/** The catalog that comes with the program, or the updated copy if it is newer. */
 export const loadCliCatalog = (): LoadedCatalog => loadCatalog({ path: CATALOG_PATH, cachePath: CACHE_PATH })
 
 export function catalogNote(res: LoadedCatalog): string {
@@ -51,7 +51,7 @@ export function catalogNote(res: LoadedCatalog): string {
   return res.source === 'cache' ? `${when}, cópia baixada em ${tilde(res.path)}` : when
 }
 
-/** Carrega o catálogo. Com --atualizar, baixa um novo antes (nunca sem pedir). */
+/** Loads the catalog. With --atualizar, downloads a new one first (never without asking). */
 export async function getCatalog(flags: Flags): Promise<LoadedCatalog> {
   let res = loadCliCatalog()
   if (res.cacheProblem) say(c.yellow(`  A cópia baixada do catálogo (${tilde(res.cacheProblem)}) está com problema; usei a que vem com o programa.`))

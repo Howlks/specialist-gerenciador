@@ -1,18 +1,18 @@
-// Specialist Agent Pro: baixa o repositório privado e copia os pacotes para o projeto.
+// Specialist Agent Pro: downloads the private repository and copies the packages into the project.
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { c, say, tilde } from '../ui.ts'
 
-/** Página de apoio do site: doações por Pix e GitHub Sponsors. O Pro ainda não abriu. */
+/** Site support page: donations by Pix and GitHub Sponsors. Pro has not opened yet. */
 export const APOIE_URL = 'https://specialistagent.com.br/apoie'
 
 declare const __SA_SPONSORS__: string | undefined
 /**
- * Dono do repositório do Pro, gravado no pacote na hora do build. Só vem preenchido com pro.ligado = true no
- * data/config.json (desligado por padrão), e aí é a conta patrocinada (apoio.githubSponsors): o GitHub Sponsors só dá
- * acesso a repositório da conta patrocinada. Preencher o Sponsors só para doações não abre o Pro.
+ * Owner of the Pro repository, written into the package at build time. It is only filled in with pro.ligado = true in
+ * data/config.json (off by default), and then it is the sponsored account (apoio.githubSponsors): GitHub Sponsors only gives
+ * access to repositories of the sponsored account. Filling in Sponsors only for donations does not open Pro.
  */
 const SPONSORS_OWNER = typeof __SA_SPONSORS__ === 'string' ? __SA_SPONSORS__ : ''
 export const proRepoOf = (owner: string) => (owner ? `${owner}/specialist-agent-pro` : '')
@@ -42,7 +42,7 @@ export function buyUrl(env: Env = process.env): string | null {
 
 export type SyncResult = { ok: true; stale?: boolean; error?: string } | { ok: false; reason: 'notgit' | 'clone'; error?: string }
 
-/** Baixa (ou atualiza) o repositório privado. Nunca pergunta senha no terminal. */
+/** Downloads (or updates) the private repository. Never asks for a password in the terminal. */
 export function syncProRepo(repo: string, dir: string, env: Env = process.env): SyncResult {
   const gitEnv = { ...env, GIT_TERMINAL_PROMPT: '0' }
   const opts = { stdio: ['ignore', 'inherit', 'pipe'] as ('ignore' | 'inherit' | 'pipe')[], env: gitEnv, encoding: 'utf8' as const, windowsHide: true }
@@ -66,13 +66,13 @@ function packDescription(dir: string): string {
     const d = j.descricao || j.description
     if (typeof d === 'string' && d.trim()) return d.trim()
   } catch {
-    // sem pack.json: tenta o README
+    // no pack.json: tries the README
   }
   try {
     const line = readFileSync(join(dir, 'README.md'), 'utf8').split(/\r?\n/).map((l) => l.replace(/^#+\s*/, '').trim()).find(Boolean)
     if (line) return line
   } catch {
-    // sem README
+    // no README
   }
   return ''
 }
@@ -84,7 +84,7 @@ export interface ProPack {
   parts: string[]
 }
 
-/** Pacotes = pastas em packs/ que têm agents/ ou skills/. */
+/** Packages = folders in packs/ that have agents/ or skills/. */
 export function listPacks(proDir: string): ProPack[] {
   const root = join(proDir, 'packs')
   if (!existsSync(root)) return []
@@ -98,7 +98,7 @@ export function listPacks(proDir: string): ProPack[] {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
-/** Só arquivos comuns; atalhos (links) ficam de fora. */
+/** Only regular files; shortcuts (links) are left out. */
 function walkFiles(dir: string, base = dir, out: string[] = []): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name)
@@ -124,7 +124,7 @@ export interface CopyFile {
   state: 'new' | 'same' | 'conflict'
 }
 
-/** Lista o que vai ser copiado e o que já existe no projeto. */
+/** Lists what will be copied and what already exists in the project. */
 export function planPackCopy(packs: ProPack[], projectDir: string): CopyFile[] {
   const files: CopyFile[] = []
   const planned = new Set<string>()
@@ -155,8 +155,8 @@ export interface CopyResult {
 }
 
 /**
- * Copia. Quando o arquivo já existe com outro conteúdo, pergunta antes (decide).
- * decide devolve 'yes', 'no', 'all' (sim para todos) ou 'none' (não para todos).
+ * Copies. When the file already exists with other content, asks first (decide).
+ * decide returns 'yes', 'no', 'all' (yes to all) or 'none' (no to all).
  */
 export async function copyPackFiles(files: CopyFile[], decide: (f: CopyFile) => Promise<Decision>): Promise<CopyResult> {
   const res: CopyResult = { copied: [], kept: [], same: [], failed: [] }

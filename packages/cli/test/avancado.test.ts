@@ -1,5 +1,5 @@
-// Uso avançado no terminal: a trava do --sim roda aqui dentro, com o executePlan trocado por um falso.
-// Nenhum comando de instalação de verdade roda neste teste, nem se a trava quebrar.
+// Advanced use in the terminal: the --sim gate runs here, with executePlan replaced by a fake.
+// No real install command runs in this test, not even if the gate breaks.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const executar = vi.hoisted(() => vi.fn(() => ({ ok: [], manual: [], skipped: [], failed: [] })))

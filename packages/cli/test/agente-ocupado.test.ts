@@ -1,4 +1,4 @@
-// O agente ocupado: logo depois de ligar ele pode demorar a responder o /saude, e não pode parecer desligado.
+// The busy agent: right after starting it may be slow to answer /saude, and it must not look stopped.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,7 +7,7 @@ import { agenteDoEstadoComPaciencia } from '../src/agente/processo.ts'
 
 const TOKEN = 'x'.repeat(40)
 
-/** Estado e trava numa pasta temporária. A trava é do pid dado; o estado nomeia `pidEstado`. */
+/** State and lock in a temporary folder. The lock belongs to the given pid; the state names `pidEstado`. */
 function casa(pidTrava: number | null, pidEstado = process.pid) {
   const pasta = mkdtempSync(join(tmpdir(), 'sa-cli-ocupado-'))
   mkdirSync(pasta, { recursive: true })
@@ -17,7 +17,7 @@ function casa(pidTrava: number | null, pidEstado = process.pid) {
   return estado
 }
 
-/** fetch falso: as `falhas` primeiras perguntas estouram o tempo, as seguintes respondem com o pid dado. */
+/** Fake fetch: the first `falhas` requests time out, the following ones answer with the given pid. */
 function fetchOcupado(falhas: number, pid = process.pid) {
   let n = 0
   const f = (async () => {

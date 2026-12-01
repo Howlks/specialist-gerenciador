@@ -1,6 +1,6 @@
-// Dono do repositório privado do Pro, decidido na hora do build a partir do data/config.json.
-// O Pro tem a própria chave (pro.ligado, desligada por padrão): preencher o GitHub Sponsors só para receber doações
-// não abre o Pro. Ligado, o repositório fica na conta patrocinada, porque o GitHub Sponsors só dá acesso a repositório dela.
+// Owner of the private Pro repository, decided at build time from data/config.json.
+// Pro has its own switch (pro.ligado, off by default): filling in GitHub Sponsors only to receive donations
+// does not open Pro. When on, the repository lives in the sponsored account, because GitHub Sponsors only gives access to its repositories.
 
 interface ConfigPro {
   apoio?: { githubSponsors?: unknown }

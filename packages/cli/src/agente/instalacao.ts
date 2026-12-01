@@ -1,4 +1,4 @@
-// Instala, configura e remove o agente no computador do usuário (sem administrador).
+// Installs, configures and removes the agent on the user's computer (without administrator).
 import { spawn, spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -47,13 +47,13 @@ const rodar: Run = (cmd, args) => {
 
 const PS = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand']
 
-/** As linhas que um script escreveu, sem as vazias. */
+/** The lines a script wrote, without the empty ones. */
 const linhasDe = (saida: string) => saida.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
 
-/** Pasta do pacote (onde estão dist/ e package.json) a partir da pasta dist em uso. */
+/** Package folder (where dist/ and package.json are) from the dist folder in use. */
 export const pacoteDe = (distDir: string) => dirname(distDir)
 
-/** A versão instalada a que esta pasta dist pertence (~/.specialist-agent/agente/versoes/x.y.z/dist), ou null. */
+/** The installed version this dist folder belongs to (~/.specialist-agent/agente/versoes/x.y.z/dist), or null. */
 export function versaoDaPasta(distDir: string, c: Caminhos): string | null {
   const pkg = resolve(pacoteDe(distDir))
   return dirname(pkg) === resolve(c.versoes) ? pkg.slice(resolve(c.versoes).length + 1) : null
@@ -71,12 +71,12 @@ function tamanhoKb(pasta: string): number {
   try {
     andar(pasta)
   } catch {
-    // tamanho é só informativo
+    // size is only informative
   }
   return total / 1024
 }
 
-/** Copia o pacote em uso (npx ou outra pasta) para versoes/x.y.z. */
+/** Copies the package in use (npx or another folder) to versoes/x.y.z. */
 export function copiarPacote(pkgDir: string, c: Caminhos, versao: string): string {
   const destino = join(c.versoes, versao)
   if (resolve(pkgDir) === resolve(destino)) return destino
@@ -84,13 +84,13 @@ export function copiarPacote(pkgDir: string, c: Caminhos, versao: string): strin
   mkdirSync(destino, { recursive: true })
   for (const item of ['dist', 'package.json', 'README.md', 'LICENSE']) {
     const de = join(pkgDir, item)
-    // Sem fs.cpSync: no Windows ele derruba o processo quando a pasta do usuário tem acento (veja copiar.ts).
+    // No fs.cpSync: on Windows it crashes the process when the home folder has an accent (see copiar.ts).
     if (existsSync(de)) copiarPasta(de, join(destino, item))
   }
   return destino
 }
 
-/** Escreve o carregador e aponta para a versão (guardando a anterior para voltar se a nova nem abrir). Os dois por temporário e troca de nome. */
+/** Writes the loader and points it to the version (keeping the previous one to go back to if the new one does not even open). Both via temporary file and rename. */
 export function marcarVersao(c: Caminhos, versao: string) {
   mkdirSync(c.agente, { recursive: true })
   const anterior = versaoAtual(c.agente)
@@ -98,7 +98,7 @@ export function marcarVersao(c: Caminhos, versao: string) {
   gravarTexto(c.atual, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
 }
 
-/** O que a pessoa escolheu em `agente configurar` (--sem-inicio, --sem-atalho, --sem-protocolo). Uma atualização pelo npx respeita isto. */
+/** What the user chose in `agente configurar` (--sem-inicio, --sem-atalho, --sem-protocolo). An update via npx respects this. */
 export interface Preferencias {
   inicioAutomatico: boolean
   areaDeTrabalho: boolean
@@ -107,7 +107,7 @@ export interface Preferencias {
 
 const arquivoPreferencias = (c: Caminhos) => join(c.agente, 'preferencias.json')
 
-/** As escolhas guardadas, ou null (primeira instalação, instalação antiga ou arquivo que não dá para ler). */
+/** The saved choices, or null (first installation, old installation or a file that cannot be read). */
 export function lerPreferencias(c: Caminhos): Preferencias | null {
   try {
     const j = JSON.parse(readFileSync(arquivoPreferencias(c), 'utf8')) as Partial<Preferencias>
@@ -128,11 +128,11 @@ export interface Configuracao {
   c: Caminhos
   node: string
   versao: string
-  /** Pasta dist da versão (de onde vêm os ícones). */
+  /** dist folder of the version (where the icons come from). */
   distDir: string
   inicioAutomatico: boolean
   areaDeTrabalho: boolean
-  /** Registra os links specialist-agent:// do site (padrão: sim). */
+  /** Registers the site's specialist-agent:// links (default: yes). */
   protocolo?: boolean
   run?: Run
 }
@@ -143,7 +143,7 @@ function gravarExecutavel(arquivo: string, texto: string) {
   chmodSync(arquivo, 0o755)
 }
 
-/** O arquivo do comando existe e é o que o agente gerou (não é link nem de outra ferramenta, como o npm i -g)? */
+/** Does the command file exist and is it the one the agent generated (not a link and not from another tool, like npm i -g)? */
 function comandoEhNosso(c: Caminhos): boolean {
   try {
     const st = lstatSync(c.comando)
@@ -153,25 +153,25 @@ function comandoEhNosso(c: Caminhos): boolean {
   }
 }
 
-/** Linhas do `feito` que começam assim são avisos, não sucesso: quem imprime mostra com outro símbolo. */
+/** Lines of `feito` that start like this are warnings, not success: whoever prints them shows another symbol. */
 export const PREFIXO_AVISO = 'aviso: '
 
-/** As pastas especiais do Windows que o script não achou (uma linha SEM-PASTA para cada). */
+/** The Windows special folders the script did not find (one SEM-PASTA line for each). */
 const pastasAusentes = (linhas: string[]): PastaWindows[] => PASTAS_WINDOWS.filter((p) => linhas.includes(`${MARCA_SEM_PASTA} ${p}`))
 
 const NOME_DA_PASTA: Record<PastaWindows, string> = { Programs: 'a pasta do menu Iniciar', Desktop: 'a pasta da área de trabalho', Startup: 'a pasta Inicializar' }
 
-/** O aviso de pasta ausente. `faltou` diz o que deixou de ser criado; null quando o script só ia tirar o atalho de lá. */
+/** The missing-folder warning. `faltou` says what was not created; null when the script was only going to remove the shortcut from there. */
 const avisoSemPasta = (pasta: PastaWindows, faltou: string | null) => `${PREFIXO_AVISO}${NOME_DA_PASTA[pasta]} não foi encontrada` + (faltou ? `, então ${faltou}` : ': se havia um atalho lá, ele ficou')
 
-/** Grava o comando do terminal (Mac e Linux) só se o lugar está livre ou já é nosso. Devolve o aviso, ou null se gravou. */
+/** Writes the terminal command (Mac and Linux) only if the spot is free or already ours. Returns the warning, or null if it wrote. */
 function gravarComandoUnix(c: Caminhos, node: string): string | null {
   if (lstatSync(c.comando, { throwIfNoEntry: false }) && !comandoEhNosso(c)) return `${PREFIXO_AVISO}o comando specialist-agent no terminal não foi criado: já existe outro arquivo em ${c.comando} (não mexi nele)`
   gravarExecutavel(c.comando, comandoUnix(node, c.carregador))
   return null
 }
 
-/** Ícone .icns do Mac a partir do PNG, com as ferramentas do próprio macOS (sips e iconutil). */
+/** Mac .icns icon from the PNG, with macOS's own tools (sips and iconutil). */
 function iconeMac(png: string, destino: string, run: Run) {
   const conjunto = join(tmpdir(), `sa-icone-${process.pid}.iconset`)
   apagar(conjunto)
@@ -190,11 +190,11 @@ const desktopLinux = (c: Caminhos) => join(c.home, '.local', 'share', 'applicati
 const inicioLinux = (c: Caminhos) => join(c.home, '.config', 'autostart', 'specialist-agent-agente.desktop')
 export const linkLinux = (c: Caminhos) => join(c.home, '.local', 'share', 'applications', DESKTOP_LINK_LINUX)
 export const mimeappsLinux = (c: Caminhos) => join(c.home, '.config', 'mimeapps.list')
-/** O app que recebe os links no Mac fica dentro da pasta do agente: sai junto quando o agente sai. */
+/** The app that receives the links on Mac lives inside the agent folder: it goes away when the agent goes away. */
 export const appLinkMac = (c: Caminhos) => join(c.agente, `${NOME} Link.app`)
 const LSREGISTER = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 
-/** Registra os links specialist-agent:// só para este usuário. Windows fica no script de configurar (HKCU). */
+/** Registers the specialist-agent:// links for this user only. Windows does it in the configure script (HKCU). */
 function registrarProtocolo(o: Pick<Configuracao, 'os' | 'c' | 'node'> & { run: Run }): boolean {
   const { c, run } = o
   if (o.os === 'mac') {
@@ -204,7 +204,7 @@ function registrarProtocolo(o: Pick<Configuracao, 'os' | 'c' | 'node'> & { run: 
     if (r.status !== 0) return false
     const plist = join(app, 'Contents', 'Info.plist')
     for (const cmd of plistLinkMac()) run('/usr/libexec/PlistBuddy', ['-c', cmd, plist])
-    // O Info.plist mudou: assina de novo (assinatura local), senão o Mac com Apple Silicon recusa abrir.
+    // Info.plist changed: sign again (local signing), otherwise a Mac with Apple Silicon refuses to open it.
     run('codesign', ['--force', '--sign', '-', app])
     return run(LSREGISTER, ['-f', app]).status === 0
   }
@@ -218,7 +218,7 @@ function registrarProtocolo(o: Pick<Configuracao, 'os' | 'c' | 'node'> & { run: 
   return true
 }
 
-/** Tira o registro dos links. No Windows, o script de remover apaga a chave do HKCU. */
+/** Removes the links registration. On Windows, the remove script deletes the HKCU key. */
 function tirarProtocolo(o: { os: OS; c: Caminhos; run: Run }) {
   const { c, run } = o
   if (o.os === 'mac') {
@@ -237,13 +237,13 @@ function tirarProtocolo(o: { os: OS; c: Caminhos; run: Run }) {
   }
 }
 
-/** Atalhos, início automático e o comando no terminal. Devolve o que foi feito, para mostrar. */
+/** Shortcuts, autostart and the terminal command. Returns what was done, to show. */
 export function configurar(o: Configuracao): string[] {
   const { c, os } = o
   const run = o.run || rodar
   const feito: string[] = []
   let avisoComando: string | null = null
-  /** Windows sem a pasta Inicializar: o atalho do início automático não foi criado. */
+  /** Windows without the Startup folder: the autostart shortcut was not created. */
   let semInicio = false
   mkdirSync(c.agente, { recursive: true })
   for (const n of ['icone.png', 'icone.ico']) {
@@ -255,16 +255,16 @@ export function configurar(o: Configuracao): string[] {
 
   if (os === 'win') {
     mkdirSync(c.bin, { recursive: true })
-    // %USERPROFILE% só vale no .cmd quando a instalação está na pasta do usuário de verdade (não num SA_HOME de teste).
+    // %USERPROFILE% only works in the .cmd when the installation is really in the home folder (not in a test SA_HOME).
     const perfil = process.env.USERPROFILE && resolve(process.env.USERPROFILE).toLowerCase() === resolve(c.home).toLowerCase() ? c.home : undefined
     writeFileSync(c.comando, comandoWindows(o.node, c.carregador, perfil))
     const copiaDoPath = join(c.raiz, 'path-antes.txt')
     const script = scriptConfigurarWindows({ ...alvo, icone: join(c.agente, 'icone.ico'), tamanhoKb: tamanhoKb(join(c.versoes, o.versao)), copiaDoPath })
     const r = run('powershell.exe', [...PS, psCodificado(script)])
     if (r.status !== 0) throw new Error(`não consegui criar os atalhos do Windows: ${(r.stderr || r.stdout).trim().slice(0, 300)}`)
-    // As marcas do script valem pela linha inteira: uma é o começo da outra.
+    // The script markers match on the whole line: one is the start of the other.
     const linhas = linhasDe(r.stdout)
-    // Pasta especial que não existe: o atalho de lá foi pulado. Só entra em `feito` o atalho que foi criado.
+    // Special folder that does not exist: the shortcut there was skipped. Only a shortcut that was created goes into `feito`.
     const semPasta = pastasAusentes(linhas)
     const atalhos = [!semPasta.includes('Programs') && 'no menu Iniciar', o.areaDeTrabalho && !semPasta.includes('Desktop') && 'na área de trabalho'].filter(Boolean)
     if (atalhos.length) feito.push(`atalho ${atalhos.join(' e ')}`)
@@ -313,39 +313,39 @@ export function configurar(o: Configuracao): string[] {
   gravarPreferencias(c, { inicioAutomatico: o.inicioAutomatico, areaDeTrabalho: o.areaDeTrabalho, protocolo })
   if (o.inicioAutomatico && !semInicio) feito.push('o agente liga sozinho quando você entra no computador')
   feito.push(avisoComando || `o comando specialist-agent no terminal (${c.comando})`)
-  // O Node que a instalação trouxe (pasta node/ do agente) é só do agente, ainda que uma pasta acima tenha nome de gerenciador.
+  // The Node the installation brought (the agent's node/ folder) belongs to the agent only, even if a folder above has a version manager's name.
   if (!dentroDe(o.node, c.node, os) && nodeDeGerenciador(o.node)) feito.push(`${PREFIXO_AVISO}os atalhos usam o Node de um gerenciador de versões (${o.node}). Se essa versão sair ou mudar de lugar, eles param de abrir: rode "npx specialist-agent abrir" de novo, ou instale pelo site, que traz um Node só do agente`)
   return feito
 }
 
 /**
- * O Node está na pasta de um gerenciador de versões (nvm, fnm, volta, mise, asdf...)? Ela muda de lugar ou some na
- * troca de versão, e os atalhos guardam o caminho. Olha também o destino do link (o nvm do Windows usa um).
+ * Is Node in a version manager's folder (nvm, fnm, volta, mise, asdf...)? It moves or disappears on a
+ * version change, and the shortcuts store the path. Also checks the link target (nvm for Windows uses one).
  */
 export function nodeDeGerenciador(node: string, real: (p: string) => string = realpathSync.native): boolean {
   const vistos = [node]
   try {
     vistos.push(real(node))
   } catch {
-    // caminho que não existe aqui (testes, outro sistema): vale só o texto
+    // path that does not exist here (tests, another system): only the text counts
   }
   return vistos.some((p) => /[\\/](?:\.?nvm|nvm4w|\.?fnm|\.?volta|nodist|\.asdf|\.n|\.nodenv|mise|\.?nvs)[\\/]|fnm_multishells/i.test(p))
 }
 
-/** O caminho fica dentro da pasta? No Windows, sem diferenciar maiúsculas de minúsculas. */
+/** Is the path inside the folder? On Windows, case-insensitive. */
 function dentroDe(caminho: string, pasta: string, os: OS): boolean {
   const igual = (p: string) => (os === 'win' ? resolve(p).toLowerCase() : resolve(p))
   const rel = relative(igual(pasta), igual(caminho))
   return !!rel && rel.split(/[\\/]/)[0] !== '..' && !isAbsolute(rel)
 }
 
-/** Linha do cmd que espera uns 2 segundos (este processo e o .cmd que o chamou terminam) e apaga as pastas. */
+/** cmd line that waits about 2 seconds (this process and the .cmd that called it exit) and deletes the folders. */
 export function linhaApagarDepois(pastas: string[]): string {
   return `"ping -n 3 127.0.0.1 >nul & ${pastas.map((p) => `rmdir /s /q "${p}"`).join(' & ')}"`
 }
 
-/** No Windows, o Node em uso fica travado e o .cmd que chamou o remover ainda lê o próprio arquivo:
- *  apagar agora quebra o terminal ("The system cannot find the path specified."). Apaga logo depois, à parte. */
+/** On Windows, the Node in use is locked and the .cmd that called remove still reads its own file:
+ *  deleting now breaks the terminal ("The system cannot find the path specified."). Deletes right after, separately. */
 function apagarDepois(pastas: string[]) {
   const p = spawn('cmd.exe', ['/d', '/s', '/c', linhaApagarDepois(pastas)], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true })
   p.on('error', () => undefined)
@@ -355,27 +355,27 @@ function apagarDepois(pastas: string[]) {
 export interface Remocao {
   os: OS
   c: Caminhos
-  /** Também apaga os ajustes, o registro e os logs (~/.specialist-agent). O que foi instalado continua. */
+  /** Also deletes the settings, the registry and the logs (~/.specialist-agent). What was installed stays. */
   tudo: boolean
   run?: Run
-  /** Troca o nome da pasta do agente (os testes passam uma que falha, como com arquivo em uso). */
+  /** Renames the agent folder (tests pass one that fails, as with a file in use). */
   renomear?: (de: string, para: string) => void
-  /** Espera entre as tentativas de trocar o nome (os testes passam uma que não espera). */
+  /** Wait between rename attempts (tests pass one that does not wait). */
   esperar?: (ms: number) => void
-  /** Apaga a pasta do agente no fim, no Windows (os testes passam uma que falha, como com arquivo em uso). */
+  /** Deletes the agent folder at the end, on Windows (tests pass one that fails, as with a file in use). */
   apagar?: (pasta: string) => void
-  /** Apaga pastas uns 2 segundos depois, no Windows (os testes passam uma que só anota a lista). */
+  /** Deletes folders about 2 seconds later, on Windows (tests pass one that only records the list). */
   apagarDepois?: (pastas: string[]) => void
 }
 
 const dormir = (ms: number) => void Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
 
-/** Erros de arquivo preso por instantes no Windows (antivírus, indexador, processo que acabou de sair). */
+/** Errors from a file held for a moment on Windows (antivirus, indexer, process that just exited). */
 const PRESO = new Set(['EPERM', 'EBUSY', 'EACCES', 'ENOTEMPTY'])
 
 /**
- * Troca o nome de uma pasta com paciência: no Windows a troca falha enquanto qualquer arquivo de dentro está aberto,
- * e o antivírus abre os arquivos por instantes. Tenta 8 vezes, em cerca de 4 segundos, e só então devolve o erro.
+ * Renames a folder patiently: on Windows the rename fails while any file inside is open,
+ * and the antivirus opens files for a moment. Tries 8 times, over about 4 seconds, and only then returns the error.
  */
 export function renomearComPaciencia(de: string, para: string, renomear: (de: string, para: string) => void = renameSync, esperar: (ms: number) => void = dormir): void {
   for (let i = 0; ; i++) {
@@ -389,7 +389,7 @@ export function renomearComPaciencia(de: string, para: string, renomear: (de: st
   }
 }
 
-/** A remoção parou no meio: `feito` traz o que já saiu e a mensagem diz o que ficou. */
+/** The removal stopped midway: `feito` holds what already went away and the message says what stayed. */
 export class ErroRemocaoParcial extends Error {
   feito: string[]
   constructor(message: string, feito: string[]) {
@@ -400,17 +400,17 @@ export class ErroRemocaoParcial extends Error {
 }
 
 export interface ItensGuardados {
-  /** Itens na biblioteca (manifesto.json). */
+  /** Items in the library (manifesto.json). */
   guardados: number
-  /** Skills em disabled/skills e conectores em disabled/mcp.json: só a janela liga. */
+  /** Skills in disabled/skills and connectors in disabled/mcp.json: only the window enables them. */
   desligados: number
-  /** Arquivos que não deu para ler: contam como cheios. */
+  /** Files that could not be read: they count as full. */
   ilegiveis: string[]
-  /** Outros dados da pessoa na pasta: perfis.json, lixeira/ e conta/ (só os que existem e não estão vazios). */
+  /** Other user data in the folder: perfis.json, lixeira/ and conta/ (only those that exist and are not empty). */
   outros: string[]
 }
 
-/** O que a pessoa guardou ou desligou em ~/.specialist-agent e que apagar a pasta inteira perderia. */
+/** What the user stashed or disabled in ~/.specialist-agent that deleting the whole folder would lose. */
 export function itensGuardados(c: Caminhos): ItensGuardados {
   const r: ItensGuardados = { guardados: 0, desligados: 0, ilegiveis: [], outros: [] }
   const ler = (arquivo: string) => {
@@ -446,7 +446,7 @@ export function itensGuardados(c: Caminhos): ItensGuardados {
   return r
 }
 
-/** A mensagem de recusa do "remover --tudo", ou null quando não há nada guardado nem desligado. */
+/** The refusal message for "remover --tudo", or null when nothing is stashed or disabled. */
 export function recusaRemoverTudo(c: Caminhos): string | null {
   const g = itensGuardados(c)
   if (!g.guardados && !g.desligados && !g.ilegiveis.length && !g.outros.length) return null
@@ -460,11 +460,11 @@ export function recusaRemoverTudo(c: Caminhos): string | null {
   return linhas.join('\n')
 }
 
-/** Tira das IAs o que o agente criou (conector, skill do roteador). O que a pessoa mudou depois fica. Arquivo ilegível para tudo. */
+/** Removes from the AIs what the agent created (connector, router skill). What the user changed later stays. An unreadable file stops everything. */
 function tirarCriados(c: Caminhos, os: OS): string[] {
   const ctl = criarControlador({ home: c.home, projeto: null, os, catalog: null })
   const feito: string[] = []
-  // Confere todas as IAs antes de tirar qualquer coisa: um arquivo ilegível em qualquer uma para tudo, sem mudar nada.
+  // Checks all AIs before removing anything: an unreadable file in any of them stops everything, without changing anything.
   for (const ia of IAS) ctl.biblioteca.conferirCriados(ia)
   for (const ia of IAS) {
     const r = ctl.biblioteca.removerCriados(ia)
@@ -475,9 +475,9 @@ function tirarCriados(c: Caminhos, os: OS): string[] {
 }
 
 /**
- * A linha que repete o remover pelo carregador, com o Node que está rodando o comando: quem instalou pelo site, sem
- * Node no sistema, não tem npx. Sem nada no caminho que peça aspas, a linha serve no cmd e no PowerShell. Com aspas,
- * só o cmd a entende: no PowerShell, uma linha que começa com aspas é um texto, não um comando.
+ * The line that repeats remove through the loader, with the Node running the command: whoever installed from the site, without
+ * Node on the system, has no npx. With nothing in the path that needs quotes, the line works in cmd and in PowerShell. With quotes,
+ * only cmd understands it: in PowerShell, a line that starts with quotes is a string, not a command.
  */
 export function linhaRepetirRemocao(node: string, carregador: string, tudo: boolean): { linha: string; soCmd: boolean } {
   const soCmd = [node, carregador].some((p) => !/^[\p{L}\p{N}_.:\\/-]+$/u.test(p))
@@ -486,17 +486,17 @@ export function linhaRepetirRemocao(node: string, carregador: string, tudo: bool
 }
 
 /**
- * Windows, antes de tirar qualquer coisa: a pasta do agente muda de nome e volta, só como prova. Com arquivo em uso
- * (antivírus, agente que não saiu) a troca falha aqui, sem nada ter mudado; descobrir isso depois dos atalhos deixava
- * a pasta sem atalho nenhum. A pasta não fica fora do lugar enquanto o resto roda: quem interrompe o comando no meio
- * continua com a instalação inteira e pode repetir o remover.
+ * Windows, before removing anything: the agent folder is renamed and back, only as a proof. With a file in use
+ * (antivirus, agent that did not exit) the rename fails here, with nothing changed; finding that out after the shortcuts left
+ * the folder with no shortcut at all. The folder is not out of place while the rest runs: whoever interrupts the command midway
+ * keeps the whole installation and can repeat remove.
  */
 function provarPastaLivre(o: Remocao): void {
   const { c } = o
   const saindo = c.agente + '.saindo'
   const motivo = (e: unknown) => (e as NodeJS.ErrnoException).code || (e as Error).message
-  // Como repetir com a pasta parada em agente.saindo: o .cmd e os atalhos apontam para agente/ e não abrem. O
-  // carregador abre de onde estiver, e o remover devolve a pasta logo no começo. O npx fica como segunda saída.
+  // How to repeat with the folder stuck at agente.saindo: the .cmd and the shortcuts point to agente/ and do not open. The
+  // loader opens from wherever it is, and remove puts the folder back right at the start. npx stays as a second way out.
   const repetir = () => {
     const npx = `npx specialist-agent agente remover${o.tudo ? ' --tudo' : ''}`
     const carregador = join(saindo, 'iniciar.mjs')
@@ -504,7 +504,7 @@ function provarPastaLivre(o: Remocao): void {
     const { linha, soCmd } = linhaRepetirRemocao(process.execPath, carregador, o.tudo)
     return `Feche o Specialist Agent e rode${soCmd ? ' no Prompt de Comando (cmd)' : ''}:\n    ${linha}\n  Quem tem o Node.js instalado no computador também pode rodar: ${npx}`
   }
-  // Remoção interrompida bem no meio da prova: a pasta ficou com o nome de saída. Volta ao nome certo e segue.
+  // Removal interrupted right in the middle of the proof: the folder kept the exit name. Rename it back and continue.
   if (!existsSync(c.agente) && existsSync(saindo)) {
     try {
       renomearComPaciencia(saindo, c.agente, o.renomear, o.esperar)
@@ -514,7 +514,7 @@ function provarPastaLivre(o: Remocao): void {
   }
   if (!existsSync(c.agente)) return
   try {
-    // Sobra de uma remoção antiga: com ela no caminho, a troca de nome falharia como se a pasta estivesse em uso.
+    // Leftover from an old removal: with it in the way, the rename would fail as if the folder were in use.
     apagar(saindo)
   } catch (e) {
     throw new Error(`não consegui apagar a sobra de uma remoção anterior (${motivo(e)}): ${saindo}. Apague essa pasta à mão e tente de novo`)
@@ -538,15 +538,15 @@ export function remover(o: Remocao): string[] {
   if (recusa) throw new Error(recusa)
   const feito: string[] = []
   if (os === 'win') provarPastaLivre(o)
-  // O manifesto some com a pasta: antes, tira das configs das IAs o conector e a skill do roteador que o agente criou.
+  // The manifest goes away with the folder: before that, removes from the AI configs the connector and the router skill the agent created.
   if (o.tudo) feito.push(...tirarCriados(c, os))
   if (os === 'win') {
     const r = run('powershell.exe', [...PS, psCodificado(scriptRemoverWindows(c.bin))])
     const linhas = linhasDe(r.stdout)
-    // Pasta especial que não existe: o script não tinha como tirar o atalho de lá. Não é sobra, é aviso.
+    // Special folder that does not exist: the script had no way to remove the shortcut there. Not a leftover, a warning.
     const semPasta = pastasAusentes(linhas).map((p) => avisoSemPasta(p, null))
     if (r.status !== 0) {
-      // O script escreve uma linha para cada coisa que não saiu. Sem linha nenhuma, ele nem terminou.
+      // The script writes one line for each thing that did not go away. With no line at all, it did not even finish.
       const sobras = linhas.filter((l) => !l.startsWith(`${MARCA_SEM_PASTA} `))
       const ficou = sobras.length ? `ficou no Windows: ${sobras.join(', ')}` : 'o PowerShell não terminou'
       throw new ErroRemocaoParcial(`não tirei tudo (${ficou}). As pastas do agente continuam no lugar: rode o remover de novo.`, [...feito, ...semPasta])
@@ -566,8 +566,8 @@ export function remover(o: Remocao): string[] {
     feito.push('o atalho e o início automático')
   }
   if (os === 'win') {
-    // A prova do começo passou, mas um arquivo pode ter sido aberto de lá para cá: se a pasta não apagar agora, vai
-    // com as outras, logo depois.
+    // The proof at the start passed, but a file may have been opened since then: if the folder does not delete now, it goes
+    // with the others, right after.
     let ficou = false
     try {
       ;(o.apagar || apagar)(c.agente)

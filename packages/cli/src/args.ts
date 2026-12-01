@@ -1,4 +1,4 @@
-// Leitura dos argumentos: comandos em português com apelidos em inglês.
+// Argument parsing: commands in Portuguese with English aliases.
 export class UsageError extends Error {
   constructor(message: string) {
     super(message)
@@ -64,14 +64,14 @@ const LOOKUP: Record<string, Flag> = Object.fromEntries(
   (Object.entries(FLAGS) as [Flag, string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])),
 )
 
-/** Opções que cada comando aceita (ajuda e versão valem para todos). */
+/** Flags each command accepts (help and version apply to all). */
 const ALLOWED: Record<Command, Flag[]> = {
   app: ['semJanela'],
   agente: ['fundo', 'tudo', 'semInicio', 'semAtalho', 'semProtocolo'],
   catalogo: ['todos', 'atualizar', 'tipo', 'categoria', 'onde', 'sistema'],
   combos: ['atualizar'],
   instalar: ['sim', 'simular', 'atualizar', 'gpu', 'vram', 'ram', 'sistema', 'avancado'],
-  // O link vem do sistema (navegador): nenhuma opção, e o comando recusa qualquer sobra.
+  // The link comes from the system (browser): no flags, and the command refuses any leftover.
   link: [],
   voltar: [],
   pc: ['gpu', 'vram', 'ram'],
@@ -129,7 +129,7 @@ export function checkFlags(command: Command, flags: Flags): void {
   if (bad.length) throw new UsageError(`A opção --${bad[0]} não serve para o comando ${command}.`)
 }
 
-/** Valor de uma opção que recebe texto (ou undefined). */
+/** Value of a flag that takes text (or undefined). */
 export const flagText = (flags: Flags, key: Flag): string | undefined => {
   const v = flags[key]
   return typeof v === 'string' ? v : undefined

@@ -1,13 +1,13 @@
-// Onde o agente fica instalado no computador. Tudo na pasta do usuário, sem pedir administrador.
+// Where the agent is installed on the computer. Everything in the home folder, without asking for administrator.
 //
 //   ~/.specialist-agent/
-//     agente/iniciar.mjs        carregador estável (os atalhos apontam para ele)
-//     agente/atual.json         a versão em uso (a atualização troca só isto)
-//     agente/versoes/x.y.z/     o pacote de cada versão (o mesmo .tgz do npm)
-//     agente/icone.*            ícone dos atalhos
-//     agente.json               porta, processo e o código secreto da sessão (só o usuário lê)
-//     node/                     Node.js oficial, quando o instalador precisou baixar
-//     bin/specialist-agent.cmd  comando no terminal (Windows; no Mac e no Linux fica em ~/.local/bin)
+//     agente/iniciar.mjs        stable loader (the shortcuts point to it)
+//     agente/atual.json         the version in use (an update swaps only this)
+//     agente/versoes/x.y.z/     the package of each version (the same .tgz as npm)
+//     agente/icone.*            shortcut icon
+//     agente.json               port, process and the session secret code (only the user reads it)
+//     node/                     official Node.js, when the installer had to download it
+//     bin/specialist-agent.cmd  terminal command (Windows; on Mac and Linux it lives in ~/.local/bin)
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { OS } from '@specialist-agent/core/types'
@@ -46,8 +46,8 @@ export function caminhos(os: OS, home: string = process.env.SA_HOME || homedir()
 }
 
 /**
- * O carregador: abre a versão marcada em atual.json. Se ela nem carregar, volta para a anterior. Se o atual.json não
- * dá para ler, usa a última versão que subiu (ou, sem essa pista, a instalada mais nova) e regrava o arquivo.
+ * The loader: opens the version marked in atual.json. If it does not even load, goes back to the previous one. If atual.json
+ * cannot be read, uses the last version that started (or, without that hint, the newest installed one) and rewrites the file.
  */
 export const CARREGADOR = `// Carregador do Specialist Agent: abre a versão marcada em atual.json.
 // A atualização troca só o atual.json; os atalhos continuam apontando para este arquivo.
