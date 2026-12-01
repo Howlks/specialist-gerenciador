@@ -37,7 +37,7 @@ R20. Confirmar na janela tira do pedido que espera os itens que viraram tarefa, 
 - `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`; `decode` e `dismissRequest` nas linhas 250 e 254; `atendeu` (R16) na linha 292
 - `apps/gerenciador/src/interface/src/pedido-da-url.ts:17` — parâmetros da URL; `apps/gerenciador/src/interface/src/App.tsx:73` — pedido da URL e o pendente do `boot`; `:62` — o pedido que esperava abre quando o modal fecha
 - `apps/gerenciador/src/interface/src/state/request-actions.ts:66` — qual modal abre; `:81` — `receiveRequest`, o pedido pendente, o que espera, o resto e o `null`; `:109` — `jobAdded`, a tarefa nova fecha o modal do pedido substituído; `:43` — `semAtendidos` (R20); `:154` — `confirmBulk`
-- `apps/gerenciador/src/interface/src/state/actions.ts:37` — abrir o plano e avisar ids desconhecidos; `:218` — `confirmPlan` fecha só o próprio plano (R20)
+- `apps/gerenciador/src/interface/src/state/actions.ts:44` — abrir o plano e avisar ids desconhecidos; `:221` — `confirmPlan` fecha só o próprio plano (R20)
 - `apps/gerenciador/src/interface/src/features/modals/BulkModal.tsx:12` — confirmação em lote
 
 ## Testes

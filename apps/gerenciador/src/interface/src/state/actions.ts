@@ -23,6 +23,13 @@ export function createActions(store: Store, api: SaApi) {
     setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), 4200)
   }
 
+  /** A chamada ao agente falhou (caiu ou deu erro): avisa e segue como se nada tivesse entrado (null), sem rejeição solta. */
+  const ouAviso = <T,>(p: Promise<T>): Promise<T | null> =>
+    p.catch(() => {
+      toast(tr()('err.action'))
+      return null
+    })
+
   async function loadDetails(key: string) {
     if (get().details[key] !== undefined) return
     set((s) => ({ details: { ...s.details, [key]: null } }))
@@ -158,13 +165,13 @@ export function createActions(store: Store, api: SaApi) {
     // a janela não diz "Na fila" nem vai para a Fila.
     async update(keys: string[]) {
       comAvisos()
-      if (!(await api.update(keys))) return
+      if (!(await ouAviso(api.update(keys)))) return
       toast(tr()('toast.queued'))
     },
     async updateAll() {
       comAvisos()
       const s = get()
-      const job = await api.update(s.scan.entries.filter((e) => statusOf(s.scan, e) === 'atualizar' && e.can.update).map((e) => e.key))
+      const job = await ouAviso(api.update(s.scan.entries.filter((e) => statusOf(s.scan, e) === 'atualizar' && e.can.update).map((e) => e.key)))
       if (!job) return
       set({ view: 'activity', drawer: null })
     },
@@ -174,13 +181,9 @@ export function createActions(store: Store, api: SaApi) {
       if (!e || busyKeys(s.jobs, s.pending).has(key)) return
       comAvisos()
       set((st) => ({ pending: toggled(st.pending, key, true) }))
-      let job = null
-      try {
-        job = await api.toggle(key, e.enabled === false)
-      } finally {
-        // Sem tarefa, o item não pode ficar ocupado esperando um evento que não vem.
-        if (!job) set((st) => ({ pending: toggled(st.pending, key, false) }))
-      }
+      const job = await ouAviso(api.toggle(key, e.enabled === false))
+      // Sem tarefa (ou com erro), o item não pode ficar ocupado esperando um evento que não vem.
+      if (!job) set((st) => ({ pending: toggled(st.pending, key, false) }))
     },
     // Os ociosos do período que a tela mostra. Como o liga/desliga de um item: pula o ocupado e marca pendente antes de
     // pedir, então um segundo clique não pede de novo o mesmo item.
@@ -210,7 +213,7 @@ export function createActions(store: Store, api: SaApi) {
     askRemove: (key: string) => set({ modal: { type: 'remove', key } }),
     async remove(key: string) {
       comAvisos()
-      if (!(await api.remove(key))) return
+      if (!(await ouAviso(api.remove(key)))) return
       set({ modal: null, drawer: null })
       toast(tr()('toast.queued'))
     },
@@ -219,7 +222,7 @@ export function createActions(store: Store, api: SaApi) {
       const m = get().modal
       if (m?.type !== 'plan') return
       comAvisos()
-      if (!(await api.install(m.ids, liAvisos))) return
+      if (!(await ouAviso(api.install(m.ids, liAvisos)))) return
       // Fecha só este plano: a tarefa nova pode já ter fechado um plano de pedido substituído, e o pedido que esperava
       // pode já estar aberto no lugar dele. O que esperava perde os itens que viraram tarefa.
       const atual = get().modal
@@ -227,7 +230,7 @@ export function createActions(store: Store, api: SaApi) {
       set({ ...(aberto ? { modal: null } : {}), drawer: null, view: 'activity', nextRequest: semAtendidos(get().nextRequest, 'install', m.ids) })
     },
     async mark(id: string) {
-      const registry = await api.mark(id, true)
+      const registry = await ouAviso(api.mark(id, true))
       // Sem a chave da janela (ou id desconhecido) a chamada volta vazia: nada foi marcado.
       if (!registry) return
       set({ registry })
@@ -236,10 +239,10 @@ export function createActions(store: Store, api: SaApi) {
     setJobOpen(id: string, open: boolean) {
       set((s) => ({ openJobs: toggled(s.openJobs, id, open), closedJobs: toggled(s.closedJobs, id, !open) }))
     },
-    cancel: (id: string) => void api.cancel(id),
-    answer: (id: string, sha: string | null) => void api.answer(id, sha),
+    cancel: (id: string) => void ouAviso(api.cancel(id)),
+    answer: (id: string, sha: string | null) => void ouAviso(api.answer(id, sha)),
     async clearJobs() {
-      const jobs = await api.clearJobs()
+      const jobs = await ouAviso(api.clearJobs())
       if (jobs) set({ jobs })
     },
     async copy(text: string) {

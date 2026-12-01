@@ -30,6 +30,7 @@ R19. "Combina com o que você tem": até 2 packs quase completos (menos itens fa
 R20. Não há seleção em massa na tabela.
 R21. "Atualizar tudo (n)" aparece com 1 ou mais itens na situação `atualizar` e `n` conta todos eles. O clique manda para a fila só os que têm `can.update`, sem modal, e abre a Fila quando a tarefa é criada. "Atualizar" de um item só mostra "Na fila" quando a tarefa é criada. Sem tarefa (403 `confirmar` ou nenhum passo), a tela fica onde estava.
 R22. Se nada sobra depois da busca e dos filtros, a tabela mostra a linha `f.none`.
+R23. Se a chamada ao agente falha (agente fora ou erro) em atualizar, atualizar tudo, ligar/desligar, remover, marcar como feito, confirmar a instalação, cancelar, responder ou limpar a fila, a janela mostra o aviso `err.action`, sem rejeição solta: a tela fica onde estava, o modal de remover segue aberto e o item não fica ocupado.
 
 ## Arquivos
 
@@ -39,7 +40,7 @@ R22. Se nada sobra depois da busca e dos filtros, a tabela mostra a linha `f.non
 - `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:13` — sugestões
 - `apps/gerenciador/src/interface/src/features/installed/ChosenOnSite.tsx:8` — escolhidos no site
 - `apps/gerenciador/src/interface/src/state/derived.ts:10` — situação, contagens, nome, versão e uso
-- `apps/gerenciador/src/interface/src/state/actions.ts:150` — verificar; `:159` — atualizar; `:164` — atualizar tudo; `:171` — ligar/desligar
+- `apps/gerenciador/src/interface/src/state/actions.ts:157` — verificar; `:166` — atualizar; `:171` — atualizar tudo; `:178` — ligar/desligar
 - `apps/gerenciador/src/interface/src/state/events.ts:13` — evento de tarefa que tira o item de ocupado
 - `apps/gerenciador/src/agente/rpc.ts:143` — `update`; `:157` — `toggle` no agente
 
@@ -47,12 +48,12 @@ R22. Se nada sobra depois da busca e dos filtros, a tabela mostra a linha `f.non
 
 - `apps/gerenciador/tests/interface/app.test.tsx` — lista com situação e "Atualizar tudo"; ligar e desligar com o item ocupado; estado de procura; a linha abre a gaveta.
 - `apps/gerenciador/tests/interface/janela.test.tsx:83` — chamada sem tarefa: nada de "Na fila", a tela fica e o item não fica ocupado (R15, R21).
+- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — falha do agente nas ações vira aviso, sem item ocupado (R23).
 - As sugestões, os filtros da tabela e "Escolhidos no site" nesta tela não têm teste.
 
 ## Falhas conhecidas
 
-- As ações não tratam erro: uma chamada que falha vira rejeição solta. `apps/gerenciador/src/interface/src/state/actions.ts:159`
-- "Atualizar tudo (n)" conta itens sem `can.update`, que o clique não envia. `apps/gerenciador/src/interface/src/state/derived.ts:29`, `apps/gerenciador/src/interface/src/state/actions.ts:167`
+- "Atualizar tudo (n)" conta itens sem `can.update`, que o clique não envia. `apps/gerenciador/src/interface/src/state/derived.ts:29`, `apps/gerenciador/src/interface/src/state/actions.ts:174`
 - A lista de populares é fixa no código. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`
 - Os populares não passam pelo filtro de "roda no PC" nem pelo de arquivados. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:31`
 - As sugestões só olham categoria e estrelas. Não usam uso real, perfil de tarefa nem custo de contexto. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:23`

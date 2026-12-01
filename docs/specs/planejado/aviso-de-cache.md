@@ -33,7 +33,7 @@ R14. Os textos saem em português e em inglês. O modo demonstração devolve um
 - `packages/core/src/node/controlador/sessoes.ts` (novo) — `sessoesAbertas` e `avisoDeCache` (R1 a R7)
 - `apps/gerenciador/src/agente/rpc.ts:81` — chamada `sessoes` ao lado das que não pedem a chave, com `claudeDir` de `apps/gerenciador/src/agente/env.ts:53` (R8)
 - `apps/gerenciador/src/shared/api.ts:25` — `SaCalls` com `sessoes` (R8)
-- `apps/gerenciador/src/interface/src/state/actions.ts:171` — `toggle`; `:187` — `disableIdle` (R11)
+- `apps/gerenciador/src/interface/src/state/actions.ts:178` — `toggle`; `:190` — `disableIdle` (R11)
 - `apps/gerenciador/src/interface/src/features/perfis/` (novo, de `tela-de-perfis`) — o texto nos modais de perfil (R9); o modal de lote (R10)
 - `apps/gerenciador/src/interface/src/api/demo/index.ts:129` — `sessoes` de exemplo; `i18n/pt/base.ts` e `i18n/en/base.ts` — textos (R14)
 - `packages/cli/src/commands/perfil.ts:63` — a linha no plano (R12); `packages/cli/src/mcp/controlador.ts:48` — `cache` (R13)
@@ -46,7 +46,7 @@ R14. Os textos saem em português e em inglês. O modo demonstração devolve um
 
 ## Falhas conhecidas
 
-- Hoje nada avisa: `apps/gerenciador/src/interface/src/state/actions.ts:171` liga e desliga sem texto, e `packages/cli/src/commands/perfil.ts:63` aplica sem mostrar o efeito na sessão.
+- Hoje nada avisa: `apps/gerenciador/src/interface/src/state/actions.ts:178` liga e desliga sem texto, e `packages/cli/src/commands/perfil.ts:63` aplica sem mostrar o efeito na sessão.
 - O aviso do ligar e desligar solto chega junto com a tarefa, não antes dela. Pedir confirmação ali muda a escolha de `gerenciador/confirmacao-na-janela.md` R13 e não está nesta spec; a pessoa ainda pode cancelar pela Fila.
 - suspeita: o formato do histórico (`message.usage`, `cache_creation.ephemeral_1h_input_tokens`) é do Claude Code e pode mudar sem aviso. Linha que não bate com o esperado é ignorada (R2), e o aviso some em vez de errar.
 - suspeita: `agora` menos o `timestamp` não vê um cache renovado por outra janela do mesmo computador depois da última linha gravada. O aviso fica no limite, nunca acima do tamanho do prompt.

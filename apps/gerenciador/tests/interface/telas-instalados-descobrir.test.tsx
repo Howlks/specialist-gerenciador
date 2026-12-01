@@ -1,11 +1,13 @@
 /** @vitest-environment jsdom */
 // Telas Instalados, Descobrir e Ajustes (#136): permissão dos avisos no clique de toda ação que começa tarefa, o
-// interruptor de avisos com o navegador bloqueando, o aviso de afiliado que não some.
+// interruptor de avisos com o navegador bloqueando, o aviso de afiliado que não some, o chip de "novos" e a falha do
+// agente nas ações virando aviso.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
 import type { Entry, Job, Settings } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'
+import { ErroAgente } from '../../src/interface/src/api/http'
 import { DiscoverBody } from '../../src/interface/src/features/discover/DiscoverScreen'
 import { CloudOffer } from '../../src/interface/src/features/pc/CloudOffer'
 import { SettingsBody } from '../../src/interface/src/features/settings/SettingsScreen'
@@ -147,6 +149,37 @@ describe('filtro "novos" no Descobrir (item 4)', () => {
     expect(m.store.get().filters.discover.novos).toBe(false)
     expect(screen.queryByRole('button', { name: /Mostrar projetos novos/ })).toBeNull()
     expect(screen.getByRole('button', { name: /^Filtros$/ })).toBeTruthy()
+  })
+})
+
+describe('falha do agente nas ações (item 5)', () => {
+  test('atualizar, atualizar tudo, ligar/desligar, remover, marcar e limpar avisam e não deixam rejeição nem pendente', async () => {
+    const falha = async () => {
+      throw new ErroAgente('sem-agente')
+    }
+    const demo = createDemoApi()
+    const inicial = initialState(await demo.boot())
+    const entries = [ent('k', { itemId: 'x' })]
+    const m = await montar(
+      { scan: { ...inicial.scan, entries, statuses: { k: { status: 'atualizar' } as never } }, modal: { type: 'remove', key: 'k' } },
+      { update: falha, toggle: falha, remove: falha, mark: falha, clearJobs: falha, cancel: falha, answer: falha },
+    )
+    const erro = 'Não consegui fazer isso agora.'
+    const avisos = () => m.store.get().toasts.filter((x) => x.text === erro).length
+    await expect(m.a.update(['k'])).resolves.toBeUndefined()
+    await expect(m.a.updateAll()).resolves.toBeUndefined()
+    expect(m.store.get().view).not.toBe('activity')
+    await expect(m.a.toggle('k')).resolves.toBeUndefined()
+    expect(m.store.get().pending.size).toBe(0)
+    await expect(m.a.remove('k')).resolves.toBeUndefined()
+    // O modal de remover fica: nada entrou na fila.
+    expect(m.store.get().modal).toEqual({ type: 'remove', key: 'k' })
+    await expect(m.a.mark('x')).resolves.toBeUndefined()
+    await expect(m.a.clearJobs()).resolves.toBeUndefined()
+    m.a.cancel('j')
+    m.a.answer('j', null)
+    await new Promise((r) => setTimeout(r, 0))
+    expect(avisos()).toBe(8)
   })
 })
 
