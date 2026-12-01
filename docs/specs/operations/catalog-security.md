@@ -4,7 +4,7 @@
 
 ## What it does
 
-Gives each item a seal (`ok`, `atencao`, `risco`) from 8 checks in the build, a daily read of the code and the instructions, and a check of the packages the item runs through `npx` or `uvx`. An item in `risco` only installs with the advanced use warning accepted, and it leaves the common packs. The seal says "analyzed", never "safe": a pattern-based read does not catch a well-written attack.
+Gives each item a seal (`ok`, `atencao`, `risco`) from 8 checks in the build, a daily read of the code and the instructions, and a check of the packages the item runs through `npx` or `uvx`. An item in `risco` only installs with the advanced use warning accepted, and it leaves the regular packs. The seal says "analyzed", never "safe": a pattern-based read does not catch a well-written attack.
 
 ## Rules
 

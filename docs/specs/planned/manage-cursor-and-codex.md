@@ -35,7 +35,7 @@ R17. `installedIds(entries, ia)` (`apps/gerenciador/src/interface/src/state/deri
 
 **Measuring**
 R18. The `tokens` of a `cursor` and `codex` entry is the item's `custo`, also for a connector, which gets `tokensEstimado` true when the item was not measured; the column and the drawer show `~N` with the hint "estimativa". After `contexto --medir` (`mcp-medidas.json`), the number comes without `~`. Changes `manager-across-ais.md` R5.
-R19. With no usage history in these AIs (R10 there still applies: `—`), the "Uso" ("Usage") screen gains the "Peso por IA" section, without touching "sem uso" or "Desativar todos": for each AI with an enabled and manageable entry, the sum of `tokens` and the 8 heaviest items, with "Desligar" (one item, straight to the queue, as in R13 of `window-confirmation.md`) and the warning "sem histórico de uso nesta IA".
+R19. With no usage history in these AIs (R10 there still applies: `—`), the "Uso" ("Usage") screen gains the "Peso por IA" section, without touching "sem uso" or "Desativar todos": for each AI with an enabled and manageable entry, the sum of `tokens` and the 8 heaviest items, with "Desligar" ("Disable") (one item, straight to the queue, as in R13 of `window-confirmation.md`) and the warning "sem histórico de uso nesta IA".
 
 **Confirmation and vocabulary**
 R20. Only `install`, `toggle` and `remove` change the computer, and only with the window key (`window-confirmation.md` R1 and R2); without it, 403 `confirmar`, nothing in the queue and nothing on disk. In the terminal, only `instalar` and `remover` change things, and only after the `[s/N]` or `--sim`.

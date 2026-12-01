@@ -113,9 +113,9 @@ How to publish and what to set up once: [docs/PUBLISHING.md](docs/PUBLISHING.md)
 
 Specialist Agent is free and has no ads. It is funded by donations (Pix and GitHub Sponsors, on the [Apoie](https://specialistagent.com.br/apoie) page) and by labeled affiliate links, which never change the order, the stars or the filters of the catalog. Everything is on the [transparency](https://specialistagent.com.br/transparencia) page.
 
-## Badge for your project
+## Seal for your project
 
-A project in the catalog can put the badge in its README. It leads to the project's page on the site, where one click opens the manager with the plan (nothing is installed without confirmation). Generate the snippet for your project at [specialistagent.com.br/selo](https://specialistagent.com.br/selo?lang=en):
+A project in the catalog can put the seal in its README. It leads to the project's page on the site, where one click opens the manager with the plan (nothing is installed without confirmation). Generate the snippet for your project at [specialistagent.com.br/selo](https://specialistagent.com.br/selo?lang=en):
 
 [![Install with Specialist Agent](https://specialistagent.com.br/selo/install.svg)](https://specialistagent.com.br/explorar?item=superpowers)
 
@@ -123,7 +123,7 @@ A project in the catalog can put the badge in its README. It leads to the projec
 [![Install with Specialist Agent](https://specialistagent.com.br/selo/install.svg)](https://specialistagent.com.br/explorar?item=<project id>)
 ```
 
-The Portuguese badge is `https://specialistagent.com.br/selo/instalar.svg` ("Instalar com Specialist Agent").
+The Portuguese seal is `https://specialistagent.com.br/selo/instalar.svg` ("Instalar com Specialist Agent").
 
 ## Community
 
