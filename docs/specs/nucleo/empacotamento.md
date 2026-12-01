@@ -22,7 +22,7 @@ R11. O pacote exige Node 20 ou mais novo. O repositório, para desenvolver, exig
 R12. O terminal acha o catálogo em `dist/catalog.json`; rodando do código, usa `catalog/catalog.json` da raiz. Uma cópia baixada em `~/.specialist-agent/catalog.json` passa na frente quando o `atualizadoEm` dela é igual ou maior; cópia com defeito gera aviso e o terminal fica com a do pacote (detalhes em `nucleo/catalogo-validar-baixar.md`, R9 e R10).
 R13. `npm run app` roda `scripts/dados.mjs`, depois `empacotar.mjs`, e abre `dist/specialist-agent.mjs abrir`. Sem `--instalar`, passa `SA_SEM_INSTALAR=1`. Para no primeiro passo que falha.
 R14. `__SA_SPONSORS__` é o login de `apoio.githubSponsors` só quando `pro.ligado === true` e o login casa com `^[A-Za-z0-9-]{1,39}$`; senão, texto vazio.
-R15. `__SA_FEED__` é `montarFeedApp({ config })`, com `geradoEm` igual à hora do build. O pacote do agente só entra com URL de Release de `Howlks` ou `HerbertJulio` terminada em `.tgz` e sha256 de 64 caracteres hexadecimais; senão, `url` e `sha256` saem vazios.
+R15. `__SA_FEED__` é `montarFeedApp({ config })`, com `geradoEm` igual à hora do build. The agent package only goes in with a Release URL of `Howlks/specialist-gerenciador` or `HerbertJulio/specialist-agent` (old name, owner transition) ending in `.tgz` and a 64-hex sha256; otherwise `url` and `sha256` are empty. `Howlks/specialist-agent` is another repository and is refused.
 R16. O esbuild tira os comentários de licença (`legalComments: 'none'`) dos três arquivos de R4, não só da janela.
 R17. No lançamento, `lancar-versao.yml` gera o `.tgz` com `npm pack` (que dispara o `prepack`) e o `SHA256SUMS.txt`, e o job `npm` publica esse mesmo arquivo (detalhes em `operacao/versao-e-lancamento.md`).
 
@@ -33,14 +33,14 @@ R17. No lançamento, `lancar-versao.yml` gera o `.tgz` com `npm pack` (que dispa
 - `packages/cli/src/context.ts:13` — onde o terminal acha o catálogo
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`, catálogo do pacote ou cópia baixada
 - `packages/cli/src/pro/dono.ts:10` — `donoDoPro`, valor de `__SA_SPONSORS__`
-- `scripts/feed-app.mjs:16` — `montarFeedApp`, usado no build
+- `scripts/feed-app.mjs:18` — `montarFeedApp`, usado no build
 - `scripts/app.mjs:2` — `npm run app`
 - `.github/workflows/lancar-versao.yml:117-120` — `npm pack` e `SHA256SUMS.txt` no lançamento
 
 ## Testes
 
 - `packages/cli/test/cli.test.ts:51` — `donoDoPro` (R14): Sponsors sem `pro.ligado`, Pro ligado, login estranho e o config do repositório.
-- `apps/web/test/dados.test.ts:59` — `montarFeedApp` (R15): recusa pacote fora das Releases, aceita o de Howlks e HerbertJulio.
+- `apps/web/test/dados.test.ts:59` — `montarFeedApp` (R15): refuses a package outside the Releases, accepts `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent`; `apps/web/test/package-url-allowlist.test.ts` runs the full list of accepted and refused URLs.
 - `packages/core/test/core.test.ts:320` — `loadCatalog` (R12): cópia mais nova, mais velha e quebrada.
 - O build em si não tem teste unitário. O pacote gerado é instalado de verdade em `.github/workflows/testar-instalacao.yml:69`.
 

@@ -30,7 +30,7 @@ R10. Chamada que falhou volta ao cliente HTTP com 500 e `{ok: false, erro}`, com
 
 ## Testes
 
-- `apps/gerenciador/tests/agente/agente.test.ts:367` — uma linha JSON com `ts`, `nivel`, `servico`, `mensagem` e o campo extra. Apesar do nome ("sem o código"), não confere a ausência do código secreto nem de token.
+- `apps/gerenciador/tests/agente/agente.test.ts:622` — uma linha JSON com `ts`, `nivel`, `servico`, `mensagem` e o campo extra. Apesar do nome ("sem o código"), não confere a ausência do código secreto nem de token.
 - Giro, falta de disco, console, corte em 300 caracteres e R9 e R10: sem teste.
 
 ## Falhas conhecidas

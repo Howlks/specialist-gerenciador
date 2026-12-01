@@ -109,7 +109,7 @@ describe('sem anúncios e com comentários só quando ligados', () => {
   })
   it('privacidade só ganha a seção dos comentários com o giscus configurado', () => {
     expect(paginaPrivacidade(ctx('pt')).corpo).not.toContain('giscus')
-    const giscus = { repo: 'Howlks/specialist-agent', repoId: 'R_x1', categoria: 'Pacotes', categoriaId: 'DIC_x1' }
+    const giscus = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_x1', categoria: 'Pacotes', categoriaId: 'DIC_x1' }
     for (const lang of ['pt', 'en'] as const) {
       const pg = paginaPrivacidade(ctx(lang, { comunidade: { repositorio: '', giscus } })).corpo
       expect(pg).toContain('giscus.app')

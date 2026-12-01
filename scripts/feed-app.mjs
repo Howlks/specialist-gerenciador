@@ -4,12 +4,14 @@
 
 const texto = (v) => (typeof v === "string" ? v : "");
 
-// Pacote do agente: só das Releases deste repositório, com o sha256 que o agente e os instaladores conferem.
-// Na transição de dono (veja docs/PUBLICAR.md), vale o endereço novo (Howlks) e o antigo (HerbertJulio).
+// Agent package: only from the Releases of this repository, with the sha256 that the agent and the installers check.
+// Accepted: Howlks/specialist-gerenciador and, during the owner transition (see docs/PUBLICAR.md), the old name
+// HerbertJulio/specialist-agent, which redirects here. Never Howlks/specialist-agent: it is another repository.
+// Same rule as urlDoPacote in apps/gerenciador/src/agente/pacote.ts.
 function pacoteAgente(agente) {
   const url = texto(agente && agente.url);
   const sha256 = texto(agente && agente.sha256).toLowerCase();
-  const ok = /^https:\/\/github\.com\/(?:Howlks|HerbertJulio)\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256);
+  const ok = /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256);
   return ok ? { url, sha256 } : { url: "", sha256: "" };
 }
 

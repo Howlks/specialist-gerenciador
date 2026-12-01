@@ -5,17 +5,19 @@ import { dirname, isAbsolute, join, normalize, sep } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 
 /**
- * Endereço aceito para baixar o agente: só as Releases deste repositório, por https.
- * O repositório mudou de HerbertJulio para Howlks em 07/11/2026 e o GitHub redireciona o endereço antigo.
- * Os dois donos valem para a transição (veja "Mudança de dono" em docs/PUBLICAR.md).
+ * Accepted address to download the agent: only the Releases of this repository, over https.
+ * This repository is Howlks/specialist-gerenciador. The old name HerbertJulio/specialist-agent redirects here
+ * and stays accepted for the owner transition (see "Owner transition" in docs/PUBLICAR.md).
+ * Howlks/specialist-agent is a different repository and is never accepted.
+ * The same rule is copied in apps/web/src/lib/config.ts, scripts/feed-app.mjs and both installers
+ * (apps/web/public/instalar.ps1 and instalar.sh); apps/web/test/package-url-allowlist.test.ts keeps them equal.
+ * The whole raw string is matched, not a parsed URL, so query, user info, port and host case are refused.
+ * The tag must be vX.Y.Z and the file name starts with a letter or digit and only has letters, digits, `.`, `_` and `-`:
+ * fetch and Invoke-WebRequest turn `\` into `/`, decode `%2e` and resolve dot segments, so a looser segment
+ * (`..\..\Howlks\specialist-agent\...`) would download from another repository.
  */
 export function urlDoPacote(url: unknown): url is string {
-  try {
-    const u = new URL(String(url))
-    return u.protocol === 'https:' && u.hostname === 'github.com' && /^\/(?:Howlks|HerbertJulio)\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(u.pathname)
-  } catch {
-    return false
-  }
+  return typeof url === 'string' && /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/.test(url)
 }
 
 export const sha256 = (dados: Uint8Array) => createHash('sha256').update(dados).digest('hex')

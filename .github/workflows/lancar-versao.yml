@@ -12,7 +12,7 @@ name: Lançar versão
 # Desligada até o dono ligar: push, agenda e eventos só rodam com a variável do repositório SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLICAR.md.
 # O npm tem uma trava a mais: só publica com SA_NPM=ligado, depois de trocar a publicação confiável no npmjs.com para
-# Howlks/specialist-agent + lancar-versao.yml. Sem ela, a versão sai na Release e no site, mas não no npm.
+# Howlks/specialist-gerenciador + lancar-versao.yml. Sem ela, a versão sai na Release e no site, mas não no npm.
 on:
   push:
     branches: [main, v3]
@@ -138,7 +138,7 @@ jobs:
   npm:
     needs: [versao, lancar]
     # Depois de cada versão lançada, ou à mão (Run workflow com o campo npm) para uma versão que já está na Release.
-    # Só com a publicação confiável do npm já apontando para Howlks/specialist-agent (variável SA_NPM=ligado).
+    # Só com a publicação confiável do npm já apontando para Howlks/specialist-gerenciador (variável SA_NPM=ligado).
     if: ${{ always() && vars.SA_NPM == 'ligado' && (inputs.npm || needs.lancar.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

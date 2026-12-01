@@ -34,7 +34,7 @@
   "homepage": "https://specialistagent.com.br",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Howlks/specialist-agent.git"
+    "url": "git+https://github.com/Howlks/specialist-gerenciador.git"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",

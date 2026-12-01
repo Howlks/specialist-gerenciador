@@ -44,7 +44,7 @@ R17. Quando a chamada volta vazia pelo 403 `confirmar`, a janela não mostra "Na
 
 - `apps/gerenciador/tests/agente/confirmacao.test.ts` — só com cookie nada roda; com a chave a mesma chamada roda; a chave vale depois de reiniciar; `:184` e `:206` — ajustes, abrir, `.zip`, dados do Drive, metadado e lista pedem a chave (R1); `:246` — cada chamada segue com o idioma e a chave dela.
 - `apps/gerenciador/tests/interface/janela.test.tsx` — chamada volta vazia, a faixa aparece e o botão pede outra janela; `:62` — depois do 403, nada de "Na fila", a tela fica e o item não fica ocupado (R17).
-- `apps/gerenciador/tests/agente/agente.test.ts:696` — argumento inválido responde 400 `argumento` e vira aviso no log (R8).
+- `apps/gerenciador/tests/agente/agente.test.ts:719` — argumento inválido responde 400 `argumento` e vira aviso no log (R8).
 
 ## Falhas conhecidas
 
