@@ -40,7 +40,7 @@ R19. `perfil <nome>` e `perfil --restaurar` no terminal mostram o que muda e per
 - `packages/core/src/node/controlador/controlador.ts:202` — `planoPerfil` (R4); `:82` — `custo` (R4); `:284` — `restaurar` (R10, R14); `:315` — `guardar --todos` (R11); `:98` — `configPerfis` lê `orcamento` e `roteador` (R2, R9); `:256` — o roteador deixa de sair com a biblioteca vazia (R2)
 - `packages/core/src/controlador/recomendar.ts` (novo) — encaixe e ordem de `instalar`, sem disco (R4, R5)
 - `packages/core/src/node/controlador/projeto.ts` (novo) — lê o `package.json` e o `specialist.json` (R7, R9). Fica em `src/node` porque `src/controlador` roda no navegador (`packages/core/src/controlador/tipos.ts:2`)
-- `packages/core/src/node/controlador/uso.ts` (novo) — uso por item, tirado de `apps/gerenciador/src/agente/usage.ts:183` (R11)
+- `packages/core/src/node/controlador/uso.ts` (novo) — uso por item, tirado de `apps/gerenciador/src/interface/src/state/derived.ts:53` (R11)
 - `packages/core/src/controlador/perfis.ts:151` — limite em `sugerirPerfil` (R6); `packages/core/src/controlador/tipos.ts:138` — `ConfigPerfis` com `orcamento` e `roteador` (R2, R9)
 - `packages/core/src/controlador/roteador.ts:7-15` — descrição e corpo do roteador com `recomendar` (R2); `packages/core/src/controlador/tokens.ts:6` — estimativa do item (R18)
 - `scripts/seguranca.mjs:98` — o clone de onde sai `tok` (R18)
@@ -60,7 +60,6 @@ R19. `perfil <nome>` e `perfil --restaurar` no terminal mostram o que muda e per
 - `perfil <nome>` grava sem perguntar (`packages/cli/src/commands/perfil.ts:63`). `ativar_perfil` já só simula e devolve o `comando` (`packages/cli/src/mcp/controlador.ts:56`), e cliente MCP desconhecido já não vira Claude Code (`packages/cli/src/controlador.ts:35`): R13 parte de `nucleo/conector-mcp.md` R9 e R12.
 - O catálogo não tem custo em tokens: só `ctx` (0 a 4), em 81 dos 144 itens, que o site soma no "Peso no Claude" (`apps/web/src/features/setup/resolver.ts:31`).
 - O conector do próprio Specialist Agent nunca é medido (`packages/core/src/node/controlador/controlador.ts:426`): no inventário ele vale a média de 10 ferramentas (`packages/core/src/controlador/tokens.ts:35`), não as dele.
-- O uso existe em duas cópias que já divergem (`apps/gerenciador/src/agente/usage.ts:183`, `apps/gerenciador/src/interface/src/state/derived.ts:53`).
 - Biblioteca e perfis do controlador não sincronizam com a conta sincronizada: ela não tem esses campos (`packages/sync/src/perfil.ts:57-67`).
 - Fora desta spec: o plugin do Claude Code com `skills/specialist-roteador/SKILL.md` igual a `skillRoteador()`, `agents/specialist.md`, `commands/specialist.md`, sem `hooks/`, com custo abaixo de 300 tokens, e o `garantirRoteador` que não cria segunda cópia (`packages/core/src/node/controlador/claude.ts:184`). Dona: `nucleo/plugin-e-marketplace.md` R3 e R4.
 - Fora desta spec: exportar e compartilhar o perfil é o `perfil exportar` de `planejado/perfis-compartilhados.md` R8, com o formato como opção; publicar na vitrine é `vitrine-de-perfis`.
