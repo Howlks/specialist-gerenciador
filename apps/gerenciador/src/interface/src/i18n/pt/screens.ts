@@ -27,6 +27,8 @@ export const screens = {
   'u.lastUsed': (r) => `usado ${r}`,
   'u.never': 'nunca usado',
   'u.tokens': (n) => `Juntos, eles ocupam cerca de ${n} tokens em toda sessão do Claude Code.`,
+  'u.tokensPart': (n, m) => `Os que têm estimativa ocupam cerca de ${n} tokens em toda sessão do Claude Code. ${m === 1 ? '1 item sem estimativa fica' : `${m} itens sem estimativa ficam`} fora da soma.`,
+  'u.noTokens': 'sem estimativa',
   'u.allUsed': 'Tudo o que está ligado foi usado neste período.',
   'u.agentsTitle': 'Agentes mais chamados',
   'u.agentsSub': 'Subagentes que o Claude chamou para ajudar.',

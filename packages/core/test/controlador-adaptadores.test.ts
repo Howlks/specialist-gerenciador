@@ -58,6 +58,22 @@ describe('adaptador do Claude Code', { timeout: 30000 }, () => {
     expect(vid.alavanca).toEqual({ modo: 'flag', arquivo: join(casa.home, '.claude', 'settings.json'), chave: ['enabledPlugins', 'vid@mkt'] })
   })
 
+  it('conectores do plugin: .mcp.json sem a chave mcpServers e mcpServers do plugin.json em caminho ou lista entram no custo', () => {
+    const c5 = montarCasa()
+    const raiz = join(c5.cache, 'vid')
+    const um = MCP_SEM_MEDIDA.ferramentas * MCP_SEM_MEDIDA.porNome
+    const custo = () => porId(criarClaude({ home: c5.home, projeto: null, env: {}, os: 'linux' }).inventario({}))['claude:plugin:vid@mkt']!.tokens
+    const base = custo()
+    escrever(join(raiz, '.mcp.json'), { github: { type: 'http', url: 'https://api.example/mcp' }, nota: 'não é conector' })
+    expect(custo()).toBe(base + um)
+    escrever(join(raiz, '.claude-plugin', 'plugin.json'), { name: 'vid', mcpServers: ['./conf/mcp.json', { inline: { command: 'x' } }, '../fora.json', '/abs.json'] })
+    escrever(join(raiz, 'conf', 'mcp.json'), { mcpServers: { a: { command: 'a' } } })
+    escrever(join(c5.cache, 'fora.json'), { fora: { command: 'x' } })
+    expect(custo()).toBe(base + 3 * um)
+    escrever(join(raiz, '.claude-plugin', 'plugin.json'), { name: 'vid', mcpServers: '${CLAUDE_PLUGIN_ROOT}/conf/mcp.json' })
+    expect(custo()).toBe(base + 2 * um)
+  })
+
   it('MCP: com a busca de ferramentas (padrão) só os nomes; medido usa as ferramentas reais', () => {
     const pw = itens['claude:mcp:playwright']!
     expect(pw.estimado).toBe(true)

@@ -29,7 +29,7 @@ R17. Plugin do marketplace `skills-dir` vira `kind: 'skill'`. Dois plugins ligad
 ## Arquivos
 
 - `apps/gerenciador/src/agente/scanner.ts:42` — as seis fontes e a lista final
-- `apps/gerenciador/src/agente/claude.ts:113` — plugins, skills e conectores no Claude Code
+- `apps/gerenciador/src/agente/claude.ts:114` — plugins, skills e conectores no Claude Code
 - `apps/gerenciador/src/agente/catalog.ts:119` — índices de ligação ao catálogo
 - `apps/gerenciador/src/agente/files.ts` — leitura de git e de frontmatter sem rodar comando
 - `apps/gerenciador/src/agente/store.ts:61` — registro do "já tenho"

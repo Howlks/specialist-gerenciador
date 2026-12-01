@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { Entry } from '../../../../shared/types'
 import { Kind } from '../../components/Badges'
 import { Button } from '../../components/Button'
@@ -20,8 +21,17 @@ export function IdleList({ idle, kindLabel }: Props) {
   const entries = useUi((s) => s.scan.entries)
   const byId = useUi((s) => s.byId)
   const details = useUi((s) => s.details)
+  // Plugin só tem número pelo `claude plugin details`: busca sem esperar a gaveta abrir.
+  const semNumero = idle.filter((r) => r.e.source === 'plugin' && !r.e.tokens).map((r) => r.e.key)
+  const pedir = semNumero.join('\n')
+  useEffect(() => {
+    if (pedir) void a.loadTokens(pedir.split('\n'))
+  }, [a, pedir])
   const tokensOf = (e: Entry) => details[e.key]?.tokens || e.tokens || 0
+  const lendo = (e: Entry) => e.source === 'plugin' && !e.tokens && !details[e.key]
   const total = idle.reduce((n, r) => n + tokensOf(r.e), 0)
+  // Item sem número (conector, plugin que o Claude Code não mediu) fica fora da soma, e a nota diz quantos.
+  const fora = idle.filter((r) => !tokensOf(r.e) && !lendo(r.e)).length
   return (
     <>
       <SectionHeader
@@ -53,12 +63,12 @@ export function IdleList({ idle, kindLabel }: Props) {
                     <Kind kind={e.kind} label={kindLabel(e.kind)} />
                   </div>
                   <div className={cell.meta}>{u.last ? t('u.lastUsed', relDay(u.last)) : t('u.never')}</div>
-                  <div className={cell.meta}>{tokensOf(e) ? '~' + fmtNum(tokensOf(e)) + ' tokens' : ''}</div>
+                  <div className={cell.meta}>{tokensOf(e) ? '~' + fmtNum(tokensOf(e)) + ' tokens' : lendo(e) ? '…' : t('u.noTokens')}</div>
                 </Row>
               )
             })}
           </Table>
-          {total > 0 && <Note>{t('u.tokens', fmtNum(total))}</Note>}
+          {total > 0 && <Note>{fora ? t('u.tokensPart', fmtNum(total), fora) : t('u.tokens', fmtNum(total))}</Note>}
         </>
       ) : (
         <Empty>

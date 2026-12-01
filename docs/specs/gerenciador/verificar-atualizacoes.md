@@ -34,15 +34,15 @@ R20. Situação com motivo da verificação (`no-git`, `git-failed`, `no-npm`, `
 - `apps/gerenciador/src/agente/status.ts:41` — comparação de versões (pré e pós-versão em `:19`)
 - `apps/gerenciador/src/agente/status.ts:59` — situação de plugin e pelo catálogo (`:68`); `:106` — saída do `npm outdated`
 - `apps/gerenciador/src/agente/status.ts:132` — verificação completa; marketplaces um por vez em `:147`
-- `apps/gerenciador/src/agente/claude.ts:130` — versão mais nova no marketplace local; `:254` — atualizar um marketplace
-- `apps/gerenciador/src/agente/controller.ts:117` — `checkUpdates`; relógios em `:255`
+- `apps/gerenciador/src/agente/claude.ts:141` — versão mais nova no marketplace local; `:131` — `marketplaceEntry`; `:263` — atualizar um marketplace
+- `apps/gerenciador/src/agente/controller.ts:117` — `checkUpdates`; relógios em `:257`
 - `apps/gerenciador/src/agente/rpc.ts:108` — pedido `check` do botão
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:26` — botão e progresso
 - `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` e o motivo na gaveta; `apps/gerenciador/src/interface/src/components/StatusPill.tsx:10` — texto do motivo (R20)
 
 ## Testes
 
-- `apps/gerenciador/tests/agente/core.test.ts:181` — versões sem sufixo, commit, arquivado, parado, pior aviso e remoto SSH. Sem teste para `checkUpdates`, a gravação e a tela.
+- `apps/gerenciador/tests/agente/core.test.ts:183` — versões sem sufixo, commit, arquivado, parado, pior aviso e remoto SSH. Sem teste para `checkUpdates`, a gravação e a tela.
 - `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — pré e pós-versão (R3), marketplace que não se atualizou, inclusive um só entre dois (R2), `git` ausente ou sem resposta (R4), `npm` ausente ou morto (R5).
 - `apps/gerenciador/tests/interface/status-motivo.test.ts` — texto de cada motivo nos dois idiomas (R20).
 
