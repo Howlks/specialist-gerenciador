@@ -73,7 +73,8 @@ export interface SaEvents {
   progress: Progress
   hw: Hardware | null
   usage: UsageByDays | null
-  request: PlanRequest
+  /** null: o pedido pendente saiu (confirmado ou descartado). */
+  request: PlanRequest | null
   catalog: Catalog
   feed: Feed
   update: AppUpdateState

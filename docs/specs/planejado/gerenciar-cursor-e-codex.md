@@ -50,7 +50,7 @@ R21. `nucleo/controlador-adaptadores.md` ganha R24 com o vocabulário de IA: `cl
 - `apps/gerenciador/src/agente/other-ias.ts` (novo na spec anterior) — passa a ler `universo` (R1, R2, R18)
 - `apps/gerenciador/src/agente/ops.ts:22`, `:56`, `:122`, `:146` — passo `mcp`, plano com `ia`, ligar e remover por IA (R3, R7, R13, R15); `apps/gerenciador/src/agente/rpc.ts:109`, `:113` — `ia` em `plan` e `install` (R15)
 - `packages/cli/src/commands/instalar.ts:42`, `packages/cli/src/install/execute.ts:61`, `packages/cli/src/install/print.ts:63` — `--ia`, passo `mcp`, "Destino" (R13, R16); novo: `packages/cli/src/commands/remover.ts`; `packages/cli/src/args.ts:68`, `packages/cli/src/run.ts:55`, `packages/cli/src/help.ts` (R9)
-- `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx`, `apps/gerenciador/src/interface/src/state/derived.ts:15`, `apps/gerenciador/src/interface/src/state/store.ts:43`, `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:70` e os textos em `i18n/pt/base.ts` e `i18n/en/base.ts` (R15, R17 a R19)
+- `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx`, `apps/gerenciador/src/interface/src/state/derived.ts:15`, `apps/gerenciador/src/interface/src/state/store.ts:44`, `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:70` e os textos em `i18n/pt/base.ts` e `i18n/en/base.ts` (R15, R17 a R19)
 
 ## Testes
 

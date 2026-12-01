@@ -39,7 +39,7 @@ R19. Erro não tratado num pedido: 500 `{erro: "interno"}` e log `pedido falhou`
 - `apps/gerenciador/src/agente/servidor.ts:377` — entrada de cada pedido (Host, `/saude`, `/entrar`)
 - `apps/gerenciador/src/agente/servidor.ts:404` — subir e parar, erro não tratado
 - `apps/gerenciador/src/agente/eventos.ts:9` — SSE
-- `apps/gerenciador/src/shared/api.ts:101` — lista de eventos
+- `apps/gerenciador/src/shared/api.ts:102` — lista de eventos
 
 ## Testes
 

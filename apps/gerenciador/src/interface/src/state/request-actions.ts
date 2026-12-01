@@ -22,18 +22,33 @@ export function entriesForRequest(entries: readonly Entry[], ids: readonly strin
 
 export function createRequestActions(store: Store, api: SaApi, toast: (text: string) => void) {
   const { get, set } = store
-  function openBulk(action: BulkAction, ids: string[], from: RequestOrigin) {
+  type OpenPlan = (ids: string[], from: RequestOrigin, pedido?: boolean) => unknown
+  function openBulk(action: BulkAction, ids: string[], from: RequestOrigin, pedido = false) {
     const known = [...new Set(ids)].filter((id) => get().byId[id])
-    if (known.length) set({ modal: { type: 'bulk', action, ids: known, from } })
+    if (known.length) set({ modal: { type: 'bulk', action, ids: known, from, ...(pedido ? { pedido } : {}) } })
+  }
+  /**
+   * Um pedido (do site, do terminal ou de uma chamada sem a chave da janela) abre a confirmação certa.
+   * pedido: é o pedido pendente do agente, e não o da URL desta janela.
+   */
+  function openRequest(r: PlanRequest, openPlan: OpenPlan, pedido = false) {
+    if (get().needWindow) return
+    if (r.action === 'rollback') {
+      if (r.ids[0] && get().scan.previous?.[r.ids[0]]) set({ modal: { type: 'rollback', key: r.ids[0], ...(pedido ? { pedido } : {}) } })
+    } else if (r.action && r.action !== 'install') openBulk(r.action, r.ids, r.from, pedido)
+    else void openPlan(r.ids, r.from, pedido)
   }
   return {
-    /** Um pedido pendente (do site, do terminal ou de uma chamada sem a chave da janela) abre a confirmação certa. */
-    openRequest(r: PlanRequest, openPlan: (ids: string[], from: RequestOrigin) => unknown) {
-      if (get().needWindow) return
-      if (r.action === 'rollback') {
-        if (r.ids[0] && get().scan.previous?.[r.ids[0]]) set({ modal: { type: 'rollback', key: r.ids[0] } })
-      } else if (r.action && r.action !== 'install') openBulk(r.action, r.ids, r.from)
-      else void openPlan(r.ids, r.from)
+    openRequest,
+    /** O pedido pendente do agente, no boot ou no evento. null: ele saiu (confirmado ou descartado em outra janela). */
+    receiveRequest(r: PlanRequest | null, openPlan: OpenPlan) {
+      const m = get().modal
+      if (!r) {
+        // O modal desse pedido fecha aqui também: confirmar de novo criaria uma segunda tarefa.
+        if (m && 'pedido' in m && m.pedido) set({ modal: null })
+        return
+      }
+      openRequest(r, openPlan, true)
     },
     async askNewWindow() {
       await api.pedirJanela?.()

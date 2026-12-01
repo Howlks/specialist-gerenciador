@@ -1,0 +1,87 @@
+/** @vitest-environment jsdom */
+// Pedido pendente do agente e modais da janela (#138): quem fecha o modal descarta o pedido, o pedido que saiu
+// fecha o modal nas outras janelas e o pedido da URL não esconde o pendente.
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'vitest'
+import type { SaEvents } from '../../src/shared/api'
+import type { PlanRequest } from '../../src/shared/types'
+import { App } from '../../src/interface/src/App'
+import { createDemoApi } from '../../src/interface/src/api/demo'
+import { AppProvider } from '../../src/interface/src/state/context'
+import { createStore, initialState } from '../../src/interface/src/state/store'
+
+async function mount(o: { url?: PlanRequest | null; pendente?: PlanRequest | null } = {}) {
+  const api = createDemoApi()
+  const boot = await api.boot()
+  const store = createStore({ ...initialState(boot), lang: 'pt' })
+  const chamadas: string[] = []
+  const ouvintes: ((r: SaEvents['request']) => void)[] = []
+  const on = api.on.bind(api)
+  api.on = ((ev: keyof SaEvents, fn: (d: unknown) => void) => {
+    if (ev === 'request') ouvintes.push(fn)
+    return on(ev, fn)
+  }) as typeof api.on
+  api.dismissRequest = async () => (chamadas.push('dismissRequest'), null)
+  render(
+    <AppProvider store={store} api={api}>
+      <App initialRequest={o.url} pendingRequest={o.pendente} />
+    </AppProvider>,
+  )
+  /** O agente manda o evento `request` (null: o pedido pendente saiu). */
+  const evento = (r: PlanRequest | null) => act(() => ouvintes.forEach((f) => f(r)))
+  return { api, store, boot, chamadas, evento }
+}
+
+afterEach(cleanup)
+
+describe('pedido pendente e modais', () => {
+  test('cancelar a confirmação em lote do pedido pendente o descarta no agente', async () => {
+    const { store, chamadas } = await mount({ pendente: { ids: ['superpowers'], from: 'link', action: 'remove' } })
+    const dialog = await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(store.get().modal).toBeNull())
+    expect(chamadas).toEqual(['dismissRequest'])
+  })
+
+  test('cancelar o voltar versão e o plano de origem app do pedido pendente o descarta', async () => {
+    const { store, boot, chamadas, evento } = await mount()
+    const chave = Object.keys(boot.state.previous || {})[0]!
+    evento({ ids: [chave], from: 'link', action: 'rollback' })
+    expect(store.get().modal).toMatchObject({ type: 'rollback', pedido: true })
+    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+    expect(store.get().modal).toBeNull()
+    expect(chamadas).toEqual(['dismissRequest'])
+
+    // O terminal e o conector MCP pedem com origem app.
+    evento({ ids: ['ollama'], from: 'app' })
+    await waitFor(() => expect(store.get().modal).toMatchObject({ type: 'plan', pedido: true, plan: expect.anything() }))
+    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+    expect(store.get().modal).toBeNull()
+    expect(chamadas).toEqual(['dismissRequest', 'dismissRequest'])
+  })
+
+  test('cancelar o plano que veio da URL não mexe no pedido pendente do agente', async () => {
+    const { store, chamadas } = await mount({ url: { ids: ['ollama'], from: 'site' } })
+    await waitFor(() => expect(store.get().modal).toMatchObject({ type: 'plan' }))
+    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+    await waitFor(() => expect(store.get().modal).toBeNull())
+    expect(chamadas).toEqual([])
+  })
+
+  test('o pedido pendente saiu (outra janela confirmou): o modal dele fecha aqui; um modal da própria janela fica', async () => {
+    const { store, evento } = await mount({ pendente: { ids: ['superpowers'], from: 'link', action: 'remove' } })
+    await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
+    evento(null)
+    expect(store.get().modal).toBeNull()
+
+    act(() => store.set({ modal: { type: 'bulk', action: 'remove', ids: ['superpowers'], from: 'site' } }))
+    evento(null)
+    expect(store.get().modal).toMatchObject({ type: 'bulk' })
+  })
+
+  test('pedido da URL que não abre nada não esconde o pendente do agente', async () => {
+    const { store } = await mount({ url: { ids: ['nao-existe'], from: 'site', action: 'remove' }, pendente: { ids: ['playwright-mcp'], from: 'link', action: 'disable' } })
+    await screen.findByRole('dialog', { name: /Desligar 1 item\?/ })
+    expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'disable', pedido: true })
+  })
+})

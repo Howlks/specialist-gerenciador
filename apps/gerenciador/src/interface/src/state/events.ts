@@ -35,7 +35,7 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
     api.on('usage', (usage) => set((s) => ({ usage, progress: { ...s.progress, usage: null } }))),
     api.on('catalog', (catalog) => set({ catalog, byId: indexById(catalog) })),
     api.on('feed', (feed) => set({ feed: feed || {} })),
-    api.on('request', (r) => actions.openRequest(r, actions.openPlan)),
+    api.on('request', (r) => actions.receiveRequest(r, actions.openPlan)),
     api.on('update', (update) => set({ update })),
     api.on('account', (account) => set({ account })),
   ]

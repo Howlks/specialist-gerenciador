@@ -35,17 +35,19 @@ export function createActions(store: Store, api: SaApi) {
     }
   }
 
-  async function openPlan(ids: string[], from: RequestOrigin) {
+  /** pedido: o plano é o do pedido pendente do agente (fechar o plano o descarta). */
+  async function openPlan(ids: string[], from: RequestOrigin, pedido = false) {
     const pedidos = [...new Set(ids)]
     const known = pedidos.filter((id) => get().byId[id])
     // Link do site, do terminal ou do conector com id fora do catálogo (ou código inválido): avisa em vez de sumir.
     const fora = pedidos.filter((id) => !get().byId[id])
     if (fora.length) toast(tr()('err.unknownIds', fora.slice(0, 5).join(', ') + (fora.length > 5 ? '...' : '')))
     if (!known.length) return
-    set({ modal: { type: 'plan', ids: known, from, plan: null } })
+    const marca = pedido ? { pedido } : {}
+    set({ modal: { type: 'plan', ids: known, from, plan: null, ...marca } })
     try {
       const plan = await api.plan(known)
-      set({ modal: { type: 'plan', ids: known, from, plan } })
+      set({ modal: { type: 'plan', ids: known, from, plan, ...marca } })
     } catch {
       set({ modal: null })
       toast(tr()('err.plan'))
@@ -116,7 +118,9 @@ export function createActions(store: Store, api: SaApi) {
     closeDrawer: () => set({ drawer: null }),
     closeModal() {
       const m = get().modal
-      if (m?.type === 'plan' && (m.from === 'site' || m.from === 'link')) void api.dismissRequest()
+      // Cancelar o plano, a confirmação em lote ou a de voltar versão do pedido pendente o descarta no agente:
+      // senão ele volta na próxima janela. Pedido da URL não é o pendente e não descarta nada.
+      if (m && 'pedido' in m && m.pedido) void api.dismissRequest().catch(() => undefined)
       set({ modal: null })
     },
     setFilter<K extends keyof Filters>(group: K, patch: Partial<Filters[K]>) {

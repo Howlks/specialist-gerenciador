@@ -60,12 +60,12 @@ async function start() {
     telaSemAgente(root, e instanceof ErroAgente ? e.codigo : 'sem-agente')
     return
   }
-  const pedido = (await pedidoDaUrl(api)) || boot.request
+  const pedido = await pedidoDaUrl(api)
   const store = createStore(initialState(boot))
   createRoot(root).render(
     <StrictMode>
       <AppProvider store={store} api={api}>
-        <App initialRequest={pedido} />
+        <App initialRequest={pedido} pendingRequest={boot.request} />
       </AppProvider>
     </StrictMode>,
   )

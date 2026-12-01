@@ -29,7 +29,7 @@ R13. Pack com todos os itens fora do catálogo mostra "0 de 0 instalados", barra
 - `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — aviso de uso avançado no pack
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — prévia ou resumo
 - `packages/core/src/midia.ts:59` — ordem e escolha dos vídeos do pack
-- `apps/gerenciador/src/interface/src/state/store.ts:145` — filtro de tema em memória
+- `apps/gerenciador/src/interface/src/state/store.ts:146` — filtro de tema em memória
 - `apps/gerenciador/src/interface/src/i18n/pt/base.ts:145` — textos do botão e do progresso
 
 ## Testes

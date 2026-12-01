@@ -24,12 +24,13 @@ import type {
 
 export type View = 'installed' | 'web' | 'discover' | 'packs' | 'usage' | 'activity' | 'pc' | 'settings'
 
+// pedido: o modal mostra o pedido pendente do agente (veio no boot ou no evento); fechar o modal descarta esse pedido.
 type Modal =
-  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null }
+  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; pedido?: boolean }
   | { type: 'web'; files: WebFile[]; folder: string }
   | { type: 'remove'; key: string }
-  | { type: 'rollback'; key: string }
-  | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin }
+  | { type: 'rollback'; key: string; pedido?: boolean }
+  | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; pedido?: boolean }
   | { type: 'erase' }
 
 type DrawerTarget = { key: string } | { id: string }

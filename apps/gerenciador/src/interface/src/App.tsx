@@ -48,7 +48,8 @@ function useShortcuts() {
   }, [store, a])
 }
 
-export function App({ initialRequest }: { initialRequest?: PlanRequest | null }) {
+/** initialRequest: o pedido da URL desta janela. pendingRequest: o pedido pendente do agente, que veio no boot. */
+export function App({ initialRequest, pendingRequest }: { initialRequest?: PlanRequest | null; pendingRequest?: PlanRequest | null }) {
   const store = useStore()
   const api = useApi()
   const a = useActions()
@@ -57,10 +58,11 @@ export function App({ initialRequest }: { initialRequest?: PlanRequest | null })
   useEffect(() => connectEvents(store, api, a), [store, api, a])
   useEffect(() => {
     api.webList().then((web) => store.set({ web: web || [] }), () => undefined)
-    if (!initialRequest?.ids.length) return
     // Instalar abre o plano; remover, desligar, ligar, atualizar e voltar versão abrem a confirmação. Nada roda antes do clique.
-    a.openRequest(initialRequest, a.openPlan)
-  }, [api, store, a, initialRequest])
+    if (initialRequest?.ids.length) a.openRequest(initialRequest, a.openPlan)
+    // O pedido da URL não esconde o pendente do agente: os dois aparecem nesta janela.
+    if (pendingRequest?.ids.length) a.receiveRequest(pendingRequest, a.openPlan)
+  }, [api, store, a, initialRequest, pendingRequest])
   useEffect(() => {
     // Um pedido guardado continua pendente: um 403 sem pedido depois dele não desfaz o aviso.
     const semChave = (e: Event) =>
