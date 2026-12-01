@@ -262,6 +262,11 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     if (j.state === 'queued') {
       j.state = 'canceled'
       send(j)
+      // Saiu da fila sem rodar: o que vem depois de toda tarefa (o rescan, que tira a versão guardada da atualização
+      // que não aconteceu) roda também.
+      Promise.resolve()
+        .then(() => onDone(pub(j)))
+        .catch(() => undefined)
       return true
     }
     if (j.state === 'running' || j.state === 'waiting') {

@@ -32,7 +32,7 @@ R1. Dados do agente em `~/.specialist-agent/`:
 
 R2. Também ficam em `~/.specialist-agent/`, gravados por outras partes: `node/` e `bin/` (instaladores), `biblioteca/`, `perfis.json` e `mcp-medidas.json` (controlador de contexto, no núcleo) e `pro/` (comando `pro`).
 R3. Pasta base, `~/SpecialistAgent/` por padrão: programas e modelos instalados. `Para a web/` guarda os `.zip` das skills. O ajuste `base` troca a pasta (`inicio.ts:81`, `rpc.ts:219`). Item removido de um disco diferente do de `~/.specialist-agent` vai para `.sa-lixeira/` ao lado dele (veja `instalar-atualizar-ligar-remover.md`, R16).
-R4. Arquivos do Claude Code que o agente lê: `~/.claude/plugins/installed_plugins.json`, `known_marketplaces.json`, os marketplaces locais, `plugin.json` e `.mcp.json` dentro da pasta de cada plugin (`claude.ts:155-156`), `~/.claude/skills/`, `~/.claude/settings.json`, `~/.claude.json` e `~/.claude/projects/` (só leitura, para o uso).
+R4. Arquivos do Claude Code que o agente lê: `~/.claude/plugins/installed_plugins.json`, `known_marketplaces.json`, os marketplaces locais, `plugin.json`, `.mcp.json` e os arquivos de conectores que o `plugin.json` aponta dentro da pasta de cada plugin (`claude.ts:164-165`), `~/.claude/skills/`, `~/.claude/settings.json`, `~/.claude.json` e `~/.claude/projects/` (só leitura, para o uso).
 R5. Arquivos do Claude Code que o agente altera: `~/.claude/skills/` (move pastas ao ligar e desligar); `~/.claude.json` e `~/.claude/settings.json` só quando o comando `claude` não existe.
 R6. Arquivo gravado por `writeJson` e `writeText` (`files.ts:62-68`) passa pela gravação do núcleo (`gravarTexto`, `packages/core/src/node/controlador/arquivos.ts:105`): vai para `<arquivo>.<pid>.sa-tmp`, é mandado para o disco (`fsync`) e troca de nome, para o arquivo novo não aparecer vazio depois de uma queda de energia; no Mac e no Linux, o temporário nasce com o modo que o arquivo tinha (ou o pedido). Se a gravação ou o `fsync` falha, o temporário sai, o arquivo de antes fica e o erro sobe. Antes de gravar, saem os temporários do mesmo arquivo com mais de 1 minuto (`<arquivo>.<pid>.sa-tmp` e o nome antigo, `<arquivo>.<pid>.tmp`), deixados por um processo que caiu. O cache do catálogo do terminal usa `<arquivo>.tmp`, sem essa limpeza (`packages/core/src/node/catalog.ts:40-45`). `agente.json`, `janelas.json`, `agente/atual.json` e `agente/iniciar.mjs` passam pela mesma gravação (`estado.ts:36`, `servidor.ts:145`, `atualizacao.ts:168`, `packages/cli/src/agente/instalacao.ts:85`); o carregador grava o `atual.json` com temporário próprio, `fsync` e troca de nome (`packages/cli/src/agente/caminhos.ts:64`). `conta/conta.json` é gravado direto, sem temporário.
 R7. JSON que não pode ser lido vale como vazio (o padrão de cada arquivo), menos quando o arquivo vai ser regravado. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp.json`, o agente lê o arquivo (`readJsonStrict`, `files.ts:29`). Erro de leitura que não é arquivo ausente, JSON que o `JSON.parse` recusa (com comentário ou vírgula sobrando inclusive) e topo que não é objeto fazem o passo falhar com o caminho no log, e o arquivo fica igual, byte a byte. Arquivo ausente vale como vazio. O BOM do começo sai antes do `JSON.parse`.
@@ -50,8 +50,8 @@ R12. Sem o comando `claude`, a mudança em `~/.claude.json` ou `~/.claude/settin
 
 - `apps/gerenciador/src/agente/env.ts:40` — todos os caminhos do gerenciador
 - `apps/gerenciador/src/agente/files.ts:9` — leitura de JSON; `:29` — leitura antes de regravar; `:62` — gravação; `:78` — cópia `.sa-bak`; `:101` — ler, mudar e regravar conferindo
-- `apps/gerenciador/src/agente/claude.ts:186` — conectores desligados e as mudanças em `~/.claude.json` e `settings.json`
-- `apps/gerenciador/src/agente/versoes.ts:32` — arquivo das versões
+- `apps/gerenciador/src/agente/claude.ts:195` — conectores desligados e as mudanças em `~/.claude.json` e `settings.json`
+- `apps/gerenciador/src/agente/versoes.ts:33` — arquivo das versões
 - `apps/gerenciador/src/agente/web.ts:45` — arquivo da web
 - `apps/gerenciador/src/agente/inicio.ts:189` — arquivo das chaves de janela
 - `packages/cli/src/agente/caminhos.ts:29` — caminhos do agente instalado
@@ -60,15 +60,15 @@ R12. Sem o comando `claude`, a mudança em `~/.claude.json` ou `~/.claude/settin
 ## Testes
 
 - Cada arquivo é exercitado nos testes da feature dona, com uma pasta de usuário falsa (`apps/gerenciador/tests/agente/*.test.ts`).
-- `apps/gerenciador/tests/agente/core.test.ts:384` — arquivo ilegível não é regravado, BOM, `.sa-bak`, modo mantido e `disabled/mcp.json` com modo 600 (R6, R7, R11).
+- `apps/gerenciador/tests/agente/core.test.ts:386` — arquivo ilegível não é regravado, BOM, `.sa-bak`, modo mantido e `disabled/mcp.json` com modo 600 (R6, R7, R11).
 - `packages/cli/test/agente.test.ts:645` — atalhos do Linux, ícone, remover sem e com `--tudo`; `:728` — "remover --tudo não apaga o que a pessoa guardou": a recusa (R8).
 - `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — troca de nome, temporário que sai na falha e temporário órfão apagado na gravação seguinte, e `agente.json`, `janelas.json`, `atual.json` e `iniciar.mjs` trocados inteiros (R6); `editConfig` com outro programa gravando no meio (R12); `packages/core/test/gravacao-atomica.test.ts` cobre o mesmo no núcleo e `packages/cli/test/gravacao-atomica.test.ts`, a instalação e o carregador.
 - De R7, só a leitura antes de regravar tem teste.
 
 ## Falhas conhecidas
 
-- Só `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` e `disabled/mcp.json` são gravados com modo 600 (`estado.ts:36`, `servidor.ts:145`, `log.ts:30`, `apps/gerenciador/src/agente/account/cofre.ts:15`, `claude.ts:191`). Os outros herdam o padrão. O `disabled/mcp.json` guarda os tokens dos conectores em texto claro, e o modo não restringe nada no Windows (`files.ts:48`).
+- Só `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` e `disabled/mcp.json` são gravados com modo 600 (`estado.ts:36`, `servidor.ts:145`, `log.ts:30`, `apps/gerenciador/src/agente/account/cofre.ts:15`, `claude.ts:200`). Os outros herdam o padrão. O `disabled/mcp.json` guarda os tokens dos conectores em texto claro, e o modo não restringe nada no Windows (`files.ts:48`).
 - `conta/conta.json` é gravado sem temporário (`apps/gerenciador/src/agente/account/cofre.ts:15`) e pode ficar pela metade se o processo cair.
 - O `fsync` de R6 é só do arquivo. A pasta não é mandada para o disco: depois de uma queda de energia, a troca de nome pode não ter ficado e o arquivo volta inteiro com o conteúdo de antes. A pasta copiada por `mover` em outro disco vai para o disco antes de a origem sair, mas no Windows sem o `fsync` das pastas (veja `nucleo/controlador-biblioteca.md`, R7).
-- Não há versão de formato conferida na leitura (`store.ts:44`, `web.ts:46`, `versoes.ts:138`): um arquivo de versão futura é lido como se fosse da atual.
+- Não há versão de formato conferida na leitura (`store.ts:44`, `web.ts:46`, `versoes.ts:173`): um arquivo de versão futura é lido como se fosse da atual.
 - Nada limpa a `lixeira/` própria nem as `.sa-lixeira/` ao lado dos itens (`sistema.ts:213`), nem os `.zip` órfãos de `Para a web/`; esquecer um item apaga só os `.zip` dele (`web.ts:92-105`).

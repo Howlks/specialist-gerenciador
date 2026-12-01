@@ -2,6 +2,7 @@
 // Usa a linha de comando oficial (claude plugin ..., claude mcp ...) e, se ela faltar, os arquivos.
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { conectoresDoPlugin } from '@specialist-agent/core/node/controlador/conectores-de-plugin'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { ErroConfig, type GitInfo, editConfig, isDir, isLink, listDirs, moveDir, readFrontmatter, readGitInfo, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
@@ -126,14 +127,21 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   const marketplaces = () => readJson<Record<string, { installLocation?: string; source?: { repo?: string; url?: string } }>>(join(ctx.pluginsDir, 'known_marketplaces.json'), {})
 
-  // Versão mais nova de um plugin, lida do marketplace já atualizado no computador.
-  function marketplaceLatest(id: string): { version: string | null; source: { sha?: string } } | null {
+  // A entrada de um plugin no marketplace já atualizado no computador, com a pasta do marketplace.
+  function marketplaceEntry(id: string) {
     const [name, mkt] = id.split('@')
     const loc = marketplaces()[mkt || '']?.installLocation
     if (!loc) return null
-    const plugins = readJson<{ plugins?: { name?: string; version?: string; source?: string | { sha?: string } }[] } | null>(join(loc, '.claude-plugin', 'marketplace.json'), null)?.plugins || []
-    const entry = plugins.find((p) => p && p.name === name)
-    if (!entry) return null
+    const plugins = readJson<{ plugins?: { name?: string; version?: string; source?: string | { sha?: string }; mcpServers?: unknown }[] } | null>(join(loc, '.claude-plugin', 'marketplace.json'), null)?.plugins || []
+    const entry = Array.isArray(plugins) ? plugins.find((p) => p && p.name === name) : null
+    return entry ? { loc, entry } : null
+  }
+
+  // Versão mais nova de um plugin, lida do marketplace já atualizado no computador.
+  function marketplaceLatest(id: string): { version: string | null; source: { sha?: string } } | null {
+    const found = marketplaceEntry(id)
+    if (!found) return null
+    const { loc, entry } = found
     let version = entry.version || null
     let sha: string | null = null
     if (typeof entry.source === 'string') version = version || readJson<{ version?: string } | null>(join(loc, entry.source, '.claude-plugin', 'plugin.json'), null)?.version || null
@@ -141,8 +149,9 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     return { version, source: sha ? { sha } : {} }
   }
 
-  // O que vem dentro de um plugin: skills, comandos e agentes (para ligar o uso ao plugin certo).
-  function inventory(installPath: string) {
+  // O que vem dentro de um plugin: skills, comandos, agentes e conectores (para ligar o uso ao plugin certo).
+  // `id` acha a entrada do marketplace, onde um plugin com strict: false declara os conectores.
+  function inventory(installPath: string, id?: string) {
     const names = (sub: string, ext?: string) => {
       try {
         return readdirSync(join(installPath, sub))
@@ -152,15 +161,15 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
         return []
       }
     }
-    const manifest = readJson<{ name?: string; description?: string; mcpServers?: Record<string, unknown> } | null>(join(installPath, '.claude-plugin', 'plugin.json'), {}) || {}
-    const mcp = readJson<{ mcpServers?: Record<string, unknown> } | null>(join(installPath, '.mcp.json'), null)
+    const manifest = readJson<{ name?: string; description?: string; mcpServers?: unknown } | null>(join(installPath, '.claude-plugin', 'plugin.json'), {}) || {}
+    const mcp = conectoresDoPlugin(installPath, [manifest.mcpServers, id ? marketplaceEntry(id)?.entry.mcpServers : undefined].flat())
     return {
       name: manifest.name || null,
       description: manifest.description || null,
       skills: names('skills').filter((s) => existsSync(join(installPath, 'skills', s, 'SKILL.md'))),
       commands: names('commands', '.md'),
       agents: names('agents', '.md'),
-      mcp: Object.keys(mcp?.mcpServers || manifest.mcpServers || {}),
+      mcp: Object.keys(mcp),
     }
   }
 
@@ -237,16 +246,21 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   }
 
   // Atualiza o marketplace e o plugin. Se o marketplace pedir para rodar um comando, devolve para a pessoa aprovar.
+  // Marketplace que não se atualizou para tudo: o plugin seria comparado com a lista velha e daria "atualizado" sem a versão nova.
   async function updatePlugin(id: string, onData?: OnData, acceptSha?: string): Promise<StepResult> {
     const mkt = id.split('@')[1]
-    if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') await cli(['plugin', 'marketplace', 'update', mkt], { timeout: 180000, onData })
+    if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') {
+      const m = await cli(['plugin', 'marketplace', 'update', mkt], { timeout: 180000, onData })
+      if (!m.ok) return { ok: false, missing: m.missing, out: m.out + m.err }
+    }
     const r = await cli(['plugin', 'update', id, '--json', ...(acceptSha ? ['--accept-command', acceptSha] : [])], { json: true, timeout: 300000, onData })
     const shown = (r.data as CliData | null)?.shownCommand
     if (shown?.sha256 && !r.ok) return { ok: false, needsApproval: { command: shown.command || shown.text || '', sha256: shown.sha256 }, out: r.out + r.err }
     return { ok: outcomeOk(r), missing: r.missing, out: r.out + r.err }
   }
 
-  const refreshMarketplaces = (onData?: OnData) => cli(['plugin', 'marketplace', 'update'], { timeout: 300000, onData })
+  /** Atualiza um marketplace (3 min) ou, sem nome, todos (5 min). */
+  const refreshMarketplaces = (mkt?: string, onData?: OnData) => cli(['plugin', 'marketplace', 'update', ...(mkt ? [mkt] : [])], { timeout: mkt ? 180000 : 300000, onData })
 
   // Desligar uma skill = tirar a pasta de ~/.claude/skills e guardar com o app. Ligar = devolver.
   function setSkill(name: string, on: boolean): StepResult {

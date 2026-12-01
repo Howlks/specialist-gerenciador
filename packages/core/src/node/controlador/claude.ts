@@ -8,6 +8,7 @@ import { custoListagem } from '../../controlador/tokens.ts'
 import type { ItemContexto, ParteDoPlugin } from '../../controlador/tipos.ts'
 import { type Adaptador, type Ambiente, type ConfigMcp, type Medidas, comandoDoConector, idItem, instrucoesEm, itemMcp, markdownsEm, mcpsDeJson, protegido, roteadorEm, skillsEm } from './adaptador.ts'
 import { existe, lerJson, lerTexto, listarArquivos, listarPastas } from './arquivos.ts'
+import { conectoresDoPlugin } from './conectores-de-plugin.ts'
 
 interface ClaudeJson {
   mcpServers?: Record<string, ConfigMcp>
@@ -94,10 +95,10 @@ export function criarClaude(amb: Ambiente): Adaptador {
         if (!usuario && (!proj || chaveProjeto(r.projectPath || '') !== chaveProjeto(proj))) continue
         const ligado = usuario ? ligados[id] !== false && doProjeto[id] !== false : doProjeto[id] === true || ligados[id] === true
         const raiz = r.installPath
-        const manifesto = lerJson<{ description?: string; mcpServers?: Record<string, ConfigMcp>; hooks?: unknown }>(join(raiz, '.claude-plugin', 'plugin.json'), {})
+        const manifesto = lerJson<{ description?: string; mcpServers?: unknown; hooks?: unknown }>(join(raiz, '.claude-plugin', 'plugin.json'), {})
         const partes = partesDoPlugin(id, raiz)
-        const mcp = lerJson<{ mcpServers?: Record<string, ConfigMcp> }>(join(raiz, '.mcp.json'), {}).mcpServers || (typeof manifesto.mcpServers === 'object' ? manifesto.mcpServers : {})
-        const custoMcp = Object.entries(mcp || {}).reduce((s, [n, c]) => s + itemMcp(n, c, { ia: 'claude', escopo: 'usuario', arquivo: raiz, gerenciavel: false, soNomes: () => soNomes && c.alwaysLoad !== true }, medidas).tokens, 0)
+        const mcp = conectoresDoPlugin(raiz, manifesto.mcpServers)
+        const custoMcp = Object.entries(mcp).reduce((s, [n, c]) => s + itemMcp(n, c, { ia: 'claude', escopo: 'usuario', arquivo: raiz, gerenciavel: false, soNomes: () => soNomes && c.alwaysLoad !== true }, medidas).tokens, 0)
         const custo = partes.reduce((s, x) => s + custoListagem(x.nome, x.descricao), 0) + custoMcp
         const temHooks = existe(join(raiz, 'hooks', 'hooks.json')) || !!manifesto.hooks
         const prot = protegido('plugin', id)

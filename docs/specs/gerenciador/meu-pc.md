@@ -29,10 +29,10 @@ R16. Thread que lança ou termina sem resposta não deixa o PC nulo: o agente gu
 
 - `apps/gerenciador/src/agente/workers/hw-worker.ts:12` — detecção, ferramentas e disco (`discoLivreGB` em `packages/core/src/node/hardware.ts:91`)
 - `apps/gerenciador/src/agente/rpc.ts:217` — trocar a pasta base detecta de novo
-- `apps/gerenciador/src/agente/controller.ts:167` — `detectHw`; `runWorker` (R16) na linha 128; `comPlaca` (R15) na linha 145
+- `apps/gerenciador/src/agente/controller.ts:181` — `detectHw`; `runWorker` (R16) na linha 142; `comPlaca` (R15) na linha 159
 - `apps/gerenciador/src/agente/store.ts:22` — `placaValida`, a conferência do ajuste `placa`
 - `apps/gerenciador/src/interface/src/features/pc/FixGpu.tsx:11` — corrigir a placa
-- `apps/gerenciador/src/interface/src/state/actions.ts:244` — `refreshHw` e `seeFits`; `lerHw` (R16) na linha 93; `:79` — abrir, com o aviso quando não deu
+- `apps/gerenciador/src/interface/src/state/actions.ts:262` — `refreshHw` e `seeFits`; `lerHw` (R16) na linha 77; `:79` — abrir, com o aviso quando não deu
 - `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:33` — a tela e a contagem (linha 55); "informado por você" (R15) na linha 65; o texto do motivo (R16) na linha 69
 - `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — oferta de nuvem
 - `apps/gerenciador/src/interface/src/features/pc/PrereqCell.tsx:7` — cada ferramenta

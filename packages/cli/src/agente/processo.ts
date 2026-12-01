@@ -44,6 +44,22 @@ export async function agenteDoEstado(estadoArquivo: string, f: typeof fetch = fe
 }
 
 /**
+ * Como `agenteDoEstado`, com paciência para o agente ocupado. Logo depois de ligar, a primeira leitura do computador
+ * pode segurar o agente por mais que o limite do /saude, e ele parecia desligado: `agente status` dizia "desligado" e
+ * `agente remover` recusava por achar um agente que o estado não nomeia. Se a trava é de um processo vivo e o estado
+ * nomeia esse mesmo processo, pergunta de novo por até `ms`. O código secreto continua indo só a quem responde com o
+ * pid do estado.
+ */
+export async function agenteDoEstadoComPaciencia(estadoArquivo: string, ms = 10000, f: typeof fetch = fetch): Promise<AgenteDoEstado | null> {
+  const agora = await agenteDoEstado(estadoArquivo, f)
+  if (agora) return agora
+  const est = lerEstado(estadoArquivo)
+  const dono = donoDaTrava(estadoArquivo)
+  if (!est || dono === null || dono !== est.pid) return null
+  return esperarAgente(estadoArquivo, ms, f)
+}
+
+/**
  * Quando o estado não acha o agente, ainda pode haver um do próprio usuário que não dá para desligar por ele:
  * a trava do agente tem um processo vivo, ou o agente.json está ilegível e um agente responde na porta padrão.
  * Devolve o motivo (para recusar parar e remover, senão o agente fica órfão), ou null se não há dúvida.

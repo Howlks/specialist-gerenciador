@@ -50,5 +50,5 @@ R17. Colar um código válido limpa o campo. Um código inválido fica no campo.
 ## Falhas conhecidas
 
 - Prefixo do config não lido: o site gera com `marca.prefixoCodigo` (`apps/web/src/features/setup/MeuSetup.tsx:88`, `apps/web/src/features/comunidade/BotaoEnviar.tsx:24`, `apps/web/src/features/app/links.ts:8`), mas a leitura só aceita `SA`, `PLUG` e `PAC` (`packages/core/src/codes.ts:6`). Outro prefixo no config gera códigos que o próprio site não lê.
-- Prefixo misturado: `apps/web/src/features/app/protocolo.ts:12` e `apps/gerenciador/src/agente/versoes.ts:82` chamam `encodeSetup` sem o prefixo do config e geram sempre `SA-`.
+- Prefixo misturado: `apps/web/src/features/app/protocolo.ts:12` e `apps/gerenciador/src/agente/versoes.ts:118` chamam `encodeSetup` sem o prefixo do config e geram sempre `SA-`.
 - Falta spec dos outros geradores de código no site: enviar pack para a comunidade (`apps/web/src/features/comunidade/BotaoEnviar.tsx:24`) e `?codigo=` para o gerenciador acima de 30 ids (`apps/web/src/features/app/CartaoApp.tsx:20`).

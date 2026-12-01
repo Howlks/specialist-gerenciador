@@ -34,7 +34,7 @@ R17. Abaixo do comando vem sempre o aviso `app.safe`. Fora do modo compacto, vê
 - `apps/web/src/features/app/links.ts:13` — comando por sistema
 - `apps/web/src/features/app/useTemApp.ts:14` — sistema do comando
 - `apps/web/src/features/app/ComandoInstalar.tsx:20` — seletor, copiar, aviso e passos
-- `packages/cli/src/commands/agente.ts:93` — `agente configurar`
+- `packages/cli/src/commands/agente.ts:94` — `agente configurar`
 
 ## Testes
 - `.github/workflows/testar-instalacao.yml` — roda os scripts com `SA_PACOTE` e `SA_SEM_ABRIR`: Ubuntu com o Node do sistema, Mac com o Node próprio, Windows com os dois. Só roda chamado por `.github/workflows/validar.yml:28` e `.github/workflows/lancar-versao.yml:75`.
@@ -45,7 +45,7 @@ R17. Abaixo do comando vem sempre o aviso `app.safe`. Fora do modo compacto, vê
 ## Falhas conhecidas
 - A Release precisa ser pública. Com o repositório privado, o download do `.tgz` sem login falha.
 - O `.ps1` recusa pelo começo do nome: uma pasta como `C:\Users\voltaire` casa com `\volta` e o Node do sistema é trocado pelo próprio. `apps/web/public/instalar.ps1:46`
-- Os atalhos guardam o caminho do Node escolhido (`process.execPath`). Se o Node do sistema mudar de lugar ou sair, os atalhos quebram; pelo `npx`, o Node de um gerenciador de versões é usado mesmo assim, só com o aviso de `nucleo/cli-abrir-e-agente.md` R25. `packages/cli/src/commands/agente.ts:101`
+- Os atalhos guardam o caminho do Node escolhido (`process.execPath`). Se o Node do sistema mudar de lugar ou sair, os atalhos quebram; pelo `npx`, o Node de um gerenciador de versões é usado mesmo assim, só com o aviso de `nucleo/cli-abrir-e-agente.md` R25. `packages/cli/src/commands/agente.ts:102`
 - O Node próprio nunca é atualizado nem tem a versão conferida. `apps/web/public/instalar.ps1:57`, `apps/web/public/instalar.sh:63`
 - Sem assinatura: o sha256 vem do mesmo site que serve o script. O Node é conferido contra o `SHASUMS256.txt` do próprio `nodejs.org`, sem GPG.
 - "Nada foi instalado" mente quando o Node próprio já foi baixado e posto em `~/.specialist-agent/node` antes. `apps/web/public/instalar.ps1:94`, `apps/web/public/instalar.sh:98`

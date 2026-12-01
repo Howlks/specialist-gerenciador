@@ -44,7 +44,7 @@ R23. Codex: cada `AGENTS.md` conta no máximo 32 KiB.
 
 - `packages/core/src/node/controlador/adaptador.ts:57` — interface `Adaptador` e leituras comuns; `:55` — comando do conector por sistema; `:73` — `protegido`; `:205` — `itemMcp`
 - `packages/core/src/controlador/descricao-mcp.ts:47` — descrição do conector, sem argumento nem endereço inteiro (`controlador-biblioteca.md`, R18)
-- `packages/core/src/node/controlador/claude.ts:47` — `criarClaude`
+- `packages/core/src/node/controlador/claude.ts:48` — `criarClaude`
 - `packages/core/src/node/controlador/cursor.ts:30` — `criarCursor`
 - `packages/core/src/node/controlador/codex.ts:33` — `criarCodex`
 - `packages/core/src/node/controlador/controlador.ts:139` — `universo`, sufixo dos ids repetidos
@@ -63,8 +63,8 @@ R23. Codex: cada `AGENTS.md` conta no máximo 32 KiB.
 - Suspeita: ninguém conferiu num Windows de verdade se o conector `cmd /c npx` inicia no Cursor e no Codex. Os testes só conferem o que é gravado (`cursor.ts:64`, `codex.ts:72`).
 - Suspeita: o Cursor não cria roteador quando enxerga o do Claude Code; se a biblioteca do Claude esvazia, o roteador some e o Cursor fica sem (`cursor.ts:71`).
 - Cursor: `--projeto` sem projeto aberto cria a skill do usuário sem avisar (`cursor.ts:67`).
-- Suspeita: plugin do usuário ausente de `enabledPlugins` é tratado como ligado (`claude.ts:95`).
-- Suspeita: conectores do `.mcp.json` do projeto contam como ligados sem conferir `enabledMcpjsonServers` nem `enableAllProjectMcpServers` (`claude.ts:158`).
+- Suspeita: plugin do usuário ausente de `enabledPlugins` é tratado como ligado (`claude.ts:96`).
+- Suspeita: conectores do `.mcp.json` do projeto contam como ligados sem conferir `enabledMcpjsonServers` nem `enableAllProjectMcpServers` (`claude.ts:159`).
 - Codex com `mcp_servers` em tabela inline ou chave pontilhada: os conectores não são listados (`codex.ts:24`), o roteador não acha o `specialist-agent` (`codex.ts:71`) e a escrita acrescenta `[mcp_servers.specialist-agent]` (`biblioteca.ts:287`, `biblioteca.ts:289`). Isso define a mesma chave duas vezes e deixa o `config.toml` inválido.
 - Suspeita: o `[[skills.config]]` do `.codex/config.toml` do projeto é ignorado (`codex.ts:38`).
 - Suspeita: o Codex junta os `AGENTS.md` da raiz do repositório até a pasta aberta; o adaptador lê só o da pasta aberta (`codex.ts:57`).

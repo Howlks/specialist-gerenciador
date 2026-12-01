@@ -8,7 +8,7 @@ import { FAIXA_DE_PORTAS, PORTA_PADRAO } from '@specialist-agent/gerenciador/age
 import { type Flags, UsageError } from '../args.ts'
 import { CARREGADOR, caminhos } from '../agente/caminhos.ts'
 import { ErroRemocaoParcial, PREFIXO_AVISO, configurar, marcarVersao, recusaRemoverTudo, remover, versaoDaPasta } from '../agente/instalacao.ts'
-import { agenteDoEstado, agenteSemEstado, desligar, esperarAgente, ligarEmSegundoPlano } from '../agente/processo.ts'
+import { agenteDoEstadoComPaciencia, agenteSemEstado, desligar, esperarAgente, ligarEmSegundoPlano } from '../agente/processo.ts'
 import { DIST, versaoPacote } from '../context.ts'
 import { BRAND, CLI, c, fail, say, tilde } from '../ui.ts'
 
@@ -26,7 +26,8 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
   const os = currentOS(process.platform)
   const cam = caminhos(os)
   // O agente deste usuário é o processo que o estado nomeia (pid). Outro programa na porta não conta.
-  const doUsuario = () => agenteDoEstado(cam.estado)
+  // Agente ocupado (a primeira leitura do computador, por exemplo) demora a responder: espera um pouco antes de dar por desligado.
+  const doUsuario = () => agenteDoEstadoComPaciencia(cam.estado)
 
   if (acao === 'iniciar') {
     const noAr = await doUsuario()

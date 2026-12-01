@@ -11,7 +11,7 @@ Monta os passos de cada ação e põe na fila. O plano de instalar vem do núcle
 R1. Instalar: o primeiro passo cria a pasta base. Depois vêm os pré-requisitos que faltam e, por item, um cabeçalho e os passos dele. Item sem versão para o sistema (`skip`) fica fora.
 R2. Passo com `sudo` ou com o instalador do Homebrew não roda na janela: vira "copie e rode no terminal".
 R3. `plan` devolve o plano sem as funções, para a janela mostrar antes de confirmar. Leva itens, pré-requisitos, os avisos do núcleo (tipo e ids, `planNotices`), `torch` e pasta base.
-R4. Atualizar plugin: `claude plugin marketplace update <mkt>` (3 min) e `claude plugin update <id> --json` (5 min). Marketplace `builtin` e `skills-dir` pulam o primeiro.
+R4. Atualizar plugin: `claude plugin marketplace update <mkt>` (3 min) e `claude plugin update <id> --json` (5 min). Marketplace `builtin` e `skills-dir` pulam o primeiro. Se o primeiro falha (ou falta o `claude`), o passo falha com a saída dele e o `plugin update` não roda.
 R5. Se o marketplace pedir para rodar um comando, a tarefa para e mostra o comando e o sha256. Com o aceite, roda de novo com `--accept-command <valor>`. Sem o aceite, o passo falha.
 R6. Atualizar skill: `git -C <pasta real> pull --ff-only`. Pasta com remoto: `git -C <pasta> pull --ff-only`, sem resolver o link. Depois, item `pip`: `uv pip install --upgrade --torch-backend=auto <pkgs>`; item `repo`: os passos `shell` e `exec` que não são `git` do item, com o `torch` do PC.
 R7. Atualizar programa: `npm install -g <pacote>@latest` (npm) ou os passos de instalar do item, com o `torch` do PC, como em R6.
@@ -30,12 +30,12 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 ## Arquivos
 
 - `apps/gerenciador/src/agente/ops.ts:56` — plano de instalar
-- `apps/gerenciador/src/agente/ops.ts:91` — passos de atualizar, ligar, desligar e remover
-- `apps/gerenciador/src/agente/claude.ts:224` — plugin; `:252` — skill; `:261` — conector; `:214` — `~/.claude.json` sem o `claude`
+- `apps/gerenciador/src/agente/ops.ts:92` — passos de atualizar, ligar, desligar e remover
+- `apps/gerenciador/src/agente/claude.ts:233` — plugin; `:266` — skill; `:275` — conector; `:223` — `~/.claude.json` sem o `claude`
 - `apps/gerenciador/src/agente/sistema.ts:227` — lixeira; `:102` — o script da Lixeira do Windows; `:213` — pasta própria e `.sa-lixeira`
 - `apps/gerenciador/src/agente/rpc.ts:129` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
 - `apps/gerenciador/src/agente/scanner.ts:70` — permissões (`can`) de cada tipo
-- `apps/gerenciador/src/interface/src/state/derived.ts:103` — o texto da confirmação de remover, por tipo e por sistema
+- `apps/gerenciador/src/interface/src/state/derived.ts:107` — o texto da confirmação de remover, por tipo e por sistema
 - `apps/gerenciador/src/agente/jobs.ts:198` — fila: passo que falha pula o resto do item
 
 ## Testes
@@ -47,13 +47,13 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — com a pasta em outro disco, no Linux e no Mac, ela vai para a `.sa-lixeira` ao lado, sem cópia; pasta em uso não é mexida; a Lixeira do Windows confere disco, política, configuração e tamanho antes de apagar; a lixeira devolve onde a pasta ficou, e o passo de remover põe no log, nos dois idiomas, a linha com esse caminho (R16); pasta da base fora do catálogo, até repositório com remoto, sem `can.remove` nem `can.update` (R13); programa sem npm removível, com os passos e as notas de cada sistema (R14); `update` sem `can.update` não entra na fila (R17).
 - `apps/gerenciador/tests/interface/pasta-base-e-remocao.test.ts` — a confirmação de remover programa em cada sistema e idioma (R14).
 - `apps/gerenciador/tests/interface/app.test.tsx` — instalar pelo Descobrir até a Fila; ligar e desligar com o item ocupado.
+- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — marketplace que não se atualizou para antes do `plugin update` (R4).
 - Sem teste para `toggle` e `remove` com `can` falso nem para remoção que falha antes de tirar do `registry.json`.
 
 ## Falhas conhecidas
 
 - Nada é fixado por commit ou hash: instalar e atualizar pegam o HEAD do repositório de terceiros. O selo de segurança não bloqueia nada aqui.
-- Falha no `claude plugin marketplace update` é ignorada e o `plugin update` roda mesmo assim. `apps/gerenciador/src/agente/claude.ts:242`
-- O `pip` de atualizar pasta monta o comando em shell com `pkgs` sem aspas. `apps/gerenciador/src/agente/ops.ts:108`
+- O `pip` de atualizar pasta monta o comando em shell com `pkgs` sem aspas. `apps/gerenciador/src/agente/ops.ts:109`
 - Fora da tarefa, nada mostra a pasta própria nem as `.sa-lixeira`: depois que o log da tarefa sai da Fila, a pessoa não tem onde ver o que ficou guardado ali, e nada limpa essas pastas (veja `arquivos-no-disco.md`). A confirmação de remover skill não avisa que a pasta pode ir para lá. `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/rpc.ts:98`
-- `removeMcp` apaga a cópia guardada antes do `mcp remove`. Se o comando falha, a cópia já se perdeu. `apps/gerenciador/src/agente/claude.ts:293`
+- `removeMcp` apaga a cópia guardada antes do `mcp remove`. Se o comando falha, a cópia já se perdeu. `apps/gerenciador/src/agente/claude.ts:307`
 - O agente não confere se o valor do aceite é o sha256 mostrado; confia na janela. `apps/gerenciador/src/agente/rpc.ts:202`, `apps/gerenciador/src/agente/jobs.ts:173`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`
