@@ -26,6 +26,8 @@ Uma spec por feature. Ela diz o que a feature faz, as regras que valem, onde est
 
 Até umas 60 linhas. Passou disso, a feature é duas.
 
+`npm test` checks every `path:line` reference in `docs/` (the file exists, the line is in it, and the symbol after ` — ` is on that line); `node scripts/check-spec-refs.mjs --fix` moves the numbers whose symbol has a single declaration, and the rest it lists are fixed by hand.
+
 ## Áreas
 
 - `site/`: o site estático (`apps/web`).
