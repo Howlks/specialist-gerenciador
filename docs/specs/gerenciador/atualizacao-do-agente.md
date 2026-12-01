@@ -11,7 +11,7 @@ O agente procura versão nova de si mesmo no site, baixa o pacote das Releases d
 **Procurar**
 
 R1. Lê `https://specialistagent.com.br/app.json` (endereço fixo) 30 s depois de ligar e a cada 6 horas. Limite de 15 s. Com `SA_NO_NET`, o relógio não liga e o botão "Procurar" também não vai à rede.
-R2. O feed só vale com versão `x.y.z`, sha256 de 64 hex e URL `https://github.com/(Howlks|HerbertJulio)/specialist-agent/releases/download/<tag>/<arquivo>.tgz`.
+R2. The feed is only valid with version `x.y.z`, a 64-hex sha256 and an https URL on `github.com` whose path is `/Howlks/specialist-gerenciador/releases/download/<tag>/<file>.tgz` or `/HerbertJulio/specialist-agent/releases/download/<tag>/<file>.tgz` (the old name of this repository, which redirects here, kept for the owner transition; see `docs/PUBLICAR.md`). `Howlks/specialist-agent` is a different repository and is never accepted. The path check is case-sensitive. The same rule is copied in `apps/web/src/lib/config.ts`, `scripts/feed-app.mjs` and both installers (`operacao/cadeia-de-suprimentos.md` R4).
 R3. Só há atualização se a versão do feed for maior que a atual e não estiver marcada como ruim (R15). Feed com HTTP de erro, inválido, erro de rede ou de tempo dão `error` com `falha: 'procura'`, e a Configuração mostra "Não consegui procurar versão nova". `latest` é só feed válido sem versão nova.
 R4. Estados: `idle`, `checking`, `latest`, `available`, `downloading`, `ready`, `error`. Cada mudança manda o evento `update`.
 R5. Uma procura por vez: o relógio e o botão juntos não baixam duas vezes. Em `downloading` ou `ready`, procurar não vai à rede.
@@ -50,6 +50,7 @@ R17. `atual.json` e `iniciar.mjs` são sempre gravados num temporário, mandados
 ## Testes
 
 - `apps/gerenciador/tests/agente/agente.test.ts` — `.tgz` com caminho para fora, URL das Releases, feed, sha256 errado, duas procuras, troca sozinho ou espera, modo manual, limpeza.
+- `apps/web/test/package-url-allowlist.test.ts` — R2: the same accepted and refused URLs against `urlDoPacote` and the four other copies of the rule.
 - `apps/gerenciador/tests/interface/app.test.tsx` — faixa de pronta, disponível e "como atualizar".
 - `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` e `packages/cli/test/gravacao-atomica.test.ts` — troca de nome do `atual.json` e do `iniciar.mjs`, o `fsync` antes dela e a prova gasta no carregador, e o carregador com `atual.json` cortado, vazio, sem versão ou ausente, com a versão do `agente.json` e sem ela, e com a regravação que falha (R17).
 - Também cobertos: procura com falha, `SA_NO_NET`, teto do download, recusa com tarefa na fila, versão ruim e a volta do carregador (`packages/cli/test/agente.test.ts`).

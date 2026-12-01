@@ -1,0 +1,86 @@
+// The agent package URL rule lives in five places: urlDoPacote (apps/gerenciador/src/agente/pacote.ts),
+// pacoteAgente in apps/web/src/lib/config.ts and in scripts/feed-app.mjs, and the two installers.
+// The same cases run against every copy, so the five cannot drift apart.
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { montarFeedApp } from '../../../scripts/feed-app.mjs'
+import { urlDoPacote } from '../../gerenciador/src/agente/pacote'
+import { montarConfigPublica } from '@/lib/config'
+
+const release = (repo: string, rest = 'v3.3.0/specialist-agent-3.3.0.tgz') => `https://github.com/${repo}/releases/download/${rest}`
+
+const ACCEPTED = [release('Howlks/specialist-gerenciador'), release('HerbertJulio/specialist-agent', 'v3.2.0/specialist-agent-3.2.0.tgz')]
+
+const REJECTED = [
+  release('Howlks/specialist-agent'), // another repository (the context-controller lib), never this one
+  release('HerbertJulio/specialist-gerenciador'),
+  release('Howlks/specialist-agent-pro'),
+  release('Howlks/other'),
+  release('someone/specialist-gerenciador'),
+  release('someone/specialist-agent'),
+  release('Howlks-fake/specialist-gerenciador'),
+  release('howlks/specialist-gerenciador'),
+  release('Howlks/specialist-gerenciador', 'v3.3.0/extra/specialist-agent-3.3.0.tgz'),
+  release('Howlks/specialist-gerenciador', 'specialist-agent-3.3.0.tgz'),
+  release('Howlks/specialist-gerenciador', 'v3.3.0/specialist-agent-3.3.0.zip'),
+  release('Howlks/specialist-gerenciador', 'v3.3.0/specialist-agent-3.3.0.tgz.exe'),
+  'http://github.com/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
+  'https://evil.example/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
+  'https://github.com.evil.example/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
+  'https://github.com/Howlks/specialist-gerenciador/archive/v3.3.0/specialist-agent-3.3.0.tgz',
+  '',
+]
+
+const CASES = [...ACCEPTED.map((url) => [url, true] as const), ...REJECTED.map((url) => [url, false] as const)]
+const SHA = 'c'.repeat(64)
+const readInstaller = (name: string) => readFileSync(join(__dirname, '..', 'public', name), 'utf8')
+
+describe('package URL allowlist: the same rule in all five copies', () => {
+  it.each(CASES)('urlDoPacote: %s -> %s', (url, ok) => {
+    expect(urlDoPacote(url)).toBe(ok)
+  })
+
+  it.each(CASES)('site config (pacoteAgente): %s -> %s', (url, ok) => {
+    expect(montarConfigPublica({ app: { versao: '3.3.0', agente: { url, sha256: SHA } } }).app.agente).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
+  })
+
+  it.each(CASES)('agent feed (scripts/feed-app.mjs): %s -> %s', (url, ok) => {
+    expect(montarFeedApp({ config: { app: { versao: '3.3.0', agente: { url, sha256: SHA } } } }).app.agente).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
+  })
+
+  it('instalar.sh: its real app.json check (the node -e script) gives the same answers', () => {
+    const sh = readInstaller('instalar.sh')
+    const script = /INFO="\$\("\$NODE" -e '([^']*)' "\$TMP\/app\.json"\)"/.exec(sh)?.[1]
+    expect(script).toContain('releases\\/download')
+    const dir = mkdtempSync(join(tmpdir(), 'sa-allowlist-'))
+    try {
+      const results = CASES.map(([url]) => {
+        const file = join(dir, 'app.json')
+        writeFileSync(file, JSON.stringify({ app: { versao: '3.3.0', agente: { url, sha256: SHA } } }))
+        return spawnSync(process.execPath, ['-e', script!, file], { encoding: 'utf8' }).status === 0
+      })
+      expect(results).toEqual(CASES.map(([, ok]) => ok))
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  const ps = readInstaller('instalar.ps1')
+  const psRule = /\$url (-c?notmatch) '([^']+)'/.exec(ps)
+
+  it('instalar.ps1: the pattern is case-sensitive and gives the same answers', () => {
+    expect(psRule?.[1]).toBe('-cnotmatch')
+    const pattern = new RegExp(psRule![2]!)
+    expect(CASES.map(([url]) => pattern.test(url))).toEqual(CASES.map(([, ok]) => ok))
+  })
+
+  it.skipIf(process.platform !== 'win32')('instalar.ps1: real PowerShell gives the same answers', () => {
+    const lines = CASES.map(([url]) => `[Console]::Out.WriteLine((-not ('${url}' ${psRule![1]} '${psRule![2]}')))`)
+    const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(lines.join('\n'), 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 60000 })
+    expect(r.status).toBe(0)
+    expect(r.stdout.split(/\r?\n/).filter(Boolean)).toEqual(CASES.map(([, ok]) => (ok ? 'True' : 'False')))
+  }, 60000)
+})

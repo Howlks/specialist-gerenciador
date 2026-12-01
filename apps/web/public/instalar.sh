@@ -7,7 +7,7 @@
 #   - o Node.js oficial do nodejs.org, só se o computador não tiver um Node 20 ou mais novo;
 #   - o agente, baixado das Releases do GitHub e conferido pelo sha256 que o site publica;
 #   - o app "Specialist Agent" (Aplicativos no Mac, menu de aplicativos no Linux) e o início automático.
-# O código é aberto: https://github.com/Howlks/specialist-agent
+# O código é aberto: https://github.com/Howlks/specialist-gerenciador
 # Para desinstalar: specialist-agent agente remover
 set -eu
 
@@ -107,6 +107,8 @@ fi
 "$NODE" -v >/dev/null 2>&1 || falha "O Node.js em $NODE não roda. Apague a pasta $RAIZ/node e tente de novo." "The Node.js at $NODE does not run. Delete the $RAIZ/node folder and try again."
 
 # O pacote do agente: das Releases do GitHub, conferido pelo sha256 do site (duas origens diferentes).
+# Package URL rule (same as urlDoPacote in apps/gerenciador/src/agente/pacote.ts): Howlks/specialist-gerenciador
+# or HerbertJulio/specialist-agent (owner transition). Never Howlks/specialist-agent, which is another repository.
 if [ -n "${SA_PACOTE:-}" ]; then
   PACOTE="$SA_PACOTE"
 else
@@ -116,7 +118,7 @@ else
     const a = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).app || {}
     const g = a.agente || {}
     const ok = /^\d+\.\d+\.\d+$/.test(a.versao || "") &&
-      /^https:\/\/github\.com\/(?:Howlks|HerbertJulio)\/specialist-agent\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(g.url || "") &&
+      /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(g.url || "") &&
       /^[0-9a-f]{64}$/.test(g.sha256 || "")
     if (!ok) process.exit(1)
     console.log(g.url + " " + g.sha256)

@@ -6,7 +6,7 @@
 #   - o Node.js oficial do nodejs.org, so se o computador nao tiver um Node 20 ou mais novo;
 #   - o agente, baixado das Releases do GitHub e conferido pelo sha256 que o site publica;
 #   - os atalhos (menu Iniciar e area de trabalho), o inicio automatico e a entrada em Configuracoes > Aplicativos.
-# O codigo e aberto: https://github.com/Howlks/specialist-agent
+# O codigo e aberto: https://github.com/Howlks/specialist-gerenciador
 # Para desinstalar: Configuracoes > Aplicativos > Specialist Agent, ou specialist-agent agente remover
 # (Este arquivo fica so com caracteres ASCII: os acentos das mensagens vao como \uXXXX.)
 
@@ -77,6 +77,8 @@ function Install-SpecialistAgent {
     }
 
     # O pacote do agente: das Releases do GitHub, conferido pelo sha256 do site (duas origens diferentes).
+    # Package URL rule (case-sensitive, same as urlDoPacote in apps/gerenciador/src/agente/pacote.ts): Howlks/specialist-gerenciador
+    # or HerbertJulio/specialist-agent (owner transition). Never Howlks/specialist-agent, which is another repository.
     if ($env:SA_PACOTE) {
       $pacote = $env:SA_PACOTE
     } else {
@@ -84,7 +86,7 @@ function Install-SpecialistAgent {
       $app = (Invoke-RestMethod -Uri "$site/app.json" -UseBasicParsing).app
       $url = [string]$app.agente.url
       $sha = [string]$app.agente.sha256
-      if ([string]$app.versao -notmatch '^\d+\.\d+\.\d+$' -or $url -notmatch '^https://github\.com/(Howlks|HerbertJulio)/specialist-agent/releases/download/[^/]+/[^/]+\.tgz$' -or $sha -notmatch '^[0-9a-f]{64}$') {
+      if ([string]$app.versao -notmatch '^\d+\.\d+\.\d+$' -or $url -cnotmatch '^https://github\.com/(Howlks/specialist-gerenciador|HerbertJulio/specialist-agent)/releases/download/[^/]+/[^/]+\.tgz$' -or $sha -notmatch '^[0-9a-f]{64}$') {
         Erro 'O site ainda n\u00e3o publicou o pacote do agente. Tente de novo em alguns minutos.' 'The website has not published the agent package yet. Try again in a few minutes.'
         return
       }

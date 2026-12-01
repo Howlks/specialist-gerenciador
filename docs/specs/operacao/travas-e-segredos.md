@@ -47,7 +47,7 @@ R23. `comunidade.repositorio` vazio ou inválido não esconde nada: cai em `Howl
 - `.github/workflows/lancar-versao.yml:41,142` — trava de `versao` e condição `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — trava e `workflow_run`; `codigo.yml:19,36` — trava pela visibilidade
 - `packages/cli/src/pro/repo.ts`, `dono.ts` — Pro; `apps/web/src/lib/config.ts:44-80` — o que o site lê e esconde
-- `scripts/feed-app.mjs:20-36`, `scripts/cursos.mjs:99-109` — feed do agente e checagem dos cursos
+- `scripts/feed-app.mjs:22-38`, `scripts/cursos.mjs:99-109` — feed do agente e checagem dos cursos
 - `data/config.json` — configuração pública; `docs/PUBLICAR.md` — como ligar
 
 ## Testes

@@ -9,7 +9,7 @@ O site não conversa com o computador: só abre um link. O plano e a confirmaç�
 
 ## Regras
 
-R1. Os botões só aparecem com o agente publicado. O config só aceita `app.agente.url` de uma Release de `Howlks/specialist-agent` ou `HerbertJulio/specialist-agent` terminada em `.tgz`, com `sha256` de 64 caracteres hexadecimais. Fora disso, a url fica vazia e não há agente.
+R1. Os botões só aparecem com o agente publicado. The config only accepts an `app.agente.url` from a Release of `Howlks/specialist-gerenciador` or of `HerbertJulio/specialist-agent` (the old name, owner transition) ending in `.tgz`, with a 64-hex `sha256` (the rule of `operacao/cadeia-de-suprimentos.md` R4). `Howlks/specialist-agent` is another repository and is refused. Otherwise the url is empty and there is no agent.
 R2. Formato: `specialist-agent://<instalar|remover>?ids=<alvo>,<alvo>`. O site não gera `desligar`.
 R3. Alvo é um id de item, `combo:<id do pack>` ou um código `SA-`.
 R4. Pack inteiro vai como `combo:<id>`. Lista com mais de 30 ids vai como um código `SA-`, em Instalar e em Remover.
@@ -46,7 +46,8 @@ R20. Com o agente publicado, a página inicial mostra o comando de instalação 
 
 - `apps/web/test/umclique.test.tsx` — combo, código `SA-` em Instalar, detecção pelo foco, "Não abriu?" de Remover
 - `apps/web/test/logica.test.ts` — endereços locais e agente publicado
-- `apps/web/test/dados.test.ts:61` — url da Release dos dois donos aceita no config
+- `apps/web/test/dados.test.ts:61` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config
+- `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule
 - `apps/web/test/componentes.test.tsx:136` — página inicial com e sem o agente (só `CartaoInstalar`, `FaixaApp` e `Terminal`)
 - Sem teste: botões de `LinksApp` e `CartaoApp` com e sem agente, celular, onde aparece (R11, R12, R15 a R18), Remover sem `combo` (R5).
 
