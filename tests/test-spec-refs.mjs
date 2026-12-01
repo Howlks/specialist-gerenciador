@@ -198,6 +198,22 @@ test("checker: a symbol that moved gets a fix; a missing or repeated one does no
   assert.equal(fixed, "- `src/a.ts:3` — `alpha`; `:7-8` — `beta`\n- `src/a.ts:1` — `gone`; `:2` — `a`\n");
 });
 
+test("checker: a name written as a call that the file also calls gets a hint, not a fix", () => {
+  const { files, read } = repo({
+    "src/a.ts": SOURCE,
+    "docs/specs/x.md": "- `src/a.ts:1` — `beta()`; `:2` — `load()`\n",
+  });
+  const problems = checkSpecRefs(files, read);
+  // `beta()` may have cited the call on line 10, not the declaration on line 7.
+  assert.deepEqual(
+    problems.map((p) => [p.ref, p.suggestion, p.fix?.to ?? null]),
+    [
+      ["`src/a.ts:1` — beta()", "`beta` is declared on line 7 and called on line 10; check which one is meant", null],
+      ["`:2` — load()", ":9", "`:9`"],
+    ],
+  );
+});
+
 test("checker: a name that is not an identifier is checked as text, with a hint and no fix", () => {
   const { files, read } = repo({
     "src/conta.ts": "function lost() {\n  return 'sem-login'\n}\ncmd /c npx\nif (acao === 'configurar') {\n",

@@ -26,8 +26,10 @@
 //      single word (`sem-login`, `--todos`), or the first or last word of a name with spaces.
 //      A last name followed by its own reference ("`x` e `y` (`:9`)") is checked on that one.
 // A problem suggests a new line number when the only cited name is an identifier with exactly
-// one declaration in the file (function, variable, class, type, method or export); otherwise
-// it lists the lines where the names are declared, are keys or are mentioned, for a person.
+// one declaration in the file (function, variable, class, type, method or export) and is not
+// written as a call (`x()`) of a function the file also calls elsewhere, since such a reference
+// may cite the call; otherwise it lists the lines where the names are declared, are called, are
+// keys or are mentioned, for a person.
 //
 // Usage:
 //   node scripts/check-spec-refs.mjs          lists the problems; exits with 1 when there are any
@@ -206,6 +208,12 @@ export function findDeclarations(lines, name, { keys = false } = {}) {
   });
   return found;
 }
+
+/** The 1-based lines where `name` is followed by "(": its calls, and its declaration if it has one. */
+const callLines = (lines, name) => {
+  const call = new RegExp(`(?<![\\w$])${escapeRegExp(name)}\\s*\\(`);
+  return lines.flatMap((l, i) => (call.test(l) ? [i + 1] : []));
+};
 
 const splitLines = (text) => {
   const lines = text.split(/\r?\n/);
@@ -402,6 +410,15 @@ function checkRef(ref, resolve, linesOf, planned) {
   if (acceptedWords(symbol).length > 1) {
     const suggestion = `\`${symbolName(symbol)}\` is declared on line ${found.line}; check that it belongs to \`${symbol}\``;
     return { file, reason, suggestion, fix: null };
+  }
+  // `principal()` may cite a call (`principal().catch(...)`), not the declaration: a person decides.
+  if (symbol.endsWith("()")) {
+    const calls = callLines(lines, symbolName(symbol)).filter((l) => l !== found.line);
+    if (calls.length) {
+      const where = `called on line${calls.length > 1 ? "s" : ""} ${calls.join(", ")}`;
+      const suggestion = `\`${symbolName(symbol)}\` is declared on line ${found.line} and ${where}; check which one is meant`;
+      return { file, reason, suggestion, fix: null };
+    }
   }
   const { start, end } = ref.ranges[0];
   const length = end !== null && end >= start ? end - start : null;
