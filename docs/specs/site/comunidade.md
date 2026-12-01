@@ -20,7 +20,7 @@ R8. A página inicial mostra até 4 packs. A página de packs mostra todos.
 R9. Vitrine vazia mostra o convite para enviar o primeiro setup.
 R10. "Enviar meu setup" abre uma issue nova com o modelo `pack.yml`, o código do setup e os nomes dos itens preenchidos.
 R11. Com o setup vazio, o botão avisa e leva para `/explorar`.
-R12. O repositório da issue vem de `comunidade.repositorio` no config. Tira `.git` e as barras do fim, e aceita `dono/repo` ou `https://github.com/dono/repo`. Vazio ou fora desse formato cai em `Howlks/specialist-agent`.
+R12. O repositório da issue vem de `comunidade.repositorio` no config. Tira `.git` e as barras do fim, e aceita `dono/repo` ou `https://github.com/dono/repo`. Vazio ou fora desse formato cai em `Howlks/specialist-gerenciador`.
 R13. Comentários por item usam o giscus (ver [gaveta-do-item.md](gaveta-do-item.md)).
 R14. Número de pack que não é número vira 0. Com número 0, a chave do cartão passa a ser a url.
 R15. Com packs na vitrine, o botão "Enviar meu setup" e a nota aparecem abaixo da grade.

@@ -25,7 +25,7 @@ R13. Edição de issue aprovada por quem não tem permissão de escrita: tira `a
 R14. Os dados da issue entram no script por variável de ambiente, nunca colados no comando.
 R15. Se `data/comunidade.json` mudou, faz commit e push como `github-actions[bot]`. Sem mudança, não faz commit.
 R16. Permissões: `contents: write`, `issues: write`. Limite de 10 minutos. Grupo de concorrência `comunidade`, sem cancelar a execução em curso.
-R17. O repositório lido vem de `comunidade.repositorio` em `data/config.json`, como `dono/repo` ou endereço do GitHub. Vazio ou inválido, usa `Howlks/specialist-agent`.
+R17. O repositório lido vem de `comunidade.repositorio` em `data/config.json`, como `dono/repo` ou endereço do GitHub. Vazio ou inválido, usa `Howlks/specialist-gerenciador`.
 R18. "Publicar o site" não roda pelo push da Vitrine. Roda pelo fim da Vitrine com sucesso, só com `SA_AUTOMACAO=ligada`, mesmo que a Vitrine tenha rodado por "Run workflow" e mesmo sem mudança no arquivo.
 R19. A cada execução, a Action cria ou força os rótulos `pack` e `aprovado`, com cor e descrição fixas.
 
