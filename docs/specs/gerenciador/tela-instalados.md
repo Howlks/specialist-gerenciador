@@ -26,7 +26,7 @@ R15. Um item ocupado (tarefa na fila ou clique recente) mostra o indicador e nã
 R16. Item com selo `risco` leva a marca na linha. Item desligado leva "desligado".
 R17. Item de catálogo com vários plugins mostra `<nome> · <plugin>`.
 R18. Dica no rodapé com 3 ou mais itens sem uso em 30 dias.
-R19. "Combina com o que você tem": até 2 packs quase completos (menos itens faltando primeiro), cada um pelo primeiro item faltante; depois itens das mesmas categorias, não arquivados e que rodam no PC, até somar 4. Com menos de 3 sugestões, completa até 4 com populares fixos, sem olhar se rodam no PC nem se estão arquivados.
+R19. "Combina com o que você tem": até 2 packs quase completos (menos itens faltando primeiro), cada um pelo primeiro item faltante; depois itens das mesmas categorias, não arquivados e que rodam no PC, até somar 4. Com menos de 3 sugestões, completa até 4 com populares fixos, também só os não arquivados e que rodam no PC.
 R20. Não há seleção em massa na tabela.
 R21. "Atualizar tudo (n)" aparece com 1 ou mais itens na situação `atualizar` que têm `can.update`, e `n` conta só esses; sem nenhum, o botão não aparece, como o "Atualizar" da linha. O clique manda esses para a fila, sem modal, e abre a Fila quando a tarefa é criada. "Atualizar" de um item só mostra "Na fila" quando a tarefa é criada. Sem tarefa (403 `confirmar` ou nenhum passo), a tela fica onde estava.
 R22. Se nada sobra depois da busca e dos filtros, a tabela mostra a linha `f.none`.
@@ -48,11 +48,10 @@ R23. Se a chamada ao agente falha (agente fora ou erro) em atualizar, atualizar 
 
 - `apps/gerenciador/tests/interface/app.test.tsx` — lista com situação e "Atualizar tudo"; ligar e desligar com o item ocupado; estado de procura; a linha abre a gaveta.
 - `apps/gerenciador/tests/interface/janela.test.tsx:83` — chamada sem tarefa: nada de "Na fila", a tela fica e o item não fica ocupado (R15, R21).
-- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — falha do agente nas ações vira aviso, sem item ocupado (R23); "Atualizar tudo" sem os itens sem `can.update` e sumido sem nenhum (R21).
-- As sugestões, os filtros da tabela e "Escolhidos no site" nesta tela não têm teste.
+- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — falha do agente nas ações vira aviso, sem item ocupado (R23); "Atualizar tudo" sem os itens sem `can.update` e sumido sem nenhum (R21); populares arquivados ou que não rodam no PC ficam fora das sugestões (R19).
+- O resto das sugestões, os filtros da tabela e "Escolhidos no site" nesta tela não têm teste.
 
 ## Falhas conhecidas
 
 - A lista de populares é fixa no código. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`
-- Os populares não passam pelo filtro de "roda no PC" nem pelo de arquivados. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:31`
 - As sugestões só olham categoria e estrelas. Não usam uso real, perfil de tarefa nem custo de contexto. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:23`

@@ -5,11 +5,13 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
+import type { CatalogItem } from '../../src/shared/catalog'
 import type { Entry, Job, Settings } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { ErroAgente } from '../../src/interface/src/api/http'
 import { DiscoverBody } from '../../src/interface/src/features/discover/DiscoverScreen'
 import { InstalledTop } from '../../src/interface/src/features/installed/InstalledScreen'
+import { suggestions } from '../../src/interface/src/features/installed/suggestion-rules'
 import { CloudOffer } from '../../src/interface/src/features/pc/CloudOffer'
 import { SettingsBody } from '../../src/interface/src/features/settings/SettingsScreen'
 import { createActions } from '../../src/interface/src/state/actions'
@@ -205,6 +207,17 @@ describe('"Atualizar tudo" conta só o que pode atualizar (item 6)', () => {
   test('nenhum pode atualizar: o botão não aparece', async () => {
     await topo([ent('a', { can: sem }), ent('b', { can: sem })])
     expect(screen.queryByRole('button', { name: /Atualizar tudo/ })).toBeNull()
+  })
+})
+
+describe('sugestões populares (item 7)', () => {
+  const item = (id: string, gh: Record<string, unknown> = {}) => ({ id, cats: [], gh: { estrelas: 1000, ...gh } }) as unknown as CatalogItem
+  test('popular arquivado ou que não roda no PC não é sugerido', () => {
+    const itens = [item('superpowers', { arquivado: true }), item('frontend-design'), item('anthropic-skills'), item('claude-hud')]
+    const byId = Object.fromEntries(itens.map((m) => [m.id, m]))
+    const r = suggestions({ itens, pacotes: [] } as never, byId, new Set(), (m) => m.id !== 'frontend-design')
+    expect(r.map((s) => s.item.id)).toEqual(['anthropic-skills', 'claude-hud'])
+    expect(r.every((s) => s.why === 'popular')).toBe(true)
   })
 })
 
