@@ -15,7 +15,7 @@ R4. Trocar `base` vale na hora para as próximas instalações, para o scan de p
 R5. A pasta é escolhida por diálogo nativo: PowerShell no Windows, `osascript` no Mac, `zenity` ou `kdialog` no Linux. Sem nenhum, nada acontece. O título do diálogo segue o idioma da chamada. `pickFolder` pede a chave da janela. Com o diálogo aberto, o agente continua respondendo às outras chamadas e ao `/saude`. Passados 10 minutos, o diálogo é encerrado e nada muda.
 R6. Idioma `auto` numa chamada da janela: com `Accept-Language`, é português se algum idioma da lista começa por `pt` (qualquer variante, em qualquer posição) ou se o fuso do sistema é do Brasil; sem o cabeçalho, conta o idioma do sistema (locale, `LC_ALL`, `LANG`) e o fuso. Fora disso, inglês.
 R7. Tema: `light` e `dark` viram `data-theme` no `<html>`; `auto` segue o sistema.
-R8. "Avisar quando uma tarefa terminar": ao ligar, a tela pede a permissão de notificação do navegador. Com o ajuste ligado, a permissão também é pedida no clique de atualizar, atualizar tudo e confirmar a instalação. O navegador só pergunta se a permissão ainda não foi decidida.
+R8. "Avisar quando uma tarefa terminar": ao ligar, a tela pede a permissão de notificação do navegador e só liga se a pessoa permitir; recusada, o interruptor fica desligado. Com os avisos bloqueados no navegador, o interruptor aparece desligado, não liga e a linha diz que o navegador bloqueou e onde liberar (`set.notifyBlocked`). Com o ajuste ligado, a permissão também é pedida no clique de toda ação que começa tarefa (atualizar, atualizar tudo, confirmar a instalação, ligar/desligar, desativar os sem uso, remover, voltar versão e confirmar um lote), antes de a ação esperar o agente. O navegador só pergunta se a permissão ainda não foi decidida.
 R9. "Atualizar sozinho" só aparece quando o agente roda da instalação. Ligar com versão disponível começa o download.
 R10. A linha da verificação automática mostra há quanto tempo foi a última.
 R11. "Sobre": versão, situação da atualização, botão "Procurar agora" ou "Reiniciar e atualizar", e link do site.
@@ -36,8 +36,8 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 - `apps/gerenciador/src/agente/inicio.ts:81` — `base` no início; `:87` idioma do sistema e por chamada; `:153` troca de versão sem janela
 - `apps/gerenciador/src/agente/controller.ts:264` — verificação automática
 - `apps/gerenciador/src/agente/atualizacao.ts:141` — troca de versão sem perguntar
-- `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:48` — a tela
-- `apps/gerenciador/src/interface/src/lib/avisos.ts:6` — permissão e notificação; pedido no clique em `apps/gerenciador/src/interface/src/state/actions.ts:18`, notificação em `apps/gerenciador/src/interface/src/state/events.ts:26`
+- `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:77` — a tela
+- `apps/gerenciador/src/interface/src/lib/avisos.ts:12` — pedido de permissão; `:22` — pedido nas ações, só com o ajuste ligado; `:26` — notificação; pedido no clique em `apps/gerenciador/src/interface/src/state/actions.ts:18` e `apps/gerenciador/src/interface/src/state/request-actions.ts:127`, notificação em `apps/gerenciador/src/interface/src/state/events.ts:26`
 - `apps/gerenciador/src/interface/src/App.tsx:16` — `data-theme` e `lang` no `<html>`
 
 ## Testes
@@ -48,9 +48,9 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 - `apps/gerenciador/tests/agente/core.test.ts` — idioma pela lista e pelo fuso, inclusive `en-US` com fuso do Brasil.
 - `apps/gerenciador/tests/agente/textos.test.ts` — mesmas chaves nos dois idiomas; nenhum "em breve".
 - `apps/gerenciador/tests/interface/app.test.tsx` — trocar o idioma muda os textos.
-- Sem teste para os avisos (R8, R16), a verificação automática (R18) e o `lang` do `<html>` (R15).
+- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — cada ação que começa tarefa pede a permissão antes de esperar o agente, e nenhuma pede com o ajuste desligado; o interruptor com o navegador bloqueando, com a permissão recusada e com a permissão dada (R8).
+- Sem teste para a notificação (R16), a verificação automática (R18) e o `lang` do `<html>` (R15).
 
 ## Falhas conhecidas
 
 - A pasta base muda sem conferir se existe, se é gravável ou se é um caminho absoluto. `apps/gerenciador/src/agente/store.ts:13`, `apps/gerenciador/src/agente/rpc.ts:219`
-- Ligar/desligar, remover e voltar versão começam tarefa sem pedir a permissão de aviso: sem a permissão já dada, essas tarefas não notificam. `apps/gerenciador/src/interface/src/state/actions.ts:173`, `:211`; `apps/gerenciador/src/interface/src/state/request-actions.ts:125`

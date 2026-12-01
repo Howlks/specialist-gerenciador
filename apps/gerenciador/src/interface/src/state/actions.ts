@@ -3,7 +3,7 @@ import type { SaApi } from '../../../shared/api'
 import type { Hardware, HwErro, OpenTarget, RequestOrigin, ScanState, Settings } from '../../../shared/types'
 import { ErroAgente } from '../api/http'
 import { translator } from '../i18n'
-import { pedirAvisos } from '../lib/avisos'
+import { comAvisos as pedirSeLigado } from '../lib/avisos'
 import { busyKeys, idleEntries, statusOf } from './derived'
 import { listaFora, semAtendidos } from './request-actions'
 import { type Filters, type Store, type View, toggled } from './store'
@@ -15,9 +15,7 @@ export function createActions(store: Store, api: SaApi) {
   let toastSeq = 0
 
   /** Antes de começar uma tarefa (num clique): pede a permissão dos avisos do navegador, se ligados nos ajustes. */
-  const comAvisos = () => {
-    if (get().settings.notify) pedirAvisos()
-  }
+  const comAvisos = () => pedirSeLigado(get().settings.notify)
 
   function toast(text: string) {
     const id = ++toastSeq
@@ -174,6 +172,7 @@ export function createActions(store: Store, api: SaApi) {
       const s = get()
       const e = s.scan.entries.find((x) => x.key === key)
       if (!e || busyKeys(s.jobs, s.pending).has(key)) return
+      comAvisos()
       set((st) => ({ pending: toggled(st.pending, key, true) }))
       let job = null
       try {
@@ -190,6 +189,7 @@ export function createActions(store: Store, api: SaApi) {
       const ocupados = busyKeys(s.jobs, s.pending)
       const alvos = idleEntries(s.scan.entries, s.usage?.[s.usageDays]).map((e) => e.key).filter((k) => !ocupados.has(k))
       if (!alvos.length) return
+      comAvisos()
       set((st) => ({ pending: alvos.reduce((p, k) => toggled(p, k, true), st.pending) }))
       let feitas = 0
       let falhou = false
@@ -209,6 +209,7 @@ export function createActions(store: Store, api: SaApi) {
     },
     askRemove: (key: string) => set({ modal: { type: 'remove', key } }),
     async remove(key: string) {
+      comAvisos()
       if (!(await api.remove(key))) return
       set({ modal: null, drawer: null })
       toast(tr()('toast.queued'))

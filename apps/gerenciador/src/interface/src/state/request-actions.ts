@@ -3,6 +3,7 @@
 import type { SaApi } from '../../../shared/api'
 import type { Entry, Job, PlanRequest, RequestAction, RequestOrigin } from '../../../shared/types'
 import { translator } from '../i18n'
+import { comAvisos } from '../lib/avisos'
 import type { Store, UiState } from './store'
 
 export type BulkAction = 'remove' | 'disable' | 'enable' | 'update'
@@ -122,6 +123,8 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
     async confirmRollback(done: string) {
       const m = get().modal
       if (m?.type !== 'rollback') return
+      // No clique, antes do primeiro await: o navegador só pergunta no gesto da pessoa.
+      comAvisos(get().settings.notify)
       set({ modal: null, drawer: null, nextRequest: semAtendidos(get().nextRequest, 'rollback', [m.key]) })
       // Sem tarefa (null: sem a chave da janela, sem passos ou sem versão anterior) ou com erro, nada entrou na fila.
       let job = null
@@ -151,6 +154,7 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
     async confirmBulk(done: string) {
       const m = get().modal
       if (m?.type !== 'bulk') return
+      comAvisos(get().settings.notify)
       const list = entriesForRequest(get().scan.entries, m.ids, m.action)
       const feitos = list.map((e) => e.itemId!)
       set({ modal: null, drawer: null, nextRequest: semAtendidos(get().nextRequest, m.action, feitos) })

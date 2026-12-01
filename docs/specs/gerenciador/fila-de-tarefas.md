@@ -46,7 +46,7 @@ R27. Cada passo `exec` ou `shell` tem dois limites: 15 minutos sem nenhuma saíd
 - `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:20` — cartão da tarefa
 - `apps/gerenciador/src/interface/src/features/activity/ManualSteps.tsx:9` — "Sua vez"
 - `apps/gerenciador/src/interface/src/state/events.ts:13` — tarefa chegando à janela e aviso de fim
-- `apps/gerenciador/src/interface/src/lib/avisos.ts:6` — pedido de permissão (`:6`) e notificação (`:10`)
+- `apps/gerenciador/src/interface/src/lib/avisos.ts:12` — pedido de permissão (`:12`) e notificação (`:26`)
 
 ## Testes
 

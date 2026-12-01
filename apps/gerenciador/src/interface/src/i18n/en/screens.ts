@@ -111,6 +111,7 @@ export const screens = {
   'set.auto.checkSub': 'When the app opens and every 6 hours.',
   'set.notify': 'Notify me when a task finishes',
   'set.notifySub': 'A browser notification while the window is in the background.',
+  'set.notifyBlocked': 'Your browser blocked notifications for this window. To allow them, click the lock next to the address and allow notifications.',
   'set.remove': 'Uninstall Specialist Agent',
   'set.removeSub': 'Removes the agent, the shortcuts and the auto start from this computer. What it installed stays in place. Run in a terminal:',
   'set.about': 'About',

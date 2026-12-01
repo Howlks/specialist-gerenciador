@@ -37,7 +37,7 @@ R21. Fechar o plano aberto pelo pedido pendente do agente descarta esse pedido, 
 - `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:10` — avisos da gaveta, do cartão do pack e do plano (com a caixa, linha 55)
 - `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — regras de uso avançado; `packages/core/src/catalog.ts:300` — a conta do plano, uma só para a janela e o agente
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36` — marca e aviso no cartão do pack
-- `apps/gerenciador/src/interface/src/state/actions.ts:40` — abrir o plano; `:133` — fechar; `:217` — confirmar
+- `apps/gerenciador/src/interface/src/state/actions.ts:38` — abrir o plano; `:131` — fechar; `:218` — confirmar
 - `apps/gerenciador/src/agente/rpc.ts:129` — `plan`; `:133` — `install`, com a marca "li os avisos"
 - `apps/gerenciador/src/agente/ops.ts:56` — plano no agente
 

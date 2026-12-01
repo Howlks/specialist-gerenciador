@@ -39,7 +39,7 @@ R17. Os conectores do inventário de um plugin vêm do `.mcp.json` da pasta dele
 - `packages/core/src/node/controlador/conectores-de-plugin.ts:28` — conectores de um plugin (R17), a mesma leitura do custo do plugin no núcleo; `apps/gerenciador/src/agente/claude.ts:154` — inventário do plugin, com a entrada do marketplace
 - `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:43` — a tela
 - `apps/gerenciador/src/interface/src/features/usage/IdleList.tsx:17` — lista sem uso
-- `apps/gerenciador/src/interface/src/state/actions.ts:188` — "Desativar todos" (R14); `:275` — `loadTokens` (R13)
+- `apps/gerenciador/src/interface/src/state/actions.ts:187` — "Desativar todos" (R14); `:276` — `loadTokens` (R13)
 
 ## Testes
 

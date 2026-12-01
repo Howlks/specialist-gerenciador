@@ -1,0 +1,166 @@
+/** @vitest-environment jsdom */
+// Telas Instalados, Descobrir e Ajustes (#136): permissão dos avisos no clique de toda ação que começa tarefa, o
+// interruptor de avisos com o navegador bloqueando.
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import type { SaApi } from '../../src/shared/api'
+import type { Entry, Job, Settings } from '../../src/shared/types'
+import { createDemoApi } from '../../src/interface/src/api/demo'
+import { SettingsBody } from '../../src/interface/src/features/settings/SettingsScreen'
+import { createActions } from '../../src/interface/src/state/actions'
+import { AppProvider } from '../../src/interface/src/state/context'
+import { createRequestActions } from '../../src/interface/src/state/request-actions'
+import { createStore, initialState, type UiState } from '../../src/interface/src/state/store'
+
+const can = { toggle: true, update: true, remove: true, open: true }
+const ent = (key: string, over: Partial<Entry> = {}): Entry => ({ key, source: 'skill', id: key, name: key, itemId: null, kind: 'skill', enabled: true, can, ...over })
+const job = (id: string, targets: string[]): Job => ({
+  id, kind: 'disable', title: id, targets, state: 'running', createdAt: '2026-11-30T00:00:00Z', steps: [], log: [], approval: null, results: {},
+})
+
+/** Notification falso: a permissão de agora e quantas vezes o navegador foi perguntado. */
+let permissao: NotificationPermission = 'default'
+let resposta: NotificationPermission = 'granted'
+const pedir = vi.fn(async () => {
+  permissao = resposta
+  return resposta
+})
+class NotificacaoFalsa {
+  static get permission() {
+    return permissao
+  }
+  static requestPermission = pedir
+}
+
+beforeEach(() => {
+  permissao = 'default'
+  resposta = 'granted'
+  pedir.mockClear()
+  vi.stubGlobal('Notification', NotificacaoFalsa)
+  Object.defineProperty(window, 'Notification', { value: NotificacaoFalsa, configurable: true, writable: true })
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  delete (window as { Notification?: unknown }).Notification
+})
+
+async function montar(over: Partial<UiState> = {}, api: Partial<SaApi> = {}) {
+  const demo = createDemoApi()
+  const inicial = initialState(await demo.boot())
+  const store = createStore({ ...inicial, lang: 'pt', ...over })
+  const toasts: string[] = []
+  const tudo = { ...demo, ...api } as SaApi
+  const a = createActions(store, tudo)
+  const r = createRequestActions(store, tudo, (t) => toasts.push(t))
+  return { store, api: tudo, a, r, toasts }
+}
+
+const tarde = <T,>(v: T) => new Promise<T>((ok) => setTimeout(() => ok(v), 5))
+
+describe('permissão dos avisos no clique (item 1)', () => {
+  const comNotify = (inicial: UiState, notify = true, extra: Partial<UiState> = {}): Partial<UiState> => ({
+    settings: { ...inicial.settings, notify },
+    scan: { ...inicial.scan, entries: [ent('k'), ent('x', { itemId: 'x' })], statuses: {}, previous: { k: { version: '1.0.0' } as never } },
+    ...extra,
+  })
+
+  test('ligar/desligar, desativar os ociosos, remover, voltar versão e confirmar o lote pedem antes do primeiro await', async () => {
+    const demo = createDemoApi()
+    const inicial = initialState(await demo.boot())
+    const api: Partial<SaApi> = {
+      toggle: (key) => tarde(job('j-' + key, [key])),
+      remove: (key) => tarde(job('r-' + key, [key])),
+      rollback: (key) => tarde(job('b-' + key, [key])),
+      dismissRequest: () => tarde(undefined as never),
+    }
+    const usage = { 7: null, 30: { days: 30, from: '', count: {}, last: {}, perDay: {}, updatedAt: null, files: 1 }, 90: null } as never
+    const casos: [string, (m: Awaited<ReturnType<typeof montar>>) => Promise<unknown>, Partial<UiState>][] = [
+      ['toggle', (m) => m.a.toggle('k'), {}],
+      ['disableIdle', (m) => m.a.disableIdle(), { usage, usageDays: 30 }],
+      ['remove', (m) => m.a.remove('k'), {}],
+      ['confirmRollback', (m) => m.r.confirmRollback('ok'), { modal: { type: 'rollback', key: 'k' } }],
+      ['confirmBulk', (m) => m.r.confirmBulk('ok'), { modal: { type: 'bulk', action: 'disable', ids: ['x'], from: 'link', pedido: true } }],
+    ]
+    for (const [nome, acao, extra] of casos) {
+      pedir.mockClear()
+      permissao = 'default'
+      const m = await montar(comNotify(inicial, true, extra), api)
+      const p = acao(m)
+      // Ainda no gesto: a ação não esperou nada antes de pedir.
+      expect(pedir, nome).toHaveBeenCalledTimes(1)
+      await p
+    }
+  })
+
+  test('com os avisos desligados nos ajustes, nenhuma ação pergunta', async () => {
+    const demo = createDemoApi()
+    const inicial = initialState(await demo.boot())
+    const m = await montar(comNotify(inicial, false), { toggle: (key) => tarde(job('j-' + key, [key])), remove: (key) => tarde(job('r-' + key, [key])) })
+    await m.a.toggle('k')
+    await m.a.remove('k')
+    expect(pedir).not.toHaveBeenCalled()
+  })
+})
+
+describe('interruptor de avisos nos Ajustes (item 2)', () => {
+  async function tela(notify: boolean) {
+    const salvos: Partial<Settings>[] = []
+    const m = await montar({}, {})
+    const inicial = m.store.get()
+    m.store.set({ settings: { ...inicial.settings, notify } })
+    const api = {
+      ...m.api,
+      settings: async (patch: Partial<Settings>) => {
+        salvos.push(patch)
+        return { settings: { ...m.store.get().settings, ...patch }, lang: 'pt' as const, paths: m.store.get().paths }
+      },
+    } as SaApi
+    render(
+      <AppProvider store={m.store} api={api}>
+        <SettingsBody />
+      </AppProvider>,
+    )
+    const chave = () => screen.getByRole('switch', { name: 'Avisar quando uma tarefa terminar' })
+    return { salvos, chave, store: m.store }
+  }
+
+  test('com o navegador bloqueando, não liga e diz onde liberar', async () => {
+    permissao = 'denied'
+    const { salvos, chave } = await tela(false)
+    expect(screen.getByText(/O navegador bloqueou os avisos/)).toBeTruthy()
+    fireEvent.click(chave())
+    expect(pedir).not.toHaveBeenCalled()
+    expect(salvos).toEqual([])
+    expect(chave().getAttribute('aria-checked')).toBe('false')
+  })
+
+  test('ligado mas bloqueado no navegador: aparece desligado, com o motivo', async () => {
+    permissao = 'denied'
+    const { chave } = await tela(true)
+    expect(chave().getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByText(/clique no cadeado/)).toBeTruthy()
+  })
+
+  test('a pessoa recusa o pedido: o interruptor fica desligado e a tela explica', async () => {
+    resposta = 'denied'
+    const { salvos, chave } = await tela(false)
+    await act(async () => {
+      fireEvent.click(chave())
+    })
+    expect(pedir).toHaveBeenCalledTimes(1)
+    expect(salvos).toEqual([])
+    expect(chave().getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByText(/O navegador bloqueou os avisos/)).toBeTruthy()
+  })
+
+  test('a pessoa permite: o ajuste liga', async () => {
+    const { salvos, chave } = await tela(false)
+    await act(async () => {
+      fireEvent.click(chave())
+    })
+    expect(pedir).toHaveBeenCalledTimes(1)
+    expect(salvos).toEqual([{ notify: true }])
+    expect(chave().getAttribute('aria-checked')).toBe('true')
+  })
+})
