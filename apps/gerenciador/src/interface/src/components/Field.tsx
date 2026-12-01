@@ -33,6 +33,11 @@ interface SelectProps {
   options: { value: string; label: string }[]
 }
 
+/** Campo de número curto (por exemplo, GB). O valor fica em texto para a pessoa poder apagar. */
+export function NumberField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return <input type="number" inputMode="decimal" min={0} className={cx(s.sel, s.num)} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} />
+}
+
 export function Select({ label, value, onChange, options }: SelectProps) {
   return (
     <select className={s.sel} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>

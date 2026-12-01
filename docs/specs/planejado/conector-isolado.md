@@ -62,7 +62,7 @@ R21. Leitura do sistema, só leitura, por sistema: no Mac, `/usr`, `/bin`, `/Sys
 - Nenhum código isola: o comando do catálogo vira `claude mcp add --scope user <nome> -- npx -y <pacote>` (`packages/core/src/plan.ts:80`, `:85`), e o programa herda as variáveis, a rede e as pastas da IA que o abre.
 - A medição abre o conector sem limite e com o ambiente inteiro (`packages/core/src/node/controlador/medir.ts:16-17`).
 - O catálogo não fixa versão (`data/catalogo.json:597`, `:3080`): até `planejado/seguranca-fase-2.md` R4 valer, R20 deixa em `skip` todo conector do catálogo.
-- O gerenciador monta o plano só com ids (`apps/gerenciador/src/agente/ops.ts:57`): pela janela e pelo conector MCP, o conector entra sem limite.
+- O gerenciador monta o plano só com ids (`apps/gerenciador/src/agente/ops.ts:58`): pela janela e pelo conector MCP, o conector entra sem limite.
 - O catálogo só registra conector no Claude Code (`claude mcp add`); Cursor e Codex não têm esse caminho (`packages/core/src/plan.ts:85`).
 - O `remnux` pede a um contêiner de Docker que trabalhe (`data/catalogo.json:7489`): o limite vale para o processo do conector, não para o contêiner.
 - O lançador chega por `npx -y specialist-agent`, sem versão fixa, como o conector de hoje (`packages/core/src/controlador/roteador.ts:27`).

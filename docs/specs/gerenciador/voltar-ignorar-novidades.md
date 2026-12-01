@@ -40,8 +40,8 @@ R23. `ignoreVersion` sem conseguir gravar dá erro e a marca não fica valendo; 
 - `apps/gerenciador/src/agente/versoes.ts:132` — versão ignorada
 - `apps/gerenciador/src/agente/versoes.ts:151` — gravação e a falha guardada; `:178` — a guardada igual à em uso sai (R10); `:303` — passo de aviso da tarefa
 - `apps/gerenciador/src/agente/versoes.ts:264` — novidades
-- `apps/gerenciador/src/agente/rpc.ts:159` — chamadas `rollback`, `ignoreVersion`, `changelog`
-- `apps/gerenciador/src/agente/controller.ts:176` — depois da tarefa: tira a versão usada e verifica de novo; `:97` — a cada leitura, a guardada igual à em uso sai (R10); `apps/gerenciador/src/agente/jobs.ts:252` — a tarefa cancelada na fila também passa pelo fim
+- `apps/gerenciador/src/agente/rpc.ts:150` — chamadas `rollback`, `ignoreVersion`, `changelog`
+- `apps/gerenciador/src/agente/controller.ts:227` — depois da tarefa: tira a versão usada e verifica de novo; `:99` — a cada leitura, a guardada igual à em uso sai (R10); `apps/gerenciador/src/agente/jobs.ts:252` — a tarefa cancelada na fila também passa pelo fim
 - `apps/gerenciador/src/interface/src/features/versoes/Versoes.tsx:14` — novidades, ações na gaveta e modal de voltar
 - `apps/gerenciador/src/interface/src/main.tsx:35` — link `?voltar=`
 

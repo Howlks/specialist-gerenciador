@@ -45,10 +45,10 @@ R23. Nada liga sozinho: `CONTAGEM_URL` e `contagem.leitura` ficam vazios e o rep
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/controller.ts:176` — `onJobDone`: envio depois de `registry.mark` (R5, R6, R9)
+- `apps/gerenciador/src/agente/controller.ts:227` — `onJobDone`: envio depois de `registry.mark` (R5, R6, R9)
 - `apps/gerenciador/src/agente/contagem.ts` (novo) — monta e manda o pedido (R4, R7 a R9)
-- `apps/gerenciador/src/agente/rpc.ts:56` — `AJUSTES` ganha `contar`; `:196` — `settings` pede a chave (R1, R2)
-- `apps/gerenciador/src/agente/store.ts:6` e `apps/gerenciador/src/shared/types.ts:9` — padrão e tipo (R1)
+- `apps/gerenciador/src/agente/store.ts:10` — `AJUSTE_VALIDO` ganha `contar`; `apps/gerenciador/src/agente/rpc.ts:212` — `settings` pede a chave (R1, R2)
+- `apps/gerenciador/src/agente/store.ts:7` e `apps/gerenciador/src/shared/types.ts:9` — padrão e tipo (R1)
 - `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:48` — a opção (R3)
 - `scripts/instalacoes.mjs` (novo), `data/config.json` e `.github/workflows/atualizar-catalogo.yml:29` — leitura semanal (R11)
 - `scripts/catalogo-publico.mjs:43` e `scripts/dados.mjs:37` — `inst` no catálogo público (R12)
@@ -70,8 +70,7 @@ R23. Nada liga sozinho: `CONTAGEM_URL` e `contagem.leitura` ficam vazios e o rep
 
 - A sugestão "Os mais instalados" é uma lista fixa de 6 ids, e o rótulo promete outra coisa. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`, `apps/gerenciador/src/interface/src/i18n/pt/base.ts:202`
 - O site é estático, sem servidor do projeto para guardar a contagem (`operacao/publicacao-do-site-e-manutencao.md`).
-- A chamada `settings` já pede a chave da janela para todo ajuste (`gerenciador/confirmacao-na-janela.md` R1): `contar: true` já fica coberto. A R2 daqui deixa `contar: false` sem a chave, e o código de hoje pede a chave também nesse caso. `apps/gerenciador/src/agente/rpc.ts:223`
-- O arquivo de ajustes é lido sem validação. `apps/gerenciador/src/agente/store.ts:11`
+- A chamada `settings` já pede a chave da janela para todo ajuste (`gerenciador/confirmacao-na-janela.md` R1): `contar: true` já fica coberto. A R2 daqui deixa `contar: false` sem a chave, e o código de hoje pede a chave também nesse caso. `apps/gerenciador/src/agente/rpc.ts:214`
 - O `git add` da Action lista os arquivos um a um: `data/instalacoes.json` ficaria fora do commit. `.github/workflows/atualizar-catalogo.yml:45`
 - Cinco textos dizem que não há telemetria. `apps/web/src/features/legal/app.ts:10`, `apps/web/src/features/legal/transparencia.ts:54`, `apps/web/src/features/legal/seguranca.ts:108`, `apps/web/src/lib/i18n/textos/apoio.ts:38`, `apps/web/src/lib/i18n/textos/inicio.ts:76`
 - Sem `CONTAGEM_URL`, a opção de Ajustes liga e nada acontece, e a tela não avisa (R8).
