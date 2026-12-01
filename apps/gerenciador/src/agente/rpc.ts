@@ -298,6 +298,7 @@ export function criarRpc(d: RpcDeps) {
     accountCancel: async () => account.cancel(),
     accountLogout: async () => (naJanela(null), account.signOut()),
     accountSync: async () => account.sync(),
+    accountFocus: async () => (account.onFocus(), account.get()),
     accountErase: async () => (naJanela(null), account.erase()),
     accountDismiss: async (itemId) => (naJanela(null), account.dismiss(texto(itemId, 200))),
   }

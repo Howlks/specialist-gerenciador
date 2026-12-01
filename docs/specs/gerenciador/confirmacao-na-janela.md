@@ -14,7 +14,7 @@ R3. Sem a chave, `install`, `update`, `toggle`, `remove` e `rollback` guardam um
 R4. O pedido pendente de `update`, `toggle` e `remove` é por item do catálogo. O de `rollback` é pela chave da coisa instalada.
 R5. Com nenhuma janela conectada, o agente abre uma janela nova no pedido pendente.
 R6. Com a chave, a chamada zera o pedido pendente, sem mandar evento, e põe a tarefa na fila.
-R7. Não pedem a chave: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (devolve `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel` e `accountSync`. `dismissRequest`, `updateDownload` e `accountSync` gravam algo (o pedido pendente, um arquivo baixado, o Drive) e seguem sem chave: ver as falhas conhecidas.
+R7. Não pedem a chave: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (devolve `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync` e `accountFocus`. `dismissRequest`, `updateDownload`, `accountSync` e `accountFocus` gravam algo (o pedido pendente, um arquivo baixado, o Drive) e seguem sem chave: ver as falhas conhecidas.
 R8. Argumentos conferidos antes do uso: texto de até 500 caracteres, lista de até 200 textos de até 200, ajustes por lista permitida, alvo de `open` com um campo só (`url`, `path` ou `reveal`, até 2000). Argumento inválido responde 400 `argumento`; o nome da conferência (`texto`, `lista`, `alvo`) vai só para o log, como aviso.
 R9. `toggle` e `remove` com chave que não existe ou sem a permissão (`can.toggle`, `can.remove`), e `rollback` sem versão guardada, respondem 200 `null` antes de conferir a chave da janela: sem 403 e sem pedido.
 R10. Na janela, o 403 `confirmar` fecha o modal aberto e mostra a faixa "Esta janela não foi aberta pelo atalho", com o botão "Abrir o gerenciador" (`POST /api/nova-janela`).
@@ -49,7 +49,7 @@ R17. Quando a chamada volta vazia pelo 403 `confirmar`, a janela não mostra "Na
 ## Falhas conhecidas
 
 - Sem id do catálogo (coisa instalada fora dele em `update`, `toggle` e `remove`, ou ids desconhecidos em `install`), não há pedido pendente: só vem o 403. `apps/gerenciador/src/agente/rpc.ts:132`, `apps/gerenciador/src/agente/controller.ts:203`
-- Sem a chave, `dismissRequest` zera o pedido pendente, `updateDownload` grava o arquivo da versão nova e `accountSync` grava no Drive. Mudam pouco ou só o que o agente já faria sozinho, mas a frase "mudança pede a chave" não vale para elas. `apps/gerenciador/src/agente/rpc.ts`
+- Sem a chave, `dismissRequest` zera o pedido pendente, `updateDownload` grava o arquivo da versão nova e `accountSync` e `accountFocus` gravam no Drive. Mudam pouco ou só o que o agente já faria sozinho, mas a frase "mudança pede a chave" não vale para elas. `apps/gerenciador/src/agente/rpc.ts`
 - `confirmRollback` com a chave e retorno vazio (sem passos ou sem versão anterior) mostra só o aviso de erro genérico. `apps/gerenciador/src/interface/src/state/request-actions.ts`
 - A chave fica no `localStorage` do endereço: uma aba aberta depois no mesmo endereço, sem o atalho, herda a chave e confirma. `apps/gerenciador/src/interface/src/api/http.ts:18`, `apps/gerenciador/src/interface/src/api/http.ts:36`
 - Ao confirmar com a chave, o pedido pendente some sem evento: outra janela com o modal do pedido aberto não é avisada. `apps/gerenciador/src/agente/rpc.ts:168`

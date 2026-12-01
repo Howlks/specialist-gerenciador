@@ -50,7 +50,7 @@ R23. Nenhuma ação de `regras` regrava arquivo que existe: `instalar` e `unific
 - `packages/core/src/node/controlador/regras.ts` (novo) — `instalarRegra` e `unificar`: download, destino, prévia e gravação (R14 a R18, R21, R22)
 - `packages/core/src/catalog.ts:7` e `:31` — `INSTALL_TYPES` e validação de `regra`; `packages/core/src/types.ts:5` — `InstallType` e `arq`; `packages/core/src/plan.ts:26` e `:107` — `isManual` e o passo `msg` (R12, R13); `scripts/validar.mjs:164` e `data/catalogo.json` — `tipos.regra` (R12)
 - `scripts/seguranca-regras.mjs:152` e `:319`, `scripts/seguranca.mjs:98` — leitura do `arq` e `tok` (R20)
-- `packages/cli/src/commands/regras.ts` (novo); `packages/cli/src/args.ts:9` e `:68` — comando e opções; `packages/cli/src/run.ts:55` — distribuição; `packages/cli/src/help.ts:177` — ajuda (R1 a R3)
+- `packages/cli/src/commands/regras.ts` (novo); `packages/cli/src/args.ts:9` e `:68` — comando e opções; `packages/cli/src/run.ts:55` — distribuição; `packages/cli/src/help.ts:179` — ajuda (R1 a R3)
 
 ## Testes
 

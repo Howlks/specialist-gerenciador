@@ -34,27 +34,52 @@ function refreshPath(os: OS, home: string) {
   extendPath(os, home, more)
 }
 
-function runStep(s: Step, indent: string): boolean {
-  if (s.type === 'mkdir') {
-    mkdirSync(s.path, { recursive: true })
+/** O código do erro do sistema (EACCES, ENOTDIR...), entre parênteses, quando existe. */
+const codigoDoErro = (err: unknown) => {
+  const code = (err as NodeJS.ErrnoException | null)?.code
+  return code ? ` (${code})` : ''
+}
+
+/** Cria a pasta; sem permissão (ou com um arquivo no caminho), avisa e devolve false em vez de lançar. */
+function criarPasta(path: string, indent: string): boolean {
+  try {
+    mkdirSync(path, { recursive: true })
     return true
+  } catch (err) {
+    say(c.red(`${indent}Não consegui criar a pasta ${tilde(path)}${codigoDoErro(err)}.`))
+    return false
+  }
+}
+
+/**
+ * O que o passo fez: `rodou` (mexeu no disco ou rodou um comando), `pulou` (seguiu sem mudar nada:
+ * aviso, link, pasta que já existia, marketplace já adicionado) ou `falhou` (para o item).
+ */
+type Feito = 'rodou' | 'pulou' | 'falhou'
+
+function runStep(s: Step, indent: string): Feito {
+  if (s.type === 'mkdir') {
+    // Pasta que já existia não é sobra deste erro: pode ter a instalação de antes.
+    const jaExistia = existsSync(s.path)
+    if (!criarPasta(s.path, indent)) return 'falhou'
+    return jaExistia ? 'pulou' : 'rodou'
   }
   if (s.type === 'msg') {
     say(c.yellow(wrap(s.text, indent.length)))
-    return true
+    return 'pulou'
   }
   if (s.type === 'open') {
     // Não abre o navegador sozinho: mostra o link para a pessoa abrir quando quiser.
     say(`${indent}Abra no navegador quando quiser: ${s.url}`)
-    return true
+    return 'pulou'
   }
   if (s.type === 'exec' && s.unlessExists && existsSync(s.unlessExists)) {
     say(c.dim(`${indent}A pasta ${tilde(s.unlessExists)} já existe. Vou usar ela.`))
-    return true
+    return 'pulou'
   }
   if (s.cwd && !existsSync(s.cwd)) {
     say(c.red(`${indent}A pasta ${tilde(s.cwd)} não existe.`))
-    return false
+    return 'falhou'
   }
   say(c.dim(`${indent}$ ${stepText(s)}`))
   const lenient = s.type === 'shell' && !!s.lenient
@@ -67,17 +92,17 @@ function runStep(s: Step, indent: string): boolean {
   if (r.error) {
     const code = (r.error as NodeJS.ErrnoException).code
     say(c.red(`${indent}Não consegui rodar ${s.type === 'exec' ? s.file : 'o comando'}${code === 'ENOENT' ? ': programa não encontrado' : ''}.`))
-    return lenient
+    return lenient ? 'pulou' : 'falhou'
   }
   if (r.status !== 0) {
     if (lenient) {
       say(c.dim(`${indent}Seguindo: esse marketplace provavelmente já estava adicionado.`))
-      return true
+      return 'pulou'
     }
     say(c.red(`${indent}O comando terminou com erro${r.status != null ? ` (código ${r.status})` : ''}.`))
-    return false
+    return 'falhou'
   }
-  return true
+  return 'rodou'
 }
 
 export interface Summary {
@@ -89,7 +114,13 @@ export interface Summary {
 
 /** Executa o plano na ordem e devolve o resumo. */
 export function executePlan(plan: Plan): Summary {
-  mkdirSync(plan.base, { recursive: true })
+  if (!criarPasta(plan.base, '  ')) {
+    // Sem a pasta base nada roda: todo item ativo fica com problema e o resumo sai mesmo assim.
+    say(c.red('  Nada foi instalado.'))
+    const summary: Summary = { ok: [], manual: [], skipped: plan.items.filter((it) => it.status === 'skip'), failed: plan.items.filter((it) => it.status !== 'skip') }
+    printSummary(summary, plan, { semPasta: true })
+    return summary
+  }
   extendPath(plan.os, plan.home)
   const still = new Set<string>()
   if (plan.prereqSteps.length) {
@@ -103,6 +134,7 @@ export function executePlan(plan: Plan): Summary {
   const summary: Summary = { ok: [], manual: [], skipped: [], failed: [] }
   const active = plan.items.filter((it) => it.status !== 'skip')
   let n = 0
+  let comSobras = false
   for (const it of plan.items) {
     if (it.status === 'skip') {
       summary.skipped.push(it)
@@ -113,10 +145,21 @@ export function executePlan(plan: Plan): Summary {
     say('  ' + c.cyan(`[${n}/${active.length}] ${it.m.name}`))
     const lacking = it.m.need.filter((id) => still.has(id))
     if (lacking.length) say(c.yellow(`    Atenção: falta ${lacking.map((id) => plan.labels[id] || id).join(', ')}. Pode não funcionar.`))
-    const ok = it.steps.every((s) => runStep(s, '    '))
+    // Passos que mexeram no disco antes de um erro: nada é desfeito sozinho, então a pessoa fica sabendo quais foram.
+    const rodaram: Step[] = []
+    const ok = it.steps.every((s) => {
+      const feito = runStep(s, '    ')
+      if (feito === 'rodou') rodaram.push(s)
+      return feito !== 'falhou'
+    })
     if (!ok) {
       summary.failed.push(it)
       say(c.red(`    Algo deu errado em ${it.m.name}.`))
+      if (rodaram.length) {
+        comSobras = true
+        say(c.yellow('    Não desfiz o que já tinha rodado antes do erro. Ficou no lugar:'))
+        for (const s of rodaram) say(c.dim(`      ${s.type === 'mkdir' ? '' : '$ '}${stepText(s)}`))
+      }
     } else if (it.status === 'manual') {
       summary.manual.push(it)
       say(c.yellow(`    ${it.m.name}: termine pela página ou pasta indicada.`))
@@ -125,18 +168,19 @@ export function executePlan(plan: Plan): Summary {
       say(c.green(`    ✓ ${it.m.name} pronto.`))
     }
   }
-  printSummary(summary, plan)
+  printSummary(summary, plan, { comSobras })
   return summary
 }
 
-function printSummary(s: Summary, plan: Plan) {
+function printSummary(s: Summary, plan: Plan, { semPasta = false, comSobras = false }: { semPasta?: boolean; comSobras?: boolean } = {}) {
   const list = (items: PlannedItem[]) => items.map((it) => it.m.name).join(', ')
   say()
   say('  ' + c.bold('Resumo'))
   if (s.ok.length) say(c.green(wrap(`Prontos: ${list(s.ok)}`, 4)))
   if (s.manual.length) say(c.yellow(wrap(`Termine pela página ou pasta indicada: ${list(s.manual)}`, 4)))
   if (s.skipped.length) say(c.dim(wrap(`Pulados, sem versão para ${OS_NAMES[plan.os]}: ${list(s.skipped)}`, 4)))
-  if (s.failed.length) say(c.red(wrap(`Com problema: ${list(s.failed)}. Suba a tela para ver o erro de cada um.`, 4)))
+  if (s.failed.length) say(c.red(wrap(`Com problema: ${list(s.failed)}. Suba a tela para ver o erro de cada um${comSobras ? ' e o que ficou no lugar' : ''}.`, 4)))
+  if (semPasta) return
   say(`    Tudo ficou na pasta ${tilde(plan.base)}`)
   const usage = [...s.ok, ...s.manual].filter((it) => it.m.run)
   if (usage.length) {

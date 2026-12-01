@@ -36,7 +36,7 @@ R21. MCP: `check_pc` conta só itens com `app` e com `req.v` ou `req.r`, e não 
 - `packages/core/src/node/hardware.ts:115` — `detectHardware`; `:74` `nvidia-smi`
 - `packages/core/src/plan.ts:151` — aviso de item que não roda
 - `packages/cli/src/commands/catalogo.ts:117` — veredito em `catalogo <id>`
-- `packages/cli/src/mcp/tools.ts:232` — `check_pc`; `:195` PC guardado na sessão
+- `packages/cli/src/mcp/tools.ts:212` — `check_pc`; `:175` PC guardado na sessão
 - `apps/web/src/features/meu-pc/veredito.ts:38` — cópia do veredito no site
 - `apps/web/src/features/meu-pc/deteccao.ts:25` — detecção no navegador
 - `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — cópia do veredito no gerenciador

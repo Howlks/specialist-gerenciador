@@ -45,7 +45,7 @@ R21. Fechar o plano que veio do site ou de um link descarta o pedido pendente. P
 
 - `apps/gerenciador/tests/interface/app.test.tsx` — plano, confirmação e Fila; marca no cartão do item e caixa no plano; pack marcado com item sozinho.
 - `apps/gerenciador/tests/interface/advanced.test.ts` — packs de uso avançado no plano (inteiro, item exclusivo, instalado em parte).
-- `apps/gerenciador/tests/agente/confirmacao.test.ts:163` — `install` de uso avançado sem a marca falha com `avisos` e não cria tarefa; com a marca, roda (R20).
+- `apps/gerenciador/tests/agente/confirmacao.test.ts:164` — `install` de uso avançado sem a marca falha com `avisos` e não cria tarefa; com a marca, roda (R20).
 - `apps/gerenciador/tests/interface/janela.test.tsx:98` — confirmar com 403 não vai para a Fila, e a chamada leva a marca (R19).
 - Sem teste: chips de pré-requisitos (R5), aviso da gaveta e do cartão do pack (R16, R17), pedido pendente (R21).
 

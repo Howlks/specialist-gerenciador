@@ -39,5 +39,9 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
     api.on('update', (update) => set({ update })),
     api.on('account', (account) => set({ account })),
   ]
+  // Janela de volta ao foco: o agente sincroniza a conta se a última sincronização tem mais de 2 minutos.
+  const onFocus = () => void api.accountFocus().catch(() => undefined)
+  window.addEventListener('focus', onFocus)
+  offs.push(() => window.removeEventListener('focus', onFocus))
   return () => offs.forEach((off) => off())
 }

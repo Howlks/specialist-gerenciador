@@ -61,6 +61,8 @@ export interface SaCalls {
   accountCancel(): Promise<AccountState>
   accountLogout(): Promise<AccountState>
   accountSync(): Promise<AccountState>
+  /** A janela voltou ao foco: o agente sincroniza se a última sincronização tem mais de 2 minutos. */
+  accountFocus(): Promise<AccountState>
   accountErase(): Promise<AccountState>
   accountDismiss(itemId: string): Promise<AccountState>
 }
@@ -92,7 +94,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   answer: true, clearJobs: true, usage: true, hw: true, details: true, settings: true, mark: true, open: true, copy: true,
   pickFolder: true, decode: true, dismissRequest: true, webList: true, webExport: true, webForget: true,
   updateCheck: true, updateDownload: true, updateInstall: true,
-  accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountErase: true, accountDismiss: true,
+  accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

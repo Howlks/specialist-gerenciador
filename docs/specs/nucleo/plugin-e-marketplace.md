@@ -12,7 +12,7 @@ O repositório é um marketplace de plugins do Claude Code com um plugin só. O 
 
 R1. `.claude-plugin/marketplace.json` declara o marketplace `specialist-agent`, dono `Howlks`, com um plugin de `source` `./plugins/specialist-agent`.
 R2. O plugin tem `plugin.json` (nome, descrição, autor, licença MIT), `.mcp.json` e o lançador `bin/conector.mjs`.
-R3. `.mcp.json` registra `specialist-agent` com `command` `node` e `args` `["${CLAUDE_PLUGIN_ROOT}/bin/conector.mjs"]`. O lançador abre `npx -y specialist-agent mcp`, sem `--compacto`, com a entrada e a saída ligadas ao processo: por `cmd /c npx` no Windows e por `npx` nos outros sistemas. Ele sai com o código do filho. É o mesmo comando do caminho manual da ajuda do terminal (`claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp`, `packages/cli/src/help.ts:160`), e o pacote do npm se chama `specialist-agent`.
+R3. `.mcp.json` registra `specialist-agent` com `command` `node` e `args` `["${CLAUDE_PLUGIN_ROOT}/bin/conector.mjs"]`. O lançador abre `npx -y specialist-agent mcp`, sem `--compacto`, com a entrada e a saída ligadas ao processo: por `cmd /c npx` no Windows e por `npx` nos outros sistemas. Ele sai com o código do filho. É o mesmo comando do caminho manual da ajuda do terminal (`claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp`, `packages/cli/src/help.ts:162`), e o pacote do npm se chama `specialist-agent`.
 R4. O plugin não traz skills, hooks, comandos nem agentes.
 R5. A instalação é `/plugin marketplace add Howlks/specialist-agent` e depois instalar o plugin `specialist-agent`.
 
