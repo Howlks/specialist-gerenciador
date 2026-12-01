@@ -36,7 +36,7 @@ R24. Na demonstração, `open` só abre URL `http:` ou `https:`, com `noopener`.
 ## Arquivos
 
 - `apps/gerenciador/src/agente/sistema.ts:75` — URLs permitidas (`:125` navegadores com modo app, `:276` abrir a janela)
-- `apps/gerenciador/src/interface/src/main.tsx:46` — registra o SW e decide entre o `App` e a tela sem agente
+- `apps/gerenciador/src/interface/src/main.tsx:15` — registra o SW e decide entre o `App` e a tela sem agente
 - `apps/gerenciador/src/interface/public/sw.js:3` — service worker
 - `apps/gerenciador/src/interface/public/manifest.webmanifest` — manifesto
 - `apps/gerenciador/src/interface/src/pwa.ts:16` — convite de instalar e registro; botão em `apps/gerenciador/src/interface/src/features/shell/InstalarApp.tsx`

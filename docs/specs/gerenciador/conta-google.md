@@ -38,7 +38,7 @@ R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 - `apps/gerenciador/src/agente/rpc.ts:276` — chamadas de conta vindas da janela
 - `apps/gerenciador/src/interface/src/features/account/AccountCard.tsx:64` — cartão em Ajustes
 - `apps/gerenciador/src/interface/src/features/installed/ChosenOnSite.tsx:8` — escolhidos no site
-- `apps/gerenciador/src/interface/src/state/events.ts:43` — foco da janela chama `accountFocus`
+- `apps/gerenciador/src/interface/src/state/events.ts:44` — foco da janela chama `accountFocus`
 
 ## Testes
 

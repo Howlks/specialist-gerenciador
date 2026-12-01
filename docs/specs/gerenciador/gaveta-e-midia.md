@@ -37,7 +37,7 @@ R21. Confirmar instalação, remover, voltar versão, atualizar tudo, confirmar 
 - `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:18` — parte do catálogo
 - `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:14` — segurança
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — prévia e vídeos
-- `apps/gerenciador/src/interface/src/state/actions.ts:27` — abrir, fechar e buscar tokens
+- `apps/gerenciador/src/interface/src/state/actions.ts:28` — abrir, fechar e buscar tokens
 - `apps/gerenciador/src/interface/src/App.tsx:26` — atalho `Esc`
 - `apps/gerenciador/src/agente/claude.ts:176` — tokens do plugin
 - `packages/core/src/midia.ts` — regras de vídeo e player

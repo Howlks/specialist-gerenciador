@@ -14,6 +14,7 @@ import type {
   Plan,
   Progress,
   Registry,
+  PlanRequest,
   RequestOrigin,
   ScanState,
   Settings,
@@ -24,12 +25,14 @@ import type {
 
 export type View = 'installed' | 'web' | 'discover' | 'packs' | 'usage' | 'activity' | 'pc' | 'settings'
 
+// pedido: o modal mostra o pedido pendente do agente (veio no boot ou no evento); fechar o modal descarta esse pedido.
+// pedido false: o modal veio de um pedido que outro substituiu (fechar não descarta nada); sem a marca, veio da URL ou de um clique.
 type Modal =
-  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null }
+  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; pedido?: boolean }
   | { type: 'web'; files: WebFile[]; folder: string }
   | { type: 'remove'; key: string }
-  | { type: 'rollback'; key: string }
-  | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin }
+  | { type: 'rollback'; key: string; pedido?: boolean }
+  | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; pedido?: boolean }
   | { type: 'erase' }
 
 type DrawerTarget = { key: string } | { id: string }
@@ -87,6 +90,8 @@ export interface UiState {
   needWindow: boolean
   /** O agente guardou de verdade o pedido que a janela sem chave fez (só então a janela diz que ele ficou guardado). */
   needSaved: boolean
+  /** Pedido pendente que chegou com um modal aberto: abre quando o modal fechar. */
+  nextRequest: PlanRequest | null
 }
 
 type Patch = Partial<UiState> | ((s: UiState) => Partial<UiState>)
@@ -158,6 +163,7 @@ export function initialState(b: BootData): UiState {
     account: b.account,
     needWindow: false,
     needSaved: false,
+    nextRequest: null,
   }
 }
 

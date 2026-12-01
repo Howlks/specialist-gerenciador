@@ -37,7 +37,7 @@ R17. O código de entrada e a reivindicação têm 192 bits aleatórios cada.
 - `apps/gerenciador/src/agente/servidor.ts:383` — `/entrar`
 - `apps/gerenciador/src/agente/inicio.ts:92` — URL de entrada
 - `apps/gerenciador/src/interface/src/api/http.ts:26` — troca e guarda da chave na janela
-- `apps/gerenciador/src/interface/src/main.tsx:57` — ordem da troca na abertura da janela
+- `apps/gerenciador/src/interface/src/main.tsx:26` — ordem da troca na abertura da janela
 
 ## Testes
 

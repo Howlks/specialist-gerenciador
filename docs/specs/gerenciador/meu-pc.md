@@ -32,7 +32,7 @@ R16. Thread que lança ou termina sem resposta não deixa o PC nulo: o agente gu
 - `apps/gerenciador/src/agente/controller.ts:181` — `detectHw`; `runWorker` (R16) na linha 142; `comPlaca` (R15) na linha 159
 - `apps/gerenciador/src/agente/store.ts:22` — `placaValida`, a conferência do ajuste `placa`
 - `apps/gerenciador/src/interface/src/features/pc/FixGpu.tsx:11` — corrigir a placa
-- `apps/gerenciador/src/interface/src/state/actions.ts:240` — `refreshHw` e `seeFits`; `lerHw` (R16) na linha 77; `:63` — abrir, com o aviso quando não deu
+- `apps/gerenciador/src/interface/src/state/actions.ts:262` — `refreshHw` e `seeFits`; `lerHw` (R16) na linha 93; `:79` — abrir, com o aviso quando não deu
 - `apps/gerenciador/src/interface/src/features/pc/PcScreen.tsx:33` — a tela e a contagem (linha 55); "informado por você" (R15) na linha 65; o texto do motivo (R16) na linha 69
 - `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — oferta de nuvem
 - `apps/gerenciador/src/interface/src/features/pc/PrereqCell.tsx:7` — cada ferramenta

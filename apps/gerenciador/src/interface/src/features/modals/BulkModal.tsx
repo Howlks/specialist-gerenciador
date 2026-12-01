@@ -1,3 +1,4 @@
+import type { RequestOrigin } from '../../../../shared/types'
 import { Spinner } from '../../components/Badges'
 import { Button } from '../../components/Button'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
@@ -8,7 +9,7 @@ import { PlanItems, type PlanLine } from '../plan/PlanItems'
 import u from '../../styles/utils.module.css'
 
 /** Remover ou desligar o que o site pediu: lista o que muda neste computador e espera a confirmação. */
-export function BulkModal({ action, ids }: { action: BulkAction; ids: string[] }) {
+export function BulkModal({ action, ids, from }: { action: BulkAction; ids: string[]; from: RequestOrigin }) {
   const i18n = useI18n()
   const { t, tl, tx } = i18n
   const a = useActions()
@@ -31,7 +32,7 @@ export function BulkModal({ action, ids }: { action: BulkAction; ids: string[] }
   const scanning = !scan.scannedAt
   return (
     <Modal labelledBy="bulk-h" width={520} onClose={a.closeModal}>
-      <ModalHeader id="bulk-h" title={title} sub={t('req.fromSite')} />
+      <ModalHeader id="bulk-h" title={title} sub={t(from === 'site' ? 'req.fromSite' : from === 'link' ? 'req.fromLink' : 'req.fromApp')} />
       <ModalBody>
         {scanning ? (
           <p>

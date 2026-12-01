@@ -5,6 +5,7 @@ import { ErroAgente } from '../api/http'
 import { translator } from '../i18n'
 import { pedirAvisos } from '../lib/avisos'
 import { busyKeys, idleEntries, statusOf } from './derived'
+import { listaFora, semAtendidos } from './request-actions'
 import { type Filters, type Store, type View, toggled } from './store'
 
 
@@ -35,19 +36,34 @@ export function createActions(store: Store, api: SaApi) {
     }
   }
 
-  async function openPlan(ids: string[], from: RequestOrigin) {
+  /** pedido: o plano é o do pedido pendente do agente (fechar o plano o descarta). */
+  async function openPlan(ids: string[], from: RequestOrigin, pedido = false) {
     const pedidos = [...new Set(ids)]
     const known = pedidos.filter((id) => get().byId[id])
     // Link do site, do terminal ou do conector com id fora do catálogo (ou código inválido): avisa em vez de sumir.
     const fora = pedidos.filter((id) => !get().byId[id])
-    if (fora.length) toast(tr()('err.unknownIds', fora.slice(0, 5).join(', ') + (fora.length > 5 ? '...' : '')))
-    if (!known.length) return
-    set({ modal: { type: 'plan', ids: known, from, plan: null } })
+    if (fora.length) toast(tr()('err.unknownIds', listaFora(fora)))
+    // O pedido pendente que não abre (todos fora) ou cujo plano falha já avisou: sai do agente, senão volta a cada janela.
+    const descartar = () => void api.dismissRequest().catch(() => undefined)
+    if (!known.length) {
+      if (pedido) descartar()
+      return
+    }
+    set({ modal: { type: 'plan', ids: known, from, plan: null, ...(pedido ? { pedido } : {}) } })
+    // Ainda é este plano? A pessoa pode ter fechado com Esc, ou outro modal pode ter entrado, enquanto o agente montava.
+    const aberto = () => {
+      const m = get().modal
+      return m?.type === 'plan' && m.ids === known ? m : null
+    }
     try {
       const plan = await api.plan(known)
-      set({ modal: { type: 'plan', ids: known, from, plan } })
+      const m = aberto()
+      if (m) set({ modal: { ...m, plan } })
     } catch {
+      const m = aberto()
+      if (!m) return
       set({ modal: null })
+      if (m.pedido) descartar()
       toast(tr()('err.plan'))
     }
   }
@@ -116,7 +132,9 @@ export function createActions(store: Store, api: SaApi) {
     closeDrawer: () => set({ drawer: null }),
     closeModal() {
       const m = get().modal
-      if (m?.type === 'plan' && (m.from === 'site' || m.from === 'link')) void api.dismissRequest()
+      // Cancelar o plano, a confirmação em lote ou a de voltar versão do pedido pendente o descarta no agente:
+      // senão ele volta na próxima janela. Pedido da URL não é o pendente e não descarta nada.
+      if (m && 'pedido' in m && m.pedido) void api.dismissRequest().catch(() => undefined)
       set({ modal: null })
     },
     setFilter<K extends keyof Filters>(group: K, patch: Partial<Filters[K]>) {
@@ -201,7 +219,11 @@ export function createActions(store: Store, api: SaApi) {
       if (m?.type !== 'plan') return
       comAvisos()
       if (!(await api.install(m.ids, liAvisos))) return
-      set({ modal: null, drawer: null, view: 'activity' })
+      // Fecha só este plano: a tarefa nova pode já ter fechado um plano de pedido substituído, e o pedido que esperava
+      // pode já estar aberto no lugar dele. O que esperava perde os itens que viraram tarefa.
+      const atual = get().modal
+      const aberto = atual?.type === 'plan' && atual.ids === m.ids
+      set({ ...(aberto ? { modal: null } : {}), drawer: null, view: 'activity', nextRequest: semAtendidos(get().nextRequest, 'install', m.ids) })
     },
     async mark(id: string) {
       const registry = await api.mark(id, true)

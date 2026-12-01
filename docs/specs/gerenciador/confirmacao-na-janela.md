@@ -13,7 +13,7 @@ R2. Sem a chave, a chamada responde 403 `confirmar` e não entra na fila.
 R3. Sem a chave, `install`, `update`, `toggle`, `remove` e `rollback` guardam um pedido pendente (origem `link`) e mandam o evento `request`. As demais chamadas que pedem a chave só recusam (o 403 leva `guardado: false`). Ids fora do catálogo são descartados; sem nenhum id conhecido, não há pedido nem evento.
 R4. O pedido pendente de `update`, `toggle` e `remove` é por item do catálogo. O de `rollback` é pela chave da coisa instalada.
 R5. Com nenhuma janela conectada, o agente abre uma janela nova no pedido pendente.
-R6. Com a chave, a chamada zera o pedido pendente, sem mandar evento, e põe a tarefa na fila.
+R6. Com a chave, a chamada põe a tarefa na fila e tira do pedido pendente os itens que ela atende; sem item sobrando, o pedido sai, com o evento `request` `null` para as janelas (veja `pedidos-externos.md`, R16 e R19).
 R7. Não pedem a chave: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (devolve `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync` e `accountFocus`. `dismissRequest`, `updateDownload`, `accountSync` e `accountFocus` gravam algo (o pedido pendente, um arquivo baixado, o Drive) e seguem sem chave: ver as falhas conhecidas.
 R8. Argumentos conferidos antes do uso: texto de até 500 caracteres, lista de até 200 textos de até 200, ajustes por lista permitida, alvo de `open` com um campo só (`url`, `path` ou `reveal`, até 2000). Argumento inválido responde 400 `argumento`; o nome da conferência (`texto`, `lista`, `alvo`) vai só para o log, como aviso.
 R9. `toggle` e `remove` com chave que não existe ou sem a permissão (`can.toggle`, `can.remove`), e `rollback` sem versão guardada, respondem 200 `null` antes de conferir a chave da janela: sem 403 e sem pedido.
@@ -35,8 +35,8 @@ R17. Quando a chamada volta vazia pelo 403 `confirmar`, a janela não mostra "Na
 - `apps/gerenciador/src/agente/controller.ts:226` — pedido pendente
 - `apps/gerenciador/src/agente/inicio.ts:108` — abre janela quando não há nenhuma
 - `apps/gerenciador/src/interface/src/api/http.ts:26` — troca do código pela chave; `:103` o 403 vira o evento `sa:sem-chave`
-- `apps/gerenciador/src/interface/src/state/actions.ts:141` — o que a janela faz quando a chamada volta vazia
-- `apps/gerenciador/src/interface/src/App.tsx:64` — faixa de janela sem chave
+- `apps/gerenciador/src/interface/src/state/actions.ts:159` — o que a janela faz quando a chamada volta vazia
+- `apps/gerenciador/src/interface/src/App.tsx:77` — faixa de janela sem chave
 - `apps/gerenciador/src/interface/src/features/shell/SemChave.tsx:6` — a faixa
 - `packages/cli/src/agente/abrir.ts:73` — pedido do terminal e do conector MCP
 
@@ -52,4 +52,3 @@ R17. Quando a chamada volta vazia pelo 403 `confirmar`, a janela não mostra "Na
 - Sem a chave, `dismissRequest` zera o pedido pendente, `updateDownload` grava o arquivo da versão nova e `accountSync` e `accountFocus` gravam no Drive. Mudam pouco ou só o que o agente já faria sozinho, mas a frase "mudança pede a chave" não vale para elas. `apps/gerenciador/src/agente/rpc.ts`
 - `confirmRollback` com a chave e retorno vazio (sem passos ou sem versão anterior) mostra só o aviso de erro genérico. `apps/gerenciador/src/interface/src/state/request-actions.ts`
 - A chave fica no `localStorage` do endereço: uma aba aberta depois no mesmo endereço, sem o atalho, herda a chave e confirma. `apps/gerenciador/src/interface/src/api/http.ts:18`, `apps/gerenciador/src/interface/src/api/http.ts:36`
-- Ao confirmar com a chave, o pedido pendente some sem evento: outra janela com o modal do pedido aberto não é avisada. `apps/gerenciador/src/agente/rpc.ts:139`

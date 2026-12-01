@@ -318,7 +318,12 @@ export function createController(d: Deps) {
       return pendingRequest
     },
     set pendingRequest(r: PlanRequest | null) {
+      const tinha = !!pendingRequest
       pendingRequest = r
+      // O pedido saiu (confirmado ou descartado): as outras janelas fecham o modal dele, para ninguém confirmar duas vezes.
+      if (tinha && !r) send('request', null)
+      // Parte dele foi atendida: as janelas recebem o que sobrou, e o que esperava não abre com os itens já feitos.
+      else if (r) send('request', r)
     },
     entryByKey: (key: string) => lastScan?.entries.find((e) => e.key === key) || null,
   }

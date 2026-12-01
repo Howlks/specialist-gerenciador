@@ -30,7 +30,7 @@ R10. Entrada de `ia` `cursor` ou `codex` não tem uso: `usageOf` dá `null`, a c
 - `apps/gerenciador/src/shared/types.ts:40` — `Entry` ganha `ia` (R3)
 - `apps/gerenciador/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:53` — `usageOf` (R10); `:96` — `sourceLine` (R9)
 - `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:70` — linhas da tela Uso (R10)
-- `apps/gerenciador/src/interface/src/features/installed/EntryTable.tsx:18` e `apps/gerenciador/src/interface/src/state/store.ts:43` — fileira de chips e filtro por IA (R9); textos em `apps/gerenciador/src/interface/src/i18n/pt/base.ts:130` e `apps/gerenciador/src/interface/src/i18n/en/base.ts:131`
+- `apps/gerenciador/src/interface/src/features/installed/EntryTable.tsx:18` e `apps/gerenciador/src/interface/src/state/store.ts:46` — fileira de chips e filtro por IA (R9); textos em `apps/gerenciador/src/interface/src/i18n/pt/base.ts:130` e `apps/gerenciador/src/interface/src/i18n/en/base.ts:131`
 - `apps/gerenciador/src/interface/src/api/demo/data.ts:35` — entradas do Cursor e do Codex no modo demonstração
 
 ## Testes

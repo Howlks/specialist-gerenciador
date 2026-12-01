@@ -136,13 +136,13 @@ export function criarRpc(d: RpcDeps) {
       // Plano com item ou pack de uso avançado só roda com a marca "li os avisos" da caixa do plano.
       const ativos = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!sim(liAvisos) && planHasAdvanced(p.items.map((i) => i.id), ativos, c.index.byId, c.catalog?.pacotes || [])) throw new ErroArgumento('avisos')
-      c.pendingRequest = null
+      atendeu('install', lista(ids))
       const n = p.items.filter((i) => i.status !== 'skip').length
       return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id) })
     },
     update: async (keys) => {
       naJanela('update', itensDe(lista(keys)))
-      c.pendingRequest = null
+      atendeu('update', itensDe(lista(keys)))
       // Como em toggle e remove: sem a permissão (skill sem remoto, plugin builtin), nada entra na fila.
       const list = lista(keys)
         .map(c.entryByKey)
@@ -159,7 +159,7 @@ export function criarRpc(d: RpcDeps) {
       if (!e || !e.can.toggle) return null
       const ligar = sim(on)
       naJanela(ligar ? 'enable' : 'disable', itensDe([e.key]))
-      c.pendingRequest = null
+      atendeu(ligar ? 'enable' : 'disable', itensDe([e.key]))
       const steps = c.ops.toggleSteps(e, ligar, { lang: lang() })
       return c.jobs.add({ kind: ligar ? 'enable' : 'disable', title: ligar ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key] })
     },
@@ -167,7 +167,7 @@ export function criarRpc(d: RpcDeps) {
       const e = c.entryByKey(texto(key))
       if (!e || !e.can.remove) return null
       naJanela('remove', itensDe([e.key]))
-      c.pendingRequest = null
+      atendeu('remove', itensDe([e.key]))
       return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key] })
     },
     rollback: async (key) => {
@@ -175,7 +175,7 @@ export function criarRpc(d: RpcDeps) {
       const v = e ? c.versoes.anterior(e.key) : null
       if (!e || !v) return null
       naJanela('rollback', [e.key])
-      c.pendingRequest = null
+      atendeu('rollback', [e.key])
       const steps = passosVoltar(v, e, T())
       if (!steps.length) return null
       return c.jobs.add({ kind: 'rollback', title: T().rollback(e.name), steps, targets: [e.key] })
@@ -283,6 +283,19 @@ export function criarRpc(d: RpcDeps) {
   }
 
   const metodos = new Set(Object.keys(handlers))
+
+  /**
+   * Confirmada pela janela, a tarefa atende os itens do pedido pendente com a mesma ação: eles saem do pedido. Sem item
+   * nenhum sobrando, o pedido sai; com sobra, o resto continua pendente (e as janelas recebem o resto). Tarefa de outro
+   * item ou de outra ação não mexe nele.
+   */
+  function atendeu(acao: RequestAction, ids: string[]) {
+    const p = c.pendingRequest
+    if (!p || (p.action || 'install') !== acao) return
+    const resto = p.ids.filter((id) => !ids.includes(id))
+    if (resto.length === p.ids.length) return
+    c.pendingRequest = resto.length ? { ...p, ids: resto } : null
+  }
 
   async function chamar(metodo: string, args: unknown[], ctxChamada: ContextoChamada) {
     const fn = handlers[metodo as keyof SaCalls] as ((...a: unknown[]) => unknown) | undefined
