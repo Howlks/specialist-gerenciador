@@ -1,4 +1,4 @@
-// Script do Mac (bash): Homebrew, pré-requisitos, cada item num passo, resumo no fim e log.
+// Mac script (bash): Homebrew, prerequisites, each item in a step, summary at the end and log.
 import type { Item } from '@/lib/catalogo'
 import { ascii } from '@/lib/formato'
 import { comoUsar, ehManual, marketplace, mensagem, nomesArquivos, preRequisitos, shq, torch, type ContextoScript } from './comum'

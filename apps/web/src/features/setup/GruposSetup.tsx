@@ -1,5 +1,5 @@
 'use client'
-// Os itens do setup separados por onde funcionam: Claude Code no PC, programas, Claude no navegador e na web.
+// The setup items split by where they work: Claude Code on the PC, programs, Claude in the browser and on the web.
 import type { CSSProperties, ReactNode } from 'react'
 import type { Item } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'

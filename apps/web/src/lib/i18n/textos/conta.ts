@@ -1,4 +1,4 @@
-// Conta Google e sincronização do Meu setup pelo Drive do próprio usuário.
+// Google account and My setup sync through the user's own Drive.
 export const conta = {
   "conta.entrar": ["Entrar com Google", "Sign in with Google"],
   "conta.entrarCurto": ["Entrar", "Sign in"],

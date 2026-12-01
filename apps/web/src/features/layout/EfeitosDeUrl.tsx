@@ -1,6 +1,6 @@
 'use client'
-// Ao abrir qualquer página: detecta o PC na primeira visita, leva os links antigos (/#explorar) para as
-// páginas novas e carrega o setup de um link compartilhado (?setup=SA-...).
+// On opening any page: detects the PC on the first visit, takes the old links (/#explorar) to the
+// new pages and loads the setup from a shared link (?setup=SA-...).
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { existeItem, packPorId } from '@/lib/catalogo'
@@ -20,7 +20,7 @@ const ROTAS_ANTIGAS: Record<string, string> = {
   cursos: '/',
 }
 
-/** "#explorar" → "/explorar"; hash que não é de uma tela antiga devolve "". */
+/** "#explorar" -> "/explorar"; a hash that is not from an old screen returns "". */
 export function rotaDoHash(hash: string): string {
   const base = hash.replace(/^#/, '').split(/[#/]/)[0]
   return ROTAS_ANTIGAS[base] ?? ''
@@ -32,7 +32,7 @@ export function EfeitosDeUrl() {
   const { adicionar } = useAcoesSetup()
   const { abrirItem } = useGaveta()
   const feito = useRef(false)
-  // só na primeira abertura da página, depois de saber o idioma (o aviso sai no idioma certo)
+  // only on the first page open, after the language is known (the warning comes out in the right language)
   useEffect(() => {
     if (!pronto || feito.current) return
     feito.current = true
@@ -45,7 +45,7 @@ export function EfeitosDeUrl() {
       u.searchParams.delete('setup')
       history.replaceState(history.state, '', u.pathname + u.search + u.hash)
     }
-    // Links do selo: ?item=<id> abre a gaveta do item; ?pack=<id> rola até o card do pack.
+    // Seal links: ?item=<id> opens the item drawer; ?pack=<id> scrolls to the pack card.
     const item = u.searchParams.get('item')
     if (item && existeItem(item)) abrirItem(item)
     const pack = u.searchParams.get('pack')

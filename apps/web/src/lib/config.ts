@@ -1,5 +1,5 @@
-// O que o site usa do data/config.json. Só estes campos chegam ao navegador:
-// nada do responsável (nome, e-mail, CNPJ), nada das chaves dos cursos.
+// What the site uses from data/config.json. Only these fields reach the browser:
+// nothing about the responsible party (name, e-mail, CNPJ), none of the course keys.
 import { normalizarRepo } from '@/features/comunidade/enviar'
 
 interface Link {
@@ -7,7 +7,7 @@ interface Link {
   url: string
 }
 
-/** Comentários do giscus em cada pacote: guardados nas Discussions do GitHub. Vazio não mostra nada. */
+/** giscus comments on each package: stored in GitHub Discussions. Empty shows nothing. */
 interface Giscus {
   repo: string
   repoId: string
@@ -21,10 +21,10 @@ export interface ConfigPublica {
   afiliados: { aviso: string; avisoEn: string; nuvem: Link; amazonTag: string; lojaPecas: Link }
   comunidade: { repositorio: string; giscus: Giscus }
   analytics: { nome: string; token: string }
-  /** O agente local: versão e o pacote da Release (vazio antes da primeira versão publicada). */
+  /** The local agent: version and the Release package (empty before the first published version). */
   app: { versao: string; agente: { url: string; sha256: string }; porta: number }
   conta: { googleClientIdWeb: string }
-  /** Versão 3 ou mais nova do CLI no npm; vazio quando ainda não está publicada. */
+  /** Version 3 or newer of the CLI on npm; empty while it is not published yet. */
   npm: { versao: string }
 }
 
@@ -64,14 +64,14 @@ export function montarConfigPublica(config: unknown, npm: unknown = {}): ConfigP
   }
 }
 
-/** giscus: repositório "dono/repo" e os ids do repositório e da categoria (o giscus.app mostra os ids). */
+/** giscus: repository "owner/repo" and the repository and category ids (giscus.app shows the ids). */
 function giscus(x: unknown): Giscus {
   const g = obj(x)
   const id = (v: unknown) => (/^[\w=-]{4,}$/.test(txt(v)) ? txt(v) : '')
   return { repo: /^[\w.-]+\/[\w.-]+$/.test(txt(g.repo)) ? txt(g.repo) : '', repoId: id(g.repoId), categoria: txt(g.categoria), categoriaId: id(g.categoriaId) }
 }
 
-/** Os comentários só aparecem com os quatro campos do giscus preenchidos (depois de ligar as Discussions). */
+/** Comments only show with the four giscus fields filled (after turning on Discussions). */
 export const giscusLigado = (c: Pick<ConfigPublica, 'comunidade'>) => {
   const g = c.comunidade.giscus
   return !!(g.repo && g.repoId && g.categoria && g.categoriaId)

@@ -1,5 +1,5 @@
 'use client'
-// O comando que instala o Specialist Agent, com a escolha do sistema, o botão de copiar e os três passos.
+// The command that installs Specialist Agent, with the system choice, the copy button and the three steps.
 import { useRef, useState } from 'react'
 import { useConfig } from '@/lib/config-contexto'
 import { useEstado } from '@/lib/estado'
@@ -32,7 +32,7 @@ export function ComandoInstalar({ compacto }: { compacto?: boolean }) {
     const r = await copiar(comando, campo.current)
     avisar(T.t(r === 'ok' ? 'app.copied' : 'app.copyManual'))
   }
-  // No celular não tem o que instalar: só o aviso de abrir o site no computador.
+  // On a phone there is nothing to install: only the warning to open the site on the computer.
   if (pc.os === 'mobile' || navegador === 'mobile') return <p className="note">{T.t('app.mobile')}</p>
   return (
     <div className={s.comando}>

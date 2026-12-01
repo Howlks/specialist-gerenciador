@@ -1,5 +1,5 @@
 'use client'
-// "Ache o seu pack" no início: a pessoa conta o que quer fazer e o resultado abre numa janela.
+// "Ache o seu pack" on the home page: the user says what they want to do and the result opens in a window.
 import { useState } from 'react'
 import { itemPorId, packPorId } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'

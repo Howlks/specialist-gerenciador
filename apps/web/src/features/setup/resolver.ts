@@ -1,17 +1,17 @@
-// O setup com as dependências: cada dependência entra antes de quem precisa dela.
+// The setup with the dependencies: each dependency goes in before whatever needs it.
 import { resolveDeps } from '@specialist-agent/core/resolve'
 import { ITENS, itemPorId, type Item } from '@/lib/catalogo'
 import type { Tradutor } from '@/lib/i18n/traduzir'
 
 export interface SetupResolvido {
   ids: string[]
-  /** dependência → item que puxou */
+  /** dependency -> item that pulled it in */
   porque: Record<string, string>
 }
 
 const POR_ID: Record<string, Item> = Object.fromEntries(ITENS.map((m) => [m.id, m]))
 
-/** A mesma regra do CLI e do app (pacote core). */
+/** The same rule as the CLI and the app (core package). */
 export function resolver(setup: readonly string[]): SetupResolvido {
   const { ids, why } = resolveDeps(setup, POR_ID)
   return { ids, porque: why }
@@ -26,7 +26,7 @@ export interface InfoContexto {
   pct: number
 }
 
-/** Quanto o setup pesa no contexto do Claude Code (só o que roda no Claude Code do PC). */
+/** How much the setup weighs in the Claude Code context (only what runs in Claude Code on the PC). */
 export function infoContexto(lista: readonly Item[], T: Tradutor): InfoContexto {
   const n = lista.filter((m) => m.env.includes('ccpc') && !m.env.includes('app')).reduce((a, m) => a + (m.ctx || 0), 0)
   return {
@@ -37,6 +37,6 @@ export function infoContexto(lista: readonly Item[], T: Tradutor): InfoContexto 
   }
 }
 
-/** O que vai para o instalador: sem o que já está instalado, a não ser que a pessoa peça. */
+/** What goes to the installer: without what is already installed, unless the user asks. */
 export const paraInstalar = (lista: readonly Item[], instalado: (id: string) => boolean, incluir: boolean) =>
   incluir ? [...lista] : lista.filter((m) => !instalado(m.id))

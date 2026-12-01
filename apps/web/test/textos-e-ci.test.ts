@@ -1,9 +1,9 @@
-// Selo de segurança no site: diz "analisado", nunca verificado, seguro ou garantido.
+// Security seal on the site: says "analisado", never verified, safe or guaranteed.
 import { describe, expect, it } from 'vitest'
 import { TEXTOS } from '@/lib/i18n/textos'
 
 const PROMESSA = /verificad|verifica[çc][ãa]o|verified|verify|seguro|safe|garantid|guarantee/i
-// Textos do selo e do resumo dele; os achados (seg.f.*) e as 8 checagens (seg.c.*, seg.cd.*) não são o selo.
+// Seal texts and its summary; the findings (seg.f.*) and the 8 checks (seg.c.*, seg.cd.*) are not the seal.
 const SELO = /^seg\.(h|b\.\w+|sum\.\w+|when|whenV|revisado|link|packRisk|setRisk)$/
 
 describe('selo de segurança', () => {

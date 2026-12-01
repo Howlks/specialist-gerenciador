@@ -1,6 +1,6 @@
 'use client'
-// Terceiro cartão do início: o comando que instala o Specialist Agent ou, sem o agente publicado,
-// o caminho dos scripts e do terminal.
+// Third card on the home page: the command that installs Specialist Agent or, with no published agent,
+// the scripts and terminal path.
 import { useConfig } from '@/lib/config-contexto'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Botao } from '@/components/Botao'

@@ -1,4 +1,4 @@
-// Prévia e vídeos de criadores: regras do catálogo, o cartão que só carrega o player no clique e a política de frames.
+// Preview and creator videos: catalog rules, the card that only loads the player on click and the frame policy.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -63,7 +63,7 @@ describe('regras dos vídeos', () => {
     const todos = cat.itens.flatMap((m: { videos?: VideoCriador[] }) => m.videos || [])
     expect(todos.length).toBeGreaterThanOrEqual(20)
     expect(todos.every((v: VideoCriador) => /^\d{4}-\d{2}-\d{2}$/.test(v.verificado) && playerDoVideo(v.url))).toBe(true)
-    // Os 12 links antigos continuam lá, agora com título, criador e canal.
+    // The 12 old links are still there, now with title, creator and channel.
     for (const [id, yt] of [['floorplan', 'NTUUzC7L_NQ'], ['context7', '-ls0D-rtET4'], ['phaser', 'XLhi9IW0rxg']]) {
       expect(itemPorId(id)!.videos!.some((v) => v.url === `https://www.youtube.com/watch?v=${yt}`)).toBe(true)
     }

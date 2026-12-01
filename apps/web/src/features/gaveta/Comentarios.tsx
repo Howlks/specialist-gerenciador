@@ -1,7 +1,7 @@
 'use client'
-// Comentários de cada pacote com o giscus (guardados nas Discussions do GitHub). Só aparece com os quatro campos de
-// comunidade.giscus preenchidos no data/config.json, e o script do giscus.app só carrega quando a pessoa clica.
-// Cada pacote tem a própria conversa, pelo termo fixo "pacote:<id>": mudar o endereço da página não perde nada.
+// Comments for each package with giscus (stored in GitHub Discussions). Only shows with the four
+// comunidade.giscus fields filled in data/config.json, and the giscus.app script only loads when the user clicks.
+// Each package has its own thread, through the fixed term "pacote:<id>": changing the page address loses nothing.
 import { useEffect, useRef, useState } from 'react'
 import type { Item } from '@/lib/catalogo'
 import { giscusLigado } from '@/lib/config'

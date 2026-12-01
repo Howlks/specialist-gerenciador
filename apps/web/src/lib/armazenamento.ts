@@ -1,7 +1,7 @@
-/** Chave do estado salvo neste navegador, a mesma do site antigo. */
+/** Key of the state saved in this browser, the same as the old site. */
 export const CHAVE_ESTADO = 'specialist-agent-v1'
 
-// localStorage com proteção: em aba anônima, com o armazenamento bloqueado ou fora do navegador, nada quebra.
+// localStorage with protection: in an incognito tab, with storage blocked or outside the browser, nothing breaks.
 export function lerJSON(chave: string): unknown {
   try {
     const texto = globalThis.localStorage?.getItem(chave)
@@ -15,6 +15,6 @@ export function gravarJSON(chave: string, valor: unknown): void {
   try {
     globalThis.localStorage?.setItem(chave, JSON.stringify(valor))
   } catch {
-    // sem armazenamento: o estado vale só nesta aba
+    // no storage: the state only lasts in this tab
   }
 }

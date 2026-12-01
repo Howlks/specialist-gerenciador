@@ -1,7 +1,7 @@
 import { appTermos } from './app'
 import { PAGINAS, alunoLigado, contato, esc, idioma, renumerar, responsavel, temVenda, type ContextoLegal, type PaginaGerada } from './comum'
 
-// Seção dos cursos nos termos: só aparece quando há venda de curso ou área do aluno ligada.
+// Courses section in the terms: only shows when there is a course sale or the student area is turned on.
 const cursosTermos = {
   pt: (n: string) => `
 <h2>0. Cursos</h2>

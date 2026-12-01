@@ -1,4 +1,4 @@
-// Chip de filtro (liga e desliga) ou só de leitura, com o ponto de cor e a contagem opcionais.
+// Filter chip (toggles on and off) or read-only, with the optional color dot and count.
 import type { CSSProperties, ReactNode } from 'react'
 import s from './Chip.module.css'
 
@@ -8,7 +8,7 @@ interface Props {
   cor?: string
   contagem?: number
   title?: string
-  /** Sem resultado com este valor: aparece apagado e não clica (a não ser que já esteja marcado). */
+  /** No result with this value: it looks dimmed and does not click (unless it is already checked). */
   desligado?: boolean
   children: ReactNode
 }

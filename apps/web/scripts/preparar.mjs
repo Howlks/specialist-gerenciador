@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Antes do dev e do build: copia os logos da marca para public/ e confere se os dados já foram gerados.
+// Before dev and build: copies the brand logos to public/ and checks whether the data was already generated.
 import { cpSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

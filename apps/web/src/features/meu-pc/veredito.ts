@@ -1,4 +1,4 @@
-// Diz se um item roda no computador da pessoa: ok, lento, não roda, falta configurar ou complemento do Claude.
+// Says whether an item runs on the user's computer: ok, slow, does not run, needs setup or Claude add-on.
 import { itemPorId, type Item } from '@/lib/catalogo'
 import type { PC } from '@/lib/estado'
 import type { Tradutor } from '@/lib/i18n/traduzir'
@@ -56,7 +56,7 @@ export function veredito(m: Item, p: PC, T: Tradutor): Veredito {
   return placa(m, p, T)
 }
 
-/** Resumo de um pack: o pior caso entre os itens (complemento do Claude conta como ok). */
+/** Summary of a pack: the worst case among the items (a Claude add-on counts as ok). */
 export function vereditoPack(niveis: NivelVeredito[]): Exclude<NivelVeredito, 'addon'> {
   const ks = niveis.map((k) => (k === 'addon' ? 'ok' : k))
   return ks.includes('no') ? 'no' : ks.includes('none') ? 'none' : ks.includes('slow') ? 'slow' : 'ok'

@@ -1,5 +1,5 @@
 'use client'
-// O que está instalado, marcado à mão ("Já tenho"). O gerenciador no computador mostra a lista completa.
+// What is installed, marked by hand ("Já tenho"). The manager on the computer shows the full list.
 import { useCallback } from 'react'
 import { useEstado } from '@/lib/estado'
 

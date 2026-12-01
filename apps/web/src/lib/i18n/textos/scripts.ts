@@ -1,4 +1,4 @@
-// Scripts do instalador: em inglês, só ASCII (sw.*, bat.*, cmd.*) e o LEIA-ME (rd.*).
+// Installer scripts: in English, ASCII only (sw.*, bat.*, cmd.*) and the LEIA-ME (rd.*).
 export const scripts = {
   "sw.titleWin": ["Specialist Agent - instalador para Windows", "Specialist Agent - installer for Windows"],
   "sw.titleMac": ["Specialist Agent - instalador para Mac", "Specialist Agent - installer for Mac"],

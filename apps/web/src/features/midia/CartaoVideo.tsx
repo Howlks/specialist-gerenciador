@@ -1,7 +1,7 @@
 'use client'
-// Vídeo de um criador: antes do clique, um cartão nosso com o título e o criador (nada é buscado no YouTube ou no
-// Instagram, nem a miniatura). Depois do clique, só o player oficial, sem tocar sozinho. O link do vídeo original
-// e o do canal ficam sempre à vista. Nada é baixado, cortado ou hospedado aqui.
+// Creator video: before the click, our own card with the title and the creator (nothing is fetched from YouTube or
+// Instagram, not even the thumbnail). After the click, only the official player, with no autoplay. The original video link
+// and the channel link are always visible. Nothing is downloaded, cut or hosted here.
 import { useState } from 'react'
 import { plataformaDoVideo, playerDoVideo, type VideoCriador } from '@specialist-agent/core/midia'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -45,7 +45,7 @@ export function CartaoVideo({ video }: { video: VideoCriador }) {
   )
 }
 
-/** Lista de vídeos de criadores, com o aviso de que o player só carrega no clique. */
+/** List of creator videos, with the notice that the player only loads on click. */
 export function Videos({ videos, id, nivel = 3 }: { videos: readonly VideoCriador[]; id: string; nivel?: 3 | 4 | 5 }) {
   const T = useT()
   const H = `h${nivel}` as const

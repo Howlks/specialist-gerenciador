@@ -1,7 +1,7 @@
 'use client'
-// Estado salvo neste navegador (setup, PC, preferências), com a mesma chave do site antigo,
-// para quem já usava não perder o setup. Lido com useSyncExternalStore: no servidor e na hidratação
-// vale o estado inicial; depois, o salvo.
+// State saved in this browser (setup, PC, preferences), with the same key as the old site,
+// so existing users do not lose their setup. Read with useSyncExternalStore: on the server and during hydration
+// the initial state applies; afterwards, the saved one.
 import { useSyncExternalStore } from 'react'
 import { CHAVE_ESTADO, lerJSON, gravarJSON } from './armazenamento'
 import { existeItem } from './catalogo'
@@ -17,12 +17,12 @@ export interface NotaPC {
 export interface PC {
   os: SistemaPC
   brand: MarcaGPU
-  /** GB de memória de vídeo; "0" = integrada; "" = não sei. */
+  /** GB of video memory; "0" = integrated; "" = unknown. */
   vram: string
   ram: string
-  /** GB livres no disco; "" ou ausente = não sei. */
+  /** Free GB on disk; "" or missing = unknown. */
   disco?: string
-  /** Só o modelo, igual nos dois idiomas. */
+  /** Only the model, the same in both languages. */
   gpu: string
   lap: 0 | 1
   note: NotaPC | ''
@@ -36,7 +36,7 @@ export interface Estado {
   termo: boolean
   notice: boolean
   os: '' | 'win' | 'mac'
-  /** Filtros do Explorar, conferidos pela própria tela. */
+  /** Explore filters, checked by the screen itself. */
   f: Record<string, unknown> | null
   lang: Idioma | ''
   tema: string
@@ -61,7 +61,7 @@ const ESTADO_INICIAL: Estado = {
 const ehObjeto = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
 const texto = (x: unknown) => (typeof x === 'string' ? x : '')
 
-/** Lista de ids do catálogo, sem repetição. */
+/** List of catalog ids, without repeats. */
 const listaIds = (a: unknown): string[] =>
   Array.isArray(a) ? a.filter((id, ix) => existeItem(id) && a.indexOf(id) === ix) : []
 
@@ -76,7 +76,7 @@ function limparPC(x: unknown): PC {
   const note = ehObjeto(x.note) && typeof x.note.k === 'string' ? (x.note as unknown as NotaPC) : ''
   const pc: PC = { os, brand, vram: texto(x.vram), ram: texto(x.ram), gpu: texto(x.gpu), lap: x.lap ? 1 : 0, note, src }
   if (/^[0-9]{1,5}$/.test(texto(x.disco))) pc.disco = texto(x.disco)
-  // nomes de placa salvos por versões antigas, em português
+  // GPU names saved by old versions, in Portuguese
   if (/^(Chip Apple|Intel integrada|Radeon integrada)$/.test(pc.gpu)) pc.gpu = ''
   else if (/\s*\(notebook\)$/.test(pc.gpu)) {
     pc.gpu = pc.gpu.replace(/\s*\(notebook\)$/, '')
@@ -85,7 +85,7 @@ function limparPC(x: unknown): PC {
   return pc
 }
 
-/** Confere o que veio do localStorage. O que não serve volta ao padrão. */
+/** Checks what came from localStorage. What does not fit goes back to the default. */
 function limparEstado(bruto: unknown): Estado {
   const o = ehObjeto(bruto) ? bruto : {}
   return {
@@ -103,7 +103,7 @@ function limparEstado(bruto: unknown): Estado {
 }
 
 let atual: Estado | null = null
-/** Campos de versões antigas que este site não usa, guardados de volta sem mexer. */
+/** Fields from old versions that this site does not use, stored back untouched. */
 let extras: Record<string, unknown> = {}
 const ouvintes = new Set<() => void>()
 
@@ -139,7 +139,7 @@ export function useEstado(): Estado {
   return useSyncExternalStore(ouvir, lerEstado, () => ESTADO_INICIAL)
 }
 
-/** Para os testes: esquece o estado em memória e relê o localStorage. */
+/** For the tests: forgets the in-memory state and rereads localStorage. */
 export function _recarregarEstado(): void {
   atual = null
   extras = {}

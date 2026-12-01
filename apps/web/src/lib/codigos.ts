@@ -1,9 +1,9 @@
-// Códigos de setup (SA-...), com a regra do pacote core, filtrados pelo catálogo deste site.
+// Setup codes (SA-...), with the core package rule, filtered by this site's catalog.
 import { decodeCode, encodeSetup } from '@specialist-agent/core/codes'
 import { existeItem } from './catalogo'
 
-/** "SA" no config vira o prefixo "SA-". */
+/** "SA" in the config becomes the "SA-" prefix. */
 export const codigoDoSetup = (ids: readonly string[], prefixo = 'SA') => encodeSetup(ids, `${prefixo.replace(/-$/, '')}-`)
 
-/** Ids do código que existem no catálogo, na ordem, sem repetir. Código inválido devolve []. */
+/** Code ids that exist in the catalog, in order, without repeats. An invalid code returns []. */
 export const idsDoCodigo = (codigo: string) => decodeCode(codigo).filter(existeItem)

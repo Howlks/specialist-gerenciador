@@ -1,6 +1,6 @@
 'use client'
-// Gaveta lateral: recebe o foco ao abrir, prende o Tab dentro dela, fecha com Esc ou clicando fora
-// e devolve o foco a quem abriu.
+// Side drawer: takes focus when it opens, traps Tab inside it, closes with Esc or a click outside
+// and gives focus back to whoever opened it.
 import { useEffect, useRef, type ReactNode } from 'react'
 import s from './Gaveta.module.css'
 
@@ -25,7 +25,7 @@ interface Props {
   aberta: boolean
   aoFechar: () => void
   rotulo: string
-  /** Muda quando o conteúdo troca (outro item), para voltar ao topo. */
+  /** Changes when the content changes (another item), to scroll back to the top. */
   chave?: string
   children: ReactNode
 }

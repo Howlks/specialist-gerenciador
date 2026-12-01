@@ -1,6 +1,6 @@
 'use client'
-// Filtro da tela no endereço da página (para compartilhar) e, no Explorar, também salvo neste navegador.
-// Ao abrir: a URL manda; sem filtro na URL, vale o salvo. Cada mudança troca a URL sem criar um passo no histórico.
+// Screen filter in the page address (for sharing) and, in Explore, also saved in this browser.
+// On open: the URL rules; with no filter in the URL, the saved one applies. Each change replaces the URL without adding a history step.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { deParams, filtroVazio, paraParams, temFiltroNaUrl, type Filtro } from '@specialist-agent/core/filtros'
 import { lerEstado, mudarEstado } from '@/lib/estado'
@@ -12,7 +12,7 @@ function gravarUrl(f: Filtro) {
     const p = paraParams(f, u.searchParams).toString()
     history.replaceState(history.state, '', u.pathname + (p ? `?${p}` : '') + u.hash)
   } catch {
-    // sem history: o filtro vale só nesta tela
+    // no history: the filter only applies on this screen
   }
 }
 
@@ -22,7 +22,7 @@ export interface UsoFiltro {
   limpar: () => void
 }
 
-/** salvar: guarda o filtro neste navegador (o Explorar guarda; os Packs só usam a URL). */
+/** salvar: stores the filter in this browser (Explore stores it; Packs only use the URL). */
 export function useFiltros({ salvar = true }: { salvar?: boolean } = {}): UsoFiltro {
   const [f, setF] = useState<Filtro>(filtroVazio)
   const atual = useRef(f)
@@ -31,7 +31,7 @@ export function useFiltros({ salvar = true }: { salvar?: boolean } = {}): UsoFil
     const daUrl = temFiltroNaUrl(p)
     atual.current = daUrl ? deParams(p) : salvar ? doSalvo(lerEstado().f) : filtroVazio()
     setF(atual.current)
-    // O filtro salvo também vai para a URL: o link copiado mostra o que está na tela.
+    // The saved filter also goes into the URL: the copied link shows what is on the screen.
     if (!daUrl) gravarUrl(atual.current)
   }, [salvar])
   const mudar = useCallback(
@@ -40,13 +40,13 @@ export function useFiltros({ salvar = true }: { salvar?: boolean } = {}): UsoFil
       atual.current = prox
       setF(prox)
       gravarUrl(prox)
-      // A busca não fica salva: digitar não regrava o estado.
+      // The search is not saved: typing does not rewrite the state.
       const salvo = paraSalvar(prox)
       if (salvar && lerEstado().f?.p !== salvo.p) mudarEstado((e) => ({ ...e, f: salvo }))
     },
     [salvar],
   )
-  // Limpa a busca e todos os filtros; a ordem escolhida fica.
+  // Clears the search and all filters; the chosen order stays.
   const limpar = useCallback(() => mudar((a) => ({ ...filtroVazio(), ordem: a.ordem })), [mudar])
   return { f, mudar, limpar }
 }

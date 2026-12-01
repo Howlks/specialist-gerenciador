@@ -1,4 +1,4 @@
-// Contato para quem achar um problema de segurança, no formato padrão (RFC 9116).
+// Contact for anyone who finds a security problem, in the standard format (RFC 9116).
 import { CONFIG_BRUTA } from '@/lib/dados.server'
 import type { ConfigLegal } from '@/features/legal/comum'
 import { montarSecurityTxt } from '@/features/legal/security-txt'

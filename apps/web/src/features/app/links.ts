@@ -1,15 +1,15 @@
-// O gerenciador roda no computador da pessoa (o agente local, em 127.0.0.1). O site não conversa com ele:
-// só abre links, e é o gerenciador que mostra o plano e espera a confirmação. A instalação é um comando por sistema.
+// The manager runs on the user's computer (the local agent, at 127.0.0.1). The site does not talk to it:
+// it only opens links, and it is the manager that shows the install plan and waits for confirmation. Installing is one command per system.
 import type { SistemaOperacional } from '@/lib/catalogo'
 import { codigoDoSetup } from '@/lib/codigos'
 
 export const enderecoGerenciador = (porta: number) => `http://127.0.0.1:${porta}/`
 export const linkInstalar = (ids: readonly string[], porta: number) => enderecoGerenciador(porta) + '?instalar=' + ids.map(encodeURIComponent).join(',')
 export const linkSetup = (ids: readonly string[], prefixo: string, porta: number) => enderecoGerenciador(porta) + '?codigo=' + encodeURIComponent(codigoDoSetup(ids, prefixo))
-/** O caminho de sempre para remover ou desligar: o gerenciador mostra a confirmação. */
+/** The usual path to remove or disable: the manager shows the confirmation. */
 export const linkAcao = (acao: 'remover' | 'desligar', ids: readonly string[], porta: number) => enderecoGerenciador(porta) + `?${acao}=` + ids.map(encodeURIComponent).join(',')
 
-/** O comando de instalação de cada sistema, igual ao jeito de instalar o Claude Code. */
+/** The install command for each system, the same as the way Claude Code is installed. */
 export function comandoInstalar(os: SistemaOperacional, site: string) {
   const base = (site || 'https://specialistagent.com.br').replace(/\/$/, '')
   return os === 'win' ? `irm ${base}/instalar.ps1 | iex` : `curl -fsSL ${base}/instalar.sh | sh`
@@ -17,5 +17,5 @@ export function comandoInstalar(os: SistemaOperacional, site: string) {
 
 export const CODIGO_DO_INSTALADOR = 'https://github.com/Howlks/specialist-gerenciador/tree/v3/apps/web/public'
 
-/** O pacote do agente já está publicado numa Release (é o que o comando baixa). */
+/** The agent package is already published in a Release (it is what the command downloads). */
 export const temAgente = (app: { agente: { url: string } }) => !!app.agente.url

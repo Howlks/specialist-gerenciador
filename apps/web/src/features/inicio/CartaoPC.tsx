@@ -1,5 +1,5 @@
 'use client'
-// Cartão "Meu PC" do início: o computador e quantos programas rodam bem, no limite ou não rodam.
+// "Meu PC" card on the home page: the computer and how many programs run well, at the limit or do not run.
 import { useRouter } from 'next/navigation'
 import { ITENS, LIMITE_ESTRELAS } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'

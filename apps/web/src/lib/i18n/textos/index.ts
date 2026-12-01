@@ -1,5 +1,5 @@
-// Dicionário do site: "chave": ["português", "english"]. Chaves terminadas em ".1" são o singular.
-// {nome} é trocado na hora: t("ex.count", { n: 5 }). Textos dos scripts (sw.*, bat.*, cmd.*) só com ASCII em inglês.
+// Site dictionary: "key": ["português", "english"]. Keys ending in ".1" are the singular.
+// {nome} is replaced on the fly: t("ex.count", { n: 5 }). Script texts (sw.*, bat.*, cmd.*) only in ASCII English.
 import { achar } from './achar'
 import { apoio } from './apoio'
 import { app } from './app'

@@ -1,4 +1,4 @@
-// Ícones de traço, os mesmos do site antigo. São desenhos fixos do próprio projeto.
+// Stroke icons, the same as the old site. They are fixed drawings of the project itself.
 const IC = {
   entrar: '<path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M13.5 8l4 4-4 4M17.5 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   plug: '<path d="M9 2.5v5M15 2.5v5M6.5 7.5h11v3.5a5.5 5.5 0 0 1-11 0zM12 16.5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',

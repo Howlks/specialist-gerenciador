@@ -1,4 +1,4 @@
-// Detecção automática no navegador: sistema, placa de vídeo (WebGL) e memória (quando o navegador conta).
+// Automatic detection in the browser: system, GPU (WebGL) and memory (when the browser tells).
 import type { PC } from '@/lib/estado'
 import { detectOS, parseGPU } from './gpu'
 
@@ -28,10 +28,10 @@ export function autodetectar(): Omit<PC, 'src'> {
   let ram = ''
   try {
     const dm = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
-    // o navegador arredonda para no máximo 8: só vale quando é menos que isso
+    // the browser rounds to at most 8: it only counts when it is less than that
     if (dm && dm < 8) ram = String(Math.max(1, Math.round(dm)))
   } catch {
-    // sem a informação
+    // without the information
   }
   return { os, ...placa, ram }
 }

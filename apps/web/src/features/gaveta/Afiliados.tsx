@@ -1,6 +1,6 @@
 'use client'
-// Quando um programa não roda (ou roda no limite): placa na nuvem e a peça que falta, com o aviso de afiliado.
-// A loja de peças e a Amazon são do Brasil: no inglês só aparece a nuvem.
+// When a program does not run (or runs at the limit): cloud GPU and the missing part, with the affiliate notice.
+// The parts store and Amazon are Brazilian: in English only the cloud shows.
 import type { Item } from '@/lib/catalogo'
 import { useConfig } from '@/lib/config-contexto'
 import { useT } from '@/lib/i18n/IdiomaProvider'

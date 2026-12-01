@@ -1,5 +1,5 @@
 'use client'
-// Marcas de um item: "No setup", "Instalado" (com o estado que o app informa) e "Instalado no <PC>" da conta.
+// Marks of an item: "No setup", "Instalado" (with the state the app reports) and "Instalado no <PC>" from the account.
 import type { ReactNode } from 'react'
 import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'

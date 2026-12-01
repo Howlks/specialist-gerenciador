@@ -1,4 +1,4 @@
-// Tradução: textos fixos do dicionário e textos do catálogo (campo "en" de cada item, pack e bloco).
+// Translation: fixed dictionary texts and catalog texts (the "en" field of each item, pack and block).
 import { CATALOGO, type Item, type Pack, type TextosEn } from '../catalogo'
 import { dataLonga, numeroCurto, tempoRelativo } from '../formato'
 import { semAcento } from '../formato'
@@ -13,12 +13,12 @@ type CampoTexto = keyof TextosEn
 export interface Tradutor {
   lang: Idioma
   en: boolean
-  /** "Agora" usado nas datas relativas: o horário do build até a página hidratar, depois o do navegador. */
+  /** "Now" used in relative dates: the build time until the page hydrates, then the browser's. */
   agora: number
   t(k: Chave, v?: Vars): string
-  /** Plural: usa a chave ".1" quando n é 1. */
+  /** Plural: uses the ".1" key when n is 1. */
   tn(k: Chave, n: number, v?: Vars): string
-  /** Texto de um item ou pack no idioma da página. */
+  /** Text of an item or pack in the page language. */
   tx(o: ComEn | Item | Pack | undefined, campo: CampoTexto): string
   nome(m: Item): string
   poderes(m: Item): string[]

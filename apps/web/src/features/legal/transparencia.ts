@@ -1,6 +1,6 @@
 import { alunoLigado, esc, idioma, temVenda, type ContextoLegal, type PaginaGerada } from './comum'
 
-// Como o projeto se mantém: doações e links de afiliado sinalizados. Sem anúncios e sem patrocínio pago.
+// How the project sustains itself: donations and flagged affiliate links. No ads and no paid sponsorship.
 export function paginaTransparencia(ctx: ContextoLegal): PaginaGerada {
   const { cfg } = ctx;
   const lang = idioma(ctx);

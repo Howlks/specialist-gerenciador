@@ -1,6 +1,6 @@
 'use client'
-// Menu da conta: quem entrou, última sincronização, computadores, sair e apagar os dados do Drive
-// (com confirmação na própria página).
+// Account menu: who signed in, last sync, computers, sign out and delete the Drive data
+// (with confirmation on the page itself).
 import { useState } from 'react'
 import { hora } from '@/lib/formato'
 import { useT } from '@/lib/i18n/IdiomaProvider'

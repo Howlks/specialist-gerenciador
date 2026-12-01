@@ -1,6 +1,6 @@
 'use client'
-// Painel de filtros do Explorar e dos Packs: grupos de valores com a contagem de cada um, faixas e marcas.
-// Os grupos mais usados ficam abertos; os outros abrem num clique (ou sozinhos, quando têm valor marcado).
+// Filter panel for Explore and Packs: value groups with the count for each, ranges and marks.
+// The most used groups stay open; the others open with a click (or on their own, when they have a checked value).
 import { useState, type ReactNode } from 'react'
 import {
   PASSOS_CONTRIB, PASSOS_DIAS, PASSOS_ESTRELAS, alternar, filtrosAtivos, valoresDaFaceta,
@@ -16,7 +16,7 @@ import { useJanelas } from '../janelas/JanelasProvider'
 import { pcConhecido } from '../meu-pc/pc'
 import s from './Explorar.module.css'
 
-/** Grupos com muitos valores: só aparecem os que têm resultado (ou estão marcados). */
+/** Groups with many values: only the ones with results (or checked) show. */
 const LONGOS: readonly Faceta[] = ['cat', 'licenca', 'linguagem']
 const ABERTOS: readonly Faceta[] = ['tipo', 'alvo', 'uso', 'so']
 
@@ -39,7 +39,7 @@ interface Props {
   limpar: () => void
   r: Resultado
   entradas: readonly Entrada[]
-  /** Packs: sem "projetos novos" (vale só para itens). */
+  /** Packs: no "projetos novos" (it only applies to items). */
   packs?: boolean
 }
 

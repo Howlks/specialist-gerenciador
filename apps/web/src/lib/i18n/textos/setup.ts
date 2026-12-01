@@ -1,4 +1,4 @@
-// Meu setup, passos dos scripts, download e termo.
+// My setup, script steps, download and terms.
 export const setup = {
   "set.h": ["Meu setup", "My setup"],
   "set.count": ["{n} mods plugados.", "{n} items plugged in."],

@@ -1,4 +1,4 @@
-// Descrição do computador da pessoa, curta (no topo) e longa (nos cartões e na janela).
+// Description of the user's computer, short (at the top) and long (on the cards and in the window).
 import type { PC } from '@/lib/estado'
 import { temChave } from '@/lib/i18n/textos'
 import type { Tradutor } from '@/lib/i18n/traduzir'

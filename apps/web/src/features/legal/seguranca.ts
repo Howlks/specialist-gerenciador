@@ -1,9 +1,9 @@
 import { SEG_IDS } from '@/lib/i18n/seg-ids'
 import { contato, esc, idioma, texto, type ContextoLegal, type PaginaGerada } from './comum'
 
-// Página de segurança: curadoria, a checagem automática com as 8 verificações, o que acontece com um risco,
-// como o app protege a pessoa e como avisar de um problema. As verificações e os avisos usam os mesmos
-// textos do site (lib/i18n/textos), então a página e os selos nunca se contradizem.
+// Security page: curation, the automatic check with the 8 checks, what happens with a risk,
+// how the app protects the user and how to report a problem. The checks and the warnings use the same
+// texts as the site (lib/i18n/textos), so the page and the seals never contradict each other.
 export function paginaSeguranca(ctx: ContextoLegal): PaginaGerada {
   const { cfg } = ctx;
   const lang = idioma(ctx);

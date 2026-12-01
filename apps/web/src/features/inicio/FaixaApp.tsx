@@ -1,5 +1,5 @@
 'use client'
-// Faixa do gerenciador no início. Só aparece com o agente publicado.
+// Manager banner on the home page. Only shows with the agent published.
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { useConfig } from '@/lib/config-contexto'
 import { Botao } from '@/components/Botao'

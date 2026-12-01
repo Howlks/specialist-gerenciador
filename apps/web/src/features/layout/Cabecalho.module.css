@@ -10,7 +10,7 @@
 .apoio{border-radius:999px}
 .apoio svg{color:#d6336c}
 @media (max-width:620px){.apoio{display:none!important}}
-/* no celular: 1ª linha marca + app + PC; 2ª linha navegação + idioma */
+/* on a phone: 1st row brand + app + PC; 2nd row navigation + language */
 @media (max-width:760px){
   .linha{row-gap:6px}
   .linha::after{content:"";flex-basis:100%;height:0;order:2}

@@ -1,5 +1,5 @@
 'use client'
-// Ficha técnica do item: tipo, categorias, nível, sistemas, placa, dependências e como usar.
+// Item spec sheet: type, categories, level, systems, GPU, dependencies and how to use.
 import { Fragment, type ReactNode } from 'react'
 import { ITENS, SISTEMAS, itemPorId, type Item } from '@/lib/catalogo'
 import { useEstado } from '@/lib/estado'

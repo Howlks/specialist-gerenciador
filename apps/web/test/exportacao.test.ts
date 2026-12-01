@@ -1,4 +1,4 @@
-// Confere o site exportado (apps/web/out), como ele vai para o GitHub Pages. Rode o build antes (npm run build).
+// Checks the exported site (apps/web/out), as it goes to GitHub Pages. Run the build first (npm run build).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -15,7 +15,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('site exportado', () => {
     expect(arquivos.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
     expect(ler('CNAME')).toBe(new URL(config.marca.url).hostname + '\n')
     expect(JSON.parse(ler('catalog.json'))).toEqual(JSON.parse(readFileSync(join(RAIZ, 'catalog/catalog.json'), 'utf8')))
-    // O geradoEm muda a cada "node scripts/dados.mjs" (typecheck, dev, prévia): compara o resto do feed.
+    // geradoEm changes on every "node scripts/dados.mjs" (typecheck, dev, preview): compares the rest of the feed.
     const semHora = (texto: string) => ({ ...JSON.parse(texto), geradoEm: null })
     expect(semHora(ler('app.json'))).toEqual(semHora(readFileSync(join(RAIZ, 'catalog/app.json'), 'utf8')))
   })
@@ -25,7 +25,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('site exportado', () => {
     for (const p of paginas) expect(existsSync(join(OUT, p.slice(0, -5), 'index.html'))).toBe(true)
   })
   it('os dados de navegação de cada página também têm o nome com pontos que o navegador pede (sem 404 no console)', () => {
-    // No Linux o Next já grava o nome com pontos; no Windows ele grava em pastas e o pos-build faz a cópia.
+    // On Linux Next already writes the name with dots; on Windows it writes into folders and pos-build makes the copy.
     const dados = todos(OUT).filter((f) => !/[\\/]_next[\\/]/.test(f))
     const planos = dados.filter((f) => /[\\/]__next\.[^\\/]+\.txt$/.test(f))
     expect(planos.length).toBeGreaterThan(5)
@@ -55,7 +55,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('site exportado', () => {
     expect(ler('privacidade.html')).toContain('hrefLang="en"')
     expect(ler('privacidade.html')).toContain(config.responsavel.nome)
   })
-  // A busca passa por todos os arquivos do site exportado; no Windows ela leva mais que os 5 segundos padrão.
+  // The search goes through every file of the exported site; on Windows it takes longer than the default 5 seconds.
   it('"em breve" só na página Apoie, sem anúncio, e nenhum segredo do config no site', () => {
     const textos = todos(OUT).filter((f) => /\.(html|js|txt)$/.test(f) && !f.endsWith('cursos.json'))
     const js = textos.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n')

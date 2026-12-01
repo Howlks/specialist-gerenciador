@@ -1,4 +1,4 @@
-// Defeitos já corrigidos: cada um tem um teste para não voltar.
+// Bugs already fixed: each one has a test so it does not come back.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, render } from '@testing-library/react'
@@ -37,7 +37,7 @@ describe('título da aba', () => {
 })
 
 describe('botões PT e EN', () => {
-  // O jsdom não calcula o layout: o teste lê o CSS e confere o tamanho mínimo em todas as larguras de tela.
+  // jsdom does not compute layout: the test reads the CSS and checks the minimum size at every screen width.
   it('têm pelo menos 24 × 24 px', () => {
     const css = readFileSync(join(__dirname, '..', 'src', 'features', 'layout', 'SeletorIdioma.module.css'), 'utf8')
     const regras = [...css.matchAll(/\.idioma button\{([^}]*)\}/g)].map((m) => m[1]!)
@@ -53,7 +53,7 @@ describe('botões PT e EN', () => {
 })
 
 describe('títulos das páginas', () => {
-  /** Títulos na ordem da página: cada um desce no máximo um nível e irmãos não viram filhos. */
+  /** Headings in page order: each one goes down at most one level and siblings do not become children. */
   const niveis = (raiz: ParentNode) => Array.from(raiz.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((h) => Number(h.tagName[1]))
   const saltos = (ns: number[]) => ns.filter((n, i) => n > (i ? ns[i - 1]! : 0) + 1)
   it('Packs: tema (h3) > pack (h4) > prévia e vídeos (h5), sem pular nível', () => {
@@ -69,7 +69,7 @@ describe('títulos das páginas', () => {
 })
 
 describe('alvos de toque', () => {
-  // Links e botões soltos (fora de uma frase) com pelo menos 24 px de altura, conferido no CSS.
+  // Standalone links and buttons (outside a sentence) at least 24 px tall, checked in the CSS.
   it('link, resumo que abre, título do cartão e menu das páginas legais', () => {
     const css = (...p: string[]) => readFileSync(join(__dirname, '..', 'src', ...p), 'utf8')
     const regra = (texto: string, seletor: string) => new RegExp(`(^|\n)${seletor.replace(/[.[\]]/g, '\$&')}\{[^}]*min-height:(2[4-9]|[3-9]\d)px`).test(texto)

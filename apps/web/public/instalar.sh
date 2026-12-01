@@ -1,23 +1,23 @@
 #!/bin/sh
-# Instalador do Specialist Agent para Mac e Linux.
+# Specialist Agent installer for Mac and Linux.
 #
 #   curl -fsSL https://specialistagent.com.br/instalar.sh | sh
 #
-# Instala na sua pasta de usuário, sem sudo:
-#   - o Node.js oficial do nodejs.org, só se o computador não tiver um Node 20 ou mais novo;
-#   - o agente, baixado das Releases do GitHub e conferido pelo sha256 que o site publica;
-#   - o app "Specialist Agent" (Aplicativos no Mac, menu de aplicativos no Linux) e o início automático.
-# O código é aberto: https://github.com/Howlks/specialist-gerenciador
-# Para desinstalar: specialist-agent agente remover
+# Installs into your home folder, without sudo:
+#   - the official Node.js from nodejs.org, only if the computer does not have Node 20 or newer;
+#   - the agent, downloaded from the GitHub Releases and checked against the sha256 the site publishes;
+#   - the "Specialist Agent" app (Applications on Mac, the applications menu on Linux) and the autostart.
+# The code is open: https://github.com/Howlks/specialist-gerenciador
+# To uninstall: specialist-agent agente remover
 set -eu
 
 SITE="${SA_SITE:-https://specialistagent.com.br}"
 RAIZ="$HOME/.specialist-agent"
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t specialist-agent)"
-# Pastas de preparo ficam ao lado do destino (mesmo disco): só viram o destino quando estão completas.
+# Staging folders sit next to the target (same disk): they only become the target when they are complete.
 NOVO_NODE="$RAIZ/node.novo.$$"
 NOVO_PKG="$RAIZ/agente/versoes/.novo.$$"
-# A versão e o Node em uso saem do lugar só por renomeação (VELHO_*): se algo parar no meio, o EXIT devolve o que estava.
+# The version and the Node in use only move out by rename (VELHO_*): if something stops halfway, EXIT puts back what was there.
 VELHO_NODE="$RAIZ/node.velho.$$"
 VELHO_PKG="$RAIZ/agente/versoes/.velho.$$"
 DESTINO=""
@@ -30,7 +30,7 @@ limpar() {
   fi
   rm -rf "$TMP" "$NOVO_NODE" "$NOVO_PKG"
 }
-# Em sh, depois de um sinal com trap o script segue: por isso INT e TERM saem, e a limpeza fica só no EXIT.
+# In sh, the script continues after a trapped signal: that is why INT and TERM exit, and the cleanup stays only in EXIT.
 trap limpar EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -68,8 +68,8 @@ case "$(uname -m)" in
 esac
 command -v tar >/dev/null 2>&1 || falha "Preciso do tar." "tar is needed."
 
-# Node.js: o do sistema, se for 20 ou mais novo e não estiver numa pasta de gerenciador de versões
-# (nvm, fnm, volta, asdf...), que muda de lugar. Senão, o oficial do nodejs.org numa pasta só do agente.
+# Node.js: the system one, if it is 20 or newer and is not in a version manager folder
+# (nvm, fnm, volta, asdf...), which moves around. Otherwise, the official one from nodejs.org in a folder for the agent only.
 NODE=""
 if [ -z "${SA_NODE_PROPRIO:-}" ] && command -v node >/dev/null 2>&1; then
   ONDE="$(command -v node)"
@@ -79,10 +79,10 @@ if [ -z "${SA_NODE_PROPRIO:-}" ] && command -v node >/dev/null 2>&1; then
     *) if [ "$MAIOR" -ge 20 ] 2>/dev/null; then NODE="$ONDE"; fi ;;
   esac
 fi
-# O Node próprio só vale se roda de verdade (uma extração interrompida deixa o arquivo truncado).
+# The dedicated Node only counts if it really runs (an interrupted extraction leaves the file truncated).
 if [ -z "$NODE" ] && [ -x "$RAIZ/node/bin/node" ] && "$RAIZ/node/bin/node" -v >/dev/null 2>&1; then NODE="$RAIZ/node/bin/node"; fi
 if [ -z "$NODE" ]; then
-  # O Node oficial é glibc: não roda no Alpine e em outros Linux com musl.
+  # The official Node is glibc: it does not run on Alpine and other Linux with musl.
   if [ "$SO" = linux ] && { [ -f /etc/alpine-release ] || (ldd --version 2>&1 || true) | grep -qi musl; }; then
     falha "Este Linux usa musl (Alpine): o Node.js oficial não roda aqui. Instale o Node 20 ou mais novo (apk add nodejs) e rode este comando de novo." "This Linux uses musl (Alpine): the official Node.js does not run here. Install Node 20 or newer (apk add nodejs) and run this command again."
   fi
@@ -98,7 +98,7 @@ if [ -z "$NODE" ]; then
   mkdir -p "$NOVO_NODE"
   tar -xzf "$TMP/$ARQUIVO" -C "$NOVO_NODE" --strip-components=1 || falha "Não consegui extrair o Node.js (disco cheio?). Nada foi instalado." "Could not extract Node.js (disk full?). Nothing was installed."
   "$NOVO_NODE/bin/node" -v >/dev/null 2>&1 || falha "O Node.js baixado não roda neste computador. Nada foi instalado." "The downloaded Node.js does not run on this computer. Nothing was installed."
-  # Troca por renomeação: a pasta velha sai de uma vez (nunca fica pela metade) e volta se a nova não entrar.
+  # Swap by rename: the old folder goes away at once (never half done) and comes back if the new one does not go in.
   if [ -e "$RAIZ/node" ]; then mv "$RAIZ/node" "$VELHO_NODE"; fi
   mv "$NOVO_NODE" "$RAIZ/node" || falha "Não consegui instalar o Node.js. Nada foi alterado." "Could not install Node.js. Nothing was changed."
   rm -rf "$VELHO_NODE"
@@ -106,7 +106,7 @@ if [ -z "$NODE" ]; then
 fi
 "$NODE" -v >/dev/null 2>&1 || falha "O Node.js em $NODE não roda. Apague a pasta $RAIZ/node e tente de novo." "The Node.js at $NODE does not run. Delete the $RAIZ/node folder and try again."
 
-# O pacote do agente: das Releases do GitHub, conferido pelo sha256 do site (duas origens diferentes).
+# The agent package: from the GitHub Releases, checked against the site's sha256 (two different sources).
 # Package URL rule (same as urlDoPacote in apps/gerenciador/src/agente/pacote.ts): Howlks/specialist-gerenciador
 # or HerbertJulio/specialist-agent (owner transition). Never Howlks/specialist-agent, which is another repository.
 if [ -n "${SA_PACOTE:-}" ]; then
@@ -135,10 +135,10 @@ tar -xzf "$PACOTE" -C "$TMP/pkg"
 VERSAO="$("$NODE" -p 'require(process.argv[1]).version' "$TMP/pkg/package/package.json")"
 DESTINO="$RAIZ/agente/versoes/$VERSAO"
 mkdir -p "$RAIZ/agente/versoes"
-# Prepara ao lado, desliga o agente (ele lê dist, interface e catálogo da pasta) e só então troca: o abrir seguinte liga o novo.
+# Prepares alongside, stops the agent (it reads dist, interface and catalog from the folder) and only then swaps: the next open starts the new one.
 mv "$TMP/pkg/package" "$NOVO_PKG"
 if [ -f "$RAIZ/agente/iniciar.mjs" ]; then "$NODE" "$RAIZ/agente/iniciar.mjs" agente parar >/dev/null 2>&1 || true; fi
-# A versão em uso sai por renomeação e só é apagada depois que a nova entrou; se a nova não entrar, a velha volta.
+# The version in use moves out by rename and is only deleted after the new one is in; if the new one does not go in, the old one comes back.
 if [ -e "$DESTINO" ]; then mv "$DESTINO" "$VELHO_PKG"; fi
 mv "$NOVO_PKG" "$DESTINO" || falha "Não consegui trocar a versão instalada. Nada foi alterado." "Could not replace the installed version. Nothing was changed."
 rm -rf "$VELHO_PKG"

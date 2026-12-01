@@ -1,5 +1,5 @@
 'use client'
-// Cartão de um pack: tema, itens (marcando o que já está instalado ou no setup), se roda no PC e plugar.
+// Pack card: theme, items (marking what is already installed or in the setup), whether it runs on the PC and plug in.
 import { Fragment, type CSSProperties } from 'react'
 import { CATALOGO, corItem, corTema, ehAvancado, itemPorId, type Pack } from '@/lib/catalogo'
 import { useEstado } from '@/lib/estado'
@@ -38,7 +38,7 @@ function Progresso({ n, total }: { n: number; total: number }) {
   )
 }
 
-/** nivel: o título do pack é h3 abaixo de um h2, ou h4 dentro de um grupo por tema (h3). */
+/** nivel: the pack title is h3 below an h2, or h4 inside a group by theme (h3). */
 export function CartaoPack({ pack, nivel = 3 }: { pack: Pack; nivel?: 3 | 4 }) {
   const H = `h${nivel}` as const
   const filho = (nivel + 1) as 4 | 5

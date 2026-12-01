@@ -1,16 +1,16 @@
-// Formatação de números, datas e textos usada no site e nos scripts.
+// Formatting of numbers, dates and texts used on the site and in the scripts.
 import type { Idioma } from './i18n/detectar'
 
 const locale = (lang: Idioma) => (lang === 'en' ? 'en-US' : 'pt-BR')
 
-/** Tira os acentos e troca travessões por hífen. */
+/** Removes the accents and replaces dashes with hyphens. */
 export const semAcento = (s: string) =>
   String(s)
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[–—]/g, '-')
 
-/** Só ASCII, para os scripts do instalador: aspas tipográficas viram retas e o resto some. */
+/** ASCII only, for the installer scripts: curly quotes become straight and the rest is dropped. */
 export const ascii = (s: string) =>
   semAcento(s)
     .replace(/[‘’‚‛′“”„″]/g, "'")
@@ -47,7 +47,7 @@ export function tempoRelativo(iso: string | null | undefined, lang: Idioma, hoje
 
 export const diasDesde = (iso: string | null | undefined, agora = Date.now()) => (agora - Date.parse(String(iso))) / DIA
 
-/** "2 de novembro de 2026" ou "November 2, 2026", a partir de uma data AAAA-MM-DD. */
+/** "2 de novembro de 2026" or "November 2, 2026", from a YYYY-MM-DD date. */
 export function dataLonga(iso: string, lang: Idioma): string {
   try {
     return new Date(iso.slice(0, 10) + 'T12:00:00Z').toLocaleDateString(locale(lang), {

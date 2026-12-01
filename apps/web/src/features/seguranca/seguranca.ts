@@ -1,5 +1,5 @@
-// Selo de segurança de cada item: vem da checagem automática semanal (m.seg). A revisão da curadoria vence a checagem.
-// Avisos "info" são só para saber: aparecem como "bom saber" e nunca mudam o selo.
+// Security seal of each item: comes from the weekly automatic check (m.seg). The curation review overrides the check.
+// "info" warnings are only good to know: they show as "bom saber" and never change the seal.
 import type { AchadoSeg, CheckSeg, Item, RevisaoSeg } from '@/lib/catalogo'
 import type { Tradutor } from '@/lib/i18n/traduzir'
 import { SEG_IDS } from '@/lib/i18n/seg-ids'
@@ -41,7 +41,7 @@ export function dicaSeg(m: Item, T: Tradutor): string {
 export const comRisco = (lista: readonly Item[]) => lista.filter((m) => nivelSeg(m) === 'risco')
 
 export type EstadoCheck = 'ok' | 'no' | 'na'
-/** "Oficial" sem selo não é falha: não se aplica. */
+/** "Oficial" without a seal is not a failure: it does not apply. */
 export const estadoCheck = (c: CheckSeg): EstadoCheck => (c.ok === true ? 'ok' : c.ok === false && c.id !== 'oficial' ? 'no' : 'na')
 
 export function checksEmOrdem(m: Item): CheckSeg[] {

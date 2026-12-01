@@ -1,5 +1,5 @@
-// Script curto que roda antes da primeira pintura: se a página vai abrir em inglês, esconde o corpo
-// até o React trocar os textos (no máximo 1,5 s), para não piscar o português.
+// Short script that runs before the first paint: if the page will open in English, hides the body
+// until React swaps the texts (1.5 s at most), so the Portuguese does not flash.
 import { CHAVE_ESTADO } from '../armazenamento'
 import { FUSOS_BRASIL } from './detectar'
 

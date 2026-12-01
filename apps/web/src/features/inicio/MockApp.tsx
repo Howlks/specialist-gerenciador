@@ -1,5 +1,5 @@
 'use client'
-// Desenho da tela do app (só ilustração): instalados, atualizações e uso.
+// Drawing of the app screen (illustration only): installed, updates and usage.
 import type { CSSProperties } from 'react'
 import { corItem, itemPorId } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'

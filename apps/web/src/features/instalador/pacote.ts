@@ -1,4 +1,4 @@
-// O .zip do instalador: .bat e .ps1 para Windows, .command e .sh para Mac, e o LEIA-ME.
+// The installer .zip: .bat and .ps1 for Windows, .command and .sh for Mac, and the LEIA-ME.
 import type { Item } from '@/lib/catalogo'
 import { ascii } from '@/lib/formato'
 import { temChave, type Chave } from '@/lib/i18n/textos'
@@ -17,7 +17,7 @@ function textoCommand(T: Tradutor): string {
   return ['#!/bin/bash', 'cd "$(dirname "$0")"', 'bash ./' + fn.sh, 'echo', `read -n 1 -s -r -p "${shq(T.t('cmd.close'))}"`, ''].join('\n')
 }
 
-/** As frases do termo de responsabilidade, na ordem. */
+/** The sentences of the liability terms, in order. */
 export function frasesTermo(T: Tradutor): string[] {
   const L: string[] = []
   for (let i = 1; temChave(`termo.${i}`); i++) L.push(T.t(`termo.${i}` as Chave))
@@ -51,7 +51,7 @@ export interface ArquivoZip {
   executavel?: boolean
 }
 
-/** Os arquivos do .zip, com as quebras de linha certas para cada sistema e BOM nos arquivos do Windows. */
+/** The .zip files, with the right line endings for each system and a BOM in the Windows files. */
 export function arquivosDoPacote(lista: readonly Item[], pulados: readonly Item[], c: ContextoScript): ArquivoZip[] {
   const fn = nomesArquivos(c.T)
   return [

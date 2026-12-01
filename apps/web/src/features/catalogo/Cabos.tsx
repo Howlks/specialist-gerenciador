@@ -1,5 +1,5 @@
 'use client'
-// "Cabos": onde cada item funciona (navegador, Claude Code na web, no PC, programa no PC).
+// "Cabos": where each item works (browser, Claude Code on the web, on the PC, program on the PC).
 import type { CSSProperties } from 'react'
 import { COR_AMBIENTE, ORDEM_AMBIENTES, TRES_CLAUDES, type Ambiente } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'

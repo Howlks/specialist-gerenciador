@@ -1,4 +1,4 @@
-// Raiz das páginas legais: cada idioma tem o seu <html lang>.
+// Root of the legal pages: each language has its own <html lang>.
 import type { ReactNode } from 'react'
 import '@specialist-agent/brand/tokens.css'
 import '@specialist-agent/brand/fonts.css'

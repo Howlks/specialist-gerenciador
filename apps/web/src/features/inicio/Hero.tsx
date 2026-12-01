@@ -1,5 +1,5 @@
 'use client'
-// Topo do início: chamada, botões (o de instalar só com o agente publicado) e os números do catálogo.
+// Top of the home page: headline, buttons (the install one only with the agent published) and the catalog numbers.
 import { ITENS, totalEstrelas } from '@/lib/catalogo'
 import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'

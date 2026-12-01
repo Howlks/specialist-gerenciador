@@ -1,4 +1,4 @@
-// Página 404 (o GitHub Pages serve o 404.html para endereços que não existem).
+// 404 page (GitHub Pages serves 404.html for addresses that do not exist).
 import type { Metadata } from 'next'
 import '@specialist-agent/brand/tokens.css'
 import '@specialist-agent/brand/fonts.css'

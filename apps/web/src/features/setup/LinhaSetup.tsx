@@ -1,5 +1,5 @@
 'use client'
-// Uma linha do Meu setup: nome, de onde vem, se roda no PC, marcas e "Mais detalhes".
+// A My setup row: name, where it comes from, whether it runs on the PC, marks and "Mais detalhes".
 import { itemPorId, type Item } from '@/lib/catalogo'
 import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'

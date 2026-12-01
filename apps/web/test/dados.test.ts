@@ -17,7 +17,7 @@ const configSecreta = {
   responsavel: SEGREDOS,
   apoio: { githubSponsors: 'fulano', pix: { chave: 'chave-secreta', nome: 'X', cidade: 'Y' } },
   cursos: { ...config.cursos, supabaseAnonKey: 'sb_publishable_x', supabaseUrl: 'https://abc.supabase.co' },
-  // Restos de configurações antigas (anúncio, patrocínio pago e Pro à venda) nunca chegam ao feed nem ao site.
+  // Leftovers of old configs (ad, paid sponsorship and Pro for sale) never reach the feed or the site.
   patrocinios: [{ nome: 'Ativo', url: 'https://a.example', texto: 'Oi', contrato: 'privado' }],
   anuncieEmail: 'anuncie@exemplo.com',
   pro: { nome: 'Pro', proUrl: 'https://pro.example', proPreco: 'R$ 1' },

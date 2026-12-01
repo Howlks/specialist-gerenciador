@@ -1,5 +1,5 @@
 'use client'
-// Aviso rápido no rodapé da tela, lido pelo leitor de tela.
+// Quick toast at the bottom of the screen, read by the screen reader.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import s from './Toast.module.css'
 

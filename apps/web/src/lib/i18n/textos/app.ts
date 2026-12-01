@@ -1,4 +1,4 @@
-// O Specialist Agent no computador: o comando de instalação e os links que abrem o gerenciador.
+// Specialist Agent on the computer: the install command and the links that open the manager.
 export const app = {
   "app.cardH": ["Instale o Specialist Agent", "Install Specialist Agent"],
   "app.cardSub": ["Um comando, do mesmo jeito que se instala o Claude Code. Depois, o gerenciador abre numa janela própria e liga sozinho com o computador.", "One command, the same way you install Claude Code. Then the manager opens in its own window and starts with your computer."],

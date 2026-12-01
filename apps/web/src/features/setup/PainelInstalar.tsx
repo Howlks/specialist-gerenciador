@@ -1,5 +1,5 @@
 'use client'
-// Painel "Instalar" do Meu setup: o app (ou o "Já tem o app?"), o peso no Claude, os avisos e os scripts.
+// "Instalar" panel of My setup: the app (or "Já tem o app?"), the weight on Claude, the warnings and the scripts.
 import type { Item } from '@/lib/catalogo'
 import { mudarEstado, useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -63,7 +63,7 @@ interface Props {
   instalados: Item[]
 }
 
-/** Com o setup vazio, o painel mostra só o app (ou o "Já tem o app?"). */
+/** With an empty setup, the panel shows only the app (or "Já tem o app?"). */
 export function PainelVazio() {
   const T = useT()
   return (

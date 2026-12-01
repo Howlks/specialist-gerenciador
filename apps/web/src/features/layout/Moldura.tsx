@@ -1,5 +1,5 @@
 'use client'
-// Tudo o que envolve as páginas do site: estados compartilhados, topo, rodapé, régua, gaveta e janelas.
+// Everything that wraps the site pages: shared state, top, footer, ruler, drawer and windows.
 import type { ReactNode } from 'react'
 import type { ConfigPublica } from '@/lib/config'
 import { ConfigProvider } from '@/lib/config-contexto'

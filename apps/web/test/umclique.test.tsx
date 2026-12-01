@@ -1,4 +1,4 @@
-// Um clique no site: link specialist-agent://, detecção de que abriu e o caminho de sempre quando não abre.
+// One click on the site: specialist-agent:// link, detection that it opened and the usual path when it does not open.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { lerLink } from '@specialist-agent/core/link'
@@ -12,7 +12,7 @@ const indice = {
   packById: Object.fromEntries(CATALOGO.pacotes.map((p) => [p.id, p])),
 } as unknown as Parameters<typeof lerLink>[1]
 
-/** Janela falsa: guarda o endereço e deixa o teste disparar blur. */
+/** Fake window: stores the address and lets the test fire blur. */
 function janelaFalsa() {
   const ouvintes = new Map<string, () => void>()
   const doc = { visibilityState: 'visible', addEventListener: vi.fn(), removeEventListener: vi.fn() }
@@ -56,7 +56,7 @@ describe('botões Instalar e Remover', () => {
         <LinksApp ids={[itemPorId('ollama')!.id]} remover={['ollama']} />
       </Provedores>,
     )
-    // O jsdom não navega para specialist-agent://: a página não perde o foco e o tempo acaba.
+    // jsdom does not navigate to specialist-agent://: the page does not lose focus and the time runs out.
     const erro = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     fireEvent.click(screen.getByRole('button', { name: /Remover/ }))
     await act(async () => {

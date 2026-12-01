@@ -1,5 +1,5 @@
-// Política de privacidade. A seção dos cursos só entra com a área do aluno ou vídeo de aula;
-// a da conta Google, só com o login configurado (no site ou no app).
+// Privacy policy. The courses section only goes in with the student area or a lesson video;
+// the Google account one, only with sign-in configured (on the site or in the app).
 import { alunoLigado, comentariosLigados, contaLigada, contato, esc, idioma, loginDe, renumerar, responsavel, temVideo, type ContextoLegal, type PaginaGerada } from './comum'
 import { appPrivacidade } from './app'
 
@@ -24,7 +24,7 @@ const contaGoogle = {
 </ul>`,
 }
 
-// Comentários nos pacotes (giscus): só com o giscus configurado. O quadro vem do giscus.app e só carrega no clique.
+// Comments on packages (giscus): only with giscus configured. The frame comes from giscus.app and only loads on click.
 const comentarios = {
   pt: `
 <h2>0. Comentários</h2>

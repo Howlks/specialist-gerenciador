@@ -1,4 +1,4 @@
-// Itens sobre o Specialist Agent no computador (o agente local e o gerenciador): os mesmos fatos nos termos e na privacidade.
+// Items about Specialist Agent on the computer (the local agent and the manager): the same facts in the terms and in the privacy policy.
 export const appTermos = {
   pt: (n: string) => `
 <ul>

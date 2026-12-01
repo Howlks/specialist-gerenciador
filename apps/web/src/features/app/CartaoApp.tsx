@@ -1,6 +1,6 @@
 'use client'
-// Cartão do Specialist Agent: o comando de instalação e, para quem já instalou, o link que abre o gerenciador
-// (com o plano destes itens). Sem pacote publicado, mostra só o caminho pelo terminal (nunca "em breve").
+// Specialist Agent card: the install command and, for those who already installed it, the link that opens the manager
+// (with the install plan for these items). With no published package, shows only the terminal path (never "em breve").
 import { useConfig } from '@/lib/config-contexto'
 import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -12,7 +12,7 @@ import { FalhaUmClique, useUmClique } from './LinksApp'
 import { enderecoGerenciador, linkInstalar, linkSetup, temAgente } from './links'
 import s from './CartaoApp.module.css'
 
-/** "Já tem o Specialist Agent?": abre o gerenciador numa aba nova (ele mostra o plano e pede confirmação). */
+/** "Já tem o Specialist Agent?": opens the manager in a new tab (it shows the install plan and asks for confirmation). */
 function AbrirGerenciador({ ids }: { ids: readonly string[] }) {
   const T = useT()
   const { app, marca } = useConfig()

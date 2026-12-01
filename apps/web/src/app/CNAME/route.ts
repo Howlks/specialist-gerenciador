@@ -1,4 +1,4 @@
-// Domínio próprio no GitHub Pages.
+// Custom domain on GitHub Pages.
 import { configPublica } from '@/lib/dados.server'
 import { cname, resposta } from '@/features/arquivos/publicos'
 
