@@ -250,7 +250,8 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     return { ok: outcomeOk(r), missing: r.missing, out: r.out + r.err }
   }
 
-  const refreshMarketplaces = (onData?: OnData) => cli(['plugin', 'marketplace', 'update'], { timeout: 300000, onData })
+  /** Atualiza um marketplace (3 min) ou, sem nome, todos (5 min). */
+  const refreshMarketplaces = (mkt?: string, onData?: OnData) => cli(['plugin', 'marketplace', 'update', ...(mkt ? [mkt] : [])], { timeout: mkt ? 180000 : 300000, onData })
 
   // Desligar uma skill = tirar a pasta de ~/.claude/skills e guardar com o app. Ligar = devolver.
   function setSkill(name: string, on: boolean): StepResult {

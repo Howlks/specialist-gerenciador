@@ -70,6 +70,9 @@ export const httpsRemote = (url: string | null | undefined) => {
   return repo ? `https://github.com/${repo}` : /^https:\/\//.test(url || '') ? url! : null
 }
 
+/** O marketplace de um plugin ("nome@marketplace"). */
+const marketplaceDe = (id: string) => id.split('@')[1] || null
+
 async function pool<T>(list: T[], size: number, fn: (item: T) => Promise<void>) {
   let i = 0
   const run = async () => {
@@ -130,15 +133,24 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
     if (plugins.length) {
       onProgress({ done, total, label: 'marketplaces' })
       // Marketplace que não se atualizou (sem o claude ou com o comando falhando): a cópia do computador pode estar velha.
-      // Ela ainda mostra uma versão nova que já conhece, mas não garante que o plugin está em dia.
-      let velho: string | null = null
+      // Ela ainda mostra uma versão nova que já conhece, mas não garante que o plugin está em dia. Cada marketplace à
+      // parte, um por vez (o claude grava a lista dos marketplaces): um que falha não deixa os plugins dos outros sem verificar.
+      const velho = new Map<string, string>()
       if (refresh) {
-        const r = await claude.refreshMarketplaces()
-        if (!r.ok) velho = r.missing ? 'no-claude' : 'marketplace-failed'
+        const mkts = [...new Set(plugins.map((e) => marketplaceDe(e.id)).filter((m): m is string => !!m && m !== 'builtin' && m !== 'skills-dir'))]
+        for (const mkt of mkts) {
+          const r = await claude.refreshMarketplaces(mkt)
+          if (r.missing) {
+            for (const m of mkts) velho.set(m, 'no-claude')
+            break
+          }
+          if (!r.ok) velho.set(mkt, 'marketplace-failed')
+        }
       }
       for (const e of plugins) {
         const s = pluginStatus(e, claude.marketplaceLatest(e.id))
-        put(e, velho && s?.status !== S.UPDATE ? { status: S.UNKNOWN, reason: velho } : s)
+        const motivo = velho.get(marketplaceDe(e.id) || '')
+        put(e, motivo && s?.status !== S.UPDATE ? { status: S.UNKNOWN, reason: motivo } : s)
         tick(e.name)
       }
     }

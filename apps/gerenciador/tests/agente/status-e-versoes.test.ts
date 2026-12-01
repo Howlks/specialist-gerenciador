@@ -102,6 +102,20 @@ describe('git e marketplace sem resposta', () => {
     expect((await createUpdater({ claude: igual as never, exec }).check([plugin], cat, { refresh: false }))[plugin.key]).toMatchObject({ status: S.OK })
   })
 
+  test('um marketplace que falha deixa desconhecidos só os plugins dele', async () => {
+    const pedidos: (string | undefined)[] = []
+    const claude = {
+      refreshMarketplaces: async (mkt?: string) => (pedidos.push(mkt), { ok: mkt !== 'quebrado', missing: false }),
+      marketplaceLatest: () => ({ version: '1.0.0', source: {} }),
+    }
+    const outro: Entry = { ...plugin, key: 'plugin:q@quebrado', id: 'q@quebrado' }
+    const r = await createUpdater({ claude: claude as never, exec: execCom(() => semNada) }).check([plugin, outro, { ...plugin, key: 'plugin:p2@m', id: 'p2@m' }], cat)
+    expect(pedidos).toEqual(['m', 'quebrado'])
+    expect(r[plugin.key]).toMatchObject({ status: S.OK })
+    expect(r['plugin:p2@m']).toMatchObject({ status: S.OK })
+    expect(r[outro.key]).toMatchObject({ status: S.UNKNOWN, reason: 'marketplace-failed' })
+  })
+
   test('atualizar plugin: marketplace que não se atualizou para antes do plugin update', async () => {
     const ctx = createEnv({ home: tmp(), os: 'linux', env: {} })
     const chamadas: string[] = []
