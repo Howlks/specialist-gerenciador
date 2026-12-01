@@ -50,7 +50,8 @@ describe('pasta base', () => {
     registry.mark('comfyui', 'mark')
     let scans = 0
     let entries: Entry[] = []
-    const c = { rescan: async () => void (scans++, (entries = (await scan(cat, registry.get())).entries)), stateForWindow: () => ({}), get entries() { return entries } }
+    let deteccoes = 0
+    const c = { rescan: async () => void (scans++, (entries = (await scan(cat, registry.get())).entries)), stateForWindow: () => ({}), get entries() { return entries }, detectHw: async () => void deteccoes++, mostrarHw: () => undefined }
     await c.rescan()
     expect(entries.map((e) => e.key)).toContain('folder:open-webui')
     const settings = createSettings({ settingsFile: join(home, 'app-settings.json') })
@@ -62,6 +63,8 @@ describe('pasta base', () => {
     expect(ctx.base).toBe(nova)
     expect(r.paths.base).toBe(nova)
     expect(scans).toBe(2)
+    // O disco livre do Meu PC é o da pasta base: trocar a base detecta de novo.
+    expect(deteccoes).toBe(1)
     // A pasta antiga fica onde estava, mas o Open WebUI sai da lista (não volta como "já tenho" sem a pasta).
     expect(existsSync(join(antiga, 'open-webui'))).toBe(true)
     expect(entries.filter((e) => e.itemId === 'open-webui')).toEqual([])
@@ -220,9 +223,9 @@ describe('pasta base', () => {
 
   test('arquivo de ajustes editado à mão: valor inválido volta ao padrão', () => {
     const arq = join(tmp(), 'app-settings.json')
-    writeFileSync(arq, JSON.stringify({ base: 42, notify: 'sim', lang: 'xx', theme: 'dark', autoCheck: false, autoUpdate: 1, lastCheck: { x: 1 }, extra: true }))
+    writeFileSync(arq, JSON.stringify({ base: 42, notify: 'sim', lang: 'xx', theme: 'dark', autoCheck: false, autoUpdate: 1, lastCheck: { x: 1 }, placa: { vram: 'muito' }, extra: true }))
     const s = createSettings({ settingsFile: arq })
-    expect(s.get()).toEqual({ lang: 'auto', theme: 'dark', base: '', autoCheck: false, notify: true, autoUpdate: false, lastCheck: null })
+    expect(s.get()).toEqual({ lang: 'auto', theme: 'dark', base: '', autoCheck: false, notify: true, autoUpdate: false, lastCheck: null, placa: null })
     // Gravar também só aceita valor válido.
     expect(s.set({ notify: 'não' as never, base: '/b', lastCheck: '2026-11-30T00:00:00.000Z' })).toMatchObject({ notify: true, base: '/b', lastCheck: '2026-11-30T00:00:00.000Z' })
   })
