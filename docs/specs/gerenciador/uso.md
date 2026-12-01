@@ -32,7 +32,7 @@ R17. Os conectores do inventário de um plugin vêm do `.mcp.json` da pasta dele
 - `apps/gerenciador/src/agente/usage.ts:95` — leitura de um arquivo em blocos; `:126` — leitura incremental
 - `apps/gerenciador/src/agente/usage.ts:164` — totais por janela
 - `apps/gerenciador/src/agente/workers/usage-worker.ts:5` — thread e janelas
-- `apps/gerenciador/src/agente/controller.ts:193` — `refreshUsage`, uma leitura por vez
+- `apps/gerenciador/src/agente/controller.ts:207` — `refreshUsage`, uma leitura por vez
 - `apps/gerenciador/src/interface/src/state/events.ts:33` — progresso com `erro` (R8)
 - `apps/gerenciador/src/agente/env.ts:41` — pasta do Claude e `projectsDir`
 - `apps/gerenciador/src/interface/src/state/derived.ts:53` — uso por coisa (a única cópia da regra) e regra do "sem uso"

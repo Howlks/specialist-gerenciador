@@ -13,7 +13,7 @@ R1. O scan das IAs lê `universo(<ia>)` do controlador (`packages/core/src/node/
 R2. `can` das entradas de `cursor` e `codex` (muda R7 de lá): `toggle` verdadeiro só com o item gerenciável (`gerenciavel` do adaptador) e ligado e fora da biblioteca, ou guardado na biblioteca; `remove` verdadeiro só com o item gerenciável e fora da biblioteca; `open` falso para o guardado. Item que a pessoa desligou à mão (`enabled = false` ou `[[skills.config]]` no Codex) e que não está na biblioteca tem `toggle` falso. `update` segue R7 de lá.
 
 **Ligar e desligar**
-R3. `toggleSteps` e `removeSteps` (`apps/gerenciador/src/agente/ops.ts:121`, `:145`) escolhem pela `ia` da entrada. Com `ia` `cursor` ou `codex`, nenhum passo toca `~/.claude`, `~/.claude.json` nem `~/.specialist-agent/disabled`. Desligar é um passo que chama `guardar` do controlador e ligar é um que chama `devolver`; um `erros` não vazio falha o passo com a mensagem do núcleo. Os passos dizem "vale numa sessão nova do <IA>" quando `reiniciar` é verdadeiro.
+R3. `toggleSteps` e `removeSteps` (`apps/gerenciador/src/agente/ops.ts:122`, `:146`) escolhem pela `ia` da entrada. Com `ia` `cursor` ou `codex`, nenhum passo toca `~/.claude`, `~/.claude.json` nem `~/.specialist-agent/disabled`. Desligar é um passo que chama `guardar` do controlador e ligar é um que chama `devolver`; um `erros` não vazio falha o passo com a mensagem do núcleo. Os passos dizem "vale numa sessão nova do <IA>" quando `reiniciar` é verdadeiro.
 R4. O que muda no disco, por tipo: skill, a pasta vai para `~/.specialist-agent/biblioteca/<ia>/skill/` e volta ao lugar de antes (destino já ocupado falha e o guardado fica); conector do Cursor, a configuração vai para `biblioteca/cursor/mcp/<nome>.json` e a chave sai de `~/.cursor/mcp.json` (só ela), e volta na mesma posição; conector do Codex, a tabela fica no `config.toml` e ganha `enabled = false`, e ligar devolve o valor de antes (`nucleo/controlador-biblioteca.md`).
 R5. O liga/desliga da janela não cria nem tira o roteador e o conector do Specialist Agent: `guardar` e `devolver` do controlador aceitam a opção `semRoteador: true` (não é o `roteador: false` de `perfis.json`, que é de `conselheiro.md` R2), que pula `garantirRoteador` e `removerCriados` (`controlador.ts:254-258`). O terminal segue como hoje, com o que `conselheiro.md` R2 manda.
 R6. O terminal não ganha comando para ligar e desligar: valem `biblioteca guardar` e `devolver` com `--ia cursor` ou `--ia codex`, que já têm `--simular` (`nucleo/cli-comandos.md` R10). O id de `contexto` e a chave da janela são o mesmo `<ia>:<tipo>:<nome>`.
@@ -44,12 +44,12 @@ R21. `nucleo/controlador-adaptadores.md` ganha R24 com o vocabulário de IA: `cl
 ## Arquivos
 
 - novo: `packages/core/src/receita-ia.ts` — receita de skill e de conector por IA, pura (R10 a R12, R14)
-- `packages/core/src/plan.ts:69`, `:201` — `itemSteps` e `buildPlan` com `ia`; `packages/core/src/types.ts:132` — `Step` ganha `mcp`; `packages/core/src/prereqs.ts:12` — `need` sem `claude` (R10 a R14)
+- `packages/core/src/plan.ts:69`, `:246` — `itemSteps` e `buildPlan` com `ia`; `packages/core/src/types.ts:132` — `Step` ganha `mcp`; `packages/core/src/prereqs.ts:12` — `need` sem `claude` (R10 a R14)
 - `packages/core/src/node/controlador/biblioteca.ts:239` — `registrar` ao lado de `criar` (R13); novo: `packages/core/src/node/controlador/remover.ts` — `removerConector` e a lixeira do terminal (R8, R9)
 - `packages/core/src/node/controlador/controlador.ts:227`, `:312`, `:337` — `semRoteador` em `executar`, `guardar` e `devolver` (R5)
 - `apps/gerenciador/src/agente/other-ias.ts` (novo na spec anterior) — passa a ler `universo` (R1, R2, R18)
-- `apps/gerenciador/src/agente/ops.ts:22`, `:56`, `:121`, `:145` — passo `mcp`, plano com `ia`, ligar e remover por IA (R3, R7, R13, R15); `apps/gerenciador/src/agente/rpc.ts:109`, `:113` — `ia` em `plan` e `install` (R15)
-- `packages/cli/src/commands/instalar.ts:42`, `packages/cli/src/install/execute.ts:60`, `packages/cli/src/install/print.ts:63` — `--ia`, passo `mcp`, "Destino" (R13, R16); novo: `packages/cli/src/commands/remover.ts`; `packages/cli/src/args.ts:68`, `packages/cli/src/run.ts:55`, `packages/cli/src/help.ts` (R9)
+- `apps/gerenciador/src/agente/ops.ts:22`, `:56`, `:122`, `:146` — passo `mcp`, plano com `ia`, ligar e remover por IA (R3, R7, R13, R15); `apps/gerenciador/src/agente/rpc.ts:109`, `:113` — `ia` em `plan` e `install` (R15)
+- `packages/cli/src/commands/instalar.ts:42`, `packages/cli/src/install/execute.ts:61`, `packages/cli/src/install/print.ts:63` — `--ia`, passo `mcp`, "Destino" (R13, R16); novo: `packages/cli/src/commands/remover.ts`; `packages/cli/src/args.ts:68`, `packages/cli/src/run.ts:55`, `packages/cli/src/help.ts` (R9)
 - `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx`, `apps/gerenciador/src/interface/src/state/derived.ts:15`, `apps/gerenciador/src/interface/src/state/store.ts:43`, `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:70` e os textos em `i18n/pt/base.ts` e `i18n/en/base.ts` (R15, R17 a R19)
 
 ## Testes
@@ -63,8 +63,8 @@ R21. `nucleo/controlador-adaptadores.md` ganha R24 com o vocabulário de IA: `cl
 ## Falhas conhecidas
 
 - A receita de hoje é só do Claude Code: `-a claude-code` nos dados, `skilldir` em `~/.claude/skills` e `claude mcp add` (`packages/core/src/plan.ts:85`, `:127`). Pelo catálogo atual, 7 das 12 skills e 12 dos 20 conectores têm receita para as outras IAs.
-- `Step` não tem passo que grave configuração de IA (`packages/core/src/types.ts:132`), e `toJobStep` e `runStep` não conhecem um (`apps/gerenciador/src/agente/ops.ts:22`, `packages/cli/src/install/execute.ts:60`).
-- `toggleSteps` e `removeSteps` decidem só por `source` (`apps/gerenciador/src/agente/ops.ts:121`, `:145`): uma entrada `mcp` do Cursor rodaria `claude mcp remove`.
+- `Step` não tem passo que grave configuração de IA (`packages/core/src/types.ts:132`), e `toJobStep` e `runStep` não conhecem um (`apps/gerenciador/src/agente/ops.ts:22`, `packages/cli/src/install/execute.ts:61`).
+- `toggleSteps` e `removeSteps` decidem só por `source` (`apps/gerenciador/src/agente/ops.ts:122`, `:146`): uma entrada `mcp` do Cursor rodaria `claude mcp remove`.
 - `executar` sempre chama `garantirRoteador` ou `removerCriados` (`packages/core/src/node/controlador/controlador.ts:254-258`), e `removerCriados` apaga o que bate com o valor criado (`packages/core/src/node/controlador/biblioteca.ts:304`): por isso R5 e R13.
 - `plan` e `install` não têm `ia` (`apps/gerenciador/src/agente/rpc.ts:109`, `:113`), e `installedIds` ignora a IA (`apps/gerenciador/src/interface/src/state/derived.ts:15`).
 - O `registry.json` não guarda a IA: item instalado no Cursor marca "já tenho" para todas (`apps/gerenciador/src/agente/store.ts:61`). O `remover` do terminal não mexe nesse arquivo: o item pode ficar como "já tenho" até a pessoa remover pela janela.

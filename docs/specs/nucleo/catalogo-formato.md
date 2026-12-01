@@ -18,7 +18,7 @@ R7. `i.t` é um de: `cmd` (`c[]`), `one` (`win`, `mac`), `open` (`win`, `mac`, `
 R8. `req`: `v` (VRAM mínima, GB), `r` (VRAM ideal), `ram`, `gpu` (`any`, `nvidia`, `nv+apple`), `cpu`, `cpuFast`, `from` (id de outro item).
 R9. Pack: o núcleo exige `id` único, `name` e `mods[]` não vazio com ids de itens que existem; `tema`, quando vem, precisa ser chave de `temas` (`packages/core/src/catalog.ts:92-96`). O build exige também `goal`, recusa `tema` ausente ou desconhecido quando há `temas` e recusa `rede` (`scripts/validar.mjs:189-192`). Opcionais: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; nenhuma validação exige `pitch` nem `en`.
 R10. Uso avançado: `avancado: 1` liga o aviso; o build exige `risco` e só aceita `rede` em item. Os textos em inglês ficam em `en.risco` e `en.rede`.
-R11. Item que só aparece em packs de uso avançado herda o aviso do pack. Item que também está num pack comum não herda. Pack comum com algum item de uso avançado também pede o aviso (`packHasAdvanced`, `packages/core/src/catalog.ts:250`).
+R11. Item que só aparece em packs de uso avançado herda o aviso do pack. Item que também está num pack comum não herda. Pack comum com algum item de uso avançado também pede o aviso (`packHasAdvanced`, `packages/core/src/catalog.ts:256`).
 R12. Números de hoje: 144 itens, 30 packs, 18 categorias, 7 tipos, 7 temas, 4 ambientes.
 R13. `lvl` é texto livre: o build só exige que exista (`scripts/validar.mjs:18`). Hoje o catálogo usa `Fácil`, `Médio` e `Avançado`.
 
@@ -38,7 +38,7 @@ R19. O build tira os itens em `risco` dos packs comuns. Pack de uso avançado fi
 
 - `packages/core/src/types.ts:5` — tipos `InstallSpec`, `CatalogItem`, `Pack`, `Catalog`
 - `packages/core/src/catalog.ts:53` — `validateCatalog`; `:102` — `normalizeCatalog`
-- `packages/core/src/catalog.ts:236` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
+- `packages/core/src/catalog.ts:242` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
 - `scripts/validar.mjs:149` — validação do build
 - `scripts/catalogo-publico.mjs:34` — `montarCatalogoPublico` (padrões, trava de risco)
 - `data/catalogo.json` — fonte editada à mão

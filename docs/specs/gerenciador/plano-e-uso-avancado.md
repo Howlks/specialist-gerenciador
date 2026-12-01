@@ -12,8 +12,8 @@ R1. O plano abre por: Descobrir, gaveta, Packs, sugestões, escolhidos no site, 
 R2. Ids repetidos são unidos. Ids fora do catálogo viram um aviso, em qualquer origem (também a própria janela); com todos fora, o plano não abre.
 R3. Enquanto o agente monta o plano, o modal mostra "carregando" e não tem como fechar. Se falhar, fecha e avisa.
 R4. Cada item aparece com um estado: entra (com "vem junto porque X precisa" quando é dependência), passo manual, ou pulado (com o motivo).
-R5. Pré-requisitos: cada ferramenta vira um chip com um ícone (certo quando tem, x quando falta, i quando não se sabe), o nome e, só quando falta, " · vou instalar". A explicação vai no `title`.
-R6. Avisos: não roda neste PC, roda no limite, baixa modelos grandes, projeto novo (menos estrelas que `limiteEstrelas` do catálogo, 500 quando não vem).
+R5. Pré-requisitos: cada ferramenta vira um chip com um ícone (certo quando tem, x quando falta, i quando não se sabe), o nome e, só quando falta, " · vou instalar". O ícone tem nome para o leitor de tela: "já tem", "falta" ou "não verificado" (em inglês, "already there", "missing" ou "not checked"). A explicação vai no `title`.
+R6. Avisos: os do núcleo (`nucleo/plano-de-instalacao.md`, R15 e R22), que o agente manda com o tipo e os ids: risco na análise de segurança, não roda neste PC, roda no limite, não sei se roda, baixa modelos grandes, projeto novo (com o `limiteEstrelas` do catálogo no texto, 500 quando não vem) e versão do PyTorch. A janela só escreve o texto, em português ou em inglês, com os nomes no idioma dela. O aviso de risco não pede a marca "li os avisos" (R15 vale só para uso avançado). Na gaveta, o alerta de projeto novo e o ponto "popular" da segurança também levam o `limiteEstrelas` do catálogo.
 R7. "Ver os comandos (n)" lista tudo o que vai rodar, por item. `(terminal) $` marca o que a pessoa roda à mão; `→` marca páginas; `i` marca notas.
 R8. O subtítulo diz a origem: do site, de um link, ou a pasta base.
 R9. O rodapé leva o texto legal do plano.
@@ -21,7 +21,7 @@ R10. "Instalar (n)" fica desligado sem item ativo.
 R11. Uso avançado: item marcado `avancado`, ou pack marcado que vale para o item.
 R12. Um pack marcado vale para um item quando o item só existe em packs marcados.
 R13. O plano avisa de um pack marcado quando: vale para algum item ativo, ou o pack vem inteiro no plano (mesmo com itens já instalados e pulados).
-R14. O aviso do plano lista o risco de cada pack da R13 e, para cada item ativo com a marca própria `avancado`, o risco e, quando há, o aviso de rede. Item que é de uso avançado só pelo pack não aparece nessa lista.
+R14. O aviso do plano lista o risco de cada pack da R13 e, para cada item ativo com a marca própria `avancado`, o risco e, quando há, o aviso de rede. Item que é de uso avançado só pelo pack não aparece nessa lista: o catálogo não deixa item sem a marca própria ter `risco` nem `rede` (`scripts/validar.mjs:41`), então não há aviso de rede dele que falte.
 R15. Com qualquer aviso de uso avançado, "Instalar" só liga depois de marcar "li os avisos".
 R16. A gaveta do item mostra o aviso completo, sem a caixa: o risco do item marcado, o risco de cada pack que vale para ele, a rede e o rodapé.
 R17. O cartão do pack mostra outro aviso: o risco do pack marcado e "Tem item de uso avançado" com os nomes dos itens de marca própria.
@@ -32,10 +32,10 @@ R21. Fechar o plano que veio do site ou de um link descarta o pedido pendente. P
 
 ## Arquivos
 
-- `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:19` — conteúdo do plano
-- `apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:8` — avisos
+- `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18` — conteúdo do plano
+- `apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:6` — texto dos avisos; `apps/gerenciador/src/agente/ops.ts:82` — os avisos do núcleo no plano
 - `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:10` — avisos da gaveta, do cartão do pack e do plano (com a caixa, linha 55)
-- `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — regras de uso avançado; `packages/core/src/catalog.ts:294` — a conta do plano, uma só para a janela e o agente
+- `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — regras de uso avançado; `packages/core/src/catalog.ts:300` — a conta do plano, uma só para a janela e o agente
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36` — marca e aviso no cartão do pack
 - `apps/gerenciador/src/interface/src/state/actions.ts:38` — abrir o plano; `:112` — fechar; `:199` — confirmar
 - `apps/gerenciador/src/agente/rpc.ts:129` — `plan`; `:133` — `install`, com a marca "li os avisos"
@@ -47,17 +47,15 @@ R21. Fechar o plano que veio do site ou de um link descarta o pedido pendente. P
 - `apps/gerenciador/tests/interface/advanced.test.ts` — packs de uso avançado no plano (inteiro, item exclusivo, instalado em parte).
 - `apps/gerenciador/tests/agente/confirmacao.test.ts:166` — `install` de uso avançado sem a marca falha com `avisos` e não cria tarefa; com a marca, roda (R20).
 - `apps/gerenciador/tests/interface/janela.test.tsx:98` — confirmar com 403 não vai para a Fila, e a chamada leva a marca (R19).
-- Sem teste: chips de pré-requisitos (R5), aviso da gaveta e do cartão do pack (R16, R17), pedido pendente (R21).
+- `apps/gerenciador/tests/interface/plano-de-instalacao.test.tsx` — avisos de risco, `none`, PyTorch e projeto novo com o limite do catálogo; ponto "popular" da gaveta com o limite, nos dois idiomas (R6); nome do ícone de cada pré-requisito para o leitor de tela (R5).
+- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — o plano do agente leva os avisos do núcleo (R6).
+- Sem teste: aviso da gaveta e do cartão do pack (R16, R17), pedido pendente (R21).
 
 ## Falhas conhecidas
 
-- O estado dos pré-requisitos é só o ícone, e o ícone tem `aria-hidden`: leitor de tela não ouve se a ferramenta existe ou não. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:62`, `apps/gerenciador/src/interface/src/components/Icon.tsx:9`
-- Item de uso avançado só pelo pack não leva o aviso de rede no plano, mas leva na gaveta. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:37`
 - A marca do pack e o aviso do cartão contam só itens de marca própria; a marca do item conta também o pack. As duas regras divergem. `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/gerenciador/src/interface/src/lib/catalog.ts:26`
-- O texto do aviso de projeto novo diz "500 estrelas" fixo, mesmo com outro `limiteEstrelas`. `apps/gerenciador/src/interface/src/i18n/pt/screens.ts:144`, `apps/gerenciador/src/interface/src/i18n/en/screens.ts:145`
 - suspeita: o agente remonta o plano no `install`; se o PC ou o catálogo mudou desde que o plano foi mostrado, o que roda pode diferir do que a pessoa viu. `apps/gerenciador/src/agente/rpc.ts:135`
 - suspeita: plano que falha deixa o pedido do site ou do link em `pendingRequest` no agente. `apps/gerenciador/src/interface/src/state/actions.ts:49`
-- O modal "carregando" não tem como cancelar se o agente demorar. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:102`
-- O selo de segurança não entra no plano: item com `risco` não gera aviso nem bloqueio aqui.
+- O modal "carregando" não tem como cancelar se o agente demorar. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:100`
 - O plano não mostra de qual commit ou versão cada item vai ser instalado, porque nada é fixado.
 - O plano não mostra o custo em tokens do que vai entrar no contexto.

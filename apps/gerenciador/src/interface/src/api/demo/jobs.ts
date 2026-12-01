@@ -1,4 +1,5 @@
 // Tarefas simuladas da demonstração: os passos andam sozinhos e o log aparece aos poucos.
+import { planNotices } from '@specialist-agent/core/plan'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import type { Hardware, Job, JobKind, JobStep, Lang, OS, Plan } from '../../../../shared/types'
 
@@ -31,7 +32,10 @@ export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, Catal
   for (const i of items.filter((x) => x.status !== 'skip')) {
     steps.push({ k: 'header', itemId: i.id, label: byId[i.id]!.name }, ...stepsFor(byId[i.id]!, os, lang).map((st) => ({ ...st, itemId: i.id })))
   }
-  return { items, prereqs: [...need].map((id) => ({ id, label: cat.prerequisitos[id] || id, found: hw.prereqs[id] ?? null })), steps, base, torch: 'cuda' }
+  // Os avisos saem da mesma conta do núcleo que o agente usa.
+  const notices = planNotices(items.map((i) => ({ m: byId[i.id]!, status: i.status })), cat, { byId }, { pc: hw.pc, torch: 'cuda' })
+  const warnings = notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) }))
+  return { items, prereqs: [...need].map((id) => ({ id, label: cat.prerequisitos[id] || id, found: hw.prereqs[id] ?? null })), warnings, steps, base, torch: 'cuda' }
 }
 
 export function createDemoJobs(emit: Emit, lang: Lang) {

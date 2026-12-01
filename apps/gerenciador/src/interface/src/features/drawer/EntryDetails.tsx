@@ -1,7 +1,7 @@
 import type { Entry, ItemStatus } from '../../../../shared/types'
 import { ActionsRow, Facts, Note, PathText } from '../../components/Blocks'
 import { Button } from '../../components/Button'
-import { StatusPill } from '../../components/StatusPill'
+import { StatusPill, statusHint } from '../../components/StatusPill'
 import { cx } from '../../lib/format'
 import { sourceLine, statusOf, usageOf, webSkills } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
@@ -44,7 +44,7 @@ export function EntryDetails({ entry: e, hasItem }: { entry: Entry; hasItem: boo
           <StatusPill entry={e} />
         </div>
         <span className={s.small}>
-          {st ? tl('sd.' + st) : t('sd.unchecked')}
+          {st && info ? statusHint(info, tl) : t('sd.unchecked')}
           {info?.checkedAt ? ' · ' + t('check.last', rel(info.checkedAt)) : ''}
         </span>
       </div>

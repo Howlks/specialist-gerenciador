@@ -46,13 +46,15 @@ interface Deps {
   onRequest?: (request: PlanRequest) => void
   /** Depois de cada tarefa que mexe no que está instalado (para sincronizar a conta). */
   onChanged?: () => void
+  /** O executor dos comandos (os testes passam um com PATH vazio); sem ele, o do sistema. */
+  exec?: ReturnType<typeof createExec>
 }
 
 export type Controller = ReturnType<typeof createController>
 
 export function createController(d: Deps) {
   const { ctx, settings, registry } = d
-  const exec = createExec({ os: ctx.os, env: process.env, home: ctx.home })
+  const exec = d.exec || createExec({ os: ctx.os, env: process.env, home: ctx.home })
   const claude = createClaude(ctx, exec)
   const scanner = createScanner(ctx, { claude, exec })
   const checker = createUpdater({ claude, exec })
@@ -94,8 +96,20 @@ export function createController(d: Deps) {
   })
   const pushState = () => send('state', stateForWindow())
 
+  /** As coisas de uma tarefa na fila, rodando ou em espera. */
+  const vivas = () => new Set(jobs.list().flatMap((j) => (j.state === 'queued' || j.state === 'running' || j.state === 'waiting' ? j.targets : [])))
+
   async function rescan() {
+    // Antes da leitura: as coisas numa tarefa e a versão guardada mais nova de cada uma. Uma tarefa que termina no meio
+    // da leitura deixa a leitura com a versão de antes dela.
+    const antes = vivas()
+    const desde = versoes.todas()
     lastScan = await scanner.scan(catalog, registry.get())
+    // A versão guardada que já é a em uso sai da lista: atualização que não mudou nada (falhou, cancelada, perdida ao
+    // reiniciar) ou volta que já aconteceu (inclusive a feita pela pessoa). Ficam de fora as coisas de uma tarefa viva
+    // em algum momento da leitura (a atualização ainda vai rodar, a volta ainda vai tirar a usada, ou a leitura é de
+    // antes delas) e as que ganharam uma versão guardada nova durante ela.
+    await versoes.conferir(lastScan.entries, index.byId, { desde, vivo: (key) => antes.has(key) || vivas().has(key) })
     pushState()
     return lastScan
   }
@@ -222,6 +236,7 @@ export function createController(d: Deps) {
   async function onJobDone(job: Job) {
     if (job.kind === 'install') for (const [id, r] of Object.entries(job.results)) if (r === 'ok') registry.mark(id, 'app')
     if (job.kind === 'rollback') for (const [key, r] of Object.entries(job.results)) if (r === 'ok') versoes.usada(key)
+    // O rescan também tira a versão guardada que ficou igual à em uso (atualização que não mudou nada).
     await rescan()
     d.onChanged?.()
     if (job.kind === 'install' || job.kind === 'update' || job.kind === 'rollback') checkUpdates({ refresh: false, keys: job.targets }).catch(() => undefined)

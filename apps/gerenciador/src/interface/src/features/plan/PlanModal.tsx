@@ -5,7 +5,6 @@ import { Button } from '../../components/Button'
 import { Chips, StaticChip } from '../../components/Chip'
 import { Icon } from '../../components/Icon'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
-import { useJudge } from '../../hooks/useVerdict'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { advancedPacksForPlan, isAdvanced } from '../../lib/catalog'
 import { useStepText } from '../activity/JobSteps'
@@ -21,7 +20,6 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
   const a = useActions()
   const byId = useUi((st) => st.byId)
   const catalog = useUi((st) => st.catalog)
-  const judge = useJudge()
   const stepText = useStepText()
   const active = plan.items.filter((i) => i.status !== 'skip')
   const lines: PlanLine[] = plan.items.map((i) => {
@@ -30,7 +28,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
     if (i.status === 'manual') return { key: i.id, icon: 'hand', tone: 'slow', name, note: t('plan.manual') }
     return { key: i.id, icon: 'check', tone: 'ok', name, note: i.why ? t('plan.why', tx(byId[i.why], 'name')) : undefined }
   })
-  const warns = planWarnings(plan, byId, catalog, judge, (m) => tx(m, 'name'), t)
+  const warns = planWarnings(plan, byId, catalog, (m) => tx(m, 'name'), t)
   // Uso avançado: os itens marcados que vão ser instalados e os packs de uso avançado que valem para eles
   // (mesmo instalando só uma parte do pack, por um código SA- ou pelo "completar") ou que vêm inteiros no plano.
   const [acked, setAcked] = useState(false)
@@ -59,7 +57,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
             <Chips>
               {plan.prereqs.map((x) => (
                 <StaticChip key={x.id} title={preInfo(x.id)}>
-                  <Icon name={x.found === true ? 'check' : x.found === false ? 'x' : 'info'} />
+                  <Icon name={x.found === true ? 'check' : x.found === false ? 'x' : 'info'} label={t(x.found === true ? 'plan.preHas' : x.found === false ? 'plan.preMissing' : 'plan.preUnknown')} />
                   {lab('prerequisitos', x.id)}
                   {x.found === false ? ' · ' + t('plan.willInstall') : ''}
                 </StaticChip>

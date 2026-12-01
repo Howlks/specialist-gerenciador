@@ -40,8 +40,8 @@ R19. O cálculo roda na janela, sem pedido de rede e sem enviar nada: o uso fica
 ## Arquivos
 
 - `packages/core/src/dicas.ts` — novo: `calcularDicas`, os limites (100, 1.000, 4, 14 dias, 5 usos, 3 pastas) e a prioridade (R1 a R8)
-- `apps/gerenciador/src/agente/usage.ts:164` — `totals` com `pastas` e `porPasta` (R10); `apps/gerenciador/src/shared/types.ts:222` — `UsageTotals`
-- `apps/gerenciador/src/agente/scanner.ts:42` — `tokens` e `tokensEstimado` pelo núcleo (R9); `apps/gerenciador/src/shared/types.ts:39` — `Entry`
+- `apps/gerenciador/src/agente/usage.ts:164` — `totals` com `pastas` e `porPasta` (R10); `apps/gerenciador/src/shared/types.ts:232` — `UsageTotals`
+- `apps/gerenciador/src/agente/scanner.ts:42` — `tokens` e `tokensEstimado` pelo núcleo (R9); `apps/gerenciador/src/shared/types.ts:40` — `Entry`
 - `apps/gerenciador/src/interface/src/state/derived.ts:53` — `usageOf` com `porPasta` e `useDicas` (R4 a R8, R11); `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — veredito de R8
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:123` — faixa (R12); `apps/gerenciador/src/interface/src/features/dicas/DicasScreen.tsx` — novo (R13); `apps/gerenciador/src/interface/src/features/modals/DicaModal.tsx` — novo (R14)
 - `apps/gerenciador/src/interface/src/features/shell/views.ts:13` e `apps/gerenciador/src/interface/src/state/store.ts:25` — a view `dicas`

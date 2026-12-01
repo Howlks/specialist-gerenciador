@@ -1,5 +1,6 @@
 // Fila de tarefas: uma por vez, com passos, log ao vivo, cancelar e pedir aprovação.
 import { existsSync, mkdirSync } from 'node:fs'
+import { conferirClone } from '@specialist-agent/core/node/clone'
 import type { Approval, Job, JobKind, JobResult, JobStep } from '../shared/types.ts'
 import type { ExecLike } from './exec.ts'
 import { emOperacao } from './files.ts'
@@ -96,6 +97,12 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       return 'manual'
     }
     if (s.unlessExists && existsSync(s.unlessExists)) {
+      // Pasta que já existe só é reaproveitada se for um clone do mesmo endereço; nada nela é mudado.
+      if (s.cloneOf && conferirClone(s.unlessExists, s.cloneOf) !== 'mesmo') {
+        log(j, `! A pasta ${s.unlessExists} já existe e não é um clone de ${s.cloneOf}. Não mexi nela: mova ou apague a pasta e instale de novo. / The folder ${s.unlessExists} already exists and is not a clone of ${s.cloneOf}. I left it alone: move or delete it and install again.`)
+        return false
+      }
+      if (s.cloneOf) log(j, `A pasta ${s.unlessExists} já existe, com o clone de ${s.cloneOf}. Usei como está, sem atualizar. / The folder ${s.unlessExists} already exists with the clone of ${s.cloneOf}. Used as is, not updated.`)
       s.skipped = true
       return true
     }
@@ -255,6 +262,11 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     if (j.state === 'queued') {
       j.state = 'canceled'
       send(j)
+      // Saiu da fila sem rodar: o que vem depois de toda tarefa (o rescan, que tira a versão guardada da atualização
+      // que não aconteceu) roda também.
+      Promise.resolve()
+        .then(() => onDone(pub(j)))
+        .catch(() => undefined)
       return true
     }
     if (j.state === 'running' || j.state === 'waiting') {
