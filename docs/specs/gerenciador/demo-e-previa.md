@@ -11,7 +11,7 @@ A mesma janela roda sem agente, com dados de exemplo. Serve para desenvolver as 
 R1. A flag de build `__SA_DEMO__` troca a API real pela de demonstração. No app de verdade (`vite.config.ts`, flag `'false'`) a demonstração nem entra no build.
 R2. A demonstração usa o catálogo real (`catalog/catalog.json`) e dados falsos de instalados, situação, uso, PC, fila, versões, novidades e conta. "Na web" guarda tudo só na memória.
 R3. Na demonstração não há chave da janela, nem service worker.
-R4. Cenários pela URL: `?cenario=conta` (conta ligada), `?cenario=atualizacao` (versão nova pronta), `?cenario=limpo` (sem afiliado). Aceita vários, separados só por vírgula: espaço depois da vírgula não é tirado e o nome não casa.
+R4. Cenários pela URL: `?cenario=conta` (conta ligada), `?cenario=atualizacao` (versão nova pronta: o próximo minor da versão do app, sempre maior que ela), `?cenario=limpo` (sem afiliado). Aceita vários, separados só por vírgula: espaço depois da vírgula não é tirado e o nome não casa.
 R5. `npm run demo` (em `apps/gerenciador`) serve a demonstração em `http://localhost:5199`, porta fixa. `npm run demo:build` gera a demonstração em `apps/gerenciador/dist-demo/`.
 R6. `npm run previa` gera `apps/gerenciador/dist-previa/app-previa.html`: um HTML só, com o código, os estilos e as fontes dentro, e título `Specialist Agent App`. Na raiz, `npm run app:previa` gera os dados antes.
 R7. Na demonstração, `boot` devolve `demo: true`, e links para fora abrem em aba nova pelo próprio navegador, sem passar pelo `open` da API.
@@ -39,10 +39,10 @@ R13. Instalados de exemplo que apontam para um item fora do catálogo real são 
 
 - `apps/gerenciador/tests/interface/*.test.tsx` — a janela sobre a demonstração.
 - `apps/gerenciador/tests/interface/janela.test.tsx:19` — API real com `fetch` falso, inclusive o 403 `confirmar`.
-- Sem teste para os cenários (R4), a prévia (R6) e `npm run app` (R9, R10).
+- `apps/gerenciador/tests/interface/textos-e-ci.test.ts` — o cenário `atualizacao` oferece versão maior que a do app (R4, R12).
+- Sem teste para os outros cenários (R4), a prévia (R6) e `npm run app` (R9, R10).
 
 ## Falhas conhecidas
 
 - Nenhum teste de interface roda contra o agente de verdade: a API real só é provada com `fetch` falso (`apps/gerenciador/tests/interface/janela.test.tsx:35`). Um desvio entre agente e janela só aparece nos testes do agente.
-- O comentário diz que `limpo` tira patrocínio, afiliado e Pro, mas o código só esvazia `afiliados` (`apps/gerenciador/src/interface/src/api/demo/index.ts:18`, `:54`).
-- A versão do cenário `atualizacao` é fixa em `1.1.0`, menor que a atual. `apps/gerenciador/src/interface/src/api/demo/index.ts:39`
+- O comentário diz que `limpo` tira patrocínio, afiliado e Pro, mas o código só esvazia `afiliados` (`apps/gerenciador/src/interface/src/api/demo/index.ts:18`, `:59`).

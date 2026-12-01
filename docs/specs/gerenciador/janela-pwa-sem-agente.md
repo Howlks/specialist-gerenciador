@@ -42,7 +42,7 @@ R24. Na demonstração, `open` só abre URL `http:` ou `https:`, com `noopener`.
 - `apps/gerenciador/src/interface/src/pwa.ts:16` — convite de instalar e registro; botão em `apps/gerenciador/src/interface/src/features/shell/InstalarApp.tsx`
 - `apps/gerenciador/src/interface/src/tela-sem-agente.ts:20` — tela sem agente
 - `apps/gerenciador/src/interface/src/api/http.ts:108` — SSE, recarregar e `open`; servidor em `apps/gerenciador/src/agente/servidor.ts:273` e `apps/gerenciador/src/agente/eventos.ts:31`
-- `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:12` — links para fora; demonstração em `apps/gerenciador/src/interface/src/api/demo/index.ts:150`
+- `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:12` — links para fora; demonstração em `apps/gerenciador/src/interface/src/api/demo/index.ts:155`
 - `apps/gerenciador/src/interface/src/App.tsx:27` — atalhos
 - `apps/gerenciador/src/interface/src/features/shell/Sidebar.tsx:11` — menu; `Layout.tsx` (rolagem e faixa), `ConexaoAgente.tsx` (faixa), `SideFoot.tsx` (rodapé)
 
