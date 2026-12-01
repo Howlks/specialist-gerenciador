@@ -48,4 +48,12 @@ describe('abrir pasta ou arquivo', () => {
     await a.open({ path: '/casa' })
     expect(store.get().toasts).toEqual([])
   })
+
+  test('a chamada falhou (agente fora ou com erro): aviso genérico, sem dizer que o caminho sumiu', async () => {
+    const demo = createDemoApi()
+    const api = { ...demo, open: async () => Promise.reject(new Error('sem-agente')) } as never as typeof demo
+    const store = createStore({ ...initialState(await demo.boot()), lang: 'pt' })
+    await createActions(store, api).open({ path: '/casa/SpecialistAgent/open-webui' })
+    expect(store.get().toasts.map((t) => t.text)).toEqual(['Não consegui fazer isso agora.'])
+  })
 })

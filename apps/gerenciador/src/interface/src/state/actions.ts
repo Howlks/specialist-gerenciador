@@ -64,7 +64,9 @@ export function createActions(store: Store, api: SaApi) {
     try {
       ok = await api.open(target)
     } catch {
-      ok = false
+      // A chamada falhou (agente fora ou com erro): não dá para dizer que o caminho sumiu.
+      toast(tr()('err.action'))
+      return
     }
     // null: sem a chave da janela, o aviso de confirmar já apareceu.
     if (ok === false) toast(tr()('err.open'))
