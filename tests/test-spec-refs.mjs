@@ -72,7 +72,14 @@ test("parser: a list of references pairs with a list of names, in order", () => 
   const pairs = (line) => parseRefs(line).map((r) => [r.start, r.symbol]);
   assert.deepEqual(pairs("`a/b.ts:3` e `:9` — `x` e `y`"), [[3, "x"], [9, "y"]]);
   assert.deepEqual(pairs("`a/b.ts:3`, `:9` and `:12` — `x`, `y` and `z`"), [[3, "x"], [9, "y"], [12, "z"]]);
-  assert.deepEqual(pairs("`a/b.ts:3` e `:9` — `x`"), [[3, null], [9, null]]);
+  assert.deepEqual(pairs("`a/b.ts:3` e `:9` — `x`, `y` e `z`"), [[3, null], [9, null]]);
+  const shared = parseRefs("`a/b.ts:3`, `:9` e `c/d.ts:12` — `x`");
+  assert.deepEqual(shared.map((r) => r.sharedSymbol), [undefined, undefined, "x"]);
+  assert.deepEqual(shared[2].group, [
+    { path: "a/b.ts", start: 3, end: null },
+    { path: "a/b.ts", start: 9, end: null },
+    { path: "c/d.ts", start: 12, end: null },
+  ]);
   assert.deepEqual(pairs("`a/b.ts:3` — `x`, `y`; `:9` — `z`"), [[3, "x"], [9, "z"]]);
 });
 
@@ -173,6 +180,21 @@ test("checker: a dotted symbol gets a hint, not a fix", () => {
   const [problem] = checkSpecRefs(files, read);
   assert.equal(problem.suggestion, "`beta` is declared on line 7; check that it belongs to `Other.beta`");
   assert.equal(problem.fix, null);
+});
+
+test("checker: one name after a list must be on one of its lines", () => {
+  const { files, read } = repo({
+    "src/a.ts": SOURCE,
+    "docs/specs/x.md": "- `src/a.ts:1`, `:3` — `alpha`\n- `src/a.ts:1` e `:2` — `beta`\n- `src/a.ts:1` e `:99` — `beta`\n",
+  });
+  const problems = checkSpecRefs(files, read);
+  assert.deepEqual(
+    problems.map((p) => [p.line, p.ref, p.reason, p.suggestion, p.fix]),
+    [
+      [2, "`:2` (last of a list) — beta", "`beta` is not on any line of the list", "`beta` is declared on line 7", null],
+      [3, "`:99` (last of a list) — beta", "line 99 is outside the file (12 lines)", null, null],
+    ],
+  );
 });
 
 test("applyFixes keeps CRLF and skips a fix whose text changed", () => {

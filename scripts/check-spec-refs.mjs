@@ -6,7 +6,8 @@
 // Fenced code blocks are skipped. When the span is followed by " — " and a
 // backticked name (`naJanela`, `Store.load`, `principal()`), that name is the cited symbol.
 // In a list of references ("`:3` e `:9` — `x` e `y`"), each reference gets the name in the
-// same position, and none when the counts differ.
+// same position; a single name after a list ("`:3`, `:9` — `x`") must be on one of its lines;
+// with any other count, no name is checked.
 //
 // Rules:
 //   1. the path resolves to exactly one tracked file: the full path, a unique path suffix,
@@ -83,8 +84,13 @@ export function parseRefs(text, isFile = (span) => span.includes("/") && looksLi
       const last = group[group.length - 1];
       const names = symbolsAfter(content.slice(last.column + last.raw.length));
       // `a.ts:3` — `x`: the first name. `:3` e `:9` — `x` e `y`: one name per reference, in order.
+      // `:3`, `:9` e `:12` — `x`: one name for the whole list, kept on the last reference.
       if (group.length === 1) group[0].symbol = names[0] ?? null;
       else if (names.length === group.length) group.forEach((r, i) => (r.symbol = names[i]));
+      else if (names.length === 1 && SYMBOL.test(names[0])) {
+        last.sharedSymbol = names[0];
+        last.group = group.map(({ path, start, end }) => ({ path, start, end }));
+      }
       for (const r of group) if (r.symbol && !SYMBOL.test(r.symbol)) r.symbol = null;
     }
     refs.push(...onLine);
@@ -204,7 +210,7 @@ export function checkSpecRefs(files, read) {
     const text = read(spec);
     if (text == null) continue;
     for (const ref of parseRefs(text, (span) => looksLikePath(span) && Boolean(resolve(span).file))) {
-      const problem = checkRef(ref, resolve, linesOf);
+      const problem = checkRef(ref, resolve, linesOf) ?? checkShared(ref, resolve, linesOf);
       if (problem) problems.push({ spec, line: ref.line, column: ref.column, ref: describe(ref), ...problem });
     }
   }
@@ -219,7 +225,46 @@ export function symbolName(symbol) {
   return FILE_NAME.test(bare) ? bare : bare.split(".").pop();
 }
 
-const describe = (ref) => (ref.symbol ? `${ref.raw} — ${ref.symbol}` : ref.raw);
+const describe = (ref) => {
+  if (ref.symbol) return `${ref.raw} — ${ref.symbol}`;
+  if (ref.sharedSymbol) return `${ref.raw} (last of a list) — ${ref.sharedSymbol}`;
+  return ref.raw;
+};
+
+/**
+ * A single name after a list of references must be on a line of one of them. Lists with a
+ * reference that is already wrong on its own are left to that reference's problem. No fix.
+ */
+function checkShared(ref, resolve, linesOf) {
+  if (!ref.sharedSymbol) return null;
+  const name = symbolName(ref.sharedSymbol);
+  const word = wordRegExp(name);
+  const cited = [];
+  for (const member of ref.group) {
+    const file = member.path == null ? null : resolve(member.path).file;
+    const lines = file ? linesOf(file) : null;
+    const last = member.end ?? member.start;
+    if (!lines || member.start < 1 || last > lines.length || last < member.start) return null;
+    if (lines.slice(member.start - 1, last).some((l) => word.test(l))) return null;
+    cited.push({ file, lines });
+  }
+  const files = [...new Set(cited.map((c) => c.file))];
+  const where = (lines) => {
+    const found = locate(lines, name);
+    return found.line ? `\`${name}\` is declared on line ${found.line}` : found.hint;
+  };
+  const hints = files
+    .map((file) => where(cited.find((c) => c.file === file).lines))
+    .map((hint, i) => hint && (files.length > 1 ? `${files[i]}: ${hint}` : hint))
+    .filter(Boolean);
+  const reason = `\`${name}\` is not on any line of the list`;
+  return {
+    file: files.length === 1 ? files[0] : null,
+    reason: hints.length ? reason : `${reason}; \`${name}\` is not in ${files.join(", ")}`,
+    suggestion: hints.length ? hints.join("; ") : null,
+    fix: null,
+  };
+}
 const range = (start, end) => (end === null ? `${start}` : `${start}-${end}`);
 
 function checkRef(ref, resolve, linesOf) {
