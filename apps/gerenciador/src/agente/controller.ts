@@ -156,24 +156,32 @@ export function createController(d: Deps) {
     if (hw) send('hw', comPlaca(hw))
   }
 
-  /** A detecção que está rodando e a pasta base que ela mede. */
-  let lendoHw: { base: string; p: Promise<Hardware | null> } | null = null
+  /** O que a detecção mede: a pasta base (o disco livre) e o PATH (as ferramentas). */
+  const chaveHw = () => ctx.base + '\0' + exec.path
+  /** A chave da leitura que está em `hw`. */
+  let hwChave = ''
+  /** A detecção que está rodando e a chave com que foi pedida. */
+  let lendoHw: { chave: string; p: Promise<Hardware | null> } | null = null
 
   function detectHw(refresh = false): Promise<Hardware | null> {
-    if (hw && !refresh) return Promise.resolve(comPlaca(hw))
+    const chave = chaveHw()
+    // Leitura com outra pasta base ou outro PATH (a janela pediu antes de chegar o PATH do shell de login) não serve.
+    if (hw && !refresh && hwChave === chave) return Promise.resolve(comPlaca(hw))
     // Pedido no meio de uma detecção (a do início, outro clique em "Detectar de novo"): espera a mesma, sem outra thread.
-    if (lendoHw && lendoHw.base === ctx.base) return lendoHw.p
-    // A pasta base mudou no meio: detecta de novo depois da que está rodando.
+    if (lendoHw && lendoHw.chave === chave) return lendoHw.p
+    // A pasta base ou o PATH mudou no meio: detecta de novo depois da que está rodando.
     const antes = lendoHw?.p
     const p: Promise<Hardware | null> = (antes ? antes.then(lerHw, lerHw) : lerHw()).finally(() => {
       if (lendoHw?.p === p) lendoHw = null
     })
-    lendoHw = { base: ctx.base, p }
+    lendoHw = { chave, p }
     return p
   }
 
   async function lerHw() {
+    const chave = chaveHw()
     const { result, erro } = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
+    hwChave = chave
     // A thread caiu: a janela recebe o motivo e fica com a última leitura que deu certo (se houver).
     hw = result || { ...(hw || { pc: null, prereqs: {}, discoLivre: null }), erro: erro || {} }
     send('hw', comPlaca(hw))

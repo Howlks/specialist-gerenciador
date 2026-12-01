@@ -117,6 +117,27 @@ describe('Meu PC no agente', () => {
     expect(ctx.base).toBe(outra)
   })
 
+  test('detecção feita antes do PATH do shell de login não serve depois que ele chega', async () => {
+    const ECO_DO_PATH = `setTimeout(() => post({ pc: ${PC_OK}, prereqs: {}, discoLivre: 1, path: workerData.path }), 200)`
+    const { c, inicios } = montar(ECO_DO_PATH)
+    const pathDe = (h: Hardware | null) => (h as (Hardware & { path: string }) | null)?.path
+    // A janela abre o Meu PC enquanto o início ainda procura o PATH do shell de login.
+    const janela = c.detectHw()
+    c.exec.setPath('/opt/login/bin:' + c.exec.path)
+    const inicio = await c.detectHw()
+    await janela
+    expect(inicios()).toBe(2)
+    expect(pathDe(inicio)).toBe(c.exec.path)
+    expect(pathDe(c.hw)).toBe(c.exec.path)
+    // A leitura já acabou com o PATH de antes: o pedido sem "Detectar de novo" também detecta de novo.
+    c.exec.setPath('/opt/outro/bin:' + c.exec.path)
+    expect(pathDe(await c.detectHw())).toBe(c.exec.path)
+    expect(inicios()).toBe(3)
+    // Com o mesmo PATH e a mesma pasta base, fica a leitura que já existe.
+    await c.detectHw()
+    expect(inicios()).toBe(3)
+  })
+
   test('thread do uso que lança: refreshUsage devolve null sem travar', async () => {
     const { c } = montar(ECO_DA_BASE, "throw new Error('histórico quebrado')")
     expect(await c.refreshUsage()).toBeNull()
