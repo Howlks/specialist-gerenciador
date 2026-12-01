@@ -31,11 +31,11 @@ R14. A janela só aceita em `?voltar=` chaves que casam com `^[\w:@./-]{1,200}$`
 - `packages/cli/src/commands/voltar.ts:70` — `voltar`
 - `packages/cli/src/commands/voltar.ts:96` — `cmdVoltar`
 - `packages/cli/src/args.ts:18` — apelido `rollback`; `args.ts:76`, nenhuma opção
-- `packages/cli/src/commands/abrir.ts:37` — `abrirEm`, abre a janela
+- `packages/cli/src/commands/abrir.ts:40` — `abrirEm`, abre a janela
 - `apps/gerenciador/src/agente/controller.ts:77` — `previous`, só o que tem jeito de voltar
 - `apps/gerenciador/src/agente/versoes.ts:59` — `capturar`, `antesDeAtualizar`, `todas`, `usada`
 - `apps/gerenciador/src/agente/rpc.ts:150` — RPC `rollback`, com `naJanela`
-- `apps/gerenciador/src/interface/src/main.tsx:35` — leitura de `?voltar=`
+- `apps/gerenciador/src/interface/src/pedido-da-url.ts:26` — leitura de `?voltar=`
 
 ## Testes
 
@@ -44,5 +44,5 @@ R14. A janela só aceita em `?voltar=` chaves que casam com `^[\w:@./-]{1,200}$`
 
 ## Falhas conhecidas
 
-- `abrirEm` lê `flags.semJanela` (`packages/cli/src/commands/abrir.ts:41`), que o `voltar` nunca recebe (`packages/cli/src/args.ts:76`): a janela sempre abre.
-- suspeita: uma chave com caractere fora de `^[\w:@./-]` (por exemplo, espaço no nome da pasta de uma skill, `skill:<nome>`) é ignorada em silêncio pela janela (`apps/gerenciador/src/interface/src/main.tsx:35`), depois de o terminal mandar confirmar nela.
+- `abrirEm` lê `flags.semJanela` (`packages/cli/src/commands/abrir.ts:44`), que o `voltar` nunca recebe (`packages/cli/src/args.ts:76`): a janela sempre abre.
+- suspeita: uma chave com caractere fora de `^[\w:@./-]` (por exemplo, espaço no nome da pasta de uma skill, `skill:<nome>`) é ignorada em silêncio pela janela (`apps/gerenciador/src/interface/src/pedido-da-url.ts:26`), depois de o terminal mandar confirmar nela.

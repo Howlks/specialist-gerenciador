@@ -6,6 +6,8 @@ export const recursos = {
   'req.removeTitle': (n) => (n === 1 ? 'Remover 1 item?' : `Remover ${n} itens?`),
   'req.disableTitle': (n) => (n === 1 ? 'Desligar 1 item?' : `Desligar ${n} itens?`),
   'req.fromSite': 'Pedido vindo do site. Nada muda antes de você confirmar.',
+  'req.fromLink': 'Pedido vindo de um link. Nada muda antes de você confirmar.',
+  'req.fromApp': 'Pedido vindo do terminal ou do conector. Nada muda antes de você confirmar.',
   'req.waiting': 'Chegou outro pedido. Ele abre quando você fechar esta confirmação.',
   'req.scanning': 'Procurando o que está instalado neste computador...',
   'req.none': 'Nada disso está instalado (ou ligado) neste computador.',

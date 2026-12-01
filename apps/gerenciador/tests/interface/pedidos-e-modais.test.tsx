@@ -7,6 +7,7 @@ import type { SaEvents } from '../../src/shared/api'
 import type { PlanRequest } from '../../src/shared/types'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
+import { pedidoDaUrl } from '../../src/interface/src/pedido-da-url'
 import { AppProvider, type AllActions, useActions } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
@@ -120,6 +121,29 @@ describe('pedido pendente e modais', () => {
     expect(store.get().nextRequest).toBeNull()
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
     expect(store.get().modal).toBeNull()
+  })
+
+  test('a confirmação em lote diz de onde veio o pedido', async () => {
+    const { evento } = await mount({ pendente: { ids: ['superpowers'], from: 'link', action: 'remove' } })
+    const dialog = await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
+    expect(within(dialog).getByText(/Pedido vindo de um link/)).toBeTruthy()
+    expect(within(dialog).queryByText(/Pedido vindo do site/)).toBeNull()
+    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+    evento({ ids: ['playwright-mcp'], from: 'app', action: 'disable' })
+    expect(within(await screen.findByRole('dialog', { name: /Desligar 1 item\?/ })).getByText(/Pedido vindo do terminal ou do conector/)).toBeTruthy()
+  })
+
+  test('o abrir do terminal (?de=terminal) vira pedido de origem app, e o plano não diz que veio do site', async () => {
+    const api = createDemoApi()
+    history.replaceState(null, '', '/?instalar=ollama,kokoro')
+    expect(await pedidoDaUrl(api)).toEqual({ ids: ['ollama', 'kokoro'], from: 'site' })
+    expect(location.search).toBe('')
+    history.replaceState(null, '', '/?instalar=ollama&de=terminal')
+    const pedido = await pedidoDaUrl(api)
+    expect(pedido).toEqual({ ids: ['ollama'], from: 'app' })
+    const { store } = await mount({ url: pedido })
+    await waitFor(() => expect(store.get().modal).toMatchObject({ type: 'plan', plan: expect.anything() }))
+    expect(screen.queryByText(/Pedido vindo do site/)).toBeNull()
   })
 
   test('pedido da URL que não abre nada não esconde o pendente do agente', async () => {

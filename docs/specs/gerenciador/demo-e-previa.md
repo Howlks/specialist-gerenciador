@@ -28,7 +28,7 @@ R13. Instalados de exemplo que apontam para um item fora do catálogo real são 
 - `apps/gerenciador/src/interface/src/api/demo/index.ts:19` — cenários, versão e API falsa
 - `apps/gerenciador/src/interface/src/api/demo/data.ts:60` — dados de exemplo; filtro pelo catálogo
 - `apps/gerenciador/src/interface/src/api/demo/jobs.ts`, `apps/gerenciador/src/interface/src/api/demo/account.ts`, `apps/gerenciador/src/interface/src/api/demo/versoes.ts` — fila, conta e versões falsas
-- `apps/gerenciador/src/interface/src/main.tsx:51` — sem service worker nem chave na demonstração; pedidos pela URL
+- `apps/gerenciador/src/interface/src/main.tsx:20` — sem service worker nem chave na demonstração; pedidos pela URL
 - `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:24` — link para fora na demonstração
 - `apps/gerenciador/vite.demo.config.ts:12` — flag, porta, saídas e fontes embutidas
 - `apps/gerenciador/scripts/previa.mjs:13` — HTML único
