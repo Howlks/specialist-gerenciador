@@ -48,26 +48,28 @@ function UpdateStatus() {
 
 /**
  * "Avisar quando uma tarefa terminar". Com os avisos bloqueados no navegador, não liga e diz onde liberar. Ao ligar
- * com a permissão em aberto, pede no clique e só liga se a pessoa permitir.
+ * com a permissão em aberto, pede no clique e só liga se a pessoa permitir. O clique segue o que o interruptor mostra,
+ * não o ajuste gravado: ligado e bloqueado aparece desligado, e o clique depois de liberar pelo cadeado liga.
  */
 function NotifyRow({ on, save }: { on: boolean; save: (notify: boolean) => void }) {
   const { t } = useI18n()
   const [perm, setPerm] = useState<PermissaoAvisos>(permissaoAvisos)
   const negado = perm === 'denied'
+  const mostrado = on && !negado
   return (
     <SwitchRow
       title={t('set.notify')}
       sub={negado ? t('set.notifyBlocked') : t('set.notifySub')}
-      checked={on && !negado}
+      checked={mostrado}
       onChange={() => {
         const agora = permissaoAvisos()
         setPerm(agora)
-        if (on && agora !== 'denied') return save(false)
+        if (mostrado) return save(false)
         if (agora === 'denied') return
-        if (agora !== 'default') return save(true)
+        if (agora !== 'default') return on ? undefined : save(true)
         void pedirAvisos().then((r) => {
           setPerm(r)
-          if (r === 'granted') save(true)
+          if (r === 'granted' && !on) save(true)
         })
       }}
     />

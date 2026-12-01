@@ -294,4 +294,30 @@ describe('interruptor de avisos nos Ajustes (item 2)', () => {
     expect(salvos).toEqual([{ notify: true }])
     expect(chave().getAttribute('aria-checked')).toBe('true')
   })
+
+  test('ligado e bloqueado, a pessoa libera pelo cadeado: o primeiro clique liga, sem gravar desligado', async () => {
+    permissao = 'denied'
+    const { salvos, chave } = await tela(true)
+    expect(chave().getAttribute('aria-checked')).toBe('false')
+    permissao = 'granted'
+    await act(async () => {
+      fireEvent.click(chave())
+    })
+    expect(salvos).not.toContainEqual({ notify: false })
+    expect(pedir).not.toHaveBeenCalled()
+    expect(chave().getAttribute('aria-checked')).toBe('true')
+    expect(screen.queryByText(/O navegador bloqueou os avisos/)).toBeNull()
+  })
+
+  test('ligado e bloqueado, a permissão volta a "perguntar": o clique pergunta e liga se a pessoa permitir', async () => {
+    permissao = 'denied'
+    const { salvos, chave } = await tela(true)
+    permissao = 'default'
+    await act(async () => {
+      fireEvent.click(chave())
+    })
+    expect(pedir).toHaveBeenCalledTimes(1)
+    expect(salvos).not.toContainEqual({ notify: false })
+    expect(chave().getAttribute('aria-checked')).toBe('true')
+  })
 })
