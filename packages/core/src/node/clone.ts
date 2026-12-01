@@ -32,6 +32,16 @@ function pastaDoGit(dir: string): string | null {
   }
 }
 
+/** A pasta que tem o config: num worktree, a pasta do git (`.git/worktrees/<nome>`) não tem; o arquivo `commondir` leva à comum. */
+function pastaDoConfig(git: string): string {
+  try {
+    const comum = readFileSync(join(git, 'commondir'), 'utf8').trim()
+    return comum ? resolve(git, comum) : git
+  } catch {
+    return git
+  }
+}
+
 /** O `url` do remoto `origin` no config do git, ou null. */
 function origemDoConfig(texto: string): string | null {
   let naOrigem = false
@@ -53,7 +63,7 @@ export function conferirClone(dir: string, url: string): PastaDoClone {
   if (!git) return 'sem-git'
   let config: string
   try {
-    config = readFileSync(join(git, 'config'), 'utf8')
+    config = readFileSync(join(pastaDoConfig(git), 'config'), 'utf8')
   } catch {
     return 'sem-git'
   }

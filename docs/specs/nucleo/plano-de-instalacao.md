@@ -31,12 +31,12 @@ R20. No Mac, um item não pulado do tipo `one` cuja linha `mac` começa por `bre
 R21. `tx` troca os textos dos passos (`TXT`) e `prereqTx` os dos pré-requisitos. `localize` troca o item só para gerar os passos: o `m` do plano continua o item original.
 R22. Para todos os itens não pulados: nível de segurança `risco` (o revisado, ou o automático sem revisão) gera o aviso `risco`, o primeiro da lista ("A análise de segurança achou risco em"); `models` gera o de modelos de vários GB; `gh.estrelas` menor que `limiteEstrelas` gera o de projetos novos, com o número do catálogo no texto; `{TORCH}` em `i` ou `run` gera o da versão do PyTorch (`cuda` ou `cpu`).
 R23. `{TORCH}` só é trocado nos comandos `all` do `repo`. Em `pip.pkgs` e em `cmd.c` fica literal.
-R24. O plano não confere pasta nenhuma. Quem confere é o executor (`packages/cli/src/install/execute.ts:77` e `apps/gerenciador/src/agente/jobs.ts:99`), com `conferirClone`, que lê o `.git/config` sem rodar o git: pasta do `unlessExists` que é clone do endereço de `cloneOf` (sem diferença de maiúsculas, `.git`, barra no fim ou `git@`) é usada como está, sem atualizar, e o passo é pulado; pasta que existe e não é clone desse endereço, ou não é clone, faz o passo falhar com a pasta e o endereço na mensagem, sem mexer nela.
+R24. O plano não confere pasta nenhuma. Quem confere é o executor (`packages/cli/src/install/execute.ts:77` e `apps/gerenciador/src/agente/jobs.ts:99`), com `conferirClone`, que lê o `.git/config` sem rodar o git (num worktree ou submódulo, `.git` é um arquivo que aponta para a pasta do git; num worktree, o config é o da pasta comum, indicada pelo `commondir`): pasta do `unlessExists` que é clone do endereço de `cloneOf` (sem diferença de maiúsculas, `.git`, barra no fim ou `git@`) é usada como está, sem atualizar, e o passo é pulado; pasta que existe e não é clone desse endereço, ou não é clone, faz o passo falhar com a pasta e o endereço na mensagem, sem mexer nela.
 
 ## Arquivos
 
 - `packages/core/src/plan.ts:69` — `itemSteps`
-- `packages/core/src/node/clone.ts:51` — `conferirClone`, a pasta que já existe no lugar do clone
+- `packages/core/src/node/clone.ts:61` — `conferirClone`, a pasta que já existe no lugar do clone
 - `packages/core/src/plan.ts:160` — `planNotices`; `:181` — `planWarnings`
 - `packages/core/src/plan.ts:246` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
@@ -48,11 +48,11 @@ R24. O plano não confere pasta nenhuma. Quem confere é o executor (`packages/c
 
 - `packages/core/test/core.test.ts:130` — plano por sistema, `repo` com `unlessExists` e `msgWin`/`msgMac`, marketplace repetido, `cmd /c` no Windows, `{TORCH}`, `why`, ordem dos pré-requisitos, `installsClaude`, Homebrew no Mac
 - `packages/core/test/plano-de-instalacao.test.ts` — item pulado por falta de comando não puxa pré-requisito (R19); avisos de risco, `none`, PyTorch e projeto novo com o limite do catálogo, sem itens pulados (R15, R22)
-- `packages/core/test/plano-de-instalacao.test.ts` — `cloneOf` em `repo` e `skilldir` (R10, R11); `packages/core/test/pasta-do-clone.test.ts`, `packages/cli/test/pasta-do-clone.test.ts` e `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — pasta existente de outro endereço falha sem mudar, clone do mesmo endereço é usado (R24)
+- `packages/core/test/plano-de-instalacao.test.ts` — `cloneOf` em `repo` e `skilldir` (R10, R11); `packages/core/test/pasta-do-clone.test.ts`, `packages/cli/test/pasta-do-clone.test.ts` e `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — pasta existente de outro endereço falha sem mudar, clone do mesmo endereço é usado, também num worktree e num submódulo (R24)
 - Sem teste para `found: null` (R16).
 
 ## Falhas conhecidas
 
 - Nenhum passo fixa commit, versão ou hash: o clone pega o HEAD e os comandos `npx`/`uvx` pegam a última versão (`packages/core/src/plan.ts:118`, `:128`).
-- Clone do mesmo endereço que já existe é reaproveitado sem atualizar e sem conferir se está inteiro nem em que commit está (`packages/core/src/node/clone.ts:51`).
+- Clone do mesmo endereço que já existe é reaproveitado sem atualizar e sem conferir se está inteiro nem em que commit está (`packages/core/src/node/clone.ts:61`).
 - A pasta base do gerenciador é um literal `'SpecialistAgent'` (`apps/gerenciador/src/agente/env.ts:63`), não o `BASE_DIR_NAME` do núcleo.
