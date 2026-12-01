@@ -27,11 +27,11 @@ jobs:
         with:
           node-version: 24
       - name: Buscar estrelas, contribuidores e datas no GitHub
-        run: node scripts/atualizar.mjs
+        run: node scripts/update.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Verificar a segurança do código das skills, plugins, mods e conectores
-        run: node scripts/seguranca.mjs
+        run: node scripts/security.mjs
       - name: Gerar o catálogo
         run: node scripts/build.mjs
       - name: Salvar se algo mudou

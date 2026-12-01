@@ -51,5 +51,5 @@ R15. `next.config.ts` uses `trailingSlash: false` (each page comes out as `<rota
 
 - The site depends on GitHub Pages, which on the free plan requires a public repository.
 - The 404 is the only page without the content policy meta (`apps/web/src/app/global-not-found.tsx:12`).
-- CI does not publish to a `*.github.io` address: there CNAME comes out empty (R5) and `.github/workflows/publicar-site.yml:48` requires a non-empty CNAME (`test -s`). `scripts/publicar-site.mjs:16`, on the other hand, only checks that the file exists and accepts an empty CNAME.
+- CI does not publish to a `*.github.io` address: there CNAME comes out empty (R5) and `.github/workflows/publicar-site.yml:48` requires a non-empty CNAME (`test -s`). `scripts/publish-site.mjs:16`, on the other hand, only checks that the file exists and accepts an empty CNAME.
 - See also [maintenance-mode.md](maintenance-mode.md) and [seo.md](seo.md).

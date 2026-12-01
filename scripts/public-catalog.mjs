@@ -1,0 +1,79 @@
+// Joins the curated catalog with the GitHub stats and builds the public file.
+// Used by the site build and by the Specialist Agent CLI.
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildSecurity, shouldScan } from "./security-rules.mjs";
+
+const DATA = join(dirname(fileURLToPath(import.meta.url)), "..", "data");
+const readIfExists = (name, defaultValue) => (existsSync(join(DATA, name)) ? JSON.parse(readFileSync(join(DATA, name), "utf8")) : defaultValue);
+
+
+// Security seal: build checks + code scan (data/seguranca.json) + curation review.
+function sealOf(item, s, { seguranca, revisao, estatisticas, limite }) {
+  const raw = seguranca.conteudo?.[item.repo] || null;
+  const conteudo = shouldScan(item) ? raw : null;
+  // Programs and libraries do not have their code read, but the package the install command runs (npx, uvx) is checked.
+  const dePacotes = !conteudo && raw && Array.isArray(raw.achados) ? raw.achados.filter((a) => a.pacote) : [];
+  const seg = buildSecurity({ item, stats: s, conteudo, dePacotes, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
+  seg.verificadoEm = seg.verificadoEm || estatisticas.atualizadoEm || null;
+  seg.achados = seg.achados.map(({ trecho, linha, ...a }) => a);
+  return seg;
+}
+
+// An item that the security analysis marks as risk only installs with the advanced use warning accepted, on the site, in the manager
+// and in the terminal, and it leaves the regular packs. The curation review overrides the bot.
+const RISK_WARNING = "A análise de segurança marcou este projeto como risco. Leia os pontos encontrados na seção Segurança antes de instalar.";
+const RISK_WARNING_EN = "The security analysis flagged this project as a risk. Read the findings in the Security section before installing.";
+export const effectiveLevel = (seg) => (seg && ((seg.revisado && seg.revisado.nivel) || seg.nivel)) || "ok";
+function gateRisk(item) {
+  if (effectiveLevel(item.seg) !== "risco" || item.avancado) return item;
+  return { ...item, avancado: 1, risco: RISK_WARNING, en: { ...(item.en || {}), risco: RISK_WARNING_EN } };
+}
+
+export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("seguranca.json", { conteudo: {} }), revisao = readIfExists("seguranca-revisao.json", {}) }) {
+  const limite = config.curadoria?.limiteEstrelas ?? 500;
+  const itens = catalogo.itens.map((item) => {
+    const s = estatisticas.repos[item.repo] || {};
+    return gateRisk({
+      ...item,
+      os: { win: 1, mac: 1, linux: 1, ...(item.os || {}) },
+      deps: item.deps || [],
+      need: item.need || [],
+      gh: {
+        estrelas: s.estrelas ?? 0,
+        contribuidores: s.contribuidores ?? 0,
+        apoio: !!s.apoio,
+        licenca: s.licenca ?? null,
+        push: s.push ?? null,
+        criado: s.criado ?? null,
+        arquivado: !!s.arquivado,
+        linguagem: s.linguagem ?? null,
+        tamanho: s.tamanho ?? null,
+      },
+      seg: sealOf(item, s, { seguranca, revisao, estatisticas, limite }),
+    });
+  });
+  const atRisk = new Set(itens.filter((m) => effectiveLevel(m.seg) === "risco").map((m) => m.id));
+  const noRisk = (p) => {
+    if (p.avancado) return p;
+    const mods = p.mods.filter((id) => !atRisk.has(id));
+    return mods.length && mods.length < p.mods.length ? { ...p, mods } : p;
+  };
+  return {
+    nome: config.marca.nome,
+    site: config.marca.url || null,
+    versao: catalogo.versao,
+    atualizadoEm: estatisticas.atualizadoEm,
+    limiteEstrelas: config.curadoria?.limiteEstrelas ?? 500,
+    categorias: catalogo.categorias,
+    tipos: catalogo.tipos,
+    ambientes: catalogo.ambientes,
+    prerequisitos: catalogo.prerequisitos,
+    prerequisitosInfo: catalogo.prerequisitosInfo || {},
+    temas: catalogo.temas || {},
+    en: catalogo.en || {},
+    itens,
+    pacotes: catalogo.pacotes.map(noRisk),
+  };
+}

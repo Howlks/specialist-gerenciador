@@ -1,0 +1,178 @@
+// atual.json and the loader (iniciar.mjs): written via temporary file and rename, and the loader repairs an
+// atual.json that cannot be read. Everything in a temporary folder, with fake versions.
+import { spawnSync } from 'node:child_process'
+import { linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { LOADER, agentPaths } from '../src/agent/paths.ts'
+import { markVersion } from '../src/agent/installation.ts'
+
+const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
+/** A link to the current file: overwriting changes the link; a rename leaves the link with the previous content. */
+const photoByLink = (file: string) => {
+  const link = file + '.link'
+  linkSync(file, link)
+  return () => readFileSync(link, 'utf8')
+}
+
+/** An agent folder with fake versions and the real loader. `state` is the text of agente.json, next to it. */
+function build(versions: Record<string, string>, current: string | null, state: string | null = null) {
+  const raiz = tmp()
+  const dir = join(raiz, 'agente')
+  mkdirSync(join(dir, 'versoes'), { recursive: true })
+  if (state !== null) writeFileSync(join(raiz, 'agente.json'), state)
+  for (const [v, code] of Object.entries(versions)) {
+    mkdirSync(join(dir, 'versoes', v, 'dist'), { recursive: true })
+    writeFileSync(join(dir, 'versoes', v, 'dist', 'specialist-agent.mjs'), code)
+  }
+  writeFileSync(join(dir, 'iniciar.mjs'), LOADER)
+  if (current !== null) writeFileSync(join(dir, 'atual.json'), current)
+  const rodar = ({ antes = [], prova = '' }: { antes?: string[]; prova?: string } = {}) => spawnSync(process.execPath, [...antes, join(dir, 'iniciar.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROVA: prova } })
+  return { dir, raiz, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')) }
+}
+
+/** A module loaded before the loader (`--require`) that logs to stderr each fsync and each rename. */
+function diskSpy(folder: string): string[] {
+  const file = join(folder, 'espiao.cjs')
+  writeFileSync(
+    file,
+    [
+      "const fs = require('node:fs')",
+      "const { basename } = require('node:path')",
+      'const { fsyncSync, renameSync } = fs',
+      "fs.fsyncSync = (fd) => (process.stderr.write('[fsync]\\n'), fsyncSync(fd))",
+      "fs.renameSync = (de, para) => (process.stderr.write('[troca ' + basename(String(para)) + ']\\n'), renameSync(de, para))",
+      "require('node:module').syncBuiltinESMExports()",
+    ].join('\n'),
+  )
+  return ['--require', file]
+}
+
+describe('markVersion writes through a temporary file and a rename', () => {
+  it('atual.json and the loader are replaced whole and no temporary file is left', () => {
+    const c = agentPaths('linux', tmp())
+    markVersion(c, '3.1.0')
+    writeFileSync(c.carregador, '// carregador antigo')
+    const currentBefore = photoByLink(c.atual)
+    const loaderBefore = photoByLink(c.carregador)
+    markVersion(c, '3.2.0')
+    expect(JSON.parse(currentBefore())).toEqual({ versao: '3.1.0' })
+    expect(loaderBefore()).toBe('// carregador antigo')
+    expect(JSON.parse(readFileSync(c.atual, 'utf8'))).toEqual({ versao: '3.2.0', anterior: '3.1.0' })
+    expect(readFileSync(c.carregador, 'utf8')).toBe(LOADER)
+    expect(readdirSync(c.agente).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'iniciar.mjs.link'])
+  })
+})
+
+describe('loader: an atual.json that cannot be read', { timeout: 30000 }, () => {
+  const VERSIONS = { '3.2.0': "console.log('SUBIU 3.2.0')", '3.10.0': "console.log('SUBIU 3.10.0')", '3.9.0.baixando': "console.log('SUBIU baixando')" }
+
+  it('cut in the middle: opens the newest installed version and rewrites atual.json', () => {
+    const m = build(VERSIONS, '{"versao":"3.10')
+    const r = m.rodar()
+    expect(r.status).toBe(0)
+    expect(r.stdout).toContain('SUBIU 3.10.0')
+    expect(r.stderr).toContain('atual.json')
+    expect(m.atual()).toEqual({ versao: '3.10.0', anterior: '3.2.0' })
+    // Repaired: the next start opens without a warning.
+    const again = m.rodar()
+    expect(again.stdout).toContain('SUBIU 3.10.0')
+    expect(again.stderr).toBe('')
+  })
+
+  it('empty, without the version or missing: also repairs', () => {
+    for (const current of ['', '{"anterior":"3.2.0"}', '[]', null]) {
+      const m = build(VERSIONS, current)
+      expect(m.rodar().stdout).toContain('SUBIU 3.10.0')
+      expect(m.atual().versao).toBe('3.10.0')
+    }
+  })
+
+  it('a repaired version that does not even load rolls back to the other installed one', () => {
+    const m = build({ '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "throw new Error('quebrou')" }, '{"ver')
+    expect(m.rodar().stdout).toContain('SUBIU 3.2.0')
+    expect(m.atual()).toEqual({ versao: '3.2.0', ruins: ['3.3.0'] })
+  })
+
+  describe('with a downloaded version still waiting to install', () => {
+    const DOWNLOADED = { '3.1.0': "console.log('SUBIU 3.1.0')", '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "console.log('SUBIU 3.3.0')" }
+    const state = (versao: unknown) => JSON.stringify({ token: 'x'.repeat(43), geracao: 2, versao })
+
+    it('opens the last version that started (the one in agente.json), not the downloaded one, and the previous one is the installed one below it', () => {
+      const m = build(DOWNLOADED, '{"versao":"3.2', state('3.2.0'))
+      const r = m.rodar()
+      expect(r.stdout).toContain('SUBIU 3.2.0')
+      expect(r.stderr).toContain('a última versão que subiu, a 3.2.0')
+      expect(m.atual()).toEqual({ versao: '3.2.0', anterior: '3.1.0' })
+    })
+
+    it('the oldest installed version that started has no previous one', () => {
+      const m = build(DOWNLOADED, '', state('3.1.0'))
+      expect(m.rodar().stdout).toContain('SUBIU 3.1.0')
+      expect(m.atual()).toEqual({ versao: '3.1.0' })
+    })
+
+    it('agente.json without a version, with a version that is not installed or unreadable: the newest installed one counts', () => {
+      for (const e of [state(undefined), state('9.9.9'), state(3), '{"versao":"3.1', 'null']) {
+        const m = build(DOWNLOADED, '{"versao":"3.2', e)
+        const r = m.rodar()
+        expect(r.stdout, e).toContain('SUBIU 3.3.0')
+        expect(r.stderr, e).toContain('a versão instalada mais nova, a 3.3.0')
+        expect(m.atual(), e).toEqual({ versao: '3.3.0', anterior: '3.2.0' })
+      }
+    })
+  })
+
+  it('if even rewriting fails, it opens the chosen version anyway and warns with the error code', () => {
+    const m = build(VERSIONS, null)
+    // atual.json is a folder with content: it cannot be read and the rename fails on any system.
+    mkdirSync(join(m.dir, 'atual.json'))
+    writeFileSync(join(m.dir, 'atual.json', 'dentro.txt'), 'x')
+    const r = m.rodar()
+    expect(r.stdout).toContain('SUBIU 3.10.0')
+    expect(r.status).toBe(0)
+    expect(r.stderr).toMatch(/atual\.json nem regravar \(E[A-Z]+\)/)
+    expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'iniciar.mjs', 'versoes'])
+    expect(readFileSync(join(m.dir, 'atual.json', 'dentro.txt'), 'utf8')).toBe('x')
+  })
+
+  it('with no installed version: exits with an error that says what to do, without creating atual.json', () => {
+    const m = build({}, '{"ver')
+    const r = m.rodar()
+    expect(r.status).not.toBe(0)
+    expect(r.stderr).toContain('npx specialist-agent abrir')
+    expect(readFileSync(join(m.dir, 'atual.json'), 'utf8')).toBe('{"ver')
+  })
+
+  it('the repair flushes atual.json to disk (fsync) before the rename', () => {
+    const m = build(VERSIONS, '{"versao":"3.10')
+    const r = m.rodar({ antes: diskSpy(m.raiz) })
+    expect(r.stdout).toContain('SUBIU 3.10.0')
+    expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(['[fsync]', '[troca atual.json]'])
+  })
+
+  it('the proof spent on the update restart replaces atual.json whole, with fsync, and leaves no temporary file', () => {
+    const before = '{"versao":"3.3.0","anterior":"3.2.0","prova":0}'
+    const m = build({ '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "console.log('SUBIU 3.3.0')" }, before)
+    const photo = photoByLink(join(m.dir, 'atual.json'))
+    const r = m.rodar({ antes: diskSpy(m.raiz), prova: '1' })
+    expect(r.stdout).toContain('SUBIU 3.3.0')
+    expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(['[fsync]', '[troca atual.json]'])
+    expect(photo()).toBe(before)
+    expect(m.atual()).toEqual({ versao: '3.3.0', anterior: '3.2.0', prova: 1, provaEm: expect.any(Number) })
+    expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'versoes'])
+    // Another start (command, MCP, link) does not use up the proof: nothing is written.
+    expect(m.rodar({ antes: diskSpy(m.raiz) }).stderr).toBe('')
+  })
+
+  it('the rollback to the previous one replaces atual.json whole and leaves no temporary file', () => {
+    const before = '{"versao":"3.3.0","anterior":"3.2.0","prova":0}'
+    const m = build({ '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "throw new Error('quebrou')" }, before)
+    const photo = photoByLink(join(m.dir, 'atual.json'))
+    expect(m.rodar().stdout).toContain('SUBIU 3.2.0')
+    expect(photo()).toBe(before)
+    expect(m.atual()).toEqual({ versao: '3.2.0', ruins: ['3.3.0'] })
+    expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'versoes'])
+  })
+})

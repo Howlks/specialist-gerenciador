@@ -36,18 +36,18 @@ function refreshPath(os: OS, home: string) {
 }
 
 /** The system error code (EACCES, ENOTDIR...), in parentheses, when there is one. */
-const codigoDoErro = (err: unknown) => {
+const errorCode = (err: unknown) => {
   const code = (err as NodeJS.ErrnoException | null)?.code
   return code ? ` (${code})` : ''
 }
 
 /** Creates the folder; without permission (or with a file in the path), warns and returns false instead of throwing. */
-function criarPasta(path: string, indent: string): boolean {
+function createFolder(path: string, indent: string): boolean {
   try {
     mkdirSync(path, { recursive: true })
     return true
   } catch (err) {
-    say(c.red(`${indent}Não consegui criar a pasta ${tilde(path)}${codigoDoErro(err)}.`))
+    say(c.red(`${indent}Não consegui criar a pasta ${tilde(path)}${errorCode(err)}.`))
     return false
   }
 }
@@ -56,14 +56,14 @@ function criarPasta(path: string, indent: string): boolean {
  * What the step did: `rodou` (touched the disk or ran a command), `pulou` (went on without changing anything:
  * warning, link, folder that already existed, marketplace already added) or `falhou` (stops the item).
  */
-type Feito = 'rodou' | 'pulou' | 'falhou'
+type Done = 'rodou' | 'pulou' | 'falhou'
 
-function runStep(s: Step, indent: string): Feito {
+function runStep(s: Step, indent: string): Done {
   if (s.type === 'mkdir') {
     // A folder that already existed is not a leftover of this error: it may hold the previous installation.
-    const jaExistia = existsSync(s.path)
-    if (!criarPasta(s.path, indent)) return 'falhou'
-    return jaExistia ? 'pulou' : 'rodou'
+    const alreadyExisted = existsSync(s.path)
+    if (!createFolder(s.path, indent)) return 'falhou'
+    return alreadyExisted ? 'pulou' : 'rodou'
   }
   if (s.type === 'msg') {
     say(c.yellow(wrap(s.text, indent.length)))
@@ -120,7 +120,7 @@ export interface Summary {
 
 /** Runs the plan in order and returns the summary. */
 export function executePlan(plan: Plan): Summary {
-  if (!criarPasta(plan.base, '  ')) {
+  if (!createFolder(plan.base, '  ')) {
     // Without the base folder nothing runs: every active item gets a problem and the summary comes out anyway.
     say(c.red('  Nada foi instalado.'))
     const summary: Summary = { ok: [], manual: [], skipped: plan.items.filter((it) => it.status === 'skip'), failed: plan.items.filter((it) => it.status !== 'skip') }
@@ -152,19 +152,19 @@ export function executePlan(plan: Plan): Summary {
     const lacking = it.m.need.filter((id) => still.has(id))
     if (lacking.length) say(c.yellow(`    Atenção: falta ${lacking.map((id) => plan.labels[id] || id).join(', ')}. Pode não funcionar.`))
     // Steps that touched the disk before an error: nothing is undone on its own, so the user gets to know which ones.
-    const rodaram: Step[] = []
+    const ran: Step[] = []
     const ok = it.steps.every((s) => {
-      const feito = runStep(s, '    ')
-      if (feito === 'rodou') rodaram.push(s)
-      return feito !== 'falhou'
+      const done = runStep(s, '    ')
+      if (done === 'rodou') ran.push(s)
+      return done !== 'falhou'
     })
     if (!ok) {
       summary.failed.push(it)
       say(c.red(`    Algo deu errado em ${it.m.name}.`))
-      if (rodaram.length) {
+      if (ran.length) {
         comSobras = true
         say(c.yellow('    Não desfiz o que já tinha rodado antes do erro. Ficou no lugar:'))
-        for (const s of rodaram) say(c.dim(`      ${s.type === 'mkdir' ? '' : '$ '}${stepText(s)}`))
+        for (const s of ran) say(c.dim(`      ${s.type === 'mkdir' ? '' : '$ '}${stepText(s)}`))
       }
     } else if (it.status === 'manual') {
       summary.manual.push(it)

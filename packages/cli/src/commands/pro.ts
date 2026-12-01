@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { commandExists } from '@specialist-agent/core/node/prereqs'
 import type { Flags } from '../args.ts'
-import { APOIE_URL, buyUrl, copyPackFiles, listPacks, planPackCopy, proRepo, PRO_DIR, syncProRepo, type CopyFile, type Decision, type ProPack } from '../pro/repo.ts'
+import { SUPPORT_URL, buyUrl, copyPackFiles, listPacks, planPackCopy, proRepo, PRO_DIR, syncProRepo, type CopyFile, type Decision, type ProPack } from '../pro/repo.ts'
 import { BRAND, CLI, ask, c, fail, isInteractive, isYes, norm, say, tilde, wrap } from '../ui.ts'
 
 type Env = Record<string, string | undefined>
@@ -16,7 +16,7 @@ function printProInfo(env: Env) {
   say(wrap(`O ${BRAND} Pro, com pacotes feitos pela casa, ainda não abriu. Tudo o que o ${BRAND} faz hoje continua grátis.`, 2))
   say()
   say('  ' + c.bold('Para apoiar o projeto'))
-  say(`    ${APOIE_URL}`)
+  say(`    ${SUPPORT_URL}`)
   if (buy) say(`    Pro  ${buy}`)
   say()
   say('  ' + c.bold('Quem já tem acesso ao repositório do Pro'))
@@ -32,7 +32,7 @@ function explainAccess(env: Env, error?: string) {
   say(wrap('1. Aceite o convite que chegou no e-mail da sua conta do GitHub.', 4))
   say(wrap('2. Entre no GitHub neste computador. O jeito mais fácil é instalar o GitHub CLI e rodar gh auth login e depois gh auth setup-git.', 4))
   say(wrap(`3. Rode de novo: ${CLI} pro instalar`, 4))
-  say(`  Para apoiar o projeto: ${APOIE_URL}`)
+  say(`  Para apoiar o projeto: ${SUPPORT_URL}`)
   if (buy) say(`  Pro: ${buy}`)
   const last = String(error || '').trim().split(/\r?\n/).filter(Boolean).pop()
   if (last) say(c.dim(`  Mensagem do git: ${last}`))

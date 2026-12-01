@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { gerarDados, versaoNoNpm } from '../../../scripts/dados.mjs'
-import { validarCatalogo, validarFiltros } from '../../../scripts/validar.mjs'
+import { generateData, main, npmVersion } from '../../../scripts/data.mjs'
+import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
-import { checarConfigCursos, idDoYouTube, montarCursosPublicos, validarCursos } from '../../../scripts/cursos.mjs'
-import { montarFeedApp } from '../../../scripts/feed-app.mjs'
+import { checkCoursesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
+import { buildAppFeed } from '../../../scripts/feed-app.mjs'
 import { giscusLigado, montarConfigPublica, temApoio } from '@/lib/config'
 
 const RAIZ = join(__dirname, '..', '..', '..')
@@ -24,7 +24,7 @@ const configSecreta = {
 }
 
 describe('build dos dados', () => {
-  const dados = gerarDados({ catalogo: ler('data/catalogo.json'), estatisticas: ler('data/estatisticas.json'), config, cursos: ler('data/cursos.json'), agora: new Date('2026-11-01T12:00:00Z') })
+  const dados = generateData({ catalogo: ler('data/catalogo.json'), estatisticas: ler('data/estatisticas.json'), config, cursos: ler('data/cursos.json'), agora: new Date('2026-11-01T12:00:00Z') })
   it('catálogo com todos os itens e packs, igual ao catalog/catalog.json', () => {
     expect(dados.catalogo.itens).toHaveLength(ler('data/catalogo.json').itens.length)
     expect(dados.catalogo.pacotes).toHaveLength(ler('data/catalogo.json').pacotes.length)
@@ -33,7 +33,7 @@ describe('build dos dados', () => {
   it('para com o catálogo inconsistente', () => {
     const catalogo = ler('data/catalogo.json')
     catalogo.pacotes[0].mods.push('nao-existe')
-    expect(() => gerarDados({ catalogo, estatisticas: ler('data/estatisticas.json'), config })).toThrow(/não existe/)
+    expect(() => generateData({ catalogo, estatisticas: ler('data/estatisticas.json'), config })).toThrow(/não existe/)
   })
   it('uso avançado: o aviso precisa vir nos dois idiomas', () => {
     const catalogo = ler('data/catalogo.json')
@@ -44,7 +44,7 @@ describe('build dos dados', () => {
     catalogo.pacotes[0].avancado = 1
     let erro = ''
     try {
-      gerarDados({ catalogo, estatisticas: ler('data/estatisticas.json'), config })
+      generateData({ catalogo, estatisticas: ler('data/estatisticas.json'), config })
     } catch (e) {
       erro = String((e as Error).message)
     }
@@ -56,14 +56,14 @@ describe('build dos dados', () => {
     expect(Object.keys(dados.app)).toEqual(['versao', 'geradoEm', 'app', 'afiliados', 'apoio', 'cursos'])
     expect(dados.app.cursos).toBe(false)
     expect(dados.app.app.agente).toEqual(config.app.agente)
-    expect(montarFeedApp({ config: { app: { versao: '9.9.9', agente: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } } }).app.agente).toEqual({ url: '', sha256: '' })
+    expect(buildAppFeed({ config: { app: { versao: '9.9.9', agente: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } } }).app.agente).toEqual({ url: '', sha256: '' })
     // This repository (Howlks/specialist-gerenciador) and its old name (HerbertJulio/specialist-agent, owner transition) are accepted.
     for (const repo of ['HerbertJulio/specialist-agent', 'Howlks/specialist-gerenciador']) {
       const agente = { url: `https://github.com/${repo}/releases/download/v3.3.0/specialist-agent-3.3.0.tgz`, sha256: 'b'.repeat(64) }
-      expect(montarFeedApp({ config: { app: { versao: '3.3.0', agente } } }).app.agente).toEqual(agente)
+      expect(buildAppFeed({ config: { app: { versao: '3.3.0', agente } } }).app.agente).toEqual(agente)
       expect(montarConfigPublica({ app: { versao: '3.3.0', agente } }).app.agente).toEqual(agente)
     }
-    const falso = montarFeedApp({ agora: new Date('2026-11-01T12:00:00Z'), config: configSecreta })
+    const falso = buildAppFeed({ agora: new Date('2026-11-01T12:00:00Z'), config: configSecreta })
     const texto = JSON.stringify(falso)
     expect(falso.apoio.temPix).toBe(true)
     for (const s of [...Object.values(SEGREDOS), 'chave-secreta', 'anuncie@exemplo.com', 'pro.example', 'a.example']) expect(texto).not.toContain(s)
@@ -71,25 +71,25 @@ describe('build dos dados', () => {
   it('cursos: só campos públicos, sem vídeo pago nem PDF', () => {
     const campos = ['id', 'status', 'titulo', 'subtitulo', 'nivel', 'duracao', 'preco', 'checkout', 'certificado', 'gratis', 'en', 'modulos']
     expect(dados.cursos.cursos.every((c: object) => Object.keys(c).every((k) => campos.includes(k)))).toBe(true)
-    const falsos = montarCursosPublicos({ cursos: [{ id: 't', status: 'aberto', titulo: 'C', checkout: 'http://inseguro.example', notaInterna: 'segredo', modulos: [{ titulo: 'M', aulas: [{ titulo: 'Paga', previa: false, video: 'SECRETVID01', pdf: 'a.pdf' }, { titulo: 'Prévia', previa: true, video: 'https://youtu.be/PREVIEW0001' }] }] }] })
+    const falsos = buildPublicCourses({ cursos: [{ id: 't', status: 'aberto', titulo: 'C', checkout: 'http://inseguro.example', notaInterna: 'segredo', modulos: [{ titulo: 'M', aulas: [{ titulo: 'Paga', previa: false, video: 'SECRETVID01', pdf: 'a.pdf' }, { titulo: 'Prévia', previa: true, video: 'https://youtu.be/PREVIEW0001' }] }] }] })
     const t = JSON.stringify(falsos)
     expect(t).not.toMatch(/SECRETVID01|a\.pdf|segredo/)
     expect(falsos.cursos[0].modulos[0].aulas[1].video).toBe('PREVIEW0001')
     expect(falsos.cursos[0].checkout).toBe('')
-    expect(validarCursos({}).length).toBe(1)
-    expect(idDoYouTube('javascript:alert(1)')).toBe('')
+    expect(validateCourses({}).length).toBe(1)
+    expect(youTubeId('javascript:alert(1)')).toBe('')
   })
   it('recusa a chave secreta do Supabase', () => {
     const jwt = (role: string) => 'x.' + Buffer.from(JSON.stringify({ role })).toString('base64url') + '.y'
-    expect(checarConfigCursos({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: jwt('service_role') }).some((e: string) => e.includes('service_role'))).toBe(true)
-    expect(checarConfigCursos({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_secret_abc' }).length).toBeGreaterThan(0)
-    expect(checarConfigCursos({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_publishable_abc' })).toEqual([])
+    expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: jwt('service_role') }).some((e: string) => e.includes('service_role'))).toBe(true)
+    expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_secret_abc' }).length).toBeGreaterThan(0)
+    expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_publishable_abc' })).toEqual([])
   })
   it('npm: só conta a versão 3 ou mais nova; sem internet é "não publicado"', async () => {
     const resposta = (version: string) => (async () => new Response(JSON.stringify({ version }))) as unknown as typeof fetch
-    expect(await versaoNoNpm(resposta('2.13.0'))).toBe('')
-    expect(await versaoNoNpm(resposta('3.0.1'))).toBe('3.0.1')
-    expect(await versaoNoNpm((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBe('')
+    expect(await npmVersion(resposta('2.13.0'))).toBe('')
+    expect(await npmVersion(resposta('3.0.1'))).toBe('3.0.1')
+    expect(await npmVersion((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBe('')
   })
 })
 
@@ -123,7 +123,7 @@ describe('comentários (giscus)', () => {
 describe('ids do catálogo', () => {
   const catalogo = ler('data/catalogo.json')
   const comId = (id: string) => ({ ...catalogo, itens: catalogo.itens.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, id })) })
-  const erros = (id: string) => validarCatalogo({ catalogo: comId(id), estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}:`) && /id "/.test(e))
+  const erros = (id: string) => validateCatalog({ catalogo: comId(id), estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}:`) && /id "/.test(e))
   it('recusa id que começa como um código de setup (sa-, pac-, plug-), em qualquer caixa', () => {
     for (const id of ['sa-tools', 'pac-video', 'plug-x', 'SA-tools', 'Plug-x']) {
       expect(erros(id).length, id).toBeGreaterThan(0)
@@ -135,14 +135,19 @@ describe('ids do catálogo', () => {
     expect(erros('pacman')).toEqual([])
     expect(erros('Com Espaço').length).toBeGreaterThan(0)
     const pack = { ...catalogo, pacotes: [{ ...catalogo.pacotes[0], id: 'sa-pack' }, ...catalogo.pacotes.slice(1)] }
-    expect(validarCatalogo({ catalogo: pack, estatisticas: null }).join()).toMatch(/pack sa-pack: id "sa-pack" não pode começar/)
+    expect(validateCatalog({ catalogo: pack, estatisticas: null }).join()).toMatch(/pack sa-pack: id "sa-pack" não pode começar/)
   })
 })
 
 describe('campos dos filtros no catálogo', () => {
   it('usos, IAs, acesso, offline e disco só com valores conhecidos', () => {
-    expect(validarFiltros({ usos: ['dados'], alvos: ['cursor'], acesso: 'chave', offline: 1, disco: 40 }, 'item x')).toEqual([])
-    const erros = validarFiltros({ usos: ['dados', 'dados'], alvos: ['vscode'], acesso: 'grátis', offline: 'sim', disco: -1 }, 'item x').join('\n')
+    expect(validateFilters({ usos: ['dados'], alvos: ['cursor'], acesso: 'chave', offline: 1, disco: 40 }, 'item x')).toEqual([])
+    const erros = validateFilters({ usos: ['dados', 'dados'], alvos: ['vscode'], acesso: 'grátis', offline: 'sim', disco: -1 }, 'item x').join('\n')
     for (const campo of ['usos', 'alvos', 'acesso', 'offline', 'disco']) expect(erros).toContain(`"${campo}"`)
   })
+})
+
+it('the data script exports its entry point as main, the name scripts/build.mjs imports', () => {
+  expect(typeof main).toBe('function')
+  expect(readFileSync(join(RAIZ, 'scripts', 'build.mjs'), 'utf8')).toContain('import { main } from "./data.mjs"')
 })

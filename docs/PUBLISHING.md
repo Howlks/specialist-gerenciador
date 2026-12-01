@@ -59,12 +59,12 @@ No store, no Microsoft or Apple developer account and no certificate are needed:
 
 On 2026-11-07 the repository moved from `HerbertJulio/specialist-agent` to the Howlks organization, and today it is `Howlks/specialist-gerenciador`. GitHub redirects the old address `HerbertJulio/specialist-agent` here (code, pages and Release downloads) as long as nobody creates a repository with that name again. **Never create `HerbertJulio/specialist-agent`:** the redirect ends and the old agents stop updating.
 
-**`Howlks/specialist-agent` is a different repository** (the context-controller library, created on 2026-11-21). It does not redirect here and **must never appear in a package URL**: not in `REPO_DO_PACOTE`, `data/config.json`, `/app.json` or the URL rules. The agent, the site, the feed and the installers refuse it, and installed agents never accepted it.
+**`Howlks/specialist-agent` is a different repository** (the context-controller library, created on 2026-11-21). It does not redirect here and **must never appear in a package URL**: not in `PACKAGE_REPO`, `data/config.json`, `/app.json` or the URL rules. The agent, the site, the feed and the installers refuse it, and installed agents never accepted it.
 
 Installed 3.2.0 agents only accept packages from `github.com/HerbertJulio/specialist-agent/releases/...`. So that they update by themselves, the switch happens in two steps:
 
-1. **Transition release** (the first one after 3.2.0). The agent, the site, the installers and the `/app.json` feed accept Release URLs of `Howlks/specialist-gerenciador` and of `HerbertJulio/specialist-agent`. The address recorded in `data/config.json` stays the old one (`REPO_DO_PACOTE` in `scripts/ligar-agente.mjs`), and GitHub redirects the download to this repository's Release. The 3.2.0 agents download this release and, from then on, accept both addresses.
-2. **New address.** When the conditions below are met, switch `REPO_DO_PACOTE` to `Howlks/specialist-gerenciador`. The next release already goes out with the new address.
+1. **Transition release** (the first one after 3.2.0). The agent, the site, the installers and the `/app.json` feed accept Release URLs of `Howlks/specialist-gerenciador` and of `HerbertJulio/specialist-agent`. The address recorded in `data/config.json` stays the old one (`PACKAGE_REPO` in `scripts/link-agent-release.mjs`), and GitHub redirects the download to this repository's Release. The 3.2.0 agents download this release and, from then on, accept both addresses.
+2. **New address.** When the conditions below are met, switch `PACKAGE_REPO` to `Howlks/specialist-gerenciador`. The next release already goes out with the new address.
 
 When the old address can be dropped (all conditions):
 
@@ -73,7 +73,7 @@ When the old address can be dropped (all conditions):
 
 Anyone still on 3.2.0 after that no longer updates by themselves. Running the install command from the site again is enough: the installers accept both addresses.
 
-When `HerbertJulio/specialist-agent` can be removed from the rules that accept the address (`urlDoPacote` in `apps/gerenciador/src/agente/pacote.ts`, `pacoteAgente` in `apps/web/src/lib/config.ts` and in `scripts/feed-app.mjs`, and the two installers), all conditions:
+When `HerbertJulio/specialist-agent` can be removed from the rules that accept the address (`urlDoPacote` in `apps/gerenciador/src/agente/pacote.ts`, `pacoteAgente` in `apps/web/src/lib/config.ts`, `agentPackage` in `scripts/feed-app.mjs`, and the two installers), all conditions:
 
 - step 2 has shipped: `data/config.json` and the published `/app.json` point to `Howlks/specialist-gerenciador`, and no new release writes the old address again;
 - at least one full release has gone by after step 2 (so going back to the previous version does not need the old address);

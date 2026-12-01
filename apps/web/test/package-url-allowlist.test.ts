@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { montarFeedApp } from '../../../scripts/feed-app.mjs'
+import { buildAppFeed } from '../../../scripts/feed-app.mjs'
 import { urlDoPacote } from '../../gerenciador/src/agente/pacote'
 import { montarConfigPublica } from '@/lib/config'
 
@@ -69,7 +69,7 @@ describe('package URL allowlist: the same rule in all five copies', () => {
   })
 
   it.each(CASES)('agent feed (scripts/feed-app.mjs): %s -> %s', (url, ok) => {
-    expect(montarFeedApp({ config: { app: { versao: '3.3.0', agente: { url, sha256: SHA } } } }).app.agente).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
+    expect(buildAppFeed({ config: { app: { versao: '3.3.0', agente: { url, sha256: SHA } } } }).app.agente).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
   })
 
   it('instalar.sh: its real app.json check (the node -e script) gives the same answers', () => {

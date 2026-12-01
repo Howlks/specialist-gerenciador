@@ -31,7 +31,7 @@ R15. The `guardar` of `recomendar` and the `proposta` of R11 never include an it
 
 **Outside the connector**
 R16. `recomendar` and `ver_contexto` make no network request and do not write to disk: the order of `instalar` uses only the loaded catalog (R5).
-R18. The build writes `tok` into each item of the generated catalog: the estimate (`estimarTokens`) of the listing line with the description from `SKILL.md`, or with the plugin's parts, read from the shallow clone that `scripts/seguranca.mjs:98` already makes. An item without a clone has no `tok`. `instalar` returns `tokens` equal to `tok` with `estimado: true` (the text shows `~`); without `tok`, `tokens` is `null`. `ctx` does not change: the site reads it.
+R18. The build writes `tok` into each item of the generated catalog: the estimate (`estimarTokens`) of the listing line with the description from `SKILL.md`, or with the plugin's parts, read from the shallow clone that `scripts/security.mjs:98` already makes. An item without a clone has no `tok`. `instalar` returns `tokens` equal to `tok` with `estimado: true` (the text shows `~`); without `tok`, `tokens` is `null`. `ctx` does not change: the site reads it.
 R19. `perfil <nome>` and `perfil --restaurar` in the terminal show what changes and ask `[s/N]` before writing, as in `core/cli-install.md` R10, but without `--sim`: the question always shows (`planned/shared-profiles.md` R20). Any answer other than yes cancels with 0 and nothing changes. `--simular` does not ask. Without an interactive terminal, it exits with 1 and nothing changes. With the agent running and a window connected, the question moves to the window (`planned/profiles-screen.md` R22).
 
 ## Files
@@ -43,14 +43,14 @@ R19. `perfil <nome>` and `perfil --restaurar` in the terminal show what changes 
 - `packages/core/src/node/controlador/uso.ts` (new) — usage per item, taken from `apps/gerenciador/src/interface/src/state/derived.ts:55` (R11)
 - `packages/core/src/controlador/perfis.ts:151` — threshold in `sugerirPerfil` (R6); `packages/core/src/controlador/tipos.ts:138` — `ConfigPerfis` with `orcamento` and `roteador` (R2, R9)
 - `packages/core/src/controlador/roteador.ts:7-15` — router description and body with `recomendar` (R2); `packages/core/src/controlador/tokens.ts:6` — item estimate (R18)
-- `scripts/seguranca.mjs:98` — the clone that `tok` comes from (R18)
+- `scripts/security.mjs:98` — the clone that `tok` comes from (R18)
 - `packages/cli/src/commands/perfil.ts:36` — the question before writing (R19)
 
 ## Tests
 
 - **Suggest:** `packages/core/test/conselheiro.test.ts` (new) — fake home with `caveman` pinned, the `web` profile applied before and a fake catalog with items `ok`, `atencao`, `risco`, of advanced use and one that `remotion-video` already enables: "editar um vídeo com legenda" suggests `video`, `ligar` has `remotion-video` and `vid@mkt`, `guardar` has neither `caveman` nor `hooky@mkt`, `instalar` comes out in the R5 order, with the pack in `motivo`, without the `risco` one, without the advanced-use one and without the item already installed; "xyzzy" without `package.json` gives `semSinal`; an empty task with `remotion` in `package.json` gives `video`; with `remotion`, `@remotion/cli`, `react` and `react-dom` it gives `perfil: null` and `empate` with `video` and `web`. `packages/core/test/controller-pure.test.ts` — `sugerirPerfil` below 2 points gives `null` (R4 to R7, R15, R18).
 - **Budget:** `packages/core/test/conselheiro.test.ts` — valid and invalid `orcamento` and `roteador`; default ceiling 10000; the `specialist.json` beats the `perfis.json`; `antesDoPerfil` equal to the `total` after `restaurar`; `proposta` above the ceiling, in the R11 order; with `ENABLE_TOOL_SEARCH=false`, the connector counts in full and `ver_contexto` returns the `dica`; router and connector stay with the library empty and go away with `roteador: false` (R2, R9 to R12).
-- **Change:** `packages/cli/test/controlador.test.ts` — `recomendar` does not call `pedir`; the ids of `instalar` go through `open_in_app`; `ativar_perfil` and `restaurar_contexto` return the plan and the `comando` and do not change the fake home (`snapshot`); with no active profile, `restaurado: false`. `packages/cli/test/cli.test.ts` — `perfil <nome>` asks, cancels, refuses `--sim` and exits with 1 without a terminal (R8, R13, R14, R19).
+- **Change:** `packages/cli/test/controller.test.ts` — `recomendar` does not call `pedir`; the ids of `instalar` go through `open_in_app`; `ativar_perfil` and `restaurar_contexto` return the plan and the `comando` and do not change the fake home (`snapshot`); with no active profile, `restaurado: false`. `packages/cli/test/cli.test.ts` — `perfil <nome>` asks, cancels, refuses `--sim` and exits with 1 without a terminal (R8, R13, R14, R19).
 - **Network:** `packages/core/test/conselheiro.test.ts` — `recomendar` and `ver_contexto` with `fetch` swapped for one that fails do not change the fake home (R16).
 
 ## Known failures

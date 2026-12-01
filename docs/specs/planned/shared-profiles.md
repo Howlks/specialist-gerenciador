@@ -15,7 +15,7 @@ R3. `decodePerfil` gives `forma` when: the text is over 12000 characters; the pr
 R4. The `SA-`, `PLUG-` and `PAC-` codes stay as they are (`core/setup-codes.md` R1 to R9). A `SAP-` gives `isSetupCode` false and `decodeCode` `[]`, and `readLink` rejects it (`packages/core/src/link.ts:31`): no current reader reads it as a list of items. `decodePerfil` of `SA-`, `PLUG-`, `PAC-` or of text with no prefix gives `forma`.
 R5. `versao` must be an integer. Greater than 1 gives `versao`, without reading the rest. With `versao` 1, a field the reader does not know is ignored and does not come back on export. A change that breaks the format bumps `versao`; the prefix does not change.
 R6. The build rejects an item or pack id that starts with `sap-`, in any case, as it already does with `sa-`, `pac-` and `plug-` (`core/setup-codes.md` R7).
-R7. `codigoDaIssue` only extracts an `SA-`, `PLUG-` or `PAC-` code that is not glued to a letter, digit, `_` or `-`: from `SAP-abc-SA-defg` it does not extract `SA-defg` (`operations/community-showcase.md` R3).
+R7. `issueCode` only extracts an `SA-`, `PLUG-` or `PAC-` code that is not glued to a letter, digit, `_` or `-`: from `SAP-abc-SA-defg` it does not extract `SA-defg` (`operations/community-showcase.md` R3).
 
 **Export**
 R8. `specialist-agent perfil exportar <id>` prints the code of the profile (default or the user's own) in the format of `--formato` (R10). It writes nothing and makes no network request. With no id it is a usage error; an unknown id gives the error of `core/controller-profiles.md` R17.
@@ -53,20 +53,20 @@ R26. `perfil importar` and `perfil exportar` do not talk to the local agent or t
 - `packages/cli/src/commands/perfil.ts:54` — `exportar` and `importar` actions; `packages/cli/src/args.ts:82` — `atualizar` and `formato` in `perfil` (R8, R10, R12, R25)
 - `packages/cli/src/commands/perfil-compartilhar.ts` (new) — preview, question and the order of R21; reuses `printPlan` and `printAdvanced` (`packages/cli/src/install/print.ts:36`, `:81`) and `executePlan`
 - `packages/cli/src/controlador.ts:9` — `abrirControlador` receives the catalog from `--atualizar` (R12)
-- `scripts/validar.mjs:23` — `sap` in the reserved prefix (R6); `scripts/comunidade.mjs:25` — `codigoDaIssue` (R7)
+- `scripts/validate.mjs:23` — `sap` in the reserved prefix (R6); `scripts/community.mjs:25` — `issueCode` (R7)
 
 ## Tests
 
 - **Code:** `packages/core/test/core.test.ts` — `SAP-` round trip; same profile, same code; one case per `forma` reason in R3; `versao` 2; new field ignored; control becomes a space; `isSetupCode`, `decodeCode` and `readLink` (`packages/core/test/link.test.ts`) do not read `SAP-` (R1 to R5). `apps/web/test/dados.test.ts` — `sap-x` rejected, `sapo` accepted (R6). `apps/web/test/comunidade.test.ts` — `SAP-abc-SA-defg` gives no code (R7).
 - **Export:** `packages/cli/test/perfil-compartilhado.test.ts` (new) — fake home and fake catalog: `ligados`, `guardados` and the count of what was left out; `--formato sa` with the same ids; invalid `--formato` is a usage error; the three exit-1 cases of R11; nothing written and `fetch` replaced by one that fails (R8 to R11).
 - **Preview:** the same file — each exit 1 and the message of R12; id `video` becomes `video-2`; `--ia cursor` is a usage error; the preview carries the plan, the enables and stashes, `economia`, the weight with `~` (and the count of items without an estimate) and each item's seal (with one `sem selo`); an item to install at `risco` prints the preview, exits with 1 without asking, with and without `--simular`, and leaves the home unchanged; `--simular` without `risco` does not ask, does not call `executePlan` and exits with 0 (`snapshot`) (R13 to R19).
-- **Apply:** the same file, with a fake `executePlan` as in `packages/cli/test/avancado.test.ts` — "no" leaves everything unchanged; "yes" writes, runs only the catalog ids (a note with `; rm -rf` is only printed) and applies; a `failed` or `manual` item writes and does not apply, exits with 1; `--sim` gives "não serve para o comando perfil" (`packages/cli/src/args.ts:127`); `--restaurar` afterwards goes back to `antes`; no network request nor request to the local agent (fake `fetch` that fails) (R20 to R23, R26).
+- **Apply:** the same file, with a fake `executePlan` as in `packages/cli/test/advanced.test.ts` — "no" leaves everything unchanged; "yes" writes, runs only the catalog ids (a note with `; rm -rf` is only printed) and applies; a `failed` or `manual` item writes and does not apply, exits with 1; `--sim` gives "não serve para o comando perfil" (`packages/cli/src/args.ts:127`); `--restaurar` afterwards goes back to `antes`; no network request nor request to the local agent (fake `fetch` that fails) (R20 to R23, R26).
 - **Local profile:** `packages/core/test/controller-pure.test.ts` — `excluir` and `incluir` by catalog id, `excluir` wins (R24); `perfil exportar` and `importar` as an action, not as a profile id; `--formato` with `importar` and `--atualizar` with `exportar` are usage errors (R25).
 
 ## Known failures
 
 - `iguais` only compares the controller id (`ia:tipo:nome`) and the name (`packages/core/src/controlador/perfis.ts:128-131`): `excluir: ["<id do catálogo>"]` does not match, and `guardados` would not work without R24.
-- `codigoDaIssue` uses `\b` (`scripts/comunidade.mjs:25`): `SAP-abc-SA-defg` gives `SA-defg`, because `-` is not a word character. Checked with the expression; a base64url `SAP-` can have `-SA-` in the middle.
+- `issueCode` uses `\b` (`scripts/community.mjs:25`): `SAP-abc-SA-defg` gives `SA-defg`, because `-` is not a word character. Checked with the expression; a base64url `SAP-` can have `-SA-` in the middle.
 - `abrirControlador` only loads the program's or the cache's catalog (`packages/cli/src/controlador.ts:11-19`); `--atualizar` does not reach the controller.
 - The catalog has no token cost: only `ctx`, in 81 of the 144 items (`data/catalogo.json`), which the site adds up in `apps/web/src/features/setup/resolver.ts:30-39`. Outside this spec: the token estimate in the build belongs to `planned/advisor.md` R18; without it, R17 adds 0 and says how many items have no number.
 - The catalog's install commands put everything in Claude Code (`packages/core/src/plan.ts:128`): hence R14. Outside this spec: applying and installing the profile in Cursor and Codex (owner: `manage-cursor-and-codex`).

@@ -11,7 +11,7 @@ The MCP connector returns, in `get_item` and `install_plan`, the item's guide: h
 **`get_item`**
 R1. `get_item` gains `guia`: `{ comoFunciona, vemJunto, status, efeitos, disco, acesso, leu }`. `status`, `efeitos`, `disco` and `acesso` come from `guiaDoItem(m, { os, base, home })`, with the connector's `os`, `base` from `defaultBase()` and `home` from `homedir()`. `vemJunto` are the ids that `resolveDeps` (`packages/core/src/resolve.ts:59`) adds to the item, without the item itself. `comoFunciona` is `textoDoTipo(catalogo, kind, lang)`: `tiposInfo[kind]` in the connector's language (`core/mcp-connector.md` R11), with `en.tiposInfo[kind]` in English and the Portuguese text when the English one is missing; with no text, `null`.
 R2. A catalog without `tiposInfo` (stored or downloaded before `planned/guides-and-tips.md` R1) leaves `comoFunciona` `null`, with no error; the rest of the guide stands.
-R3. `guia.leu` is never `null`. Without `seg`, it is `{ analisado: false }`. With `seg`, it is the `leu` of guides-and-tips R8 plus `analisado: true`. Compact mode deletes null fields (`podar`, `packages/cli/src/mcp/tools.ts:125`): that is why the lack of analysis is an object, not `null`.
+R3. `guia.leu` is never `null`. Without `seg`, it is `{ analisado: false }`. With `seg`, it is the `leu` of guides-and-tips R8 plus `analisado: true`. Compact mode deletes null fields (`prune`, `packages/cli/src/mcp/tools.ts:125`): that is why the lack of analysis is an object, not `null`.
 R4. With `analisado: true`, `guia.naoConfere` carries the fixed list of guides-and-tips R9 (natural-language injection, what a hook's script does beyond the patterns, secrets and binary content), in short sentences in English, always in English like `tip` (`core/mcp-connector.md` R11).
 
 **`install_plan`**
@@ -20,7 +20,7 @@ R6. The top of `install_plan` gains `comoFunciona`, an object from `kind` to tex
 R7. `guiaDoItem` accepts `plano` (an `ItemPlan`, `packages/core/src/plan.ts:62`) in `opcoes`: with it, it uses its `status` and `steps` and does not call `itemSteps`; without it, it calls as today. Without `os`, `guia.ts` does not build `status` or `efeitos`; `disco`, `acesso` and `leu` come from the pure functions `discoDe`, `acessoDe` and `leuDe`, which `guiaDoItem` already uses and `guia.ts` starts to export. Changes `planned/guides-and-tips.md` R3.
 
 **Compact mode and network**
-R8. `--compacto` keeps `guia` whole: `podar` only removes empty fields, `tip`, `dica` and `securityCheck`. `securityCheck` stays cut; `guia.leu` is its short form.
+R8. `--compacto` keeps `guia` whole: `prune` only removes empty fields, `tip`, `dica` and `securityCheck`. `securityCheck` stays cut; `guia.leu` is its short form.
 R9. `get_item` and `install_plan` still make no network request, do not write to disk and do not run anything (`core/mcp-connector.md` R7). The guide uses only the loaded catalog.
 
 **What the AI is told to do**
@@ -35,7 +35,7 @@ R11. The explanation does not replace the advanced-use warning: `advancedUse` st
 - `packages/core/src/guia.ts` (new, from guides-and-tips) — optional `plano`, `discoDe`, `acessoDe`, `leuDe` exported and `textoDoTipo(catalogo, kind, lang)` (R1, R2, R7)
 - `packages/core/src/types.ts:111` — `Catalog` gains `tiposInfo?` and `en?`, today read by cast (`packages/core/src/filters.ts:342`)
 - `packages/cli/src/mcp/tools.ts:188` — `get_item` with `guia` (R1 to R4); `:219` — `install_plan` with `guia`, `comoFunciona` and `naoConfere` (R5, R6)
-- `packages/cli/src/mcp/tools.ts:80`, `:98`, `:104` — descriptions and `curta` (R10); `:125` — `podar` (R3, R8)
+- `packages/cli/src/mcp/tools.ts:80`, `:98`, `:104` — descriptions and `curta` (R10); `:125` — `prune` (R3, R8)
 - `docs/specs/core/mcp-connector.md`, `docs/specs/planned/guides-and-tips.md`, `docs/specs/planned/hosted-connector.md` — change together
 
 ## Tests
@@ -43,8 +43,8 @@ R11. The explanation does not replace the advanced-use warning: `advancedUse` st
 - **Guide in `get_item`:** `packages/cli/test/cli.test.ts` ("conector MCP") — item with `skilldir` and item with `claude mcp add`: `guia.efeitos`, `vemJunto` of an item with `deps`, `comoFunciona` in `en` and in `pt`, item without `seg` with `leu: { analisado: false }`, item with `seg` and null `conteudo` with `leu.codigo` `nao-leu` and `naoConfere` (R1 to R4).
 - **Guide in `install_plan`:** `packages/cli/test/cli.test.ts` — `pack:jogos-roblox`: each item's `guia.efeitos` matches `steps` (same count, order and command), `skip` item with empty `efeitos`, `comoFunciona` only with the plan's types, `naoConfere` once (R5, R6).
 - **Core:** `packages/core/test/guia.test.ts` — with `plano`, `itemSteps` is not called and the result is equal to the one without `plano`; without `os`, no `status` and `efeitos`; `textoDoTipo` with and without `tiposInfo` and without the English (R2, R7).
-- **Compact and network:** `packages/cli/test/controlador.test.ts` — with `compacto: true`, `guia.efeitos`, `guia.leu` (also `{ analisado: false }`) and `comoFunciona` stay and `securityCheck` does not; every catalog item goes through `get_item` with `fetch` swapped for one that throws, with no error and the fake home unchanged (R3, R8, R9).
-- **Texts:** `packages/cli/test/controlador.test.ts` — the descriptions of `get_item`, `install_plan` and `open_in_app` cite `guia` or "explaining"; neither they nor `naoConfere` contain "safe", "secure" or "seguro"; `advancedUse` equal to before (R10, R11).
+- **Compact and network:** `packages/cli/test/controller.test.ts` — with `compacto: true`, `guia.efeitos`, `guia.leu` (also `{ analisado: false }`) and `comoFunciona` stay and `securityCheck` does not; every catalog item goes through `get_item` with `fetch` swapped for one that throws, with no error and the fake home unchanged (R3, R8, R9).
+- **Texts:** `packages/cli/test/controller.test.ts` — the descriptions of `get_item`, `install_plan` and `open_in_app` cite `guia` or "explaining"; neither they nor `naoConfere` contain "safe", "secure" or "seguro"; `advancedUse` equal to before (R10, R11).
 
 ## Known failures
 

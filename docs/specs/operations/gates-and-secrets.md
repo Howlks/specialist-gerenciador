@@ -24,7 +24,7 @@ R8. npm uses no secret: publishing is through OIDC.
 R9. `SPECIALIST_CATALOG_URL`: https address the terminal downloads the catalog from with `--atualizar`.
 R10. `SPECIALIST_PRO_REPO` (format `dono/repositorio`), `SPECIALIST_PRO_URL` (accepts `https:` or `http:`; another scheme is ignored): repository and page of Pro.
 R11. `SA_HOME`: changes the agent's home folder. `SA_SEM_INSTALAR`: runs the agent from the package, without copying. The Pro folder is always at `~/.specialist-agent/pro`.
-R12. `SA_NO_NET`: turns off the agent's network and skips the registry and OSV check of `scripts/seguranca.mjs`; the install CI runs with it on. `MANUTENCAO=1`: applies maintenance mode in a local build.
+R12. `SA_NO_NET`: turns off the agent's network and skips the registry and OSV check of `scripts/security.mjs`; the install CI runs with it on. `MANUTENCAO=1`: applies maintenance mode in a local build.
 R13. Installers: `SA_SITE`, `SA_PACOTE`, `SA_NODE_PROPRIO`, `SA_SEM_INICIO`, `SA_SEM_ABRIR`.
 R14. `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH`: read by the context controller, the same way the AIs themselves read them.
 
@@ -46,8 +46,8 @@ R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back t
 - `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`seguranca.yml:43` only on the schedule)
 - `.github/workflows/lancar-versao.yml:41,142` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
-- `packages/cli/src/pro/repo.ts`, `dono.ts` — Pro; `apps/web/src/lib/config.ts:44-80` — what the site reads and hides
-- `scripts/feed-app.mjs:22-38`, `scripts/cursos.mjs:99-109` — agent feed and course check
+- `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:44-80` — what the site reads and hides
+- `scripts/feed-app.mjs:22-38`, `scripts/courses.mjs:99-109` — agent feed and course check
 - `data/config.json` — public configuration; `docs/PUBLISHING.md` — how to turn it on
 
 ## Tests

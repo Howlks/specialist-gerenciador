@@ -11,12 +11,12 @@ import { encodeSetup } from '@specialist-agent/core/codes'
 import { buildPlan } from '@specialist-agent/core/plan'
 import { parseArgs, UsageError } from '../src/args.ts'
 import { loadCliCatalog } from '../src/context.ts'
-import { destinoAbrir } from '../src/commands/abrir.ts'
-import { temNaPrevia } from '../src/commands/instalar.ts'
+import { openDestination } from '../src/commands/open.ts'
+import { hasInPreview } from '../src/commands/install.ts'
 import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, expandIds, TOOLS } from '../src/mcp/tools.ts'
-import { donoDoPro } from '../src/pro/dono.ts'
-import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, proRepoOf, APOIE_URL } from '../src/pro/repo.ts'
+import { proOwner } from '../src/pro/owner.ts'
+import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, proRepoOf, SUPPORT_URL } from '../src/pro/repo.ts'
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 const TMP = mkdtempSync(join(tmpdir(), 'sa-cli-test-'))
@@ -24,39 +24,39 @@ const ok = (cond: unknown, msg: string) => expect(cond, msg).toBeTruthy()
 const eq = (a: unknown, b: unknown, msg: string) => expect(a, msg).toEqual(b)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 function throws(fn: () => unknown, msg: string, check: (e: any) => boolean = () => true) {
-  let erro: unknown = null
+  let error: unknown = null
   try {
     fn()
   } catch (e) {
-    erro = e
+    error = e
   }
-  expect(erro, msg).toBeTruthy()
-  expect(check(erro), msg).toBe(true)
+  expect(error, msg).toBeTruthy()
+  expect(check(error), msg).toBe(true)
 }
 const rejects = (p: Promise<unknown>, msg: string) => expect(p, msg).rejects.toBeTruthy()
 
 describe('terminal', () => {
-  it('mcp: as ferramentas do catálogo chamam o selo de análise, nunca de verificação', () => {
-    for (const nome of ['search_catalog', 'get_item']) {
-      const d = TOOLS.find((t) => t.name === nome)!.description
-      expect(d, nome).toMatch(/security analysis/)
-      expect(d, nome).not.toMatch(/verified|verify|security check|safe|guarantee/i)
+  it('mcp: the catalog tools call the seal an analysis, never a verification', () => {
+    for (const name of ['search_catalog', 'get_item']) {
+      const d = TOOLS.find((t) => t.name === name)!.description
+      expect(d, name).toMatch(/security analysis/)
+      expect(d, name).not.toMatch(/verified|verify|security check|safe|guarantee/i)
     }
   })
 
-  it('pro (sem internet)', async () => {
+  it('pro (offline)', async () => {
     eq(DEFAULT_PRO_REPO, '', 'sem conta patrocinada no código, o Pro não tem repositório')
     throws(() => proRepo({}), 'sem conta patrocinada, o Pro fica fechado', (e) => /ainda não abriu/.test(e.message))
     eq(proRepoOf('Howlks'), 'Howlks/specialist-agent-pro', 'o repositório do Pro fica na conta patrocinada')
-    eq(donoDoPro({ apoio: { githubSponsors: 'Howlks' } }), '', 'Sponsors só para doações não abre o Pro')
-    eq(donoDoPro({ apoio: { githubSponsors: 'Howlks' }, pro: { ligado: true } }), 'Howlks', 'com pro.ligado, o Pro usa a conta patrocinada')
-    eq(donoDoPro({ apoio: { githubSponsors: 'x; y' }, pro: { ligado: true } }), '', 'conta estranha não abre o Pro')
-    eq(donoDoPro(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'data', 'config.json'), 'utf8'))), '', 'o config do repositório vem com o Pro desligado')
+    eq(proOwner({ apoio: { githubSponsors: 'Howlks' } }), '', 'Sponsors só para doações não abre o Pro')
+    eq(proOwner({ apoio: { githubSponsors: 'Howlks' }, pro: { ligado: true } }), 'Howlks', 'com pro.ligado, o Pro usa a conta patrocinada')
+    eq(proOwner({ apoio: { githubSponsors: 'x; y' }, pro: { ligado: true } }), '', 'conta estranha não abre o Pro')
+    eq(proOwner(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'data', 'config.json'), 'utf8'))), '', 'o config do repositório vem com o Pro desligado')
     eq(proRepo({ SPECIALIST_PRO_REPO: 'outra/conta' }), 'outra/conta', 'SPECIALIST_PRO_REPO troca o repositório')
     throws(() => proRepo({ SPECIALIST_PRO_REPO: 'x; rm -rf /' }), 'recusa repositório estranho')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'https://loja.exemplo/pro' }), 'https://loja.exemplo/pro', 'link de compra opcional')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'javascript:alert(1)' }), null, 'recusa link de compra estranho')
-    ok(APOIE_URL === 'https://specialistagent.com.br/apoie', 'link da página de apoio')
+    ok(SUPPORT_URL === 'https://specialistagent.com.br/apoie', 'link da página de apoio')
     const proDir = join(TMP, 'pro')
     const put = (p, content) => {
       mkdirSync(dirname(p), { recursive: true })
@@ -97,32 +97,32 @@ describe('terminal', () => {
     eq(readFileSync(join(project, '.claude', 'agents', 'pix.md'), 'utf8'), 'agente pix v2', 'com "todos", substitui o que já existia')
   }, 120000)
 
-  it('simulação de outro sistema usa os instaladores dele', () => {
+  it('simulating another system uses its installers', () => {
     const { catalog } = loadCliCatalog()
     const index = indexCatalog(catalog)
-    const plano = (os: 'win' | 'mac' | 'linux') => buildPlan(['kokoro', 'claude-motion'], catalog, index, { os, base: '/b', home: '/h', has: temNaPrevia(os), hasPrereq: () => false }).prereqSteps.map((s) => ('cmd' in s ? s.cmd : 'file' in s ? s.file : '')).join(' | ')
-    ok(plano('linux').includes('apt-get install') && !plano('linux').includes('brew'), 'Linux: apt-get, não Homebrew')
-    ok(plano('mac').includes('brew install') && !plano('mac').includes('Homebrew/install'), 'Mac: brew já instalado')
-    ok(plano('win').includes('winget'), 'Windows: winget')
+    const plan = (os: 'win' | 'mac' | 'linux') => buildPlan(['kokoro', 'claude-motion'], catalog, index, { os, base: '/b', home: '/h', has: hasInPreview(os), hasPrereq: () => false }).prereqSteps.map((s) => ('cmd' in s ? s.cmd : 'file' in s ? s.file : '')).join(' | ')
+    ok(plan('linux').includes('apt-get install') && !plan('linux').includes('brew'), 'Linux: apt-get, não Homebrew')
+    ok(plan('mac').includes('brew install') && !plan('mac').includes('Homebrew/install'), 'Mac: brew já instalado')
+    ok(plan('win').includes('winget'), 'Windows: winget')
   })
 
-  it('abrir com combo, código SA- e id desconhecido', () => {
+  it('open with a combo, an SA- code and an unknown id', () => {
     const { catalog } = loadCliCatalog()
-    const canal = indexCatalog(catalog).packById['canal']!.mods
-    eq(destinoAbrir(['combo:canal'], catalog), { ir: '/?instalar=' + canal.join(',') + '&de=terminal', unknown: [] }, 'combo: vira os itens que o gerenciador entende')
-    eq(destinoAbrir([encodeSetup(['kokoro', 'ollama'])], catalog).ir, '/?instalar=kokoro,ollama&de=terminal', 'código SA- vira os itens')
-    eq(destinoAbrir(['olama'], catalog).unknown.map((u) => u.target), ['olama'], 'id desconhecido volta para avisar')
-    eq(destinoAbrir([], catalog).ir, '/', 'sem itens abre o início')
+    const channel = indexCatalog(catalog).packById['canal']!.mods
+    eq(openDestination(['combo:canal'], catalog), { ir: '/?instalar=' + channel.join(',') + '&de=terminal', unknown: [] }, 'combo: vira os itens que o gerenciador entende')
+    eq(openDestination([encodeSetup(['kokoro', 'ollama'])], catalog).ir, '/?instalar=kokoro,ollama&de=terminal', 'código SA- vira os itens')
+    eq(openDestination(['olama'], catalog).unknown.map((u) => u.target), ['olama'], 'id desconhecido volta para avisar')
+    eq(openDestination([], catalog).ir, '/', 'sem itens abre o início')
   })
 
-  it('argumentos', async () => {
+  it('arguments', async () => {
     eq(parseArgs(['instalar', 'ollama', '--sim', '--gpu=nvidia', '--vram', '8', '-y']).flags, { sim: true, gpu: 'nvidia', vram: '8' }, 'lê opções em português e inglês')
     eq(parseArgs(['catalog', '--type', 'mod', '--all']).flags, { tipo: 'mod', todos: true }, 'apelidos em inglês')
     throws(() => parseArgs(['instalar', '--xpto']), 'opção desconhecida dá erro', (e) => e instanceof UsageError)
     throws(() => parseArgs(['catalogo', '--tipo']), 'opção sem valor dá erro', (e) => e instanceof UsageError)
   }, 120000)
 
-  it('comandos de verdade, só leitura', async () => {
+  it('real commands, read only', async () => {
     const home = join(TMP, 'home')
     mkdirSync(home)
     const sh = (...a) => {
@@ -194,41 +194,41 @@ describe('terminal', () => {
     ok(!existsSync(join(home, 'SpecialistAgent')) && !existsSync(join(home, '.specialist-agent')), 'nada foi criado na pasta do usuário')
   }, 120000)
 
-  it('conector MCP: busca, plano e pedido para o gerenciador', async () => {
+  it('MCP connector: search, plan and request to the manager', async () => {
     const { catalog } = loadCliCatalog()
-    const pedidos: string[][] = []
-    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: 'nvidia', vram: 8, ram: 16 }), pedir: async (ids) => (pedidos.push(ids), true) })
+    const requests: string[][] = []
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: 'nvidia', vram: 8, ram: 16 }), pedir: async (ids) => (requests.push(ids), true) })
     const init: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, tools, 'v1')
     ok(init.result.protocolVersion === '2025-06-18' && init.result.capabilities.tools, 'mcp: initialize responde com tools')
     ok((await handleMessage({ jsonrpc: '2.0', method: 'notifications/initialized' }, tools, 'v1')) === null, 'mcp: notificação não tem resposta')
     ok(((await handleMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, tools, 'v1')) as any).result.tools.length === TOOLS.length, 'mcp: lista as ferramentas')
     ok(((await handleMessage({ jsonrpc: '2.0', id: 3, method: 'x' }, tools, 'v1')) as any).error.code === -32601, 'mcp: método desconhecido dá erro')
-    const busca = JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'search_catalog', arguments: { query: 'roblox' } } }, tools, 'v1')) as any).result.content[0].text)
-    ok(busca.items.some((i) => i.id === 'roblox-studio') && busca.items.every((i) => 'security' in i), 'mcp: busca acha Roblox com o selo de segurança')
-    const plano: any = await tools.install_plan({ ids: ['pack:jogos-roblox', 'nao-existe'] })
-    ok(plano.items.length >= 3 && plano.unknown.some((u: any) => u.target === 'nao-existe') && plano.system === 'win', 'mcp: plano expande o pack e avisa id desconhecido')
+    const search = JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'search_catalog', arguments: { query: 'roblox' } } }, tools, 'v1')) as any).result.content[0].text)
+    ok(search.items.some((i) => i.id === 'roblox-studio') && search.items.every((i) => 'security' in i), 'mcp: busca acha Roblox com o selo de segurança')
+    const plan: any = await tools.install_plan({ ids: ['pack:jogos-roblox', 'nao-existe'] })
+    ok(plan.items.length >= 3 && plan.unknown.some((u: any) => u.target === 'nao-existe') && plan.system === 'win', 'mcp: plano expande o pack e avisa id desconhecido')
     const app: any = await tools.open_in_app({ ids: ['emil'] })
-    ok(app.sent && pedidos[0]?.join() === 'emil', 'mcp: manda o pedido para o gerenciador (o agente local)')
-    const semAgente: any = await createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => false }).open_in_app({ ids: ['emil'] })
-    ok(!semAgente.sent && semAgente.message.includes('npx specialist-agent abrir emil'), 'mcp: sem o gerenciador, explica como instalar')
+    ok(app.sent && requests[0]?.join() === 'emil', 'mcp: manda o pedido para o gerenciador (o agente local)')
+    const noAgent: any = await createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => false }).open_in_app({ ids: ['emil'] })
+    ok(!noAgent.sent && noAgent.message.includes('npx specialist-agent abrir emil'), 'mcp: sem o gerenciador, explica como instalar')
     ok(((await tools.get_item({ id: 'ollama' })) as any).runsOnThisPC.verdict, 'mcp: detalhe diz se roda no PC')
     const x64: any = await tools.get_item({ id: 'x64dbg-mcp' })
     ok(x64.advancedUse === true && x64.advancedWarning.risk && x64.advancedWarning.network.includes('127.0.0.1'), 'mcp: uso avançado com o aviso de risco e de rede')
     ok(((await tools.get_item({ id: 'ollama' })) as any).advancedWarning === null, 'mcp: item comum sem aviso de uso avançado')
-    const planoRev: any = await tools.install_plan({ ids: ['pack:reversa-ctf'] })
-    ok(planoRev.advancedUse.packs.some((p: any) => p.id === 'reversa-ctf') && planoRev.advancedUse.items.some((i: any) => i.id === 'remnux-mcp'), 'mcp: plano traz os avisos de uso avançado')
-    ok(plano.advancedUse === null, 'mcp: plano comum sem aviso de uso avançado')
+    const reversePlan: any = await tools.install_plan({ ids: ['pack:reversa-ctf'] })
+    ok(reversePlan.advancedUse.packs.some((p: any) => p.id === 'reversa-ctf') && reversePlan.advancedUse.items.some((i: any) => i.id === 'remnux-mcp'), 'mcp: plano traz os avisos de uso avançado')
+    ok(plan.advancedUse === null, 'mcp: plano comum sem aviso de uso avançado')
     const packs: any = await tools.list_packs({})
-    const jogos = packs.packs.find((p: any) => p.id === 'games-agentes')
-    ok(jogos.advancedUse === true && jogos.advancedWarning === null && jogos.advancedItems.includes('universal-modder'), 'mcp: pack comum com item de uso avançado aparece marcado')
+    const games = packs.packs.find((p: any) => p.id === 'games-agentes')
+    ok(games.advancedUse === true && games.advancedWarning === null && games.advancedItems.includes('universal-modder'), 'mcp: pack comum com item de uso avançado aparece marcado')
     const ghidra: any = await tools.get_item({ id: 'ghidra' })
     ok(ghidra.advancedUse === true && ghidra.advancedWarning === null && ghidra.advancedPacks.some((p: any) => p.id === 'reversa-pc'), 'mcp: item só de packs marcados traz o aviso dos packs')
     ok(expandIds(['combo:canal'], indexCatalog(catalog)).ids.length > 1, 'mcp: combo: também vira itens')
     eq(expandIds([encodeSetup(['kokoro', 'ollama'])], indexCatalog(catalog)).ids, ['kokoro', 'ollama'], 'mcp: código SA- vira os itens')
     eq(expandIds([encodeSetup(['kokoro', 'sumiu'])], indexCatalog(catalog)).unknown.map((u) => u.target), ['sumiu'], 'mcp: item do código fora do catálogo volta em unknown')
     eq(expandIds('ollama', indexCatalog(catalog)).ids, ['ollama'], 'mcp: um id só, como texto, não vira letras')
-    const revTexto: any = await tools.install_plan({ ids: 'pack:reversa-ctf' })
-    ok(revTexto.advancedUse?.packs.some((p: any) => p.id === 'reversa-ctf'), 'mcp: pack pedido como texto também leva o aviso')
-    for (const ruim of [null, 42, [], 'x']) ok(((await handleMessage(ruim as any, tools, 'v1')) as any)?.error?.code === -32600, `mcp: mensagem ${JSON.stringify(ruim)} recebe erro, sem derrubar o conector`)
+    const reverseText: any = await tools.install_plan({ ids: 'pack:reversa-ctf' })
+    ok(reverseText.advancedUse?.packs.some((p: any) => p.id === 'reversa-ctf'), 'mcp: pack pedido como texto também leva o aviso')
+    for (const bad of [null, 42, [], 'x']) ok(((await handleMessage(bad as any, tools, 'v1')) as any)?.error?.code === -32600, `mcp: mensagem ${JSON.stringify(bad)} recebe erro, sem derrubar o conector`)
   })
 })

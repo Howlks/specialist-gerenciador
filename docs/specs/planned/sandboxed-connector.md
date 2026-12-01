@@ -45,7 +45,7 @@ R21. System reads, read-only, per system: on Mac, `/usr`, `/bin`, `/System`, `/L
 - `packages/cli/src/commands/isolar.ts` (new) — the launcher (R6 to R11)
 - `packages/cli/src/isolamento/` (new) — `macos.ts` (`sandbox-exec` profile), `linux.ts` (`bwrap` arguments), `proxy.ts` (R19), `disponivel.ts` (R14, R18)
 - `packages/cli/src/args.ts:9`, `:21`, `:62`, `:68` — command, alias `isolate`, flags with a value and flags per command; `packages/cli/src/run.ts:78` — routes the command
-- `packages/cli/src/commands/instalar.ts:60` — reads the flags and builds `isolar` and `podeIsolar`; `packages/cli/src/install/print.ts:68` — "Limites" block (R15)
+- `packages/cli/src/commands/install.ts:60` — reads the flags and builds `isolar` and `podeIsolar`; `packages/cli/src/install/print.ts:68` — "Limites" block (R15)
 - `.github/workflows/isolamento.yml` (new) — the per-system tests, on `ubuntu-latest` (with the tweak that allows user namespaces without an AppArmor profile), `macos-latest` and `windows-latest`
 
 ## Tests

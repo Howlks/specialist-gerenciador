@@ -16,7 +16,7 @@ R5. `npm run demo` (in `apps/gerenciador`) serves the demo at `http://localhost:
 R6. `npm run previa` builds `apps/gerenciador/dist-previa/app-previa.html`: a single HTML file, with the code, styles and fonts inside, and title `Specialist Agent App`. At the root, `npm run app:previa` builds the data first.
 R7. In the demo, `boot` returns `demo: true`, and external links open in a new tab through the browser itself, without going through the API `open`.
 R8. The interface tests mount the window on the demo API (`createDemoApi`). `vitest.config.ts` turns on `__SA_DEMO__` in every manager test. The exception is `janela.test.tsx`, which also tests the real API (`criarApiHttp`, `reivindicarJanela`) with a fake `fetch`.
-R9. Running the real manager from the source code: `npm run app` (root) builds the data (`scripts/dados.mjs`), packs the CLI and opens the manager without installing; `npm run app -- --instalar` installs like `npx`.
+R9. Running the real manager from the source code: `npm run app` (root) builds the data (`scripts/data.mjs`), packs the CLI and opens the manager without installing; `npm run app -- --instalar` installs like `npx`.
 R10. Without `--instalar`, if an installed agent is already up, that one answers: stop it first with `specialist-agent agente parar`. With `--instalar`, an agent that is up with a version lower than the source code's is stopped and started again.
 R11. In the demo, URL requests (`?instalar`, `?codigo`, `?remover`, `?desligar`, `?voltar`) work as in the app.
 R12. In the demo, the version shown is the one in `apps/gerenciador/package.json`.
@@ -33,7 +33,7 @@ R13. Sample installed items that point to an item outside the real catalog are d
 - `apps/gerenciador/vite.demo.config.ts:12` — flag, port, outputs and embedded fonts
 - `apps/gerenciador/scripts/previa.mjs:13` — single HTML
 - `scripts/app.mjs:15` — running the manager from the source code
-- `packages/cli/src/agente/abrir.ts:49` — restart an older agent that is up
+- `packages/cli/src/agent/open.ts:49` — restart an older agent that is up
 
 ## Tests
 

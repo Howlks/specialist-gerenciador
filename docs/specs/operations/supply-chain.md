@@ -15,7 +15,7 @@ R3. The sha256 of the `.tgz` is in `SHA256SUMS.txt` in the Release and in `/app.
 R4. The installers and the agent update only accept a package from `https://github.com/Howlks/specialist-gerenciador/releases/download/<tag>/<file>.tgz` or `https://github.com/HerbertJulio/specialist-agent/releases/download/<tag>/<file>.tgz` (the old name of this repository, which redirects here; installed 3.2.0 agents only accept it, so the transition release still uses it), and they check the sha256 from the feed. `Howlks/specialist-agent` is a different repository and is never accepted. The rule applies to the initial address: the download follows redirects (`apps/gerenciador/src/agente/atualizacao.ts:99`, `curl -L` and `Invoke-WebRequest`), and the final destination is protected only by the sha256. `<tag>` is `vX.Y.Z` (ASCII digits) and `<file>` starts with a letter or digit and only has letters, digits, `.`, `_` and `-`, because `fetch` and `Invoke-WebRequest` turn `\` into `/`, decode `%2e` and resolve dot segments before downloading. The same case-sensitive rule is copied in five places (see "Files"), and each one matches the whole raw string, so a query, fragment, user info, port, host in another case, dot segment, `\` or `%` escape is refused everywhere; `apps/web/test/package-url-allowlist.test.ts` runs the same cases against all five.
 R5. The feed with the hash goes out through the site (GitHub Pages, `gh-pages` branch of the same repository) and the file through the Release. Both are generated in the same `lancar` job (`.github/workflows/lancar-versao.yml:113-122`) and are not independent sources (see R15).
 R6. When the installer downloads Node.js, it comes from `nodejs.org/dist/latest-v24.x` (the newest 24, no pinned version) and is checked against the `SHASUMS256.txt` from the same server.
-R7. Every install goes in the home folder, without administrator rights. The loader goes back to the previous version only if the `import` of the new one fails (`packages/cli/src/agente/caminhos.ts:128-133`); a version that loads and crashes later does not go back. Only the version in use and the previous one are kept (`apps/gerenciador/src/agente/atualizacao.ts:169-177`).
+R7. Every install goes in the home folder, without administrator rights. The loader goes back to the previous version only if the `import` of the new one fails (`packages/cli/src/agent/paths.ts:128-133`); a version that loads and crashes later does not go back. Only the version in use and the previous one are kept (`apps/gerenciador/src/agente/atualizacao.ts:169-177`).
 R8. Each version is installed for real on the three systems before it goes out (see `install-test.md`).
 R9. Outside dependencies have exact versions in the `package.json` files; the internal workspace packages (`@specialist-agent/*`) use `"*"`. The workflows install with `npm ci`. The `lancar` job rewrites `package-lock.json` with `npm install --package-lock-only --ignore-scripts` after changing the version (`.github/workflows/lancar-versao.yml:115`).
 R10. Vulnerability reporting is private: `SECURITY.md` points to GitHub private reporting and to `hello@howlks.com`. The site publishes `/.well-known/security.txt` with the email of the person in charge and the security page.
@@ -48,19 +48,19 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 - `apps/web/public/instalar.sh:121`, `apps/web/public/instalar.ps1:89` — installers and the address rule
 - `apps/gerenciador/src/agente/pacote.ts:19` — address rule (`urlDoPacote`); `apps/gerenciador/src/agente/atualizacao.ts:132` — sha256 check
 - `scripts/feed-app.mjs:14`, `apps/web/src/lib/config.ts:37-42` — address rule in the feed and on the site
-- `packages/cli/src/agente/caminhos.ts:52` — loader with version fallback
+- `packages/cli/src/agent/paths.ts:52` — loader with version fallback
 - `SECURITY.md`, `apps/web/src/features/legal/security-txt.ts` — how to report
 
 ## Tests
 
 - `.github/workflows/testar-instalacao.yml` — real install (with a local package through `SA_PACOTE`)
 - `apps/gerenciador/tests/agente/agente.test.ts` — refuses a package outside the rule and a wrong sha256; keeps only the version in use and the previous one
-- `apps/web/test/package-url-allowlist.test.ts` — R4: the same accepted and refused URLs against the five copies (`urlDoPacote`, both `pacoteAgente`, the `.sh` check run with Node and the `.ps1` pattern, plus real PowerShell on Windows)
+- `apps/web/test/package-url-allowlist.test.ts` — R4: the same accepted and refused URLs against the five copies (`urlDoPacote`, `pacoteAgente` in `apps/web/src/lib/config.ts`, `agentPackage` in `scripts/feed-app.mjs`, the `.sh` check run with Node and the `.ps1` pattern, plus real PowerShell on Windows)
 
 ## Known failures
 
 - Private vulnerability reporting must be turned on in GitHub before the repository opens; until then, the `SECURITY.md` link gives 404 (`docs/COMMUNITY.md`, section "Before making the repository public").
 - npm trusted publishing still points to the old owner: the next publish is refused until it is changed (`docs/PUBLISHING.md:53`).
 - With the repository private, downloading the Release without sign-in fails: installer and update stop.
-- The address written in the feed is still the old owner's (`scripts/ligar-agente.mjs:17`, `data/config.json:54`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:60`). The feed sha256 still blocks a swapped file.
+- The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:54`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:60`). The feed sha256 still blocks a swapped file.
 - The installer comments say "duas origens diferentes" (two different sources) (`apps/web/public/instalar.sh:80`, `apps/web/public/instalar.ps1:79`), but feed and file come from the same repository (R5, R15).

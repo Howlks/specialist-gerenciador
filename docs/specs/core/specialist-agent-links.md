@@ -23,7 +23,7 @@ R12. The `link` command accepts exactly one argument. Only the flags of every co
 R13. The protocol registration is per user only: `HKCU\Software\Classes\specialist-agent` on Windows, the applet `Specialist Agent Link.app` in `~/.specialist-agent/agente` on Mac, `.desktop` with `xdg-mime` on Linux.
 R14. Action, id and combo are case-insensitive. The code is case-sensitive: only uppercase `SA-` is valid, and `PLUG-` and `PAC-` are rejected.
 R15. The value of `ids` is decoded (`%20` and `+` become spaces), split at the commas, and each part has the spaces at its ends trimmed. Empty parts (`a,,b`) are ignored.
-R16. Valid link: shows the action and the ids in the terminal and calls `abrirEm` with the `requestPath`. Invalid link: shows "Link inválido" and exits with 1.
+R16. Valid link: shows the action and the ids in the terminal and calls `openAt` with the `requestPath`. Invalid link: shows "Link inválido" and exits with 1.
 R17. The registered command: on Windows `"<node>" "<carregador>" link "%1"`; on Mac the applet receives the link through `on open location` and passes `quoted form` to `link`; on Linux `Exec=... "link" %u`, with `%u` unquoted.
 R18. On uninstall and with `--sem-protocolo`, the registration is removed: on Windows the HKCU key is deleted; on Mac `lsregister -u` and the applet is deleted; on Linux the `.desktop` is deleted and the scheme line is removed from `mimeapps.list`.
 R19. On Mac, if `osacompile` fails, the install goes on without the link and warns that the links were not registered.
@@ -34,14 +34,14 @@ R19. On Mac, if `osacompile` fails, the install goes on without the link and war
 - `packages/core/src/link.ts:83` — `buildLink` and `requestPath` (`:88`)
 - `packages/cli/src/commands/link.ts:11` — the `link` command
 - `packages/cli/src/args.ts:126` — `checkFlags`, which always accepts `ajuda` and `versao`
-- `packages/cli/src/agente/sistemas.ts:14` — protocol key and command on Windows (lines 218 and 220)
-- `packages/cli/src/agente/sistemas.ts:326` — Mac applet and Linux `.desktop` (line 385)
-- `packages/cli/src/agente/instalacao.ts:198` — `registrarProtocolo` and `tirarProtocolo` (`:222`)
+- `packages/cli/src/agent/systems.ts:14` — protocol key and command on Windows (lines 218 and 220)
+- `packages/cli/src/agent/systems.ts:326` — Mac applet and Linux `.desktop` (line 385)
+- `packages/cli/src/agent/installation.ts:198` — `registerProtocol` and `removeProtocol` (`:222`)
 
 ## Tests
 
 - `packages/core/test/link.test.ts` — allowlist, limits, lowercase, codes, `PLUG-` rejected
-- `packages/cli/test/protocolo.test.ts` — registration and removal per system, `osacompile` failure, `link` command with an extra argument and `--tudo`
+- `packages/cli/test/protocol.test.ts` — registration and removal per system, `osacompile` failure, `link` command with an extra argument and `--tudo`
 - No test: spaces at the ends, empty `#`/`@`/`:`, `--ajuda` and `--versao` on `link`.
 
 ## Known failures

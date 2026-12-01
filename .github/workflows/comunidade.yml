@@ -2,7 +2,7 @@ name: Vitrine da comunidade
 
 # Builds the showcase from the packs sent as issues (label "pack") that you approved (label "aprovado").
 # Runs when an issue changes label, is edited or closed, every day and when you ask. Free.
-# A pack edited after the last "aprovado", by someone who did not approve it, stays out of the showcase: scripts/comunidade.mjs checks
+# A pack edited after the last "aprovado", by someone who did not approve it, stays out of the showcase: scripts/community.mjs checks
 # the edit history on every run. The step below only warns the user and switches the label to em-analise.
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
@@ -51,7 +51,7 @@ jobs:
           gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --remove-label aprovado --add-label em-analise
           gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "O pack foi editado depois de aprovado e voltou para a análise da curadoria. / This pack was edited after approval and is back in review."
       - name: Ler os packs aprovados
-        run: node scripts/comunidade.mjs
+        run: node scripts/community.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Salvar se mudou

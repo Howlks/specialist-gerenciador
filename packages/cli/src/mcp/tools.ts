@@ -12,9 +12,9 @@ import { resolveTargets } from '@specialist-agent/core/resolve'
 import type { IA } from '@specialist-agent/core/controlador/tipos'
 import type { Controlador } from '@specialist-agent/core/node/controlador/controlador'
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
-import { pedirAoAgente } from '../agente/abrir.ts'
-import { caminhos } from '../agente/caminhos.ts'
-import { esperarAgente, ligarEmSegundoPlano } from '../agente/processo.ts'
+import { askAgent } from '../agent/open.ts'
+import { agentPaths } from '../agent/paths.ts'
+import { waitForAgent, startInBackground } from '../agent/process.ts'
 import { defaultBase } from '../context.ts'
 import { abrirControlador } from '../controlador.ts'
 import { stepText } from '../install/print.ts'
@@ -109,26 +109,26 @@ export const TOOLS = [
   ...TOOLS_CONTROLADOR,
 ]
 
-type Esquema = Record<string, unknown>
+type Schema = Record<string, unknown>
 // Without the parameter descriptions: the short schema of compact mode.
-const semDescricoes = (e: unknown): unknown => {
-  if (Array.isArray(e)) return e.map(semDescricoes)
+const noDescriptions = (e: unknown): unknown => {
+  if (Array.isArray(e)) return e.map(noDescriptions)
   if (!e || typeof e !== 'object') return e
-  return Object.fromEntries(Object.entries(e as Esquema).filter(([k, v]) => !(k === 'description' && typeof v === 'string')).map(([k, v]) => [k, semDescricoes(v)]))
+  return Object.fromEntries(Object.entries(e as Schema).filter(([k, v]) => !(k === 'description' && typeof v === 'string')).map(([k, v]) => [k, noDescriptions(v)]))
 }
 
 /** The list that goes in tools/list. In compact mode, short descriptions and none for the parameters (fewer tokens in every conversation). */
-export const listaDeFerramentas = (compacto = false) =>
-  TOOLS.map((t) => ({ name: t.name, description: compacto ? t.curta : t.description, inputSchema: compacto ? semDescricoes(t.inputSchema) : t.inputSchema }))
+export const toolList = (compact = false) =>
+  TOOLS.map((t) => ({ name: t.name, description: compact ? t.curta : t.description, inputSchema: compact ? noDescriptions(t.inputSchema) : t.inputSchema }))
 
 /** Short response: without empty fields, nulls, tips and the detailed security check. */
-export function podar(v: unknown): unknown {
-  if (Array.isArray(v)) return v.map(podar)
+export function prune(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(prune)
   if (!v || typeof v !== 'object') return v
   const out: Record<string, unknown> = {}
   for (const [k, x] of Object.entries(v)) {
     if (k === 'tip' || k === 'dica' || k === 'securityCheck') continue
-    const y = podar(x)
+    const y = prune(x)
     if (y === null || y === undefined || y === '' || (Array.isArray(y) && !y.length) || (typeof y === 'object' && !Array.isArray(y) && !Object.keys(y as object).length)) continue
     out[k] = y
   }
@@ -136,19 +136,19 @@ export function podar(v: unknown): unknown {
 }
 
 /** The agent sometimes sends a single id, as text, instead of the list. */
-const listaDeIds = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof ids === 'string' ? [ids] : [])
+const idList = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof ids === 'string' ? [ids] : [])
 
 // The same parsing as the terminal (resolveTargets from the core): "pack:", "combo:" and "pacote:" become the pack items,
 // an SA- code becomes its items, an empty target is skipped and what does not exist comes back in "unknown" with the type.
-export const expandIds = (ids: unknown, index: CatalogIndex) => resolveTargets(listaDeIds(ids), index)
+export const expandIds = (ids: unknown, index: CatalogIndex) => resolveTargets(idList(ids), index)
 
 /** Sends the request to the local agent (starts the installed agent if it is stopped). It opens the manager with the plan. */
-async function pedirAoGerenciador(ids: string[], os: OS): Promise<boolean> {
-  const c = caminhos(os)
-  if (await pedirAoAgente(c, ids)) return true
+async function askManager(ids: string[], os: OS): Promise<boolean> {
+  const c = agentPaths(os)
+  if (await askAgent(c, ids)) return true
   if (!existsSync(c.carregador)) return false
-  ligarEmSegundoPlano(c.carregador, process.env, c.home)
-  return !!(await esperarAgente(c.estado)) && pedirAoAgente(c, ids)
+  startInBackground(c.carregador, process.env, c.home)
+  return !!(await waitForAgent(c.estado)) && askAgent(c, ids)
 }
 
 export interface ToolOptions {
@@ -165,11 +165,11 @@ export interface ToolOptions {
 }
 
 type Args = Record<string, unknown>
-type Saida = Record<string, unknown>
-export type Tools = Record<string, (args: Args) => Saida | Promise<Saida>>
+type Output = Record<string, unknown>
+export type Tools = Record<string, (args: Args) => Output | Promise<Output>>
 
 /** Each tool returns an object; the server turns it into JSON text for the agent. */
-export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = pedirAoGerenciador, controlador = abrirControlador, ia = () => null }: ToolOptions): Tools {
+export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = askManager, controlador = abrirControlador, ia = () => null }: ToolOptions): Tools {
   const index = indexCatalog(catalog)
   let pc: PC | null = null
   const getPC = () => (pc = pc || detect())
@@ -220,11 +220,11 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
       const { ids: list, unknown, used } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
       const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join })
-      const ativos = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
-      const pedidos = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
-      for (const p of advancedPacksFor(ativos, catalog.pacotes)) pedidos.add(p.id)
-      const packs = catalog.pacotes.filter((p) => pedidos.has(p.id))
-      const advanced = advancedItems(ativos, index.byId)
+      const enabled = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
+      const requests = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
+      for (const p of advancedPacksFor(enabled, catalog.pacotes)) requests.add(p.id)
+      const packs = catalog.pacotes.filter((p) => requests.has(p.id))
+      const advanced = advancedItems(enabled, index.byId)
       return {
         system: os,
         advancedUse: advanced.length || packs.length

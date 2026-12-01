@@ -45,7 +45,7 @@ R21. The computer snapshot that goes to Drive leaves out what is linked to a pri
 - `packages/cli/src/commands/privado.ts` (new); `packages/cli/src/args.ts:9`, `:11`, `:78` and `packages/cli/src/run.ts:76` — command, alias `private` and `sim` flag (R1 to R8)
 - `packages/cli/src/pro/repo.ts:46` — extract `syncGit(url, dir, env)`; `syncProRepo` calls it with the address from `:56` and does not change. The folder comes as a parameter, because `PRO_DIR` (`:20`) uses the real folder
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` and `getCatalog` merge (R14)
-- `packages/cli/src/commands/catalogo.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — mark, `--todos` and code without private ones (R15 to R17); `packages/cli/src/mcp/tools.ts` — `private` (R15)
+- `packages/cli/src/commands/catalog.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — mark, `--todos` and code without private ones (R15 to R17); `packages/cli/src/mcp/tools.ts` — `private` (R15)
 - `apps/gerenciador/src/agente/controller.ts:64`, `:234`; `apps/gerenciador/src/agente/catalog.ts:25`; `apps/gerenciador/src/agente/rpc.ts:89`, `:107` — reading, new merge, `boot` and `scan` (R18)
 - `apps/gerenciador/src/agente/account/snapshot.ts:8` — `installedMap` without private ones (R21)
 - `apps/gerenciador/src/interface/src/lib/catalog.ts:55`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24`, `packages/core/src/plan.ts:175` — mark and warning (R19)
@@ -61,7 +61,7 @@ R21. The computer snapshot that goes to Drive leaves out what is linked to a pri
 
 - `syncProRepo` only builds a `github.com` address (`packages/cli/src/pro/repo.ts:56`) and `PRO_DIR` uses the user's real folder (`:20`).
 - `validateCatalog` requires `categorias`, `tipos`, `ambientes` and `prerequisitos` (`packages/core/src/catalog.ts:58`) and that `deps` and `mods` exist in the same file (`:85`, `:95`): a private catalog today cannot have a mixed pack.
-- `isNew` uses `gh.estrelas`, which is 0 without a check: a private item would come out hidden from `catalogo` and marked as new (`packages/core/src/catalog.ts:201`, `packages/cli/src/commands/catalogo.ts:41`, `apps/gerenciador/src/interface/src/lib/catalog.ts:55`).
+- `isNew` uses `gh.estrelas`, which is 0 without a check: a private item would come out hidden from `catalogo` and marked as new (`packages/core/src/catalog.ts:201`, `packages/cli/src/commands/catalog.ts:41`, `apps/gerenciador/src/interface/src/lib/catalog.ts:55`).
 - The terminal's install step runs `git` without `GIT_TERMINAL_PROMPT=0` (`packages/cli/src/install/execute.ts:94`): Git may ask for a password in the terminal. The manager runs with `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never` (`apps/gerenciador/src/agente/exec.ts:121`): a private `repo` or `skilldir` only installs with the credential already stored, otherwise the step fails.
 - The computer snapshot sends the name and id of everything linked to a catalog item (`apps/gerenciador/src/agente/account/snapshot.ts:11-12`).
 - `combos` prints the code with all the `mods` (`packages/cli/src/commands/combos.ts:46`); an id that another person's catalog does not have is dropped by the reader (`packages/core/src/resolve.ts:41`).

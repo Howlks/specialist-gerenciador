@@ -12,7 +12,7 @@ Shows how well-known people and teams set up their AI for web, video, data and o
 R1. A pack gets three optional fields: `fonte` (`autor`, `url`, optional `titulo`, `verificado`; any other key is an error), `resumo` (with `en.resumo`) and `fora` (list of names). A pack with `fonte` is a "setup de referência" (reference setup). Changes `core/catalog-format.md` R9.
 R2. The build checks `fonte`: `autor` of 1 to 120 letters and `titulo` of up to 200, with no control character; `url` with `https://`, up to 300 characters, no space, no user or password and with a host that has a dot and is not an IP number or `localhost`; `verificado` is a real date `AAAA-MM-DD`, not after the build day. Changes `operations/catalog-validation.md` R13.
 R3. A pack with `fonte` has a `resumo` of 40 to 600 letters, an `en.resumo` likewise, 2 to 15 `mods` and `tema: "referencia"`; without `fonte`, `resumo`, `fora` and the `referencia` theme are errors. `fonte` together with `house` is an error. `fora` has 1 to 8 names of 2 to 60 letters, with no control characters: what the source uses and the catalog does not have. The `referencia` theme exists in `temas` and in `en.temas`, at the end of the list.
-R4. The build uses the clock of `gerarDados` (`agora`); `validarCatalogo` accepts `hoje` and, without it, uses today's date. A source checked more than 180 days ago is "stale": the build does not fail and `node scripts/validar.mjs` lists the ids and dates after "Catálogo ok", exiting with 0.
+R4. The build uses the clock of `generateData` (`agora`); `validateCatalog` accepts `hoje` and, without it, uses today's date. A source checked more than 180 days ago is "stale": the build does not fail and `node scripts/validate.mjs` lists the ids and dates after "Catálogo ok", exiting with 0.
 R5. The core rejects a catalog whose pack has a `fonte` that is not an object or with `fonte.url` outside `https:` (`core/catalog-format.md` R14 and R15). A downloaded or private catalog cannot bring a link with another scheme to the screen.
 
 **Read in the core**
@@ -37,7 +37,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 - `packages/core/src/referencia.ts` (new) — `TEMA_REFERENCIA`, `DIAS_FONTE_VELHA`, `referenciaDoPack` (R6)
 - `packages/core/src/catalog.ts:89-97` — `fonte` in `validateCatalog` (R5); `packages/core/src/filters.ts:365-387` — pack search (R7)
 - `packages/core/src/types.ts:95`, `apps/web/src/lib/catalogo/tipos.ts:135`, `apps/gerenciador/src/shared/catalog.ts:64` — new `Pack` fields
-- `scripts/validar.mjs:185-195` — pack with `fonte` (R1 to R3), `hoje` and the list of stale sources (R4); `scripts/dados.mjs:38` — passes `agora`
+- `scripts/validate.mjs:185-195` — pack with `fonte` (R1 to R3), `hoje` and the list of stale sources (R4); `scripts/data.mjs:38` — passes `agora`
 - `data/catalogo.json` — `temas.referencia` and `en.temas.referencia` (R3)
 - `apps/web/src/features/packs/CartaoPack.tsx:61-69` — tag and source block (R9, R10); `apps/web/src/lib/i18n/textos/packs.ts` — texts
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24-64` — the same on the card; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
@@ -56,7 +56,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 ## Known failures
 
 - No pack has `fonte`, `resumo` or `fora` today (`data/catalogo.json:7558`): the feature starts invisible (R8). The first batch is curation work, with each source checked and dated; this spec lists no people.
-- `validarCatalogo` does not receive the date (`scripts/validar.mjs:149`) and `gerarDados` does not pass `agora` to it (`scripts/dados.mjs:38`): without R4, the date check would depend on the machine's clock.
+- `validateCatalog` does not receive the date (`scripts/validate.mjs:149`) and `generateData` does not pass `agora` to it (`scripts/data.mjs:38`): without R4, the date check would depend on the machine's clock.
 - The chosen theme does not go into the URL (`site/packs.md`, "Known failures"): the link to the setup list does not open the theme. `?pack=<id>` opens a setup (`site/packs.md` R15).
 - The `list_packs` description hardcodes the 7 current themes (`packages/cli/src/mcp/tools.ts:88`).
 - No color of its own for `referencia` in `COR_TEMA` (`apps/web/src/lib/catalogo/index.ts:28-36`): it uses the default gray of `corTema`.

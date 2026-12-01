@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline'
 import type { IA } from '@specialist-agent/core/controlador/tipos'
 import { loadCliCatalog } from '../context.ts'
 import { iaDoCliente } from '../controlador.ts'
-import { createTools, listaDeFerramentas, podar, type Tools } from './tools.ts'
+import { createTools, toolList, prune, type Tools } from './tools.ts'
 
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 
@@ -14,17 +14,17 @@ export interface RpcMessage {
   params?: { protocolVersion?: string; name?: string; arguments?: Record<string, unknown>; clientInfo?: { name?: string } }
 }
 
-export interface OpcoesMcp {
+export interface McpOptions {
   /** Short descriptions and responses without whitespace or empty fields: fewer tokens. */
   compacto?: boolean
   /** Receives the client name (claude-code, cursor-vscode, codex-mcp-client) in initialize. */
-  cliente?: (nome: string | undefined) => void
+  cliente?: (name: string | undefined) => void
 }
 
 type RpcReply = { jsonrpc: '2.0'; id: RpcMessage['id']; result?: unknown; error?: { code: number; message: string } }
 
 /** Answers a JSON-RPC message. Returns null for notifications. */
-export async function handleMessage(msg: RpcMessage, tools: Tools, version: string, opcoes: OpcoesMcp = {}): Promise<RpcReply | null> {
+export async function handleMessage(msg: RpcMessage, tools: Tools, version: string, options: McpOptions = {}): Promise<RpcReply | null> {
   // A JSON line that is not an object (null, number, list) gets an error and does not bring the connector down.
   if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } }
   const reply = (result: unknown): RpcReply | null => (msg.id === undefined ? null : { jsonrpc: '2.0', id: msg.id, result })
@@ -32,7 +32,7 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
   switch (msg.method) {
     case 'initialize': {
       const asked = msg.params?.protocolVersion
-      opcoes.cliente?.(msg.params?.clientInfo?.name)
+      options.cliente?.(msg.params?.clientInfo?.name)
       return reply({ protocolVersion: asked && PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: 'specialist-agent', version } })
     }
     case 'notifications/initialized':
@@ -41,14 +41,14 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
     case 'ping':
       return reply({})
     case 'tools/list':
-      return reply({ tools: listaDeFerramentas(!!opcoes.compacto) })
+      return reply({ tools: toolList(!!options.compacto) })
     case 'tools/call': {
       const name = msg.params?.name || ''
       const fn = tools[name]
       if (!fn) return error(-32602, `Unknown tool: ${name}`)
       try {
         const out = await fn(msg.params?.arguments || {})
-        const text = opcoes.compacto ? JSON.stringify(podar(out)) : JSON.stringify(out, null, 2)
+        const text = options.compacto ? JSON.stringify(prune(out)) : JSON.stringify(out, null, 2)
         return reply({ content: [{ type: 'text', text }], isError: !!(out && out.error) })
       } catch (e) {
         return reply({ content: [{ type: 'text', text: 'Error: ' + (e instanceof Error ? e.message : String(e)) }], isError: true })
@@ -61,9 +61,9 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
 
 export async function runMcp(version: string, { compacto = false }: { compacto?: boolean } = {}): Promise<number> {
   const { catalog } = loadCliCatalog()
-  let ia: IA | null = null
-  const tools = createTools({ catalog, ia: () => ia })
-  const opcoes: OpcoesMcp = { compacto, cliente: (nome) => (ia = iaDoCliente(nome)) }
+  let ai: IA | null = null
+  const tools = createTools({ catalog, ia: () => ai })
+  const options: McpOptions = { compacto, cliente: (name) => (ai = iaDoCliente(name)) }
   const rl = createInterface({ input: process.stdin })
   rl.on('line', (line) => {
     if (!line.trim()) return
@@ -74,7 +74,7 @@ export async function runMcp(version: string, { compacto = false }: { compacto?:
       process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }) + '\n')
       return
     }
-    void handleMessage(msg, tools, version, opcoes)
+    void handleMessage(msg, tools, version, options)
       .then((out) => {
         if (out) process.stdout.write(JSON.stringify(out) + '\n')
       })

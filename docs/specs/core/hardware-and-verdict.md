@@ -35,7 +35,7 @@ R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, a
 - `packages/core/src/hardware.ts:199` — `verdict`; `:176` `applyOverrides`; `:230` `torchFor`; `:39` `parseGPU`
 - `packages/core/src/node/hardware.ts:115` — `detectHardware`; `:74` `nvidia-smi`
 - `packages/core/src/plan.ts:170` — warning for an item that does not run
-- `packages/cli/src/commands/catalogo.ts:117` — verdict in `catalogo <id>`
+- `packages/cli/src/commands/catalog.ts:117` — verdict in `catalogo <id>`
 - `packages/cli/src/mcp/tools.ts:212` — `check_pc`; `:175` PC kept in the session
 - `apps/web/src/features/meu-pc/veredito.ts:38` — copy of the verdict on the site
 - `apps/web/src/features/meu-pc/deteccao.ts:25` — detection in the browser

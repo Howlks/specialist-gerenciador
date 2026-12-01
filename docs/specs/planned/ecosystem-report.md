@@ -9,7 +9,7 @@ Every quarter, a public report sums up what the catalog's security read found: h
 ## Rules
 
 R1. `node scripts/relatorio.mjs --trimestre AAAA-Tn` reads `data/catalogo.json`, `data/seguranca.json` and `data/seguranca-revisao.json` and writes `data/relatorios/AAAA-Tn.json`.
-R2. The file carries: items in the catalog; items read, per type; items per effective seal; findings per id and level; packages checked and packages flagged, per finding type; date of the data (`atualizadoEm`) and `VERSAO_REGRAS`.
+R2. The file carries: items in the catalog; items read, per type; items per effective seal; findings per id and level; packages checked and packages flagged, per finding type; date of the data (`atualizadoEm`) and `RULES_VERSION`.
 R3. From the second report on, it also carries how many items changed seal since the previous one, by direction (improved, worsened).
 R4. The report counts, it does not accuse. A finding of level `atencao` only goes into the total, with no item name. An item with effective seal `risco` is cited by id, with the link to its details. Never `trecho` or `linha`.
 R5. The file is born with `publicado: false` and the fields `resumo` and `resumoEn` empty, which a person writes. The site only shows it with `publicado: true`; the build stops with `publicado: true` and an empty `resumo`.
@@ -23,11 +23,11 @@ R10. No Action of its own: it runs by hand, or in the "Boletim" of the first wee
 
 - `scripts/relatorio.mjs` (new) — totals and a rewrite that keeps the person's fields (R1 to R6)
 - `data/relatorios/` (new) — one file per quarter
-- `scripts/seguranca-regras.mjs` — `VERSAO_REGRAS` and the finding ids (R2)
-- `scripts/catalogo-publico.mjs` — `nivelEfetivo` (R2, R4)
+- `scripts/security-rules.mjs` — `RULES_VERSION` and the finding ids (R2)
+- `scripts/public-catalog.mjs` — `effectiveLevel` (R2, R4)
 - `apps/web/src/app/(site)/relatorio/page.tsx` and `[trimestre]/page.tsx` (new) — pages (R7, R8)
 - `apps/web/src/lib/i18n/textos/seguranca.ts` — name of each finding, already translated (R7)
-- `scripts/dados.mjs:37` — R5 check in the build
+- `scripts/data.mjs:37` — R5 check in the build
 
 ## Tests
 
@@ -39,5 +39,5 @@ R10. No Action of its own: it runs by hand, or in the "Boletim" of the first wee
 
 - `data/seguranca.json` keeps only today's state: there is no history per quarter. The first report has nothing to compare with (R3).
 - The daily read covers `plugin`, `mod`, `skill` and `mcp` (`operations/catalog-security.md` R4): program, library and terminal tool only get in through package findings, until `planned/full-catalog-scan.md`.
-- Changing a rule bumps `VERSAO_REGRAS` and changes the numbers without the items having changed: two reports with different versions are not directly comparable.
+- Changing a rule bumps `RULES_VERSION` and changes the numbers without the items having changed: two reports with different versions are not directly comparable.
 - Outside this spec: a report of the user's machine (`planned/security-report.md`); charts.

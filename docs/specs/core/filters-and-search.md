@@ -27,7 +27,7 @@ R15. Without "mostrar novos" ("Show new projects"), an item with fewer stars tha
 R16. Order: unknown size goes to the end; ties are broken by stars; the order by name follows the language (`pt-BR` or `en`).
 R17. `fromParams` cuts `q` at 120 characters, each value at 40 characters and each group at 40 values. In a fixed group, it accepts only the values of the list and `?`. Limits: stars 10,000,000, contributors 100,000, days 3650.
 R18. `facetValues` gives the fixed values in list order, with `?` at the end if some entry has it; license and language go from most to least common. `activeFilterCount` does not count search or order. `notEnoughDisk` is only true with known size and free space.
-R19. `scripts/validar.mjs` rejects in the catalog `usos`, `alvos` and `acesso` outside `USES`, `TARGETS` and `ACCESS_TYPES`.
+R19. `scripts/validate.mjs` rejects in the catalog `usos`, `alvos` and `acesso` outside `USES`, `TARGETS` and `ACCESS_TYPES`.
 
 ## Files
 
@@ -39,7 +39,7 @@ R19. `scripts/validar.mjs` rejects in the catalog `usos`, `alvos` and `acesso` o
 - `packages/core/src/filters.ts:530` — `facetValues`
 - `packages/core/src/catalog.ts:225` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
-- `scripts/validar.mjs:141` — validation of the filter fields
+- `scripts/validate.mjs:141` — validation of the filter fields
 
 ## Tests
 

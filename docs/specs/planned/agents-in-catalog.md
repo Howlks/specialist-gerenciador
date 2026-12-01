@@ -23,11 +23,11 @@ R11. Curation follows `docs/CURATION.md`: the same star threshold and the same c
 ## Files
 
 - `packages/core/src/types.ts:5` — `InstallType` gains `agentfile`; `:8` — new fields of `InstallSpec` (R1)
-- `packages/core/src/catalog.ts:65` — core validation; `scripts/validar.mjs:149` — the build one (R1, R10)
+- `packages/core/src/catalog.ts:65` — core validation; `scripts/validate.mjs:149` — the build one (R1, R10)
 - `packages/core/src/plan.ts:126` — new step, next to `skilldir` (R2, R3)
 - `packages/core/src/node/controlador/claude.ts:38` and `:145` — agents folder and inventory, which the controller already reads (R4)
 - `apps/gerenciador/src/agente/scanner.ts:83` — new source, after the skills; `apps/gerenciador/src/agente/claude.ts:182` — folder read (R5)
-- `scripts/seguranca.mjs:95` — types read; `scripts/seguranca-regras.mjs` — `ferramenta-ampla` (R6, R7)
+- `scripts/security.mjs:95` — types read; `scripts/security-rules.mjs` — `ferramenta-ampla` (R6, R7)
 - `data/catalogo.json` — key `agent` in `tipos` and the first items (R1, R11)
 - `packages/core/src/filters.ts:217` — new type in the filters (R9)
 
@@ -35,7 +35,7 @@ R11. Curation follows `docs/CURATION.md`: the same star threshold and the same c
 
 - `packages/core/test/core.test.ts` — valid `agentfile`; path with `..`, without `.md` or with 21 files refused; plan with `tools` and `model`; a third-party file with the same name stops the plan (R1 to R3, R10).
 - `apps/gerenciador/tests/agente/core.test.ts` — scanner finds an enabled and a disabled agent; link by `name` with a single answer; disable and enable move the file; remove does not touch a third-party file (R4, R5).
-- `tests/test-seguranca.mjs` — read of the `agent` type; `ferramenta-ampla` without changing the seal (R6, R7).
+- `tests/test-security.mjs` — read of the `agent` type; `ferramenta-ampla` without changing the seal (R6, R7).
 - `packages/core/test/filters.test.ts` — filter and search by agent (R9). `apps/web/test/dados.test.ts` — `agent` item in the build (R1).
 
 ## Known failures

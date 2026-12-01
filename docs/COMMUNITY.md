@@ -68,7 +68,7 @@ Both live in `apoio` in `data/config.json`. Empty, the `/apoie` page shows "em b
 | Approved | `aprovado` | Curation. The **Vitrine da comunidade** Action builds `data/comunidade.json` and the site publishes |
 | Rejected | close the issue, with a reply explaining why | Curation |
 
-A pack edited (text or title) after the last `aprovado`, by someone other than the approver, leaves the showcase on the next run of the Action, even if the label is still there: `scripts/comunidade.mjs` reads the edit history through the GitHub GraphQL API (that is why it needs `GITHUB_TOKEN`). To approve again, remove and re-add the `aprovado` label.
+A pack edited (text or title) after the last `aprovado`, by someone other than the approver, leaves the showcase on the next run of the Action, even if the label is still there: `scripts/community.mjs` reads the edit history through the GitHub GraphQL API (that is why it needs `GITHUB_TOKEN`). To approve again, remove and re-add the `aprovado` label.
 
 Advanced-use packages enter the showcase only with the risk warning of each item (see [CURATION.md](CURATION.md#advanced-use)).
 

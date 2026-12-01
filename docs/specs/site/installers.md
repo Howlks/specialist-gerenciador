@@ -34,7 +34,7 @@ R17. Below the command there is always the `app.safe` warning. Outside compact m
 - `apps/web/src/features/app/links.ts:13` — command per system
 - `apps/web/src/features/app/useTemApp.ts:14` — system of the command
 - `apps/web/src/features/app/ComandoInstalar.tsx:20` — selector, copy, warning and steps
-- `packages/cli/src/commands/agente.ts:94` — `agente configurar`
+- `packages/cli/src/commands/agent.ts:94` — `agente configurar`
 
 ## Tests
 - `.github/workflows/testar-instalacao.yml` — runs the scripts with `SA_PACOTE` and `SA_SEM_ABRIR`, without `SA_NODE_PROPRIO`: Ubuntu with the system Node and a `HOME` with a space and an accent; Mac with a `node` in `~/.nvm` at the front of the `PATH` (R3: downloads its own Node); Windows with Node 18 at the front of the `PATH` (R3: refuses and downloads its own Node); Windows with the system Node and a `USERPROFILE` with a space and an accent. Checks which Node the agent uses at the end. Only runs when called by `.github/workflows/validar.yml:28` and `.github/workflows/lancar-versao.yml:75`.
@@ -46,7 +46,7 @@ R17. Below the command there is always the `app.safe` warning. Outside compact m
 ## Known failures
 - The Release must be public. With the repository private, downloading the `.tgz` without a sign-in fails.
 - The `.ps1` refuses by the start of the name: a folder like `C:\Users\voltaire` matches `\volta` and the system Node is replaced by its own. `apps/web/public/instalar.ps1:46`
-- The shortcuts store the path of the chosen Node (`process.execPath`). If the system Node moves or goes away, the shortcuts break; through `npx`, a version manager's Node is used anyway, only with the warning from `core/cli-open-and-agent.md` R25. `packages/cli/src/commands/agente.ts:102`
+- The shortcuts store the path of the chosen Node (`process.execPath`). If the system Node moves or goes away, the shortcuts break; through `npx`, a version manager's Node is used anyway, only with the warning from `core/cli-open-and-agent.md` R25. `packages/cli/src/commands/agent.ts:102`
 - Its own Node is never updated and its version is never checked. `apps/web/public/instalar.ps1:57`, `apps/web/public/instalar.sh:63`
 - No signing: the sha256 comes from the same site that serves the script. Node is checked against the `SHASUMS256.txt` of `nodejs.org` itself, without GPG.
 - "Nada foi instalado" lies when its own Node was already downloaded and put in `~/.specialist-agent/node` before. `apps/web/public/instalar.ps1:96`, `apps/web/public/instalar.sh:98`

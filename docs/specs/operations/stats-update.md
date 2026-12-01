@@ -4,7 +4,7 @@
 
 ## What it does
 
-`node scripts/atualizar.mjs` fetches from GitHub the numbers of each catalog repository and writes `data/estatisticas.json`. The "Atualizar catálogo" Action runs it every Monday, together with the security scan.
+`node scripts/update.mjs` fetches from GitHub the numbers of each catalog repository and writes `data/estatisticas.json`. The "Atualizar catálogo" Action runs it every Monday, together with the security scan.
 
 ## Rules
 
@@ -23,7 +23,7 @@ R12. `atualizadoEm` is the date of the day (YYYY-MM-DD).
 
 **"Atualizar catálogo" Action**
 R13. Trigger: cron `17 9 * * 1` and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`.
-R14. Steps: `atualizar.mjs`, `seguranca.mjs`, `build.mjs`. If `git diff` sees a change in a tracked file, it commits `data/estatisticas.json`, `data/seguranca.json` and `catalog/` and pushes to the branch.
+R14. Steps: `update.mjs`, `security.mjs`, `build.mjs`. If `git diff` sees a change in a tracked file, it commits `data/estatisticas.json`, `data/seguranca.json` and `catalog/` and pushes to the branch.
 R15. Permission: `contents: write`. 45-minute limit. "Publicar o site" runs after it only if it ended with success and `SA_AUTOMACAO=ligada`.
 R16. Concurrency group `catalogo`, without canceling the run in progress. Runs with Node 24.
 
@@ -34,23 +34,23 @@ R19. A failure to count a repository's contributors (HTTP error or exception) ke
 
 ## Files
 
-- `scripts/atualizar.mjs:44` — `viaGraphQL`; `:80` — `viaBusca`; `:107` — `contarContribuidores`
-- `scripts/atualizar.mjs:133` — fallback through the REST search
-- `scripts/atualizar.mjs:141` — merge with the old data and report
+- `scripts/update.mjs:44` — `viaGraphQL`; `:80` — `viaSearch`; `:107` — `countContributors`
+- `scripts/update.mjs:133` — fallback through the REST search
+- `scripts/update.mjs:141` — merge with the old data and report
 - `.github/workflows/atualizar-catalogo.yml` — Action
 - `.github/workflows/publicar-site.yml:33` — condition to publish after the Action
 
 ## Tests
 
-- No test. The format of the result is checked by `scripts/validar.mjs:177` (every repository needs stats).
+- No test. The format of the result is checked by `scripts/validate.mjs:177` (every repository needs stats).
 
 ## Known failures
 
-- A renamed or archived repository only shows in the Action log. It does not become an issue, a finding or a seal (`scripts/atualizar.mjs:173-174`).
+- A renamed or archived repository only shows in the Action log. It does not become an issue, a finding or a seal (`scripts/update.mjs:173-174`).
 - A repository transferred to another owner with the same name is not detected: the script does not store the repository's numeric id.
 - The robot pushes straight to the product branch, without a pull request.
 - On today's `v3` branch the `SA_AUTOMACAO` gate does not exist: the Action runs every Monday even without the variable.
-- In the REST search, a renamed repository stays under the new name and the catalog name falls into "Não encontrados", not "Renomeados" (`scripts/atualizar.mjs:89`).
-- A new repository that is not found writes `{}`. `scripts/validar.mjs:177` accepts it, because it only checks that the key exists (`scripts/atualizar.mjs:144-148`).
-- A value that GitHub started to return as null (license removed, null language) does not erase the old one: null is treated as "did not come" (`scripts/atualizar.mjs:67-72`, `:159-163`).
+- In the REST search, a renamed repository stays under the new name and the catalog name falls into "Não encontrados", not "Renomeados" (`scripts/update.mjs:89`).
+- A new repository that is not found writes `{}`. `scripts/validate.mjs:177` accepts it, because it only checks that the key exists (`scripts/update.mjs:144-148`).
+- A value that GitHub started to return as null (license removed, null language) does not erase the old one: null is treated as "did not come" (`scripts/update.mjs:67-72`, `:159-163`).
 - A new untracked file in `catalog/` alone does not create a commit, because `git diff --quiet` does not see it (`.github/workflows/atualizar-catalogo.yml:39`).

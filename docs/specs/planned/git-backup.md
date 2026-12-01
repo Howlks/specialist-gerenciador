@@ -68,7 +68,7 @@ R25. Only `copia enviar` runs `push`. `biblioteca guardar`, `biblioteca devolver
 - The connector's `descricao` is the command with its arguments, or the whole URL (`packages/core/src/node/controlador/adaptador.ts:211`), and goes to the manifest. The stashed connector's configuration stays in plain text (`packages/core/src/node/controlador/biblioteca.ts:118`).
 - The library has no way to receive an item from outside: only `guardar` records in the manifest, and `mudar` does not leave `criarBiblioteca` (`packages/core/src/node/controlador/biblioteca.ts:82`, `:332`).
 - There is no reusable `git` module: the only call is in the `pro` command, inside `packages/cli` (`packages/cli/src/pro/repo.ts:56-72`).
-- `agente remover --tudo` deletes the whole `~/.specialist-agent`, the library and the backup clone with it (`packages/cli/src/agente/instalacao.ts:568-584`). The items are only safe on the remote.
+- `agente remover --tudo` deletes the whole `~/.specialist-agent`, the library and the backup clone with it (`packages/cli/src/agent/installation.ts:568-584`). The items are only safe on the remote.
 - Library and profiles do not sync between computers (`core/controller-profiles.md`, "Known failures"; `core/synced-profile-and-drive.md`, last failure): it leaves both lists when this spec comes in.
 - The R8 detector only finds known formats: a secret in another format, or in a `chave = valor` line, gets through. The R12 plan shows each file before confirming, and it is the only defense in that case (`packages/core/src/copia/segredos.ts`, new).
 - Outside this spec: confirming `enviar` and `trazer` in the window when it is open (today only the terminal asks) and the backup screen. No owner spec yet (`planned/profiles-screen.md` leaves it out).

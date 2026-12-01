@@ -48,7 +48,7 @@ R26. The active profile also matters outside this command: `achar_skills` sugges
 
 - `packages/core/test/controller-pure.test.ts` — "profiles", "link with the catalog"
 - `packages/core/test/controller-library.test.ts` — "profiles: enable, disable and restore"
-- `packages/cli/test/controlador.test.ts` — "conector MCP: achar, carregar e ativar perfil" (`:85`: `ativar_perfil` returns the `comando` and the fake home stays the same, R25); "terminal: contexto, biblioteca e perfil"
+- `packages/cli/test/controller.test.ts` — "MCP connector: find, load and activate a profile" (`:85`: `ativar_perfil` returns the `comando` and the fake home stays the same, R25); "terminal: context, library and profile"
 
 ## Known failures
 

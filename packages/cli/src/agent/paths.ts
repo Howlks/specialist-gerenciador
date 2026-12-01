@@ -1,0 +1,151 @@
+// Where the agent is installed on the computer. Everything in the home folder, without asking for administrator.
+//
+//   ~/.specialist-agent/
+//     agente/iniciar.mjs        stable loader (the shortcuts point to it)
+//     agente/atual.json         the version in use (an update swaps only this)
+//     agente/versoes/x.y.z/     the package of each version (the same .tgz as npm)
+//     agente/icone.*            shortcut icon
+//     agente.json               port, process and the session secret code (only the user reads it)
+//     node/                     official Node.js, when the installer had to download it
+//     bin/specialist-agent.cmd  terminal command (Windows; on Mac and Linux it lives in ~/.local/bin)
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import type { OS } from '@specialist-agent/core/types'
+
+export interface AgentPaths {
+  home: string
+  raiz: string
+  agente: string
+  carregador: string
+  atual: string
+  versoes: string
+  estado: string
+  logs: string
+  node: string
+  bin: string
+  comando: string
+}
+
+export function agentPaths(os: OS, home: string = process.env.SA_HOME || homedir()): AgentPaths {
+  const raiz = join(home, '.specialist-agent')
+  const agente = join(raiz, 'agente')
+  const bin = os === 'win' ? join(raiz, 'bin') : join(home, '.local', 'bin')
+  return {
+    home,
+    raiz,
+    agente,
+    carregador: join(agente, 'iniciar.mjs'),
+    atual: join(agente, 'atual.json'),
+    versoes: join(agente, 'versoes'),
+    estado: join(raiz, 'agente.json'),
+    logs: join(raiz, 'logs'),
+    node: join(raiz, 'node'),
+    bin,
+    comando: join(bin, os === 'win' ? 'specialist-agent.cmd' : 'specialist-agent'),
+  }
+}
+
+/**
+ * The loader: opens the version marked in atual.json. If it does not even load, goes back to the previous one. If atual.json
+ * cannot be read, uses the last version that started (or, without that hint, the newest installed one) and rewrites the file.
+ */
+export const LOADER = `// Carregador do Specialist Agent: abre a versão marcada em atual.json.
+// A atualização troca só o atual.json; os atalhos continuam apontando para este arquivo.
+import { closeSync, existsSync, fsyncSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const aqui = dirname(fileURLToPath(import.meta.url))
+const arquivo = join(aqui, 'atual.json')
+const pacote = (v) => join(aqui, 'versoes', v, 'dist', 'specialist-agent.mjs')
+const entrada = (v) => pathToFileURL(pacote(v)).href
+// Grava num temporário, manda para o disco (fsync) e troca de nome: o atual.json nunca fica pela metade, nem numa
+// queda de energia.
+const gravar = (dados) => {
+  const tmp = arquivo + '.' + process.pid + '.sa-tmp'
+  try {
+    const fd = openSync(tmp, 'w')
+    try {
+      writeFileSync(fd, JSON.stringify(dados) + '\\n')
+      fsyncSync(fd)
+    } finally {
+      closeSync(fd)
+    }
+    renameSync(tmp, arquivo)
+  } catch (erro) {
+    rmSync(tmp, { force: true })
+    throw erro
+  }
+}
+const ler = () => {
+  try {
+    const dados = JSON.parse(readFileSync(arquivo, 'utf8'))
+    return dados && typeof dados.versao === 'string' ? dados : null
+  } catch {
+    return null
+  }
+}
+// atual.json ausente, cortado (queda de energia, disco cheio) ou sem a versão: vale a última versão que subiu (o
+// agente anota a sua em ../agente.json ao ligar), se ela ainda está instalada. Uma versão baixada que espera o
+// clique de instalar não é aberta por conta própria. Sem essa pista, vale a versão instalada mais nova. A anterior
+// é a instalada mais nova abaixo da escolhida, e o arquivo é regravado.
+const consertar = () => {
+  const partes = (v) => v.split('.').map(Number)
+  // Negativo quando a é mais nova que b: ordena da mais nova para a mais velha.
+  const ordem = (a, b) => partes(b)[0] - partes(a)[0] || partes(b)[1] - partes(a)[1] || partes(b)[2] - partes(a)[2]
+  let instaladas = []
+  try {
+    instaladas = readdirSync(join(aqui, 'versoes')).filter((v) => /^\\d+\\.\\d+\\.\\d+$/.test(v) && existsSync(pacote(v)))
+  } catch {
+    // sem a pasta das versões: nada instalado
+  }
+  instaladas.sort(ordem)
+  if (!instaladas.length) {
+    console.error('Não consegui ler ' + arquivo + ' e não achei nenhuma versão instalada. Instale de novo: npx specialist-agent abrir')
+    process.exit(1)
+  }
+  let subiu = null
+  try {
+    subiu = JSON.parse(readFileSync(join(aqui, '..', 'agente.json'), 'utf8')).versao
+  } catch {
+    // sem o arquivo do agente: ele nunca ligou ou o arquivo não dá para ler
+  }
+  const versao = instaladas.includes(subiu) ? subiu : instaladas[0]
+  const anterior = instaladas.find((v) => ordem(versao, v) < 0)
+  const dados = anterior ? { versao, anterior } : { versao }
+  const qual = (versao === subiu ? 'a última versão que subiu' : 'a versão instalada mais nova') + ', a ' + versao + '.'
+  // Se nem regravar dá (disco ainda cheio, arquivo só de leitura), a versão escolhida abre assim mesmo.
+  try {
+    gravar(dados)
+    console.error('Não consegui ler ' + arquivo + '. Regravei o arquivo com ' + qual)
+  } catch (erro) {
+    console.error('Não consegui ler ' + arquivo + ' nem regravar (' + (erro.code || erro.message) + '). Abri ' + qual)
+  }
+  return dados
+}
+const atual = ler() || consertar()
+// Volta para a anterior e anota a versão que não subiu: ela não é reinstalada sozinha.
+const voltar = (motivo) => {
+  const ruins = [...(Array.isArray(atual.ruins) ? atual.ruins : []), atual.versao]
+  gravar({ versao: atual.anterior, ruins })
+  console.error('A versão ' + atual.versao + ' não abriu' + motivo + '. Voltei para a ' + atual.anterior + '.')
+  return import(entrada(atual.anterior))
+}
+const voltavel = atual.anterior && atual.anterior !== atual.versao
+// "prova" só existe numa versão recém-trocada, até o agente confirmar que subiu. Só a partida do reinício da
+// atualização (SA_PROVA=1) conta como a primeira tentativa: comando, MCP e link que passam por aqui nesse meio
+// tempo não gastam a prova. Se a tentativa não confirmou em 2 minutos (travou ou saiu com erro depois de
+// carregar), qualquer partida seguinte volta para a anterior.
+const provaVelha = typeof atual.prova === 'number' && atual.prova >= 1 && Date.now() - (Number(atual.provaEm) || 0) > 120000
+if (voltavel && provaVelha) {
+  await voltar(' (não confirmou que subiu)')
+} else {
+  if (voltavel && atual.prova === 0 && process.env.SA_PROVA === '1') gravar({ ...atual, prova: 1, provaEm: Date.now() })
+  try {
+    await import(entrada(atual.versao))
+  } catch (erro) {
+    if (!voltavel) throw erro
+    await voltar('')
+  }
+}
+`

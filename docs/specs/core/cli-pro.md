@@ -39,12 +39,12 @@ R25. A failure copying a file: shows the error, goes on with the others and exit
 - `packages/cli/src/commands/pro.ts:142` — `runPro`; `:94` — `proInstall`; `:41` — `choosePacks`
 - `packages/cli/src/pro/repo.ts:25` — `proRepo`; `:32` — `buyUrl`; `:46` — `syncProRepo`
 - `packages/cli/src/pro/repo.ts:88` — `listPacks`; `:128` — `planPackCopy`; `:161` — `copyPackFiles`
-- `packages/cli/src/pro/dono.ts:10` — `donoDoPro`
-- `packages/cli/scripts/empacotar.mjs:52` — `__SA_SPONSORS__` at build time
+- `packages/cli/src/pro/owner.ts:10` — `proOwner`
+- `packages/cli/scripts/package.mjs:52` — `__SA_SPONSORS__` at build time
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts` — "pro (sem internet)": R1, R2, R13, R14, R8, R22, R11, R23 and "todos"
+- `packages/cli/test/cli.test.ts` — "pro (offline)": R1, R2, R13, R14, R8, R22, R11, R23 and "todos"
 - `packages/cli/test/cli.test.ts:188` — `pro` and `pro xpto` (R3, R4)
 
 ## Known failures

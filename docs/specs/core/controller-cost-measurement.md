@@ -43,7 +43,7 @@ R18. Cursor: lists the skills of `~/.claude/skills` and `~/.codex/skills` as `ou
 - `packages/core/test/controller-pure.test.ts` — "context cost"
 - `packages/core/test/controller-library.test.ts` — "context and recommendations"
 - `packages/core/test/controller-adapters.test.ts` — R3, R4, R5, R7, R8, R10, R11 and the `AGENTS.override.md` of R17; the 32,768-character cut has no test
-- `packages/cli/test/controlador.test.ts:118` — table, total and recommendations in the terminal
+- `packages/cli/test/controller.test.ts:118` — table, total and recommendations in the terminal
 
 ## Known failures
 

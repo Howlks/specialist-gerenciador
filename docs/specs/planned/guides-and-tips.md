@@ -9,7 +9,7 @@ Before installing or enabling, the user reads in plain words what the item is, h
 ## Rules
 
 **How it works**
-R1. `data/catalogo.json` gains `tiposInfo`, one text per `tipos` key, and `en.tiposInfo` with the same in English, like `prerequisitosInfo` (`scripts/validar.mjs:154-155`). The build refuses a `tipos` key without text in both languages and `scripts/catalogo-publico.mjs:73` takes the field to the public catalog. Each text says what the type is and when the AI uses it, with no number. Changes `core/catalog-format.md` R1 and `operations/catalog-validation.md` R5.
+R1. `data/catalogo.json` gains `tiposInfo`, one text per `tipos` key, and `en.tiposInfo` with the same in English, like `prerequisitosInfo` (`scripts/validate.mjs:154-155`). The build refuses a `tipos` key without text in both languages and `scripts/public-catalog.mjs:73` takes the field to the public catalog. Each text says what the type is and when the AI uses it, with no number. Changes `core/catalog-format.md` R1 and `operations/catalog-validation.md` R5.
 R2. The drawer shows the "Como funciona" ("How it works") block with `tiposInfo[kind]` in the screen's language. A catalog without `tiposInfo`, or without the `kind` key, has no block and no error.
 
 **What changes on the computer**
@@ -41,7 +41,7 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 - `packages/core/src/controlador/catalogo.ts:14` — `nomeMcp`, which becomes exported (R4)
 - `packages/core/src/controlador/explicar.ts` (new) — files that change and security count (R15, R16); `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil`, base of the new `explicarPerfil`
 - `packages/cli/src/commands/perfil.ts:36` and `packages/cli/src/args.ts:82` — `--explicar` (R14)
-- `data/catalogo.json`, `scripts/validar.mjs`, `scripts/catalogo-publico.mjs` — `tiposInfo` (R1)
+- `data/catalogo.json`, `scripts/validate.mjs`, `scripts/public-catalog.mjs` — `tiposInfo` (R1)
 - `apps/web/src/lib/catalogo/tipos.ts` — `tiposInfo` in the type; `apps/web/src/features/gaveta/GavetaItem.tsx:34` — blocks (R10); `apps/web/src/features/seguranca/SecaoSeguranca.tsx:33` — "O que leu" (R9); `apps/web/src/lib/i18n/textos/gaveta.ts` and `seguranca.ts` — texts
 - `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:18` and `SecuritySection.tsx:14` — blocks (R11, R9); `apps/gerenciador/src/shared/catalog.ts` — type; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
 
@@ -51,20 +51,20 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 - **What it read:** `packages/core/test/guia.test.ts` — null `conteudo` gives `nao-leu` in `instrucoes` and `codigo`, without `seg` gives `leu: null`, `pacotes` only with `npx` or `uvx` in the plan, the review wins (R8).
 - **Catalog and texts:** `apps/web/test/dados.test.ts` — the build refuses `tipos` without `tiposInfo` in pt or en (R1). `apps/web/test/textos.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — keys in both languages and without "seguro", "safe" or "secure" (R13).
 - **Screens:** `apps/web/test/componentes.test.tsx` — the blocks in the drawer, `os` changing the text, "O que muda" going away with `have`, catalog without `tiposInfo` (R2, R9, R10). `apps/gerenciador/tests/interface/app.test.tsx` — installed item without "O que muda"; no click on the block calls the agent (R11, R12).
-- **Profile:** `packages/cli/test/controlador.test.ts` — `perfil video --explicar` in the fake home has the five parts and leaves the home unchanged (`snapshot`); `--restaurar` together exits with 1; without a catalog, everything "sem análise" (R14 to R17).
+- **Profile:** `packages/cli/test/controller.test.ts` — `perfil video --explicar` in the fake home has the five parts and leaves the home unchanged (`snapshot`); `--restaurar` together exits with 1; without a catalog, everything "sem análise" (R14 to R17).
 
 ## Known failures
 
 - A null `conteudo` shows as "não se aplica", the same as a check that does not apply to the item: the user does not know the code was not read. 82 of the 144 items are like this. `apps/web/src/features/seguranca/seguranca.ts:45`
-- The scan discards how many files it read: `varrerRepo` returns `arquivos` and the record does not keep it. Until phase 2, `arquivos` stays `null`. `scripts/seguranca.mjs:123`, `scripts/seguranca.mjs:199`
+- The scan discards how many files it read: `scanRepo` returns `arquivos` and the record does not keep it. Until phase 2, `arquivos` stays `null`. `scripts/security.mjs:123`, `scripts/security.mjs:199`
 - No text explains the types: `tipos` only carries the label. `data/catalogo.json:23`
 - The plan shows the raw command, without saying what it changes. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18`
 - Connectors run the newest version of the package on every start: `comfyui-mcp`, `playwright-mcp` and `task-master` use `npx ...@latest`. The guide only shows the line. `data/catalogo.json:597`, `data/catalogo.json:2734`, `data/catalogo.json:3080`
-- The effective level (the review wins) already exists in five copies, and R8 adds a sixth. `apps/web/src/features/seguranca/seguranca.ts:19`, `packages/core/src/catalog.ts:204`, `packages/core/src/filters.ts:168`, `packages/cli/src/mcp/tools.ts:62`, `scripts/catalogo-publico.mjs:28`
+- The effective level (the review wins) already exists in five copies, and R8 adds a sixth. `apps/web/src/features/seguranca/seguranca.ts:19`, `packages/core/src/catalog.ts:204`, `packages/core/src/filters.ts:168`, `packages/cli/src/mcp/tools.ts:62`, `scripts/public-catalog.mjs:28`
 - `nomeMcp` returns `null` when the `--` comes before the name and is not exported today. `packages/core/src/controlador/catalogo.ts:14`
 - Outside this spec: system tips (based on `manager/usage.md`; today only the tip about 3 unused items exists, `manager/installed-screen.md` R18) and "two items that do the same thing" (an `equivale` field curated and validated in the build, plus the exact duplicate of `manager/installed-screen.md` R17). Owner spec: `system-tips`.
 - Outside this spec: reference setups ("how so-and-so sets up the AI for web"): a pack with a `fonte` field (author, URL, check date) and a summary written by curation, only from public sources, without copying text or files. Owner spec: `reference-setups`.
 - Outside this spec: moderated community tips: an issue with the labels `dica` and `aprovado`, read by the Action like the showcase (`operations/community-showcase.md`), with no server and no collection. Owner spec: `community-tips`.
 - Outside this spec: the AI explaining the item in the conversation (`get_item` and `install_plan` of the connector with `guia`, parts of R3 to R8), after the `recomendar` of `planned/advisor.md` R4. Owner spec: `ai-explains-item`.
 - Outside this spec: the profile outside the terminal (a profiles screen in the manager with the same text as R15). Owner spec: `profiles-screen`.
-- suspected: the catalog does not record whether the package registry answered (`SA_NO_NET=1` or 15 s without an answer, `operations/catalog-security.md` R12), so `pacotes` is `leu` with `seg` present even in a run that skipped the packages. `scripts/seguranca-regras.mjs:128`
+- suspected: the catalog does not record whether the package registry answered (`SA_NO_NET=1` or 15 s without an answer, `operations/catalog-security.md` R12), so `pacotes` is `leu` with `seg` present even in a run that skipped the packages. `scripts/security-rules.mjs:128`

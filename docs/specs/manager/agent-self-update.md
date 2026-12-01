@@ -43,7 +43,7 @@ R17. `atual.json` and `iniciar.mjs` are always written to a temporary file, flus
 - `apps/gerenciador/src/agente/pacote.ts` — accepted URL, sha256 and `.tgz` reader
 - `apps/gerenciador/src/agente/inicio.ts` — restart (`SA_PROVA`), switch condition and loader rewritten on start
 - `apps/gerenciador/src/agente/rpc.ts` — window calls
-- `packages/cli/src/agente/caminhos.ts` — `iniciar.mjs` loader
+- `packages/cli/src/agent/paths.ts` — `iniciar.mjs` loader
 - `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx` — banner in the window
 - `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx` — buttons in the Settings screen
 
@@ -52,8 +52,8 @@ R17. `atual.json` and `iniciar.mjs` are always written to a temporary file, flus
 - `apps/gerenciador/tests/agente/agente.test.ts` — `.tgz` with a path that escapes, Releases URL, feed, wrong sha256, two checks, switch on its own or wait, manual mode, cleanup.
 - `apps/web/test/package-url-allowlist.test.ts` — R2: the same accepted and refused URLs against `urlDoPacote` and the four other copies of the rule.
 - `apps/gerenciador/tests/interface/app.test.tsx` — ready, available and "como atualizar" (How to update) banners.
-- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` and `packages/cli/test/gravacao-atomica.test.ts` — rename of `atual.json` and `iniciar.mjs`, the `fsync` before it and the proof spent in the loader, and the loader with `atual.json` cut, empty, without version or missing, with the `agente.json` version and without it, and with the rewrite that fails (R17).
-- Also covered: failed check, `SA_NO_NET`, download cap, refusal with a job in the queue, bad version and the loader going back (`packages/cli/test/agente.test.ts`).
+- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` and `packages/cli/test/atomic-write.test.ts` — rename of `atual.json` and `iniciar.mjs`, the `fsync` before it and the proof spent in the loader, and the loader with `atual.json` cut, empty, without version or missing, with the `agente.json` version and without it, and with the rewrite that fails (R17).
+- Also covered: failed check, `SA_NO_NET`, download cap, refusal with a job in the queue, bad version and the loader going back (`packages/cli/test/agent.test.ts`).
 - No test: percentage, types `7`/`L`/`x`, cleanup of names outside `x.y.z` and Settings buttons.
 
 ## Known failures

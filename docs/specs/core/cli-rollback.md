@@ -26,12 +26,12 @@ R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`.
 
 ## Files
 
-- `packages/cli/src/commands/voltar.ts:26` — `rpcDoAgente`, the call and the error sentences
-- `packages/cli/src/commands/voltar.ts:52` — `acharVolta`
-- `packages/cli/src/commands/voltar.ts:70` — `voltar`
-- `packages/cli/src/commands/voltar.ts:96` — `cmdVoltar`
+- `packages/cli/src/commands/rollback.ts:26` — `agentRpc`, the call and the error sentences
+- `packages/cli/src/commands/rollback.ts:52` — `findRollback`
+- `packages/cli/src/commands/rollback.ts:70` — `rollback`
+- `packages/cli/src/commands/rollback.ts:96` — `cmdRollback`
 - `packages/cli/src/args.ts:18` — alias `rollback`; `args.ts:76`, no flag
-- `packages/cli/src/commands/abrir.ts:40` — `abrirEm`, opens the window
+- `packages/cli/src/commands/open.ts:40` — `openAt`, opens the window
 - `apps/gerenciador/src/agente/controller.ts:79` — `previous`, only what has a way to roll back
 - `apps/gerenciador/src/agente/versoes.ts:60`, `:256`, `:202`, `:280` — `capturar`, `antesDeAtualizar`, `todas`, `usada`
 - `apps/gerenciador/src/agente/rpc.ts:150` — the `rollback` RPC, with `naJanela`
@@ -39,10 +39,10 @@ R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`.
 
 ## Tests
 
-- `packages/cli/test/voltar.test.ts` — by key, by id, without a saved version, only the `boot` call, path opened and text shown. No test for a stopped agent and `how: pagina`.
-- `packages/cli/test/flags-e-erros.test.ts` — timeout (also while reading the response), network, a response that is not JSON and an agent error (R12), the confirm sentence only after the window opens (R10), the usage message (R1) and the help with id and key (R11)
+- `packages/cli/test/rollback.test.ts` — by key, by id, without a saved version, only the `boot` call, path opened and text shown. No test for a stopped agent and `how: pagina`.
+- `packages/cli/test/flags-and-errors.test.ts` — timeout (also while reading the response), network, a response that is not JSON and an agent error (R12), the confirm sentence only after the window opens (R10), the usage message (R1) and the help with id and key (R11)
 
 ## Known failures
 
-- `abrirEm` reads `flags.semJanela` (`packages/cli/src/commands/abrir.ts:44`), which `voltar` never receives (`packages/cli/src/args.ts:76`): the window always opens.
+- `openAt` reads `flags.semJanela` (`packages/cli/src/commands/open.ts:44`), which `voltar` never receives (`packages/cli/src/args.ts:76`): the window always opens.
 - suspected: a key with a character outside `^[\w:@./-]` (for example, a space in the name of a skill's folder, `skill:<nome>`) is silently ignored by the window (`apps/gerenciador/src/interface/src/pedido-da-url.ts:26`), after the terminal said to confirm there.
