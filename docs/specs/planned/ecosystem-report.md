@@ -1,43 +1,43 @@
-# Relatório do ecossistema
+# Ecosystem report
 
-> Estado: planejado · Área: operação e site
+> Status: planned · Area: operations and site
 
-## O que faz
+## What it does
 
-A cada trimestre, um relatório público resume o que a leitura de segurança do catálogo achou: quantos itens foram lidos, quantos têm achado e de que tipo. Ele sai dos dados que o projeto já guarda e passa pela revisão de uma pessoa antes de ir para o site.
+Every quarter, a public report sums up what the catalog's security read found: how many items were read, how many have a finding and of which kind. It comes from data the project already keeps and goes through a person's review before reaching the site.
 
-## Regras
+## Rules
 
-R1. `node scripts/relatorio.mjs --trimestre AAAA-Tn` lê `data/catalogo.json`, `data/seguranca.json` e `data/seguranca-revisao.json` e escreve `data/relatorios/AAAA-Tn.json`.
-R2. O arquivo traz: itens no catálogo; itens lidos, por tipo; itens por selo efetivo; achados por id e nível; pacotes conferidos e pacotes marcados, por tipo de achado; data dos dados (`atualizadoEm`) e `VERSAO_REGRAS`.
-R3. A partir do segundo relatório, traz também quantos itens mudaram de selo desde o anterior, por direção (melhorou, piorou).
-R4. O relatório conta, não acusa. Achado de nível `atencao` entra só na soma, sem nome de item. Item com selo efetivo `risco` é citado pelo id, com o link da ficha. Nunca `trecho` nem `linha`.
-R5. O arquivo nasce com `publicado: false` e os campos `resumo` e `resumoEn` vazios, que uma pessoa escreve. O site só mostra com `publicado: true`; o build para com `publicado: true` e `resumo` vazio.
-R6. Gerar de novo o mesmo trimestre refaz os números e mantém `publicado`, `resumo` e `resumoEn`.
-R7. `/relatorio` lista os publicados, do mais novo ao mais antigo. `/relatorio/<trimestre>` mostra um, com os números, a data dos dados e o aviso fixo de que leitura por padrões não pega ataque bem escrito (`operations/catalog-security.md`).
-R8. A página diz quais tipos a leitura cobre e quais ficam de fora, com a contagem de cada um, para o número de "itens lidos" não passar por "todos os itens".
-R9. Os textos não usam "seguro", "segura", "safe" nem "secure" e existem em português e inglês.
-R10. Sem Action própria: roda à mão, ou na "Boletim" da primeira semana do trimestre, que põe o arquivo no mesmo pull request (`planned/weekly-newsletter.md` R8).
+R1. `node scripts/relatorio.mjs --trimestre AAAA-Tn` reads `data/catalogo.json`, `data/seguranca.json` and `data/seguranca-revisao.json` and writes `data/relatorios/AAAA-Tn.json`.
+R2. The file carries: items in the catalog; items read, per type; items per effective seal; findings per id and level; packages checked and packages flagged, per finding type; date of the data (`atualizadoEm`) and `VERSAO_REGRAS`.
+R3. From the second report on, it also carries how many items changed seal since the previous one, by direction (improved, worsened).
+R4. The report counts, it does not accuse. A finding of level `atencao` only goes into the total, with no item name. An item with effective seal `risco` is cited by id, with the link to its details. Never `trecho` or `linha`.
+R5. The file is born with `publicado: false` and the fields `resumo` and `resumoEn` empty, which a person writes. The site only shows it with `publicado: true`; the build stops with `publicado: true` and an empty `resumo`.
+R6. Generating the same quarter again redoes the numbers and keeps `publicado`, `resumo` and `resumoEn`.
+R7. `/relatorio` lists the published ones, from newest to oldest. `/relatorio/<trimestre>` shows one, with the numbers, the date of the data and the fixed notice that a pattern read does not catch a well-written attack (`operations/catalog-security.md`).
+R8. The page says which types the read covers and which are left out, with the count of each, so the "items read" number does not pass for "all items".
+R9. The texts do not use "seguro", "segura", "safe" or "secure" and exist in Portuguese and English.
+R10. No Action of its own: it runs by hand, or in the "Boletim" of the first week of the quarter, which puts the file in the same pull request (`planned/weekly-newsletter.md` R8).
 
-## Arquivos
+## Files
 
-- `scripts/relatorio.mjs` (novo) — somas e reescrita que guarda os campos da pessoa (R1 a R6)
-- `data/relatorios/` (novo) — um arquivo por trimestre
-- `scripts/seguranca-regras.mjs` — `VERSAO_REGRAS` e os ids dos achados (R2)
+- `scripts/relatorio.mjs` (new) — totals and a rewrite that keeps the person's fields (R1 to R6)
+- `data/relatorios/` (new) — one file per quarter
+- `scripts/seguranca-regras.mjs` — `VERSAO_REGRAS` and the finding ids (R2)
 - `scripts/catalogo-publico.mjs` — `nivelEfetivo` (R2, R4)
-- `apps/web/src/app/(site)/relatorio/page.tsx` e `[trimestre]/page.tsx` (novos) — páginas (R7, R8)
-- `apps/web/src/lib/i18n/textos/seguranca.ts` — nome de cada achado, já traduzido (R7)
-- `scripts/dados.mjs:37` — conferência de R5 no build
+- `apps/web/src/app/(site)/relatorio/page.tsx` and `[trimestre]/page.tsx` (new) — pages (R7, R8)
+- `apps/web/src/lib/i18n/textos/seguranca.ts` — name of each finding, already translated (R7)
+- `scripts/dados.mjs:37` — R5 check in the build
 
-## Testes
+## Tests
 
-- `tests/test-relatorio.mjs` (novo), com dados falsos — somas por tipo, por selo e por achado; revisão manual que vale por cima do robô; `atencao` sem nome de item; `risco` com id; mudança de selo entre dois trimestres; reescrita que guarda `resumo` (R1 a R6).
-- `apps/web/test/relatorio.test.tsx` (novo) — só publicado aparece; aviso fixo; tipos cobertos e de fora; textos sem as palavras de R9 (R7 a R9).
-- `apps/web/test/dados.test.ts` — `publicado: true` com `resumo` vazio para o build (R5).
+- `tests/test-relatorio.mjs` (new), with fake data — totals per type, per seal and per finding; a manual review that overrides the robot; `atencao` without an item name; `risco` with id; seal change between two quarters; a rewrite that keeps `resumo` (R1 to R6).
+- `apps/web/test/relatorio.test.tsx` (new) — only published shows; fixed notice; covered and left-out types; texts without the R9 words (R7 to R9).
+- `apps/web/test/dados.test.ts` — `publicado: true` with an empty `resumo` stops the build (R5).
 
-## Falhas conhecidas
+## Known failures
 
-- `data/seguranca.json` guarda só o estado de hoje: não há histórico por trimestre. O primeiro relatório não tem com o que comparar (R3).
-- A leitura diária cobre `plugin`, `mod`, `skill` e `mcp` (`operations/catalog-security.md` R4): programa, biblioteca e ferramenta de terminal entram só pelos achados de pacote, até `planned/full-catalog-scan.md`.
-- Mudar uma regra sobe `VERSAO_REGRAS` e muda os números sem que os itens tenham mudado: dois relatórios com versões diferentes não se comparam direto.
-- Fora desta spec: relatório da máquina da pessoa (`planned/security-report.md`); gráficos.
+- `data/seguranca.json` keeps only today's state: there is no history per quarter. The first report has nothing to compare with (R3).
+- The daily read covers `plugin`, `mod`, `skill` and `mcp` (`operations/catalog-security.md` R4): program, library and terminal tool only get in through package findings, until `planned/full-catalog-scan.md`.
+- Changing a rule bumps `VERSAO_REGRAS` and changes the numbers without the items having changed: two reports with different versions are not directly comparable.
+- Outside this spec: a report of the user's machine (`planned/security-report.md`); charts.

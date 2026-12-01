@@ -1,39 +1,39 @@
-# Capa do pack
+# Pack cover
 
-> Estado: planejado · Área: site e operação
+> Status: planned · Area: site and operations
 
-## O que faz
+## What it does
 
-Cada pack oficial pode ter uma capa, como a caixa de uma expansão de jogo. A capa aparece no cartão, na página do pack e na imagem de compartilhamento do link. Pack sem capa usa a capa do tema; tema sem capa usa a imagem padrão.
+Each official pack can have a cover, like the box of a game expansion. The cover shows on the card, on the pack page and in the link's share image. A pack without a cover uses the theme cover; a theme without a cover uses the default image.
 
-## Regras
+## Rules
 
-R1. A capa é um arquivo versionado em `apps/web/public/capas/<id>.png`, com 1200 por 630 pixels e até 200 KB. A capa do tema fica em `apps/web/public/capas/tema-<tema>.png`, com as mesmas medidas.
-R2. O build para, com a lista de erros, quando: o nome do arquivo não é id de pack nem `tema-<chave de temas>`; a imagem não tem 1200 por 630; passa de 200 KB; ou não é PNG.
-R3. Ordem de escolha, na página do pack e no cartão: a capa do pack; senão a do tema; senão `/og.png`. A escolha acontece no build, sem pedido de rede.
-R4. A imagem de compartilhamento de `/packs/<id>` é a capa escolhida em R3 (`planned/pack-page.md` R11).
-R5. No cartão, a capa entra acima do nome, cortada em 16 por 9, com `alt` vazio: o nome do pack já está no título do cartão.
-R6. A capa não leva texto que só exista nela: nome, tema e avisos continuam em HTML.
-R7. Capa de pack de uso avançado não troca nem esconde a tag e o aviso de risco (`site/packs.md` R14).
-R8. O gerenciador usa as mesmas capas, lidas do site pelo endereço de `marca.url`, com a ordem de R3. Sem rede, mostra o cartão sem capa.
+R1. The cover is a versioned file at `apps/web/public/capas/<id>.png`, 1200 by 630 pixels and up to 200 KB. The theme cover is at `apps/web/public/capas/tema-<tema>.png`, with the same size.
+R2. The build stops, with the list of errors, when: the file name is not a pack id nor `tema-<key in temas>`; the image is not 1200 by 630; it is over 200 KB; or it is not PNG.
+R3. Order of choice, on the pack page and on the card: the pack cover; otherwise the theme's; otherwise `/og.png`. The choice happens at build time, with no network request.
+R4. The share image of `/packs/<id>` is the cover chosen in R3 (`planned/pack-page.md` R11).
+R5. On the card, the cover goes above the name, cropped to 16 by 9, with an empty `alt`: the pack name is already in the card title.
+R6. The cover carries no text that exists only in it: name, theme and warnings stay in HTML.
+R7. The cover of an advanced-use pack does not replace or hide the tag and the risk warning (`site/packs.md` R14).
+R8. The manager uses the same covers, read from the site at the `marca.url` address, with the order of R3. Without network, it shows the card without a cover.
 
-## Arquivos
+## Files
 
-- `apps/web/public/capas/` (novo) — arquivos das capas (R1)
-- `scripts/validar.mjs:149` — conferência de nome, medida e tamanho (R2)
-- `apps/web/src/features/packs/CartaoPack.tsx:42` — capa no cartão (R3, R5, R7)
-- `apps/web/src/app/(site)/layout.tsx:26` — imagem padrão de hoje; a página do pack troca pela capa (R4)
-- `apps/gerenciador/src/interface/src/features/packs/` — capa na tela Packs (R8)
+- `apps/web/public/capas/` (new) — cover files (R1)
+- `scripts/validar.mjs:149` — name, size and file size check (R2)
+- `apps/web/src/features/packs/CartaoPack.tsx:42` — cover on the card (R3, R5, R7)
+- `apps/web/src/app/(site)/layout.tsx:26` — today's default image; the pack page replaces it with the cover (R4)
+- `apps/gerenciador/src/interface/src/features/packs/` — cover on the Packs screen (R8)
 
-## Testes
+## Tests
 
-- `apps/web/test/dados.test.ts` — nome que não é pack nem tema; medida errada; arquivo acima de 200 KB; arquivo que não é PNG (R2).
-- `apps/web/test/componentes.test.tsx` — ordem pack, tema e padrão; `alt` vazio; tag de uso avançado com capa (R3, R5, R7).
-- `apps/web/test/exportacao.test.ts` — a página de um pack com capa aponta para ela na imagem de compartilhamento (R4).
+- `apps/web/test/dados.test.ts` — name that is neither pack nor theme; wrong size; file above 200 KB; file that is not PNG (R2).
+- `apps/web/test/componentes.test.tsx` — order pack, theme and default; empty `alt`; advanced-use tag with a cover (R3, R5, R7).
+- `apps/web/test/exportacao.test.ts` — the page of a pack with a cover points to it in the share image (R4).
 
-## Falhas conhecidas
+## Known failures
 
-- Hoje todo link do site usa a mesma imagem, `/og.png` (`apps/web/src/app/(site)/layout.tsx:26`), e o cartão do pack não tem imagem.
-- Nenhuma capa existe ainda: as 30 e as 7 de tema precisam ser feitas.
-- suspeita: ler a medida de um PNG no build pede ler o cabeçalho do arquivo à mão, para não trazer dependência nova.
-- Fora desta spec: capa para pack enviado pela comunidade; capa gerada por script.
+- Today every site link uses the same image, `/og.png` (`apps/web/src/app/(site)/layout.tsx:26`), and the pack card has no image.
+- No cover exists yet: the 30 pack covers and the 7 theme covers still need to be made.
+- suspected: reading a PNG's size at build time needs reading the file header by hand, to avoid a new dependency.
+- Outside this spec: cover for a pack submitted by the community; cover generated by script.

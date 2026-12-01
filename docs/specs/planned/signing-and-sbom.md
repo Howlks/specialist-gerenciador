@@ -1,60 +1,60 @@
-# Assinatura, lista de componentes e proveniência
+# Signing, SBOM and provenance
 
-> Estado: planejado · Área: operação, núcleo, gerenciador e site
+> Status: planned · Area: operations, core, manager and site
 
-## O que faz
+## What it does
 
-O pacote do projeto sai da Release assinado pelo próprio lançamento e com a lista de componentes (SBOM) dentro dele. O agente só troca de versão se a assinatura confere, além do sha256 de hoje. Na ficha de cada item que roda um pacote do npm, a pessoa vê se o registro declara de onde o pacote foi construído. O hash dos arquivos lidos na varredura é de `planned/security-phase-2.md` (R1).
+The project package leaves the Release signed by the release run itself and with the SBOM inside it. The agent only switches versions if the signature checks out, in addition to today's sha256. On the card of each item that runs an npm package, the user sees whether the registry declares where the package was built from. The hash of the files read in the scan belongs to `planned/security-phase-2.md` (R1).
 
-## Regras
+## Rules
 
-**Lançamento**
-R1. No job `lancar`, depois do `npm pack` e do `SHA256SUMS.txt`, o workflow cria a atestação de proveniência do `.tgz` (`actions/attest-build-provenance`) e põe na Release o arquivo `specialist-agent-<versão>.tgz.sigstore.json`, ao lado do `.tgz` e do `SHA256SUMS.txt`. Só o job `lancar` ganha `id-token: write` e `attestations: write`; a action é fixada pelo commit (`operations/supply-chain.md` R10a). Muda `supply-chain.md` R10d e R13, e `operations/versioning-and-release.md` R11 e R16.
-R2. `packages/cli/scripts/empacotar.mjs` grava `dist/sbom.cdx.json`, CycloneDX em JSON: o pacote `specialist-agent@<versão>` e, por componente, `name`, `version`, `purl` e `licenses` de cada pacote de `node_modules` que entrou em algum bundle (os três do esbuild e o da janela), mais cada fonte `OFL-*.txt` com a licença dela. Pacote que só roda no build (`esbuild`, `vite`, `vitest`) não entra. `dist/licencas/TERCEIROS.txt` sai da mesma lista, e não mais de `react`, `react-dom` e `scheduler` fixos. Muda `core/packaging.md` R6 e R7.
-R3. A Release leva também `specialist-agent-<versão>.sbom.cdx.json`, cópia exata do `package/dist/sbom.cdx.json` do `.tgz`, com a linha dele no `SHA256SUMS.txt`. O job `npm` baixa o SBOM junto, para o `sha256sum -c` continuar conferindo todas as linhas, e publica o mesmo `.tgz` (muda `versioning-and-release.md` R12).
+**Release**
+R1. In the `lancar` job, after `npm pack` and `SHA256SUMS.txt`, the workflow creates the provenance attestation of the `.tgz` (`actions/attest-build-provenance`) and puts in the Release the file `specialist-agent-<versão>.tgz.sigstore.json`, next to the `.tgz` and `SHA256SUMS.txt`. Only the `lancar` job gets `id-token: write` and `attestations: write`; the action is pinned by commit (`operations/supply-chain.md` R10a). Changes `supply-chain.md` R10d and R13, and `operations/versioning-and-release.md` R11 and R16.
+R2. `packages/cli/scripts/empacotar.mjs` writes `dist/sbom.cdx.json`, CycloneDX in JSON: the package `specialist-agent@<versão>` and, per component, `name`, `version`, `purl` and `licenses` of each `node_modules` package that went into some bundle (the three from esbuild and the window's), plus each `OFL-*.txt` font with its license. A package that only runs at build time (`esbuild`, `vite`, `vitest`) is not included. `dist/licencas/TERCEIROS.txt` comes from the same list, and no longer from a fixed `react`, `react-dom` and `scheduler`. Changes `core/packaging.md` R6 and R7.
+R3. The Release also carries `specialist-agent-<versão>.sbom.cdx.json`, an exact copy of `package/dist/sbom.cdx.json` from the `.tgz`, with its line in `SHA256SUMS.txt`. The `npm` job downloads the SBOM too, so `sha256sum -c` keeps checking every line, and publishes the same `.tgz` (changes `versioning-and-release.md` R12).
 
-**Conferir no agente**
-R4. Depois de conferir o sha256 (`manager/agent-self-update.md` R7) e antes de abrir o `.tgz`, o agente baixa `<url do pacote>.sigstore.json` (mesma regra de endereço, até 1 MB, 15 s) e confere com a biblioteca `sigstore` (dependência nova, versão exata publicada há 7 dias ou mais, empacotada no agente), que traz a raiz de confiança do TUF da Sigstore e a guarda em `~/.specialist-agent/confianca/`: cadeia válida; emissor `https://token.actions.githubusercontent.com`; repositório `Howlks/specialist-gerenciador`; workflow `.github/workflows/lancar-versao.yml`; sha256 da atestação igual ao do arquivo baixado. Qualquer falha: `error`, nada extraído, `versoes/<v>.baixando` apagada (R9 de lá). Só lê e grava na pasta da versão e em `confianca/` (`manager/files-on-disk.md` R1 ganha essa pasta).
-R5. Sem o arquivo `.sigstore.json` (resposta de erro) ou sem resposta da Sigstore, o resultado é `error`, sem baixar sem assinatura. `atual.json` não muda e a versão em uso segue.
-R6. `AppUpdateState` (`apps/gerenciador/src/shared/types.ts:308`) ganha `motivo`: `sha256`, `assinatura`, `sem-assinatura`, `sem-rede` ou `null`, preenchido só em `error`. A faixa e a linha da Configuração mostram o texto do motivo, em pt e en (muda `agent-self-update.md` R4 e R12).
-R7. Os instaladores `instalar.sh` e `instalar.ps1`, o `npx` e o modo manual não mudam: a primeira instalação segue só pelo sha256 (`supply-chain.md` R14). O `README.md` (seção Instalar, nos dois idiomas) ensina a conferir o `.tgz` baixado com `gh attestation verify <arquivo> --repo Howlks/specialist-gerenciador`. Muda `supply-chain.md` R14.
+**Check in the agent**
+R4. After checking the sha256 (`manager/agent-self-update.md` R7) and before opening the `.tgz`, the agent downloads `<url do pacote>.sigstore.json` (same address rule, up to 1 MB, 15 s) and checks it with the `sigstore` library (new dependency, exact version published 7 days ago or more, bundled in the agent), which brings Sigstore's TUF trust root and keeps it in `~/.specialist-agent/confianca/`: valid chain; issuer `https://token.actions.githubusercontent.com`; repository `Howlks/specialist-gerenciador`; workflow `.github/workflows/lancar-versao.yml`; sha256 of the attestation equal to that of the downloaded file. Any failure: `error`, nothing extracted, `versoes/<v>.baixando` deleted (R9 there). It only reads and writes in the version folder and in `confianca/` (`manager/files-on-disk.md` R1 gets this folder).
+R5. Without the `.sigstore.json` file (error response) or with no response from Sigstore, the result is `error`, with no unsigned download. `atual.json` does not change and the version in use stays.
+R6. `AppUpdateState` (`apps/gerenciador/src/shared/types.ts:308`) gets `motivo`: `sha256`, `assinatura`, `sem-assinatura`, `sem-rede` or `null`, filled only on `error`. The banner and the Settings line show the reason text, in pt and en (changes `agent-self-update.md` R4 and R12).
+R7. The installers `instalar.sh` and `instalar.ps1`, `npx` and the manual mode do not change: the first install still relies only on the sha256 (`supply-chain.md` R14). `README.md` (Install section, in both languages) teaches how to check the downloaded `.tgz` with `gh attestation verify <arquivo> --repo Howlks/specialist-gerenciador`. Changes `supply-chain.md` R14.
 
-**Ficha do item**
-R8. Em `consultarPacote` (`scripts/seguranca-leitura.mjs`, que `planned/analyze-outside-item.md` tira de `scripts/seguranca.mjs:59`), para pacote do npm, lê `versions[<versão consultada>].dist.attestations`: com `provenance.predicateType` começando por `https://slsa.dev/provenance`, o pacote é `declarada`; sem o campo, `ausente`. 404 ou sem resposta: fica o dado anterior. PyPI não tem o campo (não conferido).
-R9. Com `declarada`, lê `dist.attestations.url` e guarda `construidoEm`: o `dono/nome` que a proveniência diz (`predicate.buildDefinition.externalParameters.workflow.repository`), sem conferir a assinatura. Se a leitura falha, fica `declarada` sem `construidoEm`.
-R10. O catálogo público leva `seg.pacotes`: `{ pacote: "npm:<nome>@<versão>", proveniencia, construidoEm }` para os pacotes do item (os de `operations/catalog-security.md` R10, até 20). Não muda `seg.nivel`, as 8 verificações, o filtro `seg` nem a trava de risco. Item sem pacote npm não tem o campo. Muda `core/catalog-format.md` R5.
-R11. A seção Segurança da gaveta, no site e no gerenciador, mostra a camada `pacotes` (a lista de camadas é a de `security-phase-2.md` R14, sem camada nova) com, por pacote, o nome e a versão, e uma linha: "proveniência declarada pelo registro, construído em `<dono/nome>`", "sem proveniência no registro" ou "não conferido". Se `construidoEm` difere do `repo` do item (sem diferença de maiúsculas), soma "repositório diferente do item". O texto diz que a assinatura não foi conferida, não usa "seguro" (`security-phase-2.md` R15) e nenhum botão muda. Muda `site/security-and-seals.md` R5 e `manager/drawer-and-media.md` R12.
+**Item card**
+R8. In `consultarPacote` (`scripts/seguranca-leitura.mjs`, which `planned/analyze-outside-item.md` extracts from `scripts/seguranca.mjs:59`), for an npm package, it reads `versions[<versão consultada>].dist.attestations`: with `provenance.predicateType` starting with `https://slsa.dev/provenance`, the package is `declarada`; without the field, `ausente`. 404 or no response: the previous data stays. PyPI does not have the field (not checked).
+R9. With `declarada`, it reads `dist.attestations.url` and keeps `construidoEm`: the `dono/nome` the provenance states (`predicate.buildDefinition.externalParameters.workflow.repository`), without checking the signature. If the read fails, it stays `declarada` without `construidoEm`.
+R10. The public catalog carries `seg.pacotes`: `{ pacote: "npm:<nome>@<versão>", proveniencia, construidoEm }` for the item's packages (those of `operations/catalog-security.md` R10, up to 20). It does not change `seg.nivel`, the 8 checks, the `seg` filter or the risk gate. An item without an npm package does not have the field. Changes `core/catalog-format.md` R5.
+R11. The drawer's Security section, on the site and in the manager, shows the `pacotes` layer (the list of layers is that of `security-phase-2.md` R14, no new layer) with, per package, the name and version, and one line: "proveniência declarada pelo registro, construído em `<dono/nome>`", "sem proveniência no registro" or "não conferido". If `construidoEm` differs from the item's `repo` (case-insensitive), it adds "repositório diferente do item". The text says the signature was not checked, does not use "seguro" (`security-phase-2.md` R15) and no button changes. Changes `site/security-and-seals.md` R5 and `manager/drawer-and-media.md` R12.
 
-**Rede e ordem**
-R12. Com `SA_NO_NET`, o verificador não consulta o TUF: usa só a raiz guardada em `confianca/`. Sem raiz guardada, o resultado é `error` com `motivo: sem-rede`. Com rede, a raiz é renovada no máximo uma vez por conferência.
-R13. O R4 só entra num lançamento depois de existir uma Release com o `.sigstore.json` (R1), conferida com `gh attestation verify`, e com o repositório público. Antes disso, um agente que exige a assinatura recusaria toda Release.
+**Network and order**
+R12. With `SA_NO_NET`, the verifier does not query TUF: it uses only the root stored in `confianca/`. With no stored root, the result is `error` with `motivo: sem-rede`. With network, the root is refreshed at most once per check.
+R13. R4 only goes into a release after a Release exists with the `.sigstore.json` (R1), checked with `gh attestation verify`, and with the repository public. Before that, an agent that requires the signature would reject every Release.
 
-## Arquivos
+## Files
 
-- `.github/workflows/lancar-versao.yml:77-136` — passo de atestação, permissões do job `lancar`, arquivos da Release (R1, R3); `:157-163` — job `npm` (R3)
-- `packages/cli/scripts/empacotar.mjs:71` — SBOM e `TERCEIROS.txt` pela mesma lista (R2)
-- `apps/gerenciador/src/agente/atualizacao.ts:103-128` — conferência entre o sha256 e a extração (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (novo) — baixa o `.sigstore.json`, confere e guarda a raiz em `confianca/` (R4, R12); `apps/gerenciador/package.json` — a biblioteca `sigstore` (R4)
-- `apps/gerenciador/src/agente/pacote.ts:19` — regra do endereço, também para o `.sigstore.json` (R4)
-- `apps/gerenciador/src/shared/types.ts:308` — `motivo` em `AppUpdateState` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — texto do erro; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `en/base.ts`
+- `.github/workflows/lancar-versao.yml:77-136` — attestation step, `lancar` job permissions, Release files (R1, R3); `:157-163` — the `npm` job (R3)
+- `packages/cli/scripts/empacotar.mjs:71` — SBOM and `TERCEIROS.txt` from the same list (R2)
+- `apps/gerenciador/src/agente/atualizacao.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/gerenciador/package.json` — the `sigstore` library (R4)
+- `apps/gerenciador/src/agente/pacote.ts:19` — address rule, also for the `.sigstore.json` (R4)
+- `apps/gerenciador/src/shared/types.ts:308` — `motivo` in `AppUpdateState` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
 - `scripts/seguranca-leitura.mjs` — `consultarPacote` (R8, R9); `scripts/catalogo-publico.mjs` — `seg.pacotes` (R10)
-- `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:47`, `apps/web/src/features/seguranca/SecaoSeguranca.tsx:40` — camada `pacotes` (R11)
-- `README.md:17` — como conferir o `.tgz` com `gh attestation verify` (R7)
+- `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:47`, `apps/web/src/features/seguranca/SecaoSeguranca.tsx:40` — `pacotes` layer (R11)
+- `README.md:17` — how to check the `.tgz` with `gh attestation verify` (R7)
 
-## Testes
+## Tests
 
-- **Lançamento:** `packages/cli/test/sbom.test.ts` (novo) — o SBOM lista só o que entrou nos bundles (pacote falso entra, `esbuild` não) e `TERCEIROS.txt` bate com ele (R2). O workflow não tem teste: o primeiro lançamento confere com `gh attestation verify` e `sha256sum -c` (R1, R3). A ordem do R13 se confere no primeiro lançamento, antes de entrar o R4.
-- **Conferir no agente:** `apps/gerenciador/tests/agente/agente.test.ts` — com o verificador trocado por um falso: assinatura boa extrai; ruim, sem arquivo (404) e sem rede dão `error` com o `motivo` de cada um, sem extrair e sem mexer em `atual.json` (R4 a R6). Com `SA_NO_NET` e sem raiz guardada, `motivo: sem-rede` (R12). Uma conferência com bundle real fica fora do teste, por exigir rede.
-- **Ficha do item:** `tests/test-seguranca.mjs` — com `fetch` simulado: `declarada` com e sem `construidoEm`, `ausente`, 404 e sem resposta (R8, R9); o catálogo público leva `seg.pacotes` sem mudar `seg.nivel` (R10). `apps/web/test/textos.test.ts` e `apps/gerenciador/tests/agente/textos.test.ts` — textos nos dois idiomas, sem "seguro" (R11).
+- **Release:** `packages/cli/test/sbom.test.ts` (new) — the SBOM lists only what went into the bundles (a fake package goes in, `esbuild` does not) and `TERCEIROS.txt` matches it (R2). The workflow has no test: the first release checks with `gh attestation verify` and `sha256sum -c` (R1, R3). The order of R13 is checked on the first release, before R4 goes in.
+- **Check in the agent:** `apps/gerenciador/tests/agente/agente.test.ts` — with the verifier replaced by a fake: a good signature extracts; bad, no file (404) and no network give `error` with each one's `motivo`, without extracting and without touching `atual.json` (R4 to R6). With `SA_NO_NET` and no stored root, `motivo: sem-rede` (R12). A check with a real bundle stays out of the test, since it needs network.
+- **Item card:** `tests/test-seguranca.mjs` — with a simulated `fetch`: `declarada` with and without `construidoEm`, `ausente`, 404 and no response (R8, R9); the public catalog carries `seg.pacotes` without changing `seg.nivel` (R10). `apps/web/test/textos.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — texts in both languages, without "seguro" (R11).
 
-## Falhas conhecidas
+## Known failures
 
-- O pacote só tem sha256, gerado no mesmo job que o arquivo e o feed: `.github/workflows/lancar-versao.yml:120`, `apps/gerenciador/src/agente/atualizacao.ts:111`.
-- O job `lancar` tem só `contents: write` e o `npm`, publicado com proveniência, roda só com `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:32`, `:142`): o `.tgz` da Release hoje não tem atestação.
-- `consultarPacote` lê só `dist-tags` e `time` do registro (`scripts/seguranca.mjs:66-68`); `seg` não leva os pacotes (`scripts/catalogo-publico.mjs:15`).
-- A lista de `TERCEIROS.txt` é fixa (`packages/cli/scripts/empacotar.mjs:71`) e o bundle Node não tem a lista de componentes.
-- O erro de atualização não diz o motivo (`apps/gerenciador/src/agente/atualizacao.ts:126`).
-- suspeita: a atestação do GitHub só existe com o repositório público; com ele privado, o passo do R1 falharia (`.github/workflows/lancar-versao.yml`; veja `supply-chain.md` R10c).
-- suspeita: o endereço do feed ainda é o do dono antigo (`scripts/ligar-agente.mjs:17`). A atestação assinada em `Howlks/specialist-gerenciador` não casaria com o repositório que o GitHub redireciona.
-- Fora desta spec: o instalador baixar um conferidor à parte, com versão e hash fixos, para a primeira instalação também conferir a assinatura. Sem spec dona ainda; vale para `site/installers.md`.
-- Fora desta spec: conferir a assinatura do pacote do item antes de rodar `npx` ou `claude mcp add` no plano de instalação, e as atestações do PyPI (PEP 740). Depende de versão exata no comando (`security-phase-2.md` R4) e da biblioteca do R4 desta spec. Sem spec dona ainda.
-- Fora desta spec: conferir a assinatura da proveniência do pacote do item no build (hoje o R8 a R11 só mostram o que o registro declara). Sem spec dona ainda; `full-catalog-scan.md` é a mais próxima.
+- The package only has a sha256, generated in the same job as the file and the feed: `.github/workflows/lancar-versao.yml:120`, `apps/gerenciador/src/agente/atualizacao.ts:111`.
+- The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:32`, `:142`): the Release's `.tgz` has no attestation today.
+- `consultarPacote` only reads `dist-tags` and `time` from the registry (`scripts/seguranca.mjs:66-68`); `seg` does not carry the packages (`scripts/catalogo-publico.mjs:15`).
+- The `TERCEIROS.txt` list is fixed (`packages/cli/scripts/empacotar.mjs:71`) and the Node bundle has no SBOM.
+- The update error does not say the reason (`apps/gerenciador/src/agente/atualizacao.ts:126`).
+- suspected: the GitHub attestation only exists with a public repository; with it private, the step of R1 would fail (`.github/workflows/lancar-versao.yml`; see `supply-chain.md` R10c).
+- suspected: the feed address is still the old owner's (`scripts/ligar-agente.mjs:17`). The attestation signed in `Howlks/specialist-gerenciador` would not match the repository GitHub redirects to.
+- Outside this spec: the installer downloading a separate verifier, with a pinned version and hash, so the first install also checks the signature. No owning spec yet; it applies to `site/installers.md`.
+- Outside this spec: checking the signature of the item's package before running `npx` or `claude mcp add` in the install plan, and PyPI attestations (PEP 740). Depends on an exact version in the command (`security-phase-2.md` R4) and on the library of R4 of this spec. No owning spec yet.
+- Outside this spec: checking the signature of the item package's provenance at build time (today R8 to R11 only show what the registry declares). No owning spec yet; `full-catalog-scan.md` is the closest.

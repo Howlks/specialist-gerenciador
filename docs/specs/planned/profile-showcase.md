@@ -1,65 +1,65 @@
-# Vitrine de perfis
+# Profile showcase
 
-> Estado: planejado · Área: site e operação
+> Status: planned · Area: site and operations
 
-## O que faz
+## What it does
 
-Para quem não sabe o que instalar: uma página `/perfis` com perfis por tarefa (web, vídeo, jogos, dados e escrita), uns curados no repositório e outros enviados pela comunidade. Cada cartão mostra a prévia (o que liga, o que guarda e o que instala), o custo de contexto, o selo de cada item e o "funcionou?" de quem usou. O site só mostra e entrega o comando: quem instala é `perfil importar`, que pergunta antes de gravar (`planned/shared-profiles.md`). Sem servidor, sem conta nova e sem contagem de uso. Constrói-se depois de `shared-profiles.md` (R1 a R5 e R16 a R18) e de `advisor.md` R18, em três PRs: (1) R1, R2, R10, R12 a R14, R16 e R18, só com os curados; (2) R3 a R9, R11 e R15; (3) R17 e R19.
+For those who do not know what to install: a `/perfis` page with profiles per task (web, video, games, data and writing), some curated in the repository and others submitted by the community. Each card shows the preview (what it enables, what it stashes and what it installs), the context cost, the seal of each item and the "funcionou?" of those who used it. The site only shows and hands over the command: what installs is `perfil importar`, which asks before writing (`planned/shared-profiles.md`). No server, no new account and no usage count. It is built after `shared-profiles.md` (R1 to R5 and R16 to R18) and `advisor.md` R18, in three PRs: (1) R1, R2, R10, R12 to R14, R16 and R18, with only the curated ones; (2) R3 to R9, R11 and R15; (3) R17 and R19.
 
-## Regras
+## Rules
 
-**Perfis curados**
-R1. `data/perfis.json` (novo) é `{ versao: 1, perfis: [{ id, tarefa, nome, nota, palavras[], categorias[], ligados[], guardados[], en: { nome, nota } }] }`: o formato de `shared-profiles.md` R1 mais `tarefa` e o texto em inglês. Nasce com cinco perfis, um por tarefa `web`, `video`, `jogos`, `dados` e `escrita`, com id `<tarefa>-curado`.
-R2. `scripts/perfis.mjs` (novo), chamado por `gerarDados` depois do catálogo público, para o build com a lista de erros quando: o perfil não passa em `decodePerfil(encodePerfil(p))` (mesmos limites de `shared-profiles.md` R3); `tarefa` não é uma das cinco; `en.nome` não tem de 1 a 40 letras ou `en.nota` de 1 a 280; o id repete, é de perfil padrão (`perfisPadrao`) ou é `exportar`, `importar`, `fixar` ou `soltar`; um id de item não está no catálogo; um item tem selo efetivo `risco` (`nivelEfetivo`). Item de uso avançado pode entrar.
+**Curated profiles**
+R1. `data/perfis.json` (new) is `{ versao: 1, perfis: [{ id, tarefa, nome, nota, palavras[], categorias[], ligados[], guardados[], en: { nome, nota } }] }`: the format of `shared-profiles.md` R1 plus `tarefa` and the English text. It starts with five profiles, one per task `web`, `video`, `jogos`, `dados` and `escrita`, with id `<tarefa>-curado`.
+R2. `scripts/perfis.mjs` (new), called by `gerarDados` after the public catalog, stops the build with the list of errors when: the profile does not pass `decodePerfil(encodePerfil(p))` (same limits as `shared-profiles.md` R3); `tarefa` is not one of the five; `en.nome` does not have 1 to 40 letters or `en.nota` 1 to 280; the id repeats, is a default profile's (`perfisPadrao`) or is `exportar`, `importar`, `fixar` or `soltar`; an item id is not in the catalog; an item has the effective seal `risco` (`nivelEfetivo`). An advanced-use item may be included.
 
-**Envio e curadoria da comunidade**
-R3. `.github/ISSUE_TEMPLATE/perfil.yml` (novo), "Enviar um perfil": rótulo `perfil`, título `Perfil: `, campos `Código do perfil` (obrigatório, começa com `SAP-`; o texto manda rodar `npx specialist-agent perfil exportar <id>`), `Tarefa` (lista: `web`, `video`, `jogos`, `dados`, `escrita`, `outra`; obrigatório), `Para que serve` e as três caixas de `pack.yml`.
-R4. A Action cria ou força o rótulo `perfil` e também roda por issue com `perfil`. `buscarIssues` ganha a opção `rotulos` (lista de rótulos aceitos; padrão `['pack', 'perfil']`) e guarda a issue aprovada com algum deles; `planned/community-tips.md` R4 a usa com `['dica']`. Com `perfil` ela é perfil, mesmo com `pack`; sem lista de rótulos (formato de teste) é pack, como hoje. Muda `operations/community-showcase.md` R1, R2, R12 e R19.
-R5. `montarComunidade` devolve `{ versao: 1, packs, perfis }`. `packs` não muda. `perfis` vai do número mais alto ao mais baixo, com no máximo 100, cada um `{ numero, autor, url, criadoEm, tarefa, codigo, funcionou: { sim, nao } }`. Muda `operations/community-showcase.md` R11.
-R6. Para perfil valem as regras R2, R6, R7 e R8 de `operations/community-showcase.md` e a do link de R4: issue aberta, aprovada, sem edição depois da aprovação por quem não aprovou, autor e avatar conferidos, link do GitHub. O título da issue não é guardado: o cartão usa o `nome` do código.
-R7. O `codigo` é o primeiro `SAP-` do texto da issue que não vem colado a letra, número, `_` ou `-`, lido por `decodePerfil`. `forma` ou `versao` deixa o perfil de fora. Um id de `ligados` ou `guardados` fora de `data/catalogo.json` também o deixa de fora inteiro, porque `importar` o recusaria (`shared-profiles.md` R12). O arquivo guarda o `encodePerfil` do que foi lido: campo que o leitor não conhece não fica.
-R8. `tarefa` é o texto sob o título `### Tarefa` do corpo, em minúscula; fora das seis vira `outra`.
-R9. `funcionou` conta as reações 👍 (`THUMBS_UP`) e 👎 (`THUMBS_DOWN`) da issue, lidas na consulta GraphQL que já existe (`reactions(content:)`, `totalCount`). Outra reação não conta; valor ausente ou inválido vale 0. As reações são relidas a cada execução, inclusive a diária, porque reação não dispara o evento. Nada é medido no site, no terminal nem no agente.
+**Community submission and curation**
+R3. `.github/ISSUE_TEMPLATE/perfil.yml` (new), "Enviar um perfil": label `perfil`, title `Perfil: `, fields `Código do perfil` (required, starts with `SAP-`; the text says to run `npx specialist-agent perfil exportar <id>`), `Tarefa` (list: `web`, `video`, `jogos`, `dados`, `escrita`, `outra`; required), `Para que serve` and the three checkboxes of `pack.yml`.
+R4. The Action creates or forces the `perfil` label and also runs on issues with `perfil`. `buscarIssues` gets the `rotulos` option (list of accepted labels; default `['pack', 'perfil']`) and keeps the approved issue with any of them; `planned/community-tips.md` R4 uses it with `['dica']`. With `perfil` it is a profile, even with `pack`; with no label list (test format) it is a pack, as today. Changes `operations/community-showcase.md` R1, R2, R12 and R19.
+R5. `montarComunidade` returns `{ versao: 1, packs, perfis }`. `packs` does not change. `perfis` goes from the highest number to the lowest, with at most 100, each one `{ numero, autor, url, criadoEm, tarefa, codigo, funcionou: { sim, nao } }`. Changes `operations/community-showcase.md` R11.
+R6. For a profile, rules R2, R6, R7 and R8 of `operations/community-showcase.md` apply, plus the link rule of R4: open issue, approved, no edit after the approval by someone other than the approver, author and avatar checked, GitHub link. The issue title is not kept: the card uses the code's `nome`.
+R7. The `codigo` is the first `SAP-` in the issue text that is not glued to a letter, digit, `_` or `-`, read by `decodePerfil`. `forma` or `versao` leaves the profile out. An id in `ligados` or `guardados` outside `data/catalogo.json` also leaves the whole profile out, because `importar` would reject it (`shared-profiles.md` R12). The file keeps the `encodePerfil` of what was read: a field the reader does not know is not kept.
+R8. `tarefa` is the text under the `### Tarefa` heading of the body, in lowercase; outside the six it becomes `outra`.
+R9. `funcionou` counts the 👍 (`THUMBS_UP`) and 👎 (`THUMBS_DOWN`) reactions on the issue, read in the GraphQL query that already exists (`reactions(content:)`, `totalCount`). Other reactions do not count; a missing or invalid value counts as 0. The reactions are read again on every run, including the daily one, because a reaction does not trigger the event. Nothing is measured on the site, in the terminal or in the agent.
 
-**Página**
-R10. `/perfis` (grupo `(site)`) entra no cabeçalho (`nav.perfis`), no título da página e no `sitemap.xml`. Lista os curados e depois os da comunidade, do número mais alto ao mais baixo. Chips `Todas` e as cinco tarefas filtram; `outra` só aparece em `Todas`. `?tarefa=` escolhe o chip; valor fora da lista vale `Todas`. Sem perfil na tarefa, a tela diz isso e mostra "Enviar meu perfil", que abre uma issue nova com o modelo `perfil.yml` no repositório de `comunidade.repositorio` (`site/community.md` R12).
-R11. O navegador confere de novo (como `site/community.md` R2): fica de fora o perfil da comunidade cujo `url` não começa com `https://github.com/`, cujo `codigo` `decodePerfil` não lê, com id fora do catálogo carregado ou com item de selo efetivo `risco`; `tarefa` inválida vira `outra`; o avatar segue `site/community.md` R4.
-R12. O cartão mostra nome, nota, tarefa, "Curado" ou "por <login>" com a data, quantos itens ligam e quantos ficam guardados, o custo (R14) e a prévia (R13). Tem "Copiar comando" (`npx specialist-agent perfil importar <código>`) e "Copiar código". O texto diz que vale só para o Claude Code e que o comando mostra a prévia de novo e pergunta antes de gravar. O cartão não instala, não grava e não faz pedido de rede. Nos curados o nome e a nota vêm no idioma da página; nos da comunidade, como a pessoa escreveu.
-R13. `previaDoPerfil` (`packages/core/src/controlador/vitrine.ts`, novo, puro) devolve os itens `ligados` e `guardados` com o nome do catálogo, o selo (a função de `shared-profiles.md` R18, com `sem selo`), a marca de uso avançado (`isAdvancedItem`) e as dependências dos ligados (R16 de lá) como "e mais N que eles pedem", mais a contagem de itens por selo.
-R14. O custo é a soma de `tok` (`planned/advisor.md` R18) dos itens ligados e das dependências deles, cada id uma vez; item guardado não pesa. Sai como `~N tokens sempre ligados`. Item sem `tok` vale 0 e o cartão diz quantos são; sem nenhum `tok`, diz "sem estimativa" no lugar do número.
-R15. "Funcionou?" só nos da comunidade. Com `sim + nao` de 3 ou mais, o cartão diz "<sim> de <sim + nao> dizem que funcionou"; com menos, mostra "poucos votos" e os dois números. O link "Contar se funcionou" leva à issue e o texto diz que o voto é uma reação 👍 ou 👎 de quem tem conta no GitHub e não prova que a pessoa instalou.
-R16. Os textos novos (`apps/web/src/lib/i18n/textos/perfis.ts`, novo) existem em português e inglês e não têm "seguro", "segura", "safe" nem "secure" (`planned/security-phase-2.md` R15). "Perfil" é o do controlador; o que o Drive guarda é "conta sincronizada".
-R17. O campo de colar código de `/packs` lê `SAP-`: mostra a prévia e o comando de R12 e R13 e não soma nada ao Meu setup. `versao` mostra "atualize o Specialist Agent"; `forma` ou id fora do catálogo mostra `import.bad`. `SA-`, `PLUG-` e `PAC-` seguem como hoje.
-R18. A página lê só `data/perfis.json` e `data/comunidade.json` do build: nenhum servidor, conta nova ou contagem de uso do perfil. `site/legal-pages.md` não muda.
-R19. Em "Ache o seu pack", o resultado com pack de tema `design`, `midia` ou `jogos` ganha o link "Ver perfis de <tarefa>" para `/perfis?tarefa=web`, `video` ou `jogos`. Muda `site/find-your-pack.md` R12.
+**Page**
+R10. `/perfis` (group `(site)`) goes into the header (`nav.perfis`), the page title and `sitemap.xml`. It lists the curated ones and then the community ones, from the highest number to the lowest. Chips `Todas` and the five tasks filter; `outra` only shows in `Todas`. `?tarefa=` picks the chip; a value outside the list counts as `Todas`. With no profile in the task, the screen says so and shows "Enviar meu perfil", which opens a new issue with the `perfil.yml` template in the `comunidade.repositorio` repository (`site/community.md` R12).
+R11. The browser checks again (like `site/community.md` R2): a community profile is left out if its `url` does not start with `https://github.com/`, if `decodePerfil` cannot read its `codigo`, if it has an id outside the loaded catalog or an item with the effective seal `risco`; an invalid `tarefa` becomes `outra`; the avatar follows `site/community.md` R4.
+R12. The card shows name, note, task, "Curado" or "por <login>" with the date, how many items it enables and how many stay stashed, the cost (R14) and the preview (R13). It has "Copiar comando" (`npx specialist-agent perfil importar <código>`) and "Copiar código". The text says it only works for Claude Code and that the command shows the preview again and asks before writing. The card does not install, does not write and makes no network request. For curated ones the name and note come in the page language; for community ones, as the person wrote them.
+R13. `previaDoPerfil` (`packages/core/src/controlador/vitrine.ts`, new, pure) returns the `ligados` and `guardados` items with the catalog name, the seal (the function from `shared-profiles.md` R18, with `sem selo`), the advanced-use mark (`isAdvancedItem`) and the dependencies of the enabled ones (R16 there) as "e mais N que eles pedem", plus the count of items per seal.
+R14. The cost is the sum of `tok` (`planned/advisor.md` R18) of the enabled items and their dependencies, each id once; a stashed item weighs nothing. It shows as `~N tokens sempre ligados`. An item without `tok` counts as 0 and the card says how many there are; with no `tok` at all, it says "sem estimativa" instead of the number.
+R15. "Funcionou?" only on community ones. With `sim + nao` of 3 or more, the card says "<sim> de <sim + nao> dizem que funcionou"; with fewer, it shows "poucos votos" and both numbers. The link "Contar se funcionou" goes to the issue and the text says the vote is a 👍 or 👎 reaction from someone with a GitHub account and does not prove the person installed it.
+R16. The new texts (`apps/web/src/lib/i18n/textos/perfis.ts`, new) exist in Portuguese and English and do not have "seguro", "segura", "safe" or "secure" (`planned/security-phase-2.md` R15). "Perfil" is the controller's profile; what Drive keeps is "conta sincronizada".
+R17. The paste-a-code field on `/packs` reads `SAP-`: it shows the preview and the command of R12 and R13 and adds nothing to My setup. `versao` shows "atualize o Specialist Agent"; `forma` or an id outside the catalog shows `import.bad`. `SA-`, `PLUG-` and `PAC-` work as today.
+R18. The page reads only `data/perfis.json` and `data/comunidade.json` from the build: no server, new account or profile usage count. `site/legal-pages.md` does not change.
+R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `design`, `midia` or `jogos` gets the link "Ver perfis de <tarefa>" to `/perfis?tarefa=web`, `video` or `jogos`. Changes `site/find-your-pack.md` R12.
 
-## Arquivos
+## Files
 
-- `data/perfis.json`, `scripts/perfis.mjs` (novos) e `scripts/dados.mjs:37` — perfis curados e a conferência do build (R1, R2)
-- `.github/ISSUE_TEMPLATE/perfil.yml` (novo) e `.github/workflows/comunidade.yml:26` e `:36` — formulário, filtro por rótulo e rótulo `perfil` (R3, R4)
-- `scripts/comunidade.mjs:49` — `montarComunidade`; `:65` — consulta com `reactions`; `:110` — `buscarIssues` (R4 a R9)
-- `packages/core/src/controlador/vitrine.ts` (novo), com `encodePerfil`, `decodePerfil` e `compartilhar.ts` de `shared-profiles.md` — prévia e custo (R13, R14)
-- `apps/web/src/app/(site)/perfis/page.tsx` e `apps/web/src/features/perfis/` (novos) — página, dados, cartão e chips (R10 a R15); `apps/web/src/features/comunidade/dados.ts:17` — modelo da conferência (R11)
-- `apps/web/src/features/comunidade/enviar.ts:11` — `urlEnviarPerfil` ao lado de `urlEnviarPack` (R10)
-- `apps/web/src/features/layout/Cabecalho.tsx:16`, `apps/web/src/features/layout/TituloPagina.tsx:11` e `apps/web/src/features/arquivos/publicos.ts:22` — rota (R10)
-- `apps/web/src/features/packs/ImportarCodigo.tsx:16` — leitura de `SAP-` (R17); `apps/web/src/features/achar-pack/CartaoAchar.tsx:23` — link (R19)
-- `apps/web/src/lib/i18n/textos/index.ts:11` — junta `perfis.ts` (R16); `CONTRIBUTING.md` e `docs/COMMUNITY.md` — o envio de perfil
+- `data/perfis.json`, `scripts/perfis.mjs` (new) and `scripts/dados.mjs:37` — curated profiles and the build check (R1, R2)
+- `.github/ISSUE_TEMPLATE/perfil.yml` (new) and `.github/workflows/comunidade.yml:26` and `:36` — form, filter by label and `perfil` label (R3, R4)
+- `scripts/comunidade.mjs:49` — `montarComunidade`; `:65` — query with `reactions`; `:110` — `buscarIssues` (R4 to R9)
+- `packages/core/src/controlador/vitrine.ts` (new), with `encodePerfil`, `decodePerfil` and `compartilhar.ts` from `shared-profiles.md` — preview and cost (R13, R14)
+- `apps/web/src/app/(site)/perfis/page.tsx` and `apps/web/src/features/perfis/` (new) — page, data, card and chips (R10 to R15); `apps/web/src/features/comunidade/dados.ts:17` — model for the check (R11)
+- `apps/web/src/features/comunidade/enviar.ts:11` — `urlEnviarPerfil` next to `urlEnviarPack` (R10)
+- `apps/web/src/features/layout/Cabecalho.tsx:16`, `apps/web/src/features/layout/TituloPagina.tsx:11` and `apps/web/src/features/arquivos/publicos.ts:22` — route (R10)
+- `apps/web/src/features/packs/ImportarCodigo.tsx:16` — reading `SAP-` (R17); `apps/web/src/features/achar-pack/CartaoAchar.tsx:23` — link (R19)
+- `apps/web/src/lib/i18n/textos/index.ts:11` — adds `perfis.ts` (R16); `CONTRIBUTING.md` and `docs/COMMUNITY.md` — profile submission
 
-## Testes
+## Tests
 
-- **Curados:** `apps/web/test/perfis-dados.test.ts` (novo) — o `data/perfis.json` real passa; um caso por erro de R2, com id `video`, item inexistente e item `risco` (R1, R2).
-- **Comunidade:** `apps/web/test/comunidade.test.ts` — perfil válido vira a entrada de R5 com o código normalizado; `SAP-abc-SA-defg` não dá `SA-`; `forma`, `versao`, id fora do catálogo, edição depois da aprovação e `pack` e `perfil` juntos; `tarefa` com valor estranho vira `outra`; `funcionou` de `reactions` falsas; 101 perfis dão 100; `packs` igual ao de hoje (R4 a R9).
-- **Prévia e custo:** `packages/core/test/vitrine.test.ts` (novo) — selos, uso avançado, dependências, soma de `tok` sem repetir id, item sem `tok` contado, guardado sem peso (R13, R14).
-- **Página:** `apps/web/test/perfis.test.tsx` (novo) — chips e `?tarefa=`, estado vazio e o botão, os filtros de R11, cartão com comando e código copiados, "funcionou?" com 2 e com 5 votos, `fetch` falso que falha sem ser chamado, textos sem as palavras de R16 (R10 a R16, R18). `apps/web/test/componentes.test.tsx` — colar `SAP-` mostra a prévia, `SA-` segue somando ao setup, `versao` e `forma` avisam; o link do "Ache o seu pack" (R17, R19).
+- **Curated:** `apps/web/test/perfis-dados.test.ts` (new) — the real `data/perfis.json` passes; one case per error in R2, with id `video`, a missing item and a `risco` item (R1, R2).
+- **Community:** `apps/web/test/comunidade.test.ts` — a valid profile becomes the entry of R5 with the normalized code; `SAP-abc-SA-defg` does not give `SA-`; `forma`, `versao`, id outside the catalog, edit after approval and `pack` and `perfil` together; `tarefa` with an odd value becomes `outra`; `funcionou` from fake `reactions`; 101 profiles give 100; `packs` equal to today's (R4 to R9).
+- **Preview and cost:** `packages/core/test/vitrine.test.ts` (new) — seals, advanced use, dependencies, sum of `tok` without repeating ids, item without `tok` counted, stashed item without weight (R13, R14).
+- **Page:** `apps/web/test/perfis.test.tsx` (new) — chips and `?tarefa=`, empty state and the button, the filters of R11, card with copied command and code, "funcionou?" with 2 and with 5 votes, fake `fetch` that fails without being called, texts without the words of R16 (R10 to R16, R18). `apps/web/test/componentes.test.tsx` — pasting `SAP-` shows the preview, `SA-` still adds to the setup, `versao` and `forma` warn; the "Ache o seu pack" link (R17, R19).
 
-## Falhas conhecidas
+## Known failures
 
-- O campo de colar só lê `decodeCode` (`apps/web/src/lib/codigos.ts:9`) e mostra `import.bad` para `SAP-` (`apps/web/src/features/packs/ImportarCodigo.tsx:16-19`).
-- `codigoDaIssue` usa `\b` e tira `SA-defg` de dentro de um `SAP-` (`scripts/comunidade.mjs:25`); o conserto é de `shared-profiles.md` R7, e a leitura de R7 daqui não depende dele.
-- A consulta e o filtro só olham `pack` (`scripts/comunidade.mjs:123`, `.github/workflows/comunidade.yml:26`), e `data/comunidade.json` não tem `perfis`.
-- O catálogo não tem `tok`: o custo sai "sem estimativa" até `planned/advisor.md` R18 entrar; só `ctx` existe, em 81 dos 144 itens.
-- `dados` e `escrita` têm poucos itens: nas categorias de hoje só `docs` (3 itens: `anthropic-skills`, `anythingllm`, `graphify`) e `local`; a curadoria decide os itens antes do PR 1.
-- suspeita: reação de GitHub se infla com contas novas e conta a do próprio autor; R15 só avisa que não prova uso, e o número fica sem mínimo de idade de conta.
-- Depende de repositório público com issues, como a vitrine de packs (`operations/community-showcase.md`).
-- Fora desta spec: levar os perfis curados ao catálogo público, para o terminal e a janela os listarem (`perfil importar <id>`); a tela de perfis no gerenciador e o link `specialist-agent://` para importar, que seguem a confirmação na janela (`tela-de-perfis` R19 a R22; sem spec dona ainda).
-- Fora desta spec: "funcionou?" nos perfis curados; perfis para Cursor e Codex (`shared-profiles.md` R14); contar quantas vezes um perfil foi importado, que pediria a contagem opcional de `planned/install-ranking.md`.
+- The paste field only reads `decodeCode` (`apps/web/src/lib/codigos.ts:9`) and shows `import.bad` for `SAP-` (`apps/web/src/features/packs/ImportarCodigo.tsx:16-19`).
+- `codigoDaIssue` uses `\b` and pulls `SA-defg` out of a `SAP-` (`scripts/comunidade.mjs:25`); the fix belongs to `shared-profiles.md` R7, and the reading in R7 here does not depend on it.
+- The query and the filter only look at `pack` (`scripts/comunidade.mjs:123`, `.github/workflows/comunidade.yml:26`), and `data/comunidade.json` has no `perfis`.
+- The catalog has no `tok`: the cost shows "sem estimativa" until `planned/advisor.md` R18 lands; only `ctx` exists, in 81 of the 144 items.
+- `dados` and `escrita` have few items: in today's categories only `docs` (3 items: `anthropic-skills`, `anythingllm`, `graphify`) and `local`; curation picks the items before PR 1.
+- suspected: GitHub reactions get inflated by new accounts and count the author's own; R15 only warns that it does not prove use, and the number has no minimum account age.
+- Depends on a public repository with issues, like the pack showcase (`operations/community-showcase.md`).
+- Outside this spec: taking the curated profiles to the public catalog, so the terminal and the window list them (`perfil importar <id>`); the profiles screen in the manager and the `specialist-agent://` link to import, which follow the window confirmation (`profiles-screen` R19 to R22; no owning spec yet).
+- Outside this spec: "funcionou?" on curated profiles; profiles for Cursor and Codex (`shared-profiles.md` R14); counting how many times a profile was imported, which would need the optional count of `planned/install-ranking.md`.

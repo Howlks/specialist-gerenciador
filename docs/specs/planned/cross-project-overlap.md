@@ -1,62 +1,62 @@
-# Sobreposição entre projetos
+# Cross-project overlap
 
-> Estado: planejado · Área: núcleo
+> Status: planned · Area: core
 
-## O que faz
+## What it does
 
-`specialist-agent sobreposicao` lê a pasta global de cada IA e os projetos do computador e mostra três coisas: a mesma skill, agente, comando ou conector copiada em vários lugares, versões diferentes do mesmo item e itens com nomes diferentes que fazem a mesma coisa. Cada grupo traz quantos tokens sobram por conversa, o uso dos últimos 30 dias e uma sugestão de como deixar um só. Só lê e só sugere: não muda nenhuma pasta, nem a de projeto.
+`specialist-agent sobreposicao` reads each AI's global folder and the computer's projects and shows three things: the same skill, agent, command or connector copied into several places, different versions of the same item, and items with different names that do the same thing. Each group shows how many tokens are left over per conversation, the usage of the last 30 days and a suggestion of how to keep just one. It only reads and only suggests: it does not change any folder, not even a project one.
 
-## Regras
+## Rules
 
-**O comando**
-R1. `sobreposicao` (apelidos `sobreposição`, `overlap`, `duplicados`) aceita `--ia` (um id de `IAS`, hoje `claude`, `cursor` e `codex`, ou `todas`; sem ela, as IAs presentes) e `--pasta <caminho>` (`--folder`). Não recebe argumento posicional (como `contexto`, `core/cli-commands.md` R8) nem outra opção. Só lê: não grava, não faz pedido de rede, não pergunta e sai com 0 mesmo com achados. `--pasta` que não é pasta dá erro e saída 1; `--ia` inválida segue `lerIa`.
-R2. Sem nenhuma IA presente, mostra o aviso de `contexto` e sai com 0.
+**The command**
+R1. `sobreposicao` (aliases `sobreposição`, `overlap`, `duplicados`) accepts `--ia` (an id from `IAS`, today `claude`, `cursor` and `codex`, or `todas`; without it, the present AIs) and `--pasta <caminho>` (`--folder`). It takes no positional argument (like `contexto`, `core/cli-commands.md` R8) and no other flag. It only reads: it does not write, makes no network request, does not ask and exits with 0 even with findings. A `--pasta` that is not a folder gives an error and exit 1; an invalid `--ia` follows `lerIa`.
+R2. With no AI present, it shows the `contexto` warning and exits with 0.
 
-**Onde procura**
-R3. Projetos lidos, na ordem e sem repetir: a pasta atual e as chaves de `projects` do `.claude.json` (`pastasClaude`, que respeita `CLAUDE_CONFIG_DIR`) que são pastas. Com `--pasta`, só ela e cada subpasta direta dela, menos as que começam com `.` e `node_modules`. A pasta do usuário nunca é projeto. No máximo 200: o resto fica de fora e o terminal diz quantos.
-R4. Cada projeto passa pelo `inventario` de cada IA, com `amb.projeto` igual à pasta, e só entram os itens de `escopo` `projeto`. Os da máquina entram de uma leitura com `projeto: null`, só os de `escopo` `usuario`. Entram os tipos `skill`, `agente`, `comando` e `mcp`, ligados ou desligados. Ficam fora o que está na biblioteca (`naBiblioteca`), plugin, regra, instruções e o que `protegido` marca.
-R5. A análise é por IA: itens de IAs diferentes nunca formam grupo. Dois itens com o mesmo caminho real (link simbólico, projeto que é a própria pasta global) contam como um.
+**Where it looks**
+R3. Projects read, in order and without repeating: the current folder and the `projects` keys of `.claude.json` (`pastasClaude`, which respects `CLAUDE_CONFIG_DIR`) that are folders. With `--pasta`, only that folder and each of its direct subfolders, except the ones starting with `.` and `node_modules`. The home folder is never a project. At most 200: the rest is left out and the terminal says how many.
+R4. Each project goes through each AI's `inventario`, with `amb.projeto` equal to the folder, and only items of `escopo` `projeto` are included. The machine-wide ones come from a read with `projeto: null`, only those of `escopo` `usuario`. The types `skill`, `agente`, `comando` and `mcp` are included, enabled or disabled. Left out: what is in the library (`naBiblioteca`), plugins, rules, instructions and what `protegido` marks.
+R5. The analysis is per AI: items from different AIs never form a group. Two items with the same real path (symbolic link, a project that is the global folder itself) count as one.
 
-**Comparar**
-R6. O conteúdo vira um SHA-256. Skill: os arquivos da pasta, menos nomes que começam com `.` e `node_modules`, pelo caminho relativo em ordem e pelos bytes. Agente e comando: o arquivo. Conector: o `descricao` (comando, argumentos ou endereço); `env`, `headers` e tokens nunca são lidos. Arquivo `.md .txt .py .js .mjs .ts .sh .ps1 .json .yaml .yml .html .css .csv` conta sem BOM e com CRLF igual a LF. Skill com mais de 200 arquivos ou 5 MiB fica `comparavel: false`.
-R7. `copia`: mesmo tipo e mesmo `nome` (sem diferença de maiúsculas) em 2 ou mais lugares, todos `comparavel` e de conteúdo igual.
-R8. `versoes`: mesmo tipo e nome em 2 ou mais lugares, com conteúdo diferente ou algum não `comparavel`. Cada item traz `mtime` (o maior dos arquivos; `null` no conector). `maisNovo` é o de maior `mtime` (empate: o primeiro pelo caminho). `diferem`, por item, lista os arquivos (caminho relativo) que faltam de um lado ou mudam em relação ao `maisNovo`; no conector, os dois `descricao`.
-R9. `parecidos`: tipos `skill`, `agente` e `comando`, nomes diferentes, cada `descricao` com 8 ou mais `termos` (`packages/core/src/controlador/ranking.ts:33`, sem repetição) e Jaccard de 0,6 ou mais. Conector: nomes diferentes e o mesmo `descricao`. O grupo é o conjunto ligado por esses pares e traz todos os itens dos nomes; `similaridade` é o menor Jaccard entre dois nomes do grupo (1 no conector). Vale também para itens no mesmo lugar.
+**Comparing**
+R6. The content becomes a SHA-256. Skill: the folder's files, except names starting with `.` and `node_modules`, by relative path in order and by bytes. Agent and command: the file. Connector: the `descricao` (command, arguments or address); `env`, `headers` and tokens are never read. A `.md .txt .py .js .mjs .ts .sh .ps1 .json .yaml .yml .html .css .csv` file counts without BOM and with CRLF equal to LF. A skill with more than 200 files or 5 MiB is `comparavel: false`.
+R7. `copia`: same type and same `nome` (case-insensitive) in 2 or more places, all `comparavel` and with equal content.
+R8. `versoes`: same type and name in 2 or more places, with different content or some not `comparavel`. Each item carries `mtime` (the largest of its files; `null` for a connector). `maisNovo` is the one with the largest `mtime` (tie: the first by path). `diferem`, per item, lists the files (relative path) that are missing on one side or differ from the `maisNovo`; for a connector, the two `descricao`.
+R9. `parecidos`: types `skill`, `agente` and `comando`, different names, each `descricao` with 8 or more `termos` (`packages/core/src/controlador/ranking.ts:33`, no repeats) and a Jaccard of 0.6 or more. Connector: different names and the same `descricao`. The group is the set linked by these pairs and carries all items of those names; `similaridade` is the smallest Jaccard between two names of the group (1 for a connector). It also applies to items in the same place.
 
-**Custo e uso**
-R10. O `custo` do item é o `custo` do inventário (ou `tokens`, sem ele). A conversa global carrega os itens ligados da máquina; a de um projeto, esses e os ligados dele. `sobra` do grupo é o maior, entre essas conversas, de (soma dos `custo` dos itens do grupo que ela carrega) menos (o maior deles); vale 0 quando carrega um só. Item desligado não pesa.
-R11. `usos30`, por nome, soma os últimos 30 dias (hoje incluso, dia local) de `usage.json` (`manager/usage.md` R5): `skill:<nome>` e `cmd:<nome>` na skill, `agent:<nome>` no agente, `cmd:<nome>` no comando, `mcp:<nome>` no conector. Só o Claude Code tem uso: Cursor e Codex, e índice ausente ou ilegível, dão `null`. O comando não reindexa nem grava. Cópias do mesmo nome mostram o mesmo número.
+**Cost and usage**
+R10. The item's `custo` is the inventory's `custo` (or `tokens`, without it). The global conversation loads the machine's enabled items; a project's conversation, those plus the project's enabled ones. The group's `sobra` is the largest, among these conversations, of (sum of the `custo` of the group items it loads) minus (the largest of them); it is 0 when it loads only one. A disabled item weighs nothing.
+R11. `usos30`, per name, adds up the last 30 days (today included, local day) of `usage.json` (`manager/usage.md` R5): `skill:<nome>` and `cmd:<nome>` for a skill, `agent:<nome>` for an agent, `cmd:<nome>` for a command, `mcp:<nome>` for a connector. Only Claude Code has usage: Cursor and Codex, and a missing or unreadable index, give `null`. The command does not reindex or write. Copies with the same name show the same number.
 
-**Sugerir**
-R12. Cada grupo traz `sugestao`. `copia` com item global e de projeto: `usar-a-global` (tirar a de cada projeto, listando as pastas). `copia` só em projetos: `subir-para-global`. `copia` só global: `manter-uma`, com `comando` `specialist-agent biblioteca guardar <id> --ia <ia>` do primeiro item global ligado e gerenciável, se sobrar outro global ligado; senão sem `comando`. `versoes`: `escolher-versao`. `parecidos`: `ver-se-fazem-o-mesmo`, com `maisUsado` igual ao nome de maior `usos30`, só se for maior que 0 e único; senão `null`. Nenhuma sugestão tem comando que mude pasta de projeto.
-R13. A saída nunca traz `env`, `headers` nem token. Em cada palavra do `descricao` de conector, `https://usuario:senha@host/p?k=v#f` vira `https://host/p` e o valor depois de `=` vira `…` (`--token=abc` vira `--token=…`).
-R14. Grupos em ordem de `sobra` maior, depois `copia`, `versoes`, `parecidos`, depois nome. O terminal mostra, por IA, o número de projetos lidos e, por grupo, tipo, nome, `~sobra` tokens por conversa, uma linha por lugar (`global` ou `projeto <pasta>`, `~tokens`, `desligado`), o uso e a sugestão. Sem grupo: `Nenhuma sobreposição`. Termina dizendo que nada foi mudado.
+**Suggesting**
+R12. Each group carries `sugestao`. `copia` with a global and a project item: `usar-a-global` (remove the copy from each project, listing the folders). `copia` only in projects: `subir-para-global`. `copia` only global: `manter-uma`, with `comando` `specialist-agent biblioteca guardar <id> --ia <ia>` of the first enabled and manageable global item, if another enabled global one remains; otherwise without `comando`. `versoes`: `escolher-versao`. `parecidos`: `ver-se-fazem-o-mesmo`, with `maisUsado` equal to the name with the highest `usos30`, only if it is greater than 0 and unique; otherwise `null`. No suggestion has a command that changes a project folder.
+R13. The output never carries `env`, `headers` or a token. In each word of a connector's `descricao`, `https://usuario:senha@host/p?k=v#f` becomes `https://host/p` and the value after `=` becomes `…` (`--token=abc` becomes `--token=…`).
+R14. Groups ordered by larger `sobra`, then `copia`, `versoes`, `parecidos`, then name. The terminal shows, per AI, the number of projects read and, per group, type, name, `~sobra` tokens per conversation, one line per place (`global` or `projeto <pasta>`, `~tokens`, `desligado`), the usage and the suggestion. With no group: `Nenhuma sobreposição`. It ends by saying that nothing was changed.
 
-## Arquivos
+## Files
 
-- `packages/core/src/controlador/sobreposicao.ts` (novo) — puro, roda no navegador: tipos, `copia`, `versoes`, `parecidos`, `sobra` e `sugestao` (R7 a R10, R12, R14)
-- `packages/core/src/node/controlador/sobreposicao.ts` (novo) — `analisarSobreposicao({ home, env, os, ias, pasta, agora })`: descobre projetos, chama `criarControlador` por projeto, calcula os SHA-256 e o `mtime` (R3 a R6, R8, R13)
-- `packages/core/src/node/controlador/uso.ts` (novo) — lê `usage.json` por chave e dia (R11); é o arquivo que `planned/advisor.md` R11 cria (entra antes); esta spec o amplia
-- `packages/core/src/node/controlador/controlador.ts:139` — `universo`, base da leitura (R4)
-- `packages/cli/src/commands/sobreposicao.ts` (novo) — o comando e o texto (R1, R2, R14); `packages/cli/src/args.ts:11` — comando e apelidos; `:29` — opção `pasta`; `:62` — valor de `pasta`; `:68` — opções do comando; `packages/cli/src/run.ts:54` — distribuição; `packages/cli/src/help.ts:30` — ajuda
-- Specs que mudam junto: `core/cli-commands.md` R1, R3, R8 e R14; `manager/usage.md` ganha esta leitura em Arquivos. `manager/scan-installed.md` e `core/controller-library.md` não mudam.
+- `packages/core/src/controlador/sobreposicao.ts` (new) — pure, runs in the browser: types, `copia`, `versoes`, `parecidos`, `sobra` and `sugestao` (R7 to R10, R12, R14)
+- `packages/core/src/node/controlador/sobreposicao.ts` (new) — `analisarSobreposicao({ home, env, os, ias, pasta, agora })`: finds projects, calls `criarControlador` per project, computes the SHA-256 and the `mtime` (R3 to R6, R8, R13)
+- `packages/core/src/node/controlador/uso.ts` (new) — reads `usage.json` by key and day (R11); it is the file that `planned/advisor.md` R11 creates (it comes first); this spec extends it
+- `packages/core/src/node/controlador/controlador.ts:139` — `universo`, base of the read (R4)
+- `packages/cli/src/commands/sobreposicao.ts` (new) — the command and the text (R1, R2, R14); `packages/cli/src/args.ts:11` — command and aliases; `:29` — `pasta` flag; `:62` — `pasta` value; `:68` — command flags; `packages/cli/src/run.ts:54` — dispatch; `packages/cli/src/help.ts:30` — help
+- Specs that change together: `core/cli-commands.md` R1, R3, R8 and R14; `manager/usage.md` gains this read in Files. `manager/scan-installed.md` and `core/controller-library.md` do not change.
 
-## Testes
+## Tests
 
-- **Achar e comparar:** `packages/core/test/sobreposicao.test.ts` (novo), na casa de `packages/core/test/casa-falsa.ts` com projetos extras: a mesma skill na máquina e em 2 projetos, com CRLF numa cópia, dá um `copia` com `usar-a-global`; sem a global, `subir-para-global`; um arquivo mudado dá `versoes` com `maisNovo` (por `utimesSync`) e `diferem`; 201 arquivos dão `comparavel: false` (R3 a R9, R12).
-- **Parecidos e conectores:** o mesmo arquivo — duas descrições com 9 termos e Jaccard 0,6 dão `parecidos`; com 7 termos ou Jaccard 0,5, não; conector de mesmo nome e `@latest` contra versão fixa dá `versoes`; nomes diferentes e mesmo comando dá `parecidos`; endereço com `?token=` e `--token=abc` saem limpos (R9, R13).
-- **Onde e por IA:** o mesmo arquivo — projeto que não existe, a pasta do usuário, link simbólico, 201 projetos (200 lidos e `foraDoLimite: 1`), `--pasta` no lugar da lista; `~/.cursor/skills/x` e `~/.claude/skills/x` dão grupo só no Cursor; item guardado na biblioteca e o roteador não entram (R3 a R5).
-- **Custo e uso:** o mesmo arquivo — `sobra` com 2 projetos e uma global; item desligado pesa 0; `usos30` com um `usage.json` falso, `null` no Cursor e sem o arquivo, e `maisUsado` só com maior único; `fotografar` da casa igual antes e depois, com `fetch` trocado por um que falha (R1, R10, R11).
-- **Terminal:** `packages/cli/test/sobreposicao.test.ts` (novo), por `main.ts` com `HOME` falso como `packages/cli/test/controlador.test.ts`: apelidos, saída 0 com achados, `Nenhuma sobreposição`, ordem dos grupos, `--pasta` inexistente e argumento posicional saem com 1, `--todos` é recusado (R1, R2, R14).
+- **Find and compare:** `packages/core/test/sobreposicao.test.ts` (new), in the home of `packages/core/test/casa-falsa.ts` with extra projects: the same skill on the machine and in 2 projects, with CRLF in one copy, gives a `copia` with `usar-a-global`; without the global one, `subir-para-global`; one changed file gives `versoes` with `maisNovo` (through `utimesSync`) and `diferem`; 201 files give `comparavel: false` (R3 to R9, R12).
+- **Similar items and connectors:** the same file — two descriptions with 9 terms and Jaccard 0.6 give `parecidos`; with 7 terms or Jaccard 0.5, they do not; a connector with the same name and `@latest` against a pinned version gives `versoes`; different names and the same command give `parecidos`; an address with `?token=` and `--token=abc` come out clean (R9, R13).
+- **Where and per AI:** the same file — a project that does not exist, the home folder, a symbolic link, 201 projects (200 read and `foraDoLimite: 1`), `--pasta` instead of the list; `~/.cursor/skills/x` and `~/.claude/skills/x` give a group only in Cursor; an item stashed in the library and the router are not included (R3 to R5).
+- **Cost and usage:** the same file — `sobra` with 2 projects and a global one; a disabled item weighs 0; `usos30` with a fake `usage.json`, `null` in Cursor and without the file, and `maisUsado` only with a unique highest; `fotografar` of the home equal before and after, with `fetch` swapped for one that fails (R1, R10, R11).
+- **Terminal:** `packages/cli/test/sobreposicao.test.ts` (new), through `main.ts` with a fake `HOME` like `packages/cli/test/controlador.test.ts`: aliases, exit 0 with findings, `Nenhuma sobreposição`, group order, a missing `--pasta` and a positional argument exit with 1, `--todos` is refused (R1, R2, R14).
 
-## Falhas conhecidas
+## Known failures
 
-- Nada compara itens hoje: dois itens do mesmo id só ganham o sufixo `#2` (`packages/core/src/node/controlador/controlador.ts:146-151`), e o item de projeto leva o mesmo id em qualquer projeto (`packages/core/src/node/controlador/adaptador.ts:64`), por isso o grupo guarda a pasta do projeto à parte.
-- O gerenciador só enxerga a pasta global: skills e conectores de projeto não aparecem (`apps/gerenciador/src/agente/scanner.ts:76`, `manager/scan-installed.md`, Falhas conhecidas).
-- O uso é por nome, sem lugar (`apps/gerenciador/src/agente/usage.ts:35`): duas cópias do mesmo nome não se separam pelo uso.
-- suspeita: `sobra` conta as duas cópias de mesmo nome como carregadas; se a IA usar só uma, é um teto, não o gasto.
-- suspeita: `mtime` muda ao copiar a pasta, então `maisNovo` é uma pista, não prova de versão.
-- suspeita: o `descricao` do conector junta comando e argumentos (`packages/core/src/node/controlador/adaptador.ts:211`); segredo em argumento separado (`--token abc`) não é visto por R13.
-- Agente e comando em subpasta além do 4º nível não são vistos (`packages/core/src/node/controlador/arquivos.ts:195`). Cada pasta de worktree do mesmo repositório conta como um projeto.
-- Fora desta spec: aplicar a consolidação (tirar ou mover pasta de projeto, com confirmação na janela), tela no gerenciador e ferramenta no conector MCP. Dona: spec própria.
-- Fora desta spec: cópia entre IAs diferentes (cada IA precisa da dela), skill de plugin contra skill solta e projetos do Cursor e do Codex que o Claude Code nunca abriu (só entram pela pasta atual ou por `--pasta`).
+- Nothing compares items today: two items with the same id only get the suffix `#2` (`packages/core/src/node/controlador/controlador.ts:146-151`), and a project item gets the same id in any project (`packages/core/src/node/controlador/adaptador.ts:64`), which is why the group keeps the project folder separately.
+- The manager only sees the global folder: project skills and connectors do not show up (`apps/gerenciador/src/agente/scanner.ts:76`, `manager/scan-installed.md`, Known failures).
+- Usage is by name, without place (`apps/gerenciador/src/agente/usage.ts:35`): two copies with the same name cannot be told apart by usage.
+- suspected: `sobra` counts both copies with the same name as loaded; if the AI uses only one, it is a ceiling, not the actual spend.
+- suspected: `mtime` changes when the folder is copied, so `maisNovo` is a hint, not proof of version.
+- suspected: a connector's `descricao` joins command and arguments (`packages/core/src/node/controlador/adaptador.ts:211`); a secret in a separate argument (`--token abc`) is not seen by R13.
+- An agent or command in a subfolder beyond the 4th level is not seen (`packages/core/src/node/controlador/arquivos.ts:195`). Each worktree folder of the same repository counts as a project.
+- Outside this spec: applying the consolidation (removing or moving a project folder, with confirmation in the window), a screen in the manager and a tool in the MCP connector. Owner: its own spec.
+- Outside this spec: copies across different AIs (each AI needs its own), a plugin skill against a standalone skill, and Cursor and Codex projects that Claude Code never opened (they only get in through the current folder or `--pasta`).

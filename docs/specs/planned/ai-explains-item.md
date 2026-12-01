@@ -1,58 +1,58 @@
-# A IA explica o item na conversa
+# The AI explains the item in the conversation
 
-> Estado: planejado · Área: núcleo
+> Status: planned · Area: core
 
-## O que faz
+## What it does
 
-O conector MCP devolve, em `get_item` e `install_plan`, o guia do item: como funciona, o que muda no computador e o que a verificação leu e não leu. A IA explica isso em palavras simples antes de pedir para instalar. É o mesmo guia da gaveta (`planned/guides-and-tips.md` R3 a R8); aqui ele só chega à conversa. O conector continua sem instalar e sem mudar nada: instalar segue `open_in_app` e a confirmação na janela.
+The MCP connector returns, in `get_item` and `install_plan`, the item's guide: how it works, what changes on the computer and what the check read and did not read. The AI explains this in plain words before asking to install. It is the same guide as the drawer's (`planned/guides-and-tips.md` R3 to R8); here it only reaches the conversation. The connector still does not install or change anything: installing follows `open_in_app` and the confirmation in the window.
 
-## Regras
+## Rules
 
 **`get_item`**
-R1. `get_item` ganha `guia`: `{ comoFunciona, vemJunto, status, efeitos, disco, acesso, leu }`. `status`, `efeitos`, `disco` e `acesso` vêm de `guiaDoItem(m, { os, base, home })`, com o `os` do conector, `base` de `defaultBase()` e `home` de `homedir()`. `vemJunto` são os ids que `resolveDeps` (`packages/core/src/resolve.ts:59`) acrescenta ao item, sem o próprio. `comoFunciona` é `textoDoTipo(catalogo, kind, lang)`: `tiposInfo[kind]` no idioma do conector (`core/mcp-connector.md` R11), com `en.tiposInfo[kind]` em inglês e o texto em português quando falta o inglês; sem texto, `null`.
-R2. Catálogo sem `tiposInfo` (guardado ou baixado antes de `planned/guides-and-tips.md` R1) deixa `comoFunciona` `null`, sem erro; o resto do guia vale.
-R3. `guia.leu` nunca é `null`. Sem `seg`, vale `{ analisado: false }`. Com `seg`, vale o `leu` de guias-e-dicas R8 mais `analisado: true`. O modo compacto apaga campo nulo (`podar`, `packages/cli/src/mcp/tools.ts:125`): por isso a ausência de análise é um objeto, não `null`.
-R4. Com `analisado: true`, `guia.naoConfere` traz a lista fixa de guias-e-dicas R9 (injeção em linguagem natural, o que o script de um hook faz além dos padrões, segredo e conteúdo de binário), em frases curtas em inglês, sempre em inglês como `tip` (`core/mcp-connector.md` R11).
+R1. `get_item` gains `guia`: `{ comoFunciona, vemJunto, status, efeitos, disco, acesso, leu }`. `status`, `efeitos`, `disco` and `acesso` come from `guiaDoItem(m, { os, base, home })`, with the connector's `os`, `base` from `defaultBase()` and `home` from `homedir()`. `vemJunto` are the ids that `resolveDeps` (`packages/core/src/resolve.ts:59`) adds to the item, without the item itself. `comoFunciona` is `textoDoTipo(catalogo, kind, lang)`: `tiposInfo[kind]` in the connector's language (`core/mcp-connector.md` R11), with `en.tiposInfo[kind]` in English and the Portuguese text when the English one is missing; with no text, `null`.
+R2. A catalog without `tiposInfo` (stored or downloaded before `planned/guides-and-tips.md` R1) leaves `comoFunciona` `null`, with no error; the rest of the guide stands.
+R3. `guia.leu` is never `null`. Without `seg`, it is `{ analisado: false }`. With `seg`, it is the `leu` of guides-and-tips R8 plus `analisado: true`. Compact mode deletes null fields (`podar`, `packages/cli/src/mcp/tools.ts:125`): that is why the lack of analysis is an object, not `null`.
+R4. With `analisado: true`, `guia.naoConfere` carries the fixed list of guides-and-tips R9 (natural-language injection, what a hook's script does beyond the patterns, secrets and binary content), in short sentences in English, always in English like `tip` (`core/mcp-connector.md` R11).
 
 **`install_plan`**
-R5. Cada item de `items[]` ganha `guia: { efeitos, disco, acesso, leu }`, calculado com `guiaDoItem(m, { os, base, home, plano: it })`, onde `it` é o item do plano já montado. `efeitos` descreve os mesmos `steps` do item, nunca outro cálculo. Item `skip` traz `efeitos` vazio. `leu` segue R3.
-R6. O topo de `install_plan` ganha `comoFunciona`, um objeto de `kind` para texto, só com os tipos dos itens que não são `skip` e só os que têm texto, e `naoConfere` (R4) uma única vez, quando algum item tem `leu.analisado` verdadeiro. Os dois somem quando vazios.
-R7. `guiaDoItem` aceita `plano` (um `ItemPlan`, `packages/core/src/plan.ts:62`) em `opcoes`: com ele usa `status` e `steps` dele e não chama `itemSteps`; sem ele, chama como hoje. Sem `os`, `guia.ts` não monta `status` nem `efeitos`; `disco`, `acesso` e `leu` vêm das funções puras `discoDe`, `acessoDe` e `leuDe`, que `guiaDoItem` já usa e `guia.ts` passa a exportar. Muda `planned/guides-and-tips.md` R3.
+R5. Each item of `items[]` gains `guia: { efeitos, disco, acesso, leu }`, computed with `guiaDoItem(m, { os, base, home, plano: it })`, where `it` is the plan item already built. `efeitos` describes the same `steps` of the item, never another computation. A `skip` item has empty `efeitos`. `leu` follows R3.
+R6. The top of `install_plan` gains `comoFunciona`, an object from `kind` to text, only with the types of the items that are not `skip` and only those that have text, and `naoConfere` (R4) a single time, when some item has `leu.analisado` true. Both go away when empty.
+R7. `guiaDoItem` accepts `plano` (an `ItemPlan`, `packages/core/src/plan.ts:62`) in `opcoes`: with it, it uses its `status` and `steps` and does not call `itemSteps`; without it, it calls as today. Without `os`, `guia.ts` does not build `status` or `efeitos`; `disco`, `acesso` and `leu` come from the pure functions `discoDe`, `acessoDe` and `leuDe`, which `guiaDoItem` already uses and `guia.ts` starts to export. Changes `planned/guides-and-tips.md` R3.
 
-**Modo compacto e rede**
-R8. `--compacto` mantém `guia` inteiro: `podar` só tira campos vazios, `tip`, `dica` e `securityCheck`. `securityCheck` segue cortado; `guia.leu` é a forma curta dele.
-R9. `get_item` e `install_plan` continuam sem rede, sem escrever no disco e sem executar nada (`core/mcp-connector.md` R7). O guia usa só o catálogo carregado.
+**Compact mode and network**
+R8. `--compacto` keeps `guia` whole: `podar` only removes empty fields, `tip`, `dica` and `securityCheck`. `securityCheck` stays cut; `guia.leu` is its short form.
+R9. `get_item` and `install_plan` still make no network request, do not write to disk and do not run anything (`core/mcp-connector.md` R7). The guide uses only the loaded catalog.
 
-**O que a IA é mandada a fazer**
-R10. A descrição e a `curta` de `get_item` e de `install_plan` mandam a IA, antes de pedir para instalar, explicar com `guia`: o que o item é e como funciona; o que muda no computador, um efeito por vez (pasta, conector, programa, instalador que baixa e roda um script, comando); o que a verificação leu e não leu, dizendo a frase "the code was not read" quando `leu.codigo` é `nao-leu`. A de `open_in_app` passa a dizer "only after explaining the item and the user agreed". Os textos são fixos e em inglês, e nunca trazem "safe", "secure" nem "seguro"; o selo se chama "analisado" (`AGENTS.md`).
-R11. A explicação não substitui o aviso de uso avançado: `advancedUse` continua pedindo um sim explícito (`core/mcp-connector.md` R17). O guia não muda `advancedUse`, `security` nem `level`.
+**What the AI is told to do**
+R10. The description and the `curta` of `get_item` and of `install_plan` tell the AI, before asking to install, to explain with `guia`: what the item is and how it works; what changes on the computer, one effect at a time (folder, connector, program, installer that downloads and runs a script, command); what the check read and did not read, saying the sentence "the code was not read" when `leu.codigo` is `nao-leu`. The one for `open_in_app` starts to say "only after explaining the item and the user agreed". The texts are fixed and in English, and never contain "safe", "secure" or "seguro"; the seal is called "analisado" ("analyzed") (`AGENTS.md`).
+R11. The explanation does not replace the advanced-use warning: `advancedUse` still asks for an explicit yes (`core/mcp-connector.md` R17). The guide does not change `advancedUse`, `security` or `level`.
 
-**Muda nas outras specs**
-`core/mcp-connector.md`: linhas `get_item` e `install_plan` da tabela, R10 (compacto), R11 (idioma de `comoFunciona` e `naoConfere`). `planned/guides-and-tips.md` R3 (R7 aqui) e a linha "Fora desta spec" sobre a IA explicar sai. `planned/hosted-connector.md` R1: o `get_item` hospedado traz `guia` sem `status` e `efeitos` (dependem do sistema de quem usa), junto de `runsOnThisPC` e `tip` na lista do que difere.
+**Changes in other specs**
+`core/mcp-connector.md`: the `get_item` and `install_plan` rows of the table, R10 (compact), R11 (language of `comoFunciona` and `naoConfere`). `planned/guides-and-tips.md` R3 (R7 here), and the "Outside this spec" line about the AI explaining goes away. `planned/hosted-connector.md` R1: the hosted `get_item` carries `guia` without `status` and `efeitos` (they depend on the user's system), next to `runsOnThisPC` and `tip` in the list of what differs.
 
-## Arquivos
+## Files
 
-- `packages/core/src/guia.ts` (novo, de guias-e-dicas) — `plano` opcional, `discoDe`, `acessoDe`, `leuDe` exportados e `textoDoTipo(catalogo, kind, lang)` (R1, R2, R7)
-- `packages/core/src/types.ts:111` — `Catalog` ganha `tiposInfo?` e `en?`, hoje lidos por cast (`packages/core/src/filtros.ts:342`)
-- `packages/cli/src/mcp/tools.ts:188` — `get_item` com `guia` (R1 a R4); `:219` — `install_plan` com `guia`, `comoFunciona` e `naoConfere` (R5, R6)
-- `packages/cli/src/mcp/tools.ts:80`, `:98`, `:104` — descrições e `curta` (R10); `:125` — `podar` (R3, R8)
-- `docs/specs/core/mcp-connector.md`, `docs/specs/planned/guides-and-tips.md`, `docs/specs/planned/hosted-connector.md` — mudam junto
+- `packages/core/src/guia.ts` (new, from guides-and-tips) — optional `plano`, `discoDe`, `acessoDe`, `leuDe` exported and `textoDoTipo(catalogo, kind, lang)` (R1, R2, R7)
+- `packages/core/src/types.ts:111` — `Catalog` gains `tiposInfo?` and `en?`, today read by cast (`packages/core/src/filtros.ts:342`)
+- `packages/cli/src/mcp/tools.ts:188` — `get_item` with `guia` (R1 to R4); `:219` — `install_plan` with `guia`, `comoFunciona` and `naoConfere` (R5, R6)
+- `packages/cli/src/mcp/tools.ts:80`, `:98`, `:104` — descriptions and `curta` (R10); `:125` — `podar` (R3, R8)
+- `docs/specs/core/mcp-connector.md`, `docs/specs/planned/guides-and-tips.md`, `docs/specs/planned/hosted-connector.md` — change together
 
-## Testes
+## Tests
 
-- **Guia no `get_item`:** `packages/cli/test/cli.test.ts` ("conector MCP") — item com `skilldir` e item com `claude mcp add`: `guia.efeitos`, `vemJunto` de um item com `deps`, `comoFunciona` em `en` e em `pt`, item sem `seg` com `leu: { analisado: false }`, item com `seg` e `conteudo` nulo com `leu.codigo` `nao-leu` e `naoConfere` (R1 a R4).
-- **Guia no `install_plan`:** `packages/cli/test/cli.test.ts` — `pack:jogos-roblox`: `guia.efeitos` de cada item bate com `steps` (mesma contagem, ordem e comando), item `skip` com `efeitos` vazio, `comoFunciona` só com os tipos do plano, `naoConfere` uma vez (R5, R6).
-- **Núcleo:** `packages/core/test/guia.test.ts` — com `plano`, `itemSteps` não é chamado e o resultado é igual ao de sem `plano`; sem `os`, sem `status` e `efeitos`; `textoDoTipo` com e sem `tiposInfo` e sem o inglês (R2, R7).
-- **Compacto e rede:** `packages/cli/test/controlador.test.ts` — com `compacto: true`, `guia.efeitos`, `guia.leu` (também `{ analisado: false }`) e `comoFunciona` ficam e `securityCheck` não; todos os itens do catálogo passam por `get_item` com `fetch` trocado por um que lança, sem erro e com a casa falsa igual (R3, R8, R9).
-- **Textos:** `packages/cli/test/controlador.test.ts` — as descrições de `get_item`, `install_plan` e `open_in_app` citam `guia` ou "explaining"; nem elas nem `naoConfere` têm "safe", "secure" ou "seguro"; `advancedUse` igual ao de antes (R10, R11).
+- **Guide in `get_item`:** `packages/cli/test/cli.test.ts` ("conector MCP") — item with `skilldir` and item with `claude mcp add`: `guia.efeitos`, `vemJunto` of an item with `deps`, `comoFunciona` in `en` and in `pt`, item without `seg` with `leu: { analisado: false }`, item with `seg` and null `conteudo` with `leu.codigo` `nao-leu` and `naoConfere` (R1 to R4).
+- **Guide in `install_plan`:** `packages/cli/test/cli.test.ts` — `pack:jogos-roblox`: each item's `guia.efeitos` matches `steps` (same count, order and command), `skip` item with empty `efeitos`, `comoFunciona` only with the plan's types, `naoConfere` once (R5, R6).
+- **Core:** `packages/core/test/guia.test.ts` — with `plano`, `itemSteps` is not called and the result is equal to the one without `plano`; without `os`, no `status` and `efeitos`; `textoDoTipo` with and without `tiposInfo` and without the English (R2, R7).
+- **Compact and network:** `packages/cli/test/controlador.test.ts` — with `compacto: true`, `guia.efeitos`, `guia.leu` (also `{ analisado: false }`) and `comoFunciona` stay and `securityCheck` does not; every catalog item goes through `get_item` with `fetch` swapped for one that throws, with no error and the fake home unchanged (R3, R8, R9).
+- **Texts:** `packages/cli/test/controlador.test.ts` — the descriptions of `get_item`, `install_plan` and `open_in_app` cite `guia` or "explaining"; neither they nor `naoConfere` contain "safe", "secure" or "seguro"; `advancedUse` equal to before (R10, R11).
 
-## Falhas conhecidas
+## Known failures
 
-- `get_item` devolve `securityCheck` cru, e uma verificação `conteudo` nula parece "não se aplica": a IA não sabe que o código não foi lido. No modo compacto o campo é cortado e a IA fica sem nada sobre segurança. `packages/cli/src/mcp/tools.ts:204`, `packages/cli/src/mcp/tools.ts:130`
-- Nenhuma descrição manda a IA explicar o item: `install_plan` só pede os avisos de uso avançado e `open_in_app`, o sim da pessoa. `packages/cli/src/mcp/tools.ts:100`, `:106`
-- `install_plan` não passa `has` nem `hasPrereq`: no Linux o guia de item com `brew` sai `manual`, e os pré-requisitos, `found: null`. `packages/cli/src/mcp/tools.ts:222`
-- Os `steps` do `install_plan` saem em português ("cria a pasta", "página para baixar") dentro de uma resposta em inglês. `packages/cli/src/install/print.ts:11-12`
-- `Catalog` não tem `tiposInfo` nem `en`, e `guia.ts` não existe. Esta spec entra depois de `planned/guides-and-tips.md` R1 a R8 e do `recomendar` de `planned/advisor.md` R4. `packages/core/src/types.ts:111`
-- O nível efetivo (a revisão vence) já está em `packages/cli/src/mcp/tools.ts:62`; `leuDe` não cria outra cópia, usa a do núcleo que guias-e-dicas consolidar.
-- Fora desta spec: guia dos itens de `instalar` do `recomendar` (a IA chama `get_item` com o id), guia de `list_packs` e de `achar_skills` (item já guardado, sem instalação) e a explicação do perfil (`planned/guides-and-tips.md` R14 a R17).
-- Fora desta spec: a IA dizer "dois itens fazem a mesma coisa" e dicas por tarefa. Donas: `dicas-do-sistema` e `dicas-da-comunidade`.
+- `get_item` returns raw `securityCheck`, and a null `conteudo` check looks like "does not apply": the AI does not know the code was not read. In compact mode the field is cut and the AI is left with nothing about security. `packages/cli/src/mcp/tools.ts:204`, `packages/cli/src/mcp/tools.ts:130`
+- No description tells the AI to explain the item: `install_plan` only asks for the advanced-use warnings and `open_in_app`, the user's yes. `packages/cli/src/mcp/tools.ts:100`, `:106`
+- `install_plan` does not pass `has` or `hasPrereq`: on Linux the guide of an item with `brew` comes out `manual`, and the prerequisites, `found: null`. `packages/cli/src/mcp/tools.ts:222`
+- The `install_plan` `steps` come out in Portuguese ("cria a pasta", "página para baixar") inside an answer in English. `packages/cli/src/install/print.ts:11-12`
+- `Catalog` has no `tiposInfo` or `en`, and `guia.ts` does not exist. This spec comes after `planned/guides-and-tips.md` R1 to R8 and the `recomendar` of `planned/advisor.md` R4. `packages/core/src/types.ts:111`
+- The effective level (the review wins) is already in `packages/cli/src/mcp/tools.ts:62`; `leuDe` does not create another copy, it uses the core one that guides-and-tips consolidates.
+- Outside this spec: guide for the `instalar` items of `recomendar` (the AI calls `get_item` with the id), guide for `list_packs` and for `achar_skills` (item already stashed, no install) and the profile explanation (`planned/guides-and-tips.md` R14 to R17).
+- Outside this spec: the AI saying "two items do the same thing" and tips per task. Owners: `system-tips` and `community-tips`.

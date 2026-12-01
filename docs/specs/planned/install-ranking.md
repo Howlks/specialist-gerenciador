@@ -1,80 +1,80 @@
-# Ranking por instalação real
+# Ranking by real installs
 
-> Estado: planejado · Área: núcleo
+> Status: planned · Area: core
 
-## O que faz
+## What it does
 
-Quem quiser liga, no gerenciador, uma contagem anônima: a cada item do catálogo instalado, o agente manda o id do item e nada mais. Os totais voltam no catálogo público e alimentam a ordem "Mais instalados" no site e no gerenciador e o número na ficha do item. Sem conta, sem id de máquina e sem nome de projeto. O conselheiro (`planned/advisor.md`) não coleta nada. O servidor é construído aqui e fica desligado até alguém publicá-lo (R23).
+Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else. The totals come back in the public catalog and feed the "Mais instalados" ("Most installed") order on the site and in the manager and the number in the item's details. No account, no machine id and no project name. The advisor (`planned/advisor.md`) collects nothing. The server is built here and stays off until someone publishes it (R23).
 
-## Regras
+## Rules
 
-**Ligar**
-R1. Novo ajuste `contar`, padrão `false`, em `~/.specialist-agent/app-settings.json`. Só o booleano `true` liga; outro valor lido do arquivo vale desligado. Muda `manager/settings.md` R1 e R3.
-R2. A chamada `settings` com `contar: true` exige a chave da janela, como as de `manager/window-confirmation.md` R1: sem ela, recusa com `PrecisaConfirmar` e nada muda. Pedido do site, do terminal ou do conector MCP não liga. `contar: false` não exige.
-R3. Só a tela de Ajustes mostra a opção, desligada de início, com o que é enviado (R7) e o que não é. Instalar, atualizar ou abrir uma tela não a liga, e nenhuma pergunta aparece fora dela.
-R4. Com `DO_NOT_TRACK=1` ou `SA_NO_NET` no ambiente do agente, nada é enviado, mesmo com `contar` ligado.
+**Turning it on**
+R1. New setting `contar`, default `false`, in `~/.specialist-agent/app-settings.json`. Only the boolean `true` turns it on; any other value read from the file counts as off. Changes `manager/settings.md` R1 and R3.
+R2. The `settings` call with `contar: true` requires the window key, like the ones of `manager/window-confirmation.md` R1: without it, it refuses with `PrecisaConfirmar` and nothing changes. A request from the site, the terminal or the MCP connector does not turn it on. `contar: false` does not require it.
+R3. Only the "Ajustes" ("Settings") screen shows the option, off at first, with what is sent (R7) and what is not. Installing, updating or opening a screen does not turn it on, and no question shows outside it.
+R4. With `DO_NOT_TRACK=1` or `SA_NO_NET` in the agent's environment, nothing is sent, even with `contar` on.
 
-**Coletar**
-R5. Com `contar` ligado, ao fim de uma tarefa `install` (`onJobDone`), o agente manda uma contagem por item com resultado `ok` (o critério do `registry.mark`) cujo id está no catálogo carregado. Dependência instalada pela tarefa conta. `manual`, `error`, atualizar, ligar, desligar, remover, voltar versão, "Já tenho" e o que o scan acha não contam.
-R6. Item que já estava em `registry.items` antes da tarefa não conta. Remover e instalar de novo conta outra vez.
-R7. Um `POST` por item, em JSON, com o corpo `{ "v": 1, "item": "<id>" }` e só isso. Sem cookie, sem `authorization` e sem versão do agente, sistema, IA, projeto, caminho, data, idioma ou id gerado.
-R8. O endereço é a constante `CONTAGEM_URL` em `contagem.ts`, `https://` e vazia até alguém publicar o servidor (R23). Vazia, nada é enviado, mesmo com `contar` ligado. Não vem do catálogo, do feed nem de variável de ambiente.
-R9. Falha, resposta de erro ou mais de 5 s: some em silêncio, sem nova tentativa e sem fila. O envio não espera: não atrasa o `rescan` nem muda o resultado da tarefa.
-R10. A contagem só grava no disco o ajuste `contar`. Não lê `usage.json` nem o histórico do Claude Code.
+**Collecting**
+R5. With `contar` on, at the end of an `install` job (`onJobDone`), the agent sends one count per item with result `ok` (the `registry.mark` criterion) whose id is in the loaded catalog. A dependency installed by the job counts. `manual`, `error`, update, enable, disable, remove, roll back, "Já tenho" ("I have it") and what the scan finds do not count.
+R6. An item that was already in `registry.items` before the job does not count. Removing and installing again counts again.
+R7. One `POST` per item, in JSON, with the body `{ "v": 1, "item": "<id>" }` and only that. No cookie, no `authorization` and no agent version, system, AI, project, path, date, language or generated id.
+R8. The address is the constant `CONTAGEM_URL` in `contagem.ts`, `https://` and empty until someone publishes the server (R23). Empty, nothing is sent, even with `contar` on. It does not come from the catalog, the feed or an environment variable.
+R9. A failure, an error answer or more than 5 s: it goes away silently, with no retry and no queue. The send does not wait: it does not delay the `rescan` or change the job result.
+R10. The count only writes the `contar` setting to disk. It does not read `usage.json` or the Claude Code history.
 
-**Publicar**
-R11. `scripts/instalacoes.mjs` (novo) lê o total por item em `contagem.leitura` de `data/config.json` (`https://`, vazio de início; vazio, o script não faz nada) e grava `data/instalacoes.json` (`{ atualizadoEm, itens: { <id>: n } }`), só com id do catálogo e inteiro maior que 0. Falha na leitura mantém o arquivo e não derruba a Action. Roda antes do build em "Atualizar catálogo", e o `git add` inclui o arquivo.
-R12. `montarCatalogoPublico` põe `inst` no item só com total de pelo menos 10 (constante `INST_MINIMO`). Abaixo disso, ou sem o arquivo, o item fica sem `inst` e o catálogo sai igual ao de hoje (`operations/data-pipeline.md` R14). Muda `core/catalog-format.md` R5 e `operations/data-pipeline.md` R1 e R4.
-R13. `inst` é campo do item, fora de `gh`. `normalizeCatalog` não o completa: ausente é "sem dado", nunca 0 na tela. O total é o acumulado, sem janela de tempo.
+**Publishing**
+R11. `scripts/instalacoes.mjs` (new) reads the total per item from `contagem.leitura` in `data/config.json` (`https://`, empty at first; empty, the script does nothing) and writes `data/instalacoes.json` (`{ atualizadoEm, itens: { <id>: n } }`), only with catalog ids and integers greater than 0. A read failure keeps the file and does not bring down the Action. It runs before the build in "Atualizar catálogo", and the `git add` includes the file.
+R12. `montarCatalogoPublico` puts `inst` on the item only with a total of at least 10 (constant `INST_MINIMO`). Below that, or without the file, the item has no `inst` and the catalog comes out the same as today (`operations/data-pipeline.md` R14). Changes `core/catalog-format.md` R5 and `operations/data-pipeline.md` R1 and R4.
+R13. `inst` is an item field, outside `gh`. `normalizeCatalog` does not fill it in: missing means "no data", never 0 on the screen. The total is cumulative, with no time window.
 
-**Mostrar**
-R14. Nova ordem `instalacoes` ("Mais instalados" / "Most installed"): `inst` maior primeiro, ausente vale 0, desempate por estrelas. Entra pela URL (`ordem=instalacoes`). Muda `core/filters-and-search.md` R4, `site/explore-and-filters.md` R3 e `manager/discover-screen.md` R2.
-R15. No pack, o valor é a soma de `inst` dos itens, como as estrelas (`core/filters-and-search.md` R12).
-R16. Os seletores do Explorar, dos Packs e do Descobrir só oferecem a ordem quando algum item do catálogo carregado tem `inst`. O link com `ordem=instalacoes` vale mesmo sem dado.
-R17. A ficha mostra "instalações contadas" com o número, só com `inst`: na confiança da gaveta do site (muda `site/item-drawer.md` R12) e nos números da gaveta do gerenciador (muda `manager/drawer-and-media.md` R10). O texto diz que conta só quem ligou a opção; nunca chama o número de total.
+**Showing**
+R14. New order `instalacoes` ("Mais instalados" / "Most installed"): highest `inst` first, missing counts as 0, tie broken by stars. It comes in through the URL (`ordem=instalacoes`). Changes `core/filters-and-search.md` R4, `site/explore-and-filters.md` R3 and `manager/discover-screen.md` R2.
+R15. For a pack, the value is the sum of the items' `inst`, like stars (`core/filters-and-search.md` R12).
+R16. The selectors of Explore, Packs and Discover only offer the order when some item of the loaded catalog has `inst`. A link with `ordem=instalacoes` works even without data.
+R17. The details show "instalações contadas" with the number, only with `inst`: in the trust part of the site drawer (changes `site/item-drawer.md` R12) and in the numbers of the manager drawer (changes `manager/drawer-and-media.md` R10). The text says it counts only those who turned the option on; it never calls the number a total.
 
-**Dizer o que se coleta**
-R18. A política de privacidade e os textos que hoje afirmam "sem telemetria" passam a citar a contagem opcional, desligada de início, o que ela envia (R7) e que só funciona depois de o projeto publicar o servidor. Do servidor, dizem só o que o código dele faz (R20). Muda `site/legal-pages.md` R7.
+**Saying what is collected**
+R18. The privacy policy and the texts that today state "sem telemetria" (no telemetry) start mentioning the optional count, off at first, what it sends (R7) and that it only works after the project publishes the server. About the server, they say only what its code does (R20). Changes `site/legal-pages.md` R7.
 
-**Servidor (desligado até publicar)**
-R19. `apps/conector` (o mesmo Worker de `planned/hosted-connector.md`, que o cria; esta spec acrescenta as rotas) atende `POST /contar`: só `Content-Type: application/json`, corpo de até 200 bytes e exatamente as chaves `v` (valor 1) e `item` (texto de `^[a-z0-9][a-z0-9._-]{0,63}$`). Corpo fora disso: 400. Outro método: 405. Certo: 204, sem corpo.
-R20. O pedido só soma 1 a um contador por id (chave `item:<id>` do `CONTADOR` de `planned/hosted-connector.md` R6). Sem linha por pedido; o código não lê nem guarda IP, cabeçalho, cookie ou data, e não escreve o pedido no `console`.
-R21. Limite por minuto, sem usar IP: 30 pedidos por id e 300 no total. Acima, 429 e o pedido não conta. Relógio e contador são injetáveis no teste.
-R22. `GET /instalacoes` devolve `{ "itens": { "<id>": n } }` só com n maior que 0, com `Cache-Control: public, max-age=3600` e sem cookie.
-R23. Nada liga sozinho: `CONTAGEM_URL` e `contagem.leitura` ficam vazios e o repositório não publica o Worker. Para ligar: publicar `apps/conector` (`wrangler deploy`), pôr o endereço nas duas e lançar nova versão do agente.
+**Server (off until published)**
+R19. `apps/conector` (the same Worker as `planned/hosted-connector.md`, which creates it; this spec adds the routes) serves `POST /contar`: only `Content-Type: application/json`, a body of up to 200 bytes and exactly the keys `v` (value 1) and `item` (text matching `^[a-z0-9][a-z0-9._-]{0,63}$`). A body outside that: 400. Another method: 405. Correct: 204, no body.
+R20. The request only adds 1 to a counter per id (key `item:<id>` of the `CONTADOR` of `planned/hosted-connector.md` R6). No line per request; the code does not read or keep IP, header, cookie or date, and does not write the request to `console`.
+R21. Limit per minute, without using IP: 30 requests per id and 300 in total. Above that, 429 and the request does not count. Clock and counter are injectable in the test.
+R22. `GET /instalacoes` returns `{ "itens": { "<id>": n } }` only with n greater than 0, with `Cache-Control: public, max-age=3600` and no cookie.
+R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empty and the repository does not publish the Worker. To turn it on: publish `apps/conector` (`wrangler deploy`), put the address in both and release a new agent version.
 
-## Arquivos
+## Files
 
-- `apps/gerenciador/src/agente/controller.ts:236` — `onJobDone`: envio depois de `registry.mark` (R5, R6, R9)
-- `apps/gerenciador/src/agente/contagem.ts` (novo) — monta e manda o pedido (R4, R7 a R9)
-- `apps/gerenciador/src/agente/store.ts:10` — `AJUSTE_VALIDO` ganha `contar`; `apps/gerenciador/src/agente/rpc.ts:219` — `settings` pede a chave (R1, R2)
-- `apps/gerenciador/src/agente/store.ts:7` e `apps/gerenciador/src/shared/types.ts:10` — padrão e tipo (R1)
-- `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:79` — a opção (R3)
-- `scripts/instalacoes.mjs` (novo), `data/config.json` e `.github/workflows/atualizar-catalogo.yml:29` — leitura semanal (R11)
-- `scripts/catalogo-publico.mjs` e `scripts/dados.mjs` — `inst` no catálogo público (R12)
-- `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:112`, `packages/core/src/filtros.ts:25`, `:247`, `:477` e `filtros-textos.ts:73` — campo `inst` e ordem (R13 a R15)
-- `apps/web/src/features/explorar/Explorar.tsx:100`, `apps/web/src/features/packs/Packs.tsx:77`, `apps/web/src/features/gaveta/Confianca.tsx:18`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:151` e `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:53` — seletores e número (R16, R17)
-- `apps/web/src/features/legal/app.ts:10`, `transparencia.ts:54`, `apps/web/src/features/legal/seguranca.ts:108`, `privacidade.ts` e `apps/web/src/lib/i18n/textos/apoio.ts:38`, `apps/web/src/lib/i18n/textos/inicio.ts:76` — textos (R18)
-- `apps/conector/src/contagem.ts` (novo) — rotas, limite e contador por id, atrás de uma interface `Contador` com versão em memória (R19 a R23)
+- `apps/gerenciador/src/agente/controller.ts:236` — `onJobDone`: send after `registry.mark` (R5, R6, R9)
+- `apps/gerenciador/src/agente/contagem.ts` (new) — builds and sends the request (R4, R7 to R9)
+- `apps/gerenciador/src/agente/store.ts:10` — `AJUSTE_VALIDO` gains `contar`; `apps/gerenciador/src/agente/rpc.ts:219` — `settings` requires the key (R1, R2)
+- `apps/gerenciador/src/agente/store.ts:7` and `apps/gerenciador/src/shared/types.ts:10` — default and type (R1)
+- `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:79` — the option (R3)
+- `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:29` — weekly read (R11)
+- `scripts/catalogo-publico.mjs` and `scripts/dados.mjs` — `inst` in the public catalog (R12)
+- `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:112`, `packages/core/src/filtros.ts:25`, `:247`, `:477` and `filtros-textos.ts:73` — `inst` field and order (R13 to R15)
+- `apps/web/src/features/explorar/Explorar.tsx:100`, `apps/web/src/features/packs/Packs.tsx:77`, `apps/web/src/features/gaveta/Confianca.tsx:18`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:151` and `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:53` — selectors and number (R16, R17)
+- `apps/web/src/features/legal/app.ts:10`, `transparencia.ts:54`, `apps/web/src/features/legal/seguranca.ts:108`, `privacidade.ts` and `apps/web/src/lib/i18n/textos/apoio.ts:38`, `apps/web/src/lib/i18n/textos/inicio.ts:76` — texts (R18)
+- `apps/conector/src/contagem.ts` (new) — routes, limit and counter per id, behind a `Contador` interface with an in-memory version (R19 to R23)
 
-## Testes
+## Tests
 
-- **Ligar:** `apps/gerenciador/tests/agente/agente.test.ts` — padrão desligado; `"sim"` não liga; `contar: true` sem a chave é recusado e com ela passa; `DO_NOT_TRACK` e `SA_NO_NET` calam (R1 a R4).
-- **Coletar:** `apps/gerenciador/tests/agente/contagem.test.ts` (novo) — `fetch` falso: `install` com um `ok`, um `manual` e um já em `registry.items` manda um pedido só, com corpo e cabeçalhos exatos; sem `contar` ou com `CONTAGEM_URL` vazia, nenhum; `fetch` que falha ou trava não muda a tarefa nem o disco (R5 a R10).
-- **Servidor:** `apps/conector/test/contagem.test.ts` (novo) — 204, 400 e 405; nada de IP, cabeçalho ou `console` gravado; 31º pedido do id e 301º no total dão 429; `GET /instalacoes` sem zeros e com cache (R19 a R22).
-- **Publicar:** `tests/test-instalacoes.mjs` (novo) e `apps/web/test/dados.test.ts` — id fora do catálogo e total inválido descartados; `contagem.leitura` vazio não lê; `inst` só com o mínimo; sem o arquivo, `catalog/catalog.json` igual ao de hoje (R11 a R13).
-- **Mostrar:** `packages/core/test/filtros.test.ts`, `apps/web/test/explorar.test.tsx`, `apps/gerenciador/tests/interface/descobrir.test.tsx` e `apps/web/test/componentes.test.tsx` — ordem, desempate, pack, opção só com dado, ficha com e sem `inst` (R14 a R17).
-- **Dizer:** `apps/web/test/legal.test.ts` — nenhum texto afirma "sem telemetria" sem citar a contagem (R18).
+- **Turning on:** `apps/gerenciador/tests/agente/agente.test.ts` — default off; `"sim"` does not turn it on; `contar: true` without the key is refused and with it passes; `DO_NOT_TRACK` and `SA_NO_NET` silence it (R1 to R4).
+- **Collecting:** `apps/gerenciador/tests/agente/contagem.test.ts` (new) — fake `fetch`: an `install` with one `ok`, one `manual` and one already in `registry.items` sends a single request, with exact body and headers; without `contar` or with an empty `CONTAGEM_URL`, none; a `fetch` that fails or hangs does not change the job or the disk (R5 to R10).
+- **Server:** `apps/conector/test/contagem.test.ts` (new) — 204, 400 and 405; no IP, header or `console` recorded; the 31st request for an id and the 301st in total give 429; `GET /instalacoes` without zeros and with cache (R19 to R22).
+- **Publishing:** `tests/test-instalacoes.mjs` (new) and `apps/web/test/dados.test.ts` — an id outside the catalog and an invalid total discarded; empty `contagem.leitura` does not read; `inst` only with the minimum; without the file, `catalog/catalog.json` the same as today (R11 to R13).
+- **Showing:** `packages/core/test/filtros.test.ts`, `apps/web/test/explorar.test.tsx`, `apps/gerenciador/tests/interface/descobrir.test.tsx` and `apps/web/test/componentes.test.tsx` — order, tie-break, pack, option only with data, details with and without `inst` (R14 to R17).
+- **Saying:** `apps/web/test/legal.test.ts` — no text states "sem telemetria" without mentioning the count (R18).
 
-## Falhas conhecidas
+## Known failures
 
-- A sugestão "Os mais instalados" é uma lista fixa de 6 ids, e o rótulo promete outra coisa. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`, `apps/gerenciador/src/interface/src/i18n/pt/base.ts:202`
-- O site é estático, sem servidor do projeto para guardar a contagem (`operations/site-publishing-and-maintenance.md`).
-- A chamada `settings` já pede a chave da janela para todo ajuste (`manager/window-confirmation.md` R1): `contar: true` já fica coberto. A R2 daqui deixa `contar: false` sem a chave, e o código de hoje pede a chave também nesse caso. `apps/gerenciador/src/agente/rpc.ts:221`
-- O `git add` da Action lista os arquivos um a um: `data/instalacoes.json` ficaria fora do commit. `.github/workflows/atualizar-catalogo.yml:45`
-- Cinco textos dizem que não há telemetria. `apps/web/src/features/legal/app.ts:10`, `apps/web/src/features/legal/transparencia.ts:54`, `apps/web/src/features/legal/seguranca.ts:108`, `apps/web/src/lib/i18n/textos/apoio.ts:38`, `apps/web/src/lib/i18n/textos/inicio.ts:76`
-- Sem `CONTAGEM_URL`, a opção de Ajustes liga e nada acontece, e a tela não avisa (R8).
-- O limite de R21 não vê quem manda: um script devagar ainda infla um id; R12 só esconde o número pequeno. suspeita: a hospedagem do Worker registra IP em log próprio, fora do código (R20).
-- Fora desta spec: trocar a lista fixa "Os mais instalados" por `inst` muda `manager/installed-screen.md` R19; spec própria, depois que houver dado.
-- Fora desta spec: contar pelo terminal (`core/cli-install.md`), com a mesma opção `contar`; é a próxima a escrever e ainda não tem dona. Script e .zip do site e instalar pela web: `planned/install-from-web.md`. Controlador no Cursor e no Codex: `planned/manage-cursor-and-codex.md`.
-- Fora desta spec: o conselheiro usa o total por item como desempate de `instalar`, antes das estrelas (R5 de `planned/advisor.md` ganha `inst`); ele não coleta nada.
+- The "Os mais instalados" ("Most installed") suggestion is a fixed list of 6 ids, and the label promises something else. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`, `apps/gerenciador/src/interface/src/i18n/pt/base.ts:202`
+- The site is static, with no project server to keep the count (`operations/site-publishing-and-maintenance.md`).
+- The `settings` call already requires the window key for every setting (`manager/window-confirmation.md` R1): `contar: true` is already covered. R2 here leaves `contar: false` without the key, and today's code requires the key in that case too. `apps/gerenciador/src/agente/rpc.ts:221`
+- The Action's `git add` lists the files one by one: `data/instalacoes.json` would be left out of the commit. `.github/workflows/atualizar-catalogo.yml:45`
+- Five texts say there is no telemetry. `apps/web/src/features/legal/app.ts:10`, `apps/web/src/features/legal/transparencia.ts:54`, `apps/web/src/features/legal/seguranca.ts:108`, `apps/web/src/lib/i18n/textos/apoio.ts:38`, `apps/web/src/lib/i18n/textos/inicio.ts:76`
+- Without `CONTAGEM_URL`, the Settings option turns on and nothing happens, and the screen does not warn (R8).
+- The R21 limit does not see who sends: a slow script can still inflate an id; R12 only hides small numbers. suspected: the Worker hosting records IP in its own log, outside the code (R20).
+- Outside this spec: replacing the fixed "Os mais instalados" list with `inst` changes `manager/installed-screen.md` R19; its own spec, once there is data.
+- Outside this spec: counting from the terminal (`core/cli-install.md`), with the same `contar` option; it is the next one to write and has no owner yet. Script and .zip from the site and install from the web: `planned/install-from-web.md`. Controller in Cursor and Codex: `planned/manage-cursor-and-codex.md`.
+- Outside this spec: the advisor uses the per-item total as a tie-break for `instalar`, before stars (R5 of `planned/advisor.md` gains `inst`); it collects nothing.

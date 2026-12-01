@@ -1,68 +1,68 @@
-# Nota de qualidade por avaliação
+# Quality score by evaluation
 
-> Estado: planejado · Área: núcleo
+> Status: planned · Area: core
 
-## O que faz
+## What it does
 
-Cada skill do catálogo ganha uma nota medida: a mesma tarefa roda sem e com a skill, e a nota mostra o acerto e os tokens gastos nas duas. Ela aparece na gaveta do item, no site e no gerenciador, e serve de filtro e de ordem. Parte da prévia "sem e com" (`site/preview-and-videos.md`), que existe no código e que nenhum item preenche. Esta spec cobre o formato, a conferência, a tela, o filtro e a ordem. O arquivo de avaliações é escrito pela curadoria, na máquina dela, e entra por PR; o script que roda as avaliações fica fora (veja "Falhas conhecidas").
+Each catalog skill gets a measured score: the same task runs without and with the skill, and the score shows the success rate and the tokens spent in both. It shows in the item drawer, on the site and in the manager, and serves as a filter and a sort order. It builds on the "without and with" preview (`site/preview-and-videos.md`), which exists in the code and which no item fills. This spec covers the format, the check, the screen, the filter and the order. The evaluations file is written by curation, on its own machine, and comes in by PR; the script that runs the evaluations is left out (see "Known failures").
 
-## Regras
+## Rules
 
-**Dados**
-R1. Entrada nova e opcional: `data/avaliacoes.json`, `{ "versao": 1, "itens": { "<id do item>": <avaliação> } }`. Sem o arquivo vale `{ versao: 1, itens: {} }`. Muda `operations/data-pipeline.md` R1 e R14.
-R2. Cada item tem uma só avaliação, com um só modelo (medida nova com outro modelo troca o objeto inteiro). A avaliação tem só estes campos; campo desconhecido é erro. `tarefa` e `tarefaEn`: 20 a 500 letras (como `site/preview-and-videos.md` R3). `modelo`: 1 a 80 letras. `avaliadoEm`: AAAA-MM-DD. `commit`: 40 caracteres hex minúsculos, como `seg.commit` (`planned/security-phase-2.md` R1 e R16). `rodadas`: inteiro de 5 a 100. `sem` e `com`: cada um com `acerto` (inteiro de 0 a 100: % dos critérios cumpridos, média das rodadas) e `tokens` (inteiro maior que 0: média de entrada mais saída por rodada).
-R3. A chave tem de ser o `id` de um item do catálogo com `kind` `skill`. Chave de outro id ou de outro tipo é erro. Os erros entram na lista de `Dados parados` e nada é gravado (`operations/data-pipeline.md` R3).
-R4. `data/catalogo.json` com `nota` num item ou num pack é erro: a nota só vem de `data/avaliacoes.json`. Muda `operations/catalog-validation.md`.
-R5. O build põe em cada item avaliado o campo `nota`: os campos da avaliação mais `ganho` = `com.acerto` menos `sem.acerto` (inteiro de -100 a 100, nunca escrito à mão). Item sem avaliação sai sem `nota`; pack nunca tem. Muda `core/catalog-format.md` R5 e `operations/data-pipeline.md` R4.
-R6. `notaDoItem(item)` (núcleo) devolve a `nota` só quando `ganho` é inteiro de -100 a 100 e `sem` e `com` têm `acerto` e `tokens` numéricos. Senão devolve `null`, sem erro: um catálogo baixado passa só pela validação do núcleo.
+**Data**
+R1. New, optional input: `data/avaliacoes.json`, `{ "versao": 1, "itens": { "<item id>": <evaluation> } }`. Without the file, `{ versao: 1, itens: {} }` applies. Changes `operations/data-pipeline.md` R1 and R14.
+R2. Each item has a single evaluation, with a single model (a new measurement with another model replaces the whole object). The evaluation has only these fields; an unknown field is an error. `tarefa` and `tarefaEn`: 20 to 500 characters (as in `site/preview-and-videos.md` R3). `modelo`: 1 to 80 characters. `avaliadoEm`: AAAA-MM-DD. `commit`: 40 lowercase hex characters, like `seg.commit` (`planned/security-phase-2.md` R1 and R16). `rodadas`: integer from 5 to 100. `sem` and `com`: each with `acerto` (integer from 0 to 100: % of criteria met, average of the runs) and `tokens` (integer greater than 0: average of input plus output per run).
+R3. The key must be the `id` of a catalog item with `kind` `skill`. A key of another id or another type is an error. The errors go into the `Dados parados` list and nothing is written (`operations/data-pipeline.md` R3).
+R4. A `data/catalogo.json` with `nota` in an item or a pack is an error: the score only comes from `data/avaliacoes.json`. Changes `operations/catalog-validation.md`.
+R5. The build puts the `nota` field on each evaluated item: the evaluation fields plus `ganho` = `com.acerto` minus `sem.acerto` (integer from -100 to 100, never written by hand). An item without an evaluation comes out without `nota`; a pack never has one. Changes `core/catalog-format.md` R5 and `operations/data-pipeline.md` R4.
+R6. `notaDoItem(item)` (core) returns the `nota` only when `ganho` is an integer from -100 to 100 and `sem` and `com` have numeric `acerto` and `tokens`. Otherwise it returns `null`, with no error: a downloaded catalog only goes through the core validation.
 
-**Filtro e ordem**
-R7. Os atributos de um item ganham `nota` (`number | null`): o `ganho` de `notaDoItem`, ou `null`. O de um pack é sempre `null`. Muda `core/filters-and-search.md` R5.
-R8. `Filtro` ganha `notaMin`, fora dos grupos, padrão 0 (desligado). Com `notaMin` maior que 0, só passa item com `nota` maior ou igual a ele; item sem nota e pack saem. Conta em `filtrosAtivos`. Muda `core/filters-and-search.md` R3.
-R9. Na URL é o parâmetro `nota`. `deParams` arredonda; zero, negativo ou inválido vira 0; o teto é 100. `paraParams` só grava com valor maior que 0, e `temFiltroNaUrl` o conta. Muda `core/filters-and-search.md` R9 e R17 e `site/explore-and-filters.md` R6.
-R10. Ordem nova `nota`, depois das ordens que já existem quando esta spec for construída: maior `nota` primeiro, item sem nota no fim, desempate por estrelas. Nome: "Maior nota" e "Highest score". Muda `core/filters-and-search.md` R4 e R16.
-R11. A página Packs não oferece a ordem `nota` nem o filtro de nota (`site/packs.md`). Explorar e Descobrir oferecem os dois; o filtro tem os passos 0 (qualquer), 10, 25 e 50, e um valor da URL fora dos passos vale.
+**Filter and order**
+R7. An item's attributes gain `nota` (`number | null`): the `ganho` from `notaDoItem`, or `null`. A pack's is always `null`. Changes `core/filters-and-search.md` R5.
+R8. `Filtro` gains `notaMin`, outside the groups, default 0 (off). With `notaMin` greater than 0, only an item with `nota` greater than or equal to it passes; an item without a score and a pack are out. It counts in `filtrosAtivos`. Changes `core/filters-and-search.md` R3.
+R9. In the URL it is the `nota` parameter. `deParams` rounds; zero, negative or invalid becomes 0; the cap is 100. `paraParams` only writes a value greater than 0, and `temFiltroNaUrl` counts it. Changes `core/filters-and-search.md` R9 and R17 and `site/explore-and-filters.md` R6.
+R10. New order `nota`, after the orders that already exist when this spec is built: highest `nota` first, items without a score at the end, tie broken by stars. Name: "Maior nota" and "Highest score". Changes `core/filters-and-search.md` R4 and R16.
+R11. The Packs page does not offer the `nota` order or the score filter (`site/packs.md`). Explore and Discover offer both; the filter has the steps 0 (any), 10, 25 and 50, and a URL value outside the steps is accepted.
 
-**Telas**
-R12. Gaveta do site: com `nota`, depois da prévia vem a seção "Nota medida", no mesmo nível de título (muda `site/item-drawer.md` R6). Ela mostra a `tarefa` (a `tarefaEn` em inglês); as linhas "Sem a skill" e "Com a skill", cada uma com acerto (`n%`) e tokens; o `ganho` com sinal ("+35 pontos"); a variação de tokens, (`com` menos `sem`) ÷ `sem` em % inteiro e com sinal; e "N rodadas, modelo, data". Os textos saem em português e em inglês.
-R13. Item `skill` sem `nota`: a seção diz "Ainda sem nota medida." Item de outro tipo sem `nota`: nenhuma seção.
-R14. Com `nota.commit` diferente de `seg.commit`, a seção traz o aviso "A skill mudou depois desta medida". A nota segue valendo no filtro e na ordem. Sem `seg.commit`, não há aviso.
-R15. Gerenciador: a parte do catálogo da gaveta mostra a mesma seção depois da prévia, com R12 a R14 (muda `manager/drawer-and-media.md` R10).
-R16. Mostrar, filtrar e ordenar pela nota não faz pedido de rede nem grava nada na máquina: os números vêm do catálogo carregado.
-R17. `previa` e `nota` não dependem uma da outra: com uma, sem a outra ou com as duas, cada seção aparece por si, mesmo com tarefas diferentes (`site/preview-and-videos.md` R1 a R8 seguem como estão).
+**Screens**
+R12. Site drawer: with `nota`, the "Nota medida" section comes after the preview, at the same heading level (changes `site/item-drawer.md` R6). It shows the `tarefa` (the `tarefaEn` in English); the lines "Sem a skill" and "Com a skill", each with success rate (`n%`) and tokens; the `ganho` with sign ("+35 pontos"); the token change, (`com` minus `sem`) ÷ `sem` as a whole % with sign; and "N rodadas, modelo, data". The texts come out in Portuguese and in English.
+R13. A `skill` item without `nota`: the section says "Ainda sem nota medida." An item of another type without `nota`: no section.
+R14. With `nota.commit` different from `seg.commit`, the section carries the warning "A skill mudou depois desta medida". The score still applies to the filter and the order. Without `seg.commit`, there is no warning.
+R15. Manager: the catalog part of the drawer shows the same section after the preview, with R12 to R14 (changes `manager/drawer-and-media.md` R10).
+R16. Showing, filtering and sorting by score makes no network request and writes nothing on the machine: the numbers come from the loaded catalog.
+R17. `previa` and `nota` do not depend on each other: with one, without the other or with both, each section shows on its own, even with different tasks (`site/preview-and-videos.md` R1 to R8 stay as they are).
 
-**Origem e alcance**
-R18. O build só lê `data/avaliacoes.json`: não chama modelo nem faz pedido de rede por causa das avaliações, e nada é coletado da pessoa.
-R19. Duas avaliações com a mesma `tarefa` valem: uma tarefa comum por uso (web, vídeo, jogos) é costume da curadoria, não regra do build.
-R20. Um pack nunca recebe `nota`, nem a média dos itens dele, e a nota de um item não depende da `previa`.
+**Source and scope**
+R18. The build only reads `data/avaliacoes.json`: it does not call a model or make a network request because of the evaluations, and nothing is collected from the user.
+R19. Two evaluations with the same `tarefa` are allowed: one common task per use (web, video, games) is a curation habit, not a build rule.
+R20. A pack never gets `nota`, nor the average of its items, and an item's score does not depend on `previa`.
 
-## Arquivos
+## Files
 
-- `data/avaliacoes.json` (novo) — as avaliações; `scripts/avaliacoes.mjs` (novo) — `validarAvaliacoes` (R2, R3) e `montarNota` (R5)
-- `scripts/dados.mjs:38` — junta a conferência das avaliações; `:48` — lê o arquivo opcional; `:41` — passa ao catálogo público
-- `scripts/catalogo-publico.mjs:34` — põe `nota` em cada item; `scripts/validar.mjs:157` — recusa `nota` no catálogo editado (R4)
-- `packages/core/src/nota.ts` (novo) — tipo `Nota`, `notaDoItem` (R6) e a variação de tokens (R12)
-- `packages/core/src/filtros.ts:25` — `ORDENS`; `:147` — atributos; `:391` — `Filtro`; `:437` — `falhas`; `:472` — `comparar`; `:524` — `filtrosAtivos`; `:554` e `:571` — URL
-- `packages/core/src/filtros-textos.ts:73` — nome da ordem; `:88` — texto do filtro
-- `apps/web/src/features/midia/Nota.tsx` (novo) — seção; `apps/web/src/features/gaveta/GavetaItem.tsx:65` — onde entra, depois da `Previa`
-- `apps/web/src/features/explorar/PainelFiltros.tsx:111` — filtro; `apps/web/src/features/packs/Packs.tsx:77` — tira a ordem `nota`
-- `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — seção; `.../drawer/CatalogDetails.tsx:39` — onde entra; `.../discover/DiscoverScreen.tsx:182` — filtro
-- `apps/web/src/lib/catalogo/tipos.ts:115` e `apps/gerenciador/src/shared/catalog.ts:51` — campo `nota?` do item
+- `data/avaliacoes.json` (new) — the evaluations; `scripts/avaliacoes.mjs` (new) — `validarAvaliacoes` (R2, R3) and `montarNota` (R5)
+- `scripts/dados.mjs:38` — adds the evaluations check; `:48` — reads the optional file; `:41` — passes to the public catalog
+- `scripts/catalogo-publico.mjs:34` — puts `nota` on each item; `scripts/validar.mjs:157` — refuses `nota` in the edited catalog (R4)
+- `packages/core/src/nota.ts` (new) — type `Nota`, `notaDoItem` (R6) and the token change (R12)
+- `packages/core/src/filtros.ts:25` — `ORDENS`; `:147` — attributes; `:391` — `Filtro`; `:437` — `falhas`; `:472` — `comparar`; `:524` — `filtrosAtivos`; `:554` and `:571` — URL
+- `packages/core/src/filtros-textos.ts:73` — order name; `:88` — filter text
+- `apps/web/src/features/midia/Nota.tsx` (new) — section; `apps/web/src/features/gaveta/GavetaItem.tsx:65` — where it goes, after `Previa`
+- `apps/web/src/features/explorar/PainelFiltros.tsx:111` — filter; `apps/web/src/features/packs/Packs.tsx:77` — removes the `nota` order
+- `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
+- `apps/web/src/lib/catalogo/tipos.ts:115` and `apps/gerenciador/src/shared/catalog.ts:51` — the item's `nota?` field
 
-## Testes
+## Tests
 
-- **Dados (R1 a R6, R18 a R20):** `apps/web/test/dados.test.ts` — avaliação válida vira `nota` com `ganho`; sem o arquivo nada muda; duas avaliações com a mesma `tarefa` passam; nenhum pedido de rede na geração; pack sem `nota`; campo extra, `rodadas` 4, `acerto` 101, chave de item que não é `skill` e `nota` à mão no catálogo derrubam `gerarDados`. `packages/core/test/nota.test.ts` (novo) — `notaDoItem` com `nota` torta devolve `null`.
-- **Filtro e ordem (R7 a R11):** `packages/core/test/nota.test.ts` (novo) — `notaMin`, URL de ida e volta com teto 100, ordem com item sem nota no fim, pack sem nota; `packages/core/test/filtros.test.ts:204` já cobre o nome da ordem nos dois idiomas. `apps/web/test/explorar.test.tsx` — Packs sem a ordem.
-- **Telas (R12 a R17):** `apps/web/test/midia.test.tsx` — seção, vazio de `skill`, aviso de commit, sem pedido de rede; `apps/gerenciador/tests/interface/midia.test.tsx` — a mesma seção.
+- **Data (R1 to R6, R18 to R20):** `apps/web/test/dados.test.ts` — a valid evaluation becomes `nota` with `ganho`; without the file nothing changes; two evaluations with the same `tarefa` pass; no network request during generation; pack without `nota`; an extra field, `rodadas` 4, `acerto` 101, a key of an item that is not `skill` and a hand-written `nota` in the catalog bring down `gerarDados`. `packages/core/test/nota.test.ts` (new) — `notaDoItem` with a malformed `nota` returns `null`.
+- **Filter and order (R7 to R11):** `packages/core/test/nota.test.ts` (new) — `notaMin`, URL round trip with cap 100, order with items without a score at the end, pack without a score; `packages/core/test/filtros.test.ts:204` already covers the order name in both languages. `apps/web/test/explorar.test.tsx` — Packs without the order.
+- **Screens (R12 to R17):** `apps/web/test/midia.test.tsx` — section, empty state for `skill`, commit warning, no network request; `apps/gerenciador/tests/interface/midia.test.tsx` — the same section.
 
-## Falhas conhecidas
+## Known failures
 
-- Nenhum item nem pack tem `previa` e a pasta `apps/web/public/previas/` não existe: o "sem e com" só mostra o vazio (`apps/web/src/features/midia/Previa.tsx:21`).
-- `validarCatalogo` não recusa campo desconhecido no item: um `nota` escrito à mão passaria hoje (`scripts/validar.mjs:157-179`).
-- Descobrir lista todas as `ORDENS` (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:151`) e Packs só tira `novos` (`apps/web/src/features/packs/Packs.tsx:77`): sem R11, a ordem nova apareceria em Packs, onde todos empatam.
-- `ctx` (0 a 4) é um palpite escrito à mão, não uma medida, e o site o soma como "Peso no Claude" (`apps/web/src/features/setup/resolver.ts:31`). Não é o `tokens` da nota.
-- `seg.commit` é o commit varrido, não o que a pessoa instala (`scripts/seguranca-regras.mjs:145`; `core/catalog-format.md`, Falhas): o aviso de R14 pode errar, menos nos itens `repo` e `skilldir`, que `planned/security-phase-2.md` R2 instala nesse commit.
-- Dos 12 itens `skill`, 5 não são "uma skill" que se liga e desliga: `threejs-game`, `phaser` e `ctf-skills` instalam `--skill '*'` (`data/catalogo.json:1842`, `:6206`, `:7510`), `addy-skills` instala um marketplace (`:5464`) e `reverse-api` é um CLI instalado por `uv tool` (`:7270`). A curadoria decide quais deles recebem avaliação; sem avaliação o item mostra "Ainda sem nota medida." (R13).
-- Fora desta spec: o script que roda as avaliações (`scripts/avaliar.mjs`), com a conta de modelo de quem executa, a escolha da tarefa comum por uso, a correção do acerto (script de checagem por tarefa onde der; modelo juiz diferente do avaliado nos outros casos) e o registro da rodada (saída e critérios) com link na seção (sem spec dona ainda: "Rodar avaliações"). Fica desligado por padrão atrás de uma configuração, com o passo de ligar descrito lá.
-- Fora desta spec: o uso da nota pelo conselheiro e por `achar_skills` (`planned/advisor.md`).
-- Fora desta spec: a nota por modelo, a medida na máquina da pessoa e um selo no cartão da lista (sem spec dona ainda).
+- No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist: the "without and with" only shows the empty state (`apps/web/src/features/midia/Previa.tsx:21`).
+- `validarCatalogo` does not refuse an unknown field in an item: a hand-written `nota` would pass today (`scripts/validar.mjs:157-179`).
+- Discover lists all `ORDENS` (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:151`) and Packs only removes `novos` (`apps/web/src/features/packs/Packs.tsx:77`): without R11, the new order would show in Packs, where all tie.
+- `ctx` (0 to 4) is a hand-written guess, not a measurement, and the site adds it up as "Peso no Claude" ("Load on Claude") (`apps/web/src/features/setup/resolver.ts:31`). It is not the score's `tokens`.
+- `seg.commit` is the scanned commit, not the one the user installs (`scripts/seguranca-regras.mjs:145`; `core/catalog-format.md`, known failures): the R14 warning may be wrong, except for the `repo` and `skilldir` items, which `planned/security-phase-2.md` R2 installs at that commit.
+- Of the 12 `skill` items, 5 are not "one skill" that is enabled and disabled: `threejs-game`, `phaser` and `ctf-skills` install `--skill '*'` (`data/catalogo.json:1842`, `:6206`, `:7510`), `addy-skills` installs a marketplace (`:5464`) and `reverse-api` is a CLI installed by `uv tool` (`:7270`). Curation decides which of them get an evaluation; without one the item shows "Ainda sem nota medida." (R13).
+- Outside this spec: the script that runs the evaluations (`scripts/avaliar.mjs`), with the model account of whoever runs it, the choice of the common task per use, the grading of the success rate (a check script per task where possible; a judge model different from the evaluated one in the other cases) and the run record (output and criteria) with a link in the section (no owner spec yet: "Rodar avaliações"). It stays off by default behind a setting, with the step to turn it on described there.
+- Outside this spec: the use of the score by the advisor and by `achar_skills` (`planned/advisor.md`).
+- Outside this spec: score per model, measurement on the user's machine and a seal on the list card (no owner spec yet).

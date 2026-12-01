@@ -1,47 +1,47 @@
-# Boletim semanal
+# Weekly newsletter
 
-> Estado: planejado · Área: operação e site
+> Status: planned · Area: operations and site
 
-## O que faz
+## What it does
 
-Toda sexta uma Action monta o rascunho do boletim com o que mudou nos dados da semana e abre um pull request. Uma pessoa revisa, completa e junta. O site publica em `/boletim` e num feed. Nenhum texto sai sem revisão.
+Every Friday an Action builds the newsletter draft from what changed in the week's data and opens a pull request. A person reviews, completes and merges it. The site publishes it at `/boletim` and in a feed. No text goes out without review.
 
-## Regras
+## Rules
 
-R1. `node scripts/boletim.mjs` compara `data/catalogo.json`, `data/estatisticas.json`, `data/seguranca.json` e `data/seguranca-revisao.json` de hoje com os do commit de 7 dias antes, lidos por `git show`. Escreve `data/boletim/<semana>.md`, com `semana` no formato `AAAA-Www`.
-R2. O arquivo começa com um cabeçalho (`semana`, `titulo`, `tituloEn`, `publicado: false`) e tem três seções fixas, nesta ordem: Segurança, O que mudou, Em alta.
-R3. Segurança: os itens cujo selo efetivo mudou, com o de antes e o de agora, e os achados novos de nível `atencao` ou `risco`, por item, com o id do achado. Nunca `trecho` nem `linha`. Cada item citado leva o link da ficha dele no site. Sem mudança, a seção diz que não houve.
-R4. O que mudou: itens e packs que entraram ou saíram do catálogo, e os repositórios recém-arquivados, renomeados e não encontrados, pela mesma conta do relatório de `operations/stats-update.md` R11.
-R5. Em alta: os 8 maiores ganhos de estrelas da semana, com a diferença.
-R6. O rascunho é texto de modelo fixo: sem IA e sem rede além do `git`. Sem commit de 7 dias antes no histórico, o script sai com erro e não escreve.
-R7. Rodar de novo na mesma semana reescreve só as três seções geradas; o cabeçalho e o que a pessoa escreveu fora delas ficam.
-R8. Action "Boletim": agenda às sextas e "Run workflow". Só roda sozinha com `SA_AUTOMACAO=ligada`. Permissões `contents: write` e `pull-requests: write`. Abre um pull request da branch `boletim/<semana>` e nunca faz push na branch do produto. Pull request aberto da mesma semana é atualizado, não repetido.
-R9. O site só publica boletim com `publicado: true`. `/boletim` lista do mais novo ao mais antigo; `/boletim/<semana>` mostra um; `/boletim.xml` é o feed, com os 20 mais novos.
-R10. O corpo aceita só títulos, parágrafos, listas, links https e código em linha. HTML no arquivo aparece como texto.
-R11. O build para quando: `publicado: true` com `titulo` vazio; a seção Segurança cita um id que não está no catálogo; `semana` do cabeçalho difere do nome do arquivo.
-R12. `nav.boletim` entra no cabeçalho do site e as páginas entram no sitemap. Os textos de tela existem em português e inglês; o corpo sai no idioma em que foi escrito.
+R1. `node scripts/boletim.mjs` compares today's `data/catalogo.json`, `data/estatisticas.json`, `data/seguranca.json` and `data/seguranca-revisao.json` with those of the commit from 7 days before, read with `git show`. It writes `data/boletim/<semana>.md`, with `semana` in the format `AAAA-Www`.
+R2. The file starts with a header (`semana`, `titulo`, `tituloEn`, `publicado: false`) and has three fixed sections, in this order: "Segurança", "O que mudou", "Em alta".
+R3. "Segurança": the items whose effective seal changed, with the old one and the new one, and the new findings of level `atencao` or `risco`, per item, with the finding id. Never `trecho` or `linha`. Each cited item carries the link to its card on the site. With no change, the section says there was none.
+R4. "O que mudou": items and packs that entered or left the catalog, and the repositories newly archived, renamed and not found, by the same count as the report of `operations/stats-update.md` R11.
+R5. "Em alta": the 8 biggest star gains of the week, with the difference.
+R6. The draft is fixed-template text: no AI and no network beyond `git`. With no commit from 7 days before in the history, the script exits with an error and does not write.
+R7. Running again in the same week rewrites only the three generated sections; the header and what the person wrote outside them stay.
+R8. Action "Boletim": Friday schedule and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`. Permissions `contents: write` and `pull-requests: write`. It opens a pull request from the `boletim/<semana>` branch and never pushes to the product branch. An open pull request for the same week is updated, not repeated.
+R9. The site only publishes a newsletter with `publicado: true`. `/boletim` lists from newest to oldest; `/boletim/<semana>` shows one; `/boletim.xml` is the feed, with the 20 newest.
+R10. The body accepts only headings, paragraphs, lists, https links and inline code. HTML in the file shows as text.
+R11. The build stops when: `publicado: true` with an empty `titulo`; the "Segurança" section cites an id that is not in the catalog; the header's `semana` differs from the file name.
+R12. `nav.boletim` goes into the site header and the pages go into the sitemap. Screen texts exist in Portuguese and English; the body comes out in the language it was written in.
 
-## Arquivos
+## Files
 
-- `scripts/boletim.mjs` (novo) — comparação, modelo e reescrita das seções (R1 a R7)
-- `.github/workflows/boletim.yml` (novo) — Action e pull request (R8)
-- `data/boletim/` (novo) — um arquivo por semana
-- `scripts/atualizar.mjs:141` — relatório de estrelas, arquivados e renomeados, hoje só no log (R4, R5)
-- `scripts/catalogo-publico.mjs` — `nivelEfetivo`, para o selo de antes e de agora (R3)
-- `apps/web/src/app/(site)/boletim/page.tsx`, `[semana]/page.tsx` e `apps/web/src/app/boletim.xml/route.ts` (novos) — páginas e feed (R9, R10)
-- `apps/web/src/features/layout/Cabecalho.tsx:17` e `apps/web/src/features/arquivos/publicos.ts:22` — menu e sitemap (R12)
-- `scripts/dados.mjs:37` — conferência de R11 no build
+- `scripts/boletim.mjs` (new) — comparison, template and rewriting the sections (R1 to R7)
+- `.github/workflows/boletim.yml` (new) — Action and pull request (R8)
+- `data/boletim/` (new) — one file per week
+- `scripts/atualizar.mjs:141` — stars, archived and renamed report, today only in the log (R4, R5)
+- `scripts/catalogo-publico.mjs` — `nivelEfetivo`, for the old and new seal (R3)
+- `apps/web/src/app/(site)/boletim/page.tsx`, `[semana]/page.tsx` and `apps/web/src/app/boletim.xml/route.ts` (new) — pages and feed (R9, R10)
+- `apps/web/src/features/layout/Cabecalho.tsx:17` and `apps/web/src/features/arquivos/publicos.ts:22` — menu and sitemap (R12)
+- `scripts/dados.mjs:37` — check of R11 in the build
 
-## Testes
+## Tests
 
-- `tests/test-boletim.mjs` (novo), com dois conjuntos de dados falsos — selo que mudou; achado novo sem `trecho`; item e pack que entraram e saíram; 8 maiores ganhos; seção sem mudança; reescrita que guarda o texto da pessoa; erro sem o commit antigo (R1 a R7).
-- `apps/web/test/boletim.test.tsx` (novo) — só `publicado: true` aparece; ordem; feed com 20; HTML mostrado como texto (R9, R10).
-- `apps/web/test/dados.test.ts` — os três erros de R11. `apps/web/test/legal.test.ts:89` — sitemap (R12).
-- A Action (R8) não tem teste.
+- `tests/test-boletim.mjs` (new), with two sets of fake data — seal that changed; new finding without `trecho`; item and pack that entered and left; 8 biggest gains; section with no change; rewrite that keeps the person's text; error without the old commit (R1 to R7).
+- `apps/web/test/boletim.test.tsx` (new) — only `publicado: true` shows; order; feed with 20; HTML shown as text (R9, R10).
+- `apps/web/test/dados.test.ts` — the three errors of R11. `apps/web/test/legal.test.ts:89` — sitemap (R12).
+- The Action (R8) has no test.
 
-## Falhas conhecidas
+## Known failures
 
-- Hoje o relatório semanal de estrelas, arquivados e renomeados só sai no log da Action (`scripts/atualizar.mjs:173-174`).
-- Nenhuma Action do projeto abre pull request: as que gravam fazem push direto na branch (`operations/stats-update.md`, "Falhas conhecidas").
-- O checkout das Actions é raso: a "Boletim" precisa do histórico de pelo menos 8 dias.
-- Fora desta spec: envio por e-mail; aviso no Discord (`planned/discord-notifications.md`); relatório por trimestre (`planned/ecosystem-report.md`).
+- Today the weekly stars, archived and renamed report only goes to the Action log (`scripts/atualizar.mjs:173-174`).
+- No project Action opens a pull request: the ones that write push directly to the branch (`operations/stats-update.md`, "Known failures").
+- The Actions checkout is shallow: "Boletim" needs at least 8 days of history.
+- Outside this spec: sending by email; Discord notification (`planned/discord-notifications.md`); quarterly report (`planned/ecosystem-report.md`).
