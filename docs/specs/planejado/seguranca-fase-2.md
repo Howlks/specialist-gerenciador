@@ -29,7 +29,7 @@ R17. O liberado de um repositório avança para o commit lido mais novo cuja pri
 
 - `scripts/seguranca.mjs:95-127` — `varrerRepo`: commit do clone, `arquivos` e `arquivosSha256` (R1); também histórico e liberado (R17)
 - `scripts/seguranca-regras.mjs:114` — `montarSeg` (R13, R17); `scripts/catalogo-publico.mjs:13` — selo pelo liberado (R17)
-- `scripts/validar.mjs:10` — versão exata (R4); `scripts/dados.mjs` e `scripts/feed-app.mjs` — `catalogo.sha256` no `app.json` (R5); `data/catalogo.json` — migração das 22 linhas (R4)
+- `scripts/validar.mjs:10` — versão exata (R4); `scripts/dados.mjs:57-58` e `scripts/feed-app.mjs:16` — `catalogo.sha256` no `app.json` (R5); `data/catalogo.json` — migração das 22 linhas (R4)
 - `packages/core/src/plan.ts:116-130` — passos de `repo` e `skilldir` (R2) e plano sem passos (R13); `packages/core/src/catalog.ts:65` — formato de `seg.commit` (R16); `:165` — hash (R5); `packages/core/src/filtros.ts:16` — rótulo (R13); `packages/cli/src/context.ts:58-66` — `--atualizar` com hash (R5); `packages/cli/src/mcp/tools.ts:62` — rótulo no conector (R13)
 - `apps/gerenciador/src/agente/status.ts:170-175` e `apps/gerenciador/src/agente/ops.ts:105-108` — situação e atualização pelo `seg.commit` (R3); `apps/gerenciador/src/agente/catalog.ts:41` — hash (R5); `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `apps/gerenciador/src/interface/src/i18n/en/base.ts` — rótulo e textos (R13, R15)
 - `apps/web/src/features/seguranca/seguranca.ts:73` — commit curto e rótulo (R13, R15); `apps/web/src/lib/i18n/seg-ids.ts` — ids novos; `apps/web/src/app/(legal-pt)/seguranca/[id]/page.tsx` e `apps/web/src/app/(legal-en)/security/[id]/page.tsx` (novos) — relatório (R14)

@@ -35,14 +35,14 @@ R14. `list_packs` (MCP) devolve `reference` em cada pack: `null` ou `{ author, u
 ## Arquivos
 
 - `packages/core/src/referencia.ts` (novo) — `TEMA_REFERENCIA`, `DIAS_FONTE_VELHA`, `referenciaDoPack` (R6)
-- `packages/core/src/catalog.ts` — `fonte` no `validateCatalog` (R5); `packages/core/src/filtros.ts:365-387` — busca do pack (R7)
+- `packages/core/src/catalog.ts:89-97` — `fonte` no `validateCatalog` (R5); `packages/core/src/filtros.ts:365-387` — busca do pack (R7)
 - `packages/core/src/types.ts:95`, `apps/web/src/lib/catalogo/tipos.ts:135`, `apps/gerenciador/src/shared/catalog.ts:64` — campos novos do `Pack`
 - `scripts/validar.mjs:185-195` — pack com `fonte` (R1 a R3), `hoje` e a lista de fontes velhas (R4); `scripts/dados.mjs:38` — passa `agora`
 - `data/catalogo.json` — `temas.referencia` e `en.temas.referencia` (R3)
 - `apps/web/src/features/packs/CartaoPack.tsx:61-69` — tag e bloco de fonte (R9, R10); `apps/web/src/lib/i18n/textos/packs.ts` — textos
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24-64` — o mesmo no cartão; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `en/base.ts` — textos
 - `packages/cli/src/commands/combos.ts:11`, `:27` e `packages/cli/src/args.ts:70` — lista, detalhe e `--referencia` (R13)
-- `packages/cli/src/mcp/tools.ts` — `reference` e a descrição (R14)
+- `packages/cli/src/mcp/tools.ts:86-90`, `:208` — `reference` e a descrição (R14)
 - `docs/CURADORIA.md:71` — seção "Setup de referência": fonte pública sem login, resumo com palavras da curadoria, sem copiar texto nem arquivo, conferir de novo a cada 180 dias, pedido de retirada atendido no mesmo dia, sem nome de pessoa que não tenha fonte pública
 
 ## Testes

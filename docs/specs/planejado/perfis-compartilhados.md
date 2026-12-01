@@ -53,7 +53,7 @@ R26. `perfil importar` e `perfil exportar` não falam com o agente local nem com
 - `packages/cli/src/commands/perfil.ts:54` — ações `exportar` e `importar`; `packages/cli/src/args.ts:82` — `atualizar` e `formato` em `perfil` (R8, R10, R12, R25)
 - `packages/cli/src/commands/perfil-compartilhar.ts` (novo) — prévia, pergunta e a ordem de R21; reaproveita `printPlan` e `printAdvanced` (`packages/cli/src/install/print.ts:36`, `:81`) e `executePlan`
 - `packages/cli/src/controlador.ts:9` — `abrirControlador` recebe o catálogo de `--atualizar` (R12)
-- `scripts/validar.mjs` — `sap` no prefixo reservado (R6); `scripts/comunidade.mjs:25` — `codigoDaIssue` (R7)
+- `scripts/validar.mjs:23` — `sap` no prefixo reservado (R6); `scripts/comunidade.mjs:25` — `codigoDaIssue` (R7)
 
 ## Testes
 

@@ -47,7 +47,7 @@ R17. `app.marketplaceAberto` em `data/config.json` (só `true` vale; vazio, ause
 
 - `scripts/dados.mjs:57` — grava também `.claude-plugin/marketplace.json` (R1)
 - `data/catalogo.json`, `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:65` e `scripts/validar.mjs:149` — campos `plugin`, `skills` e `mcp` e a validação deles
-- `data/config.json` e `apps/web/src/lib/config.ts` — `app.marketplaceAberto` (R17)
+- `data/config.json:51` e `apps/web/src/lib/config.ts:61` — `app.marketplaceAberto` (R17)
 - novo: `packages/core/src/web-install.ts` — oferta, marketplace e caminho por IA
 - `apps/web/src/lib/estado.ts:89` — campo `ia`; novo: `apps/web/src/features/app/InstalarNaIA.tsx` — escolha da IA e caminho; `apps/web/src/features/app/LinksApp.tsx:34` — botão `gerenciador` (R16)
 - `.github/workflows/validar.yml:25` — passo `claude plugin validate`
