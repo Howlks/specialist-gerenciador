@@ -1,5 +1,5 @@
 // Uso no agente: a regra de uso por coisa (uma só), a leitura dos transcripts e o índice.
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
@@ -75,6 +75,49 @@ describe('leitura do uso no agente', () => {
     expect(d).toBe(a)
     await janela('usage', true)
     expect(inicios()).toBe(2)
+  })
+})
+
+const DIA = 864e5
+const linha = (skill: string, quando: number) =>
+  JSON.stringify({ type: 'assistant', timestamp: new Date(quando).toISOString(), message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill } }] } }) + '\n'
+
+/** Pasta de projetos e índice numa casa falsa. */
+function historico() {
+  const raiz = mkdtempSync(join(tmpdir(), 'sa-uso-hist-'))
+  const ctx = { projectsDir: join(raiz, 'projects'), usageFile: join(raiz, 'usage.json') }
+  const dir = join(ctx.projectsDir, '-proj')
+  mkdirSync(dir, { recursive: true })
+  return { ctx, dir }
+}
+
+describe('índice do uso', () => {
+  test('transcript apagado fica no índice enquanto tem dias de uso; sem dias, sai e deixa de contar como arquivo', () => {
+    const { ctx, dir } = historico()
+    const agora = Date.now()
+    writeFileSync(join(dir, 'a.jsonl'), linha('a', agora - DIA))
+    writeFileSync(join(dir, 'b.jsonl'), linha('b', agora - DIA))
+    writeFileSync(join(dir, 'c.jsonl'), linha('c', agora - 410 * DIA))
+    const u = usage.createUsage(ctx)
+    u.refresh({ now: agora })
+    expect(u.totals(30, agora).files).toBe(3)
+    // O Claude Code apaga históricos antigos: o uso de b continua contando, e c (sem dia dentro do índice) sai.
+    rmSync(join(dir, 'b.jsonl'))
+    rmSync(join(dir, 'c.jsonl'))
+    u.refresh({ now: agora })
+    let t = u.totals(30, agora)
+    expect(t.files).toBe(2)
+    expect(t.count['skill:b']).toBe(1)
+    // Os dias de b passaram do limite do índice: b sai.
+    const depois = agora + 500 * DIA
+    u.refresh({ now: depois })
+    expect(u.totals(30, depois).files).toBe(1)
+    // Tudo apagado: o índice fica vazio e a tela mostra "sem histórico".
+    rmSync(join(dir, 'a.jsonl'))
+    u.refresh({ now: depois })
+    t = usage.createUsage(ctx).totals(30, depois)
+    expect(t.files).toBe(0)
+    expect(t.last).toEqual({})
   })
 })
 

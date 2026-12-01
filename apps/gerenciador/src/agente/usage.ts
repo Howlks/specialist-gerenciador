@@ -147,6 +147,9 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
     }
     const cutoff = dayOf(now - KEEP_DAYS * 864e5) || ''
     for (const rec of Object.values(data.files)) for (const d of Object.keys(rec.days)) if (d < cutoff) delete rec.days[d]
+    // Transcript apagado (o Claude Code apaga os antigos) fica enquanto tem dias de uso; sem nenhum, sai do índice.
+    const vistos = new Set(files)
+    for (const [path, rec] of Object.entries(data.files)) if (!vistos.has(path) && !Object.keys(rec.days).length) delete data.files[path]
     data.updatedAt = new Date(now).toISOString()
     try {
       writeJson(ctx.usageFile, data)
