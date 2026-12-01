@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Depois do next build: confere o que o GitHub Pages precisa e deixa cada página também em <rota>/index.html.
-// O Next grava os dados de navegação de /packs numa pasta out/packs/; se o servidor tratar /packs como
-// essa pasta, ele encontra o index.html nela. /termos.html e /termos continuam funcionando.
+// After next build: checks what GitHub Pages needs and also leaves each page at <rota>/index.html.
+// Next writes the navigation data for /packs into a folder out/packs/; if the server treats /packs as
+// that folder, it finds the index.html in it. /termos.html and /termos keep working.
 import { copyFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,8 +14,8 @@ for (const nome of readdirSync(OUT)) {
   if (existsSync(pasta) && statSync(pasta).isDirectory() && !existsSync(join(pasta, "index.html"))) copyFileSync(join(OUT, nome), join(pasta, "index.html"));
 }
 
-// Dados de navegação por segmento: o export grava out/explorar/__next.<grupo>/explorar/__PAGE__.txt, mas o navegador
-// pede out/explorar/__next.<grupo>.explorar.__PAGE__.txt (com pontos). Sem a cópia, cada link do topo dava 404 no console.
+// Per-segment navigation data: the export writes out/explorar/__next.<grupo>/explorar/__PAGE__.txt, but the browser
+// requests out/explorar/__next.<grupo>.explorar.__PAGE__.txt (with dots). Without the copy, each top link gave a 404 in the console.
 const arquivosDe = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? arquivosDe(join(d, n)).map((f) => [n, ...f]) : [[n]]));
 const pastasNext = (d) => readdirSync(d).flatMap((n) => {
   const p = join(d, n);

@@ -1,4 +1,4 @@
-// Conta Google com o Google e o Drive de mentira: entrar, juntar o setup, apagar e sair.
+// Google account with a fake Google and Drive: sign in, merge the setup, delete and sign out.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ESCOPOS } from '@specialist-agent/sync/google'

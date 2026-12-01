@@ -1,5 +1,5 @@
 'use client'
-// Apoio: Pix (com QR code) e GitHub Sponsors. No português o Pix vem primeiro; no inglês, o GitHub Sponsors.
+// Support: Pix (with QR code) and GitHub Sponsors. In Portuguese Pix comes first; in English, GitHub Sponsors.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useConfig } from '@/lib/config-contexto'
 import { useT } from '@/lib/i18n/IdiomaProvider'

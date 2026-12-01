@@ -1,12 +1,12 @@
-// "Ache o seu pack": escolhe só entre os packs e projetos do catálogo, por palavras, no navegador.
-// Sem IA, sem custo e sem enviar nada. Palavras em português e em inglês.
+// "Ache o seu pack": picks only among the catalog's packs and projects, by words, in the browser.
+// No AI, no cost and nothing sent. Words in Portuguese and in English.
 import { CATALOGO, ITENS, LIMITE_ESTRELAS, PACKS, itemPorId, type Item, type Pack } from '@/lib/catalogo'
 import { semAcento } from '@/lib/formato'
 import type { Tradutor } from '@/lib/i18n/traduzir'
 import { nivelSeg } from '../seguranca/seguranca'
 import type { NivelVeredito } from '../meu-pc/veredito'
 
-// liga palavras às categorias dos itens
+// maps words to item categories
 const SIN: Record<string, string[]> = {
   voz: ['voz', 'narr', 'locu', 'falar', 'clonar', 'audio', 'podcast', 'elevenlabs', 'voice', 'speech', 'clone'],
   dub: ['dubl', 'traduz', 'idioma', 'outra lingua', 'dubb', ' dub ', 'translat', 'another language', 'other language'],
@@ -28,7 +28,7 @@ const SIN: Record<string, string[]> = {
   youtube: ['youtube', 'canal', 'channel'],
 }
 const PESO: Record<string, number> = { dub: 2.5, legenda: 2, avatar: 2, musica: 2, jogos: 2, pixel: 3, local: 2, auto: 2, docs: 2, voz: 1.5, img: 1.5, anim: 1.5, mods: 1.5 }
-// palavras que puxam o tema de um pack; um tema novo também casa pelo próprio nome
+// words that pull in a pack's theme; a new theme also matches by its own name
 const TEMA_SIN: Record<string, string[]> = {
   jogos: ['jogo', 'game', 'roblox', 'unity', 'unreal', 'godot', 'phaser', 'sprite', ' 3d', 'personagem', ' rpg', 'character'],
   design: ['site', 'landing', 'pagina', 'design', 'bonit', 'animad', 'interface', 'loja', 'website', 'web page', ' app ', 'tela', 'screen', 'beautiful'],
@@ -39,7 +39,7 @@ const TEMA_SIN: Record<string, string[]> = {
   reversa: ['engenharia reversa', 'reverse engineer', 'reversa', 'descompil', 'decompil', 'disassembl', 'desmont', 'binario', 'binary', 'ghidra', 'radare', 'frida', ' apk', 'firmware', 'malware'],
 }
 const PARAR = new Set(['quero', 'queria', 'gostaria', 'preciso', 'fazer', 'criar', 'minha', 'minhas', 'meus', 'seus', 'suas', 'para', 'como', 'pelo', 'pela', 'numa', 'umas', 'mais', 'muito', 'coisa', 'coisas', 'tipo', 'algo', 'isso', 'esse', 'essa', 'tudo', 'todo', 'toda', 'ajuda', 'ajudar', 'comigo', 'sobre', 'want', 'would', 'like', 'need', 'make', 'create', 'with', 'from', 'that', 'this', 'have', 'into', 'some', 'more', 'very', 'thing', 'things', 'something', 'help', 'about', 'using', 'them', 'they', 'what', 'which', 'your', 'mine', 'just'])
-// palavras curtas que dizem muito e por isso contam mesmo com 3 letras
+// short words that say a lot and so count even with 3 letters
 const CURTAS = new Set(['apk', 'api', 'ctf'])
 
 export interface ResultadoAchar {
@@ -79,7 +79,7 @@ export function acharPack(objetivo: string, T: Tradutor, nivel: (m: Item) => Niv
     .filter((x) => x.s >= 1.5)
     .sort((a, b) => b.s - a.s)
   const pack = packs[0]?.p ?? null
-  // outros itens que combinam e não estão no pack; os que não rodam no PC ou têm risco de segurança descem
+  // other items that fit and are not in the pack; the ones that do not run on the PC or have a security risk go down
   const itens = ITENS.filter((m) => (m.gh.estrelas >= LIMITE_ESTRELAS || m.kind === 'mod') && !(pack && pack.mods.includes(m.id)))
     .map((m) => {
       let s = acertos([m.name, T.nome(m), m.sub, m.what, en(m).sub, en(m).what].join(' ')) * 1.5

@@ -1,4 +1,4 @@
 /// <reference types="vite/client" />
 
-/** true só na demonstração no navegador (e nos testes). */
+/** true only in the browser demo (and in the tests). */
 declare const __SA_DEMO__: boolean

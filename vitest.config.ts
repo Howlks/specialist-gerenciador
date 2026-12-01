@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
-// Cada pacote e app é um projeto com o próprio vitest.config.ts (ou o padrão, em Node).
+// Each package and app is a project with its own vitest.config.ts (or the default, in Node).
 export default defineConfig({
   test: {
     projects: ['packages/*', 'apps/*'],

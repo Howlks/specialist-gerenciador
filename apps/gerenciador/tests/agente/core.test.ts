@@ -1,4 +1,4 @@
-// Testes do app sem abrir janela: idioma, catálogo, uso, ponte, scanner, ações e fila.
+// App tests without opening a window: language, catalog, usage, bridge, scanner, actions and queue.
 import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -25,7 +25,7 @@ const ctxFor = (home: string) => createEnv({ home, os: 'linux', env: {} })
 const { cat } = loadCatalog(ctxFor(tmp()))
 const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
 
-// Executor falso: nenhum programa existe (força o caminho pelos arquivos).
+// Fake executor: no program exists (forces the path through the files).
 const noExec: ExecLike = {
   has: () => false,
   which: () => null,
@@ -75,7 +75,7 @@ test('catálogo: o do app vem do repositório e o cache só entra quando é mais
   mkdirSync(ctx.data, { recursive: true })
   writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: new Date().toISOString() }))
   expect(loadCatalog(ctx).origin).toBe('cache')
-  // data no futuro: cache recusado (senão os catálogos legítimos seriam sempre "mais velhos")
+  // date in the future: cache rejected (otherwise the legitimate catalogs would always be "older")
   writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: '2999-01-01' }))
   expect(loadCatalog(ctx).origin).toBe('bundled')
   writeFileSync(ctx.catalogCache, '{ estragado')
@@ -172,7 +172,7 @@ test('uso: índice incremental soma só o que é novo e liga ao item instalado',
   u2.refresh({ now })
   t30 = u2.totals(30, now)
   expect(t30.count['skill:minha'], 'não pode contar duas vezes o que já leu').toBe(2)
-  const usageForEntry = (e: object, t: typeof t30) => usageOf(e as Parameters<typeof usageOf>[0], t) // a regra da janela, a única
+  const usageForEntry = (e: object, t: typeof t30) => usageOf(e as Parameters<typeof usageOf>[0], t) // the window's rule, the only one
   const plugin = { source: 'plugin' as const, id: 'superpowers@x', kind: 'plugin', inventory: { skills: ['tdd'], commands: [], agents: [], mcp: [] } }
   expect(usageForEntry(plugin, t30)!.uses).toBe(1)
   expect(usageForEntry({ source: 'skill', id: 'minha', kind: 'skill' }, t30)!.uses).toBe(2)
@@ -250,7 +250,7 @@ test('claude: desligar skill move a pasta; desligar conector guarda e devolve ig
   expect((await claude.setMcp('m', true)).ok).toBe(true)
   expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toEqual(cfg)
   expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
-  // O comando claude falha ao tirar o conector: ele continua ligado e não fica guardado como desligado.
+  // The claude command fails to remove the connector: it stays enabled and is not stored as disabled.
   const falha: ExecLike = { ...noExec, tool: async () => ({ code: 1, out: '', err: 'erro' }) }
   const claudeFalha = createClaude(ctx, falha)
   expect((await claudeFalha.setMcp('m', false)).ok).toBe(false)
@@ -268,7 +268,7 @@ test('arquivos: git sem rodar git, cabeçalho de skill e endereço do GitHub', (
   writeFileSync(join(d, '.git', 'refs', 'heads', 'main'), 'a'.repeat(40) + '\n')
   writeFileSync(join(d, '.git', 'config'), '[core]\n\tbare = false\n[remote "origin"]\n\turl = https://github.com/Dono/Repo.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n')
   expect(readGitInfo(d)).toEqual({ url: 'https://github.com/Dono/Repo.git', commit: 'a'.repeat(40), branch: 'main' })
-  // Clone com --separate-git-dir: o arquivo .git aponta para a pasta do git com caminho absoluto.
+  // Clone with --separate-git-dir: the .git file points to the git folder with an absolute path.
   const separado = tmp()
   writeFileSync(join(separado, '.git'), `gitdir: ${join(d, '.git')}\n`)
   expect(readGitInfo(separado)).toEqual({ url: 'https://github.com/Dono/Repo.git', commit: 'a'.repeat(40), branch: 'main' })
@@ -318,7 +318,7 @@ test('fila: mais de 60 tarefas não perde nenhuma que ainda vai rodar, e roda na
   const jobs = createJobs({ exec: noExec })
   let soltar: () => void = () => undefined
   const ordem: number[] = []
-  // A primeira segura a fila; as outras esperam a vez.
+  // The first one holds the queue; the others wait their turn.
   jobs.add({ kind: 'install', title: 'trava', steps: [{ k: 'fn', label: 'espera', run: () => new Promise((res) => (soltar = () => res({ ok: true }))) }] })
   await new Promise((res) => setTimeout(res, 20))
   const total = MAX_JOBS + 15
@@ -336,7 +336,7 @@ test('fila: mais de 60 tarefas não perde nenhuma que ainda vai rodar, e roda na
     }, 10)
   })
   expect(ordem).toEqual(Array.from({ length: total }, (_, n) => n))
-  // Com tudo terminado, uma tarefa nova tira as terminadas mais antigas até caber.
+  // With everything finished, a new job removes the oldest finished ones until it fits.
   jobs.add({ kind: 'install', title: 'nova', steps: [] })
   expect(jobs.list().length).toBe(MAX_JOBS)
   expect(jobs.list()[0]!.title).toBe('nova')
@@ -374,11 +374,11 @@ test('PATH: inclui as pastas comuns e acha programas', () => {
   expect(p.startsWith('/login:/x')).toBe(true)
   expect(p).toContain('/h/.local/bin')
   expect(which('definitivamente-nao-existe-xyz', { os: 'linux', path: p })).toBeNull()
-  // O separador e as barras são os do sistema pedido, mesmo simulando outro (o CI roda nos três).
+  // The separator and the slashes are those of the requested system, even when simulating another (CI runs on all three).
   const w = buildPath({ os: 'win', home: 'C:\\h', env: { Path: 'C:\\x' }, loginPath: null })
   expect(w.startsWith('C:\\x;')).toBe(true)
   expect(w.split(';')).toContain('C:\\h\\.local\\bin')
-  // Achar um programa de verdade depende do disco deste computador.
+  // Finding a real program depends on this computer's disk.
   if (process.platform === 'win32') expect(which('cmd', { os: 'win', path: join(process.env.SystemRoot || 'C:\\Windows', 'System32') })).toBeTruthy()
   else expect(which('sh', { os: 'linux', path: '/bin:/usr/bin' })).toBeTruthy()
 })
@@ -458,7 +458,7 @@ describe('configuração do Claude Code: nunca perder e sempre ter volta (R1, R2
     const meio = lerArq(ctx.claudeJson)
     await emOperacao(() => claude.setMcp('a', true))
     expect(lerArq(ctx.claudeJson + '.sa-bak')).toBe(meio)
-    // Sem existir antes, não há o que copiar.
+    // Without existing before, there is nothing to copy.
     const nova = casa()
     await nova.claude.setPlugin('p@m', true)
     expect(existsSync(nova.ctx.settingsJson)).toBe(true)
@@ -490,14 +490,14 @@ describe('fila: cancelar e limites de tempo (R10, R11)', () => {
     const fora = exec.run(process.execPath, ['-e', LONGO])
     const jobs = createJobs({ exec })
     try {
-      // Passo exec.
+      // exec step.
       const a = jobs.add({ kind: 'update', title: 'a', steps: [{ k: 'exec', file: process.execPath, args: ['-e', LONGO] }] })
       expect(await ate(() => jobs.list().find((j) => j.id === a.id)!.state === 'running')).toBe(true)
       await espera(300)
       expect(jobs.cancel(a.id)).toBe(true)
-      // Se o processo do passo não tivesse morrido, a fila ficaria presa por 60 s.
+      // If the step's process had not died, the queue would be stuck for 60 s.
       expect(await ate(() => !jobs.busy())).toBe(true)
-      // Passo fn, que abre o processo pelo executor comum do agente.
+      // fn step, which opens the process through the agent's common executor.
       let iniciou = false
       const b = jobs.add({
         kind: 'update',
@@ -509,7 +509,7 @@ describe('fila: cancelar e limites de tempo (R10, R11)', () => {
       expect(jobs.cancel(b.id)).toBe(true)
       expect(await ate(() => !jobs.busy())).toBe(true)
       expect(jobs.list().find((j) => j.id === b.id)!.state).toBe('canceled')
-      // O processo aberto fora da fila (como o do scan) continua vivo.
+      // The process opened outside the queue (like the scan's) is still alive.
       expect(await Promise.race([fora.then(() => 'morreu'), espera(500).then(() => 'vivo')])).toBe('vivo')
     } finally {
       exec.killAll()
@@ -520,7 +520,7 @@ describe('fila: cancelar e limites de tempo (R10, R11)', () => {
   describe('limites do passo exec e shell (relógio falso)', () => {
     afterEach(() => vi.useRealTimers())
 
-    /** Um executor cujo processo só termina quando o agente o mata, e que fala quando o teste manda. */
+    /** An executor whose process only ends when the agent kills it, and that speaks when the test says so. */
     function execPreso() {
       const mortos: string[] = []
       const soltar: (() => void)[] = []
@@ -589,7 +589,7 @@ describe('fila: cancelar e limites de tempo (R10, R11)', () => {
       expect(curto.ver().state).toBe('error')
       expect(curto.ver().log.some((l) => l.startsWith('!') && /5 s/.test(l))).toBe(true)
       vi.useRealTimers()
-      // Maior que 15 minutos: não vale o limite de silêncio.
+      // Longer than 15 minutes: the silence limit does not apply.
       const longo = await rodar({ timeout: 3 * 60 * MIN })
       await longo.passo(2 * 60 * MIN + 30 * MIN)
       expect(longo.ver().state).toBe('running')
@@ -606,7 +606,7 @@ describe('issue 127: shell do Windows, processo teimoso e aprovação sem respos
     for (const a of ['--version', 'mcp', 'a b', 'x(y)', 'k=v,w;z', '-s', 'user']) expect(inseguroNoCmd(a)).toBe(false)
   })
 
-  // O .cmd só existe de verdade no Windows (no Linux o caminho montado com barra invertida não existe).
+  // The .cmd only really exists on Windows (on Linux the path built with a backslash does not exist).
   test.skipIf(process.platform !== 'win32')('shim .cmd sem script: argumento com & | % " não vai ao cmd.exe, o seguro roda', async () => {
     const dir = tmp()
     writeFileSync(join(dir, 'claude.cmd'), '@echo off\r\necho oi\r\n')
@@ -623,8 +623,8 @@ describe('issue 127: shell do Windows, processo teimoso e aprovação sem respos
     }
   })
 
-  // Neto que segura a saída: no Windows só com um shell tipo bash (Git Bash); sem bash o teste não vale.
-  // O bash.exe do System32 é só o atalho do WSL: sem distribuição instalada ele existe e sai com erro.
+  // Grandchild that holds the output: on Windows only with a bash-like shell (Git Bash); without bash the test does not apply.
+  // The System32 bash.exe is only the WSL shortcut: with no distribution installed it exists and exits with an error.
   const bash = () => createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), carenciaMs: 200 })
   const comBash = bash().has('bash') && spawnSync('bash', ['-c', 'echo ok'], { encoding: 'utf8', timeout: 20000, windowsHide: true }).stdout?.trim() === 'ok'
 
@@ -652,7 +652,7 @@ describe('issue 127: shell do Windows, processo teimoso e aprovação sem respos
   test.skipIf(process.platform === 'win32')('processo que ignora SIGTERM leva SIGKILL ao estourar o tempo', async () => {
     const exec = createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), carenciaMs: 200 })
     const t0 = Date.now()
-    // O limite é folgado para o node já ter instalado o handler de SIGTERM (CI lento).
+    // The limit is loose so node has already installed the SIGTERM handler (slow CI).
     const r = await exec.run(process.execPath, ['-e', "process.on('SIGTERM',()=>{});setTimeout(()=>{},60000)"], { timeout: 1500 })
     expect(r.signal).toBe('SIGKILL')
     expect(Date.now() - t0).toBeLessThan(6000)

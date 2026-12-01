@@ -1,4 +1,4 @@
-// Ache o seu pack.
+// Find your pack.
 export const achar = {
   "assist.label": ["Ache o seu pack", "Find your pack"],
   "assist.btn": ["Achar", "Find"],

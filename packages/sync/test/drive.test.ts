@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ARQUIVO_PERFIL, criarDrive, sincronizar } from '../src/drive.ts'
 import { escolher, escolhidos, perfilVazio } from '../src/perfil.ts'
 
-// Drive falso em memória que entende os pedidos que o módulo faz.
+// Fake in-memory Drive that understands the requests the module makes.
 function driveFalso() {
   const arquivos = new Map<string, { nome: string; corpo: string; mod: number }>()
   let seq = 0

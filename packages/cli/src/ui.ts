@@ -1,4 +1,4 @@
-// Saída no terminal: cores, formatação em português e perguntas.
+// Terminal output: colors, Portuguese formatting and questions.
 import { createInterface } from 'node:readline'
 import { homedir } from 'node:os'
 import { sep } from 'node:path'
@@ -52,7 +52,7 @@ export function fmtDate(iso: string | null | undefined): string {
   return new Date(t).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
 }
 
-/** Mostra caminhos da pasta do usuário como ~ para ficar mais curto. */
+/** Shows home folder paths as ~ to keep them shorter. */
 export function tilde(p: string): string {
   const h = homedir()
   if (p === h) return '~'
@@ -64,7 +64,7 @@ function termWidth(): number {
   return Math.max(60, Math.min(110, cols))
 }
 
-/** Quebra um texto longo em linhas, com recuo. */
+/** Wraps a long text into lines, with indentation. */
 export function wrap(text: unknown, indent = 4, max = termWidth()): string {
   const room = Math.max(30, max - indent)
   const lines: string[] = []
@@ -81,7 +81,7 @@ export function wrap(text: unknown, indent = 4, max = termWidth()): string {
   return lines.map((l) => ' '.repeat(indent) + l).join('\n')
 }
 
-/** Linha "rótulo  valor" com o rótulo alinhado. */
+/** "label  value" line with the label aligned. */
 export function field(label: string, value: unknown, pad = 16): void {
   if (value === undefined || value === null || value === '') return
   const first = '  ' + c.dim(label.padEnd(pad))
@@ -93,7 +93,7 @@ export function isInteractive(): boolean {
   return !!(process.stdin && process.stdin.isTTY && process.stdout && process.stdout.isTTY)
 }
 
-/** Pergunta no terminal. Se a entrada acabar sem resposta, devolve vazio. */
+/** Asks in the terminal. If the input ends without an answer, returns empty. */
 export function ask(question: string): Promise<string> {
   return new Promise((resolve) => {
     const rl = createInterface({ input: process.stdin, output: process.stdout })
@@ -116,7 +116,7 @@ export function ask(question: string): Promise<string> {
 
 export const isYes = (a: unknown) => /^(s|sim|y|yes)$/.test(norm(a))
 
-/** Mostra um comando de forma copiável, com aspas onde precisa. */
+/** Shows a command in a copyable form, with quotes where needed. */
 export function quoteArg(a: unknown): string {
   const s = String(a)
   if (/^[\w@%+=:,./\\~-]+$/.test(s)) return s

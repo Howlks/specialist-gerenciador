@@ -1,5 +1,5 @@
 'use client'
-// Sinais públicos do GitHub: estrelas, contribuidores, datas, apoio e licença.
+// Public GitHub signals: stars, contributors, dates, support and license.
 import { LIMITE_ESTRELAS, type Item } from '@/lib/catalogo'
 import { diasDesde } from '@/lib/formato'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -12,7 +12,7 @@ import g from './GavetaItem.module.css'
 export function Confianca({ item }: { item: Item }) {
   const T = useT()
   const L = licenca(item.gh.licenca, T)
-  // "projeto novo" e "parado" já aparecem na seção de segurança quando a checagem existe
+  // "projeto novo" and "parado" already show in the security section when the check exists
   const temSeg = !!nivelSeg(item)
   const numeros: [string, string][] = [
     [T.num(item.gh.estrelas), T.t('dr.stars')],

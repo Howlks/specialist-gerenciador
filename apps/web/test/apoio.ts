@@ -1,4 +1,4 @@
-// Peças comuns dos testes: tradutor, PC de exemplo e as telas com todos os estados do site.
+// Common test pieces: translator, sample PC and the screens with every site state.
 import { createElement, type ReactNode } from 'react'
 import { montarConfigPublica, type ConfigPublica } from '@/lib/config'
 import { ConfigProvider } from '@/lib/config-contexto'

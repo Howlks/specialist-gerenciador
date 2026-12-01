@@ -1,5 +1,5 @@
-// Tudo o que o app faz no Claude Code: plugins, mods, skills e conectores MCP.
-// Usa a linha de comando oficial (claude plugin ..., claude mcp ...) e, se ela faltar, os arquivos.
+// Everything the app does in Claude Code: plugins, mods, skills and MCP connectors.
+// Uses the official command line (claude plugin ..., claude mcp ...) and, if it is missing, the files.
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { conectoresDoPlugin } from '@specialist-agent/core/node/controlador/conectores-de-plugin'
@@ -15,7 +15,7 @@ export interface StepResult {
   needsApproval?: { command: string; sha256: string }
 }
 
-/** A saída JSON às vezes vem com avisos antes. Pega do primeiro [ ou { até o fim. */
+/** The JSON output sometimes comes with warnings before it. Takes from the first [ or { to the end. */
 export function parseJsonOut(text: string | null | undefined): unknown {
   const s = String(text || '')
   for (const open of ['[', '{']) {
@@ -24,7 +24,7 @@ export function parseJsonOut(text: string | null | undefined): unknown {
     try {
       return JSON.parse(s.slice(i))
     } catch {
-      // tenta o próximo formato
+      // tries the next format
     }
   }
   try {
@@ -99,7 +99,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   const installedFile = () => readJson<{ plugins?: Record<string, InstalledRecord | InstalledRecord[]> }>(join(ctx.pluginsDir, 'installed_plugins.json'), {})
   const settings = () => readJson<{ enabledPlugins?: Record<string, boolean> }>(ctx.settingsJson, {})
 
-  // Plugins pelos arquivos (quando o comando claude não está no PATH).
+  // Plugins through the files (when the claude command is not on the PATH).
   function pluginsFromFiles(): PluginInfo[] {
     const enabled = settings().enabledPlugins || {}
     const out: PluginInfo[] = []
@@ -127,7 +127,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   const marketplaces = () => readJson<Record<string, { installLocation?: string; source?: { repo?: string; url?: string } }>>(join(ctx.pluginsDir, 'known_marketplaces.json'), {})
 
-  // A entrada de um plugin no marketplace já atualizado no computador, com a pasta do marketplace.
+  // A plugin's entry in the marketplace already updated on the computer, with the marketplace folder.
   function marketplaceEntry(id: string) {
     const [name, mkt] = id.split('@')
     const loc = marketplaces()[mkt || '']?.installLocation
@@ -137,7 +137,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     return entry ? { loc, entry } : null
   }
 
-  // Versão mais nova de um plugin, lida do marketplace já atualizado no computador.
+  // Newest version of a plugin, read from the marketplace already updated on the computer.
   function marketplaceLatest(id: string): { version: string | null; source: { sha?: string } } | null {
     const found = marketplaceEntry(id)
     if (!found) return null
@@ -149,8 +149,8 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     return { version, source: sha ? { sha } : {} }
   }
 
-  // O que vem dentro de um plugin: skills, comandos, agentes e conectores (para ligar o uso ao plugin certo).
-  // `id` acha a entrada do marketplace, onde um plugin com strict: false declara os conectores.
+  // What comes inside a plugin: skills, commands, agents and connectors (to link usage to the right plugin).
+  // `id` finds the marketplace entry, where a plugin with strict: false declares the connectors.
   function inventory(installPath: string, id?: string) {
     const names = (sub: string, ext?: string) => {
       try {
@@ -178,7 +178,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     return r.ok ? { tokens: parseTokenCost(r.out), text: r.out } : null
   }
 
-  // Skills soltas em ~/.claude/skills, ligadas e desligadas (o app guarda as desligadas à parte).
+  // Standalone skills in ~/.claude/skills, enabled and disabled (the app keeps the disabled ones separately).
   function listSkills(): SkillInfo[] {
     const read = (root: string, enabled: boolean) =>
       listDirs(root)
@@ -193,13 +193,13 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   const mcpOn = () => readJson<{ mcpServers?: Record<string, McpConfig> }>(ctx.claudeJson, {})?.mcpServers || {}
   const mcpOff = () => readJson<Record<string, McpConfig> | null>(ctx.disabledMcp, {}) || {}
-  // Para mudar: arquivo que não dá para ler para a mudança, com o caminho no erro (nunca regrava por cima).
+  // To change: a file that cannot be read for the change, with the path in the error (never overwrites it).
   const mcpOnParaMudar = () => (readJsonStrict(ctx.claudeJson).mcpServers as Record<string, McpConfig> | undefined) || {}
   const mcpOffParaMudar = () => readJsonStrict(ctx.disabledMcp) as Record<string, McpConfig>
-  // A configuração guardada de um conector pode ter segredo: modo 600 no Mac e no Linux.
+  // A connector's stored configuration may have a secret: mode 600 on Mac and Linux.
   const gravarGuardados = (store: Record<string, McpConfig>) => writeJson(ctx.disabledMcp, store, { mode: 0o600 })
 
-  /** Erro de configuração ilegível vira passo com erro e uma linha no log, sem mudar nada. */
+  /** Unreadable configuration error becomes a step with an error and a line in the log, without changing anything. */
   async function protegido(onData: OnData | undefined, fn: () => Promise<StepResult>): Promise<StepResult> {
     try {
       return await fn()
@@ -229,7 +229,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   const outcomeOk = (r: Awaited<ReturnType<typeof cli>>) => r.ok && (r.data as CliData | null)?.outcome !== 'failed'
 
-  // Liga ou desliga um plugin ou mod.
+  // Enables or disables a plugin or mod.
   const setPlugin = (id: string, on: boolean, onData?: OnData): Promise<StepResult> =>
     protegido(onData, async () => {
       const r = await cli(['plugin', on ? 'enable' : 'disable', id, '--json'], { json: true, onData })
@@ -245,8 +245,8 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     return { ok: outcomeOk(r), missing: r.missing, out: r.out + r.err }
   }
 
-  // Atualiza o marketplace e o plugin. Se o marketplace pedir para rodar um comando, devolve para a pessoa aprovar.
-  // Marketplace que não se atualizou para tudo: o plugin seria comparado com a lista velha e daria "atualizado" sem a versão nova.
+  // Updates the marketplace and the plugin. If the marketplace asks to run a command, returns it for the user to approve.
+  // A marketplace that did not update stops everything: the plugin would be compared with the old list and show "updated" without the new version.
   async function updatePlugin(id: string, onData?: OnData, acceptSha?: string): Promise<StepResult> {
     const mkt = id.split('@')[1]
     if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') {
@@ -259,10 +259,10 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     return { ok: outcomeOk(r), missing: r.missing, out: r.out + r.err }
   }
 
-  /** Atualiza um marketplace (3 min) ou, sem nome, todos (5 min). */
+  /** Updates one marketplace (3 min) or, without a name, all of them (5 min). */
   const refreshMarketplaces = (mkt?: string, onData?: OnData) => cli(['plugin', 'marketplace', 'update', ...(mkt ? [mkt] : [])], { timeout: mkt ? 180000 : 300000, onData })
 
-  // Desligar uma skill = tirar a pasta de ~/.claude/skills e guardar com o app. Ligar = devolver.
+  // Disabling a skill = taking the folder out of ~/.claude/skills and keeping it with the app. Enabling = putting it back.
   function setSkill(name: string, on: boolean): StepResult {
     const from = on ? join(ctx.disabledSkills, name) : join(ctx.skillsDir, name)
     const to = on ? join(ctx.skillsDir, name) : join(ctx.disabledSkills, name)
@@ -271,7 +271,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     return { ok: true, out: to }
   }
 
-  // Desligar um conector = guardar a configuração e tirar do Claude Code. Ligar = devolver igualzinho.
+  // Disabling a connector = keeping the configuration and removing it from Claude Code. Enabling = putting it back exactly as it was.
   const setMcp = (name: string, on: boolean, onData?: OnData): Promise<StepResult> =>
     protegido(onData, async () => {
       const store = mcpOffParaMudar()
@@ -282,7 +282,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
         const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
         if (r.missing) editMcp((m) => delete m[name])
         else if (!r.ok) {
-          // Continua ligado no Claude Code: a cópia guardada sai, senão ele apareceria também como desligado.
+          // Still enabled in Claude Code: the stored copy goes away, otherwise it would also show up as disabled.
           gravarGuardados(store)
           return { ok: false, out: r.out + r.err }
         }
@@ -290,7 +290,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       }
       const config = store[name]
       if (!config) return { ok: false, out: 'configuração guardada não encontrada' }
-      // Confere o ~/.claude.json antes de pedir ao comando claude, para o erro vir antes de qualquer mudança.
+      // Checks ~/.claude.json before asking the claude command, so the error comes before any change.
       readJsonStrict(ctx.claudeJson)
       const r = await cli(['mcp', 'add-json', '-s', 'user', name, JSON.stringify(config)], { onData })
       if (r.missing) editMcp((m) => (m[name] = config))

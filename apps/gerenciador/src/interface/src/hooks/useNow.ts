@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-/** Hora atual que avança sozinha: textos como "há 2 minutos" mudam com a tela aberta. */
+/** Current time that advances on its own: texts like "há 2 minutos" change with the screen open. */
 export function useNow(intervalMs = 30_000): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {

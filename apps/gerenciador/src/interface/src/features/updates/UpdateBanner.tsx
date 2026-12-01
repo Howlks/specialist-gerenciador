@@ -4,7 +4,7 @@ import { Button } from '../../components/Button'
 import { siteUrl } from '../../lib/catalog'
 import { useActions, useI18n, useUi } from '../../state/context'
 
-/** Frase da situação da atualização do app (vazia quando não há nada a dizer). */
+/** Sentence for the state of the app update (empty when there is nothing to say). */
 export function useUpdateLine() {
   const { t } = useI18n()
   return (u: AppUpdateState): string => {
@@ -18,7 +18,7 @@ export function useUpdateLine() {
   }
 }
 
-/** Aviso de versão nova do agente: "pronta, reiniciar" ou "disponível, baixar". Fora da instalação, "como atualizar". */
+/** New agent version warning: "pronta, reiniciar" or "disponível, baixar". Outside the install, "como atualizar". */
 export function UpdateBanner() {
   const { t } = useI18n()
   const a = useActions()

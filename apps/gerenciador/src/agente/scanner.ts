@@ -1,4 +1,4 @@
-// Descobre o que está instalado no computador e liga cada coisa ao item do catálogo.
+// Finds out what is installed on the computer and links each thing to the catalog item.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
@@ -15,7 +15,7 @@ const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
     .replace(/%([A-Z_]+)%/gi, (_, k: string) => ctx.env[k] || ctx.env[k.toUpperCase()] || '')
     .replace(/\$\{?([A-Z_]+)\}?/g, (_, k: string) => ctx.env[k] || '')
 
-// Item do catálogo para um plugin "nome@marketplace". Se o marketplace for outro, aceita pelo nome quando não há dúvida.
+// Catalog item for a plugin "name@marketplace". If the marketplace is another one, accepts by name when there is no doubt.
 const pluginItem = (idx: MatchIndex, id: string) => one(idx.plugin.get(id)) || one(idx.pluginName.get(id.split('@')[0] || ''))
 
 const NO_INV = { skills: [], commands: [], agents: [], mcp: [] }
@@ -138,7 +138,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         path,
         remote: git?.url || null,
         venv: existsSync(join(path, '.venv')),
-        // Só atualiza e remove pasta ligada a um item do catálogo: com a base numa pasta pessoal, as outras não são do app.
+        // Only updates and removes a folder linked to a catalog item: with the base in the home folder, the others are not the app's.
         can: { toggle: false, update: !!itemId && (!!git?.url || m?.i?.t === 'pip'), remove: !!itemId, open: true },
       }
     })
@@ -169,14 +169,14 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       try {
         deps = (JSON.parse(r.out || '{}') as { dependencies?: typeof deps }).dependencies || {}
       } catch {
-        // npm sem resposta: nenhum programa global
+        // npm with no answer: no global program
       }
       for (const [pkg, ids] of index(cat).npm) if (deps[pkg]) push(one(ids), { npm: pkg, version: deps[pkg]!.version || null })
     }
     return out
   }
 
-  /** Lista completa. registry = o que o app instalou ou a pessoa marcou como "já tenho". */
+  /** Full list. registry = what the app installed or the user marked as "já tenho". */
   async function scan(cat: Catalog, registry: Partial<Registry> = {}): Promise<ScanResult> {
     const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
     const p = await plugins(cat, byId)

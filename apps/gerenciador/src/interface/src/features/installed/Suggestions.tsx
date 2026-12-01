@@ -9,7 +9,7 @@ import { useActions, useI18n, useUi } from '../../state/context'
 import { suggestions } from './suggestion-rules'
 import s from './Installed.module.css'
 
-/** "Combina com o que você tem": completar packs e itens parecidos. */
+/** "Combina com o que você tem": complete packs and similar items. */
 export function Suggestions() {
   const { t, tl, tx, ptx, fmtNum } = useI18n()
   const { openPlan } = useActions()

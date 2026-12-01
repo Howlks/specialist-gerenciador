@@ -1,4 +1,4 @@
-// Os instaladores do agente (public/instalar.sh e instalar.ps1): o que eles não podem fazer.
+// The agent installers (public/instalar.sh and instalar.ps1): what they must not do.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -55,7 +55,7 @@ describe('instalar.sh', () => {
         'echo SEGUIU > "$1/seguiu"',
       ].join('\n')
       const r = spawnSync('sh', ['-c', script, 'sh', raiz], { encoding: 'utf8' })
-      if (r.error) return // sem sh nesta máquina
+      if (r.error) return // no sh on this machine
       expect(existsSync(join(raiz, 'seguiu'))).toBe(false)
       expect(existsSync(join(raiz, 'agente', 'versoes', '1.0.0', 'marca'))).toBe(true)
     } finally {
@@ -75,7 +75,7 @@ describe('instalar.ps1', () => {
     expect([...ps].every((c) => c.charCodeAt(0) < 128)).toBe(true)
   })
 
-  // As mensagens em português do script: o primeiro texto de cada Diga e Erro.
+  // The script's Portuguese messages: the first text of each Diga and Erro.
   const mensagens = [...ps.matchAll(/(?:Diga|Erro) '((?:[^']|'')*)' '/g)].map((m) => m[1]!)
   const converter = (s: string) => s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)))
   const powershell = (linhas: string[]) => spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(['[Console]::OutputEncoding = [Text.Encoding]::UTF8', "$ErrorActionPreference = 'Stop'", ...linhas].join('\n'), 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 60000 })

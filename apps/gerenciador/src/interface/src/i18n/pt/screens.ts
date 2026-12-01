@@ -1,4 +1,4 @@
-// Textos da janela em português: uso, fila, meu PC, ajustes, gaveta e janelas.
+// Window texts in Portuguese: usage, queue, my PC, settings, drawer and windows.
 import type { Dict } from '../types'
 
 export const screens = {

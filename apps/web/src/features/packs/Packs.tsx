@@ -1,5 +1,5 @@
 'use client'
-// Packs: os oficiais (por tema, com a mesma busca e os mesmos filtros do Explorar), o código de setup e a vitrine da comunidade.
+// Packs: the official ones (by theme, with the same search and the same filters as Explore), the setup code and the community showcase.
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ORDENS, filtrar, filtrosAtivos, type Ordem } from '@specialist-agent/core/filtros'
 import { rotuloOrdem, textoFiltro } from '@specialist-agent/core/filtros-textos'
@@ -21,7 +21,7 @@ import { TemaChips, useTema } from './TemaChips'
 import e from '../explorar/Explorar.module.css'
 import s from './Packs.module.css'
 
-/** Sem filtro: os packs agrupados por tema. Com filtro ou tema escolhido: só os que passam, na ordem pedida. */
+/** No filter: packs grouped by theme. With a filter or a chosen theme: only the ones that pass, in the requested order. */
 function Lista({ packs, agrupar }: { packs: readonly Pack[]; agrupar: boolean }) {
   const T = useT()
   if (!agrupar) return <GradeItens>{packs.map((p) => <CartaoPack key={p.id} pack={p} />)}</GradeItens>

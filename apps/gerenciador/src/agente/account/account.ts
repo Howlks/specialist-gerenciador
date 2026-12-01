@@ -1,5 +1,5 @@
-// Conta Google e sincronização com o Drive, só no processo principal: os tokens nunca chegam à janela.
-// Sincroniza depois de entrar, ao abrir, depois de cada tarefa, a cada 15 minutos e quando a janela volta ao foco.
+// Google account and sync with Drive, only in the main process: the tokens never reach the window.
+// Syncs after sign-in, on open, after each job, every 15 minutes and when the window regains focus.
 import { criarDrive, sincronizar } from '@specialist-agent/sync/drive'
 import { ErroConta } from '@specialist-agent/sync/google'
 import { criarLoginDesktop, type Cofre, type LoginDesktop } from '@specialist-agent/sync/node'
@@ -34,7 +34,7 @@ export function createAccount(d: AccountDeps) {
   let timer: ReturnType<typeof setTimeout> | null = null
   let loop: ReturnType<typeof setInterval> | null = null
   let syncing: Promise<void> | null = null
-  /** Hora da última tentativa de sincronizar, boa ou não: o foco da janela espera 2 minutos a partir dela. */
+  /** Time of the last sync attempt, good or not: the window focus waits 2 minutes from it. */
   let lastTry = 0
 
   const chosen = (p: Perfil) => (state.user ? chosenHere(escolhidos(p), d.device().entries, d.knownItem) : [])
@@ -54,9 +54,9 @@ export function createAccount(d: AccountDeps) {
   const drive = (l: LoginDesktop) => criarDrive({ token: (forcar) => l.token(forcar), fetch: d.fetch })
 
   /**
-   * Erro `sem-login`: sai da conta no estado, sem apagar o perfil local. O cofre só é apagado quando o Drive
-   * recusou o token (401), e sem revogar no Google, para não tirar os outros computadores da conta.
-   * Um `invalid_grant` já apagou o cofre em `token()`; cofre vazio ou ilegível não apaga nada.
+   * Error `sem-login`: signs out of the account in the state, without deleting the local profile. The vault is only deleted when Drive
+   * refused the token (401), and without revoking at Google, so as not to sign the other computers out of the account.
+   * An `invalid_grant` already deleted the vault in `token()`; an empty or unreadable vault deletes nothing.
    */
   async function lost(l: LoginDesktop, e: unknown) {
     if (e instanceof ErroConta && e.status === 401) await l.esquecer().catch(() => undefined)
@@ -83,13 +83,13 @@ export function createAccount(d: AccountDeps) {
     }
   }
 
-  /** Sincroniza agora (uma por vez; quem chega durante uma sincronização espera a mesma). */
+  /** Syncs now (one at a time; whoever arrives during a sync waits for the same one). */
   function sync(): Promise<void> {
     syncing ||= runSync().finally(() => (syncing = null))
     return syncing
   }
 
-  /** Junta várias mudanças seguidas (instalar, atualizar, remover) numa sincronização só. */
+  /** Groups several consecutive changes (install, update, remove) into a single sync. */
   function syncSoon() {
     if (!state.user) return
     if (timer) clearTimeout(timer)
@@ -99,7 +99,7 @@ export function createAccount(d: AccountDeps) {
     }, DEBOUNCE)
   }
 
-  /** Foco da janela: sincroniza se a última tentativa (mesmo a que falhou) tem mais de 2 minutos. */
+  /** Window focus: syncs if the last attempt (even the one that failed) is more than 2 minutes old. */
   function onFocus() {
     if (state.user && !state.busy && Date.now() - lastTry > FOCUS_GAP) void sync()
   }
@@ -141,7 +141,7 @@ export function createAccount(d: AccountDeps) {
     return set({ busy: null, user: null, lastSync: null, chosen: [], error })
   }
 
-  /** "Apagar meus dados do Drive": tira o arquivo do Drive, limpa a cópia local e sai da conta. */
+  /** "Apagar meus dados do Drive": removes the file from Drive, clears the local copy and signs out of the account. */
   async function erase() {
     const l = getLogin()
     if (!l || !state.user) return state
@@ -174,11 +174,11 @@ export function createAccount(d: AccountDeps) {
     syncSoon,
     onFocus,
     erase,
-    /** "Dispensar" um item escolhido no site: sai do Meu setup em todos os computadores. */
+    /** "Dispensar" an item chosen on the site: it leaves My setup on all computers. */
     dismiss: (itemId: string) => update((p) => escolher(p, [itemId], false)),
-    /** Skills levadas (ou tiradas) da tela "Na web". */
+    /** Skills taken to (or removed from) the "Na web" screen. */
     webSent: (names: string[], itemId: string | null, on: boolean) => update((p) => names.reduce((acc, nome) => salvarEnvioWeb(acc, nome, { itemId: itemId || undefined, on }), p)),
-    /** Recalcula os escolhidos depois de uma nova leitura do que está instalado. */
+    /** Recomputes the chosen ones after a new read of what is installed. */
     refreshChosen: () => (state.user ? set({ chosen: chosen(d.local.read()) }) : state),
     stop() {
       if (loop) clearInterval(loop)

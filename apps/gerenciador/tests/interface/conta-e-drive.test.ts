@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Conta Google (#139): a janela avisa o agente quando volta ao foco, para ele sincronizar com o Drive.
+// Google account (#139): the window tells the agent when it gets focus back, so it syncs with the Drive.
 import { describe, expect, test, vi } from 'vitest'
 import { connectEvents } from '../../src/interface/src/state/events'
 

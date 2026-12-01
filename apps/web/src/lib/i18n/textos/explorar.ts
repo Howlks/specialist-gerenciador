@@ -1,4 +1,4 @@
-// Explorar: filtros, busca e ordem.
+// Explore: filters, search and order.
 export const explorar = {
   "ex.h": ["Explorar", "Explore"],
   "ex.sub": ["Estrelas e datas do GitHub de {date}. Projetos com menos de 500 estrelas ficam escondidos até você pedir.", "GitHub stars and dates from {date}. Projects with fewer than 500 stars stay hidden until you ask."],

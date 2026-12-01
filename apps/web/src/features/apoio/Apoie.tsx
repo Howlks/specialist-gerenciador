@@ -1,7 +1,7 @@
 'use client'
-// Página "Apoie": como o projeto se mantém. Doações por Pix (QR gerado no navegador) e GitHub Sponsors, vindas do
-// data/config.json; o que ainda não está ligado aparece como "em breve", sem link quebrado. Links de afiliado sempre
-// marcados, nada de anúncio. Pro e cursos só como "em breve".
+// "Apoie" page: how the project sustains itself. Donations by Pix (QR generated in the browser) and GitHub Sponsors, from
+// data/config.json; what is not turned on yet shows as "em breve", with no broken link. Affiliate links always
+// marked, no ads. Pro and courses only as "em breve".
 import type { ReactNode } from 'react'
 import { useConfig } from '@/lib/config-contexto'
 import { useT } from '@/lib/i18n/IdiomaProvider'

@@ -1,4 +1,4 @@
-// Página legal no idioma pedido: cabeçalho simples, o texto gerado do config e o rodapé.
+// Legal page in the requested language: simple header, the text generated from the config and the footer.
 import type { Metadata } from 'next'
 import { CATALOGO } from '@/lib/catalogo'
 import { CONFIG_BRUTA } from '@/lib/dados.server'

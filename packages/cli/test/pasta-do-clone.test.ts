@@ -1,5 +1,5 @@
-// Pasta que já existe no lugar do clone, no terminal: só é reaproveitada se for um clone do mesmo endereço.
-// Tudo numa pasta temporária; o "clone" é o próprio Node, sem rede.
+// A folder that already exists in place of the clone, in the terminal: it is only reused if it is a clone of the same address.
+// Everything in a temporary folder; the "clone" is Node itself, no network.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -43,7 +43,7 @@ it('pasta que já existe e não é um clone do endereço faz o item falhar, sem 
   expect(r.failed.map((it) => it.m.id)).toEqual(['a'])
   expect(existsSync(marca)).toBe(false)
   expect(readFileSync(join(dir, 'meu.txt'), 'utf8')).toBe('da pessoa')
-  // A linha é quebrada na largura do terminal.
+  // The line is wrapped at the terminal width.
   expect(linhas.join(' ').replace(/\s+/g, ' ')).toContain('não é um clone de ' + URL)
 })
 

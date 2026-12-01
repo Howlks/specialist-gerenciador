@@ -1,7 +1,7 @@
 'use client'
-// Um clique embaixo de itens e packs: "Instalar" e "Remover" abrem o gerenciador pelo link specialist-agent://,
-// que liga o agente se ele estiver parado e mostra o plano ou a confirmação. Se o link não abrir (agente antigo
-// ou não instalado), aparece o caminho de sempre: o endereço local do gerenciador e como instalar.
+// One click under items and packs: "Instalar" and "Remover" open the manager through the specialist-agent:// link,
+// which starts the agent if it is stopped and shows the install plan or the confirmation. If the link does not open (old agent
+// or not installed), the usual path appears: the manager's local address and how to install.
 import { useState } from 'react'
 import { useConfig } from '@/lib/config-contexto'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -14,15 +14,15 @@ import s from './LinksApp.module.css'
 interface Props {
   ids: readonly string[]
   pergunta?: boolean
-  /** Pack inteiro: o link leva combo:<id>. */
+  /** Whole pack: the link carries combo:<id>. */
   combo?: string
-  /** Itens que o botão Remover pede para tirar. Sem a lista, não há Remover. */
+  /** Items the Remover button asks to take out. Without the list, there is no Remover. */
   remover?: readonly string[]
 }
 
 type Falha = { acao: 'instalar' | 'remover'; href: string } | null
 
-/** Tenta o link specialist-agent:// e, se a página não perder o foco, guarda o caminho de sempre. */
+/** Tries the specialist-agent:// link and, if the page does not lose focus, stores the usual path. */
 export function useUmClique() {
   const { app } = useConfig()
   const [falha, setFalha] = useState<Falha>(null)
@@ -38,7 +38,7 @@ export function useUmClique() {
   return { tentar, falha, abrindo }
 }
 
-/** "Não abriu? Use o endereço local", depois de um clique que não abriu o gerenciador. */
+/** "Não abriu? Use o endereço local", after a click that did not open the manager. */
 export function FalhaUmClique({ falha }: { falha: Falha }) {
   const T = useT()
   if (!falha) return null

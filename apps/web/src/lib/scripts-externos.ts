@@ -1,4 +1,4 @@
-// Bibliotecas do próprio site (pasta /vendor), carregadas só quando a pessoa precisa delas.
+// The site's own libraries (/vendor folder), loaded only when the user needs them.
 const carregando = new Map<string, Promise<void>>()
 
 function carregarScript(src: string): Promise<void> {
@@ -36,7 +36,7 @@ export interface ZipNovo {
 
 type ComLibs = typeof globalThis & { qrcode?: (tipo: number, nivel: string) => QR; JSZip?: new () => ZipNovo }
 
-/** QR code em data URL (qrcode-generator 1.4.4, em /vendor/qrcode.js). */
+/** QR code as a data URL (qrcode-generator 1.4.4, at /vendor/qrcode.js). */
 export async function gerarQR(texto: string): Promise<string> {
   await carregarScript('/vendor/qrcode.js')
   const qrcode = (globalThis as ComLibs).qrcode
@@ -47,7 +47,7 @@ export async function gerarQR(texto: string): Promise<string> {
   return q.createDataURL(5, 2)
 }
 
-/** JSZip 3.10.1, em /vendor/jszip.min.js. */
+/** JSZip 3.10.1, at /vendor/jszip.min.js. */
 export async function novoZip(): Promise<ZipNovo> {
   await carregarScript('/vendor/jszip.min.js')
   const Zip = (globalThis as ComLibs).JSZip
@@ -66,7 +66,7 @@ export function baixarArquivo(blob: Blob, nome: string): void {
   setTimeout(() => URL.revokeObjectURL(u), 4000)
 }
 
-/** Copia para a área de transferência; se o navegador não deixar, seleciona o campo para a pessoa copiar. */
+/** Copies to the clipboard; if the browser does not allow it, selects the field for the user to copy. */
 export async function copiar(texto: string, campo?: HTMLElement | null): Promise<'ok' | 'selecionado' | 'falhou'> {
   try {
     await navigator.clipboard.writeText(texto)

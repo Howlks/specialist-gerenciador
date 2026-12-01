@@ -1,5 +1,5 @@
-// Nomes dos grupos e valores dos filtros, em português e em inglês: os mesmos no site e no gerenciador.
-// Tipo, categoria e ambiente usam os nomes do próprio catálogo.
+// Names of the filter groups and values, in Portuguese and in English: the same on the site and in the manager.
+// Type, category and environment use the catalog's own names.
 import { DESCONHECIDO, type Faceta, type Ordem } from './filtros.ts'
 
 type Par = readonly [pt: string, en: string]
@@ -103,10 +103,10 @@ const TEXTOS = {
 
 export type TextoFiltro = keyof typeof TEXTOS
 
-/** Nome de um grupo de filtros. */
+/** Name of a filter group. */
 export const rotuloGrupo = (k: Faceta, lang: Lingua) => par(GRUPOS[k], lang)
 
-/** Nome de um valor; sem nome próprio, o valor como veio (licença e linguagem), e "não informado" para o que falta. */
+/** Name of a value; without its own name, the value as it came (license and language), and "não informado" for what is missing. */
 export function rotuloValor(k: Faceta, v: string, lang: Lingua): string {
   if (v === DESCONHECIDO) return lang === 'en' ? 'Not stated' : 'Não informado'
   const p = VALORES[k]?.[v]
@@ -124,5 +124,5 @@ export function rotuloDias(d: number, lang: Lingua): string {
   return lang === 'en' ? `Last ${d} days` : `Últimos ${d} dias`
 }
 
-/** Todos os valores com nome próprio têm português e inglês (o teste confere). */
+/** Every value with its own name has Portuguese and English (the test checks). */
 export const _paraTeste = { GRUPOS, VALORES, ORDENS, TEXTOS }

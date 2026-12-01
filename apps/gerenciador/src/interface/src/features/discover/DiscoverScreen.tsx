@@ -72,7 +72,7 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
   )
 }
 
-/** Grupos com muitos valores: só os que têm resultado (ou estão marcados). */
+/** Groups with many values: only the ones that have results (or are checked). */
 const LONGOS: readonly Faceta[] = ['cat', 'licenca', 'linguagem']
 const GRUPOS: readonly Faceta[] = ['estado', 'tipo', 'alvo', 'uso', 'so', 'gpu', 'env', 'seg', 'midia', 'tamanho', 'rede', 'acesso', 'cat', 'licenca', 'linguagem']
 
@@ -85,7 +85,7 @@ function Grupo({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/** O filtro fica no # da janela: recarregar ou guardar o link abre o Descobrir com ele. */
+/** The filter lives in the # of the window: reloading or saving the link opens Discover with it. */
 function useFiltroNoEndereco(f: Filtro) {
   useEffect(() => {
     const p = paraParams(f).toString()
@@ -102,7 +102,7 @@ export function DiscoverBody() {
   const disco = useUi((st) => st.hw?.discoLivre ?? null)
   const f = useUi((st) => st.filters.discover)
   const judge = useJudge()
-  // O painel abre sozinho quando já há filtro marcado (por exemplo, vindo de um link); senão, a lista vem primeiro.
+  // The panel opens on its own when a filter is already checked (for example, coming from a link); otherwise, the list comes first.
   const [aberto, setAberto] = useState(() => filtrosAtivos(f) > 0)
   const mudar = (novo: Filtro) => a.setFilter('discover', novo)
   useFiltroNoEndereco(f)
@@ -153,7 +153,7 @@ export function DiscoverBody() {
           <Icon name="cpu" />
           {t('disc.fits')}
         </Chip>
-        {/* Os novos sempre aparecem aqui; "novos" só chega por link e conta em "Filtros (n)": o chip deixa desligar. */}
+        {/* The new ones always appear here; "novos" only arrives by link and counts in "Filtros (n)": the chip lets it be turned off. */}
         {f.novos && (
           <Chip pressed onClick={() => mudar({ ...f, novos: false })}>
             {textoFiltro('novos', lang)}

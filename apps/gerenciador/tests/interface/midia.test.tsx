@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Prévia e vídeos na gaveta do catálogo e nos packs: cartão próprio antes do clique, player oficial depois.
+// Preview and videos in the catalog drawer and in the packs: own card before the click, official player after.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { App } from '../../src/interface/src/App'

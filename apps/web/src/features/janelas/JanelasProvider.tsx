@@ -1,5 +1,5 @@
 'use client'
-// Janelas que qualquer tela pode abrir: Meu PC, Apoio, Termo e App.
+// Windows any screen can open: My PC, Support, Terms and App.
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 
 export type Janela = 'pc' | 'apoio' | 'termo' | 'app'

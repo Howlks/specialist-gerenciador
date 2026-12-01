@@ -1,4 +1,4 @@
-// Segurança: selos, verificações e avisos (mesmos ids de scripts/seguranca-regras.mjs).
+// Security: seals, checks and warnings (same ids as scripts/seguranca-regras.mjs).
 export const seguranca = {
   "seg.h": ["Segurança", "Security"],
   "seg.b.ok": ["Analisado", "Analyzed"],

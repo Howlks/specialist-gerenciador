@@ -6,7 +6,7 @@ import { useActions, useI18n, useUi } from '../../state/context'
 import { CatalogDetails } from './CatalogDetails'
 import { EntryDetails } from './EntryDetails'
 
-/** Gaveta de detalhes de uma coisa instalada (key) ou de um item do catálogo (id). */
+/** Details drawer of an installed thing (key) or of a catalog item (id). */
 export function ItemDrawer() {
   const i18n = useI18n()
   const { t, tx, lab, fmtNum } = i18n

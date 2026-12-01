@@ -1,4 +1,4 @@
-// specialist-agent contexto: o que cada IA carrega em toda conversa, quanto custa em tokens e onde economizar.
+// specialist-agent contexto: what each AI loads in every conversation, how much it costs in tokens and where to save.
 import { formatarTokens } from '@specialist-agent/core/controlador/tokens'
 import { NOME_IA, type IA, type ItemContexto } from '@specialist-agent/core/controlador/tipos'
 import type { Controlador, Resumo } from '@specialist-agent/core/node/controlador/controlador'
@@ -19,7 +19,7 @@ function estado(i: ItemContexto): string {
   return 'ligado'
 }
 
-/** O id sem a IA e o tipo (que já aparecem na tabela); os comandos aceitam assim. */
+/** The id without the AI and the type (which already appear in the table); the commands accept it this way. */
 const curto = (i: ItemContexto) => {
   const resto = i.id.slice(i.ia.length + 1)
   return resto.startsWith('projeto:') ? 'projeto:' + resto.slice('projeto:'.length + i.tipo.length + 1) : resto.slice(i.tipo.length + 1)

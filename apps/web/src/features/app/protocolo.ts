@@ -1,12 +1,12 @@
-// Um clique no site: o link specialist-agent:// abre o gerenciador no computador (o agente registra o link só
-// para o usuário). O site não sabe se o link existe; se a página não perder o foco logo depois do clique, ele
-// mostra o caminho de sempre (o endereço local do gerenciador) e como instalar.
+// One click on the site: the specialist-agent:// link opens the manager on the computer (the agent registers the link only
+// for the user). The site does not know whether the link exists; if the page does not lose focus right after the click, it
+// shows the usual path (the manager's local address) and how to install.
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { type AcaoLink, montarLink } from '@specialist-agent/core/link'
 
 export type { AcaoLink }
 
-/** Alvos do link: o pack inteiro vira combo:<id>; uma lista grande vira um código SA- (o link fica curto). */
+/** Link targets: the whole pack becomes combo:<id>; a large list becomes an SA- code (the link stays short). */
 export function alvosDoLink(ids: readonly string[], combo?: string): string[] {
   if (combo) return [`combo:${combo}`]
   return ids.length > 30 ? [encodeSetup(ids)] : [...ids]
@@ -14,7 +14,7 @@ export function alvosDoLink(ids: readonly string[], combo?: string): string[] {
 
 export const linkUmClique = (acao: AcaoLink, ids: readonly string[], combo?: string) => montarLink(acao, alvosDoLink(ids, combo))
 
-/** Abre o link. Resolve true quando a página perde o foco (o sistema perguntou ou abriu o gerenciador). */
+/** Opens the link. Resolves true when the page loses focus (the system asked or opened the manager). */
 export function abrirPeloProtocolo(link: string, { espera = 1500, w = window }: { espera?: number; w?: Window } = {}): Promise<boolean> {
   return new Promise((resolve) => {
     let fim = false

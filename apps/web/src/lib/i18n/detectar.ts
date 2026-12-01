@@ -1,5 +1,5 @@
-// Idioma da página: ?lang= na URL, depois a escolha salva, depois automático
-// (português se o navegador tiver qualquer idioma pt ou se o fuso for do Brasil; senão, inglês).
+// Page language: ?lang= in the URL, then the saved choice, then automatic
+// (Portuguese if the browser has any pt language or if the time zone is Brazil's; otherwise, English).
 export type Idioma = 'pt' | 'en'
 
 export const FUSOS_BRASIL = [
@@ -32,24 +32,24 @@ export function detectLang(o: PistasIdioma = {}): Idioma {
   return 'en'
 }
 
-/** Pistas do navegador atual (vazio fora do navegador). */
+/** Hints from the current browser (empty outside the browser). */
 export function pistasDoNavegador(): PistasIdioma {
   const o: PistasIdioma = { param: '', languages: [], timeZone: '' }
   try {
     if (location.search) o.param = new URLSearchParams(location.search).get('lang') || ''
   } catch {
-    // sem location
+    // no location
   }
   try {
     const ls = navigator.languages
     o.languages = ls && ls.length ? Array.from(ls) : navigator.language ? [navigator.language] : []
   } catch {
-    // sem navigator
+    // no navigator
   }
   try {
     o.timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
   } catch {
-    // sem Intl
+    // no Intl
   }
   return o
 }

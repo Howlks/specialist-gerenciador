@@ -1,14 +1,14 @@
-// Avisos do navegador quando uma tarefa termina e a janela está em segundo plano.
-// A permissão é pedida no clique que começa uma tarefa (o navegador só pergunta depois de um clique): o pedido sai
-// antes do primeiro await da ação, senão o navegador já não o liga ao gesto da pessoa.
+// Browser notifications when a job finishes and the window is in the background.
+// The permission is requested on the click that starts a job (the browser only asks after a click): the request goes out
+// before the first await of the action, otherwise the browser no longer ties it to the gesture of the user.
 
 const temAvisos = () => typeof window !== 'undefined' && 'Notification' in window
 
-/** A permissão de agora; 'sem' quando o navegador não tem avisos. */
+/** The current permission; 'sem' when the browser has no notifications. */
 export type PermissaoAvisos = NotificationPermission | 'sem'
 export const permissaoAvisos = (): PermissaoAvisos => (temAvisos() ? Notification.permission : 'sem')
 
-/** Pede a permissão, se ainda não foi decidida, e devolve a resposta. Chame no clique, antes de qualquer await. */
+/** Requests the permission, if not decided yet, and returns the answer. Call it on the click, before any await. */
 export function pedirAvisos(): Promise<PermissaoAvisos> {
   if (!temAvisos() || Notification.permission !== 'default') return Promise.resolve(permissaoAvisos())
   try {
@@ -18,7 +18,7 @@ export function pedirAvisos(): Promise<PermissaoAvisos> {
   }
 }
 
-/** Antes de começar uma tarefa: pede a permissão só com "Avisar quando uma tarefa terminar" ligado. */
+/** Before starting a job: requests the permission only with "Avisar quando uma tarefa terminar" on. */
 export function comAvisos(ligado: boolean) {
   if (ligado) void pedirAvisos()
 }
@@ -28,6 +28,6 @@ export function avisar(titulo: string, corpo: string) {
   try {
     new Notification(titulo, { body: corpo, icon: '/icones/icone-192.png', tag: 'specialist-agent' })
   } catch {
-    // alguns navegadores só avisam pelo service worker: fica o toast na janela
+    // some browsers only notify through the service worker: the toast in the window stays
   }
 }

@@ -7,7 +7,7 @@ interface Props<T extends string | number> {
   onChange: (v: T) => void
 }
 
-/** Botões lado a lado em que só um fica marcado. */
+/** Side-by-side buttons where only one stays selected. */
 export function Segmented<T extends string | number>({ label, value, options, onChange }: Props<T>) {
   return (
     <div className={s.seg} role="group" aria-label={label}>

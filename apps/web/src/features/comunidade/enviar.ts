@@ -1,7 +1,7 @@
-// Packs da comunidade chegam como issues no GitHub, com o código do setup. A curadoria marca as aprovadas.
+// Community packs arrive as GitHub issues, with the setup code. Curation marks the approved ones.
 export const REPO_PADRAO = 'Howlks/specialist-gerenciador'
 
-/** Aceita "dono/repo" ou o endereço do GitHub e devolve "dono/repo". */
+/** Accepts "owner/repo" or the GitHub address and returns "owner/repo". */
 export function normalizarRepo(valor: unknown): string {
   const s = String(valor ?? '').trim().replace(/\.git$/, '').replace(/\/+$/, '')
   const m = s.match(/^(?:https:\/\/github\.com\/)?([\w.-]+\/[\w.-]+)$/)

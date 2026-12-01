@@ -1,4 +1,4 @@
-// Regras do núcleo contra o catálogo real: as mesmas que o site, o app e o terminal usam.
+// Core rules against the real catalog: the same ones the site, the app and the terminal use.
 import { describe, expect, it } from 'vitest'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -37,13 +37,13 @@ const byId: Record<string, any> = index.byId
 const H = '/casa/ana'
 const BASE = '/casa/ana/SpecialistAgent'
 const ctx = (os: 'win' | 'mac' | 'linux', extra: Record<string, unknown> = {}) => ({ os, base: BASE, home: H, torch: 'cpu', seen: new Set<string>(), has: () => false, join, ...extra })
-// Nos testes, os passos são lidos campo a campo sem estreitar o tipo de cada um.
+// In the tests, the steps are read field by field without narrowing the type of each one.
 const itemSteps = (...a: Parameters<typeof itemStepsReal>) => itemStepsReal(...a) as { status: string; reason?: string; steps: any[] }
 const buildPlan = (...a: Parameters<typeof buildPlanReal>) => buildPlanReal(...a) as any
 const prereqSteps = (...a: Parameters<typeof prereqStepsReal>) => prereqStepsReal(...a) as any[]
 const cmds = (steps: Step[]) => steps.flatMap((s) => (s.type === 'shell' ? [s.cmd] : []))
 
-// Catálogo pequeno e inventado, para casos que o catálogo real não tem.
+// Small made-up catalog, for cases the real catalog does not have.
 function fakeCatalog(itens: Record<string, unknown>[], pacotes: unknown[] = []): Catalog {
   const base = { versao: 1, limiteEstrelas: 500, categorias: { codigo: 'Código' }, tipos: { plugin: 'Plugin', app: 'Programa' }, ambientes: { ccpc: { nome: 'Claude Code no PC', curto: 'Code no PC' }, app: { nome: 'Programa no PC', curto: 'Programa' } }, prerequisitos: { claude: 'Claude Code', git: 'Git' } }
   const full = { ...base, itens: itens.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'plugin', env: ['ccpc'], cats: ['codigo'], gh: { estrelas: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), pacotes }
@@ -161,7 +161,7 @@ describe('núcleo', () => {
     eq(itemSteps(byId['yt-dlp'], ctx('linux')).status, 'manual', 'Linux sem Homebrew: comando "brew" vira passo manual')
     eq(itemSteps(byId['yt-dlp'], ctx('linux', { has: (x) => x === 'brew' })).steps[0].file, 'bash', 'Linux com Homebrew: roda o comando')
 
-    // Marketplace repetido entre itens: roda uma vez só e erro é tolerado.
+    // Marketplace repeated across items: runs only once and error is tolerated.
     const mk = fakeCatalog([
       { id: 'um', i: { t: 'cmd', c: ['claude plugin marketplace add dono/kit', 'claude plugin install um@kit'] } },
       { id: 'dois', i: { t: 'cmd', c: ['claude plugin marketplace add dono/kit', 'claude plugin install dois@kit'] } },
@@ -188,7 +188,7 @@ describe('núcleo', () => {
     plan = buildPlan(['rtvc'], cat, index, { os: 'win', base: BASE, home: H, pc: { os: 'win', brand: 'nvidia', vram: 8, ram: 16 } })
     eq(plan.torch, 'cuda', 'o plano escolhe cuda com NVIDIA')
 
-    // Plano completo e pré-requisitos
+    // Full plan and prerequisites
     plan = buildPlan(resolveTargets(['combo:canal'], index).ids, cat, index, { os: 'win', base: BASE, home: H, hasPrereq: () => false, has: (x) => x === 'winget' })
     eq(plan.items.map((it) => it.m.id), ['kokoro', 'remotion-skills', 'claude-motion', 'comfyui', 'comfyui-mcp'], 'plano do combo canal na ordem')
     eq(plan.items.find((it) => it.m.id === 'comfyui').why.id, 'comfyui-mcp', 'o plano diz por que o ComfyUI entrou')

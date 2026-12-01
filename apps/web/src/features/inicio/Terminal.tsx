@@ -1,5 +1,5 @@
 'use client'
-// "No terminal também": o CLI no npm, só quando a versão 3 já está publicada.
+// "No terminal também": the CLI on npm, only when version 3 is already published.
 import { temApoio } from '@/lib/config'
 import { useConfig } from '@/lib/config-contexto'
 import { useT } from '@/lib/i18n/IdiomaProvider'

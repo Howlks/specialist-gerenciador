@@ -1,5 +1,5 @@
 'use client'
-// As linhas do script de instalação deste item, no Windows ou no Mac.
+// The install script lines for this item, on Windows or on Mac.
 import type { Item } from '@/lib/catalogo'
 import { mudarEstado, useEstado } from '@/lib/estado'
 import { ascii, dataCurta } from '@/lib/formato'

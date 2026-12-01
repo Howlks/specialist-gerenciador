@@ -8,7 +8,7 @@ import s from './Activity.module.css'
 const STEP_ICON: Record<StepState, IconName> = { ok: 'check', error: 'x', running: 'clock', manual: 'hand', queued: 'clock', skipped: 'clock', canceled: 'x' }
 const STATE_CLASS: Partial<Record<StepState, string>> = { ok: s.ok, error: s.error, running: s.running, manual: s.manualStep, queued: s.queued, skipped: s.skipped, canceled: s.canceled }
 
-/** Texto do comando de um passo (o mesmo do plano). */
+/** Command text of a step (the same as in the plan). */
 export function useStepText() {
   const { t } = useI18n()
   return (st: JobStep) => {

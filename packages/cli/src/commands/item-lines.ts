@@ -1,4 +1,4 @@
-// Duas linhas por item na listagem: nome, id, selos e um resumo.
+// Two lines per item in the listing: name, id, seals and a summary.
 import { isAdvancedItem, isNew, kindLabel, whereShort } from '@specialist-agent/core/catalog'
 import type { Catalog, CatalogItem } from '@specialist-agent/core/types'
 import { c, fmtStars, say } from '../ui.ts'

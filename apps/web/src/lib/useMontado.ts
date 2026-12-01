@@ -3,5 +3,5 @@ import { useSyncExternalStore } from 'react'
 
 const nada = () => () => undefined
 
-/** false no HTML gerado e durante a hidratação; true depois. Para ler o navegador sem diferença na hidratação. */
+/** false in the generated HTML and during hydration; true afterwards. To read the browser without a hydration mismatch. */
 export const useMontado = () => useSyncExternalStore(nada, () => true, () => false)

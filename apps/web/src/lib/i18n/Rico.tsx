@@ -1,4 +1,4 @@
-// Texto do dicionário com <b>, <em> e {marcadores} trocados por elementos do React, sem innerHTML.
+// Dictionary text with <b>, <em> and {placeholders} replaced by React elements, without innerHTML.
 import { Fragment, type ReactNode } from 'react'
 
 type Pecas = Record<string, ReactNode>

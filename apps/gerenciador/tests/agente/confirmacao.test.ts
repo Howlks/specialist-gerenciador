@@ -1,5 +1,5 @@
-// Toda mudança no computador pede a confirmação numa janela de verdade: o cookie sozinho nunca basta.
-// Servidor e chamadas de verdade, com o controlador falso (nada é instalado) e pastas temporárias.
+// Every change to the computer asks for confirmation in a real window: the cookie alone is never enough.
+// Real server and calls, with the fake controller (nothing is installed) and temporary folders.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -13,7 +13,7 @@ import type { Entry } from '../../src/shared/types'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-confirma-'))
 
-/** Pedido como o navegador faz: o cookie da janela leva a porta no nome e o pedido diz que é da própria janela. */
+/** Request as the browser makes it: the window cookie carries the port in its name and the request says it comes from the window itself. */
 function pedir(porta: number, caminho: string, o: { metodo?: string; cabecalhos?: Record<string, string>; corpo?: string } = {}): Promise<{ status: number; cabecalhos: Record<string, string | string[] | undefined>; corpo: string }> {
   const cabecalhos = { ...o.cabecalhos }
   if (cabecalhos.cookie) {
@@ -35,7 +35,7 @@ function pedir(porta: number, caminho: string, o: { metodo?: string; cabecalhos?
 const can = { toggle: true, update: true, remove: true, open: true }
 const plugin: Entry = { key: 'plugin:superpowers@x', source: 'plugin', id: 'superpowers@x', itemId: 'superpowers', kind: 'plugin', name: 'Superpowers', enabled: true, version: '6.3.1', can }
 
-/** Controlador falso: guarda as tarefas que iriam para a fila e os pedidos pendentes. */
+/** Fake controller: keeps the jobs that would go to the queue and the pending requests. */
 function controlador() {
   const efeitos: string[] = []
   const fila: { kind: string; targets: string[] }[] = []
@@ -51,7 +51,7 @@ function controlador() {
     entryByKey: (k: string) => (k === plugin.key ? plugin : null),
     entries: [plugin],
     rescan: async () => void efeitos.push('rescan'),
-    // Como o de verdade: só guarda (e diz que guardou) quando algum id existe no catálogo.
+    // Like the real one: it only stores (and says it stored) when some id exists in the catalog.
     handleRequest: (...a: unknown[]) => {
       if (!(a[0] as string[]).some((id) => id in index.byId)) return false
       pendentes.push(a)
@@ -92,7 +92,7 @@ describe('confirmação na janela', () => {
   const cookie = `${COOKIE}=${valorDoCookie(token)}`
   const chamar = (metodo: string, args: unknown[], extra: Record<string, string> = {}) => pedir(porta, `/api/chamar/${metodo}`, { metodo: 'POST', cabecalhos: { ...json, cookie, ...extra }, corpo: JSON.stringify(args) })
 
-  /** O caminho de verdade: o terminal pede um código de entrada, a janela entra e troca o código do # pela chave. */
+  /** The real path: the terminal asks for an entry code, the window comes in and trades the code after the # for the key. */
   async function abrirJanela() {
     const entrada = JSON.parse((await pedir(porta, '/api/entrada', { metodo: 'POST', cabecalhos: { ...json, authorization: `Bearer ${token}` }, corpo: '{}' })).corpo).codigo
     const r = await pedir(porta, `/entrar?c=${entrada}&ir=/`)
@@ -124,7 +124,7 @@ describe('confirmação na janela', () => {
     expect(fila).toEqual([])
     expect(instalouAgente).toBe(false)
     expect(pendentes.map((p) => p[2])).toEqual(['install', 'update', 'remove', 'disable', 'enable'])
-    // Ler o estado e montar o plano continuam livres.
+    // Reading the state and building the plan stay free.
     expect((await chamar('plan', [['ollama']])).status).toBe(200)
   })
 
@@ -133,7 +133,7 @@ describe('confirmação na janela', () => {
     expect((await pedir(porta, '/api/desligar', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: '{}' })).status).toBe(403)
     expect((await pedir(porta, '/api/janela', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: JSON.stringify({ codigo: 'x'.repeat(32) }) })).status).toBe(403)
     expect((await chamar('install', [['ollama']], { [CABECALHO_JANELA]: 'chave-inventada-'.repeat(3) })).status).toBe(403)
-    // O código secreto não serve de cookie (o cookie é outro valor).
+    // The secret code does not work as a cookie (the cookie is another value).
     expect((await pedir(porta, '/api/chamar/plan', { metodo: 'POST', cabecalhos: { ...json, cookie: `${COOKIE}=${token}` }, corpo: '[["ollama"]]' })).status).toBe(401)
     expect(fila).toEqual([])
   })
@@ -145,7 +145,7 @@ describe('confirmação na janela', () => {
     expect(fila.at(-1)).toMatchObject({ kind: 'install', targets: ['ollama'] })
     expect((await chamar('remove', [plugin.key], { [CABECALHO_JANELA]: chave })).status).toBe(200)
     expect(fila.at(-1)!.kind).toBe('remove')
-    // O código do # vale uma vez só.
+    // The code after the # works only once.
     expect((await pedir(porta, '/api/janela', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: JSON.stringify({ codigo }) })).status).toBe(403)
   })
 
@@ -166,7 +166,7 @@ describe('confirmação na janela', () => {
   test('uso avançado: com a chave e sem a marca "li os avisos", install falha com avisos, sem tarefa e sem pedido pendente (R6)', async () => {
     const { chave } = await abrirJanela()
     const antes = { fila: fila.length, pendentes: pendentes.length }
-    // Item marcado como avançado, e pack marcado que vem inteiro no plano (mesmo sem item marcado).
+    // Item marked as advanced, and a marked pack that comes whole in the plan (even with no item marked).
     for (const ids of [['perigo'], ['a1', 'a2'], ['ollama', 'perigo']]) {
       for (const args of [[ids], [ids, false]]) {
         const r = await chamar('install', args, { [CABECALHO_JANELA]: chave })
@@ -174,12 +174,12 @@ describe('confirmação na janela', () => {
       }
     }
     expect({ fila: fila.length, pendentes: pendentes.length }).toEqual(antes)
-    // Com a marca, roda. Plano sem uso avançado não pede a marca.
+    // With the check, it runs. A plan without advanced use does not ask for the check.
     expect((await chamar('install', [['perigo'], true], { [CABECALHO_JANELA]: chave })).status).toBe(200)
     expect((await chamar('install', [['a1', 'a2'], true], { [CABECALHO_JANELA]: chave })).status).toBe(200)
     expect((await chamar('install', [['ollama']], { [CABECALHO_JANELA]: chave })).status).toBe(200)
     expect(fila.length).toBe(antes.fila + 3)
-    // Sem a chave, continua 403 e o pedido fica pendente para a janela.
+    // Without the key, it is still 403 and the request stays pending for the window.
     const r = await chamar('install', [['perigo'], true])
     expect([r.status, JSON.parse(r.corpo).erro]).toEqual([403, 'confirmar'])
   })
@@ -200,7 +200,7 @@ describe('confirmação na janela', () => {
       expect([metodo, r.status, JSON.parse(r.corpo).erro]).toEqual([metodo, 403, 'confirmar'])
     }
     expect({ efeitos: efeitos.length, ajustes: ajustes.length, pendentes: pendentes.length, base: ctx.base }).toEqual(antes)
-    // Ajuste sem base também muda algo: só com a chave (#131).
+    // A setting without a base also changes something: only with the key (#131).
     expect((await chamar('settings', [{ theme: 'dark' }])).status).toBe(403)
     expect((await chamar('settings', [{ autoCheck: false }])).status).toBe(403)
     expect(ajustes).toEqual([])
@@ -251,7 +251,7 @@ describe('contexto de cada chamada (#130)', () => {
     const { c, fila } = controlador()
     let liberar: () => void = () => undefined
     const portao = new Promise<void>((ok) => (liberar = ok))
-    // A primeira chamada espera aqui; a segunda passa direto.
+    // The first call waits here; the second goes straight through.
     let primeira = true
     c.versoes.antesDeAtualizar = async () => {
       if (primeira) {
@@ -269,7 +269,7 @@ describe('contexto de cada chamada (#130)', () => {
     liberar()
     await a
     const [daSegunda, daPrimeira] = fila.map((j) => (j as unknown as { title: string }).title)
-    // A mesma chamada sozinha, em cada idioma, mostra o título esperado.
+    // The same call alone, in each language, shows the expected title.
     const sozinha = async (idioma: string) => {
       const antes = fila.length
       await chamar(idioma)

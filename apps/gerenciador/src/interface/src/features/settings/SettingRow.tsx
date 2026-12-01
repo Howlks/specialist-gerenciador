@@ -6,7 +6,7 @@ export function SettingsList({ children }: { children: ReactNode }) {
   return <div className={s.set}>{children}</div>
 }
 
-/** Linha de ajuste: título, explicação e o controle à direita. */
+/** Settings row: title, explanation and the control on the right. */
 export function SettingRow({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
   return (
     <div className={s.row}>

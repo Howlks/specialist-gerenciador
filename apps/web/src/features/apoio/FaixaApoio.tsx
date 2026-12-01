@@ -6,7 +6,7 @@ import { Botao } from '@/components/Botao'
 import { useJanelas } from '../janelas/JanelasProvider'
 import s from './FaixaApoio.module.css'
 
-/** "Gostou do Specialist Agent?" no fim do início. Só aparece com Pix, GitHub Sponsors ou outro apoio no config. */
+/** "Gostou do Specialist Agent?" at the end of the home page. Only shows with Pix, GitHub Sponsors or another support option in the config. */
 export function FaixaApoio() {
   const T = useT()
   const config = useConfig()

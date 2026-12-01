@@ -1,4 +1,4 @@
-// Placa de vídeo e memória: lê nomes de placas e diz se cada programa roda bem (a mesma regra no site, no app e no terminal).
+// GPU and memory: reads GPU names and says whether each program runs well (the same rule on the site, in the app and in the terminal).
 import type { CatalogItem, OS, PC, Verdict } from './types.ts'
 
 export const OS_NAMES: Record<OS, string> = { win: 'Windows', mac: 'Mac', linux: 'Linux' }
@@ -12,7 +12,7 @@ export function currentOS(platform: string): OS {
 
 const OS_WORDS: Record<string, OS> = { win: 'win', windows: 'win', mac: 'mac', macos: 'mac', osx: 'mac', linux: 'linux' }
 
-/** Erro causado pelo que a pessoa digitou (o terminal mostra sem "Algo deu errado"). */
+/** Error caused by what the user typed (the terminal shows it without "Algo deu errado"). */
 export const inputError = (msg: string) => Object.assign(new Error(msg), { userInput: true })
 
 export function parseOS(value: unknown): OS {
@@ -21,7 +21,7 @@ export function parseOS(value: unknown): OS {
   return os
 }
 
-// Memória de vídeo por modelo.
+// Video memory per model.
 const NV: Record<string, number> = { '1050': 2, '1050 ti': 4, '1060': 6, '1070': 8, '1070 ti': 8, '1080': 8, '1080 ti': 11, '1630': 4, '1650': 4, '1650 super': 4, '1660': 6, '1660 super': 6, '1660 ti': 6, '2060': 6, '2060 super': 8, '2070': 8, '2070 super': 8, '2080': 8, '2080 super': 8, '2080 ti': 11, '3050': 8, '3060': 12, '3060 ti': 8, '3070': 8, '3070 ti': 8, '3080': 10, '3080 ti': 12, '3090': 24, '3090 ti': 24, '4060': 8, '4060 ti': 8, '4070': 12, '4070 super': 12, '4070 ti': 12, '4070 ti super': 16, '4080': 16, '4080 super': 16, '4090': 24, '5050': 8, '5060': 8, '5060 ti': 16, '5070': 12, '5070 ti': 16, '5080': 16, '5090': 32 }
 const NVL: Record<string, number> = { '1650': 4, '1660 ti': 6, '2050': 4, '2060': 6, '2070': 8, '2080': 8, '3050': 4, '3050 ti': 4, '3060': 6, '3070': 8, '3070 ti': 8, '3080': 8, '3080 ti': 16, '4050': 6, '4060': 8, '4070': 8, '4080': 12, '4090': 16, '5050': 8, '5060': 8, '5070': 8, '5070 ti': 12, '5080': 16, '5090': 24 }
 const NV_VAR: Record<string, string> = { '1060': '3 ou 6 GB', '2060': '6 ou 12 GB', '3050': '6 ou 8 GB', '3060': '8 ou 12 GB', '3080': '10 ou 12 GB', '4060 ti': '8 ou 16 GB', '5060 ti': '8 ou 16 GB' }
@@ -35,7 +35,7 @@ export interface ParsedGPU {
   note: string
 }
 
-/** Lê o nome de uma placa e deduz marca e memória. vram null = não sei. */
+/** Reads the name of a GPU and infers brand and memory. vram null = unknown. */
 export function parseGPU(raw: unknown): ParsedGPU {
   const s = String(raw || '').replace(/\((R|TM|C)\)/gi, ' ')
   const out: ParsedGPU = { brand: '', vram: null, gpu: '', note: '' }
@@ -83,7 +83,7 @@ export function parseGPU(raw: unknown): ParsedGPU {
   return out
 }
 
-/** Uma placa encontrada no sistema. */
+/** A GPU found on the system. */
 export interface FoundGPU {
   name: string
   brand: string
@@ -103,7 +103,7 @@ export function parseNvidiaSmi(text: unknown): { name: string; vram: number }[] 
     .filter((g) => Number.isFinite(g.vram))
 }
 
-/** Saída do PowerShell (Win32_VideoController). AdapterRAM para em 4 GB, então é aproximado. */
+/** PowerShell output (Win32_VideoController). AdapterRAM stops at 4 GB, so it is approximate. */
 export function parseWinVideo(json: unknown): FoundGPU[] {
   let data: unknown
   try {
@@ -139,7 +139,7 @@ const sizeGB = (s: unknown): number | null => {
   return m[2]!.toUpperCase() === 'MB' ? Math.round(n / 1024) : Math.round(n)
 }
 
-/** Saída de "system_profiler SPDisplaysDataType -json" no Mac. */
+/** Output of "system_profiler SPDisplaysDataType -json" on the Mac. */
 export function parseMacDisplays(json: unknown): FoundGPU[] {
   let data: { SPDisplaysDataType?: Record<string, unknown>[] }
   try {
@@ -157,7 +157,7 @@ export function parseMacDisplays(json: unknown): FoundGPU[] {
   })
 }
 
-/** Escolhe a placa principal: NVIDIA primeiro, depois a que tem mais memória. */
+/** Picks the main GPU: NVIDIA first, then the one with the most memory. */
 export function pickBest<T extends { brand: string; vram: number | null }>(list: T[]): T | null {
   const score = (g: T) => (!g.brand ? -1 : (g.brand === 'nvidia' ? 1000 : g.brand === 'apple' ? 500 : 0) + (g.vram || 0))
   const ok = list.filter((g) => g.brand)
@@ -172,7 +172,7 @@ export interface Overrides {
   ram?: string | number | boolean | null
 }
 
-/** Aplica o que a pessoa informou com --gpu, --vram e --ram. */
+/** Applies what the user provided with --gpu, --vram and --ram. */
 export function applyOverrides<T extends PC>(pc: T, { gpu, vram, ram }: Overrides = {}): T {
   const out = { ...pc }
   if (gpu != null && gpu !== true) {
@@ -195,7 +195,7 @@ export function applyOverrides<T extends PC>(pc: T, { gpu, vram, ram }: Override
 
 export const pcKnown = (pc: Partial<PC> | null | undefined): boolean => !!(pc && pc.brand) && (pc.vram != null || pc.brand === 'apple')
 
-/** Diz se o item roda bem no computador. */
+/** Says whether the item runs well on the computer. */
 export function verdict(m: Pick<CatalogItem, 'req' | 'os' | 'env' | 'note'>, pc: Partial<PC> | null | undefined, byId?: Record<string, CatalogItem>): Verdict {
   const r = m.req || {}
   if (r.from && byId && byId[r.from]) {
@@ -226,7 +226,7 @@ export function verdict(m: Pick<CatalogItem, 'req' | 'os' | 'env' | 'note'>, pc:
   return { k: 'ok', t: 'Roda bem no seu PC', d: 'Sua máquina atende ao recomendado.' + (ram === null ? ' Informe a RAM para conferir tudo.' : '') }
 }
 
-/** {TORCH} vira "cuda" com placa NVIDIA no Windows ou Linux; senão "cpu". */
+/** {TORCH} becomes "cuda" with an NVIDIA GPU on Windows or Linux; otherwise "cpu". */
 export const torchFor = (os: OS, pc: Partial<PC> | null | undefined): 'cuda' | 'cpu' =>
   (os === 'win' || os === 'linux') && pc && pc.brand === 'nvidia' ? 'cuda' : 'cpu'
 

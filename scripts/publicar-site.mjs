@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Publica o site exportado (apps/web/out) na branch gh-pages, que o GitHub Pages serve no specialistagent.com.br. Grátis.
-// Não apaga o histórico: cada publicação vira um commit novo na gh-pages, então dá para voltar atrás.
-// Uso: npm run build && npm run publicar
+// Publishes the exported site (apps/web/out) to the gh-pages branch, which GitHub Pages serves at specialistagent.com.br. Free.
+// Does not erase the history: each publish becomes a new commit on gh-pages, so you can go back.
+// Usage: npm run build && npm run publicar
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -39,7 +39,7 @@ try {
   try {
     git(["worktree", "remove", "--force", pasta]);
   } catch {
-    // a pasta temporária é apagada logo abaixo
+    // the temporary folder is deleted right below
   }
   rmSync(pasta, { recursive: true, force: true });
 }

@@ -1,14 +1,14 @@
-# Instalador do Specialist Agent para Windows (PowerShell 5.1 ou mais novo).
+# Specialist Agent installer for Windows (PowerShell 5.1 or newer).
 #
 #   irm https://specialistagent.com.br/instalar.ps1 | iex
 #
-# Instala na sua pasta de usuario, sem administrador:
-#   - o Node.js oficial do nodejs.org, so se o computador nao tiver um Node 20 ou mais novo;
-#   - o agente, baixado das Releases do GitHub e conferido pelo sha256 que o site publica;
-#   - os atalhos (menu Iniciar e area de trabalho), o inicio automatico e a entrada em Configuracoes > Aplicativos.
-# O codigo e aberto: https://github.com/Howlks/specialist-gerenciador
-# Para desinstalar: Configuracoes > Aplicativos > Specialist Agent, ou specialist-agent agente remover
-# (Este arquivo fica so com caracteres ASCII: os acentos das mensagens vao como \uXXXX.)
+# Installs into your home folder, without administrator:
+#   - the official Node.js from nodejs.org, only if the computer does not have Node 20 or newer;
+#   - the agent, downloaded from the GitHub Releases and checked against the sha256 the site publishes;
+#   - the shortcuts (Start menu and desktop), the autostart and the entry in Settings > Apps.
+# The code is open: https://github.com/Howlks/specialist-gerenciador
+# To uninstall: Settings > Apps > Specialist Agent, or specialist-agent agente remover
+# (This file stays ASCII-only: the accents in the messages go as \uXXXX.)
 
 function Install-SpecialistAgent {
   $ErrorActionPreference = 'Stop'
@@ -19,7 +19,7 @@ function Install-SpecialistAgent {
   $raiz = Join-Path $env:USERPROFILE '.specialist-agent'
   $fuso = try { (Get-TimeZone).Id } catch { '' }
   $pt = ((Get-UICulture).Name -like 'pt*') -or ((Get-Culture).Name -like 'pt*') -or ($fuso -match 'E\. South America|Central Brazilian|SA Eastern|Tocantins|Bahia')
-  # So o \uXXXX vira letra. O [regex]::Unescape quebrava em caminhos como \logs e comia a barra de \.specialist-agent.
+  # Only \uXXXX becomes a letter. [regex]::Unescape broke on paths like \logs and ate the backslash of \.specialist-agent.
   function Texto($p, $e) { if ($pt) { [regex]::Replace($p, '\\u([0-9a-fA-F]{4})', { param($m) [string][char][Convert]::ToInt32($m.Groups[1].Value, 16) }) } else { $e } }
   function Diga($p, $e) { Write-Host ('  ' + (Texto $p $e)) }
   function Erro($p, $e) { Write-Host ''; Write-Host ('  ' + (Texto $p $e)) -ForegroundColor Red; Write-Host '' }
@@ -31,9 +31,9 @@ function Install-SpecialistAgent {
     Diga 'Specialist Agent: instalando na sua pasta de usu\u00e1rio (sem administrador).' 'Specialist Agent: installing into your user folder (no administrator).'
     $arq = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'arm64' } else { 'x64' }
 
-    # Node.js: o do sistema, se for 20 ou mais novo e nao estiver numa pasta de gerenciador de versoes
-    # (nvm, fnm, volta, mise...), que muda de lugar. Senao, o oficial do nodejs.org numa pasta so do agente.
-    # O nvm-windows deixa um link em C:\Program Files\nodejs: o destino de cada link do caminho tambem conta.
+    # Node.js: the system one, if it is 20 or newer and is not in a version manager folder
+    # (nvm, fnm, volta, mise...), which moves around. Otherwise, the official one from nodejs.org in a folder for the agent only.
+    # nvm-windows leaves a link at C:\Program Files\nodejs: the target of each link in the path counts too.
     function NodeDeGerenciador($caminho) {
       $vistos = @($caminho)
       $p = $caminho
@@ -76,7 +76,7 @@ function Install-SpecialistAgent {
       $node = $nodeProprio
     }
 
-    # O pacote do agente: das Releases do GitHub, conferido pelo sha256 do site (duas origens diferentes).
+    # The agent package: from the GitHub Releases, checked against the site's sha256 (two different sources).
     # Package URL rule (case-sensitive, same as urlDoPacote in apps/gerenciador/src/agente/pacote.ts): Howlks/specialist-gerenciador
     # or HerbertJulio/specialist-agent (owner transition). Never Howlks/specialist-agent, which is another repository.
     if ($env:SA_PACOTE) {
@@ -109,11 +109,11 @@ function Install-SpecialistAgent {
     $versao = (& $node -p 'require(process.argv[1]).version' (Join-Path $pkg 'package\package.json')).Trim()
     $destino = Join-Path $raiz "agente\versoes\$versao"
     New-Item -ItemType Directory -Path (Split-Path $destino) -Force | Out-Null
-    # Desliga o agente (ele usa a pasta da versao) e so entao troca; se a pasta velha nao sair, para com erro.
+    # Stops the agent (it uses the version folder) and only then swaps; if the old folder does not go away, stops with an error.
     $carregador = Join-Path $raiz 'agente\iniciar.mjs'
     if (Test-Path -LiteralPath $carregador) { try { & $node $carregador agente parar *> $null } catch { } }
-    # Troca sem perder a versao: a velha sai de lado por renomeacao (falha sem apagar nada), a nova entra
-    # e so depois a velha e apagada. Se a nova nao entrar, a velha volta.
+    # Swaps without losing the version: the old one moves aside by rename (fails without deleting anything), the new one goes in
+    # and only then the old one is deleted. If the new one does not go in, the old one comes back.
     $velho = "$destino.velho"
     if (Test-Path -LiteralPath $velho) { Remove-Item -LiteralPath $velho -Recurse -Force -ErrorAction SilentlyContinue }
     $guardou = $false

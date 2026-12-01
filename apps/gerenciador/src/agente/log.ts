@@ -1,5 +1,5 @@
-// Registro do agente em JSON, uma linha por evento, em ~/.specialist-agent/logs/agente.log (gira em 1 MB).
-// Nunca registra o código secreto, tokens da conta nem o conteúdo dos arquivos do usuário.
+// Agent log in JSON, one line per event, in ~/.specialist-agent/logs/agente.log (rotates at 1 MB).
+// Never logs the secret code, account tokens nor the content of the user's files.
 import { appendFileSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -25,21 +25,21 @@ export function criarLog({ dir, console: noConsole = false, agora = () => new Da
       try {
         if (statSync(arquivo).size > LIMITE) renameSync(arquivo, arquivo + '.1')
       } catch {
-        // primeiro registro
+        // first log entry
       }
       appendFileSync(arquivo, linha, { mode: 0o600 })
     } catch {
-      // sem disco: o agente segue funcionando
+      // no disk: the agent keeps working
     }
   }
 
   return { info: (m, e) => gravar('info', m, e), aviso: (m, e) => gravar('aviso', m, e), erro: (m, e) => gravar('erro', m, e) }
 }
 
-/** Mensagem de erro curta, sem pilha. */
+/** Short error message, without a stack. */
 export const textoErro = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300)
 
-/** Como textoErro, mas sem o caminho da pasta do usuário (vira "~"): erros de arquivo trazem o caminho completo. */
+/** Like textoErro, but without the home folder path (becomes "~"): file errors carry the full path. */
 export function textoErroSemCaminho(e: unknown, homes: (string | undefined)[] = [process.env.SA_HOME, homedir()]): string {
   let t = textoErro(e)
   for (const h of homes) if (h && h.length > 1) t = t.split(h).join('~').split(h.replace(/\\/g, '/')).join('~')

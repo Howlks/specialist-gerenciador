@@ -1,4 +1,4 @@
-// Pré-requisitos: passos de instalar o que falta, por sistema.
+// Prerequisites: steps to install what is missing, per system.
 import { expect, it } from 'vitest'
 import { prereqSteps } from '../src/prereqs.ts'
 

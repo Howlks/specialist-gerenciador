@@ -1,5 +1,5 @@
 'use client'
-// Qual item está aberto na gaveta de detalhes.
+// Which item is open in the details drawer.
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { existeItem } from '@/lib/catalogo'
 

@@ -1,4 +1,4 @@
-// Executa o plano de instalação no terminal, passo a passo, e mostra o resumo.
+// Runs the install plan in the terminal, step by step, and shows the summary.
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
@@ -11,7 +11,7 @@ import { stepText } from './print.ts'
 
 const pathKey = () => Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') || 'PATH'
 
-/** Programas recém-instalados (uv, Claude Code, Homebrew) ficam nestas pastas. */
+/** Freshly installed programs (uv, Claude Code, Homebrew) live in these folders. */
 function extendPath(os: OS, home: string, more: string[] = []) {
   const key = pathKey()
   const parts = (process.env[key] || '').split(delimiter).filter(Boolean)
@@ -29,19 +29,19 @@ function refreshPath(os: OS, home: string) {
       const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')"], { encoding: 'utf8', windowsHide: true })
       if (r.status === 0 && r.stdout) more = r.stdout.trim().split(';').filter(Boolean)
     } catch {
-      // sem PowerShell: segue com o PATH atual
+      // no PowerShell: continues with the current PATH
     }
   }
   extendPath(os, home, more)
 }
 
-/** O código do erro do sistema (EACCES, ENOTDIR...), entre parênteses, quando existe. */
+/** The system error code (EACCES, ENOTDIR...), in parentheses, when there is one. */
 const codigoDoErro = (err: unknown) => {
   const code = (err as NodeJS.ErrnoException | null)?.code
   return code ? ` (${code})` : ''
 }
 
-/** Cria a pasta; sem permissão (ou com um arquivo no caminho), avisa e devolve false em vez de lançar. */
+/** Creates the folder; without permission (or with a file in the path), warns and returns false instead of throwing. */
 function criarPasta(path: string, indent: string): boolean {
   try {
     mkdirSync(path, { recursive: true })
@@ -53,14 +53,14 @@ function criarPasta(path: string, indent: string): boolean {
 }
 
 /**
- * O que o passo fez: `rodou` (mexeu no disco ou rodou um comando), `pulou` (seguiu sem mudar nada:
- * aviso, link, pasta que já existia, marketplace já adicionado) ou `falhou` (para o item).
+ * What the step did: `rodou` (touched the disk or ran a command), `pulou` (went on without changing anything:
+ * warning, link, folder that already existed, marketplace already added) or `falhou` (stops the item).
  */
 type Feito = 'rodou' | 'pulou' | 'falhou'
 
 function runStep(s: Step, indent: string): Feito {
   if (s.type === 'mkdir') {
-    // Pasta que já existia não é sobra deste erro: pode ter a instalação de antes.
+    // A folder that already existed is not a leftover of this error: it may hold the previous installation.
     const jaExistia = existsSync(s.path)
     if (!criarPasta(s.path, indent)) return 'falhou'
     return jaExistia ? 'pulou' : 'rodou'
@@ -70,12 +70,12 @@ function runStep(s: Step, indent: string): Feito {
     return 'pulou'
   }
   if (s.type === 'open') {
-    // Não abre o navegador sozinho: mostra o link para a pessoa abrir quando quiser.
+    // Does not open the browser on its own: shows the link for the user to open whenever they want.
     say(`${indent}Abra no navegador quando quiser: ${s.url}`)
     return 'pulou'
   }
   if (s.type === 'exec' && s.unlessExists && existsSync(s.unlessExists)) {
-    // Pasta que já existe só é reaproveitada se for um clone do mesmo endereço; nada nela é mudado.
+    // A folder that already exists is only reused if it is a clone of the same address; nothing in it is changed.
     if (s.cloneOf && conferirClone(s.unlessExists, s.cloneOf) !== 'mesmo') {
       say(c.red(wrap(`A pasta ${tilde(s.unlessExists)} já existe e não é um clone de ${s.cloneOf}. Não mexi nela: mova ou apague a pasta e rode de novo.`, indent.length)))
       return 'falhou'
@@ -118,10 +118,10 @@ export interface Summary {
   failed: PlannedItem[]
 }
 
-/** Executa o plano na ordem e devolve o resumo. */
+/** Runs the plan in order and returns the summary. */
 export function executePlan(plan: Plan): Summary {
   if (!criarPasta(plan.base, '  ')) {
-    // Sem a pasta base nada roda: todo item ativo fica com problema e o resumo sai mesmo assim.
+    // Without the base folder nothing runs: every active item gets a problem and the summary comes out anyway.
     say(c.red('  Nada foi instalado.'))
     const summary: Summary = { ok: [], manual: [], skipped: plan.items.filter((it) => it.status === 'skip'), failed: plan.items.filter((it) => it.status !== 'skip') }
     printSummary(summary, plan, { semPasta: true })
@@ -151,7 +151,7 @@ export function executePlan(plan: Plan): Summary {
     say('  ' + c.cyan(`[${n}/${active.length}] ${it.m.name}`))
     const lacking = it.m.need.filter((id) => still.has(id))
     if (lacking.length) say(c.yellow(`    Atenção: falta ${lacking.map((id) => plan.labels[id] || id).join(', ')}. Pode não funcionar.`))
-    // Passos que mexeram no disco antes de um erro: nada é desfeito sozinho, então a pessoa fica sabendo quais foram.
+    // Steps that touched the disk before an error: nothing is undone on its own, so the user gets to know which ones.
     const rodaram: Step[] = []
     const ok = it.steps.every((s) => {
       const feito = runStep(s, '    ')

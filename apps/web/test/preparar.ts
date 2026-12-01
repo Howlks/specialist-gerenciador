@@ -1,9 +1,9 @@
-// Antes de cada arquivo de teste: localStorage limpo e o estado em memória esquecido.
+// Before each test file: localStorage cleared and the in-memory state forgotten.
 import { afterEach, vi } from 'vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { _recarregarEstado } from '@/lib/estado'
 
-// Numa máquina ocupada, a tela demora mais que o 1 s padrão para mudar depois de uma resposta.
+// On a busy machine, the screen takes longer than the default 1 s to change after a response.
 configure({ asyncUtilTimeout: 5000 })
 
 afterEach(() => {
@@ -12,13 +12,13 @@ afterEach(() => {
   _recarregarEstado()
 })
 
-// O jsdom não tem matchMedia: as telas só leem, então basta responder "não".
+// jsdom has no matchMedia: the screens only read it, so answering "no" is enough.
 if (!window.matchMedia) {
   window.matchMedia = (media: string) =>
     ({ matches: false, media, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false }) as MediaQueryList
 }
 
-// Fora do Next não há roteador: as telas só precisam de push, replace e da rota atual.
+// Outside Next there is no router: the screens only need push, replace and the current route.
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => '/',

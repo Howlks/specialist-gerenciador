@@ -1,6 +1,6 @@
-// O controlador no terminal (contexto, biblioteca, perfil) e no conector MCP (achar_skills, carregar_skill,
-// ativar_perfil, --compacto). Tudo numa pasta de usuário falsa: o ~/.claude, ~/.cursor e ~/.codex de verdade
-// não são tocados.
+// The controller in the terminal (contexto, biblioteca, perfil) and in the MCP connector (achar_skills, carregar_skill,
+// ativar_perfil, --compacto). Everything in a fake home folder: the real ~/.claude, ~/.cursor and ~/.codex
+// are not touched.
 import { describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -17,7 +17,7 @@ import { createTools, listaDeFerramentas, podar, TOOLS } from '../src/mcp/tools.
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 const { catalog } = loadCliCatalog()
 
-/** Roda o terminal de verdade com a pasta falsa como pasta do usuário e o projeto falso como pasta atual. */
+/** Runs the real terminal with the fake folder as the home folder and the fake project as the current folder. */
 function rodar(casa: ReturnType<typeof montarCasa>, ...args: string[]) {
   const env = { ...process.env, NO_COLOR: '1', HOME: casa.home, USERPROFILE: casa.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', ENABLE_TOOL_SEARCH: '', SPECIALIST_CATALOG_URL: '' }
   const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: casa.projeto, timeout: 60000 })
@@ -45,7 +45,7 @@ describe('argumentos', () => {
     expect(iaDoCliente('claude-code')).toBe('claude')
     expect(iaDoCliente('cursor-vscode')).toBe('cursor')
     expect(iaDoCliente('codex-mcp-client')).toBe('codex')
-    // Sem initialize, ou com outro nome, o cliente é desconhecido: nunca vira Claude Code por padrão (R5).
+    // Without initialize, or with another name, the client is unknown: it never becomes Claude Code by default (R5).
     expect(iaDoCliente(undefined)).toBeNull()
     expect(iaDoCliente('xyz')).toBeNull()
     expect(iaDoCliente('')).toBeNull()
@@ -62,7 +62,7 @@ describe('conector MCP: modo compacto', { timeout: 30000 }, () => {
     const tamanho = (x: unknown) => JSON.stringify(x).length
     expect(tamanho(curto.result.tools)).toBeLessThan(tamanho(normal.result.tools) * 0.6)
     expect(JSON.stringify(curto.result.tools)).not.toContain('"description":"Words to search')
-    // O campo curta é só nosso: não vai para o cliente.
+    // The curta field is ours only: it does not go to the client.
     expect(normal.result.tools.every((t: any) => Object.keys(t).sort().join() === 'description,inputSchema,name')).toBe(true)
     expect(listaDeFerramentas(true).find((t) => t.name === 'install_plan')!.description).toMatch(/advancedUse/)
   })
@@ -93,12 +93,12 @@ describe('conector MCP: achar, carregar e ativar perfil', { timeout: 30000 }, ()
     const opcoes = { compacto: true, cliente: (n: string | undefined) => (ia = iaDoCliente(n)) }
     const chamar = async (name: string, args: Record<string, unknown>) => JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name, arguments: args } }, tools, 'v1', opcoes)) as any).result.content[0].text)
 
-    // Antes do initialize o cliente é desconhecido: nada muda e a resposta lista os clientes atendidos.
+    // Before initialize the client is unknown: nothing changes and the response lists the supported clients.
     const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const antes = foto()
     const semInit = { ativar: await chamar('ativar_perfil', { nome: 'video' }), achar: await chamar('achar_skills', { tarefa: 'video with captions' }), carregar: await chamar('carregar_skill', { id: 'claude:skill:remotion-video' }) }
     expect(semInit.ativar.error).toMatch(/claude-code.*cursor.*codex/)
-    // No modo compacto a lista vazia é podada; sem ele, sai itens: [] e o aviso.
+    // In compact mode the empty list is pruned; without it, itens: [] and the warning come out.
     expect(await tools.achar_skills!({ tarefa: 'video with captions' })).toMatchObject({ itens: [], aviso: expect.stringMatching(/claude-code.*cursor.*codex/) })
     expect(semInit.achar.aviso).toMatch(/claude-code.*cursor.*codex/)
     expect(semInit.carregar.error).toMatch(/claude-code.*cursor.*codex/)
@@ -118,12 +118,12 @@ describe('conector MCP: achar, carregar e ativar perfil', { timeout: 30000 }, ()
     expect((await chamar('carregar_skill', {})).error).toBeTruthy()
     expect((await chamar('achar_skills', { tarefa: '' })).error).toBeTruthy()
 
-    // O Cursor pergunta: vê a biblioteca dele.
+    // Cursor asks: it sees its own library.
     await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'cursor-vscode' } } }, tools, 'v1', opcoes)
     expect((await chamar('achar_skills', { tarefa: 'tailwind landing page' })).itens[0].id).toBe('cursor:skill:cursor-web')
 
     await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'claude-code' } } }, tools, 'v1', opcoes)
-    // O conector nunca muda o disco: devolve o que o perfil ligaria e guardaria, e o comando que a pessoa roda (R4).
+    // The connector never changes the disk: it returns what the profile would enable and stash, and the command the user runs (R4).
     const antesDoPerfil = foto()
     const perfil = await chamar('ativar_perfil', { nome: 'video' })
     expect(perfil.perfil).toBe('video')
@@ -133,7 +133,7 @@ describe('conector MCP: achar, carregar e ativar perfil', { timeout: 30000 }, ()
     expect(perfil.comando).toBe('specialist-agent perfil video')
     expect(perfil.voltar).toBeUndefined()
     expect(perfil.confirmado).toBeUndefined()
-    // "confirmado: true" não existe: a IA não confirma por ela.
+    // "confirmado: true" does not exist: the AI does not confirm for them.
     const tentou = await chamar('ativar_perfil', { nome: 'video', confirmado: true })
     expect(tentou.comando).toBe('specialist-agent perfil video')
     expect(foto()).toEqual(antesDoPerfil)
@@ -192,7 +192,7 @@ describe('terminal: contexto, biblioteca e perfil', { timeout: 120000 }, () => {
     expect(ambiguo.code).toBe(1)
     expect(ambiguo.out + ambiguo.err).toContain('claude:comando:frontend-ui, claude:skill:frontend-ui')
     expect(existsSync(join(casa.home, '.claude', 'skills', 'remotion-video', 'SKILL.md'))).toBe(true)
-    // Alvo que existe só numa IA vale só nela.
+    // A target that exists only in one AI applies only to it.
     expect(rodar(casa, 'biblioteca', 'guardar', 'cursor-web', 'blender').code).toBe(0)
     expect(existsSync(join(casa.home, '.cursor', 'skills', 'cursor-web'))).toBe(false)
   })

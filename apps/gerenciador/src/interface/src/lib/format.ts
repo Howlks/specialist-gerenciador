@@ -1,4 +1,4 @@
-// Números, tamanhos e datas no idioma da janela.
+// Numbers, sizes and dates in the window language.
 import type { Lang } from '../../../shared/types'
 
 const DAY = 864e5
@@ -28,7 +28,7 @@ export function rel(iso: string | null | undefined, lang: Lang, now = Date.now()
   return rtf.format(Math.round(diff / (86400 * 365)), 'year')
 }
 
-/** Dia (2026-11-01) em palavras: hoje, ontem, há 3 dias. */
+/** Day (2026-11-01) in words: today, yesterday, 3 days ago. */
 export function relDay(day: string | null | undefined, lang: Lang, nowDate = new Date()): string {
   if (!day) return ''
   const hoje = Date.UTC(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate())
@@ -39,7 +39,7 @@ export function relDay(day: string | null | undefined, lang: Lang, nowDate = new
   return rel(day + 'T12:00:00', lang, nowDate.getTime())
 }
 
-/** Dia local no formato 2026-11-01. */
+/** Local day in the 2026-11-01 format. */
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export const lastDays = (n: number, now = Date.now()) => Array.from({ length: n }, (_, i) => dayKey(new Date(now - (n - 1 - i) * DAY)))

@@ -10,12 +10,12 @@ interface ChipProps {
   pressed: boolean
   onClick: () => void
   count?: number
-  /** Sem resultado com este valor: apagado e sem clique (a não ser que já esteja marcado). */
+  /** No result with this value: dimmed and not clickable (unless it is already checked). */
   disabled?: boolean
   children: ReactNode
 }
 
-/** Filtro que liga e desliga (aria-pressed). */
+/** Filter that turns on and off (aria-pressed). */
 export function Chip({ pressed, onClick, count, disabled, children }: ChipProps) {
   return (
     <button type="button" className={s.chip} aria-pressed={pressed} disabled={disabled && !pressed} onClick={onClick}>
@@ -25,7 +25,7 @@ export function Chip({ pressed, onClick, count, disabled, children }: ChipProps)
   )
 }
 
-/** Mesma aparência, só para mostrar (sem clique). */
+/** Same look, display only (no click). */
 export function StaticChip({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <span className={cx(s.chip, s.static)} title={title}>

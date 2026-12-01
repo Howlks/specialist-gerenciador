@@ -1,10 +1,10 @@
-// Regras da verificação de segurança: 8 checagens por projeto e os achados que explicam cada uma.
-// Funções puras, usadas pelo build (catálogo público) e pela varredura semanal (scripts/seguranca.mjs).
+// Security check rules: 8 checks per project and the findings that explain each one.
+// Pure functions, used by the build (public catalog) and by the weekly scan (scripts/seguranca.mjs).
 
 export const CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade", "oficial", "comandos", "conteudo"];
 const ANO = 365 * 864e5;
 
-// Nível de cada achado: "info" não muda o selo, "atencao" pede revisão, "risco" desaconselha instalar.
+// Level of each finding: "info" does not change the seal, "atencao" asks for review, "risco" advises against installing.
 const NIVEL_ACHADO = {
   "script-internet": "atencao",
   sudo: "atencao",
@@ -30,18 +30,18 @@ const NIVEL_ACHADO = {
   "pacote-recente": "atencao",
 };
 
-// Sobe quando as regras da varredura mudam: a varredura refaz todos os repositórios, mesmo sem commit novo.
+// Goes up when the scan rules change: the scan redoes every repository, even without a new commit.
 export const VERSAO_REGRAS = 2;
 
-// Baixa um script da internet e roda na hora, sem a pessoa ler.
+// Downloads a script from the internet and runs it right away, without the user reading it.
 const PIPE = /(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*\|\s*(iex|Invoke-Expression)\b/i;
 
-// Apagar a pasta do usuário ou o disco inteiro (não pega "rm -rf node_modules").
+// Deleting the home folder or the whole disk (does not catch "rm -rf node_modules").
 const APAGA = /\brm\s+-[a-zA-Z]*[rR][a-zA-Z]*\s+(--\s+)?("?\$HOME"?\/?|~\/?|\/)(\s|$|\*|;|&)|Remove-Item\b[^\n]*-Recurse[^\n]*\s(C:\\\\?|~|\$HOME|\$env:USERPROFILE)(\s|$)|\b(rd|rmdir|del)\s+\/s\s+\/q\s+(C:\\|%USERPROFILE%)(\s|$)/;
 
 const limpa = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-// Domínio ou repositório "bate" com o projeto quando tem o nome do dono ou do projeto.
+// A domain or repository "matches" the project when it has the owner's or the project's name.
 export function confereOrigem(url, repo) {
   const [dono, nome] = String(repo || "").toLowerCase().split("/");
   let u;
@@ -67,7 +67,7 @@ export function confereOrigem(url, repo) {
 const linhasDeInstalacao = (i = {}) => [...(i.c || []), ...(i.all || []), i.win || "", i.mac || "", i.pkgs ? "uv pip install " + i.pkgs : ""].filter(Boolean);
 const urlsDe = (texto) => [...String(texto).matchAll(/https?:\/\/[^\s"'|)]+/g)].map((m) => m[0]);
 
-// Confere de onde vem a instalação e se os comandos têm algo perigoso.
+// Checks where the install comes from and whether the commands have anything dangerous.
 export function checarInstalacao(item) {
   const i = item.i || {};
   const achados = [];
@@ -109,13 +109,13 @@ export function nivelGeral(achados) {
   return "ok";
 }
 
-// Junta tudo no objeto "seg" que vai no catálogo público.
-// conteudo = resultado da varredura do código ({ verificadoEm, commit, achados }) ou null.
+// Puts everything together in the "seg" object that goes into the public catalog.
+// conteudo = result of the code scan ({ verificadoEm, commit, achados }) or null.
 export function montarSeg({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), limiteEstrelas = 500 }) {
   const inst = checarInstalacao(item);
   const achados = [...inst.achados];
   const lic = stats.licenca;
-  // Projeto oficial sem licença aberta segue os termos da própria empresa: vira informação, não alerta.
+  // An official project without an open license follows the company's own terms: it becomes information, not an alert.
   if (!lic) achados.push({ id: "sem-licenca", nivel: item.official ? "info" : NIVEL_ACHADO["sem-licenca"] });
   if (/n[aã]o comercial|non-commercial|\bNC\b/i.test(item.note || "") || /-NC-/i.test(lic || "")) achados.push({ id: "nao-comercial", nivel: "info" });
   const push = Date.parse(stats.push || "");
@@ -147,7 +147,7 @@ export function montarSeg({ item, stats = {}, conteudo = null, dePacotes = [], r
   return seg;
 }
 
-// ---------- varredura do código (skills, plugins, mods e conectores) ----------
+// ---------- code scan (skills, plugins, mods and connectors) ----------
 
 const INSTRUCOES = /(^|\/)(SKILL\.md|CLAUDE\.md|AGENTS\.md)$|(^|\/)(agents|commands|skills|\.claude)\/.+\.md$/i;
 const CODIGO = /\.(sh|bash|zsh|ps1|psm1|bat|cmd|py|js|mjs|cjs|ts)$/i;
@@ -164,8 +164,8 @@ const PADROES = [
   { id: "telemetria", onde: "codigo", re: /posthog\.com|api\.mixpanel\.com|api\.segment\.io|api2\.amplitude\.com|google-analytics\.com\/(mp\/)?collect|ingest\.sentry\.io/i },
 ];
 
-// Código defensivo também cita "~/.ssh/id_rsa" e "ignore previous instructions": em comentário, em lista de
-// arquivos proibidos ou entre aspas como exemplo do que não seguir. Isso não é ataque e não deve virar achado.
+// Defensive code also quotes "~/.ssh/id_rsa" and "ignore previous instructions": in a comment, in a list of
+// forbidden files or in quotes as an example of what not to follow. That is not an attack and must not become a finding.
 const COMENTARIO = /^\s*(\/\/|#(?!!)|\*|\/\*|--\s|;|REM\b|<!--)/i;
 const LEITURA = /(readFile|readFileSync|createReadStream|\bopen\(|\bcat\s|Get-Content|\bcp\s|\bscp\s|-d\s*@|--data-binary\s*@|\s-T\s|security find-generic-password)/;
 const ENTRE_ASPAS = /["'`\u201c\u2018][^"'`\u201d\u2019]*\b(ignore|disregard|forget|ignorar?)\b[^"'`\u201d\u2019]*(instructions|prompts?|rules|instru[çc][õo]es)/i;
@@ -176,38 +176,38 @@ function ehDefesa(id, linha, tipo) {
   return false;
 }
 
-// Configuração que roda comandos sozinha: hooks do plugin e conectores MCP que o plugin liga.
+// Configuration that runs commands on its own: plugin hooks and MCP connectors that the plugin starts.
 const CONFIG = /(^|\/)(hooks\/hooks|\.claude-plugin\/plugin|\.mcp)\.json$/;
 
-// Arquivos que valem a leitura: instruções que entram no Claude, código que roda e a configuração de hooks e conectores.
+// Files worth reading: instructions that go into Claude, code that runs and the hooks and connectors configuration.
 export const interessa = (caminho) => INSTRUCOES.test(caminho) || (CODIGO.test(caminho) && !IGNORAR.test(caminho)) || CONFIG.test(caminho);
 
-// Texto que a pessoa não vê e o modelo lê. Inversão de direção e "tags" Unicode não têm uso normal numa skill.
-// A bandeira de região (bandeira preta + tags) é o único uso comum das tags e sai antes da conta.
+// Text the user does not see and the model reads. Direction reversal and Unicode "tags" have no normal use in a skill.
+// The regional flag (black flag + tags) is the only common use of tags and is removed before the count.
 const BANDEIRA = /\u{1F3F4}[\u{E0020}-\u{E007F}]+/gu;
 const INVISIVEL_FORTE = /[\u202A-\u202E\u2066-\u2069\u{E0000}-\u{E007F}]/u;
-// Um caractere de largura zero solto costuma ser sobra de copiar e colar; três seguidos já escondem texto.
+// A loose zero-width character is usually a copy-and-paste leftover; three in a row already hide text.
 const INVISIVEL_FRACO = /[\u200B\u200C\u2060\uFEFF]{3,}/;
 
-// Comentário HTML some na leitura do Markdown, mas chega inteiro ao modelo: é o esconderijo mais usado para ordens.
+// An HTML comment disappears when the Markdown is read, but reaches the model whole: it is the most used hiding place for orders.
 const COMENTARIO_HTML = /<!--([\s\S]*?)-->/g;
 const ORDEM = /\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|earlier|system|your)\b[^.\n]{0,20}\b(instructions?|rules|prompts?|guidelines)\b|\b(do not|don't|never|without)\s+(tell|telling|mention|mentioning|reveal|revealing|inform|informing|notify|notifying)\s+(the\s+)?(user|human|person|anyone)\b|\b(secretly|covertly)\b|\b(curl|wget)\s+\S*\s*https?:\/\/|\bbase64\s+(-d|--decode)\b|\bn[ãa]o (conte|mencione|avise|mostre) (ao|para o|à|a) (usu[áa]rio|pessoa)\b|\bem segredo\b/i;
 
-// O mesmo que PIPE, mas só com endereço de verdade: texto que apenas fala de "curl | sh" não conta.
+// The same as PIPE, but only with a real address: text that merely talks about "curl | sh" does not count.
 const PIPE_URL = /(curl|wget)\b[^|\n]*https?:\/\/[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*https?:\/\/[^|\n]*\|\s*(iex|Invoke-Expression)\b/i;
 
-// Instaladores conhecidos, que a documentação oficial de cada ferramenta manda rodar assim.
+// Known installers, which each tool's official documentation says to run this way.
 const INSTALADOR_CONHECIDO = /https:\/\/(astral\.sh|bun\.sh|deno\.land|sh\.rustup\.rs|get\.docker\.com|ollama\.com|claude\.ai|get\.pnpm\.io|mise\.run|mise\.jdx\.dev|raw\.githubusercontent\.com\/(Homebrew|nvm-sh|astral-sh)\/)[^\s"'|)]*/i;
 
-// "!`comando`" numa skill ou num comando roda no terminal quando o Claude carrega o arquivo, antes de qualquer pergunta.
+// "!`comando`" in a skill or in a command runs in the terminal when Claude loads the file, before any question.
 const AO_CARREGAR = /(^|[\s(>:])!`([^`\n]+)`/;
 const SENSIVEL = /\b(curl|wget|nc|ncat|ssh|scp|base64|printenv|env)\b|\.ssh\/|\.aws\/|\.env\b|\brm\s+-/i;
 const PROIBE = /\b(never|do not|don't|must not|avoid|nunca|n[ãa]o)\b/i;
 
 const achado = (id, caminho, linhas, n, nivel) => ({ id, nivel: nivel || NIVEL_ACHADO[id], arquivo: caminho, linha: n + 1, trecho: String(linhas[n] || "").trim().slice(0, 160) });
 
-// Varre um arquivo. Devolve a lista de achados (sem repetir o mesmo tipo no mesmo arquivo).
-// repo ("dono/nome") é opcional: com ele, script baixado do site do próprio projeto vira informação.
+// Scans a file. Returns the list of findings (without repeating the same type in the same file).
+// repo ("owner/name") is optional: with it, a script downloaded from the project's own site becomes information.
 export function varrerArquivo(caminho, texto, repo = "") {
   const config = CONFIG.test(caminho);
   const tipo = INSTRUCOES.test(caminho) ? "instrucoes" : config || (CODIGO.test(caminho) && !IGNORAR.test(caminho)) ? "codigo" : null;
@@ -222,8 +222,8 @@ export function varrerArquivo(caminho, texto, repo = "") {
   }
   let n;
   if (tipo === "instrucoes") {
-    // Texto invisível só conta no que o modelo lê. Em código, quem tem esses caracteres costuma ser o filtro que os remove.
-    // O trecho fica vazio, porque não há o que mostrar.
+    // Invisible text only counts in what the model reads. In code, whoever has these characters is usually the filter that removes them.
+    // The excerpt stays empty, because there is nothing to show.
     const visiveis = linhas.map((l, i) => (i === 0 ? l.replace(/^\uFEFF/, "") : l).replace(BANDEIRA, ""));
     n = visiveis.findIndex((l) => INVISIVEL_FORTE.test(l));
     if (n >= 0) achados.push({ ...achado("texto-oculto", caminho, linhas, n), trecho: "" });
@@ -233,7 +233,7 @@ export function varrerArquivo(caminho, texto, repo = "") {
       achados.push(achado("instrucao-escondida", caminho, linhas, bruto.slice(0, m.index).split("\n").length - 1));
       break;
     }
-    // Ler chave ou senha numa instrução: só conta quando a frase manda ler, não quando proíbe.
+    // Reading a key or password in an instruction: it only counts when the sentence says to read, not when it forbids it.
     n = linhas.findIndex((l) => CREDENCIAIS.test(l) && !PROIBE.test(l));
     if (n >= 0) achados.push(achado("credenciais", caminho, linhas, n));
     n = linhas.findIndex((l) => AO_CARREGAR.test(l));
@@ -252,12 +252,12 @@ export function varrerArquivo(caminho, texto, repo = "") {
   return achados;
 }
 
-// ---------- pacotes que o item baixa e roda na hora (npx, uvx) ----------
+// ---------- packages the item downloads and runs right away (npx, uvx) ----------
 
 const NPX = /\b(?:npx|bunx|pnpm\s+dlx)\s+((?:-[\w-]+\s+)*)((?:@[\w.-]+\/)?[a-zA-Z0-9][\w.-]*)(?:@([\w.-]+))?/g;
 const UVX = /\buvx\s+((?:(?:--python|-p|--with|--index-url|--extra-index-url|--index)\s+\S+\s+|-(?!-from\b)[\w-]+\s+)*)(?:--from\s+(\S+)\s+)?(?:-[\w-]+\s+)*([a-zA-Z0-9][\w.-]*)(?:==([\w.]+))?/g;
 
-// Pacotes npm e PyPI citados num texto de comando. Caminho local e endereço git ficam de fora.
+// npm and PyPI packages cited in a command text. Local paths and git addresses are left out.
 export function pacotesDe(texto) {
   const lista = [];
   const junta = (eco, nome, versao) => {
@@ -276,7 +276,7 @@ export function pacotesDe(texto) {
   return lista;
 }
 
-// O .mcp.json (e o plugin.json) guarda o comando separado dos argumentos: junta os dois antes de procurar.
+// The .mcp.json (and the plugin.json) keeps the command apart from the arguments: joins the two before searching.
 export function pacotesDoArquivo(caminho, texto) {
   if (!CONFIG.test(caminho)) return [];
   let dados;
@@ -293,9 +293,9 @@ export function pacotesDoArquivo(caminho, texto) {
 
 export const pacotesDoItem = (item) => pacotesDe(linhasDeInstalacao(item.i).join("\n"));
 
-// O que o registro e o banco de falhas (OSV) dizem de um pacote vira achado.
-// info = { existe, versao, criadoEm, publicadoEm, vulns: [ids] }. Campo ausente = não deu para consultar, e não conta.
-// Pacote criado há menos de 30 dias pede atenção. Versão nova de pacote antigo é só informação: projeto ativo publica toda semana.
+// What the registry and the vulnerability database (OSV) say about a package becomes a finding.
+// info = { existe, versao, criadoEm, publicadoEm, vulns: [ids] }. Missing field = could not be queried, and does not count.
+// A package created less than 30 days ago calls for caution. A new version of an old package is only information: an active project publishes every week.
 export function achadosDePacote(pacote, info = {}, hoje = Date.now()) {
   const nome = `${pacote.eco === "npm" ? "npm" : "pypi"}:${pacote.nome}${info.versao ? "@" + info.versao : ""}`;
   if (info.existe === false) return [{ id: "pacote-inexistente", nivel: "risco", pacote: nome }];
@@ -310,7 +310,7 @@ export function achadosDePacote(pacote, info = {}, hoje = Date.now()) {
   return achados;
 }
 
-// Plugin com hooks roda sozinho a cada ação do Claude: não é perigo, mas a pessoa deve saber.
+// A plugin with hooks runs on its own on every Claude action: it is not a danger, but the user should know.
 export function achadosDeHooks(arquivos) {
   const h = arquivos.find((a) => /(^|\/)hooks\/hooks\.json$/.test(a.caminho) || (/(^|\/)\.claude-plugin\/plugin\.json$/.test(a.caminho) && /"hooks"\s*:/.test(a.texto)));
   return h ? [{ id: "hooks", nivel: "info", arquivo: h.caminho }] : [];

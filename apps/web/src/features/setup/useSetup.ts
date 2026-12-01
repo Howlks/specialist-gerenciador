@@ -1,5 +1,5 @@
 'use client'
-// Ligar e desligar itens do Meu setup, com os avisos.
+// Enabling and disabling My setup items, with the warnings.
 import { useMemo } from 'react'
 import { itemPorId } from '@/lib/catalogo'
 import { mudarEstado } from '@/lib/estado'

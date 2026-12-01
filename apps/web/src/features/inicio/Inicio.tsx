@@ -1,5 +1,5 @@
 'use client'
-// O início: hero, os três cartões rápidos e as vitrines (app, packs, confiança, mods, populares, novos…).
+// The home page: hero, the three quick cards and the showcases (app, packs, trust, mods, popular, new...).
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ITENS, LIMITE_ESTRELAS, PACKS } from '@/lib/catalogo'

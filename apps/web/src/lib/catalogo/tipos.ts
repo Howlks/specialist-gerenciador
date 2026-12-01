@@ -1,4 +1,4 @@
-// Tipos do catálogo público (catalog/catalog.json), o mesmo arquivo que o CLI e o app usam.
+// Types of the public catalog (catalog/catalog.json), the same file the CLI and the app use.
 import type { Previa, VideoCriador } from '@specialist-agent/core/midia'
 
 
@@ -31,7 +31,7 @@ interface Requisito {
   cpuFast?: number | boolean
 }
 
-/** Textos em inglês de um item ou pack. Vazio cai para o português. */
+/** English texts of an item or pack. Empty falls back to Portuguese. */
 export interface TextosEn {
   name?: string
   sub?: string
@@ -44,7 +44,7 @@ export interface TextosEn {
   poderes?: string[]
   goal?: string
   pitch?: string
-  /** Uso avançado: o aviso de risco e o da rede. */
+  /** Advanced use: the risk warning and the network one. */
   risco?: string
   rede?: string
 }
@@ -57,9 +57,9 @@ interface Github {
   push: string | null
   criado: string | null
   arquivado: boolean
-  /** Linguagem principal do repositório. */
+  /** Main language of the repository. */
   linguagem?: string | null
-  /** Tamanho do repositório no GitHub, em KB. */
+  /** Repository size on GitHub, in KB. */
   tamanho?: number | null
 }
 
@@ -109,12 +109,12 @@ export interface Item {
   i: Instalacao
   run?: string
   note?: string
-  /** Vídeos de criadores (YouTube ou Instagram), carregados só depois do clique. */
+  /** Creator videos (YouTube or Instagram), loaded only after the click. */
   videos?: VideoCriador[]
-  /** O mesmo pedido sem e com o item. */
+  /** The same request without and with the item. */
   previa?: Previa
   en?: TextosEn
-  /** Uso avançado: mostra o aviso "risco" (e "rede", quando o item abre uma porta na rede) antes de instalar. */
+  /** Advanced use: shows the "risco" warning (and "rede", when the item opens a network port) before installing. */
   avancado?: number | boolean
   risco?: string
   rede?: string
@@ -123,12 +123,12 @@ export interface Item {
   os: Record<SistemaOperacional, number>
   gh: Github
   seg?: Seg
-  /** Campos dos filtros que o catálogo informa além do que dá para deduzir. */
+  /** Filter fields the catalog provides beyond what can be inferred. */
   usos?: string[]
   alvos?: string[]
   acesso?: string
   offline?: number | boolean
-  /** Espaço livre em disco que ele pede, em GB (com os modelos). */
+  /** Free disk space it needs, in GB (with the models). */
   disco?: number
 }
 
@@ -141,9 +141,9 @@ export interface Pack {
   house?: number | boolean
   mods: string[]
   videos?: VideoCriador[]
-  /** O mesmo pedido sem e com o pack. */
+  /** The same request without and with the pack. */
   previa?: Previa
-  /** Pack de uso avançado: mostra o aviso "risco" antes de instalar. */
+  /** Advanced-use pack: shows the "risco" warning before installing. */
   avancado?: number | boolean
   risco?: string
   en?: TextosEn

@@ -1,5 +1,5 @@
 'use client'
-// O termo de responsabilidade: as mesmas frases do LEIA-ME do instalador.
+// The liability terms: the same sentences as the installer's LEIA-ME.
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Botao } from '@/components/Botao'
 import { Dialogo } from '@/components/Dialogo'

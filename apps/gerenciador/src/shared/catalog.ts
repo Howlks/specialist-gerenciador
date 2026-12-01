@@ -1,5 +1,5 @@
-// O catálogo (catalog/catalog.json) com os campos que a janela do app mostra.
-// A base vem do @specialist-agent/core; aqui entram textos em inglês, segurança, poderes e vídeo.
+// The catalog (catalog/catalog.json) with the fields that the app window shows.
+// The base comes from @specialist-agent/core; here go English texts, security, powers and video.
 import type {
   Ambiente as CoreAmbiente,
   Catalog as CoreCatalog,
@@ -43,21 +43,21 @@ export interface CatalogItem extends CoreItem {
   what: string
   lvl: string
   official?: number | boolean
-  /** De 2 a 4 frases curtas sobre o que o item faz. */
+  /** 2 to 4 short sentences about what the item does. */
   poderes?: string[]
-  /** Vídeos de criadores (YouTube ou Instagram), carregados só depois do clique. */
+  /** Creator videos (YouTube or Instagram), loaded only after the click. */
   videos?: VideoCriador[]
-  /** O mesmo pedido sem e com o item. */
+  /** The same request without and with the item. */
   previa?: Previa
   en?: ItemEnglish
   seg?: Security
   detect?: { skills?: string[]; cmd?: string[]; paths?: Partial<Record<OS, string[]>> }
-  /** Campos dos filtros que o catálogo informa além do que dá para deduzir. */
+  /** Filter fields that the catalog provides beyond what can be deduced. */
   usos?: string[]
   alvos?: string[]
   acesso?: string
   offline?: number | boolean
-  /** Espaço livre em disco que ele pede, em GB (com os modelos). */
+  /** Free disk space it needs, in GB (with the models). */
   disco?: number
 }
 

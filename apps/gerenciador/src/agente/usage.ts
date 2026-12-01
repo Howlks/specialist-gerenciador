@@ -1,5 +1,5 @@
-// Uso das skills, plugins, conectores e agentes, lido do histórico local do Claude Code (~/.claude/projects).
-// Nada sai do computador. Lê só o que foi acrescentado desde a última vez.
+// Usage of skills, plugins, connectors and agents, read from the local Claude Code history (~/.claude/projects).
+// Nothing leaves the computer. Reads only what was added since the last time.
 import { closeSync, openSync, readSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { UsageTotals } from '../shared/types.ts'
@@ -9,7 +9,7 @@ import { readJson, writeJson } from './files.ts'
 const CHUNK = 4 * 1024 * 1024
 const KEEP_DAYS = 400
 
-/** Dia local no formato 2026-11-01. */
+/** Local day in the format 2026-11-01. */
 export const dayOf = (iso: string | number | undefined): string | null => {
   const d = new Date(iso ?? '')
   if (Number.isNaN(d.getTime())) return null
@@ -36,14 +36,14 @@ function toolKeys(content: ToolUse[]): string[] {
     else if ((c.name === 'Task' || c.name === 'Agent') && c.input?.subagent_type) keys.push('agent:' + c.input.subagent_type)
     else if (c.name.startsWith('mcp__')) {
       const server = c.name.slice(5).split('__')[0] || ''
-      // Conector de plugin: "plugin_<plugin>_<servidor>". Os dois nomes podem ter "_": a chave guarda tudo, e a janela casa pelo inventário.
+      // Plugin connector: "plugin_<plugin>_<server>". Both names may have "_": the key keeps everything, and the window matches through the inventory.
       keys.push(server.startsWith('plugin_') ? 'plugin:' + server.slice(7) : 'mcp:' + server)
     }
   }
   return keys
 }
 
-/** Uma linha do histórico vira zero ou mais eventos "tipo:nome". */
+/** One history line becomes zero or more "tipo:nome" events. */
 export function eventsFromLine(line: string): { day: string; keys: string[] } | null {
   if (!line.includes('"tool_use"') && !line.includes('<command-name>')) return null
   let o: Line
@@ -91,7 +91,7 @@ interface UsageDb {
   updatedAt?: string
 }
 
-// Lê só os bytes novos de um arquivo e soma os eventos em rec.days. Corta nos bytes de "\n", que nunca está dentro de um caractere de vários bytes, e guarda o resto em bytes.
+// Reads only the new bytes of a file and adds the events to rec.days. Cuts at the "\n" bytes, which are never inside a multi-byte character, and keeps the rest in bytes.
 function readNew(path: string, rec: FileRecord, size: number) {
   const fd = openSync(path, 'r')
   const buf = Buffer.alloc(CHUNK)
@@ -122,7 +122,7 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
   let db: UsageDb | null = null
   const load = (): UsageDb => (db ||= readJson<UsageDb | null>(ctx.usageFile, null) || { versao: 1, files: {} })
 
-  /** Atualiza o índice. onProgress recebe {done, total}. */
+  /** Updates the index. onProgress receives {done, total}. */
   function refresh({ onProgress = () => {}, now = Date.now() }: { onProgress?: (p: { done: number; total: number }) => void; now?: number } = {}) {
     const data = load()
     const files = listTranscripts(ctx.projectsDir)
@@ -140,7 +140,7 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
         try {
           readNew(path, rec, st.size)
         } catch {
-          // arquivo sumiu no meio da leitura: tenta na próxima
+          // file disappeared in the middle of the read: tries next time
         }
       }
       rec.seen = now
@@ -148,19 +148,19 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
     }
     const cutoff = dayOf(now - KEEP_DAYS * 864e5) || ''
     for (const rec of Object.values(data.files)) for (const d of Object.keys(rec.days)) if (d < cutoff) delete rec.days[d]
-    // Transcript apagado (o Claude Code apaga os antigos) fica enquanto tem dias de uso; sem nenhum, sai do índice.
+    // A deleted transcript (Claude Code deletes the old ones) stays while it has usage days; with none, it leaves the index.
     const vistos = new Set(files)
     for (const [path, rec] of Object.entries(data.files)) if (!vistos.has(path) && !Object.keys(rec.days).length) delete data.files[path]
     data.updatedAt = new Date(now).toISOString()
     try {
       writeJson(ctx.usageFile, data)
     } catch {
-      // sem gravar o índice: lê tudo de novo na próxima
+      // without saving the index: reads everything again next time
     }
     return data
   }
 
-  /** Soma por chave nos últimos "days" dias. Também guarda o último dia de uso. */
+  /** Sums per key over the last "days" days. Also keeps the last day of use. */
   function totals(days = 30, now = Date.now()): UsageTotals {
     const data = load()
     const from = dayOf(now - (days - 1) * 864e5) || ''
@@ -182,4 +182,4 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
 
   return { refresh, totals }
 }
-// O uso de cada coisa instalada (as chaves de cada plugin, skill e conector) é `usageOf`, na janela: uma regra só.
+// The usage of each installed thing (the keys of each plugin, skill and connector) is `usageOf`, in the window: a single rule.

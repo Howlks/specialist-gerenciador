@@ -1,4 +1,4 @@
-// Idioma: português no Brasil (ou com o sistema em português), inglês no resto do mundo.
+// Language: Portuguese in Brazil (or with the system in Portuguese), English in the rest of the world.
 import type { PlanTexts } from '@specialist-agent/core/plan'
 import type { PrereqTexts } from '@specialist-agent/core/prereqs'
 import type { Lang, OS } from '../shared/types.ts'
@@ -83,7 +83,7 @@ const EN: Texts = {
   pickFolder: 'Choose the folder for Specialist Agent apps',
 }
 
-// Textos dos passos de instalação do core, em inglês (o core usa português por padrão).
+// Texts of the core install steps, in English (the core uses Portuguese by default).
 const OS_EN: Record<OS, string> = { win: 'Windows', mac: 'Mac', linux: 'Linux' }
 export const STEP_TX_EN: PlanTexts = {
   noOs: (os) => 'no version for ' + OS_EN[os],

@@ -1,4 +1,4 @@
-// Regras da versão automática: o que lança app e npm a cada funcionalidade nova.
+// Automatic version rules: what releases the app and npm on every new feature.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { classificar, notas, proximaVersao, somar } from "../scripts/versao.mjs";

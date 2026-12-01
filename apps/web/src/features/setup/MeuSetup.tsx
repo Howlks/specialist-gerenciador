@@ -1,5 +1,5 @@
 'use client'
-// Meu setup: o que a pessoa plugou, com as dependências, e o painel para instalar.
+// My setup: what the user plugged in, with the dependencies, and the panel to install.
 import { useState } from 'react'
 import { codigoDoSetup } from '@/lib/codigos'
 import { useConfig } from '@/lib/config-contexto'

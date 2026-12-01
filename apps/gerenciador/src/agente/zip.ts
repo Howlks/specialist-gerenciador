@@ -1,9 +1,9 @@
-// Zip simples (deflate ou guardado, o que ficar menor), com nomes em UTF-8. Sem dependências.
+// Simple zip (deflate or stored, whichever is smaller), with UTF-8 names. No dependencies.
 import zlib from 'node:zlib'
 
 let TABELA: Uint32Array | null = null
 
-/** CRC-32 do zip. O Node novo já tem zlib.crc32; a tabela fica de reserva. */
+/** CRC-32 of the zip. Newer Node already has zlib.crc32; the table stays as a fallback. */
 export function crc32(buf: Uint8Array): number {
   const native = (zlib as { crc32?: (b: Uint8Array) => number }).crc32
   if (typeof native === 'function') return native(buf) >>> 0

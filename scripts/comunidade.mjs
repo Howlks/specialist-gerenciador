@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Vitrine da comunidade: lê as issues abertas com os rótulos "pack" e "aprovado" e grava data/comunidade.json
-// só com o que o site precisa (título, autor, link, data e itens), conferido contra o catálogo.
-// Pack editado (texto ou título) depois do último "aprovado", por alguém que não é quem aprovou, fica de fora até
-// a curadoria aprovar de novo. A conferência é feita aqui, a cada execução, e não depende do evento da edição.
-// Uso: GITHUB_TOKEN=... node scripts/comunidade.mjs   (o histórico de edições só sai pela API GraphQL, que pede token)
+// Community showcase: reads the open issues with the labels "pack" and "aprovado" and writes data/comunidade.json
+// with only what the site needs (title, author, link, date and items), checked against the catalog.
+// A pack edited (text or title) after the last "aprovado", by someone other than the approver, stays out until
+// the curation approves it again. The check is done here, on every run, and does not depend on the edit event.
+// Usage: GITHUB_TOKEN=... node scripts/comunidade.mjs   (the edit history only comes through the GraphQL API, which needs a token)
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,14 +14,14 @@ export const REPO_PADRAO = "Howlks/specialist-gerenciador";
 const MAX_PAGINAS = 5;
 const POR_PAGINA = 50;
 
-/** "dono/repo" do config (aceita o endereço do GitHub); vazio ou inválido usa o repositório do projeto. */
+/** "owner/repo" from the config (accepts the GitHub address); empty or invalid uses the project's repository. */
 export function repositorio(config) {
   const s = String(config?.comunidade?.repositorio ?? "").trim().replace(/\.git$/, "").replace(/\/+$/, "");
   const m = s.match(/^(?:https:\/\/github\.com\/)?([\w.-]+\/[\w.-]+)$/);
   return m ? m[1] : REPO_PADRAO;
 }
 
-/** O primeiro código de setup no texto da issue (o formulário põe em "Código do setup"). */
+/** The first setup code in the issue text (the form puts it in "Código do setup"). */
 export const codigoDaIssue = (corpo) => (String(corpo || "").match(/\b(?:SA|PLUG|PAC)-[A-Za-z0-9_-]+/i) || [""])[0];
 
 const limparTitulo = (t) =>
@@ -34,9 +34,9 @@ const limparTitulo = (t) =>
     .trim();
 
 /**
- * A issue mudou depois da aprovação e precisa de nova análise? Vale qualquer edição do texto ou do título feita depois
- * do último rótulo "aprovado" por outra pessoa que não quem aprovou. Sem saber quando foi aprovada, também precisa.
- * Issue sem histórico de edições (formato antigo, só nos testes) não é conferida.
+ * Did the issue change after the approval and need a new review? Any edit of the text or the title made after
+ * the last "aprovado" label by someone other than the approver counts. Without knowing when it was approved, it also needs one.
+ * An issue without edit history (old format, only in the tests) is not checked.
  */
 export function precisaRevisar(i) {
   if (!Array.isArray(i?.edicoes)) return false;
@@ -45,7 +45,7 @@ export function precisaRevisar(i) {
   return i.edicoes.some((e) => e && e.em && Date.parse(e.em) > Date.parse(ap.em) && e.por !== ap.por);
 }
 
-/** Só o necessário de cada issue, conferido: título curto, autor e avatar do GitHub, link e itens que existem. */
+/** Only what is needed from each issue, checked: short title, GitHub author and avatar, link and items that exist. */
 export function montarComunidade(issues, existe) {
   const packs = [];
   for (const i of Array.isArray(issues) ? issues : []) {
@@ -84,7 +84,7 @@ const CONSULTA = `query($owner: String!, $name: String!, $cursor: String) {
   }
 }`;
 
-/** Uma issue da API GraphQL no formato que montarComunidade usa, com a aprovação e as edições. */
+/** An issue from the GraphQL API in the format montarComunidade uses, with the approval and the edits. */
 export function issueDoGraphQL(n) {
   const eventos = Array.isArray(n?.timelineItems?.nodes) ? n.timelineItems.nodes : [];
   const aprovado = eventos.filter((e) => e?.__typename === "LabeledEvent" && e.label?.name === "aprovado").pop();
@@ -106,7 +106,7 @@ export function issueDoGraphQL(n) {
   };
 }
 
-/** As issues abertas com "pack" e "aprovado", com o histórico de edições. A API GraphQL do GitHub pede token. */
+/** The open issues with "pack" and "aprovado", with the edit history. The GitHub GraphQL API needs a token. */
 export async function buscarIssues(repo, { token = "", f = globalThis.fetch } = {}) {
   if (!token) throw new Error("precisa de GITHUB_TOKEN para conferir as edições depois da aprovação");
   const [owner, name] = String(repo).split("/");

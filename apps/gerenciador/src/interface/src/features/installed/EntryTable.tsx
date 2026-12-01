@@ -14,7 +14,7 @@ function matchStatus(f: StatusFilter, s: string | null, e: Entry) {
   return f === 'all' || (f === 'up' && s === 'atualizar') || (f === 'off' && e.enabled === false) || (f === 'dead' && s === 'descontinuado') || (f === 'stale' && s === 'parado')
 }
 
-/** Busca, filtros e a tabela de instalados. */
+/** Search, filters and the installed table. */
 export function EntryTable() {
   const i18n = useI18n()
   const { t, tl, lab, locale } = i18n

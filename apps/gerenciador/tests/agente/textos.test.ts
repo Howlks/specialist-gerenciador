@@ -1,4 +1,4 @@
-// Textos: os dois idiomas têm as mesmas chaves e nada de "em breve" na janela.
+// Texts: both languages have the same keys and no "em breve" in the window.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'

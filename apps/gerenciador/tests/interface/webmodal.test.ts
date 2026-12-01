@@ -1,4 +1,4 @@
-// O modal de "Na web" mostra o nome real do .zip na pasta, não o nome da skill.
+// The "Na web" modal shows the real name of the .zip in the folder, not the skill's name.
 import { expect, test } from 'vitest'
 import { nomeDoArquivo } from '../../src/interface/src/features/web/WebModal'
 

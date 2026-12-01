@@ -1,5 +1,5 @@
 'use client'
-// Página do selo: o que ele é, a prévia e o trecho para colar no README, para um item ou um pack do catálogo.
+// Seal page: what it is, the preview and the snippet to paste in the README, for a catalog item or pack.
 import { useRef, useState } from 'react'
 import { ITENS, PACKS } from '@/lib/catalogo'
 import { useConfig } from '@/lib/config-contexto'
@@ -38,7 +38,7 @@ export function Selo() {
   const T = useT()
   const { marca } = useConfig()
   const [alvo, setAlvo] = useState('item:superpowers')
-  // O idioma do selo segue o da página (que só se sabe depois de abrir) até a pessoa escolher outro.
+  // The seal language follows the page's (only known after opening) until the user picks another.
   const [escolhido, setLang] = useState<Idioma | null>(null)
   const lang = escolhido ?? T.lang
   const [formato, setFormato] = useState<Formato>('markdown')

@@ -112,7 +112,7 @@ function Available() {
   )
 }
 
-/** "Na web": gera o .zip de cada skill para enviar uma vez ao Claude.ai. */
+/** "Na web": generates the .zip of each skill to send once to Claude.ai. */
 export function WebBody() {
   const { t, tl } = useI18n()
   return (

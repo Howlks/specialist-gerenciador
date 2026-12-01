@@ -1,6 +1,6 @@
-// specialist-agent voltar <id ou chave>: volta um item para a versão guardada antes da última atualização.
-// O terminal mostra para qual versão vai, de quando e o código do plano, e abre o gerenciador na confirmação:
-// como toda mudança, ela só roda depois do clique da pessoa na janela.
+// specialist-agent voltar <id or key>: rolls an item back to the version saved before the last update.
+// The terminal shows which version it goes to, from when and the plan code, and opens the manager at the confirmation:
+// like every change, it only runs after the user clicks in the window.
 import type { BootData, Entry, PreviousInfo } from '@specialist-agent/gerenciador/shared/types'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { type Flags, UsageError } from '../args.ts'
@@ -13,15 +13,15 @@ type ChamarRpc = (metodo: string, args: unknown[]) => Promise<unknown>
 
 const SEM_RESPOSTA = 'o agente não respondeu em 30 s'
 
-/** O erro é do prazo da chamada (AbortSignal.timeout), na conexão ou na leitura da resposta. */
+/** The error is from the call deadline (AbortSignal.timeout), in the connection or in reading the response. */
 const esgotou = (err: unknown) => {
   const nome = (err as Error | null)?.name
   return nome === 'TimeoutError' || nome === 'AbortError'
 }
 
 /**
- * Chamada de leitura à API do agente com o código da sessão (só o usuário lê o arquivo do agente).
- * Tempo esgotado, rede, resposta que não é JSON e resposta com erro viram um erro com a frase para a pessoa.
+ * Read call to the agent API with the session code (only the user can read the agent file).
+ * Timeout, network, a response that is not JSON and an error response become an error with the sentence for the user.
  */
 export function rpcDoAgente(porta: number, token: string, f: typeof fetch = fetch): ChamarRpc {
   return async (metodo, args) => {
@@ -40,7 +40,7 @@ export function rpcDoAgente(porta: number, token: string, f: typeof fetch = fetc
     try {
       j = (await r.json()) as typeof j
     } catch (err) {
-      // O prazo de 30 s vale também para a leitura da resposta: o agente pode mandar o 200 e travar antes dos dados.
+      // The 30 s deadline also covers reading the response: the agent may send the 200 and hang before the data.
       throw new Error(esgotou(err) ? SEM_RESPOSTA : `o agente respondeu ${r.status} sem dados que eu entenda`)
     }
     if (!r.ok || !j?.ok) throw new Error(j?.erro || `o agente respondeu ${r.status}`)
@@ -48,7 +48,7 @@ export function rpcDoAgente(porta: number, token: string, f: typeof fetch = fetc
   }
 }
 
-/** Acha o que voltar: pela chave exata ou pelo id do catálogo (a primeira coisa dele que tem versão guardada). */
+/** Finds what to roll back: by the exact key or by the catalog id (the first of its entries that has a saved version). */
 export function acharVolta(boot: Pick<BootData, 'state'>, alvo: string): { entry: Entry; prev: PreviousInfo } | null {
   const prev = boot.state.previous || {}
   const entries = boot.state.entries
@@ -60,10 +60,10 @@ export function acharVolta(boot: Pick<BootData, 'state'>, alvo: string): { entry
 export interface Volta {
   alvo: string
   chamar: ChamarRpc
-  /** Abre o gerenciador no caminho dado (a confirmação). */
+  /** Opens the manager at the given path (the confirmation). */
   abrir: (ir: string) => Promise<number>
   dizer: (l?: string) => void
-  /** Mensagem de erro (no terminal, em vermelho na saída de erro); sem ela, vai para dizer. */
+  /** Error message (in the terminal, in red on stderr); without it, goes to dizer. */
   falhar?: (l: string) => void
 }
 
@@ -87,7 +87,7 @@ export async function voltar(o: Volta): Promise<number> {
   o.dizer(`  ${c.bold(e.name)}: ${agora} → ${para} (guardada em ${prev.at.slice(0, 10)})`)
   if (prev.code) o.dizer(c.dim(`  Código do plano: ${prev.code}`))
   if (prev.how === 'pagina') o.dizer(c.yellow('  Este tipo não volta sozinho: o gerenciador abre a página da versão para você baixar.'))
-  // A frase só sai depois que a janela abriu: se não abrir, abrirEm já explicou o motivo.
+  // The sentence only comes out after the window opened: if it does not open, abrirEm already explained why.
   const aberto = await o.abrir('/?voltar=' + encodeURIComponent(e.key))
   if (aberto === 0) o.dizer('  Confirme a volta no gerenciador.')
   return aberto

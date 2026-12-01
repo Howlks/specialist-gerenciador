@@ -1,6 +1,6 @@
 'use client'
-// Uso avançado: o aviso de risco de itens e packs marcados com "avancado" no catálogo.
-// Aparece na gaveta do item, no cartão do pack e no painel de instalação do Meu setup, sempre antes de instalar.
+// Advanced use: the risk warning for items and packs marked "avancado" in the catalog.
+// Shows in the item drawer, on the pack card and in the My setup install panel, always before installing.
 import { Fragment } from 'react'
 import { ehAvancado, itemAvancado, packsAvancadosDo, type Item, type Pack } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -9,7 +9,7 @@ import { Aviso } from '@/components/Aviso'
 import { useGaveta } from '../gaveta/GavetaProvider'
 import s from './AvisoAvancado.module.css'
 
-/** O aviso completo de um item: o risco, a rede (quando ele abre uma porta), o dos packs de uso avançado e a regra. */
+/** The full warning for an item: the risk, the network (when it opens a port), the one for advanced-use packs and the rule. */
 export function AvisoAvancado({ item }: { item: Item }) {
   const T = useT()
   const packs = packsAvancadosDo(item.id)
@@ -49,7 +49,7 @@ function Links({ itens }: { itens: Item[] }) {
   ))
 }
 
-/** No cartão do pack: o risco do pack (quando ele é de uso avançado) e os itens marcados que ele tem. */
+/** On the pack card: the pack's risk (when it is advanced use) and the marked items it has. */
 export function AvisoPackAvancado({ pack, itens }: { pack: Pack; itens: Item[] }) {
   const T = useT()
   const marcados = itens.filter(ehAvancado)
@@ -69,7 +69,7 @@ export function AvisoPackAvancado({ pack, itens }: { pack: Pack; itens: Item[] }
   )
 }
 
-/** No painel de instalação do Meu setup: a lista dos itens de uso avançado, com o link para o aviso de cada um. */
+/** In the My setup install panel: the list of advanced-use items, with the link to each one's warning. */
 export function AvisoSetupAvancado({ itens }: { itens: Item[] }) {
   const T = useT()
   const marcados = itens.filter(itemAvancado)

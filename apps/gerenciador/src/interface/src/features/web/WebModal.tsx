@@ -7,10 +7,10 @@ import { PlanItems } from '../plan/PlanItems'
 import { useActions, useI18n } from '../../state/context'
 import { webStepsClass } from './WebScreen'
 
-/** Nome real do .zip na pasta (com colisão ele ganha o item entre parênteses). */
+/** Real name of the .zip in the folder (on a collision it gets the item in parentheses). */
 export const nomeDoArquivo = (caminho: string) => caminho.split(/[\\/]/).pop() || caminho
 
-/** Depois de gerar o .zip: onde está o arquivo e os passos para enviar ao Claude.ai. */
+/** After generating the .zip: where the file is and the steps to send it to Claude.ai. */
 export function WebModal({ files }: { files: WebFile[] }) {
   const { t, tl, fmtSize } = useI18n()
   const a = useActions()

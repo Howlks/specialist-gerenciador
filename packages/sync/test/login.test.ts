@@ -54,7 +54,7 @@ describe('login no app do computador', () => {
         expect(u.searchParams.get('access_type')).toBe('offline')
         const volta = new URL(u.searchParams.get('redirect_uri')!)
         expect(volta.hostname).toBe('127.0.0.1')
-        // um pedido sem o estado certo é ignorado
+        // a request without the right state is ignored
         await globalThis.fetch(`${volta.origin}/?code=falso&state=outro`)
         setTimeout(() => void globalThis.fetch(`${volta.origin}/?code=c0d1g0&state=${u.searchParams.get('state')}`), 10)
       },

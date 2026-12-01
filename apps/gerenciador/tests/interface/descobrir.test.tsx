@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Descobrir: os mesmos filtros do site, com contagens, situação no computador, disco livre e o filtro no # da janela.
+// Discover: the same filters as the site, with counts, status on the computer, free disk and the filter in the window's #.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { App } from '../../src/interface/src/App'
@@ -45,7 +45,7 @@ describe('Descobrir', () => {
     expect(total()).toBeGreaterThan(n)
     fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo' }))
     expect(total()).toBe(todos)
-    // A demonstração tem 3 itens com atualização.
+    // The demo has 3 items with an update.
     fireEvent.click(within(grupo('No meu computador')).getByRole('button', { name: /Com atualização/ }))
     expect(total()).toBe(3)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'superpowrs' } })

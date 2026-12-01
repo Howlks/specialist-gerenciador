@@ -28,7 +28,7 @@ function Cube() {
   )
 }
 
-/** Logo da barra lateral: a animação de entrada roda uma vez, quando a janela abre. */
+/** Sidebar logo: the entrance animation runs once, when the window opens. */
 export function Brand() {
   return (
     <div className={s.brand}>
@@ -40,7 +40,7 @@ export function Brand() {
   )
 }
 
-/** Cubo flutuando enquanto o app procura o que está instalado. A fase vem do relógio, para não pular ao redesenhar. */
+/** Cube floating while the app looks for what is installed. The phase comes from the clock, so it does not jump on redraw. */
 export function ScanCube() {
   const [phase] = useState(() => `-${((performance.now() % 3000) / 1000).toFixed(3)}s`)
   return (

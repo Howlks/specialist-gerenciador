@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Na janela: voltar versão com confirmação, ignorar a versão nova e as novidades na gaveta e na Fila.
+// In the window: roll back with confirmation, skip the new version and what's new in the drawer and in the Queue.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { App } from '../../src/interface/src/App'

@@ -1,4 +1,4 @@
-// Textos da janela em inglês: uso, fila, meu PC, ajustes, gaveta e janelas.
+// Window texts in English: usage, queue, my PC, settings, drawer and windows.
 import type { Entry } from '../types'
 import type { screens as pt } from '../pt/screens'
 

@@ -1,31 +1,31 @@
-// O perfil do usuário: o que ele escolheu no Meu setup e o que está instalado em cada computador.
-// Fica num arquivo JSON na pasta oculta do app no Google Drive dele (appDataFolder). Nada passa por servidor nosso.
-// A mesclagem é feita item a item e o que mudou por último vence, então site e app podem salvar em qualquer ordem.
+// The user's profile: what they chose in My setup and what is installed on each computer.
+// It lives in a JSON file in the app's hidden folder in their Google Drive (appDataFolder). Nothing goes through a server of ours.
+// The merge is done item by item and the last change wins, so site and app can save in any order.
 
 export const PERFIL_VERSAO = 1
 export type SistemaOperacional = 'win' | 'mac' | 'linux'
 export type Idioma = 'pt' | 'en'
 
-/** Uma escolha do Meu setup. `on: false` marca que o item saiu, para a remoção valer nos outros aparelhos. */
+/** A My setup choice. `on: false` marks that the item left, so the removal applies on the other devices. */
 export interface Escolha {
   on: boolean
   em: string
 }
 
-/** Um item instalado num computador, como o app enxerga. */
+/** An item installed on a computer, as the app sees it. */
 export interface Instalado {
-  /** Chave estável no aparelho, a mesma que o app usa (por exemplo `plugin:nome@marketplace`). */
+  /** Stable key on the device, the same one the app uses (for example `plugin:nome@marketplace`). */
   chave: string
   nome: string
-  /** plugin, skill, mcp, mod, app… */
+  /** plugin, skill, mcp, mod, app... */
   tipo: string
-  /** Id no catálogo, quando o item é conhecido. */
+  /** Id in the catalog, when the item is known. */
   itemId?: string
   versao?: string
   ativo: boolean
 }
 
-/** Resumo do computador para o site saber o que cabe nele. */
+/** Summary of the computer so the site knows what fits on it. */
 export interface ResumoPC {
   marca?: string
   gpu?: string
@@ -34,19 +34,19 @@ export interface ResumoPC {
 }
 
 export interface Dispositivo {
-  /** Aleatório, criado no primeiro uso do app. */
+  /** Random, created on the first use of the app. */
   id: string
-  /** Nome do computador, como "PC de casa". */
+  /** Name of the computer, like "PC de casa". */
   nome: string
   so: SistemaOperacional
-  /** Versão do app nesse computador. */
+  /** App version on that computer. */
   app?: string
   pc?: ResumoPC
   vistoEm: string
   instalados: Record<string, Instalado>
 }
 
-/** Uma skill preparada para o Claude.ai na tela "Na web" do app. */
+/** A skill prepared for Claude.ai on the app's "Na web" screen. */
 export interface EnvioWeb {
   nome: string
   itemId?: string
@@ -57,18 +57,18 @@ export interface EnvioWeb {
 export interface Perfil {
   versao: typeof PERFIL_VERSAO
   atualizadoEm: string
-  /** itemId → escolha */
+  /** itemId -> choice */
   escolhas: Record<string, Escolha>
-  /** id do aparelho → aparelho */
+  /** device id -> device */
   dispositivos: Record<string, Dispositivo>
-  /** nome da skill → envio */
+  /** skill name -> upload */
   web: Record<string, EnvioWeb>
   idioma?: { valor: Idioma; em: string }
 }
 
-// Limites para um arquivo estranho no Drive não travar o site nem o app.
+// Limits so a strange file in Drive does not lock up the site or the app.
 export const LIMITES = { escolhas: 3000, dispositivos: 24, instalados: 3000, web: 600, texto: 200 } as const
-/** Marcas de remoção mais velhas que isso somem na limpeza. */
+/** Removal marks older than this go away in the cleanup. */
 export const DIAS_MARCA = 120
 
 const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/
@@ -88,7 +88,7 @@ const numero = (x: unknown): number | undefined => (typeof x === 'number' && Num
 const depois = (a: string, b: string) => Date.parse(a) > Date.parse(b)
 const maisNova = (a: string, b: string) => (depois(b, a) ? b : a)
 
-/** Confere se um texto é um id de item do catálogo. */
+/** Checks whether a text is a catalog item id. */
 export const idValido = (id: unknown): id is string => typeof id === 'string' && ID_RE.test(id)
 
 export function perfilVazio(agora: Date = new Date()): Perfil {
@@ -142,8 +142,8 @@ function normalizarDispositivo(id: string, x: unknown): Dispositivo | null {
 }
 
 /**
- * Valida o JSON que veio do Drive (ou de qualquer lugar) e devolve um perfil limpo.
- * O que não serve é descartado em silêncio: o arquivo é do usuário e pode ter sido mexido.
+ * Validates the JSON that came from Drive (or from anywhere) and returns a clean profile.
+ * What does not fit is silently discarded: the file belongs to the user and may have been tampered with.
  */
 export function normalizarPerfil(dado: unknown, agora: Date = new Date()): Perfil {
   const p = perfilVazio(agora)
@@ -185,7 +185,7 @@ export function normalizarPerfil(dado: unknown, agora: Date = new Date()): Perfi
   return p
 }
 
-// Último que mudou vence; no empate, quem liga ganha de quem desliga (o resultado não depende da ordem).
+// Last change wins; on a tie, enabling beats disabling (the result does not depend on the order).
 function venceEscolha<T extends { on: boolean; em: string }>(a: T | undefined, b: T | undefined): T | undefined {
   if (!a) return b
   if (!b) return a
@@ -212,7 +212,7 @@ function mesclarMapa<T>(a: Record<string, T>, b: Record<string, T>, vence: (x: T
   return saida
 }
 
-/** Junta dois perfis. É comutativa e idempotente: mesclar(a, b) é igual a mesclar(b, a). */
+/** Merges two profiles. It is commutative and idempotent: mesclar(a, b) equals mesclar(b, a). */
 export function mesclar(a: Perfil, b: Perfil): Perfil {
   const p: Perfil = {
     versao: PERFIL_VERSAO,
@@ -236,7 +236,7 @@ function venceIdioma(a: Perfil['idioma'], b: Perfil['idioma']): Perfil['idioma']
 
 const tocar = (p: Perfil, agora: Date): Perfil => ({ ...p, atualizadoEm: maisNova(p.atualizadoEm, iso(agora)) })
 
-/** Liga ou desliga itens do Meu setup. */
+/** Enables or disables My setup items. */
 export function escolher(p: Perfil, itemIds: readonly string[], on: boolean, agora: Date = new Date()): Perfil {
   const escolhas = { ...p.escolhas }
   let mudou = false
@@ -249,14 +249,14 @@ export function escolher(p: Perfil, itemIds: readonly string[], on: boolean, ago
   return mudou ? tocar({ ...p, escolhas }, agora) : p
 }
 
-/** Aplica a lista inteira do Meu setup: o que está nela fica ligado e o resto, desligado. */
+/** Applies the whole My setup list: what is on it stays enabled and the rest, disabled. */
 export function comSetup(p: Perfil, ids: readonly string[], agora: Date = new Date()): Perfil {
   const quer = new Set(ids.filter(idValido))
   const sai = escolhidos(p).filter((id) => !quer.has(id))
   return escolher(escolher(p, [...quer], true, agora), sai, false, agora)
 }
 
-/** Ids escolhidos, do mais antigo para o mais novo (a ordem em que entraram no setup). */
+/** Chosen ids, from oldest to newest (the order in which they entered the setup). */
 export function escolhidos(p: Perfil): string[] {
   return Object.entries(p.escolhas)
     .filter(([, e]) => e.on)
@@ -264,14 +264,14 @@ export function escolhidos(p: Perfil): string[] {
     .map(([id]) => id)
 }
 
-/** Grava (ou troca) o retrato de um computador. */
+/** Writes (or replaces) the snapshot of a computer. */
 export function salvarDispositivo(p: Perfil, d: Dispositivo, agora: Date = new Date()): Perfil {
   const limpo = normalizarDispositivo(d.id, d)
   if (!limpo) return p
   return tocar({ ...p, dispositivos: { ...p.dispositivos, [limpo.id]: limpo } }, agora)
 }
 
-/** Tira um computador do perfil (por exemplo, um PC que a pessoa não usa mais). */
+/** Removes a computer from the profile (for example, a PC the user no longer uses). */
 export function esquecerDispositivo(p: Perfil, id: string, agora: Date = new Date()): Perfil {
   if (!p.dispositivos[id]) return p
   const dispositivos = { ...p.dispositivos }
@@ -279,7 +279,7 @@ export function esquecerDispositivo(p: Perfil, id: string, agora: Date = new Dat
   return tocar({ ...p, dispositivos }, agora)
 }
 
-/** Marca uma skill como enviada (ou retirada) do Claude.ai. */
+/** Marks a skill as uploaded to (or withdrawn from) Claude.ai. */
 export function salvarEnvioWeb(p: Perfil, nome: string, envio: { itemId?: string; on: boolean }, agora: Date = new Date()): Perfil {
   const chave = String(nome || '').trim().slice(0, LIMITES.texto)
   if (!chave) return p
@@ -295,7 +295,7 @@ export function comIdioma(p: Perfil, valor: Idioma, agora: Date = new Date()): P
   return tocar({ ...p, idioma: { valor, em: iso(agora) } }, agora)
 }
 
-/** Em quais computadores cada item do catálogo está instalado. */
+/** On which computers each catalog item is installed. */
 export function instaladosPorItem(p: Perfil): Map<string, Dispositivo[]> {
   const mapa = new Map<string, Dispositivo[]>()
   for (const d of Object.values(p.dispositivos)) {
@@ -309,11 +309,11 @@ export function instaladosPorItem(p: Perfil): Map<string, Dispositivo[]> {
   return mapa
 }
 
-/** Computadores do mais recente para o mais antigo. */
+/** Computers from the most recent to the oldest. */
 export const dispositivos = (p: Perfil): Dispositivo[] =>
   Object.values(p.dispositivos).sort((a, b) => Date.parse(b.vistoEm) - Date.parse(a.vistoEm))
 
-/** Compara o conteúdo, ignorando a data da última gravação. */
+/** Compares the content, ignoring the date of the last write. */
 export function mesmoConteudo(a: Perfil, b: Perfil): boolean {
   const semData = (p: Perfil) => JSON.stringify({ ...ordenar(p), atualizadoEm: '' })
   return semData(a) === semData(b)
@@ -324,7 +324,7 @@ function ordenar(p: Perfil): Perfil {
   return { ...p, escolhas: ord(p.escolhas), dispositivos: ord(p.dispositivos), web: ord(p.web) }
 }
 
-/** Cria o id de um computador novo. */
+/** Creates the id of a new computer. */
 export function novoIdDispositivo(aleatorio: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
   return Array.from(aleatorio(12), (b) => b.toString(16).padStart(2, '0')).join('')
 }

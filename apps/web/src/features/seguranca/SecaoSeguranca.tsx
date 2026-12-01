@@ -1,5 +1,5 @@
 'use client'
-// Seção de segurança da gaveta: o selo, a nota da curadoria, os avisos e as 8 verificações.
+// Security section of the drawer: the seal, the curation note, the warnings and the 8 checks.
 import type { CSSProperties } from 'react'
 import type { AchadoSeg, Item } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'

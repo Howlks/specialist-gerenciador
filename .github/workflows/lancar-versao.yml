@@ -1,18 +1,18 @@
 name: Lançar versão
 
-# A cada funcionalidade nova que chega na branch do produto, lança uma versão de tudo, sozinha:
-#   1. decide o número pelos commits (scripts/versao.mjs) e roda os testes;
-#   2. instala de verdade no Windows, no Mac e no Linux pelo comando do site (Testar a instalação);
-#   3. gera o pacote do agente (o mesmo .tgz do npm), grava a versão e o sha256 no config, cria a tag
-#      e a Release no GitHub com o pacote (o comando de instalação e a atualização do agente baixam dali);
-#   4. publica o pacote specialist-agent no npm com o mesmo número;
-#   5. publica o site, que passa a mandar o comando de instalação e o agente para a versão nova.
-# Lança com commits feat, fix, perf, refactor ou revert. Só docs, ci, chore, test, style ou build não lançam nada.
-# Grátis em repositório público.
-# Desligada até o dono ligar: push, agenda e eventos só rodam com a variável do repositório SA_AUTOMACAO=ligada
-# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLISHING.md.
-# O npm tem uma trava a mais: só publica com SA_NPM=ligado, depois de trocar a publicação confiável no npmjs.com para
-# Howlks/specialist-gerenciador + lancar-versao.yml. Sem ela, a versão sai na Release e no site, mas não no npm.
+# For every new feature that reaches the product branch, releases a version of everything, on its own:
+#   1. picks the number from the commits (scripts/versao.mjs) and runs the tests;
+#   2. really installs on Windows, Mac and Linux with the site's command ("Testar a instalação");
+#   3. builds the agent package (the same .tgz as npm), writes the version and the sha256 to the config, creates the tag
+#      and the GitHub Release with the package (the install command and the agent self-update download from there);
+#   4. publishes the specialist-agent package to npm with the same number;
+#   5. publishes the site, which then points the install command and the agent to the new version.
+# Releases with feat, fix, perf, refactor or revert commits. Only docs, ci, chore, test, style or build release nothing.
+# Free in a public repository.
+# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
+# npm has one more gate: it only publishes with SA_NPM=ligado, after switching the trusted publishing on npmjs.com to
+# Howlks/specialist-gerenciador + lancar-versao.yml. Without it, the version goes out in the Release and on the site, but not on npm.
 on:
   push:
     branches: [main, v3]
@@ -105,7 +105,7 @@ jobs:
           } > notas.md
       - name: Gravar a versão, gerar o pacote, ligar o site ao pacote e criar a tag
         env:
-          # Login com Google (opcional): o segredo de app instalado só existe aqui, nunca no repositório.
+          # Sign in with Google (optional): the installed-app secret only exists here, never in the repository.
           SA_GOOGLE_DESKTOP_SECRET: ${{ secrets.SA_GOOGLE_DESKTOP_SECRET }}
         run: |
           git config user.name "github-actions[bot]"
@@ -118,7 +118,7 @@ jobs:
           PACOTE="release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz"
           test -f "$PACOTE"
           (cd release && sha256sum "specialist-agent-${{ needs.versao.outputs.versao }}.tgz" > SHA256SUMS.txt)
-          # Sem o dono: o script usa o endereço da transição (HerbertJulio, que o GitHub redireciona). Veja docs/PUBLISHING.md.
+          # Without the owner: the script uses the transition address (HerbertJulio, which GitHub redirects). See docs/PUBLISHING.md.
           node scripts/ligar-agente.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE"
           git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json
           git commit -m "chore(release): ${{ needs.versao.outputs.tag }}"
@@ -137,8 +137,8 @@ jobs:
 
   npm:
     needs: [versao, lancar]
-    # Depois de cada versão lançada, ou à mão (Run workflow com o campo npm) para uma versão que já está na Release.
-    # Só com a publicação confiável do npm já apontando para Howlks/specialist-gerenciador (variável SA_NPM=ligado).
+    # After each released version, or by hand (Run workflow with the npm field) for a version already in the Release.
+    # Only with npm trusted publishing already pointing to Howlks/specialist-gerenciador (variable SA_NPM=ligado).
     if: ${{ always() && vars.SA_NPM == 'ligado' && (inputs.npm || needs.lancar.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -153,7 +153,7 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      # O npm recebe o mesmo arquivo da Release (o que o instalador do site baixa), conferido pelo sha256.
+      # npm gets the same file as the Release (the one the site's installer downloads), checked by the sha256.
       - name: Baixar o pacote da Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -161,14 +161,14 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag inválida: $TAG (use v3.2.0)"; exit 1; }
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.tgz" --pattern SHA256SUMS.txt --dir release
           cd release && sha256sum -c SHA256SUMS.txt
-      # Publicação confiável (OIDC), sem token guardado: o NPM_TOKEN antigo não é mais usado.
+      # Trusted publishing (OIDC), with no stored token: the old NPM_TOKEN is no longer used.
       - name: Publicar no npm
         run: |
           VERSAO="${TAG#v}"
           if npm view "specialist-agent@$VERSAO" version >/dev/null 2>&1; then
             echo "Essa versão já está no npm."
           else
-            # O ./ diz ao npm que é um arquivo (sem ele, "release/x.tgz" vira o repositório release/x no GitHub).
+            # The ./ tells npm it is a file (without it, "release/x.tgz" becomes the GitHub repository release/x).
             npm publish "./release/specialist-agent-$VERSAO.tgz"
           fi
 

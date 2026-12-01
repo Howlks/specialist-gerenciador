@@ -1,5 +1,5 @@
 'use client'
-// Cartão de um item do catálogo: clicar abre a gaveta de detalhes; "Plugar" põe no Meu setup.
+// Card for a catalog item: clicking opens the details drawer; "Plugar" puts it in My setup.
 import type { ReactNode } from 'react'
 import { LIMITE_ESTRELAS, itemAvancado, type Item } from '@/lib/catalogo'
 import { useEstado } from '@/lib/estado'

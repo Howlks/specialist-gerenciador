@@ -2,7 +2,7 @@ import { Banner } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { useActions, useI18n, useUi } from '../../state/context'
 
-/** Janela sem a chave (aberta por fora do atalho e do terminal): avisa e abre uma que pode confirmar. */
+/** Window without the key (opened outside the shortcut and the terminal): warns and opens one that can confirm. */
 export function SemChave() {
   const { t } = useI18n()
   const a = useActions()

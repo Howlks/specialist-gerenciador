@@ -1,4 +1,4 @@
-// Botão do site. Com href vira link (interno pelo next/link, externo em nova aba quando pedido).
+// Site button. With href it becomes a link (internal via next/link, external in a new tab when asked).
 import Link from 'next/link'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Icone, type NomeIcone } from './Icone'
@@ -11,7 +11,7 @@ interface Comum {
   variante?: Variante
   tamanho?: Tamanho
   icone?: NomeIcone
-  /** Segunda linha menor, só no tamanho "big". */
+  /** Smaller second line, only in the "big" size. */
   sub?: ReactNode
   className?: string
   children: ReactNode

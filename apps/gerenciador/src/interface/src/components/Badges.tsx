@@ -1,4 +1,4 @@
-// Etiquetas pequenas: status, tipo, estrelas, "roda no seu PC", "instalado" e o círculo de carregando.
+// Small tags: status, type, stars, "roda no seu PC", "instalado" and the loading circle.
 import type { CSSProperties, ReactNode } from 'react'
 import { cx } from '../lib/format'
 import { kindColor } from '../lib/catalog'
@@ -13,7 +13,7 @@ interface PillProps {
   title?: string
   icon?: IconName
   spinning?: boolean
-  /** Sem a bolinha da frente. */
+  /** Without the leading dot. */
   bare?: boolean
   children: ReactNode
 }
@@ -39,7 +39,7 @@ export function Tag({ tone = 'plain', title, children }: { tone?: TagTone; title
   )
 }
 
-/** Tipo do item com o quadradinho colorido. */
+/** Item type with the small colored square. */
 export function Kind({ kind, label, className }: { kind: string; label: string; className?: string }) {
   return (
     <span className={cx(s.kind, className)} style={{ '--c': kindColor(kind) } as CSSProperties}>

@@ -1,4 +1,4 @@
-// Pasta que já existe no lugar do clone: só é reaproveitada se for um clone do mesmo endereço.
+// Folder that already exists in place of the clone: it is only reused if it is a clone of the same address.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,7 +13,7 @@ function clone(url: string, comoArquivo = false) {
   mkdirSync(dir, { recursive: true })
   const config = `[core]\n\trepositoryformatversion = 0\n[remote "origin"]\n\turl = ${url}\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n`
   if (comoArquivo) {
-    // Submódulo: .git é um arquivo que aponta para a pasta do git, que tem o config dele.
+    // Submodule: .git is a file that points to the git folder, which has its config.
     const gitdir = join(dir, '..', 'gitdir')
     mkdirSync(gitdir)
     writeFileSync(join(gitdir, 'config'), config)
@@ -31,8 +31,8 @@ it('clone do mesmo endereço, com ou sem .git, barra no fim, maiúsculas ou por 
 })
 
 it('worktree (git worktree add) lê o config da pasta comum do git', () => {
-  // Como o git monta: o .git do worktree aponta para .git/worktrees/<nome>, que não tem config, e o
-  // arquivo commondir dessa pasta leva à pasta comum, onde fica o config com o origin.
+  // How git sets it up: the worktree's .git points to .git/worktrees/<nome>, which has no config, and the
+  // commondir file of that folder leads to the common folder, where the config with the origin lives.
   const raiz = join(tmp(), 'pasta com espaço e ação')
   const principal = join(raiz, 'principal')
   const wt = join(raiz, 'wt')

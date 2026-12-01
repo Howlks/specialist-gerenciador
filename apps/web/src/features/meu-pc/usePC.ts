@@ -8,7 +8,7 @@ import { veredito, type Veredito } from './veredito'
 
 export const usePC = () => useEstado().pc
 
-/** Veredito de cada item para o computador atual, no idioma da página. */
+/** Verdict of each item for the current computer, in the page language. */
 export function useVeredito(): (m: Item) => Veredito {
   const pc = usePC()
   const T = useT()
@@ -19,7 +19,7 @@ export function salvarPC(pc: PC): void {
   mudarEstado((e) => ({ ...e, pc, os: pc.os === 'mac' || pc.os === 'win' ? pc.os : e.os }))
 }
 
-/** Na primeira visita, detecta o computador sozinho e escolhe o sistema dos scripts. */
+/** On the first visit, detects the computer on its own and picks the scripts' system. */
 export function detectarNaPrimeiraVisita(): void {
   mudarEstado((e) => {
     let pc = e.pc

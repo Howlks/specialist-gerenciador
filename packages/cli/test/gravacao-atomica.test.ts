@@ -1,5 +1,5 @@
-// O atual.json e o carregador (iniciar.mjs): gravados por temporário e troca de nome, e o carregador conserta um
-// atual.json que não dá para ler. Tudo em pasta temporária, com versões falsas.
+// atual.json and the loader (iniciar.mjs): written via temporary file and rename, and the loader repairs an
+// atual.json that cannot be read. Everything in a temporary folder, with fake versions.
 import { spawnSync } from 'node:child_process'
 import { linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,14 +9,14 @@ import { CARREGADOR, caminhos } from '../src/agente/caminhos.ts'
 import { marcarVersao } from '../src/agente/instalacao.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
-/** Um link para o arquivo de agora: gravação por cima muda o link; troca de nome deixa o link com o conteúdo de antes. */
+/** A link to the current file: overwriting changes the link; a rename leaves the link with the previous content. */
 const fotoPorLink = (arquivo: string) => {
   const link = arquivo + '.link'
   linkSync(arquivo, link)
   return () => readFileSync(link, 'utf8')
 }
 
-/** Uma pasta de agente com versões falsas e o carregador de verdade. `estado` é o texto do agente.json, ao lado dela. */
+/** An agent folder with fake versions and the real loader. `estado` is the text of agente.json, next to it. */
 function montar(versoes: Record<string, string>, atual: string | null, estado: string | null = null) {
   const raiz = tmp()
   const dir = join(raiz, 'agente')
@@ -32,7 +32,7 @@ function montar(versoes: Record<string, string>, atual: string | null, estado: s
   return { dir, raiz, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')) }
 }
 
-/** Um módulo carregado antes do carregador (`--require`) que anota na saída de erro cada fsync e cada troca de nome. */
+/** A module loaded before the loader (`--require`) that logs to stderr each fsync and each rename. */
 function espiaoDeDisco(pasta: string): string[] {
   const arquivo = join(pasta, 'espiao.cjs')
   writeFileSync(
@@ -75,7 +75,7 @@ describe('carregador: atual.json que não dá para ler', { timeout: 30000 }, () 
     expect(r.stdout).toContain('SUBIU 3.10.0')
     expect(r.stderr).toContain('atual.json')
     expect(m.atual()).toEqual({ versao: '3.10.0', anterior: '3.2.0' })
-    // Consertado: a partida seguinte abre sem aviso.
+    // Repaired: the next start opens without a warning.
     const de_novo = m.rodar()
     expect(de_novo.stdout).toContain('SUBIU 3.10.0')
     expect(de_novo.stderr).toBe('')
@@ -126,7 +126,7 @@ describe('carregador: atual.json que não dá para ler', { timeout: 30000 }, () 
 
   it('se nem regravar dá, abre a versão escolhida assim mesmo e avisa com o código do erro', () => {
     const m = montar(VERSOES, null)
-    // O atual.json é uma pasta com conteúdo: não dá para ler e a troca de nome falha em qualquer sistema.
+    // atual.json is a folder with content: it cannot be read and the rename fails on any system.
     mkdirSync(join(m.dir, 'atual.json'))
     writeFileSync(join(m.dir, 'atual.json', 'dentro.txt'), 'x')
     const r = m.rodar()
@@ -162,7 +162,7 @@ describe('carregador: atual.json que não dá para ler', { timeout: 30000 }, () 
     expect(foto()).toBe(antes)
     expect(m.atual()).toEqual({ versao: '3.3.0', anterior: '3.2.0', prova: 1, provaEm: expect.any(Number) })
     expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'versoes'])
-    // Outra partida (comando, MCP, link) não gasta a prova: nada é gravado.
+    // Another start (command, MCP, link) does not use up the proof: nothing is written.
     expect(m.rodar({ antes: espiaoDeDisco(m.raiz) }).stderr).toBe('')
   })
 

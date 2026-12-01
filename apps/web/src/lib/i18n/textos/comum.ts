@@ -1,4 +1,4 @@
-// Textos comuns: marca, navegação, rodapé, avisos e marcas dos cartões.
+// Common texts: brand, navigation, footer, warnings and card marks.
 export const comum = {
   "brand.aria": ["Specialist Agent, início", "Specialist Agent, home"],
   "nav.aria": ["Seções", "Sections"],

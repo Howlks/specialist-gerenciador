@@ -1,4 +1,4 @@
-// O catálogo público, o mesmo de catalog/catalog.json (o CLI e o app baixam este endereço).
+// The public catalog, the same as catalog/catalog.json (the CLI and the app download this address).
 import catalogo from '../../../../../catalog/catalog.json'
 import { resposta } from '@/features/arquivos/publicos'
 

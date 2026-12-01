@@ -4,12 +4,12 @@ import { Icon } from '../../components/Icon'
 import { useI18n, useUi } from '../../state/context'
 import s from './Pc.module.css'
 
-/** Link de afiliado para alugar uma placa na nuvem, quando algo não roda no PC. */
+/** Affiliate link to rent a GPU in the cloud, when something does not run on the PC. */
 export function CloudOffer({ withSub }: { withSub?: boolean }) {
   const { t, en } = useI18n()
   const aff = useUi((st) => st.feed.afiliados)
   if (!aff?.nuvem?.url) return null
-  // O aviso de afiliado nunca some: texto em branco do feed não conta, e entra o padrão.
+  // The affiliate warning never disappears: blank text from the feed does not count, and the default goes in.
   const texto = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
   const aviso = (en && texto(aff.avisoEn)) || texto(aff.aviso) || t('ad.affiliate')
   return (

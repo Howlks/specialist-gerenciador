@@ -10,11 +10,11 @@ import s from './Details.module.css'
 
 const TONE_CLASS = { ok: s.ok, stale: s.stale, dead: s.dead }
 
-/** O que a verificação semanal de segurança achou no item. */
+/** What the weekly security check found in the item. */
 export function SecuritySection({ item: m }: { item: CatalogItem }) {
   const { t, tl, en, relDay } = useI18n()
   const catalog = useUi((st) => st.catalog)
-  // O alerta de projeto novo e o ponto de popular usam o limite de estrelas do catálogo.
+  // The new project alert and the popular point use the star threshold of the catalog.
   const limite = catalog?.limiteEstrelas ?? 500
   const sg = m.seg
   const n = securityLevel(m)

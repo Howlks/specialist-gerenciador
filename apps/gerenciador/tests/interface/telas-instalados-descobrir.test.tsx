@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
-// Telas Instalados, Descobrir e Ajustes (#136): permissão dos avisos no clique de toda ação que começa tarefa, o
-// interruptor de avisos com o navegador bloqueando, o aviso de afiliado que não some, o chip de "novos" e a falha do
-// agente nas ações virando aviso, "Atualizar tudo", os populares das sugestões e a fila limpa em outra janela.
+// Installed, Discover and Settings screens (#136): notification permission on the click of every action that starts a job, the
+// notifications switch with the browser blocking, the affiliate warning that does not go away, the "novos" chip and the agent
+// failure in the actions becoming a warning, "Atualizar tudo", the popular ones in the suggestions and the queue cleared in another window.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
@@ -26,7 +26,7 @@ const job = (id: string, targets: string[]): Job => ({
   id, kind: 'disable', title: id, targets, state: 'running', createdAt: '2026-11-30T00:00:00Z', steps: [], log: [], approval: null, results: {},
 })
 
-/** Notification falso: a permissão de agora e quantas vezes o navegador foi perguntado. */
+/** Fake Notification: the current permission and how many times the browser was asked. */
 let permissao: NotificationPermission = 'default'
 let resposta: NotificationPermission = 'granted'
 const pedir = vi.fn(async () => {
@@ -95,7 +95,7 @@ describe('permissão dos avisos no clique (item 1)', () => {
       permissao = 'default'
       const m = await montar(comNotify(inicial, true, extra), api)
       const p = acao(m)
-      // Ainda no gesto: a ação não esperou nada antes de pedir.
+      // Still within the gesture: the action did not wait for anything before asking.
       expect(pedir, nome).toHaveBeenCalledTimes(1)
       await p
     }
@@ -176,7 +176,7 @@ describe('falha do agente nas ações (item 5)', () => {
     await expect(m.a.toggle('k')).resolves.toBeUndefined()
     expect(m.store.get().pending.size).toBe(0)
     await expect(m.a.remove('k')).resolves.toBeUndefined()
-    // O modal de remover fica: nada entrou na fila.
+    // The remove modal stays: nothing got into the queue.
     expect(m.store.get().modal).toEqual({ type: 'remove', key: 'k' })
     await expect(m.a.mark('x')).resolves.toBeUndefined()
     await expect(m.a.clearJobs()).resolves.toBeUndefined()

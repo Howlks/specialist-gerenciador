@@ -1,5 +1,5 @@
-// specialist-agent abrir [itens...]: liga o agente local e abre o gerenciador numa janela do navegador.
-// Na primeira vez (pelo npx), instala o agente na pasta do usuário, com atalhos e início automático.
+// specialist-agent abrir [itens...]: starts the local agent and opens the manager in a browser window.
+// The first time (via npx), installs the agent in the home folder, with shortcuts and autostart.
 import { join } from 'node:path'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
@@ -13,8 +13,8 @@ import { BRAND, CLI, c, fail, say, tilde } from '../ui.ts'
 import { reportUnknown } from './instalar.ts'
 
 /**
- * Para onde a janela vai: combos e códigos SA- viram os ids dos itens, que é o que o gerenciador entende.
- * `de=terminal` faz o plano não dizer que o pedido veio do site.
+ * Where the window goes: combos and SA- codes become the item ids, which is what the manager understands.
+ * `de=terminal` makes the plan not say the request came from the site.
  */
 export function destinoAbrir(alvos: string[], catalogo: Catalog): { ir: string; unknown: Unknown[] } {
   if (!alvos.length) return { ir: '/', unknown: [] }
@@ -36,7 +36,7 @@ export async function cmdAbrir(alvos: string[], flags: Flags): Promise<number> {
   return abrirEm(ir, flags)
 }
 
-/** Liga o agente se precisar e abre a janela em "ir" (o plano ou a confirmação de um pedido). */
+/** Starts the agent if needed and opens the window at "ir" (the plan or the confirmation of a request). */
 export async function abrirEm(ir: string, flags: Flags): Promise<number> {
   const os = currentOS(process.platform)
   const cam = caminhos(os)

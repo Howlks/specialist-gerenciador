@@ -1,4 +1,4 @@
-// Gravação de arquivos do controlador: temporário e troca de nome, sem sobra no disco. Tudo em pasta temporária.
+// Controller file writing: temporary file and rename, with no leftovers on disk. Everything in a temporary folder.
 import { spawnSync } from 'node:child_process'
 import { chmodSync, cpSync, existsSync, fsyncSync, linkSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -8,7 +8,7 @@ import { ErroMudouNoMeio, ErroOrigemFicou, gravarConfig, gravarJson, gravarTexto
 import { criarControlador } from '../src/node/controlador/controlador.ts'
 import { montarCasa } from './casa-falsa.ts'
 
-// O node:fs de verdade, com espiões em algumas chamadas: os testes veem a ordem delas e tiram uma do caminho.
+// The real node:fs, with spies on some calls: the tests see their order and take one out of the way.
 vi.mock('node:fs', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:fs')>()
   return { ...real, chmodSync: vi.fn(real.chmodSync), fsyncSync: vi.fn(real.fsyncSync), openSync: vi.fn(real.openSync), readFileSync: vi.fn(real.readFileSync), renameSync: vi.fn(real.renameSync), rmSync: vi.fn(real.rmSync) }
@@ -35,7 +35,7 @@ describe('gravarTexto: temporário e troca de nome', () => {
 
   it('se a troca de nome falha, o temporário sai e o erro sobe', () => {
     const dir = tmp()
-    // O destino é uma pasta com conteúdo: a troca de nome falha em qualquer sistema.
+    // The destination is a folder with content: the rename fails on any system.
     const arquivo = join(dir, 'ocupado')
     mkdirSync(arquivo)
     writeFileSync(join(arquivo, 'dentro.txt'), 'x')
@@ -49,7 +49,7 @@ describe('gravarTexto: temporário e troca de nome', () => {
     const arquivo = join(dir, 'dados.json')
     const orfaos = [`${arquivo}.999991.sa-tmp`, `${arquivo}.999992.tmp`]
     const recente = `${arquivo}.999993.sa-tmp`
-    // Não são temporários deste arquivo: ficam.
+    // They are not temporary files of this file: they stay.
     const alheios = [join(dir, 'dados.json.bak'), join(dir, 'outro.json.999991.sa-tmp'), join(dir, 'dados.json.abc.tmp')]
     for (const f of [...orfaos, recente, ...alheios]) writeFileSync(f, '{"pela met')
     for (const f of [...orfaos, ...alheios]) velho(f, 300)
@@ -61,7 +61,7 @@ describe('gravarTexto: temporário e troca de nome', () => {
   it.skipIf(process.platform === 'win32')('o temporário já nasce com o modo pedido', () => {
     const dir = tmp()
     const arquivo = join(dir, 'segredo.json')
-    // Sem o chmod de depois da gravação, o modo só pode vir da criação do temporário.
+    // Without the chmod after the write, the mode can only come from the creation of the temporary file.
     vi.mocked(chmodSync).mockImplementationOnce(() => undefined)
     gravarJson(arquivo, { token: 'x' }, { modo: 0o600 })
     expect(statSync(arquivo).mode & 0o777).toBe(0o600)
@@ -74,7 +74,7 @@ describe('gravarTexto: temporário e troca de nome', () => {
     gravarJson(arquivo, { a: 1 })
     const temporario = `${arquivo}.${process.pid}.sa-tmp`
     expect(vi.mocked(renameSync).mock.calls).toEqual([[temporario, arquivo]])
-    // O fsync é do temporário (o descritor que o openSync devolveu) e vem antes da troca de nome.
+    // The fsync is on the temporary file (the descriptor openSync returned) and comes before the rename.
     expect(vi.mocked(openSync).mock.calls.map((c) => c[0])).toEqual([temporario])
     expect(vi.mocked(fsyncSync).mock.calls).toEqual([[vi.mocked(openSync).mock.results[0]!.value]])
     expect(vi.mocked(fsyncSync).mock.invocationCallOrder[0]!).toBeLessThan(vi.mocked(renameSync).mock.invocationCallOrder[0]!)
@@ -96,12 +96,12 @@ describe('gravarTexto: temporário e troca de nome', () => {
 
 describe('mover para outro disco', () => {
   const erro = (code: string) => Object.assign(new Error(code), { code })
-  /** Trocar de nome entre pastas diferentes falha como entre dois discos (EXDEV); na mesma pasta, funciona. */
+  /** Renaming across different folders fails as between two disks (EXDEV); in the same folder, it works. */
   const outroDisco = (de: string, para: string) => {
     if (dirname(de) !== dirname(para)) throw erro('EXDEV')
     renameSync(de, para)
   }
-  /** Copia um arquivo e para, como num disco que encheu. */
+  /** Copies a file and stops, as on a disk that filled up. */
   const copiaQueFalha = (_de: string, para: string) => {
     mkdirSync(para, { recursive: true })
     writeFileSync(join(para, 'SKILL.md'), 'pela met')
@@ -124,7 +124,7 @@ describe('mover para outro disco', () => {
     expect(readdirSync(dirname(para))).toEqual(['minha-skill'])
   })
 
-  // No Windows, com o Node 22.18 ou 24.3, o fs.cpSync derruba o processo neste caminho: com ele, este teste nem termina.
+  // On Windows, with Node 22.18 or 24.3, fs.cpSync crashes the process on this path: with it, this test does not even finish.
   it('copia num caminho com acento e espaço (a pasta do usuário João Sá)', () => {
     const raiz = join(tmp(), 'João Sá')
     const de = join(raiz, '.claude', 'skills', 'minha skill')
@@ -148,9 +148,9 @@ describe('mover para outro disco', () => {
     expect(existsSync(de)).toBe(false)
   })
 
-  /** A pasta parcial de um `mover` para `para`, como a de outro processo (`pid`). */
+  /** The partial folder of a `mover` to `para`, like the one of another process (`pid`). */
   const parcialDe = (para: string, pid: number) => join(dirname(para), `.minha-skill.${pid}.1.sa-movendo`)
-  /** O pid de um processo que já terminou. */
+  /** The pid of a process that has already finished. */
   const pidMorto = () => spawnSync(process.execPath, ['-e', '']).pid
 
   it('a sobra de uma cópia que o processo deixou ao cair sai antes da nova cópia', () => {
@@ -176,7 +176,7 @@ describe('mover para outro disco', () => {
   it('dois movers para o mesmo destino: o segundo, que falha, não apaga a cópia em andamento do primeiro', () => {
     const { de, para } = montar()
     let segundo = ''
-    // A cópia do primeiro mover para no meio; outro mover do mesmo item começa, falha e limpa a sua parte.
+    // The copy of the first mover stops in the middle; another mover of the same item starts, fails and cleans up its part.
     const copiaComOutroNoMeio = (a: string, b: string) => {
       mkdirSync(b, { recursive: true })
       writeFileSync(join(b, 'SKILL.md'), readFileSync(join(a, 'SKILL.md'), 'utf8'))
@@ -262,9 +262,9 @@ describe('mover para outro disco', () => {
     const naCopia = (fim: string) => abertos.some((p) => /\.minha-skill\.\d+\.\d+\.sa-movendo/.test(p) && p.endsWith(fim))
     expect(naCopia('SKILL.md')).toBe(true)
     expect(naCopia(join('rules', 'a.md'))).toBe(true)
-    // No Mac e no Linux, as pastas também: as da cópia e a do destino, depois da troca de nome.
+    // On Mac and Linux, the folders too: the ones of the copy and the one of the destination, after the rename.
     if (process.platform !== 'win32') expect(abertos).toContain(dirname(para))
-    // Um fsync por caminho aberto, todos antes de a origem sair.
+    // One fsync per opened path, all before the source goes away.
     expect(fsyncsAntes).toBe(abertos.length)
     expect(vi.mocked(fsyncSync).mock.calls).toHaveLength(abertos.length)
     expect(readFileSync(join(para, 'rules', 'a.md'), 'utf8')).toBe('regra')
@@ -272,7 +272,7 @@ describe('mover para outro disco', () => {
   })
 })
 
-/** Apaga parte da origem e para, como o rmSync do Windows com um terminal aberto numa subpasta dela (EPERM). */
+/** Deletes part of the source and stops, like the Windows rmSync with a terminal open in a subfolder of it (EPERM). */
 function origemPresa(de: string): never {
   fsReal.rmSync(join(de, 'SKILL.md'))
   throw Object.assign(new Error('EPERM'), { code: 'EPERM' })
@@ -284,7 +284,7 @@ describe('guardar e devolver em outro disco, com a origem em uso', () => {
     vi.mocked(renameSync).mockImplementation(fsReal.renameSync)
     vi.mocked(rmSync).mockImplementation(fsReal.rmSync)
   })
-  /** A troca de nome que sai de `origem` falha como entre dois discos; o rmSync de `origem` para no meio. */
+  /** The rename that leaves `origem` fails as between two disks; the rmSync of `origem` stops in the middle. */
   function presa(origem: string) {
     vi.mocked(renameSync).mockImplementation((de, para) => {
       if (String(de) === origem) throw EXDEV()
@@ -341,7 +341,7 @@ describe('arquivo de outra ferramenta que mudou entre a leitura e a gravação',
     gravarConfig(arquivo, '{"a":2}', new Set(), { esperado: '{"a":1}' })
     expect(ler(arquivo)).toBe('{"a":2}')
     expect(ler(arquivo + '.sa-bak')).toBe('{"a":1}')
-    // Outro programa gravou depois da leitura: a mudança não entra e o arquivo fica como o outro deixou.
+    // Another program wrote after the read: the change does not go in and the file stays as the other one left it.
     writeFileSync(arquivo, '{"a":2,"doClaude":true}')
     expect(() => gravarConfig(arquivo, '{"a":3}', new Set(), { esperado: '{"a":2}' })).toThrow(ErroMudouNoMeio)
     expect(() => gravarConfig(arquivo, '{"a":3}', new Set(), { esperado: '{"a":2}' })).toThrow(arquivo)
@@ -362,7 +362,7 @@ describe('arquivo de outra ferramenta que mudou entre a leitura e a gravação',
     expect(existsSync(sumiu)).toBe(false)
   })
 
-  /** Um controlador em que outro programa regrava o arquivo logo depois de a biblioteca ler (uma vez só). */
+  /** A controller in which another program rewrites the file right after the library reads it (only once). */
   function comIntruso(arquivo: (home: string) => string, novo: (antes: string) => string) {
     const casa = montarCasa()
     const alvo = arquivo(casa.home)
@@ -391,7 +391,7 @@ describe('arquivo de outra ferramenta que mudou entre a leitura e a gravação',
     expect(JSON.parse(ler(t.alvo)).mcpServers.playwright).toBeDefined()
     expect(t.ctl.biblioteca.ler().guardados).toEqual([])
     expect(existsSync(join(t.casa.home, '.specialist-agent', 'biblioteca', 'claude', 'mcp', 'playwright.json'))).toBe(false)
-    // Sem ninguém no meio, a tentativa seguinte passa e leva a mudança do outro programa junto.
+    // With nobody in between, the next attempt passes and takes the other program's change along.
     t.ctl.biblioteca.guardar(t.item('claude:mcp:playwright'))
     const depois = JSON.parse(ler(t.alvo))
     expect(depois.mcpServers.playwright).toBeUndefined()
@@ -418,8 +418,8 @@ describe('arquivo de outra ferramenta que mudou entre a leitura e a gravação',
     afterEach(() => void vi.mocked(readFileSync).mockImplementation(fsReal.readFileSync))
 
     /**
-     * Outro programa grava no arquivo logo depois da n-ésima leitura dele pela biblioteca (uma vez só): a última
-     * leitura antes da mudança. Devolve o texto que o outro programa deixou.
+     * Another program writes to the file right after the n-th read of it by the library (only once): the last
+     * read before the change. Returns the text the other program left.
      */
     function intrusoNaLeitura(alvo: string, n: number, novo: (antes: string | null) => string): () => string | null {
       let faltam = n
@@ -467,7 +467,7 @@ describe('arquivo de outra ferramenta que mudou entre a leitura e a gravação',
         expect(ler(alvo), caso.id).toBe(gravado())
         expect(t.bib.ler().guardados.map((x) => x.id)).toEqual([caso.id])
         if (g.para) expect(existsSync(g.para), caso.id).toBe(true)
-        // Sem ninguém no meio, a tentativa seguinte devolve e leva a mudança do outro programa junto.
+        // With nobody in between, the next attempt restores and takes the other program's change along.
         t.bib.devolver(g)
         expect(t.bib.ler().guardados).toEqual([])
         expect(ler(alvo), caso.id).toContain(caso.novo === comLinha ? '# linha do Codex' : '"doClaude": true')
@@ -509,10 +509,10 @@ describe('arquivo de outra ferramenta que mudou entre a leitura e a gravação',
 
     it('removerCriados: não regrava nem apaga o arquivo em que outro programa gravou depois da leitura', () => {
       const casos = [
-        // O arquivo já existia: sairia só o registro, por regravação.
+        // The file already existed: only the entry would leave, by rewriting.
         { ia: 'cursor' as const, alavanca: (home: string) => ({ modo: 'json' as const, arquivo: join(home, '.cursor', 'mcp.json'), chave: SA }), novo: comChaveOuNovo },
         { ia: 'codex' as const, alavanca: (home: string) => ({ modo: 'toml' as const, arquivo: join(home, '.codex', 'config.toml'), tabela: ['mcp_servers', 'specialist-agent'] }), novo: comLinha },
-        // O arquivo é do Specialist Agent e ficaria vazio: seria apagado, com a mudança do outro programa dentro.
+        // The file belongs to Specialist Agent and would end up empty: it would be deleted, with the other program's change inside.
         { ia: 'cursor' as const, alavanca: (home: string) => ({ modo: 'json' as const, arquivo: join(home, '.cursor', 'novo.json'), chave: SA }), novo: comChaveOuNovo },
         { ia: 'codex' as const, alavanca: (home: string) => ({ modo: 'toml' as const, arquivo: join(home, '.codex', 'novo.toml'), tabela: ['mcp_servers', 'specialist-agent'] }), novo: comLinha },
       ]
@@ -520,14 +520,14 @@ describe('arquivo de outra ferramenta que mudou entre a leitura e a gravação',
         const t = montar()
         const alavanca = caso.alavanca(t.casa.home)
         expect(t.bib.criar({ ia: caso.ia, alavanca, valor: NPX })).toBe(true)
-        // A primeira leitura é a conferência de que dá para ler; a segunda, a de antes da mudança.
+        // The first read is the check that it can be read; the second, the one before the change.
         const gravado = intrusoNaLeitura(alavanca.arquivo, 2, caso.novo)
         expect(() => t.bib.removerCriados(caso.ia), alavanca.arquivo).toThrow(ErroMudouNoMeio)
         expect(existsSync(alavanca.arquivo), alavanca.arquivo).toBe(true)
         expect(ler(alavanca.arquivo), alavanca.arquivo).toBe(gravado())
         expect(ler(alavanca.arquivo), alavanca.arquivo).toContain('specialist-agent')
         expect(t.bib.ler().criados).toHaveLength(1)
-        // Sem ninguém no meio, sai o registro e fica a mudança do outro programa.
+        // With nobody in between, the entry leaves and the other program's change stays.
         expect(t.bib.removerCriados(caso.ia).removidos).toHaveLength(1)
         expect(ler(alavanca.arquivo), alavanca.arquivo).not.toContain('specialist-agent')
         expect(ler(alavanca.arquivo), alavanca.arquivo).toContain(caso.novo === comLinha ? '# linha do Codex' : '"doClaude": true')

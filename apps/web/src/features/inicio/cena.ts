@@ -1,5 +1,5 @@
-// Desenho da cena do logo: bolinhas laranja orbitam o cubo (canvas atrás e na frente) e linhas tracejadas
-// ligam as etiquetas. Para quando a cena sai da tela ou a aba fica escondida.
+// Drawing of the logo scene: orange dots orbit the cube (canvas behind and in front) and dashed lines
+// connect the tags. Stops when the scene leaves the screen or the tab is hidden.
 const COR = ['#F07B1F', '#FFB25E', '#C7570F']
 
 interface Ponto { x: number; y: number; r: number; a: number; s: number; d: number; c: string }

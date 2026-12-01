@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Defeitos já corrigidos na janela: cada um tem um teste para não voltar.
+// Defects already fixed in the window: each one has a test so it does not come back.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { App } from '../../src/interface/src/App'
@@ -36,7 +36,7 @@ describe('Fila', () => {
   })
 })
 
-/** Níveis dos títulos na ordem da página, sem pular (h1, depois h2, depois h3...). */
+/** Heading levels in page order, without skipping (h1, then h2, then h3...). */
 function saltos(raiz: ParentNode = document, base = 0): string[] {
   const hs = Array.from(raiz.querySelectorAll('h1, h2, h3, h4, h5, h6'))
   const out: string[] = []
@@ -67,7 +67,7 @@ describe('títulos', () => {
     fireEvent.click(menu.getByRole('button', { name: /Descobrir/ }))
     fireEvent.click(within(screen.getAllByRole('article')[0]!).getByRole('heading', { level: 2 }))
     const gaveta = await screen.findByRole('dialog')
-    // A gaveta é uma janela: começa no h2, logo abaixo do h1 da tela.
+    // The drawer is a window: it starts at h2, right below the screen's h1.
     expect(saltos(gaveta, 1)).toEqual([])
   })
 })

@@ -1,40 +1,40 @@
-// Filtros, busca e ordem do catálogo: a mesma regra no site (Explorar e Packs) e no gerenciador (Descobrir).
-// Cada atributo sai dos dados do catálogo. O que não dá para saber fica "?" (não informado), nunca inventado.
+// Catalog filters, search and sort: the same rule on the site (Explore and Packs) and in the manager (Discover).
+// Each attribute comes from the catalog data. What cannot be known stays "?" (not stated), never made up.
 import type { Catalog, CatalogItem, OS, Pack } from './types.ts'
 import { noAccents } from './text.ts'
 
-/** Valor de um atributo que o catálogo não informa. */
+/** Value of an attribute that the catalog does not provide. */
 export const DESCONHECIDO = '?'
 
-/** Com qual IA funciona. */
+/** Which AI it works with. */
 export const ALVOS = ['claude-code', 'claude-app', 'cursor', 'codex', 'chatgpt', 'outra'] as const
-/** Para que serve. */
+/** What it is for. */
 export const USOS = ['codigo', 'web', 'video', 'imagem', 'audio', 'dados', 'jogos', 'local', 'seguranca', 'automacao'] as const
-/** Placa de vídeo que acelera o item; "cpu" roda sem placa (mais devagar), "nenhuma" não precisa de placa. */
+/** GPU that accelerates the item; "cpu" runs without a GPU (slower), "nenhuma" does not need a GPU. */
 export const GPUS = ['nvidia', 'amd', 'intel', 'apple', 'cpu', 'nenhuma'] as const
 export const SISTEMAS = ['win', 'mac', 'linux'] as const
 export const SEGURANCAS = ['ok', 'atencao', 'risco'] as const
 export const MIDIAS = ['video', 'video-pt', 'video-en', 'previa'] as const
-/** Precisa de internet ou funciona sem. */
+/** Needs internet or works without it. */
 export const REDES = ['online', 'offline'] as const
-/** livre: sem conta nenhuma; claude: só a conta do Claude; conta: outra conta; chave: uma chave de API; pago: um programa pago. */
+/** livre: no account at all; claude: only the Claude account; conta: another account; chave: an API key; pago: a paid program. */
 export const ACESSOS = ['livre', 'claude', 'conta', 'chave', 'pago'] as const
-/** Tamanho para baixar: até 10 MB, até 100 MB, até 1 GB e mais de 1 GB. */
+/** Download size: up to 10 MB, up to 100 MB, up to 1 GB and over 1 GB. */
 export const TAMANHOS = ['ate10', 'ate100', 'ate1g', 'mais1g'] as const
 export const ESTADOS = ['instalado', 'nao', 'atualizar'] as const
 export const ORDENS = ['relevancia', 'estrelas', 'atualizado', 'tamanho', 'nome', 'contrib', 'novos'] as const
-/** Atualizado nos últimos N dias. */
+/** Updated in the last N days. */
 export const PASSOS_DIAS = [0, 7, 30, 90, 180, 365] as const
 export const PASSOS_ESTRELAS = [0, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000] as const
 export const PASSOS_CONTRIB = [0, 5, 20, 50, 100, 300] as const
 
 export type Ordem = (typeof ORDENS)[number]
 
-/** Grupos de valores (vários valores do mesmo grupo somam; grupos diferentes se cruzam). */
+/** Value groups (several values in the same group add up; different groups intersect). */
 export const FACETAS = ['tipo', 'alvo', 'uso', 'cat', 'env', 'so', 'gpu', 'licenca', 'seg', 'midia', 'linguagem', 'tamanho', 'rede', 'acesso', 'estado'] as const
 export type Faceta = (typeof FACETAS)[number]
 
-/** Valores fixos de cada grupo. Os outros (tipo, categoria, ambiente, licença, linguagem) vêm do catálogo. */
+/** Fixed values of each group. The others (type, category, environment, license, language) come from the catalog. */
 export const VALORES_FIXOS: Partial<Record<Faceta, readonly string[]>> = {
   alvo: ALVOS, uso: USOS, so: SISTEMAS, gpu: GPUS, seg: SEGURANCAS, midia: MIDIAS, rede: REDES, acesso: ACESSOS, tamanho: TAMANHOS, estado: ESTADOS,
 }
@@ -46,7 +46,7 @@ const CAT_USO: Record<string, readonly string[]> = {
 
 const KIND_ORDER = ['plugin', 'mod', 'skill', 'mcp', 'app', 'cli', 'lib']
 
-/** Os atributos de um item ou pack que os filtros usam. Listas: um item pode ter vários valores. */
+/** The attributes of an item or pack that the filters use. Lists: an item can have several values. */
 export interface Atributos {
   tipo: string[]
   alvo: string[]
@@ -64,25 +64,25 @@ export interface Atributos {
   acesso: string[]
   estrelas: number
   contribuidores: number
-  /** Último push (ms), 0 se não informado. */
+  /** Last push (ms), 0 if not provided. */
   push: number
-  /** Criação do repositório (ms), 0 se não informado. */
+  /** Repository creation (ms), 0 if not provided. */
   criado: number
-  /** Megabytes para baixar e instalar, ou null se não dá para saber. */
+  /** Megabytes to download and install, or null if it cannot be known. */
   tamanhoMb: number | null
   apoio: boolean
 }
 
-/** Um item ou pack pronto para filtrar: atributos e as palavras da busca. */
+/** An item or pack ready to filter: attributes and the search words. */
 export interface Entrada {
   id: string
-  /** Pack (atributos somados dos itens) ou item. */
+  /** Pack (attributes summed from the items) or item. */
   pack: boolean
-  /** Nome em português e em inglês (ordem por nome). */
+  /** Name in Portuguese and in English (sort by name). */
   nome: string
   nomeEn: string
   atr: Atributos
-  /** Ids dos itens (o próprio item ou os itens do pack): instalado, cabe no PC. */
+  /** Ids of the items (the item itself or the pack items): installed, fits on the PC. */
   itens: string[]
   busca: CamposBusca
 }
@@ -93,7 +93,7 @@ export interface CamposBusca {
   texto: string[]
 }
 
-/** Campos do catálogo além do tipo base: os que os filtros leem (todos opcionais). */
+/** Catalog fields beyond the base type: the ones the filters read (all optional). */
 type ItemFiltravel = CatalogItem & {
   usos?: unknown
   alvos?: unknown
@@ -113,11 +113,11 @@ const lista = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is s
 const uniq = (xs: string[]) => [...new Set(xs)]
 const data = (iso: unknown) => Date.parse(String(iso || '')) || 0
 
-/** Usa o Claude (navegador, Code na web ou no PC): precisa da conta e de internet. */
+/** Uses Claude (browser, Code on the web or on the PC): needs the account and internet. */
 const usaClaude = (m: CatalogItem) => m.env.some((e) => e === 'chat' || e === 'ccweb' || e === 'ccpc')
 const comandos = (m: CatalogItem) => (m.i?.c || []).join(' && ')
 
-/** O que a instalação baixa é o próprio repositório (clone, marketplace de plugins ou instalador de skills). */
+/** What the install downloads is the repository itself (clone, plugin marketplace or skills installer). */
 function baixaORepositorio(m: CatalogItem): boolean {
   if (m.i?.t === 'repo' || m.i?.t === 'skilldir') return true
   return m.i?.t === 'cmd' && /claude plugin (marketplace add|install)|skills(@latest)? add|git clone/.test(comandos(m))
@@ -128,7 +128,7 @@ export function faixaTamanho(mb: number | null): string {
   return mb <= 10 ? 'ate10' : mb <= 100 ? 'ate100' : mb <= 1024 ? 'ate1g' : 'mais1g'
 }
 
-/** Packs do tema "reversa" (engenharia reversa e segurança) que têm o item, quando ele não está em nenhum outro. */
+/** Packs of the "reversa" theme (reverse engineering and security) that have the item, when it is in no other one. */
 function soEmPacksDeSeguranca(id: string, packs: readonly Pack[]): boolean {
   const com = packs.filter((p) => p.mods.includes(id))
   return com.length > 0 && com.every((p) => p.tema === 'reversa')
@@ -143,7 +143,7 @@ function gpuDe(m: CatalogItem, byId: Record<string, CatalogItem>, vistos = new S
   return out.length ? out : [DESCONHECIDO]
 }
 
-/** Atributos de um item, só com o que o catálogo informa. */
+/** Attributes of an item, only with what the catalog provides. */
 export function atributosDoItem(item: CatalogItem, cat: Pick<Catalog, 'pacotes'>, byId: Record<string, CatalogItem> = {}): Atributos {
   const m = item as ItemFiltravel
   const gh = m.gh || ({} as CatalogItem['gh'])
@@ -154,7 +154,7 @@ export function atributosDoItem(item: CatalogItem, cat: Pick<Catalog, 'pacotes'>
   const alvo: string[] = []
   if (m.env.includes('ccpc') || m.env.includes('ccweb')) alvo.push('claude-code')
   if (m.env.includes('chat')) alvo.push('claude-app')
-  // Conector MCP é um protocolo aberto: funciona em qualquer agente que aceita MCP. Servidor remoto (https) também no ChatGPT.
+  // MCP connector is an open protocol: it works in any agent that accepts MCP. A remote server (https) also in ChatGPT.
   if (m.kind === 'mcp') alvo.push('cursor', 'codex')
   if (m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(comandos(m))) alvo.push('chatgpt')
   if (m.env.includes('app')) alvo.push('outra')
@@ -172,7 +172,7 @@ export function atributosDoItem(item: CatalogItem, cat: Pick<Catalog, 'pacotes'>
   for (const v of videos) if (v.idioma === 'pt' || v.idioma === 'en') midia.push(`video-${v.idioma}`)
   if (m.previa) midia.push('previa')
 
-  // Tamanho: o espaço livre que o item pede (com modelos), ou o repositório quando é só ele que se baixa.
+  // Size: the free space the item asks for (with models), or the repository when it is the only thing downloaded.
   const disco = typeof m.disco === 'number' && m.disco > 0 ? m.disco * 1024 : null
   const repoKb = typeof gh.tamanho === 'number' && gh.tamanho >= 0 ? gh.tamanho : null
   const tamanhoMb = disco ?? (!modelos && repoKb != null && baixaORepositorio(m) ? Math.max(0.01, repoKb / 1024) : null)
@@ -211,8 +211,8 @@ const PIOR_SEG = ['risco', 'atencao', DESCONHECIDO, 'ok']
 const PIOR_ACESSO = ['pago', 'chave', 'conta', DESCONHECIDO, 'claude', 'livre']
 
 /**
- * Atributos de um pack a partir dos itens: o que ele tem (tipos, usos, licenças...) soma; onde ele roda (sistema,
- * placa) é o que todos os itens aceitam; segurança e acesso ficam com o pior item; estrelas somam.
+ * Attributes of a pack from its items: what it has (types, uses, licenses...) adds up; where it runs (system,
+ * GPU) is what all items accept; security and access take the worst item; stars add up.
  */
 export function atributosDoPack(itens: readonly Atributos[], pack?: { videos?: unknown; previa?: unknown }): Atributos {
   const juntar = (k: keyof Atributos) => uniq(itens.flatMap((a) => a[k] as string[]))
@@ -253,7 +253,7 @@ export function atributosDoPack(itens: readonly Atributos[], pack?: { videos?: u
   }
 }
 
-// ---------- busca tolerante a erro de digitação ----------
+// ---------- typo-tolerant search ----------
 
 const palavras = (...textos: unknown[]): string[] =>
   uniq(
@@ -265,7 +265,7 @@ const palavras = (...textos: unknown[]): string[] =>
       .filter(Boolean),
   )
 
-/** Distância de edição (com troca de duas letras vizinhas), parando cedo acima do limite. */
+/** Edit distance (with swap of two adjacent letters), stopping early above the limit. */
 export function distancia(a: string, b: string, limite = 2): number {
   if (Math.abs(a.length - b.length) > limite) return limite + 1
   const d: number[][] = []
@@ -286,14 +286,14 @@ export function distancia(a: string, b: string, limite = 2): number {
   return d[a.length]![b.length]!
 }
 
-/** Quanto uma palavra da busca casa com uma palavra do texto (0 = não casa). */
+/** How much a search word matches a word of the text (0 = no match). */
 function casa(termo: string, palavra: string): number {
   if (palavra === termo) return 1
   if (palavra.startsWith(termo)) return termo.length >= 2 ? 0.9 : 0.5
   if (termo.length >= 3 && palavra.includes(termo)) return 0.7
   if (termo.length < 4) return 0
   const limite = termo.length >= 8 ? 2 : 1
-  // Erro de digitação na palavra inteira ou no começo dela (quem ainda está digitando).
+  // Typo in the whole word or in its beginning (someone still typing).
   if (distancia(termo, palavra, limite) <= limite) return 0.6
   if (palavra.length > termo.length && distancia(termo, palavra.slice(0, termo.length), limite) <= limite) return 0.5
   return 0
@@ -302,8 +302,8 @@ function casa(termo: string, palavra: string): number {
 const PESOS: [keyof CamposBusca, number][] = [['nome', 3], ['tags', 2], ['texto', 1]]
 
 /**
- * Pontuador de uma busca: compara cada palavra digitada uma vez só com cada palavra conhecida (o vocabulário de
- * todas as entradas) e depois só consulta a tabela. Assim a busca com erro de digitação continua rápida a cada tecla.
+ * Scorer for a search: compares each typed word only once with each known word (the vocabulary of
+ * all entries) and then only looks up the table. So the search with typos stays fast on every key press.
  */
 export function criarPontuador(q: string): (busca: CamposBusca) => number {
   const termos = palavras(q)
@@ -330,13 +330,13 @@ export function criarPontuador(q: string): (busca: CamposBusca) => number {
   }
 }
 
-/** Pontos da busca: cada palavra precisa casar em algum campo (nome vale mais). 0 = não passa. */
+/** Search points: each word needs to match in some field (name counts more). 0 = does not pass. */
 export const pontuar = (busca: CamposBusca, q: string): number => criarPontuador(q)(busca)
 
 type Rotulos = Partial<Record<'categorias' | 'tipos' | 'temas', Record<string, string>>>
 const rotulosDe = (cat: Catalog, en: Rotulos) => (grupo: keyof Rotulos, id: string) => [String((cat[grupo] as Record<string, string> | undefined)?.[id] || ''), String(en[grupo]?.[id] || '')]
 
-/** Itens do catálogo prontos para filtrar. */
+/** Catalog items ready to filter. */
 export function entradasDeItens(cat: Catalog): Entrada[] {
   const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
   const en = ((cat as { en?: Rotulos }).en || {}) as Rotulos
@@ -361,7 +361,7 @@ export function entradasDeItens(cat: Catalog): Entrada[] {
   })
 }
 
-/** Packs do catálogo prontos para filtrar, com os atributos somados dos itens. */
+/** Catalog packs ready to filter, with the attributes summed from the items. */
 export function entradasDePacks(cat: Catalog, itens: readonly Entrada[] = entradasDeItens(cat)): Entrada[] {
   const porId = new Map(itens.map((x) => [x.id, x]))
   const en = ((cat as { en?: Rotulos }).en || {}) as Rotulos
@@ -386,23 +386,23 @@ export function entradasDePacks(cat: Catalog, itens: readonly Entrada[] = entrad
   })
 }
 
-// ---------- filtro ----------
+// ---------- filter ----------
 
 export interface Filtro {
   q: string
-  /** Por grupo, os valores escolhidos (somam dentro do grupo). */
+  /** Per group, the chosen values (they add up within the group). */
   f: Partial<Record<Faceta, string[]>>
-  /** Estrelas: mínimo e máximo (0 = sem limite). */
+  /** Stars: minimum and maximum (0 = no limit). */
   estrelasMin: number
   estrelasMax: number
   contrib: number
-  /** Atualizado nos últimos N dias (0 = qualquer data). */
+  /** Updated in the last N days (0 = any date). */
   dias: number
-  /** Só o que roda neste PC (memória, placa e disco). */
+  /** Only what runs on this PC (memory, GPU and disk). */
   cabe: boolean
-  /** Mostra também os projetos novos (abaixo do limite de estrelas). */
+  /** Also shows the new projects (below the star threshold). */
   novos: boolean
-  /** Só projetos que aceitam apoio. */
+  /** Only projects that accept support. */
   apoio: boolean
   ordem: Ordem
 }
@@ -411,19 +411,19 @@ export const filtroVazio = (): Filtro => ({ q: '', f: {}, estrelasMin: 0, estrel
 
 export interface ContextoFiltro {
   agora: number
-  /** Projetos com menos estrelas ficam escondidos até ligar "novos". 0 = mostra todos. */
+  /** Projects with fewer stars stay hidden until "novos" is enabled. 0 = shows all. */
   limiteEstrelas?: number
-  /** O item não roda neste PC (memória, placa ou disco). Sem PC informado, nada sai. */
+  /** The item does not run on this PC (memory, GPU or disk). Without PC info, nothing is left out. */
   naoCabe?: (id: string) => boolean
-  /** Situação no computador: instalado, com atualização, ou null (não instalado). */
+  /** Status on the computer: installed, with an update, or null (not installed). */
   estado?: (id: string) => 'instalado' | 'atualizar' | null
-  /** Ordem por nome no idioma da página. */
+  /** Sort by name in the page language. */
   lang?: 'pt' | 'en'
 }
 
 type Regra = Faceta | 'q' | 'estrelas' | 'contrib' | 'dias' | 'cabe' | 'novos' | 'apoio'
 
-/** Situação de uma entrada: instalado (todos os itens), atualizar (algum tem atualização) ou nao. */
+/** Status of an entry: instalado (all items), atualizar (some has an update) or nao. */
 function estadoDe(e: Entrada, c: ContextoFiltro): string[] {
   if (!c.estado) return []
   const st = e.itens.map((id) => c.estado!(id))
@@ -433,7 +433,7 @@ function estadoDe(e: Entrada, c: ContextoFiltro): string[] {
 
 const valoresDe = (e: Entrada, k: Faceta, c: ContextoFiltro): string[] => (k === 'estado' ? estadoDe(e, c) : e.atr[k])
 
-/** Regras que a entrada não cumpre (vazia = passa). */
+/** Rules the entry does not meet (empty = passes). */
 function falhas(e: Entrada, f: Filtro, c: ContextoFiltro, pontos: number): Regra[] {
   const out: Regra[] = []
   const a = e.atr
@@ -452,11 +452,11 @@ function falhas(e: Entrada, f: Filtro, c: ContextoFiltro, pontos: number): Regra
 }
 
 export interface Contagens {
-  /** Por grupo e valor: quantos aparecem ao marcar esse valor, com todos os outros filtros. */
+  /** Per group and value: how many show up when that value is checked, with all the other filters. */
   f: Record<Faceta, Record<string, number>>
   cabe: number
   apoio: number
-  /** Projetos novos escondidos que apareceriam ao mostrar os novos. */
+  /** Hidden new projects that would show up when showing the new ones. */
   novos: number
   dias: Record<number, number>
   estrelas: Record<number, number>
@@ -465,7 +465,7 @@ export interface Contagens {
 export interface Resultado {
   lista: Entrada[]
   contagens: Contagens
-  /** Pontos da busca de cada entrada da lista (para a ordem por relevância). */
+  /** Search points of each entry in the list (for the sort by relevance). */
   pontos: Map<string, number>
 }
 
@@ -486,7 +486,7 @@ const comparar = (ordem: Ordem, pontos: Map<string, number>, c: ContextoFiltro) 
   return tabela[ordem] || tabela.relevancia
 }
 
-/** Filtra, conta cada valor de cada grupo e ordena. */
+/** Filters, counts each value of each group and sorts. */
 export function filtrar(entradas: readonly Entrada[], f: Filtro, c: ContextoFiltro): Resultado {
   const contagens: Contagens = {
     f: Object.fromEntries(FACETAS.map((k) => [k, {}])) as Record<Faceta, Record<string, number>>,
@@ -507,7 +507,7 @@ export function filtrar(entradas: readonly Entrada[], f: Filtro, c: ContextoFilt
       lista.push(e)
       pontos.set(e.id, p)
     }
-    // Conta de um valor: as entradas que só falham (se falharem) no próprio grupo.
+    // Count for a value: the entries that only fail (if they fail) in that value's own group.
     const so = fs.length === 1 ? fs[0] : fs.length ? null : undefined
     for (const k of FACETAS) if (so === undefined || so === k) somar(k, e)
     if (so === undefined || so === 'cabe') if (!c.naoCabe || !e.itens.some((id) => c.naoCabe!(id))) contagens.cabe++
@@ -520,13 +520,13 @@ export function filtrar(entradas: readonly Entrada[], f: Filtro, c: ContextoFilt
   return { lista, contagens, pontos }
 }
 
-/** Quantos filtros estão ligados (a busca e a ordem não contam). */
+/** How many filters are on (the search and the sort do not count). */
 export function filtrosAtivos(f: Filtro): number {
   const grupos = FACETAS.reduce((n, k) => n + (f.f[k]?.length || 0), 0)
   return grupos + (f.estrelasMin ? 1 : 0) + (f.estrelasMax ? 1 : 0) + (f.contrib ? 1 : 0) + (f.dias ? 1 : 0) + (f.cabe ? 1 : 0) + (f.novos ? 1 : 0) + (f.apoio ? 1 : 0)
 }
 
-/** Valores de um grupo que existem no catálogo, na ordem de exibição. */
+/** Values of a group that exist in the catalog, in display order. */
 export function valoresDaFaceta(k: Faceta, entradas: readonly Entrada[], cat?: { tipos?: object; categorias?: object; ambientes?: object }): string[] {
   if (k === 'estado') return [...ESTADOS]
   const fixos = VALORES_FIXOS[k]
@@ -539,18 +539,18 @@ export function valoresDaFaceta(k: Faceta, entradas: readonly Entrada[], cat?: {
   if (k === 'env') return Object.keys(cat?.ambientes || {})
   const conta = new Map<string, number>()
   for (const e of entradas) for (const v of e.atr[k]) conta.set(v, (conta.get(v) || 0) + 1)
-  // Licença e linguagem: as mais comuns primeiro, "não informado" no fim.
+  // License and language: the most common first, "não informado" at the end.
   return [...conta.entries()].sort((a, b) => (a[0] === DESCONHECIDO ? 1 : b[0] === DESCONHECIDO ? -1 : b[1] - a[1] || a[0].localeCompare(b[0]))).map(([v]) => v)
 }
 
-// ---------- endereço (URL) ----------
+// ---------- address (URL) ----------
 
 const CHAVE_URL: Record<Faceta, string> = {
   tipo: 'tipo', alvo: 'ia', uso: 'uso', cat: 'cat', env: 'onde', so: 'so', gpu: 'placa', licenca: 'lic', seg: 'seg', midia: 'midia', linguagem: 'ling', tamanho: 'tam', rede: 'rede', acesso: 'conta', estado: 'estado',
 }
 const VALOR_URL = /^[\w.+#?-]{1,40}$/
 
-/** Filtro para a URL: só o que difere do padrão, valores separados por vírgula. */
+/** Filter for the URL: only what differs from the default, values separated by commas. */
 export function paraParams(f: Filtro, base?: URLSearchParams): URLSearchParams {
   const p = new URLSearchParams(base)
   for (const k of ['q', 'ordem', 'emin', 'emax', 'contrib', 'dias', 'cabe', 'novos', 'apoio', ...Object.values(CHAVE_URL)]) p.delete(k)
@@ -567,7 +567,7 @@ export function paraParams(f: Filtro, base?: URLSearchParams): URLSearchParams {
   return p
 }
 
-/** Filtro de uma URL: valores desconhecidos ou fora do formato ficam de fora. */
+/** Filter from a URL: unknown or malformed values are left out. */
 export function deParams(p: URLSearchParams): Filtro {
   const f = filtroVazio()
   f.q = (p.get('q') || '').slice(0, 120)
@@ -594,10 +594,10 @@ export function deParams(p: URLSearchParams): Filtro {
   return f
 }
 
-/** A URL tem algum filtro (para saber se ela manda ou se vale o filtro salvo). */
+/** The URL has some filter (to know whether it rules or the saved filter applies). */
 export const temFiltroNaUrl = (p: URLSearchParams) => ['q', 'ordem', 'emin', 'emax', 'contrib', 'dias', 'cabe', 'novos', 'apoio', ...Object.values(CHAVE_URL)].some((k) => p.has(k))
 
-/** Liga ou desliga um valor num grupo. */
+/** Turns a value in a group on or off. */
 export function alternar(f: Filtro, k: Faceta, v: string): Filtro {
   const atual = f.f[k] || []
   const novo = atual.includes(v) ? atual.filter((x) => x !== v) : [...atual, v]
@@ -607,6 +607,6 @@ export function alternar(f: Filtro, k: Faceta, v: string): Filtro {
   return { ...f, f: g }
 }
 
-/** Precisa de mais espaço livre do que o disco tem (só quando os dois são conhecidos). */
+/** Needs more free space than the disk has (only when both are known). */
 export const faltaDisco = (atr: Pick<Atributos, 'tamanhoMb'>, livreGb: number | null | undefined) =>
   livreGb != null && Number.isFinite(livreGb) && livreGb >= 0 && atr.tamanhoMb != null && atr.tamanhoMb / 1024 > livreGb

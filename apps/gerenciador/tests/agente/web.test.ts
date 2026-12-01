@@ -1,4 +1,4 @@
-// "Na web": o .zip de cada skill com a pasta e o SKILL.md, sem .git.
+// "Na web": the .zip of each skill with the folder and SKILL.md, without .git.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -73,7 +73,7 @@ test('na web: skills com a mesma pasta em itens diferentes geram .zip separados,
   expect(new Set(arquivos.map((f) => f.toLowerCase())).size).toBe(3)
   expect(readFileSync(arquivos[0]!).includes(Buffer.from('review/SKILL.md'))).toBe(true)
   expect(zipNames(readFileSync(arquivos[1]!))).toEqual(['review/SKILL.md'])
-  // Gerar de novo o mesmo item reaproveita o mesmo .zip.
+  // Building the same item again reuses the same .zip.
   const b2 = web.exportar({ key: 'plugin:b@m', source: 'plugin', name: 'B', path: plugin('b'), inventory: inv })
   expect(b2.ok && b2.files[0]!.file).toBe(arquivos[1])
   web.forget('plugin:a@m')
@@ -164,7 +164,7 @@ test('na web: falha ao gravar uma skill do plugin apaga os .zip novos desta gera
   const entry = { key: 'plugin:p@m', source: 'plugin' as const, path: plug }
   const r1 = web.exportar({ ...entry, inventory: { skills: ['b'], commands: [], agents: [], mcp: [] } })
   if (!r1.ok) throw new Error('não gerou')
-  // o .zip do registro vira uma pasta: gravar b.zip falha depois de a.zip já ter sido gravado
+  // the registry .zip becomes a folder: writing b.zip fails after a.zip was already written
   rmSync(r1.files[0]!.file)
   mkdirSync(r1.files[0]!.file)
   expect(() => web.exportar({ ...entry, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } })).toThrow()

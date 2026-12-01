@@ -1,4 +1,4 @@
-// Packs, código de setup e compartilhamento.
+// Packs, setup code and sharing.
 export const packs = {
   "pk.h": ["Packs", "Packs"],
   "pk.sub": ["Combinações prontas, como os modpacks dos jogos. Plugue um pack e instale tudo junto.", "Ready-made combos, like game modpacks. Plug in a pack and install it all together."],

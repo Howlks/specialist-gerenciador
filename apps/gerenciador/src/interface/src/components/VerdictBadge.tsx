@@ -3,7 +3,7 @@ import { useVerdict } from '../hooks/useVerdict'
 import { useI18n } from '../state/context'
 import { VerdictTag } from './Badges'
 
-/** "Roda bem", "No limite", "Não roda" para o PC desta pessoa. */
+/** "Roda bem", "No limite", "Não roda" for the PC of this user. */
 export function VerdictBadge({ item }: { item: CatalogItem }) {
   const { tl } = useI18n()
   const v = useVerdict(item)

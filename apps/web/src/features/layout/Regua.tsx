@@ -1,5 +1,5 @@
 'use client'
-// Régua no rodapé da tela: as "tomadas" do que está plugado no setup e o atalho para instalar.
+// Ruler at the bottom of the screen: the "sockets" of what is plugged into the setup and the shortcut to install.
 import type { CSSProperties } from 'react'
 import { usePathname } from 'next/navigation'
 import { corItem } from '@/lib/catalogo'

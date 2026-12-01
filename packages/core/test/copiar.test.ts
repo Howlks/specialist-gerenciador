@@ -1,4 +1,4 @@
-// A cópia de pasta do núcleo, que não usa o fs.cpSync do Node.
+// The core folder copy, which does not use Node's fs.cpSync.
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -8,7 +8,7 @@ import { copiarPasta } from '../src/node/controlador/copiar.ts'
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-copiar-'))
 
 describe('copiarPasta', () => {
-  // No Windows, com o Node 22.18 ou 24.3, o fs.cpSync derruba o processo neste caminho: com ele, este teste nem termina.
+  // On Windows, with Node 22.18 or 24.3, fs.cpSync crashes the process on this path: with it, this test does not even finish.
   it('copia a pasta inteira num caminho com acento e espaço', () => {
     const base = join(tmp(), 'João Sá')
     const de = join(base, 'origem')
@@ -21,7 +21,7 @@ describe('copiarPasta', () => {
     expect(readFileSync(join(para, 'a.txt'), 'utf8')).toBe('um')
     expect(readFileSync(join(para, 'sub', 'b.txt'), 'utf8')).toBe('dois')
     expect(readFileSync(join(para, 'sub', 'fundo', 'ç.txt'), 'utf8')).toBe('três')
-    // A origem fica como estava.
+    // The source stays as it was.
     expect(readFileSync(join(de, 'sub', 'fundo', 'ç.txt'), 'utf8')).toBe('três')
   })
 
@@ -52,10 +52,10 @@ describe('copiarPasta', () => {
     const de = join(base, 'de')
     mkdirSync(de)
     try {
-      // Junção no Windows (não pede administrador); link simbólico nos outros sistemas.
+      // Junction on Windows (does not need administrator); symbolic link on the other systems.
       symlinkSync(alvo, join(de, 'atalho'), process.platform === 'win32' ? 'junction' : undefined)
     } catch {
-      return // sistema de arquivos sem atalho
+      return // file system without shortcuts
     }
     copiarPasta(de, join(base, 'para'))
     const copia = join(base, 'para', 'atalho')
@@ -72,12 +72,12 @@ describe('copiarPasta', () => {
     try {
       symlinkSync('alvo', join(de, 'atalho'), 'dir')
     } catch {
-      return // Windows sem permissão de atalho de pasta: a junção do teste anterior cobre
+      return // Windows without folder shortcut permission: the junction of the previous test covers it
     }
     copiarPasta(de, join(base, 'para'))
     const copia = join(base, 'para', 'atalho')
     expect(lstatSync(copia).isSymbolicLink()).toBe(true)
-    // Do outro lado do atalho está a pasta copiada, não a de origem.
+    // On the other side of the shortcut is the copied folder, not the source one.
     writeFileSync(join(base, 'para', 'alvo', 'so-na-copia.txt'), 'y')
     expect(existsSync(join(copia, 'so-na-copia.txt'))).toBe(true)
   })
@@ -88,7 +88,7 @@ describe('copiarPasta', () => {
     mkdirSync(join(de, 'sub'), { recursive: true })
     writeFileSync(join(de, 'sub', 'travado.txt'), 'x')
     chmodSync(join(de, 'sub', 'travado.txt'), 0o444)
-    // No Windows o fsync pede um descritor de escrita: sem tirar o somente leitura antes, dá EPERM.
+    // On Windows fsync needs a write descriptor: without removing read-only first, it gives EPERM.
     copiarPasta(de, join(base, 'para'), { fsync: true })
     const copia = join(base, 'para', 'sub', 'travado.txt')
     expect(readFileSync(copia, 'utf8')).toBe('x')

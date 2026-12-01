@@ -1,4 +1,4 @@
-// O pacote do agente é o .tgz do npm (pasta "package/"). Aqui ele é conferido e aberto, sem depender do tar do sistema.
+// The agent package is the npm .tgz (folder "package/"). Here it is checked and extracted, without depending on the system tar.
 import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, normalize, sep } from 'node:path'
@@ -30,7 +30,7 @@ const texto = (b: Buffer, ini: number, fim: number) => {
 }
 const octal = (b: Buffer, ini: number, fim: number) => parseInt(texto(b, ini, fim).trim() || '0', 8)
 
-/** Caminho seguro dentro do destino: nada absoluto, nada de "..". */
+/** Safe path inside the destination: nothing absolute, no "..". */
 export function caminhoSeguro(nome: string): string | null {
   const limpo = nome.replace(/\\/g, '/')
   if (!limpo || isAbsolute(limpo) || /^[A-Za-z]:/.test(limpo)) return null
@@ -39,7 +39,7 @@ export function caminhoSeguro(nome: string): string | null {
   return partes.join(sep)
 }
 
-/** Abre um .tgz (formato do npm: arquivos e pastas comuns, com cabeçalhos pax ou GNU para nomes longos). */
+/** Extracts a .tgz (npm format: regular files and folders, with pax or GNU headers for long names). */
 export function extrairTgz(tgz: Uint8Array, destino: string): string[] {
   const tar = gunzipSync(tgz)
   const gravados: string[] = []

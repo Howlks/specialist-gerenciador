@@ -1,4 +1,4 @@
-/* Base do site: as cores e fontes vêm de @specialist-agent/brand (tokens.css e fonts.css). */
+/* Site base: colors and fonts come from @specialist-agent/brand (tokens.css and fonts.css). */
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -23,7 +23,7 @@ pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:1
 .note{color:var(--muted);font-size:13.5px}
 .lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:6px}
 .h4{font:700 14px/1.3 var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-/* Alvo de toque de pelo menos 24 px (o link dentro de uma frase fica como está). */
+/* Touch target of at least 24 px (a link inside a sentence stays as it is). */
 .link{background:none;border:0;color:var(--copper);font-weight:600;cursor:pointer;padding:0;font-size:inherit;text-decoration:none;min-height:24px;align-content:center}
 summary{min-height:24px;align-content:center}
 .link:hover{text-decoration:underline}

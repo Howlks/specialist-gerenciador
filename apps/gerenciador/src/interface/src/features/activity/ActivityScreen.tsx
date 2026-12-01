@@ -31,7 +31,7 @@ export function ActivityBody() {
   const jobs = useUi((s) => s.jobs)
   const openJobs = useUi((s) => s.openJobs)
   const closedJobs = useUi((s) => s.closedJobs)
-  // "há 1 minuto" na Fila avança com a tela aberta.
+  // "há 1 minuto" in the Queue advances with the screen open.
   const now = useNow()
   if (!jobs.length)
     return (

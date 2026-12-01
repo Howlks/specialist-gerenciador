@@ -1,4 +1,4 @@
-// Catálogo: validação, campos padrão, índice e ajudantes de busca. Roda no navegador e no Node.
+// Catalog: validation, default fields, index and search helpers. Runs in the browser and in Node.
 import { criarPontuador } from './filtros.ts'
 import { norm } from './text.ts'
 import type { AdvancedFields, Ambiente, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, Pack } from './types.ts'
@@ -27,7 +27,7 @@ const isUrl = (v: unknown, protocols: string[]) => {
   }
 }
 
-/** Origem (esquema + domínio) de um endereço https; null se não for https. */
+/** Origin (scheme + domain) of an https address; null if it is not https. */
 const httpsOrigin = (site: unknown): string | null => {
   try {
     const u = new URL(String(site))
@@ -60,8 +60,8 @@ function checkInstall(i: unknown): string {
   }
 }
 
-/** Confere o formato do catálogo. Devolve a lista de problemas (vazia = tudo certo). */
-/** `checarFuturo`: recusa data de atualização no futuro (use só em catálogo baixado ou em cache, nunca no que vem junto). */
+/** Checks the catalog format. Returns the list of problems (empty = all good). */
+/** `checarFuturo`: rejects an update date in the future (use only on a downloaded or cached catalog, never on the bundled one). */
 export function validateCatalog(cat: unknown, { checarFuturo = false }: { checarFuturo?: boolean } = {}): string[] {
   const e: string[] = []
   if (!isObj(cat)) return ['o arquivo não é um objeto JSON']
@@ -116,11 +116,11 @@ export function validateCatalog(cat: unknown, { checarFuturo = false }: { checar
   return e
 }
 
-/** Completa campos opcionais para o resto do programa não precisar checar. Muda o objeto recebido. */
+/** Fills in optional fields so the rest of the program does not need to check. Mutates the given object. */
 export function normalizeCatalog(cat: Catalog): Catalog {
   if (typeof cat.limiteEstrelas !== 'number') cat.limiteEstrelas = 500
   for (const m of cat.itens) {
-    // Antes de completar, os campos opcionais podem faltar no JSON.
+    // Before filling in, the optional fields may be missing from the JSON.
     const raw = m as Partial<CatalogItem>
     m.os = { win: 1, mac: 1, linux: 1, ...((raw.os || {}) as Partial<CatalogItem['os']>) }
     m.deps = raw.deps || []
@@ -153,7 +153,7 @@ export function parseCatalogText(text: string, origem: string, opts: { checarFut
   return normalizeCatalog(data as Catalog)
 }
 
-/** Endereço do catálogo atualizado: o da variável SPECIALIST_CATALOG_URL ou o do site do catálogo. */
+/** Address of the updated catalog: the one in the SPECIALIST_CATALOG_URL variable or the one on the catalog site. */
 export function catalogUrl(cat: Pick<Catalog, 'site'> | null | undefined, env: Record<string, string | undefined> = {}): string | null {
   const fromEnv = (env.SPECIALIST_CATALOG_URL || '').trim()
   if (fromEnv) return fromEnv
@@ -161,7 +161,7 @@ export function catalogUrl(cat: Pick<Catalog, 'site'> | null | undefined, env: R
   return null
 }
 
-/** Baixa um catálogo novo, só por https, e confere o formato antes de usar. */
+/** Downloads a new catalog, only over https, and checks the format before using it. */
 export async function downloadCatalog(
   url: string,
   { fetchImpl = globalThis.fetch, timeoutMs = 15000, siteEsperado }: { fetchImpl?: typeof fetch; timeoutMs?: number; siteEsperado?: string } = {},
@@ -185,7 +185,7 @@ export async function downloadCatalog(
   const text = await res.text()
   if (text.length > MAX_CATALOG_BYTES) throw new CatalogError('o arquivo baixado é grande demais')
   const catalog = parseCatalogText(text, 'o catálogo baixado', { checarFuturo: true })
-  // Catálogo que aponta para outro site não pode trocar de onde vêm os próximos.
+  // A catalog that points to another site cannot change where the next ones come from.
   if (siteEsperado && httpsOrigin(catalog.site) !== httpsOrigin(siteEsperado)) throw new CatalogError('o catálogo baixado aponta para outro site')
   return { catalog, text }
 }
@@ -200,7 +200,7 @@ export function indexCatalog(cat: Pick<Catalog, 'itens' | 'pacotes'>): CatalogIn
 
 export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'limiteEstrelas'>) => (m.gh.estrelas || 0) < cat.limiteEstrelas
 
-/** Nível da análise de segurança: o revisado pela curadoria vale mais que o automático. Sem análise, null. */
+/** Level of the security analysis: the one reviewed by curation counts more than the automatic one. Without analysis, null. */
 export function securityLevel(m: object | null | undefined): string | null {
   const seg = (m as { seg?: { nivel?: string; revisado?: { nivel?: string } } } | null | undefined)?.seg
   return seg ? seg.revisado?.nivel || seg.nivel || null : null
@@ -208,7 +208,7 @@ export function securityLevel(m: object | null | undefined): string | null {
 export const kindLabel = (m: CatalogItem, cat: Pick<Catalog, 'tipos'>) => cat.tipos[m.kind] || m.kind
 export const byStars = (a: CatalogItem, b: CatalogItem) => (b.gh.estrelas || 0) - (a.gh.estrelas || 0) || a.name.localeCompare(b.name, 'pt-BR')
 
-/** "Todos os Claude, Programa" quando funciona no navegador, na web e no PC. */
+/** "Todos os Claude, Programa" when it works in the browser, on the web and on the PC. */
 export function whereShort(env: readonly string[], cat: Pick<Catalog, 'ambientes'>): string {
   const all3 = CLAUDE_ENVS.every((e) => env.includes(e))
   const out = all3 ? ['Todos os Claude'] : []
@@ -226,7 +226,7 @@ export function matchesSearch(m: CatalogItem, words: readonly string[], cat: Pic
   if (!words.length) return true
   const hay = norm([m.id, m.name, m.repo, m.sub, m.what, kindLabel(m, cat), ...m.cats.map((k) => cat.categorias[k] || k)].join(' '))
   if (words.every((w) => hay.includes(norm(w)))) return true
-  // Erro de digitação ("olama", "blendr"): a mesma regra da busca do site e do gerenciador.
+  // Typo ("olama", "blendr"): the same rule as the search on the site and in the manager.
   return criarPontuador(words.join(' '))({ nome: [], tags: [], texto: hay.split(/[^a-z0-9+#]+/).filter(Boolean) }) > 0
 }
 
@@ -237,7 +237,7 @@ const ALIASES: Record<string, Record<string, string>> = {
   categoria: {},
 }
 
-/** Aceita o id ("app") ou o nome ("Programa"), sem acento e sem diferenciar maiúsculas. */
+/** Accepts the id ("app") or the name ("Programa"), ignoring accents and case. */
 export function resolveChoice(value: unknown, dict: Record<string, string | Ambiente>, aliasKey: string): string | null {
   const v = squash(value)
   if (!v) return null
@@ -259,43 +259,43 @@ export function licenseInfo(l: string | null | undefined): { t: string; d: strin
   return { t: l && l !== 'NOASSERTION' ? l : 'Sem licença clara', d: 'Confira a licença no repositório antes de usar em algo comercial.' }
 }
 
-/** Uso avançado: o item ou o pack mostra o aviso de risco no site, no gerenciador e no terminal antes de instalar. */
+/** Advanced use: the item or the pack shows the risk warning on the site, in the manager and in the terminal before installing. */
 export const isAdvanced = (x: AdvancedFields | null | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
 
-/** Aviso de uso avançado no idioma pedido ("risco" ou "rede"). Sem o texto em inglês, usa o português. */
+/** Advanced use warning in the requested language ("risco" or "rede"). Without the English text, uses the Portuguese one. */
 export function advancedText(x: AdvancedFields | null | undefined, campo: 'risco' | 'rede', lang: 'pt' | 'en' = 'pt'): string {
   if (!isAdvanced(x)) return ''
   const en = lang === 'en' ? x!.en?.[campo] : ''
   return String((typeof en === 'string' && en.trim()) || x![campo] || '').trim()
 }
 
-/** Itens de uso avançado de uma lista de ids, na ordem dela. */
+/** Advanced use items from a list of ids, in its order. */
 export const advancedItems = (ids: readonly string[], byId: Record<string, CatalogItem | undefined>): CatalogItem[] =>
   ids.map((id) => byId[id]).filter((m): m is CatalogItem => !!m && isAdvanced(m))
 
-/** O pack pede o aviso: é de uso avançado ou tem algum item de uso avançado. */
+/** The pack asks for the warning: it is advanced use or has some advanced use item. */
 export const packHasAdvanced = (p: Pack, byId: Record<string, CatalogItem | undefined>): boolean => isAdvanced(p) || p.mods.some((id) => isAdvanced(byId[id]))
 
 /**
- * Packs de uso avançado que valem para um item: os packs marcados que têm o item, quando ele não aparece em nenhum
- * pack comum. Assim a Ghidra (só nos packs de engenharia reversa) leva o aviso do pack mesmo instalada sozinha,
- * por um código SA- ou pelo "completar pack", e o Chrome DevTools (também num pack de jogos) não leva.
+ * Advanced use packs that apply to an item: the marked packs that have the item, when it does not appear in any
+ * regular pack. So Ghidra (only in the reverse engineering packs) carries the pack warning even when installed alone,
+ * through an SA- code or through "completar pack", and Chrome DevTools (also in a games pack) does not.
  */
 export function advancedPacksOf(id: string, packs: readonly Pack[]): Pack[] {
   const com = packs.filter((p) => p.mods.includes(id))
   return com.length && com.every((p) => isAdvanced(p)) ? com : []
 }
 
-/** Os packs de uso avançado ligados a uma lista de itens, sem repetir, na ordem do catálogo. */
+/** The advanced use packs tied to a list of items, without repeats, in catalog order. */
 export function advancedPacksFor(ids: readonly string[], packs: readonly Pack[]): Pack[] {
   const ligados = new Set(ids.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
   return packs.filter((p) => ligados.has(p.id))
 }
 
 /**
- * Packs de uso avançado que o plano precisa avisar: os que valem para algum item ativo (item que só existe em packs
- * de uso avançado) e os marcados que vêm inteiros no plano, mesmo sem nenhum item exclusivo deles. É a conta da
- * caixa "li os avisos" da janela e a que o agente refaz antes de aceitar o `install`.
+ * Advanced use packs the plan needs to warn about: those that apply to some active item (an item that only exists in
+ * advanced use packs) and the marked ones that come whole in the plan, even with no exclusive item of their own. It is the
+ * computation behind the window's read-the-warnings check and the one the agent redoes before accepting the `install`.
  */
 export function advancedPacksForPlan(planned: readonly string[], active: readonly string[], packs: readonly Pack[]): Pack[] {
   const todos = new Set(planned)
@@ -303,11 +303,11 @@ export function advancedPacksForPlan(planned: readonly string[], active: readonl
   return packs.filter((p) => ligados.has(p.id) || (isAdvanced(p) && p.mods.length > 0 && p.mods.every((id) => todos.has(id))))
 }
 
-/** O plano precisa do aviso de uso avançado: algum item ativo é avançado ou algum pack avançado vale para ele. */
+/** The plan needs the advanced use warning: some active item is advanced or some advanced pack applies to it. */
 export const planHasAdvanced = (planned: readonly string[], active: readonly string[], byId: Record<string, CatalogItem | undefined>, packs: readonly Pack[]): boolean =>
   advancedItems(active, byId).length > 0 || advancedPacksForPlan(planned, active, packs).length > 0
 
-/** Item de uso avançado, pela marca dele ou por só existir em packs de uso avançado. */
+/** Advanced use item, by its own mark or by only existing in advanced use packs. */
 export const isAdvancedItem = (m: CatalogItem | undefined, packs: readonly Pack[]): boolean => !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)
 
 export type { Catalog, CatalogIndex, CatalogItem, InstallSpec }

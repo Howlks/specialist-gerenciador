@@ -1,5 +1,5 @@
 'use client'
-// Janela "Meu PC": o que foi detectado, os campos para ajustar à mão e como descobrir a placa.
+// "Meu PC" window: what was detected, the fields to adjust by hand and how to find out the GPU.
 import type { ReactNode } from 'react'
 import { useEstado, type PC } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -16,9 +16,9 @@ const VRAM = ['2', '3', '4', '6', '8', '10', '11', '12', '16', '20', '24', '32']
 const RAM = ['4', '8', '16', '32', '64', '128']
 const DISCO = ['10', '20', '50', '100', '200', '500', '1000']
 
-/** Muda um campo à mão: a placa detectada e o aviso saem, porque já não valem. */
+/** Changes a field by hand: the detected GPU and the warning go away, because they no longer apply. */
 export function mudarCampo(pc: PC, campo: 'os' | 'brand' | 'vram' | 'ram' | 'disco', valor: string): PC {
-  // O espaço em disco não muda a placa detectada.
+  // The disk space does not change the detected GPU.
   if (campo === 'disco') return { ...pc, disco: valor }
   const novo = { ...pc, [campo]: valor, note: '', src: 'manual' } as PC
   if (campo === 'brand') {
@@ -43,7 +43,7 @@ function Campo({ rotulo, valor, aoMudar, children }: { rotulo: string; valor: st
   )
 }
 
-/** Opções de GB; se o valor salvo não estiver na lista, ele entra também. */
+/** GB options; if the saved value is not in the list, it goes in too. */
 function opcoesGB(lista: string[], atual: string) {
   const todas = atual && !lista.includes(atual) && atual !== '0' ? [...lista, atual] : lista
   return todas.map((v) => <option key={v} value={v}>{v} GB</option>)

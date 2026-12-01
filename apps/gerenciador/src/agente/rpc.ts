@@ -1,5 +1,5 @@
-// O que a janela pode pedir ao agente. Os nomes e os tipos vêm de shared/api.ts.
-// Os argumentos chegam pela rede local, então cada um é conferido antes de usar.
+// What the window can ask the agent. The names and types come from shared/api.ts.
+// The arguments arrive over the local network, so each one is checked before use.
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
@@ -25,9 +25,9 @@ interface RpcDeps {
   atualizacao: Atualizacao
   account: Account
   sistema: Sistema
-  /** Para as notas da versão no GitHub. */
+  /** For the version notes on GitHub. */
   fetch?: FetchLike
-  /** Idioma do sistema ou do navegador que chamou. */
+  /** Language of the system or of the browser that called. */
   autoLang: (ctx?: ContextoChamada) => Lang
 }
 
@@ -36,17 +36,17 @@ type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => Ret
 export class ErroArgumento extends Error {
   constructor(message?: string) {
     super(message)
-    // O servidor reconhece pelo nome (responde 400) sem importar este arquivo.
+    // The server recognizes it by name (responds 400) without importing this file.
     this.name = 'ErroArgumento'
   }
 }
 
 /**
- * Mudança pedida sem a chave da janela: vira um pedido pendente, que a janela de verdade mostra para a pessoa
- * confirmar. A chamada responde 403 "confirmar".
+ * A change requested without the window key: becomes a pending request, which the real window shows for the user
+ * to confirm. The call responds 403 "confirmar".
  */
 export class PrecisaConfirmar extends Error {
-  /** O pedido ficou mesmo guardado para a janela mostrar (false: a pessoa precisa refazer na janela com a chave). */
+  /** The request really was stored for the window to show (false: the user needs to redo it in the window with the key). */
   readonly guardado: boolean
   constructor(guardado = false) {
     super('confirmar')
@@ -65,10 +65,10 @@ const lista = (v: unknown, max = 200): string[] => {
 }
 const sim = (v: unknown) => v === true
 
-/** O que a janela pode mudar (`lastCheck` é só do agente). */
+/** What the window can change (`lastCheck` belongs only to the agent). */
 const DA_JANELA: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa']
 
-/** Só passa ajustes conhecidos e com valores válidos. */
+/** Lets through only known settings with valid values. */
 export const ajustesValidos = (patch: unknown): Partial<Settings> => soAjustesValidos(patch, DA_JANELA)
 
 export function alvoValido(t: unknown): OpenTarget {
@@ -81,8 +81,8 @@ export function alvoValido(t: unknown): OpenTarget {
 
 export function criarRpc(d: RpcDeps) {
   const { c, ctx, settings, registry, account, atualizacao } = d
-  // O contexto de cada chamada vive só dentro dela: depois de um await, o idioma e a chave da janela continuam os
-  // dela, mesmo com outra chamada rodando ao mesmo tempo.
+  // The context of each call lives only inside it: after an await, the language and the window key are still
+  // its own, even with another call running at the same time.
   const contexto = new AsyncLocalStorage<ContextoChamada>()
   const chamada = {
     get atual(): ContextoChamada | undefined {
@@ -97,7 +97,7 @@ export function criarRpc(d: RpcDeps) {
   const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
 
-  /** Só roda com a chave da janela. Sem ela, guarda o pedido para a janela mostrar e recusa a chamada. */
+  /** Runs only with the window key. Without it, stores the request for the window to show and refuses the call. */
   function naJanela(acao: RequestAction | null, ids: string[] = []) {
     if (chamada.atual?.confirmado) return
     const guardado = !!acao && ids.length > 0 && c.handleRequest(ids, 'link', acao) === true
@@ -133,7 +133,7 @@ export function criarRpc(d: RpcDeps) {
     install: async (ids, liAvisos) => {
       naJanela('install', lista(ids))
       const p = c.ops.installPlan(lista(ids), c.catalog, c.index, opts())
-      // Plano com item ou pack de uso avançado só roda com a marca "li os avisos" da caixa do plano.
+      // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const ativos = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!sim(liAvisos) && planHasAdvanced(p.items.map((i) => i.id), ativos, c.index.byId, c.catalog?.pacotes || [])) throw new ErroArgumento('avisos')
       atendeu('install', lista(ids))
@@ -143,13 +143,13 @@ export function criarRpc(d: RpcDeps) {
     update: async (keys) => {
       naJanela('update', itensDe(lista(keys)))
       atendeu('update', itensDe(lista(keys)))
-      // Como em toggle e remove: sem a permissão (skill sem remoto, plugin builtin), nada entra na fila.
+      // As in toggle and remove: without the permission (skill without a remote, builtin plugin), nothing enters the queue.
       const list = lista(keys)
         .map(c.entryByKey)
         .filter((e): e is Entry => !!e && e.can.update)
       const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
       if (!steps.length) return null
-      // Guarda a versão em uso de cada um (e o código SA- do plano) para o "Voltar versão". Se não gravou, a tarefa começa com o aviso.
+      // Stores the version in use of each one (and the plan's SA- code) for "Voltar versão". If it was not saved, the job starts with the warning.
       await c.versoes.antesDeAtualizar(list, c.index.byId)
       const title = list.length === 1 ? T().update(list[0]!.name) : T().updateMany(list.length)
       return c.jobs.add({ kind: 'update', title, steps: [...avisoNaoGravado(c.versoes.naoGravado(), T()), ...steps], targets: list.map((e) => e.key) })
@@ -196,11 +196,11 @@ export function criarRpc(d: RpcDeps) {
       const f = process.env.SA_NO_NET ? undefined : d.fetch
       return novidades(e, c.index.byId[e.itemId || ''] || null, c.statusInfo(e.key), c.versoes.anterior(e.key), f, lang())
     },
-    // Tudo que muda algo (até metadado e lista de tarefas) só roda pela janela com a chave: o cookie e o Bearer só leem.
+    // Everything that changes something (even metadata and the job list) only runs through the window with the key: the cookie and the Bearer only read.
     cancel: async (id) => (naJanela(null), c.jobs.cancel(texto(id))),
-    // Aceitar o comando de um marketplace também é uma mudança: só pela janela.
+    // Accepting a marketplace command is also a change: only through the window.
     answer: async (id, value) => (naJanela(null), c.jobs.answer(texto(id), value === null ? null : texto(value, 2000))),
-    // As outras janelas também tiram as tarefas terminadas: a lista nova vai a todas pelo evento `jobs`.
+    // The other windows also remove the finished jobs: the new list goes to all of them through the `jobs` event.
     clearJobs: async () => {
       naJanela(null)
       c.jobs.clearFinished()
@@ -217,18 +217,18 @@ export function criarRpc(d: RpcDeps) {
       return e.tokens ? { tokens: e.tokens } : null
     },
     settings: async (patch) => {
-      // Todo ajuste muda o que o agente faz (a pasta base muda para onde as instalações vão): só pela janela.
+      // Every setting changes what the agent does (the base folder changes where installs go): only through the window.
       naJanela(null)
       const valido = ajustesValidos(patch)
       const s = settings.set(valido)
       if (valido.base !== undefined) {
         const antiga = ctx.base
         ctx.base = s.base || createEnv({ home: ctx.home }).base
-        // Nada é movido: as pastas da base antiga saem da lista agora, não no próximo scan. O que o app instalou nelas
-        // perde a marca do app; senão voltaria como "já tenho", sem a pasta e sem como removê-la.
+        // Nothing is moved: the folders of the old base leave the list now, not on the next scan. What the app installed in them
+        // loses the app's mark; otherwise it would come back as "já tenho", without the folder and with no way to remove it.
         if (ctx.base !== antiga) for (const e of c.entries) if (e.source === 'folder' && e.itemId && registry.get().items[e.itemId]?.via === 'app') registry.unmark(e.itemId)
         await c.rescan()
-        // O disco livre do Meu PC é o da pasta base: outra pasta pode estar em outro disco.
+        // The free disk in My PC is that of the base folder: another folder may be on another disk.
         c.detectHw(true).catch(() => undefined)
       }
       if (valido.placa !== undefined) c.mostrarHw()
@@ -251,7 +251,7 @@ export function criarRpc(d: RpcDeps) {
       if ('path' in t) return d.sistema.abrirPasta(t.path)
       return d.sistema.revelar(t.reveal)
     },
-    // Copiar é da própria janela (área de transferência do navegador).
+    // Copying belongs to the window itself (browser clipboard).
     copy: async () => false,
     pickFolder: async () => (naJanela(null), d.sistema.escolherPasta(ctx.base, T().pickFolder)),
     decode: async (code) => {
@@ -259,7 +259,7 @@ export function criarRpc(d: RpcDeps) {
       return isSetupCode(t) ? decodeCode(t).filter((id) => c.index.byId[id]) : null
     },
     dismissRequest: async () => (c.pendingRequest = null),
-    // Levar skills para a web: gera o .zip para enviar no Claude.ai e guarda a lista
+    // Taking skills to the web: generates the .zip to upload on Claude.ai and keeps the list
     webList: async () => c.web.list(),
     webExport: async (key) => {
       naJanela(null)
@@ -292,9 +292,9 @@ export function criarRpc(d: RpcDeps) {
   const metodos = new Set(Object.keys(handlers))
 
   /**
-   * Confirmada pela janela, a tarefa atende os itens do pedido pendente com a mesma ação: eles saem do pedido. Sem item
-   * nenhum sobrando, o pedido sai; com sobra, o resto continua pendente (e as janelas recebem o resto). Tarefa de outro
-   * item ou de outra ação não mexe nele.
+   * Confirmed by the window, the job handles the items of the pending request with the same action: they leave the request. With no item
+   * left, the request goes away; with leftovers, the rest stays pending (and the windows receive the rest). A job for another
+   * item or another action does not touch it.
    */
   function atendeu(acao: RequestAction, ids: string[]) {
     const p = c.pendingRequest

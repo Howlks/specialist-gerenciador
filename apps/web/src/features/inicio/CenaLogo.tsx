@@ -1,6 +1,6 @@
 'use client'
-// O logo no centro do início: o cubo monta, flutua e as etiquetas (Skills, Plugins, MCP, Mods) aparecem.
-// Com "reduzir movimento", fica tudo parado.
+// The logo in the center of the home page: the cube assembles, floats and the tags (Skills, Plugins, MCP, Mods) appear.
+// With "reduce motion", everything stays still.
 import { useEffect, useRef, useState } from 'react'
 import { CuboPartes } from '@/components/Marca'
 import { iniciarCena } from './cena'

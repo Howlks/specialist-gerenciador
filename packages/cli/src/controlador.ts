@@ -1,4 +1,4 @@
-// O controlador de contexto no terminal e no conector MCP: a pasta do usuário, o projeto aberto e o catálogo.
+// The context controller in the terminal and in the MCP connector: the home folder, the open project and the catalog.
 import { homedir } from 'node:os'
 import { criarControlador, type Controlador } from '@specialist-agent/core/node/controlador/controlador'
 import { IAS, type IA } from '@specialist-agent/core/controlador/tipos'
@@ -11,7 +11,7 @@ export function abrirControlador(): Controlador {
   try {
     catalog = loadCliCatalog().catalog
   } catch {
-    // sem catálogo, os perfis usam só as palavras
+    // without a catalog, the profiles use only the words
   }
   return criarControlador({ home: homedir(), projeto: process.cwd(), catalog })
 }
@@ -25,12 +25,12 @@ export function lerIa(valor: string | undefined): IA | 'todas' | undefined {
   throw new UsageError(`IA desconhecida: ${valor}. Use claude, cursor, codex ou todas.`)
 }
 
-/** Os clientes MCP que o controlador atende, pelo nome que mandam no initialize. */
+/** The MCP clients the controller supports, by the name they send in initialize. */
 export const CLIENTES_MCP = 'claude-code (Claude Code), cursor (Cursor), codex (Codex)'
 
 /**
- * A IA de um cliente MCP, só pelo nome que ele manda no initialize (claude-code, cursor-vscode, codex-mcp-client).
- * Sem initialize, ou com outro nome, devolve null: o controlador não adivinha a IA e não muda o disco de nenhuma.
+ * The AI of an MCP client, only by the name it sends in initialize (claude-code, cursor-vscode, codex-mcp-client).
+ * Without initialize, or with another name, returns null: the controller does not guess the AI and does not change any AI's disk.
  */
 export function iaDoCliente(nome: string | undefined): IA | null {
   const n = String(nome || '').toLowerCase()

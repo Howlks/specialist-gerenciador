@@ -1,5 +1,5 @@
 'use client'
-// "Seus computadores": cada PC com o app, o sistema, quando foi visto e o que está instalado.
+// "Seus computadores": each PC with the app, the system, when it was seen and what is installed.
 import { itemPorId } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Dialogo } from '@/components/Dialogo'

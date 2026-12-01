@@ -1,7 +1,7 @@
 'use client'
-// Conta Google (opcional): só existe quando o config tem o client ID do site. Sincroniza o Meu setup
-// com o arquivo do app no Drive da própria pessoa ao entrar, depois de mudanças (2 s depois) e ao
-// voltar para a aba, enquanto o acesso de 1 hora vale. Vencido, mostra "Sincronizar" e espera o clique.
+// Google account (optional): only exists when the config has the site's client ID. Syncs My setup
+// with the app file in the user's own Drive on sign-in, after changes (2 s later) and on
+// returning to the tab, while the 1-hour access is valid. Once expired, shows "Sincronizar" and waits for the click.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { criarDrive, sincronizar as sincronizarDrive } from '@specialist-agent/sync/drive'
 import { ehErroConta, type Usuario } from '@specialist-agent/sync/google'
@@ -18,7 +18,7 @@ import { computadores, computadoresPorItem, guardarPerfil, mesmaLista, perfilGua
 export interface ValorConta {
   ligada: boolean
   usuario: Usuario | null
-  /** Token válido agora (sincroniza sozinho). */
+  /** Token valid now (syncs on its own). */
   ativa: boolean
   sincronizando: boolean
   ultimaSinc: number
@@ -40,7 +40,7 @@ const ESPERA_MS = 2000
 export function ContaProvider({ children }: { children: ReactNode }) {
   const { conta } = useConfig()
   const clientId = conta.googleClientIdWeb
-  // só no navegador e depois da hidratação: o HTML gerado nunca tem o botão da conta
+  // only in the browser and after hydration: the generated HTML never has the account button
   const montado = useMontado()
   const login = useMemo<LoginWeb | null>(() => (clientId && montado ? criarLoginWeb({ clientId }) : null), [clientId, montado])
   if (!login) return <Contexto.Provider value={DESLIGADA}>{children}</Contexto.Provider>
@@ -92,7 +92,7 @@ function ContaLigada({ login, children }: { login: LoginWeb; children: ReactNode
     }
   }, [login, avisar, T, erro])
 
-  // Ao abrir: prepara o Google (o clique em "Entrar" não pode esperar o script) e retoma a sessão.
+  // On open: prepares Google (the click on "Entrar" cannot wait for the script) and resumes the session.
   useEffect(() => {
     void login.preparar().catch(() => undefined)
     setPerfil(perfilGuardado())
@@ -106,14 +106,14 @@ function ContaLigada({ login, children }: { login: LoginWeb; children: ReactNode
     })
   }, [login, sincronizar])
 
-  // Mudou o setup: sincroniza 2 s depois (só depois da primeira sincronização).
+  // Setup changed: syncs 2 s later (only after the first sync).
   useEffect(() => {
     if (!ativa || !pronta.current) return
     const t = setTimeout(() => void sincronizar(), ESPERA_MS)
     return () => clearTimeout(t)
   }, [setup, ativa, sincronizar])
 
-  // Voltou para a aba: sincroniza se o acesso ainda vale.
+  // Back to the tab: syncs if the access is still valid.
   useEffect(() => {
     const foco = () => {
       if (login.sessao()) void sincronizar()
@@ -123,7 +123,7 @@ function ContaLigada({ login, children }: { login: LoginWeb; children: ReactNode
     return () => window.removeEventListener('focus', foco)
   }, [login, sincronizar])
 
-  // Chamado direto no clique: nada de await antes, senão o navegador bloqueia a janela do Google.
+  // Called right in the click: no await before it, otherwise the browser blocks the Google window.
   const entrar = useCallback(() => {
     login.entrar().then(
       (s) => {

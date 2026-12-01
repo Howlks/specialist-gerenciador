@@ -1,4 +1,4 @@
-// Filtros, busca e ordem contra o catálogo real: a mesma regra do site e do gerenciador.
+// Filters, search and sort against the real catalog: the same rule as the site and the manager.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -38,7 +38,7 @@ describe('atributos de cada item', () => {
     expect(ollama.uso).toContain('local')
     expect(ollama.rede).toEqual(['offline'])
     expect(ollama.acesso).toEqual(['livre'])
-    // Programa que baixa modelos: o tamanho real não é o do repositório, então fica sem valor.
+    // Program that downloads models: the real size is not the repository's, so it stays without a value.
     expect(ollama.tamanho).toEqual([DESCONHECIDO])
 
     expect(um('fooocus').atr.tamanhoMb).toBe(40 * 1024)
@@ -55,10 +55,10 @@ describe('atributos de cada item', () => {
   it('o que o catálogo não diz fica "não informado", nunca inventado', () => {
     const semLicenca = ITENS.find((e) => !CATALOGO.itens.find((m) => m.id === e.id)!.gh.licenca)!
     expect(semLicenca.atr.licenca).toEqual([DESCONHECIDO])
-    // Programa sem modelos e sem Claude: não dá para saber se precisa de internet ou de conta.
+    // Program without models and without Claude: cannot know whether it needs internet or an account.
     expect(um('godot').atr.rede).toEqual([DESCONHECIDO])
     expect(um('godot').atr.acesso).toEqual([DESCONHECIDO])
-    // Nada de ChatGPT sem um servidor remoto nos dados.
+    // No ChatGPT without a remote server in the data.
     expect(ITENS.filter((e) => e.atr.alvo.includes('chatgpt')).map((e) => e.id)).toEqual(['supabase-mcp'])
   })
 
@@ -190,7 +190,7 @@ describe('valores de cada grupo', () => {
     for (const k of FACETAS) expect(Array.isArray(valoresDaFaceta(k, ITENS, CATALOGO)), k).toBe(true)
   })
   it('rápido: o catálogo inteiro, com busca e contagens, em poucos milissegundos', () => {
-    // A melhor de 10 rodadas: a máquina ocupada com outras coisas não derruba o teste.
+    // The best of 10 rounds: the machine busy with other things does not break the test.
     let melhor = Infinity
     for (let i = 0; i < 10; i++) {
       const t = performance.now()

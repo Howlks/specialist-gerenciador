@@ -1,4 +1,4 @@
-// Endereço de cada página legal em cada idioma. O build usa para os links, o hreflang e o sitemap.
+// Address of each legal page in each language. The build uses it for the links, the hreflang and the sitemap.
 import type { Idioma } from './i18n/detectar'
 
 export const PAGINAS = {

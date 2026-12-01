@@ -1,4 +1,4 @@
-// A ponte com o agente. Na prévia e nas capturas de tela (sem agente), usa a demonstração com dados de exemplo.
+// The bridge to the agent. In the preview and in screenshots (no agent), uses the demo with sample data.
 import type { SaApi } from '../../../shared/api'
 import { criarApiHttp } from './http'
 

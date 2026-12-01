@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// A janela inteira no modo demonstração: telas, gaveta, plano de instalação, fila, conta e idioma.
+// The whole window in demo mode: screens, drawer, install plan, queue, account and language.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { App } from '../../src/interface/src/App'
@@ -28,7 +28,7 @@ describe('janela em modo demonstração', () => {
     await mount()
     expect(screen.getByRole('heading', { level: 1, name: 'Instalados' })).toBeTruthy()
     expect(screen.getAllByRole('row').length).toBeGreaterThan(10)
-    // Tabela para o leitor de tela: cada coluna de cada linha é célula ou título de coluna.
+    // Table for the screen reader: each column of each row is a cell or a column header.
     expect(screen.getAllByRole('columnheader').length).toBeGreaterThan(0)
     for (const linha of screen.getAllByRole('row')) for (const c of Array.from(linha.children)) expect(['cell', 'columnheader']).toContain(c.getAttribute('role'))
     expect(screen.getByRole('button', { name: /Atualizar tudo \(3\)/ })).toBeTruthy()

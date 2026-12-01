@@ -1,4 +1,4 @@
-// Fila de tarefas: uma por vez, com passos, log ao vivo, cancelar e pedir aprovação.
+// Job queue: one at a time, with steps, live log, cancel and approval requests.
 import { existsSync, mkdirSync } from 'node:fs'
 import { conferirClone } from '@specialist-agent/core/node/clone'
 import type { Approval, Job, JobKind, JobResult, JobStep } from '../shared/types.ts'
@@ -6,7 +6,7 @@ import type { ExecLike } from './exec.ts'
 import { emOperacao } from './files.ts'
 
 const MAX_LOG = 3000
-/** Limites de cada passo exec e shell: sem nenhuma saída e no total. O campo `timeout` do passo vale no lugar dos dois. */
+/** Limits of each exec and shell step: with no output at all and in total. The step's `timeout` field replaces both. */
 export const SEM_SAIDA_MS = 15 * 60e3
 export const TOTAL_MS = 2 * 3600e3
 
@@ -15,16 +15,16 @@ function textoDoLimite(ms: number): string {
   if (ms >= 60e3) return `${Math.round(ms / 60e3)} min`
   return `${Math.max(1, Math.round(ms / 1000))} s`
 }
-/** Quanto a tarefa espera a pessoa aprovar antes de ser negada (senão a fila inteira para). */
+/** How long the job waits for the user to approve before being denied (otherwise the whole queue stops). */
 export const APROVACAO_MS = 30 * 60e3
-/** Tarefas guardadas na lista. As que ainda vão rodar nunca saem: só as terminadas mais antigas. */
+/** Jobs kept in the list. The ones still to run never leave: only the oldest finished ones. */
 export const MAX_JOBS = 60
 let seq = 0
 
 export type Log = (text: string) => void
 export type StepOutcome = { ok?: boolean; approval?: Approval } | null | undefined
 
-/** Passo com função: roda no processo principal e nunca vai para a janela. */
+/** Step with a function: runs in the main process and never goes to the window. */
 export interface RunStep extends JobStep {
   run?: (log: Log, job: Job, answer?: string) => Promise<StepOutcome> | StepOutcome
 }
@@ -35,7 +35,7 @@ interface InternalJob extends Omit<Job, 'steps'> {
   answer?: ((value: string | null) => void) | null
 }
 
-/** Tira códigos de cor e de cursor do terminal (ficam ilegíveis na janela). */
+/** Strips terminal color and cursor codes (they are unreadable in the window). */
 export const stripAnsi = (s: string) =>
   s
     .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '')
@@ -65,7 +65,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     steps: j.steps.map(({ run: _run, ...s }) => s), log: j.log.slice(-400), approval: j.approval || null, results: j.results,
   })
   const send = (j: InternalJob) => emit(pub(j))
-  // Junta várias linhas de log antes de mandar para a janela.
+  // Groups several log lines before sending them to the window.
   const sendSoon = (j: InternalJob) => {
     if (flushTimer) return
     flushTimer = setTimeout(() => {
@@ -90,14 +90,14 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       return true
     }
     if (s.k === 'note' || s.k === 'copy') return 'manual'
-    // Página para baixar ou terminar: vira passo da pessoa, com o botão "Abrir página" na fila.
-    // Nada abre o navegador sozinho; só os ajustes do sistema (auto) abrem direto, como em remover um programa.
+    // A page to download or finish: becomes a manual step, with the "Abrir página" button in the queue.
+    // Nothing opens the browser on its own; only the system settings (auto) open directly, as when removing a program.
     if (s.k === 'open') {
       if (s.auto && s.url) openUrl(s.url)
       return 'manual'
     }
     if (s.unlessExists && existsSync(s.unlessExists)) {
-      // Pasta que já existe só é reaproveitada se for um clone do mesmo endereço; nada nela é mudado.
+      // A folder that already exists is only reused if it is a clone of the same address; nothing in it is changed.
       if (s.cloneOf && conferirClone(s.unlessExists, s.cloneOf) !== 'mesmo') {
         log(j, `! A pasta ${s.unlessExists} já existe e não é um clone de ${s.cloneOf}. Não mexi nela: mova ou apague a pasta e instale de novo. / The folder ${s.unlessExists} already exists and is not a clone of ${s.cloneOf}. I left it alone: move or delete it and install again.`)
         return false
@@ -113,8 +113,8 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       return r?.ok ? true : !!s.lenient
     }
     log(j, '$ ' + (s.k === 'shell' ? s.cmd : [s.file, ...(s.args || [])].join(' ')))
-    // Dois limites por passo: sem nenhuma saída e no total. Ao estourar, os processos da tarefa morrem e o passo
-    // fica com erro, como numa exceção.
+    // Two limits per step: with no output at all and in total. When one is exceeded, the job's processes die and the step
+    // ends with an error, as in an exception.
     const estado: { parou: string | null } = { parou: null }
     let ocioso: ReturnType<typeof setTimeout> | null = null
     const matar = (motivo: string) => {
@@ -148,7 +148,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     return r.code === 0 || !!s.lenient
   }
 
-  // Espera a pessoa aprovar (ou não) o comando pedido pelo marketplace.
+  // Waits for the user to approve (or not) the command requested by the marketplace.
   async function approve(j: InternalJob, s: RunStep, first: StepReturn): Promise<StepReturn> {
     let r = first
     while (typeof r === 'object' && r.approval) {
@@ -166,7 +166,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       if (espera) clearTimeout(espera)
       j.answer = null
       j.approval = null
-      // Cancelar durante a espera mantém a tarefa cancelada.
+      // Cancelling during the wait keeps the job cancelled.
       if ((j.state as string) === 'canceled') return false
       j.state = 'running'
       if (!answer) return false
@@ -224,18 +224,18 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     try {
       await onDone(pub(j))
     } catch {
-      // o que vem depois (rescan, aviso) não pode travar a fila
+      // what comes after (rescan, warning) cannot block the queue
     }
   }
 
   async function pump() {
     if (running) return
-    // A lista vem da mais nova para a mais antiga: a fila roda na ordem em que as tarefas chegaram.
+    // The list goes from newest to oldest: the queue runs in the order the jobs arrived.
     const next = jobs.findLast((j) => j.state === 'queued')
     if (!next) return
     running = next
     try {
-      // Cada tarefa é uma operação: os arquivos de configuração ganham a cópia .sa-bak uma vez por tarefa.
+      // Each job is one operation: the configuration files get the .sa-bak copy once per job.
       await emOperacao(() => (exec.comGrupo ? exec.comGrupo(next.id, () => runJob(next)) : runJob(next)))
     } finally {
       running = null
@@ -243,7 +243,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     }
   }
 
-  /** steps: [{k, label, ...}]. targets: ids ou chaves envolvidas (para a janela mostrar). */
+  /** steps: [{k, label, ...}]. targets: ids or keys involved (for the window to show). */
   function add({ kind, title, steps, targets = [], meta = {} }: { kind: JobKind; title: string; steps: RunStep[]; targets?: string[]; meta?: Record<string, unknown> }): Job {
     const j: InternalJob = {
       id: `j${Date.now().toString(36)}${(++seq).toString(36)}`, kind, title, targets, meta, steps: steps.map((s) => ({ ...s, state: 'queued' })),
@@ -262,8 +262,8 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     if (j.state === 'queued') {
       j.state = 'canceled'
       send(j)
-      // Saiu da fila sem rodar: o que vem depois de toda tarefa (o rescan, que tira a versão guardada da atualização
-      // que não aconteceu) roda também.
+      // Left the queue without running: what comes after every job (the rescan, which removes the stored version of the update
+      // that did not happen) runs too.
       Promise.resolve()
         .then(() => onDone(pub(j)))
         .catch(() => undefined)
@@ -272,7 +272,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     if (j.state === 'running' || j.state === 'waiting') {
       j.state = 'canceled'
       j.answer?.(null)
-      // Só os processos desta tarefa: o que abriu fora da fila (o scan, a verificação de atualizações) segue.
+      // Only this job's processes: what was opened outside the queue (the scan, the update check) goes on.
       if (exec.matarGrupo) exec.matarGrupo(j.id)
       else exec.killAll()
       send(j)
@@ -290,7 +290,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     return true
   }
 
-  /** Nega o que espera aprovação (ninguém está olhando). */
+  /** Denies whatever waits for approval (nobody is watching). */
   function negarAprovacoes() {
     for (const j of jobs) {
       if (j.state !== 'waiting' || !j.answer) continue

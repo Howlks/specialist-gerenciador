@@ -1,10 +1,10 @@
-// Filtros do site com a regra do pacote core (a mesma do gerenciador): entradas do catálogo, filtro salvo e licença.
+// Site filters with the core package rule (the same as the manager): catalog entries, saved filter and license.
 import { deParams, entradasDeItens, entradasDePacks, filtroVazio, paraParams, type Filtro, type Ordem } from '@specialist-agent/core/filtros'
 import type { Catalog } from '@specialist-agent/core/types'
 import { CATALOGO } from '@/lib/catalogo'
 import type { Tradutor } from '@/lib/i18n/traduzir'
 
-/** Itens e packs prontos para filtrar (o catálogo entra no site na hora do build). */
+/** Items and packs ready to filter (the catalog enters the site at build time). */
 export const ENTRADAS_ITENS = entradasDeItens(CATALOGO as unknown as Catalog)
 export const ENTRADAS_PACKS = entradasDePacks(CATALOGO as unknown as Catalog, ENTRADAS_ITENS)
 
@@ -12,7 +12,7 @@ const ORDEM_ANTIGA: Record<string, Ordem> = { stars: 'estrelas', contrib: 'contr
 const PASSOS_ANTIGOS = { stars: [0, 500, 1000, 5000, 10000, 25000, 50000, 100000], contrib: [0, 5, 20, 50, 100, 300] }
 const textos = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 
-/** Filtro salvo neste navegador: o formato atual (o mesmo da URL) ou o de antes, convertido. A busca nunca fica salva. */
+/** Filter saved in this browser: the current format (the same as the URL) or the previous one, converted. The search is never saved. */
 export function doSalvo(bruto: Record<string, unknown> | null): Filtro {
   if (!bruto) return filtroVazio()
   if (bruto.v === 2 && typeof bruto.p === 'string') return { ...deParams(new URLSearchParams(bruto.p)), q: '' }
@@ -28,11 +28,11 @@ export function doSalvo(bruto: Record<string, unknown> | null): Filtro {
   f.cabe = bruto.fits === true
   f.novos = bruto.novos === true
   f.ordem = ORDEM_ANTIGA[String(bruto.sort)] || 'relevancia'
-  // Passa pela URL para ficar só com valores válidos.
+  // Goes through the URL to keep only valid values.
   return deParams(paraParams(f))
 }
 
-/** Como o filtro fica salvo: o mesmo texto da URL, sem a busca. */
+/** How the filter is saved: the same text as the URL, without the search. */
 export const paraSalvar = (f: Filtro) => ({ v: 2, p: paraParams({ ...f, q: '' }).toString() })
 
 export type Licenca = { t: string; k: 'perm' | 'copy' | 'none'; d: string }

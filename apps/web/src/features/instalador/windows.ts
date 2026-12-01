@@ -1,4 +1,4 @@
-// Script do PowerShell para Windows: pré-requisitos com winget, cada item num passo, resumo no fim e log.
+// PowerShell script for Windows: prerequisites with winget, each item in a step, summary at the end and log.
 import type { Item } from '@/lib/catalogo'
 import { ascii } from '@/lib/formato'
 import { comoUsar, ehManual, marketplace, mensagem, nomesArquivos, preRequisitos, psq, torch, winMcp, type ContextoScript } from './comum'

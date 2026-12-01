@@ -1,5 +1,5 @@
 'use client'
-// Explorar: busca tolerante a erro de digitação, filtros combináveis (salvos na URL), contagens e ordem.
+// Explore: typo-tolerant search, combinable filters (saved in the URL), counts and order.
 import { useEffect, useMemo, useState } from 'react'
 import { ORDENS, faltaDisco, filtrar, filtrosAtivos, type ContextoFiltro, type Ordem } from '@specialist-agent/core/filtros'
 import { rotuloOrdem, textoFiltro } from '@specialist-agent/core/filtros-textos'
@@ -33,7 +33,7 @@ export function useTelaPequena(): boolean {
 
 const ATR = new Map(ENTRADAS_ITENS.map((e) => [e.id, e.atr]))
 
-/** O que o filtro precisa saber da pessoa: se cada item roda no PC dela e o que ela já tem instalado. */
+/** What the filter needs to know about the user: whether each item runs on their PC and what they already have installed. */
 export function useContextoFiltro(): ContextoFiltro {
   const T = useT()
   const vered = useVeredito()
@@ -54,7 +54,7 @@ export function useContextoFiltro(): ContextoFiltro {
   }, [T, vered, have, pc.disco, conta])
 }
 
-/** Copia o endereço com o filtro (a URL já tem tudo). */
+/** Copies the address with the filter (the URL already has everything). */
 export function BotaoCopiarFiltro() {
   const T = useT()
   const avisar = useToast()

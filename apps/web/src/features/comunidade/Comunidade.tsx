@@ -1,5 +1,5 @@
 'use client'
-// Vitrine da comunidade: packs enviados como issue no GitHub e aprovados pela curadoria.
+// Community showcase: packs sent as GitHub issues and approved by curation.
 import { itemPorId } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Botao } from '@/components/Botao'

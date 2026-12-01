@@ -1,4 +1,4 @@
-// Explorar: filtros combináveis na URL, contagem de cada valor, limpar tudo e busca com erro de digitação.
+// Explore: combinable filters in the URL, count for each value, clear all and typo-tolerant search.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { filtroVazio } from '@specialist-agent/core/filtros'
@@ -22,7 +22,7 @@ describe('Explorar', () => {
     fireEvent.click(skill)
     expect(contagem()).toBe(n)
     expect(location.search).toContain('tipo=skill')
-    // Os outros tipos continuam com a própria contagem (somam ao marcar).
+    // The other types keep their own count (they add up when checked).
     const plugin = within(grupo(/^Tipo$/)).getByRole('button', { name: /Plugin/ })
     fireEvent.click(plugin)
     expect(contagem()).toBeGreaterThan(n)

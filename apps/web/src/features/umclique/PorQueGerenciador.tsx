@@ -1,6 +1,6 @@
 'use client'
-// Por que usar o gerenciador em vez de instalar à mão: um clique para instalar, ligar, desligar, remover e voltar
-// versão, com a checagem do PC antes e o plano sempre à vista. A comparação é com fazer à mão, não com outros produtos.
+// Why use the manager instead of installing by hand: one click to install, enable, disable, remove and roll back
+// a version, with the PC check first and the install plan always in view. The comparison is with doing it by hand, not with other products.
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Secao } from '@/components/Secao'
 import s from './PorQueGerenciador.module.css'

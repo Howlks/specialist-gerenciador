@@ -1,4 +1,4 @@
-// Voltar versão, ignorar uma versão e as novidades de uma atualização (na gaveta e na Fila).
+// Roll back, skip a version and the what's new of an update (in the drawer and in the Queue).
 import { useState } from 'react'
 import type { Changelog } from '../../../../shared/types'
 import { Spinner } from '../../components/Badges'
@@ -10,7 +10,7 @@ import { nameOf } from '../../state/derived'
 import { useActions, useApi, useI18n, useUi } from '../../state/context'
 import s from './Versoes.module.css'
 
-/** Novidades da versão: carregam só quando a pessoa abre (notas da Release ou o link de comparação). */
+/** What's new in the version: loads only when the user opens it (Release notes or the compare link). */
 export function Novidades({ entryKey, name }: { entryKey: string; name?: string }) {
   const { t } = useI18n()
   const api = useApi()
@@ -49,7 +49,7 @@ export function Novidades({ entryKey, name }: { entryKey: string; name?: string 
   )
 }
 
-/** Na gaveta: voltar versão e ignorar a versão nova (ou voltar a avisar). */
+/** In the drawer: roll back and skip the new version (or warn again). */
 export function AcoesDeVersao({ entryKey }: { entryKey: string }) {
   const { t } = useI18n()
   const a = useActions()
@@ -82,7 +82,7 @@ export function AcoesDeVersao({ entryKey }: { entryKey: string }) {
   )
 }
 
-/** Confirmar antes de voltar: diz para qual versão, de quando, o código do plano e se é passo manual. */
+/** Confirm before rolling back: says to which version, from when, the plan code and whether it is a manual step. */
 export function RollbackModal({ entryKey }: { entryKey: string }) {
   const i18n = useI18n()
   const { t, rel } = i18n

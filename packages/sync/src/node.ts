@@ -1,13 +1,13 @@
-// Login com Google no gerenciador do computador (o agente local, em Node).
-// Fluxo para apps instalados: abre o navegador padrão, o Google volta para http://127.0.0.1:<porta>
-// com um código, e o agente troca o código por tokens usando PKCE. O refresh token fica no cofre do agente
-// (um arquivo que só o usuário lê), então o login dura até a pessoa sair.
+// Sign in with Google in the computer's manager (the local agent, in Node).
+// Flow for installed apps: opens the default browser, Google comes back to http://127.0.0.1:<porta>
+// with a code, and the agent exchanges the code for tokens using PKCE. The refresh token stays in the agent's vault
+// (a file only the user reads), so the sign-in lasts until the user signs out.
 import { createServer, type Server } from 'node:http'
 import { createHash, randomBytes } from 'node:crypto'
 import { ESCOPOS, ErroConta, URLS, buscarUsuario, pedir, revogar, temEscopoDrive, type Usuario } from './google.ts'
 import type { Idioma } from './perfil.ts'
 
-/** Guarda um texto de forma segura. O agente grava num arquivo que só o usuário lê (permissão 600). */
+/** Stores a text securely. The agent writes to a file only the user reads (permission 600). */
 export interface Cofre {
   ler(): Promise<string | null>
   gravar(valor: string | null): Promise<void>
@@ -15,29 +15,29 @@ export interface Cofre {
 
 export interface OpcoesLoginDesktop {
   clientId: string
-  /** O "segredo" de app instalado do Google não é secreto de verdade, mas não fica no repositório: vem do build. */
+  /** Google's installed-app "segredo" is not truly secret, but it is not in the repository: it comes from the build. */
   clientSecret: string
   abrirNavegador: (url: string) => unknown
   cofre: Cofre
   fetch?: typeof fetch
   idioma?: Idioma
-  /** Quanto esperar a pessoa terminar no navegador. Padrão: 5 minutos. */
+  /** How long to wait for the user to finish in the browser. Default: 5 minutes. */
   tempoLimiteMs?: number
   agora?: () => number
 }
 
 export interface LoginDesktop {
-  /** A conta logada (do cofre), sem ir à internet. */
+  /** The signed-in account (from the vault), without going to the internet. */
   usuario(): Promise<Usuario | null>
-  /** Abre o navegador e espera a volta. */
+  /** Opens the browser and waits for the return. */
   entrar(): Promise<Usuario>
-  /** Desiste de um login em andamento. */
+  /** Gives up on a sign-in in progress. */
   cancelar(): void
-  /** Token de acesso válido; renova sozinho. Com `true`, força um novo. */
+  /** Valid access token; renews itself. With `true`, forces a new one. */
   token(forcarNovo?: boolean): Promise<string>
-  /** Revoga o acesso e apaga do cofre. */
+  /** Revokes the access and deletes it from the vault. */
   sair(): Promise<void>
-  /** Apaga o cofre e o token da memória sem revogar no Google: os outros computadores da conta continuam logados. */
+  /** Deletes the vault and the token from memory without revoking at Google: the account's other computers stay signed in. */
   esquecer(): Promise<void>
 }
 
@@ -107,7 +107,7 @@ export function criarLoginDesktop(op: OpcoesLoginDesktop): LoginDesktop {
     return d
   }
 
-  /** Sobe o servidor de volta em 127.0.0.1 numa porta livre e devolve o endereço e a espera pelo código. */
+  /** Starts the return server on 127.0.0.1 on a free port and returns the address and the wait for the code. */
   function abrirServidor(estado: string): Promise<{ redirect: string; codigo: Promise<string> }> {
     return new Promise((pronto, falhou) => {
       let resolver!: (c: string) => void
@@ -125,7 +125,7 @@ export function criarLoginDesktop(op: OpcoesLoginDesktop): LoginDesktop {
         const ok = !!recebido && !erro
         res.writeHead(ok ? 200 : url.pathname === '/' ? 400 : 404, { 'Content-Type': 'text/html; charset=utf-8', Connection: 'close', 'Cache-Control': 'no-store' })
         res.end(url.pathname === '/' ? pagina(idioma, ok) : '')
-        // Pedidos sem o estado certo (outra aba, pré-carregamento) são ignorados e o app continua esperando.
+        // Requests without the right state (another tab, prefetch) are ignored and the app keeps waiting.
         if (ok) resolver(recebido!)
         else if (erro) rejeitar(new ErroConta(erro === 'access_denied' ? 'negado' : 'google', erro))
       })

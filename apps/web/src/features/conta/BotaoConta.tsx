@@ -1,6 +1,6 @@
 'use client'
-// No topo: "Entrar com Google" ou a foto da conta com o menu. Com o acesso vencido, um "Sincronizar" discreto.
-// Escondido quando o login não está configurado.
+// At the top: "Entrar com Google" or the account photo with the menu. With expired access, a discreet "Sincronizar".
+// Hidden when sign-in is not configured.
 import { useEffect, useId, useRef, useState } from 'react'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Botao } from '@/components/Botao'

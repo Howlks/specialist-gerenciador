@@ -15,7 +15,7 @@ interface SearchProps {
   grow?: boolean
 }
 
-/** Campo de busca; Ctrl/Cmd+F leva o foco para ele. */
+/** Search field; Ctrl/Cmd+F moves the focus to it. */
 export function SearchField({ label, placeholder, value, onChange, grow }: SearchProps) {
   return (
     <label className={cx(s.search, grow && s.grow)}>
@@ -33,7 +33,7 @@ interface SelectProps {
   options: { value: string; label: string }[]
 }
 
-/** Campo de número curto (por exemplo, GB). O valor fica em texto para a pessoa poder apagar. */
+/** Short number field (for example, GB). The value stays as text so the user can clear it. */
 export function NumberField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return <input type="number" inputMode="decimal" min={0} className={cx(s.sel, s.num)} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} />
 }

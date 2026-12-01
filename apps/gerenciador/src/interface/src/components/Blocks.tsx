@@ -1,4 +1,4 @@
-// Blocos de conteúdo: aviso, cartão, título de seção, vazio, nota, caminho, fatos, números e barra.
+// Content blocks: warning, card, section title, empty, note, path, facts, numbers and bar.
 import type { CSSProperties, ReactNode } from 'react'
 import { cx } from '../lib/format'
 import { Icon, type IconName } from './Icon'

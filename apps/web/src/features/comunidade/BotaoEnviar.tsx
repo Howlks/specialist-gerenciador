@@ -1,5 +1,5 @@
 'use client'
-// "Enviar meu setup": abre uma issue nova no GitHub com o código e a lista de itens já preenchidos.
+// "Enviar meu setup": opens a new GitHub issue with the code and the item list already filled in.
 import { useRouter } from 'next/navigation'
 import { codigoDoSetup } from '@/lib/codigos'
 import { useConfig } from '@/lib/config-contexto'

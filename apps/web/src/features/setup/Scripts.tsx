@@ -1,6 +1,6 @@
 'use client'
-// "Prefere scripts?": um .zip com instaladores para Windows e Mac que mostram cada comando antes de rodar.
-// Fechado quando há o app; aberto quando os scripts são o caminho principal.
+// "Prefere scripts?": a .zip with installers for Windows and Mac that show each command before running it.
+// Closed when there is the app; open when the scripts are the main path.
 import { useRef, useState } from 'react'
 import type { Item } from '@/lib/catalogo'
 import { mudarEstado, useEstado } from '@/lib/estado'

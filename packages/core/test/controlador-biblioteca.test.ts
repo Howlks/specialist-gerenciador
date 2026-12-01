@@ -1,5 +1,5 @@
-// Biblioteca e perfis: guardar e devolver cada tipo de item, perfil liga e desliga, restauração volta tudo,
-// nada é apagado, o roteador entra e sai, achar e carregar sob demanda, e a medida dos conectores.
+// Library and profiles: stash and restore each item type, a profile enables and disables, restoring brings everything back,
+// nothing is deleted, the router goes in and out, find and load on demand, and the connector measurement.
 import { describe, expect, it } from 'vitest'
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -17,7 +17,7 @@ const AGORA = () => new Date('2026-11-09T12:00:00Z')
 function novo() {
   const casa = montarCasa()
   const ctl = criarControlador({ home: casa.home, projeto: casa.projeto, env: {}, os: 'linux', catalog, agora: AGORA })
-  // A foto ignora o que é do próprio Specialist Agent (biblioteca, manifesto, perfis).
+  // The snapshot ignores what belongs to Specialist Agent itself (library, manifest, profiles).
   const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
   return { casa, ctl, foto }
 }
@@ -35,17 +35,17 @@ describe('biblioteca: guardar e devolver', { timeout: 30000 }, () => {
     const lib = join(casa.home, '.specialist-agent', 'biblioteca', 'claude')
     expect(readFileSync(join(lib, 'skill', 'remotion-video', 'rules', 'timing.md'), 'utf8')).toBe('Use frames, not seconds.')
     expect(existsSync(join(lib, 'agente', 'game-designer.md'))).toBe(true)
-    // Some do contexto, aparece como guardado e o custo cai.
+    // It disappears from the context, shows up as stashed and the cost drops.
     const resumo = ctl.contexto(['claude'])[0]!
     expect(resumo.itens.find((i) => i.id === 'claude:skill:remotion-video')!.naBiblioteca).toBe(true)
     expect(resumo.biblioteca.itens).toBe(3)
     expect(r!.economia).toBeGreaterThan(0)
-    // O roteador entrou com o conector.
+    // The router went in with the connector.
     expect(existsSync(join(casa.home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md'))).toBe(true)
     expect(json(join(casa.home, '.claude.json')).mcpServers['specialist-agent'].args).toContain('--compacto')
     const [d] = ctl.devolver([], { ia: 'claude', todos: true })
     expect(ids(d!.ligar)).toEqual(['claude:agente:game-designer', 'claude:comando:deploy', 'claude:skill:remotion-video'])
-    // Biblioteca vazia: o roteador e o conector saem, e tudo fica como antes, byte a byte.
+    // Empty library: the router and the connector leave, and everything is as before, byte for byte.
     expect(foto()).toEqual(antes)
   })
 
@@ -80,7 +80,7 @@ describe('biblioteca: guardar e devolver', { timeout: 30000 }, () => {
     const toml = readFileSync(join(casa.home, '.codex', 'config.toml'), 'utf8')
     expect(tabelaPorCaminho(lerToml(toml), ['mcp_servers', 'blender'])!.valores.enabled).toBe(false)
     expect(toml).toContain('# conectores')
-    // O roteador do Codex: skill em ~/.agents/skills e a tabela do conector.
+    // The Codex router: skill in ~/.agents/skills and the connector table.
     expect(tabelaPorCaminho(lerToml(toml), ['mcp_servers', 'specialist-agent'])!.valores.args).toContain('--compacto')
     expect(existsSync(join(casa.home, '.agents', 'skills', 'specialist-roteador', 'SKILL.md'))).toBe(true)
     ctl.devolver(['codex:mcp:blender'])
@@ -137,7 +137,7 @@ describe('perfis: liga, desliga e restaura', { timeout: 30000 }, () => {
     expect(r.erros).toEqual([])
     const guardados = ids(r.guardar)
     for (const id of ['claude:skill:frontend-ui', 'claude:skill:sql-helper', 'claude:agente:game-designer', 'claude:comando:deploy', 'claude:mcp:playwright', 'claude:mcp:postgres']) expect(guardados).toContain(id)
-    // Ficam: a skill de vídeo, o plugin de vídeo, o plugin com hooks, a fixa e o que não é gerenciável.
+    // They stay: the video skill, the video plugin, the plugin with hooks, the pinned one and what is not manageable.
     for (const id of ['claude:skill:remotion-video', 'claude:plugin:vid@mkt', 'claude:plugin:hooky@mkt', 'claude:skill:caveman', 'claude:skill:manual-only']) expect(guardados).not.toContain(id)
     expect(existsSync(join(casa.home, '.claude', 'skills', 'remotion-video', 'SKILL.md'))).toBe(true)
     expect(existsSync(join(casa.projeto, '.claude', 'skills', 'proj-skill', 'SKILL.md'))).toBe(true)
@@ -145,7 +145,7 @@ describe('perfis: liga, desliga e restaura', { timeout: 30000 }, () => {
     expect(r.economia).toBeGreaterThan(0)
     expect(ctl.contexto(['claude'])[0]!.perfil).toBe('video')
 
-    // Trocar de perfil: o de vídeo sai, o de web entra.
+    // Switching profile: the video one leaves, the web one comes in.
     const web = ctl.aplicarPerfil('web', 'claude')
     expect(ids(web.ligar)).toContain('claude:skill:frontend-ui')
     expect(ids(web.guardar)).toContain('claude:skill:remotion-video')
@@ -170,7 +170,7 @@ describe('perfis: liga, desliga e restaura', { timeout: 30000 }, () => {
     const { ctl } = novo()
     ctl.guardar(['postgres'], { ia: 'claude' })
     ctl.aplicarPerfil('dados', 'claude')
-    // O perfil de dados devolve o postgres; a pessoa guarda o sql-helper na mão.
+    // The data profile restores postgres; the user stashes sql-helper by hand.
     expect(ctl.universo('claude').find((i) => i.id === 'claude:mcp:postgres')!.naBiblioteca).toBeFalsy()
     ctl.guardar(['sql-helper'], { ia: 'claude' })
     ctl.restaurar('claude')
@@ -183,7 +183,7 @@ describe('perfis: liga, desliga e restaura', { timeout: 30000 }, () => {
     const antes = foto()
     const r = ctl.aplicarPerfil('jogos', 'codex')
     expect(ids(r.guardar)).toEqual(['codex:skill:codex-data'])
-    // blender é de jogos (3D): fica ligado.
+    // blender belongs to games (3D): it stays enabled.
     expect(ids(r.guardar)).not.toContain('codex:mcp:blender')
     ctl.restaurar('codex')
     expect(foto()).toEqual(antes)
@@ -208,7 +208,7 @@ describe('roteador sob demanda: achar e carregar', { timeout: 30000 }, () => {
     expect(r.perfil!.id).toBe('video')
     expect(r.itens.map((i) => i.id)).toContain('claude:skill:remotion-video')
     expect(r.itens.every((i) => !i.ligado)).toBe(true)
-    // O que já está ligado não volta (a IA já vê); com todos, volta.
+    // What is already enabled does not come back (the AI already sees it); with all, it comes back.
     expect(ctl.achar('react tailwind', { ia: 'claude' }).itens.map((i) => i.id)).not.toContain('claude:skill:frontend-ui')
     expect(ctl.achar('react tailwind', { ia: 'claude', todos: true }).itens[0]!.id).toBe('claude:skill:frontend-ui')
 
@@ -239,10 +239,10 @@ describe('contexto e recomendações', { timeout: 30000 }, () => {
     const [claude] = ctl.contexto(['claude'])
     expect(claude!.total).toBe(claude!.itens.reduce((s, i) => s + (i.ligado ? i.tokens : 0), 0))
     expect(ctl.presentes()).toEqual(['claude', 'cursor', 'codex'])
-    // Sem medir, o conector do Cursor (esquemas inteiros) aparece como pesado.
+    // Without measuring, the Cursor connector (whole schemas) shows up as heavy.
     const rec = ctl.recomendacoes(ctl.contexto(['cursor']))
     expect(rec[0]!.comando).toBe('biblioteca guardar cursor:mcp:figma')
-    // Mede com um conector falso: o custo vira o real.
+    // Measures with a fake connector: the cost becomes the real one.
     const servidor = join(casa.raiz, 'servidor.mjs')
     escrever(servidor, SERVIDOR_FALSO)
     escrever(join(casa.home, '.claude.json'), { mcpServers: { falso: { command: process.execPath, args: [servidor] } } })
@@ -251,7 +251,7 @@ describe('contexto e recomendações', { timeout: 30000 }, () => {
     const falso = ctl.universo('claude').find((i) => i.id === 'claude:mcp:falso')!
     expect(falso.estimado).toBe(false)
     expect(falso.ferramentas).toEqual(['um', 'dois'])
-    // A medida guarda só as ferramentas, nunca a configuração.
+    // The measurement keeps only the tools, never the configuration.
     expect(readFileSync(join(casa.home, '.specialist-agent', 'mcp-medidas.json'), 'utf8')).not.toContain('servidor.mjs')
   })
 
@@ -368,7 +368,7 @@ describe('configuração: nunca perder e sempre ter volta (R1, R2)', { timeout: 
     const alvo = join(casa.home, '.claude.json')
     const bak = alvo + '.sa-bak'
     const original = ler(alvo)
-    // Um perfil grava o ~/.claude.json várias vezes (vários conectores e o conector do roteador): a cópia é a de antes de tudo.
+    // A profile writes ~/.claude.json several times (several connectors and the router connector): the copy is the one from before everything.
     ctl.aplicarPerfil('video', 'claude')
     expect(ler(bak)).toBe(original)
     const meio = ler(alvo)
@@ -414,7 +414,7 @@ describe('guardar e devolver sem --ia conferem os alvos como com uma IA só (R13
     }
     expect(existsSync(join(casa.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(true)
     expect(ctl.biblioteca.ler().guardados).toEqual([])
-    // Com id de uma IA que não está presente também não acha.
+    // With the id of an AI that is not present it does not find it either.
     expect(() => ctl.guardar(['windsurf:skill:x'])).toThrow(/Não achei/)
   })
 
@@ -425,7 +425,7 @@ describe('guardar e devolver sem --ia conferem os alvos como com uma IA só (R13
     expect(() => ctl.guardar(['remotion-video', 'frontend-ui'])).toThrow(/ambíguo: claude:comando:frontend-ui, claude:skill:frontend-ui/)
     expect(foto()).toEqual(antes)
     expect(ctl.biblioteca.ler().guardados).toEqual([])
-    // O id inteiro resolve.
+    // The whole id resolves.
     const [r] = ctl.guardar(['claude:skill:frontend-ui'])
     expect(ids(r!.guardar)).toEqual(['claude:skill:frontend-ui'])
   })
@@ -474,11 +474,11 @@ describe('o registro npx do conector no Windows (R14) e o segredo fora da descri
     expect(t.valores.args).toEqual(['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compacto'])
     expect(ler(toml)).toContain('# conectores')
     expect(win.biblioteca.ler().criados.find((c) => c.ia === 'cursor' && c.alavanca.modo === 'json')!.valor).toEqual({ command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compacto'] })
-    // Uma segunda vez não muda nada.
+    // A second time changes nothing.
     const antes = ler(mcpCursor)
     win.garantirRoteador('cursor')
     expect(ler(mcpCursor)).toBe(antes)
-    // Sai tudo o que o Specialist criou, no formato novo, e os arquivos voltam a ser o que eram.
+    // Everything Specialist created leaves, in the new format, and the files go back to what they were.
     const r = win.biblioteca.removerCriados('cursor')
     expect(r.removidos.length).toBeGreaterThan(0)
     expect(json(mcpCursor).mcpServers['specialist-agent']).toBeUndefined()
@@ -488,11 +488,11 @@ describe('o registro npx do conector no Windows (R14) e o segredo fora da descri
     const { casa } = novo()
     const mcpCursor = join(casa.home, '.cursor', 'mcp.json')
     const toml = join(casa.home, '.codex', 'config.toml')
-    // Nada no manifesto: o registro é da pessoa.
+    // Nothing in the manifest: the entry belongs to the user.
     writeFileSync(mcpCursor, JSON.stringify({ mcpServers: { 'specialist-agent': { command: 'npx', args: ['-y', 'specialist-agent', 'mcp'] } } }))
     comOs(casa, 'win').garantirRoteador('cursor')
     expect(json(mcpCursor).mcpServers['specialist-agent']).toEqual({ command: 'npx', args: ['-y', 'specialist-agent', 'mcp'] })
-    // O Specialist criou, a pessoa mexeu depois: fica.
+    // Specialist created it, the user changed it later: it stays.
     rmSync(mcpCursor)
     comOs(casa, 'linux').garantirRoteador('cursor')
     const editado = { command: 'npx', args: ['-y', 'specialist-agent', 'mcp', '--compacto', '--extra'] }
@@ -557,7 +557,7 @@ describe('o registro npx do conector no Windows (R14) e o segredo fora da descri
     expect(lidos.find((g) => g.nome === 'comando')!.descricao).toBe('npx @org/servidor-mcp@1.2.3')
     expect(lidos.find((g) => g.nome === 'remoto')!.descricao).toBe('https://mcp.exemplo.com')
     expect(JSON.stringify(ctl.achar('servidor', { ia: 'claude' }))).not.toContain(SEGREDO)
-    // A próxima mudança regrava o manifesto já limpo.
+    // The next change rewrites the already cleaned manifest.
     ctl.guardar(['docker'], { ia: 'claude' })
     expect(ler(ctl.biblioteca.arquivo)).not.toContain(SEGREDO)
   })
@@ -574,7 +574,7 @@ describe('o registro npx do conector no Windows (R14) e o segredo fora da descri
     }
     expect(montar(['-y', 'specialist-agent', 'mcp'])).toHaveLength(1)
     expect(montar(['-y', 'specialist-agent', 'mcp', '--compacto'])).toHaveLength(0)
-    // No Windows o comando é cmd /c npx: a configuração é que diz.
+    // On Windows the command is cmd /c npx: the configuration is what says so.
     const cfg = json(arq)
     cfg.mcpServers['specialist-agent'] = { type: 'stdio', command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp'] }
     writeFileSync(arq, JSON.stringify(cfg))

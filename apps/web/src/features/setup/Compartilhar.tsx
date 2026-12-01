@@ -1,5 +1,5 @@
 'use client'
-// Link do setup (?setup=SA-...) para mandar para alguém; copiado na hora.
+// Setup link (?setup=SA-...) to send to someone; copied right away.
 import { useEffect, useRef } from 'react'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { copiar } from '@/lib/scripts-externos'
@@ -15,7 +15,7 @@ export function Compartilhar({ codigo }: { codigo: string }) {
   const campo = useRef<HTMLInputElement>(null)
   const link = linkDoSetup(codigo, location.origin)
   const copiarLink = () => void copiar(link, campo.current).then((r) => avisar(T.t(r === 'ok' ? 'copy.ok' : r === 'selecionado' ? 'copy.sel' : 'copy.fail')))
-  // copia assim que a caixa aparece
+  // copies as soon as the box appears
   useEffect(copiarLink, [link])
   return (
     <div className={s.compartilhar}>

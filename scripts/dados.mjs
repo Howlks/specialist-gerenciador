@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Build só dos dados: confere o catálogo, os cursos e o config e gera em catalog/ os arquivos públicos
-// que o site publica e que o CLI e o app usam. O site em si é gerado depois, pelo Next (npm run build).
-// Uso: node scripts/dados.mjs   (sem internet, o CLI conta como "ainda não publicado no npm")
-//   catalog/catalog.json  catálogo com estatísticas e selo de segurança
-//   catalog/app.json      feed do app para o computador (só dados públicos)
-//   catalog/cursos.json   cursos públicos (títulos e vídeos de prévia)
-//   catalog/npm.json      versão 3 ou mais nova do specialist-agent publicada no npm, ou vazio
+// Data-only build: checks the catalog, the courses and the config and builds in catalog/ the public files
+// that the site publishes and that the CLI and the app use. The site itself is built afterwards, by Next (npm run build).
+// Usage: node scripts/dados.mjs   (without internet, the CLI counts as "ainda não publicado no npm")
+//   catalog/catalog.json  catalog with stats and security seal
+//   catalog/app.json      app feed for the computer (only public data)
+//   catalog/cursos.json   public courses (titles and preview videos)
+//   catalog/npm.json      version 3 or newer of specialist-agent published on npm, or empty
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,7 @@ const escrever = (p, valor) => {
   writeFileSync(join(RAIZ, p), JSON.stringify(valor, null, 1) + "\n");
 };
 
-/** Versão publicada do CLI no npm, só se for a 3 ou mais nova. Offline ou erro: "". */
+/** Published CLI version on npm, only if it is 3 or newer. Offline or error: "". */
 export async function versaoNoNpm(f = globalThis.fetch, ms = 5000) {
   try {
     const r = await f("https://registry.npmjs.org/specialist-agent/latest", { signal: AbortSignal.timeout(ms), headers: { accept: "application/json" } });
@@ -33,7 +33,7 @@ export async function versaoNoNpm(f = globalThis.fetch, ms = 5000) {
   }
 }
 
-/** Confere tudo e devolve os arquivos públicos. Lança um erro com a lista de problemas. */
+/** Checks everything and returns the public files. Throws an error with the list of problems. */
 export function gerarDados({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, agora = new Date() }) {
   const erros = [...validarCatalogo({ catalogo, estatisticas }), ...validarCursos(cursos), ...checarConfigCursos(config.cursos)];
   if (erros.length) throw new Error(`${erros.length} problema(s):\n- ` + erros.join("\n- "));

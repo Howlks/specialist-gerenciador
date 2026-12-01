@@ -1,4 +1,4 @@
-// specialist-agent catalogo [busca] [opções] e catalogo <id>
+// specialist-agent catalogo [search] [flags] and catalogo <id>
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, isNew, kindLabel, licenseInfo, matchesSearch, resolveChoice, whereLong } from '@specialist-agent/core/catalog'

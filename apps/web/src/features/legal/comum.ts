@@ -1,5 +1,5 @@
-// Peças comuns das páginas legais (termos, privacidade, transparência e segurança), geradas no build
-// a partir do data/config.json. Mudar o responsável, o e-mail ou o CNPJ lá atualiza todas as páginas.
+// Common pieces of the legal pages (terms, privacy, transparency and security), generated at build
+// from data/config.json. Changing the responsible party, the e-mail or the CNPJ there updates every page.
 import cursosPublicos from '../../../../../catalog/cursos.json'
 import { TEXTOS, temChave } from '@/lib/i18n/textos'
 import { PAGINAS } from '@/lib/paginas'
@@ -35,20 +35,20 @@ export interface PaginaGerada {
 export const esc = (t: unknown) =>
   String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 
-/** Os mesmos textos do site, para a página de segurança falar igual aos selos. */
+/** The same texts as the site, so the security page says the same as the seals. */
 export const texto = (chave: string, lang: 'pt' | 'en') => {
   if (!temChave(chave)) return chave
   const par = TEXTOS[chave] as readonly [string, string]
   return String((lang === 'en' && par[1]) || par[0])
 }
 
-/** Seções opcionais mudam a contagem: os títulos <h2> são numerados de novo, na ordem em que aparecem. */
+/** Optional sections change the count: the <h2> titles are numbered again, in the order they appear. */
 export const renumerar = (html: string) => {
   let n = 0
   return html.replace(/<h2>\d+\. /g, () => `<h2>${++n}. `)
 }
 
-/** A área do aluno só existe quando o Supabase está configurado; vídeo e compra dependem dos cursos. */
+/** The student area only exists when Supabase is configured; video and purchase depend on the courses. */
 export const alunoLigado = (cfg: ConfigLegal) => !!(cfg.cursos && String(cfg.cursos.supabaseUrl || '').trim())
 export const loginDe = (cfg: ConfigLegal): string[] => {
   const l = Array.isArray(cfg.cursos?.login) ? cfg.cursos.login.filter((x) => x === 'google' || x === 'email') : []
@@ -57,12 +57,12 @@ export const loginDe = (cfg: ConfigLegal): string[] => {
 const cursosDe = (ctx: ContextoLegal): CursoPublico[] => (Array.isArray(ctx.cursos) ? ctx.cursos : (cursosPublicos.cursos as CursoPublico[]))
 export const temVideo = (ctx: ContextoLegal) => cursosDe(ctx).some((c) => (c.modulos || []).some((m) => (m.aulas || []).some((a) => a.video)))
 export const temVenda = (ctx: ContextoLegal) => cursosDe(ctx).some((c) => !!c.checkout)
-/** Comentários do giscus ligados (os quatro campos preenchidos): a privacidade ganha a seção dos comentários. */
+/** giscus comments turned on (the four fields filled): the privacy policy gets the comments section. */
 export const comentariosLigados = (cfg: ConfigLegal) => {
   const g = cfg.comunidade?.giscus || {}
   return !!(String(g.repo || '').trim() && String(g.repoId || '').trim() && String(g.categoria || '').trim() && String(g.categoriaId || '').trim())
 }
-/** Login com Google (site ou app) configurado: a privacidade ganha a seção da conta. */
+/** Sign in with Google (site or app) configured: the privacy policy gets the account section. */
 export const contaLigada = (cfg: ConfigLegal) => !!(String(cfg.conta?.googleClientIdWeb || '').trim() || String(cfg.conta?.googleClientIdDesktop || '').trim())
 
 export const UI = {

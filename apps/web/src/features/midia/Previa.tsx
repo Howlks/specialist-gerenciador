@@ -1,6 +1,6 @@
 'use client'
-// Prévia de um item ou pack: o mesmo pedido sem e com ele, um clipe curto e mudo (opcional) e o crédito.
-// Sem prévia, um estado vazio que diz o que ele instala e faz.
+// Preview of an item or pack: the same request without and with it, a short muted clip (optional) and the credit.
+// With no preview, an empty state that says what it installs and does.
 import type { Previa as TipoPrevia } from '@specialist-agent/core/midia'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import s from './Midia.module.css'
@@ -8,9 +8,9 @@ import s from './Midia.module.css'
 interface Props {
   previa?: TipoPrevia
   id: string
-  /** O que ele instala e faz, para o estado vazio. */
+  /** What it installs and does, for the empty state. */
   resumo: string
-  /** Nível do título: 3 dentro da gaveta (h2), 4 dentro do cartão de um pack (h3). */
+  /** Title level: 3 inside the drawer (h2), 4 inside a pack card (h3). */
   nivel?: 3 | 4 | 5
 }
 

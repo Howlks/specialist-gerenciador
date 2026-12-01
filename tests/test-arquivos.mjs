@@ -1,4 +1,4 @@
-// Nomes de arquivo que só mudam por maiúscula ou minúscula se confundem no Windows e no Mac.
+// File names that differ only by upper or lower case get mixed up on Windows and Mac.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

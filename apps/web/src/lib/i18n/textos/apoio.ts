@@ -1,4 +1,4 @@
-// Apoio (Pix e GitHub Sponsors), a página Apoie e os comentários (giscus).
+// Support (Pix and GitHub Sponsors), the Apoie page and the comments (giscus).
 export const apoio = {
   "apoio.btn": ["Apoiar", "Support"],
   "apoio.h": ["Apoie o Specialist Agent", "Support Specialist Agent"],

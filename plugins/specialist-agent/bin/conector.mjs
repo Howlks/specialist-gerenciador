@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Lançador do conector MCP do plugin: abre `npx -y specialist-agent mcp` com a entrada e a saída ligadas a este
-// processo e sai com o código dele. No Windows o npx é um .cmd, que só abre pelo cmd.exe.
+// Launcher of the plugin's MCP connector: opens `npx -y specialist-agent mcp` with the input and the output tied to this
+// process and exits with its code. On Windows npx is a .cmd, which only opens through cmd.exe.
 import { spawn } from 'node:child_process'
 import { realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const ARGS = ['-y', 'specialist-agent', 'mcp']
 
-/** O comando e os argumentos do conector em cada sistema (`process.platform`). */
+/** The command and the arguments of the connector on each system (`process.platform`). */
 export function comandoDoConector(plataforma = process.platform) {
   return plataforma === 'win32' ? { comando: 'cmd', args: ['/c', 'npx', ...ARGS] } : { comando: 'npx', args: [...ARGS] }
 }

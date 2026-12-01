@@ -1,4 +1,4 @@
-// Pix "copia e cola" (BR Code do Banco Central) com o CRC16-CCITT no final.
+// Pix "copia e cola" (Banco Central BR Code) with the CRC16-CCITT at the end.
 import { semAcento } from '@/lib/formato'
 
 export interface ChavePix {

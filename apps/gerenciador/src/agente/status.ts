@@ -1,4 +1,4 @@
-// Confere se cada coisa instalada está em dia, tem atualização, foi descontinuada ou está parada.
+// Checks whether each installed thing is up to date, has an update, was discontinued or is stale.
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Entry, StatusInfo } from '../shared/types.ts'
 import type { Claude } from './claude.ts'
@@ -12,9 +12,9 @@ const PRE_VERSAO = new Set(['a', 'alpha', 'b', 'beta', 'c', 'rc', 'pre', 'previe
 const POS_VERSAO = new Set(['post', 'p', 'r', 'rev'])
 
 /**
- * Os números de uma versão e o sufixo que vem depois deles ("v1.0.0-rc.1+abc" vira [1, 0, 0] e ["rc", "1"]).
- * tipo: -1 pré-versão (marcada por "-" ou por alpha, beta, rc, dev…), 1 pós-versão (post, p, r, rev ou outro sufixo
- * sem "-": "1.0.0.post1", "1.0.0_1"), 0 a final (sem sufixo).
+ * The numbers of a version and the suffix that comes after them ("v1.0.0-rc.1+abc" becomes [1, 0, 0] and ["rc", "1"]).
+ * tipo: -1 pre-release (marked by "-" or by alpha, beta, rc, dev...), 1 post-release (post, p, r, rev or another suffix
+ * without "-": "1.0.0.post1", "1.0.0_1"), 0 the final (no suffix).
  */
 function partesVersao(v: string) {
   const s = String(v).trim().replace(/^\D+/, '').replace(/\+.*$/, '')
@@ -26,7 +26,7 @@ function partesVersao(v: string) {
   return { nums: nums.split('.').filter(Boolean).map(Number), pre, tipo }
 }
 
-/** Uma parte do sufixo (pré ou pós-versão): número com número pelo valor, número antes de palavra, palavra com palavra pelo alfabeto. */
+/** One part of the suffix (pre- or post-release): number with number by value, number before word, word with word alphabetically. */
 function cmpParte(x: string, y: string): number {
   const nx = /^\d+$/.test(x)
   const ny = /^\d+$/.test(y)
@@ -37,7 +37,7 @@ function cmpParte(x: string, y: string): number {
   return a === b ? 0 : a < b ? -1 : 1
 }
 
-/** "1.10.2" > "1.9.9". A pré-versão vem antes da final e a pós-versão depois: "1.0.0-rc.1" < "1.0.0" < "1.0.0.post1". */
+/** "1.10.2" > "1.9.9". The pre-release comes before the final and the post-release after: "1.0.0-rc.1" < "1.0.0" < "1.0.0.post1". */
 export function cmpVersion(a: string, b: string): number {
   const pa = partesVersao(a)
   const pb = partesVersao(b)
@@ -45,7 +45,7 @@ export function cmpVersion(a: string, b: string): number {
     const d = (pa.nums[i] || 0) - (pb.nums[i] || 0)
     if (d) return d > 0 ? 1 : -1
   }
-  // Mesmos números: pré-versão, depois a final, depois a pós-versão. Do mesmo tipo, parte a parte.
+  // Same numbers: pre-release, then the final, then the post-release. Of the same type, part by part.
   if (pa.tipo !== pb.tipo) return Math.sign(pa.tipo - pb.tipo)
   if (!pa.tipo) return 0
   for (let i = 0; i < Math.min(pa.pre.length, pb.pre.length); i++) {
@@ -55,7 +55,7 @@ export function cmpVersion(a: string, b: string): number {
   return Math.sign(pa.pre.length - pb.pre.length)
 }
 
-/** Plugin: compara a versão instalada com a do marketplace; sem versão, compara o commit. */
+/** Plugin: compares the installed version with the marketplace one; without a version, compares the commit. */
 export function pluginStatus(entry: Pick<Entry, 'version' | 'commit'>, avail: { version?: string | null; source?: { sha?: string } } | null): StatusInfo | null {
   if (!avail) return null
   if (avail.version && entry.version) return cmpVersion(avail.version, entry.version) > 0 ? { status: S.UPDATE, latest: avail.version } : { status: S.OK, latest: avail.version }
@@ -64,7 +64,7 @@ export function pluginStatus(entry: Pick<Entry, 'version' | 'commit'>, avail: { 
   return null
 }
 
-/** Sinais do catálogo: projeto arquivado ou sem mudanças há mais de um ano. */
+/** Catalog signals: project archived or without changes for more than a year. */
 export function catalogStatus(item: Pick<CatalogItem, 'gh'> | null | undefined, now = Date.now()): StatusInfo | null {
   if (!item) return null
   if (item.gh?.arquivado) return { status: S.DEAD, reason: 'archived' }
@@ -73,7 +73,7 @@ export function catalogStatus(item: Pick<CatalogItem, 'gh'> | null | undefined, 
   return null
 }
 
-// O pior aviso ganha: descontinuado > tem atualização > parado > em dia > não sei.
+// The worst warning wins: discontinued > has update > stale > up to date > unknown.
 const RANK: Record<string, number> = { [S.DEAD]: 4, [S.UPDATE]: 3, [S.STALE]: 2, [S.OK]: 1, [S.UNKNOWN]: 0 }
 export const worst = (a: StatusInfo | null | undefined, b: StatusInfo | null | undefined) => ((RANK[b?.status || ''] ?? -1) > (RANK[a?.status || ''] ?? -1) ? b : a)
 
@@ -82,7 +82,7 @@ export const httpsRemote = (url: string | null | undefined) => {
   return repo ? `https://github.com/${repo}` : /^https:\/\//.test(url || '') ? url! : null
 }
 
-/** O marketplace de um plugin ("nome@marketplace"). */
+/** The marketplace of a plugin ("name@marketplace"). */
 const marketplaceDe = (id: string) => id.split('@')[1] || null
 
 async function pool<T>(list: T[], size: number, fn: (item: T) => Promise<void>) {
@@ -100,8 +100,8 @@ export interface CheckProgress {
 }
 
 /**
- * A saída do `npm outdated -g --json`, ou null quando ela não vale: sem npm, morto (timeout, cancelado) ou sem JSON.
- * Com pacote desatualizado o npm sai com código 1; saída vazia só vale com código 0 (nada desatualizado).
+ * The output of `npm outdated -g --json`, or null when it is not valid: no npm, killed (timeout, cancelled) or no JSON.
+ * With an outdated package npm exits with code 1; empty output only counts with code 0 (nothing outdated).
  */
 export function npmOutdated(r: { code: number | null; out?: string; missing?: boolean }): Record<string, { current?: string; latest?: string }> | null {
   if (r.missing || (r.code !== 0 && r.code !== 1)) return null
@@ -116,7 +116,7 @@ export function npmOutdated(r: { code: number | null; out?: string; missing?: bo
 }
 
 export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshMarketplaces' | 'marketplaceLatest'>; exec: ExecLike }) {
-  /** O commit do HEAD remoto, ou o motivo de não saber: sem git (`no-git`) ou sem resposta (`git-failed`). */
+  /** The remote HEAD commit, or the reason for not knowing: no git (`no-git`) or no answer (`git-failed`). */
   async function remoteHeadOuMotivo(url: string): Promise<{ head: string } | { reason: string }> {
     const r = await exec.tool('git', ['ls-remote', url, 'HEAD'], { timeout: 25000 })
     if (r.missing) return { reason: 'no-git' }
@@ -128,7 +128,7 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
     return 'head' in r ? r.head : null
   }
 
-  /** entries = lista do scanner; onProgress recebe {done, total, label}. */
+  /** entries = scanner list; onProgress receives {done, total, label}. */
   async function check(entries: Entry[], cat: Catalog, { onProgress = () => {}, refresh = true, now = Date.now() }: { onProgress?: (p: CheckProgress) => void; refresh?: boolean; now?: number } = {}) {
     const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
     const out: Record<string, StatusInfo> = {}
@@ -144,9 +144,9 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
     const plugins = entries.filter((e) => e.source === 'plugin' && e.can.update)
     if (plugins.length) {
       onProgress({ done, total, label: 'marketplaces' })
-      // Marketplace que não se atualizou (sem o claude ou com o comando falhando): a cópia do computador pode estar velha.
-      // Ela ainda mostra uma versão nova que já conhece, mas não garante que o plugin está em dia. Cada marketplace à
-      // parte, um por vez (o claude grava a lista dos marketplaces): um que falha não deixa os plugins dos outros sem verificar.
+      // A marketplace that did not update (no claude or with the command failing): the computer's copy may be old.
+      // It still shows a new version it already knows, but does not guarantee the plugin is up to date. Each marketplace
+      // separately, one at a time (claude writes the marketplace list): one that fails does not leave the others' plugins unchecked.
       const velho = new Map<string, string>()
       if (refresh) {
         const mkts = [...new Set(plugins.map((e) => marketplaceDe(e.id)).filter((m): m is string => !!m && m !== 'builtin' && m !== 'skills-dir'))]
@@ -179,7 +179,7 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
     if (npm.length) {
       const r = await exec.tool('npm', ['outdated', '-g', '--json'], { timeout: 60000 })
       const data = npmOutdated(r)
-      // Sem resposta que valha, não dá para dizer que está em dia: fica desconhecido, com o motivo.
+      // Without a valid answer, it cannot say it is up to date: stays unknown, with the reason.
       const falha: StatusInfo | null = data ? null : { status: S.UNKNOWN, reason: r.missing ? 'no-npm' : 'npm-failed' }
       for (const e of npm) {
         const d = data?.[e.npm!]

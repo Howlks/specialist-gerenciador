@@ -1,4 +1,4 @@
-/* O cubo do logo em partes: as faces caem e as faixas encaixam (como no logo do site). */
+/* The logo cube in parts: the faces drop and the bands snap in (as in the site logo). */
 .lg { transform-box: fill-box; transform-origin: 50% 50% }
 .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 14px }
 .brand svg { width: 30px; height: 30px; flex: none; overflow: visible }

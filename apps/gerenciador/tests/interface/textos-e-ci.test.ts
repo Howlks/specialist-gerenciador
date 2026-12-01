@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
-// Demonstração: o cenário `atualizacao` oferece uma versão maior que a do app.
-// Selo de segurança: diz "analisado", nunca verificado, seguro ou garantido.
+// Demo: the `atualizacao` scenario offers a version higher than the app's.
+// Security seal: says "analisado", never verified, safe or guaranteed.
 import { rotuloValor } from '@specialist-agent/core/filtros-textos'
 import { afterEach, describe, expect, test } from 'vitest'
 import desktopPkg from '../../package.json'

@@ -1,4 +1,4 @@
-// Onde ficam as coisas no computador. Tudo passa por aqui para os testes poderem usar uma pasta falsa.
+// Where things live on the computer. Everything goes through here so the tests can use a fake folder.
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
@@ -26,14 +26,14 @@ export interface Ctx {
   feedCache: string
   catalogCache: string
   base: string
-  /** Onde o agente fica instalado: o carregador, a versão atual e as anteriores. */
+  /** Where the agent is installed: the loader, the current version and the previous ones. */
   agenteDir: string
-  /** Porta, processo e o código secreto da sessão (só o usuário lê). */
+  /** Port, process and the session secret code (only the user reads it). */
   estadoAgente: string
   logsDir: string
-  /** Pasta da conta Google (perfil, id do computador e o cofre). */
+  /** Google account folder (profile, computer id and the vault). */
   contaDir: string
-  /** Para onde vão as pastas removidas quando o sistema não tem lixeira acessível. */
+  /** Where removed folders go when the system has no accessible trash. */
   lixeira: string
 }
 

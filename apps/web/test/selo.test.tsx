@@ -1,4 +1,4 @@
-// Selo "Instalar com Specialist Agent" e a comparação do gerenciador com fazer à mão.
+// "Instalar com Specialist Agent" seal and the comparison of the manager with doing it by hand.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'

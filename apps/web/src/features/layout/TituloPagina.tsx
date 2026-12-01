@@ -1,6 +1,6 @@
 'use client'
-// Título da aba no idioma da pessoa. O HTML gerado sai em português (metadata de cada página); no navegador,
-// o título segue o idioma escolhido, inclusive com ?lang=en e depois de cada troca de página.
+// Tab title in the user's language. The generated HTML comes out in Portuguese (metadata of each page); in the browser,
+// the title follows the chosen language, including with ?lang=en and after each page change.
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { useConfig } from '@/lib/config-contexto'
@@ -17,7 +17,7 @@ const TITULOS: Record<string, Chave> = {
   '/apoie': 'tit.apoie',
 }
 
-/** "Explore · Specialist Agent"; o início e as rotas sem título próprio ficam só com a marca. */
+/** "Explore · Specialist Agent"; the home page and the routes without their own title keep only the brand. */
 export function tituloDa(rota: string, T: Tradutor, marca: string): string {
   const chave = TITULOS[rota.replace(/\/+$/, '') || '/']
   return chave ? `${T.t(chave)} · ${marca}` : marca
@@ -33,7 +33,7 @@ export function TituloPagina() {
       if (document.title !== titulo) document.title = titulo
     }
     aplicar()
-    // O Next troca o <title> depois da navegação: volta para o título no idioma certo.
+    // Next replaces the <title> after navigation: goes back to the title in the right language.
     const obs = new MutationObserver(aplicar)
     obs.observe(document.head, { subtree: true, childList: true, characterData: true })
     return () => obs.disconnect()

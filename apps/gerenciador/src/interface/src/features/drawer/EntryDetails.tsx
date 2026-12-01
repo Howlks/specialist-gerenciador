@@ -16,7 +16,7 @@ const INV = [
   ['agents', 'agents'],
 ] as const
 
-/** Parte da gaveta sobre o que está instalado: status, ações, números, pasta, conteúdo e "Na web". */
+/** Part of the drawer about what is installed: status, actions, numbers, folder, content and "Na web". */
 export function EntryDetails({ entry: e, hasItem }: { entry: Entry; hasItem: boolean }) {
   const { t, tl, rel, relDay, fmtNum } = useI18n()
   const a = useActions()

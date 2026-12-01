@@ -1,4 +1,4 @@
-// Monta os passos de cada ação: instalar, atualizar, ativar, desativar e remover.
+// Builds the steps of each action: install, update, enable, disable and remove.
 import { join } from 'node:path'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
@@ -16,7 +16,7 @@ import type { RunStep } from './jobs.ts'
 import { PRE_TX_EN, STEP_TX_EN, texts } from './lang.ts'
 import type { RegistryStore } from './store.ts'
 
-// Passos que pedem senha (sudo, instalador do Homebrew) não rodam numa janela: viram "copie e rode no terminal".
+// Steps that ask for a password (sudo, Homebrew installer) do not run in a window: they become "copy and run in the terminal".
 const NEEDS_TTY = /(^|[\s;&|(])sudo\s|Homebrew\/install/
 
 export function toJobStep(s: Step, extra: Partial<RunStep> = {}): RunStep {
@@ -42,7 +42,7 @@ interface OpsDeps {
   ctx: Ctx
   claude: Pick<Claude, 'updatePlugin' | 'setPlugin' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
   exec: ExecLike
-  /** true: lixeira do sistema; texto: onde ficou na pasta própria; false: não saiu. */
+  /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
   trash: (path: string) => Promise<boolean | string>
   registry: Pick<RegistryStore, 'unmark'>
 }
@@ -52,7 +52,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
   const has = (c: string) => exec.has(c)
   const loc = (lang: Lang) => (m: CatalogItem) => localize(m, lang)
 
-  /** Plano para mostrar antes de instalar e os passos da tarefa. */
+  /** Plan to show before installing and the job steps. */
   function installPlan(ids: string[], cat: Catalog, index: CatalogIndex, { lang, pc }: { lang: Lang; pc: PC | null }): InstallPlan {
     const T = texts(lang)
     const plan = buildPlan(ids, cat, index, {
@@ -131,7 +131,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
           try {
             return claude.setSkill(e.id, on)
           } catch (err) {
-            // A pasta foi inteira para o outro lado, mas a de origem ficou (em uso): o passo falha e diz o que apagar.
+            // The folder went whole to the other side, but the source one stayed (in use): the step fails and says what to delete.
             if (!(err instanceof ErroOrigemFicou)) throw err
             log('! ' + T.skillLeftBehind(err.origem, err.destino, err.causa))
             return { ok: false }
@@ -155,7 +155,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     if (e.source === 'skill' || e.source === 'folder') {
       const mover = fn(T.trash, async (log) => {
         const r = await trash(e.path || '')
-        // Fora da lixeira do sistema (grande demais, disco sem lixeira): a pessoa não acharia a pasta nem o espaço de volta.
+        // Outside the system trash (too big, disk without trash): the user would not find the folder nor get the space back.
         if (typeof r === 'string') log('! ' + T.keptInOwnTrash(r))
         return { ok: r !== false }
       })

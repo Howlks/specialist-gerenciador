@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Gera o pacote specialist-agent (npm e Release do GitHub): o terminal e o agente local num arquivo só,
-// as threads do agente, a janela do gerenciador (apps/gerenciador), os ícones e o catálogo.
+// Builds the specialist-agent package (npm and GitHub Release): the terminal and the local agent in a single file,
+// the agent threads, the manager window (apps/gerenciador), the icons and the catalog.
 //
-//   dist/specialist-agent.mjs   terminal, conector MCP e o agente
-//   dist/hw-worker.mjs          thread que lê a placa de vídeo
-//   dist/usage-worker.mjs       thread que conta o uso das skills
-//   dist/interface/             a janela (React), servida pelo agente em 127.0.0.1
-//   dist/icones/                ícones dos atalhos
-//   dist/catalog.json           o catálogo que vem junto
-//   dist/licencas/              as licenças que vão junto: OFL das fontes, MIT do React da janela, CC BY do catálogo e a nota da marca
+//   dist/specialist-agent.mjs   terminal, MCP connector and the agent
+//   dist/hw-worker.mjs          thread that reads the GPU
+//   dist/usage-worker.mjs       thread that counts skill usage
+//   dist/interface/             the window (React), served by the agent on 127.0.0.1
+//   dist/icones/                shortcut icons
+//   dist/catalog.json           the bundled catalog
+//   dist/licencas/              the bundled licenses: OFL for the fonts, MIT for the window's React, CC BY for the catalog and the brand note
 import { build } from 'esbuild'
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -26,10 +26,10 @@ const config = JSON.parse(readFileSync(join(RAIZ, 'data', 'config.json'), 'utf8'
 rmSync(DIST, { recursive: true, force: true })
 mkdirSync(DIST, { recursive: true })
 
-// A janela do gerenciador.
+// The manager window.
 await viteBuild({ configFile: join(GER, 'vite.config.ts'), logLevel: 'warn', build: { outDir: join(DIST, 'interface'), emptyOutDir: true } })
 
-// O terminal e o agente. Login com Google: o client ID vem do config; o segredo, só da variável de ambiente do build.
+// The terminal and the agent. Sign in with Google: the client ID comes from the config; the secret, only from the build environment variable.
 await build({
   entryPoints: {
     'specialist-agent': join(PKG, 'src', 'main.ts'),
@@ -47,10 +47,10 @@ await build({
   define: {
     __SA_GOOGLE_CLIENT_ID__: JSON.stringify(String(config.conta?.googleClientIdDesktop || '')),
     __SA_GOOGLE_SECRET__: JSON.stringify(String(process.env.SA_GOOGLE_DESKTOP_SECRET || '')),
-    // O Pro só abre com pro.ligado = true; o repositório dele fica na conta patrocinada (apoio.githubSponsors).
-    // Preencher o Sponsors só para receber doações não liga o Pro.
+    // Pro only opens with pro.ligado = true; its repository lives in the sponsored account (apoio.githubSponsors).
+    // Filling in Sponsors only to receive donations does not turn Pro on.
     __SA_SPONSORS__: JSON.stringify(donoDoPro(config)),
-    // Afiliados, apoio e cursos para o primeiro uso sem internet (o agente baixa o feed novo depois).
+    // Affiliates, support and courses for the first use without internet (the agent downloads the new feed later).
     __SA_FEED__: JSON.stringify(montarFeedApp({ config })),
   },
 })
@@ -59,7 +59,7 @@ mkdirSync(join(DIST, 'icones'), { recursive: true })
 for (const n of ['icone.png', 'icone.ico']) copyFileSync(join(GER, 'build', n), join(DIST, 'icones', n))
 copyFileSync(join(RAIZ, 'catalog', 'catalog.json'), join(DIST, 'catalog.json'))
 copyFileSync(join(RAIZ, 'LICENSE'), join(PKG, 'LICENSE'))
-// A janela leva as fontes da marca (SIL OFL 1.1), que exige o texto da licença junto; o catálogo é CC BY 4.0.
+// The window carries the brand fonts (SIL OFL 1.1), which require the license text alongside; the catalog is CC BY 4.0.
 const LICENCAS = join(DIST, 'licencas')
 const FONTES = join(RAIZ, 'packages', 'brand', 'fonts')
 mkdirSync(LICENCAS, { recursive: true })
@@ -67,7 +67,7 @@ const ofl = readdirSync(FONTES).filter((n) => /^OFL-.+\.txt$/.test(n))
 if (!ofl.length) throw new Error('faltam os arquivos OFL-*.txt das fontes em packages/brand/fonts')
 for (const n of ofl) copyFileSync(join(FONTES, n), join(LICENCAS, n))
 for (const n of ['LICENSE-CONTENT.md', 'BRAND.md']) copyFileSync(join(RAIZ, n), join(LICENCAS, n))
-// A janela leva o React empacotado sem os comentários de licença: os textos MIT dele vão em TERCEIROS.txt.
+// The window carries the bundled React without the license comments: its MIT texts go in TERCEIROS.txt.
 const TERCEIROS = ['react', 'react-dom', 'scheduler'].map((nome) => {
   const pasta = join(RAIZ, 'node_modules', nome)
   const versao = JSON.parse(readFileSync(join(pasta, 'package.json'), 'utf8')).version

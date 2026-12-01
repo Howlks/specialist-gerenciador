@@ -1,5 +1,5 @@
 'use client'
-// "Recebeu um código de setup?": cola o SA-... e os itens entram no setup.
+// "Recebeu um código de setup?": paste the SA-... and the items go into the setup.
 import { useState } from 'react'
 import { idsDoCodigo } from '@/lib/codigos'
 import { useT } from '@/lib/i18n/IdiomaProvider'

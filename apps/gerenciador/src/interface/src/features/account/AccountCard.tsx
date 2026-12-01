@@ -60,7 +60,7 @@ function SignedIn() {
   )
 }
 
-/** Conta Google: entrar, sincronizar, sair e apagar os dados do Drive. Some quando o build não tem login. */
+/** Google account: sign in, sync, sign out and delete the Drive data. Hidden when the build has no sign-in. */
 export function AccountCard() {
   const { t, tl } = useI18n()
   const account = useUi((st) => st.account)

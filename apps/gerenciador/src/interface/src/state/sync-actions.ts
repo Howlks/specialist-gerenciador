@@ -1,4 +1,4 @@
-// Conta Google e atualização do app: a janela só pede; quem faz é o processo principal.
+// Google account and app update: the window only requests; the main process does it.
 import type { SaApi } from '../../../shared/api'
 import type { AccountState } from '../../../shared/types'
 import { translator } from '../i18n'
@@ -7,7 +7,7 @@ import type { Store } from './store'
 export function createSyncActions(store: Store, api: SaApi, toast: (text: string) => void) {
   const { get, set } = store
   const setAccount = (account: AccountState) => set({ account })
-  // Sem a chave da janela a chamada volta vazia (403): o estado da conta fica como está.
+  // Without the window key the call comes back empty (403): the account state stays as it is.
   const run = (p: Promise<AccountState | null>) => p.then((a) => (a ? setAccount(a) : undefined), () => undefined)
 
   return {

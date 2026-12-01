@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Confere se o catálogo está consistente antes de gerar o site.
-// Uso: node scripts/validar.mjs  (sai com erro se achar problema)
+// Checks that the catalog is consistent before building the site.
+// Usage: node scripts/validar.mjs  (exits with an error if it finds a problem)
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,8 +17,8 @@ const TIPOS_INSTALACAO = {
 };
 const OBRIGATORIOS = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "lvl", "i", "run"];
 
-// Id de item ou pack: o mesmo formato que os códigos de setup aceitam, e nunca com o começo de um código
-// (SA-, PAC- ou PLUG-, em qualquer caixa), senão o id digitado ou colado vira um código de setup.
+// Item or pack id: the same format the setup codes accept, and never with the start of a code
+// (SA-, PAC- or PLUG-, in any case), otherwise the typed or pasted id becomes a setup code.
 const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const PREFIXO_DE_CODIGO = /^(sa|pac|plug)-/i;
 export function validarId(id, onde) {
@@ -27,8 +27,8 @@ export function validarId(id, onde) {
   return [];
 }
 
-// Uso avançado: item ou pack com "avancado": 1 mostra o aviso de risco ("risco", e "rede" quando ele abre uma porta
-// na rede) no site, no gerenciador e no terminal antes de instalar. Os dois textos vêm em português e em inglês.
+// Advanced use: an item or pack with "avancado": 1 shows the risk warning ("risco", and "rede" when it opens a port
+// on the network) on the site, in the manager and in the terminal before installing. Both texts come in Portuguese and English.
 const texto = (x) => typeof x === "string" && x.trim().length >= 20 && x.length <= 500;
 export function validarAvancado(o, onde) {
   const erros = [];
@@ -46,9 +46,9 @@ export function validarAvancado(o, onde) {
   return erros;
 }
 
-// Prévia: o mesmo pedido sem e com o item ou pack (imagens "antes" e "depois"), um clipe curto e mudo opcional,
-// o texto alternativo nos dois idiomas e o crédito com a licença. Só arquivos do próprio site (apps/web/public/previas):
-// imagem de terceiros entra copiada para lá, com licença compatível e crédito, nunca por link direto.
+// Preview: the same request without and with the item or pack ("antes" and "depois" images), an optional short muted clip,
+// the alt text in both languages and the credit with the license. Only files from the site itself (apps/web/public/previas):
+// third-party images get copied there, with a compatible license and credit, never through a direct link.
 export const LICENCAS_PREVIA = ["proprio", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause"];
 export const MAX_IMAGEM_PREVIA = 400 * 1024;
 export const MAX_CLIPE_PREVIA = 3 * 1024 * 1024;
@@ -57,7 +57,7 @@ const IMAGEM_PREVIA = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-
 const CLIPE_PREVIA = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(mp4|webm)$/;
 const alt = (x) => typeof x === "string" && x.trim().length >= 10 && x.length <= 300;
 
-/** Tamanho do arquivo em apps/web/public, ou null se não existir. */
+/** Size of the file in apps/web/public, or null if it does not exist. */
 export function tamanhoPublico(src) {
   const f = join(PUBLICO, ...src.split("/").filter(Boolean));
   return existsSync(f) ? statSync(f).size : null;
@@ -97,8 +97,8 @@ export function validarPrevia(previa, onde, { tamanho = tamanhoPublico } = {}) {
   return erros;
 }
 
-// Vídeos de criadores: só YouTube ou Instagram, sempre com título, criador, canal e a data da conferência.
-// O site e o gerenciador mostram um cartão próprio e só carregam o player oficial depois do clique.
+// Creator videos: only YouTube or Instagram, always with title, creator, channel and the check date.
+// The site and the manager show their own card and only load the official player after the click.
 export const MAX_VIDEOS = 6;
 export const URL_YOUTUBE = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/;
 export const URL_INSTAGRAM = /^https:\/\/www\.instagram\.com\/(?:p|reel)\/([\w-]{5,40})\/$/;
@@ -129,8 +129,8 @@ export function validarVideos(videos, onde) {
   return erros;
 }
 
-// Campos dos filtros, quando o catálogo sabe mais do que dá para deduzir: usos e IAs a mais, acesso (conta, chave
-// de API ou programa pago), se funciona sem internet e o espaço livre em disco que pede (GB, com os modelos).
+// Filter fields, when the catalog knows more than can be deduced: extra uses and AIs, access (account, API
+// key or paid program), whether it works offline and the free disk space it needs (GB, with the models).
 export function validarFiltros(item, onde) {
   const erros = [];
   const doConjunto = (campo, valores) => {
@@ -149,7 +149,7 @@ export function validarFiltros(item, onde) {
 export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPublico }) {
   const erros = [];
   const ids = new Set();
-  // Cada ferramenta do computador precisa da explicação que aparece no "?" do app (em português e em inglês)
+  // Each computer tool needs the explanation that shows in the app's "?" (in Portuguese and English)
   for (const n of Object.keys(catalogo.prerequisitos || {})) {
     if (!String(catalogo.prerequisitosInfo?.[n] || "").trim()) erros.push(`pré-requisito ${n}: falta a explicação em prerequisitosInfo`);
     if (catalogo.en?.prerequisitos && !String(catalogo.en?.prerequisitosInfo?.[n] || "").trim()) erros.push(`pré-requisito ${n}: falta a explicação em inglês em en.prerequisitosInfo`);
@@ -165,7 +165,7 @@ export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPubli
     for (const c of item.cats || []) if (!catalogo.categorias[c]) erros.push(`${onde}: categoria desconhecida "${c}"`);
     for (const e of item.env || []) if (!catalogo.ambientes[e]) erros.push(`${onde}: ambiente desconhecido "${e}"`);
     for (const n of item.need || []) if (!catalogo.prerequisitos[n]) erros.push(`${onde}: pré-requisito desconhecido "${n}"`);
-    // "Mais detalhes" do Meu setup: poderes (2 a 4 frases curtas, em português e inglês) e vídeo do YouTube
+    // "Mais detalhes" of My setup: powers (2 to 4 short sentences, in Portuguese and English) and a YouTube video
     const frases = (l) => Array.isArray(l) && l.length >= 2 && l.length <= 4 && l.every((x) => typeof x === "string" && x.trim() && x.length <= 120);
     if (item.poderes !== undefined && !frases(item.poderes)) erros.push(`${onde}: "poderes" precisa ter de 2 a 4 frases curtas`);
     if (item.en?.poderes !== undefined && !frases(item.en.poderes)) erros.push(`${onde}: "en.poderes" precisa ter de 2 a 4 frases curtas`);

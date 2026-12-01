@@ -3,7 +3,7 @@ import { Modal, ModalFooter, ModalHeader } from '../../components/Modal'
 import { nameOf, removeNote } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 
-/** Confirmar antes de remover: diz o que acontece com cada tipo de item. */
+/** Confirm before removing: says what happens to each item type. */
 export function RemoveModal({ entryKey }: { entryKey: string }) {
   const i18n = useI18n()
   const { t, tl } = i18n
@@ -26,7 +26,7 @@ export function RemoveModal({ entryKey }: { entryKey: string }) {
   )
 }
 
-/** Confirmar antes de apagar o arquivo do Specialist Agent no Google Drive. */
+/** Confirm before deleting the Specialist Agent file on Google Drive. */
 export function EraseModal() {
   const { t } = useI18n()
   const a = useActions()

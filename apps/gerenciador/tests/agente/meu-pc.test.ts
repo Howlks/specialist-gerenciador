@@ -1,4 +1,4 @@
-// Meu PC no agente: a thread de detecção mede a pasta base, falha com motivo e não roda duas vezes ao mesmo tempo.
+// My PC in the agent: the detection thread measures the base folder, fails with a reason and does not run twice at the same time.
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,8 +12,8 @@ import type { Hardware } from '../../src/shared/types'
 const tmp = (p = 'sa-meu-pc-') => mkdtempSync(join(tmpdir(), p))
 
 /**
- * Agente com threads falsas numa pasta temporária. `hw` é o corpo do hw-worker.mjs: recebe `workerData` e `post`, e cada
- * thread iniciada deixa uma linha em `inicios`.
+ * Agent with fake threads in a temporary folder. `hw` is the body of hw-worker.mjs: it gets `workerData` and `post`, and each
+ * started thread leaves a line in `inicios`.
  */
 function montar(hw: string, usage = "post({ type: 'done', totals: {} })") {
   const home = tmp()
@@ -46,11 +46,11 @@ function montar(hw: string, usage = "post({ type: 'done', totals: {} })") {
   return { c, ctx, settings, eventos, janela, trocarHw, inicios: () => readFileSync(inicios, 'utf8').length }
 }
 
-/** A troca de pasta base detecta de novo numa thread; com a máquina ocupada (a suíte inteira ao lado de outros testes), isso passa de 1 s. */
+/** Changing the base folder detects again in a thread; with the machine busy (the whole suite next to other tests), this takes over 1 s. */
 const DETECCAO = 10_000
 
 const PC_OK = "{ os: 'linux', brand: 'nvidia', vram: 4, ram: 16, name: 'GeForce', source: 'teste', approx: true, note: '' }"
-/** Devolve a pasta que o agente mandou medir no lugar do número, para conferir. */
+/** Returns the folder the agent asked to measure in place of the number, to check it. */
 const ECO_DA_BASE = `post({ pc: ${PC_OK}, prereqs: {}, discoLivre: 1, base: workerData.base })`
 
 describe('Meu PC no agente', () => {
@@ -72,7 +72,7 @@ describe('Meu PC no agente', () => {
     expect(c.hw?.pc).toMatchObject({ brand: 'nvidia', vram: 12, approx: false })
     expect(eventos.at(-1)).toMatchObject({ ev: 'hw', data: { pc: { vram: 12 } } })
     expect(await c.detectHw()).toMatchObject({ pc: { vram: 12 } })
-    // Valor que o --gpu e o --vram do terminal recusam não entra.
+    // A value that the terminal's --gpu and --vram reject does not get in.
     for (const ruim of [{ gpu: 'voodoo' }, { vram: 2000 }, { vram: '8' }, { ram: 8 }, 'nvidia']) await janela('settings', { placa: ruim })
     expect(settings.get().placa).toEqual({ vram: 12 })
     await janela('settings', { placa: { gpu: 'none' } })
@@ -92,7 +92,7 @@ describe('Meu PC no agente', () => {
     expect(ok?.pc?.brand).toBe('nvidia')
     trocarHw('process.exit(3)')
     const caiu = await c.detectHw(true)
-    // Só o código: o texto é montado na janela, no idioma dela.
+    // Only the code: the text is built in the window, in its language.
     expect(caiu).toMatchObject({ pc: { brand: 'nvidia', vram: 4 }, erro: { codigo: 3 } })
     expect(caiu?.erro?.motivo).toBeUndefined()
   })
@@ -107,7 +107,7 @@ describe('Meu PC no agente', () => {
     expect(inicios()).toBe(1)
     expect(b).toBe(a)
     expect(d).toBe(a)
-    // Depois de acabar, "Detectar de novo" roda outra.
+    // After it finishes, "Detectar de novo" runs another one.
     await c.detectHw(true)
     expect(inicios()).toBe(2)
     const rodando = c.detectHw(true)
@@ -124,7 +124,7 @@ describe('Meu PC no agente', () => {
     const ECO_DO_PATH = `setTimeout(() => post({ pc: ${PC_OK}, prereqs: {}, discoLivre: 1, path: workerData.path }), 200)`
     const { c, inicios } = montar(ECO_DO_PATH)
     const pathDe = (h: Hardware | null) => (h as (Hardware & { path: string }) | null)?.path
-    // A janela abre o Meu PC enquanto o início ainda procura o PATH do shell de login.
+    // The window opens My PC while the start is still looking for the login shell's PATH.
     const janela = c.detectHw()
     c.exec.setPath('/opt/login/bin:' + c.exec.path)
     const inicio = await c.detectHw()
@@ -132,11 +132,11 @@ describe('Meu PC no agente', () => {
     expect(inicios()).toBe(2)
     expect(pathDe(inicio)).toBe(c.exec.path)
     expect(pathDe(c.hw)).toBe(c.exec.path)
-    // A leitura já acabou com o PATH de antes: o pedido sem "Detectar de novo" também detecta de novo.
+    // The read already finished with the previous PATH: the request without "Detectar de novo" also detects again.
     c.exec.setPath('/opt/outro/bin:' + c.exec.path)
     expect(pathDe(await c.detectHw())).toBe(c.exec.path)
     expect(inicios()).toBe(3)
-    // Com o mesmo PATH e a mesma pasta base, fica a leitura que já existe.
+    // With the same PATH and the same base folder, the existing read stays.
     await c.detectHw()
     expect(inicios()).toBe(3)
   })

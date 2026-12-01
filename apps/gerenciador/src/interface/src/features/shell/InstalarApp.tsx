@@ -4,7 +4,7 @@ import { aoMudarInstalacao, instalarComoApp, podeInstalar } from '../../pwa'
 import { useI18n } from '../../state/context'
 import s from './Sidebar.module.css'
 
-/** "Instalar como app": aparece quando o navegador oferece (Chrome e Edge) e a janela ainda não é o app instalado. */
+/** "Instalar como app": appears when the browser offers it (Chrome and Edge) and the window is not the installed app yet. */
 export function InstalarApp() {
   const { t } = useI18n()
   const [pode, setPode] = useState(podeInstalar)

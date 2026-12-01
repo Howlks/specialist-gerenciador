@@ -1,5 +1,5 @@
-// Textos em português dos pedidos do site (remover e desligar), voltar versão, ignorar versão, novidades,
-// prévia e vídeos.
+// Portuguese texts for site requests (remove and disable), roll back, skip version, what's new,
+// preview and videos.
 import type { Dict } from '../types'
 
 export const recursos = {

@@ -9,7 +9,7 @@ import { connectEvents } from './state/events'
 import { EVENTO_SEM_CHAVE } from './api/http'
 import { SemChave } from './features/shell/SemChave'
 
-/** Tema e idioma no <html>: o CSS usa data-theme. */
+/** Theme and language on <html>: the CSS uses data-theme. */
 function useDocumentAttributes() {
   const theme = useUi((s) => s.settings.theme)
   const lang = useUi((s) => s.lang)
@@ -23,7 +23,7 @@ function useDocumentAttributes() {
   }, [lang])
 }
 
-/** Esc fecha a janela aberta (ou a gaveta); Ctrl/Cmd+F vai para a busca da tela. */
+/** Esc closes the open window (or the drawer); Ctrl/Cmd+F goes to the screen search. */
 function useShortcuts() {
   const store = useStore()
   const a = useActions()
@@ -48,7 +48,7 @@ function useShortcuts() {
   }, [store, a])
 }
 
-/** initialRequest: o pedido da URL desta janela. pendingRequest: o pedido pendente do agente, que veio no boot. */
+/** initialRequest: the request from the URL of this window. pendingRequest: the pending request of the agent, which came at boot. */
 export function App({ initialRequest, pendingRequest }: { initialRequest?: PlanRequest | null; pendingRequest?: PlanRequest | null }) {
   const store = useStore()
   const api = useApi()
@@ -56,7 +56,7 @@ export function App({ initialRequest, pendingRequest }: { initialRequest?: PlanR
   useDocumentAttributes()
   useShortcuts()
   useEffect(() => connectEvents(store, api, a), [store, api, a])
-  // O modal fechou (cancelado ou confirmado): o pedido pendente que esperava abre agora.
+  // The modal closed (canceled or confirmed): the pending request that was waiting opens now.
   useEffect(
     () =>
       store.subscribe(() => {
@@ -69,13 +69,13 @@ export function App({ initialRequest, pendingRequest }: { initialRequest?: PlanR
   )
   useEffect(() => {
     api.webList().then((web) => store.set({ web: web || [] }), () => undefined)
-    // Instalar abre o plano; remover, desligar, ligar, atualizar e voltar versão abrem a confirmação. Nada roda antes do clique.
+    // Install opens the plan; remove, disable, enable, update and roll back open the confirmation. Nothing runs before the click.
     if (initialRequest?.ids.length) a.openRequest(initialRequest, a.openPlan)
-    // O pedido da URL não esconde o pendente do agente: os dois aparecem nesta janela.
+    // The URL request does not hide the pending one of the agent: both appear in this window.
     if (pendingRequest?.ids.length) a.receiveRequest(pendingRequest, a.openPlan)
   }, [api, store, a, initialRequest, pendingRequest])
   useEffect(() => {
-    // Um pedido guardado continua pendente: um 403 sem pedido depois dele não desfaz o aviso.
+    // A stored request stays pending: a 403 with no request after it does not undo the warning.
     const semChave = (e: Event) =>
       store.set((s) => ({
         needWindow: true,

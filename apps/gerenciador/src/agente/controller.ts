@@ -1,4 +1,4 @@
-// O estado do agente: catálogo, o que está instalado, status, PC, uso e a fila.
+// The agent state: catalog, what is installed, status, PC, usage and the queue.
 import { Worker } from 'node:worker_threads'
 import { join } from 'node:path'
 import { applyOverrides } from '@specialist-agent/core/hardware'
@@ -21,7 +21,7 @@ import { createWeb } from './web.ts'
 const DIA = 24 * 3600e3
 const CHECK_EVERY = 6 * 3600e3
 
-/** Índice do catálogo com os itens completos (os da janela). */
+/** Catalog index with the full items (the window's ones). */
 interface AppIndex {
   byId: Record<string, CatalogItem>
   packById: Record<string, Pack>
@@ -30,23 +30,23 @@ const indexOf = (cat: Catalog) => indexCatalog(cat) as AppIndex
 
 interface Deps {
   ctx: Ctx
-  /** Pasta com as threads (hw-worker.mjs e usage-worker.mjs). */
+  /** Folder with the threads (hw-worker.mjs and usage-worker.mjs). */
   here: string
   settings: SettingsStore
   registry: RegistryStore
   lang: () => Lang
   version: string
-  /** Manda um evento para as janelas abertas. */
+  /** Sends an event to the open windows. */
   emit: <E extends SaEvent>(event: E, data: SaEvents[E]) => void
   fetch: FetchLike
   openUrl: (url: string) => unknown
-  /** true: lixeira do sistema; texto: onde ficou na pasta própria; false: não saiu. */
+  /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
   trash: (path: string) => Promise<boolean | string>
-  /** Chegou um pedido de instalação (do site, do terminal ou do conector MCP). */
+  /** An install request arrived (from the site, the terminal or the MCP connector). */
   onRequest?: (request: PlanRequest) => void
-  /** Depois de cada tarefa que mexe no que está instalado (para sincronizar a conta). */
+  /** After each job that changes what is installed (to sync the account). */
   onChanged?: () => void
-  /** O executor dos comandos (os testes passam um com PATH vazio); sem ele, o do sistema. */
+  /** The command runner (the tests pass one with an empty PATH); without it, the system one. */
   exec?: ReturnType<typeof createExec>
 }
 
@@ -75,7 +75,7 @@ export function createController(d: Deps) {
     d.emit(channel, data)
   }
 
-  /** A versão anterior de cada coisa que dá para voltar. */
+  /** The previous version of each thing that can be rolled back. */
   function previous(): Record<string, PreviousInfo> {
     const out: Record<string, PreviousInfo> = {}
     for (const [k, v] of Object.entries(versoes.todas())) {
@@ -96,19 +96,19 @@ export function createController(d: Deps) {
   })
   const pushState = () => send('state', stateForWindow())
 
-  /** As coisas de uma tarefa na fila, rodando ou em espera. */
+  /** The things of a job in the queue, running or waiting. */
   const vivas = () => new Set(jobs.list().flatMap((j) => (j.state === 'queued' || j.state === 'running' || j.state === 'waiting' ? j.targets : [])))
 
   async function rescan() {
-    // Antes da leitura: as coisas numa tarefa e a versão guardada mais nova de cada uma. Uma tarefa que termina no meio
-    // da leitura deixa a leitura com a versão de antes dela.
+    // Before the read: the things in a job and the newest stored version of each one. A job that ends in the middle
+    // of the read leaves the read with the version from before it.
     const antes = vivas()
     const desde = versoes.todas()
     lastScan = await scanner.scan(catalog, registry.get())
-    // A versão guardada que já é a em uso sai da lista: atualização que não mudou nada (falhou, cancelada, perdida ao
-    // reiniciar) ou volta que já aconteceu (inclusive a feita pela pessoa). Ficam de fora as coisas de uma tarefa viva
-    // em algum momento da leitura (a atualização ainda vai rodar, a volta ainda vai tirar a usada, ou a leitura é de
-    // antes delas) e as que ganharam uma versão guardada nova durante ela.
+    // A stored version that is already the one in use leaves the list: an update that changed nothing (failed, cancelled, lost on
+    // restart) or a rollback that already happened (including one done by the user). Left out are the things of a job alive
+    // at some point of the read (the update will still run, the rollback will still remove the used one, or the read is from
+    // before them) and those that got a new stored version during it.
     await versoes.conferir(lastScan.entries, index.byId, { desde, vivo: (key) => antes.has(key) || vivas().has(key) })
     pushState()
     return lastScan
@@ -126,7 +126,7 @@ export function createController(d: Deps) {
       try {
         writeJson(ctx.statusFile, { versao: 1, items: statuses })
       } catch {
-        // sem gravar: verifica de novo na próxima
+        // without saving: checks again next time
       }
     } finally {
       checking = false
@@ -136,8 +136,8 @@ export function createController(d: Deps) {
   }
 
   /**
-   * Roda uma thread. Sem resposta útil, `erro` diz o motivo: a mensagem do que a thread lançou ou o código com que ela
-   * saiu calada. A janela monta o texto no idioma dela.
+   * Runs a thread. Without a useful answer, `erro` gives the reason: the message of what the thread threw or the code with which it
+   * exited silently. The window builds the text in its own language.
    */
   function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<{ result: T | null; erro: HwErro | null }> {
     return new Promise((resolve) => {
@@ -155,7 +155,7 @@ export function createController(d: Deps) {
     })
   }
 
-  /** O PC lido com a placa que a pessoa informou no Meu PC por cima (a mesma regra do --gpu e do --vram do terminal). */
+  /** The PC as read, with the GPU the user entered in My PC on top (the same rule as the terminal's --gpu and --vram). */
   function comPlaca(h: Hardware | null): Hardware | null {
     const placa = settings.get().placa
     if (!h?.pc || !placa) return h
@@ -166,25 +166,25 @@ export function createController(d: Deps) {
     }
   }
 
-  /** Manda à janela o PC de novo (a placa informada mudou). */
+  /** Sends the PC to the window again (the entered GPU changed). */
   function mostrarHw() {
     if (hw) send('hw', comPlaca(hw))
   }
 
-  /** O que a detecção mede: a pasta base (o disco livre) e o PATH (as ferramentas). */
+  /** What the detection measures: the base folder (free disk) and the PATH (the tools). */
   const chaveHw = () => ctx.base + '\0' + exec.path
-  /** A chave da leitura que está em `hw`. */
+  /** The key of the read that is in `hw`. */
   let hwChave = ''
-  /** A detecção que está rodando e a chave com que foi pedida. */
+  /** The detection that is running and the key it was requested with. */
   let lendoHw: { chave: string; p: Promise<Hardware | null> } | null = null
 
   function detectHw(refresh = false): Promise<Hardware | null> {
     const chave = chaveHw()
-    // Leitura com outra pasta base ou outro PATH (a janela pediu antes de chegar o PATH do shell de login) não serve.
+    // A read with another base folder or another PATH (the window asked before the login shell PATH arrived) is no good.
     if (hw && !refresh && hwChave === chave) return Promise.resolve(comPlaca(hw))
-    // Pedido no meio de uma detecção (a do início, outro clique em "Detectar de novo"): espera a mesma, sem outra thread.
+    // A request in the middle of a detection (the startup one, another click on "Detectar de novo"): waits for the same one, without another thread.
     if (lendoHw && lendoHw.chave === chave) return lendoHw.p
-    // A pasta base ou o PATH mudou no meio: detecta de novo depois da que está rodando.
+    // The base folder or the PATH changed midway: detects again after the one that is running.
     const antes = lendoHw?.p
     const p: Promise<Hardware | null> = (antes ? antes.then(lerHw, lerHw) : lerHw()).finally(() => {
       if (lendoHw?.p === p) lendoHw = null
@@ -197,14 +197,14 @@ export function createController(d: Deps) {
     const chave = chaveHw()
     const { result, erro } = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
     hwChave = chave
-    // A thread caiu: a janela recebe o motivo e fica com a última leitura que deu certo (se houver).
+    // The thread crashed: the window receives the reason and keeps the last read that worked (if any).
     hw = result || { ...(hw || { pc: null, prereqs: {}, discoLivre: null }), erro: erro || {} }
     send('hw', comPlaca(hw))
     return comPlaca(hw)
   }
 
-  let lendoUso: Promise<UsageByDays | null> | null = null // a leitura que roda: duas threads gravariam o mesmo usage.json
-  const refreshUsage = () => (lendoUso ||= lerUso().finally(() => (lendoUso = null))) // pedido no meio espera a mesma
+  let lendoUso: Promise<UsageByDays | null> | null = null // the read that is running: two threads would write the same usage.json
+  const refreshUsage = () => (lendoUso ||= lerUso().finally(() => (lendoUso = null))) // a request midway waits for the same one
   async function lerUso() {
     const { result: r } = await runWorker<UsageByDays>('usage-worker.mjs', { ctx: { projectsDir: ctx.projectsDir, usageFile: ctx.usageFile } }, (m) => {
       const msg = m as { type: string; done?: number; total?: number; totals?: UsageByDays }
@@ -216,15 +216,15 @@ export function createController(d: Deps) {
       send('usage', usage)
       pushState()
     } else {
-      // Sem resultado (a thread caiu depois de mandar progresso): a janela solta o botão e mostra o erro, em vez de "lendo".
+      // No result (the thread crashed after sending progress): the window releases the button and shows the error, instead of "reading".
       send('progress', { kind: 'usage', done: 0, total: 0, erro: true })
     }
     return usage
   }
 
-  /** Pedido vindo do site, do terminal, do conector MCP ou de uma chamada sem a chave da janela. */
+  /** Request from the site, the terminal, the MCP connector or a call without the window key. */
   function handleRequest(ids: string[], from: RequestOrigin = 'link', action: RequestAction = 'install'): boolean {
-    // Voltar versão é por coisa instalada (chave); o resto, por item do catálogo.
+    // Roll back is per installed thing (key); the rest, per catalog item.
     const known = action === 'rollback' ? ids.filter((k) => lastScan?.entries.some((e) => e.key === k)) : ids.filter((id) => index.byId[id])
     if (!known.length) return false
     pendingRequest = action === 'install' ? { ids: known, from } : { ids: known, from, action }
@@ -236,7 +236,7 @@ export function createController(d: Deps) {
   async function onJobDone(job: Job) {
     if (job.kind === 'install') for (const [id, r] of Object.entries(job.results)) if (r === 'ok') registry.mark(id, 'app')
     if (job.kind === 'rollback') for (const [key, r] of Object.entries(job.results)) if (r === 'ok') versoes.usada(key)
-    // O rescan também tira a versão guardada que ficou igual à em uso (atualização que não mudou nada).
+    // The rescan also removes the stored version that ended up equal to the one in use (an update that changed nothing).
     await rescan()
     d.onChanged?.()
     if (job.kind === 'install' || job.kind === 'update' || job.kind === 'rollback') checkUpdates({ refresh: false, keys: job.targets }).catch(() => undefined)
@@ -268,7 +268,7 @@ export function createController(d: Deps) {
     setInterval(() => {
       if (settings.get().autoCheck && !process.env.SA_NO_NET) checkUpdates({ refresh: true }).catch(() => undefined)
     }, CHECK_EVERY).unref?.()
-    // O agente fica ligado por dias: catálogo, patrocínios e afiliados vêm de novo uma vez por dia.
+    // The agent stays on for days: catalog, sponsorships and affiliates are fetched again once a day.
     setInterval(() => void refreshRemote().catch(() => undefined), DIA).unref?.()
   }
 
@@ -320,9 +320,9 @@ export function createController(d: Deps) {
     set pendingRequest(r: PlanRequest | null) {
       const tinha = !!pendingRequest
       pendingRequest = r
-      // O pedido saiu (confirmado ou descartado): as outras janelas fecham o modal dele, para ninguém confirmar duas vezes.
+      // The request is gone (confirmed or discarded): the other windows close its modal, so nobody confirms twice.
       if (tinha && !r) send('request', null)
-      // Parte dele foi atendida: as janelas recebem o que sobrou, e o que esperava não abre com os itens já feitos.
+      // Part of it was handled: the windows receive what is left, and the waiting one does not open with the items already done.
       else if (r) send('request', r)
     },
     entryByKey: (key: string) => lastScan?.entries.find((e) => e.key === key) || null,

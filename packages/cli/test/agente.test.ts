@@ -1,4 +1,4 @@
-// O agente no computador: carregador, atalhos e início automático de cada sistema, instalar e remover.
+// The agent on the computer: loader, shortcuts and autostart on each system, install and remove.
 import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -26,29 +26,29 @@ describe('atalhos e início automático', () => {
     expect(s).toContain('HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SpecialistAgent')
     expect(s).toContain('agente remover')
     expect(s).not.toContain('HKLM')
-    // Sem início automático e sem atalho, o que uma configuração anterior criou sai (#128).
+    // Without autostart and without shortcut, what a previous configuration created goes away (#128).
     const semNada = scriptConfigurarWindows({ ...alvo, inicioAutomatico: false, areaDeTrabalho: false, icone: 'x', tamanhoKb: 1 })
     expect(semNada).toContain("SemAtalho 'Startup' 'Specialist Agent (agente)'")
     expect(semNada).toContain("SemAtalho 'Desktop' 'Specialist Agent'")
     expect(semNada).not.toMatch(/^Atalho '(Desktop|Startup)'/m)
     expect(s).not.toMatch(/^SemAtalho /m)
-    // Pasta especial ausente não derruba a lista do remover: cada atalho entra sozinho, pela mesma função.
+    // A missing special folder does not break the remove list: each shortcut goes in on its own, through the same function.
     const remover = scriptRemoverWindows('C:\\B')
     expect(remover).toContain('function PastaDe($nome) { [Environment]::GetFolderPath($nome) }')
     for (const atalho of ["'Programs' 'Specialist Agent'", "'Desktop' 'Specialist Agent'", "'Startup' 'Specialist Agent (agente)'"]) expect(remover).toContain(`$atalhos += @(ArquivoDoAtalho ${atalho})`)
     expect(s + semNada + remover).not.toContain('Join-Path ([Environment]::GetFolderPath')
-    // O PATH do usuário é lido e gravado cru, pelo registro: nada de SetEnvironmentVariable('Path'), que grava texto fixo.
+    // The user's PATH is read and written raw, through the registry: no SetEnvironmentVariable('Path'), which writes fixed text.
     for (const script of [s, scriptRemoverWindows('C:\\B')]) {
       expect(script).toContain('DoNotExpandEnvironmentNames')
       expect(script).not.toMatch(/SetEnvironmentVariable\('Path'/)
     }
     expect(s).toContain("[IO.File]::WriteAllText('C:\\A\\path-antes.txt', $p")
     expect(s).toContain(`[Console]::Out.WriteLine('${MARCA_PATH_MUDOU}')`)
-    // O remover confere o que ficou e sai com 1.
+    // Remove checks what stayed and exits with 1.
     expect(scriptRemoverWindows('C:\\B')).toContain('if ($sobras.Count) {')
     expect(scriptRemoverWindows('C:\\B')).toContain('exit 1')
     expect(comandoWindows('C:\\n\\node.exe', 'C:\\a\\iniciar.mjs')).toBe('@echo off\r\nsetlocal DisableDelayedExpansion\r\n"C:\\n\\node.exe" "C:\\a\\iniciar.mjs" %*\r\n')
-    // O .cmd que chamou o remover ainda está rodando: as pastas saem depois, com cada caminho entre aspas.
+    // The .cmd that called remove is still running: the folders go away later, with each path in quotes.
     expect(linhaApagarDepois(['C:\\Users\\Tom & Ana\\.specialist-agent\\bin', 'C:\\N'])).toBe('"ping -n 3 127.0.0.1 >nul & rmdir /s /q "C:\\Users\\Tom & Ana\\.specialist-agent\\bin" & rmdir /s /q "C:\\N""')
   })
 
@@ -77,7 +77,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
   const reg = (...args: string[]) => spawnSync('reg.exe', args, { encoding: 'utf8' })
   const aspas = (s: string) => "'" + s.replace(/'/g, "''") + "'"
   const linhasDe = (saida: string) => saida.split(/\r?\n/).filter(Boolean)
-  /** Roda linhas no PowerShell do Windows, como o agente faz (UTF-16 em base64, saída lida como UTF-8, sem janela). */
+  /** Runs lines in Windows PowerShell, as the agent does (UTF-16 in base64, output read as UTF-8, no window). */
   const psCru = (linhas: string[]) => spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(linhas.join('\n'), 'utf16le').toString('base64')], { encoding: 'utf8', windowsHide: true, timeout: 60000 })
   const ps = (linhas: string[], preferencia: 'Stop' | 'SilentlyContinue' = 'Stop') => psCru([`$ErrorActionPreference = '${preferencia}'`, ...linhas])
 
@@ -86,7 +86,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(cmd).toBe('@echo off\r\nsetlocal DisableDelayedExpansion\r\n"%USERPROFILE%\\.specialist-agent\\node\\node.exe" "%USERPROFILE%\\.specialist-agent\\agente\\iniciar.mjs" %*\r\n')
     expect(comandoWindows('C:\\Program Files\\nodejs\\node.exe', 'c:\\users\\joão\\x\\iniciar.mjs', 'C:\\Users\\João\\')).toContain('"C:\\Program Files\\nodejs\\node.exe" "%USERPROFILE%\\x\\iniciar.mjs" %*')
     expect(comandoWindows('C:\\100%\\node.exe', 'C:\\a\\i.mjs')).toContain('"C:\\100%%\\node.exe"')
-    // Fora da pasta do usuário e com acento: o console vai para UTF-8 só enquanto o comando roda.
+    // Outside the home folder and with an accent: the console switches to UTF-8 only while the command runs.
     const fora = comandoWindows('D:\\Programação\\node.exe', 'D:\\Programação\\iniciar.mjs', 'C:\\Users\\João')
     expect(fora.startsWith('@echo off\r\nsetlocal DisableDelayedExpansion\r\nfor /f ')).toBe(true)
     expect(fora.match(/setlocal/g)).toHaveLength(1)
@@ -113,7 +113,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     }
   }, 60000)
 
-  // Com a expansão atrasada ligada (cmd /v:on, ou pelo registro), o cmd come o ! do caminho, até o que vem de %USERPROFILE%.
+  // With delayed expansion on (cmd /v:on, or through the registry), cmd eats the ! in the path, even the one coming from %USERPROFILE%.
   it.skipIf(foraDoWindows)('o .cmd abre um caminho com ! com a expansão atrasada ligada ou desligada, pelos dois caminhos', () => {
     const perfil = join(tmp(), 'Ana! Sá')
     mkdirSync(join(perfil, 'sub'), { recursive: true })
@@ -126,7 +126,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     for (const texto of [comPerfil, semPerfil]) {
       writeFileSync(join(perfil, 'specialist-agent.cmd'), texto)
       for (const expansao of ['/v:off', '/v:on']) {
-        // O .cmd é chamado pelo nome, da própria pasta: na linha de comando, o /v:on comeria o ! antes de o .cmd abrir.
+        // The .cmd is called by name, from its own folder: on the command line, /v:on would eat the ! before the .cmd opens.
         const r = spawnSync('cmd.exe', [expansao, '/d', '/s', '/c', '".\\specialist-agent.cmd um "dois tres""'], { cwd: perfil, encoding: 'utf8', windowsVerbatimArguments: true, env: { ...process.env, USERPROFILE: perfil }, timeout: 30000 })
         expect(r.stdout, expansao).toContain('["um","dois tres"]')
         expect(r.status, expansao).toBe(3)
@@ -140,7 +140,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     for (const linhas of [linhasPathWindows('C:\\B', 'C:\\c.txt'), linhasTirarPathWindows('C:\\B')]) expect(linhas.join('\n')).toContain(aviso)
   })
 
-  // Roda o PowerShell de verdade, mas numa chave só do teste: a Environment do usuário não é tocada.
+  // Runs real PowerShell, but on a test-only key: the user's Environment is not touched.
   it.skipIf(foraDoWindows)('o PATH do usuário mantém o tipo e as variáveis, e a cópia guarda o valor de antes', () => {
     const chave = `Software\\SpecialistAgentTeste-${process.pid}-${Date.now()}`
     const ver = () => {
@@ -154,19 +154,19 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       expect(linhasDe(ps(linhasPathWindows(bin, copia, chave)).stdout)).toEqual([MARCA_PATH_MUDOU])
       expect(ver()).toEqual(['REG_EXPAND_SZ', `%USERPROFILE%\\bin;C:\\x;${bin}`])
       expect(readFileSync(copia, 'utf8')).toBe('%USERPROFILE%\\bin;C:\\x;')
-      // De novo: a pasta já está lá, nada muda e nada é avisado.
+      // Again: the folder is already there, nothing changes and nothing is notified.
       expect(ps(linhasPathWindows(bin, copia, chave)).stdout).not.toContain(MARCA_PATH_MUDOU)
       expect(ver()).toEqual(['REG_EXPAND_SZ', `%USERPROFILE%\\bin;C:\\x;${bin}`])
       ps(linhasTirarPathWindows(bin, chave))
       expect(ver()).toEqual(['REG_EXPAND_SZ', '%USERPROFILE%\\bin;C:\\x'])
-      // Sem a pasta no PATH, o remover não regrava o valor.
+      // Without the folder in PATH, remove does not rewrite the value.
       reg('add', `HKCU\\${chave}`, '/v', 'Path', '/t', 'REG_SZ', '/d', 'C:\\a;;C:\\b;', '/f')
       ps(linhasTirarPathWindows(bin, chave))
       expect(ver()).toEqual(['REG_SZ', 'C:\\a;;C:\\b;'])
-      // Texto simples continua texto simples.
+      // Plain text stays plain text.
       ps(linhasPathWindows(bin, copia, chave))
       expect(ver()).toEqual(['REG_SZ', `C:\\a;;C:\\b;${bin}`])
-      // PATH ausente ou vazio: não há valor de antes. A cópia de outra instalação sai e a marca é outra.
+      // PATH missing or empty: there is no previous value. The backup from another installation goes away and the marker is different.
       const ausente = () => reg('delete', `HKCU\\${chave}`, '/v', 'Path', '/f')
       const vazio = () => reg('add', `HKCU\\${chave}`, '/v', 'Path', '/t', 'REG_SZ', '/d', '', '/f')
       for (const [preparar, tipo] of [[ausente, 'REG_EXPAND_SZ'], [vazio, 'REG_SZ']] as const) {
@@ -202,7 +202,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     }
   }, 120000)
 
-  // Os .lnk do teste ficam em pastas temporárias: o menu Iniciar, a área de trabalho e a pasta Inicializar de verdade não entram.
+  // The test .lnk files live in temporary folders: the real Start menu, desktop and Startup folder are not involved.
   it.skipIf(foraDoWindows)('atalhos em pastas de teste: o configurar cria e tira, o remover tira, e pasta ausente é pulada com SEM-PASTA', () => {
     const dir = tmp()
     const pastas = { Programs: join(dir, 'Programas'), Desktop: join(dir, 'Área de Trabalho'), Startup: join(dir, 'Inicializar') }
@@ -218,28 +218,28 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(existem()).toEqual([true, true, true])
     const lido = psCru([...cabecalhoWindows('Stop'), `$s = (New-Object -ComObject WScript.Shell).CreateShortcut(${aspas(lnk.Startup)})`, '[Console]::Out.WriteLine($s.TargetPath)', '[Console]::Out.WriteLine($s.Arguments)'])
     expect(linhasDe(lido.stdout)).toEqual([process.execPath, `"${alvo.carregador}" agente iniciar --fundo`])
-    // Sem o atalho pedido, o que a configuração anterior criou sai.
+    // Without the requested shortcut, what the previous configuration created goes away.
     expect(cfg(false, false)).toEqual([0, '', []])
     expect(existem()).toEqual([true, false, false])
-    // Área de trabalho ausente: o script não para (parava, até com --sem-atalho) e avisa.
+    // Desktop missing: the script does not stop (it used to, even with --sem-atalho) and warns.
     const semDesktop = { ...pastas, Desktop: '' }
     expect(cfg(false, true, semDesktop)).toEqual([0, '', ['SEM-PASTA Desktop']])
     expect(cfg(true, true, semDesktop)).toEqual([0, '', ['SEM-PASTA Desktop']])
     expect(existem()).toEqual([true, false, true])
     expect(cfg(true, false, { Programs: '', Desktop: '', Startup: '' })).toEqual([0, '', ['SEM-PASTA Programs', 'SEM-PASTA Desktop', 'SEM-PASTA Startup']])
-    // O remover, com a conferência de sobras do fim (a chave do teste não existe: nada é criado no registro).
+    // Remove, with the leftover check at the end (the test key does not exist: nothing is created in the registry).
     expect(cfg(true, true)).toEqual([0, '', []])
     const chave = `Software\\SpecialistAgentTeste-${process.pid}-${Date.now()}-pastas`
     const rem = (p = pastas) => {
       const r = psCru([...cabecalhoWindows('SilentlyContinue'), ...linhasTirarAtalhosWindows(p), `$bin = ${aspas('C:\\B')}`, ...linhasSobrasWindows([`HKCU:\\${chave}`], chave)])
       return [r.status, linhasDe(r.stdout)]
     }
-    // Sem a área de trabalho, os outros dois saem (antes a lista inteira caía e nenhum saía) e o script sai com 0.
+    // Without the desktop, the other two go away (before, the whole list failed and none went away) and the script exits with 0.
     expect(rem(semDesktop)).toEqual([0, ['SEM-PASTA Desktop']])
     expect(existem()).toEqual([false, true, false])
     expect(rem()).toEqual([0, []])
     expect(existem()).toEqual([false, false, false])
-    // Atalho que não sai continua sendo sobra, ao lado do aviso de pasta.
+    // A shortcut that does not go away is still a leftover, next to the folder warning.
     mkdirSync(join(lnk.Programs, 'preso'), { recursive: true })
     expect(rem({ ...pastas, Startup: '' })).toEqual([1, ['SEM-PASTA Startup', lnk.Programs]])
   }, 180000)
@@ -258,11 +258,11 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(semDuas).toContain('atalho no menu Iniciar')
     expect(semDuas).not.toContain(ligaSozinho)
     expect(avisos(semDuas)).toEqual(['a pasta da área de trabalho não foi encontrada, então o atalho de lá não foi criado', 'a pasta Inicializar não foi encontrada, então o agente não vai ligar sozinho quando você entrar no computador'])
-    // Sem atalho e sem início pedidos, o script só ia tirar o que havia: o aviso diz que o de lá ficou.
+    // With no shortcut and no autostart requested, the script was only going to remove what there was: the warning says the one there stayed.
     const soTirava = configurar({ ...base, inicioAutomatico: false, areaDeTrabalho: false, run: com('SEM-PASTA Programs\r\nSEM-PASTA Desktop\r\nSEM-PASTA Startup\r\n') })
     expect(soTirava.some((f) => f.startsWith('atalho '))).toBe(false)
     expect(avisos(soTirava)).toEqual(['a pasta do menu Iniciar não foi encontrada, então o atalho de lá não foi criado', 'a pasta da área de trabalho não foi encontrada: se havia um atalho lá, ele ficou', 'a pasta Inicializar não foi encontrada: se havia um atalho lá, ele ficou'])
-    // No remover, a linha SEM-PASTA não é sobra: vira aviso, com ou sem outra coisa que ficou.
+    // On remove, the SEM-PASTA line is not a leftover: it becomes a warning, with or without something else that stayed.
     let parou: ErroRemocaoParcial | undefined
     try {
       remover({ os: 'win', c, tudo: false, run: com('SEM-PASTA Desktop\r\nPATH\r\n', 1) })
@@ -287,7 +287,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(scriptRemoverWindows('C:\\B')).not.toContain('trap {')
   })
 
-  // O mesmo spawnSync do `rodar` (saída lida como UTF-8), com um trecho no lugar do script inteiro.
+  // The same spawnSync as `rodar` (output read as UTF-8), with a snippet in place of the whole script.
   it.skipIf(foraDoWindows)('com o cabeçalho, o erro do script chega legível ao Node e o caminho com acento chega inteiro', () => {
     const caminho = 'C:\\Users\\João\\OneDrive\\Área de Trabalho\\Specialist Agent.lnk'
     const falha = psCru([...cabecalhoWindows('Stop'), '$ws = New-Object -ComObject WScript.Shell', `throw ${aspas(`não deu em ${caminho}`)}`, "[Console]::Out.WriteLine('não chega aqui')"])
@@ -295,20 +295,20 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(falha.stderr).not.toContain('CLIXML')
     expect(falha.stdout).toBe('')
     expect(falha.status).toBe(1)
-    // Erro de um comando (não só de um throw): também sai como texto e para o script.
+    // Error from a command (not only from a throw): also comes out as text and stops the script.
     const comando = psCru([...cabecalhoWindows('Stop'), "Join-Path '' 'x.lnk'", "[Console]::Out.WriteLine('não chega aqui')"])
     expect(comando.stderr.trim()).not.toBe('')
     expect(comando.stderr).not.toMatch(/CLIXML|<Objs/)
     expect(comando.stdout).toBe('')
     expect(comando.status).toBe(1)
-    // A linha de uma sobra, como o script de remover escreve.
+    // The line for a leftover, as the remove script writes it.
     const sobra = psCru([...cabecalhoWindows('SilentlyContinue'), `[Console]::Out.WriteLine(${aspas(caminho)})`, 'exit 1'])
     expect(linhasDe(sobra.stdout)).toEqual([caminho])
     expect(sobra.stderr).toBe('')
     expect(sobra.status).toBe(1)
   }, 120000)
 
-  // Só o analisador: os scripts inteiros mexem em atalhos e chaves de verdade e nunca rodam nos testes.
+  // Only the parser: the whole scripts touch real shortcuts and keys and never run in the tests.
   it.skipIf(foraDoWindows)('os scripts inteiros do Windows não têm erro de sintaxe no PowerShell', () => {
     const dir = tmp()
     const alvo = { node: "C:\\Users\\Ana D'Ávila\\node.exe", carregador: 'C:\\A\\iniciar.mjs', versao: '3.2.0', agenteDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', icone: 'C:\\A\\icone.ico', tamanhoKb: 1 }
@@ -316,13 +316,13 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       configurar: scriptConfigurarWindows({ ...alvo, inicioAutomatico: true, areaDeTrabalho: true }),
       semAtalhos: scriptConfigurarWindows({ ...alvo, inicioAutomatico: false, areaDeTrabalho: false, protocolo: false }),
       remover: scriptRemoverWindows('C:\\B'),
-      // Apóstrofo curvo no nome do usuário: o PowerShell também fecha o texto com ele.
+      // Curly apostrophe in the user name: PowerShell also closes the string with it.
       aspaCurva: scriptConfigurarWindows({ ...alvo, node: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\node.exe`, bin: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\bin`, inicioAutomatico: true, areaDeTrabalho: true }),
       removerAspaCurva: scriptRemoverWindows(`C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\bin`),
     }
     for (const [nome, texto] of Object.entries(scripts)) {
       const arquivo = join(dir, `${nome}.ps1`)
-      // Com a marca de UTF-8 no começo, o PowerShell 5.1 lê os acentos do arquivo.
+      // With the UTF-8 mark at the start, PowerShell 5.1 reads the file's accents.
       writeFileSync(arquivo, String.fromCharCode(0xfeff) + texto)
       const r = ps(['$erros = $null', `[void][System.Management.Automation.Language.Parser]::ParseFile(${aspas(arquivo)}, [ref]$null, [ref]$erros)`, '$erros | ForEach-Object { [Console]::Out.WriteLine($_.Message) }', 'exit @($erros).Count'])
       expect(r.stdout.trim(), nome).toBe('')
@@ -336,18 +336,18 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     const mudou = configurar({ ...base, node: 'C:\\node\\node.exe', run: () => ({ status: 0, stdout: `${MARCA_PATH_MUDOU}\r\n`, stderr: '' }) })
     expect(mudou.some((f) => f.includes('PATH do seu usuário') && f.includes(join(c.raiz, 'path-antes.txt')))).toBe(true)
     expect(mudou.some((f) => f.startsWith(PREFIXO_AVISO))).toBe(false)
-    // PATH que estava vazio: mudou, mas não há cópia para citar.
+    // PATH that was empty: it changed, but there is no backup to mention.
     const semCopia = configurar({ ...base, node: 'C:\\node\\node.exe', run: () => ({ status: 0, stdout: `${MARCA_PATH_MUDOU_SEM_COPIA}\r\n`, stderr: '' }) })
     expect(semCopia.some((f) => f.includes('PATH do seu usuário') && f.includes('vazio'))).toBe(true)
     expect(semCopia.join(' ')).not.toContain('path-antes.txt')
     const igual = configurar({ ...base, node: 'C:\\Users\\a\\AppData\\Local\\mise\\installs\\node\\24.1.0\\node.exe', run: semRun })
     expect(igual.some((f) => f.includes('PATH do seu usuário'))).toBe(false)
     expect(igual.some((f) => f.startsWith(PREFIXO_AVISO) && f.includes('gerenciador de versões'))).toBe(true)
-    // O Node do próprio agente (a pasta node/ da instalação) não gera aviso, nem com o perfil chamado como um gerenciador.
+    // The agent's own Node (the installation's node/ folder) gives no warning, not even with the profile named like a version manager.
     const perfilVolta = caminhos('win', join(tmp(), 'volta'))
     const proprio = configurar({ ...base, c: perfilVolta, node: join(perfilVolta.node, 'node.exe'), run: semRun })
     expect(proprio.some((f) => f.startsWith(PREFIXO_AVISO))).toBe(false)
-    // No mesmo perfil, um Node de fora da instalação continua avisando.
+    // In the same profile, a Node from outside the installation still warns.
     const deFora = configurar({ ...base, c: perfilVolta, node: join(perfilVolta.home, 'bin', 'node.exe'), run: semRun })
     expect(deFora.some((f) => f.startsWith(PREFIXO_AVISO) && f.includes('gerenciador de versões'))).toBe(true)
   })
@@ -379,16 +379,16 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     }
     expect(erro).toBeInstanceOf(ErroRemocaoParcial)
     expect((erro as Error).message).toContain('PATH, HKCU:\\Software\\Classes\\specialist-agent')
-    // A mensagem diz que as pastas continuam no lugar, e elas continuam mesmo.
+    // The message says the folders stay in place, and they really do.
     expect((erro as Error).message).toContain('As pastas do agente continuam no lugar: rode o remover de novo.')
     expect((erro as Error).message).not.toContain('.saindo')
     expect(existsSync(join(c.agente, 'versoes'))).toBe(true)
     expect(existsSync(c.agente + '.saindo')).toBe(false)
     expect(existsSync(c.bin)).toBe(true)
-    // PowerShell que nem terminou (tempo esgotado ou não abriu): também para.
+    // PowerShell that did not even finish (timeout or did not open): also stops.
     expect(() => remover({ os: 'win', c, tudo: false, apagarDepois, run: () => ({ status: -1, stdout: '', stderr: '' }) })).toThrow(/PowerShell não terminou/)
     expect(existsSync(join(c.agente, 'versoes'))).toBe(true)
-    // Nenhuma pasta foi para a fila de apagar depois (bin e node saem por lá, uns 2 segundos mais tarde).
+    // No folder went to the delete-later queue (bin and node go away through it, about 2 seconds later).
     expect(depois).toEqual([])
   })
 
@@ -399,7 +399,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     const trocas: string[][] = []
     const vistos: boolean[][] = []
     const run = () => {
-      // Quem interrompe o comando aqui (Ctrl+C, janela fechada) fica com a pasta inteira, no nome certo.
+      // Whoever interrupts the command here (Ctrl+C, closed window) keeps the whole folder, under the right name.
       vistos.push([existsSync(join(c.agente, 'versoes')), existsSync(saindo)])
       return semRun()
     }
@@ -429,11 +429,11 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     } catch (e) {
       erro = e
     }
-    // Nada saiu: não é remoção parcial. A mensagem não diz que a pasta está no lugar, porque não está.
+    // Nothing went away: it is not a partial removal. The message does not say the folder is in place, because it is not.
     expect(erro).toBeInstanceOf(Error)
     expect(erro).not.toBeInstanceOf(ErroRemocaoParcial)
     expect((erro as Error).message).toContain(saindo)
-    // Quem instalou pelo site não tem npx: a primeira saída é o carregador que ficou em agente.saindo, com o Node em uso.
+    // Whoever installed from the site has no npx: the first way out is the loader left in agente.saindo, with the Node in use.
     const pelaPasta = linhaRepetirRemocao(process.execPath, join(saindo, 'iniciar.mjs'), false).linha
     expect((erro as Error).message).toContain(pelaPasta)
     expect((erro as Error).message.indexOf(pelaPasta)).toBeLessThan((erro as Error).message.indexOf('npx specialist-agent agente remover'))
@@ -443,7 +443,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(depois).toEqual([])
     expect(existsSync(c.agente)).toBe(false)
     expect(existsSync(join(saindo, 'versoes'))).toBe(true)
-    // De novo, com a pasta ainda em agente.saindo: sem conseguir devolver, para antes de tudo e diz onde ela está.
+    // Again, with the folder still in agente.saindo: unable to put it back, stops before everything and says where it is.
     const presa = () => {
       throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })
     }
@@ -454,19 +454,19 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       outra = e
     }
     expect((outra as Error).message).toMatch(/agente\.saindo[\s\S]*npx specialist-agent agente remover --tudo/)
-    // Quem pediu --tudo repete com --tudo.
+    // Whoever asked for --tudo repeats with --tudo.
     expect((outra as Error).message).toContain(linhaRepetirRemocao(process.execPath, join(saindo, 'iniciar.mjs'), true).linha)
     expect(chamadas).toEqual([])
-    // Sem o carregador na pasta de saída, a mensagem não promete o que não abre: fica só o npx.
+    // Without the loader in the exit folder, the message does not promise what does not open: only npx remains.
     rmSync(join(saindo, 'iniciar.mjs'))
     expect(() => remover({ os: 'win', c, tudo: false, apagarDepois, run: semRun, renomear: presa, esperar: () => undefined })).toThrow(/rode: npx specialist-agent agente remover$/)
     writeFileSync(join(saindo, 'iniciar.mjs'), CARREGADOR)
-    // Devolvida ao nome certo, a remoção segue; com o PowerShell falhando, a pasta está mesmo no lugar.
+    // Put back under the right name, the removal continues; with PowerShell failing, the folder really is in place.
     expect(() => remover({ os: 'win', c, tudo: false, apagarDepois, run: () => ({ status: 1, stdout: 'PATH\r\n', stderr: '' }) })).toThrow(/As pastas do agente continuam no lugar/)
     expect(existsSync(join(c.agente, 'versoes'))).toBe(true)
     expect(existsSync(saindo)).toBe(false)
     expect(depois).toEqual([])
-    // Interrompida de novo no meio da prova e repetida com tudo certo: sai tudo.
+    // Interrupted again in the middle of the proof and repeated with everything fine: everything goes away.
     renameSync(c.agente, saindo)
     remover({ os: 'win', c, tudo: false, apagarDepois, run: semRun })
     expect(existsSync(c.agente)).toBe(false)
@@ -479,7 +479,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     const carregador = 'C:\\Users\\João\\.specialist-agent\\agente.saindo\\iniciar.mjs'
     expect(linhaRepetirRemocao(node, carregador, false)).toEqual({ linha: `${node} ${carregador} agente remover`, soCmd: false })
     expect(linhaRepetirRemocao(node, carregador, true).linha).toBe(`${node} ${carregador} agente remover --tudo`)
-    // Espaço, & ou parênteses: com aspas o cmd abre; o PowerShell leria a linha como um texto, não como um comando.
+    // Space, & or parentheses: with quotes cmd opens it; PowerShell would read the line as a string, not as a command.
     for (const pasta of ['C:\\Program Files\\nodejs', 'C:\\Tom & Ana', 'C:\\Node (x86)', "C:\\D'Ávila", 'C:\\a$b']) {
       const n = pasta + '\\node.exe'
       expect(linhaRepetirRemocao(n, carregador, false), pasta).toEqual({ linha: `"${n}" "${carregador}" agente remover`, soCmd: true })
@@ -487,7 +487,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     expect(linhaRepetirRemocao(node, 'C:\\Users\\João Sá\\.specialist-agent\\agente.saindo\\iniciar.mjs', false).soCmd).toBe(true)
   })
 
-  // O remover de verdade não roda aqui: a versão instalada é falsa e só faz o que ele faz logo no começo (devolve a pasta).
+  // The real remove does not run here: the installed version is fake and only does what it does right at the start (puts the folder back).
   it.skipIf(foraDoWindows)('a linha de repetir abre o carregador de dentro de agente.saindo, no cmd e no PowerShell de verdade, e a pasta volta', () => {
     for (const nome of ['perfil', 'João & Sá']) {
       const c = caminhos('win', join(realpathSync.native(tmp()), nome))
@@ -532,7 +532,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       }
       expect(existsSync(c.agente)).toBe(false)
       conferir('cmd', spawnSync('cmd.exe', ['/d', '/s', '/c', `"${linha}"`], { encoding: 'utf8', windowsVerbatimArguments: true, windowsHide: true, timeout: 30000 }))
-      // Sem aspas, a mesma linha serve no PowerShell; com aspas, a mensagem manda usar o cmd.
+      // Without quotes, the same line works in PowerShell; with quotes, the message says to use cmd.
       if (!soCmd) {
         rmSync(chegou)
         renameSync(c.agente, saindo)
@@ -563,7 +563,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
     }
     const depois: string[][] = []
     expect(() => remover({ os: 'win', c, tudo: false, run: (cmd) => (chamadas.push(cmd), semRun()), renomear: emUso, esperar: (ms) => void esperas.push(ms), apagarDepois: (pastas) => void depois.push(pastas) })).toThrow(/em uso \(EBUSY\)/)
-    // Insiste por uns 4 segundos antes de desistir: o antivírus solta o arquivo logo.
+    // Keeps trying for about 4 seconds before giving up: the antivirus releases the file soon.
     expect(tentativas).toBe(8)
     expect(esperas).toEqual([100, 200, 400, 800, 800, 800, 800])
     expect(chamadas).toEqual([])
@@ -580,7 +580,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
       renameSync(de, para)
     }
     remover({ os: 'win', c, tudo: false, run: semRun, renomear: presoDuasVezes, esperar: () => undefined, apagarDepois: () => undefined })
-    // Três tentativas na ida da prova e uma na volta.
+    // Three attempts on the way into the proof and one on the way back.
     expect(tentativas).toBe(4)
     expect(existsSync(c.agente)).toBe(false)
     let outras = 0
@@ -625,7 +625,7 @@ describe('Windows: comando com acento, PATH do usuário e remoção que confere 
 })
 
 describe('copiar o pacote para a pasta do usuário', () => {
-  // No Windows, com o Node 22.18 ou 24.3, o fs.cpSync derruba o processo neste caminho: com ele, este teste nem termina.
+  // On Windows, with Node 22.18 or 24.3, fs.cpSync crashes the process on this path: with it, this test does not even finish.
   it('funciona com acento e espaço no caminho', () => {
     const home = join(tmp(), 'João Sá')
     const c = caminhos('win', home)
@@ -664,7 +664,7 @@ describe('instalar, configurar e remover (Linux, pasta falsa)', () => {
     expect(existsSync(join(home, '.local', 'share', 'applications', 'specialist-agent.desktop'))).toBe(true)
     expect(existsSync(join(home, '.config', 'autostart', 'specialist-agent-agente.desktop'))).toBe(true)
     expect(readFileSync(c.comando, 'utf8')).toContain(c.carregador)
-    // O Windows não guarda o bit de execução: o chmod só vale no Mac e no Linux.
+    // Windows does not keep the execute bit: chmod only applies on Mac and Linux.
     if (process.platform !== 'win32') expect(statSync(c.comando).mode & 0o111).toBeTruthy()
     expect(readFileSync(join(c.agente, 'icone.png'), 'utf8')).toBe('png')
     writeFileSync(join(c.raiz, 'app-settings.json'), '{}')
@@ -707,7 +707,7 @@ describe('comando do terminal de outra origem (Linux, pasta falsa)', () => {
     try {
       symlinkSync(alvo, c.comando)
     } catch {
-      return // Windows sem permissão de link: o Linux e o Mac do CI cobrem
+      return // Windows without link permission: CI's Linux and Mac cover it
     }
     cfg(c)
     expect(readFileSync(alvo, 'utf8')).toBe('npm-original')
@@ -777,7 +777,7 @@ describe('remover --tudo não apaga o que a pessoa guardou (R3)', () => {
       expect(() => remover({ os: 'linux', c, tudo: true, run: semRun })).toThrow(/Não apaguei nada/)
       expect(existsSync(c.raiz)).toBe(true)
     }
-    // Quatro partidas do terminal: no Windows cada uma leva alguns segundos.
+    // Four terminal starts: on Windows each one takes a few seconds.
   }, 60000)
 
   it('manifesto ou disabled/mcp.json ilegível também recusa', () => {
@@ -900,10 +900,10 @@ describe('carregador: volta para a anterior e marca a versão ruim', () => {
     const m = montar("console.log('SUBIU 3.3.0')", { versao: '3.3.0', anterior: '3.2.0', prova: 0 })
     expect(m.rodar({ SA_PROVA: '1' }).stdout).toContain('SUBIU 3.3.0')
     expect(m.atual().prova).toBe(1)
-    // dentro dos 2 minutos, outra passagem (comando, MCP) ainda não condena a versão
+    // within the 2 minutes, another pass (command, MCP) does not yet condemn the version
     expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
     expect(m.atual().versao).toBe('3.3.0')
-    // passados os 2 minutos sem confirmar, a próxima partida volta
+    // after the 2 minutes without confirming, the next start goes back
     writeFileSync(join(m.dir, 'atual.json'), JSON.stringify({ ...m.atual(), provaEm: Date.now() - 300e3 }))
     const r = m.rodar()
     expect(r.stdout).toContain('SUBIU 3.2.0')

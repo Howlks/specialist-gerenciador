@@ -1,5 +1,5 @@
 'use client'
-// "Já tenho": marcar à mão o que já está instalado (o gerenciador no computador mostra a lista completa).
+// "Já tenho": marking by hand what is already installed (the manager on the computer shows the full list).
 import { itemPorId, type Item } from '@/lib/catalogo'
 import { mudarEstado, useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'

@@ -1,47 +1,47 @@
-// Tipos do catálogo público (catalog/catalog.json), o mesmo que o site, o app e o terminal leem.
+// Types of the public catalog (catalog/catalog.json), the same one the site, the app and the terminal read.
 
 export type OS = 'win' | 'mac' | 'linux'
 
 export type InstallType = 'cmd' | 'one' | 'open' | 'info' | 'pip' | 'repo' | 'skilldir'
 
-/** Como instalar um item. Os campos usados dependem de `t` (a validação confere). */
+/** How to install an item. The fields used depend on `t` (the validation checks). */
 export interface InstallSpec {
   t: InstallType
-  /** cmd: comandos na ordem */
+  /** cmd: commands in order */
   c?: string[]
-  /** one/open: comando ou página para Windows e para Mac/Linux */
+  /** one/open: command or page for Windows and for Mac/Linux */
   win?: string
   mac?: string
-  /** open/info/repo: mensagem para a pessoa */
+  /** open/info/repo: message for the user */
   msg?: string
   msgWin?: string
   msgMac?: string
-  /** pip/repo/skilldir: pasta de destino */
+  /** pip/repo/skilldir: destination folder */
   dir?: string
-  /** pip: pacotes */
+  /** pip: packages */
   pkgs?: string
-  /** repo/skilldir: repositório https */
+  /** repo/skilldir: https repository */
   url?: string
-  /** repo: comandos depois de clonar */
+  /** repo: commands after cloning */
   all?: string[]
   venv?: boolean
   pipLocal?: boolean
 }
 
-/** Do que o programa precisa para rodar bem. */
+/** What the program needs to run well. */
 export interface Requirements {
-  /** memória de vídeo mínima (GB) */
+  /** minimum video memory (GB) */
   v?: number
-  /** memória de vídeo recomendada (GB) */
+  /** recommended video memory (GB) */
   r?: number
-  /** RAM recomendada (GB) */
+  /** recommended RAM (GB) */
   ram?: number
   gpu?: 'any' | 'nvidia' | 'nv+apple'
-  /** roda no processador quando não há placa */
+  /** runs on the processor when there is no GPU */
   cpu?: boolean
-  /** e roda bem no processador */
+  /** and runs well on the processor */
   cpuFast?: boolean
-  /** a exigência é a de outro item */
+  /** the requirement is the one of another item */
   from?: string
 }
 
@@ -74,7 +74,7 @@ export interface CatalogItem {
   req: Requirements
   gh: GitHubInfo
   i: InstallSpec
-  /** Uso avançado: mostra o aviso de risco antes de instalar (veja AdvancedFields). */
+  /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
   avancado?: number | boolean
   risco?: string
   rede?: string
@@ -82,8 +82,8 @@ export interface CatalogItem {
 }
 
 /**
- * Uso avançado, para itens e packs: "avancado" liga o aviso, "risco" diz o perigo e como se proteger,
- * "rede" (só itens) avisa que o programa abre uma porta na rede e como fechar. Os textos em inglês ficam em "en".
+ * Advanced use, for items and packs: "avancado" turns on the warning, "risco" says the danger and how to protect yourself,
+ * "rede" (items only) warns that the program opens a port on the network and how to close it. The English texts go in "en".
  */
 export interface AdvancedFields {
   avancado?: number | boolean
@@ -128,19 +128,19 @@ export interface CatalogIndex {
   packById: Record<string, Pack>
 }
 
-/** Um passo do plano de instalação. */
+/** A step of the install plan. */
 export type Step =
   | { type: 'shell'; cmd: string; cwd?: string; lenient?: boolean; label?: string }
-  /** `unlessExists`: pula o passo se a pasta existe; com `cloneOf`, só se ela for um clone desse endereço (senão o passo falha). */
+  /** `unlessExists`: skips the step if the folder exists; with `cloneOf`, only if it is a clone of that address (otherwise the step fails). */
   | { type: 'exec'; file: string; args: string[]; cwd?: string; unlessExists?: string; cloneOf?: string; label?: string }
   | { type: 'open'; url: string; label?: string; auto?: boolean }
   | { type: 'msg'; text: string; label?: string; manual?: boolean }
   | { type: 'mkdir'; path: string; label?: string }
 
-/** O computador, como o terminal e o app detectam (ou a pessoa informa). */
+/** The computer, as the terminal and the app detect it (or the user provides it). */
 export interface PC {
   os?: OS
-  /** nvidia, amd, intel, apple, none ou vazio (não sei) */
+  /** nvidia, amd, intel, apple, none or empty (unknown) */
   brand: string
   vram: number | null
   ram: number | null

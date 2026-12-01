@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Modo manutenção do site. Com "ligada": true em data/manutencao.json, troca todas as páginas do site
-// exportado (apps/web/out) por um aviso de manutenção. O que o gerenciador e os instaladores leem
-// continua igual: app.json, catalog.json, cursos.json, instalar.sh e instalar.ps1.
-// Roda nas Actions que publicam o site e nunca no Validar, que testa o site de verdade.
-// Para publicar em manutenção pelo seu computador: MANUTENCAO=1 npm run build && npm run publicar.
+// Site maintenance mode. With "ligada": true in data/manutencao.json, replaces every page of the exported
+// site (apps/web/out) with a maintenance notice. What the manager and the installers read
+// stays the same: app.json, catalog.json, cursos.json, instalar.sh and instalar.ps1.
+// Runs in the Actions that publish the site and never in Validar, which tests the real site.
+// To publish in maintenance from your computer: MANUTENCAO=1 npm run build && npm run publicar.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

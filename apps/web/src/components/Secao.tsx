@@ -5,7 +5,7 @@ interface Props {
   titulo: ReactNode
   sub?: ReactNode
   acao?: ReactNode
-  /** Usa h1 no título (cabeçalho da página). */
+  /** Uses h1 for the title (page heading). */
   principal?: boolean
   id?: string
   children?: ReactNode

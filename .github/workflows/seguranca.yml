@@ -1,9 +1,9 @@
 name: Segurança do catálogo
 
-# Confere todo dia cada skill, plugin, mod e conector do catálogo: o código que mudou é lido de novo e os pacotes que
-# eles rodam por npx ou uvx são conferidos no registro e no banco de falhas (OSV). O resultado vai para data/seguranca.json.
-# Num pull request que mexe no catálogo ou nas regras, a verificação roda sem gravar e recusa item marcado como risco.
-# Desligada até o dono ligar: a agenda só roda com a variável do repositório SA_AUTOMACAO=ligada. Veja docs/specs/operations.
+# Checks every day each skill, plugin, mod and connector of the catalog: changed code is read again and the packages
+# they run through npx or uvx are checked in the registry and in the vulnerability database (OSV). The result goes to data/seguranca.json.
+# In a pull request that touches the catalog or the rules, the check runs without writing and rejects an item marked as risk.
+# Disabled until the owner turns it on: the schedule only runs with the repository variable SA_AUTOMACAO=ligada. See docs/specs/operations.
 on:
   schedule:
     - cron: "37 7 * * *"

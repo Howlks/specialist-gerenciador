@@ -1,4 +1,4 @@
-// Arquivos públicos gerados no build: robots.txt, sitemap.xml, security.txt e CNAME.
+// Public files generated at build: robots.txt, sitemap.xml, security.txt and CNAME.
 import { ORDEM_PAGINAS, PAGINAS } from '@/lib/paginas'
 
 const limpa = (url: string) => String(url || '').replace(/\/$/, '')
@@ -15,7 +15,7 @@ interface Grupo {
   locs: string[]
 }
 
-/** Cada endereço leva os outros idiomas como alternativos. */
+/** Each address carries the other languages as alternates. */
 export function sitemapXml(url: string, data: string): string {
   const u = limpa(url)
   if (!u) return ''
@@ -39,7 +39,7 @@ export function sitemapXml(url: string, data: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entradas.join('\n')}\n</urlset>\n`
 }
 
-/** Domínio próprio para o GitHub Pages; vazio em *.github.io e no computador. */
+/** Custom domain for GitHub Pages; empty on *.github.io and on the computer. */
 export function cname(url: string): string {
   try {
     const host = new URL(url).hostname

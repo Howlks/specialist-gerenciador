@@ -1,4 +1,4 @@
-// specialist-agent agente <iniciar|parar|status|configurar|remover>: o agente local que serve o gerenciador.
+// specialist-agent agente <iniciar|parar|status|configurar|remover>: the local agent that serves the manager.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
@@ -25,8 +25,8 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
   if (!acao) throw new UsageError(`Ação desconhecida: ${rest[0]}. Use iniciar, parar, status, configurar ou remover.`)
   const os = currentOS(process.platform)
   const cam = caminhos(os)
-  // O agente deste usuário é o processo que o estado nomeia (pid). Outro programa na porta não conta.
-  // Agente ocupado (a primeira leitura do computador, por exemplo) demora a responder: espera um pouco antes de dar por desligado.
+  // This user's agent is the process the state names (pid). Another program on the port does not count.
+  // A busy agent (the first read of the computer, for example) is slow to answer: waits a little before treating it as stopped.
   const doUsuario = () => agenteDoEstadoComPaciencia(cam.estado)
 
   if (acao === 'iniciar') {
@@ -50,7 +50,7 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
       say(c.green(`  ✓ ${BRAND} no ar em http://127.0.0.1:${a.porta}`) + c.dim(' · Ctrl+C para desligar'))
     } catch (e) {
       const codigo = (e as NodeJS.ErrnoException)?.code
-      // O segundo agente do mesmo usuário não sobe: o primeiro segue no ar, então não é falha.
+      // A second agent of the same user does not start: the first one stays up, so it is not a failure.
       if (codigo === 'AGENTE_JA_NO_AR') {
         say(`  O agente já está no ar (${e instanceof Error ? e.message : ''}).`)
         return 0
@@ -92,7 +92,7 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
   }
 
   if (acao === 'configurar') {
-    // Chamado pelo instalador depois de abrir o pacote em versoes/x.y.z.
+    // Called by the installer after unpacking the package in versoes/x.y.z.
     const versao = versaoDaPasta(DIST, cam)
     if (!versao) {
       fail(`  Rode a partir da instalação (${tilde(cam.versoes)}/<versão>). Para instalar pelo npm: npx ${CLI} abrir`)
@@ -104,14 +104,14 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
     return 0
   }
 
-  // remover
-  // Com --tudo, a pasta inteira vai embora: se ela guarda itens ou desligados, recusa antes de desligar o agente.
+  // remove
+  // With --tudo, the whole folder goes away: if it holds items or disabled ones, refuses before stopping the agent.
   const recusa = flags.tudo ? recusaRemoverTudo(cam) : null
   if (recusa) {
     fail(recusa)
     return 1
   }
-  // Apagar a pasta com o agente rodando o deixa órfão: se está no ar e não desliga, para aqui.
+  // Deleting the folder with the agent running leaves it orphaned: if it is up and does not stop, stop here.
   let desligou = false
   const ligado = await doUsuario()
   if (ligado) {
@@ -132,7 +132,7 @@ export async function cmdAgente(rest: string[], flags: Flags): Promise<number> {
     feito = remover({ os, c: cam, tudo: !!flags.tudo })
   } catch (e) {
     if (e instanceof ErroRemocaoParcial) {
-      // Parte já saiu (atalhos, conector): dizer "não removi nada" seria mentira.
+      // Part of it already went away (shortcuts, connector): saying "não removi nada" would be a lie.
       fail(`  A remoção parou no meio${desligou ? ' (o agente foi desligado)' : ''}: ${e.message}`)
       e.feito.forEach((f) => say(f.startsWith(PREFIXO_AVISO) ? c.yellow('    ! ' + f.slice(PREFIXO_AVISO.length)) : c.dim('    · já saiu: ' + f)))
       return 1

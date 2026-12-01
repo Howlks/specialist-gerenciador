@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
-// Eventos da janela (SSE): se o navegador desiste da conexão (401), a janela confere a sessão: se ainda vale, reabre;
-// se não vale mais (código secreto trocado com a janela aberta), recarrega para mostrar "Entre pelo atalho" (#130).
+// Window events (SSE): if the browser gives up on the connection (401), the window checks the session: if it is still valid, it reopens;
+// if it is no longer valid (secret code changed with the window open), it reloads to show "Entre pelo atalho" (#130).
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { ESPERA_RECONEXAO, EVENTO_CONEXAO, criarApiHttp } from '../../src/interface/src/api/http'
 
@@ -54,7 +54,7 @@ describe('eventos da janela', () => {
     expect(FonteFalsa.todas).toHaveLength(2)
     expect(recarregar).not.toHaveBeenCalled()
 
-    // O agente voltou: o "pronto" chega e a janela recarrega.
+    // The agent is back: "pronto" arrives and the window reloads.
     FonteFalsa.todas[1]!.emitir('pronto')
     expect(recarregar).toHaveBeenCalledTimes(1)
   })

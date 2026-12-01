@@ -1,4 +1,4 @@
-// Meu PC e o veredito de cada programa.
+// My PC and the verdict for each program.
 export const pc = {
   "pc.aria": ["Configurar meu PC", "Set up my PC"],
   "pc.myPC": ["Meu PC", "My PC"],

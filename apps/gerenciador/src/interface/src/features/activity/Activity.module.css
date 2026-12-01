@@ -14,7 +14,7 @@
 .error .st { color: var(--no) }
 .running .st { color: var(--info) }
 .manualStep .st { color: var(--slow) }
-/* Passo que depende da pessoa: fica em destaque, como o quadro "Sua vez". */
+/* Step that depends on the user: highlighted, like the "Sua vez" box. */
 .steps li.manualStep { border: 1px solid color-mix(in srgb, var(--slow) 35%, var(--line)); background: var(--slow-soft); border-radius: 10px; padding: 10px 12px }
 .queued .st, .skipped .st, .canceled .st { color: var(--faint) }
 .steps li.hdr { font-weight: 700; margin-top: 6px }

@@ -1,5 +1,5 @@
-// Opções e erros dos comandos do terminal: --versao junto de um comando, --projeto fora do roteador,
-// erro do agente no voltar e o conector MCP com os alvos do núcleo. Nada roda de verdade.
+// Flags and errors of the terminal commands: --versao together with a command, --projeto outside the router,
+// an agent error in voltar and the MCP connector with the core targets. Nothing really runs.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { advancedPacksFor, indexCatalog } from '@specialist-agent/core/catalog'
 import { encodeSetup } from '@specialist-agent/core/codes'
@@ -42,7 +42,7 @@ describe('--versao junto de um comando', () => {
 })
 
 describe('biblioteca --projeto', () => {
-  // O controlador falso não tem nada: a recusa vem antes de qualquer leitura ou mudança.
+  // The fake controller has nothing: the refusal comes before any read or change.
   const vazio = {} as never
 
   it.each([['guardar', 'x'], ['devolver', 'x'], ['listar'], []])('recusa --projeto em "%s", que não lê a opção', async (...rest) => {
@@ -68,7 +68,7 @@ describe('voltar: erros do agente, ordem da confirmação e uso', () => {
     ['rede', () => Promise.reject(new TypeError('fetch failed')), 'não consegui falar com o agente'],
     ['resposta que não é JSON', () => Promise.resolve(new Response('<html>', { status: 502 })), 'respondeu 502'],
     ['resposta com erro', () => Promise.resolve(new Response(JSON.stringify({ ok: false, erro: 'sessão vencida' }), { status: 401 })), 'sessão vencida'],
-    // O agente manda o 200 e trava antes dos dados: o prazo estoura na leitura da resposta.
+    // The agent sends the 200 and hangs before the data: the deadline runs out while reading the response.
     ['tempo esgotado na leitura da resposta', () => Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })) } as unknown as Response), 'não respondeu em 30 s'],
   ])('%s: mensagem para a pessoa e saída 1, sem exceção', async (_nome, fazer, frase) => {
     const linhas: string[] = []
@@ -146,7 +146,7 @@ describe('conector MCP: alvos com a regra do núcleo', () => {
   })
 
   it('install_plan avisa do pack de uso avançado pedido por pacote: mesmo quando os itens dele também estão num pack comum', async () => {
-    // Com os itens num pack comum, o aviso não vem pelos itens (advancedPacksFor): só pelo pack pedido.
+    // With the items in a regular pack, the warning does not come through the items (advancedPacksFor): only through the requested pack.
     const base = loadCliCatalog().catalog
     const ctf = base.pacotes.find((p) => p.id === 'reversa-ctf')!
     const comum = { ...ctf, id: 'comum-ctf', avancado: 0 } as typeof ctf

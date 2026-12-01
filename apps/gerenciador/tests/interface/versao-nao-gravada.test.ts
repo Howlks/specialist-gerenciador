@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Ignorar uma versão quando o agente não consegue gravar: a janela avisa e não mostra a marca. Agente falso.
+// Skipping a version when the agent cannot write: the window warns and does not show the mark. Fake agent.
 import { describe, expect, test } from 'vitest'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { createActions } from '../../src/interface/src/state/actions'

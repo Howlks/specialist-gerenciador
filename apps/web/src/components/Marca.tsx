@@ -1,4 +1,4 @@
-// O cubo do Specialist Agent. Em partes, para a animação: as faces caem e as faixas encaixam.
+// The Specialist Agent cube. In parts, for the animation: the faces drop and the bands snap in.
 import Link from 'next/link'
 import s from './Marca.module.css'
 
@@ -18,7 +18,7 @@ const FAIXA2 = (
   </>
 )
 
-/** Cubo em partes. As classes de cada parte vêm de quem usa (a marca do topo ou a cena do início). */
+/** Cube in parts. The classes of each part come from the caller (the top brand or the home page scene). */
 export function CuboPartes({ cls }: { cls: Record<'topo' | 'esq' | 'dir' | 'f1' | 'f2', string> }) {
   return (
     <>

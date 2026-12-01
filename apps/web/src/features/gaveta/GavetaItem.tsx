@@ -1,5 +1,5 @@
 'use client'
-// A gaveta com tudo sobre um item: o que faz, se roda no PC, segurança, sinais do GitHub, ficha e script.
+// The drawer with everything about an item: what it does, whether it runs on the PC, security, GitHub signals, spec sheet and script.
 import type { CSSProperties } from 'react'
 import { itemPorId, type Item } from '@/lib/catalogo'
 import { useEstado } from '@/lib/estado'

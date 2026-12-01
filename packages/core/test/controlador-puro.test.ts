@@ -1,4 +1,4 @@
-// Partes puras do controlador: tokens, ranking, cabeçalhos, TOML, perfis e ligação com o catálogo.
+// Pure parts of the controller: tokens, ranking, headers, TOML, profiles and link with the catalog.
 import { describe, expect, it } from 'vitest'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

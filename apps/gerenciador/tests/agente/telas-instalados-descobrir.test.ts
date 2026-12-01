@@ -1,4 +1,4 @@
-// Fila (#136): "Limpar" manda a lista nova a todas as janelas, pelo evento `jobs`.
+// Queue (#136): "Limpar" sends the new list to every window, through the `jobs` event.
 import { describe, expect, test } from 'vitest'
 import { criarRpc } from '../../src/agente/rpc'
 import type { Job } from '../../src/shared/types'

@@ -1,14 +1,14 @@
-// Cursos do site: confere o data/cursos.json e monta a versão pública.
-// A versão pública vai para catalog/cursos.json (o site publica em /cursos.json) e leva só o que qualquer
-// pessoa pode ver: títulos, nível, preço, link de compra e o vídeo das aulas de prévia.
-// Vídeo de aula paga e PDF ficam só na área do aluno (Supabase). Se alguém puser isso no data/cursos.json,
-// o build descarta, campo por campo.
+// Site courses: checks data/cursos.json and builds the public version.
+// The public version goes to catalog/cursos.json (the site publishes it at /cursos.json) and carries only what anyone
+// can see: titles, level, price, purchase link and the video of the preview lessons.
+// Paid lesson videos and PDFs stay only in the student area (Supabase). If someone puts them in data/cursos.json,
+// the build drops them, field by field.
 
 const STATUS = ["em-breve", "aberto"];
 const texto = (v) => (typeof v === "string" ? v.trim() : "");
 const linkHttps = (v) => (/^https:\/\/\S+$/.test(texto(v)) ? texto(v) : "");
 
-// Aceita o id do vídeo (11 caracteres) ou um link do YouTube e devolve só o id. Qualquer outra coisa vira "".
+// Accepts the video id (11 characters) or a YouTube link and returns only the id. Anything else becomes "".
 export function idDoYouTube(v) {
   const s = texto(v);
   if (/^[\w-]{11}$/.test(s)) return s;
@@ -18,7 +18,7 @@ export function idDoYouTube(v) {
   return m ? m[1] : "";
 }
 
-// Só os textos em inglês que existem; sem nenhum, o campo "en" nem vai.
+// Only the English texts that exist; with none, the "en" field is not even sent.
 function textosEn(origem, campos) {
   const en = origem && origem.en && typeof origem.en === "object" ? origem.en : {};
   const out = {};
@@ -73,7 +73,7 @@ export function montarCursosPublicos(dados) {
       ...textosEn(m, ["titulo"]),
       aulas: (Array.isArray(m.aulas) ? m.aulas : []).map((a) => {
         const previa = !!a.previa;
-        // Só a aula de prévia pode levar o vídeo para o site. O resto fica na área do aluno.
+        // Only the preview lesson can take the video to the site. The rest stays in the student area.
         const video = previa ? idDoYouTube(a.video) : "";
         return { titulo: texto(a.titulo), ...textosEn(a, ["titulo"]), duracao: texto(a.duracao), previa, ...(video ? { video } : {}) };
       }),
@@ -82,7 +82,7 @@ export function montarCursosPublicos(dados) {
   return { versao: 1, cursos };
 }
 
-// Lê o "role" de uma chave antiga do Supabase (um JWT). As chaves novas começam com sb_publishable_ ou sb_secret_.
+// Reads the "role" of an old Supabase key (a JWT). The new keys start with sb_publishable_ or sb_secret_.
 function papelDaChave(chave) {
   const partes = chave.split(".");
   if (partes.length !== 3) return "";
@@ -94,8 +94,8 @@ function papelDaChave(chave) {
   }
 }
 
-// A configuração da área do aluno vai para o navegador de todo mundo. Só pode levar o endereço do projeto
-// e a chave pública (publishable, ou a anon antiga). A chave secreta (service_role) para o build na hora.
+// The student area configuration goes to everyone's browser. It can only carry the project address
+// and the public key (publishable, or the old anon). The secret key (service_role) stops the build right away.
 export function checarConfigCursos(cfg) {
   const c = cfg && typeof cfg === "object" ? cfg : {};
   const erros = [];

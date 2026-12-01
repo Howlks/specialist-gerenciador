@@ -1,4 +1,4 @@
-// Início: hero, cartões rápidos, faixa do app, terminal e "por que confiar".
+// Home page: hero, quick cards, app banner, terminal and "por que confiar".
 export const inicio = {
   "hero.eyebrow": ["Gerenciador de pacotes de IA · Claude Code e IA no seu PC", "AI package manager · Claude Code and AI on your PC"],
   "hero.h1": ["Transforme o seu Claude Code num <em>especialista</em>.", "Turn your Claude Code into a <em>specialist</em>."],

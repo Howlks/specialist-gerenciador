@@ -1,5 +1,5 @@
-// Execução do plano no terminal: pasta que não dá para criar e item que falha no meio.
-// Tudo numa pasta temporária; os comandos são o próprio Node, sem rede.
+// Plan execution in the terminal: a folder that cannot be created and an item that fails midway.
+// Everything in a temporary folder; the commands are Node itself, no network.
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -28,7 +28,7 @@ function plano(base: string, items: ReturnType<typeof item>[]): Plan {
   return { os: 'linux', base, home: pasta, torch: 'cpu', items, prereqs: [], prereqSteps: [], warnings: [], installsClaude: false, hasPrereq: () => null, labels: {} } as unknown as Plan
 }
 
-/** Um caminho que não dá para criar: tem um arquivo no meio. */
+/** A path that cannot be created: it has a file in the middle. */
 function caminhoImpossivel(): string {
   const arquivo = join(pasta, 'arquivo')
   writeFileSync(arquivo, 'x')

@@ -8,7 +8,7 @@ import { useActions, useI18n, useUi } from '../../state/context'
 import { PlanItems, type PlanLine } from '../plan/PlanItems'
 import u from '../../styles/utils.module.css'
 
-/** Remover ou desligar o que o site pediu: lista o que muda neste computador e espera a confirmação. */
+/** Remove or disable what the site requested: lists what changes on this computer and waits for the confirmation. */
 export function BulkModal({ action, ids, from }: { action: BulkAction; ids: string[]; from: RequestOrigin }) {
   const i18n = useI18n()
   const { t, tl, tx } = i18n

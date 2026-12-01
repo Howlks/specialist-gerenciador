@@ -1,4 +1,4 @@
-// Um clique (links specialist-agent://), prévia, vídeos, selo para READMEs e a comparação com instalar à mão.
+// One click (specialist-agent:// links), preview, videos, seal for READMEs and the comparison with installing by hand.
 export const umclique = {
   "uc.install": ["Instalar com um clique", "Install in one click"],
   "uc.remove": ["Remover", "Remove"],

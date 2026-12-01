@@ -1,5 +1,5 @@
 'use client'
-// Janela modal com o <dialog> nativo: o navegador cuida do foco, do Esc e do fundo escurecido.
+// Modal window with the native <dialog>: the browser handles focus, Esc and the dimmed backdrop.
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { BotaoFechar } from './BotaoFechar'

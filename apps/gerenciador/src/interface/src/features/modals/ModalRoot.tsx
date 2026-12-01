@@ -5,7 +5,7 @@ import { RollbackModal } from '../versoes/Versoes'
 import { BulkModal } from './BulkModal'
 import { EraseModal, RemoveModal } from './ConfirmModals'
 
-/** A janela de confirmação aberta agora, se houver. */
+/** The confirmation window open now, if any. */
 export function ModalRoot() {
   const modal = useUi((s) => s.modal)
   if (!modal) return null

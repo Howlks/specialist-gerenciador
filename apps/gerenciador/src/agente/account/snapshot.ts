@@ -1,8 +1,8 @@
-// O retrato deste computador que vai para o perfil: o que está instalado e um resumo do PC.
+// The snapshot of this computer that goes into the profile: what is installed and a summary of the PC.
 import { type Dispositivo, type Instalado, type Perfil } from '@specialist-agent/sync/perfil'
 import type { Entry, OS, PC } from '../../shared/types.ts'
 
-/** Sem mudança no que está instalado, o "visto em" só anda a cada 12 horas (evita gravar no Drive à toa). */
+/** With no change in what is installed, the "visto em" only moves every 12 hours (avoids writing to Drive for nothing). */
 const REFRESH_SEEN = 12 * 3600e3
 
 export function installedMap(entries: Entry[]): Record<string, Instalado> {
@@ -36,7 +36,7 @@ interface DeviceInput {
   pc: PC | null | undefined
 }
 
-/** JSON com as chaves em ordem, para comparar sem depender da ordem em que os campos foram montados. */
+/** JSON with the keys in order, to compare without depending on the order in which the fields were built. */
 const canon = (x: unknown): string =>
   x && typeof x === 'object' && !Array.isArray(x)
     ? '{' + Object.keys(x).sort().map((k) => JSON.stringify(k) + ':' + canon((x as Record<string, unknown>)[k])).join(',') + '}'
@@ -53,7 +53,7 @@ export function deviceSnapshot(perfil: Perfil, d: DeviceInput, now = new Date())
   return snap
 }
 
-/** Itens do Meu setup que ainda não estão neste computador (e que o catálogo conhece). */
+/** My setup items that are not yet on this computer (and that the catalog knows). */
 export function chosenHere(escolhidos: string[], entries: Entry[], known: (id: string) => boolean): string[] {
   const have = new Set(entries.map((e) => e.itemId).filter(Boolean))
   return escolhidos.filter((id) => !have.has(id) && known(id))

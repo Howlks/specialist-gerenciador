@@ -4,7 +4,7 @@ import { SectionHeader } from '../../components/Blocks'
 import { Row, Table, cell } from '../../components/Table'
 import { useActions, useI18n, useUi } from '../../state/context'
 
-/** Itens do Meu setup (escolhidos no site) que ainda não estão neste computador. */
+/** My setup items (chosen on the site) that are not on this computer yet. */
 export function ChosenOnSite() {
   const { t, tx, lab } = useI18n()
   const a = useActions()

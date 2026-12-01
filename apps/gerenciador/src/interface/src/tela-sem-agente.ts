@@ -1,5 +1,5 @@
-// Tela de quando a janela abre sem o agente (desligado) ou sem a sessão (aberta por fora do atalho).
-// Feita sem React: aparece mesmo se o resto não carregar.
+// Screen for when the window opens without the agent (stopped) or without the session (opened outside the shortcut).
+// Built without React: it appears even if the rest does not load.
 import type { CodigoErro } from './api/http'
 
 const TEXTOS = {

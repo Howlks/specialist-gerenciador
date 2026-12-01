@@ -1,6 +1,6 @@
-// Links specialist-agent:// do site: registro só para o usuário em cada sistema, tirado ao desinstalar,
-// e o comando link que recusa qualquer coisa fora da lista. Tudo com comandos falsos e numa pasta temporária:
-// nada toca o registro, a área de trabalho ou o mimeapps.list de verdade deste computador.
+// The site's specialist-agent:// links: registration for the user only on each system, removed on uninstall,
+// and the link command that refuses anything outside the list. Everything with fake commands and in a temporary folder:
+// nothing touches the real registry, desktop or mimeapps.list of this computer.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -23,7 +23,7 @@ import {
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-protocolo-'))
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 
-/** Comando falso: guarda cada chamada e responde que deu certo. */
+/** Fake command: stores each call and answers that it succeeded. */
 function falso(aoChamar?: (cmd: string, args: string[]) => void) {
   const chamadas: { cmd: string; args: string[] }[] = []
   const run: Run = (cmd, args) => {
@@ -34,7 +34,7 @@ function falso(aoChamar?: (cmd: string, args: string[]) => void) {
   return { run, chamadas }
 }
 
-/** Pacote mínimo para o configurar copiar os ícones. */
+/** Minimal package for configure to copy the icons. */
 function pacote() {
   const dist = join(tmp(), 'dist')
   mkdirSync(join(dist, 'icones'), { recursive: true })
@@ -155,7 +155,7 @@ describe('Linux: x-scheme-handler no .desktop do usuário', () => {
 })
 
 describe('comando link', () => {
-  // Só links recusados: um link válido ligaria o agente de verdade.
+  // Only refused links: a valid link would start the real agent.
   const sh = (...a: string[]) => {
     const home = tmp()
     const p = spawnSync(process.execPath, [MAIN, ...a], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', HOME: home, USERPROFILE: home, SPECIALIST_CATALOG_URL: '' }, timeout: 60000 })

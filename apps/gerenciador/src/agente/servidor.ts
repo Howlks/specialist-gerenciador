@@ -1,16 +1,16 @@
-// O servidor do agente, só em 127.0.0.1. Serve a janela do gerenciador e a API dela.
+// The agent server, only on 127.0.0.1. Serves the manager window and its API.
 //
-// Segurança:
-// - escuta só no próprio computador (127.0.0.1), nunca na rede;
-// - confere o Host (contra DNS rebinding) e a Origin (outros sites não chamam a API);
-// - a API pede o código secreto criado na instalação, num cookie HttpOnly e SameSite=Strict
-//   (a janela) ou no cabeçalho Authorization (o terminal e o conector MCP, que leem o arquivo do usuário);
-// - o código secreto nunca vai numa URL: para abrir a janela, o terminal pede um código de entrada
-//   de uso único, que vale 2 minutos (a URL aparece na lista de processos do sistema);
-// - a janela não pode ser posta dentro de outro site (frame-ancestors 'none') e só carrega o que veio com ela;
-// - o cookie da janela não é o código secreto, e mudar o que está instalado pede a chave da janela: um valor que só
-//   a janela aberta pelo atalho (ou pelo terminal) recebe, num # da URL, e que o navegador nunca manda sozinho.
-//   Quem só tem o cookie lê o estado e faz pedidos, mas nada roda sem a confirmação numa janela de verdade.
+// Security:
+// - listens only on the computer itself (127.0.0.1), never on the network;
+// - checks the Host (against DNS rebinding) and the Origin (other sites do not call the API);
+// - the API asks for the secret code created at install, in an HttpOnly and SameSite=Strict cookie
+//   (the window) or in the Authorization header (the terminal and the MCP connector, which read the user's file);
+// - the secret code never goes in a URL: to open the window, the terminal asks for an entry code
+//   that is single-use and valid for 2 minutes (the URL shows up in the system process list);
+// - the window cannot be put inside another site (frame-ancestors 'none') and only loads what came with it;
+// - the window cookie is not the secret code, and changing what is installed needs the window key: a value that only
+//   the window opened by the shortcut (or by the terminal) receives, in a # of the URL, and that the browser never sends on its own.
+//   Whoever only has the cookie reads the state and makes requests, but nothing runs without the confirmation in a real window.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import { ORIGENS_PLAYER } from '@specialist-agent/core/midia'
@@ -21,25 +21,25 @@ import { writeText } from './files.ts'
 import { type Log, textoErro, textoErroSemCaminho } from './log.ts'
 
 export const PORTA_PADRAO = 47821
-/** Quantas portas seguidas o agente tenta a partir da pedida, se a primeira estiver ocupada (outro usuário, outro programa). */
+/** How many consecutive ports the agent tries starting from the requested one, if the first is taken (another user, another program). */
 export const FAIXA_DE_PORTAS = 10
 export const COOKIE = 'sa_sessao'
-/** O cookie leva a porta no nome: dois agentes no mesmo navegador (portas diferentes) não pisam no cookie um do outro. */
+/** The cookie carries the port in its name: two agents in the same browser (different ports) do not step on each other's cookie. */
 export const nomeDoCookie = (porta: number) => `${COOKIE}_${porta}`
-/** Janela mínima entre duas janelas novas pedidas por /api/nova-janela. */
+/** Minimum interval between two new windows requested through /api/nova-janela. */
 const INTERVALO_NOVA_JANELA = 15e3
-/** Cabeçalho com a chave da janela: sem ele, nada que muda o computador roda. */
+/** Header with the window key: without it, nothing that changes the computer runs. */
 export const CABECALHO_JANELA = 'x-sa-janela'
 const MAX_CORPO = 1024 * 1024
 const VALIDADE_ENTRADA = 120e3
-/** Quantas chaves de janela ficam valendo (as mais novas). */
+/** How many window keys stay valid (the newest ones). */
 const MAX_JANELAS = 20
 
-/** O valor do cookie da janela: derivado do código secreto, nunca o próprio código (que serve no Authorization). */
+/** The window cookie value: derived from the secret code, never the code itself (which works in Authorization). */
 export const valorDoCookie = (token: string) => createHmac('sha256', token).update('sa-cookie-janela').digest('base64url')
 const resumo = (s: string) => createHash('sha256').update(s).digest('hex')
 
-/** O site: as imagens e os clipes da prévia de cada item e pack vêm de lá. */
+/** The site: the preview images and clips of each item and pack come from there. */
 export const ORIGEM_SITE = 'https://specialistagent.com.br'
 
 export const CSP = [
@@ -48,7 +48,7 @@ export const CSP = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: https://*.googleusercontent.com ${ORIGEM_SITE}`,
   `media-src 'self' ${ORIGEM_SITE}`,
-  // Vídeos de criadores: só o player oficial, carregado depois do clique.
+  // Creator videos: only the official player, loaded after the click.
   `frame-src ${ORIGENS_PLAYER.join(' ')}`,
   "font-src 'self'",
   "connect-src 'self'",
@@ -77,7 +77,7 @@ const TIPOS: Record<string, string> = {
 
 export interface ContextoChamada {
   idiomas: string[]
-  /** A chamada veio de uma janela aberta pelo atalho ou pelo terminal (com a chave da janela). */
+  /** The call came from a window opened by the shortcut or by the terminal (with the window key). */
   confirmado: boolean
 }
 
@@ -85,22 +85,22 @@ export interface ServidorOpcoes {
   porta: number
   token: string
   versao: string
-  /** Pasta com a janela já gerada (index.html e assets). */
+  /** Folder with the already built window (index.html and assets). */
   uiDir: string | null
   metodos: ReadonlySet<string>
   chamar: (metodo: string, args: unknown[], ctx: ContextoChamada) => Promise<unknown>
   eventos: Eventos
   log: Log
-  /** Pedido de instalação vindo do terminal ou do conector MCP. */
+  /** Install request coming from the terminal or the MCP connector. */
   aoPedido?: (ids: string[]) => void
   aoDesligar?: () => void
-  /** Onde guardar o resumo (sha256) das chaves de janela, para valerem depois de reiniciar. Sem ele, só na memória. */
+  /** Where to keep the digest (sha256) of the window keys, so they stay valid after a restart. Without it, only in memory. */
   arquivoJanelas?: string | null
-  /** Uma janela sem chave pediu para confirmar: o agente abre outra pelo caminho de entrada. */
+  /** A window without a key asked to confirm: the agent opens another one through the entry path. */
   aoPedirJanela?: () => void
 }
 
-/** Comparação em tempo constante (não dá pista do código pelo tempo de resposta). */
+/** Constant-time comparison (gives no hint of the code through the response time). */
 export function mesmoCodigo(a: string | null | undefined, b: string) {
   if (!a) return false
   const x = Buffer.from(String(a))
@@ -115,7 +115,7 @@ export function lerCookie(cabecalho: string | undefined, nome: string): string |
       try {
         return decodeURIComponent(parte.slice(i + 1).trim())
       } catch {
-        // % malformado: o mesmo que cookie ausente (a janela entra de novo pelo /entrar)
+        // malformed %: the same as a missing cookie (the window enters again through /entrar)
         return null
       }
     }
@@ -123,14 +123,14 @@ export function lerCookie(cabecalho: string | undefined, nome: string): string |
   return null
 }
 
-/** Para onde voltar depois de entrar: só caminhos deste mesmo endereço. */
+/** Where to go back after entering: only paths of this same address. */
 export function destinoSeguro(ir: string | null) {
   const d = String(ir || '/')
-  // O navegador tira TAB, CR e LF de dentro da URL: "/\t/evil" viraria "//evil". Qualquer controle ou espaço recusa.
+  // The browser strips TAB, CR and LF from inside the URL: "/\t/evil" would become "//evil". Any control character or space is refused.
   return d.startsWith('/') && !d.startsWith('//') && !d.includes('\\') && !/[\u0000- \u007f]/.test(d) ? d : '/'
 }
 
-/** Chaves de janela: guarda só o resumo, no arquivo do usuário (permissão 600). */
+/** Window keys: keeps only the digest, in the user's file (permission 600). */
 export function criarJanelas(arquivo: string | null | undefined) {
   let lista: string[] = []
   try {
@@ -144,7 +144,7 @@ export function criarJanelas(arquivo: string | null | undefined) {
       mkdirSync(dirname(arquivo), { recursive: true, mode: 0o700 })
       writeText(arquivo, JSON.stringify({ janelas: lista }) + '\n', { mode: 0o600 })
     } catch {
-      // sem gravar: a chave vale até o agente reiniciar
+      // without saving: the key is valid until the agent restarts
     }
   }
   return {
@@ -160,8 +160,8 @@ export function criarJanelas(arquivo: string | null | undefined) {
 
 function cabecalhosBase(res: ServerResponse) {
   res.setHeader('X-Content-Type-Options', 'nosniff')
-  // O player do YouTube recusa tocar sem referência (erro 153). Só a origem (http://127.0.0.1:porta) sai do
-  // computador, e só em pedidos para outros sites; nunca o caminho nem os parâmetros.
+  // The YouTube player refuses to play without a referrer (error 153). Only the origin (http://127.0.0.1:port) leaves the
+  // computer, and only on requests to other sites; never the path nor the parameters.
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
   res.setHeader('X-Frame-Options', 'DENY')
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin')
@@ -188,7 +188,7 @@ function lerCorpo(req: IncomingMessage): Promise<string> {
       tamanho += p.length
       if (grande) return
       if (tamanho > MAX_CORPO) {
-        // Não derruba o socket: o resto do corpo é lido e jogado fora, para o 413 chegar ao cliente.
+        // Does not drop the socket: the rest of the body is read and thrown away, so the 413 reaches the client.
         grande = true
         partes.length = 0
         falha(new Error('grande'))
@@ -206,12 +206,12 @@ export function criarServidor(o: ServidorOpcoes) {
   let porta = o.porta
   let ultimaJanela = 0
   const entradas = new Map<string, number>()
-  /** Códigos de uso único que a janela troca pela chave dela (vêm no # depois de entrar). */
+  /** Single-use codes that the window exchanges for its key (they come in the # after entering). */
   const reivindicacoes = new Map<string, number>()
   const janelas = criarJanelas(o.arquivoJanelas)
   const cookie = valorDoCookie(o.token)
 
-  /** Código de entrada de uso único (vale 2 minutos): é ele que vai na URL que abre a janela. */
+  /** Single-use entry code (valid for 2 minutes): it is the one that goes in the URL that opens the window. */
   function novoCodigoDeEntrada() {
     const agora = Date.now()
     for (const [c, ate] of entradas) if (ate < agora) entradas.delete(c)
@@ -229,19 +229,19 @@ export function criarServidor(o: ServidorOpcoes) {
   const hosts = () => new Set([`127.0.0.1:${porta}`, `localhost:${porta}`])
   const origens = () => new Set([`http://127.0.0.1:${porta}`, `http://localhost:${porta}`])
 
-  /** O terminal e o conector MCP (código secreto no Authorization). */
+  /** The terminal and the MCP connector (secret code in Authorization). */
   const doTerminal = (req: IncomingMessage) => mesmoCodigo(/^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || ''))?.[1], o.token)
-  /** A janela (o cookie, que não é o código secreto) ou o terminal. */
+  /** The window (the cookie, which is not the secret code) or the terminal. */
   const autenticado = (req: IncomingMessage) => doTerminal(req) || (mesmoCodigo(lerCookie(req.headers.cookie, nomeDoCookie(porta)), cookie) && daPropriaJanela(req))
   /**
-   * Cookie não tem escopo de porta: outro servidor local, em outra porta, também o recebe. Só vale se o pedido se diz
-   * da própria janela (Origin deste endereço ou Sec-Fetch-Site: same-origin). Quem só repete o cookie sem isso é recusado.
+   * A cookie has no port scope: another local server, on another port, also receives it. It only counts if the request says it comes
+   * from the window itself (Origin of this address or Sec-Fetch-Site: same-origin). Whoever only replays the cookie without that is refused.
    */
   const daPropriaJanela = (req: IncomingMessage) => {
     const origem = req.headers.origin
     return (!!origem && origens().has(origem)) || req.headers['sec-fetch-site'] === 'same-origin'
   }
-  /** Só uma janela aberta pelo caminho de entrada tem a chave. O cookie sozinho nunca basta. */
+  /** Only a window opened through the entry path has the key. The cookie alone is never enough. */
   const comChaveDaJanela = (req: IncomingMessage) => janelas.vale(req.headers[CABECALHO_JANELA])
 
   function novaReivindicacao() {
@@ -252,7 +252,7 @@ export function criarServidor(o: ServidorOpcoes) {
     return codigo
   }
 
-  /** A API só aceita a própria janela (mesma origem) ou quem não é navegador (sem Origin), sempre com o código. */
+  /** The API only accepts the window itself (same origin) or a non-browser caller (no Origin), always with the code. */
   function origemOk(req: IncomingMessage) {
     const origem = req.headers.origin
     if (origem && !origens().has(origem)) return false
@@ -280,7 +280,7 @@ export function criarServidor(o: ServidorOpcoes) {
       }
     }
     if (!ehArquivo(arquivo)) {
-      // Página da janela (rotas sem extensão) volta para o index.html.
+      // Window page (routes without an extension) falls back to index.html.
       if (extname(rel)) return json(res, 404, { erro: 'nao-achei' })
       arquivo = join(raiz, 'index.html')
       if (!existsSync(arquivo)) return pagina(res, 404, 'Specialist Agent', 'A janela do gerenciador não veio neste pacote.')
@@ -299,7 +299,7 @@ export function criarServidor(o: ServidorOpcoes) {
     if (!origemOk(req)) return json(res, 403, { erro: 'origem' })
     if (!autenticado(req)) return json(res, 401, { erro: 'sem-sessao' })
     if (caminho === '/api/eventos' && req.method === 'GET') return o.eventos.conectar(res, o.versao)
-    // A janela confere se a sessão ainda vale (o 401 acima já responde quando não vale).
+    // The window checks whether the session is still valid (the 401 above already responds when it is not).
     if (caminho === '/api/sessao' && req.method === 'GET') return json(res, 200, { ok: true })
     if (req.method !== 'POST') return json(res, 405, { erro: 'metodo' })
     if (!/^application\/json\b/i.test(String(req.headers['content-type'] || ''))) return json(res, 415, { erro: 'tipo' })
@@ -322,22 +322,22 @@ export function criarServidor(o: ServidorOpcoes) {
         const valor = await o.chamar(metodo, args, { idiomas, confirmado: comChaveDaJanela(req) })
         return json(res, 200, { ok: true, valor: valor === undefined ? null : valor })
       } catch (e) {
-        // Mudança sem a chave da janela: o pedido ficou pendente para a janela de verdade confirmar.
-        // "guardado" diz se o pedido ficou mesmo guardado (a janela só promete isso quando é verdade).
+        // A change without the window key: the request became pending for the real window to confirm.
+        // "guardado" says whether the request really was stored (the window only promises that when it is true).
         if (textoErro(e) === 'confirmar') return json(res, 403, { ok: false, erro: 'confirmar', guardado: (e as { guardado?: unknown }).guardado === true })
-        // Plano de uso avançado sem a marca "li os avisos": nada foi criado.
+        // An advanced-use plan without the read-the-warnings check: nothing was created.
         if (textoErro(e) === 'avisos') return json(res, 400, { ok: false, erro: 'avisos' })
-        // Argumento inválido é erro de quem chamou, não do agente.
+        // An invalid argument is the caller's error, not the agent's.
         if (e instanceof Error && e.name === 'ErroArgumento') {
           o.log.aviso('argumento recusado', { metodo, erro: textoErro(e) })
           return json(res, 400, { ok: false, erro: 'argumento' })
         }
-        // A causa fica no registro; quem chamou recebe só um aviso genérico (a mensagem pode ter caminhos do usuário).
+        // The cause stays in the log; the caller only receives a generic warning (the message may have user paths).
         o.log.erro('chamada falhou', { metodo, erro: textoErroSemCaminho(e), codigo: (e as NodeJS.ErrnoException)?.code })
         return json(res, 500, { ok: false, erro: 'interno' })
       }
     }
-    // A janela troca o código que veio no # da URL pela chave dela (uma vez só, em até 2 minutos).
+    // The window exchanges the code that came in the URL # for its key (only once, within 2 minutes).
     if (caminho === '/api/janela') {
       const codigo = (corpo as { codigo?: unknown })?.codigo
       const ate = typeof codigo === 'string' ? reivindicacoes.get(codigo) : undefined
@@ -345,8 +345,8 @@ export function criarServidor(o: ServidorOpcoes) {
       if (!ate || ate < Date.now()) return json(res, 403, { erro: 'janela' })
       return json(res, 200, { janela: janelas.nova() })
     }
-    // Janela sem chave: o agente abre outra pelo caminho de entrada, onde a pessoa confirma.
-    // Uma janela por vez: pedidos seguidos (de uma aba sem chave, ou de quem só tem o cookie) se juntam na que acabou de abrir.
+    // A window without a key: the agent opens another one through the entry path, where the user confirms.
+    // One window at a time: consecutive requests (from a tab without a key, or from whoever only has the cookie) merge into the one that just opened.
     if (caminho === '/api/nova-janela') {
       const agora = Date.now()
       if (agora - ultimaJanela >= INTERVALO_NOVA_JANELA) {
@@ -361,7 +361,7 @@ export function criarServidor(o: ServidorOpcoes) {
       o.aoPedido?.(ids as string[])
       return json(res, 200, { ok: true })
     }
-    // Abrir uma janela nova e desligar: só o terminal (o código secreto), nunca o cookie.
+    // Opening a new window and shutting down: only the terminal (the secret code), never the cookie.
     if (caminho === '/api/entrada' || caminho === '/api/desligar') {
       if (!doTerminal(req)) return json(res, 403, { erro: 'terminal' })
     }
@@ -386,7 +386,7 @@ export function criarServidor(o: ServidorOpcoes) {
         return pagina(res, 403, 'Specialist Agent', 'Abra o Specialist Agent pelo atalho do computador ou rode <code>specialist-agent abrir</code> no terminal.')
       }
       res.setHeader('Set-Cookie', `${nomeDoCookie(porta)}=${encodeURIComponent(cookie)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`)
-      // O código que vira a chave da janela vai no #: fica só no navegador, nunca num pedido nem no cookie.
+      // The code that becomes the window key goes in the #: it stays only in the browser, never in a request nor in the cookie.
       const destino = destinoSeguro(url.searchParams.get('ir')).split('#')[0]
       res.writeHead(302, { Location: `${destino}#sa-janela=${novaReivindicacao()}`, 'Cache-Control': 'no-store' })
       return res.end()
@@ -402,7 +402,7 @@ export function criarServidor(o: ServidorOpcoes) {
     },
     novoCodigoDeEntrada,
     iniciar(): Promise<number> {
-      // Porta ocupada (outro usuário, outro programa): tenta as seguintes da faixa. A porta 0 (qualquer livre) não precisa.
+      // Port taken (another user, another program): tries the next ones in the range. Port 0 (any free one) does not need to.
       const tentar = (pedida: number): Promise<number> =>
         new Promise((ok, falha) => {
           const s = createServer((req, res) => {
@@ -429,7 +429,7 @@ export function criarServidor(o: ServidorOpcoes) {
             return await tentar(p)
           } catch (e) {
             const codigo = (e as NodeJS.ErrnoException)?.code
-            // No Windows, porta em faixa reservada (Hyper-V, WSL, Docker) ou presa por outro programa dá EACCES, não EADDRINUSE.
+            // On Windows, a port in a reserved range (Hyper-V, WSL, Docker) or held by another program gives EACCES, not EADDRINUSE.
             const passa = codigo === 'EADDRINUSE' || (codigo === 'EACCES' && process.platform === 'win32')
             if (!passa || p >= ultima) throw e
             o.log.aviso('porta ocupada, tentando a seguinte', { porta: p, codigo })

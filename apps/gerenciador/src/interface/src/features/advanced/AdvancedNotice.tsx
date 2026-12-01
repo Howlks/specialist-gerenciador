@@ -1,12 +1,12 @@
-// Uso avançado: o aviso de risco de itens e packs marcados com "avancado" no catálogo.
-// Aparece na gaveta do item, no cartão do pack e no plano de instalação, onde é preciso confirmar a leitura.
+// Advanced use: the risk warning of items and packs marked with "avancado" in the catalog.
+// Appears in the item drawer, on the pack card and in the install plan, where the reading must be confirmed.
 import type { CatalogItem, Pack } from '../../../../shared/catalog'
 import { Icon } from '../../components/Icon'
 import { advancedPacksOf, isAdvanced } from '../../lib/catalog'
 import { useI18n, useUi } from '../../state/context'
 import s from './Advanced.module.css'
 
-/** O aviso completo de um item: o risco, a rede (quando ele abre uma porta), o dos packs de uso avançado e a regra. */
+/** The full warning of an item: the risk, the network (when it opens a port), the one of the advanced-use packs and the rule. */
 export function AdvancedItemNotice({ item }: { item: CatalogItem }) {
   const { t, tx, ptx } = useI18n()
   const packs = advancedPacksOf(item.id, useUi((st) => st.catalog.pacotes))
@@ -34,7 +34,7 @@ export function AdvancedItemNotice({ item }: { item: CatalogItem }) {
   )
 }
 
-/** No cartão do pack: o risco do pack e os nomes dos itens de uso avançado que ele tem. */
+/** On the pack card: the risk of the pack and the names of the advanced-use items it has. */
 export function AdvancedPackNotice({ pack, items }: { pack: Pack; items: CatalogItem[] }) {
   const { t, tx, ptx } = useI18n()
   const marked = items.filter(isAdvanced)
@@ -51,7 +51,7 @@ export function AdvancedPackNotice({ pack, items }: { pack: Pack; items: Catalog
   )
 }
 
-/** No plano: cada aviso, e a caixa "li os avisos", que libera o botão de instalar. */
+/** In the plan: each warning, and the "li os avisos" box, which enables the install button. */
 export function AdvancedPlanNotice({ items, packs, acked, onAck }: { items: CatalogItem[]; packs: Pack[]; acked: boolean; onAck: (v: boolean) => void }) {
   const { t, tx, ptx } = useI18n()
   if (!items.length && !packs.length) return null

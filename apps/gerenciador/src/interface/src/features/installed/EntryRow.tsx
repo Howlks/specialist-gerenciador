@@ -16,7 +16,7 @@ interface Props {
   busy: boolean
 }
 
-/** Uma linha da lista de instalados: ligar e desligar, status, uso e atalhos. */
+/** A row of the installed list: enable and disable, status, usage and shortcuts. */
 export function EntryRow({ entry: e, name, kindLabel, busy }: Props) {
   const { t } = useI18n()
   const a = useActions()

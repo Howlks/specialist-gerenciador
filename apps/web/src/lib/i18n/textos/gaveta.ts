@@ -1,4 +1,4 @@
-// Gaveta de detalhes de um item, "já tenho" e afiliados.
+// Item details drawer, "já tenho" and affiliates.
 export const gaveta = {
   "dr.aria": ["Detalhes do projeto", "Project details"],
   "dr.kind": ["Tipo", "Type"],

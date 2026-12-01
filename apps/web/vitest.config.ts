@@ -9,9 +9,9 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['test/**/*.test.{ts,tsx}'],
     setupFiles: ['test/preparar.ts'],
-    // O idioma sai do fuso e do idioma do sistema: os testes rodam como no Brasil em qualquer máquina.
+    // The language comes from the system time zone and language: the tests run as in Brazil on any machine.
     env: { TZ: 'America/Sao_Paulo', LANG: 'pt_BR.UTF-8' },
-    // As telas em jsdom demoram mais numa máquina ocupada: o limite padrão de 5 s derruba testes que passam.
+    // Screens in jsdom take longer on a busy machine: the default 5 s limit kills tests that pass.
     testTimeout: 30000,
   },
 })

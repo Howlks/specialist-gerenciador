@@ -29,8 +29,8 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
     return { key: i.id, icon: 'check', tone: 'ok', name, note: i.why ? t('plan.why', tx(byId[i.why], 'name')) : undefined }
   })
   const warns = planWarnings(plan, byId, catalog, (m) => tx(m, 'name'), t)
-  // Uso avançado: os itens marcados que vão ser instalados e os packs de uso avançado que valem para eles
-  // (mesmo instalando só uma parte do pack, por um código SA- ou pelo "completar") ou que vêm inteiros no plano.
+  // Advanced use: the marked items that will be installed and the advanced-use packs that apply to them
+  // (even installing only part of the pack, through an SA- code or through "completar") or that come whole in the plan.
   const [acked, setAcked] = useState(false)
   const advItems = active.map((i) => byId[i.id]).filter((m) => !!m && isAdvanced(m))
   const advPacks = advancedPacksForPlan(
@@ -91,7 +91,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
   )
 }
 
-/** Plano de instalação para conferir antes: itens, ferramentas que faltam, avisos e comandos. */
+/** Install plan to review beforehand: items, missing tools, warnings and commands. */
 export function PlanModal({ plan, from }: { plan: Plan | null; from: RequestOrigin }) {
   const { t } = useI18n()
   const a = useActions()

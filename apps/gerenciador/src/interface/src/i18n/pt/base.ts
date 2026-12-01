@@ -1,4 +1,4 @@
-// Textos da janela em português: menu, instalados, descobrir e packs.
+// Window texts in Portuguese: menu, installed, discover and packs.
 import type { Dict } from '../types'
 
 export const base = {
