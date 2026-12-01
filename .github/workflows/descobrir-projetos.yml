@@ -1,9 +1,9 @@
 name: Descobrir projetos
 
-# Toda quinta procura projetos populares que ainda não estão no catálogo
-# e abre uma issue para a curadoria decidir. Nada entra sozinho.
-# Desligada até o dono ligar: push, agenda e eventos só rodam com a variável do repositório SA_AUTOMACAO=ligada
-# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLISHING.md.
+# Every Thursday, looks for popular projects that are not in the catalog yet
+# and opens an issue for the curation to decide. Nothing gets in on its own.
+# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
   schedule:
     - cron: "41 10 * * 4"

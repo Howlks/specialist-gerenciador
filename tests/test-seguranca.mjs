@@ -1,4 +1,4 @@
-// Testes da verificação de segurança: regras de instalação, varredura do código e o selo do catálogo público.
+// Security check tests: install rules, code scan and the seal of the public catalog.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -111,7 +111,7 @@ test("risco: o item só instala com o aviso de uso avançado e sai dos packs com
   assert.equal(item.seg.nivel, "risco");
   assert.equal(item.avancado, 1);
   assert.ok(item.risco && item.en.risco);
-  // O aviso fala da análise, nunca de verificação, checagem garantida ou projeto seguro.
+  // The warning talks about the analysis, never about verification, a guaranteed check or a safe project.
   const promessa = /verifica|verified|verify|check|seguro|safe|garantid|guarantee/i;
   assert.doesNotMatch(item.risco, promessa);
   assert.doesNotMatch(item.en.risco, promessa);

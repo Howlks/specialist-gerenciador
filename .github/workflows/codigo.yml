@@ -1,7 +1,7 @@
 name: Segurança do código
 
-# Análise do código do próprio projeto (CodeQL) e nota da OpenSSF Scorecard.
-# As duas só são grátis em repositório público: com o repositório fechado, os jobs são pulados.
+# Analysis of the project's own code (CodeQL) and the OpenSSF Scorecard score.
+# Both are free only in a public repository: with the repository private, the jobs are skipped.
 on:
   push:
     branches: [v3]

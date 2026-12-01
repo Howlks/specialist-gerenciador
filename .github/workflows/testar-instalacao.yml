@@ -1,11 +1,11 @@
 name: Testar a instalação
 
-# Instala o Specialist Agent de verdade, pelo mesmo comando do site, no Windows, no Mac e no Linux:
-# gera o pacote, roda o instalador do site (instalar.ps1 ou instalar.sh) com ele, confere o agente
-# (só em 127.0.0.1, janela com CSP, API recusando quem não tem o código, atalhos, início automático
-# e qual Node ele usa) e desinstala. Cada caso põe o instalador numa situação que a pessoa pode ter:
-# pasta pessoal com espaço e acento, Node 18 no PATH (velho: o instalador baixa o Node.js oficial)
-# e Node de um gerenciador de versões no PATH (muda de lugar: o instalador também baixa o oficial).
+# Really installs Specialist Agent, with the same command as the site, on Windows, Mac and Linux:
+# builds the package, runs the site's installer (instalar.ps1 or instalar.sh) with it, checks the agent
+# (only on 127.0.0.1, window with CSP, API rejecting whoever lacks the code, shortcuts, autostart
+# and which Node it uses) and uninstalls. Each case puts the installer in a situation the user may have:
+# home folder with a space and an accent, Node 18 on the PATH (old: the installer downloads the official Node.js)
+# and Node from a version manager on the PATH (it moves: the installer also downloads the official one).
 on:
   workflow_call:
     inputs:
@@ -23,9 +23,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # node: o Node que o agente tem de usar no fim (sistema: o do PATH; proprio: o que o instalador baixa).
-          # casa: acento troca a pasta pessoal (HOME ou USERPROFILE) por uma com espaço e acento.
-          # antes: o que fica na frente do PATH só no passo de instalar (node18, ou nvm: um node em ~/.nvm).
+          # node: the Node the agent must use in the end (sistema: the one on the PATH; proprio: the one the installer downloads).
+          # casa: acento replaces the home folder (HOME or USERPROFILE) with one that has a space and an accent.
+          # antes: what goes in front of the PATH only in the install step (node18, or nvm: a node in ~/.nvm).
           - os: ubuntu-latest
             node: sistema
             casa: acento
@@ -68,11 +68,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pacote"
           npm pack -w specialist-agent --pack-destination "$RUNNER_TEMP/pacote"
           ls -la "$RUNNER_TEMP/pacote"
-      # Depois do npm ci e do npm pack: daqui em diante todos os passos usam a pasta pessoal nova.
-      # O nome é montado pelo Node, letra por letra, para o acento não depender da página de código do shell.
-      # No Windows, o menu Iniciar, a pasta Inicializar e a área de trabalho saem de %USERPROFILE%, e o
-      # GetFolderPath devolve vazio para pasta que não existe: elas são criadas na casa nova, e o APPDATA
-      # passa a apontar para lá, como numa conta de verdade com acento no nome.
+      # After npm ci and npm pack: from here on every step uses the new home folder.
+      # The name is built by Node, letter by letter, so the accent does not depend on the shell's code page.
+      # On Windows, the Start menu, the Startup folder and the desktop come from %USERPROFILE%, and
+      # GetFolderPath returns empty for a folder that does not exist: they are created in the new home, and APPDATA
+      # points there too, as in a real account with an accent in the name.
       - name: Pasta pessoal com espaço e acento
         if: matrix.casa == 'acento'
         shell: bash
@@ -143,7 +143,7 @@ jobs:
       - name: Conferir a desinstalação
         shell: bash
         run: |
-          # No Windows a pasta sai logo depois que o agente fecha (o Node em uso não deixa apagar antes).
+          # On Windows the folder goes away right after the agent closes (the Node in use does not allow deleting it before).
           sleep 8
           node scripts/conferir-agente.mjs --removido
       - name: Registro do agente (se algo falhou)

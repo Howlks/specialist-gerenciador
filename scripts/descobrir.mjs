@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Procura projetos novos e populares que ainda não estão no catálogo e escreve
-// uma lista em Markdown para a curadoria. Nada entra no catálogo sozinho: a Action
-// abre uma issue e uma pessoa decide o que vale a pena.
+// Looks for new and popular projects that are not in the catalog yet and writes
+// a Markdown list for the curation. Nothing gets into the catalog on its own: the Action
+// opens an issue and a person decides what is worth it.
 //
-// Uso: GITHUB_TOKEN=seu_token node scripts/descobrir.mjs > candidatos.md
+// Usage: GITHUB_TOKEN=seu_token node scripts/descobrir.mjs > candidatos.md
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,7 +23,7 @@ const ignorar = new Set(
 );
 
 const dia = (dias) => new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10);
-// Cada busca tem um tema; o limite de estrelas segue a regra da vitrine (500+)
+// Each search has a topic; the star threshold follows the showcase rule (500+)
 const BUSCAS = [
   ["Claude Code", `topic:claude-code stars:>=500 pushed:>=${dia(60)}`],
   ["Plugins do Claude Code", `topic:claude-code-plugin stars:>=300 pushed:>=${dia(60)}`],
@@ -66,7 +66,7 @@ for (const [tema, q] of BUSCAS) {
   await new Promise((r) => setTimeout(r, 2200));
 }
 
-if (!secoes.length) process.exit(0); // nada novo: a Action não abre issue
+if (!secoes.length) process.exit(0); // nothing new: the Action does not open an issue
 
 const linha = (r) =>
   `- [ ] [${r.full_name}](${r.html_url}) ★ ${r.stargazers_count.toLocaleString("pt-BR")} · ${r.license?.spdx_id || "sem licença"} · ` +

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Varredura semanal do código das skills, plugins, mods e conectores do catálogo.
-// Uso: node scripts/seguranca.mjs              (só o que mudou desde a última vez)
-//      node scripts/seguranca.mjs --forcar     (varre tudo de novo)
-//      node scripts/seguranca.mjs --so a,b     (só esses ids)
-//      node scripts/seguranca.mjs --falhar-em-risco   (não grava; sai com erro se algum item ficar em risco)
-// Baixa só os arquivos pequenos de texto (clone raso), procura padrões perigosos e salva em data/seguranca.json.
-// Os pacotes que cada item roda por npx ou uvx são conferidos toda vez no registro (npm, PyPI) e no banco de falhas OSV:
-// um pacote pode virar perigoso sem o repositório mudar. SA_NO_NET=1 pula essa parte.
-// As checagens que não dependem do código (origem, licença, manutenção...) são feitas no build.
+// Weekly scan of the code of the catalog's skills, plugins, mods and connectors.
+// Usage: node scripts/seguranca.mjs              (only what changed since last time)
+//      node scripts/seguranca.mjs --forcar     (scans everything again)
+//      node scripts/seguranca.mjs --so a,b     (only these ids)
+//      node scripts/seguranca.mjs --falhar-em-risco   (does not write; exits with an error if any item ends up at risk)
+// Downloads only the small text files (shallow clone), looks for dangerous patterns and saves to data/seguranca.json.
+// The packages each item runs through npx or uvx are checked every time in the registry (npm, PyPI) and in the OSV vulnerability database:
+// a package can become dangerous without the repository changing. SA_NO_NET=1 skips this part.
+// The checks that do not depend on the code (source, license, maintenance...) are done in the build.
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -55,7 +55,7 @@ async function json(url, opcoes = {}) {
   }
 }
 
-// Última versão, data de publicação e falhas conhecidas de um pacote. Sem resposta, devolve {} e nada é marcado.
+// Latest version, publish date and known failures of a package. Without an answer, returns {} and nothing is flagged.
 async function consultarPacote(p) {
   const info = {};
   if (p.eco === "npm") {
@@ -88,8 +88,8 @@ async function cabeca(repo) {
   return /^([0-9a-f]{40})/.exec(r.out)?.[1] || null;
 }
 
-// Clona raso, sem baixar arquivo grande, e lê só os arquivos que interessam.
-// Achado que só informa aparece uma vez por tipo; alerta e risco, uma vez por arquivo.
+// Shallow clone, without downloading large files, and reads only the files that matter.
+// A finding that only informs shows up once per type; alert and risk, once per file.
 const repetido = (lista, x) => lista.some((y) => y.id === x.id && (x.nivel === "info" ? y.nivel === "info" : y.arquivo === x.arquivo));
 
 async function varrerRepo(repo) {
@@ -126,7 +126,7 @@ async function varrerRepo(repo) {
   }
 }
 
-// Pacotes de cada repositório: os dos arquivos varridos mais os dos comandos de instalação do catálogo.
+// Packages of each repository: those of the scanned files plus those of the catalog's install commands.
 async function conferirPacotes(catalogo, dados, so, hoje) {
   const porRepo = new Map();
   for (const m of catalogo.itens) {
@@ -155,8 +155,8 @@ async function conferirPacotes(catalogo, dados, so, hoje) {
   console.log(`Pacotes conferidos: ${visto.size}. Achados em pacotes: ${total}.`);
 }
 
-// Para o pull request: monta o selo com o resultado desta rodada, sem gravar, e recusa item em risco.
-// A revisão da curadoria (data/seguranca-revisao.json) vale por cima: é o jeito de aceitar um falso alarme.
+// For the pull request: builds the seal with the result of this run, without writing, and rejects an item at risk.
+// The curation review (data/seguranca-revisao.json) overrides it: it is the way to accept a false alarm.
 function conferir(catalogo, dados) {
   const ler = (nome) => JSON.parse(readFileSync(join(RAIZ, "data", nome), "utf8"));
   const pub = montarCatalogoPublico({ catalogo, estatisticas: ler("estatisticas.json"), config: ler("config.json"), seguranca: dados });
@@ -191,7 +191,7 @@ async function principal() {
         continue;
       }
       const r = await varrerRepo(repo);
-      // Sem conseguir baixar, o resultado anterior fica: um erro de rede não pode apagar um alerta.
+      // Unable to download, the previous result stays: a network error must not erase an alert.
       if (r.erro && antes && !antes.erro) {
         console.log(`!  ${repo} (não deu para baixar; fica o resultado de ${antes.verificadoEm})`);
         continue;

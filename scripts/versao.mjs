@@ -1,27 +1,27 @@
 #!/usr/bin/env node
-// Versão do produto: uma só para o app e para o pacote do npm.
-// Decide a próxima pelos commits desde a última tag (padrão "tipo(escopo): mensagem"):
-//   feat → versão nova (3.1.0); fix, perf, refactor, revert → correção (3.0.1);
-//   "!" depois do tipo ou "BREAKING CHANGE" no texto → versão grande (4.0.0);
-//   só docs, ci, chore, test, style ou build → não lança nada.
-// Sem a tag da versão que está no package.json (primeira vez), lança essa versão.
+// Product version: a single one for the app and for the npm package.
+// Picks the next one from the commits since the last tag (pattern "tipo(escopo): mensagem"):
+//   feat -> new version (3.1.0); fix, perf, refactor, revert -> fix (3.0.1);
+//   "!" after the type or "BREAKING CHANGE" in the text -> major version (4.0.0);
+//   only docs, ci, chore, test, style or build -> releases nothing.
+// Without the tag of the version in package.json (first time), releases that version.
 //
-// Uso:
-//   node scripts/versao.mjs [--tipo auto|patch|minor|major]   escreve lancar=, versao= e tag= (para o GITHUB_OUTPUT)
-//   node scripts/versao.mjs --aplicar 3.1.0                    grava a versão nos package.json do produto
-//   node scripts/versao.mjs --notas                            notas da versão em Markdown, desde a última tag
+// Usage:
+//   node scripts/versao.mjs [--tipo auto|patch|minor|major]   writes lancar=, versao= and tag= (for GITHUB_OUTPUT)
+//   node scripts/versao.mjs --aplicar 3.1.0                    writes the version to the product's package.json files
+//   node scripts/versao.mjs --notas                            release notes in Markdown, since the last tag
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-/** Onde a versão do produto fica. O app e o pacote do npm saem sempre com o mesmo número. */
+/** Where the product version lives. The app and the npm package always come out with the same number. */
 export const ARQUIVOS = ["package.json", "packages/cli/package.json", "apps/gerenciador/package.json"];
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
 const ORDEM = { patch: 1, minor: 2, major: 3 };
 
-/** O peso de um commit: major, minor, patch ou null (não lança). */
+/** The weight of a commit: major, minor, patch or null (does not release). */
 export function classificar(mensagem) {
   const [titulo = "", ...resto] = String(mensagem).split("\n");
   const m = titulo.match(/^(\w+)(\([^)]*\))?(!)?:\s/);
@@ -41,7 +41,7 @@ export function somar(versao, tipo) {
   return `${maj}.${min}.${pat + 1}`;
 }
 
-/** Decide se lança e qual número. `tags` são as versões já publicadas (sem o "v"). */
+/** Decides whether it releases and which number. `tags` are the versions already published (without the "v"). */
 export function proximaVersao({ atual, tags, commits, tipo = "auto" }) {
   if (!tags.includes(atual)) return { lancar: true, versao: atual };
   const pesos = commits.map(classificar).filter(Boolean);
@@ -52,7 +52,7 @@ export function proximaVersao({ atual, tags, commits, tipo = "auto" }) {
 
 const TITULOS = { minor: "Novidades", patch: "Correções e melhorias", major: "Mudanças grandes" };
 
-/** Notas da versão agrupadas, só com o título de cada commit (sem o tipo). */
+/** Release notes grouped, with only the title of each commit (without the type). */
 export function notas(commits) {
   const grupos = { major: [], minor: [], patch: [] };
   for (const c of commits) {

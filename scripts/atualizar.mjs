@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Atualiza data/estatisticas.json com dados do GitHub: estrelas, contribuidores,
-// apoio (FUNDING.yml), licença, último push, criação, se o repositório foi arquivado, a linguagem principal
-// e o tamanho do repositório (KB, o que um clone baixa).
+// Updates data/estatisticas.json with GitHub data: stars, contributors,
+// support (FUNDING.yml), license, last push, creation, whether the repository was archived, the main language
+// and the repository size (KB, what a clone downloads).
 //
-// Roda toda semana pelo GitHub Actions (.github/workflows/atualizar-catalogo.yml),
-// usando o GITHUB_TOKEN que a própria Action fornece. Custo zero.
+// Runs every week through GitHub Actions (.github/workflows/atualizar-catalogo.yml),
+// using the GITHUB_TOKEN that the Action itself provides. Zero cost.
 //
-// Uso local: GITHUB_TOKEN=seu_token node scripts/atualizar.mjs [--rest]
-//   --rest  usa só a API REST de busca (sem GraphQL); não atualiza contribuidores nem apoio.
+// Local use: GITHUB_TOKEN=seu_token node scripts/atualizar.mjs [--rest]
+//   --rest  uses only the REST search API (no GraphQL); does not update contributors or support.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,7 +40,7 @@ async function pedir(url, opcoes = {}, tentativa = 1) {
   return resp;
 }
 
-// GraphQL: até 25 repositórios por consulta
+// GraphQL: up to 25 repositories per query
 async function viaGraphQL(lista) {
   const dados = {};
   for (let i = 0; i < lista.length; i += 25) {
@@ -76,7 +76,7 @@ async function viaGraphQL(lista) {
   return dados;
 }
 
-// Busca REST: 6 repositórios por consulta (plano B, também funciona sem GraphQL)
+// REST search: 6 repositories per query (plan B, also works without GraphQL)
 async function viaBusca(lista) {
   const dados = {};
   for (let i = 0; i < lista.length; i += 6) {
@@ -98,15 +98,15 @@ async function viaBusca(lista) {
         tamanho: Number.isFinite(it.size) ? it.size : null,
       };
     }
-    await espera(2200); // a busca aceita 30 consultas por minuto
+    await espera(2200); // search accepts 30 queries per minute
   }
   return dados;
 }
 
-// Contribuidores: a última página da lista com 1 por página dá o total aproximado
+// Contributors: the last page of the list with 1 per page gives the approximate total
 async function contarContribuidores(repo) {
   const resp = await pedir(`${API}/repos/${repo}/contributors?per_page=1&anon=1`);
-  if (!resp.ok) return null; // listas enormes devolvem erro; mantemos o valor anterior
+  if (!resp.ok) return null; // huge lists return an error; we keep the previous value
   const link = resp.headers.get("link") || "";
   const ultima = link.match(/[?&]page=(\d+)>; rel="last"/);
   if (ultima) return Number(ultima[1]);

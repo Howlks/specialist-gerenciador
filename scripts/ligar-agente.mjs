@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Liga o site (app.json e o comando de instalação) ao pacote do agente publicado numa Release do GitHub.
-// Uso: node scripts/ligar-agente.mjs v3.2.0 caminho/do/specialist-agent-3.2.0.tgz [dono/repositorio]
-// A Action "Lançar versão" roda isto sozinha antes de criar a Release. O sha256 é o do arquivo que vai para a Release.
+// Links the site (app.json and the install command) to the agent package published in a GitHub Release.
+// Usage: node scripts/ligar-agente.mjs v3.2.0 path/to/specialist-agent-3.2.0.tgz [owner/repository]
+// The "Lançar versão" Action runs this on its own before creating the Release. The sha256 is that of the file that goes to the Release.
 //
 // Owner transition: this repository is now Howlks/specialist-gerenciador and its old name, HerbertJulio/specialist-agent,
 // redirects here. Installed 3.2.0 agents only accept packages from github.com/HerbertJulio/specialist-agent, so the

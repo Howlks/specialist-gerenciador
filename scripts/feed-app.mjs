@@ -1,6 +1,6 @@
-// Feed lido pelo agente local (catalog/app.json, publicado no site em /app.json): a versão e o pacote do agente,
-// afiliados e apoio. Só leva dados públicos, campo por campo: nunca o responsável,
-// e-mail, CNPJ ou a chave Pix (o app só precisa saber se existe Pix). Sem anúncios e sem patrocínio pago.
+// Feed read by the local agent (catalog/app.json, published on the site at /app.json): the agent version and package,
+// affiliates and support. It carries only public data, field by field: never the person in charge,
+// e-mail, CNPJ or the Pix key (the app only needs to know whether Pix exists). No ads and no paid sponsorship.
 
 const texto = (v) => (typeof v === "string" ? v : "");
 

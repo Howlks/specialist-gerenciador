@@ -1,5 +1,5 @@
-# Atualizações de dependência, sempre para a v3. Só versão publicada há pelo menos 7 dias (cooldown):
-# pacote sequestrado costuma ser descoberto e removido nesse prazo.
+# Dependency updates, always to v3. Only versions published at least 7 days ago (cooldown):
+# a hijacked package is usually found and removed within that time.
 version: 2
 updates:
   - package-ecosystem: npm

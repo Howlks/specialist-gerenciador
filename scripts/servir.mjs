@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Servidor local, sem dependências, para ver o site exportado (apps/web/out) como no GitHub Pages.
-// Uso: npm run build && npm run servir   (abre em http://localhost:4321)
+// Local server, with no dependencies, to view the exported site (apps/web/out) as on GitHub Pages.
+// Usage: npm run build && npm run servir   (opens at http://localhost:4321)
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
@@ -36,7 +36,7 @@ createServer(async (req, res) => {
     res.writeHead(200, { "content-type": TIPOS[extname(arquivo)] || "application/octet-stream", "cache-control": "no-store" });
     res.end(conteudo);
   } catch {
-    // como o GitHub Pages: endereço que não existe recebe o 404.html
+    // like GitHub Pages: an address that does not exist gets the 404.html
     const pagina = await readFile(join(PASTA, "404.html")).catch(() => "Não encontrado");
     res.writeHead(404, { "content-type": "text/html; charset=utf-8" }).end(pagina);
   }

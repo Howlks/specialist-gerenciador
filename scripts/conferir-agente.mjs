@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Confere a instalação de verdade do Specialist Agent (a Action "Testar a instalação" roda isto depois do instalador).
-// Uso: node scripts/conferir-agente.mjs [--removido] [--node=sistema|proprio]
-//   sem opção: o agente está no ar só em 127.0.0.1, serve a janela com CSP, a API recusa quem não tem o código,
-//              o código de entrada de uso único funciona, e os atalhos e o início automático existem;
-//   --node=proprio: o instalador baixou o Node próprio, e o agente no ar e o comando no terminal usam ele;
-//   --node=sistema: o instalador aceitou o Node do sistema (não baixou outro), e o agente no ar usa ele;
-//   --removido: depois do "agente remover --tudo", não sobrou agente, atalho, início automático nem porta aberta.
+// Checks the real install of Specialist Agent (the "Testar a instalação" Action runs this after the installer).
+// Usage: node scripts/conferir-agente.mjs [--removido] [--node=sistema|proprio]
+//   no flag: the agent is running only on 127.0.0.1, serves the window with CSP, the API rejects whoever lacks the code,
+//              the single-use entry code works, and the shortcuts and the autostart exist;
+//   --node=proprio: the installer downloaded its own Node, and the running agent and the terminal command use it;
+//   --node=sistema: the installer accepted the system Node (did not download another), and the running agent uses it;
+//   --removido: after "agente remover --tudo", no agent, shortcut, autostart or open port is left.
 import { execFileSync } from "node:child_process";
 import { request } from "node:http";
 import { existsSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
@@ -37,7 +37,7 @@ const pedir = async (url, init = {}) => {
   }
 };
 
-/** O fetch não deixa trocar o Host: aqui vai pelo http do Node, como faria um ataque de DNS rebinding. */
+/** fetch does not allow changing the Host: here it goes through Node's http, as a DNS rebinding attack would. */
 const statusComHost = (porta, host) =>
   new Promise((fim) => {
     const r = request({ host: "127.0.0.1", port: porta, path: "/saude", headers: { host } }, (res) => {
@@ -77,7 +77,7 @@ const saude = await pedir(`${base}/saude`);
 const s = saude && (await saude.json());
 ok(s?.app === "specialist-agent" && s.versao === versao, `agente no ar na versão ${versao}`);
 
-/** O executável do processo do agente (o pid vem de /saude), com os links resolvidos. */
+/** The executable of the agent process (the pid comes from /saude), with the links resolved. */
 function executavel(pid) {
   if (!Number.isInteger(pid)) return "";
   try {
@@ -135,7 +135,7 @@ ok(entrou?.status === 302 && /HttpOnly; SameSite=Strict/.test(entrou.headers.get
 ok((await pedir(`${base}/entrar?c=${codigo}`))?.status === 403, "o código de entrada vale uma vez só");
 const cookie = (entrou?.headers.get("set-cookie") || "").split(";")[0];
 ok(!cookie.includes(estado.token), "o cookie da janela não é o código secreto");
-// O cookie só vale para quem se diz da própria janela (Origin deste endereço): o navegador manda isso sozinho, o fetch do Node não.
+// The cookie only works for whoever says it comes from the window itself (Origin of this address): the browser sends this on its own, Node's fetch does not.
 const daJanela = { "content-type": "application/json", cookie, origin: base };
 ok((await pedir(`${base}/api/chamar/install`, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify([["context7"]]) }))?.status === 401, "o cookie repetido sem Origin (fora da janela): recusado");
 const soCookie = await pedir(`${base}/api/chamar/install`, { method: "POST", headers: daJanela, body: JSON.stringify([["context7"]]) });
@@ -146,8 +146,8 @@ const ips = Object.values(networkInterfaces()).flat().filter((i) => i && i.famil
 for (const ip of ips.slice(0, 3)) ok(!(await pedir(`http://${ip}:${estado.porta}/saude`)), `não responde pela rede (${ip})`);
 
 /**
- * No Windows, o atalho tem de apontar para o que existe: o Node (TargetPath) e o carregador (o primeiro argumento, entre
- * aspas). O caminho do atalho vai pelo ambiente e a resposta volta só em ASCII, para o acento não depender da página de código.
+ * On Windows, the shortcut must point to what exists: Node (TargetPath) and the loader (the first argument, in
+ * quotes). The shortcut path goes through the environment and the answer comes back only in ASCII, so the accent does not depend on the code page.
  */
 function atalhoAponta(lnk) {
   const ps = `$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:SA_ATALHO)
