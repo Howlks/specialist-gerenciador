@@ -1,6 +1,6 @@
 // Textos do catálogo no idioma da janela e as cores de cada tipo.
-import type { Catalog, CatalogItem, CatalogLabels, Pack } from '../../../shared/catalog'
-import { advancedPacksForPlan as coreAdvancedPacksForPlan } from '@specialist-agent/core/catalog'
+import type { Catalog, CatalogItem, CatalogLabels, Pack, SecurityLevel } from '../../../shared/catalog'
+import { advancedPacksForPlan as coreAdvancedPacksForPlan, securityLevel as coreSecurityLevel } from '@specialist-agent/core/catalog'
 import type { Lang } from '../../../shared/types'
 
 type TextField = 'name' | 'sub' | 'what' | 'run' | 'note' | 'risco' | 'rede'
@@ -48,10 +48,10 @@ export function catalogText(cat: Catalog | null, lang: Lang) {
 export type CatalogText = ReturnType<typeof catalogText>
 
 /** Nível de segurança: o revisado pela curadoria vale mais que o automático. */
-export const securityLevel = (m: CatalogItem | null | undefined) => (m?.seg ? m.seg.revisado?.nivel || m.seg.nivel : null)
+export const securityLevel = (m: CatalogItem | null | undefined) => coreSecurityLevel(m) as SecurityLevel | null
 
 export const SECURITY_TONE = { ok: 'ok', atencao: 'stale', risco: 'dead' } as const
 
-export const isNewItem = (m: CatalogItem, cat: Catalog | null) => (m.gh?.estrelas || 0) < (cat?.limiteEstrelas || 500)
+export const isNewItem = (m: CatalogItem, cat: Catalog | null) => (m.gh?.estrelas || 0) < (cat?.limiteEstrelas ?? 500)
 
 export const siteUrl = (cat: Catalog | null) => cat?.site || 'https://specialistagent.com.br'

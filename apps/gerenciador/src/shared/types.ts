@@ -1,4 +1,5 @@
 // Dados que passam entre o agente local e a janela do gerenciador.
+import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { PC as CorePC } from '@specialist-agent/core/types'
 import type { Catalog, OS } from './catalog.ts'
 
@@ -144,6 +145,8 @@ export interface JobStep {
   auto?: boolean
   lenient?: boolean
   unlessExists?: string
+  /** Com `unlessExists`: a pasta só é reaproveitada se for um clone deste endereço. */
+  cloneOf?: string
   /** Limite do passo exec ou shell, em ms. Vale no lugar dos limites de sempre (15 min sem saída e 2 h no total). */
   timeout?: number
   refreshPath?: boolean
@@ -184,10 +187,17 @@ export interface PlanItem {
   why: string | null
 }
 
+/** Um aviso do plano, montado pelo núcleo (planNotices); a janela escreve o texto no idioma dela. */
+export interface PlanWarning {
+  k: PlanNoticeKind
+  ids: string[]
+}
+
 export interface Plan {
   steps: JobStep[]
   items: PlanItem[]
   prereqs: { id: string; label: string; found: boolean | null }[]
+  warnings: PlanWarning[]
   torch: string
   base: string
 }

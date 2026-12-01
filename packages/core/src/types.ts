@@ -131,7 +131,8 @@ export interface CatalogIndex {
 /** Um passo do plano de instalação. */
 export type Step =
   | { type: 'shell'; cmd: string; cwd?: string; lenient?: boolean; label?: string }
-  | { type: 'exec'; file: string; args: string[]; cwd?: string; unlessExists?: string; label?: string }
+  /** `unlessExists`: pula o passo se a pasta existe; com `cloneOf`, só se ela for um clone desse endereço (senão o passo falha). */
+  | { type: 'exec'; file: string; args: string[]; cwd?: string; unlessExists?: string; cloneOf?: string; label?: string }
   | { type: 'open'; url: string; label?: string; auto?: boolean }
   | { type: 'msg'; text: string; label?: string; manual?: boolean }
   | { type: 'mkdir'; path: string; label?: string }

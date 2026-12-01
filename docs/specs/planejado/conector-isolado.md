@@ -41,7 +41,7 @@ R21. Leitura do sistema, só leitura, por sistema: no Mac, `/usr`, `/bin`, `/Sys
 
 - `packages/core/src/isolamento.ts` (novo) — tipo `Limites`, validação de R1 a R5 e de R18 (lista de rede no Linux) e montagem das opções de R12; sem acesso ao disco, porque o plano roda no navegador
 - `packages/core/src/node/isolamento.ts` (novo) — confere pasta existente, links e raiz (R3)
-- `packages/core/src/plan.ts:84` — `case 'cmd'` embrulha o `claude mcp add` e põe o passo de R20 (R12, R13); `:138` — `PlannedItem` ganha `limites`; `:163` — `PlanOptions` ganha `isolar` e `podeIsolar` (R14)
+- `packages/core/src/plan.ts:84` — `case 'cmd'` embrulha o `claude mcp add` e põe o passo de R20 (R12, R13); `:138` — `PlannedItem` ganha `limites`; `:206` — `PlanOptions` ganha `isolar` e `podeIsolar` (R14)
 - `packages/cli/src/commands/isolar.ts` (novo) — o lançador (R6 a R11)
 - `packages/cli/src/isolamento/` (novo) — `macos.ts` (perfil do `sandbox-exec`), `linux.ts` (argumentos do `bwrap`), `proxy.ts` (R19), `disponivel.ts` (R14, R18)
 - `packages/cli/src/args.ts:9`, `:21`, `:62`, `:68` — comando, apelido `isolate`, opções com valor e opções de cada comando; `packages/cli/src/run.ts:78` — encaminha o comando

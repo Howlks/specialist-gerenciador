@@ -92,7 +92,7 @@ describe('executePlan', () => {
     executePlan(plano(join(pasta, 'base'), [item('a', [clone, node('process.exit(3)')])]))
     expect(existsSync(marca)).toBe(false)
     const texto = linhas.join('\n')
-    expect(texto).toContain('já existe. Vou usar ela.')
+    expect(texto).toContain('já existe. Vou usar ela')
     expect(texto).toContain('Algo deu errado em A')
     expect(texto).not.toContain('Não desfiz')
   })

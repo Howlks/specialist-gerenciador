@@ -58,7 +58,7 @@ R17. Os avisos de `install_plan` juntam os packs de uso avançado pedidos por no
 
 - O `comando` de `ativar_perfil` sai sem `--ia` (`packages/cli/src/mcp/controlador.ts:69`). No terminal, sem `--ia`, o perfil vale no Claude Code quando ele existe (`packages/cli/src/commands/perfil.ts:33`): para um cliente Cursor ou Codex, a prévia é de uma IA e o comando muda outra.
 - No núcleo, `aplicarPerfil`, `restaurar`, `achar` e `carregar` ainda têm `ia = 'claude'` como padrão (`packages/core/src/node/controlador/controlador.ts:284`, `:300`, `:401`, `:429`). O conector sempre passa a IA; outro chamador que não passe cai no Claude Code, contra R12.
-- `install_plan` não passa `has` nem `hasPrereq` (`packages/cli/src/mcp/tools.ts:222`): os pré-requisitos saem sempre com `found: null`, e no Linux todo item instalado com `brew` vira `manual`, mesmo com o `brew` presente (`packages/core/src/plan.ts:90`, `:203`).
+- `install_plan` não passa `has` nem `hasPrereq` (`packages/cli/src/mcp/tools.ts:222`): os pré-requisitos saem sempre com `found: null`, e no Linux todo item instalado com `brew` vira `manual`, mesmo com o `brew` presente (`packages/core/src/plan.ts:90`, `:248`).
 - `search_catalog.total` é o tamanho da página devolvida, não o total de resultados (`packages/cli/src/mcp/tools.ts:186`).
 - `open_in_app` diz "not installed" sempre que `sent` é `false` (`packages/cli/src/mcp/tools.ts:254`), também com o agente instalado que não sobe (`:149-151`) ou que recusa mais de 200 ids depois de expandir os packs (`apps/gerenciador/src/agente/servidor.ts:360`).
 - `LANG` vence `LC_ALL`, ao contrário do POSIX: `LC_ALL=pt_BR` com `LANG=en_US` dá inglês (`packages/cli/src/mcp/tools.ts:27`).

@@ -45,7 +45,7 @@ R17. Sair da tela limpa o `#`, mas o filtro continua guardado. Ao voltar, o `#` 
 ## Falhas conhecidas
 
 - A regra do veredito está copiada na janela e diverge do núcleo. Mac sem RAM informada: o núcleo devolve `none` ("Informe a memória do Mac", `packages/core/src/hardware.ts:213`); a janela calcula memória 0 e devolve `no` ou o veredito de CPU (`apps/gerenciador/src/interface/src/lib/verdict.ts:22`). Assim "Roda no meu PC" tira itens que o núcleo não tiraria.
-- O selo de segurança só informa. Um item com `risco` instala pelo mesmo botão: o plano só pede confirmação para uso avançado (`apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:43`).
+- O selo de segurança só informa. Um item com `risco` instala pelo mesmo botão: o plano só pede confirmação para uso avançado (`apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:41`).
 - O `#descobrir` se perde ao entrar por `/entrar`: o servidor corta o `#` do destino (`apps/gerenciador/src/agente/servidor.ts:347`; veja `sessao-e-chave-da-janela.md`).
 - Valor marcado que fica com contagem 0 está ligado e desligado ao mesmo tempo: não dá para desmarcar, só pelo "Limpar tudo" (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:138`).
 - Um link com `novos=1` conta em "Filtros (n)", mas a tela não tem controle nem efeito para ele (`packages/core/src/filtros.ts:526`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:158`).

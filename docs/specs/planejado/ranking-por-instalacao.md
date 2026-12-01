@@ -48,7 +48,7 @@ R23. Nada liga sozinho: `CONTAGEM_URL` e `contagem.leitura` ficam vazios e o rep
 - `apps/gerenciador/src/agente/controller.ts:220` — `onJobDone`: envio depois de `registry.mark` (R5, R6, R9)
 - `apps/gerenciador/src/agente/contagem.ts` (novo) — monta e manda o pedido (R4, R7 a R9)
 - `apps/gerenciador/src/agente/store.ts:10` — `AJUSTE_VALIDO` ganha `contar`; `apps/gerenciador/src/agente/rpc.ts:212` — `settings` pede a chave (R1, R2)
-- `apps/gerenciador/src/agente/store.ts:7` e `apps/gerenciador/src/shared/types.ts:9` — padrão e tipo (R1)
+- `apps/gerenciador/src/agente/store.ts:7` e `apps/gerenciador/src/shared/types.ts:10` — padrão e tipo (R1)
 - `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:48` — a opção (R3)
 - `scripts/instalacoes.mjs` (novo), `data/config.json` e `.github/workflows/atualizar-catalogo.yml:29` — leitura semanal (R11)
 - `scripts/catalogo-publico.mjs:43` e `scripts/dados.mjs:37` — `inst` no catálogo público (R12)
