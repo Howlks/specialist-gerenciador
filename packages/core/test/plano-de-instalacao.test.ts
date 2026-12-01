@@ -2,7 +2,7 @@
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { indexCatalog, normalizeCatalog } from '../src/catalog.ts'
-import { buildPlan, planNotices, planWarnings } from '../src/plan.ts'
+import { buildPlan, itemSteps, planNotices, planWarnings } from '../src/plan.ts'
 import type { Catalog } from '../src/types.ts'
 
 const H = '/casa/ana'
@@ -52,4 +52,15 @@ it('avisos: risco na análise de segurança, só itens não pulados, PyTorch, ve
   const vagos = planNotices(plan.items, cat, index, { pc: { os: 'win' }, torch: 'cpu' })
   expect(vagos.find((n) => n.k === 'none')?.items.map((x) => x.m.id)).toEqual(['pesado'])
   expect(planWarnings(plan.items, cat, index, { pc: { os: 'win' }, torch: 'cpu' })).toContain('Não sei se rodam no seu PC: PESADO. Veja com: specialist-agent pc')
+})
+it('o clone de repo e de skilldir diz de que endereço a pasta existente tem de ser para ser reaproveitada', () => {
+  const cat = fakeCatalog([
+    { id: 'repo', i: { t: 'repo', url: 'https://github.com/dono/repo', dir: 'repo', all: ['npm i'] } },
+    { id: 'skill', i: { t: 'skilldir', url: 'https://github.com/dono/skill', dir: 'skill' } },
+  ])
+  const ctx = { os: 'linux' as const, base: BASE, home: H, torch: 'cpu', seen: new Set<string>(), join }
+  for (const m of cat.itens) {
+    const clone = itemSteps(m, ctx).steps[0]!
+    expect(clone.type === 'exec' && [clone.unlessExists, clone.cloneOf]).toEqual([m.id === 'repo' ? join(BASE, 'repo') : join(H, '.claude', 'skills', 'skill'), m.i.url])
+  }
 })

@@ -137,6 +137,8 @@ export interface JobStep {
   auto?: boolean
   lenient?: boolean
   unlessExists?: string
+  /** Com `unlessExists`: a pasta só é reaproveitada se for um clone deste endereço. */
+  cloneOf?: string
   /** Limite do passo exec ou shell, em ms. Vale no lugar dos limites de sempre (15 min sem saída e 2 h no total). */
   timeout?: number
   refreshPath?: boolean

@@ -35,7 +35,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - `apps/gerenciador/src/agente/sistema.ts:190` — lixeira
 - `apps/gerenciador/src/agente/rpc.ts:141` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
 - `apps/gerenciador/src/agente/scanner.ts:70` — permissões (`can`) de cada tipo
-- `apps/gerenciador/src/agente/jobs.ts:191` — fila: passo que falha pula o resto do item
+- `apps/gerenciador/src/agente/jobs.ts:198` — fila: passo que falha pula o resto do item
 
 ## Testes
 
@@ -55,4 +55,4 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - Falha no `claude plugin marketplace update` é ignorada e o `plugin update` roda mesmo assim. `apps/gerenciador/src/agente/claude.ts:242`
 - O `pip` de atualizar pasta monta o comando em shell com `pkgs` sem aspas. `apps/gerenciador/src/agente/ops.ts:108`
 - `removeMcp` apaga a cópia guardada antes do `mcp remove`. Se o comando falha, a cópia já se perdeu. `apps/gerenciador/src/agente/claude.ts:293`
-- O agente não confere se o valor do aceite é o sha256 mostrado; confia na janela. `apps/gerenciador/src/agente/rpc.ts:211`, `apps/gerenciador/src/agente/jobs.ts:166`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`
+- O agente não confere se o valor do aceite é o sha256 mostrado; confia na janela. `apps/gerenciador/src/agente/rpc.ts:211`, `apps/gerenciador/src/agente/jobs.ts:173`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`

@@ -115,7 +115,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     }
     case 'repo': {
       const dir = join(base, i.dir!)
-      steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, i.dir!], cwd: base, unlessExists: dir })
+      steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, i.dir!], cwd: base, unlessExists: dir, cloneOf: i.url! })
       if (i.venv) steps.push(uvVenv(dir))
       if (i.pipLocal) steps.push({ type: 'exec', file: 'uv', args: ['pip', 'install', '--torch-backend=auto', '.'], cwd: dir })
       for (const cmd of i.all || []) shell(cmd.replace(/\{TORCH\}/g, torch), dir)
@@ -125,7 +125,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     }
     case 'skilldir': {
       const dest = join(home, '.claude', 'skills', i.dir!)
-      steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, dest], cwd: base, unlessExists: dest })
+      steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, dest], cwd: base, unlessExists: dest, cloneOf: i.url! })
       break
     }
   }
