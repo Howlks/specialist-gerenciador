@@ -29,7 +29,7 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode
 }
 
-/** Botão só com ícone: o nome vai no aria-label e na dica. */
+/** Icon-only button: the name goes in the aria-label and in the tip. */
 export function IconButton({ icon, label, className, type = 'button', ...rest }: IconButtonProps) {
   return (
     <button type={type} className={cx(s.iconBtn, className)} title={label} aria-label={label} {...rest}>

@@ -47,9 +47,9 @@ function UpdateStatus() {
 }
 
 /**
- * "Avisar quando uma tarefa terminar". Com os avisos bloqueados no navegador, não liga e diz onde liberar. Ao ligar
- * com a permissão em aberto, pede no clique e só liga se a pessoa permitir. O clique segue o que o interruptor mostra,
- * não o ajuste gravado: ligado e bloqueado aparece desligado, e o clique depois de liberar pelo cadeado liga.
+ * "Avisar quando uma tarefa terminar". With the notifications blocked in the browser, it does not turn on and says where to allow them. When turning on
+ * with the permission undecided, it asks on the click and only turns on if the user allows it. The click follows what the switch shows,
+ * not the saved setting: on and blocked shows as off, and the click after allowing through the padlock turns it on.
  */
 function NotifyRow({ on, save }: { on: boolean; save: (notify: boolean) => void }) {
   const { t } = useI18n()

@@ -1,5 +1,5 @@
-// Pedido pendente no agente (#138): quando ele sai, as janelas recebem o evento `request` com null; uma tarefa
-// confirmada tira do pedido os itens que ela atende (mesma ação), e ele só sai quando não sobra nenhum.
+// Pending request in the agent (#138): when it leaves, the windows get the `request` event with null; a confirmed
+// job removes from the request the items it covers (same action), and the request only leaves when none remain.
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -32,10 +32,10 @@ describe('pedido pendente no agente', () => {
       trash: async () => false,
     })
     const rpc = criarRpc({ c, ctx, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    // O resto de um pedido atendido em parte também vai às janelas.
+    // The rest of a partly covered request also goes to the windows.
     c.pendingRequest = { ids: ['x'], from: 'link' }
     expect(eventos).toEqual([{ ev: 'request', data: { ids: ['x'], from: 'link' } }])
-    // Cancelar na janela (dismissRequest) também tira o pedido: as outras janelas fecham o modal dele.
+    // Cancelling in the window (dismissRequest) also removes the request: the other windows close its modal.
     await rpc.chamar('dismissRequest', [], { idiomas: [], confirmado: false })
     expect(c.pendingRequest).toBeNull()
     expect(eventos.slice(1)).toEqual([{ ev: 'request', data: null }])
@@ -68,24 +68,24 @@ describe('pedido pendente no agente', () => {
     const rpc = criarRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
     const janela = (metodo: string, ...args: unknown[]) => rpc.chamar(metodo, args, { idiomas: [], confirmado: true })
 
-    // Instalar outro item não apaga o pedido de remover o Superpowers.
+    // Installing another item does not delete the request to remove Superpowers.
     pendente = { ids: ['superpowers'], from: 'link', action: 'remove' }
     await janela('install', ['ollama'], false)
     expect(pendente).not.toBeNull()
-    // Desligar o mesmo item também não: a ação é outra.
+    // Disabling the same item does not either: the action is different.
     await janela('toggle', plugin.key, false)
     expect(pendente).not.toBeNull()
     await janela('remove', plugin.key)
     expect(pendente).toBeNull()
 
-    // Pedido de vários itens atendido em parte: o resto continua pendente (o plano que espera abre com ele).
+    // A request for several items partly covered: the rest stays pending (the waiting plan opens with it).
     pendente = { ids: ['ollama', 'superpowers'], from: 'app' }
     await janela('install', ['ollama'], false)
     expect(pendente).toEqual({ ids: ['superpowers'], from: 'app' })
     await janela('install', ['superpowers', 'ollama'], false)
     expect(pendente).toBeNull()
 
-    // Remover em lote chama remove item a item: o pedido sai só no último.
+    // Bulk remove calls remove item by item: the request leaves only on the last one.
     const outro: Entry = { ...plugin, key: 'plugin:outro@x', id: 'outro@x', itemId: 'outro' }
     c.entryByKey = (k: string) => [plugin, outro].find((e) => e.key === k) || null
     pendente = { ids: ['superpowers', 'outro'], from: 'link', action: 'remove' }

@@ -1,13 +1,13 @@
-// O arquivo do agente (~/.specialist-agent/agente.json): o código secreto da sessão, a porta e o processo.
-// Só o usuário lê (permissão 600). Quem consegue ler este arquivo já é o próprio usuário no computador.
+// The agent file (~/.specialist-agent/agente.json): the session secret code, the port and the process.
+// Only the user reads it (permission 600). Whoever can read this file is already the user themselves on the computer.
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { writeText } from './files.ts'
 
 /**
- * A geração do código secreto. Sobe quando muda o que sai dele (o cookie da janela passou a ser
- * derivado do código): o código antigo é trocado na primeira vez que o agente novo liga.
+ * The secret code generation. It goes up when what is derived from it changes (the window cookie became
+ * derived from the code): the old code is replaced the first time the new agent starts.
  */
 export const GERACAO_DO_TOKEN = 2
 
@@ -29,14 +29,14 @@ export function lerEstado(arquivo: string): EstadoAgente | null {
   }
 }
 
-// Temporário e troca de nome: quem lê (o terminal, o conector) nunca pega o arquivo pela metade. No Windows o modo
-// não vale: a pasta do usuário já é só dele.
+// Temporary file and rename: whoever reads it (the terminal, the connector) never gets a half-written file. On Windows the mode
+// does not apply: the home folder is already only the user's.
 function gravar(arquivo: string, e: EstadoAgente) {
   mkdirSync(dirname(arquivo), { recursive: true, mode: 0o700 })
   writeText(arquivo, JSON.stringify(e, null, 2) + '\n', { mode: 0o600 })
 }
 
-/** O código secreto: criado uma vez (256 bits aleatórios) e guardado. */
+/** The secret code: created once (256 random bits) and stored. */
 export function garantirToken(arquivo: string): string {
   const atual = lerEstado(arquivo)
   if (atual && atual.geracao === GERACAO_DO_TOKEN) return atual.token
@@ -51,7 +51,7 @@ export function gravarEstado(arquivo: string, patch: Partial<EstadoAgente>) {
   gravar(arquivo, { ...atual, ...patch })
 }
 
-/** Ao desligar: tira o processo do arquivo (se ainda for este). */
+/** On shutdown: removes the process from the file (if it is still this one). */
 export function limparProcesso(arquivo: string, pid: number) {
   const atual = lerEstado(arquivo)
   if (!atual || atual.pid !== pid) return
@@ -59,7 +59,7 @@ export function limparProcesso(arquivo: string, pid: number) {
   gravar(arquivo, resto)
 }
 
-/** O arquivo de trava do agente: só um agente por usuário. Fica ao lado do agente.json e guarda o pid de quem a tem. */
+/** The agent lock file: only one agent per user. It sits next to agente.json and keeps the pid of whoever holds it. */
 export const arquivoDaTrava = (arquivoEstado: string) => arquivoEstado + '.lock'
 
 const vivo = (pid: number) => {
@@ -67,12 +67,12 @@ const vivo = (pid: number) => {
     process.kill(pid, 0)
     return true
   } catch (e) {
-    // EPERM: o processo existe, só não é nosso
+    // EPERM: the process exists, it just is not ours
     return (e as NodeJS.ErrnoException)?.code === 'EPERM'
   }
 }
 
-/** O pid que segura a trava, se ele ainda estiver vivo (trava de um agente que morreu não conta). */
+/** The pid that holds the lock, if it is still alive (a lock from an agent that died does not count). */
 export function donoDaTrava(arquivoEstado: string): number | null {
   try {
     const pid = Number(readFileSync(arquivoDaTrava(arquivoEstado), 'utf8').trim())
@@ -83,8 +83,8 @@ export function donoDaTrava(arquivoEstado: string): number | null {
 }
 
 /**
- * Pega a trava do agente deste usuário. Devolve null se pegou, ou o pid do agente que já a tem.
- * Vale também quando o agente.json está ilegível: dois agentes do mesmo usuário nunca sobem juntos.
+ * Takes this user's agent lock. Returns null if it took it, or the pid of the agent that already has it.
+ * Also applies when agente.json is unreadable: two agents of the same user never start together.
  */
 export function pegarTrava(arquivoEstado: string, pid: number): number | null {
   const arquivo = arquivoDaTrava(arquivoEstado)
@@ -98,21 +98,21 @@ export function pegarTrava(arquivoEstado: string, pid: number): number | null {
     }
     const dono = donoDaTrava(arquivoEstado)
     if (dono !== null && dono !== pid) return dono
-    // Trava de um agente que morreu: sai e tenta de novo.
+    // Lock from an agent that died: removes it and tries again.
     try {
       unlinkSync(arquivo)
     } catch {
-      // outro agente acabou de tirá-la
+      // another agent has just removed it
     }
   }
   return donoDaTrava(arquivoEstado) ?? 0
 }
 
-/** Solta a trava, se ainda for deste processo. */
+/** Releases the lock, if it is still this process's. */
 export function soltarTrava(arquivoEstado: string, pid: number) {
   try {
     if (Number(readFileSync(arquivoDaTrava(arquivoEstado), 'utf8').trim()) === pid) unlinkSync(arquivoDaTrava(arquivoEstado))
   } catch {
-    // já saiu
+    // already gone
   }
 }

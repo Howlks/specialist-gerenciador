@@ -1,11 +1,11 @@
-// Tarefas simuladas da demonstração: os passos andam sozinhos e o log aparece aos poucos.
+// Simulated demo jobs: the steps advance on their own and the log appears little by little.
 import { planNotices } from '@specialist-agent/core/plan'
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import type { Hardware, Job, JobKind, JobStep, Lang, OS, Plan } from '../../../../shared/types'
 
 type Emit = (job: Job) => void
 
-/** Passos de exemplo a partir do catálogo, para o plano parecer o de verdade. */
+/** Sample steps from the catalog, so the plan looks like the real one. */
 function stepsFor(m: CatalogItem, os: OS, lang: Lang): JobStep[] {
   const i = m.i
   const msg = (lang === 'en' && m.en?.msg) || i.msg || ''
@@ -32,7 +32,7 @@ export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, Catal
   for (const i of items.filter((x) => x.status !== 'skip')) {
     steps.push({ k: 'header', itemId: i.id, label: byId[i.id]!.name }, ...stepsFor(byId[i.id]!, os, lang).map((st) => ({ ...st, itemId: i.id })))
   }
-  // Os avisos saem da mesma conta do núcleo que o agente usa.
+  // The warnings come from the same core calculation the agent uses.
   const notices = planNotices(items.map((i) => ({ m: byId[i.id]!, status: i.status })), cat, { byId }, { pc: hw.pc, torch: 'cuda' })
   const warnings = notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) }))
   return { items, prereqs: [...need].map((id) => ({ id, label: cat.prerequisitos[id] || id, found: hw.prereqs[id] ?? null })), warnings, steps, base, torch: 'cuda' }

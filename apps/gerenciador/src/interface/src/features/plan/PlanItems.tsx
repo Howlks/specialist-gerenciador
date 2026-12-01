@@ -10,7 +10,7 @@ export interface PlanLine {
   note?: ReactNode
 }
 
-/** Lista curta com um ícone colorido, o nome e uma observação. */
+/** Short list with a colored icon, the name and a remark. */
 export function PlanItems({ items }: { items: PlanLine[] }) {
   return (
     <div className={s.items}>

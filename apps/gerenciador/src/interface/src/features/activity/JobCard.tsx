@@ -16,7 +16,7 @@ const STATE: Record<JobState, Tone> = { queued: '', running: 'run', waiting: 'up
 const FINISHED: JobState[] = ['done', 'manual', 'error', 'canceled']
 const STEP_DONE = ['ok', 'error', 'manual', 'skipped', 'canceled']
 
-/** Uma tarefa da fila: estado, progresso, aprovação, passos manuais, passos e log. */
+/** A queue job: state, progress, approval, manual steps, steps and log. */
 export function JobCard({ job: j, open, now }: { job: Job; open: boolean; now?: number }) {
   const { tl, t, rel } = useI18n()
   const a = useActions()

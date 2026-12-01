@@ -1,4 +1,4 @@
-// Entrada da janela: conecta ao agente local (ou à demonstração), lê pedidos que vieram na URL e desenha.
+// Window entry: connects to the local agent (or to the demo), reads requests that came in the URL and draws.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { SaApi } from '../../shared/api'
@@ -14,7 +14,7 @@ import './styles/global.css'
 
 async function start() {
   const root = document.getElementById('root')!
-  // A janela é sempre uma página do navegador (a barra de título é dele): o CSS usa o desenho "web".
+  // The window is always a browser page (the title bar belongs to it): the CSS uses the "web" design.
   document.documentElement.dataset.os = 'web'
   ouvirInstalacao()
   if (!__SA_DEMO__) registrarServiceWorker()
@@ -22,7 +22,7 @@ async function start() {
   let boot
   try {
     api = await loadApi()
-    // A chave da janela chega no # da URL de entrada: troca antes de qualquer outra coisa limpar a URL.
+    // The window key arrives in the # of the entry URL: exchange it before anything else clears the URL.
     if (!__SA_DEMO__) await reivindicarJanela()
     boot = await api.boot()
   } catch (e) {

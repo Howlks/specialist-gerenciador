@@ -1,5 +1,5 @@
-// Situação de atualização e versões anteriores: pré-versão, falha do npm, do git e do marketplace (sem dizer
-// "atualizado" sem ter conferido) e a lista de versões guardadas. Tudo com pasta temporária e comandos falsos.
+// Update status and previous versions: pre-release, npm, git and marketplace failures (without saying
+// "atualizado" without having checked) and the list of stored versions. All with a temporary folder and fake commands.
 import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -56,7 +56,7 @@ describe('comparação de versões', () => {
     expect(cmpVersion('1.0.0-post1', '1.0.0')).toBe(1)
     expect(cmpVersion('1.0.0.post1', '1.0.0.post2')).toBe(-1)
     expect(cmpVersion('1.0.0.post1', '1.0.0-rc.1')).toBe(1)
-    // Marcadores de pré-versão sem "-" (Python): continuam antes da final.
+    // Pre-release markers without "-" (Python): they still come before the final one.
     expect(cmpVersion('1.0.0rc1', '1.0.0')).toBe(-1)
     expect(cmpVersion('1.0.0a1', '1.0.0b1')).toBe(-1)
     expect(cmpVersion('1.0.0.dev1', '1.0.0')).toBe(-1)
@@ -119,7 +119,7 @@ describe('git e marketplace sem resposta', () => {
     expect((await createUpdater({ claude: falhou as never, exec }).check([plugin], cat))[plugin.key]).toMatchObject({ status: S.UNKNOWN, reason: 'marketplace-failed' })
     const nova = { ...igual, marketplaceLatest: () => ({ version: '1.1.0', source: {} }) }
     expect((await createUpdater({ claude: nova as never, exec }).check([plugin], cat))[plugin.key]).toMatchObject({ status: S.UPDATE, latest: '1.1.0' })
-    // Depois de instalar ou atualizar (sem atualizar os marketplaces), vale a cópia do computador.
+    // After installing or updating (without updating the marketplaces), the computer's copy counts.
     expect((await createUpdater({ claude: igual as never, exec }).check([plugin], cat, { refresh: false }))[plugin.key]).toMatchObject({ status: S.OK })
   })
 
@@ -160,7 +160,7 @@ describe('versões anteriores', () => {
   const pasta: Entry = { key: 'folder:kokoro', source: 'folder', id: 'kokoro', itemId: 'kokoro', kind: 'lib', name: 'Kokoro', enabled: null, path: '/casa/kokoro', can }
   const kokoro = { id: 'kokoro', repo: 'hexgrad/kokoro', i: { t: 'pip', dir: 'kokoro', pkgs: 'kokoro soundfile' } } as unknown as CatalogItem
   const byId: Record<string, CatalogItem> = { kokoro, x: { id: 'x', repo: 'dono/x', i: { t: 'cmd', c: [] } } as unknown as CatalogItem }
-  /** uv pip freeze falso, com a versão do kokoro que o teste escolhe. */
+  /** Fake uv pip freeze, with the kokoro version the test picks. */
   const comFreeze = (versao: () => string) => ({ tool: async () => ({ code: 0, err: '', out: `kokoro==${versao()}\nsoundfile==0.12.1\n` }) })
   const plug: Entry = { ...plugin, itemId: 'x' }
 
@@ -174,7 +174,7 @@ describe('versões anteriores', () => {
     kv = '0.9.2'
     await v.antesDeAtualizar([pasta], byId)
     expect(v.todas()[pasta.key]?.pip).toEqual({ kokoro: '0.9.2', soundfile: '0.12.1' })
-    // Só a repetida (0.9.2) saiu do meio da lista: as outras seguem atrás dela.
+    // Only the repeated one (0.9.2) left the middle of the list: the others follow behind it.
     v.usada(pasta.key)
     expect(v.anterior(pasta.key)?.pip?.kokoro).toBe('0.9.3')
     v.usada(pasta.key)
@@ -194,14 +194,14 @@ describe('versões anteriores', () => {
     const v = criarVersoes({ ctx })
     const antigo = { ...skill, itemId: 'x', commit: NOVO }
     await v.antesDeAtualizar([antigo], byId)
-    // Atualizou de NOVO para SHA; depois uma segunda atualização falha e fica em SHA.
+    // Updated from NOVO to SHA; then a second update fails and stays on SHA.
     const atual = { ...antigo, commit: SHA }
     await v.antesDeAtualizar([atual], byId)
     expect(v.anterior(skill.key)?.commit).toBe(SHA)
     expect(await v.conferir([atual], byId)).toBe(true)
     expect(v.anterior(skill.key)?.commit).toBe(NOVO)
     expect(criarVersoes({ ctx }).anterior(skill.key)?.commit).toBe(NOVO)
-    // Atualização que mudou: a guardada fica.
+    // An update that changed something: the stored one stays.
     await v.antesDeAtualizar([atual], byId)
     expect(await v.conferir([{ ...atual, commit: '2'.repeat(40) }], byId)).toBe(false)
     expect(v.anterior(skill.key)?.commit).toBe(SHA)
@@ -224,10 +224,10 @@ describe('versões anteriores', () => {
     const v = criarVersoes({ ctx })
     await v.antesDeAtualizar([{ ...plug, version: '1.0.0' }], byId)
     await v.antesDeAtualizar([{ ...plug, version: '1.1.0' }], byId)
-    // Em 1.2.0; a volta para 1.1.0 terminou como passo da pessoa.
+    // On 1.2.0; the rollback to 1.1.0 ended as a manual step.
     expect(await v.conferir([{ ...plug, version: '1.2.0' }], byId)).toBe(false)
     expect(v.anterior(plug.key)?.version).toBe('1.1.0')
-    // A pessoa baixou a 1.1.0: a próxima leitura tira a usada e o Voltar oferece a 1.0.0.
+    // The user downloaded 1.1.0: the next read removes the used one and "Voltar" offers 1.0.0.
     expect(await v.conferir([{ ...plug, version: '1.1.0' }], byId)).toBe(true)
     expect(v.anterior(plug.key)?.version).toBe('1.0.0')
     expect(criarVersoes({ ctx }).anterior(plug.key)?.version).toBe('1.0.0')
@@ -238,7 +238,7 @@ describe('versões anteriores', () => {
     const exec = { tool: () => new Promise((r) => (solta = () => r({ code: 0, err: '', out: 'kokoro==0.9.1\n' }))) }
     const v = criarVersoes({ ctx: { data: tmp() }, exec: exec as never })
     const plugAtual = { ...plug, version: '1.0.0' }
-    // Guarda o plugin (na hora) e espera o pip da pasta.
+    // Stores the plugin (right away) and waits for the folder's pip.
     const guardando = v.antesDeAtualizar([plugAtual, pasta], byId)
     await new Promise((r) => setTimeout(r, 10))
     expect(await v.conferir([plugAtual], byId)).toBe(false)
@@ -253,7 +253,7 @@ describe('versões anteriores', () => {
     const v = criarVersoes({ ctx: { data: tmp() }, exec: exec as never })
     await v.antesDeAtualizar([pasta, { ...plug, version: '0.9.0' }], byId)
     const plugAtual = { ...plug, version: '1.0.0' }
-    // A leitura (plugin em 1.0.0) espera o pip da pasta; nisso, a atualização do plugin guarda a 1.0.0.
+    // The read (plugin on 1.0.0) waits for the folder's pip; meanwhile, the plugin update stores 1.0.0.
     let soltar: (() => void) | null = null
     segura = new Promise((r) => (soltar = r))
     const conferindo = v.conferir([pasta, plugAtual], byId)
@@ -275,7 +275,7 @@ describe('versões anteriores', () => {
     const exec = { tool: async () => (leituras++, { code: 0, err: '', out: `kokoro==${kv}\nsoundfile==0.12.1\n` }) }
     const v = criarVersoes({ ctx: { data: tmp() }, exec: exec as never })
     await v.antesDeAtualizar([aqui], byId)
-    // Atualizou para 0.9.2: a primeira leitura vê o pip diferente e as seguintes nem chamam o uv.
+    // Updated to 0.9.2: the first read sees a different pip and the following ones do not even call uv.
     kv = '0.9.2'
     leituras = 0
     utimesSync(sp, new Date(1_000_000), new Date(1_000_000))
@@ -283,7 +283,7 @@ describe('versões anteriores', () => {
     expect(await v.conferir([aqui], byId)).toBe(false)
     expect(leituras).toBe(1)
     expect(v.anterior(aqui.key)?.pip?.kokoro).toBe('0.9.1')
-    // A pessoa voltou a 0.9.1 por fora: o site-packages mudou, o pip é lido de novo e a guardada sai.
+    // The user went back to 0.9.1 outside the app: site-packages changed, the pip is read again and the stored one leaves.
     kv = '0.9.1'
     utimesSync(sp, new Date(2_000_000), new Date(2_000_000))
     expect(await v.conferir([aqui], byId)).toBe(true)
@@ -302,15 +302,15 @@ describe('versões anteriores', () => {
 
   test('novidades da tarefa terminada (Fila): começam na versão guardada antes da atualização', async () => {
     const v = criarVersoes({ ctx: { data: tmp() } })
-    // Em NOVO, atualizou para SHA: a guardada é NOVO e a em uso, SHA.
+    // On NOVO, updated to SHA: the stored one is NOVO and the one in use, SHA.
     await v.antesDeAtualizar([{ ...skill, itemId: 'x', commit: NOVO }], byId)
     const depois = { ...skill, commit: SHA }
     const feita = await novidades(depois, byId.x, { status: 'atualizado' }, v.anterior(skill.key), undefined, 'pt')
     expect(feita?.compare).toBe(`https://github.com/dono/x/compare/${NOVO}...HEAD`)
-    // Antes da verificação de novo, a situação ainda diz "atualizar" para a versão que já está em uso.
+    // Before the check runs again, the status still says "atualizar" to the version already in use.
     const aindaVelha = await novidades(depois, byId.x, { status: 'atualizar', latest: SHA.slice(0, 7) }, v.anterior(skill.key), undefined, 'pt')
     expect(aindaVelha?.compare).toBe(`https://github.com/dono/x/compare/${NOVO}...${SHA.slice(0, 7)}`)
-    // Sem versão guardada, vale a em uso.
+    // With no stored version, the one in use counts.
     expect((await novidades(depois, byId.x, { status: 'atualizado' }, null, undefined, 'pt'))?.compare).toBe(`https://github.com/dono/x/compare/${SHA}...HEAD`)
   })
 
@@ -330,11 +330,11 @@ describe('versões anteriores no agente (fila e leitura do que está instalado)'
   const C2 = 'c'.repeat(40)
   const KEY = 'skill:x'
 
-  /** O agente numa casa falsa, com PATH vazio (nenhum comando de verdade roda) e a skill x num commit qualquer. */
+  /** The agent in a fake home, with an empty PATH (no real command runs) and skill x on some commit. */
   function agente(casa: string, o: { npmLs?: () => Promise<void> | null } = {}) {
     const ctx = createEnv({ home: casa, os: 'linux', env: {} })
     const real = createExec({ os: ctx.os, env: {}, home: casa, path: mkdtempSync(join(tmpdir(), 'sa-path-')) })
-    // Com `npmLs`, a leitura dos programas (o `npm ls` falso) espera a promessa que ele devolve.
+    // With `npmLs`, the read of the programs (the fake `npm ls`) waits for the promise it returns.
     const exec: typeof real = !o.npmLs
       ? real
       : {
@@ -347,7 +347,7 @@ describe('versões anteriores no agente (fila e leitura do que está instalado)'
       ctx, here: casa, settings: createSettings(ctx), registry: createRegistry(ctx), lang: () => 'pt', version: '0.0.0', emit: () => {},
       fetch: async () => new Response('', { status: 404 }), openUrl: () => {}, trash: async () => false, exec, onChanged: () => avisar?.(),
     })
-    /** Espera o fim do que vem depois da próxima tarefa (o rescan). */
+    /** Waits for the end of what comes after the next job (the rescan). */
     const depoisDaTarefa = () => new Promise<void>((r) => (avisar = r))
     return { c, ctx, depoisDaTarefa }
   }
@@ -358,7 +358,7 @@ describe('versões anteriores no agente (fila e leitura do que está instalado)'
     writeFileSync(join(dir, '.git', 'config'), '[remote "origin"]\n\turl = https://github.com/dono/x.git\n')
     writeFileSync(join(dir, '.git', 'HEAD'), commit + '\n')
   }
-  /** Guarda as versões C0 e C1 (C1 no topo), como duas atualizações feitas. */
+  /** Stores versions C0 and C1 (C1 on top), as two updates done. */
   async function comHistorico(c: ReturnType<typeof agente>['c'], casa: string) {
     skillNoCommit(casa, C0)
     await c.rescan()
@@ -373,7 +373,7 @@ describe('versões anteriores no agente (fila e leitura do que está instalado)'
     const { c, depoisDaTarefa } = agente(casa)
     await comHistorico(c, casa)
     expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
-    // Uma leitura no meio, com a tarefa ainda na fila, não mexe na guardada.
+    // A read in the middle, with the job still in the queue, does not touch the stored one.
     let soltar: (() => void) | null = null
     c.jobs.add({ kind: 'update', title: 'x', targets: [KEY], steps: [{ k: 'fn', label: 'git pull', run: () => new Promise((r) => (soltar = () => r({ ok: false }))) }] })
     await new Promise((r) => setTimeout(r, 20))
@@ -408,7 +408,7 @@ describe('versões anteriores no agente (fila e leitura do que está instalado)'
     let soltarTarefa: (() => void) | null = null
     c.jobs.add({ kind: 'update', title: 'x', targets: [KEY], steps: [{ k: 'fn', label: 'git pull', run: () => new Promise((r) => (soltarTarefa = () => (skillNoCommit(casa, C2), r({ ok: true })))) }] })
     await new Promise((r) => setTimeout(r, 20))
-    // Escanear: a leitura vê a skill em C1 e fica esperando o `npm ls`; nisso, a atualização vai para C2 e termina.
+    // Scan: the read sees the skill on C1 and waits for `npm ls`; meanwhile, the update goes to C2 and finishes.
     let soltarNpm: (() => void) | null = null
     segura = new Promise((r) => (soltarNpm = r))
     const lendo = c.rescan()
@@ -449,11 +449,11 @@ describe('versões anteriores no agente (fila e leitura do que está instalado)'
     const casa = tmp()
     const { c } = agente(casa)
     await comHistorico(c, casa)
-    // Atualizou de C1 para C2 de verdade: a guardada fica.
+    // Really updated from C1 to C2: the stored one stays.
     skillNoCommit(casa, C2)
     await c.rescan()
     expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
-    // A pessoa voltou para C1 por fora: o Voltar passa a oferecer C0.
+    // The user went back to C1 outside the app: "Voltar" now offers C0.
     skillNoCommit(casa, C1)
     await c.rescan()
     expect(c.versoes.anterior(KEY)?.commit).toBe(C0)

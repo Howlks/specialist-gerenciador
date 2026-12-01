@@ -1,4 +1,4 @@
-// Eventos do agente para as janelas abertas (Server-Sent Events): estado, fila, progresso, conta e atualização.
+// Agent events for the open windows (Server-Sent Events): state, queue, progress, account and update.
 import type { ServerResponse } from 'node:http'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 
@@ -24,7 +24,7 @@ export function criarEventos() {
     for (const res of janelas) escrever(res, texto)
   }
 
-  /** Uma janela se conectou: fica recebendo até fechar. O "pronto" leva a versão, para a janela recarregar depois de uma atualização. */
+  /** A window connected: it keeps receiving until it closes. The "pronto" carries the version, so the window reloads after an update. */
   function conectar(res: ServerResponse, versao: string) {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' })
     janelas.add(res)
@@ -51,7 +51,7 @@ export function criarEventos() {
     conectar,
     fechar,
     janelas: () => janelas.size,
-    /** Avisa quando a última janela fecha. */
+    /** Notifies when the last window closes. */
     aoFicarSemJanelas: (fn: () => void) => {
       semJanelas = fn
     },

@@ -5,12 +5,12 @@ import s from './Modal.module.css'
 interface ModalProps {
   labelledBy?: string
   width?: number
-  /** Clique fora da caixa fecha. Sem isso, só o Esc. */
+  /** Clicking outside the box closes it. Without this, only Esc. */
   onClose?: () => void
   children: ReactNode
 }
 
-/** Janela de confirmação no meio da tela. */
+/** Confirmation window in the middle of the screen. */
 export function Modal({ labelledBy, width, onClose, children }: ModalProps) {
   const ref = useRef<HTMLDivElement>(null)
   useDialogFocus(ref)

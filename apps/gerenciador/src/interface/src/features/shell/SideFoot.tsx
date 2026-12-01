@@ -5,7 +5,7 @@ import { siteUrl } from '../../lib/catalog'
 import { useI18n, useUi } from '../../state/context'
 import s from './Sidebar.module.css'
 
-/** Os links do rodapé da barra lateral. Sem anúncios: o apoio leva para a página de apoio do site. */
+/** The links in the sidebar footer. No ads: support leads to the support page of the site. */
 export function SideFoot() {
   const { t } = useI18n()
   const feed = useUi((st) => st.feed)

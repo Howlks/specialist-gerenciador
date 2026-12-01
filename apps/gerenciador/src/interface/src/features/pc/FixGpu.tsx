@@ -7,7 +7,7 @@ import { SettingRow, SettingsList } from '../settings/SettingRow'
 
 const MARCAS = ['nvidia', 'amd', 'intel', 'apple', 'none'] as const
 
-/** Corrigir a placa e a memória dela quando a detecção erra (o Windows, por exemplo, só informa até 4 GB). */
+/** Correct the GPU and its memory when the detection gets it wrong (Windows, for example, only reports up to 4 GB). */
 export function FixGpu() {
   const { t } = useI18n()
   const a = useActions()

@@ -1,4 +1,4 @@
-// Catálogo no app: carrega (o que veio junto, cache ou internet), traduz e liga o que está instalado aos itens.
+// Catalog in the app: loads (the bundled one, cache or internet), translates and links what is installed to the items.
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,14 +14,14 @@ export type FetchLike = (url: string, init?: { signal?: AbortSignal }) => Promis
 const time = (c: { atualizadoEm?: string } | null | undefined) => Date.parse(c?.atualizadoEm || '') || 0
 const parse = (text: string, origin: string, checarFuturo = true) => parseCatalogText(text, origin, { checarFuturo }) as Catalog
 
-/** O catálogo que vem junto: ao lado do pacote (dist/catalog.json) ou, no código, na raiz do repositório. */
+/** The bundled catalog: next to the package (dist/catalog.json) or, in source, at the repository root. */
 export function bundledCatalogText(): string {
   const aqui = dirname(fileURLToPath(import.meta.url))
   for (const f of [join(aqui, 'catalog.json'), join(aqui, '..', '..', '..', '..', 'catalog', 'catalog.json')]) if (existsSync(f)) return readFileSync(f, 'utf8')
   return '{"itens":[],"combos":[]}'
 }
 
-/** Usa o mais novo entre o que veio com o agente e o que foi baixado antes. */
+/** Uses the newest between the one that came with the agent and the one downloaded before. */
 export function loadCatalog(ctx: Pick<Ctx, 'catalogCache'>, bundled: string = bundledCatalogText()): { cat: Catalog; origin: 'bundled' | 'cache' } {
   let best: { cat: Catalog; origin: 'bundled' | 'cache' } = { cat: parse(bundled, 'catálogo do app', false), origin: 'bundled' }
   if (existsSync(ctx.catalogCache)) {
@@ -29,13 +29,13 @@ export function loadCatalog(ctx: Pick<Ctx, 'catalogCache'>, bundled: string = bu
       const cat = parse(readFileSync(ctx.catalogCache, 'utf8'), ctx.catalogCache)
       if (time(cat) > time(best.cat)) best = { cat, origin: 'cache' }
     } catch {
-      // cache estragado: fica o que veio com o app
+      // broken cache: the one that came with the app stays
     }
   }
   return best
 }
 
-/** Origem (esquema + domínio) de um endereço https; null se não for https. */
+/** Origin (scheme + domain) of an https address; null if it is not https. */
 const origemHttps = (site: string | undefined): string | null => {
   try {
     const u = new URL(String(site))
@@ -47,7 +47,7 @@ const origemHttps = (site: string | undefined): string | null => {
 
 const siteFile = (site: string, file: string) => new URL(file, site.endsWith('/') ? site : site + '/').href
 
-/** Baixa o catálogo do site. Guarda só se for válido e mais novo. */
+/** Downloads the catalog from the site. Keeps it only if it is valid and newer. */
 export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Catalog | null, fetchImpl: FetchLike): Promise<Catalog | null> {
   const site = current?.site
   if (!site || !origemHttps(site)) return null
@@ -56,7 +56,7 @@ export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Ca
     if (!res.ok) return null
     const text = await res.text()
     const cat = parse(text, 'site')
-    // Catálogo que aponta para outro site não pode trocar de onde vêm os próximos.
+    // A catalog that points to another site cannot change where the next ones come from.
     if (origemHttps(cat.site) !== origemHttps(site)) return null
     if (time(cat) <= time(current)) return null
     writeJson(ctx.catalogCache, JSON.parse(text))
@@ -66,7 +66,7 @@ export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Ca
   }
 }
 
-/** Item no idioma escolhido: troca os textos pelos do bloco "en" quando existem. */
+/** Item in the chosen language: swaps the texts for those of the "en" block when they exist. */
 export function localize(m: CatalogItem, lang: string): CatalogItem {
   if (lang !== 'en' || !m.en) return m
   const e = m.en
@@ -82,7 +82,7 @@ export function localize(m: CatalogItem, lang: string): CatalogItem {
   }
 }
 
-/** Nome do conector em "claude mcp add [opções] NOME ...". */
+/** Connector name in "claude mcp add [options] NAME ...". */
 export function mcpNameFromCommand(cmd: string): string | null {
   const t = String(cmd).split(/\s+/)
   const i = t.findIndex((x, n) => x === 'add' && t[n - 1] === 'mcp')
@@ -127,7 +127,7 @@ function indexCommand(idx: MatchIndex, c: string, id: string) {
   if ((r = /npm (?:install|i) (?:-g|--global)\s+(@?[\w.-]+(?:\/[\w.-]+)?)/.exec(c))) add(idx.npm, r[1], id)
 }
 
-/** Índices para reconhecer o que está no computador. */
+/** Indexes to recognize what is on the computer. */
 export function buildMatchIndex(cat: Catalog): MatchIndex {
   const idx: MatchIndex = { plugin: new Map(), pluginName: new Map(), mcp: new Map(), skill: new Map(), repo: new Map(), dir: new Map(), cmd: new Map(), npm: new Map(), mkt: new Map() }
   for (const m of cat.itens) {
@@ -144,7 +144,7 @@ export function buildMatchIndex(cat: Catalog): MatchIndex {
   return idx
 }
 
-/** Só devolve quando a resposta é única: melhor não reconhecer do que reconhecer errado. */
+/** Only returns when the answer is unique: better to not recognize than to recognize wrong. */
 export const one = (set: Set<string> | undefined): string | null => (set && set.size === 1 ? [...set][0]! : null)
 
 const dataValida = (d: string | undefined) => {
@@ -154,16 +154,16 @@ const dataValida = (d: string | undefined) => {
 
 const EMPTY_FEED: Feed = { versao: 1, afiliados: {}, apoio: {}, app: {} }
 
-/** Feed do site (versão do agente, afiliados e apoio): o baixado antes ou o que veio com o app, o mais novo. */
+/** Site feed (agent version, affiliates and support): the one downloaded before or the one that came with the app, the newest. */
 export function loadFeed(ctx: Pick<Ctx, 'feedCache'>, bundled: Feed | null = typeof __SA_FEED__ === 'undefined' ? null : __SA_FEED__): Feed {
   let cached = readJson<Feed | null>(ctx.feedCache, null)
-  // Cache com data ilegível ou no futuro travaria toda atualização: descarta.
+  // A cache with an unreadable or future date would block every update: discards it.
   if (cached && !dataValida(cached.geradoEm)) cached = null
   if (cached && bundled) return Date.parse(cached.geradoEm || '') >= Date.parse(bundled.geradoEm || '') ? cached : bundled
   return cached || bundled || EMPTY_FEED
 }
 
-/** Baixa o feed do site. Guarda só se for mais novo que o atual (cache de CDN atrasado não volta no tempo). */
+/** Downloads the site feed. Keeps it only if newer than the current one (a stale CDN cache does not go back in time). */
 export async function refreshFeed(ctx: Pick<Ctx, 'feedCache'>, site: string | undefined, fetchImpl: FetchLike, atual?: Feed | null): Promise<Feed | null> {
   if (!site || !origemHttps(site)) return null
   try {

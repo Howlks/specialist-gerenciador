@@ -6,14 +6,14 @@ import u from '../styles/utils.module.css'
 
 const TONE: Record<ItemStatus, Tone> = { atualizado: 'ok', atualizar: 'up', descontinuado: 'dead', parado: 'stale', desconhecido: '' }
 
-/** A explicação da situação: a do motivo (por exemplo, sem o git), se houver texto para ele; senão, a da situação. */
+/** The explanation of the state: the one for the reason (for example, no git), if there is text for it; otherwise, the one for the state. */
 export function statusHint(info: StatusInfo, tl: TranslateLoose): string {
   const why = info.reason ? 'sd.why.' + info.reason : ''
   const txt = why ? tl(why) : why
   return txt && txt !== why ? txt : tl('sd.' + info.status)
 }
 
-/** Situação de uma coisa instalada: em dia, tem atualização, parada, descontinuada. */
+/** State of an installed thing: up to date, has an update, stale, discontinued. */
 export function StatusPill({ entry }: { entry: Entry }) {
   const { t, tl } = useI18n()
   const info = useUi((s) => s.scan.statuses[entry.key])

@@ -1,4 +1,4 @@
-// Leitura e escrita de arquivos com cuidado: JSON atômico, git sem rodar git, cabeçalho de skill.
+// Careful file reading and writing: atomic JSON, git without running git, skill header.
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { chmodSync, copyFileSync, existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -14,7 +14,7 @@ export function readJson<T>(file: string, fallback: T): T {
   }
 }
 
-/** Arquivo de configuração que não deu para ler: a mensagem cita o caminho e quem chamou não regrava nada. */
+/** Configuration file that could not be read: the message cites the path and the caller rewrites nothing. */
 export class ErroConfig extends Error {
   constructor(message: string) {
     super(message)
@@ -23,8 +23,8 @@ export class ErroConfig extends Error {
 }
 
 /**
- * O JSON de um arquivo que vai ser regravado. Ausente (ENOENT) vale vazio. Erro de leitura, JSON que o JSON.parse
- * recusa (comentário e vírgula sobrando inclusive) e topo que não é objeto param com o caminho no erro.
+ * The JSON of a file that is going to be rewritten. Missing (ENOENT) counts as empty. A read error, JSON that JSON.parse
+ * rejects (comments and trailing commas included) and a top level that is not an object stop with the path in the error.
  */
 export function readJsonStrict(file: string): Record<string, unknown> {
   let text: string
@@ -55,9 +55,9 @@ const modoDe = (file: string): number | null => {
 }
 
 /**
- * Escreve num arquivo temporário e troca de nome: nunca deixa o arquivo pela metade. Mantém o modo do arquivo (ou usa
- * o pedido). É a gravação do núcleo: o temporário sai se a gravação falha, e o que um processo caído deixou sai na
- * gravação seguinte do mesmo arquivo.
+ * Writes to a temporary file and renames: never leaves a half-written file. Keeps the file mode (or uses
+ * the requested one). It is the core's write: the temporary file goes away if the write fails, and what a crashed process left goes away on the
+ * next write of the same file.
  */
 export function writeText(file: string, text: string, { mode, esperado }: { mode?: number; esperado?: string | null } = {}) {
   gravarTexto(file, text, { modo: mode, esperado })
@@ -67,16 +67,16 @@ export function writeJson(file: string, data: unknown, opts: { mode?: number; es
   writeText(file, JSON.stringify(data, null, 2) + '\n', opts)
 }
 
-// Uma operação (uma tarefa da fila ou uma chamada do agente) guarda a cópia .sa-bak de cada arquivo uma vez.
+// One operation (a queue job or an agent call) keeps the .sa-bak copy of each file once.
 const copiasDaOperacao = new AsyncLocalStorage<Set<string>>()
 export const emOperacao = <T>(fn: () => T): T => copiasDaOperacao.run(new Set(), fn)
 
 /**
- * Regrava um arquivo de configuração de outra ferramenta (~/.claude.json, settings.json). Na primeira gravação do
- * arquivo na operação, guarda <arquivo>.sa-bak com o conteúdo de antes e o mesmo modo. Arquivo novo não tem cópia.
+ * Rewrites a configuration file of another tool (~/.claude.json, settings.json). On the first write of the
+ * file in the operation, keeps <file>.sa-bak with the previous content and the same mode. A new file has no copy.
  */
 export function writeConfig(file: string, data: unknown, { esperado }: { esperado?: string | null } = {}) {
-  // Com `esperado` (o texto lido antes da mudança), arquivo que outro programa regravou no meio não é tocado.
+  // With `esperado` (the text read before the change), a file that another program rewrote midway is not touched.
   if (esperado !== undefined) conferirNaoMudou(file, esperado)
   const feitas = copiasDaOperacao.getStore()
   if (!feitas?.has(file)) {
@@ -90,13 +90,13 @@ export function writeConfig(file: string, data: unknown, { esperado }: { esperad
   writeJson(file, data, { esperado })
 }
 
-/** Quantas vezes `editConfig` lê de novo e refaz a mudança quando outro programa grava no arquivo no meio. */
+/** How many times `editConfig` reads again and redoes the change when another program writes to the file midway. */
 export const TENTATIVAS_DE_EDITAR = 3
 
 /**
- * Lê, muda e regrava um arquivo de configuração de outra ferramenta, sem pisar no que ela gravou no meio. A gravação
- * confere que o arquivo ainda tem o texto lido; se mudou, lê de novo e refaz a mudança. Na última tentativa, para
- * com ErroConfig e o arquivo fica como o outro programa deixou. Arquivo ilegível para antes de qualquer mudança.
+ * Reads, changes and rewrites a configuration file of another tool, without stepping on what it wrote midway. The write
+ * checks that the file still has the text that was read; if it changed, reads again and redoes the change. On the last attempt, stops
+ * with ErroConfig and the file stays as the other program left it. An unreadable file stops before any change.
  */
 export function editConfig(file: string, change: (data: Record<string, unknown>) => void) {
   for (let tentativa = 1; ; tentativa++) {
@@ -147,9 +147,9 @@ export function realPath(p: string) {
   }
 }
 
-// Move uma pasta, pelo `mover` do núcleo. Em outro disco, copia ao lado do destino, troca de nome e só então apaga
-// a origem; cópia que falha no meio não deixa nada no destino. Origem que não sai (pasta em uso) dá ErroOrigemFicou,
-// com a pasta já inteira no destino.
+// Moves a folder, with the core's `mover`. On another disk, copies next to the destination, renames and only then deletes
+// the source; a copy that fails midway leaves nothing at the destination. A source that does not go away (folder in use) gives ErroOrigemFicou,
+// with the folder already whole at the destination.
 export function moveDir(from: string, to: string, ops?: OpsMover) {
   if (existsSync(to)) throw new Error('destino já existe: ' + to)
   mover(from, to, ops)
@@ -162,7 +162,7 @@ export interface Frontmatter {
   version?: string
 }
 
-// Cabeçalho YAML simples de um SKILL.md: name e description.
+// Simple YAML header of a SKILL.md: name and description.
 export function readFrontmatter(file: string): Frontmatter | null {
   let text: string
   try {
@@ -203,14 +203,14 @@ function headCommit(gitDir: string, info: GitInfo) {
   }
 }
 
-// Lê a origem e o commit de um repositório git direto dos arquivos (rápido, sem rodar o git).
+// Reads the origin and the commit of a git repository straight from the files (fast, without running git).
 export function readGitInfo(dir: string): GitInfo | null {
   let gitDir = join(dir, '.git')
   try {
     if (statSync(gitDir).isFile()) {
       const m = /gitdir:\s*(.+)/.exec(readFileSync(gitDir, 'utf8'))
       if (!m) return null
-      // Submódulo usa caminho relativo; --separate-git-dir e worktree usam caminho absoluto.
+      // A submodule uses a relative path; --separate-git-dir and worktree use an absolute path.
       gitDir = resolve(dir, m[1]!.trim())
     }
   } catch {
@@ -221,17 +221,17 @@ export function readGitInfo(dir: string): GitInfo | null {
     const m = /\[remote "origin"\][^[]*?url\s*=\s*(\S+)/.exec(readFileSync(join(gitDir, 'config'), 'utf8'))
     if (m) info.url = m[1]!
   } catch {
-    // sem config: fica sem endereço
+    // no config: stays without an address
   }
   try {
     headCommit(gitDir, info)
   } catch {
-    // HEAD ilegível: fica sem commit
+    // unreadable HEAD: stays without a commit
   }
   return info
 }
 
-// "https://github.com/Dono/Projeto.git" ou "git@github.com:Dono/Projeto" viram "dono/projeto".
+// "https://github.com/Dono/Projeto.git" or "git@github.com:Dono/Projeto" become "dono/projeto".
 export function repoFromUrl(url: string | null | undefined): string | null {
   const m = /github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/i.exec(String(url || '').trim())
   return m ? `${m[1]}/${m[2]}`.toLowerCase() : null

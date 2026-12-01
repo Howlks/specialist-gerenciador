@@ -1,4 +1,4 @@
-// A janela do gerenciador com dados de exemplo, sem agente (prévia, capturas de tela e testes).
+// The manager window with sample data, without the agent (preview, screenshots and tests).
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: resolve(import.meta.dirname, mode === 'previa' ? 'dist-previa/build' : 'dist-demo'),
     emptyOutDir: true,
-    // A prévia vira um arquivo só: fontes e código ficam dentro do HTML.
+    // The preview becomes a single file: fonts and code stay inside the HTML.
     ...(mode === 'previa' ? { assetsInlineLimit: () => true, cssCodeSplit: false, chunkSizeWarningLimit: 2000, rolldownOptions: { output: { inlineDynamicImports: true } } } : {}),
   },
 }))

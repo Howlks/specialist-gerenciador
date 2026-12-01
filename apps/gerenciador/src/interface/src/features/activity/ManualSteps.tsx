@@ -5,7 +5,7 @@ import { Icon } from '../../components/Icon'
 import { useActions, useI18n, useUi } from '../../state/context'
 import s from './Activity.module.css'
 
-/** "Sua vez": comandos para rodar no terminal, páginas para abrir e avisos. */
+/** "Sua vez": commands to run in the terminal, pages to open and warnings. */
 export function ManualSteps({ job: j }: { job: Job }) {
   const { t, tx } = useI18n()
   const a = useActions()

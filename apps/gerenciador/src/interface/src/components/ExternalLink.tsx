@@ -8,7 +8,7 @@ interface Props {
   title?: string
 }
 
-/** Link para fora: no app vai pelo open({url}) da API, que abre numa aba nova (window.open) do próprio navegador da janela; na demonstração, o link segue nativo, numa aba nova. */
+/** External link: in the app it goes through the API open({url}), which opens a new tab (window.open) in the browser of the window itself; in the demo, the link stays native, in a new tab. */
 export function ExternalLink({ href, className, children, title }: Props) {
   const demo = useUi((s) => s.demo)
   const { open } = useActions()

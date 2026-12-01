@@ -1,4 +1,4 @@
-// Dados que passam entre o agente local e a janela do gerenciador.
+// Data that passes between the local agent and the manager window.
 import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { PC as CorePC } from '@specialist-agent/core/types'
 import type { Catalog, OS } from './catalog.ts'
@@ -12,16 +12,16 @@ export interface Settings {
   theme: Theme
   base: string
   autoCheck: boolean
-  /** Avisos do navegador quando uma tarefa termina com a janela em segundo plano. */
+  /** Browser notifications when a job finishes with the window in the background. */
   notify: boolean
-  /** Baixa e instala as versões novas do agente sozinho. */
+  /** Downloads and installs the new agent versions automatically. */
   autoUpdate: boolean
   lastCheck: string | null
-  /** A placa que a pessoa informou no Meu PC, por cima da detectada (como o --gpu e o --vram do terminal). */
+  /** The GPU the user entered in My PC, on top of the detected one (like the terminal's --gpu and --vram). */
   placa?: PlacaInformada | null
 }
 
-/** Marca (nvidia, amd, intel, apple ou none) e memória da placa em GB; o que faltar segue o detectado. */
+/** Brand (nvidia, amd, intel, apple or none) and GPU memory in GB; whatever is missing follows the detected one. */
 export interface PlacaInformada {
   gpu?: string
   vram?: number
@@ -36,7 +36,7 @@ export interface Inventory {
   mcp: string[]
 }
 
-/** Uma coisa instalada no computador, como o scanner enxerga. */
+/** An installed thing on the computer, as the scanner sees it. */
 export interface Entry {
   key: string
   source: Source
@@ -73,11 +73,11 @@ export interface StatusInfo {
   reason?: string
   since?: string
   checkedAt?: string
-  /** A pessoa mandou ignorar esta versão: o aviso volta quando sair outra. */
+  /** The user chose to skip this version: the warning comes back when another one comes out. */
   ignored?: string
 }
 
-/** A versão em uso guardada antes de uma atualização, para "Voltar versão". */
+/** The version in use stored before an update, for "Voltar versão". */
 export interface PreviousVersion {
   key: string
   itemId: string | null
@@ -86,29 +86,29 @@ export interface PreviousVersion {
   version: string | null
   commit: string | null
   npm: string | null
-  /** Versões do pip dos pacotes do item. */
+  /** pip versions of the item's packages. */
   pip?: Record<string, string>
-  /** Repositório do GitHub (dono/nome), para as notas e a página das versões. */
+  /** GitHub repository (owner/name), for the notes and the versions page. */
   repo: string | null
   at: string
-  /** Código SA- do plano de atualização em que ela foi guardada. */
+  /** SA- code of the update plan in which it was stored. */
   code: string
 }
 
-/** Como volta: git reset --keep, npm install -g pacote@versão, pip com as versões guardadas ou a página da versão. */
+/** How it goes back: git reset --keep, npm install -g package@version, pip with the stored versions or the version page. */
 export type RollbackHow = 'git' | 'npm' | 'pip' | 'pagina'
 
 export interface PreviousInfo extends PreviousVersion {
   how: RollbackHow
 }
 
-/** Novidades de uma atualização: notas da versão no GitHub ou o link de comparação dos commits. */
+/** What's new of an update: version notes on GitHub or the compare link of the commits. */
 export interface Changelog {
   repo: string
   from: string | null
   to: string | null
   title: string | null
-  /** Texto puro, curto. */
+  /** Plain text, short. */
   notes: string | null
   url: string | null
   compare: string | null
@@ -122,14 +122,14 @@ export interface ScanState {
   claudeCli: boolean | null
   checking: boolean
   lastCheck: string | null
-  /** Versão anterior de cada coisa que dá para voltar. */
+  /** Previous version of each thing that can be rolled back. */
   previous?: Record<string, PreviousInfo>
 }
 
 export type StepKind = 'header' | 'mkdir' | 'exec' | 'shell' | 'copy' | 'open' | 'note' | 'fn'
 export type StepState = 'queued' | 'running' | 'ok' | 'error' | 'manual' | 'skipped' | 'canceled'
 
-/** Um passo de tarefa, sem a função que roda (essa fica no processo principal). */
+/** A job step, without the function that runs (that one stays in the main process). */
 export interface JobStep {
   k: StepKind
   label?: string
@@ -145,9 +145,9 @@ export interface JobStep {
   auto?: boolean
   lenient?: boolean
   unlessExists?: string
-  /** Com `unlessExists`: a pasta só é reaproveitada se for um clone deste endereço. */
+  /** With `unlessExists`: the folder is only reused if it is a clone of this address. */
   cloneOf?: string
-  /** Limite do passo exec ou shell, em ms. Vale no lugar dos limites de sempre (15 min sem saída e 2 h no total). */
+  /** Limit of the exec or shell step, in ms. Replaces the usual limits (15 min without output and 2 h in total). */
   timeout?: number
   refreshPath?: boolean
   skipped?: boolean
@@ -187,7 +187,7 @@ export interface PlanItem {
   why: string | null
 }
 
-/** Um aviso do plano, montado pelo núcleo (planNotices); a janela escreve o texto no idioma dela. */
+/** A plan warning, built by the core (planNotices); the window writes the text in its own language. */
 export interface PlanWarning {
   k: PlanNoticeKind
   ids: string[]
@@ -202,7 +202,7 @@ export interface Plan {
   base: string
 }
 
-/** O computador como a detecção do core devolve. */
+/** The computer as the core detection returns it. */
 export interface PC extends CorePC {
   os: OS
   name: string
@@ -212,16 +212,16 @@ export interface PC extends CorePC {
 export interface Hardware {
   pc: PC | null
   prereqs: Record<string, boolean | null>
-  /** GB livres no disco da pasta base (null = não deu para ler). */
+  /** Free GB on the disk of the base folder (null = could not read). */
   discoLivre?: number | null
-  /** A última detecção não respondeu: o motivo. O resto é da última leitura que deu certo (ou vazio). */
+  /** The last detection did not respond: the reason. The rest is from the last read that worked (or empty). */
   erro?: HwErro
 }
 
 /**
- * Por que a detecção não respondeu: `motivo` é a mensagem do que a thread lançou; `codigo`, o código com que a thread
- * saiu calada; `chamada`, só na janela, a chamada ao agente que falhou (sem agente, sem sessão ou erro do agente). Sem
- * nenhum dos três, o agente não mandou o resultado. A janela monta o texto no idioma dela.
+ * Why the detection did not respond: `motivo` is the message of what the thread threw; `codigo`, the code with which the thread
+ * exited silently; `chamada`, only in the window, the agent call that failed (no agent, no session or agent error). Without
+ * any of the three, the agent did not send the result. The window builds the text in its own language.
  */
 export interface HwErro {
   motivo?: string
@@ -239,7 +239,7 @@ export interface UsageTotals {
   files: number
 }
 
-/** Totais de uso por janela de dias (7, 30 e 90). */
+/** Usage totals per window of days (7, 30 and 90). */
 export type UsageByDays = Record<number, UsageTotals>
 
 export interface Feed {
@@ -282,13 +282,13 @@ export interface Paths {
 
 export type RequestOrigin = 'site' | 'link' | 'app'
 
-/** O que o pedido quer: instalar (o plano) ou, com a confirmação na janela, remover, desligar, ligar, atualizar ou voltar versão. */
+/** What the request wants: install (the plan) or, with the window confirmation, remove, disable, enable, update or roll back. */
 export type RequestAction = 'install' | 'remove' | 'disable' | 'enable' | 'update' | 'rollback'
 
 export interface PlanRequest {
   ids: string[]
   from: RequestOrigin
-  /** Sem ação, é instalar. */
+  /** Without an action, it is install. */
   action?: RequestAction
 }
 
@@ -297,22 +297,22 @@ export interface Progress {
   done: number
   total: number
   label?: string
-  /** A leitura do uso acabou sem resultado: a janela solta o botão e mostra o erro. */
+  /** The usage read ended without a result: the window releases the button and shows the error. */
   erro?: boolean
 }
 
 /**
- * Atualização do próprio agente: baixa a versão nova das Releases do GitHub, confere o sha256 e reinicia.
- * Rodando de fora da instalação (pelo npx ou do código), só avisa e mostra como atualizar.
+ * Agent self-update: downloads the new version from the GitHub Releases, checks the sha256 and restarts.
+ * Running from outside the install (through npx or from source), it only warns and shows how to update.
  */
 export interface AppUpdateState {
-  /** latest = procurou e não há versão nova. */
+  /** latest = checked and there is no new version. */
   status: 'idle' | 'checking' | 'latest' | 'available' | 'downloading' | 'ready' | 'error'
   version: string | null
   percent: number | null
-  /** Sem atualização automática: a pessoa atualiza pelo comando de instalação. */
+  /** Without automatic update: the user updates through the install command. */
   manual: boolean
-  /** Por que não andou: a procura ou o download falhou, ou há tarefa na fila e a troca foi recusada. */
+  /** Why it did not proceed: the check or the download failed, or there is a job in the queue and the switch was refused. */
   falha?: 'procura' | 'download' | 'fila' | 'ruim' | null
 }
 
@@ -324,15 +324,15 @@ export interface AccountUser {
   foto?: string
 }
 
-/** Conta Google e sincronização com o Drive. Os tokens nunca chegam à janela. */
+/** Google account and sync with Drive. The tokens never reach the window. */
 export interface AccountState {
-  /** Sem client ID ou segredo no build, a conta fica escondida. */
+  /** Without a client ID or secret in the build, the account stays hidden. */
   configured: boolean
   user: AccountUser | null
   busy: 'login' | 'sync' | 'erase' | 'logout' | null
   lastSync: string | null
   error: AccountErrorCode | null
-  /** Itens escolhidos no site que ainda não estão neste computador. */
+  /** Items chosen on the site that are not yet on this computer. */
   chosen: string[]
 }
 

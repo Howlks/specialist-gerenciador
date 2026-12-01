@@ -1,4 +1,4 @@
-// O agente local: servidor só em 127.0.0.1 com Host, Origin e código secreto, pacote, atualização e o que pede ao sistema.
+// The local agent: server only on 127.0.0.1 with Host, Origin and secret code, package, update and what it asks of the system.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -21,7 +21,7 @@ import type { AppUpdateState } from '../../src/shared/types'
 const tmp = (p = 'sa-agente-') => mkdtempSync(join(tmpdir(), p))
 const semLog = criarLog({ dir: null })
 
-/** .tgz no formato do npm, para testar sem depender do tar do sistema. */
+/** .tgz in npm format, to test without depending on the system's tar. */
 function criarTgz(arquivos: Record<string, string>): Buffer {
   const blocos: Buffer[] = []
   for (const [nome, conteudo] of Object.entries(arquivos)) {
@@ -47,8 +47,8 @@ function criarTgz(arquivos: Record<string, string>): Buffer {
 }
 
 /**
- * Pedido como o navegador faz: o cookie da janela leva a porta no nome e o pedido diz que é da própria janela
- * (sec-fetch-site). Com `puro`, vai exatamente como escrito (para testar quem repete o cookie fora do navegador).
+ * Request as the browser makes it: the window cookie carries the port in its name and the request says it comes from the window itself
+ * (sec-fetch-site). With `puro`, it goes exactly as written (to test whoever replays the cookie outside the browser).
  */
 function pedir(porta: number, caminho: string, o: { metodo?: string; cabecalhos?: Record<string, string>; corpo?: string; puro?: boolean } = {}): Promise<{ status: number; cabecalhos: Record<string, string | string[] | undefined>; corpo: string }> {
   const cabecalhos = { ...o.cabecalhos }
@@ -70,7 +70,7 @@ function pedir(porta: number, caminho: string, o: { metodo?: string; cabecalhos?
 
 describe('servidor do agente', () => {
   const token = 'x'.repeat(43)
-  // O segredo fica na pasta de cima da janela: é o que um "../" tentaria ler.
+  // The secret sits in the folder above the window: it is what a "../" would try to read.
   const base = tmp('sa-ui-')
   const ui = join(base, 'interface')
   mkdirSync(join(ui, 'assets'), { recursive: true })
@@ -182,13 +182,13 @@ describe('servidor do agente', () => {
     expect(mesmoCodigo('abd', 'abc')).toBe(false)
     expect(mesmoCodigo(null, 'abc')).toBe(false)
     expect(lerCookie(`a=1; ${COOKIE}=xyz; b=2`, COOKIE)).toBe('xyz')
-    // Cookie com % malformado conta como ausente (R12).
+    // A cookie with a malformed % counts as missing (R12).
     expect(lerCookie(`${COOKIE}=%E0%A4%A`, COOKIE)).toBeNull()
     expect(lerCookie(`a=%; ${COOKIE}=ok`, COOKIE)).toBe('ok')
     expect(destinoSeguro('/\\evil')).toBe('/')
     expect(destinoSeguro('https://evil')).toBe('/')
     expect(destinoSeguro('/packs')).toBe('/packs')
-    // O navegador tira TAB, CR e LF da URL: "/\t/evil.example" viraria "//evil.example" (#130).
+    // The browser strips TAB, CR and LF from the URL: "/\t/evil.example" would become "//evil.example" (#130).
     for (const ruim of ['/\t/evil.example', '/\n/evil.example', '/\r/evil.example', '/ /evil.example', '/\u0000/x', '/\u007f/x']) expect([ruim, destinoSeguro(ruim)]).toEqual([ruim, '/'])
     expect(destinoSeguro('/?instalar=a,b')).toBe('/?instalar=a,b')
   })
@@ -204,7 +204,7 @@ describe('cookie malformado (R12)', () => {
         const r = await pedir(porta, '/api/chamar/plan', { metodo: 'POST', cabecalhos: { 'content-type': 'application/json', cookie: ruim }, corpo: '[]' })
         expect([ruim, r.status, JSON.parse(r.corpo).erro]).toEqual([ruim, 401, 'sem-sessao'])
       }
-      // A janela entra de novo pelo /entrar, que grava o cookie certo.
+      // The window comes in again through /entrar, which writes the right cookie.
       const codigo = servidor.novoCodigoDeEntrada()
       const entrou = await pedir(porta, `/entrar?c=${codigo}`, { cabecalhos: { cookie: `${COOKIE}=%E0%A4%A` } })
       expect(entrou.status).toBe(302)
@@ -222,7 +222,7 @@ describe('diálogo aberto não trava o agente (R9)', () => {
     const esperando = new Map<string, (r: { status: number | null; stdout: string }) => void>()
     let apagado = false
     const alvo = 'C:\\Users\\a\\pasta velha'
-    // O run falso só termina quando o teste manda: como o diálogo do Windows aberto na frente da pessoa.
+    // The fake run only ends when the test says so: like the Windows dialog open in front of the user.
     const run = (_cmd: string, args: string[]) => new Promise<{ status: number | null; stdout: string }>((fim) => esperando.set(args[0] === '-STA' ? 'pasta' : 'lixeira', fim))
     const sistema = criarSistema({ os: 'win', env: {}, home: tmp(), lixeiraPropria: tmp(), run, existe: (p) => p === alvo && !apagado, ehPasta: () => true })
     const token = 'x'.repeat(43)
@@ -245,11 +245,11 @@ describe('diálogo aberto não trava o agente (R9)', () => {
       void pasta.then(() => respondeu++)
       void lixo.then(() => respondeu++)
       while (esperando.size < 2) await new Promise((r) => setTimeout(r, 5))
-      // Os dois diálogos estão abertos: o agente ainda atende.
+      // Both dialogs are open: the agent still answers.
       expect((await pedir(porta, '/saude')).status).toBe(200)
       expect((await pedir(porta, '/api/chamar/plan', { metodo: 'POST', cabecalhos: cab, corpo: '[]' })).status).toBe(200)
       expect(respondeu).toBe(0)
-      // A pessoa escolhe a pasta e a lixeira termina.
+      // The user picks the folder and the trash finishes.
       apagado = true
       esperando.get('pasta')!({ status: 0, stdout: 'C:\\nova\r\n' })
       esperando.get('lixeira')!({ status: 0, stdout: '' })
@@ -409,7 +409,7 @@ describe('atualização do agente', () => {
     expect(await base(dir, http).check()).toMatchObject({ status: 'error', falha: 'procura' })
     const invalido = (async () => new Response('{"app":{}}')) as unknown as typeof fetch
     expect(await base(dir, invalido).check()).toMatchObject({ status: 'error', falha: 'procura' })
-    // feed bom e sem versão nova continua sendo "latest"
+    // good feed with no new version is still "latest"
     expect((await criarAtualizacao({ versao: '3.3.0', dir, auto: () => false, fetch: fetchFalso(sha256(pacote)), emit: () => undefined, log: semLog, reiniciar: () => undefined }).check()).status).toBe('latest')
   })
 
@@ -443,7 +443,7 @@ describe('atualização do agente', () => {
     await a.check()
     expect(await a.download()).toMatchObject({ status: 'error', falha: 'download' })
     expect(existsSync(join(dir, 'versoes', '3.3.0'))).toBe(false)
-    // content-length já acima do teto: recusa sem ler o corpo
+    // content-length already above the ceiling: rejects without reading the body
     const declarado = (async (u: string) => (String(u).endsWith('app.json') ? new Response(JSON.stringify(feed(sha256(pacote)))) : new Response(pacote, { headers: { 'content-length': String(MAX_PACOTE + 1) } }))) as unknown as typeof fetch
     const b = base(dir, declarado)
     await b.check()
@@ -490,7 +490,7 @@ describe('atualização do agente', () => {
     expect((await a.check()).status).toBe('latest')
     expect(versaoRuim(dir, '3.3.0')).toBe(true)
     expect(versaoRuim(dir, '3.4.0')).toBe(false)
-    // a tela não diz "você está na mais nova": avisa que essa versão não abriu aqui
+    // the screen does not say "you are on the newest": it warns that this version did not open here
     expect(a.get()).toMatchObject({ status: 'latest', version: '3.3.0', falha: 'ruim' })
   })
 
@@ -590,12 +590,12 @@ describe('o que o agente pede ao sistema', () => {
     ])
   })
 
-  /** As aspas simples curvas que o PowerShell também aceita para abrir e fechar texto. */
+  /** The curly single quotes that PowerShell also accepts to open and close text. */
   const ASPAS_CURVAS = [0x2018, 0x2019, 0x201a, 0x201b].map((codigo) => String.fromCharCode(codigo))
 
   test('texto seguro para o PowerShell', () => {
     expect(psTexto("C:\\Users\\D'Ávila")).toBe("'C:\\Users\\D''Ávila'")
-    // Cada aspa simples que fecharia o texto vai dobrada por ela mesma, a reta e as quatro curvas.
+    // Each single quote that would close the text is doubled by itself, the straight one and the four curly ones.
     for (const aspa of ASPAS_CURVAS) expect(psTexto(`C:\\Users\\D${aspa}Angelo`)).toBe(`'C:\\Users\\D${aspa}${aspa}Angelo'`)
     expect(psTexto(`'${ASPAS_CURVAS.join('')}`)).toBe(`'''${ASPAS_CURVAS.map((a) => a + a).join('')}'`)
   })
@@ -631,7 +631,7 @@ describe('registro', () => {
   })
 })
 
-/** Ocupa FAIXA_DE_PORTAS portas seguidas de 127.0.0.1 e devolve a primeira (ou null, sem faixa livre nesta máquina). */
+/** Takes FAIXA_DE_PORTAS consecutive ports of 127.0.0.1 and returns the first (or null, with no free range on this machine). */
 async function ocuparFaixa(): Promise<{ base: number; liberar: () => void } | null> {
   for (let tentativa = 0; tentativa < 20; tentativa++) {
     const sonda = createNetServer()
@@ -685,7 +685,7 @@ describe('servidor: janela nova, erros, corpo grande e portas (#130)', () => {
     expect((await pedir(porta, '/api/chamar/quebra', { ...puro, cabecalhos: { ...json, cookie: sessao(porta) } })).status).toBe(401)
     expect((await pedir(porta, '/api/chamar/quebra', { ...puro, cabecalhos: { ...json, cookie: sessao(porta + 1), 'sec-fetch-site': 'same-origin' } })).status).toBe(401)
     expect((await pedir(porta, '/api/chamar/quebra', { ...puro, cabecalhos: { ...json, cookie: `${COOKIE}=${valorDoCookie(token)}`, 'sec-fetch-site': 'same-origin' } })).status).toBe(401)
-    // Com a Origin da própria janela, passa da porta de entrada (a chamada falsa quebra: 500).
+    // With the window's own Origin, it gets past the entry door (the fake call breaks: 500).
     expect((await pedir(porta, '/api/chamar/quebra', { ...puro, cabecalhos: { ...json, cookie: sessao(porta), origin: `http://127.0.0.1:${porta}` } })).status).toBe(500)
   })
 
@@ -744,7 +744,7 @@ describe('servidor: janela nova, erros, corpo grande e portas (#130)', () => {
       expect(p).toBeGreaterThan(livre)
       expect(p).toBeLessThan(livre + FAIXA_DE_PORTAS)
       expect(outro.porta).toBe(p)
-      // Responde na porta nova (o Host confere com ela) e o cookie que entrega leva o nome dela.
+      // Answers on the new port (the Host matches it) and the cookie it hands out carries its name.
       expect((await pedir(p, '/saude')).status).toBe(200)
       const e = await pedir(p, `/entrar?c=${outro.novoCodigoDeEntrada()}`)
       expect(String(e.cabecalhos['set-cookie'])).toContain(`${nomeDoCookie(p)}=`)
@@ -761,7 +761,7 @@ describe('servidor: janela nova, erros, corpo grande e portas (#130)', () => {
 
   test('faixa toda ocupada: falha com EADDRINUSE', async (t) => {
     const faixa = await ocuparFaixa()
-    if (!faixa) return t.skip() // sem faixa livre nesta máquina: aparece como pulado, não como passou
+    if (!faixa) return t.skip() // no free range on this machine: shows up as skipped, not as passed
     const outro = criarServidor({ porta: faixa.base, token, versao: '9.9.9', uiDir: null, metodos: new Set(), chamar: async () => null, eventos: criarEventos(), log: semLog })
     try {
       await expect(outro.iniciar()).rejects.toMatchObject({ code: 'EADDRINUSE' })
@@ -772,7 +772,7 @@ describe('servidor: janela nova, erros, corpo grande e portas (#130)', () => {
 })
 
 describe('o agente que não sobe diz a causa no registro (#130)', () => {
-  /** Roda com SA_HOME numa pasta temporária. */
+  /** Runs with SA_HOME in a temporary folder. */
   async function comCasa<T>(fn: (casa: string) => Promise<T>): Promise<T> {
     const casa = tmp('sa-casa130-')
     const antes = process.env.SA_HOME
@@ -788,7 +788,7 @@ describe('o agente que não sobe diz a causa no registro (#130)', () => {
   test('falha antes do listen (agente.json que não dá para gravar): vai ao agente.log e a trava sai', async () => {
     await comCasa(async (casa) => {
       const estado = join(casa, '.specialist-agent', 'agente.json')
-      mkdirSync(estado, { recursive: true }) // uma pasta no lugar do arquivo: garantirToken não consegue gravar
+      mkdirSync(estado, { recursive: true }) // a folder in place of the file: garantirToken cannot write
       const { iniciarAgente } = await import('../../src/agente/inicio')
       await expect(iniciarAgente({ versao: '9.9.9', distDir: casa, porta: 0 })).rejects.toThrow()
       const log = readFileSync(join(casa, '.specialist-agent', 'logs', 'agente.log'), 'utf8')
@@ -804,7 +804,7 @@ describe('o agente que não sobe diz a causa no registro (#130)', () => {
       writeFileSync(arquivoDaTrava(estado), String(process.ppid))
       const { iniciarAgente } = await import('../../src/agente/inicio')
       await expect(iniciarAgente({ versao: '9.9.9', distDir: casa, porta: 0 })).rejects.toMatchObject({ code: 'AGENTE_JA_NO_AR', pid: process.ppid })
-      // A trava do outro continua dele.
+      // The other one's lock is still its own.
       expect(readFileSync(arquivoDaTrava(estado), 'utf8')).toBe(String(process.ppid))
     })
   })
@@ -812,9 +812,9 @@ describe('o agente que não sobe diz a causa no registro (#130)', () => {
   test('trava: um dono vivo segura; a de quem morreu é tomada; soltar só tira a própria', () => {
     const estado = join(tmp('sa-trava-'), 'agente.json')
     expect(pegarTrava(estado, 111111)).toBeNull()
-    expect(donoDaTrava(estado)).toBeNull() // 111111 não existe: trava velha
-    expect(pegarTrava(estado, process.pid)).toBeNull() // toma a velha
-    expect(pegarTrava(estado, 222222)).toBe(process.pid) // dono vivo segura
+    expect(donoDaTrava(estado)).toBeNull() // 111111 does not exist: stale lock
+    expect(pegarTrava(estado, process.pid)).toBeNull() // takes the stale one
+    expect(pegarTrava(estado, 222222)).toBe(process.pid) // live owner holds it
     soltarTrava(estado, 222222)
     expect(donoDaTrava(estado)).toBe(process.pid)
     soltarTrava(estado, process.pid)

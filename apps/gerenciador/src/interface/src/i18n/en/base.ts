@@ -1,4 +1,4 @@
-// Textos da janela em inglês: menu, instalados, descobrir e packs.
+// Window texts in English: menu, installed, discover and packs.
 import type { Entry } from '../types'
 import type { base as pt } from '../pt/base'
 

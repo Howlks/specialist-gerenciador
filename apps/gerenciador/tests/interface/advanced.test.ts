@@ -1,4 +1,4 @@
-// Uso avançado no plano do gerenciador: quais packs pedem o aviso.
+// Advanced use in the manager's plan: which packs ask for the warning.
 import { describe, expect, test } from 'vitest'
 import type { Pack } from '../../src/shared/catalog'
 import { advancedPacksForPlan } from '../../src/interface/src/lib/catalog'

@@ -13,7 +13,7 @@ interface Props {
   kindLabel: (k: string) => string
 }
 
-/** O que está ligado e não foi usado no período, com o custo em tokens de deixar ligado. */
+/** What is enabled and was not used in the period, with the token cost of leaving it enabled. */
 export function IdleList({ idle, kindLabel }: Props) {
   const i18n = useI18n()
   const { t, relDay, fmtNum } = i18n
@@ -21,7 +21,7 @@ export function IdleList({ idle, kindLabel }: Props) {
   const entries = useUi((s) => s.scan.entries)
   const byId = useUi((s) => s.byId)
   const details = useUi((s) => s.details)
-  // Plugin só tem número pelo `claude plugin details`: busca sem esperar a gaveta abrir.
+  // A plugin only has a number through `claude plugin details`: fetches without waiting for the drawer to open.
   const semNumero = idle.filter((r) => r.e.source === 'plugin' && !r.e.tokens).map((r) => r.e.key)
   const pedir = semNumero.join('\n')
   useEffect(() => {
@@ -30,7 +30,7 @@ export function IdleList({ idle, kindLabel }: Props) {
   const tokensOf = (e: Entry) => details[e.key]?.tokens || e.tokens || 0
   const lendo = (e: Entry) => e.source === 'plugin' && !e.tokens && !details[e.key]
   const total = idle.reduce((n, r) => n + tokensOf(r.e), 0)
-  // Item sem número (conector, plugin que o Claude Code não mediu) fica fora da soma, e a nota diz quantos.
+  // An item without a number (connector, plugin that Claude Code did not measure) stays out of the sum, and the note says how many.
   const fora = idle.filter((r) => !tokensOf(r.e) && !lendo(r.e)).length
   return (
     <>

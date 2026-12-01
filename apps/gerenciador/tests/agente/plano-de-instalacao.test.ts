@@ -1,4 +1,4 @@
-// Plano de instalação no agente: os avisos do núcleo e a atualização de programas.
+// Install plan in the agent: the core's warnings and the program updates.
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Gravação dos arquivos do agente: temporário e troca de nome, sem sobra no disco. Tudo em pasta temporária.
+// Writing the agent's files: temporary file and rename, with nothing left on disk. All in a temporary folder.
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -21,7 +21,7 @@ const velho = (arquivo: string, segundos: number) => {
   const quando = new Date(Date.now() - segundos * 1000)
   utimesSync(arquivo, quando, quando)
 }
-/** Um link para o arquivo de agora: gravação por cima muda o link; troca de nome deixa o link com o conteúdo de antes. */
+/** A link to the current file: writing over it changes the link; a rename leaves the link with the previous content. */
 const fotoPorLink = (arquivo: string) => {
   const link = arquivo + '.link'
   linkSync(arquivo, link)
@@ -30,7 +30,7 @@ const fotoPorLink = (arquivo: string) => {
 
 const rmLink = (arquivo: string) => rmSync(arquivo + '.link')
 
-/** .tgz no formato do npm, para testar sem depender do tar do sistema. */
+/** .tgz in npm format, to test without depending on the system's tar. */
 function criarTgz(arquivos: Record<string, string>): Buffer {
   const blocos: Buffer[] = []
   for (const [nome, conteudo] of Object.entries(arquivos)) {
@@ -79,12 +79,12 @@ describe('writeJson: temporário sem sobra', () => {
   test('o temporário que um processo caído deixou sai na gravação seguinte do arquivo', () => {
     const dir = tmp()
     const arquivo = join(dir, 'status.json')
-    // O nome de antes (.tmp) e o de agora (.sa-tmp), os dois com mais de 1 minuto.
+    // The previous name (.tmp) and the current one (.sa-tmp), both older than 1 minute.
     for (const f of [`${arquivo}.999991.tmp`, `${arquivo}.999992.sa-tmp`]) {
       writeFileSync(f, '{"versao": 1, "it')
       velho(f, 300)
     }
-    // Recente: pode ser de outro processo gravando agora. Fica.
+    // Recent: it may belong to another process writing right now. It stays.
     writeFileSync(`${arquivo}.999993.tmp`, '{')
     writeJson(arquivo, { versao: 1 })
     expect(readdirSync(dir).sort()).toEqual(['status.json', 'status.json.999993.tmp'])
@@ -160,7 +160,7 @@ describe('arquivos do agente gravados por temporário e troca de nome', () => {
     expect(antes()).toBe('{"versao":"3.2.0"}\n')
     const trocado = readFileSync(atual, 'utf8')
     expect(JSON.parse(trocado)).toEqual({ versao: '3.3.0', anterior: '3.2.0', prova: 0 })
-    // Uma tarefa começou antes do reinício: a troca é desfeita, também por troca de nome.
+    // A job started before the restart: the swap is undone, also by rename.
     rmLink(atual)
     antes = fotoPorLink(atual)
     ocupado = true
@@ -173,7 +173,7 @@ describe('arquivos do agente gravados por temporário e troca de nome', () => {
 describe('versoes-anteriores.json que não dá para gravar', () => {
   const can = { toggle: true, update: true, remove: true, open: true }
   const skill: Entry = { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: 'Roblox', enabled: true, commit: '9f2c1ab3d4e5f60718293a4b5c6d7e8f90a1b2c3', path: '/casa/.claude/skills/roblox-game', can }
-  /** No lugar do arquivo há uma pasta com conteúdo: a troca de nome falha em qualquer sistema. */
+  /** In place of the file there is a folder with content: the rename fails on any system. */
   const comPedra = () => {
     const ctx = { data: tmp() }
     const pedra = arquivoVersoes(ctx)
@@ -226,7 +226,7 @@ describe('versoes-anteriores.json que não dá para gravar', () => {
     await aviso.run!((t) => linhas.push(t))
     expect(linhas.join('')).toContain(pedra)
     expect(linhas.join('')).toContain('até o agente reiniciar')
-    // Em inglês, o aviso sai em inglês.
+    // In English, the warning comes out in English.
     await montar('en')
     const emIngles: string[] = []
     await jobs[1]!.steps[0]!.run!((t) => emIngles.push(t))
@@ -303,7 +303,7 @@ describe('moveDir para outro disco (desligar e ligar uma skill)', () => {
     mkdirSync(join(de, 'sub'), { recursive: true })
     writeFileSync(join(de, 'SKILL.md'), 'inteira')
     writeFileSync(join(de, 'sub', 'a.md'), 'regra')
-    // Como o rmSync do Windows com um terminal aberto em sub: apaga parte e para com EPERM.
+    // Like Windows rmSync with a terminal open in sub: deletes part of it and stops with EPERM.
     const origemPresa = (p: string) => {
       rmSync(join(p, 'SKILL.md'))
       throw erro('EPERM')
@@ -340,7 +340,7 @@ describe('editConfig: o Claude Code grava no arquivo entre a leitura e a gravaç
     writeFileSync(arquivo, JSON.stringify({ numStartups: 3, mcpServers: { playwright: { command: 'npx' }, postgres: { command: 'npx' } } }, null, 2) + '\n')
     return { dir, arquivo }
   }
-  /** O que o Claude Code gravaria no meio: o arquivo de agora com uma chave a mais. */
+  /** What Claude Code would write in the middle: the current file with one more key. */
   const intruso = (arquivo: string, chave: string) => writeFileSync(arquivo, JSON.stringify({ ...JSON.parse(ler(arquivo)), [chave]: true }, null, 2) + '\n')
   const tirarPlaywright = (data: Record<string, unknown>) => delete (data.mcpServers as Record<string, unknown>).playwright
 
@@ -355,7 +355,7 @@ describe('editConfig: o Claude Code grava no arquivo entre a leitura e a gravaç
     )
     expect(vez).toBe(2)
     expect(JSON.parse(ler(arquivo))).toEqual({ numStartups: 3, mcpServers: { postgres: { command: 'npx' } }, doClaude: true })
-    // A cópia de antes é a do arquivo que foi mesmo trocado: já com a mudança do Claude Code.
+    // The previous copy is the one of the file that was actually swapped: already with Claude Code's change.
     expect(JSON.parse(ler(arquivo + '.sa-bak')).doClaude).toBe(true)
     expect(readdirSync(dir).sort()).toEqual(['.claude.json', '.claude.json.sa-bak'])
   })

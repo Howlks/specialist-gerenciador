@@ -1,4 +1,4 @@
-// Conta Google e sincronização com o Drive (#139): o Google falso responde pela rede falsa; nada sai do teste.
+// Google account and Drive sync (#139): the fake Google answers through the fake network; nothing leaves the test.
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -9,7 +9,7 @@ import { createAccount, type AccountDeps } from '../../src/agente/account/accoun
 import { createCofre } from '../../src/agente/account/cofre'
 import { criarRpc } from '../../src/agente/rpc'
 
-// Com `rmMudo.on`, o rmSync faz o que o do Node 24.3 faz com caminho acentuado: nada, e sem erro.
+// With `rmMudo.on`, rmSync does what Node 24.3's does with an accented path: nothing, and no error.
 const rmMudo = vi.hoisted(() => ({ on: false }))
 vi.mock('node:fs', async (original) => {
   const fs = await original<typeof import('node:fs')>()
@@ -19,7 +19,7 @@ vi.mock('node:fs', async (original) => {
 
 const GUARDADO = JSON.stringify({ refreshToken: 'r1', usuario: { id: 'u1', email: 'ana@exemplo.com', nome: 'Ana' } })
 
-/** Google e Drive de mentira. Com `recusar`, o Drive responde 401 a tudo, mesmo com o token recém-renovado. */
+/** Fake Google and Drive. With `recusar`, the Drive answers 401 to everything, even with the freshly renewed token. */
 function google() {
   const g = { recusar: false, listagens: 0, renovacoes: 0, revogados: 0 }
   const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'Content-Type': 'application/json' } })
@@ -35,7 +35,7 @@ function google() {
   return { g, fetch }
 }
 
-/** Com `leituraFalha`, o cofre finge que a leitura falhou (EBUSY, EPERM) e devolve null, como o `cofre.ts`. */
+/** With `leituraFalha`, the vault pretends the read failed (EBUSY, EPERM) and returns null, like `cofre.ts`. */
 function montar(fetch: typeof globalThis.fetch, cofre = { valor: GUARDADO as string | null, leituraFalha: false }) {
   const local = { perfil: perfilVazio() as Perfil, limpou: 0 }
   const deps: AccountDeps = {
@@ -77,7 +77,7 @@ describe('conta Google e Drive (#139)', () => {
     expect(cofre.valor).toBeNull()
     expect(g.revogados).toBe(0)
     expect(local.limpou).toBe(0)
-    // Próximo início, com o mesmo cofre: ninguém logado.
+    // Next start, with the same vault: nobody signed in.
     const depois = montar(fetch, cofre)
     contas.push(depois.conta)
     await depois.conta.start()
@@ -90,14 +90,14 @@ describe('conta Google e Drive (#139)', () => {
     contas.push(conta)
     await conta.start()
     expect(conta.get().user?.nome).toBe('Ana')
-    // O Drive pede um token novo (401) e a leitura do cofre falha uma vez.
+    // The Drive asks for a new token (401) and the vault read fails once.
     g.recusar = true
     cofre.leituraFalha = true
     await conta.sync()
     expect(conta.get()).toMatchObject({ user: null, error: 'sem-login', busy: null })
     expect(cofre.valor).toBe(GUARDADO)
     expect(g.revogados).toBe(0)
-    // A leitura volta e o próximo início continua logado.
+    // The read comes back and the next start is still signed in.
     g.recusar = false
     cofre.leituraFalha = false
     const depois = montar(fetch, cofre)
@@ -163,12 +163,12 @@ describe('conta Google e Drive (#139)', () => {
     await conta.sync()
     expect(conta.get()).toMatchObject({ error: 'rede', busy: null })
     const depoisDaFalha = chamadas
-    // Dois focos logo depois da falha: nenhum vai ao Google, e a faixa de erro fica.
+    // Two focus events right after the failure: none goes to Google, and the error bar stays.
     conta.onFocus()
     conta.onFocus()
     expect(conta.get()).toMatchObject({ error: 'rede', busy: null })
     expect(chamadas).toBe(depoisDaFalha)
-    // Passados mais de 2 minutos desde a tentativa, o foco tenta de novo.
+    // More than 2 minutes after the attempt, the focus tries again.
     relogio.mockReturnValue(agora + 6 * 60e3)
     semRede = false
     conta.onFocus()

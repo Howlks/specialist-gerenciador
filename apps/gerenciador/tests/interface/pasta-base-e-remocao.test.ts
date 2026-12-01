@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Pasta base e remoção de itens (#132), na janela. Agente falso.
+// Base folder and item removal (#132), in the window. Fake agent.
 import { describe, expect, test } from 'vitest'
 import type { Entry } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'

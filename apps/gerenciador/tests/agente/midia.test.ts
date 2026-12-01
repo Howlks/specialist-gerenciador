@@ -1,5 +1,5 @@
-// Vídeos de criadores no gerenciador: a política de conteúdo deixa só o player oficial em frame e a referência
-// estrita que o YouTube pede para tocar.
+// Creator videos in the manager: the content policy only allows the official player in a frame and the strict
+// referrer that YouTube requires to play.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
 import { tmpdir } from 'node:os'

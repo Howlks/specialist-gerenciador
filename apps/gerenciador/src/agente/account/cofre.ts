@@ -1,5 +1,5 @@
-// Cofre da conta Google: o refresh token fica num arquivo que só o próprio usuário lê (permissão 600),
-// dentro da pasta dele, como fazem o gh e o gcloud. O escopo é só a pasta oculta do app no Drive.
+// Google account vault: the refresh token stays in a file that only the user reads (permission 600),
+// inside their folder, as gh and gcloud do. The scope is only the app's hidden folder on Drive.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { apagar } from '@specialist-agent/core/node/controlador/apagar'

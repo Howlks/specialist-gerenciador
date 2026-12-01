@@ -1,5 +1,5 @@
-// A janela como app instalado (PWA): guarda o convite "Instalar" do navegador e registra o service worker,
-// que deixa a janela abrir mesmo com o agente desligado (aí ela avisa como ligar).
+// The window as an installed app (PWA): keeps the "Instalar" invite of the browser and registers the service worker,
+// which lets the window open even with the agent stopped (then it explains how to start it).
 
 interface ConviteInstalar extends Event {
   prompt(): Promise<void>
@@ -10,7 +10,7 @@ let convite: ConviteInstalar | null = null
 const quemOuve = new Set<() => void>()
 const avisar = () => quemOuve.forEach((fn) => fn())
 
-/** Já está aberta como app instalado (janela própria)? */
+/** Is it already open as an installed app (its own window)? */
 const instalado = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches
 
 export function ouvirInstalacao() {

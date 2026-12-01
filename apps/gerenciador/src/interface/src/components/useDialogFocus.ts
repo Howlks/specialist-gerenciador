@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from 'react'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, summary, [tabindex]:not([tabindex="-1"])'
 
-/** Leva o foco para a janela que abriu, prende o Tab dentro dela e devolve o foco ao fechar. */
+/** Moves the focus to the window that opened, traps Tab inside it and returns the focus on close. */
 export function useDialogFocus(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current

@@ -1,4 +1,4 @@
-// Ajustes do app e registro do que foi instalado ou marcado como "já tenho".
+// App settings and registry of what was installed or marked as "já tenho".
 import { type Overrides, applyOverrides } from '@specialist-agent/core/hardware'
 import type { Registry, Settings } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -6,7 +6,7 @@ import { readJson, writeJson } from './files.ts'
 
 export const DEFAULT_SETTINGS: Settings = { lang: 'auto', theme: 'auto', base: '', autoCheck: true, notify: true, autoUpdate: false, lastCheck: null, placa: null }
 
-/** O valor que cada ajuste aceita. Vale para o arquivo, para a janela e para o próprio agente. */
+/** The value each setting accepts. Applies to the file, to the window and to the agent itself. */
 export const AJUSTE_VALIDO: Record<keyof Settings, (v: unknown) => boolean> = {
   lang: (v) => v === 'auto' || v === 'pt' || v === 'en',
   theme: (v) => v === 'auto' || v === 'light' || v === 'dark',
@@ -18,7 +18,7 @@ export const AJUSTE_VALIDO: Record<keyof Settings, (v: unknown) => boolean> = {
   placa: (v) => v === null || placaValida(v),
 }
 
-/** Placa informada no Meu PC: só `gpu` e `vram`, com os valores que o --gpu e o --vram do terminal aceitam. */
+/** GPU entered in My PC: only `gpu` and `vram`, with the values that the terminal's --gpu and --vram accept. */
 function placaValida(v: unknown): boolean {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false
   const p = v as Record<string, unknown>
@@ -33,7 +33,7 @@ function placaValida(v: unknown): boolean {
   }
 }
 
-/** Só as chaves conhecidas com valor válido; o resto fica de fora. */
+/** Only the known keys with a valid value; the rest is left out. */
 export function soAjustesValidos(patch: unknown, aceitas: readonly (keyof Settings)[] = Object.keys(AJUSTE_VALIDO) as (keyof Settings)[]): Partial<Settings> {
   const out: Record<string, unknown> = {}
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return out
@@ -44,7 +44,7 @@ export function soAjustesValidos(patch: unknown, aceitas: readonly (keyof Settin
 export type SettingsStore = ReturnType<typeof createSettings>
 
 export function createSettings(ctx: Pick<Ctx, 'settingsFile'>) {
-  // O arquivo pode ter sido editado à mão: valor inválido volta ao padrão.
+  // The file may have been edited by hand: an invalid value goes back to the default.
   let s: Settings = { ...DEFAULT_SETTINGS, ...soAjustesValidos(readJson<unknown>(ctx.settingsFile, {})) }
   return {
     get: (): Settings => ({ ...s }),

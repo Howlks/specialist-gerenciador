@@ -3,7 +3,7 @@ import { cx } from '../../lib/format'
 import { useActions, useI18n, useUi } from '../../state/context'
 import s from './Pc.module.css'
 
-/** Uma ferramenta do computador com o "?" que explica para que serve e quantos itens usam. */
+/** A tool of the computer with the "?" that explains what it is for and how many items use it. */
 export function PrereqCell({ id, ok }: { id: string; ok: boolean | null }) {
   const { t, tl, lab, preInfo } = useI18n()
   const a = useActions()

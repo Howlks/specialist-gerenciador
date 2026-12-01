@@ -1,4 +1,4 @@
-// Estado da janela num lugar só. Os componentes leem pedaços com useUi() e só redesenham quando o pedaço muda.
+// Window state in a single place. The components read slices with useUi() and only redraw when the slice changes.
 import { deParams, filtroVazio, type Filtro } from '@specialist-agent/core/filtros'
 import type { Catalog, CatalogItem } from '../../../shared/catalog'
 import type {
@@ -25,8 +25,8 @@ import type {
 
 export type View = 'installed' | 'web' | 'discover' | 'packs' | 'usage' | 'activity' | 'pc' | 'settings'
 
-// pedido: o modal mostra o pedido pendente do agente (veio no boot ou no evento); fechar o modal descarta esse pedido.
-// pedido false: o modal veio de um pedido que outro substituiu (fechar não descarta nada); sem a marca, veio da URL ou de um clique.
+// pedido: the modal shows the pending request of the agent (came at boot or in the event); closing the modal discards that request.
+// pedido false: the modal came from a request that another one replaced (closing discards nothing); without the mark, it came from the URL or from a click.
 type Modal =
   | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; pedido?: boolean }
   | { type: 'web'; files: WebFile[]; folder: string }
@@ -44,7 +44,7 @@ interface Toast {
 
 export interface Filters {
   installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string }
-  /** Descobrir: o mesmo filtro do site (grupos, faixas, busca e ordem), guardado no # da janela. */
+  /** Discover: the same filter as the site (groups, ranges, search and order), kept in the # of the window. */
   discover: Filtro
   packs: { tema: string }
 }
@@ -66,31 +66,31 @@ export interface UiState {
   jobs: Job[]
   hw: Hardware | null
   usage: UsageByDays | null
-  /** A última leitura do uso não respondeu (a tela sai do "lendo" e mostra o erro). */
+  /** The last usage reading did not respond (the screen leaves the "lendo" and shows the error). */
   usageErro: boolean
   usageDays: 7 | 30 | 90
   progress: Partial<Record<Progress['kind'], Progress | null>>
   filters: Filters
   drawer: DrawerTarget | null
   modal: Modal | null
-  /** Tarefas que a pessoa abriu ou fechou na Fila. */
+  /** Jobs that the user opened or closed in the Queue. */
   openJobs: ReadonlySet<string>
   closedJobs: ReadonlySet<string>
-  /** Ferramentas do Meu PC com a explicação aberta. */
+  /** My PC tools with the explanation open. */
   preHelp: ReadonlySet<string>
-  /** Custo em tokens de cada item (null = carregando). */
+  /** Token cost of each item (null = loading). */
   details: Readonly<Record<string, { tokens: number | null } | null>>
   web: WebRecord[]
-  /** Itens que acabaram de ser ligados ou desligados, antes da tarefa chegar. */
+  /** Items that were just enabled or disabled, before the job arrives. */
   pending: ReadonlySet<string>
   toasts: Toast[]
   update: AppUpdateState
   account: AccountState
-  /** Esta janela não tem a chave para confirmar mudanças (não veio pelo atalho nem pelo terminal). */
+  /** This window does not have the key to confirm changes (it did not come through the shortcut nor through the terminal). */
   needWindow: boolean
-  /** O agente guardou de verdade o pedido que a janela sem chave fez (só então a janela diz que ele ficou guardado). */
+  /** The agent really stored the request that the keyless window made (only then does the window say it was stored). */
   needSaved: boolean
-  /** Pedido pendente que chegou com um modal aberto: abre quando o modal fechar. */
+  /** Pending request that arrived with a modal open: opens when the modal closes. */
   nextRequest: PlanRequest | null
 }
 
@@ -119,7 +119,7 @@ export function createStore(initial: UiState): Store {
   }
 }
 
-/** #descobrir?tipo=skill&so=win abre o Descobrir com esse filtro (o link pode ser guardado e aberto de novo). */
+/** #descobrir?tipo=skill&so=win opens Discover with that filter (the link can be saved and opened again). */
 export const HASH_DESCOBRIR = '#descobrir'
 export function descobrirNoEndereco(hash = typeof location === 'undefined' ? '' : location.hash): Filtro | null {
   if (!hash.startsWith(HASH_DESCOBRIR)) return null
@@ -167,7 +167,7 @@ export function initialState(b: BootData): UiState {
   }
 }
 
-/** Liga ou tira um valor de um conjunto, devolvendo um conjunto novo. */
+/** Adds or removes a value from a set, returning a new set. */
 export function toggled<T>(set: ReadonlySet<T>, v: T, on = !set.has(v)): ReadonlySet<T> {
   const next = new Set(set)
   if (on) next.add(v)

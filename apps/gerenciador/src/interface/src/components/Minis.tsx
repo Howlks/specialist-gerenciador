@@ -7,7 +7,7 @@ export interface Mini {
   done?: boolean
 }
 
-/** Lista de nomes em bolinhas clicáveis; as marcadas ficam verdes, com um visto. */
+/** List of names in clickable pills; the checked ones turn green, with a check mark. */
 export function Minis({ items, onPick }: { items: Mini[]; onPick: (key: string) => void }) {
   return (
     <div className={s.minis}>

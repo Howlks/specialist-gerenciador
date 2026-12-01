@@ -1,4 +1,4 @@
-// Roda numa thread separada: detectar a placa de vídeo pode levar alguns segundos e não pode travar a janela.
+// Runs in a separate thread: detecting the GPU can take a few seconds and must not freeze the window.
 import { homedir } from 'node:os'
 import { parentPort, workerData } from 'node:worker_threads'
 import { detectHardware, discoLivreGB } from '@specialist-agent/core/node/hardware'
@@ -23,6 +23,6 @@ for (const id of PRE_ORDER) {
     prereqs[id] = null
   }
 }
-// Espaço livre no disco da pasta base, onde os itens são instalados (para o filtro "roda no meu PC").
+// Free space on the disk of the base folder, where the items are installed (for the "roda no meu PC" filter).
 const discoLivre = discoLivreGB(base || homedir())
 parentPort?.postMessage({ pc, prereqs, discoLivre } satisfies Hardware)

@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Tela Uso: "Desativar todos" no período da tela, sem pedido repetido, e os tokens dos itens sem uso.
+// Usage screen: "Desativar todos" in the screen's period, with no repeated request, and the tokens of the items with no usage.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
@@ -46,7 +46,7 @@ const job = (id: string, targets: string[], state: Job['state'] = 'running'): Jo
   results: {},
 })
 
-/** Estado da janela com estas coisas instaladas, este uso e o período da tela. */
+/** Window state with these things installed, this usage and the screen's period. */
 async function montar(entries: Entry[], usage: UsageByDays, usageDays: 7 | 30 | 90, over: Partial<SaApi> = {}, jobs: Job[] = []) {
   const demo = createDemoApi()
   const boot = await demo.boot()
@@ -98,7 +98,7 @@ describe('Tokens dos itens sem uso', () => {
     expect(screen.getByText('~50 tokens')).toBeTruthy()
     await waitFor(() => expect(screen.getAllByText('sem estimativa')).toHaveLength(2))
     expect(screen.getByText('Os que têm estimativa ocupam cerca de 350 tokens em toda sessão do Claude Code. 2 itens sem estimativa ficam fora da soma.')).toBeTruthy()
-    // Um plugin de cada vez, e só plugin: skill solta já tem a estimativa e conector não tem número.
+    // One plugin at a time, and only plugins: a loose skill already has the estimate and a connector has no number.
     expect(pedidos).toEqual(['p1', 'p2'])
     expect(maximo).toBe(1)
   })
@@ -119,7 +119,7 @@ describe('Desativar todos', () => {
       await a.disableIdle()
       expect(pedidos, `${dias} dias`).toEqual(naTela)
     }
-    // Com 90 dias, b e c foram usados: só a sai.
+    // With 90 days, b and c were used: only a leaves.
     const { a, pedidos } = await montar(entries, usage, 90)
     await a.disableIdle()
     expect(pedidos).toEqual(['a:false'])
@@ -145,7 +145,7 @@ describe('Desativar todos', () => {
     })
     await a.disableIdle()
     expect(pedidos).toEqual(['a:false', 'b:false', 'c:false'])
-    // a e b não ganharam tarefa: não ficam ocupados esperando um evento que não vem. c espera o evento da tarefa.
+    // a and b got no job: they do not stay busy waiting for an event that does not come. c waits for the job's event.
     expect([...store.get().pending]).toEqual(['c'])
   })
 })

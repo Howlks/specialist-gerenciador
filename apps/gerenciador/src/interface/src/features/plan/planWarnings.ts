@@ -1,4 +1,4 @@
-// Avisos antes de instalar: a conta é do núcleo (planNotices, no agente); aqui só entra o texto no idioma da janela.
+// Warnings before installing: the calculation belongs to the core (planNotices, in the agent); here only the text in the window language goes in.
 import type { Catalog, CatalogItem } from '../../../../shared/catalog'
 import type { Plan } from '../../../../shared/types'
 import type { Translate } from '../../i18n'

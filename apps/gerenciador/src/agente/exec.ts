@@ -1,4 +1,4 @@
-// Roda programas sem travar a janela: PATH completo, saída em tempo real e cancelamento.
+// Runs programs without freezing the window: full PATH, real-time output and cancellation.
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { type ChildProcess, execFile, spawn } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -10,10 +10,10 @@ const MAX_OUT = 2 * 1024 * 1024
 
 export const pathKey = (env: Env) => Object.keys(env).find((k) => k.toUpperCase() === 'PATH') || 'PATH'
 
-/** Separador e junção de caminhos do sistema pedido (os testes simulam um sistema em outro). */
+/** Path separator and join of the requested system (the tests simulate one system on another). */
 const caminhosDo = (os: OS) => (os === 'win' ? win32 : posix)
 
-// Apps abertos pelo Finder ou pelo menu Iniciar não herdam o PATH do terminal. Pede ao shell de login.
+// Apps opened from Finder or the Start menu do not inherit the terminal PATH. Asks the login shell.
 export function loginShellPath(os: OS, env: Env, timeout = 5000): Promise<string | null> {
   if (os === 'win') return Promise.resolve(null)
   const shell = env.SHELL || (os === 'mac' ? '/bin/zsh' : '/bin/bash')
@@ -29,7 +29,7 @@ export function loginShellPath(os: OS, env: Env, timeout = 5000): Promise<string
   })
 }
 
-// Junta o PATH do shell, o do processo e as pastas onde instaladores costumam colocar programas.
+// Joins the shell PATH, the process PATH and the folders where installers usually put programs.
 export function buildPath({ os, home, env, loginPath = null, more = [] }: { os: OS; home: string; env: Env; loginPath?: string | null; more?: string[] }) {
   const { delimiter, join } = caminhosDo(os)
   const parts: string[] = []
@@ -58,7 +58,7 @@ const isFile = (p: string) => {
   }
 }
 
-// Procura um programa no PATH, como o "which".
+// Looks for a program on the PATH, like "which".
 export function which(cmd: string, { os, path }: { os: OS; path: string }): string | null {
   const { delimiter, isAbsolute, join } = caminhosDo(os)
   if (isAbsolute(cmd)) return isFile(cmd) ? cmd : null
@@ -79,8 +79,8 @@ interface Resolved {
   shell?: boolean
 }
 
-// No Windows, programas do npm são arquivos .cmd, que o Node não roda sem shell.
-// Lê o .cmd para achar o script e roda com o node, sem shell e sem problema de aspas.
+// On Windows, npm programs are .cmd files, which Node does not run without a shell.
+// Reads the .cmd to find the script and runs it with node, without a shell and without quoting problems.
 export function nodeShim(cmdFile: string, { os, path }: { os: OS; path: string }): Resolved | null {
   try {
     const m = /"%(?:~)?dp0%\\([^"]+\.(?:js|cjs|mjs))"/i.exec(readFileSync(cmdFile, 'utf8'))
@@ -94,10 +94,10 @@ export function nodeShim(cmdFile: string, { os, path }: { os: OS; path: string }
   }
 }
 
-/** Caracteres que o cmd.exe trata como comando ou expande, mesmo entre aspas: não há escape confiável. */
+/** Characters that cmd.exe treats as a command or expands, even inside quotes: there is no reliable escape. */
 export const inseguroNoCmd = (a: string) => /["%&|<>^!\r\n]/.test(a)
 
-// Aspas para o cmd.exe quando não tem outro jeito.
+// Quotes for cmd.exe when there is no other way.
 export const winQuote = (a: string) => (/^[\w@%+=:,./\\-]+$/.test(a) ? a : '"' + String(a).replace(/"/g, '\\"') + '"')
 
 export interface RunOptions {
@@ -119,14 +119,14 @@ export interface RunResult {
 
 export type Exec = ReturnType<typeof createExec>
 
-/** Depois do SIGTERM, quanto esperar antes do SIGKILL (e de largar um processo que não fecha a saída). */
+/** After SIGTERM, how long to wait before SIGKILL (and before letting go of a process that does not close its output). */
 const CARENCIA_MS = 3000
 
 export function createExec({ os, env, home, path, carenciaMs = CARENCIA_MS }: { os: OS; env: Env; home: string; path?: string; carenciaMs?: number }) {
   let PATH = path || buildPath({ os, home, env })
-  // Cada processo guarda a tarefa da fila que o abriu (o passo fn também): cancelar mata só os dela.
+  // Each process keeps the queue job that opened it (the fn step too): cancelling kills only its own.
   const children = new Map<ChildProcess, string | undefined>()
-  // SIGKILL agendado por processo: sai da fila quando o grupo já não existe.
+  // SIGKILL scheduled per process: leaves the queue when the group no longer exists.
   const abates = new Map<ChildProcess, ReturnType<typeof setTimeout>>()
   const grupoAtual = new AsyncLocalStorage<string>()
   const fullEnv = () => ({ ...env, [pathKey(env)]: PATH, FORCE_COLOR: '0', NO_COLOR: '1', GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' })
@@ -144,7 +144,7 @@ export function createExec({ os, env, home, path, carenciaMs = CARENCIA_MS }: { 
       if (os === 'win') spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true })
       else {
         process.kill(-(child.pid || 0), 'SIGTERM')
-        // Quem ignora o SIGTERM leva SIGKILL no grupo inteiro.
+        // Whoever ignores SIGTERM gets SIGKILL on the whole group.
         const pid = child.pid || 0
         if (abates.has(child)) return
         const t = setTimeout(() => {
@@ -152,7 +152,7 @@ export function createExec({ os, env, home, path, carenciaMs = CARENCIA_MS }: { 
           try {
             process.kill(-pid, 'SIGKILL')
           } catch {
-            // já terminou
+            // already finished
           }
         }, carenciaMs)
         t.unref()
@@ -162,12 +162,12 @@ export function createExec({ os, env, home, path, carenciaMs = CARENCIA_MS }: { 
       try {
         child.kill('SIGTERM')
       } catch {
-        // já terminou
+        // already finished
       }
     }
   }
 
-  // Roda e junta a saída. onData recebe cada pedaço de texto (para o log ao vivo).
+  // Runs and collects the output. onData receives each chunk of text (for the live log).
   function spawnCapture(file: string, args: string[], { cwd, timeout = 0, onData, shell = false, input }: RunOptions = {}): Promise<RunResult> {
     return new Promise((done) => {
       let out = ''
@@ -181,12 +181,12 @@ export function createExec({ os, env, home, path, carenciaMs = CARENCIA_MS }: { 
         if (timer) clearTimeout(timer)
         if (child) {
           children.delete(child)
-          // Um neto pode continuar escrevendo: depois do fim ninguém mais ouve a saída.
+          // A grandchild may keep writing: after the end nobody listens to the output anymore.
           child.stdout?.removeAllListeners('data')
           child.stderr?.removeAllListeners('data')
           child.stdout?.destroy()
           child.stderr?.destroy()
-          // Grupo já vazio: o SIGKILL agendado não tem mais o que matar (e o pgid poderia ser de outro).
+          // Group already empty: the scheduled SIGKILL has nothing left to kill (and the pgid could belong to another).
           const t = abates.get(child)
           if (t) {
             let vivo = true
@@ -223,27 +223,27 @@ export function createExec({ os, env, home, path, carenciaMs = CARENCIA_MS }: { 
       c.stderr?.on('data', take('err'))
       c.on('error', (e: NodeJS.ErrnoException) => finish({ code: null, error: e.code || e.message, missing: e.code === 'ENOENT' }))
       c.on('close', (code, signal) => finish({ code, signal }))
-      // Um neto que herdou a saída pode segurar o 'close' para sempre: depois de 'exit' só espera um pouco.
+      // A grandchild that inherited the output can hold 'close' forever: after 'exit' it only waits a little.
       c.on('exit', (code, signal) => setTimeout(() => finish({ code, signal }), carenciaMs).unref())
       if (input != null) c.stdin?.end(input)
       else c.stdin?.end()
     })
   }
 
-  // Programa conhecido (claude, git, npm...): procura no PATH e roda sem shell.
+  // Known program (claude, git, npm...): looks for it on the PATH and runs it without a shell.
   async function tool(cmd: string, args: string[] = [], opts: RunOptions = {}): Promise<RunResult> {
     const r = resolve(cmd)
     if (!r) return { code: null, out: '', err: '', missing: true }
-    // Pelo cmd.exe um argumento com & | % " vira comando: não roda, e quem chamou usa o caminho pelos arquivos.
+    // Through cmd.exe an argument with & | % " becomes a command: does not run, and the caller uses the path through the files.
     if (r.shell && args.some(inseguroNoCmd)) return { code: null, out: '', err: 'argumento inseguro para o cmd.exe / unsafe argument for cmd.exe', missing: true }
     if (r.shell) return spawnCapture([winQuote(r.file), ...args.map(winQuote)].join(' '), [], { ...opts, shell: true })
     return spawnCapture(r.file, [...r.pre, ...args], opts)
   }
 
-  // Linha de comando do catálogo. No Windows vai pelo cmd.exe; no Mac e Linux, pelo bash.
+  // Command line from the catalog. On Windows it goes through cmd.exe; on Mac and Linux, through bash.
   const shellCmd = (line: string, opts: RunOptions = {}) => spawnCapture(line, [], { ...opts, shell: os === 'win' ? true : existsSync('/bin/bash') ? '/bin/bash' : true })
 
-  // Depois de instalar Git, Node ou uv, o PATH muda. No Windows ele fica no registro; no Mac e Linux, no shell.
+  // After installing Git, Node or uv, the PATH changes. On Windows it is in the registry; on Mac and Linux, in the shell.
   async function refreshPath() {
     if (os === 'win') {
       const r = await spawnCapture('powershell', ['-NoProfile', '-NonInteractive', '-Command', "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')"], { timeout: 15000 })
@@ -272,14 +272,14 @@ export function createExec({ os, env, home, path, carenciaMs = CARENCIA_MS }: { 
     killAll() {
       for (const c of children.keys()) kill(c)
     },
-    /** Tudo o que for aberto dentro de fn (inclusive depois de await) fica marcado com o grupo. */
+    /** Everything opened inside fn (including after await) is tagged with the group. */
     comGrupo: <T>(grupo: string, fn: () => T): T => grupoAtual.run(grupo, fn),
-    /** Mata só os processos abertos com o grupo; os de fora seguem. */
+    /** Kills only the processes opened with the group; the others go on. */
     matarGrupo(grupo: string) {
       for (const [c, g] of children) if (g === grupo) kill(c)
     },
   }
 }
 
-/** O que as outras partes precisam do executor (os testes passam um falso). */
+/** What the other parts need from the runner (the tests pass a fake one). */
 export type ExecLike = Pick<Exec, 'has' | 'which' | 'tool' | 'shell' | 'killAll'> & Partial<Pick<Exec, 'refreshPath' | 'comGrupo' | 'matarGrupo'>>

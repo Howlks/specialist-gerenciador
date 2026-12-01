@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Meu PC na janela: o motivo quando a detecção falha.
+// My PC in the window: the reason when the detection fails.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import type { SaApi } from '../../src/shared/api'
@@ -12,7 +12,7 @@ import { createStore, initialState } from '../../src/interface/src/state/store'
 
 const ERRO: Hardware = { pc: { os: 'win', brand: '', vram: null, ram: null, name: '', source: 'erro', note: 'o PowerShell não respondeu' }, prereqs: {}, discoLivre: null }
 
-/** Abre o Meu PC com a API de demonstração, trocando as chamadas de `over` e o dado do PC que veio no boot. */
+/** Opens My PC with the demo API, replacing the calls with `over` and the PC data that came at boot. */
 async function abrirMeuPc(over: Partial<SaApi> = {}, hw?: Hardware | null, lang: 'pt' | 'en' = 'pt', settings: Partial<Settings> = {}) {
   const api = { ...createDemoApi(), ...over } as SaApi
   const boot = await api.boot()
@@ -29,7 +29,7 @@ async function abrirMeuPc(over: Partial<SaApi> = {}, hw?: Hardware | null, lang:
   return { store, api }
 }
 
-/** API de demonstração em que `usage` manda progresso pela metade (como a thread antes de cair) e devolve `fim`. */
+/** Demo API in which `usage` sends progress halfway (like the thread before it crashes) and returns `fim`. */
 function usoQueCai(fim: () => Promise<UsageByDays | null>) {
   const demo = createDemoApi()
   const ouvintes: ((p: Progress) => void)[] = []

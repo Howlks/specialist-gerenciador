@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
-// A janela troca o código do # pela chave dela, manda a chave em cada chamada e, sem chave, avisa e oferece abrir
-// uma janela que pode confirmar. Rede falsa: nada sai do teste.
+// The window trades the code after the # for its key, sends the key on every call and, without a key, warns and offers to open
+// a window that can confirm. Fake network: nothing leaves the test.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { App } from '../../src/interface/src/App'
@@ -63,7 +63,7 @@ describe('403 "confirmar": a janela não finge que a tarefa entrou na fila (R8)'
   async function montar() {
     const demo = createDemoApi()
     const boot = await demo.boot()
-    // Como o cliente HTTP: sem a chave da janela, a chamada volta vazia.
+    // Like the HTTP client: without the window key, the call comes back empty.
     const chamadas: string[] = []
     const vazia = (nome: string) => async () => (chamadas.push(nome), null)
     const instalacoes: unknown[][] = []
@@ -182,7 +182,7 @@ describe('403 "confirmar": o aviso e as ações sem a chave (#131)', () => {
     expect(depois.jobs).toBe(antes.jobs)
     expect(depois.scan).toBe(antes.scan)
     expect(depois.view).toBe('discover')
-    // Só voltar versão com retorno vazio e sem faixa de janela avisa (sem passos ou sem versão anterior).
+    // Only a rollback with an empty return and no window bar warns (no steps or no previous version).
     expect(depois.toasts.map((t) => t.text)).toEqual(['Não consegui fazer isso agora.'])
   })
 

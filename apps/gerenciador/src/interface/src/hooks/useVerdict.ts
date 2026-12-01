@@ -3,7 +3,7 @@ import type { CatalogItem } from '../../../shared/catalog'
 import { verdict, type Verdict } from '../lib/verdict'
 import { useI18n, useUi } from '../state/context'
 
-/** Se o item roda bem no PC desta pessoa (sem PC lido ainda, "configure seu PC"). */
+/** Whether the item runs well on the PC of this user (with no PC read yet, "configure seu PC"). */
 export function useVerdict(m: CatalogItem | null | undefined): Verdict | null {
   const { t } = useI18n()
   const pc = useUi((s) => s.hw?.pc ?? null)
@@ -11,7 +11,7 @@ export function useVerdict(m: CatalogItem | null | undefined): Verdict | null {
   return useMemo(() => (m ? verdict(m, pc, byId, t) : null), [m, pc, byId, t])
 }
 
-/** Função para julgar vários itens de uma vez (listas e contagens). */
+/** Function to judge several items at once (lists and counts). */
 export function useJudge() {
   const { t } = useI18n()
   const pc = useUi((s) => s.hw?.pc ?? null)

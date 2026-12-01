@@ -1,4 +1,4 @@
-// Voltar versão, ignorar versão e novidades na demonstração: dados de exemplo, só na memória.
+// Roll back, skip version and what's new in the demo: sample data, only in memory.
 import type { Changelog, Entry, Lang, PreviousInfo, StatusInfo } from '../../../../shared/types'
 
 export function demoPrevious(entries: Entry[]): Record<string, PreviousInfo> {

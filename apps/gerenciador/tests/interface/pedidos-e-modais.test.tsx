@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
-// Pedido pendente do agente e modais da janela (#138): quem fecha o modal descarta o pedido, o pedido que saiu
-// fecha o modal nas outras janelas e o pedido da URL não esconde o pendente.
+// Pending request of the agent and window modals (#138): whoever closes the modal dismisses the request, the request that left
+// closes the modal in the other windows and the URL request does not hide the pending one.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import type { SaEvents } from '../../src/shared/api'
@@ -34,7 +34,7 @@ async function mount(o: { url?: PlanRequest | null; pendente?: PlanRequest | nul
       <Captura />
     </AppProvider>,
   )
-  /** O agente manda o evento `request` (null: o pedido pendente saiu). */
+  /** The agent sends the `request` event (null: the pending request left). */
   const evento = (r: PlanRequest | null) => act(() => ouvintes.forEach((f) => f(r)))
   return { api, store, boot, chamadas, evento, acoes: acoes! as AllActions }
 }
@@ -59,7 +59,7 @@ describe('pedido pendente e modais', () => {
     expect(store.get().modal).toBeNull()
     expect(chamadas).toEqual(['dismissRequest'])
 
-    // O terminal e o conector MCP pedem com origem app.
+    // The terminal and the MCP connector request with source app.
     evento({ ids: ['ollama'], from: 'app' })
     await waitFor(() => expect(store.get().modal).toMatchObject({ type: 'plan', pedido: true, plan: expect.anything() }))
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
@@ -189,21 +189,21 @@ describe('pedido pendente e modais', () => {
         soltar = (falhar) => (falhar ? falha(new Error('x')) : ok(plano(ids)))
       })
 
-    // Esc com o plano carregando: a resposta não reabre o plano.
+    // Esc while the plan is loading: the response does not reopen the plan.
     let pronto = acoes.openPlan(['ollama'], 'app')
     expect(store.get().modal).toMatchObject({ type: 'plan', plan: null })
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
     await act(async () => (soltar(false), await pronto))
     expect(store.get().modal).toBeNull()
 
-    // Outro modal entrou enquanto o plano carregava: a resposta não o troca.
+    // Another modal came in while the plan was loading: the response does not replace it.
     pronto = acoes.openPlan(['ollama'], 'app')
     const outro = { type: 'remove' as const, key: 'plugin:superpowers@claude-plugins-official' }
     act(() => store.set({ modal: outro }))
     await act(async () => (soltar(false), await pronto))
     expect(store.get().modal).toBe(outro)
 
-    // E o erro do plano não fecha o modal alheio.
+    // And the plan error does not close someone else's modal.
     act(() => store.set({ modal: null }))
     pronto = acoes.openPlan(['ollama'], 'app')
     act(() => store.set({ modal: outro }))
@@ -217,10 +217,10 @@ describe('pedido pendente e modais', () => {
     evento({ ids: ['ollama', 'kokoro'], from: 'app' })
     expect(store.get().nextRequest).toMatchObject({ ids: ['ollama', 'kokoro'] })
 
-    // A pessoa confirma o plano dela: o que esperava abre sem o ollama, que já virou tarefa.
+    // The user confirms their plan: the waiting one opens without ollama, which already became a job.
     await act(async () => void (await acoes.confirmPlan()))
     await waitFor(() => expect(store.get().modal).toMatchObject({ type: 'plan', ids: ['kokoro'], pedido: true }))
-    // O agente manda o resto (só o kokoro): é o mesmo pedido, o modal fica e não há outro aviso.
+    // The agent sends the rest (only kokoro): it is the same request, the modal stays and there is no other warning.
     const plano = store.get().modal
     evento({ ids: ['kokoro'], from: 'app' })
     expect(store.get().modal).toBe(plano)
@@ -245,10 +245,10 @@ describe('pedido pendente e modais', () => {
     evento({ ids: ['playwright-mcp'], from: 'link', action: 'disable' })
     expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'remove', pedido: false })
 
-    // Outra janela confirmou o pedido anterior: a tarefa de remover chega a todas as janelas.
+    // Another window confirmed the previous request: the remove job reaches every window.
     const chave = store.get().scan.entries.find((e) => e.itemId === 'superpowers')!.key
     await act(async () => void (await api.remove(chave)))
-    // O modal do pedido anterior fecha (confirmar de novo criaria outra tarefa) e o que esperava abre.
+    // The previous request's modal closes (confirming again would create another job) and the waiting one opens.
     expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'disable', ids: ['playwright-mcp'], pedido: true })
   })
 

@@ -1,4 +1,4 @@
-// Contas feitas a partir do estado: status, contagens, uso e o que está ocupado.
+// Calculations made from the state: status, counts, usage and what is busy.
 import type { CatalogItem } from '../../../shared/catalog'
 import type { Entry, ItemStatus, Job, OS, ScanState, UsageTotals } from '../../../shared/types'
 import type { CatalogText } from '../lib/catalog'
@@ -9,7 +9,7 @@ export const isActiveJob = (j: Job) => (ACTIVE_JOB as readonly string[]).include
 
 export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.statuses[e.key]?.status || null
 
-/** O pior aviso aparece primeiro na lista. */
+/** The worst warning appears first in the list. */
 export const STATUS_RANK: Record<ItemStatus, number> = { descontinuado: 4, atualizar: 3, parado: 2, atualizado: 1, desconhecido: 0 }
 
 export const installedIds = (entries: Entry[]) => new Set(entries.map((e) => e.itemId).filter((x): x is string => !!x))
@@ -23,7 +23,7 @@ export function busyKeys(jobs: Job[], pending: ReadonlySet<string>) {
 export const activeJobs = (jobs: Job[]) => jobs.filter(isActiveJob).length
 
 export function counts(scan: ScanState) {
-  // upPodem: os com atualização que dá para atualizar daqui (can.update), os que "Atualizar tudo" manda.
+  // upPodem: the ones with an update that can be updated from here (can.update), the ones "Atualizar tudo" sends.
   const n = { all: scan.entries.length, up: 0, upPodem: 0, off: 0, dead: 0, stale: 0 }
   for (const e of scan.entries) {
     const s = statusOf(scan, e)
@@ -36,7 +36,7 @@ export function counts(scan: ScanState) {
   return n
 }
 
-/** Nome no idioma escolhido. Quando um item do catálogo traz vários plugins, mostra qual é. */
+/** Name in the chosen language. When a catalog item brings several plugins, shows which one it is. */
 export function nameOf(e: Entry, entries: Entry[], byId: Record<string, CatalogItem>, c: CatalogText): string {
   const m = e.itemId ? byId[e.itemId] : null
   if (!m) return e.name
@@ -51,15 +51,15 @@ const hasInventory = (e: Entry) => {
   return !!inv && !!(inv.skills.length || inv.commands.length || inv.agents.length || inv.mcp.length)
 }
 
-/** Uso de uma coisa instalada. A chave `plugin:<nome>` sozinha é a do índice antigo, que cortava o nome no primeiro "_". */
+/** Usage of an installed thing. The `plugin:<nome>` key alone is the one of the old index, which cut the name at the first "_". */
 export function usageOf(e: Entry, tt: UsageTotals | null | undefined): { uses: number; last: string | null } | null {
   if (!tt) return null
   const keys = new Set<string>()
   if (e.source === 'plugin') {
     if (e.kind === 'mod' || !hasInventory(e)) return null
     const name = e.id.split('@')[0]
-    const conector = (s: string) => 'plugin:' + s.replace(/[^\w-]/g, '_') // conector: "<plugin>_<servidor>", como o Claude Code o chama
-    // Sem conector lido no inventário, qualquer conector com o nome do plugin conta (reserva: um plugin em uso não fica "sem uso").
+    const conector = (s: string) => 'plugin:' + s.replace(/[^\w-]/g, '_') // connector: "<plugin>_<server>", as Claude Code calls it
+    // With no connector read in the inventory, any connector with the plugin name counts (fallback: a plugin in use does not become "sem uso").
     const reserva = !e.inventory?.mcp.length ? conector(name + '_') : null
     for (const k of Object.keys(tt.last)) if (k.startsWith(`skill:${name}:`) || k.startsWith(`cmd:${name}:`) || k.startsWith(`agent:${name}:`) || k === 'plugin:' + name || (reserva && k.startsWith(reserva))) keys.add(k)
     for (const s of e.inventory?.skills || []) keys.add('skill:' + s)
@@ -81,7 +81,7 @@ export function usageOf(e: Entry, tt: UsageTotals | null | undefined): { uses: n
   return { uses, last }
 }
 
-/** Só entra na lista de "sem uso" o que pesa no contexto: skills, agentes e conectores. */
+/** Only what weighs on the context goes into the "sem uso" list: skills, agents and connectors. */
 export function idleEligible(e: Entry) {
   if (!e.can.toggle || e.enabled === false || !['plugin', 'skill', 'mcp'].includes(e.source)) return false
   if (e.source !== 'plugin') return true
@@ -92,7 +92,7 @@ export function idleEligible(e: Entry) {
 export const idleEntries = (entries: Entry[], t30: UsageTotals | null | undefined) =>
   t30 ? entries.filter(idleEligible).filter((e) => (usageOf(e, t30)?.uses || 0) === 0) : []
 
-/** Quantas skills dá para levar para a web. */
+/** How many skills can be taken to the web. */
 export const webSkills = (e: Entry) => (e.source === 'skill' ? 1 : e.source === 'plugin' ? e.inventory?.skills.length || 0 : 0)
 
 export function sourceLine(e: Entry, t: Translate): string {
@@ -105,7 +105,7 @@ export function sourceLine(e: Entry, t: Translate): string {
   return ''
 }
 
-/** A chave do texto que diz o que remover faz. Programa do sistema: o caminho de cada sistema (só o Windows abre a lista). */
+/** The key of the text that says what remove does. System program: the path of each system (only Windows opens the list). */
 export function removeNote(e: Entry, os: OS): string {
   if (e.source !== 'program') return 'rm.' + e.source
   if (e.npm) return 'rm.programNpm'

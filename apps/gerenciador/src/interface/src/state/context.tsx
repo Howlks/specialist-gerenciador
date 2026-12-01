@@ -1,4 +1,4 @@
-// Liga o estado, a ponte e as ações aos componentes.
+// Connects the state, the bridge and the actions to the components.
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import type { SaApi } from '../../../shared/api'
 import { translator } from '../i18n'
@@ -35,7 +35,7 @@ function useCtx(): Ctx {
   return c
 }
 
-/** Lê um pedaço do estado. O seletor deve devolver algo que já está no estado (não um objeto novo). */
+/** Reads a slice of the state. The selector must return something that is already in the state (not a new object). */
 export function useUi<T>(select: (s: UiState) => T): T {
   const { store } = useCtx()
   return useSyncExternalStore(store.subscribe, () => select(store.get()))
@@ -45,7 +45,7 @@ export const useActions = () => useCtx().actions
 export const useApi = () => useCtx().api
 export const useStore = () => useCtx().store
 
-/** Textos, catálogo e formatos no idioma da janela. */
+/** Texts, catalog and formats in the window language. */
 export function useI18n() {
   const lang = useUi((s) => s.lang)
   const catalog = useUi((s) => s.catalog)

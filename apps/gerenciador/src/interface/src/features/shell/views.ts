@@ -1,4 +1,4 @@
-// Cada tela tem o topo (título e botões) e o corpo.
+// Each screen has the top (title and buttons) and the body.
 import type { FC } from 'react'
 import type { View } from '../../state/store'
 import { ActivityBody, ActivityTop } from '../activity/ActivityScreen'

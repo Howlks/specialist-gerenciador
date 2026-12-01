@@ -33,7 +33,7 @@ export function InstalledTop() {
               {t('check.btn')}
             </Button>
           )}
-          {/* Conta e manda só o que dá para atualizar daqui; sem nenhum, o botão some, como o "Atualizar" da linha. */}
+          {/* Counts and sends only what can be updated from here; with none, the button disappears, like the "Atualizar" of the row. */}
           {n.upPodem > 0 && (
             <Button variant="pri" icon="up" onClick={() => void a.updateAll()}>
               {t('update.all', n.upPodem)}

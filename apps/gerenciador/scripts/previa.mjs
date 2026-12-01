@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Gera uma página única (dist-previa/app-previa.html) com a janela do app em modo demonstração:
-// dados de exemplo, código, estilos e fontes dentro do próprio HTML, para abrir em qualquer navegador.
+// Builds a single page (dist-previa/app-previa.html) with the app window in demo mode:
+// sample data, code, styles and fonts inside the HTML itself, to open in any browser.
 import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

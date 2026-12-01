@@ -1,4 +1,4 @@
-// Mesma regra do site e do CLI: o que roda bem no PC desta pessoa.
+// Same rule as the site and the CLI: what runs well on the PC of this user.
 import type { CatalogItem } from '../../../shared/catalog'
 import type { PC } from '../../../shared/types'
 import type { Translate } from '../i18n'

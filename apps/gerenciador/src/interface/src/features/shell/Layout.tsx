@@ -6,12 +6,12 @@ import { Sidebar } from './Sidebar'
 import { VIEWS } from './views'
 import s from './Layout.module.css'
 
-/** Moldura da janela: barra lateral, topo da tela e o conteúdo. */
+/** Window frame: sidebar, top of the screen and the content. */
 export function Layout() {
   const view = useUi((st) => st.view)
   const ref = useRef<HTMLDivElement>(null)
   const { Top, Body } = VIEWS[view]
-  // Trocar de tela volta para o começo; redesenhar a mesma tela mantém a rolagem.
+  // Switching screens goes back to the top; redrawing the same screen keeps the scroll.
   useLayoutEffect(() => {
     if (ref.current) ref.current.scrollTop = 0
   }, [view])

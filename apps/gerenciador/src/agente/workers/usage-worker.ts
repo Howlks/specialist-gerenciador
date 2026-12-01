@@ -1,4 +1,4 @@
-// Thread separada para ler o histórico do Claude Code sem travar a janela.
+// Separate thread to read the Claude Code history without freezing the window.
 import { parentPort, workerData } from 'node:worker_threads'
 import { createUsage } from '../usage.ts'
 

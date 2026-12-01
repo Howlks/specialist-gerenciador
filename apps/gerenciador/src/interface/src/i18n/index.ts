@@ -1,4 +1,4 @@
-// Dicionários e a função t(): mesma chave nos dois idiomas, conferida pelo TypeScript.
+// Dictionaries and the t() function: same key in both languages, checked by TypeScript.
 import { base as ptBase } from './pt/base'
 import { recursos as ptRecursos } from './pt/recursos'
 import { screens as ptScreens } from './pt/screens'
@@ -17,7 +17,7 @@ export type TextKey = keyof typeof pt
 type Args<K extends TextKey> = (typeof pt)[K] extends (...a: infer A) => string ? A : []
 export type Translate = <K extends TextKey>(key: K, ...args: Args<K>) => string
 
-/** Chave montada na hora (por exemplo, a partir de um id do catálogo): sem tradução, devolve a própria chave. */
+/** Key built on the fly (for example, from a catalog id): with no translation, returns the key itself. */
 export type TranslateLoose = (key: string, ...args: unknown[]) => string
 
 export function translator(lang: Lang): { t: Translate; tl: TranslateLoose } {

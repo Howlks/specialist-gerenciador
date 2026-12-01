@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Pedidos do site (links specialist-agent://): remover e desligar só depois de confirmar na janela.
+// Requests from the site (specialist-agent:// links): remove and disable only after confirming in the window.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import type { PlanRequest } from '../../src/shared/types'

@@ -1,4 +1,4 @@
-// Pasta base e remoção de itens (#132).
+// Base folder and item removal (#132).
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,8 +13,8 @@ import { createScanner } from '../../src/agente/scanner'
 import { criarSistema, scriptLixeiraWindows } from '../../src/agente/sistema'
 
 /**
- * `outro`: pastas que estão "em outro disco" (trocar o nome entre elas e o resto dá EXDEV, como entre dois HDs).
- * `emUso`: caminhos que o Windows não deixa trocar de nome (um programa aberto neles).
+ * `outro`: folders that are "on another disk" (renaming between them and the rest gives EXDEV, as between two HDDs).
+ * `emUso`: paths that Windows does not allow to be renamed (a program open in them).
  */
 const disco = vi.hoisted(() => ({ outro: new Set<string>(), emUso: new Set<string>() }))
 vi.mock('node:fs', async (original) => {
@@ -45,7 +45,7 @@ describe('pasta base', () => {
     const { scan } = createScanner(ctx, { claude: createClaude(ctx, nada), exec: nada })
     const { cat } = loadCatalog(ctx)
     const registry = createRegistry({ registryFile: join(home, 'registry.json') })
-    // O app instalou o Open WebUI na base antiga; o ComfyUI a pessoa marcou como "já tenho".
+    // The app installed Open WebUI in the old base; ComfyUI the user marked as "já tenho".
     registry.mark('open-webui', 'app')
     registry.mark('comfyui', 'mark')
     let scans = 0
@@ -63,9 +63,9 @@ describe('pasta base', () => {
     expect(ctx.base).toBe(nova)
     expect(r.paths.base).toBe(nova)
     expect(scans).toBe(2)
-    // O disco livre do Meu PC é o da pasta base: trocar a base detecta de novo.
+    // My PC's free disk is the base folder's: changing the base detects again.
     expect(deteccoes).toBe(1)
-    // A pasta antiga fica onde estava, mas o Open WebUI sai da lista (não volta como "já tenho" sem a pasta).
+    // The old folder stays where it was, but Open WebUI leaves the list (it does not come back as "já tenho" without the folder).
     expect(existsSync(join(antiga, 'open-webui'))).toBe(true)
     expect(entries.filter((e) => e.itemId === 'open-webui')).toEqual([])
     expect(Object.keys(registry.get().items)).toEqual(['comfyui'])
@@ -76,7 +76,7 @@ describe('pasta base', () => {
     for (const os of ['linux', 'mac'] as const) {
       const casa = tmp()
       const propria = join(tmp(), 'lixeira')
-      // A pasta base num segundo HD: trocar o nome dela para a casa ou para a lixeira própria dá EXDEV.
+      // The base folder on a second HDD: renaming it to the home or to the own trash gives EXDEV.
       const base = tmp()
       disco.outro.add(base)
       const alvo = join(base, 'ollama')
@@ -85,11 +85,11 @@ describe('pasta base', () => {
       const s = criarSistema({ os, env: {}, home: casa, lixeiraPropria: propria, achar: () => null })
       const onde = await s.lixeira(alvo)
       expect(existsSync(alvo)).toBe(false)
-      // Nada foi copiado para o outro disco.
+      // Nothing was copied to the other disk.
       expect(existsSync(propria) ? readdirSync(propria) : []).toEqual([])
       const [guardada] = readdirSync(join(base, '.sa-lixeira'))
       expect(guardada).toMatch(/-ollama$/)
-      // Devolve onde ficou: a lixeira do sistema não mostra a pasta.
+      // Returns where it ended up: the system trash does not show the folder.
       expect(onde).toBe(join(base, '.sa-lixeira', guardada!))
       expect(readFileSync(join(base, '.sa-lixeira', guardada!, 'modelos', 'm.bin'), 'utf8')).toBe('pesado')
     }
@@ -111,14 +111,14 @@ describe('pasta base', () => {
   test('Lixeira do Windows: só manda quando ela guarda o item; senão vai para a pasta própria', async () => {
     const script = scriptLixeiraWindows("C:\\Users\\Ana\\SpecialistAgent\\o'llama")
     const apagar = script.indexOf('DeleteDirectory')
-    // Disco de rede ou removível, "não mover para a Lixeira", política, configuração ilegível e item maior que a lixeira: sai antes de apagar.
+    // Network or removable disk, "do not move to the Recycle Bin", policy, unreadable configuration and an item larger than the trash: exits before deleting.
     for (const conferencia of ['NoRecycleFiles', "DriveType -ne 'Fixed'", 'NukeOnDelete -eq 1', '$null -eq $cfg.MaxCapacity', '-ge [int64]$cfg.MaxCapacity * 1MB']) {
       const i = script.indexOf(conferencia)
       expect(i, conferencia).toBeGreaterThan(-1)
       expect(i, conferencia).toBeLessThan(apagar)
     }
     expect(script).toContain("$p = 'C:\\Users\\Ana\\SpecialistAgent\\o''llama'")
-    // O script recusou (saída 3): a pasta vai inteira para a lixeira própria.
+    // The script refused (exit 3): the whole folder goes to the own trash.
     const propria = join(tmp(), 'lixeira')
     const alvo = join(tmp(), 'grande')
     mkdirSync(alvo)
@@ -128,7 +128,7 @@ describe('pasta base', () => {
     expect(existsSync(alvo)).toBe(false)
     expect(onde).toBe(join(propria, readdirSync(propria)[0]!))
     expect(readFileSync(join(propria, readdirSync(propria)[0]!, 'modelo.bin'), 'utf8')).toBe('pesado')
-    // A Lixeira do Windows guardou (saída 0 e a pasta saiu): nada a avisar.
+    // The Windows Recycle Bin kept it (exit 0 and the folder left): nothing to warn about.
     const outro = join(tmp(), 'pequena')
     mkdirSync(outro)
     const rmdir = async () => (rmSync(outro, { recursive: true }), { status: 0, stdout: '' })
@@ -157,11 +157,11 @@ describe('pasta base', () => {
   test('pasta da base fora do catálogo não pode ser removida nem atualizada', async () => {
     const home = tmp()
     const ctx = createEnv({ home, os: 'linux', env: {} })
-    // A base trocada para a pasta pessoal: junto com a pasta do app, as da pessoa.
+    // The base changed to the home folder: along with the app's folder, the user's folders.
     ctx.base = home
     mkdirSync(join(home, 'open-webui'))
     mkdirSync(join(home, 'Documentos'))
-    // Um repositório da pessoa, com remoto: "Atualizar" rodaria git pull nele.
+    // A repository of the user, with a remote: "Atualizar" would run git pull in it.
     mkdirSync(join(home, 'projetos-x', '.git'), { recursive: true })
     writeFileSync(join(home, 'projetos-x', '.git', 'config'), '[remote "origin"]\n\turl = https://github.com/pessoa/projetos-x.git\n')
     const nada: ExecLike = { has: () => false, which: () => null, tool: async () => ({ code: null, out: '', err: '', missing: true }), shell: async () => ({ code: 0, out: '', err: '' }), killAll() {} }
@@ -187,7 +187,7 @@ describe('pasta base', () => {
     expect(passos('win')[1]!.url).toBe('ms-settings:appsfeatures')
     for (const os of ['mac', 'linux'] as const) {
       expect(passos(os).map((s) => s.k)).toEqual(['header', 'note', 'fn'])
-      // Nada foi aberto: a nota não diz que abriu.
+      // Nothing was opened: the note does not say it opened.
       expect(passos(os)[1]!.text).not.toMatch(/Abri|abro/)
       expect(passos(os, 'en')[1]!.text).not.toMatch(/opened|open it/i)
     }
@@ -226,7 +226,7 @@ describe('pasta base', () => {
     writeFileSync(arq, JSON.stringify({ base: 42, notify: 'sim', lang: 'xx', theme: 'dark', autoCheck: false, autoUpdate: 1, lastCheck: { x: 1 }, placa: { vram: 'muito' }, extra: true }))
     const s = createSettings({ settingsFile: arq })
     expect(s.get()).toEqual({ lang: 'auto', theme: 'dark', base: '', autoCheck: false, notify: true, autoUpdate: false, lastCheck: null, placa: null })
-    // Gravar também só aceita valor válido.
+    // Writing also only accepts a valid value.
     expect(s.set({ notify: 'não' as never, base: '/b', lastCheck: '2026-11-30T00:00:00.000Z' })).toMatchObject({ notify: true, base: '/b', lastCheck: '2026-11-30T00:00:00.000Z' })
   })
 })

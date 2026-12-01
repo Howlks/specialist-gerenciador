@@ -1,5 +1,5 @@
-// Voltar versão, ignorar versão e novidades: o que é guardado antes de atualizar, os passos de voltar, o aviso
-// escondido só para a versão ignorada e as notas da versão. Tudo com pasta temporária, comandos e rede falsos.
+// Roll back, skip version and what's new: what is stored before updating, the rollback steps, the warning
+// hidden only for the skipped version and the release notes. All with a temporary folder, fake commands and network.
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -28,7 +28,7 @@ const byId: Record<string, CatalogItem> = {
   superpowers: item('superpowers', { repo: 'obra/superpowers' }),
 }
 
-/** uv pip freeze falso. */
+/** Fake uv pip freeze. */
 const exec = { tool: async (cmd: string, args: string[]) => ({ code: 0, err: '', out: cmd === 'uv' && args[1] === 'freeze' ? 'Kokoro==0.9.4\nsoundfile==0.12.1\ntorch==2.5.0\n' : '' }) }
 
 describe('o que é guardado antes de atualizar', () => {
@@ -161,7 +161,7 @@ describe('chamadas da janela', () => {
     }
     const settings = { get: () => ({ lang: 'pt' }) }
     const rpc = criarRpc({ c, ctx: {}, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    // Como a janela de verdade: com a chave da janela.
+    // Like the real window: with the window key.
     const janela = (metodo: string, ...args: unknown[]) => rpc.chamar(metodo, args, { idiomas: [], confirmado: true }) as Promise<any>
     return { rpc, jobs, ordem, versoes, janela, c }
   }
@@ -170,7 +170,7 @@ describe('chamadas da janela', () => {
     const { jobs, ordem, janela, rpc, c } = montar()
     await janela('update', [skill.key])
     expect(ordem).toEqual(['guardou', 'fila'])
-    // Sem a chave da janela, voltar vira pedido pendente e nada vai para a fila.
+    // Without the window key, a rollback becomes a pending request and nothing goes to the queue.
     await expect(rpc.chamar('rollback', [skill.key], { idiomas: [], confirmado: false })).rejects.toThrow('confirmar')
     expect(c.pedidos.at(-1)).toEqual([[skill.key], 'link', 'rollback'])
     expect(jobs).toHaveLength(1)
@@ -182,7 +182,7 @@ describe('chamadas da janela', () => {
 
   test('ignorar confere a chave e a versão', async () => {
     const { rpc, versoes, janela } = montar()
-    // Sem a chave da janela, nem o metadado muda (#131).
+    // Without the window key, not even the metadata changes (#131).
     await expect(rpc.chamar('ignoreVersion', [plugin.key, '6.4.2'], { idiomas: [], confirmado: false })).rejects.toThrow('confirmar')
     expect(versoes.ignoradas()).toEqual({})
     await janela('ignoreVersion', plugin.key, '6.4.2')

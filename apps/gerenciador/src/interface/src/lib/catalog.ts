@@ -1,4 +1,4 @@
-// Textos do catálogo no idioma da janela e as cores de cada tipo.
+// Catalog texts in the window language and the colors of each type.
 import type { Catalog, CatalogItem, CatalogLabels, Pack, SecurityLevel } from '../../../shared/catalog'
 import { advancedPacksForPlan as coreAdvancedPacksForPlan, securityLevel as coreSecurityLevel } from '@specialist-agent/core/catalog'
 import type { Lang } from '../../../shared/types'
@@ -10,19 +10,19 @@ type LabelGroup = Exclude<keyof CatalogLabels, 'prerequisitosInfo'>
 const KIND_COLOR: Record<string, string> = { plugin: '#2a5ec0', mod: '#c7570f', skill: '#2b7a4b', mcp: '#7344bd', app: '#86670e', cli: '#0e8281', lib: '#6d747c' }
 export const kindColor = (k: string) => KIND_COLOR[k] || '#878d94'
 
-/** Uso avançado (item ou pack): o aviso de risco aparece antes de instalar. */
+/** Advanced use (item or pack): the risk warning appears before installing. */
 export const isAdvanced = (x: { avancado?: unknown } | null | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
 
-/** Packs de uso avançado que valem para o item: os marcados que o têm, quando ele não está em nenhum pack comum. */
+/** Advanced-use packs that apply to the item: the marked ones that contain it, when it is in no regular pack. */
 export function advancedPacksOf(id: string, packs: readonly Pack[]): Pack[] {
   const com = packs.filter((p) => p.mods.includes(id))
   return com.length && com.every(isAdvanced) ? com : []
 }
 
-/** A conta do plano é uma só, no núcleo: a janela e o agente usam a mesma. */
+/** The plan calculation is a single one, in the core: the window and the agent use the same one. */
 export const advancedPacksForPlan = (planned: readonly string[], active: readonly string[], packs: readonly Pack[]): Pack[] => coreAdvancedPacksForPlan(planned, active, packs) as Pack[]
 
-/** Item de uso avançado, pela marca dele ou por só existir em packs de uso avançado. */
+/** Advanced-use item, by its own mark or by existing only in advanced-use packs. */
 export const isAdvancedItem = (m: CatalogItem | null | undefined, packs: readonly Pack[]): boolean => !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)
 
 export function catalogText(cat: Catalog | null, lang: Lang) {
@@ -47,7 +47,7 @@ export function catalogText(cat: Catalog | null, lang: Lang) {
 
 export type CatalogText = ReturnType<typeof catalogText>
 
-/** Nível de segurança: o revisado pela curadoria vale mais que o automático. */
+/** Security level: the one reviewed by the curation outweighs the automatic one. */
 export const securityLevel = (m: CatalogItem | null | undefined) => coreSecurityLevel(m) as SecurityLevel | null
 
 export const SECURITY_TONE = { ok: 'ok', atencao: 'stale', risco: 'dead' } as const

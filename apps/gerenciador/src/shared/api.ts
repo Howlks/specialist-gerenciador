@@ -1,5 +1,5 @@
-// O contrato entre a janela do gerenciador e o agente local.
-// Cada função vira POST /api/chamar/<nome> (corpo: a lista de argumentos); cada evento chega por GET /api/eventos (SSE).
+// The contract between the manager window and the local agent.
+// Each function becomes POST /api/chamar/<name> (body: the argument list); each event arrives through GET /api/eventos (SSE).
 import type { Catalog } from './catalog.ts'
 import type {
   AccountState,
@@ -27,16 +27,16 @@ export interface SaCalls {
   scan(): Promise<ScanState>
   check(): Promise<ScanState>
   plan(ids: string[]): Promise<Plan>
-  /** liAvisos: a marca da caixa "li os avisos" do plano; sem ela, plano de uso avançado falha com `avisos`. */
+  /** liAvisos: the read-the-warnings check from the plan box; without it, an advanced-use plan fails with `avisos`. */
   install(ids: string[], liAvisos?: boolean): Promise<Job | null>
   update(keys: string[]): Promise<Job | null>
   toggle(key: string, on: boolean): Promise<Job | null>
   remove(key: string): Promise<Job | null>
-  /** Volta para a versão guardada antes da última atualização. */
+  /** Goes back to the version stored before the last update. */
   rollback(key: string): Promise<Job | null>
-  /** Ignora a versão (ou, com null, volta a avisar). */
+  /** Skips the version (or, with null, warns again). */
   ignoreVersion(key: string, version: string | null): Promise<ScanState>
-  /** Novidades da atualização: notas da versão ou link de comparação. */
+  /** What's new of the update: version notes or compare link. */
   changelog(key: string): Promise<Changelog | null>
   cancel(id: string): Promise<boolean>
   answer(id: string, value: string | null): Promise<boolean>
@@ -61,7 +61,7 @@ export interface SaCalls {
   accountCancel(): Promise<AccountState>
   accountLogout(): Promise<AccountState>
   accountSync(): Promise<AccountState>
-  /** A janela voltou ao foco: o agente sincroniza se a última sincronização tem mais de 2 minutos. */
+  /** The window regained focus: the agent syncs if the last sync is more than 2 minutes old. */
   accountFocus(): Promise<AccountState>
   accountErase(): Promise<AccountState>
   accountDismiss(itemId: string): Promise<AccountState>
@@ -70,12 +70,12 @@ export interface SaCalls {
 export interface SaEvents {
   state: ScanState
   job: Job
-  /** A lista inteira de tarefas, quando tarefas saem dela ("Limpar"): todas as janelas trocam a que têm. */
+  /** The whole job list, when jobs leave it ("Limpar"): all windows replace the one they have. */
   jobs: Job[]
   progress: Progress
   hw: Hardware | null
   usage: UsageByDays | null
-  /** null: o pedido pendente saiu (confirmado ou descartado). */
+  /** null: the pending request is gone (confirmed or discarded). */
   request: PlanRequest | null
   catalog: Catalog
   feed: Feed
@@ -87,11 +87,11 @@ export type SaEvent = keyof SaEvents
 
 export interface SaApi extends SaCalls {
   on<E extends SaEvent>(event: E, fn: (data: SaEvents[E]) => void): () => void
-  /** Janela sem a chave: pede ao agente para abrir outra pelo caminho de entrada, onde dá para confirmar. */
+  /** Window without the key: asks the agent to open another one through the entry path, where it can confirm. */
   pedirJanela?(): Promise<void>
 }
 
-// Um nome a mais ou a menos aqui é erro de compilação.
+// One name more or less here is a compile error.
 const CALL_NAMES: Record<keyof SaCalls, true> = {
   boot: true, scan: true, check: true, plan: true, install: true, update: true, toggle: true, remove: true, rollback: true, ignoreVersion: true, changelog: true, cancel: true,
   answer: true, clearJobs: true, usage: true, hw: true, details: true, settings: true, mark: true, open: true, copy: true,

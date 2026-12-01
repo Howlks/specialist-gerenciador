@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// A situação "desconhecido" explica o motivo (sem git, sem npm, marketplace sem atualizar) em português e inglês.
+// The "desconhecido" status explains the reason (no git, no npm, marketplace not updated) in Portuguese and English.
 import { describe, expect, test } from 'vitest'
 import { statusHint } from '../../src/interface/src/components/StatusPill'
 import { translator } from '../../src/interface/src/i18n'

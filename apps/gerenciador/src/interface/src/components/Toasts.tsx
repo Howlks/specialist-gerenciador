@@ -1,7 +1,7 @@
 import { useUi } from '../state/context'
 import s from './Toasts.module.css'
 
-/** Avisos rápidos no canto, lidos pelo leitor de tela. */
+/** Quick toasts in the corner, read by the screen reader. */
 export function Toasts() {
   const toasts = useUi((st) => st.toasts)
   return (

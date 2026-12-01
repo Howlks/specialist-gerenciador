@@ -1,5 +1,5 @@
-// Prévia e vídeos de criadores no gerenciador, com as mesmas regras do site: as imagens da prévia vêm do site
-// (nunca de outro endereço), e o player do YouTube ou do Instagram só carrega depois do clique, sem tocar sozinho.
+// Preview and creator videos in the manager, with the same rules as the site: the preview images come from the site
+// (never from another address), and the YouTube or Instagram player only loads after the click, without playing on its own.
 import { useState } from 'react'
 import { plataformaDoVideo, playerDoVideo, type Previa as TipoPrevia, type VideoCriador } from '@specialist-agent/core/midia'
 import { ExternalLink } from '../../components/ExternalLink'

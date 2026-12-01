@@ -1,4 +1,4 @@
-// Traços dos ícones (24x24, linha), os mesmos de antes.
+// Icon strokes (24x24, line), the same as before.
 export const ICONS = {
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',

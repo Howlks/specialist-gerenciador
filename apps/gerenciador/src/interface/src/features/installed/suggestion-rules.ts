@@ -1,4 +1,4 @@
-// Sugestões da tela de instalados: completar um pack, itens parecidos e os mais populares.
+// Suggestions of the installed screen: complete a pack, similar items and the most popular.
 import type { Catalog, CatalogItem, Pack } from '../../../../shared/catalog'
 
 export interface Suggestion {
@@ -28,7 +28,7 @@ export function suggestions(cat: Catalog, byId: Record<string, CatalogItem>, hav
     .slice(0, 4 - out.length)
     .forEach((m) => out.push({ why: 'related', item: m, ids: [m.id] }))
   if (out.length < 3) {
-    // Como os parecidos: só o que roda no PC e não foi arquivado.
+    // Like the similar ones: only what runs on the PC and was not archived.
     POPULAR.filter((id) => {
       const m = byId[id]
       return !!m && !have.has(id) && !out.some((o) => o.item.id === id) && !m.gh?.arquivado && fits(m)

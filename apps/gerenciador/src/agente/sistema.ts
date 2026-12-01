@@ -1,5 +1,5 @@
-// O que o agente pede ao sistema: abrir links e pastas, mandar para a lixeira, escolher uma pasta
-// e abrir o gerenciador numa janela própria do navegador. Nada aqui passa por um shell que interprete texto.
+// What the agent asks of the system: open links and folders, send to the trash, pick a folder
+// and open the manager in its own browser window. Nothing here goes through a shell that interprets text.
 import { type SpawnOptions, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
@@ -11,20 +11,20 @@ export interface Sistema {
   abrirUrl(url: string): boolean
   abrirPasta(caminho: string): boolean
   revelar(caminho: string): boolean
-  /** true: foi para a lixeira do sistema; texto: ficou guardada na pasta própria, nesse caminho; false: não saiu. */
+  /** true: went to the system trash; text: was kept in the app's own folder, at that path; false: it did not go. */
   lixeira(caminho: string): Promise<boolean | string>
   escolherPasta(inicial: string, titulo: string): Promise<string | null>
-  /** Abre o endereço do gerenciador em janela de app (Chrome, Edge ou Brave); sem eles, no navegador padrão. */
+  /** Opens the manager address in an app window (Chrome, Edge or Brave); without them, in the default browser. */
   abrirJanela(url: string): Promise<boolean>
 }
 
 type Spawn = (cmd: string, args: string[], opts: SpawnOptions) => { on(ev: 'error', fn: () => void): unknown; unref(): void }
-/** Programa do sistema que pode demorar (diálogo aberto na frente da pessoa): devolve promessa, nunca bloqueia o agente. */
+/** A system program that may take a while (dialog open in front of the user): returns a promise, never blocks the agent. */
 export type Run = (cmd: string, args: string[], input?: string) => Promise<{ status: number | null; stdout: string }>
 
 const LIMITE_PROGRAMA = 10 * 60e3
 
-/** Roda o programa sem travar o processo e devolve o código e a saída; passou do limite, encerra e devolve status null. */
+/** Runs the program without blocking the process and returns the code and the output; past the limit, ends it and returns status null. */
 export function rodarPrograma(cmd: string, args: string[], input?: string, limite = LIMITE_PROGRAMA): Promise<{ status: number | null; stdout: string }> {
   return new Promise((resolve) => {
     let stdout = ''
@@ -46,7 +46,7 @@ export function rodarPrograma(cmd: string, args: string[], input?: string, limit
       try {
         p.kill()
       } catch {
-        // já terminou
+        // already finished
       }
       fim(null)
     }, limite)
@@ -62,7 +62,7 @@ interface Deps {
   os: OS
   env: Env
   home: string
-  /** Pasta própria para quando a lixeira do sistema não está acessível. */
+  /** The app's own folder for when the system trash is not accessible. */
   lixeiraPropria: string
   spawn?: Spawn
   run?: Run
@@ -71,33 +71,33 @@ interface Deps {
   achar?: (cmd: string) => string | null
 }
 
-/** Só endereços da web (e a lista de programas do Windows, usada para desinstalar programas). */
+/** Only web addresses (and the Windows program list, used to uninstall programs). */
 export function urlPermitida(url: string, os: OS): string | null {
   try {
     const u = new URL(url)
     if (u.protocol === 'https:' || u.protocol === 'http:') return u.href
     if (os === 'win' && u.href === 'ms-settings:appsfeatures') return u.href
   } catch {
-    // endereço inválido
+    // invalid address
   }
   return null
 }
 
-// O PowerShell fecha um texto entre aspas simples com a reta e também com as quatro curvas (U+2018, U+2019, U+201A e U+201B).
+// PowerShell closes a single-quoted text with the straight quote and also with the four curly ones (U+2018, U+2019, U+201A and U+201B).
 const ASPAS_SIMPLES_PS = new RegExp(`['${String.fromCharCode(0x2018, 0x2019, 0x201a, 0x201b)}]`, 'g')
 
-/** Texto entre aspas simples no PowerShell. Cada aspa simples de dentro, reta ou curva, vai dobrada por ela mesma. */
+/** Single-quoted text in PowerShell. Each single quote inside, straight or curly, is doubled with itself. */
 export const psTexto = (s: string) => "'" + String(s).replace(ASPAS_SIMPLES_PS, '$&$&') + "'"
 
-/** Script do PowerShell sem passar pelo parser de linha de comando (UTF-16LE em base64). */
+/** PowerShell script without going through the command line parser (UTF-16LE in base64). */
 export const psCodificado = (script: string) => Buffer.from(script, 'utf16le').toString('base64')
 
 const PS = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand']
 
 /**
- * Manda para a Lixeira do Windows só quando ela guarda o item: sem a lixeira ligada no disco (disco de rede ou
- * removível, "não mover para a Lixeira", política que desliga, configuração que não deu para ler) ou com o item maior
- * que o tamanho dela, o Windows apagaria de vez sem perguntar. Nesses casos sai com 3 e nada é apagado.
+ * Sends to the Windows Recycle Bin only when it keeps the item: without the recycle bin enabled on the disk (network or
+ * removable disk, "do not move to the Recycle Bin", a policy that turns it off, a configuration that could not be read) or with the item larger
+ * than its size, Windows would delete it for good without asking. In those cases it exits with 3 and nothing is deleted.
  */
 export function scriptLixeiraWindows(caminho: string): string {
   return [
@@ -121,7 +121,7 @@ export function scriptLixeiraWindows(caminho: string): string {
   ].join('\n')
 }
 
-/** Navegadores com modo janela de app (--app), na ordem de preferência de cada sistema. */
+/** Browsers with an app window mode (--app), in each system's order of preference. */
 export function navegadoresApp(os: OS, env: Env, home: string): { nome: string; caminho: string }[] {
   if (os === 'win') {
     const pf = env.ProgramFiles || 'C:\\Program Files'
@@ -145,7 +145,7 @@ export function navegadoresApp(os: OS, env: Env, home: string): { nome: string; 
   return ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'brave-browser'].map((c) => ({ nome: c, caminho: c }))
 }
 
-/** No Windows, o navegador padrão (ProgId do https). Chrome, Edge e Brave abrem em janela de app. */
+/** On Windows, the default browser (ProgId of https). Chrome, Edge and Brave open in an app window. */
 export async function padraoWindows(run: Run): Promise<'chrome' | 'edge' | 'brave' | 'outro' | null> {
   const r = await run('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice', '/v', 'ProgId'])
   if (r.status !== 0) return null
@@ -192,7 +192,7 @@ export function criarSistema(d: Deps): Sistema {
 
   function abrirPasta(caminho: string): boolean {
     if (!caminho || !existe(caminho)) return false
-    // Programa achado no PATH (ollama.exe) ou app do Mac: abrir rodaria o programa. Mostra ele na pasta.
+    // A program found on the PATH (ollama.exe) or a Mac app: opening it would run the program. Shows it in the folder.
     if (!ehPasta(caminho) || (os === 'mac' && /\.app\/?$/i.test(caminho))) return revelar(caminho)
     if (os === 'win') return solto('explorer.exe', [caminho])
     return solto(os === 'mac' ? 'open' : 'xdg-open', [caminho])
@@ -206,9 +206,9 @@ export function criarSistema(d: Deps): Sistema {
   }
 
   /**
-   * Só troca de nome, nunca copia: copiar dezenas de GB travaria o agente e poderia encher o disco do sistema. Em outro
-   * disco (EXDEV), a pasta vai para `.sa-lixeira` ao lado dela, no mesmo disco (nome com ponto: fora da lista). Se a
-   * troca falha (pasta em uso), nada foi mexido. Devolve onde a pasta ficou: a lixeira do sistema não a mostra.
+   * Only renames, never copies: copying dozens of GB would freeze the agent and could fill the system disk. On another
+   * disk (EXDEV), the folder goes to `.sa-lixeira` next to it, on the same disk (name with a dot: out of the list). If the
+   * rename fails (folder in use), nothing was touched. Returns where the folder ended up: the system trash does not show it.
    */
   function moverParaPropria(caminho: string): string | false {
     const nome = `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(caminho)}`
@@ -236,7 +236,7 @@ export function criarSistema(d: Deps): Sistema {
         renameSync(caminho, join(d.home, '.Trash', `${basename(caminho)} ${Date.now()}`))
         return true
       } catch {
-        // sem acesso à lixeira do Mac: vai para a pasta própria
+        // no access to the Mac trash: goes to the app's own folder
       }
     }
     return moverParaPropria(caminho)
@@ -280,7 +280,7 @@ export function criarSistema(d: Deps): Sistema {
     let escolhidos = lista
     if (os === 'win') {
       const padrao = await padraoWindows(run)
-      // Chrome, Edge ou Brave como padrão: abre nele. Outro navegador: o Edge, que vem com o Windows.
+      // Chrome, Edge or Brave as default: opens in it. Another browser: Edge, which comes with Windows.
       if (padrao && padrao !== 'outro') escolhidos = [...lista.filter((n) => n.nome === padrao), ...lista.filter((n) => n.nome !== padrao)]
       else escolhidos = [...lista.filter((n) => n.nome === 'edge'), ...lista.filter((n) => n.nome !== 'edge')]
     }

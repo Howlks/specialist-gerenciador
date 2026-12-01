@@ -3,7 +3,7 @@ import { EVENTO_CONEXAO } from '../../api/http'
 import { useI18n } from '../../state/context'
 import s from './Layout.module.css'
 
-/** Faixa no topo quando a conexão com o agente cai (ele reiniciou, atualizou ou foi desligado). */
+/** Banner at the top when the connection to the agent drops (it restarted, updated or was stopped). */
 export function ConexaoAgente() {
   const { t } = useI18n()
   const [caiu, setCaiu] = useState(false)

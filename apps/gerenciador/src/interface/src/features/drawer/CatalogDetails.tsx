@@ -14,7 +14,7 @@ import { Previa, Videos } from '../midia/Midia'
 import { SecuritySection } from './SecuritySection'
 import s from './Details.module.css'
 
-/** Parte da gaveta sobre o item do catálogo: o que faz, números, segurança, PC, como usar e packs. */
+/** Part of the drawer about the catalog item: what it does, numbers, security, PC, how to use and packs. */
 export function CatalogDetails({ item: m, installed, manageKey }: { item: CatalogItem; installed: boolean; manageKey: string | null }) {
   const { t, tx, ptx, rel, fmtNum, level, envShort, powers, lang, lab } = useI18n()
   const a = useActions()

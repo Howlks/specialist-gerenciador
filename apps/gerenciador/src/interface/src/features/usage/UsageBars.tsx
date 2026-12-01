@@ -8,7 +8,7 @@ export interface BarRow {
   when: string
 }
 
-/** Barras horizontais de uso, da mais usada para a menos usada. */
+/** Horizontal usage bars, from the most used to the least used. */
 export function UsageBars({ rows }: { rows: BarRow[] }) {
   const max = Math.max(1, ...rows.map((r) => r.value))
   return (
@@ -30,7 +30,7 @@ export function UsageBars({ rows }: { rows: BarRow[] }) {
   )
 }
 
-/** Uso por dia, em colunas. */
+/** Usage per day, in columns. */
 export function Sparkline({ label, days, perDay }: { label: string; days: string[]; perDay: Record<string, number> }) {
   const peak = Math.max(1, ...days.map((d) => perDay[d] || 0))
   return (

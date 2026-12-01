@@ -1,4 +1,4 @@
-// Uso no agente: a regra de uso por coisa (uma só), a leitura dos transcripts e o índice.
+// Usage in the agent: the usage rule per thing (a single one), the reading of the transcripts and the index.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -34,7 +34,7 @@ const totais = (count: Record<string, number>, last: Record<string, string> = {}
   files: 1,
 })
 
-/** Agente numa casa falsa, com a thread do uso trocada por `corpo`. Cada thread iniciada deixa uma marca em `inicios`. */
+/** Agent in a fake home, with the usage thread replaced by `corpo`. Each started thread leaves a mark in `inicios`. */
 function agenteComUso(corpo: string) {
   const home = mkdtempSync(join(tmpdir(), 'sa-uso-'))
   const here = mkdtempSync(join(tmpdir(), 'sa-uso-threads-'))
@@ -83,7 +83,7 @@ const DIA = 864e5
 const linha = (skill: string, quando: number) =>
   JSON.stringify({ type: 'assistant', timestamp: new Date(quando).toISOString(), message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill } }] } }) + '\n'
 
-/** Pasta de projetos e índice numa casa falsa. */
+/** Projects folder and index in a fake home. */
 function historico() {
   const raiz = mkdtempSync(join(tmpdir(), 'sa-uso-hist-'))
   const ctx = { projectsDir: join(raiz, 'projects'), usageFile: join(raiz, 'usage.json') }
@@ -102,18 +102,18 @@ describe('índice do uso', () => {
     const u = usage.createUsage(ctx)
     u.refresh({ now: agora })
     expect(u.totals(30, agora).files).toBe(3)
-    // O Claude Code apaga históricos antigos: o uso de b continua contando, e c (sem dia dentro do índice) sai.
+    // Claude Code deletes old histories: b's usage still counts, and c (with no day inside the index) leaves.
     rmSync(join(dir, 'b.jsonl'))
     rmSync(join(dir, 'c.jsonl'))
     u.refresh({ now: agora })
     let t = u.totals(30, agora)
     expect(t.files).toBe(2)
     expect(t.count['skill:b']).toBe(1)
-    // Os dias de b passaram do limite do índice: b sai.
+    // b's days passed the index limit: b leaves.
     const depois = agora + 500 * DIA
     u.refresh({ now: depois })
     expect(u.totals(30, depois).files).toBe(1)
-    // Tudo apagado: o índice fica vazio e a tela mostra "sem histórico".
+    // Everything deleted: the index stays empty and the screen shows "sem histórico".
     rmSync(join(dir, 'a.jsonl'))
     u.refresh({ now: depois })
     t = usage.createUsage(ctx).totals(30, depois)
@@ -124,7 +124,7 @@ describe('índice do uso', () => {
 
 describe('leitura em blocos de 4 MB (R2)', () => {
   const BLOCO = 4 * 1024 * 1024
-  /** Linhas de enchimento com `bytes` bytes no total, a última terminando em "\n". */
+  /** Filler lines with `bytes` bytes in total, the last one ending in "\n". */
   const enchimento = (bytes: number) => {
     const uma = '{"type":"x","p":"' + 'a'.repeat(1000) + '"}\n'
     const n = Math.floor(bytes / uma.length) - 1
@@ -136,7 +136,7 @@ describe('leitura em blocos de 4 MB (R2)', () => {
     const { ctx, dir } = historico()
     const agora = Date.now()
     const alvo = linha('açaí', agora - DIA)
-    // O "ç" (2 bytes) fica com um byte em cada bloco.
+    // The "ç" (2 bytes) gets one byte in each block.
     const antes = Buffer.byteLength(alvo.slice(0, alvo.indexOf('ç')))
     const pad = enchimento(BLOCO - 1 - antes)
     expect(Buffer.byteLength(pad) + antes).toBe(BLOCO - 1)
@@ -185,7 +185,7 @@ describe('uso por coisa instalada (R9, R10)', () => {
     const plugin = (id: string, mcp: string[]) => ent({ source: 'plugin', kind: 'plugin', id: id + '@mk', inventory: { skills: [], commands: [], agents: [], mcp } })
     expect(usageOf(plugin('meu_plugin', ['srv']), t)?.uses).toBe(2)
     expect(usageOf(plugin('meu', ['srv']), t)?.uses).toBe(0)
-    // Chave do índice gravado antes (o nome cortado no primeiro "_") segue contando para o plugin com esse nome.
+    // Key of the index written before (the name cut at the first "_") still counts for the plugin with that name.
     expect(usageOf(plugin('velho', ['x']), t)?.uses).toBe(1)
   })
 
@@ -202,11 +202,11 @@ describe('uso por coisa instalada (R9, R10)', () => {
       escrever(join(raiz, 'skills', 's', 'SKILL.md'), '')
       return raiz
     }
-    // .mcp.json sem a chave mcpServers (o formato do marketplace oficial).
+    // .mcp.json without the mcpServers key (the official marketplace format).
     const github = novo('github')
     escrever(join(github, '.mcp.json'), { github: { type: 'http', url: 'https://api.example/mcp' } })
     expect(claude.inventory(github).mcp).toEqual(['github'])
-    // plugin.json com mcpServers em caminho (texto e lista); caminho para fora da pasta do plugin não é lido.
+    // plugin.json with mcpServers as a path (text and list); a path outside the plugin folder is not read.
     const porCaminho = novo('porcaminho')
     escrever(join(porCaminho, '.claude-plugin', 'plugin.json'), { name: 'porcaminho', mcpServers: ['./conf/a.json', { b: { command: 'b' } }, '../fora.json'] })
     escrever(join(porCaminho, 'conf', 'a.json'), { mcpServers: { a: { command: 'a' } } })
@@ -216,7 +216,7 @@ describe('uso por coisa instalada (R9, R10)', () => {
     escrever(join(texto, '.claude-plugin', 'plugin.json'), { mcpServers: './m.json' })
     escrever(join(texto, 'm.json'), { t: { command: 't' } })
     expect(claude.inventory(texto).mcp).toEqual(['t'])
-    // Plugin com strict: false: os conectores ficam na entrada do marketplace.
+    // Plugin with strict: false: the connectors are in the marketplace entry.
     const mkt = join(home, 'mkt')
     escrever(join(ctx.pluginsDir, 'known_marketplaces.json'), { loja: { installLocation: mkt } })
     escrever(join(mkt, '.claude-plugin', 'marketplace.json'), { plugins: [{ name: 'solto', strict: false, mcpServers: { srv: { command: 's' } } }] })
@@ -233,7 +233,7 @@ describe('uso por coisa instalada (R9, R10)', () => {
     const t = totais({ 'plugin:gh_x_srv': 4 })
     const plugin = (id: string, mcp: string[]) => ent({ source: 'plugin', kind: 'plugin', id: id + '@mk', inventory: { skills: ['s'], commands: [], agents: [], mcp } })
     expect(usageOf(plugin('gh_x', []), t)?.uses).toBe(4)
-    // Com conector no inventário, só a chave dele conta.
+    // With a connector in the inventory, only its key counts.
     expect(usageOf(plugin('gh_x', ['outro']), t)?.uses).toBe(0)
   })
 

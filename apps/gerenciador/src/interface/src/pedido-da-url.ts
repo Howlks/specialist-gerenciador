@@ -1,4 +1,4 @@
-// Pedido que veio na URL da janela: do site, de um link specialist-agent:// ou do terminal.
+// Request that came in the window URL: from the site, from a specialist-agent:// link or from the terminal.
 import type { SaApi } from '../../shared/api'
 import type { PlanRequest } from '../../shared/types'
 
@@ -10,9 +10,9 @@ const listaDaUrl = (v: string) =>
     .slice(0, 200)
 
 /**
- * Lê o pedido da URL (que é limpa em seguida): ?instalar=a,b ou ?codigo=SA-... abrem o plano; ?remover=a, ?desligar=a
- * e ?voltar=<chave> abrem a confirmação. ?de=terminal marca o pedido do `abrir` do terminal (origem app), que o plano
- * não pode mostrar como vindo do site.
+ * Reads the request from the URL (which is cleared right after): ?instalar=a,b or ?codigo=SA-... open the plan; ?remover=a, ?desligar=a
+ * and ?voltar=<chave> open the confirmation. ?de=terminal marks the request from the terminal `abrir` (source app), which the plan
+ * must not show as coming from the site.
  */
 export async function pedidoDaUrl(api: SaApi): Promise<PlanRequest | null> {
   const q = new URLSearchParams(location.search)
@@ -30,7 +30,7 @@ export async function pedidoDaUrl(api: SaApi): Promise<PlanRequest | null> {
   }
   const from = q.get('de') === 'terminal' ? 'app' : 'site'
   const ids = instalar ? listaDaUrl(instalar) : await api.decode(codigo || '').catch(() => null)
-  // Código que não abre nenhum item vai como está: a janela avisa que não achou, em vez de não fazer nada.
+  // A code that opens no item goes as is: the window warns that it found nothing, instead of doing nothing.
   if (!instalar && codigo && !ids?.length) return { ids: [codigo.slice(0, 80)], from }
   return ids?.length ? { ids, from } : null
 }

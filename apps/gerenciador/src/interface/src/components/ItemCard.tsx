@@ -14,7 +14,7 @@ interface Props {
   className?: string
 }
 
-/** Cartão de um item do catálogo. Clique (ou Enter) abre os detalhes. */
+/** Card of a catalog item. Click (or Enter) opens the details. */
 export function ItemCard({ id, title, text, foot, eyebrow, tags, meta, className }: Props) {
   const { openItem } = useActions()
   const onKey = (e: KeyboardEvent) => {

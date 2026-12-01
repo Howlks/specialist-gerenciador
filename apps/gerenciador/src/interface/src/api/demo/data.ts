@@ -1,4 +1,4 @@
-// Dados de exemplo da demonstração: o que está "instalado", status, uso de 90 dias, PC e patrocínio.
+// Demo sample data: what is "installed", status, 90 days of usage, PC and sponsorship.
 import type { CatalogItem } from '../../../../shared/catalog'
 import type { Entry, Feed, Hardware, Lang, OS, Paths, Settings, StatusInfo, UsageByDays, UsageTotals } from '../../../../shared/types'
 import { dayKey } from '../../lib/format'
@@ -11,7 +11,7 @@ export function browserLang(): Lang {
   try {
     tz = Intl.DateTimeFormat().resolvedOptions().timeZone
   } catch {
-    // sem fuso: decide só pelo idioma do navegador
+    // no time zone: decides only by the browser language
   }
   return (navigator.languages || [navigator.language]).some((l) => /^pt\b/i.test(l)) || BR_ZONES.includes(tz) ? 'pt' : 'en'
 }
@@ -73,7 +73,7 @@ export function demoStatuses(entries: Entry[], checkedAt: string): Record<string
   return s
 }
 
-// Uso de exemplo: 90 dias gerados com números fixos para a prévia não mudar a cada abertura.
+// Sample usage: 90 days generated with fixed numbers so the preview does not change on every open.
 const RATE: Record<string, number> = { 'skill:superpowers:brainstorming': 0.5, 'skill:superpowers:systematic-debugging': 0.38, 'skill:superpowers:test-driven-development': 0.3, 'skill:superpowers:writing-plans': 0.27, 'skill:ui-ux-pro-max': 0.55, 'skill:frontend-design:frontend-design': 0.7, 'skill:pdf': 0.2, 'skill:docx': 0.1, 'skill:emil-design-eng': 0.14, 'skill:commit-helper': 0.42, 'mcp:playwright': 0.9, 'agent:Explore': 0.85, 'agent:general-purpose': 0.45, 'agent:Plan': 0.18, 'agent:superpowers:code-reviewer': 0.2 }
 
 export function demoUsage(now = Date.now()): UsageByDays {

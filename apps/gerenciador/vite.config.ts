@@ -1,5 +1,5 @@
-// A janela do gerenciador: React gerado em dist/interface. Quem serve é o agente, em 127.0.0.1,
-// e o navegador pode instalar como app (manifesto e service worker em src/interface/public).
+// The manager window: React built into dist/interface. The agent serves it, on 127.0.0.1,
+// and the browser can install it as an app (manifest and service worker in src/interface/public).
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'

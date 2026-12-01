@@ -1,4 +1,4 @@
-// Eventos que chegam do agente: estado, tarefas, progresso, PC, uso, catálogo e pedidos do site e do terminal.
+// Events that arrive from the agent: state, jobs, progress, PC, usage, catalog and requests from the site and the terminal.
 import type { SaApi } from '../../../shared/api'
 import type { Job } from '../../../shared/types'
 import { translator } from '../i18n'
@@ -30,9 +30,9 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
   const offs = [
     api.on('state', actions.applyScan),
     api.on('job', onJob),
-    // Outra janela limpou a fila: a lista do agente vale.
+    // Another window cleared the queue: the list of the agent holds.
     api.on('jobs', (jobs) => set({ jobs })),
-    // Leitura do uso que acabou sem resultado: solta o botão e troca o "lendo" pelo erro.
+    // Usage reading that ended without a result: releases the button and replaces the "lendo" with the error.
     api.on('progress', (p) => set((s) => (p.kind === 'usage' && p.erro ? { usageErro: true, progress: { ...s.progress, usage: null } } : { progress: { ...s.progress, [p.kind]: p } }))),
     api.on('hw', (hw) => set({ hw })),
     api.on('usage', (usage) => set((s) => ({ usage, progress: { ...s.progress, usage: null } }))),
@@ -42,7 +42,7 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
     api.on('update', (update) => set({ update })),
     api.on('account', (account) => set({ account })),
   ]
-  // Janela de volta ao foco: o agente sincroniza a conta se a última sincronização tem mais de 2 minutos.
+  // Window back in focus: the agent syncs the account if the last sync is more than 2 minutes old.
   const onFocus = () => void api.accountFocus().catch(() => undefined)
   window.addEventListener('focus', onFocus)
   offs.push(() => window.removeEventListener('focus', onFocus))

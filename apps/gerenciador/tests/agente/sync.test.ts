@@ -1,4 +1,4 @@
-// Conta Google: retrato do computador e o cofre do refresh token.
+// Google account: snapshot of the computer and the refresh token vault.
 import { mkdtempSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

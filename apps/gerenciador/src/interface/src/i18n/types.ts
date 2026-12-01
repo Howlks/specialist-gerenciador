@@ -1,4 +1,4 @@
-// Um texto é uma frase pronta ou uma função que monta a frase com os valores.
-// Os parâmetros ficam abertos (any) para cada dicionário escrever as funções sem repetir os tipos.
+// A text is a ready sentence or a function that builds the sentence with the values.
+// The parameters stay open (any) so each dictionary writes the functions without repeating the types.
 export type Entry = string | ((...args: any[]) => string)
 export type Dict = Record<string, Entry>

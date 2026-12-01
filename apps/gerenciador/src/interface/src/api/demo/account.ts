@@ -1,4 +1,4 @@
-// Conta Google de mentira na demonstração: entra, sincroniza e mostra itens escolhidos no site.
+// Fake Google account in the demo: signs in, syncs and shows items chosen on the site.
 import type { SaCalls } from '../../../../shared/api'
 import type { AccountState, Entry } from '../../../../shared/types'
 

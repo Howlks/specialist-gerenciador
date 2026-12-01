@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import s from './Activity.module.css'
 
-/** Log ao vivo: fica grudado no fim enquanto a pessoa não rola para cima. */
+/** Live log: stays pinned to the end while the user does not scroll up. */
 export function JobLog({ lines }: { lines: string[] }) {
   const ref = useRef<HTMLPreElement>(null)
   const atEnd = useRef(true)

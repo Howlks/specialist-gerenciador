@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Plano de instalação na janela: os avisos vêm do núcleo e o texto usa o limite de estrelas do catálogo.
+// Install plan in the window: the warnings come from the core and the text uses the catalog's star threshold.
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import { createDemoApi } from '../../src/interface/src/api/demo'

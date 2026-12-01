@@ -11,7 +11,7 @@ interface DrawerProps {
   children: ReactNode
 }
 
-/** Gaveta de detalhes que entra pela direita. */
+/** Details drawer that slides in from the right. */
 export function Drawer({ title, tags, closeLabel, onClose, children }: DrawerProps) {
   const ref = useRef<HTMLElement>(null)
   useDialogFocus(ref)

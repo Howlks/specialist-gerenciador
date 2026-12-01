@@ -1,5 +1,5 @@
-// Service worker do gerenciador: guarda a janela para ela abrir mesmo com o agente desligado
-// (aí ela avisa como ligar). Nunca guarda a API, a entrada nem a saúde do agente.
+// Manager service worker: caches the window so it opens even with the agent stopped
+// (then it explains how to start it). Never caches the API, the entry or the agent health.
 const CACHE = 'specialist-agent-janela'
 const FORA = ['/api/', '/entrar', '/saude']
 
@@ -17,7 +17,7 @@ self.addEventListener('activate', (e) => {
   )
 })
 
-/** Depois de guardar a página nova, apaga os arquivos de versões antigas que ela não usa mais. */
+/** After caching the new page, deletes the files of old versions it no longer uses. */
 async function limparAntigos(cache, html) {
   const usados = new Set([...html.matchAll(/\/assets\/[^"'\s)]+/g)].map((m) => m[0]))
   for (const req of await cache.keys()) {

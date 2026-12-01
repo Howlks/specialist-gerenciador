@@ -1,4 +1,4 @@
-// Textos da janela em inglês: conta Google, escolhidos no site, atualização do app e poderes dos itens.
+// Window texts in English: Google account, chosen on the site, app update and item powers.
 import type { Entry } from '../types'
 import type { sync as pt } from '../pt/sync'
 

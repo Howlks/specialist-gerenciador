@@ -1,5 +1,5 @@
-// Modo demonstração: a mesma janela, com dados de exemplo, para a prévia no navegador, capturas de tela e testes.
-// No app de verdade quem responde é o agente local, pela API HTTP (api/http.ts); este arquivo nem entra no build do app.
+// Demo mode: the same window, with sample data, for the browser preview, screenshots and tests.
+// In the real app the local agent answers, through the HTTP API (api/http.ts); this file is not even in the app build.
 import { normalizeCatalog } from '@specialist-agent/core/catalog'
 import { applyOverrides } from '@specialist-agent/core/hardware'
 import catalogJson from '@repo/catalog/catalog.json'
@@ -15,9 +15,9 @@ import { demoChangelog, demoPrevious } from './versoes'
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Cenários para as capturas de tela: ?cenario=conta,atualizacao,limpo (limpo: sem patrocínio, afiliado nem Pro, como o app sai hoje) */
+/** Scenarios for the screenshots: ?cenario=conta,atualizacao,limpo (limpo: no sponsorship, affiliate or Pro, as the app ships today) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('cenario')?.split(',').includes(name) ?? false
-/** Versão oferecida no cenário `atualizacao`: o próximo minor da versão do app, sempre maior que ela. */
+/** Version offered in the `atualizacao` scenario: the next minor of the app version, always higher than it. */
 const proximaVersao = (v: string) => {
   const [maj = 0, min = 0] = v.split(/[.-]/).map(Number)
   return `${maj}.${min + 1}.0`
@@ -37,7 +37,7 @@ export function createDemoApi(): SaApi {
   const statuses = demoStatuses(entries, settings.lastCheck || '')
   const usage = demoUsage()
   const hw = demoHardware(os)
-  // A placa informada no Meu PC por cima da de exemplo, como o agente faz.
+  // The GPU entered in My PC on top of the sample one, as the agent does.
   const comPlaca = () => (settings.placa && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.placa) } : hw)
   const registry: Registry = { versao: 1, items: {} }
   let web: WebRecord[] = []
@@ -162,7 +162,7 @@ export function createDemoApi(): SaApi {
     pickFolder: async () => null,
     decode: async () => null,
     dismissRequest: async () => null,
-    // "Na web" na demonstração: guarda só na memória, sem arquivo de verdade
+    // "Na web" in the demo: keeps it only in memory, with no real file
     webList: async () => web.slice(),
     webExport: async (key) => {
       const e = find(key)
