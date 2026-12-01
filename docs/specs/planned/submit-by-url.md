@@ -44,7 +44,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 ## Files
 
 - `scripts/propor.mjs` (new) — address (the `enderecoGithub` that `planned/analyze-outside-item.md` creates with the rules of R2), detection, draft, comment and the command (R1 to R13, R17)
-- `scripts/security.mjs:95` — `scanRepo` is already exported, with `base` and the clone's commit, and `principal()` only runs when the file is the one called (`planned/security-phase-2.md`, which lands first); this spec only makes it also return the paths and the `.claude-plugin/marketplace.json` (R4, R9). `queryPackage`, `varrerLidos` and `enderecoGithub` come from `scripts/seguranca-leitura.mjs`, from `planned/analyze-outside-item.md`
+- `scripts/security.mjs:95` — `scanRepo` is already exported, with `base` and the clone's commit, and `main()` only runs when the file is the one called (`planned/security-phase-2.md`, which lands first); this spec only makes it also return the paths and the `.claude-plugin/marketplace.json` (R4, R9). `queryPackage`, `varrerLidos` and `enderecoGithub` come from `scripts/seguranca-leitura.mjs`, from `planned/analyze-outside-item.md`
 - `scripts/security-rules.mjs:154` — `IGNORE` exported (R6)
 - `.github/workflows/propor-projeto.yml` (new) — the Action (R13, R15, R16)
 - `.github/ISSUE_TEMPLATE/sugerir-projeto.yml:9` — the "Repositório" label is the key of R1; the description starts stating the format of R2 and that the Action comments
@@ -63,7 +63,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 ## Known failures
 
 - Nothing reacts to the suggestion: the form only adds the `curadoria` label (`.github/ISSUE_TEMPLATE/sugerir-projeto.yml:4`) and the field accepts any text (`:12-13`). The weekly list also arrives with no check (`.github/workflows/descobrir-projetos.yml:38-39`).
-- `scanRepo` is not exported, uses a fixed `https://github.com` (`scripts/security.mjs:98`) and `principal()` runs on import (`:214`): no test calls it. This is the failure that `planned/security-phase-2.md` lists and closes: this spec builds on it.
+- `scanRepo` is not exported, uses a fixed `https://github.com` (`scripts/security.mjs:98`) and `main()` runs on import (`:214`): no test calls it. This is the failure that `planned/security-phase-2.md` lists and closes: this spec builds on it.
 - `INSTRUCTIONS` and `IGNORE` are private (`scripts/security-rules.mjs:152-154`), and `isRelevant` does not read `.claude-plugin/marketplace.json` (`scripts/security-rules.mjs:183`). Putting the file in `CONFIG` would change what the daily round scans and would require bumping `RULES_VERSION` (`scripts/security-rules.mjs:34`): reading it stays separate.
 - Component detection only exists for an installed folder (`apps/gerenciador/src/agente/claude.ts:154`, `packages/core/src/node/controlador/claude.ts:64`). Nothing lists the content of a remote repository.
 - `scripts/update.mjs:131-175` runs everything at the top level: the query (`:48-54`) and the contributor count (`:107`) cannot be imported, and `scripts/propor.mjs` needs its own copy.

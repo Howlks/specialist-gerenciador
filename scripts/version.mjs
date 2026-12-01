@@ -32,7 +32,7 @@ export function classify(message) {
   return null;
 }
 
-export function add(version, type) {
+export function bump(version, type) {
   const m = String(version).match(SEMVER);
   if (!m) throw new Error(`versão inválida: ${version}`);
   const [maj, min, pat] = m.slice(1).map(Number);
@@ -47,7 +47,7 @@ export function nextVersion({ atual, tags, commits, tipo = "auto" }) {
   const weights = commits.map(classify).filter(Boolean);
   const weight = tipo !== "auto" ? tipo : weights.sort((a, b) => ORDER[b] - ORDER[a])[0];
   if (!weight) return { lancar: false, versao: atual };
-  return { lancar: true, versao: add(atual, weight) };
+  return { lancar: true, versao: bump(atual, weight) };
 }
 
 const TITLES = { minor: "Novidades", patch: "Correções e melhorias", major: "Mudanças grandes" };
@@ -103,7 +103,7 @@ export function apply(version) {
   }
 }
 
-function primary(argv) {
+function main(argv) {
   const pos = (name) => argv.indexOf(name);
   if (pos("--aplicar") >= 0) {
     apply(argv[pos("--aplicar") + 1]);
@@ -125,4 +125,4 @@ function primary(argv) {
   console.log(`tag=v${r.versao}`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) primary(process.argv.slice(2));
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv.slice(2));

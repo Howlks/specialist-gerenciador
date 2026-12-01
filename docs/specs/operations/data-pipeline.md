@@ -33,7 +33,7 @@ R22. The site build and dev stop with exit code 1 if any of the four files in `c
 
 ## Files
 
-- `scripts/data.mjs:37` — `generateData`; `:47` — `primary`; `:25` — `npmVersion`
+- `scripts/data.mjs:37` — `generateData`; `:47` — `main`; `:25` — `npmVersion`
 - `scripts/public-catalog.mjs:34` — `buildPublicCatalog`; `:13` — `sealOf`; `:29` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`

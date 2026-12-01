@@ -44,7 +44,7 @@ export function generateData({ catalogo, estatisticas, config, cursos = { versao
   };
 }
 
-export async function primary() {
+export async function main() {
   const cursos = existsSync(join(ROOT, "data/cursos.json")) ? readJson("data/cursos.json") : undefined;
   let output;
   try {
@@ -64,4 +64,4 @@ export async function primary() {
   );
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await primary();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();

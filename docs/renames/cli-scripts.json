@@ -203,7 +203,7 @@
     {
       "file": "scripts/comunidade.mjs",
       "name": "principal",
-      "newName": "primary",
+      "newName": "main",
       "all": true
     },
     {
@@ -1289,7 +1289,7 @@
     {
       "file": "scripts/dados.mjs",
       "name": "principal",
-      "newName": "primary",
+      "newName": "main",
       "all": true
     },
     {
@@ -1337,7 +1337,7 @@
     {
       "file": "packages/cli/scripts/empacotar.mjs",
       "name": "FONTES",
-      "newName": "SOURCES",
+      "newName": "FONTS",
       "all": true
     },
     {
@@ -5299,7 +5299,7 @@
     {
       "file": "scripts/seguranca.mjs",
       "name": "principal",
-      "newName": "primary",
+      "newName": "main",
       "all": true
     },
     {
@@ -5317,7 +5317,7 @@
     {
       "file": "scripts/seguranca.mjs",
       "name": "iguais",
-      "newName": "equal",
+      "newName": "unchanged",
       "all": true
     },
     {
@@ -5425,7 +5425,7 @@
     {
       "file": "scripts/versao.mjs",
       "name": "somar",
-      "newName": "add",
+      "newName": "bump",
       "all": true
     },
     {
@@ -5545,7 +5545,7 @@
     {
       "file": "scripts/versao.mjs",
       "name": "principal",
-      "newName": "primary",
+      "newName": "main",
       "all": true
     },
     {

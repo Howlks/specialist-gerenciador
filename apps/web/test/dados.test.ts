@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { generateData, npmVersion } from '../../../scripts/data.mjs'
+import { generateData, main, npmVersion } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
@@ -145,4 +145,9 @@ describe('campos dos filtros no catálogo', () => {
     const erros = validateFilters({ usos: ['dados', 'dados'], alvos: ['vscode'], acesso: 'grátis', offline: 'sim', disco: -1 }, 'item x').join('\n')
     for (const campo of ['usos', 'alvos', 'acesso', 'offline', 'disco']) expect(erros).toContain(`"${campo}"`)
   })
+})
+
+it('the data script exports its entry point as main, the name scripts/build.mjs imports', () => {
+  expect(typeof main).toBe('function')
+  expect(readFileSync(join(RAIZ, 'scripts', 'build.mjs'), 'utf8')).toContain('import { main } from "./data.mjs"')
 })

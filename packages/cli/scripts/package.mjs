@@ -61,11 +61,11 @@ copyFileSync(join(ROOT, 'catalog', 'catalog.json'), join(DIST, 'catalog.json'))
 copyFileSync(join(ROOT, 'LICENSE'), join(PKG, 'LICENSE'))
 // The window carries the brand fonts (SIL OFL 1.1), which require the license text alongside; the catalog is CC BY 4.0.
 const LICENSES = join(DIST, 'licencas')
-const SOURCES = join(ROOT, 'packages', 'brand', 'fonts')
+const FONTS = join(ROOT, 'packages', 'brand', 'fonts')
 mkdirSync(LICENSES, { recursive: true })
-const ofl = readdirSync(SOURCES).filter((n) => /^OFL-.+\.txt$/.test(n))
+const ofl = readdirSync(FONTS).filter((n) => /^OFL-.+\.txt$/.test(n))
 if (!ofl.length) throw new Error('faltam os arquivos OFL-*.txt das fontes em packages/brand/fonts')
-for (const n of ofl) copyFileSync(join(SOURCES, n), join(LICENSES, n))
+for (const n of ofl) copyFileSync(join(FONTS, n), join(LICENSES, n))
 for (const n of ['LICENSE-CONTENT.md', 'BRAND.md']) copyFileSync(join(ROOT, n), join(LICENSES, n))
 // The window carries the bundled React without the license comments: its MIT texts go in TERCEIROS.txt.
 const THIRD_PARTY = ['react', 'react-dom', 'scheduler'].map((name) => {

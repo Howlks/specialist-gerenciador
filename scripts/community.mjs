@@ -127,7 +127,7 @@ export async function searchIssues(repo, { token = "", f = globalThis.fetch } = 
   return all;
 }
 
-async function primary() {
+async function main() {
   const config = JSON.parse(readFileSync(join(ROOT, "data/config.json"), "utf8"));
   const ids = new Set(JSON.parse(readFileSync(join(ROOT, "data/catalogo.json"), "utf8")).itens.map((m) => m.id));
   const repo = repository(config);
@@ -143,4 +143,4 @@ async function primary() {
   console.log(`Vitrine da comunidade: ${showcase.packs.length} pack(s) aprovado(s) em ${repo}.`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await primary();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();

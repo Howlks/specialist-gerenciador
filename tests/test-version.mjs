@@ -1,7 +1,7 @@
 // Automatic version rules: what releases the app and npm on every new feature.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classify, notes, nextVersion, add } from "../scripts/version.mjs";
+import { classify, notes, nextVersion, bump } from "../scripts/version.mjs";
 
 test("weight of each commit", () => {
   assert.equal(classify("feat(app): conta com Google"), "minor");
@@ -20,8 +20,8 @@ test("next version", () => {
   assert.deepEqual(nextVersion({ atual: "3.0.0", tags: ["3.0.0"], commits: ["fix: a", "feat: b"] }), { lancar: true, versao: "3.1.0" });
   assert.deepEqual(nextVersion({ atual: "3.1.0", tags: ["3.1.0"], commits: ["fix: a"] }), { lancar: true, versao: "3.1.1" });
   assert.deepEqual(nextVersion({ atual: "3.1.1", tags: ["3.1.1"], commits: ["docs: a"], tipo: "minor" }), { lancar: true, versao: "3.2.0" });
-  assert.equal(add("3.9.9", "major"), "4.0.0");
-  assert.throws(() => add("3.0", "patch"));
+  assert.equal(bump("3.9.9", "major"), "4.0.0");
+  assert.throws(() => bump("3.0", "patch"));
 });
 
 test("release notes in Portuguese, grouped", () => {

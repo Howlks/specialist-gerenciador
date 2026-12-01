@@ -169,7 +169,7 @@ function check(catalogo, data) {
   console.log("Nenhum item em risco.");
 }
 
-async function primary() {
+async function main() {
   const args = process.argv.slice(2);
   const force = args.includes("--forcar");
   const only = args.includes("--so") ? new Set(args[args.indexOf("--so") + 1].split(",")) : null;
@@ -179,7 +179,7 @@ async function primary() {
   const repos = [...new Set(catalog.itens.filter((m) => shouldScan(m) && (!only || only.has(m.id))).map((m) => m.repo))];
   const today = new Date().toISOString().slice(0, 10);
   let doneItems = 0;
-  let equal = 0;
+  let unchanged = 0;
   const queue = [...repos];
   const work = async () => {
     while (queue.length) {
@@ -187,7 +187,7 @@ async function primary() {
       const commit = await head(repo);
       const before = data.conteudo[repo];
       if (!force && commit && before && before.commit === commit.slice(0, 12) && !before.erro && before.regras === RULES_VERSION) {
-        equal++;
+        unchanged++;
         continue;
       }
       const r = await scanRepo(repo);
@@ -208,10 +208,10 @@ async function primary() {
   data.atualizadoEm = today;
   const sorted = Object.fromEntries(Object.keys(data.conteudo).sort().map((k) => [k, data.conteudo[k]]));
   writeFileSync(FILE, JSON.stringify({ versao: 1, atualizadoEm: today, conteudo: sorted }, null, 1) + "\n");
-  console.log(`\nVarridos: ${doneItems}. Sem mudança desde a última vez: ${equal}. Resultado em data/seguranca.json.`);
+  console.log(`\nVarridos: ${doneItems}. Sem mudança desde a última vez: ${unchanged}. Resultado em data/seguranca.json.`);
 }
 
-primary().catch((e) => {
+main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
