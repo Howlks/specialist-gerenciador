@@ -3,9 +3,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
-import { type Overrides, applyOverrides } from '@specialist-agent/core/hardware'
 import type { SaCalls } from '../shared/api.ts'
-import type { BootData, Lang, OpenTarget, RequestAction, Settings } from '../shared/types.ts'
+import type { BootData, Entry, Lang, OpenTarget, RequestAction, Settings } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
 import type { Atualizacao } from './atualizacao.ts'
 import type { FetchLike } from './catalog.ts'
@@ -15,7 +14,7 @@ import { emOperacao } from './files.ts'
 import { texts } from './lang.ts'
 import type { ContextoChamada } from './servidor.ts'
 import type { Sistema } from './sistema.ts'
-import type { RegistryStore, SettingsStore } from './store.ts'
+import { type RegistryStore, type SettingsStore, soAjustesValidos } from './store.ts'
 import { avisoNaoGravado, novidades, passosVoltar } from './versoes.ts'
 
 interface RpcDeps {
@@ -66,39 +65,11 @@ const lista = (v: unknown, max = 200): string[] => {
 }
 const sim = (v: unknown) => v === true
 
-const AJUSTES: Record<keyof Settings, (v: unknown) => boolean> = {
-  lang: (v) => v === 'auto' || v === 'pt' || v === 'en',
-  theme: (v) => v === 'auto' || v === 'light' || v === 'dark',
-  base: (v) => typeof v === 'string' && v.length < 1000,
-  autoCheck: (v) => typeof v === 'boolean',
-  notify: (v) => typeof v === 'boolean',
-  autoUpdate: (v) => typeof v === 'boolean',
-  lastCheck: () => false,
-  placa: (v) => v === null || placaValida(v),
-}
-
-/** Placa informada no Meu PC: só `gpu` e `vram`, com os valores que o --gpu e o --vram do terminal aceitam. */
-function placaValida(v: unknown): boolean {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) return false
-  const p = v as Record<string, unknown>
-  if (!Object.keys(p).every((k) => k === 'gpu' || k === 'vram')) return false
-  if (p.gpu !== undefined && (typeof p.gpu !== 'string' || p.gpu.length > 20)) return false
-  if (p.vram !== undefined && typeof p.vram !== 'number') return false
-  try {
-    applyOverrides({ brand: '', vram: null, ram: null }, p as Overrides)
-    return true
-  } catch {
-    return false
-  }
-}
+/** O que a janela pode mudar (`lastCheck` é só do agente). */
+const DA_JANELA: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa']
 
 /** Só passa ajustes conhecidos e com valores válidos. */
-export function ajustesValidos(patch: unknown): Partial<Settings> {
-  const out: Record<string, unknown> = {}
-  if (!patch || typeof patch !== 'object') return out
-  for (const [k, v] of Object.entries(patch)) if (AJUSTES[k as keyof Settings]?.(v)) out[k] = v
-  return out as Partial<Settings>
-}
+export const ajustesValidos = (patch: unknown): Partial<Settings> => soAjustesValidos(patch, DA_JANELA)
 
 export function alvoValido(t: unknown): OpenTarget {
   const o = (t || {}) as Record<string, unknown>
@@ -172,7 +143,10 @@ export function criarRpc(d: RpcDeps) {
     update: async (keys) => {
       naJanela('update', itensDe(lista(keys)))
       c.pendingRequest = null
-      const list = lista(keys).map(c.entryByKey).filter((e) => !!e)
+      // Como em toggle e remove: sem a permissão (skill sem remoto, plugin builtin), nada entra na fila.
+      const list = lista(keys)
+        .map(c.entryByKey)
+        .filter((e): e is Entry => !!e && e.can.update)
       const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
       if (!steps.length) return null
       // Guarda a versão em uso de cada um (e o código SA- do plano) para o "Voltar versão". Se não gravou, a tarefa começa com o aviso.
@@ -241,7 +215,12 @@ export function criarRpc(d: RpcDeps) {
       const valido = ajustesValidos(patch)
       const s = settings.set(valido)
       if (valido.base !== undefined) {
+        const antiga = ctx.base
         ctx.base = s.base || createEnv({ home: ctx.home }).base
+        // Nada é movido: as pastas da base antiga saem da lista agora, não no próximo scan. O que o app instalou nelas
+        // perde a marca do app; senão voltaria como "já tenho", sem a pasta e sem como removê-la.
+        if (ctx.base !== antiga) for (const e of c.entries) if (e.source === 'folder' && e.itemId && registry.get().items[e.itemId]?.via === 'app') registry.unmark(e.itemId)
+        await c.rescan()
         // O disco livre do Meu PC é o da pasta base: outra pasta pode estar em outro disco.
         c.detectHw(true).catch(() => undefined)
       }

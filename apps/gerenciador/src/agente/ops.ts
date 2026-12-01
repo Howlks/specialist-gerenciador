@@ -42,7 +42,8 @@ interface OpsDeps {
   ctx: Ctx
   claude: Pick<Claude, 'updatePlugin' | 'setPlugin' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
   exec: ExecLike
-  trash: (path: string) => Promise<boolean>
+  /** true: lixeira do sistema; texto: onde ficou na pasta própria; false: não saiu. */
+  trash: (path: string) => Promise<boolean | string>
   registry: Pick<RegistryStore, 'unmark'>
 }
 
@@ -150,12 +151,21 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     })
     if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
     if (e.source === 'mcp') return [header, fn(T.remove(e.name), (log) => claude.removeMcp(e.id, log)), forget]
-    if (e.source === 'skill' || e.source === 'folder') return [header, fn(T.trash, async () => ({ ok: await trash(e.path || '') })), forget]
+    if (e.source === 'skill' || e.source === 'folder') {
+      const mover = fn(T.trash, async (log) => {
+        const r = await trash(e.path || '')
+        // Fora da lixeira do sistema (grande demais, disco sem lixeira): a pessoa não acharia a pasta nem o espaço de volta.
+        if (typeof r === 'string') log('! ' + T.keptInOwnTrash(r))
+        return { ok: r !== false }
+      })
+      return [header, mover, forget]
+    }
     if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, forget]
     if (e.source === 'program') {
       const url = ctx.os === 'win' ? 'ms-settings:appsfeatures' : null
       const open: RunStep[] = url ? [{ k: 'open', url, label: T.uninstallApp(e.name), auto: true }] : []
-      return [header, ...open, { k: 'note', text: ctx.os === 'mac' ? T.uninstallMac(e.name) : T.uninstallApp(e.name) }, forget]
+      const nota = ctx.os === 'win' ? T.uninstallApp(e.name) : ctx.os === 'mac' ? T.uninstallMac(e.name) : T.uninstallLinux(e.name)
+      return [header, ...open, { k: 'note', text: nota }, forget]
     }
     if (e.source === 'manual') return [header, forget]
     return []

@@ -1,7 +1,7 @@
 import { Spinner } from '../../components/Badges'
 import { Button } from '../../components/Button'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
-import { nameOf } from '../../state/derived'
+import { nameOf, removeNote } from '../../state/derived'
 import { type BulkAction, entriesForRequest } from '../../state/request-actions'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { PlanItems, type PlanLine } from '../plan/PlanItems'
@@ -14,7 +14,8 @@ export function BulkModal({ action, ids }: { action: BulkAction; ids: string[] }
   const a = useActions()
   const scan = useUi((s) => s.scan)
   const byId = useUi((s) => s.byId)
-  const list = entriesForRequest(scan.entries, ids, action)
+  const os = useUi((s) => s.os)
+  const list =entriesForRequest(scan.entries, ids, action)
   const found = new Set(list.map((e) => e.itemId))
   const missing = ids.filter((id) => !found.has(id)).map((id) => tx(byId[id], 'name') || id)
   const lines: PlanLine[] = list.map((e) => ({
@@ -22,7 +23,7 @@ export function BulkModal({ action, ids }: { action: BulkAction; ids: string[] }
     icon: action === 'remove' ? 'trash' : action === 'update' ? 'up' : 'plug',
     tone: action === 'remove' ? 'no' : action === 'disable' ? 'slow' : 'ok',
     name: nameOf(e, scan.entries, byId, i18n),
-    note: action === 'remove' ? tl('rm.' + e.source) : undefined,
+    note: action === 'remove' ? tl(removeNote(e, os)) : undefined,
   }))
   const n = list.length || ids.length
   const title = action === 'remove' ? t('req.removeTitle', n) : action === 'disable' ? t('req.disableTitle', n) : action === 'enable' ? t('req.enableTitle', n) : t('req.updateTitle', n)

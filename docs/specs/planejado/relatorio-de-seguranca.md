@@ -27,7 +27,7 @@ R11. Todo texto existe em português e inglês e não usa "seguro", "segura", "s
 - `packages/cli/src/args.ts:9` e `:11` — comando `relatorio` (`report`) e as opções novas
 - `packages/core/src/controlador/descricao-mcp.ts:30` — a descrição do conector, que já sai sem argumento nem endereço inteiro (`nucleo/controlador-biblioteca.md` R18) e é a que o relatório mostra (R5)
 - `packages/core/src/node/controlador/claude.ts:144` — inventário do Claude Code (R1)
-- `apps/gerenciador/src/agente/rpc.ts:156` — chamada nova de leitura, ao lado de `scan`, e a de salvar, com a chave (R9)
+- `apps/gerenciador/src/agente/rpc.ts:127` — chamada nova de leitura, ao lado de `scan`, e a de salvar, com a chave (R9)
 - `apps/gerenciador/src/interface/src/features/installed/` — botão e tela (R9)
 
 ## Testes

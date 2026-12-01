@@ -11,7 +11,8 @@ export interface Sistema {
   abrirUrl(url: string): boolean
   abrirPasta(caminho: string): boolean
   revelar(caminho: string): boolean
-  lixeira(caminho: string): Promise<boolean>
+  /** true: foi para a lixeira do sistema; texto: ficou guardada na pasta própria, nesse caminho; false: não saiu. */
+  lixeira(caminho: string): Promise<boolean | string>
   escolherPasta(inicial: string, titulo: string): Promise<string | null>
   /** Abre o endereço do gerenciador em janela de app (Chrome, Edge ou Brave); sem eles, no navegador padrão. */
   abrirJanela(url: string): Promise<boolean>
@@ -92,6 +93,33 @@ export const psTexto = (s: string) => "'" + String(s).replace(ASPAS_SIMPLES_PS, 
 export const psCodificado = (script: string) => Buffer.from(script, 'utf16le').toString('base64')
 
 const PS = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand']
+
+/**
+ * Manda para a Lixeira do Windows só quando ela guarda o item: sem a lixeira ligada no disco (disco de rede ou
+ * removível, "não mover para a Lixeira", política que desliga, configuração que não deu para ler) ou com o item maior
+ * que o tamanho dela, o Windows apagaria de vez sem perguntar. Nesses casos sai com 3 e nada é apagado.
+ */
+export function scriptLixeiraWindows(caminho: string): string {
+  return [
+    'Add-Type -AssemblyName Microsoft.VisualBasic',
+    `$p = ${psTexto(caminho)}`,
+    '$pol = "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"',
+    'foreach ($r in @("HKCU:\\$pol", "HKLM:\\$pol")) { if ((Get-ItemProperty -LiteralPath $r -Name NoRecycleFiles -ErrorAction SilentlyContinue).NoRecycleFiles -eq 1) { exit 3 } }',
+    '$raiz = [IO.Path]::GetPathRoot([IO.Path]::GetFullPath($p))',
+    "if ($raiz -notmatch '^[A-Za-z]:\\\\$') { exit 3 }",
+    "if (([IO.DriveInfo]::new($raiz)).DriveType -ne 'Fixed') { exit 3 }",
+    "$letra = $raiz.Substring(0, 2)",
+    '$vol = (Get-CimInstance -ClassName Win32_Volume -Filter "DriveLetter=\'$letra\'" -ErrorAction SilentlyContinue | Select-Object -First 1).DeviceID',
+    "$guid = [regex]::Match([string]$vol, '\\{[0-9A-Fa-f-]+\\}').Value",
+    "if (-not $guid) { exit 3 }",
+    '$cfg = Get-ItemProperty -LiteralPath "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\BitBucket\\Volume\\$guid" -ErrorAction SilentlyContinue',
+    'if (-not $cfg -or $cfg.NukeOnDelete -eq 1 -or $null -eq $cfg.MaxCapacity) { exit 3 }',
+    'if (Test-Path -LiteralPath $p -PathType Container) { $tam = (Get-ChildItem -LiteralPath $p -Recurse -Force -File -ErrorAction Stop | Measure-Object -Property Length -Sum).Sum } else { $tam = (Get-Item -LiteralPath $p -Force).Length }',
+    'if ([int64]$tam -ge [int64]$cfg.MaxCapacity * 1MB) { exit 3 }',
+    "if (Test-Path -LiteralPath $p -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
+    "else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
+  ].join('\n')
+}
 
 /** Navegadores com modo janela de app (--app), na ordem de preferência de cada sistema. */
 export function navegadoresApp(os: OS, env: Env, home: string): { nome: string; caminho: string }[] {
@@ -177,26 +205,29 @@ export function criarSistema(d: Deps): Sistema {
     return abrirPasta(dirname(caminho))
   }
 
-  function moverParaPropria(caminho: string) {
-    try {
-      mkdirSync(d.lixeiraPropria, { recursive: true })
-      renameSync(caminho, join(d.lixeiraPropria, `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(caminho)}`))
-      return true
-    } catch {
-      return false
+  /**
+   * Só troca de nome, nunca copia: copiar dezenas de GB travaria o agente e poderia encher o disco do sistema. Em outro
+   * disco (EXDEV), a pasta vai para `.sa-lixeira` ao lado dela, no mesmo disco (nome com ponto: fora da lista). Se a
+   * troca falha (pasta em uso), nada foi mexido. Devolve onde a pasta ficou: a lixeira do sistema não a mostra.
+   */
+  function moverParaPropria(caminho: string): string | false {
+    const nome = `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(caminho)}`
+    for (const pasta of [d.lixeiraPropria, join(dirname(caminho), '.sa-lixeira')]) {
+      try {
+        mkdirSync(pasta, { recursive: true })
+        renameSync(caminho, join(pasta, nome))
+        return join(pasta, nome)
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'EXDEV') return false
+      }
     }
+    return false
   }
 
-  async function lixeira(caminho: string) {
+  async function lixeira(caminho: string): Promise<boolean | string> {
     if (!caminho || !existe(caminho)) return false
     if (os === 'win') {
-      const script = [
-        'Add-Type -AssemblyName Microsoft.VisualBasic',
-        `$p = ${psTexto(caminho)}`,
-        "if (Test-Path -LiteralPath $p -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
-        "else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($p, 'OnlyErrorDialogs', 'SendToRecycleBin') }",
-      ].join('\n')
-      if ((await run('powershell.exe', [...PS, psCodificado(script)])).status === 0 && !existe(caminho)) return true
+      if ((await run('powershell.exe', [...PS, psCodificado(scriptLixeiraWindows(caminho))])).status === 0 && !existe(caminho)) return true
       return moverParaPropria(caminho)
     }
     if (os === 'linux' && achar('gio') && (await run('gio', ['trash', caminho])).status === 0 && !existe(caminho)) return true

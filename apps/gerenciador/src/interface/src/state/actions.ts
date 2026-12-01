@@ -59,7 +59,19 @@ export function createActions(store: Store, api: SaApi) {
     set({ settings: r.settings, lang: r.lang, paths: r.paths || get().paths })
   }
 
-  const open = (target: OpenTarget) => void api.open(target)
+  /** Abre pasta, arquivo ou link. Se não deu (o caminho não existe), avisa em vez de não fazer nada. */
+  async function open(target: OpenTarget) {
+    let ok: boolean | null
+    try {
+      ok = await api.open(target)
+    } catch {
+      // A chamada falhou (agente fora ou com erro): não dá para dizer que o caminho sumiu.
+      toast(tr()('err.action'))
+      return
+    }
+    // null: sem a chave da janela, o aviso de confirmar já apareceu.
+    if (ok === false) toast(tr()('err.open'))
+  }
 
   /** Pede o PC ao agente. Sem resposta, a tela mostra o motivo com a leitura de antes (se havia), em vez de ficar em "lendo". */
   async function lerHw(refresh: boolean, antes: Hardware | null) {
