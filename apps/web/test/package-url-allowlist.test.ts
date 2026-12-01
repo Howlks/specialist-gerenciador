@@ -31,6 +31,15 @@ const REJECTED = [
   'https://evil.example/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
   'https://github.com.evil.example/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
   'https://github.com/Howlks/specialist-gerenciador/archive/v3.3.0/specialist-agent-3.3.0.tgz',
+  // Only the exact string is accepted: no query, fragment, user info, host case change, port or dot segments.
+  `${release('Howlks/specialist-gerenciador')}?x=1`,
+  `${release('Howlks/specialist-gerenciador')}#x`,
+  'https://user@github.com/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
+  'https://GitHub.com/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
+  'https://github.com:443/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
+  'https://user@GitHub.com:443/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
+  'https://github.com/Howlks/specialist-agent/../specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
+  'https://github.com/Howlks/./specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
   '',
 ]
 

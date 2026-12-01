@@ -11,14 +11,10 @@ import { gunzipSync } from 'node:zlib'
  * Howlks/specialist-agent is a different repository and is never accepted.
  * The same rule is copied in apps/web/src/lib/config.ts, scripts/feed-app.mjs and both installers
  * (apps/web/public/instalar.ps1 and instalar.sh); apps/web/test/package-url-allowlist.test.ts keeps them equal.
+ * The whole raw string is matched, not a parsed URL, so query, user info, port, host case and dot segments are refused.
  */
 export function urlDoPacote(url: unknown): url is string {
-  try {
-    const u = new URL(String(url))
-    return u.protocol === 'https:' && u.hostname === 'github.com' && /^\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(u.pathname)
-  } catch {
-    return false
-  }
+  return typeof url === 'string' && /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(url)
 }
 
 export const sha256 = (dados: Uint8Array) => createHash('sha256').update(dados).digest('hex')
