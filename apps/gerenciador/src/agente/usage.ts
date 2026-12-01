@@ -91,20 +91,21 @@ interface UsageDb {
   updatedAt?: string
 }
 
-// Lê só os bytes novos de um arquivo e soma os eventos em rec.days.
+// Lê só os bytes novos de um arquivo e soma os eventos em rec.days. Corta nos bytes de "\n", que nunca está dentro de um caractere de vários bytes, e guarda o resto em bytes.
 function readNew(path: string, rec: FileRecord, size: number) {
   const fd = openSync(path, 'r')
   const buf = Buffer.alloc(CHUNK)
   let pos = rec.offset
-  let rest = ''
+  let rest = Buffer.alloc(0)
   try {
     while (pos < size) {
       const n = readSync(fd, buf, 0, Math.min(CHUNK, size - pos), pos)
       if (n <= 0) break
       pos += n
-      const lines = (rest + buf.toString('utf8', 0, n)).split('\n')
-      rest = lines.pop() || ''
-      for (const line of lines) {
+      const data = Buffer.concat([rest, buf.subarray(0, n)])
+      const fim = data.lastIndexOf(10)
+      rest = data.subarray(fim + 1)
+      for (const line of fim < 0 ? [] : data.toString('utf8', 0, fim).split('\n')) {
         const ev = eventsFromLine(line)
         if (!ev) continue
         const d = (rec.days[ev.day] ||= {})
@@ -114,7 +115,7 @@ function readNew(path: string, rec: FileRecord, size: number) {
   } finally {
     closeSync(fd)
   }
-  rec.offset = pos - Buffer.byteLength(rest, 'utf8')
+  rec.offset = pos - rest.length
 }
 
 export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {

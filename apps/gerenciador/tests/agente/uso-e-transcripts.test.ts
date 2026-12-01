@@ -121,6 +121,49 @@ describe('índice do uso', () => {
   })
 })
 
+describe('leitura em blocos de 4 MB (R2)', () => {
+  const BLOCO = 4 * 1024 * 1024
+  /** Linhas de enchimento com `bytes` bytes no total, a última terminando em "\n". */
+  const enchimento = (bytes: number) => {
+    const uma = '{"type":"x","p":"' + 'a'.repeat(1000) + '"}\n'
+    const n = Math.floor(bytes / uma.length) - 1
+    const resto = bytes - n * uma.length
+    return uma.repeat(n) + '{"type":"x","p":"' + 'a'.repeat(resto - 20) + '"}\n'
+  }
+
+  test('caractere de vários bytes cortado na divisa do bloco não vira caractere de substituição', () => {
+    const { ctx, dir } = historico()
+    const agora = Date.now()
+    const alvo = linha('açaí', agora - DIA)
+    // O "ç" (2 bytes) fica com um byte em cada bloco.
+    const antes = Buffer.byteLength(alvo.slice(0, alvo.indexOf('ç')))
+    const pad = enchimento(BLOCO - 1 - antes)
+    expect(Buffer.byteLength(pad) + antes).toBe(BLOCO - 1)
+    writeFileSync(join(dir, 's.jsonl'), pad + alvo)
+    const u = usage.createUsage(ctx)
+    u.refresh({ now: agora })
+    expect(Object.keys(u.totals(30, agora).count)).toEqual(['skill:açaí'])
+  })
+
+  test('linha sem fim cortada na divisa: o offset gravado é o começo dela, e a linha conta uma vez quando termina', () => {
+    const { ctx, dir } = historico()
+    const agora = Date.now()
+    const alvo = linha('açaí', agora - DIA)
+    const corte = alvo.indexOf('í') + 1
+    const antes = Buffer.byteLength(alvo.slice(0, alvo.indexOf('ç')))
+    const pad = enchimento(BLOCO - 1 - antes)
+    const arq = join(dir, 's.jsonl')
+    writeFileSync(arq, pad + alvo.slice(0, corte))
+    const u = usage.createUsage(ctx)
+    u.refresh({ now: agora })
+    const indice = JSON.parse(readFileSync(ctx.usageFile, 'utf8'))
+    expect(indice.files[arq].offset).toBe(Buffer.byteLength(pad))
+    writeFileSync(arq, pad + alvo)
+    u.refresh({ now: agora })
+    expect(u.totals(30, agora).count).toEqual({ 'skill:açaí': 1 })
+  })
+})
+
 describe('uso por coisa instalada (R9, R10)', () => {
   test('a regra existe uma vez só: o agente não tem outra cópia', () => {
     expect(Object.keys(usage)).not.toContain('usageForEntry')

@@ -9,7 +9,7 @@ Conta quantas vezes cada skill, comando, agente e conector foi usado, lendo o hi
 ## Regras
 
 R1. Fonte: arquivos `.jsonl` em `<pasta do Claude>/projects`, até 4 níveis de pasta. A pasta do Claude é `CLAUDE_CONFIG_DIR` quando definida, senão `~/.claude`.
-R2. Leitura incremental: só os bytes novos de cada arquivo, em blocos de 4 MB. Arquivo que encolheu é lido do zero.
+R2. Leitura incremental: só os bytes novos de cada arquivo, em blocos de 4 MB. Arquivo que encolheu é lido do zero. As linhas são cortadas nos bytes: caractere de vários bytes na divisa de dois blocos chega inteiro, e o offset gravado é o começo da última linha sem fim.
 R3. Eventos contados: `skill:<nome>` (ferramenta `Skill`), `agent:<tipo>` (ferramentas `Task` e `Agent`), `mcp:<servidor>` (ferramentas `mcp__…`), `plugin:<nome>` (conector de plugin, `mcp__plugin_<nome>_…`) e `cmd:<nome>` (`<command-name>` numa mensagem do usuário).
 R4. O dia de cada evento é o dia local.
 R5. O índice fica em `~/.specialist-agent/usage.json`, por arquivo e por dia. Dias com mais de 400 dias são apagados. O registro de um transcript apagado fica enquanto tem dias de uso, para o uso não sumir quando o Claude Code apaga os históricos antigos; sem nenhum dia, sai do índice e deixa de contar como arquivo.
@@ -28,8 +28,8 @@ R16. Com 3 ou mais itens sem uso em 30 dias, Instalados mostra uma dica que leva
 ## Arquivos
 
 - `apps/gerenciador/src/agente/usage.ts:31` — quais eventos contam
-- `apps/gerenciador/src/agente/usage.ts:125` — leitura incremental
-- `apps/gerenciador/src/agente/usage.ts:163` — totais por janela
+- `apps/gerenciador/src/agente/usage.ts:95` — leitura de um arquivo em blocos; `:126` — leitura incremental
+- `apps/gerenciador/src/agente/usage.ts:164` — totais por janela
 - `apps/gerenciador/src/agente/workers/usage-worker.ts:5` — thread e janelas
 - `apps/gerenciador/src/agente/controller.ts:193` — `refreshUsage`, uma leitura por vez
 - `apps/gerenciador/src/interface/src/state/events.ts:33` — progresso com `erro` (R8)
@@ -44,13 +44,12 @@ R16. Com 3 ou mais itens sem uso em 30 dias, Instalados mostra uma dica que leva
 - `apps/gerenciador/tests/agente/core.test.ts:144` — eventos lidos do histórico (R3, R4).
 - `apps/gerenciador/tests/agente/core.test.ts:156` — índice incremental e janelas de 30 e 90 dias (R1, R2, R7).
 - `apps/gerenciador/tests/agente/meu-pc.test.ts` e `apps/gerenciador/tests/interface/meu-pc.test.tsx` — thread que lança e chamada sem resposta mostram o erro; thread que cai depois de mandar progresso não prende o botão em "Lendo" (R8).
-- `apps/gerenciador/tests/agente/uso-e-transcripts.test.ts` — transcript apagado sai do índice quando não tem mais dias (R5); leituras pedidas ao mesmo tempo usam uma thread só (R8); uso por coisa pela regra da janela, a única (R9, R10).
+- `apps/gerenciador/tests/agente/uso-e-transcripts.test.ts` — caractere de vários bytes na divisa de um bloco e offset da linha sem fim (R2); transcript apagado sai do índice quando não tem mais dias (R5); leituras pedidas ao mesmo tempo usam uma thread só (R8); uso por coisa pela regra da janela, a única (R9, R10).
 - `apps/gerenciador/tests/interface/uso-e-transcripts.test.tsx` — tokens do plugin sem abrir a gaveta e a soma sem os itens sem número (R13); "Desativar todos" no período da tela, sem item ocupado nem pedido repetido (R14).
 - O resto da tela não tem teste.
 
 ## Falhas conhecidas
 
-- Caractere UTF-8 de vários bytes cortado na divisa de um bloco de 4 MB vira caractere de substituição. Se cair no resto da última linha, o offset gravado sai errado. `apps/gerenciador/src/agente/usage.ts:105`, `apps/gerenciador/src/agente/usage.ts:117`
 - Plugin com `_` no nome é contado com o nome cortado no primeiro `_`. `apps/gerenciador/src/agente/usage.ts:39`
 - Só lê o histórico do Claude Code. Cursor, Codex e outras IAs não contam.
 - Os tokens são estimativa: `claude plugin details` para plugin e descrição/4 + 20 para skill. Conector não tem número.

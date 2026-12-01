@@ -40,7 +40,7 @@ R19. O cálculo roda na janela, sem pedido de rede e sem enviar nada: o uso fica
 ## Arquivos
 
 - `packages/core/src/dicas.ts` — novo: `calcularDicas`, os limites (100, 1.000, 4, 14 dias, 5 usos, 3 pastas) e a prioridade (R1 a R8)
-- `apps/gerenciador/src/agente/usage.ts:163` — `totals` com `pastas` e `porPasta` (R10); `apps/gerenciador/src/shared/types.ts:222` — `UsageTotals`
+- `apps/gerenciador/src/agente/usage.ts:164` — `totals` com `pastas` e `porPasta` (R10); `apps/gerenciador/src/shared/types.ts:222` — `UsageTotals`
 - `apps/gerenciador/src/agente/scanner.ts:42` — `tokens` e `tokensEstimado` pelo núcleo (R9); `apps/gerenciador/src/shared/types.ts:39` — `Entry`
 - `apps/gerenciador/src/interface/src/state/derived.ts:53` — `usageOf` com `porPasta` e `useDicas` (R4 a R8, R11); `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — veredito de R8
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:123` — faixa (R12); `apps/gerenciador/src/interface/src/features/dicas/DicasScreen.tsx` — novo (R13); `apps/gerenciador/src/interface/src/features/modals/DicaModal.tsx` — novo (R14)
@@ -62,7 +62,7 @@ R19. O cálculo roda na janela, sem pedido de rede e sem enviar nada: o uso fica
 - Instalados conta itens sem uso sem ver se há histórico: com 0 arquivos lidos, tudo vira "sem uso". A tela Uso confere (`UsageScreen.tsx:63`), Instalados não. `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:94`, `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:123`
 - Os tokens de plugin só chegam ao abrir a gaveta ou a lista sem uso da tela Uso, e os de skill são descrição/4 + 20, outra conta que a do núcleo. `apps/gerenciador/src/agente/scanner.ts:95`, `apps/gerenciador/src/interface/src/features/usage/IdleList.tsx:30`, `packages/core/src/controlador/tokens.ts:15`
 - Skill solta e conector não têm `installedAt`: R4 e R5 não protegem item recém-instalado desses dois tipos. `apps/gerenciador/src/agente/scanner.ts:82`, `apps/gerenciador/src/agente/scanner.ts:106`
-- O uso não guarda a pasta do projeto: ela sai do caminho do `.jsonl`, e o nome é a forma codificada que o Claude Code grava, sem o caminho real. Por isso R15 não leva a pasta no comando. `apps/gerenciador/src/agente/usage.ts:127`
+- O uso não guarda a pasta do projeto: ela sai do caminho do `.jsonl`, e o nome é a forma codificada que o Claude Code grava, sem o caminho real. Por isso R15 não leva a pasta no comando. `apps/gerenciador/src/agente/usage.ts:128`
 - A mesma chave `plugin:<id>` serve a duas instalações do mesmo plugin em escopos diferentes, e a leitura por arquivo descarta o `projectPath`. suspeita: R7 e a lista de Instalados confundem as duas. `apps/gerenciador/src/agente/scanner.ts:46`, `apps/gerenciador/src/agente/claude.ts:107`
 - O veredito do gerenciador é cópia à mão e já diverge do núcleo (sem "Depende do", sem `none` no Mac). `apps/gerenciador/src/interface/src/lib/verdict.ts:15`, `apps/gerenciador/src/interface/src/lib/verdict.ts:19`
 - suspeita: `claude plugin install --scope project` é o comando de R15; a opção não foi conferida no código deste repositório. `apps/gerenciador/src/agente/catalog.ts:102`
