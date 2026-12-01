@@ -25,8 +25,8 @@ R11. A curadoria segue `docs/CURADORIA.md`: mesmo limite de estrelas e as mesmas
 - `packages/core/src/types.ts:5` — `InstallType` ganha `agentfile`; `:8` — campos novos de `InstallSpec` (R1)
 - `packages/core/src/catalog.ts:53` — validação do núcleo; `scripts/validar.mjs:149` — a do build (R1, R10)
 - `packages/core/src/plan.ts:126` — passo novo, ao lado de `skilldir` (R2, R3)
-- `packages/core/src/node/controlador/claude.ts:38` e `:144` — pasta e inventário de agentes, que o controlador já lê (R4)
-- `apps/gerenciador/src/agente/scanner.ts:83` — fonte nova, depois das skills; `claude.ts:172` — leitura da pasta (R5)
+- `packages/core/src/node/controlador/claude.ts:38` e `:145` — pasta e inventário de agentes, que o controlador já lê (R4)
+- `apps/gerenciador/src/agente/scanner.ts:83` — fonte nova, depois das skills; `claude.ts:181` — leitura da pasta (R5)
 - `scripts/seguranca.mjs:95` — tipos lidos; `scripts/seguranca-regras.mjs` — `ferramenta-ampla` (R6, R7)
 - `data/catalogo.json` — chave `agent` em `tipos` e os primeiros itens (R1, R11)
 - `packages/core/src/filtros.ts:217` — tipo novo nos filtros (R9)
@@ -41,6 +41,6 @@ R11. A curadoria segue `docs/CURADORIA.md`: mesmo limite de estrelas e as mesmas
 ## Falhas conhecidas
 
 - Hoje o catálogo tem 7 tipos e nenhum é agente (`nucleo/catalogo-formato.md` R12): agente só entra dentro de plugin.
-- O controlador do núcleo já guarda e devolve agentes do usuário (`packages/core/src/node/controlador/claude.ts:144`), mas o scanner da janela não lista agente solto (`apps/gerenciador/src/agente/scanner.ts:21`).
+- O controlador do núcleo já guarda e devolve agentes do usuário (`packages/core/src/node/controlador/claude.ts:145`), mas o scanner da janela não lista agente solto (`apps/gerenciador/src/agente/scanner.ts:21`).
 - Sem `planejado/seguranca-fase-2.md`, a cópia vem do HEAD do repositório, e não do commit analisado.
 - Fora desta spec: agentes no Cursor e no Codex; agente por projeto (`.claude/agents`); editar o agente pela janela.

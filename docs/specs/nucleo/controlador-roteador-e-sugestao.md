@@ -30,7 +30,7 @@ R18. Com `--compacto`, as ferramentas têm descrição curta, o esquema vem sem 
 ## Arquivos
 
 - `packages/core/src/controlador/roteador.ts:4` — nome, descrição, corpo do roteador e argumentos do conector
-- `packages/core/src/node/controlador/claude.ts:174`, `codex.ts:70`, `cursor.ts:62` — onde cada IA põe o roteador e o conector; `adaptador.ts:55` — o comando do conector por sistema
+- `packages/core/src/node/controlador/claude.ts:175`, `codex.ts:70`, `cursor.ts:62` — onde cada IA põe o roteador e o conector; `adaptador.ts:55` — o comando do conector por sistema
 - `packages/core/src/node/controlador/controlador.ts:222` — `garantirRoteador`; `:266` — cria ou remove
 - `packages/core/src/node/controlador/biblioteca.ts:303` — `atualizarConector`, que troca `npx` por `cmd /c npx`; `:339` — `removerCriados`
 - `packages/core/src/controlador/ranking.ts:119` — `buscar` (BM25)

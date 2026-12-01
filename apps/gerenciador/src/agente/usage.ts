@@ -2,7 +2,7 @@
 // Nada sai do computador. Lê só o que foi acrescentado desde a última vez.
 import { closeSync, openSync, readSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Entry, UsageTotals } from '../shared/types.ts'
+import type { UsageTotals } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
 
@@ -36,8 +36,8 @@ function toolKeys(content: ToolUse[]): string[] {
     else if ((c.name === 'Task' || c.name === 'Agent') && c.input?.subagent_type) keys.push('agent:' + c.input.subagent_type)
     else if (c.name.startsWith('mcp__')) {
       const server = c.name.slice(5).split('__')[0] || ''
-      const plug = /^plugin_([^_]+(?:-[^_]+)*)_/.exec(server)
-      keys.push(plug ? 'plugin:' + plug[1] : 'mcp:' + server)
+      // Conector de plugin: "plugin_<plugin>_<servidor>". Os dois nomes podem ter "_": a chave guarda tudo, e a janela casa pelo inventário.
+      keys.push(server.startsWith('plugin_') ? 'plugin:' + server.slice(7) : 'mcp:' + server)
     }
   }
   return keys
@@ -91,20 +91,21 @@ interface UsageDb {
   updatedAt?: string
 }
 
-// Lê só os bytes novos de um arquivo e soma os eventos em rec.days.
+// Lê só os bytes novos de um arquivo e soma os eventos em rec.days. Corta nos bytes de "\n", que nunca está dentro de um caractere de vários bytes, e guarda o resto em bytes.
 function readNew(path: string, rec: FileRecord, size: number) {
   const fd = openSync(path, 'r')
   const buf = Buffer.alloc(CHUNK)
   let pos = rec.offset
-  let rest = ''
+  let rest = Buffer.alloc(0)
   try {
     while (pos < size) {
       const n = readSync(fd, buf, 0, Math.min(CHUNK, size - pos), pos)
       if (n <= 0) break
       pos += n
-      const lines = (rest + buf.toString('utf8', 0, n)).split('\n')
-      rest = lines.pop() || ''
-      for (const line of lines) {
+      const data = Buffer.concat([rest, buf.subarray(0, n)])
+      const fim = data.lastIndexOf(10)
+      rest = data.subarray(fim + 1)
+      for (const line of fim < 0 ? [] : data.toString('utf8', 0, fim).split('\n')) {
         const ev = eventsFromLine(line)
         if (!ev) continue
         const d = (rec.days[ev.day] ||= {})
@@ -114,7 +115,7 @@ function readNew(path: string, rec: FileRecord, size: number) {
   } finally {
     closeSync(fd)
   }
-  rec.offset = pos - Buffer.byteLength(rest, 'utf8')
+  rec.offset = pos - rest.length
 }
 
 export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
@@ -147,6 +148,9 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
     }
     const cutoff = dayOf(now - KEEP_DAYS * 864e5) || ''
     for (const rec of Object.values(data.files)) for (const d of Object.keys(rec.days)) if (d < cutoff) delete rec.days[d]
+    // Transcript apagado (o Claude Code apaga os antigos) fica enquanto tem dias de uso; sem nenhum, sai do índice.
+    const vistos = new Set(files)
+    for (const [path, rec] of Object.entries(data.files)) if (!vistos.has(path) && !Object.keys(rec.days).length) delete data.files[path]
     data.updatedAt = new Date(now).toISOString()
     try {
       writeJson(ctx.usageFile, data)
@@ -178,30 +182,4 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
 
   return { refresh, totals }
 }
-
-/** Liga as chaves de uso às coisas instaladas. Um plugin conta pelas skills, comandos, agentes e conectores dele. */
-export function usageForEntry(e: Pick<Entry, 'source' | 'id' | 'kind' | 'inventory'>, t: UsageTotals): { uses: number; last: string | null } | null {
-  const keys = new Set<string>()
-  if (e.source === 'plugin') {
-    const name = e.id.split('@')[0]
-    const inv = e.inventory
-    if (e.kind === 'mod' || !inv || !(inv.skills.length || inv.commands.length || inv.agents.length || inv.mcp.length)) return null
-    for (const k of Object.keys(t.count).concat(Object.keys(t.last))) {
-      if (k.startsWith('skill:' + name + ':') || k.startsWith('cmd:' + name + ':') || k.startsWith('agent:' + name + ':') || k === 'plugin:' + name) keys.add(k)
-    }
-    for (const s of inv.skills) keys.add('skill:' + s)
-    for (const c of inv.commands) keys.add('cmd:' + c)
-    for (const a of inv.agents) keys.add('agent:' + a)
-  } else if (e.source === 'skill') {
-    keys.add('skill:' + e.id)
-    keys.add('cmd:' + e.id)
-  } else if (e.source === 'mcp') keys.add('mcp:' + e.id)
-  let uses = 0
-  let last: string | null = null
-  for (const k of keys) {
-    uses += t.count[k] || 0
-    const l = t.last[k]
-    if (l && (!last || l > last)) last = l
-  }
-  return { uses, last }
-}
+// O uso de cada coisa instalada (as chaves de cada plugin, skill e conector) é `usageOf`, na janela: uma regra só.

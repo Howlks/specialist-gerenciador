@@ -203,7 +203,9 @@ export function createController(d: Deps) {
     return comPlaca(hw)
   }
 
-  async function refreshUsage() {
+  let lendoUso: Promise<UsageByDays | null> | null = null // a leitura que roda: duas threads gravariam o mesmo usage.json
+  const refreshUsage = () => (lendoUso ||= lerUso().finally(() => (lendoUso = null))) // pedido no meio espera a mesma
+  async function lerUso() {
     const { result: r } = await runWorker<UsageByDays>('usage-worker.mjs', { ctx: { projectsDir: ctx.projectsDir, usageFile: ctx.usageFile } }, (m) => {
       const msg = m as { type: string; done?: number; total?: number; totals?: UsageByDays }
       if (msg.type === 'progress') send('progress', { kind: 'usage', done: msg.done || 0, total: msg.total || 0 })

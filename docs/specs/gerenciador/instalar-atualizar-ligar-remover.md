@@ -31,11 +31,11 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 
 - `apps/gerenciador/src/agente/ops.ts:56` — plano de instalar
 - `apps/gerenciador/src/agente/ops.ts:92` — passos de atualizar, ligar, desligar e remover
-- `apps/gerenciador/src/agente/claude.ts:224` — plugin; `:257` — skill; `:266` — conector; `:214` — `~/.claude.json` sem o `claude`
+- `apps/gerenciador/src/agente/claude.ts:233` — plugin; `:266` — skill; `:275` — conector; `:223` — `~/.claude.json` sem o `claude`
 - `apps/gerenciador/src/agente/sistema.ts:227` — lixeira; `:102` — o script da Lixeira do Windows; `:213` — pasta própria e `.sa-lixeira`
 - `apps/gerenciador/src/agente/rpc.ts:129` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
 - `apps/gerenciador/src/agente/scanner.ts:70` — permissões (`can`) de cada tipo
-- `apps/gerenciador/src/interface/src/state/derived.ts:103` — o texto da confirmação de remover, por tipo e por sistema
+- `apps/gerenciador/src/interface/src/state/derived.ts:107` — o texto da confirmação de remover, por tipo e por sistema
 - `apps/gerenciador/src/agente/jobs.ts:198` — fila: passo que falha pula o resto do item
 
 ## Testes
@@ -55,5 +55,5 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - Nada é fixado por commit ou hash: instalar e atualizar pegam o HEAD do repositório de terceiros. O selo de segurança não bloqueia nada aqui.
 - O `pip` de atualizar pasta monta o comando em shell com `pkgs` sem aspas. `apps/gerenciador/src/agente/ops.ts:109`
 - Fora da tarefa, nada mostra a pasta própria nem as `.sa-lixeira`: depois que o log da tarefa sai da Fila, a pessoa não tem onde ver o que ficou guardado ali, e nada limpa essas pastas (veja `arquivos-no-disco.md`). A confirmação de remover skill não avisa que a pasta pode ir para lá. `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/rpc.ts:98`
-- `removeMcp` apaga a cópia guardada antes do `mcp remove`. Se o comando falha, a cópia já se perdeu. `apps/gerenciador/src/agente/claude.ts:298`
+- `removeMcp` apaga a cópia guardada antes do `mcp remove`. Se o comando falha, a cópia já se perdeu. `apps/gerenciador/src/agente/claude.ts:307`
 - O agente não confere se o valor do aceite é o sha256 mostrado; confia na janela. `apps/gerenciador/src/agente/rpc.ts:202`, `apps/gerenciador/src/agente/jobs.ts:173`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`

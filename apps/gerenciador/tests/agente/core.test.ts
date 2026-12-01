@@ -17,7 +17,8 @@ import { detectLang, resolveLang } from '../../src/agente/lang'
 import { createOps, toJobStep } from '../../src/agente/ops'
 import { createScanner } from '../../src/agente/scanner'
 import { S, catalogStatus, cmpVersion, httpsRemote, pluginStatus, worst } from '../../src/agente/status'
-import { createUsage, dayOf, eventsFromLine, usageForEntry } from '../../src/agente/usage'
+import { createUsage, dayOf, eventsFromLine } from '../../src/agente/usage'
+import { usageOf } from '../../src/interface/src/state/derived'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-app-'))
 const ctxFor = (home: string) => createEnv({ home, os: 'linux', env: {} })
@@ -144,7 +145,7 @@ test('uso: lê skills, conectores, agentes e comandos do histórico', () => {
   const at = '2026-10-20T15:00:00.000Z'
   const skill = JSON.stringify({ type: 'assistant', timestamp: at, message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill: 'superpowers:brainstorming' } }, { type: 'tool_use', name: 'mcp__playwright__browser_click', input: {} }, { type: 'tool_use', name: 'mcp__plugin_chrome-devtools-mcp_chrome__click', input: {} }, { type: 'tool_use', name: 'Agent', input: { subagent_type: 'Explore' } }] } })
   const ev = eventsFromLine(skill)!
-  expect(ev.keys).toEqual(['skill:superpowers:brainstorming', 'mcp:playwright', 'plugin:chrome-devtools-mcp', 'agent:Explore'])
+  expect(ev.keys).toEqual(['skill:superpowers:brainstorming', 'mcp:playwright', 'plugin:chrome-devtools-mcp_chrome', 'agent:Explore'])
   expect(ev.day).toBe(dayOf(at))
   const cmd = eventsFromLine(JSON.stringify({ type: 'user', timestamp: at, message: { content: '<command-name>/emil-design-eng</command-name>' } }))!
   expect(cmd.keys).toEqual(['cmd:emil-design-eng'])
@@ -171,6 +172,7 @@ test('uso: índice incremental soma só o que é novo e liga ao item instalado',
   u2.refresh({ now })
   t30 = u2.totals(30, now)
   expect(t30.count['skill:minha'], 'não pode contar duas vezes o que já leu').toBe(2)
+  const usageForEntry = (e: object, t: typeof t30) => usageOf(e as Parameters<typeof usageOf>[0], t) // a regra da janela, a única
   const plugin = { source: 'plugin' as const, id: 'superpowers@x', kind: 'plugin', inventory: { skills: ['tdd'], commands: [], agents: [], mcp: [] } }
   expect(usageForEntry(plugin, t30)!.uses).toBe(1)
   expect(usageForEntry({ source: 'skill', id: 'minha', kind: 'skill' }, t30)!.uses).toBe(2)
