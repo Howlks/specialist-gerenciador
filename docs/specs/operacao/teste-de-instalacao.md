@@ -47,7 +47,7 @@ R11. Permissão: `contents: read`. Sem segredos. Limite de 20 minutos por caso.
 
 ## Falhas conhecidas
 
-- O teste usa sempre o pacote local (`SA_PACOTE`): o caminho real, que lê `app.json` do site e baixa o `.tgz` da Release conferindo o sha256, nunca é exercitado. Não dá para servir isso localmente sem enfraquecer o instalador: ele só aceita endereço `https://github.com/...` (`apps/web/public/instalar.sh:119`, `apps/web/public/instalar.ps1:87`), e o repositório é privado, então a Release não baixa sem login.
+- O teste usa sempre o pacote local (`SA_PACOTE`): o caminho real, que lê `app.json` do site e baixa o `.tgz` da Release conferindo o sha256, nunca é exercitado. Não dá para servir isso localmente sem enfraquecer o instalador: ele só aceita endereço `https://github.com/...` (`apps/web/public/instalar.sh:121`, `apps/web/public/instalar.ps1:89`), e o repositório é privado, então a Release não baixa sem login.
 - `SA_NODE_PROPRIO` não é usado por nenhum caso: só a recusa do Node (velho ou de gerenciador de versões) leva ao Node próprio.
 - A pasta com acento só é testada com o Node do sistema: o Node próprio baixado para uma pasta com acento não roda em nenhum caso.
 - Em "Lançar versão", o pacote testado é o do commit que disparou, não o do commit de release, que nasce depois do `git pull --rebase` e do `versao.mjs --aplicar` (`.github/workflows/lancar-versao.yml:113-117`).

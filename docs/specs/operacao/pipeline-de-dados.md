@@ -15,7 +15,7 @@ R4. `catalog.json`: cada item ganha `os`, `deps` e `need` completos, `gh` (das e
 R5. `atualizadoEm` do catálogo público é o das estatísticas. `site` vem de `config.marca.url`.
 R6. Os achados de segurança saem sem `trecho` e sem `linha`: código de terceiros não vai para o site.
 R7. `app.json` é o feed do agente: `app.versao`, `app.agente` (`url`, `sha256`), afiliados, apoio (`githubSponsors`, `temPix`) e `cursos` (verdadeiro só com `config.cursos.mostrar === true`).
-R8. O feed só aceita pacote em `https://github.com/(Howlks|HerbertJulio)/specialist-agent/releases/download/<tag>/<arquivo>.tgz` com sha256 de 64 hex. Fora disso, `url` e `sha256` saem vazios.
+R8. The feed only accepts a package at `https://github.com/Howlks/specialist-gerenciador/releases/download/<tag>/<file>.tgz` or `https://github.com/HerbertJulio/specialist-agent/releases/download/<tag>/<file>.tgz` (old name, owner transition), with a 64-hex sha256. `Howlks/specialist-agent` is another repository and is refused. Otherwise `url` and `sha256` are empty. Same rule as `operacao/cadeia-de-suprimentos.md` R4.
 R9. O feed leva só dados públicos, campo a campo: nunca o responsável, o e-mail, o CNPJ nem a chave Pix.
 R10. `npm.json` guarda a versão publicada no npm, só se for a 3 ou mais nova. Sem internet ou com erro: vazio.
 R11. `config.cursos.supabaseAnonKey` com chave secreta (`sb_secret_` ou papel `service_role`) para o build.
@@ -35,7 +35,7 @@ R22. O build e o dev do site param com saída 1 se faltar algum dos quatro arqui
 
 - `scripts/dados.mjs:37` — `gerarDados`; `:47` — `principal`; `:25` — `versaoNoNpm`
 - `scripts/catalogo-publico.mjs:34` — `montarCatalogoPublico`; `:13` — `seloDe`; `:29` — `travarRisco`
-- `scripts/feed-app.mjs:9` — `pacoteAgente`; `:16` — `montarFeedApp`
+- `scripts/feed-app.mjs:11` — `pacoteAgente`; `:18` — `montarFeedApp`
 - `scripts/cursos.mjs:29` — `validarCursos`; `:57` — `montarCursosPublicos`; `:99` — `checarConfigCursos`
 - `apps/web/scripts/preparar.mjs:14` — confere os arquivos de `catalog/`
 - `package.json` — scripts `dados`, `build`, `dev`, `typecheck`, `app:previa`, `test`

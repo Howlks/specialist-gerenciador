@@ -92,7 +92,7 @@ describe('comentários (giscus)', () => {
     expect(container.querySelector('script, .giscus')).toBeNull()
   })
   it('com o config, só carrega o giscus.app depois do clique, com o termo fixo do pacote', () => {
-    const giscus = { repo: 'Howlks/specialist-agent', repoId: 'R_kgDOabc123', categoria: 'Pacotes', categoriaId: 'DIC_kwDOabc123' }
+    const giscus = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', categoria: 'Pacotes', categoriaId: 'DIC_kwDOabc123' }
     const { container } = render(<Provedores config={montarConfigPublica({ comunidade: { giscus } })}><Comentarios item={itemPorId('ollama')!} /></Provedores>)
     expect(container.querySelector('script')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Ver comentários' }))

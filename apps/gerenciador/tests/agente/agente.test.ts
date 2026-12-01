@@ -298,14 +298,23 @@ describe('pacote do agente', () => {
     expect(caminhoSeguro('package/../../x')).toBeNull()
   })
 
-  test('só baixa das Releases deste repositório, com o dono novo ou o antigo (transição)', () => {
+  test('only downloads from this repository Releases: Howlks/specialist-gerenciador or the old name (transition)', () => {
     expect(urlDoPacote('https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz')).toBe(true)
-    expect(urlDoPacote('https://github.com/Howlks/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz')).toBe(true)
+    expect(urlDoPacote('https://github.com/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz')).toBe(true)
+    // Howlks/specialist-agent is another repository now: never accepted.
+    expect(urlDoPacote('https://github.com/Howlks/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz')).toBe(false)
+    expect(urlDoPacote('https://github.com/HerbertJulio/specialist-gerenciador/releases/download/v3.3.0/a.tgz')).toBe(false)
     expect(urlDoPacote('https://github.com/Howlks/outro/releases/download/v3.3.0/a.tgz')).toBe(false)
-    expect(urlDoPacote('https://github.com/Howlks-falso/specialist-agent/releases/download/v3.3.0/a.tgz')).toBe(false)
-    expect(urlDoPacote('http://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/a.tgz')).toBe(false)
+    expect(urlDoPacote('https://github.com/Howlks-falso/specialist-gerenciador/releases/download/v3.3.0/a.tgz')).toBe(false)
+    expect(urlDoPacote('https://github.com/howlks/specialist-gerenciador/releases/download/v3.3.0/a.tgz')).toBe(false)
+    expect(urlDoPacote('http://github.com/Howlks/specialist-gerenciador/releases/download/v3.3.0/a.tgz')).toBe(false)
+    expect(urlDoPacote('https://github.com/Howlks/specialist-gerenciador/releases/download/v3.3.0/extra/a.tgz')).toBe(false)
+    expect(urlDoPacote('https://github.com/Howlks/specialist-gerenciador/releases/download/v3.3.0/a.zip')).toBe(false)
+    // fetch turns `\` into `/` and resolves `..`: this would download from Howlks/specialist-agent.
+    expect(urlDoPacote('https://github.com/Howlks/specialist-gerenciador/releases/download/..\\..\\..\\..\\Howlks\\specialist-agent\\releases\\download\\v1.0.0/specialist-agent-1.0.0.tgz')).toBe(false)
+    expect(urlDoPacote('https://github.com/Howlks/specialist-gerenciador/releases/download/%2e%2e/specialist-agent-3.3.0.tgz')).toBe(false)
     expect(urlDoPacote('https://github.com/outra/coisa/releases/download/v1/a.tgz')).toBe(false)
-    expect(urlDoPacote('https://evil.example/HerbertJulio/specialist-agent/releases/download/v1/a.tgz')).toBe(false)
+    expect(urlDoPacote('https://evil.example/Howlks/specialist-gerenciador/releases/download/v1/a.tgz')).toBe(false)
   })
 })
 

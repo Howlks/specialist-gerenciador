@@ -8,7 +8,7 @@ O Specialist Agent instala programas no computador das pessoas, então qualquer 
 
 **Não abra issue pública** nem conte a falha nas Discussions.
 
-1. Prefira o **relato privado** do GitHub: aba **Security > Report a vulnerability** neste repositório (<https://github.com/Howlks/specialist-agent/security/advisories/new>).
+1. Prefira o **relato privado** do GitHub: aba **Security > Report a vulnerability** neste repositório (<https://github.com/Howlks/specialist-gerenciador/security/advisories/new>).
 2. Se o relato privado não estiver disponível, escreva para **hello@howlks.com** com o assunto "Segurança: Specialist Agent".
 
 Conte o que acontece, os passos para repetir, a versão (`specialist-agent --versao`) e o sistema. Não mande dados pessoais de outras pessoas.
@@ -40,4 +40,4 @@ Só a versão mais nova da série 3.x recebe correções. O agente se atualiza s
 
 ## In English
 
-Please **do not open a public issue**. Report privately through GitHub (**Security > Report a vulnerability**, <https://github.com/Howlks/specialist-agent/security/advisories/new>) or, if that is not available, email **hello@howlks.com** with the subject "Security: Specialist Agent". We acknowledge reports within 7 days, agree on a fix timeline with you and credit you if you wish. Good-faith research that does not access other people's data or disrupt the service is welcome. In scope: the local agent and manager, the installers and self-update, the website, the catalog install commands and the repository workflows. Vulnerabilities in third-party projects listed in the catalog should be reported upstream; tell us so we can flag or remove the item. Only the latest 3.x release receives fixes.
+Please **do not open a public issue**. Report privately through GitHub (**Security > Report a vulnerability**, <https://github.com/Howlks/specialist-gerenciador/security/advisories/new>) or, if that is not available, email **hello@howlks.com** with the subject "Security: Specialist Agent". We acknowledge reports within 7 days, agree on a fix timeline with you and credit you if you wish. Good-faith research that does not access other people's data or disrupt the service is welcome. In scope: the local agent and manager, the installers and self-update, the website, the catalog install commands and the repository workflows. Vulnerabilities in third-party projects listed in the catalog should be reported upstream; tell us so we can flag or remove the item. Only the latest 3.x release receives fixes.

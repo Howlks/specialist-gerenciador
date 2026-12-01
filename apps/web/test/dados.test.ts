@@ -57,9 +57,9 @@ describe('build dos dados', () => {
     expect(dados.app.cursos).toBe(false)
     expect(dados.app.app.agente).toEqual(config.app.agente)
     expect(montarFeedApp({ config: { app: { versao: '9.9.9', agente: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } } }).app.agente).toEqual({ url: '', sha256: '' })
-    // Transição de dono: o endereço antigo (HerbertJulio, que o GitHub redireciona) e o novo (Howlks) valem.
-    for (const dono of ['HerbertJulio', 'Howlks']) {
-      const agente = { url: `https://github.com/${dono}/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz`, sha256: 'b'.repeat(64) }
+    // This repository (Howlks/specialist-gerenciador) and its old name (HerbertJulio/specialist-agent, owner transition) are accepted.
+    for (const repo of ['HerbertJulio/specialist-agent', 'Howlks/specialist-gerenciador']) {
+      const agente = { url: `https://github.com/${repo}/releases/download/v3.3.0/specialist-agent-3.3.0.tgz`, sha256: 'b'.repeat(64) }
       expect(montarFeedApp({ config: { app: { versao: '3.3.0', agente } } }).app.agente).toEqual(agente)
       expect(montarConfigPublica({ app: { versao: '3.3.0', agente } }).app.agente).toEqual(agente)
     }
@@ -102,7 +102,7 @@ describe('config que vai para o navegador', () => {
   it('sem anúncio nem Pro à venda, repositório da comunidade tem padrão e o npm só com versão', () => {
     const c = montarConfigPublica(configSecreta)
     expect(JSON.stringify(c)).not.toMatch(/anuncie|proUrl|proPreco|patrocinios|pro\.example/)
-    expect(c.comunidade.repositorio).toBe('Howlks/specialist-agent')
+    expect(c.comunidade.repositorio).toBe('Howlks/specialist-gerenciador')
     expect(c.npm.versao).toBe('')
     expect(temApoio(c)).toBe(true)
     expect(temApoio(montarConfigPublica(config))).toBe(false)
@@ -113,7 +113,7 @@ describe('comentários (giscus)', () => {
   it('desligado com o config vazio; ligado só com os quatro campos válidos', () => {
     expect(config.comunidade.giscus).toEqual({ repo: '', repoId: '', categoria: '', categoriaId: '' })
     expect(giscusLigado(montarConfigPublica(config))).toBe(false)
-    const g = { repo: 'Howlks/specialist-agent', repoId: 'R_kgDOabc123', categoria: 'Pacotes', categoriaId: 'DIC_kwDOabc123' }
+    const g = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', categoria: 'Pacotes', categoriaId: 'DIC_kwDOabc123' }
     expect(giscusLigado(montarConfigPublica({ comunidade: { giscus: g } }))).toBe(true)
     expect(giscusLigado(montarConfigPublica({ comunidade: { giscus: { ...g, categoriaId: '' } } }))).toBe(false)
     expect(montarConfigPublica({ comunidade: { giscus: { ...g, repo: 'x; y' } } }).comunidade.giscus.repo).toBe('')

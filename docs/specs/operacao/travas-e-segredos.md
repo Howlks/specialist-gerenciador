@@ -13,7 +13,7 @@ R1. `SA_AUTOMACAO=ligada` libera a execução automática de: "Lançar versão" 
 R2. Sem `SA_AUTOMACAO`, esses workflows só rodam por "Run workflow".
 R3. `SA_NPM=ligado` libera o job `npm` de "Lançar versão". Sem ela, a versão sai na Release e no site, não no npm.
 R4. "Validar", "Testar a instalação" e o job `conferir` de "Segurança do catálogo" (em pull request) não têm trava e não gravam no repositório.
-R5. Ordem para ligar: trocar a publicação confiável no npm para `Howlks/specialist-agent` + `lancar-versao.yml`, criar `SA_NPM`; com o repositório público, o Pages ligado e o domínio verificado, criar `SA_AUTOMACAO`.
+R5. Ordem para ligar: trocar a publicação confiável no npm para `Howlks/specialist-gerenciador` + `lancar-versao.yml`, criar `SA_NPM`; com o repositório público, o Pages ligado e o domínio verificado, criar `SA_AUTOMACAO`.
 
 **Segredos**
 R6. `GITHUB_TOKEN` (automático): usado por todos os workflows que gravam ou leem a API.
@@ -39,7 +39,7 @@ R19. "Segurança do código" (CodeQL e Scorecard) não usa `SA_AUTOMACAO`: a tra
 R20. `cursos.supabaseUrl` e `cursos.supabaseAnonKey` ficam no `data/config.json`. O build para se a chave for a `service_role` (`sb_secret_...` ou papel `service_role`). O site não leva esses campos ao navegador.
 R21. Analytics só liga com `analyticsToken` preenchido e `analytics` com um nome que contenha "cloudflare".
 R22. Cursos: no agente, o link aparece só com `cursos.mostrar === true`; no site, a área do aluno só existe com `cursos.supabaseUrl` preenchido.
-R23. `comunidade.repositorio` vazio ou inválido não esconde nada: cai em `Howlks/specialist-agent`.
+R23. `comunidade.repositorio` vazio ou inválido não esconde nada: cai em `Howlks/specialist-gerenciador`.
 
 ## Arquivos
 
@@ -47,7 +47,7 @@ R23. `comunidade.repositorio` vazio ou inválido não esconde nada: cai em `Howl
 - `.github/workflows/lancar-versao.yml:41,142` — trava de `versao` e condição `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — trava e `workflow_run`; `codigo.yml:19,36` — trava pela visibilidade
 - `packages/cli/src/pro/repo.ts`, `dono.ts` — Pro; `apps/web/src/lib/config.ts:44-80` — o que o site lê e esconde
-- `scripts/feed-app.mjs:20-36`, `scripts/cursos.mjs:99-109` — feed do agente e checagem dos cursos
+- `scripts/feed-app.mjs:22-38`, `scripts/cursos.mjs:99-109` — feed do agente e checagem dos cursos
 - `data/config.json` — configuração pública; `docs/PUBLICAR.md` — como ligar
 
 ## Testes

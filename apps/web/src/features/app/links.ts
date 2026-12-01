@@ -15,7 +15,7 @@ export function comandoInstalar(os: SistemaOperacional, site: string) {
   return os === 'win' ? `irm ${base}/instalar.ps1 | iex` : `curl -fsSL ${base}/instalar.sh | sh`
 }
 
-export const CODIGO_DO_INSTALADOR = 'https://github.com/Howlks/specialist-agent/tree/v3/apps/web/public'
+export const CODIGO_DO_INSTALADOR = 'https://github.com/Howlks/specialist-gerenciador/tree/v3/apps/web/public'
 
 /** O pacote do agente já está publicado numa Release (é o que o comando baixa). */
 export const temAgente = (app: { agente: { url: string } }) => !!app.agente.url

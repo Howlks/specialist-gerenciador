@@ -22,7 +22,7 @@ R4. A IA fica no campo novo `ia` de `specialist-agent-v1`: `gerenciador`, `claud
 | `ia` | Item | Caminho |
 | --- | --- | --- |
 | `gerenciador` | qualquer item, pack e Meu setup | o botão "Instalar" de `site/um-clique.md` (R16) |
-| `claude` | ofertável (R15) com `plugin` (R12), com `app.marketplaceAberto` (R17) | `claude plugin marketplace add Howlks/specialist-agent` e um `claude plugin install <plugin.nome>@specialist-agent` |
+| `claude` | ofertável (R15) com `plugin` (R12), com `app.marketplaceAberto` (R17) | `claude plugin marketplace add Howlks/specialist-gerenciador` e um `claude plugin install <plugin.nome>@specialist-agent` |
 | `claude` | `plugin`, `mod`, `skill` ou `mcp` com `ccpc` em `env` e `i.t` `cmd` | os comandos de `i.c`, na ordem |
 | `claude-web` | `chat` igual a `builtin`; ou `chat` em `env` e `.zip` no índice (R6) | "Já vem no Claude"; ou o link de cada `.zip` e os passos de envio |
 | `cursor`, `vscode` | ofertável (R15) com o campo `mcp` (R14) | `cursor://anysphere.cursor-deeplink/mcp/install?name=<id>&config=<JSON do campo mcp em base64>`; `vscode:mcp/install?<JSON com name igual ao id e o campo mcp, codificado para URL>` |
@@ -41,7 +41,7 @@ R15. Ofertável é o item com `seg.commit` de 40 hex, nível efetivo diferente d
 **Gerenciador e liberação**
 
 R16. `gerenciador` é um valor de `ia` só com `app.agente.url` válido (`site/um-clique.md` R1); sem agente publicado ele não aparece na lista e `ia` `gerenciador` lida do estado vira `''`. Com agente, é o primeiro da lista. Escolhido, o botão "Instalar" de item, pack e Meu setup abre o link `specialist-agent://` como hoje (`site/um-clique.md` R2 a R5, "Não abriu?" da R7), e o gerenciador confirma na janela (ou, sem janela aberta, no terminal). "Remover" fica como em `site/um-clique.md` R5 e aparece só com `gerenciador`. Nas outras IAs não há botão `specialist-agent://`: o caminho é o da tabela. `site/um-clique.md` R1, R2 e R12 mudam junto.
-R17. `app.marketplaceAberto` em `data/config.json` (só `true` vale; vazio, ausente ou outro valor é `false`) liga a primeira linha de `claude` da tabela da R4. Desligado, o item com `plugin` cai na linha seguinte ou em "Sem caminho nesta IA", e `marketplace.json` (R1) é gerado e validado do mesmo jeito. Liga-se quando o repositório for público, porque `marketplace add Howlks/specialist-agent` só funciona com ele aberto.
+R17. `app.marketplaceAberto` em `data/config.json` (só `true` vale; vazio, ausente ou outro valor é `false`) liga a primeira linha de `claude` da tabela da R4. Desligado, o item com `plugin` cai na linha seguinte ou em "Sem caminho nesta IA", e `marketplace.json` (R1) é gerado e validado do mesmo jeito. Liga-se quando o repositório for público, porque `marketplace add Howlks/specialist-gerenciador` só funciona com ele aberto.
 
 ## Arquivos
 
