@@ -51,10 +51,10 @@ R23. Nada liga sozinho: `CONTAGEM_URL` e `contagem.leitura` ficam vazios e o rep
 - `apps/gerenciador/src/agente/store.ts:7` e `apps/gerenciador/src/shared/types.ts:10` — padrão e tipo (R1)
 - `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:79` — a opção (R3)
 - `scripts/instalacoes.mjs` (novo), `data/config.json` e `.github/workflows/atualizar-catalogo.yml:29` — leitura semanal (R11)
-- `scripts/catalogo-publico.mjs:43` e `scripts/dados.mjs:37` — `inst` no catálogo público (R12)
-- `packages/core/src/types.ts:59`, `catalog.ts:112`, `filtros.ts:25`, `:247`, `:477` e `filtros-textos.ts:73` — campo `inst` e ordem (R13 a R15)
+- `scripts/catalogo-publico.mjs` e `scripts/dados.mjs` — `inst` no catálogo público (R12)
+- `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:112`, `packages/core/src/filtros.ts:25`, `:247`, `:477` e `filtros-textos.ts:73` — campo `inst` e ordem (R13 a R15)
 - `apps/web/src/features/explorar/Explorar.tsx:100`, `apps/web/src/features/packs/Packs.tsx:77`, `apps/web/src/features/gaveta/Confianca.tsx:18`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:151` e `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:53` — seletores e número (R16, R17)
-- `apps/web/src/features/legal/app.ts:10`, `transparencia.ts:54`, `seguranca.ts:108`, `privacidade.ts` e `apps/web/src/lib/i18n/textos/apoio.ts:38`, `inicio.ts:76` — textos (R18)
+- `apps/web/src/features/legal/app.ts:10`, `transparencia.ts:54`, `apps/web/src/features/legal/seguranca.ts:108`, `privacidade.ts` e `apps/web/src/lib/i18n/textos/apoio.ts:38`, `apps/web/src/lib/i18n/textos/inicio.ts:76` — textos (R18)
 - `apps/conector/src/contagem.ts` (novo) — rotas, limite e contador por id, atrás de uma interface `Contador` com versão em memória (R19 a R23)
 
 ## Testes

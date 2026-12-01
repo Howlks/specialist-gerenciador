@@ -42,7 +42,7 @@ R20. Um pack nunca recebe `nota`, nem a média dos itens dele, e a nota de um it
 - `scripts/dados.mjs:38` — junta a conferência das avaliações; `:48` — lê o arquivo opcional; `:41` — passa ao catálogo público
 - `scripts/catalogo-publico.mjs:34` — põe `nota` em cada item; `scripts/validar.mjs:157` — recusa `nota` no catálogo editado (R4)
 - `packages/core/src/nota.ts` (novo) — tipo `Nota`, `notaDoItem` (R6) e a variação de tokens (R12)
-- `packages/core/src/filtros.ts:25` — `ORDENS`; `:147` — atributos; `:396` — `Filtro`; `:437` — `falhas`; `:472` — `comparar`; `:524` — `filtrosAtivos`; `:554` e `:571` — URL
+- `packages/core/src/filtros.ts:25` — `ORDENS`; `:147` — atributos; `:391` — `Filtro`; `:437` — `falhas`; `:472` — `comparar`; `:524` — `filtrosAtivos`; `:554` e `:571` — URL
 - `packages/core/src/filtros-textos.ts:73` — nome da ordem; `:88` — texto do filtro
 - `apps/web/src/features/midia/Nota.tsx` (novo) — seção; `apps/web/src/features/gaveta/GavetaItem.tsx:65` — onde entra, depois da `Previa`
 - `apps/web/src/features/explorar/PainelFiltros.tsx:111` — filtro; `apps/web/src/features/packs/Packs.tsx:77` — tira a ordem `nota`

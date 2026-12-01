@@ -23,7 +23,7 @@ R10. Todo texto novo existe em português e inglês e não usa "seguro", "segura
 
 - `apps/web/src/app/(site)/pack/page.tsx` (novo) — rota e metadados (R1, R9)
 - `apps/web/src/features/packs/PackRecebido.tsx` (novo) — prévia, itens de fora, aceitar e recusar (R2 a R5, R8)
-- `apps/web/src/lib/codigos.ts:6` — `idsDoCodigo` passa a devolver também os ids que o catálogo não tem (R3)
+- `apps/web/src/lib/codigos.ts:9` — `idsDoCodigo` passa a devolver também os ids que o catálogo não tem (R3)
 - `packages/core/src/codes.ts:6` — leitura dos prefixos (R1)
 - `apps/web/src/features/layout/EfeitosDeUrl.tsx:36` — `?setup=` leva à página nova (R6)
 - `apps/web/src/features/setup/Compartilhar.tsx:10` — link novo (R7)

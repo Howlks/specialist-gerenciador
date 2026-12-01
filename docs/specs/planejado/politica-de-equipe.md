@@ -36,12 +36,12 @@ R15. Com **Falta** não vazia, termina com `specialist-agent instalar <ids>`, se
 - Construção em dois PRs: PR1 no núcleo e no terminal (R1 a R9, R13 a R15); PR2 no agente e na janela (R10 a R12).
 - `packages/core/src/politica.ts` (novo) — formato, validação e avaliação (R2, R3, R6); puro, como `plan.ts`, que também roda no navegador
 - `packages/core/src/node/politica.ts` (novo) — acha e lê os arquivos (R1, R4)
-- `packages/core/src/plan.ts:206` — `PlanOptions.politica`; `:246` — `buildPlan` e `recusados` (R7); `:138` — `PlannedItem`
+- `packages/core/src/plan.ts` — `PlanOptions.politica`; `:246` — `buildPlan` e `recusados` (R7); `:138` — `PlannedItem`
 - `packages/cli/src/commands/instalar.ts:68` — chama `buildPlan` com a política; `:85` — a recusa antes de imprimir o plano (R8)
 - `packages/cli/src/commands/politica.ts` (novo) — o comando (R13 a R15); `packages/cli/src/args.ts:9` e `:11` — comando e apelido; `packages/cli/src/run.ts:55` — distribuição
 - `packages/cli/src/mcp/tools.ts:219` — `install_plan`; `:244` — `open_in_app` (R9)
 - `apps/gerenciador/src/agente/ops.ts:56` — `installPlan` passa a política (R7, R10); `apps/gerenciador/src/agente/rpc.ts:81` — a checagem ao lado de `naJanela`; `:109-156` — `plan`, `install`, `update`, `toggle`, `remove` e `rollback` (R10, R11)
-- `apps/gerenciador/src/agente/servidor.ts:297` — o 403 `politica` ao lado do `confirmar`; `apps/gerenciador/src/shared/types.ts:188` — `Plan` ganha `recusados`
+- `apps/gerenciador/src/agente/servidor.ts:297` — o 403 `politica` ao lado do `confirmar`; `apps/gerenciador/src/shared/types.ts:196` — `Plan` ganha `recusados`
 - `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:25` — recusados e botão; `apps/gerenciador/src/interface/src/api/http.ts:100` — o 403 `politica` (R12)
 - Specs que mudam junto: `nucleo/cli-comandos.md` R1, `nucleo/cli-instalar.md` R7 e R9, `nucleo/conector-mcp.md` R7 e R8, `nucleo/plano-de-instalacao.md` R1, `gerenciador/plano-e-uso-avancado.md` R4 e R10, `gerenciador/confirmacao-na-janela.md`, `gerenciador/arquivos-no-disco.md` R1, `planejado/conselheiro.md` R4 e R5 (`instalar` sem recusado)
 

@@ -43,11 +43,11 @@ R22. Os textos novos existem em português e inglês no site e na janela, nunca 
 ## Arquivos
 
 - `.github/ISSUE_TEMPLATE/dica.yml` (novo) — formulário (R1); `.github/workflows/dicas.yml` (novo) — Action (R9, R10); `.github/workflows/publicar-site.yml:13` — `workflow_run` (R10)
-- `scripts/dicas.mjs` (novo) — seções do corpo e `data/dicas.json` (R5 a R8); `scripts/comunidade.mjs:67`, `:110` e `:123` — `rotulo` (R4); `data/dicas.json` (novo, gerado)
+- `scripts/dicas.mjs` (novo) — seções do corpo e `data/dicas.json` (R5 a R8); `scripts/comunidade.mjs` — `rotulo` (R4); `data/dicas.json` (novo, gerado)
 - `scripts/dados.mjs:37` e `:47` — `catalog/dicas.json` (R11); `apps/web/scripts/preparar.mjs:14`, `apps/web/scripts/pos-build.mjs:32`, `packages/cli/scripts/empacotar.mjs:60` e `.gitignore` — arquivo novo (R12); `apps/web/src/app/dicas.json/route.ts` (novo)
 - `packages/core/src/dicas-comunidade.ts` (novo) — `lerDicas`, `dicasDe`, `urlEnviarDica` (R2, R13); `packages/core/src/controlador/perfis.ts:16` — exporta os ids dos perfis padrão
-- `apps/web/src/features/gaveta/GavetaItem.tsx:92` e `apps/web/src/features/gaveta/Dicas.tsx` (novo) — bloco (R15); `apps/web/src/lib/i18n/textos/gaveta.ts`; `apps/web/src/features/legal/privacidade.ts:94` e `comum.ts:61` — R21
-- `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:80` — bloco (R16); `apps/gerenciador/src/agente/catalog.ts:132` — `loadDicasComunidade` e `refreshDicasComunidade`; `apps/gerenciador/src/agente/controller.ts:66` e `:251`, `env.ts:61`, `rpc.ts:125`, `apps/gerenciador/src/shared/types.ts:349`, `apps/gerenciador/src/shared/api.ts:104` e `apps/gerenciador/src/interface/src/state/events.ts:40` (R17)
+- `apps/web/src/features/gaveta/GavetaItem.tsx:92` e `apps/web/src/features/gaveta/Dicas.tsx` (novo) — bloco (R15); `apps/web/src/lib/i18n/textos/gaveta.ts`; `apps/web/src/features/legal/privacidade.ts:94` e `apps/web/src/features/legal/comum.ts:61` — R21
+- `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:80` — bloco (R16); `apps/gerenciador/src/agente/catalog.ts` — `loadDicasComunidade` e `refreshDicasComunidade`; `apps/gerenciador/src/agente/controller.ts:66` e `:251`, `env.ts:61`, `rpc.ts:125`, `apps/gerenciador/src/shared/types.ts:349`, `apps/gerenciador/src/shared/api.ts:104` e `apps/gerenciador/src/interface/src/state/events.ts:40` (R17)
 - `packages/cli/src/commands/perfil.ts:36` — sexta parte de `--explicar` (R18); `docs/COMUNIDADE.md` — como ligar e curar
 
 ## Testes

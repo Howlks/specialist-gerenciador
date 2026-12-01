@@ -36,8 +36,8 @@ R19. `perfil <nome>` e `perfil --restaurar` no terminal mostram o que muda e per
 
 ## Arquivos
 
-- `packages/cli/src/mcp/controlador.ts:6` — novas ferramentas `recomendar`, `ver_contexto` e `restaurar_contexto`; `:48` — `ativar_perfil` devolve o plano e o `comando` (R4, R10, R13, R14)
-- `packages/core/src/node/controlador/controlador.ts:202` — `planoPerfil` (R4); `:82` — `custo` (R4); `:284` — `restaurar` (R10, R14); `:315` — `guardar --todos` (R11); `:98` — `configPerfis` lê `orcamento` e `roteador` (R2, R9); `:256` — o roteador deixa de sair com a biblioteca vazia (R2)
+- `packages/cli/src/mcp/controlador.ts:6` — novas ferramentas `recomendar`, `ver_contexto` e `restaurar_contexto`; `:56` — `ativar_perfil` devolve o plano e o `comando` (R4, R10, R13, R14)
+- `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil` (R4); `:82` — `custo` (R4); `:300` — `restaurar` (R10, R14); `:315` — `guardar --todos` (R11); `:98` — `configPerfis` lê `orcamento` e `roteador` (R2, R9); `:256` — o roteador deixa de sair com a biblioteca vazia (R2)
 - `packages/core/src/controlador/recomendar.ts` (novo) — encaixe e ordem de `instalar`, sem disco (R4, R5)
 - `packages/core/src/node/controlador/projeto.ts` (novo) — lê o `package.json` e o `specialist.json` (R7, R9). Fica em `src/node` porque `src/controlador` roda no navegador (`packages/core/src/controlador/tipos.ts:2`)
 - `packages/core/src/node/controlador/uso.ts` (novo) — uso por item, tirado de `apps/gerenciador/src/interface/src/state/derived.ts:55` (R11)

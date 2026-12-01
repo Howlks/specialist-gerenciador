@@ -28,7 +28,7 @@ R12. O sitemap ganha uma entrada por pack. Todo texto novo existe em português 
 - `apps/web/src/features/packs/CartaoPack.tsx:42` — link "Ver o pack" (R10)
 - `packages/core/src/midia.ts:66` — `videosDoPack` (R4)
 - `scripts/cursos.mjs:29` e `:57` — `packs[]` na validação e no arquivo público (R5)
-- `apps/web/src/lib/config.ts:44` — `ajuda.url` na configuração pública (R7)
+- `apps/web/src/lib/config.ts` — `ajuda.url` na configuração pública (R7)
 - `apps/web/src/features/arquivos/publicos.ts:22` — sitemap; `apps/web/src/lib/i18n/textos/packs.ts` — textos (R12)
 - `apps/web/scripts/pos-build.mjs:32` — conferência do export com a pasta `packs/` (R1)
 

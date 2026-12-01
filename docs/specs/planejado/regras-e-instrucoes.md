@@ -43,10 +43,10 @@ R23. Nenhuma ação de `regras` regrava arquivo que existe: `instalar` e `unific
 
 ## Arquivos
 
-- `packages/core/src/node/controlador/adaptador.ts:165` — `instrucoesEm`: ilegível, imports e limite em bytes (R5, R6, R8); `:133` — `markdownsEm`: regra do Claude Code e ilegível (R4, R8)
-- `packages/core/src/node/controlador/claude.ts:152` — `rules` do usuário e do projeto e `imports` nos quatro `CLAUDE.md` (R4, R5); `packages/core/src/node/controlador/cursor.ts:49` — `.cursorrules` (R7); `packages/core/src/node/controlador/codex.ts:11` — limite em bytes (R6)
+- `packages/core/src/node/controlador/adaptador.ts:171` — `instrucoesEm`: ilegível, imports e limite em bytes (R5, R6, R8); `:139` — `markdownsEm`: regra do Claude Code e ilegível (R4, R8)
+- `packages/core/src/node/controlador/claude.ts` — `rules` do usuário e do projeto e `imports` nos quatro `CLAUDE.md` (R4, R5); `packages/core/src/node/controlador/cursor.ts:49` — `.cursorrules` (R7); `packages/core/src/node/controlador/codex.ts:11` — limite em bytes (R6)
 - `packages/core/src/node/controlador/arquivos.ts:7` — leitura que separa ausente de ilegível; `gravarNovo` (novo) (R8, R18)
-- `packages/core/src/node/controlador/controlador.ts:268` — `reiniciar` com regra (R11); `packages/core/src/controlador/tipos.ts:34` — `ilegivel` e `imports` no item (R5, R8)
+- `packages/core/src/node/controlador/controlador.ts:279` — `reiniciar` com regra (R11); `packages/core/src/controlador/tipos.ts` — `ilegivel` e `imports` no item (R5, R8)
 - `packages/core/src/node/controlador/regras.ts` (novo) — `instalarRegra` e `unificar`: download, destino, prévia e gravação (R14 a R18, R21, R22)
 - `packages/core/src/catalog.ts:7` e `:31` — `INSTALL_TYPES` e validação de `regra`; `packages/core/src/types.ts:5` — `InstallType` e `arq`; `packages/core/src/plan.ts:26` e `:107` — `isManual` e o passo `msg` (R12, R13); `scripts/validar.mjs:164` e `data/catalogo.json` — `tipos.regra` (R12)
 - `scripts/seguranca-regras.mjs:152` e `:319`, `scripts/seguranca.mjs:98` — leitura do `arq` e `tok` (R20)

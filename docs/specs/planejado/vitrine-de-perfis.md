@@ -40,7 +40,7 @@ R19. Em "Ache o seu pack", o resultado com pack de tema `design`, `midia` ou `jo
 - `scripts/comunidade.mjs:49` — `montarComunidade`; `:65` — consulta com `reactions`; `:110` — `buscarIssues` (R4 a R9)
 - `packages/core/src/controlador/vitrine.ts` (novo), com `encodePerfil`, `decodePerfil` e `compartilhar.ts` de `perfis-compartilhados.md` — prévia e custo (R13, R14)
 - `apps/web/src/app/(site)/perfis/page.tsx` e `apps/web/src/features/perfis/` (novos) — página, dados, cartão e chips (R10 a R15); `apps/web/src/features/comunidade/dados.ts:17` — modelo da conferência (R11)
-- `apps/web/src/features/comunidade/enviar.ts:11` — `urlEnviarPerfil` ao lado de `urlEnviarPack` (R10)
+- `apps/web/src/features/comunidade/enviar.ts` — `urlEnviarPerfil` ao lado de `urlEnviarPack` (R10)
 - `apps/web/src/features/layout/Cabecalho.tsx:16`, `apps/web/src/features/layout/TituloPagina.tsx:11` e `apps/web/src/features/arquivos/publicos.ts:22` — rota (R10)
 - `apps/web/src/features/packs/ImportarCodigo.tsx:16` — leitura de `SAP-` (R17); `apps/web/src/features/achar-pack/CartaoAchar.tsx:23` — link (R19)
 - `apps/web/src/lib/i18n/textos/index.ts:11` — junta `perfis.ts` (R16); `CONTRIBUTING.md` e `docs/COMUNIDADE.md` — o envio de perfil
@@ -54,7 +54,7 @@ R19. Em "Ache o seu pack", o resultado com pack de tema `design`, `midia` ou `jo
 
 ## Falhas conhecidas
 
-- O campo de colar só lê `decodeCode` (`apps/web/src/lib/codigos.ts:10`) e mostra `import.bad` para `SAP-` (`apps/web/src/features/packs/ImportarCodigo.tsx:16-19`).
+- O campo de colar só lê `decodeCode` (`apps/web/src/lib/codigos.ts:9`) e mostra `import.bad` para `SAP-` (`apps/web/src/features/packs/ImportarCodigo.tsx:16-19`).
 - `codigoDaIssue` usa `\b` e tira `SA-defg` de dentro de um `SAP-` (`scripts/comunidade.mjs:25`); o conserto é de `perfis-compartilhados.md` R7, e a leitura de R7 daqui não depende dele.
 - A consulta e o filtro só olham `pack` (`scripts/comunidade.mjs:123`, `.github/workflows/comunidade.yml:26`), e `data/comunidade.json` não tem `perfis`.
 - O catálogo não tem `tok`: o custo sai "sem estimativa" até `planejado/conselheiro.md` R18 entrar; só `ctx` existe, em 81 dos 144 itens.

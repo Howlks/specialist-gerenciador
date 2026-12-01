@@ -45,7 +45,7 @@ R20. A página entra no rodapé (`foot.product`), no título da aba, no `sitemap
 ## Arquivos
 
 - `packages/core/src/skill/respostas.ts`, `gerar.ts`, `validar.ts`, `achados.ts` (novos, sem `node:*`) — R1 a R6
-- `packages/core/src/node/skill/instalar.ts` (novo) — `destinosDaSkill`, `instalarSkill`, aviso `sem-licenca` (R7 a R10, R14); usa `pastasClaude` (`claude.ts:30`), `pastasCursor` (`cursor.ts:10`), `pastasCodex` (`codex.ts:14`), `existe` e `gravarTexto` (`arquivos.ts:161`, `:105`)
+- `packages/core/src/node/skill/instalar.ts` (novo) — `destinosDaSkill`, `instalarSkill`, aviso `sem-licenca` (R7 a R10, R14); usa `pastasClaude` (`packages/core/src/node/controlador/claude.ts:31`), `pastasCursor` (`cursor.ts:11`), `pastasCodex` (`codex.ts:14`), `existe` e `gravarTexto` (`arquivos.ts:161`, `:105`)
 - `scripts/seguranca-leitura.mjs` e `analise.ts` (de `planejado/analisar-item-de-fora.md`) — `varrerLidos` e `analisarPasta`; `scripts/seguranca-regras.mjs:106` — `nivelGeral` (R6, R14)
 - `packages/cli/src/commands/skill.ts` (novo) — R11 a R15; `packages/cli/src/args.ts:9`, `:11`, `:35`, `:62`, `:68` e `packages/cli/src/run.ts:54` — comando, apelidos e `--de`; `packages/cli/src/help.ts:219` — ajuda
 - `apps/gerenciador/src/agente/skill.ts` (novo), `apps/gerenciador/src/agente/rpc.ts:81`, `:107` e `apps/gerenciador/src/shared/api.ts:22` — `skillPrever` e `skillInstalar` (R16, R17)
