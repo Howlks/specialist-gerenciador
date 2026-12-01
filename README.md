@@ -95,7 +95,7 @@ Abra http://localhost:4321. Para parar, aperte Ctrl+C.
 
 ## Automação sem custo
 
-As Actions que publicam, lançam versão ou gravam no repositório ficam desligadas até a variável `SA_AUTOMACAO=ligada` existir no repositório; o npm pede também `SA_NPM=ligado`. Detalhes em [docs/PUBLICAR.md](docs/PUBLICAR.md#automação-desligada-até-você-ligar).
+As Actions que publicam, lançam versão ou gravam no repositório ficam desligadas até a variável `SA_AUTOMACAO=ligada` existir no repositório; o npm pede também `SA_NPM=ligado`. Detalhes em [docs/PUBLICAR.md](docs/PUBLICAR.md#automation-stays-off-until-you-turn-it-on).
 
 | Quando (com a automação ligada) | O que acontece |
 |---|---|

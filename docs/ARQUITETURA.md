@@ -389,4 +389,4 @@ sequenceDiagram
 - O agente rodando de fora de `~/.specialist-agent/agente` (por `npx` ou pelo código) fica em modo manual: procura versão, mas não baixa nem instala.
 - "Atualizar catálogo" (segunda-feira) e "Vitrine da comunidade" gravam em `data/` e `catalog/`, e a "Publicar o site" roda depois delas (evento `workflow_run`, também sob `SA_AUTOMACAO`); o `/app.json` e o `/catalog.json` saem do mesmo build.
 - O instalador do site (`instalar.sh` e `instalar.ps1`) lê o mesmo `/app.json` e confere o mesmo sha256.
-- The feed accepts Releases of this repository, `Howlks/specialist-gerenciador`, and of its old name `HerbertJulio/specialist-agent` during the owner transition; never `Howlks/specialist-agent`, which is another repository ([PUBLICAR.md](PUBLICAR.md#mudança-de-dono-transição)).
+- The feed accepts Releases of this repository, `Howlks/specialist-gerenciador`, and of its old name `HerbertJulio/specialist-agent` during the owner transition; never `Howlks/specialist-agent`, which is another repository ([PUBLICAR.md](PUBLICAR.md#owner-transition)).

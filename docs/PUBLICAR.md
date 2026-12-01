@@ -1,99 +1,110 @@
-# Como publicar
+# How to publish
 
-O código está na branch `v3` do repositório `Howlks/specialist-agent` (antes `HerbertJulio/specialist-agent`; veja [Mudança de dono](#mudança-de-dono-transição)). O domínio `specialistagent.com.br` é servido pelo GitHub Pages a partir da branch `gh-pages`, de graça.
+The code lives on the `v3` branch (the default branch) of the private repository `Howlks/specialist-gerenciador` (formerly `HerbertJulio/specialist-agent`; see [Owner transition](#owner-transition)). The domain `specialistagent.com.br` is served by GitHub Pages from the `gh-pages` branch, which needs the repository to be public (see [Where to host](#where-to-host)).
 
-## Automação desligada até você ligar
+## While the repository is private
 
-Para nada sair por acidente quando o repositório virar público, as Actions que publicam, lançam versão ou gravam no repositório **só rodam sozinhas com a variável `SA_AUTOMACAO=ligada`**. Sem ela, push, agenda e eventos de issue não fazem nada nelas. **Run workflow** (aba Actions) roda sempre, porque é você pedindo.
+GitHub answers **404** to Release downloads of a private repository when there is no login, and the installers and the agent download without one. So, until this repository is public:
 
-| Action | Dispara sozinha com | Trava | Segredos e permissões |
+- **nobody can install** the agent with the command on the site: the installer stops at the package download;
+- **no installed agent can update itself**: the update ends with an error at the download.
+
+The same goes for the old address `HerbertJulio/specialist-agent`, which only redirects here. `/plugin marketplace add Howlks/specialist-gerenciador` also only works with the repository public.
+
+## Automation stays off until you turn it on
+
+So that nothing goes out by accident when the repository becomes public, the Actions that publish, release a version or write to the repository **only run by themselves with the variable `SA_AUTOMACAO=ligada`**. Without it, push, schedule and issue events do nothing in them. **Run workflow** (Actions tab) always runs, because it is you asking.
+
+| Action | Runs by itself on | Lock | Secrets and permissions |
 |---|---|---|---|
-| **Lançar versão** | push na `v3` ou na `main` com `feat`, `fix`, `perf`, `refactor` ou `revert` | `SA_AUTOMACAO=ligada`; o passo do npm também pede `SA_NPM=ligado` | `GITHUB_TOKEN` (automático), publicação confiável do npm (OIDC, sem segredo). Opcional: `SA_GOOGLE_DESKTOP_SECRET` (login com Google; ainda não existe). |
-| **Publicar o site** | push que muda site ou dados, e depois das duas de baixo | `SA_AUTOMACAO=ligada` (chamada pela Lançar versão, segue a trava dela) | `GITHUB_TOKEN`. Pede o GitHub Pages ligado. |
-| **Atualizar catálogo** | toda segunda | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` com escrita (grava na `v3`) |
-| **Vitrine da comunidade** | issue de pack muda, e todo dia | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` com escrita em conteúdo e issues |
-| **Descobrir projetos** | toda quinta | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (abre issue) |
-| **Validar** e **Testar a instalação** | push e pull request | nenhuma: só testam | nenhum |
+| **Lançar versão** | push to `v3` or `main` with `feat`, `fix`, `perf`, `refactor` or `revert` | `SA_AUTOMACAO=ligada`; the npm step also needs `SA_NPM=ligado` | `GITHUB_TOKEN` (automatic), npm trusted publishing (OIDC, no secret). Optional: `SA_GOOGLE_DESKTOP_SECRET` (Google sign-in; does not exist yet). |
+| **Publicar o site** | push that changes the site or the data, and after the two below | `SA_AUTOMACAO=ligada` (when called by Lançar versão, it follows that lock) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. |
+| **Atualizar catálogo** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access (writes to `v3`) |
+| **Vitrine da comunidade** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
+| **Descobrir projetos** | every Thursday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (opens an issue) |
+| **Validar** and **Testar a instalação** | push and pull request | none: they only test | none |
 
-Segredos que sobraram da v2 e que nenhuma Action da v3 usa: `APP_ID`, `APP_PRIVATE_KEY` (robô de versões da v2), `VITEPRESS_GA_ID` (site da v2) e `NPM_TOKEN` (a Lançar versão agora publica só pela publicação confiável). Eles não vão para a organização sozinhos; não precisa criar.
+Secrets left over from v2 that no v3 Action uses: `APP_ID`, `APP_PRIVATE_KEY` (the v2 release bot), `VITEPRESS_GA_ID` (the v2 site) and `NPM_TOKEN` (Lançar versão now publishes only through trusted publishing). They do not move to the organization by themselves; there is no need to create them.
 
-Antes de tornar o repositório público, ligue o relato privado de vulnerabilidade (veja [COMUNIDADE.md](COMUNIDADE.md#antes-de-tornar-o-repositório-público)): o `SECURITY.md` aponta para ele.
+Before making the repository public, turn on private vulnerability reporting (see [COMUNIDADE.md](COMUNIDADE.md#antes-de-tornar-o-repositório-público)): `SECURITY.md` points to it.
 
-Para ligar a automação, em **Settings > Secrets and variables > Actions > Variables**:
+To turn the automation on, in **Settings > Secrets and variables > Actions > Variables**:
 
-1. Depois de trocar a publicação confiável no npm (passo 2 abaixo), crie `SA_NPM` com o valor `ligado`.
-2. Com o repositório público, o Pages ligado e o domínio verificado, crie `SA_AUTOMACAO` com o valor `ligada`.
+1. After switching the npm trusted publisher (step 2 below), create `SA_NPM` with the value `ligado`.
+2. With the repository public, Pages on and the domain verified, create `SA_AUTOMACAO` with the value `ligada`.
 
-Para desligar de novo, apague a variável (ou troque o valor). Nada mais muda.
+To turn it off again, delete the variable (or change its value). Nothing else changes.
 
-## O que acontece sozinho (com a automação ligada)
+## What happens by itself (with the automation on)
 
-| Quando | Action | O que faz |
+| When | Action | What it does |
 |---|---|---|
-| Chega uma funcionalidade nova (`feat`, `fix`, `perf`, `refactor`) | **Lançar versão** | Dá o próximo número, roda os testes, instala de verdade no Windows, no Mac e no Linux (**Testar a instalação**), gera o pacote do agente, cria a Release com ele, publica o mesmo arquivo no npm e atualiza o site. Os agentes já instalados se atualizam sozinhos. |
-| O site ou os dados mudam | **Publicar o site** | Gera o site e publica no domínio. |
-| A cada envio e pull request | **Validar** | Testes, tipos e a instalação de verdade nos três sistemas. |
-| Toda segunda | **Atualizar catálogo** | Estrelas, datas, licenças e verificação de segurança; depois publica o site. |
-| Uma issue de pack muda | **Vitrine da comunidade** | Monta a vitrine com os packs aprovados; depois publica o site. |
+| A new change arrives (`feat`, `fix`, `perf`, `refactor`) | **Lançar versão** | Picks the next number, runs the tests, really installs on Windows, Mac and Linux (**Testar a instalação**), builds the agent package, creates the Release with it, publishes the same file to npm and updates the site. Installed agents update themselves. |
+| The site or the data change | **Publicar o site** | Builds the site and publishes it on the domain. |
+| Every push and pull request | **Validar** | Tests, types and the real installation on the three systems. |
+| Every Monday | **Atualizar catálogo** | Stars, dates, licenses and the security analysis; then publishes the site. |
+| A pack issue changes | **Vitrine da comunidade** | Builds the showcase with the approved packs; then publishes the site. |
 
-Commits só de `docs`, `ci`, `chore`, `test`, `style` ou `build` não lançam versão. Para forçar uma, abra **Actions > Lançar versão > Run workflow**.
+Commits with only `docs`, `ci`, `chore`, `test`, `style` or `build` do not release a version. To force one, open **Actions > Lançar versão > Run workflow**.
 
-## Configurar uma vez
+## Set up once
 
-1. **Deixar a `v3` como branch principal.** Em **Settings > General > Default branch**, escolha `v3`. Sem isso, o GitHub não roda as Actions agendadas (catálogo de segunda, vitrine, descoberta) e a `main` antiga ainda pode publicar o site antigo por cima com a Action **Deploy Docs**.
-2. **Publicação no npm sem token.** Em [npmjs.com](https://www.npmjs.com/package/specialist-agent), entre em **Settings > Trusted Publisher**, escolha **GitHub Actions** e preencha: dono `Howlks`, repositório `specialist-agent`, arquivo `lancar-versao.yml`. A versão 3.2.0 saiu com o dono antigo (`HerbertJulio`): troque antes da próxima versão, senão o npm recusa a publicação. Pronto: a Action publica com proveniência e sem guardar senha; depois, crie a variável `SA_NPM=ligado`. Para mandar ao npm uma versão que já saiu antes disso, abra **Actions > Lançar versão > Run workflow** e preencha o campo **npm** com a tag (por exemplo `v3.2.0`).
-3. **Login com Google (opcional).** Siga [CONTA.md](CONTA.md). Enquanto não configurar, o botão de entrar fica escondido.
+1. **`v3` is the default branch.** It is already set in **Settings > General > Default branch**; keep it. Without it, GitHub does not run the scheduled Actions (Monday catalog, showcase, discovery), and the old `main` could still publish the old site on top with the **Deploy Docs** Action.
+2. **Publishing to npm without a token.** On [npmjs.com](https://www.npmjs.com/package/specialist-agent), open **Settings > Trusted Publisher**, choose **GitHub Actions** and fill in: owner `Howlks`, repository `specialist-gerenciador`, workflow file `lancar-versao.yml`. Version 3.2.0 was published with the old owner and repository (`HerbertJulio/specialist-agent`): switch it before the next version, otherwise npm refuses the publication. The `repository` field of `packages/cli/package.json` already names `Howlks/specialist-gerenciador`, which npm compares with the provenance. Done: the Action publishes with provenance and without a stored password; then create the variable `SA_NPM=ligado`. To send to npm a version that was released before that, open **Actions > Lançar versão > Run workflow** and fill the **npm** field with the tag (for example `v3.2.0`).
+3. **Google sign-in (optional).** Follow [CONTA.md](CONTA.md). Until it is set up, the sign-in button stays hidden.
 
-Não precisa de loja, conta de desenvolvedor da Microsoft ou da Apple, nem certificado: o gerenciador é instalado por um comando, na pasta do usuário, e o pacote é conferido pelo sha256 (veja [APP.md](APP.md)).
+No store, no Microsoft or Apple developer account and no certificate are needed: the manager is installed by a command, in the user folder, and the package is checked by its sha256 (see [APP.md](APP.md)).
 
-## Mudança de dono (transição)
+## Owner transition
 
-Em 07/11/2026 o repositório passou de `HerbertJulio/specialist-agent` para `Howlks/specialist-agent`. O GitHub redireciona o endereço antigo (código, páginas e downloads das Releases) enquanto ninguém criar de novo um repositório com o nome antigo. **Nunca crie `HerbertJulio/specialist-agent`:** o redirecionamento acaba e os agentes antigos param de se atualizar.
+On 2026-11-07 the repository moved from `HerbertJulio/specialist-agent` to the Howlks organization, and today it is `Howlks/specialist-gerenciador`. GitHub redirects the old address `HerbertJulio/specialist-agent` here (code, pages and Release downloads) as long as nobody creates a repository with that name again. **Never create `HerbertJulio/specialist-agent`:** the redirect ends and the old agents stop updating.
 
-Os agentes 3.2.0 só aceitam pacotes de `github.com/HerbertJulio/specialist-agent/releases/...`. Para eles se atualizarem sozinhos, a troca acontece em dois passos:
+**`Howlks/specialist-agent` is a different repository** (the context-controller library, created on 2026-11-21). It does not redirect here and **must never appear in a package URL**: not in `REPO_DO_PACOTE`, `data/config.json`, `/app.json` or the URL rules. The agent, the site, the feed and the installers refuse it, and installed agents never accepted it.
 
-1. **Versão de transição** (a primeira depois da 3.2.0). O agente, o site, os instaladores e o feed `/app.json` aceitam os dois donos. O endereço gravado no `data/config.json` continua o antigo (`REPO_DO_PACOTE` em `scripts/ligar-agente.mjs`), e o GitHub leva o download para a Release nova. Os agentes 3.2.0 baixam essa versão e, a partir dela, aceitam os dois donos.
-2. **Endereço novo.** Quando as condições abaixo forem cumpridas, troque `REPO_DO_PACOTE` para `Howlks/specialist-agent`. A versão seguinte já sai com o endereço novo.
+Installed 3.2.0 agents only accept packages from `github.com/HerbertJulio/specialist-agent/releases/...`. So that they update by themselves, the switch happens in two steps:
 
-Quando dá para largar o endereço antigo (todas as condições):
+1. **Transition release** (the first one after 3.2.0). The agent, the site, the installers and the `/app.json` feed accept Release URLs of `Howlks/specialist-gerenciador` and of `HerbertJulio/specialist-agent`. The address recorded in `data/config.json` stays the old one (`REPO_DO_PACOTE` in `scripts/ligar-agente.mjs`), and GitHub redirects the download to this repository's Release. The 3.2.0 agents download this release and, from then on, accept both addresses.
+2. **New address.** When the conditions below are met, switch `REPO_DO_PACOTE` to `Howlks/specialist-gerenciador`. The next release already goes out with the new address.
 
-- a versão de transição está no ar há pelo menos 30 dias **com o site publicado** (o agente lê o `/app.json` do site a cada 6 horas; com o site em manutenção ou o Pages desligado, ninguém se atualiza);
-- os downloads do pacote da versão de transição pararam de crescer por atualização automática (`gh release view <tag> --json assets` mostra o `downloadCount`).
+When the old address can be dropped (all conditions):
 
-Quem continuar na 3.2.0 depois disso não se atualiza mais sozinho. Basta rodar de novo o comando de instalação do site: os instaladores aceitam os dois donos.
+- the transition release has been live for at least 30 days **with the site published** (the agent reads the site's `/app.json` every 6 hours; with the site in maintenance or Pages off, nobody updates);
+- the package downloads of the transition release stopped growing from automatic updates (`gh release view <tag> --json assets` shows the `downloadCount`).
 
-Quando dá para tirar `HerbertJulio` das regras que aceitam o endereço (`urlDoPacote` em `apps/gerenciador/src/agente/pacote.ts`, `pacoteAgente` em `apps/web/src/lib/config.ts` e em `scripts/feed-app.mjs`, e os dois instaladores), todas as condições:
+Anyone still on 3.2.0 after that no longer updates by themselves. Running the install command from the site again is enough: the installers accept both addresses.
 
-- o passo 2 já saiu: o `data/config.json` e o `/app.json` publicado apontam para `Howlks/specialist-agent`, e nenhuma versão nova volta a gravar o endereço antigo;
-- passou pelo menos uma versão inteira depois do passo 2 (assim, voltar para a versão anterior não pede o endereço antigo);
-- ninguém vai precisar republicar o `/app.json` apontando para uma Release antiga (a 3.2.0 ou a de transição).
+When `HerbertJulio/specialist-agent` can be removed from the rules that accept the address (`urlDoPacote` in `apps/gerenciador/src/agente/pacote.ts`, `pacoteAgente` in `apps/web/src/lib/config.ts` and in `scripts/feed-app.mjs`, and the two installers), all conditions:
 
-Tire o dono antigo das cinco regras na mesma versão e troque os testes que usam `HerbertJulio` por testes que recusam o dono antigo ou usam o novo: `apps/gerenciador/tests/agente/agente.test.ts`, `apps/web/test/dados.test.ts`, `apps/web/test/logica.test.ts` e `apps/web/test/componentes.test.tsx` (procure com `git grep HerbertJulio -- '*.test.*'`). Os agentes já instalados continuam aceitando os dois até se atualizarem, o que não atrapalha: o site só manda o endereço novo.
+- step 2 has shipped: `data/config.json` and the published `/app.json` point to `Howlks/specialist-gerenciador`, and no new release writes the old address again;
+- at least one full release has gone by after step 2 (so going back to the previous version does not need the old address);
+- nobody will need to republish `/app.json` pointing to an old Release (3.2.0 or the transition one).
 
-## Publicar o site à mão
+Remove the old address from the five rules in the same release, and replace the tests that use `HerbertJulio` with tests that refuse it or use the new address: `apps/web/test/package-url-allowlist.test.ts`, `apps/gerenciador/tests/agente/agente.test.ts`, `apps/web/test/dados.test.ts`, `apps/web/test/logica.test.ts` and `apps/web/test/componentes.test.tsx` (find them with `git grep HerbertJulio -- '*.test.*'`). Installed agents keep accepting both until they update, which does no harm: the site only sends the new address.
+
+## Publish the site by hand
 
 ```bash
-npm run build      # gera os dados e o site em apps/web/out (com o CNAME e o .nojekyll)
-npm run publicar   # manda apps/web/out para a branch gh-pages
+npm run build      # builds the data and the site in apps/web/out (with CNAME and .nojekyll)
+npm run publicar   # sends apps/web/out to the gh-pages branch
 ```
 
-O GitHub Pages atualiza o domínio em um ou dois minutos. Cada publicação vira um commit novo na `gh-pages`, então o site antigo continua no histórico e dá para voltar.
+GitHub Pages updates the domain in a minute or two. Each publication becomes a new commit on `gh-pages`, so the old site stays in the history and you can go back.
 
-## Onde hospedar
+## Where to host
 
-| Opção | Custo | Pode ter doação, afiliado e venda? |
-|---|---|---|
-| GitHub Pages (atual) | Grátis | Só com repositório público. Serve para site com doação e afiliado, não para loja. |
-| Cloudflare Pages | Grátis | Sim. Aceita repositório privado. |
-| Vercel Hobby | Grátis | Não. O plano grátis é só para uso não comercial. |
-| Vercel Pro | US$ 20 por mês | Sim. |
+| Option | Allows donations, affiliate links and sales? |
+|---|---|
+| GitHub Pages (current) | Only with a public repository. Fits a site with donations and affiliate links, not a store. |
+| Cloudflare Pages | Yes. Accepts a private repository. |
+| Vercel Hobby | No. That plan is for non-commercial use only. |
+| Vercel Pro | Yes. |
 
-O site é exportado como páginas estáticas, então qualquer uma serve. Na Cloudflare Pages ou na Vercel: comando de build `npm run build` e pasta de saída `apps/web/out`. Para manter custo zero com afiliados e patrocínio, fique no GitHub Pages ou vá para a Cloudflare Pages.
+The site is exported as static pages, so any of them works. On Cloudflare Pages or Vercel: build command `npm run build` and output folder `apps/web/out`. With affiliate links and sponsorship, stay on GitHub Pages or move to Cloudflare Pages.
 
-## Estatísticas de visita sem cookies
+## Cookie-free visit statistics
 
-A Cloudflare tem estatísticas de visita sem cookies (Web Analytics), grátis. Ao ligar, ponha o token em `"analyticsToken"` e o nome em `"analytics"` no `data/config.json`, para a política de privacidade avisar.
+Cloudflare has cookie-free visit statistics (Web Analytics). When you turn it on, put the token in `"analyticsToken"` and the name in `"analytics"` in `data/config.json`, so the privacy policy mentions it.
 
-## Endereço do site
+## Site address
 
-Confira `"url"` em `data/config.json` (hoje `https://specialistagent.com.br`). Ele vai no sitemap, no link canônico e na imagem de compartilhamento.
+Check `"url"` in `data/config.json` (today `https://specialistagent.com.br`). It goes into the sitemap, the canonical link and the share image.

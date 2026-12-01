@@ -60,7 +60,7 @@ R23. "Run workflow" com o campo `npm` publica no npm o `.tgz` de uma tag já lan
 ## Falhas conhecidas
 
 - O relato privado de vulnerabilidade precisa ser ligado no GitHub antes de abrir o repositório; enquanto não for, o link do `SECURITY.md` dá 404 (`docs/COMUNIDADE.md`, seção "Antes de tornar o repositório público").
-- A publicação confiável do npm ainda aponta para o dono antigo: a próxima publicação é recusada até trocar (`docs/PUBLICAR.md:44`).
+- A publicação confiável do npm ainda aponta para o dono antigo: a próxima publicação é recusada até trocar (`docs/PUBLICAR.md:53`).
 - Com o repositório privado, o download da Release sem login falha: instalador e atualização param.
-- O endereço gravado no feed ainda é o do dono antigo (`scripts/ligar-agente.mjs:17`, `data/config.json:54`). O download depende do redirecionamento do GitHub; se alguém recriar `HerbertJulio/specialist-agent`, os agentes param de se atualizar (`docs/PUBLICAR.md:51`). O sha256 do feed ainda barra arquivo trocado.
+- O endereço gravado no feed ainda é o do dono antigo (`scripts/ligar-agente.mjs:17`, `data/config.json:54`). O download depende do redirecionamento do GitHub; se alguém recriar `HerbertJulio/specialist-agent`, os agentes param de se atualizar (`docs/PUBLICAR.md:60`). O sha256 do feed ainda barra arquivo trocado.
 - Os comentários dos instaladores dizem "duas origens diferentes" (`apps/web/public/instalar.sh:80`, `apps/web/public/instalar.ps1:79`), mas feed e arquivo vêm do mesmo repositório (R5, R15).
