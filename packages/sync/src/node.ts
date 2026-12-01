@@ -37,6 +37,8 @@ export interface LoginDesktop {
   token(forcarNovo?: boolean): Promise<string>
   /** Revoga o acesso e apaga do cofre. */
   sair(): Promise<void>
+  /** Apaga o cofre e o token da memória sem revogar no Google: os outros computadores da conta continuam logados. */
+  esquecer(): Promise<void>
 }
 
 interface Guardado {
@@ -216,11 +218,18 @@ export function criarLoginDesktop(op: OpcoesLoginDesktop): LoginDesktop {
     await op.cofre.gravar(null)
   }
 
+  async function esquecer() {
+    cancelar()
+    acesso = null
+    await op.cofre.gravar(null)
+  }
+
   return {
     usuario: async () => (await lerCofre())?.usuario || null,
     entrar,
     cancelar,
     token,
     sair,
+    esquecer,
   }
 }

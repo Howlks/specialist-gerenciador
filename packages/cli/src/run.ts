@@ -109,6 +109,11 @@ export async function run(argv: readonly string[]): Promise<number> {
     printHelp(topic, { version, catalog: catalogOrNull() })
     return 0
   }
+  // --versao junto de um comando mostra só a versão, como sem comando: o comando não roda.
+  if (flags.versao) {
+    say(`${BRAND} ${version}`)
+    return 0
+  }
   try {
     checkFlags(command, flags)
     return await executar(command, rest, flags, version)

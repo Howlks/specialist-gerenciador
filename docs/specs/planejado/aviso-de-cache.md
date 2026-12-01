@@ -31,7 +31,7 @@ R14. Os textos saem em português e em inglês. O modo demonstração devolve um
 ## Arquivos
 
 - `packages/core/src/node/controlador/sessoes.ts` (novo) — `sessoesAbertas` e `avisoDeCache` (R1 a R7)
-- `apps/gerenciador/src/agente/rpc.ts:93` — chamada `sessoes` ao lado das que não pedem a chave, com `claudeDir` de `apps/gerenciador/src/agente/env.ts:53` (R8)
+- `apps/gerenciador/src/agente/rpc.ts:81` — chamada `sessoes` ao lado das que não pedem a chave, com `claudeDir` de `apps/gerenciador/src/agente/env.ts:53` (R8)
 - `apps/gerenciador/src/shared/api.ts:25` — `SaCalls` com `sessoes` (R8)
 - `apps/gerenciador/src/interface/src/state/actions.ts:128` — `toggle`; `:135` — `disableIdle` (R11)
 - `apps/gerenciador/src/interface/src/features/perfis/` (novo, de `tela-de-perfis`) — o texto nos modais de perfil (R9); o modal de lote (R10)

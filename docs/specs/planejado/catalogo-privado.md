@@ -46,7 +46,7 @@ R21. O retrato do computador que vai para o Drive deixa de fora o que está liga
 - `packages/cli/src/pro/repo.ts:46` — extrair `syncGit(url, dir, env)`; `syncProRepo` chama com o endereço de `:56` e não muda. A pasta vem por parâmetro, porque `PRO_DIR` (`:20`) usa a pasta real
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` e `getCatalog` juntam (R14)
 - `packages/cli/src/commands/catalogo.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — marca, `--todos` e código sem privados (R15 a R17); `packages/cli/src/mcp/tools.ts:53` — `private` (R15)
-- `apps/gerenciador/src/agente/controller.ts:60`, `:179`; `apps/gerenciador/src/agente/catalog.ts:25`; `apps/gerenciador/src/agente/rpc.ts:101`, `:119` — leitura, nova junção, `boot` e `scan` (R18)
+- `apps/gerenciador/src/agente/controller.ts:60`, `:179`; `apps/gerenciador/src/agente/catalog.ts:25`; `apps/gerenciador/src/agente/rpc.ts:89`, `:107` — leitura, nova junção, `boot` e `scan` (R18)
 - `apps/gerenciador/src/agente/account/snapshot.ts:8` — `installedMap` sem privados (R21)
 - `apps/gerenciador/src/interface/src/lib/catalog.ts:61`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24`, `apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:15` — marca e aviso (R19)
 
@@ -62,7 +62,7 @@ R21. O retrato do computador que vai para o Drive deixa de fora o que está liga
 - `syncProRepo` só monta endereço do `github.com` (`packages/cli/src/pro/repo.ts:56`) e `PRO_DIR` usa a pasta real do usuário (`:20`).
 - `validateCatalog` exige `categorias`, `tipos`, `ambientes` e `prerequisitos` (`packages/core/src/catalog.ts:58`) e que `deps` e `mods` existam no mesmo arquivo (`:85`, `:95`): um catálogo privado de hoje não tem pack misto.
 - `isNew` usa `gh.estrelas`, que é 0 sem checagem: item privado sairia escondido do `catalogo` e marcado como novo (`packages/core/src/catalog.ts:180`, `packages/cli/src/commands/catalogo.ts:41`, `apps/gerenciador/src/interface/src/lib/catalog.ts:61`).
-- O passo de instalação do terminal roda `git` sem `GIT_TERMINAL_PROMPT=0` (`packages/cli/src/install/execute.ts:63`): o Git pode pedir senha no terminal. O gerenciador roda com `GIT_TERMINAL_PROMPT=0` e `GCM_INTERACTIVE=never` (`apps/gerenciador/src/agente/exec.ts:121`): um `repo` ou `skilldir` privado só instala com a credencial já guardada, senão o passo falha.
+- O passo de instalação do terminal roda `git` sem `GIT_TERMINAL_PROMPT=0` (`packages/cli/src/install/execute.ts:88`): o Git pode pedir senha no terminal. O gerenciador roda com `GIT_TERMINAL_PROMPT=0` e `GCM_INTERACTIVE=never` (`apps/gerenciador/src/agente/exec.ts:121`): um `repo` ou `skilldir` privado só instala com a credencial já guardada, senão o passo falha.
 - O retrato do computador manda nome e id de tudo o que está ligado a um item do catálogo (`apps/gerenciador/src/agente/account/snapshot.ts:11-12`).
 - `combos` imprime o código com todos os `mods` (`packages/cli/src/commands/combos.ts:46`); id que o catálogo de outra pessoa não tem é descartado por quem lê (`packages/core/src/resolve.ts:41`).
 - O conector lê o catálogo uma vez, ao iniciar (`packages/cli/src/mcp/server.ts:63`).

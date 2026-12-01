@@ -35,7 +35,7 @@ R19. Cada situação guarda `checkedAt`, mostrado na gaveta do item. `lastCheck`
 - `apps/gerenciador/src/agente/status.ts:70` — verificação completa
 - `apps/gerenciador/src/agente/claude.ts:130` — versão mais nova no marketplace local
 - `apps/gerenciador/src/agente/controller.ts:101` — `checkUpdates`; relógios em `:195`
-- `apps/gerenciador/src/agente/rpc.ts:120` — pedido `check` do botão
+- `apps/gerenciador/src/agente/rpc.ts:108` — pedido `check` do botão
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:26` — botão e progresso
 - `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` na gaveta
 

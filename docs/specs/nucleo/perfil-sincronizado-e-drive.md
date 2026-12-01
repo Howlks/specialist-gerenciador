@@ -46,7 +46,7 @@ R23. `instaladosPorItem` devolve, para cada `itemId`, os computadores que têm o
 
 ## Falhas conhecidas
 
-- O site não pede token novo depois de um 401: passa `token: () => login.token()`, que ignora `forcarNovo`, e `token()` devolve o mesmo `accessToken` guardado. A segunda tentativa repete o token recusado (`apps/web/src/features/conta/ContaProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:199`). O gerenciador repassa o parâmetro (`apps/gerenciador/src/agente/account/account.ts:52`).
+- O site não pede token novo depois de um 401: passa `token: () => login.token()`, que ignora `forcarNovo`, e `token()` devolve o mesmo `accessToken` guardado. A segunda tentativa repete o token recusado (`apps/web/src/features/conta/ContaProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:199`). O gerenciador repassa o parâmetro (`apps/gerenciador/src/agente/account/account.ts:54`).
 - `ler` grava a junção na cópia mais recente que deu para ler, não na mais recente do Drive. Cópias corrompidas e as que passam de 5 nunca são apagadas; se todas estiverem corrompidas, `sincronizar` cria mais uma a cada vez (`packages/sync/src/drive.ts:107`, `:109`, `:141`).
 - `apagar` não pagina a listagem (`pageSize` 10): acima de 10 cópias, sobram arquivos no Drive (`packages/sync/src/drive.ts:58`, `:122`).
 - `gravar` faz `PATCH` sem `If-Match`: dois aparelhos que leem e gravam ao mesmo tempo perdem a mudança um do outro, porque a última gravação troca o arquivo inteiro (`packages/sync/src/drive.ts:83`).

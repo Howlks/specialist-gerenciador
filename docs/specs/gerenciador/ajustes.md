@@ -44,7 +44,7 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 
 - `apps/gerenciador/tests/agente/agente.test.ts` — só ajustes conhecidos e válidos; troca de versão sozinha só sem ninguém usando; `:219` — com o diálogo de pasta aberto, as outras chamadas e o `/saude` respondem (R5).
 - `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — trocar a pasta base refaz a lista na hora, e o item que o app instalou na base antiga sai dela, com a marca "já tenho" da pessoa mantida; arquivo de ajustes com valor inválido volta ao padrão (R3, R4).
-- `apps/gerenciador/tests/agente/confirmacao.test.ts:184` — ajuste sem a chave da janela dá 403 e nada muda (R3).
+- `apps/gerenciador/tests/agente/confirmacao.test.ts:186` — ajuste sem a chave da janela dá 403 e nada muda (R3).
 - `apps/gerenciador/tests/agente/core.test.ts` — idioma pela lista e pelo fuso, inclusive `en-US` com fuso do Brasil.
 - `apps/gerenciador/tests/agente/textos.test.ts` — mesmas chaves nos dois idiomas; nenhum "em breve".
 - `apps/gerenciador/tests/interface/app.test.tsx` — trocar o idioma muda os textos.
