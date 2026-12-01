@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 // Demo: the `atualizacao` scenario offers a version higher than the app's.
 // Security seal: says "analisado", never verified, safe or guaranteed.
-import { rotuloValor } from '@specialist-agent/core/filtros-textos'
+import { valueLabel } from '@specialist-agent/core/filter-texts'
 import { afterEach, describe, expect, test } from 'vitest'
 import desktopPkg from '../../package.json'
 import { createDemoApi } from '../../src/interface/src/api/demo'
@@ -25,8 +25,8 @@ describe('selo de segurança', () => {
   })
 
   test('o filtro do selo, no core, diz Analisado e Analyzed', () => {
-    expect(rotuloValor('seg', 'ok', 'pt')).toBe('Analisado')
-    expect(rotuloValor('seg', 'ok', 'en')).toBe('Analyzed')
+    expect(valueLabel('seg', 'ok', 'pt')).toBe('Analisado')
+    expect(valueLabel('seg', 'ok', 'en')).toBe('Analyzed')
   })
 })
 

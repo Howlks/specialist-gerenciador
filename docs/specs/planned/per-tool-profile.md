@@ -36,16 +36,16 @@ R17. `ativar_perfil` also returns `filtradas` (`conector`, `ligadas`, `total`) a
 - `packages/core/src/controlador/tipos.ts:122` — `Perfil.ferramentas`; `:106` — `EstadoPerfil.filtros`; `:34` — `ferramentasLigadas` and `custoPorFerramenta` (R1, R9, R14)
 - `packages/core/src/controlador/perfis.ts:100` — `mesclarPerfis`; `:137` — `combina` (R1, R2)
 - `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil` computes the filter (R3, R4, R7); `:236` — `executar` and `:278` — `economia` (R8, R16); `:284` — `aplicarPerfil` and `:300` — `restaurar` (R10)
-- `packages/core/src/node/controlador/biblioteca.ts:386` — new `filtrar` and `desfiltrar`, next to `definirPerfil` (R5, R6, R9)
+- `packages/core/src/node/controlador/biblioteca.ts:386` — new `filterEntries` and `desfiltrar`, next to `definirPerfil` (R5, R6, R9)
 - `packages/core/src/node/controlador/adaptador.ts:205` — `itemMcp` adds up only the enabled ones (R13, R14); `packages/core/src/node/controlador/claude.ts:101` and `:129` — reads `permissions.deny`; `packages/core/src/node/controlador/codex.ts:44` — reads `enabled_tools` and `disabled_tools`
 - `packages/core/src/controlador/toml.ts:161` — `definirChave` with a list (R6); `packages/core/src/controlador/tokens.ts:26` — `custoFerramenta`, which the per-tool count reuses (R13)
 - `packages/cli/src/commands/contexto.ts:30` and `packages/cli/src/args.ts:62` — `--ferramentas` (R15); `packages/cli/src/commands/biblioteca.ts:16` — `mostrarMudanca` (R16); `packages/cli/src/mcp/controlador.ts:56` — `ativar_perfil` (R17)
 
 ## Tests
 
-- **Profile:** `packages/core/test/controlador-puro.test.ts` — `mesclarPerfis` and `combina` with valid, invalid and empty `ferramentas`; `excluir` wins (R1, R2).
-- **Apply:** `packages/core/test/controlador-biblioteca.test.ts` — fake home with measured `playwright` (3 tools) and `blender` in Codex: Claude Code gets the `deny`, Codex gets the `enabled_tools`, Cursor, pinned and unmeasured give `semFiltro`; unknown name; connector that comes from the library; profile over profile; `--restaurar` and `--simular` leave the home unchanged (`fotografar`); the user's `deny` stays; `enabled_tools` over several lines is not touched (R3 to R12).
-- **Cost:** `packages/core/test/controlador-adaptadores.test.ts` — `deny` and `enabled_tools` written by hand change `tokens`, `custo` and `custoPorFerramenta` and keep `tokensCheio`; with `ENABLE_TOOL_SEARCH=false` the count is full; an unmeasured connector does not change (R13, R14).
+- **Profile:** `packages/core/test/controller-pure.test.ts` — `mesclarPerfis` and `combina` with valid, invalid and empty `ferramentas`; `excluir` wins (R1, R2).
+- **Apply:** `packages/core/test/controller-library.test.ts` — fake home with measured `playwright` (3 tools) and `blender` in Codex: Claude Code gets the `deny`, Codex gets the `enabled_tools`, Cursor, pinned and unmeasured give `semFiltro`; unknown name; connector that comes from the library; profile over profile; `--restaurar` and `--simular` leave the home unchanged (`snapshot`); the user's `deny` stays; `enabled_tools` over several lines is not touched (R3 to R12).
+- **Cost:** `packages/core/test/controller-adapters.test.ts` — `deny` and `enabled_tools` written by hand change `tokens`, `custo` and `custoPorFerramenta` and keep `tokensCheio`; with `ENABLE_TOOL_SEARCH=false` the count is full; an unmeasured connector does not change (R13, R14).
 - **Terminal and MCP:** `packages/cli/test/controlador.test.ts` — `contexto --ferramentas playwright` (table, not measured, ambiguous name exits with 1); `perfil --simular` with tokens per tool; `ativar_perfil` returns `filtradas` and `semFiltro` (R15 to R17).
 
 ## Known failures

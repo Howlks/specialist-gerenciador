@@ -48,10 +48,10 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent instalar <ids>`,
 ## Tests
 
 - **File and evaluation:** `packages/core/test/politica.test.ts` (new) — R2 to R7: one case per problem of R3 and all together in a single list; `proibido-item`, `proibido-dono` with uppercase, `fora-da-lista`, forbidden beats allowed; two files, with a conflict on a required item; a rejected dependency takes the whole request; `buildPlan` without `politica` equal to today's.
-- **Find the file:** `packages/core/test/politica-arquivo.test.ts` (new), in the home of `packages/core/test/casa-falsa.ts` — R1 and R4: folder above, stop at `.git`, not looking at the home folder, missing, unreadable, and no cache between two reads.
+- **Find the file:** `packages/core/test/politica-arquivo.test.ts` (new), in the home of `packages/core/test/fake-home.ts` — R1 and R4: folder above, stop at `.git`, not looking at the home folder, missing, unreadable, and no cache between two reads.
 - **Terminal and connector:** `packages/cli/test/politica.test.ts` (new), with a fake `executePlan` like `packages/cli/test/avancado.test.ts` — R8 and R9: exits with 1 and does not execute, with `--sim` and `--simular`; invalid policy; `open_in_app` does not call `pedir`.
 - **Agent and window:** `apps/gerenciador/tests/agente/confirmacao.test.ts` — R10 and R11: with the key, 403 `politica` with no job or request; without the key, pending request; `remove` of a required item rejected. `apps/gerenciador/tests/interface/pedidos.test.tsx` — R12: rejected items in the plan and disabled button.
-- **Check:** `packages/cli/test/politica.test.ts` (new) — R13 to R15 in the fake home: the three lists, `fotografar` the same before and after, exit 0 and 1, "fora do catálogo: n".
+- **Check:** `packages/cli/test/politica.test.ts` (new) — R13 to R15 in the fake home: the three lists, `snapshot` the same before and after, exit 0 and 1, "fora do catálogo: n".
 
 ## Known failures
 

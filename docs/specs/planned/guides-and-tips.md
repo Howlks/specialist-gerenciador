@@ -47,11 +47,11 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 
 ## Tests
 
-- **Effects:** `packages/core/test/guia.test.ts` (new) — one fake item per R4 effect (`skilldir`, `repo` with `venv`, `claude plugin install` and `marketplace add`, `claude mcp add` with `npx` and with `--transport http`, `npm install -g`, `one` on Windows and on Mac, `open`, `info`, an unknown `shell`); `skip` without a version; `disco` and `acesso`; `isomorfico.test.ts` keeps passing (R3 to R7).
+- **Effects:** `packages/core/test/guia.test.ts` (new) — one fake item per R4 effect (`skilldir`, `repo` with `venv`, `claude plugin install` and `marketplace add`, `claude mcp add` with `npx` and with `--transport http`, `npm install -g`, `one` on Windows and on Mac, `open`, `info`, an unknown `shell`); `skip` without a version; `disco` and `acesso`; `isomorphic.test.ts` keeps passing (R3 to R7).
 - **What it read:** `packages/core/test/guia.test.ts` — null `conteudo` gives `nao-leu` in `instrucoes` and `codigo`, without `seg` gives `leu: null`, `pacotes` only with `npx` or `uvx` in the plan, the review wins (R8).
 - **Catalog and texts:** `apps/web/test/dados.test.ts` — the build refuses `tipos` without `tiposInfo` in pt or en (R1). `apps/web/test/textos.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — keys in both languages and without "seguro", "safe" or "secure" (R13).
 - **Screens:** `apps/web/test/componentes.test.tsx` — the blocks in the drawer, `os` changing the text, "O que muda" going away with `have`, catalog without `tiposInfo` (R2, R9, R10). `apps/gerenciador/tests/interface/app.test.tsx` — installed item without "O que muda"; no click on the block calls the agent (R11, R12).
-- **Profile:** `packages/cli/test/controlador.test.ts` — `perfil video --explicar` in the fake home has the five parts and leaves the home unchanged (`fotografar`); `--restaurar` together exits with 1; without a catalog, everything "sem análise" (R14 to R17).
+- **Profile:** `packages/cli/test/controlador.test.ts` — `perfil video --explicar` in the fake home has the five parts and leaves the home unchanged (`snapshot`); `--restaurar` together exits with 1; without a catalog, everything "sem análise" (R14 to R17).
 
 ## Known failures
 
@@ -60,7 +60,7 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 - No text explains the types: `tipos` only carries the label. `data/catalogo.json:23`
 - The plan shows the raw command, without saying what it changes. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18`
 - Connectors run the newest version of the package on every start: `comfyui-mcp`, `playwright-mcp` and `task-master` use `npx ...@latest`. The guide only shows the line. `data/catalogo.json:597`, `data/catalogo.json:2734`, `data/catalogo.json:3080`
-- The effective level (the review wins) already exists in five copies, and R8 adds a sixth. `apps/web/src/features/seguranca/seguranca.ts:19`, `packages/core/src/catalog.ts:204`, `packages/core/src/filtros.ts:168`, `packages/cli/src/mcp/tools.ts:62`, `scripts/catalogo-publico.mjs:28`
+- The effective level (the review wins) already exists in five copies, and R8 adds a sixth. `apps/web/src/features/seguranca/seguranca.ts:19`, `packages/core/src/catalog.ts:204`, `packages/core/src/filters.ts:168`, `packages/cli/src/mcp/tools.ts:62`, `scripts/catalogo-publico.mjs:28`
 - `nomeMcp` returns `null` when the `--` comes before the name and is not exported today. `packages/core/src/controlador/catalogo.ts:14`
 - Outside this spec: system tips (based on `manager/usage.md`; today only the tip about 3 unused items exists, `manager/installed-screen.md` R18) and "two items that do the same thing" (an `equivale` field curated and validated in the build, plus the exact duplicate of `manager/installed-screen.md` R17). Owner spec: `system-tips`.
 - Outside this spec: reference setups ("how so-and-so sets up the AI for web"): a pack with a `fonte` field (author, URL, check date) and a summary written by curation, only from public sources, without copying text or files. Owner spec: `reference-setups`.

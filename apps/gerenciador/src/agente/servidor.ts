@@ -13,7 +13,7 @@
 //   Whoever only has the cookie reads the state and makes requests, but nothing runs without the confirmation in a real window.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
-import { ORIGENS_PLAYER } from '@specialist-agent/core/midia'
+import { PLAYER_ORIGINS } from '@specialist-agent/core/media'
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http'
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
 import type { Eventos } from './eventos.ts'
@@ -49,7 +49,7 @@ export const CSP = [
   `img-src 'self' data: https://*.googleusercontent.com ${ORIGEM_SITE}`,
   `media-src 'self' ${ORIGEM_SITE}`,
   // Creator videos: only the official player, loaded after the click.
-  `frame-src ${ORIGENS_PLAYER.join(' ')}`,
+  `frame-src ${PLAYER_ORIGINS.join(' ')}`,
   "font-src 'self'",
   "connect-src 'self'",
   "manifest-src 'self'",

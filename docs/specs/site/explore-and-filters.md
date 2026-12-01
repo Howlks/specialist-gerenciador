@@ -33,17 +33,17 @@ R23. With the PC unknown, the panel shows the link to set it up.
 R24. Packs use the same panel without saving in the browser, without hiding new projects and without the "projetos novos" check (see [packs.md](packs.md)).
 
 ## Files
-- `packages/core/src/filtros.ts:437` — `falhas`, the rule of each filter
-- `packages/core/src/filtros.ts:290` and `:308` — `casa` and `criarPontuador`, the search
-- `packages/core/src/filtros.ts:490` — `filtrar`, counts and sort order
-- `packages/core/src/filtros.ts:571` and `:598` — `deParams` and `temFiltroNaUrl`, URL reading
+- `packages/core/src/filters.ts:437` — `failedRules`, the rule of each filter
+- `packages/core/src/filters.ts:290` and `:308` — `matchScore` and `createScorer`, the search
+- `packages/core/src/filters.ts:490` — `filterEntries`, counts and sort order
+- `packages/core/src/filters.ts:571` and `:598` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explorar/useFiltros.ts:26` — URL and saved filter
 - `apps/web/src/features/explorar/filtros.ts:16` — conversion of the old filter
 - `apps/web/src/features/explorar/Explorar.tsx:37` — user context (PC, installed) and screen
 - `apps/web/src/features/explorar/PainelFiltros.tsx` — panel
 
 ## Tests
-- `packages/core/test/filtros.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk
+- `packages/core/test/filters.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk
 - `apps/web/test/explorar.test.tsx` — list, URL, counts, filter from the link, saved filter
 - `apps/web/test/logica.test.ts` — search, saved filter, count of hidden items
 - `apps/web/test/componentes.test.tsx` — count of hidden items with an empty search

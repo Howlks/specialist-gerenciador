@@ -31,7 +31,7 @@ R9. `decodeCode` does not limit the code length or the number of ids.
 ## Tests
 
 - `packages/core/test/core.test.ts:84` — round trip, `PLUG-`, `PAC-`, `sa-`, code from the old site, invalid shape (`SA-%%%`), odd id, `isSetupCode`
-- `packages/core/test/isomorfico.test.ts` — the code equals the base64url of Node's `Buffer`, another prefix, invalid shape (`SA-***`)
+- `packages/core/test/isomorphic.test.ts` — the code equals the base64url of Node's `Buffer`, another prefix, invalid shape (`SA-***`)
 - `apps/web/test/dados.test.ts:127-139` — R7, and `isSetupCode('sa-tools')` true
 - `packages/core/test/link.test.ts` — `SA-` code in the links; `PLUG-` rejected in the link
 - `apps/gerenciador/tests/agente/versoes.test.ts:53` — the code of the previous versions goes back to the ids

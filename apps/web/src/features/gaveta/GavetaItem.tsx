@@ -19,7 +19,7 @@ import { useVeredito } from '../meu-pc/usePC'
 import { SecaoSeguranca } from '../seguranca/SecaoSeguranca'
 import { SeloSeguranca } from '../seguranca/SeloSeguranca'
 import { useAcoesSetup } from '../setup/useSetup'
-import { videosParaMostrar } from '@specialist-agent/core/midia'
+import { videosToShow } from '@specialist-agent/core/media'
 import { Videos } from '../midia/CartaoVideo'
 import { Previa } from '../midia/Previa'
 import { Afiliados } from './Afiliados'
@@ -63,7 +63,7 @@ function Conteudo({ item, fechar }: { item: Item; fechar: () => void }) {
         </ul>
       )}
       <Previa previa={item.previa} id={`previa-${item.id}`} resumo={T.t('pv.emptyItem', { tipo: T.kindL(item.kind), what: T.tx(item, 'what') })} />
-      <Videos videos={videosParaMostrar(item.videos, T.lang)} id={`videos-${item.id}`} />
+      <Videos videos={videosToShow(item.videos, T.lang)} id={`videos-${item.id}`} />
       <AvisoAvancado item={item} />
       <Cabos env={item.env} />
       <MarcasItem id={item.id} />

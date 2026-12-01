@@ -7,7 +7,7 @@ import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists } from '@specialist-agent/core/node/prereqs'
 import type { LoadedCatalog } from '@specialist-agent/core/node/catalog'
 import { hasTorch, itemSteps, runText } from '@specialist-agent/core/plan'
-import type { Ambiente, Catalog, CatalogIndex, CatalogItem, OS } from '@specialist-agent/core/types'
+import type { Environment, Catalog, CatalogIndex, CatalogItem, OS } from '@specialist-agent/core/types'
 import { UsageError, flagText, type Flags } from '../args.ts'
 import { catalogNote, defaultBase, getCatalog } from '../context.ts'
 import { printSteps } from '../install/print.ts'
@@ -15,7 +15,7 @@ import { BRAND, CLI, c, daysAgo, field, fmtStars, relTime, say, wrap } from '../
 import { itemLines } from './item-lines.ts'
 import { showCombo } from './combos.ts'
 
-function choices(value: string | undefined, dict: Record<string, string | Ambiente>, key: string): string[] | null {
+function choices(value: string | undefined, dict: Record<string, string | Environment>, key: string): string[] | null {
   if (value == null) return null
   const out: string[] = []
   for (const part of String(value).split(',').map((s) => s.trim()).filter(Boolean)) {

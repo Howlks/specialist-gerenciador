@@ -3,18 +3,18 @@
 // Instagram, not even the thumbnail). After the click, only the official player, with no autoplay. The original video link
 // and the channel link are always visible. Nothing is downloaded, cut or hosted here.
 import { useState } from 'react'
-import { plataformaDoVideo, playerDoVideo, type VideoCriador } from '@specialist-agent/core/midia'
+import { videoPlatform, videoPlayer, type CreatorVideo } from '@specialist-agent/core/media'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { Icone } from '@/components/Icone'
 import s from './Midia.module.css'
 
 const NOME_PLATAFORMA = { youtube: 'YouTube', instagram: 'Instagram' } as const
 
-export function CartaoVideo({ video }: { video: VideoCriador }) {
+export function CartaoVideo({ video }: { video: CreatorVideo }) {
   const T = useT()
   const [tocando, setTocando] = useState(false)
-  const player = playerDoVideo(video.url)
-  const plataforma = plataformaDoVideo(video.url)
+  const player = videoPlayer(video.url)
+  const plataforma = videoPlatform(video.url)
   if (!player || !plataforma) return null
   return (
     <figure className={s.video} data-plataforma={plataforma}>
@@ -46,7 +46,7 @@ export function CartaoVideo({ video }: { video: VideoCriador }) {
 }
 
 /** List of creator videos, with the notice that the player only loads on click. */
-export function Videos({ videos, id, nivel = 3 }: { videos: readonly VideoCriador[]; id: string; nivel?: 3 | 4 | 5 }) {
+export function Videos({ videos, id, nivel = 3 }: { videos: readonly CreatorVideo[]; id: string; nivel?: 3 | 4 | 5 }) {
   const T = useT()
   const H = `h${nivel}` as const
   if (!videos.length) return null

@@ -3,9 +3,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { apagar } from '@specialist-agent/core/node/controlador/apagar'
-import type { Cofre } from '@specialist-agent/sync/node'
+import type { Vault } from '@specialist-agent/sync/node'
 
-export function createCofre(file: string): Cofre {
+export function createCofre(file: string): Vault {
   async function gravar(v: string | null) {
     if (v === null) {
       apagar(file)

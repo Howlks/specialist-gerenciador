@@ -1,7 +1,7 @@
 // One click on the site: specialist-agent:// link, detection that it opened and the usual path when it does not open.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { lerLink } from '@specialist-agent/core/link'
+import { readLink } from '@specialist-agent/core/link'
 import { CATALOGO, itemPorId } from '@/lib/catalogo'
 import { linkAcao } from '@/features/app/links'
 import { abrirPeloProtocolo, alvosDoLink, linkUmClique } from '@/features/app/protocolo'
@@ -10,7 +10,7 @@ import { Provedores } from './apoio'
 const indice = {
   byId: Object.fromEntries(CATALOGO.itens.map((m) => [m.id, m])),
   packById: Object.fromEntries(CATALOGO.pacotes.map((p) => [p.id, p])),
-} as unknown as Parameters<typeof lerLink>[1]
+} as unknown as Parameters<typeof readLink>[1]
 
 /** Fake window: stores the address and lets the test fire blur. */
 function janelaFalsa() {
@@ -28,11 +28,11 @@ function janelaFalsa() {
 describe('links do site', () => {
   it('o pack inteiro vai como combo, lista grande como código SA-, e o agente aceita os dois', () => {
     expect(linkUmClique('instalar', ['ollama'], 'ia-local')).toBe('specialist-agent://instalar?ids=combo%3Aia-local')
-    expect(lerLink(linkUmClique('instalar', ['ollama'], 'ia-local'), indice)?.ids).toEqual(CATALOGO.pacotes.find((p) => p.id === 'ia-local')!.mods)
+    expect(readLink(linkUmClique('instalar', ['ollama'], 'ia-local'), indice)?.ids).toEqual(CATALOGO.pacotes.find((p) => p.id === 'ia-local')!.mods)
     const muitos = CATALOGO.itens.slice(0, 35).map((m) => m.id)
     expect(alvosDoLink(muitos)[0]!.startsWith('SA-')).toBe(true)
-    expect(lerLink(linkUmClique('instalar', muitos), indice)?.ids).toEqual(muitos)
-    expect(lerLink(linkUmClique('remover', ['ollama']), indice)).toEqual({ acao: 'remover', alvos: ['ollama'], ids: ['ollama'] })
+    expect(readLink(linkUmClique('instalar', muitos), indice)?.ids).toEqual(muitos)
+    expect(readLink(linkUmClique('remover', ['ollama']), indice)).toEqual({ acao: 'remover', alvos: ['ollama'], ids: ['ollama'] })
     expect(linkAcao('remover', ['ollama'], 47821)).toBe('http://127.0.0.1:47821/?remover=ollama')
   })
 

@@ -230,7 +230,7 @@ sequenceDiagram
     S->>SO: opens the link and waits 1500 ms for the focus loss
     Note over S: without focus loss "Não abriu?" shows<br/>with the manager's local address
     SO->>C: specialist-agent link "specialist-agent://..."
-    C->>C: lerLink checks action, ids, combo and SA- code<br/>against the catalog
+    C->>C: readLink checks action, ids, combo and SA- code<br/>against the catalog
     alt link outside the allowlist
         C-->>P: "Link inválido" and exit 1
     end

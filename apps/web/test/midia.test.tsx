@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { playerDoVideo, videosDoPack, videosParaMostrar, type VideoCriador } from '@specialist-agent/core/midia'
+import { videoPlayer, packVideos, videosToShow, type CreatorVideo } from '@specialist-agent/core/media'
 import { validarCatalogo, validarPrevia, validarVideos } from '../../../scripts/validar.mjs'
 import { itemPorId, packPorId, ITENS, PACKS } from '@/lib/catalogo'
 import { CSP_SITE } from '@/lib/csp'
@@ -15,7 +15,7 @@ import { Provedores } from './apoio'
 const RAIZ = join(__dirname, '..', '..', '..')
 const ler = (p: string) => JSON.parse(readFileSync(join(RAIZ, p), 'utf8'))
 
-const video: VideoCriador = { url: 'https://www.youtube.com/watch?v=UtSSMs6ObqY', titulo: 'Learn Ollama in 15 Minutes', criador: 'Tech With Tim', canal: 'https://www.youtube.com/@TechWithTim', idioma: 'en', verificado: '2026-11-09' }
+const video: CreatorVideo = { url: 'https://www.youtube.com/watch?v=UtSSMs6ObqY', titulo: 'Learn Ollama in 15 Minutes', criador: 'Tech With Tim', canal: 'https://www.youtube.com/@TechWithTim', idioma: 'en', verificado: '2026-11-09' }
 const imagem = (src: string) => ({ src, alt: 'Uma página de preços simples', altEn: 'A simple pricing page' })
 const previa = {
   antes: imagem('/previas/agencia/antes.webp'),
@@ -60,9 +60,9 @@ describe('regras dos vídeos', () => {
   it('o catálogo migrou o campo antigo e tem 20 ou mais vídeos conferidos', () => {
     const cat = ler('data/catalogo.json')
     expect(cat.itens.filter((m: { video?: string }) => m.video)).toEqual([])
-    const todos = cat.itens.flatMap((m: { videos?: VideoCriador[] }) => m.videos || [])
+    const todos = cat.itens.flatMap((m: { videos?: CreatorVideo[] }) => m.videos || [])
     expect(todos.length).toBeGreaterThanOrEqual(20)
-    expect(todos.every((v: VideoCriador) => /^\d{4}-\d{2}-\d{2}$/.test(v.verificado) && playerDoVideo(v.url))).toBe(true)
+    expect(todos.every((v: CreatorVideo) => /^\d{4}-\d{2}-\d{2}$/.test(v.verificado) && videoPlayer(v.url))).toBe(true)
     // The 12 old links are still there, now with title, creator and channel.
     for (const [id, yt] of [['floorplan', 'NTUUzC7L_NQ'], ['context7', '-ls0D-rtET4'], ['phaser', 'XLhi9IW0rxg']]) {
       expect(itemPorId(id)!.videos!.some((v) => v.url === `https://www.youtube.com/watch?v=${yt}`)).toBe(true)
@@ -71,12 +71,12 @@ describe('regras dos vídeos', () => {
     expect(validarCatalogo({ catalogo: velho, estatisticas: null }).join()).toMatch(/virou "videos"/)
   })
   it('player oficial sem tocar sozinho e os do idioma da página primeiro', () => {
-    expect(playerDoVideo(video.url)).toBe('https://www.youtube-nocookie.com/embed/UtSSMs6ObqY')
-    expect(playerDoVideo('https://www.instagram.com/p/C9abcdEFG/')).toBe('https://www.instagram.com/p/C9abcdEFG/embed')
-    expect(playerDoVideo('https://www.youtube.com/watch?v=UtSSMs6ObqY&autoplay=1')).toBeNull()
+    expect(videoPlayer(video.url)).toBe('https://www.youtube-nocookie.com/embed/UtSSMs6ObqY')
+    expect(videoPlayer('https://www.instagram.com/p/C9abcdEFG/')).toBe('https://www.instagram.com/p/C9abcdEFG/embed')
+    expect(videoPlayer('https://www.youtube.com/watch?v=UtSSMs6ObqY&autoplay=1')).toBeNull()
     const pt = { ...video, url: 'https://www.youtube.com/watch?v=XzEc6teAufU', idioma: 'pt' as const }
-    expect(videosParaMostrar([video, pt], 'pt')[0]).toBe(pt)
-    expect(videosDoPack({}, [{ videos: [video] }, { videos: [pt] }, {}], 'en')).toEqual([video, pt])
+    expect(videosToShow([video, pt], 'pt')[0]).toBe(pt)
+    expect(packVideos({}, [{ videos: [video] }, { videos: [pt] }, {}], 'en')).toEqual([video, pt])
   })
 })
 
@@ -95,7 +95,7 @@ describe('cartão do vídeo', () => {
     expect(frame.getAttribute('allow')).not.toMatch(/autoplay/)
   })
   it('lista com o aviso de que só carrega no clique', () => {
-    render(<Provedores><Videos videos={videosParaMostrar(itemPorId('ollama')!.videos, 'pt')} id="v" /></Provedores>)
+    render(<Provedores><Videos videos={videosToShow(itemPorId('ollama')!.videos, 'pt')} id="v" /></Provedores>)
     expect(screen.getByRole('heading', { name: 'Vídeos de quem usa' })).toBeTruthy()
     expect(screen.getAllByRole('button', { name: /Assistir aqui/ }).length).toBeGreaterThanOrEqual(2)
   })

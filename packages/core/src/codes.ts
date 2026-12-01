@@ -6,20 +6,20 @@ export const LEGACY_PREFIXES = ['PLUG-', 'PAC-'] as const
 const CODE_RE = /^(SA|PLUG|PAC)-([A-Za-z0-9_+/-]+={0,2})$/i
 const ITEM_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/
 
-function paraBase64Url(texto: string): string {
-  const bytes = new TextEncoder().encode(texto)
+function toBase64Url(text: string): string {
+  const bytes = new TextEncoder().encode(text)
   let bin = ''
   for (const b of bytes) bin += String.fromCharCode(b)
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-function deBase64(b64: string): string {
+function fromBase64(b64: string): string {
   const bin = atob(b64)
   return new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0)))
 }
 
-export function encodeSetup(ids: readonly string[], prefixo: string = CODE_PREFIX): string {
-  return prefixo + paraBase64Url(ids.join(','))
+export function encodeSetup(ids: readonly string[], prefix: string = CODE_PREFIX): string {
+  return prefix + toBase64Url(ids.join(','))
 }
 
 export function isSetupCode(text: unknown): boolean {
@@ -34,7 +34,7 @@ export function decodeCode(code: unknown): string[] {
   while (s.length % 4) s += '='
   let text: string
   try {
-    text = deBase64(s)
+    text = fromBase64(s)
   } catch {
     return []
   }

@@ -31,12 +31,12 @@ R20. On Mac, a non-skipped item of type `one` whose `mac` line starts with `brew
 R21. `tx` replaces the texts of the steps (`TXT`) and `prereqTx` those of the prerequisites. `localize` replaces the item only to generate the steps: the plan's `m` stays the original item.
 R22. For every non-skipped item: security level `risco` (the reviewed one, or the automatic one without review) generates the `risco` warning, the first of the list ("A análise de segurança achou risco em" / "The security analysis found risk in"); `models` generates the one about multi-GB models; `gh.estrelas` lower than `limiteEstrelas` generates the one about new projects, with the catalog's number in the text; `{TORCH}` in `i` or `run` generates the one about the PyTorch version (`cuda` or `cpu`).
 R23. `{TORCH}` is only replaced in the `all` commands of `repo`. In `pip.pkgs` and `cmd.c` it stays literal.
-R24. The plan checks no folder. The executor does (`packages/cli/src/install/execute.ts:77` and `apps/gerenciador/src/agente/jobs.ts:99`), with `conferirClone`, which reads `.git/config` without running git (in a worktree or submodule, `.git` is a file that points to the git folder; in a worktree, the config is that of the common folder, given by `commondir`): an `unlessExists` folder that is a clone of the `cloneOf` address (ignoring case, `.git`, a trailing slash or `git@`) is used as it is, without updating, and the step is skipped; a folder that exists and is not a clone of that address, or is not a clone, makes the step fail with the folder and the address in the message, without touching it.
+R24. The plan checks no folder. The executor does (`packages/cli/src/install/execute.ts:77` and `apps/gerenciador/src/agente/jobs.ts:99`), with `checkClone`, which reads `.git/config` without running git (in a worktree or submodule, `.git` is a file that points to the git folder; in a worktree, the config is that of the common folder, given by `commondir`): an `unlessExists` folder that is a clone of the `cloneOf` address (ignoring case, `.git`, a trailing slash or `git@`) is used as it is, without updating, and the step is skipped; a folder that exists and is not a clone of that address, or is not a clone, makes the step fail with the folder and the address in the message, without touching it.
 
 ## Files
 
 - `packages/core/src/plan.ts:69` — `itemSteps`
-- `packages/core/src/node/clone.ts:61` — `conferirClone`, the folder that already exists in place of the clone
+- `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
 - `packages/core/src/plan.ts:160` — `planNotices`; `:181` — `planWarnings`
 - `packages/core/src/plan.ts:246` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
@@ -47,8 +47,8 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 ## Tests
 
 - `packages/core/test/core.test.ts:130` — plan per system, `repo` with `unlessExists` and `msgWin`/`msgMac`, repeated marketplace, `cmd /c` on Windows, `{TORCH}`, `why`, prerequisite order, `installsClaude`, Homebrew on Mac
-- `packages/core/test/plano-de-instalacao.test.ts` — an item skipped for lack of a command does not pull a prerequisite (R19); risk, `none`, PyTorch and new-project warnings with the catalog's limit, without skipped items (R15, R22)
-- `packages/core/test/plano-de-instalacao.test.ts` — `cloneOf` in `repo` and `skilldir` (R10, R11); `packages/core/test/pasta-do-clone.test.ts`, `packages/cli/test/pasta-do-clone.test.ts` and `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — an existing folder of another address fails without changing, a clone of the same address is used, also in a worktree and in a submodule (R24)
+- `packages/core/test/install-plan.test.ts` — an item skipped for lack of a command does not pull a prerequisite (R19); risk, `none`, PyTorch and new-project warnings with the catalog's limit, without skipped items (R15, R22)
+- `packages/core/test/install-plan.test.ts` — `cloneOf` in `repo` and `skilldir` (R10, R11); `packages/core/test/clone-folder.test.ts`, `packages/cli/test/pasta-do-clone.test.ts` and `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — an existing folder of another address fails without changing, a clone of the same address is used, also in a worktree and in a submodule (R24)
 - No test for `found: null` (R16).
 
 ## Known failures

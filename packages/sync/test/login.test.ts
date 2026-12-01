@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { criarLoginDesktop, pkce } from '../src/node.ts'
-import { criarLoginWeb, type GoogleOAuth2 } from '../src/web.ts'
-import { ESCOPOS, ErroConta } from '../src/google.ts'
+import { createDesktopLogin, pkce } from '../src/node.ts'
+import { createWebLogin, type GoogleOAuth2 } from '../src/web.ts'
+import { SCOPES, AccountError } from '../src/google.ts'
 import { createHash } from 'node:crypto'
 
-const usuario = { sub: '42', email: 'ana@exemplo.com', name: 'Ana', picture: 'https://foto/ana.png' }
+const user = { sub: '42', email: 'ana@exemplo.com', name: 'Ana', picture: 'https://foto/ana.png' }
 
-function googleFalso(escopo = ESCOPOS.join(' ')) {
+function fakeGoogle(scope = SCOPES.join(' ')) {
   const trocas: URLSearchParams[] = []
   const revogados: string[] = []
   const f = (async (url: string, init: RequestInit = {}) => {
@@ -15,9 +15,9 @@ function googleFalso(escopo = ESCOPOS.join(' ')) {
       const p = new URLSearchParams(String(init.body))
       trocas.push(p)
       if (p.get('grant_type') === 'refresh_token' && p.get('refresh_token') === 'morto') return Response.json({ error: 'invalid_grant' }, { status: 400 })
-      return Response.json({ access_token: 'acesso-' + trocas.length, expires_in: 3600, refresh_token: 'refresh-1', scope: escopo })
+      return Response.json({ access_token: 'acesso-' + trocas.length, expires_in: 3600, refresh_token: 'refresh-1', scope: scope })
     }
-    if (url.includes('/userinfo')) return Response.json(usuario)
+    if (url.includes('/userinfo')) return Response.json(user)
     if (url.includes('/revoke')) {
       revogados.push(new URLSearchParams(String(init.body)).get('token')!)
       return new Response('')
@@ -27,23 +27,23 @@ function googleFalso(escopo = ESCOPOS.join(' ')) {
   return { f, trocas, revogados }
 }
 
-function cofreMemoria() {
-  let valor: string | null = null
-  return { ler: async () => valor, gravar: async (v: string | null) => void (valor = v), get: () => valor }
+function memoryVault() {
+  let value: string | null = null
+  return { ler: async () => value, gravar: async (v: string | null) => void (value = v), get: () => value }
 }
 
-describe('login no app do computador', () => {
-  it('PKCE: challenge é o SHA-256 do verifier', () => {
+describe('sign-in in the desktop app', () => {
+  it('PKCE: the challenge is the SHA-256 of the verifier', () => {
     const { verifier, challenge } = pkce()
-    const esperado = createHash('sha256').update(verifier).digest('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-    expect(challenge).toBe(esperado)
+    const expected = createHash('sha256').update(verifier).digest('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    expect(challenge).toBe(expected)
     expect(verifier.length).toBeGreaterThanOrEqual(43)
   })
 
-  it('abre o navegador, recebe o código no 127.0.0.1, guarda no cofre e renova sozinho', async () => {
-    const g = googleFalso()
-    const cofre = cofreMemoria()
-    const login = criarLoginDesktop({
+  it('opens the browser, receives the code on 127.0.0.1, stores it in the vault and renews by itself', async () => {
+    const g = fakeGoogle()
+    const cofre = memoryVault()
+    const login = createDesktopLogin({
       clientId: 'id',
       clientSecret: 'segredo',
       cofre,
@@ -52,11 +52,11 @@ describe('login no app do computador', () => {
         const u = new URL(url)
         expect(u.searchParams.get('code_challenge_method')).toBe('S256')
         expect(u.searchParams.get('access_type')).toBe('offline')
-        const volta = new URL(u.searchParams.get('redirect_uri')!)
-        expect(volta.hostname).toBe('127.0.0.1')
+        const callback = new URL(u.searchParams.get('redirect_uri')!)
+        expect(callback.hostname).toBe('127.0.0.1')
         // a request without the right state is ignored
-        await globalThis.fetch(`${volta.origin}/?code=falso&state=outro`)
-        setTimeout(() => void globalThis.fetch(`${volta.origin}/?code=c0d1g0&state=${u.searchParams.get('state')}`), 10)
+        await globalThis.fetch(`${callback.origin}/?code=falso&state=outro`)
+        setTimeout(() => void globalThis.fetch(`${callback.origin}/?code=c0d1g0&state=${u.searchParams.get('state')}`), 10)
       },
     })
     const u = await login.entrar()
@@ -72,12 +72,12 @@ describe('login no app do computador', () => {
     await expect(login.token()).rejects.toMatchObject({ codigo: 'sem-login' })
   })
 
-  it('sem a permissão do Drive, recusa e revoga', async () => {
-    const g = googleFalso('openid email profile')
-    const login = criarLoginDesktop({
+  it('without the Drive permission, refuses and revokes', async () => {
+    const g = fakeGoogle('openid email profile')
+    const login = createDesktopLogin({
       clientId: 'id',
       clientSecret: 'segredo',
-      cofre: cofreMemoria(),
+      cofre: memoryVault(),
       fetch: g.f,
       abrirNavegador: (url) => {
         const u = new URL(url)
@@ -88,20 +88,20 @@ describe('login no app do computador', () => {
     expect(g.revogados).toEqual(['refresh-1'])
   })
 
-  it('refresh token revogado limpa o cofre e pede login', async () => {
-    const g = googleFalso()
-    const cofre = cofreMemoria()
+  it('a revoked refresh token clears the vault and asks to sign in', async () => {
+    const g = fakeGoogle()
+    const cofre = memoryVault()
     await cofre.gravar(JSON.stringify({ refreshToken: 'morto', usuario: { id: '1', email: '', nome: 'X' } }))
-    const login = criarLoginDesktop({ clientId: 'id', clientSecret: 's', cofre, fetch: g.f, abrirNavegador: () => undefined })
-    await expect(login.token()).rejects.toBeInstanceOf(ErroConta)
+    const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', cofre, fetch: g.f, abrirNavegador: () => undefined })
+    await expect(login.token()).rejects.toBeInstanceOf(AccountError)
     expect(cofre.get()).toBeNull()
   })
 
-  it('esquecer apaga o cofre e o token da memória sem revogar no Google', async () => {
-    const g = googleFalso()
-    const cofre = cofreMemoria()
+  it('forget deletes the vault and the token from memory without revoking at Google', async () => {
+    const g = fakeGoogle()
+    const cofre = memoryVault()
     await cofre.gravar(JSON.stringify({ refreshToken: 'refresh-1', usuario: { id: '1', email: '', nome: 'X' } }))
-    const login = criarLoginDesktop({ clientId: 'id', clientSecret: 's', cofre, fetch: g.f, abrirNavegador: () => undefined })
+    const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', cofre, fetch: g.f, abrirNavegador: () => undefined })
     expect(await login.token()).toBe('acesso-1')
     await login.esquecer()
     expect(g.revogados).toEqual([])
@@ -109,57 +109,57 @@ describe('login no app do computador', () => {
     await expect(login.token()).rejects.toMatchObject({ codigo: 'sem-login' })
   })
 
-  it('cancelar desiste do login em andamento', async () => {
-    const login = criarLoginDesktop({ clientId: 'id', clientSecret: 's', cofre: cofreMemoria(), fetch: googleFalso().f, abrirNavegador: () => setTimeout(() => login.cancelar(), 5) })
+  it('cancel gives up on the sign-in in progress', async () => {
+    const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', cofre: memoryVault(), fetch: fakeGoogle().f, abrirNavegador: () => setTimeout(() => login.cancelar(), 5) })
     await expect(login.entrar()).rejects.toMatchObject({ codigo: 'cancelado' })
   })
 })
 
-describe('login no site', () => {
-  function gisFalso(resposta: Record<string, unknown>) {
-    let pedidos = 0
+describe('sign-in on the site', () => {
+  function fakeGis(response: Record<string, unknown>) {
+    let requests = 0
     const g: GoogleOAuth2 = {
       initTokenClient: (cfg) => ({
         requestAccessToken: () => {
-          pedidos++
-          setTimeout(() => cfg.callback(resposta as never), 0)
+          requests++
+          setTimeout(() => cfg.callback(response as never), 0)
         },
       }),
     }
-    return { g, pedidos: () => pedidos }
+    return { g, pedidos: () => requests }
   }
-  const memoria = () => {
+  const memory = () => {
     const m = new Map<string, string>()
     return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
   }
 
-  it('entra, guarda a sessão, avisa e sai', async () => {
-    const g = googleFalso()
-    const gis = gisFalso({ access_token: 'web-1', expires_in: 3600, scope: ESCOPOS.join(' ') })
-    let agora = 1_000_000
-    const login = criarLoginWeb({ clientId: 'id', armazenamento: memoria(), carregar: async () => gis.g, fetch: g.f, agora: () => agora })
-    const vistos: unknown[] = []
-    login.aoMudar((s) => vistos.push(s?.usuario.nome ?? null))
+  it('signs in, stores the session, notifies and signs out', async () => {
+    const g = fakeGoogle()
+    const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })
+    let now = 1_000_000
+    const login = createWebLogin({ clientId: 'id', armazenamento: memory(), carregar: async () => gis.g, fetch: g.f, agora: () => now })
+    const seen: unknown[] = []
+    login.aoMudar((s) => seen.push(s?.usuario.nome ?? null))
     await login.preparar()
     const s = await login.entrar()
     expect(s.usuario.nome).toBe('Ana')
     expect(await login.token()).toBe('web-1')
-    agora += 3600_000
+    now += 3600_000
     expect(login.sessao()).toBeNull()
     expect(login.ultimoUsuario()?.email).toBe('ana@exemplo.com')
     await expect(login.token()).rejects.toMatchObject({ codigo: 'sem-login' })
     await login.sair()
     expect(g.revogados).toEqual(['web-1'])
-    expect(vistos).toEqual(['Ana', null])
+    expect(seen).toEqual(['Ana', null])
   })
 
-  it('sem a permissão do Drive, não entra', async () => {
-    const gis = gisFalso({ access_token: 'w', expires_in: 3600, scope: 'openid email' })
-    const login = criarLoginWeb({ clientId: 'id', armazenamento: memoria(), carregar: async () => gis.g, fetch: googleFalso().f })
+  it('without the Drive permission, does not sign in', async () => {
+    const gis = fakeGis({ access_token: 'w', expires_in: 3600, scope: 'openid email' })
+    const login = createWebLogin({ clientId: 'id', armazenamento: memory(), carregar: async () => gis.g, fetch: fakeGoogle().f })
     await expect(login.entrar()).rejects.toMatchObject({ codigo: 'negado' })
   })
 
-  it('sem client ID, o login nem é criado', () => {
-    expect(() => criarLoginWeb({ clientId: '' })).toThrow(ErroConta)
+  it('without a client ID, the sign-in is not even created', () => {
+    expect(() => createWebLogin({ clientId: '' })).toThrow(AccountError)
   })
 })

@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ACESSOS, ALVOS, USOS } from "../packages/core/src/filtros.ts";
+import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 
 const TIPOS_INSTALACAO = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -138,9 +138,9 @@ export function validarFiltros(item, onde) {
     if (v === undefined) return;
     if (!Array.isArray(v) || !v.length || new Set(v).size !== v.length || !v.every((x) => valores.includes(x))) erros.push(`${onde}: "${campo}" precisa ser uma lista sem repetição com: ${valores.join(", ")}`);
   };
-  doConjunto("usos", USOS);
-  doConjunto("alvos", ALVOS);
-  if (item.acesso !== undefined && !ACESSOS.includes(item.acesso)) erros.push(`${onde}: "acesso" é um destes: ${ACESSOS.join(", ")}`);
+  doConjunto("usos", USES);
+  doConjunto("alvos", TARGETS);
+  if (item.acesso !== undefined && !ACCESS_TYPES.includes(item.acesso)) erros.push(`${onde}: "acesso" é um destes: ${ACCESS_TYPES.join(", ")}`);
   if (item.offline !== undefined && ![0, 1, true, false].includes(item.offline)) erros.push(`${onde}: "offline" é 1 (funciona sem internet) ou 0 (precisa de internet)`);
   if (item.disco !== undefined && !(typeof item.disco === "number" && item.disco > 0 && item.disco <= 2000)) erros.push(`${onde}: "disco" é o espaço livre que ele pede, em GB (de 0,1 a 2000)`);
   return erros;

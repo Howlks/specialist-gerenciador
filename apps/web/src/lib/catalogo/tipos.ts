@@ -1,5 +1,5 @@
 // Types of the public catalog (catalog/catalog.json), the same file the CLI and the app use.
-import type { Previa, VideoCriador } from '@specialist-agent/core/midia'
+import type { Preview, CreatorVideo } from '@specialist-agent/core/media'
 
 
 export type Ambiente = 'chat' | 'ccweb' | 'ccpc' | 'app'
@@ -110,9 +110,9 @@ export interface Item {
   run?: string
   note?: string
   /** Creator videos (YouTube or Instagram), loaded only after the click. */
-  videos?: VideoCriador[]
+  videos?: CreatorVideo[]
   /** The same request without and with the item. */
-  previa?: Previa
+  previa?: Preview
   en?: TextosEn
   /** Advanced use: shows the "risco" warning (and "rede", when the item opens a network port) before installing. */
   avancado?: number | boolean
@@ -140,9 +140,9 @@ export interface Pack {
   pitch?: string
   house?: number | boolean
   mods: string[]
-  videos?: VideoCriador[]
+  videos?: CreatorVideo[]
   /** The same request without and with the pack. */
-  previa?: Previa
+  previa?: Preview
   /** Advanced-use pack: shows the "risco" warning before installing. */
   avancado?: number | boolean
   risco?: string

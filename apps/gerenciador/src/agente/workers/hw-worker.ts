@@ -1,7 +1,7 @@
 // Runs in a separate thread: detecting the GPU can take a few seconds and must not freeze the window.
 import { homedir } from 'node:os'
 import { parentPort, workerData } from 'node:worker_threads'
-import { detectHardware, discoLivreGB } from '@specialist-agent/core/node/hardware'
+import { detectHardware, freeDiskGB } from '@specialist-agent/core/node/hardware'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { PRE_ORDER } from '@specialist-agent/core/prereqs'
 import type { Hardware, OS, PC } from '../../shared/types.ts'
@@ -24,5 +24,5 @@ for (const id of PRE_ORDER) {
   }
 }
 // Free space on the disk of the base folder, where the items are installed (for the "roda no meu PC" filter).
-const discoLivre = discoLivreGB(base || homedir())
+const discoLivre = freeDiskGB(base || homedir())
 parentPort?.postMessage({ pc, prereqs, discoLivre } satisfies Hardware)

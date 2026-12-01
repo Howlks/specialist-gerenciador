@@ -4,12 +4,12 @@
 
 ## What it does
 
-Shows the whole catalog inside the manager, with the same filter as the website. The difference is that here the filter knows what is installed and what fits on this computer. The filter rule lives in `packages/core/src/filtros.ts`.
+Shows the whole catalog inside the manager, with the same filter as the website. The difference is that here the filter knows what is installed and what fits on this computer. The filter rule lives in `packages/core/src/filters.ts`.
 
 ## Rules
 
-R1. Uses the same functions as the website: `filtrar`, `entradasDeItens`, `valoresDaFaceta`, `paraParams` and `deParams`.
-R2. Bar: search, order (the core's `ORDENS`), "Roda no meu PC" (Runs on my PC) chip with a count and "Filtros (n)" (Filters (n)) button. The "Limpar tudo" (Clear all) button only shows with an active filter or search, and keeps the order.
+R1. Uses the same functions as the website: `filterEntries`, `itemEntries`, `facetValues`, `toParams` and `fromParams`.
+R2. Bar: search, order (the core's `SORT_ORDERS`), "Roda no meu PC" (Runs on my PC) chip with a count and "Filtros (n)" (Filters (n)) button. The "Limpar tudo" (Clear all) button only shows with an active filter or search, and keeps the order.
 R3. The panel opens on its own if a filter is already set on entry; otherwise, the list comes first.
 R4. Groups, in this order: status, type, target, use, system, GPU, environment, security, media, size, network, access, category, license, language. A group with no value is hidden from the panel.
 R5. Each value shows the count. A value with zero is disabled.
@@ -34,8 +34,8 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 - `apps/gerenciador/src/interface/src/state/store.ts:124` — reading `#descobrir`
 - `apps/gerenciador/src/interface/src/hooks/useVerdict.ts` — PC verdict
 - `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — verdict rule in the window
-- `packages/core/src/filtros.ts` — the filter
-- `packages/core/src/filtros-textos.ts:85` — filter texts ("Limpar tudo", "Filtros")
+- `packages/core/src/filters.ts` — the filter
+- `packages/core/src/filter-texts.ts:85` — filter texts ("Limpar tudo", "Filtros")
 
 ## Tests
 

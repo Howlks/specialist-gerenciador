@@ -7,7 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
-import { fotografar, montarCasa } from '../../core/test/casa-falsa.ts'
+import { snapshot, createFakeHome } from '../../core/test/fake-home.ts'
 import { checkFlags, parseArgs, UsageError, COMMANDS } from '../src/args.ts'
 import { iaDoCliente, lerIa } from '../src/controlador.ts'
 import { loadCliCatalog } from '../src/context.ts'
@@ -18,7 +18,7 @@ const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts
 const { catalog } = loadCliCatalog()
 
 /** Runs the real terminal with the fake folder as the home folder and the fake project as the current folder. */
-function rodar(casa: ReturnType<typeof montarCasa>, ...args: string[]) {
+function rodar(casa: ReturnType<typeof createFakeHome>, ...args: string[]) {
   const env = { ...process.env, NO_COLOR: '1', HOME: casa.home, USERPROFILE: casa.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', ENABLE_TOOL_SEARCH: '', SPECIALIST_CATALOG_URL: '' }
   const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: casa.projeto, timeout: 60000 })
   return { code: p.status, out: p.stdout, err: p.stderr }
@@ -84,7 +84,7 @@ describe('conector MCP: modo compacto', { timeout: 30000 }, () => {
 
 describe('conector MCP: achar, carregar e ativar perfil', { timeout: 30000 }, () => {
   it('a IA vem do initialize; achar_skills acha na biblioteca e carregar_skill devolve as instruções', async () => {
-    const casa = montarCasa()
+    const casa = createFakeHome()
     const ctl = criarControlador({ home: casa.home, projeto: casa.projeto, env: {}, os: 'linux', catalog })
     ctl.guardar(['remotion-video', 'vid@mkt'], { ia: 'claude' })
     ctl.guardar(['cursor-web'], { ia: 'cursor' })
@@ -94,7 +94,7 @@ describe('conector MCP: achar, carregar e ativar perfil', { timeout: 30000 }, ()
     const chamar = async (name: string, args: Record<string, unknown>) => JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name, arguments: args } }, tools, 'v1', opcoes)) as any).result.content[0].text)
 
     // Before initialize the client is unknown: nothing changes and the response lists the supported clients.
-    const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
+    const foto = () => snapshot(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const antes = foto()
     const semInit = { ativar: await chamar('ativar_perfil', { nome: 'video' }), achar: await chamar('achar_skills', { tarefa: 'video with captions' }), carregar: await chamar('carregar_skill', { id: 'claude:skill:remotion-video' }) }
     expect(semInit.ativar.error).toMatch(/claude-code.*cursor.*codex/)
@@ -146,7 +146,7 @@ describe('conector MCP: achar, carregar e ativar perfil', { timeout: 30000 }, ()
 
 describe('terminal: contexto, biblioteca e perfil', { timeout: 120000 }, () => {
   it('contexto mostra uma tabela por IA, o total e onde economizar', () => {
-    const casa = montarCasa()
+    const casa = createFakeHome()
     const r = rodar(casa, 'contexto')
     expect(r.code).toBe(0)
     for (const t of ['Claude Code', 'Cursor', 'Codex', 'Sempre carregado', 'remotion-video', 'Para gastar menos', 'biblioteca guardar cursor:mcp:figma']) expect(r.out).toContain(t)
@@ -157,8 +157,8 @@ describe('terminal: contexto, biblioteca e perfil', { timeout: 120000 }, () => {
   })
 
   it('perfil liga e desliga, e --restaurar deixa tudo como antes', () => {
-    const casa = montarCasa()
-    const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
+    const casa = createFakeHome()
+    const foto = () => snapshot(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const antes = foto()
     const sim = rodar(casa, 'perfil', 'video', '--simular')
     expect(sim.out).toMatch(/simulação/)
@@ -178,8 +178,8 @@ describe('terminal: contexto, biblioteca e perfil', { timeout: 120000 }, () => {
   })
 
   it('biblioteca sem --ia confere os alvos: inexistente ou ambíguo sai com 1 e nada muda (R13)', () => {
-    const casa = montarCasa()
-    const foto = () => fotografar(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
+    const casa = createFakeHome()
+    const foto = () => snapshot(casa.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const antes = foto()
     const inexistente = rodar(casa, 'biblioteca', 'guardar', 'frontend-ui', 'nao-existe')
     expect(inexistente.code).toBe(1)
@@ -198,7 +198,7 @@ describe('terminal: contexto, biblioteca e perfil', { timeout: 120000 }, () => {
   })
 
   it('biblioteca guarda e devolve pelo nome, e fixar vale para os perfis', () => {
-    const casa = montarCasa()
+    const casa = createFakeHome()
     const toml = readFileSync(join(casa.home, '.codex', 'config.toml'), 'utf8')
     expect(rodar(casa, 'biblioteca', 'guardar', 'blender', '--ia', 'codex').code).toBe(0)
     expect(readFileSync(join(casa.home, '.codex', 'config.toml'), 'utf8')).toMatch(/\[mcp_servers\.blender\]\nenabled = false/)

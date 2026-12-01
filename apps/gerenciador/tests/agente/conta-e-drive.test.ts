@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { URLS } from '@specialist-agent/sync/google'
-import { perfilVazio, type Perfil } from '@specialist-agent/sync/perfil'
+import { emptyProfile, type Profile } from '@specialist-agent/sync/profile'
 import { createAccount, type AccountDeps } from '../../src/agente/account/account'
 import { createCofre } from '../../src/agente/account/cofre'
 import { criarRpc } from '../../src/agente/rpc'
@@ -28,7 +28,7 @@ function google() {
     if (url === URLS.revogar) return (g.revogados++, new Response(null, { status: 200 }))
     if (g.recusar) return new Response(null, { status: 401 })
     if (url.startsWith(`${URLS.arquivos}?`)) return (g.listagens++, json({ files: [{ id: 'f1' }] }))
-    if (url.startsWith(`${URLS.arquivos}/f1?alt=media`)) return json(perfilVazio())
+    if (url.startsWith(`${URLS.arquivos}/f1?alt=media`)) return json(emptyProfile())
     if (init?.method === 'DELETE') return new Response(null, { status: 204 })
     return json({ id: 'f1' })
   }) as typeof globalThis.fetch
@@ -37,15 +37,15 @@ function google() {
 
 /** With `leituraFalha`, the vault pretends the read failed (EBUSY, EPERM) and returns null, like `cofre.ts`. */
 function montar(fetch: typeof globalThis.fetch, cofre = { valor: GUARDADO as string | null, leituraFalha: false }) {
-  const local = { perfil: perfilVazio() as Perfil, limpou: 0 }
+  const local = { perfil: emptyProfile() as Profile, limpou: 0 }
   const deps: AccountDeps = {
     clientId: 'cliente',
     clientSecret: 'segredo',
     cofre: { ler: async () => (cofre.leituraFalha ? null : cofre.valor), gravar: async (v) => void (cofre.valor = v) },
     local: {
       read: () => local.perfil,
-      write: (p: Perfil) => void (local.perfil = p),
-      clear: () => void ((local.perfil = perfilVazio()), local.limpou++),
+      write: (p: Profile) => void (local.perfil = p),
+      clear: () => void ((local.perfil = emptyProfile()), local.limpou++),
       deviceId: () => 'pc-teste-1',
     } as never,
     fetch,

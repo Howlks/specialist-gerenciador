@@ -40,9 +40,9 @@ R18. With `--compacto`, the tools have a short description, the schema comes wit
 
 ## Tests
 
-- `packages/core/test/controlador-puro.test.ts` — "ranking local (BM25)"
-- `packages/core/test/controlador-adaptadores.test.ts` — router and connector per AI, enabled plugin, router already visible; `:219` — `cmd /c npx` on Windows in the three AIs (R3)
-- `packages/core/test/controlador-biblioteca.test.ts` — router and connector come and go; "roteador sob demanda: achar e carregar"; `:460` and `:487` — the created `npx` entry becomes `cmd /c npx`, and the user's one stays (R3)
+- `packages/core/test/controller-pure.test.ts` — "local ranking (BM25)"
+- `packages/core/test/controller-adapters.test.ts` — router and connector per AI, enabled plugin, router already visible; `:219` — `cmd /c npx` on Windows in the three AIs (R3)
+- `packages/core/test/controller-library.test.ts` — router and connector come and go; "on-demand router: find and load"; `:460` and `:487` — the created `npx` entry becomes `cmd /c npx`, and the user's one stays (R3)
 - `packages/cli/test/controlador.test.ts` — client AI and unknown client; "conector MCP: achar, carregar e ativar perfil"; compact mode
 
 ## Known failures

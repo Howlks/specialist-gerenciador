@@ -20,14 +20,14 @@ const ok = (cond: unknown, msg: string) => expect(cond, msg).toBeTruthy()
 const eq = (a: unknown, b: unknown, msg: string) => expect(a, msg).toEqual(b)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 function throws(fn: () => unknown, msg: string, check: (e: any) => boolean = () => true) {
-  let erro: unknown = null
+  let error: unknown = null
   try {
     fn()
   } catch (e) {
-    erro = e
+    error = e
   }
-  expect(erro, msg).toBeTruthy()
-  expect(check(erro), msg).toBe(true)
+  expect(error, msg).toBeTruthy()
+  expect(check(error), msg).toBe(true)
 }
 const rejects = (p: Promise<unknown>, msg: string) => expect(p, msg).rejects.toBeTruthy()
 
@@ -44,14 +44,14 @@ const prereqSteps = (...a: Parameters<typeof prereqStepsReal>) => prereqStepsRea
 const cmds = (steps: Step[]) => steps.flatMap((s) => (s.type === 'shell' ? [s.cmd] : []))
 
 // Small made-up catalog, for cases the real catalog does not have.
-function fakeCatalog(itens: Record<string, unknown>[], pacotes: unknown[] = []): Catalog {
+function fakeCatalog(items: Record<string, unknown>[], pacotes: unknown[] = []): Catalog {
   const base = { versao: 1, limiteEstrelas: 500, categorias: { codigo: 'Código' }, tipos: { plugin: 'Plugin', app: 'Programa' }, ambientes: { ccpc: { nome: 'Claude Code no PC', curto: 'Code no PC' }, app: { nome: 'Programa no PC', curto: 'Programa' } }, prerequisitos: { claude: 'Claude Code', git: 'Git' } }
-  const full = { ...base, itens: itens.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'plugin', env: ['ccpc'], cats: ['codigo'], gh: { estrelas: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), pacotes }
+  const full = { ...base, itens: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'plugin', env: ['ccpc'], cats: ['codigo'], gh: { estrelas: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), pacotes }
   return normalizeCatalog(full as unknown as Catalog)
 }
 
-describe('núcleo', () => {
-  it('catálogo', async () => {
+describe('core', () => {
+  it('catalog', async () => {
     ok(existsSync(CATALOG_PATH), 'existe catalog/catalog.json')
     eq(validateCatalog(JSON.parse(readFileSync(CATALOG_PATH, 'utf8'))), [], 'o catálogo real passa na validação')
     ok(cat.itens.length > 50 && cat.pacotes.length > 10, 'o catálogo tem itens e combos')
@@ -69,9 +69,9 @@ describe('núcleo', () => {
     ok(!matchesSearch(byId.ollama, ['zzqxj'], cat), 'palavra sem parecido não acha')
   })
 
-  it('uso avançado', () => {
-    const reversa = ['remnux-mcp', 'ctf-skills', 'apktool', 'frida', 'objection', 'android-re', 'reverse-api', 'mitmproxy2swagger', 'universal-modder', 'x64dbg-mcp']
-    eq(cat.itens.filter((m) => isAdvanced(m)).map((m) => m.id).sort(), [...reversa].sort(), 'os itens de uso avançado do catálogo')
+  it('advanced use', () => {
+    const reverse = ['remnux-mcp', 'ctf-skills', 'apktool', 'frida', 'objection', 'android-re', 'reverse-api', 'mitmproxy2swagger', 'universal-modder', 'x64dbg-mcp']
+    eq(cat.itens.filter((m) => isAdvanced(m)).map((m) => m.id).sort(), [...reverse].sort(), 'os itens de uso avançado do catálogo')
     eq(cat.pacotes.filter((p) => isAdvanced(p)).map((p) => p.tema), ['reversa', 'reversa', 'reversa', 'reversa', 'reversa'], 'os 5 packs do tema reversa')
     ok(advancedText(byId['x64dbg-mcp'], 'rede').includes('127.0.0.1') && advancedText(byId['x64dbg-mcp'], 'rede', 'en').includes('127.0.0.1'), 'x64dbg-mcp avisa da rede nos dois idiomas')
     ok(advancedText(byId.frida, 'risco', 'en') !== advancedText(byId.frida, 'risco'), 'aviso em inglês')
@@ -81,7 +81,7 @@ describe('núcleo', () => {
     ok(!packHasAdvanced(index.packById['canal']!, byId), 'pack comum sem aviso')
   })
 
-  it('códigos de setup', async () => {
+  it('setup codes', async () => {
     const code = encodeSetup(['ollama', 'open-webui'])
     ok(code.startsWith('SA-'), 'o código começa com SA-')
     eq(decodeCode(code), ['ollama', 'open-webui'], 'SA- volta para os mesmos ids')
@@ -97,7 +97,7 @@ describe('núcleo', () => {
     ok(isSetupCode(code) && !isSetupCode('ollama'), 'reconhece o que é código')
   })
 
-  it('dependências', async () => {
+  it('dependencies', async () => {
     let r = resolveDeps(['claude-motion'], byId)
     eq(r.ids, ['remotion-skills', 'claude-motion'], 'a dependência vem antes de quem precisa dela')
     eq(r.why, { 'remotion-skills': 'claude-motion' }, 'diz quem puxou a dependência')
@@ -110,12 +110,12 @@ describe('núcleo', () => {
     eq(resolveDeps(['x'], loop.byId).ids, ['y', 'x'], 'dependência circular não trava')
   })
 
-  it('alvos e combos', async () => {
+  it('targets and combos', async () => {
     let r: any
-    const metodo = index.packById.metodo
-    eq(resolveTargets(['combo:metodo'], index).ids, metodo.mods, 'combo:<id> vira a lista do combo')
-    eq(resolveTargets(['metodo'], index).ids, metodo.mods, 'o id do combo sozinho também funciona')
-    eq(resolveTargets(['COMBO:metodo'], index).ids, metodo.mods, 'não diferencia maiúsculas')
+    const method = index.packById.metodo
+    eq(resolveTargets(['combo:metodo'], index).ids, method.mods, 'combo:<id> vira a lista do combo')
+    eq(resolveTargets(['metodo'], index).ids, method.mods, 'o id do combo sozinho também funciona')
+    eq(resolveTargets(['COMBO:metodo'], index).ids, method.mods, 'não diferencia maiúsculas')
     eq(resolveTargets([encodeSetup(['ollama', 'buzz'])], index).ids, ['ollama', 'buzz'], 'código SA- como alvo')
     eq(resolveTargets(['ollama', 'combo:ia-local'], index).ids, index.packById['ia-local'].mods, 'não repete itens')
     r = resolveTargets(['olama'], index)
@@ -127,7 +127,7 @@ describe('núcleo', () => {
     eq(r.ids, ['kokoro', 'remotion-skills', 'claude-motion', 'comfyui', 'comfyui-mcp'], 'combo canal com dependências na ordem')
   })
 
-  it('plano por sistema', async () => {
+  it('plan per operating system', async () => {
     let st = itemSteps(byId.ollama, ctx('win'))
     eq([st.steps[0].type, st.steps[0].file, st.steps[0].args], ['exec', 'powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', byId.ollama.i.win]], 'Windows: t:"one" roda pelo PowerShell')
     st = itemSteps(byId.ollama, ctx('mac'))
@@ -211,7 +211,7 @@ describe('núcleo', () => {
     ok(plan.prereqSteps.some((s) => s.label === 'Homebrew'), 'Mac: comando com brew pede o Homebrew')
   })
 
-  it('vereditos (mesma regra do site)', async () => {
+  it('verdicts (same rule as the site)', async () => {
     const profiles: Record<string, any> = {
       rtx: { os: 'win', brand: 'nvidia', vram: 8, ram: 16 },
       mac: { os: 'mac', brand: 'apple', vram: null, ram: 16 },
@@ -241,7 +241,7 @@ describe('núcleo', () => {
     ok(!pcKnown({ brand: 'nvidia', vram: null }) && pcKnown({ brand: 'apple', vram: null }), 'pcKnown igual ao site')
   })
 
-  it('detecção de hardware', async () => {
+  it('hardware detection', async () => {
     eq([parseGPU('NVIDIA GeForce RTX 3060').brand, parseGPU('NVIDIA GeForce RTX 3060').vram], ['nvidia', 12], 'RTX 3060 de mesa = 12 GB')
     eq(parseGPU('NVIDIA GeForce RTX 3050 Laptop GPU').vram, 4, 'RTX 3050 de notebook = 4 GB')
     eq([parseGPU('AMD Radeon RX 6600 XT').brand, parseGPU('AMD Radeon RX 6600 XT').vram], ['amd', 8], 'RX 6600 XT = 8 GB')
@@ -278,7 +278,7 @@ describe('núcleo', () => {
     eq(parseOS('Windows'), 'win', '--sistema aceita "Windows"')
   })
 
-  it('validação e atualização do catálogo', async () => {
+  it('catalog validation and update', async () => {
     const good = JSON.parse(readFileSync(CATALOG_PATH, 'utf8'))
     const broken = (fn) => {
       const copy = structuredClone(good)
@@ -302,10 +302,10 @@ describe('núcleo', () => {
     const fetchOk: any = async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/catalog.json', text: async () => text })
     const got = await downloadCatalog('https://exemplo.com.br/catalog.json', { fetchImpl: fetchOk })
     eq(got.catalog.itens.length, good.itens.length, 'baixa e valida um catálogo')
-    const outroSite: any = async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/catalog.json', text: async () => JSON.stringify({ ...good, site: 'https://estranho.example' }) })
-    await rejects(downloadCatalog('https://exemplo.com.br/catalog.json', { fetchImpl: outroSite, siteEsperado: 'https://exemplo.com.br' }), 'recusa catálogo que aponta para outro site')
-    const futuro: any = async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/catalog.json', text: async () => JSON.stringify({ ...good, atualizadoEm: '2999-01-01' }) })
-    await rejects(downloadCatalog('https://exemplo.com.br/catalog.json', { fetchImpl: futuro }), 'recusa catálogo baixado com data no futuro')
+    const otherSite: any = async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/catalog.json', text: async () => JSON.stringify({ ...good, site: 'https://estranho.example' }) })
+    await rejects(downloadCatalog('https://exemplo.com.br/catalog.json', { fetchImpl: otherSite, siteEsperado: 'https://exemplo.com.br' }), 'recusa catálogo que aponta para outro site')
+    const future: any = async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/catalog.json', text: async () => JSON.stringify({ ...good, atualizadoEm: '2999-01-01' }) })
+    await rejects(downloadCatalog('https://exemplo.com.br/catalog.json', { fetchImpl: future }), 'recusa catálogo baixado com data no futuro')
     eq(validateCatalog({ ...good, atualizadoEm: '2999-01-01' }), [], 'o catálogo que vem junto não é recusado pela data')
     await rejects(downloadCatalog('http://exemplo.com.br/catalog.json', { fetchImpl: fetchOk }), 'recusa http')
     await rejects(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/c.json', text: async () => '<html>' })) as any }), 'recusa o que não é JSON')

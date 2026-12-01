@@ -1,8 +1,8 @@
 'use client'
 // Explore: typo-tolerant search, combinable filters (saved in the URL), counts and order.
 import { useEffect, useMemo, useState } from 'react'
-import { ORDENS, faltaDisco, filtrar, filtrosAtivos, type ContextoFiltro, type Ordem } from '@specialist-agent/core/filtros'
-import { rotuloOrdem, textoFiltro } from '@specialist-agent/core/filtros-textos'
+import { SORT_ORDERS, notEnoughDisk, filterEntries, activeFilterCount, type FilterContext, type SortOrder } from '@specialist-agent/core/filters'
+import { orderLabel, filterText } from '@specialist-agent/core/filter-texts'
 import { CATALOGO, LIMITE_ESTRELAS, itemPorId } from '@/lib/catalogo'
 import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -34,7 +34,7 @@ export function useTelaPequena(): boolean {
 const ATR = new Map(ENTRADAS_ITENS.map((e) => [e.id, e.atr]))
 
 /** What the filter needs to know about the user: whether each item runs on their PC and what they already have installed. */
-export function useContextoFiltro(): ContextoFiltro {
+export function useContextoFiltro(): FilterContext {
   const T = useT()
   const vered = useVeredito()
   const { have, pc } = useEstado()
@@ -47,7 +47,7 @@ export function useContextoFiltro(): ContextoFiltro {
       lang: T.lang,
       naoCabe: (id: string) => {
         const m = itemPorId(id)
-        return !!m && (vered(m).k === 'no' || faltaDisco(ATR.get(id)!, livre))
+        return !!m && (vered(m).k === 'no' || notEnoughDisk(ATR.get(id)!, livre))
       },
       estado: (id: string) => (have.includes(id) || conta.computadoresCom(id).length ? 'instalado' : null),
     }
@@ -60,13 +60,13 @@ export function BotaoCopiarFiltro() {
   const avisar = useToast()
   const copiar = () => {
     void navigator.clipboard?.writeText(location.href).then(
-      () => avisar(textoFiltro('copiado', T.lang)),
+      () => avisar(filterText('copiado', T.lang)),
       () => undefined,
     )
   }
   return (
     <Botao tamanho="sm" icone="copy" onClick={copiar}>
-      {textoFiltro('copiar', T.lang)}
+      {filterText('copiar', T.lang)}
     </Botao>
   )
 }
@@ -78,8 +78,8 @@ export function Explorar() {
   const pequena = useTelaPequena()
   const [aberto, setAberto] = useState(true)
   useEffect(() => setAberto(!pequena), [pequena])
-  const r = useMemo(() => filtrar(ENTRADAS_ITENS, f, ctx), [f, ctx])
-  const n = filtrosAtivos(f)
+  const r = useMemo(() => filterEntries(ENTRADAS_ITENS, f, ctx), [f, ctx])
+  const n = activeFilterCount(f)
   return (
     <div className="tela">
       <CabecalhoSecao titulo={T.t('ex.h')} sub={T.t('ex.sub', { date: T.data(CATALOGO.atualizadoEm) })} principal />
@@ -96,8 +96,8 @@ export function Explorar() {
               <Icone nome="search" />
               <input type="search" placeholder={T.t('ex.qph')} aria-label={T.t('ex.qaria')} autoComplete="off" value={f.q} onChange={(e) => mudar((x) => ({ ...x, q: e.target.value }))} />
             </label>
-            <select aria-label={textoFiltro('ordem', T.lang)} value={f.ordem} onChange={(e) => mudar((x) => ({ ...x, ordem: e.target.value as Ordem }))}>
-              {ORDENS.map((o) => <option key={o} value={o}>{rotuloOrdem(o, T.lang)}</option>)}
+            <select aria-label={filterText('ordem', T.lang)} value={f.ordem} onChange={(e) => mudar((x) => ({ ...x, ordem: e.target.value as SortOrder }))}>
+              {SORT_ORDERS.map((o) => <option key={o} value={o}>{orderLabel(o, T.lang)}</option>)}
             </select>
           </div>
           <div className={s.resumo}>
@@ -116,7 +116,7 @@ export function Explorar() {
             {(n > 0 || f.q) && (
               <span className="row-btns">
                 <Botao tamanho="sm" onClick={limpar}>
-                  {textoFiltro('limpar', T.lang)}
+                  {filterText('limpar', T.lang)}
                 </Botao>
                 <BotaoCopiarFiltro />
               </span>
@@ -129,7 +129,7 @@ export function Explorar() {
               <span>
                 {T.t('ex.none')}{' '}
                 <button type="button" className="link" onClick={limpar}>
-                  {textoFiltro('limpar', T.lang)}
+                  {filterText('limpar', T.lang)}
                 </button>
               </span>
             </Vazio>

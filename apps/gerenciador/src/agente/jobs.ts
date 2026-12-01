@@ -1,6 +1,6 @@
 // Job queue: one at a time, with steps, live log, cancel and approval requests.
 import { existsSync, mkdirSync } from 'node:fs'
-import { conferirClone } from '@specialist-agent/core/node/clone'
+import { checkClone } from '@specialist-agent/core/node/clone'
 import type { Approval, Job, JobKind, JobResult, JobStep } from '../shared/types.ts'
 import type { ExecLike } from './exec.ts'
 import { emOperacao } from './files.ts'
@@ -98,7 +98,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     }
     if (s.unlessExists && existsSync(s.unlessExists)) {
       // A folder that already exists is only reused if it is a clone of the same address; nothing in it is changed.
-      if (s.cloneOf && conferirClone(s.unlessExists, s.cloneOf) !== 'mesmo') {
+      if (s.cloneOf && checkClone(s.unlessExists, s.cloneOf) !== 'mesmo') {
         log(j, `! A pasta ${s.unlessExists} já existe e não é um clone de ${s.cloneOf}. Não mexi nela: mova ou apague a pasta e instale de novo. / The folder ${s.unlessExists} already exists and is not a clone of ${s.cloneOf}. I left it alone: move or delete it and install again.`)
         return false
       }

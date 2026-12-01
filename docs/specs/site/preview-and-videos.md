@@ -45,7 +45,7 @@ R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the it
 
 ## Files
 
-- `packages/core/src/midia.ts:37` — accepted links, player, order and pack videos
+- `packages/core/src/media.ts:37` — accepted links, player, order and pack videos
 - `apps/web/src/features/midia/Previa.tsx:21` — preview, credit and empty state
 - `apps/web/src/features/midia/CartaoVideo.tsx:13` — card, player and list
 - `scripts/validar.mjs:66` — preview rules
@@ -64,4 +64,4 @@ R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the it
 - The preview folder is not tied to the item or pack id, although the message says `/previas/<id>/` (`scripts/validar.mjs:56`, `scripts/validar.mjs:75`).
 - "Different" only compares `src`: the same image with another name passes (`scripts/validar.mjs:83`).
 - `clipe.segundos` is only declared: nobody measures the real length of the file (`scripts/validar.mjs:87`).
-- A pack accepts up to 6 `videos` in validar (`scripts/validar.mjs:102`), but the screen cuts at 4 without a warning (`packages/core/src/midia.ts:67`).
+- A pack accepts up to 6 `videos` in validar (`scripts/validar.mjs:102`), but the screen cuts at 4 without a warning (`packages/core/src/media.ts:67`).

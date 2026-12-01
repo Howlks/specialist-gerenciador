@@ -50,7 +50,7 @@ export function prereqSteps(missing: readonly string[], os: OS, env: PrereqEnv, 
   const DOCKER_NOTE = T.docker
   const label = (id: string) => labels[id] || PRE_LABELS[id] || id
   // The label is the one of the id, or the ready text when the step covers several (the single Linux command).
-  const manual = (id: string, text: string, rotulo = label(id)) => steps.push({ type: 'msg', text, label: rotulo, manual: true })
+  const manual = (id: string, text: string, itemLabel = label(id)) => steps.push({ type: 'msg', text, label: itemLabel, manual: true })
   if (os === 'win') {
     const hasWinget = env.has('winget')
     for (const id of missing) {

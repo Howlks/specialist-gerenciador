@@ -12,7 +12,7 @@ const MKT_RE = /^claude plugin marketplace add /
 
 /** Joins path pieces. The terminal and the app pass the join from node:path. */
 export type JoinPath = (...parts: string[]) => string
-const joinSimples: JoinPath = (...parts) => parts.join('/').replace(/\/{2,}/g, '/')
+const simpleJoin: JoinPath = (...parts) => parts.join('/').replace(/\/{2,}/g, '/')
 
 /** 0 = not "marketplace add"; 1 = first time (error is tolerated); 2 = repeated in this session, skip. */
 export function marketplaceState(cmd: string, seen: Set<string>): 0 | 1 | 2 {
@@ -70,7 +70,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const { os, base, home, torch, seen } = ctx
   const T = { ...TXT, ...(ctx.tx || {}) }
   const has = ctx.has || (() => false)
-  const join = ctx.join || joinSimples
+  const join = ctx.join || simpleJoin
   const i = m.i
   const steps: Step[] = []
   if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps }

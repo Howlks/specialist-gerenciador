@@ -1,7 +1,7 @@
 // Preview and creator videos in the manager, with the same rules as the site: the preview images come from the site
 // (never from another address), and the YouTube or Instagram player only loads after the click, without playing on its own.
 import { useState } from 'react'
-import { plataformaDoVideo, playerDoVideo, type Previa as TipoPrevia, type VideoCriador } from '@specialist-agent/core/midia'
+import { videoPlatform, videoPlayer, type Preview as TipoPrevia, type CreatorVideo } from '@specialist-agent/core/media'
 import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
 import { siteUrl } from '../../lib/catalog'
@@ -50,11 +50,11 @@ export function Previa({ previa, resumo }: { previa?: TipoPrevia; resumo: string
   )
 }
 
-function CartaoVideo({ video }: { video: VideoCriador }) {
+function CartaoVideo({ video }: { video: CreatorVideo }) {
   const { t } = useI18n()
   const [tocando, setTocando] = useState(false)
-  const player = playerDoVideo(video.url)
-  const plataforma = plataformaDoVideo(video.url)
+  const player = videoPlayer(video.url)
+  const plataforma = videoPlatform(video.url)
   if (!player || !plataforma) return null
   return (
     <figure className={s.video} data-plataforma={plataforma}>
@@ -83,7 +83,7 @@ function CartaoVideo({ video }: { video: VideoCriador }) {
   )
 }
 
-export function Videos({ videos }: { videos: readonly VideoCriador[] }) {
+export function Videos({ videos }: { videos: readonly CreatorVideo[] }) {
   const { t } = useI18n()
   if (!videos.length) return null
   return (

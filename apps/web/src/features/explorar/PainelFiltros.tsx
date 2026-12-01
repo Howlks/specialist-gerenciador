@@ -3,10 +3,10 @@
 // The most used groups stay open; the others open with a click (or on their own, when they have a checked value).
 import { useState, type ReactNode } from 'react'
 import {
-  PASSOS_CONTRIB, PASSOS_DIAS, PASSOS_ESTRELAS, alternar, filtrosAtivos, valoresDaFaceta,
-  type Entrada, type Faceta, type Filtro, type Resultado,
-} from '@specialist-agent/core/filtros'
-import { rotuloDias, rotuloGrupo, rotuloValor, textoFiltro } from '@specialist-agent/core/filtros-textos'
+  CONTRIB_STEPS, DAY_STEPS, STAR_STEPS, toggle, activeFilterCount, facetValues,
+  type Entry, type Facet, type Filter, type FilterResult,
+} from '@specialist-agent/core/filters'
+import { daysLabel, groupLabel, valueLabel, filterText } from '@specialist-agent/core/filter-texts'
 import { CATALOGO, COR_AMBIENTE, type Ambiente } from '@/lib/catalogo'
 import { useEstado } from '@/lib/estado'
 import { useT } from '@/lib/i18n/IdiomaProvider'
@@ -17,8 +17,8 @@ import { pcConhecido } from '../meu-pc/pc'
 import s from './Explorar.module.css'
 
 /** Groups with many values: only the ones with results (or checked) show. */
-const LONGOS: readonly Faceta[] = ['cat', 'licenca', 'linguagem']
-const ABERTOS: readonly Faceta[] = ['tipo', 'alvo', 'uso', 'so']
+const LONGOS: readonly Facet[] = ['cat', 'licenca', 'linguagem']
+const ABERTOS: readonly Facet[] = ['tipo', 'alvo', 'uso', 'so']
 
 function Grupo({ titulo, ativos, aberto, children }: { titulo: string; ativos: number; aberto?: boolean; children: ReactNode }) {
   const [abrir, setAbrir] = useState(!!aberto || ativos > 0)
@@ -34,11 +34,11 @@ function Grupo({ titulo, ativos, aberto, children }: { titulo: string; ativos: n
 }
 
 interface Props {
-  f: Filtro
-  mudar: (novo: Filtro | ((f: Filtro) => Filtro)) => void
+  f: Filter
+  mudar: (novo: Filter | ((f: Filter) => Filter)) => void
   limpar: () => void
-  r: Resultado
-  entradas: readonly Entrada[]
+  r: FilterResult
+  entradas: readonly Entry[]
   /** Packs: no "projetos novos" (it only applies to items). */
   packs?: boolean
 }
@@ -48,17 +48,17 @@ export function PainelFiltros({ f, mudar, limpar, r, entradas, packs }: Props) {
   const { pc } = useEstado()
   const { abrir } = useJanelas()
   const lang = T.lang
-  const n = filtrosAtivos(f)
-  const rotulo = (k: Faceta, v: string) =>
-    k === 'tipo' ? T.kindL(v) : k === 'cat' ? T.catL(v) : k === 'env' ? T.envL(v, 'curto') : rotuloValor(k, v, lang)
-  const facetas = (k: Faceta) => {
+  const n = activeFilterCount(f)
+  const rotulo = (k: Facet, v: string) =>
+    k === 'tipo' ? T.kindL(v) : k === 'cat' ? T.catL(v) : k === 'env' ? T.envL(v, 'curto') : valueLabel(k, v, lang)
+  const facetas = (k: Facet) => {
     const cont = r.contagens.f[k]
     const marcados = f.f[k] || []
-    const valores = valoresDaFaceta(k, entradas, CATALOGO).filter((v) => marcados.includes(v) || cont[v] || !LONGOS.includes(k))
+    const valores = facetValues(k, entradas, CATALOGO).filter((v) => marcados.includes(v) || cont[v] || !LONGOS.includes(k))
     if (!valores.length) return null
     return (
-      <Grupo key={k} titulo={rotuloGrupo(k, lang)} ativos={marcados.length} aberto={ABERTOS.includes(k)}>
-        <Chips rotulo={rotuloGrupo(k, lang)}>
+      <Grupo key={k} titulo={groupLabel(k, lang)} ativos={marcados.length} aberto={ABERTOS.includes(k)}>
+        <Chips rotulo={groupLabel(k, lang)}>
           {valores.map((v) => (
             <Chip
               key={v}
@@ -67,7 +67,7 @@ export function PainelFiltros({ f, mudar, limpar, r, entradas, packs }: Props) {
               desligado={!cont[v]}
               cor={k === 'env' ? COR_AMBIENTE[v as Ambiente] : undefined}
               title={k === 'env' ? `${T.envL(v, 'nome')}. ${T.envL(v, 'desc')}` : undefined}
-              aoClicar={() => mudar((x) => alternar(x, k, v))}
+              aoClicar={() => mudar((x) => toggle(x, k, v))}
             >
               {rotulo(k, v)}
             </Chip>
@@ -80,18 +80,18 @@ export function PainelFiltros({ f, mudar, limpar, r, entradas, packs }: Props) {
   return (
     <div className={s.filtros}>
       <div className={s.topoFiltros}>
-        <b>{textoFiltro('filtros', lang)}{n ? ` (${n})` : ''}</b>
+        <b>{filterText('filtros', lang)}{n ? ` (${n})` : ''}</b>
         {(n > 0 || f.q) && (
           <Botao tamanho="sm" onClick={limpar}>
-            {textoFiltro('limpar', lang)}
+            {filterText('limpar', lang)}
           </Botao>
         )}
       </div>
       <div className={s.marcas}>
-        <label className="check" title={textoFiltro('cabeDica', lang)}>
+        <label className="check" title={filterText('cabeDica', lang)}>
           <input type="checkbox" checked={f.cabe} onChange={(e) => mudar((x) => ({ ...x, cabe: e.target.checked }))} />
           <span>
-            {textoFiltro('cabe', lang)} <span className={s.n}>{r.contagens.cabe}</span>
+            {filterText('cabe', lang)} <span className={s.n}>{r.contagens.cabe}</span>
           </span>
         </label>
         {!pcConhecido(pc) && (
@@ -108,45 +108,45 @@ export function PainelFiltros({ f, mudar, limpar, r, entradas, packs }: Props) {
       {facetas('gpu')}
       {facetas('env')}
       {facetas('cat')}
-      <Grupo titulo={textoFiltro('estrelas', lang)} ativos={(f.estrelasMin ? 1 : 0) + (f.estrelasMax ? 1 : 0) + (f.contrib ? 1 : 0)}>
+      <Grupo titulo={filterText('estrelas', lang)} ativos={(f.estrelasMin ? 1 : 0) + (f.estrelasMax ? 1 : 0) + (f.contrib ? 1 : 0)}>
         <div className={s.faixa}>
           <label>
-            <span>{textoFiltro('de', lang)}</span>
+            <span>{filterText('de', lang)}</span>
             <select value={f.estrelasMin} onChange={(e) => mudar((x) => ({ ...x, estrelasMin: Number(e.target.value) }))}>
-              {PASSOS_ESTRELAS.map((v) => (
+              {STAR_STEPS.map((v) => (
                 <option key={v} value={v}>
-                  {v ? num(v) : textoFiltro('qualquer', lang)} ({r.contagens.estrelas[v] ?? 0})
+                  {v ? num(v) : filterText('qualquer', lang)} ({r.contagens.estrelas[v] ?? 0})
                 </option>
               ))}
             </select>
           </label>
           <label>
-            <span>{textoFiltro('ate', lang)}</span>
+            <span>{filterText('ate', lang)}</span>
             <select value={f.estrelasMax} onChange={(e) => mudar((x) => ({ ...x, estrelasMax: Number(e.target.value) }))}>
-              {[0, ...PASSOS_ESTRELAS.slice(1)].map((v) => (
+              {[0, ...STAR_STEPS.slice(1)].map((v) => (
                 <option key={v} value={v}>
-                  {v ? num(v) : textoFiltro('qualquer', lang)}
+                  {v ? num(v) : filterText('qualquer', lang)}
                 </option>
               ))}
             </select>
           </label>
         </div>
         <label className={s.faixaUma}>
-          <span>{textoFiltro('contrib', lang)}</span>
+          <span>{filterText('contrib', lang)}</span>
           <select value={f.contrib} onChange={(e) => mudar((x) => ({ ...x, contrib: Number(e.target.value) }))}>
-            {PASSOS_CONTRIB.map((v) => (
+            {CONTRIB_STEPS.map((v) => (
               <option key={v} value={v}>
-                {v ? T.t('ex.orMore', { n: num(v) }) : textoFiltro('qualquer', lang)}
+                {v ? T.t('ex.orMore', { n: num(v) }) : filterText('qualquer', lang)}
               </option>
             ))}
           </select>
         </label>
       </Grupo>
-      <Grupo titulo={textoFiltro('dias', lang)} ativos={f.dias ? 1 : 0}>
-        <select aria-label={textoFiltro('dias', lang)} value={f.dias} onChange={(e) => mudar((x) => ({ ...x, dias: Number(e.target.value) }))}>
-          {PASSOS_DIAS.map((d) => (
+      <Grupo titulo={filterText('dias', lang)} ativos={f.dias ? 1 : 0}>
+        <select aria-label={filterText('dias', lang)} value={f.dias} onChange={(e) => mudar((x) => ({ ...x, dias: Number(e.target.value) }))}>
+          {DAY_STEPS.map((d) => (
             <option key={d} value={d}>
-              {rotuloDias(d, lang)} ({r.contagens.dias[d] ?? 0})
+              {daysLabel(d, lang)} ({r.contagens.dias[d] ?? 0})
             </option>
           ))}
         </select>
@@ -158,11 +158,11 @@ export function PainelFiltros({ f, mudar, limpar, r, entradas, packs }: Props) {
       {facetas('acesso')}
       {facetas('licenca')}
       {facetas('linguagem')}
-      <Grupo titulo={textoFiltro('mais', lang)} ativos={(f.apoio ? 1 : 0) + (f.novos ? 1 : 0)}>
+      <Grupo titulo={filterText('mais', lang)} ativos={(f.apoio ? 1 : 0) + (f.novos ? 1 : 0)}>
         <label className="check">
           <input type="checkbox" checked={f.apoio} onChange={(e) => mudar((x) => ({ ...x, apoio: e.target.checked }))} />
           <span>
-            {textoFiltro('apoio', lang)} <span className={s.n}>{r.contagens.apoio}</span>
+            {filterText('apoio', lang)} <span className={s.n}>{r.contagens.apoio}</span>
           </span>
         </label>
         {!packs && (

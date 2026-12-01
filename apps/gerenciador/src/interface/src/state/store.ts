@@ -1,5 +1,5 @@
 // Window state in a single place. The components read slices with useUi() and only redraw when the slice changes.
-import { deParams, filtroVazio, type Filtro } from '@specialist-agent/core/filtros'
+import { fromParams, emptyFilter, type Filter } from '@specialist-agent/core/filters'
 import type { Catalog, CatalogItem } from '../../../shared/catalog'
 import type {
   AccountState,
@@ -45,7 +45,7 @@ interface Toast {
 export interface Filters {
   installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string }
   /** Discover: the same filter as the site (groups, ranges, search and order), kept in the # of the window. */
-  discover: Filtro
+  discover: Filter
   packs: { tema: string }
 }
 
@@ -121,9 +121,9 @@ export function createStore(initial: UiState): Store {
 
 /** #descobrir?tipo=skill&so=win opens Discover with that filter (the link can be saved and opened again). */
 export const HASH_DESCOBRIR = '#descobrir'
-export function descobrirNoEndereco(hash = typeof location === 'undefined' ? '' : location.hash): Filtro | null {
+export function descobrirNoEndereco(hash = typeof location === 'undefined' ? '' : location.hash): Filter | null {
   if (!hash.startsWith(HASH_DESCOBRIR)) return null
-  return deParams(new URLSearchParams(hash.slice(HASH_DESCOBRIR.length).replace(/^[?]/, '')))
+  return fromParams(new URLSearchParams(hash.slice(HASH_DESCOBRIR.length).replace(/^[?]/, '')))
 }
 
 export const indexById = (c: Catalog) => Object.fromEntries(c.itens.map((m) => [m.id, m]))
@@ -149,7 +149,7 @@ export function initialState(b: BootData): UiState {
     usageErro: false,
     usageDays: 30,
     progress: {},
-    filters: { installed: { status: 'all', type: 'all', q: '' }, discover: descobrirNoEndereco() || filtroVazio(), packs: { tema: 'all' } },
+    filters: { installed: { status: 'all', type: 'all', q: '' }, discover: descobrirNoEndereco() || emptyFilter(), packs: { tema: 'all' } },
     drawer: null,
     modal: null,
     openJobs: new Set(),

@@ -1,7 +1,7 @@
 // The catalog (catalog/catalog.json) with the fields that the app window shows.
 // The base comes from @specialist-agent/core; here go English texts, security, powers and video.
 import type {
-  Ambiente as CoreAmbiente,
+  Environment as CoreAmbiente,
   Catalog as CoreCatalog,
   CatalogItem as CoreItem,
   InstallSpec,
@@ -9,9 +9,9 @@ import type {
   Pack as CorePack,
   Requirements,
 } from '@specialist-agent/core/types'
-import type { Previa, VideoCriador } from '@specialist-agent/core/midia'
+import type { Preview, CreatorVideo } from '@specialist-agent/core/media'
 
-export type { InstallSpec, OS, Previa, Requirements, VideoCriador }
+export type { InstallSpec, OS, Preview as Previa, Requirements, CreatorVideo as VideoCriador }
 
 export type SecurityLevel = 'ok' | 'atencao' | 'risco'
 
@@ -46,9 +46,9 @@ export interface CatalogItem extends CoreItem {
   /** 2 to 4 short sentences about what the item does. */
   poderes?: string[]
   /** Creator videos (YouTube or Instagram), loaded only after the click. */
-  videos?: VideoCriador[]
+  videos?: CreatorVideo[]
   /** The same request without and with the item. */
-  previa?: Previa
+  previa?: Preview
   en?: ItemEnglish
   seg?: Security
   detect?: { skills?: string[]; cmd?: string[]; paths?: Partial<Record<OS, string[]>> }
@@ -65,8 +65,8 @@ export interface Pack extends CorePack {
   goal: string
   tema: string
   pitch?: string
-  videos?: VideoCriador[]
-  previa?: Previa
+  videos?: CreatorVideo[]
+  previa?: Preview
   en?: { name?: string; goal?: string; pitch?: string; risco?: string }
 }
 

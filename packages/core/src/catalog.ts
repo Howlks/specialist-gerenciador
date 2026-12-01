@@ -1,13 +1,13 @@
 // Catalog: validation, default fields, index and search helpers. Runs in the browser and in Node.
-import { criarPontuador } from './filtros.ts'
+import { createScorer } from './filters.ts'
 import { norm } from './text.ts'
-import type { AdvancedFields, Ambiente, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, Pack } from './types.ts'
+import type { AdvancedFields, Environment, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, Pack } from './types.ts'
 
 export const SUPPORTED_VERSION = 1
 export const INSTALL_TYPES: readonly InstallType[] = ['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir']
 export const ENV_ORDER = ['chat', 'ccweb', 'ccpc', 'app'] as const
 const CLAUDE_ENVS = ['chat', 'ccweb', 'ccpc']
-const DIA_MS = 24 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
 export const MAX_CATALOG_BYTES = 5 * 1024 * 1024
 
 export const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/
@@ -73,17 +73,17 @@ export function validateCatalog(cat: unknown, { checarFuturo = false }: { checar
   if (cat.atualizadoEm != null) {
     const t = typeof cat.atualizadoEm === 'string' ? Date.parse(cat.atualizadoEm) : NaN
     if (Number.isNaN(t)) e.push('"atualizadoEm" não é uma data válida')
-    else if (checarFuturo && t > Date.now() + DIA_MS) e.push('"atualizadoEm" está no futuro')
+    else if (checarFuturo && t > Date.now() + DAY_MS) e.push('"atualizadoEm" está no futuro')
   }
   if (!Array.isArray(cat.itens) || !cat.itens.length) e.push('falta a lista "itens"')
   if (!Array.isArray(cat.pacotes)) e.push('falta a lista "pacotes"')
   if (e.length) return e
-  const tipos = cat.tipos as Obj
-  const ambientes = cat.ambientes as Obj
-  const itens = cat.itens as unknown[]
+  const kinds = cat.tipos as Obj
+  const environments = cat.ambientes as Obj
+  const items = cat.itens as unknown[]
 
   const ids = new Set<string>()
-  itens.forEach((m, n) => {
+  items.forEach((m, n) => {
     const where = `item ${n + 1}${isObj(m) && typeof m.id === 'string' ? ` (${m.id})` : ''}`
     if (!isObj(m)) return void e.push(`${where}: não é um objeto`)
     if (typeof m.id !== 'string' || !ID_RE.test(m.id)) e.push(`${where}: id inválido`)
@@ -91,14 +91,14 @@ export function validateCatalog(cat: unknown, { checarFuturo = false }: { checar
     else ids.add(m.id)
     if (typeof m.name !== 'string' || !m.name.trim()) e.push(`${where}: falta o nome`)
     if (typeof m.repo !== 'string' || !REPO_RE.test(m.repo)) e.push(`${where}: repositório inválido`)
-    if (typeof m.kind !== 'string' || !(m.kind in tipos)) e.push(`${where}: tipo desconhecido`)
-    if (!isStrArr(m.env) || !m.env.length || m.env.some((x) => !(x in ambientes))) e.push(`${where}: "env" inválido`)
+    if (typeof m.kind !== 'string' || !(m.kind in kinds)) e.push(`${where}: tipo desconhecido`)
+    if (!isStrArr(m.env) || !m.env.length || m.env.some((x) => !(x in environments))) e.push(`${where}: "env" inválido`)
     for (const k of ['deps', 'need', 'cats']) if (m[k] !== undefined && !isStrArr(m[k])) e.push(`${where}: "${k}" precisa ser uma lista`)
     for (const k of ['os', 'req', 'gh']) if (m[k] !== undefined && !isObj(m[k])) e.push(`${where}: "${k}" inválido`)
     const err = checkInstall(m.i)
     if (err) e.push(`${where}: ${err}`)
   })
-  for (const m of itens) {
+  for (const m of items) {
     if (!isObj(m)) continue
     for (const d of isStrArr(m.deps) ? m.deps : []) if (!ids.has(d)) e.push(`${String(m.id)}: depende de "${d}", que não está no catálogo`)
     if (isObj(m.req) && m.req.from && !ids.has(String(m.req.from))) e.push(`${String(m.id)}: "req.from" aponta para um item que não existe`)
@@ -141,15 +141,15 @@ export class CatalogError extends Error {
   }
 }
 
-export function parseCatalogText(text: string, origem: string, opts: { checarFuturo?: boolean } = {}): Catalog {
+export function parseCatalogText(text: string, source: string, opts: { checarFuturo?: boolean } = {}): Catalog {
   let data: unknown
   try {
     data = JSON.parse(text)
   } catch {
-    throw new CatalogError(`${origem} não é um JSON válido`)
+    throw new CatalogError(`${source} não é um JSON válido`)
   }
   const errs = validateCatalog(data, opts)
-  if (errs.length) throw new CatalogError(`${origem} tem problemas`, errs)
+  if (errs.length) throw new CatalogError(`${source} tem problemas`, errs)
   return normalizeCatalog(data as Catalog)
 }
 
@@ -202,8 +202,8 @@ export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'limiteEstrelas'>) => (
 
 /** Level of the security analysis: the one reviewed by curation counts more than the automatic one. Without analysis, null. */
 export function securityLevel(m: object | null | undefined): string | null {
-  const seg = (m as { seg?: { nivel?: string; revisado?: { nivel?: string } } } | null | undefined)?.seg
-  return seg ? seg.revisado?.nivel || seg.nivel || null : null
+  const analysis = (m as { seg?: { nivel?: string; revisado?: { nivel?: string } } } | null | undefined)?.seg
+  return analysis ? analysis.revisado?.nivel || analysis.nivel || null : null
 }
 export const kindLabel = (m: CatalogItem, cat: Pick<Catalog, 'tipos'>) => cat.tipos[m.kind] || m.kind
 export const byStars = (a: CatalogItem, b: CatalogItem) => (b.gh.estrelas || 0) - (a.gh.estrelas || 0) || a.name.localeCompare(b.name, 'pt-BR')
@@ -227,7 +227,7 @@ export function matchesSearch(m: CatalogItem, words: readonly string[], cat: Pic
   const hay = norm([m.id, m.name, m.repo, m.sub, m.what, kindLabel(m, cat), ...m.cats.map((k) => cat.categorias[k] || k)].join(' '))
   if (words.every((w) => hay.includes(norm(w)))) return true
   // Typo ("olama", "blendr"): the same rule as the search on the site and in the manager.
-  return criarPontuador(words.join(' '))({ nome: [], tags: [], texto: hay.split(/[^a-z0-9+#]+/).filter(Boolean) }) > 0
+  return createScorer(words.join(' '))({ nome: [], tags: [], texto: hay.split(/[^a-z0-9+#]+/).filter(Boolean) }) > 0
 }
 
 const squash = (s: unknown) => norm(s).replace(/[\s_-]+/g, '')
@@ -238,7 +238,7 @@ const ALIASES: Record<string, Record<string, string>> = {
 }
 
 /** Accepts the id ("app") or the name ("Programa"), ignoring accents and case. */
-export function resolveChoice(value: unknown, dict: Record<string, string | Ambiente>, aliasKey: string): string | null {
+export function resolveChoice(value: unknown, dict: Record<string, string | Environment>, aliasKey: string): string | null {
   const v = squash(value)
   if (!v) return null
   const tries = v.length > 3 && v.endsWith('s') ? [v, v.slice(0, -1)] : [v]
@@ -263,10 +263,10 @@ export function licenseInfo(l: string | null | undefined): { t: string; d: strin
 export const isAdvanced = (x: AdvancedFields | null | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
 
 /** Advanced use warning in the requested language ("risco" or "rede"). Without the English text, uses the Portuguese one. */
-export function advancedText(x: AdvancedFields | null | undefined, campo: 'risco' | 'rede', lang: 'pt' | 'en' = 'pt'): string {
+export function advancedText(x: AdvancedFields | null | undefined, field: 'risco' | 'rede', lang: 'pt' | 'en' = 'pt'): string {
   if (!isAdvanced(x)) return ''
-  const en = lang === 'en' ? x!.en?.[campo] : ''
-  return String((typeof en === 'string' && en.trim()) || x![campo] || '').trim()
+  const en = lang === 'en' ? x!.en?.[field] : ''
+  return String((typeof en === 'string' && en.trim()) || x![field] || '').trim()
 }
 
 /** Advanced use items from a list of ids, in its order. */
@@ -282,14 +282,14 @@ export const packHasAdvanced = (p: Pack, byId: Record<string, CatalogItem | unde
  * through an SA- code or through "completar pack", and Chrome DevTools (also in a games pack) does not.
  */
 export function advancedPacksOf(id: string, packs: readonly Pack[]): Pack[] {
-  const com = packs.filter((p) => p.mods.includes(id))
-  return com.length && com.every((p) => isAdvanced(p)) ? com : []
+  const containing = packs.filter((p) => p.mods.includes(id))
+  return containing.length && containing.every((p) => isAdvanced(p)) ? containing : []
 }
 
 /** The advanced use packs tied to a list of items, without repeats, in catalog order. */
 export function advancedPacksFor(ids: readonly string[], packs: readonly Pack[]): Pack[] {
-  const ligados = new Set(ids.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
-  return packs.filter((p) => ligados.has(p.id))
+  const enabled = new Set(ids.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
+  return packs.filter((p) => enabled.has(p.id))
 }
 
 /**
@@ -298,9 +298,9 @@ export function advancedPacksFor(ids: readonly string[], packs: readonly Pack[])
  * computation behind the window's read-the-warnings check and the one the agent redoes before accepting the `install`.
  */
 export function advancedPacksForPlan(planned: readonly string[], active: readonly string[], packs: readonly Pack[]): Pack[] {
-  const todos = new Set(planned)
-  const ligados = new Set(active.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
-  return packs.filter((p) => ligados.has(p.id) || (isAdvanced(p) && p.mods.length > 0 && p.mods.every((id) => todos.has(id))))
+  const plannedIds = new Set(planned)
+  const enabled = new Set(active.flatMap((id) => advancedPacksOf(id, packs).map((p) => p.id)))
+  return packs.filter((p) => enabled.has(p.id) || (isAdvanced(p) && p.mods.length > 0 && p.mods.every((id) => plannedIds.has(id))))
 }
 
 /** The plan needs the advanced use warning: some active item is advanced or some advanced pack applies to it. */
