@@ -17,7 +17,8 @@ import { detectLang, resolveLang } from '../../src/agente/lang'
 import { createOps, toJobStep } from '../../src/agente/ops'
 import { createScanner } from '../../src/agente/scanner'
 import { S, catalogStatus, cmpVersion, httpsRemote, pluginStatus, worst } from '../../src/agente/status'
-import { createUsage, dayOf, eventsFromLine, usageForEntry } from '../../src/agente/usage'
+import { createUsage, dayOf, eventsFromLine } from '../../src/agente/usage'
+import { usageOf } from '../../src/interface/src/state/derived'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-app-'))
 const ctxFor = (home: string) => createEnv({ home, os: 'linux', env: {} })
@@ -171,6 +172,7 @@ test('uso: índice incremental soma só o que é novo e liga ao item instalado',
   u2.refresh({ now })
   t30 = u2.totals(30, now)
   expect(t30.count['skill:minha'], 'não pode contar duas vezes o que já leu').toBe(2)
+  const usageForEntry = (e: object, t: typeof t30) => usageOf(e as Parameters<typeof usageOf>[0], t) // a regra da janela, a única
   const plugin = { source: 'plugin' as const, id: 'superpowers@x', kind: 'plugin', inventory: { skills: ['tdd'], commands: [], agents: [], mcp: [] } }
   expect(usageForEntry(plugin, t30)!.uses).toBe(1)
   expect(usageForEntry({ source: 'skill', id: 'minha', kind: 'skill' }, t30)!.uses).toBe(2)

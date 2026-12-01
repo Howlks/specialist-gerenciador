@@ -2,7 +2,7 @@
 // Nada sai do computador. Lê só o que foi acrescentado desde a última vez.
 import { closeSync, openSync, readSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Entry, UsageTotals } from '../shared/types.ts'
+import type { UsageTotals } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
 
@@ -178,30 +178,4 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
 
   return { refresh, totals }
 }
-
-/** Liga as chaves de uso às coisas instaladas. Um plugin conta pelas skills, comandos, agentes e conectores dele. */
-export function usageForEntry(e: Pick<Entry, 'source' | 'id' | 'kind' | 'inventory'>, t: UsageTotals): { uses: number; last: string | null } | null {
-  const keys = new Set<string>()
-  if (e.source === 'plugin') {
-    const name = e.id.split('@')[0]
-    const inv = e.inventory
-    if (e.kind === 'mod' || !inv || !(inv.skills.length || inv.commands.length || inv.agents.length || inv.mcp.length)) return null
-    for (const k of Object.keys(t.count).concat(Object.keys(t.last))) {
-      if (k.startsWith('skill:' + name + ':') || k.startsWith('cmd:' + name + ':') || k.startsWith('agent:' + name + ':') || k === 'plugin:' + name) keys.add(k)
-    }
-    for (const s of inv.skills) keys.add('skill:' + s)
-    for (const c of inv.commands) keys.add('cmd:' + c)
-    for (const a of inv.agents) keys.add('agent:' + a)
-  } else if (e.source === 'skill') {
-    keys.add('skill:' + e.id)
-    keys.add('cmd:' + e.id)
-  } else if (e.source === 'mcp') keys.add('mcp:' + e.id)
-  let uses = 0
-  let last: string | null = null
-  for (const k of keys) {
-    uses += t.count[k] || 0
-    const l = t.last[k]
-    if (l && (!last || l > last)) last = l
-  }
-  return { uses, last }
-}
+// O uso de cada coisa instalada (as chaves de cada plugin, skill e conector) é `usageOf`, na janela: uma regra só.

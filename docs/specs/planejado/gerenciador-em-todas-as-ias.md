@@ -20,7 +20,7 @@ R8. `CODEX_HOME` do ambiente do agente vale para o Codex. O Cursor lê `~/.claud
 
 **Mostrar**
 R9. Em Instalados, a linha de origem da skill do Cursor e do Codex é `<IA> · <pasta, com ~ no lugar da casa>`, e a do conector é `<IA> · MCP · <descrição>`. Com entradas de mais de uma IA aparece uma fileira de chips `Todas`, `Claude Code`, `Cursor` e `Codex`, só das IAs com ao menos 1 entrada, cada uma com a contagem. Entrada sem `ia` só aparece em `Todas`. O filtro fica na memória e os textos saem em português e inglês. Fileira nova ao lado de R7 e R8 de `tela-instalados.md`.
-R10. Entrada de `ia` `cursor` ou `codex` não tem uso: `usageOf` e `usageForEntry` dão `null`, a coluna mostra `—` (`tela-instalados.md` R13), e ela não entra em "sem uso" nem nas linhas da tela Uso. O histórico do Claude Code nunca é atribuído a ela pelo nome. Muda `uso.md` R9 a R11.
+R10. Entrada de `ia` `cursor` ou `codex` não tem uso: `usageOf` dá `null`, a coluna mostra `—` (`tela-instalados.md` R13), e ela não entra em "sem uso" nem nas linhas da tela Uso. O histórico do Claude Code nunca é atribuído a ela pelo nome. Muda `uso.md` R9 a R11.
 
 ## Arquivos
 
@@ -29,7 +29,7 @@ R10. Entrada de `ia` `cursor` ou `codex` não tem uso: `usageOf` e `usageForEntr
 - `packages/core/src/node/controlador/cursor.ts:35` e `packages/core/src/node/controlador/codex.ts:37` — `inventario`, usado sem mudança; `packages/core/src/node/controlador/adaptador.ts:51` — `Adaptador`
 - `apps/gerenciador/src/shared/types.ts:39` — `Entry` ganha `ia` (R3)
 - `apps/gerenciador/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:53` — `usageOf` (R10); `:92` — `sourceLine` (R9)
-- `apps/gerenciador/src/agente/usage.ts:183` — `usageForEntry` (R10); `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:70` — linhas da tela Uso (R10)
+- `apps/gerenciador/src/interface/src/state/derived.ts:53` — `usageOf` (R10); `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:70` — linhas da tela Uso (R10)
 - `apps/gerenciador/src/interface/src/features/installed/EntryTable.tsx:18` e `apps/gerenciador/src/interface/src/state/store.ts:43` — fileira de chips e filtro por IA (R9); textos em `apps/gerenciador/src/interface/src/i18n/pt/base.ts:124` e `apps/gerenciador/src/interface/src/i18n/en/base.ts:125`
 - `apps/gerenciador/src/interface/src/api/demo/data.ts:35` — entradas do Cursor e do Codex no modo demonstração
 

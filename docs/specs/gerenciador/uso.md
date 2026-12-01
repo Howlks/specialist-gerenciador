@@ -34,23 +34,22 @@ R16. Com 3 ou mais itens sem uso em 30 dias, Instalados mostra uma dica que leva
 - `apps/gerenciador/src/agente/controller.ts:192` — `refreshUsage`
 - `apps/gerenciador/src/interface/src/state/events.ts:33` — progresso com `erro` (R8)
 - `apps/gerenciador/src/agente/env.ts:41` — pasta do Claude e `projectsDir`
-- `apps/gerenciador/src/interface/src/state/derived.ts:53` — uso por coisa e regra do "sem uso"
+- `apps/gerenciador/src/interface/src/state/derived.ts:53` — uso por coisa (a única cópia da regra) e regra do "sem uso"
 - `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:43` — a tela
 - `apps/gerenciador/src/interface/src/features/usage/IdleList.tsx:17` — lista sem uso
 - `apps/gerenciador/src/interface/src/state/actions.ts:170` — "Desativar todos" (R14); `:253` — `loadTokens` (R13)
 
 ## Testes
 
-- `apps/gerenciador/tests/agente/core.test.ts:79` — eventos lidos do histórico (R3, R4).
-- `apps/gerenciador/tests/agente/core.test.ts:91` — índice incremental e janelas de 30 e 90 dias (R1, R2, R7).
+- `apps/gerenciador/tests/agente/core.test.ts:144` — eventos lidos do histórico (R3, R4).
+- `apps/gerenciador/tests/agente/core.test.ts:156` — índice incremental e janelas de 30 e 90 dias (R1, R2, R7).
 - `apps/gerenciador/tests/agente/meu-pc.test.ts` e `apps/gerenciador/tests/interface/meu-pc.test.tsx` — thread que lança e chamada sem resposta mostram o erro; thread que cai depois de mandar progresso não prende o botão em "Lendo" (R8).
-- R9 e R10 não têm teste: as linhas 110-114 do mesmo arquivo testam `usageForEntry`, que a tela não usa.
+- `apps/gerenciador/tests/agente/uso-e-transcripts.test.ts` — uso por coisa pela regra da janela, a única (R9, R10).
 - `apps/gerenciador/tests/interface/uso-e-transcripts.test.tsx` — tokens do plugin sem abrir a gaveta e a soma sem os itens sem número (R13); "Desativar todos" no período da tela, sem item ocupado nem pedido repetido (R14).
 - O resto da tela não tem teste.
 
 ## Falhas conhecidas
 
-- A regra de uso por coisa existe em duas cópias que já divergem: `usageForEntry` dá `{ uses: 0 }` para pasta, programa e marcado; `usageOf` dá `null`. Só a cópia sem uso em produção tem teste. `apps/gerenciador/src/agente/usage.ts:183`, `apps/gerenciador/src/interface/src/state/derived.ts:53`
 - Nada impede duas leituras ao mesmo tempo: a do início e um clique em "Atualizar" podem rodar dois workers que gravam o mesmo `usage.json`. `apps/gerenciador/src/agente/controller.ts:192`
 - O registro de um transcript apagado nunca sai do índice, e o número de arquivos conta esses registros. `apps/gerenciador/src/agente/usage.ts:149`, `apps/gerenciador/src/agente/usage.ts:176`
 - Caractere UTF-8 de vários bytes cortado na divisa de um bloco de 4 MB vira caractere de substituição. Se cair no resto da última linha, o offset gravado sai errado. `apps/gerenciador/src/agente/usage.ts:105`, `apps/gerenciador/src/agente/usage.ts:117`

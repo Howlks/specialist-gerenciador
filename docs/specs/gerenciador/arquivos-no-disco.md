@@ -60,7 +60,7 @@ R12. Sem o comando `claude`, a mudança em `~/.claude.json` ou `~/.claude/settin
 ## Testes
 
 - Cada arquivo é exercitado nos testes da feature dona, com uma pasta de usuário falsa (`apps/gerenciador/tests/agente/*.test.ts`).
-- `apps/gerenciador/tests/agente/core.test.ts:384` — arquivo ilegível não é regravado, BOM, `.sa-bak`, modo mantido e `disabled/mcp.json` com modo 600 (R6, R7, R11).
+- `apps/gerenciador/tests/agente/core.test.ts:386` — arquivo ilegível não é regravado, BOM, `.sa-bak`, modo mantido e `disabled/mcp.json` com modo 600 (R6, R7, R11).
 - `packages/cli/test/agente.test.ts:645` — atalhos do Linux, ícone, remover sem e com `--tudo`; `:728` — "remover --tudo não apaga o que a pessoa guardou": a recusa (R8).
 - `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — troca de nome, temporário que sai na falha e temporário órfão apagado na gravação seguinte, e `agente.json`, `janelas.json`, `atual.json` e `iniciar.mjs` trocados inteiros (R6); `editConfig` com outro programa gravando no meio (R12); `packages/core/test/gravacao-atomica.test.ts` cobre o mesmo no núcleo e `packages/cli/test/gravacao-atomica.test.ts`, a instalação e o carregador.
 - De R7, só a leitura antes de regravar tem teste.
