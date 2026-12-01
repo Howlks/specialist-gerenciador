@@ -22,7 +22,7 @@ R11. In the terminal, the download only happens with `--atualizar` (or `--update
 R12. `downloadCatalog` rejects an address that is not https before connecting, waits up to 15 s, rejects a response that is not `ok`, rejects a `res.url` outside https and rejects a text above 5 MB.
 R13. The downloaded catalog goes through the same validation before it is used. `saveCache` writes to a temporary file and renames it.
 R14. A download failure does not stop the command: the terminal warns, shows up to 5 validation problems and goes on with the catalog it already has.
-R15. `matchesSearch` requires every word, ignoring accents; if nothing matches, it tries the typo-tolerant search of `filtros.ts`.
+R15. `matchesSearch` requires every word, ignoring accents; if nothing matches, it tries the typo-tolerant search of `filters.ts`.
 R16. `resolveChoice` accepts an id, a label or an alias (`programa`, `conector`, `pc`...), ignoring accents and with a simple plural.
 R17. The other ways to install: `cmd` is a non-empty list of non-empty texts; `one` accepts `win` and `mac` as text or missing; `open` accepts `win` and `mac` as http or https, and `msg` as text; `info` requires a non-empty `msg`; `pip` requires `dir` as in R5 and a non-empty `pkgs`. A `t` outside the list is rejected.
 R18. Without an address (no `SPECIALIST_CATALOG_URL` and no `site`), the terminal warns and goes on without downloading.

@@ -53,7 +53,7 @@ export interface GitHubInfo {
   push: string | null
   criado: string | null
   arquivado: boolean
-  [campo: string]: unknown
+  [field: string]: unknown
 }
 
 export interface CatalogItem {
@@ -78,7 +78,7 @@ export interface CatalogItem {
   avancado?: number | boolean
   risco?: string
   rede?: string
-  [campo: string]: unknown
+  [field: string]: unknown
 }
 
 /**
@@ -89,7 +89,7 @@ export interface AdvancedFields {
   avancado?: number | boolean
   risco?: string
   rede?: string
-  en?: { risco?: string; rede?: string; [campo: string]: unknown }
+  en?: { risco?: string; rede?: string; [field: string]: unknown }
 }
 
 export interface Pack {
@@ -99,13 +99,13 @@ export interface Pack {
   tema?: string
   avancado?: number | boolean
   risco?: string
-  [campo: string]: unknown
+  [field: string]: unknown
 }
 
-export interface Ambiente {
+export interface Environment {
   curto?: string
   nome?: string
-  [campo: string]: unknown
+  [field: string]: unknown
 }
 
 export interface Catalog {
@@ -115,12 +115,12 @@ export interface Catalog {
   limiteEstrelas: number
   categorias: Record<string, string>
   tipos: Record<string, string>
-  ambientes: Record<string, Ambiente>
+  ambientes: Record<string, Environment>
   prerequisitos: Record<string, string>
   temas?: Record<string, unknown>
   itens: CatalogItem[]
   pacotes: Pack[]
-  [campo: string]: unknown
+  [field: string]: unknown
 }
 
 export interface CatalogIndex {

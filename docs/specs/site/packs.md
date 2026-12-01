@@ -36,21 +36,21 @@ R23. At build time, a pack without `avancado` loses its at-risk items. An advanc
 - `apps/web/src/features/packs/CartaoPack.tsx:42` — card
 - `apps/web/src/features/packs/TemaChips.tsx:17` — theme in the local state
 - `apps/web/src/features/explorar/useFiltros.ts:25` — filter in the URL and "Limpar"
-- `packages/core/src/filtros.ts:217` — pack attributes; `:476` sort order
+- `packages/core/src/filters.ts:217` — pack attributes; `:476` sort order
 - `apps/web/src/features/avancado/AvisoAvancado.tsx` — advanced use warning
 - `apps/web/src/features/layout/EfeitosDeUrl.tsx:51` — `?pack=`
-- `packages/core/src/midia.ts:66` — pack videos
+- `packages/core/src/media.ts:66` — pack videos
 - `scripts/catalogo-publico.mjs:29` — risk becomes advanced and leaves the regular packs
 
 ## Tests
 - `apps/web/test/explorar.test.tsx` — pack search and filters in the URL
-- `packages/core/test/filtros.test.ts:65` — pack attributes
+- `packages/core/test/filters.test.ts:65` — pack attributes
 - `tests/test-seguranca.mjs:104` — an at-risk item becomes advanced and leaves the regular pack
 - `apps/web/test/componentes.test.tsx` — advanced use warnings
 - `apps/web/test/regressoes.test.tsx` — heading levels of the cards
 - `apps/web/test/midia.test.tsx` — preview and videos on the card
 
 ## Known failures
-- The theme does not go to the URL: the copied link opens without the theme. `apps/web/src/features/packs/TemaChips.tsx:17` only writes to the state, and `packages/core/src/filtros.ts:554` has no `tema` key.
-- `?ordem=novos` comes in through the URL (`packages/core/src/filtros.ts:592`) and sorts by creation date, but the select has no such option (`apps/web/src/features/packs/Packs.tsx:77`).
-- `?novos=1` comes in through the URL (`packages/core/src/filtros.ts:590`) and counts as an active filter (`:526`): it undoes the grouping without changing the list. The box is hidden (`apps/web/src/features/explorar/PainelFiltros.tsx:168`); only "Limpar" turns it off.
+- The theme does not go to the URL: the copied link opens without the theme. `apps/web/src/features/packs/TemaChips.tsx:17` only writes to the state, and `packages/core/src/filters.ts:554` has no `tema` key.
+- `?ordem=novos` comes in through the URL (`packages/core/src/filters.ts:592`) and sorts by creation date, but the select has no such option (`apps/web/src/features/packs/Packs.tsx:77`).
+- `?novos=1` comes in through the URL (`packages/core/src/filters.ts:590`) and counts as an active filter (`:526`): it undoes the grouping without changing the list. The box is hidden (`apps/web/src/features/explorar/PainelFiltros.tsx:168`); only "Limpar" turns it off.

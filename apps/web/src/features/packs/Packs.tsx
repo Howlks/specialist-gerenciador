@@ -1,8 +1,8 @@
 'use client'
 // Packs: the official ones (by theme, with the same search and the same filters as Explore), the setup code and the community showcase.
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { ORDENS, filtrar, filtrosAtivos, type Ordem } from '@specialist-agent/core/filtros'
-import { rotuloOrdem, textoFiltro } from '@specialist-agent/core/filtros-textos'
+import { SORT_ORDERS, filterEntries, activeFilterCount, type SortOrder } from '@specialist-agent/core/filters'
+import { orderLabel, filterText } from '@specialist-agent/core/filter-texts'
 import { TEMAS, corTema, packPorId, type Pack } from '@/lib/catalogo'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import { classesBotao } from '@/components/Botao'
@@ -52,9 +52,9 @@ function Oficiais() {
   const { f, mudar, limpar } = useFiltros({ salvar: false })
   const ctx = useContextoFiltro()
   const tema = useTema()
-  const r = useMemo(() => filtrar(ENTRADAS_PACKS, f, { ...ctx, limiteEstrelas: 0 }), [f, ctx])
+  const r = useMemo(() => filterEntries(ENTRADAS_PACKS, f, { ...ctx, limiteEstrelas: 0 }), [f, ctx])
   const passam = r.lista.flatMap((x) => packPorId(x.id) ?? [])
-  const comFiltro = filtrosAtivos(f) > 0 || !!f.q.trim() || f.ordem !== 'relevancia'
+  const comFiltro = activeFilterCount(f) > 0 || !!f.q.trim() || f.ordem !== 'relevancia'
   const doTema = passam.filter((p) => !tema || p.tema === tema)
   const pequena = useTelaPequena()
   const [aberto, setAberto] = useState(true)
@@ -63,7 +63,7 @@ function Oficiais() {
     <div className={e.ex}>
       <details className={e.caixa} open={aberto} onToggle={(ev) => setAberto(ev.currentTarget.open)}>
         <summary className={classesBotao()}>
-          {T.t('ex.filters')} {filtrosAtivos(f) ? `(${filtrosAtivos(f)})` : ''}
+          {T.t('ex.filters')} {activeFilterCount(f) ? `(${activeFilterCount(f)})` : ''}
         </summary>
         <PainelFiltros f={f} mudar={mudar} limpar={limpar} r={r} entradas={ENTRADAS_PACKS} packs />
       </details>
@@ -73,8 +73,8 @@ function Oficiais() {
             <Icone nome="search" />
             <input type="search" placeholder={T.t('pk.qph')} aria-label={T.t('pk.qaria')} autoComplete="off" value={f.q} onChange={(ev) => mudar((x) => ({ ...x, q: ev.target.value }))} />
           </label>
-          <select aria-label={textoFiltro('ordem', T.lang)} value={f.ordem} onChange={(ev) => mudar((x) => ({ ...x, ordem: ev.target.value as Ordem }))}>
-            {ORDENS.filter((o) => o !== 'novos').map((o) => <option key={o} value={o}>{rotuloOrdem(o, T.lang)}</option>)}
+          <select aria-label={filterText('ordem', T.lang)} value={f.ordem} onChange={(ev) => mudar((x) => ({ ...x, ordem: ev.target.value as SortOrder }))}>
+            {SORT_ORDERS.filter((o) => o !== 'novos').map((o) => <option key={o} value={o}>{orderLabel(o, T.lang)}</option>)}
           </select>
         </div>
         <TemaChips packs={passam} />
@@ -82,9 +82,9 @@ function Oficiais() {
           <p className={e.contagem} aria-live="polite">{T.tn('pk.count', doTema.length)}</p>
           {comFiltro && (
             <span className="row-btns">
-              {filtrosAtivos(f) + (f.q ? 1 : 0) > 0 && (
+              {activeFilterCount(f) + (f.q ? 1 : 0) > 0 && (
                 <button type="button" className="link" onClick={limpar}>
-                  {textoFiltro('limpar', T.lang)}
+                  {filterText('limpar', T.lang)}
                 </button>
               )}
               <BotaoCopiarFiltro />
@@ -96,9 +96,9 @@ function Oficiais() {
         ) : (
           <Vazio>
             <span>
-              {textoFiltro('nenhum', T.lang)}{' '}
+              {filterText('nenhum', T.lang)}{' '}
               <button type="button" className="link" onClick={limpar}>
-                {textoFiltro('limpar', T.lang)}
+                {filterText('limpar', T.lang)}
               </button>
             </span>
           </Vazio>

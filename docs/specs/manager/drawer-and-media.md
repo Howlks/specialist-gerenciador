@@ -19,7 +19,7 @@ R8. "Onde fica" (where it lives) shows the path. "O que tem dentro" (what is ins
 R9. The "Na web" (On the web) block shows for whatever has skills (see `on-the-web.md`).
 R10. Catalog part: what it does, advanced-use warning, preview, videos, powers, numbers (stars, contributors, license, last push, level and environments), security, PC verdict, how to use, note and packs that contain it.
 R11. Catalog actions: "Instalar" (Install) and "Já tenho" (I have it) (not installed), "Gerenciar" (Manage) (opened by the id of an installed item; reopens the drawer by key) and GitHub link.
-R12. Security: the seal, the analysis date, the 8 checks (passed, failed or no data), the findings, the "bom saber" (Good to know) (`info` findings), the curation note and the "como analisamos" (How we analyze) link. Without `seg` or without a level, the section does not show. The seal texts (`seg.*` and the Discover subtitle, `disc.sub`) say "Analisado" ("Analyzed") and "análise" ("analysis"), never "verificado" (verified), "seguro" (safe) or "garantido" (guaranteed); the seal filter (`packages/core/src/filtros-textos.ts`) too.
+R12. Security: the seal, the analysis date, the 8 checks (passed, failed or no data), the findings, the "bom saber" (Good to know) (`info` findings), the curation note and the "como analisamos" (How we analyze) link. Without `seg` or without a level, the section does not show. The seal texts (`seg.*` and the Discover subtitle, `disc.sub`) say "Analisado" ("Analyzed") and "análise" ("analysis"), never "verificado" (verified), "seguro" (safe) or "garantido" (guaranteed); the seal filter (`packages/core/src/filter-texts.ts`) too.
 R13. The level shown is the one reviewed by curation, when it exists; otherwise the automatic one.
 R14. With the "não roda" (Won't run) verdict, the cloud offer shows (if the feed brings the affiliate). With the `addon` verdict, the PC block does not show.
 R15. Preview: task, before and after image, optional clip (muted, no autoplay, `preload="none"`) and credit. The files come from `<catalog site> + src`. License `proprio` shows as "feitas pelo Specialist Agent, CC BY 4.0" (made by Specialist Agent, CC BY 4.0).
@@ -40,7 +40,7 @@ R21. Confirming an install, remove, roll back, update all, confirming a bulk act
 - `apps/gerenciador/src/interface/src/state/actions.ts:33` — open, close and fetch tokens
 - `apps/gerenciador/src/interface/src/App.tsx:26` — `Esc` shortcut
 - `apps/gerenciador/src/agente/claude.ts:176` — plugin tokens
-- `packages/core/src/midia.ts` — video and player rules
+- `packages/core/src/media.ts` — video and player rules
 
 ## Tests
 

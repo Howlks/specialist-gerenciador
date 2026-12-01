@@ -3,7 +3,7 @@ import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { OS_NAMES } from '@specialist-agent/core/hardware'
-import { conferirClone } from '@specialist-agent/core/node/clone'
+import { checkClone } from '@specialist-agent/core/node/clone'
 import { runText, type Plan, type PlannedItem } from '@specialist-agent/core/plan'
 import type { OS, Step } from '@specialist-agent/core/types'
 import { c, say, tilde, wrap } from '../ui.ts'
@@ -76,7 +76,7 @@ function runStep(s: Step, indent: string): Feito {
   }
   if (s.type === 'exec' && s.unlessExists && existsSync(s.unlessExists)) {
     // A folder that already exists is only reused if it is a clone of the same address; nothing in it is changed.
-    if (s.cloneOf && conferirClone(s.unlessExists, s.cloneOf) !== 'mesmo') {
+    if (s.cloneOf && checkClone(s.unlessExists, s.cloneOf) !== 'mesmo') {
       say(c.red(wrap(`A pasta ${tilde(s.unlessExists)} já existe e não é um clone de ${s.cloneOf}. Não mexi nela: mova ou apague a pasta e rode de novo.`, indent.length)))
       return 'falhou'
     }

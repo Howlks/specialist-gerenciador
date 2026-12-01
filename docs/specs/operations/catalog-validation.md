@@ -19,7 +19,7 @@ R8. `deps` and `req.from` point to items that exist.
 R9. Advanced use (item and pack): `avancado` can only be `1` or `true`; `risco` is required, 20 to 500 characters, with `en.risco`; `rede` only on an item, with `en.rede`, also 20 to 500. `risco` or `rede` without `avancado` is an error.
 R10. Videos (item and pack): 1 to 6; YouTube or Instagram `url`; `titulo` and `criador` up to 200 characters; `canal` from the same service; `verificado` (YYYY-MM-DD); `idioma` `pt` or `en`; no repeats and no unknown key. The old `video` field on the item is an error.
 R11. Preview (item and pack): only the keys `antes`, `depois`, `tarefa`, `tarefaEn`, `clipe` and `credito`. `antes` and `depois` different, webp, avif, png or jpg image at `/previas/<pasta>/<arquivo>`, where folder and file follow the id format (the folder does not have to be the item id); up to 400 KB; `antes`, `depois` and `clipe` with `alt` and `altEn` (10 to 300); `tarefa` and `tarefaEn` (20 to 500); `clipe` optional, mp4 or webm up to 3 MB, with integer `segundos` from 1 to 20; `credito.autor` up to 120 characters and `credito.licenca` from the list; a license other than `proprio` requires an https `fonte`. The file must exist in `apps/web/public`.
-R12. Filters: `usos` and `alvos` as a non-empty list, no repeats, with values from `packages/core/src/filtros.ts`; `acesso` from the list there; `offline` 0, 1, `true` or `false`; `disco` a number greater than 0 and up to 2000 (GB).
+R12. Filters: `usos` and `alvos` as a non-empty list, no repeats, with values from `packages/core/src/filters.ts`; `acesso` from the list there; `offline` 0, 1, `true` or `false`; `disco` a number greater than 0 and up to 2000 (GB).
 R13. Pack: `name`, `goal`, non-empty `mods` with items that exist, known `tema` (when the catalog has `temas`), no `rede`.
 R14. Error: prints the list and exits with 1. Success: prints the count of projects and packs.
 
@@ -28,7 +28,7 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 - `scripts/validar.mjs:149` — `validarCatalogo`
 - `scripts/validar.mjs:24` — `validarId`; `:33` — `validarAvancado`
 - `scripts/validar.mjs:66` — `validarPrevia`; `:108` — `validarVideos`; `:134` — `validarFiltros`
-- `packages/core/src/filtros.ts` — lists `USOS`, `ALVOS` and `ACESSOS`
+- `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/dados.mjs:38` — runs the validation in the data build
 - `packages/core/src/catalog.ts:65` — core validation (minimal format)
 

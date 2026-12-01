@@ -27,7 +27,7 @@ R16. A thread that throws or ends without an answer does not leave the PC null: 
 
 ## Files
 
-- `apps/gerenciador/src/agente/workers/hw-worker.ts:12` — detection, tools and disk (`discoLivreGB` in `packages/core/src/node/hardware.ts:91`)
+- `apps/gerenciador/src/agente/workers/hw-worker.ts:12` — detection, tools and disk (`freeDiskGB` in `packages/core/src/node/hardware.ts:91`)
 - `apps/gerenciador/src/agente/rpc.ts:224` — changing the base folder detects again
 - `apps/gerenciador/src/agente/controller.ts:181` — `detectHw`; `runWorker` (R16) on line 142; `comPlaca` (R15) on line 159
 - `apps/gerenciador/src/agente/store.ts:22` — `placaValida`, the check of the `placa` setting
@@ -44,8 +44,8 @@ R16. A thread that throws or ends without an answer does not leave the PC null: 
 
 - `apps/gerenciador/tests/interface/descobrir.test.tsx:55` — the "Livre no disco" (Free disk space) label shows in My PC (only the label, with the demo API, without the worker).
 - `packages/core/test/core.test.ts:252` — detection in the core, with fake commands.
-- `packages/core/test/filtros.test.ts:136` — `faltaDisco`, the R13 computation.
-- `packages/core/test/disco-livre.test.ts` — disk of the requested folder, even when it does not exist (R3).
+- `packages/core/test/filters.test.ts:136` — `notEnoughDisk`, the R13 computation.
+- `packages/core/test/free-disk.test.ts` — disk of the requested folder, even when it does not exist (R3).
 - `apps/gerenciador/tests/agente/meu-pc.test.ts` — detection receives the base folder and runs again when it changes (R3); the entered GPU goes over the detected one and an invalid value does not go in (R15); a thread that throws or exits silently gives `erro` with the previous read (R16); requests during detection use the same thread, and a detection requested before the login shell's PATH runs again when it arrives, running or already finished (R5).
 - `apps/gerenciador/tests/interface/meu-pc.test.tsx` — the failed detection shows the reason, the crashed thread and the failed call show the reason without staying on "Detectando" (Detecting), in Portuguese and English, and the failed call never shows the raw code (R16), without `pc` the entered GPU does not show as "informado por você" (entered by you) (R15), the approximate VRAM asks to check (R6), and fixing the memory saves, shows and goes back to the detected one (R15).
 - `apps/gerenciador/tests/interface/pasta-base-e-remocao.test.ts` — opening a path that does not exist shows the warning; opening that worked or without the key does not; the failed call shows the generic warning (R12).

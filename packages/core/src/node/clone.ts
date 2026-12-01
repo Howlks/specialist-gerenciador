@@ -4,10 +4,10 @@ import { readFileSync, statSync } from 'node:fs'
 import { isAbsolute, join, resolve } from 'node:path'
 
 /** `mesmo`: clone of the requested address; `outro`: clone of another address; `sem-git`: cannot tell it is a clone. */
-export type PastaDoClone = 'mesmo' | 'outro' | 'sem-git'
+export type CloneFolder = 'mesmo' | 'outro' | 'sem-git'
 
 /** Address without protocol, user, `.git` or trailing slash, in lowercase: `github.com/dono/projeto`. */
-export function enderecoDoRepo(url: string): string {
+export function repoAddress(url: string): string {
   return url
     .trim()
     .toLowerCase()
@@ -19,55 +19,55 @@ export function enderecoDoRepo(url: string): string {
 }
 
 /** The git folder of a clone: `.git` is the folder or a `gitdir: <path>` file (worktree, submodule). */
-function pastaDoGit(dir: string): string | null {
+function gitFolder(dir: string): string | null {
   const dotGit = join(dir, '.git')
   try {
     if (statSync(dotGit).isDirectory()) return dotGit
     const m = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8'))
     if (!m) return null
-    const alvo = m[1]!.trim()
-    return isAbsolute(alvo) ? alvo : resolve(dir, alvo)
+    const target = m[1]!.trim()
+    return isAbsolute(target) ? target : resolve(dir, target)
   } catch {
     return null
   }
 }
 
 /** The folder that has the config: in a worktree, the git folder (`.git/worktrees/<nome>`) does not; the `commondir` file leads to the common one. */
-function pastaDoConfig(git: string): string {
+function configFolder(git: string): string {
   try {
-    const comum = readFileSync(join(git, 'commondir'), 'utf8').trim()
-    return comum ? resolve(git, comum) : git
+    const common = readFileSync(join(git, 'commondir'), 'utf8').trim()
+    return common ? resolve(git, common) : git
   } catch {
     return git
   }
 }
 
 /** The `url` of the `origin` remote in the git config, or null. */
-function origemDoConfig(texto: string): string | null {
-  let naOrigem = false
-  for (const linha of texto.split(/\r?\n/)) {
-    const secao = /^\s*\[(.+)\]\s*$/.exec(linha)
-    if (secao) {
-      naOrigem = /^remote\s+"origin"$/i.test(secao[1]!.trim())
+function originFromConfig(text: string): string | null {
+  let inOrigin = false
+  for (const line of text.split(/\r?\n/)) {
+    const section = /^\s*\[(.+)\]\s*$/.exec(line)
+    if (section) {
+      inOrigin = /^remote\s+"origin"$/i.test(section[1]!.trim())
       continue
     }
-    const url = naOrigem && /^\s*url\s*=\s*(.+?)\s*$/i.exec(linha)
+    const url = inOrigin && /^\s*url\s*=\s*(.+?)\s*$/i.exec(line)
     if (url) return url[1]!
   }
   return null
 }
 
 /** Says whether the folder that already exists is a clone of `url`. */
-export function conferirClone(dir: string, url: string): PastaDoClone {
-  const git = pastaDoGit(dir)
+export function checkClone(dir: string, url: string): CloneFolder {
+  const git = gitFolder(dir)
   if (!git) return 'sem-git'
   let config: string
   try {
-    config = readFileSync(join(pastaDoConfig(git), 'config'), 'utf8')
+    config = readFileSync(join(configFolder(git), 'config'), 'utf8')
   } catch {
     return 'sem-git'
   }
-  const origem = origemDoConfig(config)
-  if (!origem) return 'sem-git'
-  return enderecoDoRepo(origem) === enderecoDoRepo(url) ? 'mesmo' : 'outro'
+  const origin = originFromConfig(config)
+  if (!origin) return 'sem-git'
+  return repoAddress(origin) === repoAddress(url) ? 'mesmo' : 'outro'
 }

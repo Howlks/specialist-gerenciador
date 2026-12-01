@@ -9,7 +9,7 @@ import { isAdvanced, securityLevel } from '../../lib/catalog'
 import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedPackNotice } from '../advanced/AdvancedNotice'
-import { videosDoPack } from '@specialist-agent/core/midia'
+import { packVideos } from '@specialist-agent/core/media'
 import { Previa, Videos } from '../midia/Midia'
 import m from '../midia/Midia.module.css'
 import { TopBar } from '../shell/TopBar'
@@ -45,7 +45,7 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
         <summary>{t('pv.more')}</summary>
         <div className={m.maisCorpo}>
           <Previa previa={p.previa} resumo={t('pv.emptyPack', mods.length, mods.map((id) => tx(byId[id], 'name')).join(', '), ptx(p, 'goal'))} />
-          <Videos videos={videosDoPack(p, mods.map((id) => byId[id]!), lang)} />
+          <Videos videos={packVideos(p, mods.map((id) => byId[id]!), lang)} />
         </div>
       </details>
       <Bar percent={pct} />

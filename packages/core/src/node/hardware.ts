@@ -82,21 +82,21 @@ function nvidiaSmi(run: Runner, os: OS) {
 }
 
 /** Reads the space of a disk (`statfsSync`; swapped in the tests). */
-export type LerDisco = (pasta: string) => { bavail: number | bigint; bsize: number | bigint }
+export type DiskReader = (folder: string) => { bavail: number | bigint; bsize: number | bigint }
 
 /**
  * Free GB on the disk where the folder is (the base folder: that is where the installs go). A folder that does not exist yet measures the
  * first one above it that exists. null = could not read.
  */
-export function discoLivreGB(pasta: string, lerDisco: LerDisco = statfsSync): number | null {
-  let p = resolve(pasta)
+export function freeDiskGB(folder: string, readDisk: DiskReader = statfsSync): number | null {
+  let p = resolve(folder)
   while (!existsSync(p)) {
-    const acima = dirname(p)
-    if (acima === p) return null
-    p = acima
+    const above = dirname(p)
+    if (above === p) return null
+    p = above
   }
   try {
-    const st = lerDisco(p)
+    const st = readDisk(p)
     return Math.floor((Number(st.bavail) * Number(st.bsize)) / 2 ** 30)
   } catch {
     return null

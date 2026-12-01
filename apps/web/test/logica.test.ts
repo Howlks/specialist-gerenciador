@@ -8,7 +8,7 @@ import { crc16, pixPayload } from '@/features/apoio/pix'
 import { acharPack } from '@/features/achar-pack/achar'
 import { normalizarRepo, urlEnviarPack, REPO_PADRAO } from '@/features/comunidade/enviar'
 import { lerComunidade } from '@/features/comunidade/dados'
-import { filtrar, filtroVazio } from '@specialist-agent/core/filtros'
+import { filterEntries, emptyFilter } from '@specialist-agent/core/filters'
 import { ENTRADAS_ITENS, doSalvo, paraSalvar } from '@/features/explorar/filtros'
 import { detectOS, parseGPU } from '@/features/meu-pc/gpu'
 import { pcConhecido, pcCurto, pcLongo } from '@/features/meu-pc/pc'
@@ -115,12 +115,12 @@ describe('Explorar, setup e segurança', () => {
   it('filtros salvos: o formato atual e o de antes, sem a busca', () => {
     const antigo = doSalvo({ q: 'x', env: ['ccpc', 3], kind: ['mod'], stars: 2, sort: 'name', fits: true, novos: true, recent: true, perm: true })
     expect(antigo).toMatchObject({ q: '', f: { env: ['ccpc'], tipo: ['mod'], licenca: ['MIT', 'Apache-2.0'] }, estrelasMin: 1000, ordem: 'nome', cabe: true, novos: true, dias: 90 })
-    expect(doSalvo(null)).toEqual(filtroVazio())
+    expect(doSalvo(null)).toEqual(emptyFilter())
     expect(doSalvo(paraSalvar({ ...antigo, q: 'busca' }))).toEqual(antigo)
   })
   it('busca nos dois idiomas, sem acento e com erro de digitação', () => {
     const ctx = { agora: Date.now() }
-    const achou = (q: string) => filtrar(ENTRADAS_ITENS, { ...filtroVazio(), q, novos: true }, ctx).lista.some((e) => e.id === 'superpowers')
+    const achou = (q: string) => filterEntries(ENTRADAS_ITENS, { ...emptyFilter(), q, novos: true }, ctx).lista.some((e) => e.id === 'superpowers')
     expect(achou('metodo')).toBe(true)
     expect(achou('engineer')).toBe(true)
     expect(achou('superpowrs')).toBe(true)
@@ -129,7 +129,7 @@ describe('Explorar, setup e segurança', () => {
   it('a conta de projetos novos escondidos segue a busca e os filtros', () => {
     const ctx = { agora: Date.now(), limiteEstrelas: LIMITE_ESTRELAS }
     const novos = ITENS.filter((m) => m.gh.estrelas < LIMITE_ESTRELAS)
-    const escondidos = (mudanca: object) => filtrar(ENTRADAS_ITENS, { ...filtroVazio(), ...mudanca }, ctx).contagens.novos
+    const escondidos = (mudanca: object) => filterEntries(ENTRADAS_ITENS, { ...emptyFilter(), ...mudanca }, ctx).contagens.novos
     expect(novos.length).toBeGreaterThan(0)
     expect(escondidos({})).toBe(novos.length)
     expect(escondidos({ q: 'zzzqqqxx' })).toBe(0)

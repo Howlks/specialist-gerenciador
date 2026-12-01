@@ -35,7 +35,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 ## Files
 
 - `packages/core/src/referencia.ts` (new) — `TEMA_REFERENCIA`, `DIAS_FONTE_VELHA`, `referenciaDoPack` (R6)
-- `packages/core/src/catalog.ts:89-97` — `fonte` in `validateCatalog` (R5); `packages/core/src/filtros.ts:365-387` — pack search (R7)
+- `packages/core/src/catalog.ts:89-97` — `fonte` in `validateCatalog` (R5); `packages/core/src/filters.ts:365-387` — pack search (R7)
 - `packages/core/src/types.ts:95`, `apps/web/src/lib/catalogo/tipos.ts:135`, `apps/gerenciador/src/shared/catalog.ts:64` — new `Pack` fields
 - `scripts/validar.mjs:185-195` — pack with `fonte` (R1 to R3), `hoje` and the list of stale sources (R4); `scripts/dados.mjs:38` — passes `agora`
 - `data/catalogo.json` — `temas.referencia` and `en.temas.referencia` (R3)
@@ -48,7 +48,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 ## Tests
 
 - **Format:** `apps/web/test/dados.test.ts` — `fonte` with an `http://` `url`, with a user, with an IP, with no dot, with an extra key, fake date, future date (with a fixed `hoje`), short `resumo`, no `en.resumo`, pack with `house`, `fora` with 9 names, `resumo` without `fonte`, `referencia` theme without `fonte`: each gives an error; a correct pack passes; a 181-day-old source goes into the stale list and does not break the build (R1 to R4). `packages/core/test/core.test.ts` — `fonte.url` `javascript:` or `http:` rejects the catalog (R5).
-- **Core:** `packages/core/test/referencia.test.ts` (new) — pack without `fonte` gives `null`; language and fallback to Portuguese; control (`\u001b[31m`) becomes a space; `velha` on day 180 and on day 181; `isomorfico.test.ts` keeps passing (R6). `packages/core/test/filtros.test.ts` — find the pack by author and by summary; a regular pack unchanged (R7).
+- **Core:** `packages/core/test/referencia.test.ts` (new) — pack without `fonte` gives `null`; language and fallback to Portuguese; control (`\u001b[31m`) becomes a space; `velha` on day 180 and on day 181; `isomorphic.test.ts` keeps passing (R6). `packages/core/test/filters.test.ts` — find the pack by author and by summary; a regular pack unchanged (R7).
 - **Screens:** `apps/web/test/componentes.test.tsx` — card with all blocks, the link's `target` and `rel`, no `<img>`, `<iframe>` or `fetch`, stale-source warning, regular pack with nothing new; with no setup in the catalog there is no chip or group (R8 to R10). `apps/gerenciador/tests/interface/referencia.test.tsx` (new) — the same on the card, and no click calls the agent (R8 to R10). `apps/web/test/textos.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — keys in both languages and without the words of R11.
 - **Install:** `packages/cli/test/cli.test.ts` — the plan of the setup's `combo:<id>` is that of the `mods`; a `resumo` with `; rm -rf` is only printed; the `SA-` does not carry `fonte` (R12).
 - **Terminal and connector:** `packages/cli/test/cli.test.ts` — `combos`, `combos --referencia`, `combos <id>` with a fake catalog, `--referencia` on another command is a usage error, text without control characters. Test of `list_packs` with `reference` and `theme: "referencia"` (R13, R14).

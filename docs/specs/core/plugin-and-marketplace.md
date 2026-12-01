@@ -44,8 +44,8 @@ R12. The plugin's README asks for Node.js 20 or newer, the same `engines` `>=20`
 ## Tests
 
 - `packages/cli/test/marketplace.test.ts` — marketplace name and owner, `source` in `./plugins/`, name and MIT license of `plugin.json`, exact content of `.mcp.json`, the launcher command per system and the link with the terminal help and the package name. Runs the launcher with a fake `npx` in the PATH and checks the arguments and the exit code.
-- `packages/core/test/controlador-adaptadores.test.ts:61` — plugin connectors in `.mcp.json` without the `mcpServers` key and in `plugin.json` by path or list; an absolute path or one pointing outside the folder stays out of the cost (R10).
-- `packages/core/test/controlador-adaptadores.test.ts:122` — plugin installed in the user scope, without an entry in `enabledPlugins`: the router does not register the connector. It does not cover a disabled plugin or the project scope.
+- `packages/core/test/controller-adapters.test.ts:61` — plugin connectors in `.mcp.json` without the `mcpServers` key and in `plugin.json` by path or list; an absolute path or one pointing outside the folder stays out of the cost (R10).
+- `packages/core/test/controller-adapters.test.ts:122` — plugin installed in the user scope, without an entry in `enabledPlugins`: the router does not register the connector. It does not cover a disabled plugin or the project scope.
 
 ## Known failures
 

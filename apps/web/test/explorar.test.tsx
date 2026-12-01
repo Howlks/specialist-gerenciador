@@ -1,7 +1,7 @@
 // Explore: combinable filters in the URL, count for each value, clear all and typo-tolerant search.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { filtroVazio } from '@specialist-agent/core/filtros'
+import { emptyFilter } from '@specialist-agent/core/filters'
 import { mudarEstado } from '@/lib/estado'
 import { ENTRADAS_ITENS, paraSalvar } from '@/features/explorar/filtros'
 import { Explorar } from '@/features/explorar/Explorar'
@@ -47,7 +47,7 @@ describe('Explorar', () => {
   })
 
   it('o filtro salvo neste navegador volta e aparece também na URL (o link copiado mostra a tela)', () => {
-    act(() => mudarEstado((e) => ({ ...e, f: paraSalvar({ ...filtroVazio(), f: { so: ['linux'] }, cabe: true }) })))
+    act(() => mudarEstado((e) => ({ ...e, f: paraSalvar({ ...emptyFilter(), f: { so: ['linux'] }, cabe: true }) })))
     render(<Provedores><Explorar /></Provedores>)
     expect(within(grupo(/^Sistema$/)).getByRole('button', { name: /^Linux/, pressed: true })).toBeTruthy()
     expect(location.search).toContain('so=linux')

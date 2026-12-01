@@ -9,7 +9,7 @@ import { useVerdict } from '../../hooks/useVerdict'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedItemNotice } from '../advanced/AdvancedNotice'
 import { CloudOffer } from '../pc/CloudOffer'
-import { videosParaMostrar } from '@specialist-agent/core/midia'
+import { videosToShow } from '@specialist-agent/core/media'
 import { Previa, Videos } from '../midia/Midia'
 import { SecuritySection } from './SecuritySection'
 import s from './Details.module.css'
@@ -37,7 +37,7 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
       </div>
       <AdvancedItemNotice item={m} />
       <Previa previa={m.previa} resumo={t('pv.emptyItem', lab('tipos', m.kind), tx(m, 'what'))} />
-      <Videos videos={videosParaMostrar(m.videos, lang)} />
+      <Videos videos={videosToShow(m.videos, lang)} />
       {list.length > 0 && (
         <div>
           <h3>{t('d.powers')}</h3>

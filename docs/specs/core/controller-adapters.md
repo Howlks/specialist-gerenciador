@@ -54,9 +54,9 @@ R23. Codex: each `AGENTS.md` counts at most 32 KiB.
 
 ## Tests
 
-- `packages/core/test/controlador-adaptadores.test.ts` — reading of the three and router, over `packages/core/test/casa-falsa.ts`; `controlador-adaptadores.test.ts:219` — connector with `cmd /c npx` on Windows in the three AIs (R7)
-- `packages/core/test/controlador-biblioteca.test.ts` — writing: stash and restore by file, json, flag and toml; profiles; router; `:525` — connector description without a secret
-- `packages/core/test/controlador-puro.test.ts` — Codex TOML, YAML header
+- `packages/core/test/controller-adapters.test.ts` — reading of the three and router, over `packages/core/test/fake-home.ts`; `controller-adapters.test.ts:219` — connector with `cmd /c npx` on Windows in the three AIs (R7)
+- `packages/core/test/controller-library.test.ts` — writing: stash and restore by file, json, flag and toml; profiles; router; `:525` — connector description without a secret
+- `packages/core/test/controller-pure.test.ts` — Codex TOML, YAML header
 
 ## Known failures
 

@@ -53,10 +53,10 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 
 ## Tests
 
-- **Read and write (R1 to R14):** `apps/gerenciador/tests/agente/perfis.test.ts` (new) — fake home (`packages/core/test/casa-falsa.ts`): `contexto` without the fields of R2 and with the same snapshot; `perfilPlano` does not write; `perfilSalvar` keeps only what differs from the default and keeps the other keys; delete in the three cases and with an active profile; broken `perfis.json` stays the same; pin and ceiling.
+- **Read and write (R1 to R14):** `apps/gerenciador/tests/agente/perfis.test.ts` (new) — fake home (`packages/core/test/fake-home.ts`): `contexto` without the fields of R2 and with the same snapshot; `perfilPlano` does not write; `perfilSalvar` keeps only what differs from the default and keeps the other keys; delete in the three cases and with an active profile; broken `perfis.json` stays the same; pin and ceiling.
 - **Apply and requests (R15 to R21):** the same file, with the real queue: `perfilAplicar` runs `aplicarPerfil`; an item that changed between the modal and the step gives `plano mudou` and the home stays the same; `perfilRestaurar` goes back to `antes`, with no profile it gives `null`. `apps/gerenciador/tests/agente/confirmacao.test.ts` (changes) — without the key, 403 and the same disk in the six calls; `/api/pedido` requests with and without a window, with and without `abrir`, and the 400s.
 - **Screen (R1 to R4, R6 to R9, R15, R17, R19, R24):** `apps/gerenciador/tests/interface/perfis.test.tsx` (new) — tabs, `~` and `—`, item choice and preview, apply and go-back modals, 403 without "Na fila" ("Queued"), an outside request opens the modal, demo.
-- **Terminal and MCP (R22, R23):** `packages/cli/test/perfil-janela.test.ts` (new) — fake agent: with a window, only the request; without, `[s/N]` and the same `fotografar` on "no"; `--simular`; `--sim` rejected. `packages/cli/test/controlador.test.ts` (changes) — `ativar_perfil` and `restaurar_contexto` do not change the home and carry `pedido` or `comando`.
+- **Terminal and MCP (R22, R23):** `packages/cli/test/perfil-janela.test.ts` (new) — fake agent: with a window, only the request; without, `[s/N]` and the same `snapshot` on "no"; `--simular`; `--sim` rejected. `packages/cli/test/controlador.test.ts` (changes) — `ativar_perfil` and `restaurar_contexto` do not change the home and carry `pedido` or `comando`.
 
 ## Known failures
 

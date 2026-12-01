@@ -19,7 +19,7 @@ import { useVeredito } from '../meu-pc/usePC'
 import { vereditoPack } from '../meu-pc/veredito'
 import { comRisco } from '../seguranca/seguranca'
 import { useAcoesSetup } from '../setup/useSetup'
-import { videosDoPack } from '@specialist-agent/core/midia'
+import { packVideos } from '@specialist-agent/core/media'
 import { Videos } from '../midia/CartaoVideo'
 import { Previa } from '../midia/Previa'
 import m from '../midia/Midia.module.css'
@@ -108,7 +108,7 @@ export function CartaoPack({ pack, nivel = 3 }: { pack: Pack; nivel?: 3 | 4 }) {
             nivel={filho}
             resumo={T.t('pv.emptyPack', { n: itens.length, lista: itens.map((x) => T.nome(x)).join(', '), goal: T.tx(pack, 'goal') })}
           />
-          <Videos videos={videosDoPack(pack, itens, T.lang)} id={`videos-pack-${pack.id}`} nivel={filho} />
+          <Videos videos={packVideos(pack, itens, T.lang)} id={`videos-pack-${pack.id}`} nivel={filho} />
         </div>
       </details>
       {nInst > 0 && <Progresso n={nInst} total={itens.length} />}

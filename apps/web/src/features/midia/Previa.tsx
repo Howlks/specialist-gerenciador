@@ -1,7 +1,7 @@
 'use client'
 // Preview of an item or pack: the same request without and with it, a short muted clip (optional) and the credit.
 // With no preview, an empty state that says what it installs and does.
-import type { Previa as TipoPrevia } from '@specialist-agent/core/midia'
+import type { Preview as TipoPrevia } from '@specialist-agent/core/media'
 import { useT } from '@/lib/i18n/IdiomaProvider'
 import s from './Midia.module.css'
 

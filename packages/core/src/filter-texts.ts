@@ -1,13 +1,13 @@
 // Names of the filter groups and values, in Portuguese and in English: the same on the site and in the manager.
 // Type, category and environment use the catalog's own names.
-import { DESCONHECIDO, type Faceta, type Ordem } from './filtros.ts'
+import { UNKNOWN, type Facet, type SortOrder } from './filters.ts'
 
-type Par = readonly [pt: string, en: string]
-export type Lingua = 'pt' | 'en'
+type Pair = readonly [pt: string, en: string]
+export type Lang = 'pt' | 'en'
 
-const par = (p: Par, lang: Lingua) => (lang === 'en' ? p[1] : p[0])
+const pick = (p: Pair, lang: Lang) => (lang === 'en' ? p[1] : p[0])
 
-const GRUPOS: Record<Faceta, Par> = {
+const GROUPS: Record<Facet, Pair> = {
   estado: ['No meu computador', 'On my computer'],
   tipo: ['Tipo', 'Kind'],
   alvo: ['Funciona com', 'Works with'],
@@ -25,7 +25,7 @@ const GRUPOS: Record<Faceta, Par> = {
   acesso: ['Conta ou chave', 'Account or key'],
 }
 
-const VALORES: Partial<Record<Faceta, Record<string, Par>>> = {
+const VALUE_LABELS: Partial<Record<Facet, Record<string, Pair>>> = {
   estado: { instalado: ['Instalado', 'Installed'], nao: ['Não instalado', 'Not installed'], atualizar: ['Com atualização', 'Update available'] },
   alvo: {
     'claude-code': ['Claude Code', 'Claude Code'],
@@ -70,7 +70,7 @@ const VALORES: Partial<Record<Faceta, Record<string, Par>>> = {
   },
 }
 
-const ORDENS: Record<Ordem, Par> = {
+const ORDER_LABELS: Record<SortOrder, Pair> = {
   relevancia: ['Relevância', 'Relevance'],
   estrelas: ['Mais estrelas', 'Most stars'],
   atualizado: ['Atualizados há pouco', 'Recently updated'],
@@ -80,7 +80,7 @@ const ORDENS: Record<Ordem, Par> = {
   novos: ['Mais novos', 'Newest'],
 }
 
-const TEXTOS = {
+const TEXTS = {
   filtros: ['Filtros', 'Filters'],
   limpar: ['Limpar tudo', 'Clear all'],
   copiar: ['Copiar link do filtro', 'Copy filter link'],
@@ -99,30 +99,30 @@ const TEXTOS = {
   qualquerData: ['Qualquer data', 'Any time'],
   mais: ['Mais filtros', 'More filters'],
   nenhum: ['Nada com esses filtros.', 'Nothing matches these filters.'],
-} as const satisfies Record<string, Par>
+} as const satisfies Record<string, Pair>
 
-export type TextoFiltro = keyof typeof TEXTOS
+export type FilterText = keyof typeof TEXTS
 
 /** Name of a filter group. */
-export const rotuloGrupo = (k: Faceta, lang: Lingua) => par(GRUPOS[k], lang)
+export const groupLabel = (k: Facet, lang: Lang) => pick(GROUPS[k], lang)
 
 /** Name of a value; without its own name, the value as it came (license and language), and "não informado" for what is missing. */
-export function rotuloValor(k: Faceta, v: string, lang: Lingua): string {
-  if (v === DESCONHECIDO) return lang === 'en' ? 'Not stated' : 'Não informado'
-  const p = VALORES[k]?.[v]
-  return p ? par(p, lang) : v
+export function valueLabel(k: Facet, v: string, lang: Lang): string {
+  if (v === UNKNOWN) return lang === 'en' ? 'Not stated' : 'Não informado'
+  const p = VALUE_LABELS[k]?.[v]
+  return p ? pick(p, lang) : v
 }
 
-export const rotuloOrdem = (o: Ordem, lang: Lingua) => par(ORDENS[o], lang)
+export const orderLabel = (o: SortOrder, lang: Lang) => pick(ORDER_LABELS[o], lang)
 
-export const textoFiltro = (k: TextoFiltro, lang: Lingua) => par(TEXTOS[k], lang)
+export const filterText = (k: FilterText, lang: Lang) => pick(TEXTS[k], lang)
 
 /** "Últimos 30 dias", "Último ano". */
-export function rotuloDias(d: number, lang: Lingua): string {
-  if (!d) return textoFiltro('qualquerData', lang)
+export function daysLabel(d: number, lang: Lang): string {
+  if (!d) return filterText('qualquerData', lang)
   if (d === 365) return lang === 'en' ? 'Last year' : 'Último ano'
   return lang === 'en' ? `Last ${d} days` : `Últimos ${d} dias`
 }
 
 /** Every value with its own name has Portuguese and English (the test checks). */
-export const _paraTeste = { GRUPOS, VALORES, ORDENS, TEXTOS }
+export const _forTests = { GRUPOS: GROUPS, VALORES: VALUE_LABELS, ORDENS: ORDER_LABELS, TEXTOS: TEXTS }

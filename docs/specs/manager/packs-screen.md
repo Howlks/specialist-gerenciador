@@ -28,7 +28,7 @@ R13. A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:66` — the screen and the theme chips
 - `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — advanced-use warning on the pack
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — preview or summary
-- `packages/core/src/midia.ts:59` — order and choice of the pack's videos
+- `packages/core/src/media.ts:59` — order and choice of the pack's videos
 - `apps/gerenciador/src/interface/src/state/store.ts:152` — theme filter in memory
 - `apps/gerenciador/src/interface/src/i18n/pt/base.ts:151` — button and progress texts
 
@@ -44,5 +44,5 @@ R13. A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0
 - There is no link between a pack and a context controller profile: installing a pack does not turn on the theme's profile.
 - The chosen theme does not go to the URL.
 - suspected: a pack with no item in the catalog shows as "Pack completo" (Pack complete) with "0 de 0" (0 of 0) (`apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:28`, `:54`).
-- suspected: a pack whose own `videos` are all invalid shows 0 videos and does not use the items' videos (`packages/core/src/midia.ts:67`).
+- suspected: a pack whose own `videos` are all invalid shows 0 videos and does not use the items' videos (`packages/core/src/media.ts:67`).
 - suspected: a pack with a theme missing from `catalog.temas` gets no chip and disappears when filtering (`apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:75`).
