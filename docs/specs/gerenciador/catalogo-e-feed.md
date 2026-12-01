@@ -33,7 +33,7 @@ R13. Os links do afiliado, do apoio e dos cursos abrem no navegador do sistema s
 - `apps/gerenciador/src/agente/sistema.ts:75` — endereços que podem abrir
 - `apps/gerenciador/src/interface/src/features/shell/SideFoot.tsx:9` — apoio, cursos e site
 - `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — afiliado de nuvem (usado em `PcScreen.tsx:83` e `CatalogDetails.tsx:68`)
-- `apps/gerenciador/src/interface/src/lib/catalog.ts:63` — site padrão da janela
+- `apps/gerenciador/src/interface/src/lib/catalog.ts:57` — site padrão da janela
 
 ## Testes
 

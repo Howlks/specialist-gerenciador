@@ -46,7 +46,7 @@ R19. Erro não tratado num pedido: 500 `{erro: "interno"}` e log `pedido falhou`
 - `apps/gerenciador/tests/agente/agente.test.ts` — Host e `/saude`, 401 e 403 por origem, 415, 404 de método, Authorization, CSP, cache de `/assets`, segredo fora da pasta não vaza (sem conferir o status), 404 com extensão, SSE.
 - `apps/gerenciador/tests/agente/midia.test.ts` — frames só dos players, prévia só do site, `Referrer-Policy`.
 - `scripts/conferir-agente.mjs` — confere as mesmas regras num agente instalado de verdade (workflow de instalação).
-- 405, 400 `caminho` e `/sw.js` não têm teste. O 413, o 400 `argumento`, o 500 `interno`, a faixa de portas, a junção de `/api/nova-janela`, o cookie sem Origin e o cookie malformado (`:196`) têm (`agente.test.ts`); a reconexão dos eventos, `tests/interface/eventos.test.ts`.
+- 405, 400 `caminho` e `/sw.js` não têm teste. O 413, o 400 `argumento`, o 500 `interno`, a faixa de portas, a junção de `/api/nova-janela`, o cookie sem Origin e o cookie malformado (`apps/gerenciador/tests/agente/agente.test.ts:197`) têm (`agente.test.ts`); a reconexão dos eventos, `tests/interface/eventos.test.ts`.
 
 ## Falhas conhecidas
 
