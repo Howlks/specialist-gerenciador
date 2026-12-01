@@ -28,7 +28,11 @@ export function suggestions(cat: Catalog, byId: Record<string, CatalogItem>, hav
     .slice(0, 4 - out.length)
     .forEach((m) => out.push({ why: 'related', item: m, ids: [m.id] }))
   if (out.length < 3) {
-    POPULAR.filter((id) => byId[id] && !have.has(id) && !out.some((o) => o.item.id === id))
+    // Como os parecidos: só o que roda no PC e não foi arquivado.
+    POPULAR.filter((id) => {
+      const m = byId[id]
+      return !!m && !have.has(id) && !out.some((o) => o.item.id === id) && !m.gh?.arquivado && fits(m)
+    })
       .slice(0, 4 - out.length)
       .forEach((id) => out.push({ why: 'popular', item: byId[id]!, ids: [id] }))
   }

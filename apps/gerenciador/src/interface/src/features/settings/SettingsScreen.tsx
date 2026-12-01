@@ -1,4 +1,5 @@
-import { pedirAvisos } from '../../lib/avisos'
+import { useState } from 'react'
+import { type PermissaoAvisos, pedirAvisos, permissaoAvisos } from '../../lib/avisos'
 import { Spinner } from '../../components/Badges'
 import { PathText, SectionHeader } from '../../components/Blocks'
 import { Button, linkButtonClass } from '../../components/Button'
@@ -42,6 +43,36 @@ function UpdateStatus() {
     <Button small icon="refresh" onClick={() => void a.updateCheck()}>
       {t('upd.check')}
     </Button>
+  )
+}
+
+/**
+ * "Avisar quando uma tarefa terminar". Com os avisos bloqueados no navegador, não liga e diz onde liberar. Ao ligar
+ * com a permissão em aberto, pede no clique e só liga se a pessoa permitir. O clique segue o que o interruptor mostra,
+ * não o ajuste gravado: ligado e bloqueado aparece desligado, e o clique depois de liberar pelo cadeado liga.
+ */
+function NotifyRow({ on, save }: { on: boolean; save: (notify: boolean) => void }) {
+  const { t } = useI18n()
+  const [perm, setPerm] = useState<PermissaoAvisos>(permissaoAvisos)
+  const negado = perm === 'denied'
+  const mostrado = on && !negado
+  return (
+    <SwitchRow
+      title={t('set.notify')}
+      sub={negado ? t('set.notifyBlocked') : t('set.notifySub')}
+      checked={mostrado}
+      onChange={() => {
+        const agora = permissaoAvisos()
+        setPerm(agora)
+        if (mostrado) return save(false)
+        if (agora === 'denied') return
+        if (agora !== 'default') return on ? undefined : save(true)
+        void pedirAvisos().then((r) => {
+          setPerm(r)
+          if (r === 'granted' && !on) save(true)
+        })
+      }}
+    />
   )
 }
 
@@ -89,15 +120,7 @@ export function SettingsBody() {
           </Button>
         </SettingRow>
         <SwitchRow title={t('set.auto.check')} sub={st.lastCheck ? t('check.last', rel(st.lastCheck)) : t('set.auto.checkSub')} checked={st.autoCheck} onChange={() => flip('autoCheck')} />
-        <SwitchRow
-          title={t('set.notify')}
-          sub={t('set.notifySub')}
-          checked={st.notify}
-          onChange={() => {
-            if (!st.notify) pedirAvisos()
-            flip('notify')
-          }}
-        />
+        <NotifyRow on={st.notify} save={(notify) => void a.saveSettings({ notify })} />
         {!update.manual && <SwitchRow title={t('upd.setting')} sub={t('upd.settingSub')} checked={st.autoUpdate} onChange={() => flip('autoUpdate')} />}
       </SettingsList>
       <SectionHeader title={t('set.about')} />

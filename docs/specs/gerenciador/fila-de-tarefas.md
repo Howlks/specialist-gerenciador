@@ -21,7 +21,7 @@ R10. Erro num passo fora de item (pré-requisito), sem tolerância (`lenient`), 
 R11. Estado final: `error` se algum item ou passo falhou; senão `manual` se sobrou passo da pessoa; senão `done`.
 R12. Aprovação: a tarefa fica em `waiting` com o comando e o sha256. Aceitar roda o passo de novo; recusar falha o passo.
 R13. Cancelar tarefa na fila marca `canceled` e roda o que vem depois de cada tarefa (R15), sem rodar os passos. Cancelar tarefa rodando ou em espera também mata só os processos que os passos dela abriram pelo executor do agente, os de passo `fn` inclusive. Processo aberto fora da fila, como os do scan e da verificação de atualizações, segue até terminar. Cancelar na espera de aprovação mantém `canceled`.
-R14. "Limpar" tira as tarefas terminadas e devolve a lista só para a janela que pediu.
+R14. "Limpar" tira as tarefas terminadas, devolve a lista à janela que pediu e manda a lista nova a todas as janelas pelo evento `jobs`; cada janela troca a lista que tem por ela.
 R15. Depois de cada tarefa: instalação com `ok` marca o item no registro; voltar com `ok` tira a versão usada; reescaneia, o que tira a versão guardada que ficou igual à em uso (veja `voltar-ignorar-novidades.md`, R10); sincroniza a conta; em instalar, atualizar e voltar, reconfere as atualizações dos alvos.
 R16. Na janela, a tarefa em `waiting` fica sempre aberta e não fecha. Rodando, na fila ou a primeira da lista abre sozinha, e a pessoa pode fechar e abrir. Depois da espera, a tarefa segue aberta até a pessoa fechar.
 R17. A janela mostra: estado, barra de progresso, aprovação (aceitar ou recusar), "Sua vez" (copiar comando, abrir página, marcar como feito), passos, log e "copiar log".
@@ -46,14 +46,15 @@ R27. Cada passo `exec` ou `shell` tem dois limites: 15 minutos sem nenhuma saíd
 - `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:20` — cartão da tarefa
 - `apps/gerenciador/src/interface/src/features/activity/ManualSteps.tsx:9` — "Sua vez"
 - `apps/gerenciador/src/interface/src/state/events.ts:13` — tarefa chegando à janela e aviso de fim
-- `apps/gerenciador/src/interface/src/lib/avisos.ts:6` — pedido de permissão (`:6`) e notificação (`:10`)
+- `apps/gerenciador/src/interface/src/lib/avisos.ts:12` — pedido de permissão (`:12`) e notificação (`:26`)
 
 ## Testes
 
 - `apps/gerenciador/tests/agente/core.test.ts` — passos, passo manual, erro tolerado, aprovação, cancelar, limite de 60 e ordem; `:477` — cancelar mata só os processos da tarefa (passo `exec` e `fn`), os limites de 15 minutos e de 2 horas e o `timeout` do passo (R13, R27).
 - `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — pasta que já existe e não é clone do endereço falha sem mudar; clone do mesmo endereço é pulado (R8).
 - `apps/gerenciador/tests/interface/regressoes.test.tsx` — o "há quanto tempo" avança com a tela aberta.
-- Aprovar, cancelar e limpar pela janela, abrir e fechar tarefas e os avisos de fim não têm teste.
+- `apps/gerenciador/tests/agente/telas-instalados-descobrir.test.ts` e `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — "Limpar" manda o evento `jobs` e a janela troca a lista (R14).
+- Aprovar e cancelar pela janela, abrir e fechar tarefas e os avisos de fim não têm teste.
 
 ## Falhas conhecidas
 
@@ -61,4 +62,3 @@ R27. Cada passo `exec` ou `shell` tem dois limites: 15 minutos sem nenhuma saíd
 - O passo `fn` que manda para a lixeira abre o PowerShell ou o `gio` fora do executor do agente: cancelar não mata esse processo, e a fila só segue quando ele termina (até 10 minutos). `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/sistema.ts:41`
 - Passo `fn` não tem limite de tempo próprio na fila: vale só o de cada programa que ele abre. `apps/gerenciador/src/agente/jobs.ts:110`
 - Na espera de aprovação, clicar para fechar a tarefa não faz nada: `waiting` ignora o que a pessoa fechou. `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:43`
-- "Limpar" não manda evento: outras janelas abertas seguem mostrando as tarefas tiradas. `apps/gerenciador/src/agente/rpc.ts:203`

@@ -200,7 +200,14 @@ export function criarRpc(d: RpcDeps) {
     cancel: async (id) => (naJanela(null), c.jobs.cancel(texto(id))),
     // Aceitar o comando de um marketplace também é uma mudança: só pela janela.
     answer: async (id, value) => (naJanela(null), c.jobs.answer(texto(id), value === null ? null : texto(value, 2000))),
-    clearJobs: async () => (naJanela(null), c.jobs.clearFinished(), c.jobs.list()),
+    // As outras janelas também tiram as tarefas terminadas: a lista nova vai a todas pelo evento `jobs`.
+    clearJobs: async () => {
+      naJanela(null)
+      c.jobs.clearFinished()
+      const lista = c.jobs.list()
+      c.send('jobs', lista)
+      return lista
+    },
     usage: async (refresh) => (sim(refresh) || !c.usage ? c.refreshUsage() : c.usage),
     hw: async (refresh) => c.detectHw(sim(refresh)),
     details: async (key) => {

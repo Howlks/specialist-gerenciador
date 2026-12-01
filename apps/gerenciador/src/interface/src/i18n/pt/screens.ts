@@ -110,6 +110,7 @@ export const screens = {
   'set.auto.checkSub': 'Ao abrir o app e a cada 6 horas.',
   'set.notify': 'Avisar quando uma tarefa terminar',
   'set.notifySub': 'Um aviso do navegador quando a janela está em segundo plano.',
+  'set.notifyBlocked': 'O navegador bloqueou os avisos desta janela. Para liberar, clique no cadeado ao lado do endereço e permita as notificações.',
   'set.remove': 'Desinstalar o Specialist Agent',
   'set.removeSub': 'Tira o agente, os atalhos e o início automático deste computador. O que ele instalou continua no lugar. Rode no terminal:',
   'set.about': 'Sobre',

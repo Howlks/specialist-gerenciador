@@ -40,7 +40,7 @@ R19. `perfil <nome>` e `perfil --restaurar` no terminal mostram o que muda e per
 - `packages/core/src/node/controlador/controlador.ts:202` — `planoPerfil` (R4); `:82` — `custo` (R4); `:284` — `restaurar` (R10, R14); `:315` — `guardar --todos` (R11); `:98` — `configPerfis` lê `orcamento` e `roteador` (R2, R9); `:256` — o roteador deixa de sair com a biblioteca vazia (R2)
 - `packages/core/src/controlador/recomendar.ts` (novo) — encaixe e ordem de `instalar`, sem disco (R4, R5)
 - `packages/core/src/node/controlador/projeto.ts` (novo) — lê o `package.json` e o `specialist.json` (R7, R9). Fica em `src/node` porque `src/controlador` roda no navegador (`packages/core/src/controlador/tipos.ts:2`)
-- `packages/core/src/node/controlador/uso.ts` (novo) — uso por item, tirado de `apps/gerenciador/src/interface/src/state/derived.ts:53` (R11)
+- `packages/core/src/node/controlador/uso.ts` (novo) — uso por item, tirado de `apps/gerenciador/src/interface/src/state/derived.ts:55` (R11)
 - `packages/core/src/controlador/perfis.ts:151` — limite em `sugerirPerfil` (R6); `packages/core/src/controlador/tipos.ts:138` — `ConfigPerfis` com `orcamento` e `roteador` (R2, R9)
 - `packages/core/src/controlador/roteador.ts:7-15` — descrição e corpo do roteador com `recomendar` (R2); `packages/core/src/controlador/tokens.ts:6` — estimativa do item (R18)
 - `scripts/seguranca.mjs:98` — o clone de onde sai `tok` (R18)

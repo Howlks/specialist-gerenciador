@@ -33,9 +33,10 @@ export function InstalledTop() {
               {t('check.btn')}
             </Button>
           )}
-          {n.up > 0 && (
+          {/* Conta e manda só o que dá para atualizar daqui; sem nenhum, o botão some, como o "Atualizar" da linha. */}
+          {n.upPodem > 0 && (
             <Button variant="pri" icon="up" onClick={() => void a.updateAll()}>
-              {t('update.all', n.up)}
+              {t('update.all', n.upPodem)}
             </Button>
           )}
         </>

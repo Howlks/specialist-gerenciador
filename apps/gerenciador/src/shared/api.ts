@@ -70,6 +70,8 @@ export interface SaCalls {
 export interface SaEvents {
   state: ScanState
   job: Job
+  /** A lista inteira de tarefas, quando tarefas saem dela ("Limpar"): todas as janelas trocam a que têm. */
+  jobs: Job[]
   progress: Progress
   hw: Hardware | null
   usage: UsageByDays | null
@@ -99,5 +101,5 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 
-export const EVENTS = ['state', 'job', 'progress', 'hw', 'usage', 'request', 'catalog', 'feed', 'update', 'account'] as const satisfies readonly SaEvent[]
+export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'catalog', 'feed', 'update', 'account'] as const satisfies readonly SaEvent[]
 

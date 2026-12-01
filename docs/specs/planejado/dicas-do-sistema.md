@@ -12,7 +12,7 @@ A janela olha o que está instalado e diz, com o porquê, onde dá para deixar a
 R1. `calcularDicas(entrada)` (`packages/core/src/dicas.ts`, novo, sem `node:*`) é função pura: não lê disco, não usa rede nem relógio (a data vem em `entrada.hoje`). Devolve a lista de `{ id, tipo, chaves, porque, economia, acao }`. `tipo` é `nao-roda`, `duplicado`, `sem-uso`, `pesado` ou `escopo`. `id` é `<tipo>:` mais as `chaves` em ordem alfabética, separadas por `|`.
 R2. Um item entra em uma dica só. A prioridade é `nao-roda`, `duplicado`, `sem-uso`, `pesado`, `escopo`. Item que já entrou numa dica de prioridade maior sai das outras; um par `duplicado` com um dos dois já usado não entra.
 R3. A lista vai da maior `economia` (tokens por conversa) para a menor; no empate, pela prioridade de R2 e depois pelo `id`.
-R4. `sem-uso`: entrada ligada que `idleEligible` aceita (`apps/gerenciador/src/interface/src/state/derived.ts:83`), com `usageOf` diferente de `null` e 0 usos em 30 dias, `tokens` de 100 ou mais, histórico lido (`usage[30].files` maior que 0) e sem `installedAt` dentro dos últimos 14 dias. `economia` é o `tokens`. O `porque` traz o último uso, se houver. Ação `desligar`.
+R4. `sem-uso`: entrada ligada que `idleEligible` aceita (`apps/gerenciador/src/interface/src/state/derived.ts:85`), com `usageOf` diferente de `null` e 0 usos em 30 dias, `tokens` de 100 ou mais, histórico lido (`usage[30].files` maior que 0) e sem `installedAt` dentro dos últimos 14 dias. `economia` é o `tokens`. O `porque` traz o último uso, se houver. Ação `desligar`.
 R5. `pesado`: entrada ligada com `can.toggle`, `tokens` de 1.000 ou mais, sem estar em `sem-uso`, sem `installedAt` nos últimos 14 dias e com 4 usos ou menos em 30 dias (sem histórico lido, vale só o `tokens`). `economia` é o `tokens`. Ação `desligar`.
 R6. `duplicado`: duas entradas ligadas, com `can.toggle` cada uma, em que (a) o item do catálogo de uma lista o da outra em `equivale` (R16), ou (b) as duas têm o mesmo `itemId` com `source` diferente entre `plugin`, `skill` e `mcp`. Dois plugins do mesmo item (`tela-instalados.md` R17) não contam. A dica propõe desligar a de menos usos em 30 dias (sem dado vale 0); no empate, a de mais `tokens`; depois, a de maior `key`. `economia` é o `tokens` da desligada. O `porque` nomeia a outra e o motivo (`equivale` ou `mesmo-item`).
 R7. `escopo`: plugin com `scope` `user`, ligado, com 5 ou mais usos em 90 dias, todos numa só pasta de `projects`, quando 3 ou mais pastas tiveram algum evento nesses 90 dias. `economia` é o `tokens`. O `porque` traz o nome da pasta. Ação `copiar-comando`.
@@ -42,10 +42,10 @@ R19. O cálculo roda na janela, sem pedido de rede e sem enviar nada: o uso fica
 - `packages/core/src/dicas.ts` — novo: `calcularDicas`, os limites (100, 1.000, 4, 14 dias, 5 usos, 3 pastas) e a prioridade (R1 a R8)
 - `apps/gerenciador/src/agente/usage.ts:164` — `totals` com `pastas` e `porPasta` (R10); `apps/gerenciador/src/shared/types.ts:232` — `UsageTotals`
 - `apps/gerenciador/src/agente/scanner.ts:42` — `tokens` e `tokensEstimado` pelo núcleo (R9); `apps/gerenciador/src/shared/types.ts:40` — `Entry`
-- `apps/gerenciador/src/interface/src/state/derived.ts:53` — `usageOf` com `porPasta` e `useDicas` (R4 a R8, R11); `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — veredito de R8
-- `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:123` — faixa (R12); `apps/gerenciador/src/interface/src/features/dicas/DicasScreen.tsx` — novo (R13); `apps/gerenciador/src/interface/src/features/modals/DicaModal.tsx` — novo (R14)
+- `apps/gerenciador/src/interface/src/state/derived.ts:55` — `usageOf` com `porPasta` e `useDicas` (R4 a R8, R11); `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — veredito de R8
+- `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:124` — faixa (R12); `apps/gerenciador/src/interface/src/features/dicas/DicasScreen.tsx` — novo (R13); `apps/gerenciador/src/interface/src/features/modals/DicaModal.tsx` — novo (R14)
 - `apps/gerenciador/src/interface/src/features/shell/views.ts:13` e `apps/gerenciador/src/interface/src/state/store.ts:26` — a view `dicas`
-- `apps/gerenciador/src/interface/src/state/actions.ts:168` — ações de R14 a R17; `apps/gerenciador/src/agente/store.ts:10` — `dicasDispensadas` em `AJUSTE_VALIDO`; `apps/gerenciador/src/agente/store.ts:7` — padrão
+- `apps/gerenciador/src/interface/src/state/actions.ts:173` — ações de R14 a R17; `apps/gerenciador/src/agente/store.ts:10` — `dicasDispensadas` em `AJUSTE_VALIDO`; `apps/gerenciador/src/agente/store.ts:7` — padrão
 - `scripts/validar.mjs:134` — `equivale` (R18); `apps/gerenciador/src/interface/src/i18n/pt/screens.ts` e `en/screens.ts` — textos
 
 ## Testes
@@ -59,7 +59,7 @@ R19. O cálculo roda na janela, sem pedido de rede e sem enviar nada: o uso fica
 
 ## Falhas conhecidas
 
-- Instalados conta itens sem uso sem ver se há histórico: com 0 arquivos lidos, tudo vira "sem uso". A tela Uso confere (`UsageScreen.tsx:63`), Instalados não. `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:94`, `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:123`
+- Instalados conta itens sem uso sem ver se há histórico: com 0 arquivos lidos, tudo vira "sem uso". A tela Uso confere (`UsageScreen.tsx:63`), Instalados não. `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:95`, `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:124`
 - Os tokens de plugin só chegam ao abrir a gaveta ou a lista sem uso da tela Uso, e os de skill são descrição/4 + 20, outra conta que a do núcleo. `apps/gerenciador/src/agente/scanner.ts:95`, `apps/gerenciador/src/interface/src/features/usage/IdleList.tsx:30`, `packages/core/src/controlador/tokens.ts:15`
 - Skill solta e conector não têm `installedAt`: R4 e R5 não protegem item recém-instalado desses dois tipos. `apps/gerenciador/src/agente/scanner.ts:82`, `apps/gerenciador/src/agente/scanner.ts:106`
 - O uso não guarda a pasta do projeto: ela sai do caminho do `.jsonl`, e o nome é a forma codificada que o Claude Code grava, sem o caminho real. Por isso R15 não leva a pasta no comando. `apps/gerenciador/src/agente/usage.ts:128`

@@ -46,6 +46,9 @@ function montar(hw: string, usage = "post({ type: 'done', totals: {} })") {
   return { c, ctx, settings, eventos, janela, trocarHw, inicios: () => readFileSync(inicios, 'utf8').length }
 }
 
+/** A troca de pasta base detecta de novo numa thread; com a máquina ocupada (a suíte inteira ao lado de outros testes), isso passa de 1 s. */
+const DETECCAO = 10_000
+
 const PC_OK = "{ os: 'linux', brand: 'nvidia', vram: 4, ram: 16, name: 'GeForce', source: 'teste', approx: true, note: '' }"
 /** Devolve a pasta que o agente mandou medir no lugar do número, para conferir. */
 const ECO_DA_BASE = `post({ pc: ${PC_OK}, prereqs: {}, discoLivre: 1, base: workerData.base })`
@@ -58,7 +61,7 @@ describe('Meu PC no agente', () => {
     const outra = join(tmp(), 'outro-disco')
     mkdirSync(outra)
     await janela('settings', { base: outra })
-    await expect.poll(() => (c.hw as Hardware & { base: string } | null)?.base).toBe(outra)
+    await expect.poll(() => (c.hw as Hardware & { base: string } | null)?.base, { timeout: DETECCAO }).toBe(outra)
     expect(eventos.filter((e) => e.ev === 'hw').length).toBe(2)
   })
 
@@ -112,8 +115,8 @@ describe('Meu PC no agente', () => {
     mkdirSync(outra)
     await janela('settings', { base: outra })
     await rodando
-    await expect.poll(() => inicios()).toBe(4)
-    await expect.poll(() => (c.hw as (Hardware & { base: string }) | null)?.base).toBe(outra)
+    await expect.poll(() => inicios(), { timeout: DETECCAO }).toBe(4)
+    await expect.poll(() => (c.hw as (Hardware & { base: string }) | null)?.base, { timeout: DETECCAO }).toBe(outra)
     expect(ctx.base).toBe(outra)
   })
 

@@ -34,10 +34,10 @@ R20. Confirmar na janela tira do pedido que espera os itens que viraram tarefa, 
 - `apps/gerenciador/src/agente/servidor.ts:315` — `/api/pedido`
 - `apps/gerenciador/src/agente/inicio.ts:144` — `/api/pedido` vira pedido com origem `app`
 - `apps/gerenciador/src/agente/controller.ts:226` — `handleRequest`; `:320` o pedido que sai manda `request` com `null`, e o resto de um pedido atendido em parte vai no `request`
-- `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`; `decode` e `dismissRequest` nas linhas 250 e 254; `atendeu` (R16) na linha 292
+- `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`; `decode` e `dismissRequest` nas linhas 257 e 261; `atendeu` (R16) na linha 299
 - `apps/gerenciador/src/interface/src/pedido-da-url.ts:17` — parâmetros da URL; `apps/gerenciador/src/interface/src/App.tsx:73` — pedido da URL e o pendente do `boot`; `:62` — o pedido que esperava abre quando o modal fecha
-- `apps/gerenciador/src/interface/src/state/request-actions.ts:65` — qual modal abre; `:80` — `receiveRequest`, o pedido pendente, o que espera, o resto e o `null`; `:108` — `jobAdded`, a tarefa nova fecha o modal do pedido substituído; `:42` — `semAtendidos` (R20); `:151` — `confirmBulk`
-- `apps/gerenciador/src/interface/src/state/actions.ts:39` — abrir o plano e avisar ids desconhecidos; `:217` — `confirmPlan` fecha só o próprio plano (R20)
+- `apps/gerenciador/src/interface/src/state/request-actions.ts:66` — qual modal abre; `:81` — `receiveRequest`, o pedido pendente, o que espera, o resto e o `null`; `:109` — `jobAdded`, a tarefa nova fecha o modal do pedido substituído; `:43` — `semAtendidos` (R20); `:154` — `confirmBulk`
+- `apps/gerenciador/src/interface/src/state/actions.ts:44` — abrir o plano e avisar ids desconhecidos; `:221` — `confirmPlan` fecha só o próprio plano (R20)
 - `apps/gerenciador/src/interface/src/features/modals/BulkModal.tsx:12` — confirmação em lote
 
 ## Testes
@@ -54,5 +54,5 @@ R20. Confirmar na janela tira do pedido que espera os itens que viraram tarefa, 
 
 - Um segundo link ou chamada apaga o pedido anterior sem aviso. `apps/gerenciador/src/agente/controller.ts:230`
 - `?desligar=` existe na janela, mas o site não gera esse caminho (veja as specs do site).
-- Se as tarefas da confirmação em lote do pedido pendente falham, o pedido já saiu (R20) e não volta na próxima janela. `apps/gerenciador/src/interface/src/state/request-actions.ts:151`
+- Se as tarefas da confirmação em lote do pedido pendente falham, o pedido já saiu (R20) e não volta na próxima janela. `apps/gerenciador/src/interface/src/state/request-actions.ts:154`
 - Um modal aberto por clique na própria janela não fecha quando outra janela cria a mesma tarefa, e a fila não recusa tarefa repetida. `apps/gerenciador/src/agente/jobs.ts:247`

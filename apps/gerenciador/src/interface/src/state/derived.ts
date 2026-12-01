@@ -23,10 +23,12 @@ export function busyKeys(jobs: Job[], pending: ReadonlySet<string>) {
 export const activeJobs = (jobs: Job[]) => jobs.filter(isActiveJob).length
 
 export function counts(scan: ScanState) {
-  const n = { all: scan.entries.length, up: 0, off: 0, dead: 0, stale: 0 }
+  // upPodem: os com atualização que dá para atualizar daqui (can.update), os que "Atualizar tudo" manda.
+  const n = { all: scan.entries.length, up: 0, upPodem: 0, off: 0, dead: 0, stale: 0 }
   for (const e of scan.entries) {
     const s = statusOf(scan, e)
     if (s === 'atualizar') n.up++
+    if (s === 'atualizar' && e.can.update) n.upPodem++
     if (s === 'descontinuado') n.dead++
     if (s === 'parado') n.stale++
     if (e.enabled === false) n.off++
