@@ -46,7 +46,7 @@ R30. Item que falha não é desfeito. Se algum passo `mkdir`, `exec` ou `shell` 
 - `packages/cli/src/commands/instalar.ts:29` — `reportUnknown`, mensagens de alvo desconhecido
 - `packages/cli/src/install/execute.ts:122` — `executePlan`
 - `packages/cli/src/install/execute.ts:61` — `runStep`; `:45` — `criarPasta`
-- `packages/cli/src/install/execute.ts:15` — `extendPath` e `refreshPath`
+- `packages/cli/src/install/execute.ts:15` e `:25` — `extendPath` e `refreshPath`
 - `packages/cli/src/install/print.ts` — impressão do plano e dos avisos
 
 ## Testes

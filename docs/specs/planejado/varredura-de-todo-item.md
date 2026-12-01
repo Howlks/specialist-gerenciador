@@ -43,7 +43,7 @@ R14. A rodada que lê de novo os 142 repositórios é manual e local (`node scri
 - `scripts/seguranca-regras.mjs:153-154` — `CODIGO` e `IGNORAR` (R2, R4); `:158-170` — `PADROES` e `LEITURA` (R2); `:8` — `NIVEL_ACHADO` (R12); `:34` — `VERSAO_REGRAS` (R9); `:137` — verificação `conteudo` (R7); `:183` — `interessa` (R3); `:319` — `deveVarrer` (R1); funções novas para `package.json`, binário e `fonte` (R3, R5, R9)
 - `scripts/seguranca.mjs:95-127` — `varrerRepo`: contadores, ordem de leitura e arquivo citado (R4, R6, R9); `:179` e `:189` — quais repositórios e quando pular (R1, R8); `:199` — grava `leitura` e `pulado` (R8, R9)
 - `scripts/catalogo-publico.mjs:13-22` — `seloDe`: `seg.leitura`, `cobertura` e `via` (R1, R10)
-- `data/config.json` — `curadoria.limiteTamanhoKb` (novo) (R8)
+- `data/config.json:13` — `curadoria.limiteTamanhoKb` (novo) (R8)
 - `apps/web/src/lib/catalogo/tipos.ts:83` — tipo `Seg` com `leitura`; `apps/web/src/features/seguranca/seguranca.ts:34` — `dicaSeg` (R13); `apps/web/src/features/seguranca/SecaoSeguranca.tsx:33` — bloco (R11)
 - `apps/web/src/lib/i18n/seg-ids.ts` e `apps/web/src/lib/i18n/textos/seguranca.ts:40-41` — ids e textos (R11, R12)
 - `apps/gerenciador/src/shared/catalog.ts:18` — tipo `Security`; `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:14` — bloco; `apps/gerenciador/src/interface/src/i18n/pt/base.ts:27` e `apps/gerenciador/src/interface/src/i18n/en/base.ts:28` — textos (R11, R12)

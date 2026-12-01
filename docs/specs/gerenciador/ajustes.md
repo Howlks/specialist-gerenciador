@@ -38,7 +38,7 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 - `apps/gerenciador/src/agente/atualizacao.ts:141` — troca de versão sem perguntar
 - `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:79` — a tela; `:54` — o interruptor de avisos
 - `apps/gerenciador/src/interface/src/lib/avisos.ts:12` — pedido de permissão; `:22` — pedido nas ações, só com o ajuste ligado; `:26` — notificação; pedido no clique em `apps/gerenciador/src/interface/src/state/actions.ts:18` e `apps/gerenciador/src/interface/src/state/request-actions.ts:127`, notificação em `apps/gerenciador/src/interface/src/state/events.ts:26`
-- `apps/gerenciador/src/interface/src/App.tsx:16` — `data-theme` e `lang` no `<html>`
+- `apps/gerenciador/src/interface/src/App.tsx:12-22` — `data-theme` e `lang` no `<html>`
 
 ## Testes
 

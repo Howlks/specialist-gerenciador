@@ -27,11 +27,11 @@ R16. `credito.autor` é obrigatório, até 120 letras. `credito.licenca` é uma 
 
 ## Arquivos
 
-- `packages/core/src/midia.ts:35` — `ORIGENS_PLAYER`, `plataformaDoVideo`, `playerDoVideo`
-- `packages/core/src/midia.ts:59` — `videosParaMostrar`, `videosDoPack`
+- `packages/core/src/midia.ts:35`, `:43`, `:49` — `ORIGENS_PLAYER`, `plataformaDoVideo`, `playerDoVideo`
+- `packages/core/src/midia.ts:59`, `:66` — `videosParaMostrar`, `videosDoPack`
 - `scripts/validar.mjs:66` — `validarPrevia`
 - `scripts/validar.mjs:108` — `validarVideos`
-- `apps/web/src/lib/csp.ts:6` — `frame-src` do site
+- `apps/web/src/lib/csp.ts:8` — `frame-src` do site
 - `apps/web/src/features/midia/CartaoVideo.tsx:13` — cartão e lista de vídeos no site
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — prévia e cartão no gerenciador
 - `apps/gerenciador/src/agente/servidor.ts:43` — `ORIGEM_SITE` e a política de conteúdo

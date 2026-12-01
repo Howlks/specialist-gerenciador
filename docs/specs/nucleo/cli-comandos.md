@@ -59,7 +59,7 @@ R19. `--projeto` só vale em `biblioteca roteador`. Em `guardar`, `devolver`, `l
 
 - `packages/cli/test/cli.test.ts:119` — `parseArgs`: apelidos, opção desconhecida, valor faltando
 - `packages/cli/test/cli.test.ts:125` — comandos de verdade: sem comando, `ajuda instalar`, `--version`, `versão`, catálogo, `pc`, `pro xpto`, comando desconhecido
-- `packages/cli/test/controlador.test.ts:35` — `checkFlags` e `--ia`
+- `packages/cli/test/controlador.test.ts:33-37` — `checkFlags` e `--ia`
 - `packages/cli/test/flags-e-erros.test.ts` — `-v` junto de um comando, `-h` vence `-v` (R12); `--projeto` fora do roteador (R19)
 - Sem teste: saída 1 para opção de outro comando, `--`.
 

@@ -31,7 +31,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 
 - `apps/gerenciador/src/agente/ops.ts:56` — plano de instalar
 - `apps/gerenciador/src/agente/ops.ts:92` — passos de atualizar, ligar, desligar e remover
-- `apps/gerenciador/src/agente/claude.ts:233` — plugin; `:266` — skill; `:275` — conector; `:223` — `~/.claude.json` sem o `claude`
+- `apps/gerenciador/src/agente/claude.ts:233` — plugin; `:266` — skill; `:275` — conector; `:293-296` — `~/.claude.json` sem o `claude`
 - `apps/gerenciador/src/agente/sistema.ts:227` — lixeira; `:102` — o script da Lixeira do Windows; `:213` — pasta própria e `.sa-lixeira`
 - `apps/gerenciador/src/agente/rpc.ts:129` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
 - `apps/gerenciador/src/agente/scanner.ts:70` — permissões (`can`) de cada tipo

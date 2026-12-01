@@ -33,10 +33,10 @@ R17. `ativar_perfil` devolve também `filtradas` (`conector`, `ligadas`, `total`
 
 ## Arquivos
 
-- `packages/core/src/controlador/tipos.ts` — `Perfil.ferramentas`; `EstadoPerfil.filtros`; `ferramentasLigadas` e `custoPorFerramenta` (R1, R9, R14)
+- `packages/core/src/controlador/tipos.ts:122` — `Perfil.ferramentas`; `:106` — `EstadoPerfil.filtros`; `:34` — `ferramentasLigadas` e `custoPorFerramenta` (R1, R9, R14)
 - `packages/core/src/controlador/perfis.ts:100` — `mesclarPerfis`; `:137` — `combina` (R1, R2)
 - `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil` calcula o filtro (R3, R4, R7); `:236` — `executar` e `:278` — `economia` (R8, R16); `:284` — `aplicarPerfil` e `:300` — `restaurar` (R10)
-- `packages/core/src/node/controlador/biblioteca.ts` — `filtrar` e `desfiltrar` novos, ao lado de `definirPerfil` (R5, R6, R9)
+- `packages/core/src/node/controlador/biblioteca.ts:386` — `filtrar` e `desfiltrar` novos, ao lado de `definirPerfil` (R5, R6, R9)
 - `packages/core/src/node/controlador/adaptador.ts:205` — `itemMcp` soma só as ligadas (R13, R14); `packages/core/src/node/controlador/claude.ts:101` e `:129` — lê `permissions.deny`; `packages/core/src/node/controlador/codex.ts:44` — lê `enabled_tools` e `disabled_tools`
 - `packages/core/src/controlador/toml.ts:161` — `definirChave` com lista (R6); `packages/core/src/controlador/tokens.ts:26` — `custoFerramenta`, que a conta por ferramenta reaproveita (R13)
 - `packages/cli/src/commands/contexto.ts:30` e `packages/cli/src/args.ts:62` — `--ferramentas` (R15); `packages/cli/src/commands/biblioteca.ts:16` — `mostrarMudanca` (R16); `packages/cli/src/mcp/controlador.ts:56` — `ativar_perfil` (R17)
@@ -51,9 +51,9 @@ R17. `ativar_perfil` devolve também `filtradas` (`conector`, `ligadas`, `total`
 ## Falhas conhecidas
 
 - Suspeita: ainda não está conferido na documentação das IAs que `permissions.deny` do Claude Code e `enabled_tools` do Codex tiram o esquema da ferramenta do contexto (e não só bloqueiam a chamada), nem que o Cursor não tem arquivo que filtre. Quem construir confere cada um, na documentação e à mão, e põe o resultado no PR. A IA em que o mecanismo não tirar do contexto sai de R5 ou R6 e passa a R7.
-- Nada filtra ferramenta hoje: `Alavanca` só tem quatro modos (`packages/core/src/controlador/tipos.ts:19-23`) e o perfil liga ou guarda o conector inteiro (`packages/core/src/node/controlador/controlador.ts:210-213`).
+- Nada filtra ferramenta hoje: `Alavanca` só tem quatro modos (`packages/core/src/controlador/tipos.ts:19-23`) e o perfil liga ou guarda o conector inteiro (`packages/core/src/node/controlador/controlador.ts:212-216`).
 - `definirChave` troca só a linha da chave (`packages/core/src/controlador/toml.ts:168-170`): um `enabled_tools` em várias linhas ficaria com linhas soltas e o `config.toml` inválido.
-- `executar` conta o custo cheio de quem volta (`packages/core/src/node/controlador/controlador.ts:267`), sem filtro.
+- `executar` conta o custo cheio de quem volta (`packages/core/src/node/controlador/controlador.ts:278`), sem filtro.
 - `--medir` só mede conector do usuário (`packages/core/src/node/controlador/controlador.ts:426`): plugin e projeto ficam fora (R3).
 - Suspeita: o Claude Code troca por `_` os caracteres do nome do conector que não são letra, número ou `-`; a conta e o `deny` usariam o nome cru (`packages/core/src/node/controlador/adaptador.ts:203`, `packages/core/src/controlador/tokens.ts:32`).
 - Fora desta spec: conector de plugin e de projeto não são filtrados, porque a medida só pega conector do usuário (R3; `nucleo/controlador-medicao-de-custo.md`).

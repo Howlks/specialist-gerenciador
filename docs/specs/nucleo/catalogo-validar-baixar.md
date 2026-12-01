@@ -43,12 +43,12 @@ R19. Com `--atualizar`, o catálogo baixado e válido é usado e gravado no cach
 ## Testes
 
 - `packages/core/test/core.test.ts:281` — validação (pasta `..`, repo sem https, tipo desconhecido, versão nova, dependência e combo com item que falta, id repetido), `catalogUrl`, download aceito e recusado (http, não JSON, redirecionamento para http, erro do servidor), cache mais novo, mais velho e quebrado.
-- `packages/core/test/core.test.ts:61` — `resolveChoice` e `matchesSearch`.
+- `packages/core/test/core.test.ts:61-69` — `resolveChoice` e `matchesSearch`.
 - Sem teste: o limite de 15 s, o de 5 MB, R17, R18, R19 e o gate de `--atualizar`. Nenhum teste prova que a validação roda no navegador.
 
 ## Falhas conhecidas
 
-- O catálogo baixado não tem hash nem assinatura: quem controla `SPECIALIST_CATALOG_URL` ou o site troca os comandos de instalação (`packages/core/src/catalog.ts:147`).
+- O catálogo baixado não tem hash nem assinatura: quem controla `SPECIALIST_CATALOG_URL` ou o site troca os comandos de instalação (`packages/core/src/catalog.ts:165`).
 - O limite de 5 MB conta caracteres (`text.length`), não bytes, e só depois de ler o corpo inteiro: um arquivo enorme vai todo para a memória antes da recusa (`packages/core/src/catalog.ts:167-168`).
 - A recusa do redirecionamento olha `res.url` depois que o `fetch` já seguiu o redirecionamento: a requisição http já foi feita. `res.url` vazio passa (`packages/core/src/catalog.ts:161`, `:166`).
 - O gerenciador não usa `downloadCatalog`: `refreshCatalog` não confere https, tamanho nem redirecionamento e ignora `SPECIALIST_CATALOG_URL`. As falhas dele estão em `gerenciador/catalogo-e-feed.md` (`apps/gerenciador/src/agente/catalog.ts:41-55`).

@@ -45,7 +45,7 @@ R19. O cálculo roda na janela, sem pedido de rede e sem enviar nada: o uso fica
 - `apps/gerenciador/src/interface/src/state/derived.ts:55` — `usageOf` com `porPasta` e `useDicas` (R4 a R8, R11); `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — veredito de R8
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:124` — faixa (R12); `apps/gerenciador/src/interface/src/features/dicas/DicasScreen.tsx` — novo (R13); `apps/gerenciador/src/interface/src/features/modals/DicaModal.tsx` — novo (R14)
 - `apps/gerenciador/src/interface/src/features/shell/views.ts:13` e `apps/gerenciador/src/interface/src/state/store.ts:26` — a view `dicas`
-- `apps/gerenciador/src/interface/src/state/actions.ts:173` — ações de R14 a R17; `apps/gerenciador/src/agente/store.ts` — `dicasDispensadas` em `AJUSTE_VALIDO`; `apps/gerenciador/src/agente/store.ts:7` — padrão
+- `apps/gerenciador/src/interface/src/state/actions.ts:173` — ações de R14 a R17; `apps/gerenciador/src/agente/store.ts:10` — `dicasDispensadas` em `AJUSTE_VALIDO`; `apps/gerenciador/src/agente/store.ts:7` — padrão
 - `scripts/validar.mjs` — `equivale` (R18); `apps/gerenciador/src/interface/src/i18n/pt/screens.ts` e `en/screens.ts` — textos
 
 ## Testes

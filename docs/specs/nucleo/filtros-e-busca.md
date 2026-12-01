@@ -34,7 +34,7 @@ R19. `scripts/validar.mjs` recusa no catálogo `usos`, `alvos` e `acesso` fora d
 - `packages/core/src/filtros.ts:34` — `FACETAS` e valores fixos
 - `packages/core/src/filtros.ts:147` — `atributosDoItem`; `:217` — `atributosDoPack`
 - `packages/core/src/filtros.ts:290` — `casa` e `criarPontuador` (`:308`)
-- `packages/core/src/filtros.ts:427` — `estadoDe` e `falhas`; `:490` — `filtrar`
+- `packages/core/src/filtros.ts:427` e `:437` — `estadoDe` e `falhas`; `:490` — `filtrar`
 - `packages/core/src/filtros.ts:554` — `paraParams`; `:571` — `deParams`
 - `packages/core/src/filtros.ts:530` — `valoresDaFaceta`
 - `packages/core/src/catalog.ts:225` — `matchesSearch`, a busca do terminal e do MCP

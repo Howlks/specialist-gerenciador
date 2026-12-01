@@ -38,7 +38,7 @@ R14. O `postbuild` para o build se faltar `.nojekyll`, `index.html`, `404.html`,
 
 ## Testes
 
-- `apps/web/test/exportacao.test.ts` — site exportado. Só pula quando falta `index.html` (`:12`); não confere se a manutenção agiu. Com o aviso no lugar, falha.
+- `apps/web/test/exportacao.test.ts` — site exportado. Só pula quando falta `index.html` (`apps/web/test/exportacao.test.ts:12`); não confere se a manutenção agiu. Com o aviso no lugar, falha.
 - Sem teste para `manutencao.mjs` e `publicar-site.mjs`.
 
 ## Falhas conhecidas

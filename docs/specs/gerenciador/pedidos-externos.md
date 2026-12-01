@@ -31,8 +31,8 @@ R20. Confirmar na janela tira do pedido que espera os itens que viraram tarefa, 
 
 ## Arquivos
 
-- `apps/gerenciador/src/agente/servidor.ts:315` — `/api/pedido`
-- `apps/gerenciador/src/agente/inicio.ts:144` — `/api/pedido` vira pedido com origem `app`
+- `apps/gerenciador/src/agente/servidor.ts:358` — `/api/pedido`
+- `apps/gerenciador/src/agente/inicio.ts:187` — `aoPedido`: `/api/pedido` vira pedido com origem `app`
 - `apps/gerenciador/src/agente/controller.ts:226` — `handleRequest`; `:320` o pedido que sai manda `request` com `null`, e o resto de um pedido atendido em parte vai no `request`
 - `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`; `decode` e `dismissRequest` nas linhas 257 e 261; `atendeu` (R16) na linha 299
 - `apps/gerenciador/src/interface/src/pedido-da-url.ts:17` — parâmetros da URL; `apps/gerenciador/src/interface/src/App.tsx:73` — pedido da URL e o pendente do `boot`; `:62` — o pedido que esperava abre quando o modal fecha

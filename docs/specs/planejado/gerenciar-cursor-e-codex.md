@@ -45,10 +45,10 @@ R21. `nucleo/controlador-adaptadores.md` ganha R24 com o vocabulário de IA: `cl
 
 - novo: `packages/core/src/receita-ia.ts` — receita de skill e de conector por IA, pura (R10 a R12, R14)
 - `packages/core/src/plan.ts:69`, `:246` — `itemSteps` e `buildPlan` com `ia`; `packages/core/src/types.ts:132` — `Step` ganha `mcp`; `packages/core/src/prereqs.ts:12` — `need` sem `claude` (R10 a R14)
-- `packages/core/src/node/controlador/biblioteca.ts` — `registrar` ao lado de `criar` (R13); novo: `packages/core/src/node/controlador/remover.ts` — `removerConector` e a lixeira do terminal (R8, R9)
-- `packages/core/src/node/controlador/controlador.ts` — `semRoteador` em `executar`, `guardar` e `devolver` (R5)
+- `packages/core/src/node/controlador/biblioteca.ts:268` — `registrar` ao lado de `criar` (R13); novo: `packages/core/src/node/controlador/remover.ts` — `removerConector` e a lixeira do terminal (R8, R9)
+- `packages/core/src/node/controlador/controlador.ts:236`, `:339`, `:384` — `semRoteador` em `executar`, `guardar` e `devolver` (R5)
 - `apps/gerenciador/src/agente/other-ias.ts` (novo na spec anterior) — passa a ler `universo` (R1, R2, R18)
-- `apps/gerenciador/src/agente/ops.ts:22`, `:56`, `:122`, `:146` — passo `mcp`, plano com `ia`, ligar e remover por IA (R3, R7, R13, R15); `apps/gerenciador/src/agente/rpc.ts` — `ia` em `plan` e `install` (R15)
+- `apps/gerenciador/src/agente/ops.ts:22`, `:56`, `:122`, `:146` — passo `mcp`, plano com `ia`, ligar e remover por IA (R3, R7, R13, R15); `apps/gerenciador/src/agente/rpc.ts:129`, `:133` — `ia` em `plan` e `install` (R15)
 - `packages/cli/src/commands/instalar.ts:42`, `packages/cli/src/install/execute.ts:61`, `packages/cli/src/install/print.ts:63` — `--ia`, passo `mcp`, "Destino" (R13, R16); novo: `packages/cli/src/commands/remover.ts`; `packages/cli/src/args.ts:68`, `packages/cli/src/run.ts:55`, `packages/cli/src/help.ts` (R9)
 - `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx`, `apps/gerenciador/src/interface/src/state/derived.ts:15`, `apps/gerenciador/src/interface/src/state/store.ts:45`, `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:70` e os textos em `i18n/pt/base.ts` e `i18n/en/base.ts` (R15, R17 a R19)
 
@@ -65,7 +65,7 @@ R21. `nucleo/controlador-adaptadores.md` ganha R24 com o vocabulário de IA: `cl
 - A receita de hoje é só do Claude Code: `-a claude-code` nos dados, `skilldir` em `~/.claude/skills` e `claude mcp add` (`packages/core/src/plan.ts:85`, `:127`). Pelo catálogo atual, 7 das 12 skills e 12 dos 20 conectores têm receita para as outras IAs.
 - `Step` não tem passo que grave configuração de IA (`packages/core/src/types.ts:132`), e `toJobStep` e `runStep` não conhecem um (`apps/gerenciador/src/agente/ops.ts:22`, `packages/cli/src/install/execute.ts:61`).
 - `toggleSteps` e `removeSteps` decidem só por `source` (`apps/gerenciador/src/agente/ops.ts:122`, `:146`): uma entrada `mcp` do Cursor rodaria `claude mcp remove`.
-- `executar` sempre chama `garantirRoteador` ou `removerCriados` (`packages/core/src/node/controlador/controlador.ts:254-258`), e `removerCriados` apaga o que bate com o valor criado (`packages/core/src/node/controlador/biblioteca.ts:304`): por isso R5 e R13.
+- `executar` sempre chama `garantirRoteador` ou `removerCriados` (`packages/core/src/node/controlador/controlador.ts:266-269`), e `removerCriados` apaga o que bate com o valor criado (`packages/core/src/node/controlador/biblioteca.ts:339`): por isso R5 e R13.
 - `plan` e `install` não têm `ia` (`apps/gerenciador/src/agente/rpc.ts:109`, `:113`), e `installedIds` ignora a IA (`apps/gerenciador/src/interface/src/state/derived.ts:15`).
 - O `registry.json` não guarda a IA: item instalado no Cursor marca "já tenho" para todas (`apps/gerenciador/src/agente/store.ts:61`). O `remover` do terminal não mexe nesse arquivo: o item pode ficar como "já tenho" até a pessoa remover pela janela.
 - A tela Uso e `usageOf` só conhecem o histórico do Claude Code (`apps/gerenciador/src/interface/src/state/derived.ts:55`, `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:70`).

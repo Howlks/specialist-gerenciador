@@ -48,9 +48,9 @@ R26. `perfil importar` e `perfil exportar` não falam com o agente local nem com
 
 - `packages/core/src/codes.ts` — `encodePerfil`, `decodePerfil`, `PREFIXO_PERFIL` (novos), com os auxiliares base64 de `:9-19` (R1 a R5)
 - `packages/core/src/controlador/compartilhar.ts` (novo) — perfil para envelope e volta, id livre, dependências, selo e peso; puro, roda no navegador (R9, R13, R16 a R18, R21)
-- `packages/core/src/controlador/perfis.ts:128` — `iguais` e `combina` com `item.catalogo` (R24)
-- `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil` aceita um `Perfil` além do nome; `:284` — `aplicarPerfil` igual; `gravarPerfil` (novo), ao lado de `mudarFixos` (R16, R21)
-- `packages/cli/src/commands/perfil.ts:54` — ações `exportar` e `importar`; `packages/cli/src/args.ts` — `atualizar` e `formato` em `perfil` (R8, R10, R12, R25)
+- `packages/core/src/controlador/perfis.ts:128` e `:137` — `iguais` e `combina` com `item.catalogo` (R24)
+- `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil` aceita um `Perfil` além do nome; `:284` — `aplicarPerfil` igual; `:468` — `gravarPerfil` (novo), ao lado de `mudarFixos` (R16, R21)
+- `packages/cli/src/commands/perfil.ts:54` — ações `exportar` e `importar`; `packages/cli/src/args.ts:82` — `atualizar` e `formato` em `perfil` (R8, R10, R12, R25)
 - `packages/cli/src/commands/perfil-compartilhar.ts` (novo) — prévia, pergunta e a ordem de R21; reaproveita `printPlan` e `printAdvanced` (`packages/cli/src/install/print.ts:36`, `:81`) e `executePlan`
 - `packages/cli/src/controlador.ts:9` — `abrirControlador` recebe o catálogo de `--atualizar` (R12)
 - `scripts/validar.mjs` — `sap` no prefixo reservado (R6); `scripts/comunidade.mjs:25` — `codigoDaIssue` (R7)

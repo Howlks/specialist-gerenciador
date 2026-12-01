@@ -16,7 +16,7 @@ R4. `tokens` da sessão é `input_tokens` + `cache_creation_input_tokens` + `cac
 R5. Cada sessão sai como `{ projeto, tokens, expira }`: `projeto` é o último trecho de `cwd` (ou `null`), `expira` é um instante ISO. A lista vem do maior `tokens` para o menor, com até 5 sessões; `total` soma todas as quentes. Nenhum caminho completo, texto de mensagem ou id de sessão sai. Nada é gravado.
 
 **Quando avisa**
-R6. `avisoDeCache(itens, sessoes)` devolve `{ sessoes, tokens, maior }` (quantas, o `total` e o maior `tokens`) ou `null`. É `null` quando não há sessão quente, quando a mudança é em outra IA que não `claude`, ou quando todos os itens são `mcp`, `plugin` ou `agente`: esses só valem em sessão nova (`reiniciar`, `packages/core/src/node/controlador/controlador.ts:268`) e a sessão aberta segue como está. Com `--ia todas`, só os itens do `claude` contam.
+R6. `avisoDeCache(itens, sessoes)` devolve `{ sessoes, tokens, maior }` (quantas, o `total` e o maior `tokens`) ou `null`. É `null` quando não há sessão quente, quando a mudança é em outra IA que não `claude`, ou quando todos os itens são `mcp`, `plugin` ou `agente`: esses só valem em sessão nova (`reiniciar`, `packages/core/src/node/controlador/controlador.ts:279`) e a sessão aberta segue como está. Com `--ia todas`, só os itens do `claude` contam.
 R7. Na janela o `kind` `mcp` ou `plugin` do item vale como R6. Outro `kind` (`skill`) dá aviso.
 
 **Onde aparece**
@@ -31,7 +31,7 @@ R14. Os textos saem em português e em inglês. O modo demonstração devolve um
 ## Arquivos
 
 - `packages/core/src/node/controlador/sessoes.ts` (novo) — `sessoesAbertas` e `avisoDeCache` (R1 a R7)
-- `apps/gerenciador/src/agente/rpc.ts:81` — chamada `sessoes` ao lado das que não pedem a chave, com `claudeDir` de `apps/gerenciador/src/agente/env.ts:53` (R8)
+- `apps/gerenciador/src/agente/rpc.ts` — chamada `sessoes` ao lado das que não pedem a chave, com `claudeDir` de `apps/gerenciador/src/agente/env.ts:53` (R8)
 - `apps/gerenciador/src/shared/api.ts:25` — `SaCalls` com `sessoes` (R8)
 - `apps/gerenciador/src/interface/src/state/actions.ts:178` — `toggle`; `:190` — `disableIdle` (R11)
 - `apps/gerenciador/src/interface/src/features/perfis/` (novo, de `tela-de-perfis`) — o texto nos modais de perfil (R9); o modal de lote (R10)

@@ -34,8 +34,8 @@ R17. No lançamento, `lancar-versao.yml` gera o `.tgz` com `npm pack` (que dispa
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`, catálogo do pacote ou cópia baixada
 - `packages/cli/src/pro/dono.ts:10` — `donoDoPro`, valor de `__SA_SPONSORS__`
 - `scripts/feed-app.mjs:16` — `montarFeedApp`, usado no build
-- `scripts/app.mjs:14` — `npm run app`
-- `.github/workflows/lancar-versao.yml:117` — `npm pack` e `SHA256SUMS.txt` no lançamento
+- `scripts/app.mjs:2` — `npm run app`
+- `.github/workflows/lancar-versao.yml:117-120` — `npm pack` e `SHA256SUMS.txt` no lançamento
 
 ## Testes
 

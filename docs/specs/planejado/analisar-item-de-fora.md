@@ -66,7 +66,7 @@ R20. `analisar` funciona no pacote publicado, sem o repositório: o esbuild embu
 - Coisa instalada fora do catálogo não tem informação de segurança: `SecuritySection` sai sem `seg` (`apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:21`) e só a parte do catálogo a usa (`apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:61`).
 - `listMcp` devolve a configuração inteira do conector, com `env` (`apps/gerenciador/src/agente/claude.ts:194-205`): a R5 exige uma leitura que só passe `command` e `args`.
 - O código em `dist`, `build` e `vendor` nunca é lido (`scripts/seguranca-regras.mjs:154`), e muitos plugins rodam o `dist` versionado. Esta spec só o conta em `ignorados`.
-- Só o agente enxerga o que está instalado (`apps/gerenciador/src/agente/scanner.ts:42`); o terminal só recebe pasta ou endereço.
+- Só o agente enxerga o que está instalado (`apps/gerenciador/src/agente/scanner.ts:180`); o terminal só recebe pasta ou endereço.
 - suspeita: a consulta ao GitHub sem token tem limite de 60 por hora por endereço de rede; passado o limite, `fatos` fica `null` e `licenca`, `manutencao` e `popular` saem "não conferido".
 - Fora desta spec: ler o pacote publicado no npm e no PyPI que um conector roda (a análise do conector só confere o comando e o pacote no registro e no OSV). É a spec "Varredura do que se instala" de `planejado/varredura-de-todo-item.md`.
 - Fora desta spec: ferramenta MCP `analisar`. A IA lê texto de terceiros e não deve disparar a leitura do disco sozinha.

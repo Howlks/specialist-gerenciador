@@ -30,13 +30,13 @@ R17. Colar um código válido limpa o campo. Um código inválido fica no campo.
 
 ## Arquivos
 
-- `apps/web/src/lib/codigos.ts:6` — `codigoDoSetup` (prefixo do config) e `idsDoCodigo` (filtro pelo catálogo)
+- `apps/web/src/lib/codigos.ts:6-9` — `codigoDoSetup` (prefixo do config) e `idsDoCodigo` (filtro pelo catálogo)
 - `apps/web/src/lib/config.ts:52` — `marca.prefixoCodigo`, padrão `SA`
 - `packages/core/src/codes.ts:6` — prefixos aceitos na leitura e `decodeCode`
 - `apps/web/src/features/setup/MeuSetup.tsx:88` — caixa de compartilhar e "Limpar"
 - `apps/web/src/features/setup/Compartilhar.tsx:10` — link e cópia
 - `apps/web/src/lib/scripts-externos.ts:70` — `copiar`
-- `apps/web/src/features/layout/EfeitosDeUrl.tsx:36` — `?setup=`
+- `apps/web/src/features/layout/EfeitosDeUrl.tsx:41` — `?setup=`
 - `apps/web/src/features/layout/Moldura.tsx:37` — onde `EfeitosDeUrl` é montado
 - `apps/web/src/features/packs/ImportarCodigo.tsx:16` — colar o código
 - `apps/web/src/features/setup/useSetup.ts:26` — `adicionar` e os avisos

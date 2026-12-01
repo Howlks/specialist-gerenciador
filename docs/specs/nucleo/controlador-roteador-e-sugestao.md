@@ -41,7 +41,7 @@ R18. Com `--compacto`, as ferramentas têm descrição curta, o esquema vem sem 
 ## Testes
 
 - `packages/core/test/controlador-puro.test.ts` — "ranking local (BM25)"
-- `packages/core/test/controlador-adaptadores.test.ts` — roteador e conector por IA, plugin ligado, roteador já visível; `:203` — `cmd /c npx` no Windows nas três IAs (R3)
+- `packages/core/test/controlador-adaptadores.test.ts` — roteador e conector por IA, plugin ligado, roteador já visível; `:219` — `cmd /c npx` no Windows nas três IAs (R3)
 - `packages/core/test/controlador-biblioteca.test.ts` — roteador e conector entram e saem; "roteador sob demanda: achar e carregar"; `:460` e `:487` — o registro `npx` criado vira `cmd /c npx`, e o da pessoa fica (R3)
 - `packages/cli/test/controlador.test.ts` — IA do cliente e cliente desconhecido; "conector MCP: achar, carregar e ativar perfil"; modo compacto
 

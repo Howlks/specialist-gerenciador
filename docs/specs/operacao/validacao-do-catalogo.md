@@ -30,7 +30,7 @@ R14. Erro: imprime a lista e sai com 1. Sucesso: imprime a contagem de projetos 
 - `scripts/validar.mjs:66` — `validarPrevia`; `:108` — `validarVideos`; `:134` — `validarFiltros`
 - `packages/core/src/filtros.ts` — listas `USOS`, `ALVOS` e `ACESSOS`
 - `scripts/dados.mjs:38` — roda a validação no build dos dados
-- `packages/core/src/catalog.ts:53` — validação do núcleo (formato mínimo)
+- `packages/core/src/catalog.ts:65` — validação do núcleo (formato mínimo)
 
 ## Testes
 

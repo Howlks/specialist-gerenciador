@@ -23,7 +23,7 @@ R11. A curadoria segue `docs/CURADORIA.md`: mesmo limite de estrelas e as mesmas
 ## Arquivos
 
 - `packages/core/src/types.ts:5` — `InstallType` ganha `agentfile`; `:8` — campos novos de `InstallSpec` (R1)
-- `packages/core/src/catalog.ts:53` — validação do núcleo; `scripts/validar.mjs:149` — a do build (R1, R10)
+- `packages/core/src/catalog.ts:65` — validação do núcleo; `scripts/validar.mjs:149` — a do build (R1, R10)
 - `packages/core/src/plan.ts:126` — passo novo, ao lado de `skilldir` (R2, R3)
 - `packages/core/src/node/controlador/claude.ts:38` e `:145` — pasta e inventário de agentes, que o controlador já lê (R4)
 - `apps/gerenciador/src/agente/scanner.ts:83` — fonte nova, depois das skills; `apps/gerenciador/src/agente/claude.ts:182` — leitura da pasta (R5)

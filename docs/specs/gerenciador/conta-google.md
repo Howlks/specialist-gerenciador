@@ -34,7 +34,7 @@ R17. Sem login, "Dispensar" e o registro de envio da "Na web" não fazem nada.
 - `apps/gerenciador/src/agente/account/cofre.ts:8` — arquivo do refresh token
 - `apps/gerenciador/src/agente/account/local.ts:6` — perfil local e id do computador
 - `apps/gerenciador/src/agente/inicio.ts:119` — credenciais vindas do build
-- `apps/gerenciador/src/agente/account/account.ts:61` — `sem-login`: sai do estado e só apaga o cofre com o 401 do Drive
+- `apps/gerenciador/src/agente/account/account.ts:61-63` — `sem-login`: sai do estado e só apaga o cofre com o 401 do Drive
 - `apps/gerenciador/src/agente/rpc.ts:283` — chamadas de conta vindas da janela
 - `apps/gerenciador/src/interface/src/features/account/AccountCard.tsx:64` — cartão em Ajustes
 - `apps/gerenciador/src/interface/src/features/installed/ChosenOnSite.tsx:8` — escolhidos no site
