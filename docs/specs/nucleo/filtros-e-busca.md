@@ -37,7 +37,7 @@ R19. `scripts/validar.mjs` recusa no catálogo `usos`, `alvos` e `acesso` fora d
 - `packages/core/src/filtros.ts:427` — `estadoDe` e `falhas`; `:490` — `filtrar`
 - `packages/core/src/filtros.ts:554` — `paraParams`; `:571` — `deParams`
 - `packages/core/src/filtros.ts:530` — `valoresDaFaceta`
-- `packages/core/src/catalog.ts:197` — `matchesSearch`, a busca do terminal e do MCP
+- `packages/core/src/catalog.ts:225` — `matchesSearch`, a busca do terminal e do MCP
 - `packages/core/src/filtros-textos.ts` — nomes dos filtros em pt e en
 - `scripts/validar.mjs:141` — validação dos campos dos filtros
 

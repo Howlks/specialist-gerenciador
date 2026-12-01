@@ -36,10 +36,10 @@ R12. O README do plugin pede Node.js 20 ou mais novo, o mesmo `engines` `>=20` d
 - `plugins/specialist-agent/.mcp.json` — registro do conector
 - `plugins/specialist-agent/bin/conector.mjs` — lançador: escolhe `cmd /c npx` ou `npx` e repassa o código de saída
 - `plugins/specialist-agent/README.md` — instalação e requisito de Node
-- `packages/core/src/node/controlador/adaptador.ts:67` — `protegido`
+- `packages/core/src/node/controlador/adaptador.ts:73` — `protegido`
 - `packages/core/src/node/controlador/claude.ts:86` — plugins no inventário, custo e motivo
 - `packages/core/src/node/controlador/claude.ts:179` — `temConector`
-- `packages/core/src/node/controlador/controlador.ts:353` — `achar` pula protegidos
+- `packages/core/src/node/controlador/controlador.ts:401` — `achar` pula protegidos
 
 ## Testes
 
@@ -55,4 +55,4 @@ R12. O README do plugin pede Node.js 20 ou mais novo, o mesmo `engines` `>=20` d
 - `/plugin marketplace add Howlks/specialist-agent` só funciona com o repositório público.
 - O marketplace só lista o próprio conector. Os plugins do catálogo não são oferecidos por ele.
 - O custo do plugin no núcleo não lê a entrada do marketplace: conectores declarados só lá (plugin com `strict: false`) ficam fora da conta. O gerenciador lê, para o uso (`gerenciador/uso.md` R17). `packages/core/src/node/controlador/claude.ts:100`
-- `temConector` (`packages/core/src/node/controlador/claude.ts:177-179`) não lê `scope` nem `projectPath` do `installed_plugins.json`, nem o `enabledPlugins` do projeto. Um plugin instalado só no escopo de outro projeto, ou desligado só neste projeto, conta como ligado, e o roteador não registra conector nenhum. O inventário (`claude.ts:94-96`) faz essa conta certa.
+- `temConector` (`packages/core/src/node/controlador/claude.ts:177-179`) não lê `scope` nem `projectPath` do `installed_plugins.json`, nem o `enabledPlugins` do projeto. Um plugin instalado só no escopo de outro projeto, ou desligado só neste projeto, conta como ligado, e o roteador não registra conector nenhum. O inventário (`packages/core/src/node/controlador/claude.ts:94-96`) faz essa conta certa.

@@ -37,8 +37,8 @@ R19. O build tira os itens em `risco` dos packs comuns. Pack de uso avançado fi
 ## Arquivos
 
 - `packages/core/src/types.ts:5` — tipos `InstallSpec`, `CatalogItem`, `Pack`, `Catalog`
-- `packages/core/src/catalog.ts:53` — `validateCatalog`; `:102` — `normalizeCatalog`
-- `packages/core/src/catalog.ts:242` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
+- `packages/core/src/catalog.ts:65` — `validateCatalog`; `:120` — `normalizeCatalog`
+- `packages/core/src/catalog.ts:263` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
 - `scripts/validar.mjs:149` — validação do build
 - `scripts/catalogo-publico.mjs:34` — `montarCatalogoPublico` (padrões, trava de risco)
 - `data/catalogo.json` — fonte editada à mão

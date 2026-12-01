@@ -52,8 +52,8 @@ R26. O perfil ativo também pesa fora deste comando: `achar_skills` sugere um pe
 
 ## Falhas conhecidas
 
-- `fixos` são textos crus comparados com o id ou o nome exato. `perfil fixar caveman` não casa com o plugin `caveman@marketplace`, e o comando não avisa (`controlador.ts:202`, `:468`).
+- `fixos` são textos crus comparados com o id ou o nome exato. `perfil fixar caveman` não casa com o plugin `caveman@marketplace`, e o comando não avisa (`packages/core/src/node/controlador/controlador.ts:202`, `:468`).
 - Suspeita: palavras genéricas (`code`, `test`, `web`, `data`, `model`, `image`, `git`, `token`) com limiar 2 incluem itens demais (`perfis.ts:137`).
-- `biblioteca guardar` grava em `antes` o id com `#n` (`controlador.ts:352`), mas `restaurar` procura o id sem sufixo (`controlador.ts:311`). Um item duplicado guardado à mão com perfil ativo volta a ser ligado no `--restaurar`.
-- `mudarFixos` lê `perfis.json` com a leitura que devolve vazio quando o JSON não pode ser lido, e regrava o arquivo (`controlador.ts:468-475`). Com o arquivo ilegível, `perfil fixar` ou `soltar` deixa só `versao` e `fixos`: os perfis da pessoa somem, contra R19.
+- `biblioteca guardar` grava em `antes` o id com `#n` (`packages/core/src/node/controlador/controlador.ts:352`), mas `restaurar` procura o id sem sufixo (`packages/core/src/node/controlador/controlador.ts:311`). Um item duplicado guardado à mão com perfil ativo volta a ser ligado no `--restaurar`.
+- `mudarFixos` lê `perfis.json` com a leitura que devolve vazio quando o JSON não pode ser lido, e regrava o arquivo (`packages/core/src/node/controlador/controlador.ts:468-475`). Com o arquivo ilegível, `perfil fixar` ou `soltar` deixa só `versao` e `fixos`: os perfis da pessoa somem, contra R19.
 - Biblioteca e perfis não sincronizam entre computadores.

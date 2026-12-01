@@ -30,11 +30,11 @@ R19. Com `--atualizar`, o catálogo baixado e válido é usado e gravado no cach
 
 ## Arquivos
 
-- `packages/core/src/catalog.ts:29` — `checkInstall` (jeitos de instalar)
-- `packages/core/src/catalog.ts:53` — `validateCatalog`
-- `packages/core/src/catalog.ts:102` — `normalizeCatalog`
-- `packages/core/src/catalog.ts:139` — `catalogUrl`
-- `packages/core/src/catalog.ts:147` — `downloadCatalog`
+- `packages/core/src/catalog.ts:40` — `checkInstall` (jeitos de instalar)
+- `packages/core/src/catalog.ts:65` — `validateCatalog`
+- `packages/core/src/catalog.ts:120` — `normalizeCatalog`
+- `packages/core/src/catalog.ts:157` — `catalogUrl`
+- `packages/core/src/catalog.ts:165` — `downloadCatalog`
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`
 - `packages/core/src/node/catalog.ts:40` — `saveCache`
 - `packages/cli/src/context.ts:55` — `getCatalog` (`--atualizar`)
