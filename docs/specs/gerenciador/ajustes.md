@@ -53,4 +53,4 @@ R18. Com a verificação automática ligada, o agente verifica ao iniciar, se a 
 ## Falhas conhecidas
 
 - A pasta base muda sem conferir se existe, se é gravável ou se é um caminho absoluto. `apps/gerenciador/src/agente/store.ts:13`, `apps/gerenciador/src/agente/rpc.ts:219`
-- Ligar/desligar, remover e voltar versão começam tarefa sem pedir a permissão de aviso: sem a permissão já dada, essas tarefas não notificam. `apps/gerenciador/src/interface/src/state/actions.ts:159`, `:179`; `apps/gerenciador/src/interface/src/state/request-actions.ts:61`
+- Ligar/desligar, remover e voltar versão começam tarefa sem pedir a permissão de aviso: sem a permissão já dada, essas tarefas não notificam. `apps/gerenciador/src/interface/src/state/actions.ts:159`, `:179`; `apps/gerenciador/src/interface/src/state/request-actions.ts:69`

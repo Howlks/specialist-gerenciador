@@ -14,6 +14,7 @@ import type {
   Plan,
   Progress,
   Registry,
+  PlanRequest,
   RequestOrigin,
   ScanState,
   Settings,
@@ -88,6 +89,8 @@ export interface UiState {
   needWindow: boolean
   /** O agente guardou de verdade o pedido que a janela sem chave fez (só então a janela diz que ele ficou guardado). */
   needSaved: boolean
+  /** Pedido pendente que chegou com um modal aberto: abre quando o modal fechar. */
+  nextRequest: PlanRequest | null
 }
 
 type Patch = Partial<UiState> | ((s: UiState) => Partial<UiState>)
@@ -159,6 +162,7 @@ export function initialState(b: BootData): UiState {
     account: b.account,
     needWindow: false,
     needSaved: false,
+    nextRequest: null,
   }
 }
 

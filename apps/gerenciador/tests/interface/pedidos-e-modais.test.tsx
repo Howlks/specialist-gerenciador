@@ -7,7 +7,7 @@ import type { SaEvents } from '../../src/shared/api'
 import type { PlanRequest } from '../../src/shared/types'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
-import { AppProvider } from '../../src/interface/src/state/context'
+import { AppProvider, type AllActions, useActions } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
 async function mount(o: { url?: PlanRequest | null; pendente?: PlanRequest | null } = {}) {
@@ -22,14 +22,20 @@ async function mount(o: { url?: PlanRequest | null; pendente?: PlanRequest | nul
     return on(ev, fn)
   }) as typeof api.on
   api.dismissRequest = async () => (chamadas.push('dismissRequest'), null)
+  let acoes: AllActions | null = null
+  function Captura() {
+    acoes = useActions()
+    return null
+  }
   render(
     <AppProvider store={store} api={api}>
       <App initialRequest={o.url} pendingRequest={o.pendente} />
+      <Captura />
     </AppProvider>,
   )
   /** O agente manda o evento `request` (null: o pedido pendente saiu). */
   const evento = (r: PlanRequest | null) => act(() => ouvintes.forEach((f) => f(r)))
-  return { api, store, boot, chamadas, evento }
+  return { api, store, boot, chamadas, evento, acoes: acoes! as AllActions }
 }
 
 afterEach(cleanup)
@@ -77,6 +83,43 @@ describe('pedido pendente e modais', () => {
     act(() => store.set({ modal: { type: 'bulk', action: 'remove', ids: ['superpowers'], from: 'site' } }))
     evento(null)
     expect(store.get().modal).toMatchObject({ type: 'bulk' })
+  })
+
+  test('pedido novo com um plano em revisão: o plano fica, o pedido espera e abre quando o plano fecha', async () => {
+    const { store, chamadas, evento, acoes } = await mount()
+    await act(async () => void (await acoes.openPlan(['ollama'], 'app')))
+    const plano = store.get().modal
+    expect(plano).toMatchObject({ type: 'plan', plan: expect.anything() })
+
+    evento({ ids: ['superpowers'], from: 'link', action: 'remove' })
+    expect(store.get().modal).toBe(plano)
+    expect(store.get().nextRequest).toMatchObject({ ids: ['superpowers'] })
+    expect(await screen.findByText(/Chegou outro pedido/)).toBeTruthy()
+
+    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+    expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'remove', pedido: true })
+    expect(store.get().nextRequest).toBeNull()
+    expect(chamadas).toEqual([])
+  })
+
+  test('pedido novo sobre o modal do pedido anterior: fechar o anterior não descarta o novo no agente', async () => {
+    const { store, chamadas, evento } = await mount({ pendente: { ids: ['superpowers'], from: 'link', action: 'remove' } })
+    await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
+    evento({ ids: ['playwright-mcp'], from: 'link', action: 'disable' })
+    expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'remove', pedido: false })
+    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+    expect(chamadas).toEqual([])
+    expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'disable', pedido: true })
+  })
+
+  test('o pedido que esperava sai do agente (outra janela confirmou): não abre depois', async () => {
+    const { store, evento } = await mount({ url: { ids: ['superpowers'], from: 'site', action: 'remove' }, pendente: { ids: ['playwright-mcp'], from: 'link', action: 'disable' } })
+    await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
+    expect(store.get().nextRequest).toMatchObject({ action: 'disable' })
+    evento(null)
+    expect(store.get().nextRequest).toBeNull()
+    act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+    expect(store.get().modal).toBeNull()
   })
 
   test('pedido da URL que não abre nada não esconde o pendente do agente', async () => {

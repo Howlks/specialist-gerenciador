@@ -44,8 +44,16 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
     receiveRequest(r: PlanRequest | null, openPlan: OpenPlan) {
       const m = get().modal
       if (!r) {
-        // O modal desse pedido fecha aqui também: confirmar de novo criaria uma segunda tarefa.
-        if (m && 'pedido' in m && m.pedido) set({ modal: null })
+        // O modal desse pedido fecha aqui também, e o que esperava sai: confirmar de novo criaria uma segunda tarefa.
+        set({ nextRequest: null, ...(m && 'pedido' in m && m.pedido ? { modal: null } : {}) })
+        return
+      }
+      if (get().needWindow) return
+      if (m) {
+        // Não troca o que a pessoa está vendo (um plano em revisão, com "li os avisos" marcado): o pedido novo espera
+        // o modal fechar. O modal aberto deixa de ser o do pedido pendente, que agora é o novo.
+        set({ nextRequest: r, modal: 'pedido' in m && m.pedido ? { ...m, pedido: false } : m })
+        toast(translator(get().lang).t('req.waiting'))
         return
       }
       openRequest(r, openPlan, true)

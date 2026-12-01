@@ -56,6 +56,17 @@ export function App({ initialRequest, pendingRequest }: { initialRequest?: PlanR
   useDocumentAttributes()
   useShortcuts()
   useEffect(() => connectEvents(store, api, a), [store, api, a])
+  // O modal fechou (cancelado ou confirmado): o pedido pendente que esperava abre agora.
+  useEffect(
+    () =>
+      store.subscribe(() => {
+        const s = store.get()
+        if (s.modal || !s.nextRequest || s.needWindow) return
+        store.set({ nextRequest: null })
+        a.openRequest(s.nextRequest, a.openPlan, true)
+      }),
+    [store, a],
+  )
   useEffect(() => {
     api.webList().then((web) => store.set({ web: web || [] }), () => undefined)
     // Instalar abre o plano; remover, desligar, ligar, atualizar e voltar versão abrem a confirmação. Nada roda antes do clique.

@@ -6,6 +6,7 @@ export const recursos = {
   'req.removeTitle': (n) => (n === 1 ? 'Remove 1 item?' : `Remove ${n} items?`),
   'req.disableTitle': (n) => (n === 1 ? 'Disable 1 item?' : `Disable ${n} items?`),
   'req.fromSite': 'Request from the website. Nothing changes until you confirm.',
+  'req.waiting': 'Another request arrived. It opens when you close this one.',
   'req.scanning': 'Looking for what is installed on this computer...',
   'req.none': 'None of this is installed (or enabled) on this computer.',
   'req.notHere': (l) => `Not installed here: ${l}.`,
