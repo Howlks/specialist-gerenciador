@@ -284,10 +284,17 @@ export function criarRpc(d: RpcDeps) {
 
   const metodos = new Set(Object.keys(handlers))
 
-  /** Confirmada pela janela, a tarefa atende o pedido pendente quando é a mesma ação para algum item dele: ele sai. Tarefa de outro item não o apaga. */
+  /**
+   * Confirmada pela janela, a tarefa atende os itens do pedido pendente com a mesma ação: eles saem do pedido. Sem item
+   * nenhum sobrando, o pedido sai; com sobra, o resto continua pendente (e as janelas recebem o resto). Tarefa de outro
+   * item ou de outra ação não mexe nele.
+   */
   function atendeu(acao: RequestAction, ids: string[]) {
     const p = c.pendingRequest
-    if (p && (p.action || 'install') === acao && ids.some((id) => p.ids.includes(id))) c.pendingRequest = null
+    if (!p || (p.action || 'install') !== acao) return
+    const resto = p.ids.filter((id) => !ids.includes(id))
+    if (resto.length === p.ids.length) return
+    c.pendingRequest = resto.length ? { ...p, ids: resto } : null
   }
 
   async function chamar(metodo: string, args: unknown[], ctxChamada: ContextoChamada) {

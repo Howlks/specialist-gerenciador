@@ -26,6 +26,7 @@ import type {
 export type View = 'installed' | 'web' | 'discover' | 'packs' | 'usage' | 'activity' | 'pc' | 'settings'
 
 // pedido: o modal mostra o pedido pendente do agente (veio no boot ou no evento); fechar o modal descarta esse pedido.
+// pedido false: o modal veio de um pedido que outro substituiu (fechar não descarta nada); sem a marca, veio da URL ou de um clique.
 type Modal =
   | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; pedido?: boolean }
   | { type: 'web'; files: WebFile[]; folder: string }

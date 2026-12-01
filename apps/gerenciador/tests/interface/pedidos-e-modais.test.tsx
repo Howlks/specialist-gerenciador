@@ -211,6 +211,70 @@ describe('pedido pendente e modais', () => {
     expect(store.get().modal).toBe(outro)
   })
 
+  test('pedido de vários itens que espera um plano da própria janela abre depois só com o que não virou tarefa', async () => {
+    const { store, evento, acoes } = await mount()
+    await act(async () => void (await acoes.openPlan(['ollama'], 'app')))
+    evento({ ids: ['ollama', 'kokoro'], from: 'app' })
+    expect(store.get().nextRequest).toMatchObject({ ids: ['ollama', 'kokoro'] })
+
+    // A pessoa confirma o plano dela: o que esperava abre sem o ollama, que já virou tarefa.
+    await act(async () => void (await acoes.confirmPlan()))
+    await waitFor(() => expect(store.get().modal).toMatchObject({ type: 'plan', ids: ['kokoro'], pedido: true }))
+    // O agente manda o resto (só o kokoro): é o mesmo pedido, o modal fica e não há outro aviso.
+    const plano = store.get().modal
+    evento({ ids: ['kokoro'], from: 'app' })
+    expect(store.get().modal).toBe(plano)
+    expect(store.get().nextRequest).toBeNull()
+  })
+
+  test('o mesmo pedido de novo com o modal dele aberto: o modal continua sendo o do pendente e o null o fecha', async () => {
+    const pedido: PlanRequest = { ids: ['superpowers'], from: 'link', action: 'remove' }
+    const { store, evento } = await mount({ pendente: pedido })
+    await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
+    evento({ ...pedido })
+    expect(store.get().modal).toMatchObject({ type: 'bulk', pedido: true })
+    expect(store.get().nextRequest).toBeNull()
+    expect(screen.queryByText(/Chegou outro pedido/)).toBeNull()
+    evento(null)
+    expect(store.get().modal).toBeNull()
+  })
+
+  test('o modal de um pedido substituído fecha quando outra janela cria a tarefa que ele atende', async () => {
+    const { api, store, evento } = await mount({ pendente: { ids: ['superpowers'], from: 'link', action: 'remove' } })
+    await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
+    evento({ ids: ['playwright-mcp'], from: 'link', action: 'disable' })
+    expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'remove', pedido: false })
+
+    // Outra janela confirmou o pedido anterior: a tarefa de remover chega a todas as janelas.
+    const chave = store.get().scan.entries.find((e) => e.itemId === 'superpowers')!.key
+    await act(async () => void (await api.remove(chave)))
+    // O modal do pedido anterior fecha (confirmar de novo criaria outra tarefa) e o que esperava abre.
+    expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'disable', ids: ['playwright-mcp'], pedido: true })
+  })
+
+  test('outra janela atende parte do pedido aberto aqui: o resto espera sem aviso e o modal fecha com a tarefa', async () => {
+    const { api, store, evento } = await mount({ pendente: { ids: ['superpowers', 'playwright-mcp'], from: 'link', action: 'remove' } })
+    await screen.findByRole('dialog', { name: /Remover 2 itens\?/ })
+    evento({ ids: ['playwright-mcp'], from: 'link', action: 'remove' })
+    expect(store.get().modal).toMatchObject({ type: 'bulk', pedido: false })
+    expect(store.get().nextRequest).toMatchObject({ ids: ['playwright-mcp'] })
+    expect(screen.queryByText(/Chegou outro pedido/)).toBeNull()
+
+    const chave = store.get().scan.entries.find((e) => e.itemId === 'superpowers')!.key
+    await act(async () => void (await api.remove(chave)))
+    expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'remove', ids: ['playwright-mcp'], pedido: true })
+  })
+
+  test('confirmar o lote do pedido pendente o descarta no agente antes das tarefas', async () => {
+    const { api, store, chamadas } = await mount({ pendente: { ids: ['superpowers', 'nao-instalado'], from: 'link', action: 'remove' } })
+    const remove = api.remove.bind(api)
+    api.remove = async (key) => (chamadas.push('remove'), remove(key))
+    const dialog = await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remover 1 item' }))
+    await waitFor(() => expect(chamadas).toEqual(['dismissRequest', 'remove']))
+    expect(store.get().modal).toBeNull()
+  })
+
   test('pedido da URL que não abre nada não esconde o pendente do agente', async () => {
     const { store } = await mount({ url: { ids: ['nao-existe'], from: 'site', action: 'remove' }, pendente: { ids: ['playwright-mcp'], from: 'link', action: 'disable' } })
     await screen.findByRole('dialog', { name: /Desligar 1 item\?/ })

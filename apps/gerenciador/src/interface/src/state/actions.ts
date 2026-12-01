@@ -5,7 +5,7 @@ import { ErroAgente } from '../api/http'
 import { translator } from '../i18n'
 import { pedirAvisos } from '../lib/avisos'
 import { busyKeys, idleEntries, statusOf } from './derived'
-import { listaFora } from './request-actions'
+import { listaFora, semAtendidos } from './request-actions'
 import { type Filters, type Store, type View, toggled } from './store'
 
 
@@ -201,7 +201,11 @@ export function createActions(store: Store, api: SaApi) {
       if (m?.type !== 'plan') return
       comAvisos()
       if (!(await api.install(m.ids, liAvisos))) return
-      set({ modal: null, drawer: null, view: 'activity' })
+      // Fecha só este plano: a tarefa nova pode já ter fechado um plano de pedido substituído, e o pedido que esperava
+      // pode já estar aberto no lugar dele. O que esperava perde os itens que viraram tarefa.
+      const atual = get().modal
+      const aberto = atual?.type === 'plan' && atual.ids === m.ids
+      set({ ...(aberto ? { modal: null } : {}), drawer: null, view: 'activity', nextRequest: semAtendidos(get().nextRequest, 'install', m.ids) })
     },
     async mark(id: string) {
       const registry = await api.mark(id, true)

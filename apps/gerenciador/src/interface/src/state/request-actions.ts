@@ -1,9 +1,9 @@
 // Pedidos de remover e desligar que chegam do site (links specialist-agent://), voltar versão e ignorar versão:
 // a janela mostra o que vai mudar e só chama o agente depois do clique em confirmar.
 import type { SaApi } from '../../../shared/api'
-import type { Entry, PlanRequest, RequestOrigin } from '../../../shared/types'
+import type { Entry, Job, PlanRequest, RequestAction, RequestOrigin } from '../../../shared/types'
 import { translator } from '../i18n'
-import type { Store } from './store'
+import type { Store, UiState } from './store'
 
 export type BulkAction = 'remove' | 'disable' | 'enable' | 'update'
 
@@ -22,6 +22,28 @@ export function entriesForRequest(entries: readonly Entry[], ids: readonly strin
 
 /** Os ids fora do catálogo no aviso: até 5 nomes. */
 export const listaFora = (fora: readonly string[]) => fora.slice(0, 5).join(', ') + (fora.length > 5 ? '...' : '')
+
+type Alvo = { acao: RequestAction; ids: readonly string[] }
+const alvoDoPedido = (r: PlanRequest): Alvo => ({ acao: r.action || 'install', ids: r.ids })
+/** A ação e os itens de um modal que pode vir de pedido (plano, lote, voltar versão); null nos outros. */
+function alvoDoModal(m: NonNullable<UiState['modal']>): Alvo | null {
+  if (m.type === 'plan') return { acao: 'install', ids: m.ids }
+  if (m.type === 'bulk') return { acao: m.action, ids: m.ids }
+  if (m.type === 'rollback') return { acao: 'rollback', ids: [m.key] }
+  return null
+}
+/** r pede a mesma ação e só itens de a: é o mesmo pedido de novo, ou o resto dele depois de parte atendida. */
+const dentro = (r: PlanRequest, a: Alvo) => (r.action || 'install') === a.acao && r.ids.every((id) => a.ids.includes(id))
+
+/**
+ * O pedido que espera, sem os itens que esta janela acabou de confirmar (como o agente faz no pendente): ao fechar o
+ * modal, ele não reabre o que já virou tarefa.
+ */
+export function semAtendidos(n: PlanRequest | null, acao: RequestAction, ids: readonly string[]): PlanRequest | null {
+  if (!n || (n.action || 'install') !== acao) return n
+  const resto = n.ids.filter((id) => !ids.includes(id))
+  return resto.length === n.ids.length ? n : resto.length ? { ...n, ids: resto } : null
+}
 
 export function createRequestActions(store: Store, api: SaApi, toast: (text: string) => void) {
   const { get, set } = store
@@ -64,13 +86,33 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       }
       if (get().needWindow) return
       if (m) {
+        const doPendente = 'pedido' in m && !!m.pedido
+        const alvo = doPendente ? alvoDoModal(m) : null
+        // O mesmo pedido de novo (mesma ação, mesmos itens): o modal aberto continua sendo o dele.
+        if (alvo && dentro(r, alvo) && alvo.ids.every((id) => r.ids.includes(id))) return void set({ nextRequest: null })
         // Não troca o que a pessoa está vendo (um plano em revisão, com "li os avisos" marcado): o pedido novo espera
         // o modal fechar. O modal aberto deixa de ser o do pedido pendente, que agora é o novo.
-        set({ nextRequest: r, modal: 'pedido' in m && m.pedido ? { ...m, pedido: false } : m })
-        toast(translator(get().lang).t('req.waiting'))
+        const n = get().nextRequest
+        const antes = alvo || (n && alvoDoPedido(n))
+        set({ nextRequest: r, modal: doPendente ? { ...m, pedido: false } : m })
+        // O resto de um pedido que outra janela atendeu em parte não é pedido novo: espera sem aviso.
+        if (!antes || !dentro(r, antes)) toast(translator(get().lang).t('req.waiting'))
         return
       }
       openRequest(r, openPlan, true)
+    },
+    /**
+     * Tarefa nova, desta ou de outra janela: o modal de um pedido que outro substituiu (pedido false) e que ela atende
+     * fecha, para ninguém confirmar duas vezes. O modal do pendente fecha com o evento `request` (o resto ou o null).
+     */
+    jobAdded(j: Job) {
+      const m = get().modal
+      if (!m || !('pedido' in m) || m.pedido !== false) return
+      const alvo = alvoDoModal(m)
+      if (!alvo || alvo.acao !== j.kind) return
+      // Instalar tem ids do catálogo nos alvos; voltar versão, a chave, como o modal; o resto, chaves do que está instalado.
+      const itens = j.kind === 'install' || j.kind === 'rollback' ? j.targets : j.targets.map((k) => get().scan.entries.find((e) => e.key === k)?.itemId)
+      if (alvo.ids.some((id) => itens.includes(id))) set({ modal: null })
     },
     async askNewWindow() {
       await api.pedirJanela?.()
@@ -80,7 +122,7 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
     async confirmRollback(done: string) {
       const m = get().modal
       if (m?.type !== 'rollback') return
-      set({ modal: null, drawer: null })
+      set({ modal: null, drawer: null, nextRequest: semAtendidos(get().nextRequest, 'rollback', [m.key]) })
       // Sem tarefa (null: sem a chave da janela, sem passos ou sem versão anterior) ou com erro, nada entrou na fila.
       let job = null
       try {
@@ -110,7 +152,11 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       const m = get().modal
       if (m?.type !== 'bulk') return
       const list = entriesForRequest(get().scan.entries, m.ids, m.action)
-      set({ modal: null, drawer: null })
+      const feitos = list.map((e) => e.itemId!)
+      set({ modal: null, drawer: null, nextRequest: semAtendidos(get().nextRequest, m.action, feitos) })
+      // Confirmar o lote do pedido pendente o encerra, com o que não está instalado ali: sem isso, o agente tiraria item a
+      // item e mandaria o resto, que reabriria aqui entre uma tarefa e outra.
+      if (m.pedido) await api.dismissRequest().catch(() => undefined)
       // Só conta o que virou tarefa: sem a chave da janela (null) ou com erro, nada entrou na fila.
       let feitas = 0
       let falhou = false

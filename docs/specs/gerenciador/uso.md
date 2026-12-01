@@ -32,7 +32,7 @@ R16. Com 3 ou mais itens sem uso em 30 dias, Instalados mostra uma dica que leva
 - `apps/gerenciador/src/agente/usage.ts:160` — totais por janela
 - `apps/gerenciador/src/agente/workers/usage-worker.ts:5` — thread e janelas
 - `apps/gerenciador/src/agente/controller.ts:192` — `refreshUsage`
-- `apps/gerenciador/src/interface/src/state/events.ts:33` — progresso com `erro` (R8)
+- `apps/gerenciador/src/interface/src/state/events.ts:34` — progresso com `erro` (R8)
 - `apps/gerenciador/src/agente/env.ts:41` — pasta do Claude e `projectsDir`
 - `apps/gerenciador/src/interface/src/state/derived.ts:53` — uso por coisa e regra do "sem uso"
 - `apps/gerenciador/src/interface/src/features/usage/UsageScreen.tsx:43` — a tela

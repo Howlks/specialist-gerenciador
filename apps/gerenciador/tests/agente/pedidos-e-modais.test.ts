@@ -1,5 +1,5 @@
 // Pedido pendente no agente (#138): quando ele sai, as janelas recebem o evento `request` com null; uma tarefa
-// confirmada só apaga o pedido que ela atende (mesma ação, algum item dele).
+// confirmada tira do pedido os itens que ela atende (mesma ação), e ele só sai quando não sobra nenhum.
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -32,17 +32,18 @@ describe('pedido pendente no agente', () => {
       trash: async () => false,
     })
     const rpc = criarRpc({ c, ctx, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+    // O resto de um pedido atendido em parte também vai às janelas.
     c.pendingRequest = { ids: ['x'], from: 'link' }
-    expect(eventos).toEqual([])
+    expect(eventos).toEqual([{ ev: 'request', data: { ids: ['x'], from: 'link' } }])
     // Cancelar na janela (dismissRequest) também tira o pedido: as outras janelas fecham o modal dele.
     await rpc.chamar('dismissRequest', [], { idiomas: [], confirmado: false })
     expect(c.pendingRequest).toBeNull()
-    expect(eventos).toEqual([{ ev: 'request', data: null }])
+    expect(eventos.slice(1)).toEqual([{ ev: 'request', data: null }])
     await rpc.chamar('dismissRequest', [], { idiomas: [], confirmado: false })
-    expect(eventos).toHaveLength(1)
+    expect(eventos).toHaveLength(2)
   })
 
-  test('tarefa confirmada apaga só o pedido que ela atende', async () => {
+  test('tarefa confirmada tira do pedido só os itens que ela atende', async () => {
     const can = { toggle: true, update: true, remove: true, open: true }
     const plugin: Entry = { key: 'plugin:superpowers@x', source: 'plugin', id: 'superpowers@x', itemId: 'superpowers', kind: 'plugin', name: 'Superpowers', enabled: true, version: '6.3.1', can }
     let pendente: PlanRequest | null = null
@@ -77,8 +78,20 @@ describe('pedido pendente no agente', () => {
     await janela('remove', plugin.key)
     expect(pendente).toBeNull()
 
+    // Pedido de vários itens atendido em parte: o resto continua pendente (o plano que espera abre com ele).
     pendente = { ids: ['ollama', 'superpowers'], from: 'app' }
     await janela('install', ['ollama'], false)
+    expect(pendente).toEqual({ ids: ['superpowers'], from: 'app' })
+    await janela('install', ['superpowers', 'ollama'], false)
+    expect(pendente).toBeNull()
+
+    // Remover em lote chama remove item a item: o pedido sai só no último.
+    const outro: Entry = { ...plugin, key: 'plugin:outro@x', id: 'outro@x', itemId: 'outro' }
+    c.entryByKey = (k: string) => [plugin, outro].find((e) => e.key === k) || null
+    pendente = { ids: ['superpowers', 'outro'], from: 'link', action: 'remove' }
+    await janela('remove', plugin.key)
+    expect(pendente).toEqual({ ids: ['outro'], from: 'link', action: 'remove' })
+    await janela('remove', outro.key)
     expect(pendente).toBeNull()
   })
 })
