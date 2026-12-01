@@ -1,4 +1,4 @@
-// O apagar do núcleo, que confere depois do fs.rmSync.
+// The core delete, which checks after fs.rmSync.
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { apagar } from '../src/node/controlador/apagar.ts'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'sa-apagar-'))
-/** O rmSync do Node 24.3 no Windows com acento no caminho: volta sem erro e sem apagar nada. */
+/** The Node 24.3 rmSync on Windows with an accent in the path: returns without error and without deleting anything. */
 const rmQueNaoApaga = () => undefined
 
 function arvore(raiz: string) {
@@ -54,10 +54,10 @@ describe('apagar', () => {
     const p = join(base, 'João')
     arvore(p)
     try {
-      // Junção no Windows (não pede administrador); link simbólico nos outros sistemas.
+      // Junction on Windows (does not need administrator); symbolic link on the other systems.
       symlinkSync(fora, join(p, 'sub', 'atalho'), process.platform === 'win32' ? 'junction' : undefined)
     } catch {
-      return // sistema de arquivos sem atalho
+      return // file system without shortcuts
     }
     apagar(p, { rm: rmQueNaoApaga })
     expect(existsSync(p)).toBe(false)

@@ -1,4 +1,4 @@
-// Plano de instalação: casos que o catálogo real não tem, com um catálogo pequeno e inventado.
+// Install plan: cases the real catalog does not have, with a small made-up catalog.
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { indexCatalog, normalizeCatalog } from '../src/catalog.ts'
@@ -47,7 +47,7 @@ it('avisos: risco na análise de segurança, só itens não pulados, PyTorch, ve
   expect(plan.warnings[0]).toBe('A análise de segurança achou risco em: ARRISCADO. Leia os alertas do item antes de instalar.')
   expect(plan.warnings).toContain('Projetos novos, com menos de 200 estrelas: MEIO-NOVO. Confira o código antes de instalar.')
   expect(plan.warnings).toContain('Programas com PyTorch vão usar a versão para placa NVIDIA (cuda).')
-  // Sem PC, nenhum veredito. Com PC desconhecido, o programa que pede placa sai em "não sei"; o que não é programa fica fora.
+  // Without a PC, no verdict. With an unknown PC, the program that asks for a GPU goes to "não sei"; what is not a program stays out.
   expect(planNotices(plan.items, cat, index, { pc: null, torch: 'cpu' }).map((n) => n.k)).toEqual(['risco', 'new', 'torch'])
   const vagos = planNotices(plan.items, cat, index, { pc: { os: 'win' }, torch: 'cpu' })
   expect(vagos.find((n) => n.k === 'none')?.items.map((x) => x.m.id)).toEqual(['pesado'])

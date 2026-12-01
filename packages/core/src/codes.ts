@@ -1,5 +1,5 @@
-// Códigos de setup para compartilhar uma seleção: SA-<base64url dos ids separados por vírgula>.
-// Também aceita os códigos antigos PLUG- e PAC-. Funciona no navegador e no Node.
+// Setup codes to share a selection: SA-<base64url of the comma-separated ids>.
+// Also accepts the old PLUG- and PAC- codes. Works in the browser and in Node.
 export const CODE_PREFIX = 'SA-'
 export const LEGACY_PREFIXES = ['PLUG-', 'PAC-'] as const
 
@@ -26,7 +26,7 @@ export function isSetupCode(text: unknown): boolean {
   return CODE_RE.test(String(text || '').trim())
 }
 
-/** Devolve os ids do código, na ordem, sem repetir. Código inválido devolve []. */
+/** Returns the ids of the code, in order, without repeats. An invalid code returns []. */
 export function decodeCode(code: unknown): string[] {
   const m = String(code || '').trim().match(CODE_RE)
   if (!m) return []

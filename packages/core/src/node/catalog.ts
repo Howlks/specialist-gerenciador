@@ -1,4 +1,4 @@
-// Catálogo no disco (só no Node): ler, preferir a cópia atualizada e salvar o cache.
+// Catalog on disk (Node only): read, prefer the updated copy and save the cache.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { CatalogError, parseCatalogText } from '../catalog.ts'
@@ -17,8 +17,8 @@ export interface LoadedCatalog {
 }
 
 /**
- * Usa o catálogo que vem com o programa. Uma cópia baixada depois só entra no lugar
- * quando é igual ou mais nova.
+ * Uses the catalog that ships with the program. A copy downloaded later only takes its place
+ * when it is the same or newer.
  */
 export function loadCatalog({ path, cachePath }: { path: string; cachePath?: string | null }): LoadedCatalog {
   const bundled = readCatalogFile(path)
@@ -36,7 +36,7 @@ export function loadCatalog({ path, cachePath }: { path: string; cachePath?: str
   return result
 }
 
-/** Grava o cache de forma atômica (arquivo temporário e troca). */
+/** Writes the cache atomically (temporary file and swap). */
 export function saveCache(text: string, cachePath: string): void {
   mkdirSync(dirname(cachePath), { recursive: true })
   const tmp = cachePath + '.tmp'

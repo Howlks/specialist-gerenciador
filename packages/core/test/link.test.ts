@@ -1,4 +1,4 @@
-// Links specialist-agent:// do site: só ações, parâmetros e alvos da lista permitida.
+// specialist-agent:// links from the site: only actions, parameters and targets on the allowlist.
 import { describe, expect, it } from 'vitest'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

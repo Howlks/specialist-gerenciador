@@ -1,6 +1,6 @@
-// Endereços e pedaços comuns do login com Google, no site e no app.
-// Escopos: só a identidade (para mostrar nome e foto) e a pasta oculta do app no Drive.
-// O drive.appdata não dá acesso a nenhum outro arquivo do usuário e não exige verificação do Google.
+// Addresses and shared pieces of the Google sign-in, on the site and in the app.
+// Scopes: only the identity (to show name and photo) and the app's hidden folder in Drive.
+// drive.appdata gives no access to any other file of the user and does not require Google verification.
 
 export const ESCOPO_DRIVE = 'https://www.googleapis.com/auth/drive.appdata'
 export const ESCOPOS = ['openid', 'email', 'profile', ESCOPO_DRIVE] as const
@@ -23,9 +23,9 @@ export interface Usuario {
 }
 
 /**
- * sem-login: precisa entrar de novo · cancelado: a pessoa fechou a janela · tempo: demorou demais
- * negado: não deu a permissão do Drive · rede: sem internet · google: o Google respondeu com erro
- * config: falta o client ID (o login fica escondido nesse caso)
+ * sem-login: needs to sign in again · cancelado: the user closed the window · tempo: took too long
+ * negado: did not grant the Drive permission · rede: no internet · google: Google answered with an error
+ * config: the client ID is missing (the sign-in stays hidden in that case)
  */
 export type CodigoErro = 'sem-login' | 'cancelado' | 'tempo' | 'negado' | 'rede' | 'google' | 'config'
 
@@ -42,7 +42,7 @@ export class ErroConta extends Error {
 
 export const ehErroConta = (e: unknown): e is ErroConta => e instanceof ErroConta
 
-/** Faz o pedido e transforma falha de rede em ErroConta('rede'). */
+/** Makes the request and turns a network failure into ErroConta('rede'). */
 export async function pedir(f: typeof fetch, url: string, init?: RequestInit): Promise<Response> {
   try {
     return await f(url, init)
@@ -51,7 +51,7 @@ export async function pedir(f: typeof fetch, url: string, init?: RequestInit): P
   }
 }
 
-/** Nome, e-mail e foto da conta Google. */
+/** Name, e-mail and photo of the Google account. */
 export async function buscarUsuario(accessToken: string, f: typeof fetch = globalThis.fetch): Promise<Usuario> {
   const r = await pedir(f, URLS.usuario, { headers: { Authorization: `Bearer ${accessToken}` } })
   if (r.status === 401) throw new ErroConta('sem-login', 'token recusado', 401)
@@ -63,7 +63,7 @@ export async function buscarUsuario(accessToken: string, f: typeof fetch = globa
   return u
 }
 
-/** Revoga o token no Google. Falhas são ignoradas: o importante é apagar a sessão local. */
+/** Revokes the token at Google. Failures are ignored: what matters is deleting the local session. */
 export async function revogar(token: string, f: typeof fetch = globalThis.fetch): Promise<void> {
   try {
     await f(URLS.revogar, {
@@ -72,9 +72,9 @@ export async function revogar(token: string, f: typeof fetch = globalThis.fetch)
       body: new URLSearchParams({ token }).toString(),
     })
   } catch {
-    // sem internet: a sessão local some do mesmo jeito
+    // no internet: the local session goes away all the same
   }
 }
 
-/** Confere se o escopo do Drive veio na resposta (a pessoa pode desmarcar a caixa na tela do Google). */
+/** Checks whether the Drive scope came in the response (the user can uncheck the box on the Google screen). */
 export const temEscopoDrive = (escopos: string | undefined) => String(escopos || '').split(/\s+/).includes(ESCOPO_DRIVE)

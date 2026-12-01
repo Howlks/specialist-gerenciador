@@ -1,14 +1,14 @@
-// Login com Google no site, pelo Google Identity Services (modelo de token, sem servidor).
-// O token dura cerca de 1 hora. Depois disso, um clique em "Sincronizar" pede outro: se a pessoa já autorizou,
-// a janela do Google abre e fecha sozinha.
-// Importante: chame `preparar()` cedo (ao abrir a página) e `entrar()` direto no clique, sem await antes,
-// senão o navegador bloqueia a janela do Google.
+// Sign in with Google on the site, through Google Identity Services (token model, no server).
+// The token lasts about 1 hour. After that, a click on "Sincronizar" asks for another: if the user already authorized,
+// the Google window opens and closes by itself.
+// Important: call `preparar()` early (when the page opens) and `entrar()` directly in the click, with no await before,
+// otherwise the browser blocks the Google window.
 import { ESCOPOS, ErroConta, URLS, buscarUsuario, revogar, temEscopoDrive, type Usuario } from './google.ts'
 
 export interface SessaoWeb {
   usuario: Usuario
   accessToken: string
-  /** Data em milissegundos em que o token vence. */
+  /** Date in milliseconds when the token expires. */
   expiraEm: number
 }
 
@@ -24,7 +24,7 @@ interface ClienteToken {
   requestAccessToken(opcoes?: { prompt?: string; login_hint?: string }): void
 }
 
-/** O pedaço do `google.accounts.oauth2` que usamos. */
+/** The piece of `google.accounts.oauth2` that we use. */
 export interface GoogleOAuth2 {
   initTokenClient(cfg: {
     client_id: string
@@ -36,28 +36,28 @@ export interface GoogleOAuth2 {
 
 export interface OpcoesLoginWeb {
   clientId: string
-  /** Onde guardar a sessão. Padrão: localStorage (some se o navegador bloquear). */
+  /** Where to store the session. Default: localStorage (goes away if the browser blocks it). */
   armazenamento?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null
-  /** Carrega a biblioteca do Google. Nos testes, um falso. */
+  /** Loads the Google library. In the tests, a fake one. */
   carregar?: () => Promise<GoogleOAuth2>
   fetch?: typeof fetch
   agora?: () => number
 }
 
 export interface LoginWeb {
-  /** Começa a carregar a biblioteca do Google. Chame ao abrir a página. */
+  /** Starts loading the Google library. Call when the page opens. */
   preparar(): Promise<void>
-  /** Sessão guardada e com token válido, ou null. */
+  /** Stored session with a valid token, or null. */
   sessao(): SessaoWeb | null
-  /** Última conta usada neste navegador, mesmo com o token vencido (para mostrar "Continuar como…"). */
+  /** Last account used in this browser, even with the token expired (to show "Continuar como…"). */
   ultimoUsuario(): Usuario | null
-  /** Abre a janela do Google. Chame direto no clique. */
+  /** Opens the Google window. Call it directly in the click. */
   entrar(): Promise<SessaoWeb>
-  /** Token válido ou ErroConta('sem-login'). */
+  /** Valid token or ErroConta('sem-login'). */
   token(): Promise<string>
-  /** Revoga o acesso e apaga a sessão deste navegador. */
+  /** Revokes the access and deletes the session from this browser. */
   sair(): Promise<void>
-  /** Avisa quando a sessão muda (inclusive em outra aba). Devolve a função para parar de ouvir. */
+  /** Notifies when the session changes (also in another tab). Returns the function to stop listening. */
   aoMudar(fn: (s: SessaoWeb | null) => void): () => void
 }
 
@@ -66,7 +66,7 @@ const FOLGA_MS = 60_000
 
 type JanelaComGoogle = Window & { google?: { accounts?: { oauth2?: GoogleOAuth2 } } }
 
-/** Injeta o script do Google uma vez e espera ele ficar pronto. */
+/** Injects the Google script once and waits for it to be ready. */
 export function carregarGIS(doc: Document = document, tempoLimiteMs = 15_000): Promise<GoogleOAuth2> {
   const janela = doc.defaultView as JanelaComGoogle | null
   const pronto = () => janela?.google?.accounts?.oauth2
@@ -130,7 +130,7 @@ export function criarLoginWeb(op: OpcoesLoginWeb): LoginWeb {
       if (s) guardar?.setItem(CHAVE, JSON.stringify(s))
       else guardar?.removeItem(CHAVE)
     } catch {
-      // navegador sem armazenamento: a sessão vale só nesta aba
+      // browser without storage: the session is valid only in this tab
     }
     memoria = s
     for (const fn of ouvintes) fn(sessaoValida(s))
@@ -191,7 +191,7 @@ export function criarLoginWeb(op: OpcoesLoginWeb): LoginWeb {
   }
 
   function entrar(): Promise<SessaoWeb> {
-    // Já carregado: pede na hora, ainda dentro do clique.
+    // Already loaded: asks right away, still inside the click.
     if (cliente) return pedirToken()
     return preparar().then(pedirToken)
   }
@@ -232,5 +232,5 @@ export function criarLoginWeb(op: OpcoesLoginWeb): LoginWeb {
   }
 }
 
-/** Para testes e para saber se o Google já foi carregado. */
+/** For tests and to know whether Google has already been loaded. */
 export const _interno = { CHAVE }

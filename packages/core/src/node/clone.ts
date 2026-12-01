@@ -1,12 +1,12 @@
-// Pasta que já existe no lugar de um clone: confere se é um clone do mesmo endereço antes de reaproveitar.
-// Lê só o .git/config, sem rodar o git.
+// Folder that already exists in place of a clone: checks whether it is a clone of the same address before reusing it.
+// Reads only the .git/config, without running git.
 import { readFileSync, statSync } from 'node:fs'
 import { isAbsolute, join, resolve } from 'node:path'
 
-/** `mesmo`: clone do endereço pedido; `outro`: clone de outro endereço; `sem-git`: não dá para dizer que é um clone. */
+/** `mesmo`: clone of the requested address; `outro`: clone of another address; `sem-git`: cannot tell it is a clone. */
 export type PastaDoClone = 'mesmo' | 'outro' | 'sem-git'
 
-/** Endereço sem protocolo, usuário, `.git` nem barra no fim, em minúsculas: `github.com/dono/projeto`. */
+/** Address without protocol, user, `.git` or trailing slash, in lowercase: `github.com/dono/projeto`. */
 export function enderecoDoRepo(url: string): string {
   return url
     .trim()
@@ -18,7 +18,7 @@ export function enderecoDoRepo(url: string): string {
     .replace(/\.git$/, '')
 }
 
-/** A pasta do git de um clone: `.git` é a pasta ou um arquivo `gitdir: <caminho>` (worktree, submódulo). */
+/** The git folder of a clone: `.git` is the folder or a `gitdir: <path>` file (worktree, submodule). */
 function pastaDoGit(dir: string): string | null {
   const dotGit = join(dir, '.git')
   try {
@@ -32,7 +32,7 @@ function pastaDoGit(dir: string): string | null {
   }
 }
 
-/** A pasta que tem o config: num worktree, a pasta do git (`.git/worktrees/<nome>`) não tem; o arquivo `commondir` leva à comum. */
+/** The folder that has the config: in a worktree, the git folder (`.git/worktrees/<nome>`) does not; the `commondir` file leads to the common one. */
 function pastaDoConfig(git: string): string {
   try {
     const comum = readFileSync(join(git, 'commondir'), 'utf8').trim()
@@ -42,7 +42,7 @@ function pastaDoConfig(git: string): string {
   }
 }
 
-/** O `url` do remoto `origin` no config do git, ou null. */
+/** The `url` of the `origin` remote in the git config, or null. */
 function origemDoConfig(texto: string): string | null {
   let naOrigem = false
   for (const linha of texto.split(/\r?\n/)) {
@@ -57,7 +57,7 @@ function origemDoConfig(texto: string): string | null {
   return null
 }
 
-/** Diz se a pasta que já existe é um clone de `url`. */
+/** Says whether the folder that already exists is a clone of `url`. */
 export function conferirClone(dir: string, url: string): PastaDoClone {
   const git = pastaDoGit(dir)
   if (!git) return 'sem-git'

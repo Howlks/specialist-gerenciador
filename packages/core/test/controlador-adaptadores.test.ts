@@ -1,4 +1,4 @@
-// Os adaptadores de cada IA contra uma pasta de usuário falsa: o que acham, quanto custa e onde mora o roteador.
+// The adapters of each AI against a fake home folder: what they find, how much it costs and where the router lives.
 import { describe, expect, it } from 'vitest'
 import { join } from 'node:path'
 import { criarClaude } from '../src/node/controlador/claude.ts'
@@ -135,7 +135,7 @@ describe('adaptador do Cursor', { timeout: 30000 }, () => {
     expect(itens['cursor:skill:cursor-web']!.gerenciavel).toBe(true)
     expect(itens['cursor:skill:remotion-video']!.gerenciavel).toBe(false)
     expect(itens['cursor:skill:remotion-video']!.motivo).toMatch(/Claude Code/)
-    // ~/.agents/skills é do Codex quando ele está no computador.
+    // ~/.agents/skills belongs to Codex when it is on the computer.
     expect(itens['cursor:skill:codex-data']!.gerenciavel).toBe(false)
   })
 

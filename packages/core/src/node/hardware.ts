@@ -1,4 +1,4 @@
-// Detecta a placa de vídeo e a memória do computador (só no Node: terminal e app).
+// Detects the GPU and the memory of the computer (Node only: terminal and app).
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statfsSync } from 'node:fs'
 import { totalmem } from 'node:os'
@@ -18,7 +18,7 @@ export interface LinuxSys {
   amdVram(): number | null
 }
 
-/** O computador detectado, com de onde veio a informação. */
+/** The detected computer, with where the information came from. */
 export interface DetectedPC extends PC {
   os: OS
   name: string
@@ -39,7 +39,7 @@ export function capture(file: string, args: string[], timeout = 15000): RunResul
 const VENDORS: Record<string, string> = { '0x10de': 'nvidia', '0x1002': 'amd', '0x8086': 'intel' }
 
 export const linuxSys: LinuxSys = {
-  // Sem lspci: lê o fabricante direto do /sys.
+  // Without lspci: reads the vendor straight from /sys.
   pciGPUs() {
     const root = '/sys/bus/pci/devices'
     const out: FoundGPU[] = []
@@ -51,7 +51,7 @@ export const linuxSys: LinuxSys = {
         if (brand) out.push({ name: '', brand, vram: brand === 'intel' ? 0 : null, approx: true, note: '' })
       }
     } catch {
-      // sem /sys (contêiner): segue sem placa
+      // no /sys (container): goes on without a GPU
     }
     return out
   },
@@ -65,7 +65,7 @@ export const linuxSys: LinuxSys = {
         }
       }
     } catch {
-      // sem /sys/class/drm
+      // no /sys/class/drm
     }
     return null
   },
@@ -81,12 +81,12 @@ function nvidiaSmi(run: Runner, os: OS) {
   return gpus[0] || null
 }
 
-/** Lê o espaço de um disco (`statfsSync`; trocado nos testes). */
+/** Reads the space of a disk (`statfsSync`; swapped in the tests). */
 export type LerDisco = (pasta: string) => { bavail: number | bigint; bsize: number | bigint }
 
 /**
- * GB livres no disco onde fica a pasta (a pasta base: é lá que as instalações vão). Pasta que ainda não existe mede a
- * primeira acima dela que existe. null = não deu para ler.
+ * Free GB on the disk where the folder is (the base folder: that is where the installs go). A folder that does not exist yet measures the
+ * first one above it that exists. null = could not read.
  */
 export function discoLivreGB(pasta: string, lerDisco: LerDisco = statfsSync): number | null {
   let p = resolve(pasta)
@@ -111,7 +111,7 @@ export interface DetectOptions {
   sys?: LinuxSys
 }
 
-/** Detecta o computador. "run" e "sys" podem ser trocados nos testes. */
+/** Detects the computer. "run" and "sys" can be swapped in the tests. */
 export function detectHardware({ os = currentOS(process.platform), run = capture, mem = totalmem(), arch = process.arch, sys = linuxSys }: DetectOptions = {}): DetectedPC {
   const pc: DetectedPC = { os, brand: '', vram: null, ram: Math.round(mem / 2 ** 30), name: '', source: '', approx: false, note: '' }
   if (os === 'win' || os === 'linux') {

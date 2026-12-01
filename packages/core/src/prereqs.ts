@@ -1,14 +1,14 @@
-// O que precisa estar no computador antes (Git, uv, Node.js...): quais faltam e como instalar.
+// What needs to be on the computer beforehand (Git, uv, Node.js...): which ones are missing and how to install them.
 import type { CatalogItem, OS, Step } from './types.ts'
 
 export const PRE_ORDER = ['git', 'uv', 'node', 'ffmpeg', 'espeak', 'docker', 'claude'] as const
 export const PRE_LABELS: Record<string, string> = { git: 'Git', uv: 'uv (Python)', node: 'Node.js', ffmpeg: 'FFmpeg', espeak: 'eSpeak NG', docker: 'Docker Desktop', claude: 'Claude Code' }
-/** Programa que mostra se o pré-requisito está instalado. */
+/** Program that shows whether the prerequisite is installed. */
 export const PRE_BIN: Record<string, string> = { git: 'git', uv: 'uv', node: 'node', ffmpeg: 'ffmpeg', espeak: 'espeak-ng', docker: 'docker', claude: 'claude' }
 
 const ORDER: readonly string[] = PRE_ORDER
 
-/** Só conta o que é preciso para os itens que têm versão para este sistema. */
+/** Only counts what is needed for the items that have a version for this system. */
 export function neededPrereqs(list: readonly Pick<CatalogItem, 'os' | 'need'>[], os: OS): string[] {
   const n = new Set<string>()
   for (const m of list) {
@@ -22,7 +22,7 @@ const WINGET: Record<string, string> = { git: 'Git.Git', node: 'OpenJS.NodeJS.LT
 const BREW: Record<string, string> = { git: 'git', uv: 'uv', node: 'node', ffmpeg: 'ffmpeg', espeak: 'espeak-ng' }
 const LINUX_PKG: Record<string, string> = { git: 'git', node: 'nodejs npm', ffmpeg: 'ffmpeg', espeak: 'espeak-ng' }
 
-/** Textos dos passos. O app troca por outro idioma (env.tx). */
+/** Step texts. The app swaps them for another language (env.tx). */
 export const PRE_TXT = {
   noWinget: (label: string) => `Falta o ${label} e não achei o winget. Instale o "Instalador de Aplicativo" pela Microsoft Store e rode de novo.`,
   docker: 'Abra o Docker Desktop uma vez antes de usar. Ele pode pedir para reiniciar o computador.',
@@ -34,7 +34,7 @@ export const PRE_TXT = {
 export type PrereqTexts = typeof PRE_TXT
 
 export interface PrereqEnv {
-  /** Diz se um programa existe no computador. */
+  /** Says whether a program exists on the computer. */
   has: (cmd: string) => boolean
   isRoot?: boolean
   wantBrew?: boolean
@@ -43,13 +43,13 @@ export interface PrereqEnv {
 
 const ps = (script: string) => ({ type: 'exec' as const, file: 'powershell', args: ['-NoProfile', '-ExecutionPolicy', 'ByPass', '-Command', script] })
 
-/** Passos para instalar o que falta. */
+/** Steps to install what is missing. */
 export function prereqSteps(missing: readonly string[], os: OS, env: PrereqEnv, labels: Record<string, string> = PRE_LABELS): Step[] {
   const steps: Step[] = []
   const T = { ...PRE_TXT, ...(env.tx || {}) }
   const DOCKER_NOTE = T.docker
   const label = (id: string) => labels[id] || PRE_LABELS[id] || id
-  // O rótulo é o do id, ou o texto pronto quando o passo cobre vários (o comando único do Linux).
+  // The label is the one of the id, or the ready text when the step covers several (the single Linux command).
   const manual = (id: string, text: string, rotulo = label(id)) => steps.push({ type: 'msg', text, label: rotulo, manual: true })
   if (os === 'win') {
     const hasWinget = env.has('winget')
@@ -82,7 +82,7 @@ export function prereqSteps(missing: readonly string[], os: OS, env: PrereqEnv, 
     }
     return steps
   }
-  // Linux: instaladores oficiais para uv e Claude Code; o resto pelo gerenciador de pacotes.
+  // Linux: official installers for uv and Claude Code; the rest through the package manager.
   const system = missing.filter((id) => LINUX_PKG[id])
   if (system.length) {
     const names = system.map((id) => label(id)).join(', ')

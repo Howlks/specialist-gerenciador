@@ -1,4 +1,4 @@
-// Transforma o que a pessoa digitou (ids, combos, códigos) na lista final, com dependências.
+// Turns what the user typed (ids, combos, codes) into the final list, with dependencies.
 import { decodeCode, isSetupCode } from './codes.ts'
 import { norm } from './text.ts'
 import type { Catalog, CatalogIndex, CatalogItem, Pack } from './types.ts'
@@ -10,7 +10,7 @@ export interface Unknown {
   fromCode?: string
 }
 
-/** Alvos aceitos: id de item, combo:<id> (ou só o id do combo) e código SA-/PLUG-/PAC-. */
+/** Accepted targets: item id, combo:<id> (or just the combo id) and SA-/PLUG-/PAC- code. */
 export function resolveTargets(targets: readonly unknown[], index: CatalogIndex): { ids: string[]; unknown: Unknown[]; used: Used[] } {
   const { byId, packById } = index
   const ids: string[] = []
@@ -53,8 +53,8 @@ export function resolveTargets(targets: readonly unknown[], index: CatalogIndex)
 }
 
 /**
- * Mesma regra do site: cada dependência entra antes de quem precisa dela.
- * "why" diz quem puxou cada dependência que a pessoa não escolheu.
+ * Same rule as the site: each dependency goes in before whoever needs it.
+ * "why" says who pulled each dependency the user did not choose.
  */
 export function resolveDeps(requested: readonly string[], byId: Record<string, Pick<CatalogItem, 'deps'>>): { ids: string[]; why: Record<string, string> } {
   const ids: string[] = []
@@ -90,7 +90,7 @@ function distance(a: string, b: string): number {
   return row[b.length]!
 }
 
-/** Sugestões para quando a pessoa digita um id que não existe. */
+/** Suggestions for when the user types an id that does not exist. */
 export function suggest(target: unknown, cat: Pick<Catalog, 'itens' | 'pacotes'>, limit = 3): string[] {
   const q = norm(String(target).replace(/^(?:combo|pacote|pack):/i, ''))
   if (!q) return []

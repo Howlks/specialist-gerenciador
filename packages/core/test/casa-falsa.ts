@@ -1,5 +1,5 @@
-// Uma pasta de usuário falsa com Claude Code, Cursor e Codex, para os testes do controlador.
-// Nada aqui toca o ~/.claude, o ~/.cursor ou o ~/.codex de verdade.
+// A fake home folder with Claude Code, Cursor and Codex, for the controller tests.
+// Nothing here touches the real ~/.claude, ~/.cursor or ~/.codex.
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
@@ -11,7 +11,7 @@ export function escrever(arquivo: string, texto: string | object): void {
 
 export const skill = (nome: string, descricao: string, extra = '') => `---\nname: ${nome}\ndescription: ${descricao}\n${extra}---\n\n# ${nome}\n\nInstruções de ${nome}.\n`
 
-/** Todos os arquivos (caminho relativo → conteúdo), para provar que nada sumiu. */
+/** All the files (relative path -> content), to prove nothing disappeared. */
 export function fotografar(raiz: string, ignorar: (rel: string) => boolean = () => false): Record<string, string> {
   const out: Record<string, string> = {}
   const andar = (dir: string) => {
@@ -96,7 +96,7 @@ export function montarCasa() {
   escrever(join(home, '.agents', 'skills', 'codex-data', 'SKILL.md'), skill('codex-data', 'Pandas and CSV data analysis.'))
   escrever(join(home, '.agents', 'skills', 'skill-desligada', 'SKILL.md'), skill('skill-desligada', 'Never loaded.'))
 
-  // Projeto aberto
+  // Open project
   escrever(join(projeto, '.claude', 'skills', 'proj-skill', 'SKILL.md'), skill('proj-skill', 'Project helper.'))
   escrever(join(projeto, '.cursor', 'rules', 'sempre.mdc'), '---\ndescription: Estilo\nalwaysApply: true\n---\n\n' + 'Use TypeScript estrito. '.repeat(20))
   escrever(join(projeto, '.cursor', 'rules', 'pela-ia.mdc'), '---\ndescription: Regras de banco de dados\nalwaysApply: false\n---\n\nUse migrations.\n')

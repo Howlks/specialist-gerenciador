@@ -1,11 +1,11 @@
-// Links specialist-agent:// que o site abre com um clique ("Instalar", "Remover", "Desligar").
-// O sistema entrega o link ao terminal do agente (registrado só para o usuário, nunca para o computador todo),
-// que liga o agente se precisar e abre o gerenciador com o plano. Nada roda sem a pessoa confirmar na janela.
+// specialist-agent:// links that the site opens with one click ("Instalar", "Remover", "Desligar").
+// The system hands the link to the agent's terminal (registered only for the user, never for the whole computer),
+// which starts the agent if needed and opens the manager with the plan. Nothing runs without the user confirming in the window.
 //
-// Formato: specialist-agent://<ação>?ids=<alvo>,<alvo>
-//   ação: instalar, remover ou desligar
-//   alvo: id de item do catálogo, combo:<id do pack> ou um código SA-
-// Qualquer outra coisa (outra ação, outro parâmetro, usuário, porta, #, id fora do catálogo) recusa o link inteiro.
+// Format: specialist-agent://<action>?ids=<target>,<target>
+//   action: instalar, remover or desligar
+//   target: catalog item id, combo:<pack id> or an SA- code
+// Anything else (another action, another parameter, user, port, #, id outside the catalog) rejects the whole link.
 import { decodeCode, encodeSetup } from './codes.ts'
 import type { CatalogIndex } from './types.ts'
 
@@ -15,26 +15,26 @@ export type AcaoLink = (typeof ACOES_LINK)[number]
 
 export interface PedidoLink {
   acao: AcaoLink
-  /** Os alvos como vieram (ids, combo:<id> e códigos SA-), sem repetir. */
+  /** The targets as they came (ids, combo:<id> and SA- codes), without repeats. */
   alvos: string[]
-  /** Os itens do catálogo que os alvos pedem, sem repetir. */
+  /** The catalog items the targets ask for, without repeats. */
   ids: string[]
 }
 
 export const MAX_LINK = 2048
 const MAX_ALVOS = 60
 const MAX_IDS = 200
-/** Acima disso, o pedido de instalação vai como código SA- (o endereço fica curto). */
+/** Above this, the install request goes as an SA- code (the address stays short). */
 const MAX_IDS_NA_URL = 30
 const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/
 const COMBO = /^combo:([a-z0-9][a-z0-9._-]{0,63})$/
 const CODIGO = /^SA-[A-Za-z0-9_-]{2,1800}$/
-// Espaço, controle, aspas e barra invertida nunca aparecem num link válido (o navegador já codifica).
+// Space, control characters, quotes and backslash never appear in a valid link (the browser already encodes them).
 const PROIBIDO = /[\s\x00-\x1f\x7f"'`<>\\]/
 
 export const ehAcaoLink = (v: unknown): v is AcaoLink => typeof v === 'string' && (ACOES_LINK as readonly string[]).includes(v)
 
-/** Lê um link specialist-agent://. Devolve null quando qualquer parte não está na lista permitida. */
+/** Reads a specialist-agent:// link. Returns null when any part is not on the allowlist. */
 export function lerLink(link: unknown, index: Pick<CatalogIndex, 'byId' | 'packById'>): PedidoLink | null {
   const texto = typeof link === 'string' ? link.trim() : ''
   if (!texto || texto.length > MAX_LINK || PROIBIDO.test(texto)) return null
@@ -79,12 +79,12 @@ export function lerLink(link: unknown, index: Pick<CatalogIndex, 'byId' | 'packB
   return { acao, alvos, ids }
 }
 
-/** Monta o link que o site abre. Os alvos vão separados por vírgula, cada um codificado. */
+/** Builds the link the site opens. The targets go separated by commas, each one encoded. */
 export function montarLink(acao: AcaoLink, alvos: readonly string[]): string {
   return `${PROTOCOLO}://${acao}?ids=${alvos.map(encodeURIComponent).join(',')}`
 }
 
-/** Para onde a janela do gerenciador vai: o plano de instalação ou a confirmação de remover ou desligar. */
+/** Where the manager window goes: the install plan or the confirmation to remove or disable. */
 export function caminhoDoPedido(p: Pick<PedidoLink, 'acao' | 'ids'>): string {
   const lista = p.ids.map(encodeURIComponent).join(',')
   if (p.acao === 'instalar') return p.ids.length > MAX_IDS_NA_URL ? '/?codigo=' + encodeURIComponent(encodeSetup(p.ids)) : '/?instalar=' + lista

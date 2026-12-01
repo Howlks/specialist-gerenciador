@@ -1,4 +1,4 @@
-/* Cores e fontes da marca Specialist Agent. Use com fonts.css. Claro por padrão; escuro pelo sistema ou por data-theme="dark". */
+/* Specialist Agent brand colors and fonts. Use with fonts.css. Light by default; dark from the system or from data-theme="dark". */
 :root{
   --bg:#f3f3f0;--surface:#fdfdfb;--raise:#ffffff;--ink:#17191c;--muted:#5b6169;--faint:#878d94;--line:#dcddd6;--line2:#c8cac3;
   --copper:#b05a22;--copper-2:#8f4719;--copper-soft:#f4e4d7;--on-copper:#ffffff;

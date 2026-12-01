@@ -1,4 +1,4 @@
-// Confere no computador se um pré-requisito está instalado (só no Node).
+// Checks on the computer whether a prerequisite is installed (Node only).
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -17,11 +17,11 @@ export function commandExists(cmd: string, os: OS): boolean {
   }
 }
 
-/** true = tem, false = falta, null = não sei checar. */
+/** true = has it, false = missing, null = cannot check. */
 export function hasPrereq(id: string, os: OS): boolean | null {
   if (id === 'espeak' && os === 'win') return existsSync(join(process.env.ProgramFiles || 'C:\\Program Files', 'eSpeak NG'))
   if (id === 'git' && os === 'mac') {
-    // No Mac, /usr/bin/git existe mesmo sem as ferramentas instaladas.
+    // On the Mac, /usr/bin/git exists even without the tools installed.
     try {
       return spawnSync('git', ['--version'], { stdio: 'ignore' }).status === 0
     } catch {

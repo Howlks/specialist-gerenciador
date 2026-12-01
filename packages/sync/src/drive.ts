@@ -1,12 +1,12 @@
-// O perfil no Google Drive do usuário, na pasta oculta do app (appDataFolder).
-// Só este app enxerga essa pasta; o usuário pode apagar tudo em drive.google.com > Configurações > Gerenciar apps.
+// The profile in the user's Google Drive, in the app's hidden folder (appDataFolder).
+// Only this app sees that folder; the user can delete everything at drive.google.com > Settings > Manage apps.
 import { mesclar, mesmoConteudo, normalizarPerfil, type Perfil } from './perfil.ts'
 import { ErroConta, URLS, pedir } from './google.ts'
 
 export const ARQUIVO_PERFIL = 'specialist-agent.json'
 
 export interface OpcoesDrive {
-  /** Devolve um token de acesso válido. Com `true`, pede um novo (depois de um 401). */
+  /** Returns a valid access token. With `true`, asks for a new one (after a 401). */
   token: (forcarNovo?: boolean) => Promise<string>
   fetch?: typeof fetch
 }
@@ -17,11 +17,11 @@ export interface ArquivoPerfil {
 }
 
 export interface Drive {
-  /** Lê o perfil. Se houver cópias repetidas (dois aparelhos criando ao mesmo tempo), junta todas. */
+  /** Reads the profile. If there are duplicate copies (two devices creating at the same time), merges them all. */
   ler(): Promise<ArquivoPerfil | null>
-  /** Grava e devolve o id do arquivo. Sem id, cria. */
+  /** Writes and returns the file id. Without an id, creates it. */
   gravar(perfil: Perfil, id?: string | null): Promise<string>
-  /** Apaga o perfil do Drive (botão "Apagar meus dados"). */
+  /** Deletes the profile from Drive ("Apagar meus dados" button). */
   apagar(): Promise<void>
 }
 
@@ -111,7 +111,7 @@ export function criarDrive(op: OpcoesDrive): Drive {
       atual = atual ? { id: atual.id, perfil: mesclar(atual.perfil, perfil) } : { id: item.id, perfil }
     }
     if (atual && lidos.length > 1) {
-      // Cópias repetidas: grava a junção no mais recente e apaga as outras.
+      // Duplicate copies: writes the merge to the most recent one and deletes the others.
       await gravar(atual.perfil, atual.id)
       for (const id of lidos.slice(1)) await remover(id).catch(() => undefined)
     }
@@ -126,16 +126,16 @@ export function criarDrive(op: OpcoesDrive): Drive {
 }
 
 export interface ResultadoSync {
-  /** O perfil junto, que site e app passam a usar. */
+  /** The merged profile, which site and app start using. */
   perfil: Perfil
   id: string
-  /** O Drive recebeu mudanças deste aparelho. */
+  /** Drive received changes from this device. */
   enviado: boolean
-  /** Chegaram mudanças de outro aparelho. */
+  /** Changes arrived from another device. */
   recebido: boolean
 }
 
-/** Lê o Drive, junta com o perfil local e grava se algo mudou. */
+/** Reads Drive, merges with the local profile and writes if something changed. */
 export async function sincronizar(drive: Drive, local: Perfil): Promise<ResultadoSync> {
   const remoto = await drive.ler()
   if (!remoto) {

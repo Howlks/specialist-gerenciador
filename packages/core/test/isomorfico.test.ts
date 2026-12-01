@@ -1,4 +1,4 @@
-// O núcleo roda igual no navegador: códigos sem Buffer e caminhos sem node:path.
+// The core runs the same in the browser: codes without Buffer and paths without node:path.
 import { describe, expect, it } from 'vitest'
 import { decodeCode, encodeSetup } from '../src/codes.ts'
 import { itemSteps } from '../src/plan.ts'

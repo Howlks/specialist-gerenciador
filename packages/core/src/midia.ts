@@ -1,20 +1,20 @@
-// Prévia e vídeos de criadores de um item ou pack, iguais no site e no gerenciador.
-// Vídeos: só YouTube ou Instagram. Antes do clique, a página mostra um cartão próprio (título e criador, sem buscar
-// a miniatura); depois do clique, só o player oficial, sem tocar sozinho. Nada é baixado, cortado ou hospedado aqui.
+// Preview and creator videos of an item or pack, the same on the site and in the manager.
+// Videos: only YouTube or Instagram. Before the click, the page shows its own card (title and creator, without fetching
+// the thumbnail); after the click, only the official player, without autoplay. Nothing is downloaded, cut or hosted here.
 
 export interface VideoCriador {
   url: string
   titulo: string
   criador: string
-  /** Link do canal ou do perfil. */
+  /** Link to the channel or the profile. */
   canal: string
   idioma?: 'pt' | 'en'
-  /** Quando o link foi conferido (AAAA-MM-DD). */
+  /** When the link was checked (YYYY-MM-DD). */
   verificado: string
 }
 
 export interface ImagemPrevia {
-  /** Sempre um arquivo do próprio site, em /previas/<id>/. */
+  /** Always a file from the site itself, in /previas/<id>/. */
   src: string
   alt: string
   altEn: string
@@ -23,15 +23,15 @@ export interface ImagemPrevia {
 export interface Previa {
   antes: ImagemPrevia
   depois: ImagemPrevia
-  /** O pedido feito nas duas imagens. */
+  /** The request made in both images. */
   tarefa: string
   tarefaEn: string
-  /** Clipe curto e sem som (até 20 segundos). */
+  /** Short clip without sound (up to 20 seconds). */
   clipe?: ImagemPrevia & { segundos: number }
   credito: { autor: string; licenca: string; fonte?: string }
 }
 
-/** As únicas origens que podem aparecer num frame (vão no frame-src da política de conteúdo). */
+/** The only origins that may appear in a frame (they go in the frame-src of the content policy). */
 export const ORIGENS_PLAYER = ['https://www.youtube-nocookie.com', 'https://www.instagram.com'] as const
 
 const YOUTUBE = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/
@@ -39,13 +39,13 @@ const INSTAGRAM = /^https:\/\/www\.instagram\.com\/(p|reel)\/([\w-]{5,40})\/$/
 
 export type Plataforma = 'youtube' | 'instagram'
 
-/** De onde é o vídeo, ou null se o link não é um dos aceitos. */
+/** Where the video is from, or null if the link is not one of the accepted ones. */
 export function plataformaDoVideo(url: unknown): Plataforma | null {
   const u = String(url || '')
   return YOUTUBE.test(u) ? 'youtube' : INSTAGRAM.test(u) ? 'instagram' : null
 }
 
-/** Endereço do player oficial, sem tocar sozinho: youtube-nocookie ou o embed do Instagram. */
+/** Address of the official player, without autoplay: youtube-nocookie or the Instagram embed. */
 export function playerDoVideo(url: unknown): string | null {
   const u = String(url || '')
   const yt = YOUTUBE.exec(u)
@@ -55,14 +55,14 @@ export function playerDoVideo(url: unknown): string | null {
   return null
 }
 
-/** Vídeos que dá para mostrar, os do idioma da página primeiro. */
+/** Videos that can be shown, the ones in the page language first. */
 export function videosParaMostrar(videos: readonly VideoCriador[] | undefined, lang: 'pt' | 'en'): VideoCriador[] {
   const validos = (videos || []).filter((v) => playerDoVideo(v.url))
   const peso = (v: VideoCriador) => (v.idioma === lang ? 0 : v.idioma ? 2 : 1)
   return validos.map((v, i) => ({ v, i })).sort((a, b) => peso(a.v) - peso(b.v) || a.i - b.i).map((x) => x.v)
 }
 
-/** Vídeos de um pack: os dele ou, sem nenhum, o primeiro de cada item (sem repetir). */
+/** Videos of a pack: its own or, with none, the first one of each item (without repeats). */
 export function videosDoPack(pack: { videos?: VideoCriador[] }, itens: readonly { videos?: VideoCriador[] }[], lang: 'pt' | 'en', max = 4): VideoCriador[] {
   if (pack.videos?.length) return videosParaMostrar(pack.videos, lang).slice(0, max)
   const out: VideoCriador[] = []

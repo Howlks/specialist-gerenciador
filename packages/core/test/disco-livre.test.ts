@@ -1,4 +1,4 @@
-// Disco livre do Meu PC: mede o disco da pasta pedida (a pasta base), mesmo antes de ela existir.
+// My PC free disk: measures the disk of the requested folder (the base folder), even before it exists.
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -31,7 +31,7 @@ describe('discoLivreGB', () => {
         throw new Error('EPERM')
       }),
     ).toBeNull()
-    // Com o disco de verdade, dá um número.
+    // With the real disk, it gives a number.
     expect(discoLivreGB(pasta)).toBeTypeOf('number')
   })
 })
