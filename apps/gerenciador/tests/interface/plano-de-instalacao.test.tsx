@@ -7,18 +7,14 @@ import { SecuritySection } from '../../src/interface/src/features/drawer/Securit
 import { PlanModal } from '../../src/interface/src/features/plan/PlanModal'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
-import type { CatalogItem, Pack } from '../../src/shared/catalog'
 import type { Plan } from '../../src/shared/types'
 
 afterEach(cleanup)
 
-type Boot = Awaited<ReturnType<ReturnType<typeof createDemoApi>['boot']>>
-
-async function montar(ui: (boot: Boot) => React.ReactElement, lang: 'pt' | 'en' = 'pt', prep?: (boot: Boot) => void) {
+async function montar(ui: (boot: Awaited<ReturnType<ReturnType<typeof createDemoApi>['boot']>>) => React.ReactElement, lang: 'pt' | 'en' = 'pt') {
   const api = createDemoApi()
   const boot = await api.boot()
   boot.catalog.limiteEstrelas = 300
-  prep?.(boot)
   const store = createStore({ ...initialState(boot), lang })
   render(
     <AppProvider store={store} api={api}>
@@ -83,22 +79,4 @@ test('cada pré-requisito diz ao leitor de tela se já tem, se falta ou se não 
     expect(nomes).toEqual(lang === 'pt' ? ['já tem', 'falta', 'não verificado'] : ['already there', 'missing', 'not checked'])
     cleanup()
   }
-})
-test('item de uso avançado só pelo pack leva no plano o aviso de rede dele, sem risco próprio', async () => {
-  await montar(
-    (boot) => {
-      const plan: Plan = { steps: [], items: [{ id: 'so-pack', name: 'Só pack', status: 'install', reason: null, why: null }], prereqs: [], warnings: [], torch: 'cpu', base: '/casa/SpecialistAgent' }
-      expect(boot.catalog.itens.some((m) => m.id === 'so-pack')).toBe(true)
-      return <PlanModal plan={plan} from="app" />
-    },
-    'pt',
-    (boot) => {
-      const base = boot.catalog.itens[0]!
-      boot.catalog.itens.push({ ...base, id: 'so-pack', name: 'Só pack', avancado: undefined, risco: 'risco próprio que não deve aparecer', rede: 'Abre a porta 7860 na rede.' } as CatalogItem)
-      boot.catalog.pacotes.push({ id: 'pack-avancado', name: 'Pack avançado', goal: '', tema: 'x', mods: ['so-pack'], avancado: 1, risco: 'Risco do pack.' } as Pack)
-    },
-  )
-  expect(screen.getByText(/Risco do pack\./)).toBeTruthy()
-  expect(screen.getByText(/Abre a porta 7860 na rede\./)).toBeTruthy()
-  expect(screen.queryByText(/risco próprio que não deve aparecer/)).toBeNull()
 })

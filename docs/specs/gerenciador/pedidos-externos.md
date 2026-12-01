@@ -51,7 +51,7 @@ R18. Um evento `request` abre o modal dele no lugar do modal aberto, sem pergunt
 - Um segundo link ou chamada apaga o pedido anterior sem aviso. `apps/gerenciador/src/agente/controller.ts:163`
 - Um pedido novo troca o modal aberto (por exemplo, um plano em revisão) sem perguntar. `apps/gerenciador/src/interface/src/state/events.ts:37`
 - A confirmação em lote sempre diz "Pedido vindo do site", mesmo quando veio de uma chamada sem chave. `apps/gerenciador/src/interface/src/features/modals/BulkModal.tsx:33`
-- O terminal abre `/?instalar=` (`packages/cli/src/commands/abrir.ts:19`), e o plano mostra "Pedido vindo do site". `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:49`
+- O terminal abre `/?instalar=` (`packages/cli/src/commands/abrir.ts:19`), e o plano mostra "Pedido vindo do site". `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:48`
 - Fechar a confirmação em lote, a de voltar versão ou o plano de origem `app` (terminal e conector) não descarta o pedido pendente: ele reaparece ao recarregar. `apps/gerenciador/src/interface/src/state/actions.ts:88`
 - O pedido da URL esconde o pendente do `boot` nesta janela. Se o da URL não abrir nada, o pendente não aparece, fica no agente e volta na próxima janela. `apps/gerenciador/src/interface/src/main.tsx:63`
 - Confirmação em lote e voltar versão sem nada conhecido somem sem aviso; só o plano avisa. `apps/gerenciador/src/interface/src/state/request-actions.ts:26` e `:33`
