@@ -16,8 +16,8 @@ R7. Sem `marca.url` no config, não saem `metadataBase`, canonical nem alternati
 R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, as rotas `/explorar`, `/packs`, `/setup`, `/como-funciona`, `/apoie`, `/selo` e as oito páginas legais (quatro em cada idioma).
 R9. Cada entrada do sitemap leva `lastmod` igual a `atualizadoEm` do catálogo e os alternativos `pt-BR`, `en` e `x-default`. No início são `/?lang=pt`, `/?lang=en` e `/`. Em cada rota são `<rota>?lang=pt`, `<rota>?lang=en` e `<rota>`. Nas legais são a página em português, a página em inglês e, como `x-default`, a página em português.
 R10. Com `marca.url`, o `robots.txt` é `User-agent: *`, `Allow: /` e `Sitemap: <url>/sitemap.xml`. Sem `marca.url`, sai sem a linha `Sitemap`.
-R11. As páginas legais têm canonical e alternativos próprios (ver [paginas-legais.md](paginas-legais.md)). O título é `<título da página> · <marca>` e a descrição vem do gerador da página, não do slogan.
-R12. A página de manutenção sai com `noindex`. O `robots.txt` e o `sitemap.xml` não mudam (ver [manutencao.md](manutencao.md)).
+R11. As páginas legais têm canonical e alternativos próprios (ver [legal-pages.md](legal-pages.md)). O título é `<título da página> · <marca>` e a descrição vem do gerador da página, não do slogan.
+R12. A página de manutenção sai com `noindex`. O `robots.txt` e o `sitemap.xml` não mudam (ver [maintenance-mode.md](maintenance-mode.md)).
 R13. Estatísticas de visita: só o Cloudflare Web Analytics, sem cookie, só no grupo `(site)`. O script só sai com o token preenchido e com o nome do serviço contendo `cloudflare`, sem diferenciar maiúsculas.
 R14. Sem `marca.url`, o `sitemap.xml` sai vazio.
 R15. As páginas legais não têm Open Graph, Twitter, JSON-LD nem estatísticas de visita.

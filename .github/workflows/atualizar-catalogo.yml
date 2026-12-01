@@ -3,7 +3,7 @@ name: Atualizar catálogo
 # Toda segunda de manhã (horário de Brasília) e quando você pedir na aba Actions.
 # Grava na v3 e, depois, a Publicar o site publica.
 # Desligada até o dono ligar: push, agenda e eventos só rodam com a variável do repositório SA_AUTOMACAO=ligada
-# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLICAR.md.
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLISHING.md.
 on:
   schedule:
     - cron: "17 9 * * 1"

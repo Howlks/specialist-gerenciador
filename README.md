@@ -32,7 +32,7 @@ O instalador põe um agente pequeno na sua pasta de usuário, cria o atalho e ab
 
 - **Gerenciador**: mostra o que está instalado, o que tem atualização e o que está parado, liga e desliga skills, plugins, mods e conectores com uma chave, mostra o que você mais usa e se atualiza sozinho. Veja [docs/APP.md](docs/APP.md).
 - **Seguro por padrão**: o agente só escuta no próprio computador (`127.0.0.1`), exige um código secreto criado na instalação, recusa pedidos de outros sites e só instala o que está no catálogo, depois da sua confirmação. Cada versão é instalada de verdade no Windows, no Mac e no Linux antes de sair.
-- **Conta com Google**: o que você escolhe no site aparece no gerenciador, e o que o gerenciador instalou aparece no site. Os dados ficam no Google Drive da própria pessoa, sem servidor nosso. Veja [docs/CONTA.md](docs/CONTA.md).
+- **Conta com Google**: o que você escolhe no site aparece no gerenciador, e o que o gerenciador instalou aparece no site. Os dados ficam no Google Drive da própria pessoa, sem servidor nosso. Veja [docs/ACCOUNT.md](docs/ACCOUNT.md).
 - **144 projetos** com estrelas, contribuidores, licença e data de atualização vindos do GitHub, e **30 packs prontos** por tema: Terminal e mods, Jogos, Design, Vídeo e voz, Programação, IA no PC e Engenharia reversa (marcada como uso avançado, com aviso de risco antes de instalar).
 - **Checagem do PC**: diz o que roda bem, o que roda no limite e o que não roda.
 - **Filtros**: tipo, com qual IA funciona (Claude Code, Cursor, Codex, ChatGPT), para que serve, sistema, se roda no seu PC (memória, placa e disco), placa de vídeo, licença, estrelas, atualização, segurança, vídeo ou prévia, linguagem, tamanho, internet, conta ou chave e o que já está instalado. Cada valor mostra quantos sobram, a busca aceita erro de digitação e o filtro fica no link, igual no site e no gerenciador. O que o catálogo não informa aparece como "não informado".
@@ -55,7 +55,7 @@ Com algo guardado, entra um roteador de uma linha (uma skill) e o conector MCP c
 
 ## Como está organizado
 
-Monorepo com npm workspaces, TypeScript em tudo e as regras de negócio num pacote só. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+Monorepo com npm workspaces, TypeScript em tudo e as regras de negócio num pacote só. Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```
 apps/web/          o site (Next.js, exportado estático para o GitHub Pages) e os instaladores
@@ -95,7 +95,7 @@ Abra http://localhost:4321. Para parar, aperte Ctrl+C.
 
 ## Automação sem custo
 
-As Actions que publicam, lançam versão ou gravam no repositório ficam desligadas até a variável `SA_AUTOMACAO=ligada` existir no repositório; o npm pede também `SA_NPM=ligado`. Detalhes em [docs/PUBLICAR.md](docs/PUBLICAR.md#automation-stays-off-until-you-turn-it-on).
+As Actions que publicam, lançam versão ou gravam no repositório ficam desligadas até a variável `SA_AUTOMACAO=ligada` existir no repositório; o npm pede também `SA_NPM=ligado`. Detalhes em [docs/PUBLISHING.md](docs/PUBLISHING.md#automation-stays-off-until-you-turn-it-on).
 
 | Quando (com a automação ligada) | O que acontece |
 |---|---|
@@ -105,7 +105,7 @@ As Actions que publicam, lançam versão ou gravam no repositório ficam desliga
 | Toda quinta | **Descobrir projetos** abre uma issue com projetos populares para a curadoria avaliar. Nada entra sozinho. |
 | Quando uma issue de pack muda | **Vitrine da comunidade** monta a lista com os packs aprovados. |
 
-Como publicar e o que configurar uma vez: [docs/PUBLICAR.md](docs/PUBLICAR.md).
+Como publicar e o que configurar uma vez: [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ## Como o projeto se mantém
 
@@ -125,7 +125,7 @@ Projeto no catálogo pode pôr o selo no README. Ele leva para a página do proj
 
 - Dúvidas, ideias e setups: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions).
 - Sugerir um projeto, mandar um pack ou relatar um erro: [issues](https://github.com/Howlks/specialist-gerenciador/issues/new/choose).
-- Como contribuir e as regras da curadoria: [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/CURADORIA.md](docs/CURADORIA.md). Código de conduta: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Como contribuir e as regras da curadoria: [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/CURATION.md](docs/CURATION.md). Código de conduta: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - Falha de segurança: nunca em issue pública. Veja [SECURITY.md](SECURITY.md).
 - Contato: hello@howlks.com.
 
@@ -139,7 +139,7 @@ O Specialist Agent não é dono, autor nem mantenedor dos projetos listados. Cad
 
 ## Licença
 
-O código usa a licença [MIT](LICENSE). O catálogo e a documentação usam a [CC BY 4.0](LICENSE-CONTENT.md). O nome e os logos do Specialist Agent não são licenciados ([MARCA.md](MARCA.md)). As fontes em `packages/brand/fonts` usam a SIL Open Font License 1.1.
+O código usa a licença [MIT](LICENSE). O catálogo e a documentação usam a [CC BY 4.0](LICENSE-CONTENT.md). O nome e os logos do Specialist Agent não são licenciados ([BRAND.md](BRAND.md)). As fontes em `packages/brand/fonts` usam a SIL Open Font License 1.1.
 
 ---
 
@@ -153,4 +153,4 @@ Specialist Agent is a free, open source, ad-free package manager for Claude Code
 - Reverse engineering, malware analysis and similar dual-use tools are marked as **advanced use** and show a risk warning on the site, in the manager and in the CLI before anything is installed.
 - Questions and ideas: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Contact: hello@howlks.com.
 - Support: Pix and GitHub Sponsors on the [support page](https://specialistagent.com.br/apoie?lang=en). Affiliate links are always labeled and never change the catalog order.
-- License: code under [MIT](LICENSE), catalog and docs under [CC BY 4.0](LICENSE-CONTENT.md); the name and logos are not licensed ([MARCA.md](MARCA.md)). Not affiliated with Anthropic.
+- License: code under [MIT](LICENSE), catalog and docs under [CC BY 4.0](LICENSE-CONTENT.md); the name and logos are not licensed ([BRAND.md](BRAND.md)). Not affiliated with Anthropic.

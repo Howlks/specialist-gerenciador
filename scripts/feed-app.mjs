@@ -5,7 +5,7 @@
 const texto = (v) => (typeof v === "string" ? v : "");
 
 // Agent package: only from the Releases of this repository, with the sha256 that the agent and the installers check.
-// Accepted: Howlks/specialist-gerenciador and, during the owner transition (see docs/PUBLICAR.md), the old name
+// Accepted: Howlks/specialist-gerenciador and, during the owner transition (see docs/PUBLISHING.md), the old name
 // HerbertJulio/specialist-agent, which redirects here. Never Howlks/specialist-agent: it is another repository.
 // Same rule as urlDoPacote in apps/gerenciador/src/agente/pacote.ts.
 function pacoteAgente(agente) {

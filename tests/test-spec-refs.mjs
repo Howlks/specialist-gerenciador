@@ -258,7 +258,7 @@ test("checker: a comma list checks every line and gets no fix", () => {
 test("checker: a planned name may be cited at its container", () => {
   const { files, read } = repo({
     "src/t.ts": "export interface Perfil {\n  id: string\n}\nexport const AJUSTE = {\n  tema: 1,\n}\nconst motivo = 1\n",
-    "docs/specs/planejado/x.md": [
+    "docs/specs/planned/x.md": [
       "- `src/t.ts:1` — `Perfil.ferramentas`; `:4` — `dicas` em `AJUSTE`; `:1` — `nova` (novo), ao lado de `Perfil`",
       "- `src/t.ts:2` — `ferramentasLigadas`; `:1` — `motivo` em `Perfil`",
       "- `src/t.ts:3` — `Perfil.id`; `:4` — `motivo`",
@@ -266,12 +266,12 @@ test("checker: a planned name may be cited at its container", () => {
     "docs/specs/y.md": "- `src/t.ts:2` — `ferramentasLigadas`\n",
   });
   const problems = checkSpecRefs(files, read);
-  // A name that is nowhere in the file only counts as planned in docs/specs/planejado/.
+  // A name that is nowhere in the file only counts as planned in docs/specs/planned/.
   assert.deepEqual(
     problems.map((p) => [p.spec, p.line, p.reason]),
     [
-      ["docs/specs/planejado/x.md", 3, "`id` is not on line 3"],
-      ["docs/specs/planejado/x.md", 3, "`motivo` is not on line 4"],
+      ["docs/specs/planned/x.md", 3, "`id` is not on line 3"],
+      ["docs/specs/planned/x.md", 3, "`motivo` is not on line 4"],
       ["docs/specs/y.md", 1, "`ferramentasLigadas` is not on line 2"],
     ],
   );

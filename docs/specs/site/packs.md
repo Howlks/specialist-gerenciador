@@ -4,7 +4,7 @@
 
 ## O que faz
 Mostra os packs oficiais por tema, com a mesma busca e os mesmos filtros do Explorar.
-A página também recebe um código de setup ([codigo-de-setup.md](codigo-de-setup.md)) e mostra a vitrine da comunidade ([comunidade.md](comunidade.md)).
+A página também recebe um código de setup ([setup-code-and-sharing.md](setup-code-and-sharing.md)) e mostra a vitrine da comunidade ([community.md](community.md)).
 
 ## Regras
 R1. Sem filtro, busca, ordem e tema: packs agrupados por tema, com os grupos na ordem de `TEMAS` e sem grupo vazio. Dentro do tema, por estrelas somadas, porque sem busca a ordem `relevancia` empata. Pack sem tema conhecido sai numa grade sem título, no fim.
@@ -18,7 +18,7 @@ R8. Cartão do pack: tema, nome, frase, objetivo, itens, veredito do PC, avisos,
 R9. Veredito do pack: o pior entre os itens. Complemento do Claude conta como ok.
 R10. Item marcado "Já tenho" aparece como instalado. Com algum instalado, aparece a barra de progresso.
 R11. Botão principal: põe no setup só os itens que faltam. Sem nada instalado diz "Plugar pack"; com parte instalada, "Plugar os N que faltam"; com tudo instalado, vira "Tudo instalado".
-R12. Com o agente publicado, aparecem os links de um clique (ver [um-clique.md](um-clique.md)). O link leva `combo:<id>` só quando nenhum item está instalado. Com algum instalado, aparece também o link Remover, só com os instalados.
+R12. Com o agente publicado, aparecem os links de um clique (ver [one-click.md](one-click.md)). O link leva `combo:<id>` só quando nenhum item está instalado. Com algum instalado, aparece também o link Remover, só com os instalados.
 R13. Pack com item de selo `risco` mostra aviso com o nome de cada um.
 R14. Pack ou item de uso avançado mostra a tag e o aviso de risco.
 R15. `?pack=<id>` de um pack que existe rola até o cartão `#pack-<id>`, 300 ms depois de abrir, em qualquer página.

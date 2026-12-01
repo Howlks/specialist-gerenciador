@@ -30,7 +30,7 @@ Não entra:
 - o que serve para piratear, burlar licença ou pagamento, trapacear em jogo online, invadir sistemas de outras pessoas, espalhar malware ou coletar dados pessoais sem consentimento;
 - clonagem de voz ou de rosto sem um aviso claro de consentimento.
 
-Projetos de **uso duplo** (engenharia reversa, análise de malware, teste de segurança, mods que mexem em jogos instalados) podem entrar marcados como **uso avançado**, com o aviso de risco em português e em inglês. O formato está em [docs/CURADORIA.md](docs/CURADORIA.md#uso-avançado).
+Projetos de **uso duplo** (engenharia reversa, análise de malware, teste de segurança, mods que mexem em jogos instalados) podem entrar marcados como **uso avançado**, com o aviso de risco em português e em inglês. O formato está em [docs/CURATION.md](docs/CURATION.md#uso-avançado).
 
 Apoio e links de afiliado **nunca** mudam a ordem, as estrelas, os filtros ou a entrada de um projeto. A curadoria olha as sugestões uma vez por semana.
 
@@ -43,7 +43,7 @@ Apoio e links de afiliado **nunca** mudam a ordem, as estrelas, os filtros ou a 
 
 ## Rodar no seu computador
 
-Precisa do [Node.js](https://nodejs.org) 24 (ou 22.22 em diante). Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+Precisa do [Node.js](https://nodejs.org) 24 (ou 22.22 em diante). Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```bash
 npm install
@@ -65,7 +65,7 @@ npm run typecheck  # confere os tipos
 
 ## Licença das contribuições
 
-Ao contribuir, você concorda que o seu código entra sob a licença [MIT](LICENSE) e o seu texto ou dado do catálogo sob a [CC BY 4.0](LICENSE-CONTENT.md), as mesmas do projeto. O nome e os logos do Specialist Agent não são licenciados ([MARCA.md](MARCA.md)).
+Ao contribuir, você concorda que o seu código entra sob a licença [MIT](LICENSE) e o seu texto ou dado do catálogo sob a [CC BY 4.0](LICENSE-CONTENT.md), as mesmas do projeto. O nome e os logos do Specialist Agent não são licenciados ([BRAND.md](BRAND.md)).
 
 ---
 

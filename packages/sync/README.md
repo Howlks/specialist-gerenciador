@@ -23,4 +23,4 @@ Nada de senha, histórico de conversa ou arquivo do usuário. A mesclagem é ite
 | `@specialist-agent/sync/node` | agente local do gerenciador (Node) | `criarLoginDesktop({ clientId, clientSecret, abrirNavegador, cofre })`: navegador do sistema, volta em `http://127.0.0.1:<porta>` com PKCE, refresh token no cofre |
 | `@specialist-agent/sync/google` | qualquer lugar | escopos, endereços, `ErroConta` e seus códigos |
 
-Escopos pedidos: `openid email profile https://www.googleapis.com/auth/drive.appdata`. O `drive.appdata` só enxerga a pasta do próprio app e não exige verificação do Google. Para ligar o login, veja `docs/CONTA.md`.
+Escopos pedidos: `openid email profile https://www.googleapis.com/auth/drive.appdata`. O `drive.appdata` só enxerga a pasta do próprio app e não exige verificação do Google. Para ligar o login, veja `docs/ACCOUNT.md`.

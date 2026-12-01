@@ -66,7 +66,7 @@ mkdirSync(LICENCAS, { recursive: true })
 const ofl = readdirSync(FONTES).filter((n) => /^OFL-.+\.txt$/.test(n))
 if (!ofl.length) throw new Error('faltam os arquivos OFL-*.txt das fontes em packages/brand/fonts')
 for (const n of ofl) copyFileSync(join(FONTES, n), join(LICENCAS, n))
-for (const n of ['LICENSE-CONTENT.md', 'MARCA.md']) copyFileSync(join(RAIZ, n), join(LICENCAS, n))
+for (const n of ['LICENSE-CONTENT.md', 'BRAND.md']) copyFileSync(join(RAIZ, n), join(LICENCAS, n))
 // A janela leva o React empacotado sem os comentários de licença: os textos MIT dele vão em TERCEIROS.txt.
 const TERCEIROS = ['react', 'react-dom', 'scheduler'].map((nome) => {
   const pasta = join(RAIZ, 'node_modules', nome)

@@ -5,7 +5,7 @@ name: Vitrine da comunidade
 # Pack editado depois do último "aprovado", por quem não aprovou, fica fora da vitrine: o scripts/comunidade.mjs confere
 # o histórico de edições a cada execução. O passo abaixo só avisa a pessoa e troca o rótulo para em-analise.
 # Desligada até o dono ligar: push, agenda e eventos só rodam com a variável do repositório SA_AUTOMACAO=ligada
-# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLICAR.md.
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" na aba Actions roda sempre. Veja docs/PUBLISHING.md.
 on:
   issues:
     types: [labeled, unlabeled, edited, closed, reopened]

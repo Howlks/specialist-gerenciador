@@ -1,11 +1,11 @@
 # Specialist Agent
 
-Gerenciador de pacotes de IA: catálogo, gerenciador local, terminal e controlador de contexto. O mapa do código está em `docs/ARQUITETURA.md`.
+Gerenciador de pacotes de IA: catálogo, gerenciador local, terminal e controlador de contexto. O mapa do código está em `docs/ARCHITECTURE.md`.
 
 ## Antes de mexer
 
 - Leia a spec da feature em `docs/specs/` (o índice é `docs/specs/README.md`). Só a dela.
-- Mudou o comportamento, mude a spec no mesmo commit. Feature nova começa pela spec, em `docs/specs/planejado/`.
+- Mudou o comportamento, mude a spec no mesmo commit. Feature nova começa pela spec, em `docs/specs/planned/`.
 
 ## Regras
 
