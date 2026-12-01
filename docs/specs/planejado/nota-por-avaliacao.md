@@ -46,7 +46,7 @@ R20. Um pack nunca recebe `nota`, nem a média dos itens dele, e a nota de um it
 - `packages/core/src/filtros-textos.ts:73` — nome da ordem; `:88` — texto do filtro
 - `apps/web/src/features/midia/Nota.tsx` (novo) — seção; `apps/web/src/features/gaveta/GavetaItem.tsx:65` — onde entra, depois da `Previa`
 - `apps/web/src/features/explorar/PainelFiltros.tsx:111` — filtro; `apps/web/src/features/packs/Packs.tsx:77` — tira a ordem `nota`
-- `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — seção; `.../drawer/CatalogDetails.tsx:39` — onde entra; `.../discover/DiscoverScreen.tsx:175` — filtro
+- `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — seção; `.../drawer/CatalogDetails.tsx:39` — onde entra; `.../discover/DiscoverScreen.tsx:182` — filtro
 - `apps/web/src/lib/catalogo/tipos.ts:115` e `apps/gerenciador/src/shared/catalog.ts:51` — campo `nota?` do item
 
 ## Testes

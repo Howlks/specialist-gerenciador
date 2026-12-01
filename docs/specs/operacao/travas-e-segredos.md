@@ -53,7 +53,7 @@ R23. `comunidade.repositorio` vazio ou inválido não esconde nada: cai em `Howl
 ## Testes
 
 - `packages/core/test/core.test.ts:296-305` — `SPECIALIST_CATALOG_URL` e recusa de http (R9)
-- `packages/cli/test/cli.test.ts:43-50` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
+- `packages/cli/test/cli.test.ts:51-58` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
 - `packages/core/test/controlador-adaptadores.test.ts:88-202` — `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH` (R14)
 - `apps/web/test/dados.test.ts:84-85,112-119`, `componentes.test.tsx:87-100` — `service_role` recusada, apoio e giscus (R15, R20)
 - `apps/web/test/exportacao.test.ts:67` — o site gerado não leva `supabaseAnonKey` (R20)

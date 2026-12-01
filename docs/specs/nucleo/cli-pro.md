@@ -45,7 +45,7 @@ R25. Falha ao copiar um arquivo: mostra o erro, segue com os outros e sai com 1.
 ## Testes
 
 - `packages/cli/test/cli.test.ts` — "pro (sem internet)": R1, R2, R13, R14, R8, R22, R11, R23 e "todos"
-- `packages/cli/test/cli.test.ts:180` — `pro` e `pro xpto` (R3, R4)
+- `packages/cli/test/cli.test.ts:188` — `pro` e `pro xpto` (R3, R4)
 
 ## Falhas conhecidas
 

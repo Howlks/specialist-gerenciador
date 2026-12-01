@@ -111,6 +111,12 @@ test("risco: o item só instala com o aviso de uso avançado e sai dos packs com
   assert.equal(item.seg.nivel, "risco");
   assert.equal(item.avancado, 1);
   assert.ok(item.risco && item.en.risco);
+  // O aviso fala da análise, nunca de verificação, checagem garantida ou projeto seguro.
+  const promessa = /verifica|verified|verify|check|seguro|safe|garantid|guarantee/i;
+  assert.doesNotMatch(item.risco, promessa);
+  assert.doesNotMatch(item.en.risco, promessa);
+  assert.match(item.risco, /análise de segurança/);
+  assert.match(item.en.risco, /security analysis/);
   assert.ok(!pub.pacotes.find((p) => p.id === pack.id).mods.includes(alvo.id));
   const revisto = montarCatalogoPublico({ catalogo, estatisticas: ler("data/estatisticas.json"), config: ler("data/config.json"), seguranca, revisao: { [alvo.id]: { nivel: "ok", nota: "conferido" } } });
   assert.equal(revisto.itens.find((m) => m.id === alvo.id).avancado, alvo.avancado, "a revisão da curadoria vale por cima");

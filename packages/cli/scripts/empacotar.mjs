@@ -50,7 +50,7 @@ await build({
     // O Pro só abre com pro.ligado = true; o repositório dele fica na conta patrocinada (apoio.githubSponsors).
     // Preencher o Sponsors só para receber doações não liga o Pro.
     __SA_SPONSORS__: JSON.stringify(donoDoPro(config)),
-    // Patrocínios e afiliados para o primeiro uso sem internet (o agente baixa o feed novo depois).
+    // Afiliados, apoio e cursos para o primeiro uso sem internet (o agente baixa o feed novo depois).
     __SA_FEED__: JSON.stringify(montarFeedApp({ config })),
   },
 })

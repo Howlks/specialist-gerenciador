@@ -52,7 +52,7 @@ R21. Os packs nunca escondem item novo. O gerenciador também não: mostra todos
 ## Testes
 
 - `tests/test-seguranca.mjs:104` — item em risco ganha uso avançado e sai do pack; a revisão vale por cima (R18)
-- `tests/test-seguranca.mjs:120` — achados `novo`, `parado` e `arquivado` (R3, R20)
+- `tests/test-seguranca.mjs:126` — achados `novo`, `parado` e `arquivado` (R3, R20)
 - `packages/core/test/filtros.test.ts:114` — filtro de apoio e novos escondidos por padrão (R5, R6)
 - Sem teste: a descoberta, a Action e `validarAvancado` (R4).
 

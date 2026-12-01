@@ -1,5 +1,5 @@
 // Modo demonstração: a mesma janela, com dados de exemplo, para a prévia no navegador, capturas de tela e testes.
-// No app de verdade quem responde é o window.sa (preload); este arquivo nem entra no build do app.
+// No app de verdade quem responde é o agente local, pela API HTTP (api/http.ts); este arquivo nem entra no build do app.
 import { normalizeCatalog } from '@specialist-agent/core/catalog'
 import { applyOverrides } from '@specialist-agent/core/hardware'
 import catalogJson from '@repo/catalog/catalog.json'
@@ -17,6 +17,11 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Cenários para as capturas de tela: ?cenario=conta,atualizacao,limpo (limpo: sem patrocínio, afiliado nem Pro, como o app sai hoje) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('cenario')?.split(',').includes(name) ?? false
+/** Versão oferecida no cenário `atualizacao`: o próximo minor da versão do app, sempre maior que ela. */
+const proximaVersao = (v: string) => {
+  const [maj = 0, min = 0] = v.split(/[.-]/).map(Number)
+  return `${maj}.${min + 1}.0`
+}
 
 export function createDemoApi(): SaApi {
   const cat = normalizeCatalog(structuredClone(catalogJson) as unknown as Catalog) as Catalog
@@ -36,7 +41,7 @@ export function createDemoApi(): SaApi {
   const comPlaca = () => (settings.placa && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.placa) } : hw)
   const registry: Registry = { versao: 1, items: {} }
   let web: WebRecord[] = []
-  let update: AppUpdateState = scenario('atualizacao') ? { status: 'ready', version: '1.1.0', percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
+  let update: AppUpdateState = scenario('atualizacao') ? { status: 'ready', version: proximaVersao(desktopPkg.version), percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
   const previous = demoPrevious(entries)
   const ignored: Record<string, string> = {}
   const withIgnored = () => Object.fromEntries(Object.entries(statuses).map(([k, s]) => [k, ignored[k] && s.status === 'atualizar' && s.latest === ignored[k] ? { ...s, status: 'atualizado' as const, ignored: ignored[k] } : s]))

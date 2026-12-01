@@ -34,7 +34,7 @@ export const umclique = {
   "selo.rulesH": ["Como ele funciona", "How it works"],
   "selo.r1": ["O selo é só uma imagem com um link para o site. Ele nunca instala nada sozinho: quem decide é a pessoa, no gerenciador, depois de ver o plano.", "The badge is just an image linking to this site. It never installs anything on its own: the person decides in the manager, after seeing the plan."],
   "selo.r2": ["Vale para projetos e packs que já estão no catálogo. Para entrar, sugira o projeto pelo formulário do GitHub.", "It works for projects and packs already in the catalog. To get in, suggest the project with the GitHub form."],
-  "selo.r3": ["O selo não é um atestado de segurança: a verificação semanal de cada projeto fica na página dele.", "The badge is not a security seal: each project's weekly check is on its page."],
+  "selo.r3": ["O selo não é um atestado de segurança: a análise de segurança de cada projeto fica na página dele.", "The badge is not a security seal: each project's security analysis is on its page."],
   "selo.r4": ["A imagem é servida pelo próprio site, sem rastreio. Pode usar à vontade em README, documentação e páginas do projeto.", "The image is served by this site, with no tracking. Use it freely in READMEs, docs and project pages."],
   "foot.badge": ["Selo para o README", "README badge"],
   "uc.whyH": ["Um clique, com o plano sempre antes", "One click, always with the plan first"],

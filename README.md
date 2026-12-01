@@ -38,7 +38,7 @@ O instalador põe um agente pequeno na sua pasta de usuário, cria o atalho e ab
 - **Filtros**: tipo, com qual IA funciona (Claude Code, Cursor, Codex, ChatGPT), para que serve, sistema, se roda no seu PC (memória, placa e disco), placa de vídeo, licença, estrelas, atualização, segurança, vídeo ou prévia, linguagem, tamanho, internet, conta ou chave e o que já está instalado. Cada valor mostra quantos sobram, a busca aceita erro de digitação e o filtro fica no link, igual no site e no gerenciador. O que o catálogo não informa aparece como "não informado".
 - **Terminal e conector MCP**: `npx specialist-agent` também instala pelo terminal e liga o catálogo ao Claude Code.
 - **Vitrine da comunidade**: packs enviados como issue e aprovados pela curadoria aparecem no site.
-- **Projetos verificados**: verificação semanal com 8 checagens por projeto, mostrada no site e no gerenciador.
+- **Análise de segurança**: 8 checagens automáticas por projeto, mostradas no site e no gerenciador.
 - **Custo zero**: site no GitHub Pages, robôs, testes de instalação e pacotes no GitHub Actions, login no Drive de cada pessoa.
 
 ## Contexto: só o que a tarefa usa
