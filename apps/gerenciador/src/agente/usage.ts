@@ -36,8 +36,8 @@ function toolKeys(content: ToolUse[]): string[] {
     else if ((c.name === 'Task' || c.name === 'Agent') && c.input?.subagent_type) keys.push('agent:' + c.input.subagent_type)
     else if (c.name.startsWith('mcp__')) {
       const server = c.name.slice(5).split('__')[0] || ''
-      const plug = /^plugin_([^_]+(?:-[^_]+)*)_/.exec(server)
-      keys.push(plug ? 'plugin:' + plug[1] : 'mcp:' + server)
+      // Conector de plugin: "plugin_<plugin>_<servidor>". Os dois nomes podem ter "_": a chave guarda tudo, e a janela casa pelo inventário.
+      keys.push(server.startsWith('plugin_') ? 'plugin:' + server.slice(7) : 'mcp:' + server)
     }
   }
   return keys

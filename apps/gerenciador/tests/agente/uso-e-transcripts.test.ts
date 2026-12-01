@@ -176,6 +176,18 @@ describe('uso por coisa instalada (R9, R10)', () => {
     expect(usageOf(ent({ source: 'mcp', id: 'play', kind: 'mcp' }), t)).toEqual({ uses: 3, last: '2026-11-20' })
   })
 
+  test('conector de plugin com "_" no nome do plugin conta para ele, e não para o plugin com o começo do nome', () => {
+    const at = '2026-11-20T15:00:00.000Z'
+    const ev = usage.eventsFromLine(JSON.stringify({ type: 'assistant', timestamp: at, message: { content: [{ type: 'tool_use', name: 'mcp__plugin_meu_plugin_srv__buscar', input: {} }] } }))!
+    expect(ev.keys).toEqual(['plugin:meu_plugin_srv'])
+    const t = totais({ [ev.keys[0]!]: 2, 'plugin:velho': 1 })
+    const plugin = (id: string, mcp: string[]) => ent({ source: 'plugin', kind: 'plugin', id: id + '@mk', inventory: { skills: [], commands: [], agents: [], mcp } })
+    expect(usageOf(plugin('meu_plugin', ['srv']), t)?.uses).toBe(2)
+    expect(usageOf(plugin('meu', ['srv']), t)?.uses).toBe(0)
+    // Chave do índice gravado antes (o nome cortado no primeiro "_") segue contando para o plugin com esse nome.
+    expect(usageOf(plugin('velho', ['x']), t)?.uses).toBe(1)
+  })
+
   test('plugin: chaves com o prefixo do nome contam, e o último uso olha o índice todo, não só a janela', () => {
     const plugin = ent({ source: 'plugin', kind: 'plugin', id: 'sp@mk', inventory: { skills: ['tdd'], commands: [], agents: [], mcp: [] } })
     const t = totais({ 'skill:tdd': 1, 'cmd:sp:plan': 2 }, { 'agent:sp:rev': '2026-11-25' })

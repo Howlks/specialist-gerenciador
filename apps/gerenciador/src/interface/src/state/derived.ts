@@ -49,7 +49,7 @@ const hasInventory = (e: Entry) => {
   return !!inv && !!(inv.skills.length || inv.commands.length || inv.agents.length || inv.mcp.length)
 }
 
-/** Uso de uma coisa instalada (mesma regra do processo principal). */
+/** Uso de uma coisa instalada. A chave `plugin:<nome>` sozinha é a do índice antigo, que cortava o nome no primeiro "_". */
 export function usageOf(e: Entry, tt: UsageTotals | null | undefined): { uses: number; last: string | null } | null {
   if (!tt) return null
   const keys = new Set<string>()
@@ -60,6 +60,7 @@ export function usageOf(e: Entry, tt: UsageTotals | null | undefined): { uses: n
     for (const s of e.inventory?.skills || []) keys.add('skill:' + s)
     for (const c of e.inventory?.commands || []) keys.add('cmd:' + c)
     for (const a of e.inventory?.agents || []) keys.add('agent:' + a)
+    for (const m of e.inventory?.mcp || []) keys.add('plugin:' + `${name}_${m}`.replace(/[^\w-]/g, '_')) // conector: "<plugin>_<servidor>", como o Claude Code o chama
   } else if (e.source === 'skill') {
     keys.add('skill:' + e.id)
     keys.add('cmd:' + e.id)

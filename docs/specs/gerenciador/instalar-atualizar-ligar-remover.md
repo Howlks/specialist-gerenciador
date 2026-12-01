@@ -35,7 +35,7 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - `apps/gerenciador/src/agente/sistema.ts:227` — lixeira; `:102` — o script da Lixeira do Windows; `:213` — pasta própria e `.sa-lixeira`
 - `apps/gerenciador/src/agente/rpc.ts:129` — chamadas `plan`, `install`, `update`, `toggle`, `remove`
 - `apps/gerenciador/src/agente/scanner.ts:70` — permissões (`can`) de cada tipo
-- `apps/gerenciador/src/interface/src/state/derived.ts:103` — o texto da confirmação de remover, por tipo e por sistema
+- `apps/gerenciador/src/interface/src/state/derived.ts:104` — o texto da confirmação de remover, por tipo e por sistema
 - `apps/gerenciador/src/agente/jobs.ts:191` — fila: passo que falha pula o resto do item
 
 ## Testes

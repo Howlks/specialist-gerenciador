@@ -145,7 +145,7 @@ test('uso: lê skills, conectores, agentes e comandos do histórico', () => {
   const at = '2026-10-20T15:00:00.000Z'
   const skill = JSON.stringify({ type: 'assistant', timestamp: at, message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill: 'superpowers:brainstorming' } }, { type: 'tool_use', name: 'mcp__playwright__browser_click', input: {} }, { type: 'tool_use', name: 'mcp__plugin_chrome-devtools-mcp_chrome__click', input: {} }, { type: 'tool_use', name: 'Agent', input: { subagent_type: 'Explore' } }] } })
   const ev = eventsFromLine(skill)!
-  expect(ev.keys).toEqual(['skill:superpowers:brainstorming', 'mcp:playwright', 'plugin:chrome-devtools-mcp', 'agent:Explore'])
+  expect(ev.keys).toEqual(['skill:superpowers:brainstorming', 'mcp:playwright', 'plugin:chrome-devtools-mcp_chrome', 'agent:Explore'])
   expect(ev.day).toBe(dayOf(at))
   const cmd = eventsFromLine(JSON.stringify({ type: 'user', timestamp: at, message: { content: '<command-name>/emil-design-eng</command-name>' } }))!
   expect(cmd.keys).toEqual(['cmd:emil-design-eng'])
