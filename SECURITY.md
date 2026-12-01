@@ -1,43 +1,43 @@
-# Segurança
+# Security
 
-O Specialist Agent instala programas no computador das pessoas, então qualquer falha importa. Obrigado por avisar com cuidado.
+Specialist Agent installs programs on people's computers, so any flaw matters. Thank you for reporting with care.
 
-*English below.*
+*Resumo em português no fim.*
 
-## Como relatar
+## How to report
 
-**Não abra issue pública** nem conte a falha nas Discussions.
+**Do not open a public issue** or describe the flaw in Discussions.
 
-1. Prefira o **relato privado** do GitHub: aba **Security > Report a vulnerability** neste repositório (<https://github.com/Howlks/specialist-gerenciador/security/advisories/new>).
-2. Se o relato privado não estiver disponível, escreva para **hello@howlks.com** com o assunto "Segurança: Specialist Agent".
+1. Prefer GitHub's **private reporting**: the **Security > Report a vulnerability** tab in this repository (<https://github.com/Howlks/specialist-gerenciador/security/advisories/new>).
+2. If private reporting is not available, write to **hello@howlks.com** with the subject "Security: Specialist Agent".
 
-Conte o que acontece, os passos para repetir, a versão (`specialist-agent --versao`) e o sistema. Não mande dados pessoais de outras pessoas.
+Describe what happens, the steps to reproduce, the version (`specialist-agent --versao`) and the system. Do not send other people's personal data.
 
-## O que esperar
+## What to expect
 
-- Resposta de recebimento em até 7 dias.
-- Uma avaliação e um prazo de correção, combinados com você.
-- Crédito no aviso de segurança e nas notas da versão, se você quiser.
-- Quem pesquisa de boa-fé, sem acessar dados de outras pessoas e sem atrapalhar o serviço, não sofre nenhuma ação nossa.
+- Acknowledgment within 7 days.
+- An assessment and a fix timeline, agreed with you.
+- Credit in the security advisory and in the release notes, if you want it.
+- Anyone researching in good faith, without accessing other people's data and without disrupting the service, faces no action from us.
 
-## O que está no escopo
+## What is in scope
 
-| Parte | Exemplos |
+| Part | Examples |
 |---|---|
-| Agente local e gerenciador (`apps/gerenciador`, `packages/cli`) | escutar fora de `127.0.0.1`, aceitar pedido sem o código secreto, instalar algo fora do catálogo ou sem confirmação, abrir arquivo para fora da pasta |
-| Instaladores (`instalar.ps1`, `instalar.sh`) e atualização do agente | baixar de outro lugar, não conferir o sha256 |
-| Site (`specialistagent.com.br`) | XSS, link que executa algo no computador, vazamento de dado do config |
-| Catálogo (`data/catalogo.json`) | comando de instalação que faz algo diferente do que diz |
-| Actions do repositório | segredo exposto, workflow que roda código de pull request de fora com permissão de escrita |
+| Local agent and manager (`apps/gerenciador`, `packages/cli`) | listening outside `127.0.0.1`, accepting a request without the secret code, installing something outside the catalog or without confirmation, opening a file outside the folder |
+| Installers (`instalar.ps1`, `instalar.sh`) and agent self-update | downloading from somewhere else, not checking the sha256 |
+| Site (`specialistagent.com.br`) | XSS, a link that runs something on the computer, leaking config data |
+| Catalog (`data/catalogo.json`) | an install command that does something different from what it says |
+| Repository Actions | exposed secret, a workflow that runs code from an outside pull request with write permission |
 
-Fora do escopo: falhas dos **projetos de terceiros** listados no catálogo. Relate ao projeto original e avise a gente por e-mail para marcarmos o item ou tirá-lo do catálogo.
+Out of scope: flaws in the **third-party projects** listed in the catalog. Report them to the original project and let us know by email so we can flag the item or remove it from the catalog.
 
-## Versões com correção
+## Versions that get fixes
 
-Só a versão mais nova da série 3.x recebe correções. O agente se atualiza sozinho; quem estiver numa versão antiga pode rodar de novo o comando de instalação do site.
+Only the newest version of the 3.x series gets fixes. The agent updates itself; anyone on an old version can run the install command from the site again.
 
 ---
 
-## In English
+## Em português
 
-Please **do not open a public issue**. Report privately through GitHub (**Security > Report a vulnerability**, <https://github.com/Howlks/specialist-gerenciador/security/advisories/new>) or, if that is not available, email **hello@howlks.com** with the subject "Security: Specialist Agent". We acknowledge reports within 7 days, agree on a fix timeline with you and credit you if you wish. Good-faith research that does not access other people's data or disrupt the service is welcome. In scope: the local agent and manager, the installers and self-update, the website, the catalog install commands and the repository workflows. Vulnerabilities in third-party projects listed in the catalog should be reported upstream; tell us so we can flag or remove the item. Only the latest 3.x release receives fixes.
+**Não abra issue pública.** Relate em particular pelo GitHub (**Security > Report a vulnerability**, <https://github.com/Howlks/specialist-gerenciador/security/advisories/new>) ou, se não estiver disponível, escreva para **hello@howlks.com** com o assunto "Segurança: Specialist Agent". Respondemos o recebimento em até 7 dias, combinamos o prazo de correção com você e damos o crédito, se você quiser. Pesquisa de boa-fé, sem acessar dados de outras pessoas e sem atrapalhar o serviço, é bem-vinda. No escopo: o agente local e o gerenciador, os instaladores e a atualização do agente, o site, os comandos de instalação do catálogo e os workflows do repositório. Falhas em projetos de terceiros do catálogo devem ser relatadas ao projeto original; avise a gente para marcarmos ou tirarmos o item. Só a versão mais nova da série 3.x recebe correções.

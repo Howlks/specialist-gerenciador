@@ -1,22 +1,22 @@
-# Nome e logos
+# Name and logos
 
-O nome **Specialist Agent**, os logos, o ícone e a identidade visual em `packages/brand/logos`, `apps/gerenciador/build`, `apps/gerenciador/src/interface/public/icones` e a imagem de compartilhamento `apps/web/public/og.png` **não estão licenciados**: nem a licença MIT do código nem a CC BY 4.0 do conteúdo cobrem esses itens. Todos os direitos ficam com Herbert Vicente Cotta Julio (Howlks).
+The **Specialist Agent** name, the logos, the icon and the visual identity in `packages/brand/logos`, `apps/gerenciador/build`, `apps/gerenciador/src/interface/public/icones` and the share image `apps/web/public/og.png` **are not licensed**: neither the MIT license of the code nor the CC BY 4.0 of the content covers these items. All rights stay with Herbert Vicente Cotta Julio (Howlks).
 
-O que pode, sem pedir:
+What you may do without asking:
 
-- citar o nome para falar do projeto, em textos, vídeos, aulas e comparações;
-- dizer que o seu projeto "funciona com o Specialist Agent" ou "foi feito a partir do Specialist Agent", desde que fique claro que não é o oficial;
-- usar o logo sem alteração para apontar para o projeto oficial (por exemplo, num artigo ou numa lista de ferramentas).
+- mention the name to talk about the project, in texts, videos, classes and comparisons;
+- say that your project "works with Specialist Agent" or "was built from Specialist Agent", as long as it is clear that it is not the official one;
+- use the unmodified logo to point to the official project (for example, in an article or in a list of tools).
 
-O que precisa de autorização:
+What needs permission:
 
-- usar o nome ou o logo no nome, no ícone ou na divulgação de um fork, de um produto ou de um serviço;
-- usar o nome ou o logo de um jeito que pareça que o projeto oficial apoia, patrocina ou fez o seu trabalho.
+- using the name or the logo in the name, icon or promotion of a fork, a product or a service;
+- using the name or the logo in a way that suggests the official project supports, sponsors or made your work.
 
-Quem fizer um fork pode usar todo o código e o conteúdo, conforme as licenças, mas precisa trocar o nome e os logos. Pedidos e dúvidas: hello@howlks.com.
+Anyone who forks may use all the code and content, under the licenses, but must change the name and the logos. Requests and questions: hello@howlks.com.
 
-Claude e Claude Code são marcas da Anthropic. O Specialist Agent não é afiliado à Anthropic.
+Claude and Claude Code are trademarks of Anthropic. Specialist Agent is not affiliated with Anthropic.
 
 ---
 
-**In English.** The "Specialist Agent" name, logos, icon and visual identity are not licensed under the MIT license or under CC BY 4.0; all rights are reserved by Herbert Vicente Cotta Julio (Howlks). You may mention the name to refer to the project and use the unmodified logo to point to the official project. Forks must use a different name and logo, and nothing may suggest endorsement by the official project without permission. Requests: hello@howlks.com.
+**Em português.** O nome "Specialist Agent", os logos, o ícone e a identidade visual não estão licenciados pela licença MIT nem pela CC BY 4.0; todos os direitos ficam com Herbert Vicente Cotta Julio (Howlks). Você pode citar o nome para falar do projeto e usar o logo sem alteração para apontar para o projeto oficial. Forks precisam usar outro nome e outro logo, e nada pode sugerir apoio do projeto oficial sem autorização. Pedidos: hello@howlks.com.

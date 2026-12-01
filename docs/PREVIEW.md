@@ -1,31 +1,31 @@
-# Prévia e vídeos de um item ou pack
+# Preview and videos of an item or pack
 
-Cada item e cada pack do catálogo pode mostrar, no site e no gerenciador:
+Each item and each pack in the catalog can show, on the site and in the manager:
 
-- uma **prévia**: o mesmo pedido feito sem e com o item (ou pack), em duas imagens, e um clipe curto opcional;
-- **vídeos de criadores** do YouTube ou do Instagram que mostram a ferramenta.
+- a **preview**: the same request made without and with the item (or pack), in two images, and an optional short clip;
+- **creator videos** from YouTube or Instagram that show the tool.
 
-Sem prévia, o site e o gerenciador mostram um estado vazio que diz o que o item ou pack instala e faz. Nada fica quebrado sem ela.
+Without a preview, the site and the manager show an empty state that says what the item or pack installs and does. Nothing breaks without it.
 
-## Prévia
+## Preview
 
-### O que mostrar
+### What to show
 
-Escolha **um pedido** e faça duas vezes, do mesmo jeito:
+Pick **one request** and make it twice, the same way:
 
-1. **Antes:** sem o item ou pack instalado (o Claude Code puro, por exemplo).
-2. **Depois:** com ele instalado, mesmo pedido, mesmo projeto, mesmo tamanho de janela.
+1. **Before:** without the item or pack installed (plain Claude Code, for example).
+2. **After:** with it installed, same request, same project, same window size.
 
-A diferença tem que ser honesta: nada de editar o resultado, escolher a melhor de dez tentativas só no "depois" ou cortar o que deu errado. Se o resultado varia muito, diga isso no texto da tarefa.
+The difference must be honest: no editing the result, no picking the best of ten attempts only for the "after", and no cutting what went wrong. If the result varies a lot, say so in the task text.
 
-### Arquivos
+### Files
 
-- Ficam em `apps/web/public/previas/<id do item ou pack>/`, por exemplo `apps/web/public/previas/agencia/antes.webp`.
-- Imagens em **WebP** (ou AVIF, PNG, JPG) de até **400 KB** cada. Largura de 1200 px basta.
-- Clipe opcional em **MP4 ou WebM**, de até **3 MB** e até **20 segundos**, **sem som** (o site toca mudo; tire a faixa de áudio com `ffmpeg -i entrada.mp4 -an -c:v copy saida.mp4`).
-- Nunca use um endereço de fora (`https://...`) nem aponte para a imagem no site de outra pessoa. O validador recusa.
+- They go in `apps/web/public/previas/<id do item ou pack>/` (the item or pack id), for example `apps/web/public/previas/agencia/antes.webp`.
+- Images in **WebP** (or AVIF, PNG, JPG) of up to **400 KB** each. A width of 1200 px is enough.
+- Optional clip in **MP4 or WebM**, up to **3 MB** and up to **20 seconds**, **without sound** (the site plays it muted; remove the audio track with `ffmpeg -i entrada.mp4 -an -c:v copy saida.mp4`).
+- Never use an outside address (`https://...`) or point to the image on someone else's site. The validator refuses it.
 
-### Formato no `data/catalogo.json`
+### Format in `data/catalogo.json`
 
 ```json
 "previa": {
@@ -38,46 +38,46 @@ A diferença tem que ser honesta: nada de editar o resultado, escolher a melhor 
 }
 ```
 
-| Campo | Regra |
+| Field | Rule |
 |---|---|
-| `antes`, `depois` | Obrigatórios. `src` em `/previas/<id>/`, `alt` e `altEn` com 10 a 300 letras, descrevendo o que aparece (não "imagem 1"). |
-| `tarefa`, `tarefaEn` | Obrigatórios. O pedido feito nas duas imagens, de 20 a 500 letras. |
-| `clipe` | Opcional. Mesmas regras de `src` e `alt`, mais `segundos` (1 a 20). |
-| `credito.autor` | Obrigatório. Quem fez as imagens. |
-| `credito.licenca` | Obrigatório: `proprio` (feito para o projeto, publicado em CC BY 4.0 como o resto do catálogo), `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause` ou `BSD-3-Clause`. |
-| `credito.fonte` | Obrigatório quando a licença não é `proprio`: o link https de onde a imagem veio. |
+| `antes`, `depois` | Required. `src` in `/previas/<id>/`, `alt` and `altEn` with 10 to 300 characters, describing what is shown (not "image 1"). |
+| `tarefa`, `tarefaEn` | Required. The request made in both images, from 20 to 500 characters. |
+| `clipe` | Optional. Same rules for `src` and `alt`, plus `segundos` (1 to 20). |
+| `credito.autor` | Required. Who made the images. |
+| `credito.licenca` | Required: `proprio` (made for the project, published under CC BY 4.0 like the rest of the catalog), `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause` or `BSD-3-Clause`. |
+| `credito.fonte` | Required when the license is not `proprio`: the https link where the image came from. |
 
-### Imagens de terceiros
+### Third-party images
 
-Só entram com licença compatível (da lista acima) e com crédito. Antes de copiar:
+They only enter with a compatible license (from the list above) and with credit. Before copying:
 
-1. Confira a licença **da imagem**, não só a do código. Captura de tela do README de um projeto MIT normalmente segue a licença do repositório; na dúvida, pergunte ao autor numa issue e guarde o link da resposta em `fonte`.
-2. Copie o arquivo para `apps/web/public/previas/<id>/` (nunca link direto para o site de outra pessoa).
-3. Não corte, não ponha marca d'água e não mude o sentido da imagem. Com `CC-BY-SA-4.0`, qualquer mudança precisa sair com a mesma licença.
-4. Preencha `credito.autor`, `credito.licenca` e `credito.fonte`.
+1. Check the license **of the image**, not only the one of the code. A screenshot from the README of an MIT project usually follows the repository's license; when in doubt, ask the author in an issue and keep the link to the answer in `fonte`.
+2. Copy the file to `apps/web/public/previas/<id>/` (never a direct link to someone else's site).
+3. Do not crop, do not add a watermark and do not change the meaning of the image. With `CC-BY-SA-4.0`, any change must ship under the same license.
+4. Fill in `credito.autor`, `credito.licenca` and `credito.fonte`.
 
-Imagem gerada por IA não vale como "antes" ou "depois": a prévia mostra o resultado real do pedido.
+An AI-generated image does not count as "before" or "after": the preview shows the real result of the request.
 
-## Vídeos de criadores
+## Creator videos
 
-### Regras
+### Rules
 
-- Só **YouTube** (`https://www.youtube.com/watch?v=<id>`) ou **Instagram** (`https://www.instagram.com/p/<id>/` ou `/reel/<id>/`).
-- O vídeo precisa **mostrar a ferramenta** (instalar, usar, comparar). Nada de reupload, compilado ou vídeo que só cita o nome.
-- Prefira um vídeo em português e um em inglês por item (`idioma`: `pt` ou `en`). Até 6 por item ou pack.
-- **Nunca** baixe, corte ou hospede o vídeo, nem a miniatura. O site e o gerenciador mostram um cartão próprio com o título e o criador; o player oficial (`youtube-nocookie.com/embed/<id>` ou `instagram.com/p/<id>/embed`) só carrega depois do clique, sem tocar sozinho. O link do vídeo original e o do canal ficam sempre à vista.
+- Only **YouTube** (`https://www.youtube.com/watch?v=<id>`) or **Instagram** (`https://www.instagram.com/p/<id>/` or `/reel/<id>/`).
+- The video must **show the tool** (install, use, compare). No reuploads, compilations or videos that only mention the name.
+- Prefer one video in Portuguese and one in English per item (`idioma`: `pt` or `en`). Up to 6 per item or pack.
+- **Never** download, cut or host the video, or the thumbnail. The site and the manager show their own card with the title and the creator; the official player (`youtube-nocookie.com/embed/<id>` or `instagram.com/p/<id>/embed`) only loads after the click, without autoplay. The link to the original video and the one to the channel are always visible.
 
-### Conferir antes de pôr
+### Check before adding
 
-Para o YouTube, o oEmbed diz se o vídeo existe e se o dono deixa embutir. Só entra o que responder **200**:
+For YouTube, oEmbed says whether the video exists and whether the owner allows embedding. Only what answers **200** gets in:
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json"
 ```
 
-Copie `titulo`, `criador` e `canal` dos campos `title`, `author_name` e `author_url` da resposta (sem inventar) e ponha a data da conferência em `verificado`. O Instagram pede login no oEmbed, então confira abrindo o link do embed no navegador.
+Copy `titulo`, `criador` and `canal` from the `title`, `author_name` and `author_url` fields of the answer (without making anything up) and put the check date in `verificado`. Instagram requires sign-in for oEmbed, so check it by opening the embed link in the browser.
 
-### Formato
+### Format
 
 ```json
 "videos": [
@@ -85,17 +85,17 @@ Copie `titulo`, `criador` e `canal` dos campos `title`, `author_name` e `author_
 ]
 ```
 
-Num pack sem `videos`, o site e o gerenciador mostram o primeiro vídeo de cada item dele.
+In a pack without `videos`, the site and the manager show the first video of each of its items.
 
-### Privacidade e segurança
+### Privacy and security
 
-- A política de conteúdo do site (meta tag em `apps/web/src/lib/csp.ts`) e a do gerenciador (`apps/gerenciador/src/agente/servidor.ts`) só deixam abrir em frame `https://www.youtube-nocookie.com` e `https://www.instagram.com` (o site também deixa o login do Google e o giscus).
-- O frame do player usa `referrerpolicy="strict-origin-when-cross-origin"`: o YouTube recebe só a origem da página, nunca o caminho. No gerenciador, o `Referrer-Policy` é o mesmo, porque o YouTube recusa tocar sem referência.
-- Antes do clique, nenhum pedido vai para o YouTube ou o Instagram.
+- The content policy of the site (meta tag in `apps/web/src/lib/csp.ts`) and the one of the manager (`apps/gerenciador/src/agente/servidor.ts`) only allow `https://www.youtube-nocookie.com` and `https://www.instagram.com` in a frame (the site also allows Google sign-in and giscus).
+- The player frame uses `referrerpolicy="strict-origin-when-cross-origin"`: YouTube receives only the page's origin, never the path. In the manager, the `Referrer-Policy` is the same, because YouTube refuses to play without a referrer.
+- Before the click, no request goes to YouTube or Instagram.
 
-## Depois de mudar
+## After a change
 
 ```bash
-npm run validar   # confere prévias, arquivos, tamanhos, licenças e vídeos
+npm run validar   # checks previews, files, sizes, licenses and videos
 npm test
 ```

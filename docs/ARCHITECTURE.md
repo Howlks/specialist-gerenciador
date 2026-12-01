@@ -1,145 +1,145 @@
-# Arquitetura
+# Architecture
 
-O Specialist Agent é um monorepo com npm workspaces. Cada parte do produto é um pacote com responsabilidade única, TypeScript estrito e testes próprios. A regra de negócio (catálogo, dependências, plano de instalação, se roda no PC) existe uma vez só, em `packages/core`, e é a mesma no site, no gerenciador e no terminal.
+Specialist Agent is a monorepo with npm workspaces. Each part of the product is a package with a single responsibility, strict TypeScript and its own tests. The business rules (catalog, dependencies, install plan, whether it runs on the PC) exist only once, in `packages/core`, and are the same on the site, in the manager and in the terminal.
 
 ```
 specialist-agent/
 ├── apps/
-│   ├── web/          o site specialistagent.com.br (Next.js, exportado estático para o GitHub Pages)
-│   └── gerenciador/  o agente local (Node, em 127.0.0.1) e a janela do gerenciador (React, PWA)
+│   ├── web/          the specialistagent.com.br site (Next.js, static export to GitHub Pages)
+│   └── gerenciador/  the local agent (Node, on 127.0.0.1) and the manager window (React, PWA)
 ├── packages/
-│   ├── core/         regras compartilhadas, sem interface (roda no navegador e no Node)
-│   ├── sync/         login com Google e o perfil no Drive do próprio usuário
-│   ├── cli/          o pacote do npm "specialist-agent" (terminal, agente, janela e conector MCP)
-│   └── brand/        cores, fontes e logos
-├── data/             a fonte do catálogo, curadoria e configuração (editada à mão)
-├── catalog/          o catálogo público gerado (o terminal e o gerenciador leem daqui)
-├── scripts/          build dos dados, segurança, curadoria e publicação
+│   ├── core/         shared rules, no interface (runs in the browser and in Node)
+│   ├── sync/         sign-in with Google and the profile in the user's own Drive
+│   ├── cli/          the npm package "specialist-agent" (terminal, agent, window and MCP connector)
+│   └── brand/        colors, fonts and logos
+├── data/             the catalog source, curation and configuration (edited by hand)
+├── catalog/          the generated public catalog (the terminal and the manager read from here)
+├── scripts/          data build, security, curation and publishing
 └── docs/
 ```
 
-## Como as partes se ligam
+## How the parts connect
 
 ```
                  data/  ──scripts──▶  catalog/catalog.json
                                           │
         ┌─────────────────┬───────────────┼──────────────────┐
         ▼                 ▼               ▼                  ▼
-   apps/web       apps/gerenciador   packages/cli       (feed app.json)
-   (site)         (agente + janela)  (npm: junta tudo)
+   apps/web       apps/gerenciador   packages/cli       (app.json feed)
+   (site)         (agent + window)   (npm: bundles all)
         │                 │               │
-        └──── packages/core (catálogo, códigos SA-, dependências, plano, PC) ────┘
+        └──── packages/core (catalog, SA- codes, dependencies, plan, PC) ────┘
         │                 │
         └── packages/sync (Google + Drive appDataFolder) ──┘
 ```
 
-- O **gerenciador** tem duas partes. O agente (`apps/gerenciador/src/agente`) roda em Node na pasta do usuário, escuta só em `127.0.0.1:47821` e faz o trabalho: escanear, instalar, atualizar, remover, conta e a própria atualização. A janela (`src/interface`) é React e conversa com o agente por HTTP (`/api/chamar/<método>`, com os tipos em `src/shared/api.ts`) e por eventos (`/api/eventos`, Server-Sent Events). As regras de segurança estão em [APP.md](APP.md#segurança).
-- O **pacote do npm** (`packages/cli`) junta o terminal, o conector MCP, o agente e a janela já gerada num arquivo só, com esbuild. É o mesmo `.tgz` que vai para a Release e que os instaladores do site (`apps/web/public/instalar.ps1` e `instalar.sh`) baixam e conferem pelo sha256.
-- O **site** e o **gerenciador** usam `packages/sync` para entrar com Google e guardar o perfil no Drive da pessoa. O que ela escolhe no site aparece no gerenciador; o que o gerenciador instalou aparece no site. Detalhes em [ACCOUNT.md](ACCOUNT.md).
-- O site nunca conversa com o agente: os botões dele abrem um link `specialist-agent://` (registrado só para o usuário) ou, sem ele, o gerenciador numa aba (`http://127.0.0.1:47821/?instalar=...`). O gerenciador mostra o plano e pede confirmação. A leitura do link fica em `packages/core/src/link.ts`.
+- The **manager** has two parts. The agent (`apps/gerenciador/src/agente`) runs in Node in the home folder, only listens on `127.0.0.1:47821` and does the work: scan, install, update, remove, account and its own update. The window (`src/interface`) is React and talks to the agent over HTTP (`/api/chamar/<método>`, with the types in `src/shared/api.ts`) and through events (`/api/eventos`, Server-Sent Events). The security rules are in [APP.md](APP.md#security).
+- The **npm package** (`packages/cli`) bundles the terminal, the MCP connector, the agent and the already built window into a single file, with esbuild. It is the same `.tgz` that goes to the Release and that the site installers (`apps/web/public/instalar.ps1` and `instalar.sh`) download and check by sha256.
+- The **site** and the **manager** use `packages/sync` to sign in with Google and keep the profile in the user's Drive. What the user picks on the site shows up in the manager; what the manager installed shows up on the site. Details in [ACCOUNT.md](ACCOUNT.md).
+- The site never talks to the agent: its buttons open a `specialist-agent://` link (registered only for the user) or, without it, the manager in a tab (`http://127.0.0.1:47821/?instalar=...`). The manager shows the plan and asks for confirmation. The link parsing lives in `packages/core/src/link.ts`.
 
-## Pacotes
+## Packages
 
-| Pacote | O que tem | Onde roda |
+| Package | What it has | Where it runs |
 |---|---|---|
-| `@specialist-agent/core` | `catalog` (validação, índice, busca), `codes` (códigos SA-), `resolve` (alvos e dependências), `hardware` (placa de vídeo e veredito "roda no seu PC"), `prereqs`, `plan` (passos de instalação por sistema), `types`. Em `node/`: detecção de hardware, checagem de programas e leitura do catálogo no disco. | navegador e Node; `node/*` só Node |
-| `@specialist-agent/sync` | `perfil` (formato, validação e junção), `drive` (ler, gravar, sincronizar), `web` (login no navegador), `node` (login no agente com PKCE), `google` (escopos e erros) | navegador e Node |
-| `@specialist-agent/gerenciador` (privado) | `src/agente` (servidor local, segurança, escaneamento, fila, atualização, conta), `src/interface` (telas e PWA), `src/shared` (contrato da API) | agente: Node 20+; janela: navegador |
-| `specialist-agent` (cli) | comandos `abrir`, `agente`, `catalogo`, `combos`, `instalar`, `link`, `voltar`, `pc`, `pro`, `mcp`, `contexto`, `biblioteca`, `perfil`; instalação do agente com atalhos e início automático em cada sistema | Node 20+ |
-| `@specialist-agent/brand` | `tokens.css`, `fonts/`, `logos/` | site e gerenciador |
+| `@specialist-agent/core` | `catalog` (validation, index, search), `codes` (SA- codes), `resolve` (targets and dependencies), `hardware` (GPU and the "runs on your PC" verdict), `prereqs`, `plan` (install steps per system), `types`. In `node/`: hardware detection, program checks and reading the catalog from disk. | browser and Node; `node/*` Node only |
+| `@specialist-agent/sync` | `perfil` (format, validation and merge), `drive` (read, write, sync), `web` (sign-in in the browser), `node` (sign-in in the agent with PKCE), `google` (scopes and errors) | browser and Node |
+| `@specialist-agent/gerenciador` (private) | `src/agente` (local server, security, scan, queue, update, account), `src/interface` (screens and PWA), `src/shared` (API contract) | agent: Node 20+; window: browser |
+| `specialist-agent` (cli) | commands `abrir`, `agente`, `catalogo`, `combos`, `instalar`, `link`, `voltar`, `pc`, `pro`, `mcp`, `contexto`, `biblioteca`, `perfil`; agent install with shortcuts and autostart on each system | Node 20+ |
+| `@specialist-agent/brand` | `tokens.css`, `fonts/`, `logos/` | site and manager |
 
-## Convenções
+## Conventions
 
-- TypeScript estrito em todo lugar (`tsconfig.base.json`), imports com extensão `.ts` e só sintaxe que o Node consegue rodar direto (sem `enum`, sem `namespace`).
-- Componentes React pequenos, organizados por funcionalidade, com CSS Modules e os tokens da marca.
-- Tudo em português e inglês. Funcionalidade sem configuração fica escondida; nada de "em breve". A exceção é a página Apoie (`/apoie`): o que ainda não foi ligado (Pix e GitHub Sponsors) aparece como "em breve", sem link.
-- Testes com Vitest (`npm test` na raiz roda tudo). `npm run typecheck` confere os tipos de todos os pacotes.
-- Commits no padrão `tipo(escopo): mensagem`, em inglês.
-- O comportamento de cada feature está numa spec em [specs/](specs/README.md). Mudou o comportamento, muda a spec.
+- Strict TypeScript everywhere (`tsconfig.base.json`), imports with the `.ts` extension and only syntax that Node can run directly (no `enum`, no `namespace`).
+- Small React components, organized by feature, with CSS Modules and the brand tokens.
+- Everything in Portuguese and English. A feature without configuration stays hidden; no "em breve" (Coming soon). The exception is the Apoie page (`/apoie`): what is not turned on yet (Pix and GitHub Sponsors) shows as "em breve" (Coming soon), with no link.
+- Tests with Vitest (`npm test` at the root runs everything). `npm run typecheck` checks the types of all packages.
+- Commits in the `tipo(escopo): mensagem` (type(scope): message) pattern, in English.
+- The behavior of each feature is in a spec in [specs/](specs/README.md). If the behavior changes, the spec changes.
 
-## Comandos
+## Commands
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `npm install` | instala tudo (uma vez) |
-| `npm test` | valida o catálogo e roda todos os testes |
-| `npm run typecheck` | confere os tipos |
-| `npm run cli -- catalogo voz` | roda o terminal direto do código |
-| `npm run build -w specialist-agent` | gera o pacote do npm em `packages/cli/dist` (terminal, agente e janela) |
-| `npm run app` | abre o gerenciador do código, sem instalar |
+| `npm install` | installs everything (once) |
+| `npm test` | validates the catalog and runs all the tests |
+| `npm run typecheck` | checks the types |
+| `npm run cli -- catalogo voz` | runs the terminal straight from the code |
+| `npm run build -w specialist-agent` | builds the npm package in `packages/cli/dist` (terminal, agent and window) |
+| `npm run app` | opens the manager from the code, without installing |
 
-Os comandos do site e do gerenciador estão em [PUBLISHING.md](PUBLISHING.md) e [APP.md](APP.md).
+The site and manager commands are in [PUBLISHING.md](PUBLISHING.md) and [APP.md](APP.md).
 
-## Publicação (tudo grátis)
+## Publishing (all free)
 
-| O quê | Como | Action |
+| What | How | Action |
 |---|---|---|
-| Site | GitHub Pages (branch `gh-pages`) no domínio | Publicar o site |
-| Gerenciador e terminal | o mesmo `.tgz` na Release do GitHub e no npm, depois de instalar de verdade no Windows, no Mac e no Linux; o agente se atualiza sozinho pelo `/app.json` do site | Lançar versão (e Testar a instalação) |
-| Catálogo | toda segunda | Atualizar catálogo |
-| Segurança do catálogo | todo dia, e em cada pull request que mexe no catálogo | Segurança do catálogo |
+| Site | GitHub Pages (`gh-pages` branch) on the domain | Publicar o site |
+| Manager and terminal | the same `.tgz` in the GitHub Release and on npm, after a real install on Windows, Mac and Linux; the agent updates itself through the site's `/app.json` | Lançar versão (and Testar a instalação) |
+| Catalog | every Monday | Atualizar catálogo |
+| Catalog security | every day, and on each pull request that touches the catalog | Segurança do catálogo |
 
-## Diagramas
+## Diagrams
 
-Os diagramas são Mermaid e o GitHub os desenha direto. O comportamento de cada peça está nas specs em [specs/](specs/README.md); aqui só aparece como as peças se ligam. Os nomes de arquivo, rota e variável foram conferidos no código.
+The diagrams are Mermaid and GitHub draws them directly. The behavior of each piece is in the specs in [specs/](specs/README.md); here only how the pieces connect shows. The file, route and variable names were checked against the code.
 
-### Contexto
+### Context
 
-Quem fala com quem. O site só abre um link; quem mexe no computador é o agente local, e só depois da confirmação na janela.
+Who talks to whom. The site only opens a link; the one that touches the computer is the local agent, and only after the confirmation in the window.
 
 ```mermaid
 flowchart LR
-    pessoa(["Pessoa"])
+    pessoa(["User"])
 
-    subgraph pc["Computador da pessoa"]
-        ger["Gerenciador local<br/>agente em 127.0.0.1:47821<br/>e janela React (PWA)"]
-        cli["CLI specialist-agent<br/>terminal, comando link<br/>e conector MCP"]
-        ias["IAs gerenciadas<br/>Claude Code, Cursor e Codex<br/>(arquivos de configuração no disco)"]
+    subgraph pc["User's computer"]
+        ger["Local manager<br/>agent on 127.0.0.1:47821<br/>and React window (PWA)"]
+        cli["specialist-agent CLI<br/>terminal, link command<br/>and MCP connector"]
+        ias["Managed AIs<br/>Claude Code, Cursor and Codex<br/>(configuration files on disk)"]
     end
 
-    site["Site specialistagent.com.br<br/>Next exportado estático<br/>no GitHub Pages"]
-    gh["GitHub<br/>Releases, repositórios do catálogo,<br/>API, Actions e Pages"]
-    npm["npm<br/>pacote specialist-agent"]
-    goog["Google<br/>login OAuth e Drive<br/>(pasta appDataFolder)"]
+    site["specialistagent.com.br site<br/>Next static export<br/>on GitHub Pages"]
+    gh["GitHub<br/>Releases, catalog repositories,<br/>API, Actions and Pages"]
+    npm["npm<br/>specialist-agent package"]
+    goog["Google<br/>OAuth sign-in and Drive<br/>(appDataFolder folder)"]
 
-    pessoa -->|"navega e escolhe"| site
-    pessoa -->|"usa a janela"| ger
-    pessoa -->|"comandos no terminal"| cli
-    pessoa -->|"conversa com a IA"| ias
+    pessoa -->|"browses and picks"| site
+    pessoa -->|"uses the window"| ger
+    pessoa -->|"terminal commands"| cli
+    pessoa -->|"talks to the AI"| ias
 
-    site -->|"link specialist-agent://<br/>aberto pelo sistema"| cli
-    site -->|"login no navegador<br/>e perfil no Drive"| goog
-    site -.->|"instalar.ps1 e instalar.sh"| gh
+    site -->|"specialist-agent:// link<br/>opened by the system"| cli
+    site -->|"sign-in in the browser<br/>and profile in Drive"| goog
+    site -.->|"instalar.ps1 and instalar.sh"| gh
 
-    cli -->|"liga o agente, pede a janela<br/>e entrega pedidos"| ger
-    cli -->|"controlador: perfis e biblioteca"| ias
-    ias -->|"inicia specialist-agent mcp<br/>por stdio"| cli
-    cli -->|"catalogo --atualizar<br/>baixa /catalog.json"| site
+    cli -->|"starts the agent, asks for the window<br/>and hands over requests"| ger
+    cli -->|"controller: profiles and library"| ias
+    ias -->|"starts specialist-agent mcp<br/>over stdio"| cli
+    cli -->|"catalogo --atualizar<br/>downloads /catalog.json"| site
     npm -->|"npx specialist-agent"| cli
 
-    ger -->|"lê /app.json e /catalog.json"| site
-    ger -->|"baixa o .tgz da Release<br/>git clone e pull dos itens<br/>API de releases (novidades)"| gh
-    ger -->|"npm install -g<br/>de programas do catálogo"| npm
-    ger -->|"login com PKCE<br/>e perfil no Drive"| goog
-    ger -->|"escaneia, instala, liga, desliga<br/>e remove (arquivos e comando claude)"| ias
+    ger -->|"reads /app.json and /catalog.json"| site
+    ger -->|"downloads the Release .tgz<br/>git clone and pull of items<br/>releases API (what's new)"| gh
+    ger -->|"npm install -g<br/>of catalog programs"| npm
+    ger -->|"sign-in with PKCE<br/>and profile in Drive"| goog
+    ger -->|"scans, installs, enables, disables<br/>and removes (files and claude command)"| ias
 
-    gh -->|"Actions publicam o site<br/>na branch gh-pages"| site
-    gh -->|"Actions publicam o pacote<br/>(OIDC, sem token)"| npm
+    gh -->|"Actions publish the site<br/>to the gh-pages branch"| site
+    gh -->|"Actions publish the package<br/>(OIDC, no token)"| npm
 ```
 
-- Não existe servidor do projeto: o site é estático, o agente roda no computador da pessoa e o perfil sincronizado fica no Drive dela ([ACCOUNT.md](ACCOUNT.md)).
-- O agente só escuta em `127.0.0.1`. O site nunca o chama: o link `specialist-agent://` passa pelo sistema operacional até o comando `specialist-agent link`.
-- O terminal e o conector MCP também não instalam nada: pedem ao agente (`POST /api/pedido`), e a janela mostra o plano.
+- There is no project server: the site is static, the agent runs on the user's computer and the synced profile lives in the user's Drive ([ACCOUNT.md](ACCOUNT.md)).
+- The agent only listens on `127.0.0.1`. The site never calls it: the `specialist-agent://` link goes through the operating system to the `specialist-agent link` command.
+- The terminal and the MCP connector do not install anything either: they ask the agent (`POST /api/pedido`), and the window shows the plan.
 
-### Blocos
+### Blocks
 
-O que existe no repositório e quem depende de quem. As setas cheias são importação ou geração; as tracejadas são conversa em tempo de execução.
+What exists in the repository and who depends on whom. Solid arrows are imports or generation; dashed ones are runtime conversation.
 
 ```mermaid
 flowchart TB
-    subgraph fontes["Fontes e saídas de dados"]
+    subgraph fontes["Data sources and outputs"]
         data["data/<br/>catalogo, estatisticas, seguranca,<br/>config, comunidade, cursos, manutencao"]
-        catalog["catalog/ (gerado)<br/>catalog.json, app.json,<br/>cursos.json, npm.json"]
+        catalog["catalog/ (generated)<br/>catalog.json, app.json,<br/>cursos.json, npm.json"]
     end
 
     subgraph scripts["scripts/"]
@@ -149,34 +149,34 @@ flowchart TB
     end
 
     subgraph packages["packages/"]
-        core["core<br/>catálogo, códigos SA-, link,<br/>dependências, plano, PC,<br/>controlador de contexto"]
-        sync["sync<br/>login Google e perfil no Drive"]
-        brand["brand<br/>tokens, fontes, logos"]
-        cli["cli (npm: specialist-agent)<br/>comandos, conector MCP,<br/>instalação do agente"]
+        core["core<br/>catalog, SA- codes, link,<br/>dependencies, plan, PC,<br/>context controller"]
+        sync["sync<br/>Google sign-in and profile in Drive"]
+        brand["brand<br/>tokens, fonts, logos"]
+        cli["cli (npm: specialist-agent)<br/>commands, MCP connector,<br/>agent install"]
     end
 
     subgraph apps["apps/"]
-        web["web<br/>site Next estático<br/>+ instalar.ps1 e instalar.sh"]
+        web["web<br/>static Next site<br/>+ instalar.ps1 and instalar.sh"]
         subgraph gerenciador["gerenciador"]
-            agente["agente (Node)<br/>servidor local, fila, escaneamento,<br/>atualização, conta"]
-            janela["janela (React, PWA)"]
-            shared["shared/api.ts<br/>contrato da API"]
+            agente["agent (Node)<br/>local server, queue, scan,<br/>update, account"]
+            janela["window (React, PWA)"]
+            shared["shared/api.ts<br/>API contract"]
             workers["workers<br/>hw-worker, usage-worker"]
         end
     end
 
-    plugins["plugins/specialist-agent<br/>plugin com o conector MCP<br/>(.claude-plugin/plugin.json e .mcp.json)"]
+    plugins["plugins/specialist-agent<br/>plugin with the MCP connector<br/>(.claude-plugin/plugin.json and .mcp.json)"]
 
     subgraph acoes[".github/workflows"]
         validar["Validar<br/>Testar a instalação"]
         lancarv["Lançar versão"]
         publicar["Publicar o site"]
         rotinas["Atualizar catálogo<br/>Segurança do catálogo<br/>Vitrine da comunidade<br/>Descobrir projetos"]
-        codigo["Segurança do código<br/>(CodeQL e Scorecard)"]
+        codigo["Segurança do código<br/>(CodeQL and Scorecard)"]
     end
 
     data --> dados --> catalog
-    robos -->|"gravam estatisticas, seguranca,<br/>comunidade"| data
+    robos -->|"write estatisticas, seguranca,<br/>comunidade"| data
     catalog --> web
     catalog -->|"dist/catalog.json"| cli
 
@@ -188,10 +188,10 @@ flowchart TB
     agente --> core
     agente --> sync
     cli --> core
-    cli -->|"esbuild: agente e workers"| agente
+    cli -->|"esbuild: agent and workers"| agente
     cli -->|"Vite: dist/interface"| janela
 
-    janela -.->|"HTTP /api/chamar e SSE /api/eventos<br/>em 127.0.0.1:47821"| agente
+    janela -.->|"HTTP /api/chamar and SSE /api/eventos<br/>on 127.0.0.1:47821"| agente
     agente --> workers
     shared --- janela
     shared --- agente
@@ -206,187 +206,187 @@ flowchart TB
     rotinas --> dados
 ```
 
-- `apps/gerenciador` é privado: não vai ao npm sozinho. O `packages/cli` o empacota (`packages/cli/scripts/empacotar.mjs`) junto com o terminal, o conector MCP e a janela já gerada num `.tgz` só.
-- `packages/core` não tem interface. A parte `node/` (hardware, programas instalados, leitura de arquivos, controlador de contexto) só roda em Node; o resto roda também no navegador.
-- Os três adaptadores do controlador (`claude.ts`, `cursor.ts`, `codex.ts` em `packages/core/src/node/controlador/`) implementam a mesma interface `Adaptador`.
+- `apps/gerenciador` is private: it does not go to npm on its own. `packages/cli` packages it (`packages/cli/scripts/empacotar.mjs`) together with the terminal, the MCP connector and the already built window into a single `.tgz`.
+- `packages/core` has no interface. The `node/` part (hardware, installed programs, file reading, context controller) only runs in Node; the rest also runs in the browser.
+- The three controller adapters (`claude.ts`, `cursor.ts`, `codex.ts` in `packages/core/src/node/controlador/`) implement the same `Adaptador` interface.
 
-### Instalar um item pelo site com um clique
+### Install an item from the site in one click
 
-Do botão do site até o plano confirmado na janela e a tarefa terminada. Nada roda antes do clique de confirmar.
+From the site's button to the plan confirmed in the window and the job finished. Nothing runs before the confirm click.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor P as Pessoa
-    participant S as Site (navegador)
-    participant SO as Sistema operacional
-    participant C as CLI (comando link)
-    participant A as Agente (127.0.0.1:47821)
-    participant J as Janela (navegador)
-    participant F as Fila de tarefas
+    actor P as User
+    participant S as Site (browser)
+    participant SO as Operating system
+    participant C as CLI (link command)
+    participant A as Agent (127.0.0.1:47821)
+    participant J as Window (browser)
+    participant F as Job queue
 
-    P->>S: clica em Instalar com um clique
-    S->>S: monta specialist-agent://instalar?ids=...<br/>(pack vira combo:id, acima de 30 ids vira código SA-)
-    S->>SO: abre o link e espera 1500 ms pela perda de foco
-    Note over S: sem perda de foco aparece "Não abriu?"<br/>com o endereço local do gerenciador
+    P->>S: clicks Instalar com um clique (Install in one click)
+    S->>S: builds specialist-agent://instalar?ids=...<br/>(a pack becomes combo:id, above 30 ids it becomes an SA- code)
+    S->>SO: opens the link and waits 1500 ms for the focus loss
+    Note over S: without focus loss "Não abriu?" shows<br/>with the manager's local address
     SO->>C: specialist-agent link "specialist-agent://..."
-    C->>C: lerLink confere ação, ids, combo e código SA-<br/>contra o catálogo
-    alt link fora da lista permitida
-        C-->>P: "Link inválido" e saída 1
+    C->>C: lerLink checks action, ids, combo and SA- code<br/>against the catalog
+    alt link outside the allowlist
+        C-->>P: "Link inválido" and exit 1
     end
     C->>A: GET /saude
-    alt agente parado
-        C->>A: liga o agente em segundo plano e espera o /saude por até 15 s
+    alt agent stopped
+        C->>A: starts the agent in the background and waits for /saude for up to 15 s
     end
-    C->>A: POST /api/entrada (Bearer com o código secreto de agente.json)
-    A-->>C: código de entrada de uso único (vale 2 min)
-    C->>SO: abre o navegador em /entrar?c=código&ir=/?instalar=ids
-    SO->>J: abre a janela
+    C->>A: POST /api/entrada (Bearer with the secret code from agente.json)
+    A-->>C: single-use entry code (lasts 2 min)
+    C->>SO: opens the browser at /entrar?c=código&ir=/?instalar=ids
+    SO->>J: opens the window
     J->>A: GET /entrar?c=código
-    A-->>J: cookie sa_sessao_<porta> e redireciona para /?instalar=ids com a reivindicação no fragmento da URL (sa-janela)
-    J->>A: POST /api/janela com a reivindicação
-    A-->>J: chave da janela (guardada no localStorage)
+    A-->>J: cookie sa_sessao_<porta> and redirects to /?instalar=ids with the claim in the URL fragment (sa-janela)
+    J->>A: POST /api/janela with the claim
+    A-->>J: window key (kept in localStorage)
     J->>A: POST /api/chamar/boot
-    A-->>J: catálogo, estado, pedido pendente
-    J->>A: POST /api/chamar/plan com os ids
-    A-->>J: plano de instalação (itens, pré-requisitos, passos), vindo de core/plan
-    J-->>P: mostra o plano e pede a confirmação
-    alt a pessoa cancela
-        J->>A: dismissRequest e nada é instalado
-    else a pessoa confirma
-        J->>A: POST /api/chamar/install com X-SA-Janela
-        A->>A: confere a chave da janela
-        A->>F: cria a tarefa install com os passos do plano
-        loop cada passo (git, claude plugin, npm, cópia)
-            F-->>J: eventos SSE job e progress
+    A-->>J: catalog, state, pending request
+    J->>A: POST /api/chamar/plan with the ids
+    A-->>J: install plan (items, prerequisites, steps), from core/plan
+    J-->>P: shows the plan and asks for confirmation
+    alt the user cancels
+        J->>A: dismissRequest and nothing is installed
+    else the user confirms
+        J->>A: POST /api/chamar/install with X-SA-Janela
+        A->>A: checks the window key
+        A->>F: creates the install job with the plan's steps
+        loop each step (git, claude plugin, npm, copy)
+            F-->>J: SSE events job and progress
         end
-        F->>A: fim da tarefa
-        A->>A: marca no registry.json, reescaneia, sincroniza a conta, reconfere atualizações
-        A-->>J: eventos state e job (feito, manual ou erro)
-        J-->>P: resultado e log da tarefa
+        F->>A: end of the job
+        A->>A: marks it in registry.json, rescans, syncs the account, rechecks updates
+        A-->>J: state and job events (done, manual or error)
+        J-->>P: result and job log
     end
 ```
 
-- Chamada de mudança sem a chave da janela (por exemplo, `install` feito pelo terminal com o código secreto) responde 403 `confirmar` e vira só um pedido pendente: a janela de verdade o mostra ([confirmação na janela](specs/manager/window-confirmation.md)).
-- Remover e desligar seguem o mesmo caminho (`?remover=` e `?desligar=`), mas abrem a confirmação em lote em vez do plano ([pedidos externos](specs/manager/external-requests.md)).
-- Sem o protocolo registrado, a pessoa usa o endereço local mostrado pelo site; sem cookie, a janela cai na tela "Entre pelo atalho".
+- A change call without the window key (for example, `install` made by the terminal with the secret code) answers 403 `confirmar` and only becomes a pending request: the real window shows it ([window confirmation](specs/manager/window-confirmation.md)).
+- Remove and disable follow the same path (`?remover=` and `?desligar=`), but open the bulk confirmation instead of the plan ([external requests](specs/manager/external-requests.md)).
+- Without the registered protocol, the user uses the local address shown by the site; without a cookie, the window falls on the "Entre pelo atalho" screen.
 
-### Aplicar um perfil pelo controlador em Claude Code, Cursor e Codex
+### Apply a profile through the controller in Claude Code, Cursor and Codex
 
-`specialist-agent perfil <nome> --ia todas` liga o que a tarefa usa e guarda o resto na biblioteca (`~/.specialist-agent/biblioteca`), sem apagar nada. O conector MCP faz o mesmo para uma IA só, pela ferramenta `ativar_perfil`.
+`specialist-agent perfil <nome> --ia todas` enables what the task uses and stashes the rest in the library (`~/.specialist-agent/biblioteca`), without deleting anything. The MCP connector does the same for a single AI, through the `ativar_perfil` tool.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor P as Pessoa
+    actor P as User
     participant T as Terminal (CLI perfil)
-    participant K as Controlador (core/node/controlador)
-    participant B as Biblioteca (manifesto.json)
+    participant K as Controller (core/node/controlador)
+    participant B as Library (manifesto.json)
     participant CC as Claude Code (~/.claude, ~/.claude.json)
     participant CU as Cursor (~/.cursor)
     participant CX as Codex (~/.codex)
 
     P->>T: specialist-agent perfil video --ia todas
-    T->>K: abrirControlador com home, pasta atual e catálogo
-    K->>K: presentes() mantém as IAs cuja pasta existe
-    Note over K: perfis padrão no código + perfis.json da pessoa<br/>item entra por incluir, itensCatalogo, etiquetas ou palavras
+    T->>K: abrirControlador with home, current folder and catalog
+    K->>K: presentes() keeps the AIs whose folder exists
+    Note over K: default profiles in the code + the user's perfis.json<br/>an item enters by incluir, itensCatalogo, tags or words
 
-    K->>CC: inventario(): skills, agentes, comandos, plugins, conectores
-    K->>K: planoPerfil: ligar (está na biblioteca e combina)<br/>guardar (ligado, não combina, custa mais que 0)
+    K->>CC: inventario(): skills, agents, commands, plugins, connectors
+    K->>K: planoPerfil: enable (is in the library and matches)<br/>stash (enabled, does not match, costs more than 0)
     K->>B: definirPerfil(claude): ativo, antes, data
-    K->>B: anota o item antes de mexer
-    K->>CC: move skills, agentes e comandos para a biblioteca
-    K->>CC: tira mcpServers.nome de ~/.claude.json e guarda o valor
-    K->>CC: enabledPlugins[id] = false em settings.json
-    K->>CC: garante o roteador (skill specialist-roteador) e o conector specialist-agent
+    K->>B: records the item before touching it
+    K->>CC: moves skills, agents and commands to the library
+    K->>CC: removes mcpServers.nome from ~/.claude.json and keeps the value
+    K->>CC: enabledPlugins[id] = false in settings.json
+    K->>CC: ensures the router (specialist-roteador skill) and the specialist-agent connector
 
-    K->>CU: inventario() lê ~/.cursor/skills, ~/.agents/skills e mcp.json
-    K->>B: definirPerfil(cursor) e anota
-    K->>CU: move skills de ~/.cursor/skills (e ~/.agents/skills sem Codex)
-    K->>CU: tira a chave do mcpServers de ~/.cursor/mcp.json
-    K->>CU: roteador como skill, só se nenhuma pasta lida já tem um<br/>e o conector em mcp.json
+    K->>CU: inventario() reads ~/.cursor/skills, ~/.agents/skills and mcp.json
+    K->>B: definirPerfil(cursor) and records
+    K->>CU: moves skills from ~/.cursor/skills (and ~/.agents/skills without Codex)
+    K->>CU: removes the mcpServers key from ~/.cursor/mcp.json
+    K->>CU: router as a skill, only if no folder read already has one<br/>and the connector in mcp.json
 
-    K->>CX: inventario() lê skills, config.toml e AGENTS.md
-    K->>B: definirPerfil(codex) e anota
-    K->>CX: move skills de ~/.codex/skills
-    K->>CX: enabled = false na tabela mcp_servers do config.toml
-    K->>CX: roteador como skill e a tabela mcp_servers.specialist-agent
+    K->>CX: inventario() reads skills, config.toml and AGENTS.md
+    K->>B: definirPerfil(codex) and records
+    K->>CX: moves skills from ~/.codex/skills
+    K->>CX: enabled = false in the mcp_servers table of config.toml
+    K->>CX: router as a skill and the mcp_servers.specialist-agent table
 
-    K-->>T: economia em tokens, erros e se precisa reiniciar
-    T-->>P: lista o que ligou e guardou<br/>avisa que MCP, plugins e agentes mudam numa sessão nova
-    Note over P,T: voltar: perfil --restaurar devolve o estado de antes do primeiro perfil
+    K-->>T: token savings, errors and whether a restart is needed
+    T-->>P: lists what it enabled and stashed<br/>warns that MCP, plugins and agents change in a new session
+    Note over P,T: undo: perfil --restaurar restores the state from before the first profile
 
-    opt pela IA, via conector MCP
-        P->>CC: pede para ativar o perfil
-        CC->>T: ferramenta ativar_perfil(nome) por stdio (specialist-agent mcp)
-        T->>K: aplicarPerfil só na IA do clientInfo.name (Claude Code, Cursor ou Codex)
-        K-->>CC: ligados, guardados, economia, reiniciar
+    opt through the AI, via the MCP connector
+        P->>CC: asks to activate the profile
+        CC->>T: ativar_perfil(nome) tool over stdio (specialist-agent mcp)
+        T->>K: aplicarPerfil only on the AI of clientInfo.name (Claude Code, Cursor or Codex)
+        K-->>CC: enabled, stashed, savings, restart
     end
 ```
 
-- Cada gravação usa um arquivo temporário e troca o nome; a anotação no manifesto vem antes da mudança e sai se a mudança falha (`biblioteca.ts`).
-- A IA vem de `--ia` (padrão: Claude Code, ou a primeira presente). No MCP vem do `clientInfo.name` do `initialize`, e o `ativar_perfil` nunca muda o disco: devolve o que mudaria e o comando do terminal ([conector MCP](specs/core/mcp-connector.md), R9).
-- O Cursor lê também `~/.claude/skills` e `~/.codex/skills`, mas só como leitura: o que mora lá não é guardado por ele.
+- Each write uses a temporary file and a rename; the record in the manifest comes before the change and is removed if the change fails (`biblioteca.ts`).
+- The AI comes from `--ia` (default: Claude Code, or the first one present). In MCP it comes from the `clientInfo.name` of `initialize`, and `ativar_perfil` never changes the disk: it returns what would change and the terminal command ([MCP connector](specs/core/mcp-connector.md), R9).
+- Cursor also reads `~/.claude/skills` and `~/.codex/skills`, but only as read-only: what lives there is not stashed by it.
 
-### Publicar uma versão
+### Publish a version
 
-Do push até o agente instalado trocar de versão. As travas `SA_AUTOMACAO` e `SA_NPM` são variáveis do repositório; "Run workflow" ignora a primeira.
+From the push until the installed agent switches version. The `SA_AUTOMACAO` and `SA_NPM` gates are repository variables; "Run workflow" ignores the first one.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor D as Dono
+    actor D as Owner
     participant AV as Action Lançar versão
-    participant TI as Testar a instalação (3 sistemas)
-    participant RE as Release do GitHub
+    participant TI as Testar a instalação (3 systems)
+    participant RE as GitHub Release
     participant NPM as npm
     participant PS as Action Publicar o site
     participant GP as GitHub Pages (gh-pages)
-    participant AG as Agente instalado
+    participant AG as Installed agent
 
-    D->>AV: push em main ou v3 que muda apps, packages ou package-lock<br/>(ou Run workflow)
-    AV->>AV: job versao: scripts/versao.mjs lê os commits desde a última tag
-    alt só docs, ci, chore, test, style ou build
-        AV-->>D: não lança nada
+    D->>AV: push to main or v3 that changes apps, packages or package-lock<br/>(or Run workflow)
+    AV->>AV: versao job: scripts/versao.mjs reads the commits since the last tag
+    alt only docs, ci, chore, test, style or build
+        AV-->>D: releases nothing
     end
-    par job testar
-        AV->>AV: npm ci, typecheck e npm test
-    and job instalacao
-        AV->>TI: pacote do npm pack instalado por instalar.sh e instalar.ps1<br/>(Ubuntu, Mac, Windows, Node próprio e do sistema)
-        TI-->>AV: agente instalado, no ar e removido com sucesso
+    par testar job
+        AV->>AV: npm ci, typecheck and npm test
+    and instalacao job
+        AV->>TI: npm pack package installed by instalar.sh and instalar.ps1<br/>(Ubuntu, Mac, Windows, own Node and system Node)
+        TI-->>AV: agent installed, running and removed successfully
     end
-    AV->>AV: job lancar: versao --aplicar grava a versão em 3 package.json
-    AV->>AV: npm pack -w specialist-agent (prepack roda empacotar.mjs)<br/>e gera SHA256SUMS.txt
-    AV->>AV: ligar-agente.mjs grava app.versao e app.agente (url e sha256) em data/config.json
-    AV->>AV: commit chore(release), tag vX.Y.Z e push na branch
-    AV->>RE: cria a Release com o .tgz e o SHA256SUMS.txt
-    par job npm (só com SA_NPM=ligado)
-        AV->>RE: baixa o .tgz e o SHA256SUMS.txt
+    AV->>AV: lancar job: versao --aplicar writes the version to 3 package.json files
+    AV->>AV: npm pack -w specialist-agent (prepack runs empacotar.mjs)<br/>and generates SHA256SUMS.txt
+    AV->>AV: ligar-agente.mjs writes app.versao and app.agente (url and sha256) to data/config.json
+    AV->>AV: chore(release) commit, vX.Y.Z tag and push to the branch
+    AV->>RE: creates the Release with the .tgz and SHA256SUMS.txt
+    par npm job (only with SA_NPM=ligado)
+        AV->>RE: downloads the .tgz and SHA256SUMS.txt
         AV->>AV: sha256sum -c
-        AV->>NPM: npm publish do mesmo arquivo (OIDC e proveniência)<br/>pula se a versão já existe
-    and job site
-        AV->>PS: chama publicar-site.yml na tag nova
-        PS->>PS: npm ci e npm run build<br/>(dados.mjs gera catalog/app.json do config, Next exporta, manutencao.mjs)
-        PS->>GP: deploy de apps/web/out com clean
-        GP-->>PS: /app.json já traz a versão nova, o sha256 e a URL da Release
+        AV->>NPM: npm publish of the same file (OIDC and provenance)<br/>skips if the version already exists
+    and site job
+        AV->>PS: calls publicar-site.yml on the new tag
+        PS->>PS: npm ci and npm run build<br/>(dados.mjs generates catalog/app.json from the config, Next exports, manutencao.mjs)
+        PS->>GP: deploy of apps/web/out with clean
+        GP-->>PS: /app.json now carries the new version, the sha256 and the Release URL
     end
 
-    loop 30 s depois de ligar e a cada 6 horas
+    loop 30 s after starting and every 6 hours
         AG->>GP: GET /app.json
     end
-    AG->>AG: versão do feed maior que a atual e URL de Release permitida
-    AG->>RE: baixa o .tgz (limite de 10 min)
-    AG->>AG: confere o sha256 do feed, extrai em versoes/v.baixando<br/>e exige package/dist/specialist-agent.mjs
-    AG->>AG: renomeia para versoes/v e estado ready
-    alt Atualizar sozinho ligado, nenhuma janela aberta e fila vazia
-        AG->>AG: grava atual.json (versao e anterior) e reinicia pelo iniciar.mjs
-    else janela aberta
-        AG-->>D: faixa "Reiniciar e atualizar" (updateInstall pede a chave da janela)
+    AG->>AG: feed version greater than the current one and allowed Release URL
+    AG->>RE: downloads the .tgz (10 min limit)
+    AG->>AG: checks the feed's sha256, extracts into versoes/v.baixando<br/>and requires package/dist/specialist-agent.mjs
+    AG->>AG: renames to versoes/v and state ready
+    alt Atualizar sozinho (Update automatically) on, no window open and empty queue
+        AG->>AG: writes atual.json (versao and anterior) and restarts through iniciar.mjs
+    else window open
+        AG-->>D: "Reiniciar e atualizar" (Restart and update) banner (updateInstall asks for the window key)
     end
-    AG->>AG: se o import da versão nova falha, o carregador volta para a anterior<br/>ao ligar mantém só a versão em uso e a anterior
+    AG->>AG: if the import of the new version fails, the loader goes back to the previous one<br/>on start it keeps only the version in use and the previous one
 ```
 
-- O agente rodando de fora de `~/.specialist-agent/agente` (por `npx` ou pelo código) fica em modo manual: procura versão, mas não baixa nem instala.
-- "Atualizar catálogo" (segunda-feira) e "Vitrine da comunidade" gravam em `data/` e `catalog/`, e a "Publicar o site" roda depois delas (evento `workflow_run`, também sob `SA_AUTOMACAO`); o `/app.json` e o `/catalog.json` saem do mesmo build.
-- O instalador do site (`instalar.sh` e `instalar.ps1`) lê o mesmo `/app.json` e confere o mesmo sha256.
+- The agent running from outside `~/.specialist-agent/agente` (through `npx` or from the code) stays in manual mode: it looks for a version, but does not download or install it.
+- "Atualizar catálogo" (Monday) and "Vitrine da comunidade" write to `data/` and `catalog/`, and "Publicar o site" runs after them (`workflow_run` event, also under `SA_AUTOMACAO`); `/app.json` and `/catalog.json` come out of the same build.
+- The site installer (`instalar.sh` and `instalar.ps1`) reads the same `/app.json` and checks the same sha256.
 - The feed accepts Releases of this repository, `Howlks/specialist-gerenciador`, and of its old name `HerbertJulio/specialist-agent` during the owner transition; never `Howlks/specialist-agent`, which is another repository ([PUBLISHING.md](PUBLISHING.md#owner-transition)).

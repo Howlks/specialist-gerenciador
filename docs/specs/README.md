@@ -1,190 +1,190 @@
 # Specs
 
-Uma spec por feature. Ela diz o que a feature faz, as regras que valem, onde está o código, que teste cobre e o que está quebrado. É a fonte da verdade do comportamento: os outros arquivos de `docs/` são guias de como fazer (publicar, curar, configurar a conta).
+One spec per feature. It says what the feature does, the rules that apply, where the code is, which test covers it and what is broken. It is the source of truth for behavior: the other files in `docs/` are how-to guides (publishing, curating, setting up the account).
 
-## Como usar
+## How to use
 
-- **Antes de mexer numa feature:** leia só a spec dela. Não leia a pasta inteira.
-- **Mudou o comportamento:** mude a spec no mesmo commit. Regra nova ganha número novo; regra que saiu é apagada.
-- **Feature nova:** escreva a spec em `planned/` antes do código. Quando o código entrar, mova para a pasta da área e troque o estado.
-- **Achou um bug e não vai corrigir agora:** anote em "Falhas conhecidas", com `caminho:linha`.
-- **Corrigiu:** tire da lista e cite o teste.
+- **Before touching a feature:** read only its spec. Do not read the whole folder.
+- **Behavior changed:** change the spec in the same commit. A new rule gets a new number; a rule that was dropped is deleted.
+- **New feature:** write the spec in `planned/` before the code. When the code lands, move it to the area folder and change the status.
+- **Found a bug and will not fix it now:** note it in "Known failures", with `path:line`.
+- **Fixed it:** remove it from the list and cite the test.
 
-## Modelo
+## Template
 
 ```
-# <Nome da feature>
+# <Feature name>
 
-> Estado: pronto | parcial | planejado · Área: site | gerenciador | núcleo | operação
+> Status: ready | partial | planned · Area: site | manager | core | operations
 
-## O que faz          (2 a 4 linhas)
-## Regras             (R1, R2…; cada uma dá para conferir num teste)
-## Arquivos           (caminho:linha — papel)
-## Testes             (caminho — o que cobre, ou "Sem teste.")
-## Falhas conhecidas  (bug certo com caminho:linha; "suspeita" quando for)
+## What it does       (2 to 4 lines)
+## Rules              (R1, R2…; each one can be checked in a test)
+## Files              (path:line — role)
+## Tests              (path — what it covers, or "No test.")
+## Known failures     (confirmed bug with path:line; "suspected" when it is one)
 ```
 
-Até umas 60 linhas. Passou disso, a feature é duas.
+Up to about 60 lines. Past that, the feature is two features.
 
 `npm test` checks every `path:line` reference in `docs/` (the file exists, the lines are in it, and every name after ` — `, or its container, is on those lines); `node scripts/check-spec-refs.mjs --fix` moves the numbers whose symbol has a single declaration (except a name written as a call, `x()`, that the file also calls elsewhere, since the reference may cite the call), and the rest it lists are fixed by hand.
 
-## Áreas
+## Areas
 
-- `site/`: o site estático (`apps/web`).
-- `manager/`: o agente local e a janela (`apps/gerenciador`).
-- `core/`: as regras comuns, o terminal, a sincronização e o plugin (`packages/core`, `packages/cli`, `packages/sync`, `plugins/`).
-- `operations/`: o catálogo, a segurança e a publicação (`scripts/`, `.github/`, `data/`).
-- `planned/`: o que ainda não tem código.
+- `site/`: the static site (`apps/web`).
+- `manager/`: the local agent and the window (`apps/gerenciador`).
+- `core/`: the shared rules, the terminal, sync and the plugin (`packages/core`, `packages/cli`, `packages/sync`, `plugins/`).
+- `operations/`: the catalog, security and publishing (`scripts/`, `.github/`, `data/`).
+- `planned/`: what has no code yet.
 
-## Ordem de construção
+## Build order
 
-As specs de `planned/`, por etapa. Cada etapa entrega um pouco de cada frente (programa, segurança, aprender e comunidade), e a seguinte só começa com a anterior no ar. Dentro da etapa, vale a ordem da lista. Várias specs repetem a mesma decisão em aberto: responda uma vez e acerte todas antes de construir.
+The `planned/` specs, by stage. Each stage delivers a bit of each front (program, security, learning and community), and the next one only starts once the previous one is live. Within a stage, the list order applies. Several specs repeat the same open decision: answer it once and fix all of them before building.
 
-0. **Abrir sem perigo:** sem spec planejada. As correções de perda de dados e de confirmação já estão no código e nas specs de cada feature; os defeitos que restam estão nas issues com a etiqueta `bug`, e cada correção muda a spec da feature. O roteiro de publicação está em [PUBLISHING.md](../PUBLISHING.md) e [COMMUNITY.md](../COMMUNITY.md).
-1. **Criar e compartilhar:** [página do pack](planned/pack-page.md), [pack compartilhado](planned/shared-pack.md), [capa do pack](planned/pack-cover.md), [painel de números](planned/numbers-dashboard.md), [boletim semanal](planned/weekly-newsletter.md) e [avisos no Discord](planned/discord-notifications.md).
-2. **Confiança:** [segurança, fase 2](planned/security-phase-2.md), [varredura de todo item](planned/full-catalog-scan.md), [relatório de segurança](planned/security-report.md), [relatório do ecossistema](planned/ecosystem-report.md), [agentes no catálogo](planned/agents-in-catalog.md), [conector hospedado](planned/hosted-connector.md), [ranking por instalação](planned/install-ranking.md) e [setups de referência](planned/reference-setups.md).
-3. **Perfis e comunidade:** [conselheiro](planned/advisor.md), [perfil por ferramenta](planned/per-tool-profile.md), [guias e dicas](planned/guides-and-tips.md), [a IA explica o item](planned/ai-explains-item.md), [perfis compartilhados](planned/shared-profiles.md), [tela de perfis](planned/profiles-screen.md), [vitrine de perfis](planned/profile-showcase.md), [dicas da comunidade](planned/community-tips.md), [dicas do sistema](planned/system-tips.md), [criar skill](planned/create-skill.md), [analisar item de fora](planned/analyze-outside-item.md), [cópia em Git](planned/git-backup.md) e [aviso de cache](planned/cache-cost-warning.md).
-4. **Cada IA e equipes:** [gerenciador em todas as IAs](planned/manager-across-ais.md), [gerenciar Cursor e Codex](planned/manage-cursor-and-codex.md), [mais IAs e manifesto](planned/more-ais-and-manifest.md), [instalar pela web](planned/install-from-web.md), [catálogo privado](planned/private-catalog.md), [política de equipe](planned/team-policy.md), [regras e instruções](planned/rules-and-instructions.md), [sobreposição entre projetos](planned/cross-project-overlap.md) e [nota por avaliação](planned/eval-score.md).
-5. **Depois:** [assinatura e lista de componentes](planned/signing-and-sbom.md), [conector isolado](planned/sandboxed-connector.md) e [envio pela URL](planned/submit-by-url.md).
+0. **Open without danger:** no planned spec. The data loss and confirmation fixes are already in the code and in each feature's spec; the remaining defects are in the issues with the `bug` label, and each fix changes the feature's spec. The publishing roadmap is in [PUBLISHING.md](../PUBLISHING.md) and [COMMUNITY.md](../COMMUNITY.md).
+1. **Create and share:** [pack page](planned/pack-page.md), [shared pack](planned/shared-pack.md), [pack cover](planned/pack-cover.md), [numbers dashboard](planned/numbers-dashboard.md), [weekly newsletter](planned/weekly-newsletter.md) and [Discord notifications](planned/discord-notifications.md).
+2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](planned/full-catalog-scan.md), [security report](planned/security-report.md), [ecosystem report](planned/ecosystem-report.md), [agents in the catalog](planned/agents-in-catalog.md), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](planned/reference-setups.md).
+3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [guides and tips](planned/guides-and-tips.md), [the AI explains the item](planned/ai-explains-item.md), [shared profiles](planned/shared-profiles.md), [profiles screen](planned/profiles-screen.md), [profile showcase](planned/profile-showcase.md), [community tips](planned/community-tips.md), [system tips](planned/system-tips.md), [create a skill](planned/create-skill.md), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](planned/cache-cost-warning.md).
+4. **Each AI and teams:** [manager across all AIs](planned/manager-across-ais.md), [manage Cursor and Codex](planned/manage-cursor-and-codex.md), [more AIs and manifest](planned/more-ais-and-manifest.md), [install from the web](planned/install-from-web.md), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
+5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](planned/submit-by-url.md).
 
-## Índice
+## Index
 
-<!-- indice:inicio (gerado por .claude/skills/spec-check/indice.mjs; não edite à mão) -->
+<!-- indice:inicio (generated by .claude/skills/spec-check/indice.mjs; do not edit by hand) -->
 
 ### site (21)
 
-- [Ache o seu pack](site/find-your-pack.md)
-- [Apoio (Pix e GitHub Sponsors)](site/support.md) — parcial
-- [Código de setup e compartilhar](site/setup-code-and-sharing.md)
-- [Comunidade](site/community.md) — parcial
-- [Conta Google no site](site/site-google-account.md) — parcial
-- [Estado local do navegador](site/local-state.md)
-- [Explorar e filtros](site/explore-and-filters.md)
-- [Gaveta do item](site/item-drawer.md)
-- [Idioma](site/language.md)
-- [Instaladores (`instalar.ps1` e `instalar.sh`)](site/installers.md)
-- [Meu PC e veredito](site/my-pc-and-verdict.md)
-- [Meu setup](site/my-setup.md)
-- [Modo manutenção](site/maintenance-mode.md)
+- [Browser local state](site/local-state.md)
+- [Community](site/community.md) — partial
+- [Explore and filters](site/explore-and-filters.md)
+- [Find your pack](site/find-your-pack.md)
+- [Google account on the site](site/site-google-account.md) — partial
+- [Installers (`instalar.ps1` and `instalar.sh`)](site/installers.md)
+- [Item drawer](site/item-drawer.md)
+- [Language](site/language.md)
+- [Legal pages and terms](site/legal-pages.md) — partial
+- [Maintenance mode](site/maintenance-mode.md)
+- [My PC and verdict](site/my-pc-and-verdict.md)
+- [My setup](site/my-setup.md)
+- [One click (`specialist-agent://` links)](site/one-click.md) — partial
 - [Packs](site/packs.md)
-- [Páginas legais e termo](site/legal-pages.md) — parcial
-- [Prévia e vídeos de criadores](site/preview-and-videos.md) — parcial
-- [Rotas e exportação estática](site/routes-and-static-export.md)
-- [Scripts e .zip no navegador](site/scripts-and-zip.md) — parcial
-- [Selo de segurança e selo de README](site/security-and-seals.md) — parcial
-- [SEO (título, canonical, sitemap)](site/seo.md) — parcial
-- [Um clique (links `specialist-agent://`)](site/one-click.md) — parcial
+- [Preview and creator videos](site/preview-and-videos.md) — partial
+- [Routes and static export](site/routes-and-static-export.md)
+- [Scripts and .zip in the browser](site/scripts-and-zip.md) — partial
+- [Security seal and README seal](site/security-and-seals.md) — partial
+- [SEO (title, canonical, sitemap)](site/seo.md) — partial
+- [Setup code and sharing](site/setup-code-and-sharing.md)
+- [Support (Pix and GitHub Sponsors)](site/support.md) — partial
 
-### gerenciador (25)
+### manager (25)
 
-- [Ajustes](manager/settings.md)
-- [Arquivos no disco](manager/files-on-disk.md)
-- [Atualização do próprio agente](manager/agent-self-update.md)
-- [Catálogo e feed dentro do agente](manager/catalog-and-feed.md)
-- [Confirmação na janela](manager/window-confirmation.md)
-- [Conta Google](manager/google-account.md) — parcial
-- [Demonstração e prévia da janela](manager/demo-and-preview.md)
-- [Escanear o que está instalado](manager/scan-installed.md)
-- [Fila de tarefas](manager/job-queue.md)
-- [Gaveta de detalhes, segurança e mídia](manager/drawer-and-media.md) — parcial
-- [Instalar, atualizar, ligar, desligar e remover](manager/install-update-toggle-remove.md)
-- [Janela de app, PWA e tela sem agente](manager/app-window-pwa-no-agent.md)
-- [Meu PC](manager/my-pc.md)
-- [Na web (skills para o Claude.ai)](manager/on-the-web.md)
-- [Pedidos externos](manager/external-requests.md)
-- [Plano de instalação e uso avançado](manager/install-plan-and-advanced-use.md)
-- [Registro (log)](manager/log.md) — parcial
-- [Servidor local e defesas de rede](manager/local-server.md) — parcial
-- [Sessão, código secreto e chave da janela](manager/session-and-window-key.md)
-- [Tela Descobrir](manager/discover-screen.md)
-- [Tela Instalados](manager/installed-screen.md)
-- [Tela Packs](manager/packs-screen.md)
-- [Uso](manager/usage.md) — parcial
-- [Verificar atualizações e situação](manager/update-check.md)
-- [Voltar versão, ignorar versão e novidades](manager/rollback-skip-whats-new.md)
+- [Agent self-update](manager/agent-self-update.md)
+- [App window, PWA and no-agent screen](manager/app-window-pwa-no-agent.md)
+- [Catalog and feed inside the agent](manager/catalog-and-feed.md)
+- [Check for updates and status](manager/update-check.md)
+- [Confirmation in the window](manager/window-confirmation.md)
+- [Details drawer, security and media](manager/drawer-and-media.md) — partial
+- [Discover screen](manager/discover-screen.md)
+- [External requests](manager/external-requests.md)
+- [Files on disk](manager/files-on-disk.md)
+- [Google account](manager/google-account.md) — partial
+- [Install plan and advanced use](manager/install-plan-and-advanced-use.md)
+- [Install, update, enable, disable and remove](manager/install-update-toggle-remove.md)
+- [Installed screen](manager/installed-screen.md)
+- [Job queue](manager/job-queue.md)
+- [Local server and network defenses](manager/local-server.md) — partial
+- [Log](manager/log.md) — partial
+- [My PC](manager/my-pc.md)
+- [On the web (skills for Claude.ai)](manager/on-the-web.md)
+- [Packs screen](manager/packs-screen.md)
+- [Roll back, skip version and what's new](manager/rollback-skip-whats-new.md)
+- [Scan what is installed](manager/scan-installed.md)
+- [Session, secret code and window key](manager/session-and-window-key.md)
+- [Settings](manager/settings.md)
+- [Usage](manager/usage.md) — partial
+- [Window demo and preview](manager/demo-and-preview.md)
 
-### nucleo (25)
+### core (25)
 
-- [Alvos e dependências](core/targets-and-dependencies.md)
-- [Catálogo: validar, normalizar, carregar e baixar](core/catalog-validate-download.md)
-- [CLI: abrir e agente](core/cli-open-and-agent.md)
-- [CLI: comandos e opções](core/cli-commands.md)
-- [CLI: instalar](core/cli-install.md) — parcial
-- [CLI: pro](core/cli-pro.md) — parcial
-- [CLI: voltar](core/cli-rollback.md)
-- [Códigos de setup](core/setup-codes.md)
-- [Conector MCP](core/mcp-connector.md)
-- [Controlador: adaptadores (Claude Code, Cursor, Codex)](core/controller-adapters.md) — parcial
-- [Controlador: biblioteca](core/controller-library.md) — parcial
-- [Controlador: medição de custo](core/controller-cost-measurement.md) — parcial
-- [Controlador: perfis](core/controller-profiles.md)
-- [Controlador: roteador e sugestão por tarefa](core/controller-router-and-suggestion.md) — parcial
-- [Empacotamento do pacote npm](core/packaging.md)
-- [Filtros e busca do catálogo](core/filters-and-search.md)
-- [Formato do catálogo](core/catalog-format.md)
-- [Hardware e veredito](core/hardware-and-verdict.md) — parcial
-- [Links specialist-agent://](core/specialist-agent-links.md)
-- [Login com Google](core/google-login.md) — parcial
-- [Mídia: prévia e vídeos de criadores](core/media.md) — parcial
-- [Perfil sincronizado e Drive](core/synced-profile-and-drive.md)
-- [Plano de instalação](core/install-plan.md)
-- [Plugin e marketplace do Claude Code](core/plugin-and-marketplace.md) — parcial
-- [Pré-requisitos](core/prerequisites.md)
+- [Catalog filters and search](core/filters-and-search.md)
+- [Catalog format](core/catalog-format.md)
+- [Catalog: validate, normalize, load and download](core/catalog-validate-download.md)
+- [Claude Code plugin and marketplace](core/plugin-and-marketplace.md) — partial
+- [CLI: commands and flags](core/cli-commands.md)
+- [CLI: install](core/cli-install.md) — partial
+- [CLI: open and agent](core/cli-open-and-agent.md)
+- [CLI: pro](core/cli-pro.md) — partial
+- [CLI: roll back](core/cli-rollback.md)
+- [Controller: adapters (Claude Code, Cursor, Codex)](core/controller-adapters.md) — partial
+- [Controller: cost measurement](core/controller-cost-measurement.md) — partial
+- [Controller: library](core/controller-library.md) — partial
+- [Controller: profiles](core/controller-profiles.md)
+- [Controller: router and suggestion by task](core/controller-router-and-suggestion.md) — partial
+- [Google sign-in](core/google-login.md) — partial
+- [Hardware and verdict](core/hardware-and-verdict.md) — partial
+- [Install plan](core/install-plan.md)
+- [MCP connector](core/mcp-connector.md)
+- [Media: preview and creator videos](core/media.md) — partial
+- [Packaging of the npm package](core/packaging.md)
+- [Prerequisites](core/prerequisites.md)
+- [Setup codes](core/setup-codes.md)
+- [specialist-agent:// links](core/specialist-agent-links.md)
+- [Synced profile and Drive](core/synced-profile-and-drive.md)
+- [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operacao (11)
+### operations (11)
 
-- [Atualização de estatísticas](operations/stats-update.md)
-- [Cadeia de suprimentos do próprio projeto](operations/supply-chain.md) — parcial
-- [Curadoria e descoberta](operations/curation-and-discovery.md)
-- [Pipeline de dados](operations/data-pipeline.md)
-- [Publicação do site e modo manutenção](operations/site-publishing-and-maintenance.md) — parcial
-- [Segurança do catálogo](operations/catalog-security.md) — parcial
-- [Teste de instalação](operations/install-test.md)
-- [Travas, variáveis e segredos](operations/gates-and-secrets.md) — parcial
-- [Validação do catálogo](operations/catalog-validation.md)
-- [Versão e lançamento](operations/versioning-and-release.md)
-- [Vitrine da comunidade](operations/community-showcase.md) — parcial
+- [Catalog security](operations/catalog-security.md) — partial
+- [Catalog validation](operations/catalog-validation.md)
+- [Community showcase](operations/community-showcase.md) — partial
+- [Curation and discovery](operations/curation-and-discovery.md)
+- [Data pipeline](operations/data-pipeline.md)
+- [Gates, variables and secrets](operations/gates-and-secrets.md) — partial
+- [Install test](operations/install-test.md)
+- [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md) — partial
+- [Stats update](operations/stats-update.md)
+- [Supply chain of the project itself](operations/supply-chain.md) — partial
+- [Versioning and release](operations/versioning-and-release.md)
 
-### planejado (39)
+### planned (39)
 
-- [A IA explica o item na conversa](planned/ai-explains-item.md): O conector MCP devolve, em `get_item` e `install_plan`, o guia do item: como funciona, o que muda no computador e o que a verificação leu e não leu.
-- [Agentes no catálogo](planned/agents-in-catalog.md): O catálogo passa a ter agentes como tipo de item: um arquivo de agente que a IA chama para uma tarefa, como revisar, testar ou desenhar.
-- [Analisar um item de fora do catálogo](planned/analyze-outside-item.md): A pessoa aponta uma pasta, cola o endereço de um repositório do GitHub ou escolhe uma skill, plugin ou conector que já tem instalado e que não está no catálogo.
-- [Assinatura, lista de componentes e proveniência](planned/signing-and-sbom.md): O pacote do projeto sai da Release assinado pelo próprio lançamento e com a lista de componentes (SBOM) dentro dele.
-- [Aviso de custo de cache](planned/cache-cost-warning.md): Trocar de perfil ou ligar e desligar um item muda o começo do prompt de uma sessão do Claude Code que está aberta.
-- [Avisos no Discord](planned/discord-notifications.md): Quando um pack da comunidade é aprovado, uma versão sai ou um boletim é publicado, uma mensagem vai para um canal do Discord por webhook.
-- [Boletim semanal](planned/weekly-newsletter.md): Toda sexta uma Action monta o rascunho do boletim com o que mudou nos dados da semana e abre um pull request.
-- [Capa do pack](planned/pack-cover.md): Cada pack oficial pode ter uma capa, como a caixa de uma expansão de jogo.
-- [Catálogo privado ao lado do público](planned/private-catalog.md): A pessoa ou a equipe aponta o Specialist Agent para um repositório Git próprio, com itens e packs no mesmo formato do catálogo.
-- [Conector hospedado](planned/hosted-connector.md): Um conector MCP por HTTP deixa a IA buscar no catálogo e ler skills sem instalar nada.
-- [Conector MCP isolado](planned/sandboxed-connector.md): A pessoa instala um conector MCP do catálogo com limites que ela escolhe: sem rede ou só com os endereços da lista, só com as pastas que indicar e sem as variáveis de ambiente da sessão.
-- [Conselheiro](planned/advisor.md): É o Specialist dentro da IA da pessoa.
-- [Cópia da configuração num repositório Git](planned/git-backup.md): A biblioteca e os perfis do controlador de contexto hoje existem só neste computador.
-- [Criar uma skill](planned/create-skill.md): A pessoa responde a poucas perguntas, no terminal ou numa tela da janela, e o Specialist Agent monta o `SKILL.md`.
-- [Dicas da comunidade](planned/community-tips.md): A pessoa envia uma dica curta sobre um item do catálogo ou sobre um perfil do controlador, por uma issue do GitHub com o rótulo `dica`.
-- [Dicas do sistema](planned/system-tips.md): A janela olha o que está instalado e diz, com o porquê, onde dá para deixar a IA mais leve ou menos confusa: item ligado sem uso, dois itens que fazem a mesma coisa, plugin global que só um projeto usa, item de custo alto e item que não roda neste PC.
-- [Envio da comunidade pela URL do repositório](planned/submit-by-url.md): A pessoa cola o endereço de um repositório do GitHub no formulário "Sugerir um projeto".
-- [Gerenciador em todas as IAs](planned/manager-across-ais.md): O gerenciador passa a enxergar o Cursor e o Codex, além do Claude Code.
-- [Gerenciar Cursor e Codex](planned/manage-cursor-and-codex.md): Completa o que `manager-across-ais.md` deixou: depois de ler as skills e os conectores do Cursor e do Codex, a pessoa liga, desliga, remove e instala neles, pela janela e pelo terminal, e vê o peso de cada um em tokens.
-- [Guias e dicas: como funciona, é seguro, como os grandes fazem](planned/guides-and-tips.md): Antes de instalar ou ligar, a pessoa lê em palavras simples o que o item é, como funciona, o que muda no computador dela e o que a verificação de segurança leu e não leu.
-- [Instalar pela web](planned/install-from-web.md): Deixa a pessoa pôr skills, plugins e conectores na IA dela pelo site, sem o gerenciador.
-- [Mais IAs e manifesto do projeto](planned/more-ais-and-manifest.md): Prepara o controlador de contexto para mais IAs e deixa o setup de um projeto reproduzível.
-- [Nota de qualidade por avaliação](planned/eval-score.md): Cada skill do catálogo ganha uma nota medida: a mesma tarefa roda sem e com a skill, e a nota mostra o acerto e os tokens gastos nas duas.
-- [Pack compartilhado](planned/shared-pack.md): Hoje o link `?setup=<código>` soma os itens ao setup de quem abre, sem mostrar o que veio e sem perguntar.
-- [Página do pack](planned/pack-page.md): Cada pack oficial ganha uma página própria, `/packs/<id>`.
-- [Painel de números](planned/numbers-dashboard.md): Toda semana uma Action junta os números públicos do projeto num arquivo versionado, `data/numeros.json`: downloads, estrelas, issues e packs enviados.
-- [Perfil que liga só parte das ferramentas de um conector](planned/per-tool-profile.md): Hoje um perfil liga o conector MCP inteiro ou o guarda inteiro.
-- [Perfis compartilhados](planned/shared-profiles.md): A pessoa exporta um perfil do controlador de contexto num código: os itens que ficam ligados, os que ficam guardados e uma nota de para que serve.
-- [Política de equipe: lista permitida, item obrigatório e auditoria](planned/team-policy.md): Um arquivo de política, no repositório do projeto ou na máquina, diz quais itens do catálogo e quais donos são permitidos, proibidos ou obrigatórios.
-- [Ranking por instalação real](planned/install-ranking.md): Quem quiser liga, no gerenciador, uma contagem anônima: a cada item do catálogo instalado, o agente manda o id do item e nada mais.
-- [Regras e arquivos de instruções](planned/rules-and-instructions.md): A pessoa vê, mede e controla o que as IAs leem como instrução: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, as regras `.claude/rules` e `.cursor/rules`.
-- [Relatório de segurança](planned/security-report.md): Um comando e um botão geram o relatório do que está instalado nas IAs deste computador: o selo de cada item, o que ficou fora do catálogo e os sinais de risco na configuração.
-- [Relatório do ecossistema](planned/ecosystem-report.md): A cada trimestre, um relatório público resume o que a leitura de segurança do catálogo achou: quantos itens foram lidos, quantos têm achado e de que tipo.
-- [Segurança, fase 2](planned/security-phase-2.md): Fecha a distância entre o que foi analisado e o que é instalado: o plano e a atualização usam o commit liberado e versões exatas.
-- [Setups de referência](planned/reference-setups.md): Mostra como pessoas e equipes conhecidas configuram a IA para web, vídeo, dados e outros usos.
-- [Sobreposição entre projetos](planned/cross-project-overlap.md): `specialist-agent sobreposicao` lê a pasta global de cada IA e os projetos do computador e mostra três coisas: a mesma skill, agente, comando ou conector copiada em vários lugares, versões diferentes do mesmo item e itens com nomes diferentes que fazem a mesma coisa.
-- [Tela de perfis e de contexto](planned/profiles-screen.md): Uma tela nova na janela, "Perfis", mostra quanto cada IA (Claude Code, Cursor e Codex) carrega em toda conversa, deixa montar e editar perfis (que itens ficam ligados, quais ficam guardados) e aplicar um perfil ou voltar ao estado de antes, sempre depois de a pessoa confirmar na janela.
-- [Varredura de segurança de todo item](planned/full-catalog-scan.md): A leitura diária do código passa a cobrir todo item do catálogo, e não só `plugin`, `mod`, `skill` e `mcp`.
-- [Vitrine de perfis](planned/profile-showcase.md): Para quem não sabe o que instalar: uma página `/perfis` com perfis por tarefa (web, vídeo, jogos, dados e escrita), uns curados no repositório e outros enviados pela comunidade.
+- [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
+- [Agents in the catalog](planned/agents-in-catalog.md): The catalog gets agents as an item kind: an agent file that the AI calls for a task, such as reviewing, testing or designing.
+- [Analyze an item from outside the catalog](planned/analyze-outside-item.md): The user points to a folder, pastes the address of a GitHub repository, or picks a skill, plugin or connector they already have installed and that is not in the catalog.
+- [Cache cost warning](planned/cache-cost-warning.md): Switching profiles, or enabling and disabling an item, changes the start of the prompt of a Claude Code session that is open.
+- [Community submission by repository URL](planned/submit-by-url.md): The user pastes the address of a GitHub repository into the "Sugerir um projeto" form.
+- [Community tips](planned/community-tips.md): The user sends a short tip about a catalog item or a controller profile, through a GitHub issue with the `dica` label.
+- [Configuration backup in a Git repository](planned/git-backup.md): The library and the profiles of the context controller exist today only on this computer.
+- [Create a skill](planned/create-skill.md): The user answers a few questions, in the terminal or on a window screen, and Specialist Agent builds the `SKILL.md`.
+- [Cross-project overlap](planned/cross-project-overlap.md): `specialist-agent sobreposicao` reads the global folder of each AI and the projects on the computer and shows three things: the same skill, agent, command or connector copied in several places, different versions of the same item, and items with different names that do the same thing.
+- [Discord notifications](planned/discord-notifications.md): When a community pack is approved, a version goes out or a newsletter is published, a message goes to a Discord channel by webhook.
+- [Ecosystem report](planned/ecosystem-report.md): Every quarter, a public report sums up what the catalog security read found: how many items were read, how many have a finding and of what kind.
+- [Guides and tips: how it works, is it safe, how the big ones do it](planned/guides-and-tips.md): Before installing or enabling, the user reads in plain words what the item is, how it works, what changes on their computer and what the security check read and did not read.
+- [Hosted connector](planned/hosted-connector.md): An MCP connector over HTTP lets the AI search the catalog and read skills without installing anything.
+- [Install from the web](planned/install-from-web.md): Lets the user put skills, plugins and connectors into their AI from the site, without the manager.
+- [Manage Cursor and Codex](planned/manage-cursor-and-codex.md): Completes what `manager-across-ais.md` left: after reading the skills and connectors of Cursor and Codex, the user enables, disables, removes and installs in them, through the window and the terminal, and sees the weight of each one in tokens.
+- [Manager across all AIs](planned/manager-across-ais.md): The manager starts to see Cursor and Codex, besides Claude Code.
+- [More AIs and project manifest](planned/more-ais-and-manifest.md): Prepares the context controller for more AIs and makes a project's setup reproducible.
+- [Numbers dashboard](planned/numbers-dashboard.md): Every week an Action gathers the project's public numbers in a versioned file, `data/numeros.json`: downloads, stars, issues and submitted packs.
+- [Pack cover](planned/pack-cover.md): Each official pack can have a cover, like the box of a game expansion.
+- [Pack page](planned/pack-page.md): Each official pack gets its own page, `/packs/<id>`.
+- [Private catalog next to the public one](planned/private-catalog.md): The user or the team points Specialist Agent to their own Git repository, with items and packs in the same format as the catalog.
+- [Profile showcase](planned/profile-showcase.md): For those who do not know what to install: a `/perfis` page with profiles by task (web, video, games, data and writing), some curated in the repository and others sent by the community.
+- [Profile that enables only some of a connector's tools](planned/per-tool-profile.md): Today a profile enables the whole MCP connector or stashes the whole connector.
+- [Profiles and context screen](planned/profiles-screen.md): A new screen in the window, "Perfis", shows how much each AI (Claude Code, Cursor and Codex) loads in every conversation, lets the user build and edit profiles (which items stay enabled, which stay stashed) and apply a profile or go back to the previous state, always after the user confirms in the window.
+- [Quality score by evaluation](planned/eval-score.md): Each catalog skill gets a measured score: the same task runs without and with the skill, and the score shows the accuracy and the tokens spent in both.
+- [Ranking by real installs](planned/install-ranking.md): Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else.
+- [Reference setups](planned/reference-setups.md): Shows how well-known people and teams set up their AI for web, video, data and other uses.
+- [Rules and instruction files](planned/rules-and-instructions.md): The user sees, measures and controls what the AIs read as instructions: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, the `.claude/rules` and `.cursor/rules` rules.
+- [Sandboxed MCP connector](planned/sandboxed-connector.md): The user installs an MCP connector from the catalog with limits they choose: no network or only the addresses on the list, only the folders they point to, and without the session's environment variables.
+- [Security report](planned/security-report.md): A command and a button generate the report of what is installed in the AIs of this computer: the seal of each item, what was left out of the catalog and the risk signs in the configuration.
+- [Security scan of every item](planned/full-catalog-scan.md): The daily read of the code starts to cover every catalog item, not only `plugin`, `mod`, `skill` and `mcp`.
+- [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the approved commit and exact versions.
+- [Shared pack](planned/shared-pack.md): Today the `?setup=<código>` link adds the items to the setup of whoever opens it, without showing what came and without asking.
+- [Shared profiles](planned/shared-profiles.md): The user exports a context controller profile as a code: the items that stay enabled, the ones that stay stashed and a note on what it is for.
+- [Signing, SBOM and provenance](planned/signing-and-sbom.md): The project package leaves the Release signed by the release itself and with the SBOM inside it.
+- [System tips](planned/system-tips.md): The window looks at what is installed and says, with the reason, where the AI can be made lighter or less confused: an enabled item with no use, two items that do the same thing, a global plugin that only one project uses, a high-cost item and an item that does not run on this PC.
+- [Team policy: allowlist, required item and audit](planned/team-policy.md): A policy file, in the project repository or on the machine, says which catalog items and which owners are allowed, forbidden or required.
+- [The AI explains the item in the conversation](planned/ai-explains-item.md): The MCP connector returns, in `get_item` and `install_plan`, the item's guide: how it works, what changes on the computer and what the check read and did not read.
+- [Weekly newsletter](planned/weekly-newsletter.md): Every Friday an Action builds the newsletter draft with what changed in the week's data and opens a pull request.
 
 <!-- indice:fim -->

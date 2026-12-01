@@ -1,80 +1,80 @@
-# Comunidade
+# Community
 
-Tudo da comunidade acontece de graça, dentro do GitHub. O site só mostra o que acontece lá. Quem participa precisa de uma conta grátis do GitHub. Discord fica para depois, quando o GitHub não der mais conta da conversa.
+Everything in the community happens for free, inside GitHub. The site only shows what happens there. Participants need a free GitHub account. Discord comes later, when GitHub can no longer handle the conversation.
 
-## O que já está pronto no repositório
+## What is already in the repository
 
-| Peça | Onde | Para quê |
+| Piece | Where | What for |
 |---|---|---|
-| Regras para contribuir | [CONTRIBUTING.md](../CONTRIBUTING.md) | Como rodar, como sugerir um projeto, como mandar um pack, commits e regras da curadoria |
-| Código de conduta | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Contributor Covenant 2.1, com o contato hello@howlks.com |
-| Segurança | [SECURITY.md](../SECURITY.md) | Como relatar uma falha em particular |
-| Formulários de issue | `.github/ISSUE_TEMPLATE/` | Sugerir um projeto, enviar um pack, relatar um erro. Issue em branco desligada; dúvidas vão para as Discussions |
-| Modelo de pull request | `.github/pull_request_template.md` | Caixas de testes, segredos, licença e uso avançado |
-| Formulários das Discussions | `.github/DISCUSSION_TEMPLATE/` | Ideias, dúvidas e "mostre seu setup", com campos prontos |
-| Comentários nos pacotes | `apps/web/src/features/gaveta/Comentarios.tsx` | giscus, escondido até o config ter os quatro campos |
-| Página de apoio | `/apoie` no site | Pix e GitHub Sponsors do config; "em breve" enquanto estiverem vazios |
+| Contribution rules | [CONTRIBUTING.md](../CONTRIBUTING.md) | How to run it, how to suggest a project, how to send a pack, commits and curation rules |
+| Code of conduct | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Contributor Covenant 2.1, with the contact hello@howlks.com |
+| Security | [SECURITY.md](../SECURITY.md) | How to report a flaw privately |
+| Issue forms | `.github/ISSUE_TEMPLATE/` | Suggest a project, send a pack, report a bug. Blank issues turned off; questions go to Discussions |
+| Pull request template | `.github/pull_request_template.md` | Checkboxes for tests, secrets, license and advanced use |
+| Discussion forms | `.github/DISCUSSION_TEMPLATE/` | Ideas, questions and "mostre seu setup" (show your setup), with ready-made fields |
+| Comments on packages | `apps/web/src/features/gaveta/Comentarios.tsx` | giscus, hidden until the config has the four fields |
+| Support page | `/apoie` on the site | Pix and GitHub Sponsors from the config; "em breve" (Coming soon) while they are empty |
 
-## Antes de tornar o repositório público
+## Before making the repository public
 
-Ligue o **relato privado de vulnerabilidade** em **Settings > Code security > Private vulnerability reporting**. O `SECURITY.md` e o formulário de issue apontam para `https://github.com/Howlks/specialist-gerenciador/security/advisories/new`, que dá 404 enquanto ele estiver desligado. Ligue também a varredura de segredos com bloqueio no push, na mesma tela.
+Turn on **private vulnerability reporting** in **Settings > Code security > Private vulnerability reporting**. `SECURITY.md` and the issue form point to `https://github.com/Howlks/specialist-gerenciador/security/advisories/new`, which returns 404 while it is off. Also turn on secret scanning with push protection, on the same screen.
 
-## Ligar as Discussions
+## Turn on Discussions
 
-1. Em **Settings > General > Features**, marque **Discussions**.
-2. Crie (ou renomeie) as categorias. Os nomes dos arquivos em `.github/DISCUSSION_TEMPLATE/` precisam ser iguais ao *slug* da categoria:
+1. In **Settings > General > Features**, check **Discussions**.
+2. Create (or rename) the categories. The file names in `.github/DISCUSSION_TEMPLATE/` must match the category *slug*:
 
-   | Categoria | Slug | Formato | Para quê |
+   | Category | Slug | Format | What for |
    |---|---|---|---|
-   | Novidades | `novidades` | Anúncio | Versões, packs novos, mudança de regras |
-   | Dúvidas | `duvidas` | Pergunta e resposta | Ajuda para instalar e usar |
-   | Ideias | `ideias` | Aberta | Pedidos de recurso e de pack que ainda não existe |
-   | Mostre seu setup | `mostre-seu-setup` | Aberta | O que cada pessoa montou, com o código SA- |
-   | Pacotes | `pacotes` | Anúncio | Uma conversa por projeto do catálogo, aberta pelo giscus |
+   | Novidades (News) | `novidades` | Announcement | Versions, new packs, rule changes |
+   | Dúvidas (Questions) | `duvidas` | Question and answer | Help to install and use |
+   | Ideias (Ideas) | `ideias` | Open | Feature requests and requests for packs that do not exist yet |
+   | Mostre seu setup (Show your setup) | `mostre-seu-setup` | Open | What each user built, with the SA- code |
+   | Pacotes (Packages) | `pacotes` | Announcement | One conversation per catalog project, opened by giscus |
 
-3. Fixe uma conversa "Comece aqui" em Novidades, com as regras e o link do código de conduta.
+3. Pin a "Comece aqui" (Start here) conversation in Novidades, with the rules and the link to the code of conduct.
 
-## Ligar os comentários (giscus)
+## Turn on comments (giscus)
 
-Os comentários de cada pacote ficam guardados como respostas nas Discussions. O site só carrega o giscus quando a pessoa clica em "Ver comentários".
+The comments of each package are stored as replies in Discussions. The site only loads giscus when the user clicks "Ver comentários" (Show comments).
 
-1. Com o repositório público e as Discussions ligadas, instale o app giscus só neste repositório: <https://github.com/apps/giscus>.
-2. Abra <https://giscus.app>, informe `Howlks/specialist-gerenciador`, escolha a categoria **Pacotes** e o mapeamento "termo específico". A página mostra o `data-repo-id` e o `data-category-id`.
-3. Preencha em `data/config.json`:
+1. With the repository public and Discussions on, install the giscus app on this repository only: <https://github.com/apps/giscus>.
+2. Open <https://giscus.app>, enter `Howlks/specialist-gerenciador`, choose the **Pacotes** category and the "specific term" mapping. The page shows the `data-repo-id` and the `data-category-id`.
+3. Fill in `data/config.json`:
    ```json
    "comunidade": {
     "repositorio": "",
     "giscus": { "repo": "Howlks/specialist-gerenciador", "repoId": "R_...", "categoria": "Pacotes", "categoriaId": "DIC_..." }
    }
    ```
-4. Rode `npm test` e publique o site. Com os quatro campos preenchidos, a ficha de cada pacote ganha a área de comentários e a política de privacidade ganha a seção "Comentários". Com qualquer campo vazio, nada aparece.
+4. Run `npm test` and publish the site. With the four fields filled in, each package's page gets the comments area and the privacy policy gets the "Comentários" (Comments) section. With any field empty, nothing shows.
 
-Cada pacote usa o termo fixo `pacote:<id>` (por exemplo `pacote:ollama`). Assim, mudar o endereço da página não perde os comentários.
+Each package uses the fixed term `pacote:<id>` (for example `pacote:ollama`). So changing the page address does not lose the comments.
 
-## Apoio: Pix e GitHub Sponsors
+## Support: Pix and GitHub Sponsors
 
-Os dois ficam em `apoio` no `data/config.json`. Vazio, a página `/apoie` mostra "em breve", sem link.
+Both live in `apoio` in `data/config.json`. Empty, the `/apoie` page shows "em breve" (Coming soon), with no link.
 
-- **Pix:** use uma chave aleatória (nunca CPF nem telefone). O QR Code e o copia e cola são gerados no navegador, sem serviço de fora. Teste com R$ 1 antes de divulgar.
-- **GitHub Sponsors:** `apoio.githubSponsors` é a **única** configuração de dono. Ela liga o botão do site. Depois de preencher, troque o `custom:` do `.github/FUNDING.yml` por `github: [<conta>]`.
-- **Pro:** fica fechado enquanto `pro.ligado` for `false` (o padrão), mesmo com o Sponsors preenchido para doações. Com `true`, o `specialist-agent pro instalar` passa a baixar `<conta patrocinada>/specialist-agent-pro`, porque o GitHub Sponsors só dá acesso a repositório da conta patrocinada.
-- **Decisão pendente do dono:** patrocinar a conta pessoal (`HerbertJulio`) ou a organização (`Howlks`). Enquanto não decidir, o campo fica vazio e o Pro continua fechado.
+- **Pix:** use a random key (never a CPF or a phone number). The QR code and the copy-and-paste code are generated in the browser, with no outside service. Test with R$ 1 before announcing it.
+- **GitHub Sponsors:** `apoio.githubSponsors` is the **only** owner setting. It turns on the site's button. After filling it in, replace the `custom:` in `.github/FUNDING.yml` with `github: [<conta>]`.
+- **Pro:** stays closed while `pro.ligado` is `false` (the default), even with Sponsors filled in for donations. With `true`, `specialist-agent pro instalar` starts downloading `<conta patrocinada>/specialist-agent-pro`, because GitHub Sponsors only gives access to repositories of the sponsored account.
+- **Pending owner decision:** sponsor the personal account (`HerbertJulio`) or the organization (`Howlks`). Until this is decided, the field stays empty and Pro stays closed.
 
-## Curadoria dos packs da comunidade
+## Curation of community packs
 
-| Etapa | Rótulo | Quem |
+| Stage | Label | Who |
 |---|---|---|
-| Chegou | `pack` (automático) | Formulário "Enviar um pack" |
-| Aprovado | `aprovado` | Curadoria. A Action **Vitrine da comunidade** monta `data/comunidade.json` e o site publica |
-| Recusado | fecha a issue, com a resposta explicando o motivo | Curadoria |
+| Arrived | `pack` (automatic) | "Enviar um pack" (Send a pack) form |
+| Approved | `aprovado` | Curation. The **Vitrine da comunidade** Action builds `data/comunidade.json` and the site publishes |
+| Rejected | close the issue, with a reply explaining why | Curation |
 
-Pack editado (texto ou título) depois do último `aprovado`, por quem não aprovou, sai da vitrine na próxima execução da Action, mesmo que o rótulo continue lá: o `scripts/comunidade.mjs` lê o histórico de edições pela API GraphQL do GitHub (por isso pede `GITHUB_TOKEN`). Para aprovar de novo, tire e ponha o rótulo `aprovado`.
+A pack edited (text or title) after the last `aprovado`, by someone other than the approver, leaves the showcase on the next run of the Action, even if the label is still there: `scripts/comunidade.mjs` reads the edit history through the GitHub GraphQL API (that is why it needs `GITHUB_TOKEN`). To approve again, remove and re-add the `aprovado` label.
 
-Pacotes de uso avançado entram na vitrine só com o aviso de risco de cada item (veja [CURATION.md](CURATION.md#uso-avançado)).
+Advanced-use packages enter the showcase only with the risk warning of each item (see [CURATION.md](CURATION.md#advanced-use)).
 
-## Moderação
+## Moderation
 
-- Regras escritas: o código de conduta e a conversa "Comece aqui".
-- Ferramentas grátis do GitHub: esconder comentário, travar conversa, bloquear a pessoa na organização e limitar a interação por um tempo.
-- Nunca peça chave, senha ou `.env` em comentário. Se alguém colar, esconda na hora e avise a pessoa para trocar.
-- Link de afiliado nunca entra em issue, discussão ou comentário.
+- Written rules: the code of conduct and the "Comece aqui" (Start here) conversation.
+- Free GitHub tools: hide a comment, lock a conversation, block the user in the organization and limit interaction for a while.
+- Never ask for a key, password or `.env` in a comment. If someone pastes one, hide it right away and tell the user to rotate it.
+- Affiliate links never go into an issue, discussion or comment.

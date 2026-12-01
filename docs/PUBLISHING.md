@@ -15,10 +15,10 @@ The same goes for the old address `HerbertJulio/specialist-agent`, which only re
 
 So that nothing goes out by accident when the repository becomes public, the Actions that publish, release a version or write to the repository **only run by themselves with the variable `SA_AUTOMACAO=ligada`**. Without it, push, schedule and issue events do nothing in them. **Run workflow** (Actions tab) always runs, because it is you asking.
 
-| Action | Runs by itself on | Lock | Secrets and permissions |
+| Action | Runs by itself on | Gate | Secrets and permissions |
 |---|---|---|---|
 | **Lançar versão** | push to `v3` or `main` with `feat`, `fix`, `perf`, `refactor` or `revert` | `SA_AUTOMACAO=ligada`; the npm step also needs `SA_NPM=ligado` | `GITHUB_TOKEN` (automatic), npm trusted publishing (OIDC, no secret). Optional: `SA_GOOGLE_DESKTOP_SECRET` (Google sign-in; does not exist yet). |
-| **Publicar o site** | push that changes the site or the data, and after the two below | `SA_AUTOMACAO=ligada` (when called by Lançar versão, it follows that lock) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. |
+| **Publicar o site** | push that changes the site or the data, and after the two below | `SA_AUTOMACAO=ligada` (when called by Lançar versão, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. |
 | **Atualizar catálogo** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access (writes to `v3`) |
 | **Vitrine da comunidade** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
 | **Descobrir projetos** | every Thursday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (opens an issue) |
@@ -26,7 +26,7 @@ So that nothing goes out by accident when the repository becomes public, the Act
 
 Secrets left over from v2 that no v3 Action uses: `APP_ID`, `APP_PRIVATE_KEY` (the v2 release bot), `VITEPRESS_GA_ID` (the v2 site) and `NPM_TOKEN` (Lançar versão now publishes only through trusted publishing). They do not move to the organization by themselves; there is no need to create them.
 
-Before making the repository public, turn on private vulnerability reporting (see [COMMUNITY.md](COMMUNITY.md#antes-de-tornar-o-repositório-público)): `SECURITY.md` points to it.
+Before making the repository public, turn on private vulnerability reporting (see [COMMUNITY.md](COMMUNITY.md#before-making-the-repository-public)): `SECURITY.md` points to it.
 
 To turn the automation on, in **Settings > Secrets and variables > Actions > Variables**:
 
@@ -53,7 +53,7 @@ Commits with only `docs`, `ci`, `chore`, `test`, `style` or `build` do not relea
 2. **Publishing to npm without a token.** On [npmjs.com](https://www.npmjs.com/package/specialist-agent), open **Settings > Trusted Publisher**, choose **GitHub Actions** and fill in: owner `Howlks`, repository `specialist-gerenciador`, workflow file `lancar-versao.yml`. Version 3.2.0 was published with the old owner and repository (`HerbertJulio/specialist-agent`): switch it before the next version, otherwise npm refuses the publication. The `repository` field of `packages/cli/package.json` already names `Howlks/specialist-gerenciador`, which npm compares with the provenance. Done: the Action publishes with provenance and without a stored password; then create the variable `SA_NPM=ligado`. To send to npm a version that was released before that, open **Actions > Lançar versão > Run workflow** and fill the **npm** field with the tag (for example `v3.2.0`).
 3. **Google sign-in (optional).** Follow [ACCOUNT.md](ACCOUNT.md). Until it is set up, the sign-in button stays hidden.
 
-No store, no Microsoft or Apple developer account and no certificate are needed: the manager is installed by a command, in the user folder, and the package is checked by its sha256 (see [APP.md](APP.md)).
+No store, no Microsoft or Apple developer account and no certificate are needed: the manager is installed by a command, in the home folder, and the package is checked by its sha256 (see [APP.md](APP.md)).
 
 ## Owner transition
 

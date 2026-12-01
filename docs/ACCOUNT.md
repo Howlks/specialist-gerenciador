@@ -1,44 +1,44 @@
-# Conta e sincronização (Entrar com Google)
+# Account and sync (sign in with Google)
 
-Com a conta ligada, o que a pessoa escolhe no site aparece no gerenciador do computador, e o que o gerenciador instalou aparece no site. Tudo fica num arquivo na **pasta oculta do app no Google Drive da própria pessoa** (`appDataFolder`). Não existe servidor do Specialist Agent no meio, não existe banco de dados nosso e não há custo.
+With the account connected, what the user picks on the site shows up in the manager on the computer, and what the manager installed shows up on the site. Everything lives in one file in the **app's hidden folder in the user's own Google Drive** (`appDataFolder`). There is no Specialist Agent server in between, no database of ours and no cost.
 
-## O que fica salvo
+## What is saved
 
-Um arquivo `specialist-agent.json` com:
+One `specialist-agent.json` file with:
 
-- os itens do Meu setup (e os que saíram, para a remoção valer nos outros aparelhos);
-- cada computador com o gerenciador: nome, sistema, versão do gerenciador, um resumo da placa de vídeo e da memória, e a lista do que está instalado e ligado;
-- as skills preparadas para o Claude.ai na tela "Na web";
-- o idioma.
+- the items of My setup (and the ones that left it, so the removal applies on the other devices);
+- each computer with the manager: name, system, manager version, a summary of the GPU and memory, and the list of what is installed and enabled;
+- the skills prepared for Claude.ai on the "Na web" (On the web) screen;
+- the language.
 
-Nada de senha, conversa, arquivo pessoal ou histórico de navegação. O escopo `drive.appdata` só enxerga a pasta do próprio app: o Specialist Agent não consegue ver nenhum outro arquivo do Drive. A pessoa apaga tudo pelo botão **Apagar meus dados do Drive** (site ou gerenciador) ou em drive.google.com, Configurações, Gerenciar apps.
+No password, conversation, personal file or browsing history. The `drive.appdata` scope only sees the app's own folder: Specialist Agent cannot see any other file in the Drive. The user deletes everything with the **Apagar meus dados do Drive** (Delete my data from Drive) button (site or manager) or at drive.google.com, Settings, Manage apps.
 
-## Ligar o login (uma vez, uns 10 minutos, grátis)
+## Turn on sign-in (once, about 10 minutes, free)
 
-Enquanto os campos abaixo estiverem vazios, o botão de entrar não aparece no site nem no gerenciador.
+While the fields below are empty, the sign-in button does not show on the site or in the manager.
 
-1. Abra [console.cloud.google.com](https://console.cloud.google.com) com a sua conta Google e crie um projeto chamado **Specialist Agent**.
-2. Em **APIs e serviços > Biblioteca**, procure **Google Drive API** e clique em **Ativar**.
-3. Em **Google Auth Platform > Branding** (tela de consentimento OAuth), preencha:
-   - nome do app: Specialist Agent; e-mail de suporte: o seu;
-   - página inicial: `https://specialistagent.com.br`; política de privacidade: `https://specialistagent.com.br/privacidade.html`; termos: `https://specialistagent.com.br/termos.html`;
-   - domínio autorizado: `specialistagent.com.br`.
-4. Em **Público (Audience)**, escolha **Externo** e depois **Publicar app** (sai do modo de teste). Como o app só pede escopos não sensíveis, o Google não exige a verificação do app.
-5. Em **Acesso a dados (Data access)**, adicione os escopos `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` e `.../auth/drive.appdata`. Não adicione outros.
-6. Em **Clientes**, crie dois:
-   - **Aplicativo da Web** (o site): em **Origens JavaScript autorizadas**, ponha `https://specialistagent.com.br` e, para testar no seu computador, `http://localhost:4321`. Não precisa de URI de redirecionamento. Copie o **ID do cliente** para `data/config.json`, campo `conta.googleClientIdWeb`.
-   - **App para computador** (o gerenciador): copie o **ID do cliente** para `conta.googleClientIdDesktop`. A **chave secreta do cliente** não vai para o repositório: crie o segredo `SA_GOOGLE_DESKTOP_SECRET` em GitHub, Settings, Secrets and variables, Actions, e cole lá. A Action **Lançar versão** coloca a chave dentro do pacote na hora de gerar (para app instalado, o Google não trata essa chave como segredo de verdade; a proteção é o PKCE).
-7. Faça o commit do `data/config.json`. O site publica sozinho com o botão de entrar, e a próxima versão do gerenciador já sai com o login.
+1. Open [console.cloud.google.com](https://console.cloud.google.com) with your Google account and create a project named **Specialist Agent**.
+2. In **APIs & Services > Library**, search for **Google Drive API** and click **Enable**.
+3. In **Google Auth Platform > Branding** (OAuth consent screen), fill in:
+   - app name: Specialist Agent; support email: yours;
+   - home page: `https://specialistagent.com.br`; privacy policy: `https://specialistagent.com.br/privacidade.html`; terms: `https://specialistagent.com.br/termos.html`;
+   - authorized domain: `specialistagent.com.br`.
+4. In **Audience**, choose **External** and then **Publish app** (leaves testing mode). Since the app only asks for non-sensitive scopes, Google does not require app verification.
+5. In **Data access**, add the scopes `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` and `.../auth/drive.appdata`. Do not add others.
+6. In **Clients**, create two:
+   - **Web application** (the site): in **Authorized JavaScript origins**, put `https://specialistagent.com.br` and, to test on your computer, `http://localhost:4321`. No redirect URI is needed. Copy the **Client ID** to `data/config.json`, field `conta.googleClientIdWeb`.
+   - **Desktop app** (the manager): copy the **Client ID** to `conta.googleClientIdDesktop`. The **client secret** does not go into the repository: create the secret `SA_GOOGLE_DESKTOP_SECRET` in GitHub, Settings, Secrets and variables, Actions, and paste it there. The **Lançar versão** Action puts the key inside the package at build time (for an installed app, Google does not treat this key as a real secret; the protection is PKCE).
+7. Commit `data/config.json`. The site publishes by itself with the sign-in button, and the next manager version already ships with sign-in.
 
-### Opcional: nome e logo na tela do Google
+### Optional: name and logo on the Google screen
 
-Sem a verificação de marca, a tela do Google mostra o domínio em vez do nome e do logo. Para mostrar o nome e o logo, peça a verificação de marca em **Branding** (grátis): o Google pede para provar que o domínio é seu pelo [Google Search Console](https://search.google.com/search-console), com um registro TXT no Registro.br.
+Without brand verification, the Google screen shows the domain instead of the name and logo. To show the name and logo, request brand verification in **Branding** (free): Google asks you to prove the domain is yours through [Google Search Console](https://search.google.com/search-console), with a TXT record at Registro.br.
 
-## Como funciona por dentro
+## How it works inside
 
-| Onde | Como entra | Quanto tempo dura |
+| Where | How it signs in | How long it lasts |
 |---|---|---|
-| Site | Google Identity Services (janela do Google, modelo de token, sem servidor). | O token vale cerca de 1 hora. Depois, um clique em **Sincronizar** pede outro; se a pessoa já autorizou, a janela abre e fecha sozinha. |
-| Gerenciador | Navegador padrão do sistema, volta para `http://127.0.0.1:<porta>` com PKCE (o jeito recomendado pelo Google para apps instalados). | Até a pessoa sair. O token de renovação fica em `~/.specialist-agent/conta/`, num arquivo que só o usuário lê (permissão 600), como fazem o `gh` e o `gcloud`. |
+| Site | Google Identity Services (Google window, token model, no server). | The token lasts about 1 hour. After that, one click on **Sincronizar** (Sync) asks for another; if the user already authorized, the window opens and closes by itself. |
+| Manager | The system's default browser, returning to `http://127.0.0.1:<porta>` with PKCE (the way Google recommends for installed apps). | Until the user signs out. The refresh token stays in `~/.specialist-agent/conta/`, in a file only the user can read (permission 600), as `gh` and `gcloud` do. |
 
-A junção dos dados é feita item a item: o que mudou por último vence, então site e gerenciador podem salvar em qualquer ordem e em qualquer aparelho. O código está em `packages/sync` (com testes) e é o mesmo no site e no gerenciador.
+The data is merged item by item: the last change wins, so the site and the manager can save in any order and on any device. The code is in `packages/sync` (with tests) and is the same on the site and in the manager.

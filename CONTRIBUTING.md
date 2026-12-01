@@ -1,74 +1,74 @@
-# Como contribuir
+# How to contribute
 
-Obrigado por querer ajudar o Specialist Agent. Dá para contribuir sem programar: sugerindo um projeto para o catálogo, mandando um pack, relatando um erro ou ajudando nas [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Ao participar, você concorda com o [código de conduta](CODE_OF_CONDUCT.md).
+Thank you for wanting to help Specialist Agent. You can contribute without coding: suggesting a project for the catalog, sending a pack, reporting a bug or helping in [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). By taking part, you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
-*English summary at the end.*
+*Resumo em português no fim.*
 
-## Jeitos de ajudar
+## Ways to help
 
-| Quero... | Onde |
+| I want to... | Where |
 |---|---|
-| Tirar uma dúvida | Discussions > Dúvidas |
-| Pedir um recurso ou um pack que ainda não existe | Discussions > Ideias |
-| Sugerir um projeto do GitHub para o catálogo | [Issue "Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=sugerir-projeto.yml) |
-| Mandar o meu setup para a vitrine da comunidade | No site, em **Meu setup > Enviar para a vitrine** (abre a [issue "Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) já preenchida) |
-| Relatar um erro | [Issue "Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=erro.yml) |
-| Relatar uma falha de segurança | **Nunca em issue pública.** Veja [SECURITY.md](SECURITY.md) |
-| Mudar código ou documentação | Pull request (veja abaixo) |
+| Ask a question | Discussions > Dúvidas (Questions) |
+| Request a feature or a pack that does not exist yet | Discussions > Ideias (Ideas) |
+| Suggest a GitHub project for the catalog | [Issue "Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=sugerir-projeto.yml) (Suggest a project) |
+| Send my setup to the community showcase | On the site, in **Meu setup (My setup) > Enviar para a vitrine** (opens the [issue "Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) (Send a pack) already filled in) |
+| Report a bug | [Issue "Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=erro.yml) (Report a bug) |
+| Report a security flaw | **Never in a public issue.** See [SECURITY.md](SECURITY.md) |
+| Change code or documentation | Pull request (see below) |
 
-## Regras da curadoria
+## Curation rules
 
-O catálogo só aponta para projetos públicos do GitHub; ele não guarda código de terceiros. Um projeto entra quando:
+The catalog only points to public GitHub projects; it does not store third-party code. A project gets in when:
 
-- tem **500 estrelas ou mais** (mods do Claude Code podem entrar antes, com o selo de projeto novo);
-- o README explica como instalar no **Windows ou no Mac**;
-- a licença está clara no repositório (projeto sem licença ou com licença não comercial entra só com o aviso no campo `note`);
-- está ativo (projeto parado há mais de um ano ganha o selo "sem atualização"; arquivado sai dos packs).
+- it has **500 stars or more** (Claude Code mods can get in earlier, with the new-project seal);
+- the README explains how to install on **Windows or Mac**;
+- the license is clear in the repository (a project without a license or with a non-commercial license only gets in with the warning in the `note` field);
+- it is active (a project stale for more than a year gets the "sem atualização" (stale) seal; an archived one leaves the packs).
 
-Não entra:
+What does not get in:
 
-- o que serve para piratear, burlar licença ou pagamento, trapacear em jogo online, invadir sistemas de outras pessoas, espalhar malware ou coletar dados pessoais sem consentimento;
-- clonagem de voz ou de rosto sem um aviso claro de consentimento.
+- anything for piracy, bypassing licenses or payment, cheating in online games, breaking into other people's systems, spreading malware or collecting personal data without consent;
+- voice or face cloning without a clear consent warning.
 
-Projetos de **uso duplo** (engenharia reversa, análise de malware, teste de segurança, mods que mexem em jogos instalados) podem entrar marcados como **uso avançado**, com o aviso de risco em português e em inglês. O formato está em [docs/CURATION.md](docs/CURATION.md#uso-avançado).
+**Dual-use** projects (reverse engineering, malware analysis, security testing, mods that change installed games) can get in marked as **advanced use**, with the risk warning in Portuguese and in English. The format is in [docs/CURATION.md](docs/CURATION.md#advanced-use).
 
-Apoio e links de afiliado **nunca** mudam a ordem, as estrelas, os filtros ou a entrada de um projeto. A curadoria olha as sugestões uma vez por semana.
+Support and affiliate links **never** change the order, the stars, the filters or the entry of a project. Curation reviews the suggestions once a week.
 
-### Packs da comunidade
+### Community packs
 
-1. Monte o setup no site e clique em **Enviar para a vitrine**.
-2. O GitHub abre o formulário já com o código `SA-` e os itens. Conte para que serve o pack e marque as caixas das regras.
-3. A issue nasce com o rótulo `pack`. Quando a curadoria aprova, ela ganha o rótulo `aprovado` e o pack aparece na vitrine do site com o seu usuário do GitHub.
-4. Se o texto ou o título mudar depois da aprovação, por alguém que não é quem aprovou, o pack sai da vitrine até a curadoria aprovar de novo.
+1. Build the setup on the site and click **Enviar para a vitrine**.
+2. GitHub opens the form already with the `SA-` code and the items. Say what the pack is for and check the rule boxes.
+3. The issue is created with the `pack` label. When curation approves it, it gets the `aprovado` label and the pack shows in the site's showcase with your GitHub user.
+4. If the text or the title changes after the approval, by someone other than the approver, the pack leaves the showcase until curation approves it again.
 
-## Rodar no seu computador
+## Run on your computer
 
-Precisa do [Node.js](https://nodejs.org) 24 (ou 22.22 em diante). Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+It needs [Node.js](https://nodejs.org) 24 (or 22.22 and later). Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```bash
 npm install
-npm run dev        # site em http://localhost:4321
-npm run app        # gerenciador direto do código
-npm test           # valida o catálogo, gera o site e roda todos os testes
-npm run typecheck  # confere os tipos
+npm run dev        # site at http://localhost:4321
+npm run app        # manager straight from the code
+npm test           # validates the catalog, builds the site and runs all the tests
+npm run typecheck  # checks the types
 ```
 
 ## Pull requests
 
-- Uma mudança por pull request, com testes quando mexer em código.
-- `npm test` e `npm run typecheck` precisam passar. O GitHub roda os mesmos testes e instala o agente de verdade no Windows, no Mac e no Linux.
-- Commits no padrão [Conventional Commits](https://www.conventionalcommits.org): `feat(catalogo): ...`, `fix(agente): ...`, `docs: ...`. O tipo decide a próxima versão (`feat` e `fix` lançam versão; `docs`, `chore`, `ci`, `test` não).
-- Assine os commits com `git commit -s` ([Developer Certificate of Origin](https://developercertificate.org)): a linha `Signed-off-by` diz que você tem o direito de mandar aquele código.
-- Nunca mande chave, senha, token ou arquivo `.env`.
-- Texto para quem usa sempre em português e em inglês. Código e nomes em inglês ou português, seguindo o arquivo que você está mudando.
-- Nada de `next/*` fora de `apps/web`, nem cor fixa fora dos tokens da marca.
+- One change per pull request, with tests when it touches code.
+- `npm test` and `npm run typecheck` must pass. GitHub runs the same tests and really installs the agent on Windows, Mac and Linux.
+- Commits in the [Conventional Commits](https://www.conventionalcommits.org) pattern: `feat(catalogo): ...`, `fix(agente): ...`, `docs: ...`. The type decides the next version (`feat` and `fix` release a version; `docs`, `chore`, `ci`, `test` do not).
+- Sign the commits with `git commit -s` ([Developer Certificate of Origin](https://developercertificate.org)): the `Signed-off-by` line says you have the right to send that code.
+- Never send a key, password, token or `.env` file.
+- Text for users always in Portuguese and in English. Code and names in English or Portuguese, following the file you are changing.
+- No `next/*` outside `apps/web`, and no hard-coded color outside the brand tokens.
 
-## Licença das contribuições
+## License of contributions
 
-Ao contribuir, você concorda que o seu código entra sob a licença [MIT](LICENSE) e o seu texto ou dado do catálogo sob a [CC BY 4.0](LICENSE-CONTENT.md), as mesmas do projeto. O nome e os logos do Specialist Agent não são licenciados ([BRAND.md](BRAND.md)).
+By contributing, you agree that your code enters under the [MIT](LICENSE) license and your text or catalog data under [CC BY 4.0](LICENSE-CONTENT.md), the same as the project. The Specialist Agent name and logos are not licensed ([BRAND.md](BRAND.md)).
 
 ---
 
-## English summary
+## Resumo em português
 
-Questions and ideas go to [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Suggest a catalog project, send a community pack or report a bug with the issue forms; report security issues privately (see [SECURITY.md](SECURITY.md)). Projects need 500+ stars, install instructions for Windows or Mac and a clear license; nothing for piracy, cheating in online games, attacking other people's systems or malware. Dual-use tools may be listed as **advanced use** with a risk warning in Portuguese and English. Pull requests need `npm test` and `npm run typecheck` to pass, Conventional Commits and a DCO sign-off (`git commit -s`). Code contributions are MIT, catalog data and docs are CC BY 4.0.
+Dúvidas e ideias vão para as [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Sugira um projeto para o catálogo, mande um pack da comunidade ou relate um erro pelos formulários de issue; falhas de segurança, só em particular (veja [SECURITY.md](SECURITY.md)). Projetos precisam de 500 estrelas ou mais, instruções de instalação para Windows ou Mac e licença clara; nada de pirataria, trapaça em jogo online, ataque a sistemas de outras pessoas ou malware. Ferramentas de uso duplo podem entrar como **uso avançado**, com aviso de risco em português e em inglês. Pull requests precisam passar no `npm test` e no `npm run typecheck`, seguir os Conventional Commits e ter a assinatura DCO (`git commit -s`). Código entra como MIT; dados do catálogo e documentação, como CC BY 4.0.

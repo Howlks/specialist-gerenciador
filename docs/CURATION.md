@@ -1,23 +1,23 @@
-# Curadoria do catálogo
+# Catalog curation
 
-## Regras da vitrine
+## Showcase rules
 
-- Entra o projeto com 500 estrelas ou mais e instalação conferida no README.
-- Mods do Claude Code podem entrar antes, com o aviso de projeto novo, porque são recentes.
-- Projeto parado há mais de um ano ganha o selo "sem atualização". Projeto arquivado sai dos packs; o item pode ficar no catálogo para o gerenciador avisar quem já tem que ele foi descontinuado.
-- Apoio e links de afiliado nunca mudam nada disso.
-- Projeto de uso duplo (engenharia reversa, análise de malware, teste de segurança, mods que mexem em jogos instalados) entra marcado como **uso avançado**, com o aviso de risco. Veja abaixo.
+- A project enters with 500 stars or more and an install method checked in the README.
+- Claude Code mods can enter earlier, with the new-project warning, because they are recent.
+- A project stale for more than a year gets the "sem atualização" (stale) seal. An archived project leaves the packs; the item can stay in the catalog so the manager tells those who already have it that it was discontinued.
+- Support and affiliate links never change any of this.
+- A dual-use project (reverse engineering, malware analysis, security testing, mods that change installed games) enters marked as **advanced use**, with the risk warning. See below.
 
-## Toda semana
+## Every week
 
-Na quinta, a Action **Descobrir projetos** abre uma issue com candidatos. Para cada um:
+On Thursday, the **Descobrir projetos** Action opens an issue with candidates. For each one:
 
-1. Leia o README, a licença e o jeito de instalar no Windows e no Mac.
-2. Se entrar, adicione o projeto em `data/catalogo.json` (veja o formato abaixo).
-3. Se não servir, ponha o `dono/projeto` em `data/ignorados.json` para não aparecer de novo.
-4. Rode `npm run atualizar` (com `GITHUB_TOKEN`) ou espere a segunda-feira, e depois `npm test`.
+1. Read the README, the license and the way to install on Windows and on Mac.
+2. If it gets in, add the project to `data/catalogo.json` (see the format below).
+3. If it does not fit, put the `dono/projeto` (owner/project) in `data/ignorados.json` so it does not show up again.
+4. Run `npm run atualizar` (with `GITHUB_TOKEN`) or wait for Monday, and then `npm test`.
 
-## Formato de um projeto
+## Format of a project
 
 ```json
 {
@@ -38,37 +38,37 @@ Na quinta, a Action **Descobrir projetos** abre uma issue com candidatos. Para c
 }
 ```
 
-| Campo | O que é |
+| Field | What it is |
 |---|---|
-| `kind` | Tipo: `plugin`, `mod`, `skill`, `mcp`, `app`, `lib` ou `cli` |
-| `cats` | Categorias (lista em `categorias` no começo do arquivo) |
-| `env` | Onde funciona: `chat` (Claude no navegador), `ccweb` (Claude Code na web), `ccpc` (Claude Code no PC), `app` (programa no PC) |
-| `req` | Placa: `v` mínimo e `r` ideal em GB, `ram` em GB, `gpu` (`nvidia`, `nv+apple` ou `any`), `cpu: 1` se roda no processador, `cpuFast: 1` se roda bem nele |
-| `os` | Só quando falta algum sistema, por exemplo `{ "mac": 0 }` |
-| `need` | O que o instalador põe antes: `git`, `uv`, `node`, `ffmpeg`, `espeak`, `docker`, `claude` |
-| `deps` | Outros projetos do catálogo que precisam vir junto |
-| `official`, `house` | Selo de oficial (feito pela empresa dona do produto: Anthropic, Unity, Epic, Roblox, Supabase...) e de projeto da casa |
-| `note` | Algo importante, como licença não comercial |
-| `poderes` | De 2 a 4 frases curtas com o que dá para fazer com o projeto. Aparecem em "Mais detalhes" no Meu setup. Inglês em `en.poderes`. |
-| `videos` | Opcional, também nos packs. Vídeos de criadores no YouTube ou no Instagram: `[{ "url", "titulo", "criador", "canal", "idioma", "verificado" }]`. Veja [PREVIEW.md](PREVIEW.md#vídeos-de-criadores). |
-| `previa` | Opcional, também nos packs. O mesmo pedido sem e com o item: imagens `antes` e `depois`, clipe curto opcional e crédito com licença. Veja [PREVIEW.md](PREVIEW.md). |
-| `detect` | Opcional. Como o gerenciador reconhece o programa no computador: `{ "cmd": ["ollama"], "paths": { "mac": ["/Applications/Ollama.app"], "win": ["%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe"] } }`. Plugins, skills, conectores e pastas são reconhecidos sozinhos pelos comandos de instalação. |
-| `avancado`, `risco`, `rede` | Uso avançado. Veja [Uso avançado](#uso-avançado). |
-| `en` | Textos em inglês: `name` (só quando o nome é traduzível), `sub`, `what`, `run`, `note`, `msg`, `msgWin`, `msgMac`, `risco`, `rede`. Sem o campo, o site e o gerenciador mostram o português. |
+| `kind` | Type: `plugin`, `mod`, `skill`, `mcp`, `app`, `lib` or `cli` |
+| `cats` | Categories (list in `categorias` at the start of the file) |
+| `env` | Where it works: `chat` (Claude in the browser), `ccweb` (Claude Code on the web), `ccpc` (Claude Code on the PC), `app` (program on the PC) |
+| `req` | GPU: `v` minimum and `r` ideal in GB, `ram` in GB, `gpu` (`nvidia`, `nv+apple` or `any`), `cpu: 1` if it runs on the processor, `cpuFast: 1` if it runs well on it |
+| `os` | Only when a system is missing, for example `{ "mac": 0 }` |
+| `need` | What the installer puts in first: `git`, `uv`, `node`, `ffmpeg`, `espeak`, `docker`, `claude` |
+| `deps` | Other catalog projects that must come along |
+| `official`, `house` | Official seal (made by the company that owns the product: Anthropic, Unity, Epic, Roblox, Supabase...) and in-house project seal |
+| `note` | Something important, such as a non-commercial license |
+| `poderes` | From 2 to 4 short sentences with what you can do with the project. They show in "Mais detalhes" (More details) in My setup. English in `en.poderes`. |
+| `videos` | Optional, also in packs. Creator videos on YouTube or Instagram: `[{ "url", "titulo", "criador", "canal", "idioma", "verificado" }]`. See [PREVIEW.md](PREVIEW.md#creator-videos). |
+| `previa` | Optional, also in packs. The same request without and with the item: `antes` and `depois` images, an optional short clip and a credit with license. See [PREVIEW.md](PREVIEW.md). |
+| `detect` | Optional. How the manager recognizes the program on the computer: `{ "cmd": ["ollama"], "paths": { "mac": ["/Applications/Ollama.app"], "win": ["%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe"] } }`. Plugins, skills, connectors and folders are recognized by themselves from the install commands. |
+| `avancado`, `risco`, `rede` | Advanced use. See [Advanced use](#advanced-use). |
+| `en` | English texts: `name` (only when the name is translatable), `sub`, `what`, `run`, `note`, `msg`, `msgWin`, `msgMac`, `risco`, `rede`. Without the field, the site and the manager show the Portuguese. |
 
-### Tipos de instalação (`i.t`)
+### Install types (`i.t`)
 
-| Tipo | Campos | O que o instalador faz |
+| Type | Fields | What the installer does |
 |---|---|---|
-| `cmd` | `c` (lista) | Roda os comandos em ordem |
-| `one` | `win`, `mac` | Um comando por sistema |
-| `pip` | `dir`, `pkgs` | Cria um ambiente Python com o uv e instala os pacotes |
-| `repo` | `url`, `dir`, `all`, `venv`, `pipLocal`, `msg` | Clona o repositório e roda os passos |
-| `skilldir` | `url`, `dir` | Clona uma skill em `~/.claude/skills` |
-| `open` | `win`, `mac`, `msg` | Abre a página de download (passo manual) |
-| `info` | `msg` | Só mostra uma instrução (passo manual) |
+| `cmd` | `c` (list) | Runs the commands in order |
+| `one` | `win`, `mac` | One command per system |
+| `pip` | `dir`, `pkgs` | Creates a Python environment with uv and installs the packages |
+| `repo` | `url`, `dir`, `all`, `venv`, `pipLocal`, `msg` | Clones the repository and runs the steps |
+| `skilldir` | `url`, `dir` | Clones a skill into `~/.claude/skills` |
+| `open` | `win`, `mac`, `msg` | Opens the download page (manual step) |
+| `info` | `msg` | Only shows an instruction (manual step) |
 
-## Formato de um pack
+## Format of a pack
 
 ```json
 {
@@ -82,16 +82,16 @@ Na quinta, a Action **Descobrir projetos** abre uma issue com candidatos. Para c
 }
 ```
 
-| Campo | O que é |
+| Field | What it is |
 |---|---|
-| `tema` | Um dos temas de `temas` no começo do arquivo: `terminal`, `jogos`, `design`, `midia`, `dev` ou `local`. O site e o gerenciador filtram os packs por ele. |
-| `pitch` | Uma linha de marketing, curta, que aparece em destaque no card do pack. |
-| `avancado`, `risco` | Pack de uso avançado, com o aviso de risco do pack. Veja [Uso avançado](#uso-avançado). |
-| `en` | O nome, o objetivo, o pitch e o `risco` em inglês. |
+| `tema` | One of the themes in `temas` at the start of the file: `terminal`, `jogos`, `design`, `midia`, `dev` or `local`. The site and the manager filter the packs by it. |
+| `pitch` | A short marketing line, highlighted on the pack card. |
+| `avancado`, `risco` | Advanced-use pack, with the pack's risk warning. See [Advanced use](#advanced-use). |
+| `en` | The name, the goal, the pitch and the `risco` in English. |
 
-## Uso avançado
+## Advanced use
 
-Projetos que podem causar dano quando usados sem cuidado ou sem permissão ficam no catálogo marcados como **uso avançado**. Hoje são o tema `reversa` (os 5 packs) e os itens `remnux-mcp`, `ctf-skills`, `apktool`, `frida`, `objection`, `android-re`, `reverse-api`, `mitmproxy2swagger`, `universal-modder` e `x64dbg-mcp`.
+Projects that can cause harm when used carelessly or without permission stay in the catalog marked as **advanced use**. Today these are the `reversa` theme (the 5 packs) and the items `remnux-mcp`, `ctf-skills`, `apktool`, `frida`, `objection`, `android-re`, `reverse-api`, `mitmproxy2swagger`, `universal-modder` and `x64dbg-mcp`.
 
 ```json
 {
@@ -103,18 +103,18 @@ Projetos que podem causar dano quando usados sem cuidado ou sem permissão ficam
 }
 ```
 
-| Campo | O que é |
+| Field | What it is |
 |---|---|
-| `avancado` | `1` liga o aviso. Vale para itens e para packs. |
-| `risco` | Obrigatório com `avancado`. De 20 a 500 letras, para quem não é técnico: o que pode dar errado e a regra de uso. Inglês em `en.risco`. |
-| `rede` | Só itens, e só quando o programa escuta na rede por padrão: o que fica exposto e o passo para restringir (por exemplo, trocar para `127.0.0.1`). Inglês em `en.rede`. |
+| `avancado` | `1` turns on the warning. Applies to items and to packs. |
+| `risco` | Required with `avancado`. From 20 to 500 characters, for non-technical users: what can go wrong and the rule of use. English in `en.risco`. |
+| `rede` | Items only, and only when the program listens on the network by default: what is exposed and the step to restrict it (for example, switching to `127.0.0.1`). English in `en.rede`. |
 
-Item que só existe em packs de uso avançado (como a Ghidra, que só está nos packs `reversa-*`) herda o aviso do pack, mesmo instalado sozinho, por um código SA- ou pelo "completar pack". Item que também está num pack comum (como o Chrome DevTools) não herda.
+An item that only exists in advanced-use packs (such as Ghidra, which is only in the `reversa-*` packs) inherits the pack's warning, even when installed alone, through an SA- code or through "complete pack". An item that is also in a regular pack (such as Chrome DevTools) does not inherit it.
 
-Onde o aviso aparece:
+Where the warning shows:
 
-- **Site:** selo "Uso avançado" no cartão, aviso completo na ficha do item, aviso no cartão do pack (inclusive em pack comum que tem um item marcado) e no painel de instalação do Meu setup.
-- **Gerenciador:** selo no Descobrir, na gaveta e no pack; no plano de instalação, o botão de instalar só libera depois da caixa "Li os avisos de uso avançado".
-- **Terminal:** o aviso sai antes da pergunta de instalar. Com `--sim`, o terminal recusa e pede `--sim --avancado`. O `catalogo <id>` e o `combos` mostram o selo, e o conector MCP devolve o aviso em `get_item` e `install_plan`.
+- **Site:** "Uso avançado" (Advanced use) seal on the card, full warning on the item page, warning on the pack card (including a regular pack that has a marked item) and in the install panel of My setup.
+- **Manager:** seal in Discover, in the drawer and in the pack; in the install plan, the install button is only enabled after the "Li os avisos de uso avançado" (I read the advanced-use warnings) checkbox.
+- **Terminal:** the warning prints before the install question. With `--sim`, the terminal refuses and asks for `--sim --avancado`. `catalogo <id>` and `combos` show the seal, and the MCP connector returns the warning in `get_item` and `install_plan`.
 
-Antes de salvar, rode `npm test`. Ele avisa id repetido, categoria errada, pack com item que não existe, instalação incompleta e aviso de uso avançado sem o texto em português ou em inglês.
+Before saving, run `npm test`. It warns about a repeated id, a wrong category, a pack with an item that does not exist, an incomplete install and an advanced-use warning without the Portuguese or English text.
