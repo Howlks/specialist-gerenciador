@@ -49,7 +49,7 @@ R24. Os textos novos saem em português e em inglês. O modo demonstração tem 
 - `apps/gerenciador/src/interface/src/features/perfis/` (novo) — `PerfisScreen`, abas, editor, `PerfilModal`; `apps/gerenciador/src/interface/src/features/shell/views.ts:12` e `apps/gerenciador/src/interface/src/features/shell/Sidebar.tsx:11` — a tela e o item do menu; `apps/gerenciador/src/interface/src/state/store.ts:26` — `View` e `Modal`; `apps/gerenciador/src/interface/src/state/request-actions.ts:65` — `openRequest`
 - `apps/gerenciador/src/interface/src/api/demo/index.ts:129` — chamadas de demonstração; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` e `apps/gerenciador/src/interface/src/i18n/en/base.ts` — textos
 - `packages/core/src/node/controlador/controlador.ts:416` — `mudarFixos` e novas gravações de `perfis.json` (R5, R10, R14); `:202` — `planoPerfil` aceita rascunho
-- `packages/cli/src/commands/perfil.ts:63` — pergunta e pedido (R22); `packages/cli/src/agente/abrir.ts:73` e `packages/cli/src/agente/processo.ts:64` — `pedirAoAgente` devolve o corpo; `packages/cli/src/mcp/controlador.ts:48` — R23
+- `packages/cli/src/commands/perfil.ts:63` — pergunta e pedido (R22); `packages/cli/src/agente/abrir.ts:77` e `packages/cli/src/agente/processo.ts:94` — `pedirAoAgente` devolve o corpo; `packages/cli/src/mcp/controlador.ts:48` — R23
 
 ## Testes
 
@@ -64,7 +64,7 @@ R24. Os textos novos saem em português e em inglês. O modo demonstração tem 
 - As duas contas de tokens de skill divergem: `apps/gerenciador/src/agente/scanner.ts:95` e `packages/core/src/controlador/tokens.ts:15`. A tela Perfis usa a do núcleo; Instalados, a outra.
 - `perfil` aplica sem perguntar (`packages/cli/src/commands/perfil.ts:63`) e o `--sim` é recusado por `checkFlags` (`packages/cli/src/args.ts:126`).
 - `mudarFixos` lê `perfis.json` ilegível como `{}` e regrava o arquivo só com `fixos` (`packages/core/src/node/controlador/controlador.ts:420`); `configPerfis` descarta `orcamento` e `ferramentas` (`:98-101`).
-- `/api/pedido` só aceita ids do catálogo e `chamarAgente` só devolve `r.ok` (`apps/gerenciador/src/agente/servidor.ts:315`, `packages/cli/src/agente/processo.ts:71`).
+- `/api/pedido` só aceita ids do catálogo e `chamarAgente` só devolve `r.ok` (`apps/gerenciador/src/agente/servidor.ts:315`, `packages/cli/src/agente/processo.ts:104`).
 - O catálogo não tem custo em tokens do item não instalado (`planejado/conselheiro.md`, "Falhas conhecidas"); até entrar, a coluna mostra `—`.
 - suspeita: terminal e agente gravam `manifesto.json` sem trava, e dois `perfil` ao mesmo tempo podem perder o `antes` (`packages/core/src/node/controlador/biblioteca.ts:82`).
 - Fora desta spec: guardar, devolver, ligar e remover item solto pela tela; medir conector pela janela (roda processo); exportar e importar perfil pela tela (`planejado/perfis-compartilhados.md`, sem spec dona ainda); confirmar `copia enviar` e `trazer` na janela e perfil ativo na cópia (`planejado/backup-em-git.md`; sem spec dona ainda, entrariam como tipo novo de pedido de R20); custo do projeto aberto e o limite do `specialist.json` (a janela não tem projeto); `--ia todas` pela janela; IAs além das três.

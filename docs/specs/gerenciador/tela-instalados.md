@@ -39,7 +39,7 @@ R22. Se nada sobra depois da busca e dos filtros, a tabela mostra a linha `f.non
 - `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:13` — sugestões
 - `apps/gerenciador/src/interface/src/features/installed/ChosenOnSite.tsx:8` — escolhidos no site
 - `apps/gerenciador/src/interface/src/state/derived.ts:10` — situação, contagens, nome, versão e uso
-- `apps/gerenciador/src/interface/src/state/actions.ts:152` — verificar; `:156` — atualizar; `:161` — atualizar tudo; `:168` — ligar/desligar
+- `apps/gerenciador/src/interface/src/state/actions.ts:152` — verificar; `:161` — atualizar; `:166` — atualizar tudo; `:173` — ligar/desligar
 - `apps/gerenciador/src/interface/src/state/events.ts:13` — evento de tarefa que tira o item de ocupado
 - `apps/gerenciador/src/agente/rpc.ts:143` — `update`; `:157` — `toggle` no agente
 

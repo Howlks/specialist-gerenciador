@@ -31,7 +31,7 @@ R17. Sair da tela limpa o `#`, mas o filtro continua guardado. Ao voltar, o `#` 
 - `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:97` — a tela
 - `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:89` — filtro no `#`
 - `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:32` — o cartão
-- `apps/gerenciador/src/interface/src/state/store.ts:120` — leitura do `#descobrir`
+- `apps/gerenciador/src/interface/src/state/store.ts:124` — leitura do `#descobrir`
 - `apps/gerenciador/src/interface/src/hooks/useVerdict.ts` — veredito do PC
 - `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — regra do veredito na janela
 - `packages/core/src/filtros.ts` — o filtro
