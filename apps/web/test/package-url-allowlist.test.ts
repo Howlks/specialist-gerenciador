@@ -40,6 +40,18 @@ const REJECTED = [
   'https://user@GitHub.com:443/Howlks/specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
   'https://github.com/Howlks/specialist-agent/../specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
   'https://github.com/Howlks/./specialist-gerenciador/releases/download/v3.3.0/specialist-agent-3.3.0.tgz',
+  // The tag and file segments only take the real release shape: fetch and Invoke-WebRequest turn `\` into `/`,
+  // decode `%2e` and resolve dot segments, which would lead to another repository.
+  release('Howlks/specialist-gerenciador', '..\\..\\..\\..\\Howlks\\specialist-agent\\releases\\download\\v1.0.0/specialist-agent-1.0.0.tgz'),
+  release('Howlks/specialist-gerenciador', '..%5C..%5C..%5C..%5CHowlks%5Cspecialist-agent%5Creleases%5Cdownload%5Cv1.0.0/specialist-agent-1.0.0.tgz'),
+  release('Howlks/specialist-gerenciador', '%2e%2e/%2e%2e/%2e%2e/%2e%2e/Howlks/specialist-agent/releases/download/v1.0.0/specialist-agent-1.0.0.tgz'),
+  release('Howlks/specialist-gerenciador', '%2e%2e/specialist-agent-3.3.0.tgz'),
+  release('Howlks/specialist-gerenciador', '../specialist-agent-3.3.0.tgz'),
+  release('Howlks/specialist-gerenciador', 'v3.3.0/..tgz'),
+  release('Howlks/specialist-gerenciador', 'v3.3.0/%2e.tgz'),
+  release('Howlks/specialist-gerenciador', 'v3.3.0/a\\..\\..\\b.tgz'),
+  release('Howlks/specialist-gerenciador', 'v3.3/specialist-agent-3.3.0.tgz'),
+  release('Howlks/specialist-gerenciador', 'latest/specialist-agent-3.3.0.tgz'),
   '',
 ]
 

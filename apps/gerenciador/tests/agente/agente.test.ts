@@ -310,6 +310,9 @@ describe('pacote do agente', () => {
     expect(urlDoPacote('http://github.com/Howlks/specialist-gerenciador/releases/download/v3.3.0/a.tgz')).toBe(false)
     expect(urlDoPacote('https://github.com/Howlks/specialist-gerenciador/releases/download/v3.3.0/extra/a.tgz')).toBe(false)
     expect(urlDoPacote('https://github.com/Howlks/specialist-gerenciador/releases/download/v3.3.0/a.zip')).toBe(false)
+    // fetch turns `\` into `/` and resolves `..`: this would download from Howlks/specialist-agent.
+    expect(urlDoPacote('https://github.com/Howlks/specialist-gerenciador/releases/download/..\\..\\..\\..\\Howlks\\specialist-agent\\releases\\download\\v1.0.0/specialist-agent-1.0.0.tgz')).toBe(false)
+    expect(urlDoPacote('https://github.com/Howlks/specialist-gerenciador/releases/download/%2e%2e/specialist-agent-3.3.0.tgz')).toBe(false)
     expect(urlDoPacote('https://github.com/outra/coisa/releases/download/v1/a.tgz')).toBe(false)
     expect(urlDoPacote('https://evil.example/Howlks/specialist-gerenciador/releases/download/v1/a.tgz')).toBe(false)
   })

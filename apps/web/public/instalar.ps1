@@ -86,7 +86,7 @@ function Install-SpecialistAgent {
       $app = (Invoke-RestMethod -Uri "$site/app.json" -UseBasicParsing).app
       $url = [string]$app.agente.url
       $sha = [string]$app.agente.sha256
-      if ([string]$app.versao -notmatch '^\d+\.\d+\.\d+$' -or $url -cnotmatch '^https://github\.com/(Howlks/specialist-gerenciador|HerbertJulio/specialist-agent)/releases/download/[^/]+/[^/]+\.tgz$' -or $sha -notmatch '^[0-9a-f]{64}$') {
+      if ([string]$app.versao -notmatch '^\d+\.\d+\.\d+$' -or $url -cnotmatch '^https://github\.com/(Howlks/specialist-gerenciador|HerbertJulio/specialist-agent)/releases/download/v[0-9]+\.[0-9]+\.[0-9]+/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$' -or $sha -notmatch '^[0-9a-f]{64}$') {
         Erro 'O site ainda n\u00e3o publicou o pacote do agente. Tente de novo em alguns minutos.' 'The website has not published the agent package yet. Try again in a few minutes.'
         return
       }

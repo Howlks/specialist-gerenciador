@@ -37,7 +37,7 @@ const link = (x: unknown): Link => ({ nome: txt(obj(x).nome), url: https(obj(x).
 function pacoteAgente(x: unknown) {
   const url = txt(obj(x).url)
   const sha256 = txt(obj(x).sha256).toLowerCase()
-  const ok = /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256)
+  const ok = /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256)
   return ok ? { url, sha256 } : { url: '', sha256: '' }
 }
 

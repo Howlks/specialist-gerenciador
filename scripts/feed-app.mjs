@@ -11,7 +11,7 @@ const texto = (v) => (typeof v === "string" ? v : "");
 function pacoteAgente(agente) {
   const url = texto(agente && agente.url);
   const sha256 = texto(agente && agente.sha256).toLowerCase();
-  const ok = /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256);
+  const ok = /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256);
   return ok ? { url, sha256 } : { url: "", sha256: "" };
 }
 

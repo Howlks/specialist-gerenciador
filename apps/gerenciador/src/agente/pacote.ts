@@ -11,10 +11,13 @@ import { gunzipSync } from 'node:zlib'
  * Howlks/specialist-agent is a different repository and is never accepted.
  * The same rule is copied in apps/web/src/lib/config.ts, scripts/feed-app.mjs and both installers
  * (apps/web/public/instalar.ps1 and instalar.sh); apps/web/test/package-url-allowlist.test.ts keeps them equal.
- * The whole raw string is matched, not a parsed URL, so query, user info, port, host case and dot segments are refused.
+ * The whole raw string is matched, not a parsed URL, so query, user info, port and host case are refused.
+ * The tag must be vX.Y.Z and the file name starts with a letter or digit and only has letters, digits, `.`, `_` and `-`:
+ * fetch and Invoke-WebRequest turn `\` into `/`, decode `%2e` and resolve dot segments, so a looser segment
+ * (`..\..\Howlks\specialist-agent\...`) would download from another repository.
  */
 export function urlDoPacote(url: unknown): url is string {
-  return typeof url === 'string' && /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(url)
+  return typeof url === 'string' && /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/.test(url)
 }
 
 export const sha256 = (dados: Uint8Array) => createHash('sha256').update(dados).digest('hex')

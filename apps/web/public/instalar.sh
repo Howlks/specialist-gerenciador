@@ -118,7 +118,7 @@ else
     const a = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).app || {}
     const g = a.agente || {}
     const ok = /^\d+\.\d+\.\d+$/.test(a.versao || "") &&
-      /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/[^/]+\/[^/]+\.tgz$/.test(g.url || "") &&
+      /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/.test(g.url || "") &&
       /^[0-9a-f]{64}$/.test(g.sha256 || "")
     if (!ok) process.exit(1)
     console.log(g.url + " " + g.sha256)
