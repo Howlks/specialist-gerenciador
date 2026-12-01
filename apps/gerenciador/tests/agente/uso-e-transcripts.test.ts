@@ -1,5 +1,12 @@
 // Uso no agente: a regra de uso por coisa (uma só), a leitura dos transcripts e o índice.
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
+import { createController } from '../../src/agente/controller'
+import { createEnv } from '../../src/agente/env'
+import { criarRpc } from '../../src/agente/rpc'
+import { createRegistry, createSettings } from '../../src/agente/store'
 import * as usage from '../../src/agente/usage'
 import { usageOf } from '../../src/interface/src/state/derived'
 import type { Entry, UsageTotals } from '../../src/shared/types'
@@ -24,6 +31,51 @@ const totais = (count: Record<string, number>, last: Record<string, string> = {}
   perDay: {},
   updatedAt: null,
   files: 1,
+})
+
+/** Agente numa casa falsa, com a thread do uso trocada por `corpo`. Cada thread iniciada deixa uma marca em `inicios`. */
+function agenteComUso(corpo: string) {
+  const home = mkdtempSync(join(tmpdir(), 'sa-uso-'))
+  const here = mkdtempSync(join(tmpdir(), 'sa-uso-threads-'))
+  const inicios = join(here, 'inicios.txt')
+  writeFileSync(inicios, '')
+  const cabeca = `import { parentPort, workerData } from 'node:worker_threads'\nimport { appendFileSync } from 'node:fs'\nappendFileSync(${JSON.stringify(inicios)}, 'x')\nconst post = (m) => parentPort.postMessage(m)\n`
+  writeFileSync(join(here, 'usage-worker.mjs'), cabeca + corpo)
+  writeFileSync(join(here, 'hw-worker.mjs'), cabeca + 'post(null)')
+  const ctx = createEnv({ home, os: 'linux', env: {} })
+  const settings = createSettings(ctx)
+  const c = createController({
+    ctx,
+    here,
+    settings,
+    registry: createRegistry(ctx),
+    lang: () => 'pt',
+    version: '0.0.0',
+    emit: () => undefined,
+    fetch: async () => {
+      throw new Error('sem rede')
+    },
+    openUrl: () => undefined,
+    trash: async () => false,
+  })
+  const rpc = criarRpc({ c, ctx, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+  const janela = (metodo: string, ...args: unknown[]) => rpc.chamar(metodo, args, { idiomas: [], confirmado: true }) as Promise<unknown>
+  return { c, janela, inicios: () => readFileSync(inicios, 'utf8').length }
+}
+
+describe('leitura do uso no agente', () => {
+  test('pedidos durante uma leitura esperam a mesma thread; depois dela, "Ler de novo" lê de novo', async () => {
+    const { c, janela, inicios } = agenteComUso("setTimeout(() => post({ type: 'done', totals: { 30: { files: 1 } } }), 300)")
+    const inicio = c.refreshUsage()
+    const clique = janela('usage', true)
+    const outro = c.refreshUsage()
+    const [a, b, d] = await Promise.all([inicio, clique, outro])
+    expect(inicios()).toBe(1)
+    expect(b).toBe(a)
+    expect(d).toBe(a)
+    await janela('usage', true)
+    expect(inicios()).toBe(2)
+  })
 })
 
 describe('uso por coisa instalada (R9, R10)', () => {
