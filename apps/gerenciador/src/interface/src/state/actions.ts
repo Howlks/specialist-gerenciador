@@ -29,9 +29,9 @@ export function createActions(store: Store, api: SaApi) {
     set((s) => ({ details: { ...s.details, [key]: null } }))
     try {
       const d = await api.details(key)
-      set((s) => ({ details: { ...s.details, [key]: d ? { tokens: d.tokens } : null } }))
+      set((s) => ({ details: { ...s.details, [key]: { tokens: d?.tokens ?? null } } }))
     } catch {
-      // sem detalhes: a gaveta mostra o que já sabe
+      set((s) => ({ details: { ...s.details, [key]: { tokens: null } } })) // sem detalhes: fica sem número, não "carregando"
     }
   }
 
@@ -249,5 +249,20 @@ export function createActions(store: Store, api: SaApi) {
       const p = await api.pickFolder()
       if (p) await saveSettings({ base: p })
     },
+    /** Busca os tokens destes itens sem abrir a gaveta, um de cada vez (cada plugin roda o `claude plugin details`). */
+    loadTokens: (() => {
+      const fila: string[] = []
+      let lendo = false
+      return async (keys: string[]) => {
+        for (const k of keys) if (get().details[k] === undefined && !fila.includes(k)) fila.push(k)
+        if (lendo) return
+        lendo = true
+        try {
+          for (let k = fila.shift(); k !== undefined; k = fila.shift()) await loadDetails(k)
+        } finally {
+          lendo = false
+        }
+      }
+    })(),
   }
 }

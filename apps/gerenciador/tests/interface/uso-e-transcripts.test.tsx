@@ -1,11 +1,13 @@
 /** @vitest-environment jsdom */
 // Tela Uso: "Desativar todos" no período da tela, sem pedido repetido, e os tokens dos itens sem uso.
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { cleanup } from '@testing-library/react'
 import type { SaApi } from '../../src/shared/api'
 import type { Entry, Job, UsageByDays, UsageTotals } from '../../src/shared/types'
+import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { createActions } from '../../src/interface/src/state/actions'
+import { AppProvider } from '../../src/interface/src/state/context'
 import { idleEntries } from '../../src/interface/src/state/derived'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
@@ -64,6 +66,43 @@ async function montar(entries: Entry[], usage: UsageByDays, usageDays: 7 | 30 | 
 }
 
 afterEach(() => cleanup())
+
+describe('Tokens dos itens sem uso', () => {
+  test('plugin não aberto na gaveta ganha o número; o que fica sem número sai da soma e a nota diz quantos', async () => {
+    const inv = { skills: ['x'], commands: [], agents: [], mcp: [] }
+    const entries = [
+      ent('p1', { source: 'plugin', kind: 'plugin', id: 'p1@mk', inventory: inv }),
+      ent('p2', { source: 'plugin', kind: 'plugin', id: 'p2@mk', inventory: inv }),
+      ent('s1', { tokens: 50 }),
+      ent('m1', { source: 'mcp', kind: 'mcp' }),
+    ]
+    const pedidos: string[] = []
+    let ativos = 0
+    let maximo = 0
+    const { store, api } = await montar(entries, { 30: totais(30) }, 30, {
+      details: async (key: string) => {
+        pedidos.push(key)
+        maximo = Math.max(maximo, ++ativos)
+        await new Promise((r) => setTimeout(r, 20))
+        ativos--
+        return key === 'p1' ? { tokens: 300 } : null
+      },
+    })
+    render(
+      <AppProvider store={store} api={api}>
+        <App />
+      </AppProvider>,
+    )
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: /^Uso/ }))
+    expect(await screen.findByText('~300 tokens')).toBeTruthy()
+    expect(screen.getByText('~50 tokens')).toBeTruthy()
+    await waitFor(() => expect(screen.getAllByText('sem estimativa')).toHaveLength(2))
+    expect(screen.getByText('Os que têm estimativa ocupam cerca de 350 tokens em toda sessão do Claude Code. 2 itens sem estimativa ficam fora da soma.')).toBeTruthy()
+    // Um plugin de cada vez, e só plugin: skill solta já tem a estimativa e conector não tem número.
+    expect(pedidos).toEqual(['p1', 'p2'])
+    expect(maximo).toBe(1)
+  })
+})
 
 describe('Desativar todos', () => {
   const entries = [ent('a'), ent('b'), ent('c')]

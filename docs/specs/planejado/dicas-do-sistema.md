@@ -60,7 +60,7 @@ R19. O cálculo roda na janela, sem pedido de rede e sem enviar nada: o uso fica
 ## Falhas conhecidas
 
 - Instalados conta itens sem uso sem ver se há histórico: com 0 arquivos lidos, tudo vira "sem uso". A tela Uso confere (`UsageScreen.tsx:63`), Instalados não. `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:94`, `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:123`
-- Os tokens de plugin só chegam ao abrir a gaveta, e os de skill são descrição/4 + 20, outra conta que a do núcleo. `apps/gerenciador/src/agente/scanner.ts:95`, `apps/gerenciador/src/interface/src/features/usage/IdleList.tsx:23`, `packages/core/src/controlador/tokens.ts:15`
+- Os tokens de plugin só chegam ao abrir a gaveta ou a lista sem uso da tela Uso, e os de skill são descrição/4 + 20, outra conta que a do núcleo. `apps/gerenciador/src/agente/scanner.ts:95`, `apps/gerenciador/src/interface/src/features/usage/IdleList.tsx:30`, `packages/core/src/controlador/tokens.ts:15`
 - Skill solta e conector não têm `installedAt`: R4 e R5 não protegem item recém-instalado desses dois tipos. `apps/gerenciador/src/agente/scanner.ts:82`, `apps/gerenciador/src/agente/scanner.ts:106`
 - O uso não guarda a pasta do projeto: ela sai do caminho do `.jsonl`, e o nome é a forma codificada que o Claude Code grava, sem o caminho real. Por isso R15 não leva a pasta no comando. `apps/gerenciador/src/agente/usage.ts:127`
 - A mesma chave `plugin:<id>` serve a duas instalações do mesmo plugin em escopos diferentes, e a leitura por arquivo descarta o `projectPath`. suspeita: R7 e a lista de Instalados confundem as duas. `apps/gerenciador/src/agente/scanner.ts:46`, `apps/gerenciador/src/agente/claude.ts:107`
