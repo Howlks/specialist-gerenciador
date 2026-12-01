@@ -51,7 +51,7 @@ export function AdvancedPackNotice({ pack, items }: { pack: Pack; items: Catalog
   )
 }
 
-/** No plano: cada aviso, e a caixa "li os avisos", que libera o botão de instalar. */
+/** No plano: cada aviso, e a caixa "li os avisos", que libera o botão de instalar. Item sem a marca própria mostra só a rede. */
 export function AdvancedPlanNotice({ items, packs, acked, onAck }: { items: CatalogItem[]; packs: Pack[]; acked: boolean; onAck: (v: boolean) => void }) {
   const { t, tx, ptx } = useI18n()
   if (!items.length && !packs.length) return null
@@ -68,10 +68,10 @@ export function AdvancedPlanNotice({ items, packs, acked, onAck }: { items: Cata
           ))}
           {items.map((m) => (
             <li key={m.id}>
-              <b>{tx(m, 'name')}:</b> {tx(m, 'risco')}
+              <b>{tx(m, 'name')}:</b> {isAdvanced(m) && tx(m, 'risco')}
               {tx(m, 'rede') && (
                 <>
-                  {' '}
+                  {isAdvanced(m) && ' '}
                   <b>{t('adv.net')}</b> {tx(m, 'rede')}
                 </>
               )}

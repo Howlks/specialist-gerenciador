@@ -6,7 +6,7 @@ import { Chips, StaticChip } from '../../components/Chip'
 import { Icon } from '../../components/Icon'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { useActions, useI18n, useUi } from '../../state/context'
-import { advancedPacksForPlan, isAdvanced } from '../../lib/catalog'
+import { advancedPacksForPlan, advancedPacksOf, isAdvanced } from '../../lib/catalog'
 import { useStepText } from '../activity/JobSteps'
 import { AdvancedPlanNotice } from '../advanced/AdvancedNotice'
 import { PlanItems, type PlanLine } from './PlanItems'
@@ -32,7 +32,8 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
   // Uso avançado: os itens marcados que vão ser instalados e os packs de uso avançado que valem para eles
   // (mesmo instalando só uma parte do pack, por um código SA- ou pelo "completar") ou que vêm inteiros no plano.
   const [acked, setAcked] = useState(false)
-  const advItems = active.map((i) => byId[i.id]).filter((m) => !!m && isAdvanced(m))
+  // Item de uso avançado só pelo pack entra para levar o aviso de rede dele (o risco é o do pack, que já aparece).
+  const advItems = active.map((i) => byId[i.id]).filter((m) => !!m && (isAdvanced(m) || (advancedPacksOf(m.id, catalog.pacotes).length > 0 && !!tx(m, 'rede'))))
   const advPacks = advancedPacksForPlan(
     plan.items.map((i) => i.id),
     active.map((i) => i.id),
