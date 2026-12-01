@@ -213,7 +213,8 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
       ...itemSteps(opts.localize ? opts.localize(m) : m, { os, base, home, torch, seen, has, tx: opts.tx, join: opts.join }),
     }))
   const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisitos }
-  const list = items.map((it) => it.m)
+  // Item pulado (sem versão ou sem comando para o sistema) não pede pré-requisito.
+  const list = items.filter((it) => it.status !== 'skip').map((it) => it.m)
   const prereqs = neededPrereqs(list, os).map((id) => ({ id, label: labels[id] || id, found: hasPrereq(id) }))
   const missing = prereqs.filter((p) => p.found === false).map((p) => p.id)
   const wantBrew = os === 'mac' && items.some((it) => it.status !== 'skip' && it.m.i.t === 'one' && /^brew\s/.test(it.m.i.mac || ''))

@@ -55,6 +55,5 @@ R18. Antes de mudar `~/.claude.json`, `~/.claude/settings.json` ou `disabled/mcp
 - O plano entregue à janela não leva os avisos do núcleo (PC fraco, modelos grandes, poucas estrelas, PyTorch). `apps/gerenciador/src/agente/ops.ts:77`, `packages/core/src/plan.ts:229`
 - Falha no `claude plugin marketplace update` é ignorada e o `plugin update` roda mesmo assim. `apps/gerenciador/src/agente/claude.ts:242`
 - O `pip` de atualizar pasta monta o comando em shell com `pkgs` sem aspas. `apps/gerenciador/src/agente/ops.ts:107`
-- Item `skip` por falta de comando, num sistema que o item diz suportar, ainda conta em `neededPrereqs` e pode puxar pré-requisitos. `packages/core/src/prereqs.ts:15`, `packages/core/src/plan.ts:89`
 - `removeMcp` apaga a cópia guardada antes do `mcp remove`. Se o comando falha, a cópia já se perdeu. `apps/gerenciador/src/agente/claude.ts:293`
 - O agente não confere se o valor do aceite é o sha256 mostrado; confia na janela. `apps/gerenciador/src/agente/rpc.ts:211`, `apps/gerenciador/src/agente/jobs.ts:166`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`

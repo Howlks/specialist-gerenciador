@@ -9,7 +9,7 @@ Descobre quais programas faltam no computador para os itens escolhidos (Git, uv,
 ## Regras
 
 R1. A ordem é fixa: `git`, `uv`, `node`, `ffmpeg`, `espeak`, `docker`, `claude`. Ids fora da lista vão para o fim.
-R2. Só conta o `need` dos itens que têm versão para o sistema.
+R2. Só conta o `need` dos itens que têm versão para o sistema. No plano, também fica fora o item `one` sem comando para o sistema (item pulado).
 R3. `hasPrereq` devolve `true`, `false` ou `null` (não sabe checar).
 R4. Checagem: `where` no Windows; `command -v` no Mac e no Linux.
 R5. Exceções: eSpeak no Windows é a pasta `%ProgramFiles%\eSpeak NG`; Git no Mac é `git --version` com saída 0.
@@ -40,6 +40,7 @@ R19. O comando `pc` do terminal lista todos os ids de R1 com ✓ ou ✗.
 ## Testes
 
 - `packages/core/test/core.test.ts:192` — ordem, Windows com e sem winget, `installsClaude`, Mac com e sem Homebrew, Linux com apt e `sudo`, Linux como root sem `sudo`, R2
+- `packages/core/test/plano-de-instalacao.test.ts` — item pulado por falta de comando não puxa pré-requisito (R2)
 - `packages/cli/test/cli.test.ts:92` — simulação de Linux, Mac e Windows
 - Sem teste: R10 (Linux sem root e sem `sudo`), R12 (nota do Docker), R14, R18, R19.
 

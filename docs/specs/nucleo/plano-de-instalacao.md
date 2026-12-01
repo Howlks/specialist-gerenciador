@@ -26,7 +26,7 @@ R15. `planWarnings` dá avisos de PC só com `pc` e só para itens não pulados 
 R16. Sem `hasPrereq`, todo pré-requisito sai com `found: null` e nenhum conta como faltando. Os passos de pré-requisito ficam vazios, salvo o Homebrew da R20.
 R17. Cada item sai com `why`: o item que puxou a dependência, ou `null` quando a pessoa o escolheu.
 R18. `installsClaude` só é verdadeiro quando `hasPrereq('claude')` responde `false`. Sem `hasPrereq`, é sempre falso.
-R19. `prereqs` junta o `need` dos itens que têm versão para o sistema, na ordem `PRE_ORDER` (git, uv, node, ffmpeg, espeak, docker, claude); ids fora dela vêm no fim. `prereqSteps` só cobre os que saíram com `found: false`.
+R19. `prereqs` junta o `need` dos itens não pulados (R3), na ordem `PRE_ORDER` (git, uv, node, ffmpeg, espeak, docker, claude); ids fora dela vêm no fim. `prereqSteps` só cobre os que saíram com `found: false`.
 R20. No Mac, um item não pulado do tipo `one` cuja linha `mac` começa por `brew` põe o passo de instalar o Homebrew em `prereqSteps` quando `has('brew')` é falso, mesmo sem pré-requisito faltando. Sem `has`, `has('brew')` é falso.
 R21. `tx` troca os textos dos passos (`TXT`) e `prereqTx` os dos pré-requisitos. `localize` troca o item só para gerar os passos: o `m` do plano continua o item original.
 R22. `planWarnings`, para todos os itens não pulados: `models` gera o aviso de modelos de vários GB; `gh.estrelas` menor que `limiteEstrelas` gera o de projetos novos; `{TORCH}` em `i` ou `run` gera o da versão do PyTorch (`cuda` ou `cpu`).
@@ -46,6 +46,7 @@ R24. O plano não confere pasta nenhuma. Quem pula o passo com `unlessExists` é
 ## Testes
 
 - `packages/core/test/core.test.ts:130` — plano por sistema, `repo` com `unlessExists` e `msgWin`/`msgMac`, marketplace repetido, `cmd /c` no Windows, `{TORCH}`, `why`, ordem dos pré-requisitos, `installsClaude`, Homebrew no Mac
+- `packages/core/test/plano-de-instalacao.test.ts` — item pulado por falta de comando não puxa pré-requisito (R19)
 - Sem teste para `planWarnings` (R15, R22) nem para `found: null` (R16).
 
 ## Falhas conhecidas
