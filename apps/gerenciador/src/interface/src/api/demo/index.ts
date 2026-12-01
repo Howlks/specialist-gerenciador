@@ -1,5 +1,5 @@
 // Modo demonstração: a mesma janela, com dados de exemplo, para a prévia no navegador, capturas de tela e testes.
-// No app de verdade quem responde é o window.sa (preload); este arquivo nem entra no build do app.
+// No app de verdade quem responde é o agente local, pela API HTTP (api/http.ts); este arquivo nem entra no build do app.
 import { normalizeCatalog } from '@specialist-agent/core/catalog'
 import { applyOverrides } from '@specialist-agent/core/hardware'
 import catalogJson from '@repo/catalog/catalog.json'

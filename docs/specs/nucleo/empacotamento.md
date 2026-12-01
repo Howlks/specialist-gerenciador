@@ -49,4 +49,3 @@ R17. No lançamento, `lancar-versao.yml` gera o `.tgz` com `npm pack` (que dispa
 - O catálogo embutido envelhece com o pacote: sem `--atualizar` (terminal) ou sem o feed do site (gerenciador), a pessoa vê os dados do dia do build.
 - `dist/licencas/TERCEIROS.txt` lista só `react`, `react-dom` e `scheduler`, e o texto dele fala só da janela (`packages/cli/scripts/empacotar.mjs:76`). A lista é fixa no script (`empacotar.mjs:71`): uma dependência nova, na janela ou no bundle Node (que também perde os comentários de licença, R16), entra no pacote sem a licença dela. Hoje o bundle Node só importa pacotes do próprio repositório.
 - Se sumir um `OFL-*.txt` e ficar outro, o build passa e a fonte vai no pacote sem a licença (`packages/cli/scripts/empacotar.mjs:66-67`).
-- O comentário em `packages/cli/scripts/empacotar.mjs:53` diz que o feed leva "Patrocínios", mas `scripts/feed-app.mjs:3` diz "sem patrocínio pago" e o feed não tem esse campo. O comentário está velho.

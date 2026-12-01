@@ -44,6 +44,5 @@ R13. Instalados de exemplo que apontam para um item fora do catálogo real são 
 ## Falhas conhecidas
 
 - Nenhum teste de interface roda contra o agente de verdade: a API real só é provada com `fetch` falso (`apps/gerenciador/tests/interface/janela.test.tsx:35`). Um desvio entre agente e janela só aparece nos testes do agente.
-- O comentário de `demo/index.ts` ainda fala em `window.sa (preload)`, do tempo do Electron. `apps/gerenciador/src/interface/src/api/demo/index.ts:2`
 - O comentário diz que `limpo` tira patrocínio, afiliado e Pro, mas o código só esvazia `afiliados` (`apps/gerenciador/src/interface/src/api/demo/index.ts:18`, `:54`).
 - A versão do cenário `atualizacao` é fixa em `1.1.0`, menor que a atual. `apps/gerenciador/src/interface/src/api/demo/index.ts:39`
