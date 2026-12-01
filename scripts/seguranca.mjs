@@ -55,7 +55,7 @@ async function json(url, opcoes = {}) {
   }
 }
 
-// Latest version, publish date and known failures of a package. Without an answer, returns {} and nothing is flagged.
+// Latest version, publish date and known vulnerabilities of a package. Without an answer, returns {} and nothing is flagged.
 async function consultarPacote(p) {
   const info = {};
   if (p.eco === "npm") {

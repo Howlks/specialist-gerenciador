@@ -138,7 +138,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         path,
         remote: git?.url || null,
         venv: existsSync(join(path, '.venv')),
-        // Only updates and removes a folder linked to a catalog item: with the base in a personal folder, the others are not the app's.
+        // Only updates and removes a folder linked to a catalog item: with the base in the home folder, the others are not the app's.
         can: { toggle: false, update: !!itemId && (!!git?.url || m?.i?.t === 'pip'), remove: !!itemId, open: true },
       }
     })

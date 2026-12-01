@@ -165,7 +165,7 @@ export function validarCatalogo({ catalogo, estatisticas, tamanho = tamanhoPubli
     for (const c of item.cats || []) if (!catalogo.categorias[c]) erros.push(`${onde}: categoria desconhecida "${c}"`);
     for (const e of item.env || []) if (!catalogo.ambientes[e]) erros.push(`${onde}: ambiente desconhecido "${e}"`);
     for (const n of item.need || []) if (!catalogo.prerequisitos[n]) erros.push(`${onde}: pré-requisito desconhecido "${n}"`);
-    // "Mais detalhes" of "Meu setup": powers (2 to 4 short sentences, in Portuguese and English) and a YouTube video
+    // "Mais detalhes" of My setup: powers (2 to 4 short sentences, in Portuguese and English) and a YouTube video
     const frases = (l) => Array.isArray(l) && l.length >= 2 && l.length <= 4 && l.every((x) => typeof x === "string" && x.trim() && x.length <= 120);
     if (item.poderes !== undefined && !frases(item.poderes)) erros.push(`${onde}: "poderes" precisa ter de 2 a 4 frases curtas`);
     if (item.en?.poderes !== undefined && !frases(item.en.poderes)) erros.push(`${onde}: "en.poderes" precisa ter de 2 a 4 frases curtas`);
