@@ -46,7 +46,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       const [name = p.id, mkt = ''] = p.id.split('@')
       const itemId = pluginItem(index(cat), p.id)
       const m = itemId ? byId[itemId] : null
-      const inv = p.installPath ? claude.inventory(p.installPath) : null
+      const inv = p.installPath ? claude.inventory(p.installPath, p.id) : null
       const src = mkts[mkt]?.source || {}
       const twins = m && list.filter((x) => pluginItem(index(cat), x.id) === itemId).length > 1
       return {

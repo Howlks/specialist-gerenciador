@@ -3,12 +3,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
+import { createClaude } from '../../src/agente/claude'
 import { createController } from '../../src/agente/controller'
 import { createEnv } from '../../src/agente/env'
 import { criarRpc } from '../../src/agente/rpc'
 import { createRegistry, createSettings } from '../../src/agente/store'
 import * as usage from '../../src/agente/usage'
-import { usageOf } from '../../src/interface/src/state/derived'
+import { idleEntries, usageOf } from '../../src/interface/src/state/derived'
 import type { Entry, UsageTotals } from '../../src/shared/types'
 
 const ent = (over: Partial<Entry>): Entry => ({
@@ -186,6 +187,54 @@ describe('uso por coisa instalada (R9, R10)', () => {
     expect(usageOf(plugin('meu', ['srv']), t)?.uses).toBe(0)
     // Chave do índice gravado antes (o nome cortado no primeiro "_") segue contando para o plugin com esse nome.
     expect(usageOf(plugin('velho', ['x']), t)?.uses).toBe(1)
+  })
+
+  test('conector de plugin declarado sem a chave mcpServers, por caminho ou no marketplace entra no inventário e conta o uso', () => {
+    const home = mkdtempSync(join(tmpdir(), 'sa-uso-plug-'))
+    const ctx = createEnv({ home, os: 'linux', env: {} })
+    const claude = createClaude(ctx, {} as never)
+    const escrever = (arq: string, v: unknown) => {
+      mkdirSync(join(arq, '..'), { recursive: true })
+      writeFileSync(arq, JSON.stringify(v))
+    }
+    const novo = (nome: string) => {
+      const raiz = join(home, 'cache', nome)
+      escrever(join(raiz, 'skills', 's', 'SKILL.md'), '')
+      return raiz
+    }
+    // .mcp.json sem a chave mcpServers (o formato do marketplace oficial).
+    const github = novo('github')
+    escrever(join(github, '.mcp.json'), { github: { type: 'http', url: 'https://api.example/mcp' } })
+    expect(claude.inventory(github).mcp).toEqual(['github'])
+    // plugin.json com mcpServers em caminho (texto e lista); caminho para fora da pasta do plugin não é lido.
+    const porCaminho = novo('porcaminho')
+    escrever(join(porCaminho, '.claude-plugin', 'plugin.json'), { name: 'porcaminho', mcpServers: ['./conf/a.json', { b: { command: 'b' } }, '../fora.json'] })
+    escrever(join(porCaminho, 'conf', 'a.json'), { mcpServers: { a: { command: 'a' } } })
+    escrever(join(home, 'cache', 'fora.json'), { fora: { command: 'x' } })
+    expect(claude.inventory(porCaminho).mcp.sort()).toEqual(['a', 'b'])
+    const texto = novo('texto')
+    escrever(join(texto, '.claude-plugin', 'plugin.json'), { mcpServers: './m.json' })
+    escrever(join(texto, 'm.json'), { t: { command: 't' } })
+    expect(claude.inventory(texto).mcp).toEqual(['t'])
+    // Plugin com strict: false: os conectores ficam na entrada do marketplace.
+    const mkt = join(home, 'mkt')
+    escrever(join(ctx.pluginsDir, 'known_marketplaces.json'), { loja: { installLocation: mkt } })
+    escrever(join(mkt, '.claude-plugin', 'marketplace.json'), { plugins: [{ name: 'solto', strict: false, mcpServers: { srv: { command: 's' } } }] })
+    expect(claude.inventory(novo('solto'), 'solto@loja').mcp).toEqual(['srv'])
+
+    const ev = usage.eventsFromLine(JSON.stringify({ type: 'assistant', timestamp: '2026-11-20T15:00:00.000Z', message: { content: [{ type: 'tool_use', name: 'mcp__plugin_github_github__search', input: {} }] } }))!
+    const t = totais({ [ev.keys[0]!]: 5 })
+    const entrada = ent({ source: 'plugin', kind: 'plugin', id: 'github@loja', inventory: { ...claude.inventory(github), skills: ['s'] } })
+    expect(usageOf(entrada, t)?.uses).toBe(5)
+    expect(idleEntries([entrada], t)).toEqual([])
+  })
+
+  test('plugin sem conector lido no inventário: a chave de conector com o nome dele conta como reserva', () => {
+    const t = totais({ 'plugin:gh_x_srv': 4 })
+    const plugin = (id: string, mcp: string[]) => ent({ source: 'plugin', kind: 'plugin', id: id + '@mk', inventory: { skills: ['s'], commands: [], agents: [], mcp } })
+    expect(usageOf(plugin('gh_x', []), t)?.uses).toBe(4)
+    // Com conector no inventário, só a chave dele conta.
+    expect(usageOf(plugin('gh_x', ['outro']), t)?.uses).toBe(0)
   })
 
   test('plugin: chaves com o prefixo do nome contam, e o último uso olha o índice todo, não só a janela', () => {

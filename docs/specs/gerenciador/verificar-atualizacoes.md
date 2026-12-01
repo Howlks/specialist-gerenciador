@@ -33,7 +33,7 @@ R19. Cada situação guarda `checkedAt`, mostrado na gaveta do item. `lastCheck`
 - `apps/gerenciador/src/agente/status.ts:12` — comparação de versões
 - `apps/gerenciador/src/agente/status.ts:23` — situação de plugin e pelo catálogo (`:32`)
 - `apps/gerenciador/src/agente/status.ts:70` — verificação completa
-- `apps/gerenciador/src/agente/claude.ts:130` — versão mais nova no marketplace local
+- `apps/gerenciador/src/agente/claude.ts:141` — versão mais nova no marketplace local
 - `apps/gerenciador/src/agente/controller.ts:103` — `checkUpdates`; relógios em `:242`
 - `apps/gerenciador/src/agente/rpc.ts:108` — pedido `check` do botão
 - `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:26` — botão e progresso
@@ -47,7 +47,7 @@ R19. Cada situação guarda `checkedAt`, mostrado na gaveta do item. `lastCheck`
 
 - Pré-versão empata com a final ou passa dela: quem tem "1.0.0-beta" nunca vê `atualizar` para "1.0.0", e "1.0.0-rc.1" conta como mais nova que "1.0.0". `apps/gerenciador/src/agente/status.ts:13`
 - Sem o `npm`, ou com o `npm outdated` morto por timeout ou por cancelar uma tarefa, a saída vem vazia e todo programa npm vira `atualizado`. `apps/gerenciador/src/agente/status.ts:104`, `apps/gerenciador/src/agente/exec.ts:186`, `apps/gerenciador/src/agente/jobs.ts:212`
-- Sem o `claude`, os marketplaces não se atualizam e o plugin é comparado com o `marketplace.json` antigo do computador, sem aviso. `apps/gerenciador/src/agente/claude.ts:130`
+- Sem o `claude`, os marketplaces não se atualizam e o plugin é comparado com o `marketplace.json` antigo do computador, sem aviso. `apps/gerenciador/src/agente/claude.ts:141`
 - Sem o `git`, a skill ou pasta fica `desconhecido` (ou só com o sinal do catálogo) sem explicar o motivo. `apps/gerenciador/src/agente/status.ts:95`
 - Repositório renomeado ou transferido não é percebido: o `ls-remote` segue o redirecionamento do GitHub.
 - Cancelar uma tarefa mata o `git ls-remote` e o `npm outdated` de uma verificação em curso (veja `fila-de-tarefas.md`). `apps/gerenciador/src/agente/jobs.ts:212`

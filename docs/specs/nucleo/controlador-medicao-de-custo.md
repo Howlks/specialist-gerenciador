@@ -31,7 +31,7 @@ R18. Cursor: lista as skills de `~/.claude/skills` e `~/.codex/skills` como "out
 
 - `packages/core/src/controlador/tokens.ts:6` — `estimarTokens` e custos
 - `packages/core/src/node/controlador/adaptador.ts:85` — `skillsEm`; `:165` — `instrucoesEm`; `:199` — `itemMcp`
-- `packages/core/src/node/controlador/claude.ts:57` — busca de ferramentas; `:63` — partes do plugin
+- `packages/core/src/node/controlador/claude.ts:58` — busca de ferramentas; `:64` — partes do plugin
 - `packages/core/src/node/controlador/codex.ts:12` — `LIMITE_AGENTS`; `:28` — `AGENTS.override.md`
 - `packages/core/src/node/controlador/cursor.ts:35` — inventário do Cursor
 - `packages/core/src/node/controlador/medir.ts:11` — `medirServidor`; `:64` — `medirTodos`
@@ -48,10 +48,10 @@ R18. Cursor: lista as skills de `~/.claude/skills` e `~/.codex/skills` como "out
 ## Falhas conhecidas
 
 - `--medir` só mede conectores do usuário. Os de plugin e de projeto ficam na estimativa (`packages/core/src/node/controlador/controlador.ts:426`).
-- `--medir` liga também conectores que a pessoa desligou (`enabled = false` no Codex, `disabledMcpServers` no Claude Code) e tenta os remotos só para dar erro (`codex.ts:69`, `claude.ts:173`, `medir.ts:12`).
+- `--medir` liga também conectores que a pessoa desligou (`enabled = false` no Codex, `disabledMcpServers` no Claude Code) e tenta os remotos só para dar erro (`codex.ts:69`, `claude.ts:174`, `medir.ts:12`).
 - O corte do Codex conta caracteres, mas o comentário fala em 32 KiB: texto com acento passa do limite real em bytes (`codex.ts:11`, `adaptador.ts:178`). Suspeita: o limite do Codex vale para a soma dos arquivos, e o código corta cada um em separado.
-- A recomendação de `ENABLE_TOOL_SEARCH` lê só o ambiente; o cálculo lê também `settings.json` (`controlador.ts:191`, `claude.ts:58`).
+- A recomendação de `ENABLE_TOOL_SEARCH` lê só o ambiente; o cálculo lê também `settings.json` (`controlador.ts:191`, `claude.ts:59`).
 - O aviso "sem --compacto" não cobre o conector que vem pelo plugin (`controlador.ts:187`).
-- Plugin com conector ainda não medido não ganha o `~` na tabela (`packages/cli/src/commands/contexto.ts:38` só olha `estimado`, que o plugin não tem em `claude.ts:105`).
+- Plugin com conector ainda não medido não ganha o `~` na tabela (`packages/cli/src/commands/contexto.ts:38` só olha `estimado`, que o plugin não tem em `claude.ts:106`).
 - Fora da conta: hooks, `.claude/rules`, imports `@` do `CLAUDE.md`, instruções de servidores MCP e o prompt do sistema.
 - Suspeita: `stdin.write` sem tratar erro pode gerar `EPIPE` quando o conector morre cedo (`medir.ts:18`).
