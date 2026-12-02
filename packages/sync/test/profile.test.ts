@@ -73,6 +73,13 @@ describe('profile', () => {
     expect(normalizeProfile('lixo').escolhas).toEqual({})
   })
 
+  it('the language of an old file is read and merged, newest first', () => {
+    const old = normalizeProfile({ idioma: { valor: 'en', em: t(1).toISOString() } }, t(10))
+    const newer = normalizeProfile({ idioma: { valor: 'pt', em: t(2).toISOString() } }, t(10))
+    expect(merge(old, newer).idioma).toEqual({ valor: 'pt', em: t(2).toISOString() })
+    expect(merge(newer, old).idioma).toEqual({ valor: 'pt', em: t(2).toISOString() })
+  })
+
   it('merge keeps the count limits: the newest devices and every enabled choice', () => {
     const many = (prefix: string, base: number) => {
       let p = emptyProfile(t(0))

@@ -8,8 +8,7 @@ One `specialist-agent.json` file with:
 
 - the items of My setup (and the ones that left it, so the removal applies on the other devices);
 - each computer with the manager: name, system, manager version, a summary of the GPU and memory, and the list of what is installed and enabled;
-- the skills prepared for Claude.ai on the "Na web" (On the web) screen;
-- the language.
+- the skills prepared for Claude.ai on the "Na web" (On the web) screen.
 
 No password, conversation, personal file or browsing history. The `drive.appdata` scope only sees the app's own folder: Specialist Agent cannot see any other file in the Drive. The user deletes everything with the **Apagar meus dados do Drive** (Delete my data from Drive) button (site or manager) or at drive.google.com, Settings, Manage apps.
 

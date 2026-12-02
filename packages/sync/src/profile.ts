@@ -63,6 +63,7 @@ export interface Profile {
   dispositivos: Record<string, Device>
   /** `<item key>/<skill name>` -> upload. Old records keyed only by the skill name are dropped on read. */
   web: Record<string, WebUpload>
+  /** Read and merged so old files keep it, but never written: the site takes the language from the address and the manager has its own setting. */
   idioma?: { valor: Language; em: string }
 }
 
@@ -295,14 +296,6 @@ export function saveDevice(p: Profile, d: Device, now: Date = new Date()): Profi
   return touch({ ...p, dispositivos: { ...p.dispositivos, [clean.id]: clean } }, now)
 }
 
-/** Removes a computer from the profile (for example, a PC the user no longer uses). */
-export function forgetDevice(p: Profile, id: string, now: Date = new Date()): Profile {
-  if (!p.dispositivos[id]) return p
-  const dispositivos = { ...p.dispositivos }
-  delete dispositivos[id]
-  return touch({ ...p, dispositivos }, now)
-}
-
 /** Marks a skill as uploaded to (or withdrawn from) Claude.ai. `name` is `<item key>/<skill name>`. */
 export function saveWebUpload(p: Profile, name: string, upload: { itemId?: string; on: boolean }, now: Date = new Date()): Profile {
   const key = String(name || '').trim().slice(0, LIMITS.texto)
@@ -312,11 +305,6 @@ export function saveWebUpload(p: Profile, name: string, upload: { itemId?: strin
   const entry: WebUpload = { nome: key, on: upload.on, em: iso(now) }
   if (isValidId(upload.itemId)) entry.itemId = upload.itemId
   return touch({ ...p, web: { ...p.web, [key]: entry } }, now)
-}
-
-export function withLanguage(p: Profile, valor: Language, now: Date = new Date()): Profile {
-  if (p.idioma?.valor === valor) return p
-  return touch({ ...p, idioma: { valor, em: iso(now) } }, now)
 }
 
 /** On which computers each catalog item is installed. */
