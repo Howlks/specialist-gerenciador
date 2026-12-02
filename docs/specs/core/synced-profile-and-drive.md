@@ -18,12 +18,12 @@ R7. A removal mark (a choice or web upload turned off) disappears after 120 days
 R8. `withSetup(ids)` turns on what is in the list and turns off the rest of what was on.
 R9. `chosenIds` returns the ids that are on, from oldest to newest.
 R10. The file in Drive is called `specialist-agent.json`, in `appDataFolder`. The app sees no other Drive file.
-R11. `ler` lists up to 10 copies with that name, from newest to oldest, and downloads up to 5. It merges the ones it could read, writes the merge to the first one read and deletes the other ones read. A copy with invalid JSON is skipped and stays in Drive. None read: returns `null`.
+R11. `ler` lists up to 10 copies with that name, from newest to oldest, and downloads all of them. It merges the ones it could read; when there is more than one copy, it writes the merge to the newest copy in Drive and deletes the other ones, corrupted copies (invalid JSON) included. Every copy corrupted: it deletes all but the newest and returns that one marked `corrompido`, with an empty profile. No copy: returns `null`. A copy past the first 10 goes on a later read.
 R12. `gravar` with an id does a `PATCH`; if the file disappeared (404), it creates another.
-R13. `syncProfile`: reads Drive, merges with the local one and only writes when the merge differs from what is in Drive. With no file read, it creates one with the local profile. Returns `enviado` and `recebido`.
+R13. `syncProfile`: reads Drive, merges with the local one and only writes when the merge differs from what is in Drive. With no file, it creates one with the local profile; with every copy corrupted, it writes the local profile over the newest one instead of creating another file. Returns `enviado` and `recebido`.
 R14. A 401 response: `createDrive` calls `token(true)` and tries once more. Another 401: error `sem-login`.
 R15. A 403 response for missing permission: error `negado`. Any other 403: error `google` (rate limit, try again).
-R16. `apagar` removes, one at a time, the copies the listing returns (up to 10). An error in the middle stops it and leaves the rest.
+R16. `apagar` removes every copy, one at a time: it lists again (pages of 10) until nothing is left, at most 20 rounds. An error in the middle stops it and leaves the rest.
 R17. Text above the ceiling is cut, not dropped. General ceiling of 200 characters; `tipo` and `marca` 24, `versao` and `app` 40, PC name 60, `gpu` 80. An empty PC name becomes `Computador`.
 R18. Choice id and `itemId` follow `^[a-z0-9][a-z0-9._-]{0,63}$`. Device id follows `^[A-Za-z0-9_-]{6,64}$`; `newDeviceId` generates 24 hex characters. The web upload key is `<item key>/<skill name>`: a key without `/` (the old format, keyed only by the skill name) is dropped on read and `saveWebUpload` does not write it. A choice or device with an id outside the format is dropped; an `itemId` outside the format only disappears from the item.
 R19. A device with `so` outside `win`, `mac`, `linux` or an invalid `vistoEm` is dropped. A choice or web upload without a valid date in `em` is dropped. An invalid `atualizadoEm` becomes `1970-01-01T00:00:00.000Z`.
@@ -36,20 +36,18 @@ R23. `installedByItem` returns, for each `itemId`, the computers that have the i
 
 - `packages/sync/src/profile.ts:70` — limits; `:74` — id format; `:149` — `normalizeProfile`; `:240` — `merge`
 - `packages/sync/src/profile.ts:278` — `withSetup`; `:293` — `saveDevice`; `:300` — `saveWebUpload`
-- `packages/sync/src/drive.ts:33` — `createDrive`; `:103` — `ler`; `:139` — `syncProfile`
+- `packages/sync/src/drive.ts:36` — `createDrive`; `:107` — `ler`; `:155` — `syncProfile`
 - `packages/sync/src/google.ts:46` — `request` (network failure)
 
 ## Tests
 
 - `packages/sync/test/profile.test.ts` — format, invalid id, old mark, commutative merge, `withSetup`, newest snapshot, web upload without rewriting, old web keys dropped, the language of an old file merged, count limits on the merge (24 newest devices, every enabled choice kept) and on a local change. The cut on read and the text cut have no test.
-- `packages/sync/test/drive.test.ts` — read, two valid copies merged, first 401 with a retry, only writes if it changed, delete with 1 file. The second 401 becoming `sem-login`, a corrupted copy and more than 10 copies have no test.
+- `packages/sync/test/drive.test.ts` — read, two valid copies merged, 6 copies collapsed into the newest one, a corrupted copy next to a valid one deleted, every copy corrupted written over instead of a new file, first 401 with a retry, only writes if it changed, delete with 1 file and with 12. The second 401 becoming `sem-login` has no test.
 
 ## Known failures
 
 - The site does not ask for a new token after a 401: it passes `token: () => login.token()`, which ignores `forceNew`, and `token()` returns the same stored `accessToken`. The second attempt repeats the rejected token (`apps/web/src/features/account/AccountProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:210`). The manager passes the parameter on (`apps/gerenciador/src/agente/account/account.ts:54`).
-- `ler` writes the merge to the newest copy it could read, not to the newest one in Drive. Corrupted copies and the ones past 5 are never deleted; if all of them are corrupted, `syncProfile` creates one more each time (`packages/sync/src/drive.ts:107`, `:109`, `:141`).
-- `apagar` does not page the listing (`pageSize` 10): above 10 copies, files are left in Drive (`packages/sync/src/drive.ts:58`, `:122`).
-- `gravar` does a `PATCH` without `If-Match`: two devices that read and write at the same time lose each other's change, because the last write replaces the whole file (`packages/sync/src/drive.ts:83`).
+- `gravar` does a `PATCH` without `If-Match`: two devices that read and write at the same time lose each other's change, because the last write replaces the whole file (`packages/sync/src/drive.ts:87`).
 - The count cut comes before the validation: a file with many invalid entries at the start makes valid entries disappear (`packages/sync/src/profile.ts:155`, `:165`, `:171`).
 - The site filters the chosen items by the local catalog and then calls `withSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/account/sync.ts:27`, `:30`; `packages/sync/src/profile.ts:278`).
 - The library and the context controller profiles are not part of this profile.
