@@ -2,8 +2,8 @@ name: Testar a instalação
 
 # Really installs Specialist Agent, with the same command as the site, on Windows, Mac and Linux:
 # builds the package, runs the site's installer (instalar.ps1 or instalar.sh) with it, checks the agent
-# (only on 127.0.0.1, window with CSP, API rejecting whoever lacks the code, shortcuts, autostart
-# and which Node it uses) and uninstalls. Each case puts the installer in a situation the user may have:
+# (only on 127.0.0.1, window with CSP, API rejecting whoever lacks the code, shortcuts, autostart, the
+# specialist-agent:// links, the user PATH on Windows and which Node it uses) and uninstalls, checking that nothing is left. Each case puts the installer in a situation the user may have:
 # home folder with a space and an accent, Node 18 on the PATH (old: the installer downloads the official Node.js)
 # and Node from a version manager on the PATH (it moves: the installer also downloads the official one).
 on:
@@ -32,9 +32,11 @@ jobs:
           - os: macos-latest
             node: proprio
             antes: nvm
+          # The most common real user: a Windows account with an accent in the name and no usable Node (own Node in that folder).
           - os: windows-latest
             node: proprio
             antes: node18
+            casa: acento
           - os: windows-latest
             node: sistema
             casa: acento
@@ -142,10 +144,9 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Conferir a desinstalação
         shell: bash
-        run: |
-          # On Windows the folder goes away right after the agent closes (the Node in use does not allow deleting it before).
-          sleep 8
-          node scripts/check-agent.mjs --removido
+        # On Windows the folder goes away right after the agent closes (the Node in use does not allow deleting it before):
+        # check-agent.mjs waits up to 30 s for ~/.specialist-agent to go.
+        run: node scripts/check-agent.mjs --removido
       - name: Registro do agente (se algo falhou)
         if: failure()
         shell: bash

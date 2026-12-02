@@ -42,7 +42,7 @@ R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which tr
 - `packages/cli/test/cli.test.ts:51` — `proOwner` (R14): Sponsors without `pro.ligado`, Pro on, odd login and the repository's config.
 - `apps/web/test/data.test.ts:59` — `buildAppFeed` (R15): refuses a package outside the Releases, accepts `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent`; `apps/web/test/package-url-allowlist.test.ts` runs the full list of accepted and refused URLs.
 - `packages/core/test/core.test.ts:320` — `loadCatalog` (R12): newer, older and broken copy.
-- The build itself has no unit test. The generated package is really installed in `.github/workflows/testar-instalacao.yml:69`.
+- The build itself has no unit test. The generated package is really installed in `.github/workflows/testar-instalacao.yml:71`.
 
 ## Known failures
 
