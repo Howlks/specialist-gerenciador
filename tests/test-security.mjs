@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checksOrigin, checkInstallation, buildSecurity, scanFile, hookFindings, overallLevel, CHECKS, isRelevant, packagesOf, packagesInFile, itemPackages, packageFindings } from "../scripts/security-rules.mjs";
+import { checksOrigin, checkInstallation, buildSecurity, scanFile, hookFindings, overallLevel, CHECKS, isRelevant, packagesOf, packagesInFile, itemPackages, packageFindings, mergePackageFindings, withPackageFindings } from "../scripts/security-rules.mjs";
 import { buildPublicCatalog } from "../scripts/public-catalog.mjs";
 import { validateAdvanced } from "../scripts/validate.mjs";
 
@@ -100,6 +100,37 @@ test("packages: malicious and nonexistent are a risk; a known flaw and a new pac
   assert.equal(levelOf(packageFindings(p, { existe: true, criadoEm: "2026-11-01", publicadoEm: "2026-11-10" }, today), "pacote-recente"), "atencao");
   assert.equal(levelOf(packageFindings(p, { existe: true, criadoEm: "2024-01-01", publicadoEm: "2026-11-10" }, today), "pacote-recente"), "info");
   assert.deepEqual(packageFindings(p, { existe: true, criadoEm: "2024-01-01", publicadoEm: "2026-09-01" }, today), []);
+});
+
+test("packages: a package with no answer keeps its previous finding; an answered one replaces it", () => {
+  const malicious = { id: "pacote-malicioso", nivel: "risco", pacote: "npm:pkg@1.0.0" };
+  const other = { id: "pacote-recente", nivel: "atencao", pacote: "npm:pkg-b@2.0.0" };
+  const scoped = { id: "pacote-vulneravel", nivel: "atencao", pacote: "npm:@a/pkg@1.0.0" };
+  const pkg = { eco: "npm", nome: "pkg" };
+  assert.deepEqual(mergePackageFindings([malicious, other, scoped], [], [pkg]), [malicious], "only the findings of the package with no answer");
+  assert.deepEqual(mergePackageFindings([malicious], [], []), [], "answered with no flaw: the alert goes");
+  const fresh = { id: "pacote-vulneravel", nivel: "atencao", pacote: "npm:pkg-b@2.0.1" };
+  assert.deepEqual(mergePackageFindings([malicious, other], [fresh], [pkg]), [malicious, fresh]);
+  assert.deepEqual(mergePackageFindings([scoped], [], [{ eco: "npm", nome: "@a/pkg" }]), [scoped]);
+  assert.deepEqual(mergePackageFindings([{ id: "pacote-recente", nivel: "info", pacote: "pypi:x@1" }], [], [{ eco: "PyPI", nome: "x" }]).length, 1);
+});
+
+test("packages: the record keeps the code findings and the clone error, with the package findings of the run", () => {
+  const code = { id: "injecao", nivel: "atencao", arquivo: "SKILL.md" };
+  const old = { id: "pacote-malicioso", nivel: "risco", pacote: "npm:pkg@1.0.0" };
+  const pkgs = [{ eco: "npm", nome: "pkg" }];
+  const { record } = withPackageFindings({ verificadoEm: "2026-11-01", commit: "abc", achados: [code, old] }, [], pkgs, pkgs);
+  assert.deepEqual(record.achados, [old, code], "no answer: the alert stays, the most serious first");
+  assert.equal(record.commit, "abc");
+  const cloneError = withPackageFindings({ verificadoEm: "2026-11-14", erro: "clone" }, [old], [], pkgs).record;
+  assert.deepEqual(cloneError, { verificadoEm: "2026-11-14", erro: "clone", achados: [old], pacotes: pkgs });
+  // The seal of a scanned kind with a clone error still uses the package findings.
+  const catalogo = read("data/catalogo.json");
+  const target = catalogo.itens.find((m) => m.kind === "plugin" && !m.avancado);
+  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: cloneError } }, revisao: {} });
+  const seg = pub.itens.find((m) => m.id === target.id).seg;
+  assert.equal(seg.nivel, "risco");
+  assert.equal(seg.checks.find((c) => c.id === "conteudo").ok, null, "the code was not read");
 });
 
 test("risk: the item only installs with the advanced-use warning and leaves the regular packs", () => {

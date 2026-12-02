@@ -14,12 +14,13 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
-import { scanFile, hookFindings, shouldScan, isRelevant, packagesInFile, itemPackages, packageFindings, RULES_VERSION } from "./security-rules.mjs";
+import { scanFile, hookFindings, shouldScan, isRelevant, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, RULES_VERSION } from "./security-rules.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data", "seguranca.json");
 const MAX_BLOB = 300 * 1024;
 const MAX_FINDINGS = 12;
+const MAX_PACKAGES = 20;
 
 function run(cmd, args, { cwd, timeout = 180000, encoding = "utf8" } = {}) {
   return new Promise((resolve) => {
@@ -41,9 +42,6 @@ function run(cmd, args, { cwd, timeout = 180000, encoding = "utf8" } = {}) {
   });
 }
 
-const WEIGHT = { risco: 0, atencao: 1, info: 2 };
-const bySeverity = (a, b) => (WEIGHT[a.nivel] ?? 1) - (WEIGHT[b.nivel] ?? 1);
-
 async function json(url, options = {}) {
   try {
     const r = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
@@ -55,12 +53,13 @@ async function json(url, options = {}) {
   }
 }
 
-// Latest version, publish date and known vulnerabilities of a package. Without an answer, returns {} and nothing is flagged.
+// Latest version, publish date and known vulnerabilities of a package. Without an answer from the registry or from OSV,
+// marks semResposta: nothing new is flagged and the previous findings of the package stay.
 async function queryPackage(p) {
   const info = {};
   if (p.eco === "npm") {
     const r = await json(`https://registry.npmjs.org/${p.nome.replace("/", "%2F")}`);
-    if (!r) return info;
+    if (!r) return { semResposta: true };
     if (r.status === 404) return { existe: false };
     info.existe = true;
     info.versao = p.versao || r.dados["dist-tags"]?.latest || null;
@@ -68,7 +67,7 @@ async function queryPackage(p) {
     info.publicadoEm = (info.versao && r.dados.time?.[info.versao]) || null;
   } else {
     const r = await json(`https://pypi.org/pypi/${p.nome}/json`);
-    if (!r) return info;
+    if (!r) return { semResposta: true };
     if (r.status === 404) return { existe: false };
     info.existe = true;
     info.versao = p.versao || r.dados.info?.version || null;
@@ -79,6 +78,7 @@ async function queryPackage(p) {
   if (info.versao) {
     const v = await json("https://api.osv.dev/v1/query", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ package: { name: p.nome, ecosystem: p.eco }, version: info.versao }) });
     if (v && v.dados) info.vulns = (v.dados.vulns || []).map((x) => x.id);
+    else info.semResposta = true;
   }
   return info;
 }
@@ -138,19 +138,22 @@ async function checkPackages(catalog, data, only, today) {
   const seen = new Map();
   let total = 0;
   for (const [repo, list] of byRepo) {
-    const findings = [];
-    for (const p of list.slice(0, 20)) {
+    const fresh = [];
+    // Past the limit per repository, a package is not checked on this run: like one with no answer, it keeps its previous findings.
+    const unanswered = list.slice(MAX_PACKAGES);
+    for (const p of list.slice(0, MAX_PACKAGES)) {
       const key = `${p.eco}:${p.nome}@${p.versao || ""}`;
       if (!seen.has(key)) seen.set(key, await queryPackage(p));
-      findings.push(...packageFindings(p, seen.get(key)));
+      if (seen.get(key).semResposta) unanswered.push(p);
+      fresh.push(...packageFindings(p, seen.get(key)));
     }
-    if (!data.conteudo[repo] && !findings.length) continue;
     const before = data.conteudo[repo] || { verificadoEm: today, achados: [] };
-    if (before.erro) continue;
-    const fromCode = (before.achados || []).filter((a) => !a.pacote);
-    data.conteudo[repo] = { ...before, achados: [...fromCode, ...findings].sort(bySeverity).slice(0, MAX_FINDINGS), pacotes: list };
-    total += findings.length;
-    for (const a of findings) console.log(`${a.nivel === "risco" ? "!!" : "? "} ${repo} · ${a.id} · ${a.pacote}`);
+    const { record, fromPackages } = withPackageFindings(before, fresh, unanswered, list, MAX_FINDINGS);
+    if (!data.conteudo[repo] && !fromPackages.length) continue;
+    // A repository that could not be downloaded ("erro") keeps the error and also carries its package findings.
+    data.conteudo[repo] = record;
+    total += fromPackages.length;
+    for (const a of fromPackages) console.log(`${a.nivel === "risco" ? "!!" : "? "} ${repo} · ${a.id} · ${a.pacote}`);
   }
   console.log(`Pacotes conferidos: ${seen.size}. Achados em pacotes: ${total}.`);
 }
@@ -196,7 +199,11 @@ async function main() {
         console.log(`!  ${repo} (não deu para baixar; fica o resultado de ${before.verificadoEm})`);
         continue;
       }
-      data.conteudo[repo] = r.erro ? { verificadoEm: today, erro: r.erro } : { verificadoEm: today, commit: commit ? commit.slice(0, 12) : null, regras: RULES_VERSION, achados: r.achados, pacotes: r.pacotes };
+      // The package findings of the previous result stay until the package check answers again (with SA_NO_NET=1 it does not run).
+      const packageFindingsBefore = (before?.achados || []).filter((a) => a.pacote);
+      data.conteudo[repo] = r.erro
+        ? { verificadoEm: today, erro: r.erro, ...(packageFindingsBefore.length ? { achados: packageFindingsBefore } : {}) }
+        : { verificadoEm: today, commit: commit ? commit.slice(0, 12) : null, regras: RULES_VERSION, achados: [...r.achados, ...packageFindingsBefore].sort(bySeverity).slice(0, MAX_FINDINGS), pacotes: r.pacotes };
       doneItems++;
       const n = r.achados ? r.achados.filter((a) => a.nivel !== "info").length : 0;
       console.log(`${r.erro ? "!" : n ? "?" : "ok"}  ${repo}${r.erro ? " (não deu para baixar)" : ` · ${r.arquivos} arquivos · ${n} achado(s)`}`);

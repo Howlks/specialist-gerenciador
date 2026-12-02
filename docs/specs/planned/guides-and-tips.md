@@ -56,7 +56,7 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 ## Known failures
 
 - A null `conteudo` shows as "não se aplica", the same as a check that does not apply to the item: the user does not know the code was not read. 82 of the 144 items are like this. `apps/web/src/features/security/security.ts:45`
-- The scan discards how many files it read: `scanRepo` returns `arquivos` and the record does not keep it. Until phase 2, `arquivos` stays `null`. `scripts/security.mjs:123`, `scripts/security.mjs:199`
+- The scan discards how many files it read: `scanRepo` returns `arquivos` and the record does not keep it. Until phase 2, `arquivos` stays `null`. `scripts/security.mjs:123`, `scripts/security.mjs:204-206`
 - No text explains the types: `tipos` only carries the label. `data/catalogo.json:23`
 - The plan shows the raw command, without saying what it changes. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18`
 - Connectors run the newest version of the package on every start: `comfyui-mcp`, `playwright-mcp` and `task-master` use `npx ...@latest`. The guide only shows the line. `data/catalogo.json:597`, `data/catalogo.json:2734`, `data/catalogo.json:3080`

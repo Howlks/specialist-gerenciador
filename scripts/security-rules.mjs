@@ -310,6 +310,34 @@ export function packageFindings(pkg, info = {}, today = Date.now()) {
   return findings;
 }
 
+const WEIGHT = { risco: 0, atencao: 1, info: 2 };
+export const bySeverity = (a, b) => (WEIGHT[a.nivel] ?? 1) - (WEIGHT[b.nivel] ?? 1);
+
+// The "pacote" label of a package's findings, without the version: npm:<name> or pypi:<name>.
+const packageLabel = (pkg) => `${pkg.eco === "npm" ? "npm" : "pypi"}:${pkg.nome}`;
+const ofPackage = (finding, pkg) => {
+  const label = packageLabel(pkg);
+  return typeof finding.pacote === "string" && (finding.pacote === label || finding.pacote.startsWith(label + "@"));
+};
+
+// Package findings of a repository after a run: the fresh ones, plus the previous ones of each package that was not
+// answered this time (registry or OSV down, or past the limit per repository). A network error must not erase an alert;
+// the next answered run replaces them.
+export function mergePackageFindings(previous = [], fresh = [], unanswered = []) {
+  const merged = previous.filter((a) => unanswered.some((p) => ofPackage(a, p)));
+  for (const a of fresh) if (!merged.some((b) => b.id === a.id && b.pacote === a.pacote)) merged.push(a);
+  return merged;
+}
+
+// The record of a repository in data/seguranca.json with the package findings of this run. The code findings and an
+// error ("erro": "clone") stay: a repository that could not be downloaded still carries its package findings.
+export function withPackageFindings(before, fresh, unanswered, pacotes, max = 12) {
+  const previous = before.achados || [];
+  const fromCode = previous.filter((a) => !a.pacote);
+  const fromPackages = mergePackageFindings(previous.filter((a) => a.pacote), fresh, unanswered);
+  return { record: { ...before, achados: [...fromCode, ...fromPackages].sort(bySeverity).slice(0, max), pacotes }, fromPackages };
+}
+
 // A plugin with hooks runs on its own on every Claude action: it is not a danger, but the user should know.
 export function hookFindings(files) {
   const h = files.find((a) => /(^|\/)hooks\/hooks\.json$/.test(a.caminho) || (/(^|\/)\.claude-plugin\/plugin\.json$/.test(a.caminho) && /"hooks"\s*:/.test(a.texto)));
