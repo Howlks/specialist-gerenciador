@@ -96,7 +96,7 @@ export const EDIT_ATTEMPTS = 3
 /**
  * Reads, changes and rewrites a configuration file of another tool, without stepping on what it wrote midway. The write
  * checks that the file still has the text that was read; if it changed, reads again and redoes the change. On the last attempt, stops
- * with ErroConfig and the file stays as the other program left it. An unreadable file stops before any change.
+ * with ConfigError and the file stays as the other program left it. An unreadable file stops before any change.
  */
 export function editConfig(file: string, change: (data: Record<string, unknown>) => void) {
   for (let attempt = 1; ; attempt++) {

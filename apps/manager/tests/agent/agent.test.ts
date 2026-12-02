@@ -631,7 +631,7 @@ describe('log', () => {
   })
 })
 
-/** Takes FAIXA_DE_PORTAS consecutive ports of 127.0.0.1 and returns the first (or null, with no free range on this machine). */
+/** Takes PORT_RANGE consecutive ports of 127.0.0.1 and returns the first (or null, with no free range on this machine). */
 async function occupyRange(): Promise<{ base: number; liberar: () => void } | null> {
   for (let attempt = 0; attempt < 20; attempt++) {
     const probe = createNetServer()
@@ -788,7 +788,7 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
   test('failure before listen (agente.json that cannot be written): goes to agente.log and the lock is released', async () => {
     await withHome(async (home) => {
       const state = join(home, '.specialist-agent', 'agente.json')
-      mkdirSync(state, { recursive: true }) // a folder in place of the file: garantirToken cannot write
+      mkdirSync(state, { recursive: true }) // a folder in place of the file: ensureToken cannot write
       const { startAgent } = await import('../../src/agent/start')
       await expect(startAgent({ versao: '9.9.9', distDir: home, porta: 0 })).rejects.toThrow()
       const log = readFileSync(join(home, '.specialist-agent', 'logs', 'agente.log'), 'utf8')

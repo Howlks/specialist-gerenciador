@@ -194,7 +194,7 @@ describe('previous versions', () => {
     const v = createVersions({ ctx })
     const old = { ...skill, itemId: 'x', commit: NEW }
     await v.antesDeAtualizar([old], byId)
-    // Updated from NOVO to SHA; then a second update fails and stays on SHA.
+    // Updated from NEW to SHA; then a second update fails and stays on SHA.
     const current = { ...old, commit: SHA }
     await v.antesDeAtualizar([current], byId)
     expect(v.anterior(skill.key)?.commit).toBe(SHA)
@@ -302,7 +302,7 @@ describe('previous versions', () => {
 
   test('what\'s new for a finished job (Fila): starts at the version stored before the update', async () => {
     const v = createVersions({ ctx: { data: tmp() } })
-    // On NOVO, updated to SHA: the stored one is NOVO and the one in use, SHA.
+    // On NEW, updated to SHA: the stored one is NEW and the one in use, SHA.
     await v.antesDeAtualizar([{ ...skill, itemId: 'x', commit: NEW }], byId)
     const after = { ...skill, commit: SHA }
     const done = await whatsNew(after, byId.x, { status: 'atualizado' }, v.anterior(skill.key), undefined, 'pt')

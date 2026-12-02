@@ -11,7 +11,7 @@ import type {
 } from '@specialist-agent/core/types'
 import type { Preview, CreatorVideo } from '@specialist-agent/core/media'
 
-export type { InstallSpec, OS, Preview as Previa, Requirements, CreatorVideo as VideoCriador }
+export type { InstallSpec, OS, Preview, Requirements, CreatorVideo }
 
 export type SecurityLevel = 'ok' | 'atencao' | 'risco'
 
