@@ -15,6 +15,9 @@ describe('dictionary', () => {
   it('English script texts only in ASCII', () => {
     expect(Object.entries(TEXTS).filter(([k, v]) => /^(sw|bat|cmd)\./.test(k) && /[^\x00-\x7f]/.test(v[1]))).toEqual([])
   })
+  it('script texts have no double quote, $, backtick or backslash, which would break a quoted line', () => {
+    expect(Object.entries(TEXTS).filter(([k, v]) => k.startsWith('sw.') && v.some((s) => /["$`\\]/.test(s)))).toEqual([])
+  })
   it('no "em breve" or "coming soon", outside the Support page (donations not yet turned on, Pro and courses)', () => {
     expect(Object.entries(TEXTS).filter(([k, v]) => !k.startsWith('apoie.') && /em breve|coming soon/i.test(v.join(' ')))).toEqual([])
   })

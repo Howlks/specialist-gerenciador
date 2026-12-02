@@ -1,7 +1,7 @@
 // PowerShell script for Windows: prerequisites with winget, each item in a step, summary at the end and log.
 import type { Item } from '@/lib/catalog'
 import { ascii } from '@/lib/format'
-import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, psQuote, torch, winMcp, type ScriptContext } from './common'
+import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, psQuote, quoteWithVar, torch, winMcp, type ScriptContext } from './common'
 
 function prerequisite(n: string, c: ScriptContext): string {
   const t = c.T.t
@@ -77,12 +77,12 @@ function header(list: readonly Item[], c: ScriptContext): string[] {
     'function Tem($c) { [bool](Get-Command $c -ErrorAction SilentlyContinue) }',
     'function Instalar-Winget($id, $nome) {',
     `  if (-not (Tem winget)) { Write-Host "${psQuote(t('sw.noWinget'))}" -ForegroundColor Red; return }`,
-    `  Write-Host "${t('sw.installingX', { x: '$nome' })}" -ForegroundColor Yellow`,
+    `  Write-Host "${quoteWithVar(psQuote, (x) => t('sw.installingX', { x }), '$nome')}" -ForegroundColor Yellow`,
     '  winget install -e --id $id --silent --disable-interactivity --accept-source-agreements --accept-package-agreements',
     '  Atualizar-Path',
     '}',
     'function Passo($nome) { Write-Host ""; Write-Host "=== $nome ===" -ForegroundColor Cyan; Set-Location $base; $script:erro = $false }',
-    `function Fim($nome) { if ($script:erro) { $script:falhas += $nome; Write-Host "${t('sw.failX', { x: '$nome' })}" -ForegroundColor Red } else { $script:ok += $nome; Write-Host "${t('sw.doneX', { x: '$nome' })}" -ForegroundColor Green } }`,
+    `function Fim($nome) { if ($script:erro) { $script:falhas += $nome; Write-Host "${quoteWithVar(psQuote, (x) => t('sw.failX', { x }), '$nome')}" -ForegroundColor Red } else { $script:ok += $nome; Write-Host "${quoteWithVar(psQuote, (x) => t('sw.doneX', { x }), '$nome')}" -ForegroundColor Green } }`,
     '$ok = @(); $falhas = @(); $manuais = @(); $pulados = @(); $links = @(); $erro = $false',
     'Atualizar-Path',
     `Write-Host "${psQuote(t('sw.prepPC'))}" -ForegroundColor Cyan`,

@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { ITEMS, itemById } from '@/lib/catalog'
-import { winMcp } from '@/features/installer/common'
+import { psQuote, quoteWithVar, shq, winMcp } from '@/features/installer/common'
 import { genMac, macLines } from '@/features/installer/mac'
 import { packageFiles, readme, batText } from '@/features/installer/package'
 import { genWin, winLines } from '@/features/installer/windows'
@@ -64,6 +64,15 @@ describe('installer scripts', () => {
     if (!withTorch) return
     expect(winLines(withTorch, ctxPT).join('\n')).toContain('cuda')
     expect(winLines(withTorch, { ...ctxPT, marca: 'amd' }).join('\n')).not.toContain('cuda')
+  })
+  it('texts with the item name variable are quoted and keep the variable (R16)', () => {
+    const text = (x: string) => `Falhou "${x}" em $HOME com \`x\` e \\`
+    expect(quoteWithVar(psQuote, text, '$nome')).toBe("Falhou '$nome' em HOME com x e \\")
+    expect(quoteWithVar(shq, text, '$1')).toBe("Falhou '$1' em HOME com x e ")
+    const win = genWin([itemById('ollama')!], ctxEN)
+    for (const key of ['sw.installingX', 'sw.failX', 'sw.doneX']) expect(win).toContain(EN.t(key, { x: '$nome' }))
+    const mac = genMac([itemById('ollama')!], ctxEN)
+    for (const key of ['sw.failX', 'sw.doneX']) expect(mac).toContain(EN.t(key, { x: '$1' }))
   })
   it('a one-line item with no command for the system is skipped, not run empty (R9)', () => {
     const base = itemById('ollama')!

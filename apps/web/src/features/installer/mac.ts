@@ -1,7 +1,7 @@
 // Mac script (bash): Homebrew, prerequisites, each item in a step, summary at the end and log.
 import type { Item } from '@/lib/catalog'
 import { ascii } from '@/lib/format'
-import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, shq, torch, type ScriptContext } from './common'
+import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, quoteWithVar, shq, torch, type ScriptContext } from './common'
 
 const PRE_MAC: Record<string, string> = {
   git: 'git --version >/dev/null 2>&1 || brew install git',
@@ -70,7 +70,7 @@ function header(list: readonly Item[], c: ScriptContext): string[] {
     'LINKS=()',
     'tem(){ command -v "$1" >/dev/null 2>&1; }',
     'passo(){ echo; echo "=== $1 ==="; cd "$BASE"; ERRO=0; }',
-    `fim(){ if [ "$ERRO" = 1 ]; then FALHAS="$FALHAS $1;"; echo "${t('sw.failX', { x: '$1' })}"; else OK="$OK $1;"; echo "${t('sw.doneX', { x: '$1' })}"; fi; }`,
+    `fim(){ if [ "$ERRO" = 1 ]; then FALHAS="$FALHAS $1;"; echo "${quoteWithVar(shq, (x) => t('sw.failX', { x }), '$1')}"; else OK="$OK $1;"; echo "${quoteWithVar(shq, (x) => t('sw.doneX', { x }), '$1')}"; fi; }`,
     'OK=""; FALHAS=""; MANUAIS=""; PULADOS=""; ERRO=0',
     `echo "${shq(t('sw.prepMac'))}"`,
     'if ! tem brew; then',
