@@ -56,6 +56,7 @@ describe('terminal', () => {
     throws(() => proRepo({ SPECIALIST_PRO_REPO: 'x; rm -rf /' }), 'recusa repositório estranho')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'https://loja.exemplo/pro' }), 'https://loja.exemplo/pro', 'link de compra opcional')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'javascript:alert(1)' }), null, 'recusa link de compra estranho')
+    eq(buyUrl({ SPECIALIST_PRO_URL: 'http://loja.exemplo/pro' }), null, 'the buy link is https only')
     ok(SUPPORT_URL === 'https://specialistagent.com.br/apoie', 'link da página de apoio')
     const proDir = join(TMP, 'pro')
     const put = (p, content) => {
