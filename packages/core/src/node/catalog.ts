@@ -26,7 +26,8 @@ export function loadCatalog({ path, cachePath }: { path: string; cachePath?: str
   if (cachePath && existsSync(cachePath)) {
     try {
       const cached = readCatalogFile(cachePath, { checarFuturo: true })
-      if (String(cached.atualizadoEm || '') >= String(bundled.atualizadoEm || '')) {
+      // Compared as dates, not as text: the same instant can be written with or without milliseconds or with an offset.
+      if ((Date.parse(cached.atualizadoEm || '') || 0) >= (Date.parse(bundled.atualizadoEm || '') || 0)) {
         return { catalog: cached, source: 'cache', path: cachePath }
       }
     } catch {

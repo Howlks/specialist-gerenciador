@@ -16,7 +16,7 @@ R5. `repo` and `skilldir` require an https `url` and a `dir` with only letters, 
 R6. `deps` and `req.from` must point to items that exist.
 R7. Each pack: valid and unique id that does not start like a setup code, name, non-empty `mods` with ids that exist, `tema` in `temas` when `temas` exists.
 R8. `normalizeCatalog` fills: `limiteEstrelas` 500, `os` all 1, empty `deps`, `need`, `cats`, empty `req`, zeroed `gh`.
-R9. `loadCatalog` uses the package's catalog. The cache `~/.specialist-agent/catalog.json` is used only when its `atualizadoEm` is greater or equal.
+R9. `loadCatalog` uses the package's catalog. The cache `~/.specialist-agent/catalog.json` is used only when its `atualizadoEm` is greater or equal, compared as dates (`Date.parse`): an offset or milliseconds do not change the instant, and on a tie the cache wins. The manager keeps the package's catalog on a tie (`manager/catalog-and-feed.md` R1); equal dates mean the same build, so both are the same catalog.
 R10. A broken cache is ignored and the terminal warns (`cacheProblem`).
 R11. In the terminal, the download only happens with `--atualizar` (or `--update`). The address is `SPECIALIST_CATALOG_URL` or `<site>/catalog.json`, without a double slash. `catalogUrl` does not require https: the rejection is in `downloadCatalog`.
 R12. `downloadCatalog` rejects an address that is not https before connecting and waits up to 15 s in all. It follows redirects by hand (`redirect: 'manual'`), at most 3: each new address, resolved against the current one, must be https before any request goes to it; a redirect without `location`, or one the runtime hides (`opaqueredirect`), is an error. It rejects a response that is not `ok` and a final `res.url` outside https. The 5 MB limit counts bytes: a declared `content-length` above it stops before reading, and the body is read in pieces and cut as soon as it goes past it.
@@ -36,13 +36,13 @@ R19. With `--atualizar`, the downloaded valid catalog is used and written to the
 - `packages/core/src/catalog.ts:161` — `catalogUrl`
 - `packages/core/src/catalog.ts:206` — `downloadCatalog`; `:174` — `readLimited` (bytes)
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`
-- `packages/core/src/node/catalog.ts:40` — `saveCache`
+- `packages/core/src/node/catalog.ts:41` — `saveCache`
 - `packages/cli/src/context.ts:55` — `getCatalog` (`--atualizar`)
 - `packages/cli/src/args.ts:37` — `--atualizar` and `--update`
 
 ## Tests
 
-- `packages/core/test/core.test.ts:302` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id, id read as a setup code), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), the 5 MB limit in bytes (multibyte text, streamed body, declared size), redirects followed by hand (http refused before the request, https followed, hidden redirect, no `location`, too many), newer, older and broken cache.
+- `packages/core/test/core.test.ts:302` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id, id read as a setup code), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), the 5 MB limit in bytes (multibyte text, streamed body, declared size), redirects followed by hand (http refused before the request, https followed, hidden redirect, no `location`, too many), newer, older and broken cache, and the cache date compared as a date (offset, milliseconds, earlier instant).
 - `packages/core/test/core.test.ts:61-69` — `resolveChoice` and `matchesSearch`.
 - No test: the 15 s limit, R17, R18, R19 and the `--atualizar` gate. No test proves that the validation runs in the browser.
 
@@ -50,5 +50,4 @@ R19. With `--atualizar`, the downloaded valid catalog is used and written to the
 
 - The downloaded catalog has no hash and no signature: whoever controls `SPECIALIST_CATALOG_URL` or the site can swap the install commands (`packages/core/src/catalog.ts:206`).
 - The manager does not use `downloadCatalog`: `refreshCatalog` does not check https, size or redirect and ignores `SPECIALIST_CATALOG_URL`. Its failures are in `manager/catalog-and-feed.md` (`apps/gerenciador/src/agente/catalog.ts:41-55`).
-- The terminal and the manager break a cache tie in different ways: the terminal compares `atualizadoEm` as text and keeps the cache on a tie (`packages/core/src/node/catalog.ts:29`); the manager compares dates and keeps the package's catalog (`apps/gerenciador/src/agente/catalog.ts:30`).
 - The core validation accepts `one` without `win` and without `mac`; the build validation requires both as text, but accepts empty text (`scripts/validate.mjs:12`).

@@ -371,5 +371,11 @@ describe('core', () => {
     eq(loadCatalog({ path: basePath, cachePath: join(cacheDir, 'newer.json') }).source, 'cache', 'usa a cópia baixada quando é mais nova')
     eq(loadCatalog({ path: basePath, cachePath: join(cacheDir, 'older.json') }).source, 'pacote', 'ignora cópia mais velha')
     ok(!!loadCatalog({ path: basePath, cachePath: join(cacheDir, 'broken.json') }).cacheProblem, 'cópia quebrada é avisada e ignorada')
+    // atualizadoEm is compared as a date: an offset or milliseconds do not change the instant.
+    const at = (name: string, atualizadoEm: string) => (writeFileSync(join(cacheDir, name), JSON.stringify({ ...good, atualizadoEm })), join(cacheDir, name))
+    const bundled = at('bundled.json', '2025-06-01T05:00:00Z')
+    eq(loadCatalog({ path: bundled, cachePath: at('offset.json', '2025-06-01T03:00:00-03:00') }).source, 'cache', 'a later instant written with an offset is newer')
+    eq(loadCatalog({ path: bundled, cachePath: at('same.json', '2025-06-01T05:00:00.000Z') }).source, 'cache', 'the same instant with milliseconds is a tie, and the tie keeps the cache')
+    eq(loadCatalog({ path: bundled, cachePath: at('before.json', '2025-06-01T04:00:00+00:00') }).source, 'pacote', 'an earlier instant keeps the package catalog')
   })
 })
