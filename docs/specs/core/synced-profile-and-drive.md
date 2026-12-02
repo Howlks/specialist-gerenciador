@@ -46,7 +46,7 @@ R23. `installedByItem` returns, for each `itemId`, the computers that have the i
 
 ## Known failures
 
-- The site does not ask for a new token after a 401: it passes `token: () => login.token()`, which ignores `forceNew`, and `token()` returns the same stored `accessToken`. The second attempt repeats the rejected token (`apps/web/src/features/account/AccountProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:199`). The manager passes the parameter on (`apps/gerenciador/src/agente/account/account.ts:54`).
+- The site does not ask for a new token after a 401: it passes `token: () => login.token()`, which ignores `forceNew`, and `token()` returns the same stored `accessToken`. The second attempt repeats the rejected token (`apps/web/src/features/account/AccountProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:210`). The manager passes the parameter on (`apps/gerenciador/src/agente/account/account.ts:54`).
 - `ler` writes the merge to the newest copy it could read, not to the newest one in Drive. Corrupted copies and the ones past 5 are never deleted; if all of them are corrupted, `syncProfile` creates one more each time (`packages/sync/src/drive.ts:107`, `:109`, `:141`).
 - `apagar` does not page the listing (`pageSize` 10): above 10 copies, files are left in Drive (`packages/sync/src/drive.ts:58`, `:122`).
 - `gravar` does a `PATCH` without `If-Match`: two devices that read and write at the same time lose each other's change, because the last write replaces the whole file (`packages/sync/src/drive.ts:83`).

@@ -126,16 +126,23 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
     }
   }
   const save = (s: WebSession | null) => {
+    let stored = false
     try {
-      if (s) storage?.setItem(CHAVE, JSON.stringify(s))
-      else storage?.removeItem(CHAVE)
+      if (s) {
+        storage?.setItem(CHAVE, JSON.stringify(s))
+        stored = !!storage
+      } else storage?.removeItem(CHAVE)
     } catch {
       // browser without storage: the session is valid only in this tab
     }
+    persisted = stored
     memory = s
     for (const fn of listeners) fn(validSession(s))
   }
   let memory: WebSession | null = null
+  // True when this tab's session reached the storage: the storage is then the truth, so a sign-out
+  // in another tab (which deletes it) also ends the session here.
+  let persisted = false
 
   const validSession = (s: Partial<WebSession> | null): WebSession | null =>
     s && s.usuario && s.accessToken && typeof s.expiraEm === 'number' && s.expiraEm - MARGIN_MS > now() ? (s as WebSession) : null
@@ -149,6 +156,8 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
         throw new AccountError(r.error === 'access_denied' ? 'negado' : 'google', r.error_description || r.error || 'sem token')
       }
       if (!hasDriveScope(r.scope)) {
+        // The token was granted without the Drive permission: it is of no use, so it goes back to Google.
+        await revoke(r.access_token, f)
         throw new AccountError('negado', 'a permissão da pasta do app no Drive ficou desmarcada')
       }
       const usuario = await fetchUser(r.access_token, f)
@@ -196,8 +205,10 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
     return preparar().then(requestToken)
   }
 
+  const current = (): WebSession | null => (persisted ? validSession(readStored()) : validSession(memory) || validSession(readStored()))
+
   async function token(): Promise<string> {
-    const s = validSession(memory) || validSession(readStored())
+    const s = current()
     if (!s) throw new AccountError('sem-login', 'o login venceu')
     return s.accessToken
   }
@@ -223,7 +234,7 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
 
   return {
     preparar,
-    sessao: () => validSession(memory) || validSession(readStored()),
+    sessao: current,
     ultimoUsuario: () => (readStored()?.usuario as User | undefined) || null,
     entrar,
     token,

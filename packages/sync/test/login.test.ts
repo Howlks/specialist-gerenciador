@@ -153,10 +153,35 @@ describe('sign-in on the site', () => {
     expect(seen).toEqual(['Ana', null])
   })
 
-  it('without the Drive permission, does not sign in', async () => {
+  it('without the Drive permission, does not sign in and revokes the token', async () => {
     const gis = fakeGis({ access_token: 'w', expires_in: 3600, scope: 'openid email' })
-    const login = createWebLogin({ clientId: 'id', armazenamento: memory(), carregar: async () => gis.g, fetch: fakeGoogle().f })
+    const g = fakeGoogle()
+    const login = createWebLogin({ clientId: 'id', armazenamento: memory(), carregar: async () => gis.g, fetch: g.f })
     await expect(login.entrar()).rejects.toMatchObject({ codigo: 'negado' })
+    expect(g.revogados).toEqual(['w'])
+    expect(login.sessao()).toBeNull()
+  })
+
+  it('signing out in another tab ends the session in this one', async () => {
+    const g = fakeGoogle()
+    const shared = memory()
+    const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })
+    const a = createWebLogin({ clientId: 'id', armazenamento: shared, carregar: async () => gis.g, fetch: g.f })
+    const b = createWebLogin({ clientId: 'id', armazenamento: shared, carregar: async () => gis.g, fetch: g.f })
+    await b.entrar()
+    expect(a.sessao()?.accessToken).toBe('web-1')
+    await a.sair()
+    expect(b.sessao()).toBeNull()
+    await expect(b.token()).rejects.toMatchObject({ codigo: 'sem-login' })
+  })
+
+  it('a storage that refuses the write keeps the session in this tab', async () => {
+    const broken = { getItem: () => null, setItem: () => { throw new Error('quota') }, removeItem: () => undefined }
+    const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })
+    const login = createWebLogin({ clientId: 'id', armazenamento: broken, carregar: async () => gis.g, fetch: fakeGoogle().f })
+    await login.entrar()
+    expect(login.sessao()?.accessToken).toBe('web-1')
+    expect(await login.token()).toBe('web-1')
   })
 
   it('without a client ID, the sign-in is not even created', () => {

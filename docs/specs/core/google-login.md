@@ -9,7 +9,7 @@ Signs in with the Google account to read and write the profile on Drive. There a
 ## Rules
 
 R1. Requested scopes: `openid`, `email`, `profile` and `drive.appdata`.
-R2. Without the Drive scope granted, the sign-in is rejected with the error `negado`. In the manager, the refresh token is revoked. On the site, the access token is not revoked.
+R2. Without the Drive scope granted, the sign-in is rejected with the error `negado`. The token already granted is revoked: the refresh token in the manager, the access token on the site.
 R3. Errors have a code: `sem-login`, `cancelado`, `tempo`, `negado`, `rede`, `google`, `config`.
 
 **Manager (Node)**
@@ -25,7 +25,7 @@ R10. The client ID comes from `conta.googleClientIdDesktop` in the config; the i
 R11. Loads Google Identity Services and asks for the token in a popup, with the hint of the last e-mail.
 R12. Keeps `usuario`, `accessToken` and `expiraEm` in `localStorage`. Without storage, the session only lasts in the tab.
 R13. There is no refresh token on the site: an expired session requires signing in again.
-R14. `aoMudar` notifies when the session changes, including from another tab.
+R14. `aoMudar` notifies when the session changes, including from another tab. A session that reached the storage is read from it by `sessao()` and `token()`, so signing out in another tab ends it in this tab too; a session kept only in memory (R12) stays in its tab.
 R15. `sair` revokes the access token and clears the session.
 R16. Popup closed: error `cancelado`. Popup blocked: error `negado`. Any other popup error: `google`. A token response with `access_denied` becomes `negado`; any other error, or a response without a token, becomes `google`.
 
@@ -54,11 +54,10 @@ R24. A network failure on a request becomes `rede`. The account lookup with a 40
 
 ## Tests
 
-- `packages/sync/test/login.test.ts` — sign-in in the desktop app (PKCE, `state` ignored, `access_type`, vault, `token(true)`, sign out, forget without revoking, no Drive, `invalid_grant`, cancel) and sign-in on the site (sign in, expired session, last user, sign out, no Drive, no client ID). No test: the 60 s margin (R7 and R21), the timeout, the return page and the script load.
+- `packages/sync/test/login.test.ts` — sign-in in the desktop app (PKCE, `state` ignored, `access_type`, vault, `token(true)`, sign out, forget without revoking, no Drive, `invalid_grant`, cancel) and sign-in on the site (sign in, expired session, last user, sign out, no Drive with the token revoked, sign-out in another tab, storage that refuses the write, no client ID). No test: the 60 s margin (R7 and R21), the timeout, the return page and the script load.
 
 ## Known failures
 
 - `conta.googleClientIdWeb` and `conta.googleClientIdDesktop` are empty in `data/config.json`, and the secret `SA_GOOGLE_DESKTOP_SECRET` does not exist: the account shows nowhere today.
-- On the site, the Google access token stays in plain text in `localStorage` (`packages/sync/src/web.ts:130`).
+- On the site, the Google access token stays in plain text in `localStorage` (`packages/sync/src/web.ts:132`).
 - The installed-app secret is embedded in the published package (`__SA_GOOGLE_SECRET__`). For an installed app Google treats this secret as non-confidential, but anyone can read it.
-- Signing out in another tab does not end this tab's session: the `storage` event only notifies the listeners and does not clear `memoria` (`packages/sync/src/web.ts:213-215`), and `sessao()` and `token()` read `memoria` first (`packages/sync/src/web.ts:200` and `packages/sync/src/web.ts:226`). The revoked token keeps being returned until it expires.

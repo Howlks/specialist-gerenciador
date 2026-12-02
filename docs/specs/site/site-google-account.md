@@ -13,7 +13,7 @@ The step by step to turn it on is in `docs/ACCOUNT.md`.
 
 R1. Without `googleClientIdWeb`, nothing of the account shows. The generated HTML never has the button.
 R2. Sign-in through Google Identity Services, popup token model. Scopes: `openid`, `email`, `profile`, `drive.appdata`.
-R3. If the user unchecks the Drive permission, the sign-in is refused with the `negado` error.
+R3. If the user unchecks the Drive permission, the sign-in is refused with the `negado` error and the token just granted is revoked.
 R4. The token lasts `expires_in` (default 3600 s) and counts as expired 60 s before. When expired, the top bar shows "Sincronizar" ("Sync") and waits for the click.
 R5. It syncs: on sign-in, on opening the page with a valid session, when focus returns to the tab and with the menu button. Also 2 s after the setup changes, but only after the first sync of the session; signing out and deleting reset this.
 R6. The site sends the profile stored from the last sync (computers, web submissions, language) with My setup on top. On the site, only the choices change. The merge is item by item: the latest change wins.
@@ -56,6 +56,5 @@ R22. The privacy policy gets the account section if `googleClientIdWeb` or `goog
 - After deleting, the session stays active. On the next focus or click on Sincronizar, the file comes back to Drive with the local setup (`apps/web/src/features/account/AccountProvider.tsx:119`, `packages/sync/src/drive.ts:141`).
 - An id that this site's catalog does not know is removed from the local setup and, on the next sync, goes out disabled to every device. `apps/web/src/features/account/sync.ts:30`, `packages/sync/src/profile.ts:276`
 - The language is never synced: `withLanguage` is not called anywhere. `packages/sync/src/profile.ts:293`
-- On the site, the refusal for the missing Drive permission does not revoke the token already granted. `packages/sync/src/web.ts:151`
 - suspected: an item disabled (`ativo: false`) on a computer counts as installed in the mark and in the filter. `packages/sync/src/profile.ts:326`
 - The access token is stored in plain text in `localStorage['sa-conta']`. `packages/sync/src/web.ts:128`
