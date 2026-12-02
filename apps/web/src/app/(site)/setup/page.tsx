@@ -1,7 +1,7 @@
-import { MeuSetup } from '@/features/setup/MeuSetup'
+import { MySetup } from '@/features/setup/MySetup'
 
 export const metadata = { title: 'Meu setup' }
 
 export default function Page() {
-  return <MeuSetup />
+  return <MySetup />
 }

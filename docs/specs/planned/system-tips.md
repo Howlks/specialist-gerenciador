@@ -54,7 +54,7 @@ R19. The computation runs in the window, with no network request and without sen
 - **Data:** `apps/gerenciador/tests/agente/core.test.ts` (changes) — `tokens` equal to the core's `custo` for plugin, skill and connector, `~` on a connector without a measurement, an unmatched entry without `tokens`; `porPasta` and `pastas` with two fake projects (R9, R10).
 - **Screens and actions:** `apps/gerenciador/tests/interface/dicas.test.tsx` (new) — the banner shows 3 and "Ver todas"; the screen lists all and sums without repeating; disable and remove only call the API after "Confirmar"; a busy entry is skipped; the `copiar-comando` command and no call to the agent; dismiss, come back with another set and "Mostrar dispensadas" (R12 to R17).
 - **Confirmation in the agent:** `apps/gerenciador/tests/agente/confirmacao.test.ts` (changes) — `toggle` and `remove` without the key do not run, also when coming from a tip; `settings` accepts a valid `dicasDispensadas` and ignores one with 201 items (R14, R16).
-- **Catalog:** `apps/web/test/dados.test.ts` (changes) — `equivale` empty, repeated, with the item's own id and outside the catalog; the valid list reaches the public catalog (R18).
+- **Catalog:** `apps/web/test/data.test.ts` (changes) — `equivale` empty, repeated, with the item's own id and outside the catalog; the valid list reaches the public catalog (R18).
 - **Texts:** `apps/gerenciador/tests/agente/textos.test.ts` (changes) — `dica.*` keys in both languages (R19).
 
 ## Known failures

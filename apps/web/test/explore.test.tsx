@@ -1,0 +1,81 @@
+// Explore: combinable filters in the URL, count for each value, clear all and typo-tolerant search.
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { emptyFilter } from '@specialist-agent/core/filters'
+import { changeState } from '@/lib/state'
+import { ITEM_ENTRIES, toSave } from '@/features/explore/filters'
+import { Explore } from '@/features/explore/Explore'
+import { Packs } from '@/features/packs/Packs'
+import { Providers } from './support'
+
+const group = (name: RegExp) => screen.getByRole('group', { name: name })
+const count = () => Number(/(\d+) projetos?/.exec(screen.getByText(/\d+ projetos?$|\d+ projetos? ·/).textContent || '')?.[1])
+
+afterEach(() => history.replaceState(null, '', '/'))
+
+describe('Explore', () => {
+  it('checking values changes the list, the URL and the counts; clearing everything goes back to the start', async () => {
+    render(<Providers><Explore /></Providers>)
+    const before = count()
+    const skill = within(group(/^Tipo$/)).getByRole('button', { name: /Skill/ })
+    const n = Number(skill.textContent!.replace(/\D+/g, ''))
+    fireEvent.click(skill)
+    expect(count()).toBe(n)
+    expect(location.search).toContain('tipo=skill')
+    // The other types keep their own count (they add up when checked).
+    const plugin = within(group(/^Tipo$/)).getByRole('button', { name: /Plugin/ })
+    fireEvent.click(plugin)
+    expect(count()).toBeGreaterThan(n)
+    expect(location.search).toMatch(/tipo=skill%2Cplugin|tipo=skill,plugin/)
+    fireEvent.click(within(group(/^Sistema$/)).getByRole('button', { name: /^Mac/ }))
+    expect(location.search).toContain('so=mac')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Limpar tudo' })[0]!)
+    expect(count()).toBe(before)
+    expect(location.search).toBe('')
+  })
+
+  it('opens with the filter from the link and accepts typos in the search', async () => {
+    history.replaceState(null, '', '/explorar?ia=cursor&novos=1')
+    render(<Providers><Explore /></Providers>)
+    const withCursor = ITEM_ENTRIES.filter((e) => e.atr.alvo.includes('cursor')).length
+    expect(count()).toBe(withCursor)
+    expect(within(group(/^Funciona com$/)).getByRole('button', { name: /Cursor/, pressed: true })).toBeTruthy()
+    act(() => history.replaceState(null, '', '/explorar'))
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'playwrite' } })
+    expect(screen.getAllByRole('button', { name: /Playwright MCP/ }).length).toBeGreaterThan(0)
+    expect(location.search).toContain('q=playwrite')
+  })
+
+  it('the filter saved in this browser comes back and also appears in the URL (the copied link shows the screen)', () => {
+    act(() => changeState((e) => ({ ...e, f: toSave({ ...emptyFilter(), f: { so: ['linux'] }, cabe: true }) })))
+    render(<Providers><Explore /></Providers>)
+    expect(within(group(/^Sistema$/)).getByRole('button', { name: /^Linux/, pressed: true })).toBeTruthy()
+    expect(location.search).toContain('so=linux')
+    expect(location.search).toContain('cabe=1')
+  })
+
+  it('each requested group appears in the panel', () => {
+    render(<Providers><Explore /></Providers>)
+    for (const g of ['No meu computador', 'Tipo', 'Funciona com', 'Para que serve', 'Sistema', 'Placa de vídeo', 'Segurança', 'Vídeo e prévia', 'Licença', 'Linguagem do código', 'Tamanho para baixar', 'Internet', 'Conta ou chave']) {
+      expect(screen.getByText(g, { selector: 'summary span' }), g).toBeTruthy()
+    }
+    expect(screen.getByRole('checkbox', { name: /Roda no meu PC/ })).toBeTruthy()
+    const order = screen.getByRole('combobox', { name: 'Ordenar por' })
+    expect(within(order).getAllByRole('option').map((o) => o.textContent)).toEqual(expect.arrayContaining(['Relevância', 'Mais estrelas', 'Atualizados há pouco', 'Menores primeiro', 'Nome (A a Z)']))
+  })
+})
+
+describe('Packs', () => {
+  it('the search and the filters apply to the packs, in the URL', () => {
+    render(<Providers><Packs /></Providers>)
+    const all = document.querySelectorAll('article[id^="pack-"]').length
+    fireEvent.click(within(group(/^Para que serve$/)).getByRole('button', { name: /^Segurança/ }))
+    const security = document.querySelectorAll('article[id^="pack-"]').length
+    expect(security).toBeGreaterThan(0)
+    expect(security).toBeLessThan(all)
+    expect(location.search).toContain('uso=seguranca')
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'andriod' } })
+    expect(document.getElementById('pack-reversa-android')).toBeTruthy()
+    expect(document.querySelectorAll('article[id^="pack-"]').length).toBeLessThan(security)
+  })
+})

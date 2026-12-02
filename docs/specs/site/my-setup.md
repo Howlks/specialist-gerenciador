@@ -23,29 +23,29 @@ R13. The header shows, next to the link, how many items were chosen (without dep
 R14. With the account connected, the setup syncs 2 s after each change, including "Limpar"; "Desfazer" writes again (see [site-google-account.md](site-google-account.md)).
 R15. Package, code, link and "Ache o seu pack" ("Find your pack") come in through `adicionar`: an unknown or repeated id stays out. The toast counts the new ones or says `toast.already`, without naming dependencies.
 R16. In the row, the unplug X only shows on the chosen item. A dependency pulled by another item does not leave on its own and shows whose it is.
-R17. "Compartilhar" ("Share") shows the setup code (`codigoDoSetup`, with the brand prefix).
-R18. The "Abrir o gerenciador" ("Open the manager") link goes to the manager address with no items, to `linkInstalar` with up to 30 items and to `linkSetup` (code) above 30.
+R17. "Compartilhar" ("Share") shows the setup code (`setupCode`, with the brand prefix).
+R18. The "Abrir o gerenciador" ("Open the manager") link goes to the manager address with no items, to `installLink` with up to 30 items and to `setupLink` (code) above 30.
 R19. With an empty setup, the panel only shows the manager card, without items.
 R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the disclaimer accepted. The box shows the system selector, the system prerequisites and the script preview. With nothing to install, it shows `set.allInst` in place of the buttons.
 
 ## Files
 - `apps/web/src/features/setup/useSetup.ts:13` — plug in, add and replace all
-- `apps/web/src/features/setup/resolver.ts:30` — context weight
-- `apps/web/src/features/setup/resolver.ts:41` — what goes to the installer
-- `apps/web/src/features/setup/MeuSetup.tsx:62` — clear, undo and share
-- `apps/web/src/features/setup/GruposSetup.tsx:23` — groups
-- `apps/web/src/features/setup/LinhaSetup.tsx:89` — unplug from the row
-- `apps/web/src/features/setup/PainelInstalar.tsx:17` — warnings and panel
+- `apps/web/src/features/setup/resolve.ts:30` — context weight
+- `apps/web/src/features/setup/resolve.ts:41` — what goes to the installer
+- `apps/web/src/features/setup/MySetup.tsx:62` — clear, undo and share
+- `apps/web/src/features/setup/SetupGroups.tsx:23` — groups
+- `apps/web/src/features/setup/SetupRow.tsx:89` — unplug from the row
+- `apps/web/src/features/setup/InstallPanel.tsx:17` — warnings and panel
 - `apps/web/src/features/setup/Scripts.tsx:37` — scripts and disclaimer
-- `apps/web/src/features/app/CartaoApp.tsx:40` — manager card
-- `apps/web/src/features/layout/Regua.tsx:16` — ruler, mounted only in `apps/web/src/features/layout/Moldura.tsx:45`
-- `apps/web/src/features/layout/Cabecalho.tsx:40` — count in the header
+- `apps/web/src/features/app/AppCard.tsx:40` — manager card
+- `apps/web/src/features/layout/Ruler.tsx:16` — ruler, mounted only in `apps/web/src/features/layout/Frame.tsx:45`
+- `apps/web/src/features/layout/Header.tsx:40` — count in the header
 
 ## Tests
-- `apps/web/test/componentes.test.tsx` — empty title, groups, disclaimer before download, plug in from the card
-- `apps/web/test/logica.test.ts` — dependencies first, installed left out, app links
+- `apps/web/test/components.test.tsx` — empty title, groups, disclaimer before download, plug in from the card
+- `apps/web/test/logic.test.ts` — dependencies first, installed left out, app links
 - No test: the manager card in the setup (R10), the ruler (R12), Clear and Undo (R5).
 
 ## Known failures
 - The context weight is the sum of a manual catalog field, not a token measurement.
-- suspected: on a phone with the agent published, the scripts come collapsed even without the manager card. `apps/web/src/features/setup/PainelInstalar.tsx:94` uses `useTemApp`, which does not check the phone; `useNoCelular` exists in `apps/web/src/features/app/useTemApp.ts:20`.
+- suspected: on a phone with the agent published, the scripts come collapsed even without the manager card. `apps/web/src/features/setup/InstallPanel.tsx:94` uses `useHasApp`, which does not check the phone; `useOnPhone` exists in `apps/web/src/features/app/useHasApp.ts:20`.

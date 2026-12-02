@@ -25,24 +25,24 @@ R16. The 404 page only has a title, fixed in the code: `Página não encontrada 
 
 ## Files
 - `apps/web/src/app/(site)/layout.tsx:15` — site metadata; JSON-LD on line 44
-- `apps/web/src/features/arquivos/publicos.ts:19` — sitemap; robots on line 6
+- `apps/web/src/features/files/public-files.ts:19` — sitemap; robots on line 6
 - `apps/web/src/app/sitemap.xml/route.ts` and `apps/web/src/app/robots.txt/route.ts` — serve the two files with `marca.url` and `atualizadoEm`
-- `apps/web/src/features/legal/PaginaLegal.tsx:27` — legal page metadata
-- `apps/web/src/features/legal/RaizLegal.tsx` — legal root, without Open Graph, JSON-LD or stats
+- `apps/web/src/features/legal/LegalPage.tsx:27` — legal page metadata
+- `apps/web/src/features/legal/LegalRoot.tsx` — legal root, without Open Graph, JSON-LD or stats
 - `apps/web/src/features/analytics/Analytics.tsx:6` — stats
 - `apps/web/src/app/global-not-found.tsx:8` — 404 title
 - `scripts/maintenance.mjs:30` — `noindex` of the maintenance page
 
 ## Tests
 - `apps/web/test/legal.test.ts` — sitemap, robots and CNAME
-- `apps/web/test/exportacao.test.ts` — language, alternates and JSON-LD on the home page; `hreflang` of the legal pages. Only runs with `apps/web/out` built (`skipIf`, line 12): without a build, R6 and R11 have no proof.
-- `apps/web/test/selo.test.tsx` — `/selo` in the sitemap
+- `apps/web/test/export.test.ts` — language, alternates and JSON-LD on the home page; `hreflang` of the legal pages. Only runs with `apps/web/out` built (`skipIf`, line 12): without a build, R6 and R11 have no proof.
+- `apps/web/test/seal.test.tsx` — `/selo` in the sitemap
 - No test for R4, R5, R12, R13, R14, R15 and R16.
 
 ## Known failures
 - Every page of the `(site)` group comes out with `canonical: '/'` and the home page alternates. `/explorar`, `/packs` and the others tell the search engine that the right page is the home page. `apps/web/src/app/(site)/layout.tsx:19`
 - `og:url` is also `/` and `og:title` is always the brand name on every page of the group. `apps/web/src/app/(site)/layout.tsx:23` and `:25`
-- The sitemap and the HTML contradict each other: the sitemap gives `/explorar` the alternates `/explorar?lang=pt` and `/explorar?lang=en` (`apps/web/src/features/arquivos/publicos.ts:25`), and the HTML of the same page says `/?lang=pt` and `/?lang=en` (`apps/web/src/app/(site)/layout.tsx:19`).
+- The sitemap and the HTML contradict each other: the sitemap gives `/explorar` the alternates `/explorar?lang=pt` and `/explorar?lang=en` (`apps/web/src/features/files/public-files.ts:25`), and the HTML of the same page says `/?lang=pt` and `/?lang=en` (`apps/web/src/app/(site)/layout.tsx:19`).
 - In maintenance mode, `robots.txt` keeps allowing everything and `sitemap.xml` keeps listing pages that now come out with `noindex`. The script only replaces the `.html` files. `scripts/maintenance.mjs:67`
 - The 404 title has the name `Specialist Agent` written in the code, outside `marca.nome`. `apps/web/src/app/global-not-found.tsx:8`
 - There is no page per item or per pack: the whole catalog lives in `/explorar` and `/packs`, with no indexable address for each one.

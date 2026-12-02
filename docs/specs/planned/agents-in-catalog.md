@@ -36,7 +36,7 @@ R11. Curation follows `docs/CURATION.md`: the same star threshold and the same c
 - `packages/core/test/core.test.ts` — valid `agentfile`; path with `..`, without `.md` or with 21 files refused; plan with `tools` and `model`; a third-party file with the same name stops the plan (R1 to R3, R10).
 - `apps/gerenciador/tests/agente/core.test.ts` — scanner finds an enabled and a disabled agent; link by `name` with a single answer; disable and enable move the file; remove does not touch a third-party file (R4, R5).
 - `tests/test-security.mjs` — read of the `agent` type; `ferramenta-ampla` without changing the seal (R6, R7).
-- `packages/core/test/filters.test.ts` — filter and search by agent (R9). `apps/web/test/dados.test.ts` — `agent` item in the build (R1).
+- `packages/core/test/filters.test.ts` — filter and search by agent (R9). `apps/web/test/data.test.ts` — `agent` item in the build (R1).
 
 ## Known failures
 

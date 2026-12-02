@@ -30,7 +30,7 @@ R9. The build copies the file to `catalog/numeros.json` and the site serves it a
 ## Tests
 
 - `tests/test-numeros.mjs` (new), with a fake `fetch` — full line; a failing source becomes `null`; all fail and nothing is written; same week replaces the line; 105 weeks become 104; `releasesNaSemana` on the first line; retry on 429 (R1 to R7).
-- `apps/web/test/exportacao.test.ts` — `/numeros.json` equal to `catalog/numeros.json` (R9).
+- `apps/web/test/export.test.ts` — `/numeros.json` equal to `catalog/numeros.json` (R9).
 - The Action (R8) has no test, like the others.
 
 ## Known failures

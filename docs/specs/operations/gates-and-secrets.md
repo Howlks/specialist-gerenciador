@@ -55,8 +55,8 @@ R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back t
 - `packages/core/test/core.test.ts:296-305` — `SPECIALIST_CATALOG_URL` and http refused (R9)
 - `packages/cli/test/cli.test.ts:51-58` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
 - `packages/core/test/controller-adapters.test.ts:88-202` — `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH` (R14)
-- `apps/web/test/dados.test.ts:84-85,112-119`, `componentes.test.tsx:87-100` — `service_role` refused, support and giscus (R15, R20)
-- `apps/web/test/exportacao.test.ts:67` — the generated site does not carry `supabaseAnonKey` (R20)
+- `apps/web/test/data.test.ts:84-85,112-119`, `components.test.tsx:87-100` — `service_role` refused, support and giscus (R15, R20)
+- `apps/web/test/export.test.ts:67` — the generated site does not carry `supabaseAnonKey` (R20)
 - The workflows (R1 to R5, R17 to R19) have no test.
 
 ## Known failures

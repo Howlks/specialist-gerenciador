@@ -14,18 +14,18 @@ interface Props {
 }
 
 export function Chip({ ativo, aoClicar, cor, contagem, title, desligado, children }: Props) {
-  const estilo = cor ? ({ '--c': cor } as CSSProperties) : undefined
-  const conteudo = (
+  const style = cor ? ({ '--c': cor } as CSSProperties) : undefined
+  const content = (
     <>
       {cor && <i className={s.ponto} />}
       {children}
       {contagem !== undefined && <span className={s.n}>{contagem}</span>}
     </>
   )
-  if (!aoClicar) return <span className={`${s.chip} ${s.fixo}`} style={estilo} title={title}>{conteudo}</span>
+  if (!aoClicar) return <span className={`${s.chip} ${s.fixo}`} style={style} title={title}>{content}</span>
   return (
-    <button type="button" className={s.chip} style={estilo} title={title} aria-pressed={!!ativo} disabled={desligado && !ativo} onClick={aoClicar}>
-      {conteudo}
+    <button type="button" className={s.chip} style={style} title={title} aria-pressed={!!ativo} disabled={desligado && !ativo} onClick={aoClicar}>
+      {content}
     </button>
   )
 }

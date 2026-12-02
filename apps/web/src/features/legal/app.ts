@@ -1,5 +1,5 @@
 // Items about Specialist Agent on the computer (the local agent and the manager): the same facts in the terms and in the privacy policy.
-export const appTermos = {
+export const appTerms = {
   pt: (n: string) => `
 <ul>
 <li>O ${n} roda no seu computador: um agente local, instalado na sua pasta de usuário sem administrador, e o gerenciador, que abre no navegador. Ele instala, atualiza, liga e desliga projetos de terceiros, e sempre mostra o plano e pede a sua confirmação antes de mudar alguma coisa.</li>
@@ -22,7 +22,7 @@ export const appTermos = {
 </ul>`,
 };
 
-export const appPrivacidade = {
+export const appPrivacy = {
   pt: () => `
 <ul>
 <li>O Specialist Agent roda no seu computador e não pede cadastro.</li>

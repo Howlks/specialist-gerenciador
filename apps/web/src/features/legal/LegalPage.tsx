@@ -1,0 +1,75 @@
+// Legal page in the requested language: simple header, the text generated from the config and the footer.
+import type { Metadata } from 'next'
+import { CATALOG } from '@/lib/catalog'
+import { RAW_CONFIG } from '@/lib/data.server'
+import { longDate } from '@/lib/format'
+import { PAGE_ORDER, PAGES, type LegalPage as LegalPageId } from '@/lib/pages'
+import { CubeParts } from '@/components/Logo'
+import { UI, type LegalConfig, type LegalContext, type GeneratedPage } from './common'
+import { privacyPage } from './privacy'
+import { securityPage } from './security'
+import { termsPage } from './terms'
+import { transparencyPage } from './transparency'
+import s from './LegalLayout.module.css'
+
+type Lang = 'pt' | 'en'
+const GENERATORS: Record<LegalPageId, (ctx: LegalContext) => GeneratedPage> = {
+  termos: termsPage,
+  privacidade: privacyPage,
+  transparencia: transparencyPage,
+  seguranca: securityPage,
+}
+const CFG = RAW_CONFIG as LegalConfig
+const PARTS = { topo: '', esq: '', dir: '', f1: '', f2: '' }
+
+const buildPage = (page: LegalPageId, lang: Lang) => GENERATORS[page]({ cfg: CFG, lang })
+
+export function legalMetadata(page: LegalPageId, lang: Lang): Metadata {
+  const { titulo, descricao } = buildPage(page, lang)
+  const url = String(CFG.marca.url || '').replace(/\/$/, '')
+  const p = PAGES[page]
+  return {
+    title: `${titulo} · ${CFG.marca.nome}`,
+    description: descricao,
+    alternates: url ? { canonical: `${url}/${p[lang]}`, languages: { 'pt-BR': `${url}/${p.pt}`, en: `${url}/${p.en}`, 'x-default': `${url}/${p.pt}` } } : undefined,
+    icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' }, apple: '/apple-touch-icon.png' },
+  }
+}
+
+export function LegalPage({ pagina, lang }: { pagina: LegalPageId; lang: Lang }) {
+  const ui = UI[lang]
+  const other: Lang = lang === 'en' ? 'pt' : 'en'
+  const { titulo, corpo } = buildPage(pagina, lang)
+  return (
+    <div className={s.pagina}>
+      <div className={s.wrap}>
+        <header className={s.topo}>
+          <a className={s.marca} href={ui.inicio}>
+            <svg viewBox="5 10.9 54 54" aria-hidden="true">
+              <CubeParts cls={PARTS} />
+            </svg>
+            <span>
+              Specialist <b>Agent</b>
+            </span>
+          </a>
+          <nav className={s.nav}>
+            {PAGE_ORDER.map((p, i) => (
+              <a key={p} href={`/${PAGES[p][lang]}`} aria-current={p === pagina ? 'page' : undefined}>
+                {ui.nav[i]}
+              </a>
+            ))}
+            <a className={s.idioma} href={`/${PAGES[pagina][other]}`} hrefLang={ui.outro.hreflang} lang={ui.outro.lang}>
+              {ui.outro.nome}
+            </a>
+          </nav>
+        </header>
+        <main>
+          <h1 className={s.titulo}>{titulo}</h1>
+          <p className={s.muted}>{ui.atualizado(longDate(CATALOG.atualizadoEm, lang))}</p>
+          <div className={s.corpo} dangerouslySetInnerHTML={{ __html: corpo }} />
+        </main>
+        <footer className={s.rodape}>{ui.rodape(CFG.marca.nome)}</footer>
+      </div>
+    </div>
+  )
+}

@@ -29,7 +29,7 @@ R18. `catalog/cursos.json` carries only `id`, `status`, `titulo`, `subtitulo`, `
 R19. `checkCoursesConfig` also checks: `supabaseUrl` only as `https://<host>[:porta]` or `http://localhost`/`127.0.0.1`; URL and key come together; `listaEspera` with `https://`; `bucket` only with lowercase letters, digits, dot, hyphen and underscore; `login`, when present, a non-empty list with only `google` and `email`.
 R20. `npm test` goes through `data.mjs` via `npm run build`.
 R21. Only `catalog/catalog.json` is versioned; the other three are in `.gitignore`. The test requires `catalog/catalog.json` to equal the generated output.
-R22. The site build and dev stop with exit code 1 if any of the four files in `catalog/` is missing (`apps/web/scripts/preparar.mjs`, via `predev` and `prebuild`).
+R22. The site build and dev stop with exit code 1 if any of the four files in `catalog/` is missing (`apps/web/scripts/prepare.mjs`, via `predev` and `prebuild`).
 
 ## Files
 
@@ -37,13 +37,13 @@ R22. The site build and dev stop with exit code 1 if any of the four files in `c
 - `scripts/public-catalog.mjs:34` — `buildPublicCatalog`; `:13` — `sealOf`; `:29` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
-- `apps/web/scripts/preparar.mjs:14` — checks the files in `catalog/`
+- `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
 - `package.json` — scripts `dados`, `build`, `dev`, `typecheck`, `app:previa`, `test`
 - `.gitignore:11-13` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`
 
 ## Tests
 
-- `apps/web/test/dados.test.ts` — catalog equal to the versioned one, gate, feed, public courses, secret key, npm version
+- `apps/web/test/data.test.ts` — catalog equal to the versioned one, gate, feed, public courses, secret key, npm version
 - `tests/test-security.mjs` — public catalog with the seal and without code snippets; risk gate and review
 
 ## Known failures

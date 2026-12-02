@@ -41,7 +41,7 @@ R19. On every run, the Action creates or forces the `pack` and `aprovado` labels
 
 ## Tests
 
-- `apps/web/test/comunidade.test.ts` — building the showcase, repository from the config, pack edited after approval, reading the GraphQL API, pagination and errors
+- `apps/web/test/community.test.ts` — building the showcase, repository from the config, pack edited after approval, reading the GraphQL API, pagination and errors
 - No test for the Action or for triggering "Publicar o site".
 
 ## Known failures

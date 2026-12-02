@@ -1,5 +1,5 @@
 // The agent package URL rule lives in five places: urlDoPacote (apps/gerenciador/src/agente/pacote.ts),
-// pacoteAgente in apps/web/src/lib/config.ts and in scripts/feed-app.mjs, and the two installers.
+// agentPackage in apps/web/src/lib/config.ts and in scripts/feed-app.mjs, and the two installers.
 // The same cases run against every copy, so the five cannot drift apart.
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildAppFeed } from '../../../scripts/feed-app.mjs'
 import { urlDoPacote } from '../../gerenciador/src/agente/pacote'
-import { montarConfigPublica } from '@/lib/config'
+import { buildPublicConfig } from '@/lib/config'
 
 const release = (repo: string, rest = 'v3.3.0/specialist-agent-3.3.0.tgz') => `https://github.com/${repo}/releases/download/${rest}`
 
@@ -64,8 +64,8 @@ describe('package URL allowlist: the same rule in all five copies', () => {
     expect(urlDoPacote(url)).toBe(ok)
   })
 
-  it.each(CASES)('site config (pacoteAgente): %s -> %s', (url, ok) => {
-    expect(montarConfigPublica({ app: { versao: '3.3.0', agente: { url, sha256: SHA } } }).app.agente).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
+  it.each(CASES)('site config (agentPackage): %s -> %s', (url, ok) => {
+    expect(buildPublicConfig({ app: { versao: '3.3.0', agente: { url, sha256: SHA } } }).app.agente).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
   })
 
   it.each(CASES)('agent feed (scripts/feed-app.mjs): %s -> %s', (url, ok) => {

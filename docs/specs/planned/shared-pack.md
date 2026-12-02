@@ -22,23 +22,23 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 ## Files
 
 - `apps/web/src/app/(site)/pack/page.tsx` (new) — route and metadata (R1, R9)
-- `apps/web/src/features/packs/PackRecebido.tsx` (new) — preview, left-out items, accept and decline (R2 to R5, R8)
-- `apps/web/src/lib/codigos.ts:9` — `idsDoCodigo` also returns the ids the catalog does not have (R3)
+- `apps/web/src/features/packs/ReceivedPack.tsx` (new) — preview, left-out items, accept and decline (R2 to R5, R8)
+- `apps/web/src/lib/codes.ts:9` — `codeIds` also returns the ids the catalog does not have (R3)
 - `packages/core/src/codes.ts:6` — reading the prefixes (R1)
-- `apps/web/src/features/layout/EfeitosDeUrl.tsx:41` — `?setup=` leads to the new page (R6)
-- `apps/web/src/features/setup/Compartilhar.tsx:10` — new link (R7)
+- `apps/web/src/features/layout/UrlEffects.tsx:41` — `?setup=` leads to the new page (R6)
+- `apps/web/src/features/setup/Share.tsx:10` — new link (R7)
 - `apps/web/src/features/setup/useSetup.ts:26` — `adicionar` and the toasts (R5)
-- `apps/web/src/features/packs/ImportarCodigo.tsx:16` — paste field, reused in R2
+- `apps/web/src/features/packs/ImportCode.tsx:16` — paste field, reused in R2
 
 ## Tests
 
-- `apps/web/test/pack-recebido.test.tsx` (new) — invalid code and code with no catalog id; preview with seal and advanced use; count of ids that no longer exist; item at `risco` left out; accept adds, decline changes nothing; fake `fetch` that fails without being called; same URL after the click (R1 to R5, R8).
-- `apps/web/test/logica.test.ts` — `?setup=` becomes `/pack?c=` only once; Share link (R6, R7).
-- `apps/web/test/legal.test.ts:89` — `/pack` out of the sitemap (R9). `apps/web/test/textos.test.ts` — new texts in both languages (R10).
+- `apps/web/test/received-pack.test.tsx` (new) — invalid code and code with no catalog id; preview with seal and advanced use; count of ids that no longer exist; item at `risco` left out; accept adds, decline changes nothing; fake `fetch` that fails without being called; same URL after the click (R1 to R5, R8).
+- `apps/web/test/logic.test.ts` — `?setup=` becomes `/pack?c=` only once; Share link (R6, R7).
+- `apps/web/test/legal.test.ts:89` — `/pack` out of the sitemap (R9). `apps/web/test/texts.test.ts` — new texts in both languages (R10).
 
 ## Known failures
 
-- Today `?setup=` adds the items without asking and without showing the seal (`apps/web/src/features/layout/EfeitosDeUrl.tsx:36`).
+- Today `?setup=` adds the items without asking and without showing the seal (`apps/web/src/features/layout/UrlEffects.tsx:36`).
 - The share box, `?setup=` and the paste field have no tests (`site/setup-code-and-sharing.md`, "Tests").
 - The `SA-` code carries only the list of items: no name, note or author. The receiver sees "Pack compartilhado" and the list.
 - An old link already sent keeps working, but starts asking for acceptance (R6).

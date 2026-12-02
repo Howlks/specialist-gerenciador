@@ -3,6 +3,6 @@
 // Google sign-in and giscus comments. Plugins (object) and changing the base address stay closed.
 import { PLAYER_ORIGINS } from '@specialist-agent/core/media'
 
-const FRAMES_PERMITIDOS = [...PLAYER_ORIGINS, 'https://accounts.google.com', 'https://giscus.app'] as const
+const ALLOWED_FRAMES = [...PLAYER_ORIGINS, 'https://accounts.google.com', 'https://giscus.app'] as const
 
-export const CSP_SITE = [`frame-src ${FRAMES_PERMITIDOS.join(' ')}`, "object-src 'none'", "base-uri 'self'"].join('; ')
+export const CSP_SITE = [`frame-src ${ALLOWED_FRAMES.join(' ')}`, "object-src 'none'", "base-uri 'self'"].join('; ')

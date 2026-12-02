@@ -1,0 +1,27 @@
+// Dictionary text with <b>, <em> and {placeholders} replaced by React elements, without innerHTML.
+import { Fragment, type ReactNode } from 'react'
+
+type Pieces = Record<string, ReactNode>
+
+function markers(text: string, pieces: Pieces, key: string): ReactNode[] {
+  return text.split(/(\{\w+\})/g).map((part, i) => {
+    const m = part.match(/^\{(\w+)\}$/)
+    if (m && Object.prototype.hasOwnProperty.call(pieces, m[1])) return <Fragment key={`${key}-${i}`}>{pieces[m[1]]}</Fragment>
+    return part
+  })
+}
+
+export function Rich({ texto, pecas = {} }: { texto: string; pecas?: Pieces }) {
+  const parts = texto.split(/(<b>[\s\S]*?<\/b>|<em>[\s\S]*?<\/em>)/g)
+  return (
+    <>
+      {parts.map((p, i) => {
+        const b = p.match(/^<b>([\s\S]*)<\/b>$/)
+        if (b) return <b key={i}>{markers(b[1], pecas, `b${i}`)}</b>
+        const emphasis = p.match(/^<em>([\s\S]*)<\/em>$/)
+        if (emphasis) return <em key={i}>{markers(emphasis[1], pecas, `e${i}`)}</em>
+        return <Fragment key={i}>{markers(p, pecas, `t${i}`)}</Fragment>
+      })}
+    </>
+  )
+}

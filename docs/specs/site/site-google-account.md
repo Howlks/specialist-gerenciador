@@ -36,25 +36,25 @@ R22. The privacy policy gets the account section if `googleClientIdWeb` or `goog
 
 ## Files
 
-- `apps/web/src/features/conta/ContaProvider.tsx:71` — sync, tab focus and the 2 s wait
-- `apps/web/src/features/conta/sincronia.ts:27` — profile sent and setup that comes back from the profile
-- `apps/web/src/features/conta/MenuConta.tsx:24` — menu: sync, sign out and delete
-- `apps/web/src/features/instalados/MarcasItem.tsx:50` — computers mark
+- `apps/web/src/features/account/AccountProvider.tsx:71` — sync, tab focus and the 2 s wait
+- `apps/web/src/features/account/sync.ts:27` — profile sent and setup that comes back from the profile
+- `apps/web/src/features/account/AccountMenu.tsx:24` — menu: sync, sign out and delete
+- `apps/web/src/features/installed/ItemMarks.tsx:50` — computers mark
 - `packages/sync/src/web.ts:128` — session in the browser
 - `packages/sync/src/drive.ts:103` — reading, duplicate copies and writing on Drive
 - `packages/sync/src/profile.ts:216` — `merge`, the merge; `withSetup` on line 253
 
 ## Tests
 
-- `apps/web/test/conta.test.tsx` — hidden without a client ID; sign in, merge, mark with 1 PC, delete and sign out; sync in 2 s
+- `apps/web/test/account.test.tsx` — hidden without a client ID; sign in, merge, mark with 1 PC, delete and sign out; sync in 2 s
 - `packages/sync/test/` — profile, Drive and sign-in
 - No test: token expiring with the tab in focus, mark with 2 or more PCs, tab switch.
 
 ## Known failures
 
-- R4 does not hold with the tab in focus: the token expires and `sincronizar` exits silently without marking the session as expired (`apps/web/src/features/conta/ContaProvider.tsx:72`). The 2 s wait and the menu button (`apps/web/src/features/conta/MenuConta.tsx:24`) do nothing and do not warn. The top bar only shows "Sincronizar" ("Sync") when the tab loses and regains focus (`ContaProvider.tsx:120`).
-- After deleting, the session stays active. On the next focus or click on Sincronizar, the file comes back to Drive with the local setup (`apps/web/src/features/conta/ContaProvider.tsx:119`, `packages/sync/src/drive.ts:141`).
-- An id that this site's catalog does not know is removed from the local setup and, on the next sync, goes out disabled to every device. `apps/web/src/features/conta/sincronia.ts:30`, `packages/sync/src/profile.ts:253`
+- R4 does not hold with the tab in focus: the token expires and `sincronizar` exits silently without marking the session as expired (`apps/web/src/features/account/AccountProvider.tsx:72`). The 2 s wait and the menu button (`apps/web/src/features/account/AccountMenu.tsx:24`) do nothing and do not warn. The top bar only shows "Sincronizar" ("Sync") when the tab loses and regains focus (`AccountProvider.tsx:120`).
+- After deleting, the session stays active. On the next focus or click on Sincronizar, the file comes back to Drive with the local setup (`apps/web/src/features/account/AccountProvider.tsx:119`, `packages/sync/src/drive.ts:141`).
+- An id that this site's catalog does not know is removed from the local setup and, on the next sync, goes out disabled to every device. `apps/web/src/features/account/sync.ts:30`, `packages/sync/src/profile.ts:253`
 - The language is never synced: `withLanguage` is not called anywhere. `packages/sync/src/profile.ts:293`
 - The limits of 3000 and 24 only cut what is read; the merge and the write can go past them. `packages/sync/src/profile.ts:154`, `packages/sync/src/profile.ts:164`
 - On the site, the refusal for the missing Drive permission does not revoke the token already granted. `packages/sync/src/web.ts:151`

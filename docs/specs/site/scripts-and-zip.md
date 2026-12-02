@@ -24,7 +24,7 @@ R12. On the item with `{TORCH}`, the replacement is `cuda` only on Windows with 
 R13. Types `open`, `info` and `repo` with only a message count as a manual step.
 R14. The item drawer shows the script lines of that item, with the same system selector. Each item starts with no marketplace seen, so its `marketplace add` always shows.
 R15. A failure generating the `.zip` shows a toast and downloads nothing.
-R16. Screen text that goes between quotes in the script passes through `psq` (Windows) or `shq` (Mac): `"` becomes `'`, `$` and backtick are removed. `shq` also removes `\`.
+R16. Screen text that goes between quotes in the script passes through `psQuote` (Windows) or `shq` (Mac): `"` becomes `'`, `$` and backtick are removed. `shq` also removes `\`.
 R17. On Windows, an item of type `cmd`: a command with ` -- ` goes whole inside `cmd /c "..."`. With npx, it becomes `cmd /c "claude mcp add ... -- cmd /c npx ..."`.
 R18. `pip` and `repo` items with `pipLocal` install with `uv pip install --upgrade --torch-backend=auto`. The saved brand does not go into that command.
 R19. The scripts work in `~/SpecialistAgent` and write the log there (`Start-Transcript` on Windows, `tee` on Mac).
@@ -39,23 +39,23 @@ R26. After the download, the `dl.done` toast names the README file.
 ## Files
 
 - `apps/web/src/features/setup/Scripts.tsx:48` — download, copy, 755 (`:56`) and expanded box (`:72`)
-- `apps/web/src/features/setup/PainelInstalar.tsx:94` — `incl`, skipped and `principal`
-- `apps/web/src/features/instalador/windows.ts` — PowerShell script (`cmd /c` at `:35`, pip at `:42`)
-- `apps/web/src/features/instalador/mac.ts` — bash script (Homebrew at `:75`)
-- `apps/web/src/features/instalador/pacote.ts:55` — files of the `.zip`, BOM and CRLF
-- `apps/web/src/features/instalador/comum.ts:16-18` — `psq`, `shq`, `torch` and `winMcp` (`:47`)
-- `apps/web/src/lib/scripts-externos.ts:51` — local JSZip and copy with selection (`:70`)
-- `apps/web/src/features/gaveta/ScriptItem.tsx:12` — system selector and item lines (`:32`)
+- `apps/web/src/features/setup/InstallPanel.tsx:94` — `incl`, skipped and `principal`
+- `apps/web/src/features/installer/windows.ts` — PowerShell script (`cmd /c` at `:35`, pip at `:42`)
+- `apps/web/src/features/installer/mac.ts` — bash script (Homebrew at `:75`)
+- `apps/web/src/features/installer/package.ts:55` — files of the `.zip`, BOM and CRLF
+- `apps/web/src/features/installer/common.ts:16-18` — `psQuote`, `shq`, `torch` and `winMcp` (`:47`)
+- `apps/web/src/lib/external-scripts.ts:51` — local JSZip and copy with selection (`:70`)
+- `apps/web/src/features/drawer/ScriptItem.tsx:12` — system selector and item lines (`:32`)
 
 ## Tests
 
-- `apps/web/test/instalador.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, README and `.zip` names. BOM and CRLF only on the `.ps1`; 755 and `.bat` not checked. The CUDA test passes without checking anything if the item with `{TORCH}` disappears (`:64`).
-- `apps/web/test/componentes.test.tsx` — download only after the disclaimer
+- `apps/web/test/installer.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, README and `.zip` names. BOM and CRLF only on the `.ps1`; 755 and `.bat` not checked. The CUDA test passes without checking anything if the item with `{TORCH}` disappears (`:64`).
+- `apps/web/test/components.test.tsx` — download only after the disclaimer
 
 ## Known failures
 
 - There is no script for Linux. Linux users get the Windows one, because `os` only stores `win` or `mac`. `apps/web/src/features/setup/Scripts.tsx:45`
-- `radare2` has `os.win = 1` and an empty `win` command: the Windows script runs `powershell -Command ""` and marks it as done. `apps/web/src/features/instalador/windows.ts:37`
-- The scripts install whatever is at the HEAD of each repository. They do not pin a commit or check a hash. Homebrew comes from the HEAD of its remote script. `apps/web/src/features/instalador/mac.ts:77`
-- The saved brand only applies to the single item with `{TORCH}` (`catalog/catalog.json:2430`). In the 11 `pip` items and in `pipLocal`, `--torch-backend=auto` ignores the brand. `apps/web/src/features/instalador/windows.ts:42`, `apps/web/src/features/instalador/mac.ts:36`
-- suspected: `sw.installingX`, `sw.failX` and `sw.doneX` go into the script without `psq`/`shq`. A translation with `"` or `$` would break the script. `apps/web/src/features/instalador/windows.ts:79`, `apps/web/src/features/instalador/windows.ts:84`, `apps/web/src/features/instalador/mac.ts:72`
+- `radare2` has `os.win = 1` and an empty `win` command: the Windows script runs `powershell -Command ""` and marks it as done. `apps/web/src/features/installer/windows.ts:37`
+- The scripts install whatever is at the HEAD of each repository. They do not pin a commit or check a hash. Homebrew comes from the HEAD of its remote script. `apps/web/src/features/installer/mac.ts:77`
+- The saved brand only applies to the single item with `{TORCH}` (`catalog/catalog.json:2430`). In the 11 `pip` items and in `pipLocal`, `--torch-backend=auto` ignores the brand. `apps/web/src/features/installer/windows.ts:42`, `apps/web/src/features/installer/mac.ts:36`
+- suspected: `sw.installingX`, `sw.failX` and `sw.doneX` go into the script without `psQuote`/`shq`. A translation with `"` or `$` would break the script. `apps/web/src/features/installer/windows.ts:79`, `apps/web/src/features/installer/windows.ts:84`, `apps/web/src/features/installer/mac.ts:72`

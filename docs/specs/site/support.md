@@ -8,7 +8,7 @@ Today no support is turned on in `data/config.json`: the `/apoie` page shows "em
 
 ## Rules
 R1. Everything comes from `apoio` in the config: `githubSponsors`, `pix` (`chave`, `nome`, `cidade`) and `outros` (only `https://` links; the others disappear).
-R2. With no support turned on (`temApoio` false), the top button, the home banner and the "Apoiar" ("Support") button of the home Terminal section do not show. The last one also only exists with `npm.versao`.
+R2. With no support turned on (`hasSupport` false), the top button, the home banner and the "Apoiar" ("Support") button of the home Terminal section do not show. The last one also only exists with `npm.versao`.
 R3. The `/apoie` page always exists. What is not turned on shows as "em breve" ("Coming soon"), with no broken link.
 R4. `/apoie` is the only page where the text "em breve" can appear.
 R5. Pix: the site builds the "copia e cola" (BR Code) with a CRC16 at the end. There is no server.
@@ -29,24 +29,24 @@ R19. `/apoie` also shows "Outras formas de ajudar" ("Other ways to help") (star 
 R20. The Pix key is not validated: any non-empty text turns Pix on.
 
 ## Files
-- `apps/web/src/features/apoio/pix.ts:32` — BR Code and CRC
-- `apps/web/src/features/apoio/DialogoApoio.tsx:40` — support window and the `Pix` block
-- `apps/web/src/features/apoio/Apoie.tsx:59` — the `/apoie` page and its affiliates
-- `apps/web/src/features/apoio/FaixaApoio.tsx` — home banner
-- `apps/web/src/features/inicio/Terminal.tsx:28` — support button of the Terminal section
-- `apps/web/src/features/layout/Rodape.tsx:41` — fixed link to `/apoie`
-- `apps/web/src/features/gaveta/Afiliados.tsx:17` — drawer affiliates
-- `apps/web/src/lib/config.ts:80` — `temApoio`
-- `apps/web/src/lib/scripts-externos.ts:40` — local QR code and `copiar`
+- `apps/web/src/features/support/pix.ts:32` — BR Code and CRC
+- `apps/web/src/features/support/SupportDialog.tsx:40` — support window and the `Pix` block
+- `apps/web/src/features/support/Support.tsx:59` — the `/apoie` page and its affiliates
+- `apps/web/src/features/support/SupportBanner.tsx` — home banner
+- `apps/web/src/features/home/Terminal.tsx:28` — support button of the Terminal section
+- `apps/web/src/features/layout/Footer.tsx:41` — fixed link to `/apoie`
+- `apps/web/src/features/drawer/Affiliates.tsx:17` — drawer affiliates
+- `apps/web/src/lib/config.ts:80` — `hasSupport`
+- `apps/web/src/lib/external-scripts.ts:40` — local QR code and `copiar`
 
 ## Tests
-- `apps/web/test/logica.test.ts` — CRC of the Central Bank example and a well-formed code
-- `apps/web/test/componentes.test.tsx` — `/apoie` with and without Pix, Sponsors and affiliate; footer link; top button hidden without support (only `Cabecalho`)
-- `apps/web/test/textos.test.ts` — "em breve" only on the Apoie page
-- No test: `FaixaApoio`, the `Terminal` support button, the window, the on-demand QR loading and the drawer affiliates.
+- `apps/web/test/logic.test.ts` — CRC of the Central Bank example and a well-formed code
+- `apps/web/test/components.test.tsx` — `/apoie` with and without Pix, Sponsors and affiliate; footer link; top button hidden without support (only `Header`)
+- `apps/web/test/texts.test.ts` — "em breve" only on the Apoie page
+- No test: `SupportBanner`, the `Terminal` support button, the window, the on-demand QR loading and the drawer affiliates.
 
 ## Known failures
 - `.github/FUNDING.yml` points to `/apoie`, which today only shows "em breve".
-- Transparency says without condition that donations go through GitHub Sponsors and Pix (`apps/web/src/features/legal/transparencia.ts:15` and `:42`), even with both turned off.
-- The Pix key is not validated (`apps/web/src/lib/config.ts:55`, `apps/web/src/features/apoio/pix.ts:33`): a wrong key generates a BR Code with no error on screen.
-- The message "O apoio ainda não foi configurado." (`apps/web/src/features/apoio/DialogoApoio.tsx:65`) does not show in practice: every button that opens the window requires `temApoio`.
+- Transparency says without condition that donations go through GitHub Sponsors and Pix (`apps/web/src/features/legal/transparency.ts:15` and `:42`), even with both turned off.
+- The Pix key is not validated (`apps/web/src/lib/config.ts:55`, `apps/web/src/features/support/pix.ts:33`): a wrong key generates a BR Code with no error on screen.
+- The message "O apoio ainda não foi configurado." (`apps/web/src/features/support/SupportDialog.tsx:65`) does not show in practice: every button that opens the window requires `hasSupport`.

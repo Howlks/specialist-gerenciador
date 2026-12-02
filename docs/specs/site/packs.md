@@ -7,7 +7,7 @@ Shows the official packs by theme, with the same search and the same filters as 
 The page also receives a setup code ([setup-code-and-sharing.md](setup-code-and-sharing.md)) and shows the community showcase ([community.md](community.md)).
 
 ## Rules
-R1. With no filter, search, sort order or theme: packs grouped by theme, with the groups in the order of `TEMAS` and no empty group. Within a theme, by summed stars, because without a search the `relevancia` order ties. A pack with no known theme goes into an untitled grid at the end.
+R1. With no filter, search, sort order or theme: packs grouped by theme, with the groups in the order of `THEMES` and no empty group. Within a theme, by summed stars, because without a search the `relevancia` order ties. A pack with no known theme goes into an untitled grid at the end.
 R2. With a filter, search, sort order or theme: a single grid, in the requested order.
 R3. The packs filter stays only in the URL. It is not saved in the browser.
 R4. Pack attributes come from the items. Type, AI, use, category, environment, license, media and language join the values. System and GPU keep what every item accepts. Security and access keep the worst item. Stars, contributors and size add up. Updated and created keep the largest. The pack's own videos and preview count in media. A pack has no star threshold.
@@ -33,24 +33,24 @@ R23. At build time, a pack without `avancado` loses its at-risk items. An advanc
 
 ## Files
 - `apps/web/src/features/packs/Packs.tsx:50` — list, filters and theme
-- `apps/web/src/features/packs/CartaoPack.tsx:42` — card
-- `apps/web/src/features/packs/TemaChips.tsx:17` — theme in the local state
-- `apps/web/src/features/explorar/useFiltros.ts:25` — filter in the URL and "Limpar"
+- `apps/web/src/features/packs/PackCard.tsx:42` — card
+- `apps/web/src/features/packs/ThemeChips.tsx:17` — theme in the local state
+- `apps/web/src/features/explore/useFilters.ts:25` — filter in the URL and "Limpar"
 - `packages/core/src/filters.ts:217` — pack attributes; `:476` sort order
-- `apps/web/src/features/avancado/AvisoAvancado.tsx` — advanced use warning
-- `apps/web/src/features/layout/EfeitosDeUrl.tsx:51` — `?pack=`
+- `apps/web/src/features/advanced/AdvancedNotice.tsx` — advanced use warning
+- `apps/web/src/features/layout/UrlEffects.tsx:51` — `?pack=`
 - `packages/core/src/media.ts:66` — pack videos
 - `scripts/public-catalog.mjs:29` — risk becomes advanced and leaves the regular packs
 
 ## Tests
-- `apps/web/test/explorar.test.tsx` — pack search and filters in the URL
+- `apps/web/test/explore.test.tsx` — pack search and filters in the URL
 - `packages/core/test/filters.test.ts:65` — pack attributes
 - `tests/test-security.mjs:104` — an at-risk item becomes advanced and leaves the regular pack
-- `apps/web/test/componentes.test.tsx` — advanced use warnings
-- `apps/web/test/regressoes.test.tsx` — heading levels of the cards
-- `apps/web/test/midia.test.tsx` — preview and videos on the card
+- `apps/web/test/components.test.tsx` — advanced use warnings
+- `apps/web/test/regressions.test.tsx` — heading levels of the cards
+- `apps/web/test/media.test.tsx` — preview and videos on the card
 
 ## Known failures
-- The theme does not go to the URL: the copied link opens without the theme. `apps/web/src/features/packs/TemaChips.tsx:17` only writes to the state, and `packages/core/src/filters.ts:554` has no `tema` key.
+- The theme does not go to the URL: the copied link opens without the theme. `apps/web/src/features/packs/ThemeChips.tsx:17` only writes to the state, and `packages/core/src/filters.ts:554` has no `tema` key.
 - `?ordem=novos` comes in through the URL (`packages/core/src/filters.ts:592`) and sorts by creation date, but the select has no such option (`apps/web/src/features/packs/Packs.tsx:77`).
-- `?novos=1` comes in through the URL (`packages/core/src/filters.ts:590`) and counts as an active filter (`:526`): it undoes the grouping without changing the list. The box is hidden (`apps/web/src/features/explorar/PainelFiltros.tsx:168`); only "Limpar" turns it off.
+- `?novos=1` comes in through the URL (`packages/core/src/filters.ts:590`) and counts as an active filter (`:526`): it undoes the grouping without changing the list. The box is hidden (`apps/web/src/features/explore/FilterPanel.tsx:168`); only "Limpar" turns it off.

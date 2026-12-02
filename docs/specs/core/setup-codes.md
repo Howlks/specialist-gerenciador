@@ -25,14 +25,14 @@ R9. `decodeCode` does not limit the code length or the number of ids.
 - `packages/core/src/codes.ts:25` — `isSetupCode`
 - `packages/core/src/codes.ts:30` — `decodeCode`; uses only `btoa`, `atob` and `TextEncoder` (:9-19), without `Buffer`
 - `scripts/validate.mjs:24` — `validateId`, which rejects an id with a code prefix (:26); called for items at :160 and for packs at :186
-- `apps/web/src/lib/codigos.ts:6` — the site generates the code with the prefix from `marca.prefixoCodigo`
+- `apps/web/src/lib/codes.ts:6` — the site generates the code with the prefix from `marca.prefixoCodigo`
 - `scripts/community.mjs:25` — `issueCode` takes the code out of the issue text
 
 ## Tests
 
 - `packages/core/test/core.test.ts:84` — round trip, `PLUG-`, `PAC-`, `sa-`, code from the old site, invalid shape (`SA-%%%`), odd id, `isSetupCode`
 - `packages/core/test/isomorphic.test.ts` — the code equals the base64url of Node's `Buffer`, another prefix, invalid shape (`SA-***`)
-- `apps/web/test/dados.test.ts:127-139` — R7, and `isSetupCode('sa-tools')` true
+- `apps/web/test/data.test.ts:127-139` — R7, and `isSetupCode('sa-tools')` true
 - `packages/core/test/link.test.ts` — `SA-` code in the links; `PLUG-` rejected in the link
 - `apps/gerenciador/tests/agente/versoes.test.ts:53` — the code of the previous versions goes back to the ids
 - No test: base64 that does not decode (`SA-A`) and empty list (R5), empty piece and spaces around the id (R8), and R9.
@@ -40,5 +40,5 @@ R9. `decodeCode` does not limit the code length or the number of ids.
 ## Known failures
 
 - `scripts/community.mjs:25` extracts the code with `/\b(?:SA|PLUG|PAC)-[A-Za-z0-9_-]+/i`, without `+`, `/` and `=`. A code pasted in standard base64 comes out cut and the showcase reads another list or `[]`.
-- `apps/web/src/lib/codigos.ts:6` accepts any `marca.prefixoCodigo` (`apps/web/src/lib/config.ts:52`). A prefix other than `SA`, `PLUG` and `PAC` generates a code that `decodeCode` does not read (`packages/core/src/codes.ts:6`).
+- `apps/web/src/lib/codes.ts:6` accepts any `marca.prefixoCodigo` (`apps/web/src/lib/config.ts:52`). A prefix other than `SA`, `PLUG` and `PAC` generates a code that `decodeCode` does not read (`packages/core/src/codes.ts:6`).
 - `packages/core/src/codes.ts:21` does not validate the ids: an id outside the format generates a code that later decodes to `[]`.

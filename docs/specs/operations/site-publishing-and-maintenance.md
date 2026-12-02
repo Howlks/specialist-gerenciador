@@ -33,12 +33,12 @@ R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `cata
 - `scripts/publish-site.mjs:23` — manual publishing
 - `scripts/maintenance.mjs:17` — when the mode acts
 - `data/manutencao.json` — switch and text of the notice
-- `apps/web/scripts/pos-build.mjs:32` — checks the export and copies the navigation files
+- `apps/web/scripts/post-build.mjs:32` — checks the export and copies the navigation files
 - `package.json:13` — build order
 
 ## Tests
 
-- `apps/web/test/exportacao.test.ts` — exported site. It only skips when `index.html` is missing (`apps/web/test/exportacao.test.ts:12`); it does not check whether maintenance acted. With the notice in place, it fails.
+- `apps/web/test/export.test.ts` — exported site. It only skips when `index.html` is missing (`apps/web/test/export.test.ts:12`); it does not check whether maintenance acted. With the notice in place, it fails.
 - No test for `maintenance.mjs` and `publish-site.mjs`.
 
 ## Known failures
@@ -46,6 +46,6 @@ R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `cata
 - The site is offline: the repository is private, free GitHub Pages only publishes public repositories, and the domain returns 404.
 - `data/manutencao.json:2` has `ligada: true`. Any publish by Action goes out as the notice.
 - On today's `origin/v3` the `SA_AUTOMACAO` gate does not exist (`.github/workflows/publicar-site.yml:30` there): "Publicar o site" runs on every trigger and writes the maintenance page to `gh-pages`.
-- With `ligada: true`, no version goes out. The `testar` job of "Lançar versão" runs `npm test` (`.github/workflows/lancar-versao.yml:70`), which runs the build in an Action that is not "Validar"; `scripts/maintenance.mjs:16` replaces the pages, and `apps/web/test/exportacao.test.ts:41` and `:45` require `<!DOCTYPE html>` and `Specialist <b>Agent</b>`, which the notice does not have (`scripts/maintenance.mjs:25`). Conclusion from reading the code; it was not run.
+- With `ligada: true`, no version goes out. The `testar` job of "Lançar versão" runs `npm test` (`.github/workflows/lancar-versao.yml:70`), which runs the build in an Action that is not "Validar"; `scripts/maintenance.mjs:16` replaces the pages, and `apps/web/test/export.test.ts:41` and `:45` require `<!DOCTYPE html>` and `Specialist <b>Agent</b>`, which the notice does not have (`scripts/maintenance.mjs:25`). Conclusion from reading the code; it was not run.
 - The installed agent reads `/app.json` from the site to update itself. In maintenance the file stays published; with Pages off, nobody updates.
 - The notice pages answer 200 and the replaced `404.html` answers 404 with the notice (`scripts/maintenance.mjs:67`). Search engines see `noindex`, but not an unavailability code.

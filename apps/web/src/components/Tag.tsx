@@ -5,7 +5,7 @@ export function Tag({ tipo, children }: { tipo?: 'oficial' | 'novo' | 'casa' | '
   return <span className={[s.tag, tipo && s[tipo]].filter(Boolean).join(' ')}>{children}</span>
 }
 
-export function TagTema({ cor, children }: { cor: string; children: ReactNode }) {
+export function ThemeTag({ cor, children }: { cor: string; children: ReactNode }) {
   return (
     <span className={`${s.tag} ${s.tema}`} style={{ '--c': cor } as CSSProperties}>
       <i className={s.ponto} />

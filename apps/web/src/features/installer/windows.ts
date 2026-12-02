@@ -1,0 +1,115 @@
+// PowerShell script for Windows: prerequisites with winget, each item in a step, summary at the end and log.
+import type { Item } from '@/lib/catalog'
+import { ascii } from '@/lib/format'
+import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, psQuote, torch, winMcp, type ScriptContext } from './common'
+
+function prerequisite(n: string, c: ScriptContext): string {
+  const t = c.T.t
+  const lines: Record<string, string> = {
+    git: 'if (-not (Tem git)) { Instalar-Winget "Git.Git" "Git" }',
+    uv: `if (-not (Tem uv)) { Write-Host "${psQuote(t('sw.uv'))}" -ForegroundColor Yellow; powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex"; Atualizar-Path }`,
+    node: 'if (-not (Tem node)) { Instalar-Winget "OpenJS.NodeJS.LTS" "Node.js" }',
+    ffmpeg: 'if (-not (Tem ffmpeg)) { Instalar-Winget "Gyan.FFmpeg" "FFmpeg" }',
+    espeak: `if (-not (Test-Path (Join-Path $env:ProgramFiles "eSpeak NG"))) { Write-Host "${psQuote(t('sw.espeak'))}" -ForegroundColor Yellow; $links += "eSpeak NG: https://github.com/espeak-ng/espeak-ng/releases/latest" }`,
+    docker: `if (-not (Tem docker)) { Instalar-Winget "Docker.DockerDesktop" "Docker Desktop"; Write-Host "${psQuote(t('sw.docker'))}" -ForegroundColor Yellow }`,
+    claude: `if (-not (Tem claude)) { Write-Host "${psQuote(t('sw.claude'))}" -ForegroundColor Yellow; powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://claude.ai/install.ps1 | iex"; Atualizar-Path }`,
+  }
+  return lines[n] || ''
+}
+
+export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): string[] {
+  const L: string[] = []
+  const i = m.i
+  const n = psQuote(c.T.nome(m))
+  const chk = ' ; if ($LASTEXITCODE -ne 0) { $erro = $true }'
+  L.push(`Passo "${n}"`)
+  if (!m.os.win) {
+    L.push(`Write-Host "${psQuote(c.T.t('sw.noOs', { x: n, os: 'Windows' }))}" -ForegroundColor DarkYellow`, `$pulados += "${n}"`)
+    return L
+  }
+  if (i.t === 'cmd') {
+    for (const cmd of i.c || []) {
+      const k = marketplace(cmd, seen)
+      if (k === 2) continue
+      const w = winMcp(cmd)
+      L.push((w.includes(' -- ') ? `cmd /c "${w}"` : w) + (k ? '' : chk))
+    }
+  } else if (i.t === 'one') L.push(`powershell -NoProfile -ExecutionPolicy ByPass -Command "${i.win}"${chk}`)
+  else if (i.t === 'open') {
+    const msg = message(m, '', c.T)
+    L.push(`Write-Host "${psQuote(c.T.t('sw.getLink', { x: n }) + (msg ? ' ' + msg : ''))}" -ForegroundColor Yellow`, `$links += "${n}: ${psQuote(i.win || '')}"`)
+  } else if (i.t === 'info') L.push(`Write-Host "${psQuote(message(m, '', c.T))}" -ForegroundColor Yellow`)
+  else if (i.t === 'pip') L.push(`New-Item -ItemType Directory -Force -Path "${i.dir}" | Out-Null`, `Set-Location "${i.dir}"`, `uv venv --python 3.11 --allow-existing${chk}`, `uv pip install --upgrade --torch-backend=auto ${i.pkgs}${chk}`)
+  else if (i.t === 'skilldir') L.push(`$destino = Join-Path $HOME ".claude\\skills\\${i.dir}"`, `if (-not (Test-Path $destino)) { git clone --depth 1 ${i.url} $destino${chk} } else { git -C $destino pull --ff-only --quiet }`)
+  else if (i.t === 'repo') {
+    L.push(`if (-not (Test-Path "${i.dir}")) { git clone --depth 1 ${i.url} "${i.dir}"${chk} } else { git -C "${i.dir}" pull --ff-only --quiet }`, `Set-Location "${i.dir}"`)
+    if (i.venv) L.push(`uv venv --python 3.11 --allow-existing${chk}`)
+    if (i.pipLocal) L.push(`uv pip install --upgrade --torch-backend=auto .${chk}`)
+    for (const cmd of i.all || []) {
+      const k = marketplace(cmd, seen)
+      if (k === 2) continue
+      L.push(winMcp(cmd).replace(/\{TORCH\}/g, torch('win', c.marca)) + (k ? '' : chk))
+    }
+    const msg = message(m, 'win', c.T)
+    if (msg) L.push(`Write-Host "${psQuote(msg)}" -ForegroundColor Yellow`)
+  }
+  L.push(isManualInstall(i) ? `$manuais += "${n}"` : `Fim "${n}"`)
+  if (m.run && !isManualInstall(i)) L.push(`Write-Host "${psQuote(c.T.t('sw.use', { x: howToUse(m, 'win', c) }))}"`)
+  return L
+}
+
+function header(list: readonly Item[], c: ScriptContext): string[] {
+  const t = c.T.t
+  const fn = fileNames(c.T)
+  return [
+    '# ' + t('sw.titleWin'),
+    '# ' + t('sw.made', { d: c.data, x: list.map((m) => c.T.nome(m)).join(', ') }),
+    '# ' + t('sw.from', { r: fn.readme }),
+    '',
+    '$ErrorActionPreference = "Continue"',
+    '# ' + t('sw.quiet'),
+    '$env:BROWSER = "none"; $env:NO_UPDATE_NOTIFIER = "1"; $env:npm_config_update_notifier = "false"; $env:npm_config_prefer_online = "true"; $env:PIP_DISABLE_PIP_VERSION_CHECK = "1"',
+    '$base = Join-Path $HOME "SpecialistAgent"',
+    'New-Item -ItemType Directory -Force -Path $base | Out-Null',
+    `try { Start-Transcript -Path (Join-Path $base "${fn.log}") -Append | Out-Null } catch {}`,
+    'function Atualizar-Path { $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User") + ";" + (Join-Path $HOME ".local\\bin") }',
+    'function Tem($c) { [bool](Get-Command $c -ErrorAction SilentlyContinue) }',
+    'function Instalar-Winget($id, $nome) {',
+    `  if (-not (Tem winget)) { Write-Host "${psQuote(t('sw.noWinget'))}" -ForegroundColor Red; return }`,
+    `  Write-Host "${t('sw.installingX', { x: '$nome' })}" -ForegroundColor Yellow`,
+    '  winget install -e --id $id --silent --disable-interactivity --accept-source-agreements --accept-package-agreements',
+    '  Atualizar-Path',
+    '}',
+    'function Passo($nome) { Write-Host ""; Write-Host "=== $nome ===" -ForegroundColor Cyan; Set-Location $base; $script:erro = $false }',
+    `function Fim($nome) { if ($script:erro) { $script:falhas += $nome; Write-Host "${t('sw.failX', { x: '$nome' })}" -ForegroundColor Red } else { $script:ok += $nome; Write-Host "${t('sw.doneX', { x: '$nome' })}" -ForegroundColor Green } }`,
+    '$ok = @(); $falhas = @(); $manuais = @(); $pulados = @(); $links = @(); $erro = $false',
+    'Atualizar-Path',
+    `Write-Host "${psQuote(t('sw.prepPC'))}" -ForegroundColor Cyan`,
+  ]
+}
+
+function summary(c: ScriptContext, hasClaude: boolean): string[] {
+  const t = c.T.t
+  const fn = fileNames(c.T)
+  const L = [
+    '', 'Set-Location $base', 'Write-Host ""', `Write-Host "${psQuote(t('sw.sum'))}" -ForegroundColor Cyan`,
+    `if ($ok.Count -gt 0) { Write-Host ("${psQuote(t('sw.ready'))} " + ($ok -join ", ")) -ForegroundColor Green }`,
+    `if ($manuais.Count -gt 0) { Write-Host ("${psQuote(t('sw.manual'))} " + ($manuais -join ", ")) -ForegroundColor Yellow }`,
+    `if ($links.Count -gt 0) { Write-Host "${psQuote(t('sw.links'))}" -ForegroundColor Yellow; $links | ForEach-Object { Write-Host "  $_" } }`,
+    `if ($pulados.Count -gt 0) { Write-Host ("${psQuote(t('sw.skipped', { os: 'Windows' }))} " + ($pulados -join ", ")) -ForegroundColor DarkYellow }`,
+    `if ($falhas.Count -gt 0) { Write-Host ("${psQuote(t('sw.problems'))} " + ($falhas -join ", ") + ". ${psQuote(t('sw.logAt'))} " + (Join-Path $base "${fn.log}")) -ForegroundColor Red }`,
+    `Write-Host ("${psQuote(t('sw.folder'))} " + $base)`,
+  ]
+  if (hasClaude) L.push(`Write-Host "${psQuote(t('sw.firstClaude'))}"`)
+  L.push('try { Stop-Transcript | Out-Null } catch {}')
+  return L
+}
+
+export function genWin(list: readonly Item[], c: ScriptContext): string {
+  const pre = prerequisites(list, 'win')
+  const L = [...header(list, c), ...pre.map((n) => prerequisite(n, c))]
+  const seen = new Set<string>()
+  for (const m of list) L.push('', ...winLines(m, c, seen))
+  L.push(...summary(c, pre.includes('claude')))
+  return ascii(L.join('\n'))
+}

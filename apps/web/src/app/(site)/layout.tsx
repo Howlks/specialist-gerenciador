@@ -3,13 +3,13 @@ import type { ReactNode } from 'react'
 import '@specialist-agent/brand/tokens.css'
 import '@specialist-agent/brand/fonts.css'
 import '../globals.css'
-import { Moldura } from '@/features/layout/Moldura'
+import { Frame } from '@/features/layout/Frame'
 import { Analytics } from '@/features/analytics/Analytics'
 import { CSP_SITE } from '@/lib/csp'
-import { configPublica } from '@/lib/dados.server'
-import { scriptIdioma } from '@/lib/i18n/script-idioma'
+import { publicConfig } from '@/lib/data.server'
+import { languageScript } from '@/lib/i18n/language-script'
 
-const config = configPublica()
+const config = publicConfig()
 const url = config.marca.url
 
 export const metadata: Metadata = {
@@ -58,13 +58,13 @@ export default function Layout({ children }: { children: ReactNode }) {
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CSP_SITE} />
-        <script dangerouslySetInnerHTML={{ __html: scriptIdioma() }} />
+        <script dangerouslySetInnerHTML={{ __html: languageScript() }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       </head>
       <body>
-        <Moldura config={config} agoraInicial={Date.now()}>
+        <Frame config={config} agoraInicial={Date.now()}>
           {children}
-        </Moldura>
+        </Frame>
         <Analytics config={config.analytics} />
       </body>
     </html>

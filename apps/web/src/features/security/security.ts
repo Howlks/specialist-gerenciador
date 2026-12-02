@@ -1,0 +1,73 @@
+// Security seal of each item: comes from the weekly automatic check (m.seg). The curation review overrides the check.
+// "info" warnings are only good to know: they show as "bom saber" and never change the seal.
+import type { SecurityFinding, SecurityCheck, Item, SecurityReview } from '@/lib/catalog'
+import type { Translator } from '@/lib/i18n/translate'
+import { SECURITY_IDS } from '@/lib/i18n/security-ids'
+import { hasKey } from '@/lib/i18n/texts'
+
+export type SecurityLevel = 'ok' | 'atencao' | 'risco'
+const LEVELS: readonly SecurityLevel[] = ['ok', 'atencao', 'risco']
+const isLevel = (x: unknown): x is SecurityLevel => LEVELS.includes(x as SecurityLevel)
+
+export const SECURITY_COLOR: Record<SecurityLevel, string> = { ok: 'var(--ok)', atencao: 'var(--slow)', risco: 'var(--no)' }
+
+function review(m: Item | undefined): (SecurityReview & { nivel: SecurityLevel }) | null {
+  const r = m?.seg?.revisado
+  return r && typeof r === 'object' && isLevel(r.nivel) ? (r as SecurityReview & { nivel: SecurityLevel }) : null
+}
+
+export function securityLevel(m: Item | undefined): SecurityLevel | '' {
+  const s = m?.seg
+  if (!s || typeof s !== 'object') return ''
+  const r = review(m)
+  if (r) return r.nivel
+  return isLevel(s.nivel) ? s.nivel : ''
+}
+
+export function securityDate(m: Item, T: Translator): string {
+  const d = m.seg?.verificadoEm
+  if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(d)) return ''
+  return T.data(d)
+}
+
+/** "Analisado em 2 de novembro de 2026. Revisado pela curadoria." */
+export function securityTip(m: Item, T: Translator): string {
+  const k = securityLevel(m)
+  if (!k) return ''
+  const d = securityDate(m, T)
+  return T.t(`seg.sum.${k}`) + (d ? ' ' + T.t('seg.when', { d }) : '') + (review(m) ? ' ' + T.t('seg.revisado') : '')
+}
+
+export const withRisk = (list: readonly Item[]) => list.filter((m) => securityLevel(m) === 'risco')
+
+export type CheckStatus = 'ok' | 'no' | 'na'
+/** "Oficial" without a seal is not a failure: it does not apply. */
+export const checkStatus = (c: SecurityCheck): CheckStatus => (c.ok === true ? 'ok' : c.ok === false && c.id !== 'oficial' ? 'no' : 'na')
+
+export function orderedChecks(m: Item): SecurityCheck[] {
+  const byId = new Map((Array.isArray(m.seg?.checks) ? m.seg.checks : []).filter((c) => c && SECURITY_IDS.checks.includes(c.id as never)).map((c) => [c.id, c]))
+  return SECURITY_IDS.checks.flatMap((id) => byId.get(id) ?? [])
+}
+
+export type FindingLevel = 'risco' | 'atencao' | 'info'
+export const findingLevel = (a: SecurityFinding): FindingLevel => (a.nivel === 'risco' ? 'risco' : a.nivel === 'info' ? 'info' : 'atencao')
+
+export function findingText(a: SecurityFinding, T: Translator): string {
+  const specific = `seg.f.${a.id}.${findingLevel(a)}`
+  if (hasKey(specific)) return T.t(specific)
+  const general = `seg.f.${a.id}`
+  return (SECURITY_IDS.achados as readonly string[]).includes(a.id) && hasKey(general) ? T.t(general) : T.t('seg.f.outro', { x: a.id })
+}
+
+export function findings(m: Item): { fortes: SecurityFinding[]; info: SecurityFinding[] } {
+  const list = (Array.isArray(m.seg?.achados) ? m.seg.achados : []).filter((a) => a && typeof a.id === 'string')
+  return { fortes: list.filter((a) => a.nivel !== 'info'), info: list.filter((a) => a.nivel === 'info') }
+}
+
+export function reviewNote(m: Item, T: Translator): string {
+  const r = review(m)
+  if (!r) return ''
+  return String(T.en && typeof r.notaEn === 'string' && r.notaEn.trim() ? r.notaEn : r.nota || '').trim()
+}
+
+export const shortCommit = (m: Item) => (typeof m.seg?.commit === 'string' && /^[0-9a-f]{7,40}$/i.test(m.seg.commit) ? m.seg.commit.slice(0, 7) : '')

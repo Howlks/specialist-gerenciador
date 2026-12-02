@@ -1,0 +1,153 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { generateData, main, npmVersion } from '../../../scripts/data.mjs'
+import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
+import { isSetupCode } from '@specialist-agent/core/codes'
+import { checkCoursesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
+import { buildAppFeed } from '../../../scripts/feed-app.mjs'
+import { giscusOn, buildPublicConfig, hasSupport } from '@/lib/config'
+
+const ROOT = join(__dirname, '..', '..', '..')
+const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
+const config = read('data/config.json')
+const SECRETS = { nome: 'Pessoa Secreta', cnpj: '00.000.000/0001-00', email: 'secreto@exemplo.com' }
+const secretConfig = {
+  ...config,
+  responsavel: SECRETS,
+  apoio: { githubSponsors: 'fulano', pix: { chave: 'chave-secreta', nome: 'X', cidade: 'Y' } },
+  cursos: { ...config.cursos, supabaseAnonKey: 'sb_publishable_x', supabaseUrl: 'https://abc.supabase.co' },
+  // Leftovers of old configs (ad, paid sponsorship and Pro for sale) never reach the feed or the site.
+  patrocinios: [{ nome: 'Ativo', url: 'https://a.example', texto: 'Oi', contrato: 'privado' }],
+  anuncieEmail: 'anuncie@exemplo.com',
+  pro: { nome: 'Pro', proUrl: 'https://pro.example', proPreco: 'R$ 1' },
+}
+
+describe('data build', () => {
+  const data = generateData({ catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config, cursos: read('data/cursos.json'), agora: new Date('2026-11-01T12:00:00Z') })
+  it('catalog with every item and pack, equal to catalog/catalog.json', () => {
+    expect(data.catalogo.itens).toHaveLength(read('data/catalogo.json').itens.length)
+    expect(data.catalogo.pacotes).toHaveLength(read('data/catalogo.json').pacotes.length)
+    expect(data.catalogo).toEqual(read('catalog/catalog.json'))
+  })
+  it('stops on an inconsistent catalog', () => {
+    const catalogo = read('data/catalogo.json')
+    catalogo.pacotes[0].mods.push('nao-existe')
+    expect(() => generateData({ catalogo, estatisticas: read('data/estatisticas.json'), config })).toThrow(/não existe/)
+  })
+  it('advanced use: the notice must come in both languages', () => {
+    const catalogo = read('data/catalogo.json')
+    const frida = catalogo.itens.find((m: { id: string }) => m.id === 'frida')
+    delete frida.en.risco
+    const ollama = catalogo.itens.find((m: { id: string }) => m.id === 'ollama')
+    ollama.risco = 'Um aviso sem a marca de uso avançado.'
+    catalogo.pacotes[0].avancado = 1
+    let error = ''
+    try {
+      generateData({ catalogo, estatisticas: read('data/estatisticas.json'), config })
+    } catch (e) {
+      error = String((e as Error).message)
+    }
+    expect(error).toContain('item frida: falta "en.risco"')
+    expect(error).toContain('item ollama: "risco" só vale com "avancado": 1')
+    expect(error).toContain(`pack ${catalogo.pacotes[0].id}: uso avançado sem o aviso "risco"`)
+  })
+  it('app feed: only the agreed fields and nothing private', () => {
+    expect(Object.keys(data.app)).toEqual(['versao', 'geradoEm', 'app', 'afiliados', 'apoio', 'cursos'])
+    expect(data.app.cursos).toBe(false)
+    expect(data.app.app.agente).toEqual(config.app.agente)
+    expect(buildAppFeed({ config: { app: { versao: '9.9.9', agente: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } } }).app.agente).toEqual({ url: '', sha256: '' })
+    // This repository (Howlks/specialist-gerenciador) and its old name (HerbertJulio/specialist-agent, owner transition) are accepted.
+    for (const repo of ['HerbertJulio/specialist-agent', 'Howlks/specialist-gerenciador']) {
+      const agente = { url: `https://github.com/${repo}/releases/download/v3.3.0/specialist-agent-3.3.0.tgz`, sha256: 'b'.repeat(64) }
+      expect(buildAppFeed({ config: { app: { versao: '3.3.0', agente } } }).app.agente).toEqual(agente)
+      expect(buildPublicConfig({ app: { versao: '3.3.0', agente } }).app.agente).toEqual(agente)
+    }
+    const fake = buildAppFeed({ agora: new Date('2026-11-01T12:00:00Z'), config: secretConfig })
+    const text = JSON.stringify(fake)
+    expect(fake.apoio.temPix).toBe(true)
+    for (const s of [...Object.values(SECRETS), 'chave-secreta', 'anuncie@exemplo.com', 'pro.example', 'a.example']) expect(text).not.toContain(s)
+  })
+  it('courses: only public fields, no paid video or PDF', () => {
+    const fields = ['id', 'status', 'titulo', 'subtitulo', 'nivel', 'duracao', 'preco', 'checkout', 'certificado', 'gratis', 'en', 'modulos']
+    expect(data.cursos.cursos.every((c: object) => Object.keys(c).every((k) => fields.includes(k)))).toBe(true)
+    const fakes = buildPublicCourses({ cursos: [{ id: 't', status: 'aberto', titulo: 'C', checkout: 'http://inseguro.example', notaInterna: 'segredo', modulos: [{ titulo: 'M', aulas: [{ titulo: 'Paga', previa: false, video: 'SECRETVID01', pdf: 'a.pdf' }, { titulo: 'Prévia', previa: true, video: 'https://youtu.be/PREVIEW0001' }] }] }] })
+    const t = JSON.stringify(fakes)
+    expect(t).not.toMatch(/SECRETVID01|a\.pdf|segredo/)
+    expect(fakes.cursos[0].modulos[0].aulas[1].video).toBe('PREVIEW0001')
+    expect(fakes.cursos[0].checkout).toBe('')
+    expect(validateCourses({}).length).toBe(1)
+    expect(youTubeId('javascript:alert(1)')).toBe('')
+  })
+  it('refuses the Supabase secret key', () => {
+    const jwt = (role: string) => 'x.' + Buffer.from(JSON.stringify({ role })).toString('base64url') + '.y'
+    expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: jwt('service_role') }).some((e: string) => e.includes('service_role'))).toBe(true)
+    expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_secret_abc' }).length).toBeGreaterThan(0)
+    expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_publishable_abc' })).toEqual([])
+  })
+  it('npm: only version 3 or newer counts; without internet it is "not published"', async () => {
+    const response = (version: string) => (async () => new Response(JSON.stringify({ version }))) as unknown as typeof fetch
+    expect(await npmVersion(response('2.13.0'))).toBe('')
+    expect(await npmVersion(response('3.0.1'))).toBe('3.0.1')
+    expect(await npmVersion((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBe('')
+  })
+})
+
+describe('config sent to the browser', () => {
+  it('never carries the responsible party or the course keys', () => {
+    const publicJson = JSON.stringify(buildPublicConfig(secretConfig, { versao: '3.0.0' }))
+    for (const s of Object.values(SECRETS)) expect(publicJson).not.toContain(s)
+    expect(publicJson).not.toMatch(/responsavel|supabase|sb_publishable/)
+  })
+  it('no ads or Pro for sale, the community repository has a default and npm only with a version', () => {
+    const c = buildPublicConfig(secretConfig)
+    expect(JSON.stringify(c)).not.toMatch(/anuncie|proUrl|proPreco|patrocinios|pro\.example/)
+    expect(c.comunidade.repositorio).toBe('Howlks/specialist-gerenciador')
+    expect(c.npm.versao).toBe('')
+    expect(hasSupport(c)).toBe(true)
+    expect(hasSupport(buildPublicConfig(config))).toBe(false)
+  })
+})
+
+describe('comments (giscus)', () => {
+  it('off with an empty config; on only with the four fields valid', () => {
+    expect(config.comunidade.giscus).toEqual({ repo: '', repoId: '', categoria: '', categoriaId: '' })
+    expect(giscusOn(buildPublicConfig(config))).toBe(false)
+    const g = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', categoria: 'Pacotes', categoriaId: 'DIC_kwDOabc123' }
+    expect(giscusOn(buildPublicConfig({ comunidade: { giscus: g } }))).toBe(true)
+    expect(giscusOn(buildPublicConfig({ comunidade: { giscus: { ...g, categoriaId: '' } } }))).toBe(false)
+    expect(buildPublicConfig({ comunidade: { giscus: { ...g, repo: 'x; y' } } }).comunidade.giscus.repo).toBe('')
+  })
+})
+
+describe('catalog ids', () => {
+  const catalog = read('data/catalogo.json')
+  const withId = (id: string) => ({ ...catalog, itens: catalog.itens.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, id })) })
+  const errors = (id: string) => validateCatalog({ catalogo: withId(id), estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}:`) && /id "/.test(e))
+  it('refuses an id that starts like a setup code (sa-, pac-, plug-), in any case', () => {
+    for (const id of ['sa-tools', 'pac-video', 'plug-x', 'SA-tools', 'Plug-x']) {
+      expect(errors(id).length, id).toBeGreaterThan(0)
+    }
+    expect(isSetupCode('sa-tools')).toBe(true)
+  })
+  it('accepts a regular id and refuses a format the setup code cannot read', () => {
+    expect(errors('samba-tools')).toEqual([])
+    expect(errors('pacman')).toEqual([])
+    expect(errors('Com Espaço').length).toBeGreaterThan(0)
+    const pack = { ...catalog, pacotes: [{ ...catalog.pacotes[0], id: 'sa-pack' }, ...catalog.pacotes.slice(1)] }
+    expect(validateCatalog({ catalogo: pack, estatisticas: null }).join()).toMatch(/pack sa-pack: id "sa-pack" não pode começar/)
+  })
+})
+
+describe('filter fields in the catalog', () => {
+  it('uses, AIs, access, offline and disk only with known values', () => {
+    expect(validateFilters({ usos: ['dados'], alvos: ['cursor'], acesso: 'chave', offline: 1, disco: 40 }, 'item x')).toEqual([])
+    const errors = validateFilters({ usos: ['dados', 'dados'], alvos: ['vscode'], acesso: 'grátis', offline: 'sim', disco: -1 }, 'item x').join('\n')
+    for (const field of ['usos', 'alvos', 'acesso', 'offline', 'disco']) expect(errors).toContain(`"${field}"`)
+  })
+})
+
+it('the data script exports its entry point as main, the name scripts/build.mjs imports', () => {
+  expect(typeof main).toBe('function')
+  expect(readFileSync(join(ROOT, 'scripts', 'build.mjs'), 'utf8')).toContain('import { main } from "./data.mjs"')
+})

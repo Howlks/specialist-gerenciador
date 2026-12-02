@@ -24,22 +24,22 @@ R14. Clicking the button of the language already active does nothing: it does no
 R15. The 404 page does not use this mechanism: it is fixed bilingual, with `lang="pt-BR"`, a title in both languages and a link to `/?lang=en`.
 
 ## Files
-- `apps/web/src/lib/i18n/detectar.ts:24` — choice order
-- `apps/web/src/lib/i18n/script-idioma.ts:7` — script before paint
+- `apps/web/src/lib/i18n/detect.ts:24` — choice order
+- `apps/web/src/lib/i18n/language-script.ts:7` — script before paint
 - `apps/web/src/app/globals.css:7` — body hidden for up to 1.5 s and exception for `prefers-reduced-motion` (line 38)
-- `apps/web/src/lib/i18n/IdiomaProvider.tsx:32` — switch and saving
-- `apps/web/src/features/layout/SeletorIdioma.tsx:11` — PT and EN buttons, click on the active language and toast
-- `apps/web/src/features/layout/TituloPagina.tsx:21` — tab title
+- `apps/web/src/lib/i18n/LanguageProvider.tsx:32` — switch and saving
+- `apps/web/src/features/layout/LanguageSelector.tsx:11` — PT and EN buttons, click on the active language and toast
+- `apps/web/src/features/layout/PageTitle.tsx:21` — tab title
 - `apps/web/src/app/global-not-found.tsx` — fixed bilingual 404 page
-- `apps/web/src/lib/i18n/textos/` — dictionary
+- `apps/web/src/lib/i18n/texts/` — dictionary
 
 ## Tests
-- `apps/web/test/logica.test.ts` — choice order, Brazilian browser or time zone, and fallback to Portuguese
-- `apps/web/test/textos.test.ts` — every key in both languages, keys built in the code
-- `apps/web/test/regressoes.test.tsx` — tab title and button size
+- `apps/web/test/logic.test.ts` — choice order, Brazilian browser or time zone, and fallback to Portuguese
+- `apps/web/test/texts.test.ts` — every key in both languages, keys built in the code
+- `apps/web/test/regressions.test.tsx` — tab title and button size
 - R4, R8, R14 and R15: no test.
 
 ## Known failures
 - The language does not sync with the account (see [site-google-account.md](site-google-account.md)).
 - A search engine that does not run JavaScript only sees Portuguese. The HTML announces `hreflang` en at `/?lang=en` (`apps/web/src/app/(site)/layout.tsx:19`), but that address serves the same HTML in Portuguese.
-- Small difference between the script and React: the script does not trim spaces from the browser languages (`apps/web/src/lib/i18n/script-idioma.ts:7`), and `detectLang` does (`apps/web/src/lib/i18n/detectar.ts:30`).
+- Small difference between the script and React: the script does not trim spaces from the browser languages (`apps/web/src/lib/i18n/language-script.ts:7`), and `detectLang` does (`apps/web/src/lib/i18n/detect.ts:30`).

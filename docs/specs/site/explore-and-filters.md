@@ -37,19 +37,19 @@ R24. Packs use the same panel without saving in the browser, without hiding new 
 - `packages/core/src/filters.ts:290` and `:308` — `matchScore` and `createScorer`, the search
 - `packages/core/src/filters.ts:490` — `filterEntries`, counts and sort order
 - `packages/core/src/filters.ts:571` and `:598` — `fromParams` and `hasFilterInUrl`, URL reading
-- `apps/web/src/features/explorar/useFiltros.ts:26` — URL and saved filter
-- `apps/web/src/features/explorar/filtros.ts:16` — conversion of the old filter
-- `apps/web/src/features/explorar/Explorar.tsx:37` — user context (PC, installed) and screen
-- `apps/web/src/features/explorar/PainelFiltros.tsx` — panel
+- `apps/web/src/features/explore/useFilters.ts:26` — URL and saved filter
+- `apps/web/src/features/explore/filters.ts:16` — conversion of the old filter
+- `apps/web/src/features/explore/Explore.tsx:37` — user context (PC, installed) and screen
+- `apps/web/src/features/explore/FilterPanel.tsx` — panel
 
 ## Tests
 - `packages/core/test/filters.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk
-- `apps/web/test/explorar.test.tsx` — list, URL, counts, filter from the link, saved filter
-- `apps/web/test/logica.test.ts` — search, saved filter, count of hidden items
-- `apps/web/test/componentes.test.tsx` — count of hidden items with an empty search
-- R15 no test: the setup returns `matches` false (`apps/web/test/preparar.ts:15`).
+- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter
+- `apps/web/test/logic.test.ts` — search, saved filter, count of hidden items
+- `apps/web/test/components.test.tsx` — count of hidden items with an empty search
+- R15 no test: the setup returns `matches` false (`apps/web/test/setup.ts:15`).
 
 ## Known failures
-- A group closed by default does not open when the filter comes from the link or from the saved filter. The open state is computed before the filter loads. `apps/web/src/features/explorar/PainelFiltros.tsx:24`
-- The `atualizar` value of the `estado` group never matches: the site only reports `instalado` or nothing. `apps/web/src/features/explorar/Explorar.tsx:52`
-- On a small screen, the panel shows open and only closes after hydration. `apps/web/src/features/explorar/Explorar.tsx:79`
+- A group closed by default does not open when the filter comes from the link or from the saved filter. The open state is computed before the filter loads. `apps/web/src/features/explore/FilterPanel.tsx:24`
+- The `atualizar` value of the `estado` group never matches: the site only reports `instalado` or nothing. `apps/web/src/features/explore/Explore.tsx:52`
+- On a small screen, the panel shows open and only closes after hydration. `apps/web/src/features/explore/Explore.tsx:79`

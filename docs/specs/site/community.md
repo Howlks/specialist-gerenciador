@@ -34,19 +34,19 @@ R22. The list of names includes the setup dependencies and uses the catalog name
 
 ## Files
 
-- `apps/web/src/features/comunidade/dados.ts:17` — check in the browser
-- `apps/web/src/features/comunidade/Comunidade.tsx:12` — card and showcase
-- `apps/web/src/features/comunidade/enviar.ts:5` — repository and issue link
-- `apps/web/src/features/comunidade/BotaoEnviar.tsx:18` — send button
+- `apps/web/src/features/community/data.ts:17` — check in the browser
+- `apps/web/src/features/community/Community.tsx:12` — card and showcase
+- `apps/web/src/features/community/submit.ts:5` — repository and issue link
+- `apps/web/src/features/community/SubmitButton.tsx:18` — send button
 - `apps/web/src/features/setup/useSetup.ts:26` — adding the items and the toast
-- `apps/web/src/features/inicio/Inicio.tsx:72` — home page section
+- `apps/web/src/features/home/Home.tsx:72` — home page section
 - `apps/web/src/lib/config.ts:59` — repository from the config
 
 ## Tests
 
-- `apps/web/test/logica.test.ts` — default repository, issue link, check in the browser
-- `apps/web/test/comunidade.test.ts` — script that generates the showcase
-- `apps/web/test/componentes.test.tsx` — empty showcase
+- `apps/web/test/logic.test.ts` — default repository, issue link, check in the browser
+- `apps/web/test/community.test.ts` — script that generates the showcase
+- `apps/web/test/components.test.tsx` — empty showcase
 
 ## Known failures
 

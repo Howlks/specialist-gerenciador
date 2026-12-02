@@ -45,12 +45,12 @@ R17. The scheduled run (every day, 07:37 UTC) only runs with the variable `SA_AU
 - `scripts/security.mjs` — `scanRepo`, `queryPackage`, `checkPackages`, `conferir`
 - `scripts/public-catalog.mjs` — `sealOf`, `gateRisk`, `effectiveLevel`, `noRisk`
 - `.github/workflows/seguranca.yml` — scheduled or manual run (writes) and pull request (refuses risk)
-- `apps/web/src/lib/i18n/textos/seguranca.ts`, `apps/gerenciador/src/interface/src/i18n/*/base.ts` (key `sega.<id>`) — text of each finding
+- `apps/web/src/lib/i18n/texts/security.ts`, `apps/gerenciador/src/interface/src/i18n/*/base.ts` (key `sega.<id>`) — text of each finding
 
 ## Tests
 
 - `tests/test-security.mjs` — install rules, instructions, download and run, packages, risk gate (pack with more than one item), seal
-- `apps/web/test/textos.test.ts` — the 22 ids in `apps/web/src/lib/i18n/seg-ids.ts` have text on the site
+- `apps/web/test/texts.test.ts` — the 22 ids in `apps/web/src/lib/i18n/security-ids.ts` have text on the site
 
 ## Known failures
 
@@ -59,7 +59,7 @@ R17. The scheduled run (every day, 07:37 UTC) only runs with the variable `SA_AU
 - `npx` does not strip a git address: `npx -y github:dono/repo` becomes `npm:github` and `npx git+https://…` becomes `npm:git` (`scripts/security-rules.mjs:257`).
 - A pack with all items at risk stays whole, with the items at risk (`scripts/public-catalog.mjs:61`).
 - suspected: an item that is already advanced and at risk does not show the default risk warning (`scripts/public-catalog.mjs:30`).
-- The text test compares against a hand-made copy of the ids (`apps/web/src/lib/i18n/seg-ids.ts`), not against `FINDING_LEVEL`; no test checks the manager's `sega.<id>` keys.
+- The text test compares against a hand-made copy of the ids (`apps/web/src/lib/i18n/security-ids.ts`), not against `FINDING_LEVEL`; no test checks the manager's `sega.<id>` keys.
 - The scanned `commit` is not the installed one: the install takes the HEAD of the day. See `planned/security-phase-2.md`.
 - The agent does not check the "li os avisos" mark (read-the-warnings check): whoever calls `install` with the window key installs an advanced item (`apps/gerenciador/src/agente/rpc.ts:113`).
 - No spec for the operating limits: 3 scans in parallel and 30 s for `ls-remote` and for each `cat-file` (`scripts/security.mjs:87`, `:113`, `:205`).

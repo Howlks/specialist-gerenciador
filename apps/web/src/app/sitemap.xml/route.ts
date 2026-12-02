@@ -1,9 +1,9 @@
-import { CATALOGO } from '@/lib/catalogo'
-import { configPublica } from '@/lib/dados.server'
-import { resposta, sitemapXml } from '@/features/arquivos/publicos'
+import { CATALOG } from '@/lib/catalog'
+import { publicConfig } from '@/lib/data.server'
+import { response, sitemapXml } from '@/features/files/public-files'
 
 export const dynamic = 'force-static'
 
 export function GET() {
-  return resposta(sitemapXml(configPublica().marca.url, CATALOGO.atualizadoEm), 'application/xml; charset=utf-8')
+  return response(sitemapXml(publicConfig().marca.url, CATALOG.atualizadoEm), 'application/xml; charset=utf-8')
 }

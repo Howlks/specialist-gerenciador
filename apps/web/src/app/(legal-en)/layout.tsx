@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { RaizLegal } from '@/features/legal/RaizLegal'
+import { LegalRoot } from '@/features/legal/LegalRoot'
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <RaizLegal lang="en">{children}</RaizLegal>
+  return <LegalRoot lang="en">{children}</LegalRoot>
 }
