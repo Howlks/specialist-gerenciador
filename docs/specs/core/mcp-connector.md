@@ -59,4 +59,4 @@ R17. The warnings of `install_plan` join the advanced-use packs asked for by nam
 - The `comando` of `ativar_perfil` comes out without `--ia` (`packages/cli/src/mcp/controlador.ts:69`). In the terminal, without `--ia`, the profile applies to Claude Code when it exists (`packages/cli/src/commands/perfil.ts:33`): for a Cursor or Codex client, the preview is of one AI and the command changes another.
 - In the core, `aplicarPerfil`, `restaurar`, `achar` and `carregar` still have `ia = 'claude'` as the default (`packages/core/src/node/controlador/controlador.ts:284`, `:300`, `:401`, `:429`). The connector always passes the AI; another caller that does not pass it falls into Claude Code, against R12.
 - The response mixes languages: catalog texts in Portuguese with tips and errors in English, and controller errors always in Portuguese (`packages/cli/src/mcp/tools.ts:210`, `packages/core/src/node/controlador/controlador.ts:434`).
-- The Claude Code plugin registers the connector without `--compacto` (see `plugin-and-marketplace.md`).
+

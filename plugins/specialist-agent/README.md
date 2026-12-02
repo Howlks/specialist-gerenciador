@@ -1,6 +1,6 @@
 # Specialist Agent plugin for Claude Code
 
-Enables the Specialist Agent MCP connector in Claude Code through the plugin format. It is the same connector as `claude mcp add ... npx -y specialist-agent mcp`: Claude searches the catalog, shows the packs, checks the PC and sends the request to the manager, which shows the plan. Nothing is installed without your confirmation in the manager window.
+Enables the Specialist Agent MCP connector in Claude Code through the plugin format. It is the same connector as `claude mcp add ... npx -y specialist-agent mcp --compacto`, pinned to the released CLI version: Claude searches the catalog, shows the packs, checks the PC and sends the request to the manager, which shows the plan. Nothing is installed without your confirmation in the manager window.
 
 ```text
 /plugin marketplace add Howlks/specialist-gerenciador

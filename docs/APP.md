@@ -127,7 +127,7 @@ The site never talks to the agent. The **Instalar com um clique** (Install in on
 The CLI has an MCP connector. Enabled in Claude Code, Claude itself searches the catalog, shows the packs, checks the PC and sends the request to the agent, which opens the manager with the plan and asks for confirmation.
 
 ```bash
-claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
+claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp --compacto
 ```
 
 It can also be enabled through the Claude Code plugin format: the repository carries a marketplace (`.claude-plugin/marketplace.json`) with the `specialist-agent` plugin (`plugins/specialist-agent`), which enables the same connector.

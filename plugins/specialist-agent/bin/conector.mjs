@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-// Launcher of the plugin's MCP connector: opens `npx -y specialist-agent mcp` with the input and the output tied to this
-// process and exits with its code. On Windows npx is a .cmd, which only opens through cmd.exe.
+// Launcher of the plugin's MCP connector: opens `npx -y specialist-agent@<CLI_VERSION> mcp --compacto` with the input and the
+// output tied to this process and exits with its code. On Windows npx is a .cmd, which only opens through cmd.exe.
 import { spawn } from 'node:child_process'
 import { realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const ARGS = ['-y', 'specialist-agent', 'mcp']
+/** The released CLI this plugin starts. `node scripts/version.mjs --aplicar` writes it with the version of packages/cli/package.json. */
+export const CLI_VERSION = '3.2.0'
+// Compact: short tool descriptions and responses, the same as the router registers (fewer tokens in every session).
+const ARGS = ['-y', `specialist-agent@${CLI_VERSION}`, 'mcp', '--compacto']
 
 /** The command and the arguments of the connector on each system (`process.platform`). */
 export function comandoDoConector(plataforma = process.platform) {

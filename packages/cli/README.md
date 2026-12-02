@@ -41,7 +41,7 @@ Before installing, the terminal shows the plan with all the commands and asks. N
 ## MCP connector
 
 ```bash
-claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
+claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp --compacto
 ```
 
 Claude can then search the catalog, see the packs, check your PC and build the plan. Actually installing only happens with your confirmation in the manager.

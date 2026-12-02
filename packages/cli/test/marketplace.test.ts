@@ -28,14 +28,19 @@ describe('Claude Code marketplace', () => {
 
   const CONNECTOR = join(ROOT, 'plugins', 'specialist-agent', 'bin', 'conector.mjs')
 
-  it('the plugin only starts the MCP connector from the npm package, the same as in the terminal help, through the launcher', async () => {
+  const CLI = read('packages/cli/package.json')
+  const PINNED = `specialist-agent@${CLI.version}`
+
+  it('the plugin starts the compact MCP connector of the released npm package, the same as in the terminal help, through the launcher', async () => {
     const mcp = read('plugins/specialist-agent/.mcp.json')
     expect(mcp).toEqual({ mcpServers: { 'specialist-agent': { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/bin/conector.mjs'] } } })
-    const { comandoDoConector } = (await import(pathToFileURL(CONNECTOR).href)) as { comandoDoConector: (p?: string) => { comando: string; args: string[] } }
-    expect(comandoDoConector('win32')).toEqual({ comando: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp'] })
-    for (const p of ['linux', 'darwin']) expect(comandoDoConector(p)).toEqual({ comando: 'npx', args: ['-y', 'specialist-agent', 'mcp'] })
-    expect(readFileSync(join(ROOT, 'packages', 'cli', 'src', 'help.ts'), 'utf8')).toContain('npx -y ${CLI} mcp')
-    expect(read('packages/cli/package.json').name).toBe('specialist-agent')
+    const launcher = (await import(pathToFileURL(CONNECTOR).href)) as { CLI_VERSION: string; comandoDoConector: (p?: string) => { comando: string; args: string[] } }
+    // Pinned to the CLI version: scripts/version.mjs --aplicar writes both.
+    expect(launcher.CLI_VERSION).toBe(CLI.version)
+    expect(launcher.comandoDoConector('win32')).toEqual({ comando: 'cmd', args: ['/c', 'npx', '-y', PINNED, 'mcp', '--compacto'] })
+    for (const p of ['linux', 'darwin']) expect(launcher.comandoDoConector(p)).toEqual({ comando: 'npx', args: ['-y', PINNED, 'mcp', '--compacto'] })
+    expect(readFileSync(join(ROOT, 'packages', 'cli', 'src', 'help.ts'), 'utf8')).toContain('npx -y ${CLI} mcp --compacto')
+    expect(CLI.name).toBe('specialist-agent')
   })
 
   // A fake npx at the start of PATH: the launcher has to pass on the arguments, the output and the exit code.
@@ -48,7 +53,7 @@ describe('Claude Code marketplace', () => {
     }
     const key = Object.keys(process.env).find((k) => k.toLowerCase() === 'path') ?? 'PATH'
     const r = spawnSync(process.execPath, [CONNECTOR], { encoding: 'utf8', env: { ...process.env, [key]: dir + delimiter + (process.env[key] ?? '') }, timeout: 30000 })
-    expect(r.stdout).toContain('ARGS -y specialist-agent mcp')
+    expect(r.stdout).toContain(`ARGS -y ${PINNED} mcp --compacto`)
     expect(r.status).toBe(7)
   }, 30000)
 })

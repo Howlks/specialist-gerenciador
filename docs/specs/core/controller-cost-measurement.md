@@ -23,7 +23,7 @@ R12. `contexto --medir` takes the user's connectors, enabled or disabled, and me
 R13. The measurements live in `~/.specialist-agent/mcp-medidas.json`, keyed by the fingerprint of command, arguments and address. Connectors that only differ in `env` share the same measurement. The configuration and the environment variables are never written.
 R14. A remote connector (`url`) is not measured. Specialist Agent's own connector is not measured.
 R15. The table hides items with cost 0 (except the library ones) and shows 12 lines per AI; `--todos` shows everything. States: `ligado`, `desligado`, `biblioteca`, `projeto`, `sempre`, `fixo`, `outra IA` (enabled, disabled, library, project, always, pinned, other AI).
-R16. Recommendations: a manageable enabled connector with 300 tokens or more and outside the active profile; the Specialist Agent connector without `--compacto`; `ENABLE_TOOL_SEARCH` turned off. Ordered by savings; the screen shows at most 8.
+R16. Recommendations: a manageable enabled connector with 300 tokens or more and outside the active profile; the Specialist Agent connector without `--compacto` (the plugin's connector always has it, `plugin-and-marketplace.md` R3); `ENABLE_TOOL_SEARCH` turned off. Ordered by savings; the screen shows at most 8.
 R17. Codex: in each folder (`CODEX_HOME` and project), a non-empty `AGENTS.override.md` takes the place of `AGENTS.md`. Each file counts only its first 32,768 characters.
 R18. Cursor: lists the skills of `~/.claude/skills` and `~/.codex/skills` as `outra IA` (other AI). `~/.agents/skills` is only manageable by Cursor when Codex is not installed.
 
@@ -51,7 +51,6 @@ R18. Cursor: lists the skills of `~/.claude/skills` and `~/.codex/skills` as `ou
 - `--medir` also starts connectors that the user disabled (`enabled = false` in Codex, `disabledMcpServers` in Claude Code) and tries the remote ones only to get an error (`codex.ts:69`, `packages/core/src/node/controlador/claude.ts:174`, `medir.ts:12`).
 - The Codex cut counts characters, but the comment says 32 KiB: text with accents goes over the real limit in bytes (`codex.ts:11`, `adaptador.ts:178`). Suspected: the Codex limit applies to the sum of the files, and the code cuts each one separately.
 - The `ENABLE_TOOL_SEARCH` recommendation reads only the environment; the calculation also reads `settings.json` (`packages/core/src/node/controlador/controlador.ts:194`, `packages/core/src/node/controlador/claude.ts:59`).
-- The "sem --compacto" warning does not cover the connector that comes through the plugin (`packages/core/src/node/controlador/controlador.ts:188`).
 - A plugin with a not-yet-measured connector does not get the `~` in the table (`packages/cli/src/commands/contexto.ts:38` only looks at `estimado`, which the plugin does not have in `packages/core/src/node/controlador/claude.ts:106`).
 - Not counted: hooks, `.claude/rules`, `@` imports of `CLAUDE.md`, MCP server instructions and the system prompt.
 - Suspected: `stdin.write` without error handling can cause `EPIPE` when the connector dies early (`medir.ts:18`).

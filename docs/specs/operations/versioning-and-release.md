@@ -13,7 +13,7 @@ R1. Reads the commits since the last `v*` tag, in the pattern `tipo(escopo): men
 R2. `feat` bumps the middle number; `fix`, `perf`, `refactor` and `revert` bump the last one; `!` after the type or `BREAKING CHANGE:` in the body bumps the first one.
 R3. A `docs`, `ci`, `chore`, `test`, `style`, `build` commit, of an unknown type or outside the pattern (such as `Merge ...`) has no weight. With no commit that has weight: no release (`lancar=false`).
 R4. Without the tag for the version in `package.json`, it releases that same version.
-R5. `--tipo patch|minor|major` forces the weight. `--aplicar <v>` writes the version to `package.json`, `packages/cli/package.json` and `apps/gerenciador/package.json`. A `--tipo` other than `auto`, `patch`, `minor` and `major` throws an error; so does `--aplicar` with a version outside semver.
+R5. `--tipo patch|minor|major` forces the weight. `--aplicar <v>` writes the version to `package.json`, `packages/cli/package.json` and `apps/gerenciador/package.json`, and pins the plugin launcher (`plugins/specialist-agent/bin/conector.mjs`, `CLI_VERSION`) to it (`core/plugin-and-marketplace.md` R13). A `--tipo` other than `auto`, `patch`, `minor` and `major` throws an error; so does `--aplicar` with a version outside semver.
 R6. `--notas` generates the notes in Markdown, grouped into "Mudanças grandes", "Novidades" and "Correções e melhorias". With no commit that has weight, it prints `Ajustes internos.`.
 
 **Action**
@@ -31,7 +31,7 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that bui
 
 ## Files
 
-- `scripts/version.mjs:25` — `classify`; `:45` — `nextVersion`; `:80` — `lastTag`; `:95` — `apply`
+- `scripts/version.mjs:35` — `classify`; `:55` — `nextVersion`; `:90` — `lastTag`; `:105` — `apply`
 - `scripts/link-agent-release.mjs:15` — arguments; `:17` — `PACKAGE_REPO`
 - `.github/workflows/lancar-versao.yml` — Action; `:32` permissions; `:110` release step; `:145` `npm` permissions
 - `.github/workflows/publicar-site.yml:33` — site gate
@@ -40,7 +40,7 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that bui
 
 ## Tests
 
-- `tests/test-version.mjs` — weight of each commit, next version, notes
+- `tests/test-version.mjs` — weight of each commit, next version, notes, pin of the plugin launcher
 - The workflow, `link-agent-release.mjs` and the choice of the last tag have no test.
 
 ## Known failures
@@ -49,3 +49,4 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that bui
 - The written address is still `HerbertJulio/specialist-agent` (`scripts/link-agent-release.mjs:17`). This is the transition described in `docs/PUBLISHING.md`; it depends on the GitHub redirect.
 - The `.tgz` and `SHA256SUMS.txt` are not signed (see `supply-chain.md`).
 - The robot commits and pushes straight to the product branch (`.github/workflows/lancar-versao.yml:126`).
+- The release commit does not add the plugin launcher (`.github/workflows/lancar-versao.yml:123`): the `CLI_VERSION` that `--aplicar` writes stays out of the commit, so the plugin keeps the previous version and `packages/cli/test/marketplace.test.ts` fails until the file goes into `git add`.
