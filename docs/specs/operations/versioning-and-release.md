@@ -19,7 +19,7 @@ R6. `--notas` generates the notes in Markdown, grouped into "Mudanças grandes",
 **Action**
 R7. Trigger: push to `main` or `v3` that changes `apps/**`, `packages/**` or `package-lock.json`, and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`.
 R8. Job order: `versao`; `testar` (`npm ci`, `typecheck`, `test`) and `instalacao` in parallel; `lancar`; then `npm` and `site`.
-R9. `lancar` runs `git pull --rebase origin <branch>`, writes the version, runs `npm install --package-lock-only`, runs `npm pack`, generates `SHA256SUMS.txt` and runs `link-agent-release.mjs`. Then it makes the commit `chore(release): vX.Y.Z` (with `package-lock.json`), creates the tag and pushes to the branch.
+R9. `lancar` runs `git pull --rebase origin <branch>`, writes the version, runs `npm install --package-lock-only`, runs `npm pack`, generates `SHA256SUMS.txt` and runs `link-agent-release.mjs`. Then it makes the commit `chore(release): vX.Y.Z` (with `package-lock.json` and every file `--aplicar` writes, the plugin launcher included), creates the tag and pushes to the branch.
 R10. `link-agent-release.mjs` writes to `data/config.json` the version, the address of the `.tgz` in the Release and its sha256. It refuses a tag other than `v<versão>` and a file with another name. A third argument, `dono/repositorio`, replaces `PACKAGE_REPO` in the address.
 R11. The Release carries the `.tgz` and `SHA256SUMS.txt`, marked as the latest. The notes are the ones from `--notas` plus a fixed "Como instalar" section, with the PowerShell, curl and `npx` commands.
 R12. The `npm` job only runs with `SA_NPM=ligado`. It refuses a tag outside `vX.Y.Z`. It downloads only the `.tgz` and `SHA256SUMS.txt` from the Release, checks them with `sha256sum -c` and publishes that file.
@@ -40,8 +40,8 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that bui
 
 ## Tests
 
-- `tests/test-version.mjs` — weight of each commit, next version, notes, pin of the plugin launcher
-- The workflow, `link-agent-release.mjs` and the choice of the last tag have no test.
+- `tests/test-version.mjs` — weight of each commit, next version, notes, pin of the plugin launcher, and the release `git add` taking every file `--aplicar` writes (R9)
+- The rest of the workflow, `link-agent-release.mjs` and the choice of the last tag have no test.
 
 ## Known failures
 
@@ -49,4 +49,3 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that bui
 - The written address is still `HerbertJulio/specialist-agent` (`scripts/link-agent-release.mjs:17`). This is the transition described in `docs/PUBLISHING.md`; it depends on the GitHub redirect.
 - The `.tgz` and `SHA256SUMS.txt` are not signed (see `supply-chain.md`).
 - The robot commits and pushes straight to the product branch (`.github/workflows/lancar-versao.yml:126`).
-- The release commit does not add the plugin launcher (`.github/workflows/lancar-versao.yml:123`): the `CLI_VERSION` that `--aplicar` writes stays out of the commit, so the plugin keeps the previous version and `packages/cli/test/marketplace.test.ts` fails until the file goes into `git add`.

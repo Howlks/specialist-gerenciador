@@ -13,7 +13,7 @@ The repository is a Claude Code plugin marketplace with a single plugin. The plu
 R1. `.claude-plugin/marketplace.json` declares the `specialist-agent` marketplace, owner `Howlks`, with one plugin with `source` `./plugins/specialist-agent`.
 R2. The plugin has `plugin.json` (name, description, author, MIT license), `.mcp.json` and the launcher `bin/conector.mjs`.
 R3. `.mcp.json` registers `specialist-agent` with `command` `node` and `args` `["${CLAUDE_PLUGIN_ROOT}/bin/conector.mjs"]`. The launcher opens `npx -y specialist-agent@<CLI_VERSION> mcp`, plus `--compacto` when `CLI_VERSION` comes after `LAST_WITHOUT_COMPACT` (`3.2.0`, the last release without the flag, which stops with `Opção desconhecida: --compacto`), with input and output connected to the process: through `cmd /c npx` on Windows and through `npx` on the other systems. It exits with the child's code. `--compacto` is the same as the router registers (`controller-router-and-suggestion.md` R3) and as the manual path in the terminal help (`claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp --compacto`, `packages/cli/src/help.ts:162`), and the npm package is called `specialist-agent`.
-R13. `CLI_VERSION` in the launcher is the released CLI version, the same as `packages/cli/package.json`: `node scripts/version.mjs --aplicar <versão>` writes both, and a launcher without that line stops the release. The manual path in the help has no version and takes the latest one.
+R13. `CLI_VERSION` in the launcher is the released CLI version, the same as `packages/cli/package.json`: `node scripts/version.mjs --aplicar <versão>` writes both, the release commit stages both (`operations/versioning-and-release.md` R9), and a launcher without that line stops the release. The manual path in the help has no version and takes the latest one.
 R4. The plugin brings no skills, hooks, commands or agents.
 R5. The install is `/plugin marketplace add Howlks/specialist-gerenciador` and then installing the `specialist-agent` plugin.
 
@@ -46,7 +46,7 @@ R12. The plugin's README asks for Node.js 20 or newer, the same `engines` `>=20`
 ## Tests
 
 - `packages/cli/test/marketplace.test.ts` — marketplace name and owner, `source` in `./plugins/`, name and MIT license of `plugin.json`, exact content of `.mcp.json`, the launcher command per system (pinned version), `CLI_VERSION` equal to the CLI package version, and the link with the terminal help and the package name. `--compacto` only for versions after `3.2.0`, and the CLI source accepts every argument the launcher passes (R3). Runs the launcher with a fake `npx` in the PATH and checks the arguments and the exit code.
-- `tests/test-version.mjs` — `pinConnector` writes the version and refuses a launcher without `CLI_VERSION` (R13).
+- `tests/test-version.mjs` — `pinConnector` writes the version and refuses a launcher without `CLI_VERSION`, and the release `git add` takes the launcher (R13).
 - No test: the plugin installed in a real Claude Code (Windows included); the test runs the launcher with a fake `npx`.
 - `packages/core/test/controller-adapters.test.ts:61` — plugin connectors in `.mcp.json` without the `mcpServers` key and in `plugin.json` by path or list; an absolute path or one pointing outside the folder stays out of the cost (R10).
 - `packages/core/test/controller-adapters.test.ts:122` — plugin installed in the user scope, without an entry in `enabledPlugins`: the router does not register the connector. It does not cover a disabled plugin or the project scope.

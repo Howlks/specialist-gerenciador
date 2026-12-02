@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { classify, notes, nextVersion, bump, pinConnector, CONNECTOR } from "../scripts/version.mjs";
+import { classify, notes, nextVersion, bump, pinConnector, CONNECTOR, FILES } from "../scripts/version.mjs";
 
 test("weight of each commit", () => {
   assert.equal(classify("feat(app): conta com Google"), "minor");
@@ -39,4 +39,15 @@ test("the release pins the plugin launcher to the new CLI version", () => {
   assert.equal(pinned.split("\n").length, text.split("\n").length);
   assert.throws(() => pinConnector("const ARGS = []", "9.8.7"), /CLI_VERSION/);
   assert.throws(() => pinConnector(text, "latest"));
+});
+
+test("the release commit stages every file the version script writes", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/lancar-versao.yml", import.meta.url), "utf8");
+  const lines = workflow.split(/\r?\n/).map((l) => l.trim());
+  const apply = lines.findIndex((l) => l.startsWith("node scripts/version.mjs --aplicar"));
+  assert.ok(apply >= 0, "the release runs version.mjs --aplicar");
+  const add = lines.slice(apply).find((l) => l.startsWith("git add "));
+  assert.ok(add, "the release runs git add after --aplicar");
+  const staged = add.split(/\s+/).slice(2);
+  for (const file of [...FILES, CONNECTOR]) assert.ok(staged.includes(file), `${file} is not in the release git add`);
 });

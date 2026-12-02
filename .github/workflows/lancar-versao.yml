@@ -120,7 +120,7 @@ jobs:
           (cd release && sha256sum "specialist-agent-${{ needs.versao.outputs.versao }}.tgz" > SHA256SUMS.txt)
           # Without the owner: the script uses the transition address (HerbertJulio, which GitHub redirects). See docs/PUBLISHING.md.
           node scripts/link-agent-release.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE"
-          git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json
+          git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json plugins/specialist-agent/bin/conector.mjs
           git commit -m "chore(release): ${{ needs.versao.outputs.tag }}"
           git tag "${{ needs.versao.outputs.tag }}"
           git push origin "HEAD:${GITHUB_REF_NAME}" "${{ needs.versao.outputs.tag }}"
