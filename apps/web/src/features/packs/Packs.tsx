@@ -17,7 +17,7 @@ import { FilterPanel } from '../explore/FilterPanel'
 import { useFilters } from '../explore/useFilters'
 import { PackCard } from './PackCard'
 import { ImportCode } from './ImportCode'
-import { ThemeChips, useSelectedTheme } from './ThemeChips'
+import { ThemeChips, useSelectedTheme, useThemeInUrl } from './ThemeChips'
 import e from '../explore/Explore.module.css'
 import s from './Packs.module.css'
 
@@ -52,7 +52,8 @@ function Official() {
   const { f, mudar, limpar } = useFilters({ salvar: false, normalizar: forPacks })
   const ctx = useFilterContext()
   const theme = useSelectedTheme()
-  const r = useMemo(() => filterEntries(PACK_ENTRIES, f, { ...ctx, limiteEstrelas: 0 }), [f, ctx])
+  useThemeInUrl(theme)
+  const r =useMemo(() => filterEntries(PACK_ENTRIES, f, { ...ctx, limiteEstrelas: 0 }), [f, ctx])
   const passing = r.lista.flatMap((x) => packById(x.id) ?? [])
   const withFilter = activeFilterCount(f) > 0 || !!f.q.trim() || f.ordem !== 'relevancia'
   const ofTheme = passing.filter((p) => !theme || p.tema === theme)
@@ -80,7 +81,7 @@ function Official() {
         <ThemeChips packs={passing} />
         <div className={e.resumo}>
           <p className={e.contagem} aria-live="polite">{T.tn('pk.count', ofTheme.length)}</p>
-          {withFilter && (
+          {(withFilter || !!theme) && (
             <span className="row-btns">
               {activeFilterCount(f) + (f.q ? 1 : 0) > 0 && (
                 <button type="button" className="link" onClick={limpar}>

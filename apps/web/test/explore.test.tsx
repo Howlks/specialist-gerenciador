@@ -6,6 +6,7 @@ import { changeState } from '@/lib/state'
 import { ITEM_ENTRIES, toSave } from '@/features/explore/filters'
 import { Explore } from '@/features/explore/Explore'
 import { Packs } from '@/features/packs/Packs'
+import { PACKS } from '@/lib/catalog'
 import { Providers } from './support'
 
 const group = (name: RegExp) => screen.getByRole('group', { name: name })
@@ -110,5 +111,24 @@ describe('Packs', () => {
     expect((screen.getByRole('combobox', { name: 'Ordenar por' }) as HTMLSelectElement).value).toBe('relevancia')
     expect(document.querySelectorAll('h3 > i').length).toBeGreaterThan(1)
     expect(screen.queryByRole('button', { name: /Copiar/ })).toBeNull()
+  })
+
+  it('the theme goes to the URL, and a link with a theme opens with only that theme', () => {
+    const { unmount } = render(<Providers><Packs /></Providers>)
+    const themes = screen.getByRole('group', { name: 'Filtrar packs por tema' })
+    const chip = within(themes).getAllByRole('button')[1]!
+    fireEvent.click(chip)
+    const theme = new URLSearchParams(location.search).get('tema')
+    expect(theme).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Copiar/ })).toBeTruthy()
+    fireEvent.click(within(themes).getAllByRole('button')[0]!)
+    expect(location.search).not.toContain('tema=')
+    unmount()
+    history.replaceState(null, '', `/packs?tema=${theme}`)
+    render(<Providers><Packs /></Providers>)
+    const shown = [...document.querySelectorAll('article[id^="pack-"]')].map((a) => a.id.slice(5))
+    expect(shown.length).toBeGreaterThan(0)
+    expect(shown.every((id) => PACKS.find((p) => p.id === id)?.tema === theme)).toBe(true)
+    expect(location.search).toBe(`?tema=${theme}`)
   })
 })
