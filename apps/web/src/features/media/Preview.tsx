@@ -1,12 +1,12 @@
 'use client'
 // Preview of an item or pack: the same request without and with it, a short muted clip (optional) and the credit.
 // With no preview, an empty state that says what it installs and does.
-import type { Preview as TipoPrevia } from '@specialist-agent/core/media'
+import type { Preview as PreviewData } from '@specialist-agent/core/media'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import s from './Media.module.css'
 
 interface Props {
-  previa?: TipoPrevia
+  previa?: PreviewData
   id: string
   /** What it installs and does, for the empty state. */
   resumo: string

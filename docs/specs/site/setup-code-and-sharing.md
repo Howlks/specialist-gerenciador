@@ -50,5 +50,5 @@ R17. Pasting a valid code clears the field. An invalid code stays in the field.
 ## Known failures
 
 - Config prefix not read: the site generates with `marca.prefixoCodigo` (`apps/web/src/features/setup/MySetup.tsx:88`, `apps/web/src/features/community/SubmitButton.tsx:24`, `apps/web/src/features/app/links.ts:8`), but reading only accepts `SA`, `PLUG` and `PAC` (`packages/core/src/codes.ts:6`). Another prefix in the config generates codes that the site itself does not read.
-- Mixed prefix: `apps/web/src/features/app/protocol.ts:12` and `apps/gerenciador/src/agente/versoes.ts:118` call `encodeSetup` without the config prefix and always generate `SA-`.
+- Mixed prefix: `apps/web/src/features/app/protocol.ts:10` and `apps/gerenciador/src/agente/versoes.ts:118` call `encodeSetup` without the config prefix and always generate `SA-`.
 - The other code generators on the site have no spec: sending a pack to the community (`apps/web/src/features/community/SubmitButton.tsx:24`) and `?codigo=` for the manager above 30 ids (`apps/web/src/features/app/AppCard.tsx:20`).

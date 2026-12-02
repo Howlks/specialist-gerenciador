@@ -3,7 +3,7 @@
 // with the app file in the user's own Drive on sign-in, after changes (2 s later) and on
 // returning to the tab, while the 1-hour access is valid. Once expired, shows "Sincronizar" and waits for the click.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { createDrive, syncProfile as sincronizarDrive } from '@specialist-agent/sync/drive'
+import { createDrive, syncProfile as syncDriveProfile } from '@specialist-agent/sync/drive'
 import { isAccountError, type User } from '@specialist-agent/sync/google'
 import type { Device, Profile } from '@specialist-agent/sync/profile'
 import { createWebLogin, type WebLogin } from '@specialist-agent/sync/web'
@@ -74,7 +74,7 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
     setSyncing(true)
     try {
       const drive = createDrive({ token: () => login.token() })
-      const r = await sincronizarDrive(drive, localProfile(storedProfile(), readState().setup))
+      const r = await syncDriveProfile(drive, localProfile(storedProfile(), readState().setup))
       saveProfile(r.perfil)
       setProfile(r.perfil)
       const ids = profileSetup(r.perfil)

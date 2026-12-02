@@ -1,5 +1,5 @@
 // Public files generated at build: robots.txt, sitemap.xml, security.txt and CNAME.
-import { PAGE_ORDER, PAGINAS } from '@/lib/pages'
+import { PAGE_ORDER, PAGES } from '@/lib/pages'
 
 const clean = (url: string) => String(url || '').replace(/\/$/, '')
 
@@ -23,7 +23,7 @@ export function sitemapXml(url: string, data: string): string {
   const groups: Group[] = [
     { x: '/', pt: '/?lang=pt', en: '/?lang=en', locs: ['/', '/?lang=pt', '/?lang=en'] },
     ...routes.map((r) => ({ x: r, pt: `${r}?lang=pt`, en: `${r}?lang=en`, locs: [r] })),
-    ...PAGE_ORDER.map((p) => ({ x: `/${PAGINAS[p].pt}`, pt: `/${PAGINAS[p].pt}`, en: `/${PAGINAS[p].en}`, locs: [`/${PAGINAS[p].pt}`, `/${PAGINAS[p].en}`] })),
+    ...PAGE_ORDER.map((p) => ({ x: `/${PAGES[p].pt}`, pt: `/${PAGES[p].pt}`, en: `/${PAGES[p].en}`, locs: [`/${PAGES[p].pt}`, `/${PAGES[p].en}`] })),
   ]
   const esc = (s: string) => s.replace(/&/g, '&amp;')
   const entries = groups.flatMap((g) =>

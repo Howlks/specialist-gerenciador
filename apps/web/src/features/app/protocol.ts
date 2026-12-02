@@ -4,8 +4,6 @@
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { type LinkAction, buildLink } from '@specialist-agent/core/link'
 
-export type { LinkAction as AcaoLink }
-
 /** Link targets: the whole pack becomes combo:<id>; a large list becomes an SA- code (the link stays short). */
 export function linkTargets(ids: readonly string[], combo?: string): string[] {
   if (combo) return [`combo:${combo}`]

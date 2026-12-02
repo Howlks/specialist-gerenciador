@@ -2,9 +2,9 @@
 // from data/config.json. Changing the responsible party, the e-mail or the CNPJ there updates every page.
 import publicCourses from '../../../../../catalog/cursos.json'
 import { TEXTS, hasKey } from '@/lib/i18n/texts'
-import { PAGINAS } from '@/lib/pages'
+import { PAGES } from '@/lib/pages'
 
-export { PAGINAS }
+export { PAGES }
 
 export interface LegalConfig {
   marca: { nome: string; url?: string }

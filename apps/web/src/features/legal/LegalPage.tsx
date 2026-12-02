@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { CATALOG } from '@/lib/catalog'
 import { RAW_CONFIG } from '@/lib/data.server'
 import { longDate } from '@/lib/format'
-import { PAGE_ORDER, PAGINAS, type LegalPage as Pagina } from '@/lib/pages'
+import { PAGE_ORDER, PAGES, type LegalPage as LegalPageId } from '@/lib/pages'
 import { CubeParts } from '@/components/Logo'
 import { UI, type LegalConfig, type LegalContext, type GeneratedPage } from './common'
 import { privacyPage } from './privacy'
@@ -13,7 +13,7 @@ import { transparencyPage } from './transparency'
 import s from './LegalLayout.module.css'
 
 type Lang = 'pt' | 'en'
-const GENERATORS: Record<Pagina, (ctx: LegalContext) => GeneratedPage> = {
+const GENERATORS: Record<LegalPageId, (ctx: LegalContext) => GeneratedPage> = {
   termos: termsPage,
   privacidade: privacyPage,
   transparencia: transparencyPage,
@@ -22,12 +22,12 @@ const GENERATORS: Record<Pagina, (ctx: LegalContext) => GeneratedPage> = {
 const CFG = RAW_CONFIG as LegalConfig
 const PARTS = { topo: '', esq: '', dir: '', f1: '', f2: '' }
 
-const buildPage = (page: Pagina, lang: Lang) => GENERATORS[page]({ cfg: CFG, lang })
+const buildPage = (page: LegalPageId, lang: Lang) => GENERATORS[page]({ cfg: CFG, lang })
 
-export function legalMetadata(page: Pagina, lang: Lang): Metadata {
+export function legalMetadata(page: LegalPageId, lang: Lang): Metadata {
   const { titulo, descricao } = buildPage(page, lang)
   const url = String(CFG.marca.url || '').replace(/\/$/, '')
-  const p = PAGINAS[page]
+  const p = PAGES[page]
   return {
     title: `${titulo} · ${CFG.marca.nome}`,
     description: descricao,
@@ -36,7 +36,7 @@ export function legalMetadata(page: Pagina, lang: Lang): Metadata {
   }
 }
 
-export function LegalPage({ pagina, lang }: { pagina: Pagina; lang: Lang }) {
+export function LegalPage({ pagina, lang }: { pagina: LegalPageId; lang: Lang }) {
   const ui = UI[lang]
   const other: Lang = lang === 'en' ? 'pt' : 'en'
   const { titulo, corpo } = buildPage(pagina, lang)
@@ -54,11 +54,11 @@ export function LegalPage({ pagina, lang }: { pagina: Pagina; lang: Lang }) {
           </a>
           <nav className={s.nav}>
             {PAGE_ORDER.map((p, i) => (
-              <a key={p} href={`/${PAGINAS[p][lang]}`} aria-current={p === pagina ? 'page' : undefined}>
+              <a key={p} href={`/${PAGES[p][lang]}`} aria-current={p === pagina ? 'page' : undefined}>
                 {ui.nav[i]}
               </a>
             ))}
-            <a className={s.idioma} href={`/${PAGINAS[pagina][other]}`} hrefLang={ui.outro.hreflang} lang={ui.outro.lang}>
+            <a className={s.idioma} href={`/${PAGES[pagina][other]}`} hrefLang={ui.outro.hreflang} lang={ui.outro.lang}>
               {ui.outro.nome}
             </a>
           </nav>

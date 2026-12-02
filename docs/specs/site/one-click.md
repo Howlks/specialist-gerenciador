@@ -32,7 +32,7 @@ R20. With the agent published, the home page shows the install command and the "
 
 ## Files
 
-- `apps/web/src/features/app/protocol.ts:10` — link targets; `:18` open and detect by focus
+- `apps/web/src/features/app/protocol.ts:8` — link targets; `:16` open and detect by focus
 - `apps/web/src/features/app/AppLinks.tsx:26` — attempt and fallback path; `:55` drawer and pack buttons
 - `apps/web/src/features/app/links.ts:7` — local addresses; `:21` agent published
 - `apps/web/src/lib/config.ts:37` — accepted agent url; `:61` port
@@ -56,5 +56,5 @@ R20. With the agent published, the home page shows the install command and the "
 - R11 does not hold in the drawer or on the pack card: `AppLinks` does not check the phone. `apps/web/src/features/drawer/ItemDrawer.tsx:88` and `apps/web/src/features/packs/PackCard.tsx:127` only look at `useHasApp`; `useOnPhone` (`apps/web/src/features/app/useHasApp.ts:20`) is not used there. On a phone, Install and Remove show, and "Não abriu?" points to the phone's 127.0.0.1.
 - The port is not checked: `-1` or `70000` pass and generate an invalid local address (`apps/web/src/lib/config.ts:61`).
 - suspected: with `marca.prefixoCodigo` other than `SA`, the card's `?codigo=` comes out with another prefix (`apps/web/src/features/app/AppCard.tsx:20`), and the core only reads `SA-` (`packages/core/src/link.ts:31`). I did not check what the manager accepts in `?codigo=`.
-- Detection by focus is an approximation: a browser prompt that does not take focus counts as "não abriu" (`apps/web/src/features/app/protocol.ts:25`).
+- Detection by focus is an approximation: a browser prompt that does not take focus counts as "não abriu" (`apps/web/src/features/app/protocol.ts:23`).
 - suspected: the fallback path uses `http://127.0.0.1`. A browser that blocks an https page from opening a local address does not show the manager. Not tested.

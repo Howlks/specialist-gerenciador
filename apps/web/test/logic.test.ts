@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { decodeCode as decodeCore } from '@specialist-agent/core/codes'
-import { pcKnown as pcConhecidoCore, verdict as vereditoCore } from '@specialist-agent/core/hardware'
+import { pcKnown as corePcKnown, verdict as coreVerdict } from '@specialist-agent/core/hardware'
 import { ITEMS, STAR_THRESHOLD, PACKS, itemById } from '@/lib/catalog'
 import { setupCode, codeIds } from '@/lib/codes'
 import { BRAZIL_TIME_ZONES, detectLang } from '@/lib/i18n/detect'
@@ -88,8 +88,8 @@ describe('My PC and verdict', () => {
     const cases = [pc({ os: 'win', brand: 'nvidia', vram: '8', ram: '16' }), pc({ os: 'mac', brand: 'apple', ram: '16' }), pc({ os: 'linux', brand: 'amd', vram: '0', ram: '8' }), pc({})]
     for (const p of cases) {
       const toCore = { os: p.os || undefined, brand: p.brand, vram: p.vram === '' ? null : Number(p.vram), ram: p.ram === '' ? null : Number(p.ram) }
-      expect(pcIsKnown(p)).toBe(pcConhecidoCore(toCore as never))
-      for (const m of ITEMS) expect([m.id, verdict(m, p, PT).k]).toEqual([m.id, vereditoCore(m as never, toCore as never, Object.fromEntries(ITEMS.map((x) => [x.id, x])) as never).k])
+      expect(pcIsKnown(p)).toBe(corePcKnown(toCore as never))
+      for (const m of ITEMS) expect([m.id, verdict(m, p, PT).k]).toEqual([m.id, coreVerdict(m as never, toCore as never, Object.fromEntries(ITEMS.map((x) => [x.id, x])) as never).k])
     }
   })
   it('known cases', () => {
