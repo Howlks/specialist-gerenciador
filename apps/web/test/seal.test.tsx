@@ -63,6 +63,34 @@ describe('seal', () => {
     expect(sitemapXml('https://specialistagent.com.br', '2026-11-01')).toContain('<loc>https://specialistagent.com.br/selo</loc>')
     history.replaceState(null, '', '/')
   })
+
+  it('the URL follows the drawer: opening and switching write ?item=, closing removes it, the rest stays', () => {
+    history.replaceState(null, '', '/explorar?tipo=skill&lang=pt#x')
+    function Drawer() {
+      const d = useDrawer()
+      return (
+        <>
+          <button onClick={() => d.abrirItem('ollama')}>a</button>
+          <button onClick={() => d.abrirItem('superpowers')}>b</button>
+          <button onClick={() => d.abrirItem('nao-existe')}>c</button>
+          <button onClick={d.fecharItem}>x</button>
+        </>
+      )
+    }
+    render(<Providers><Drawer /></Providers>)
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+    click('a')
+    expect(location.search).toBe('?tipo=skill&lang=pt&item=ollama')
+    expect(location.hash).toBe('#x')
+    click('b')
+    expect(new URLSearchParams(location.search).get('item')).toBe('superpowers')
+    click('c')
+    expect(new URLSearchParams(location.search).get('item')).toBe('superpowers')
+    click('x')
+    expect(location.search).toBe('?tipo=skill&lang=pt')
+    expect(location.hash).toBe('#x')
+    history.replaceState(null, '', '/')
+  })
 })
 
 describe('one click, compared with doing it by hand', () => {
