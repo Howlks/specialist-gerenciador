@@ -10,7 +10,8 @@ import { videoPlatform } from "../packages/core/src/media.ts";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
-  one: (i) => typeof i.win === "string" && typeof i.mac === "string",
+  // An empty line means "no command for this system" (the plan skips the item there); at least one system needs one.
+  one: (i) => typeof i.win === "string" && typeof i.mac === "string" && Boolean(i.win.trim() || i.mac.trim()),
   open: (i) => [i.win, i.mac].some((u) => typeof u === "string" && u.startsWith("https://")),
   info: (i) => typeof i.msg === "string" && i.msg.trim(),
   pip: (i) => typeof i.dir === "string" && typeof i.pkgs === "string",

@@ -12,15 +12,15 @@ R1. Top of the file: `nome`, `site`, `versao` (1 today), `atualizadoEm`, `limite
 R2. Item, fields the core validation requires: `id`, `name`, `repo` (`dono/nome`), `kind` (key of `tipos`), `env` (non-empty list of keys of `ambientes`), `i` (how to install).
 R3. Item, fields only the build validation requires: `cats`, `sub`, `what`, `lvl`, `run` (see `operations/catalog-validation.md`).
 R4. Item, optional fields: `official`, `chat`, `ctx`, `note`, `models`, `poderes`, `videos`, `previa`, `detect`, `os`, `deps`, `need`, `req`, `usos`, `alvos`, `acesso`, `offline`, `disco`, `avancado`, `risco`, `rede`, `en`. The format of `previa` (`antes`, `depois`, `tarefa`, `tarefaEn`, `clipe`, `credito`) and of `videos` is in `operations/catalog-validation.md` (R10, R11).
-R5. Fields the build adds: `gh` (`estrelas`, `contribuidores`, `apoio`, `licenca`, `push`, `criado`, `arquivado`, `linguagem`, `tamanho`) and `seg` (`nivel`, `verificadoEm`, `checks`, `achados`, `commit?`, `revisado?`).
+R5. Fields the build adds: `gh` (`estrelas`, `contribuidores`, `apoio`, `licenca`, `push`, `criado`, `arquivado`, `linguagem`, `tamanho`) and `seg` (`nivel`, `verificadoEm`, `checks`, `achados`, `commit?`, `revisado?`). `seg.commit` is the scanned commit; the plan does not install it yet (`planned/security-phase-2.md` R2).
 R6. Item and pack `id` follows `^[a-z0-9][a-z0-9._-]{0,63}$` in both validations, and both reject an id that starts with `sa-`, `pac-` or `plug-`, in any case, because it would be read as a setup code. The two rules live in the core (`ID_RE`, `CODE_PREFIX_RE`, `packages/core/src/catalog.ts:13-15`) and the build imports them.
 R7. `i.t` is one of: `cmd` (`c[]`), `one` (`win`, `mac`), `open` (`win`, `mac`, `msg`), `info` (`msg`), `pip` (`dir`, `pkgs`), `repo` (`url`, `dir`, `all[]`, `venv`, `pipLocal`, `msg`, `msgWin`, `msgMac`), `skilldir` (`url`, `dir`).
 R8. `req`: `v` (minimum VRAM, GB), `r` (ideal VRAM), `ram`, `gpu` (`any`, `nvidia`, `nv+apple`), `cpu`, `cpuFast`, `from` (id of another item).
-R9. Pack: the core requires a unique `id`, `name` and a non-empty `mods[]` with ids of items that exist; `tema`, when present, must be a key of `temas` (`packages/core/src/catalog.ts:95-99`). The build also requires `goal`, rejects a missing or unknown `tema` when `temas` exists, and rejects `rede` (`scripts/validate.mjs:190-193`). Optional: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; no validation requires `pitch` or `en`.
+R9. Pack: the core requires a unique `id`, `name` and a non-empty `mods[]` with ids of items that exist; `tema`, when present, must be a key of `temas` (`packages/core/src/catalog.ts:95-99`). The build also requires `goal`, rejects a missing or unknown `tema` when `temas` exists, and rejects `rede` (`scripts/validate.mjs:191-194`). Optional: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; no validation requires `pitch` or `en`.
 R10. Advanced use: `avancado: 1` turns the warning on; the build requires `risco` and accepts `rede` only on an item. The English texts are in `en.risco` and `en.rede`.
 R11. An item that only appears in advanced-use packs inherits the pack's warning. An item that is also in a regular pack does not inherit it. A regular pack with any advanced-use item also asks for the warning (`packHasAdvanced`, `packages/core/src/catalog.ts:315`).
 R12. Current numbers: 144 items, 30 packs, 18 categories, 7 kinds, 7 themes, 4 environments.
-R13. `lvl` is free text: the build only requires that it exists (`scripts/validate.mjs:20`). Today the catalog uses `Fácil`, `Médio` and `Avançado`.
+R13. `lvl` is free text: the build only requires that it exists (`scripts/validate.mjs:21`). Today the catalog uses `Fácil`, `Médio` and `Avançado`.
 
 **The core rejects**
 
@@ -32,14 +32,15 @@ R15. A `dir` of `pip`, `repo` and `skilldir` outside `^[A-Za-z0-9._-]+$` or equa
 R16. The build fills `os` (`win`, `mac`, `linux` at 1), and empty `deps` and `need` (`scripts/public-catalog.mjs:40-42`).
 R17. The core fills `limiteEstrelas` 500, `os`, `deps`, `need`, `cats`, `req` and a zeroed `gh` (`packages/core/src/catalog.ts:105-119`).
 R18. An item whose effective seal is `risco` (`seg.revisado.nivel` overrides `seg.nivel`) and that has no `avancado` gets `avancado: 1`, `risco` and `en.risco` with a fixed text (`scripts/public-catalog.mjs:26-32`).
-R19. The build removes the `risco` items from regular packs. An advanced-use pack stays the same. A regular pack in which every item is `risco` also stays the same (`scripts/public-catalog.mjs:57-62`).
+R19. The build removes the `risco` items from regular packs. An advanced-use pack stays the same. A regular pack in which every item is `risco` also stays the same (`scripts/public-catalog.mjs:57-62`). Each of its items already carries the advanced-use warning (R18), so the pack asks for it too (R11).
+R20. `ctx` (0 to 4, the context weight of an item) is read only by the site (`apps/web/src/features/setup/resolve.ts:31`); the core, the terminal and the connector ignore it.
 
 ## Files
 
 - `packages/core/src/types.ts:5` — types `InstallSpec`, `CatalogItem`, `Pack`, `Catalog`
 - `packages/core/src/catalog.ts:67` — `validateCatalog`; `:124` — `normalizeCatalog`
 - `packages/core/src/catalog.ts:322`, `:336`, `:343`, `:370` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
-- `scripts/validate.mjs:150` — build validation
+- `scripts/validate.mjs:151` — build validation
 - `scripts/public-catalog.mjs:34` — `buildPublicCatalog` (defaults, risk gate)
 - `data/catalogo.json` — hand-edited source
 - `catalog/catalog.json` — generated public file
@@ -52,7 +53,4 @@ R19. The build removes the `risco` items from regular packs. An advanced-use pac
 
 ## Known failures
 
-- The `ctx` field exists in 81 items and no code in `packages/core` or `packages/cli` reads it.
-- `seg.commit` is the scanned commit, not the one that will be installed: the plan does not use it (`packages/core/src/plan.ts:118`).
-- No validation limits the values of `lvl` (`scripts/validate.mjs:20`). On the English site, a value without `en.niveis` and without a `lvl.*` key shows as it is, untranslated (`apps/web/src/lib/i18n/translate.ts:86-92`).
-- suspected: a regular pack in which every item is `risco` leaves the build unchanged (`scripts/public-catalog.mjs:61`); only the `packHasAdvanced` warning protects the person who installs.
+- No validation limits the values of `lvl` (`scripts/validate.mjs:21`). On the English site, a value without `en.niveis` and without a `lvl.*` key shows as it is, untranslated (`apps/web/src/lib/i18n/translate.ts:86-92`).

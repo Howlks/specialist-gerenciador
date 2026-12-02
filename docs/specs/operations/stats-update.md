@@ -42,7 +42,7 @@ R19. A failure to count a repository's contributors (HTTP error or exception) ke
 
 ## Tests
 
-- No test. The format of the result is checked by `scripts/validate.mjs:178` (every repository needs stats).
+- No test. The format of the result is checked by `scripts/validate.mjs:179` (every repository needs stats).
 
 ## Known failures
 
@@ -51,6 +51,6 @@ R19. A failure to count a repository's contributors (HTTP error or exception) ke
 - The robot pushes straight to the product branch, without a pull request.
 - On today's `v3` branch the `SA_AUTOMACAO` gate does not exist: the Action runs every Monday even without the variable.
 - In the REST search, a renamed repository stays under the new name and the catalog name falls into "Não encontrados", not "Renomeados" (`scripts/update.mjs:89`).
-- A new repository that is not found writes `{}`. `scripts/validate.mjs:178` accepts it, because it only checks that the key exists (`scripts/update.mjs:144-148`).
+- A new repository that is not found writes `{}`. `scripts/validate.mjs:179` accepts it, because it only checks that the key exists (`scripts/update.mjs:144-148`).
 - A value that GitHub started to return as null (license removed, null language) does not erase the old one: null is treated as "did not come" (`scripts/update.mjs:67-72`, `:159-163`).
 - A new untracked file in `catalog/` alone does not create a commit, because `git diff --quiet` does not see it (`.github/workflows/atualizar-catalogo.yml:39`).

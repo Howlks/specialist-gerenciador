@@ -44,7 +44,7 @@ R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, a
 
 ## Tests
 
-- `packages/core/test/core.test.ts` — verdicts (the 1 GB minimum without `req.v`), detection per system with a fake `run` (the registry memory of a Windows card outside the table, and 4 GB with the note without it), overrides (`:274-275` brand change and `none`)
+- `packages/core/test/core.test.ts` — verdicts (the 1 GB minimum without `req.v`), detection per system with a fake `run` (the registry memory of a Windows card outside the table, and 4 GB with the note without it), overrides (`:275-276` brand change and `none`)
 - `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`; the site's verdict equal to the core's in 4 profiles (`:87-94`)
 - No test for the manager's copy.
 

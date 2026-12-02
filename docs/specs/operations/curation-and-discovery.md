@@ -42,7 +42,7 @@ R21. Packs never hide a new item. The manager does not either: it shows all of t
 - `scripts/discover.mjs:27` — searches; `:59` — candidate filter
 - `scripts/security-rules.mjs:123` — findings `arquivado`, `parado` and `novo`
 - `scripts/public-catalog.mjs:29` — risk becomes advanced use; `:57` — leaves the packs
-- `scripts/validate.mjs:34` — advanced use rule
+- `scripts/validate.mjs:35` — advanced use rule
 - `packages/core/src/filters.ts:449` — new projects hidden and support filter on the site
 - `packages/cli/src/commands/catalog.ts:41` — new projects hidden in the terminal
 - `.github/workflows/descobrir-projetos.yml` — Action

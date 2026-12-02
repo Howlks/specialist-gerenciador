@@ -14,7 +14,7 @@ R3. `repo` in the `dono/nome` format. `kind`, `cats`, `env` and `need` must exis
 R4. Every repository must have an entry in `data/estatisticas.json`.
 R5. Each prerequisite needs an explanation in `prerequisitosInfo`. The explanation in `en.prerequisitosInfo` is only required when the catalog has `en.prerequisitos`.
 R6. `poderes` and `en.poderes`: 2 to 4 sentences, up to 120 characters each.
-R7. Install by type: `cmd` with a non-empty list; `one` with `win` and `mac` as text; `open` with some https page; `info` with a message; `pip` with `dir` and `pkgs` as text; `repo` and `skilldir` with an https `url` and `dir` as text.
+R7. Install by type: `cmd` with a non-empty list; `one` with `win` and `mac` as text, at least one of them with a command (an empty line means no command for that system: `core/catalog-validate-download.md` R21); `open` with some https page; `info` with a message; `pip` with `dir` and `pkgs` as text; `repo` and `skilldir` with an https `url` and `dir` as text.
 R8. `deps` and `req.from` point to items that exist.
 R9. Advanced use (item and pack): `avancado` can only be `1` or `true`; `risco` is required, 20 to 500 characters, with `en.risco`; `rede` only on an item, with `en.rede`, also 20 to 500. `risco` or `rede` without `avancado` is an error.
 R10. Videos (item and pack): 1 to 6; YouTube or Instagram `url`; `titulo` and `criador` up to 200 characters; `canal` from the same service; `verificado` (YYYY-MM-DD); `idioma` `pt` or `en`; no repeats and no unknown key. The old `video` field on the item is an error.
@@ -25,9 +25,9 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 ## Files
 
-- `scripts/validate.mjs:150` — `validateCatalog`
-- `scripts/validate.mjs:25` — `validateId`; `:34` — `validateAdvanced`
-- `scripts/validate.mjs:67` — `validatePreview`; `:108` — `validateVideos`; `:135` — `validateFilters`
+- `scripts/validate.mjs:151` — `validateCatalog`
+- `scripts/validate.mjs:26` — `validateId`; `:35` — `validateAdvanced`
+- `scripts/validate.mjs:68` — `validatePreview`; `:109` — `validateVideos`; `:136` — `validateFilters`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:38` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
@@ -40,9 +40,8 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 ## Known failures
 
-- `one` accepts `win` or `mac` as empty text (`scripts/validate.mjs:13`). The items `claude-squad`, `aoe`, `radare2` and `binwalk` have an empty `win` (`data/catalogo.json:3218`, `:3269`, `:6770`, `:7437`): on Windows they become "sem comando" (no command).
-- Without the `en.prerequisitos` block, a prerequisite with no English explanation passes (`scripts/validate.mjs:156`). Today the block exists in the catalog.
-- The real length of the clip is not measured: the declared `segundos` is what counts (`scripts/validate.mjs:88-89`).
-- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:158`, `:165`, `:186`).
+- Without the `en.prerequisitos` block, a prerequisite with no English explanation passes (`scripts/validate.mjs:157`). Today the block exists in the catalog.
+- The real length of the clip is not measured: the declared `segundos` is what counts (`scripts/validate.mjs:89-90`).
+- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:159`, `:166`, `:187`).
 - The validation does not check whether the commands pin a version, nor whether the `repo` still belongs to the same owner.
 - There are two validations with different rules (this one and the core one). Only the core enforces a safe `dir` and non-empty `pkgs` in pip/repo/skilldir, non-empty `env`, `versao` and the type of `limiteEstrelas` (`packages/core/src/catalog.ts:44-48`, `:58-63`, `:79`). A downloaded catalog only goes through the core one.
