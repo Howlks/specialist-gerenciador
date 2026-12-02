@@ -42,7 +42,7 @@ R22. Courses: in the agent, the link only appears with `cursos.mostrar === true`
 R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back to `Howlks/specialist-gerenciador`.
 
 **Protected environments**
-R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) runs in the GitHub environment `lancar` and the `npm` job in the environment `npm`. GitHub creates them on the first run with no rule; the owner limits each one to the `v3` branch and adds himself as required reviewer (`docs/PUBLISHING.md`, "Set up once"), so a changed workflow cannot release or publish without approval. The npm trusted publisher may name the environment `npm`. The other writing jobs (site, catalog, showcase, discovery, security scan) stay on the `SA_AUTOMACAO` variable while the owner is the only one with write access.
+R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) runs in the GitHub environment `lancar` and the `npm` job in the environment `npm`. GitHub creates them on the first run with no rule; the owner limits each one to the `v3` and `main` branches (the release triggers on a push to either, R7 of `operations/versioning-and-release.md`) and adds himself as required reviewer (`docs/PUBLISHING.md`, "Set up once"), so a changed workflow cannot release or publish without approval. The npm trusted publisher may name the environment `npm`. The other writing jobs (site, catalog, showcase, discovery, security scan) stay on the `SA_AUTOMACAO` variable while the owner is the only one with write access.
 
 ## Files
 
