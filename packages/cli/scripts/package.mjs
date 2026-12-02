@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds the specialist-agent package (npm and GitHub Release): the terminal and the local agent in a single file,
-// the agent threads, the manager window (apps/gerenciador), the icons and the catalog.
+// the agent threads, the manager window (apps/manager), the icons and the catalog.
 //
 //   dist/specialist-agent.mjs   terminal, MCP connector and the agent
 //   dist/hw-worker.mjs          thread that reads the GPU
@@ -21,7 +21,7 @@ import { bundledPackages, fontLicenses, thirdPartyText } from './licenses.mjs'
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = join(PKG, '..', '..')
-const MANAGER = join(ROOT, 'apps', 'gerenciador')
+const MANAGER = join(ROOT, 'apps', 'manager')
 const DIST = join(PKG, 'dist')
 const config = JSON.parse(readFileSync(join(ROOT, 'data', 'config.json'), 'utf8'))
 

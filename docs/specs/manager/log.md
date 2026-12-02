@@ -21,25 +21,25 @@ R10. A failed call goes back to the HTTP client with 500 and `{ok: false, erro}`
 
 ## Files
 
-- `apps/gerenciador/src/agente/log.ts:11` — writing and rotating the file
-- `apps/gerenciador/src/agente/log.ts:39` — short error text
-- `apps/gerenciador/src/agente/inicio.ts:45` — root from `SA_HOME` and creation of the log
-- `apps/gerenciador/src/agente/env.ts:66` — `logs` folder
-- `apps/gerenciador/src/agente/servidor.ts:298` — log and response of a failed call
-- `apps/gerenciador/src/agente/servidor.ts:365` — log and response of a failed request
+- `apps/manager/src/agente/log.ts:11` — writing and rotating the file
+- `apps/manager/src/agente/log.ts:39` — short error text
+- `apps/manager/src/agente/inicio.ts:45` — root from `SA_HOME` and creation of the log
+- `apps/manager/src/agente/env.ts:66` — `logs` folder
+- `apps/manager/src/agente/servidor.ts:298` — log and response of a failed call
+- `apps/manager/src/agente/servidor.ts:365` — log and response of a failed request
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/agente.test.ts:622` — one JSON line with `ts`, `nivel`, `servico`, `mensagem` and the extra field. Despite its name ("sem o código", without the code), it does not check the absence of the secret code or of a token.
+- `apps/manager/tests/agente/agente.test.ts:622` — one JSON line with `ts`, `nivel`, `servico`, `mensagem` and the extra field. Despite its name ("sem o código", without the code), it does not check the absence of the secret code or of a token.
 - Rotation, no disk, console, cut at 300 characters and R9 and R10: no test.
 
 ## Known failures
 
-- R9 does not hold for errors: `apps/gerenciador/src/agente/servidor.ts:298` writes the message of any error thrown by a method. On Node 22, the `JSON.parse` error carries a piece of the text read, and `fs` errors carry the full path. Nothing filters this. The same text goes back to the client in `servidor.ts:299`.
-- The mode 600 in `apps/gerenciador/src/agente/log.ts:29` restricts nothing on Windows, and the folder in `log.ts:21` is created without a restricted mode.
-- If the rotation's `renameSync` fails, the error is swallowed as "primeiro registro" (first entry) (`apps/gerenciador/src/agente/log.ts:26`) and the file grows without limit.
-- An `extra` with `ts`, `nivel`, `servico`, `pid` or `mensagem` overwrites the fixed field (`apps/gerenciador/src/agente/log.ts:16`). Today no call does this.
-- `statSync` on every line written (`apps/gerenciador/src/agente/log.ts:25`).
+- R9 does not hold for errors: `apps/manager/src/agente/servidor.ts:298` writes the message of any error thrown by a method. On Node 22, the `JSON.parse` error carries a piece of the text read, and `fs` errors carry the full path. Nothing filters this. The same text goes back to the client in `servidor.ts:299`.
+- The mode 600 in `apps/manager/src/agente/log.ts:29` restricts nothing on Windows, and the folder in `log.ts:21` is created without a restricted mode.
+- If the rotation's `renameSync` fails, the error is swallowed as "primeiro registro" (first entry) (`apps/manager/src/agente/log.ts:26`) and the file grows without limit.
+- An `extra` with `ts`, `nivel`, `servico`, `pid` or `mensagem` overwrites the fixed field (`apps/manager/src/agente/log.ts:16`). Today no call does this.
+- `statSync` on every line written (`apps/manager/src/agente/log.ts:25`).
 - Queue jobs do not go to the log: install, update, remove and their commands only exist in the job log, in memory. After a restart, there is no history of what was installed or removed.
 - There is no audit log of who asked for each change (window, link, terminal or MCP connector).
 - The window does not show the log; only the button that opens the data folder.

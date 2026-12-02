@@ -29,28 +29,28 @@ R18. With the automatic check on, the agent checks on start, if the last one is 
 
 ## Files
 
-- `apps/gerenciador/src/agente/store.ts:7` — defaults; `:10` — the valid value of each setting; `:46` — read and write
-- `apps/gerenciador/src/agente/rpc.ts:68` — what the window can set; `:219` `settings` call, `:256` `pickFolder`
-- `apps/gerenciador/src/agente/sistema.ts:245` — folder dialog; `:28` — system program without blocking the agent, with the 10-minute limit
-- `apps/gerenciador/src/agente/lang.ts:8` — language rule and agent texts
-- `apps/gerenciador/src/agente/inicio.ts:81` — `base` on start; `:87` system and per-call language; `:153` version switch without a window
-- `apps/gerenciador/src/agente/controller.ts:264` — automatic check
-- `apps/gerenciador/src/agente/atualizacao.ts:141` — version switch without asking
-- `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:79` — the screen; `:54` — the notifications switch
-- `apps/gerenciador/src/interface/src/lib/avisos.ts:12` — permission request; `:22` — request on actions, only with the setting on; `:26` — notification; request on click in `apps/gerenciador/src/interface/src/state/actions.ts:18` and `apps/gerenciador/src/interface/src/state/request-actions.ts:127`, notification in `apps/gerenciador/src/interface/src/state/events.ts:26`
-- `apps/gerenciador/src/interface/src/App.tsx:12-22` — `data-theme` and `lang` on `<html>`
+- `apps/manager/src/agente/store.ts:7` — defaults; `:10` — the valid value of each setting; `:46` — read and write
+- `apps/manager/src/agente/rpc.ts:68` — what the window can set; `:219` `settings` call, `:256` `pickFolder`
+- `apps/manager/src/agente/sistema.ts:245` — folder dialog; `:28` — system program without blocking the agent, with the 10-minute limit
+- `apps/manager/src/agente/lang.ts:8` — language rule and agent texts
+- `apps/manager/src/agente/inicio.ts:81` — `base` on start; `:87` system and per-call language; `:153` version switch without a window
+- `apps/manager/src/agente/controller.ts:264` — automatic check
+- `apps/manager/src/agente/atualizacao.ts:141` — version switch without asking
+- `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:79` — the screen; `:54` — the notifications switch
+- `apps/manager/src/interface/src/lib/avisos.ts:12` — permission request; `:22` — request on actions, only with the setting on; `:26` — notification; request on click in `apps/manager/src/interface/src/state/actions.ts:18` and `apps/manager/src/interface/src/state/request-actions.ts:127`, notification in `apps/manager/src/interface/src/state/events.ts:26`
+- `apps/manager/src/interface/src/App.tsx:12-22` — `data-theme` and `lang` on `<html>`
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/agente.test.ts` — only known and valid settings; version switch on its own only with nobody using it; `:219` — with the folder dialog open, the other calls and `/saude` answer (R5).
-- `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — changing the base folder redoes the list at once, and the item the app installed in the old base leaves it, with the user's "já tenho" (I have it) mark kept; a settings file with an invalid value goes back to the default (R3, R4).
-- `apps/gerenciador/tests/agente/confirmacao.test.ts:187` — a setting without the window key gives 403 and nothing changes (R3).
-- `apps/gerenciador/tests/agente/core.test.ts` — language from the list and from the time zone, including `en-US` with a Brazil time zone.
-- `apps/gerenciador/tests/agente/textos.test.ts` — same keys in both languages; no "em breve" (Coming soon).
-- `apps/gerenciador/tests/interface/app.test.tsx` — changing the language changes the texts.
-- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — each action that starts a job asks for the permission before waiting for the agent, and none asks with the setting off; the switch with the browser blocking, with the permission refused, with the permission granted and with the permission allowed after the screen opened (R8).
+- `apps/manager/tests/agente/agente.test.ts` — only known and valid settings; version switch on its own only with nobody using it; `:219` — with the folder dialog open, the other calls and `/saude` answer (R5).
+- `apps/manager/tests/agente/pasta-base-e-remocao.test.ts` — changing the base folder redoes the list at once, and the item the app installed in the old base leaves it, with the user's "já tenho" (I have it) mark kept; a settings file with an invalid value goes back to the default (R3, R4).
+- `apps/manager/tests/agente/confirmacao.test.ts:187` — a setting without the window key gives 403 and nothing changes (R3).
+- `apps/manager/tests/agente/core.test.ts` — language from the list and from the time zone, including `en-US` with a Brazil time zone.
+- `apps/manager/tests/agente/textos.test.ts` — same keys in both languages; no "em breve" (Coming soon).
+- `apps/manager/tests/interface/app.test.tsx` — changing the language changes the texts.
+- `apps/manager/tests/interface/telas-instalados-descobrir.test.tsx` — each action that starts a job asks for the permission before waiting for the agent, and none asks with the setting off; the switch with the browser blocking, with the permission refused, with the permission granted and with the permission allowed after the screen opened (R8).
 - No test for the notification (R16), the automatic check (R18) and the `lang` of `<html>` (R15).
 
 ## Known failures
 
-- The base folder changes without checking whether it exists, is writable or is an absolute path. `apps/gerenciador/src/agente/store.ts:13`, `apps/gerenciador/src/agente/rpc.ts:226`
+- The base folder changes without checking whether it exists, is writable or is an absolute path. `apps/manager/src/agente/store.ts:13`, `apps/manager/src/agente/rpc.ts:226`

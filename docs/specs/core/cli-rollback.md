@@ -32,10 +32,10 @@ R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`.
 - `packages/cli/src/commands/rollback.ts:96` — `cmdRollback`
 - `packages/cli/src/args.ts:18` — alias `rollback`; `args.ts:76`, no flag
 - `packages/cli/src/commands/open.ts:40` — `openAt`, opens the window
-- `apps/gerenciador/src/agente/controller.ts:79` — `previous`, only what has a way to roll back
-- `apps/gerenciador/src/agente/versoes.ts:60`, `:256`, `:202`, `:280` — `capturar`, `antesDeAtualizar`, `todas`, `usada`
-- `apps/gerenciador/src/agente/rpc.ts:150` — the `rollback` RPC, with `naJanela`
-- `apps/gerenciador/src/interface/src/pedido-da-url.ts:26` — reading of `?voltar=`
+- `apps/manager/src/agente/controller.ts:79` — `previous`, only what has a way to roll back
+- `apps/manager/src/agente/versoes.ts:60`, `:256`, `:202`, `:280` — `capturar`, `antesDeAtualizar`, `todas`, `usada`
+- `apps/manager/src/agente/rpc.ts:150` — the `rollback` RPC, with `naJanela`
+- `apps/manager/src/interface/src/pedido-da-url.ts:26` — reading of `?voltar=`
 
 ## Tests
 
@@ -44,4 +44,4 @@ R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`.
 
 ## Known failures
 
-- suspected: a key with a character outside `^[\w:@./-]` (for example, a space in the name of a skill's folder, `skill:<nome>`) is silently ignored by the window (`apps/gerenciador/src/interface/src/pedido-da-url.ts:26`), after the terminal said to confirm there.
+- suspected: a key with a character outside `^[\w:@./-]` (for example, a space in the name of a skill's folder, `skill:<nome>`) is silently ignored by the window (`apps/manager/src/interface/src/pedido-da-url.ts:26`), after the terminal said to confirm there.

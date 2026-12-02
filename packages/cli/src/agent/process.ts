@@ -1,7 +1,7 @@
 // The running agent: knowing whether it is up, starting it in the background, stopping it and sending requests.
 import { spawn } from 'node:child_process'
-import { donoDaTrava, lerEstado } from '@specialist-agent/gerenciador/agente/estado'
-import { PORTA_PADRAO } from '@specialist-agent/gerenciador/agente/servidor'
+import { donoDaTrava, lerEstado } from '@specialist-agent/manager/agente/estado'
+import { PORTA_PADRAO } from '@specialist-agent/manager/agente/servidor'
 
 export interface Health {
   app: string

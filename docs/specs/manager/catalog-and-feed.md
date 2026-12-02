@@ -24,30 +24,30 @@ R13. The affiliate, support and courses links open in the system browser only if
 
 ## Files
 
-- `apps/gerenciador/src/agente/catalog.ts:25` — package or cached catalog
-- `apps/gerenciador/src/agente/catalog.ts:41` — website catalog
-- `apps/gerenciador/src/agente/catalog.ts:58` — item translation
-- `apps/gerenciador/src/agente/catalog.ts:141` — cached, package and website feed
-- `apps/gerenciador/src/agente/controller.ts:248` — fetch round and daily read
-- `apps/gerenciador/src/agente/inicio.ts:169` — fetch on start
-- `apps/gerenciador/src/agente/sistema.ts:75` — addresses that can open
-- `apps/gerenciador/src/interface/src/features/shell/SideFoot.tsx:9` — support, courses and website
-- `apps/gerenciador/src/interface/src/features/pc/CloudOffer.tsx:8` — cloud affiliate (used in `PcScreen.tsx:83` and `CatalogDetails.tsx:68`)
-- `apps/gerenciador/src/interface/src/lib/catalog.ts:57` — window default site
+- `apps/manager/src/agente/catalog.ts:25` — package or cached catalog
+- `apps/manager/src/agente/catalog.ts:41` — website catalog
+- `apps/manager/src/agente/catalog.ts:58` — item translation
+- `apps/manager/src/agente/catalog.ts:141` — cached, package and website feed
+- `apps/manager/src/agente/controller.ts:248` — fetch round and daily read
+- `apps/manager/src/agente/inicio.ts:169` — fetch on start
+- `apps/manager/src/agente/sistema.ts:75` — addresses that can open
+- `apps/manager/src/interface/src/features/shell/SideFoot.tsx:9` — support, courses and website
+- `apps/manager/src/interface/src/features/pc/CloudOffer.tsx:8` — cloud affiliate (used in `PcScreen.tsx:83` and `CatalogDetails.tsx:68`)
+- `apps/manager/src/interface/src/lib/catalog.ts:57` — window default site
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/core.test.ts` — the app catalog, the cache only when it is newer and the broken cache ignored; item translation.
-- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — a blank affiliate notice in the feed falls back to the next one or to the default, in both languages (R8).
+- `apps/manager/tests/agente/core.test.ts` — the app catalog, the cache only when it is newer and the broken cache ignored; item translation.
+- `apps/manager/tests/interface/telas-instalados-descobrir.test.tsx` — a blank affiliate notice in the feed falls back to the next one or to the default, in both languages (R8).
 - The website catalog and the feed have no test.
 
 ## Known failures
 
-- The downloaded catalog has no hash or signature, only format validation. Whoever controls the website swaps the install commands of every item. `apps/gerenciador/src/agente/catalog.ts:48`
-- The website catalog does not require https: `refreshCatalog` does not use the core's `downloadCatalog` (`packages/core/src/catalog.ts:161`), and `validateCatalog` does not check `site`. `apps/gerenciador/src/agente/catalog.ts:45`
-- The `site` comes from inside the catalog itself. An accepted catalog with another `site`, even `http://`, changes where the next catalogs and the feed come from. `apps/gerenciador/src/agente/catalog.ts:42`
-- The feed is accepted without checking the fields, beyond `versao: 1`. The affiliate URL goes straight into a link, filtered only by `http`/`https`. `apps/gerenciador/src/agente/catalog.ts:153`
-- The website feed does not check `geradoEm`: an older feed overwrites the cache. `apps/gerenciador/src/agente/catalog.ts:154`
-- The package catalog is read outside the `try`. If it is invalid, or if the file is missing (the default `{"itens":[],"combos":[]}` does not pass validation), `loadCatalog` throws even with a valid cache. `apps/gerenciador/src/agente/catalog.ts:26`
-- The `SPECIALIST_CATALOG_URL` variable, which the core respects (`packages/core/src/catalog.ts:162`), is ignored by the manager. `apps/gerenciador/src/agente/catalog.ts:42`
-- With the website down, the agent keeps the catalog it has, with no warning that it is old. `apps/gerenciador/src/agente/catalog.ts:52`
+- The downloaded catalog has no hash or signature, only format validation. Whoever controls the website swaps the install commands of every item. `apps/manager/src/agente/catalog.ts:48`
+- The website catalog does not require https: `refreshCatalog` does not use the core's `downloadCatalog` (`packages/core/src/catalog.ts:161`), and `validateCatalog` does not check `site`. `apps/manager/src/agente/catalog.ts:45`
+- The `site` comes from inside the catalog itself. An accepted catalog with another `site`, even `http://`, changes where the next catalogs and the feed come from. `apps/manager/src/agente/catalog.ts:42`
+- The feed is accepted without checking the fields, beyond `versao: 1`. The affiliate URL goes straight into a link, filtered only by `http`/`https`. `apps/manager/src/agente/catalog.ts:153`
+- The website feed does not check `geradoEm`: an older feed overwrites the cache. `apps/manager/src/agente/catalog.ts:154`
+- The package catalog is read outside the `try`. If it is invalid, or if the file is missing (the default `{"itens":[],"combos":[]}` does not pass validation), `loadCatalog` throws even with a valid cache. `apps/manager/src/agente/catalog.ts:26`
+- The `SPECIALIST_CATALOG_URL` variable, which the core respects (`packages/core/src/catalog.ts:162`), is ignored by the manager. `apps/manager/src/agente/catalog.ts:42`
+- With the website down, the agent keeps the catalog it has, with no warning that it is old. `apps/manager/src/agente/catalog.ts:52`

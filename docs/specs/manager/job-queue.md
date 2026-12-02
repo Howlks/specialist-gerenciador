@@ -38,27 +38,27 @@ R27. Each `exec` or `shell` step has two limits: 15 minutes without any output a
 
 ## Files
 
-- `apps/gerenciador/src/agente/jobs.ts:58` — the queue; step and time limits in `:85`; running a job in `:185`; cancel, answer and clear in `:259`
-- `apps/gerenciador/src/agente/rpc.ts:200-204` — `cancel`, `answer` and `clearJobs` coming from the window
-- `apps/gerenciador/src/agente/controller.ts:236` — what runs after each job
-- `apps/gerenciador/src/agente/exec.ts:125` — child processes; `:276` — the job mark on each process and killing only its own
-- `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:42` — which jobs open and "Limpar" (Clear)
-- `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:20` — job card
-- `apps/gerenciador/src/interface/src/features/activity/ManualSteps.tsx:9` — "Sua vez" (Your turn)
-- `apps/gerenciador/src/interface/src/state/events.ts:13` — job reaching the window and end toast
-- `apps/gerenciador/src/interface/src/lib/avisos.ts:12` — permission request (`:12`) and notification (`:26`)
+- `apps/manager/src/agente/jobs.ts:58` — the queue; step and time limits in `:85`; running a job in `:185`; cancel, answer and clear in `:259`
+- `apps/manager/src/agente/rpc.ts:200-204` — `cancel`, `answer` and `clearJobs` coming from the window
+- `apps/manager/src/agente/controller.ts:236` — what runs after each job
+- `apps/manager/src/agente/exec.ts:125` — child processes; `:276` — the job mark on each process and killing only its own
+- `apps/manager/src/interface/src/features/activity/ActivityScreen.tsx:42` — which jobs open and "Limpar" (Clear)
+- `apps/manager/src/interface/src/features/activity/JobCard.tsx:20` — job card
+- `apps/manager/src/interface/src/features/activity/ManualSteps.tsx:9` — "Sua vez" (Your turn)
+- `apps/manager/src/interface/src/state/events.ts:13` — job reaching the window and end toast
+- `apps/manager/src/interface/src/lib/avisos.ts:12` — permission request (`:12`) and notification (`:26`)
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/core.test.ts` — steps, manual step, tolerated error, approval, cancel, limit of 60 and order; `:477` — cancel kills only the job's processes (`exec` and `fn` step), the 15-minute and 2-hour limits and the step `timeout` (R13, R27).
-- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — a folder that already exists and is not a clone of the address fails without changes; a clone of the same address is skipped (R8).
-- `apps/gerenciador/tests/interface/regressoes.test.tsx` — the "há quanto tempo" (how long ago) moves forward with the screen open.
-- `apps/gerenciador/tests/agente/telas-instalados-descobrir.test.ts` and `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — "Limpar" (Clear) sends the `jobs` event and the window replaces the list (R14).
+- `apps/manager/tests/agente/core.test.ts` — steps, manual step, tolerated error, approval, cancel, limit of 60 and order; `:477` — cancel kills only the job's processes (`exec` and `fn` step), the 15-minute and 2-hour limits and the step `timeout` (R13, R27).
+- `apps/manager/tests/agente/plano-de-instalacao.test.ts` — a folder that already exists and is not a clone of the address fails without changes; a clone of the same address is skipped (R8).
+- `apps/manager/tests/interface/regressoes.test.tsx` — the "há quanto tempo" (how long ago) moves forward with the screen open.
+- `apps/manager/tests/agente/telas-instalados-descobrir.test.ts` and `apps/manager/tests/interface/telas-instalados-descobrir.test.tsx` — "Limpar" (Clear) sends the `jobs` event and the window replaces the list (R14).
 - Approving and cancelling from the window, opening and closing jobs and the end toasts have no test.
 
 ## Known failures
 
 - The queue is not written to disk: restarting the agent loses the jobs and the logs.
-- The `fn` step that sends to the trash opens PowerShell or `gio` outside the agent's executor: cancelling does not kill that process, and the queue only goes on when it ends (up to 10 minutes). `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/sistema.ts:41`
-- An `fn` step has no time limit of its own in the queue: only the limit of each program it opens applies. `apps/gerenciador/src/agente/jobs.ts:110`
-- While waiting for approval, clicking to close the job does nothing: `waiting` ignores what the user closed. `apps/gerenciador/src/interface/src/features/activity/ActivityScreen.tsx:43`
+- The `fn` step that sends to the trash opens PowerShell or `gio` outside the agent's executor: cancelling does not kill that process, and the queue only goes on when it ends (up to 10 minutes). `apps/manager/src/agente/ops.ts:155`, `apps/manager/src/agente/sistema.ts:41`
+- An `fn` step has no time limit of its own in the queue: only the limit of each program it opens applies. `apps/manager/src/agente/jobs.ts:110`
+- While waiting for approval, clicking to close the job does nothing: `waiting` ignores what the user closed. `apps/manager/src/interface/src/features/activity/ActivityScreen.tsx:43`

@@ -39,20 +39,20 @@ R17. `atual.json` and `iniciar.mjs` are always written to a temporary file, flus
 
 ## Files
 
-- `apps/gerenciador/src/agente/atualizacao.ts` — feed, check, download, install, automatic switch, version cleanup, `prova`/`ruins` and rewriting the loader
-- `apps/gerenciador/src/agente/pacote.ts` — accepted URL, sha256 and `.tgz` reader
-- `apps/gerenciador/src/agente/inicio.ts` — restart (`SA_PROVA`), switch condition and loader rewritten on start
-- `apps/gerenciador/src/agente/rpc.ts` — window calls
+- `apps/manager/src/agente/atualizacao.ts` — feed, check, download, install, automatic switch, version cleanup, `prova`/`ruins` and rewriting the loader
+- `apps/manager/src/agente/pacote.ts` — accepted URL, sha256 and `.tgz` reader
+- `apps/manager/src/agente/inicio.ts` — restart (`SA_PROVA`), switch condition and loader rewritten on start
+- `apps/manager/src/agente/rpc.ts` — window calls
 - `packages/cli/src/agent/paths.ts` — `iniciar.mjs` loader
-- `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx` — banner in the window
-- `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx` — buttons in the Settings screen
+- `apps/manager/src/interface/src/features/updates/UpdateBanner.tsx` — banner in the window
+- `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx` — buttons in the Settings screen
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/agente.test.ts` — `.tgz` with a path that escapes, Releases URL, feed, wrong sha256, two checks, switch on its own or wait, manual mode, cleanup.
+- `apps/manager/tests/agente/agente.test.ts` — `.tgz` with a path that escapes, Releases URL, feed, wrong sha256, two checks, switch on its own or wait, manual mode, cleanup.
 - `apps/web/test/package-url-allowlist.test.ts` — R2: the same accepted and refused URLs against `urlDoPacote` and the four other copies of the rule.
-- `apps/gerenciador/tests/interface/app.test.tsx` — ready, available and "como atualizar" (How to update) banners.
-- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` and `packages/cli/test/atomic-write.test.ts` — rename of `atual.json` and `iniciar.mjs`, the `fsync` before it and the proof spent in the loader, and the loader with `atual.json` cut, empty, without version or missing, with the `agente.json` version and without it, and with the rewrite that fails (R17).
+- `apps/manager/tests/interface/app.test.tsx` — ready, available and "como atualizar" (How to update) banners.
+- `apps/manager/tests/agente/gravacao-atomica.test.ts` and `packages/cli/test/atomic-write.test.ts` — rename of `atual.json` and `iniciar.mjs`, the `fsync` before it and the proof spent in the loader, and the loader with `atual.json` cut, empty, without version or missing, with the `agente.json` version and without it, and with the rewrite that fails (R17).
 - Also covered: failed check, `SA_NO_NET`, download cap, refusal with a job in the queue, bad version and the loader going back (`packages/cli/test/agent.test.ts`).
 - No test: percentage, types `7`/`L`/`x`, cleanup of names outside `x.y.z` and Settings buttons.
 
@@ -63,5 +63,5 @@ R17. `atual.json` and `iniciar.mjs` are always written to a temporary file, flus
 - The download still sits whole in memory (up to the 150 MB cap).
 - The website installer (`instalar.sh`, `instalar.ps1`) trusts the sha256 in `app.json` and the SHASUMS256.txt from nodejs.org, without signing: signing of the package and of the catalog is missing (separate delivery).
 - The `atual.json` fixed by the loader (R17) has neither `prova` nor `ruins`: the list of versions that did not open on this computer is lost (one of them may be offered again), and, if the chosen version loads and crashes later, no start goes back to the previous one on its own. Without `versao` in `agente.json`, a downloaded version that was waiting to be installed is the newest one and becomes the version in use.
-- suspected: `updateDownload` runs without the window key (it writes the new version's file; installing asks for the key). Whoever already saved `autoUpdate` on switches without a click. `apps/gerenciador/src/agente/rpc.ts`
-- suspected: `install()` writes `atual.json` without checking whether `versoes/<v>` still exists. `apps/gerenciador/src/agente/atualizacao.ts:152`
+- suspected: `updateDownload` runs without the window key (it writes the new version's file; installing asks for the key). Whoever already saved `autoUpdate` on switches without a click. `apps/manager/src/agente/rpc.ts`
+- suspected: `install()` writes `atual.json` without checking whether `versoes/<v>` still exists. `apps/manager/src/agente/atualizacao.ts:152`

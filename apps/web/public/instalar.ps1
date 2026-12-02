@@ -77,7 +77,7 @@ function Install-SpecialistAgent {
     }
 
     # The agent package: from the GitHub Releases, checked against the site's sha256 (two different sources).
-    # Package URL rule (case-sensitive, same as urlDoPacote in apps/gerenciador/src/agente/pacote.ts): Howlks/specialist-gerenciador
+    # Package URL rule (case-sensitive, same as urlDoPacote in apps/manager/src/agente/pacote.ts): Howlks/specialist-gerenciador
     # or HerbertJulio/specialist-agent (owner transition). Never Howlks/specialist-agent, which is another repository.
     if ($env:SA_PACOTE) {
       $pacote = $env:SA_PACOTE

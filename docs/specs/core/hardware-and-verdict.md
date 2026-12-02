@@ -40,7 +40,7 @@ R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, a
 - `packages/cli/src/mcp/tools.ts:259` — `check_pc`; `:224` PC kept in the session
 - `apps/web/src/features/my-pc/verdict.ts:38` — copy of the verdict on the site
 - `apps/web/src/features/my-pc/detection.ts:25` — detection in the browser
-- `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — copy of the verdict in the manager
+- `apps/manager/src/interface/src/lib/verdict.ts:12` — copy of the verdict in the manager
 
 ## Tests
 
@@ -51,5 +51,5 @@ R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, a
 ## Known failures
 
 - The verdict exists in three hand-written copies (core, site and manager), and the repository rule asks for a single one, in `packages/core`.
-- The manager does not follow R11: a Mac with an Apple chip and no RAM gives `v = 0` and comes out `no` or the processor verdict, never `none` (`apps/gerenciador/src/interface/src/lib/verdict.ts:19-22`). Today this is hard to reach, because the `hw-worker` fills in the RAM.
-- The manager does not follow the text of R9: it inherits the verdict without "Depende do" ("Depends on") (`apps/gerenciador/src/interface/src/lib/verdict.ts:15`).
+- The manager does not follow R11: a Mac with an Apple chip and no RAM gives `v = 0` and comes out `no` or the processor verdict, never `none` (`apps/manager/src/interface/src/lib/verdict.ts:19-22`). Today this is hard to reach, because the `hw-worker` fills in the RAM.
+- The manager does not follow the text of R9: it inherits the verdict without "Depende do" ("Depends on") (`apps/manager/src/interface/src/lib/verdict.ts:15`).

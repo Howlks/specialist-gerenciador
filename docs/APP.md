@@ -165,7 +165,7 @@ npm run app -- --instalar   # really installs, as npx does the first time
 npm run app:previa          # the window in a single HTML file, with sample data
 ```
 
-If an installed agent is already running, that one answers: stop it first with `specialist-agent agente parar`. Inside `apps/gerenciador`:
+If an installed agent is already running, that one answers: stop it first with `specialist-agent agente parar`. Inside `apps/manager`:
 
 ```bash
 npm test               # agent and screen tests

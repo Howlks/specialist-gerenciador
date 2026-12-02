@@ -7,7 +7,7 @@ const text = (v) => (typeof v === "string" ? v : "");
 // Agent package: only from the Releases of this repository, with the sha256 that the agent and the installers check.
 // Accepted: Howlks/specialist-gerenciador and, during the owner transition (see docs/PUBLISHING.md), the old name
 // HerbertJulio/specialist-agent, which redirects here. Never Howlks/specialist-agent: it is another repository.
-// Same rule as urlDoPacote in apps/gerenciador/src/agente/pacote.ts.
+// Same rule as urlDoPacote in apps/manager/src/agente/pacote.ts.
 function agentPackage(agent) {
   const url = text(agent && agent.url);
   const sha256 = text(agent && agent.sha256).toLowerCase();

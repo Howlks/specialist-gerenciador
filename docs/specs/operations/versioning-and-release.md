@@ -13,7 +13,7 @@ R1. Reads the commits since the last `v*` tag, in the pattern `tipo(escopo): men
 R2. `feat` bumps the middle number; `fix`, `perf`, `refactor` and `revert` bump the last one; `!` after the type or `BREAKING CHANGE:` in the body bumps the first one.
 R3. A `docs`, `ci`, `chore`, `test`, `style`, `build` commit, of an unknown type or outside the pattern (such as `Merge ...`) has no weight. With no commit that has weight: no release (`lancar=false`).
 R4. Without the tag for the version in `package.json`, it releases that same version.
-R5. `--tipo patch|minor|major` forces the weight. `--aplicar <v>` writes the version to `package.json`, `packages/cli/package.json` and `apps/gerenciador/package.json`, and pins the plugin launcher (`plugins/specialist-agent/bin/conector.mjs`, `CLI_VERSION`) to it (`core/plugin-and-marketplace.md` R13). A `--tipo` other than `auto`, `patch`, `minor` and `major` throws an error; so does `--aplicar` with a version outside semver.
+R5. `--tipo patch|minor|major` forces the weight. `--aplicar <v>` writes the version to `package.json`, `packages/cli/package.json` and `apps/manager/package.json`, and pins the plugin launcher (`plugins/specialist-agent/bin/conector.mjs`, `CLI_VERSION`) to it (`core/plugin-and-marketplace.md` R13). A `--tipo` other than `auto`, `patch`, `minor` and `major` throws an error; so does `--aplicar` with a version outside semver.
 R6. `--notas` generates the notes in Markdown, grouped into "Mudanças grandes", "Novidades" and "Correções e melhorias". With no commit that has weight, it prints `Ajustes internos.`.
 
 **Action**

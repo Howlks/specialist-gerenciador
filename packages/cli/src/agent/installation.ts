@@ -9,8 +9,8 @@ import { gravarTexto, lerConfigJson } from '@specialist-agent/core/node/controla
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import { copiarPasta } from '@specialist-agent/core/node/controlador/copiar'
 import type { OS } from '@specialist-agent/core/types'
-import { versaoAtual } from '@specialist-agent/gerenciador/agente/atualizacao'
-import { psCodificado } from '@specialist-agent/gerenciador/agente/sistema'
+import { versaoAtual } from '@specialist-agent/manager/agente/atualizacao'
+import { psCodificado } from '@specialist-agent/manager/agente/sistema'
 import { LOADER, type AgentPaths } from './paths.ts'
 import {
   DESKTOP_LINK_LINUX,

@@ -33,15 +33,15 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 - `scripts/validate.mjs:109` — `validateVideos`
 - `apps/web/src/lib/csp.ts:8` — the site's `frame-src`
 - `apps/web/src/features/media/VideoCard.tsx:13` — video card and list on the site
-- `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — preview and card in the manager
-- `apps/gerenciador/src/agente/servidor.ts:43` — `ORIGEM_SITE` and the content policy
+- `apps/manager/src/interface/src/features/midia/Midia.tsx:13` — preview and card in the manager
+- `apps/manager/src/agente/servidor.ts:43` — `ORIGEM_SITE` and the content policy
 
 ## Tests
 
 - `apps/web/test/media.test.tsx` — validation of the preview and the videos, player, order by language, `packVideos` (only the happy path), the site's card, muted clip without `autoplay`, the site's `frame-src`.
-- `apps/gerenciador/tests/agente/midia.test.ts` — the manager's content policy and headers.
+- `apps/manager/tests/agente/midia.test.ts` — the manager's content policy and headers.
 - No test in `packages/core`. No test of the manager's card and preview, or of `preload="none"`.
 
 ## Known failures
 
-- suspected: the manager builds the preview address with `siteUrl(catalog)` (`apps/gerenciador/src/interface/src/lib/catalog.ts:57`), which uses `catalog.site` if it exists; any other origin there would be blocked by the CSP, which only allows `ORIGEM_SITE` (`apps/gerenciador/src/agente/servidor.ts:43-44`).
+- suspected: the manager builds the preview address with `siteUrl(catalog)` (`apps/manager/src/interface/src/lib/catalog.ts:57`), which uses `catalog.site` if it exists; any other origin there would be blocked by the CSP, which only allows `ORIGEM_SITE` (`apps/manager/src/agente/servidor.ts:43-44`).

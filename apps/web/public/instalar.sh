@@ -107,7 +107,7 @@ fi
 "$NODE" -v >/dev/null 2>&1 || falha "O Node.js em $NODE não roda. Apague a pasta $RAIZ/node e tente de novo." "The Node.js at $NODE does not run. Delete the $RAIZ/node folder and try again."
 
 # The agent package: from the GitHub Releases, checked against the site's sha256 (two different sources).
-# Package URL rule (same as urlDoPacote in apps/gerenciador/src/agente/pacote.ts): Howlks/specialist-gerenciador
+# Package URL rule (same as urlDoPacote in apps/manager/src/agente/pacote.ts): Howlks/specialist-gerenciador
 # or HerbertJulio/specialist-agent (owner transition). Never Howlks/specialist-agent, which is another repository.
 if [ -n "${SA_PACOTE:-}" ]; then
   PACOTE="$SA_PACOTE"

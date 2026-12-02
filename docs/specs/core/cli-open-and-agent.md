@@ -4,7 +4,7 @@
 
 ## What it does
 
-`abrir` installs the local agent in the home folder (the first time), starts it and opens the manager. `agente` starts, stops, shows the status, sets up shortcuts and removes. The agent's server is in `apps/gerenciador` (see `docs/specs/manager/`). Once installed, the agent updates itself and cleans `versoes/` (see `docs/specs/manager/agent-self-update.md`). The site's installer is in `docs/specs/site/installers.md`.
+`abrir` installs the local agent in the home folder (the first time), starts it and opens the manager. `agente` starts, stops, shows the status, sets up shortcuts and removes. The agent's server is in `apps/manager` (see `docs/specs/manager/`). Once installed, the agent updates itself and cleans `versoes/` (see `docs/specs/manager/agent-self-update.md`). The site's installer is in `docs/specs/site/installers.md`.
 
 ## Rules
 
@@ -40,11 +40,11 @@ R25. `configurar` warns when the Node of the shortcuts is in the folder of a ver
 - `packages/cli/src/agent/open.ts:32` — `ensureInstallation`; `:47` — `openManager`; `:77` — `askAgent`
 - `packages/cli/src/agent/paths.ts:29` — folders and loader
 - `packages/cli/src/agent/process.ts` — `health`, `agentFromState`, `agentWithoutState`, `waitForAgent`, `shutDown`; `:53` — `agentFromStatePatiently` (R12)
-- `apps/gerenciador/src/agente/estado.ts` — `pegarTrava`, `soltarTrava`, `donoDaTrava`
+- `apps/manager/src/agente/estado.ts` — `pegarTrava`, `soltarTrava`, `donoDaTrava`
 - `packages/core/src/node/controlador/copiar.ts:87` — `copiarPasta`, the copy without `fs.cpSync`; `packages/cli/src/agent/installation.ts:80` — `copyPackage` (R3)
 - `packages/cli/src/agent/installation.ts:241` — `configure`; `:325` — `managerNode`; `:482` — `retryRemovalLine` (the line to repeat the removal, R24); `:494` — `proveFolderFree` (the folder proof, R24); `:534` — `remove`
 - `packages/cli/src/agent/systems.ts` — scripts per system; `:43` — `windowsCommand`; `:73` and `:91` — user PATH; `:151` and `:186` — Windows shortcuts and the missing folder; `:203` — `windowsHeader`, the start of both scripts; `:212` — `windowsSetupScript`; `:258` — `windowsRemoveScript`
-- `apps/gerenciador/src/agente/sistema.ts:90` — `psTexto`, the single-quoted text of the scripts
+- `apps/manager/src/agente/sistema.ts:90` — `psTexto`, the single-quoted text of the scripts
 - `packages/cli/src/commands/agent.ts:23` — `cmdAgent`
 - `apps/web/public/instalar.sh:102` — extracts, sets up and opens (`instalar.ps1` does the same)
 
@@ -57,7 +57,7 @@ R25. `configurar` warns when the Node of the shortcuts is in the folder of a ver
 - `.github/workflows/testar-instalacao.yml` — real install on the three systems, through the site's installer (R18), not through `npx`
 - `packages/cli/test/open.test.ts` — `openManager` and `cmdAgent` (`parar`, `remover`) with a fake agent, the preferences on a version change, the code only to the pid of the state (R7, R22) and the refusal without the state (R12)
 - `packages/cli/test/agent-busy.test.ts` — the agent that is slow to answer is found when the lock and the state name the same process; another pid never; without a lock or with another process's lock, it does not wait (R12)
-- `apps/gerenciador/tests/agente/agente.test.ts` — lock (R23), port range and the log of the start failure; `psTexto` with the five single quotes and, only on Windows, the text going back and forth through the real PowerShell (R14)
+- `apps/manager/tests/agente/agente.test.ts` — lock (R23), port range and the log of the start failure; `psTexto` with the five single quotes and, only on Windows, the text going back and forth through the real PowerShell (R14)
 - Note: the whole Windows setup and removal scripts (real shortcuts, keys and PATH) do not run in vitest, on purpose: the tests must not write the real registry of the user. There only the pieces run (PATH, shortcuts, leftovers and the start of the scripts), with a test registry key and test folders. The real run is the "Testar a instalação" workflow (`instalar.ps1`, which calls `agente configurar`, and then `agente remover --tudo`), which checks the desktop shortcut, the `specialist-agent://` links and the bin folder in the user PATH after install and after removal (`docs/specs/operations/install-test.md` R7, R9).
 
 ## Known failures

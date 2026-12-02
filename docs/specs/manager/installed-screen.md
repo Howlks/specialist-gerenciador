@@ -34,24 +34,24 @@ R23. If the call to the agent fails (agent down or error) in update, update all,
 
 ## Files
 
-- `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body
-- `apps/gerenciador/src/interface/src/features/installed/EntryTable.tsx:18` — search, filters and order
-- `apps/gerenciador/src/interface/src/features/installed/EntryRow.tsx:20` — the row
-- `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
-- `apps/gerenciador/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
-- `apps/gerenciador/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage
-- `apps/gerenciador/src/interface/src/state/actions.ts:157` — check; `:166` — update; `:171` — update all; `:178` — enable/disable
-- `apps/gerenciador/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/gerenciador/src/agente/rpc.ts:143` — `update`; `:157` — `toggle` in the agent
+- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body
+- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:18` — search, filters and order
+- `apps/manager/src/interface/src/features/installed/EntryRow.tsx:20` — the row
+- `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
+- `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
+- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage
+- `apps/manager/src/interface/src/state/actions.ts:157` — check; `:166` — update; `:171` — update all; `:178` — enable/disable
+- `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
+- `apps/manager/src/agente/rpc.ts:143` — `update`; `:157` — `toggle` in the agent
 
 ## Tests
 
-- `apps/gerenciador/tests/interface/app.test.tsx` — list with status and "Atualizar tudo" (Update all); enable and disable with the item busy; checking state; the row opens the drawer.
-- `apps/gerenciador/tests/interface/janela.test.tsx:83` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
-- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
+- `apps/manager/tests/interface/app.test.tsx` — list with status and "Atualizar tudo" (Update all); enable and disable with the item busy; checking state; the row opens the drawer.
+- `apps/manager/tests/interface/janela.test.tsx:83` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
+- `apps/manager/tests/interface/telas-instalados-descobrir.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
 - The rest of the suggestions, the table filters and "Escolhidos no site" (Chosen on the website) on this screen have no test.
 
 ## Known failures
 
-- The popular list is fixed in the code. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`
-- Suggestions only look at category and stars. They do not use real usage, task profile or context cost. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:23`
+- The popular list is fixed in the code. `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:11`
+- Suggestions only look at category and stars. They do not use real usage, task profile or context cost. `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:23`

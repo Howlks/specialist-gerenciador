@@ -3,7 +3,7 @@
 // Mac: the "Specialist Agent" app in ~/Applications (opens from Launchpad and Spotlight) and a LaunchAgent.
 // Linux: the entry in the applications menu and the session autostart (XDG).
 // On all three: the site's specialist-agent:// links, registered for the user only and removed on uninstall.
-import { psTexto } from '@specialist-agent/gerenciador/agente/sistema'
+import { psTexto } from '@specialist-agent/manager/agente/sistema'
 
 export const NAME = 'Specialist Agent'
 const EDITOR = 'Herbert Vicente Cotta Julio'

@@ -30,26 +30,26 @@ R19. Unhandled error in a request: 500 `{erro: "interno"}` and log `pedido falho
 
 ## Files
 
-- `apps/gerenciador/src/agente/servidor.ts:23` — port, limits and CSP
-- `apps/gerenciador/src/agente/servidor.ts:111` — cookie read
-- `apps/gerenciador/src/agente/servidor.ts:182` — body read (1 MB limit)
-- `apps/gerenciador/src/agente/servidor.ts:256` — origin check
-- `apps/gerenciador/src/agente/servidor.ts:263` — static files; the 403 at `:274` is a second barrier that the normalization at `:273` leaves unused
-- `apps/gerenciador/src/agente/servidor.ts:298` — API routes
-- `apps/gerenciador/src/agente/servidor.ts:377` — entry of each request (Host, `/saude`, `/entrar`)
-- `apps/gerenciador/src/agente/servidor.ts:404` — start and stop, unhandled error
-- `apps/gerenciador/src/agente/eventos.ts:9` — SSE
-- `apps/gerenciador/src/shared/api.ts:104` — event list
+- `apps/manager/src/agente/servidor.ts:23` — port, limits and CSP
+- `apps/manager/src/agente/servidor.ts:111` — cookie read
+- `apps/manager/src/agente/servidor.ts:182` — body read (1 MB limit)
+- `apps/manager/src/agente/servidor.ts:256` — origin check
+- `apps/manager/src/agente/servidor.ts:263` — static files; the 403 at `:274` is a second barrier that the normalization at `:273` leaves unused
+- `apps/manager/src/agente/servidor.ts:298` — API routes
+- `apps/manager/src/agente/servidor.ts:377` — entry of each request (Host, `/saude`, `/entrar`)
+- `apps/manager/src/agente/servidor.ts:404` — start and stop, unhandled error
+- `apps/manager/src/agente/eventos.ts:9` — SSE
+- `apps/manager/src/shared/api.ts:104` — event list
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/agente.test.ts` — Host and `/saude`, 401 and 403 by origin, 415, method 404, Authorization, CSP, `/assets` cache, a secret outside the folder does not leak (without checking the status), 404 with extension, SSE.
-- `apps/gerenciador/tests/agente/midia.test.ts` — frames only from the players, preview only from the website, `Referrer-Policy`.
+- `apps/manager/tests/agente/agente.test.ts` — Host and `/saude`, 401 and 403 by origin, 415, method 404, Authorization, CSP, `/assets` cache, a secret outside the folder does not leak (without checking the status), 404 with extension, SSE.
+- `apps/manager/tests/agente/midia.test.ts` — frames only from the players, preview only from the website, `Referrer-Policy`.
 - `scripts/check-agent.mjs` — checks the same rules on a really installed agent (install workflow).
-- 405, 400 `caminho` and `/sw.js` have no test. The 413, the 400 `argumento`, the 500 `interno`, the port range, the merging of `/api/nova-janela`, the cookie without Origin and the malformed cookie (`apps/gerenciador/tests/agente/agente.test.ts:197`) do (`agente.test.ts`); the events reconnection, `tests/interface/eventos.test.ts`.
+- 405, 400 `caminho` and `/sw.js` have no test. The 413, the 400 `argumento`, the 500 `interno`, the port range, the merging of `/api/nova-janela`, the cookie without Origin and the malformed cookie (`apps/manager/tests/agente/agente.test.ts:197`) do (`agente.test.ts`); the events reconnection, `tests/interface/eventos.test.ts`.
 
 ## Known failures
 
 - The window cookie has no port scope: another local server, on a different port of `127.0.0.1`, also receives it when the user visits it. The `Origin` or `Sec-Fetch-Site` requirement only blocks whoever replays the cookie outside a browser; whoever forges the headers still reads the state. Closing this for good requires taking the session out of the cookie and sending it in a header kept by the window (product decision: the window without a key today reads the state with the cookie only).
-- The website origin is fixed in the CSP. A catalog with another `site` leaves the previews blocked. `apps/gerenciador/src/agente/servidor.ts:43`
+- The website origin is fixed in the CSP. A catalog with another `site` leaves the previews blocked. `apps/manager/src/agente/servidor.ts:43`
 - The website and the `?instalar=` links assume port 47821: with the agent on a following port, only the terminal (`abrir`) and the shortcut, which read the port from `agente.json`, lead to the right window.

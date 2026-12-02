@@ -27,14 +27,14 @@ R11. Every text exists in Portuguese and English and does not use "seguro", "seg
 - `packages/cli/src/args.ts:9` and `:11` — `relatorio` command (`report`) and the new flags
 - `packages/core/src/controlador/descricao-mcp.ts:30` — the connector description, which already comes out without arguments or the full address (`core/controller-library.md` R18) and is what the report shows (R5)
 - `packages/core/src/node/controlador/claude.ts:145` — Claude Code inventory (R1)
-- `apps/gerenciador/src/agente/rpc.ts:127` — new read call, next to `scan`, and the save call, with the key (R9)
-- `apps/gerenciador/src/interface/src/features/installed/` — button and screen (R9)
+- `apps/manager/src/agente/rpc.ts:127` — new read call, next to `scan`, and the save call, with the key (R9)
+- `apps/manager/src/interface/src/features/installed/` — button and screen (R9)
 
 ## Tests
 
 - `packages/core/test/relatorio.test.ts` (new) — the three lists; each signal of R3; a variable reference does not count; secret value and project name out of the output; path with `~`; header warnings (R2 to R5, R7).
 - `packages/cli/test/relatorio.test.ts` (new), with a fake home — `--ia`; `--arquivo` and `--sobrescrever`; `--json`; codes 0 and 2; no network request (fake `fetch` that fails); same configuration afterwards (R1, R6, R8).
-- `apps/gerenciador/tests/agente/core.test.ts` — view without the key, save with the key (R9).
+- `apps/manager/tests/agente/core.test.ts` — view without the key, save with the key (R9).
 
 ## Known failures
 

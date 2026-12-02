@@ -28,33 +28,33 @@ R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" 
 
 ## Files
 
-- `apps/gerenciador/src/agente/account/account.ts:30` — sign-in, sync, sign out, erase
-- `apps/gerenciador/src/agente/account/account.ts:103` — window focus: waits 2 minutes since the last attempt
-- `apps/gerenciador/src/agente/account/snapshot.ts:47` — computer snapshot and chosen items
-- `apps/gerenciador/src/agente/account/cofre.ts:8` — refresh token file
-- `apps/gerenciador/src/agente/account/local.ts:6` — local profile and computer id
-- `apps/gerenciador/src/agente/inicio.ts:119` — credentials coming from the build
-- `apps/gerenciador/src/agente/account/account.ts:61-63` — `sem-login`: leaves the state and only deletes the vault on Drive's 401
-- `apps/gerenciador/src/agente/rpc.ts:283` — account calls coming from the window
-- `apps/gerenciador/src/interface/src/features/account/AccountCard.tsx:64` — card in Settings
-- `apps/gerenciador/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
-- `apps/gerenciador/src/interface/src/state/events.ts:46` — window focus calls `accountFocus`
+- `apps/manager/src/agente/account/account.ts:30` — sign-in, sync, sign out, erase
+- `apps/manager/src/agente/account/account.ts:103` — window focus: waits 2 minutes since the last attempt
+- `apps/manager/src/agente/account/snapshot.ts:47` — computer snapshot and chosen items
+- `apps/manager/src/agente/account/cofre.ts:8` — refresh token file
+- `apps/manager/src/agente/account/local.ts:6` — local profile and computer id
+- `apps/manager/src/agente/inicio.ts:119` — credentials coming from the build
+- `apps/manager/src/agente/account/account.ts:61-63` — `sem-login`: leaves the state and only deletes the vault on Drive's 401
+- `apps/manager/src/agente/rpc.ts:283` — account calls coming from the window
+- `apps/manager/src/interface/src/features/account/AccountCard.tsx:64` — card in Settings
+- `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
+- `apps/manager/src/interface/src/state/events.ts:46` — window focus calls `accountFocus`
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/sync.test.ts` — snapshot, "visto em" (seen on) unchanged, chosen items, vault for the user only.
-- `apps/gerenciador/tests/interface/app.test.tsx` — sign in, see the chosen items and confirm before erasing (on the demo API).
-- `apps/gerenciador/tests/agente/conta-e-drive.test.ts` — Drive's double 401 signs out and deletes the vault without revoking (R3, R12); an unreadable vault only leaves the state and does not delete the vault (R12); a vault in a folder with an accent is deleted even with the silent `rmSync` (R3); erase with `sem-login` signs out and, with a network error, stays signed in (R13); window focus with the 2-minute wait, also after a sync that failed, and `accountFocus` without the key (R5, R15).
-- `apps/gerenciador/tests/interface/conta-e-drive.test.ts` — the window getting focus back calls `accountFocus` (R5).
+- `apps/manager/tests/agente/sync.test.ts` — snapshot, "visto em" (seen on) unchanged, chosen items, vault for the user only.
+- `apps/manager/tests/interface/app.test.tsx` — sign in, see the chosen items and confirm before erasing (on the demo API).
+- `apps/manager/tests/agente/conta-e-drive.test.ts` — Drive's double 401 signs out and deletes the vault without revoking (R3, R12); an unreadable vault only leaves the state and does not delete the vault (R12); a vault in a folder with an accent is deleted even with the silent `rmSync` (R3); erase with `sem-login` signs out and, with a network error, stays signed in (R13); window focus with the 2-minute wait, also after a sync that failed, and `accountFocus` without the key (R5, R15).
+- `apps/manager/tests/interface/conta-e-drive.test.ts` — the window getting focus back calls `accountFocus` (R5).
 - The real sign-in and Drive are tested in `packages/sync/test/`.
 - No test for `local.ts`; R6, R16 and R17 have no test in the manager.
 
 ## Known failures
 
 - Does not work in production: `googleClientIdDesktop` is empty in `data/config.json` and the `SA_GOOGLE_DESKTOP_SECRET` secret does not exist in the repository.
-- The vault's mode 600 only applies when the file is created and has no effect on Windows. `apps/gerenciador/src/agente/account/cofre.ts:15`
-- `accountDismiss` accepts any `itemId` of up to 200 characters, even outside the chosen items. `apps/gerenciador/src/agente/rpc.ts:289`
-- If the vault does not leave the disk, "Sair" (Sign out) swallows the error: the user is out in the state, but the next start comes back signed in. `apps/gerenciador/src/agente/account/account.ts:139`
-- "Sair" (Sign out) revokes the token at Google, and the revocation drops the app's access on every computer (R9 of `docs/specs/core/google-login.md`). Whoever is signed in with the same account on another computer is signed out at the next renewal, with "Sua sessão com o Google acabou" (Your Google session ended). It is still to be decided whether the regular "Sair" (Sign out) only forgets the token (`esquecer`) and revocation stays only for "Apagar meus dados do Drive" (Delete my data from Drive). `apps/gerenciador/src/agente/account/account.ts:139`
+- The vault's mode 600 only applies when the file is created and has no effect on Windows. `apps/manager/src/agente/account/cofre.ts:15`
+- `accountDismiss` accepts any `itemId` of up to 200 characters, even outside the chosen items. `apps/manager/src/agente/rpc.ts:289`
+- If the vault does not leave the disk, "Sair" (Sign out) swallows the error: the user is out in the state, but the next start comes back signed in. `apps/manager/src/agente/account/account.ts:139`
+- "Sair" (Sign out) revokes the token at Google, and the revocation drops the app's access on every computer (R9 of `docs/specs/core/google-login.md`). Whoever is signed in with the same account on another computer is signed out at the next renewal, with "Sua sessão com o Google acabou" (Your Google session ended). It is still to be decided whether the regular "Sair" (Sign out) only forgets the token (`esquecer`) and revocation stays only for "Apagar meus dados do Drive" (Delete my data from Drive). `apps/manager/src/agente/account/account.ts:139`
 - The library and the context controller's profiles do not go into the synced profile.
 - `accountSync` writes to Drive without the window key (only what the agent already syncs on its own).

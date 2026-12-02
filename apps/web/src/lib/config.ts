@@ -33,7 +33,7 @@ const obj = (x: unknown): Raw => (x && typeof x === 'object' && !Array.isArray(x
 const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '')
 const https = (x: unknown) => (/^https:\/\/\S+$/.test(txt(x)) ? txt(x) : '')
 const link = (x: unknown): Link => ({ nome: txt(obj(x).nome), url: https(obj(x).url) })
-/** Agent package with its sha256, only from this repository's Releases: Howlks/specialist-gerenciador or the old name HerbertJulio/specialist-agent (owner transition), never Howlks/specialist-agent (another repository). Same rule as urlDoPacote in apps/gerenciador/src/agente/pacote.ts. */
+/** Agent package with its sha256, only from this repository's Releases: Howlks/specialist-gerenciador or the old name HerbertJulio/specialist-agent (owner transition), never Howlks/specialist-agent (another repository). Same rule as urlDoPacote in apps/manager/src/agente/pacote.ts. */
 function agentPackage(x: unknown) {
   const url = txt(obj(x).url)
   const sha256 = txt(obj(x).sha256).toLowerCase()

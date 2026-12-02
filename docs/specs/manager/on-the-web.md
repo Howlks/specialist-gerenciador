@@ -24,20 +24,20 @@ R13. The manager removes nothing from Claude.ai: the user removes it there and c
 
 ## Files
 
-- `apps/gerenciador/src/agente/web.ts:16` — folder, exclusions and limit
-- `apps/gerenciador/src/agente/web.ts:58` — building the `.zip` files and picking the name
-- `apps/gerenciador/src/agente/web.ts:92` — remove from list
-- `apps/gerenciador/src/agente/zip.ts` — in-house `.zip` builder
-- `apps/gerenciador/src/agente/rpc.ts:224` — the `webList`, `webExport`, `webForget` calls
-- `apps/gerenciador/src/agente/account/account.ts:180` — upload record in the profile
-- `apps/gerenciador/src/interface/src/state/actions.ts:252` — build and remove on the screen, warnings
-- `apps/gerenciador/src/interface/src/features/web/WebScreen.tsx:116` — the screen
-- `apps/gerenciador/src/interface/src/features/web/WebModal.tsx:11` — modal after building
-- `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:95` — block in the drawer
+- `apps/manager/src/agente/web.ts:16` — folder, exclusions and limit
+- `apps/manager/src/agente/web.ts:58` — building the `.zip` files and picking the name
+- `apps/manager/src/agente/web.ts:92` — remove from list
+- `apps/manager/src/agente/zip.ts` — in-house `.zip` builder
+- `apps/manager/src/agente/rpc.ts:224` — the `webList`, `webExport`, `webForget` calls
+- `apps/manager/src/agente/account/account.ts:180` — upload record in the profile
+- `apps/manager/src/interface/src/state/actions.ts:252` — build and remove on the screen, warnings
+- `apps/manager/src/interface/src/features/web/WebScreen.tsx:116` — the screen
+- `apps/manager/src/interface/src/features/web/WebModal.tsx:11` — modal after building
+- `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:95` — block in the drawer
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/web.test.ts` — `.zip` with the folder and `SKILL.md`, without `.git`; wrong type refused; plugin skill without `SKILL.md` skipped; separate names for the same folder in three items, same name when building again, and "tirar" (remove) without deleting the other one's.
+- `apps/manager/tests/agente/web.test.ts` — `.zip` with the folder and `SKILL.md`, without `.git`; wrong type refused; plugin skill without `SKILL.md` skipped; separate names for the same folder in three items, same name when building again, and "tirar" (remove) without deleting the other one's.
 - Also covered: the user's file not rewritten, limit in the middle of the plugin without a loose `.zip`, deleting the `.zip` that the record no longer uses, write failure without an orphan, path outside `Para a web` not deleted, and the profile key.
 - `packages/sync/test/profile.test.ts` — an old web record keyed only by the skill name is dropped on read and not written.
 - `sem-item` and the screen have no test.
@@ -48,5 +48,5 @@ R13. The manager removes nothing from Claude.ai: the user removes it there and c
 - A plugin's commands, agents, hooks and connectors do not go in the `.zip`.
 - The `.zip` is built from the local copy, without checking security or pinning a version.
 - Disabled skills have their folder in `disabled/skills` and build normally; a disabled plugin too. There is no warning about this.
-- The screen counts the inventory's skills without checking `SKILL.md`: it offers "Gerar" (Build file) and shows a count that may be wrong (`apps/gerenciador/src/interface/src/state/derived.ts:96`).
-- Changing the base folder leaves the old `.zip` files on the old path; the list keeps pointing there, and the collision compares full paths (`apps/gerenciador/src/agente/web.ts:61`, `apps/gerenciador/src/agente/rpc.ts:219`).
+- The screen counts the inventory's skills without checking `SKILL.md`: it offers "Gerar" (Build file) and shows a count that may be wrong (`apps/manager/src/interface/src/state/derived.ts:96`).
+- Changing the base folder leaves the old `.zip` files on the old path; the list keeps pointing there, and the collision compares full paths (`apps/manager/src/agente/web.ts:61`, `apps/manager/src/agente/rpc.ts:219`).

@@ -34,7 +34,7 @@ R9. `decodeCode` does not limit the code length or the number of ids.
 - `packages/core/test/isomorphic.test.ts` — the code equals the base64url of Node's `Buffer`, another prefix, invalid shape (`SA-***`)
 - `apps/web/test/data.test.ts:127-139` — R7, and `isSetupCode('sa-tools')` true
 - `packages/core/test/link.test.ts` — `SA-` code in the links; `PLUG-` rejected in the link
-- `apps/gerenciador/tests/agente/versoes.test.ts:53` — the code of the previous versions goes back to the ids
+- `apps/manager/tests/agente/versoes.test.ts:53` — the code of the previous versions goes back to the ids
 - No test: base64 that does not decode (`SA-A`) and empty list (R5), empty piece and spaces around the id (R8), and R9.
 
 ## Known failures

@@ -3,7 +3,7 @@
 import { normalizeCatalog } from '@specialist-agent/core/catalog'
 import { applyOverrides } from '@specialist-agent/core/hardware'
 import catalogJson from '@repo/catalog/catalog.json'
-import desktopPkg from '@repo/apps/gerenciador/package.json'
+import desktopPkg from '@repo/apps/manager/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
 import type { Catalog } from '../../../../shared/catalog'
 import type { AccountState, AppUpdateState, Entry, Lang, Registry, ScanState, WebRecord } from '../../../../shared/types'

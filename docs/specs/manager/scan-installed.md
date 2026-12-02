@@ -28,19 +28,19 @@ R17. A plugin from the `skills-dir` marketplace becomes `kind: 'skill'`. Two plu
 
 ## Files
 
-- `apps/gerenciador/src/agente/scanner.ts:180` — the six sources and the final list
-- `apps/gerenciador/src/agente/claude.ts:114` — plugins, skills and connectors in Claude Code
-- `apps/gerenciador/src/agente/catalog.ts:119` — catalog link indexes
-- `apps/gerenciador/src/agente/files.ts` — reading git and frontmatter without running a command
-- `apps/gerenciador/src/agente/store.ts:61` — "já tenho" (I have it) registry
-- `apps/gerenciador/src/agente/ops.ts:149` — `forget` step on remove
-- `apps/gerenciador/src/agente/rpc.ts:219` and `:238` — `settings` and `mark`
-- `apps/gerenciador/src/agente/controller.ts:102` — `rescan`
+- `apps/manager/src/agente/scanner.ts:180` — the six sources and the final list
+- `apps/manager/src/agente/claude.ts:114` — plugins, skills and connectors in Claude Code
+- `apps/manager/src/agente/catalog.ts:119` — catalog link indexes
+- `apps/manager/src/agente/files.ts` — reading git and frontmatter without running a command
+- `apps/manager/src/agente/store.ts:61` — "já tenho" (I have it) registry
+- `apps/manager/src/agente/ops.ts:149` — `forget` step on remove
+- `apps/manager/src/agente/rpc.ts:219` and `:238` — `settings` and `mark`
+- `apps/manager/src/agente/controller.ts:102` — `rescan`
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/core.test.ts` — recognition by catalog; scanner with plugins, skills, connectors, folders and marked items.
-- `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — changing the base folder rescans (R15); a base folder entry outside the catalog, even a repository with a remote, cannot be removed or updated (R5, R11).
+- `apps/manager/tests/agente/core.test.ts` — recognition by catalog; scanner with plugins, skills, connectors, folders and marked items.
+- `apps/manager/tests/agente/pasta-base-e-remocao.test.ts` — changing the base folder rescans (R15); a base folder entry outside the catalog, even a repository with a remote, cannot be removed or updated (R5, R11).
 
 ## Known failures
 

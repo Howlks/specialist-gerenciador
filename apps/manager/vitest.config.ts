@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: { alias: { '@repo': resolve(import.meta.dirname, '../..') } },
   define: { __SA_DEMO__: 'true', __SA_GOOGLE_CLIENT_ID__: '""', __SA_GOOGLE_SECRET__: '""', __SA_FEED__: 'null' },
   test: {
-    name: '@specialist-agent/gerenciador',
+    name: '@specialist-agent/manager',
     root: resolve(import.meta.dirname),
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     environment: 'node',

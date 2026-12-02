@@ -35,26 +35,26 @@ R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
 
 ## Files
 
-- `apps/gerenciador/src/agente/sistema.ts:75` — allowed URLs (`:125` browsers with app mode, `:276` opening the window)
-- `apps/gerenciador/src/interface/src/main.tsx:15` — registers the SW and decides between `App` and the no-agent screen
-- `apps/gerenciador/src/interface/public/sw.js:3` — service worker
-- `apps/gerenciador/src/interface/public/manifest.webmanifest` — manifest
-- `apps/gerenciador/src/interface/src/pwa.ts:16` — install prompt and registration; button in `apps/gerenciador/src/interface/src/features/shell/InstalarApp.tsx`
-- `apps/gerenciador/src/interface/src/tela-sem-agente.ts:20` — no-agent screen
-- `apps/gerenciador/src/interface/src/api/http.ts:108` — SSE, reload and `open`; server in `apps/gerenciador/src/agente/servidor.ts:273` and `apps/gerenciador/src/agente/eventos.ts:31`
-- `apps/gerenciador/src/interface/src/components/ExternalLink.tsx:12` — external links; demo in `apps/gerenciador/src/interface/src/api/demo/index.ts:155`
-- `apps/gerenciador/src/interface/src/App.tsx:27` — shortcuts
-- `apps/gerenciador/src/interface/src/features/shell/Sidebar.tsx:11` — menu; `Layout.tsx` (scroll and banner), `ConexaoAgente.tsx` (banner), `SideFoot.tsx` (footer)
+- `apps/manager/src/agente/sistema.ts:75` — allowed URLs (`:125` browsers with app mode, `:276` opening the window)
+- `apps/manager/src/interface/src/main.tsx:15` — registers the SW and decides between `App` and the no-agent screen
+- `apps/manager/src/interface/public/sw.js:3` — service worker
+- `apps/manager/src/interface/public/manifest.webmanifest` — manifest
+- `apps/manager/src/interface/src/pwa.ts:16` — install prompt and registration; button in `apps/manager/src/interface/src/features/shell/InstalarApp.tsx`
+- `apps/manager/src/interface/src/tela-sem-agente.ts:20` — no-agent screen
+- `apps/manager/src/interface/src/api/http.ts:108` — SSE, reload and `open`; server in `apps/manager/src/agente/servidor.ts:273` and `apps/manager/src/agente/eventos.ts:31`
+- `apps/manager/src/interface/src/components/ExternalLink.tsx:12` — external links; demo in `apps/manager/src/interface/src/api/demo/index.ts:155`
+- `apps/manager/src/interface/src/App.tsx:27` — shortcuts
+- `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — menu; `Layout.tsx` (scroll and banner), `ConexaoAgente.tsx` (banner), `SideFoot.tsx` (footer)
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/agente.test.ts` — web addresses only, app window on the Windows default, app folder without running it.
-- `apps/gerenciador/tests/interface/app.test.tsx` — each menu screen opens; `Esc` closes the drawer.
+- `apps/manager/tests/agente/agente.test.ts` — web addresses only, app window on the Windows default, app folder without running it.
+- `apps/manager/tests/interface/app.test.tsx` — each menu screen opens; `Esc` closes the drawer.
 - PWA, service worker, no-agent screen, `ExternalLink` and SSE on the client have no test.
 
 ## Known failures
 
-- In the app, `window.open` receives the URL without checking the scheme. The URLs come from the catalog and the feed. `apps/gerenciador/src/interface/src/api/http.ts:139`
-- With 401 on SSE, the "Tentando de novo" (Retrying) banner stays forever. The server answers 401 on `/api/eventos` without a session (`apps/gerenciador/src/agente/servidor.ts:273`), and `EventSource` does not reconnect after a response that is not 200. `apps/gerenciador/src/interface/src/api/http.ts:115`
-- The banner only goes away by reloading the page: `EVENTO_CONEXAO` is only fired with `detail: true`, although the comment speaks of `false` when it comes back. `apps/gerenciador/src/interface/src/api/http.ts:118`
-- In Firefox and Safari there is no app mode or PWA: the window opens as a normal tab. `apps/gerenciador/src/agente/sistema.ts:125`
+- In the app, `window.open` receives the URL without checking the scheme. The URLs come from the catalog and the feed. `apps/manager/src/interface/src/api/http.ts:139`
+- With 401 on SSE, the "Tentando de novo" (Retrying) banner stays forever. The server answers 401 on `/api/eventos` without a session (`apps/manager/src/agente/servidor.ts:273`), and `EventSource` does not reconnect after a response that is not 200. `apps/manager/src/interface/src/api/http.ts:115`
+- The banner only goes away by reloading the page: `EVENTO_CONEXAO` is only fired with `detail: true`, although the comment speaks of `false` when it comes back. `apps/manager/src/interface/src/api/http.ts:118`
+- In Firefox and Safari there is no app mode or PWA: the window opens as a normal tab. `apps/manager/src/agente/sistema.ts:125`
