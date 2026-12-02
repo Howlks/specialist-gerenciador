@@ -19,7 +19,8 @@ export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
   const n = shq(c.T.nome(m))
   const f = ' || ERRO=1'
   L.push(`passo "${n}"`)
-  if (!m.os.mac) {
+  // No Mac version, or a one-line install with no Mac command: skipped, as in the core plan.
+  if (!m.os.mac || (i.t === 'one' && !i.mac?.trim())) {
     L.push(`echo "${shq(c.T.t('sw.noOs', { x: n, os: 'Mac' }))}"`, `PULADOS="$PULADOS ${n};"`)
     return L
   }

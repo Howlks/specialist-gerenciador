@@ -23,7 +23,8 @@ export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
   const n = psQuote(c.T.nome(m))
   const chk = ' ; if ($LASTEXITCODE -ne 0) { $erro = $true }'
   L.push(`Passo "${n}"`)
-  if (!m.os.win) {
+  // No Windows version, or a one-line install with no Windows command: skipped, as in the core plan.
+  if (!m.os.win || (i.t === 'one' && !i.win?.trim())) {
     L.push(`Write-Host "${psQuote(c.T.t('sw.noOs', { x: n, os: 'Windows' }))}" -ForegroundColor DarkYellow`, `$pulados += "${n}"`)
     return L
   }

@@ -65,6 +65,19 @@ describe('installer scripts', () => {
     expect(winLines(withTorch, ctxPT).join('\n')).toContain('cuda')
     expect(winLines(withTorch, { ...ctxPT, marca: 'amd' }).join('\n')).not.toContain('cuda')
   })
+  it('a one-line item with no command for the system is skipped, not run empty (R9)', () => {
+    const base = itemById('ollama')!
+    const noWin = { ...base, os: { win: 1, mac: 1, linux: 1 }, i: { t: 'one' as const, win: ' ', mac: 'brew install x' } }
+    const win = winLines(noWin, ctxPT)
+    expect(win.some((l) => l.startsWith('$pulados += '))).toBe(true)
+    expect(win.some((l) => l.includes('powershell'))).toBe(false)
+    expect(win.some((l) => l.startsWith('Fim '))).toBe(false)
+    const noMac = { ...noWin, i: { t: 'one' as const, win: 'winget install x', mac: '' } }
+    const mac = macLines(noMac, ctxPT)
+    expect(mac.some((l) => l.startsWith('PULADOS='))).toBe(true)
+    expect(mac.some((l) => l.trim().startsWith('|| ERRO=1'))).toBe(false)
+    expect(mac.some((l) => l.startsWith('fim '))).toBe(false)
+  })
   it('.bat, LEIA-ME and the .zip in the page language', () => {
     expect(batText(EN)).toContain('install-windows.ps1')
     expect(readme([itemById('ollama')!], [], ctxEN).startsWith('SPECIALIST AGENT - INSTALLER')).toBe(true)
