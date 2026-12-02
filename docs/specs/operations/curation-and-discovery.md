@@ -37,6 +37,8 @@ R19. Anyone can suggest a project through the "Sugerir um projeto" issue, which 
 R20. An item with fewer stars than the threshold gets the `novo` finding (caution), except an official one.
 R21. Packs never hide a new item. The manager does not either: it shows all of them, with the new tag.
 R22. Before opening the issue, the Action closes the open "Candidatos da semana" issues of earlier weeks, with a comment; the new list repeats the candidates with no decision. The "Sugerir um projeto" issues stay open.
+R23. Discovery candidates are not scanned: the security read starts when the item enters `data/catalogo.json` (`operations/catalog-security.md`). The scan of a suggested repository is `planned/submit-by-url.md`; the scan of the weekly list has no owning spec yet.
+R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.md:5-6`) is a curation guideline: the build does not refuse an item below it. The item gets the `novo` finding (R20) and is hidden by default (R6).
 
 ## Files
 
@@ -60,6 +62,4 @@ R22. Before opening the issue, the Action closes the open "Candidatos da semana"
 
 ## Known failures
 
-- The candidate arrives with no security check at all: reading the README and the install is all manual.
-- The manager does not hide new items (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:111-124` does not pass the threshold), unlike the site and the terminal.
-- The 500-star entry bar and the exception for mods (`docs/CURATION.md:5-6`) only exist in the guide. No code checks them.
+- None known.

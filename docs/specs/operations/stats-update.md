@@ -31,6 +31,7 @@ R16. Concurrency group `catalogo`, without canceling the run in progress. Runs w
 R17. If the REST search also fails (error status after the retries), the script stops with an error and does not write `data/estatisticas.json`.
 R18. In the REST search, the data stays under the catalog name. A catalog name the search does not find is asked to `/repos/<name>`, which follows a rename: a renamed repository stays under the catalog name, with the new name, and goes into "Renomeados".
 R19. A failure to count a repository's contributors (HTTP error or exception) keeps the old value, with no warning in the log.
+R20. The commit step only sees changes to tracked files (`git diff --quiet`): a new generated output must be committed once or listed in `.gitignore` when it is introduced. Today every output the Action commits is tracked, and the others are ignored.
 
 ## Files
 
@@ -47,7 +48,4 @@ R19. A failure to count a repository's contributors (HTTP error or exception) ke
 
 ## Known failures
 
-- A repository transferred to another owner with the same name is not detected: the script does not store the repository's numeric id.
-- On today's `v3` branch the `SA_AUTOMACAO` gate does not exist: the Action runs every Monday even without the variable.
 - A new repository that is not found writes `{}`. `scripts/validate.mjs:177` accepts it, because it only checks that the key exists (`scripts/update.mjs:148-151`).
-- A new untracked file in `catalog/` alone does not create a commit, because `git diff --quiet` does not see it (`.github/workflows/atualizar-catalogo.yml:46`).

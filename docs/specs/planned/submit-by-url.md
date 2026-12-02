@@ -50,7 +50,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 - `.github/ISSUE_TEMPLATE/sugerir-projeto.yml:9` — the "Repositório" label is the key of R1; the description starts stating the format of R2 and that the Action comments
 - `package.json:29` — `propor` script and the new test in the `npm test` list
 - `docs/CURATION.md:13` and `CONTRIBUTING.md:13` — say that the suggestion gets the reading
-- Specs that change with it: `docs/specs/operations/curation-and-discovery.md` R19 and the failure "The candidate arrives with no security check at all" (it starts applying only to the weekly list); `docs/specs/operations/catalog-security.md` in Files (`scanRepo` exported). `community-showcase.md`, `site/community.md` and `core/catalog-format.md` do not change.
+- Specs that change with it: `docs/specs/operations/curation-and-discovery.md` R19 and R23 (the missing scan then applies only to the weekly list); `docs/specs/operations/catalog-security.md` in Files (`scanRepo` exported). `community-showcase.md`, `site/community.md` and `core/catalog-format.md` do not change.
 
 ## Tests
 

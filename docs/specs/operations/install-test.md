@@ -4,7 +4,7 @@
 
 ## What it does
 
-The "Testar a instalação" workflow installs Specialist Agent for real, with the same command as the site, on Windows, Mac and Linux. Then it checks the installed agent and uninstalls it. It runs on every push to `main` and `v3`, on every pull request and before each version.
+The "Testar a instalação" workflow installs Specialist Agent for real, with the same command as the site, on Windows, Mac and Linux. Then it checks the installed agent and uninstalls it. It runs on every push to `main` and `v3`, on every pull request and before each version. It does not cover the MCP connector, the context controller or installing a catalog item: they need the network (R4) or have their own tests (`core/mcp-connector.md`, `core/install-plan.md`).
 
 ## Rules
 
@@ -16,14 +16,14 @@ R5. Without `pacote`, builds the package with `npm pack -w specialist-agent`; wi
 R6. Mac and Linux run `sh apps/web/public/instalar.sh`. Windows runs `instalar.ps1` in PowerShell 5.1. With `SA_SEM_ABRIR=1`, the window does not open. No case uses `SA_SEM_INICIO`: autostart is always created and checked.
 R7. `scripts/check-agent.mjs` checks, with exit code 1 on any failure:
 
-- `agente.json` has the secret code as text of at least 43 characters; on Mac and Linux, permission 600;
+- `agente.json` has the secret code as text of at least 43 characters (the code comes from `randomBytes(32)` in base64url; one sample cannot show entropy, so only the length is checked); on Mac and Linux, permission 600;
 - agent up at the version in `agente/atual.json`, serving the window (`id="root"`) and the manifest;
 - header `frame-ancestors 'none'`;
 - API without the code: 401; with an `Origin` from another site: 403; with an outside `Host`: 421;
 - API with the code: `boot` answers with the installed version and a catalog with more than 50 items;
 - the entry code opens the session (302) with an `HttpOnly; SameSite=Strict` cookie and works only once (403 the second time);
 - the cookie is not the secret code, does not install without confirmation (403) and does not open a new window (403);
-- the agent does not answer on the machine's first 3 external IPv4 addresses;
+- the agent does not answer on the machine's first 3 external IPv4 addresses (the server binds only to `127.0.0.1`, so a sample of 3 IPv4 addresses is enough and IPv6 is not tried);
 - `agente/preferencias.json` exists, and these exist: on Windows, the Start menu shortcut, the autostart one and, with `areaDeTrabalho` (the installer default), the desktop one (each pointing to a Node and a loader that exist; the desktop folder comes from `GetFolderPath`, as `configure` takes it), `bin\specialist-agent.cmd`, the entry in Settings > Apps, `<home>\.specialist-agent\bin` in the user `PATH` (`HKCU\Environment`) and, with `protocolo`, the `HKCU\Software\Classes\specialist-agent` key with the `link "%1"` command; on Mac, the app in `~/Applications` with an icon, the LaunchAgent, `~/.local/bin/specialist-agent` and, with `protocolo`, the app that receives the links (`agente/Specialist Agent Link.app`); on Linux, the menu `.desktop`, the autostart one, `~/.local/bin/specialist-agent` and, with `protocolo`, `~/.local/share/applications/specialist-agent-link.desktop`;
 - with `--node=proprio`: `~/.specialist-agent/node` exists, the executable of the agent process (pid from `/saude`) is the Node from there and the terminal command points to it; with `--node=sistema`: `~/.specialist-agent/node` does not exist and the agent process runs outside `~/.specialist-agent`.
 
@@ -47,9 +47,4 @@ R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 
 ## Known failures
 
-- The test always uses the local package (`SA_PACOTE`): the real path, which reads `app.json` from the site and downloads the `.tgz` from the Release checking the sha256, is never exercised. It cannot be served locally without weakening the installer: it only accepts a `https://github.com/...` address (`apps/web/public/instalar.sh:121`, `apps/web/public/instalar.ps1:89`), and the repository is private, so the Release does not download without sign-in.
-- `SA_NODE_PROPRIO` is not used by any case: only the refusal of Node (old, or from a version manager) leads to the own Node.
-- Only the length of the secret code is checked (`scripts/check-agent.mjs:132`): neither format nor entropy.
-- Only the first 3 external IPv4 addresses are tested, and no IPv6 (`scripts/check-agent.mjs:203-204`).
-- The MCP connector, the context controller and installing a catalog item are not part of this test.
-- `npm ci` runs the install scripts of the dependencies (without `--ignore-scripts`).
+- Waits on the repository being public: the test always uses the local package (`SA_PACOTE`): the real path, which reads `app.json` from the site and downloads the `.tgz` from the Release checking the sha256, is never exercised. It cannot be served locally without weakening the installer: it only accepts a `https://github.com/...` address (`apps/web/public/instalar.sh:121`, `apps/web/public/instalar.ps1:89`), and the repository is private, so the Release does not download without sign-in.

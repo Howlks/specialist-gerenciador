@@ -46,4 +46,3 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step of the `
 ## Known failures
 
 - The written address is still `HerbertJulio/specialist-agent` (`scripts/link-agent-release.mjs:17`). This is the transition described in `docs/PUBLISHING.md`; it depends on the GitHub redirect.
-- The `.tgz` and `SHA256SUMS.txt` are not signed (see `supply-chain.md`).

@@ -28,6 +28,7 @@ R16. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurren
 R17. The repository it reads comes from `comunidade.repositorio` in `data/config.json`, as `dono/repo` or a GitHub address. Empty or invalid, it uses `Howlks/specialist-gerenciador`.
 R18. "Publicar o site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMACAO=ligada`, even if the showcase ran through "Run workflow" and even without a change in the file.
 R19. On every run, the Action creates or forces the `pack` and `aprovado` labels, with a fixed color and description.
+R20. A community pack has no seal of its own: each item keeps its catalog seal and advanced-use warning.
 
 ## Files
 
@@ -47,8 +48,5 @@ R19. On every run, the Action creates or forces the `pack` and `aprovado` labels
 ## Known failures
 
 - Depends on a public repository with issues: today the repository is private and the showcase receives nothing.
-- A community pack has no check of its own: the seal of each catalog item is what counts.
 - The four giscus fields are empty (`data/config.json:42-47`): the comments stay hidden (`apps/web/src/lib/config.ts:75`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:18-22`).
-- On the `v3` and `origin/v3` branches, `.github/workflows/comunidade.yml:22` does not have the `SA_AUTOMACAO` gate: the Action runs every day. On the `docs/spec-gaps` branch the gate exists (`.github/workflows/comunidade.yml:26`).
-- With `SA_AUTOMACAO` off, "Run workflow" writes the showcase commit, but the site is not published (`.github/workflows/publicar-site.yml:33`). With it on, the site is published after every successful run, even without a change.
 - An issue with `pack` after the 20th label disappears from the showcase (`scripts/community.mjs:73`). An approval older than the last 100 label and title events is lost and the pack is left out (`scripts/community.mjs:75`).

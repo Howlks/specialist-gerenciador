@@ -1,10 +1,10 @@
 # Site publishing and maintenance mode
 
-> Status: partial · Area: operations
+> Status: ready · Area: operations
 
 ## What it does
 
-The site is exported as static pages in `apps/web/out` and published to the `gh-pages` branch, which GitHub Pages serves at `specialistagent.com.br`. The build ends with maintenance mode, which can replace the pages with a notice before publishing. The rules of the mode are in [site/maintenance-mode.md](../site/maintenance-mode.md).
+The site is exported as static pages in `apps/web/out` and published to the `gh-pages` branch, which GitHub Pages serves at `specialistagent.com.br`. The build ends with maintenance mode, which can replace the pages with a notice before publishing. The rules of the mode are in [site/maintenance-mode.md](../site/maintenance-mode.md). Today `data/manutencao.json:2` has `ligada: true`, so any publish by Action goes out as the notice: this is the state until the site opens. Maintenance is turned off in the same pull request that opens the site (repository public, Pages on, `SA_AUTOMACAO` created), so the first real publish is the full site and the transition release starts its 30 days with the site up (`docs/PUBLISHING.md`, "Owner transition").
 
 ## Rules
 
@@ -25,6 +25,7 @@ R11. `npm run build` runs, in this order: `scripts/data.mjs`, the `apps/web` bui
 R12. An Action called by another one accepts the `ref` input (tag or branch) and checks it out. "Lançar versão" passes the tag of the new version: the site goes out from the tag, not from the branch.
 R13. `publicar` requires the `gh-pages` branch on `origin`. Without it, `git fetch` fails and the script stops.
 R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `catalog.json`, `app.json`, `cursos.json`, `termos.html`, `terms.html`, `.well-known/security.txt` or `robots.txt` is missing. It does not require `CNAME`: only the Action (R3) and `publicar` (R5) require it.
+R15. GitHub Pages serves the notice pages with status 200, and the replaced `404.html` with 404 for unknown paths: a static host cannot answer 503, so the notice relies on `noindex` (`site/maintenance-mode.md` R6).
 
 ## Files
 
@@ -44,8 +45,5 @@ R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `cata
 
 ## Known failures
 
-- The site is offline: the repository is private, free GitHub Pages only publishes public repositories, and the domain returns 404.
-- `data/manutencao.json:2` has `ligada: true`. Any publish by Action goes out as the notice.
-- On today's `origin/v3` the `SA_AUTOMACAO` gate does not exist (`.github/workflows/publicar-site.yml:30` there): "Publicar o site" runs on every trigger and writes the maintenance page to `gh-pages`.
+- Waits on the owner: the site is offline. The repository is private, free GitHub Pages only publishes public repositories, and the domain returns 404.
 - The installed agent reads `/app.json` from the site to update itself. In maintenance the file stays published; with Pages off, nobody updates.
-- The notice pages answer 200 and the replaced `404.html` answers 404 with the notice (`scripts/maintenance.mjs:67`). Search engines see `noindex`, but not an unavailability code.

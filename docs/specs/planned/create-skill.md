@@ -66,7 +66,7 @@ R20. The page goes into the footer (`foot.product`), the tab title and `sitemap.
 
 - There is no way to create or check a skill: `packages/cli/src/args.ts:9` and `:11` have no command for it, and the screen does not exist (`apps/gerenciador/src/interface/src/features/shell/views.ts:13`).
 - `lerCabecalho` does not unescape `\\` or `\uXXXX` in quoted text and skips nested maps (`packages/core/src/controlador/frontmatter.ts:15`, `:6`): the generator avoids quotes (R2), but `skill validar` reads a hand-made skill with quotes and escapes through the same reader.
-- The scan is by patterns: a malicious instruction in natural language gets through, and only the first occurrence of each pattern per file is recorded (`operations/catalog-security.md`, known failures; `scripts/security-rules.mjs:220`).
+- The scan is by patterns: a malicious instruction in natural language gets through, and only the first occurrence of each pattern per file is recorded (`operations/catalog-security.md` R4 and "What it does"; `scripts/security-rules.mjs:220`).
 - An agent that creates a skill with the user's own text has no outside review: the only barrier is R6 and the confirmation.
 - "Instalados" only reads Claude Code skills (`apps/gerenciador/src/agente/claude.ts:185`): a skill created for Cursor or Codex from the window is written, but only shows up with `planned/manage-cursor-and-codex.md`.
 - The 500-star rule (`CONTRIBUTING.md:23`) leaves out a new skill from someone with no audience; the path is their own repository, the `private-catalog` or the community packs.

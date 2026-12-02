@@ -140,7 +140,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Data pipeline](operations/data-pipeline.md)
 - [Gates, variables and secrets](operations/gates-and-secrets.md) — partial
 - [Install test](operations/install-test.md)
-- [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md) — partial
+- [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md)
 - [Stats update](operations/stats-update.md)
 - [Supply chain of the project itself](operations/supply-chain.md) — partial
 - [Versioning and release](operations/versioning-and-release.md)

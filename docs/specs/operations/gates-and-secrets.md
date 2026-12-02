@@ -65,8 +65,5 @@ R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) ru
 ## Known failures
 
 - No variable exists in the repository today: nothing publishes on its own and the `npm` job never runs.
-- The gate only exists on the new branches. `v3` does not have `SA_AUTOMACAO` in the workflows: there, automation always runs.
 - Leftovers from v2 that no v3 workflow uses: `APP_ID`, `APP_PRIVATE_KEY`, `NPM_TOKEN`, `VITEPRESS_GA_ID`. They should be deleted.
-- suspected: "Segurança do código" escapes the gate and publishes the Scorecard score externally without `SA_AUTOMACAO`, as soon as the repository opens (`.github/workflows/codigo.yml:36,51`).
-- suspected: the Pro folder ignores `SA_HOME` and always stays in the user's home folder (`packages/cli/src/pro/repo.ts:20`).
 - suspected: `SPECIALIST_PRO_URL` accepts `http:` (`packages/cli/src/pro/repo.ts:37`), while the catalog only accepts https.
