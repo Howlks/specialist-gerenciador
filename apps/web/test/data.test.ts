@@ -107,6 +107,12 @@ describe('config sent to the browser', () => {
     expect(hasSupport(c)).toBe(true)
     expect(hasSupport(buildPublicConfig(config))).toBe(false)
   })
+  it('the manager port is an integer from 1 to 65535, otherwise 47821 (one-click R8)', () => {
+    for (const porta of [-1, 0, 70000, 3.5, 'abc', '', null, undefined]) expect(buildPublicConfig({ app: { porta } }).app.porta, String(porta)).toBe(47821)
+    expect(buildPublicConfig({ app: { porta: 47822 } }).app.porta).toBe(47822)
+    expect(buildPublicConfig({ app: { porta: '47823' } }).app.porta).toBe(47823)
+    expect(buildPublicConfig({ app: { porta: 65535 } }).app.porta).toBe(65535)
+  })
 })
 
 describe('comments (giscus)', () => {

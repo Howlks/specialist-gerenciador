@@ -36,7 +36,7 @@ R20. The Pix key is not validated: any non-empty text turns Pix on.
 - `apps/web/src/features/home/Terminal.tsx:28` — support button of the Terminal section
 - `apps/web/src/features/layout/Footer.tsx:41` — fixed link to `/apoie`
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — drawer affiliates
-- `apps/web/src/lib/config.ts:80` — `hasSupport`
+- `apps/web/src/lib/config.ts:86` — `hasSupport`
 - `apps/web/src/lib/external-scripts.ts:40` — local QR code and `copiar`
 
 ## Tests
@@ -48,5 +48,5 @@ R20. The Pix key is not validated: any non-empty text turns Pix on.
 ## Known failures
 - `.github/FUNDING.yml` points to `/apoie`, which today only shows "em breve".
 - Transparency says without condition that donations go through GitHub Sponsors and Pix (`apps/web/src/features/legal/transparency.ts:15` and `:42`), even with both turned off.
-- The Pix key is not validated (`apps/web/src/lib/config.ts:55`, `apps/web/src/features/support/pix.ts:33`): a wrong key generates a BR Code with no error on screen.
+- The Pix key is not validated (`apps/web/src/lib/config.ts:61`, `apps/web/src/features/support/pix.ts:33`): a wrong key generates a BR Code with no error on screen.
 - The message "O apoio ainda não foi configurado." (`apps/web/src/features/support/SupportDialog.tsx:65`) does not show in practice: every button that opens the window requires `hasSupport`.

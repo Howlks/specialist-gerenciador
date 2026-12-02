@@ -40,7 +40,7 @@ R22. The list of names includes the setup dependencies and uses the catalog name
 - `apps/web/src/features/community/SubmitButton.tsx:18` — send button
 - `apps/web/src/features/setup/useSetup.ts:26` — adding the items and the toast
 - `apps/web/src/features/home/Home.tsx:72` — home page section
-- `apps/web/src/lib/config.ts:59` — repository from the config
+- `apps/web/src/lib/config.ts:65` — repository from the config
 
 ## Tests
 

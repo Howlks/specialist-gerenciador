@@ -49,7 +49,7 @@ R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) ru
 - `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`seguranca.yml:43` only on the schedule)
 - `.github/workflows/lancar-versao.yml:44,203` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
-- `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:44-80` — what the site reads and hides
+- `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:50-86` — what the site reads and hides
 - `scripts/feed-app.mjs:22-38`, `scripts/courses.mjs:99-109` — agent feed and course check
 - `data/config.json` — public configuration; `docs/PUBLISHING.md` — how to turn it on
 

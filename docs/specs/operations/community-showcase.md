@@ -48,5 +48,5 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 ## Known failures
 
 - Depends on a public repository with issues: today the repository is private and the showcase receives nothing.
-- The four giscus fields are empty (`data/config.json:42-47`): the comments stay hidden (`apps/web/src/lib/config.ts:75`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:18-22`).
+- The four giscus fields are empty (`data/config.json:42-47`): the comments stay hidden (`apps/web/src/lib/config.ts:81`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:18-22`).
 - An issue with `pack` after the 20th label disappears from the showcase (`scripts/community.mjs:73`). An approval older than the last 100 label and title events is lost and the pack is left out (`scripts/community.mjs:75`).

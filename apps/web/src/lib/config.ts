@@ -41,6 +41,12 @@ function agentPackage(x: unknown) {
   return ok ? { url, sha256 } : { url: '', sha256: '' }
 }
 
+/** The manager's local port: an integer from 1 to 65535, anything else becomes the default 47821. */
+function port(x: unknown): number {
+  const p = typeof x === 'string' && x.trim() ? Number(x) : x
+  return typeof p === 'number' && Number.isInteger(p) && p >= 1 && p <= 65535 ? p : 47821
+}
+
 export function buildPublicConfig(config: unknown, npm: unknown = {}): PublicConfig {
   const c = obj(config)
   const brand = obj(c.marca)
@@ -58,7 +64,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}): PublicCon
     afiliados: { aviso: txt(aff.aviso), avisoEn: txt(obj(c.en).avisoAfiliado), nuvem: link(aff.nuvem), amazonTag: txt(aff.amazonTag), lojaPecas: link(aff.lojaPecas) },
     comunidade: { repositorio: normalizeRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus) },
     analytics: { nome: txt(c.analytics), token: txt(c.analyticsToken) },
-    app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: Number(app.porta) || 47821 },
+    app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: port(app.porta) },
     conta: { googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb) },
     npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
   }
