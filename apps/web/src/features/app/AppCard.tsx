@@ -15,9 +15,9 @@ import s from './AppCard.module.css'
 /** "Já tem o Specialist Agent?": opens the manager in a new tab (it shows the install plan and asks for confirmation). */
 function OpenManager({ ids }: { ids: readonly string[] }) {
   const T = useT()
-  const { app, marca } = useConfig()
+  const { app } = useConfig()
   const { tentar, falha, abrindo } = useOneClick()
-  const href = ids.length ? (ids.length > 30 ? setupLink(ids, marca.prefixoCodigo, app.porta) : installLink(ids, app.porta)) : managerAddress(app.porta)
+  const href = ids.length ? (ids.length > 30 ? setupLink(ids, app.porta) : installLink(ids, app.porta)) : managerAddress(app.porta)
   return (
     <div className={s.tem}>
       <span className="lbl">{T.t('app.haveQ')}</span>

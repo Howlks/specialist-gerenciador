@@ -7,10 +7,11 @@
 Turns the user's setup into a short code (`SA-...`) and a link to send to someone else.
 The code comes in by link (`?setup=`) or pasted on the packs page.
 The code format and reading belong to the core package: see `docs/specs/core/setup-codes.md`. This spec only covers the use on the site.
+See also: sending a pack to the community (`site/community.md` R10) and the manager card's `?codigo=` above 30 ids (`site/one-click.md` R9 and R19) use the same code.
 
 ## Rules
 
-R1. The site generates the code with the `marca.prefixoCodigo` prefix plus `-` and the base64url of the comma-separated ids. With no value in the config, the prefix is `SA`. Today the config has `SA`.
+R1. The site generates the code with the core `SA-` prefix plus the base64url of the comma-separated ids. The config has no prefix setting: every reader (site, manager, terminal, links) only knows the core prefixes.
 R2. Reading accepts the prefixes `SA-`, `PLUG-` and `PAC-`, fixed in the core, in any case.
 R3. Each id must match `^[a-z0-9][a-z0-9._-]{0,63}$`, after trimming the spaces at the ends. One id outside the format invalidates the whole code.
 R4. The site keeps only the ids that exist in the catalog, in order and without repeats.
@@ -30,8 +31,7 @@ R17. Pasting a valid code clears the field. An invalid code stays in the field.
 
 ## Files
 
-- `apps/web/src/lib/codes.ts:6-9` — `setupCode` (config prefix) and `codeIds` (filter by catalog)
-- `apps/web/src/lib/config.ts:52` — `marca.prefixoCodigo`, default `SA`
+- `apps/web/src/lib/codes.ts:6-9` — `setupCode` (core `SA-` prefix) and `codeIds` (filter by catalog)
 - `packages/core/src/codes.ts:6` — prefixes accepted on read and `decodeCode`
 - `apps/web/src/features/setup/MySetup.tsx:88` — share box and "Limpar"
 - `apps/web/src/features/setup/Share.tsx:10` — link and copy
@@ -43,12 +43,10 @@ R17. Pasting a valid code clears the field. An invalid code stays in the field.
 
 ## Tests
 
-- `apps/web/test/logic.test.ts` — round trip with `SA` passed as a fixed value (it does not read the config), old `PLUG-` prefix and an id outside the catalog
+- `apps/web/test/logic.test.ts` — round trip with the core `SA-` prefix, old `PLUG-` prefix, an id outside the catalog, the card's `?codigo=` decoded by the core, and a `marca.prefixoCodigo` in the config that is ignored (R1)
 - `apps/web/test/data.test.ts` — a catalog id cannot start like a code
 - No test of the share box, of `?setup=` or of the paste field.
 
 ## Known failures
 
-- Config prefix not read: the site generates with `marca.prefixoCodigo` (`apps/web/src/features/setup/MySetup.tsx:88`, `apps/web/src/features/community/SubmitButton.tsx:24`, `apps/web/src/features/app/links.ts:8`), but reading only accepts `SA`, `PLUG` and `PAC` (`packages/core/src/codes.ts:6`). Another prefix in the config generates codes that the site itself does not read.
-- Mixed prefix: `apps/web/src/features/app/protocol.ts:10` and `apps/gerenciador/src/agente/versoes.ts:118` call `encodeSetup` without the config prefix and always generate `SA-`.
-- The other code generators on the site have no spec: sending a pack to the community (`apps/web/src/features/community/SubmitButton.tsx:24`) and `?codigo=` for the manager above 30 ids (`apps/web/src/features/app/AppCard.tsx:20`).
+None.

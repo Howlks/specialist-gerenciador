@@ -17,7 +17,7 @@ R5. Remove never uses `combo`: it carries the ids, or the `SA-` code above 30 id
 R6. The site waits 1500 ms. If the page loses focus or becomes hidden, it counts as opened.
 R7. If nothing happens, "Não abriu?" shows with the local address: `http://127.0.0.1:<porta>/?instalar=<ids>` with the whole list, even above 30 ids, or `?remover=<ids>`.
 R8. The port comes from `app.porta` in the config. Empty, zero or not a number becomes 47821. There is no range check.
-R9. The manager card also offers the direct local address: `?instalar=` up to 30 ids, `?codigo=<prefixo>-...` above that, and only the manager address with no items.
+R9. The manager card also offers the direct local address: `?instalar=` up to 30 ids, `?codigo=SA-...` above that, and only the manager address with no items.
 R10. While a link is opening, the buttons are disabled.
 R11. On a phone there is no Install or Remove button: only the notice to open the site on the computer. Today this only holds on the manager card (see "Known failures").
 R12. Item drawer: "Instalar com um clique" ("Install in one click") and "Remover" ("Remove") for the item, always both, whether the item is installed or not.
@@ -27,7 +27,7 @@ R15. Pack card: nothing installed, Install carries `combo:<id do pack>`. Partly 
 R16. My setup panel: the manager card with the items to install. It has Install and the "Abrir com o gerenciador" link, with no Remove.
 R17. "Como instalar" ("How to install") window and empty My setup: the manager card with no items. There is no Install or Remove, only the link to the manager address.
 R18. Drawer and pack card always show the "Como instalar" ("How to install") button, which opens that window.
-R19. The link code always uses the core's `SA-` prefix. The card's `?codigo=` (R9) uses the `marca.prefixoCodigo` prefix from the config, default `SA`.
+R19. The link code and the card's `?codigo=` (R9) always use the core's `SA-` prefix. The config has no prefix setting (`site/setup-code-and-sharing.md` R1).
 R20. With the agent published, the home page shows the install command and the "Abrir o gerenciador" ("Open the manager") button. On a phone, that button disappears.
 
 ## Files
@@ -45,7 +45,7 @@ R20. With the agent published, the home page shows the install command and the "
 ## Tests
 
 - `apps/web/test/one-click.test.tsx` — combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove
-- `apps/web/test/logic.test.ts` — local addresses and agent published
+- `apps/web/test/logic.test.ts` — local addresses, the card's `?codigo=` with `SA-` (R19) and agent published
 - `apps/web/test/data.test.ts:61` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule
 - `apps/web/test/components.test.tsx:136` — home page with and without the agent (only `InstallCard`, `AppBanner` and `Terminal`)
@@ -55,6 +55,5 @@ R20. With the agent published, the home page shows the install command and the "
 
 - R11 does not hold in the drawer or on the pack card: `AppLinks` does not check the phone. `apps/web/src/features/drawer/ItemDrawer.tsx:88` and `apps/web/src/features/packs/PackCard.tsx:127` only look at `useHasApp`; `useOnPhone` (`apps/web/src/features/app/useHasApp.ts:20`) is not used there. On a phone, Install and Remove show, and "Não abriu?" points to the phone's 127.0.0.1.
 - The port is not checked: `-1` or `70000` pass and generate an invalid local address (`apps/web/src/lib/config.ts:61`).
-- suspected: with `marca.prefixoCodigo` other than `SA`, the card's `?codigo=` comes out with another prefix (`apps/web/src/features/app/AppCard.tsx:20`), and the core only reads `SA-` (`packages/core/src/link.ts:31`). I did not check what the manager accepts in `?codigo=`.
 - Detection by focus is an approximation: a browser prompt that does not take focus counts as "não abriu" (`apps/web/src/features/app/protocol.ts:23`).
 - suspected: the fallback path uses `http://127.0.0.1`. A browser that blocks an https page from opening a local address does not show the manager. Not tested.

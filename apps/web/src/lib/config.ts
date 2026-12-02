@@ -16,7 +16,7 @@ interface Giscus {
 }
 
 export interface PublicConfig {
-  marca: { nome: string; slogan: string; sloganEn: string; url: string; prefixoCodigo: string }
+  marca: { nome: string; slogan: string; sloganEn: string; url: string }
   apoio: { githubSponsors: string; pix: { chave: string; nome: string; cidade: string }; outros: Link[] }
   afiliados: { aviso: string; avisoEn: string; nuvem: Link; amazonTag: string; lojaPecas: Link }
   comunidade: { repositorio: string; giscus: Giscus }
@@ -49,7 +49,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}): PublicCon
   const aff = obj(c.afiliados)
   const app = obj(c.app)
   return {
-    marca: { nome: txt(brand.nome) || 'Specialist Agent', slogan: txt(brand.slogan), sloganEn: txt(obj(c.en).slogan), url: txt(brand.url).replace(/\/$/, ''), prefixoCodigo: txt(brand.prefixoCodigo) || 'SA' },
+    marca: { nome: txt(brand.nome) || 'Specialist Agent', slogan: txt(brand.slogan), sloganEn: txt(obj(c.en).slogan), url: txt(brand.url).replace(/\/$/, '') },
     apoio: {
       githubSponsors: txt(support.githubSponsors),
       pix: { chave: txt(pix.chave), nome: txt(pix.nome), cidade: txt(pix.cidade) },

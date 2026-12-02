@@ -25,7 +25,7 @@ R9. `decodeCode` does not limit the code length or the number of ids.
 - `packages/core/src/codes.ts:25` — `isSetupCode`
 - `packages/core/src/codes.ts:30` — `decodeCode`; uses only `btoa`, `atob` and `TextEncoder` (:9-19), without `Buffer`
 - `scripts/validate.mjs:26` — `validateId`, which rejects an id with a code prefix (:28); called for items at :162 and for packs at :188
-- `apps/web/src/lib/codes.ts:6` — the site generates the code with the prefix from `marca.prefixoCodigo`
+- `apps/web/src/lib/codes.ts:6` — the site generates the code with the core `SA-` prefix (no prefix setting in the config)
 - `scripts/community.mjs:25` — `issueCode` takes the code out of the issue text
 
 ## Tests
@@ -40,4 +40,3 @@ R9. `decodeCode` does not limit the code length or the number of ids.
 ## Known failures
 
 - `scripts/community.mjs:25` extracts the code with `/\b(?:SA|PLUG|PAC)-[A-Za-z0-9_-]+/i`, without `+`, `/` and `=`. A code pasted in standard base64 comes out cut and the showcase reads another list or `[]`.
-- `apps/web/src/lib/codes.ts:6` accepts any `marca.prefixoCodigo` (`apps/web/src/lib/config.ts:52`). A prefix other than `SA`, `PLUG` and `PAC` generates a code that `decodeCode` does not read (`packages/core/src/codes.ts:6`).
