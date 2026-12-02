@@ -34,7 +34,7 @@ R15. The 404 page does not use this mechanism: it is fixed bilingual, with `lang
 - `apps/web/src/lib/i18n/texts/` — dictionary
 
 ## Tests
-- `apps/web/test/logic.test.ts` — choice order, Brazilian browser or time zone, and fallback to Portuguese
+- `apps/web/test/logic.test.ts` — choice order, Brazilian browser or time zone, fallback to Portuguese, and the script trimming the browser languages like `detectLang`
 - `apps/web/test/texts.test.ts` — every key in both languages, keys built in the code
 - `apps/web/test/regressions.test.tsx` — tab title and button size
 - R4, R8, R14 and R15: no test.
@@ -42,4 +42,3 @@ R15. The 404 page does not use this mechanism: it is fixed bilingual, with `lang
 ## Known failures
 - The language does not sync with the account (see [site-google-account.md](site-google-account.md)).
 - A search engine that does not run JavaScript only sees Portuguese. The HTML announces `hreflang` en at `/?lang=en` (`apps/web/src/app/(site)/layout.tsx:19`), but that address serves the same HTML in Portuguese.
-- Small difference between the script and React: the script does not trim spaces from the browser languages (`apps/web/src/lib/i18n/language-script.ts:7`), and `detectLang` does (`apps/web/src/lib/i18n/detect.ts:30`).

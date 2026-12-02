@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { languageScript } from '@/lib/i18n/language-script'
 import { decodeCode as decodeCore } from '@specialist-agent/core/codes'
 import { pcKnown as corePcKnown, verdict as coreVerdict } from '@specialist-agent/core/hardware'
 import { ITEMS, STAR_THRESHOLD, PACKS, itemById } from '@/lib/catalog'
@@ -64,6 +65,23 @@ describe('language', () => {
     expect(BRAZIL_TIME_ZONES).toHaveLength(16)
     expect(detectLang({ languages: ['es-AR'], timeZone: 'America/Argentina/Buenos_Aires' })).toBe('en')
     expect(detectLang({})).toBe('en')
+  })
+  it('the script before the first paint trims the browser languages, like detectLang', () => {
+    const d = document.documentElement
+    const languages = vi.spyOn(navigator, 'languages', 'get').mockReturnValue([' pt-BR'])
+    const zone = vi.spyOn(Intl, 'DateTimeFormat').mockReturnValue({ resolvedOptions: () => ({ timeZone: 'Europe/London' }) } as never)
+    try {
+      d.lang = 'pt-BR'
+      new Function(languageScript())()
+      expect(d.lang).toBe('pt-BR')
+      expect(d.classList.contains('idioma-pendente')).toBe(false)
+      expect(detectLang({ languages: [' pt-BR'], timeZone: 'Europe/London' })).toBe('pt')
+    } finally {
+      languages.mockRestore()
+      zone.mockRestore()
+      d.lang = 'pt-BR'
+      d.classList.remove('idioma-pendente')
+    }
   })
   it('English catalog texts fall back to Portuguese when a translation is missing', () => {
     const withEn = ITEMS.find((m) => m.en?.what)!
