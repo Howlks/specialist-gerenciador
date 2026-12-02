@@ -4,7 +4,7 @@
 
 ## What it does
 
-Builds the `specialist-agent` package: the terminal, the MCP connector, the local agent and the manager window in a single `.tgz`. The same file goes to the GitHub Release and to npm.
+Builds the `specialist-agent` package: the terminal, the MCP connector, the local agent and the manager window in a single `.tgz`. The same file goes to the GitHub Release and to npm. The package carries the catalog of its build day; the terminal (`--atualizar`) and the agent (the site feed) replace it with a newer one (R12).
 
 ## Rules
 
@@ -48,4 +48,4 @@ R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which tr
 
 ## Known failures
 
-- The embedded catalog ages with the package: without `--atualizar` (terminal) or without the site's feed (manager), the user sees the data from the build day.
+None.

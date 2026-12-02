@@ -4,7 +4,7 @@
 
 ## What it does
 
-Keeps the account's setup (choices from the site, computers and what each one has installed, skills sent to Claude.ai) in a file in the app's hidden folder in the user's own Google Drive. The site and the manager use the same package. When each app syncs, and what "Apagar" ("Delete") and "Dispensar" ("Dismiss") do there, is in `site/site-google-account.md` and `manager/google-account.md`. This "profile" has nothing to do with the profiles of the context controller. A computer cannot be removed from the profile: that would need a removal mark for devices (`removidoEm`) that the site and the manager both understand first.
+Keeps the account's setup (choices from the site, computers and what each one has installed, skills sent to Claude.ai) in a file in the app's hidden folder in the user's own Google Drive. The site and the manager use the same package. When each app syncs, and what "Apagar" ("Delete") and "Dispensar" ("Dismiss") do there, is in `site/site-google-account.md` and `manager/google-account.md`. This "profile" has nothing to do with the profiles of the context controller: the library and the controller profiles are not part of it (backing them up is `planned/git-backup.md`, sharing them `planned/shared-profiles.md`). A computer cannot be removed from the profile: that would need a removal mark for devices (`removidoEm`) that the site and the manager both understand first.
 
 ## Rules
 
@@ -31,6 +31,7 @@ R20. Defaults: a choice without `on: true` counts as off; a web upload without `
 R21. Besides 401 and 403: a 404 response passes without an error, any other non-ok status becomes `google` and a network failure becomes `rede`.
 R22. `saveWebUpload` returns the same profile when `on` and `itemId` did not change. `saveDevice` normalizes the computer and replaces the whole snapshot; an invalid computer is ignored.
 R23. `installedByItem` returns, for each `itemId`, the computers that have the item installed.
+R24. Two devices that write at the same time: the last write replaces the file (Drive has no precondition on the update); the other device's change goes back to Drive on its next sync, because `syncProfile` merges its local profile again.
 
 ## Files
 
@@ -47,7 +48,4 @@ R23. `installedByItem` returns, for each `itemId`, the computers that have the i
 ## Known failures
 
 - The site does not ask for a new token after a 401: it passes `token: () => login.token()`, which ignores `forceNew`, and `token()` returns the same stored `accessToken`. The second attempt repeats the rejected token (`apps/web/src/features/account/AccountProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:210`). The manager passes the parameter on (`apps/gerenciador/src/agente/account/account.ts:54`).
-- `gravar` does a `PATCH` without `If-Match`: two devices that read and write at the same time lose each other's change, because the last write replaces the whole file (`packages/sync/src/drive.ts:87`).
-- The count cut comes before the validation: a file with many invalid entries at the start makes valid entries disappear (`packages/sync/src/profile.ts:155`, `:165`, `:171`).
 - The site filters the chosen items by the local catalog and then calls `withSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/account/sync.ts:27`, `:30`; `packages/sync/src/profile.ts:278`).
-- The library and the context controller profiles are not part of this profile.

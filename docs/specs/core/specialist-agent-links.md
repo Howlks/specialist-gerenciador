@@ -4,7 +4,7 @@
 
 ## What it does
 
-Reads and builds the links that the site opens with one click. The system hands the link to the `specialist-agent link` command, which starts the agent if it is stopped and opens the manager on the plan or on the confirmation. Nothing runs without the user confirming in the window. The site side is in `docs/specs/site/one-click.md`.
+Reads and builds the links that the site opens with one click. The system hands the link to the `specialist-agent link` command, which starts the agent if it is stopped and opens the manager on the plan or on the confirmation. Nothing runs without the user confirming in the window. The site side is in `docs/specs/site/one-click.md`. The site generates `instalar` and `remover` links; `desligar` is accepted for other callers.
 
 ## Rules
 
@@ -47,4 +47,4 @@ R19. On Mac, if `osacompile` fails, the install goes on without the link and war
 
 ## Known failures
 
-- The site does not generate a `desligar` link; the action only exists in the reader.
+None.

@@ -1,6 +1,6 @@
 # Google sign-in
 
-> Status: partial · Area: core
+> Status: ready · Area: core
 
 ## What it does
 
@@ -23,7 +23,7 @@ R10. The client ID comes from `conta.googleClientIdDesktop` in the config; the i
 
 **Site (browser)**
 R11. Loads Google Identity Services and asks for the token in a popup, with the hint of the last e-mail.
-R12. Keeps `usuario`, `accessToken` and `expiraEm` in `localStorage`. Without storage, the session only lasts in the tab.
+R12. Keeps `usuario`, `accessToken` and `expiraEm` in `localStorage`, in plain text: the token lasts about one hour and only reaches the app's folder on Drive (R1), and there is no server to keep it. Without storage, the session only lasts in the tab.
 R13. There is no refresh token on the site: an expired session requires signing in again.
 R14. `aoMudar` notifies when the session changes, including from another tab. A session that reached the storage is read from it by `sessao()` and `token()`, so signing out in another tab ends it in this tab too; a session kept only in memory (R12) stays in its tab.
 R15. `sair` revokes the access token and clears the session.
@@ -42,6 +42,7 @@ R23. The Google script has 15 s to load. A failure or a timeout becomes `rede`, 
 
 **Common**
 R24. A network failure on a request becomes `rede`. The account lookup with a 401 response becomes `sem-login`, and the photo only goes in if it starts with `https://`. The revocation ignores any failure: the local session is cleared anyway.
+R25. The installed-app secret goes inside the published package (`__SA_GOOGLE_SECRET__`): Google treats it as public for installed apps, and PKCE with `S256` (R5) protects the code exchange (`docs/ACCOUNT.md`).
 
 ## Files
 
@@ -58,6 +59,4 @@ R24. A network failure on a request becomes `rede`. The account lookup with a 40
 
 ## Known failures
 
-- `conta.googleClientIdWeb` and `conta.googleClientIdDesktop` are empty in `data/config.json`, and the secret `SA_GOOGLE_DESKTOP_SECRET` does not exist: the account shows nowhere today.
-- On the site, the Google access token stays in plain text in `localStorage` (`packages/sync/src/web.ts:132`).
-- The installed-app secret is embedded in the published package (`__SA_GOOGLE_SECRET__`). For an installed app Google treats this secret as non-confidential, but anyone can read it.
+- Waits on the owner, outside the repository: `conta.googleClientIdWeb` and `conta.googleClientIdDesktop` are empty in `data/config.json`, and the secret `SA_GOOGLE_DESKTOP_SECRET` does not exist, until the Google OAuth clients are created (`docs/ACCOUNT.md`): the account shows nowhere today.

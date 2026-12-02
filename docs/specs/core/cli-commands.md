@@ -45,6 +45,7 @@ R16. `agente` without an action runs `status`; aliases: `start`/`ligar`, `stop`/
 R17. `--atualizar` on `catalogo`, `combos` and `instalar` downloads the new catalog before running.
 R18. With Node older than 20, exits with 1 before reading the arguments.
 R19. `--projeto` only works on `biblioteca roteador`. On `guardar`, `devolver`, `listar` or without an action, it is a usage error (`--projeto só serve para … biblioteca roteador`) and exits with 1, before reading or changing anything.
+R20. `catalogo <id> --sistema <outro>` shows the steps as if Homebrew were installed and every other program were missing (`packages/cli/src/commands/catalog.ts:131`).
 
 ## Files
 

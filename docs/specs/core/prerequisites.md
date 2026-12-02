@@ -48,6 +48,4 @@ R20. A package manager is used when one exists (`winget` on Windows, `brew` on M
 
 ## Known failures
 
-- In the terminal, a failure in a prerequisite step does not stop the install (see `cli-install.md`).
-- The `pc` command shows `null` (cannot check) as ✗, the same as missing (`packages/cli/src/commands/pc.ts:26`).
-- The item sheet shown for another system assumes `brew` is present (`packages/cli/src/commands/catalog.ts:131`). The spec for this behavior is missing.
+None.

@@ -41,4 +41,3 @@ R9. `decodeCode` does not limit the code length or the number of ids.
 
 - `scripts/community.mjs:25` extracts the code with `/\b(?:SA|PLUG|PAC)-[A-Za-z0-9_-]+/i`, without `+`, `/` and `=`. A code pasted in standard base64 comes out cut and the showcase reads another list or `[]`.
 - `apps/web/src/lib/codes.ts:6` accepts any `marca.prefixoCodigo` (`apps/web/src/lib/config.ts:52`). A prefix other than `SA`, `PLUG` and `PAC` generates a code that `decodeCode` does not read (`packages/core/src/codes.ts:6`).
-- `packages/core/src/codes.ts:21` does not validate the ids: an id outside the format generates a code that later decodes to `[]`.

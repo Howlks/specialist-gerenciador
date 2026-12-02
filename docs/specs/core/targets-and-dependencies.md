@@ -50,4 +50,4 @@ R19. The MCP connector (`expandIds`) uses `resolveTargets`: it accepts the same 
 
 ## Known failures
 
-- A dependency that is not in the catalog disappears without a warning: the item goes in without it and `why` points to an id that is not in `ids` (`packages/core/src/resolve.ts:66`, `:69`).
+None.

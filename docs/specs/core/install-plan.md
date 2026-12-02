@@ -4,7 +4,7 @@
 
 ## What it does
 
-Builds the list of steps of each item, the prerequisites and the warnings, for one system. It runs nothing: the terminal and the manager receive the plan and each runs it in its own way.
+Builds the list of steps of each item, the prerequisites and the warnings, for one system. It runs nothing: the terminal and the manager receive the plan and each runs it in its own way. No step pins a commit, version or hash yet: the clone takes HEAD and `npx`/`uvx` take the latest version; the existing clone of the same address is reused as it is (R24). Pinning `seg.commit`, exact versions and the commit check on update are `planned/security-phase-2.md` R2 to R4.
 
 ## Rules
 
@@ -53,6 +53,4 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 
 ## Known failures
 
-- No step pins a commit, version or hash: the clone takes HEAD and the `npx`/`uvx` commands take the latest version (`packages/core/src/plan.ts:118`, `:128`).
-- An existing clone of the same address is reused without updating and without checking whether it is whole or which commit it is on (`packages/core/src/node/clone.ts:61`).
 - The manager's base folder is a literal `'SpecialistAgent'` (`apps/gerenciador/src/agente/env.ts:63`), not the core's `BASE_DIR_NAME`.
