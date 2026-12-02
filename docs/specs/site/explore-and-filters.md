@@ -27,7 +27,7 @@ R17. Tie-break: `relevancia`, `atualizado`, `tamanho`, `contrib` and `novos` bre
 R18. Search score: each term is worth the best score among the fields, with weight 3 on the name, 2 on the tags and 1 on the text. A term that matches no field removes the item.
 R19. URL numbers: rounded; zero, negative or invalid becomes 0. Ceiling: `emin` and `emax` 10,000,000, `contrib` 100,000, `dias` 3650. A value outside the panel steps is valid (`dias=45`).
 R20. Count of each value: the entries that pass everything or only fail in their own group. The star ranges respect the chosen maximum.
-R21. Groups open from the start: `tipo`, `alvo`, `uso` and `so`. The others open when they already have a checked value on mount.
+R21. Groups open from the start: `tipo`, `alvo`, `uso` and `so`. The others open when they gain a checked value, also when it comes from the link or the saved filter after the first render.
 R22. A fixed group shows `?` when some item does not inform the data.
 R23. With the PC unknown, the panel shows the link to set it up.
 R24. Packs use the same panel without saving in the browser, without hiding new projects and without the "projetos novos" check (see [packs.md](packs.md)).
@@ -44,7 +44,7 @@ R24. Packs use the same panel without saving in the browser, without hiding new 
 
 ## Tests
 - `packages/core/test/filters.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk
-- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter
+- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter, a closed group that opens with a value from the link or the saved filter (R21)
 - `apps/web/test/logic.test.ts` — search, saved filter, count of hidden items
 - `apps/web/test/components.test.tsx` — count of hidden items with an empty search
 - R15 no test: the setup returns `matches` false (`apps/web/test/setup.ts:15`).

@@ -1,7 +1,7 @@
 'use client'
 // Filter panel for Explore and Packs: value groups with the count for each, ranges and marks.
 // The most used groups stay open; the others open with a click (or on their own, when they have a checked value).
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   CONTRIB_STEPS, DAY_STEPS, STAR_STEPS, toggle, activeFilterCount, facetValues,
   type Entry, type Facet, type Filter, type FilterResult,
@@ -22,6 +22,12 @@ const OPEN_FACETS: readonly Facet[] = ['tipo', 'alvo', 'uso', 'so']
 
 function Group({ titulo, ativos, aberto, children }: { titulo: string; ativos: number; aberto?: boolean; children: ReactNode }) {
   const [expanded, setExpanded] = useState(!!aberto || ativos > 0)
+  // The filter from the link or the saved one arrives after the first render: a group that gains a
+  // checked value opens. A closed group has no visible values to check, so this never reopens one the user closed.
+  const checked = ativos > 0
+  useEffect(() => {
+    if (checked) setExpanded(true)
+  }, [checked])
   return (
     <details className={s.grupo} open={expanded} onToggle={(e) => setExpanded(e.currentTarget.open)}>
       <summary>

@@ -54,6 +54,21 @@ describe('Explore', () => {
     expect(location.search).toContain('cabe=1')
   })
 
+  it('a group closed by default opens when the link or the saved filter checks one of its values', () => {
+    const details = (g: string) => screen.getByText(g, { selector: 'summary span' }).closest('details')!
+    history.replaceState(null, '', '/explorar?cat=design&seg=ok')
+    const { unmount } = render(<Providers><Explore /></Providers>)
+    expect(details('Categoria').open).toBe(true)
+    expect(details('Segurança').open).toBe(true)
+    expect(details('Licença').open).toBe(false)
+    unmount()
+    history.replaceState(null, '', '/explorar')
+    act(() => changeState((e) => ({ ...e, f: toSave({ ...emptyFilter(), f: { midia: ['video'] } }) })))
+    render(<Providers><Explore /></Providers>)
+    expect(details('Vídeo e prévia').open).toBe(true)
+    expect(details('Categoria').open).toBe(false)
+  })
+
   it('each requested group appears in the panel', () => {
     render(<Providers><Explore /></Providers>)
     for (const g of ['No meu computador', 'Tipo', 'Funciona com', 'Para que serve', 'Sistema', 'Placa de vídeo', 'Segurança', 'Vídeo e prévia', 'Licença', 'Linguagem do código', 'Tamanho para baixar', 'Internet', 'Conta ou chave']) {
