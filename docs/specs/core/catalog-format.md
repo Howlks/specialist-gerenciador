@@ -29,10 +29,10 @@ R15. A `dir` of `pip`, `repo` and `skilldir` outside `^[A-Za-z0-9._-]+$` or equa
 
 **What the build and the core fill in**
 
-R16. The build fills `os` (`win`, `mac`, `linux` at 1), and empty `deps` and `need` (`scripts/public-catalog.mjs:40-42`).
+R16. The build fills `os` (`win`, `mac`, `linux` at 1), and empty `deps` and `need` (`scripts/public-catalog.mjs:43-45`).
 R17. The core fills `limiteEstrelas` 500, `os`, `deps`, `need`, `cats`, `req` and a zeroed `gh` (`packages/core/src/catalog.ts:102-115`).
-R18. An item whose effective seal is `risco` (`seg.revisado.nivel` overrides `seg.nivel`) and that has no `avancado` gets `avancado: 1`, `risco` and `en.risco` with a fixed text (`scripts/public-catalog.mjs:26-32`).
-R19. The build removes the `risco` items from regular packs. An advanced-use pack stays the same. A regular pack in which every item is `risco` also stays the same (`scripts/public-catalog.mjs:57-62`).
+R18. An item whose effective seal is `risco` (`seg.revisado.nivel` overrides `seg.nivel`) and that has no `avancado` gets `avancado: 1`, `risco` and `en.risco` with a fixed text (`scripts/public-catalog.mjs:27-35`).
+R19. The build removes the `risco` items from regular packs. An advanced-use pack stays the same. A regular pack in which every item is `risco` keeps its items and its id and becomes advanced use: `avancado: 1`, with the default pack risk warning in `risco` and `en.risco` (`scripts/public-catalog.mjs:60-68`).
 
 ## Files
 
@@ -48,7 +48,7 @@ R19. The build removes the `risco` items from regular packs. An advanced-use pac
 ## Tests
 
 - `packages/core/test/core.test.ts` — the real catalog loads, advanced use, `packHasAdvanced`
-- `tests/test-security.mjs` — every item of the public catalog has `seg`; a risk item leaves the regular pack and the review puts it back
+- `tests/test-security.mjs` — every item of the public catalog has `seg`; a risk item leaves the regular pack and the review puts it back (`:144`); a regular pack whose items are all at risk becomes advanced use with the risk warning (`:166`)
 
 ## Known failures
 
@@ -57,4 +57,3 @@ R19. The build removes the `risco` items from regular packs. An advanced-use pac
 - `docs/CURATION.md:87` lists 6 themes; the catalog has 7 (`reversa` is missing).
 - The core does not reject an id that starts with `sa-`, `pac-` or `plug-` (`packages/core/src/catalog.ts:71`, `:92`). In a downloaded catalog, the terminal and the MCP connector read such an id as a setup code, and the item is not found (`packages/core/src/resolve.ts:35`).
 - No validation limits the values of `lvl` (`scripts/validate.mjs:18`). On the English site, a value without `en.niveis` and without a `lvl.*` key shows as it is, untranslated (`apps/web/src/lib/i18n/translate.ts:86-92`).
-- suspected: a regular pack in which every item is `risco` leaves the build unchanged (`scripts/public-catalog.mjs:61`); only the `packHasAdvanced` warning protects the person who installs.
