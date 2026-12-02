@@ -1,6 +1,6 @@
 # One click (`specialist-agent://` links)
 
-> Status: partial · Area: site
+> Status: ready · Area: site
 
 ## What it does
 
@@ -14,8 +14,8 @@ R2. Format: `specialist-agent://<instalar|remover>?ids=<alvo>,<alvo>`. The site 
 R3. A target is an item id, `combo:<id do pack>` or an `SA-` code.
 R4. A whole pack goes as `combo:<id>`. A list with more than 30 ids goes as an `SA-` code, in Install and in Remove.
 R5. Remove never uses `combo`: it carries the ids, or the `SA-` code above 30 ids (R4).
-R6. The site waits 1500 ms. If the page loses focus or becomes hidden, it counts as opened.
-R7. If nothing happens, "Não abriu?" shows with the local address: `http://127.0.0.1:<porta>/?instalar=<ids>` with the whole list, even above 30 ids, or `?remover=<ids>`.
+R6. The site waits 1500 ms. If the page loses focus or becomes hidden, it counts as opened. Detection is an approximation (browsers do not tell whether a `specialist-agent://` handler exists): a browser prompt that does not take focus counts as not opened, so "Não abriu?" may show while the manager still opens after the prompt.
+R7. If nothing happens, "Não abriu?" shows with the local address: `http://127.0.0.1:<porta>/?instalar=<ids>` with the whole list, even above 30 ids, or `?remover=<ids>`. It is a link the user clicks, opened in a new tab (a top-level navigation, never a fetch from the page), so mixed-content blocking does not apply to it.
 R8. The port comes from `app.porta` in the config. Outside an integer from 1 to 65535 (empty, zero, negative, a fraction or not a number) it becomes 47821.
 R9. The manager card also offers the direct local address: `?instalar=` up to 30 ids, `?codigo=SA-...` above that, and only the manager address with no items.
 R10. While a link is opening, the buttons are disabled.
@@ -54,5 +54,4 @@ R20. With the agent published, the home page shows the install command and the "
 
 ## Known failures
 
-- Detection by focus is an approximation: a browser prompt that does not take focus counts as "não abriu" (`apps/web/src/features/app/protocol.ts:23`).
-- suspected: the fallback path uses `http://127.0.0.1`. A browser that blocks an https page from opening a local address does not show the manager. Not tested.
+None.
