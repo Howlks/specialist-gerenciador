@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
+import { videoPlatform } from "../packages/core/src/media.ts";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -99,9 +100,8 @@ export function validatePreview(preview, where, { tamanho = publicSize } = {}) {
 
 // Creator videos: only YouTube or Instagram, always with title, creator, channel and the check date.
 // The site and the manager show their own card and only load the official player after the click.
+// The accepted links come from the core (videoPlatform), the same rule the screens use.
 export const MAX_VIDEOS = 6;
-export const URL_YOUTUBE = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/;
-export const URL_INSTAGRAM = /^https:\/\/www\.instagram\.com\/(?:p|reel)\/([\w-]{5,40})\/$/;
 const YOUTUBE_CHANNEL = /^https:\/\/www\.youtube\.com\/(?:@[\w.%-]{2,100}|channel\/UC[\w-]{22}|(?:c|user)\/[\w.%-]{1,100})$/;
 const INSTAGRAM_CHANNEL = /^https:\/\/www\.instagram\.com\/[\w.]{1,30}\/$/;
 
@@ -115,8 +115,9 @@ export function validateVideos(videos, where) {
     if (!v || typeof v !== "object") return errors.push(`${here}: precisa ser um objeto`);
     const known = ["url", "titulo", "criador", "canal", "idioma", "verificado"];
     for (const k of Object.keys(v)) if (!known.includes(k)) errors.push(`${here}: "${k}" não existe`);
-    const yt = URL_YOUTUBE.test(String(v.url || ""));
-    const ig = URL_INSTAGRAM.test(String(v.url || ""));
+    const platform = videoPlatform(v.url);
+    const yt = platform === "youtube";
+    const ig = platform === "instagram";
     if (!yt && !ig) errors.push(`${here}: "url" precisa ser https://www.youtube.com/watch?v=<id> ou https://www.instagram.com/p/<id>/`);
     if (seen.has(v.url)) errors.push(`${here}: vídeo repetido`);
     seen.add(v.url);

@@ -8,7 +8,7 @@ Rules shared by the site and the manager for showing the preview (before and aft
 
 ## Rules
 
-R1. Only two video formats are valid: `https://www.youtube.com/watch?v=<11 caracteres>` and `https://www.instagram.com/(p|reel)/<5 a 40 caracteres>/`.
+R1. Only two video formats are valid: `https://www.youtube.com/watch?v=<11 caracteres>` and `https://www.instagram.com/(p|reel)/<5 a 40 caracteres>/`. The rule lives once, in `videoPlatform` (`packages/core/src/media.ts:43`), and the build validation imports it.
 R2. The YouTube player is `https://www.youtube-nocookie.com/embed/<id>`. The Instagram one is `https://www.instagram.com/<p|reel>/<id>/embed`.
 R3. `PLAYER_ORIGINS` has only `https://www.youtube-nocookie.com` and `https://www.instagram.com`. The manager's `frame-src` is only this list. The site's adds `https://accounts.google.com` and `https://giscus.app`.
 R4. `videosToShow` drops links outside the format and puts first the videos in the page's language, then the ones without a language, then the ones in the other language.
@@ -29,7 +29,7 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 
 - `packages/core/src/media.ts:35`, `:43`, `:49` — `PLAYER_ORIGINS`, `videoPlatform`, `videoPlayer`
 - `packages/core/src/media.ts:59`, `:66` — `videosToShow`, `packVideos`
-- `scripts/validate.mjs:66` — `validatePreview`
+- `scripts/validate.mjs:67` — `validatePreview`
 - `scripts/validate.mjs:108` — `validateVideos`
 - `apps/web/src/lib/csp.ts:8` — the site's `frame-src`
 - `apps/web/src/features/media/VideoCard.tsx:13` — video card and list on the site
@@ -46,5 +46,4 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 
 - No item or pack has `previa` today, and the folder `apps/web/public/previas/` does not exist: only the empty state shows.
 - `docs/PREVIEW.md:88` says "the first video of each item"; the code cuts at 4 and takes the first one after the order by language (`packages/core/src/media.ts:70-73`).
-- The URL regexes are copied in `packages/core/src/media.ts:37-38` and `scripts/validate.mjs:103-104`, without a single source: if one changes alone, the build accepts a link that the screen drops.
 - suspected: the manager builds the preview address with `siteUrl(catalog)` (`apps/gerenciador/src/interface/src/lib/catalog.ts:57`), which uses `catalog.site` if it exists; any other origin there would be blocked by the CSP, which only allows `ORIGEM_SITE` (`apps/gerenciador/src/agente/servidor.ts:43-44`).

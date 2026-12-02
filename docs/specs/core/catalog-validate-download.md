@@ -50,4 +50,4 @@ R19. With `--atualizar`, the downloaded valid catalog is used and written to the
 
 - The downloaded catalog has no hash and no signature: whoever controls `SPECIALIST_CATALOG_URL` or the site can swap the install commands (`packages/core/src/catalog.ts:206`).
 - The manager does not use `downloadCatalog`: `refreshCatalog` does not check https, size or redirect and ignores `SPECIALIST_CATALOG_URL`. Its failures are in `manager/catalog-and-feed.md` (`apps/gerenciador/src/agente/catalog.ts:41-55`).
-- The core validation accepts `one` without `win` and without `mac`; the build validation requires both as text, but accepts empty text (`scripts/validate.mjs:12`).
+- The core validation accepts `one` without `win` and without `mac`; the build validation requires both as text, but accepts empty text (`scripts/validate.mjs:13`).

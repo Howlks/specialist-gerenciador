@@ -24,7 +24,7 @@ R9. `decodeCode` does not limit the code length or the number of ids.
 - `packages/core/src/codes.ts:21` — `encodeSetup`
 - `packages/core/src/codes.ts:25` — `isSetupCode`
 - `packages/core/src/codes.ts:30` — `decodeCode`; uses only `btoa`, `atob` and `TextEncoder` (:9-19), without `Buffer`
-- `scripts/validate.mjs:24` — `validateId`, which rejects an id with a code prefix (:26); called for items at :160 and for packs at :186
+- `scripts/validate.mjs:25` — `validateId`, which rejects an id with a code prefix (:27); called for items at :161 and for packs at :187
 - `apps/web/src/lib/codes.ts:6` — the site generates the code with the prefix from `marca.prefixoCodigo`
 - `scripts/community.mjs:25` — `issueCode` takes the code out of the issue text
 

@@ -25,9 +25,9 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 ## Files
 
-- `scripts/validate.mjs:149` — `validateCatalog`
-- `scripts/validate.mjs:24` — `validateId`; `:33` — `validateAdvanced`
-- `scripts/validate.mjs:66` — `validatePreview`; `:108` — `validateVideos`; `:134` — `validateFilters`
+- `scripts/validate.mjs:150` — `validateCatalog`
+- `scripts/validate.mjs:25` — `validateId`; `:34` — `validateAdvanced`
+- `scripts/validate.mjs:67` — `validatePreview`; `:108` — `validateVideos`; `:135` — `validateFilters`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:38` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
@@ -40,9 +40,9 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 ## Known failures
 
-- `one` accepts `win` or `mac` as empty text (`scripts/validate.mjs:12`). The items `claude-squad`, `aoe`, `radare2` and `binwalk` have an empty `win` (`data/catalogo.json:3218`, `:3269`, `:6770`, `:7437`): on Windows they become "sem comando" (no command).
-- Without the `en.prerequisitos` block, a prerequisite with no English explanation passes (`scripts/validate.mjs:155`). Today the block exists in the catalog.
-- The real length of the clip is not measured: the declared `segundos` is what counts (`scripts/validate.mjs:87-88`).
-- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:157`, `:164`, `:185`).
+- `one` accepts `win` or `mac` as empty text (`scripts/validate.mjs:13`). The items `claude-squad`, `aoe`, `radare2` and `binwalk` have an empty `win` (`data/catalogo.json:3218`, `:3269`, `:6770`, `:7437`): on Windows they become "sem comando" (no command).
+- Without the `en.prerequisitos` block, a prerequisite with no English explanation passes (`scripts/validate.mjs:156`). Today the block exists in the catalog.
+- The real length of the clip is not measured: the declared `segundos` is what counts (`scripts/validate.mjs:88-89`).
+- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:158`, `:165`, `:186`).
 - The validation does not check whether the commands pin a version, nor whether the `repo` still belongs to the same owner.
 - There are two validations with different rules (this one and the core one). Only the core enforces a safe `dir` and non-empty `pkgs` in pip/repo/skilldir, non-empty `env`, `versao` and the type of `limiteEstrelas` (`packages/core/src/catalog.ts:44-48`, `:58-63`, `:79`). A downloaded catalog only goes through the core one.
