@@ -27,6 +27,7 @@ R17. Affiliates on `/apoie`: "GPU na nuvem" ("Cloud GPU") in both languages; Ama
 R18. The affiliate notice is `en.avisoAfiliado` in English (if present), else `afiliados.aviso`, else the default text `afil.default`.
 R19. `/apoie` also shows "Outras formas de ajudar" ("Other ways to help") (star on the repository, `/setup` and the `CONTRIBUTING.md` of `v3`) and the link to the transparency page.
 R20. The Pix key is not validated: any non-empty text turns Pix on.
+R21. The legal pages (transparency, terms and privacy) name only the support channels turned on here; with none, they say donations are not open yet (`site/legal-pages.md` R21).
 
 ## Files
 - `apps/web/src/features/support/pix.ts:32` — BR Code and CRC
@@ -43,10 +44,10 @@ R20. The Pix key is not validated: any non-empty text turns Pix on.
 - `apps/web/test/logic.test.ts` — CRC of the Central Bank example and a well-formed code
 - `apps/web/test/components.test.tsx` — `/apoie` with and without Pix, Sponsors and affiliate; footer link; top button hidden without support (only `Header`)
 - `apps/web/test/texts.test.ts` — "em breve" only on the Apoie page
+- `apps/web/test/legal.test.ts` — the legal pages name only the channels turned on (R21)
 - No test: `SupportBanner`, the `Terminal` support button, the window, the on-demand QR loading and the drawer affiliates.
 
 ## Known failures
 - `.github/FUNDING.yml` points to `/apoie`, which today only shows "em breve".
-- Transparency says without condition that donations go through GitHub Sponsors and Pix (`apps/web/src/features/legal/transparency.ts:15` and `:42`), even with both turned off.
 - The Pix key is not validated (`apps/web/src/lib/config.ts:55`, `apps/web/src/features/support/pix.ts:33`): a wrong key generates a BR Code with no error on screen.
 - The message "O apoio ainda não foi configurado." (`apps/web/src/features/support/SupportDialog.tsx:65`) does not show in practice: every button that opens the window requires `hasSupport`.

@@ -1,6 +1,6 @@
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
 import { hasKey } from '@/lib/i18n/texts'
-import { contact, esc, language, text, type LegalContext, type GeneratedPage } from './common'
+import { contactPhrase, esc, language, text, type LegalContext, type GeneratedPage } from './common'
 
 // Security page: curation, the automatic check with the 8 checks, what happens with a risk,
 // how the app protects the user and how to report a problem. The checks and the warnings use the same
@@ -69,7 +69,7 @@ ${notices}
 <h2>5. What the check can't guarantee</h2>
 <p>Stars and an automatic check are not a security audit. A project can change after the last check, and a bot doesn't understand everything. Before installing, review the commands and the project page, and install only what you'll use.</p>
 <h2>6. Found a security problem?</h2>
-<p>Write to ${contact(cfg, lang)} and tell us what you found, in which project or part of ${n}, and how to reproduce it. We reply within 72 hours.</p>
+<p>Write to us ${contactPhrase(cfg, lang, "at")} and tell us what you found, in which project or part of ${n}, and how to reproduce it. We reply within 72 hours.</p>
 <ul>
 <li>Please don't make the problem public before it's fixed.</li>
 <li>If the problem is in the code of a catalog project, please also tell its authors on GitHub.</li>
@@ -122,7 +122,7 @@ ${notices}
 <h2>5. O que a checagem não garante</h2>
 <p>Estrelas e checagem automática não são auditoria de segurança. Um projeto pode mudar depois da última checagem, e um robô não entende tudo. Antes de instalar, confira os comandos e a página do projeto, e instale só o que você vai usar.</p>
 <h2>6. Encontrou um problema de segurança?</h2>
-<p>Escreva para ${contact(cfg, lang)} contando o que encontrou, em qual projeto ou parte do ${n}, e como reproduzir. Respondemos em até 72 horas.</p>
+<p>Escreva ${contactPhrase(cfg, lang, "para")} contando o que encontrou, em qual projeto ou parte do ${n}, e como reproduzir. Respondemos em até 72 horas.</p>
 <ul>
 <li>Pedimos que não divulgue o problema antes da correção.</li>
 <li>Se o problema estiver no código de um projeto do catálogo, avise também os autores dele no GitHub.</li>

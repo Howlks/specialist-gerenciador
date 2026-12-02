@@ -1,4 +1,4 @@
-import { studentAreaOn, esc, language, hasSale, type LegalContext, type GeneratedPage } from './common'
+import { studentAreaOn, esc, language, hasSale, supportNames, type LegalContext, type GeneratedPage } from './common'
 
 // How the project sustains itself: donations and flagged affiliate links. No ads and no paid sponsorship.
 export function transparencyPage(ctx: LegalContext): GeneratedPage {
@@ -7,12 +7,14 @@ export function transparencyPage(ctx: LegalContext): GeneratedPage {
   const n = esc(cfg.marca.nome);
   const student = studentAreaOn(cfg);
   const sale = hasSale(ctx);
+  // Donations: only the support channels turned on in `apoio`; with none, they are not open yet.
+  const names = esc(supportNames(cfg, lang));
   if (lang === "en") {
     const corpo = `
 <p>${n} is free, open source and ad-free. This page shows, with no fine print, where the money that keeps the project going comes from and what is never for sale.</p>
 <h2>Where the money comes from</h2>
 <ul>
-<li><b>Donations.</b> Through GitHub Sponsors and Pix, on the <a href="/apoie?lang=en">support page</a>. Donors don't get a better spot in the catalog.</li>
+<li><b>Donations.</b> ${names ? `Through ${names}, on the <a href="/apoie?lang=en">support page</a>.` : `Donations are not open yet. When they open, the ways to support show on the <a href="/apoie?lang=en">support page</a>.`} Donors don't get a better spot in the catalog.</li>
 <li><b>Affiliate links.</b> When an app doesn't run on your computer, the website may suggest a graphics card rented by the hour or the part you're missing. These links are marked as affiliate links. Your price doesn't change.</li>
 ${sale ? "<li><b>Courses.</b> Courses made by our own team, with video lessons and PDFs. You have 7 days to cancel a purchase and get your money back.</li>\n" : ""}</ul>
 <h2>No ads</h2>
@@ -39,7 +41,7 @@ ${sale ? "<li><b>Courses.</b> Courses made by our own team, with video lessons a
 <p>O ${n} é gratuito, de código aberto e sem anúncios. Esta página mostra, sem letra miúda, de onde vem o dinheiro que mantém o projeto e o que nunca está à venda.</p>
 <h2>De onde vem o dinheiro</h2>
 <ul>
-<li><b>Doações.</b> Pelo GitHub Sponsors e por Pix, na <a href="/apoie">página de apoio</a>. Quem doa não ganha posição na vitrine.</li>
+<li><b>Doações.</b> ${names ? `Por ${names}, na <a href="/apoie">página de apoio</a>.` : `As doações ainda não estão abertas. Quando abrirem, as formas de apoiar aparecem na <a href="/apoie">página de apoio</a>.`} Quem doa não ganha posição na vitrine.</li>
 <li><b>Links de afiliado.</b> Quando um programa não roda no seu computador, o site pode sugerir uma placa de vídeo alugada por hora ou a peça que falta. Esses links aparecem marcados como link de afiliado. O preço para você não muda.</li>
 ${sale ? "<li><b>Cursos.</b> Cursos feitos pela própria equipe, com aulas em vídeo e PDFs. Você tem 7 dias para desistir da compra e receber o dinheiro de volta.</li>\n" : ""}</ul>
 <h2>Sem anúncios</h2>
