@@ -61,7 +61,7 @@ R12. Without the `claude` command, a change to `~/.claude.json` or `~/.claude/se
 
 - Each file is exercised in the tests of the feature that owns it, with a fake home folder (`apps/gerenciador/tests/agente/*.test.ts`).
 - `apps/gerenciador/tests/agente/core.test.ts:386` — unreadable file is not rewritten, BOM, `.sa-bak`, mode kept and `disabled/mcp.json` with mode 600 (R6, R7, R11).
-- `packages/cli/test/agent.test.ts:645` — Linux shortcuts, icon, remove without and with `--tudo`; `:728` — "remove --tudo does not delete what the user stashed": the refusal (R8).
+- `packages/cli/test/agent.test.ts:675` — Linux shortcuts, icon, remove without and with `--tudo`; `:758` — "remove --tudo does not delete what the user stashed": the refusal (R8).
 - `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — rename, temporary file removed on failure and orphan temporary file deleted on the next write, and `agente.json`, `janelas.json`, `atual.json` and `iniciar.mjs` replaced whole (R6); `editConfig` with another program writing in between (R12); `packages/core/test/atomic-write.test.ts` covers the same in the core and `packages/cli/test/atomic-write.test.ts`, the install and the loader (with the folder flushed after the rename on Mac and Linux).
 - Of R7, only the read before rewriting has a test.
 

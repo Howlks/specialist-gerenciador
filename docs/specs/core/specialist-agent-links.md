@@ -35,7 +35,7 @@ R19. On Mac, if `osacompile` fails, the install goes on without the link and war
 - `packages/cli/src/commands/link.ts:11` — the `link` command
 - `packages/cli/src/args.ts:126` — `checkFlags`, which always accepts `ajuda` and `versao`
 - `packages/cli/src/agent/systems.ts:14` — protocol key and command on Windows (lines 218 and 220)
-- `packages/cli/src/agent/systems.ts:326` — Mac applet and Linux `.desktop` (line 385)
+- `packages/cli/src/agent/systems.ts:344` — Mac applet and Linux `.desktop` (line 403)
 - `packages/cli/src/agent/installation.ts:198` — `registerProtocol` and `removeProtocol` (`:222`)
 
 ## Tests

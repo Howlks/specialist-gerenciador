@@ -62,7 +62,7 @@ describe('Windows: a user key (HKCU), never a machine key', () => {
     const without = windowsSetupScript({ ...target, protocolo: false })
     expect(without).not.toContain('URL Protocol')
     expect(without).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent' -Recurse -Force")
-    expect(windowsRemoveScript('C:\\B')).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent' -Recurse -Force")
+    expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent' -Recurse -Force")
   })
 
   it('configure and remove send the script to a fake PowerShell', () => {
