@@ -35,6 +35,13 @@ describe('--versao together with a command', () => {
     expect(errors).toEqual([])
   })
 
+  it('link <url> -v only shows the version and does not open the link', async () => {
+    expect(await run(['link', 'specialist-agent://instalar?ids=ollama', '-v'])).toBe(0)
+    expect(output).toHaveLength(1)
+    expect(output[0]).toMatch(/^Specialist Agent \S+$/)
+    expect(errors).toEqual([])
+  })
+
   it('--ajuda beats --versao', async () => {
     expect(await run(['catalogo', '-v', '-h'])).toBe(0)
     expect(output.length).toBeGreaterThan(1)
