@@ -25,7 +25,7 @@ R11. The Release carries the `.tgz` and `SHA256SUMS.txt`, marked as the latest. 
 R12. The `npm` job only runs with `SA_NPM=ligado`. It refuses a tag outside `vX.Y.Z`. It downloads only the `.tgz` and `SHA256SUMS.txt` from the Release, checks them with `sha256sum -c` and publishes that file.
 R13. Publishing to npm uses OIDC (trusted publishing), with no stored token, with provenance (`publishConfig.provenance`).
 R14. A version that is already on npm is skipped. The `npm` field of "Run workflow" publishes an already released tag (format `vX.Y.Z`).
-R15. The `site` job calls "Publicar o site" on the new tag. It depends only on `versao` and `lancar`: with `SA_NPM` off, the version goes out in the Release and on the site, but not on npm. "Publicar o site" repeats the `SA_AUTOMACAO` gate and runs `npm run build`, which runs `scripts/maintenance.mjs` at the end.
+R15. The `site` job calls "Publicar o site" on the new tag. It depends only on `versao` and `lancar`: with `SA_NPM` off, the version goes out in the Release and on the site, but not on npm. "Publicar o site" repeats the `SA_AUTOMACAO` gate and runs `npm run build` with `MANUTENCAO=1`, so `scripts/maintenance.mjs` applies maintenance mode there when `data/manutencao.json` has it on. The `testar` job does not set the variable: it tests the real site even with maintenance on.
 R16. Permissions: the workflow has only `contents: write`; the `npm` job switches to `contents: read` and `id-token: write`. One run at a time (`concurrency: lancar-versao`, without canceling the one running).
 R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that builds the package.
 
@@ -45,7 +45,6 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that bui
 
 ## Known failures
 
-- With `data/manutencao.json` on, the `testar` job runs the build with the maintenance notice in place of the pages, and the exported site tests fail (`scripts/maintenance.mjs:16`, `apps/web/test/export.test.ts`). Releasing a version requires turning maintenance off first.
 - The written address is still `HerbertJulio/specialist-agent` (`scripts/link-agent-release.mjs:17`). This is the transition described in `docs/PUBLISHING.md`; it depends on the GitHub redirect.
 - The `.tgz` and `SHA256SUMS.txt` are not signed (see `supply-chain.md`).
 - The robot commits and pushes straight to the product branch (`.github/workflows/lancar-versao.yml:126`).

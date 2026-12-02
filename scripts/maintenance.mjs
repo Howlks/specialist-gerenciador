@@ -1,34 +1,44 @@
 #!/usr/bin/env node
-// Site maintenance mode. With "ligada": true in data/manutencao.json, replaces every page of the exported
-// site (apps/web/out) with a maintenance notice. What the manager and the installers read
-// stays the same: app.json, catalog.json, cursos.json, instalar.sh and instalar.ps1.
-// Runs in the Actions that publish the site and never in Validar, which tests the real site.
+// Site maintenance mode. With "ligada": true in data/manutencao.json and MANUTENCAO=1 in the environment, replaces
+// the pages of the exported site (apps/web/out) with a maintenance notice in Portuguese and English. The legal pages
+// (terms, privacy, transparency, security, in both languages) stay live. What the manager and the installers read
+// stays the same: app.json, catalog.json, cursos.json, instalar.sh and instalar.ps1; robots.txt and
+// .well-known/security.txt stay too. sitemap.xml keeps only the pages that stay live, and the navigation data
+// (*.txt) of the replaced pages is deleted, so their real content does not leak.
+// The build step of "Publicar o site" sets MANUTENCAO=1; Validar, the tests of "Lançar versão" and a local build do not.
 // To publish in maintenance from your computer: MANUTENCAO=1 npm run build && npm run publicar.
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = join(ROOT, "apps", "web", "out");
-const CONFIG = join(ROOT, "data", "manutencao.json");
+const DEFAULT_TEXT = "O site volta em breve.";
+const DEFAULT_TEXT_EN = "The site will be back soon.";
+const DEFAULT_BRAND = "Specialist Agent";
+// Route groups of apps/web whose pages stay live in maintenance.
+const LEGAL_GROUPS = ["(legal-pt)", "(legal-en)"];
 
-const config = existsSync(CONFIG) ? JSON.parse(readFileSync(CONFIG, "utf8")) : {};
-const publishing = process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_WORKFLOW !== "Validar";
-if (!config.ligada || !(publishing || process.env.MANUTENCAO === "1")) process.exit(0);
-if (!existsSync(SITE)) {
-  console.error("Falta apps/web/out. Rode o build antes.");
-  process.exit(1);
-}
+/** The mode acts only when ligada is the boolean true and the publish step asked for it (MANUTENCAO=1). */
+export const shouldApply = (config, env) => config?.ligada === true && env?.MANUTENCAO === "1";
 
 const escapeText = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const text = escapeText(config.texto || "O site volta em breve.");
-const page = `<!doctype html>
+
+/** The notice page: Portuguese first, then English (lang="en"), like the 404. Brand and e-mail come from data/config.json. */
+export function noticePage({ texto, textoEn, marca, email } = {}) {
+  const brand = escapeText(marca || DEFAULT_BRAND);
+  const text = escapeText(texto || DEFAULT_TEXT);
+  const textEn = escapeText(textoEn || DEFAULT_TEXT_EN);
+  const mail = email ? escapeText(email) : "";
+  const contact = mail
+    ? `\n  <p class="contato">Fale com a gente pelo <a href="mailto:${mail}">${mail}</a><span class="en" lang="en">Talk to us at <a href="mailto:${mail}">${mail}</a></span></p>`
+    : "";
+  return `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Em manutenção · Specialist Agent</title>
+<title>Em manutenção · Under maintenance · ${brand}</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#f3f3f0;--card:#fdfdfb;--ink:#17191c;--ink2:#5b6169;--line:#dcddd6;--acc:#b05a22;--link:#8f4719;--tag-bg:#f4e4d7;--tag-ink:#8f4719;--shadow:0 1px 2px rgba(23,25,28,.06),0 6px 18px rgba(23,25,28,.06);color-scheme:light}
@@ -41,34 +51,120 @@ main{width:100%;max-width:460px;background:var(--card);border:1px solid var(--li
 .marca svg{width:36px;height:36px;flex:none}
 .tag{display:table;margin:22px auto 0;font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--tag-ink);background:var(--tag-bg);border-radius:999px;padding:7px 11px}
 h1{margin:14px 0 8px;font-size:24px;line-height:1.25;letter-spacing:-.015em;text-wrap:balance}
+h1 .en{display:block;margin-top:6px;font-size:17px;font-weight:600;color:var(--ink2)}
 p{margin:0;color:var(--ink2)}
+p+p{margin-top:8px}
 .contato{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.contato .en{display:block;margin-top:4px}
 a{color:var(--link);font-weight:600;text-underline-offset:2px}
 a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
 </style>
 </head>
 <body>
 <main>
-  <span class="marca"><svg viewBox="5 10.9 54 54" aria-hidden="true"><polygon points="32,13 54,25.7 32,38.4 10,25.7" fill="#FFB25E" stroke="#FFB25E" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,25.7 32,38.4 32,62.8 10,50.1" fill="#F07B1F" stroke="#F07B1F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="32,38.4 54,25.7 54,50.1 32,62.8" fill="#C7570F" stroke="#C7570F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,31.9 32,44.6 32,48.8 10,36.1" fill="#FFF4E8"/><polygon points="32,44.6 54,31.9 54,36.1 32,48.8" fill="#F1D4BB"/><polygon points="10,39.3 32,52 32,56.2 10,43.5" fill="#FFF4E8"/><polygon points="32,52 54,39.3 54,43.5 32,56.2" fill="#F1D4BB"/></svg><span>Specialist Agent</span></span>
-  <span class="tag">Em manutenção</span>
-  <h1>Estamos preparando uma versão nova</h1>
+  <span class="marca"><svg viewBox="5 10.9 54 54" aria-hidden="true"><polygon points="32,13 54,25.7 32,38.4 10,25.7" fill="#FFB25E" stroke="#FFB25E" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,25.7 32,38.4 32,62.8 10,50.1" fill="#F07B1F" stroke="#F07B1F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="32,38.4 54,25.7 54,50.1 32,62.8" fill="#C7570F" stroke="#C7570F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,31.9 32,44.6 32,48.8 10,36.1" fill="#FFF4E8"/><polygon points="32,44.6 54,31.9 54,36.1 32,48.8" fill="#F1D4BB"/><polygon points="10,39.3 32,52 32,56.2 10,43.5" fill="#FFF4E8"/><polygon points="32,52 54,39.3 54,43.5 32,56.2" fill="#F1D4BB"/></svg><span>${brand}</span></span>
+  <span class="tag">Em manutenção · <span lang="en">Under maintenance</span></span>
+  <h1>Estamos preparando uma versão nova <span class="en" lang="en">We are preparing a new version</span></h1>
   <p>${text}</p>
-  <p class="contato">Fale com a gente pelo <a href="mailto:hello@howlks.com">hello@howlks.com</a></p>
+  <p lang="en">${textEn}</p>${contact}
 </main>
 </body>
 </html>
 `;
+}
 
-let swapped = 0;
-const replace = (folder) => {
-  for (const name of readdirSync(folder)) {
-    const filePath = join(folder, name);
-    if (statSync(filePath).isDirectory()) replace(filePath);
-    else if (name.endsWith(".html")) {
-      writeFileSync(filePath, page);
-      swapped++;
+/** The pages that stay live: the route folders of the legal groups of apps/web (termos, terms, privacidade...). */
+export function legalPages(appDir) {
+  const pages = [];
+  for (const group of LEGAL_GROUPS) {
+    const folder = join(appDir, group);
+    if (!existsSync(folder)) continue;
+    for (const name of readdirSync(folder)) if (statSync(join(folder, name)).isDirectory()) pages.push(name);
+  }
+  return pages;
+}
+
+/** Keeps in the sitemap only the <url> entries of the pages that stay live; the others now answer with the noindex notice. */
+export function filterSitemap(xml, keep) {
+  return xml.replace(/[ \t]*<url>[\s\S]*?<\/url>\r?\n?/g, (entry) => {
+    const loc = /<loc>([^<]*)<\/loc>/.exec(entry)?.[1] || "";
+    let path = "";
+    try {
+      path = new URL(loc).pathname.replace(/^\/+|\/+$/g, "");
+    } catch {
+      return "";
     }
+    return keep.has(path) ? entry : "";
+  });
+}
+
+const isNavigationData = (name) => name.startsWith("__next.");
+
+/**
+ * Applies the mode to an exported site: every .html outside the kept pages becomes the notice (404.html included),
+ * the navigation data (*.txt) of those pages is deleted and sitemap.xml keeps only the kept pages. Other files
+ * (robots.txt, .well-known/security.txt, the JSON and the installers) do not change.
+ */
+export function applyMaintenance(site, page, keepPages = []) {
+  const keep = new Set(keepPages);
+  let replaced = 0;
+  let removed = 0;
+  const walk = (folder, top, insideNavigation) => {
+    const names = readdirSync(folder);
+    for (const name of names) {
+      const filePath = join(folder, name);
+      if (top && keep.has(name)) continue; // the folder of a kept page (termos/index.html and its navigation data)
+      if (statSync(filePath).isDirectory()) {
+        if (top && name === "_next") continue; // scripts and styles, still used by the kept pages
+        walk(filePath, false, insideNavigation || isNavigationData(name));
+        continue;
+      }
+      if (name.endsWith(".html")) {
+        if (top && keep.has(name.slice(0, -5))) continue;
+        writeFileSync(filePath, page);
+        replaced++;
+      } else if (name.endsWith(".txt")) {
+        const base = name.slice(0, -4);
+        const pageData = names.includes(base + ".html") && !(top && keep.has(base));
+        if (insideNavigation || isNavigationData(name) || pageData) {
+          unlinkSync(filePath);
+          removed++;
+        }
+      }
+    }
+  };
+  walk(site, true, false);
+  const sitemap = join(site, "sitemap.xml");
+  if (existsSync(sitemap)) writeFileSync(sitemap, filterSitemap(readFileSync(sitemap, "utf8"), keep));
+  return { replaced, removed };
+}
+
+const readJson = (file) => {
+  try {
+    return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+  } catch {
+    return {};
   }
 };
-replace(SITE);
-console.log(`Modo manutenção: ${swapped} páginas trocadas pelo aviso.`);
+
+/** Runs the mode on a repository folder; returns the exit code. */
+export function run({ root = ROOT, env = process.env, log = console.log, warn = console.error } = {}) {
+  const configFile = join(root, "data", "manutencao.json");
+  const config = existsSync(configFile) ? JSON.parse(readFileSync(configFile, "utf8")) : {};
+  if ("ligada" in config && typeof config.ligada !== "boolean") warn(`data/manutencao.json: "ligada" must be true or false, got ${JSON.stringify(config.ligada)}; maintenance stays off.`);
+  if (!shouldApply(config, env)) return 0;
+  const site = join(root, "apps", "web", "out");
+  if (!existsSync(site)) {
+    warn("apps/web/out is missing. Run the build first.");
+    return 1;
+  }
+  // A config read failure must not break the build: the notice goes out with the default brand and no contact line.
+  const siteConfig = readJson(join(root, "data", "config.json"));
+  const page = noticePage({ texto: config.texto, textoEn: config.textoEn, marca: siteConfig.marca?.nome, email: siteConfig.responsavel?.email });
+  const kept = legalPages(join(root, "apps", "web", "src", "app"));
+  const { replaced, removed } = applyMaintenance(site, page, kept);
+  log(`Maintenance mode: ${replaced} pages replaced by the notice, ${removed} navigation files removed; live: ${kept.join(", ") || "none"}.`);
+  return 0;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exit(run());
