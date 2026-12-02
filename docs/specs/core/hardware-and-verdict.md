@@ -9,7 +9,7 @@ Detects the computer's GPU and memory and says whether each item runs well on it
 ## Rules
 
 R1. Windows and Linux: tries `nvidia-smi` first; on Windows, if it fails, tries `C:\Program Files\NVIDIA Corporation\NVSMI\nvidia-smi.exe`. With a response, the brand is `nvidia`, the VRAM is that of the largest NVIDIA card and cards of other brands are not looked at.
-R2. Windows without `nvidia-smi`: `Win32_VideoController` through PowerShell. A model that is in the `parseGPU` table gets the table's VRAM. Outside the table, it uses `AdapterRAM`, and 3.9 GB or more becomes 4. The value is always marked as approximate (`approx`).
+R2. Windows without `nvidia-smi`: `Win32_VideoController` through PowerShell. A model that is in the `parseGPU` table gets the table's VRAM. Outside the table, it uses `AdapterRAM`, and 3.9 GB or more becomes 4. Only then it reads the display adapter keys in the registry (`HardwareInformation.qwMemorySize`, 64 bits, read only): an entry whose `DriverDesc` equals the card name gives its real memory and the 4 GB note goes away; without it, 4 GB and the note stay. The value is always marked as approximate (`approx`).
 R3. Mac: `system_profiler SPDisplaysDataType -json` (waits 30 s). On `arm64` without a response, it assumes an Apple chip.
 R4. Linux without `nvidia-smi`: `lspci`; without `lspci`, reads the vendor in `/sys/bus/pci/devices`. A dedicated AMD card reads the VRAM in `/sys/class/drm`.
 R5. With several cards, the main one is NVIDIA, then Apple, then the one with the most memory.
@@ -20,7 +20,7 @@ R9. An item with `req.from` inherits the verdict of the item it points to; the t
 R10. An item without a version for the system: `no`. An item without `app` in `env`: `addon`. An item without `req.v` and without `req.r`: `ok`.
 R11. No known PC: `none`. A Mac with an Apple chip and no RAM given: `none`.
 R12. On Mac, the usable video memory is 65% of the RAM, rounded down.
-R13. Wrong brand or VRAM below the minimum: `no`, or `slow`/`ok` if the item runs on the processor (`cpu`, `cpuFast`). Without `req.v`, the minimum is 1 GB.
+R13. Wrong brand or VRAM below the minimum: `no`, or `slow`/`ok` if the item runs on the processor (`cpu`, `cpuFast`). Without `req.v`, the minimum is 1 GB, also in the text ("Pede pelo menos 1 GB").
 R14. VRAM below the ideal or RAM below the recommended: `slow`.
 R15. `torchFor` returns `cuda` only with NVIDIA on Windows or Linux; otherwise `cpu`.
 R16. `--gpu` with a brand different from the detected one clears the name and leaves the VRAM open (`null`). `--gpu none` sets VRAM to 0.
@@ -32,8 +32,9 @@ R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, a
 
 ## Files
 
-- `packages/core/src/hardware.ts:199` — `verdict`; `:176` `applyOverrides`; `:230` `torchFor`; `:39` `parseGPU`
-- `packages/core/src/node/hardware.ts:115` — `detectHardware`; `:74` `nvidia-smi`
+- `packages/core/src/hardware.ts:223` — `verdict`; `:200` `applyOverrides`; `:254` `torchFor`; `:39` `parseGPU`
+- `packages/core/src/node/hardware.ts:119` — `detectHardware`; `:74` `nvidia-smi`; `:40` — the registry query
+- `packages/core/src/hardware.ts:123` — `parseWinRegistryVram`; `:134` — `parseWinVideo`
 - `packages/core/src/plan.ts:170` — warning for an item that does not run
 - `packages/cli/src/commands/catalog.ts:117` — verdict in `catalogo <id>`
 - `packages/cli/src/mcp/tools.ts:236` — `check_pc`; `:201` PC kept in the session
@@ -43,14 +44,12 @@ R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, a
 
 ## Tests
 
-- `packages/core/test/core.test.ts` — verdicts, detection per system with a fake `run`, overrides (`:274-275` brand change and `none`)
+- `packages/core/test/core.test.ts` — verdicts (the 1 GB minimum without `req.v`), detection per system with a fake `run` (the registry memory of a Windows card outside the table, and 4 GB with the note without it), overrides (`:274-275` brand change and `none`)
 - `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`; the site's verdict equal to the core's in 4 profiles (`:87-94`)
 - No test for the manager's copy.
 
 ## Known failures
 
-- On Windows without `nvidia-smi`, a card whose model is not in the `parseGPU` table gets at most 4 GB; only the note warns (`packages/core/src/hardware.ts:119-122`). This also applies to NVIDIA when `nvidia-smi` is missing.
 - The verdict exists in three hand-written copies (core, site and manager), and the repository rule asks for a single one, in `packages/core`.
 - The manager does not follow R11: a Mac with an Apple chip and no RAM gives `v = 0` and comes out `no` or the processor verdict, never `none` (`apps/gerenciador/src/interface/src/lib/verdict.ts:19-22`). Today this is hard to reach, because the `hw-worker` fills in the RAM.
 - The manager does not follow the text of R9: it inherits the verdict without "Depende do" ("Depends on") (`apps/gerenciador/src/interface/src/lib/verdict.ts:15`).
-- An item without `req.v` and without `cpu` shows "Pede pelo menos undefined GB" (`packages/core/src/hardware.ts:222`). Today the items without `req.v` have `cpu`.

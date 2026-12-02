@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { advancedItems, advancedText, catalogUrl, downloadCatalog, indexCatalog, isAdvanced, matchesSearch, normalizeCatalog, packHasAdvanced, resolveChoice, validateCatalog } from '../src/catalog.ts'
 import { decodeCode, encodeSetup, isSetupCode } from '../src/codes.ts'
-import { applyOverrides, parseGPU, parseOS, pcKnown, torchFor, verdict } from '../src/hardware.ts'
+import { applyOverrides, parseGPU, parseOS, parseWinRegistryVram, pcKnown, torchFor, verdict, WIN_4GB_NOTE } from '../src/hardware.ts'
 import { loadCatalog } from '../src/node/catalog.ts'
 import { detectHardware } from '../src/node/hardware.ts'
 import { buildPlan as buildPlanReal, cmdQuotes, isManual, itemSteps as itemStepsReal, marketplaceState, runText, winMcp } from '../src/plan.ts'
@@ -239,6 +239,8 @@ describe('core', () => {
     eq(verdict(byId.ollama, { os: 'mac', brand: 'apple', vram: null, ram: null }, byId).t, 'Informe a memória do Mac', 'Mac sem RAM: pede a memória')
     eq(verdict(byId.superpowers, profiles.intel, byId).k, 'addon', 'plugin do Claude roda em qualquer PC')
     ok(!pcKnown({ brand: 'nvidia', vram: null }) && pcKnown({ brand: 'apple', vram: null }), 'pcKnown igual ao site')
+    const noMin = verdict({ id: 'x', env: ['app'], req: { r: 4, gpu: 'any' } } as any, { os: 'win', brand: 'nvidia', vram: 0, ram: 16 }, byId)
+    eq([noMin.k, noMin.d], ['no', 'Pede pelo menos 1 GB de placa.'], 'without req.v the minimum shown is 1 GB, never undefined')
   })
 
   it('hardware detection', async () => {
@@ -256,6 +258,25 @@ describe('core', () => {
     eq([pc.brand, pc.vram, pc.approx], ['amd', 8, true], 'Windows sem nvidia-smi: usa o PowerShell e escolhe a placa dedicada')
     pc = detectHardware({ os: 'win', run: fake({ powershell: JSON.stringify({ Name: 'Intel(R) Iris(R) Xe Graphics', AdapterRAM: 2147483648 }) }), mem: 8 * 2 ** 30 })
     eq([pc.brand, pc.vram, pc.ram], ['intel', 0, 8], 'Windows só com Intel integrada')
+    // A card outside the table: AdapterRAM stops at 4 GB, the registry has the real size.
+    const a4000 = JSON.stringify({ Name: 'NVIDIA RTX A4000', AdapterRAM: 4293918720 })
+    const registry = JSON.stringify([{ DriverDesc: 'Intel(R) UHD Graphics 770', 'HardwareInformation.qwMemorySize': 0 }, { DriverDesc: 'NVIDIA RTX A4000', 'HardwareInformation.qwMemorySize': 17179869184 }])
+    const powershell = (outputs: string[]) => {
+      const calls: string[] = []
+      const run = (file: string, args: string[]) => (file === 'powershell' ? (calls.push(args.at(-1)!), { status: 0, stdout: outputs[calls.length - 1] ?? '' }) : { status: 1, stdout: '' })
+      return { run, calls }
+    }
+    let ps = powershell([a4000, registry])
+    pc = detectHardware({ os: 'win', run: ps.run, mem: 16 * 2 ** 30 })
+    eq([pc.brand, pc.vram, pc.approx, pc.note], ['nvidia', 16, true, ''], 'Windows: card outside the table takes its memory from the registry')
+    ok(ps.calls.length === 2 && ps.calls[1]!.includes('HardwareInformation.qwMemorySize'), 'the registry is read only after the 4 GB cap')
+    ps = powershell([a4000, ''])
+    pc = detectHardware({ os: 'win', run: ps.run, mem: 16 * 2 ** 30 })
+    eq([pc.vram, pc.note], [4, WIN_4GB_NOTE], 'without the registry value: 4 GB and the note')
+    ps = powershell([cim])
+    detectHardware({ os: 'win', run: ps.run, mem: 16 * 2 ** 30 })
+    eq(ps.calls.length, 1, 'a card in the table does not read the registry')
+    eq(parseWinRegistryVram(JSON.stringify({ DriverDesc: 'X', 'HardwareInformation.qwMemorySize': 25769803776 })), [{ name: 'X', vram: 24 }], 'one registry entry (not a list)')
     const lspci = '00:02.0 VGA compatible controller: Intel Corporation Alder Lake-P Integrated Graphics Controller\n01:00.0 3D controller: NVIDIA Corporation GA107M [GeForce RTX 3050 Mobile] (rev a1)\n'
     pc = detectHardware({ os: 'linux', run: fake({ lspci }), mem: 16 * 2 ** 30, sys: noSys })
     eq([pc.brand, pc.vram, pc.source], ['nvidia', 4, 'lspci'], 'Linux sem driver: lê o lspci')

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statfsSync } from 'node:fs'
 import { totalmem } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { currentOS, parseGPU, parseLspci, parseMacDisplays, parseNvidiaSmi, parseWinVideo, pickBest, type FoundGPU } from '../hardware.ts'
+import { currentOS, parseGPU, parseLspci, parseMacDisplays, parseNvidiaSmi, parseWinRegistryVram, parseWinVideo, pickBest, WIN_4GB_NOTE, type FoundGPU } from '../hardware.ts'
 import type { OS, PC } from '../types.ts'
 
 export interface RunResult {
@@ -35,6 +35,10 @@ export function capture(file: string, args: string[], timeout = 15000): RunResul
     return { status: null, stdout: '' }
   }
 }
+
+// The display adapter class in the registry: HardwareInformation.qwMemorySize has the memory in 64 bits.
+const WIN_REGISTRY_VRAM =
+  "Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0*' -ErrorAction SilentlyContinue | Select-Object DriverDesc,'HardwareInformation.qwMemorySize' | ConvertTo-Json"
 
 const VENDORS: Record<string, string> = { '0x10de': 'nvidia', '0x1002': 'amd', '0x8086': 'intel' }
 
@@ -120,7 +124,13 @@ export function detectHardware({ os = currentOS(process.platform), run = capture
   }
   if (os === 'win') {
     const r = run('powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_VideoController | Select-Object Name,AdapterRAM | ConvertTo-Json'])
-    const best = r.status === 0 ? pickBest(parseWinVideo(r.stdout)) : null
+    let cards = r.status === 0 ? parseWinVideo(r.stdout) : []
+    // AdapterRAM stops at 4 GB: only then it reads the real size from the registry (read only), matched by the card name.
+    if (cards.some((c) => c.note === WIN_4GB_NOTE)) {
+      const reg = run('powershell', ['-NoProfile', '-NonInteractive', '-Command', WIN_REGISTRY_VRAM])
+      if (reg.status === 0) cards = parseWinVideo(r.stdout, parseWinRegistryVram(reg.stdout))
+    }
+    const best = pickBest(cards)
     return best ? { ...pc, ...best, source: 'Windows' } : pc
   }
   if (os === 'mac') {
