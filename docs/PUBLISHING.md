@@ -19,7 +19,7 @@ So that nothing goes out by accident when the repository becomes public, the Act
 |---|---|---|---|
 | **Lançar versão** | push to `v3` or `main` with `feat`, `fix`, `perf`, `refactor` or `revert` | `SA_AUTOMACAO=ligada`; the npm step also needs `SA_NPM=ligado` | `GITHUB_TOKEN` (automatic), npm trusted publishing (OIDC, no secret). Optional: `SA_GOOGLE_DESKTOP_SECRET` (Google sign-in; does not exist yet). |
 | **Publicar o site** | push that changes the site or the data, and after the two below | `SA_AUTOMACAO=ligada` (when called by Lançar versão, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. |
-| **Atualizar catálogo** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access (writes to `v3`) |
+| **Atualizar catálogo** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes to `v3` after `npm test`) and issues (opens "Revisar no catálogo") |
 | **Vitrine da comunidade** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
 | **Descobrir projetos** | every Thursday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (opens an issue) |
 | **Validar** and **Testar a instalação** | push and pull request | none: they only test | none |
@@ -52,6 +52,7 @@ Commits with only `docs`, `ci`, `chore`, `test`, `style` or `build` do not relea
 1. **`v3` is the default branch.** It is already set in **Settings > General > Default branch**; keep it. Without it, GitHub does not run the scheduled Actions (Monday catalog, showcase, discovery), and the old `main` could still publish the old site on top with the **Deploy Docs** Action.
 2. **Publishing to npm without a token.** On [npmjs.com](https://www.npmjs.com/package/specialist-agent), open **Settings > Trusted Publisher**, choose **GitHub Actions** and fill in: owner `Howlks`, repository `specialist-gerenciador`, workflow file `lancar-versao.yml`. Version 3.2.0 was published with the old owner and repository (`HerbertJulio/specialist-agent`): switch it before the next version, otherwise npm refuses the publication. The `repository` field of `packages/cli/package.json` already names `Howlks/specialist-gerenciador`, which npm compares with the provenance. Done: the Action publishes with provenance and without a stored password; then create the variable `SA_NPM=ligado`. To send to npm a version that was released before that, open **Actions > Lançar versão > Run workflow** and fill the **npm** field with the tag (for example `v3.2.0`).
 3. **Google sign-in (optional).** Follow [ACCOUNT.md](ACCOUNT.md). Until it is set up, the sign-in button stays hidden.
+4. **Branch protection, once the repository is public.** The robots push straight to `v3` by design: a pull request opened with `GITHUB_TOKEN` would not run **Validar**. **Atualizar catálogo** runs `npm test` before its push, and **Lançar versão** only commits the version bump and `data/config.json`. In **Settings > Rules > Rulesets**, protect `v3` (pull request required, **Validar** as a required check, no force push) and add **GitHub Actions** to the bypass list; without the bypass, the robots and the release stop.
 
 No store, no Microsoft or Apple developer account and no certificate are needed: the manager is installed by a command, in the home folder, and the package is checked by its sha256 (see [APP.md](APP.md)).
 
@@ -87,6 +88,8 @@ Remove the old address from the five rules in the same release, and replace the 
 npm run build      # builds the data and the site in apps/web/out (with CNAME and .nojekyll)
 npm run publicar   # sends apps/web/out to the gh-pages branch
 ```
+
+With maintenance mode on (`"ligada": true` in `data/manutencao.json`), build with `MANUTENCAO=1 npm run build` so the notice goes out, as the **Publicar o site** Action does. `npm run publicar` refuses an empty `CNAME`: the site is only published to its own domain.
 
 GitHub Pages updates the domain in a minute or two. Each publication becomes a new commit on `gh-pages`, so the old site stays in the history and you can go back.
 

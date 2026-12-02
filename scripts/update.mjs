@@ -6,8 +6,10 @@
 // Runs every week through GitHub Actions (.github/workflows/atualizar-catalogo.yml),
 // using the GITHUB_TOKEN that the Action itself provides. Zero cost.
 //
-// Local use: GITHUB_TOKEN=seu_token node scripts/update.mjs [--rest]
-//   --rest  uses only the REST search API (no GraphQL); does not update contributors or support.
+// Local use: GITHUB_TOKEN=seu_token node scripts/update.mjs [--rest] [--revisar <file>]
+//   --rest              uses only the REST search API (no GraphQL); does not update contributors or support.
+//   --revisar <file>    writes there the list of renamed, newly archived and not found repositories, for the
+//                       Action to open an issue (nothing is written when there is nothing to review).
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,12 +17,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data/estatisticas.json");
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
-const REST_ONLY = process.argv.includes("--rest");
 const API = "https://api.github.com";
-
-const catalog = JSON.parse(readFileSync(join(ROOT, "data/catalogo.json"), "utf8"));
-const previousStats = JSON.parse(readFileSync(FILE, "utf8"));
-const repos = [...new Set(catalog.itens.map((i) => i.repo))];
 
 const headers = {
   accept: "application/vnd.github+json",
@@ -76,29 +73,38 @@ async function viaGraphQL(list) {
   return data;
 }
 
-// REST search: 6 repositories per query (plan B, also works without GraphQL)
-async function viaSearch(list) {
+// A repository as the REST API returns it (search or /repos), in the stats format. Support does not come (R4).
+const fromRest = (it) => ({
+  nomeAtual: it.full_name,
+  estrelas: it.stargazers_count,
+  licenca: it.license?.spdx_id || null,
+  push: it.pushed_at?.slice(0, 10) || null,
+  criado: it.created_at?.slice(0, 10) || null,
+  arquivado: !!it.archived,
+  linguagem: it.language || null,
+  tamanho: Number.isFinite(it.size) ? it.size : null,
+});
+
+// REST search: 6 repositories per query (plan B, also works without GraphQL). The search only finds a repository by its
+// current name: a catalog name with no result is asked to /repos/<name>, which follows a rename, and its data stays
+// under the catalog name with the new name in nomeAtual, so it goes into "Renomeados", not "Não encontrados".
+export async function viaSearch(list, { req = request, wait = 2200 } = {}) {
   const data = {};
   for (let i = 0; i < list.length; i += 6) {
     const batch = list.slice(i, i + 6);
     const q = batch.map((r) => `repo:${r}`).join(" ");
-    const resp = await request(`${API}/search/repositories?per_page=50&q=${encodeURIComponent(q)}`);
+    const resp = await req(`${API}/search/repositories?per_page=50&q=${encodeURIComponent(q)}`);
     if (!resp.ok) throw new Error(`Busca falhou (${resp.status}) para ${batch.join(", ")}`);
     const body = await resp.json();
     for (const it of body.items || []) {
-      const key = batch.find((r) => r.toLowerCase() === it.full_name.toLowerCase()) || it.full_name;
-      data[key] = {
-        nomeAtual: it.full_name,
-        estrelas: it.stargazers_count,
-        licenca: it.license?.spdx_id || null,
-        push: it.pushed_at?.slice(0, 10) || null,
-        criado: it.created_at?.slice(0, 10) || null,
-        arquivado: !!it.archived,
-        linguagem: it.language || null,
-        tamanho: Number.isFinite(it.size) ? it.size : null,
-      };
+      const key = batch.find((r) => r.toLowerCase() === it.full_name.toLowerCase());
+      if (key) data[key] = fromRest(it);
     }
-    await sleep(2200); // search accepts 30 queries per minute
+    for (const repo of batch.filter((r) => !data[r])) {
+      const one = await req(`${API}/repos/${repo}`);
+      if (one.ok) data[repo] = fromRest(await one.json());
+    }
+    if (wait) await sleep(wait); // search accepts 30 queries per minute
   }
   return data;
 }
@@ -128,48 +134,80 @@ async function inParallel(list, n, task) {
   return output;
 }
 
-const today = new Date().toISOString().slice(0, 10);
-let added;
-try {
-  added = REST_ONLY ? await viaSearch(repos) : await viaGraphQL(repos);
-} catch (error) {
-  console.warn(`${error.message}\nTentando pela busca REST...`);
-  added = await viaSearch(repos);
+/**
+ * Joins the fetched data with the previous stats. A field that came keeps what GitHub said, null included (license
+ * removed, no language); a field that did not come (support in the REST search) keeps the old value. A repository not
+ * found keeps its old data. Returns { final, report }.
+ */
+export function mergeStats(previousStats, added, contribs, repos, today) {
+  const final = { atualizadoEm: today, repos: {} };
+  const report = { subiram: [], arquivados: [], sumiram: [], renomeados: [] };
+  repos.forEach((repo, i) => {
+    const previousRepo = previousStats.repos?.[repo] || {};
+    const n = added[repo];
+    if (!n) {
+      report.sumiram.push(repo);
+      final.repos[repo] = previousRepo;
+      return;
+    }
+    if (n.nomeAtual && n.nomeAtual.toLowerCase() !== repo.toLowerCase()) report.renomeados.push(`${repo} -> ${n.nomeAtual}`);
+    if (n.arquivado && !previousRepo.arquivado) report.arquivados.push(repo);
+    const gain = (n.estrelas ?? 0) - (previousRepo.estrelas ?? 0);
+    if (gain > 0) report.subiram.push([repo, gain]);
+    const field = (key) => (n[key] !== undefined ? n[key] : previousRepo[key] ?? null);
+    final.repos[repo] = {
+      estrelas: n.estrelas ?? previousRepo.estrelas ?? 0,
+      contribuidores: contribs[i] ?? previousRepo.contribuidores ?? 0,
+      apoio: n.apoio ?? previousRepo.apoio ?? false,
+      licenca: field("licenca"),
+      push: field("push"),
+      criado: field("criado"),
+      linguagem: field("linguagem"),
+      tamanho: field("tamanho"),
+      ...(n.arquivado ? { arquivado: true } : {}),
+    };
+  });
+  report.subiram.sort((a, b) => b[1] - a[1]);
+  return { final, report };
 }
-const contribs = REST_ONLY ? [] : await inParallel(repos, 5, countContributors);
 
-const final = { atualizadoEm: today, repos: {} };
-const report = { subiram: [], arquivados: [], sumiram: [], renomeados: [] };
-repos.forEach((repo, i) => {
-  const previousRepo = previousStats.repos[repo] || {};
-  const n = added[repo];
-  if (!n) {
-    report.sumiram.push(repo);
-    final.repos[repo] = previousRepo;
-    return;
+/** The issue text with what curation must review in the catalog, or "" when there is nothing. */
+export function reviewBody(report) {
+  const parts = [];
+  const list = (title, items) => items.length && parts.push(`### ${title}\n${items.map((x) => `- [ ] ${x}`).join("\n")}\n`);
+  list("Renomeados: atualizar o campo repo / Renamed: update the repo field", report.renomeados);
+  list("Arquivados nesta semana / Archived this week", report.arquivados);
+  list("Não encontrados: mantive os dados antigos / Not found: the old data stays", report.sumiram);
+  if (!parts.length) return "";
+  return `Repositórios do catálogo que precisam de revisão (\`data/catalogo.json\`). / Catalog repositories that need a review.\n\n${parts.join("\n")}`;
+}
+
+async function main(args) {
+  const catalog = JSON.parse(readFileSync(join(ROOT, "data/catalogo.json"), "utf8"));
+  const previousStats = JSON.parse(readFileSync(FILE, "utf8"));
+  const repos = [...new Set(catalog.itens.map((i) => i.repo))];
+  const restOnly = args.includes("--rest");
+  const reviewFile = args.includes("--revisar") ? args[args.indexOf("--revisar") + 1] : null;
+  const today = new Date().toISOString().slice(0, 10);
+  let added;
+  try {
+    added = restOnly ? await viaSearch(repos) : await viaGraphQL(repos);
+  } catch (error) {
+    console.warn(`${error.message}\nTentando pela busca REST...`);
+    added = await viaSearch(repos);
   }
-  if (n.nomeAtual && n.nomeAtual.toLowerCase() !== repo.toLowerCase()) report.renomeados.push(`${repo} -> ${n.nomeAtual}`);
-  if (n.arquivado && !previousRepo.arquivado) report.arquivados.push(repo);
-  const gain = (n.estrelas ?? 0) - (previousRepo.estrelas ?? 0);
-  if (gain > 0) report.subiram.push([repo, gain]);
-  final.repos[repo] = {
-    estrelas: n.estrelas ?? previousRepo.estrelas ?? 0,
-    contribuidores: contribs[i] ?? previousRepo.contribuidores ?? 0,
-    apoio: n.apoio ?? previousRepo.apoio ?? false,
-    licenca: n.licenca ?? previousRepo.licenca ?? null,
-    push: n.push ?? previousRepo.push ?? null,
-    criado: n.criado ?? previousRepo.criado ?? null,
-    linguagem: n.linguagem ?? previousRepo.linguagem ?? null,
-    tamanho: n.tamanho ?? previousRepo.tamanho ?? null,
-    ...(n.arquivado ? { arquivado: true } : {}),
-  };
-});
+  const contribs = restOnly ? [] : await inParallel(repos, 5, countContributors);
+  const { final, report } = mergeStats(previousStats, added, contribs, repos, today);
 
-writeFileSync(FILE, JSON.stringify(final, null, 1) + "\n");
-report.subiram.sort((a, b) => b[1] - a[1]);
-console.log(`Estatísticas de ${repos.length} repositórios atualizadas em ${today}.`);
-if (report.subiram.length)
-  console.log("Mais estrelas na semana: " + report.subiram.slice(0, 8).map(([r, g]) => `${r} (+${g})`).join(", "));
-if (report.arquivados.length) console.log("Arquivados (revisar no catálogo): " + report.arquivados.join(", "));
-if (report.renomeados.length) console.log("Renomeados (atualizar o campo repo): " + report.renomeados.join(", "));
-if (report.sumiram.length) console.log("Não encontrados (mantive os dados antigos): " + report.sumiram.join(", "));
+  writeFileSync(FILE, JSON.stringify(final, null, 1) + "\n");
+  console.log(`Estatísticas de ${repos.length} repositórios atualizadas em ${today}.`);
+  if (report.subiram.length)
+    console.log("Mais estrelas na semana: " + report.subiram.slice(0, 8).map(([r, g]) => `${r} (+${g})`).join(", "));
+  if (report.arquivados.length) console.log("Arquivados (revisar no catálogo): " + report.arquivados.join(", "));
+  if (report.renomeados.length) console.log("Renomeados (atualizar o campo repo): " + report.renomeados.join(", "));
+  if (report.sumiram.length) console.log("Não encontrados (mantive os dados antigos): " + report.sumiram.join(", "));
+  const review = reviewBody(report);
+  if (reviewFile && review) writeFileSync(reviewFile, review);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main(process.argv.slice(2));

@@ -30,7 +30,7 @@ R13. The `.tgz` and `SHA256SUMS.txt` are not signed (no cosign, no GitHub artifa
 R14. The `irm | iex` and `curl | sh` installers have no verification of their own: they rely on the site's HTTPS.
 R15. The feed and the file depend on the same GitHub account: whoever controls the repository can change both.
 R16. The GPG signature of the Node.js `SHASUMS256.txt` is not checked.
-R17. No branch protection: the robots and anyone with write access push straight to the product branch.
+R17. The robots ("Atualizar catálogo", "Vitrine da comunidade", "Segurança do catálogo" and "Lançar versão") push straight to the product branch, with no pull request, by choice: a pull request opened with `GITHUB_TOKEN` does not run "Validar". "Atualizar catálogo" runs `npm test` before its push; "Lançar versão" only commits the version bump and `data/config.json`. There is no branch protection yet; once the repository is public, the owner turns it on with a bypass for GitHub Actions (`docs/PUBLISHING.md`, "Set up once"). Until then, anyone with write access also pushes straight to the branch.
 R18. `npm ci` runs the install scripts of the dependencies.
 R20. The catalog downloaded with `--atualizar` and the connector's `npx -y specialist-agent` do not pin a version or hash. `SPECIALIST_CATALOG_URL` replaces the catalog address with any `https` one (`packages/core/src/catalog.ts:139-141`, `packages/cli/src/context.ts:59`).
 
