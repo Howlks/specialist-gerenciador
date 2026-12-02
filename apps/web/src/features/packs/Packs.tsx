@@ -12,7 +12,7 @@ import { Empty } from '@/components/Empty'
 import { ItemGrid } from '../catalog/ItemCard'
 import { Community } from '../community/Community'
 import { CopyFilterButton, useFilterContext, useSmallScreen } from '../explore/Explore'
-import { PACK_ENTRIES } from '../explore/filters'
+import { PACK_ENTRIES, forPacks } from '../explore/filters'
 import { FilterPanel } from '../explore/FilterPanel'
 import { useFilters } from '../explore/useFilters'
 import { PackCard } from './PackCard'
@@ -49,7 +49,7 @@ function List({ packs, agrupar }: { packs: readonly Pack[]; agrupar: boolean }) 
 
 function Official() {
   const T = useT()
-  const { f, mudar, limpar } = useFilters({ salvar: false })
+  const { f, mudar, limpar } = useFilters({ salvar: false, normalizar: forPacks })
   const ctx = useFilterContext()
   const theme = useSelectedTheme()
   const r = useMemo(() => filterEntries(PACK_ENTRIES, f, { ...ctx, limiteEstrelas: 0 }), [f, ctx])

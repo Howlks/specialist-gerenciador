@@ -11,7 +11,7 @@ R1. With no filter, search, sort order or theme: packs grouped by theme, with th
 R2. With a filter, search, sort order or theme: a single grid, in the requested order.
 R3. The packs filter stays only in the URL. It is not saved in the browser.
 R4. Pack attributes come from the items. Type, AI, use, category, environment, license, media and language join the values. System and GPU keep what every item accepts. Security and access keep the worst item. Stars, contributors and size add up. Updated and created keep the largest. The pack's own videos and preview count in media. A pack has no star threshold.
-R5. The packs screen does not offer the `novos` sort order or the "projetos novos" box.
+R5. The packs screen does not offer the `novos` sort order or the "projetos novos" box; `ordem=novos` and `novos=1` from the URL are dropped on open, and the URL is rewritten without them.
 R6. The chosen theme stays in `tema` in the local state. The home page uses the same theme.
 R7. The theme chips show the count of packs that pass the filters.
 R8. Pack card: theme, name, tagline, goal, items, PC verdict, warnings, preview, videos and actions.
@@ -35,7 +35,8 @@ R23. At build time, a pack without `avancado` loses its at-risk items. A pack wh
 - `apps/web/src/features/packs/Packs.tsx:50` — list, filters and theme
 - `apps/web/src/features/packs/PackCard.tsx:42` — card
 - `apps/web/src/features/packs/ThemeChips.tsx:17` — theme in the local state
-- `apps/web/src/features/explore/useFilters.ts:25` — filter in the URL and "Limpar"
+- `apps/web/src/features/explore/useFilters.ts:33` — filter in the URL and "Limpar"
+- `apps/web/src/features/explore/filters.ts:56` — `forPacks`, what the packs screen drops (R5)
 - `packages/core/src/filters.ts:217` — pack attributes; `:476` sort order
 - `apps/web/src/features/advanced/AdvancedNotice.tsx` — advanced use warning
 - `apps/web/src/features/layout/UrlEffects.tsx:51` — `?pack=`
@@ -43,7 +44,7 @@ R23. At build time, a pack without `avancado` loses its at-risk items. A pack wh
 - `scripts/public-catalog.mjs:32` — risk becomes advanced (`gateRisk`); `:61` — leaves the regular packs or makes the pack advanced (`noRisk`)
 
 ## Tests
-- `apps/web/test/explore.test.tsx` — pack search and filters in the URL
+- `apps/web/test/explore.test.tsx` — pack search and filters in the URL; `ordem=novos` and `novos=1` dropped (R5)
 - `packages/core/test/filters.test.ts:65` — pack attributes
 - `tests/test-security.mjs:144` — an at-risk item becomes advanced and leaves the regular pack; `:166` — a pack with all items at risk becomes advanced (R23)
 - `apps/web/test/components.test.tsx` — advanced use warnings
@@ -52,5 +53,3 @@ R23. At build time, a pack without `avancado` loses its at-risk items. A pack wh
 
 ## Known failures
 - The theme does not go to the URL: the copied link opens without the theme. `apps/web/src/features/packs/ThemeChips.tsx:17` only writes to the state, and `packages/core/src/filters.ts:554` has no `tema` key.
-- `?ordem=novos` comes in through the URL (`packages/core/src/filters.ts:592`) and sorts by creation date, but the select has no such option (`apps/web/src/features/packs/Packs.tsx:77`).
-- `?novos=1` comes in through the URL (`packages/core/src/filters.ts:590`) and counts as an active filter (`:526`): it undoes the grouping without changing the list. The box is hidden (`apps/web/src/features/explore/FilterPanel.tsx:168`); only "Limpar" turns it off.

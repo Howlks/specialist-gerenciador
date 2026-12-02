@@ -38,8 +38,8 @@ R25. The site never reports `atualizar` (it does not know installed versions): t
 - `packages/core/src/filters.ts:290` and `:308` — `matchScore` and `createScorer`, the search
 - `packages/core/src/filters.ts:490` — `filterEntries`, counts and sort order
 - `packages/core/src/filters.ts:571` and `:598` — `fromParams` and `hasFilterInUrl`, URL reading
-- `apps/web/src/features/explore/useFilters.ts:26` — URL and saved filter
-- `apps/web/src/features/explore/filters.ts:16` — conversion of the old filter; `forSite`, the values the site never offers (R25)
+- `apps/web/src/features/explore/useFilters.ts:33` — URL and saved filter
+- `apps/web/src/features/explore/filters.ts:16` — conversion of the old filter; `:42` — `forSite`, the values the site never offers (R25)
 - `apps/web/src/features/explore/Explore.tsx:37` — user context (PC, installed) and screen
 - `apps/web/src/features/explore/FilterPanel.tsx` — panel
 

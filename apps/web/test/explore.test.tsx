@@ -102,4 +102,13 @@ describe('Packs', () => {
     expect(document.getElementById('pack-reversa-android')).toBeTruthy()
     expect(document.querySelectorAll('article[id^="pack-"]').length).toBeLessThan(security)
   })
+
+  it('the `novos` sort order and box from the link are dropped: the packs stay grouped by theme', () => {
+    history.replaceState(null, '', '/packs?ordem=novos&novos=1&lang=pt')
+    render(<Providers><Packs /></Providers>)
+    expect(location.search).toBe('?lang=pt')
+    expect((screen.getByRole('combobox', { name: 'Ordenar por' }) as HTMLSelectElement).value).toBe('relevancia')
+    expect(document.querySelectorAll('h3 > i').length).toBeGreaterThan(1)
+    expect(screen.queryByRole('button', { name: /Copiar/ })).toBeNull()
+  })
 })
