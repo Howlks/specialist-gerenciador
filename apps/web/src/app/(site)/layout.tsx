@@ -8,6 +8,7 @@ import { Analytics } from '@/features/analytics/Analytics'
 import { CSP_SITE } from '@/lib/csp'
 import { publicConfig } from '@/lib/data.server'
 import { languageScript } from '@/lib/i18n/language-script'
+import { routeMetadata } from '@/lib/seo'
 
 const config = publicConfig()
 const url = config.marca.url
@@ -16,17 +17,8 @@ export const metadata: Metadata = {
   metadataBase: url ? new URL(url) : undefined,
   title: { default: config.marca.nome, template: `%s · ${config.marca.nome}` },
   description: config.marca.slogan,
-  alternates: url ? { canonical: '/', languages: { 'pt-BR': '/?lang=pt', en: '/?lang=en', 'x-default': '/' } } : undefined,
-  openGraph: {
-    type: 'website',
-    siteName: config.marca.nome,
-    title: config.marca.nome,
-    description: config.marca.slogan,
-    url: url ? '/' : undefined,
-    images: ['/og.png'],
-    locale: 'pt_BR',
-    alternateLocale: ['en_US'],
-  },
+  // The home page's; each route page replaces them with its own (routeMetadata).
+  ...routeMetadata(config.marca, '/'),
   twitter: { card: 'summary_large_image' },
   icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' }, apple: '/apple-touch-icon.png' },
 }
