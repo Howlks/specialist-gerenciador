@@ -44,10 +44,10 @@ R13. The affiliate, support and courses links open in the system browser only if
 ## Known failures
 
 - The downloaded catalog has no hash or signature, only format validation. Whoever controls the website swaps the install commands of every item. `apps/gerenciador/src/agente/catalog.ts:48`
-- The website catalog does not require https: `refreshCatalog` does not use the core's `downloadCatalog` (`packages/core/src/catalog.ts:157`), and `validateCatalog` does not check `site`. `apps/gerenciador/src/agente/catalog.ts:45`
+- The website catalog does not require https: `refreshCatalog` does not use the core's `downloadCatalog` (`packages/core/src/catalog.ts:161`), and `validateCatalog` does not check `site`. `apps/gerenciador/src/agente/catalog.ts:45`
 - The `site` comes from inside the catalog itself. An accepted catalog with another `site`, even `http://`, changes where the next catalogs and the feed come from. `apps/gerenciador/src/agente/catalog.ts:42`
 - The feed is accepted without checking the fields, beyond `versao: 1`. The affiliate URL goes straight into a link, filtered only by `http`/`https`. `apps/gerenciador/src/agente/catalog.ts:153`
 - The website feed does not check `geradoEm`: an older feed overwrites the cache. `apps/gerenciador/src/agente/catalog.ts:154`
 - The package catalog is read outside the `try`. If it is invalid, or if the file is missing (the default `{"itens":[],"combos":[]}` does not pass validation), `loadCatalog` throws even with a valid cache. `apps/gerenciador/src/agente/catalog.ts:26`
-- The `SPECIALIST_CATALOG_URL` variable, which the core respects (`packages/core/src/catalog.ts:158`), is ignored by the manager. `apps/gerenciador/src/agente/catalog.ts:42`
+- The `SPECIALIST_CATALOG_URL` variable, which the core respects (`packages/core/src/catalog.ts:162`), is ignored by the manager. `apps/gerenciador/src/agente/catalog.ts:42`
 - With the website down, the agent keeps the catalog it has, with no warning that it is old. `apps/gerenciador/src/agente/catalog.ts:52`

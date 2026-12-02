@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 
 const INSTALL_TYPES = {
@@ -19,11 +20,10 @@ const REQUIRED = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "l
 
 // Item or pack id: the same format the setup codes accept, and never with the start of a code
 // (SA-, PAC- or PLUG-, in any case), otherwise the typed or pasted id becomes a setup code.
-const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
-const CODE_PREFIX = /^(sa|pac|plug)-/i;
+// Both rules come from the core, which also checks a downloaded catalog.
 export function validateId(id, where) {
-  if (typeof id !== "string" || !ID.test(id)) return [`${where}: id "${id}" precisa ter só letras minúsculas, números, ponto, hífen ou sublinhado (até 64)`];
-  if (CODE_PREFIX.test(id)) return [`${where}: id "${id}" não pode começar com sa-, pac- ou plug- (é o começo de um código de setup)`];
+  if (typeof id !== "string" || !ID_RE.test(id)) return [`${where}: id "${id}" precisa ter só letras minúsculas, números, ponto, hífen ou sublinhado (até 64)`];
+  if (CODE_PREFIX_RE.test(id)) return [`${where}: id "${id}" não pode começar com sa-, pac- ou plug- (é o começo de um código de setup)`];
   return [];
 }
 

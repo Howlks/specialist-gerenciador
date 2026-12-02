@@ -316,6 +316,8 @@ describe('core', () => {
     ok(broken((x) => { x.itens[0].deps = ['nao-existe'] }).length > 0, 'recusa dependência que não existe')
     ok(broken((x) => { x.pacotes[0].mods.push('nao-existe') }).length > 0, 'recusa combo com item que não existe')
     ok(broken((x) => { x.itens[1].id = x.itens[0].id }).length > 0, 'recusa id repetido')
+    for (const id of ['sa-x', 'plug-y', 'pac-z']) ok(broken((x) => { x.itens[0].id = id }).some((p) => p.includes('código de setup')), `rejects the item id ${id}, read as a setup code`)
+    ok(broken((x) => { x.pacotes[0].id = 'pac-y' }).some((p) => p.includes('código de setup')), 'rejects a pack id read as a setup code')
     eq(catalogUrl({ site: 'https://exemplo.com.br/' }, {}), 'https://exemplo.com.br/catalog.json', 'endereço vem do campo site')
     eq(catalogUrl({ site: 'https://exemplo.com.br' }, { SPECIALIST_CATALOG_URL: 'https://outro.com/c.json' }), 'https://outro.com/c.json', 'SPECIALIST_CATALOG_URL tem prioridade')
     eq(catalogUrl({ site: undefined }, {}), null, 'sem endereço, não atualiza')

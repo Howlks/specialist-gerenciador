@@ -32,7 +32,7 @@ R15. The feed and the file depend on the same GitHub account: whoever controls t
 R16. The GPG signature of the Node.js `SHASUMS256.txt` is not checked.
 R17. No branch protection: the robots and anyone with write access push straight to the product branch.
 R18. `npm ci` runs the install scripts of the dependencies.
-R20. The catalog downloaded with `--atualizar` and the connector's `npx -y specialist-agent` do not pin a version or hash. `SPECIALIST_CATALOG_URL` replaces the catalog address with any `https` one (`packages/core/src/catalog.ts:139-141`, `packages/cli/src/context.ts:59`).
+R20. The catalog downloaded with `--atualizar` and the connector's `npx -y specialist-agent` do not pin a version or hash. `SPECIALIST_CATALOG_URL` replaces the catalog address with any `https` one (`packages/core/src/catalog.ts:143-145`, `packages/cli/src/context.ts:59`).
 
 **Other paths**
 R21. The installers accept `SA_PACOTE`, a local `.tgz` installed without checking sha256 or address (`apps/web/public/instalar.sh:81-82`, `apps/web/public/instalar.ps1:82-83`), and `SA_SITE`, which changes the site the `/app.json` comes from (`instalar.sh:14`, `instalar.ps1:18`).
