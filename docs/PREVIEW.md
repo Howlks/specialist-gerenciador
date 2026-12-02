@@ -85,7 +85,7 @@ Copy `titulo`, `criador` and `canal` from the `title`, `author_name` and `author
 ]
 ```
 
-In a pack without `videos`, the site and the manager show the first video of each of its items.
+In a pack without `videos`, the site and the manager show, for each item, its first video in the page's language order (videos in the page's language first, then the ones without a language, then the others), without repeats, up to 4.
 
 ### Privacy and security
 

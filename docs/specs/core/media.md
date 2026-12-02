@@ -4,7 +4,7 @@
 
 ## What it does
 
-Rules shared by the site and the manager for showing the preview (before and after) and the creator videos of an item or pack. Nothing is downloaded or hosted: only the official player, after the click.
+Rules shared by the site and the manager for showing the preview (before and after) and the creator videos of an item or pack. Nothing is downloaded or hosted: only the official player, after the click. Today no item or pack has a preview yet (`previa`), so only the empty state shows; the first ones will be the owner's own screenshots (`credito.licenca: proprio`) of the most installed packs.
 
 ## Rules
 
@@ -44,6 +44,4 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 
 ## Known failures
 
-- No item or pack has `previa` today, and the folder `apps/web/public/previas/` does not exist: only the empty state shows.
-- `docs/PREVIEW.md:88` says "the first video of each item"; the code cuts at 4 and takes the first one after the order by language (`packages/core/src/media.ts:70-73`).
 - suspected: the manager builds the preview address with `siteUrl(catalog)` (`apps/gerenciador/src/interface/src/lib/catalog.ts:57`), which uses `catalog.site` if it exists; any other origin there would be blocked by the CSP, which only allows `ORIGEM_SITE` (`apps/gerenciador/src/agente/servidor.ts:43-44`).

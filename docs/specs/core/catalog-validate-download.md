@@ -27,6 +27,7 @@ R16. `resolveChoice` accepts an id, a label or an alias (`programa`, `conector`,
 R17. The other ways to install: `cmd` is a non-empty list of non-empty texts; `one` accepts `win` and `mac` as text or missing; `open` accepts `win` and `mac` as http or https, and `msg` as text; `info` requires a non-empty `msg`; `pip` requires `dir` as in R5 and a non-empty `pkgs`. A `t` outside the list is rejected.
 R18. Without an address (no `SPECIALIST_CATALOG_URL` and no `site`), the terminal warns and goes on without downloading.
 R19. With `--atualizar`, the downloaded valid catalog is used and written to the cache even when its `atualizadoEm` is lower than the package's. On the next run, R9 goes back to the package's catalog.
+R20. `SPECIALIST_CATALOG_URL` is trusted as the user's own choice. The site is the trust root for the catalog at this stage: the downloaded catalog has no hash and no signature, so whoever controls the site can change the install commands. The hash of the catalog is `planned/security-phase-2.md` R5 and the signature `planned/signing-and-sbom.md` R14.
 
 ## Files
 
@@ -48,6 +49,5 @@ R19. With `--atualizar`, the downloaded valid catalog is used and written to the
 
 ## Known failures
 
-- The downloaded catalog has no hash and no signature: whoever controls `SPECIALIST_CATALOG_URL` or the site can swap the install commands (`packages/core/src/catalog.ts:206`).
 - The manager does not use `downloadCatalog`: `refreshCatalog` does not check https, size or redirect and ignores `SPECIALIST_CATALOG_URL`. Its failures are in `manager/catalog-and-feed.md` (`apps/gerenciador/src/agente/catalog.ts:41-55`).
 - The core validation accepts `one` without `win` and without `mac`; the build validation requires both as text, but accepts empty text (`scripts/validate.mjs:13`).

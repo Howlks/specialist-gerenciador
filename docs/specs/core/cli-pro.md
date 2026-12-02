@@ -1,10 +1,10 @@
 # CLI: pro
 
-> Status: partial · Area: core
+> Status: ready · Area: core
 
 ## What it does
 
-`specialist-agent pro instalar` downloads packs from a private repository and copies agents and skills into the open project. The code exists and is turned off: the command without an argument says that Pro has not opened yet.
+`specialist-agent pro instalar` downloads packs from a private repository and copies agents and skills into the open project. The code exists and is turned off: the command without an argument says that Pro has not opened yet. Pro is off in the published package (`pro.ligado: false` and an empty `githubSponsors` in `data/config.json`, so `pro instalar` stops with "ainda não abriu"); only `SPECIALIST_PRO_REPO` turns it on. It stays off until the private repository has at least one pack and the Sponsors account is approved.
 
 ## Rules
 
@@ -49,4 +49,4 @@ R25. A failure copying a file: shows the error, goes on with the others and exit
 
 ## Known failures
 
-- `data/config.json` has `pro.ligado: false` and an empty `githubSponsors`: in the published package, `pro instalar` fails without `SPECIALIST_PRO_REPO` (`packages/cli/src/pro/repo.ts:27`).
+None.

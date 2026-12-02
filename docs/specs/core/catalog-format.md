@@ -54,6 +54,5 @@ R19. The build removes the `risco` items from regular packs. An advanced-use pac
 
 - The `ctx` field exists in 81 items and no code in `packages/core` or `packages/cli` reads it.
 - `seg.commit` is the scanned commit, not the one that will be installed: the plan does not use it (`packages/core/src/plan.ts:118`).
-- `docs/CURATION.md:87` lists 6 themes; the catalog has 7 (`reversa` is missing).
 - No validation limits the values of `lvl` (`scripts/validate.mjs:20`). On the English site, a value without `en.niveis` and without a `lvl.*` key shows as it is, untranslated (`apps/web/src/lib/i18n/translate.ts:86-92`).
 - suspected: a regular pack in which every item is `risco` leaves the build unchanged (`scripts/public-catalog.mjs:61`); only the `packHasAdvanced` warning protects the person who installs.

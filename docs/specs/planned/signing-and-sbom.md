@@ -29,6 +29,9 @@ R11. The drawer's Security section, on the site and in the manager, shows the `p
 R12. With `SA_NO_NET`, the verifier does not query TUF: it uses only the root stored in `confianca/`. With no stored root, the result is `error` with `motivo: sem-rede`. With network, the root is refreshed at most once per check.
 R13. R4 only goes into a release after a Release exists with the `.sigstore.json` (R1), checked with `gh attestation verify`, and with the repository public. Before that, an agent that requires the signature would reject every Release.
 
+**Catalog (later)**
+R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signature made with a key kept outside the site (minisign or ed25519), and the public key is built into the terminal and the agent, which refuse a downloaded catalog without a valid signature. Until then the site is the trust root for the catalog (`core/catalog-validate-download.md` R20); key custody is the real cost of this stage.
+
 ## Files
 
 - `.github/workflows/lancar-versao.yml:77-136` — attestation step, `lancar` job permissions, Release files (R1, R3); `:157-163` — the `npm` job (R3)

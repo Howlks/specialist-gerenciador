@@ -112,7 +112,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [CLI: commands and flags](core/cli-commands.md)
 - [CLI: install](core/cli-install.md) — partial
 - [CLI: open and agent](core/cli-open-and-agent.md)
-- [CLI: pro](core/cli-pro.md) — partial
+- [CLI: pro](core/cli-pro.md)
 - [CLI: roll back](core/cli-rollback.md)
 - [Controller: adapters (Claude Code, Cursor, Codex)](core/controller-adapters.md) — partial
 - [Controller: cost measurement](core/controller-cost-measurement.md) — partial
