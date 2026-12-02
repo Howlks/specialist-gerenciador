@@ -5,7 +5,9 @@ import { readLink } from '@specialist-agent/core/link'
 import { CATALOG, itemById } from '@/lib/catalog'
 import { actionLink } from '@/features/app/links'
 import { openThroughProtocol, linkTargets, oneClickLink } from '@/features/app/protocol'
-import { Providers } from './support'
+import { buildPublicConfig } from '@/lib/config'
+import { changeState } from '@/lib/state'
+import { PT, Providers, pc } from './support'
 
 const index = {
   byId: Object.fromEntries(CATALOG.itens.map((m) => [m.id, m])),
@@ -67,5 +69,23 @@ describe('Install and Remove buttons', () => {
     await waitFor(() => expect(screen.getByText(/não abriu pelo link/)).toBeTruthy())
     expect(screen.getByRole('link', { name: 'Remover no gerenciador' }).getAttribute('href')).toBe('http://127.0.0.1:47821/?remover=ollama')
     expect(screen.getByRole('button', { name: /Instalar com um clique/ })).toBeTruthy()
+  })
+
+  it('on a phone, the drawer links and the pack card have no Install or Remove, only the notice and "Como instalar" (R11)', async () => {
+    const { AppLinks } = await import('@/features/app/AppLinks')
+    const { PackCard } = await import('@/features/packs/PackCard')
+    changeState((e) => ({ ...e, pc: pc({ os: 'mobile' }) }))
+    const withAgent = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+    const pack = CATALOG.pacotes.find((p) => p.id === 'ia-local')!
+    render(
+      <Providers config={withAgent}>
+        <AppLinks ids={['ollama']} pergunta remover={['ollama']} />
+        <PackCard pack={pack} />
+      </Providers>,
+    )
+    expect(screen.queryByRole('button', { name: /Instalar com um clique/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Remover/ })).toBeNull()
+    expect(screen.getAllByText(PT.t('app.mobile'))).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: /Como instalar/ })).toHaveLength(2)
   })
 })

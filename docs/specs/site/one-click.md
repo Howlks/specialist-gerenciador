@@ -19,7 +19,7 @@ R7. If nothing happens, "Não abriu?" shows with the local address: `http://127.
 R8. The port comes from `app.porta` in the config. Empty, zero or not a number becomes 47821. There is no range check.
 R9. The manager card also offers the direct local address: `?instalar=` up to 30 ids, `?codigo=SA-...` above that, and only the manager address with no items.
 R10. While a link is opening, the buttons are disabled.
-R11. On a phone there is no Install or Remove button: only the notice to open the site on the computer. Today this only holds on the manager card (see "Known failures").
+R11. On a phone there is no Install or Remove button: only the notice to open the site on the computer. This holds on the manager card, in the drawer and on the pack card, which keep the "Como instalar" button (R18). The phone is `pc.os = mobile` or, after the page mounts, a phone browser.
 R12. Item drawer: "Instalar com um clique" ("Install in one click") and "Remover" ("Remove") for the item, always both, whether the item is installed or not.
 R13. With no agent published, the home page shows the scripts path and, with version 3 on npm, `npx specialist-agent`.
 R14. The agent refuses the whole link if any part is outside the format. Limits and accepted format: `docs/specs/core/specialist-agent-links.md`.
@@ -33,10 +33,11 @@ R20. With the agent published, the home page shows the install command and the "
 ## Files
 
 - `apps/web/src/features/app/protocol.ts:8` — link targets; `:16` open and detect by focus
-- `apps/web/src/features/app/AppLinks.tsx:26` — attempt and fallback path; `:55` drawer and pack buttons
+- `apps/web/src/features/app/AppLinks.tsx:27` — attempt and fallback path; `:56` drawer and pack buttons, with the phone notice
 - `apps/web/src/features/app/links.ts:7` — local addresses; `:21` agent published
 - `apps/web/src/lib/config.ts:37` — accepted agent url; `:61` port
-- `apps/web/src/features/app/AppCard.tsx:16` — manager card and phone notice (`:46`)
+- `apps/web/src/features/app/AppCard.tsx:16` — manager card and phone notice (`:43`)
+- `apps/web/src/features/app/useHasApp.ts:20` — `useOnPhone`, the one phone rule of R11
 - `apps/web/src/features/packs/PackCard.tsx:127` — pack buttons
 - `apps/web/src/features/drawer/ItemDrawer.tsx:88` — item buttons
 - `apps/web/src/features/home/InstallCard.tsx:13` — home page card
@@ -44,16 +45,15 @@ R20. With the agent published, the home page shows the install command and the "
 
 ## Tests
 
-- `apps/web/test/one-click.test.tsx` — combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove
+- `apps/web/test/one-click.test.tsx` — combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove, no Install or Remove on a phone in the drawer links and on the pack card (R11)
 - `apps/web/test/logic.test.ts` — local addresses, the card's `?codigo=` with `SA-` (R19) and agent published
 - `apps/web/test/data.test.ts:61` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule
 - `apps/web/test/components.test.tsx:136` — home page with and without the agent (only `InstallCard`, `AppBanner` and `Terminal`)
-- No test: `AppLinks` and `AppCard` buttons with and without the agent, phone, where they show (R11, R12, R15 to R18), Remove without `combo` (R5).
+- No test: `AppLinks` and `AppCard` buttons with and without the agent, the manager card on a phone, where they show (R12, R15 to R18), Remove without `combo` (R5).
 
 ## Known failures
 
-- R11 does not hold in the drawer or on the pack card: `AppLinks` does not check the phone. `apps/web/src/features/drawer/ItemDrawer.tsx:88` and `apps/web/src/features/packs/PackCard.tsx:127` only look at `useHasApp`; `useOnPhone` (`apps/web/src/features/app/useHasApp.ts:20`) is not used there. On a phone, Install and Remove show, and "Não abriu?" points to the phone's 127.0.0.1.
 - The port is not checked: `-1` or `70000` pass and generate an invalid local address (`apps/web/src/lib/config.ts:61`).
 - Detection by focus is an approximation: a browser prompt that does not take focus counts as "não abriu" (`apps/web/src/features/app/protocol.ts:23`).
 - suspected: the fallback path uses `http://127.0.0.1`. A browser that blocks an https page from opening a local address does not show the manager. Not tested.
