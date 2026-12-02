@@ -4,7 +4,7 @@
 
 ## What it does
 
-Gives each item a seal (`ok`, `atencao`, `risco`) from 8 checks in the build, a daily read of the code and the instructions, and a check of the packages the item runs through `npx` or `uvx`. An item in `risco` only installs with the advanced use warning accepted, and it leaves the regular packs. The seal says "analyzed", never "safe": a pattern-based read does not catch a well-written attack.
+Gives each item a seal (`ok`, `atencao`, `risco`) from 8 checks in the build, a daily read of the code and the instructions, and a check of the packages the item runs through `npx` or `uvx`. An item in `risco` becomes advanced use: in the manager and in the terminal it only installs with the advanced use warning accepted; on the site the warning shows but no button is blocked (`site/security-and-seals.md` R11). It leaves the regular packs. The seal says "analyzed", never "safe": a pattern-based read does not catch a well-written attack.
 
 ## Rules
 
@@ -34,7 +34,7 @@ R11. On every run, even without a new commit, up to 20 packages per repository a
 
 R12. A registry or OSV with no answer in 15 s marks nothing on this run. `SA_NO_NET=1` skips the packages.
 R13. Result in `data/seguranca.json`, per repository: `verificadoEm`, `commit` (12 hex), `regras`, `achados` and `pacotes`, or `erro`. The public catalog goes out without `trecho` and without `linha`; without a scan, `verificadoEm` is the stats date. An item of another kind (program, library) brings only the package findings to the seal.
-R14. In the build, an item with effective seal `risco` gets `avancado: 1` and the default risk warning; an item that was already advanced keeps its own warning. The item leaves the packs that are not advanced use when another item is left in the pack. The site, the manager and the terminal ask for acceptance for an advanced item.
+R14. In the build, an item with effective seal `risco` gets `avancado: 1` and the default risk warning; an item that was already advanced keeps its own warning. The item leaves the packs that are not advanced use when another item is left in the pack; a pack whose items are all at risk becomes advanced use with the default risk warning, keeping its items and its id. The manager and the terminal ask for acceptance for an advanced item or pack; the site shows the warning.
 R15. `--falhar-em-risco` does not write: it builds the seal and exits with an error if any item is at risk. It runs on the pull request that touches `data/catalogo.json`, `data/seguranca-revisao.json`, `scripts/security*.mjs` or `scripts/public-catalog.mjs`, after `tests/test-security.mjs`.
 R16. Build findings: `script-internet` (info from home; caution from another site), `sudo` (caution), `apaga-arquivos` (risk), `sem-licenca` (caution; info if official), `nao-comercial` (info), `arquivado` (risk), `parado` (caution) and `novo` (caution: not official and below the star threshold). Home is a domain with the owner's or project's name, `<dono>.github.io`, and `github.com` or `raw.githubusercontent.com` of the owner or of `anthropics`; `origem` also accepts `marketplace add` from the owner or from `anthropics`, and `@claude-plugins-official`.
 R17. The scheduled run (every day, 07:37 UTC) only runs with the variable `SA_AUTOMACAO=ligada`; the manual one (`workflow_dispatch`) always runs. Both scan, run `scripts/build.mjs`, and commit and push `data/seguranca.json` and `catalog/`.
@@ -49,7 +49,7 @@ R17. The scheduled run (every day, 07:37 UTC) only runs with the variable `SA_AU
 
 ## Tests
 
-- `tests/test-security.mjs` — install rules, instructions, download and run, packages, risk gate (pack with more than one item), seal
+- `tests/test-security.mjs` — install rules, instructions, download and run, packages, risk gate (pack with more than one item, and a pack with all items at risk), seal
 - `apps/web/test/texts.test.ts` — the 22 ids in `apps/web/src/lib/i18n/security-ids.ts` have text on the site
 
 ## Known failures
@@ -57,7 +57,6 @@ R17. The scheduled run (every day, 07:37 UTC) only runs with the variable `SA_AU
 - A network error erases a package alert: `checkPackages` replaces the package findings with the ones from the run (`scripts/security.mjs:150-151`), and with no answer none come back (`:63`, `:71`, `:81`). With `SA_NO_NET=1`, a repository scanned again also loses its package findings (`:199`).
 - A repository with a clone error and no previous result loses its package findings (`scripts/security.mjs:149`), and the seal does not use `dePacotes` when `conteudo` has an error (`scripts/public-catalog.mjs:17`).
 - `npx` does not strip a git address: `npx -y github:dono/repo` becomes `npm:github` and `npx git+https://…` becomes `npm:git` (`scripts/security-rules.mjs:257`).
-- A pack with all items at risk stays whole, with the items at risk (`scripts/public-catalog.mjs:61`).
 - suspected: an item that is already advanced and at risk does not show the default risk warning (`scripts/public-catalog.mjs:30`).
 - The text test compares against a hand-made copy of the ids (`apps/web/src/lib/i18n/security-ids.ts`), not against `FINDING_LEVEL`; no test checks the manager's `sega.<id>` keys.
 - The scanned `commit` is not the installed one: the install takes the HEAD of the day. See `planned/security-phase-2.md`.

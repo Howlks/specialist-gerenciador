@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checksOrigin, checkInstallation, buildSecurity, scanFile, hookFindings, overallLevel, CHECKS, isRelevant, packagesOf, packagesInFile, itemPackages, packageFindings } from "../scripts/security-rules.mjs";
 import { buildPublicCatalog } from "../scripts/public-catalog.mjs";
+import { validateAdvanced } from "../scripts/validate.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
@@ -121,6 +122,26 @@ test("risk: the item only installs with the advanced-use warning and leaves the 
   const reviewed = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca, revisao: { [target.id]: { nivel: "ok", nota: "conferido" } } });
   assert.equal(reviewed.itens.find((m) => m.id === target.id).avancado, target.avancado, "a revisão da curadoria vale por cima");
   assert.ok(reviewed.pacotes.find((p) => p.id === pack.id).mods.includes(target.id));
+});
+
+test("risk: a regular pack whose items are all at risk becomes advanced use with the risk warning", () => {
+  const catalogo = read("data/catalogo.json");
+  const pack = catalogo.pacotes.find((p) => !p.avancado && p.mods.length > 1);
+  const repos = new Set(pack.mods.map((id) => catalogo.itens.find((m) => m.id === id).repo));
+  const finding = { verificadoEm: "2026-11-14", achados: [{ id: "pacote-malicioso", nivel: "risco", pacote: "npm:x" }] };
+  const seguranca = { conteudo: Object.fromEntries([...repos].map((r) => [r, finding])) };
+  const base = { catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca };
+  const out = buildPublicCatalog({ ...base, revisao: {} }).pacotes.find((p) => p.id === pack.id);
+  assert.deepEqual(out.mods, pack.mods, "the pack keeps its items, so its links and code keep working");
+  assert.equal(out.avancado, 1);
+  assert.match(out.risco, /análise de segurança/);
+  assert.match(out.en.risco, /security analysis/);
+  const promise = /verifica|verified|verify|check|seguro|safe|garantid|guarantee/i;
+  assert.doesNotMatch(out.risco, promise);
+  assert.doesNotMatch(out.en.risco, promise);
+  assert.deepEqual(validateAdvanced(out, pack.id), [], "the build-made warning passes the advanced use rule");
+  const revisao = Object.fromEntries(pack.mods.map((id) => [id, { nivel: "ok", nota: "conferido" }]));
+  assert.deepEqual(buildPublicCatalog({ ...base, revisao }).pacotes.find((p) => p.id === pack.id), pack, "the curation review undoes it");
 });
 
 test("seal: 8 checks, level from the worst finding and the curation review on top", () => {

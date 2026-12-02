@@ -32,7 +32,7 @@ R16. Accepted: add it to `data/catalogo.json`, run `npm run atualizar` (with a t
 R17. Rejected: put `dono/projeto` in `data/ignorados.json`.
 
 **Risk, suggestion and new projects**
-R18. An item with effective level `risco` (archived, for example) gets `avancado: 1` and the risk warning in the public catalog, and leaves the regular packs. The curation review overrides it.
+R18. An item with effective level `risco` (archived, for example) gets `avancado: 1` and the risk warning in the public catalog, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. The curation review overrides it.
 R19. Anyone can suggest a project through the "Sugerir um projeto" issue, which already comes with the `curadoria` label.
 R20. An item with fewer stars than the threshold gets the `novo` finding (caution), except an official one.
 R21. Packs never hide a new item. The manager does not either: it shows all of them, with the new tag.
@@ -41,7 +41,7 @@ R21. Packs never hide a new item. The manager does not either: it shows all of t
 
 - `scripts/discover.mjs:27` — searches; `:59` — candidate filter
 - `scripts/security-rules.mjs:123` — findings `arquivado`, `parado` and `novo`
-- `scripts/public-catalog.mjs:29` — risk becomes advanced use; `:57` — leaves the packs
+- `scripts/public-catalog.mjs:32` — risk becomes advanced use; `:61` — leaves the packs
 - `scripts/validate.mjs:33` — advanced use rule
 - `packages/core/src/filters.ts:449` — new projects hidden and support filter on the site
 - `packages/cli/src/commands/catalog.ts:41` — new projects hidden in the terminal
@@ -51,7 +51,7 @@ R21. Packs never hide a new item. The manager does not either: it shows all of t
 
 ## Tests
 
-- `tests/test-security.mjs:104` — an item at risk gets advanced use and leaves the pack; the review overrides it (R18)
+- `tests/test-security.mjs:105` — an item at risk gets advanced use and leaves the pack; the review overrides it; `:127` — a pack with all items at risk (R18)
 - `tests/test-security.mjs:126` — findings `novo`, `parado` and `arquivado` (R3, R20)
 - `packages/core/test/filters.test.ts:114` — support filter and new projects hidden by default (R5, R6)
 - No test: discovery, the Action and `validateAdvanced` (R4).
@@ -62,7 +62,6 @@ R21. Packs never hide a new item. The manager does not either: it shows all of t
 - `scripts/discover.mjs:62` marks as seen every new project of a theme, including the ones past the cut of 8 (`:65`). Those disappear from the following themes and never show up.
 - If every search fails (API limit or token), the script exits with 0 and no issue (`scripts/discover.mjs:56-58` and `:69`). The failure only shows in the log, the same as "no candidate".
 - There is no check against an issue that is already open (`.github/workflows/descobrir-projetos.yml:39`): a candidate with no decision comes back every week in a new issue.
-- A regular pack where every item turns into risk stays as it is: `scripts/public-catalog.mjs:61` only removes them when at least one is left.
 - The candidate arrives with no security check at all: reading the README and the install is all manual.
 - The manager does not hide new items (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:111-124` does not pass the threshold), unlike the site and the terminal.
 - The 500-star entry bar and the exception for mods (`docs/CURATION.md:5-6`) only exist in the guide. No code checks them.

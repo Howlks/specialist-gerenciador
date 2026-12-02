@@ -21,10 +21,13 @@ function sealOf(item, s, { seguranca, revisao, estatisticas, limite }) {
   return seg;
 }
 
-// An item that the security analysis marks as risk only installs with the advanced use warning accepted, on the site, in the manager
-// and in the terminal, and it leaves the regular packs. The curation review overrides the bot.
+// An item that the security analysis marks as risk becomes advanced use: in the manager and in the terminal it only installs
+// with the advanced use warning accepted; on the site the warning shows but no button is blocked (site/security-and-seals.md R11).
+// It leaves the regular packs; a pack whose items are all at risk becomes advanced use itself. The curation review overrides the bot.
 const RISK_WARNING = "A análise de segurança marcou este projeto como risco. Leia os pontos encontrados na seção Segurança antes de instalar.";
 const RISK_WARNING_EN = "The security analysis flagged this project as a risk. Read the findings in the Security section before installing.";
+const PACK_RISK_WARNING = "A análise de segurança marcou como risco todos os projetos deste pack. Leia os pontos encontrados na seção Segurança de cada um antes de instalar.";
+const PACK_RISK_WARNING_EN = "The security analysis flagged every project in this pack as a risk. Read the findings in the Security section of each one before installing.";
 export const effectiveLevel = (seg) => (seg && ((seg.revisado && seg.revisado.nivel) || seg.nivel)) || "ok";
 function gateRisk(item) {
   if (effectiveLevel(item.seg) !== "risco" || item.avancado) return item;
@@ -58,7 +61,10 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
   const noRisk = (p) => {
     if (p.avancado) return p;
     const mods = p.mods.filter((id) => !atRisk.has(id));
-    return mods.length && mods.length < p.mods.length ? { ...p, mods } : p;
+    if (mods.length === p.mods.length) return p;
+    // Emptying the list would leave a pack with nothing to install: it keeps its items and its id, as advanced use.
+    if (!mods.length) return { ...p, avancado: 1, risco: PACK_RISK_WARNING, en: { ...(p.en || {}), risco: PACK_RISK_WARNING_EN } };
+    return { ...p, mods };
   };
   return {
     nome: config.marca.nome,

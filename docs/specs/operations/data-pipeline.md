@@ -23,7 +23,7 @@ R12. `scripts/build.mjs` is a shortcut for `data.mjs`.
 R13. `npm run build` runs `data.mjs`, the site build and `scripts/maintenance.mjs`, in that order.
 R14. Optional inputs, with an empty default when missing: `data/cursos.json` (`{ versao: 1, cursos: [] }`), `data/seguranca.json` (`{ conteudo: {} }`) and `data/seguranca-revisao.json` (`{}`).
 R15. Seal: `seg.verificadoEm` falls back to `estatisticas.atualizadoEm` when missing. An item that is not scanned (kind outside `plugin`, `mod`, `skill`, `mcp`) gets only the package findings (`npx`, `uvx`). `limiteEstrelas` comes from `config.curadoria.limiteEstrelas`, with default 500.
-R16. Risk gate: an item with effective seal `risco` (the curation review overrides the robot) and without `avancado` gets `avancado: 1` and the `risco` warning in PT and EN, and leaves the regular packs. Details in `operations/catalog-security.md` (R14).
+R16. Risk gate: an item with effective seal `risco` (the curation review overrides the robot) and without `avancado` gets `avancado: 1` and the `risco` warning in PT and EN, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. Details in `operations/catalog-security.md` (R14).
 R17. `validateCourses` is part of the same check: `cursos` list required; `id` in lowercase letters, digits and hyphen, no repeats; `status` `em-breve` or `aberto`; title on the course, the module and the lesson; at least one module and one lesson per module; `checkout`, when present, with `https://`; the video of a preview lesson only as a YouTube id or link.
 R18. `catalog/cursos.json` carries only `id`, `status`, `titulo`, `subtitulo`, `nivel`, `duracao`, `preco`, `checkout`, `certificado`, `gratis`, `en` and `modulos`. The video only goes in the lesson with `previa`, reduced to the YouTube id. `checkout` without `https://` goes out empty.
 R19. `checkCoursesConfig` also checks: `supabaseUrl` only as `https://<host>[:porta]` or `http://localhost`/`127.0.0.1`; URL and key come together; `listaEspera` with `https://`; `bucket` only with lowercase letters, digits, dot, hyphen and underscore; `login`, when present, a non-empty list with only `google` and `email`.
@@ -34,7 +34,7 @@ R22. The site build and dev stop with exit code 1 if any of the four files in `c
 ## Files
 
 - `scripts/data.mjs:37` — `generateData`; `:47` — `main`; `:25` — `npmVersion`
-- `scripts/public-catalog.mjs:34` — `buildPublicCatalog`; `:13` — `sealOf`; `:29` — `gateRisk`
+- `scripts/public-catalog.mjs:37` — `buildPublicCatalog`; `:13` — `sealOf`; `:32` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`

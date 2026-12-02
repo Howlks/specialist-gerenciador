@@ -40,7 +40,7 @@ R19. The build removes the `risco` items from regular packs. An advanced-use pac
 - `packages/core/src/catalog.ts:65` — `validateCatalog`; `:120` — `normalizeCatalog`
 - `packages/core/src/catalog.ts:263`, `:277`, `:284`, `:311` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
 - `scripts/validate.mjs:149` — build validation
-- `scripts/public-catalog.mjs:34` — `buildPublicCatalog` (defaults, risk gate)
+- `scripts/public-catalog.mjs:37` — `buildPublicCatalog` (defaults, risk gate)
 - `data/catalogo.json` — hand-edited source
 - `catalog/catalog.json` — generated public file
 - `docs/CURATION.md` — fill-in guide for curation

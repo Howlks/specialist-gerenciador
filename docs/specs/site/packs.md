@@ -29,7 +29,7 @@ R19. The pack count is read live. An empty list shows "nenhum" with "Limpar" ("C
 R20. The filter panel starts collapsed on a small screen and expanded on the others.
 R21. A known theme gets the theme tag. A pack with `house` gets the "Pack da casa" ("In-house pack") tag. An item already in the setup gets another color and the hidden text "No seu setup" ("In your setup").
 R22. At build time, an item with level `risco` (the curation review overrides it) and without `avancado` becomes advanced, with a risk warning in pt and en.
-R23. At build time, a pack without `avancado` loses its at-risk items. An advanced pack, or one that would be left with no item, stays the same.
+R23. At build time, a pack without `avancado` loses its at-risk items. A pack whose items are all at risk keeps them and becomes advanced use, with the default risk warning in pt and en. An advanced pack stays the same.
 
 ## Files
 - `apps/web/src/features/packs/Packs.tsx:50` — list, filters and theme
@@ -40,12 +40,12 @@ R23. At build time, a pack without `avancado` loses its at-risk items. An advanc
 - `apps/web/src/features/advanced/AdvancedNotice.tsx` — advanced use warning
 - `apps/web/src/features/layout/UrlEffects.tsx:51` — `?pack=`
 - `packages/core/src/media.ts:66` — pack videos
-- `scripts/public-catalog.mjs:29` — risk becomes advanced and leaves the regular packs
+- `scripts/public-catalog.mjs:32` — risk becomes advanced (`gateRisk`); `:61` — leaves the regular packs or makes the pack advanced (`noRisk`)
 
 ## Tests
 - `apps/web/test/explore.test.tsx` — pack search and filters in the URL
 - `packages/core/test/filters.test.ts:65` — pack attributes
-- `tests/test-security.mjs:104` — an at-risk item becomes advanced and leaves the regular pack
+- `tests/test-security.mjs:105` — an at-risk item becomes advanced and leaves the regular pack; `:127` — a pack with all items at risk becomes advanced (R23)
 - `apps/web/test/components.test.tsx` — advanced use warnings
 - `apps/web/test/regressions.test.tsx` — heading levels of the cards
 - `apps/web/test/media.test.tsx` — preview and videos on the card
