@@ -42,14 +42,14 @@ R17. The warnings of `install_plan` join the advanced-use packs asked for by nam
 ## Files
 
 - `packages/cli/src/mcp/server.ts:27` — `handleMessage`; `:62` — `runMcp`, reading of the lines and the process AI
-- `packages/cli/src/mcp/tools.ts:28` — `mcpLang`; `:77` — list of tools; `:148` — `expandIds`; `:188` — `createTools`
+- `packages/cli/src/mcp/tools.ts:28` — `mcpLang`; `:77` — list of tools; `:148` — `expandIds`; `:179` — `askManager`, the `reason` of `open_in_app` (R8); `:211` — `createTools`
 - `packages/cli/src/mcp/controlador.ts:7` — list of the controller tools; `:35` — the tools; `:56` — `ativar_perfil`
 - `packages/core/src/node/controlador/controlador.ts:401` — `achar`; `:429` — `carregar`
 - `packages/cli/src/controlador.ts:29` — supported clients; `:35` — `iaDoCliente`
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts` — "MCP connector": initialize, notification, unknown method, search, plan, request and warnings; `mcpLang` order (R11), `total` of every match, `found` and the `brew` step from the checks of the computer (R7), each `reason` of `open_in_app` and the 200-id limit (R8)
+- `packages/cli/test/cli.test.ts` — "MCP connector": initialize, notification, unknown method, search, plan, request and warnings; `mcpLang` order (R11), `total` of every match, `found` and the `brew` step from the checks of the computer (R7), each `reason` of `open_in_app` and the 200-id limit (R8); `:273` `askManager` with a fake agent: running and accepting, running and refusing (not started again), no state and no loader, started but not up, started and accepting or refusing (R8)
 - `packages/cli/test/controller.test.ts` — `:40` the client name becomes the AI or `null`; `:55` compact mode; `:85` unknown client, AI change through `initialize`, find, load and `ativar_perfil` without changing the fake home (R9, R12)
 - `packages/cli/test/flags-and-errors.test.ts` — `ids` with `pacote:`, empty and null, `unknown` with `kind` and `fromCode` (R6)
 - `-32602`, `-32700` and `-32600` have no test.
@@ -58,5 +58,5 @@ R17. The warnings of `install_plan` join the advanced-use packs asked for by nam
 
 - The `comando` of `ativar_perfil` comes out without `--ia` (`packages/cli/src/mcp/controlador.ts:69`). In the terminal, without `--ia`, the profile applies to Claude Code when it exists (`packages/cli/src/commands/perfil.ts:33`): for a Cursor or Codex client, the preview is of one AI and the command changes another.
 - In the core, `aplicarPerfil`, `restaurar`, `achar` and `carregar` still have `ia = 'claude'` as the default (`packages/core/src/node/controlador/controlador.ts:284`, `:300`, `:401`, `:429`). The connector always passes the AI; another caller that does not pass it falls into Claude Code, against R12.
-- The response mixes languages: catalog texts in Portuguese with tips and errors in English, and controller errors always in Portuguese (`packages/cli/src/mcp/tools.ts:210`, `packages/core/src/node/controlador/controlador.ts:434`).
+- The response mixes languages: catalog texts in Portuguese with tips and errors in English, and controller errors always in Portuguese (`packages/cli/src/mcp/tools.ts:233`, `packages/core/src/node/controlador/controlador.ts:434`).
 

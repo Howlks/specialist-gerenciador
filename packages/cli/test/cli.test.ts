@@ -13,7 +13,7 @@ import { loadCliCatalog } from '../src/context.ts'
 import { openDestination } from '../src/commands/open.ts'
 import { hasInPreview } from '../src/commands/install.ts'
 import { handleMessage } from '../src/mcp/server.ts'
-import { createTools, expandIds, MAX_REQUEST_IDS, mcpLang, TOOLS } from '../src/mcp/tools.ts'
+import { askManager, createTools, expandIds, MAX_REQUEST_IDS, mcpLang, TOOLS, type AgentProbes } from '../src/mcp/tools.ts'
 import { proOwner } from '../src/pro/owner.ts'
 import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, proRepoOf, SUPPORT_URL } from '../src/pro/repo.ts'
 import { tempFolder } from './temp-folder.ts'
@@ -268,5 +268,40 @@ describe('terminal', () => {
     const big = { ...catalog, itens: [...catalog.itens, ...extra] }
     const tooMany: any = await createTools({ ...base, catalog: big, os: 'win', pedir: async () => (called++, true) }).open_in_app({ ids: extra.map((m) => m.id) })
     ok(/at most 200/.test(tooMany.error) && called === 0, 'more than 200 ids: an error, without calling the manager')
+  })
+
+  it('MCP connector: askManager picks the reason from the running agent, the loader and the start', async () => {
+    // A fake agent: whether it runs, whether the loader exists, whether it comes up after the start and whether it accepts.
+    const agentWith = (o: { running: boolean; installed: boolean; comesUp: boolean; accepts: boolean }) => {
+      const calls: string[] = []
+      const paths = { estado: 'estado.json', carregador: 'carregador.mjs', home: 'home' } as unknown as ReturnType<AgentProbes['paths']>
+      const agent: AgentProbes = {
+        paths: (os) => (calls.push(`paths:${os}`), paths),
+        running: async (f) => (calls.push(`running:${f}`), o.running ? {} : null),
+        ask: async (c, ids) => (calls.push(`ask:${ids.join(',')}`), o.accepts),
+        installed: (f) => (calls.push(`installed:${f}`), o.installed),
+        start: () => void calls.push('start'),
+        wait: async (f) => (calls.push(`wait:${f}`), o.comesUp ? {} : null),
+      }
+      return { agent, calls }
+    }
+    const ask = async (o: Parameters<typeof agentWith>[0]) => {
+      const { agent, calls } = agentWith(o)
+      return { reason: await askManager(['emil'], 'win', agent), calls }
+    }
+
+    const running = await ask({ running: true, installed: true, comesUp: true, accepts: true })
+    eq(running, { reason: 'sent', calls: ['paths:win', 'running:estado.json', 'ask:emil'] }, 'a running agent gets the request, nothing starts')
+    const refused = await ask({ running: true, installed: true, comesUp: true, accepts: false })
+    eq(refused, { reason: 'refused', calls: ['paths:win', 'running:estado.json', 'ask:emil'] }, 'a running agent that refuses: refused, and it is not started again')
+    const none = await ask({ running: false, installed: false, comesUp: true, accepts: true })
+    eq(none, { reason: 'not-installed', calls: ['paths:win', 'running:estado.json', 'installed:carregador.mjs'] }, 'no state and no loader: not-installed, nothing starts')
+    const stuck = await ask({ running: false, installed: true, comesUp: false, accepts: true })
+    eq(stuck, { reason: 'not-started', calls: ['paths:win', 'running:estado.json', 'installed:carregador.mjs', 'start', 'wait:estado.json'] }, 'started but it did not come up: not-started')
+    const started = await ask({ running: false, installed: true, comesUp: true, accepts: true })
+    eq(started.reason, 'sent', 'a stopped agent starts and gets the request')
+    eq(started.calls.slice(-3), ['start', 'wait:estado.json', 'ask:emil'], 'the request goes after the agent comes up')
+    const startedRefused = await ask({ running: false, installed: true, comesUp: true, accepts: false })
+    eq(startedRefused.reason, 'refused', 'a started agent that refuses: refused')
   })
 })

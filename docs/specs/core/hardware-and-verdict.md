@@ -37,7 +37,7 @@ R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, a
 - `packages/core/src/hardware.ts:123` — `parseWinRegistryVram`; `:134` — `parseWinVideo`
 - `packages/core/src/plan.ts:170` — warning for an item that does not run
 - `packages/cli/src/commands/catalog.ts:117` — verdict in `catalogo <id>`
-- `packages/cli/src/mcp/tools.ts:236` — `check_pc`; `:201` PC kept in the session
+- `packages/cli/src/mcp/tools.ts:259` — `check_pc`; `:224` PC kept in the session
 - `apps/web/src/features/my-pc/verdict.ts:38` — copy of the verdict on the site
 - `apps/web/src/features/my-pc/detection.ts:25` — detection in the browser
 - `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — copy of the verdict in the manager

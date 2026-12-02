@@ -14,7 +14,7 @@ import type { IA } from '@specialist-agent/core/controlador/tipos'
 import type { Controlador } from '@specialist-agent/core/node/controlador/controlador'
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
 import { askAgent } from '../agent/open.ts'
-import { agentPaths } from '../agent/paths.ts'
+import { agentPaths, type AgentPaths } from '../agent/paths.ts'
 import { agentFromState, waitForAgent, startInBackground } from '../agent/process.ts'
 import { defaultBase } from '../context.ts'
 import { abrirControlador } from '../controlador.ts'
@@ -153,14 +153,37 @@ export const MAX_REQUEST_IDS = 200
 /** sent: the manager shows the plan · not-installed: no agent on this computer · not-started: installed, but it did not start · refused: the agent answered with an error. */
 export type AskResult = 'sent' | 'not-installed' | 'not-started' | 'refused'
 
+/** How askManager reaches the local agent. In the test, fakes. */
+export interface AgentProbes {
+  paths: (os: OS) => AgentPaths
+  /** The agent answering from its state file, or null. */
+  running: (stateFile: string) => Promise<unknown>
+  /** Delivers the ids; false when the agent answered with an error. */
+  ask: (c: AgentPaths, ids: string[]) => Promise<boolean>
+  installed: (loader: string) => boolean
+  start: (c: AgentPaths) => void
+  /** Waits for the started agent; null when it did not come up. */
+  wait: (stateFile: string) => Promise<unknown>
+}
+
+const AGENT: AgentProbes = {
+  paths: (os) => agentPaths(os),
+  running: (stateFile) => agentFromState(stateFile),
+  ask: askAgent,
+  installed: existsSync,
+  start: (c) => startInBackground(c.carregador, process.env, c.home),
+  wait: (stateFile) => waitForAgent(stateFile),
+}
+
 /** Sends the request to the local agent (starts the installed agent if it is stopped). It opens the manager with the plan. */
-async function askManager(ids: string[], os: OS): Promise<AskResult> {
-  const c = agentPaths(os)
-  if (await agentFromState(c.estado)) return (await askAgent(c, ids)) ? 'sent' : 'refused'
-  if (!existsSync(c.carregador)) return 'not-installed'
-  startInBackground(c.carregador, process.env, c.home)
-  if (!(await waitForAgent(c.estado))) return 'not-started'
-  return (await askAgent(c, ids)) ? 'sent' : 'refused'
+export async function askManager(ids: string[], os: OS, agent: AgentProbes = AGENT): Promise<AskResult> {
+  const c = agent.paths(os)
+  // A running agent that refuses is not started again.
+  if (await agent.running(c.estado)) return (await agent.ask(c, ids)) ? 'sent' : 'refused'
+  if (!agent.installed(c.carregador)) return 'not-installed'
+  agent.start(c)
+  if (!(await agent.wait(c.estado))) return 'not-started'
+  return (await agent.ask(c, ids)) ? 'sent' : 'refused'
 }
 
 export interface ToolOptions {
