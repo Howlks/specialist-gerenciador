@@ -58,7 +58,7 @@ describe('profile', () => {
         atualizadoEm: 'ontem',
         escolhas: { ok1: { on: true, em: t(1).toISOString() }, 'NAO VALE': { on: true, em: t(1).toISOString() }, velho: { on: false, em: '2020-01-01T00:00:00Z' } },
         dispositivos: { x: { so: 'win', vistoEm: t(1).toISOString() }, abcdef12: { so: 'dos', vistoEm: t(1).toISOString() }, casa1234: { so: 'mac', vistoEm: t(1).toISOString(), instalados: { k: { nome: 'n', tipo: 'skill', itemId: 'Ruim!' } } } },
-        web: { minha: { on: true, em: t(1).toISOString(), itemId: 'ok1' } },
+        web: { 'skill:minha/minha': { on: true, em: t(1).toISOString(), itemId: 'ok1' }, antiga: { on: true, em: t(1).toISOString() } },
         idioma: { valor: 'fr', em: t(1).toISOString() },
       },
       t(10),
@@ -66,7 +66,9 @@ describe('profile', () => {
     expect(Object.keys(p.escolhas)).toEqual(['ok1'])
     expect(Object.keys(p.dispositivos)).toEqual(['casa1234'])
     expect(p.dispositivos.casa1234!.instalados.k!.itemId).toBeUndefined()
-    expect(p.web.minha!.itemId).toBe('ok1')
+    expect(p.web['skill:minha/minha']!.itemId).toBe('ok1')
+    // an old record, keyed only by the skill name, is dropped
+    expect(Object.keys(p.web)).toEqual(['skill:minha/minha'])
     expect(p.idioma).toBeUndefined()
     expect(normalizeProfile('lixo').escolhas).toEqual({})
   })
@@ -102,8 +104,11 @@ describe('profile', () => {
   })
 
   it('web upload records and does not write again for nothing', () => {
-    const a = saveWebUpload(emptyProfile(t(0)), 'pdf-tools', { itemId: 'pdf', on: true }, t(1))
-    expect(saveWebUpload(a, 'pdf-tools', { itemId: 'pdf', on: true }, t(2))).toBe(a)
-    expect(saveWebUpload(a, 'pdf-tools', { itemId: 'pdf', on: false }, t(3)).web['pdf-tools']!.on).toBe(false)
+    const key = 'plugin:pdf@m/pdf-tools'
+    const a = saveWebUpload(emptyProfile(t(0)), key, { itemId: 'pdf', on: true }, t(1))
+    expect(saveWebUpload(a, key, { itemId: 'pdf', on: true }, t(2))).toBe(a)
+    expect(saveWebUpload(a, key, { itemId: 'pdf', on: false }, t(3)).web[key]!.on).toBe(false)
+    // the old format, keyed only by the skill name, is not written
+    expect(saveWebUpload(a, 'pdf-tools', { itemId: 'pdf', on: true }, t(4))).toBe(a)
   })
 })

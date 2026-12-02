@@ -25,7 +25,7 @@ R14. A 401 response: `createDrive` calls `token(true)` and tries once more. Anot
 R15. A 403 response for missing permission: error `negado`. Any other 403: error `google` (rate limit, try again).
 R16. `apagar` removes, one at a time, the copies the listing returns (up to 10). An error in the middle stops it and leaves the rest.
 R17. Text above the ceiling is cut, not dropped. General ceiling of 200 characters; `tipo` and `marca` 24, `versao` and `app` 40, PC name 60, `gpu` 80. An empty PC name becomes `Computador`.
-R18. Choice id and `itemId` follow `^[a-z0-9][a-z0-9._-]{0,63}$`. Device id follows `^[A-Za-z0-9_-]{6,64}$`; `newDeviceId` generates 24 hex characters. The web upload key only needs non-empty text. A choice or device with an id outside the format is dropped; an `itemId` outside the format only disappears from the item.
+R18. Choice id and `itemId` follow `^[a-z0-9][a-z0-9._-]{0,63}$`. Device id follows `^[A-Za-z0-9_-]{6,64}$`; `newDeviceId` generates 24 hex characters. The web upload key is `<item key>/<skill name>`: a key without `/` (the old format, keyed only by the skill name) is dropped on read and `saveWebUpload` does not write it. A choice or device with an id outside the format is dropped; an `itemId` outside the format only disappears from the item.
 R19. A device with `so` outside `win`, `mac`, `linux` or an invalid `vistoEm` is dropped. A choice or web upload without a valid date in `em` is dropped. An invalid `atualizadoEm` becomes `1970-01-01T00:00:00.000Z`.
 R20. Defaults: a choice without `on: true` counts as off; a web upload without `on: false` counts as on; an installed item without `ativo: false` counts as active.
 R21. Besides 401 and 403: a 404 response passes without an error, any other non-ok status becomes `google` and a network failure becomes `rede`.
@@ -35,13 +35,13 @@ R23. `installedByItem` returns, for each `itemId`, the computers that have the i
 ## Files
 
 - `packages/sync/src/profile.ts:70` — limits; `:74` — id format; `:148` — `normalizeProfile`; `:238` — `merge`
-- `packages/sync/src/profile.ts:276` — `withSetup`; `:291` — `saveDevice`; `:306` — `saveWebUpload`
+- `packages/sync/src/profile.ts:277` — `withSetup`; `:292` — `saveDevice`; `:307` — `saveWebUpload`
 - `packages/sync/src/drive.ts:33` — `createDrive`; `:103` — `ler`; `:139` — `syncProfile`
 - `packages/sync/src/google.ts:46` — `request` (network failure)
 
 ## Tests
 
-- `packages/sync/test/profile.test.ts` — format, invalid id, old mark, commutative merge, `withSetup`, newest snapshot, web upload without rewriting, count limits on the merge (24 newest devices, every enabled choice kept) and on a local change. The cut on read and the text cut have no test.
+- `packages/sync/test/profile.test.ts` — format, invalid id, old mark, commutative merge, `withSetup`, newest snapshot, web upload without rewriting, old web keys dropped, count limits on the merge (24 newest devices, every enabled choice kept) and on a local change. The cut on read and the text cut have no test.
 - `packages/sync/test/drive.test.ts` — read, two valid copies merged, first 401 with a retry, only writes if it changed, delete with 1 file. The second 401 becoming `sem-login`, a corrupted copy and more than 10 copies have no test.
 
 ## Known failures
@@ -53,5 +53,5 @@ R23. `installedByItem` returns, for each `itemId`, the computers that have the i
 - The count cut comes before the validation: a file with many invalid entries at the start makes valid entries disappear (`packages/sync/src/profile.ts:154`, `:164`, `:170`).
 - `forgetDevice` has no caller and leaves no removal mark: a computer removed only locally comes back on the next merge with Drive (`packages/sync/src/profile.ts:275`).
 - `withLanguage` exists and no caller uses it: the language is never synced (`packages/sync/src/profile.ts:293`). `docs/ACCOUNT.md:12` says the language is saved.
-- The site filters the chosen items by the local catalog and then calls `withSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/account/sync.ts:27`, `:30`; `packages/sync/src/profile.ts:276`).
+- The site filters the chosen items by the local catalog and then calls `withSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/account/sync.ts:27`, `:30`; `packages/sync/src/profile.ts:277`).
 - The library and the context controller profiles are not part of this profile.

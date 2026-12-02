@@ -61,7 +61,7 @@ export interface Profile {
   escolhas: Record<string, Choice>
   /** device id -> device */
   dispositivos: Record<string, Device>
-  /** skill name -> upload */
+  /** `<item key>/<skill name>` -> upload. Old records keyed only by the skill name are dropped on read. */
   web: Record<string, WebUpload>
   idioma?: { valor: Language; em: string }
 }
@@ -168,7 +168,8 @@ export function normalizeProfile(raw: unknown, now: Date = new Date()): Profile 
   }
   if (isObject(raw.web)) {
     for (const [name, v] of Object.entries(raw.web).slice(0, LIMITS.web)) {
-      if (!isObject(v) || !text(name)) continue
+      // `<item key>/<skill name>`: a key without "/" is an old record, keyed only by the skill name.
+      if (!isObject(v) || !text(name) || !name.includes('/')) continue
       const em = parseDate(v.em)
       if (!em) continue
       const on = v.on !== false
@@ -302,10 +303,10 @@ export function forgetDevice(p: Profile, id: string, now: Date = new Date()): Pr
   return touch({ ...p, dispositivos }, now)
 }
 
-/** Marks a skill as uploaded to (or withdrawn from) Claude.ai. */
+/** Marks a skill as uploaded to (or withdrawn from) Claude.ai. `name` is `<item key>/<skill name>`. */
 export function saveWebUpload(p: Profile, name: string, upload: { itemId?: string; on: boolean }, now: Date = new Date()): Profile {
   const key = String(name || '').trim().slice(0, LIMITS.texto)
-  if (!key) return p
+  if (!key.includes('/')) return p
   const current = p.web[key]
   if (current && current.on === upload.on && current.itemId === upload.itemId) return p
   const entry: WebUpload = { nome: key, on: upload.on, em: iso(now) }

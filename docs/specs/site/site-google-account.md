@@ -42,7 +42,7 @@ R22. The privacy policy gets the account section if `googleClientIdWeb` or `goog
 - `apps/web/src/features/installed/ItemMarks.tsx:50` — computers mark
 - `packages/sync/src/web.ts:128` — session in the browser
 - `packages/sync/src/drive.ts:103` — reading, duplicate copies and writing on Drive
-- `packages/sync/src/profile.ts:238` — `merge`, the merge; `withSetup` on line 276
+- `packages/sync/src/profile.ts:238` — `merge`, the merge; `withSetup` on line 277
 
 ## Tests
 
@@ -54,7 +54,7 @@ R22. The privacy policy gets the account section if `googleClientIdWeb` or `goog
 
 - R4 does not hold with the tab in focus: the token expires and `sincronizar` exits silently without marking the session as expired (`apps/web/src/features/account/AccountProvider.tsx:72`). The 2 s wait and the menu button (`apps/web/src/features/account/AccountMenu.tsx:24`) do nothing and do not warn. The top bar only shows "Sincronizar" ("Sync") when the tab loses and regains focus (`AccountProvider.tsx:120`).
 - After deleting, the session stays active. On the next focus or click on Sincronizar, the file comes back to Drive with the local setup (`apps/web/src/features/account/AccountProvider.tsx:119`, `packages/sync/src/drive.ts:141`).
-- An id that this site's catalog does not know is removed from the local setup and, on the next sync, goes out disabled to every device. `apps/web/src/features/account/sync.ts:30`, `packages/sync/src/profile.ts:276`
+- An id that this site's catalog does not know is removed from the local setup and, on the next sync, goes out disabled to every device. `apps/web/src/features/account/sync.ts:30`, `packages/sync/src/profile.ts:277`
 - The language is never synced: `withLanguage` is not called anywhere. `packages/sync/src/profile.ts:293`
-- suspected: an item disabled (`ativo: false`) on a computer counts as installed in the mark and in the filter. `packages/sync/src/profile.ts:326`
+- suspected: an item disabled (`ativo: false`) on a computer counts as installed in the mark and in the filter. `packages/sync/src/profile.ts:327`
 - The access token is stored in plain text in `localStorage['sa-conta']`. `packages/sync/src/web.ts:128`
