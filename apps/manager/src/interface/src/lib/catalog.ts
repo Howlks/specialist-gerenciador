@@ -15,8 +15,8 @@ export const isAdvanced = (x: { avancado?: unknown } | null | undefined): boolea
 
 /** Advanced-use packs that apply to the item: the marked ones that contain it, when it is in no regular pack. */
 export function advancedPacksOf(id: string, packs: readonly Pack[]): Pack[] {
-  const com = packs.filter((p) => p.mods.includes(id))
-  return com.length && com.every(isAdvanced) ? com : []
+  const containing = packs.filter((p) => p.mods.includes(id))
+  return containing.length && containing.every(isAdvanced) ? containing : []
 }
 
 /** The plan calculation is a single one, in the core: the window and the agent use the same one. */

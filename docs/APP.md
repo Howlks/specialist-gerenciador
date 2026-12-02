@@ -173,7 +173,7 @@ npm run typecheck      # checks the types
 npm run demo           # the window with sample data, at http://localhost:5199
 ```
 
-The code lives in `src/agente` (the agent: local server, install, scan, update, account), `src/interface` (the React screens, split by feature, and the PWA) and `src/shared` (the API types between the two parts, in `src/shared/api.ts`). The npm package (`packages/cli`) bundles the terminal, the agent and the window into a single file, with `npm run build -w specialist-agent`.
+The code lives in `src/agent` (the agent: local server, install, scan, update, account), `src/interface` (the React screens, split by feature, and the PWA) and `src/shared` (the API types between the two parts, in `src/shared/api.ts`). The npm package (`packages/cli`) bundles the terminal, the agent and the window into a single file, with `npm run build -w specialist-agent`.
 
 ## Release versions (automatic)
 

@@ -31,9 +31,9 @@ export function rel(iso: string | null | undefined, lang: Lang, now = Date.now()
 /** Day (2026-11-01) in words: today, yesterday, 3 days ago. */
 export function relDay(day: string | null | undefined, lang: Lang, nowDate = new Date()): string {
   if (!day) return ''
-  const hoje = Date.UTC(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate())
+  const today = Date.UTC(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate())
   const [y, mo, d] = String(day).slice(0, 10).split('-').map(Number)
-  const diff = Math.round((hoje - Date.UTC(y ?? 0, (mo ?? 1) - 1, d)) / DAY)
+  const diff = Math.round((today - Date.UTC(y ?? 0, (mo ?? 1) - 1, d)) / DAY)
   if (Number.isNaN(diff)) return ''
   if (Math.abs(diff) < 45) return new Intl.RelativeTimeFormat(localeOf(lang), { numeric: 'auto' }).format(-diff, 'day')
   return rel(day + 'T12:00:00', lang, nowDate.getTime())

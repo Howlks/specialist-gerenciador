@@ -3,12 +3,12 @@
 import type { SaApi } from '../../../shared/api'
 import type { Entry, Job, PlanRequest, RequestAction, RequestOrigin } from '../../../shared/types'
 import { translator } from '../i18n'
-import { comAvisos } from '../lib/avisos'
+import { withNotify } from '../lib/notify'
 import type { Store, UiState } from './store'
 
 export type BulkAction = 'remove' | 'disable' | 'enable' | 'update'
 
-const PODE: Record<BulkAction, (e: Entry) => boolean> = {
+const CAN: Record<BulkAction, (e: Entry) => boolean> = {
   remove: (e) => e.can.remove,
   disable: (e) => e.can.toggle && e.enabled !== false,
   enable: (e) => e.can.toggle && e.enabled === false,
@@ -18,44 +18,44 @@ const PODE: Record<BulkAction, (e: Entry) => boolean> = {
 /** What is installed on this computer and can receive the action, for the requested catalog items. */
 export function entriesForRequest(entries: readonly Entry[], ids: readonly string[], action: BulkAction): Entry[] {
   const wanted = new Set(ids)
-  return entries.filter((e) => !!e.itemId && wanted.has(e.itemId) && PODE[action](e))
+  return entries.filter((e) => !!e.itemId && wanted.has(e.itemId) && CAN[action](e))
 }
 
 /** The ids outside the catalog in the warning: up to 5 names. */
-export const listaFora = (fora: readonly string[]) => fora.slice(0, 5).join(', ') + (fora.length > 5 ? '...' : '')
+export const outsideList = (outside: readonly string[]) => outside.slice(0, 5).join(', ') + (outside.length > 5 ? '...' : '')
 
-type Alvo = { acao: RequestAction; ids: readonly string[] }
-const alvoDoPedido = (r: PlanRequest): Alvo => ({ acao: r.action || 'install', ids: r.ids })
+type Target = { acao: RequestAction; ids: readonly string[] }
+const requestTarget = (r: PlanRequest): Target => ({ acao: r.action || 'install', ids: r.ids })
 /** The action and the items of a modal that can come from a request (plan, bulk, roll back); null in the others. */
-function alvoDoModal(m: NonNullable<UiState['modal']>): Alvo | null {
+function modalTarget(m: NonNullable<UiState['modal']>): Target | null {
   if (m.type === 'plan') return { acao: 'install', ids: m.ids }
   if (m.type === 'bulk') return { acao: m.action, ids: m.ids }
   if (m.type === 'rollback') return { acao: 'rollback', ids: [m.key] }
   return null
 }
 /** r requests the same action and only items of a: it is the same request again, or the rest of it after part was served. */
-const dentro = (r: PlanRequest, a: Alvo) => (r.action || 'install') === a.acao && r.ids.every((id) => a.ids.includes(id))
+const inside = (r: PlanRequest, a: Target) => (r.action || 'install') === a.acao && r.ids.every((id) => a.ids.includes(id))
 
 /**
  * The waiting request, without the items this window just confirmed (as the agent does with the pending one): on closing the
  * modal, it does not reopen what already became a job.
  */
-export function semAtendidos(n: PlanRequest | null, acao: RequestAction, ids: readonly string[]): PlanRequest | null {
-  if (!n || (n.action || 'install') !== acao) return n
-  const resto = n.ids.filter((id) => !ids.includes(id))
-  return resto.length === n.ids.length ? n : resto.length ? { ...n, ids: resto } : null
+export function withoutHandled(n: PlanRequest | null, action: RequestAction, ids: readonly string[]): PlanRequest | null {
+  if (!n || (n.action || 'install') !== action) return n
+  const rest = n.ids.filter((id) => !ids.includes(id))
+  return rest.length === n.ids.length ? n : rest.length ? { ...n, ids: rest } : null
 }
 
 export function createRequestActions(store: Store, api: SaApi, toast: (text: string) => void) {
   const { get, set } = store
-  type OpenPlan = (ids: string[], from: RequestOrigin, pedido?: boolean) => unknown
+  type OpenPlan = (ids: string[], from: RequestOrigin, request?: boolean) => unknown
   const t = () => translator(get().lang).t
   /** As in the plan: ids outside the catalog become a warning instead of vanishing. Returns whether the modal opened. */
   function openBulk(action: BulkAction, ids: string[], from: RequestOrigin, pedido = false) {
-    const pedidos = [...new Set(ids)]
-    const known = pedidos.filter((id) => get().byId[id])
-    const fora = pedidos.filter((id) => !get().byId[id])
-    if (fora.length) toast(t()('err.unknownIds', listaFora(fora)))
+    const requests = [...new Set(ids)]
+    const known = requests.filter((id) => get().byId[id])
+    const outside = requests.filter((id) => !get().byId[id])
+    if (outside.length) toast(t()('err.unknownIds', outsideList(outside)))
     if (known.length) set({ modal: { type: 'bulk', action, ids: known, from, ...(pedido ? { pedido } : {}) } })
     return known.length > 0
   }
@@ -66,14 +66,14 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
   function openRequest(r: PlanRequest, openPlan: OpenPlan, pedido = false) {
     if (get().needWindow) return
     if (r.action !== 'rollback' && (!r.action || r.action === 'install')) return void openPlan(r.ids, r.from, pedido)
-    let abriu = false
-    if (r.action !== 'rollback') abriu = openBulk(r.action, r.ids, r.from, pedido)
+    let opened = false
+    if (r.action !== 'rollback') opened = openBulk(r.action, r.ids, r.from, pedido)
     else if (r.ids[0] && get().scan.previous?.[r.ids[0]]) {
       set({ modal: { type: 'rollback', key: r.ids[0], ...(pedido ? { pedido } : {}) } })
-      abriu = true
+      opened = true
     } else toast(t()('rb.none'))
     // A pending request that opens nothing has already warned: it leaves the agent, otherwise it comes back on every new window.
-    if (!abriu && pedido) void api.dismissRequest().catch(() => undefined)
+    if (!opened && pedido) void api.dismissRequest().catch(() => undefined)
   }
   return {
     openRequest,
@@ -87,17 +87,17 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       }
       if (get().needWindow) return
       if (m) {
-        const doPendente = 'pedido' in m && !!m.pedido
-        const alvo = doPendente ? alvoDoModal(m) : null
+        const fromPending = 'pedido' in m && !!m.pedido
+        const target = fromPending ? modalTarget(m) : null
         // The same request again (same action, same items): the open modal is still its own.
-        if (alvo && dentro(r, alvo) && alvo.ids.every((id) => r.ids.includes(id))) return void set({ nextRequest: null })
+        if (target && inside(r, target) && target.ids.every((id) => r.ids.includes(id))) return void set({ nextRequest: null })
         // Does not replace what the user is viewing (a plan under review, with "li os avisos" checked): the new request waits for
         // the modal to close. The open modal stops being the one of the pending request, which is now the new one.
         const n = get().nextRequest
-        const antes = alvo || (n && alvoDoPedido(n))
-        set({ nextRequest: r, modal: doPendente ? { ...m, pedido: false } : m })
+        const before = target || (n && requestTarget(n))
+        set({ nextRequest: r, modal: fromPending ? { ...m, pedido: false } : m })
         // The rest of a request that another window served in part is not a new request: it waits without a warning.
-        if (!antes || !dentro(r, antes)) toast(translator(get().lang).t('req.waiting'))
+        if (!before || !inside(r, before)) toast(translator(get().lang).t('req.waiting'))
         return
       }
       openRequest(r, openPlan, true)
@@ -109,11 +109,11 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
     jobAdded(j: Job) {
       const m = get().modal
       if (!m || !('pedido' in m) || m.pedido !== false) return
-      const alvo = alvoDoModal(m)
-      if (!alvo || alvo.acao !== j.kind) return
+      const target = modalTarget(m)
+      if (!target || target.acao !== j.kind) return
       // Install has catalog ids in the targets; roll back, the key, like the modal; the rest, keys of what is installed.
-      const itens = j.kind === 'install' || j.kind === 'rollback' ? j.targets : j.targets.map((k) => get().scan.entries.find((e) => e.key === k)?.itemId)
-      if (alvo.ids.some((id) => itens.includes(id))) set({ modal: null })
+      const items = j.kind === 'install' || j.kind === 'rollback' ? j.targets : j.targets.map((k) => get().scan.entries.find((e) => e.key === k)?.itemId)
+      if (target.ids.some((id) => items.includes(id))) set({ modal: null })
     },
     async askNewWindow() {
       await api.pedirJanela?.()
@@ -124,8 +124,8 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       const m = get().modal
       if (m?.type !== 'rollback') return
       // On the click, before the first await: the browser only asks on the gesture of the user.
-      comAvisos(get().settings.notify)
-      set({ modal: null, drawer: null, nextRequest: semAtendidos(get().nextRequest, 'rollback', [m.key]) })
+      withNotify(get().settings.notify)
+      set({ modal: null, drawer: null, nextRequest: withoutHandled(get().nextRequest, 'rollback', [m.key]) })
       // Without a job (null: without the window key, without steps or without a previous version) or with an error, nothing entered the queue.
       let job = null
       try {
@@ -154,28 +154,28 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
     async confirmBulk(done: string) {
       const m = get().modal
       if (m?.type !== 'bulk') return
-      comAvisos(get().settings.notify)
+      withNotify(get().settings.notify)
       const list = entriesForRequest(get().scan.entries, m.ids, m.action)
-      const feitos = list.map((e) => e.itemId!)
-      set({ modal: null, drawer: null, nextRequest: semAtendidos(get().nextRequest, m.action, feitos) })
+      const doneItems = list.map((e) => e.itemId!)
+      set({ modal: null, drawer: null, nextRequest: withoutHandled(get().nextRequest, m.action, doneItems) })
       // Confirming the bulk of the pending request ends it, with what is not installed there: without this, the agent would remove item by
       // item and send the rest, which would reopen here between one job and another.
       if (m.pedido) await api.dismissRequest().catch(() => undefined)
       // Only counts what became a job: without the window key (null) or with an error, nothing entered the queue.
-      let feitas = 0
-      let falhou = false
+      let completed = 0
+      let failed = false
       try {
-        if (m.action === 'update') feitas = (await api.update(list.map((e) => e.key))) ? 1 : 0
+        if (m.action === 'update') completed = (await api.update(list.map((e) => e.key))) ? 1 : 0
         else
           for (const e of list) {
             const job = m.action === 'remove' ? await api.remove(e.key) : await api.toggle(e.key, m.action === 'enable')
-            if (job) feitas++
+            if (job) completed++
           }
       } catch {
-        falhou = true
+        failed = true
       }
-      if (falhou) toast(translator(get().lang).t('err.action'))
-      if (!feitas) return
+      if (failed) toast(translator(get().lang).t('err.action'))
+      if (!completed) return
       toast(done)
       set({ view: 'activity' })
     },

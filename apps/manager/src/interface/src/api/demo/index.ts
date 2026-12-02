@@ -10,7 +10,7 @@ import type { AccountState, AppUpdateState, Entry, Lang, Registry, ScanState, We
 import { createDemoAccount } from './account'
 import { browserLang, browserOS, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
 import { createDemoJobs, demoPlan } from './jobs'
-import { demoChangelog, demoPrevious } from './versoes'
+import { demoChangelog, demoPrevious } from './versions'
 
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -18,7 +18,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 /** Scenarios for the screenshots: ?cenario=conta,atualizacao,limpo (limpo: no sponsorship, affiliate or Pro, as the app ships today) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('cenario')?.split(',').includes(name) ?? false
 /** Version offered in the `atualizacao` scenario: the next minor of the app version, always higher than it. */
-const proximaVersao = (v: string) => {
+const nextVersion = (v: string) => {
   const [maj = 0, min = 0] = v.split(/[.-]/).map(Number)
   return `${maj}.${min + 1}.0`
 }
@@ -38,10 +38,10 @@ export function createDemoApi(): SaApi {
   const usage = demoUsage()
   const hw = demoHardware(os)
   // The GPU entered in My PC on top of the sample one, as the agent does.
-  const comPlaca = () => (settings.placa && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.placa) } : hw)
+  const withGpu = () => (settings.placa && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.placa) } : hw)
   const registry: Registry = { versao: 1, items: {} }
   let web: WebRecord[] = []
-  let update: AppUpdateState = scenario('atualizacao') ? { status: 'ready', version: proximaVersao(desktopPkg.version), percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
+  let update: AppUpdateState = scenario('atualizacao') ? { status: 'ready', version: nextVersion(desktopPkg.version), percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
   const previous = demoPrevious(entries)
   const ignored: Record<string, string> = {}
   const withIgnored = () => Object.fromEntries(Object.entries(statuses).map(([k, s]) => [k, ignored[k] && s.status === 'atualizar' && s.latest === ignored[k] ? { ...s, status: 'atualizado' as const, ignored: ignored[k] } : s]))
@@ -132,7 +132,7 @@ export function createDemoApi(): SaApi {
     answer: async () => true,
     clearJobs: async () => jobs.clear(),
     usage: async () => usage,
-    hw: async () => comPlaca(),
+    hw: async () => withGpu(),
     details: async (key) => {
       const e = find(key)
       if (e?.source === 'plugin') return { tokens: 180 + (e.inventory?.skills.length || 0) * 95 }
@@ -140,7 +140,7 @@ export function createDemoApi(): SaApi {
     },
     settings: async (patch) => {
       Object.assign(settings, patch)
-      if (patch.placa !== undefined) emit('hw', comPlaca())
+      if (patch.placa !== undefined) emit('hw', withGpu())
       return { settings: { ...settings }, lang: lang(), paths }
     },
     mark: async (id, on) => {

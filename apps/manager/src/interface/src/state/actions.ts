@@ -1,11 +1,11 @@
 // What the window does when the user clicks: calls the agent and updates the state.
 import type { SaApi } from '../../../shared/api'
-import type { Hardware, HwErro, OpenTarget, RequestOrigin, ScanState, Settings } from '../../../shared/types'
-import { ErroAgente } from '../api/http'
+import type { Hardware, HwError, OpenTarget, RequestOrigin, ScanState, Settings } from '../../../shared/types'
+import { AgentError } from '../api/http'
 import { translator } from '../i18n'
-import { comAvisos as pedirSeLigado } from '../lib/avisos'
+import { withNotify as requestIfEnabled } from '../lib/notify'
 import { busyKeys, idleEntries, statusOf } from './derived'
-import { listaFora, semAtendidos } from './request-actions'
+import { outsideList, withoutHandled } from './request-actions'
 import { type Filters, type Store, type View, toggled } from './store'
 
 
@@ -15,7 +15,7 @@ export function createActions(store: Store, api: SaApi) {
   let toastSeq = 0
 
   /** Before starting a job (on a click): requests the permission for browser notifications, if enabled in the settings. */
-  const comAvisos = () => pedirSeLigado(get().settings.notify)
+  const withNotify = () => requestIfEnabled(get().settings.notify)
 
   function toast(text: string) {
     const id = ++toastSeq
@@ -24,7 +24,7 @@ export function createActions(store: Store, api: SaApi) {
   }
 
   /** The call to the agent failed (dropped or errored): warns and carries on as if nothing came in (null), with no loose rejection. */
-  const ouAviso = <T,>(p: Promise<T>): Promise<T | null> =>
+  const orWarning = <T,>(p: Promise<T>): Promise<T | null> =>
     p.catch(() => {
       toast(tr()('err.action'))
       return null
@@ -43,32 +43,32 @@ export function createActions(store: Store, api: SaApi) {
 
   /** pedido: the plan is the one of the pending request of the agent (closing the plan discards it). */
   async function openPlan(ids: string[], from: RequestOrigin, pedido = false) {
-    const pedidos = [...new Set(ids)]
-    const known = pedidos.filter((id) => get().byId[id])
+    const requests = [...new Set(ids)]
+    const known = requests.filter((id) => get().byId[id])
     // Link from the site, the terminal or the connector with an id outside the catalog (or an invalid code): warns instead of vanishing.
-    const fora = pedidos.filter((id) => !get().byId[id])
-    if (fora.length) toast(tr()('err.unknownIds', listaFora(fora)))
+    const outside = requests.filter((id) => !get().byId[id])
+    if (outside.length) toast(tr()('err.unknownIds', outsideList(outside)))
     // The pending request that does not open (all outside) or whose plan fails has already warned: it leaves the agent, otherwise it comes back on every window.
-    const descartar = () => void api.dismissRequest().catch(() => undefined)
+    const discard = () => void api.dismissRequest().catch(() => undefined)
     if (!known.length) {
-      if (pedido) descartar()
+      if (pedido) discard()
       return
     }
     set({ modal: { type: 'plan', ids: known, from, plan: null, ...(pedido ? { pedido } : {}) } })
     // Still this plan? The user may have closed it with Esc, or another modal may have come in, while the agent was building it.
-    const aberto = () => {
+    const isOpen = () => {
       const m = get().modal
       return m?.type === 'plan' && m.ids === known ? m : null
     }
     try {
       const plan = await api.plan(known)
-      const m = aberto()
+      const m = isOpen()
       if (m) set({ modal: { ...m, plan } })
     } catch {
-      const m = aberto()
+      const m = isOpen()
       if (!m) return
       set({ modal: null })
-      if (m.pedido) descartar()
+      if (m.pedido) discard()
       toast(tr()('err.plan'))
     }
   }
@@ -95,13 +95,13 @@ export function createActions(store: Store, api: SaApi) {
   }
 
   /** Asks the agent for the PC. Without an answer, the screen shows the reason with the previous reading (if any), instead of staying on "lendo". */
-  async function lerHw(refresh: boolean, antes: Hardware | null) {
-    const semResposta = (erro: HwErro): Hardware => ({ ...(antes || { pc: null, prereqs: {}, discoLivre: null }), erro })
+  async function readHw(refresh: boolean, before: Hardware | null) {
+    const noResponse = (erro: HwError): Hardware => ({ ...(before || { pc: null, prereqs: {}, discoLivre: null }), erro })
     try {
-      set({ hw: (await api.hw(refresh)) || semResposta({}) })
+      set({ hw: (await api.hw(refresh)) || noResponse({}) })
     } catch (e) {
       // The client message is a code ('sem-agente', 'interno'...): the screen translates it by the code of the call.
-      set({ hw: semResposta(e instanceof ErroAgente ? { chamada: e.codigo } : { motivo: String((e as Error)?.message || e) }) })
+      set({ hw: noResponse(e instanceof AgentError ? { chamada: e.codigo } : { motivo: String((e as Error)?.message || e) }) })
     }
   }
 
@@ -127,7 +127,7 @@ export function createActions(store: Store, api: SaApi) {
           (usage) => set((s) => ({ usage: usage || s.usage, usageErro: !usage, progress: { ...s.progress, usage: null } })),
           () => set((s) => ({ usageErro: true, progress: { ...s.progress, usage: null } })),
         )
-      if (view === 'pc' && !get().hw) void lerHw(false, null)
+      if (view === 'pc' && !get().hw) void readHw(false, null)
     },
     openEntry(key: string) {
       set({ drawer: { key } })
@@ -164,14 +164,14 @@ export function createActions(store: Store, api: SaApi) {
     // A call that comes back without a job (null) is one the agent refused without the window key, or that had nothing to do:
     // the window does not say "Na fila" nor go to the Queue.
     async update(keys: string[]) {
-      comAvisos()
-      if (!(await ouAviso(api.update(keys)))) return
+      withNotify()
+      if (!(await orWarning(api.update(keys)))) return
       toast(tr()('toast.queued'))
     },
     async updateAll() {
-      comAvisos()
+      withNotify()
       const s = get()
-      const job = await ouAviso(api.update(s.scan.entries.filter((e) => statusOf(s.scan, e) === 'atualizar' && e.can.update).map((e) => e.key)))
+      const job = await orWarning(api.update(s.scan.entries.filter((e) => statusOf(s.scan, e) === 'atualizar' && e.can.update).map((e) => e.key)))
       if (!job) return
       set({ view: 'activity', drawer: null })
     },
@@ -179,9 +179,9 @@ export function createActions(store: Store, api: SaApi) {
       const s = get()
       const e = s.scan.entries.find((x) => x.key === key)
       if (!e || busyKeys(s.jobs, s.pending).has(key)) return
-      comAvisos()
+      withNotify()
       set((st) => ({ pending: toggled(st.pending, key, true) }))
-      const job = await ouAviso(api.toggle(key, e.enabled === false))
+      const job = await orWarning(api.toggle(key, e.enabled === false))
       // Without a job (or with an error), the item cannot stay busy waiting for an event that does not come.
       if (!job) set((st) => ({ pending: toggled(st.pending, key, false) }))
     },
@@ -189,48 +189,48 @@ export function createActions(store: Store, api: SaApi) {
     // requesting, so a second click does not request the same item again.
     async disableIdle() {
       const s = get()
-      const ocupados = busyKeys(s.jobs, s.pending)
-      const alvos = idleEntries(s.scan.entries, s.usage?.[s.usageDays]).map((e) => e.key).filter((k) => !ocupados.has(k))
-      if (!alvos.length) return
-      comAvisos()
-      set((st) => ({ pending: alvos.reduce((p, k) => toggled(p, k, true), st.pending) }))
-      let feitas = 0
-      let falhou = false
-      for (const key of alvos) {
+      const busyIds = busyKeys(s.jobs, s.pending)
+      const targets = idleEntries(s.scan.entries, s.usage?.[s.usageDays]).map((e) => e.key).filter((k) => !busyIds.has(k))
+      if (!targets.length) return
+      withNotify()
+      set((st) => ({ pending: targets.reduce((p, k) => toggled(p, k, true), st.pending) }))
+      let completed = 0
+      let failed = false
+      for (const key of targets) {
         let job = null
         try {
           job = await api.toggle(key, false)
         } catch {
-          falhou = true
+          failed = true
         }
-        if (job) feitas++
+        if (job) completed++
         // Without a job, the item cannot stay busy waiting for an event that does not come.
         else set((st) => ({ pending: toggled(st.pending, key, false) }))
       }
-      if (feitas) toast(tr()('toast.disabling'))
-      if (falhou) toast(tr()('err.action'))
+      if (completed) toast(tr()('toast.disabling'))
+      if (failed) toast(tr()('err.action'))
     },
     askRemove: (key: string) => set({ modal: { type: 'remove', key } }),
     async remove(key: string) {
-      comAvisos()
-      if (!(await ouAviso(api.remove(key)))) return
+      withNotify()
+      if (!(await orWarning(api.remove(key)))) return
       set({ modal: null, drawer: null })
       toast(tr()('toast.queued'))
     },
-    /** liAvisos: the check of the "li os avisos" box of the plan (the agent requires it when there is advanced use). */
-    async confirmPlan(liAvisos = false) {
+    /** warningsRead: the check of the "li os avisos" box of the plan (the agent requires it when there is advanced use). */
+    async confirmPlan(warningsRead = false) {
       const m = get().modal
       if (m?.type !== 'plan') return
-      comAvisos()
-      if (!(await ouAviso(api.install(m.ids, liAvisos)))) return
+      withNotify()
+      if (!(await orWarning(api.install(m.ids, warningsRead)))) return
       // Closes only this plan: the new job may have already closed a plan of a replaced request, and the waiting request
       // may already be open in its place. The waiting one loses the items that became jobs.
-      const atual = get().modal
-      const aberto = atual?.type === 'plan' && atual.ids === m.ids
-      set({ ...(aberto ? { modal: null } : {}), drawer: null, view: 'activity', nextRequest: semAtendidos(get().nextRequest, 'install', m.ids) })
+      const current = get().modal
+      const isOpen = current?.type === 'plan' && current.ids === m.ids
+      set({ ...(isOpen ? { modal: null } : {}), drawer: null, view: 'activity', nextRequest: withoutHandled(get().nextRequest, 'install', m.ids) })
     },
     async mark(id: string) {
-      const registry = await ouAviso(api.mark(id, true))
+      const registry = await orWarning(api.mark(id, true))
       // Without the window key (or with an unknown id) the call comes back empty: nothing was marked.
       if (!registry) return
       set({ registry })
@@ -239,10 +239,10 @@ export function createActions(store: Store, api: SaApi) {
     setJobOpen(id: string, open: boolean) {
       set((s) => ({ openJobs: toggled(s.openJobs, id, open), closedJobs: toggled(s.closedJobs, id, !open) }))
     },
-    cancel: (id: string) => void ouAviso(api.cancel(id)),
-    answer: (id: string, sha: string | null) => void ouAviso(api.answer(id, sha)),
+    cancel: (id: string) => void orWarning(api.cancel(id)),
+    answer: (id: string, sha: string | null) => void orWarning(api.answer(id, sha)),
     async clearJobs() {
-      const jobs = await ouAviso(api.clearJobs())
+      const jobs = await orWarning(api.clearJobs())
       if (jobs) set({ jobs })
     },
     async copy(text: string) {
@@ -264,9 +264,9 @@ export function createActions(store: Store, api: SaApi) {
       toast(tr()('web.forgotten'))
     },
     async refreshHw() {
-      const antes = get().hw
+      const before = get().hw
       set({ hw: null })
-      await lerHw(true, antes)
+      await readHw(true, before)
     },
     seeFits() {
       set((s) => ({ view: 'discover', drawer: null, filters: { ...s.filters, discover: { ...s.filters.discover, cabe: true } } }))
@@ -277,16 +277,16 @@ export function createActions(store: Store, api: SaApi) {
     },
     /** Fetches the tokens of these items without opening the drawer, one at a time (each plugin runs `claude plugin details`). */
     loadTokens: (() => {
-      const fila: string[] = []
-      let lendo = false
+      const queue: string[] = []
+      let reading = false
       return async (keys: string[]) => {
-        for (const k of keys) if (get().details[k] === undefined && !fila.includes(k)) fila.push(k)
-        if (lendo) return
-        lendo = true
+        for (const k of keys) if (get().details[k] === undefined && !queue.includes(k)) queue.push(k)
+        if (reading) return
+        reading = true
         try {
-          for (let k = fila.shift(); k !== undefined; k = fila.shift()) await loadDetails(k)
+          for (let k = queue.shift(); k !== undefined; k = queue.shift()) await loadDetails(k)
         } finally {
-          lendo = false
+          reading = false
         }
       }
     })(),

@@ -36,25 +36,25 @@ R21. Confirming an install, remove, roll back, update all, confirming a bulk act
 - `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:20` — installed part
 - `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:18` — catalog part
 - `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:14` — security
-- `apps/manager/src/interface/src/features/midia/Midia.tsx:13` — preview and videos
+- `apps/manager/src/interface/src/features/media/Media.tsx:13` — preview and videos
 - `apps/manager/src/interface/src/state/actions.ts:33` — open, close and fetch tokens
 - `apps/manager/src/interface/src/App.tsx:26` — `Esc` shortcut
-- `apps/manager/src/agente/claude.ts:176` — plugin tokens
+- `apps/manager/src/agent/claude.ts:176` — plugin tokens
 - `packages/core/src/media.ts` — video and player rules
 
 ## Tests
 
 - `apps/manager/tests/interface/app.test.tsx` — the row opens the drawer and `Esc` closes it.
-- `apps/manager/tests/interface/midia.test.tsx` — honest empty state and video only on click.
-- `apps/manager/tests/agente/midia.test.ts` — content policy for frames and preview.
-- `apps/manager/tests/interface/regressoes.test.tsx` — headings without skipping a level.
-- `apps/manager/tests/agente/textos.test.ts` — drawer headings do not repeat.
-- `apps/manager/tests/interface/textos-e-ci.test.ts` — seal texts, in both languages and in the core filter, without verified, safe or guaranteed (R12).
+- `apps/manager/tests/interface/media.test.tsx` — honest empty state and video only on click.
+- `apps/manager/tests/agent/media.test.ts` — content policy for frames and preview.
+- `apps/manager/tests/interface/regressions.test.tsx` — headings without skipping a level.
+- `apps/manager/tests/agent/texts.test.ts` — drawer headings do not repeat.
+- `apps/manager/tests/interface/texts-and-ci.test.ts` — seal texts, in both languages and in the core filter, without verified, safe or guaranteed (R12).
 
 ## Known failures
 
 - No item has `previa` and the `apps/web/public/previas/` folder does not exist: only the empty state shows.
-- The preview `src` is appended to the site without a check. A `src` without a leading slash would change the address. `apps/manager/src/interface/src/features/midia/Midia.tsx:31` (suspected; the CSP limits the damage)
-- The preview uses `siteUrl(catalog)`, which comes from the feed's `site` (`apps/manager/src/interface/src/lib/catalog.ts:57`), but the CSP only accepts `ORIGEM_SITE` (`apps/manager/src/agente/servidor.ts:37-44`). With another `site` in the feed, the preview does not load. Today both are the same.
+- The preview `src` is appended to the site without a check. A `src` without a leading slash would change the address. `apps/manager/src/interface/src/features/media/Media.tsx:31` (suspected; the CSP limits the damage)
+- The preview uses `siteUrl(catalog)`, which comes from the feed's `site` (`apps/manager/src/interface/src/lib/catalog.ts:57`), but the CSP only accepts `SITE_ORIGIN` (`apps/manager/src/agent/server.ts:37-44`). With another `site` in the feed, the preview does not load. Today both are the same.
 - Security only informs. There is no "ver o relatório" (see the report) button, nor the analyzed commit next to what is installed.
 - For an installed thing outside the catalog, there is no security information at all.

@@ -18,11 +18,11 @@ export interface Settings {
   autoUpdate: boolean
   lastCheck: string | null
   /** The GPU the user entered in My PC, on top of the detected one (like the terminal's --gpu and --vram). */
-  placa?: PlacaInformada | null
+  placa?: ReportedGpu | null
 }
 
 /** Brand (nvidia, amd, intel, apple or none) and GPU memory in GB; whatever is missing follows the detected one. */
-export interface PlacaInformada {
+export interface ReportedGpu {
   gpu?: string
   vram?: number
 }
@@ -215,7 +215,7 @@ export interface Hardware {
   /** Free GB on the disk of the base folder (null = could not read). */
   discoLivre?: number | null
   /** The last detection did not respond: the reason. The rest is from the last read that worked (or empty). */
-  erro?: HwErro
+  erro?: HwError
 }
 
 /**
@@ -223,7 +223,7 @@ export interface Hardware {
  * exited silently; `chamada`, only in the window, the agent call that failed (no agent, no session or agent error). Without
  * any of the three, the agent did not send the result. The window builds the text in its own language.
  */
-export interface HwErro {
+export interface HwError {
   motivo?: string
   codigo?: number
   chamada?: 'sem-agente' | 'sem-sessao' | 'erro'

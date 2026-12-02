@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type PermissaoAvisos, pedirAvisos, permissaoAvisos } from '../../lib/avisos'
+import { type NotifyPermission, requestNotify, notifyPermission } from '../../lib/notify'
 import { Spinner } from '../../components/Badges'
 import { PathText, SectionHeader } from '../../components/Blocks'
 import { Button, linkButtonClass } from '../../components/Button'
@@ -15,7 +15,7 @@ import { useUpdateLine } from '../updates/UpdateBanner'
 import { TopBar } from '../shell/TopBar'
 import { SettingRow, SettingsList, SwitchRow, legalClass } from './SettingRow'
 
-const REMOVER = 'specialist-agent agente remover'
+const REMOVE = 'specialist-agent agente remover'
 
 export function SettingsTop() {
   const { t } = useI18n()
@@ -53,21 +53,21 @@ function UpdateStatus() {
  */
 function NotifyRow({ on, save }: { on: boolean; save: (notify: boolean) => void }) {
   const { t } = useI18n()
-  const [perm, setPerm] = useState<PermissaoAvisos>(permissaoAvisos)
-  const negado = perm === 'denied'
-  const mostrado = on && !negado
+  const [perm, setPerm] = useState<NotifyPermission>(notifyPermission)
+  const denied = perm === 'denied'
+  const shown = on && !denied
   return (
     <SwitchRow
       title={t('set.notify')}
-      sub={negado ? t('set.notifyBlocked') : t('set.notifySub')}
-      checked={mostrado}
+      sub={denied ? t('set.notifyBlocked') : t('set.notifySub')}
+      checked={shown}
       onChange={() => {
-        const agora = permissaoAvisos()
-        setPerm(agora)
-        if (mostrado) return save(false)
-        if (agora === 'denied') return
-        if (agora !== 'default') return on ? undefined : save(true)
-        void pedirAvisos().then((r) => {
+        const now = notifyPermission()
+        setPerm(now)
+        if (shown) return save(false)
+        if (now === 'denied') return
+        if (now !== 'default') return on ? undefined : save(true)
+        void requestNotify().then((r) => {
           setPerm(r)
           if (r === 'granted' && !on) save(true)
         })
@@ -138,8 +138,8 @@ export function SettingsBody() {
           </Button>
         </SettingRow>
         <SettingRow title={t('set.remove')} sub={t('set.removeSub')}>
-          <PathText>{REMOVER}</PathText>
-          <Button small icon="copy" onClick={() => void a.copy(REMOVER)}>
+          <PathText>{REMOVE}</PathText>
+          <Button small icon="copy" onClick={() => void a.copy(REMOVE)}>
             {t('a.copy')}
           </Button>
         </SettingRow>

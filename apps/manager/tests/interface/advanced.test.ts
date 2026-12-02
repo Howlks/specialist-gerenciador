@@ -6,15 +6,15 @@ import { advancedPacksForPlan } from '../../src/interface/src/lib/catalog'
 const pack = (id: string, mods: string[], avancado?: number): Pack => ({ id, name: id, goal: '', tema: 'x', mods, ...(avancado ? { avancado, risco: 'risco' } : {}) }) as Pack
 const packs = [pack('comum', ['a', 'b']), pack('marcado', ['a', 'b'], 1), pack('reversa', ['r1', 'r2'], 1)]
 
-describe('packs de uso avançado no plano', () => {
-  test('pack marcado pedido inteiro avisa, mesmo sem item exclusivo dele', () => {
+describe('advanced use packs in the plan', () => {
+  test('a marked pack requested whole warns, even without an item of its own', () => {
     expect(advancedPacksForPlan(['a', 'b'], ['a', 'b'], packs).map((p) => p.id)).toEqual(['marcado'])
   })
-  test('item que só existe em pack marcado avisa sozinho; parte de pack sem item exclusivo não avisa', () => {
+  test('an item that only exists in a marked pack warns on its own; part of a pack without an item of its own does not warn', () => {
     expect(advancedPacksForPlan(['r1'], ['r1'], packs).map((p) => p.id)).toEqual(['reversa'])
     expect(advancedPacksForPlan(['a'], ['a'], packs)).toEqual([])
   })
-  test('pack inteiro já instalado em parte (itens pulados no plano) continua avisando', () => {
+  test('a whole pack already partly installed (items skipped in the plan) keeps warning', () => {
     expect(advancedPacksForPlan(['a', 'b'], ['b'], packs).map((p) => p.id)).toEqual(['marcado'])
   })
 })

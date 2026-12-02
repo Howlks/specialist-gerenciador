@@ -8,7 +8,7 @@ import { useActions, useI18n } from '../../state/context'
 import { webStepsClass } from './WebScreen'
 
 /** Real name of the .zip in the folder (on a collision it gets the item in parentheses). */
-export const nomeDoArquivo = (caminho: string) => caminho.split(/[\\/]/).pop() || caminho
+export const fileName = (filePath: string) => filePath.split(/[\\/]/).pop() || filePath
 
 /** After generating the .zip: where the file is and the steps to send it to Claude.ai. */
 export function WebModal({ files }: { files: WebFile[] }) {
@@ -19,7 +19,7 @@ export function WebModal({ files }: { files: WebFile[] }) {
     <Modal labelledBy="web-h" width={520} onClose={a.closeModal}>
       <ModalHeader id="web-h" title={t('web.dlgH')} sub={t('web.dlgSub', files.length)} />
       <ModalBody>
-        <PlanItems items={files.map((f) => ({ key: f.file, icon: 'check', tone: 'ok', name: nomeDoArquivo(f.file), note: fmtSize(f.size) }))} />
+        <PlanItems items={files.map((f) => ({ key: f.file, icon: 'check', tone: 'ok', name: fileName(f.file), note: fmtSize(f.size) }))} />
         <ol className={webStepsClass}>
           {[2, 3].map((n) => (
             <li key={n}>{tl('web.step' + n)}</li>

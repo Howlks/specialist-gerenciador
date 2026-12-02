@@ -9,7 +9,7 @@ import { useActions, useI18n } from '../../state/context'
 import { JobLog } from './JobLog'
 import { JobSteps } from './JobSteps'
 import { ManualSteps } from './ManualSteps'
-import { Novidades } from '../versoes/Versoes'
+import { WhatsNew } from '../versions/Versions'
 import s from './Activity.module.css'
 
 const STATE: Record<JobState, Tone> = { queued: '', running: 'run', waiting: 'up', done: 'ok', manual: 'stale', error: 'dead', canceled: 'off' }
@@ -73,7 +73,7 @@ export function JobCard({ job: j, open, now }: { job: Job; open: boolean; now?: 
         j.steps
           .filter((st) => st.k === 'header' && st.key)
           .slice(0, 5)
-          .map((st) => <Novidades key={st.key} entryKey={st.key!} name={j.targets.length > 1 ? st.label : undefined} />)}
+          .map((st) => <WhatsNew key={st.key} entryKey={st.key!} name={j.targets.length > 1 ? st.label : undefined} />)}
       {open && (
         <div className={s.body}>
           <JobSteps steps={j.steps} />

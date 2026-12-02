@@ -23,19 +23,19 @@ const nav = (name: RegExp) => fireEvent.click(within(screen.getByRole('navigatio
 
 afterEach(cleanup)
 
-describe('janela em modo demonstração', () => {
-  test('mostra os instalados com status e o botão de atualizar tudo', async () => {
+describe('window in demo mode', () => {
+  test('shows the installed items with status and the update all button', async () => {
     await mount()
     expect(screen.getByRole('heading', { level: 1, name: 'Instalados' })).toBeTruthy()
     expect(screen.getAllByRole('row').length).toBeGreaterThan(10)
     // Table for the screen reader: each column of each row is a cell or a column header.
     expect(screen.getAllByRole('columnheader').length).toBeGreaterThan(0)
-    for (const linha of screen.getAllByRole('row')) for (const c of Array.from(linha.children)) expect(['cell', 'columnheader']).toContain(c.getAttribute('role'))
+    for (const line of screen.getAllByRole('row')) for (const c of Array.from(line.children)) expect(['cell', 'columnheader']).toContain(c.getAttribute('role'))
     expect(screen.getByRole('button', { name: /Atualizar tudo \(3\)/ })).toBeTruthy()
     expect(screen.getAllByText(/Atualização/).length).toBeGreaterThan(0)
   })
 
-  test('cada tela do menu abre com o próprio título', async () => {
+  test('each menu screen opens with its own title', async () => {
     await mount()
     const screens: [RegExp, string][] = [
       [/Na web/, 'Na web'],
@@ -52,7 +52,7 @@ describe('janela em modo demonstração', () => {
     }
   })
 
-  test('link com id fora do catálogo avisa em vez de sumir', async () => {
+  test('a link with an id outside the catalog warns instead of disappearing', async () => {
     await mount({ ids: ['nao-existe', 'superpowers'], from: 'site' })
     expect(await screen.findByText(/Não achei no catálogo: nao-existe/)).toBeTruthy()
     expect(await screen.findByRole('dialog')).toBeTruthy()
@@ -62,7 +62,7 @@ describe('janela em modo demonstração', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  test('a linha abre a gaveta de detalhes e o Esc fecha', async () => {
+  test('the row opens the details drawer and Esc closes it', async () => {
     await mount()
     fireEvent.click(screen.getByText('Superpowers'))
     const drawer = await screen.findByRole('dialog', { name: 'Superpowers' })
@@ -72,7 +72,7 @@ describe('janela em modo demonstração', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
-  test('instalar pelo Descobrir: plano, confirmação e a tarefa na Fila', async () => {
+  test('install from Descobrir: plan, confirmation and the job in the Fila', async () => {
     const { store } = await mount()
     nav(/Descobrir/)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'context7' } })
@@ -85,7 +85,7 @@ describe('janela em modo demonstração', () => {
     await waitFor(() => expect(['done', 'manual']).toContain(store.get().jobs[0]?.state), { timeout: 8000 })
   }, 10000)
 
-  test('uso avançado: o aviso aparece no cartão e o plano só instala depois de confirmar a leitura', async () => {
+  test('advanced use: the warning shows on the card and the plan only installs after confirming the reading', async () => {
     await mount()
     nav(/Descobrir/)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'frida' } })
@@ -94,13 +94,13 @@ describe('janela em modo demonstração', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Instalar' }))
     const plan = await screen.findByRole('dialog', { name: /Instalar/ })
     expect(within(plan).getAllByText(/aparelho de teste/).length).toBeGreaterThan(0)
-    const instalar = within(plan).getByRole('button', { name: /^Instalar \d/ }) as HTMLButtonElement
-    expect(instalar.disabled).toBe(true)
+    const install = within(plan).getByRole('button', { name: /^Instalar \d/ }) as HTMLButtonElement
+    expect(install.disabled).toBe(true)
     fireEvent.click(within(plan).getByRole('checkbox', { name: /Li os avisos de uso avançado/ }))
-    expect(instalar.disabled).toBe(false)
+    expect(install.disabled).toBe(false)
   })
 
-  test('uso avançado pelo pack: a Ghidra sozinha também pede a confirmação, com o aviso do pack', async () => {
+  test('advanced use through the pack: Ghidra alone also asks for confirmation, with the pack warning', async () => {
     await mount()
     nav(/Descobrir/)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'ghidra' } })
@@ -111,7 +111,7 @@ describe('janela em modo demonstração', () => {
     expect((within(plan).getByRole('button', { name: /^Instalar \d/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  test('ligar e desligar mostra o item ocupado até a tarefa terminar', async () => {
+  test('enabling and disabling shows the item busy until the job ends', async () => {
     await mount()
     const sw = screen.getByRole('switch', { name: /Superpowers/ })
     fireEvent.click(sw)
@@ -119,7 +119,7 @@ describe('janela em modo demonstração', () => {
     await waitFor(() => expect(screen.getByRole('switch', { name: /Superpowers/ }).getAttribute('aria-checked')).toBe('false'), { timeout: 4000 })
   })
 
-  test('conta: entrar, ver os escolhidos no site e confirmar antes de apagar do Drive', async () => {
+  test('account: sign in, see the items chosen on the site and confirm before deleting from Drive', async () => {
     await mount()
     nav(/Ajustes/)
     fireEvent.click(await screen.findByRole('button', { name: 'Entrar com Google' }))
@@ -131,13 +131,13 @@ describe('janela em modo demonstração', () => {
     expect(await screen.findByRole('heading', { name: 'Escolhidos no site' })).toBeTruthy()
   })
 
-  test('enquanto procura o que está instalado, mostra o cubo e a explicação', async () => {
+  test('while looking for what is installed, shows the cube and the explanation', async () => {
     const { store } = await mount()
     act(() => store.set((s) => ({ scan: { ...s.scan, entries: [], scannedAt: null } })))
     expect(await screen.findByRole('heading', { name: /Procurando/ })).toBeTruthy()
   })
 
-  test('versão nova do agente: pronta para reiniciar, disponível para baixar ou, fora da instalação, como atualizar', async () => {
+  test('new agent version: ready to restart, available to download or, outside the installation, how to update', async () => {
     const { store } = await mount()
     act(() => store.set({ update: { status: 'ready', version: '9.9.9', percent: 100, manual: false } }))
     expect(await screen.findByText('Versão 9.9.9 pronta')).toBeTruthy()
@@ -149,7 +149,7 @@ describe('janela em modo demonstração', () => {
     expect(await screen.findByRole('button', { name: 'Como atualizar' })).toBeTruthy()
   })
 
-  test('trocar o idioma muda os textos da janela', async () => {
+  test('changing the language changes the window texts', async () => {
     await mount()
     nav(/Ajustes/)
     fireEvent.change(await screen.findByRole('combobox', { name: 'Idioma' }), { target: { value: 'en' } })

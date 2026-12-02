@@ -1,17 +1,17 @@
 // Dictionaries and the t() function: same key in both languages, checked by TypeScript.
 import { base as ptBase } from './pt/base'
-import { recursos as ptRecursos } from './pt/recursos'
+import { resources as ptResources } from './pt/resources'
 import { screens as ptScreens } from './pt/screens'
 import { sync as ptSync } from './pt/sync'
 import { base as enBase } from './en/base'
-import { recursos as enRecursos } from './en/recursos'
+import { resources as enResources } from './en/resources'
 import { screens as enScreens } from './en/screens'
 import { sync as enSync } from './en/sync'
 import type { Lang } from '../../../shared/types'
 import type { Entry } from './types'
 
-export const pt = { ...ptBase, ...ptScreens, ...ptSync, ...ptRecursos }
-export const en: Record<TextKey, Entry> = { ...enBase, ...enScreens, ...enSync, ...enRecursos }
+export const pt = { ...ptBase, ...ptScreens, ...ptSync, ...ptResources }
+export const en: Record<TextKey, Entry> = { ...enBase, ...enScreens, ...enSync, ...enResources }
 
 export type TextKey = keyof typeof pt
 type Args<K extends TextKey> = (typeof pt)[K] extends (...a: infer A) => string ? A : []

@@ -22,16 +22,16 @@ export function IdleList({ idle, kindLabel }: Props) {
   const byId = useUi((s) => s.byId)
   const details = useUi((s) => s.details)
   // A plugin only has a number through `claude plugin details`: fetches without waiting for the drawer to open.
-  const semNumero = idle.filter((r) => r.e.source === 'plugin' && !r.e.tokens).map((r) => r.e.key)
-  const pedir = semNumero.join('\n')
+  const noNumber = idle.filter((r) => r.e.source === 'plugin' && !r.e.tokens).map((r) => r.e.key)
+  const prompt = noNumber.join('\n')
   useEffect(() => {
-    if (pedir) void a.loadTokens(pedir.split('\n'))
-  }, [a, pedir])
+    if (prompt) void a.loadTokens(prompt.split('\n'))
+  }, [a, prompt])
   const tokensOf = (e: Entry) => details[e.key]?.tokens || e.tokens || 0
-  const lendo = (e: Entry) => e.source === 'plugin' && !e.tokens && !details[e.key]
+  const reading = (e: Entry) => e.source === 'plugin' && !e.tokens && !details[e.key]
   const total = idle.reduce((n, r) => n + tokensOf(r.e), 0)
   // An item without a number (connector, plugin that Claude Code did not measure) stays out of the sum, and the note says how many.
-  const fora = idle.filter((r) => !tokensOf(r.e) && !lendo(r.e)).length
+  const outside = idle.filter((r) => !tokensOf(r.e) && !reading(r.e)).length
   return (
     <>
       <SectionHeader
@@ -63,12 +63,12 @@ export function IdleList({ idle, kindLabel }: Props) {
                     <Kind kind={e.kind} label={kindLabel(e.kind)} />
                   </div>
                   <div className={cell.meta}>{u.last ? t('u.lastUsed', relDay(u.last)) : t('u.never')}</div>
-                  <div className={cell.meta}>{tokensOf(e) ? '~' + fmtNum(tokensOf(e)) + ' tokens' : lendo(e) ? '…' : t('u.noTokens')}</div>
+                  <div className={cell.meta}>{tokensOf(e) ? '~' + fmtNum(tokensOf(e)) + ' tokens' : reading(e) ? '…' : t('u.noTokens')}</div>
                 </Row>
               )
             })}
           </Table>
-          {total > 0 && <Note>{fora ? t('u.tokensPart', fmtNum(total), fora) : t('u.tokens', fmtNum(total))}</Note>}
+          {total > 0 && <Note>{outside ? t('u.tokensPart', fmtNum(total), outside) : t('u.tokens', fmtNum(total))}</Note>}
         </>
       ) : (
         <Empty>

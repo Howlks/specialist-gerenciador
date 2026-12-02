@@ -22,9 +22,9 @@ interface RowProps {
 /** Table row. With onOpen, the whole row opens the details (click or Enter). */
 export function Row({ variant = 'entry', off, onOpen, children }: RowProps) {
   // Each column is a cell (or the column header) so the screen reader understands the table.
-  const papel = variant === 'head' ? 'columnheader' : 'cell'
-  const celulas = Children.map(children, (c) =>
-    isValidElement(c) && typeof c.type === 'string' && !(c.props as { role?: string }).role ? cloneElement(c as ReactElement<{ role?: string }>, { role: papel }) : c,
+  const role = variant === 'head' ? 'columnheader' : 'cell'
+  const cells = Children.map(children, (c) =>
+    isValidElement(c) && typeof c.type === 'string' && !(c.props as { role?: string }).role ? cloneElement(c as ReactElement<{ role?: string }>, { role: role }) : c,
   )
   const onKey = (e: KeyboardEvent) => {
     if (onOpen && e.key === 'Enter' && e.target === e.currentTarget) onOpen()
@@ -37,7 +37,7 @@ export function Row({ variant = 'entry', off, onOpen, children }: RowProps) {
       onKeyDown={onOpen ? onKey : undefined}
       tabIndex={onOpen ? 0 : undefined}
     >
-      {celulas}
+      {cells}
     </div>
   )
 }

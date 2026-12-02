@@ -6,8 +6,8 @@ import { ModalRoot } from './features/modals/ModalRoot'
 import { Layout } from './features/shell/Layout'
 import { useActions, useApi, useStore, useUi } from './state/context'
 import { connectEvents } from './state/events'
-import { EVENTO_SEM_CHAVE } from './api/http'
-import { SemChave } from './features/shell/SemChave'
+import { NO_KEY_EVENT } from './api/http'
+import { NoKey } from './features/shell/NoKey'
 
 /** Theme and language on <html>: the CSS uses data-theme. */
 function useDocumentAttributes() {
@@ -76,18 +76,18 @@ export function App({ initialRequest, pendingRequest }: { initialRequest?: PlanR
   }, [api, store, a, initialRequest, pendingRequest])
   useEffect(() => {
     // A stored request stays pending: a 403 with no request after it does not undo the warning.
-    const semChave = (e: Event) =>
+    const noKey = (e: Event) =>
       store.set((s) => ({
         needWindow: true,
         needSaved: (s.needWindow && s.needSaved) || (e as CustomEvent<{ guardado?: boolean } | null>).detail?.guardado === true,
         modal: null,
       }))
-    window.addEventListener(EVENTO_SEM_CHAVE, semChave)
-    return () => window.removeEventListener(EVENTO_SEM_CHAVE, semChave)
+    window.addEventListener(NO_KEY_EVENT, noKey)
+    return () => window.removeEventListener(NO_KEY_EVENT, noKey)
   }, [store])
   return (
     <>
-      <SemChave />
+      <NoKey />
       <Layout />
       <ItemDrawer />
       <ModalRoot />

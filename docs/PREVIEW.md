@@ -89,7 +89,7 @@ In a pack without `videos`, the site and the manager show, for each item, its fi
 
 ### Privacy and security
 
-- The content policy of the site (meta tag in `apps/web/src/lib/csp.ts`) and the one of the manager (`apps/manager/src/agente/servidor.ts`) only allow `https://www.youtube-nocookie.com` and `https://www.instagram.com` in a frame (the site also allows Google sign-in and giscus).
+- The content policy of the site (meta tag in `apps/web/src/lib/csp.ts`) and the one of the manager (`apps/manager/src/agent/server.ts`) only allow `https://www.youtube-nocookie.com` and `https://www.instagram.com` in a frame (the site also allows Google sign-in and giscus).
 - The player frame uses `referrerpolicy="strict-origin-when-cross-origin"`: YouTube receives only the page's origin, never the path. In the manager, the `Referrer-Policy` is the same, because YouTube refuses to play without a referrer.
 - Before the click, no request goes to YouTube or Instagram.
 

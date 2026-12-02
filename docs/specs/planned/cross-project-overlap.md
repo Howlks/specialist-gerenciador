@@ -52,8 +52,8 @@ R14. Groups ordered by larger `sobra`, then `copia`, `versoes`, `parecidos`, the
 ## Known failures
 
 - Nothing compares items today: two items with the same id only get the suffix `#2` (`packages/core/src/node/controlador/controlador.ts:146-151`), and a project item gets the same id in any project (`packages/core/src/node/controlador/adaptador.ts:64`), which is why the group keeps the project folder separately.
-- The manager only sees the global folder: project skills and connectors do not show up (`apps/manager/src/agente/scanner.ts:76`, `manager/scan-installed.md`, Known failures).
-- Usage is by name, without place (`apps/manager/src/agente/usage.ts:35`): two copies with the same name cannot be told apart by usage.
+- The manager only sees the global folder: project skills and connectors do not show up (`apps/manager/src/agent/scanner.ts:76`, `manager/scan-installed.md`, Known failures).
+- Usage is by name, without place (`apps/manager/src/agent/usage.ts:35`): two copies with the same name cannot be told apart by usage.
 - suspected: `sobra` counts both copies with the same name as loaded; if the AI uses only one, it is a ceiling, not the actual spend.
 - suspected: `mtime` changes when the folder is copied, so `maisNovo` is a hint, not proof of version.
 - suspected: a connector's `descricao` joins command and arguments (`packages/core/src/node/controlador/adaptador.ts:211`); a secret in a separate argument (`--token abc`) is not seen by R13.

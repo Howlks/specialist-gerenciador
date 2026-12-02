@@ -1,0 +1,51 @@
+/** @vitest-environment jsdom */
+// Demo: the `atualizacao` scenario offers a version higher than the app's.
+// Security seal: says "analisado", never verified, safe or guaranteed.
+import { valueLabel } from '@specialist-agent/core/filter-texts'
+import { afterEach, describe, expect, test } from 'vitest'
+import desktopPkg from '../../package.json'
+import { createDemoApi } from '../../src/interface/src/api/demo'
+import { en, pt } from '../../src/interface/src/i18n'
+
+const PROMISE_WORDS = /verificad|verifica[çc][ãa]o|verified|verify|seguro|safe|garantid|guarantee/i
+
+describe('security seal', () => {
+  test('no seal text says verified, safe or guaranteed, in both languages', () => {
+    for (const d of [pt, en] as Record<string, unknown>[]) {
+      const keys = Object.keys(d).filter((k) => k.startsWith('seg.') || k === 'disc.sub')
+      expect(keys.length).toBeGreaterThan(10)
+      for (const k of keys) {
+        const v = d[k]
+        const text = typeof v === 'function' ? String(v(['a', 'b'], 'x', 'y')) : String(v)
+        expect(text, k).not.toMatch(PROMISE_WORDS)
+      }
+    }
+    expect(pt['seg.ok']).toBe('Analisado')
+    expect(en['seg.ok']).toBe('Analyzed')
+  })
+
+  test('the seal filter, in core, says Analisado and Analyzed', () => {
+    expect(valueLabel('seg', 'ok', 'pt')).toBe('Analisado')
+    expect(valueLabel('seg', 'ok', 'en')).toBe('Analyzed')
+  })
+})
+
+const parts = (v: string) => v.split(/[.-]/).slice(0, 3).map(Number)
+const largest = (a: string, b: string) => {
+  const [x, y] = [parts(a), parts(b)]
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i]! > y[i]!
+  return false
+}
+
+describe('demo atualizacao scenario', () => {
+  afterEach(() => window.history.replaceState({}, '', '/'))
+
+  test('the ready version is higher than the app\'s', async () => {
+    window.history.replaceState({}, '', '/?cenario=atualizacao')
+    const boot = await createDemoApi().boot()
+    expect(boot.version).toBe(desktopPkg.version)
+    expect(boot.update.status).toBe('ready')
+    expect(boot.update.version).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(largest(boot.update.version!, desktopPkg.version)).toBe(true)
+  })
+})

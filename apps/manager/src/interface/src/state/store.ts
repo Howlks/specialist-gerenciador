@@ -120,17 +120,17 @@ export function createStore(initial: UiState): Store {
 }
 
 /** #descobrir?tipo=skill&so=win opens Discover with that filter (the link can be saved and opened again). */
-export const HASH_DESCOBRIR = '#descobrir'
-export function descobrirNoEndereco(hash = typeof location === 'undefined' ? '' : location.hash): Filter | null {
-  if (!hash.startsWith(HASH_DESCOBRIR)) return null
-  return fromParams(new URLSearchParams(hash.slice(HASH_DESCOBRIR.length).replace(/^[?]/, '')))
+export const DISCOVER_HASH = '#descobrir'
+export function discoverFromUrl(hash = typeof location === 'undefined' ? '' : location.hash): Filter | null {
+  if (!hash.startsWith(DISCOVER_HASH)) return null
+  return fromParams(new URLSearchParams(hash.slice(DISCOVER_HASH.length).replace(/^[?]/, '')))
 }
 
 export const indexById = (c: Catalog) => Object.fromEntries(c.itens.map((m) => [m.id, m]))
 
 export function initialState(b: BootData): UiState {
   return {
-    view: descobrirNoEndereco() ? 'discover' : 'installed',
+    view: discoverFromUrl() ? 'discover' : 'installed',
     demo: !!b.demo,
     version: b.version,
     os: b.os,
@@ -149,7 +149,7 @@ export function initialState(b: BootData): UiState {
     usageErro: false,
     usageDays: 30,
     progress: {},
-    filters: { installed: { status: 'all', type: 'all', q: '' }, discover: descobrirNoEndereco() || emptyFilter(), packs: { tema: 'all' } },
+    filters: { installed: { status: 'all', type: 'all', q: '' }, discover: discoverFromUrl() || emptyFilter(), packs: { tema: 'all' } },
     drawer: null,
     modal: null,
     openJobs: new Set(),

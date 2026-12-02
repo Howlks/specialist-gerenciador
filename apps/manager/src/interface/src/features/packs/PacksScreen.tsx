@@ -10,8 +10,8 @@ import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedPackNotice } from '../advanced/AdvancedNotice'
 import { packVideos } from '@specialist-agent/core/media'
-import { Previa, Videos } from '../midia/Midia'
-import m from '../midia/Midia.module.css'
+import { Preview, Videos } from '../media/Media'
+import m from '../media/Media.module.css'
 import { TopBar } from '../shell/TopBar'
 import s from './Packs.module.css'
 
@@ -44,7 +44,7 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
       <details className={m.mais}>
         <summary>{t('pv.more')}</summary>
         <div className={m.maisCorpo}>
-          <Previa previa={p.previa} resumo={t('pv.emptyPack', mods.length, mods.map((id) => tx(byId[id], 'name')).join(', '), ptx(p, 'goal'))} />
+          <Preview previa={p.previa} resumo={t('pv.emptyPack', mods.length, mods.map((id) => tx(byId[id], 'name')).join(', '), ptx(p, 'goal'))} />
           <Videos videos={packVideos(p, mods.map((id) => byId[id]!), lang)} />
         </div>
       </details>
@@ -68,26 +68,26 @@ export function PacksBody() {
   const a = useActions()
   const catalog = useUi((st) => st.catalog)
   const entries = useUi((st) => st.scan.entries)
-  const tema = useUi((st) => st.filters.packs.tema)
+  const theme = useUi((st) => st.filters.packs.tema)
   const have = useMemo(() => installedIds(entries), [entries])
   const all = catalog.pacotes
   const count = (x: string) => all.filter((p) => p.tema === x).length
-  const temas = Object.keys(catalog.temas || {}).filter(count)
+  const themes = Object.keys(catalog.temas || {}).filter(count)
   return (
     <>
       <Chips>
-        <Chip pressed={tema === 'all'} count={all.length} onClick={() => a.setFilter('packs', { tema: 'all' })}>
+        <Chip pressed={theme === 'all'} count={all.length} onClick={() => a.setFilter('packs', { tema: 'all' })}>
           {t('f.all')}
         </Chip>
-        {temas.map((x) => (
-          <Chip key={x} pressed={tema === x} count={count(x)} onClick={() => a.setFilter('packs', { tema: x })}>
+        {themes.map((x) => (
+          <Chip key={x} pressed={theme === x} count={count(x)} onClick={() => a.setFilter('packs', { tema: x })}>
             {lab('temas', x)}
           </Chip>
         ))}
       </Chips>
       <div className={s.packs}>
         {all
-          .filter((p) => tema === 'all' || p.tema === tema)
+          .filter((p) => theme === 'all' || p.tema === theme)
           .map((p) => (
             <PackCard key={p.id} p={p} have={have} />
           ))}

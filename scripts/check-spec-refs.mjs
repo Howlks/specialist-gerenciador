@@ -5,7 +5,7 @@
 // A continuation span `:N` reuses the last file path written earlier on the same line, with
 // or without a line number; a span without a line number is a base only when it has a "/".
 // Fenced code blocks are skipped. When the span is followed by " — " and backticked names
-// (`naJanela`, `Store.load`, `principal()`, `sem-login`, `cmd /c npx`), those are the cited names.
+// (`inWindow`, `Store.load`, `principal()`, `sem-login`, `cmd /c npx`), those are the cited names.
 // A single reference must contain every name after it. In a list of references
 // ("`:3` e `:9` — `x` e `y`"), each reference gets the name in the same position; a single name
 // after a list ("`:3`, `:9` — `x`") must be on one of its lines; with any other count, no name

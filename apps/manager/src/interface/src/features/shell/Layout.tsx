@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useUi } from '../../state/context'
 import { UpdateBanner } from '../updates/UpdateBanner'
-import { ConexaoAgente } from './ConexaoAgente'
+import { AgentConnection } from './AgentConnection'
 import { Sidebar } from './Sidebar'
 import { VIEWS } from './views'
 import s from './Layout.module.css'
@@ -17,7 +17,7 @@ export function Layout() {
   }, [view])
   return (
     <>
-      <ConexaoAgente />
+      <AgentConnection />
       <div className={s.shell}>
         <Sidebar />
         <main className={s.main}>

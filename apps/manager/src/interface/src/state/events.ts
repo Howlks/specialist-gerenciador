@@ -2,7 +2,7 @@
 import type { SaApi } from '../../../shared/api'
 import type { Job } from '../../../shared/types'
 import { translator } from '../i18n'
-import { avisar } from '../lib/avisos'
+import { notify } from '../lib/notify'
 import type { AllActions } from './context'
 import { indexById, toggled, type Store } from './store'
 
@@ -21,9 +21,9 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
     if ((j.state === 'done' || j.state === 'error' || j.state === 'manual') && i >= 0 && !toasted.has(j.id)) {
       toasted.add(j.id)
       const { t } = translator(get().lang)
-      const texto = t(j.state === 'done' ? 'toast.done' : j.state === 'manual' ? 'toast.manual' : 'toast.error', j.title)
-      actions.toast(texto)
-      if (get().settings.notify) avisar('Specialist Agent', texto)
+      const text = t(j.state === 'done' ? 'toast.done' : j.state === 'manual' ? 'toast.manual' : 'toast.error', j.title)
+      actions.toast(text)
+      if (get().settings.notify) notify('Specialist Agent', text)
     }
   }
 

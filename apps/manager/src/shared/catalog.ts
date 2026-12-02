@@ -1,7 +1,7 @@
 // The catalog (catalog/catalog.json) with the fields that the app window shows.
 // The base comes from @specialist-agent/core; here go English texts, security, powers and video.
 import type {
-  Environment as CoreAmbiente,
+  Environment as CoreEnvironment,
   Catalog as CoreCatalog,
   CatalogItem as CoreItem,
   InstallSpec,
@@ -70,7 +70,7 @@ export interface Pack extends CorePack {
   en?: { name?: string; goal?: string; pitch?: string; risco?: string }
 }
 
-export interface Ambiente extends CoreAmbiente {
+export interface Environment extends CoreEnvironment {
   nome: string
   curto: string
 }
@@ -78,7 +78,7 @@ export interface Ambiente extends CoreAmbiente {
 export interface CatalogLabels {
   categorias: Record<string, string>
   tipos: Record<string, string>
-  ambientes: Record<string, Ambiente>
+  ambientes: Record<string, Environment>
   prerequisitos: Record<string, string>
   prerequisitosInfo: Record<string, string>
   temas: Record<string, string>
@@ -87,7 +87,7 @@ export interface CatalogLabels {
 export interface Catalog extends CoreCatalog {
   categorias: Record<string, string>
   tipos: Record<string, string>
-  ambientes: Record<string, Ambiente>
+  ambientes: Record<string, Environment>
   prerequisitos: Record<string, string>
   prerequisitosInfo: Record<string, string>
   temas: Record<string, string>

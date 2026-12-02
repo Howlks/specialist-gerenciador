@@ -47,8 +47,8 @@ export function UsageBody() {
   const tt = useUi((s) => s.usage?.[s.usageDays])
   const entries = useUi((s) => s.scan.entries)
   const byId = useUi((s) => s.byId)
-  const erro = useUi((s) => s.usageErro)
-  if (!tt && erro)
+  const error = useUi((s) => s.usageErro)
+  if (!tt && error)
     return (
       <Empty title={t('u.error')}>
         <p>{t('u.errorSub')}</p>

@@ -47,5 +47,5 @@ R24. Two devices that write at the same time: the last write replaces the file (
 
 ## Known failures
 
-- The site does not ask for a new token after a 401: it passes `token: () => login.token()`, which ignores `forceNew`, and `token()` returns the same stored `accessToken`. The second attempt repeats the rejected token (`apps/web/src/features/account/AccountProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:210`). The manager passes the parameter on (`apps/manager/src/agente/account/account.ts:54`).
+- The site does not ask for a new token after a 401: it passes `token: () => login.token()`, which ignores `forceNew`, and `token()` returns the same stored `accessToken`. The second attempt repeats the rejected token (`apps/web/src/features/account/AccountProvider.tsx:76`, `:150`; `packages/sync/src/web.ts:210`). The manager passes the parameter on (`apps/manager/src/agent/account/account.ts:54`).
 - The site filters the chosen items by the local catalog and then calls `withSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/account/sync.ts:27`, `:30`; `packages/sync/src/profile.ts:278`).

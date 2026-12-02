@@ -46,8 +46,8 @@ R21. The computer snapshot that goes to Drive leaves out what is linked to a pri
 - `packages/cli/src/pro/repo.ts:46` — extract `syncGit(url, dir, env)`; `syncProRepo` calls it with the address from `:56` and does not change. The folder comes as a parameter, because `PRO_DIR` (`:20`) uses the real folder
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` and `getCatalog` merge (R14)
 - `packages/cli/src/commands/catalog.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — mark, `--todos` and code without private ones (R15 to R17); `packages/cli/src/mcp/tools.ts` — `private` (R15)
-- `apps/manager/src/agente/controller.ts:64`, `:234`; `apps/manager/src/agente/catalog.ts:25`; `apps/manager/src/agente/rpc.ts:89`, `:107` — reading, new merge, `boot` and `scan` (R18)
-- `apps/manager/src/agente/account/snapshot.ts:8` — `installedMap` without private ones (R21)
+- `apps/manager/src/agent/controller.ts:64`, `:234`; `apps/manager/src/agent/catalog.ts:25`; `apps/manager/src/agent/rpc.ts:89`, `:107` — reading, new merge, `boot` and `scan` (R18)
+- `apps/manager/src/agent/account/snapshot.ts:8` — `installedMap` without private ones (R21)
 - `apps/manager/src/interface/src/lib/catalog.ts:55`, `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24`, `packages/core/src/plan.ts:175` — mark and warning (R19)
 
 ## Tests
@@ -55,20 +55,20 @@ R21. The computer snapshot that goes to Drive leaves out what is linked to a pri
 - **Point:** `packages/cli/test/privado.test.ts` (new) — addresses rejected without calling Git (`http`, `ssh`, `git@`, `u:p@`, `?token=`, `#x`); without Git and without a terminal without `--sim`; with a local Git repository made in the test and a fake home folder: `adicionar` writes, an invalid catalog deletes the folder and does not write, a second `adicionar` refuses, `atualizar` without access uses the copy, `remover` deletes and does not uninstall; `fetch` replaced by one that fails changes nothing (R1 to R8).
 - **Merge:** `packages/core/test/catalogo-privado.test.ts` (new) — private catalog with only packs of public ids; mixed pack; `deps` to a public item; repeated id, `sa-` id, unknown `tipo` and a 5 MB file leave the private catalog out with the public one unchanged; `privado: true`, `seg` and `gh` dropped, `risco` kept; cache `catalog.json` without the private one (R9 to R13).
 - **Terminal and connector:** `packages/cli/test/privado.test.ts` — `catalogo` lists private without `--todos`; `private: true` and `security: null` in `search_catalog`, `get_item` and `list_packs`; plan warning; `combos` prints the code without private ones (R14 to R17).
-- **Manager:** `apps/manager/tests/agente/privado.test.ts` (new) — reads at start, in `scan` and merges again with a new public catalog, without git and without writing; `install` without the key gives 403 and keeps the request; `installedMap` without private (R18, R20, R21). `apps/manager/tests/interface/privado.test.tsx` (new) — "Privado" mark, no seal and no "novo" (R19).
+- **Manager:** `apps/manager/tests/agent/private-catalog.test.ts` (new) — reads at start, in `scan` and merges again with a new public catalog, without git and without writing; `install` without the key gives 403 and keeps the request; `installedMap` without private (R18, R20, R21). `apps/manager/tests/interface/private-catalog.test.tsx` (new) — "Privado" mark, no seal and no "novo" (R19).
 
 ## Known failures
 
 - `syncProRepo` only builds a `github.com` address (`packages/cli/src/pro/repo.ts:56`) and `PRO_DIR` uses the user's real folder (`:20`).
 - `validateCatalog` requires `categorias`, `tipos`, `ambientes` and `prerequisitos` (`packages/core/src/catalog.ts:60`) and that `deps` and `mods` exist in the same file (`:87`, `:98`): a private catalog today cannot have a mixed pack.
 - `isNew` uses `gh.estrelas`, which is 0 without a check: a private item would come out hidden from `catalogo` and marked as new (`packages/core/src/catalog.ts:260`, `packages/cli/src/commands/catalog.ts:41`, `apps/manager/src/interface/src/lib/catalog.ts:55`).
-- The terminal's install step runs `git` without `GIT_TERMINAL_PROMPT=0` (`packages/cli/src/install/execute.ts:94`): Git may ask for a password in the terminal. The manager runs with `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never` (`apps/manager/src/agente/exec.ts:121`): a private `repo` or `skilldir` only installs with the credential already stored, otherwise the step fails.
-- The computer snapshot sends the name and id of everything linked to a catalog item (`apps/manager/src/agente/account/snapshot.ts:11-12`).
+- The terminal's install step runs `git` without `GIT_TERMINAL_PROMPT=0` (`packages/cli/src/install/execute.ts:94`): Git may ask for a password in the terminal. The manager runs with `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never` (`apps/manager/src/agent/exec.ts:121`): a private `repo` or `skilldir` only installs with the credential already stored, otherwise the step fails.
+- The computer snapshot sends the name and id of everything linked to a catalog item (`apps/manager/src/agent/account/snapshot.ts:11-12`).
 - `combos` prints the code with all the `mods` (`packages/cli/src/commands/combos.ts:46`); an id that another person's catalog does not have is dropped by the reader (`packages/core/src/resolve.ts:41`).
 - The connector reads the catalog once, at startup (`packages/cli/src/mcp/server.ts:63`).
-- suspected: a private item with the same `repo` as a public one makes both links ambiguous and the installed thing loses its `itemId`, because `one` only accepts a single answer (`apps/manager/src/agente/catalog.ts:125`, `:136`; `scan-installed.md` R9).
+- suspected: a private item with the same `repo` as a public one makes both links ambiguous and the installed thing loses its `itemId`, because `one` only accepts a single answer (`apps/manager/src/agent/catalog.ts:125`, `:136`; `scan-installed.md` R9).
 - suspected: `git pull --ff-only` on a shallow clone fails if the remote history is rewritten, and the command goes on with the old copy, with only a warning (`packages/cli/src/pro/repo.ts:52-53`).
-- It is built in two deliveries: first R1 to R17 (terminal, check and connector), then R18 to R21 (manager). Until the second, `open_in_app` returns `unknown` for a private id, because the agent does not know it (`apps/manager/src/agente/controller.ts:228`).
+- It is built in two deliveries: first R1 to R17 (terminal, check and connector), then R18 to R21 (manager). Until the second, `open_in_app` returns `unknown` for a private id, because the agent does not know it (`apps/manager/src/agent/controller.ts:228`).
 - Outside this spec: the Settings screen to add, update and remove the private catalog (no owning spec yet).
 - Outside this spec: more than one private catalog and auto-update by the agent (no owning spec yet).
 - Outside this spec: `ssh` address (`git@host:dono/repo.git`), because the key passphrase hangs without a terminal with `GIT_TERMINAL_PROMPT=0` (no owning spec yet).

@@ -10,7 +10,7 @@ import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedItemNotice } from '../advanced/AdvancedNotice'
 import { CloudOffer } from '../pc/CloudOffer'
 import { videosToShow } from '@specialist-agent/core/media'
-import { Previa, Videos } from '../midia/Midia'
+import { Preview, Videos } from '../media/Media'
 import { SecuritySection } from './SecuritySection'
 import s from './Details.module.css'
 
@@ -36,7 +36,7 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
         </p>
       </div>
       <AdvancedItemNotice item={m} />
-      <Previa previa={m.previa} resumo={t('pv.emptyItem', lab('tipos', m.kind), tx(m, 'what'))} />
+      <Preview previa={m.previa} resumo={t('pv.emptyItem', lab('tipos', m.kind), tx(m, 'what'))} />
       <Videos videos={videosToShow(m.videos, lang)} />
       {list.length > 0 && (
         <div>

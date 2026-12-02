@@ -33,7 +33,7 @@ specialist-agent/
         └── packages/sync (Google + Drive appDataFolder) ──┘
 ```
 
-- The **manager** has two parts. The agent (`apps/manager/src/agente`) runs in Node in the home folder, only listens on `127.0.0.1:47821` and does the work: scan, install, update, remove, account and its own update. The window (`src/interface`) is React and talks to the agent over HTTP (`/api/chamar/<método>`, with the types in `src/shared/api.ts`) and through events (`/api/eventos`, Server-Sent Events). The security rules are in [APP.md](APP.md#security).
+- The **manager** has two parts. The agent (`apps/manager/src/agent`) runs in Node in the home folder, only listens on `127.0.0.1:47821` and does the work: scan, install, update, remove, account and its own update. The window (`src/interface`) is React and talks to the agent over HTTP (`/api/chamar/<método>`, with the types in `src/shared/api.ts`) and through events (`/api/eventos`, Server-Sent Events). The security rules are in [APP.md](APP.md#security).
 - The **npm package** (`packages/cli`) bundles the terminal, the MCP connector, the agent and the already built window into a single file, with esbuild. It is the same `.tgz` that goes to the Release and that the site installers (`apps/web/public/instalar.ps1` and `instalar.sh`) download and check by sha256.
 - The **site** and the **manager** use `packages/sync` to sign in with Google and keep the profile in the user's Drive. What the user picks on the site shows up in the manager; what the manager installed shows up on the site. Details in [ACCOUNT.md](ACCOUNT.md).
 - The site never talks to the agent: its buttons open a `specialist-agent://` link (registered only for the user) or, without it, the manager in a tab (`http://127.0.0.1:47821/?instalar=...`). The manager shows the plan and asks for confirmation. The link parsing lives in `packages/core/src/link.ts`.
@@ -44,7 +44,7 @@ specialist-agent/
 |---|---|---|
 | `@specialist-agent/core` | `catalog` (validation, index, search), `codes` (SA- codes), `resolve` (targets and dependencies), `hardware` (GPU and the "runs on your PC" verdict), `prereqs`, `plan` (install steps per system), `types`. In `node/`: hardware detection, program checks and reading the catalog from disk. | browser and Node; `node/*` Node only |
 | `@specialist-agent/sync` | `perfil` (format, validation and merge), `drive` (read, write, sync), `web` (sign-in in the browser), `node` (sign-in in the agent with PKCE), `google` (scopes and errors) | browser and Node |
-| `@specialist-agent/manager` (private) | `src/agente` (local server, security, scan, queue, update, account), `src/interface` (screens and PWA), `src/shared` (API contract) | agent: Node 20+; window: browser |
+| `@specialist-agent/manager` (private) | `src/agent` (local server, security, scan, queue, update, account), `src/interface` (screens and PWA), `src/shared` (API contract) | agent: Node 20+; window: browser |
 | `specialist-agent` (cli) | commands `abrir`, `agente`, `catalogo`, `combos`, `instalar`, `link`, `voltar`, `pc`, `pro`, `mcp`, `contexto`, `biblioteca`, `perfil`; agent install with shortcuts and autostart on each system | Node 20+ |
 | `@specialist-agent/brand` | `tokens.css`, `fonts/`, `logos/` | site and manager |
 

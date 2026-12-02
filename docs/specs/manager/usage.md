@@ -28,27 +28,27 @@ R17. The connectors of a plugin's inventory come from the `.mcp.json` in its fol
 
 ## Files
 
-- `apps/manager/src/agente/usage.ts:31` — which events count
-- `apps/manager/src/agente/usage.ts:95` — reading a file in blocks; `:126` — incremental read
-- `apps/manager/src/agente/usage.ts:164` — totals per window
-- `apps/manager/src/agente/workers/usage-worker.ts:5` — thread and windows
-- `apps/manager/src/agente/controller.ts:207` — `refreshUsage`, one read at a time
+- `apps/manager/src/agent/usage.ts:31` — which events count
+- `apps/manager/src/agent/usage.ts:95` — reading a file in blocks; `:126` — incremental read
+- `apps/manager/src/agent/usage.ts:164` — totals per window
+- `apps/manager/src/agent/workers/usage-worker.ts:5` — thread and windows
+- `apps/manager/src/agent/controller.ts:207` — `refreshUsage`, one read at a time
 - `apps/manager/src/interface/src/state/events.ts:36` — progress with `erro` (R8)
-- `apps/manager/src/agente/env.ts:41` — Claude folder and `projectsDir`
+- `apps/manager/src/agent/env.ts:41` — Claude folder and `projectsDir`
 - `apps/manager/src/interface/src/state/derived.ts:55` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
-- `packages/core/src/node/controlador/conectores-de-plugin.ts:28` — a plugin's connectors (R17), the same read as the plugin cost in the core; `apps/manager/src/agente/claude.ts:154` — plugin inventory, with the marketplace entry
+- `packages/core/src/node/controlador/conectores-de-plugin.ts:28` — a plugin's connectors (R17), the same read as the plugin cost in the core; `apps/manager/src/agent/claude.ts:154` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:43` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
 - `apps/manager/src/interface/src/state/actions.ts:190` — "Desativar todos" (disable all) (R14); `:279` — `loadTokens` (R13)
 
 ## Tests
 
-- `apps/manager/tests/agente/core.test.ts:144` — events read from the history (R3, R4).
-- `apps/manager/tests/agente/core.test.ts:156` — incremental index and 30- and 90-day windows (R1, R2, R7).
-- `apps/manager/tests/agente/meu-pc.test.ts` and `apps/manager/tests/interface/meu-pc.test.tsx` — a thread that throws and a call with no answer show the error; a thread that crashes after sending progress does not keep the button stuck on "Lendo" (Reading) (R8).
-- `apps/manager/tests/agente/uso-e-transcripts.test.ts` — multi-byte character on a block boundary and offset of the unfinished line (R2); a deleted transcript leaves the index when it has no more days (R5); reads requested at the same time use a single thread (R8); usage per thing by the window's rule, the only one, and a plugin connector with `_` in the name (R3, R9, R10); plugin connectors in `.mcp.json` without `mcpServers`, by path in `plugin.json` and in the marketplace entry, and the fallback with no connector in the inventory (R9, R17).
+- `apps/manager/tests/agent/core.test.ts:144` — events read from the history (R3, R4).
+- `apps/manager/tests/agent/core.test.ts:156` — incremental index and 30- and 90-day windows (R1, R2, R7).
+- `apps/manager/tests/agent/my-pc.test.ts` and `apps/manager/tests/interface/my-pc.test.tsx` — a thread that throws and a call with no answer show the error; a thread that crashes after sending progress does not keep the button stuck on "Lendo" (Reading) (R8).
+- `apps/manager/tests/agent/usage-and-transcripts.test.ts` — multi-byte character on a block boundary and offset of the unfinished line (R2); a deleted transcript leaves the index when it has no more days (R5); reads requested at the same time use a single thread (R8); usage per thing by the window's rule, the only one, and a plugin connector with `_` in the name (R3, R9, R10); plugin connectors in `.mcp.json` without `mcpServers`, by path in `plugin.json` and in the marketplace entry, and the fallback with no connector in the inventory (R9, R17).
 - `packages/core/test/controller-adapters.test.ts` — the same formats in the plugin cost, and a path that leaves the folder kept out of the count (R17).
-- `apps/manager/tests/interface/uso-e-transcripts.test.tsx` — plugin tokens without opening the drawer and the sum without the items lacking a number (R13); "Desativar todos" (disable all) in the screen's period, with no busy item and no repeated request (R14).
+- `apps/manager/tests/interface/usage-and-transcripts.test.tsx` — plugin tokens without opening the drawer and the sum without the items lacking a number (R13); "Desativar todos" (disable all) in the screen's period, with no busy item and no repeated request (R14).
 - The rest of the screen has no test.
 
 ## Known failures

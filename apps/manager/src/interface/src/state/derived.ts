@@ -58,14 +58,14 @@ export function usageOf(e: Entry, tt: UsageTotals | null | undefined): { uses: n
   if (e.source === 'plugin') {
     if (e.kind === 'mod' || !hasInventory(e)) return null
     const name = e.id.split('@')[0]
-    const conector = (s: string) => 'plugin:' + s.replace(/[^\w-]/g, '_') // connector: "<plugin>_<server>", as Claude Code calls it
+    const connector = (s: string) => 'plugin:' + s.replace(/[^\w-]/g, '_') // connector: "<plugin>_<server>", as Claude Code calls it
     // With no connector read in the inventory, any connector with the plugin name counts (fallback: a plugin in use does not become "sem uso").
-    const reserva = !e.inventory?.mcp.length ? conector(name + '_') : null
-    for (const k of Object.keys(tt.last)) if (k.startsWith(`skill:${name}:`) || k.startsWith(`cmd:${name}:`) || k.startsWith(`agent:${name}:`) || k === 'plugin:' + name || (reserva && k.startsWith(reserva))) keys.add(k)
+    const fallback = !e.inventory?.mcp.length ? connector(name + '_') : null
+    for (const k of Object.keys(tt.last)) if (k.startsWith(`skill:${name}:`) || k.startsWith(`cmd:${name}:`) || k.startsWith(`agent:${name}:`) || k === 'plugin:' + name || (fallback && k.startsWith(fallback))) keys.add(k)
     for (const s of e.inventory?.skills || []) keys.add('skill:' + s)
     for (const c of e.inventory?.commands || []) keys.add('cmd:' + c)
     for (const a of e.inventory?.agents || []) keys.add('agent:' + a)
-    for (const m of e.inventory?.mcp || []) keys.add(conector(`${name}_${m}`))
+    for (const m of e.inventory?.mcp || []) keys.add(connector(`${name}_${m}`))
   } else if (e.source === 'skill') {
     keys.add('skill:' + e.id)
     keys.add('cmd:' + e.id)

@@ -36,8 +36,8 @@ const nodeBuild = await build({
   metafile: true,
   entryPoints: {
     'specialist-agent': join(PKG, 'src', 'main.ts'),
-    'hw-worker': join(MANAGER, 'src', 'agente', 'workers', 'hw-worker.ts'),
-    'usage-worker': join(MANAGER, 'src', 'agente', 'workers', 'usage-worker.ts'),
+    'hw-worker': join(MANAGER, 'src', 'agent', 'workers', 'hw-worker.ts'),
+    'usage-worker': join(MANAGER, 'src', 'agent', 'workers', 'usage-worker.ts'),
   },
   outdir: DIST,
   outExtension: { '.js': '.mjs' },

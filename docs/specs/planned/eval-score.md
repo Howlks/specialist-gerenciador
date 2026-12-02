@@ -46,14 +46,14 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 - `packages/core/src/filter-texts.ts:73` — order name; `:88` — filter text
 - `apps/web/src/features/media/Score.tsx` (new) — section; `apps/web/src/features/drawer/ItemDrawer.tsx:65` — where it goes, after `Preview`
 - `apps/web/src/features/explore/FilterPanel.tsx:111` — filter; `apps/web/src/features/packs/Packs.tsx:77` — removes the `nota` order
-- `apps/manager/src/interface/src/features/midia/Midia.tsx:13` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
+- `apps/manager/src/interface/src/features/media/Media.tsx:13` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
 - `apps/web/src/lib/catalog/types.ts:115` and `apps/manager/src/shared/catalog.ts:51` — the item's `nota?` field
 
 ## Tests
 
 - **Data (R1 to R6, R18 to R20):** `apps/web/test/data.test.ts` — a valid evaluation becomes `nota` with `ganho`; without the file nothing changes; two evaluations with the same `tarefa` pass; no network request during generation; pack without `nota`; an extra field, `rodadas` 4, `acerto` 101, a key of an item that is not `skill` and a hand-written `nota` in the catalog bring down `generateData`. `packages/core/test/nota.test.ts` (new) — `notaDoItem` with a malformed `nota` returns `null`.
 - **Filter and order (R7 to R11):** `packages/core/test/nota.test.ts` (new) — `notaMin`, URL round trip with cap 100, order with items without a score at the end, pack without a score; `packages/core/test/filters.test.ts:204` already covers the order name in both languages. `apps/web/test/explore.test.tsx` — Packs without the order.
-- **Screens (R12 to R17):** `apps/web/test/media.test.tsx` — section, empty state for `skill`, commit warning, no network request; `apps/manager/tests/interface/midia.test.tsx` — the same section.
+- **Screens (R12 to R17):** `apps/web/test/media.test.tsx` — section, empty state for `skill`, commit warning, no network request; `apps/manager/tests/interface/media.test.tsx` — the same section.
 
 ## Known failures
 

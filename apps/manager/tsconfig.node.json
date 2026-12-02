@@ -11,9 +11,9 @@
     "vite.config.ts",
     "vite.demo.config.ts",
     "vitest.config.ts",
-    "src/agente",
+    "src/agent",
     "src/shared",
-    "tests/agente",
+    "tests/agent",
     "tests/setup.ts"
   ]
 }

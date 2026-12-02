@@ -1,7 +1,7 @@
 // The running agent: knowing whether it is up, starting it in the background, stopping it and sending requests.
 import { spawn } from 'node:child_process'
-import { donoDaTrava, lerEstado } from '@specialist-agent/manager/agente/estado'
-import { PORTA_PADRAO } from '@specialist-agent/manager/agente/servidor'
+import { lockOwner, readState } from '@specialist-agent/manager/agent/state'
+import { DEFAULT_PORT } from '@specialist-agent/manager/agent/server'
 
 export interface Health {
   app: string
@@ -36,9 +36,9 @@ export interface StateAgent {
  * on the port (or another user's agent) does not count, and never gets the secret code.
  */
 export async function agentFromState(stateFile: string, f: typeof fetch = fetch): Promise<StateAgent | null> {
-  const state = lerEstado(stateFile)
+  const state = readState(stateFile)
   if (!state || typeof state.pid !== 'number') return null
-  const porta = state.porta || PORTA_PADRAO
+  const porta = state.porta || DEFAULT_PORT
   const s = await health(porta, f)
   return s && s.pid === state.pid ? { porta, token: state.token, pid: state.pid, saude: s } : null
 }
@@ -53,8 +53,8 @@ export async function agentFromState(stateFile: string, f: typeof fetch = fetch)
 export async function agentFromStatePatiently(stateFile: string, ms = 10000, f: typeof fetch = fetch): Promise<StateAgent | null> {
   const now = await agentFromState(stateFile, f)
   if (now) return now
-  const state = lerEstado(stateFile)
-  const owner = donoDaTrava(stateFile)
+  const state = readState(stateFile)
+  const owner = lockOwner(stateFile)
   if (!state || owner === null || owner !== state.pid) return null
   return waitForAgent(stateFile, ms, f)
 }
@@ -65,11 +65,11 @@ export async function agentFromStatePatiently(stateFile: string, ms = 10000, f: 
  * Returns the reason (to refuse stop and remove, otherwise the agent is orphaned), or null if there is no doubt.
  */
 export async function agentWithoutState(stateFile: string, f: typeof fetch = fetch): Promise<string | null> {
-  const owner = donoDaTrava(stateFile)
+  const owner = lockOwner(stateFile)
   if (owner !== null) return `há um agente deste usuário rodando (pid ${owner}) que o arquivo de estado não nomeia`
-  if (lerEstado(stateFile)) return null
-  const s = await health(PORTA_PADRAO, f)
-  return s ? `o arquivo de estado está ilegível e um agente responde na porta ${PORTA_PADRAO} (pid ${s.pid}); não sei se é o seu` : null
+  if (readState(stateFile)) return null
+  const s = await health(DEFAULT_PORT, f)
+  return s ? `o arquivo de estado está ilegível e um agente responde na porta ${DEFAULT_PORT} (pid ${s.pid}); não sei se é o seu` : null
 }
 
 /** Waits for the state's agent to answer (the port may change when the default one is taken: the state is read again on each loop). */

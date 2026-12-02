@@ -27,8 +27,8 @@ export interface SaCalls {
   scan(): Promise<ScanState>
   check(): Promise<ScanState>
   plan(ids: string[]): Promise<Plan>
-  /** liAvisos: the read-the-warnings check from the plan box; without it, an advanced-use plan fails with `avisos`. */
-  install(ids: string[], liAvisos?: boolean): Promise<Job | null>
+  /** warningsRead: the read-the-warnings check from the plan box; without it, an advanced-use plan fails with `avisos`. */
+  install(ids: string[], warningsRead?: boolean): Promise<Job | null>
   update(keys: string[]): Promise<Job | null>
   toggle(key: string, on: boolean): Promise<Job | null>
   remove(key: string): Promise<Job | null>

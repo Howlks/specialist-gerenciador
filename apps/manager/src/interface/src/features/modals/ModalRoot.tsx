@@ -1,7 +1,7 @@
 import { useUi } from '../../state/context'
 import { PlanModal } from '../plan/PlanModal'
 import { WebModal } from '../web/WebModal'
-import { RollbackModal } from '../versoes/Versoes'
+import { RollbackModal } from '../versions/Versions'
 import { BulkModal } from './BulkModal'
 import { EraseModal, RemoveModal } from './ConfirmModals'
 

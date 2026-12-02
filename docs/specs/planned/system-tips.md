@@ -40,32 +40,32 @@ R19. The computation runs in the window, with no network request and without sen
 ## Files
 
 - `packages/core/src/dicas.ts` — new: `calcularDicas`, the thresholds (100, 1,000, 4, 14 days, 5 uses, 3 folders) and the priority (R1 to R8)
-- `apps/manager/src/agente/usage.ts:164` — `totals` with `pastas` and `porPasta` (R10); `apps/manager/src/shared/types.ts:232` — `UsageTotals`
-- `apps/manager/src/agente/scanner.ts:95` — `tokens` and `tokensEstimado` from the core (R9); `apps/manager/src/shared/types.ts:40` — `Entry`
+- `apps/manager/src/agent/usage.ts:164` — `totals` with `pastas` and `porPasta` (R10); `apps/manager/src/shared/types.ts:232` — `UsageTotals`
+- `apps/manager/src/agent/scanner.ts:95` — `tokens` and `tokensEstimado` from the core (R9); `apps/manager/src/shared/types.ts:40` — `Entry`
 - `apps/manager/src/interface/src/state/derived.ts:55` — `usageOf` with `porPasta` and `useDicas` (R4 to R8, R11); `apps/manager/src/interface/src/lib/verdict.ts:12` — verdict of R8
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124` — banner (R12); `apps/manager/src/interface/src/features/dicas/DicasScreen.tsx` — new (R13); `apps/manager/src/interface/src/features/modals/DicaModal.tsx` — new (R14)
 - `apps/manager/src/interface/src/features/shell/views.ts:13` and `apps/manager/src/interface/src/state/store.ts:26` — the `dicas` view
-- `apps/manager/src/interface/src/state/actions.ts:173` — actions of R14 to R17; `apps/manager/src/agente/store.ts:10` — `dicasDispensadas` in `AJUSTE_VALIDO`; `apps/manager/src/agente/store.ts:7` — default
+- `apps/manager/src/interface/src/state/actions.ts:173` — actions of R14 to R17; `apps/manager/src/agent/store.ts:10` — `dicasDispensadas` in `VALID_SETTING`; `apps/manager/src/agent/store.ts:7` — default
 - `scripts/validate.mjs` — `equivale` (R18); `apps/manager/src/interface/src/i18n/pt/screens.ts` and `en/screens.ts` — texts
 
 ## Tests
 
 - **Computation:** `packages/core/test/dicas.test.ts` (new) — one fake entry per type; thresholds of R4 and R5 (99 and 100 tokens, 13 and 14 days, no history); one item per tip and the priority (R2); the order of R3; the three choices of `duplicado`, and two plugins of the same item left out; `escopo` with 4 and 5 uses, 2 and 3 folders; verdict `no`, `slow` and `none`; `isomorphic.test.ts` keeps passing (R1 to R8).
-- **Data:** `apps/manager/tests/agente/core.test.ts` (changes) — `tokens` equal to the core's `custo` for plugin, skill and connector, `~` on a connector without a measurement, an unmatched entry without `tokens`; `porPasta` and `pastas` with two fake projects (R9, R10).
+- **Data:** `apps/manager/tests/agent/core.test.ts` (changes) — `tokens` equal to the core's `custo` for plugin, skill and connector, `~` on a connector without a measurement, an unmatched entry without `tokens`; `porPasta` and `pastas` with two fake projects (R9, R10).
 - **Screens and actions:** `apps/manager/tests/interface/dicas.test.tsx` (new) — the banner shows 3 and "Ver todas"; the screen lists all and sums without repeating; disable and remove only call the API after "Confirmar"; a busy entry is skipped; the `copiar-comando` command and no call to the agent; dismiss, come back with another set and "Mostrar dispensadas" (R12 to R17).
-- **Confirmation in the agent:** `apps/manager/tests/agente/confirmacao.test.ts` (changes) — `toggle` and `remove` without the key do not run, also when coming from a tip; `settings` accepts a valid `dicasDispensadas` and ignores one with 201 items (R14, R16).
+- **Confirmation in the agent:** `apps/manager/tests/agent/confirmation.test.ts` (changes) — `toggle` and `remove` without the key do not run, also when coming from a tip; `settings` accepts a valid `dicasDispensadas` and ignores one with 201 items (R14, R16).
 - **Catalog:** `apps/web/test/data.test.ts` (changes) — `equivale` empty, repeated, with the item's own id and outside the catalog; the valid list reaches the public catalog (R18).
-- **Texts:** `apps/manager/tests/agente/textos.test.ts` (changes) — `dica.*` keys in both languages (R19).
+- **Texts:** `apps/manager/tests/agent/texts.test.ts` (changes) — `dica.*` keys in both languages (R19).
 
 ## Known failures
 
 - Installed counts unused items without checking whether there is history: with 0 files read, everything becomes "sem uso". The Usage screen checks (`UsageScreen.tsx:63`), Installed does not. `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:95`, `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124`
-- Plugin tokens only arrive when the drawer or the Usage screen's unused list is opened, and skill tokens are description/4 + 20, a different count from the core's. `apps/manager/src/agente/scanner.ts:95`, `apps/manager/src/interface/src/features/usage/IdleList.tsx:30`, `packages/core/src/controlador/tokens.ts:15`
-- Loose skills and connectors have no `installedAt`: R4 and R5 do not protect a freshly installed item of these two types. `apps/manager/src/agente/scanner.ts:82`, `apps/manager/src/agente/scanner.ts:106`
-- Usage does not keep the project folder: it comes from the `.jsonl` path, and the name is the encoded form Claude Code writes, without the real path. That is why R15 does not put the folder in the command. `apps/manager/src/agente/usage.ts:128`
-- The same `plugin:<id>` key serves two installs of the same plugin in different scopes, and the per-file reading drops the `projectPath`. suspected: R7 and the Installed list mix up the two. `apps/manager/src/agente/scanner.ts:46`, `apps/manager/src/agente/claude.ts:108`
+- Plugin tokens only arrive when the drawer or the Usage screen's unused list is opened, and skill tokens are description/4 + 20, a different count from the core's. `apps/manager/src/agent/scanner.ts:95`, `apps/manager/src/interface/src/features/usage/IdleList.tsx:30`, `packages/core/src/controlador/tokens.ts:15`
+- Loose skills and connectors have no `installedAt`: R4 and R5 do not protect a freshly installed item of these two types. `apps/manager/src/agent/scanner.ts:82`, `apps/manager/src/agent/scanner.ts:106`
+- Usage does not keep the project folder: it comes from the `.jsonl` path, and the name is the encoded form Claude Code writes, without the real path. That is why R15 does not put the folder in the command. `apps/manager/src/agent/usage.ts:128`
+- The same `plugin:<id>` key serves two installs of the same plugin in different scopes, and the per-file reading drops the `projectPath`. suspected: R7 and the Installed list mix up the two. `apps/manager/src/agent/scanner.ts:46`, `apps/manager/src/agent/claude.ts:108`
 - The manager's verdict is a hand copy and already differs from the core's (no "Depende do", no `none` on Mac). `apps/manager/src/interface/src/lib/verdict.ts:15`, `apps/manager/src/interface/src/lib/verdict.ts:19`
-- suspected: `claude plugin install --scope project` is the command of R15; the flag was not checked in this repository's code. `apps/manager/src/agente/catalog.ts:102`
+- suspected: `claude plugin install --scope project` is the command of R15; the flag was not checked in this repository's code. `apps/manager/src/agent/catalog.ts:102`
 - The `equivale` field starts empty: the curated `duplicado` tip only shows up after curation fills in pairs. `data/catalogo.json`
 - Outside this spec: the same tips in the terminal (`specialist-agent contexto`, `core/controller-cost-measurement.md` R16) and in the MCP connector; Cursor, Codex and other AIs (`planned/manager-across-ais.md` R10: no usage for now).
 - Outside this spec: scope of a loose skill, a connector and a project item; a project plugin installed in 3 or more projects, which calls for global scope; "Desativar todos" per tip type; community tips (`planned/community-tips.md`).

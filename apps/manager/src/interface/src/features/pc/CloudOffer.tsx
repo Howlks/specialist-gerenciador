@@ -10,11 +10,11 @@ export function CloudOffer({ withSub }: { withSub?: boolean }) {
   const aff = useUi((st) => st.feed.afiliados)
   if (!aff?.nuvem?.url) return null
   // The affiliate warning never disappears: blank text from the feed does not count, and the default goes in.
-  const texto = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
-  const aviso = (en && texto(aff.avisoEn)) || texto(aff.aviso) || t('ad.affiliate')
+  const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+  const warning = (en && text(aff.avisoEn)) || text(aff.aviso) || t('ad.affiliate')
   return (
     <div className={s.aff}>
-      <small>{aviso}</small>
+      <small>{warning}</small>
       <b>{t('pc.cloud', aff.nuvem.nome || 'GPU')}</b>
       {withSub && <span style={{ color: 'var(--muted)' }}>{t('pc.cloudSub')}</span>}
       <div>

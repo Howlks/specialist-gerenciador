@@ -1,6 +1,6 @@
 import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
-import { InstalarApp } from './InstalarApp'
+import { InstallApp } from './InstallApp'
 import { siteUrl } from '../../lib/catalog'
 import { useI18n, useUi } from '../../state/context'
 import s from './Sidebar.module.css'
@@ -13,7 +13,7 @@ export function SideFoot() {
   const site = siteUrl(catalog)
   return (
     <div className={s.foot}>
-      <InstalarApp />
+      <InstallApp />
       <div className={s.links}>
         <ExternalLink href={site + '/apoie'} className={s.link}>
           <Icon name="heart" />

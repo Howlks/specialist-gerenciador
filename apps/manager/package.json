@@ -1,7 +1,7 @@
 {
   "name": "@specialist-agent/manager",
   "version": "3.2.0",
-  "description": "O gerenciador do Specialist Agent: o agente local (Node, em 127.0.0.1) e a janela em React que ele serve.",
+  "description": "The Specialist Agent manager: the local agent (Node, on 127.0.0.1) and the React window it serves.",
   "author": {
     "name": "Herbert Vicente Cotta Julio",
     "email": "hello@howlks.com",
@@ -16,8 +16,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./agente": "./src/agente/inicio.ts",
-    "./agente/*": "./src/agente/*.ts",
+    "./agent": "./src/agent/start.ts",
+    "./agent/*": "./src/agent/*.ts",
     "./shared/*": "./src/shared/*.ts"
   },
   "scripts": {
@@ -26,7 +26,7 @@
     "test": "vitest run",
     "demo": "vite --config vite.demo.config.ts",
     "demo:build": "vite build --config vite.demo.config.ts",
-    "previa": "node scripts/previa.mjs"
+    "previa": "node scripts/preview.mjs"
   },
   "devDependencies": {
     "@specialist-agent/brand": "*",

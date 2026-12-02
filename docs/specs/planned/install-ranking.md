@@ -10,7 +10,7 @@ Whoever wants to turns on, in the manager, an anonymous count: for each catalog 
 
 **Turning it on**
 R1. New setting `contar`, default `false`, in `~/.specialist-agent/app-settings.json`. Only the boolean `true` turns it on; any other value read from the file counts as off. Changes `manager/settings.md` R1 and R3.
-R2. The `settings` call with `contar: true` requires the window key, like the ones of `manager/window-confirmation.md` R1: without it, it refuses with `PrecisaConfirmar` and nothing changes. A request from the site, the terminal or the MCP connector does not turn it on. `contar: false` does not require it.
+R2. The `settings` call with `contar: true` requires the window key, like the ones of `manager/window-confirmation.md` R1: without it, it refuses with `NeedsConfirmation` and nothing changes. A request from the site, the terminal or the MCP connector does not turn it on. `contar: false` does not require it.
 R3. Only the "Ajustes" ("Settings") screen shows the option, off at first, with what is sent (R7) and what is not. Installing, updating or opening a screen does not turn it on, and no question shows outside it.
 R4. With `DO_NOT_TRACK=1` or `SA_NO_NET` in the agent's environment, nothing is sent, even with `contar` on.
 
@@ -45,10 +45,10 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 
 ## Files
 
-- `apps/manager/src/agente/controller.ts:236` — `onJobDone`: send after `registry.mark` (R5, R6, R9)
-- `apps/manager/src/agente/contagem.ts` (new) — builds and sends the request (R4, R7 to R9)
-- `apps/manager/src/agente/store.ts:10` — `AJUSTE_VALIDO` gains `contar`; `apps/manager/src/agente/rpc.ts:219` — `settings` requires the key (R1, R2)
-- `apps/manager/src/agente/store.ts:7` and `apps/manager/src/shared/types.ts:10` — default and type (R1)
+- `apps/manager/src/agent/controller.ts:236` — `onJobDone`: send after `registry.mark` (R5, R6, R9)
+- `apps/manager/src/agent/install-count.ts` (new) — builds and sends the request (R4, R7 to R9)
+- `apps/manager/src/agent/store.ts:10` — `VALID_SETTING` gains `contar`; `apps/manager/src/agent/rpc.ts:219` — `settings` requires the key (R1, R2)
+- `apps/manager/src/agent/store.ts:7` and `apps/manager/src/shared/types.ts:10` — default and type (R1)
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:79` — the option (R3)
 - `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:35` — weekly read (R11)
 - `scripts/public-catalog.mjs` and `scripts/data.mjs` — `inst` in the public catalog (R12)
@@ -59,18 +59,18 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 
 ## Tests
 
-- **Turning on:** `apps/manager/tests/agente/agente.test.ts` — default off; `"sim"` does not turn it on; `contar: true` without the key is refused and with it passes; `DO_NOT_TRACK` and `SA_NO_NET` silence it (R1 to R4).
-- **Collecting:** `apps/manager/tests/agente/contagem.test.ts` (new) — fake `fetch`: an `install` with one `ok`, one `manual` and one already in `registry.items` sends a single request, with exact body and headers; without `contar` or with an empty `CONTAGEM_URL`, none; a `fetch` that fails or hangs does not change the job or the disk (R5 to R10).
+- **Turning on:** `apps/manager/tests/agent/agent.test.ts` — default off; `"sim"` does not turn it on; `contar: true` without the key is refused and with it passes; `DO_NOT_TRACK` and `SA_NO_NET` silence it (R1 to R4).
+- **Collecting:** `apps/manager/tests/agent/install-count.test.ts` (new) — fake `fetch`: an `install` with one `ok`, one `manual` and one already in `registry.items` sends a single request, with exact body and headers; without `contar` or with an empty `CONTAGEM_URL`, none; a `fetch` that fails or hangs does not change the job or the disk (R5 to R10).
 - **Server:** `apps/conector/test/contagem.test.ts` (new) — 204, 400 and 405; no IP, header or `console` recorded; the 31st request for an id and the 301st in total give 429; `GET /instalacoes` without zeros and with cache (R19 to R22).
 - **Publishing:** `tests/test-instalacoes.mjs` (new) and `apps/web/test/data.test.ts` — an id outside the catalog and an invalid total discarded; empty `contagem.leitura` does not read; `inst` only with the minimum; without the file, `catalog/catalog.json` the same as today (R11 to R13).
-- **Showing:** `packages/core/test/filters.test.ts`, `apps/web/test/explore.test.tsx`, `apps/manager/tests/interface/descobrir.test.tsx` and `apps/web/test/components.test.tsx` — order, tie-break, pack, option only with data, details with and without `inst` (R14 to R17).
+- **Showing:** `packages/core/test/filters.test.ts`, `apps/web/test/explore.test.tsx`, `apps/manager/tests/interface/discover.test.tsx` and `apps/web/test/components.test.tsx` — order, tie-break, pack, option only with data, details with and without `inst` (R14 to R17).
 - **Saying:** `apps/web/test/legal.test.ts` — no text states "sem telemetria" without mentioning the count (R18).
 
 ## Known failures
 
 - The "Os mais instalados" ("Most installed") suggestion is a fixed list of 6 ids, and the label promises something else. `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:11`, `apps/manager/src/interface/src/i18n/pt/base.ts:202`
 - The site is static, with no project server to keep the count (`operations/site-publishing-and-maintenance.md`).
-- The `settings` call already requires the window key for every setting (`manager/window-confirmation.md` R1): `contar: true` is already covered. R2 here leaves `contar: false` without the key, and today's code requires the key in that case too. `apps/manager/src/agente/rpc.ts:221`
+- The `settings` call already requires the window key for every setting (`manager/window-confirmation.md` R1): `contar: true` is already covered. R2 here leaves `contar: false` without the key, and today's code requires the key in that case too. `apps/manager/src/agent/rpc.ts:221`
 - The Action's `git add` lists the files one by one: `data/instalacoes.json` would be left out of the commit. `.github/workflows/atualizar-catalogo.yml:52`
 - Five texts say there is no telemetry. `apps/web/src/features/legal/app.ts:10`, `apps/web/src/features/legal/transparency.ts:54`, `apps/web/src/features/legal/security.ts:108`, `apps/web/src/lib/i18n/texts/support.ts:38`, `apps/web/src/lib/i18n/texts/home.ts:76`
 - Without `CONTAGEM_URL`, the Settings option turns on and nothing happens, and the screen does not warn (R8).
