@@ -25,6 +25,7 @@ R12. The content policy goes in a meta tag on the pages of the `(site)` group an
 R13. The hash redirect only runs on the pages of the `(site)` group, once per load, after the language is ready. It does not exist on the legal pages or on the 404.
 R14. `.nojekyll`, `instalar.ps1`, `instalar.sh`, `og.png`, `selo/` and `vendor/` (`jszip.min.js`, `qrcode.js`) come from `apps/web/public/`, versioned. The logos, `favicon.svg` and `apple-touch-icon.png` come from `packages/brand/logos/`, through the R6 copy.
 R15. `next.config.ts` uses `trailingSlash: false` (each page comes out as `<rota>.html` at the root of `out/`) and `images.unoptimized` (no Next image optimization).
+R16. Publishing, by CI or by `npm run publicar`, requires a non-empty `CNAME`: the site is only published to its own domain (`marca.url`), and an empty `CNAME` on `gh-pages` would drop it. An empty `CNAME` (R5) is only for serving on the computer.
 
 ## Files
 
@@ -45,11 +46,11 @@ R15. `next.config.ts` uses `trailingSlash: false` (each page comes out as `<rota
 - `apps/web/test/legal.test.ts:89` — sitemap, robots, CNAME and security.txt
 - `apps/web/test/logic.test.ts:164` — old hash links (`#explorar`, `#pacotes`, `#cursos/zero` and an unknown hash)
 - `apps/web/test/media.test.tsx:126` — content policy: `frame-src` origins and `object-src 'none'`
+- `tests/test-publish-site.mjs` — `npm run publicar` refuses an empty `CNAME` (R16)
 - No test for `base-uri`, for R13, R14 and R15, or for the 404.
 
 ## Known failures
 
 - The site depends on GitHub Pages, which on the free plan requires a public repository.
 - The 404 is the only page without the content policy meta (`apps/web/src/app/global-not-found.tsx:12`).
-- CI does not publish to a `*.github.io` address: there CNAME comes out empty (R5) and `.github/workflows/publicar-site.yml:48` requires a non-empty CNAME (`test -s`). `scripts/publish-site.mjs:16`, on the other hand, only checks that the file exists and accepts an empty CNAME.
 - See also [maintenance-mode.md](maintenance-mode.md) and [seo.md](seo.md).

@@ -15,7 +15,7 @@ R3. Steps: `npm ci`, `npm run build` with `MANUTENCAO=1` (the only step that app
 R4. Permission: `contents: write`. One run at a time. 20-minute limit.
 
 **Publishing by hand**
-R5. `npm run build && npm run publicar`. The script checks the four files, deletes everything in `gh-pages` (except `.git`), copies `apps/web/out` over it and pushes. The effect is the same as `clean`.
+R5. `npm run build && npm run publicar`. The script checks the four files and refuses an empty `CNAME`, like the Action (`site/routes-and-static-export.md` R16), deletes everything in `gh-pages` (except `.git`), copies `apps/web/out` over it and pushes. The effect is the same as `clean`.
 R6. Each publish is a new commit on `gh-pages`. A site equal to the published one: it does nothing.
 
 **Build**
@@ -30,7 +30,7 @@ R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `cata
 
 - `.github/workflows/publicar-site.yml:33` — gate and triggers; `:17` `ref` input; `:47` build step with `MANUTENCAO=1`
 - `.github/workflows/lancar-versao.yml:175` — calls publishing with the tag
-- `scripts/publish-site.mjs:23` — manual publishing
+- `scripts/publish-site.mjs:20` — `checkExport`; `:28` — manual publishing
 - `scripts/maintenance.mjs:22` — when the mode acts
 - `data/manutencao.json` — switch and text of the notice
 - `apps/web/scripts/post-build.mjs:32` — checks the export and copies the navigation files
@@ -40,7 +40,7 @@ R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `cata
 
 - `apps/web/test/export.test.ts` — exported site. It only skips when `index.html` is missing (`apps/web/test/export.test.ts:12`). `npm test` never sets `MANUTENCAO`, so it always tests the real site.
 - `tests/test-maintenance.mjs` — when the mode acts and what it changes in the export (R11).
-- No test for `publish-site.mjs`.
+- `tests/test-publish-site.mjs` — the check before publishing by hand (R5); the git part has no test.
 
 ## Known failures
 
