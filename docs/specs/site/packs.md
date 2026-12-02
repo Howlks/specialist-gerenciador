@@ -45,7 +45,7 @@ R23. At build time, a pack without `avancado` loses its at-risk items. A pack wh
 ## Tests
 - `apps/web/test/explore.test.tsx` — pack search and filters in the URL
 - `packages/core/test/filters.test.ts:65` — pack attributes
-- `tests/test-security.mjs:105` — an at-risk item becomes advanced and leaves the regular pack; `:127` — a pack with all items at risk becomes advanced (R23)
+- `tests/test-security.mjs:144` — an at-risk item becomes advanced and leaves the regular pack; `:166` — a pack with all items at risk becomes advanced (R23)
 - `apps/web/test/components.test.tsx` — advanced use warnings
 - `apps/web/test/regressions.test.tsx` — heading levels of the cards
 - `apps/web/test/media.test.tsx` — preview and videos on the card

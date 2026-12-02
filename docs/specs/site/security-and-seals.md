@@ -50,8 +50,8 @@ R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `s
 - `apps/web/test/legal.test.ts` — security page: only the 8 checks, not the 22 warnings
 - `apps/web/test/seal.test.tsx` — snippet, images, page and `?item=`
 - `apps/web/test/texts-and-ci.test.ts` — seal texts and `selo.r3` without verified, safe or guaranteed (R19)
-- `tests/test-security.mjs:105` — risk becomes advanced use, leaves the pack and the review undoes it; the risk warning says "análise" (R19)
-- `tests/test-security.mjs:127` — a pack whose items are all at risk becomes advanced use with the risk text, and the review undoes it (R11, R19)
+- `tests/test-security.mjs:144` — risk becomes advanced use, leaves the pack and the review undoes it; the risk warning says "análise" (R19)
+- `tests/test-security.mjs:166` — a pack whose items are all at risk becomes advanced use with the risk text, and the review undoes it (R11, R19)
 - `packages/cli/test/cli.test.ts:40` — `search_catalog` and `get_item` say "security analysis" (R19)
 - No test: R5 (short commit, `notaEn`, link), R7 (drop), R17 and R18.
 

@@ -48,7 +48,7 @@ R13. R4 only goes into a release after a Release exists with the `.sigstore.json
 
 ## Known failures
 
-- The package only has a sha256, generated in the same job as the file and the feed: `.github/workflows/lancar-versao.yml:90`, `apps/gerenciador/src/agente/atualizacao.ts:111`.
+- The package only has a sha256, generated in the same run as the file (job `pacote`, `.github/workflows/lancar-versao.yml:90`) and written to the feed by the `lancar` job (`:183`): `apps/gerenciador/src/agente/atualizacao.ts:111`.
 - The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:35`, `:203`): the Release's `.tgz` has no attestation today.
 - `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:65-67`); `seg` does not carry the packages (`scripts/public-catalog.mjs:15`).
 - The `TERCEIROS.txt` list is fixed (`packages/cli/scripts/package.mjs:71`) and the Node bundle has no SBOM.

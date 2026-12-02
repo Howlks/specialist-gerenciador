@@ -54,8 +54,8 @@ R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.
 
 ## Tests
 
-- `tests/test-security.mjs:105` — an item at risk gets advanced use and leaves the pack; the review overrides it; `:127` — a pack with all items at risk (R18)
-- `tests/test-security.mjs:126` — findings `novo`, `parado` and `arquivado` (R3, R20)
+- `tests/test-security.mjs:144` — an item at risk gets advanced use and leaves the pack; the review overrides it; `:166` — a pack with all items at risk (R18)
+- `tests/test-security.mjs:186` — findings `novo`, `parado` and `arquivado` (R3, R20)
 - `packages/core/test/filters.test.ts:114` — support filter and new projects hidden by default (R5, R6)
 - `tests/test-discover.mjs` — repeats only for projects already shown, the filters, every search failing (exit 1), failed searches in the issue (R9 to R12)
 - No test: the Action and `validateAdvanced` (R4).

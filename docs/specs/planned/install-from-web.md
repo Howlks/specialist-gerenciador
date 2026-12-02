@@ -36,7 +36,7 @@ R6. The new step "Gerar os .zip de skill" of `.github/workflows/publicar-site.ym
 R12. New optional item field: `plugin`, with `nome` (the `name` from the plugin's `.claude-plugin/plugin.json`) and `pasta` (the plugin root, where `.claude-plugin/` is, relative to the `repo` root; `''` is the root itself). `scripts/validate.mjs` and `validateCatalog` refuse a `nome` outside `^[a-z0-9][a-z0-9-]*$`, equal to `specialist-agent` or repeated in the catalog, and a `pasta` with `..`, with `\` or starting with `/`.
 R13. New optional field for `skill` or `plugin` items: `skills`, the list of repository folders that have a `SKILL.md`, relative to the root. Validation refuses an empty path, one with `..`, with `\`, starting with `/`, repeated in the item or with the same last segment as another path of the item.
 R14. New optional field for `mcp` items: `mcp`, with `{ command, args }` or `{ url }` (`https` only) and no other key, so that an environment variable value never goes into the link. With `command` `npx`, `uvx` or `bunx`, the package in `args` needs an exact version (`nome@1.2.3`); `@latest` or no version is refused, as in `planned/security-phase-2.md` R4.
-R15. Offerable is the item with a 40-hex `seg.commit`, an effective level other than `risco` (`seg.revisado.nivel` overrides `seg.nivel`, like `effectiveLevel` in `scripts/public-catalog.mjs:28`) and `isAdvancedItem(item, packs)` false (`packages/core/src/catalog.ts:275`): an advanced-use item, which asks for the acceptance of `operations/catalog-security.md` R14, does not go out through the web and stays only in the manager. Level `atencao` stays offerable, with the seal written in the R1 `description` and visible next to the path (R5). The offer rule, the R1 generator and the R4 table live in `packages/core`, without importing `node:*` or `core/node/*`. The site, `scripts/data.mjs` and the hosted connector use the same functions.
+R15. Offerable is the item with a 40-hex `seg.commit`, an effective level other than `risco` (`seg.revisado.nivel` overrides `seg.nivel`, like `effectiveLevel` in `scripts/public-catalog.mjs:31`) and `isAdvancedItem(item, packs)` false (`packages/core/src/catalog.ts:275`): an advanced-use item, which asks for the acceptance of `operations/catalog-security.md` R14, does not go out through the web and stays only in the manager. Level `atencao` stays offerable, with the seal written in the R1 `description` and visible next to the path (R5). The offer rule, the R1 generator and the R4 table live in `packages/core`, without importing `node:*` or `core/node/*`. The site, `scripts/data.mjs` and the hosted connector use the same functions.
 
 **Manager and enabling**
 
@@ -51,7 +51,7 @@ R17. `app.marketplaceAberto` in `data/config.json` (only `true` counts; empty, m
 - new: `packages/core/src/web-install.ts` — offer, marketplace and path per AI
 - `apps/web/src/lib/state.ts:89` — the `ia` field; new: `apps/web/src/features/app/InstallWithAI.tsx` — AI choice and path; `apps/web/src/features/app/AppLinks.tsx:34` — the `gerenciador` button (R16)
 - `.github/workflows/validar.yml:25` — `claude plugin validate` step
-- `.github/workflows/publicar-site.yml:46` and new: `scripts/zip-skills.mjs` — skill `.zip` and index
+- `.github/workflows/publicar-site.yml:50` and new: `scripts/zip-skills.mjs` — skill `.zip` and index
 
 ## Tests
 
