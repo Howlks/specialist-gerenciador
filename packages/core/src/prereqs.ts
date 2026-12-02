@@ -58,7 +58,11 @@ export function prereqSteps(missing: readonly string[], os: OS, env: PrereqEnv, 
         if (!hasWinget) manual(id, T.noWinget(label(id)))
         else steps.push({ type: 'exec', file: 'winget', args: ['install', '-e', '--id', WINGET[id], '--accept-source-agreements', '--accept-package-agreements'], label: label(id) })
         if (id === 'docker' && hasWinget) steps.push({ type: 'msg', text: DOCKER_NOTE, label: label(id) })
-      } else if (id === 'uv') steps.push({ ...ps('irm https://astral.sh/uv/install.ps1 | iex'), label: label(id) })
+      } else if (id === 'uv') {
+        // A package manager when there is one; otherwise the vendor's official installer (no hash: it changes with every release).
+        if (hasWinget) steps.push({ type: 'exec', file: 'winget', args: ['install', '-e', '--id', 'astral-sh.uv', '--accept-source-agreements', '--accept-package-agreements'], label: label(id) })
+        else steps.push({ ...ps('irm https://astral.sh/uv/install.ps1 | iex'), label: label(id) })
+      }
       else if (id === 'claude') steps.push({ ...ps('irm https://claude.ai/install.ps1 | iex'), label: label(id) })
       else if (id === 'espeak') {
         steps.push({ type: 'open', url: 'https://github.com/espeak-ng/espeak-ng/releases/latest', label: label(id) })

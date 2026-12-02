@@ -42,7 +42,7 @@ R19. With `--atualizar`, the downloaded valid catalog is used and written to the
 
 ## Tests
 
-- `packages/core/test/core.test.ts:302` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id, id read as a setup code), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), the 5 MB limit in bytes (multibyte text, streamed body, declared size), redirects followed by hand (http refused before the request, https followed, hidden redirect, no `location`, too many), newer, older and broken cache, and the cache date compared as a date (offset, milliseconds, earlier instant).
+- `packages/core/test/core.test.ts:304` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id, id read as a setup code), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), the 5 MB limit in bytes (multibyte text, streamed body, declared size), redirects followed by hand (http refused before the request, https followed, hidden redirect, no `location`, too many), newer, older and broken cache, and the cache date compared as a date (offset, milliseconds, earlier instant).
 - `packages/core/test/core.test.ts:61-69` — `resolveChoice` and `matchesSearch`.
 - No test: the 15 s limit, R17, R18, R19 and the `--atualizar` gate. No test proves that the validation runs in the browser.
 

@@ -195,7 +195,9 @@ describe('core', () => {
     eq(plan.prereqs.map((p) => p.id), ['git', 'uv', 'node', 'ffmpeg', 'espeak', 'claude'], 'pré-requisitos na ordem do site')
     const preWin = plan.prereqSteps
     ok(preWin.some((s) => s.file === 'winget' && s.args.includes('Git.Git')), 'Windows: Git pelo winget')
-    ok(preWin.some((s) => s.file === 'powershell' && s.args.at(-1) === 'irm https://astral.sh/uv/install.ps1 | iex'), 'Windows: uv pelo instalador oficial')
+    ok(preWin.some((s) => s.file === 'winget' && s.args.includes('astral-sh.uv') && s.args.includes('--accept-package-agreements')), 'Windows with winget: uv through winget')
+    ok(!preWin.some((s) => s.file === 'powershell' && /astral\.sh/.test(s.args.at(-1))), 'Windows with winget: not the uv script')
+    eq(prereqSteps(['uv'], 'win', { has: () => false }).map((s: any) => s.args?.at(-1)), ['irm https://astral.sh/uv/install.ps1 | iex'], 'Windows without winget: uv through the official installer')
     ok(preWin.some((s) => s.file === 'powershell' && s.args.at(-1) === 'irm https://claude.ai/install.ps1 | iex'), 'Windows: Claude Code pelo instalador oficial')
     ok(preWin.some((s) => s.type === 'open' && s.url.includes('espeak-ng')), 'Windows: eSpeak NG abre a página')
     ok(plan.installsClaude, 'avisa que o Claude Code será instalado')

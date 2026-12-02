@@ -43,7 +43,7 @@ R16. A thread that throws or ends without an answer does not leave the PC null: 
 ## Tests
 
 - `apps/gerenciador/tests/interface/descobrir.test.tsx:55` — the "Livre no disco" (Free disk space) label shows in My PC (only the label, with the demo API, without the worker).
-- `packages/core/test/core.test.ts:254` — detection in the core, with fake commands.
+- `packages/core/test/core.test.ts:256` — detection in the core, with fake commands.
 - `packages/core/test/filters.test.ts:136` — `notEnoughDisk`, the R13 computation.
 - `packages/core/test/free-disk.test.ts` — disk of the requested folder, even when it does not exist (R3).
 - `apps/gerenciador/tests/agente/meu-pc.test.ts` — detection receives the base folder and runs again when it changes (R3); the entered GPU goes over the detected one and an invalid value does not go in (R15); a thread that throws or exits silently gives `erro` with the previous read (R16); requests during detection use the same thread, and a detection requested before the login shell's PATH runs again when it arrives, running or already finished (R5).
