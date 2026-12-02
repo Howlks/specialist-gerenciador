@@ -59,7 +59,7 @@ R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `s
 - The security page promises that "quem já tem recebe um aviso no app". The manager only shows the at-risk items banner on the Installed screen; there is no notification. `apps/web/src/features/legal/security.ts:99`
 - The page says "toda semana" ("every week"), but the scheduled run is daily (`.github/workflows/seguranca.yml:9`). `apps/web/src/features/legal/security.ts:26`, `:79`; the comment of `apps/web/src/features/security/security.ts:1` also says "semanal".
 - The page only shows the general warning text (`apps/web/src/features/legal/security.ts:12`). Five per-level texts that the drawer shows are not on it: `apps/web/src/lib/i18n/texts/security.ts:43`, `:53`, `:61`, `:63`, `:68`.
-- The finding's package name (`pacote`, `falhas`) never shows: the drawer only shows the file. `apps/web/src/features/security/SecuritySection.tsx:18`, `scripts/security-rules.mjs:299`
+- The finding's package name (`pacote`, `falhas`) never shows: the drawer only shows the file. `apps/web/src/features/security/SecuritySection.tsx:18`, `scripts/security-rules.mjs:300`
 - The `risco` summary says "A análise automática achou um risco" ("The automatic analysis found a risk") even when the risk came only from the curation review. `apps/web/src/lib/i18n/texts/security.ts:9`, `apps/web/src/features/security/security.ts:38`
 - The commit shown is the one that was scanned, not the one that will be installed: installation takes the HEAD.
 - 82 of the 144 items do not have their content scanned (types `app`, `lib` and `cli`).

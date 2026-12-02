@@ -89,6 +89,14 @@ test("packages: finds what npx and uvx run, in the commands and in .mcp.json", (
   assert.deepEqual(names(itemPackages({ i: { t: "cmd", c: ["claude mcp add y -- npx -y pkg-c"] } })), ["npm:pkg-c"]);
 });
 
+test("packages: a git or URL address after npx, bunx, pnpm dlx or uvx is not a registry package", () => {
+  for (const cmd of ["npx -y github:a/b", "npx git+https://github.com/a/b", "npx https://x.example/y.tgz", "npx a/b", "bunx github:a/b", "pnpm dlx git+ssh://git@github.com/a/b", "uvx git+https://github.com/a/b", "uvx https://x.example/p.whl"]) {
+    assert.deepEqual(packagesOf(cmd), [], cmd);
+  }
+  assert.deepEqual(packagesOf("npx -y @scope/pkg@1.0.0 --flag").map((p) => p.nome), ["@scope/pkg"]);
+  assert.deepEqual(packagesOf("uvx ruff@0.3.0 check").map((p) => p.nome), ["ruff"]);
+});
+
 test("packages: malicious and nonexistent are a risk; a known flaw and a new package call for caution", () => {
   const p = { eco: "npm", nome: "pkg" };
   const today = Date.parse("2026-11-14");

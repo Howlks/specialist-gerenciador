@@ -31,7 +31,7 @@ const FINDING_LEVEL = {
 };
 
 // Goes up when the scan rules change: the scan redoes every repository, even without a new commit.
-export const RULES_VERSION = 2;
+export const RULES_VERSION = 3;
 
 // Downloads a script from the internet and runs it right away, without the user reading it.
 const PIPE = /(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*\|\s*(iex|Invoke-Expression)\b/i;
@@ -254,10 +254,11 @@ export function scanFile(filePath, text, repo = "") {
 
 // ---------- packages the item downloads and runs right away (npx, uvx) ----------
 
-const NPX = /\b(?:npx|bunx|pnpm\s+dlx)\s+((?:-[\w-]+\s+)*)((?:@[\w.-]+\/)?[a-zA-Z0-9][\w.-]*)(?:@([\w.-]+))?/g;
-const UVX = /\buvx\s+((?:(?:--python|-p|--with|--index-url|--extra-index-url|--index)\s+\S+\s+|-(?!-from\b)[\w-]+\s+)*)(?:--from\s+(\S+)\s+)?(?:-[\w-]+\s+)*([a-zA-Z0-9][\w.-]*)(?:==([\w.]+))?/g;
+const NPX = /\b(?:npx|bunx|pnpm\s+dlx)\s+((?:-[\w-]+\s+)*)((?:@[\w.-]+\/)?[a-zA-Z0-9][\w.-]*)(?:@([\w.-]+))?(?![\w.\-:+/])/g;
+const UVX = /\buvx\s+((?:(?:--python|-p|--with|--index-url|--extra-index-url|--index)\s+\S+\s+|-(?!-from\b)[\w-]+\s+)*)(?:--from\s+(\S+)\s+)?(?:-[\w-]+\s+)*([a-zA-Z0-9][\w.-]*)(?:==([\w.]+))?(?![\w.\-:+/])/g;
 
-// npm and PyPI packages cited in a command text. Local paths and git addresses are left out.
+// npm and PyPI packages cited in a command text. Local paths and git or URL addresses are left out: a name followed by
+// ":", "+" or "/" (github:owner/repo, git+https://..., https://..., owner/repo) is not a registry package.
 export function packagesOf(text) {
   const list = [];
   const joinPackage = (eco, nome, version) => {

@@ -24,7 +24,7 @@ R7. Instructions (`SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `.md` in `agents/`, `com
 
 R8. Instructions and configuration (`hooks/hooks.json`, `.claude-plugin/plugin.json`, `.mcp.json`): `baixa-e-executa`, only with a real address on the line and without a phrase that forbids it. A known installer or a home address (R16) is `info`; from another site, caution. A plugin with `hooks/hooks.json` or a `plugin.json` with `"hooks"` gets `hooks` (info).
 R9. Code (`.sh .bash .zsh .ps1 .psm1 .bat .cmd .py .js .mjs .cjs .ts`, outside `node_modules`, `dist`, `build`, `vendor`, `test(s)`, `__tests__`, `example(s)`, `fixtures`, `doc(s)` and `.github`) and configuration: `credenciais` (caution, only on the line that reads the file: `cat`, `readFile`, `open(`, `cp`…), `envia-dados` (risk), `apaga-arquivos` (risk), `ofuscado` (risk), `telemetria` (info). A comment line does not count. `.tsx` and `.jsx` are not read.
-R10. Packages: the ones from `npx`, `bunx`, `pnpm dlx` and `uvx` in the install commands of every catalog item and in the `mcpServers` of the scanned `.mcp.json`, `hooks/hooks.json` and `.claude-plugin/plugin.json`. A local path is left out; a git address is left out in `uvx --from`.
+R10. Packages: the ones from `npx`, `bunx`, `pnpm dlx` and `uvx` in the install commands of every catalog item and in the `mcpServers` of the scanned `.mcp.json`, `hooks/hooks.json` and `.claude-plugin/plugin.json`. A local path and a git or URL address (`github:owner/repo`, `git+https://…`, `https://…`, `owner/repo`) are left out, in `npx`, `bunx`, `pnpm dlx` and `uvx` (also in `uvx --from`).
 R11. On every run, even without a new commit, up to 20 packages per repository are checked (a package past the limit keeps its previous findings) in the registry (npm, PyPI) and in OSV, at the pinned version or the latest:
 
 - `pacote-inexistente` (risk): the name does not exist in the registry.
@@ -49,12 +49,11 @@ R17. The scheduled run (every day, 07:37 UTC) only runs with the variable `SA_AU
 
 ## Tests
 
-- `tests/test-security.mjs` — install rules, instructions, download and run, packages (a package with no answer keeps its findings; a clone error keeps the package findings), risk gate (pack with more than one item, and a pack with all items at risk), seal
+- `tests/test-security.mjs` — install rules, instructions, download and run, packages (a git or URL address is not a package; a package with no answer keeps its findings; a clone error keeps the package findings), risk gate (pack with more than one item, and a pack with all items at risk), seal
 - `apps/web/test/texts.test.ts` — the 22 ids in `apps/web/src/lib/i18n/security-ids.ts` have text on the site
 
 ## Known failures
 
-- `npx` does not strip a git address: `npx -y github:dono/repo` becomes `npm:github` and `npx git+https://…` becomes `npm:git` (`scripts/security-rules.mjs:257`).
 - suspected: an item that is already advanced and at risk does not show the default risk warning (`scripts/public-catalog.mjs:30`).
 - The text test compares against a hand-made copy of the ids (`apps/web/src/lib/i18n/security-ids.ts`), not against `FINDING_LEVEL`; no test checks the manager's `sega.<id>` keys.
 - The scanned `commit` is not the installed one: the install takes the HEAD of the day. See `planned/security-phase-2.md`.

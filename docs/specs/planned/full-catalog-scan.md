@@ -9,7 +9,7 @@ The daily code read starts covering every catalog item, not only `plugin`, `mod`
 ## Rules
 
 **What is read**
-R1. Every item has its repository (`item.repo`) scanned, of any type, including `app`, `lib` and `cli`: today 62 of the 142 repositories, with 80 missing (82 items). `shouldScan` (`scripts/security-rules.mjs:347`) applies to all and the seal uses the scan result, not only the package findings (`scripts/public-catalog.mjs:15-17`). Changes `operations/catalog-security.md` R4 and R13 and `operations/data-pipeline.md` R15.
+R1. Every item has its repository (`item.repo`) scanned, of any type, including `app`, `lib` and `cli`: today 62 of the 142 repositories, with 80 missing (82 items). `shouldScan` (`scripts/security-rules.mjs:348`) applies to all and the seal uses the scan result, not only the package findings (`scripts/public-catalog.mjs:15-17`). Changes `operations/catalog-security.md` R4 and R13 and `operations/data-pipeline.md` R15.
 R2. `.rb`, `.go`, `.rs` and `.php` go into `CODE` and go through the code patterns of `operations/catalog-security.md` R9, with what each language uses. `_test.go` and `spec/` stay out, like `test/`.
 
 - `credenciais` (only on the line that reads the file): Go `os.ReadFile`, `ioutil.ReadFile`, `os.Open`; Ruby `File.read`, `File.open`, `IO.read`; Rust `fs::read`, `fs::read_to_string`, `File::open`; PHP `file_get_contents`, `fopen`, `readfile`.
@@ -40,7 +40,7 @@ R14. The run that reads the 142 repositories again is manual and local (`node sc
 
 ## Files
 
-- `scripts/security-rules.mjs:153-154` — `CODE` and `IGNORE` (R2, R4); `:158-170` — `PATTERNS` and `READS_FILE` (R2); `:8` — `FINDING_LEVEL` (R12); `:34` — `RULES_VERSION` (R9); `:137` — `conteudo` check (R7); `:183` — `isRelevant` (R3); `:347` — `shouldScan` (R1); new functions for `package.json`, binaries and `fonte` (R3, R5, R9)
+- `scripts/security-rules.mjs:153-154` — `CODE` and `IGNORE` (R2, R4); `:158-170` — `PATTERNS` and `READS_FILE` (R2); `:8` — `FINDING_LEVEL` (R12); `:34` — `RULES_VERSION` (R9); `:137` — `conteudo` check (R7); `:183` — `isRelevant` (R3); `:348` — `shouldScan` (R1); new functions for `package.json`, binaries and `fonte` (R3, R5, R9)
 - `scripts/security.mjs:95-127` — `scanRepo`: counters, read order and cited file (R4, R6, R9); `:182` and `:192` — which repositories and when to skip (R1, R8); `:204-206` — writes `leitura` and `pulado` (R8, R9)
 - `scripts/public-catalog.mjs:13-22` — `sealOf`: `seg.leitura`, `cobertura` and `via` (R1, R10)
 - `data/config.json:13` — `curadoria.limiteTamanhoKb` (new) (R8)
