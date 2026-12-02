@@ -26,7 +26,7 @@ R16. Pack videos: the pack's own or, with none, the first of each item. At most 
 R17. The search finds by pack name and id (weight 3), by theme and by item names and tags (weight 2), and by goal and tagline (weight 1).
 R18. "Limpar" ("Clear") clears the search and the filters and keeps the sort order. It shows with a filter or a search. "Copiar filtro" shows with a filter, search, sort order or theme.
 R19. The pack count is read live. An empty list shows "nenhum" with "Limpar" ("Clear").
-R20. The filter panel starts collapsed on a small screen and expanded on the others.
+R20. The filter panel starts collapsed on a small screen and expanded on the others, with no open flash before the page is ready (as Explore R15).
 R21. A known theme gets the theme tag. A pack with `house` gets the "Pack da casa" ("In-house pack") tag. An item already in the setup gets another color and the hidden text "No seu setup" ("In your setup").
 R22. At build time, an item with level `risco` (the curation review overrides it) and without `avancado` becomes advanced, with a risk warning in pt and en.
 R23. At build time, a pack without `avancado` loses its at-risk items. A pack whose items are all at risk keeps them and becomes advanced use, with the default risk warning in pt and en. An advanced pack stays the same.

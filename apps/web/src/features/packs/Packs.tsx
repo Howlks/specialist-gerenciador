@@ -1,6 +1,6 @@
 'use client'
 // Packs: the official ones (by theme, with the same search and the same filters as Explore), the setup code and the community showcase.
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { SORT_ORDERS, filterEntries, activeFilterCount, type SortOrder } from '@specialist-agent/core/filters'
 import { orderLabel, filterText } from '@specialist-agent/core/filter-texts'
 import { THEMES, themeColor, packById, type Pack } from '@/lib/catalog'
@@ -11,7 +11,7 @@ import { SectionHeader, Section } from '@/components/Section'
 import { Empty } from '@/components/Empty'
 import { ItemGrid } from '../catalog/ItemCard'
 import { Community } from '../community/Community'
-import { CopyFilterButton, useFilterContext, useSmallScreen } from '../explore/Explore'
+import { CopyFilterButton, useFilterBox, useFilterContext } from '../explore/Explore'
 import { PACK_ENTRIES, forPacks } from '../explore/filters'
 import { FilterPanel } from '../explore/FilterPanel'
 import { useFilters } from '../explore/useFilters'
@@ -57,12 +57,10 @@ function Official() {
   const passing = r.lista.flatMap((x) => packById(x.id) ?? [])
   const withFilter = activeFilterCount(f) > 0 || !!f.q.trim() || f.ordem !== 'relevancia'
   const ofTheme = passing.filter((p) => !theme || p.tema === theme)
-  const small = useSmallScreen()
-  const [open, setOpen] = useState(true)
-  useEffect(() => setOpen(!small), [small])
+  const filterBox = useFilterBox()
   return (
     <div className={e.ex}>
-      <details className={e.caixa} open={open} onToggle={(ev) => setOpen(ev.currentTarget.open)}>
+      <details className={e.caixa} {...filterBox}>
         <summary className={buttonClasses()}>
           {T.t('ex.filters')} {activeFilterCount(f) ? `(${activeFilterCount(f)})` : ''}
         </summary>

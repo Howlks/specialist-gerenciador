@@ -1,6 +1,6 @@
 'use client'
 // Explore: typo-tolerant search, combinable filters (saved in the URL), counts and order.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type SyntheticEvent } from 'react'
 import { SORT_ORDERS, notEnoughDisk, filterEntries, activeFilterCount, type FilterContext, type SortOrder } from '@specialist-agent/core/filters'
 import { orderLabel, filterText } from '@specialist-agent/core/filter-texts'
 import { CATALOG, STAR_THRESHOLD, itemById } from '@/lib/catalog'
@@ -19,16 +19,21 @@ import { FilterPanel } from './FilterPanel'
 import { useFilters } from './useFilters'
 import s from './Explore.module.css'
 
-export function useSmallScreen(): boolean {
-  const [small, setSmall] = useState(false)
+/** Filter panel box: open in the HTML; in the browser, closed on a screen up to 880 px and open past that.
+ *  `pronto` turns on in the same render that sets the first state: until then, the CSS hides the box body
+ *  on a small screen (`html.js`, set by the pre-paint script), so the open panel does not flash. */
+export function useFilterBox() {
+  const [open, setOpen] = useState(true)
+  const [pronto, setPronto] = useState(false)
   useEffect(() => {
     const mq = matchMedia('(max-width:880px)')
-    setSmall(mq.matches)
-    const changed = (e: MediaQueryListEvent) => setSmall(e.matches)
+    setOpen(!mq.matches)
+    setPronto(true)
+    const changed = (e: MediaQueryListEvent) => setOpen(!e.matches)
     mq.addEventListener('change', changed)
     return () => mq.removeEventListener('change', changed)
   }, [])
-  return small
+  return { open, 'data-pronto': pronto ? '' : undefined, onToggle: (e: SyntheticEvent<HTMLDetailsElement>) => setOpen(e.currentTarget.open) }
 }
 
 const ATR = new Map(ITEM_ENTRIES.map((e) => [e.id, e.atr]))
@@ -75,16 +80,14 @@ export function Explore() {
   const T = useT()
   const { f, mudar, limpar } = useFilters()
   const ctx = useFilterContext()
-  const small = useSmallScreen()
-  const [open, setOpen] = useState(true)
-  useEffect(() => setOpen(!small), [small])
+  const filterBox = useFilterBox()
   const r = useMemo(() => filterEntries(ITEM_ENTRIES, f, ctx), [f, ctx])
   const n = activeFilterCount(f)
   return (
     <div className="tela">
       <SectionHeader titulo={T.t('ex.h')} sub={T.t('ex.sub', { date: T.data(CATALOG.atualizadoEm) })} principal />
       <div className={s.ex}>
-        <details className={s.caixa} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <details className={s.caixa} {...filterBox}>
           <summary className={buttonClasses()}>
             {T.t('ex.filters')} {n ? `(${n})` : ''}
           </summary>

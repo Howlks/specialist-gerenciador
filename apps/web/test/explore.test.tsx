@@ -1,5 +1,7 @@
 // Explore: combinable filters in the URL, count for each value, clear all and typo-tolerant search.
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { languageScript } from '@/lib/i18n/language-script'
 import { afterEach, describe, expect, it } from 'vitest'
 import { emptyFilter } from '@specialist-agent/core/filters'
 import { changeState } from '@/lib/state'
@@ -77,6 +79,33 @@ describe('Explore', () => {
     expect(within(status).getAllByRole('button').map((b) => b.textContent?.replace(/\d+$/, ''))).toEqual(['Instalado', 'Não instalado'])
     expect(within(status).getByRole('button', { name: /^Não instalado/, pressed: true })).toBeTruthy()
     expect(location.search).toBe('?lang=pt&estado=nao')
+  })
+
+  it('the panel comes open in the HTML; on a small screen it is closed once the page is ready (R15)', () => {
+    const box = () => screen.getByText('Filtros', { selector: 'summary' }).closest('details')!
+    const html = renderToString(<Providers><Explore /></Providers>)
+    expect(html).toMatch(/<details class="[^"]*caixa[^"]*" open="">/)
+    expect(html).not.toContain('data-pronto')
+    const original = window.matchMedia
+    window.matchMedia = (media: string) => ({ ...original(media), matches: true })
+    try {
+      render(<Providers><Explore /></Providers>)
+      expect(box().open).toBe(false)
+      expect(box().hasAttribute('data-pronto')).toBe(true)
+    } finally {
+      window.matchMedia = original
+    }
+    cleanup()
+    render(<Providers><Packs /></Providers>)
+    expect(box().open).toBe(true)
+    expect(box().hasAttribute('data-pronto')).toBe(true)
+  })
+
+  it('the pre-paint script marks html.js, which the CSS uses to hide the panel body until the page is ready', () => {
+    document.documentElement.classList.remove('js')
+    history.replaceState(null, '', '/explorar?lang=pt')
+    new Function(languageScript())()
+    expect(document.documentElement.classList.contains('js')).toBe(true)
   })
 
   it('each requested group appears in the panel', () => {
