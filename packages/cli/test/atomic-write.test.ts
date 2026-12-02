@@ -32,7 +32,10 @@ function build(versions: Record<string, string>, current: string | null, state: 
   return { dir, raiz, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')) }
 }
 
-/** A module loaded before the loader (`--require`) that logs to stderr each fsync and each rename. */
+/** What the spy logs for one write of atual.json: the file to disk, the rename and, on Mac and Linux, the folder to disk. */
+const ONE_WRITE = ['[fsync]', '[troca atual.json]', ...(process.platform === 'win32' ? [] : ['[fsync pasta]'])]
+
+/** A module loaded before the loader (`--require`) that logs to stderr each fsync (of a file or a folder) and each rename. */
 function diskSpy(folder: string): string[] {
   const file = join(folder, 'espiao.cjs')
   writeFileSync(
@@ -41,7 +44,7 @@ function diskSpy(folder: string): string[] {
       "const fs = require('node:fs')",
       "const { basename } = require('node:path')",
       'const { fsyncSync, renameSync } = fs',
-      "fs.fsyncSync = (fd) => (process.stderr.write('[fsync]\\n'), fsyncSync(fd))",
+      "fs.fsyncSync = (fd) => (process.stderr.write(fs.fstatSync(fd).isDirectory() ? '[fsync pasta]\\n' : '[fsync]\\n'), fsyncSync(fd))",
       "fs.renameSync = (de, para) => (process.stderr.write('[troca ' + basename(String(para)) + ']\\n'), renameSync(de, para))",
       "require('node:module').syncBuiltinESMExports()",
     ].join('\n'),
@@ -145,11 +148,11 @@ describe('loader: an atual.json that cannot be read', { timeout: 30000 }, () => 
     expect(readFileSync(join(m.dir, 'atual.json'), 'utf8')).toBe('{"ver')
   })
 
-  it('the repair flushes atual.json to disk (fsync) before the rename', () => {
+  it('the repair flushes atual.json to disk (fsync) before the rename, and the folder after it on Mac and Linux', () => {
     const m = build(VERSIONS, '{"versao":"3.10')
     const r = m.rodar({ antes: diskSpy(m.raiz) })
     expect(r.stdout).toContain('SUBIU 3.10.0')
-    expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(['[fsync]', '[troca atual.json]'])
+    expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(ONE_WRITE)
   })
 
   it('the proof spent on the update restart replaces atual.json whole, with fsync, and leaves no temporary file', () => {
@@ -158,7 +161,7 @@ describe('loader: an atual.json that cannot be read', { timeout: 30000 }, () => 
     const photo = photoByLink(join(m.dir, 'atual.json'))
     const r = m.rodar({ antes: diskSpy(m.raiz), prova: '1' })
     expect(r.stdout).toContain('SUBIU 3.3.0')
-    expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(['[fsync]', '[troca atual.json]'])
+    expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(ONE_WRITE)
     expect(photo()).toBe(before)
     expect(m.atual()).toEqual({ versao: '3.3.0', anterior: '3.2.0', prova: 1, provaEm: expect.any(Number) })
     expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'versoes'])
