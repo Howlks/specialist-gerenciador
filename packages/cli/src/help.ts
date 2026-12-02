@@ -159,7 +159,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say('  vê os packs, confere o seu PC e monta o plano. Instalar mesmo só com a sua confirmação no app.')
     say()
     say('  ' + c.bold('Para ligar no Claude Code'))
-    say(`    claude mcp add --scope user specialist-agent -- npx -y ${CLI} mcp`)
+    say(`    claude mcp add --scope user specialist-agent -- npx -y ${CLI} mcp --compacto`)
     say()
     say('  ' + c.bold('Opções'))
     row('--compacto', 'descrições e respostas curtas: gasta menos tokens', '--compact')

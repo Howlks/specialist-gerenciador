@@ -20,7 +20,7 @@ R8. The manager uses the same covers, read from the site at the `marca.url` addr
 ## Files
 
 - `apps/web/public/capas/` (new) — cover files (R1)
-- `scripts/validate.mjs:149` — name, size and file size check (R2)
+- `scripts/validate.mjs:151` — name, size and file size check (R2)
 - `apps/web/src/features/packs/PackCard.tsx:42` — cover on the card (R3, R5, R7)
 - `apps/web/src/app/(site)/layout.tsx:26` — today's default image; the pack page replaces it with the cover (R4)
 - `apps/gerenciador/src/interface/src/features/packs/` — cover on the Packs screen (R8)

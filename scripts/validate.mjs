@@ -4,11 +4,14 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
+import { videoPlatform } from "../packages/core/src/media.ts";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
-  one: (i) => typeof i.win === "string" && typeof i.mac === "string",
+  // An empty line means "no command for this system" (the plan skips the item there); at least one system needs one.
+  one: (i) => typeof i.win === "string" && typeof i.mac === "string" && Boolean(i.win.trim() || i.mac.trim()),
   open: (i) => [i.win, i.mac].some((u) => typeof u === "string" && u.startsWith("https://")),
   info: (i) => typeof i.msg === "string" && i.msg.trim(),
   pip: (i) => typeof i.dir === "string" && typeof i.pkgs === "string",
@@ -19,11 +22,10 @@ const REQUIRED = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "l
 
 // Item or pack id: the same format the setup codes accept, and never with the start of a code
 // (SA-, PAC- or PLUG-, in any case), otherwise the typed or pasted id becomes a setup code.
-const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
-const CODE_PREFIX = /^(sa|pac|plug)-/i;
+// Both rules come from the core, which also checks a downloaded catalog.
 export function validateId(id, where) {
-  if (typeof id !== "string" || !ID.test(id)) return [`${where}: id "${id}" precisa ter só letras minúsculas, números, ponto, hífen ou sublinhado (até 64)`];
-  if (CODE_PREFIX.test(id)) return [`${where}: id "${id}" não pode começar com sa-, pac- ou plug- (é o começo de um código de setup)`];
+  if (typeof id !== "string" || !ID_RE.test(id)) return [`${where}: id "${id}" precisa ter só letras minúsculas, números, ponto, hífen ou sublinhado (até 64)`];
+  if (CODE_PREFIX_RE.test(id)) return [`${where}: id "${id}" não pode começar com sa-, pac- ou plug- (é o começo de um código de setup)`];
   return [];
 }
 
@@ -99,9 +101,8 @@ export function validatePreview(preview, where, { tamanho = publicSize } = {}) {
 
 // Creator videos: only YouTube or Instagram, always with title, creator, channel and the check date.
 // The site and the manager show their own card and only load the official player after the click.
+// The accepted links come from the core (videoPlatform), the same rule the screens use.
 export const MAX_VIDEOS = 6;
-export const URL_YOUTUBE = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/;
-export const URL_INSTAGRAM = /^https:\/\/www\.instagram\.com\/(?:p|reel)\/([\w-]{5,40})\/$/;
 const YOUTUBE_CHANNEL = /^https:\/\/www\.youtube\.com\/(?:@[\w.%-]{2,100}|channel\/UC[\w-]{22}|(?:c|user)\/[\w.%-]{1,100})$/;
 const INSTAGRAM_CHANNEL = /^https:\/\/www\.instagram\.com\/[\w.]{1,30}\/$/;
 
@@ -115,8 +116,9 @@ export function validateVideos(videos, where) {
     if (!v || typeof v !== "object") return errors.push(`${here}: precisa ser um objeto`);
     const known = ["url", "titulo", "criador", "canal", "idioma", "verificado"];
     for (const k of Object.keys(v)) if (!known.includes(k)) errors.push(`${here}: "${k}" não existe`);
-    const yt = URL_YOUTUBE.test(String(v.url || ""));
-    const ig = URL_INSTAGRAM.test(String(v.url || ""));
+    const platform = videoPlatform(v.url);
+    const yt = platform === "youtube";
+    const ig = platform === "instagram";
     if (!yt && !ig) errors.push(`${here}: "url" precisa ser https://www.youtube.com/watch?v=<id> ou https://www.instagram.com/p/<id>/`);
     if (seen.has(v.url)) errors.push(`${here}: vídeo repetido`);
     seen.add(v.url);

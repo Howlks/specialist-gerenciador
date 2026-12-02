@@ -130,6 +130,21 @@ function folderLinesOf(folders?: WindowsFolders): string[] {
 }
 
 /**
+ * `DoAgente` says whether a .lnk is the agent's: a file whose arguments carry the loader path (case-insensitive). The node
+ * path is not compared, because it can change between versions, while the loader stays put. A shortcut with the same name
+ * that points elsewhere is the user's: it is neither removed nor counted as a leftover.
+ */
+function ownShortcutLines(loader: string): string[] {
+  return [
+    'function DoAgente($arquivo) {',
+    '  if (-not (Test-Path -LiteralPath $arquivo -PathType Leaf)) { return $false }',
+    '  try { $l = (New-Object -ComObject WScript.Shell).CreateShortcut($arquivo) } catch { return $false }',
+    `  return ([string]$l.Arguments).IndexOf(${psTexto(loader)}, [StringComparison]::OrdinalIgnoreCase) -ge 0`,
+    '}',
+  ]
+}
+
+/**
  * Creates the configure shortcuts. Without the requested shortcut (--sem-atalho, --sem-inicio), what a previous configuration
  * created goes away. A missing special folder does not stop the script: the shortcut there is skipped, with the SEM-PASTA line.
  */
@@ -140,6 +155,7 @@ export function windowsShortcutLines(a: Pick<Target, 'node' | 'carregador' | 'in
   return [
     '$ws = New-Object -ComObject WScript.Shell',
     ...folderLinesOf(folders),
+    ...ownShortcutLines(a.carregador),
     'function Atalho($pasta, $nome, $argumentos) {',
     '  $arquivo = ArquivoDoAtalho $pasta $nome',
     '  if (-not $arquivo) { return }',
@@ -154,7 +170,7 @@ export function windowsShortcutLines(a: Pick<Target, 'node' | 'carregador' | 'in
     '}',
     'function SemAtalho($pasta, $nome) {',
     '  $arquivo = ArquivoDoAtalho $pasta $nome',
-    '  if ($arquivo) { Remove-Item -LiteralPath $arquivo -ErrorAction SilentlyContinue }',
+    '  if ($arquivo -and (DoAgente $arquivo)) { Remove-Item -LiteralPath $arquivo -ErrorAction SilentlyContinue }',
     '}',
     create('Programs', OPEN_SHORTCUT, arg('abrir')),
     a.areaDeTrabalho ? create('Desktop', OPEN_SHORTCUT, arg('abrir')) : takeOut('Desktop', OPEN_SHORTCUT),
@@ -164,14 +180,16 @@ export function windowsShortcutLines(a: Pick<Target, 'node' | 'carregador' | 'in
 
 /**
  * Removes the shortcuts on remove. The $atalhos list (which the leftover check uses) is built one by one: a missing special
- * folder stays out of it, with the SEM-PASTA line, instead of breaking the whole list.
+ * folder stays out of it, with the SEM-PASTA line, instead of breaking the whole list. Only the agent's shortcuts go in
+ * (`DoAgente`, by the loader path): one with the same name that points elsewhere stays, and is not a leftover.
  */
-export function windowsRemoveShortcutLines(folders?: WindowsFolders): string[] {
+export function windowsRemoveShortcutLines(loader: string, folders?: WindowsFolders): string[] {
   const shortcuts: [WindowsFolder, string][] = [['Programs', OPEN_SHORTCUT], ['Desktop', OPEN_SHORTCUT], ['Startup', AUTOSTART_SHORTCUT]]
   return [
     ...folderLinesOf(folders),
+    ...ownShortcutLines(loader),
     '$atalhos = @()',
-    ...shortcuts.map(([folder, name]) => `$atalhos += @(ArquivoDoAtalho ${psTexto(folder)} ${psTexto(name)})`),
+    ...shortcuts.map(([folder, name]) => `$atalhos += @(ArquivoDoAtalho ${psTexto(folder)} ${psTexto(name)} | Where-Object { DoAgente $_ })`),
     'foreach ($a in $atalhos) { Remove-Item -LiteralPath $a -Force }',
   ]
 }
@@ -237,11 +255,11 @@ const windowsRemoveProtocolLines = () => [`Remove-Item -Path ${psTexto(WINDOWS_P
  * leftover and exits with 1, so remove does not delete the folders and say "removido" with leftovers pointing to them.
  * A missing special folder is not a leftover: the script writes SEM-PASTA and, with nothing else left, exits with 0.
  */
-export function windowsRemoveScript(bin: string, environmentKey = 'Environment'): string {
+export function windowsRemoveScript(bin: string, loader: string, environmentKey = 'Environment'): string {
   return [
     ...windowsHeader('SilentlyContinue'),
     ...windowsRemoveProtocolLines(),
-    ...windowsRemoveShortcutLines(),
+    ...windowsRemoveShortcutLines(loader),
     `Remove-Item -Path ${psTexto(WINDOWS_KEY)} -Recurse -Force`,
     ...windowsRemovePathLines(bin, environmentKey),
     ...windowsLeftoverLines([WINDOWS_KEY, WINDOWS_PROTOCOL_KEY], environmentKey),

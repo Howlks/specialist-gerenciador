@@ -1,11 +1,11 @@
 // The core delete, which checks after fs.rmSync.
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { apagar } from '../src/node/controlador/apagar.ts'
+import { tempFolder } from './temp-folder.ts'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-apagar-'))
+const tmp = () => tempFolder('sa-apagar-')
 /** The Node 24.3 rmSync on Windows with an accent in the path: returns without error and without deleting anything. */
 const rmThatKeepsFiles = () => undefined
 

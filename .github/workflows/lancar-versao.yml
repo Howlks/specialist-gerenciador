@@ -181,7 +181,7 @@ jobs:
           test -f "$PACOTE"
           # Without the owner: the script uses the transition address (HerbertJulio, which GitHub redirects). See docs/PUBLISHING.md.
           node scripts/link-agent-release.mjs "$TAG" "$PACOTE"
-          git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json
+          git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json plugins/specialist-agent/bin/conector.mjs
           git commit -m "chore(release): $TAG"
           git tag "$TAG"
           git push origin "HEAD:${GITHUB_REF_NAME}" "$TAG"

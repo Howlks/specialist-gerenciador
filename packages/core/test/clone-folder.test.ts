@@ -1,11 +1,11 @@
 // Folder that already exists in place of the clone: it is only reused if it is a clone of the same address.
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { checkClone } from '../src/node/clone.ts'
+import { tempFolder } from './temp-folder.ts'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-clone-'))
+const tmp = () => tempFolder('sa-clone-')
 const URL = 'https://github.com/dono/projeto'
 
 function clone(url: string, asFile = false) {

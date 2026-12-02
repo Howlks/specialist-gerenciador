@@ -44,8 +44,8 @@ R20. The commit step only sees changes to tracked files (`git diff --quiet`): a 
 ## Tests
 
 - `tests/test-update.mjs` — a null field becomes null and a missing one keeps the old value (R9), the report and the review text (R11), a renamed repository in the REST search (R18)
-- The format of the result is checked by `scripts/validate.mjs:177` (every repository needs stats). The Action has no test.
+- The format of the result is checked by `scripts/validate.mjs:179` (every repository needs stats). The Action has no test.
 
 ## Known failures
 
-- A new repository that is not found writes `{}`. `scripts/validate.mjs:177` accepts it, because it only checks that the key exists (`scripts/update.mjs:148-151`).
+- A new repository that is not found writes `{}`. `scripts/validate.mjs:179` accepts it, because it only checks that the key exists (`scripts/update.mjs:148-151`).

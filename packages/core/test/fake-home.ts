@@ -1,8 +1,8 @@
 // A fake home folder with Claude Code, Cursor and Codex, for the controller tests.
 // Nothing here touches the real ~/.claude, ~/.cursor or ~/.codex.
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
+import { tempFolder } from './temp-folder.ts'
 
 export function write(file: string, text: string | object): void {
   mkdirSync(dirname(file), { recursive: true })
@@ -28,7 +28,7 @@ export function snapshot(root: string, ignore: (rel: string) => boolean = () => 
 }
 
 export function createFakeHome() {
-  const raiz = mkdtempSync(join(tmpdir(), 'sa-controlador-'))
+  const raiz = tempFolder('sa-controlador-')
   const home = join(raiz, 'home')
   const projeto = join(raiz, 'projeto')
   const cache = join(home, 'plugcache')

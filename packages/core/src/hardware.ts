@@ -103,23 +103,47 @@ export function parseNvidiaSmi(text: unknown): { name: string; vram: number }[] 
     .filter((g) => Number.isFinite(g.vram))
 }
 
-/** PowerShell output (Win32_VideoController). AdapterRAM stops at 4 GB, so it is approximate. */
-export function parseWinVideo(json: unknown): FoundGPU[] {
+/** The note of a Windows card whose memory stopped at the 4 GB of AdapterRAM. */
+export const WIN_4GB_NOTE = 'O Windows só informa até 4 GB. Se a sua placa tiver mais, use --vram.'
+
+const parseJsonList = (json: unknown): unknown[] => {
   let data: unknown
   try {
     data = JSON.parse(String(json || '').trim() || 'null')
   } catch {
     return []
   }
-  const list = (Array.isArray(data) ? data : data ? [data] : []) as { Name?: string; AdapterRAM?: unknown }[]
+  return Array.isArray(data) ? data : data ? [data] : []
+}
+
+/**
+ * PowerShell output of the display adapter keys in the registry (DriverDesc and the 64-bit
+ * HardwareInformation.qwMemorySize, in bytes) -> [{ name, vram }] in GB. Entries without a size are left out.
+ */
+export function parseWinRegistryVram(json: unknown): { name: string; vram: number }[] {
+  return (parseJsonList(json) as Record<string, unknown>[])
+    .filter((a) => a && typeof a.DriverDesc === 'string' && a.DriverDesc.trim())
+    .map((a) => ({ name: String(a.DriverDesc).trim(), vram: Math.round(Number(a['HardwareInformation.qwMemorySize']) / 2 ** 30) }))
+    .filter((g) => Number.isFinite(g.vram) && g.vram > 0)
+}
+
+/**
+ * PowerShell output (Win32_VideoController). AdapterRAM stops at 4 GB, so it is approximate. A card that is not in the
+ * table takes its memory from the registry (`registry`, from parseWinRegistryVram) when an entry has the same name.
+ */
+export function parseWinVideo(json: unknown, registry: readonly { name: string; vram: number }[] = []): FoundGPU[] {
+  const list = parseJsonList(json) as { Name?: string; AdapterRAM?: unknown }[]
   return list
     .filter((a) => a && a.Name)
     .map((a) => {
+      const name = String(a.Name).trim()
       const p = parseGPU(a.Name)
       const gb = Number(a.AdapterRAM) > 0 ? Number(a.AdapterRAM) / 2 ** 30 : null
+      const fromRegistry = registry.find((r) => r.name.toLowerCase() === name.toLowerCase())?.vram
       let vram = p.vram
+      if (vram == null && fromRegistry) return { name, brand: p.brand, vram: fromRegistry, approx: true, note: p.note || '' }
       if (vram == null && gb != null) vram = gb >= 3.9 ? 4 : Math.round(gb)
-      return { name: String(a.Name).trim(), brand: p.brand, vram, approx: true, note: p.note || (gb != null && gb >= 3.9 && p.vram == null ? 'O Windows só informa até 4 GB. Se a sua placa tiver mais, use --vram.' : '') }
+      return { name, brand: p.brand, vram, approx: true, note: p.note || (gb != null && gb >= 3.9 && p.vram == null ? WIN_4GB_NOTE : '') }
     })
 }
 
@@ -219,7 +243,7 @@ export function verdict(m: Pick<CatalogItem, 'req' | 'os' | 'env' | 'note'>, pc:
   if (!okBrand) return r.cpu ? cpuRes : { k: 'no', t: 'Não roda bem no seu PC', d: r.gpu === 'nvidia' ? 'Precisa de placa NVIDIA.' : 'Precisa de placa NVIDIA ou Mac com chip Apple.' }
   if (v < (r.v || 1)) {
     if (r.cpu) return cpuRes
-    return { k: 'no', t: 'Não roda no seu PC', d: 'Pede pelo menos ' + r.v + ' GB de placa' + (b === 'apple' ? ' (no Mac, a memória é dividida com o sistema)' : '') + '.' }
+    return { k: 'no', t: 'Não roda no seu PC', d: 'Pede pelo menos ' + (r.v || 1) + ' GB de placa' + (b === 'apple' ? ' (no Mac, a memória é dividida com o sistema)' : '') + '.' }
   }
   if (v < (r.r ?? 0)) return { k: 'slow', t: 'Roda, mas no limite', d: 'Funciona em modo econômico. O ideal são ' + r.r + ' GB de placa.' }
   if (ram !== null && ram < (r.ram ?? 0)) return { k: 'slow', t: 'Roda, mas a RAM é pouca', d: 'O ideal são ' + r.ram + ' GB de RAM.' }

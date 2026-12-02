@@ -1,10 +1,10 @@
 # CLI: install
 
-> Status: partial · Area: core
+> Status: ready · Area: core
 
 ## What it does
 
-`specialist-agent instalar <alvos>` shows the plan with every command, asks for confirmation and runs it step by step in the terminal. It is the only path that installs without the manager.
+`specialist-agent instalar <alvos>` shows the plan with every command, asks for confirmation and runs it step by step in the terminal. It is the only path that installs without the manager. An item whose seal is `risco` goes through the advanced-use warning and question (R8, `core/catalog-format.md` R18); blocking an item by its seal and checking the integrity of what is downloaded are planned (`planned/security-phase-2.md` R2, R4, R5 and R13).
 
 ## Rules
 
@@ -59,6 +59,4 @@ R30. A failed item is not undone. If some `mkdir`, `exec` or `shell` step had al
 
 ## Known failures
 
-- A failure in a prerequisite step is ignored: the return of `runStep` is not read (`packages/cli/src/install/execute.ts:135`).
-- There is no integrity check of what is downloaded (see `install-plan.md`).
-- The item's security seal does not block and does not show as an extra question.
+None.

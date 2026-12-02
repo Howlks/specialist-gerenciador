@@ -44,5 +44,4 @@ R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`.
 
 ## Known failures
 
-- `openAt` reads `flags.semJanela` (`packages/cli/src/commands/open.ts:44`), which `voltar` never receives (`packages/cli/src/args.ts:76`): the window always opens.
 - suspected: a key with a character outside `^[\w:@./-]` (for example, a space in the name of a skill's folder, `skill:<nome>`) is silently ignored by the window (`apps/gerenciador/src/interface/src/pedido-da-url.ts:26`), after the terminal said to confirm there.

@@ -71,7 +71,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   catalogo: ['todos', 'atualizar', 'tipo', 'categoria', 'onde', 'sistema'],
   combos: ['atualizar'],
   instalar: ['sim', 'simular', 'atualizar', 'gpu', 'vram', 'ram', 'sistema', 'avancado'],
-  // The link comes from the system (browser): no flags, and the command refuses any leftover.
+  // The link comes from the system (browser): no flags of its own and no leftover; run.ts handles --ajuda and --versao first (-v: only the version).
   link: [],
   voltar: [],
   pc: ['gpu', 'vram', 'ram'],

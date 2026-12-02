@@ -8,17 +8,18 @@ With the account connected, the site's My setup shows in the manager and what th
 The data stays in a file in the app's hidden folder in the user's own Google Drive. There is no server of ours.
 Today the button is hidden: `conta.googleClientIdWeb` is empty in `data/config.json`.
 The step by step to turn it on is in `docs/ACCOUNT.md`.
+The language is not synced: the site takes it from the address (`core/synced-profile-and-drive.md` R1).
 
 ## Rules
 
 R1. Without `googleClientIdWeb`, nothing of the account shows. The generated HTML never has the button.
 R2. Sign-in through Google Identity Services, popup token model. Scopes: `openid`, `email`, `profile`, `drive.appdata`.
-R3. If the user unchecks the Drive permission, the sign-in is refused with the `negado` error.
+R3. If the user unchecks the Drive permission, the sign-in is refused with the `negado` error and the token just granted is revoked.
 R4. The token lasts `expires_in` (default 3600 s) and counts as expired 60 s before. When expired, the top bar shows "Sincronizar" ("Sync") and waits for the click.
 R5. It syncs: on sign-in, on opening the page with a valid session, when focus returns to the tab and with the menu button. Also 2 s after the setup changes, but only after the first sync of the session; signing out and deleting reset this.
 R6. The site sends the profile stored from the last sync (computers, web submissions, language) with My setup on top. On the site, only the choices change. The merge is item by item: the latest change wins.
 R7. After the merge, the local setup becomes the profile list, filtered by the catalog.
-R8. The file on Drive is `specialist-agent.json`. On read: up to 3000 choices and 24 devices, and removal marks older than 120 days disappear. Duplicate copies of the file are merged into the most recent one and the others are deleted. A 401 gets one retry.
+R8. The file on Drive is `specialist-agent.json`. On read: up to 3000 choices and 24 devices, and removal marks older than 120 days disappear. The merge and every change keep the same limits, so the site never writes past them (`core/synced-profile-and-drive.md` R2). Duplicate copies of the file are merged into the most recent one and the others are deleted. A 401 gets one retry.
 R9. Stored in the browser: `localStorage['sa-conta']` (user, token and expiry) and `localStorage['sa-perfil']` (last profile).
 R10. With the profile stored, the computers keep showing after the token expires.
 R11. "Seus computadores" ("Your computers"): name, system, last seen, manager version and installed items.
@@ -41,22 +42,19 @@ R22. The privacy policy gets the account section if `googleClientIdWeb` or `goog
 - `apps/web/src/features/account/AccountMenu.tsx:24` — menu: sync, sign out and delete
 - `apps/web/src/features/installed/ItemMarks.tsx:50` — computers mark
 - `packages/sync/src/web.ts:128` — session in the browser
-- `packages/sync/src/drive.ts:103` — reading, duplicate copies and writing on Drive
-- `packages/sync/src/profile.ts:216` — `merge`, the merge; `withSetup` on line 253
+- `packages/sync/src/drive.ts:107` — reading, duplicate copies and writing on Drive
+- `packages/sync/src/profile.ts:240` — `merge`, the merge; `withSetup` on line 278
 
 ## Tests
 
 - `apps/web/test/account.test.tsx` — hidden without a client ID; sign in, merge, mark with 1 PC, delete and sign out; sync in 2 s
-- `packages/sync/test/` — profile, Drive and sign-in
+- `packages/sync/test/` — profile (count limits on the merge), Drive and sign-in
 - No test: token expiring with the tab in focus, mark with 2 or more PCs, tab switch.
 
 ## Known failures
 
 - R4 does not hold with the tab in focus: the token expires and `sincronizar` exits silently without marking the session as expired (`apps/web/src/features/account/AccountProvider.tsx:72`). The 2 s wait and the menu button (`apps/web/src/features/account/AccountMenu.tsx:24`) do nothing and do not warn. The top bar only shows "Sincronizar" ("Sync") when the tab loses and regains focus (`AccountProvider.tsx:120`).
-- After deleting, the session stays active. On the next focus or click on Sincronizar, the file comes back to Drive with the local setup (`apps/web/src/features/account/AccountProvider.tsx:119`, `packages/sync/src/drive.ts:141`).
-- An id that this site's catalog does not know is removed from the local setup and, on the next sync, goes out disabled to every device. `apps/web/src/features/account/sync.ts:30`, `packages/sync/src/profile.ts:253`
-- The language is never synced: `withLanguage` is not called anywhere. `packages/sync/src/profile.ts:293`
-- The limits of 3000 and 24 only cut what is read; the merge and the write can go past them. `packages/sync/src/profile.ts:154`, `packages/sync/src/profile.ts:164`
-- On the site, the refusal for the missing Drive permission does not revoke the token already granted. `packages/sync/src/web.ts:151`
-- suspected: an item disabled (`ativo: false`) on a computer counts as installed in the mark and in the filter. `packages/sync/src/profile.ts:303`
+- After deleting, the session stays active. On the next focus or click on Sincronizar, the file comes back to Drive with the local setup (`apps/web/src/features/account/AccountProvider.tsx:119`, `packages/sync/src/drive.ts:158`).
+- An id that this site's catalog does not know is removed from the local setup and, on the next sync, goes out disabled to every device. `apps/web/src/features/account/sync.ts:30`, `packages/sync/src/profile.ts:278`
+- suspected: an item disabled (`ativo: false`) on a computer counts as installed in the mark and in the filter. `packages/sync/src/profile.ts:315`
 - The access token is stored in plain text in `localStorage['sa-conta']`. `packages/sync/src/web.ts:128`

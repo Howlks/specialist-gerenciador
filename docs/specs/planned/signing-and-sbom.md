@@ -29,10 +29,13 @@ R11. The drawer's Security section, on the site and in the manager, shows the `p
 R12. With `SA_NO_NET`, the verifier does not query TUF: it uses only the root stored in `confianca/`. With no stored root, the result is `error` with `motivo: sem-rede`. With network, the root is refreshed at most once per check.
 R13. R4 only goes into a release after a Release exists with the `.sigstore.json` (R1), checked with `gh attestation verify`, and with the repository public. Before that, an agent that requires the signature would reject every Release.
 
+**Catalog (later)**
+R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signature made with a key kept outside the site (minisign or ed25519), and the public key is built into the terminal and the agent, which refuse a downloaded catalog without a valid signature. Until then the site is the trust root for the catalog (`core/catalog-validate-download.md` R20); key custody is the real cost of this stage.
+
 ## Files
 
 - `.github/workflows/lancar-versao.yml:124-197` — attestation step, `lancar` job permissions, Release files (R1, R3); `:219-225` — the `npm` job (R3)
-- `packages/cli/scripts/package.mjs:71` — SBOM and `TERCEIROS.txt` from the same list (R2)
+- `packages/cli/scripts/package.mjs:79` — SBOM and `TERCEIROS.txt` from the same list (R2)
 - `apps/gerenciador/src/agente/atualizacao.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/gerenciador/package.json` — the `sigstore` library (R4)
 - `apps/gerenciador/src/agente/pacote.ts:19` — address rule, also for the `.sigstore.json` (R4)
 - `apps/gerenciador/src/shared/types.ts:308` — `motivo` in `AppUpdateState` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
@@ -51,7 +54,7 @@ R13. R4 only goes into a release after a Release exists with the `.sigstore.json
 - The package only has a sha256, generated in the same run as the file (job `pacote`, `.github/workflows/lancar-versao.yml:90`) and written to the feed by the `lancar` job (`:183`): `apps/gerenciador/src/agente/atualizacao.ts:111`.
 - The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:35`, `:203`): the Release's `.tgz` has no attestation today.
 - `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:65-67`); `seg` does not carry the packages (`scripts/public-catalog.mjs:15`).
-- The `TERCEIROS.txt` list is fixed (`packages/cli/scripts/package.mjs:71`) and the Node bundle has no SBOM.
+- The package has no SBOM. `TERCEIROS.txt` already comes from the modules both builds report (`packages/cli/scripts/package.mjs:79`), the list the SBOM can reuse.
 - The update error does not say the reason (`apps/gerenciador/src/agente/atualizacao.ts:126`).
 - suspected: the GitHub attestation only exists with a public repository; with it private, the step of R1 would fail (`.github/workflows/lancar-versao.yml`; see `supply-chain.md` R10c).
 - suspected: the feed address is still the old owner's (`scripts/link-agent-release.mjs:17`). The attestation signed in `Howlks/specialist-gerenciador` would not match the repository GitHub redirects to.

@@ -53,7 +53,7 @@ R26. `perfil importar` and `perfil exportar` do not talk to the local agent or t
 - `packages/cli/src/commands/perfil.ts:54` — `exportar` and `importar` actions; `packages/cli/src/args.ts:82` — `atualizar` and `formato` in `perfil` (R8, R10, R12, R25)
 - `packages/cli/src/commands/perfil-compartilhar.ts` (new) — preview, question and the order of R21; reuses `printPlan` and `printAdvanced` (`packages/cli/src/install/print.ts:36`, `:81`) and `executePlan`
 - `packages/cli/src/controlador.ts:9` — `abrirControlador` receives the catalog from `--atualizar` (R12)
-- `scripts/validate.mjs:23` — `sap` in the reserved prefix (R6); `scripts/community.mjs:25` — `issueCode` (R7)
+- `packages/core/src/catalog.ts:15` — `sap` in the reserved prefix (R6); `scripts/community.mjs:25` — `issueCode` (R7)
 
 ## Tests
 
@@ -74,4 +74,4 @@ R26. `perfil importar` and `perfil exportar` do not talk to the local agent or t
 - Outside this spec: receiving the profile and confirming in the window, and the preview through MCP; today only the terminal asks (R26). No owning spec yet: `profiles-screen` leaves it out; when one exists, it follows the confirmation of `planned/profiles-screen.md` R19 to R22.
 - Outside this spec: the profile's `ferramentas` (`planned/per-tool-profile.md` R1) does not go into the `SAP-`: the format of R1 does not have the field, and `perfil importar` only writes ids. No owning spec yet; adding it needs `versao` 2.
 - Outside this spec: an item that is not from the catalog (`repo@commit`) in the profile; today R9 leaves it out. Owner: `analyze-outside-item`, after `planned/security-phase-2.md` R1 to R3.
-- `perfis.json` does not sync between computers (`packages/sync/src/profile.ts:57-67`). The new texts call what Drive keeps "conta sincronizada"; "perfil" is only the controller's.
+- `perfis.json` does not sync between computers (`packages/sync/src/profile.ts:57-68`). The new texts call what Drive keeps "conta sincronizada"; "perfil" is only the controller's.

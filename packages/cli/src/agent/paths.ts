@@ -76,6 +76,20 @@ const gravar = (dados) => {
     rmSync(tmp, { force: true })
     throw erro
   }
+  // On Mac and Linux the folder goes to disk too, so the rename survives a power cut. Windows cannot fsync a folder,
+  // and a file system that refuses it is ignored: the file is already written.
+  if (process.platform !== 'win32') {
+    try {
+      const pasta = openSync(aqui, 'r')
+      try {
+        fsyncSync(pasta)
+      } finally {
+        closeSync(pasta)
+      }
+    } catch {
+      // EINVAL, EISDIR, EPERM...: nothing else to do
+    }
+  }
 }
 const ler = () => {
   try {
