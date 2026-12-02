@@ -40,7 +40,7 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 - `packages/core/src/plan.ts:160` — `planNotices`; `:181` — `planWarnings`
 - `packages/core/src/plan.ts:246` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
-- `packages/core/src/catalog.ts:205` — `isNew`; `:208` — `securityLevel`
+- `packages/core/src/catalog.ts:260` — `isNew`; `:263` — `securityLevel`
 - `packages/core/src/types.ts:132` — type `Step`
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 

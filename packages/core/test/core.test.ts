@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { advancedItems, advancedText, catalogUrl, downloadCatalog, indexCatalog, isAdvanced, matchesSearch, normalizeCatalog, packHasAdvanced, resolveChoice, validateCatalog } from '../src/catalog.ts'
+import { advancedItems, advancedText, catalogUrl, downloadCatalog, indexCatalog, isAdvanced, matchesSearch, MAX_CATALOG_BYTES, normalizeCatalog, packHasAdvanced, resolveChoice, validateCatalog } from '../src/catalog.ts'
 import { decodeCode, encodeSetup, isSetupCode } from '../src/codes.ts'
 import { applyOverrides, parseGPU, parseOS, parseWinRegistryVram, pcKnown, torchFor, verdict, WIN_4GB_NOTE } from '../src/hardware.ts'
 import { loadCatalog } from '../src/node/catalog.ts'
@@ -334,6 +334,34 @@ describe('core', () => {
     await rejects(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/c.json', text: async () => '<html>' })) as any }), 'recusa o que não é JSON')
     await rejects(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: true, status: 200, url: 'http://exemplo.com.br/c.json', text: async () => text })) as any }), 'recusa redirecionamento para http')
     await rejects(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: false, status: 404 })) as any }), 'erro do servidor vira mensagem')
+    // The 5 MB limit counts bytes, also when the body comes as a stream, and a declared size stops it before reading.
+    const multibyte = 'é'.repeat(Math.ceil((MAX_CATALOG_BYTES + 1) / 2))
+    ok(multibyte.length < MAX_CATALOG_BYTES, 'fewer characters than the limit')
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => new Response(multibyte)) as any })).rejects.toThrow(/grande demais/)
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: true, status: 200, url: '', text: async () => multibyte })) as any })).rejects.toThrow(/grande demais/)
+    let bodyRead = false
+    const declared: any = async () => ({ ok: true, status: 200, url: '', headers: new Headers({ 'content-length': String(MAX_CATALOG_BYTES + 1) }), text: async () => ((bodyRead = true), text) })
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: declared })).rejects.toThrow(/grande demais/)
+    ok(!bodyRead, 'a declared size above the limit stops before reading the body')
+    eq((await downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => new Response(text)) as any })).catalog.itens.length, good.itens.length, 'a streamed body with accents still loads')
+    // Redirects are followed by hand, and each new address is checked before the request.
+    const calls: string[] = []
+    const hops = (answers: Record<string, () => any>): any => async (url: string, init: RequestInit) => {
+      calls.push(url)
+      eq(init.redirect, 'manual', 'the download never lets fetch follow a redirect by itself')
+      return answers[url]!()
+    }
+    const moved = (to: string) => () => new Response(null, { status: 301, headers: { location: to } })
+    calls.length = 0
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: hops({ 'https://exemplo.com.br/c.json': moved('http://exemplo.com.br/c.json') }) })).rejects.toThrow(/fora do https/)
+    eq(calls, ['https://exemplo.com.br/c.json'], 'a redirect to http is refused before any request to it')
+    calls.length = 0
+    const followed = await downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: hops({ 'https://exemplo.com.br/c.json': moved('/novo/c.json'), 'https://exemplo.com.br/novo/c.json': () => new Response(text) }) })
+    ok(followed.catalog.itens.length === good.itens.length && calls.length === 2, 'a redirect to https on the same site is followed')
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: false, status: 0, type: 'opaqueredirect' })) as any })).rejects.toThrow(/não dá para conferir/)
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => new Response(null, { status: 302 })) as any })).rejects.toThrow(/sem dizer para onde/)
+    const loop: any = async (url: string) => new Response(null, { status: 302, headers: { location: url } })
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: loop })).rejects.toThrow(/redirecionamentos demais/)
     const basePath = CATALOG_PATH
     const cacheDir = join(TMP, 'cache')
     mkdirSync(cacheDir)

@@ -35,7 +35,7 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 - `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18` — plan content
 - `apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:6` — warnings text; `apps/gerenciador/src/agente/ops.ts:82` — the core warnings in the plan
 - `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:10` — warnings of the drawer, the pack card and the plan (with the checkbox, line 55)
-- `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — advanced-use rules; `packages/core/src/catalog.ts:304` — the plan computation, a single one for the window and the agent
+- `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/gerenciador/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
 - `apps/gerenciador/src/agente/rpc.ts:129` — `plan`; `:133` — `install`, with the "li os avisos" check
