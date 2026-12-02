@@ -17,10 +17,10 @@ R6. The threshold is `curadoria.limiteEstrelas` in `data/config.json` (500 if mi
 **Discovery** (`scripts/discover.mjs`, or `npm run descobrir`)
 R7. Runs 8 searches on the GitHub API, each with a star floor: Claude Code (500), plugins (300), skills (300), agent skills (500), MCP connectors (1000), new projects with "claude" in the name or description (1000), voice (2000) and video (2000).
 R8. Each search asks for repositories with a push in the last 60 days (or created in the last 120, in the new-projects search), sorted by stars, only the first 30.
-R9. Discards forks, archived ones, what is already in `data/catalogo.json`, what is in `data/ignorados.json`, and repeats across searches.
+R9. Discards forks, archived ones, what is already in `data/catalogo.json`, what is in `data/ignorados.json`, and repeats across searches (only the ones already shown count: a project past the cut of one theme can show in a later one).
 R10. Shows up to 8 per theme, with stars, license, date and description (up to 140 characters), as a checkbox list.
-R11. With no new candidate, the script exits with 0 and no text: the Action does not open an issue.
-R12. Waits 2.2 s between searches. A search with an error is recorded in the log and skipped. The token (`GITHUB_TOKEN` or `GH_TOKEN`) is optional: without it, the search goes unauthenticated.
+R11. With no new candidate, the script exits with 0 and no text: the Action does not open an issue. If every search fails (API limit or token), it exits with 1 and the Action fails.
+R12. Waits 2.2 s between searches. A search with an error is recorded in the log and skipped; when there are candidates, the issue also says how many searches failed and their themes. The token (`GITHUB_TOKEN` or `GH_TOKEN`) is optional: without it, the search goes unauthenticated.
 
 **"Descobrir projetos" Action**
 R13. Trigger: cron `41 10 * * 4` and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`. Uses Node 24.
@@ -36,10 +36,11 @@ R18. An item with effective level `risco` (archived, for example) gets `avancado
 R19. Anyone can suggest a project through the "Sugerir um projeto" issue, which already comes with the `curadoria` label.
 R20. An item with fewer stars than the threshold gets the `novo` finding (caution), except an official one.
 R21. Packs never hide a new item. The manager does not either: it shows all of them, with the new tag.
+R22. Before opening the issue, the Action closes the open "Candidatos da semana" issues of earlier weeks, with a comment; the new list repeats the candidates with no decision. The "Sugerir um projeto" issues stay open.
 
 ## Files
 
-- `scripts/discover.mjs:27` — searches; `:59` — candidate filter
+- `scripts/discover.mjs:17` — `searches`; `:45` — `pickSections`, candidate filter; `:82` — `outcome`, exit code
 - `scripts/security-rules.mjs:123` — findings `arquivado`, `parado` and `novo`
 - `scripts/public-catalog.mjs:32` — risk becomes advanced use; `:61` — leaves the packs
 - `scripts/validate.mjs:33` — advanced use rule
@@ -54,14 +55,11 @@ R21. Packs never hide a new item. The manager does not either: it shows all of t
 - `tests/test-security.mjs:105` — an item at risk gets advanced use and leaves the pack; the review overrides it; `:127` — a pack with all items at risk (R18)
 - `tests/test-security.mjs:126` — findings `novo`, `parado` and `arquivado` (R3, R20)
 - `packages/core/test/filters.test.ts:114` — support filter and new projects hidden by default (R5, R6)
-- No test: discovery, the Action and `validateAdvanced` (R4).
+- `tests/test-discover.mjs` — repeats only for projects already shown, the filters, every search failing (exit 1), failed searches in the issue (R9 to R12)
+- No test: the Action and `validateAdvanced` (R4).
 
 ## Known failures
 
-- `scripts/discover.mjs:29-30` searches plugins and skills from 300 stars, and the comment at `:26` says it follows the showcase (500+). Candidates below 500 reach the issue.
-- `scripts/discover.mjs:62` marks as seen every new project of a theme, including the ones past the cut of 8 (`:65`). Those disappear from the following themes and never show up.
-- If every search fails (API limit or token), the script exits with 0 and no issue (`scripts/discover.mjs:56-58` and `:69`). The failure only shows in the log, the same as "no candidate".
-- There is no check against an issue that is already open (`.github/workflows/descobrir-projetos.yml:39`): a candidate with no decision comes back every week in a new issue.
 - The candidate arrives with no security check at all: reading the README and the install is all manual.
 - The manager does not hide new items (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:111-124` does not pass the threshold), unlike the site and the terminal.
 - The 500-star entry bar and the exception for mods (`docs/CURATION.md:5-6`) only exist in the guide. No code checks them.

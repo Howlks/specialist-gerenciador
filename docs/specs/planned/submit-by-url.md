@@ -11,7 +11,7 @@ The user pastes the address of a GitHub repository in the "Sugerir um projeto" f
 **Address**
 R1. The Action reads only the text under the `### Repositório` heading of the issue body, up to the next `###` (the field label in `.github/ISSUE_TEMPLATE/sugerir-projeto.yml:9`). An issue without that heading, like "Candidatos da semana" (`curation-and-discovery.md` R14), gets no comment. Changes `curation-and-discovery.md` R19.
 R2. Accepted address: `https://github.com/<dono>/<repo>`, with optional `.git` and trailing `/`. `dono` matches `^[A-Za-z0-9-]{1,39}$`; `repo` matches `^[\w.-]{1,100}$` and is not `.` or `..`. Another host (also `github.com.outro.example`), `http`, user or port, `www`, a path after the repository (`/tree/main/x`), `?`, `#` and spaces are rejected. The comment states the accepted format and does not repeat what came in the issue.
-R3. A repository already in `data/catalogo.json` (`repo` case-insensitive, like `scripts/discover.mjs:14`) or in `data/ignorados.json` is not cloned. The comment gives the item's `id`, or "já avaliado e fora do catálogo".
+R3. A repository already in `data/catalogo.json` (`repo` case-insensitive, like `scripts/discover.mjs:103`) or in `data/ignorados.json` is not cloned. The comment gives the item's `id`, or "já avaliado e fora do catálogo".
 
 **Reading**
 R4. The reading follows `catalog-security.md` R4 (shallow clone without checkout, files up to 300 KB, at most 1,500, 180 s), but the commit is the clone's own `HEAD` (`git rev-parse HEAD`, 40 hex). Nothing from the repository runs or is installed, and the temporary folder is deleted at the end. A clone that fails (does not exist, is private or took more than 180 s) gives the comment "não deu para ler", with no retry. With more than 1,500 files of interest, the comment says how many were read and how many there were.
@@ -62,7 +62,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 
 ## Known failures
 
-- Nothing reacts to the suggestion: the form only adds the `curadoria` label (`.github/ISSUE_TEMPLATE/sugerir-projeto.yml:4`) and the field accepts any text (`:12-13`). The weekly list also arrives with no check (`.github/workflows/descobrir-projetos.yml:38-39`).
+- Nothing reacts to the suggestion: the form only adds the `curadoria` label (`.github/ISSUE_TEMPLATE/sugerir-projeto.yml:4`) and the field accepts any text (`:12-13`). The weekly list also arrives with no check (`.github/workflows/descobrir-projetos.yml:39-45`).
 - `scanRepo` is not exported, uses a fixed `https://github.com` (`scripts/security.mjs:98`) and `main()` runs on import (`:221`): no test calls it. This is the failure that `planned/security-phase-2.md` lists and closes: this spec builds on it.
 - `INSTRUCTIONS` and `IGNORE` are private (`scripts/security-rules.mjs:152-154`), and `isRelevant` does not read `.claude-plugin/marketplace.json` (`scripts/security-rules.mjs:183`). Putting the file in `CONFIG` would change what the daily round scans and would require bumping `RULES_VERSION` (`scripts/security-rules.mjs:34`): reading it stays separate.
 - Component detection only exists for an installed folder (`apps/gerenciador/src/agente/claude.ts:154`, `packages/core/src/node/controlador/claude.ts:64`). Nothing lists the content of a remote repository.
@@ -71,6 +71,6 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 - The repository is private, and the issue of someone without access does not exist: the feature only works after it is opened up (same limitation as `operations/community-showcase.md`).
 - To confirm before building: whether the `opened` event already carries the label the form adds. If not, the trigger becomes `labeled`.
 - Outside this spec: a button on the site that opens the issue already filled with the URL, as `site/community.md` R10 does with the pack. No owning spec yet; it is the first to write after this one.
-- Outside this spec: the same reading on the weekly candidate list (`.github/workflows/descobrir-projetos.yml:38-39`). No owning spec yet; it comes after the button.
+- Outside this spec: the same reading on the weekly candidate list (`.github/workflows/descobrir-projetos.yml:39-45`). No owning spec yet; it comes after the button.
 - Outside this spec: a folder URL (`/tree/<ref>/<pasta>`) of a monorepo, which needs resolving the `ref` and limiting the reading to the folder; another host (GitLab, Codeberg) and `.zip`; a whole pack by URL. No owning spec yet.
 - Outside this spec: the Action opening a pull request with the card. It will not be done: it takes human review out of the path (R14).

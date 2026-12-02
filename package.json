@@ -26,7 +26,7 @@
     "security": "node scripts/security.mjs",
     "comunidade": "node scripts/community.mjs",
     "community": "node scripts/community.mjs",
-    "test": "node scripts/validate.mjs && npm run build && vitest run && node --test tests/test-security.mjs tests/test-version.mjs tests/test-files.mjs tests/test-spec-refs.mjs tests/test-maintenance.mjs tests/test-publish-site.mjs",
+    "test": "node scripts/validate.mjs && npm run build && vitest run && node --test tests/test-security.mjs tests/test-version.mjs tests/test-files.mjs tests/test-spec-refs.mjs tests/test-maintenance.mjs tests/test-publish-site.mjs tests/test-discover.mjs",
     "app": "node scripts/app.mjs",
     "app:previa": "node scripts/data.mjs && npm run previa -w @specialist-agent/gerenciador",
     "cli": "node packages/cli/src/main.ts",
