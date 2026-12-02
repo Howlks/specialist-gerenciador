@@ -1,14 +1,14 @@
 // Open, stop and remove with a fake agent up (#124). Only local network, temporary folder and SA_HOME.
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { openManager, askAgent } from '../src/agent/open.ts'
 import { agentPaths } from '../src/agent/paths.ts'
 import { agentFromState, callAgent, shutDown, waitForAgent } from '../src/agent/process.ts'
 import { cmdAgent } from '../src/commands/agent.ts'
+import { tempFolder } from './temp-folder.ts'
 
 const TOKEN = 'x'.repeat(40)
 const servers: Server[] = []
@@ -37,7 +37,7 @@ function fakeAgent(versao: string, port = 0, pid = 1): Promise<number> {
 }
 
 function fakeHome(porta: number, withToken = true) {
-  const home = mkdtempSync(join(tmpdir(), 'sa-cli-abrir-'))
+  const home = tempFolder('sa-cli-abrir-')
   const c = agentPaths('linux', home)
   mkdirSync(c.agente, { recursive: true })
   writeFileSync(c.carregador, '// x')
@@ -49,7 +49,7 @@ function fakeHome(porta: number, withToken = true) {
 const opening = (c: ReturnType<typeof agentPaths>, dist: string) => ({ os: 'linux' as const, c, dist, versao: '2.0.0', ir: '/', janela: false, semInstalar: false, dizer: () => undefined, run: () => ({ status: 0, stdout: '', stderr: '' }) })
 
 const pkg = (version: string) => {
-  const pkg = mkdtempSync(join(tmpdir(), 'sa-pkg-'))
+  const pkg = tempFolder('sa-pkg-')
   mkdirSync(join(pkg, 'dist', 'interface'), { recursive: true })
   writeFileSync(join(pkg, 'dist', 'interface', 'index.html'), '')
   writeFileSync(join(pkg, 'package.json'), JSON.stringify({ version: version }))

@@ -37,16 +37,15 @@ R19. `scripts/validate.mjs` rejects in the catalog `usos`, `alvos` and `acesso` 
 - `packages/core/src/filters.ts:427` and `:437` — `statusOf` and `failedRules`; `:490` — `filterEntries`
 - `packages/core/src/filters.ts:554` — `toParams`; `:571` — `fromParams`
 - `packages/core/src/filters.ts:530` — `facetValues`
-- `packages/core/src/catalog.ts:225` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/catalog.ts:284` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
-- `scripts/validate.mjs:141` — validation of the filter fields
+- `scripts/validate.mjs:143` — validation of the filter fields
 
 ## Tests
 
 - `packages/core/test/filters.test.ts` — attributes (`:22`), search (`:77`), counts and status (`:97`), order (`:144`), address (`:160`), values (`:183`), names (`:205`). No test proves the 4- and 8-letter boundary of R7.
-- `packages/core/test/core.test.ts:68` — terminal search with a typo (R10)
+- `packages/core/test/core.test.ts:69` — terminal search with a typo (R10)
 
 ## Known failures
 
 - The value `estado: atualizar` never matches on the site: its context only returns `instalado` or nothing (`apps/web/src/features/explore/Explore.tsx:52`). The manager reports the update (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:122`).
-- suspected: a remote connector with another flag between the transport and the address (`--transport http --scope user nome https://...`) does not get `chatgpt` (`packages/core/src/filters.ts:159`).

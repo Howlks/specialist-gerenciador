@@ -1,11 +1,11 @@
 // The core folder copy, which does not use Node's fs.cpSync.
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { copiarPasta } from '../src/node/controlador/copiar.ts'
+import { tempFolder } from './temp-folder.ts'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-copiar-'))
+const tmp = () => tempFolder('sa-copiar-')
 
 describe('copiarPasta', () => {
   // On Windows, with Node 22.18 or 24.3, fs.cpSync crashes the process on this path: with it, this test does not even finish.

@@ -1,12 +1,12 @@
 // Controller file writing: temporary file and rename, with no leftovers on disk. Everything in a temporary folder.
 import { spawnSync } from 'node:child_process'
-import { chmodSync, cpSync, existsSync, fsyncSync, linkSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, cpSync, existsSync, fsyncSync, linkSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ErroMudouNoMeio, ErroOrigemFicou, gravarConfig, gravarJson, gravarTexto, listarPastas, mover } from '../src/node/controlador/arquivos.ts'
 import { criarControlador } from '../src/node/controlador/controlador.ts'
 import { createFakeHome } from './fake-home.ts'
+import { tempFolder } from './temp-folder.ts'
 
 // The real node:fs, with spies on some calls: the tests see their order and take one out of the way.
 vi.mock('node:fs', async (importOriginal) => {
@@ -15,7 +15,7 @@ vi.mock('node:fs', async (importOriginal) => {
 })
 const realFs = await vi.importActual<typeof import('node:fs')>('node:fs')
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
+const tmp = () => tempFolder('sa-gravacao-')
 const age = (file: string, seconds: number) => {
   const when = new Date(Date.now() - seconds * 1000)
   utimesSync(file, when, when)

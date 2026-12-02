@@ -35,6 +35,13 @@ describe('--versao together with a command', () => {
     expect(errors).toEqual([])
   })
 
+  it('link <url> -v only shows the version and does not open the link', async () => {
+    expect(await run(['link', 'specialist-agent://instalar?ids=ollama', '-v'])).toBe(0)
+    expect(output).toHaveLength(1)
+    expect(output[0]).toMatch(/^Specialist Agent \S+$/)
+    expect(errors).toEqual([])
+  })
+
   it('--ajuda beats --versao', async () => {
     expect(await run(['catalogo', '-v', '-h'])).toBe(0)
     expect(output.length).toBeGreaterThan(1)
@@ -136,9 +143,12 @@ describe('MCP connector: targets with the core rule', () => {
     ])
   })
 
+  // Fake checks of the computer: the real ones run `where` for every command and take seconds on Windows.
+  const noLookups = { has: () => false, hasPrereq: () => null }
+
   it('install_plan with pacote: builds the plan and brings the advanced-use pack warning', async () => {
     const catalog = loadCliCatalog().catalog
-    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => true })
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => true, ...noLookups })
     const plan = (await tools.install_plan!({ ids: ['pacote:reversa-ctf'] })) as any
     expect(plan.error).toBeUndefined()
     expect(plan.advancedUse.packs.some((p: any) => p.id === 'reversa-ctf')).toBe(true)
@@ -152,7 +162,7 @@ describe('MCP connector: targets with the core rule', () => {
     const regular = { ...ctf, id: 'comum-ctf', avancado: 0 } as typeof ctf
     const catalog = { ...base, pacotes: [...base.pacotes, regular] }
     expect(advancedPacksFor(ctf.mods, catalog.pacotes).map((p) => p.id)).not.toContain('reversa-ctf')
-    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => true })
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => true, ...noLookups })
     const plan = (await tools.install_plan!({ ids: ['pacote:reversa-ctf'] })) as any
     expect(plan.error).toBeUndefined()
     expect(plan.advancedUse.packs.map((p: any) => p.id)).toContain('reversa-ctf')

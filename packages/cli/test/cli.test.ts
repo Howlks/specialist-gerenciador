@@ -1,8 +1,7 @@
 // The real terminal (read only), Pro without internet, the arguments and the MCP connector.
 import { describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { indexCatalog } from '@specialist-agent/core/catalog'
@@ -14,12 +13,13 @@ import { loadCliCatalog } from '../src/context.ts'
 import { openDestination } from '../src/commands/open.ts'
 import { hasInPreview } from '../src/commands/install.ts'
 import { handleMessage } from '../src/mcp/server.ts'
-import { createTools, expandIds, TOOLS } from '../src/mcp/tools.ts'
+import { askManager, createTools, expandIds, MAX_REQUEST_IDS, mcpLang, TOOLS, type AgentProbes } from '../src/mcp/tools.ts'
 import { proOwner } from '../src/pro/owner.ts'
 import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, proRepoOf, SUPPORT_URL } from '../src/pro/repo.ts'
+import { tempFolder } from './temp-folder.ts'
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
-const TMP = mkdtempSync(join(tmpdir(), 'sa-cli-test-'))
+const TMP = tempFolder('sa-cli-test-')
 const ok = (cond: unknown, msg: string) => expect(cond, msg).toBeTruthy()
 const eq = (a: unknown, b: unknown, msg: string) => expect(a, msg).toEqual(b)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -56,6 +56,7 @@ describe('terminal', () => {
     throws(() => proRepo({ SPECIALIST_PRO_REPO: 'x; rm -rf /' }), 'recusa repositório estranho')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'https://loja.exemplo/pro' }), 'https://loja.exemplo/pro', 'link de compra opcional')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'javascript:alert(1)' }), null, 'recusa link de compra estranho')
+    eq(buyUrl({ SPECIALIST_PRO_URL: 'http://loja.exemplo/pro' }), null, 'the buy link is https only')
     ok(SUPPORT_URL === 'https://specialistagent.com.br/apoie', 'link da página de apoio')
     const proDir = join(TMP, 'pro')
     const put = (p, content) => {
@@ -197,7 +198,7 @@ describe('terminal', () => {
   it('MCP connector: search, plan and request to the manager', async () => {
     const { catalog } = loadCliCatalog()
     const requests: string[][] = []
-    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: 'nvidia', vram: 8, ram: 16 }), pedir: async (ids) => (requests.push(ids), true) })
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: 'nvidia', vram: 8, ram: 16 }), pedir: async (ids) => (requests.push(ids), true), has: () => false, hasPrereq: () => false })
     const init: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, tools, 'v1')
     ok(init.result.protocolVersion === '2025-06-18' && init.result.capabilities.tools, 'mcp: initialize responde com tools')
     ok((await handleMessage({ jsonrpc: '2.0', method: 'notifications/initialized' }, tools, 'v1')) === null, 'mcp: notificação não tem resposta')
@@ -230,5 +231,77 @@ describe('terminal', () => {
     const reverseText: any = await tools.install_plan({ ids: 'pack:reversa-ctf' })
     ok(reverseText.advancedUse?.packs.some((p: any) => p.id === 'reversa-ctf'), 'mcp: pack pedido como texto também leva o aviso')
     for (const bad of [null, 42, [], 'x']) ok(((await handleMessage(bad as any, tools, 'v1')) as any)?.error?.code === -32600, `mcp: mensagem ${JSON.stringify(bad)} recebe erro, sem derrubar o conector`)
+  })
+
+  it('MCP connector: language, search total, checks of the computer and the reasons of open_in_app', async () => {
+    const world = () => ({ locale: 'en-US', timeZone: 'UTC' })
+    eq(mcpLang({ LC_ALL: 'pt_BR.UTF-8', LANG: 'en_US.UTF-8' }, world), 'pt', 'LC_ALL wins over LANG')
+    eq(mcpLang({ LC_ALL: 'en_US.UTF-8', LANG: 'pt_BR.UTF-8' }, world), 'en', 'LC_ALL in English wins over LANG in Portuguese')
+    eq(mcpLang({ LC_MESSAGES: 'pt_BR.UTF-8', LANG: 'en_US.UTF-8' }, world), 'pt', 'LC_MESSAGES wins over LANG')
+    eq(mcpLang({ LANG: 'pt_BR.UTF-8' }, world), 'pt', 'LANG alone')
+    eq(mcpLang({}, world), 'en', 'no variable and no Portuguese locale: English')
+    eq(mcpLang({}, () => ({ locale: 'en-US', timeZone: 'America/Sao_Paulo' })), 'pt', 'a Brazil time zone: Portuguese')
+
+    const { catalog } = loadCliCatalog()
+    const base = { catalog, lang: 'en' as const, detect: () => ({ os: 'linux' as const, brand: '', vram: null, ram: null }) }
+    const search: any = await createTools({ ...base, os: 'linux' }).search_catalog({ query: 'mcp', limit: 2 })
+    ok(search.items.length === 2 && search.total > search.items.length, 'total counts every match, not the page')
+
+    const withBrew: any = await createTools({ ...base, os: 'linux', has: (cmd) => cmd === 'brew', hasPrereq: () => true }).install_plan({ ids: ['yt-dlp', 'pack:jogos-roblox'] })
+    eq(withBrew.items.find((i: any) => i.id === 'yt-dlp').status === 'manual', false, 'brew present on Linux: a brew step, not manual')
+    ok(withBrew.prerequisites.length > 0 && withBrew.prerequisites.every((p: any) => p.found === true), 'the prerequisites found come out as found')
+    const noBrew: any = await createTools({ ...base, os: 'linux', has: () => false, hasPrereq: () => false }).install_plan({ ids: ['yt-dlp'] })
+    eq(noBrew.items[0].status, 'manual', 'without brew on Linux: manual')
+
+    const send = async (answer: any) => (await createTools({ ...base, os: 'win', pedir: async () => answer }).open_in_app({ ids: ['emil'] })) as any
+    const notStarted = await send('not-started')
+    ok(!notStarted.sent && notStarted.reason === 'not-started' && /did not start/.test(notStarted.message) && !/not installed/.test(notStarted.message), 'installed agent that did not start')
+    const refused = await send('refused')
+    ok(!refused.sent && refused.reason === 'refused' && /refused/.test(refused.message), 'agent that refused the request')
+    const sent = await send('sent')
+    ok(sent.sent && sent.reason === 'sent', 'sent')
+    const notInstalled = await send(false)
+    ok(!notInstalled.sent && notInstalled.reason === 'not-installed' && /not installed/.test(notInstalled.message), 'false still means not installed')
+
+    let called = 0
+    const extra = Array.from({ length: MAX_REQUEST_IDS + 1 }, (_, i) => ({ ...catalog.itens[0]!, id: `extra-${i}`, deps: [] }))
+    const big = { ...catalog, itens: [...catalog.itens, ...extra] }
+    const tooMany: any = await createTools({ ...base, catalog: big, os: 'win', pedir: async () => (called++, true) }).open_in_app({ ids: extra.map((m) => m.id) })
+    ok(/at most 200/.test(tooMany.error) && called === 0, 'more than 200 ids: an error, without calling the manager')
+  })
+
+  it('MCP connector: askManager picks the reason from the running agent, the loader and the start', async () => {
+    // A fake agent: whether it runs, whether the loader exists, whether it comes up after the start and whether it accepts.
+    const agentWith = (o: { running: boolean; installed: boolean; comesUp: boolean; accepts: boolean }) => {
+      const calls: string[] = []
+      const paths = { estado: 'estado.json', carregador: 'carregador.mjs', home: 'home' } as unknown as ReturnType<AgentProbes['paths']>
+      const agent: AgentProbes = {
+        paths: (os) => (calls.push(`paths:${os}`), paths),
+        running: async (f) => (calls.push(`running:${f}`), o.running ? {} : null),
+        ask: async (c, ids) => (calls.push(`ask:${ids.join(',')}`), o.accepts),
+        installed: (f) => (calls.push(`installed:${f}`), o.installed),
+        start: () => void calls.push('start'),
+        wait: async (f) => (calls.push(`wait:${f}`), o.comesUp ? {} : null),
+      }
+      return { agent, calls }
+    }
+    const ask = async (o: Parameters<typeof agentWith>[0]) => {
+      const { agent, calls } = agentWith(o)
+      return { reason: await askManager(['emil'], 'win', agent), calls }
+    }
+
+    const running = await ask({ running: true, installed: true, comesUp: true, accepts: true })
+    eq(running, { reason: 'sent', calls: ['paths:win', 'running:estado.json', 'ask:emil'] }, 'a running agent gets the request, nothing starts')
+    const refused = await ask({ running: true, installed: true, comesUp: true, accepts: false })
+    eq(refused, { reason: 'refused', calls: ['paths:win', 'running:estado.json', 'ask:emil'] }, 'a running agent that refuses: refused, and it is not started again')
+    const none = await ask({ running: false, installed: false, comesUp: true, accepts: true })
+    eq(none, { reason: 'not-installed', calls: ['paths:win', 'running:estado.json', 'installed:carregador.mjs'] }, 'no state and no loader: not-installed, nothing starts')
+    const stuck = await ask({ running: false, installed: true, comesUp: false, accepts: true })
+    eq(stuck, { reason: 'not-started', calls: ['paths:win', 'running:estado.json', 'installed:carregador.mjs', 'start', 'wait:estado.json'] }, 'started but it did not come up: not-started')
+    const started = await ask({ running: false, installed: true, comesUp: true, accepts: true })
+    eq(started.reason, 'sent', 'a stopped agent starts and gets the request')
+    eq(started.calls.slice(-3), ['start', 'wait:estado.json', 'ask:emil'], 'the request goes after the agent comes up')
+    const startedRefused = await ask({ running: false, installed: true, comesUp: true, accepts: false })
+    eq(startedRefused.reason, 'refused', 'a started agent that refuses: refused')
   })
 })

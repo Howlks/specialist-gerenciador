@@ -51,5 +51,5 @@ R26. A pack summary is the worst case among its items (`no`, then `none`, `slow`
 - Detection is an estimate: a browser that hides the GPU name leaves the PC as "não sei" ("I don't know").
 - The GPU tables are fixed in the code and need upkeep with each new generation (`apps/web/src/features/my-pc/gpu.ts:4`).
 - "Detectar de novo" deletes the free disk and the manual settings without asking (`apps/web/src/features/my-pc/PCDialog.tsx:61`).
-- The verdict is duplicated in `apps/web/src/features/my-pc/verdict.ts:38` and `packages/core/src/hardware.ts:199`, against the AGENTS.md rule of keeping business rules only in the core. Only the parity test (`apps/web/test/logic.test.ts:86`) keeps the two equal, and it does not test the phone: the core does not have the case of `my-pc/verdict.ts:46`.
+- The verdict is duplicated in `apps/web/src/features/my-pc/verdict.ts:38` and `packages/core/src/hardware.ts:223`, against the AGENTS.md rule of keeping business rules only in the core. Only the parity test (`apps/web/test/logic.test.ts:86`) keeps the two equal, and it does not test the phone: the core does not have the case of `my-pc/verdict.ts:46`.
 - The long PC description has no spec (`apps/web/src/features/my-pc/pc.ts:23`).

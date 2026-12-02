@@ -38,16 +38,16 @@ R19. The MCP connector (`expandIds`) uses `resolveTargets`: it accepts the same 
 - `packages/core/src/resolve.ts:94` — `suggest`
 - `packages/core/src/codes.ts:6` — code format and prefix case
 - `packages/core/src/text.ts:5` — `norm`, used in the suggestions
-- `packages/cli/src/mcp/tools.ts:143` — `expandIds`, the MCP connector's reading with `resolveTargets`
+- `packages/cli/src/mcp/tools.ts:148` — `expandIds`, the MCP connector's reading with `resolveTargets`
 
 ## Tests
 
-- `packages/core/test/core.test.ts:100` — chained and cyclic dependencies, `why`
-- `packages/core/test/core.test.ts:113` — targets, combos, prefix case, code, no repeats, suggestion by edit distance
-- `packages/cli/test/cli.test.ts:226` — `expandIds` with `combo:`, code and an id as a single text
+- `packages/core/test/core.test.ts:101` — chained and cyclic dependencies, `why`
+- `packages/core/test/core.test.ts:114` — targets, combos, prefix case, code, no repeats, suggestion by edit distance
+- `packages/cli/test/cli.test.ts:227` — `expandIds` with `combo:`, code and an id as a single text
 - `packages/cli/test/flags-and-errors.test.ts` — `expandIds` with `pacote:`, empty and null skipped, `unknown` with `kind` and `fromCode`, `install_plan` with `pacote:`, and the warning of the advanced-use pack requested through `pacote:` with the items also in a regular pack (R19)
 - No test: trimming, `used` of a code, points 3 and 2 and the normalization of `suggest`.
 
 ## Known failures
 
-- A dependency that is not in the catalog disappears without a warning: the item goes in without it and `why` points to an id that is not in `ids` (`packages/core/src/resolve.ts:66`, `:69`).
+None.

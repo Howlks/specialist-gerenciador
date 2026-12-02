@@ -1,18 +1,18 @@
 // Plan execution in the terminal: a folder that cannot be created and an item that fails midway.
 // Everything in a temporary folder; the commands are Node itself, no network.
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Plan } from '@specialist-agent/core/plan'
 import type { Step } from '@specialist-agent/core/types'
 import { executePlan } from '../src/install/execute.ts'
+import { tempFolder } from './temp-folder.ts'
 
 let folder: string
 let lines: string[]
 
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), 'sa-execucao-'))
+  folder = tempFolder('sa-execucao-')
   lines = []
   vi.spyOn(console, 'log').mockImplementation((l = '') => void lines.push(String(l)))
 })

@@ -34,7 +34,8 @@ export function buyUrl(env: Env = process.env): string | null {
   if (!raw) return null
   try {
     const u = new URL(raw)
-    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null
+    // https only, like the catalog: a buy link never goes out in plain text.
+    return u.protocol === 'https:' ? u.href : null
   } catch {
     return null
   }

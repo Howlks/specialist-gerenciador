@@ -39,7 +39,7 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent instalar <ids>`,
 - `packages/core/src/plan.ts:206` — `PlanOptions.politica`; `:246` — `buildPlan` and `recusados` (R7); `:138` — `PlannedItem`
 - `packages/cli/src/commands/install.ts:68` — calls `buildPlan` with the policy; `:85` — the rejection before printing the plan (R8)
 - `packages/cli/src/commands/politica.ts` (new) — the command (R13 to R15); `packages/cli/src/args.ts:9` and `:11` — command and alias; `packages/cli/src/run.ts:55` — dispatch
-- `packages/cli/src/mcp/tools.ts:219` — `install_plan`; `:244` — `open_in_app` (R9)
+- `packages/cli/src/mcp/tools.ts:266` — `install_plan`; `:291` — `open_in_app` (R9)
 - `apps/gerenciador/src/agente/ops.ts:56` — `installPlan` passes the policy (R7, R10); `apps/gerenciador/src/agente/rpc.ts:101` — the check next to `naJanela`; `:129-173` — `plan`, `install`, `update`, `toggle`, `remove` and `rollback` (R10, R11)
 - `apps/gerenciador/src/agente/servidor.ts:297` — the 403 `politica` next to `confirmar`; `apps/gerenciador/src/shared/types.ts:196` — `Plan` gets `recusados`
 - `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:25` — rejected items and button; `apps/gerenciador/src/interface/src/api/http.ts:100` — the 403 `politica` (R12)
@@ -55,7 +55,7 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent instalar <ids>`,
 
 ## Known failures
 
-- Nothing filters the catalog: `buildPlan` builds a plan for any id (`packages/core/src/plan.ts:246`), the agent installs with the key (`apps/gerenciador/src/agente/rpc.ts:113`) and `open_in_app` sends any id (`packages/cli/src/mcp/tools.ts:244`).
+- Nothing filters the catalog: `buildPlan` builds a plan for any id (`packages/core/src/plan.ts:246`), the agent installs with the key (`apps/gerenciador/src/agente/rpc.ts:113`) and `open_in_app` sends any id (`packages/cli/src/mcp/tools.ts:291`).
 - The controller does not read a policy: `planoPerfil` (`packages/core/src/node/controlador/controlador.ts:205`) and `devolver` (`:384`) enable a forbidden item, and `guardar` (`:339`) and the profile stash a required item. The `fixos` are raw strings (`core/controller-profiles.md`, Known failures).
 - The agent only receives ids: `/api/pedido` does not carry the project folder (`apps/gerenciador/src/agente/servidor.ts:358`), so the project policy does not apply in the window.
 - The owner comes from `repo`, but seven items install from another repository (`security-phase-2.md`, Known failures) and `repo` and `skilldir` clone `i.url` (`packages/core/src/plan.ts:118`, `:128`): `donos` may not be the real source's owner.

@@ -84,7 +84,7 @@ On Thursday, the **Descobrir projetos** Action opens an issue with candidates. F
 
 | Field | What it is |
 |---|---|
-| `tema` | One of the themes in `temas` at the start of the file: `terminal`, `jogos`, `design`, `midia`, `dev` or `local`. The site and the manager filter the packs by it. |
+| `tema` | One of the themes in `temas` at the start of the file: `terminal`, `jogos`, `design`, `midia`, `dev`, `local` or `reversa` (advanced use only). The site and the manager filter the packs by it. |
 | `pitch` | A short marketing line, highlighted on the pack card. |
 | `avancado`, `risco` | Advanced-use pack, with the pack's risk warning. See [Advanced use](#advanced-use). |
 | `en` | The name, the goal, the pitch and the `risco` in English. |

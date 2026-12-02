@@ -1,7 +1,6 @@
 // The agent on the computer: loader, shortcuts and autostart on each system, install and remove.
-import { spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { spawn, spawnSync } from 'node:child_process'
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
@@ -9,8 +8,9 @@ import { describe, expect, it } from 'vitest'
 import { LOADER, agentPaths } from '../src/agent/paths.ts'
 import { PartialRemovalError, WARNING_PREFIX, configure, copyPackage, storedItems, deleteLaterLine, retryRemovalLine, markVersion, managerNode, remove, renamePatiently, folderVersion } from '../src/agent/installation.ts'
 import { PATH_CHANGED_MARK, PATH_CHANGED_NO_COPY_MARK, windowsHeader, windowsCommand, desktopOpenLinux, desktopAutostartLinux, macExecutable, infoPlistMac, launchAgentMac, windowsShortcutLines, windowsPathLines, windowsLeftoverLines, windowsRemoveShortcutLines, windowsRemovePathLines, windowsSetupScript, windowsRemoveScript } from '../src/agent/systems.ts'
+import { tempFolder } from './temp-folder.ts'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-agente-'))
+const tmp = () => tempFolder('sa-cli-agente-')
 
 describe('shortcuts and autostart', () => {
   const target = { node: 'C:\\Users\\Ana D\'Ávila\\node.exe', carregador: 'C:\\Users\\Ana D\'Ávila\\.specialist-agent\\agente\\iniciar.mjs', versao: '3.2.0', agenteDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', inicioAutomatico: true, areaDeTrabalho: true }
@@ -33,20 +33,22 @@ describe('shortcuts and autostart', () => {
     expect(nothing).not.toMatch(/^Atalho '(Desktop|Startup)'/m)
     expect(s).not.toMatch(/^SemAtalho /m)
     // A missing special folder does not break the remove list: each shortcut goes in on its own, through the same function.
-    const remove = windowsRemoveScript('C:\\B')
+    const remove = windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')
     expect(remove).toContain('function PastaDe($nome) { [Environment]::GetFolderPath($nome) }')
-    for (const shortcut of ["'Programs' 'Specialist Agent'", "'Desktop' 'Specialist Agent'", "'Startup' 'Specialist Agent (agente)'"]) expect(remove).toContain(`$atalhos += @(ArquivoDoAtalho ${shortcut})`)
+    for (const shortcut of ["'Programs' 'Specialist Agent'", "'Desktop' 'Specialist Agent'", "'Startup' 'Specialist Agent (agente)'"]) expect(remove).toContain(`$atalhos += @(ArquivoDoAtalho ${shortcut} | Where-Object { DoAgente $_ })`)
+    // Only the agent's shortcuts: the ones whose arguments carry the loader.
+    expect(remove).toContain("IndexOf('C:\\A\\iniciar.mjs', [StringComparison]::OrdinalIgnoreCase)")
     expect(s + nothing + remove).not.toContain('Join-Path ([Environment]::GetFolderPath')
     // The user's PATH is read and written raw, through the registry: no SetEnvironmentVariable('Path'), which writes fixed text.
-    for (const script of [s, windowsRemoveScript('C:\\B')]) {
+    for (const script of [s, windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')]) {
       expect(script).toContain('DoNotExpandEnvironmentNames')
       expect(script).not.toMatch(/SetEnvironmentVariable\('Path'/)
     }
     expect(s).toContain("[IO.File]::WriteAllText('C:\\A\\path-antes.txt', $p")
     expect(s).toContain(`[Console]::Out.WriteLine('${PATH_CHANGED_MARK}')`)
     // Remove checks what stayed and exits with 1.
-    expect(windowsRemoveScript('C:\\B')).toContain('if ($sobras.Count) {')
-    expect(windowsRemoveScript('C:\\B')).toContain('exit 1')
+    expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).toContain('if ($sobras.Count) {')
+    expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).toContain('exit 1')
     expect(windowsCommand('C:\\n\\node.exe', 'C:\\a\\iniciar.mjs')).toBe('@echo off\r\nsetlocal DisableDelayedExpansion\r\n"C:\\n\\node.exe" "C:\\a\\iniciar.mjs" %*\r\n')
     // The .cmd that called remove is still running: the folders go away later, with each path in quotes.
     expect(deleteLaterLine(['C:\\Users\\Tom & Ana\\.specialist-agent\\bin', 'C:\\N'])).toBe('"ping -n 3 127.0.0.1 >nul & rmdir /s /q "C:\\Users\\Tom & Ana\\.specialist-agent\\bin" & rmdir /s /q "C:\\N""')
@@ -203,7 +205,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
   }, 120000)
 
   // The test .lnk files live in temporary folders: the real Start menu, desktop and Startup folder are not involved.
-  it.skipIf(outsideWindows)('shortcuts in test folders: configure creates and removes, remove removes, and a missing folder is skipped with SEM-PASTA', () => {
+  it.skipIf(outsideWindows)('shortcuts in test folders: configure creates and removes, remove removes, and a missing folder is skipped with SEM-PASTA', async () => {
     const dir = tmp()
     const folders = { Programs: join(dir, 'Programas'), Desktop: join(dir, 'Área de Trabalho'), Startup: join(dir, 'Inicializar') }
     for (const p of Object.values(folders)) mkdirSync(p)
@@ -231,7 +233,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect(cfg(true, true)).toEqual([0, '', []])
     const key = `Software\\SpecialistAgentTeste-${process.pid}-${Date.now()}-pastas`
     const rem = (p = folders) => {
-      const r = rawPs([...windowsHeader('SilentlyContinue'), ...windowsRemoveShortcutLines(p), `$bin = ${quote('C:\\B')}`, ...windowsLeftoverLines([`HKCU:\\${key}`], key)])
+      const r = rawPs([...windowsHeader('SilentlyContinue'), ...windowsRemoveShortcutLines(target.carregador, p), `$bin = ${quote('C:\\B')}`, ...windowsLeftoverLines([`HKCU:\\${key}`], key)])
       return [r.status, linesFrom(r.stdout)]
     }
     // Without the desktop, the other two go away (before, the whole list failed and none went away) and the script exits with 0.
@@ -239,9 +241,37 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect(exist()).toEqual([false, true, false])
     expect(rem()).toEqual([0, []])
     expect(exist()).toEqual([false, false, false])
-    // A shortcut that does not go away is still a leftover, next to the folder warning.
-    mkdirSync(join(lnk.Programs, 'preso'), { recursive: true })
-    expect(rem({ ...folders, Startup: '' })).toEqual([1, ['SEM-PASTA Startup', lnk.Programs]])
+    // A shortcut of the agent that does not go away (another program holds it open, without sharing delete) is still a
+    // leftover, next to the folder warning.
+    expect(cfg(false, false)).toEqual([0, '', []])
+    const locker = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `$f = [IO.File]::Open(${quote(lnk.Programs)}, 'Open', 'Read', 'Read'); [Console]::Out.WriteLine('preso'); Start-Sleep -Seconds 90`], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true })
+    try {
+      await new Promise<void>((ok) => locker.stdout!.on('data', (d) => String(d).includes('preso') && ok()))
+      expect(rem({ ...folders, Startup: '' })).toEqual([1, ['SEM-PASTA Startup', lnk.Programs]])
+    } finally {
+      locker.kill()
+    }
+  }, 180000)
+
+  it.skipIf(outsideWindows)("a shortcut with the agent's name that points elsewhere is the user's: --sem-atalho and remove leave it, and it is not a leftover", () => {
+    const dir = tmp()
+    const folders = { Programs: join(dir, 'Programas'), Desktop: join(dir, 'Área de Trabalho'), Startup: join(dir, 'Inicializar') }
+    for (const p of Object.values(folders)) mkdirSync(p)
+    const target = { node: process.execPath, carregador: join(dir, 'agente', 'iniciar.mjs'), icone: join(dir, 'icone.ico') }
+    const lnk = { Programs: join(folders.Programs, 'Specialist Agent.lnk'), Desktop: join(folders.Desktop, 'Specialist Agent.lnk'), Startup: join(folders.Startup, 'Specialist Agent (agente).lnk') }
+    // The user's own shortcuts, with the same names, to another program; one of them points to a loader in another folder.
+    const foreign = (file: string, args: string) =>
+      rawPs([...windowsHeader('Stop'), `$s = (New-Object -ComObject WScript.Shell).CreateShortcut(${quote(file)})`, `$s.TargetPath = ${quote(process.execPath)}`, `$s.Arguments = ${quote(args)}`, '$s.Save()'])
+    expect(foreign(lnk.Desktop, '"C:\\outro\\app.mjs" abrir').status).toBe(0)
+    expect(foreign(lnk.Startup, `"${join(dir, 'outra', 'iniciar.mjs')}" agente iniciar --fundo`).status).toBe(0)
+    const r = rawPs([...windowsHeader('Stop'), ...windowsShortcutLines({ ...target, areaDeTrabalho: false, inicioAutomatico: false }, folders)])
+    expect([r.status, r.stderr]).toEqual([0, ''])
+    expect([existsSync(lnk.Programs), existsSync(lnk.Desktop), existsSync(lnk.Startup)]).toEqual([true, true, true])
+    const key = `Software\\SpecialistAgentTeste-${process.pid}-${Date.now()}-alheio`
+    // The loader is compared without case: the agent's own Start menu shortcut goes away, the user's two stay.
+    const removed = rawPs([...windowsHeader('SilentlyContinue'), ...windowsRemoveShortcutLines(target.carregador.toUpperCase(), folders), `$bin = ${quote('C:\\B')}`, ...windowsLeftoverLines([`HKCU:\\${key}`], key)])
+    expect([removed.status, linesFrom(removed.stdout)]).toEqual([0, []])
+    expect([existsSync(lnk.Programs), existsSync(lnk.Desktop), existsSync(lnk.Startup)]).toEqual([false, true, true])
   }, 180000)
 
   it('a missing special folder becomes a warning: configure only claims the shortcut it created and remove says the one there was left', () => {
@@ -283,8 +313,8 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect(windowsHeader('SilentlyContinue')).toEqual([...regular, "$ErrorActionPreference = 'SilentlyContinue'"])
     const configure = windowsSetupScript({ node: 'C:\\n.exe', carregador: 'C:\\A\\iniciar.mjs', versao: '3.2.0', agenteDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', icone: 'C:\\A\\icone.ico', tamanhoKb: 1, inicioAutomatico: true, areaDeTrabalho: true })
     expect(configure.split('\n').slice(0, 4)).toEqual(windowsHeader('Stop'))
-    expect(windowsRemoveScript('C:\\B').split('\n').slice(0, 3)).toEqual(windowsHeader('SilentlyContinue'))
-    expect(windowsRemoveScript('C:\\B')).not.toContain('trap {')
+    expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs').split('\n').slice(0, 3)).toEqual(windowsHeader('SilentlyContinue'))
+    expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).not.toContain('trap {')
   })
 
   // The same spawnSync as `runCommand` (output read as UTF-8), with a snippet in place of the whole script.
@@ -315,10 +345,10 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     const scripts = {
       configurar: windowsSetupScript({ ...target, inicioAutomatico: true, areaDeTrabalho: true }),
       semAtalhos: windowsSetupScript({ ...target, inicioAutomatico: false, areaDeTrabalho: false, protocolo: false }),
-      remover: windowsRemoveScript('C:\\B'),
+      remover: windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs'),
       // Curly apostrophe in the user name: PowerShell also closes the string with it.
       aspaCurva: windowsSetupScript({ ...target, node: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\node.exe`, bin: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\bin`, inicioAutomatico: true, areaDeTrabalho: true }),
-      removerAspaCurva: windowsRemoveScript(`C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\bin`),
+      removerAspaCurva: windowsRemoveScript(`C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\bin`, `C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\.specialist-agent\\agente\\iniciar.mjs`),
     }
     for (const [name, text] of Object.entries(scripts)) {
       const file = join(dir, `${name}.ps1`)

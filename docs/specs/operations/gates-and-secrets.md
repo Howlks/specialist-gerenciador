@@ -22,7 +22,7 @@ R8. npm uses no secret: publishing is through OIDC.
 
 **Runtime environment variables**
 R9. `SPECIALIST_CATALOG_URL`: https address the terminal downloads the catalog from with `--atualizar`.
-R10. `SPECIALIST_PRO_REPO` (format `dono/repositorio`), `SPECIALIST_PRO_URL` (accepts `https:` or `http:`; another scheme is ignored): repository and page of Pro.
+R10. `SPECIALIST_PRO_REPO` (format `dono/repositorio`), `SPECIALIST_PRO_URL` (`https:` only, like the catalog; any other scheme is ignored): repository and page of Pro.
 R11. `SA_HOME`: changes the agent's home folder. `SA_SEM_INSTALAR`: runs the agent from the package, without copying. The Pro folder is always at `~/.specialist-agent/pro`.
 R12. `SA_NO_NET`: turns off the agent's network and skips the registry and OSV check of `scripts/security.mjs`; the install CI runs with it on. `MANUTENCAO=1`: applies maintenance mode in a local build.
 R13. Installers: `SA_SITE`, `SA_PACOTE`, `SA_NODE_PROPRIO`, `SA_SEM_INICIO`, `SA_SEM_ABRIR`.
@@ -52,8 +52,8 @@ R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back t
 
 ## Tests
 
-- `packages/core/test/core.test.ts:296-305` — `SPECIALIST_CATALOG_URL` and http refused (R9)
-- `packages/cli/test/cli.test.ts:51-58` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
+- `packages/core/test/core.test.ts:320-342` — `SPECIALIST_CATALOG_URL` and http refused (R9)
+- `packages/cli/test/cli.test.ts:51-59` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
 - `packages/core/test/controller-adapters.test.ts:88-202` — `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH` (R14)
 - `apps/web/test/data.test.ts:84-85,112-119`, `components.test.tsx:87-100` — `service_role` refused, support and giscus (R15, R20)
 - `apps/web/test/export.test.ts:67` — the generated site does not carry `supabaseAnonKey` (R20)
@@ -67,4 +67,3 @@ R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back t
 - The gates are variables, not protected environments: anyone with write access to the repository can change the workflow and bypass them.
 - suspected: "Segurança do código" escapes the gate and publishes the Scorecard score externally without `SA_AUTOMACAO`, as soon as the repository opens (`.github/workflows/codigo.yml:36,51`).
 - suspected: the Pro folder ignores `SA_HOME` and always stays in the user's home folder (`packages/cli/src/pro/repo.ts:20`).
-- suspected: `SPECIALIST_PRO_URL` accepts `http:` (`packages/cli/src/pro/repo.ts:37`), while the catalog only accepts https.

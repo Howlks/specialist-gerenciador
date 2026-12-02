@@ -16,22 +16,22 @@ R5. A tool that throws returns the text `Error: ...` with `isError: true`. A too
 
 | Tool | Parameters | Returns |
 | --- | --- | --- |
-| `search_catalog` | `query`*, `kind`, `limit` (clamped between 1 and 30, default 10) | `total`, `items[]` (id, name, kind, summary, stars, official, security, worksIn, advancedUse), `tip` |
+| `search_catalog` | `query`*, `kind`, `limit` (clamped between 1 and 30, default 10) | `total` (every match, not only the page), `items[]` (id, name, kind, summary, stars, official, security, worksIn, advancedUse), `tip` |
 | `get_item` | `id`* | card, repo, whatItDoes, howToUse, note, advancedWarning, advancedPacks, level, runsOnThisPC, license, lastChange, securityCheck, packs |
 | `list_packs` | `theme` | `themes`, `packs[]` with items and advanced-use warnings |
 | `check_pc` | none | system, graphicsCard, graphicsMemoryGB, ramGB, appsThatUseGPU, runsWell, atTheLimit, wontRun, unknown |
 | `install_plan` | `ids[]`* (no limit on the server) | system, `advancedUse`, folder, `unknown`, prerequisites, items with steps, `howToInstall` |
-| `open_in_app` | `ids[]`* (no limit on the server) | `sent`, `ids`, `unknown`, `message` |
+| `open_in_app` | `ids[]`* (at most 200 after expanding the packs; past that, `error` and nothing is sent) | `sent`, `reason`, `ids`, `unknown`, `message` |
 | `achar_skills` | `tarefa`*, `limite` (clamped between 1 and 10, default 5) | `itens[]`, `perfil`, `dica`; unknown client: `itens: []`, `perfil: null` and `aviso` |
 | `carregar_skill` | `id`* | instructions (above 60000 characters, cut with `\n[...]`); for a skill, folder and up to 40 files; for a subagent, `nota`. For MCP or plugin: `ligado`, `partes` (only if there are any), `comoLigar` (`null` if it is not stashed) |
 | `ativar_perfil` | `nome`* | `perfil`, `ligados[]`, `guardados` (number), `economia`, `reiniciar`, `comando`, `aviso`; nothing changes on disk |
 
 R6. `ids` is read as in the terminal (`resolveTargets`, `targets-and-dependencies.md`): item id, `pack:<id>`, `combo:<id>`, `pacote:<id>`, a bare pack id and an `SA-` code; an empty or null target is skipped. A single text counts as a list of one. `unknown` brings `{ target, kind, fromCode }`.
-R7. `install_plan` runs nothing. `open_in_app` only sends the request: the user confirms in the window.
-R8. `open_in_app` starts the installed agent if it is stopped. Without an installed agent, `sent` is `false` and the message explains how to install.
+R7. `install_plan` runs nothing: it only checks which commands and prerequisites exist on this computer (`where` on Windows, `command -v` elsewhere), as the terminal does, so `found` is `true` or `false` and a `brew` line on Linux is a step when `brew` exists. `open_in_app` only sends the request: the user confirms in the window.
+R8. `open_in_app` starts the installed agent if it is stopped. `reason` says what happened, with one `message` each: `sent`; `not-installed` (no agent on this computer: how to install); `not-started` (installed, but it did not start); `refused` (the agent answered with an error; it is not started again). `sent` is `true` only for `sent`. More than 200 ids after expanding the packs (the agent's limit for `/api/pedido`) is an `error` before anything is sent.
 R9. `ativar_perfil` never changes the disk. It simulates the profile in the client's AI, like `perfil <nome> --simular`, and returns what it would enable and stash, with the `comando` `specialist-agent perfil <nome>`, which the user runs in the terminal. There is no `confirmado`: the AI does not confirm on the user's behalf (see `controller-profiles.md`, R25).
 R10. `--compacto`: short descriptions, schemas without parameter descriptions, a JSON response without spaces and without empty fields, `tip`, `dica` and `securityCheck`.
-R11. Language: Portuguese applies with `LANG` (or, without `LANG`, `LC_ALL`) starting with `pt`, a `pt` locale or a Brazil time zone; otherwise English. The choice is made once, when the tools are created. It only changes the catalog texts (name, summary, what it does, how to use, note, pitch, goal and advanced-use warnings). `tip`, `message`, `mustShowUser`, `howToInstall`, `dica`, `aviso`, `reiniciar` and the tool errors always come out in English; the errors of `carregar_skill` and `ativar_perfil` that come from the controller come out in Portuguese.
+R11. Language: Portuguese applies when the first set of `LC_ALL`, `LC_MESSAGES` and `LANG` (the POSIX order) starts with `pt`, with a `pt` locale or with a Brazil time zone; otherwise English. The choice is made once, when the tools are created. It only changes the catalog texts (name, summary, what it does, how to use, note, pitch, goal and advanced-use warnings). `tip`, `message`, `mustShowUser`, `howToInstall`, `dica`, `aviso`, `reiniciar` and the tool errors always come out in English; the errors of `carregar_skill` and `ativar_perfil` that come from the controller come out in Portuguese.
 R12. The target AI comes only from `clientInfo.name` in `initialize`: containing `claude-code` means Claude Code; containing `cursor` means Cursor; containing `codex` means Codex. Without `initialize`, or with another name, the client is unknown and no AI is read or changed: `achar_skills` returns `itens: []` and `aviso` with the list of supported clients (in compact mode the empty list is pruned and only `aviso` comes out); `carregar_skill` and `ativar_perfil` return `error` with the list. The AI applies to the whole process: a new `initialize` changes the AI of the following calls.
 R13. A message without `id` never gets a response, not even an error. `notifications/initialized` and `notifications/cancelled` are accepted silently.
 R14. The server does not validate the `inputSchema`: `minItems`, `maxItems`, `minimum`, `maximum` and `required` only inform the AI. The only limits the code applies are the ones in the table.
@@ -42,25 +42,21 @@ R17. The warnings of `install_plan` join the advanced-use packs asked for by nam
 ## Files
 
 - `packages/cli/src/mcp/server.ts:27` — `handleMessage`; `:62` — `runMcp`, reading of the lines and the process AI
-- `packages/cli/src/mcp/tools.ts:26` — `mcpLang`; `:72` — list of tools; `:143` — `expandIds`; `:172` — `createTools`
+- `packages/cli/src/mcp/tools.ts:28` — `mcpLang`; `:77` — list of tools; `:148` — `expandIds`; `:179` — `askManager`, the `reason` of `open_in_app` (R8); `:211` — `createTools`
 - `packages/cli/src/mcp/controlador.ts:7` — list of the controller tools; `:35` — the tools; `:56` — `ativar_perfil`
 - `packages/core/src/node/controlador/controlador.ts:401` — `achar`; `:429` — `carregar`
 - `packages/cli/src/controlador.ts:29` — supported clients; `:35` — `iaDoCliente`
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts` — "conector MCP": initialize, notification, unknown method, search, plan, request and warnings
+- `packages/cli/test/cli.test.ts` — "MCP connector": initialize, notification, unknown method, search, plan, request and warnings; `mcpLang` order (R11), `total` of every match, `found` and the `brew` step from the checks of the computer (R7), each `reason` of `open_in_app` and the 200-id limit (R8); `:273` `askManager` with a fake agent: running and accepting, running and refusing (not started again), no state and no loader, started but not up, started and accepting or refusing (R8)
 - `packages/cli/test/controller.test.ts` — `:40` the client name becomes the AI or `null`; `:55` compact mode; `:85` unknown client, AI change through `initialize`, find, load and `ativar_perfil` without changing the fake home (R9, R12)
 - `packages/cli/test/flags-and-errors.test.ts` — `ids` with `pacote:`, empty and null, `unknown` with `kind` and `fromCode` (R6)
-- `mcpLang`, `-32602`, `-32700` and `-32600` have no test: the tests pass a fixed `lang: 'en'`.
+- `-32602`, `-32700` and `-32600` have no test.
 
 ## Known failures
 
 - The `comando` of `ativar_perfil` comes out without `--ia` (`packages/cli/src/mcp/controlador.ts:69`). In the terminal, without `--ia`, the profile applies to Claude Code when it exists (`packages/cli/src/commands/perfil.ts:33`): for a Cursor or Codex client, the preview is of one AI and the command changes another.
 - In the core, `aplicarPerfil`, `restaurar`, `achar` and `carregar` still have `ia = 'claude'` as the default (`packages/core/src/node/controlador/controlador.ts:284`, `:300`, `:401`, `:429`). The connector always passes the AI; another caller that does not pass it falls into Claude Code, against R12.
-- `install_plan` does not pass `has` or `hasPrereq` (`packages/cli/src/mcp/tools.ts:222`): the prerequisites always come out with `found: null`, and on Linux every item installed with `brew` becomes `manual`, even with `brew` present (`packages/core/src/plan.ts:90`, `:248`).
-- `search_catalog.total` is the size of the returned page, not the total of results (`packages/cli/src/mcp/tools.ts:186`).
-- `open_in_app` says "not installed" whenever `sent` is `false` (`packages/cli/src/mcp/tools.ts:254`), also with an installed agent that does not start (`:149-151`) or that refuses more than 200 ids after expanding the packs (`apps/gerenciador/src/agente/servidor.ts:360`).
-- `LANG` wins over `LC_ALL`, the opposite of POSIX: `LC_ALL=pt_BR` with `LANG=en_US` gives English (`packages/cli/src/mcp/tools.ts:27`).
-- The response mixes languages: catalog texts in Portuguese with tips and errors in English, and controller errors always in Portuguese (`packages/cli/src/mcp/tools.ts:186`, `packages/core/src/node/controlador/controlador.ts:434`).
-- The Claude Code plugin registers the connector without `--compacto` (see `plugin-and-marketplace.md`).
+- The response mixes languages: catalog texts in Portuguese with tips and errors in English, and controller errors always in Portuguese (`packages/cli/src/mcp/tools.ts:233`, `packages/core/src/node/controlador/controlador.ts:434`).
+

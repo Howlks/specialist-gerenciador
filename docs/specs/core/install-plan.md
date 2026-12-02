@@ -4,7 +4,7 @@
 
 ## What it does
 
-Builds the list of steps of each item, the prerequisites and the warnings, for one system. It runs nothing: the terminal and the manager receive the plan and each runs it in its own way.
+Builds the list of steps of each item, the prerequisites and the warnings, for one system. It runs nothing: the terminal and the manager receive the plan and each runs it in its own way. No step pins a commit, version or hash yet: the clone takes HEAD and `npx`/`uvx` take the latest version; the existing clone of the same address is reused as it is (R24). Pinning `seg.commit`, exact versions and the commit check on update are `planned/security-phase-2.md` R2 to R4.
 
 ## Rules
 
@@ -40,19 +40,17 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 - `packages/core/src/plan.ts:160` — `planNotices`; `:181` — `planWarnings`
 - `packages/core/src/plan.ts:246` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
-- `packages/core/src/catalog.ts:201` — `isNew`; `:204` — `securityLevel`
+- `packages/core/src/catalog.ts:260` — `isNew`; `:263` — `securityLevel`
 - `packages/core/src/types.ts:132` — type `Step`
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 
 ## Tests
 
-- `packages/core/test/core.test.ts:130` — plan per system, `repo` with `unlessExists` and `msgWin`/`msgMac`, repeated marketplace, `cmd /c` on Windows, `{TORCH}`, `why`, prerequisite order, `installsClaude`, Homebrew on Mac
+- `packages/core/test/core.test.ts:131` — plan per system, `repo` with `unlessExists` and `msgWin`/`msgMac`, repeated marketplace, `cmd /c` on Windows, `{TORCH}`, `why`, prerequisite order, `installsClaude`, Homebrew on Mac
 - `packages/core/test/install-plan.test.ts` — an item skipped for lack of a command does not pull a prerequisite (R19); risk, `none`, PyTorch and new-project warnings with the catalog's limit, without skipped items (R15, R22)
 - `packages/core/test/install-plan.test.ts` — `cloneOf` in `repo` and `skilldir` (R10, R11); `packages/core/test/clone-folder.test.ts`, `packages/cli/test/clone-folder.test.ts` and `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — an existing folder of another address fails without changing, a clone of the same address is used, also in a worktree and in a submodule (R24)
 - No test for `found: null` (R16).
 
 ## Known failures
 
-- No step pins a commit, version or hash: the clone takes HEAD and the `npx`/`uvx` commands take the latest version (`packages/core/src/plan.ts:118`, `:128`).
-- An existing clone of the same address is reused without updating and without checking whether it is whole or which commit it is on (`packages/core/src/node/clone.ts:61`).
 - The manager's base folder is a literal `'SpecialistAgent'` (`apps/gerenciador/src/agente/env.ts:63`), not the core's `BASE_DIR_NAME`.

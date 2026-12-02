@@ -1,15 +1,15 @@
 // The busy agent: right after starting it may be slow to answer /saude, and it must not look stopped.
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { agentFromStatePatiently } from '../src/agent/process.ts'
+import { tempFolder } from './temp-folder.ts'
 
 const TOKEN = 'x'.repeat(40)
 
 /** State and lock in a temporary folder. The lock belongs to the given pid; the state names `statePid`. */
 function fakeHome(lockPid: number | null, statePid = process.pid) {
-  const folder = mkdtempSync(join(tmpdir(), 'sa-cli-ocupado-'))
+  const folder = tempFolder('sa-cli-ocupado-')
   mkdirSync(folder, { recursive: true })
   const state = join(folder, 'agente.json')
   writeFileSync(state, JSON.stringify({ porta: 47999, pid: statePid, token: TOKEN, versao: '3.2.0' }))

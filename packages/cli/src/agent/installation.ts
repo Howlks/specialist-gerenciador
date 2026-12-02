@@ -541,7 +541,7 @@ export function remove(o: Removal): string[] {
   // The manifest goes away with the folder: before that, removes from the AI configs the connector and the router skill the agent created.
   if (o.tudo) done.push(...removeCreated(c, os))
   if (os === 'win') {
-    const r = run('powershell.exe', [...PS, psCodificado(windowsRemoveScript(c.bin))])
+    const r = run('powershell.exe', [...PS, psCodificado(windowsRemoveScript(c.bin, c.carregador))])
     const lines = linesFrom(r.stdout)
     // Special folder that does not exist: the script had no way to remove the shortcut there. Not a leftover, a warning.
     const noFolder = missingFolders(lines).map((p) => noFolderWarning(p, null))

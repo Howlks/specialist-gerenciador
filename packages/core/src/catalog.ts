@@ -11,6 +11,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
 export const MAX_CATALOG_BYTES = 5 * 1024 * 1024
 
 export const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/
+/** The start of a setup code (`codes.ts`): an item or pack id with it would be read as a code, never as the id. */
+export const CODE_PREFIX_RE = /^(sa|pac|plug)-/i
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 const DIR_RE = /^[A-Za-z0-9._-]+$/
 
@@ -87,6 +89,7 @@ export function validateCatalog(cat: unknown, { checarFuturo = false }: { checar
     const where = `item ${n + 1}${isObj(m) && typeof m.id === 'string' ? ` (${m.id})` : ''}`
     if (!isObj(m)) return void e.push(`${where}: não é um objeto`)
     if (typeof m.id !== 'string' || !ID_RE.test(m.id)) e.push(`${where}: id inválido`)
+    else if (CODE_PREFIX_RE.test(m.id)) e.push(`${where}: id começa como um código de setup (sa-, pac-, plug-) / id starts like a setup code`)
     else if (ids.has(m.id)) e.push(`${where}: id repetido`)
     else ids.add(m.id)
     if (typeof m.name !== 'string' || !m.name.trim()) e.push(`${where}: falta o nome`)
@@ -108,6 +111,7 @@ export function validateCatalog(cat: unknown, { checarFuturo = false }: { checar
     const where = `combo ${n + 1}${isObj(p) && typeof p.id === 'string' ? ` (${p.id})` : ''}`
     if (!isObj(p)) return void e.push(`${where}: não é um objeto`)
     if (typeof p.id !== 'string' || !ID_RE.test(p.id) || packIds.has(p.id)) e.push(`${where}: id inválido ou repetido`)
+    else if (CODE_PREFIX_RE.test(p.id)) e.push(`${where}: id começa como um código de setup (sa-, pac-, plug-) / id starts like a setup code`)
     else packIds.add(p.id)
     if (typeof p.name !== 'string' || !p.name.trim()) e.push(`${where}: falta o nome`)
     if (!isStrArr(p.mods) || !p.mods.length || p.mods.some((id) => !ids.has(id))) e.push(`${where}: lista de itens inválida`)
@@ -161,6 +165,43 @@ export function catalogUrl(cat: Pick<Catalog, 'site'> | null | undefined, env: R
   return null
 }
 
+/** How many redirects `downloadCatalog` follows, each one checked before the request. */
+export const MAX_CATALOG_REDIRECTS = 3
+
+const tooBig = () => new CatalogError('o arquivo baixado é grande demais / the downloaded file is too large')
+
+/** Reads the body counting bytes, and stops as soon as it goes past `MAX_CATALOG_BYTES`. */
+async function readLimited(res: Response): Promise<string> {
+  const declared = Number(res.headers?.get?.('content-length'))
+  if (declared > MAX_CATALOG_BYTES) throw tooBig()
+  const body = res.body
+  if (!body || typeof body.getReader !== 'function') {
+    const text = await res.text()
+    if (new TextEncoder().encode(text).length > MAX_CATALOG_BYTES) throw tooBig()
+    return text
+  }
+  const reader = body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > MAX_CATALOG_BYTES) {
+      await reader.cancel().catch(() => undefined)
+      throw tooBig()
+    }
+    chunks.push(value)
+  }
+  const all = new Uint8Array(total)
+  let at = 0
+  for (const c of chunks) {
+    all.set(c, at)
+    at += c.byteLength
+  }
+  return new TextDecoder().decode(all)
+}
+
 /** Downloads a new catalog, only over https, and checks the format before using it. */
 export async function downloadCatalog(
   url: string,
@@ -174,16 +215,34 @@ export async function downloadCatalog(
   }
   if (u.protocol !== 'https:') throw new CatalogError('o catálogo só pode ser baixado por https')
   if (typeof fetchImpl !== 'function') throw new CatalogError('este Node não consegue baixar arquivos; use o Node 18 ou mais novo')
+  const signal = AbortSignal.timeout(timeoutMs)
   let res: Response
-  try {
-    res = await fetchImpl(u.href, { signal: AbortSignal.timeout(timeoutMs), headers: { accept: 'application/json' } })
-  } catch (err) {
-    throw new CatalogError(`não consegui conectar (${err instanceof Error && err.message ? err.message : 'erro de rede'})`)
+  // Follows the redirects by hand: each new address must be https before any request goes to it.
+  for (let hop = 0; ; hop++) {
+    try {
+      res = await fetchImpl(u.href, { signal, redirect: 'manual', headers: { accept: 'application/json' } })
+    } catch (err) {
+      throw new CatalogError(`não consegui conectar (${err instanceof Error && err.message ? err.message : 'erro de rede'})`)
+    }
+    // A browser hides the address of a manual redirect: it cannot be checked, so it is refused.
+    if (res.type === 'opaqueredirect' || res.status === 0) throw new CatalogError('o endereço redirecionou para um lugar que não dá para conferir / the address redirected somewhere that cannot be checked')
+    if (res.status < 300 || res.status > 399 || res.status === 304) break
+    const location = res.headers?.get?.('location')
+    if (!location) throw new CatalogError('o endereço redirecionou sem dizer para onde / the address redirected without a location')
+    if (hop >= MAX_CATALOG_REDIRECTS) throw new CatalogError('redirecionamentos demais / too many redirects')
+    let next: URL
+    try {
+      next = new URL(location, u)
+    } catch {
+      throw new CatalogError('o endereço redirecionou para um endereço inválido / the address redirected to an invalid address')
+    }
+    if (next.protocol !== 'https:') throw new CatalogError('o endereço redirecionou para fora do https')
+    u = next
   }
   if (!res.ok) throw new CatalogError(`o servidor respondeu ${res.status}`)
+  // A fetch that follows redirects on its own (ignoring `redirect: 'manual'`) still cannot land on http.
   if (res.url && !res.url.startsWith('https:')) throw new CatalogError('o endereço redirecionou para fora do https')
-  const text = await res.text()
-  if (text.length > MAX_CATALOG_BYTES) throw new CatalogError('o arquivo baixado é grande demais')
+  const text = await readLimited(res)
   const catalog = parseCatalogText(text, 'o catálogo baixado', { checarFuturo: true })
   // A catalog that points to another site cannot change where the next ones come from.
   if (siteEsperado && httpsOrigin(catalog.site) !== httpsOrigin(siteEsperado)) throw new CatalogError('o catálogo baixado aponta para outro site')

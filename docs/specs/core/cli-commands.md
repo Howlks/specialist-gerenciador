@@ -45,6 +45,7 @@ R16. `agente` without an action runs `status`; aliases: `start`/`ligar`, `stop`/
 R17. `--atualizar` on `catalogo`, `combos` and `instalar` downloads the new catalog before running.
 R18. With Node older than 20, exits with 1 before reading the arguments.
 R19. `--projeto` only works on `biblioteca roteador`. On `guardar`, `devolver`, `listar` or without an action, it is a usage error (`--projeto só serve para … biblioteca roteador`) and exits with 1, before reading or changing anything.
+R20. `catalogo <id> --sistema <outro>` shows the steps as if Homebrew were installed and every other program were missing (`packages/cli/src/commands/catalog.ts:131`).
 
 ## Files
 
@@ -57,8 +58,8 @@ R19. `--projeto` only works on `biblioteca roteador`. On `guardar`, `devolver`, 
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts:119` — `parseArgs`: aliases, unknown flag, missing value
-- `packages/cli/test/cli.test.ts:125` — real commands: no command, `ajuda instalar`, `--version`, `versão`, catalog, `pc`, `pro xpto`, unknown command
+- `packages/cli/test/cli.test.ts:120` — `parseArgs`: aliases, unknown flag, missing value
+- `packages/cli/test/cli.test.ts:126` — real commands: no command, `ajuda instalar`, `--version`, `versão`, catalog, `pc`, `pro xpto`, unknown command
 - `packages/cli/test/controller.test.ts:33-37` — `checkFlags` and `--ia`
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--projeto` outside the router (R19)
 - No test: exit 1 for a flag of another command, `--`.

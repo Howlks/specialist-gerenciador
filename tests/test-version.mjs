@@ -1,7 +1,8 @@
 // Automatic version rules: what releases the app and npm on every new feature.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classify, notes, nextVersion, bump } from "../scripts/version.mjs";
+import { readFileSync } from "node:fs";
+import { classify, notes, nextVersion, bump, pinConnector, CONNECTOR, FILES } from "../scripts/version.mjs";
 
 test("weight of each commit", () => {
   assert.equal(classify("feat(app): conta com Google"), "minor");
@@ -29,4 +30,24 @@ test("release notes in Portuguese, grouped", () => {
   assert.match(n, /### Novidades\n\n- Vitrine da comunidade/);
   assert.match(n, /### Correções e melhorias\n\n- Botão de atualizar/);
   assert.doesNotMatch(n, /readme/);
+});
+
+test("the release pins the plugin launcher to the new CLI version", () => {
+  const text = readFileSync(new URL(`../${CONNECTOR}`, import.meta.url), "utf8");
+  const pinned = pinConnector(text, "9.8.7");
+  assert.match(pinned, /^export const CLI_VERSION = '9\.8\.7'$/m);
+  assert.equal(pinned.split("\n").length, text.split("\n").length);
+  assert.throws(() => pinConnector("const ARGS = []", "9.8.7"), /CLI_VERSION/);
+  assert.throws(() => pinConnector(text, "latest"));
+});
+
+test("the release commit stages every file the version script writes", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/lancar-versao.yml", import.meta.url), "utf8");
+  const lines = workflow.split(/\r?\n/).map((l) => l.trim());
+  const apply = lines.findIndex((l) => l.startsWith("node scripts/version.mjs --aplicar"));
+  assert.ok(apply >= 0, "the release runs version.mjs --aplicar");
+  const add = lines.slice(apply).find((l) => l.startsWith("git add "));
+  assert.ok(add, "the release runs git add after --aplicar");
+  const staged = add.split(/\s+/).slice(2);
+  for (const file of [...FILES, CONNECTOR]) assert.ok(staged.includes(file), `${file} is not in the release git add`);
 });

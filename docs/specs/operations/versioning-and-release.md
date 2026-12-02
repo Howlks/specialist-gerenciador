@@ -13,13 +13,13 @@ R1. Reads the commits since the last `v*` tag, in the pattern `tipo(escopo): men
 R2. `feat` bumps the middle number; `fix`, `perf`, `refactor` and `revert` bump the last one; `!` after the type or `BREAKING CHANGE:` in the body bumps the first one.
 R3. A `docs`, `ci`, `chore`, `test`, `style`, `build` commit, of an unknown type or outside the pattern (such as `Merge ...`) has no weight. With no commit that has weight: no release (`lancar=false`).
 R4. Without the tag for the version in `package.json`, it releases that same version.
-R5. `--tipo patch|minor|major` forces the weight. `--aplicar <v>` writes the version to `package.json`, `packages/cli/package.json` and `apps/gerenciador/package.json`. A `--tipo` other than `auto`, `patch`, `minor` and `major` throws an error; so does `--aplicar` with a version outside semver.
+R5. `--tipo patch|minor|major` forces the weight. `--aplicar <v>` writes the version to `package.json`, `packages/cli/package.json` and `apps/gerenciador/package.json`, and pins the plugin launcher (`plugins/specialist-agent/bin/conector.mjs`, `CLI_VERSION`) to it (`core/plugin-and-marketplace.md` R13). A `--tipo` other than `auto`, `patch`, `minor` and `major` throws an error; so does `--aplicar` with a version outside semver.
 R6. `--notas` generates the notes in Markdown, grouped into "Mudanças grandes", "Novidades" and "Correções e melhorias". With no commit that has weight, it prints `Ajustes internos.`.
 
 **Action**
 R7. Trigger: push to `main` or `v3` that changes `apps/**`, `packages/**` or `package-lock.json`, and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`.
 R8. Job order: `versao`; `testar` (`npm ci`, `typecheck`, `test`) and `instalacao` in parallel; `lancar`; then `npm` and `site`.
-R9. `lancar` runs `git pull --rebase origin <branch>`, writes the version, runs `npm install --package-lock-only`, runs `npm pack`, generates `SHA256SUMS.txt` and runs `link-agent-release.mjs`. Then it makes the commit `chore(release): vX.Y.Z` (with `package-lock.json`), creates the tag and pushes to the branch.
+R9. `lancar` runs `git pull --rebase origin <branch>`, writes the version, runs `npm install --package-lock-only`, runs `npm pack`, generates `SHA256SUMS.txt` and runs `link-agent-release.mjs`. Then it makes the commit `chore(release): vX.Y.Z` (with `package-lock.json` and every file `--aplicar` writes, the plugin launcher included), creates the tag and pushes to the branch.
 R10. `link-agent-release.mjs` writes to `data/config.json` the version, the address of the `.tgz` in the Release and its sha256. It refuses a tag other than `v<versão>` and a file with another name. A third argument, `dono/repositorio`, replaces `PACKAGE_REPO` in the address.
 R11. The Release carries the `.tgz` and `SHA256SUMS.txt`, marked as the latest. The notes are the ones from `--notas` plus a fixed "Como instalar" section, with the PowerShell, curl and `npx` commands.
 R12. The `npm` job only runs with `SA_NPM=ligado`. It refuses a tag outside `vX.Y.Z`. It downloads only the `.tgz` and `SHA256SUMS.txt` from the Release, checks them with `sha256sum -c` and publishes that file.
@@ -31,7 +31,7 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that bui
 
 ## Files
 
-- `scripts/version.mjs:25` — `classify`; `:45` — `nextVersion`; `:80` — `lastTag`; `:95` — `apply`
+- `scripts/version.mjs:35` — `classify`; `:55` — `nextVersion`; `:90` — `lastTag`; `:105` — `apply`
 - `scripts/link-agent-release.mjs:15` — arguments; `:17` — `PACKAGE_REPO`
 - `.github/workflows/lancar-versao.yml` — Action; `:32` permissions; `:110` release step; `:145` `npm` permissions
 - `.github/workflows/publicar-site.yml:33` — site gate
@@ -40,8 +40,8 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step that bui
 
 ## Tests
 
-- `tests/test-version.mjs` — weight of each commit, next version, notes
-- The workflow, `link-agent-release.mjs` and the choice of the last tag have no test.
+- `tests/test-version.mjs` — weight of each commit, next version, notes, pin of the plugin launcher, and the release `git add` taking every file `--aplicar` writes (R9)
+- The rest of the workflow, `link-agent-release.mjs` and the choice of the last tag have no test.
 
 ## Known failures
 

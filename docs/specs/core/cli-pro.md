@@ -1,10 +1,10 @@
 # CLI: pro
 
-> Status: partial · Area: core
+> Status: ready · Area: core
 
 ## What it does
 
-`specialist-agent pro instalar` downloads packs from a private repository and copies agents and skills into the open project. The code exists and is turned off: the command without an argument says that Pro has not opened yet.
+`specialist-agent pro instalar` downloads packs from a private repository and copies agents and skills into the open project. The code exists and is turned off: the command without an argument says that Pro has not opened yet. Pro is off in the published package (`pro.ligado: false` and an empty `githubSponsors` in `data/config.json`, so `pro instalar` stops with "ainda não abriu"); only `SPECIALIST_PRO_REPO` turns it on. It stays off until the private repository has at least one pack and the Sponsors account is approved.
 
 ## Rules
 
@@ -37,16 +37,16 @@ R25. A failure copying a file: shows the error, goes on with the others and exit
 ## Files
 
 - `packages/cli/src/commands/pro.ts:142` — `runPro`; `:94` — `proInstall`; `:41` — `choosePacks`
-- `packages/cli/src/pro/repo.ts:25` — `proRepo`; `:32` — `buyUrl`; `:46` — `syncProRepo`
-- `packages/cli/src/pro/repo.ts:88` — `listPacks`; `:128` — `planPackCopy`; `:161` — `copyPackFiles`
+- `packages/cli/src/pro/repo.ts:25` — `proRepo`; `:32` — `buyUrl`; `:47` — `syncProRepo`
+- `packages/cli/src/pro/repo.ts:89` — `listPacks`; `:129` — `planPackCopy`; `:162` — `copyPackFiles`
 - `packages/cli/src/pro/owner.ts:10` — `proOwner`
-- `packages/cli/scripts/package.mjs:52` — `__SA_SPONSORS__` at build time
+- `packages/cli/scripts/package.mjs:55` — `__SA_SPONSORS__` at build time
 
 ## Tests
 
 - `packages/cli/test/cli.test.ts` — "pro (offline)": R1, R2, R13, R14, R8, R22, R11, R23 and "todos"
-- `packages/cli/test/cli.test.ts:188` — `pro` and `pro xpto` (R3, R4)
+- `packages/cli/test/cli.test.ts:189` — `pro` and `pro xpto` (R3, R4)
 
 ## Known failures
 
-- `data/config.json` has `pro.ligado: false` and an empty `githubSponsors`: in the published package, `pro instalar` fails without `SPECIALIST_PRO_REPO` (`packages/cli/src/pro/repo.ts:27`).
+None.

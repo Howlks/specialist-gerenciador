@@ -1,21 +1,22 @@
 // Core rules against the real catalog: the same ones the site, the app and the terminal use.
 import { describe, expect, it } from 'vitest'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { advancedItems, advancedText, catalogUrl, downloadCatalog, indexCatalog, isAdvanced, matchesSearch, normalizeCatalog, packHasAdvanced, resolveChoice, validateCatalog } from '../src/catalog.ts'
+import { advancedItems, advancedText, catalogUrl, downloadCatalog, indexCatalog, isAdvanced, matchesSearch, MAX_CATALOG_BYTES, normalizeCatalog, packHasAdvanced, resolveChoice, validateCatalog } from '../src/catalog.ts'
 import { decodeCode, encodeSetup, isSetupCode } from '../src/codes.ts'
-import { applyOverrides, parseGPU, parseOS, pcKnown, torchFor, verdict } from '../src/hardware.ts'
+import { applyOverrides, parseGPU, parseOS, parseWinRegistryVram, pcKnown, torchFor, verdict, WIN_4GB_NOTE } from '../src/hardware.ts'
 import { loadCatalog } from '../src/node/catalog.ts'
 import { detectHardware } from '../src/node/hardware.ts'
 import { buildPlan as buildPlanReal, cmdQuotes, isManual, itemSteps as itemStepsReal, marketplaceState, runText, winMcp } from '../src/plan.ts'
 import { neededPrereqs, prereqSteps as prereqStepsReal } from '../src/prereqs.ts'
 import { resolveDeps, resolveTargets, suggest } from '../src/resolve.ts'
 import type { Catalog, Step } from '../src/types.ts'
+import { tempFolder } from './temp-folder.ts'
+import { validateCatalog as validateBuild } from '../../../scripts/validate.mjs'
 
 const CATALOG_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'catalog', 'catalog.json')
-const TMP = mkdtempSync(join(tmpdir(), 'sa-core-test-'))
+const TMP = tempFolder('sa-core-test-')
 const ok = (cond: unknown, msg: string) => expect(cond, msg).toBeTruthy()
 const eq = (a: unknown, b: unknown, msg: string) => expect(a, msg).toEqual(b)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -195,7 +196,9 @@ describe('core', () => {
     eq(plan.prereqs.map((p) => p.id), ['git', 'uv', 'node', 'ffmpeg', 'espeak', 'claude'], 'pré-requisitos na ordem do site')
     const preWin = plan.prereqSteps
     ok(preWin.some((s) => s.file === 'winget' && s.args.includes('Git.Git')), 'Windows: Git pelo winget')
-    ok(preWin.some((s) => s.file === 'powershell' && s.args.at(-1) === 'irm https://astral.sh/uv/install.ps1 | iex'), 'Windows: uv pelo instalador oficial')
+    ok(preWin.some((s) => s.file === 'winget' && s.args.includes('astral-sh.uv') && s.args.includes('--accept-package-agreements')), 'Windows with winget: uv through winget')
+    ok(!preWin.some((s) => s.file === 'powershell' && /astral\.sh/.test(s.args.at(-1))), 'Windows with winget: not the uv script')
+    eq(prereqSteps(['uv'], 'win', { has: () => false }).map((s: any) => s.args?.at(-1)), ['irm https://astral.sh/uv/install.ps1 | iex'], 'Windows without winget: uv through the official installer')
     ok(preWin.some((s) => s.file === 'powershell' && s.args.at(-1) === 'irm https://claude.ai/install.ps1 | iex'), 'Windows: Claude Code pelo instalador oficial')
     ok(preWin.some((s) => s.type === 'open' && s.url.includes('espeak-ng')), 'Windows: eSpeak NG abre a página')
     ok(plan.installsClaude, 'avisa que o Claude Code será instalado')
@@ -239,6 +242,8 @@ describe('core', () => {
     eq(verdict(byId.ollama, { os: 'mac', brand: 'apple', vram: null, ram: null }, byId).t, 'Informe a memória do Mac', 'Mac sem RAM: pede a memória')
     eq(verdict(byId.superpowers, profiles.intel, byId).k, 'addon', 'plugin do Claude roda em qualquer PC')
     ok(!pcKnown({ brand: 'nvidia', vram: null }) && pcKnown({ brand: 'apple', vram: null }), 'pcKnown igual ao site')
+    const noMin = verdict({ id: 'x', env: ['app'], req: { r: 4, gpu: 'any' } } as any, { os: 'win', brand: 'nvidia', vram: 0, ram: 16 }, byId)
+    eq([noMin.k, noMin.d], ['no', 'Pede pelo menos 1 GB de placa.'], 'without req.v the minimum shown is 1 GB, never undefined')
   })
 
   it('hardware detection', async () => {
@@ -256,6 +261,25 @@ describe('core', () => {
     eq([pc.brand, pc.vram, pc.approx], ['amd', 8, true], 'Windows sem nvidia-smi: usa o PowerShell e escolhe a placa dedicada')
     pc = detectHardware({ os: 'win', run: fake({ powershell: JSON.stringify({ Name: 'Intel(R) Iris(R) Xe Graphics', AdapterRAM: 2147483648 }) }), mem: 8 * 2 ** 30 })
     eq([pc.brand, pc.vram, pc.ram], ['intel', 0, 8], 'Windows só com Intel integrada')
+    // A card outside the table: AdapterRAM stops at 4 GB, the registry has the real size.
+    const a4000 = JSON.stringify({ Name: 'NVIDIA RTX A4000', AdapterRAM: 4293918720 })
+    const registry = JSON.stringify([{ DriverDesc: 'Intel(R) UHD Graphics 770', 'HardwareInformation.qwMemorySize': 0 }, { DriverDesc: 'NVIDIA RTX A4000', 'HardwareInformation.qwMemorySize': 17179869184 }])
+    const powershell = (outputs: string[]) => {
+      const calls: string[] = []
+      const run = (file: string, args: string[]) => (file === 'powershell' ? (calls.push(args.at(-1)!), { status: 0, stdout: outputs[calls.length - 1] ?? '' }) : { status: 1, stdout: '' })
+      return { run, calls }
+    }
+    let ps = powershell([a4000, registry])
+    pc = detectHardware({ os: 'win', run: ps.run, mem: 16 * 2 ** 30 })
+    eq([pc.brand, pc.vram, pc.approx, pc.note], ['nvidia', 16, true, ''], 'Windows: card outside the table takes its memory from the registry')
+    ok(ps.calls.length === 2 && ps.calls[1]!.includes('HardwareInformation.qwMemorySize'), 'the registry is read only after the 4 GB cap')
+    ps = powershell([a4000, ''])
+    pc = detectHardware({ os: 'win', run: ps.run, mem: 16 * 2 ** 30 })
+    eq([pc.vram, pc.note], [4, WIN_4GB_NOTE], 'without the registry value: 4 GB and the note')
+    ps = powershell([cim])
+    detectHardware({ os: 'win', run: ps.run, mem: 16 * 2 ** 30 })
+    eq(ps.calls.length, 1, 'a card in the table does not read the registry')
+    eq(parseWinRegistryVram(JSON.stringify({ DriverDesc: 'X', 'HardwareInformation.qwMemorySize': 25769803776 })), [{ name: 'X', vram: 24 }], 'one registry entry (not a list)')
     const lspci = '00:02.0 VGA compatible controller: Intel Corporation Alder Lake-P Integrated Graphics Controller\n01:00.0 3D controller: NVIDIA Corporation GA107M [GeForce RTX 3050 Mobile] (rev a1)\n'
     pc = detectHardware({ os: 'linux', run: fake({ lspci }), mem: 16 * 2 ** 30, sys: noSys })
     eq([pc.brand, pc.vram, pc.source], ['nvidia', 4, 'lspci'], 'Linux sem driver: lê o lspci')
@@ -295,6 +319,19 @@ describe('core', () => {
     ok(broken((x) => { x.itens[0].deps = ['nao-existe'] }).length > 0, 'recusa dependência que não existe')
     ok(broken((x) => { x.pacotes[0].mods.push('nao-existe') }).length > 0, 'recusa combo com item que não existe')
     ok(broken((x) => { x.itens[1].id = x.itens[0].id }).length > 0, 'recusa id repetido')
+    for (const id of ['sa-x', 'plug-y', 'pac-z']) ok(broken((x) => { x.itens[0].id = id }).some((p) => p.includes('código de setup')), `rejects the item id ${id}, read as a setup code`)
+    ok(broken((x) => { x.pacotes[0].id = 'pac-y' }).some((p) => p.includes('código de setup')), 'rejects a pack id read as a setup code')
+    // The build validation (scripts/validate.mjs): `one` needs both lines as text, and at least one with a command.
+    const source = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'data', 'catalogo.json'), 'utf8'))
+    const oneWith = (win: unknown, mac: unknown) => {
+      const copy = structuredClone(source)
+      copy.itens[0].i = { t: 'one', win, mac }
+      return validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${copy.itens[0].id}`))
+    }
+    eq(oneWith('', 'brew install x'), [], 'one with only the Mac line passes')
+    eq(oneWith('winget install x', ''), [], 'one with only the Windows line passes')
+    ok(oneWith('', ' ').length > 0, 'one with no command for any system is refused')
+    ok(oneWith(undefined, 'brew install x').length > 0, 'one without the win key is refused')
     eq(catalogUrl({ site: 'https://exemplo.com.br/' }, {}), 'https://exemplo.com.br/catalog.json', 'endereço vem do campo site')
     eq(catalogUrl({ site: 'https://exemplo.com.br' }, { SPECIALIST_CATALOG_URL: 'https://outro.com/c.json' }), 'https://outro.com/c.json', 'SPECIALIST_CATALOG_URL tem prioridade')
     eq(catalogUrl({ site: undefined }, {}), null, 'sem endereço, não atualiza')
@@ -311,6 +348,34 @@ describe('core', () => {
     await rejects(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/c.json', text: async () => '<html>' })) as any }), 'recusa o que não é JSON')
     await rejects(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: true, status: 200, url: 'http://exemplo.com.br/c.json', text: async () => text })) as any }), 'recusa redirecionamento para http')
     await rejects(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: false, status: 404 })) as any }), 'erro do servidor vira mensagem')
+    // The 5 MB limit counts bytes, also when the body comes as a stream, and a declared size stops it before reading.
+    const multibyte = 'é'.repeat(Math.ceil((MAX_CATALOG_BYTES + 1) / 2))
+    ok(multibyte.length < MAX_CATALOG_BYTES, 'fewer characters than the limit')
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => new Response(multibyte)) as any })).rejects.toThrow(/grande demais/)
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: true, status: 200, url: '', text: async () => multibyte })) as any })).rejects.toThrow(/grande demais/)
+    let bodyRead = false
+    const declared: any = async () => ({ ok: true, status: 200, url: '', headers: new Headers({ 'content-length': String(MAX_CATALOG_BYTES + 1) }), text: async () => ((bodyRead = true), text) })
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: declared })).rejects.toThrow(/grande demais/)
+    ok(!bodyRead, 'a declared size above the limit stops before reading the body')
+    eq((await downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => new Response(text)) as any })).catalog.itens.length, good.itens.length, 'a streamed body with accents still loads')
+    // Redirects are followed by hand, and each new address is checked before the request.
+    const calls: string[] = []
+    const hops = (answers: Record<string, () => any>): any => async (url: string, init: RequestInit) => {
+      calls.push(url)
+      eq(init.redirect, 'manual', 'the download never lets fetch follow a redirect by itself')
+      return answers[url]!()
+    }
+    const moved = (to: string) => () => new Response(null, { status: 301, headers: { location: to } })
+    calls.length = 0
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: hops({ 'https://exemplo.com.br/c.json': moved('http://exemplo.com.br/c.json') }) })).rejects.toThrow(/fora do https/)
+    eq(calls, ['https://exemplo.com.br/c.json'], 'a redirect to http is refused before any request to it')
+    calls.length = 0
+    const followed = await downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: hops({ 'https://exemplo.com.br/c.json': moved('/novo/c.json'), 'https://exemplo.com.br/novo/c.json': () => new Response(text) }) })
+    ok(followed.catalog.itens.length === good.itens.length && calls.length === 2, 'a redirect to https on the same site is followed')
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: false, status: 0, type: 'opaqueredirect' })) as any })).rejects.toThrow(/não dá para conferir/)
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => new Response(null, { status: 302 })) as any })).rejects.toThrow(/sem dizer para onde/)
+    const loop: any = async (url: string) => new Response(null, { status: 302, headers: { location: url } })
+    await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: loop })).rejects.toThrow(/redirecionamentos demais/)
     const basePath = CATALOG_PATH
     const cacheDir = join(TMP, 'cache')
     mkdirSync(cacheDir)
@@ -320,5 +385,11 @@ describe('core', () => {
     eq(loadCatalog({ path: basePath, cachePath: join(cacheDir, 'newer.json') }).source, 'cache', 'usa a cópia baixada quando é mais nova')
     eq(loadCatalog({ path: basePath, cachePath: join(cacheDir, 'older.json') }).source, 'pacote', 'ignora cópia mais velha')
     ok(!!loadCatalog({ path: basePath, cachePath: join(cacheDir, 'broken.json') }).cacheProblem, 'cópia quebrada é avisada e ignorada')
+    // atualizadoEm is compared as a date: an offset or milliseconds do not change the instant.
+    const at = (name: string, atualizadoEm: string) => (writeFileSync(join(cacheDir, name), JSON.stringify({ ...good, atualizadoEm })), join(cacheDir, name))
+    const bundled = at('bundled.json', '2025-06-01T05:00:00Z')
+    eq(loadCatalog({ path: bundled, cachePath: at('offset.json', '2025-06-01T03:00:00-03:00') }).source, 'cache', 'a later instant written with an offset is newer')
+    eq(loadCatalog({ path: bundled, cachePath: at('same.json', '2025-06-01T05:00:00.000Z') }).source, 'cache', 'the same instant with milliseconds is a tie, and the tie keeps the cache')
+    eq(loadCatalog({ path: bundled, cachePath: at('before.json', '2025-06-01T04:00:00+00:00') }).source, 'pacote', 'an earlier instant keeps the package catalog')
   })
 })

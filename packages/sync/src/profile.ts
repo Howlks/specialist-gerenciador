@@ -61,8 +61,9 @@ export interface Profile {
   escolhas: Record<string, Choice>
   /** device id -> device */
   dispositivos: Record<string, Device>
-  /** skill name -> upload */
+  /** `<item key>/<skill name>` -> upload. Old records keyed only by the skill name are dropped on read. */
   web: Record<string, WebUpload>
+  /** Read and merged so old files keep it, but never written: the site takes the language from the address and the manager has its own setting. */
   idioma?: { valor: Language; em: string }
 }
 
@@ -168,7 +169,8 @@ export function normalizeProfile(raw: unknown, now: Date = new Date()): Profile 
   }
   if (isObject(raw.web)) {
     for (const [name, v] of Object.entries(raw.web).slice(0, LIMITS.web)) {
-      if (!isObject(v) || !text(name)) continue
+      // `<item key>/<skill name>`: a key without "/" is an old record, keyed only by the skill name.
+      if (!isObject(v) || !text(name) || !name.includes('/')) continue
       const em = parseDate(v.em)
       if (!em) continue
       const on = v.on !== false
@@ -212,6 +214,28 @@ function mergeMap<T>(a: Record<string, T>, b: Record<string, T>, pickWinner: (x:
   return result
 }
 
+// Keeps at most `max` entries of a map, ranked by `rank` (lower first) with the key as the tie-break,
+// so the cut does not depend on the order of the keys and the merge stays commutative.
+function capMap<T>(r: Record<string, T>, max: number, rank: (a: T, b: T) => number): Record<string, T> {
+  const keys = Object.keys(r)
+  if (keys.length <= max) return r
+  const keep = new Set(keys.sort((x, y) => rank(r[x]!, r[y]!) || (x < y ? -1 : x > y ? 1 : 0)).slice(0, max))
+  return Object.fromEntries(Object.entries(r).filter(([k]) => keep.has(k)))
+}
+
+// Enabled entries first, then the newest removal marks.
+const byOnThenNewest = (a: { on: boolean; em: string }, b: { on: boolean; em: string }) =>
+  Number(b.on) - Number(a.on) || Date.parse(b.em) - Date.parse(a.em)
+
+/** Applies the count limits (R2) to a profile, so a write never goes past what a read accepts. */
+export function capProfile(p: Profile): Profile {
+  const escolhas = capMap(p.escolhas, LIMITS.escolhas, byOnThenNewest)
+  const dispositivos = capMap(p.dispositivos, LIMITS.dispositivos, (a, b) => Date.parse(b.vistoEm) - Date.parse(a.vistoEm))
+  const web = capMap(p.web, LIMITS.web, byOnThenNewest)
+  if (escolhas === p.escolhas && dispositivos === p.dispositivos && web === p.web) return p
+  return { ...p, escolhas, dispositivos, web }
+}
+
 /** Merges two profiles. It is commutative and idempotent: merge(a, b) equals merge(b, a). */
 export function merge(a: Profile, b: Profile): Profile {
   const p: Profile = {
@@ -223,7 +247,7 @@ export function merge(a: Profile, b: Profile): Profile {
   }
   const language = winningLanguage(a.idioma, b.idioma)
   if (language) p.idioma = language
-  return p
+  return capProfile(p)
 }
 
 function winningLanguage(a: Profile['idioma'], b: Profile['idioma']): Profile['idioma'] {
@@ -234,7 +258,8 @@ function winningLanguage(a: Profile['idioma'], b: Profile['idioma']): Profile['i
   return a.valor >= b.valor ? a : b
 }
 
-const touch = (p: Profile, now: Date): Profile => ({ ...p, atualizadoEm: latest(p.atualizadoEm, iso(now)) })
+// Every change goes through here, so the count limits also hold for what the device writes.
+const touch = (p: Profile, now: Date): Profile => capProfile({ ...p, atualizadoEm: latest(p.atualizadoEm, iso(now)) })
 
 /** Enables or disables My setup items. */
 export function choose(p: Profile, itemIds: readonly string[], on: boolean, now: Date = new Date()): Profile {
@@ -271,28 +296,15 @@ export function saveDevice(p: Profile, d: Device, now: Date = new Date()): Profi
   return touch({ ...p, dispositivos: { ...p.dispositivos, [clean.id]: clean } }, now)
 }
 
-/** Removes a computer from the profile (for example, a PC the user no longer uses). */
-export function forgetDevice(p: Profile, id: string, now: Date = new Date()): Profile {
-  if (!p.dispositivos[id]) return p
-  const dispositivos = { ...p.dispositivos }
-  delete dispositivos[id]
-  return touch({ ...p, dispositivos }, now)
-}
-
-/** Marks a skill as uploaded to (or withdrawn from) Claude.ai. */
+/** Marks a skill as uploaded to (or withdrawn from) Claude.ai. `name` is `<item key>/<skill name>`. */
 export function saveWebUpload(p: Profile, name: string, upload: { itemId?: string; on: boolean }, now: Date = new Date()): Profile {
   const key = String(name || '').trim().slice(0, LIMITS.texto)
-  if (!key) return p
+  if (!key.includes('/')) return p
   const current = p.web[key]
   if (current && current.on === upload.on && current.itemId === upload.itemId) return p
   const entry: WebUpload = { nome: key, on: upload.on, em: iso(now) }
   if (isValidId(upload.itemId)) entry.itemId = upload.itemId
   return touch({ ...p, web: { ...p.web, [key]: entry } }, now)
-}
-
-export function withLanguage(p: Profile, valor: Language, now: Date = new Date()): Profile {
-  if (p.idioma?.valor === valor) return p
-  return touch({ ...p, idioma: { valor, em: iso(now) } }, now)
 }
 
 /** On which computers each catalog item is installed. */

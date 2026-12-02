@@ -110,16 +110,16 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Catalog: validate, normalize, load and download](core/catalog-validate-download.md)
 - [Claude Code plugin and marketplace](core/plugin-and-marketplace.md) — partial
 - [CLI: commands and flags](core/cli-commands.md)
-- [CLI: install](core/cli-install.md) — partial
+- [CLI: install](core/cli-install.md)
 - [CLI: open and agent](core/cli-open-and-agent.md)
-- [CLI: pro](core/cli-pro.md) — partial
+- [CLI: pro](core/cli-pro.md)
 - [CLI: roll back](core/cli-rollback.md)
 - [Controller: adapters (Claude Code, Cursor, Codex)](core/controller-adapters.md) — partial
 - [Controller: cost measurement](core/controller-cost-measurement.md) — partial
 - [Controller: library](core/controller-library.md) — partial
 - [Controller: profiles](core/controller-profiles.md)
 - [Controller: router and suggestion by task](core/controller-router-and-suggestion.md) — partial
-- [Google sign-in](core/google-login.md) — partial
+- [Google sign-in](core/google-login.md)
 - [Hardware and verdict](core/hardware-and-verdict.md) — partial
 - [Install plan](core/install-plan.md)
 - [MCP connector](core/mcp-connector.md)

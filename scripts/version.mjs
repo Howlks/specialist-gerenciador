@@ -18,6 +18,16 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** Where the product version lives. The app and the npm package always come out with the same number. */
 export const FILES = ["package.json", "packages/cli/package.json", "apps/gerenciador/package.json"];
+/** The plugin launcher starts the released CLI, so it carries the same version. */
+export const CONNECTOR = "plugins/specialist-agent/bin/conector.mjs";
+const PIN = /^export const CLI_VERSION = (['"])[^'"]*\1/m;
+
+/** Writes `version` into the launcher text. Throws when the line is missing, so a release never ships an unpinned plugin. */
+export function pinConnector(text, version) {
+  if (!SEMVER.test(version)) throw new Error(`versão inválida: ${version}`);
+  if (!PIN.test(text)) throw new Error(`${CONNECTOR} has no CLI_VERSION line`);
+  return text.replace(PIN, `export const CLI_VERSION = '${version}'`);
+}
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
 const ORDER = { patch: 1, minor: 2, major: 3 };
 
@@ -101,13 +111,15 @@ export function apply(version) {
     json.version = version;
     writeFileSync(join(ROOT, p), JSON.stringify(json, null, indent) + "\n");
   }
+  const connector = join(ROOT, CONNECTOR);
+  writeFileSync(connector, pinConnector(readFileSync(connector, "utf8"), version));
 }
 
 function main(argv) {
   const pos = (name) => argv.indexOf(name);
   if (pos("--aplicar") >= 0) {
     apply(argv[pos("--aplicar") + 1]);
-    console.log(`Versão ${argv[pos("--aplicar") + 1]} gravada em ${FILES.join(", ")}.`);
+    console.log(`Versão ${argv[pos("--aplicar") + 1]} gravada em ${[...FILES, CONNECTOR].join(", ")}.`);
     return;
   }
   const tags = publishedTags();
