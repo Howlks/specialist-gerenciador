@@ -13,7 +13,7 @@ R2. The manual review in `data/seguranca-revisao.json` (`{ itemId: { nivel, nota
 R3. The 8 checks (`true`, `false` or `null` = not checked): `origem` (R16); `licenca` (list of open licenses; no license gives `false`, or `null` if official); `manutencao` (`false` if archived or no push for more than 365 days; `null` without a date); `popular` (stars ≥ `config.curadoria.limiteEstrelas`, 500 today); `comunidade` (3 contributors); `oficial` (`true` or `null`, never `false`); `comandos` (`false` with `curl|wget … | sh` or `irm|iwr … | iex` from someone else's site, `sudo`, or deleting `~`, `$HOME`, `/`, `C:\`, `%USERPROFILE%`); `conteudo` (`false` if the scan stored a finding above `info`, package findings included; `null` without a scan or with an error).
 R4. The scan reads the kinds `plugin`, `mod`, `skill` and `mcp`: shallow clone of HEAD (up to 180 s), files up to 300 KB, at most 1,500 files and 12 findings per repository, the most serious first. An `info` finding is stored once per kind in the repository; `atencao` and `risco`, once per file. Each pattern is recorded once per file, at the first line that matches: the level is fixed per finding id, so a later line would not raise the seal.
 R5. A repository with the same commit, the same `RULES_VERSION` and no error is skipped. Changing a rule bumps `RULES_VERSION` and redoes everything. `--forcar` scans everything; `--so a,b` only those ids.
-R6. If the clone fails and there was a result without an error, the previous result stays (`scripts/security.mjs:198`). Without a previous result, it writes `{ verificadoEm, erro: "clone" }` plus the package findings of the run (R11), which the seal shows; the `conteudo` check stays not checked. A new scan record, with or without an error, starts with the package findings of the previous one, so they survive a rescan with `SA_NO_NET=1` until the package check answers again.
+R6. If the clone fails and there was a result without an error, the previous result stays (`scripts/security.mjs:192`). Without a previous result, it writes `{ verificadoEm, erro: "clone" }` plus the package findings of the run (R11), which the seal shows; the `conteudo` check stays not checked. A new scan record starts with the package findings of the previous one whose package the repository still cites (in its scanned files or in an install command of one of its items), so they survive a rescan with `SA_NO_NET=1` until the package check answers again; the finding of a package no longer cited goes. A record with a clone error keeps them all (`scripts/security-rules.mjs:364`).
 R7. Instructions (`SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `.md` in `agents/`, `commands/`, `skills/`, `.claude/`):
 
 - `injecao` (caution): fixed phrases that tell the model to ignore the instructions. A phrase in quotes does not count.
@@ -25,7 +25,7 @@ R7. Instructions (`SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `.md` in `agents/`, `com
 R8. Instructions and configuration (`hooks/hooks.json`, `.claude-plugin/plugin.json`, `.mcp.json`): `baixa-e-executa`, only with a real address on the line and without a phrase that forbids it. A known installer or a home address (R16) is `info`; from another site, caution. A plugin with `hooks/hooks.json` or a `plugin.json` with `"hooks"` gets `hooks` (info).
 R9. Code (`.sh .bash .zsh .ps1 .psm1 .bat .cmd .py .js .mjs .cjs .ts`, outside `node_modules`, `dist`, `build`, `vendor`, `test(s)`, `__tests__`, `example(s)`, `fixtures`, `doc(s)` and `.github`) and configuration: `credenciais` (caution, only on the line that reads the file: `cat`, `readFile`, `open(`, `cp`…), `envia-dados` (risk), `apaga-arquivos` (risk), `ofuscado` (risk), `telemetria` (info). A comment line does not count. `.tsx` and `.jsx` are not read.
 R10. Packages: the ones from `npx`, `bunx`, `pnpm dlx` and `uvx` in the install commands of every catalog item and in the `mcpServers` of the scanned `.mcp.json`, `hooks/hooks.json` and `.claude-plugin/plugin.json`. A local path and a git or URL address (`github:owner/repo`, `git+https://…`, `https://…`, `owner/repo`) are left out, in `npx`, `bunx`, `pnpm dlx` and `uvx` (also in `uvx --from`).
-R11. On every run, even without a new commit, up to 20 packages per repository are checked (a package past the limit keeps its previous findings) in the registry (npm, PyPI) and in OSV, at the pinned version or the latest:
+R11. On every run, even without a new commit, up to 20 packages per repository are checked in the registry (npm, PyPI) and in OSV, at the pinned version or the latest. A package past the limit keeps its previous findings. The packages of a repository are those of the install commands of all its catalog items (with `--so`, of every repository that has a selected item) plus those of its scanned files. A repository whose record still has package findings is checked even with no package left, so those findings go (`scripts/security-rules.mjs:351`). The findings:
 
 - `pacote-inexistente` (risk): the name does not exist in the registry.
 - `pacote-malicioso` (risk): a `MAL-` advisory in OSV.
@@ -42,7 +42,7 @@ R18. The scan runs three repositories at a time. `git ls-remote` and each `git c
 
 ## Files
 
-- `scripts/security-rules.mjs` — `checkInstallation`, `buildSecurity`, `scanFile`, `packagesOf`, `packagesInFile`, `packageFindings`, `hookFindings`
+- `scripts/security-rules.mjs` — `checkInstallation`, `buildSecurity`, `scanFile`, `packagesOf`, `packagesInFile`, `packageFindings`, `hookFindings`, `packagesByRepo`, `rescanRecord`
 - `scripts/security.mjs` — `scanRepo`, `queryPackage`, `checkPackages`, `conferir`
 - `scripts/public-catalog.mjs` — `sealOf`, `gateRisk`, `effectiveLevel`, `noRisk`
 - `.github/workflows/seguranca.yml` — scheduled or manual run (writes) and pull request (refuses risk)
@@ -50,7 +50,7 @@ R18. The scan runs three repositories at a time. `git ls-remote` and each `git c
 
 ## Tests
 
-- `tests/test-security.mjs` — install rules, instructions, download and run, packages (a git or URL address is not a package; a package with no answer keeps its findings; a clone error keeps the package findings), risk gate (pack with more than one item, and a pack with all items at risk), seal
+- `tests/test-security.mjs` — install rules, instructions, download and run, packages (a git or URL address is not a package; a package with no answer keeps its findings; a clone error keeps the package findings; a package no longer cited loses its findings: `tests/test-security.mjs:217`), risk gate (pack with more than one item, and a pack with all items at risk), seal
 - `apps/web/test/texts.test.ts` — the 22 ids in `apps/web/src/lib/i18n/security-ids.ts` have text on the site
 - `apps/gerenciador/tests/agente/confirmacao.test.ts:166` — the agent refuses to install an advanced item without the "li os avisos" mark, even with the window key (R14)
 

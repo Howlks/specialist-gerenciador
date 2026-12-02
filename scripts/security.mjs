@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
-import { scanFile, hookFindings, shouldScan, isRelevant, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, RULES_VERSION } from "./security-rules.mjs";
+import { scanFile, hookFindings, shouldScan, isRelevant, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, packagesByRepo, rescanRecord, RULES_VERSION } from "./security-rules.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data", "seguranca.json");
@@ -128,13 +128,7 @@ async function scanRepo(repo) {
 
 // Packages of each repository: those of the scanned files plus those of the catalog's install commands.
 async function checkPackages(catalog, data, only, today) {
-  const byRepo = new Map();
-  for (const m of catalog.itens) {
-    if (only && !only.has(m.id)) continue;
-    const list = byRepo.get(m.repo) || [];
-    for (const p of [...itemPackages(m), ...(data.conteudo[m.repo]?.pacotes || [])]) if (!list.some((x) => x.eco === p.eco && x.nome === p.nome)) list.push(p);
-    if (list.length) byRepo.set(m.repo, list);
-  }
+  const byRepo = packagesByRepo(catalog.itens, data.conteudo, only);
   const seen = new Map();
   let total = 0;
   for (const [repo, list] of byRepo) {
@@ -199,11 +193,9 @@ async function main() {
         console.log(`!  ${repo} (não deu para baixar; fica o resultado de ${before.verificadoEm})`);
         continue;
       }
-      // The package findings of the previous result stay until the package check answers again (with SA_NO_NET=1 it does not run).
-      const packageFindingsBefore = (before?.achados || []).filter((a) => a.pacote);
-      data.conteudo[repo] = r.erro
-        ? { verificadoEm: today, erro: r.erro, ...(packageFindingsBefore.length ? { achados: packageFindingsBefore } : {}) }
-        : { verificadoEm: today, commit: commit ? commit.slice(0, 12) : null, regras: RULES_VERSION, achados: [...r.achados, ...packageFindingsBefore].sort(bySeverity).slice(0, MAX_FINDINGS), pacotes: r.pacotes };
+      // The package findings of the previous result stay until the package check answers again, while the repository still cites the package.
+      const cited = catalog.itens.filter((m) => m.repo === repo).flatMap(itemPackages);
+      data.conteudo[repo] = rescanRecord(before, r, { today, commit: commit ? commit.slice(0, 12) : null, cited, rules: RULES_VERSION, max: MAX_FINDINGS });
       doneItems++;
       const n = r.achados ? r.achados.filter((a) => a.nivel !== "info").length : 0;
       console.log(`${r.erro ? "!" : n ? "?" : "ok"}  ${repo}${r.erro ? " (não deu para baixar)" : ` · ${r.arquivos} arquivos · ${n} achado(s)`}`);

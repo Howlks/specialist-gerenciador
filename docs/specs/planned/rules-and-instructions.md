@@ -49,7 +49,7 @@ R23. No `regras` action rewrites a file that exists: `instalar` and `unificar` o
 - `packages/core/src/node/controlador/controlador.ts:279` — `reiniciar` with a rule (R11); `packages/core/src/controlador/tipos.ts:34` — `ilegivel` and `imports` on the item (R5, R8)
 - `packages/core/src/node/controlador/regras.ts` (new) — `instalarRegra` and `unificar`: download, target, preview and write (R14 to R18, R21, R22)
 - `packages/core/src/catalog.ts:7` and `:31` — `INSTALL_TYPES` and validation of `regra`; `packages/core/src/types.ts:5` — `InstallType` and `arq`; `packages/core/src/plan.ts:26` and `:107` — `isManual` and the `msg` step (R12, R13); `scripts/validate.mjs:164` and `data/catalogo.json` — `tipos.regra` (R12)
-- `scripts/security-rules.mjs:152` and `:348`, `scripts/security.mjs:98` — reading the `arq` and `tok` (R20)
+- `scripts/security-rules.mjs:152` and `:378`, `scripts/security.mjs:98` — reading the `arq` and `tok` (R20)
 - `packages/cli/src/commands/regras.ts` (new); `packages/cli/src/args.ts:9` and `:68` — command and flags; `packages/cli/src/run.ts:55` — dispatch; `packages/cli/src/help.ts:179` — help (R1 to R3)
 
 ## Tests
@@ -65,7 +65,7 @@ R23. No `regras` action rewrites a file that exists: `instalar` and `unificar` o
 - `.claude/rules` and `@` imports are left out of the count (`packages/core/src/node/controlador/claude.ts:152-162`), and `.cursorrules` is not read (`packages/core/src/node/controlador/cursor.ts:44-50`).
 - The Codex cut counts characters (`packages/core/src/node/controlador/adaptador.ts:178`, `packages/core/src/node/controlador/codex.ts:11`). suspected: the limit applies to the sum of the files, and the code cuts each one.
 - There is no `gravarNovo`: `gravarTexto` renames over the target and only refuses to replace an existing file when it receives `esperado: null` (`packages/core/src/node/controlador/arquivos.ts:105-127`).
-- `reiniciar` ignores rules (`packages/core/src/node/controlador/controlador.ts:279`). `INSTALL_TYPES` and `shouldScan` do not know `regra` (`packages/core/src/catalog.ts:7`, `scripts/security-rules.mjs:348`), and `INSTRUCTIONS` does not cover an arbitrary `arq` (`scripts/security-rules.mjs:152`).
+- `reiniciar` ignores rules (`packages/core/src/node/controlador/controlador.ts:279`). `INSTALL_TYPES` and `shouldScan` do not know `regra` (`packages/core/src/catalog.ts:7`, `scripts/security-rules.mjs:378`), and `INSTRUCTIONS` does not cover an arbitrary `arq` (`scripts/security-rules.mjs:152`).
 - suspected: the `paths` field, the user's `rules` folder and the import count (5 levels, `~/`, outside code) come from Claude Code's docs and were not checked on an installed Claude Code; check before building R4 and R5.
 - Depends on `planned/security-phase-2.md` R1 and R16 (full `seg.commit`) and on `planned/advisor.md` R18 (`tok`): without them, R15 rejects every item and R20 only writes the rules' `tok`.
 - Outside this spec: rules of the new AIs (each adapter in `planned/more-ais-and-manifest.md` brings its own), Cursor's user rule (it lives in the settings), the `AGENTS.md` files from the repository down to the folder opened in Codex, and editing or merging instructions.

@@ -339,6 +339,36 @@ export function withPackageFindings(before, fresh, unanswered, pacotes, max = 12
   return { record: { ...before, achados: [...fromCode, ...fromPackages].sort(bySeverity).slice(0, max), pacotes }, fromPackages };
 }
 
+const joinPackages = (...lists) => {
+  const list = [];
+  for (const p of lists.flat()) if (!list.some((x) => x.eco === p.eco && x.nome === p.nome)) list.push(p);
+  return list;
+};
+
+// Packages to check per repository: those of the install commands of every catalog item of the repository plus those
+// of its scanned files. With `only`, the repositories of the selected items. A repository whose record still carries
+// package findings is visited even when it no longer cites any package, so the check drops those findings.
+export function packagesByRepo(itens, conteudo = {}, only = null) {
+  const byRepo = new Map();
+  for (const repo of new Set(itens.filter((m) => !only || only.has(m.id)).map((m) => m.repo))) {
+    const record = conteudo[repo];
+    const list = joinPackages(...itens.filter((m) => m.repo === repo).map(itemPackages), record?.pacotes || []);
+    if (list.length || (record?.achados || []).some((a) => a.pacote)) byRepo.set(repo, list);
+  }
+  return byRepo;
+}
+
+// The record of a repository after a new scan. The package findings of the previous record stay until the package
+// check answers again (with SA_NO_NET=1 it does not run), but only for a package the repository still cites: in its
+// scanned files (scan.pacotes) or in its install commands (`cited`). A clone error keeps them all, since nothing was read.
+export function rescanRecord(before, scan, { today, commit = null, cited = [], rules, max = 12 }) {
+  const packagesBefore = (before?.achados || []).filter((a) => a.pacote);
+  if (scan.erro) return { verificadoEm: today, erro: scan.erro, ...(packagesBefore.length ? { achados: packagesBefore } : {}), ...(before?.pacotes ? { pacotes: before.pacotes } : {}) };
+  const stillCited = joinPackages(scan.pacotes || [], cited);
+  const kept = packagesBefore.filter((a) => stillCited.some((p) => ofPackage(a, p)));
+  return { verificadoEm: today, commit, regras: rules, achados: [...scan.achados, ...kept].sort(bySeverity).slice(0, max), pacotes: scan.pacotes };
+}
+
 // A plugin with hooks runs on its own on every Claude action: it is not a danger, but the user should know.
 export function hookFindings(files) {
   const h = files.find((a) => /(^|\/)hooks\/hooks\.json$/.test(a.caminho) || (/(^|\/)\.claude-plugin\/plugin\.json$/.test(a.caminho) && /"hooks"\s*:/.test(a.texto)));

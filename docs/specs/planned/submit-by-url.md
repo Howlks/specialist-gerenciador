@@ -63,7 +63,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 ## Known failures
 
 - Nothing reacts to the suggestion: the form only adds the `curadoria` label (`.github/ISSUE_TEMPLATE/sugerir-projeto.yml:4`) and the field accepts any text (`:12-13`). The weekly list also arrives with no check (`.github/workflows/descobrir-projetos.yml:39-45`).
-- `scanRepo` is not exported, uses a fixed `https://github.com` (`scripts/security.mjs:98`) and `main()` runs on import (`:221`): no test calls it. This is the failure that `planned/security-phase-2.md` lists and closes: this spec builds on it.
+- `scanRepo` is not exported, uses a fixed `https://github.com` (`scripts/security.mjs:98`) and `main()` runs on import (`:213`): no test calls it. This is the failure that `planned/security-phase-2.md` lists and closes: this spec builds on it.
 - `INSTRUCTIONS` and `IGNORE` are private (`scripts/security-rules.mjs:152-154`), and `isRelevant` does not read `.claude-plugin/marketplace.json` (`scripts/security-rules.mjs:183`). Putting the file in `CONFIG` would change what the daily round scans and would require bumping `RULES_VERSION` (`scripts/security-rules.mjs:34`): reading it stays separate.
 - Component detection only exists for an installed folder (`apps/gerenciador/src/agente/claude.ts:154`, `packages/core/src/node/controlador/claude.ts:64`). Nothing lists the content of a remote repository.
 - `scripts/update.mjs` only exports the REST search and the merge: the GraphQL query (`scripts/update.mjs:45-51`) and the contributor count (`:113`) are private, so `scripts/propor.mjs` needs them exported or its own copy.

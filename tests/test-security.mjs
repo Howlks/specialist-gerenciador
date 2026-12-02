@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checksOrigin, checkInstallation, buildSecurity, scanFile, hookFindings, overallLevel, CHECKS, isRelevant, packagesOf, packagesInFile, itemPackages, packageFindings, mergePackageFindings, withPackageFindings } from "../scripts/security-rules.mjs";
+import { checksOrigin, checkInstallation, buildSecurity, scanFile, hookFindings, overallLevel, CHECKS, isRelevant, packagesOf, packagesInFile, itemPackages, packageFindings, mergePackageFindings, withPackageFindings, packagesByRepo, rescanRecord } from "../scripts/security-rules.mjs";
 import { buildPublicCatalog } from "../scripts/public-catalog.mjs";
 import { validateAdvanced } from "../scripts/validate.mjs";
 
@@ -212,4 +212,26 @@ test("public catalog: every item has a seal, without a code snippet", () => {
     assert.ok(m.seg.verificadoEm, m.id);
     for (const a of m.seg.achados) assert.equal(a.trecho, undefined, m.id);
   }
+});
+
+test("packages: a rescanned repository that no longer cites a package drops its old findings", () => {
+  const code = { id: "injecao", nivel: "atencao", arquivo: "SKILL.md" };
+  const old = { id: "pacote-malicioso", nivel: "risco", pacote: "npm:bad-pkg@1.0.0" };
+  const kept = { id: "pacote-recente", nivel: "atencao", pacote: "npm:good-pkg@2.0.0" };
+  const before = { verificadoEm: "2026-11-01", commit: "abc", regras: 3, achados: [old, kept], pacotes: [{ eco: "npm", nome: "bad-pkg" }, { eco: "npm", nome: "good-pkg" }] };
+  const opts = { today: "2026-11-14", commit: "def", rules: 3 };
+  // The author removed the npx line of bad-pkg: the scan cites only good-pkg now.
+  const rescanned = rescanRecord(before, { achados: [code], pacotes: [{ eco: "npm", nome: "good-pkg" }] }, opts);
+  assert.deepEqual(rescanned.achados, [code, kept], "only the findings of a package still cited stay until the check answers");
+  assert.deepEqual(rescanRecord(before, { achados: [], pacotes: [] }, { ...opts, cited: [{ eco: "npm", nome: "bad-pkg" }] }).achados, [old], "an install command still cites it");
+  assert.deepEqual(rescanRecord(before, { erro: "clone" }, opts), { verificadoEm: "2026-11-14", erro: "clone", achados: [old, kept], pacotes: before.pacotes }, "nothing was read: all stay");
+  // The package check visits a repository with no package left when its record still carries package findings, and clears them.
+  const itens = [{ id: "a", repo: "o/a", i: { t: "cmd", c: ["claude plugin install a@a"] } }, { id: "b", repo: "o/b", i: { t: "cmd", c: ["claude plugin install b@b"] } }];
+  const conteudo = { "o/a": { verificadoEm: "2026-11-14", achados: [old], pacotes: [] }, "o/b": { verificadoEm: "2026-11-14", achados: [code], pacotes: [] } };
+  const byRepo = packagesByRepo(itens, conteudo);
+  assert.deepEqual([...byRepo.keys()], ["o/a"], "a repository with no package and no package finding is skipped");
+  assert.deepEqual(withPackageFindings(conteudo["o/a"], [], [], byRepo.get("o/a")).record.achados, []);
+  // With --so, every item of the selected repository counts: another item's install command keeps its package.
+  const shared = [itens[0], { id: "a2", repo: "o/a", i: { t: "cmd", c: ["claude mcp add x -- npx -y bad-pkg"] } }];
+  assert.deepEqual(packagesByRepo(shared, conteudo, new Set(["a"])).get("o/a").map((p) => p.nome), ["bad-pkg"]);
 });
