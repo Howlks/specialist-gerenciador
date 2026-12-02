@@ -4,6 +4,7 @@ import { itemById, packById } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
 import { readState, changeState } from '@/lib/state'
 import { Rich } from '@/lib/i18n/Rich'
+import { Drawer } from '@/components/Drawer'
 import { ItemCard } from '@/features/catalog/ItemCard'
 import { Header } from '@/features/layout/Header'
 import { AppBanner } from '@/features/home/AppBanner'
@@ -121,6 +122,21 @@ describe('My setup', () => {
     expect(download.disabled).toBe(true)
     fireEvent.click(screen.getByRole('checkbox', { name: /Li e aceito/ }))
     expect((screen.getByRole('button', { name: 'Baixar instalador' }) as HTMLButtonElement).disabled).toBe(false)
+  })
+})
+
+describe('drawer', () => {
+  it('Esc closes the drawer, but not while a window (native <dialog>) is open over it', () => {
+    let closed = 0
+    const { rerender } = render(<Drawer aberta aoFechar={() => closed++} rotulo="Item"><button>dentro</button><dialog><button>janela</button></dialog></Drawer>)
+    const dialog = document.querySelector('dialog')!
+    dialog.setAttribute('open', '')
+    fireEvent.keyDown(screen.getByRole('button', { name: 'janela' }), { key: 'Escape' })
+    expect(closed).toBe(0)
+    dialog.removeAttribute('open')
+    rerender(<Drawer aberta aoFechar={() => closed++} rotulo="Item"><button>dentro</button></Drawer>)
+    fireEvent.keyDown(screen.getByRole('button', { name: 'dentro' }), { key: 'Escape' })
+    expect(closed).toBe(1)
   })
 })
 

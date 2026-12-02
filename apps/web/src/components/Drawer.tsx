@@ -38,6 +38,8 @@ export function Drawer({ aberta, aoFechar, rotulo, chave, children }: Props) {
     opener.current = document.activeElement
     document.body.style.overflow = 'hidden'
     const esc = (e: KeyboardEvent) => {
+      // A window (native <dialog>) open over the drawer handles its own Esc and Tab.
+      if (document.querySelector('dialog[open]')) return
       if (e.key === 'Escape') aoFechar()
       else trapTab(e, ref.current)
     }
