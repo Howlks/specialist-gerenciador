@@ -33,7 +33,7 @@ R13. "Publicar o site" sets `MANUTENCAO=1` in its build step, so it also publish
 - `data/manutencao.json` — configuration
 - `package.json:13` — `build` calls the script at the end
 - `.github/workflows/publicar-site.yml:47` — build step with `MANUTENCAO=1`
-- `.github/workflows/lancar-versao.yml:177` — calls "Publicar o site"
+- `.github/workflows/lancar-versao.yml:239` — calls "Publicar o site"
 
 ## Tests
 - `tests/test-maintenance.mjs` — when it acts (the boolean, `MANUTENCAO=1`, an Action without the variable), the bilingual notice with the brand and the e-mail of the config, the sitemap, the kept legal pages and public files, the removed navigation data, and the exit code without the export.

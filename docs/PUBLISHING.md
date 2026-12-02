@@ -39,7 +39,7 @@ To turn it off again, delete the variable (or change its value). Nothing else ch
 
 | When | Action | What it does |
 |---|---|---|
-| A new change arrives (`feat`, `fix`, `perf`, `refactor`) | **Lançar versão** | Picks the next number, runs the tests, really installs on Windows, Mac and Linux (**Testar a instalação**), builds the agent package, creates the Release with it, publishes the same file to npm and updates the site. Installed agents update themselves. |
+| A new change arrives (`feat`, `fix`, `perf`, `refactor`) | **Lançar versão** | Picks the next number, builds the agent package once (job `pacote`, with the version applied), runs the tests, really installs that same package on Windows, Mac and Linux (**Testar a instalação**), creates the Release with it, publishes the same file to npm and updates the site. Installed agents update themselves. |
 | The site or the data change | **Publicar o site** | Builds the site and publishes it on the domain. |
 | Every push and pull request | **Validar** | Tests, types and the real installation on the three systems. |
 | Every Monday | **Atualizar catálogo** | Stars, dates, licenses and the security analysis; then publishes the site. |
@@ -50,9 +50,22 @@ Commits with only `docs`, `ci`, `chore`, `test`, `style` or `build` do not relea
 ## Set up once
 
 1. **`v3` is the default branch.** It is already set in **Settings > General > Default branch**; keep it. Without it, GitHub does not run the scheduled Actions (Monday catalog, showcase, discovery), and the old `main` could still publish the old site on top with the **Deploy Docs** Action.
-2. **Publishing to npm without a token.** On [npmjs.com](https://www.npmjs.com/package/specialist-agent), open **Settings > Trusted Publisher**, choose **GitHub Actions** and fill in: owner `Howlks`, repository `specialist-gerenciador`, workflow file `lancar-versao.yml`. Version 3.2.0 was published with the old owner and repository (`HerbertJulio/specialist-agent`): switch it before the next version, otherwise npm refuses the publication. The `repository` field of `packages/cli/package.json` already names `Howlks/specialist-gerenciador`, which npm compares with the provenance. Done: the Action publishes with provenance and without a stored password; then create the variable `SA_NPM=ligado`. To send to npm a version that was released before that, open **Actions > Lançar versão > Run workflow** and fill the **npm** field with the tag (for example `v3.2.0`).
+2. **Publishing to npm without a token.** On [npmjs.com](https://www.npmjs.com/package/specialist-agent), open **Settings > Trusted Publisher**, choose **GitHub Actions** and fill in: owner `Howlks`, repository `specialist-gerenciador`, workflow file `lancar-versao.yml` and, optionally, environment `npm` (the publishing job runs in it; with the field filled in, npm only accepts that environment). Version 3.2.0 was published with the old owner and repository (`HerbertJulio/specialist-agent`): switch it before the next version, otherwise npm refuses the publication. The `repository` field of `packages/cli/package.json` already names `Howlks/specialist-gerenciador`, which npm compares with the provenance. Done: the Action publishes with provenance and without a stored password; then create the variable `SA_NPM=ligado`. To send to npm a version that was released before that, open **Actions > Lançar versão > Run workflow** and fill the **npm** field with the tag (for example `v3.2.0`).
 3. **Google sign-in (optional).** Follow [ACCOUNT.md](ACCOUNT.md). Until it is set up, the sign-in button stays hidden.
 4. **Branch protection, once the repository is public.** The robots push straight to `v3` by design: a pull request opened with `GITHUB_TOKEN` would not run **Validar**. **Atualizar catálogo** runs `npm test` before its push, and **Lançar versão** only commits the version bump and `data/config.json`. In **Settings > Rules > Rulesets**, protect `v3` (pull request required, **Validar** as a required check, no force push) and add **GitHub Actions** to the bypass list; without the bypass, the robots and the release stop.
+5. **Protected environments for the release.** The `lancar` job (tag, Release and the version commit) runs in the GitHub environment `lancar`, and the `npm` job in the environment `npm`. GitHub creates both on the first run, with no rule. In **Settings > Environments**, give each one: **Deployment branches and tags** limited to `v3` (the jobs run on the branch that triggered the release, not on the tag); **Required reviewers** with you, so a changed workflow cannot release or publish without your approval (each release then waits for your click). The other robots (site, catalog, showcase, discovery) stay on the `SA_AUTOMACAO` variable while you are the only one with write access.
+
+## How a version goes out
+
+**Lançar versão** runs these jobs in order:
+
+1. `versao` picks the number from the commits.
+2. `pacote` builds the agent package once, from the commit that triggered the run, with the version already applied and the optional Google secret: `specialist-agent-<versão>.tgz` and its `SHA256SUMS.txt`, kept as the run artifact `pacote`.
+3. `testar` (types and `npm test`) and `instalacao` (**Testar a instalação**, which installs that same artifact on Windows, Mac and Linux, after checking its sha256) run in parallel.
+4. `lancar` downloads the artifact and checks its sha256, brings the branch up to date (only commits that do not touch `apps/`, `packages/`, `package.json` or `package-lock.json` are accepted after the tested commit, such as the data robots'; anything else stops the release, and the push that brought it releases next), writes the version and the sha256 of that file to `data/config.json`, commits `chore(release)`, creates the tag and the Release with the same `.tgz` and `SHA256SUMS.txt`. Nothing is packed again.
+5. `npm` downloads the file from the Release, checks it against `SHA256SUMS.txt` and publishes it; `site` publishes the site from the tag.
+
+So the tested package, the Release asset, `SHA256SUMS.txt`, the sha256 in `/app.json` and the npm file are the same bytes.
 
 No store, no Microsoft or Apple developer account and no certificate are needed: the manager is installed by a command, in the home folder, and the package is checked by its sha256 (see [APP.md](APP.md)).
 

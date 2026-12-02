@@ -31,7 +31,7 @@ R13. R4 only goes into a release after a Release exists with the `.sigstore.json
 
 ## Files
 
-- `.github/workflows/lancar-versao.yml:77-136` — attestation step, `lancar` job permissions, Release files (R1, R3); `:157-163` — the `npm` job (R3)
+- `.github/workflows/lancar-versao.yml:124-197` — attestation step, `lancar` job permissions, Release files (R1, R3); `:219-225` — the `npm` job (R3)
 - `packages/cli/scripts/package.mjs:71` — SBOM and `TERCEIROS.txt` from the same list (R2)
 - `apps/gerenciador/src/agente/atualizacao.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/gerenciador/package.json` — the `sigstore` library (R4)
 - `apps/gerenciador/src/agente/pacote.ts:19` — address rule, also for the `.sigstore.json` (R4)
@@ -48,8 +48,8 @@ R13. R4 only goes into a release after a Release exists with the `.sigstore.json
 
 ## Known failures
 
-- The package only has a sha256, generated in the same job as the file and the feed: `.github/workflows/lancar-versao.yml:120`, `apps/gerenciador/src/agente/atualizacao.ts:111`.
-- The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:32`, `:142`): the Release's `.tgz` has no attestation today.
+- The package only has a sha256, generated in the same job as the file and the feed: `.github/workflows/lancar-versao.yml:90`, `apps/gerenciador/src/agente/atualizacao.ts:111`.
+- The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:35`, `:203`): the Release's `.tgz` has no attestation today.
 - `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:65-67`); `seg` does not carry the packages (`scripts/public-catalog.mjs:15`).
 - The `TERCEIROS.txt` list is fixed (`packages/cli/scripts/package.mjs:71`) and the Node bundle has no SBOM.
 - The update error does not say the reason (`apps/gerenciador/src/agente/atualizacao.ts:126`).

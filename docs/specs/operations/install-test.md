@@ -8,11 +8,11 @@ The "Testar a instalação" workflow installs Specialist Agent for real, with th
 
 ## Rules
 
-R1. It is a reusable workflow (`workflow_call`). "Validar" calls it on every pull request and on every push to `main` and `v3`. "Lançar versão" calls it only when `scripts/version.mjs` decides to release (`lancar == 'true'`), on the commit that triggered the workflow. The `ref` input exists, but neither of them passes it.
+R1. It is a reusable workflow (`workflow_call`). "Validar" calls it on every pull request and on every push to `main` and `v3`. "Lançar versão" calls it only when `scripts/version.mjs` decides to release (`lancar == 'true'`), on the commit that triggered the workflow, with the input `pacote`: the name of the run artifact with the `.tgz` the release ships and its `SHA256SUMS.txt`. The `ref` input exists, but neither of them passes it.
 R2. Matrix of 4 cases, with the same names as before (`<sistema> (Node sistema|proprio)`): Ubuntu with the system Node and `HOME` in a folder with a space and an accent (`José da Conceição`, inside `RUNNER_TEMP`); macOS with a `node` in `~/.nvm/versions/node/v24.0.0/bin` (a link to Node 24) at the front of `PATH`; Windows with Node 18 at the front of `PATH` and `USERPROFILE` in the folder with a space and an accent, so the own Node is downloaded into it (the most common real user: an account with an accent and no usable Node); Windows with the system Node and `USERPROFILE` in the folder with a space and an accent.
 R3. No case uses `SA_NODE_PROPRIO`. The agent's own Node comes from the refusal: the installer does not accept Node 18 (below 20) nor the `node` inside `/.nvm/`, and downloads the official Node.js, as for someone who has no Node. Node 18 and the nvm link are only at the front of `PATH` in the install step. The nvm link is created and enters `PATH` only in that step; Node 18, put there by `setup-node`, stays in the `PATH` of the other steps behind Node 24, so `npm ci`, `npm pack` and the checks run on Node 24.
 R4. `SA_NO_NET=1` turns off the agent's network during the test. It stays that way: the agent update has a unit test, not this one.
-R5. Builds the package with `npm pack -w specialist-agent` and passes the local file in `SA_PACOTE`. The new home folder is written to `$GITHUB_ENV` by a `bash` step after `npm pack` and before installing (the name is built by Node, letter by letter), and it holds for all the following steps: install, check, `agente status`, `remover` and `--removido`. On Windows, the step also creates in it the Start menu, the Startup folder and the desktop, and points `APPDATA` there: Windows takes these folders from `%USERPROFILE%`, and `GetFolderPath` returns empty for a folder that does not exist, which would skip the shortcuts.
+R5. Without `pacote`, builds the package with `npm pack -w specialist-agent`; with `pacote`, downloads the artifact and checks the sha256 of each file against `SHA256SUMS.txt` (with Node, the same on the three systems) instead of packing. It passes the local file in `SA_PACOTE`. The new home folder is written to `$GITHUB_ENV` by a `bash` step after `npm pack` and before installing (the name is built by Node, letter by letter), and it holds for all the following steps: install, check, `agente status`, `remover` and `--removido`. On Windows, the step also creates in it the Start menu, the Startup folder and the desktop, and points `APPDATA` there: Windows takes these folders from `%USERPROFILE%`, and `GetFolderPath` returns empty for a folder that does not exist, which would skip the shortcuts.
 R6. Mac and Linux run `sh apps/web/public/instalar.sh`. Windows runs `instalar.ps1` in PowerShell 5.1. With `SA_SEM_ABRIR=1`, the window does not open. No case uses `SA_SEM_INICIO`: autostart is always created and checked.
 R7. `scripts/check-agent.mjs` checks, with exit code 1 on any failure:
 
@@ -34,11 +34,11 @@ R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 
 ## Files
 
-- `.github/workflows/testar-instalacao.yml` — workflow; `:24` — matrix; `:78` — home folder with an accent; `:149` — check after removal
+- `.github/workflows/testar-instalacao.yml` — workflow; `:31` — matrix; `:107` — home folder with an accent; `:178` — check after removal
 - `scripts/check-agent.mjs:28` — shortcut list; `:69` — `windowsState` (PATH, links and desktop); `:98` — check after removal; `:114` — preferences, desktop, links and PATH; `:139` — which Node the agent uses
 - `apps/web/public/instalar.sh`, `apps/web/public/instalar.ps1` — installers
 - `.github/workflows/validar.yml:6` — triggers; `:27` — call
-- `.github/workflows/lancar-versao.yml:72` — call before release
+- `.github/workflows/lancar-versao.yml:117` — call before release, with the `pacote` artifact
 - `packages/cli/src/agent/installation.ts:241` — `configure`; `:534` — `remove`
 
 ## Tests
@@ -49,7 +49,6 @@ R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 
 - The test always uses the local package (`SA_PACOTE`): the real path, which reads `app.json` from the site and downloads the `.tgz` from the Release checking the sha256, is never exercised. It cannot be served locally without weakening the installer: it only accepts a `https://github.com/...` address (`apps/web/public/instalar.sh:121`, `apps/web/public/instalar.ps1:89`), and the repository is private, so the Release does not download without sign-in.
 - `SA_NODE_PROPRIO` is not used by any case: only the refusal of Node (old, or from a version manager) leads to the own Node.
-- In "Lançar versão", the tested package is the one from the commit that triggered it, not from the release commit, which is created later by `git pull --rebase` and `version.mjs --aplicar` (`.github/workflows/lancar-versao.yml:113-117`).
 - Only the length of the secret code is checked (`scripts/check-agent.mjs:132`): neither format nor entropy.
 - Only the first 3 external IPv4 addresses are tested, and no IPv6 (`scripts/check-agent.mjs:203-204`).
 - The MCP connector, the context controller and installing a catalog item are not part of this test.

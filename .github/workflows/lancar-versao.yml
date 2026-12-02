@@ -1,18 +1,21 @@
 name: Lançar versão
 
 # For every new feature that reaches the product branch, releases a version of everything, on its own:
-#   1. picks the number from the commits (scripts/version.mjs) and runs the tests;
-#   2. really installs on Windows, Mac and Linux with the site's command ("Testar a instalação");
-#   3. builds the agent package (the same .tgz as npm), writes the version and the sha256 to the config, creates the tag
-#      and the GitHub Release with the package (the install command and the agent self-update download from there);
-#   4. publishes the specialist-agent package to npm with the same number;
-#   5. publishes the site, which then points the install command and the agent to the new version.
+#   1. picks the number from the commits (scripts/version.mjs);
+#   2. builds the agent package once (the same .tgz as npm), with the version applied, and its SHA256SUMS.txt (job "pacote");
+#   3. runs the tests and really installs that same .tgz on Windows, Mac and Linux with the site's command ("Testar a instalação");
+#   4. writes the version and the sha256 of that .tgz to the config, creates the tag and the GitHub Release with the same file
+#      (the install command and the agent self-update download from there); nothing is packed again;
+#   5. publishes the specialist-agent package to npm with the same number (the file of the Release, checked by its sha256);
+#   6. publishes the site, which then points the install command and the agent to the new version.
 # Releases with feat, fix, perf, refactor or revert commits. Only docs, ci, chore, test, style or build release nothing.
 # Free in a public repository.
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 # npm has one more gate: it only publishes with SA_NPM=ligado, after switching the trusted publishing on npmjs.com to
-# Howlks/specialist-gerenciador + lancar-versao.yml. Without it, the version goes out in the Release and on the site, but not on npm.
+# Howlks/specialist-gerenciador + lancar-versao.yml (environment npm). Without it, the version goes out in the Release and on the site, but not on npm.
+# The jobs that write the release (lancar) and publish to npm (npm) run in the GitHub environments of the same names;
+# their protection rules are set by the owner (docs/PUBLISHING.md).
 on:
   push:
     branches: [main, v3]
@@ -54,6 +57,48 @@ jobs:
       - id: v
         run: node scripts/version.mjs --tipo "${{ inputs.tipo || 'auto' }}" | tee -a "$GITHUB_OUTPUT"
 
+  # The package is built only here, from the commit that triggered the run, with the version applied: the install test
+  # and the Release get this same file (artifact "pacote"), so what ships is exactly what was tested.
+  pacote:
+    needs: versao
+    if: needs.versao.outputs.lancar == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.p.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Gerar o pacote da versão
+        id: p
+        env:
+          # Sign in with Google (optional): the installed-app secret only exists here, never in the repository.
+          SA_GOOGLE_DESKTOP_SECRET: ${{ secrets.SA_GOOGLE_DESKTOP_SECRET }}
+          VERSAO: ${{ needs.versao.outputs.versao }}
+        run: |
+          node scripts/version.mjs --aplicar "$VERSAO"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          mkdir -p release
+          npm pack -w specialist-agent --pack-destination release
+          test -f "release/specialist-agent-$VERSAO.tgz"
+          (cd release && sha256sum "specialist-agent-$VERSAO.tgz" > SHA256SUMS.txt)
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          ls -la release && cat release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pacote
+          path: |
+            release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
   testar:
     needs: versao
     if: needs.versao.outputs.lancar == 'true'
@@ -70,14 +115,17 @@ jobs:
       - run: npm test
 
   instalacao:
-    needs: versao
+    needs: [versao, pacote]
     if: needs.versao.outputs.lancar == 'true'
     uses: ./.github/workflows/testar-instalacao.yml
+    with:
+      pacote: pacote
 
   lancar:
-    needs: [versao, testar, instalacao]
+    needs: [versao, pacote, testar, instalacao]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: lancar
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -103,27 +151,40 @@ jobs:
             echo "O gerenciador abre sozinho no navegador. Quem já tem o Specialist Agent recebe esta versão sozinho."
             echo "O pacote abaixo é o mesmo do npm; o sha256 dele está no SHA256SUMS.txt e no app.json do site."
           } > notas.md
-      - name: Gravar a versão, gerar o pacote, ligar o site ao pacote e criar a tag
+      # The tested package, not a new one: the Release, SHA256SUMS.txt, the config and npm get these same bytes.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pacote
+          path: release
+      - name: Gravar a versão, ligar o site ao pacote testado e criar a tag
         env:
-          # Sign in with Google (optional): the installed-app secret only exists here, never in the repository.
-          SA_GOOGLE_DESKTOP_SECRET: ${{ secrets.SA_GOOGLE_DESKTOP_SECRET }}
+          TESTADO: ${{ needs.pacote.outputs.commit }}
+          VERSAO: ${{ needs.versao.outputs.versao }}
+          TAG: ${{ needs.versao.outputs.tag }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          (cd release && sha256sum -c SHA256SUMS.txt)
           git pull --rebase origin "${GITHUB_REF_NAME}"
-          node scripts/version.mjs --aplicar "${{ needs.versao.outputs.versao }}"
+          # The pull may only bring commits that do not change the package (the data and showcase robots): a change to the
+          # code or the dependencies after the tested commit stops the release, and the push that brought it releases next.
+          git merge-base --is-ancestor "$TESTADO" HEAD || { echo "::error::O commit testado ($TESTADO) não está mais no branch."; exit 1; }
+          MUDOU="$(git diff --name-only "$TESTADO" HEAD -- apps packages package.json package-lock.json)"
+          if [ -n "$MUDOU" ]; then
+            echo "::error::Depois do commit testado, o branch mudou arquivos do pacote. Não lanço um pacote diferente do testado:"
+            echo "$MUDOU"
+            exit 1
+          fi
+          node scripts/version.mjs --aplicar "$VERSAO"
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          mkdir -p release
-          npm pack -w specialist-agent --pack-destination release
-          PACOTE="release/specialist-agent-${{ needs.versao.outputs.versao }}.tgz"
+          PACOTE="release/specialist-agent-$VERSAO.tgz"
           test -f "$PACOTE"
-          (cd release && sha256sum "specialist-agent-${{ needs.versao.outputs.versao }}.tgz" > SHA256SUMS.txt)
           # Without the owner: the script uses the transition address (HerbertJulio, which GitHub redirects). See docs/PUBLISHING.md.
-          node scripts/link-agent-release.mjs "${{ needs.versao.outputs.tag }}" "$PACOTE"
+          node scripts/link-agent-release.mjs "$TAG" "$PACOTE"
           git add package.json package-lock.json packages/cli/package.json apps/gerenciador/package.json data/config.json
-          git commit -m "chore(release): ${{ needs.versao.outputs.tag }}"
-          git tag "${{ needs.versao.outputs.tag }}"
-          git push origin "HEAD:${GITHUB_REF_NAME}" "${{ needs.versao.outputs.tag }}"
+          git commit -m "chore(release): $TAG"
+          git tag "$TAG"
+          git push origin "HEAD:${GITHUB_REF_NAME}" "$TAG"
           ls -la release && cat release/SHA256SUMS.txt
       - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
@@ -142,6 +203,7 @@ jobs:
     if: ${{ always() && vars.SA_NPM == 'ligado' && (inputs.npm || needs.lancar.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: npm
     permissions:
       contents: read
       id-token: write

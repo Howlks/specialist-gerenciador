@@ -29,7 +29,7 @@ R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `cata
 ## Files
 
 - `.github/workflows/publicar-site.yml:33` — gate and triggers; `:17` `ref` input; `:47` build step with `MANUTENCAO=1`
-- `.github/workflows/lancar-versao.yml:175` — calls publishing with the tag
+- `.github/workflows/lancar-versao.yml:237` — calls publishing with the tag
 - `scripts/publish-site.mjs:20` — `checkExport`; `:28` — manual publishing
 - `scripts/maintenance.mjs:22` — when the mode acts
 - `data/manutencao.json` — switch and text of the notice
