@@ -1,10 +1,10 @@
 // The Claude Code plugin marketplace (.claude-plugin/marketplace.json) and the plugin that enables the MCP connector.
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { tempFolder } from './temp-folder.ts'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
@@ -45,7 +45,7 @@ describe('Claude Code marketplace', () => {
 
   // A fake npx at the start of PATH: the launcher has to pass on the arguments, the output and the exit code.
   it('the launcher opens the system npx and exits with its code', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'sa-conector-'))
+    const dir = tempFolder('sa-conector-')
     if (process.platform === 'win32') writeFileSync(join(dir, 'npx.cmd'), '@echo off\r\necho ARGS %*\r\nexit /b 7\r\n')
     else {
       writeFileSync(join(dir, 'npx'), '#!/bin/sh\necho "ARGS $@"\nexit 7\n')

@@ -1,8 +1,7 @@
 // The real terminal (read only), Pro without internet, the arguments and the MCP connector.
 import { describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { indexCatalog } from '@specialist-agent/core/catalog'
@@ -17,9 +16,10 @@ import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, expandIds, MAX_REQUEST_IDS, mcpLang, TOOLS } from '../src/mcp/tools.ts'
 import { proOwner } from '../src/pro/owner.ts'
 import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, proRepoOf, SUPPORT_URL } from '../src/pro/repo.ts'
+import { tempFolder } from './temp-folder.ts'
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
-const TMP = mkdtempSync(join(tmpdir(), 'sa-cli-test-'))
+const TMP = tempFolder('sa-cli-test-')
 const ok = (cond: unknown, msg: string) => expect(cond, msg).toBeTruthy()
 const eq = (a: unknown, b: unknown, msg: string) => expect(a, msg).toEqual(b)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)

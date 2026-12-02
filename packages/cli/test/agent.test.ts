@@ -1,7 +1,6 @@
 // The agent on the computer: loader, shortcuts and autostart on each system, install and remove.
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
@@ -9,8 +8,9 @@ import { describe, expect, it } from 'vitest'
 import { LOADER, agentPaths } from '../src/agent/paths.ts'
 import { PartialRemovalError, WARNING_PREFIX, configure, copyPackage, storedItems, deleteLaterLine, retryRemovalLine, markVersion, managerNode, remove, renamePatiently, folderVersion } from '../src/agent/installation.ts'
 import { PATH_CHANGED_MARK, PATH_CHANGED_NO_COPY_MARK, windowsHeader, windowsCommand, desktopOpenLinux, desktopAutostartLinux, macExecutable, infoPlistMac, launchAgentMac, windowsShortcutLines, windowsPathLines, windowsLeftoverLines, windowsRemoveShortcutLines, windowsRemovePathLines, windowsSetupScript, windowsRemoveScript } from '../src/agent/systems.ts'
+import { tempFolder } from './temp-folder.ts'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-agente-'))
+const tmp = () => tempFolder('sa-cli-agente-')
 
 describe('shortcuts and autostart', () => {
   const target = { node: 'C:\\Users\\Ana D\'Ávila\\node.exe', carregador: 'C:\\Users\\Ana D\'Ávila\\.specialist-agent\\agente\\iniciar.mjs', versao: '3.2.0', agenteDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', inicioAutomatico: true, areaDeTrabalho: true }

@@ -1,14 +1,14 @@
 // atual.json and the loader (iniciar.mjs): written via temporary file and rename, and the loader repairs an
 // atual.json that cannot be read. Everything in a temporary folder, with fake versions.
 import { spawnSync } from 'node:child_process'
-import { linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { linkSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { LOADER, agentPaths } from '../src/agent/paths.ts'
 import { markVersion } from '../src/agent/installation.ts'
+import { tempFolder } from './temp-folder.ts'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
+const tmp = () => tempFolder('sa-gravacao-')
 /** A link to the current file: overwriting changes the link; a rename leaves the link with the previous content. */
 const photoByLink = (file: string) => {
   const link = file + '.link'

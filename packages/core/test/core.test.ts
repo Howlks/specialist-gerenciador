@@ -1,7 +1,6 @@
 // Core rules against the real catalog: the same ones the site, the app and the terminal use.
 import { describe, expect, it } from 'vitest'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { advancedItems, advancedText, catalogUrl, downloadCatalog, indexCatalog, isAdvanced, matchesSearch, MAX_CATALOG_BYTES, normalizeCatalog, packHasAdvanced, resolveChoice, validateCatalog } from '../src/catalog.ts'
@@ -13,9 +12,10 @@ import { buildPlan as buildPlanReal, cmdQuotes, isManual, itemSteps as itemSteps
 import { neededPrereqs, prereqSteps as prereqStepsReal } from '../src/prereqs.ts'
 import { resolveDeps, resolveTargets, suggest } from '../src/resolve.ts'
 import type { Catalog, Step } from '../src/types.ts'
+import { tempFolder } from './temp-folder.ts'
 
 const CATALOG_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'catalog', 'catalog.json')
-const TMP = mkdtempSync(join(tmpdir(), 'sa-core-test-'))
+const TMP = tempFolder('sa-core-test-')
 const ok = (cond: unknown, msg: string) => expect(cond, msg).toBeTruthy()
 const eq = (a: unknown, b: unknown, msg: string) => expect(a, msg).toEqual(b)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)

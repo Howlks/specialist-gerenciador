@@ -2,13 +2,13 @@
 // and the link command that refuses anything outside the list. Everything with fake commands and in a temporary folder:
 // nothing touches the real registry, desktop or mimeapps.list of this computer.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { agentPaths } from '../src/agent/paths.ts'
 import { appLinkMac, configure, linkLinux, mimeappsLinux, remove, type Run } from '../src/agent/installation.ts'
+import { tempFolder } from './temp-folder.ts'
 import {
   WINDOWS_PROTOCOL_KEY,
   appleScriptLinkMac,
@@ -20,7 +20,7 @@ import {
   noProtocolMimeapps,
 } from '../src/agent/systems.ts'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-cli-protocolo-'))
+const tmp = () => tempFolder('sa-cli-protocolo-')
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
 
 /** Fake command: stores each call and answers that it succeeded. */
