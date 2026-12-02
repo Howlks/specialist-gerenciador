@@ -11,7 +11,7 @@ The MCP connector returns, in `get_item` and `install_plan`, the item's guide: h
 **`get_item`**
 R1. `get_item` gains `guia`: `{ comoFunciona, vemJunto, status, efeitos, disco, acesso, leu }`. `status`, `efeitos`, `disco` and `acesso` come from `guiaDoItem(m, { os, base, home })`, with the connector's `os`, `base` from `defaultBase()` and `home` from `homedir()`. `vemJunto` are the ids that `resolveDeps` (`packages/core/src/resolve.ts:59`) adds to the item, without the item itself. `comoFunciona` is `textoDoTipo(catalogo, kind, lang)`: `tiposInfo[kind]` in the connector's language (`core/mcp-connector.md` R11), with `en.tiposInfo[kind]` in English and the Portuguese text when the English one is missing; with no text, `null`.
 R2. A catalog without `tiposInfo` (stored or downloaded before `planned/guides-and-tips.md` R1) leaves `comoFunciona` `null`, with no error; the rest of the guide stands.
-R3. `guia.leu` is never `null`. Without `seg`, it is `{ analisado: false }`. With `seg`, it is the `leu` of guides-and-tips R8 plus `analisado: true`. Compact mode deletes null fields (`prune`, `packages/cli/src/mcp/tools.ts:125`): that is why the lack of analysis is an object, not `null`.
+R3. `guia.leu` is never `null`. Without `seg`, it is `{ analisado: false }`. With `seg`, it is the `leu` of guides-and-tips R8 plus `analisado: true`. Compact mode deletes null fields (`prune`, `packages/cli/src/mcp/tools.ts:130`): that is why the lack of analysis is an object, not `null`.
 R4. With `analisado: true`, `guia.naoConfere` carries the fixed list of guides-and-tips R9 (natural-language injection, what a hook's script does beyond the patterns, secrets and binary content), in short sentences in English, always in English like `tip` (`core/mcp-connector.md` R11).
 
 **`install_plan`**
@@ -34,8 +34,8 @@ R11. The explanation does not replace the advanced-use warning: `advancedUse` st
 
 - `packages/core/src/guia.ts` (new, from guides-and-tips) — optional `plano`, `discoDe`, `acessoDe`, `leuDe` exported and `textoDoTipo(catalogo, kind, lang)` (R1, R2, R7)
 - `packages/core/src/types.ts:111` — `Catalog` gains `tiposInfo?` and `en?`, today read by cast (`packages/core/src/filters.ts:342`)
-- `packages/cli/src/mcp/tools.ts:188` — `get_item` with `guia` (R1 to R4); `:219` — `install_plan` with `guia`, `comoFunciona` and `naoConfere` (R5, R6)
-- `packages/cli/src/mcp/tools.ts:80`, `:98`, `:104` — descriptions and `curta` (R10); `:125` — `prune` (R3, R8)
+- `packages/cli/src/mcp/tools.ts:212` — `get_item` with `guia` (R1 to R4); `:243` — `install_plan` with `guia`, `comoFunciona` and `naoConfere` (R5, R6)
+- `packages/cli/src/mcp/tools.ts:85`, `:103`, `:109` — descriptions and `curta` (R10); `:130` — `prune` (R3, R8)
 - `docs/specs/core/mcp-connector.md`, `docs/specs/planned/guides-and-tips.md`, `docs/specs/planned/hosted-connector.md` — change together
 
 ## Tests
@@ -48,11 +48,10 @@ R11. The explanation does not replace the advanced-use warning: `advancedUse` st
 
 ## Known failures
 
-- `get_item` returns raw `securityCheck`, and a null `conteudo` check looks like "does not apply": the AI does not know the code was not read. In compact mode the field is cut and the AI is left with nothing about security. `packages/cli/src/mcp/tools.ts:204`, `packages/cli/src/mcp/tools.ts:130`
-- No description tells the AI to explain the item: `install_plan` only asks for the advanced-use warnings and `open_in_app`, the user's yes. `packages/cli/src/mcp/tools.ts:100`, `:106`
-- `install_plan` does not pass `has` or `hasPrereq`: on Linux the guide of an item with `brew` comes out `manual`, and the prerequisites, `found: null`. `packages/cli/src/mcp/tools.ts:222`
+- `get_item` returns raw `securityCheck`, and a null `conteudo` check looks like "does not apply": the AI does not know the code was not read. In compact mode the field is cut and the AI is left with nothing about security. `packages/cli/src/mcp/tools.ts:228`, `packages/cli/src/mcp/tools.ts:135`
+- No description tells the AI to explain the item: `install_plan` only asks for the advanced-use warnings and `open_in_app`, the user's yes. `packages/cli/src/mcp/tools.ts:105`, `:111`
 - The `install_plan` `steps` come out in Portuguese ("cria a pasta", "página para baixar") inside an answer in English. `packages/cli/src/install/print.ts:11-12`
 - `Catalog` has no `tiposInfo` or `en`, and `guia.ts` does not exist. This spec comes after `planned/guides-and-tips.md` R1 to R8 and the `recomendar` of `planned/advisor.md` R4. `packages/core/src/types.ts:111`
-- The effective level (the review wins) is already in `packages/cli/src/mcp/tools.ts:62`; `leuDe` does not create another copy, it uses the core one that guides-and-tips consolidates.
+- The effective level (the review wins) is already in `packages/cli/src/mcp/tools.ts:67`; `leuDe` does not create another copy, it uses the core one that guides-and-tips consolidates.
 - Outside this spec: guide for the `instalar` items of `recomendar` (the AI calls `get_item` with the id), guide for `list_packs` and for `achar_skills` (item already stashed, no install) and the profile explanation (`planned/guides-and-tips.md` R14 to R17).
 - Outside this spec: the AI saying "two items do the same thing" and tips per task. Owners: `system-tips` and `community-tips`.

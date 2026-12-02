@@ -42,7 +42,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 - `apps/web/src/features/packs/PackCard.tsx:61-69` — tag and source block (R9, R10); `apps/web/src/lib/i18n/texts/packs.ts` — texts
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24-64` — the same on the card; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
 - `packages/cli/src/commands/combos.ts:11`, `:27` and `packages/cli/src/args.ts:70` — list, detail and `--referencia` (R13)
-- `packages/cli/src/mcp/tools.ts:86-90`, `:208` — `reference` and the description (R14)
+- `packages/cli/src/mcp/tools.ts:91-95`, `:232` — `reference` and the description (R14)
 - `docs/CURATION.md:71` — "Reference setup" section: public source with no sign-in, summary in curation's own words, no copied text or file, check again every 180 days, takedown request handled the same day, no name of a person without a public source
 
 ## Tests
@@ -58,7 +58,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 - No pack has `fonte`, `resumo` or `fora` today (`data/catalogo.json:7558`): the feature starts invisible (R8). The first batch is curation work, with each source checked and dated; this spec lists no people.
 - `validateCatalog` does not receive the date (`scripts/validate.mjs:149`) and `generateData` does not pass `agora` to it (`scripts/data.mjs:38`): without R4, the date check would depend on the machine's clock.
 - The chosen theme does not go into the URL (`site/packs.md`, "Known failures"): the link to the setup list does not open the theme. `?pack=<id>` opens a setup (`site/packs.md` R15).
-- The `list_packs` description hardcodes the 7 current themes (`packages/cli/src/mcp/tools.ts:88`).
+- The `list_packs` description hardcodes the 7 current themes (`packages/cli/src/mcp/tools.ts:93`).
 - No color of its own for `referencia` in `THEME_COLOR` (`apps/web/src/lib/catalog/index.ts:28-36`): it uses the default gray of `themeColor`.
 - The catalog cannot prove that the `resumo` does not copy the source: only curation checks it, following the guide in `docs/CURATION.md`.
 - Outside this spec: checking whether the source link still responds (needs network in the build or in the stats Action); no owning spec yet.

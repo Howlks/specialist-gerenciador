@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, matchesSearch, packHasAdvanced } from '@specialist-agent/core/catalog'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
+import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan } from '@specialist-agent/core/plan'
 import { resolveTargets } from '@specialist-agent/core/resolve'
 import type { IA } from '@specialist-agent/core/controlador/tipos'
@@ -14,7 +15,7 @@ import type { Controlador } from '@specialist-agent/core/node/controlador/contro
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
 import { askAgent } from '../agent/open.ts'
 import { agentPaths } from '../agent/paths.ts'
-import { waitForAgent, startInBackground } from '../agent/process.ts'
+import { agentFromState, waitForAgent, startInBackground } from '../agent/process.ts'
 import { defaultBase } from '../context.ts'
 import { abrirControlador } from '../controlador.ts'
 import { stepText } from '../install/print.ts'
@@ -23,10 +24,14 @@ import { TOOLS_CONTROLADOR, ferramentasDoControlador } from './controlador.ts'
 const BR = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
 
 // Portuguese in Brazil or with the system in Portuguese; English in the rest of the world.
-function mcpLang(env: Record<string, string | undefined> = process.env): 'pt' | 'en' {
-  if (/^pt/i.test(env.LANG || env.LC_ALL || '')) return 'pt'
+// The locale variables follow the POSIX order: LC_ALL, then LC_MESSAGES, then LANG.
+export function mcpLang(
+  env: Record<string, string | undefined> = process.env,
+  intl: () => { locale: string; timeZone: string } = () => Intl.DateTimeFormat().resolvedOptions(),
+): 'pt' | 'en' {
+  if (/^pt/i.test(env.LC_ALL || env.LC_MESSAGES || env.LANG || '')) return 'pt'
   try {
-    const o = Intl.DateTimeFormat().resolvedOptions()
+    const o = intl()
     if (/^pt/i.test(o.locale) || BR.test(o.timeZone)) return 'pt'
   } catch {
     // no full Intl: English
@@ -142,13 +147,20 @@ const idList = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof i
 // an SA- code becomes its items, an empty target is skipped and what does not exist comes back in "unknown" with the type.
 export const expandIds = (ids: unknown, index: CatalogIndex) => resolveTargets(idList(ids), index)
 
+/** The most ids the agent takes in one request (`/api/pedido` in `apps/gerenciador/src/agente/servidor.ts`). */
+export const MAX_REQUEST_IDS = 200
+
+/** sent: the manager shows the plan · not-installed: no agent on this computer · not-started: installed, but it did not start · refused: the agent answered with an error. */
+export type AskResult = 'sent' | 'not-installed' | 'not-started' | 'refused'
+
 /** Sends the request to the local agent (starts the installed agent if it is stopped). It opens the manager with the plan. */
-async function askManager(ids: string[], os: OS): Promise<boolean> {
+async function askManager(ids: string[], os: OS): Promise<AskResult> {
   const c = agentPaths(os)
-  if (await askAgent(c, ids)) return true
-  if (!existsSync(c.carregador)) return false
+  if (await agentFromState(c.estado)) return (await askAgent(c, ids)) ? 'sent' : 'refused'
+  if (!existsSync(c.carregador)) return 'not-installed'
   startInBackground(c.carregador, process.env, c.home)
-  return !!(await waitForAgent(c.estado)) && askAgent(c, ids)
+  if (!(await waitForAgent(c.estado))) return 'not-started'
+  return (await askAgent(c, ids)) ? 'sent' : 'refused'
 }
 
 export interface ToolOptions {
@@ -156,8 +168,12 @@ export interface ToolOptions {
   os?: OS
   lang?: Lang
   detect?: () => PC
-  /** Delivers the request to the manager (in the test, a fake function). */
-  pedir?: (ids: string[], os: OS) => Promise<boolean>
+  /** Delivers the request to the manager (in the test, a fake function). `true` counts as `sent` and `false` as `not-installed`. */
+  pedir?: (ids: string[], os: OS) => Promise<boolean | AskResult>
+  /** Whether a command exists on this computer (in the test, a fake function). */
+  has?: (cmd: string) => boolean
+  /** Whether a prerequisite is installed: true, false or null (cannot check). In the test, a fake function. */
+  hasPrereq?: (id: string) => boolean | null
   /** The context controller (in the test, one with the fake folder). Created only on first use. */
   controlador?: () => Controlador
   /** The AI that called (from the MCP initialize); null while the client is unknown. */
@@ -169,7 +185,17 @@ type Output = Record<string, unknown>
 export type Tools = Record<string, (args: Args) => Output | Promise<Output>>
 
 /** Each tool returns an object; the server turns it into JSON text for the agent. */
-export function createTools({ catalog, os = currentOS(process.platform), lang = mcpLang(), detect = () => detectHardware({ os }), pedir = askManager, controlador = abrirControlador, ia = () => null }: ToolOptions): Tools {
+export function createTools({
+  catalog,
+  os = currentOS(process.platform),
+  lang = mcpLang(),
+  detect = () => detectHardware({ os }),
+  pedir = askManager,
+  has = (cmd) => commandExists(cmd, os),
+  hasPrereq: prereqFound = (id) => hasPrereq(id, os),
+  controlador = abrirControlador,
+  ia = () => null,
+}: ToolOptions): Tools {
   const index = indexCatalog(catalog)
   let pc: PC | null = null
   const getPC = () => (pc = pc || detect())
@@ -179,11 +205,9 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
     ...ferramentasDoControlador(getCtl, ia),
     search_catalog({ query, kind, limit = 10 }) {
       const words = String(query || '').split(/\s+/).filter(Boolean)
-      const list = catalog.itens
-        .filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || matchesEnglish(m, words)))
-        .sort(byStars)
-        .slice(0, Math.min(30, Math.max(1, Number(limit) || 10)))
-      return { total: list.length, items: list.map((m) => itemCard(m, lang, catalog.pacotes)), tip: 'Use get_item for details or install_plan to see the commands.' }
+      const matches = catalog.itens.filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || matchesEnglish(m, words)))
+      const list = matches.sort(byStars).slice(0, Math.min(30, Math.max(1, Number(limit) || 10)))
+      return { total: matches.length, items: list.map((m) => itemCard(m, lang, catalog.pacotes)), tip: 'Use get_item for details or install_plan to see the commands.' }
     },
     get_item({ id }) {
       const m = index.byId[String(id || '').toLowerCase()]
@@ -219,7 +243,7 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
     install_plan({ ids }) {
       const { ids: list, unknown, used } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids. Use search_catalog or list_packs.', unknown }
-      const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join })
+      const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join, has, hasPrereq: prereqFound })
       const enabled = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
       const requests = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
       for (const p of advancedPacksFor(enabled, catalog.pacotes)) requests.add(p.id)
@@ -244,15 +268,17 @@ export function createTools({ catalog, os = currentOS(process.platform), lang = 
     async open_in_app({ ids }) {
       const { ids: list, unknown } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids.', unknown }
-      const sent = await pedir(list, os)
-      return {
-        sent,
-        ids: list,
-        unknown,
-        message: sent
-          ? 'The Specialist Agent manager is showing the plan. The user confirms there before anything is installed.'
-          : `The Specialist Agent manager is not installed on this computer. Ask the user to install it from https://specialistagent.com.br (one command), or to run: npx specialist-agent abrir ${list.join(' ')}`,
+      if (list.length > MAX_REQUEST_IDS) return { error: `Too many items: ${list.length} after expanding the packs, and the manager takes at most ${MAX_REQUEST_IDS} per request. Send fewer ids.`, unknown }
+      const answer = await pedir(list, os)
+      const reason: AskResult = answer === true ? 'sent' : answer === false ? 'not-installed' : answer
+      const run = `npx specialist-agent abrir ${list.join(' ')}`
+      const messages: Record<AskResult, string> = {
+        sent: 'The Specialist Agent manager is showing the plan. The user confirms there before anything is installed.',
+        'not-installed': `The Specialist Agent manager is not installed on this computer. Ask the user to install it from https://specialistagent.com.br (one command), or to run: ${run}`,
+        'not-started': `The Specialist Agent manager is installed, but it did not start. Ask the user to run: ${run} (and, if it still does not open: npx specialist-agent agente status).`,
+        refused: `The Specialist Agent manager is running, but it refused the request. Ask the user to run: ${run}`,
       }
+      return { sent: reason === 'sent', reason, ids: list, unknown, message: messages[reason] }
     },
   }
 }
