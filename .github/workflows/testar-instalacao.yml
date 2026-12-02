@@ -5,8 +5,9 @@ name: Testar a instalação
 # or instalar.sh) with it, checks the agent (only on 127.0.0.1, window with CSP, API rejecting whoever lacks the code,
 # shortcuts, autostart, the specialist-agent:// links, the user PATH on Windows and which Node it uses) and uninstalls,
 # checking that nothing is left. Each case puts the installer in a situation the user may have:
-# home folder with a space and an accent, Node 18 on the PATH (old: the installer downloads the official Node.js)
-# and Node from a version manager on the PATH (it moves: the installer also downloads the official one).
+# home folder with a space and an accent, Node 18 on the PATH, Node from a version manager on the PATH and a usable
+# system Node 24 on the PATH. In every case the installer downloads its own official Node.js and the agent must use it,
+# never the Node on the PATH (site/installers.md R3).
 on:
   workflow_call:
     inputs:
@@ -30,7 +31,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # node: the Node the agent must use in the end (sistema: the one on the PATH; proprio: the one the installer downloads).
+          # node: the Node on the PATH when installing (sistema: a usable Node 24, which the installer must NOT use;
+          # proprio: an unusable or moving one). The agent always ends on the Node the installer downloads. The values
+          # stay as they are: they name the jobs, which are required checks.
           # casa: acento replaces the home folder (HOME or USERPROFILE) with one that has a space and an accent.
           # antes: what goes in front of the PATH only in the install step (node18, or nvm: a node in ~/.nvm).
           - os: ubuntu-latest
@@ -40,6 +43,7 @@ jobs:
             node: proprio
             antes: nvm
           # The most common real user: a Windows account with an accent in the name and no usable Node (own Node in that folder).
+          # The "sistema" cases have Node 24 from setup-node on the PATH: the check fails if the agent ends up on it.
           - os: windows-latest
             node: proprio
             antes: node18
