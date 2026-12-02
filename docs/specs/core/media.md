@@ -29,8 +29,8 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 
 - `packages/core/src/media.ts:35`, `:43`, `:49` — `PLAYER_ORIGINS`, `videoPlatform`, `videoPlayer`
 - `packages/core/src/media.ts:59`, `:66` — `videosToShow`, `packVideos`
-- `scripts/validate.mjs:68` — `validatePreview`
-- `scripts/validate.mjs:109` — `validateVideos`
+- `scripts/validate.mjs:79` — `validatePreview`
+- `scripts/validate.mjs:120` — `validateVideos`
 - `apps/web/src/lib/csp.ts:8` — the site's `frame-src`
 - `apps/web/src/features/media/VideoCard.tsx:13` — video card and list on the site
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — preview and card in the manager

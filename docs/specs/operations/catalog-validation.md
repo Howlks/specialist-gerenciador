@@ -14,7 +14,7 @@ R3. `repo` in the `dono/nome` format. `kind`, `cats`, `env` and `need` must exis
 R4. Every repository must have an entry in `data/estatisticas.json`.
 R5. Each prerequisite needs an explanation in `prerequisitosInfo`. The explanation in `en.prerequisitosInfo` is only required when the catalog has `en.prerequisitos`.
 R6. `poderes` and `en.poderes`: 2 to 4 sentences, up to 120 characters each.
-R7. Install by type: `cmd` with a non-empty list; `one` with `win` and `mac` as text, at least one of them with a command (an empty line means no command for that system: `core/catalog-validate-download.md` R21); `open` with some https page; `info` with a message; `pip` with `dir` and `pkgs` as text; `repo` and `skilldir` with an https `url` and `dir` as text.
+R7. Install by type: `cmd` with a non-empty list; `one` with `win` and `mac` as text, non-empty for every system the item supports in `os` (`mac` serves Mac and Linux), and at least one of them with a command (an empty line means no command for that system, so that system must be `0` in `os`: `core/catalog-validate-download.md` R21); `open` with some https page; `info` with a message; `pip` with `dir` and `pkgs` as text; `repo` and `skilldir` with an https `url` and `dir` as text.
 R8. `deps` and `req.from` point to items that exist.
 R9. Advanced use (item and pack): `avancado` can only be `1` or `true`; `risco` is required, 20 to 500 characters, with `en.risco`; `rede` only on an item, with `en.rede`, also 20 to 500. `risco` or `rede` without `avancado` is an error.
 R10. Videos (item and pack): 1 to 6; YouTube or Instagram `url`; `titulo` and `criador` up to 200 characters; `canal` from the same service; `verificado` (YYYY-MM-DD); `idioma` `pt` or `en`; no repeats and no unknown key. The old `video` field on the item is an error.
@@ -25,9 +25,9 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 ## Files
 
-- `scripts/validate.mjs:151` — `validateCatalog`
-- `scripts/validate.mjs:26` — `validateId`; `:35` — `validateAdvanced`
-- `scripts/validate.mjs:68` — `validatePreview`; `:109` — `validateVideos`; `:136` — `validateFilters`
+- `scripts/validate.mjs:162` — `validateCatalog`
+- `scripts/validate.mjs:37` — `validateId`; `:46` — `validateAdvanced`; `:24` — `validateOneLines`
+- `scripts/validate.mjs:79` — `validatePreview`; `:120` — `validateVideos`; `:147` — `validateFilters`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:38` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
@@ -35,6 +35,7 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 ## Tests
 
 - `apps/web/test/data.test.ts` — inconsistent catalog stops the build, advanced use, ids and filters
+- `packages/core/test/core.test.ts:324` — the `one` rule of R7: an empty line only for a system off in `os`
 - `apps/web/test/media.test.tsx` — preview (`:29-46`), videos and the old `video` field, and the whole catalog passing the rules (`:133-137`)
 - `npm test` runs the script on the real catalog
 

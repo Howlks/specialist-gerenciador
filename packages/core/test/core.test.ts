@@ -321,17 +321,22 @@ describe('core', () => {
     ok(broken((x) => { x.itens[1].id = x.itens[0].id }).length > 0, 'recusa id repetido')
     for (const id of ['sa-x', 'plug-y', 'pac-z']) ok(broken((x) => { x.itens[0].id = id }).some((p) => p.includes('código de setup')), `rejects the item id ${id}, read as a setup code`)
     ok(broken((x) => { x.pacotes[0].id = 'pac-y' }).some((p) => p.includes('código de setup')), 'rejects a pack id read as a setup code')
-    // The build validation (scripts/validate.mjs): `one` needs both lines as text, and at least one with a command.
+    // The build validation (scripts/validate.mjs): `one` needs both lines as text, at least one with a command,
+    // and an empty line only for a system turned off in `os`.
     const source = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'data', 'catalogo.json'), 'utf8'))
-    const oneWith = (win: unknown, mac: unknown) => {
+    const oneWith = (win: unknown, mac: unknown, os?: Record<string, number>) => {
       const copy = structuredClone(source)
       copy.itens[0].i = { t: 'one', win, mac }
+      if (os) copy.itens[0].os = os
+      else delete copy.itens[0].os
       return validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${copy.itens[0].id}`))
     }
-    eq(oneWith('', 'brew install x'), [], 'one with only the Mac line passes')
-    eq(oneWith('winget install x', ''), [], 'one with only the Windows line passes')
-    ok(oneWith('', ' ').length > 0, 'one with no command for any system is refused')
-    ok(oneWith(undefined, 'brew install x').length > 0, 'one without the win key is refused')
+    eq(oneWith('', 'brew install x', { win: 0 }), [], 'one with only the Mac line passes when Windows is off')
+    eq(oneWith('winget install x', '', { mac: 0, linux: 0 }), [], 'one with only the Windows line passes when Mac and Linux are off')
+    ok(oneWith('', 'brew install x').length > 0, 'one with an empty Windows line on an item that supports Windows is refused')
+    ok(oneWith('winget install x', '', { mac: 0 }).length > 0, 'one with an empty Mac line on an item that supports Linux is refused')
+    ok(oneWith('', ' ', { win: 0, mac: 0, linux: 0 }).length > 0, 'one with no command for any system is refused')
+    ok(oneWith(undefined, 'brew install x', { win: 0 }).length > 0, 'one without the win key is refused')
     eq(catalogUrl({ site: 'https://exemplo.com.br/' }, {}), 'https://exemplo.com.br/catalog.json', 'endereço vem do campo site')
     eq(catalogUrl({ site: 'https://exemplo.com.br' }, { SPECIALIST_CATALOG_URL: 'https://outro.com/c.json' }), 'https://outro.com/c.json', 'SPECIALIST_CATALOG_URL tem prioridade')
     eq(catalogUrl({ site: undefined }, {}), null, 'sem endereço, não atualiza')

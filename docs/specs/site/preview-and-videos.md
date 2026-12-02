@@ -48,8 +48,8 @@ R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the it
 - `packages/core/src/media.ts:37` — accepted links, player, order and pack videos
 - `apps/web/src/features/media/Preview.tsx:21` — preview, credit and empty state
 - `apps/web/src/features/media/VideoCard.tsx:13` — card, player and list
-- `scripts/validate.mjs:68` — preview rules
-- `scripts/validate.mjs:109` — video rules
+- `scripts/validate.mjs:79` — preview rules
+- `scripts/validate.mjs:120` — video rules
 - `apps/web/src/features/setup/SetupRow.tsx:26` — tutorial in My setup
 - `apps/web/src/features/setup/youtube.ts:10` — tutorial link or search
 
@@ -61,7 +61,7 @@ R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the it
 
 - No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist.
 - The site does not check the preview `src` on screen: it trusts the build's `npm run validar`.
-- The preview folder is not tied to the item or pack id, although the message says `/previas/<id>/` (`scripts/validate.mjs:58`, `scripts/validate.mjs:77`).
-- "Different" only compares `src`: the same image with another name passes (`scripts/validate.mjs:85`).
-- `clipe.segundos` is only declared: nobody measures the real length of the file (`scripts/validate.mjs:89`).
-- A pack accepts up to 6 `videos` in validar (`scripts/validate.mjs:105`), but the screen cuts at 4 without a warning (`packages/core/src/media.ts:67`).
+- The preview folder is not tied to the item or pack id, although the message says `/previas/<id>/` (`scripts/validate.mjs:69`, `scripts/validate.mjs:88`).
+- "Different" only compares `src`: the same image with another name passes (`scripts/validate.mjs:96`).
+- `clipe.segundos` is only declared: nobody measures the real length of the file (`scripts/validate.mjs:100`).
+- A pack accepts up to 6 `videos` in validar (`scripts/validate.mjs:116`), but the screen cuts at 4 without a warning (`packages/core/src/media.ts:67`).

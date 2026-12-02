@@ -10,7 +10,8 @@ import { videoPlatform } from "../packages/core/src/media.ts";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
-  // An empty line means "no command for this system" (the plan skips the item there); at least one system needs one.
+  // An empty line means "no command for this system" (the plan skips the item there); at least one system needs one,
+  // and validateOneLines requires it to be off in "os".
   one: (i) => typeof i.win === "string" && typeof i.mac === "string" && Boolean(i.win.trim() || i.mac.trim()),
   open: (i) => [i.win, i.mac].some((u) => typeof u === "string" && u.startsWith("https://")),
   info: (i) => typeof i.msg === "string" && i.msg.trim(),
@@ -18,6 +19,16 @@ const INSTALL_TYPES = {
   repo: (i) => typeof i.url === "string" && i.url.startsWith("https://") && typeof i.dir === "string",
   skilldir: (i) => typeof i.url === "string" && i.url.startsWith("https://") && typeof i.dir === "string",
 };
+// A "one" item needs a command for every system it supports: "win" for Windows, "mac" for Mac and for Linux
+// (the core plan uses the Mac line on Linux). A system turned off in "os" (0) may have an empty line.
+export function validateOneLines(item, where) {
+  const on = (os) => item.os?.[os] !== 0 && item.os?.[os] !== false;
+  const errors = [];
+  if (on("win") && !String(item.i?.win ?? "").trim()) errors.push(`${where}: "i.win" vazio, mas o item vale para Windows (ponha "os": { "win": 0 } ou o comando)`);
+  if ((on("mac") || on("linux")) && !String(item.i?.mac ?? "").trim()) errors.push(`${where}: "i.mac" vazio, mas o item vale para Mac ou Linux (ponha "os": { "mac": 0, "linux": 0 } ou o comando)`);
+  return errors;
+}
+
 const REQUIRED = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "lvl", "i", "run"];
 
 // Item or pack id: the same format the setup codes accept, and never with the start of a code
@@ -176,6 +187,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize }
     const check = INSTALL_TYPES[item.i?.t];
     if (!check) errors.push(`${where}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!check(item.i)) errors.push(`${where}: instalação "${item.i.t}" incompleta`);
+    else if (item.i.t === "one") errors.push(...validateOneLines(item, where));
     if (estatisticas && !estatisticas.repos[item.repo]) errors.push(`${where}: sem estatísticas para ${item.repo}`);
     errors.push(...validateAdvanced(item, where), ...validateFilters(item, where));
   }
