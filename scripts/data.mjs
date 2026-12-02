@@ -33,9 +33,32 @@ export async function npmVersion(f = globalThis.fetch, ms = 5000) {
   }
 }
 
+/**
+ * The Pix key goes as is into the BR Code (apps/web/src/features/support/pix.ts), so a typo would make a code that pays
+ * no one: it must be a CPF (11 digits), a CNPJ (14 digits), an e-mail, a +55 phone or a random key (UUID), up to 77
+ * characters. CPF and CNPJ go with digits only.
+ */
+export function checkSupportConfig(apoio) {
+  const pix = apoio && typeof apoio === "object" && apoio.pix && typeof apoio.pix === "object" ? apoio.pix : {};
+  const key = typeof pix.chave === "string" ? pix.chave.trim() : "";
+  if (!key) return [];
+  const ok =
+    key.length <= 77 &&
+    (/^\d{11}$/.test(key) ||
+      /^\d{14}$/.test(key) ||
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(key) ||
+      /^\+55\d{10,11}$/.test(key) ||
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key));
+  if (ok) return [];
+  const digits = key.replace(/[.\-/\s]/g, "");
+  if (/^\d{11}$|^\d{14}$/.test(digits))
+    return [`apoio.pix.chave: write the ${digits.length === 11 ? "CPF" : "CNPJ"} with digits only, without dots, dash or slash ("${digits}").`];
+  return ["apoio.pix.chave: not a Pix key. Use a CPF or CNPJ (digits only), an e-mail, a phone as +55 with the area code, or a random key (UUID)."];
+}
+
 /** Checks everything and returns the public files. Throws an error with the list of problems. */
 export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, agora = new Date() }) {
-  const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos), ...checkCoursesConfig(config.cursos)];
+  const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos), ...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio)];
   if (errors.length) throw new Error(`${errors.length} problema(s):\n- ` + errors.join("\n- "));
   return {
     catalogo: buildPublicCatalog({ catalogo, estatisticas, config }),

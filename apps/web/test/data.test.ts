@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { generateData, main, npmVersion } from '../../../scripts/data.mjs'
+import { checkSupportConfig, generateData, main, npmVersion } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
@@ -84,6 +84,16 @@ describe('data build', () => {
     expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: jwt('service_role') }).some((e: string) => e.includes('service_role'))).toBe(true)
     expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_secret_abc' }).length).toBeGreaterThan(0)
     expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_publishable_abc' })).toEqual([])
+  })
+  it('the Pix key must be a CPF, CNPJ, e-mail, +55 phone or random key; another value stops the build (support R20)', () => {
+    const pix = (chave: string) => checkSupportConfig({ pix: { chave } })
+    for (const ok of ['', '12345678909', '12345678000195', 'apoio@example.org', '+5511987654321', '+551133334444', '123e4567-e89b-12d3-a456-426614174000']) expect(pix(ok)).toEqual([])
+    for (const bad of ['fulano', '1234', '+1 555 0100', '11987654321x', 'a@b', `${'a'.repeat(70)}@example.org`]) expect(pix(bad)).toHaveLength(1)
+    expect(pix('123.456.789-09')[0]).toContain('digits only')
+    expect(pix('12.345.678/0001-95')[0]).toContain('CNPJ')
+    expect(checkSupportConfig(undefined)).toEqual([])
+    const base = { catalogo: { itens: [], pacotes: [] }, estatisticas: {}, config: { apoio: { pix: { chave: 'fulano' } } } }
+    expect(() => generateData(base as never)).toThrow(/apoio\.pix\.chave/)
   })
   it('npm: only version 3 or newer counts; without internet it is "not published"', async () => {
     const response = (version: string) => (async () => new Response(JSON.stringify({ version }))) as unknown as typeof fetch

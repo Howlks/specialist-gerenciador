@@ -1,6 +1,6 @@
 # Support (Pix and GitHub Sponsors)
 
-> Status: partial · Area: site
+> Status: ready · Area: site
 
 ## What it does
 Shows how to support the project: Pix with a QR code generated in the browser, GitHub Sponsors, other links and marked affiliates.
@@ -21,12 +21,12 @@ R11. Affiliate links always show marked, with `rel="sponsored"` and the notice, 
 R12. There are no ads and no Pro for sale. Pro and the courses only show as "em breve" ("Coming soon") on `/apoie`.
 R13. The footer always shows the link to `/apoie`, with or without support turned on.
 R14. The Pix key shows as text ("Chave Pix: …" ("Pix key: …")). The copy button, if the clipboard fails, selects the field and shows a toast.
-R15. The window with nothing turned on shows "O apoio ainda não foi configurado." ("Support isn't set up yet."). It always carries the "Ver todas as formas de apoiar" ("See every way to support") link to `/apoie`.
+R15. The window always carries the "Ver todas as formas de apoiar" ("See every way to support") link to `/apoie`. It only opens with some support turned on (R2), so it has no empty state.
 R16. An `outros` link with no name shows as "Outro jeito de apoiar" ("Another way to support"), on the page and in the window.
 R17. Affiliates on `/apoie`: "GPU na nuvem" ("Cloud GPU") in both languages; Amazon and the parts store only in Portuguese. With none, it shows "Nenhum programa de afiliado está ligado agora." ("No affiliate program is active right now.")
 R18. The affiliate notice is `en.avisoAfiliado` in English (if present), else `afiliados.aviso`, else the default text `afil.default`.
 R19. `/apoie` also shows "Outras formas de ajudar" ("Other ways to help") (star on the repository, `/setup` and the `CONTRIBUTING.md` of `v3`) and the link to the transparency page.
-R20. The Pix key is not validated: any non-empty text turns Pix on.
+R20. The Pix key must be a CPF or CNPJ (digits only), an e-mail, a `+55` phone or a random key (UUID), up to 77 characters; another value stops the build, and a CPF or CNPJ with dots, dash or slash gets an error that says to write the digits only. An empty key leaves Pix off.
 R21. The legal pages (transparency, terms and privacy) name only the support channels turned on here; with none, they say donations are not open yet (`site/legal-pages.md` R21).
 
 ## Files
@@ -38,6 +38,7 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - `apps/web/src/features/layout/Footer.tsx:41` — fixed link to `/apoie`
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — drawer affiliates
 - `apps/web/src/lib/config.ts:80` — `hasSupport`
+- `scripts/data.mjs:41` — `checkSupportConfig`, the Pix key check at build time
 - `apps/web/src/lib/external-scripts.ts:40` — local QR code and `copiar`
 
 ## Tests
@@ -45,9 +46,8 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - `apps/web/test/components.test.tsx` — `/apoie` with and without Pix, Sponsors and affiliate; footer link; top button hidden without support (only `Header`)
 - `apps/web/test/texts.test.ts` — "em breve" only on the Apoie page
 - `apps/web/test/legal.test.ts` — the legal pages name only the channels turned on (R21)
+- `apps/web/test/data.test.ts` — the accepted and refused Pix keys, and the build stopping on a wrong one (R20)
 - No test: `SupportBanner`, the `Terminal` support button, the window, the on-demand QR loading and the drawer affiliates.
 
 ## Known failures
-- `.github/FUNDING.yml` points to `/apoie`, which today only shows "em breve".
-- The Pix key is not validated (`apps/web/src/lib/config.ts:55`, `apps/web/src/features/support/pix.ts:33`): a wrong key generates a BR Code with no error on screen.
-- The message "O apoio ainda não foi configurado." (`apps/web/src/features/support/SupportDialog.tsx:65`) does not show in practice: every button that opens the window requires `hasSupport`.
+- Waits on the owner turning on a support channel in `apoio`: `.github/FUNDING.yml` points to `/apoie`, which today only shows "em breve".

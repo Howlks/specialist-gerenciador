@@ -37,7 +37,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 - `packages/core/src/referencia.ts` (new) — `TEMA_REFERENCIA`, `DIAS_FONTE_VELHA`, `referenciaDoPack` (R6)
 - `packages/core/src/catalog.ts:91-100` — `fonte` in `validateCatalog` (R5); `packages/core/src/filters.ts:365-387` — pack search (R7)
 - `packages/core/src/types.ts:95`, `apps/web/src/lib/catalog/types.ts:138`, `apps/gerenciador/src/shared/catalog.ts:64` — new `Pack` fields
-- `scripts/validate.mjs:187-197` — pack with `fonte` (R1 to R3), `hoje` and the list of stale sources (R4); `scripts/data.mjs:38` — passes `agora`
+- `scripts/validate.mjs:187-197` — pack with `fonte` (R1 to R3), `hoje` and the list of stale sources (R4); `scripts/data.mjs:61` — passes `agora`
 - `data/catalogo.json` — `temas.referencia` and `en.temas.referencia` (R3)
 - `apps/web/src/features/packs/PackCard.tsx:61-69` — tag and source block (R9, R10); `apps/web/src/lib/i18n/texts/packs.ts` — texts
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24-64` — the same on the card; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
@@ -56,7 +56,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 ## Known failures
 
 - No pack has `fonte`, `resumo` or `fora` today (`data/catalogo.json:7558`): the feature starts invisible (R8). The first batch is curation work, with each source checked and dated; this spec lists no people.
-- `validateCatalog` does not receive the date (`scripts/validate.mjs:151`) and `generateData` does not pass `agora` to it (`scripts/data.mjs:38`): without R4, the date check would depend on the machine's clock.
+- `validateCatalog` does not receive the date (`scripts/validate.mjs:151`) and `generateData` does not pass `agora` to it (`scripts/data.mjs:61`): without R4, the date check would depend on the machine's clock.
 - The chosen theme does not go into the URL (`site/packs.md`, "Known failures"): the link to the setup list does not open the theme. `?pack=<id>` opens a setup (`site/packs.md` R15).
 - The `list_packs` description hardcodes the 7 current themes (`packages/cli/src/mcp/tools.ts:93`).
 - No color of its own for `referencia` in `THEME_COLOR` (`apps/web/src/lib/catalog/index.ts:28-36`): it uses the default gray of `themeColor`.

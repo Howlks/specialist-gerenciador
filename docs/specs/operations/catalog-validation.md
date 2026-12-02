@@ -29,7 +29,7 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 - `scripts/validate.mjs:26` — `validateId`; `:35` — `validateAdvanced`
 - `scripts/validate.mjs:68` — `validatePreview`; `:109` — `validateVideos`; `:136` — `validateFilters`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
-- `scripts/data.mjs:38` — runs the validation in the data build
+- `scripts/data.mjs:61` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
 
 ## Tests
