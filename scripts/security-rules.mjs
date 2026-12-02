@@ -31,7 +31,7 @@ const FINDING_LEVEL = {
 };
 
 // Goes up when the scan rules change: the scan redoes every repository, even without a new commit.
-export const RULES_VERSION = 2;
+export const RULES_VERSION = 3;
 
 // Downloads a script from the internet and runs it right away, without the user reading it.
 const PIPE = /(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*\|\s*(iex|Invoke-Expression)\b/i;
@@ -254,10 +254,11 @@ export function scanFile(filePath, text, repo = "") {
 
 // ---------- packages the item downloads and runs right away (npx, uvx) ----------
 
-const NPX = /\b(?:npx|bunx|pnpm\s+dlx)\s+((?:-[\w-]+\s+)*)((?:@[\w.-]+\/)?[a-zA-Z0-9][\w.-]*)(?:@([\w.-]+))?/g;
-const UVX = /\buvx\s+((?:(?:--python|-p|--with|--index-url|--extra-index-url|--index)\s+\S+\s+|-(?!-from\b)[\w-]+\s+)*)(?:--from\s+(\S+)\s+)?(?:-[\w-]+\s+)*([a-zA-Z0-9][\w.-]*)(?:==([\w.]+))?/g;
+const NPX = /\b(?:npx|bunx|pnpm\s+dlx)\s+((?:-[\w-]+\s+)*)((?:@[\w.-]+\/)?[a-zA-Z0-9][\w.-]*)(?:@([\w.-]+))?(?![\w.\-:+/])/g;
+const UVX = /\buvx\s+((?:(?:--python|-p|--with|--index-url|--extra-index-url|--index)\s+\S+\s+|-(?!-from\b)[\w-]+\s+)*)(?:--from\s+(\S+)\s+)?(?:-[\w-]+\s+)*([a-zA-Z0-9][\w.-]*)(?:==([\w.]+))?(?![\w.\-:+/])/g;
 
-// npm and PyPI packages cited in a command text. Local paths and git addresses are left out.
+// npm and PyPI packages cited in a command text. Local paths and git or URL addresses are left out: a name followed by
+// ":", "+" or "/" (github:owner/repo, git+https://..., https://..., owner/repo) is not a registry package.
 export function packagesOf(text) {
   const list = [];
   const joinPackage = (eco, nome, version) => {
@@ -308,6 +309,64 @@ export function packageFindings(pkg, info = {}, today = Date.now()) {
   if (created && today - created < 30 * 864e5) findings.push({ id: "pacote-recente", nivel: "atencao", pacote: name });
   else if (published && today - published < 7 * 864e5) findings.push({ id: "pacote-recente", nivel: "info", pacote: name });
   return findings;
+}
+
+const WEIGHT = { risco: 0, atencao: 1, info: 2 };
+export const bySeverity = (a, b) => (WEIGHT[a.nivel] ?? 1) - (WEIGHT[b.nivel] ?? 1);
+
+// The "pacote" label of a package's findings, without the version: npm:<name> or pypi:<name>.
+const packageLabel = (pkg) => `${pkg.eco === "npm" ? "npm" : "pypi"}:${pkg.nome}`;
+const ofPackage = (finding, pkg) => {
+  const label = packageLabel(pkg);
+  return typeof finding.pacote === "string" && (finding.pacote === label || finding.pacote.startsWith(label + "@"));
+};
+
+// Package findings of a repository after a run: the fresh ones, plus the previous ones of each package that was not
+// answered this time (registry or OSV down, or past the limit per repository). A network error must not erase an alert;
+// the next answered run replaces them.
+export function mergePackageFindings(previous = [], fresh = [], unanswered = []) {
+  const merged = previous.filter((a) => unanswered.some((p) => ofPackage(a, p)));
+  for (const a of fresh) if (!merged.some((b) => b.id === a.id && b.pacote === a.pacote)) merged.push(a);
+  return merged;
+}
+
+// The record of a repository in data/seguranca.json with the package findings of this run. The code findings and an
+// error ("erro": "clone") stay: a repository that could not be downloaded still carries its package findings.
+export function withPackageFindings(before, fresh, unanswered, pacotes, max = 12) {
+  const previous = before.achados || [];
+  const fromCode = previous.filter((a) => !a.pacote);
+  const fromPackages = mergePackageFindings(previous.filter((a) => a.pacote), fresh, unanswered);
+  return { record: { ...before, achados: [...fromCode, ...fromPackages].sort(bySeverity).slice(0, max), pacotes }, fromPackages };
+}
+
+const joinPackages = (...lists) => {
+  const list = [];
+  for (const p of lists.flat()) if (!list.some((x) => x.eco === p.eco && x.nome === p.nome)) list.push(p);
+  return list;
+};
+
+// Packages to check per repository: those of the install commands of every catalog item of the repository plus those
+// of its scanned files. With `only`, the repositories of the selected items. A repository whose record still carries
+// package findings is visited even when it no longer cites any package, so the check drops those findings.
+export function packagesByRepo(itens, conteudo = {}, only = null) {
+  const byRepo = new Map();
+  for (const repo of new Set(itens.filter((m) => !only || only.has(m.id)).map((m) => m.repo))) {
+    const record = conteudo[repo];
+    const list = joinPackages(...itens.filter((m) => m.repo === repo).map(itemPackages), record?.pacotes || []);
+    if (list.length || (record?.achados || []).some((a) => a.pacote)) byRepo.set(repo, list);
+  }
+  return byRepo;
+}
+
+// The record of a repository after a new scan. The package findings of the previous record stay until the package
+// check answers again (with SA_NO_NET=1 it does not run), but only for a package the repository still cites: in its
+// scanned files (scan.pacotes) or in its install commands (`cited`). A clone error keeps them all, since nothing was read.
+export function rescanRecord(before, scan, { today, commit = null, cited = [], rules, max = 12 }) {
+  const packagesBefore = (before?.achados || []).filter((a) => a.pacote);
+  if (scan.erro) return { verificadoEm: today, erro: scan.erro, ...(packagesBefore.length ? { achados: packagesBefore } : {}), ...(before?.pacotes ? { pacotes: before.pacotes } : {}) };
+  const stillCited = joinPackages(scan.pacotes || [], cited);
+  const kept = packagesBefore.filter((a) => stillCited.some((p) => ofPackage(a, p)));
+  return { verificadoEm: today, commit, regras: rules, achados: [...scan.achados, ...kept].sort(bySeverity).slice(0, max), pacotes: scan.pacotes };
 }
 
 // A plugin with hooks runs on its own on every Claude action: it is not a danger, but the user should know.

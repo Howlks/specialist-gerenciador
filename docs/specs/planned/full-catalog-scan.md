@@ -9,7 +9,7 @@ The daily code read starts covering every catalog item, not only `plugin`, `mod`
 ## Rules
 
 **What is read**
-R1. Every item has its repository (`item.repo`) scanned, of any type, including `app`, `lib` and `cli`: today 62 of the 142 repositories, with 80 missing (82 items). `shouldScan` (`scripts/security-rules.mjs:319`) applies to all and the seal uses the scan result, not only the package findings (`scripts/public-catalog.mjs:15-17`). Changes `operations/catalog-security.md` R4 and R13 and `operations/data-pipeline.md` R15.
+R1. Every item has its repository (`item.repo`) scanned, of any type, including `app`, `lib` and `cli`: today 62 of the 142 repositories, with 80 missing (82 items). `shouldScan` (`scripts/security-rules.mjs:378`) applies to all and the seal uses the scan result, not only the package findings (`scripts/public-catalog.mjs:15-17`). Changes `operations/catalog-security.md` R4 and R13 and `operations/data-pipeline.md` R15.
 R2. `.rb`, `.go`, `.rs` and `.php` go into `CODE` and go through the code patterns of `operations/catalog-security.md` R9, with what each language uses. `_test.go` and `spec/` stay out, like `test/`.
 
 - `credenciais` (only on the line that reads the file): Go `os.ReadFile`, `ioutil.ReadFile`, `os.Open`; Ruby `File.read`, `File.open`, `IO.read`; Rust `fs::read`, `fs::read_to_string`, `File::open`; PHP `file_get_contents`, `fopen`, `readfile`.
@@ -40,8 +40,8 @@ R14. The run that reads the 142 repositories again is manual and local (`node sc
 
 ## Files
 
-- `scripts/security-rules.mjs:153-154` — `CODE` and `IGNORE` (R2, R4); `:158-170` — `PATTERNS` and `READS_FILE` (R2); `:8` — `FINDING_LEVEL` (R12); `:34` — `RULES_VERSION` (R9); `:137` — `conteudo` check (R7); `:183` — `isRelevant` (R3); `:319` — `shouldScan` (R1); new functions for `package.json`, binaries and `fonte` (R3, R5, R9)
-- `scripts/security.mjs:95-127` — `scanRepo`: counters, read order and cited file (R4, R6, R9); `:179` and `:189` — which repositories and when to skip (R1, R8); `:199` — writes `leitura` and `pulado` (R8, R9)
+- `scripts/security-rules.mjs:153-154` — `CODE` and `IGNORE` (R2, R4); `:158-170` — `PATTERNS` and `READS_FILE` (R2); `:8` — `FINDING_LEVEL` (R12); `:34` — `RULES_VERSION` (R9); `:137` — `conteudo` check (R7); `:183` — `isRelevant` (R3); `:378` — `shouldScan` (R1); new functions for `package.json`, binaries and `fonte` (R3, R5, R9)
+- `scripts/security.mjs:95-127` — `scanRepo`: counters, read order and cited file (R4, R6, R9); `:176` and `:186` — which repositories and when to skip (R1, R8); `:196-198` — writes `leitura` and `pulado` (R8, R9)
 - `scripts/public-catalog.mjs:13-22` — `sealOf`: `seg.leitura`, `cobertura` and `via` (R1, R10)
 - `data/config.json:13` — `curadoria.limiteTamanhoKb` (new) (R8)
 - `apps/web/src/lib/catalog/types.ts:83` — `Security` type with `leitura`; `apps/web/src/features/security/security.ts:34` — `securityTip` (R13); `apps/web/src/features/security/SecuritySection.tsx:33` — block (R11)
@@ -52,13 +52,13 @@ R14. The run that reads the 142 repositories again is manual and local (`node sc
 ## Tests
 
 - **Read:** `tests/test-security.mjs` — R2: one line per language and per finding gives the finding, the same line in a comment or only quoted does not, and `_test.go` and `spec/` are not included; R3 and R4: `postinstall` gives `pos-instalacao`, `curl https://x.example/i.sh | sh` in the script gives `baixa-e-executa`, the cited file inside `vendor/` is read; R5: `.exe` gives `binario` and is not read. R1: an `app` item with a record has the findings in the seal.
-- **Coverage:** `tests/test-security.mjs` — R6 with 1,600 test files, in the R6 order; R7: `conteudo` is `null` with 0 read, `pulado` and `erro`; R8: a size above the limit does not clone; R9 and R10: `cobertura` and `via` in the four cases, and `seg.nivel` the same with and without a partial read. For `scanRepo` to receive the URL and be exported, and for the loose call of `main()` to go away (`scripts/security.mjs:214`), the change that phase 2 asks for applies.
+- **Coverage:** `tests/test-security.mjs` — R6 with 1,600 test files, in the R6 order; R7: `conteudo` is `null` with 0 read, `pulado` and `erro`; R8: a size above the limit does not clone; R9 and R10: `cobertura` and `via` in the four cases, and `seg.nivel` the same with and without a partial read. For `scanRepo` to receive the URL and be exported, and for the loose call of `main()` to go away (`scripts/security.mjs:213`), the change that phase 2 asks for applies.
 - **Screens:** `apps/web/test/security.test.tsx` (new) — R11 and R13 in the three `cobertura` cases and without `seg.leitura`; `apps/web/test/texts.test.ts` — R12: new ids and texts in both languages, without "Programas não passam" (it pins 22 ids today; phase 2 takes it to 25); `apps/gerenciador/tests/interface/app.test.tsx` — R11 in the drawer; `apps/gerenciador/tests/agente/textos.test.ts` — new `sega.<id>` keys.
 
 ## Known failures
 
 - With 0 files read, `conteudo` stays `true`: the math only looks at the findings (`scripts/security-rules.mjs:137`). A repository with only `.rb` or `.go` comes out with the green mark.
-- What is not read is not counted: size and `isRelevant` discard silently (`scripts/security.mjs:108`), the 1,500 cut follows the tree order (`:112`) and `arquivos` only goes to the log (`:202`, `:199`).
+- What is not read is not counted: size and `isRelevant` discard silently (`scripts/security.mjs:108`), the 1,500 cut follows the tree order (`:112`) and `arquivos` only goes to the log (`:201`, `:196-198`).
 - The seal text says "Programas não passam por essa leitura" ("Apps aren't scanned this way") (`apps/web/src/lib/i18n/texts/security.ts:41`), and the manager's states "Código varrido sem envio de dados nem comandos destrutivos" ("Code scanned: no data sending, no destructive commands") (`apps/gerenciador/src/interface/src/i18n/pt/base.ts:27`).
 - `claude-code` and `burp-suite` (types `cli` and `app`) share a repository with a scanned item, but their seal discards the result (`scripts/public-catalog.mjs:15`).
 - Nothing limits the clone size: `gh.tamanho` is not read (`scripts/security.mjs:98`); 40 of the 80 new repositories are over 50 MB and 3 over 1 GB.

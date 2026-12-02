@@ -20,7 +20,7 @@ R9. The edit history comes from the GraphQL API, which requires `GITHUB_TOKEN`. 
 R10. Reads up to 5 pages of 50 issues. From each one: the first 20 labels, the last 50 edits of the text and the last 100 label and title change events.
 R11. Output: `{ versao: 1, packs: [{ numero, titulo, autor, url, criadoEm, itens }] }`, from the highest number to the lowest. `criadoEm` goes out as `AAAA-MM-DD` (empty if the date does not have that format) and an invalid `numero` becomes 0.
 **Action**
-R12. Triggers: an issue with the `pack` label that changes (label, edit, close, reopen), cron `23 8 * * *` and "Run workflow". Removing the `pack` label does not trigger it, because the issue no longer has the label. Issue and cron runs only happen with `SA_AUTOMACAO=ligada`. "Run workflow" always runs.
+R12. Triggers: an issue with the `pack` label that changes (label, edit, close, reopen), cron `23 8 * * *` and "Run workflow". Removing the `pack` label also triggers it, so the pack leaves the showcase on that run. Issue and cron runs only happen with `SA_AUTOMACAO=ligada`. "Run workflow" always runs.
 R13. An edit to an approved issue by someone without write permission: removes `aprovado`, adds `em-analise` and comments in Portuguese and English.
 R14. The issue data reaches the script through an environment variable, never pasted into the command.
 R15. If `data/comunidade.json` changed, it commits and pushes as `github-actions[bot]`. Without a change, it does not commit.
@@ -28,6 +28,7 @@ R16. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurren
 R17. The repository it reads comes from `comunidade.repositorio` in `data/config.json`, as `dono/repo` or a GitHub address. Empty or invalid, it uses `Howlks/specialist-gerenciador`.
 R18. "Publicar o site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMACAO=ligada`, even if the showcase ran through "Run workflow" and even without a change in the file.
 R19. On every run, the Action creates or forces the `pack` and `aprovado` labels, with a fixed color and description.
+R20. A community pack has no seal of its own: each item keeps its catalog seal and advanced-use warning.
 
 ## Files
 
@@ -47,9 +48,5 @@ R19. On every run, the Action creates or forces the `pack` and `aprovado` labels
 ## Known failures
 
 - Depends on a public repository with issues: today the repository is private and the showcase receives nothing.
-- A community pack has no check of its own: the seal of each catalog item is what counts.
 - The four giscus fields are empty (`data/config.json:42-47`): the comments stay hidden (`apps/web/src/lib/config.ts:75`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:18-22`).
-- On the `v3` and `origin/v3` branches, `.github/workflows/comunidade.yml:22` does not have the `SA_AUTOMACAO` gate: the Action runs every day. On the `docs/spec-gaps` branch the gate exists (`.github/workflows/comunidade.yml:26`).
-- With `SA_AUTOMACAO` off, "Run workflow" writes the showcase commit, but the site is not published (`.github/workflows/publicar-site.yml:33`). With it on, the site is published after every successful run, even without a change.
-- Removing the `pack` label does not trigger the Action (`.github/workflows/comunidade.yml:26`): the pack only leaves the showcase on the next run.
 - An issue with `pack` after the 20th label disappears from the showcase (`scripts/community.mjs:73`). An approval older than the last 100 label and title events is lost and the pack is left out (`scripts/community.mjs:75`).

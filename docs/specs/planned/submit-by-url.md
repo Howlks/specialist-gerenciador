@@ -11,11 +11,11 @@ The user pastes the address of a GitHub repository in the "Sugerir um projeto" f
 **Address**
 R1. The Action reads only the text under the `### Repositório` heading of the issue body, up to the next `###` (the field label in `.github/ISSUE_TEMPLATE/sugerir-projeto.yml:9`). An issue without that heading, like "Candidatos da semana" (`curation-and-discovery.md` R14), gets no comment. Changes `curation-and-discovery.md` R19.
 R2. Accepted address: `https://github.com/<dono>/<repo>`, with optional `.git` and trailing `/`. `dono` matches `^[A-Za-z0-9-]{1,39}$`; `repo` matches `^[\w.-]{1,100}$` and is not `.` or `..`. Another host (also `github.com.outro.example`), `http`, user or port, `www`, a path after the repository (`/tree/main/x`), `?`, `#` and spaces are rejected. The comment states the accepted format and does not repeat what came in the issue.
-R3. A repository already in `data/catalogo.json` (`repo` case-insensitive, like `scripts/discover.mjs:14`) or in `data/ignorados.json` is not cloned. The comment gives the item's `id`, or "já avaliado e fora do catálogo".
+R3. A repository already in `data/catalogo.json` (`repo` case-insensitive, like `scripts/discover.mjs:103`) or in `data/ignorados.json` is not cloned. The comment gives the item's `id`, or "já avaliado e fora do catálogo".
 
 **Reading**
 R4. The reading follows `catalog-security.md` R4 (shallow clone without checkout, files up to 300 KB, at most 1,500, 180 s), but the commit is the clone's own `HEAD` (`git rev-parse HEAD`, 40 hex). Nothing from the repository runs or is installed, and the temporary folder is deleted at the end. A clone that fails (does not exist, is private or took more than 180 s) gives the comment "não deu para ler", with no retry. With more than 1,500 files of interest, the comment says how many were read and how many there were.
-R5. The GitHub facts come from a GraphQL query (`estrelas`, `licenca`, `push`, `arquivado`) and from the `contribuidores` count (like `scripts/update.mjs:107`). Without `GITHUB_TOKEN` or on error, the field comes out "não conferido" and the reading goes on.
+R5. The GitHub facts come from a GraphQL query (`estrelas`, `licenca`, `push`, `arquivado`) and from the `contribuidores` count (like `scripts/update.mjs:113`). Without `GITHUB_TOKEN` or on error, the field comes out "não conferido" and the reading goes on.
 
 **Components**
 R6. Outside the `IGNORE` folders (`scripts/security-rules.mjs:154`), detection lists by path: skill (each `SKILL.md`, with the folder name; at the root, the repository name); agent (`agents/<nome>.md`); command (`commands/<nome>.md`); connector (each `mcpServers` key in `.mcp.json` or in `.claude-plugin/plugin.json`); plugin (each `.claude-plugin/plugin.json` and each `plugins` entry in `.claude-plugin/marketplace.json`, by `name`). A marketplace entry whose `source` is not a folder of the repository itself comes out as "fora deste repositório" and is not read.
@@ -50,7 +50,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 - `.github/ISSUE_TEMPLATE/sugerir-projeto.yml:9` — the "Repositório" label is the key of R1; the description starts stating the format of R2 and that the Action comments
 - `package.json:29` — `propor` script and the new test in the `npm test` list
 - `docs/CURATION.md:13` and `CONTRIBUTING.md:13` — say that the suggestion gets the reading
-- Specs that change with it: `docs/specs/operations/curation-and-discovery.md` R19 and the failure "The candidate arrives with no security check at all" (it starts applying only to the weekly list); `docs/specs/operations/catalog-security.md` in Files (`scanRepo` exported). `community-showcase.md`, `site/community.md` and `core/catalog-format.md` do not change.
+- Specs that change with it: `docs/specs/operations/curation-and-discovery.md` R19 and R23 (the missing scan then applies only to the weekly list); `docs/specs/operations/catalog-security.md` in Files (`scanRepo` exported). `community-showcase.md`, `site/community.md` and `core/catalog-format.md` do not change.
 
 ## Tests
 
@@ -62,15 +62,15 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 
 ## Known failures
 
-- Nothing reacts to the suggestion: the form only adds the `curadoria` label (`.github/ISSUE_TEMPLATE/sugerir-projeto.yml:4`) and the field accepts any text (`:12-13`). The weekly list also arrives with no check (`.github/workflows/descobrir-projetos.yml:38-39`).
-- `scanRepo` is not exported, uses a fixed `https://github.com` (`scripts/security.mjs:98`) and `main()` runs on import (`:214`): no test calls it. This is the failure that `planned/security-phase-2.md` lists and closes: this spec builds on it.
+- Nothing reacts to the suggestion: the form only adds the `curadoria` label (`.github/ISSUE_TEMPLATE/sugerir-projeto.yml:4`) and the field accepts any text (`:12-13`). The weekly list also arrives with no check (`.github/workflows/descobrir-projetos.yml:39-45`).
+- `scanRepo` is not exported, uses a fixed `https://github.com` (`scripts/security.mjs:98`) and `main()` runs on import (`:213`): no test calls it. This is the failure that `planned/security-phase-2.md` lists and closes: this spec builds on it.
 - `INSTRUCTIONS` and `IGNORE` are private (`scripts/security-rules.mjs:152-154`), and `isRelevant` does not read `.claude-plugin/marketplace.json` (`scripts/security-rules.mjs:183`). Putting the file in `CONFIG` would change what the daily round scans and would require bumping `RULES_VERSION` (`scripts/security-rules.mjs:34`): reading it stays separate.
 - Component detection only exists for an installed folder (`apps/gerenciador/src/agente/claude.ts:154`, `packages/core/src/node/controlador/claude.ts:64`). Nothing lists the content of a remote repository.
-- `scripts/update.mjs:131-175` runs everything at the top level: the query (`:48-54`) and the contributor count (`:107`) cannot be imported, and `scripts/propor.mjs` needs its own copy.
+- `scripts/update.mjs` only exports the REST search and the merge: the GraphQL query (`scripts/update.mjs:45-51`) and the contributor count (`:113`) are private, so `scripts/propor.mjs` needs them exported or its own copy.
 - Not read or detected: a `SKILL.md` above 300 KB, a skill without `SKILL.md`, a command or agent outside `commands/` and `agents/`, a connector that is only an `npx` package without `.mcp.json`, and a marketplace's remote `source`.
 - The repository is private, and the issue of someone without access does not exist: the feature only works after it is opened up (same limitation as `operations/community-showcase.md`).
 - To confirm before building: whether the `opened` event already carries the label the form adds. If not, the trigger becomes `labeled`.
 - Outside this spec: a button on the site that opens the issue already filled with the URL, as `site/community.md` R10 does with the pack. No owning spec yet; it is the first to write after this one.
-- Outside this spec: the same reading on the weekly candidate list (`.github/workflows/descobrir-projetos.yml:38-39`). No owning spec yet; it comes after the button.
+- Outside this spec: the same reading on the weekly candidate list (`.github/workflows/descobrir-projetos.yml:39-45`). No owning spec yet; it comes after the button.
 - Outside this spec: a folder URL (`/tree/<ref>/<pasta>`) of a monorepo, which needs resolving the `ref` and limiting the reading to the folder; another host (GitLab, Codeberg) and `.zip`; a whole pack by URL. No owning spec yet.
 - Outside this spec: the Action opening a pull request with the card. It will not be done: it takes human review out of the path (R14).

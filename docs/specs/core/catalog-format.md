@@ -29,10 +29,10 @@ R15. A `dir` of `pip`, `repo` and `skilldir` outside `^[A-Za-z0-9._-]+$` or equa
 
 **What the build and the core fill in**
 
-R16. The build fills `os` (`win`, `mac`, `linux` at 1), and empty `deps` and `need` (`scripts/public-catalog.mjs:40-42`).
+R16. The build fills `os` (`win`, `mac`, `linux` at 1), and empty `deps` and `need` (`scripts/public-catalog.mjs:43-45`).
 R17. The core fills `limiteEstrelas` 500, `os`, `deps`, `need`, `cats`, `req` and a zeroed `gh` (`packages/core/src/catalog.ts:105-119`).
-R18. An item whose effective seal is `risco` (`seg.revisado.nivel` overrides `seg.nivel`) and that has no `avancado` gets `avancado: 1`, `risco` and `en.risco` with a fixed text (`scripts/public-catalog.mjs:26-32`).
-R19. The build removes the `risco` items from regular packs. An advanced-use pack stays the same. A regular pack in which every item is `risco` also stays the same (`scripts/public-catalog.mjs:57-62`). Each of its items already carries the advanced-use warning (R18), so the pack asks for it too (R11).
+R18. An item whose effective seal is `risco` (`seg.revisado.nivel` overrides `seg.nivel`) and that has no `avancado` gets `avancado: 1`, `risco` and `en.risco` with a fixed text (`scripts/public-catalog.mjs:27-35`).
+R19. The build removes the `risco` items from regular packs. An advanced-use pack stays the same. A regular pack in which every item is `risco` keeps its items and its id and becomes advanced use: `avancado: 1`, with the default pack risk warning in `risco` and `en.risco` (`scripts/public-catalog.mjs:60-68`).
 R20. `ctx` (0 to 4, the context weight of an item) is read only by the site (`apps/web/src/features/setup/resolve.ts:31`); the core, the terminal and the connector ignore it.
 
 ## Files
@@ -41,7 +41,7 @@ R20. `ctx` (0 to 4, the context weight of an item) is read only by the site (`ap
 - `packages/core/src/catalog.ts:67` — `validateCatalog`; `:124` — `normalizeCatalog`
 - `packages/core/src/catalog.ts:322`, `:336`, `:343`, `:370` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
 - `scripts/validate.mjs:151` — build validation
-- `scripts/public-catalog.mjs:34` — `buildPublicCatalog` (defaults, risk gate)
+- `scripts/public-catalog.mjs:37` — `buildPublicCatalog` (defaults, risk gate)
 - `data/catalogo.json` — hand-edited source
 - `catalog/catalog.json` — generated public file
 - `docs/CURATION.md` — fill-in guide for curation
@@ -49,7 +49,7 @@ R20. `ctx` (0 to 4, the context weight of an item) is read only by the site (`ap
 ## Tests
 
 - `packages/core/test/core.test.ts` — the real catalog loads, advanced use, `packHasAdvanced`, an item or pack id that starts like a setup code rejected (R6)
-- `tests/test-security.mjs` — every item of the public catalog has `seg`; a risk item leaves the regular pack and the review puts it back
+- `tests/test-security.mjs` — every item of the public catalog has `seg`; a risk item leaves the regular pack and the review puts it back (`:144`); a regular pack whose items are all at risk becomes advanced use with the risk warning (`:166`)
 
 ## Known failures
 

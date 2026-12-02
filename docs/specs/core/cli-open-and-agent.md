@@ -58,7 +58,8 @@ R25. `configurar` warns when the Node of the shortcuts is in the folder of a ver
 - `packages/cli/test/open.test.ts` — `openManager` and `cmdAgent` (`parar`, `remover`) with a fake agent, the preferences on a version change, the code only to the pid of the state (R7, R22) and the refusal without the state (R12)
 - `packages/cli/test/agent-busy.test.ts` — the agent that is slow to answer is found when the lock and the state name the same process; another pid never; without a lock or with another process's lock, it does not wait (R12)
 - `apps/gerenciador/tests/agente/agente.test.ts` — lock (R23), port range and the log of the start failure; `psTexto` with the five single quotes and, only on Windows, the text going back and forth through the real PowerShell (R14)
+- Note: the whole Windows setup and removal scripts (real shortcuts, keys and PATH) do not run in vitest, on purpose: the tests must not write the real registry of the user. There only the pieces run (PATH, shortcuts, leftovers and the start of the scripts), with a test registry key and test folders. The real run is the "Testar a instalação" workflow (`instalar.ps1`, which calls `agente configurar`, and then `agente remover --tudo`), which checks the desktop shortcut, the `specialist-agent://` links and the bin folder in the user PATH after install and after removal (`docs/specs/operations/install-test.md` R7, R9).
 
 ## Known failures
 
-- The whole Windows setup and removal scripts (real shortcuts, keys and PATH) do not run in vitest: there only the pieces run (PATH, shortcuts, leftovers and the start of the scripts), with a test registry key and test folders. The real run is the "Testar a instalação" workflow (`instalar.ps1`, which calls `agente configurar`, and then `agente remover --tudo`), which does not check the user PATH, the desktop shortcut or the `specialist-agent://` links (`docs/specs/operations/install-test.md`, Known failures).
+None.

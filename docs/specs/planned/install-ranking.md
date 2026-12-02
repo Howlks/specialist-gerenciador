@@ -50,7 +50,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 - `apps/gerenciador/src/agente/store.ts:10` — `AJUSTE_VALIDO` gains `contar`; `apps/gerenciador/src/agente/rpc.ts:219` — `settings` requires the key (R1, R2)
 - `apps/gerenciador/src/agente/store.ts:7` and `apps/gerenciador/src/shared/types.ts:10` — default and type (R1)
 - `apps/gerenciador/src/interface/src/features/settings/SettingsScreen.tsx:79` — the option (R3)
-- `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:29` — weekly read (R11)
+- `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:35` — weekly read (R11)
 - `scripts/public-catalog.mjs` and `scripts/data.mjs` — `inst` in the public catalog (R12)
 - `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:116`, `packages/core/src/filters.ts:25`, `:247`, `:477` and `filter-texts.ts:73` — `inst` field and order (R13 to R15)
 - `apps/web/src/features/explore/Explore.tsx:100`, `apps/web/src/features/packs/Packs.tsx:77`, `apps/web/src/features/drawer/Trust.tsx:18`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:151` and `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:53` — selectors and number (R16, R17)
@@ -71,7 +71,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 - The "Os mais instalados" ("Most installed") suggestion is a fixed list of 6 ids, and the label promises something else. `apps/gerenciador/src/interface/src/features/installed/suggestion-rules.ts:11`, `apps/gerenciador/src/interface/src/i18n/pt/base.ts:202`
 - The site is static, with no project server to keep the count (`operations/site-publishing-and-maintenance.md`).
 - The `settings` call already requires the window key for every setting (`manager/window-confirmation.md` R1): `contar: true` is already covered. R2 here leaves `contar: false` without the key, and today's code requires the key in that case too. `apps/gerenciador/src/agente/rpc.ts:221`
-- The Action's `git add` lists the files one by one: `data/instalacoes.json` would be left out of the commit. `.github/workflows/atualizar-catalogo.yml:45`
+- The Action's `git add` lists the files one by one: `data/instalacoes.json` would be left out of the commit. `.github/workflows/atualizar-catalogo.yml:52`
 - Five texts say there is no telemetry. `apps/web/src/features/legal/app.ts:10`, `apps/web/src/features/legal/transparency.ts:54`, `apps/web/src/features/legal/security.ts:108`, `apps/web/src/lib/i18n/texts/support.ts:38`, `apps/web/src/lib/i18n/texts/home.ts:76`
 - Without `CONTAGEM_URL`, the Settings option turns on and nothing happens, and the screen does not warn (R8).
 - The R21 limit does not see who sends: a slow script can still inflate an id; R12 only hides small numbers. suspected: the Worker hosting records IP in its own log, outside the code (R20).

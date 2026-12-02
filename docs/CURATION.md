@@ -3,7 +3,7 @@
 ## Showcase rules
 
 - A project enters with 500 stars or more and an install method checked in the README.
-- Claude Code mods can enter earlier, with the new-project warning, because they are recent.
+- Claude Code mods, plugins and skills can enter earlier, with the new-project warning, because they are recent. The weekly discovery searches plugins and skills from 300 stars for this reason.
 - A project stale for more than a year gets the "sem atualização" (stale) seal. An archived project leaves the packs; the item can stay in the catalog so the manager tells those who already have it that it was discontinued.
 - Support and affiliate links never change any of this.
 - A dual-use project (reverse engineering, malware analysis, security testing, mods that change installed games) enters marked as **advanced use**, with the risk warning. See below.

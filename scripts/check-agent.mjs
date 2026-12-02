@@ -2,10 +2,12 @@
 // Checks the real install of Specialist Agent (the "Testar a instalação" Action runs this after the installer).
 // Usage: node scripts/check-agent.mjs [--removido] [--node=sistema|proprio]
 //   no flag: the agent is running only on 127.0.0.1, serves the window with CSP, the API rejects whoever lacks the code,
-//              the single-use entry code works, and the shortcuts and the autostart exist;
+//              the single-use entry code works, and the shortcuts, the autostart, the specialist-agent:// links and
+//              (Windows) the bin folder in the user PATH exist;
 //   --node=proprio: the installer downloaded its own Node, and the running agent and the terminal command use it;
 //   --node=sistema: the installer accepted the system Node (did not download another), and the running agent uses it;
-//   --removido: after "agente remover --tudo", no agent, shortcut, autostart or open port is left.
+//   --removido: after "agente remover --tudo", the whole ~/.specialist-agent is gone, and no shortcut, autostart, link
+//              registration, PATH entry or open port is left.
 import { execFileSync } from "node:child_process";
 import { request } from "node:http";
 import { existsSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
@@ -58,13 +60,69 @@ function uninstallKey() {
   }
 }
 
+/**
+ * Windows state outside the agent folder, read the same way configure writes it: the bin folder in the user PATH
+ * (HKCU\Environment, raw value, entries compared expanded), the specialist-agent:// key with its "link "%1"" command, and
+ * the desktop folder from GetFolderPath (it follows USERPROFILE and a redirected desktop). The desktop path comes back in
+ * base64, so the accent does not depend on the code page.
+ */
+function windowsState() {
+  const ps = `[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
+$bin = $env:SA_BIN
+$e = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment')
+$p = if ($e) { [string]$e.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) } else { '' }
+$naPath = @($p -split ';' | Where-Object { $_ -and ([Environment]::ExpandEnvironmentVariables($_).TrimEnd('\\') -ieq $bin.TrimEnd('\\')) }).Count -gt 0
+$u = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\\Classes\\specialist-agent\\shell\\open\\command')
+$cmd = if ($u) { [string]$u.GetValue('') } else { '' }
+$proto = $null -ne [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\\Classes\\specialist-agent')
+$d = [Environment]::GetFolderPath('Desktop')
+'path=' + [int]$naPath + ' protocolo=' + [int]$proto + ' link=' + [int]($cmd -like '*link "%1"') + ' desktop=' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($d))`;
+  try {
+    const out = execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], { env: { ...process.env, SA_BIN: join(ROOT, "bin") } }).toString();
+    const m = /path=(\d) protocolo=(\d) link=(\d) desktop=(\S*)/.exec(out);
+    if (!m) return null;
+    return { path: m[1] === "1", protocol: m[2] === "1", link: m[3] === "1", desktop: Buffer.from(m[4], "base64").toString("utf8") };
+  } catch {
+    return null;
+  }
+}
+
+const win = os === "win" ? windowsState() : null;
+if (os === "win") ok(!!win, "read the Windows user PATH, links key and desktop folder");
+const desktopShortcut = win?.desktop ? join(win.desktop, "Specialist Agent.lnk") : null;
+// What registerProtocol writes outside the registry: the .desktop that receives the links (Linux) and the app inside the agent folder (Mac).
+const linkFiles = { win: [], mac: [join(ROOT, "agente", "Specialist Agent Link.app", "Contents", "Info.plist")], linux: [join(HOME, ".local", "share", "applications", "specialist-agent-link.desktop")] }[os];
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 if (process.argv.includes("--removido")) {
-  ok(!existsSync(join(ROOT, "agente")), "a pasta do agente saiu");
-  for (const a of shortcuts) ok(!existsSync(a), `saiu: ${a}`);
-  if (os === "win") ok(!uninstallKey(), "saiu de Configurações > Aplicativos");
+  // On Windows the folder only goes away after the agent closes (the Node in use cannot be deleted before): wait up to 30 s.
+  for (let i = 0; i < 30 && (existsSync(ROOT) || (await fetchUrl("http://127.0.0.1:47821/saude"))); i++) await sleep(1000);
+  ok(!existsSync(ROOT), "the whole ~/.specialist-agent is gone (agent, own Node, data and agente.json)");
+  for (const a of [...shortcuts, ...linkFiles]) ok(!existsSync(a), `saiu: ${a}`);
+  if (os === "win") {
+    ok(!uninstallKey(), "saiu de Configurações > Aplicativos");
+    if (desktopShortcut) ok(!existsSync(desktopShortcut), `gone: ${desktopShortcut}`);
+    ok(!!win && !win.path, "the bin folder left the user PATH");
+    ok(!!win && !win.protocol, "the specialist-agent:// links left the registry");
+  }
   ok(!(await fetchUrl("http://127.0.0.1:47821/saude")), "a porta 47821 fechou");
   process.exit(failures ? 1 : 0);
 }
+
+// What configure wrote: the desktop shortcut (Windows default) and the links only when the installation kept them.
+const preferencesFile = join(ROOT, "agente", "preferencias.json");
+const preferences = existsSync(preferencesFile) ? JSON.parse(readFileSync(preferencesFile, "utf8")) : {};
+ok(existsSync(preferencesFile), "agente/preferencias.json keeps the install choices");
+if (os === "win" && preferences.areaDeTrabalho !== false) {
+  ok(!!desktopShortcut, "found the desktop folder");
+  if (desktopShortcut) shortcuts.push(desktopShortcut);
+}
+if (preferences.protocolo !== false) {
+  for (const f of linkFiles) ok(existsSync(f), `specialist-agent:// links registered: ${f}`);
+  if (os === "win") ok(!!win && win.link, 'specialist-agent:// links registered in HKCU, with the link "%1" command');
+}
+if (os === "win") ok(!!win && win.path, `${join(ROOT, "bin")} is in the user PATH`);
 
 const state = JSON.parse(readFileSync(join(ROOT, "agente.json"), "utf8"));
 const version = JSON.parse(readFileSync(join(ROOT, "agente", "atual.json"), "utf8")).versao;

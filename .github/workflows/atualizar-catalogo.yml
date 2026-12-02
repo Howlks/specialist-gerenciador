@@ -1,7 +1,9 @@
 name: Atualizar catálogo
 
 # Every Monday morning (Brasilia time) and when you ask in the Actions tab.
-# Writes to v3 and, afterwards, "Publicar o site" publishes.
+# Writes to v3 and, afterwards, "Publicar o site" publishes. The data bot pushes straight to the branch (no pull request:
+# one opened with GITHUB_TOKEN would not run "Validar"), so it runs npm test before the push.
+# Renamed, newly archived and not found repositories become an issue for the curation ("Revisar no catálogo").
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
@@ -11,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: catalogo
@@ -26,14 +29,18 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Buscar estrelas, contribuidores e datas no GitHub
-        run: node scripts/update.mjs
+        run: node scripts/update.mjs --revisar "$RUNNER_TEMP/revisar.md"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Verificar a segurança do código das skills, plugins, mods e conectores
         run: node scripts/security.mjs
       - name: Gerar o catálogo
         run: node scripts/build.mjs
+      - name: Testar antes de gravar
+        run: npm test
       - name: Salvar se algo mudou
         run: |
           if git diff --quiet; then
@@ -45,3 +52,18 @@ jobs:
           git add data/estatisticas.json data/seguranca.json catalog
           git commit -m "chore(catalogo): atualiza estatísticas e verificação de segurança"
           git push
+      # The issue data comes from a file written by update.mjs, never pasted into the script. The new list repeats
+      # what is still pending, so the open lists of earlier weeks are closed.
+      - name: Abrir issue para revisar o catálogo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -s "$RUNNER_TEMP/revisar.md" ]; then
+            echo "Nada para revisar no catálogo."
+            exit 0
+          fi
+          gh label create curadoria --color FFB25E --description "Projetos para avaliar" --force
+          for n in $(gh issue list --label curadoria --state open --limit 100 --search 'in:title "Revisar no catálogo"' --json number,title --jq '.[] | select(.title | startswith("Revisar no catálogo")) | .number'); do
+            gh issue close "$n" --comment "Substituída pela lista desta semana. / Replaced by this week's list."
+          done
+          gh issue create --title "Revisar no catálogo ($(date +%d/%m/%Y))" --body-file "$RUNNER_TEMP/revisar.md" --label curadoria

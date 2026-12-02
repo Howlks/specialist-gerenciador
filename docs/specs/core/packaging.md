@@ -36,7 +36,7 @@ R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which tr
 - `packages/cli/src/pro/owner.ts:10` — `proOwner`, value of `__SA_SPONSORS__`
 - `scripts/feed-app.mjs:18` — `buildAppFeed`, used in the build
 - `scripts/app.mjs:2` — `npm run app`
-- `.github/workflows/lancar-versao.yml:117-120` — `npm pack` and `SHA256SUMS.txt` on release
+- `.github/workflows/lancar-versao.yml:88-90` — `npm pack` and `SHA256SUMS.txt` on release (job `pacote`, once per version)
 
 ## Tests
 
@@ -44,7 +44,7 @@ R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which tr
 - `apps/web/test/data.test.ts:59` — `buildAppFeed` (R15): refuses a package outside the Releases, accepts `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent`; `apps/web/test/package-url-allowlist.test.ts` runs the full list of accepted and refused URLs.
 - `packages/core/test/core.test.ts:385` — `loadCatalog` (R12): newer, older and broken copy.
 - `packages/cli/test/licenses.test.ts` — the package of each bundled module (plain, scoped, nested, Vite id, relative), the text with version and license, the build stopping on a package without a license, and a font family without its OFL (R7, R8).
-- The rest of the build has no unit test. The generated package is really installed in `.github/workflows/testar-instalacao.yml:69`.
+- The rest of the build has no unit test. The generated package is really installed in `.github/workflows/testar-instalacao.yml:79`.
 
 ## Known failures
 

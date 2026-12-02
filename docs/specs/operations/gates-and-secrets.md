@@ -24,7 +24,7 @@ R8. npm uses no secret: publishing is through OIDC.
 R9. `SPECIALIST_CATALOG_URL`: https address the terminal downloads the catalog from with `--atualizar`.
 R10. `SPECIALIST_PRO_REPO` (format `dono/repositorio`), `SPECIALIST_PRO_URL` (`https:` only, like the catalog; any other scheme is ignored): repository and page of Pro.
 R11. `SA_HOME`: changes the agent's home folder. `SA_SEM_INSTALAR`: runs the agent from the package, without copying. The Pro folder is always at `~/.specialist-agent/pro`.
-R12. `SA_NO_NET`: turns off the agent's network and skips the registry and OSV check of `scripts/security.mjs`; the install CI runs with it on. `MANUTENCAO=1`: applies maintenance mode in a local build.
+R12. `SA_NO_NET`: turns off the agent's network and skips the registry and OSV check of `scripts/security.mjs`; the install CI runs with it on. `MANUTENCAO=1`: applies maintenance mode (with `ligada: true` in `data/manutencao.json`); the build step of "Publicar o site" sets it, and so does a local publish by hand.
 R13. Installers: `SA_SITE`, `SA_PACOTE`, `SA_NODE_PROPRIO`, `SA_SEM_INICIO`, `SA_SEM_ABRIR`.
 R14. `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH`: read by the context controller, the same way the AIs themselves read them.
 
@@ -41,10 +41,13 @@ R21. Analytics only turns on with `analyticsToken` filled in and `analytics` wit
 R22. Courses: in the agent, the link only appears with `cursos.mostrar === true`; on the site, the student area only exists with `cursos.supabaseUrl` filled in.
 R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back to `Howlks/specialist-gerenciador`.
 
+**Protected environments**
+R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) runs in the GitHub environment `lancar` and the `npm` job in the environment `npm`. GitHub creates them on the first run with no rule; the owner limits each one to the `v3` and `main` branches (the release triggers on a push to either, R7 of `operations/versioning-and-release.md`) and adds himself as required reviewer (`docs/PUBLISHING.md`, "Set up once"), so a changed workflow cannot release or publish without approval. The npm trusted publisher may name the environment `npm`. The other writing jobs (site, catalog, showcase, discovery, security scan) stay on the `SA_AUTOMACAO` variable while the owner is the only one with write access.
+
 ## Files
 
 - `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`seguranca.yml:43` only on the schedule)
-- `.github/workflows/lancar-versao.yml:41,142` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
+- `.github/workflows/lancar-versao.yml:44,203` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
 - `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:44-80` — what the site reads and hides
 - `scripts/feed-app.mjs:22-38`, `scripts/courses.mjs:99-109` — agent feed and course check
@@ -62,8 +65,4 @@ R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back t
 ## Known failures
 
 - No variable exists in the repository today: nothing publishes on its own and the `npm` job never runs.
-- The gate only exists on the new branches. `v3` does not have `SA_AUTOMACAO` in the workflows: there, automation always runs.
 - Leftovers from v2 that no v3 workflow uses: `APP_ID`, `APP_PRIVATE_KEY`, `NPM_TOKEN`, `VITEPRESS_GA_ID`. They should be deleted.
-- The gates are variables, not protected environments: anyone with write access to the repository can change the workflow and bypass them.
-- suspected: "Segurança do código" escapes the gate and publishes the Scorecard score externally without `SA_AUTOMACAO`, as soon as the repository opens (`.github/workflows/codigo.yml:36,51`).
-- suspected: the Pro folder ignores `SA_HOME` and always stays in the user's home folder (`packages/cli/src/pro/repo.ts:20`).

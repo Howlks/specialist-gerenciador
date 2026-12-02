@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checksOrigin, checkInstallation, buildSecurity, scanFile, hookFindings, overallLevel, CHECKS, isRelevant, packagesOf, packagesInFile, itemPackages, packageFindings } from "../scripts/security-rules.mjs";
+import { checksOrigin, checkInstallation, buildSecurity, scanFile, hookFindings, overallLevel, CHECKS, isRelevant, packagesOf, packagesInFile, itemPackages, packageFindings, mergePackageFindings, withPackageFindings, packagesByRepo, rescanRecord } from "../scripts/security-rules.mjs";
 import { buildPublicCatalog } from "../scripts/public-catalog.mjs";
+import { validateAdvanced } from "../scripts/validate.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
@@ -88,6 +89,14 @@ test("packages: finds what npx and uvx run, in the commands and in .mcp.json", (
   assert.deepEqual(names(itemPackages({ i: { t: "cmd", c: ["claude mcp add y -- npx -y pkg-c"] } })), ["npm:pkg-c"]);
 });
 
+test("packages: a git or URL address after npx, bunx, pnpm dlx or uvx is not a registry package", () => {
+  for (const cmd of ["npx -y github:a/b", "npx git+https://github.com/a/b", "npx https://x.example/y.tgz", "npx a/b", "bunx github:a/b", "pnpm dlx git+ssh://git@github.com/a/b", "uvx git+https://github.com/a/b", "uvx https://x.example/p.whl"]) {
+    assert.deepEqual(packagesOf(cmd), [], cmd);
+  }
+  assert.deepEqual(packagesOf("npx -y @scope/pkg@1.0.0 --flag").map((p) => p.nome), ["@scope/pkg"]);
+  assert.deepEqual(packagesOf("uvx ruff@0.3.0 check").map((p) => p.nome), ["ruff"]);
+});
+
 test("packages: malicious and nonexistent are a risk; a known flaw and a new package call for caution", () => {
   const p = { eco: "npm", nome: "pkg" };
   const today = Date.parse("2026-11-14");
@@ -99,6 +108,37 @@ test("packages: malicious and nonexistent are a risk; a known flaw and a new pac
   assert.equal(levelOf(packageFindings(p, { existe: true, criadoEm: "2026-11-01", publicadoEm: "2026-11-10" }, today), "pacote-recente"), "atencao");
   assert.equal(levelOf(packageFindings(p, { existe: true, criadoEm: "2024-01-01", publicadoEm: "2026-11-10" }, today), "pacote-recente"), "info");
   assert.deepEqual(packageFindings(p, { existe: true, criadoEm: "2024-01-01", publicadoEm: "2026-09-01" }, today), []);
+});
+
+test("packages: a package with no answer keeps its previous finding; an answered one replaces it", () => {
+  const malicious = { id: "pacote-malicioso", nivel: "risco", pacote: "npm:pkg@1.0.0" };
+  const other = { id: "pacote-recente", nivel: "atencao", pacote: "npm:pkg-b@2.0.0" };
+  const scoped = { id: "pacote-vulneravel", nivel: "atencao", pacote: "npm:@a/pkg@1.0.0" };
+  const pkg = { eco: "npm", nome: "pkg" };
+  assert.deepEqual(mergePackageFindings([malicious, other, scoped], [], [pkg]), [malicious], "only the findings of the package with no answer");
+  assert.deepEqual(mergePackageFindings([malicious], [], []), [], "answered with no flaw: the alert goes");
+  const fresh = { id: "pacote-vulneravel", nivel: "atencao", pacote: "npm:pkg-b@2.0.1" };
+  assert.deepEqual(mergePackageFindings([malicious, other], [fresh], [pkg]), [malicious, fresh]);
+  assert.deepEqual(mergePackageFindings([scoped], [], [{ eco: "npm", nome: "@a/pkg" }]), [scoped]);
+  assert.deepEqual(mergePackageFindings([{ id: "pacote-recente", nivel: "info", pacote: "pypi:x@1" }], [], [{ eco: "PyPI", nome: "x" }]).length, 1);
+});
+
+test("packages: the record keeps the code findings and the clone error, with the package findings of the run", () => {
+  const code = { id: "injecao", nivel: "atencao", arquivo: "SKILL.md" };
+  const old = { id: "pacote-malicioso", nivel: "risco", pacote: "npm:pkg@1.0.0" };
+  const pkgs = [{ eco: "npm", nome: "pkg" }];
+  const { record } = withPackageFindings({ verificadoEm: "2026-11-01", commit: "abc", achados: [code, old] }, [], pkgs, pkgs);
+  assert.deepEqual(record.achados, [old, code], "no answer: the alert stays, the most serious first");
+  assert.equal(record.commit, "abc");
+  const cloneError = withPackageFindings({ verificadoEm: "2026-11-14", erro: "clone" }, [old], [], pkgs).record;
+  assert.deepEqual(cloneError, { verificadoEm: "2026-11-14", erro: "clone", achados: [old], pacotes: pkgs });
+  // The seal of a scanned kind with a clone error still uses the package findings.
+  const catalogo = read("data/catalogo.json");
+  const target = catalogo.itens.find((m) => m.kind === "plugin" && !m.avancado);
+  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: cloneError } }, revisao: {} });
+  const seg = pub.itens.find((m) => m.id === target.id).seg;
+  assert.equal(seg.nivel, "risco");
+  assert.equal(seg.checks.find((c) => c.id === "conteudo").ok, null, "the code was not read");
 });
 
 test("risk: the item only installs with the advanced-use warning and leaves the regular packs", () => {
@@ -121,6 +161,26 @@ test("risk: the item only installs with the advanced-use warning and leaves the 
   const reviewed = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca, revisao: { [target.id]: { nivel: "ok", nota: "conferido" } } });
   assert.equal(reviewed.itens.find((m) => m.id === target.id).avancado, target.avancado, "a revisão da curadoria vale por cima");
   assert.ok(reviewed.pacotes.find((p) => p.id === pack.id).mods.includes(target.id));
+});
+
+test("risk: a regular pack whose items are all at risk becomes advanced use with the risk warning", () => {
+  const catalogo = read("data/catalogo.json");
+  const pack = catalogo.pacotes.find((p) => !p.avancado && p.mods.length > 1);
+  const repos = new Set(pack.mods.map((id) => catalogo.itens.find((m) => m.id === id).repo));
+  const finding = { verificadoEm: "2026-11-14", achados: [{ id: "pacote-malicioso", nivel: "risco", pacote: "npm:x" }] };
+  const seguranca = { conteudo: Object.fromEntries([...repos].map((r) => [r, finding])) };
+  const base = { catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca };
+  const out = buildPublicCatalog({ ...base, revisao: {} }).pacotes.find((p) => p.id === pack.id);
+  assert.deepEqual(out.mods, pack.mods, "the pack keeps its items, so its links and code keep working");
+  assert.equal(out.avancado, 1);
+  assert.match(out.risco, /análise de segurança/);
+  assert.match(out.en.risco, /security analysis/);
+  const promise = /verifica|verified|verify|check|seguro|safe|garantid|guarantee/i;
+  assert.doesNotMatch(out.risco, promise);
+  assert.doesNotMatch(out.en.risco, promise);
+  assert.deepEqual(validateAdvanced(out, pack.id), [], "the build-made warning passes the advanced use rule");
+  const revisao = Object.fromEntries(pack.mods.map((id) => [id, { nivel: "ok", nota: "conferido" }]));
+  assert.deepEqual(buildPublicCatalog({ ...base, revisao }).pacotes.find((p) => p.id === pack.id), pack, "the curation review undoes it");
 });
 
 test("seal: 8 checks, level from the worst finding and the curation review on top", () => {
@@ -152,4 +212,26 @@ test("public catalog: every item has a seal, without a code snippet", () => {
     assert.ok(m.seg.verificadoEm, m.id);
     for (const a of m.seg.achados) assert.equal(a.trecho, undefined, m.id);
   }
+});
+
+test("packages: a rescanned repository that no longer cites a package drops its old findings", () => {
+  const code = { id: "injecao", nivel: "atencao", arquivo: "SKILL.md" };
+  const old = { id: "pacote-malicioso", nivel: "risco", pacote: "npm:bad-pkg@1.0.0" };
+  const kept = { id: "pacote-recente", nivel: "atencao", pacote: "npm:good-pkg@2.0.0" };
+  const before = { verificadoEm: "2026-11-01", commit: "abc", regras: 3, achados: [old, kept], pacotes: [{ eco: "npm", nome: "bad-pkg" }, { eco: "npm", nome: "good-pkg" }] };
+  const opts = { today: "2026-11-14", commit: "def", rules: 3 };
+  // The author removed the npx line of bad-pkg: the scan cites only good-pkg now.
+  const rescanned = rescanRecord(before, { achados: [code], pacotes: [{ eco: "npm", nome: "good-pkg" }] }, opts);
+  assert.deepEqual(rescanned.achados, [code, kept], "only the findings of a package still cited stay until the check answers");
+  assert.deepEqual(rescanRecord(before, { achados: [], pacotes: [] }, { ...opts, cited: [{ eco: "npm", nome: "bad-pkg" }] }).achados, [old], "an install command still cites it");
+  assert.deepEqual(rescanRecord(before, { erro: "clone" }, opts), { verificadoEm: "2026-11-14", erro: "clone", achados: [old, kept], pacotes: before.pacotes }, "nothing was read: all stay");
+  // The package check visits a repository with no package left when its record still carries package findings, and clears them.
+  const itens = [{ id: "a", repo: "o/a", i: { t: "cmd", c: ["claude plugin install a@a"] } }, { id: "b", repo: "o/b", i: { t: "cmd", c: ["claude plugin install b@b"] } }];
+  const conteudo = { "o/a": { verificadoEm: "2026-11-14", achados: [old], pacotes: [] }, "o/b": { verificadoEm: "2026-11-14", achados: [code], pacotes: [] } };
+  const byRepo = packagesByRepo(itens, conteudo);
+  assert.deepEqual([...byRepo.keys()], ["o/a"], "a repository with no package and no package finding is skipped");
+  assert.deepEqual(withPackageFindings(conteudo["o/a"], [], [], byRepo.get("o/a")).record.achados, []);
+  // With --so, every item of the selected repository counts: another item's install command keeps its package.
+  const shared = [itens[0], { id: "a2", repo: "o/a", i: { t: "cmd", c: ["claude mcp add x -- npx -y bad-pkg"] } }];
+  assert.deepEqual(packagesByRepo(shared, conteudo, new Set(["a"])).get("o/a").map((p) => p.nome), ["bad-pkg"]);
 });
