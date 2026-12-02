@@ -212,6 +212,28 @@ function mergeMap<T>(a: Record<string, T>, b: Record<string, T>, pickWinner: (x:
   return result
 }
 
+// Keeps at most `max` entries of a map, ranked by `rank` (lower first) with the key as the tie-break,
+// so the cut does not depend on the order of the keys and the merge stays commutative.
+function capMap<T>(r: Record<string, T>, max: number, rank: (a: T, b: T) => number): Record<string, T> {
+  const keys = Object.keys(r)
+  if (keys.length <= max) return r
+  const keep = new Set(keys.sort((x, y) => rank(r[x]!, r[y]!) || (x < y ? -1 : x > y ? 1 : 0)).slice(0, max))
+  return Object.fromEntries(Object.entries(r).filter(([k]) => keep.has(k)))
+}
+
+// Enabled entries first, then the newest removal marks.
+const byOnThenNewest = (a: { on: boolean; em: string }, b: { on: boolean; em: string }) =>
+  Number(b.on) - Number(a.on) || Date.parse(b.em) - Date.parse(a.em)
+
+/** Applies the count limits (R2) to a profile, so a write never goes past what a read accepts. */
+export function capProfile(p: Profile): Profile {
+  const escolhas = capMap(p.escolhas, LIMITS.escolhas, byOnThenNewest)
+  const dispositivos = capMap(p.dispositivos, LIMITS.dispositivos, (a, b) => Date.parse(b.vistoEm) - Date.parse(a.vistoEm))
+  const web = capMap(p.web, LIMITS.web, byOnThenNewest)
+  if (escolhas === p.escolhas && dispositivos === p.dispositivos && web === p.web) return p
+  return { ...p, escolhas, dispositivos, web }
+}
+
 /** Merges two profiles. It is commutative and idempotent: merge(a, b) equals merge(b, a). */
 export function merge(a: Profile, b: Profile): Profile {
   const p: Profile = {
@@ -223,7 +245,7 @@ export function merge(a: Profile, b: Profile): Profile {
   }
   const language = winningLanguage(a.idioma, b.idioma)
   if (language) p.idioma = language
-  return p
+  return capProfile(p)
 }
 
 function winningLanguage(a: Profile['idioma'], b: Profile['idioma']): Profile['idioma'] {
@@ -234,7 +256,8 @@ function winningLanguage(a: Profile['idioma'], b: Profile['idioma']): Profile['i
   return a.valor >= b.valor ? a : b
 }
 
-const touch = (p: Profile, now: Date): Profile => ({ ...p, atualizadoEm: latest(p.atualizadoEm, iso(now)) })
+// Every change goes through here, so the count limits also hold for what the device writes.
+const touch = (p: Profile, now: Date): Profile => capProfile({ ...p, atualizadoEm: latest(p.atualizadoEm, iso(now)) })
 
 /** Enables or disables My setup items. */
 export function choose(p: Profile, itemIds: readonly string[], on: boolean, now: Date = new Date()): Profile {

@@ -9,7 +9,7 @@ Keeps the account's setup (choices from the site, computers and what each one ha
 ## Rules
 
 R1. The profile has `versao: 1`, `atualizadoEm`, `escolhas`, `dispositivos`, `web` and an optional `idioma`.
-R2. Count limits: 3,000 choices, 24 devices, 3,000 installed items per device, 600 web uploads.
+R2. Count limits: 3,000 choices, 24 devices, 3,000 installed items per device, 600 web uploads. They also hold on `merge` and on every local change (`capProfile`), so a write never goes past them: the cut keeps the enabled entries first, then the newest (`em`, `vistoEm`), with the key as the tie-break, so the merge stays commutative.
 R3. `normalizeProfile` takes only the first N entries of each map (N from R2) and only then validates: an invalid entry takes a slot and the valid ones past the limit disappear.
 R4. `merge(a, b)` is commutative and idempotent: the result does not depend on the order.
 R5. Choice and web upload: the newest `em` wins; on a tie, on wins over off.
@@ -34,14 +34,14 @@ R23. `installedByItem` returns, for each `itemId`, the computers that have the i
 
 ## Files
 
-- `packages/sync/src/profile.ts:70` — limits; `:74` — id format; `:148` — `normalizeProfile`; `:216` — `merge`
-- `packages/sync/src/profile.ts:253` — `withSetup`; `:268` — `saveDevice`; `:283` — `saveWebUpload`
+- `packages/sync/src/profile.ts:70` — limits; `:74` — id format; `:148` — `normalizeProfile`; `:238` — `merge`
+- `packages/sync/src/profile.ts:276` — `withSetup`; `:291` — `saveDevice`; `:306` — `saveWebUpload`
 - `packages/sync/src/drive.ts:33` — `createDrive`; `:103` — `ler`; `:139` — `syncProfile`
 - `packages/sync/src/google.ts:46` — `request` (network failure)
 
 ## Tests
 
-- `packages/sync/test/profile.test.ts` — format, invalid id, old mark, commutative merge, `withSetup`, newest snapshot, web upload without rewriting. The count limits and the text cut have no test.
+- `packages/sync/test/profile.test.ts` — format, invalid id, old mark, commutative merge, `withSetup`, newest snapshot, web upload without rewriting, count limits on the merge (24 newest devices, every enabled choice kept) and on a local change. The cut on read and the text cut have no test.
 - `packages/sync/test/drive.test.ts` — read, two valid copies merged, first 401 with a retry, only writes if it changed, delete with 1 file. The second 401 becoming `sem-login`, a corrupted copy and more than 10 copies have no test.
 
 ## Known failures
@@ -53,5 +53,5 @@ R23. `installedByItem` returns, for each `itemId`, the computers that have the i
 - The count cut comes before the validation: a file with many invalid entries at the start makes valid entries disappear (`packages/sync/src/profile.ts:154`, `:164`, `:170`).
 - `forgetDevice` has no caller and leaves no removal mark: a computer removed only locally comes back on the next merge with Drive (`packages/sync/src/profile.ts:275`).
 - `withLanguage` exists and no caller uses it: the language is never synced (`packages/sync/src/profile.ts:293`). `docs/ACCOUNT.md:12` says the language is saved.
-- The site filters the chosen items by the local catalog and then calls `withSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/account/sync.ts:27`, `:30`; `packages/sync/src/profile.ts:253`).
+- The site filters the chosen items by the local catalog and then calls `withSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/account/sync.ts:27`, `:30`; `packages/sync/src/profile.ts:276`).
 - The library and the context controller profiles are not part of this profile.

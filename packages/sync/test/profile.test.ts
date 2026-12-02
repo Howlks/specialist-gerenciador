@@ -10,6 +10,8 @@ import {
   emptyProfile,
   saveDevice,
   saveWebUpload,
+  capProfile,
+  LIMITS,
   type Device,
 } from '../src/profile.ts'
 
@@ -67,6 +69,36 @@ describe('profile', () => {
     expect(p.web.minha!.itemId).toBe('ok1')
     expect(p.idioma).toBeUndefined()
     expect(normalizeProfile('lixo').escolhas).toEqual({})
+  })
+
+  it('merge keeps the count limits: the newest devices and every enabled choice', () => {
+    const many = (prefix: string, base: number) => {
+      let p = emptyProfile(t(0))
+      for (let i = 0; i < 20; i++) p = saveDevice(p, pc(`${prefix}${String(i).padStart(4, '0')}`, base + i, []), t(base + i))
+      return p
+    }
+    const a = many('casa', 0)
+    const b = many('trab', 30)
+    const merged = merge(a, b)
+    expect(Object.keys(merged.dispositivos)).toHaveLength(24)
+    // all 20 of `b` are newer; only the 4 newest of `a` stay
+    expect(Object.keys(merged.dispositivos).filter((id) => id.startsWith('casa')).sort()).toEqual(['casa0016', 'casa0017', 'casa0018', 'casa0019'])
+    expect(sameContent(merged, merge(b, a))).toBe(true)
+
+    const ids = Array.from({ length: LIMITS.escolhas + 1 }, (_, i) => `i${i}`)
+    const on = choose(emptyProfile(t(0)), ids.slice(0, 2000), true, t(1))
+    const marks = withSetup(choose(emptyProfile(t(0)), ids.slice(2000), true, t(1)), [], t(2))
+    const both = merge(on, marks)
+    expect(Object.keys(both.escolhas)).toHaveLength(LIMITS.escolhas)
+    expect(chosenIds(both)).toHaveLength(2000)
+    expect(sameContent(both, merge(marks, on))).toBe(true)
+  })
+
+  it('a local change never goes past the limits either', () => {
+    const ids = Array.from({ length: LIMITS.escolhas + 5 }, (_, i) => `i${i}`)
+    const p = choose(emptyProfile(t(0)), ids, true, t(1))
+    expect(Object.keys(p.escolhas)).toHaveLength(LIMITS.escolhas)
+    expect(capProfile(p)).toBe(p)
   })
 
   it('web upload records and does not write again for nothing', () => {
