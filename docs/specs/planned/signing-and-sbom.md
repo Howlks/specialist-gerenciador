@@ -40,7 +40,7 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 - `apps/gerenciador/src/agente/pacote.ts:19` — address rule, also for the `.sigstore.json` (R4)
 - `apps/gerenciador/src/shared/types.ts:308` — `motivo` in `AppUpdateState` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
 - `scripts/seguranca-leitura.mjs` — `queryPackage` (R8, R9); `scripts/public-catalog.mjs` — `seg.pacotes` (R10)
-- `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:47`, `apps/web/src/features/security/SecuritySection.tsx:40` — `pacotes` layer (R11)
+- `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:47`, `apps/web/src/features/security/SecuritySection.tsx:53` — `pacotes` layer (R11)
 - `README.md:17` — how to check the `.tgz` with `gh attestation verify` (R7)
 
 ## Tests

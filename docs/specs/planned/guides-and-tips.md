@@ -42,7 +42,7 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 - `packages/core/src/controlador/explicar.ts` (new) — files that change and security count (R15, R16); `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil`, base of the new `explicarPerfil`
 - `packages/cli/src/commands/perfil.ts:36` and `packages/cli/src/args.ts:82` — `--explicar` (R14)
 - `data/catalogo.json`, `scripts/validate.mjs`, `scripts/public-catalog.mjs` — `tiposInfo` (R1)
-- `apps/web/src/lib/catalog/types.ts` — `tiposInfo` in the type; `apps/web/src/features/drawer/ItemDrawer.tsx:34` — blocks (R10); `apps/web/src/features/security/SecuritySection.tsx:33` — "O que leu" (R9); `apps/web/src/lib/i18n/texts/drawer.ts` and `security.ts` — texts
+- `apps/web/src/lib/catalog/types.ts` — `tiposInfo` in the type; `apps/web/src/features/drawer/ItemDrawer.tsx:34` — blocks (R10); `apps/web/src/features/security/SecuritySection.tsx:46` — "O que leu" (R9); `apps/web/src/lib/i18n/texts/drawer.ts` and `security.ts` — texts
 - `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:18` and `features/security/SecuritySection.tsx:14` — blocks (R11, R9); `apps/gerenciador/src/shared/catalog.ts` — type; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
 
 ## Tests
@@ -55,7 +55,7 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 
 ## Known failures
 
-- A null `conteudo` shows as "não se aplica", the same as a check that does not apply to the item: the user does not know the code was not read. 82 of the 144 items are like this. `apps/web/src/features/security/security.ts:45`
+- A null `conteudo` shows as "não se aplica", the same as a check that does not apply to the item: the user does not know the code was not read. 82 of the 144 items are like this. `apps/web/src/features/security/security.ts:56`
 - The scan discards how many files it read: `scanRepo` returns `arquivos` and the record does not keep it. Until phase 2, `arquivos` stays `null`. `scripts/security.mjs:123`, `scripts/security.mjs:196-198`
 - No text explains the types: `tipos` only carries the label. `data/catalogo.json:23`
 - The plan shows the raw command, without saying what it changes. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18`

@@ -71,6 +71,18 @@ describe('legal pages', () => {
     }
     expect(transparencyPage(ctx('en')).titulo).toBe('Transparency')
   })
+  it('security: the check runs every day, and every per-level warning text is on the page', () => {
+    const levelKeys = Object.keys(TEXTS).filter((k) => /^seg\.f\.[^.]+\.(risco|atencao|info)$/.test(k))
+    expect(levelKeys.length).toBeGreaterThanOrEqual(5)
+    for (const k of ['cf.trustD', 'trust.1T', 'trust.1D'] as const) expect(TEXTS[k].join(' ')).not.toMatch(/semana|week/i)
+    for (const lang of ['pt', 'en'] as const) {
+      const pg = securityPage(ctx(lang)).corpo
+      expect(pg).not.toMatch(/toda semana|every week/i)
+      expect(pg).toMatch(lang === 'en' ? /every day/ : /todo dia/)
+      const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+      for (const k of levelKeys) expect(pg).toContain(esc(TEXTS[k as keyof typeof TEXTS][lang === 'en' ? 1 : 0]))
+    }
+  })
 })
 
 describe('public files', () => {

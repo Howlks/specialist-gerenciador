@@ -1,4 +1,5 @@
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
+import { hasKey } from '@/lib/i18n/texts'
 import { contact, esc, language, text, type LegalContext, type GeneratedPage } from './common'
 
 // Security page: curation, the automatic check with the 8 checks, what happens with a risk,
@@ -9,7 +10,17 @@ export function securityPage(ctx: LegalContext): GeneratedPage {
   const lang = language(ctx);
   const n = esc(cfg.marca.nome);
   const checks = SECURITY_IDS.checks.map((id) => `<li><b>${esc(text("seg.c." + id, lang))}.</b> ${esc(text("seg.cd." + id, lang))}</li>`).join("\n");
-  const notices = SECURITY_IDS.achados.map((id) => `<li>${esc(text("seg.f." + id, lang))}</li>`).join("\n");
+  // Each warning with its general text and, under it, the per-level texts the drawer shows first (seg.f.<id>.<nivel>).
+  const levels = (id: string) =>
+    (["risco", "atencao", "info"] as const)
+      .filter((nv) => hasKey(`seg.f.${id}.${nv}`))
+      .map((nv) => `<li><b>${esc(text("seg.nv." + nv, lang))}:</b> ${esc(text(`seg.f.${id}.${nv}`, lang))}</li>`);
+  const notices = SECURITY_IDS.achados
+    .map((id) => {
+      const sub = levels(id);
+      return `<li>${esc(text("seg.f." + id, lang))}${sub.length ? `\n<ul>\n${sub.join("\n")}\n</ul>\n` : ""}</li>`;
+    })
+    .join("\n");
   const seal = (k: string) => esc(text("seg.b." + k, lang));
   const repo = String(cfg.comunidade?.repositorio || "").trim();
   const code = /^https:\/\/\S+$/.test(repo) ? ` <a href="${esc(repo)}">${esc(repo.replace(/^https:\/\//, ""))}</a>` : "";
@@ -23,8 +34,8 @@ export function securityPage(ctx: LegalContext): GeneratedPage {
 <li>Everything is downloaded straight from the original repository or from the maker's website. ${n} doesn't host or modify anyone's code.</li>
 <li>Donations and affiliate links never change the catalog order or the result of the check.</li>
 </ul>
-<h2>2. Automatic check every week</h2>
-<p>Every week, a bot runs every project through 8 checks and publishes the result on its page, with the date and the version that was checked:</p>
+<h2>2. Automatic check every day</h2>
+<p>Every day, a bot runs every project through 8 checks and publishes the result on its page, with the date and the version that was checked:</p>
 <ul>
 ${checks}
 </ul>
@@ -76,8 +87,8 @@ ${notices}
 <li>Tudo é baixado direto do repositório original ou do site de quem fez o projeto. O ${n} não hospeda nem modifica o código de ninguém.</li>
 <li>Doações e links de afiliado nunca mudam a ordem da vitrine nem o resultado da checagem.</li>
 </ul>
-<h2>2. Checagem automática toda semana</h2>
-<p>Toda semana, um robô passa cada projeto por 8 verificações e publica o resultado na página dele, com a data e a versão conferida:</p>
+<h2>2. Checagem automática todo dia</h2>
+<p>Todo dia, um robô passa cada projeto por 8 verificações e publica o resultado na página dele, com a data e a versão conferida:</p>
 <ul>
 ${checks}
 </ul>
