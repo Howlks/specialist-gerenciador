@@ -23,7 +23,8 @@ concurrency:
 
 jobs:
   vitrine:
-    if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'pack'))
+    # Removing the pack label also runs it (the issue no longer has the label), so the pack leaves the showcase right away.
+    if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'pack') || (github.event.action == 'unlabeled' && github.event.label.name == 'pack'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
