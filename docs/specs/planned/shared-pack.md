@@ -34,7 +34,7 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 
 - `apps/web/test/received-pack.test.tsx` (new) — invalid code and code with no catalog id; preview with seal and advanced use; count of ids that no longer exist; item at `risco` left out; accept adds, decline changes nothing; fake `fetch` that fails without being called; same URL after the click (R1 to R5, R8).
 - `apps/web/test/logic.test.ts` — `?setup=` becomes `/pack?c=` only once; Share link (R6, R7).
-- `apps/web/test/legal.test.ts:89` — `/pack` out of the sitemap (R9). `apps/web/test/texts.test.ts` — new texts in both languages (R10).
+- `apps/web/test/legal.test.ts:160` — `/pack` out of the sitemap (R9). `apps/web/test/texts.test.ts` — new texts in both languages (R10).
 
 ## Known failures
 

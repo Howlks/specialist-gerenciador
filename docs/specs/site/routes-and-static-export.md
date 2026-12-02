@@ -30,7 +30,7 @@ R16. Publishing, by CI or by `npm run publicar`, requires a non-empty `CNAME`: t
 ## Files
 
 - `apps/web/next.config.ts:8` — static export, `trailingSlash` and `images`
-- `apps/web/src/features/files/public-files.ts:43` — sitemap, robots and CNAME
+- `apps/web/src/features/files/public-files.ts:48` — sitemap, robots and CNAME
 - `apps/web/scripts/prepare.mjs:14` — logos and data check
 - `apps/web/scripts/post-build.mjs:32` — export check
 - `apps/web/src/features/layout/UrlEffects.tsx:13` — old hash routes
@@ -43,8 +43,8 @@ R16. Publishing, by CI or by `npm run publicar`, requires a non-empty `CNAME`: t
 ## Tests
 
 - `apps/web/test/export.test.ts` — export files, `index.html` per folder, navigation data, the content policy of the 404 (R12). The whole file is skipped when `apps/web/out/index.html` is missing (`apps/web/test/export.test.ts:12`): without the build first, R1-R4 and R7-R8 have no proof.
-- `apps/web/test/legal.test.ts:89` — sitemap, robots, CNAME and security.txt
-- `apps/web/test/logic.test.ts:164` — old hash links (`#explorar`, `#pacotes`, `#cursos/zero` and an unknown hash)
+- `apps/web/test/legal.test.ts:160` — sitemap, robots, CNAME and security.txt
+- `apps/web/test/logic.test.ts:172` — old hash links (`#explorar`, `#pacotes`, `#cursos/zero` and an unknown hash)
 - `apps/web/test/media.test.tsx:126` — content policy: `frame-src` origins and `object-src 'none'`
 - `tests/test-publish-site.mjs` — `npm run publicar` refuses an empty `CNAME` (R16)
 - No test for `base-uri`, or for R13, R14 and R15.
