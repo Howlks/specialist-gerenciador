@@ -41,8 +41,10 @@ Before installing, the terminal shows the plan with all the commands and asks. N
 ## MCP connector
 
 ```bash
-claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp --compacto
+claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 ```
+
+Versions after 3.2.0 also take `--compacto` (short tool descriptions and responses, fewer tokens); 3.2.0, the current npm release, refuses it.
 
 Claude can then search the catalog, see the packs, check your PC and build the plan. Actually installing only happens with your confirmation in the manager.
 

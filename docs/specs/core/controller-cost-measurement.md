@@ -23,7 +23,7 @@ R12. `contexto --medir` takes the user's connectors, enabled or disabled, and me
 R13. The measurements live in `~/.specialist-agent/mcp-medidas.json`, keyed by the fingerprint of command, arguments and address. Connectors that only differ in `env` share the same measurement. The configuration and the environment variables are never written.
 R14. A remote connector (`url`) is not measured. Specialist Agent's own connector is not measured.
 R15. The table hides items with cost 0 (except the library ones) and shows 12 lines per AI; `--todos` shows everything. States: `ligado`, `desligado`, `biblioteca`, `projeto`, `sempre`, `fixo`, `outra IA` (enabled, disabled, library, project, always, pinned, other AI).
-R16. Recommendations: a manageable enabled connector with 300 tokens or more and outside the active profile; the Specialist Agent connector without `--compacto` (the plugin's connector always has it, `plugin-and-marketplace.md` R3); `ENABLE_TOOL_SEARCH` turned off. Ordered by savings; the screen shows at most 8.
+R16. Recommendations: a manageable enabled connector with 300 tokens or more and outside the active profile; the Specialist Agent connector without `--compacto` (the plugin's connector has it for every CLI version after 3.2.0, `plugin-and-marketplace.md` R3); `ENABLE_TOOL_SEARCH` turned off. Ordered by savings; the screen shows at most 8.
 R17. Codex: in each folder (`CODEX_HOME` and project), a non-empty `AGENTS.override.md` takes the place of `AGENTS.md`. Each file counts only its first 32,768 characters.
 R18. Cursor: lists the skills of `~/.claude/skills` and `~/.codex/skills` as `outra IA` (other AI). `~/.agents/skills` is only manageable by Cursor when Codex is not installed.
 
