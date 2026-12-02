@@ -1,5 +1,5 @@
 // Site filters with the core package rule (the same as the manager): catalog entries, saved filter and license.
-import { fromParams, itemEntries, packEntries, emptyFilter, toParams, type Filter, type SortOrder } from '@specialist-agent/core/filters'
+import { fromParams, itemEntries, packEntries, emptyFilter, toParams, type Facet, type Filter, type SortOrder } from '@specialist-agent/core/filters'
 import type { Catalog } from '@specialist-agent/core/types'
 import { CATALOG } from '@/lib/catalog'
 import type { Translator } from '@/lib/i18n/translate'
@@ -34,6 +34,23 @@ export function fromSaved(raw: Record<string, unknown> | null): Filter {
 
 /** How the filter is saved: the same text as the URL, without the search. */
 export const toSave = (f: Filter) => ({ v: 2, p: toParams({ ...f, q: '' }).toString() })
+
+/** Values the site never offers: it does not know installed versions, so only the manager reports `atualizar`. */
+export const SITE_HIDDEN_VALUES: Partial<Record<Facet, readonly string[]>> = { estado: ['atualizar'] }
+
+/** What the site keeps from the link or the saved filter: the values it never offers are dropped. */
+export function forSite(f: Filter): Filter {
+  let groups: Filter['f'] | null = null
+  for (const [k, hidden] of Object.entries(SITE_HIDDEN_VALUES) as [Facet, readonly string[]][]) {
+    const values = f.f[k]
+    if (!values?.some((v) => hidden.includes(v))) continue
+    groups ??= { ...f.f }
+    const kept = values.filter((v) => !hidden.includes(v))
+    if (kept.length) groups[k] = kept
+    else delete groups[k]
+  }
+  return groups ? { ...f, f: groups } : f
+}
 
 export type License = { t: string; k: 'perm' | 'copy' | 'none'; d: string }
 

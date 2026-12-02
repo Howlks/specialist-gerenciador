@@ -14,6 +14,7 @@ import { Button } from '@/components/Button'
 import { Chip, Chips } from '@/components/Chip'
 import { useWindows } from '../windows/WindowsProvider'
 import { pcIsKnown } from '../my-pc/pc'
+import { SITE_HIDDEN_VALUES } from './filters'
 import s from './Explore.module.css'
 
 /** Groups with many values: only the ones with results (or checked) show. */
@@ -60,7 +61,9 @@ export function FilterPanel({ f, mudar, limpar, r, entradas, packs }: Props) {
   const facets = (k: Facet) => {
     const counts = r.contagens.f[k]
     const checked = f.f[k] || []
-    const values = facetValues(k, entradas, CATALOG).filter((v) => checked.includes(v) || counts[v] || !LONG_FACETS.includes(k))
+    const values = facetValues(k, entradas, CATALOG).filter(
+      (v) => !SITE_HIDDEN_VALUES[k]?.includes(v) && (checked.includes(v) || counts[v] || !LONG_FACETS.includes(k)),
+    )
     if (!values.length) return null
     return (
       <Group key={k} titulo={groupLabel(k, lang)} ativos={checked.length} aberto={OPEN_FACETS.includes(k)}>

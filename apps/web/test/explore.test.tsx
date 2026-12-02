@@ -69,6 +69,15 @@ describe('Explore', () => {
     expect(details('Categoria').open).toBe(false)
   })
 
+  it('the site never offers the `atualizar` status: no chip, and a link with it is rewritten without it', () => {
+    history.replaceState(null, '', '/explorar?estado=atualizar,nao&lang=pt')
+    render(<Providers><Explore /></Providers>)
+    const status = group(/^No meu computador$/)
+    expect(within(status).getAllByRole('button').map((b) => b.textContent?.replace(/\d+$/, ''))).toEqual(['Instalado', 'Não instalado'])
+    expect(within(status).getByRole('button', { name: /^Não instalado/, pressed: true })).toBeTruthy()
+    expect(location.search).toBe('?lang=pt&estado=nao')
+  })
+
   it('each requested group appears in the panel', () => {
     render(<Providers><Explore /></Providers>)
     for (const g of ['No meu computador', 'Tipo', 'Funciona com', 'Para que serve', 'Sistema', 'Placa de vídeo', 'Segurança', 'Vídeo e prévia', 'Licença', 'Linguagem do código', 'Tamanho para baixar', 'Internet', 'Conta ou chave']) {

@@ -31,6 +31,7 @@ R21. Groups open from the start: `tipo`, `alvo`, `uso` and `so`. The others open
 R22. A fixed group shows `?` when some item does not inform the data.
 R23. With the PC unknown, the panel shows the link to set it up.
 R24. Packs use the same panel without saving in the browser, without hiding new projects and without the "projetos novos" check (see [packs.md](packs.md)).
+R25. The site never reports `atualizar` (it does not know installed versions): the `estado` group shows only `instalado` and `nao`, and `atualizar` from the link or the saved filter is dropped on open, with the URL rewritten without it. Only the manager reports updates.
 
 ## Files
 - `packages/core/src/filters.ts:437` — `failedRules`, the rule of each filter
@@ -38,13 +39,13 @@ R24. Packs use the same panel without saving in the browser, without hiding new 
 - `packages/core/src/filters.ts:490` — `filterEntries`, counts and sort order
 - `packages/core/src/filters.ts:571` and `:598` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explore/useFilters.ts:26` — URL and saved filter
-- `apps/web/src/features/explore/filters.ts:16` — conversion of the old filter
+- `apps/web/src/features/explore/filters.ts:16` — conversion of the old filter; `forSite`, the values the site never offers (R25)
 - `apps/web/src/features/explore/Explore.tsx:37` — user context (PC, installed) and screen
 - `apps/web/src/features/explore/FilterPanel.tsx` — panel
 
 ## Tests
 - `packages/core/test/filters.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk
-- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter, a closed group that opens with a value from the link or the saved filter (R21)
+- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter, a closed group that opens with a value from the link or the saved filter (R21), no `atualizar` (R25)
 - `apps/web/test/logic.test.ts` — search, saved filter, count of hidden items
 - `apps/web/test/components.test.tsx` — count of hidden items with an empty search
 - R15 no test: the setup returns `matches` false (`apps/web/test/setup.ts:15`).
