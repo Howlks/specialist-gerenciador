@@ -49,7 +49,7 @@ R17. `app.marketplaceAberto` in `data/config.json` (only `true` counts; empty, m
 - `data/catalogo.json`, `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:65` and `scripts/validate.mjs:149` — fields `plugin`, `skills` and `mcp` and their validation
 - `data/config.json:51` and `apps/web/src/lib/config.ts:61` — `app.marketplaceAberto` (R17)
 - new: `packages/core/src/web-install.ts` — offer, marketplace and path per AI
-- `apps/web/src/lib/state.ts:89` — the `ia` field; new: `apps/web/src/features/app/InstalarNaIA.tsx` — AI choice and path; `apps/web/src/features/app/AppLinks.tsx:34` — the `gerenciador` button (R16)
+- `apps/web/src/lib/state.ts:89` — the `ia` field; new: `apps/web/src/features/app/InstallWithAI.tsx` — AI choice and path; `apps/web/src/features/app/AppLinks.tsx:34` — the `gerenciador` button (R16)
 - `.github/workflows/validar.yml:25` — `claude plugin validate` step
 - `.github/workflows/publicar-site.yml:46` and new: `scripts/zip-skills.mjs` — skill `.zip` and index
 
@@ -57,7 +57,7 @@ R17. `app.marketplaceAberto` in `data/config.json` (only `true` counts; empty, m
 
 - `packages/cli/test/marketplace.test.ts` (changes) — R1: file equal to the one generated from the versioned catalog, house plugin first, every other entry with source `github` or `git-subdir` and a 40-hex `sha`, no item outside the offer, of advanced use or without `plugin`, `atencao` with the seal in the `description`, same output in two runs. R3 is proven in the CI step, with the short-`sha` sample.
 - `packages/core/test/web-install.test.ts` (new) — R4 and R12 to R15: one sample item per table row, pack and My setup with a single `marketplace add`, a `risco` review over an `ok` seal and an advanced-use item with an `ok` seal out of the offer, the validation of the three fields and no `node:` in the new core files.
-- `apps/web/test/instalar-por-ia.test.tsx` (new) — R4, R5, R16 and R17: asks with `ia` empty, writes `ia` and reads it again after reloading the state, an invalid value becomes `''`, `gerenciador` only with a published agent and first in the list, `marketplaceAberto` off without the marketplace row, without `/skills/index.json` no `.zip`, whole text and `SecuritySeal` next to it.
+- `apps/web/test/install-with-ai.test.tsx` (new) — R4, R5, R16 and R17: asks with `ia` empty, writes `ia` and reads it again after reloading the state, an invalid value becomes `''`, `gerenciador` only with a published agent and first in the list, `marketplaceAberto` off without the marketplace row, without `/skills/index.json` no `.zip`, whole text and `SecuritySeal` next to it.
 - `tests/test-zip-skills.mjs` (new, in the `npm test` list) — R6 on a local git repository with a commit after the analyzed one: the `.zip` comes from the analyzed one, name with 12 hex, folder at the root, exclusions, `LICENSE-origem` and `AUTORIA-origem.txt`, an item without a license from the list or without a license file has no `.zip`, an item with two folders, a file above the limit, an `atencao` finding and `index.json`.
 
 ## Known failures

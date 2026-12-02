@@ -1,5 +1,5 @@
 {
-  "about": "English names for the website, apps/web (src, test, scripts and the config files at its root). Paths are relative to the repository root. \"symbols\" and \"testTitles\" name the file by its old path; \"files\" moves files, CSS modules included (each one moves with its component). Not renamed: route folders and route handlers under apps/web/src/app (they are URLs, and route groups such as (site) and (legal-pt) keep their names), every file in apps/web/public, property names and type members (CSS module class names included), string literals (screen texts, i18n keys, localStorage and sessionStorage keys, URL parameters, event names), SA_* variables, JSON data files and the names Next.js reads (metadata, generateMetadata, generateStaticParams, dynamic, GET, viewport, default exports). Entries marked \"alias\" keep a property name (`{ old }` became `{ old: new }`); a local bound to a property name without \"alias\" kept its name (listed in \"kept\"). The npm script names of apps/web were kept; only the script paths changed.",
+  "about": "English names for the website, apps/web (src, test, scripts and the config files at its root). Paths are relative to the repository root. \"symbols\" and \"testTitles\" name the file by its old path; \"files\" moves files, CSS modules included (each one moves with its component). Not renamed: route folders and route handlers under apps/web/src/app (they are URLs, and route groups such as (site) and (legal-pt) keep their names), every file in apps/web/public, property names and type members (CSS module class names included), string literals (screen texts, i18n keys, localStorage and sessionStorage keys, URL parameters, event names), SA_* variables, JSON data files and the names Next.js reads (metadata, generateMetadata, generateStaticParams, dynamic, GET, viewport, default exports). Entries marked \"alias\" keep a property name (`{ old }` became `{ old: new }`); a local bound to a property name without \"alias\" kept its name (listed in \"kept\"). Entries for aliased named imports rename only the local name (`import { a as b }`: `b`). The unused type re-export `AcaoLink` of apps/web/src/features/app/protocolo.ts was removed. The npm script names of apps/web were kept; only the script paths changed.",
   "tool": "Applied with a ts-morph rename tool kept outside the repository: symbols through the TypeScript language service (every reference in every workspace, including the tests), files through ts-morph moves with the import specifiers rewritten in their own style; CSS modules and other non-script files are moved on disk and the imports that name them (relative or through the tsconfig paths alias) follow. Paths named in strings, package.json scripts, the vitest config and docs were updated separately.",
   "files": {
     "apps/web/scripts/pos-build.mjs": "apps/web/scripts/post-build.mjs",
@@ -7537,17 +7537,17 @@
       "newName": "courses"
     },
     {
-      "file": "apps/web/src/lib/catalog/index.ts",
+      "file": "apps/web/src/lib/catalogo/index.ts",
       "name": "dados",
       "newName": "catalogData"
     },
     {
-      "file": "apps/web/src/features/community/data.ts",
+      "file": "apps/web/src/features/comunidade/dados.ts",
       "name": "dados",
       "newName": "communityData"
     },
     {
-      "file": "apps/web/src/features/legal/common.ts",
+      "file": "apps/web/src/features/legal/comum.ts",
       "name": "cursosPublicos",
       "newName": "publicCourses"
     },
@@ -7555,6 +7555,31 @@
       "file": "apps/web/src/lib/i18n/seg-ids.ts",
       "name": "SEG_IDS",
       "newName": "SECURITY_IDS"
+    },
+    {
+      "file": "apps/web/src/features/legal/PaginaLegal.tsx",
+      "name": "Pagina",
+      "newName": "LegalPageId"
+    },
+    {
+      "file": "apps/web/src/features/midia/Previa.tsx",
+      "name": "TipoPrevia",
+      "newName": "PreviewData"
+    },
+    {
+      "file": "apps/web/src/features/conta/ContaProvider.tsx",
+      "name": "sincronizarDrive",
+      "newName": "syncDriveProfile"
+    },
+    {
+      "file": "apps/web/test/logica.test.ts",
+      "name": "pcConhecidoCore",
+      "newName": "corePcKnown"
+    },
+    {
+      "file": "apps/web/test/logica.test.ts",
+      "name": "vereditoCore",
+      "newName": "coreVerdict"
     }
   ],
   "testTitles": [
@@ -8430,12 +8455,6 @@
       "name": "codigo",
       "line": 11,
       "reason": "bound to the property \"codigo\" (apps/web/src/features/comunidade/enviar.ts:12)"
-    },
-    {
-      "file": "apps/web/src/lib/paginas.ts",
-      "name": "PAGINAS",
-      "line": 4,
-      "reason": "bound to the property \"PAGINAS\" (apps/web/src/features/legal/comum.ts:7)"
     },
     {
       "file": "apps/web/src/components/Marca.tsx",

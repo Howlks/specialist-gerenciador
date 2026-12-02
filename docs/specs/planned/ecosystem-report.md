@@ -32,7 +32,7 @@ R10. No Action of its own: it runs by hand, or in the "Boletim" of the first wee
 ## Tests
 
 - `tests/test-relatorio.mjs` (new), with fake data — totals per type, per seal and per finding; a manual review that overrides the robot; `atencao` without an item name; `risco` with id; seal change between two quarters; a rewrite that keeps `resumo` (R1 to R6).
-- `apps/web/test/relatorio.test.tsx` (new) — only published shows; fixed notice; covered and left-out types; texts without the R9 words (R7 to R9).
+- `apps/web/test/report.test.tsx` (new) — only published shows; fixed notice; covered and left-out types; texts without the R9 words (R7 to R9).
 - `apps/web/test/data.test.ts` — `publicado: true` with an empty `resumo` stops the build (R5).
 
 ## Known failures

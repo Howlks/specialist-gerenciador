@@ -24,7 +24,7 @@ R12. The sitemap gets one entry per pack. Every new text exists in Portuguese an
 ## Files
 
 - `apps/web/src/app/(site)/packs/[id]/page.tsx` (new) — route, `generateStaticParams` and metadata (R1, R11)
-- `apps/web/src/features/packs/PaginaPack.tsx` and `AbasPack.tsx` (new) — tabs, `?aba=` and keyboard (R2 to R9)
+- `apps/web/src/features/packs/PackPage.tsx` and `PackTabs.tsx` (new) — tabs, `?aba=` and keyboard (R2 to R9)
 - `apps/web/src/features/packs/PackCard.tsx:42` — link "Ver o pack" (R10)
 - `packages/core/src/media.ts:66` — `packVideos` (R4)
 - `scripts/courses.mjs:29` and `:57` — `packs[]` in the validation and in the public file (R5)
@@ -34,7 +34,7 @@ R12. The sitemap gets one entry per pack. Every new text exists in Portuguese an
 
 ## Tests
 
-- `apps/web/test/pagina-pack.test.tsx` (new) — tab that disappears with no content; unknown `?aba=`; effective seal and "não lido"; courses by `packs[]`; community variations up to 6; empty `ajuda.url` and without https; keyboard on the tabs; texts without the words in R12 (R2 to R9, R12).
+- `apps/web/test/pack-page.test.tsx` (new) — tab that disappears with no content; unknown `?aba=`; effective seal and "não lido"; courses by `packs[]`; community variations up to 6; empty `ajuda.url` and without https; keyboard on the tabs; texts without the words in R12 (R2 to R9, R12).
 - `apps/web/test/export.test.ts` — `packs/<id>.html` and `packs/<id>/index.html` for every pack (R1).
 - `apps/web/test/legal.test.ts:89` — sitemap with the packs (R12). `apps/web/test/data.test.ts` — `packs[]` with a missing or repeated id stops the build (R5).
 

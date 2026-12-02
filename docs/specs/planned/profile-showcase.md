@@ -39,7 +39,7 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 - `.github/ISSUE_TEMPLATE/perfil.yml` (new) and `.github/workflows/comunidade.yml:26` and `:36` — form, filter by label and `perfil` label (R3, R4)
 - `scripts/community.mjs:49` — `buildCommunity`; `:65` — query with `reactions`; `:110` — `searchIssues` (R4 to R9)
 - `packages/core/src/controlador/vitrine.ts` (new), with `encodePerfil`, `decodePerfil` and `compartilhar.ts` from `shared-profiles.md` — preview and cost (R13, R14)
-- `apps/web/src/app/(site)/perfis/page.tsx` and `apps/web/src/features/perfis/` (new) — page, data, card and chips (R10 to R15); `apps/web/src/features/community/data.ts:17` — model for the check (R11)
+- `apps/web/src/app/(site)/perfis/page.tsx` and `apps/web/src/features/profiles/` (new) — page, data, card and chips (R10 to R15); `apps/web/src/features/community/data.ts:17` — model for the check (R11)
 - `apps/web/src/features/community/submit.ts:11` — `urlEnviarPerfil` next to `submitPackUrl` (R10)
 - `apps/web/src/features/layout/Header.tsx:16`, `apps/web/src/features/layout/PageTitle.tsx:11` and `apps/web/src/features/files/public-files.ts:22` — route (R10)
 - `apps/web/src/features/packs/ImportCode.tsx:16` — reading `SAP-` (R17); `apps/web/src/features/find-pack/FindCard.tsx:23` — link (R19)
@@ -47,10 +47,10 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 
 ## Tests
 
-- **Curated:** `apps/web/test/perfis-dados.test.ts` (new) — the real `data/perfis.json` passes; one case per error in R2, with id `video`, a missing item and a `risco` item (R1, R2).
+- **Curated:** `apps/web/test/profiles-data.test.ts` (new) — the real `data/perfis.json` passes; one case per error in R2, with id `video`, a missing item and a `risco` item (R1, R2).
 - **Community:** `apps/web/test/community.test.ts` — a valid profile becomes the entry of R5 with the normalized code; `SAP-abc-SA-defg` does not give `SA-`; `forma`, `versao`, id outside the catalog, edit after approval and `pack` and `perfil` together; `tarefa` with an odd value becomes `outra`; `funcionou` from fake `reactions`; 101 profiles give 100; `packs` equal to today's (R4 to R9).
 - **Preview and cost:** `packages/core/test/vitrine.test.ts` (new) — seals, advanced use, dependencies, sum of `tok` without repeating ids, item without `tok` counted, stashed item without weight (R13, R14).
-- **Page:** `apps/web/test/perfis.test.tsx` (new) — chips and `?tarefa=`, empty state and the button, the filters of R11, card with copied command and code, "funcionou?" with 2 and with 5 votes, fake `fetch` that fails without being called, texts without the words of R16 (R10 to R16, R18). `apps/web/test/components.test.tsx` — pasting `SAP-` shows the preview, `SA-` still adds to the setup, `versao` and `forma` warn; the "Ache o seu pack" link (R17, R19).
+- **Page:** `apps/web/test/profiles.test.tsx` (new) — chips and `?tarefa=`, empty state and the button, the filters of R11, card with copied command and code, "funcionou?" with 2 and with 5 votes, fake `fetch` that fails without being called, texts without the words of R16 (R10 to R16, R18). `apps/web/test/components.test.tsx` — pasting `SAP-` shows the preview, `SA-` still adds to the setup, `versao` and `forma` warn; the "Ache o seu pack" link (R17, R19).
 
 ## Known failures
 

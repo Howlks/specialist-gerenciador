@@ -22,7 +22,7 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 ## Files
 
 - `apps/web/src/app/(site)/pack/page.tsx` (new) — route and metadata (R1, R9)
-- `apps/web/src/features/packs/PackRecebido.tsx` (new) — preview, left-out items, accept and decline (R2 to R5, R8)
+- `apps/web/src/features/packs/ReceivedPack.tsx` (new) — preview, left-out items, accept and decline (R2 to R5, R8)
 - `apps/web/src/lib/codes.ts:9` — `codeIds` also returns the ids the catalog does not have (R3)
 - `packages/core/src/codes.ts:6` — reading the prefixes (R1)
 - `apps/web/src/features/layout/UrlEffects.tsx:41` — `?setup=` leads to the new page (R6)
@@ -32,7 +32,7 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 
 ## Tests
 
-- `apps/web/test/pack-recebido.test.tsx` (new) — invalid code and code with no catalog id; preview with seal and advanced use; count of ids that no longer exist; item at `risco` left out; accept adds, decline changes nothing; fake `fetch` that fails without being called; same URL after the click (R1 to R5, R8).
+- `apps/web/test/received-pack.test.tsx` (new) — invalid code and code with no catalog id; preview with seal and advanced use; count of ids that no longer exist; item at `risco` left out; accept adds, decline changes nothing; fake `fetch` that fails without being called; same URL after the click (R1 to R5, R8).
 - `apps/web/test/logic.test.ts` — `?setup=` becomes `/pack?c=` only once; Share link (R6, R7).
 - `apps/web/test/legal.test.ts:89` — `/pack` out of the sitemap (R9). `apps/web/test/texts.test.ts` — new texts in both languages (R10).
 
