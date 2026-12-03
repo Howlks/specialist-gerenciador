@@ -16,7 +16,7 @@ R5. Each value shows the count. A value with zero is disabled.
 R6. In category, license and language, only values with results or already checked show.
 R7. Ranges: stars from and to, minimum contributors, days since the last change, and "aceita apoio" (accepts sponsorship). "Estrelas de" (stars from) and "dias" (days) show the count on each option; "estrelas até" (stars to) and contributors do not.
 R8. The filter lives in the window's `#`: `#descobrir?<parameters>`, or plain `#descobrir` with no filter. The change uses `history.replaceState` and does not create a history entry. Reloading or saving the link opens the screen with it.
-R9. Opening the window already with `#descobrir…` starts on this screen.
+R9. Opening the window already with `#descobrir…` starts on this screen. The filter survives only in a window that already has the session: entering through `/entrar` drops the `#` of the destination (`session-and-window-key.md` R7).
 R10. "Estado" (status) has `instalado`, `nao` and `atualizar`, from the scan and the last check. An item with an update also matches `instalado`.
 R11. "Não cabe" (does not fit): the PC verdict is "não roda" (Won't run), or the item needs more disk than is free. With no free disk read, disk is ignored. With no PC read, the verdict is "configure seu PC" (Set up your PC) and the item only drops out by disk.
 R12. The reference date for the time filters is the catalog's `atualizadoEm`.
@@ -47,6 +47,5 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 
 - The verdict rule is copied in the window and drifts from the core. Mac with no RAM entered: the core returns `none` ("Informe a memória do Mac" (Enter your Mac's memory), `packages/core/src/hardware.ts:237`); the window computes memory 0 and returns `no` or the CPU verdict (`apps/manager/src/interface/src/lib/verdict.ts:22`). So "Roda no meu PC" (Runs on my PC) drops items that the core would not drop.
 - The security seal only informs. An item with `risco` installs through the same button: the plan only asks for confirmation for advanced use (`apps/manager/src/interface/src/features/plan/PlanModal.tsx:41`).
-- `#descobrir` is lost when entering through `/entrar`: the server cuts the `#` from the destination (`apps/manager/src/agent/server.ts:370`; see `session-and-window-key.md`).
 - A checked value whose count drops to 0 is enabled and disabled at the same time: it cannot be unchecked, only through "Limpar tudo" (Clear all) (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:138`).
 - There is no recommendation by task: search is by text and facets.

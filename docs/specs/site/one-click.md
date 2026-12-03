@@ -16,7 +16,7 @@ R4. A whole pack goes as `combo:<id>`. A list with more than 30 ids goes as an `
 R5. Remove never uses `combo`: it carries the ids, or the `SA-` code above 30 ids (R4).
 R6. The site waits 1500 ms. If the page loses focus or becomes hidden, it counts as opened.
 R7. If nothing happens, "Não abriu?" shows with the local address: `http://127.0.0.1:<porta>/?instalar=<ids>` with the whole list, even above 30 ids, or `?remover=<ids>`.
-R8. The port comes from `app.porta` in the config. Empty, zero or not a number becomes 47821. There is no range check.
+R8. The port comes from `app.porta` in the config. Empty, zero or not a number becomes 47821. There is no range check. An agent on another port of its range is reached only through the `specialist-agent://` link, which reads the port from `agente.json` (`manager/local-server.md` R21).
 R9. The manager card also offers the direct local address: `?instalar=` up to 30 ids, `?codigo=<prefixo>-...` above that, and only the manager address with no items.
 R10. While a link is opening, the buttons are disabled.
 R11. On a phone there is no Install or Remove button: only the notice to open the site on the computer. Today this only holds on the manager card (see "Known failures").
