@@ -392,6 +392,27 @@ test('queue: more than 60 jobs loses none that will still run, and runs in arriv
   expect(jobs.list()[0]!.title).toBe('nova')
 })
 
+test('queue: the same action confirmed twice does not queue a second job while the first is still to run (R28)', async () => {
+  const jobs = createJobs({ exec: noExec })
+  let release: () => void = () => undefined
+  const hold = jobs.add({ kind: 'install', title: 'trava', targets: ['x'], steps: [{ k: 'fn', label: 'espera', run: () => new Promise((res) => (release = () => res({ ok: true }))) }] })
+  await vi.waitFor(() => expect(jobs.list().find((j) => j.id === hold.id)!.state).toBe('running'))
+  const step = () => [{ k: 'header' as const, key: 'skill:a', label: 'A' }]
+  const first = jobs.add({ kind: 'remove', title: 'r1', targets: ['skill:a'], steps: step() })
+  const again = jobs.add({ kind: 'remove', title: 'r2', targets: ['skill:a'], steps: step() })
+  expect(again.id).toBe(first.id)
+  // The running one counts too: installing x again returns it.
+  expect(jobs.add({ kind: 'install', title: 'de novo', targets: ['x'], steps: [] }).id).toBe(hold.id)
+  // Another action or another item is another job.
+  expect(jobs.add({ kind: 'disable', title: 'd', targets: ['skill:a'], steps: step() }).id).not.toBe(first.id)
+  expect(jobs.add({ kind: 'remove', title: 'r3', targets: ['skill:b'], steps: [{ k: 'header', key: 'skill:b', label: 'B' }] }).id).not.toBe(first.id)
+  expect(jobs.list().filter((j) => j.kind === 'remove')).toHaveLength(2)
+  release()
+  await vi.waitFor(() => expect(jobs.busy()).toBe(false))
+  // Finished, it no longer covers anything: the same removal is a new job.
+  expect(jobs.add({ kind: 'remove', title: 'r4', targets: ['skill:a'], steps: step() }).id).not.toBe(first.id)
+})
+
 test('queue: an acceptance with any text other than the sha256 shown is denied, and the command never gets it (R5)', async () => {
   const jobs = createJobs({ exec: noExec })
   const answers: (string | undefined)[] = []

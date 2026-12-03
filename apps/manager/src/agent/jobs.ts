@@ -255,6 +255,10 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
 
   /** steps: [{k, label, ...}]. targets: ids or keys involved (for the window to show). */
   function add({ kind, title, steps, targets = [], meta = {} }: { kind: JobKind; title: string; steps: RunStep[]; targets?: string[]; meta?: Record<string, unknown> }): Job {
+    // The same action confirmed twice (a modal left open in another window, a double click): a job still to run, or running,
+    // of the same kind that already covers every item is the one returned. A second removal of the same folder never queues.
+    const same = targets.length ? jobs.find((x) => LIVE.includes(x.state) && x.kind === kind && targets.every((t) => x.targets.includes(t))) : undefined
+    if (same) return pub(same)
     const j: InternalJob = {
       id: `j${Date.now().toString(36)}${(++seq).toString(36)}`, kind, title, targets, meta, steps: steps.map((s) => ({ ...s, state: 'queued' })),
       state: 'queued', log: [], results: {} as Record<string, JobResult>, approval: null, createdAt: new Date().toISOString(), abort: new AbortController(),

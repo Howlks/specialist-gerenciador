@@ -35,10 +35,11 @@ R24. Progress bar: 100% in any final state; before that, steps in `ok`, `error`,
 R25. With "Avisos" (notifications) on, the notification permission is asked on the click that starts a job; turning "Avisos" on in the settings also asks.
 R26. A job that reaches the window removes its targets from the pending list.
 R27. Each `exec` or `shell` step has two limits: 15 minutes without any output and 2 hours in total. A `timeout` field (ms) in the step itself replaces both. When one runs out, the job's processes die, the step becomes `error` as in an exception (R23) and the log gets a line with the limit.
+R28. The queue does not create a job when a job still in `queued`, `running` or `waiting`, of the same type, already covers all its items (`targets`): it returns that job. The same removal confirmed in two windows, or twice, runs once. A job without items is always a new one; a finished job covers nothing.
 
 ## Files
 
-- `apps/manager/src/agent/jobs.ts:62` — the queue; step and time limits in `:89`; running a job in `:195`; cancel, answer and clear in `:269`
+- `apps/manager/src/agent/jobs.ts:62` — the queue; step and time limits in `:89`; running a job in `:195`; cancel, answer and clear in `:273`
 - `apps/manager/src/agent/rpc.ts:205-209` — `cancel`, `answer` and `clearJobs` coming from the window
 - `apps/manager/src/agent/controller.ts:239` — what runs after each job
 - `apps/manager/src/agent/exec.ts:125` — child processes; `:276` — the job mark on each process and killing only its own
@@ -50,7 +51,7 @@ R27. Each `exec` or `shell` step has two limits: 15 minutes without any output a
 
 ## Tests
 
-- `apps/manager/tests/agent/core.test.ts` — steps, manual step, tolerated error, approval, cancel, limit of 60 and order; an acceptance with another text is denied and the command never gets it (R21); `:540` — cancel kills only the job's processes (`exec` and `fn` step), the 15-minute and 2-hour limits and the step `timeout` (R13, R27); "cancelling a removal kills the trash program, leaves the folder where it was and frees the queue at once" (R13).
+- `apps/manager/tests/agent/core.test.ts` — steps, manual step, tolerated error, approval, cancel, limit of 60 and order; an acceptance with another text is denied and the command never gets it (R21); the same action confirmed twice returns the job still to run (R28); `:561` — cancel kills only the job's processes (`exec` and `fn` step), the 15-minute and 2-hour limits and the step `timeout` (R13, R27); "cancelling a removal kills the trash program, leaves the folder where it was and frees the queue at once" (R13).
 - `apps/manager/tests/agent/install-plan.test.ts` — a folder that already exists and is not a clone of the address fails without changes; a clone of the same address is skipped (R8).
 - `apps/manager/tests/interface/regressions.test.tsx` — the "há quanto tempo" (how long ago) moves forward with the screen open.
 - `apps/manager/tests/agent/installed-and-discover-screens.test.ts` and `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — "Limpar" (Clear) sends the `jobs` event and the window replaces the list (R14).

@@ -28,6 +28,7 @@ R17. A window without a key (`needWindow`) opens no request and closes the open 
 R18. A `request` event with no modal open opens its modal. With a modal open (for example, a plan under review with "li os avisos" checked), the modal stays as it is, the request waits and the window warns "Chegou outro pedido" (Another request arrived); it opens when the modal closes. The same request again, with its modal open, changes nothing. The rest of a partly served request (R16) waits without a warning. The previous request's modal stops being the pending one's: closing it does not discard the new one. It closes when a new job arrives, from any window, with its action and one of its items, so nobody confirms twice. The `null` (R19) also removes the request that was waiting.
 R19. A pending request that leaves (R14 or R16) sends the `request` event with `null`, once. The window showing that request's modal closes it, so nobody confirms twice; the modal from the URL or from a click in the window stays.
 R20. Confirming in the window removes from the waiting request the items that became jobs, as the agent does (R16): it opens later with only the rest. Confirming the bulk confirmation of the pending request discards it (`dismissRequest`) before the jobs, with the items that are not installed there: the agent does not send the rest between one job and another.
+R21. A modal opened by a click in the window itself stays open when another window creates the same job. Confirming it anyway does not queue a second job: the queue returns the job that already covers its items (`job-queue.md` R28), and the window goes to the Fila (Activity) screen as usual.
 
 ## Files
 
@@ -55,4 +56,3 @@ R20. Confirming in the window removes from the waiting request the items that be
 - A second link or call erases the previous request without a warning. `apps/manager/src/agent/controller.ts:233`
 - `?desligar=` exists in the window, but the website does not build that path (see the site specs).
 - If the jobs of the pending request's bulk confirmation fail, the request has already left (R20) and does not come back in the next window. `apps/manager/src/interface/src/state/request-actions.ts:154`
-- A modal opened by a click in the window itself does not close when another window creates the same job, and the queue does not refuse a repeated job. `apps/manager/src/agent/jobs.ts:257`
