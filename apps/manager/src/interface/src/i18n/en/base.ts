@@ -76,6 +76,8 @@ export const base = {
   'v.ok': 'Runs well on your PC',
   'v.macRam': "Enter your Mac's memory",
   'v.from': (name) => `Depends on ${name}.`,
+  'v.noOsWsl': 'On Windows, it only runs through WSL',
+  'v.minVramMac': (n) => `Needs at least ${n} GB of graphics memory (on a Mac, the memory is shared with the system)`,
   'vk.ok': 'Runs well',
   'vk.slow': 'At the limit',
   'vk.no': "Won't run",

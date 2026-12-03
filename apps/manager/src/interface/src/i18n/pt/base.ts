@@ -75,6 +75,8 @@ export const base = {
   'v.ok': 'Roda bem no seu PC',
   'v.macRam': 'Informe a memória do Mac',
   'v.from': (name) => `Depende do ${name}.`,
+  'v.noOsWsl': 'No Windows, só roda pelo WSL',
+  'v.minVramMac': (n) => `Pede pelo menos ${n} GB de placa (no Mac, a memória é dividida com o sistema)`,
   'vk.ok': 'Roda bem',
   'vk.slow': 'No limite',
   'vk.no': 'Não roda',

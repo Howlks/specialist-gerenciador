@@ -1,7 +1,6 @@
-// Whether an item runs well on the PC of this user. The rule is the core's (packages/core/src/hardware.ts), the same one
-// the terminal and the MCP connector use: the window only picks its own text, in its language, for the core's answer.
-import { verdict as coreVerdict } from '@specialist-agent/core/hardware'
-import type { Requirements } from '@specialist-agent/core/types'
+// Whether an item runs well on the PC of this user. The rule is the core's (verdictCode, packages/core/src/hardware.ts), the
+// same one the terminal, the MCP connector and the site use: the window only turns each code into its own text, in its language.
+import { verdictCode, type VerdictCode, type VerdictReason } from '@specialist-agent/core/hardware'
 import type { CatalogItem } from '../../../shared/catalog'
 import type { PC } from '../../../shared/types'
 import type { Translate } from '../i18n'
@@ -14,46 +13,29 @@ export interface Verdict {
   from?: CatalogItem
 }
 
-/**
- * The window's text for each title the core gives (the core writes in Portuguese only). A title missing here falls back
- * to the kind's label (`vk.<k>`); tests/interface/verdict.test.ts fails when the core gives a title this table lacks.
- */
-const TEXTS: Record<string, (t: Translate, r: Requirements) => string> = {
-  'Funciona em qualquer PC': (t) => t('v.addon'),
-  'Roda em qualquer PC': (t) => t('v.any'),
-  'Configure seu PC para saber': (t) => t('v.unknown'),
-  'Informe a memória do Mac': (t) => t('v.macRam'),
-  'Roda bem até sem placa': (t) => t('v.cpuFast'),
-  'Roda, mas devagar': (t) => t('v.cpuSlow'),
-  'Não roda bem no seu PC': (t, r) => (r.gpu === 'nvidia' ? t('v.needNvidia') : t('v.needGpu')),
-  'Não roda no seu PC': (t, r) => t('v.minVram', r.v || 1),
-  'Roda, mas no limite': (t, r) => t('v.limit', r.r ?? 0),
-  'Roda, mas a RAM é pouca': (t, r) => t('v.ram', r.ram ?? 0),
-  'Roda bem no seu PC': (t) => t('v.ok'),
-}
-const NO_OS = 'Sem versão para '
-
-/** The window's text for the core's verdict, or null when the core gave a title the window does not know. */
-export function verdictText(title: string, r: Requirements, t: Translate): string | null {
-  if (title.startsWith(NO_OS)) return t('v.noOs')
-  const text = TEXTS[title]
-  return text ? text(t, r) : null
-}
-
-/** The item whose requirements the core judges: it follows `req.from` while the catalog has the item it points to. */
-function decidingItem(m: CatalogItem, byId: Record<string, CatalogItem>): CatalogItem {
-  const seen = new Set<string>()
-  let cur = m
-  while (cur.req?.from && byId[cur.req.from] && !seen.has(cur.id)) {
-    seen.add(cur.id)
-    cur = byId[cur.req.from]!
-  }
-  return cur
+/** The window's text for each code of the core verdict. */
+export const VERDICT_TEXTS: Record<VerdictCode, (t: Translate, p: VerdictReason['params']) => string> = {
+  // A phone only exists on the site: the agent always reads a computer.
+  mobile: (t) => t('v.unknown'),
+  os: (t) => t('v.noOs'),
+  osWsl: (t) => t('v.noOsWsl'),
+  addon: (t) => t('v.addon'),
+  any: (t) => t('v.any'),
+  cfg: (t) => t('v.unknown'),
+  macRam: (t) => t('v.macRam'),
+  cpuFast: (t) => t('v.cpuFast'),
+  cpu: (t) => t('v.cpuSlow'),
+  brand: (t, p) => (p.nvidia ? t('v.needNvidia') : t('v.needGpu')),
+  min: (t, p) => t('v.minVram', p.v ?? 1),
+  minMac: (t, p) => t('v.minVramMac', p.v ?? 1),
+  lim: (t, p) => t('v.limit', p.r ?? 0),
+  ram: (t, p) => t('v.ram', p.ram ?? 0),
+  ok: (t) => t('v.ok'),
 }
 
 export function verdict(m: CatalogItem, pc: PC | null, byId: Record<string, CatalogItem>, t: Translate): Verdict {
-  const core = coreVerdict(m, pc, byId)
-  const text = verdictText(core.t, decidingItem(m, byId).req || {}, t) ?? t(`vk.${core.k}`)
-  const from = m.req?.from ? byId[m.req.from] : undefined
-  return from ? { k: core.k, t: text, from } : { k: core.k, t: text }
+  const v = verdictCode(m, pc, (id) => byId[id])
+  const text = VERDICT_TEXTS[v.code](t, v.params)
+  const from = v.from[0]
+  return from ? { k: v.k, t: text, from } : { k: v.k, t: text }
 }

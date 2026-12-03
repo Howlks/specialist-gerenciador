@@ -120,7 +120,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Controller: profiles](core/controller-profiles.md)
 - [Controller: router and suggestion by task](core/controller-router-and-suggestion.md) — partial
 - [Google sign-in](core/google-login.md)
-- [Hardware and verdict](core/hardware-and-verdict.md) — partial
+- [Hardware and verdict](core/hardware-and-verdict.md)
 - [Install plan](core/install-plan.md)
 - [MCP connector](core/mcp-connector.md)
 - [Media: preview and creator videos](core/media.md)

@@ -1,11 +1,11 @@
-// The window's verdict is the core's: the same kind for every catalog item and PC, and a text in the window's language.
+// The window's verdict is the core's: the same kind and reason for every catalog item and PC, and a text in the window's language.
 import { describe, expect, test } from 'vitest'
-import { verdict as coreVerdict } from '@specialist-agent/core/hardware'
+import { verdict as coreVerdict, verdictCode, type VerdictCode } from '@specialist-agent/core/hardware'
 import catalogJson from '@repo/catalog/catalog.json'
 import type { Catalog, CatalogItem } from '../../src/shared/catalog'
 import type { PC } from '../../src/shared/types'
 import { translator } from '../../src/interface/src/i18n'
-import { verdict, verdictText } from '../../src/interface/src/lib/verdict'
+import { VERDICT_TEXTS, verdict } from '../../src/interface/src/lib/verdict'
 
 const catalog = catalogJson as unknown as Catalog
 const byId: Record<string, CatalogItem> = Object.fromEntries(catalog.itens.map((m) => [m.id, m]))
@@ -24,6 +24,7 @@ const PCS: (PC | null)[] = [
   pc({ brand: 'intel', vram: 0, ram: 8, os: 'win' }),
   pc({ brand: 'none', vram: 0, ram: 16 }),
   pc({ brand: 'apple', vram: null, ram: null, os: 'mac' }),
+  pc({ brand: 'apple', vram: null, ram: 2, os: 'mac' }),
   pc({ brand: 'apple', vram: null, ram: 8, os: 'mac' }),
   pc({ brand: 'apple', vram: null, ram: 64, os: 'mac' }),
 ]
@@ -35,6 +36,7 @@ const FAKES = [
   item('qualquer', {}),
   item('addon', {}, { env: ['ccpc'] }),
   item('so-win', { v: 4 }, { os: { win: 1 } as CatalogItem['os'] }),
+  item('so-wsl', { v: 4 }, { os: { mac: 1, linux: 1 } as CatalogItem['os'], note: 'No Windows, use o WSL.' }),
   item('nvidia', { v: 6, r: 12, ram: 32, gpu: 'nvidia' }),
   item('nv-mac', { v: 6, r: 12, ram: 32, gpu: 'nv+apple' }),
   item('qualquer-placa', { v: 4, r: 8, ram: 16, gpu: 'any' }),
@@ -44,20 +46,22 @@ const FAKES = [
 ]
 
 describe('the window verdict follows the core (my-pc.md R14, discover-screen.md R11)', () => {
-  test('every catalog item and fake item gives the core kind on every PC, with a text the window knows', () => {
+  test('every catalog item and fake item gives the core kind on every PC, with a text in each language', () => {
     const all = { ...byId, ...Object.fromEntries(FAKES.map((m) => [m.id, m])) }
     const items = [...catalog.itens, ...FAKES]
-    const titles = new Set<string>()
+    const codes = new Set<VerdictCode>()
     for (const p of PCS)
       for (const m of items) {
-        const core = coreVerdict(m, p, all)
-        titles.add(core.t)
+        const where = `${m.id} on ${JSON.stringify(p)}`
+        const code = verdictCode(m, p, (id) => all[id])
+        codes.add(code.code)
         const own = verdict(m, p, all, pt)
-        expect(own.k, `${m.id} on ${JSON.stringify(p)}`).toBe(core.k)
-        expect(verdictText(core.t, (m.req?.from && all[m.req.from]?.req) || m.req || {}, pt), `core title "${core.t}"`).not.toBeNull()
+        expect(own.k, where).toBe(coreVerdict(m, p, all).k)
+        expect(own.t, where).toBe(VERDICT_TEXTS[code.code](pt, code.params))
+        expect(verdict(m, p, all, en).t, where).not.toBe(own.t)
       }
-    // The matrix reaches every reason of the core: a new reason there shows up here first.
-    expect(titles.size).toBeGreaterThanOrEqual(13)
+    // The matrix reaches every code a computer can get (only the site has phones): a new code there shows up here first.
+    expect([...codes].sort()).toEqual((Object.keys(VERDICT_TEXTS) as VerdictCode[]).filter((c) => c !== 'mobile').sort())
   })
 
   test('a Mac with an Apple chip and no RAM gives none and asks for the memory, as in the core (core R11)', () => {
@@ -82,10 +86,5 @@ describe('the window verdict follows the core (my-pc.md R14, discover-screen.md 
     expect(en('v.from', 'base')).toBe('Depends on base.')
     // Without the base item in the catalog, the item is judged by itself.
     expect(verdict(child, small, {}, pt).from).toBeUndefined()
-  })
-
-  test('a title the window does not know falls back to the kind label, never to Portuguese in English', () => {
-    expect(verdictText('Um texto novo do core', {}, en)).toBeNull()
-    expect(verdictText('Sem versão para Linux', {}, en)).toBe('No version for your system')
   })
 })
