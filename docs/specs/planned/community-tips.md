@@ -60,8 +60,8 @@ R22. The new texts exist in Portuguese and English on the site and in the window
 
 ## Known failures
 
-- `searchIssues` only serves the showcase: the `pack` filter is fixed (`scripts/community.mjs:123`) and the query only brings 20 labels and 100 events per issue (`scripts/community.mjs:73`, `:75`). A tip with the label after the 20th goes missing, and an old approval is lost.
-- `issueCode` reads the whole body, without splitting sections (`scripts/community.mjs:25`); the tip needs the R5 section reader.
+- `searchIssues` only serves the showcase: the `pack` filter is fixed (`scripts/community.mjs:127`) and the query only brings 20 labels and 100 events per issue (`scripts/community.mjs:77`, `:79`). A tip with the label after the 20th goes missing, and an old approval is lost.
+- `issueCode` reads the whole body, without splitting sections (`scripts/community.mjs:29`); the tip needs the R5 section reader.
 - The showcase Action runs `git push` without `git pull --rebase` (`.github/workflows/comunidade.yml:68`). With two Actions on the same branch, suspected: one of the pushes is refused.
 - With the repository private, the form asks for a sign-in with access, and no tip arrives (`data/config.json:39`). That is why `comunidade.dicas` starts off.
 - The feed downloaded by the window does not check `geradoEm` (`apps/gerenciador/src/agente/catalog.ts:154`); `refreshDicasComunidade` does.

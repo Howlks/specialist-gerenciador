@@ -24,7 +24,7 @@ R9. It only sends with `SA_AUTOMACAO=ligada`. A manual "Run workflow" also sends
 - `.github/workflows/comunidade.yml` — step after writing (R2)
 - `.github/workflows/lancar-versao.yml` — step at the end of the `lancar` job (R3)
 - `.github/workflows/boletim.yml` (from `planned/weekly-newsletter.md`) or `publicar-site.yml` — newsletter step (R4)
-- `scripts/community.mjs:49` — `buildCommunity`, where the new pack comes from (R2, R7)
+- `scripts/community.mjs:53` — `buildCommunity`, where the new pack comes from (R2, R7)
 - `docs/specs/operations/gates-and-secrets.md` — the new secret goes into the list of R6 to R8
 
 ## Tests

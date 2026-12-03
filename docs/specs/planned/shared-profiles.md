@@ -15,7 +15,7 @@ R3. `decodePerfil` gives `forma` when: the text is over 12000 characters; the pr
 R4. The `SA-`, `PLUG-` and `PAC-` codes stay as they are (`core/setup-codes.md` R1 to R9). A `SAP-` gives `isSetupCode` false and `decodeCode` `[]`, and `readLink` rejects it (`packages/core/src/link.ts:31`): no current reader reads it as a list of items. `decodePerfil` of `SA-`, `PLUG-`, `PAC-` or of text with no prefix gives `forma`.
 R5. `versao` must be an integer. Greater than 1 gives `versao`, without reading the rest. With `versao` 1, a field the reader does not know is ignored and does not come back on export. A change that breaks the format bumps `versao`; the prefix does not change.
 R6. The build rejects an item or pack id that starts with `sap-`, in any case, as it already does with `sa-`, `pac-` and `plug-` (`core/setup-codes.md` R7).
-R7. `issueCode` only extracts an `SA-`, `PLUG-` or `PAC-` code that is not glued to a letter, digit, `_` or `-`: from `SAP-abc-SA-defg` it does not extract `SA-defg` (`operations/community-showcase.md` R3).
+R7. `issueCode` only extracts an `SA-`, `PLUG-` or `PAC-` code that is not glued to a letter, digit, `_` or `-`: from `SAP-abc-SA-defg` it does not extract `SA-defg` (`operations/community-showcase.md` R3). Already in place (`core/setup-codes.md` R10).
 
 **Export**
 R8. `specialist-agent perfil exportar <id>` prints the code of the profile (default or the user's own) in the format of `--formato` (R10). It writes nothing and makes no network request. With no id it is a usage error; an unknown id gives the error of `core/controller-profiles.md` R17.
@@ -53,7 +53,7 @@ R26. `perfil importar` and `perfil exportar` do not talk to the local agent or t
 - `packages/cli/src/commands/perfil.ts:54` — `exportar` and `importar` actions; `packages/cli/src/args.ts:82` — `atualizar` and `formato` in `perfil` (R8, R10, R12, R25)
 - `packages/cli/src/commands/perfil-compartilhar.ts` (new) — preview, question and the order of R21; reuses `printPlan` and `printAdvanced` (`packages/cli/src/install/print.ts:36`, `:81`) and `executePlan`
 - `packages/cli/src/controlador.ts:9` — `abrirControlador` receives the catalog from `--atualizar` (R12)
-- `packages/core/src/catalog.ts:15` — `sap` in the reserved prefix (R6); `scripts/community.mjs:25` — `issueCode` (R7)
+- `packages/core/src/catalog.ts:15` — `sap` in the reserved prefix (R6); `scripts/community.mjs:29` — `issueCode` (R7)
 
 ## Tests
 
@@ -66,7 +66,6 @@ R26. `perfil importar` and `perfil exportar` do not talk to the local agent or t
 ## Known failures
 
 - `iguais` only compares the controller id (`ia:tipo:nome`) and the name (`packages/core/src/controlador/perfis.ts:128-131`): `excluir: ["<id do catálogo>"]` does not match, and `guardados` would not work without R24.
-- `issueCode` uses `\b` (`scripts/community.mjs:25`): `SAP-abc-SA-defg` gives `SA-defg`, because `-` is not a word character. Checked with the expression; a base64url `SAP-` can have `-SA-` in the middle.
 - `abrirControlador` only loads the program's or the cache's catalog (`packages/cli/src/controlador.ts:11-19`); `--atualizar` does not reach the controller.
 - The catalog has no token cost: only `ctx`, in 81 of the 144 items (`data/catalogo.json`), which the site adds up in `apps/web/src/features/setup/resolve.ts:30-39`. Outside this spec: the token estimate in the build belongs to `planned/advisor.md` R18; without it, R17 adds 0 and says how many items have no number.
 - The catalog's install commands put everything in Claude Code (`packages/core/src/plan.ts:128`): hence R14. Outside this spec: applying and installing the profile in Cursor and Codex (owner: `manage-cursor-and-codex`).

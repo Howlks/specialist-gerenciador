@@ -21,8 +21,12 @@ export function repository(config) {
   return m ? m[1] : DEFAULT_REPO;
 }
 
-/** The first setup code in the issue text (the form puts it in "Código do setup"). */
-export const issueCode = (body) => (String(body || "").match(/\b(?:SA|PLUG|PAC)-[A-Za-z0-9_-]+/i) || [""])[0];
+/**
+ * The first setup code in the issue text (the form puts it in "Código do setup"). Same shape the core reads
+ * (base64url or standard base64 with "+", "/" and "="), and the prefix must not continue a word or another code
+ * ("SAP-x" or "ab-SA-x" is not a code).
+ */
+export const issueCode = (body) => (String(body || "").match(/(?<![A-Za-z0-9_-])(?:SA|PLUG|PAC)-[A-Za-z0-9_+/-]+={0,2}/i) || [""])[0];
 
 const cleanTitle = (t) =>
   String(t || "")

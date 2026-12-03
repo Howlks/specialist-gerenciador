@@ -35,6 +35,20 @@ describe('community showcase (scripts/community.mjs)', () => {
     expect(v.packs.find((p: { numero: number }) => p.numero === 6).autor).toEqual({ login: '', avatar: '' })
     expect(JSON.stringify(v)).not.toMatch(/IA no PC|nao-existe/)
   })
+  it('reads a code in standard base64 whole, and not a prefix inside another word (setup-codes R5)', () => {
+    // 'ollama,open-webui>?' in standard base64 has '+', '/' and the '=' padding.
+    const standard = 'SA-' + Buffer.from('ollama,open-webui>?').toString('base64')
+    expect(standard).toMatch(/[+/]/)
+    expect(standard).toMatch(/=$/)
+    expect(issueCode(`### Código do setup\n\n${standard}\n\nfim`)).toBe(standard)
+    expect(issueCode('texto SA-ab+c/d== fim')).toBe('SA-ab+c/d==')
+    const both = 'SA-' + Buffer.from('ollama,open-webui').toString('base64')
+    expect(both).toMatch(/=$/)
+    expect(buildCommunity([issue(9, { body: `Código: ${both}` })], exists).packs[0].itens).toEqual(['ollama', 'open-webui'])
+    expect(issueCode('SAP-abc-SA-defg')).toBe('')
+    expect(issueCode('xSA-abc')).toBe('')
+    expect(issueCode('(SA-abc)')).toBe('SA-abc')
+  })
   it('repository from the config or the default', () => {
     expect(repository({ comunidade: { repositorio: '' } })).toBe('Howlks/specialist-gerenciador')
     expect(repository({ comunidade: { repositorio: 'https://github.com/fulano/x' } })).toBe('fulano/x')

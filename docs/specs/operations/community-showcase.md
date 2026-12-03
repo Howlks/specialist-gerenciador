@@ -10,7 +10,7 @@ Shows on the site the packs that the community sends as GitHub issues and that c
 
 R1. A pack comes in through the "Enviar um pack" form, which adds the `pack` label. Curation approves it with the `aprovado` label.
 R2. Only open issues with `pack` and `aprovado` come in. A pull request does not.
-R3. The items come from the first `SA-`, `PLUG-` or `PAC-` code in the issue text, with the prefix in upper or lower case. One id with an invalid format drops the whole code. Ids that are not in the catalog are discarded.
+R3. The items come from the first `SA-`, `PLUG-` or `PAC-` code in the issue text, with the prefix in upper or lower case, in base64url or standard base64 (`+`, `/`, `=`), and not glued to a letter, digit, `_` or `-` before it (from `SAP-abc-SA-defg` nothing is read). One id with an invalid format drops the whole code. Ids that are not in the catalog are discarded.
 R4. A pack with no valid item, no title, or a link outside `https://github.com/<dono>/<repo>/issues/<n>` is left out.
 R5. Title: no control characters, without the `pack:` prefix, up to 80 characters.
 R6. Author: a valid GitHub login and an avatar only from `avatars.githubusercontent.com`. Otherwise the field is empty.
@@ -32,7 +32,7 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 
 ## Files
 
-- `scripts/community.mjs:18` — `repository`; `:41` — `needsReview`; `:49` — `buildCommunity`; `:110` — `searchIssues`
+- `scripts/community.mjs:18` — `repository`; `:45` — `needsReview`; `:53` — `buildCommunity`; `:114` — `searchIssues`
 - `packages/core/src/codes.ts:30` — `decodeCode`, reading the code
 - `.github/workflows/comunidade.yml` — Action
 - `.github/workflows/publicar-site.yml:13` — publishing after the showcase
@@ -42,11 +42,11 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 
 ## Tests
 
-- `apps/web/test/community.test.ts` — building the showcase, repository from the config, pack edited after approval, reading the GraphQL API, pagination and errors
+- `apps/web/test/community.test.ts` — building the showcase, a code in standard base64 and a prefix inside another word (R3), repository from the config, pack edited after approval, reading the GraphQL API, pagination and errors
 - No test for the Action or for triggering "Publicar o site".
 
 ## Known failures
 
 - Depends on a public repository with issues: today the repository is private and the showcase receives nothing.
 - The four giscus fields are empty (`data/config.json:41-46`): the comments stay hidden (`apps/web/src/lib/config.ts:81`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:18-22`).
-- An issue with `pack` after the 20th label disappears from the showcase (`scripts/community.mjs:73`). An approval older than the last 100 label and title events is lost and the pack is left out (`scripts/community.mjs:75`).
+- An issue with `pack` after the 20th label disappears from the showcase (`scripts/community.mjs:77`). An approval older than the last 100 label and title events is lost and the pack is left out (`scripts/community.mjs:79`).
