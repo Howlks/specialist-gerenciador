@@ -61,7 +61,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Installers (`instalar.ps1` and `instalar.sh`)](site/installers.md)
 - [Item drawer](site/item-drawer.md)
 - [Language](site/language.md)
-- [Legal pages and terms](site/legal-pages.md) — partial
+- [Legal pages and terms](site/legal-pages.md)
 - [Maintenance mode](site/maintenance-mode.md)
 - [My PC and verdict](site/my-pc-and-verdict.md)
 - [My setup](site/my-setup.md)
@@ -70,10 +70,10 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Preview and creator videos](site/preview-and-videos.md)
 - [Routes and static export](site/routes-and-static-export.md)
 - [Scripts and .zip in the browser](site/scripts-and-zip.md)
-- [Security seal and README seal](site/security-and-seals.md) — partial
-- [SEO (title, canonical, sitemap)](site/seo.md) — partial
+- [Security seal and README seal](site/security-and-seals.md)
+- [SEO (title, canonical, sitemap)](site/seo.md)
 - [Setup code and sharing](site/setup-code-and-sharing.md)
-- [Support (Pix and GitHub Sponsors)](site/support.md) — partial
+- [Support (Pix and GitHub Sponsors)](site/support.md)
 
 ### manager (25)
 
