@@ -58,3 +58,4 @@ R21. Confirming an install, remove, roll back, update all, confirming a bulk act
 - The preview uses `siteUrl(catalog)`, which comes from the feed's `site` (`apps/manager/src/interface/src/lib/catalog.ts:57`), but the CSP only accepts `SITE_ORIGIN` (`apps/manager/src/agent/server.ts:37-44`). With another `site` in the feed, the preview does not load. Today both are the same.
 - Security only informs. There is no "ver o relatório" (see the report) button, nor the analyzed commit next to what is installed.
 - For an installed thing outside the catalog, there is no security information at all.
+- A package finding does not show its package (`pacote`) or its advisory ids (`falhas`), which the site shows (`site/security-and-seals.md` R8): only the file. `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:29`

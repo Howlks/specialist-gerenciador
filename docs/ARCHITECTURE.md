@@ -352,7 +352,7 @@ sequenceDiagram
     par testar job
         AV->>AV: npm ci, typecheck and npm test
     and instalacao job
-        AV->>TI: npm pack package installed by instalar.sh and instalar.ps1<br/>(Ubuntu, Mac, Windows, own Node and system Node)
+        AV->>TI: npm pack package installed by instalar.sh and instalar.ps1<br/>(Ubuntu, Mac, Windows; always the own Node, with and without a system Node present)
         TI-->>AV: agent installed, running and removed successfully
     end
     AV->>AV: lancar job: versao --aplicar writes the version to 3 package.json files

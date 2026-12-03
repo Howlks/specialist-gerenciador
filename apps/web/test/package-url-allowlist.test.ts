@@ -89,6 +89,25 @@ describe('package URL allowlist: the same rule in all five copies', () => {
     }
   })
 
+  it('both installers refuse an uppercase sha256: lowercase hex only (R5)', () => {
+    const sh = readInstaller('instalar.sh')
+    const script = /INFO="\$\("\$NODE" -e '([^']*)' "\$TMP\/app\.json"\)"/.exec(sh)![1]!
+    const dir = mkdtempSync(join(tmpdir(), 'sa-allowlist-'))
+    try {
+      const run = (sha256: string) => {
+        const file = join(dir, 'app.json')
+        writeFileSync(file, JSON.stringify({ app: { versao: '3.3.0', agente: { url: ACCEPTED[0], sha256 } } }))
+        return spawnSync(process.execPath, ['-e', script, file], { encoding: 'utf8' }).status === 0
+      }
+      expect([run(SHA), run(SHA.toUpperCase())]).toEqual([true, false])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+    const shaRule = /\$sha (-c?notmatch) '([^']+)'/.exec(readInstaller('instalar.ps1'))
+    expect(shaRule?.[1]).toBe('-cnotmatch')
+    expect([SHA, SHA.toUpperCase()].map((s) => new RegExp(shaRule![2]!).test(s))).toEqual([true, false])
+  })
+
   const ps = readInstaller('instalar.ps1')
   const psRule = /\$url (-c?notmatch) '([^']+)'/.exec(ps)
 

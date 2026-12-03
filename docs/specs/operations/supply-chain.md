@@ -35,8 +35,8 @@ R18. `npm ci` runs the install scripts of the dependencies.
 R20. The catalog downloaded with `--atualizar` and the connector's `npx -y specialist-agent` do not pin a version or hash. `SPECIALIST_CATALOG_URL` replaces the catalog address with any `https` one (`packages/core/src/catalog.ts:143-145`, `packages/cli/src/context.ts:59`).
 
 **Other paths**
-R21. The installers accept `SA_PACOTE`, a local `.tgz` installed without checking sha256 or address (`apps/web/public/instalar.sh:81-82`, `apps/web/public/instalar.ps1:82-83`), and `SA_SITE`, which changes the site the `/app.json` comes from (`instalar.sh:14`, `instalar.ps1:18`).
-R22. The installer uses the system Node without checks if it is 20 or newer and is not in a version manager folder (`instalar.sh:52-62`, `instalar.ps1:37-55`), or the one already in `~/.specialist-agent/node`. `SA_NODE_PROPRIO` forces the agent's own Node.
+R21. The installers accept `SA_PACOTE`, a local `.tgz` installed without checking sha256 or address (`apps/web/public/instalar.sh:140-141`, `apps/web/public/instalar.ps1:99-100`), and `SA_SITE`, which changes the site the `/app.json` comes from (`instalar.sh:14`, `instalar.ps1:19`).
+R22. The installer always uses its own Node in `~/.specialist-agent/node`, kept while its version is the current `latest-v24.x` and otherwise downloaded again and checked against `SHASUMS256.txt` (`instalar.sh:102`, `instalar.ps1:43`). The one exception is Linux with musl, where it uses the system Node 20 or newer without checks (`instalar.sh:94`). `SA_NODE_PROPRIO` is no longer read (`site/installers.md` R3, R9).
 R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an already released tag (format `vX.Y.Z`), only with `SA_NPM=ligado` and if the version is not on npm yet (`.github/workflows/lancar-versao.yml:30-33`, `:203`).
 
 ## Files
@@ -45,7 +45,7 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 - `.github/workflows/codigo.yml` — CodeQL and Scorecard
 - `.github/dependabot.yml` — updates with a 7-day wait
 - `packages/cli/package.json` — `publishConfig`
-- `apps/web/public/instalar.sh:121`, `apps/web/public/instalar.ps1:89` — installers and the address rule
+- `apps/web/public/instalar.sh:149`, `apps/web/public/instalar.ps1:106` — installers and the address rule
 - `apps/manager/src/agent/agent-package.ts:19` — address rule (`isPackageUrl`); `apps/manager/src/agent/update.ts:132` — sha256 check
 - `scripts/feed-app.mjs:14`, `apps/web/src/lib/config.ts:37-42` — address rule in the feed and on the site
 - `packages/cli/src/agent/paths.ts:52` — loader with version fallback
@@ -63,4 +63,3 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 - npm trusted publishing still points to the old owner: the next publish is refused until it is changed (`docs/PUBLISHING.md:53`).
 - With the repository private, downloading the Release without sign-in fails: installer and update stop.
 - The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:54`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:60`). The feed sha256 still blocks a swapped file.
-- The installer comments say "duas origens diferentes" (two different sources) (`apps/web/public/instalar.sh:80`, `apps/web/public/instalar.ps1:79`), but feed and file come from the same repository (R5, R15).

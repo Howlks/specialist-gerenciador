@@ -33,7 +33,7 @@ R22. The site build and dev stop with exit code 1 if any of the four files in `c
 
 ## Files
 
-- `scripts/data.mjs:37` — `generateData`; `:47` — `main`; `:25` — `npmVersion`
+- `scripts/data.mjs:60` — `generateData`; `:70` — `main`; `:25` — `npmVersion`
 - `scripts/public-catalog.mjs:37` — `buildPublicCatalog`; `:13` — `sealOf`; `:32` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
@@ -49,4 +49,4 @@ R22. The site build and dev stop with exit code 1 if any of the four files in `c
 ## Known failures
 
 - `data/config.json:54` points the package to `HerbertJulio/specialist-agent`. This is intentional (owner transition) and depends on the GitHub redirect.
-- Invalid JSON in `data/cursos.json` is read outside the `try` (`scripts/data.mjs:48`): the script crashes with the raw Node error, without `Dados parados` and without the list of problems. It writes nothing, but the message does not say which file to check.
+- Invalid JSON in `data/cursos.json` is read outside the `try` (`scripts/data.mjs:71`): the script crashes with the raw Node error, without `Dados parados` and without the list of problems. It writes nothing, but the message does not say which file to check.

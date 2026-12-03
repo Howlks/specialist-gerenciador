@@ -44,8 +44,8 @@ R14. The run that reads the 142 repositories again is manual and local (`node sc
 - `scripts/security.mjs:95-127` — `scanRepo`: counters, read order and cited file (R4, R6, R9); `:176` and `:186` — which repositories and when to skip (R1, R8); `:196-198` — writes `leitura` and `pulado` (R8, R9)
 - `scripts/public-catalog.mjs:13-22` — `sealOf`: `seg.leitura`, `cobertura` and `via` (R1, R10)
 - `data/config.json:13` — `curadoria.limiteTamanhoKb` (new) (R8)
-- `apps/web/src/lib/catalog/types.ts:83` — `Security` type with `leitura`; `apps/web/src/features/security/security.ts:34` — `securityTip` (R13); `apps/web/src/features/security/SecuritySection.tsx:33` — block (R11)
-- `apps/web/src/lib/i18n/security-ids.ts` and `apps/web/src/lib/i18n/texts/security.ts:40-41` — ids and texts (R11, R12)
+- `apps/web/src/lib/catalog/types.ts:86` — `Security` type with `leitura`; `apps/web/src/features/security/security.ts:45` — `securityTip` (R13); `apps/web/src/features/security/SecuritySection.tsx:46` — block (R11)
+- `apps/web/src/lib/i18n/security-ids.ts` and `apps/web/src/lib/i18n/texts/security.ts:43-44` — ids and texts (R11, R12)
 - `apps/manager/src/shared/catalog.ts:18` — `Security` type; `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:14` — block; `apps/manager/src/interface/src/i18n/pt/base.ts:27` and `apps/manager/src/interface/src/i18n/en/base.ts:28` — texts (R11, R12)
 - Specs that change together: `operations/catalog-security.md` R3, R4, R9 and R13; `operations/data-pipeline.md` R15; `core/catalog-format.md` R5; `site/security-and-seals.md` R5 and R12; `manager/drawer-and-media.md` R12. In phase 2: R13 (`nao-analisado` no longer applies to app, lib and cli that were read) and R14 (the `instrucoes` and `codigo` layers are no longer "não conferido" for them). The 8 `repo` items of type `app`, `cli` and `lib` start coming out with `seg.commit`, and phase 2 R2 starts applying to them.
 
@@ -59,7 +59,7 @@ R14. The run that reads the 142 repositories again is manual and local (`node sc
 
 - With 0 files read, `conteudo` stays `true`: the math only looks at the findings (`scripts/security-rules.mjs:137`). A repository with only `.rb` or `.go` comes out with the green mark.
 - What is not read is not counted: size and `isRelevant` discard silently (`scripts/security.mjs:108`), the 1,500 cut follows the tree order (`:112`) and `arquivos` only goes to the log (`:201`, `:196-198`).
-- The seal text says "Programas não passam por essa leitura" ("Apps aren't scanned this way") (`apps/web/src/lib/i18n/texts/security.ts:41`), and the manager's states "Código varrido sem envio de dados nem comandos destrutivos" ("Code scanned: no data sending, no destructive commands") (`apps/manager/src/interface/src/i18n/pt/base.ts:27`).
+- The seal text says "Programas não passam por essa leitura" ("Apps aren't scanned this way") (`apps/web/src/lib/i18n/texts/security.ts:44`), and the manager's states "Código varrido sem envio de dados nem comandos destrutivos" ("Code scanned: no data sending, no destructive commands") (`apps/manager/src/interface/src/i18n/pt/base.ts:27`).
 - `claude-code` and `burp-suite` (types `cli` and `app`) share a repository with a scanned item, but their seal discards the result (`scripts/public-catalog.mjs:15`).
 - Nothing limits the clone size: `gh.tamanho` is not read (`scripts/security.mjs:98`); 40 of the 80 new repositories are over 50 MB and 3 over 1 GB.
 - suspected: code in `dist`, `build` and `vendor` is never read (`scripts/security-rules.mjs:154`), and many connectors run the versioned `dist`. R4 only covers what an install script cites.

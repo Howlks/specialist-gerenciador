@@ -46,7 +46,7 @@ R25. `configurar` warns when the Node of the shortcuts is in the folder of a ver
 - `packages/cli/src/agent/systems.ts` — scripts per system; `:43` — `windowsCommand`; `:73` and `:91` — user PATH; `:151` and `:186` — Windows shortcuts and the missing folder; `:203` — `windowsHeader`, the start of both scripts; `:212` — `windowsSetupScript`; `:258` — `windowsRemoveScript`
 - `apps/manager/src/agent/system.ts:90` — `psText`, the single-quoted text of the scripts
 - `packages/cli/src/commands/agent.ts:23` — `cmdAgent`
-- `apps/web/public/instalar.sh:102` — extracts, sets up and opens (`instalar.ps1` does the same)
+- `apps/web/public/instalar.sh:164` — extracts, sets up and opens (`instalar.ps1` does the same)
 
 ## Tests
 
