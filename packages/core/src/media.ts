@@ -62,8 +62,11 @@ export function videosToShow(videos: readonly CreatorVideo[] | undefined, lang: 
   return valid.map((v, i) => ({ v, i })).sort((a, b) => weight(a.v) - weight(b.v) || a.i - b.i).map((x) => x.v)
 }
 
+/** The most videos a pack shows; the build refuses a pack with more in its own list. */
+export const MAX_PACK_VIDEOS = 4
+
 /** Videos of a pack: its own or, with none, the first one of each item (without repeats). */
-export function packVideos(pack: { videos?: CreatorVideo[] }, items: readonly { videos?: CreatorVideo[] }[], lang: 'pt' | 'en', max = 4): CreatorVideo[] {
+export function packVideos(pack: { videos?: CreatorVideo[] }, items: readonly { videos?: CreatorVideo[] }[], lang: 'pt' | 'en', max = MAX_PACK_VIDEOS): CreatorVideo[] {
   if (pack.videos?.length) return videosToShow(pack.videos, lang).slice(0, max)
   const out: CreatorVideo[] = []
   for (const m of items) {

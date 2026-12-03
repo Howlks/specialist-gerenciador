@@ -10,10 +10,10 @@ There is no server. Without `localStorage`, the state only lives in the open tab
 
 R1. A single key: `localStorage['specialist-agent-v1']`. Fields: `setup`, `have`, `pc`, `termo`, `notice`, `os`, `f`, `lang`, `tema`, `incl`.
 R2. On read, each field is checked. What does not fit goes back to the default: empty list, `''`, `false` or `null` (`f`).
-R3. On read, `setup` and `have` keep only ids that exist in the catalog, without repeats. On write there is no filter: `alternar` and `adicionar` only accept catalog ids, but `trocarTudo` writes the list as it comes (`useSetup.ts:33`).
+R3. On read, `setup` and `have` keep only ids that exist in the catalog, without repeats. On write there is no filter: `alternar` and `adicionar` only accept catalog ids, but `trocarTudo` writes the list as it comes (`useSetup.ts:33`). Every caller passes values that already pass the read check: "Desfazer" restores the setup just read, "Limpar" writes `[]` and the account writes the profile list filtered by the catalog.
 R4. `os` accepts `win` or `mac`. `pc.os` accepts `win`, `mac`, `linux` or `mobile`.
-R5. On read, `pc.disco` only goes in with 1 to 5 digits; otherwise the field leaves `pc`. On write, `changeField` writes the chosen value without checking (`PCDialog.tsx:22`).
-R6. Unknown fields (from old versions) are kept on write. They are read once, on the first read of the tab.
+R5. On read, `pc.disco` only goes in with 1 to 5 digits; otherwise the field leaves `pc`. On write, `changeField` writes the chosen value without checking (`PCDialog.tsx:22`); the window only offers the fixed sizes or `''`, which the read drops as unknown.
+R6. Unknown fields (from old versions) are kept on write. They are read again whenever another tab writes the key.
 R7. Every change goes through `changeState`: it writes the whole JSON (unknown fields and current state) and notifies the screens. If the function returns the same object, nothing is written or notified.
 R8. During build and hydration the empty initial state applies. The saved one comes in afterwards.
 R9. Read or write errors are swallowed: nothing breaks in a private tab. Invalid JSON is read as `null`.
@@ -22,8 +22,9 @@ R11. `pc.brand` accepts `nvidia`, `amd`, `intel`, `apple` or `none`. `pc.src` ac
 R12. GPU names from old versions: `Chip Apple`, `Intel integrada` and `Radeon integrada` become `''`. The `(notebook)` suffix leaves the name and `pc.lap` becomes 1.
 R13. `lang` goes through `normLang`: only the first 2 characters, trimmed and in lowercase; valid values are `pt` or `en`. `tema` accepts any text. `termo`, `notice` and `incl` become booleans. `f` only goes in if it is an object.
 R14. `savePC` writes `pc` and changes `os` when `pc.os` is `win` or `mac`.
-R15. On the first visit (`pc.src` empty), `detectOnFirstVisit` detects the PC and writes `src` `auto` if it found the brand, else `''`. If `os` is empty, it becomes `mac` when `pc.os` is `mac`; else, `win`.
-R16. The script before the first paint reads `lang` straight from the same key, outside `estado.ts`, with the same rule as `normLang` (see [language.md](language.md)).
+R15. On the first visit (`pc.src` empty), `detectOnFirstVisit` detects the PC and writes `src` `auto` if it found the brand, else `''`. If `os` is empty, it becomes `mac` when `pc.os` is `mac`, stays empty when `pc.os` is `linux` (there is no Linux script: `site/scripts-and-zip.md` R1); else, `win`.
+R16. The script before the first paint reads `lang` straight from the same key, outside `state.ts`, with the same rule as `normLang` (see [language.md](language.md)).
+R17. A write from another tab (a `storage` event on the key, or the storage cleared) is read again and shown; the next write starts from it, unknown fields included. The listener is on while some screen reads the state.
 
 ## Files
 
@@ -33,20 +34,21 @@ R16. The script before the first paint reads `lang` straight from the same key, 
 - `apps/web/src/lib/state.ts:65` — `idList`, filter by catalog ids
 - `apps/web/src/lib/state.ts:107-110` — `load` and `extras`, the old fields kept
 - `apps/web/src/lib/state.ts:122` — `changeState`
+- `apps/web/src/lib/state.ts:132-145` — `onStorage` and `listen`, the read again after another tab writes
 - `apps/web/src/lib/i18n/detect.ts:12` — `normLang`
-- `apps/web/src/features/my-pc/usePC.ts:18-23` — `savePC` and `detectOnFirstVisit`
-- `apps/web/src/lib/i18n/language-script.ts:7` — reading `lang` before paint
-- `packages/sync/src/web.ts:64` — `sa-conta` key
+- `apps/web/src/features/my-pc/usePC.ts:18-26` — `savePC` and `detectOnFirstVisit`
+- `apps/web/src/lib/i18n/language-script.ts:8` — reading `lang` before paint
+- `packages/sync/src/web.ts:67` — `sa-conta` key
 
 ## Tests
 
-- `apps/web/test/explore.test.tsx:49` — a filter written by `changeState` comes back when Explore opens (in memory, without rereading `localStorage`)
+- `apps/web/test/explore.test.tsx:52` — a filter written by `changeState` comes back when Explore opens (in memory, without rereading `localStorage`)
+- `apps/web/test/state.test.ts:11` — a setup and a new field written by another tab are read again, shown, and kept on the next write; a write to another key is ignored
 - `apps/web/test/setup.ts` — clears `localStorage` and the in-memory state before each file
-- `apps/web/test/logic.test.ts:115` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
+- `apps/web/test/components.test.tsx` — `detectOnFirstVisit` on Linux leaves `os` empty and on Windows sets `win` (R15)
+- `apps/web/test/logic.test.ts:167` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
 - No test of `clearState`, `clearPC`, `extras`, the key, or the protected read and write.
 
 ## Known failures
 
-- No sync between tabs: there is no `storage` listener in `apps/web/src`. The state is read once per tab (`apps/web/src/lib/state.ts:110-116`) and the last tab that writes erases the other's change (`apps/web/src/lib/state.ts:127`).
-- `extras` is stuck to the first read: a new field written by another tab after that is lost on the next write. `apps/web/src/lib/state.ts:113`
-- `setup` and `pc.disco` are not checked on write; a value outside the rule stays saved until the next read drops it. `apps/web/src/features/setup/useSetup.ts:33`, `apps/web/src/features/my-pc/PCDialog.tsx:22`
+None.

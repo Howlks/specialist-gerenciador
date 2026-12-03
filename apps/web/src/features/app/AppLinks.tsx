@@ -8,6 +8,7 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { Icon } from '@/components/Icon'
 import { useWindows } from '../windows/WindowsProvider'
 import { actionLink, installLink } from './links'
+import { useOnPhone } from './useHasApp'
 import { openThroughProtocol, oneClickLink } from './protocol'
 import s from './AppLinks.module.css'
 
@@ -55,8 +56,23 @@ export function OneClickFailure({ falha }: { falha: Failure }) {
 export function AppLinks({ ids, pergunta, combo, remover }: Props) {
   const T = useT()
   const { abrir } = useWindows()
+  const onPhone = useOnPhone()
   const { tentar: tryAction, falha, abrindo } = useOneClick()
   const attempt = (action: 'instalar' | 'remover') => tryAction(action, action === 'instalar' ? ids : remover || [], combo)
+  const howTo = (
+    <button type="button" className="link" onClick={() => abrir('app')}>
+      <Icon nome="terminal" />
+      {T.t('app.howShort')}
+    </button>
+  )
+  // On a phone the manager's local address does not exist: no Install or Remove, only the notice and "Como instalar".
+  if (onPhone)
+    return (
+      <div className={s.links}>
+        <span className="note">{T.t('app.mobile')}</span>
+        {howTo}
+      </div>
+    )
   return (
     <div className={s.links}>
       {pergunta && <span className="note">{T.t('app.haveQ')}</span>}
@@ -72,10 +88,7 @@ export function AppLinks({ ids, pergunta, combo, remover }: Props) {
           {T.t('uc.remove')}
         </button>
       )}
-      <button type="button" className="link" onClick={() => abrir('app')}>
-        <Icon nome="terminal" />
-        {T.t('app.howShort')}
-      </button>
+      {howTo}
       <OneClickFailure falha={falha} />
     </div>
   )

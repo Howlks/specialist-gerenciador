@@ -15,7 +15,7 @@ R4. If GraphQL fails in any batch, every repository is redone through the REST s
 R5. `--rest` uses only the REST search and does not update contributors or support.
 R6. Contributors: `GET /repos/<repo>/contributors?per_page=1&anon=1`, reading the last page from the `link` header. 5 calls in parallel.
 R7. Response 403, 429 or 5xx: waits `retry-after` (or 2 s times the attempt) and tries up to 4 times.
-R8. Repository not found: keeps the old data and goes into the "Não encontrados" report.
+R8. Repository not found: keeps the old data and goes into the "Não encontrados" report. A repository never seen before gets no entry, so the build validation stops until the `repo` field is fixed (`operations/catalog-validation.md` R4).
 R9. A field that did not come keeps the old value; a field that came null becomes null (a license removed, no main language). Support in the REST search does not come, so it keeps the old value.
 R10. `arquivado` is only written when it is true.
 R11. The report in the log shows: the 8 biggest star gains of the week, the newly archived (that were not before), the renamed and the not found. With `--revisar <file>`, the renamed, newly archived and not found go to that file as a checkbox list; nothing is written when there is none.
@@ -43,9 +43,9 @@ R20. The commit step only sees changes to tracked files (`git diff --quiet`): a 
 
 ## Tests
 
-- `tests/test-update.mjs` — a null field becomes null and a missing one keeps the old value (R9), the report and the review text (R11), a renamed repository in the REST search (R18)
-- The format of the result is checked by `scripts/validate.mjs:179` (every repository needs stats). The Action has no test.
+- `tests/test-update.mjs` — a null field becomes null and a missing one keeps the old value (R9), a repository never seen and not found gets no entry (R8), the report and the review text (R11), a renamed repository in the REST search (R18)
+- The format of the result is checked by `scripts/validate.mjs:240` (every repository needs stats with a star count). The Action has no test.
 
 ## Known failures
 
-- A new repository that is not found writes `{}`. `scripts/validate.mjs:179` accepts it, because it only checks that the key exists (`scripts/update.mjs:148-151`).
+None.

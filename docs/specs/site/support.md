@@ -37,7 +37,7 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - `apps/web/src/features/home/Terminal.tsx:28` — support button of the Terminal section
 - `apps/web/src/features/layout/Footer.tsx:41` — fixed link to `/apoie`
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — drawer affiliates
-- `apps/web/src/lib/config.ts:80` — `hasSupport`
+- `apps/web/src/lib/config.ts:86` — `hasSupport`
 - `scripts/data.mjs:41` — `checkSupportConfig`, the Pix key check at build time
 - `apps/web/src/lib/external-scripts.ts:40` — local QR code and `copiar`
 

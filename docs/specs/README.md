@@ -54,26 +54,26 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 ### site (21)
 
 - [Browser local state](site/local-state.md)
-- [Community](site/community.md) — partial
+- [Community](site/community.md)
 - [Explore and filters](site/explore-and-filters.md)
 - [Find your pack](site/find-your-pack.md)
-- [Google account on the site](site/site-google-account.md) — partial
+- [Google account on the site](site/site-google-account.md)
 - [Installers (`instalar.ps1` and `instalar.sh`)](site/installers.md)
 - [Item drawer](site/item-drawer.md)
 - [Language](site/language.md)
-- [Legal pages and terms](site/legal-pages.md) — partial
+- [Legal pages and terms](site/legal-pages.md)
 - [Maintenance mode](site/maintenance-mode.md)
 - [My PC and verdict](site/my-pc-and-verdict.md)
 - [My setup](site/my-setup.md)
-- [One click (`specialist-agent://` links)](site/one-click.md) — partial
+- [One click (`specialist-agent://` links)](site/one-click.md)
 - [Packs](site/packs.md)
-- [Preview and creator videos](site/preview-and-videos.md) — partial
+- [Preview and creator videos](site/preview-and-videos.md)
 - [Routes and static export](site/routes-and-static-export.md)
-- [Scripts and .zip in the browser](site/scripts-and-zip.md) — partial
-- [Security seal and README seal](site/security-and-seals.md) — partial
-- [SEO (title, canonical, sitemap)](site/seo.md) — partial
+- [Scripts and .zip in the browser](site/scripts-and-zip.md)
+- [Security seal and README seal](site/security-and-seals.md)
+- [SEO (title, canonical, sitemap)](site/seo.md)
 - [Setup code and sharing](site/setup-code-and-sharing.md)
-- [Support (Pix and GitHub Sponsors)](site/support.md) — partial
+- [Support (Pix and GitHub Sponsors)](site/support.md)
 
 ### manager (25)
 
@@ -133,7 +133,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 
 ### operations (11)
 
-- [Catalog security](operations/catalog-security.md) — partial
+- [Catalog security](operations/catalog-security.md)
 - [Catalog validation](operations/catalog-validation.md)
 - [Community showcase](operations/community-showcase.md) — partial
 - [Curation and discovery](operations/curation-and-discovery.md)

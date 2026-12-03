@@ -21,7 +21,7 @@ R10. "Instalar (n)" (Install (n)) is disabled with no active item.
 R11. Advanced use: an item marked `avancado`, or a marked pack that applies to the item.
 R12. A marked pack applies to an item when the item only exists in marked packs.
 R13. The plan warns about a marked pack when: it applies to some active item, or the whole pack comes in the plan (even with items already installed and skipped).
-R14. The plan's warning lists the risk of each pack from R13 and, for each active item with its own `avancado` mark, the risk and, when there is one, the network warning. An item that is advanced use only through the pack does not show in that list: the catalog does not let an item without its own mark have `risco` or `rede` (`scripts/validate.mjs:43`), so there is no network warning of it that could be missing.
+R14. The plan's warning lists the risk of each pack from R13 and, for each active item with its own `avancado` mark, the risk and, when there is one, the network warning. An item that is advanced use only through the pack does not show in that list: the catalog does not let an item without its own mark have `risco` or `rede` (`scripts/validate.mjs:55`), so there is no network warning of it that could be missing.
 R15. With any advanced-use warning, "Instalar" (Install) is only enabled after checking "li os avisos".
 R16. The item drawer shows the full warning, without the checkbox: the marked item's risk, the risk of each pack that applies to it, the network and the footer.
 R17. The pack card shows another warning: the marked pack's risk and "Tem item de uso avançado" (It has advanced-use items) with the names of the items with their own mark.

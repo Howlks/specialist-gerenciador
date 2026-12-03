@@ -128,10 +128,19 @@ export function changeState(fn: (e: State) => State): void {
   for (const f of listeners) f()
 }
 
+/** Another tab wrote the key (or cleared the storage): forget the copy in memory, so the next read and write start from it. */
+function onStorage(e: StorageEvent) {
+  if (e.key !== STATE_KEY && e.key !== null) return
+  current = null
+  for (const f of listeners) f()
+}
+
 function listen(f: () => void) {
+  if (!listeners.size && typeof window !== 'undefined') window.addEventListener('storage', onStorage)
   listeners.add(f)
   return () => {
     listeners.delete(f)
+    if (!listeners.size && typeof window !== 'undefined') window.removeEventListener('storage', onStorage)
   }
 }
 

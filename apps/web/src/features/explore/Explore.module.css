@@ -3,6 +3,7 @@
 .caixa>summary{list-style:none;display:none}
 .caixa>summary::-webkit-details-marker{display:none}
 @media (max-width:880px){.caixa>summary{display:inline-flex;margin-bottom:10px}}
+@media (max-width:880px){:global(html.js) .caixa:not([data-pronto])>:not(summary){display:none}}
 .filtros{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;max-height:calc(100vh - 100px);overflow:auto;overscroll-behavior:contain}
 @media (max-width:880px){.filtros{position:static;max-height:none}}
 .topoFiltros{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}

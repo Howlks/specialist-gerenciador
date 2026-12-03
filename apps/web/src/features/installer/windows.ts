@@ -1,13 +1,14 @@
 // PowerShell script for Windows: prerequisites with winget, each item in a step, summary at the end and log.
 import type { Item } from '@/lib/catalog'
 import { ascii } from '@/lib/format'
-import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, psQuote, torch, winMcp, type ScriptContext } from './common'
+import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, psQuote, quoteWithVar, torch, winMcp, type ScriptContext } from './common'
 
 function prerequisite(n: string, c: ScriptContext): string {
   const t = c.T.t
   const lines: Record<string, string> = {
     git: 'if (-not (Tem git)) { Instalar-Winget "Git.Git" "Git" }',
-    uv: `if (-not (Tem uv)) { Write-Host "${psQuote(t('sw.uv'))}" -ForegroundColor Yellow; powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex"; Atualizar-Path }`,
+    // Same rule as the core plan: winget when there is one, otherwise uv's official installer.
+    uv: `if (-not (Tem uv)) { Write-Host "${psQuote(t('sw.uv'))}" -ForegroundColor Yellow; if (Tem winget) { winget install -e --id astral-sh.uv --silent --disable-interactivity --accept-source-agreements --accept-package-agreements } else { powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex" }; Atualizar-Path }`,
     node: 'if (-not (Tem node)) { Instalar-Winget "OpenJS.NodeJS.LTS" "Node.js" }',
     ffmpeg: 'if (-not (Tem ffmpeg)) { Instalar-Winget "Gyan.FFmpeg" "FFmpeg" }',
     espeak: `if (-not (Test-Path (Join-Path $env:ProgramFiles "eSpeak NG"))) { Write-Host "${psQuote(t('sw.espeak'))}" -ForegroundColor Yellow; $links += "eSpeak NG: https://github.com/espeak-ng/espeak-ng/releases/latest" }`,
@@ -23,7 +24,8 @@ export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
   const n = psQuote(c.T.nome(m))
   const chk = ' ; if ($LASTEXITCODE -ne 0) { $erro = $true }'
   L.push(`Passo "${n}"`)
-  if (!m.os.win) {
+  // No Windows version, or a one-line install with no Windows command: skipped, as in the core plan.
+  if (!m.os.win || (i.t === 'one' && !i.win?.trim())) {
     L.push(`Write-Host "${psQuote(c.T.t('sw.noOs', { x: n, os: 'Windows' }))}" -ForegroundColor DarkYellow`, `$pulados += "${n}"`)
     return L
   }
@@ -76,12 +78,12 @@ function header(list: readonly Item[], c: ScriptContext): string[] {
     'function Tem($c) { [bool](Get-Command $c -ErrorAction SilentlyContinue) }',
     'function Instalar-Winget($id, $nome) {',
     `  if (-not (Tem winget)) { Write-Host "${psQuote(t('sw.noWinget'))}" -ForegroundColor Red; return }`,
-    `  Write-Host "${t('sw.installingX', { x: '$nome' })}" -ForegroundColor Yellow`,
+    `  Write-Host "${quoteWithVar(psQuote, (x) => t('sw.installingX', { x }), '$nome')}" -ForegroundColor Yellow`,
     '  winget install -e --id $id --silent --disable-interactivity --accept-source-agreements --accept-package-agreements',
     '  Atualizar-Path',
     '}',
     'function Passo($nome) { Write-Host ""; Write-Host "=== $nome ===" -ForegroundColor Cyan; Set-Location $base; $script:erro = $false }',
-    `function Fim($nome) { if ($script:erro) { $script:falhas += $nome; Write-Host "${t('sw.failX', { x: '$nome' })}" -ForegroundColor Red } else { $script:ok += $nome; Write-Host "${t('sw.doneX', { x: '$nome' })}" -ForegroundColor Green } }`,
+    `function Fim($nome) { if ($script:erro) { $script:falhas += $nome; Write-Host "${quoteWithVar(psQuote, (x) => t('sw.failX', { x }), '$nome')}" -ForegroundColor Red } else { $script:ok += $nome; Write-Host "${quoteWithVar(psQuote, (x) => t('sw.doneX', { x }), '$nome')}" -ForegroundColor Green } }`,
     '$ok = @(); $falhas = @(); $manuais = @(); $pulados = @(); $links = @(); $erro = $false',
     'Atualizar-Path',
     `Write-Host "${psQuote(t('sw.prepPC'))}" -ForegroundColor Cyan`,

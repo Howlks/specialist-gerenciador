@@ -1,15 +1,20 @@
+import { useEffect } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { itemById, packById } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
 import { readState, changeState } from '@/lib/state'
 import { Rich } from '@/lib/i18n/Rich'
+import { Drawer } from '@/components/Drawer'
 import { ItemCard } from '@/features/catalog/ItemCard'
 import { Header } from '@/features/layout/Header'
 import { AppBanner } from '@/features/home/AppBanner'
 import { InstallCard } from '@/features/home/InstallCard'
 import { Terminal } from '@/features/home/Terminal'
 import { MySetup } from '@/features/setup/MySetup'
+import { Scripts } from '@/features/setup/Scripts'
+import { ScriptItem, scriptSystem } from '@/features/drawer/ScriptItem'
+import { detectOnFirstVisit } from '@/features/my-pc/usePC'
 import { Explore } from '@/features/explore/Explore'
 import { Community } from '@/features/community/Community'
 import { AdvancedNotice } from '@/features/advanced/AdvancedNotice'
@@ -17,6 +22,8 @@ import { PackCard } from '@/features/packs/PackCard'
 import { Support } from '@/features/support/Support'
 import { Comments } from '@/features/drawer/Comments'
 import { Footer } from '@/features/layout/Footer'
+import { PCDialog } from '@/features/my-pc/PCDialog'
+import { useWindows } from '@/features/windows/WindowsProvider'
 import { Providers } from './support'
 
 describe('Rich', () => {
@@ -122,6 +129,76 @@ describe('My setup', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Li e aceito/ }))
     expect((screen.getByRole('button', { name: 'Baixar instalador' }) as HTMLButtonElement).disabled).toBe(false)
   })
+
+  it('with the agent published, the scripts come collapsed on a computer and expanded on a phone', () => {
+    const config = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+    const scripts = () => screen.getByText(/Prefere scripts\?|Instalar com scripts/).closest('details')!
+    act(() => changeState((e) => ({ ...e, setup: ['superpowers'], pc: { ...e.pc, os: 'win' } })))
+    const { unmount } = render(<Providers config={config}><MySetup /></Providers>)
+    expect(scripts().open).toBe(false)
+    expect(scripts().textContent).toMatch(/Prefere scripts\?/)
+    unmount()
+    act(() => changeState((e) => ({ ...e, pc: { ...e.pc, os: 'mobile' } })))
+    render(<Providers config={config}><MySetup /></Providers>)
+    expect(scripts().open).toBe(true)
+    expect(scripts().textContent).toMatch(/Instalar com scripts/)
+  })
+})
+
+describe('drawer', () => {
+  it('Esc closes the drawer, but not while a window (native <dialog>) is open over it', () => {
+    let closed = 0
+    const { rerender } = render(<Drawer aberta aoFechar={() => closed++} rotulo="Item"><button>dentro</button><dialog><button>janela</button></dialog></Drawer>)
+    const dialog = document.querySelector('dialog')!
+    dialog.setAttribute('open', '')
+    fireEvent.keyDown(screen.getByRole('button', { name: 'janela' }), { key: 'Escape' })
+    expect(closed).toBe(0)
+    dialog.removeAttribute('open')
+    rerender(<Drawer aberta aoFechar={() => closed++} rotulo="Item"><button>dentro</button></Drawer>)
+    fireEvent.keyDown(screen.getByRole('button', { name: 'dentro' }), { key: 'Escape' })
+    expect(closed).toBe(1)
+  })
+})
+
+describe('scripts on Linux (scripts-and-zip R1)', () => {
+  const withAgent = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+  it('the system: a saved Windows or Mac wins; otherwise Linux from My PC, else Windows', () => {
+    expect(scriptSystem('', 'linux')).toBe('linux')
+    expect(scriptSystem('mac', 'linux')).toBe('mac')
+    expect(scriptSystem('win', 'linux')).toBe('win')
+    expect(scriptSystem('', 'mac')).toBe('win')
+    expect(scriptSystem('', '')).toBe('win')
+  })
+  it('the first visit on Linux picks no system, so Windows is not preselected', () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0')
+    act(() => detectOnFirstVisit())
+    expect(readState().pc.os).toBe('linux')
+    expect(readState().os).toBe('')
+    ua.mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')
+    act(() => changeState((e) => ({ ...e, pc: { ...e.pc, src: '' } })))
+    act(() => detectOnFirstVisit())
+    expect(readState().os).toBe('win')
+    ua.mockRestore()
+  })
+  it('My setup on a Linux PC: a note instead of the Windows script; Mac picked by hand gives the Mac script', () => {
+    act(() => changeState((e) => ({ ...e, os: '', pc: { ...e.pc, os: 'linux' } })))
+    render(<Providers><Scripts lista={[itemById('ollama')!]} pulados={[]} principal /></Providers>)
+    expect(screen.getByText(/Não há script para Linux: os scripts são só para Windows e Mac/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Baixar instalador' })).toBeNull()
+    expect(screen.queryByRole('checkbox', { name: /Li e aceito/ })).toBeNull()
+    expect(screen.queryAllByRole('button', { pressed: true })).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Mac' }))
+    expect(readState().os).toBe('mac')
+    expect(screen.queryByText(/Não há script para Linux/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Baixar instalador' })).toBeTruthy()
+  })
+  it('with the manager published, the note points to it, in the box and in the drawer', () => {
+    act(() => changeState((e) => ({ ...e, os: '', pc: { ...e.pc, os: 'linux' } })))
+    render(<Providers config={withAgent}><Scripts lista={[itemById('ollama')!]} pulados={[]} principal={false} /><ScriptItem item={itemById('ollama')!} /></Providers>)
+    expect(screen.getByText(/instale com o comando do Specialist Agent acima/)).toBeTruthy()
+    expect(screen.getByText(/instale pelo Specialist Agent \(botão Como instalar\)/)).toBeTruthy()
+    expect(document.querySelector('pre')).toBeNull()
+  })
 })
 
 describe('Explore', () => {
@@ -167,5 +244,33 @@ describe('no "em breve": what appears depends on the config', () => {
   it('an empty community showcase invites people to submit the first setup', () => {
     render(<Providers><Community /></Providers>)
     expect(screen.getByRole('button', { name: 'Enviar meu setup' })).toBeTruthy()
+  })
+})
+
+describe('My PC window', () => {
+  it('"Detectar de novo" writes the detection but keeps the free disk and the RAM the browser cannot read', () => {
+    // jsdom has no showModal nor WebGL: an open attribute and a renderer name are enough
+    const dialog = HTMLDialogElement.prototype as { showModal?: () => void }
+    const showModal = dialog.showModal
+    dialog.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    const webgl = { getExtension: () => null, getParameter: () => 'NVIDIA GeForce RTX 3060', RENDERER: 7937 }
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(webgl as never)
+    try {
+      changeState((e) => ({ ...e, pc: { os: 'win', brand: 'amd', vram: '8', ram: '32', disco: '200', gpu: '', lap: 0, note: '', src: 'manual' } }))
+      function OpenPC() {
+        const { abrir } = useWindows()
+        useEffect(() => abrir('pc'), [abrir])
+        return null
+      }
+      render(<Providers><OpenPC /><PCDialog /></Providers>)
+      fireEvent.click(screen.getByRole('button', { name: 'Detectar de novo' }))
+      expect(readState().pc).toMatchObject({ brand: 'nvidia', gpu: 'RTX 3060', vram: '12', ram: '32', disco: '200', src: 'auto' })
+    } finally {
+      if (showModal) dialog.showModal = showModal
+      else delete dialog.showModal
+      getContext.mockRestore()
+    }
   })
 })

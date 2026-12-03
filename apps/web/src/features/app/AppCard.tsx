@@ -2,12 +2,10 @@
 // Specialist Agent card: the install command and, for those who already installed it, the link that opens the manager
 // (with the install plan for these items). With no published package, shows only the terminal path (never "em breve").
 import { useConfig } from '@/lib/config-context'
-import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
-import { useMounted } from '@/lib/useMounted'
 import { Button } from '@/components/Button'
-import { browserSystem } from '../my-pc/detection'
 import { InstallCommand } from './InstallCommand'
+import { useOnPhone } from './useHasApp'
 import { OneClickFailure, useOneClick } from './AppLinks'
 import { managerAddress, installLink, setupLink, hasAgent } from './links'
 import s from './AppCard.module.css'
@@ -15,9 +13,9 @@ import s from './AppCard.module.css'
 /** "Já tem o Specialist Agent?": opens the manager in a new tab (it shows the install plan and asks for confirmation). */
 function OpenManager({ ids }: { ids: readonly string[] }) {
   const T = useT()
-  const { app, marca } = useConfig()
+  const { app } = useConfig()
   const { tentar, falha, abrindo } = useOneClick()
-  const href = ids.length ? (ids.length > 30 ? setupLink(ids, marca.prefixoCodigo, app.porta) : installLink(ids, app.porta)) : managerAddress(app.porta)
+  const href = ids.length ? (ids.length > 30 ? setupLink(ids, app.porta) : installLink(ids, app.porta)) : managerAddress(app.porta)
   return (
     <div className={s.tem}>
       <span className="lbl">{T.t('app.haveQ')}</span>
@@ -40,10 +38,9 @@ function OpenManager({ ids }: { ids: readonly string[] }) {
 export function AppCard({ ids }: { ids: readonly string[] }) {
   const T = useT()
   const { app } = useConfig()
-  const { pc } = useAppState()
-  const browser = useMounted() ? browserSystem() : ''
+  const onPhone = useOnPhone()
   if (!hasAgent(app)) return null
-  if (pc.os === 'mobile' || browser === 'mobile') return <p className="note">{T.t('app.mobile')}</p>
+  if (onPhone) return <p className="note">{T.t('app.mobile')}</p>
   return (
     <div className={s.cartao}>
       <div className={s.cab}>
