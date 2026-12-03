@@ -32,6 +32,16 @@ export function changeField(pc: PC, field: 'os' | 'brand' | 'vram' | 'ram' | 'di
   return updated
 }
 
+/**
+ * "Detectar de novo": the detection replaces system, GPU and notes, but keeps what the browser cannot read:
+ * the free disk and, when the detection has no RAM (the browser reports 8 GB or more, or nothing), the RAM already set.
+ */
+export function withDetection(pc: PC, d: Omit<PC, 'src'>): PC {
+  const next: PC = { ...d, ram: d.ram || pc.ram, src: 'auto' }
+  if (pc.disco) next.disco = pc.disco
+  return next
+}
+
 function Field({ rotulo, valor, aoMudar, children }: { rotulo: string; valor: string; aoMudar: (v: string) => void; children: ReactNode }) {
   return (
     <label>
@@ -58,7 +68,7 @@ export function PCDialog() {
   const detect = () => {
     const d = autodetect()
     if (d.brand) {
-      savePC({ ...d, src: 'auto' })
+      savePC(withDetection(pc, d))
       notify(T.t('pc.detected', { x: gpuLabel(d, true, T) }))
     } else notify(T.t('pc.notDetected'))
   }

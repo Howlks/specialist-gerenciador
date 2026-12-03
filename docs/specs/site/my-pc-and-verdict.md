@@ -29,7 +29,7 @@ R19. An item with `req.from` inherits the verdict of the item it points to befor
 R20. Free disk only counts in the "cabe no meu PC" filter, not in the verdict.
 R21. Intel with no Arc model gets the `pc.noteIntel` note and `vram` `0`. AMD with no RX model gets `vram` `0`. Apple gets the `pc.noteApple` note and an empty `vram`.
 R22. If the scripts' system (`os`) is empty, detection sets it to `mac` when the PC is a Mac and to `win` in the other cases (Linux, phone, unknown).
-R23. "Detectar de novo" ("Detect again"): if it finds the brand, it writes the detection with `src` `auto` in place of the whole PC, including manual settings and disk. With no brand, it only warns and does not write.
+R23. "Detectar de novo" ("Detect again"): if it finds the brand, it writes the detection with `src` `auto`, keeping the free disk and, when the detection has no RAM, the RAM already set. With no brand, it only warns and does not write.
 R24. The top pill shows the model and memory (`RTX 3060 · 12 GB`), the phone text, or the request to set it up. The dot gets the `ok` class with the PC known. Clicking opens the window.
 R25. A program (`env` with `app`) on a phone is `none`, with the `vd.pcT` text.
 R26. A pack summary is the worst case among its items (`no`, then `none`, `slow`, `ok`). `addon` counts as `ok`.
@@ -38,18 +38,18 @@ R26. A pack summary is the worst case among its items (`no`, then `none`, `slow`
 - `apps/web/src/features/my-pc/detection.ts:25` — automatic detection
 - `apps/web/src/features/my-pc/gpu.ts:51` — reading the GPU name and notes
 - `apps/web/src/features/my-pc/verdict.ts:38` — verdict; `:60` pack summary
-- `apps/web/src/features/my-pc/PCDialog.tsx:20` — change a field by hand; `:58` detect again
+- `apps/web/src/features/my-pc/PCDialog.tsx:20` — change a field by hand; `:39` — `withDetection`, detect again
 - `apps/web/src/features/my-pc/usePC.ts:23` — detection on page open
 - `apps/web/src/features/my-pc/pc.ts:6` — known PC and short and long descriptions
 - `apps/web/src/features/my-pc/PCPill.tsx:8` — top pill
 
 ## Tests
 - `apps/web/test/logic.test.ts` — GPU name (3060 note), same rules as the core, known cases, pack summary, short description, change by hand
-- No test of "Detectar de novo", of detection on page open, of `addon` with `req.from`, or of the phone in the verdict.
+- `apps/web/test/components.test.tsx:210` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
+- No test of detection on page open, of `addon` with `req.from`, or of the phone in the verdict.
 
 ## Known failures
 - Detection is an estimate: a browser that hides the GPU name leaves the PC as "não sei" ("I don't know").
 - The GPU tables are fixed in the code and need upkeep with each new generation (`apps/web/src/features/my-pc/gpu.ts:4`).
-- "Detectar de novo" deletes the free disk and the manual settings without asking (`apps/web/src/features/my-pc/PCDialog.tsx:61`).
 - The verdict is duplicated in `apps/web/src/features/my-pc/verdict.ts:38` and `packages/core/src/hardware.ts:223`, against the AGENTS.md rule of keeping business rules only in the core. Only the parity test (`apps/web/test/logic.test.ts:86`) keeps the two equal, and it does not test the phone: the core does not have the case of `my-pc/verdict.ts:46`.
 - The long PC description has no spec (`apps/web/src/features/my-pc/pc.ts:23`).

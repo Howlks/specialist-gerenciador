@@ -1,5 +1,6 @@
+import { useEffect } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { itemById, packById } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
 import { readState, changeState } from '@/lib/state'
@@ -18,6 +19,8 @@ import { PackCard } from '@/features/packs/PackCard'
 import { Support } from '@/features/support/Support'
 import { Comments } from '@/features/drawer/Comments'
 import { Footer } from '@/features/layout/Footer'
+import { PCDialog } from '@/features/my-pc/PCDialog'
+import { useWindows } from '@/features/windows/WindowsProvider'
 import { Providers } from './support'
 
 describe('Rich', () => {
@@ -183,5 +186,33 @@ describe('no "em breve": what appears depends on the config', () => {
   it('an empty community showcase invites people to submit the first setup', () => {
     render(<Providers><Community /></Providers>)
     expect(screen.getByRole('button', { name: 'Enviar meu setup' })).toBeTruthy()
+  })
+})
+
+describe('My PC window', () => {
+  it('"Detectar de novo" writes the detection but keeps the free disk and the RAM the browser cannot read', () => {
+    // jsdom has no showModal nor WebGL: an open attribute and a renderer name are enough
+    const dialog = HTMLDialogElement.prototype as { showModal?: () => void }
+    const showModal = dialog.showModal
+    dialog.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    const webgl = { getExtension: () => null, getParameter: () => 'NVIDIA GeForce RTX 3060', RENDERER: 7937 }
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(webgl as never)
+    try {
+      changeState((e) => ({ ...e, pc: { os: 'win', brand: 'amd', vram: '8', ram: '32', disco: '200', gpu: '', lap: 0, note: '', src: 'manual' } }))
+      function OpenPC() {
+        const { abrir } = useWindows()
+        useEffect(() => abrir('pc'), [abrir])
+        return null
+      }
+      render(<Providers><OpenPC /><PCDialog /></Providers>)
+      fireEvent.click(screen.getByRole('button', { name: 'Detectar de novo' }))
+      expect(readState().pc).toMatchObject({ brand: 'nvidia', gpu: 'RTX 3060', vram: '12', ram: '32', disco: '200', src: 'auto' })
+    } finally {
+      if (showModal) dialog.showModal = showModal
+      else delete dialog.showModal
+      getContext.mockRestore()
+    }
   })
 })
