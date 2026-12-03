@@ -161,6 +161,8 @@ export function createHttpApi(base = ''): SaApi {
   calls.open = async (target) => {
     const t = target as OpenTarget
     if ('url' in t) {
+      // Only a web address, as in the agent and in the demo: a catalog or feed link with another scheme does not open.
+      if (!/^https?:\/\//i.test(t.url)) return false
       window.open(t.url, '_blank', 'noopener,noreferrer')
       return true
     }

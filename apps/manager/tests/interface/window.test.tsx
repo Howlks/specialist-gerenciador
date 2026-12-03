@@ -42,6 +42,20 @@ describe('window key', () => {
     expect(warned).toBe(true)
   })
 
+  test('a link opens in the browser only when it is http or https (app-window R5)', async () => {
+    const opened: unknown[][] = []
+    vi.stubGlobal('open', (...args: unknown[]) => (opened.push(args), null))
+    const api = createHttpApi()
+    for (const url of ['javascript:alert(1)', 'file:///c:/Windows', 'ms-settings:appsfeatures', '//evil.example/x', 'data:text/html,x']) expect(await api.open({ url }), url).toBe(false)
+    expect(opened).toEqual([])
+    expect(await api.open({ url: 'https://specialistagent.com.br/apoie' })).toBe(true)
+    expect(await api.open({ url: 'HTTP://example.com' })).toBe(true)
+    expect(opened).toEqual([
+      ['https://specialistagent.com.br/apoie', '_blank', 'noopener,noreferrer'],
+      ['HTTP://example.com', '_blank', 'noopener,noreferrer'],
+    ])
+  })
+
   test('the warning shows and the button asks the agent for a window that can confirm', async () => {
     const api = createDemoApi()
     let asked = 0

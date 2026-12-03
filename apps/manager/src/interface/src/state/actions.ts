@@ -91,7 +91,7 @@ export function createActions(store: Store, api: SaApi) {
       return
     }
     // null: without the window key, the confirm warning has already appeared.
-    if (ok === false) toast(tr()('err.open'))
+    if (ok === false) toast(tr()('url' in target ? 'err.action' : 'err.open'))
   }
 
   /** Asks the agent for the PC. Without an answer, the screen shows the reason with the previous reading (if any), instead of staying on "lendo". */

@@ -12,7 +12,7 @@ R1. Opening the window: `--app=<url> --window-size=1280,840` in Chrome, Edge or 
 R2. On Windows, it uses the default browser if it is Chrome, Edge or Brave; otherwise, Edge. On Mac and Linux, the first one in the list that exists.
 R3. With none of these browsers, it opens the URL in the default browser.
 R4. It only opens an `http:` or `https:` URL. The only exception is `ms-settings:appsfeatures`, on Windows.
-R5. External links (`ExternalLink`), in the app: the click calls `open({url})` and the window itself does `window.open(url, '_blank', 'noopener,noreferrer')`, without checking the scheme. In the demo: the link stays native, with `target="_blank"` and `rel="noopener"`. Folders and "mostrar na pasta" (show in folder) are opened by the agent, in the file manager.
+R5. External links (`ExternalLink`), in the app: the click calls `open({url})` and the window itself does `window.open(url, '_blank', 'noopener,noreferrer')` only for an `http:` or `https:` URL; a link with another scheme (it comes from the catalog or the feed) does not open, and the window says "Não consegui fazer isso agora" (Couldn't do that right now). In the demo: the link stays native, with `target="_blank"` and `rel="noopener"`. Folders and "mostrar na pasta" (show in folder) are opened by the agent, in the file manager.
 R6. Opening the folder of an app or of a Mac app shows the file in the folder, without running it.
 R7. PWA: `standalone` manifest (also in `display_override`), `lang` `pt-BR`, icons of 192 and 512 and one 512 `maskable`. "Instalar como app" (Install as app) shows in the sidebar when the browser offers it and the window is not yet the installed app.
 R8. The service worker is only registered on `127.0.0.1` or `localhost`, and not in the demo.
@@ -50,11 +50,11 @@ R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
 
 - `apps/manager/tests/agent/agent.test.ts` — web addresses only, app window on the Windows default, app folder without running it.
 - `apps/manager/tests/interface/app.test.tsx` — each menu screen opens; `Esc` closes the drawer.
+- `apps/manager/tests/interface/window.test.tsx` — a link opens only with `http:` or `https:`, with `noopener,noreferrer` (R5).
 - PWA, service worker, no-agent screen, `ExternalLink` and SSE on the client have no test.
 
 ## Known failures
 
-- In the app, `window.open` receives the URL without checking the scheme. The URLs come from the catalog and the feed. `apps/manager/src/interface/src/api/http.ts:139`
 - With 401 on SSE, the "Tentando de novo" (Retrying) banner stays forever. The server answers 401 on `/api/eventos` without a session (`apps/manager/src/agent/server.ts:273`), and `EventSource` does not reconnect after a response that is not 200. `apps/manager/src/interface/src/api/http.ts:115`
 - The banner only goes away by reloading the page: `CONNECTION_EVENT` is only fired with `detail: true`, although the comment speaks of `false` when it comes back. `apps/manager/src/interface/src/api/http.ts:118`
 - In Firefox and Safari there is no app mode or PWA: the window opens as a normal tab. `apps/manager/src/agent/system.ts:125`
