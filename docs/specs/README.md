@@ -133,7 +133,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 
 ### operations (11)
 
-- [Catalog security](operations/catalog-security.md) — partial
+- [Catalog security](operations/catalog-security.md)
 - [Catalog validation](operations/catalog-validation.md)
 - [Community showcase](operations/community-showcase.md) — partial
 - [Curation and discovery](operations/curation-and-discovery.md)

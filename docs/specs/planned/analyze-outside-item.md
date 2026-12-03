@@ -62,7 +62,7 @@ R20. `analisar` works in the published package, without the repository: esbuild 
 
 - Nothing in `scripts/` can be imported: `scanRepo` mixes clone and reading (`scripts/security.mjs:95-127`), `json` and `queryPackage` are private (`:45`, `:58`) and `main()` runs on import (`:213`).
 - `buildSecurity` with empty `stats` produces `sem-licenca` and `novo` (`scripts/security-rules.mjs:119`, `:126`), `popular` false (`:133`) and `comandos` true when there is no command at all (`:100`). Without `repo`, `checksOrigin` gives `false` for any GitHub address (`:56`). R10 fixes this only for the outside item.
-- `FINDING_LEVEL`, `CODE` and `IGNORE` are private (`scripts/security-rules.mjs:8`, `:153-154`); the texts test compares against a copy of the ids (`apps/web/src/lib/i18n/security-ids.ts`).
+- `FINDING_LEVEL`, `CODE` and `IGNORE` are private (`scripts/security-rules.mjs:8`, `:153-154`); only the finding ids are exported (`FINDING_IDS`), which the texts test compares with `apps/web/src/lib/i18n/security-ids.ts`.
 - An installed thing outside the catalog has no security information: `SecuritySection` comes out without `seg` (`apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:21`) and only the catalog part uses it (`apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:61`).
 - `listMcp` returns the connector's whole configuration, with `env` (`apps/gerenciador/src/agente/claude.ts:194-205`): R5 requires a read that passes only `command` and `args`.
 - The code in `dist`, `build` and `vendor` is never read (`scripts/security-rules.mjs:154`), and many plugins run the versioned `dist`. This spec only counts it in `ignorados`.

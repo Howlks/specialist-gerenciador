@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CHECKS } from '../../../scripts/security-rules.mjs'
+import { CHECKS, FINDING_IDS } from '../../../scripts/security-rules.mjs'
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
 import { TEXTS, hasKey } from '@/lib/i18n/texts'
 
@@ -43,6 +43,8 @@ describe('dictionary', () => {
     expect(SECURITY_IDS.checks).toEqual(['origem', 'licenca', 'manutencao', 'popular', 'comunidade', 'oficial', 'comandos', 'conteudo'])
     expect(SECURITY_IDS.achados).toHaveLength(22)
     expect([...SECURITY_IDS.checks]).toEqual(CHECKS)
+    // The warnings are the finding ids of the scan rules, not a hand-made copy: a new finding needs its text here.
+    expect([...SECURITY_IDS.achados].sort()).toEqual([...FINDING_IDS].sort())
     const pairs = [...SECURITY_IDS.checks.map((id) => `seg.c.${id}`), ...['ok', 'atencao', 'risco'].map((k) => `seg.b.${k}`)]
     expect(pairs.filter((k) => hasKey(k) && TEXTS[k][0] === TEXTS[k][1])).toEqual([])
   })
