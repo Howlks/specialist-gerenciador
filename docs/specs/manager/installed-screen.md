@@ -42,7 +42,7 @@ R23. If the call to the agent fails (agent down or error) in update, update all,
 - `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage
 - `apps/manager/src/interface/src/state/actions.ts:157` — check; `:166` — update; `:171` — update all; `:178` — enable/disable
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/agent/rpc.ts:143` — `update`; `:157` — `toggle` in the agent
+- `apps/manager/src/agent/rpc.ts:148` — `update`; `:162` — `toggle` in the agent
 
 ## Tests
 

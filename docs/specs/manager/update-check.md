@@ -35,8 +35,8 @@ R20. A status with a check reason (`no-git`, `git-failed`, `no-npm`, `npm-failed
 - `apps/manager/src/agent/status.ts:59` — plugin status and from the catalog (`:68`); `:106` — output of `npm outdated`
 - `apps/manager/src/agent/status.ts:132` — full check; marketplaces one at a time in `:147`
 - `apps/manager/src/agent/claude.ts:141` — newest version in the local marketplace; `:131` — `marketplaceEntry`; `:263` — updating a marketplace
-- `apps/manager/src/agent/controller.ts:117` — `checkUpdates`; timers in `:257`
-- `apps/manager/src/agent/rpc.ts:108` — the `check` request from the button
+- `apps/manager/src/agent/controller.ts:120` — `checkUpdates`; timers in `:262`
+- `apps/manager/src/agent/rpc.ts:113` — the `check` request from the button
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:26` — button and progress
 - `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` and the reason in the drawer; `apps/manager/src/interface/src/components/StatusPill.tsx:10` — reason text (R20)
 
@@ -49,4 +49,4 @@ R20. A status with a check reason (`no-git`, `git-failed`, `no-npm`, `npm-failed
 ## Known failures
 
 - A renamed or transferred repository is not noticed: `ls-remote` follows GitHub's redirect.
-- Cancelling a job kills the `git ls-remote` and the `npm outdated` of a check in progress (see `job-queue.md`): their things stay `desconhecido` with `git-failed` or `npm-failed`. `apps/manager/src/agent/jobs.ts:219`
+- Cancelling a job kills the `git ls-remote` and the `npm outdated` of a check in progress (see `job-queue.md`): their things stay `desconhecido` with `git-failed` or `npm-failed`. `apps/manager/src/agent/jobs.ts:220`

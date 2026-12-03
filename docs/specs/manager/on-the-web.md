@@ -28,7 +28,7 @@ R13. The manager removes nothing from Claude.ai: the user removes it there and c
 - `apps/manager/src/agent/web.ts:58` — building the `.zip` files and picking the name
 - `apps/manager/src/agent/web.ts:92` — remove from list
 - `apps/manager/src/agent/zip.ts` — in-house `.zip` builder
-- `apps/manager/src/agent/rpc.ts:224` — the `webList`, `webExport`, `webForget` calls
+- `apps/manager/src/agent/rpc.ts:229` — the `webList`, `webExport`, `webForget` calls
 - `apps/manager/src/agent/account/account.ts:180` — upload record in the profile
 - `apps/manager/src/interface/src/state/actions.ts:252` — build and remove on the screen, warnings
 - `apps/manager/src/interface/src/features/web/WebScreen.tsx:116` — the screen
@@ -49,4 +49,4 @@ R13. The manager removes nothing from Claude.ai: the user removes it there and c
 - The `.zip` is built from the local copy, without checking security or pinning a version.
 - Disabled skills have their folder in `disabled/skills` and build normally; a disabled plugin too. There is no warning about this.
 - The screen counts the inventory's skills without checking `SKILL.md`: it offers "Gerar" (Build file) and shows a count that may be wrong (`apps/manager/src/interface/src/state/derived.ts:96`).
-- Changing the base folder leaves the old `.zip` files on the old path; the list keeps pointing there, and the collision compares full paths (`apps/manager/src/agent/web.ts:61`, `apps/manager/src/agent/rpc.ts:219`).
+- Changing the base folder leaves the old `.zip` files on the old path; the list keeps pointing there, and the collision compares full paths (`apps/manager/src/agent/web.ts:61`, `apps/manager/src/agent/rpc.ts:224`).

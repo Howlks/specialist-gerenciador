@@ -50,7 +50,8 @@ const LIVE: readonly string[] = ['queued', 'running', 'waiting']
 export interface JobsOptions {
   exec: ExecLike
   emit?: (job: Job) => void
-  onDone?: (job: Job) => unknown
+  /** After each job, with the meta it was created with (the request source, for the log). */
+  onDone?: (job: Job, meta: Record<string, unknown>) => unknown
   openUrl?: (url: string) => void
 }
 
@@ -222,7 +223,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     j.endedAt = new Date().toISOString()
     send(j)
     try {
-      await onDone(pub(j))
+      await onDone(pub(j), j.meta)
     } catch {
       // what comes after (rescan, warning) cannot block the queue
     }
@@ -265,7 +266,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       // Left the queue without running: what comes after every job (the rescan, which removes the stored version of the update
       // that did not happen) runs too.
       Promise.resolve()
-        .then(() => onDone(pub(j)))
+        .then(() => onDone(pub(j), j.meta))
         .catch(() => undefined)
       return true
     }

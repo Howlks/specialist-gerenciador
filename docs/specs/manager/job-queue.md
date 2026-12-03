@@ -38,9 +38,9 @@ R27. Each `exec` or `shell` step has two limits: 15 minutes without any output a
 
 ## Files
 
-- `apps/manager/src/agent/jobs.ts:58` — the queue; step and time limits in `:85`; running a job in `:185`; cancel, answer and clear in `:259`
-- `apps/manager/src/agent/rpc.ts:200-204` — `cancel`, `answer` and `clearJobs` coming from the window
-- `apps/manager/src/agent/controller.ts:236` — what runs after each job
+- `apps/manager/src/agent/jobs.ts:59` — the queue; step and time limits in `:86`; running a job in `:186`; cancel, answer and clear in `:260`
+- `apps/manager/src/agent/rpc.ts:205-209` — `cancel`, `answer` and `clearJobs` coming from the window
+- `apps/manager/src/agent/controller.ts:239` — what runs after each job
 - `apps/manager/src/agent/exec.ts:125` — child processes; `:276` — the job mark on each process and killing only its own
 - `apps/manager/src/interface/src/features/activity/ActivityScreen.tsx:42` — which jobs open and "Limpar" (Clear)
 - `apps/manager/src/interface/src/features/activity/JobCard.tsx:20` — job card
@@ -60,5 +60,5 @@ R27. Each `exec` or `shell` step has two limits: 15 minutes without any output a
 
 - The queue is not written to disk: restarting the agent loses the jobs and the logs.
 - The `fn` step that sends to the trash opens PowerShell or `gio` outside the agent's executor: cancelling does not kill that process, and the queue only goes on when it ends (up to 10 minutes). `apps/manager/src/agent/ops.ts:155`, `apps/manager/src/agent/system.ts:41`
-- An `fn` step has no time limit of its own in the queue: only the limit of each program it opens applies. `apps/manager/src/agent/jobs.ts:110`
+- An `fn` step has no time limit of its own in the queue: only the limit of each program it opens applies. `apps/manager/src/agent/jobs.ts:111`
 - While waiting for approval, clicking to close the job does nothing: `waiting` ignores what the user closed. `apps/manager/src/interface/src/features/activity/ActivityScreen.tsx:43`

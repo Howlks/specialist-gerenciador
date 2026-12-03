@@ -33,10 +33,10 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 - `apps/manager/src/agent/ops.ts:92` — update, enable, disable and remove steps
 - `apps/manager/src/agent/claude.ts:233` — plugin; `:266` — skill; `:275` — connector; `:293-296` — `~/.claude.json` without `claude`
 - `apps/manager/src/agent/system.ts:227` — trash; `:102` — the Windows Recycle Bin script; `:213` — own folder and `.sa-lixeira`
-- `apps/manager/src/agent/rpc.ts:129` — the `plan`, `install`, `update`, `toggle`, `remove` calls
+- `apps/manager/src/agent/rpc.ts:134` — the `plan`, `install`, `update`, `toggle`, `remove` calls
 - `apps/manager/src/agent/scanner.ts:70` — permissions (`can`) of each type
 - `apps/manager/src/interface/src/state/derived.ts:109` — the text of the remove confirmation, by type and by system
-- `apps/manager/src/agent/jobs.ts:198` — queue: a step that fails skips the rest of the item
+- `apps/manager/src/agent/jobs.ts:199` — queue: a step that fails skips the rest of the item
 
 ## Tests
 
@@ -54,6 +54,6 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 
 - Nothing is pinned by commit or hash: install and update take the HEAD of the third-party repository. The security seal blocks nothing here.
 - The folder update `pip` builds the shell command with `pkgs` unquoted. `apps/manager/src/agent/ops.ts:109`
-- Outside the job, nothing shows the own folder nor the `.sa-lixeira` folders: after the job log leaves the Fila (Activity) screen, the user has nowhere to see what was kept there, and nothing cleans those folders (see `files-on-disk.md`). The remove-skill confirmation does not warn that the folder may go there. `apps/manager/src/agent/ops.ts:155`, `apps/manager/src/agent/rpc.ts:98`
+- Outside the job, nothing shows the own folder nor the `.sa-lixeira` folders: after the job log leaves the Fila (Activity) screen, the user has nowhere to see what was kept there, and nothing cleans those folders (see `files-on-disk.md`). The remove-skill confirmation does not warn that the folder may go there. `apps/manager/src/agent/ops.ts:155`, `apps/manager/src/agent/rpc.ts:103`
 - `removeMcp` deletes the saved copy before `mcp remove`. If the command fails, the copy is already lost. `apps/manager/src/agent/claude.ts:307`
-- The agent does not check whether the acceptance value is the sha256 shown; it trusts the window. `apps/manager/src/agent/rpc.ts:202`, `apps/manager/src/agent/jobs.ts:173`, `apps/manager/src/interface/src/features/activity/JobCard.tsx:62`
+- The agent does not check whether the acceptance value is the sha256 shown; it trusts the window. `apps/manager/src/agent/rpc.ts:207`, `apps/manager/src/agent/jobs.ts:174`, `apps/manager/src/interface/src/features/activity/JobCard.tsx:62`

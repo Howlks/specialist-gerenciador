@@ -48,7 +48,7 @@ R21. `core/controller-adapters.md` gains R24 with the AI vocabulary: `claude` is
 - `packages/core/src/node/controlador/biblioteca.ts:268` — `registrar` next to `criar` (R13); new: `packages/core/src/node/controlador/remover.ts` — `removerConector` and the terminal trash (R8, R9)
 - `packages/core/src/node/controlador/controlador.ts:236`, `:339`, `:384` — `semRoteador` in `executar`, `guardar` and `devolver` (R5)
 - `apps/manager/src/agent/other-ais.ts` (new in the previous spec) — starts reading `universo` (R1, R2, R18)
-- `apps/manager/src/agent/ops.ts:22`, `:56`, `:122`, `:146` — the `mcp` step, plan with `ia`, enable and remove per AI (R3, R7, R13, R15); `apps/manager/src/agent/rpc.ts:129`, `:133` — `ia` in `plan` and `install` (R15)
+- `apps/manager/src/agent/ops.ts:22`, `:56`, `:122`, `:146` — the `mcp` step, plan with `ia`, enable and remove per AI (R3, R7, R13, R15); `apps/manager/src/agent/rpc.ts:134`, `:138` — `ia` in `plan` and `install` (R15)
 - `packages/cli/src/commands/install.ts:42`, `packages/cli/src/install/execute.ts:61`, `packages/cli/src/install/print.ts:63` — `--ia`, `mcp` step, "Destino" (R13, R16); new: `packages/cli/src/commands/remover.ts`; `packages/cli/src/args.ts:68`, `packages/cli/src/run.ts:55`, `packages/cli/src/help.ts` (R9)
 - `apps/manager/src/interface/src/features/plan/PlanModal.tsx`, `apps/manager/src/interface/src/state/derived.ts:15`, `apps/manager/src/interface/src/state/store.ts:45`, `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:70` and the texts in `i18n/pt/base.ts` and `i18n/en/base.ts` (R15, R17 to R19)
 
@@ -66,7 +66,7 @@ R21. `core/controller-adapters.md` gains R24 with the AI vocabulary: `claude` is
 - `Step` has no step that writes AI configuration (`packages/core/src/types.ts:132`), and `toJobStep` and `runStep` do not know one (`apps/manager/src/agent/ops.ts:22`, `packages/cli/src/install/execute.ts:61`).
 - `toggleSteps` and `removeSteps` decide only by `source` (`apps/manager/src/agent/ops.ts:122`, `:146`): a Cursor `mcp` entry would run `claude mcp remove`.
 - `executar` always calls `garantirRoteador` or `removerCriados` (`packages/core/src/node/controlador/controlador.ts:266-269`), and `removerCriados` deletes what matches the created value (`packages/core/src/node/controlador/biblioteca.ts:339`): hence R5 and R13.
-- `plan` and `install` have no `ia` (`apps/manager/src/agent/rpc.ts:109`, `:113`), and `installedIds` ignores the AI (`apps/manager/src/interface/src/state/derived.ts:15`).
+- `plan` and `install` have no `ia` (`apps/manager/src/agent/rpc.ts:114`, `:118`), and `installedIds` ignores the AI (`apps/manager/src/interface/src/state/derived.ts:15`).
 - `registry.json` does not keep the AI: an item installed in Cursor marks "já tenho" for all of them (`apps/manager/src/agent/store.ts:61`). The terminal's `remover` does not touch that file: the item can stay as "já tenho" until the user removes it from the window.
 - The "Uso" screen and `usageOf` only know the Claude Code history (`apps/manager/src/interface/src/state/derived.ts:55`, `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:70`).
 - To confirm before building: the folder where `skills add -a cursor` and `-a codex` with `-g` write (the scan reads the three folders, but the recipe does not prove the item lands in one of them); whether Codex refuses `sse` (suspected, which is why R12 gives no recipe); whether `~/.cursor/mcp.json` accepts `url` for a remote connector.

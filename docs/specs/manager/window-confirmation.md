@@ -28,12 +28,12 @@ R17. When the call comes back empty because of the 403 `confirmar`, the window d
 
 ## Files
 
-- `apps/manager/src/agent/rpc.ts:101` — `inWindow`: checks the key or stores the request
-- `apps/manager/src/agent/rpc.ts:133` — calls that change the computer
-- `apps/manager/src/agent/rpc.ts:58` — argument check; `:86` — the context of each call
+- `apps/manager/src/agent/rpc.ts:106` — `inWindow`: checks the key or stores the request
+- `apps/manager/src/agent/rpc.ts:138` — calls that change the computer
+- `apps/manager/src/agent/rpc.ts:58` — argument check; `:91` — the context of each call
 - `apps/manager/src/agent/server.ts:136` — stored window keys; `:324` the key becomes `confirmado`; `:329` the 403 `confirmar`; `:333` the 400 `argumento`; `:360` `/api/pedido`
-- `apps/manager/src/agent/controller.ts:226` — pending request
-- `apps/manager/src/agent/start.ts:108` — opens a window when there is none
+- `apps/manager/src/agent/controller.ts:229` — pending request
+- `apps/manager/src/agent/start.ts:109` — opens a window when there is none
 - `apps/manager/src/interface/src/api/http.ts:26` — exchange of the code for the key; `:103` the 403 becomes the `sa:sem-chave` event
 - `apps/manager/src/interface/src/state/actions.ts:164` — what the window does when the call comes back empty
 - `apps/manager/src/interface/src/App.tsx:77` — banner for a window without a key
@@ -48,7 +48,7 @@ R17. When the call comes back empty because of the 403 `confirmar`, the window d
 
 ## Known failures
 
-- With no catalog id (a thing installed outside it in `update`, `toggle` and `remove`, or unknown ids in `install`), there is no pending request: only the 403 comes. `apps/manager/src/agent/rpc.ts:103`, `apps/manager/src/agent/controller.ts:228`
+- With no catalog id (a thing installed outside it in `update`, `toggle` and `remove`, or unknown ids in `install`), there is no pending request: only the 403 comes. `apps/manager/src/agent/rpc.ts:108`, `apps/manager/src/agent/controller.ts:231`
 - Without the key, `dismissRequest` clears the pending request, `updateDownload` writes the new version's file and `accountSync` and `accountFocus` write to Drive. They change little or only what the agent would do on its own, but the sentence "mudança pede a chave" (a change asks for the key) does not hold for them. `apps/manager/src/agent/rpc.ts`
 - `confirmRollback` with the key and an empty return (no steps or no previous version) shows only the generic error warning. `apps/manager/src/interface/src/state/request-actions.ts`
 - The key stays in the address's `localStorage`: a tab opened later on the same address, without the shortcut, inherits the key and confirms. `apps/manager/src/interface/src/api/http.ts:18`, `apps/manager/src/interface/src/api/http.ts:36`

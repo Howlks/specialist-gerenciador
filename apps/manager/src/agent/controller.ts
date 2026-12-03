@@ -11,6 +11,7 @@ import type { Ctx } from './env.ts'
 import { createExec, pathKey } from './exec.ts'
 import { readJson, writeJson } from './files.ts'
 import { createJobs } from './jobs.ts'
+import type { Log } from './log.ts'
 import { createOps } from './ops.ts'
 import { type ScanResult, createScanner } from './scanner.ts'
 import { S, createUpdater } from './status.ts'
@@ -48,6 +49,8 @@ interface Deps {
   onChanged?: () => void
   /** The command runner (the tests pass one with an empty PATH); without it, the system one. */
   exec?: ReturnType<typeof createExec>
+  /** The agent log: one `tarefa` line per finished job. */
+  log?: Log
 }
 
 export type Controller = ReturnType<typeof createController>
@@ -233,7 +236,9 @@ export function createController(d: Deps) {
     return true
   }
 
-  async function onJobDone(job: Job) {
+  async function onJobDone(job: Job, meta: Record<string, unknown> = {}) {
+    // The history of what changed outlives the queue, which lives only in memory: no command line, no path, no output.
+    d.log?.info('tarefa', { acao: job.kind, ids: job.targets, resultado: job.state, origem: typeof meta.origem === 'string' ? meta.origem : 'janela' })
     if (job.kind === 'install') for (const [id, r] of Object.entries(job.results)) if (r === 'ok') registry.mark(id, 'app')
     if (job.kind === 'rollback') for (const [key, r] of Object.entries(job.results)) if (r === 'ok') versoes.usada(key)
     // The rescan also removes the stored version that ended up equal to the one in use (an update that changed nothing).

@@ -28,8 +28,8 @@ R13. The affiliate, support and courses links open in the system browser only if
 - `apps/manager/src/agent/catalog.ts:41` — website catalog
 - `apps/manager/src/agent/catalog.ts:58` — item translation
 - `apps/manager/src/agent/catalog.ts:141` — cached, package and website feed
-- `apps/manager/src/agent/controller.ts:248` — fetch round and daily read
-- `apps/manager/src/agent/start.ts:169` — fetch on start
+- `apps/manager/src/agent/controller.ts:253` — fetch round and daily read
+- `apps/manager/src/agent/start.ts:170` — fetch on start
 - `apps/manager/src/agent/system.ts:75` — addresses that can open
 - `apps/manager/src/interface/src/features/shell/SideFoot.tsx:9` — support, courses and website
 - `apps/manager/src/interface/src/features/pc/CloudOffer.tsx:8` — cloud affiliate (used in `PcScreen.tsx:83` and `CatalogDetails.tsx:68`)

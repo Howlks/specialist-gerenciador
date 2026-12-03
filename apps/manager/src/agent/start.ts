@@ -100,6 +100,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     lang,
     version: o.versao,
     emit: eventos.emitir,
+    log,
     fetch: (url, init) => fetch(url, init),
     openUrl: (url) => sistema.abrirUrl(url),
     trash: (p) => sistema.lixeira(p),

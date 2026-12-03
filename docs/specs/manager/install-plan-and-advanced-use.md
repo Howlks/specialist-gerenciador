@@ -38,7 +38,7 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 - `apps/manager/src/interface/src/lib/catalog.ts:13` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/manager/src/agent/rpc.ts:129` — `plan`; `:133` — `install`, with the "li os avisos" check
+- `apps/manager/src/agent/rpc.ts:134` — `plan`; `:138` — `install`, with the "li os avisos" check
 - `apps/manager/src/agent/ops.ts:56` — plan in the agent
 
 ## Tests
@@ -55,7 +55,7 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 ## Known failures
 
 - The pack mark and the card warning count only items with their own mark; the item mark also counts the pack. The two rules drift apart. `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/manager/src/interface/src/lib/catalog.ts:26`
-- suspected: the agent rebuilds the plan on `install`; if the PC or the catalog changed since the plan was shown, what runs may differ from what the user saw. `apps/manager/src/agent/rpc.ts:135`
+- suspected: the agent rebuilds the plan on `install`; if the PC or the catalog changed since the plan was shown, what runs may differ from what the user saw. `apps/manager/src/agent/rpc.ts:140`
 - The "carregando" (loading) modal has no way to cancel if the agent takes long. `apps/manager/src/interface/src/features/plan/PlanModal.tsx:100`
 - The plan does not show from which commit or version each item will be installed, because nothing is pinned.
 - The plan does not show the token cost of what will go into the context.

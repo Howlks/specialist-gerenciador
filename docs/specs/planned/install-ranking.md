@@ -45,9 +45,9 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 
 ## Files
 
-- `apps/manager/src/agent/controller.ts:236` — `onJobDone`: send after `registry.mark` (R5, R6, R9)
+- `apps/manager/src/agent/controller.ts:239` — `onJobDone`: send after `registry.mark` (R5, R6, R9)
 - `apps/manager/src/agent/install-count.ts` (new) — builds and sends the request (R4, R7 to R9)
-- `apps/manager/src/agent/store.ts:10` — `VALID_SETTING` gains `contar`; `apps/manager/src/agent/rpc.ts:219` — `settings` requires the key (R1, R2)
+- `apps/manager/src/agent/store.ts:10` — `VALID_SETTING` gains `contar`; `apps/manager/src/agent/rpc.ts:224` — `settings` requires the key (R1, R2)
 - `apps/manager/src/agent/store.ts:7` and `apps/manager/src/shared/types.ts:10` — default and type (R1)
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:79` — the option (R3)
 - `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:35` — weekly read (R11)
@@ -70,7 +70,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 
 - The "Os mais instalados" ("Most installed") suggestion is a fixed list of 6 ids, and the label promises something else. `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:11`, `apps/manager/src/interface/src/i18n/pt/base.ts:202`
 - The site is static, with no project server to keep the count (`operations/site-publishing-and-maintenance.md`).
-- The `settings` call already requires the window key for every setting (`manager/window-confirmation.md` R1): `contar: true` is already covered. R2 here leaves `contar: false` without the key, and today's code requires the key in that case too. `apps/manager/src/agent/rpc.ts:221`
+- The `settings` call already requires the window key for every setting (`manager/window-confirmation.md` R1): `contar: true` is already covered. R2 here leaves `contar: false` without the key, and today's code requires the key in that case too. `apps/manager/src/agent/rpc.ts:226`
 - The Action's `git add` lists the files one by one: `data/instalacoes.json` would be left out of the commit. `.github/workflows/atualizar-catalogo.yml:52`
 - Five texts say there is no telemetry. `apps/web/src/features/legal/app.ts:13`, `apps/web/src/features/legal/transparency.ts:56`, `apps/web/src/features/legal/security.ts:119`, `apps/web/src/lib/i18n/texts/support.ts:38`, `apps/web/src/lib/i18n/texts/home.ts:76`
 - Without `CONTAGEM_URL`, the Settings option turns on and nothing happens, and the screen does not warn (R8).

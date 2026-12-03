@@ -30,11 +30,11 @@ R18. With the automatic check on, the agent checks on start, if the last one is 
 ## Files
 
 - `apps/manager/src/agent/store.ts:7` — defaults; `:10` — the valid value of each setting; `:46` — read and write
-- `apps/manager/src/agent/rpc.ts:68` — what the window can set; `:219` `settings` call, `:256` `pickFolder`
+- `apps/manager/src/agent/rpc.ts:73` — what the window can set; `:224` `settings` call, `:261` `pickFolder`
 - `apps/manager/src/agent/system.ts:245` — folder dialog; `:28` — system program without blocking the agent, with the 10-minute limit
 - `apps/manager/src/agent/lang.ts:8` — language rule and agent texts
-- `apps/manager/src/agent/start.ts:81` — `base` on start; `:87` system and per-call language; `:153` version switch without a window
-- `apps/manager/src/agent/controller.ts:264` — automatic check
+- `apps/manager/src/agent/start.ts:81` — `base` on start; `:87` system and per-call language; `:154` version switch without a window
+- `apps/manager/src/agent/controller.ts:269` — automatic check
 - `apps/manager/src/agent/update.ts:141` — version switch without asking
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:79` — the screen; `:54` — the notifications switch
 - `apps/manager/src/interface/src/lib/notify.ts:12` — permission request; `:22` — request on actions, only with the setting on; `:26` — notification; request on click in `apps/manager/src/interface/src/state/actions.ts:18` and `apps/manager/src/interface/src/state/request-actions.ts:127`, notification in `apps/manager/src/interface/src/state/events.ts:26`
@@ -53,4 +53,4 @@ R18. With the automatic check on, the agent checks on start, if the last one is 
 
 ## Known failures
 
-- The base folder changes without checking whether it exists, is writable or is an absolute path. `apps/manager/src/agent/store.ts:13`, `apps/manager/src/agent/rpc.ts:226`
+- The base folder changes without checking whether it exists, is writable or is an absolute path. `apps/manager/src/agent/store.ts:13`, `apps/manager/src/agent/rpc.ts:231`
