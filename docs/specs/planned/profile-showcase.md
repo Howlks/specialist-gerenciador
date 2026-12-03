@@ -35,7 +35,7 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 
 ## Files
 
-- `data/perfis.json`, `scripts/perfis.mjs` (new) and `scripts/data.mjs:44` — curated profiles and the build check (R1, R2)
+- `data/perfis.json`, `scripts/perfis.mjs` (new) and `scripts/data.mjs:43` — curated profiles and the build check (R1, R2)
 - `.github/ISSUE_TEMPLATE/perfil.yml` (new) and `.github/workflows/comunidade.yml:27` and `:37` — form, filter by label and `perfil` label (R3, R4)
 - `scripts/community.mjs:49` — `buildCommunity`; `:65` — query with `reactions`; `:110` — `searchIssues` (R4 to R9)
 - `packages/core/src/controlador/vitrine.ts` (new), with `encodePerfil`, `decodePerfil` and `compartilhar.ts` from `shared-profiles.md` — preview and cost (R13, R14)

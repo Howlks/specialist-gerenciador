@@ -47,7 +47,7 @@ R20. With the agent published, the home page shows the install command and the "
 
 - `apps/web/test/one-click.test.tsx` — combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove, no Install or Remove on a phone in the drawer links and on the pack card (R11)
 - `apps/web/test/logic.test.ts` — local addresses, the card's `?codigo=` with `SA-` (R19) and agent published
-- `apps/web/test/data.test.ts:69` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config; the port outside 1 to 65535 becomes 47821 (R8)
+- `apps/web/test/data.test.ts:70` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config; the port outside 1 to 65535 becomes 47821 (R8)
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule
 - `apps/web/test/components.test.tsx:136` — home page with and without the agent (only `InstallCard`, `AppBanner` and `Terminal`)
 - No test: `AppLinks` and `AppCard` buttons with and without the agent, the manager card on a phone, where they show (R12, R15 to R18), Remove without `combo` (R5).

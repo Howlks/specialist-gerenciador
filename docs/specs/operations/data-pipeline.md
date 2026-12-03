@@ -10,7 +10,7 @@
 
 R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`.
 R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`. Do not edit by hand.
-R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway. The data build also runs the core validation (`packages/core/src/catalog.ts`) on the public catalog, the one a downloaded catalog goes through in the terminal, the manager and the connector, so the build never publishes a catalog they would refuse.
+R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway. The data build also runs the core validation (`packages/core/src/catalog.ts`) on the public catalog, the one a downloaded catalog goes through in the terminal, the manager and the connector, so the build never publishes a catalog they would refuse. A file in `data/` with invalid JSON (`data/cursos.json` included) is reported by name under `Dados parados`.
 R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats) and `seg` (security seal).
 R5. `atualizadoEm` of the public catalog is the one from the stats. `site` comes from `config.marca.url`.
 R6. Security findings go out without `trecho` and without `linha`: third-party code does not go to the site.
@@ -33,7 +33,7 @@ R22. The site build and dev stop with exit code 1 if any of the four files in `c
 
 ## Files
 
-- `scripts/data.mjs:44` — `generateData`; `:57` — `main`; `:26` — `npmVersion`
+- `scripts/data.mjs:43` — `generateData`; `:67` — `readInputs`; `:76` — `main`; `:25` — `npmVersion`
 - `scripts/public-catalog.mjs:37` — `buildPublicCatalog`; `:13` — `sealOf`; `:32` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
@@ -43,10 +43,9 @@ R22. The site build and dev stop with exit code 1 if any of the four files in `c
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build (R3), gate, feed, public courses, secret key, npm version
+- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed, public courses, secret key, npm version
 - `tests/test-security.mjs` — public catalog with the seal and without code snippets; risk gate and review
 
 ## Known failures
 
-- `data/config.json:54` points the package to `HerbertJulio/specialist-agent`. This is intentional (owner transition) and depends on the GitHub redirect.
-- Invalid JSON in `data/cursos.json` is read outside the `try` (`scripts/data.mjs:58`): the script crashes with the raw Node error, without `Dados parados` and without the list of problems. It writes nothing, but the message does not say which file to check.
+- `data/config.json:53` points the package to `HerbertJulio/specialist-agent`. This is intentional (owner transition) and depends on the GitHub redirect.

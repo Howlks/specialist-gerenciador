@@ -43,7 +43,7 @@ R14. The run that reads the 142 repositories again is manual and local (`node sc
 - `scripts/security-rules.mjs:153-154` — `CODE` and `IGNORE` (R2, R4); `:158-170` — `PATTERNS` and `READS_FILE` (R2); `:8` — `FINDING_LEVEL` (R12); `:34` — `RULES_VERSION` (R9); `:137` — `conteudo` check (R7); `:183` — `isRelevant` (R3); `:378` — `shouldScan` (R1); new functions for `package.json`, binaries and `fonte` (R3, R5, R9)
 - `scripts/security.mjs:95-127` — `scanRepo`: counters, read order and cited file (R4, R6, R9); `:176` and `:186` — which repositories and when to skip (R1, R8); `:196-198` — writes `leitura` and `pulado` (R8, R9)
 - `scripts/public-catalog.mjs:13-22` — `sealOf`: `seg.leitura`, `cobertura` and `via` (R1, R10)
-- `data/config.json:13` — `curadoria.limiteTamanhoKb` (new) (R8)
+- `data/config.json:12` — `curadoria.limiteTamanhoKb` (new) (R8)
 - `apps/web/src/lib/catalog/types.ts:83` — `Security` type with `leitura`; `apps/web/src/features/security/security.ts:34` — `securityTip` (R13); `apps/web/src/features/security/SecuritySection.tsx:33` — block (R11)
 - `apps/web/src/lib/i18n/security-ids.ts` and `apps/web/src/lib/i18n/texts/security.ts:40-41` — ids and texts (R11, R12)
 - `apps/gerenciador/src/shared/catalog.ts:18` — `Security` type; `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:14` — block; `apps/gerenciador/src/interface/src/i18n/pt/base.ts:27` and `apps/gerenciador/src/interface/src/i18n/en/base.ts:28` — texts (R11, R12)

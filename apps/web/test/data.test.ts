@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { generateData, main, npmVersion } from '../../../scripts/data.mjs'
+import { generateData, main, npmVersion, readInputs } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
@@ -190,6 +191,35 @@ describe('filter fields in the catalog', () => {
     expect(validateFilters({ usos: ['dados'], alvos: ['cursor'], acesso: 'chave', offline: 1, disco: 40 }, 'item x')).toEqual([])
     const errors = validateFilters({ usos: ['dados', 'dados'], alvos: ['vscode'], acesso: 'grátis', offline: 'sim', disco: -1 }, 'item x').join('\n')
     for (const field of ['usos', 'alvos', 'acesso', 'offline', 'disco']) expect(errors).toContain(`"${field}"`)
+  })
+})
+
+describe('data build inputs (data-pipeline R3)', () => {
+  it('a file with invalid JSON is named in the error, cursos.json included', () => {
+    const root = mkdtempSync(join(tmpdir(), 'sa-dados-'))
+    const files = ['catalogo.json', 'estatisticas.json', 'config.json', 'cursos.json']
+    try {
+      mkdirSync(join(root, 'data'))
+      for (const f of files) writeFileSync(join(root, 'data', f), readFileSync(join(ROOT, 'data', f)))
+      expect(readInputs(root).cursos).toEqual(read('data/cursos.json'))
+      writeFileSync(join(root, 'data', 'cursos.json'), '{ "versao": 1, ')
+      expect(() => readInputs(root)).toThrow(/^data\/cursos\.json: JSON inválido \(/)
+      writeFileSync(join(root, 'data', 'catalogo.json'), '{')
+      expect(() => readInputs(root)).toThrow(/^data\/catalogo\.json: JSON inválido/)
+      unlinkSync(join(root, 'data', 'cursos.json'))
+      writeFileSync(join(root, 'data', 'catalogo.json'), readFileSync(join(ROOT, 'data', 'catalogo.json')))
+      expect(readInputs(root).cursos).toBeUndefined()
+    } finally {
+      for (const f of files) if (existsSync(join(root, 'data', f))) unlinkSync(join(root, 'data', f))
+      rmdirSync(join(root, 'data'))
+      rmdirSync(root)
+    }
+  })
+  it('main reads the inputs inside the try, so a broken file ends in "Dados parados"', () => {
+    const source = readFileSync(join(ROOT, 'scripts', 'data.mjs'), 'utf8')
+    const body = source.slice(source.indexOf('export async function main'))
+    expect(body.indexOf('readInputs()')).toBeGreaterThan(body.indexOf('try {'))
+    expect(body.indexOf('readInputs()')).toBeLessThan(body.indexOf('Dados parados'))
   })
 })
 

@@ -16,7 +16,6 @@ import { buildAppFeed } from "./feed-app.mjs";
 import { validateCatalog } from "./validate.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 const write = (p, value) => {
   mkdirSync(dirname(join(ROOT, p)), { recursive: true });
   writeFileSync(join(ROOT, p), JSON.stringify(value, null, 1) + "\n");
@@ -54,11 +53,30 @@ export function generateData({ catalogo, estatisticas, config, cursos = { versao
   };
 }
 
+/** Reads a JSON file under root; a file with invalid JSON is named in the error. */
+function readJson(p, root) {
+  const text = readFileSync(join(root, p), "utf8");
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Error(`${p}: JSON inválido (${e.message})`);
+  }
+}
+
+/** The inputs of the data build in root/data (data/cursos.json is optional). Throws naming the file it cannot read. */
+export function readInputs(root = ROOT) {
+  return {
+    catalogo: readJson("data/catalogo.json", root),
+    estatisticas: readJson("data/estatisticas.json", root),
+    config: readJson("data/config.json", root),
+    cursos: existsSync(join(root, "data/cursos.json")) ? readJson("data/cursos.json", root) : undefined,
+  };
+}
+
 export async function main() {
-  const cursos = existsSync(join(ROOT, "data/cursos.json")) ? readJson("data/cursos.json") : undefined;
   let output;
   try {
-    output = generateData({ catalogo: readJson("data/catalogo.json"), estatisticas: readJson("data/estatisticas.json"), config: readJson("data/config.json"), cursos });
+    output = generateData(readInputs());
   } catch (e) {
     console.error(`Dados parados: ${e.message}`);
     process.exit(1);

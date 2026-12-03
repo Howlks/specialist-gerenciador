@@ -62,5 +62,5 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 - Private vulnerability reporting must be turned on in GitHub before the repository opens; until then, the `SECURITY.md` link gives 404 (`docs/COMMUNITY.md`, section "Before making the repository public").
 - npm trusted publishing still points to the old owner: the next publish is refused until it is changed (`docs/PUBLISHING.md:53`).
 - With the repository private, downloading the Release without sign-in fails: installer and update stop.
-- The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:54`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:60`). The feed sha256 still blocks a swapped file.
+- The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:53`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:60`). The feed sha256 still blocks a swapped file.
 - The installer comments say "duas origens diferentes" (two different sources) (`apps/web/public/instalar.sh:80`, `apps/web/public/instalar.ps1:79`), but feed and file come from the same repository (R5, R15).
