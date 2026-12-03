@@ -25,7 +25,7 @@ R1. Agent data in `~/.specialist-agent/`:
 | `disabled/skills/` | folders of disabled skills | `claude.ts` |
 | `disabled/mcp.json` | configuration of disabled connectors (mode 600) | `claude.ts` |
 | `lixeira/` | removed folders when the system has no trash | `system.ts` |
-| `logs/agente.log`, `.1` | log; over 1 MB, it becomes `.1` (`log.ts:6,25`) | `log.ts` |
+| `logs/agente.log`, `.1` | log; over 1 MB, it becomes `.1` (`log.ts:7,20`) | `log.ts` |
 | `conta/conta.json` | Google refresh token (mode 600) | `account/vault.ts` |
 | `conta/perfil.json`, `conta/dispositivo.json` | local profile and computer id | `account/local.ts` |
 | `agente/versoes/<v>/`, `agente/atual.json`, `agente/iniciar.mjs`, `agente/icone.*` | the installed agent, the loader and the shortcut icon | `update.ts` and `packages/cli` |
@@ -67,7 +67,7 @@ R12. Without the `claude` command, a change to `~/.claude.json` or `~/.claude/se
 
 ## Known failures
 
-- Only `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` and `disabled/mcp.json` are written with mode 600 (`apps/manager/src/agent/state.ts:36`, `agent/server.ts:147`, `log.ts:30`, `apps/manager/src/agent/account/vault.ts:15`, `apps/manager/src/agent/claude.ts:200`). The others inherit the default. `disabled/mcp.json` keeps the connectors' tokens in plain text, and the mode restricts nothing on Windows (`files.ts:48`).
+- Only `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` and `disabled/mcp.json` are written with mode 600 (`apps/manager/src/agent/state.ts:36`, `agent/server.ts:147`, `log.ts:53`, `apps/manager/src/agent/account/vault.ts:15`, `apps/manager/src/agent/claude.ts:200`). The others inherit the default. `disabled/mcp.json` keeps the connectors' tokens in plain text, and the mode restricts nothing on Windows (`files.ts:48`).
 - The core's write (`gravarTexto`) only flushes the file; the `specialist-context` library, which replaces that copy, flushes the folder too (the loader already does, R6). Until then the folder is not flushed to disk: after a power cut, the rename may not have stuck and the file comes back whole with the previous content. A folder copied by `mover` to another disk is flushed to disk before the source is removed, but on Windows without the folders' `fsync` (see `core/controller-library.md`, R7).
 - There is no format version checked on read (`apps/manager/src/agent/store.ts:62`, `apps/manager/src/agent/web.ts:49`, `apps/manager/src/agent/versions.ts:173`): a file from a future version is read as if it were from the current one.
 - Nothing cleans the agent's own `lixeira/` nor the `.sa-lixeira/` folders next to the items (`system.ts:213`), nor the orphan `.zip` files in `Para a web/`; forgetting an item deletes only its own `.zip` files (`apps/manager/src/agent/web.ts:123-139`).

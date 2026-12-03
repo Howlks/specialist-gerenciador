@@ -631,6 +631,41 @@ describe('log', () => {
     expect(line).toMatchObject({ ts: '2026-11-02T10:00:00.000Z', nivel: 'info', servico: 'specialist-agent', mensagem: 'agente no ar', porta: 47821 })
   })
 
+  test('an extra field with the name of a fixed field is dropped: it does not forge the message nor the level (R2)', () => {
+    const dir = tmp()
+    createLog({ dir }).info('x', { mensagem: 'y', nivel: 'erro', pid: 1, ts: 'ontem', servico: 'outro', porta: 1 })
+    const line = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim())
+    expect(line).toMatchObject({ nivel: 'info', servico: 'specialist-agent', pid: process.pid, mensagem: 'x', porta: 1 })
+    expect(line.ts).not.toBe('ontem')
+    expect(Object.keys(line)).toEqual(['ts', 'nivel', 'servico', 'pid', 'mensagem', 'porta'])
+  })
+
+  test('the logs folder is only the user\'s (700) and the file 600, on Mac and Linux (R1)', (t) => {
+    if (process.platform === 'win32') return t.skip() // the mode does not apply on Windows
+    const dir = join(tmp(), 'logs')
+    createLog({ dir }).info('x')
+    expect(statSync(dir).mode & 0o777).toBe(0o700)
+    expect(statSync(join(dir, 'agente.log')).mode & 0o777).toBe(0o600)
+  })
+
+  test('over 1 MB with a rotation that cannot rename (agente.log.1 is a folder): the file is emptied instead of growing (R4)', () => {
+    const dir = tmp()
+    const file = join(dir, 'agente.log')
+    writeFileSync(file, 'x'.repeat(1024 * 1024 + 10))
+    mkdirSync(file + '.1')
+    writeFileSync(join(file + '.1', 'dentro.txt'), 'x')
+    const log = createLog({ dir })
+    log.info('depois')
+    expect(statSync(file).size).toBeLessThan(1024)
+    expect(JSON.parse(readFileSync(file, 'utf8').trim()).mensagem).toBe('depois')
+    // And a normal rotation still renames.
+    const other = tmp()
+    writeFileSync(join(other, 'agente.log'), 'y'.repeat(1024 * 1024 + 10))
+    createLog({ dir: other }).info('nova')
+    expect(statSync(join(other, 'agente.log.1')).size).toBe(1024 * 1024 + 10)
+    expect(statSync(join(other, 'agente.log')).size).toBeLessThan(1024)
+  })
+
   test('the error text for the log has neither the piece of the file JSON.parse quotes nor the paths under the home, Claude Code and base folders (R9)', () => {
     let parse: unknown
     try {
