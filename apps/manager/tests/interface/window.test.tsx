@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
-import { NO_KEY_EVENT, createHttpApi, claimWindow } from '../../src/interface/src/api/http'
+import { AgentError, NO_KEY_EVENT, createHttpApi, claimWindow } from '../../src/interface/src/api/http'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createActions } from '../../src/interface/src/state/actions'
 import { busyKeys } from '../../src/interface/src/state/derived'
@@ -101,10 +101,37 @@ describe('403 "confirmar": the window does not pretend the job went into the que
     store.set({ modal: plan })
     await a.confirmPlan(true)
     expect(chamadas).toEqual(['install'])
-    expect(instalacoes).toEqual([[['ollama'], true]])
+    // No plan read yet: no fingerprint goes with the call.
+    expect(instalacoes).toEqual([[['ollama'], true, undefined]])
     expect(store.get().view).toBe('discover')
     expect(store.get().modal).toBe(plan)
     expect(store.get().toasts).toEqual([])
+  })
+
+  test('confirmPlan: a plan that changed since it opened comes back in the same modal, with a warning (install-plan R20)', async () => {
+    const demo = createDemoApi()
+    const store = createStore({ ...initialState(await demo.boot()), lang: 'pt', view: 'discover' })
+    const shown = { ...(await demo.plan(['ollama'])), firma: 'a'.repeat(64) }
+    let now = { ...shown, firma: 'b'.repeat(64) }
+    const sent: unknown[][] = []
+    // Like the agent: a fingerprint other than the plan built now is a 400.
+    const install = async (...args: unknown[]) => {
+      sent.push(args)
+      throw new AgentError('erro', 'argumento')
+    }
+    const a = createActions(store, { ...demo, install, plan: async () => now })
+    store.set({ modal: { type: 'plan', ids: ['ollama'], from: 'app', plan: shown } })
+    await a.confirmPlan(true)
+    expect(sent).toEqual([[['ollama'], true, 'a'.repeat(64)]])
+    expect(store.get().modal).toMatchObject({ type: 'plan', ids: ['ollama'], plan: now })
+    expect(store.get().view).toBe('discover')
+    expect(store.get().toasts.map((t) => t.text)).toEqual(['O plano mudou desde que abriu (catálogo ou PC). Confira o plano novo antes de instalar.'])
+    // Refused again with the same plan (another reason): the generic warning, and the modal keeps that plan.
+    now = { ...now }
+    await a.confirmPlan(true)
+    expect(sent.at(-1)).toEqual([['ollama'], true, 'b'.repeat(64)])
+    expect(store.get().toasts.at(-1)!.text).toBe('Não consegui fazer isso agora.')
+    expect(store.get().modal).toMatchObject({ type: 'plan', plan: { firma: 'b'.repeat(64) } })
   })
 
   test('with the agent answering, the usual flow goes on: says it went into the queue and goes to the Fila', async () => {

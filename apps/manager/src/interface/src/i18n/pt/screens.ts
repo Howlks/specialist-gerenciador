@@ -176,6 +176,7 @@ export const screens = {
   'err.check': 'Não consegui verificar agora.',
   'err.action': 'Não consegui fazer isso agora.',
   'err.noRollback': 'Não há mais uma versão anterior para voltar.',
+  'err.planChanged': 'O plano mudou desde que abriu (catálogo ou PC). Confira o plano novo antes de instalar.',
   'err.open': 'Não achei para abrir: foi apagado ou ainda não existe. A pasta dos programas é criada na primeira instalação.',
   'toast.queued': 'Na fila. Acompanhe em Fila.',
   'toast.disabling': 'Desativando os itens sem uso.',

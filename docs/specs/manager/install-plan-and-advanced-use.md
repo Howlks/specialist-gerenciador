@@ -27,7 +27,7 @@ R16. The item drawer shows the full warning, without the checkbox: the marked it
 R17. The pack card shows another warning: the marked pack's risk and "Tem item de uso avançado" (It has advanced-use items) with the names of the items with their own mark.
 R18. The "uso avançado" (Advanced use) mark shows on the item (Discover and drawer) when it applies by R11, and on the pack when it is marked or has some item with its own mark.
 R19. Confirming asks for the notification permission (if turned on) and sends to the agent the requested ids and the "li os avisos" check. With the job created, it closes the modal and the drawer and goes to the Fila (Activity) screen. With no job (403 `confirmar`), the window does not go to the Fila (Activity) screen (see `window-confirmation.md`, R10 and R17).
-R20. On `install`, the agent requires the window key and builds the plan again with the ids it received. With an advanced-use item or pack in that plan (the R11 to R13 computation, the same as the window's) and without the "li os avisos" check, the call fails with 400 `avisos`, with no job. A plan without advanced use does not ask for the check. Once accepted, the call removes those ids from the pending install request (with no id left, it leaves) and puts the job in the queue. `plan` only reads and does not require the key.
+R20. On `install`, the agent requires the window key and builds the plan again with the ids it received. With an advanced-use item or pack in that plan (the R11 to R13 computation, the same as the window's) and without the "li os avisos" check, the call fails with 400 `avisos`, with no job. A plan without advanced use does not ask for the check. Once accepted, the call removes those ids from the pending install request (with no id left, it leaves) and puts the job in the queue. `plan` only reads and does not require the key. `plan` also returns `firma`, the SHA-256 of what the plan runs (the steps without `run` and each item with its status), and the window sends it back on `install`: when it differs from the plan built now (the catalog, the PC or the `placa` setting changed in between), the call fails with 400 and creates no job, and the window shows the new plan in the same modal with "O plano mudou desde que abriu (catálogo ou PC)" (The plan changed since it opened (catalog or PC)), asking for "li os avisos" again. An `install` without `firma` (a window from before this rule) runs as before.
 R21. Closing the plan opened by the agent's pending request discards that request, from any source (website, link, terminal or connector). The plan from the URL or from a click in the window discards nothing. The pending request whose plan fails or does not open (all ids outside) also leaves the agent, after the warning.
 
 ## Files
@@ -38,7 +38,7 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 - `apps/manager/src/interface/src/lib/catalog.ts:13` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/manager/src/agent/rpc.ts:129` — `plan`; `:133` — `install`, with the "li os avisos" check
+- `apps/manager/src/agent/rpc.ts:129` — `plan`; `:133` — `install`, with the "li os avisos" check; `:317` — `planFingerprint`, the `firma` of R20
 - `apps/manager/src/agent/ops.ts:56` — plan in the agent
 
 ## Tests
@@ -46,6 +46,7 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 - `apps/manager/tests/interface/app.test.tsx` — plan, confirmation and Fila (Activity); mark on the item card and checkbox in the plan; marked pack with a lone item.
 - `apps/manager/tests/interface/advanced.test.ts` — advanced-use packs in the plan (whole, exclusive item, partly installed).
 - `apps/manager/tests/agent/confirmation.test.ts:166` — advanced-use `install` without the check fails with `avisos` and creates no job; with the check, it runs (R20).
+- `apps/manager/tests/agent/confirmation.test.ts`, `apps/manager/tests/agent/install-plan.test.ts` and `apps/manager/tests/interface/window.test.tsx` — a plan changed between `plan` and `install` fails with 400 and creates no job, the same plan runs, a call without `firma` runs; the real plan's `firma` is stable and changes with the commands; the window shows the new plan in the same modal (R20).
 - `apps/manager/tests/interface/window.test.tsx:98` — confirming with 403 does not go to the Fila (Activity) screen, and the call carries the check (R19).
 - `apps/manager/tests/interface/install-plan.test.tsx` — risk, `none`, PyTorch and new-project warnings with the catalog's limit; the drawer's "popular" point with the limit, in both languages (R6); icon name of each prerequisite for the screen reader (R5).
 - `apps/manager/tests/agent/install-plan.test.ts` — the agent's plan carries the core warnings (R6).
@@ -55,7 +56,6 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 ## Known failures
 
 - The pack mark and the card warning count only items with their own mark; the item mark also counts the pack. The two rules drift apart. `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/manager/src/interface/src/lib/catalog.ts:26`
-- suspected: the agent rebuilds the plan on `install`; if the PC or the catalog changed since the plan was shown, what runs may differ from what the user saw. `apps/manager/src/agent/rpc.ts:135`
 - The "carregando" (loading) modal has no way to cancel if the agent takes long. `apps/manager/src/interface/src/features/plan/PlanModal.tsx:100`
 - The plan does not show from which commit or version each item will be installed, because nothing is pinned.
 - The plan does not show the token cost of what will go into the context.

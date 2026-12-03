@@ -110,7 +110,8 @@ export function PlanModal({ plan, from }: { plan: Plan | null; from: RequestOrig
     )
   return (
     <Modal labelledBy="plan-h" onClose={a.closeModal}>
-      <PlanContent plan={plan} from={from} />
+      {/* A new plan (another fingerprint) starts over: "li os avisos" is checked again for what it shows. */}
+      <PlanContent key={plan.firma} plan={plan} from={from} />
     </Modal>
   )
 }
