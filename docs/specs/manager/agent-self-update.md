@@ -59,4 +59,4 @@ R17. `atual.json` and `iniciar.mjs` are always written to a temporary file, flus
 ## Known failures
 
 - The self-update does not refresh the agent's own Node (`~/.specialist-agent/node`); only the website installer does (`site/installers.md` R4), so an install that only gets self-updates stays on the Node it was installed with.
-- Depends on the domain being up and on the Release being public. With a private repository, the download fails.
+- Depends on the domain being up: the feed address is fixed (R1), and `specialistagent.com.br` still serves another repository's maintenance page, without `/app.json`, so every check ends in `error` until the domain moves here (`docs/PUBLISHING.md`, "Move the domain"). The Release downloads without sign-in since the repository opened.

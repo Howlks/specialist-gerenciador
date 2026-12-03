@@ -53,6 +53,5 @@ R12. The plugin's README asks for Node.js 20 or newer, the same `engines` `>=20`
 
 ## Known failures
 
-- Waits on the repository going public: `/plugin marketplace add Howlks/specialist-gerenciador` only works with the public repository.
 - The plugin cost in the core does not read the marketplace entry: connectors declared only there (plugin with `strict: false`) stay out of the count. The manager reads it, for usage (`manager/usage.md` R17). `packages/core/src/node/controlador/claude.ts:100`
 - `temConector` (`packages/core/src/node/controlador/claude.ts:177-179`) does not read `scope` or `projectPath` from `installed_plugins.json`, or the project's `enabledPlugins`. A plugin installed only in another project's scope, or disabled only in this project, counts as enabled, and the router registers no connector. The inventory (`packages/core/src/node/controlador/claude.ts:94-96`) gets this count right.

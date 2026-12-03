@@ -59,6 +59,5 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 - The catalog has no `tok`: the cost shows "sem estimativa" until `planned/advisor.md` R18 lands; only `ctx` exists, in 81 of the 144 items.
 - `dados` and `escrita` have few items: in today's categories only `docs` (3 items: `anthropic-skills`, `anythingllm`, `graphify`) and `local`; curation picks the items before PR 1.
 - suspected: GitHub reactions get inflated by new accounts and count the author's own; R15 only warns that it does not prove use, and the number has no minimum account age.
-- Depends on a public repository with issues, like the pack showcase (`operations/community-showcase.md`).
 - Outside this spec: taking the curated profiles to the public catalog, so the terminal and the window list them (`perfil importar <id>`); the profiles screen in the manager and the `specialist-agent://` link to import, which follow the window confirmation (`profiles-screen` R19 to R22; no owning spec yet).
 - Outside this spec: "funcionou?" on curated profiles; profiles for Cursor and Codex (`shared-profiles.md` R14); counting how many times a profile was imported, which would need the optional count of `planned/install-ranking.md`.

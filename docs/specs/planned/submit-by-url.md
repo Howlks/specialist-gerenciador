@@ -68,7 +68,6 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 - Component detection only exists for an installed folder (`apps/manager/src/agent/claude.ts:154`, `packages/core/src/node/controlador/claude.ts:64`). Nothing lists the content of a remote repository.
 - `scripts/update.mjs` only exports the REST search and the merge: the GraphQL query (`scripts/update.mjs:45-51`) and the contributor count (`:113`) are private, so `scripts/propor.mjs` needs them exported or its own copy.
 - Not read or detected: a `SKILL.md` above 300 KB, a skill without `SKILL.md`, a command or agent outside `commands/` and `agents/`, a connector that is only an `npx` package without `.mcp.json`, and a marketplace's remote `source`.
-- The repository is private, and the issue of someone without access does not exist: the feature only works after it is opened up (same limitation as `operations/community-showcase.md`).
 - To confirm before building: whether the `opened` event already carries the label the form adds. If not, the trigger becomes `labeled`.
 - Outside this spec: a button on the site that opens the issue already filled with the URL, as `site/community.md` R10 does with the pack. No owning spec yet; it is the first to write after this one.
 - Outside this spec: the same reading on the weekly candidate list (`.github/workflows/descobrir-projetos.yml:39-45`). No owning spec yet; it comes after the button.

@@ -13,7 +13,7 @@ R1. `SA_AUTOMACAO=ligada` allows the automatic run of: "Lançar versão" (push t
 R2. Without `SA_AUTOMACAO`, these workflows only run through "Run workflow".
 R3. `SA_NPM=ligado` allows the `npm` job of "Lançar versão". Without it, the version goes out in the Release and on the site, not on npm.
 R4. "Validar", "Testar a instalação" and the `conferir` job of "Segurança do catálogo" (on pull requests) have no gate and do not write to the repository.
-R5. Order to turn on: switch the npm trusted publishing to `Howlks/specialist-gerenciador` + `lancar-versao.yml`, create `SA_NPM`; with the repository public, Pages on and the domain verified, create `SA_AUTOMACAO`.
+R5. Order to turn on: switch the npm trusted publishing to `Howlks/specialist-gerenciador` + `lancar-versao.yml`, create `SA_NPM`; with the repository public and Pages on (both done) and the domain moved to this repository (verified for the Howlks organization, removed from `HerbertJulio/specialist-manutencao`, set here; `docs/PUBLISHING.md`, "Move the domain"), create `SA_AUTOMACAO`.
 
 **Secrets**
 R6. `GITHUB_TOKEN` (automatic): used by every workflow that writes or reads the API.
@@ -42,7 +42,7 @@ R22. Courses: in the agent, the link only appears with `cursos.mostrar === true`
 R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back to `Howlks/specialist-gerenciador`.
 
 **Protected environments**
-R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) runs in the GitHub environment `lancar` and the `npm` job in the environment `npm`. GitHub creates them on the first run with no rule; the owner limits each one to the `v3` and `main` branches (the release triggers on a push to either, R7 of `operations/versioning-and-release.md`) and adds himself as required reviewer (`docs/PUBLISHING.md`, "Set up once"), so a changed workflow cannot release or publish without approval. The npm trusted publisher may name the environment `npm`. The other writing jobs (site, catalog, showcase, discovery, security scan) stay on the `SA_AUTOMACAO` variable while the owner is the only one with write access.
+R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) runs in the GitHub environment `lancar` and the `npm` job in the environment `npm`. GitHub creates them on the first run with no rule; the owner limited each one to the `v3` and `main` branches (the release triggers on a push to either, R7 of `operations/versioning-and-release.md`) and added himself as required reviewer (`docs/PUBLISHING.md`, "Set up once"), so a changed workflow cannot release or publish without approval. The npm trusted publisher may name the environment `npm`. The other writing jobs (site, catalog, showcase, discovery, security scan) stay on the `SA_AUTOMACAO` variable while the owner is the only one with write access.
 
 ## Files
 
