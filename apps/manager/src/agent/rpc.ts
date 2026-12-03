@@ -292,6 +292,8 @@ export function createRpc(d: RpcDeps) {
     accountFocus: async () => (account.onFocus(), account.get()),
     accountErase: async () => (inWindow(null), account.erase()),
     accountDismiss: async (itemId) => (inWindow(null), account.dismiss(text(itemId, 200))),
+    // "Desconectar as outras janelas": only the calling window keeps its key; the tabs and the installed app enter again.
+    revokeWindows: async () => (inWindow(null), call.atual?.soEstaJanela?.() ?? 0),
   }
 
   const metodos = new Set(Object.keys(handlers))

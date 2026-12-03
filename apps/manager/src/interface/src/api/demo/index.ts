@@ -183,6 +183,7 @@ export function createDemoApi(): SaApi {
     },
     updateDownload: async () => update,
     updateInstall: async () => true,
+    revokeWindows: async () => 0,
     ...account.calls,
     on(ev, fn) {
       const list = (listeners[ev] ||= []) as ((d: SaEvents[typeof ev]) => void)[]

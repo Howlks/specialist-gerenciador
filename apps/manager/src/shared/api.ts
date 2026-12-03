@@ -65,6 +65,8 @@ export interface SaCalls {
   accountFocus(): Promise<AccountState>
   accountErase(): Promise<AccountState>
   accountDismiss(itemId: string): Promise<AccountState>
+  /** Only the calling window keeps its key; every other window enters again. Returns how many keys left. */
+  revokeWindows(): Promise<number>
 }
 
 export interface SaEvents {
@@ -98,6 +100,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   pickFolder: true, decode: true, dismissRequest: true, webList: true, webExport: true, webForget: true,
   updateCheck: true, updateDownload: true, updateInstall: true,
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
+  revokeWindows: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

@@ -31,15 +31,15 @@ R19. Unhandled error in a request: 500 `{erro: "interno"}` and log `pedido falho
 ## Files
 
 - `apps/manager/src/agent/server.ts:23` — port, limits and CSP
-- `apps/manager/src/agent/server.ts:113` — cookie read
-- `apps/manager/src/agent/server.ts:184` — body read (1 MB limit)
-- `apps/manager/src/agent/server.ts:258` — origin check
-- `apps/manager/src/agent/server.ts:265` — static files; the 403 at `:276` is a second barrier that the normalization at `:275` leaves unused
-- `apps/manager/src/agent/server.ts:300` — API routes
-- `apps/manager/src/agent/server.ts:379` — entry of each request (Host, `/saude`, `/entrar`)
-- `apps/manager/src/agent/server.ts:406` — start and stop, unhandled error
+- `apps/manager/src/agent/server.ts:115` — cookie read
+- `apps/manager/src/agent/server.ts:207` — body read (1 MB limit)
+- `apps/manager/src/agent/server.ts:281` — origin check
+- `apps/manager/src/agent/server.ts:288` — static files; the 403 at `:299` is a second barrier that the normalization at `:298` leaves unused
+- `apps/manager/src/agent/server.ts:323` — API routes
+- `apps/manager/src/agent/server.ts:402` — entry of each request (Host, `/saude`, `/entrar`)
+- `apps/manager/src/agent/server.ts:429` — start and stop, unhandled error
 - `apps/manager/src/agent/events.ts:9` — SSE
-- `apps/manager/src/shared/api.ts:104` — event list
+- `apps/manager/src/shared/api.ts:107` — event list
 
 ## Tests
 

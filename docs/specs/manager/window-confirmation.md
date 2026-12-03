@@ -8,7 +8,7 @@ Install, update, enable, disable, remove, roll back, accept a command and restar
 
 ## Rules
 
-R1. These ask for the key (`X-SA-Janela`): `install`, `update`, `toggle`, `remove`, `rollback`, `answer` (accept or refuse a marketplace's command, including with value `null`), `updateInstall` (restart on the new version), `settings` (every setting, with or without `base`), `mark`, `ignoreVersion`, `cancel`, `clearJobs`, `pickFolder`, `open`, `webExport`, `webForget`, `accountLogin`, `accountLogout`, `accountDismiss` and `accountErase`.
+R1. These ask for the key (`X-SA-Janela`): `install`, `update`, `toggle`, `remove`, `rollback`, `answer` (accept or refuse a marketplace's command, including with value `null`), `updateInstall` (restart on the new version), `settings` (every setting, with or without `base`), `mark`, `ignoreVersion`, `cancel`, `clearJobs`, `pickFolder`, `open`, `webExport`, `webForget`, `accountLogin`, `accountLogout`, `accountDismiss`, `accountErase` and `revokeWindows` ("Desconectar as outras janelas", `session-and-window-key.md` R18).
 R2. Without the key, the call answers 403 `confirmar` and does not go into the queue.
 R3. Without the key, `install`, `update`, `toggle`, `remove` and `rollback` store a pending request (source `link`) and send the `request` event. The other calls that ask for the key only refuse (the 403 carries `guardado: false`). Ids outside the catalog are dropped; with no known id, there is no request and no event.
 R4. The pending request of `update`, `toggle` and `remove` is by catalog item. The `rollback` one is by the key of the installed thing.
@@ -22,7 +22,7 @@ R11. A window marked as having no key stops opening pending requests: the new wi
 R12. Confirmation modals in the window: install plan, remove, roll back, bulk action (remove, disable, enable, update) and delete from Drive. The modal does not replace the key: `accountErase` also asks for it (R1).
 R13. Without a modal, straight to the queue: enable and disable, update one item, "Atualizar tudo" (Update all), "Desativar todos" (disable all) the idle ones, accept a command and "Reiniciar e atualizar" (Restart and update).
 R14. The window exchanges the single-use code from the URL's `#` (valid for 2 minutes) for the key on `POST /api/janela`. An invalid or expired code answers 403 `janela`.
-R15. The window keeps the key in memory and in the address's `localStorage`. The agent keeps the digest of the 20 newest keys in the user's file (permission 600), and they stay valid after a restart.
+R15. The window keeps the key in memory and in the address's `localStorage`. The agent keeps the digest of the 20 newest keys in the user's file (permission 600), and they stay valid after a restart while the secret code stays the same (`session-and-window-key.md` R9).
 R16. `POST /api/pedido`, with the cookie or with the secret code (`Bearer`), creates a pending install request with source `app`. It asks for 1 to 200 ids of fewer than 120 characters; outside that, 400 `ids`. The terminal and the MCP connector use this path and never run anything.
 R17. When the call comes back empty because of the 403 `confirmar`, the window does not show "Na fila" (Queued) nor "Desativando" (Disabling), does not go to the Fila (Activity) screen and removes the item from `pending`, so it does not stay busy. Applies to `update`, `updateAll`, `toggle`, `disableIdle`, `remove` and `confirmPlan`.
 
@@ -31,7 +31,7 @@ R17. When the call comes back empty because of the 403 `confirmar`, the window d
 - `apps/manager/src/agent/rpc.ts:106` — `inWindow`: checks the key or stores the request
 - `apps/manager/src/agent/rpc.ts:138` — calls that change the computer
 - `apps/manager/src/agent/rpc.ts:58` — argument check; `:91` — the context of each call
-- `apps/manager/src/agent/server.ts:136` — stored window keys; `:324` the key becomes `confirmado`; `:329` the 403 `confirmar`; `:333` the 400 `argumento`; `:360` `/api/pedido`
+- `apps/manager/src/agent/server.ts:142` — stored window keys; `:347` the key becomes `confirmado`; `:352` the 403 `confirmar`; `:356` the 400 `argumento`; `:383` `/api/pedido`
 - `apps/manager/src/agent/controller.ts:229` — pending request
 - `apps/manager/src/agent/start.ts:109` — opens a window when there is none
 - `apps/manager/src/interface/src/api/http.ts:26` — exchange of the code for the key; `:103` the 403 becomes the `sa:sem-chave` event

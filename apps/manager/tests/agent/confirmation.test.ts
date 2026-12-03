@@ -1,6 +1,7 @@
 // Every change to the computer asks for confirmation in a real window: the cookie alone is never enough.
 // Real server and calls, with the fake controller (nothing is installed) and temporary folders.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
@@ -163,6 +164,49 @@ describe('window confirmation', () => {
     }
   })
 
+  test('"Desconectar as outras janelas": only the calling window keeps its key, and only with a key', async () => {
+    const a = await openWindow()
+    const b = await openWindow()
+    const toggle = (key: string) => call('toggle', [plugin.key, false], { [WINDOW_HEADER]: key })
+    expect((await toggle(b.chave)).status).toBe(200)
+    // Without a key it changes nothing: 403, as any change.
+    expect(JSON.parse((await call('revokeWindows', [])).corpo).erro).toBe('confirmar')
+    expect((await toggle(b.chave)).status).toBe(200)
+    const r = await call('revokeWindows', [], { [WINDOW_HEADER]: a.chave })
+    expect(r.status).toBe(200)
+    expect(JSON.parse(r.corpo).valor).toBeGreaterThanOrEqual(1)
+    expect((await toggle(a.chave)).status).toBe(200)
+    expect(JSON.parse((await toggle(b.chave)).corpo).erro).toBe('confirmar')
+    expect(JSON.parse(readFileSync(arquivoJanelas, 'utf8')).janelas).toHaveLength(1)
+  })
+
+  test('a key stops working when the secret code changes; a file from before the fingerprint keeps its keys', async () => {
+    const { chave } = await openWindow()
+    const newToken = 'u'.repeat(43)
+    const toggle = (p: number, tk: string, key: string) =>
+      ask(p, '/api/chamar/toggle', { metodo: 'POST', cabecalhos: { ...json, cookie: `${COOKIE}=${cookieValue(tk)}`, [WINDOW_HEADER]: key }, corpo: JSON.stringify([plugin.key, false]) })
+    const other = createLocalServer({ ...options, token: newToken })
+    const p2 = await other.iniciar()
+    try {
+      const r = await toggle(p2, newToken, chave)
+      expect([r.status, JSON.parse(r.corpo).erro]).toEqual([403, 'confirmar'])
+    } finally {
+      await other.parar()
+    }
+    // janelas.json written before the fingerprint: the key goes on working and the file gets the fingerprint.
+    const old = join(tmp(), 'janelas.json')
+    const key = 'k'.repeat(43)
+    writeFileSync(old, JSON.stringify({ janelas: [createHash('sha256').update(key).digest('hex')] }))
+    const third = createLocalServer({ ...options, arquivoJanelas: old })
+    const p3 = await third.iniciar()
+    try {
+      expect((await toggle(p3, token, key)).status).toBe(200)
+      expect(JSON.parse(readFileSync(old, 'utf8')).de).toMatch(/^[0-9a-f]{64}$/)
+    } finally {
+      await third.parar()
+    }
+  })
+
   test('advanced use: with the key and without the "li os avisos" check, install fails with warnings, without a job and without a pending request (R6)', async () => {
     const { chave } = await openWindow()
     const before = { fila: fila.length, pendentes: pendentes.length }
@@ -216,6 +260,7 @@ describe('window confirmation', () => {
       ['accountLogin', []],
       ['accountLogout', []],
       ['pickFolder', []],
+      ['revokeWindows', []],
     ]
     for (const [method, args] of attempts) {
       const r = await call(method, args)

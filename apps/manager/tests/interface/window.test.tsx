@@ -57,6 +57,21 @@ describe('window key', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Abrir o gerenciador' }))
     await waitFor(() => expect(asked).toBe(1))
   })
+
+  test('Ajustes: "Desconectar as outras" asks the agent to keep only this window and says so', async () => {
+    const api = createDemoApi()
+    let asked = 0
+    api.revokeWindows = async () => (asked++, 2)
+    const store = createStore({ ...initialState(await api.boot()), lang: 'pt', view: 'settings' })
+    render(
+      <AppProvider store={store} api={api}>
+        <App />
+      </AppProvider>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Desconectar as outras' }))
+    expect(await screen.findByText(/só esta janela confirma mudanças/)).toBeTruthy()
+    expect(asked).toBe(1)
+  })
 })
 
 describe('403 "confirmar": the window does not pretend the job went into the queue (R8)', () => {

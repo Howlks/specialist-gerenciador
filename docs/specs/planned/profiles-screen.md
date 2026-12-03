@@ -44,7 +44,7 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 
 - `apps/manager/src/agent/profiles.ts` (new) — creates the core controller and implements `contexto`, `perfis`, `perfilPlano`, `perfilSalvar`, `perfilApagar`, `perfilFixar`, `tetoSalvar` and the job steps
 - `apps/manager/src/agent/rpc.ts:106` — `inWindow` and the new calls; `apps/manager/src/agent/controller.ts:229` — `handleRequest` for `profile` and `restore`
-- `apps/manager/src/agent/server.ts:360` — `/api/pedido` with `perfil`, `restaurar`, `abrir` and `janela`; `apps/manager/src/agent/start.ts:188` — `aoPedido`
+- `apps/manager/src/agent/server.ts:383` — `/api/pedido` with `perfil`, `restaurar`, `abrir` and `janela`; `apps/manager/src/agent/start.ts:188` — `aoPedido`
 - `apps/manager/src/shared/api.ts:25` — `SaCalls`; `apps/manager/src/shared/types.ts:157` — `JobKind`; `:286-288` — `RequestAction` and `PlanRequest` with `ia`
 - `apps/manager/src/interface/src/features/perfis/` (new) — `PerfisScreen`, tabs, editor, `PerfilModal`; `apps/manager/src/interface/src/features/shell/views.ts:12` and `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — the screen and the menu item; `apps/manager/src/interface/src/state/store.ts:26-30` — `View` and `Modal`; `apps/manager/src/interface/src/state/request-actions.ts:66` — `openRequest`
 - `apps/manager/src/interface/src/api/demo/index.ts:134` — demo calls; `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — texts
@@ -64,7 +64,7 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 - The two skill token counts differ: `apps/manager/src/agent/scanner.ts:95` and `packages/core/src/controlador/tokens.ts:15`. The Perfis screen uses the core's; Installed, the other one.
 - `perfil` applies without asking (`packages/cli/src/commands/perfil.ts:63`) and `--sim` is rejected by `checkFlags` (`packages/cli/src/args.ts:126`).
 - `mudarFixos` reads an unreadable `perfis.json` as `{}` and rewrites the file with only `fixos` (`packages/core/src/node/controlador/controlador.ts:420`); `configPerfis` drops `orcamento` and `ferramentas` (`:98-101`).
-- `/api/pedido` only accepts catalog ids and `callAgent` only returns `r.ok` (`apps/manager/src/agent/server.ts:360`, `packages/cli/src/agent/process.ts:104`).
+- `/api/pedido` only accepts catalog ids and `callAgent` only returns `r.ok` (`apps/manager/src/agent/server.ts:383`, `packages/cli/src/agent/process.ts:104`).
 - The catalog has no token cost for an item not installed (`planned/advisor.md`, "Known failures"); until it lands, the column shows `—`.
 - suspected: the terminal and the agent write `manifesto.json` without a lock, and two `perfil` at the same time can lose the `antes` (`packages/core/src/node/controlador/biblioteca.ts:82`).
 - Outside this spec: stash, restore, enable and remove a single item from the screen; measure a connector from the window (it runs a process); export and import a profile from the screen (`planned/shared-profiles.md`, no owning spec yet); confirm `copia enviar` and `trazer` in the window and the active profile in the backup (`planned/git-backup.md`; no owning spec yet, they would come in as a new request type in R20); cost of the open project and the `specialist.json` limit (the window has no project); `--ia todas` from the window; AIs beyond the three.
