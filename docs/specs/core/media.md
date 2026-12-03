@@ -13,8 +13,8 @@ R2. The YouTube player is `https://www.youtube-nocookie.com/embed/<id>`. The Ins
 R3. `PLAYER_ORIGINS` has only `https://www.youtube-nocookie.com` and `https://www.instagram.com`. The manager's `frame-src` is only this list. The site's adds `https://accounts.google.com` and `https://giscus.app`.
 R4. `videosToShow` drops links outside the format and puts first the videos in the page's language, then the ones without a language, then the ones in the other language.
 R5. `packVideos`: if the pack's `videos` list is not empty, it uses only that list, already filtered and sorted (R4), even if no link is left. If it is empty or missing, it takes from each item the first video after R4; if that one is already in, the item gets no video.
-R6. A pack shows at most 4 videos.
-R7. Each video in the catalog has `url`, `titulo` and `criador` (up to 200 letters), `canal`, `verificado` (AAAA-MM-DD) and an optional `idioma` (`pt` or `en`). From 1 to 6 per item or pack. An unknown field, a repeated video and the old `video` field on the item are errors.
+R6. A pack shows at most 4 videos (`MAX_PACK_VIDEOS`, `packages/core/src/media.ts:66`), and the build refuses a pack whose own list has more.
+R7. Each video in the catalog has `url`, `titulo` and `criador` (up to 200 letters), `canal`, `verificado` (AAAA-MM-DD) and an optional `idioma` (`pt` or `en`). From 1 to 6 per item and 1 to 4 per pack. An unknown field, a repeated video and the old `video` field on the item are errors.
 R8. The preview has `antes`, `depois`, `tarefa`, `tarefaEn`, an optional `clipe` and `credito`. Any other field is an error.
 R9. Rules R7, R8 and R13 to R16 are checked at build time (`scripts/validate.mjs`), not in `packages/core/src/media.ts`.
 R10. The video card shows title, creator and platform, without fetching a thumbnail. The iframe is only created after the click, without `autoplay` and with `referrerPolicy` `strict-origin-when-cross-origin`. The links to the original video and to the channel are always visible.
@@ -28,9 +28,9 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 ## Files
 
 - `packages/core/src/media.ts:35`, `:43`, `:49` — `PLAYER_ORIGINS`, `videoPlatform`, `videoPlayer`
-- `packages/core/src/media.ts:59`, `:66` — `videosToShow`, `packVideos`
+- `packages/core/src/media.ts:59`, `:69` — `videosToShow`, `packVideos`
 - `scripts/validate.mjs:92` — `validatePreview`
-- `scripts/validate.mjs:147` — `validateVideos`
+- `scripts/validate.mjs:148` — `validateVideos`
 - `apps/web/src/lib/csp.ts:8` — the site's `frame-src`
 - `apps/web/src/features/media/VideoCard.tsx:13` — video card and list on the site
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — preview and card in the manager

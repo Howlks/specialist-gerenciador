@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
-import { videoPlatform } from "../packages/core/src/media.ts";
+import { MAX_PACK_VIDEOS, videoPlatform } from "../packages/core/src/media.ts";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -140,14 +140,15 @@ export function validatePreview(preview, where, { tamanho = publicSize, conteudo
 // Creator videos: only YouTube or Instagram, always with title, creator, channel and the check date.
 // The site and the manager show their own card and only load the official player after the click.
 // The accepted links come from the core (videoPlatform), the same rule the screens use.
+// An item lists up to 6; a pack up to the 4 its card shows (MAX_PACK_VIDEOS, the cut packVideos makes).
 export const MAX_VIDEOS = 6;
 const YOUTUBE_CHANNEL = /^https:\/\/www\.youtube\.com\/(?:@[\w.%-]{2,100}|channel\/UC[\w-]{22}|(?:c|user)\/[\w.%-]{1,100})$/;
 const INSTAGRAM_CHANNEL = /^https:\/\/www\.instagram\.com\/[\w.]{1,30}\/$/;
 
-export function validateVideos(videos, where) {
+export function validateVideos(videos, where, max = MAX_VIDEOS) {
   const errors = [];
   if (videos === undefined) return errors;
-  if (!Array.isArray(videos) || !videos.length || videos.length > MAX_VIDEOS) return [`${where}: "videos" precisa ser uma lista de 1 a ${MAX_VIDEOS} vídeos`];
+  if (!Array.isArray(videos) || !videos.length || videos.length > max) return [`${where}: "videos" precisa ser uma lista de 1 a ${max} vídeos`];
   const seen = new Set();
   videos.forEach((v, i) => {
     const here = `${where}, vídeo ${i + 1}`;
@@ -231,7 +232,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     for (const id of p.mods || []) if (!ids.has(id)) errors.push(`pack ${p.id}: item "${id}" não existe`);
     if (catalogo.temas && !catalogo.temas[p.tema]) errors.push(`pack ${p.id}: tema desconhecido "${p.tema}"`);
     if (p.rede !== undefined) errors.push(`pack ${p.id}: "rede" vale só para itens`);
-    errors.push(...validateVideos(p.videos, `pack ${p.id}`), ...validatePreview(p.previa, `pack ${p.id}`, { tamanho, conteudo, id: p.id }));
+    errors.push(...validateVideos(p.videos, `pack ${p.id}`, MAX_PACK_VIDEOS), ...validatePreview(p.previa, `pack ${p.id}`, { tamanho, conteudo, id: p.id }));
     errors.push(...validateAdvanced(p, `pack ${p.id}`));
   }
   return errors;

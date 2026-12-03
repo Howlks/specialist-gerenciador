@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { videoPlayer, packVideos, videosToShow, type CreatorVideo } from '@specialist-agent/core/media'
+import { MAX_PACK_VIDEOS, videoPlayer, packVideos, videosToShow, type CreatorVideo } from '@specialist-agent/core/media'
 import { publicHash, validateCatalog, validatePreview, validateVideos } from '../../../scripts/validate.mjs'
 import { itemById, packById, ITEMS, PACKS } from '@/lib/catalog'
 import { CSP_SITE } from '@/lib/csp'
@@ -77,6 +77,19 @@ describe('video rules', () => {
     expect(validateVideos([{ ...video, verificado: undefined }], 'item x').join()).toMatch(/verificado/)
     expect(validateVideos([video, video], 'item x').join()).toMatch(/repetido/)
     expect(validateVideos([], 'item x').join()).toMatch(/lista/)
+  })
+  it('an item lists up to 6 videos, a pack up to the 4 its card shows (R11)', () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => ({ ...video, url: `https://www.youtube.com/watch?v=UtSSMs6Obq${'ABCDEFG'[i]}` }))
+    expect(MAX_PACK_VIDEOS).toBe(4)
+    expect(packVideos({ videos: many(5) }, [], 'pt')).toHaveLength(MAX_PACK_VIDEOS)
+    const cat = read('data/catalogo.json')
+    const errors = (videosOfItem: unknown, videosOfPack: unknown) => validateCatalog({
+      catalogo: { ...cat, itens: [{ ...cat.itens[0], videos: videosOfItem }, ...cat.itens.slice(1)], pacotes: [{ ...cat.pacotes[0], videos: videosOfPack }, ...cat.pacotes.slice(1)] },
+      estatisticas: null,
+    }).filter((e: string) => /"videos"/.test(e))
+    expect(errors(many(6), many(4))).toEqual([])
+    expect(errors(many(7), many(4))).toEqual([`item ${cat.itens[0].id}: "videos" precisa ser uma lista de 1 a 6 vídeos`])
+    expect(errors(many(6), many(5))).toEqual([`pack ${cat.pacotes[0].id}: "videos" precisa ser uma lista de 1 a 4 vídeos`])
   })
   it('the catalog migrated the old field and has 20 or more checked videos', () => {
     const cat = read('data/catalogo.json')

@@ -39,7 +39,7 @@ R19. `scripts/validate.mjs` rejects in the catalog `usos`, `alvos` and `acesso` 
 - `packages/core/src/filters.ts:530` — `facetValues`
 - `packages/core/src/catalog.ts:284` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
-- `scripts/validate.mjs:181` — validation of the filter fields
+- `scripts/validate.mjs:182` — validation of the filter fields
 
 ## Tests
 

@@ -24,7 +24,7 @@ R8. Without a preview, the screen shows the empty state with what the item or pa
 ### Videos (`videos` field, on an item or pack)
 
 R10. Only `https://www.youtube.com/watch?v=<11 caracteres>` or `https://www.instagram.com/(p|reel)/<id>/`.
-R11. From 1 to 6 videos, without repeats. Each one with `titulo`, `criador`, `canal` and `verificado` (YYYY-MM-DD). `idioma` is `pt` or `en`.
+R11. From 1 to 6 videos on an item and 1 to 4 on a pack (the most the pack card shows, R17), without repeats. Each one with `titulo`, `criador`, `canal` and `verificado` (YYYY-MM-DD). `idioma` is `pt` or `en`.
 R12. Before the click, the screen shows its own card. Nothing is requested from YouTube or Instagram, not even the thumbnail.
 R13. After the click, the official player comes in: `youtube-nocookie.com/embed/<id>` or `instagram.com/<p|reel>/<id>/embed`. It does not autoplay.
 R14. The frame uses `referrerpolicy="strict-origin-when-cross-origin"`.
@@ -49,17 +49,16 @@ R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the it
 - `apps/web/src/features/media/Preview.tsx:21` — preview, credit and empty state
 - `apps/web/src/features/media/VideoCard.tsx:13` — card, player and list
 - `scripts/validate.mjs:92` — preview rules
-- `scripts/validate.mjs:147` — video rules
+- `scripts/validate.mjs:148` — video rules
 - `apps/web/src/features/setup/SetupRow.tsx:26` — tutorial in My setup
 - `apps/web/src/features/setup/youtube.ts:10` — tutorial link or search
 
 ## Tests
 
-- `apps/web/test/media.test.tsx` — preview and video rules (the folder named after the id and the same content under two names, R1), card, player, pack and content policy
+- `apps/web/test/media.test.tsx` — preview and video rules (the folder named after the id and the same content under two names, R1; 6 videos on an item and 4 on a pack, R11), card, player, pack and content policy
 
 ## Known failures
 
 - No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist.
 - The site does not check the preview `src` on screen: it trusts the build's `npm run validar`.
 - `clipe.segundos` is only declared: nobody measures the real length of the file (`scripts/validate.mjs:127`).
-- A pack accepts up to 6 `videos` in validar (`scripts/validate.mjs:143`), but the screen cuts at 4 without a warning (`packages/core/src/media.ts:67`).

@@ -64,7 +64,7 @@ An AI-generated image does not count as "before" or "after": the preview shows t
 
 - Only **YouTube** (`https://www.youtube.com/watch?v=<id>`) or **Instagram** (`https://www.instagram.com/p/<id>/` or `/reel/<id>/`).
 - The video must **show the tool** (install, use, compare). No reuploads, compilations or videos that only mention the name.
-- Prefer one video in Portuguese and one in English per item (`idioma`: `pt` or `en`). Up to 6 per item or pack.
+- Prefer one video in Portuguese and one in English per item (`idioma`: `pt` or `en`). Up to 6 per item and 4 per pack (the most the pack card shows).
 - **Never** download, cut or host the video, or the thumbnail. The site and the manager show their own card with the title and the creator; the official player (`youtube-nocookie.com/embed/<id>` or `instagram.com/p/<id>/embed`) only loads after the click, without autoplay. The link to the original video and the one to the channel are always visible.
 
 ### Check before adding

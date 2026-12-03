@@ -9,7 +9,7 @@ Before installing or enabling, the user reads in plain words what the item is, h
 ## Rules
 
 **How it works**
-R1. `data/catalogo.json` gains `tiposInfo`, one text per `tipos` key, and `en.tiposInfo` with the same in English, like `prerequisitosInfo` (`scripts/validate.mjs:194-195`). The build refuses a `tipos` key without text in both languages and `scripts/public-catalog.mjs:79` takes the field to the public catalog. Each text says what the type is and when the AI uses it, with no number. Changes `core/catalog-format.md` R1 and `operations/catalog-validation.md` R5.
+R1. `data/catalogo.json` gains `tiposInfo`, one text per `tipos` key, and `en.tiposInfo` with the same in English, like `prerequisitosInfo` (`scripts/validate.mjs:195-196`). The build refuses a `tipos` key without text in both languages and `scripts/public-catalog.mjs:79` takes the field to the public catalog. Each text says what the type is and when the AI uses it, with no number. Changes `core/catalog-format.md` R1 and `operations/catalog-validation.md` R5.
 R2. The drawer shows the "Como funciona" ("How it works") block with `tiposInfo[kind]` in the screen's language. A catalog without `tiposInfo`, or without the `kind` key, has no block and no error.
 
 **What changes on the computer**

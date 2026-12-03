@@ -16,7 +16,7 @@ R5. Fields the build adds: `gh` (`estrelas`, `contribuidores`, `apoio`, `licenca
 R6. Item and pack `id` follows `^[a-z0-9][a-z0-9._-]{0,63}$` in both validations, and both reject an id that starts with `sa-`, `pac-` or `plug-`, in any case, because it would be read as a setup code. The two rules live in the core (`ID_RE`, `CODE_PREFIX_RE`, `packages/core/src/catalog.ts:13-15`) and the build imports them.
 R7. `i.t` is one of: `cmd` (`c[]`), `one` (`win`, `mac`), `open` (`win`, `mac`, `msg`), `info` (`msg`), `pip` (`dir`, `pkgs`), `repo` (`url`, `dir`, `all[]`, `venv`, `pipLocal`, `msg`, `msgWin`, `msgMac`), `skilldir` (`url`, `dir`).
 R8. `req`: `v` (minimum VRAM, GB), `r` (ideal VRAM), `ram`, `gpu` (`any`, `nvidia`, `nv+apple`), `cpu`, `cpuFast`, `from` (id of another item).
-R9. Pack: the core requires a unique `id`, `name` and a non-empty `mods[]` with ids of items that exist; `tema`, when present, must be a key of `temas` (`packages/core/src/catalog.ts:95-99`). The build also requires `goal`, rejects a missing or unknown `tema` when `temas` exists, and rejects `rede` (`scripts/validate.mjs:230-233`). Optional: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; no validation requires `pitch` or `en`.
+R9. Pack: the core requires a unique `id`, `name` and a non-empty `mods[]` with ids of items that exist; `tema`, when present, must be a key of `temas` (`packages/core/src/catalog.ts:95-99`). The build also requires `goal`, rejects a missing or unknown `tema` when `temas` exists, and rejects `rede` (`scripts/validate.mjs:231-234`). Optional: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; no validation requires `pitch` or `en`.
 R10. Advanced use: `avancado: 1` turns the warning on; the build requires `risco` and accepts `rede` only on an item. The English texts are in `en.risco` and `en.rede`.
 R11. An item that only appears in advanced-use packs inherits the pack's warning. An item that is also in a regular pack does not inherit it. A regular pack with any advanced-use item also asks for the warning (`packHasAdvanced`, `packages/core/src/catalog.ts:315`).
 R12. Current numbers: 144 items, 30 packs, 18 categories, 7 kinds, 7 themes, 4 environments.
@@ -40,7 +40,7 @@ R20. `ctx` (0 to 4, the context weight of an item) is read only by the site (`ap
 - `packages/core/src/types.ts:5` — types `InstallSpec`, `CatalogItem`, `Pack`, `Catalog`
 - `packages/core/src/catalog.ts:67` — `validateCatalog`; `:124` — `normalizeCatalog`
 - `packages/core/src/catalog.ts:322`, `:336`, `:343`, `:370` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
-- `scripts/validate.mjs:189` — build validation
+- `scripts/validate.mjs:190` — build validation
 - `scripts/public-catalog.mjs:37` — `buildPublicCatalog` (defaults, risk gate)
 - `data/catalogo.json` — hand-edited source
 - `catalog/catalog.json` — generated public file
