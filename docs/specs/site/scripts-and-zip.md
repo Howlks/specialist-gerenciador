@@ -39,7 +39,7 @@ R26. After the download, the `dl.done` toast names the README file.
 ## Files
 
 - `apps/web/src/features/setup/Scripts.tsx:48` — download, copy, 755 (`:56`) and expanded box (`:72`)
-- `apps/web/src/features/setup/InstallPanel.tsx:94` — `incl`, skipped and `principal`
+- `apps/web/src/features/setup/InstallPanel.tsx:96` — `incl`, skipped and `principal`
 - `apps/web/src/features/installer/windows.ts` — PowerShell script (`cmd /c` at `:35`, pip at `:42`)
 - `apps/web/src/features/installer/mac.ts` — bash script (Homebrew at `:75`)
 - `apps/web/src/features/installer/package.ts:55` — files of the `.zip`, BOM and CRLF

@@ -7,7 +7,7 @@ import { Rich } from '@/lib/i18n/Rich'
 import { Notice } from '@/components/Notice'
 import { AdvancedSetupNotice } from '../advanced/AdvancedNotice'
 import { AppCard } from '../app/AppCard'
-import { useHasApp } from '../app/useHasApp'
+import { useHasApp, useOnPhone } from '../app/useHasApp'
 import { useVerdict } from '../my-pc/usePC'
 import { withRisk } from '../security/security'
 import { contextInfo } from './resolve'
@@ -78,6 +78,8 @@ export function InstallPanel({ todos, aInstalar, instalados }: Props) {
   const T = useT()
   const { incl } = useAppState()
   const hasApp = useHasApp()
+  // on a phone the manager card only has the note, so the scripts are the way to install
+  const onPhone = useOnPhone()
   const forClaude = todos.filter((m) => !m.env.includes('app'))
   return (
     <aside className={s.painel}>
@@ -91,7 +93,7 @@ export function InstallPanel({ todos, aInstalar, instalados }: Props) {
           <span>{T.tn('set.incl', instalados.length)}</span>
         </label>
       )}
-      <Scripts lista={aInstalar} pulados={incl ? [] : instalados} principal={!hasApp} />
+      <Scripts lista={aInstalar} pulados={incl ? [] : instalados} principal={!hasApp || onPhone} />
     </aside>
   )
 }

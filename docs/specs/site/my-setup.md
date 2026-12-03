@@ -17,7 +17,7 @@ R7. The weight meter only shows with some item that is not a program.
 R8. What goes to the installer: everything except what is installed. The "incluir instalados" box (`incl`) puts them back.
 R9. Panel warnings: advanced use, `risco` seal, does not run on the PC, runs slowly, no version for the system, downloads large models.
 R10. Manager card: with no agent published (`app.agente.url` empty), it does not show. On a phone (`pc.os` or browser `mobile`), it only shows the `app.mobile` note. On a computer, it shows the install command, "Abrir o gerenciador" ("Open the manager") and, with items to install, the one-click "instalar" ("Install") button.
-R11. The scripts are collapsed when the agent is published and expanded when it is not.
+R11. The scripts are collapsed when the manager card shows (agent published, on a computer) and expanded otherwise, including on a phone.
 R12. The ruler in the footer shows on the pages of the `(site)` group with a non-empty setup, except on `/setup`. It shows up to 12 sockets, "+N" for the rest and the total with dependencies. The legal pages and the not-found page have no ruler.
 R13. The header shows, next to the link, how many items were chosen (without dependencies), when there are any.
 R14. With the account connected, the setup syncs 2 s after each change, including "Limpar"; "Desfazer" writes again (see [site-google-account.md](site-google-account.md)).
@@ -43,9 +43,9 @@ R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the dis
 
 ## Tests
 - `apps/web/test/components.test.tsx` — empty title, groups, disclaimer before download, plug in from the card
+- `apps/web/test/components.test.tsx:130` — with the agent published, the scripts come collapsed on a computer and expanded on a phone (R11)
 - `apps/web/test/logic.test.ts` — dependencies first, installed left out, app links
 - No test: the manager card in the setup (R10), the ruler (R12), Clear and Undo (R5).
 
 ## Known failures
 - The context weight is the sum of a manual catalog field, not a token measurement.
-- suspected: on a phone with the agent published, the scripts come collapsed even without the manager card. `apps/web/src/features/setup/InstallPanel.tsx:94` uses `useHasApp`, which does not check the phone; `useOnPhone` exists in `apps/web/src/features/app/useHasApp.ts:20`.

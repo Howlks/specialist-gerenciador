@@ -126,6 +126,20 @@ describe('My setup', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Li e aceito/ }))
     expect((screen.getByRole('button', { name: 'Baixar instalador' }) as HTMLButtonElement).disabled).toBe(false)
   })
+
+  it('with the agent published, the scripts come collapsed on a computer and expanded on a phone', () => {
+    const config = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+    const scripts = () => screen.getByText(/Prefere scripts\?|Instalar com scripts/).closest('details')!
+    act(() => changeState((e) => ({ ...e, setup: ['superpowers'], pc: { ...e.pc, os: 'win' } })))
+    const { unmount } = render(<Providers config={config}><MySetup /></Providers>)
+    expect(scripts().open).toBe(false)
+    expect(scripts().textContent).toMatch(/Prefere scripts\?/)
+    unmount()
+    act(() => changeState((e) => ({ ...e, pc: { ...e.pc, os: 'mobile' } })))
+    render(<Providers config={config}><MySetup /></Providers>)
+    expect(scripts().open).toBe(true)
+    expect(scripts().textContent).toMatch(/Instalar com scripts/)
+  })
 })
 
 describe('drawer', () => {

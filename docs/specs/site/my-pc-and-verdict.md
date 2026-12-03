@@ -45,7 +45,7 @@ R26. A pack summary is the worst case among its items (`no`, then `none`, `slow`
 
 ## Tests
 - `apps/web/test/logic.test.ts` — GPU name (3060 note), same rules as the core, known cases, pack summary, short description, change by hand
-- `apps/web/test/components.test.tsx:210` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
+- `apps/web/test/components.test.tsx:207` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
 - No test of detection on page open, of `addon` with `req.from`, or of the phone in the verdict.
 
 ## Known failures
