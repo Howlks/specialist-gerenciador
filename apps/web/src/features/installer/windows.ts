@@ -7,7 +7,8 @@ function prerequisite(n: string, c: ScriptContext): string {
   const t = c.T.t
   const lines: Record<string, string> = {
     git: 'if (-not (Tem git)) { Instalar-Winget "Git.Git" "Git" }',
-    uv: `if (-not (Tem uv)) { Write-Host "${psQuote(t('sw.uv'))}" -ForegroundColor Yellow; powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex"; Atualizar-Path }`,
+    // Same rule as the core plan: winget when there is one, otherwise uv's official installer.
+    uv: `if (-not (Tem uv)) { Write-Host "${psQuote(t('sw.uv'))}" -ForegroundColor Yellow; if (Tem winget) { winget install -e --id astral-sh.uv --silent --disable-interactivity --accept-source-agreements --accept-package-agreements } else { powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex" }; Atualizar-Path }`,
     node: 'if (-not (Tem node)) { Instalar-Winget "OpenJS.NodeJS.LTS" "Node.js" }',
     ffmpeg: 'if (-not (Tem ffmpeg)) { Instalar-Winget "Gyan.FFmpeg" "FFmpeg" }',
     espeak: `if (-not (Test-Path (Join-Path $env:ProgramFiles "eSpeak NG"))) { Write-Host "${psQuote(t('sw.espeak'))}" -ForegroundColor Yellow; $links += "eSpeak NG: https://github.com/espeak-ng/espeak-ng/releases/latest" }`,

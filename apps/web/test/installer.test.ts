@@ -74,6 +74,11 @@ describe('installer scripts', () => {
     const mac = genMac([itemById('ollama')!], ctxEN)
     for (const key of ['sw.failX', 'sw.doneX']) expect(mac).toContain(EN.t(key, { x: '$1' }))
   })
+  it('uv on Windows comes from winget when there is one, otherwise from its official installer, like the core plan (R20)', () => {
+    const withUv = ITEMS.find((m) => m.need.includes('uv'))!
+    const line = genWin([withUv], ctxPT).split('\n').find((l) => l.startsWith('if (-not (Tem uv))'))!
+    expect(line).toMatch(/if \(Tem winget\) \{ winget install -e --id astral-sh\.uv [^}]*--accept-package-agreements \} else \{ powershell [^}]*irm https:\/\/astral\.sh\/uv\/install\.ps1 \| iex" \}; Atualizar-Path \}$/)
+  })
   it('a one-line item with no command for the system is skipped, not run empty (R9)', () => {
     const base = itemById('ollama')!
     const noWin = { ...base, os: { win: 1, mac: 1, linux: 1 }, i: { t: 'one' as const, win: ' ', mac: 'brew install x' } }

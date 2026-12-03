@@ -28,7 +28,7 @@ R16. Screen text that goes between quotes in the script passes through `psQuote`
 R17. On Windows, an item of type `cmd`: a command with ` -- ` goes whole inside `cmd /c "..."`. With npx, it becomes `cmd /c "claude mcp add ... -- cmd /c npx ..."`.
 R18. `pip` and `repo` items with `pipLocal` install with `uv pip install --upgrade --torch-backend=auto`. The saved brand does not go into that command.
 R19. The scripts work in `~/SpecialistAgent` and write the log there (`Start-Transcript` on Windows, `tee` on Mac).
-R20. Prerequisites on Windows: winget, and `irm ... | iex` for uv and claude. eSpeak NG is not installed: only its link goes in the list. On Mac: brew, and `curl ... | bash` for claude. Without `brew`, the script installs Homebrew through its remote script.
+R20. Prerequisites on Windows: winget for git, node, ffmpeg and docker; uv through winget (`astral-sh.uv`) when `winget` exists, otherwise `irm https://astral.sh/uv/install.ps1 | iex`, the same rule as the core plan (`core/prerequisites.md` R7); `irm ... | iex` for claude. eSpeak NG is not installed: only its link goes in the list. On Mac: brew, and `curl ... | bash` for claude. Without `brew`, the script installs Homebrew through its remote script.
 R21. `skilldir` and `repo` items that already exist are updated with `git pull --ff-only`.
 R22. Copying without clipboard access opens the preview and selects the text, with the `copy.sel` toast.
 R23. Empty list: `set.allInst` shows in place of the buttons. Downloading with the empty list shows `dl.nothing`.
@@ -40,7 +40,7 @@ R26. After the download, the `dl.done` toast names the README file.
 
 - `apps/web/src/features/setup/Scripts.tsx:53` — download, copy, 755 (`:61`), expanded box (`:77`) and the Linux note (`:49`)
 - `apps/web/src/features/setup/InstallPanel.tsx:95` — `incl`, skipped and `principal`
-- `apps/web/src/features/installer/windows.ts` — PowerShell script (`cmd /c` at `:36`, pip at `:43`)
+- `apps/web/src/features/installer/windows.ts` — PowerShell script (uv at `:11`, `cmd /c` at `:37`, pip at `:44`)
 - `apps/web/src/features/installer/mac.ts` — bash script (Homebrew at `:76`)
 - `apps/web/src/features/installer/package.ts:55` — files of the `.zip`, BOM and CRLF
 - `apps/web/src/features/installer/common.ts:16-21` — `psQuote`, `shq`, `quoteWithVar`, `torch` and `winMcp` (`:50`)
@@ -49,7 +49,7 @@ R26. After the download, the `dl.done` toast names the README file.
 
 ## Tests
 
-- `apps/web/test/installer.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, README and `.zip` names, a `one` item with no command for the system skipped (R9), the item-name texts quoted with the variable kept (R16). BOM and CRLF only on the `.ps1`; 755 and `.bat` not checked. The CUDA test passes without checking anything if the item with `{TORCH}` disappears (`:64`).
+- `apps/web/test/installer.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, README and `.zip` names, a `one` item with no command for the system skipped (R9), uv through winget or its official installer (R20), the item-name texts quoted with the variable kept (R16). BOM and CRLF only on the `.ps1`; 755 and `.bat` not checked. The CUDA test passes without checking anything if the item with `{TORCH}` disappears (`:64`).
 - `apps/web/test/components.test.tsx` — download only after the disclaimer; on a Linux PC the box and the drawer show the note, the first visit picks no system, and Mac picked by hand gives the Mac script (R1)
 - `apps/web/test/texts.test.ts` — no `"`, `$`, backtick or `\` in the `sw.*` texts (R16)
 
@@ -58,4 +58,4 @@ R26. After the download, the `dl.done` toast names the README file.
 
 
 - The scripts install whatever is at the HEAD of each repository. They do not pin a commit or check a hash. Homebrew comes from the HEAD of its remote script. `apps/web/src/features/installer/mac.ts:78`
-- The saved brand only applies to the single item with `{TORCH}` (`catalog/catalog.json:2430`). In the 11 `pip` items and in `pipLocal`, `--torch-backend=auto` ignores the brand. `apps/web/src/features/installer/windows.ts:43`, `apps/web/src/features/installer/mac.ts:37`
+- The saved brand only applies to the single item with `{TORCH}` (`catalog/catalog.json:2430`). In the 11 `pip` items and in `pipLocal`, `--torch-backend=auto` ignores the brand. `apps/web/src/features/installer/windows.ts:44`, `apps/web/src/features/installer/mac.ts:37`
