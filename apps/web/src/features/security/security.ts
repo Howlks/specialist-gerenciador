@@ -1,4 +1,4 @@
-// Security seal of each item: comes from the weekly automatic check (m.seg). The curation review overrides the check.
+// Security seal of each item: comes from the daily automatic check (m.seg). The curation review overrides the check.
 // "info" warnings are only good to know: they show as "bom saber" and never change the seal.
 import type { SecurityFinding, SecurityCheck, Item, SecurityReview } from '@/lib/catalog'
 import type { Translator } from '@/lib/i18n/translate'
@@ -30,12 +30,23 @@ export function securityDate(m: Item, T: Translator): string {
   return T.data(d)
 }
 
-/** "Analisado em 2 de novembro de 2026. Revisado pela curadoria." */
-export function securityTip(m: Item, T: Translator): string {
+/**
+ * The summary says who set the level: the automatic analysis (`seg.sum.<nivel>`) or, when the curation review changed
+ * the level, the curation (`seg.sum.rev.<nivel>`).
+ */
+export function summaryKey(m: Item | undefined): `seg.sum.${SecurityLevel}` | `seg.sum.rev.${SecurityLevel}` | '' {
   const k = securityLevel(m)
   if (!k) return ''
+  const r = review(m)
+  return r && r.nivel !== m?.seg?.nivel ? `seg.sum.rev.${k}` : `seg.sum.${k}`
+}
+
+/** "Analisado em 2 de novembro de 2026. Revisado pela curadoria." */
+export function securityTip(m: Item, T: Translator): string {
+  const k = summaryKey(m)
+  if (!k) return ''
   const d = securityDate(m, T)
-  return T.t(`seg.sum.${k}`) + (d ? ' ' + T.t('seg.when', { d }) : '') + (review(m) ? ' ' + T.t('seg.revisado') : '')
+  return T.t(k) + (d ? ' ' + T.t('seg.when', { d }) : '') + (review(m) ? ' ' + T.t('seg.revisado') : '')
 }
 
 export const withRisk = (list: readonly Item[]) => list.filter((m) => securityLevel(m) === 'risco')

@@ -1,0 +1,691 @@
+// App tests without opening a window: language, catalog, usage, bridge, scanner, actions and queue.
+import { spawnSync } from 'node:child_process'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { indexCatalog } from '@specialist-agent/core/catalog'
+import { currentOS } from '@specialist-agent/core/hardware'
+import { buildMatchIndex, loadCatalog, loadFeed, localize, mcpNameFromCommand, one, refreshCatalog, refreshFeed } from '../../src/agent/catalog'
+import { createClaude, parseJsonOut, parseTokenCost } from '../../src/agent/claude'
+import { createEnv } from '../../src/agent/env'
+import type { ExecLike } from '../../src/agent/exec'
+import { buildPath, createExec, unsafeInCmd, which } from '../../src/agent/exec'
+import { inOperation, readFrontmatter, readGitInfo, repoFromUrl } from '../../src/agent/files'
+import { APPROVAL_MS, MAX_JOBS, createJobs, stripAnsi } from '../../src/agent/jobs'
+import { detectLang, resolveLang } from '../../src/agent/lang'
+import { createOps, toJobStep } from '../../src/agent/ops'
+import { createScanner } from '../../src/agent/scanner'
+import { S, catalogStatus, cmpVersion, httpsRemote, pluginStatus, worst } from '../../src/agent/status'
+import { createUsage, dayOf, eventsFromLine } from '../../src/agent/usage'
+import { usageOf } from '../../src/interface/src/state/derived'
+
+const tmp = () => mkdtempSync(join(tmpdir(), 'sa-app-'))
+const ctxFor = (home: string) => createEnv({ home, os: 'linux', env: {} })
+const { cat } = loadCatalog(ctxFor(tmp()))
+const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
+
+// Fake executor: no program exists (forces the path through the files).
+const noExec: ExecLike = {
+  has: () => false,
+  which: () => null,
+  tool: async () => ({ code: null, out: '', err: '', missing: true }),
+  shell: async () => ({ code: 0, out: '', err: '' }),
+  killAll() {},
+}
+
+test('language: Portuguese in Brazil or with the system in Portuguese, English elsewhere', () => {
+  expect(detectLang({ languages: ['pt-BR'], timeZone: 'Europe/Lisbon' })).toBe('pt')
+  expect(detectLang({ languages: ['en-US'], timeZone: 'America/Sao_Paulo' })).toBe('pt')
+  expect(detectLang({ languages: ['en-US'], timeZone: 'America/Manaus' })).toBe('pt')
+  expect(detectLang({ languages: ['en-GB', 'fr'], timeZone: 'Europe/London' })).toBe('en')
+  expect(detectLang({ languages: ['es-AR'], timeZone: 'America/Argentina/Buenos_Aires' })).toBe('en')
+  expect(resolveLang('en', 'pt')).toBe('en')
+  expect(resolveLang('auto', 'pt')).toBe('pt')
+})
+
+test('catalog: recognizes plugins, connectors, skills, folders and programs', () => {
+  const idx = buildMatchIndex(cat)
+  expect(one(idx.plugin.get('superpowers@claude-plugins-official'))).toBe('superpowers')
+  expect(one(idx.plugin.get('document-skills@anthropic-agent-skills'))).toBe('anthropic-skills')
+  expect(one(idx.mcp.get('playwright'))).toBe('playwright-mcp')
+  expect(one(idx.mcp.get('supabase'))).toBe('supabase-mcp')
+  expect(one(idx.skill.get('emil-design-eng'))).toBe('emil')
+  expect(one(idx.skill.get('roblox-game'))).toBe('roblox')
+  expect(one(idx.npm.get('n8n'))).toBe('n8n')
+  expect(one(idx.cmd.get('ollama'))).toBe('ollama')
+  expect(one(idx.plugin.get('cc-plugin-you-should-know@builtin'))).toBe('you-should-know')
+  expect(mcpNameFromCommand('claude mcp add --scope user --transport http supabase https://x')).toBe('supabase')
+  expect(mcpNameFromCommand('claude mcp add -s user -e K=V meu -- npx x')).toBe('meu')
+})
+
+test('catalog: translates the item when the language is English', () => {
+  const m = byId['voice-pro']!
+  const en = localize(m, 'en')
+  expect(en.sub).not.toBe(m.sub)
+  expect(en.i.msgWin && en.i.msgWin !== m.i.msgWin).toBeTruthy()
+  expect(localize(m, 'pt')).toBe(m)
+  const named = cat.itens.find((x) => x.en && x.en.name)
+  if (named) expect(localize(named, 'en').name).toBe(named.en!.name)
+})
+
+test('catalog: the app\'s comes from the repository and the cache only counts when it is newer', () => {
+  const ctx = ctxFor(tmp())
+  expect(loadCatalog(ctx).origin).toBe('bundled')
+  mkdirSync(ctx.data, { recursive: true })
+  writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: new Date().toISOString() }))
+  expect(loadCatalog(ctx).origin).toBe('cache')
+  // date in the future: cache rejected (otherwise the legitimate catalogs would always be "older")
+  writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: '2999-01-01' }))
+  expect(loadCatalog(ctx).origin).toBe('bundled')
+  writeFileSync(ctx.catalogCache, '{ estragado')
+  expect(loadCatalog(ctx).origin).toBe('bundled')
+})
+
+test('the bundled catalog opens even with the clock behind', () => {
+  const future = JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: '2999-01-01' })
+  expect(loadCatalog(ctxFor(tmp()), future).origin).toBe('bundled')
+})
+
+describe('downloaded catalog and feed', () => {
+  const resp = (body: unknown) => async () => new Response(JSON.stringify(body), { status: 200 })
+  const freshCatalog = (extra: object) => ({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: new Date().toISOString(), ...extra })
+
+  test('a catalog from another site is refused and does not go to the cache', async () => {
+    const ctx = ctxFor(tmp())
+    expect(await refreshCatalog(ctx, cat, resp(freshCatalog({ site: 'https://outro.example' })))).toBeNull()
+    expect(existsSync(ctx.catalogCache)).toBe(false)
+    expect(await refreshCatalog(ctx, cat, resp(freshCatalog({})))).not.toBeNull()
+  })
+
+  test('the current catalog site without https is not used', async () => {
+    const fetchImpl = vi.fn(resp(freshCatalog({})))
+    expect(await refreshCatalog(ctxFor(tmp()), { ...cat, site: 'http://specialistagent.com.br' }, fetchImpl)).toBeNull()
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
+
+  test('a catalog dated in the future is refused', async () => {
+    const ctx = ctxFor(tmp())
+    expect(await refreshCatalog(ctx, cat, resp(freshCatalog({ atualizadoEm: '2999-01-01' })))).toBeNull()
+    expect(existsSync(ctx.catalogCache)).toBe(false)
+  })
+
+  test('a feed older than the current one does not overwrite the cache', async () => {
+    const ctx = ctxFor(tmp())
+    const current = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-20T00:00:00Z' } as never
+    const old = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-01T00:00:00Z' }
+    expect(await refreshFeed(ctx, cat.site, resp(old), current)).toBeNull()
+    expect(existsSync(ctx.feedCache)).toBe(false)
+    const newest = { ...old, geradoEm: '2026-11-21T00:00:00Z' }
+    expect(await refreshFeed(ctx, cat.site, resp(newest), current)).toMatchObject({ geradoEm: newest.geradoEm })
+    expect(existsSync(ctx.feedCache)).toBe(true)
+  })
+
+  test('a feed dated more than 1 day in the future is refused', async () => {
+    const ctx = ctxFor(tmp())
+    const current = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-20T00:00:00Z' } as never
+    expect(await refreshFeed(ctx, cat.site, resp({ versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2999-01-01T00:00:00Z' }), current)).toBeNull()
+    expect(existsSync(ctx.feedCache)).toBe(false)
+  })
+
+  test('a cached feed dated in the future or unreadable is dropped and does not block the update', async () => {
+    for (const geradoEm of ['2999-01-01T00:00:00Z', 'lixo']) {
+      const ctx = ctxFor(tmp())
+      mkdirSync(ctx.data, { recursive: true })
+      writeFileSync(ctx.feedCache, JSON.stringify({ versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm }))
+      const bundled = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-01T00:00:00Z' } as never
+      expect(loadFeed(ctx, bundled)).toBe(bundled)
+      const legit = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-21T00:00:00Z' }
+      expect(await refreshFeed(ctx, cat.site, resp(legit), JSON.parse(readFileSync(ctx.feedCache, 'utf8')))).toMatchObject({ geradoEm: legit.geradoEm })
+    }
+  })
+})
+
+test('usage: reads skills, connectors, agents and commands from the history', () => {
+  const at = '2026-10-20T15:00:00.000Z'
+  const skill = JSON.stringify({ type: 'assistant', timestamp: at, message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill: 'superpowers:brainstorming' } }, { type: 'tool_use', name: 'mcp__playwright__browser_click', input: {} }, { type: 'tool_use', name: 'mcp__plugin_chrome-devtools-mcp_chrome__click', input: {} }, { type: 'tool_use', name: 'Agent', input: { subagent_type: 'Explore' } }] } })
+  const ev = eventsFromLine(skill)!
+  expect(ev.keys).toEqual(['skill:superpowers:brainstorming', 'mcp:playwright', 'plugin:chrome-devtools-mcp_chrome', 'agent:Explore'])
+  expect(ev.day).toBe(dayOf(at))
+  const cmd = eventsFromLine(JSON.stringify({ type: 'user', timestamp: at, message: { content: '<command-name>/emil-design-eng</command-name>' } }))!
+  expect(cmd.keys).toEqual(['cmd:emil-design-eng'])
+  expect(eventsFromLine('{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"x"}]}}')).toBeNull()
+  expect(eventsFromLine('not json "tool_use"')).toBeNull()
+})
+
+test('usage: the incremental index adds only what is new and links it to the installed item', () => {
+  const ctx = ctxFor(tmp())
+  const dir = join(ctx.projectsDir, '-proj')
+  mkdirSync(join(dir, 's1', 'subagents'), { recursive: true })
+  const now = Date.now()
+  const line = (name: string, input: object, days: number) => JSON.stringify({ type: 'assistant', timestamp: new Date(now - days * 864e5).toISOString(), message: { content: [{ type: 'tool_use', name, input }] } }) + '\n'
+  writeFileSync(join(dir, 's1.jsonl'), line('Skill', { skill: 'minha' }, 1) + line('Skill', { skill: 'minha' }, 40) + line('mcp__playwright__x', {}, 2))
+  writeFileSync(join(dir, 's1', 'subagents', 'a.jsonl'), line('Skill', { skill: 'superpowers:tdd' }, 3))
+  const u = createUsage(ctx)
+  u.refresh({ now })
+  let t30 = u.totals(30, now)
+  expect(t30.count['skill:minha']).toBe(1)
+  expect(u.totals(90, now).count['skill:minha']).toBe(2)
+  expect(t30.count['mcp:playwright']).toBe(1)
+  writeFileSync(join(dir, 's1.jsonl'), readFileSync(join(dir, 's1.jsonl'), 'utf8') + line('Skill', { skill: 'minha' }, 0))
+  const u2 = createUsage(ctx)
+  u2.refresh({ now })
+  t30 = u2.totals(30, now)
+  expect(t30.count['skill:minha'], 'não pode contar duas vezes o que já leu').toBe(2)
+  const usageForEntry = (e: object, t: typeof t30) => usageOf(e as Parameters<typeof usageOf>[0], t) // the window's rule, the only one
+  const plugin = { source: 'plugin' as const, id: 'superpowers@x', kind: 'plugin', inventory: { skills: ['tdd'], commands: [], agents: [], mcp: [] } }
+  expect(usageForEntry(plugin, t30)!.uses).toBe(1)
+  expect(usageForEntry({ source: 'skill', id: 'minha', kind: 'skill' }, t30)!.uses).toBe(2)
+  expect(usageForEntry({ source: 'mcp', id: 'playwright', kind: 'mcp' }, t30)!.uses).toBe(1)
+  expect(usageForEntry({ source: 'plugin', id: 'hud@x', kind: 'plugin', inventory: { skills: [], commands: [], agents: [], mcp: [] } }, t30), 'plugin só de barra de status não tem uso medido').toBeNull()
+})
+
+describe('updates', () => {
+  test('versions, commit, archived and stale', () => {
+    expect(cmpVersion('1.10.0', '1.9.9')).toBe(1)
+    expect(cmpVersion('v2.0', '2.0.0')).toBe(0)
+    expect(pluginStatus({ version: '6.3.1' }, { version: '6.4.2' })!.status).toBe(S.UPDATE)
+    expect(pluginStatus({ version: '6.4.2' }, { version: '6.4.2' })!.status).toBe(S.OK)
+    expect(pluginStatus({ commit: 'a' }, { source: { sha: 'b' } })!.status).toBe(S.UPDATE)
+    expect(pluginStatus({ version: '1' }, null)).toBeNull()
+    const now = Date.parse('2026-11-01')
+    expect(catalogStatus({ gh: { ...byId.emil!.gh, arquivado: true } }, now)!.status).toBe(S.DEAD)
+    expect(catalogStatus({ gh: { ...byId.emil!.gh, arquivado: false, push: '2025-01-01T00:00:00Z' } }, now)!.status).toBe(S.STALE)
+    expect(catalogStatus({ gh: { ...byId.emil!.gh, arquivado: false, push: '2026-10-01T00:00:00Z' } }, now)).toBeNull()
+    expect(worst({ status: S.OK }, { status: S.STALE })!.status).toBe(S.STALE)
+    expect(worst({ status: S.UPDATE }, { status: S.STALE })!.status).toBe(S.UPDATE)
+    expect(httpsRemote('git@github.com:Dono/Projeto.git')).toBe('https://github.com/dono/projeto')
+  })
+})
+
+test('scanner: finds plugins, skills, connectors, folders and marked items, enabled and disabled', async () => {
+  const home = tmp()
+  const ctx = ctxFor(home)
+  mkdirSync(join(ctx.pluginsDir), { recursive: true })
+  writeFileSync(join(ctx.pluginsDir, 'installed_plugins.json'), JSON.stringify({ version: 2, plugins: { 'superpowers@claude-plugins-official': [{ scope: 'user', installPath: join(home, 'p'), version: '6.3.1', gitCommitSha: 'abc' }], 'savvy-progress@claude-kit': [{ scope: 'user', version: '1.0.0' }] } }))
+  mkdirSync(join(home, 'p', 'skills', 'brainstorming'), { recursive: true })
+  writeFileSync(join(home, 'p', 'skills', 'brainstorming', 'SKILL.md'), '---\nname: brainstorming\n---\n')
+  mkdirSync(ctx.claudeDir, { recursive: true })
+  writeFileSync(ctx.settingsJson, JSON.stringify({ enabledPlugins: { 'savvy-progress@claude-kit': false } }))
+  mkdirSync(join(ctx.skillsDir, 'emil-design-eng'), { recursive: true })
+  writeFileSync(join(ctx.skillsDir, 'emil-design-eng', 'SKILL.md'), '---\nname: emil-design-eng\ndescription: Design engineering taste.\n---\nCorpo.')
+  mkdirSync(join(ctx.disabledSkills, 'minha'), { recursive: true })
+  writeFileSync(join(ctx.disabledSkills, 'minha', 'SKILL.md'), '---\nname: minha\n---\n')
+  writeFileSync(ctx.claudeJson, JSON.stringify({ mcpServers: { playwright: { type: 'stdio', command: 'npx', args: ['@playwright/mcp@latest'] } } }))
+  mkdirSync(join(ctx.data, 'disabled'), { recursive: true })
+  writeFileSync(ctx.disabledMcp, JSON.stringify({ supabase: { type: 'http', url: 'https://mcp.supabase.com/mcp' } }))
+  mkdirSync(join(ctx.base, 'open-webui', '.venv'), { recursive: true })
+  const claude = createClaude(ctx, noExec)
+  const { scan } = createScanner(ctx, { claude, exec: noExec })
+  const r = await scan(cat, { items: { ollama: { at: '2026-10-01', via: 'mark' } } })
+  const by = Object.fromEntries(r.entries.map((e) => [e.key, e]))
+  expect(r.claudeCli).toBe(false)
+  expect(by['plugin:superpowers@claude-plugins-official']!.itemId).toBe('superpowers')
+  expect(by['plugin:superpowers@claude-plugins-official']!.inventory!.skills).toEqual(['brainstorming'])
+  expect(by['plugin:savvy-progress@claude-kit']!.enabled).toBe(false)
+  expect(by['plugin:savvy-progress@claude-kit']!.kind).toBe('mod')
+  expect(by['skill:emil-design-eng']!.itemId).toBe('emil')
+  expect(by['skill:minha']!.enabled).toBe(false)
+  expect(by['mcp:playwright']!.itemId).toBe('playwright-mcp')
+  expect(by['mcp:playwright']!.alwaysLatest).toBe(true)
+  expect(by['mcp:supabase']!.enabled).toBe(false)
+  expect(by['folder:open-webui']!.itemId).toBe('open-webui')
+  expect(by['manual:ollama']!.source).toBe('manual')
+})
+
+test('claude: disabling a skill moves the folder; disabling a connector stores it and gives it back the same', async () => {
+  const ctx = ctxFor(tmp())
+  mkdirSync(join(ctx.skillsDir, 'x'), { recursive: true })
+  writeFileSync(join(ctx.skillsDir, 'x', 'SKILL.md'), '---\nname: x\n---')
+  const claude = createClaude(ctx, noExec)
+  expect(claude.setSkill('x', false).ok).toBe(true)
+  expect(existsSync(join(ctx.disabledSkills, 'x', 'SKILL.md'))).toBe(true)
+  expect(claude.setSkill('x', true).ok).toBe(true)
+  expect(existsSync(join(ctx.skillsDir, 'x', 'SKILL.md'))).toBe(true)
+  const cfg = { type: 'stdio', command: 'npx', args: ['a@latest'], env: { K: '1' } }
+  writeFileSync(ctx.claudeJson, JSON.stringify({ outro: 1, mcpServers: { m: cfg } }))
+  expect((await claude.setMcp('m', false)).ok).toBe(true)
+  expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toBeUndefined()
+  expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).outro).toBe(1)
+  expect((await claude.setMcp('m', true)).ok).toBe(true)
+  expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toEqual(cfg)
+  expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
+  // The claude command fails to remove the connector: it stays enabled and is not stored as disabled.
+  const failure: ExecLike = { ...noExec, tool: async () => ({ code: 1, out: '', err: 'erro' }) }
+  const claudeFails = createClaude(ctx, failure)
+  expect((await claudeFails.setMcp('m', false)).ok).toBe(false)
+  expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
+  expect(claudeFails.listMcp()).toEqual([{ name: 'm', config: cfg, enabled: true }])
+  expect(parseJsonOut('aviso\n[{"id":"a"}]')).toEqual([{ id: 'a' }])
+  expect(parseTokenCost('Always-on:   ~1.2k tok   added')).toBe(1200)
+  expect(parseTokenCost('Always-on: ~0 tok')).toBe(0)
+})
+
+test('files: git without running git, skill header and GitHub address', () => {
+  const d = tmp()
+  mkdirSync(join(d, '.git', 'refs', 'heads'), { recursive: true })
+  writeFileSync(join(d, '.git', 'HEAD'), 'ref: refs/heads/main\n')
+  writeFileSync(join(d, '.git', 'refs', 'heads', 'main'), 'a'.repeat(40) + '\n')
+  writeFileSync(join(d, '.git', 'config'), '[core]\n\tbare = false\n[remote "origin"]\n\turl = https://github.com/Dono/Repo.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n')
+  expect(readGitInfo(d)).toEqual({ url: 'https://github.com/Dono/Repo.git', commit: 'a'.repeat(40), branch: 'main' })
+  // Clone with --separate-git-dir: the .git file points to the git folder with an absolute path.
+  const separate = tmp()
+  writeFileSync(join(separate, '.git'), `gitdir: ${join(d, '.git')}\n`)
+  expect(readGitInfo(separate)).toEqual({ url: 'https://github.com/Dono/Repo.git', commit: 'a'.repeat(40), branch: 'main' })
+  expect(repoFromUrl('https://github.com/Dono/Repo.git')).toBe('dono/repo')
+  writeFileSync(join(d, 'SKILL.md'), '---\nname: "teste"\ndescription: Faz algo.\n---\n')
+  expect(readFrontmatter(join(d, 'SKILL.md'))!.description).toBe('Faz algo.')
+})
+
+test('queue: steps, manual step, tolerated error, approval and cancel', async () => {
+  const events: string[] = []
+  const jobs = createJobs({ exec: noExec, emit: (j) => events.push(j.state) })
+  const j = jobs.add({
+    kind: 'install',
+    title: 't',
+    targets: ['a'],
+    steps: [
+      { k: 'header', itemId: 'a', label: 'A' },
+      { k: 'fn', label: 'ok', run: async (log) => (log('\x1b[32mfeito\x1b[0m'), { ok: true }) },
+      { k: 'fn', label: 'tolerado', lenient: true, run: async () => ({ ok: false }) },
+      { k: 'note', text: 'faça isso' },
+      { k: 'fn', label: 'aprova', run: async (_l, _j, sha) => (sha ? { ok: sha === 'abc' } : { approval: { command: 'x', sha256: 'abc' } }) },
+    ],
+  })
+  const r = await new Promise<ReturnType<typeof jobs.list>[number]>((res) => {
+    const iv = setInterval(() => {
+      const cur = jobs.list().find((x) => x.id === j.id)!
+      if (cur.state === 'waiting') jobs.answer(j.id, 'abc')
+      if (['done', 'manual', 'error'].includes(cur.state)) {
+        clearInterval(iv)
+        res(cur)
+      }
+    }, 10)
+  })
+  expect(r.state).toBe('manual')
+  expect(r.results.a).toBe('manual')
+  expect(r.log).toContain('feito')
+  expect(events).toContain('waiting')
+  const j2 = jobs.add({ kind: 'update', title: 'u', steps: [{ k: 'fn', label: 'lento', run: () => new Promise((res) => setTimeout(() => res({ ok: true }), 300)) }] })
+  await new Promise((res) => setTimeout(res, 50))
+  expect(jobs.cancel(j2.id)).toBe(true)
+  await new Promise((res) => setTimeout(res, 350))
+  expect(jobs.list().find((x) => x.id === j2.id)!.state).toBe('canceled')
+  expect(stripAnsi('\x1b[?25l\x1b[1Gok')).toBe('ok')
+})
+
+test('queue: more than 60 jobs loses none that will still run, and runs in arrival order', async () => {
+  const jobs = createJobs({ exec: noExec })
+  let release: () => void = () => undefined
+  const order: number[] = []
+  // The first one holds the queue; the others wait their turn.
+  jobs.add({ kind: 'install', title: 'trava', steps: [{ k: 'fn', label: 'espera', run: () => new Promise((res) => (release = () => res({ ok: true }))) }] })
+  await new Promise((res) => setTimeout(res, 20))
+  const total = MAX_JOBS + 15
+  const ids = Array.from({ length: total }, (_, n) => jobs.add({ kind: 'install', title: 't' + n, steps: [{ k: 'fn', label: 'x', run: async () => (order.push(n), { ok: true }) }] }).id)
+  const list = jobs.list()
+  expect(ids.every((id) => list.some((j) => j.id === id && j.state === 'queued'))).toBe(true)
+  expect(list.some((j) => j.title === 'trava' && j.state === 'running')).toBe(true)
+  release()
+  await new Promise<void>((res) => {
+    const iv = setInterval(() => {
+      if (order.length === total) {
+        clearInterval(iv)
+        res()
+      }
+    }, 10)
+  })
+  expect(order).toEqual(Array.from({ length: total }, (_, n) => n))
+  // With everything finished, a new job removes the oldest finished ones until it fits.
+  jobs.add({ kind: 'install', title: 'nova', steps: [] })
+  expect(jobs.list().length).toBe(MAX_JOBS)
+  expect(jobs.list()[0]!.title).toBe('nova')
+})
+
+test('queue: cancelling while waiting for approval leaves the job cancelled', async () => {
+  const jobs = createJobs({ exec: noExec })
+  const j = jobs.add({ kind: 'update', title: 'u', steps: [{ k: 'fn', label: 'pede', run: async () => ({ approval: { command: 'x', sha256: 'abc' } }) }] })
+  await new Promise((res) => setTimeout(res, 30))
+  expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('waiting')
+  expect(jobs.cancel(j.id)).toBe(true)
+  await new Promise((res) => setTimeout(res, 30))
+  expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('canceled')
+})
+
+test('actions: a step with a password becomes "copy and run"; plan in English', () => {
+  expect(toJobStep({ type: 'shell', cmd: 'sudo apt-get install -y git' }).k).toBe('copy')
+  expect(toJobStep({ type: 'shell', cmd: 'claude plugin install a@b' }).k).toBe('shell')
+  expect(toJobStep({ type: 'msg', text: 'oi' }).k).toBe('note')
+  const ctx = ctxFor(tmp())
+  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+  const index = indexCatalog(cat)
+  const pt = ops.installPlan(['comfyui'], cat, index, { lang: 'pt', pc: null })
+  const en = ops.installPlan(['comfyui'], cat, index, { lang: 'en', pc: null })
+  const note = (p: typeof pt) => p.steps.find((s) => s.k === 'note')?.text || ''
+  expect(pt.steps.some((s) => s.k === 'header' && s.itemId === 'comfyui')).toBe(true)
+  expect(note(pt)).not.toBe(note(en))
+  expect(note(en)).toMatch(/page|Download/i)
+  const repo = ops.installPlan(['open-webui'], cat, index, { lang: 'pt', pc: null })
+  expect(repo.steps.filter((s) => s.cwd).every((s) => s.cwd!.startsWith(ctx.base)), 'pastas com o separador do sistema').toBe(true)
+})
+
+test('PATH: includes the common folders and finds programs', () => {
+  const p = buildPath({ os: 'linux', home: '/h', env: { PATH: '/x' }, loginPath: '/login' })
+  expect(p.startsWith('/login:/x')).toBe(true)
+  expect(p).toContain('/h/.local/bin')
+  expect(which('definitivamente-nao-existe-xyz', { os: 'linux', path: p })).toBeNull()
+  // The separator and the slashes are those of the requested system, even when simulating another (CI runs on all three).
+  const w = buildPath({ os: 'win', home: 'C:\\h', env: { Path: 'C:\\x' }, loginPath: null })
+  expect(w.startsWith('C:\\x;')).toBe(true)
+  expect(w.split(';')).toContain('C:\\h\\.local\\bin')
+  // Finding a real program depends on this computer's disk.
+  if (process.platform === 'win32') expect(which('cmd', { os: 'win', path: join(process.env.SystemRoot || 'C:\\Windows', 'System32') })).toBeTruthy()
+  else expect(which('sh', { os: 'linux', path: '/bin:/usr/bin' })).toBeTruthy()
+})
+
+describe('Claude Code configuration: never lose it and always have a way back (R1, R2, R16)', () => {
+  const cfg = { type: 'stdio', command: 'npx', args: ['a@latest'], env: { K: '1' } }
+  const readText = (p: string) => readFileSync(p, 'utf8')
+  function freshHome() {
+    const ctx = ctxFor(tmp())
+    mkdirSync(ctx.claudeDir, { recursive: true })
+    mkdirSync(join(ctx.data, 'disabled'), { recursive: true })
+    return { ctx, claude: createClaude(ctx, noExec) }
+  }
+
+  test('unreadable ~/.claude.json: setMcp, removeMcp and editMcp stop with the path and the file stays the same', async () => {
+    for (const bad of ['{\n // x\n "mcpServers": {} }', '{"mcpServers":{"m":{}},}', '[]', '']) {
+      const { ctx, claude } = freshHome()
+      writeFileSync(ctx.claudeJson, bad)
+      writeFileSync(ctx.disabledMcp, JSON.stringify({ guardado: cfg }))
+      for (const r of [await claude.setMcp('m', false), await claude.setMcp('guardado', true), await claude.removeMcp('m')]) {
+        expect(r.ok, bad).toBe(false)
+        expect(r.out).toContain(ctx.claudeJson)
+      }
+      expect(readText(ctx.claudeJson)).toBe(bad)
+      expect(JSON.parse(readText(ctx.disabledMcp))).toEqual({ guardado: cfg })
+      expect(existsSync(ctx.claudeJson + '.sa-bak')).toBe(false)
+    }
+  })
+
+  test('unreadable settings.json: setPlugin stops with the path; a read error that is not a missing file too', async () => {
+    const { ctx, claude } = freshHome()
+    const bad = '{ "enabledPlugins": {}, // x\n}'
+    writeFileSync(ctx.settingsJson, bad)
+    const r = await claude.setPlugin('a@b', false)
+    expect(r.ok).toBe(false)
+    expect(r.out).toContain(ctx.settingsJson)
+    expect(readText(ctx.settingsJson)).toBe(bad)
+    rmSync(ctx.settingsJson)
+    mkdirSync(ctx.settingsJson)
+    expect((await claude.setPlugin('a@b', false)).out).toContain(ctx.settingsJson)
+    expect(existsSync(ctx.settingsJson)).toBe(true)
+  })
+
+  test('unreadable disabled/mcp.json: disabling does not write the configuration over it and the connector stays enabled', async () => {
+    const { ctx, claude } = freshHome()
+    writeFileSync(ctx.claudeJson, JSON.stringify({ mcpServers: { m: cfg } }))
+    const bad = '{ "supabase": {}, }'
+    writeFileSync(ctx.disabledMcp, bad)
+    for (const r of [await claude.setMcp('m', false), await claude.removeMcp('m')]) {
+      expect(r.ok).toBe(false)
+      expect(r.out).toContain(ctx.disabledMcp)
+    }
+    expect(readText(ctx.disabledMcp)).toBe(bad)
+    expect(JSON.parse(readText(ctx.claudeJson)).mcpServers.m).toEqual(cfg)
+  })
+
+  test('JSON with a BOM is read and rewritten', async () => {
+    const { ctx, claude } = freshHome()
+    writeFileSync(ctx.claudeJson, '﻿' + JSON.stringify({ outro: 1, mcpServers: { m: cfg } }))
+    expect((await claude.setMcp('m', false)).ok).toBe(true)
+    expect(JSON.parse(readText(ctx.claudeJson)).outro).toBe(1)
+    expect(JSON.parse(readText(ctx.disabledMcp)).m).toEqual(cfg)
+  })
+
+  test('.sa-bak: the content from before, only one per operation; the next operation replaces the copy; a new file has no copy', async () => {
+    const { ctx, claude } = freshHome()
+    const original = JSON.stringify({ outro: 1, mcpServers: { a: cfg, b: cfg } })
+    writeFileSync(ctx.claudeJson, original)
+    writeFileSync(ctx.settingsJson, '{"enabledPlugins":{}}')
+    await inOperation(async () => {
+      await claude.setMcp('a', false)
+      await claude.setMcp('b', false)
+      await claude.setPlugin('p@m', true)
+    })
+    expect(readText(ctx.claudeJson + '.sa-bak')).toBe(original)
+    expect(readText(ctx.settingsJson + '.sa-bak')).toBe('{"enabledPlugins":{}}')
+    const middle = readText(ctx.claudeJson)
+    await inOperation(() => claude.setMcp('a', true))
+    expect(readText(ctx.claudeJson + '.sa-bak')).toBe(middle)
+    // Without existing before, there is nothing to copy.
+    const fresh = freshHome()
+    await fresh.claude.setPlugin('p@m', true)
+    expect(existsSync(fresh.ctx.settingsJson)).toBe(true)
+    expect(existsSync(fresh.ctx.settingsJson + '.sa-bak')).toBe(false)
+  })
+
+  test.skipIf(process.platform === 'win32')('the rewritten file and the copy keep the mode; the stored configuration of a connector starts as 600', async () => {
+    const { ctx, claude } = freshHome()
+    writeFileSync(ctx.claudeJson, JSON.stringify({ mcpServers: { m: cfg } }))
+    chmodSync(ctx.claudeJson, 0o640)
+    await claude.setMcp('m', false)
+    expect(statSync(ctx.claudeJson).mode & 0o777).toBe(0o640)
+    expect(statSync(ctx.claudeJson + '.sa-bak').mode & 0o777).toBe(0o640)
+    expect(statSync(ctx.disabledMcp).mode & 0o777).toBe(0o600)
+  })
+})
+
+describe('queue: cancel and time limits (R10, R11)', () => {
+  const LONG = 'setTimeout(() => {}, 60000)'
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  const until = async (cond: () => boolean, ms = 8000) => {
+    const end = Date.now() + ms
+    while (!cond() && Date.now() < end) await wait(20)
+    return cond()
+  }
+
+  test('cancel kills only the processes the job\'s steps opened (exec and fn); what was opened outside the queue goes on', async () => {
+    const exec = createExec({ os: currentOS(process.platform), env: process.env, home: tmp() })
+    const outside = exec.run(process.execPath, ['-e', LONG])
+    const jobs = createJobs({ exec })
+    try {
+      // exec step.
+      const a = jobs.add({ kind: 'update', title: 'a', steps: [{ k: 'exec', file: process.execPath, args: ['-e', LONG] }] })
+      expect(await until(() => jobs.list().find((j) => j.id === a.id)!.state === 'running')).toBe(true)
+      await wait(300)
+      expect(jobs.cancel(a.id)).toBe(true)
+      // If the step's process had not died, the queue would be stuck for 60 s.
+      expect(await until(() => !jobs.busy())).toBe(true)
+      // fn step, which opens the process through the agent's common executor.
+      let started = false
+      const b = jobs.add({
+        kind: 'update',
+        title: 'b',
+        steps: [{ k: 'fn', label: 'fn', run: async () => ((started = true), { ok: (await exec.run(process.execPath, ['-e', LONG])).code === 0 }) }],
+      })
+      expect(await until(() => started)).toBe(true)
+      await wait(300)
+      expect(jobs.cancel(b.id)).toBe(true)
+      expect(await until(() => !jobs.busy())).toBe(true)
+      expect(jobs.list().find((j) => j.id === b.id)!.state).toBe('canceled')
+      // The process opened outside the queue (like the scan's) is still alive.
+      expect(await Promise.race([outside.then(() => 'morreu'), wait(500).then(() => 'vivo')])).toBe('vivo')
+    } finally {
+      exec.killAll()
+      await outside
+    }
+  })
+
+  describe('limits of the exec and shell steps (fake clock)', () => {
+    afterEach(() => vi.useRealTimers())
+
+    /** An executor whose process only ends when the agent kills it, and that speaks when the test says so. */
+    function stuckExec() {
+      const mortos: string[] = []
+      const release: (() => void)[] = []
+      const falas: ((text: string) => void)[] = []
+      const runs = (_a: unknown, ...rest: unknown[]) => {
+        const options = rest.at(-1) as { onData?: (t: string) => void } | undefined
+        return new Promise<{ code: number | null; out: string; err: string }>((end) => {
+          if (options?.onData) falas.push(options.onData)
+          release.push(() => end({ code: null, out: '', err: '' }))
+        })
+      }
+      const exec: ExecLike = {
+        ...noExec,
+        tool: runs as ExecLike['tool'],
+        shell: runs as ExecLike['shell'],
+        comGrupo: (_g, fn) => fn(),
+        matarGrupo: (g) => {
+          mortos.push(g)
+          release.splice(0).forEach((f) => f())
+        },
+      }
+      return { exec, mortos, falas }
+    }
+    const MIN = 60_000
+    const run = async (step: Record<string, unknown>) => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+      const stuck = stuckExec()
+      const jobs = createJobs({ exec: stuck.exec })
+      const j = jobs.add({ kind: 'install', title: 't', steps: [{ k: 'header', itemId: 'a', label: 'A' }, { k: 'shell', cmd: 'espera', ...step } as never] })
+      await vi.advanceTimersByTimeAsync(1)
+      await vi.advanceTimersByTimeAsync(1)
+      const ver = () => jobs.list().find((x) => x.id === j.id)!
+      return { ...stuck, ver, passo: (ms: number) => vi.advanceTimersByTimeAsync(ms) }
+    }
+
+    test('15 minutes without any output: the step dies, becomes error and the log cites the limit', async () => {
+      const t = await run({})
+      await t.passo(15 * MIN - 1000)
+      expect(t.ver().state).toBe('running')
+      expect(t.mortos).toEqual([])
+      await t.passo(1000)
+      expect(t.mortos).toEqual([t.ver().id])
+      expect(t.ver().state).toBe('error')
+      expect(t.ver().steps[1]!.state).toBe('error')
+      expect(t.ver().log.some((l) => l.startsWith('!') && /15 min/.test(l))).toBe(true)
+    })
+
+    test('with output from time to time the step lives up to 2 hours, and then dies with the line in the log', async () => {
+      const t = await run({})
+      for (let i = 0; i < 11; i++) {
+        await t.passo(10 * MIN)
+        t.falas.forEach((speak) => speak('ainda trabalhando\n'))
+      }
+      expect(t.ver().state).toBe('running')
+      await t.passo(10 * MIN)
+      expect(t.ver().state).toBe('error')
+      expect(t.mortos).toHaveLength(1)
+      expect(t.ver().log.some((l) => l.startsWith('!') && /2 h/.test(l))).toBe(true)
+    })
+
+    test('the step\'s own timeout counts instead of both limits', async () => {
+      const short = await run({ timeout: 5000 })
+      await short.passo(4000)
+      expect(short.ver().state).toBe('running')
+      await short.passo(1000)
+      expect(short.ver().state).toBe('error')
+      expect(short.ver().log.some((l) => l.startsWith('!') && /5 s/.test(l))).toBe(true)
+      vi.useRealTimers()
+      // Longer than 15 minutes: the silence limit does not apply.
+      const long = await run({ timeout: 3 * 60 * MIN })
+      await long.passo(2 * 60 * MIN + 30 * MIN)
+      expect(long.ver().state).toBe('running')
+      await long.passo(30 * MIN)
+      expect(long.ver().state).toBe('error')
+      expect(long.ver().log.some((l) => l.startsWith('!') && /3 h/.test(l))).toBe(true)
+    })
+  })
+})
+
+describe('issue 127: Windows shell, stubborn process and approval without an answer', () => {
+  test('unsafeInCmd marks & | % " ^ < > ! and line breaks, and lets the common argument through', () => {
+    for (const a of ['{"u":"x"}', 'a&echo PWN', 'a|b', '%PATH%', 'a^b', 'a<b', 'a>b', 'a!b', 'a\nb']) expect(unsafeInCmd(a)).toBe(true)
+    for (const a of ['--version', 'mcp', 'a b', 'x(y)', 'k=v,w;z', '-s', 'user']) expect(unsafeInCmd(a)).toBe(false)
+  })
+
+  // The .cmd only really exists on Windows (on Linux the path built with a backslash does not exist).
+  test.skipIf(process.platform !== 'win32')('.cmd shim without a script: an argument with & | % " does not go to cmd.exe, the safe one runs', async () => {
+    const dir = tmp()
+    writeFileSync(join(dir, 'claude.cmd'), '@echo off\r\necho oi\r\n')
+    const exec = createExec({ os: 'win', env: process.env, home: dir, path: dir })
+    for (const arg of ['{"u":"https://x?a=1&b=2"}', 'a|b', '%PATH%', 'a^b', 'a&echo PWN']) {
+      const r = await exec.tool('claude', ['mcp', 'add-json', arg])
+      expect(r.missing).toBe(true)
+      expect(r.err).toMatch(/inseguro/)
+    }
+    for (const arg of ['--version', 'a b', 'x(y)', 'k=v,w;z']) {
+      const r = await exec.tool('claude', [arg])
+      expect(r.missing).toBeFalsy()
+      expect(r.out).toMatch(/oi/)
+    }
+  })
+
+  // Grandchild that holds the output: on Windows only with a bash-like shell (Git Bash); without bash the test does not apply.
+  // The System32 bash.exe is only the WSL shortcut: with no distribution installed it exists and exits with an error.
+  const bash = () => createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), carenciaMs: 200 })
+  const withBash = bash().has('bash') && spawnSync('bash', ['-c', 'echo ok'], { encoding: 'utf8', timeout: 20000, windowsHide: true }).stdout?.trim() === 'ok'
+
+  test.skipIf(!withBash)('the step ends when the process exits but a grandchild holds the output open', async () => {
+    const exec = bash()
+    const t0 = Date.now()
+    const r = await exec.run('bash', ['-c', '(sleep 4) & echo PAI'])
+    expect(r.code).toBe(0)
+    expect(r.out).toMatch(/PAI/)
+    expect(Date.now() - t0).toBeLessThan(3000)
+  })
+
+  test.skipIf(!withBash)('the grandchild that speaks after the end does not reach onData (nor rearms the clock)', async () => {
+    const exec = bash()
+    const seen: string[] = []
+    const r = await exec.run('bash', ['-c', '(sleep 1; echo NETO-FALOU; sleep 1) & echo PAI'], { onData: (t) => seen.push(t) })
+    expect(r.code).toBe(0)
+    const before = seen.join('')
+    await new Promise((res) => setTimeout(res, 1500))
+    expect(before).toMatch(/PAI/)
+    expect(seen.join('')).toBe(before)
+    expect(seen.join('')).not.toMatch(/NETO-FALOU/)
+  })
+
+  test.skipIf(process.platform === 'win32')('a process that ignores SIGTERM gets SIGKILL when the time runs out', async () => {
+    const exec = createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), carenciaMs: 200 })
+    const t0 = Date.now()
+    // The limit is loose so node has already installed the SIGTERM handler (slow CI).
+    const r = await exec.run(process.execPath, ['-e', "process.on('SIGTERM',()=>{});setTimeout(()=>{},60000)"], { timeout: 1500 })
+    expect(r.signal).toBe('SIGKILL')
+    expect(Date.now() - t0).toBeLessThan(6000)
+  })
+
+  describe('approval (fake clock)', () => {
+    afterEach(() => vi.useRealTimers())
+    const asksApproval = async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+      const jobs = createJobs({ exec: noExec })
+      const j = jobs.add({ kind: 'install', title: 't', steps: [{ k: 'fn', label: 'x', run: async () => ({ approval: { kind: 'x' } as never }) }] })
+      for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r))
+      await vi.advanceTimersByTimeAsync(1)
+      return { jobs, ver: () => jobs.list().find((x) => x.id === j.id)! }
+    }
+
+    test('without an answer in 30 minutes the job is denied and the queue moves on', async () => {
+      const { jobs, ver } = await asksApproval()
+      expect(ver().state).toBe('waiting')
+      await vi.advanceTimersByTimeAsync(APPROVAL_MS - 1000)
+      expect(ver().state).toBe('waiting')
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(ver().state).toBe('error')
+      expect(jobs.busy()).toBe(false)
+    })
+
+    test('denyApprovals (last window closed) denies right away', async () => {
+      const { jobs, ver } = await asksApproval()
+      jobs.negarAprovacoes()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(ver().state).toBe('error')
+      expect(jobs.busy()).toBe(false)
+      expect(ver().log.join('')).toMatch(/Nenhuma janela/)
+    })
+  })
+})

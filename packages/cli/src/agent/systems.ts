@@ -3,7 +3,7 @@
 // Mac: the "Specialist Agent" app in ~/Applications (opens from Launchpad and Spotlight) and a LaunchAgent.
 // Linux: the entry in the applications menu and the session autostart (XDG).
 // On all three: the site's specialist-agent:// links, registered for the user only and removed on uninstall.
-import { psTexto } from '@specialist-agent/gerenciador/agente/sistema'
+import { psText } from '@specialist-agent/manager/agent/system'
 
 export const NAME = 'Specialist Agent'
 const EDITOR = 'Herbert Vicente Cotta Julio'
@@ -73,15 +73,15 @@ const warnEnvironment = (key: string, indent: string) => (key === ENVIRONMENT_KE
 export function windowsPathLines(bin: string, copy: string, key = ENVIRONMENT_KEY): string[] {
   return [
     '# O comando no terminal: a pasta bin no PATH do usuário, sem perder o tipo nem as variáveis do valor de antes',
-    `$bin = ${psTexto(bin)}`,
-    `$amb = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey(${psTexto(key)})`,
+    `$bin = ${psText(bin)}`,
+    `$amb = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey(${psText(key)})`,
     `$p = [string]$amb.GetValue('Path', '', ${NO_EXPAND})`,
     `if (-not (($p -split ';') | Where-Object { ${THIS_BIN} })) {`,
     "  $tipo = if ($amb.GetValueNames() -contains 'Path') { $amb.GetValueKind('Path') } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }",
-    `  if ($p) { [IO.File]::WriteAllText(${psTexto(copy)}, $p, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath ${psTexto(copy)} -Force -ErrorAction SilentlyContinue }`,
+    `  if ($p) { [IO.File]::WriteAllText(${psText(copy)}, $p, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath ${psText(copy)} -Force -ErrorAction SilentlyContinue }`,
     "  $amb.SetValue('Path', ((@($p.TrimEnd(';'), $bin) | Where-Object { $_ }) -join ';'), $tipo)",
     ...warnEnvironment(key, '  '),
-    `  if ($p) { [Console]::Out.WriteLine(${psTexto(PATH_CHANGED_MARK)}) } else { [Console]::Out.WriteLine(${psTexto(PATH_CHANGED_NO_COPY_MARK)}) }`,
+    `  if ($p) { [Console]::Out.WriteLine(${psText(PATH_CHANGED_MARK)}) } else { [Console]::Out.WriteLine(${psText(PATH_CHANGED_NO_COPY_MARK)}) }`,
     '}',
     '$amb.Close()',
   ]
@@ -90,8 +90,8 @@ export function windowsPathLines(bin: string, copy: string, key = ENVIRONMENT_KE
 /** Removes the command folder from the user's PATH. Without it there, the value is not rewritten. */
 export function windowsRemovePathLines(bin: string, key = ENVIRONMENT_KEY): string[] {
   return [
-    `$bin = ${psTexto(bin)}`,
-    `$amb = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${psTexto(key)}, $true)`,
+    `$bin = ${psText(bin)}`,
+    `$amb = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${psText(key)}, $true)`,
     "if ($amb -and ($amb.GetValueNames() -contains 'Path')) {",
     `  $p = [string]$amb.GetValue('Path', '', ${NO_EXPAND})`,
     "  $partes = @($p -split ';')",
@@ -121,10 +121,10 @@ const AUTOSTART_SHORTCUT = `${NAME} (agente)`
  */
 function folderLinesOf(folders?: WindowsFolders): string[] {
   return [
-    ...(folders ? [`$pastas = @{ ${WINDOWS_FOLDERS.map((p) => `${p} = ${psTexto(folders[p])}`).join('; ')} }`, 'function PastaDe($nome) { $pastas[$nome] }'] : ['function PastaDe($nome) { [Environment]::GetFolderPath($nome) }']),
+    ...(folders ? [`$pastas = @{ ${WINDOWS_FOLDERS.map((p) => `${p} = ${psText(folders[p])}`).join('; ')} }`, 'function PastaDe($nome) { $pastas[$nome] }'] : ['function PastaDe($nome) { [Environment]::GetFolderPath($nome) }']),
     'function ArquivoDoAtalho($pasta, $nome) {',
     '  $d = PastaDe $pasta',
-    `  if ($d) { Join-Path $d ($nome + '.lnk') } else { [Console]::Out.WriteLine(${psTexto(NO_FOLDER_MARK + ' ')} + $pasta) }`,
+    `  if ($d) { Join-Path $d ($nome + '.lnk') } else { [Console]::Out.WriteLine(${psText(NO_FOLDER_MARK + ' ')} + $pasta) }`,
     '}',
   ]
 }
@@ -139,7 +139,7 @@ function ownShortcutLines(loader: string): string[] {
     'function DoAgente($arquivo) {',
     '  if (-not (Test-Path -LiteralPath $arquivo -PathType Leaf)) { return $false }',
     '  try { $l = (New-Object -ComObject WScript.Shell).CreateShortcut($arquivo) } catch { return $false }',
-    `  return ([string]$l.Arguments).IndexOf(${psTexto(loader)}, [StringComparison]::OrdinalIgnoreCase) -ge 0`,
+    `  return ([string]$l.Arguments).IndexOf(${psText(loader)}, [StringComparison]::OrdinalIgnoreCase) -ge 0`,
     '}',
   ]
 }
@@ -149,9 +149,9 @@ function ownShortcutLines(loader: string): string[] {
  * created goes away. A missing special folder does not stop the script: the shortcut there is skipped, with the SEM-PASTA line.
  */
 export function windowsShortcutLines(a: Pick<Target, 'node' | 'carregador' | 'inicioAutomatico' | 'areaDeTrabalho'> & { icone: string }, folders?: WindowsFolders): string[] {
-  const arg = (...parts: string[]) => psTexto(`"${a.carregador}" ${parts.join(' ')}`)
-  const create = (folder: WindowsFolder, name: string, argumentList: string) => `Atalho ${psTexto(folder)} ${psTexto(name)} ${argumentList}`
-  const takeOut = (folder: WindowsFolder, name: string) => `SemAtalho ${psTexto(folder)} ${psTexto(name)}`
+  const arg = (...parts: string[]) => psText(`"${a.carregador}" ${parts.join(' ')}`)
+  const create = (folder: WindowsFolder, name: string, argumentList: string) => `Atalho ${psText(folder)} ${psText(name)} ${argumentList}`
+  const takeOut = (folder: WindowsFolder, name: string) => `SemAtalho ${psText(folder)} ${psText(name)}`
   return [
     '$ws = New-Object -ComObject WScript.Shell',
     ...folderLinesOf(folders),
@@ -160,12 +160,12 @@ export function windowsShortcutLines(a: Pick<Target, 'node' | 'carregador' | 'in
     '  $arquivo = ArquivoDoAtalho $pasta $nome',
     '  if (-not $arquivo) { return }',
     '  $s = $ws.CreateShortcut($arquivo)',
-    `  $s.TargetPath = ${psTexto(a.node)}`,
+    `  $s.TargetPath = ${psText(a.node)}`,
     '  $s.Arguments = $argumentos',
-    `  $s.IconLocation = ${psTexto(a.icone)}`,
+    `  $s.IconLocation = ${psText(a.icone)}`,
     '  $s.WorkingDirectory = $env:USERPROFILE',
     '  $s.WindowStyle = 7',
-    `  $s.Description = ${psTexto('Gerenciador de pacotes de IA para o Claude Code')}`,
+    `  $s.Description = ${psText('Gerenciador de pacotes de IA para o Claude Code')}`,
     '  $s.Save()',
     '}',
     'function SemAtalho($pasta, $nome) {',
@@ -189,7 +189,7 @@ export function windowsRemoveShortcutLines(loader: string, folders?: WindowsFold
     ...folderLinesOf(folders),
     ...ownShortcutLines(loader),
     '$atalhos = @()',
-    ...shortcuts.map(([folder, name]) => `$atalhos += @(ArquivoDoAtalho ${psTexto(folder)} ${psTexto(name)} | Where-Object { DoAgente $_ })`),
+    ...shortcuts.map(([folder, name]) => `$atalhos += @(ArquivoDoAtalho ${psText(folder)} ${psText(name)} | Where-Object { DoAgente $_ })`),
     'foreach ($a in $atalhos) { Remove-Item -LiteralPath $a -Force }',
   ]
 }
@@ -214,15 +214,15 @@ export function windowsSetupScript(a: Target & { icone: string; tamanhoKb: numbe
     ...windowsHeader('Stop'),
     ...windowsShortcutLines(a),
     '# Desinstalar em Configurações > Aplicativos, só para este usuário',
-    `$k = ${psTexto(WINDOWS_KEY)}`,
+    `$k = ${psText(WINDOWS_KEY)}`,
     'New-Item -Path $k -Force | Out-Null',
-    `Set-ItemProperty -Path $k -Name DisplayName -Value ${psTexto(NAME)}`,
-    `Set-ItemProperty -Path $k -Name DisplayVersion -Value ${psTexto(a.versao)}`,
-    `Set-ItemProperty -Path $k -Name Publisher -Value ${psTexto(EDITOR)}`,
-    `Set-ItemProperty -Path $k -Name DisplayIcon -Value ${psTexto(a.icone)}`,
-    `Set-ItemProperty -Path $k -Name InstallLocation -Value ${psTexto(a.agenteDir)}`,
-    `Set-ItemProperty -Path $k -Name UninstallString -Value ${psTexto(`"${a.node}" "${a.carregador}" agente remover`)}`,
-    `Set-ItemProperty -Path $k -Name QuietUninstallString -Value ${psTexto(`"${a.node}" "${a.carregador}" agente remover`)}`,
+    `Set-ItemProperty -Path $k -Name DisplayName -Value ${psText(NAME)}`,
+    `Set-ItemProperty -Path $k -Name DisplayVersion -Value ${psText(a.versao)}`,
+    `Set-ItemProperty -Path $k -Name Publisher -Value ${psText(EDITOR)}`,
+    `Set-ItemProperty -Path $k -Name DisplayIcon -Value ${psText(a.icone)}`,
+    `Set-ItemProperty -Path $k -Name InstallLocation -Value ${psText(a.agenteDir)}`,
+    `Set-ItemProperty -Path $k -Name UninstallString -Value ${psText(`"${a.node}" "${a.carregador}" agente remover`)}`,
+    `Set-ItemProperty -Path $k -Name QuietUninstallString -Value ${psText(`"${a.node}" "${a.carregador}" agente remover`)}`,
     `Set-ItemProperty -Path $k -Name URLInfoAbout -Value 'https://specialistagent.com.br'`,
     'Set-ItemProperty -Path $k -Name NoModify -Value 1 -Type DWord',
     'Set-ItemProperty -Path $k -Name NoRepair -Value 1 -Type DWord',
@@ -238,17 +238,17 @@ export const windowsProtocolCommand = (node: string, loader: string) => `"${node
 function windowsProtocolLines(node: string, loader: string, icon: string): string[] {
   return [
     '# Links specialist-agent:// do site, só para este usuário',
-    `$u = ${psTexto(WINDOWS_PROTOCOL_KEY)}`,
+    `$u = ${psText(WINDOWS_PROTOCOL_KEY)}`,
     'New-Item -Path "$u\\shell\\open\\command" -Force | Out-Null',
     'New-Item -Path "$u\\DefaultIcon" -Force | Out-Null',
-    `Set-Item -Path $u -Value ${psTexto(`URL:${NAME}`)}`,
+    `Set-Item -Path $u -Value ${psText(`URL:${NAME}`)}`,
     "Set-ItemProperty -Path $u -Name 'URL Protocol' -Value ''",
-    `Set-Item -Path "$u\\DefaultIcon" -Value ${psTexto(icon)}`,
-    `Set-Item -Path "$u\\shell\\open\\command" -Value ${psTexto(windowsProtocolCommand(node, loader))}`,
+    `Set-Item -Path "$u\\DefaultIcon" -Value ${psText(icon)}`,
+    `Set-Item -Path "$u\\shell\\open\\command" -Value ${psText(windowsProtocolCommand(node, loader))}`,
   ]
 }
 
-const windowsRemoveProtocolLines = () => [`Remove-Item -Path ${psTexto(WINDOWS_PROTOCOL_KEY)} -Recurse -Force -ErrorAction SilentlyContinue`]
+const windowsRemoveProtocolLines = () => [`Remove-Item -Path ${psText(WINDOWS_PROTOCOL_KEY)} -Recurse -Force -ErrorAction SilentlyContinue`]
 
 /**
  * Removes shortcuts, protocol, the entry in Apps and the PATH. At the end checks what stayed: writes one line for each
@@ -260,7 +260,7 @@ export function windowsRemoveScript(bin: string, loader: string, environmentKey 
     ...windowsHeader('SilentlyContinue'),
     ...windowsRemoveProtocolLines(),
     ...windowsRemoveShortcutLines(loader),
-    `Remove-Item -Path ${psTexto(WINDOWS_KEY)} -Recurse -Force`,
+    `Remove-Item -Path ${psText(WINDOWS_KEY)} -Recurse -Force`,
     ...windowsRemovePathLines(bin, environmentKey),
     ...windowsLeftoverLines([WINDOWS_KEY, WINDOWS_PROTOCOL_KEY], environmentKey),
   ].join('\n')
@@ -273,8 +273,8 @@ export function windowsRemoveScript(bin: string, loader: string, environmentKey 
 export function windowsLeftoverLines(keys: string[], environmentKey = 'Environment'): string[] {
   return [
     '$sobras = @($atalhos | Where-Object { Test-Path -LiteralPath $_ })',
-    `foreach ($k in @(${keys.map(psTexto).join(', ')})) { if (Test-Path -Path $k) { $sobras += $k } }`,
-    `$amb = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${psTexto(environmentKey)})`,
+    `foreach ($k in @(${keys.map(psText).join(', ')})) { if (Test-Path -Path $k) { $sobras += $k } }`,
+    `$amb = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${psText(environmentKey)})`,
     `if ($amb) { if ((([string]$amb.GetValue('Path', '', ${NO_EXPAND})) -split ';') | Where-Object { ${THIS_BIN} }) { $sobras += 'PATH' }; $amb.Close() }`,
     'if ($sobras.Count) { $sobras | ForEach-Object { [Console]::Out.WriteLine($_) }; exit 1 }',
   ]

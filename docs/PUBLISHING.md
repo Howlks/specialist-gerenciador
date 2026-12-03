@@ -87,13 +87,13 @@ When the old address can be dropped (all conditions):
 
 Anyone still on 3.2.0 after that no longer updates by themselves. Running the install command from the site again is enough: the installers accept both addresses.
 
-When `HerbertJulio/specialist-agent` can be removed from the rules that accept the address (`urlDoPacote` in `apps/gerenciador/src/agente/pacote.ts`, `agentPackage` in `apps/web/src/lib/config.ts`, `agentPackage` in `scripts/feed-app.mjs`, and the two installers), all conditions:
+When `HerbertJulio/specialist-agent` can be removed from the rules that accept the address (`isPackageUrl` in `apps/manager/src/agent/agent-package.ts`, `agentPackage` in `apps/web/src/lib/config.ts`, `agentPackage` in `scripts/feed-app.mjs`, and the two installers), all conditions:
 
 - step 2 has shipped: `data/config.json` and the published `/app.json` point to `Howlks/specialist-gerenciador`, and no new release writes the old address again;
 - at least one full release has gone by after step 2 (so going back to the previous version does not need the old address);
 - nobody will need to republish `/app.json` pointing to an old Release (3.2.0 or the transition one).
 
-Remove the old address from the five rules in the same release, and replace the tests that use `HerbertJulio` with tests that refuse it or use the new address: `apps/web/test/package-url-allowlist.test.ts`, `apps/gerenciador/tests/agente/agente.test.ts`, `apps/gerenciador/tests/agente/gravacao-atomica.test.ts`, `apps/web/test/data.test.ts`, `apps/web/test/logic.test.ts` and `apps/web/test/components.test.tsx` (find them with `git grep HerbertJulio -- '*.test.*'`). Installed agents keep accepting both until they update, which does no harm: the site only sends the new address.
+Remove the old address from the five rules in the same release, and replace the tests that use `HerbertJulio` with tests that refuse it or use the new address: `apps/web/test/package-url-allowlist.test.ts`, `apps/manager/tests/agent/agent.test.ts`, `apps/manager/tests/agent/atomic-write.test.ts`, `apps/web/test/data.test.ts`, `apps/web/test/logic.test.ts` and `apps/web/test/components.test.tsx` (find them with `git grep HerbertJulio -- '*.test.*'`). Installed agents keep accepting both until they update, which does no harm: the site only sends the new address.
 
 ## Publish the site by hand
 

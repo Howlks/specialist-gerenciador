@@ -34,26 +34,26 @@ R23. `ignoreVersion` that cannot write gives an error and the mark does not take
 
 ## Files
 
-- `apps/gerenciador/src/agente/versoes.ts:60` — what is saved; `:84` — the pip mark (R10); `:112` — the same version (R3, R10)
-- `apps/gerenciador/src/agente/versoes.ts:124` — how each thing rolls back
-- `apps/gerenciador/src/agente/versoes.ts:137` — roll back steps
-- `apps/gerenciador/src/agente/versoes.ts:162` — skipped version
-- `apps/gerenciador/src/agente/versoes.ts:181` — write and the stored failure; `:222` — the saved one equal to the one in use leaves (R10); `:354` — job warning step
-- `apps/gerenciador/src/agente/versoes.ts:315` — what's new
-- `apps/gerenciador/src/agente/rpc.ts:150` — the `rollback`, `ignoreVersion`, `changelog` calls
-- `apps/gerenciador/src/agente/controller.ts:236` — after the job: removes the used version and checks again; `:102` — on every read, the saved one equal to the one in use leaves (R10); `apps/gerenciador/src/agente/jobs.ts:259` — the job cancelled in the queue also goes through the end
-- `apps/gerenciador/src/interface/src/features/versoes/Versoes.tsx:14` — what's new, actions in the drawer and roll back modal
-- `apps/gerenciador/src/interface/src/pedido-da-url.ts:26` — `?voltar=` link
+- `apps/manager/src/agent/versions.ts:60` — what is saved; `:84` — the pip mark (R10); `:112` — the same version (R3, R10)
+- `apps/manager/src/agent/versions.ts:124` — how each thing rolls back
+- `apps/manager/src/agent/versions.ts:137` — roll back steps
+- `apps/manager/src/agent/versions.ts:162` — skipped version
+- `apps/manager/src/agent/versions.ts:181` — write and the stored failure; `:222` — the saved one equal to the one in use leaves (R10); `:354` — job warning step
+- `apps/manager/src/agent/versions.ts:315` — what's new
+- `apps/manager/src/agent/rpc.ts:150` — the `rollback`, `ignoreVersion`, `changelog` calls
+- `apps/manager/src/agent/controller.ts:236` — after the job: removes the used version and checks again; `:102` — on every read, the saved one equal to the one in use leaves (R10); `apps/manager/src/agent/jobs.ts:259` — the job cancelled in the queue also goes through the end
+- `apps/manager/src/interface/src/features/versions/Versions.tsx:14` — what's new, actions in the drawer and roll back modal
+- `apps/manager/src/interface/src/request-from-url.ts:23` — `?voltar=` link
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/versoes.test.ts` — what is saved, limit of 5 (only with commit), each way of rolling back, skip, what's new by commit and by version, no internet.
-- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — removing the repeat with pip (R3), update that changed nothing, pip that could not be read, manual roll back, the version being saved, the update saved in the middle of the check and the pip that is not read again until `.venv` changes (R10), `de` of what's new before and after updating (R13); with the agent in a fake home: update that ends without changing the commit, cancelled in the queue, finished in the middle of a read, lost on restart, roll back `ok` and roll back done by the user (R10).
-- `apps/gerenciador/tests/interface/versoes.test.tsx` — roll back modal, skip and undo, what's new only on open.
-- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — file that does not save: version in memory, warning in the job in Portuguese and English, next write and error on skip (R22, R23); `apps/gerenciador/tests/interface/versao-nao-gravada.test.ts` — the warning in the window (R23).
+- `apps/manager/tests/agent/versions.test.ts` — what is saved, limit of 5 (only with commit), each way of rolling back, skip, what's new by commit and by version, no internet.
+- `apps/manager/tests/agent/status-and-versions.test.ts` — removing the repeat with pip (R3), update that changed nothing, pip that could not be read, manual roll back, the version being saved, the update saved in the middle of the check and the pip that is not read again until `.venv` changes (R10), `de` of what's new before and after updating (R13); with the agent in a fake home: update that ends without changing the commit, cancelled in the queue, finished in the middle of a read, lost on restart, roll back `ok` and roll back done by the user (R10).
+- `apps/manager/tests/interface/versions.test.tsx` — roll back modal, skip and undo, what's new only on open.
+- `apps/manager/tests/agent/atomic-write.test.ts` — file that does not save: version in memory, warning in the job in Portuguese and English, next write and error on skip (R22, R23); `apps/manager/tests/interface/unsaved-version.test.ts` — the warning in the window (R23).
 
 ## Known failures
 
-- If the filter removes all pip packages, the step becomes `uv pip install --torch-backend=auto` with no package (suspected: uv refuses and the roll back fails). `apps/gerenciador/src/agente/versoes.ts:153`
-- The GitHub API is called without a token: the limit of 60 requests per hour per IP runs out easily. `apps/gerenciador/src/agente/versoes.ts:337`
+- If the filter removes all pip packages, the step becomes `uv pip install --torch-backend=auto` with no package (suspected: uv refuses and the roll back fails). `apps/manager/src/agent/versions.ts:153`
+- The GitHub API is called without a token: the limit of 60 requests per hour per IP runs out easily. `apps/manager/src/agent/versions.ts:337`
 - A plugin has no way to pin a version: really rolling back depends on the user downloading by hand.

@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { app } from '@/lib/i18n/texts/app'
 
 const read = (n: string) => readFileSync(join(__dirname, '..', 'public', n), 'utf8')
 
@@ -13,7 +14,7 @@ describe('instalar.sh', () => {
     expect(sh).not.toMatch(/tar -xzf "\$TMP\/\$ARQUIVO" -C "\$RAIZ\/node"/)
     expect(sh).toContain('-C "$NOVO_NODE"')
     expect(sh.indexOf('"$NOVO_NODE/bin/node" -v')).toBeLessThan(sh.indexOf('mv "$NOVO_NODE" "$RAIZ/node"'))
-    expect(sh).toMatch(/\[ -x "\$RAIZ\/node\/bin\/node" \] && "\$RAIZ\/node\/bin\/node" -v/)
+    expect(sh).toMatch(/\[ -x "\$RAIZ\/node\/bin\/node" \]; then ATUAL="\$\("\$RAIZ\/node\/bin\/node" -v/)
     expect(sh).toContain('"$NOVO_NODE" "$NOVO_PKG"')
   })
   it('refuses the glibc Node on Alpine and does not use wget\'s --https-only', () => {
@@ -21,9 +22,62 @@ describe('instalar.sh', () => {
     expect(sh).toContain('musl')
     expect(sh).not.toContain('--https-only')
   })
-  it('stops the agent before swapping the version folder', () => {
-    expect(sh.indexOf('agente parar')).toBeGreaterThan(sh.indexOf('mv "$TMP/pkg/package" "$NOVO_PKG"'))
-    expect(sh.indexOf('agente parar')).toBeLessThan(sh.indexOf('mv "$NOVO_PKG" "$DESTINO"'))
+  it('always uses its own Node: the system one only on musl, where the official build does not run (R3)', () => {
+    const musl = sh.indexOf('/etc/alpine-release')
+    const own = sh.indexOf('if [ -z "$NODE" ]; then', musl)
+    expect(sh).not.toContain('SA_NODE_PROPRIO')
+    expect([...sh.matchAll(/command -v node/g)].map((m) => m.index! > musl && m.index! < own)).toEqual([true])
+    expect(sh).not.toMatch(/\.nvm|\.volta|fnm_multishells/)
+  })
+  it('downloads only https URLs, before choosing curl or wget, and asks wget for TLS 1.2 when it knows the option (R11)', () => {
+    const fn = sh.slice(sh.indexOf('buscar() {'), sh.indexOf('baixar() {'))
+    expect(fn.indexOf('case "$1" in https://*) ;;')).toBeGreaterThan(-1)
+    expect(fn.indexOf('case "$1" in https://*) ;;')).toBeLessThan(fn.indexOf('command -v curl'))
+    expect(fn).toContain("--proto '=https' --tlsv1.2")
+    expect(fn).toContain("grep -q -- '--secure-protocol'; then wget -q --secure-protocol=TLSv1_2")
+    expect(sh).toMatch(/baixar\(\) \{ buscar "\$1" "\$2" \|\| falha /)
+  })
+  it('each step that can fail has a message of its own (R14)', () => {
+    const steps = ['tar -xzf "$PACOTE" -C "$TMP/pkg"', 'VERSAO="$("$NODE" -p', 'mv "$TMP/pkg/package" "$NOVO_PKG"', 'mv "$DESTINO" "$VELHO_PKG"', 'mv "$NOVO_PKG" "$DESTINO"', '"$NODE" "$DESTINO/dist/specialist-agent.mjs" "$@"', 'iniciar.mjs" abrir --sem-janela', 'iniciar.mjs" abrir ||', 'mv "$RAIZ/node" "$VELHO_NODE"', 'mv "$NOVO_NODE" "$RAIZ/node"']
+    for (const step of steps) {
+      const line = sh.split(/\r?\n/).find((l) => l.includes(step))
+      expect(line, step).toMatch(/\|\| falha "[^"]+" "[^"]+"(; fi)?$/)
+    }
+  })
+  it('"Nada foi instalado" only on the Node checks, which run before anything is written (the package one says the agent)', () => {
+    const lines = sh.split(/\r?\n/).filter((l) => l.includes('Nada foi instalado'))
+    expect(lines.every((l) => l.includes('Node.js'))).toBe(true)
+    expect(sh).toContain('"O pacote baixado não confere com o publicado. O agente não foi instalado."')
+  })
+  it('the version of the package must be x.y.z and, when it came from app.json, the announced one (R7)', () => {
+    expect(sh.indexOf('versao_valida "$VERSAO" "$VERSAO_APP" || falha')).toBeLessThan(sh.indexOf('DESTINO="$RAIZ/agente/versoes/$VERSAO"'))
+    expect(sh).toContain('console.log(g.url + " " + g.sha256 + " " + a.versao)')
+  })
+  it('stops the agent before swapping the Node folder and the version folder', () => {
+    expect(sh.indexOf('agente parar')).toBeLessThan(sh.indexOf('mv "$RAIZ/node" "$VELHO_NODE"'))
+    expect(sh.lastIndexOf('agente parar')).toBeGreaterThan(sh.indexOf('mv "$TMP/pkg/package" "$NOVO_PKG"'))
+    expect(sh.lastIndexOf('agente parar')).toBeLessThan(sh.indexOf('mv "$NOVO_PKG" "$DESTINO"'))
+  })
+  it('real sh: node_em_dia and versao_valida', () => {
+    const fns = sh.slice(sh.indexOf('node_em_dia() {'), sh.indexOf("printf '\\n'"))
+    const line = 'abc  node-v24.3.0-linux-x64.tar.gz'
+    const cases: [string, boolean][] = [
+      [`node_em_dia v24.3.0 '${line}'`, true],
+      [`node_em_dia v24.2.0 '${line}'`, false],
+      [`node_em_dia '' '${line}'`, false],
+      [`node_em_dia v24.3.0 ''`, false],
+      ['versao_valida 3.3.0 ""', true],
+      ['versao_valida 3.3.0 3.3.0', true],
+      ['versao_valida 3.3.0 3.4.0', false],
+      ['versao_valida ../x ""', false],
+      ['versao_valida 3.3 ""', false],
+      ['versao_valida 3.3.0-beta ""', false],
+      [`versao_valida "$(printf '3.3.0\\n../x')" ""`, false],
+    ]
+    const script = [fns, ...cases.map(([c]) => `if ${c}; then echo S; else echo N; fi`)].join('\n')
+    const r = spawnSync('sh', ['-c', script], { encoding: 'utf8' })
+    if (r.error) return // no sh on this machine
+    expect(r.stdout.split('\n').filter(Boolean)).toEqual(cases.map(([, ok]) => (ok ? 'S' : 'N')))
   })
   it('INT and TERM exit (they do not go on to the next command) and the cleanup runs only on EXIT', () => {
     expect(sh).toContain('trap limpar EXIT')
@@ -96,18 +150,80 @@ describe('instalar.ps1', () => {
     expect(r.stdout).toContain('%USERPROFILE%\\.specialist-agent\\logs\\agente.log')
   }, 60000)
 
-  it('a Node from a version manager is not used: mise counts, and so does a link target (nvm for Windows)', () => {
-    expect(ps).toContain('\\\\mise\\\\')
-    expect(ps).toContain('$i.LinkType')
-    expect(ps).toContain('-not (NodeDeGerenciador $cmd.Source)')
+  it('always uses its own Node, never the system one (R3), and stops the agent before swapping it', () => {
+    expect(ps).not.toMatch(/Get-Command node\b/)
+    expect(ps).not.toContain('SA_NODE_PROPRIO')
+    expect(ps.indexOf('agente parar')).toBeLessThan(ps.indexOf("Rename-Item -LiteralPath $pastaNode -NewName 'node.velho'"))
+    expect(ps.indexOf("Rename-Item -LiteralPath $pastaNode -NewName 'node.velho'")).toBeLessThan(ps.indexOf('Move-Item -LiteralPath $pasta.FullName -Destination $pastaNode'))
   })
 
-  it.skipIf(!onWindows)('the NodeDeGerenciador function runs in real PowerShell', () => {
-    const ini = ps.indexOf('function NodeDeGerenciador($caminho) {')
-    const fnBody = ps.slice(ini, ps.indexOf('$node = $null', ini))
-    const paths = ['C:\\Users\\x\\AppData\\Local\\mise\\installs\\node\\24.1.0\\node.exe', 'C:\\Users\\x\\AppData\\Local\\mise\\shims\\node.exe', 'C:\\Users\\x\\AppData\\Roaming\\nvm\\v22.18.0\\node.exe', 'C:\\Users\\x\\scoop\\apps\\nvm\\current\\node.exe', 'C:\\Windows\\System32\\cmd.exe', 'C:\\Program Files\\Outro\\node.exe']
-    const r = powershell([fnBody, ...paths.map((c) => `[Console]::Out.WriteLine((NodeDeGerenciador '${c}'))`)])
-    expect(r.status).toBe(0)
-    expect(r.stdout.split(/\r?\n/).filter(Boolean)).toEqual(['True', 'True', 'True', 'True', 'False', 'False'])
+  it('"Nada foi instalado" only on the Node checks; the sha256 checks are case-sensitive (R5)', () => {
+    expect(messages.filter((m) => m.includes('Nada foi instalado')).every((m) => m.includes('Node.js'))).toBe(true)
+    expect(ps).toContain("$sha -cnotmatch '^[0-9a-f]{64}$'")
+    expect(ps).toContain('.Hash.ToLower() -cne $sha')
+    expect(ps).not.toMatch(/ -(?:not)?match '\^\[0-9a-f\]\{64\}/)
+  })
+
+  it('native output goes to the host, so it does not pollute the result of Install-SpecialistAgent', () => {
+    expect(ps).toContain('& tar.exe -xzf $pacote -C $pkg | Out-Host')
+    expect(ps).toContain("@configurar | Out-Host")
+    expect(ps).toContain('@abrir | Out-Host')
+    expect([...ps.matchAll(/^\s*return\b(.*)$/gm)].map((m) => m[1]!.trim()).every((v) => v === '$false' || v === '$true')).toBe(true)
+  })
+
+  it.skipIf(!onWindows)('real PowerShell: NodeEmDia and VersaoValida', () => {
+    const fn = (name: string) => new RegExp(`^ *function ${name}\\(.*\\}$`, 'm').exec(ps)![0]
+    const line = 'abc  node-v24.3.0-win-x64.zip'
+    const cases: [string, boolean][] = [
+      [`NodeEmDia 'v24.3.0' '${line}'`, true],
+      [`NodeEmDia "v24.3.0\`r\`n" '${line}'`, true],
+      [`NodeEmDia 'v24.2.0' '${line}'`, false],
+      [`NodeEmDia '' '${line}'`, false],
+      [`NodeEmDia 'v24.3.0' $null`, false],
+      ["VersaoValida '3.3.0' $null", true],
+      ["VersaoValida '3.3.0' '3.3.0'", true],
+      ["VersaoValida '3.3.0' '3.4.0'", false],
+      ["VersaoValida '..\\x' $null", false],
+      ["VersaoValida '3.3' $null", false],
+      ["VersaoValida '3.3.0-beta' $null", false],
+      ["VersaoValida \"3.3.0`n\" $null", false],
+      ["VersaoValida '3.3.٣' $null", false],
+    ]
+    const r = powershell([fn('NodeEmDia'), fn('VersaoValida'), ...cases.map(([c]) => `[Console]::Out.WriteLine([bool](${c}))`)])
+    expect(r.stderr).toBe('')
+    expect(r.stdout.split(/\r?\n/).filter(Boolean)).toEqual(cases.map(([, ok]) => (ok ? 'True' : 'False')))
   }, 60000)
+
+  it.skipIf(!onWindows)('real PowerShell: an unexpected error gets its own message and the run fails (file: exit 1; irm | iex: throws)', () => {
+    const home = mkdtempSync(join(tmpdir(), 'sa-ps1-'))
+    const file = join(__dirname, '..', 'public', 'instalar.ps1')
+    // Offline and in a temporary home folder: nothing is downloaded and nothing reaches the real home.
+    const offline = ["function Invoke-RestMethod { throw 'offline (test)' }", "function Invoke-WebRequest { throw 'offline (test)' }", `$env:USERPROFILE = '${home}'`]
+    const friendly = /(Algo deu errado|Something went wrong): offline \(test\)/
+    try {
+      const asFile = powershell([...offline, `& '${file}'`, '[Console]::Out.WriteLine("exit=" + $LASTEXITCODE)'])
+      expect(asFile.stdout).toMatch(friendly)
+      expect(asFile.stdout).toContain('exit=1')
+      const asIex = powershell([...offline, `Get-Content -Raw '${file}' | Invoke-Expression`, '[Console]::Out.WriteLine("continued")'])
+      expect(asIex.stdout).toMatch(friendly)
+      expect(asIex.stdout).not.toContain('continued')
+      expect(asIex.status).not.toBe(0)
+      expect(asIex.stderr).toContain('The installation failed.')
+      expect(existsSync(join(home, '.specialist-agent'))).toBe(false)
+    } finally {
+      rmSync(home, { recursive: true, force: true })
+    }
+  }, 60000)
+})
+
+describe('the site text about the installer', () => {
+  it('says it always downloads its own Node, not only when Node is missing (R3)', () => {
+    const [pt, en] = app['app.what1']
+    expect(pt).toContain('nodejs.org')
+    expect(en).toContain('nodejs.org')
+    expect(pt).not.toMatch(/se faltar/i)
+    expect(en).not.toMatch(/if node(\.js)? is missing/i)
+    expect(pt).toMatch(/pasta só do agente/)
+    expect(en).toMatch(/folder for the agent only/)
+  })
 })

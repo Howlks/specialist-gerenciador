@@ -1,0 +1,111 @@
+// Roll back, skip a version and the what's new of an update (in the drawer and in the Queue).
+import { useState } from 'react'
+import type { Changelog } from '../../../../shared/types'
+import { Spinner } from '../../components/Badges'
+import { ActionsRow, Note } from '../../components/Blocks'
+import { Button } from '../../components/Button'
+import { ExternalLink } from '../../components/ExternalLink'
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
+import { nameOf } from '../../state/derived'
+import { useActions, useApi, useI18n, useUi } from '../../state/context'
+import s from './Versions.module.css'
+
+/** What's new in the version: loads only when the user opens it (Release notes or the compare link). */
+export function WhatsNew({ entryKey, name }: { entryKey: string; name?: string }) {
+  const { t } = useI18n()
+  const api = useApi()
+  const [state, setState] = useState<'fechado' | 'carregando' | 'pronto'>('fechado')
+  const [log, setLog] = useState<Changelog | null>(null)
+  const toggleOpen = (open: boolean) => {
+    if (!open || state !== 'fechado') return
+    setState('carregando')
+    api.changelog(entryKey).then(
+      (c) => (setLog(c), setState('pronto')),
+      () => setState('pronto'),
+    )
+  }
+  return (
+    <details className={s.novidades} onToggle={(ev) => toggleOpen((ev.currentTarget as HTMLDetailsElement).open)}>
+      <summary>
+        {t('cl.h')}
+        {name ? `: ${name}` : ''}
+      </summary>
+      {state === 'carregando' && (
+        <p className={s.nota}>
+          <Spinner /> {t('cl.loading')}
+        </p>
+      )}
+      {state === 'pronto' && (
+        <div className={s.corpo}>
+          {log?.title && <b>{log.title}</b>}
+          {log?.notes ? <pre className={s.notas}>{log.notes}</pre> : <p className={s.nota}>{t('cl.none')}</p>}
+          <ActionsRow>
+            {log?.compare && <ExternalLink href={log.compare}>{t('cl.compare')}</ExternalLink>}
+            {log?.url && <ExternalLink href={log.url}>{t('cl.release')}</ExternalLink>}
+          </ActionsRow>
+        </div>
+      )}
+    </details>
+  )
+}
+
+/** In the drawer: roll back and skip the new version (or warn again). */
+export function VersionActions({ entryKey }: { entryKey: string }) {
+  const { t } = useI18n()
+  const a = useActions()
+  const prev = useUi((st) => st.scan.previous?.[entryKey])
+  const info = useUi((st) => st.scan.statuses[entryKey])
+  const newVersion = info?.status === 'atualizar' ? info.latest : undefined
+  if (!prev && !newVersion && !info?.ignored) return null
+  return (
+    <div className={s.acoes}>
+      {info?.ignored && <Note icon="info">{t('ig.badge', info.ignored)}</Note>}
+      <ActionsRow>
+        {prev && (
+          <Button icon="refresh" onClick={() => a.askRollback(entryKey)}>
+            {t('rb.action')}
+          </Button>
+        )}
+        {newVersion && (
+          <Button variant="ghost" onClick={() => void a.ignoreVersion(entryKey, newVersion, t('ig.ignored', newVersion))}>
+            {t('ig.action', newVersion)}
+          </Button>
+        )}
+        {info?.ignored && (
+          <Button variant="ghost" onClick={() => void a.ignoreVersion(entryKey, null, '')}>
+            {t('ig.undo')}
+          </Button>
+        )}
+      </ActionsRow>
+      {newVersion && <WhatsNew entryKey={entryKey} />}
+    </div>
+  )
+}
+
+/** Confirm before rolling back: says to which version, from when, the plan code and whether it is a manual step. */
+export function RollbackModal({ entryKey }: { entryKey: string }) {
+  const i18n = useI18n()
+  const { t, rel } = i18n
+  const a = useActions()
+  const entries = useUi((st) => st.scan.entries)
+  const byId = useUi((st) => st.byId)
+  const prev = useUi((st) => st.scan.previous?.[entryKey])
+  const e = entries.find((x) => x.key === entryKey)
+  if (!e || !prev) return null
+  const target = prev.version || prev.commit?.slice(0, 7) || ''
+  return (
+    <Modal labelledBy="rb-h" width={480} onClose={a.closeModal}>
+      <ModalHeader id="rb-h" title={t('rb.title', nameOf(e, entries, byId, i18n))} sub={t('rb.sub', target, rel(prev.at))} />
+      <ModalBody>
+        {prev.how === 'pagina' && <Note icon="hand">{t('rb.manual')}</Note>}
+        {prev.code && <p className={s.codigo}>{t('rb.code', prev.code)}</p>}
+      </ModalBody>
+      <ModalFooter>
+        <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
+        <Button variant="pri" icon="refresh" onClick={() => void a.confirmRollback(t('toast.queued'))}>
+          {t('rb.action')}
+        </Button>
+      </ModalFooter>
+    </Modal>
+  )
+}

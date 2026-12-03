@@ -2,10 +2,10 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { OS } from '@specialist-agent/core/types'
-import { versaoAtual } from '@specialist-agent/gerenciador/agente/atualizacao'
-import { lerEstado } from '@specialist-agent/gerenciador/agente/estado'
-import { criarSistema } from '@specialist-agent/gerenciador/agente/sistema'
-import { cmpVersion } from '@specialist-agent/gerenciador/agente/status'
+import { currentVersion } from '@specialist-agent/manager/agent/update'
+import { readState } from '@specialist-agent/manager/agent/state'
+import { createSystem } from '@specialist-agent/manager/agent/system'
+import { cmpVersion } from '@specialist-agent/manager/agent/status'
 import { type AgentPaths } from './paths.ts'
 import { WARNING_PREFIX, type Run, configure, copyPackage, readPreferences, markVersion, packageOf, folderVersion } from './installation.ts'
 import { agentFromState, callAgent, shutDown, waitForAgent, startInBackground } from './process.ts'
@@ -32,7 +32,7 @@ export type Result = { ok: true; porta: number; instalou: boolean; url: string }
 function ensureInstallation(o: Opening): { entrada: string; instalou: boolean; trocou: boolean } {
   const { c } = o
   if (o.semInstalar || folderVersion(o.dist, o.c)) return { entrada: existsSync(c.carregador) && !o.semInstalar ? c.carregador : process.argv[1]!, instalou: false, trocou: false }
-  const installed = existsSync(c.carregador) ? versaoAtual(c.agente) : null
+  const installed = existsSync(c.carregador) ? currentVersion(c.agente) : null
   if (installed && cmpVersion(o.versao, installed) <= 0) return { entrada: c.carregador, instalou: false, trocou: false }
   o.dizer(installed ? `Atualizando o agente de ${installed} para ${o.versao}...` : 'Instalando o Specialist Agent na sua pasta de usuário (sem administrador)...')
   copyPackage(packageOf(o.dist), c, o.versao)
@@ -67,7 +67,7 @@ export async function openManager(o: Opening): Promise<Result> {
     // Single-use entry code: the secret code never goes in the URL.
     const r = await fetch(`${url}/api/entrada`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${isUp.token}` }, body: '{}', signal: AbortSignal.timeout(5000) })
     const code = r.ok ? ((await r.json()) as { codigo?: string }).codigo : null
-    const system = criarSistema({ os: o.os, env: process.env, home: o.c.home, lixeiraPropria: join(o.c.raiz, 'lixeira') })
+    const system = createSystem({ os: o.os, env: process.env, home: o.c.home, lixeiraPropria: join(o.c.raiz, 'lixeira') })
     if (!code || !system.abrirJanela(`${url}/entrar?c=${code}&ir=${encodeURIComponent(o.ir)}`)) o.dizer(`Abra no navegador: ${url}`)
   }
   return { ok: true, porta, instalou, url }

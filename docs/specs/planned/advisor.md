@@ -40,7 +40,7 @@ R19. `perfil <nome>` and `perfil --restaurar` in the terminal show what changes 
 - `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil` (R4); `:82` — `custo` (R4); `:300` — `restaurar` (R10, R14); `:339` — `guardar --todos` (R11); `:98` — `configPerfis` reads `orcamento` and `roteador` (R2, R9); `:266-269` — the router no longer goes away with the library empty (R2)
 - `packages/core/src/controlador/recomendar.ts` (new) — match and order of `instalar`, no disk (R4, R5)
 - `packages/core/src/node/controlador/projeto.ts` (new) — reads the `package.json` and the `specialist.json` (R7, R9). It lives in `src/node` because `src/controlador` runs in the browser (`packages/core/src/controlador/tipos.ts:2`)
-- `packages/core/src/node/controlador/uso.ts` (new) — usage per item, taken from `apps/gerenciador/src/interface/src/state/derived.ts:55` (R11)
+- `packages/core/src/node/controlador/uso.ts` (new) — usage per item, taken from `apps/manager/src/interface/src/state/derived.ts:55` (R11)
 - `packages/core/src/controlador/perfis.ts:151` — threshold in `sugerirPerfil` (R6); `packages/core/src/controlador/tipos.ts:138` — `ConfigPerfis` with `orcamento` and `roteador` (R2, R9)
 - `packages/core/src/controlador/roteador.ts:7-15` — router description and body with `recomendar` (R2); `packages/core/src/controlador/tokens.ts:6` — item estimate (R18)
 - `scripts/security.mjs:98` — the clone that `tok` comes from (R18)

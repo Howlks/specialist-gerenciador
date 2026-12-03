@@ -16,7 +16,7 @@ R3. The Release also carries `specialist-agent-<versão>.sbom.cdx.json`, an exac
 **Check in the agent**
 R4. After checking the sha256 (`manager/agent-self-update.md` R7) and before opening the `.tgz`, the agent downloads `<url do pacote>.sigstore.json` (same address rule, up to 1 MB, 15 s) and checks it with the `sigstore` library (new dependency, exact version published 7 days ago or more, bundled in the agent), which brings Sigstore's TUF trust root and keeps it in `~/.specialist-agent/confianca/`: valid chain; issuer `https://token.actions.githubusercontent.com`; repository `Howlks/specialist-gerenciador`; workflow `.github/workflows/lancar-versao.yml`; sha256 of the attestation equal to that of the downloaded file. Any failure: `error`, nothing extracted, `versoes/<v>.baixando` deleted (R9 there). It only reads and writes in the version folder and in `confianca/` (`manager/files-on-disk.md` R1 gets this folder).
 R5. Without the `.sigstore.json` file (error response) or with no response from Sigstore, the result is `error`, with no unsigned download. `atual.json` does not change and the version in use stays.
-R6. `AppUpdateState` (`apps/gerenciador/src/shared/types.ts:308`) gets `motivo`: `sha256`, `assinatura`, `sem-assinatura`, `sem-rede` or `null`, filled only on `error`. The banner and the Settings line show the reason text, in pt and en (changes `agent-self-update.md` R4 and R12).
+R6. `AppUpdateState` (`apps/manager/src/shared/types.ts:308`) gets `motivo`: `sha256`, `assinatura`, `sem-assinatura`, `sem-rede` or `null`, filled only on `error`. The banner and the Settings line show the reason text, in pt and en (changes `agent-self-update.md` R4 and R12).
 R7. The installers `instalar.sh` and `instalar.ps1`, `npx` and the manual mode do not change: the first install still relies only on the sha256 (`supply-chain.md` R14). `README.md` (Install section, in both languages) teaches how to check the downloaded `.tgz` with `gh attestation verify <arquivo> --repo Howlks/specialist-gerenciador`. Changes `supply-chain.md` R14.
 
 **Item card**
@@ -36,26 +36,26 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 
 - `.github/workflows/lancar-versao.yml:124-197` — attestation step, `lancar` job permissions, Release files (R1, R3); `:219-225` — the `npm` job (R3)
 - `packages/cli/scripts/package.mjs:79` — SBOM and `TERCEIROS.txt` from the same list (R2)
-- `apps/gerenciador/src/agente/atualizacao.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/gerenciador/src/agente/assinatura.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/gerenciador/package.json` — the `sigstore` library (R4)
-- `apps/gerenciador/src/agente/pacote.ts:19` — address rule, also for the `.sigstore.json` (R4)
-- `apps/gerenciador/src/shared/types.ts:308` — `motivo` in `AppUpdateState` (R6); `apps/gerenciador/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
+- `apps/manager/src/agent/update.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/manager/src/agent/signing.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/manager/package.json` — the `sigstore` library (R4)
+- `apps/manager/src/agent/agent-package.ts:19` — address rule, also for the `.sigstore.json` (R4)
+- `apps/manager/src/shared/types.ts:308` — `motivo` in `AppUpdateState` (R6); `apps/manager/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
 - `scripts/seguranca-leitura.mjs` — `queryPackage` (R8, R9); `scripts/public-catalog.mjs` — `seg.pacotes` (R10)
-- `apps/gerenciador/src/interface/src/features/drawer/SecuritySection.tsx:47`, `apps/web/src/features/security/SecuritySection.tsx:40` — `pacotes` layer (R11)
+- `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:47`, `apps/web/src/features/security/SecuritySection.tsx:53` — `packages` layer (R11)
 - `README.md:17` — how to check the `.tgz` with `gh attestation verify` (R7)
 
 ## Tests
 
 - **Release:** `packages/cli/test/sbom.test.ts` (new) — the SBOM lists only what went into the bundles (a fake package goes in, `esbuild` does not) and `TERCEIROS.txt` matches it (R2). The workflow has no test: the first release checks with `gh attestation verify` and `sha256sum -c` (R1, R3). The order of R13 is checked on the first release, before R4 goes in.
-- **Check in the agent:** `apps/gerenciador/tests/agente/agente.test.ts` — with the verifier replaced by a fake: a good signature extracts; bad, no file (404) and no network give `error` with each one's `motivo`, without extracting and without touching `atual.json` (R4 to R6). With `SA_NO_NET` and no stored root, `motivo: sem-rede` (R12). A check with a real bundle stays out of the test, since it needs network.
-- **Item card:** `tests/test-security.mjs` — with a simulated `fetch`: `declarada` with and without `construidoEm`, `ausente`, 404 and no response (R8, R9); the public catalog carries `seg.pacotes` without changing `seg.nivel` (R10). `apps/web/test/texts.test.ts` and `apps/gerenciador/tests/agente/textos.test.ts` — texts in both languages, without "seguro" (R11).
+- **Check in the agent:** `apps/manager/tests/agent/agent.test.ts` — with the verifier replaced by a fake: a good signature extracts; bad, no file (404) and no network give `error` with each one's `motivo`, without extracting and without touching `atual.json` (R4 to R6). With `SA_NO_NET` and no stored root, `motivo: sem-rede` (R12). A check with a real bundle stays out of the test, since it needs network.
+- **Item card:** `tests/test-security.mjs` — with a simulated `fetch`: `declarada` with and without `construidoEm`, `ausente`, 404 and no response (R8, R9); the public catalog carries `seg.pacotes` without changing `seg.nivel` (R10). `apps/web/test/texts.test.ts` and `apps/manager/tests/agent/texts.test.ts` — texts in both languages, without "seguro" (R11).
 
 ## Known failures
 
-- The package only has a sha256, generated in the same run as the file (job `pacote`, `.github/workflows/lancar-versao.yml:90`) and written to the feed by the `lancar` job (`:183`): `apps/gerenciador/src/agente/atualizacao.ts:111`.
+- The package only has a sha256, generated in the same run as the file (job `pacote`, `.github/workflows/lancar-versao.yml:90`) and written to the feed by the `lancar` job (`:183`): `apps/manager/src/agent/update.ts:111`.
 - The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:35`, `:203`): the Release's `.tgz` has no attestation today.
 - `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:65-67`); `seg` does not carry the packages (`scripts/public-catalog.mjs:15`).
 - The package has no SBOM. `TERCEIROS.txt` already comes from the modules both builds report (`packages/cli/scripts/package.mjs:79`), the list the SBOM can reuse.
-- The update error does not say the reason (`apps/gerenciador/src/agente/atualizacao.ts:126`).
+- The update error does not say the reason (`apps/manager/src/agent/update.ts:126`).
 - suspected: the GitHub attestation only exists with a public repository; with it private, the step of R1 would fail (`.github/workflows/lancar-versao.yml`; see `supply-chain.md` R10c).
 - suspected: the feed address is still the old owner's (`scripts/link-agent-release.mjs:17`). The attestation signed in `Howlks/specialist-gerenciador` would not match the repository GitHub redirects to.
 - Outside this spec: the installer downloading a separate verifier, with a pinned version and hash, so the first install also checks the signature. No owning spec yet; it applies to `site/installers.md`.

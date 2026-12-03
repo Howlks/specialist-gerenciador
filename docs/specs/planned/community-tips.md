@@ -44,10 +44,10 @@ R22. The new texts exist in Portuguese and English on the site and in the window
 
 - `.github/ISSUE_TEMPLATE/dica.yml` (new) — form (R1); `.github/workflows/dicas.yml` (new) — Action (R9, R10); `.github/workflows/publicar-site.yml:13` — `workflow_run` (R10)
 - `scripts/dicas.mjs` (new) — body sections and `data/dicas.json` (R5 to R8); `scripts/community.mjs` — `rotulo` (R4); `data/dicas.json` (new, generated)
-- `scripts/data.mjs:43` and `:76` — `catalog/dicas.json` (R11); `apps/web/scripts/prepare.mjs:14`, `apps/web/scripts/post-build.mjs:32`, `packages/cli/scripts/package.mjs:63` and `.gitignore` — new file (R12); `apps/web/src/app/dicas.json/route.ts` (new)
+- `scripts/data.mjs:66` and `:99` — `catalog/dicas.json` (R11); `apps/web/scripts/prepare.mjs:14`, `apps/web/scripts/post-build.mjs:32`, `packages/cli/scripts/package.mjs:63` and `.gitignore` — new file (R12); `apps/web/src/app/dicas.json/route.ts` (new)
 - `packages/core/src/dicas-comunidade.ts` (new) — `lerDicas`, `dicasDe`, `urlEnviarDica` (R2, R13); `packages/core/src/controlador/perfis.ts:16` — exports the default profile ids
-- `apps/web/src/features/drawer/ItemDrawer.tsx:92` and `apps/web/src/features/drawer/Tips.tsx` (new) — block (R15); `apps/web/src/lib/i18n/texts/drawer.ts`; `apps/web/src/features/legal/privacy.ts:94` and `apps/web/src/features/legal/common.ts:61` — R21
-- `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:80` — block (R16); `apps/gerenciador/src/agente/catalog.ts` — `loadDicasComunidade` and `refreshDicasComunidade`; `apps/gerenciador/src/agente/controller.ts:66` and `:251`, `env.ts:61`, `rpc.ts:125`, `apps/gerenciador/src/shared/types.ts:349`, `apps/gerenciador/src/shared/api.ts:104` and `apps/gerenciador/src/interface/src/state/events.ts:40` (R17)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:92` and `apps/web/src/features/drawer/Tips.tsx` (new) — block (R15); `apps/web/src/lib/i18n/texts/drawer.ts`; `apps/web/src/features/legal/privacy.ts:105` and `apps/web/src/features/legal/common.ts:100` — R21
+- `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:80` — block (R16); `apps/manager/src/agent/catalog.ts` — `loadDicasComunidade` and `refreshDicasComunidade`; `apps/manager/src/agent/controller.ts:66` and `:251`, `env.ts:61`, `rpc.ts:125`, `apps/manager/src/shared/types.ts:349`, `apps/manager/src/shared/api.ts:104` and `apps/manager/src/interface/src/state/events.ts:40` (R17)
 - `packages/cli/src/commands/perfil.ts:36` — sixth part of `--explicar` (R18); `docs/COMMUNITY.md` — how to turn on and curate
 
 ## Tests
@@ -55,8 +55,8 @@ R22. The new texts exist in Portuguese and English on the site and in the window
 - **Data:** `packages/core/test/dicas-comunidade.test.ts` (new) — `lerDicas`: missing item and profile, short text, long text and text with `://`, 6th tip for the same target, URL outside the pattern, broken JSON; `urlEnviarDica`; `isomorphic.test.ts` keeps passing (R2, R13).
 - **Script:** `apps/web/test/community-tips.test.ts` (new) — real form body, `_No response_`, `pack` or `perfil` together with `dica`, edit after `aprovado`, 5 per target, API errors without writing; the output passes `lerDicas`; the text of `dicas.yml` has the gate, the group and `pull --rebase`; `community.test.ts` stays green with the showcase's default `rotulos` (R3 to R10).
 - **Build:** `apps/web/test/data.test.ts` — `catalog/dicas.json` with `ligado` false gives an empty list, removed profile and item are cut, wrong `versao` stops (R11, R12).
-- **Screens:** `apps/web/test/components.test.tsx` — block with tips, empty, off, and a `<b>` in the text not becoming markup (R14, R15). `apps/gerenciador/tests/agente/core.test.ts` — the newest wins, broken cache, `refreshDicasComunidade` without a greater `geradoEm`; `apps/gerenciador/tests/interface/app.test.tsx` — block in the drawer (R16, R17). `packages/cli/test/controller.test.ts` — `perfil video --explicar` with the sixth part and the home unchanged (`snapshot`), local profile without the part (R18).
-- **Limits:** `packages/cli/test/controller.test.ts` — no MCP tool returns the tip text (R19). `apps/web/test/legal.test.ts` and the `textos.test.ts` files — section only with `ligado`, two languages, no "seguro" (R20 to R22).
+- **Screens:** `apps/web/test/components.test.tsx` — block with tips, empty, off, and a `<b>` in the text not becoming markup (R14, R15). `apps/manager/tests/agent/core.test.ts` — the newest wins, broken cache, `refreshDicasComunidade` without a greater `geradoEm`; `apps/manager/tests/interface/app.test.tsx` — block in the drawer (R16, R17). `packages/cli/test/controller.test.ts` — `perfil video --explicar` with the sixth part and the home unchanged (`snapshot`), local profile without the part (R18).
+- **Limits:** `packages/cli/test/controller.test.ts` — no MCP tool returns the tip text (R19). `apps/web/test/legal.test.ts` and the `agent/texts.test.ts` files — section only with `ligado`, two languages, no "seguro" (R20 to R22).
 
 ## Known failures
 
@@ -64,6 +64,6 @@ R22. The new texts exist in Portuguese and English on the site and in the window
 - `issueCode` reads the whole body, without splitting sections (`scripts/community.mjs:31`); the tip needs the R5 section reader.
 - The showcase Action runs `git push` without `git pull --rebase` (`.github/workflows/comunidade.yml:68`). With two Actions on the same branch, suspected: one of the pushes is refused.
 - With the repository private, the form asks for a sign-in with access, and no tip arrives (`data/config.json:39`). That is why `comunidade.dicas` starts off.
-- The feed downloaded by the window does not check `geradoEm` (`apps/gerenciador/src/agente/catalog.ts:154`); `refreshDicasComunidade` does.
+- The feed downloaded by the window does not check `geradoEm` (`apps/manager/src/agent/catalog.ts:154`); `refreshDicasComunidade` does.
 - An item leaves the catalog and its tip stays in `data/dicas.json` until the next run; the build cuts it (R11).
 - Outside this spec: reactions or votes, tip translation, tips about a pack or about the user's own profile, tips in `get_item` and `recomendar`, a new-tip notification and the "denunciar" button (today it is the issue link).

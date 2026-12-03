@@ -49,7 +49,7 @@ R25. The installed-app secret goes inside the published package (`__SA_GOOGLE_SE
 - `packages/sync/src/google.ts:5` — scopes, addresses, errors, account lookup and revocation
 - `packages/sync/src/node.ts:77` — `createDesktopLogin`
 - `packages/sync/src/web.ts:109` — `createWebLogin`; the script load is in `loadGIS` (line 70)
-- `apps/gerenciador/src/agente/account/account.ts:31` — account hidden without a client ID or secret
+- `apps/manager/src/agent/account/account.ts:31` — account hidden without a client ID or secret
 - `packages/cli/scripts/package.mjs:51` — client ID and secret at build time
 - `docs/ACCOUNT.md` — how to configure
 

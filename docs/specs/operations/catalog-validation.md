@@ -30,7 +30,7 @@ R15. A catalog without the top-level lists (`itens`, `pacotes`) or maps (`tipos`
 - `scripts/validate.mjs:38` — `validateId`; `:47` — `validateAdvanced`; `:25` — `validateOneLines`
 - `scripts/validate.mjs:92` — `validatePreview`; `:148` — `validateVideos`; `:175` — `validateFilters`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
-- `scripts/data.mjs:44` — runs the validation in the data build
+- `scripts/data.mjs:67` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
 
 ## Tests

@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "allowJs": true,
+    "checkJs": false
+  },
+  "include": [
+    "vite.config.ts",
+    "vite.demo.config.ts",
+    "vitest.config.ts",
+    "src/agent",
+    "src/shared",
+    "tests/agent",
+    "tests/setup.ts"
+  ]
+}

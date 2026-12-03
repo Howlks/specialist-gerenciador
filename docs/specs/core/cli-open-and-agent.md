@@ -4,7 +4,7 @@
 
 ## What it does
 
-`abrir` installs the local agent in the home folder (the first time), starts it and opens the manager. `agente` starts, stops, shows the status, sets up shortcuts and removes. The agent's server is in `apps/gerenciador` (see `docs/specs/manager/`). Once installed, the agent updates itself and cleans `versoes/` (see `docs/specs/manager/agent-self-update.md`). The site's installer is in `docs/specs/site/installers.md`.
+`abrir` installs the local agent in the home folder (the first time), starts it and opens the manager. `agente` starts, stops, shows the status, sets up shortcuts and removes. The agent's server is in `apps/manager` (see `docs/specs/manager/`). Once installed, the agent updates itself and cleans `versoes/` (see `docs/specs/manager/agent-self-update.md`). The site's installer is in `docs/specs/site/installers.md`.
 
 ## Rules
 
@@ -18,7 +18,7 @@ R7. The user's agent is the process that `agente.json` names (`pid`) and that an
 R8. The window opens through `/entrar?c=<single-use code>&ir=<path>`. The secret code never goes in the address.
 R9. `abrir <itens>` resolves targets and opens at `/?instalar=<ids>&de=terminal`: the window shows the request with source `app`, not as coming from the site. Unknown target: exit 1.
 R10. `--sem-janela` starts the agent without opening the window. `SA_SEM_INSTALAR` runs the package's agent, without copying.
-R11. `agente iniciar` runs in the foreground; `--fundo` detaches the process and waits up to 15 s. Port taken by another program (or user): the agent tries the next `FAIXA_DE_PORTAS` (10) ports and writes the one it used to `agente.json`; on Windows, `EACCES` (reserved range) also moves to the next one. Whole range taken: exit 1. If the agent is already running (lock, R23), `agente iniciar` says so and exits with 0.
+R11. `agente iniciar` runs in the foreground; `--fundo` detaches the process and waits up to 15 s. Port taken by another program (or user): the agent tries the next `PORT_RANGE` (10) ports and writes the one it used to `agente.json`; on Windows, `EACCES` (reserved range) also moves to the next one. Whole range taken: exit 1. If the agent is already running (lock, R23), `agente iniciar` says so and exits with 0.
 R12. `agente parar` uses the secret code from `agente.json`; with no agent running, it says "O agente já está desligado." and exits with 0; if the agent cannot be found through the state but exists (the lock has a live process, or `agente.json` is unreadable and an agent answers on the default port), it stops nothing, warns and exits with 1; if stopping fails, it exits with 1. `agente status` shows the running version, the installed version and the log file. Before treating the agent as stopped, `agente status`, `parar` and `remover` wait up to 10 s when the lock and `agente.json` name the same live process and it did not answer `/saude` in time (busy agent, as on the first computer reading after start).
 R13. `agente configurar` only runs from `versoes/<v>`. It accepts `--sem-inicio`, `--sem-atalho`, `--sem-protocolo`.
 R14. Windows: `.lnk` shortcuts in Programs, Desktop and Startup; uninstall entry in `HKCU`; user PATH; protocol in `HKCU\Software\Classes`. Without the requested shortcut (`--sem-atalho`, `--sem-inicio`), the Desktop and Startup shortcuts that an earlier setup created are removed. Only the agent's own `.lnk` is removed, by `--sem-*` or by `agente remover`: one whose arguments carry the loader path (`agente\iniciar.mjs`, compared without case; the Node path can change between versions). A shortcut with the same name that points elsewhere is the user's: it stays and is not a leftover (R24). A special folder that does not exist at that moment (the Desktop redirected to a place that is offline, for example) does not stop the script: the shortcut there is skipped, the script writes `SEM-PASTA <Programs|Desktop|Startup>` and `configurar` shows a warning for each one, only mentions the shortcut that was created and, without the Startup folder, does not say that the agent starts on its own. The user PATH is read and written raw, through the registry, with the type it already has: entries like `%USERPROFILE%\bin` keep the variable. The `bin` folder is only added if it is not there yet; in that case the previous value stays in `~/.specialist-agent/path-antes.txt` and `configurar` says the PATH changed. With the user PATH missing or empty there is no previous value: the `path-antes.txt` of an earlier install is deleted and `configurar` says the PATH changed without mentioning the file. Every path goes into the scripts in single quotes, with each inner single quote doubled: the straight one and the four curly ones that PowerShell also accepts (U+2018, U+2019, U+201A and U+201B). The PowerShell scripts (the setup one and the remove one) write in UTF-8 and without the progress record; when the setup script stops on an error, the error message goes as plain text to stderr, the script exits with 1 and the command shows that message.
@@ -40,13 +40,13 @@ R25. `configurar` warns when the Node of the shortcuts is in the folder of a ver
 - `packages/cli/src/agent/open.ts:32` — `ensureInstallation`; `:47` — `openManager`; `:77` — `askAgent`
 - `packages/cli/src/agent/paths.ts:29` — folders and loader
 - `packages/cli/src/agent/process.ts` — `health`, `agentFromState`, `agentWithoutState`, `waitForAgent`, `shutDown`; `:53` — `agentFromStatePatiently` (R12)
-- `apps/gerenciador/src/agente/estado.ts` — `pegarTrava`, `soltarTrava`, `donoDaTrava`
+- `apps/manager/src/agent/state.ts` — `takeLock`, `releaseLock`, `lockOwner`
 - `packages/core/src/node/controlador/copiar.ts:87` — `copiarPasta`, the copy without `fs.cpSync`; `packages/cli/src/agent/installation.ts:80` — `copyPackage` (R3)
 - `packages/cli/src/agent/installation.ts:241` — `configure`; `:325` — `managerNode`; `:482` — `retryRemovalLine` (the line to repeat the removal, R24); `:494` — `proveFolderFree` (the folder proof, R24); `:534` — `remove`
 - `packages/cli/src/agent/systems.ts` — scripts per system; `:43` — `windowsCommand`; `:73` and `:91` — user PATH; `:151` and `:186` — Windows shortcuts and the missing folder; `:203` — `windowsHeader`, the start of both scripts; `:212` — `windowsSetupScript`; `:258` — `windowsRemoveScript`
-- `apps/gerenciador/src/agente/sistema.ts:90` — `psTexto`, the single-quoted text of the scripts
+- `apps/manager/src/agent/system.ts:90` — `psText`, the single-quoted text of the scripts
 - `packages/cli/src/commands/agent.ts:23` — `cmdAgent`
-- `apps/web/public/instalar.sh:102` — extracts, sets up and opens (`instalar.ps1` does the same)
+- `apps/web/public/instalar.sh:164` — extracts, sets up and opens (`instalar.ps1` does the same)
 
 ## Tests
 
@@ -57,7 +57,7 @@ R25. `configurar` warns when the Node of the shortcuts is in the folder of a ver
 - `.github/workflows/testar-instalacao.yml` — real install on the three systems, through the site's installer (R18), not through `npx`
 - `packages/cli/test/open.test.ts` — `openManager` and `cmdAgent` (`parar`, `remover`) with a fake agent, the preferences on a version change, the code only to the pid of the state (R7, R22) and the refusal without the state (R12)
 - `packages/cli/test/agent-busy.test.ts` — the agent that is slow to answer is found when the lock and the state name the same process; another pid never; without a lock or with another process's lock, it does not wait (R12)
-- `apps/gerenciador/tests/agente/agente.test.ts` — lock (R23), port range and the log of the start failure; `psTexto` with the five single quotes and, only on Windows, the text going back and forth through the real PowerShell (R14)
+- `apps/manager/tests/agent/agent.test.ts` — lock (R23), port range and the log of the start failure; `psText` with the five single quotes and, only on Windows, the text going back and forth through the real PowerShell (R14)
 - Note: the whole Windows setup and removal scripts (real shortcuts, keys and PATH) do not run in vitest, on purpose: the tests must not write the real registry of the user. There only the pieces run (PATH, shortcuts, leftovers and the start of the scripts), with a test registry key and test folders. The real run is the "Testar a instalação" workflow (`instalar.ps1`, which calls `agente configurar`, and then `agente remover --tudo`), which checks the desktop shortcut, the `specialist-agent://` links and the bin folder in the user PATH after install and after removal (`docs/specs/operations/install-test.md` R7, R9).
 
 ## Known failures

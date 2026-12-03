@@ -31,24 +31,24 @@ R14. The texts come out in Portuguese and in English. Demo mode returns a sample
 ## Files
 
 - `packages/core/src/node/controlador/sessoes.ts` (new) — `sessoesAbertas` and `avisoDeCache` (R1 to R7)
-- `apps/gerenciador/src/agente/rpc.ts` — `sessoes` call next to the ones that do not require the key, with `claudeDir` from `apps/gerenciador/src/agente/env.ts:53` (R8)
-- `apps/gerenciador/src/shared/api.ts:25` — `SaCalls` with `sessoes` (R8)
-- `apps/gerenciador/src/interface/src/state/actions.ts:178` — `toggle`; `:190` — `disableIdle` (R11)
-- `apps/gerenciador/src/interface/src/features/perfis/` (new, from `profiles-screen`) — the text in the profile modals (R9); the bulk modal (R10)
-- `apps/gerenciador/src/interface/src/api/demo/index.ts` — sample `sessoes`; `i18n/pt/base.ts` and `i18n/en/base.ts` — texts (R14)
+- `apps/manager/src/agent/rpc.ts` — `sessoes` call next to the ones that do not require the key, with `claudeDir` from `apps/manager/src/agent/env.ts:53` (R8)
+- `apps/manager/src/shared/api.ts:25` — `SaCalls` with `sessoes` (R8)
+- `apps/manager/src/interface/src/state/actions.ts:178` — `toggle`; `:190` — `disableIdle` (R11)
+- `apps/manager/src/interface/src/features/perfis/` (new, from `profiles-screen`) — the text in the profile modals (R9); the bulk modal (R10)
+- `apps/manager/src/interface/src/api/demo/index.ts` — sample `sessoes`; `i18n/pt/base.ts` and `i18n/en/base.ts` — texts (R14)
 - `packages/cli/src/commands/perfil.ts:63` — the line in the plan (R12); `packages/cli/src/mcp/controlador.ts` — `cache` (R13)
 
 ## Tests
 
 - **Sessions and warning (R1 to R7):** `packages/core/test/sessoes.test.ts` (new) — fake home (`packages/core/test/fake-home.ts`) with histories: a session at 4 minutes and one at 6 minutes (the second left out); a 1-hour session with `ephemeral_1h_input_tokens` and without; sidechain and subfolder ignored; a 1 MB file with the `usage` at the end; without `usage` ignored; sum of `tokens`; 6 sessions give 5 in the list and `total` of the 6; `cwd` comes out only as the last segment; `snapshot` equal before and after; `avisoDeCache` gives `null` with only `mcp`, `plugin` and `agente`, with AI `cursor` and with no session, and gives a warning with one `skill`.
-- **Window (R8 to R11, R14):** `apps/gerenciador/tests/agente/confirmacao.test.ts` (changes) — `sessoes` without the key answers 200 and creates no request. `apps/gerenciador/tests/interface/perfis.test.tsx` (new, from `profiles-screen`) and `apps/gerenciador/tests/interface/janela.test.tsx` (changes) — profile modal with the text and the savings; `Confirmar` free with `sessoes()` failing; bulk with the warning; enabling an `mcp` without a warning and a `skill` with a warning, besides the "Na fila".
+- **Window (R8 to R11, R14):** `apps/manager/tests/agent/confirmation.test.ts` (changes) — `sessoes` without the key answers 200 and creates no request. `apps/manager/tests/interface/perfis.test.tsx` (new, from `profiles-screen`) and `apps/manager/tests/interface/window.test.tsx` (changes) — profile modal with the text and the savings; `Confirmar` free with `sessoes()` failing; bulk with the warning; enabling an `mcp` without a warning and a `skill` with a warning, besides the "Na fila".
 - **Terminal and MCP (R12, R13):** `packages/cli/test/perfil-janela.test.ts` (new, from `profiles-screen`) — the line before the `[s/N]` and in `--simular`. `packages/cli/test/controller.test.ts` (changes) — `cache` in `ativar_perfil` and `restaurar_contexto`, and `null` with no session.
 
 ## Known failures
 
-- Today nothing warns: `apps/gerenciador/src/interface/src/state/actions.ts:178` enables and disables with no text, and `packages/cli/src/commands/perfil.ts:63` applies without showing the effect on the session.
+- Today nothing warns: `apps/manager/src/interface/src/state/actions.ts:178` enables and disables with no text, and `packages/cli/src/commands/perfil.ts:63` applies without showing the effect on the session.
 - The warning for a single enable or disable arrives together with the job, not before it. Asking for confirmation there changes the choice of `manager/window-confirmation.md` R13 and is not in this spec; the user can still cancel from the "Fila" ("Activity") screen.
 - suspected: the history format (`message.usage`, `cache_creation.ephemeral_1h_input_tokens`) belongs to Claude Code and may change without notice. A line that does not match what is expected is ignored (R2), and the warning goes away instead of being wrong.
 - suspected: `agora` minus the `timestamp` does not see a cache renewed by another window on the same computer after the last line written. The warning stays at the limit, never above the prompt size.
-- Usage reads the whole history in another way (`apps/gerenciador/src/agente/usage.ts:68` goes down up to 4 levels). This spec reads only the first level and does not reuse that function.
+- Usage reads the whole history in another way (`apps/manager/src/agent/usage.ts:68` goes down up to 4 levels). This spec reads only the first level and does not reuse that function.
 - Outside this spec: Cursor and Codex (no history with cache counts; `planned/manager-across-ais.md`); warning on install, update and remove; a setting to silence the warning; changes to `CLAUDE.md` and `perfis.json` outside the controller.

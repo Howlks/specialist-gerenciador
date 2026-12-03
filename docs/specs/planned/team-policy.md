@@ -40,9 +40,9 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent instalar <ids>`,
 - `packages/cli/src/commands/install.ts:68` — calls `buildPlan` with the policy; `:85` — the rejection before printing the plan (R8)
 - `packages/cli/src/commands/politica.ts` (new) — the command (R13 to R15); `packages/cli/src/args.ts:9` and `:11` — command and alias; `packages/cli/src/run.ts:55` — dispatch
 - `packages/cli/src/mcp/tools.ts:266` — `install_plan`; `:291` — `open_in_app` (R9)
-- `apps/gerenciador/src/agente/ops.ts:56` — `installPlan` passes the policy (R7, R10); `apps/gerenciador/src/agente/rpc.ts:101` — the check next to `naJanela`; `:129-173` — `plan`, `install`, `update`, `toggle`, `remove` and `rollback` (R10, R11)
-- `apps/gerenciador/src/agente/servidor.ts:297` — the 403 `politica` next to `confirmar`; `apps/gerenciador/src/shared/types.ts:196` — `Plan` gets `recusados`
-- `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:25` — rejected items and button; `apps/gerenciador/src/interface/src/api/http.ts:100` — the 403 `politica` (R12)
+- `apps/manager/src/agent/ops.ts:56` — `installPlan` passes the policy (R7, R10); `apps/manager/src/agent/rpc.ts:101` — the check next to `inWindow`; `:129-173` — `plan`, `install`, `update`, `toggle`, `remove` and `rollback` (R10, R11)
+- `apps/manager/src/agent/server.ts:297` — the 403 `politica` next to `confirmar`; `apps/manager/src/shared/types.ts:196` — `Plan` gets `recusados`
+- `apps/manager/src/interface/src/features/plan/PlanModal.tsx:25` — rejected items and button; `apps/manager/src/interface/src/api/http.ts:100` — the 403 `politica` (R12)
 - Specs that change with it: `core/cli-commands.md` R1, `core/cli-install.md` R7 and R9, `core/mcp-connector.md` R7 and R8, `core/install-plan.md` R1, `manager/install-plan-and-advanced-use.md` R4 and R10, `manager/window-confirmation.md`, `manager/files-on-disk.md` R1, `planned/advisor.md` R4 and R5 (`instalar` without rejected items)
 
 ## Tests
@@ -50,14 +50,14 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent instalar <ids>`,
 - **File and evaluation:** `packages/core/test/politica.test.ts` (new) — R2 to R7: one case per problem of R3 and all together in a single list; `proibido-item`, `proibido-dono` with uppercase, `fora-da-lista`, forbidden beats allowed; two files, with a conflict on a required item; a rejected dependency takes the whole request; `buildPlan` without `politica` equal to today's.
 - **Find the file:** `packages/core/test/politica-arquivo.test.ts` (new), in the home of `packages/core/test/fake-home.ts` — R1 and R4: folder above, stop at `.git`, not looking at the home folder, missing, unreadable, and no cache between two reads.
 - **Terminal and connector:** `packages/cli/test/politica.test.ts` (new), with a fake `executePlan` like `packages/cli/test/advanced.test.ts` — R8 and R9: exits with 1 and does not execute, with `--sim` and `--simular`; invalid policy; `open_in_app` does not call `pedir`.
-- **Agent and window:** `apps/gerenciador/tests/agente/confirmacao.test.ts` — R10 and R11: with the key, 403 `politica` with no job or request; without the key, pending request; `remove` of a required item rejected. `apps/gerenciador/tests/interface/pedidos.test.tsx` — R12: rejected items in the plan and disabled button.
+- **Agent and window:** `apps/manager/tests/agent/confirmation.test.ts` — R10 and R11: with the key, 403 `politica` with no job or request; without the key, pending request; `remove` of a required item rejected. `apps/manager/tests/interface/requests.test.tsx` — R12: rejected items in the plan and disabled button.
 - **Check:** `packages/cli/test/politica.test.ts` (new) — R13 to R15 in the fake home: the three lists, `snapshot` the same before and after, exit 0 and 1, "fora do catálogo: n".
 
 ## Known failures
 
-- Nothing filters the catalog: `buildPlan` builds a plan for any id (`packages/core/src/plan.ts:246`), the agent installs with the key (`apps/gerenciador/src/agente/rpc.ts:113`) and `open_in_app` sends any id (`packages/cli/src/mcp/tools.ts:291`).
+- Nothing filters the catalog: `buildPlan` builds a plan for any id (`packages/core/src/plan.ts:246`), the agent installs with the key (`apps/manager/src/agent/rpc.ts:113`) and `open_in_app` sends any id (`packages/cli/src/mcp/tools.ts:291`).
 - The controller does not read a policy: `planoPerfil` (`packages/core/src/node/controlador/controlador.ts:205`) and `devolver` (`:384`) enable a forbidden item, and `guardar` (`:339`) and the profile stash a required item. The `fixos` are raw strings (`core/controller-profiles.md`, Known failures).
-- The agent only receives ids: `/api/pedido` does not carry the project folder (`apps/gerenciador/src/agente/servidor.ts:358`), so the project policy does not apply in the window.
+- The agent only receives ids: `/api/pedido` does not carry the project folder (`apps/manager/src/agent/server.ts:358`), so the project policy does not apply in the window.
 - The owner comes from `repo`, but seven items install from another repository (`security-phase-2.md`, Known failures) and `repo` and `skilldir` clone `i.url` (`packages/core/src/plan.ts:118`, `:128`): `donos` may not be the real source's owner.
 - There is no durable history of what was installed: jobs stay in memory (`manager/log.md`, Known failures) and `agente remover --tudo` deletes `~/.specialist-agent` (`packages/cli/src/agent/installation.ts:583`).
 - Outside this spec: the project policy in the window. The agent only reads the machine one (R1); carrying the project folder in `/api/pedido` (`abrir` and `open_in_app`) so the agent reads the file there needs a request that carries an outside path, and is left for its own spec, not written yet, after `planned/profiles-screen.md`, owner of the profile `/api/pedido`.

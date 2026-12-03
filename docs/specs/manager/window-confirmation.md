@@ -28,27 +28,27 @@ R17. When the call comes back empty because of the 403 `confirmar`, the window d
 
 ## Files
 
-- `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`: checks the key or stores the request
-- `apps/gerenciador/src/agente/rpc.ts:133` — calls that change the computer
-- `apps/gerenciador/src/agente/rpc.ts:58` — argument check; `:86` — the context of each call
-- `apps/gerenciador/src/agente/servidor.ts:134` — stored window keys; `:322` the key becomes `confirmado`; `:327` the 403 `confirmar`; `:331` the 400 `argumento`; `:358` `/api/pedido`
-- `apps/gerenciador/src/agente/controller.ts:226` — pending request
-- `apps/gerenciador/src/agente/inicio.ts:108` — opens a window when there is none
-- `apps/gerenciador/src/interface/src/api/http.ts:26` — exchange of the code for the key; `:103` the 403 becomes the `sa:sem-chave` event
-- `apps/gerenciador/src/interface/src/state/actions.ts:164` — what the window does when the call comes back empty
-- `apps/gerenciador/src/interface/src/App.tsx:77` — banner for a window without a key
-- `apps/gerenciador/src/interface/src/features/shell/SemChave.tsx:6` — the banner
+- `apps/manager/src/agent/rpc.ts:101` — `inWindow`: checks the key or stores the request
+- `apps/manager/src/agent/rpc.ts:133` — calls that change the computer
+- `apps/manager/src/agent/rpc.ts:58` — argument check; `:86` — the context of each call
+- `apps/manager/src/agent/server.ts:134` — stored window keys; `:322` the key becomes `confirmado`; `:327` the 403 `confirmar`; `:331` the 400 `argumento`; `:358` `/api/pedido`
+- `apps/manager/src/agent/controller.ts:226` — pending request
+- `apps/manager/src/agent/start.ts:108` — opens a window when there is none
+- `apps/manager/src/interface/src/api/http.ts:26` — exchange of the code for the key; `:103` the 403 becomes the `sa:sem-chave` event
+- `apps/manager/src/interface/src/state/actions.ts:164` — what the window does when the call comes back empty
+- `apps/manager/src/interface/src/App.tsx:77` — banner for a window without a key
+- `apps/manager/src/interface/src/features/shell/NoKey.tsx:6` — the banner
 - `packages/cli/src/agent/open.ts:73` — request from the terminal and the MCP connector
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/confirmacao.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:184` and `:206` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:246` — each call keeps its own language and key.
-- `apps/gerenciador/tests/interface/janela.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:62` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17).
-- `apps/gerenciador/tests/agente/agente.test.ts:719` — an invalid argument answers 400 `argumento` and becomes a warning in the log (R8).
+- `apps/manager/tests/agent/confirmation.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:184` and `:206` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:246` — each call keeps its own language and key.
+- `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:62` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17).
+- `apps/manager/tests/agent/agent.test.ts:719` — an invalid argument answers 400 `argumento` and becomes a warning in the log (R8).
 
 ## Known failures
 
-- With no catalog id (a thing installed outside it in `update`, `toggle` and `remove`, or unknown ids in `install`), there is no pending request: only the 403 comes. `apps/gerenciador/src/agente/rpc.ts:103`, `apps/gerenciador/src/agente/controller.ts:228`
-- Without the key, `dismissRequest` clears the pending request, `updateDownload` writes the new version's file and `accountSync` and `accountFocus` write to Drive. They change little or only what the agent would do on its own, but the sentence "mudança pede a chave" (a change asks for the key) does not hold for them. `apps/gerenciador/src/agente/rpc.ts`
-- `confirmRollback` with the key and an empty return (no steps or no previous version) shows only the generic error warning. `apps/gerenciador/src/interface/src/state/request-actions.ts`
-- The key stays in the address's `localStorage`: a tab opened later on the same address, without the shortcut, inherits the key and confirms. `apps/gerenciador/src/interface/src/api/http.ts:18`, `apps/gerenciador/src/interface/src/api/http.ts:36`
+- With no catalog id (a thing installed outside it in `update`, `toggle` and `remove`, or unknown ids in `install`), there is no pending request: only the 403 comes. `apps/manager/src/agent/rpc.ts:103`, `apps/manager/src/agent/controller.ts:228`
+- Without the key, `dismissRequest` clears the pending request, `updateDownload` writes the new version's file and `accountSync` and `accountFocus` write to Drive. They change little or only what the agent would do on its own, but the sentence "mudança pede a chave" (a change asks for the key) does not hold for them. `apps/manager/src/agent/rpc.ts`
+- `confirmRollback` with the key and an empty return (no steps or no previous version) shows only the generic error warning. `apps/manager/src/interface/src/state/request-actions.ts`
+- The key stays in the address's `localStorage`: a tab opened later on the same address, without the shortcut, inherits the key and confirms. `apps/manager/src/interface/src/api/http.ts:18`, `apps/manager/src/interface/src/api/http.ts:36`

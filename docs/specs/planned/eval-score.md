@@ -39,27 +39,27 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 ## Files
 
 - `data/avaliacoes.json` (new) — the evaluations; `scripts/avaliacoes.mjs` (new) — `validarAvaliacoes` (R2, R3) and `montarNota` (R5)
-- `scripts/data.mjs:44` — adds the evaluations check; `:72` — reads the optional file; `:46` — passes to the public catalog
+- `scripts/data.mjs:67` — adds the evaluations check; `:95` — reads the optional file; `:69` — passes to the public catalog
 - `scripts/public-catalog.mjs:37` — puts `nota` on each item; `scripts/validate.mjs:216` — refuses `nota` in the edited catalog (R4)
 - `packages/core/src/nota.ts` (new) — type `Nota`, `notaDoItem` (R6) and the token change (R12)
 - `packages/core/src/filters.ts:25` — `SORT_ORDERS`; `:147` — attributes; `:391` — `Filter`; `:437` — `failedRules`; `:472` — `comparator`; `:524` — `activeFilterCount`; `:554` and `:571` — URL
 - `packages/core/src/filter-texts.ts:73` — order name; `:88` — filter text
 - `apps/web/src/features/media/Score.tsx` (new) — section; `apps/web/src/features/drawer/ItemDrawer.tsx:65` — where it goes, after `Preview`
 - `apps/web/src/features/explore/FilterPanel.tsx:111` — filter; `apps/web/src/features/packs/Packs.tsx:77` — removes the `nota` order
-- `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
-- `apps/web/src/lib/catalog/types.ts:115` and `apps/gerenciador/src/shared/catalog.ts:51` — the item's `nota?` field
+- `apps/manager/src/interface/src/features/media/Media.tsx:13` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
+- `apps/web/src/lib/catalog/types.ts:118` and `apps/manager/src/shared/catalog.ts:51` — the item's `nota?` field
 
 ## Tests
 
 - **Data (R1 to R6, R18 to R20):** `apps/web/test/data.test.ts` — a valid evaluation becomes `nota` with `ganho`; without the file nothing changes; two evaluations with the same `tarefa` pass; no network request during generation; pack without `nota`; an extra field, `rodadas` 4, `acerto` 101, a key of an item that is not `skill` and a hand-written `nota` in the catalog bring down `generateData`. `packages/core/test/nota.test.ts` (new) — `notaDoItem` with a malformed `nota` returns `null`.
 - **Filter and order (R7 to R11):** `packages/core/test/nota.test.ts` (new) — `notaMin`, URL round trip with cap 100, order with items without a score at the end, pack without a score; `packages/core/test/filters.test.ts:204` already covers the order name in both languages. `apps/web/test/explore.test.tsx` — Packs without the order.
-- **Screens (R12 to R17):** `apps/web/test/media.test.tsx` — section, empty state for `skill`, commit warning, no network request; `apps/gerenciador/tests/interface/midia.test.tsx` — the same section.
+- **Screens (R12 to R17):** `apps/web/test/media.test.tsx` — section, empty state for `skill`, commit warning, no network request; `apps/manager/tests/interface/media.test.tsx` — the same section.
 
 ## Known failures
 
 - No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist: the "without and with" only shows the empty state (`apps/web/src/features/media/Preview.tsx:21`).
 - `validateCatalog` does not refuse an unknown field in an item: a hand-written `nota` would pass today (`scripts/validate.mjs:216-242`).
-- Discover lists all `SORT_ORDERS` (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:151`) and Packs only removes `novos` (`apps/web/src/features/packs/Packs.tsx:77`): without R11, the new order would show in Packs, where all tie.
+- Discover lists all `SORT_ORDERS` (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151`) and Packs only removes `novos` (`apps/web/src/features/packs/Packs.tsx:77`): without R11, the new order would show in Packs, where all tie.
 - `ctx` (0 to 4) is a hand-written guess, not a measurement, and the site adds it up as "Peso no Claude" ("Load on Claude") (`apps/web/src/features/setup/resolve.ts:31`). It is not the score's `tokens`.
 - `seg.commit` is the scanned commit, not the one the user installs (`scripts/security-rules.mjs:145`; `core/catalog-format.md`, known failures): the R14 warning may be wrong, except for the `repo` and `skilldir` items, which `planned/security-phase-2.md` R2 installs at that commit.
 - Of the 12 `skill` items, 5 are not "one skill" that is enabled and disabled: `threejs-game`, `phaser` and `ctf-skills` install `--skill '*'` (`data/catalogo.json:1842`, `:6206`, `:7510`), `addy-skills` installs a marketplace (`:5464`) and `reverse-api` is a CLI installed by `uv tool` (`:7270`). Curation decides which of them get an evaluation; without one the item shows "Ainda sem nota medida." (R13).

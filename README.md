@@ -61,7 +61,7 @@ Monorepo with npm workspaces, TypeScript everywhere and the business rules in a 
 
 ```
 apps/web/          the site (Next.js, static export to GitHub Pages) and the installers
-apps/gerenciador/  the local agent (Node, on 127.0.0.1) and the manager window (React, PWA)
+apps/manager/      the local agent (Node, on 127.0.0.1) and the manager window (React, PWA)
 packages/core/     shared rules: catalog, SA- codes, dependencies, install plan, PC
 packages/sync/     sign-in with Google and the profile in the user's own Drive
 packages/cli/      the specialist-agent npm package (terminal, agent, window and MCP connector)

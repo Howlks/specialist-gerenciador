@@ -48,4 +48,4 @@ R19. `scripts/validate.mjs` rejects in the catalog `usos`, `alvos` and `acesso` 
 
 ## Known failures
 
-- The value `estado: atualizar` never matches on the site: its context only returns `instalado` or nothing (`apps/web/src/features/explore/Explore.tsx:52`). The manager reports the update (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:122`).
+- The value `estado: atualizar` never matches on the site: its context only returns `instalado` or nothing (`apps/web/src/features/explore/Explore.tsx:52`). The manager reports the update (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:122`).

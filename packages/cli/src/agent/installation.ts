@@ -9,8 +9,8 @@ import { gravarTexto, lerConfigJson } from '@specialist-agent/core/node/controla
 import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
 import { copiarPasta } from '@specialist-agent/core/node/controlador/copiar'
 import type { OS } from '@specialist-agent/core/types'
-import { versaoAtual } from '@specialist-agent/gerenciador/agente/atualizacao'
-import { psCodificado } from '@specialist-agent/gerenciador/agente/sistema'
+import { currentVersion } from '@specialist-agent/manager/agent/update'
+import { psEncoded } from '@specialist-agent/manager/agent/system'
 import { LOADER, type AgentPaths } from './paths.ts'
 import {
   DESKTOP_LINK_LINUX,
@@ -93,7 +93,7 @@ export function copyPackage(pkgDir: string, c: AgentPaths, version: string): str
 /** Writes the loader and points it to the version (keeping the previous one to go back to if the new one does not even open). Both via temporary file and rename. */
 export function markVersion(c: AgentPaths, versao: string) {
   mkdirSync(c.agente, { recursive: true })
-  const anterior = versaoAtual(c.agente)
+  const anterior = currentVersion(c.agente)
   gravarTexto(c.carregador, LOADER)
   gravarTexto(c.atual, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
 }
@@ -260,7 +260,7 @@ export function configure(o: Configuration): string[] {
     writeFileSync(c.comando, windowsCommand(o.node, c.carregador, profile))
     const copiaDoPath = join(c.raiz, 'path-antes.txt')
     const script = windowsSetupScript({ ...target, icone: join(c.agente, 'icone.ico'), tamanhoKb: sizeKb(join(c.versoes, o.versao)), copiaDoPath })
-    const r = run('powershell.exe', [...PS, psCodificado(script)])
+    const r = run('powershell.exe', [...PS, psEncoded(script)])
     if (r.status !== 0) throw new Error(`não consegui criar os atalhos do Windows: ${(r.stderr || r.stdout).trim().slice(0, 300)}`)
     // The script markers match on the whole line: one is the start of the other.
     const lines = linesFrom(r.stdout)
@@ -541,7 +541,7 @@ export function remove(o: Removal): string[] {
   // The manifest goes away with the folder: before that, removes from the AI configs the connector and the router skill the agent created.
   if (o.tudo) done.push(...removeCreated(c, os))
   if (os === 'win') {
-    const r = run('powershell.exe', [...PS, psCodificado(windowsRemoveScript(c.bin, c.carregador))])
+    const r = run('powershell.exe', [...PS, psEncoded(windowsRemoveScript(c.bin, c.carregador))])
     const lines = linesFrom(r.stdout)
     // Special folder that does not exist: the script had no way to remove the shortcut there. Not a leftover, a warning.
     const noFolder = missingFolders(lines).map((p) => noFolderWarning(p, null))
