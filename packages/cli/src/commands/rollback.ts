@@ -2,6 +2,7 @@
 // The terminal shows which version it goes to, from when and the plan code, and opens the manager at the confirmation:
 // like every change, it only runs after the user clicks in the window.
 import type { BootData, Entry, PreviousInfo } from '@specialist-agent/manager/shared/types'
+import { isRollbackKey } from '@specialist-agent/manager/shared/rollback-key'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { type Flags, UsageError } from '../args.ts'
 import { agentPaths } from '../agent/paths.ts'
@@ -82,6 +83,13 @@ export async function rollback(o: Rollback): Promise<number> {
     return 1
   }
   const { entry: e, prev } = finding
+  // The window reads ?voltar= with the same check: a key it would ignore does not open the window to say "confirme lá".
+  if (!isRollbackKey(e.key)) {
+    const fail = o.falhar || o.dizer
+    // JSON quotes and escapes the key: a control character never reaches the terminal as is.
+    fail(`  A chave ${JSON.stringify(e.key)} tem caracteres que a janela não aceita. Volte a versão pelo gerenciador.`)
+    return 1
+  }
   const to = prev.version || prev.commit?.slice(0, 7) || '?'
   const now = e.version || e.commit?.slice(0, 7) || '?'
   o.dizer(`  ${c.bold(e.name)}: ${now} → ${to} (guardada em ${prev.at.slice(0, 10)})`)

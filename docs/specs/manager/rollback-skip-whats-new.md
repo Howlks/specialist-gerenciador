@@ -27,7 +27,7 @@ R16. The release link only counts if it is from the repository itself; otherwise
 R17. With no internet, no notes or with `SA_NO_NET`: only the links. With no known repository: nothing.
 R18. What's new is only fetched when the user opens the section. In the drawer, it shows only with the `atualizar` status. In the Fila (Activity) screen, only in `update` jobs and only for the first 5 items.
 R19. Only the newest saved version is shown and restored; the others stay in the file.
-R20. The `?voltar=<chave>` link (key `^[\w:@./-]{1,200}$`) opens the roll back modal. With no saved version for the key, nothing opens.
+R20. The `?voltar=<chave>` link (a key of 1 to 200 characters without control characters, `core/cli-rollback.md` R14) opens the roll back modal. With no saved version for the key, nothing opens.
 R21. After install, update or roll back, the agent checks again for updates only of the job's things.
 R22. If `versoes-anteriores.json` does not save before an update, the saved version holds in memory (the roll back button shows) and the job starts with a warning step: the line in the log cites the file, the error and that Roll back only works until the agent restarts. The update goes on. The next write that works carries everything in memory.
 R23. `ignoreVersion` that cannot write gives an error and the mark does not take effect; the window shows `Não consegui fazer isso agora.` (Couldn't do that right now.) and the status stays as it was.
@@ -43,7 +43,7 @@ R23. `ignoreVersion` that cannot write gives an error and the mark does not take
 - `apps/manager/src/agent/rpc.ts:150` — the `rollback`, `ignoreVersion`, `changelog` calls
 - `apps/manager/src/agent/controller.ts:236` — after the job: removes the used version and checks again; `:102` — on every read, the saved one equal to the one in use leaves (R10); `apps/manager/src/agent/jobs.ts:259` — the job cancelled in the queue also goes through the end
 - `apps/manager/src/interface/src/features/versions/Versions.tsx:14` — what's new, actions in the drawer and roll back modal
-- `apps/manager/src/interface/src/request-from-url.ts:23` — `?voltar=` link
+- `apps/manager/src/interface/src/request-from-url.ts:24` — `?voltar=` link
 
 ## Tests
 
