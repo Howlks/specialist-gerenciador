@@ -18,16 +18,16 @@ R7. Install by type: `cmd` with a non-empty list; `one` with `win` and `mac` as 
 R8. `deps` and `req.from` point to items that exist.
 R9. Advanced use (item and pack): `avancado` can only be `1` or `true`; `risco` is required, 20 to 500 characters, with `en.risco`; `rede` only on an item, with `en.rede`, also 20 to 500. `risco` or `rede` without `avancado` is an error.
 R10. Videos (item and pack): 1 to 6; YouTube or Instagram `url`; `titulo` and `criador` up to 200 characters; `canal` from the same service; `verificado` (YYYY-MM-DD); `idioma` `pt` or `en`; no repeats and no unknown key. The old `video` field on the item is an error.
-R11. Preview (item and pack): only the keys `antes`, `depois`, `tarefa`, `tarefaEn`, `clipe` and `credito`. `antes` and `depois` different, webp, avif, png or jpg image at `/previas/<pasta>/<arquivo>`, where folder and file follow the id format (the folder does not have to be the item id); up to 400 KB; `antes`, `depois` and `clipe` with `alt` and `altEn` (10 to 300); `tarefa` and `tarefaEn` (20 to 500); `clipe` optional, mp4 or webm up to 3 MB, with integer `segundos` from 1 to 20; `credito.autor` up to 120 characters and `credito.licenca` from the list; a license other than `proprio` requires an https `fonte`. The file must exist in `apps/web/public`. The clip length is the declared `segundos`; the file itself is not measured.
+R11. Preview (item and pack): only the keys `antes`, `depois`, `tarefa`, `tarefaEn`, `clipe` and `credito`. `antes` and `depois` with different `src` and different content (SHA-256 of the files), webp, avif, png or jpg image at `/previas/<id>/<arquivo>`, where the folder is the item or pack id and the file follows the id format (the clip too); up to 400 KB; `antes`, `depois` and `clipe` with `alt` and `altEn` (10 to 300); `tarefa` and `tarefaEn` (20 to 500); `clipe` optional, mp4 or webm up to 3 MB, with integer `segundos` from 1 to 20; `credito.autor` up to 120 characters and `credito.licenca` from the list; a license other than `proprio` requires an https `fonte`. The file must exist in `apps/web/public`. The clip length is the declared `segundos`; the file itself is not measured.
 R12. Filters: `usos` and `alvos` as a non-empty list, no repeats, with values from `packages/core/src/filters.ts`; `acesso` from the list there; `offline` 0, 1, `true` or `false`; `disco` a number greater than 0 and up to 2000 (GB).
 R13. Pack: `name`, `goal`, non-empty `mods` with items that exist, known `tema` (when the catalog has `temas`), no `rede`.
 R14. Error: prints the list and exits with 1. Success: prints the count of projects and packs.
 
 ## Files
 
-- `scripts/validate.mjs:162` — `validateCatalog`
-- `scripts/validate.mjs:37` — `validateId`; `:46` — `validateAdvanced`; `:24` — `validateOneLines`
-- `scripts/validate.mjs:79` — `validatePreview`; `:120` — `validateVideos`; `:147` — `validateFilters`
+- `scripts/validate.mjs:189` — `validateCatalog`
+- `scripts/validate.mjs:38` — `validateId`; `:47` — `validateAdvanced`; `:25` — `validateOneLines`
+- `scripts/validate.mjs:92` — `validatePreview`; `:147` — `validateVideos`; `:174` — `validateFilters`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:38` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
@@ -36,10 +36,10 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 - `apps/web/test/data.test.ts` — inconsistent catalog stops the build, advanced use, ids and filters
 - `packages/core/test/core.test.ts:324` — the `one` rule of R7: an empty line only for a system off in `os`
-- `apps/web/test/media.test.tsx` — preview (`:29-46`), videos and the old `video` field, and the whole catalog passing the rules (`:133-137`)
+- `apps/web/test/media.test.tsx` — preview (`:29-67`, with the folder named after the id and the content check of R11), videos and the old `video` field, and the whole catalog passing the rules (`:154-158`)
 - `npm test` runs the script on the real catalog
 
 ## Known failures
 
-- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:159`, `:166`, `:187`).
+- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:186`, `:193`, `:214`).
 - There are two validations with different rules (this one and the core one). Only the core enforces a safe `dir` and non-empty `pkgs` in pip/repo/skilldir, non-empty `env`, `versao` and the type of `limiteEstrelas` (`packages/core/src/catalog.ts:44-48`, `:58-63`, `:79`). A downloaded catalog only goes through the core one.

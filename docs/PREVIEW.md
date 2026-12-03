@@ -40,7 +40,7 @@ The difference must be honest: no editing the result, no picking the best of ten
 
 | Field | Rule |
 |---|---|
-| `antes`, `depois` | Required. `src` in `/previas/<id>/`, `alt` and `altEn` with 10 to 300 characters, describing what is shown (not "image 1"). |
+| `antes`, `depois` | Required. `src` in `/previas/<id>/` (the folder is the item or pack id), two different files (the validator also compares their content), `alt` and `altEn` with 10 to 300 characters, describing what is shown (not "image 1"). |
 | `tarefa`, `tarefaEn` | Required. The request made in both images, from 20 to 500 characters. |
 | `clipe` | Optional. Same rules for `src` and `alt`, plus `segundos` (1 to 20). |
 | `credito.autor` | Required. Who made the images. |

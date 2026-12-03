@@ -21,7 +21,7 @@ R10. The video card shows title, creator and platform, without fetching a thumbn
 R11. The preview clip plays muted, in a loop, with controls, without `autoplay` and with `preload="none"`.
 R12. In the manager, the preview images and clip come from the site (`ORIGEM_SITE`, `https://specialistagent.com.br`), the only outside origin in `media-src` and the only extra one in `img-src` besides `*.googleusercontent.com`. It sends `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
 R13. The `canal` matches the platform: on YouTube, `@nome`, `channel/UC…`, `c/` or `user/`; on Instagram, the profile `https://www.instagram.com/<nome>/`.
-R14. `antes` and `depois` are webp, avif, png, jpg or jpeg in `/previas/<id>/`, up to 400 KB, and cannot be the same file. The clip is mp4 or webm, up to 3 MB, from 1 to 20 s. Each file must exist in `apps/web/public`.
+R14. `antes` and `depois` are webp, avif, png, jpg or jpeg in `/previas/<id>/` (the item or pack id), up to 400 KB, and cannot be the same file, by name or by content. The clip is mp4 or webm, up to 3 MB, from 1 to 20 s. Each file must exist in `apps/web/public`.
 R15. Each image and the clip have `alt` and `altEn` of 10 to 300 letters. `tarefa` and `tarefaEn` have 20 to 500 letters.
 R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of `proprio`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause` and `BSD-3-Clause`. Outside `proprio`, `credito.fonte` is an `https://` link.
 
@@ -29,8 +29,8 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 
 - `packages/core/src/media.ts:35`, `:43`, `:49` — `PLAYER_ORIGINS`, `videoPlatform`, `videoPlayer`
 - `packages/core/src/media.ts:59`, `:66` — `videosToShow`, `packVideos`
-- `scripts/validate.mjs:79` — `validatePreview`
-- `scripts/validate.mjs:120` — `validateVideos`
+- `scripts/validate.mjs:92` — `validatePreview`
+- `scripts/validate.mjs:147` — `validateVideos`
 - `apps/web/src/lib/csp.ts:8` — the site's `frame-src`
 - `apps/web/src/features/media/VideoCard.tsx:13` — video card and list on the site
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — preview and card in the manager

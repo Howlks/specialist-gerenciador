@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks that the catalog is consistent before building the site.
 // Usage: node scripts/validate.mjs  (exits with an error if it finds a problem)
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -70,30 +71,56 @@ const PREVIEW_IMAGE = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-
 const PREVIEW_CLIP = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(mp4|webm)$/;
 const alt = (x) => typeof x === "string" && x.trim().length >= 10 && x.length <= 300;
 
+const publicPath = (src) => join(PUBLIC, ...src.split("/").filter(Boolean));
+
 /** Size of the file in apps/web/public, or null if it does not exist. */
 export function publicSize(src) {
-  const f = join(PUBLIC, ...src.split("/").filter(Boolean));
+  const f = publicPath(src);
   return existsSync(f) ? statSync(f).size : null;
 }
 
-export function validatePreview(preview, where, { tamanho = publicSize } = {}) {
+/** SHA-256 of the file in apps/web/public, or null if it does not exist. */
+export function publicHash(src) {
+  const f = publicPath(src);
+  return existsSync(f) ? createHash("sha256").update(readFileSync(f)).digest("hex") : null;
+}
+
+/**
+ * Preview of the item or pack "id": its files live in /previas/<id>/ (without an id, the folder is not checked).
+ * "tamanho" and "conteudo" read the size and the hash of a file in apps/web/public (the tests inject them).
+ */
+export function validatePreview(preview, where, { tamanho = publicSize, conteudo = publicHash, id } = {}) {
   const errors = [];
   if (preview === undefined) return errors;
   if (!preview || typeof preview !== "object" || Array.isArray(preview)) return [`${where}: "previa" precisa ser um objeto`];
   const known = ["antes", "depois", "tarefa", "tarefaEn", "clipe", "credito"];
   for (const k of Object.keys(preview)) if (!known.includes(k)) errors.push(`${where}: "previa.${k}" não existe`);
+  const folder = `/previas/${id ?? "<id>"}/`;
+  const refuse = (message) => {
+    errors.push(message);
+    return false;
+  };
+  // true when the src is a file of the site in the item's folder
   const file = (field, re, max, type) => {
     const a = preview[field];
-    if (!a || typeof a !== "object") return errors.push(`${where}: falta "previa.${field}"`);
-    if (!re.test(String(a.src || ""))) return errors.push(`${where}: "previa.${field}.src" precisa ser ${type} em /previas/<id>/ (sem link para fora)`);
+    if (!a || typeof a !== "object") return refuse(`${where}: falta "previa.${field}"`);
+    const src = String(a.src || "");
+    if (!re.test(src)) return refuse(`${where}: "previa.${field}.src" precisa ser ${type} em ${folder} (sem link para fora)`);
+    if (id !== undefined && src.split("/")[2] !== id) return refuse(`${where}: "previa.${field}.src" precisa ficar em ${folder} (a pasta é o id do item ou pack)`);
     if (!alt(a.alt) || !alt(a.altEn)) errors.push(`${where}: "previa.${field}" precisa de "alt" e "altEn" (10 a 300 letras)`);
-    const t = tamanho(a.src);
-    if (t === null) errors.push(`${where}: o arquivo apps/web/public${a.src} não existe`);
-    else if (t > max) errors.push(`${where}: apps/web/public${a.src} passa de ${Math.round(max / 1024)} KB`);
+    const t = tamanho(src);
+    if (t === null) errors.push(`${where}: o arquivo apps/web/public${src} não existe`);
+    else if (t > max) errors.push(`${where}: apps/web/public${src} passa de ${Math.round(max / 1024)} KB`);
+    return true;
   };
-  file("antes", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
-  file("depois", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
+  const before = file("antes", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
+  const after = file("depois", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
   if (preview.antes?.src && preview.antes.src === preview.depois?.src) errors.push(`${where}: "previa.antes" e "previa.depois" são a mesma imagem`);
+  else if (before && after) {
+    // The same picture saved under another name is still the same image: compare the bytes too.
+    const a = conteudo(preview.antes.src);
+    if (a !== null && a === conteudo(preview.depois.src)) errors.push(`${where}: "previa.antes" e "previa.depois" são a mesma imagem (o mesmo arquivo com outro nome)`);
+  }
   if (!text(preview.tarefa) || !text(preview.tarefaEn)) errors.push(`${where}: "previa.tarefa" e "previa.tarefaEn" dizem o pedido feito nas duas imagens (20 a 500 letras)`);
   if (preview.clipe !== undefined) {
     file("clipe", PREVIEW_CLIP, MAX_PREVIEW_CLIP, "um vídeo mp4 ou webm");
@@ -159,7 +186,7 @@ export function validateFilters(item, where) {
   return errors;
 }
 
-export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize }) {
+export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, conteudo = publicHash }) {
   const errors = [];
   const ids = new Set();
   // Each computer tool needs the explanation that shows in the app's "?" (in Portuguese and English)
@@ -183,7 +210,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize }
     if (item.poderes !== undefined && !sentences(item.poderes)) errors.push(`${where}: "poderes" precisa ter de 2 a 4 frases curtas`);
     if (item.en?.poderes !== undefined && !sentences(item.en.poderes)) errors.push(`${where}: "en.poderes" precisa ter de 2 a 4 frases curtas`);
     if (item.video !== undefined) errors.push(`${where}: "video" virou "videos" (lista com url, titulo, criador, canal e verificado)`);
-    errors.push(...validateVideos(item.videos, where), ...validatePreview(item.previa, where, { tamanho }));
+    errors.push(...validateVideos(item.videos, where), ...validatePreview(item.previa, where, { tamanho, conteudo, id: item.id }));
     const check = INSTALL_TYPES[item.i?.t];
     if (!check) errors.push(`${where}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!check(item.i)) errors.push(`${where}: instalação "${item.i.t}" incompleta`);
@@ -204,7 +231,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize }
     for (const id of p.mods || []) if (!ids.has(id)) errors.push(`pack ${p.id}: item "${id}" não existe`);
     if (catalogo.temas && !catalogo.temas[p.tema]) errors.push(`pack ${p.id}: tema desconhecido "${p.tema}"`);
     if (p.rede !== undefined) errors.push(`pack ${p.id}: "rede" vale só para itens`);
-    errors.push(...validateVideos(p.videos, `pack ${p.id}`), ...validatePreview(p.previa, `pack ${p.id}`, { tamanho }));
+    errors.push(...validateVideos(p.videos, `pack ${p.id}`), ...validatePreview(p.previa, `pack ${p.id}`, { tamanho, conteudo, id: p.id }));
     errors.push(...validateAdvanced(p, `pack ${p.id}`));
   }
   return errors;
