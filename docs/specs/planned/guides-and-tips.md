@@ -13,10 +13,10 @@ R1. `data/catalogo.json` gains `tiposInfo`, one text per `tipos` key, and `en.ti
 R2. The drawer shows the "Como funciona" ("How it works") block with `tiposInfo[kind]` in the screen's language. A catalog without `tiposInfo`, or without the `kind` key, has no block and no error.
 
 **What changes on the computer**
-R3. `guiaDoItem(item, { os, base, home })` (`packages/core/src/guia.ts`, new, no `node:*`) calls `itemSteps` (`packages/core/src/plan.ts:69`), the same code as the plan, and returns `{ status, efeitos, disco, acesso, leu }`. It does not read the disk, does not use the network and does not run anything. It passes `{TORCH}` as `torch`: the plan is what chooses.
+R3. `guiaDoItem(item, { os, base, home })` (`packages/core/src/guia.ts`, new, no `node:*`) calls `itemSteps` (`packages/core/src/plan.ts:76`), the same code as the plan, and returns `{ status, efeitos, disco, acesso, leu }`. It does not read the disk, does not use the network and does not run anything. It passes `{TORCH}` as `torch`: the plan is what chooses.
 R4. `efeitos` has one effect per step, in order. `pasta` (`mkdir`; `git clone` with `unlessExists`: `caminho` and, for the clone, `de`), `plugin` and `marketplace` (`claude plugin install` and `claude plugin marketplace add`: `nome`), `conector` (`claude mcp add`: `nome` through `nomeMcp` and `lancamento`, the text after ` -- ` or, for `--transport`, the URL), `programa` (`npm install -g` or `--global`, `uv tool install`, `uv pip install`: `cmd`), `instalador` (`exec` of `powershell` or `bash`: the `linha` that downloads and runs), `pagina` (`open`: `url`), `manual` (`msg`, only with `status` `manual`: `texto`) and `comando` (any other `shell`: `cmd`). `uv venv` and `msg` outside `manual` produce no effect. A step that no case recognizes becomes `comando`: it never disappears.
 R5. `conector` and `comando` keep the text as the step has it (on Windows, with `cmd /c` before `npx`). The screen does not hide `@latest` or a missing version; pinning the version belongs to `planned/security-phase-2.md` R4.
-R6. `status` `skip` gives empty `efeitos` and the screen says "sem versão para <sistema>" (`TXT.noOs`, `packages/core/src/plan.ts:41`). `status` `manual` makes the screen say the install is done by the user.
+R6. `status` `skip` gives empty `efeitos` and the screen says "sem versão para <sistema>" (`TXT.noOs`, `packages/core/src/plan.ts:48`). `status` `manual` makes the screen say the install is done by the user.
 R7. `disco` is the item's `disco` field (GB, greater than 0), otherwise `null`. `acesso` is the `acesso` field when it is `conta`, `chave` or `pago`, otherwise `null`.
 
 **What the check read**
@@ -37,7 +37,7 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 
 ## Files
 
-- `packages/core/src/guia.ts` (new) — `guiaDoItem` (R3 to R8); `packages/core/src/plan.ts:69` — `itemSteps`, the source of the effects
+- `packages/core/src/guia.ts` (new) — `guiaDoItem` (R3 to R8); `packages/core/src/plan.ts:76` — `itemSteps`, the source of the effects
 - `packages/core/src/controlador/catalogo.ts:14` — `nomeMcp`, which becomes exported (R4)
 - `packages/core/src/controlador/explicar.ts` (new) — files that change and security count (R15, R16); `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil`, base of the new `explicarPerfil`
 - `packages/cli/src/commands/perfil.ts:36` and `packages/cli/src/args.ts:82` — `--explicar` (R14)

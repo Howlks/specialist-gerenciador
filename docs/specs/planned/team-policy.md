@@ -36,7 +36,7 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent instalar <ids>`,
 - Built in two PRs: PR1 in the core and the terminal (R1 to R9, R13 to R15); PR2 in the agent and the window (R10 to R12).
 - `packages/core/src/politica.ts` (new) — format, validation and evaluation (R2, R3, R6); pure, like `plan.ts`, which also runs in the browser
 - `packages/core/src/node/politica.ts` (new) — finds and reads the files (R1, R4)
-- `packages/core/src/plan.ts:206` — `PlanOptions.politica`; `:246` — `buildPlan` and `recusados` (R7); `:138` — `PlannedItem`
+- `packages/core/src/plan.ts:213` — `PlanOptions.politica`; `:253` — `buildPlan` and `recusados` (R7); `:145` — `PlannedItem`
 - `packages/cli/src/commands/install.ts:68` — calls `buildPlan` with the policy; `:85` — the rejection before printing the plan (R8)
 - `packages/cli/src/commands/politica.ts` (new) — the command (R13 to R15); `packages/cli/src/args.ts:9` and `:11` — command and alias; `packages/cli/src/run.ts:55` — dispatch
 - `packages/cli/src/mcp/tools.ts:266` — `install_plan`; `:291` — `open_in_app` (R9)
@@ -55,10 +55,10 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent instalar <ids>`,
 
 ## Known failures
 
-- Nothing filters the catalog: `buildPlan` builds a plan for any id (`packages/core/src/plan.ts:246`), the agent installs with the key (`apps/manager/src/agent/rpc.ts:118`) and `open_in_app` sends any id (`packages/cli/src/mcp/tools.ts:291`).
+- Nothing filters the catalog: `buildPlan` builds a plan for any id (`packages/core/src/plan.ts:253`), the agent installs with the key (`apps/manager/src/agent/rpc.ts:118`) and `open_in_app` sends any id (`packages/cli/src/mcp/tools.ts:291`).
 - The controller does not read a policy: `planoPerfil` (`packages/core/src/node/controlador/controlador.ts:205`) and `devolver` (`:384`) enable a forbidden item, and `guardar` (`:339`) and the profile stash a required item. The `fixos` are raw strings (`core/controller-profiles.md`, Known failures).
 - The agent only receives ids: `/api/pedido` does not carry the project folder (`apps/manager/src/agent/server.ts:383`), so the project policy does not apply in the window.
-- The owner comes from `repo`, but seven items install from another repository (`security-phase-2.md`, Known failures) and `repo` and `skilldir` clone `i.url` (`packages/core/src/plan.ts:118`, `:128`): `donos` may not be the real source's owner.
+- The owner comes from `repo`, but seven items install from another repository (`security-phase-2.md`, Known failures) and `repo` and `skilldir` clone `i.url` (`packages/core/src/plan.ts:125`, `:135`): `donos` may not be the real source's owner.
 - The only history of what was installed is the `tarefa` line of each job in the agent log (`manager/log.md` R8), which rotates at 1 MB, and `agente remover --tudo` deletes `~/.specialist-agent` (`packages/cli/src/agent/installation.ts:583`).
 - Outside this spec: the project policy in the window. The agent only reads the machine one (R1); carrying the project folder in `/api/pedido` (`abrir` and `open_in_app`) so the agent reads the file there needs a request that carries an outside path, and is left for its own spec, not written yet, after `planned/profiles-screen.md`, owner of the profile `/api/pedido`.
 - Outside this spec: the context controller obeying the policy (a forbidden item is not enabled nor restored from the library; a required item is not stashed nor included in `guardar --todos`). Its own spec, not written yet, on `core/controller-profiles.md`; until then `perfil fixar <ids>` covers the required item.

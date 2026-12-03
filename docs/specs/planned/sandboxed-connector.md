@@ -41,7 +41,7 @@ R21. System reads, read-only, per system: on Mac, `/usr`, `/bin`, `/System`, `/L
 
 - `packages/core/src/isolamento.ts` (new) — `Limites` type, validation of R1 to R5 and of R18 (network list on Linux) and building the flags of R12; no disk access, because the plan runs in the browser
 - `packages/core/src/node/isolamento.ts` (new) — checks existing folder, links and root (R3)
-- `packages/core/src/plan.ts:84` — `case 'cmd'` wraps `claude mcp add` and adds the step of R20 (R12, R13); `:138` — `PlannedItem` gets `limites`; `:206` — `PlanOptions` gets `isolar` and `podeIsolar` (R14)
+- `packages/core/src/plan.ts:91` — `case 'cmd'` wraps `claude mcp add` and adds the step of R20 (R12, R13); `:145` — `PlannedItem` gets `limites`; `:213` — `PlanOptions` gets `isolar` and `podeIsolar` (R14)
 - `packages/cli/src/commands/isolar.ts` (new) — the launcher (R6 to R11)
 - `packages/cli/src/isolamento/` (new) — `macos.ts` (`sandbox-exec` profile), `linux.ts` (`bwrap` arguments), `proxy.ts` (R19), `disponivel.ts` (R14, R18)
 - `packages/cli/src/args.ts:9`, `:21`, `:62`, `:68` — command, alias `isolate`, flags with a value and flags per command; `packages/cli/src/run.ts:78` — routes the command
@@ -59,11 +59,11 @@ R21. System reads, read-only, per system: on Mac, `/usr`, `/bin`, `/System`, `/L
 
 ## Known failures
 
-- No code sandboxes: the catalog command becomes `claude mcp add --scope user <nome> -- npx -y <pacote>` (`packages/core/src/plan.ts:80`, `:85`), and the program inherits the variables, network and folders of the AI that opens it.
+- No code sandboxes: the catalog command becomes `claude mcp add --scope user <nome> -- npx -y <pacote>` (`packages/core/src/plan.ts:87`, `:92`), and the program inherits the variables, network and folders of the AI that opens it.
 - Measurement opens the connector without limits and with the whole environment (`packages/core/src/node/controlador/medir.ts:16-17`).
 - The catalog does not pin versions (`data/catalogo.json:597`, `:3080`): until `planned/security-phase-2.md` R4 applies, R20 leaves every catalog connector as `skip`.
 - The manager builds the plan with ids only (`apps/manager/src/agent/ops.ts:58`): from the window and from the MCP connector, the connector goes in without limits.
-- The catalog only registers connectors in Claude Code (`claude mcp add`); Cursor and Codex do not have that path (`packages/core/src/plan.ts:85`).
+- The catalog only registers connectors in Claude Code (`claude mcp add`); Cursor and Codex do not have that path (`packages/core/src/plan.ts:92`).
 - `remnux` asks a Docker container to do the work (`data/catalogo.json:7489`): the limit applies to the connector process, not to the container.
 - The launcher arrives through `npx -y specialist-agent`, without a pinned version, like today's connector (`packages/core/src/controlador/roteador.ts:27`).
 - suspected: `npx --offline` starts only with the `npm cache add` done beforehand, and the Ubuntu runner's `bwrap` may deny user namespaces without the AppArmor tweak; the "Mechanism" test decides, and if it fails, rule R20 or R18 changes before building.

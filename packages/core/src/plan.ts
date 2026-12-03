@@ -33,6 +33,13 @@ export const hasTorch = (m: Pick<CatalogItem, 'i' | 'run'>) => /\{TORCH\}/.test(
 /** On Windows the commands run in cmd, which does not understand single quotes. */
 export const cmdQuotes = (cmd: string) => cmd.replace(/'([^'"]*)'/g, '"$1"')
 
+/**
+ * The `uv pip install` of a `pip` item. `pkgs` is a shell fragment (`"kokoro>=0.9.4" soundfile`), so it goes as is, with the
+ * Windows quotes of `cmdQuotes`. The install and the manager's update use this same command.
+ */
+export const pipInstallCmd = (pkgs: string, os: OS, { upgrade = false }: { upgrade?: boolean } = {}) =>
+  (os === 'win' ? cmdQuotes : String)(`uv pip install ${upgrade ? '--upgrade ' : ''}--torch-backend=auto ${pkgs}`)
+
 /** On Windows, an MCP connector that runs with npx needs "cmd /c" in front (Claude Code recommendation). */
 export const winMcp = (cmd: string) => cmd.replace(/^(claude mcp add\b.*?\s--\s+)(npx\s)/, '$1cmd /c $2')
 
@@ -110,7 +117,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     case 'pip': {
       const dir = join(base, i.dir!)
       steps.push({ type: 'mkdir', path: dir }, uvVenv(dir))
-      steps.push({ type: 'shell', cmd: (os === 'win' ? cmdQuotes : String)('uv pip install --torch-backend=auto ' + i.pkgs), cwd: dir })
+      steps.push({ type: 'shell', cmd: pipInstallCmd(i.pkgs!, os), cwd: dir })
       break
     }
     case 'repo': {

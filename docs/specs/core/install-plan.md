@@ -16,7 +16,7 @@ R5. `cmd`: one `shell` step per command, in the base folder.
 R6. `one`: PowerShell with `-ExecutionPolicy Bypass` on Windows; `bash -c` on Mac and Linux. On Windows the line uses `win`; on Mac and Linux, `mac`.
 R7. `one` with `brew` on Linux without Homebrew becomes a manual step with the instruction.
 R8. `open`: on Windows it uses the `win` URL (or the `mac` one, if missing); on Mac and Linux, the `mac` one (or the `win` one). With a URL, there is an `open` step and the message "Abri a página do {nome}." followed by `msg` or, without `msg`, by "Baixe e instale por lá.". Without a URL, only that message. `info`: only the `msg`.
-R9. `pip`: creates the folder, `uv venv --python 3.11 --allow-existing`, `uv pip install --torch-backend=auto <pkgs>`.
+R9. `pip`: creates the folder, `uv venv --python 3.11 --allow-existing`, `uv pip install --torch-backend=auto <pkgs>` (`pipInstallCmd`, which the manager's update also uses, with `--upgrade`).
 R10. `repo`: `git clone --depth 1 <url> <dir>` in the base folder, with `unlessExists` on the item's folder and `cloneOf` with the `url`. Then, in the item's folder: `uv venv` if `venv`; `uv pip install --torch-backend=auto .` if `pipLocal`; one `shell` step per `all` command, with `{TORCH}` replaced. Finally the message: `msgWin` or `msg` on Windows; `msgMac` or `msg` on Mac and Linux.
 R11. `skilldir`: `git clone --depth 1` into `~/.claude/skills/<dir>`, with `unlessExists` on that folder and `cloneOf` with the `url`.
 R12. On Windows, the `shell` steps of `cmd` and `repo.all` go through `winMcp` and `cmdQuotes`: `claude mcp add ... -- npx` gets `cmd /c` before `npx` and single quotes become double quotes. `pip` goes only through `cmdQuotes`. The `one` line goes through neither.
@@ -35,10 +35,10 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 
 ## Files
 
-- `packages/core/src/plan.ts:69` — `itemSteps`
+- `packages/core/src/plan.ts:76` — `itemSteps`
 - `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:160` — `planNotices`; `:181` — `planWarnings`
-- `packages/core/src/plan.ts:246` — `buildPlan`
+- `packages/core/src/plan.ts:167` — `planNotices`; `:188` — `planWarnings`
+- `packages/core/src/plan.ts:253` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
 - `packages/core/src/catalog.ts:260` — `isNew`; `:263` — `securityLevel`
 - `packages/core/src/types.ts:132` — type `Step`

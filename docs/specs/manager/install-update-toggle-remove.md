@@ -13,7 +13,7 @@ R2. A step with `sudo` or with the Homebrew installer does not run in the window
 R3. `plan` returns the plan without the functions, for the window to show before confirming. It carries items, prerequisites, the core warnings (type and ids, `planNotices`), `torch` and base folder.
 R4. Update plugin: `claude plugin marketplace update <mkt>` (3 min) and `claude plugin update <id> --json` (5 min). Marketplaces `builtin` and `skills-dir` skip the first one. If the first one fails (or `claude` is missing), the step fails with its output and `plugin update` does not run.
 R5. If the marketplace asks to run a command, the job stops and shows the command and the sha256. With the acceptance, it runs again with `--accept-command <valor>`. Without the acceptance, the step fails.
-R6. Update skill: `git -C <pasta real> pull --ff-only`. Folder with a remote: `git -C <pasta> pull --ff-only`, without resolving the link. Then, `pip` item: `uv pip install --upgrade --torch-backend=auto <pkgs>`; `repo` item: the item's `shell` and `exec` steps that are not `git`, with the PC's `torch`.
+R6. Update skill: `git -C <pasta real> pull --ff-only`. Folder with a remote: `git -C <pasta> pull --ff-only`, without resolving the link. Then, `pip` item: `uv pip install --upgrade --torch-backend=auto <pkgs>`, the same command as the install (`pipInstallCmd`, `packages/core/src/plan.ts:40`): `<pkgs>` is the catalog's shell fragment, with the Windows quotes, as in `core/install-plan.md` R9 and R12; `repo` item: the item's `shell` and `exec` steps that are not `git`, with the PC's `torch`.
 R7. Update app: `npm install -g <pacote>@latest` (npm) or the item's install steps, with the PC's `torch`, as in R6.
 R8. Before updating, the agent saves the version in use (see `rollback-skip-whats-new.md`).
 R9. Enable and disable plugin: `claude plugin enable|disable <id> --json`. Without `claude`, it writes `enabledPlugins[id]` in `~/.claude/settings.json`.
@@ -42,7 +42,7 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 
 - `apps/manager/tests/agent/core.test.ts` — disable skill and connector and restore them the same; a step with a password becomes "copie e rode" (copy and run); plan in English; `:384` — unreadable file is not rewritten, `.sa-bak` copy and `disabled/mcp.json` with mode 600 (R11, R18).
 - `apps/manager/tests/agent/atomic-write.test.ts` — moving the skill folder to another disk with a copy that fails midway, the copy in progress out of the folders list, and the source that is not removed after the copy, with the log line in both languages (R10).
-- `apps/manager/tests/agent/install-plan.test.ts` — updating an app with `{TORCH}` uses `cuda` on an NVIDIA PC (R7); the plan carries the core warnings (R3).
+- `apps/manager/tests/agent/install-plan.test.ts` — updating an app with `{TORCH}` uses `cuda` on an NVIDIA PC (R7); the plan carries the core warnings (R3); updating a `pip` folder runs the install's command, with the Windows quotes (R6).
 - `apps/manager/tests/agent/agent.test.ts:219` — with the trash waiting for the system, the other calls answer (R16).
 - `apps/manager/tests/agent/base-folder-and-removal.test.ts` — with the folder on another disk, on Linux and Mac, it goes to the `.sa-lixeira` next to it, without a copy; a folder in use is not touched; the Windows Recycle Bin checks disk, policy, configuration and size before deleting; the trash returns where the folder stayed, and the remove step puts in the log, in both languages, the line with that path (R16); base folder entry outside the catalog, even a repository with a remote, without `can.remove` or `can.update` (R13); app without npm removable, with the steps and notes of each system (R14); `update` without `can.update` does not go into the queue (R17).
 - `apps/manager/tests/interface/base-folder-and-removal.test.ts` — the remove-app confirmation on each system and language (R14).
@@ -53,7 +53,6 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 ## Known failures
 
 - Nothing is pinned by commit or hash: install and update take the HEAD of the third-party repository. The security seal blocks nothing here.
-- The folder update `pip` builds the shell command with `pkgs` unquoted. `apps/manager/src/agent/ops.ts:109`
 - Outside the job, nothing shows the own folder nor the `.sa-lixeira` folders: after the job log leaves the Fila (Activity) screen, the user has nowhere to see what was kept there, and nothing cleans those folders (see `files-on-disk.md`). The remove-skill confirmation does not warn that the folder may go there. `apps/manager/src/agent/ops.ts:155`, `apps/manager/src/agent/rpc.ts:103`
 - `removeMcp` deletes the saved copy before `mcp remove`. If the command fails, the copy is already lost. `apps/manager/src/agent/claude.ts:307`
 - The agent does not check whether the acceptance value is the sha256 shown; it trusts the window. `apps/manager/src/agent/rpc.ts:207`, `apps/manager/src/agent/jobs.ts:174`, `apps/manager/src/interface/src/features/activity/JobCard.tsx:62`

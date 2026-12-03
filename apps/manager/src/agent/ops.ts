@@ -2,7 +2,7 @@
 import { join } from 'node:path'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
-import { buildPlan, itemSteps } from '@specialist-agent/core/plan'
+import { buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
 import { ErroOrigemFicou } from '@specialist-agent/core/node/controlador/arquivos'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
@@ -106,7 +106,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     if (e.source === 'folder') {
       const steps = [header]
       if (e.remote) steps.push({ k: 'exec', file: 'git', args: ['-C', e.path || '', 'pull', '--ff-only'], label: T.pull })
-      if (m && m.i.t === 'pip') steps.push({ k: 'shell', cmd: `uv pip install --upgrade --torch-backend=auto ${m.i.pkgs}`, cwd: e.path || undefined, label: T.deps })
+      if (m && m.i.t === 'pip') steps.push({ k: 'shell', cmd: pipInstallCmd(m.i.pkgs!, ctx.os, { upgrade: true }), cwd: e.path || undefined, label: T.deps })
       else if (m && m.i.t === 'repo') {
         repoSteps(m, lang, torchFor(ctx.os, pc))
           .filter((s) => s.type === 'shell' || (s.type === 'exec' && s.file !== 'git'))

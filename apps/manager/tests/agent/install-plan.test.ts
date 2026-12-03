@@ -42,6 +42,19 @@ test('updating a program with {TORCH} uses the wheel of the PC\'s GPU, like the 
   expect(cmds(null)).toContain('--torch-backend=cpu')
 })
 
+test('updating a pip folder runs the same command as installing it, with the Windows quotes (R6)', () => {
+  const ctx = createEnv({ home: tmp(), os: 'win', env: {} })
+  const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+  const base = cat.itens[0]!
+  const m = { ...base, id: 'voz', os: { win: true, mac: true, linux: true }, i: { t: 'pip', dir: 'voz', pkgs: "'a>=1' b" } } as CatalogItem
+  const e = { key: 'folder:voz', source: 'folder', id: 'voz', name: 'Voz', itemId: 'voz', path: join(ctx.base, 'voz') } as Entry
+  const update = ops.updateSteps(e, m, { lang: 'pt', pc: null }).find((s) => s.k === 'shell')!
+  const install = buildPlan(['voz'], { ...cat, itens: [m] }, indexCatalog({ ...cat, itens: [m] }), { os: 'win', base: ctx.base, home: ctx.home, pc: null })
+  const installCmd = install.items[0]!.steps.find((s) => s.type === 'shell')!
+  expect(update.cmd).toBe('uv pip install --upgrade --torch-backend=auto "a>=1" b')
+  expect(installCmd.type === 'shell' && installCmd.cmd).toBe('uv pip install --torch-backend=auto "a>=1" b')
+})
+
 test('the plan delivered to the window carries the core warnings, with the ids of each', () => {
   const { ctx, ops } = opsFor()
   const index = indexCatalog(cat)

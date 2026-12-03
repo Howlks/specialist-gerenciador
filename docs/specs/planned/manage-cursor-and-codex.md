@@ -44,7 +44,7 @@ R21. `core/controller-adapters.md` gains R24 with the AI vocabulary: `claude` is
 ## Files
 
 - new: `packages/core/src/receita-ia.ts` — skill and connector recipe per AI, pure (R10 to R12, R14)
-- `packages/core/src/plan.ts:69`, `:246` — `itemSteps` and `buildPlan` with `ia`; `packages/core/src/types.ts:132` — `Step` gains `mcp`; `packages/core/src/prereqs.ts:12` — `need` without `claude` (R10 to R14)
+- `packages/core/src/plan.ts:76`, `:253` — `itemSteps` and `buildPlan` with `ia`; `packages/core/src/types.ts:132` — `Step` gains `mcp`; `packages/core/src/prereqs.ts:12` — `need` without `claude` (R10 to R14)
 - `packages/core/src/node/controlador/biblioteca.ts:268` — `registrar` next to `criar` (R13); new: `packages/core/src/node/controlador/remover.ts` — `removerConector` and the terminal trash (R8, R9)
 - `packages/core/src/node/controlador/controlador.ts:236`, `:339`, `:384` — `semRoteador` in `executar`, `guardar` and `devolver` (R5)
 - `apps/manager/src/agent/other-ais.ts` (new in the previous spec) — starts reading `universo` (R1, R2, R18)
@@ -62,7 +62,7 @@ R21. `core/controller-adapters.md` gains R24 with the AI vocabulary: `claude` is
 
 ## Known failures
 
-- Today's recipe is Claude Code only: `-a claude-code` in the data, `skilldir` in `~/.claude/skills` and `claude mcp add` (`packages/core/src/plan.ts:85`, `:127`). With the current catalog, 7 of the 12 skills and 12 of the 20 connectors have a recipe for the other AIs.
+- Today's recipe is Claude Code only: `-a claude-code` in the data, `skilldir` in `~/.claude/skills` and `claude mcp add` (`packages/core/src/plan.ts:92`, `:134`). With the current catalog, 7 of the 12 skills and 12 of the 20 connectors have a recipe for the other AIs.
 - `Step` has no step that writes AI configuration (`packages/core/src/types.ts:132`), and `toJobStep` and `runStep` do not know one (`apps/manager/src/agent/ops.ts:22`, `packages/cli/src/install/execute.ts:61`).
 - `toggleSteps` and `removeSteps` decide only by `source` (`apps/manager/src/agent/ops.ts:122`, `:146`): a Cursor `mcp` entry would run `claude mcp remove`.
 - `executar` always calls `garantirRoteador` or `removerCriados` (`packages/core/src/node/controlador/controlador.ts:266-269`), and `removerCriados` deletes what matches the created value (`packages/core/src/node/controlador/biblioteca.ts:339`): hence R5 and R13.
