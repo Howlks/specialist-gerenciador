@@ -58,6 +58,7 @@ R17. `atual.json` and `iniciar.mjs` are always written to a temporary file, flus
 
 ## Known failures
 
+- The self-update does not refresh the agent's own Node (`~/.specialist-agent/node`); only the website installer does (`site/installers.md` R4), so an install that only gets self-updates stays on the Node it was installed with.
 - No signing: trust is the website's sha256 plus the Releases URL. Whoever controls the website and the Release gets through.
 - Depends on the domain being up and on the Release being public. With a private repository, the download fails.
 - The download still sits whole in memory (up to the 150 MB cap).

@@ -5,7 +5,7 @@
 ## What it does
 Shows the security seal of each item, with the checks and the findings of the daily check.
 It also generates the "Instalar com Specialist Agent" ("Install with Specialist Agent") seal for the README of other projects.
-The site only shows: the calculation is done by `scripts/security.mjs` (operations spec).
+The site only shows: the calculation is done by `scripts/security.mjs` (operations spec). The commit shown is the one scanned, while installing takes the current `HEAD` (pinning it is in `planned/security-phase-2.md`), and only some items get their content scanned; the rest get package findings only (`planned/full-catalog-scan.md`).
 
 ## Rules
 ### Security seal
