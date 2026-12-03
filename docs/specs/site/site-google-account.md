@@ -1,6 +1,6 @@
 # Google account on the site
 
-> Status: partial · Area: site
+> Status: ready · Area: site
 
 ## What it does
 
@@ -20,7 +20,7 @@ R5. It syncs: on sign-in, on opening the page with a valid session, when focus r
 R6. The site sends the profile stored from the last sync (computers, web submissions and the old `idioma` field, which nothing writes) with My setup on top. On the site, only the choices change. The merge is item by item: the latest change wins.
 R7. After the merge, the local setup becomes the profile list, filtered by the catalog. A choice whose id this catalog does not know (added by a device with a newer catalog) stays as it is in the profile that goes to Drive: it never reaches the local setup, so it is not turned off.
 R8. The file on Drive is `specialist-agent.json`. On read: up to 3000 choices and 24 devices, and removal marks older than 120 days disappear. The merge and every change keep the same limits, so the site never writes past them (`core/synced-profile-and-drive.md` R2). Duplicate copies of the file are merged into the most recent one and the others are deleted. A 401 marks the session as expired, because the token model cannot renew without a click: no retry with the same token, the `sem-login` toast and "Sincronizar" show (`core/synced-profile-and-drive.md` R14).
-R9. Stored in the browser: `localStorage['sa-conta']` (user, token and expiry) and `localStorage['sa-perfil']` (last profile).
+R9. Stored in the browser: `localStorage['sa-conta']` (user, token and expiry) and `localStorage['sa-perfil']` (last profile). The token is stored in plain text: it lasts about one hour and only reaches the app's Drive folder. Any script running on the site's origin can read it, so the content policy (R16) is the defense.
 R10. With the profile stored, the computers keep showing after the token expires.
 R11. "Seus computadores" ("Your computers"): name, system, last seen, manager version and installed items.
 R12. An item installed on one computer gets the mark "Instalado no (nome do PC)" ("Installed on (PC name)"); on 2 or more, "Instalado em {n} computadores" ("Installed on {n} computers"), with the names in the tooltip. It counts as `instalado` in the filter.
@@ -34,6 +34,7 @@ R19. When the page opens, the Google script starts loading right away. With no r
 R20. A new sign-in uses `prompt: ''` and the last e-mail as `login_hint`: if the user already authorized, the popup opens and closes on its own.
 R21. The menu shows name, e-mail and the time of the last sync, or "nunca" before the first one.
 R22. The privacy policy gets the account section if `googleClientIdWeb` or `googleClientIdDesktop` is filled in.
+R23. An item disabled on a computer (`ativo: false`) is still on its disk, so it counts as installed in the mark and in the `instalado` filter; the computers window shows it as off.
 
 ## Files
 
@@ -58,5 +59,4 @@ R22. The privacy policy gets the account section if `googleClientIdWeb` or `goog
 
 ## Known failures
 
-- suspected: an item disabled (`ativo: false`) on a computer counts as installed in the mark and in the filter. `packages/sync/src/profile.ts:315`
-- The access token is stored in plain text in `localStorage['sa-conta']`. `packages/sync/src/web.ts:132`
+None.

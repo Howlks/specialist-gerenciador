@@ -57,7 +57,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Community](site/community.md) — partial
 - [Explore and filters](site/explore-and-filters.md)
 - [Find your pack](site/find-your-pack.md)
-- [Google account on the site](site/site-google-account.md) — partial
+- [Google account on the site](site/site-google-account.md)
 - [Installers (`instalar.ps1` and `instalar.sh`)](site/installers.md)
 - [Item drawer](site/item-drawer.md)
 - [Language](site/language.md)
@@ -120,7 +120,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Controller: profiles](core/controller-profiles.md)
 - [Controller: router and suggestion by task](core/controller-router-and-suggestion.md) — partial
 - [Google sign-in](core/google-login.md)
-- [Hardware and verdict](core/hardware-and-verdict.md) — partial
+- [Hardware and verdict](core/hardware-and-verdict.md)
 - [Install plan](core/install-plan.md)
 - [MCP connector](core/mcp-connector.md)
 - [Media: preview and creator videos](core/media.md) — partial

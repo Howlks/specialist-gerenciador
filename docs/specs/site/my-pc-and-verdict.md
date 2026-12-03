@@ -6,6 +6,7 @@
 Detects the user's computer in the browser and says, for each item, whether it runs on that PC.
 The verdict rule is the core's (`verdictCode` in `packages/core/src/hardware.ts`); the site turns each code into its own texts in Portuguese and English.
 The user can correct the data by hand. Nothing leaves the browser.
+Detection is an estimate: a browser that hides the GPU name leaves the PC unknown until the user sets it.
 The GPU tables live in `packages/core/src/hardware.ts` (`GPU_TABLES`), shared with the terminal, and need a new row per generation.
 
 ## Rules
@@ -36,6 +37,7 @@ R24. The top pill shows the model and memory (`RTX 3060 · 12 GB`), the phone te
 R25. A program (`env` with `app`) on a phone is `none`, with the `vd.pcT` text.
 R26. A pack summary is the worst case among its items (`no`, then `none`, `slow`, `ok`). `addon` counts as `ok`.
 R27. A GPU name with an Apple chip number (`M1` to `M9`, the core's `APPLE_CHIP`) and without Intel or Radeon is `apple`. "Apple GPU" alone, which Safari shows on every Mac (Intel ones included), leaves the brand unknown.
+R28. The long description (window and cards) joins with ` · `: the GPU model or the long brand name, the video memory (`pc.noVram` when 0; left out on Apple or when unknown), the RAM or `pc.noRam`, and the system. An unknown PC shows `pc.tell`.
 
 ## Files
 - `apps/web/src/features/my-pc/detection.ts:25` — automatic detection
@@ -44,7 +46,7 @@ R27. A GPU name with an Apple chip number (`M1` to `M9`, the core's `APPLE_CHIP`
 - `apps/web/src/features/my-pc/verdict.ts:27` — `TEXTS`, the site's title and text for each verdict code; `:53` `verdict`; `:60` pack summary
 - `apps/web/src/features/my-pc/PCDialog.tsx:20` — change a field by hand; `:39` — `withDetection`, detect again
 - `apps/web/src/features/my-pc/usePC.ts:23` — detection on page open
-- `apps/web/src/features/my-pc/pc.ts:6` — known PC and short and long descriptions
+- `apps/web/src/features/my-pc/pc.ts:6` — known PC and short and long descriptions; `:23` — `longPc` (R28)
 - `apps/web/src/features/my-pc/PCPill.tsx:8` — top pill
 
 ## Tests
@@ -53,8 +55,8 @@ R27. A GPU name with an Apple chip number (`M1` to `M9`, the core's `APPLE_CHIP`
 - `apps/web/test/logic.test.ts:126` — every catalog item on 7 PCs (phone, Mac without RAM and unknown PC included): the same verdict and the same Portuguese texts as the core
 - `apps/web/test/components.test.tsx:207` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
 - `packages/core/test/core.test.ts:250` — the phone (R25) and the `req.from` chain in the core
+- `apps/web/test/logic.test.ts:150` — the short description and part of the long one (R24, R28): only the system name is checked
 - No test of detection on page open or of `addon` with `req.from`.
 
 ## Known failures
-- Detection is an estimate: a browser that hides the GPU name leaves the PC as "não sei" ("I don't know").
-- The long PC description has no spec (`apps/web/src/features/my-pc/pc.ts:23`).
+None.

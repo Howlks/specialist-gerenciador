@@ -12,7 +12,7 @@ R2. Dependencies are resolved by the core package: each one comes before whateve
 R3. Groups: Claude Code on the PC (item without `app`), programs (`app`), Claude in the browser (`chat`) and Claude Code on the web (`ccweb`). An item can show in more than one.
 R4. The header shows the total with dependencies and how many are already installed.
 R5. "Limpar" ("Clear") empties the setup without confirmation and closes the share box. "Desfazer" ("Undo") appears on the empty screen and only works until the user leaves the page.
-R6. Context weight: sums the `ctx` field of the items with `ccpc` and without `app`. Up to 4 is light, up to 8 is medium, above that is heavy. The meter goes from 4 to 100%, on a scale of 12.
+R6. Context weight: sums the hand-written `ctx` field (0 to 4, an estimate, not tokens) of the items with `ccpc` and without `app`; a measured meter belongs to `planned/advisor.md` R18. Up to 4 is light, up to 8 is medium, above that is heavy. The meter goes from 4 to 100%, on a scale of 12.
 R7. The weight meter only shows with some item that is not a program.
 R8. What goes to the installer: everything except what is installed. The "incluir instalados" box (`incl`) puts them back.
 R9. Panel warnings: advanced use, `risco` seal, does not run on the PC, runs slowly, no version for the system, downloads large models.
@@ -48,4 +48,4 @@ R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the dis
 - No test: the manager card in the setup (R10), the ruler (R12), Clear and Undo (R5).
 
 ## Known failures
-- The context weight is the sum of a manual catalog field, not a token measurement.
+None.
