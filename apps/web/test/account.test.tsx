@@ -63,7 +63,7 @@ describe('Google account', () => {
     expect(container.textContent).toBe('')
   })
 
-  it('signs in, merges the setup with Drive, shows the PC, deletes and signs out', async () => {
+  it('signs in, merges the setup with Drive, shows the PC and signs out', async () => {
     act(() => changeState((e) => ({ ...e, setup: ['superpowers'] })))
     render(
       <Providers config={config}>
@@ -78,15 +78,30 @@ describe('Google account', () => {
     expect(saved.escolhas.ollama.on).toBe(true)
     expect(screen.getByText('Instalado no PC de casa')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Apagar meus dados do Drive' }))
-    expect(screen.getByRole('alert').textContent).toMatch(/Apagar o arquivo/)
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Apagar do Drive' })))
-    await waitFor(() => expect(drive.arquivo()).toBeNull())
-    expect(drive.pedidos.some((p) => p.metodo === 'DELETE')).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: /Sua conta/ }))
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sair' })))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy())
     expect(drive.pedidos.some((p) => p.url.includes('/revoke'))).toBe(true)
+    expect(readState().setup).toEqual(['ollama', 'superpowers'])
+  })
+
+  it('deleting the Drive data also signs out, so returning to the tab does not write the file again', async () => {
+    act(() => changeState((e) => ({ ...e, setup: ['superpowers'] })))
+    render(<Providers config={config}><AccountButton /></Providers>)
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
+    await waitFor(() => expect(readState().setup).toEqual(['ollama', 'superpowers']))
+    fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Apagar meus dados do Drive' }))
+    expect(screen.getByRole('alert').textContent).toMatch(/Apagar o arquivo/)
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Apagar do Drive' })))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy())
+    expect(drive.arquivo()).toBeNull()
+    expect(drive.pedidos.some((p) => p.metodo === 'DELETE')).toBe(true)
+    expect(drive.pedidos.some((p) => p.url.includes('/revoke'))).toBe(true)
+    const before = drive.pedidos.length
+    await act(async () => window.dispatchEvent(new Event('focus')))
+    await act(async () => new Promise((r) => setTimeout(r, 50)))
+    expect(drive.pedidos.length).toBe(before)
+    expect(drive.arquivo()).toBeNull()
     expect(readState().setup).toEqual(['ollama', 'superpowers'])
   })
 

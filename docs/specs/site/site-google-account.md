@@ -25,7 +25,7 @@ R10. With the profile stored, the computers keep showing after the token expires
 R11. "Seus computadores" ("Your computers"): name, system, last seen, manager version and installed items.
 R12. An item installed on one computer gets the mark "Instalado no (nome do PC)" ("Installed on (PC name)"); on 2 or more, "Instalado em {n} computadores" ("Installed on {n} computers"), with the names in the tooltip. It counts as `instalado` in the filter.
 R13. "Sair" ("Sign out") revokes the token with Google and deletes `sa-conta` and `sa-perfil`. The local setup stays.
-R14. "Apagar meus dados do Drive" ("Delete my data from Drive") asks for confirmation on the page itself, deletes the file and the stored profile.
+R14. "Apagar meus dados do Drive" ("Delete my data from Drive") asks for confirmation on the page itself, deletes the file and the stored profile, and signs out as in R13, so no later sync writes the file again. If deleting fails, the session stays.
 R15. An account error becomes a 6 s toast. The `sem-login` error marks the session as expired.
 R16. The sign-in frame (`accounts.google.com`) is allowed in the content policy.
 R17. If the merge changes the local setup and a change came from another device, the `conta.recebido` toast shows.
@@ -48,15 +48,15 @@ R22. The privacy policy gets the account section if `googleClientIdWeb` or `goog
 
 ## Tests
 
-- `apps/web/test/account.test.tsx` — hidden without a client ID; sign in, merge, mark with 1 PC, delete and sign out; sync in 2 s
-- `apps/web/test/account.test.tsx:93` — the access expiring with the tab in focus shows "Sincronizar" with no focus event, while Drive does not answer
+- `apps/web/test/account.test.tsx` — hidden without a client ID; sign in, merge, mark with 1 PC and sign out; sync in 2 s
+- `apps/web/test/account.test.tsx:87` — deleting the Drive data revokes and signs out; returning to the tab writes nothing
+- `apps/web/test/account.test.tsx:108` — the access expiring with the tab in focus shows "Sincronizar" with no focus event, while Drive does not answer
 - `packages/sync/test/` — profile (count limits on the merge), Drive and sign-in
 - `packages/sync/test/login.test.ts:178` — a token refused after a 401 expires the session in every tab and keeps the last user
 - No test: mark with 2 or more PCs, tab switch.
 
 ## Known failures
 
-- After deleting, the session stays active. On the next focus or click on Sincronizar, the file comes back to Drive with the local setup (`apps/web/src/features/account/AccountProvider.tsx:119`, `packages/sync/src/drive.ts:158`).
 - An id that this site's catalog does not know is removed from the local setup and, on the next sync, goes out disabled to every device. `apps/web/src/features/account/sync.ts:30`, `packages/sync/src/profile.ts:278`
 - suspected: an item disabled (`ativo: false`) on a computer counts as installed in the mark and in the filter. `packages/sync/src/profile.ts:315`
 - The access token is stored in plain text in `localStorage['sa-conta']`. `packages/sync/src/web.ts:132`

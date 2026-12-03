@@ -161,18 +161,22 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
     notify(T.t('conta.saiu'))
   }, [login, notify, T])
 
+  // Deletes the Drive file and signs out as "Sair" does: a session left open would write the file again on the next sync.
   const apagar = useCallback(async () => {
     try {
       await createDrive({ token: (forceNew) => login.token(forceNew) }).apagar()
-      saveProfile(null)
-      setProfile(null)
-      ready.current = false
-      notify(T.t('conta.apagado'))
-      return true
     } catch (e) {
       error(e)
       return false
     }
+    await login.sair()
+    saveProfile(null)
+    setProfile(null)
+    setUser(null)
+    setActive(false)
+    ready.current = false
+    notify(T.t('conta.apagado'))
+    return true
   }, [login, notify, T, error])
 
   const byItem = useMemo(() => computersByItem(profile), [profile])
