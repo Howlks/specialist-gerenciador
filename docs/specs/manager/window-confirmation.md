@@ -16,7 +16,7 @@ R5. With no window connected, the agent opens a new window on the pending reques
 R6. With the key, the call puts the job in the queue and removes from the pending request the items it serves; with no item left, the request leaves, with the `request` `null` event to the windows (see `external-requests.md`, R16 and R19).
 R7. These do not ask for the key: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (returns `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync` and `accountFocus`. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` write something (the pending request, a downloaded file, Drive) and go on without a key: see the known failures.
 R8. Arguments checked before use: text of up to 500 characters, list of up to 200 texts of up to 200, settings by allowlist, `open` target with a single field (`url`, `path` or `reveal`, up to 2000). An invalid argument answers 400 `argumento`; the name of the check (`texto`, `lista`, `alvo`) only goes to the log, as a warning.
-R9. `toggle` and `remove` with a key that does not exist or without the permission (`can.toggle`, `can.remove`), and `rollback` without a saved version, answer 200 `null` before checking the window key: no 403 and no request.
+R9. `toggle` and `remove` with a key that does not exist or without the permission (`can.toggle`, `can.remove`), and `rollback` without a saved version, answer 200 `null` before checking the window key: no 403 and no request. With the key, a `rollback` that comes back `null` (no saved version, or no way to restore it) makes the window say "Não há mais uma versão anterior para voltar" (There is no previous version to roll back to anymore), not the generic error.
 R10. In the window, the 403 `confirmar` closes the open modal and shows the banner "Esta janela não foi aberta pelo atalho" (This window wasn't opened from the Specialist Agent shortcut), with the "Abrir o gerenciador" (Open the manager) button (`POST /api/nova-janela`).
 R11. A window marked as having no key stops opening pending requests: the new window is the one that confirms.
 R12. Confirmation modals in the window: install plan, remove, roll back, bulk action (remove, disable, enable, update) and delete from Drive. The modal does not replace the key: `accountErase` also asks for it (R1).
@@ -43,12 +43,11 @@ R17. When the call comes back empty because of the 403 `confirmar`, the window d
 ## Tests
 
 - `apps/manager/tests/agent/confirmation.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:184` and `:206` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:246` — each call keeps its own language and key.
-- `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:62` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17).
+- `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:62` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17); `:186` — a `rollback` with the key that comes back `null` says there is no previous version (R9).
 - `apps/manager/tests/agent/agent.test.ts:719` — an invalid argument answers 400 `argumento` and becomes a warning in the log (R8).
 
 ## Known failures
 
 - With no catalog id (a thing installed outside it in `update`, `toggle` and `remove`, or unknown ids in `install`), there is no pending request: only the 403 comes. `apps/manager/src/agent/rpc.ts:103`, `apps/manager/src/agent/controller.ts:228`
 - Without the key, `dismissRequest` clears the pending request, `updateDownload` writes the new version's file and `accountSync` and `accountFocus` write to Drive. They change little or only what the agent would do on its own, but the sentence "mudança pede a chave" (a change asks for the key) does not hold for them. `apps/manager/src/agent/rpc.ts`
-- `confirmRollback` with the key and an empty return (no steps or no previous version) shows only the generic error warning. `apps/manager/src/interface/src/state/request-actions.ts`
 - The key stays in the address's `localStorage`: a tab opened later on the same address, without the shortcut, inherits the key and confirms. `apps/manager/src/interface/src/api/http.ts:18`, `apps/manager/src/interface/src/api/http.ts:36`

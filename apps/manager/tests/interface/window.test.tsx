@@ -182,8 +182,8 @@ describe('403 "confirmar": the warning and the actions without the key (#131)', 
     expect(after.jobs).toBe(before.jobs)
     expect(after.scan).toBe(before.scan)
     expect(after.view).toBe('discover')
-    // Only a rollback with an empty return and no window bar warns (no steps or no previous version).
-    expect(after.toasts.map((t) => t.text)).toEqual(['Não consegui fazer isso agora.'])
+    // Only a rollback with an empty return and no window bar warns, saying there is no previous version (no steps or no version).
+    expect(after.toasts.map((t) => t.text)).toEqual(['Não há mais uma versão anterior para voltar.'])
   })
 
   test('an empty roll back version with the window banner already open does not warn again', async () => {
