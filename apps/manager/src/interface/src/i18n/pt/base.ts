@@ -73,6 +73,8 @@ export const base = {
   'v.limit': (n) => `Roda no limite. O ideal são ${n} GB de placa`,
   'v.ram': (n) => `Roda, mas o ideal são ${n} GB de RAM`,
   'v.ok': 'Roda bem no seu PC',
+  'v.macRam': 'Informe a memória do Mac',
+  'v.from': (name) => `Depende do ${name}.`,
   'vk.ok': 'Roda bem',
   'vk.slow': 'No limite',
   'vk.no': 'Não roda',

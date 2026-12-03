@@ -74,6 +74,8 @@ export const base = {
   'v.limit': (n) => `Runs at the limit. Ideally ${n} GB of graphics memory`,
   'v.ram': (n) => `Runs, but ideally with ${n} GB of RAM`,
   'v.ok': 'Runs well on your PC',
+  'v.macRam': "Enter your Mac's memory",
+  'v.from': (name) => `Depends on ${name}.`,
   'vk.ok': 'Runs well',
   'vk.slow': 'At the limit',
   'vk.no': "Won't run",

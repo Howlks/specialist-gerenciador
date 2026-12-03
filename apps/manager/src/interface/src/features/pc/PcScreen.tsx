@@ -51,7 +51,8 @@ export function PcBody() {
     )
   const h = hw.pc
   const gpu = !h?.brand ? t('pc.gpuUnknown') : h.brand === 'none' ? t('pc.noGpu') : h.name || h.brand
-  const vram = h?.brand === 'apple' ? t('pc.shared', Math.floor((h.ram || 0) * 0.65)) : h?.vram != null ? `${h.vram} GB` : '—'
+  // A Mac without RAM read has no shared memory to show (the verdict asks for the memory, as the core does).
+  const vram = h?.brand === 'apple' ? (h.ram != null ? t('pc.shared', Math.floor(h.ram * 0.65)) : '—') : h?.vram != null ? `${h.vram} GB` : '—'
   const apps = catalog.itens.filter((m) => m.env.includes('app') && (m.req?.v || m.req?.r))
   const by: Record<VerdictKind, number> = { ok: 0, slow: 0, no: 0, none: 0, addon: 0 }
   apps.forEach((m) => by[judge(m).k]++)

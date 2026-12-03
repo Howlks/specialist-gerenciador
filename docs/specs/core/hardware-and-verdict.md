@@ -4,7 +4,7 @@
 
 ## What it does
 
-Detects the computer's GPU and memory and says whether each item runs well on it. The rule is in `packages/core` and applies in the terminal (`pc`, `instalar`, `catalogo <id>`) and in the MCP connector (`check_pc`, `get_item`). The site and the manager have their own copies of the rule.
+Detects the computer's GPU and memory and says whether each item runs well on it. The rule is in `packages/core` and applies in the terminal (`pc`, `instalar`, `catalogo <id>`) and in the MCP connector (`check_pc`, `get_item`). The manager's window uses the same `verdict` and only writes its answer in the window's language; the site has its own copy of the rule.
 
 ## Rules
 
@@ -40,16 +40,14 @@ R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, a
 - `packages/cli/src/mcp/tools.ts:259` — `check_pc`; `:224` PC kept in the session
 - `apps/web/src/features/my-pc/verdict.ts:38` — copy of the verdict on the site
 - `apps/web/src/features/my-pc/detection.ts:25` — detection in the browser
-- `apps/manager/src/interface/src/lib/verdict.ts:12` — copy of the verdict in the manager
+- `apps/manager/src/interface/src/lib/verdict.ts:54` — the manager's window: this `verdict`, with its own text in Portuguese or English
 
 ## Tests
 
 - `packages/core/test/core.test.ts` — verdicts (the 1 GB minimum without `req.v`), detection per system with a fake `run` (the registry memory of a Windows card outside the table, and 4 GB with the note without it), overrides (`:275-276` brand change and `none`)
 - `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`; the site's verdict equal to the core's in 4 profiles (`:87-94`)
-- No test for the manager's copy.
+- `apps/manager/tests/interface/verdict.test.ts` — the manager's verdict equals this one for every catalog item on a set of PCs, a Mac with no RAM gives `none` (R11) and `req.from` says "Depende do" (R9).
 
 ## Known failures
 
-- The verdict exists in three hand-written copies (core, site and manager), and the repository rule asks for a single one, in `packages/core`.
-- The manager does not follow R11: a Mac with an Apple chip and no RAM gives `v = 0` and comes out `no` or the processor verdict, never `none` (`apps/manager/src/interface/src/lib/verdict.ts:19-22`). Today this is hard to reach, because the `hw-worker` fills in the RAM.
-- The manager does not follow the text of R9: it inherits the verdict without "Depende do" ("Depends on") (`apps/manager/src/interface/src/lib/verdict.ts:15`).
+- The verdict exists in two hand-written copies (core and site), and the repository rule asks for a single one, in `packages/core`.
