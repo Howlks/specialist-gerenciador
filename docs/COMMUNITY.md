@@ -17,7 +17,7 @@ Everything in the community happens for free, inside GitHub. The site only shows
 
 ## Security settings
 
-**Private vulnerability reporting** is on (**Settings > Code security > Private vulnerability reporting**). `SECURITY.md` and the issue form point to `https://github.com/Howlks/specialist-gerenciador/security/advisories/new`, which returns 404 if it is turned off. Still to do: turn on secret scanning with push protection, on the same screen.
+**Private vulnerability reporting** is on (**Settings > Code security > Private vulnerability reporting**). `SECURITY.md` and the issue form point to `https://github.com/Howlks/specialist-gerenciador/security/advisories/new`, which returns 404 if it is turned off. Secret scanning with push protection is on, on the same screen.
 
 ## Turn on Discussions
 

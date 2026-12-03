@@ -25,7 +25,7 @@ R10c. CodeQL (`javascript-typescript` and `actions`) and OpenSSF Scorecard in `c
 R10d. `id-token: write` exists only in the `npm` job (`.github/workflows/lancar-versao.yml:209`) and in the `scorecard` job (`.github/workflows/codigo.yml:42`).
 
 **What is missing**
-R12. There is no secret scanning in CI. The repository is public, and GitHub's secret scanning with push protection (free on public repositories) is still off.
+R12. There is no secret scanning in CI. GitHub's secret scanning with push protection (free on public repositories) is on: a push that carries a known secret is refused.
 R13. The `.tgz` and `SHA256SUMS.txt` are not signed (no cosign, no GitHub artifact attestation).
 R14. The `irm | iex` and `curl | sh` installers have no verification of their own: they rely on the site's HTTPS.
 R15. The feed and the file depend on the same GitHub account: whoever controls the repository can change both.
