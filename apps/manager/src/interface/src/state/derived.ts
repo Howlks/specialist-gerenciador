@@ -51,17 +51,21 @@ const hasInventory = (e: Entry) => {
   return !!inv && !!(inv.skills.length || inv.commands.length || inv.agents.length || inv.mcp.length)
 }
 
-/** Usage of an installed thing (usage.md, R9 and R10). */
-export function usageOf(e: Entry, tt: UsageTotals | null | undefined): { uses: number; last: string | null } | null {
+const connector = (s: string) => 'plugin:' + s.replace(/[^\w-]/g, '_') // connector: "<plugin>_<server>", as Claude Code calls it
+
+/** Usage of an installed thing (usage.md, R9 and R10). `installed` is the whole list, for the fallback of R9. */
+export function usageOf(e: Entry, tt: UsageTotals | null | undefined, installed: readonly Entry[] = []): { uses: number; last: string | null } | null {
   if (!tt) return null
   const keys = new Set<string>()
   if (e.source === 'plugin') {
     if (e.kind === 'mod' || !hasInventory(e)) return null
     const name = e.id.split('@')[0]
-    const connector = (s: string) => 'plugin:' + s.replace(/[^\w-]/g, '_') // connector: "<plugin>_<server>", as Claude Code calls it
-    // With no connector read in the inventory, any connector with the plugin name counts (fallback: a plugin in use does not become "sem uso").
+    // With no connector read in the inventory, any connector with the plugin name counts (fallback: a plugin in use does not become "sem uso"),
+    // except the keys of another installed plugin whose name starts with this one and "_": `plugin:meu_x_srv` is plugin meu_x's, not meu's.
     const fallback = !e.inventory?.mcp.length ? connector(name + '_') : null
-    for (const k of Object.keys(tt.last)) if (k.startsWith(`skill:${name}:`) || k.startsWith(`cmd:${name}:`) || k.startsWith(`agent:${name}:`) || (fallback && k.startsWith(fallback))) keys.add(k)
+    const longer = fallback ? installed.filter((x) => x.source === 'plugin').map((x) => connector(x.id.split('@')[0] + '_')).filter((p) => p.length > fallback.length && p.startsWith(fallback)) : []
+    const fromFallback = (k: string) => !!fallback && k.startsWith(fallback) && !longer.some((p) => k.startsWith(p))
+    for (const k of Object.keys(tt.last)) if (k.startsWith(`skill:${name}:`) || k.startsWith(`cmd:${name}:`) || k.startsWith(`agent:${name}:`) || fromFallback(k)) keys.add(k)
     for (const s of e.inventory?.skills || []) keys.add('skill:' + s)
     for (const c of e.inventory?.commands || []) keys.add('cmd:' + c)
     for (const a of e.inventory?.agents || []) keys.add('agent:' + a)
@@ -90,7 +94,7 @@ export function idleEligible(e: Entry) {
 }
 
 export const idleEntries = (entries: Entry[], t30: UsageTotals | null | undefined) =>
-  t30 ? entries.filter(idleEligible).filter((e) => (usageOf(e, t30)?.uses || 0) === 0) : []
+  t30 ? entries.filter(idleEligible).filter((e) => (usageOf(e, t30, entries)?.uses || 0) === 0) : []
 
 /** How many skills can be taken to the web. */
 export const webSkills = (e: Entry) => (e.source === 'skill' ? 1 : e.source === 'plugin' ? e.inventory?.skills.length || 0 : 0)

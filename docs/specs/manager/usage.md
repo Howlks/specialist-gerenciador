@@ -16,7 +16,7 @@ R5. The index lives in `~/.specialist-agent/usage.json`, by file and by day. Day
 R6. The read runs in a separate thread and sends the progress (`feito/total`) at most every 250 ms, plus the last one.
 R7. The result carries three windows: 7, 30 and 90 days. Each one has a count per key, a total per day and the number of files in the index. The last usage day of each key looks at the whole index, not only the window.
 R8. Reads on agent start, when opening the Usage screen with no data loaded and when the user clicks "Atualizar" (Update). A read request in the middle of another one waits for the same thread: two never run at the same time. A read with no answer (the thread threw, or the call failed or came back empty) keeps the data the screen already had and releases the button; with no data, the screen shows "Não deu para ler o histórico do Claude Code" (Could not read Claude Code's history) in place of "lendo" (reading). The agent signals the end of a read without a result in a last progress with `erro`, so a read the window did not ask for (the one at start) also releases the button, even after the thread has sent progress.
-R9. Usage of a plugin: the sum of the skills, commands and agents of its inventory, plus keys with the prefix `<nome>:` and `plugin:<nome>_<servidor>` of each inventory connector (anything outside letter, digit, `_` and `-` becomes `_`). With no connector in the inventory, every key that starts with `plugin:<nome>_` counts, so a plugin in use does not go into the unused list. A `mod` plugin or one without an inventory has no usage.
+R9. Usage of a plugin: the sum of the skills, commands and agents of its inventory, plus keys with the prefix `<nome>:` and `plugin:<nome>_<servidor>` of each inventory connector (anything outside letter, digit, `_` and `-` becomes `_`). With no connector in the inventory, every key that starts with `plugin:<nome>_` counts, so a plugin in use does not go into the unused list, except a key of another installed plugin whose name starts with `<nome>_` (`plugin:meu_x_srv` counts for plugin `meu_x`, never for `meu`). A `mod` plugin or one without an inventory has no usage.
 R10. Usage of a standalone skill: `skill:<pasta>` plus `cmd:<pasta>`. Connector: `mcp:<nome>`. Folder, app and marked item have no usage.
 R11. "Sem uso" (unused) only lists what weighs on the context: plugin with skills, agents or connectors, standalone skill and connector, enabled and with an enable/disable switch.
 R12. The screen shows: totals (skills and commands, connectors, agents, unused), chart by day, the 12 most used, the unused list and the 8 most used agents.
@@ -35,7 +35,7 @@ R17. The connectors of a plugin's inventory come from the `.mcp.json` in its fol
 - `apps/manager/src/agent/controller.ts:207` — `refreshUsage`, one read at a time
 - `apps/manager/src/interface/src/state/events.ts:36` — progress with `erro` (R8)
 - `apps/manager/src/agent/env.ts:41` — Claude folder and `projectsDir`
-- `apps/manager/src/interface/src/state/derived.ts:55` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
+- `apps/manager/src/interface/src/state/derived.ts:57` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
 - `packages/core/src/node/controlador/conectores-de-plugin.ts:28` — a plugin's connectors (R17), the same read as the plugin cost in the core; `apps/manager/src/agent/claude.ts:154` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:43` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
@@ -46,15 +46,14 @@ R17. The connectors of a plugin's inventory come from the `.mcp.json` in its fol
 - `apps/manager/tests/agent/core.test.ts:144` — events read from the history (R3, R4).
 - `apps/manager/tests/agent/core.test.ts:156` — incremental index and 30- and 90-day windows (R1, R2, R7).
 - `apps/manager/tests/agent/my-pc.test.ts` and `apps/manager/tests/interface/my-pc.test.tsx` — a thread that throws and a call with no answer show the error; a thread that crashes after sending progress does not keep the button stuck on "Lendo" (Reading) (R8).
-- `apps/manager/tests/agent/usage-and-transcripts.test.ts` — multi-byte character on a block boundary and offset of the unfinished line (R2); a deleted transcript leaves the index when it has no more days, and an index older than version 2 is read again without the old plugin connector keys (R5); reads requested at the same time use a single thread (R8); usage per thing by the window's rule, the only one, and a plugin connector with `_` in the name (R3, R9, R10); plugin connectors in `.mcp.json` without `mcpServers`, by path in `plugin.json` and in the marketplace entry, and the fallback with no connector in the inventory (R9, R17).
+- `apps/manager/tests/agent/usage-and-transcripts.test.ts` — multi-byte character on a block boundary and offset of the unfinished line (R2); a deleted transcript leaves the index when it has no more days, and an index older than version 2 is read again without the old plugin connector keys (R5); reads requested at the same time use a single thread (R8); usage per thing by the window's rule, the only one, and a plugin connector with `_` in the name (R3, R9, R10); plugin connectors in `.mcp.json` without `mcpServers`, by path in `plugin.json` and in the marketplace entry, and the fallback with no connector in the inventory, which leaves out the keys of an installed plugin with a longer name, also in the unused list (R9, R17).
 - `packages/core/test/controller-adapters.test.ts` — the same formats in the plugin cost, and a path that leaves the folder kept out of the count (R17).
 - `apps/manager/tests/interface/usage-and-transcripts.test.tsx` — plugin tokens without opening the drawer and the sum without the items lacking a number (R13); "Desativar todos" (disable all) in the screen's period, with no busy item and no repeated request (R14).
 - The rest of the screen has no test.
 
 ## Known failures
 
-- Two plugins whose `<plugin>_<servidor>` give the same text add up the same usage, because the tool name does not separate the plugin from the server: plugin `a` with server `b_c` and plugin `a_b` with server `c` both give `plugin:a_b_c`. `apps/manager/src/interface/src/state/derived.ts:68`
-- The R9 fallback applies to a plugin with no connector read: plugin `meu`, with no connector, adds up the usage of plugin `meu_x`'s connector. `apps/manager/src/interface/src/state/derived.ts:63`
+- Two plugins whose `<plugin>_<servidor>` give the same text add up the same usage, because the tool name does not separate the plugin from the server: plugin `a` with server `b_c` and plugin `a_b` with server `c` both give `plugin:a_b_c`. `apps/manager/src/interface/src/state/derived.ts:72`
 - It only reads Claude Code's history. Cursor, Codex and other AIs do not count.
 - Tokens are an estimate: `claude plugin details` for a plugin and description/4 + 20 for a skill. A connector has no number.
 - Hooks, rules and instructions (`CLAUDE.md`) do not go into the count of what weighs.

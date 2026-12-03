@@ -258,6 +258,24 @@ describe('usage per installed thing (R9, R10)', () => {
     expect(usageOf(plugin('gh_x', ['outro']), t)?.uses).toBe(0)
   })
 
+  test('the fallback leaves out the keys of another installed plugin whose name starts with this one and "_" (R9)', () => {
+    const plugin = (id: string, mcp: string[]) => ent({ key: id, source: 'plugin', kind: 'plugin', id: id + '@mk', inventory: { skills: ['s'], commands: [], agents: [], mcp } })
+    const meu = plugin('meu', [])
+    const meuX = plugin('meu_x', ['srv'])
+    const installed = [meu, meuX]
+    const t = totals({ 'plugin:meu_x_srv': 4 })
+    expect(usageOf(meuX, t, installed)?.uses).toBe(4)
+    expect(usageOf(meu, t, installed)?.uses).toBe(0)
+    // The same with meu_x's connector not read: the longer name still owns its keys.
+    expect(usageOf(meu, t, [meu, plugin('meu_x', [])])?.uses).toBe(0)
+    expect(usageOf(plugin('meu_x', []), t, [meu, plugin('meu_x', [])])?.uses).toBe(4)
+    // A key that no other installed plugin claims still counts for meu, so it does not become "sem uso".
+    const t2 = totals({ 'plugin:meu_x_srv': 4, 'plugin:meu_outro': 1 })
+    expect(usageOf(meu, t2, installed)?.uses).toBe(1)
+    expect(idleEntries(installed, t2)).toEqual([])
+    expect(idleEntries(installed, t).map((e) => e.key)).toEqual(['meu'])
+  })
+
   test('plugin: keys with the name prefix count, and the last use looks at the whole index, not only the window', () => {
     const plugin = ent({ source: 'plugin', kind: 'plugin', id: 'sp@mk', inventory: { skills: ['tdd'], commands: [], agents: [], mcp: [] } })
     const t = totals({ 'skill:tdd': 1, 'cmd:sp:plan': 2 }, { 'agent:sp:rev': '2026-11-25' })

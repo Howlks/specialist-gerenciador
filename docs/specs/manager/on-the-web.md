@@ -48,5 +48,5 @@ R13. The manager removes nothing from Claude.ai: the user removes it there and c
 - A plugin's commands, agents, hooks and connectors do not go in the `.zip`.
 - The `.zip` is built from the local copy, without checking security or pinning a version.
 - Disabled skills have their folder in `disabled/skills` and build normally; a disabled plugin too. There is no warning about this.
-- The screen counts the inventory's skills without checking `SKILL.md`: it offers "Gerar" (Build file) and shows a count that may be wrong (`apps/manager/src/interface/src/state/derived.ts:96`).
+- The screen counts the inventory's skills without checking `SKILL.md`: it offers "Gerar" (Build file) and shows a count that may be wrong (`apps/manager/src/interface/src/state/derived.ts:100`).
 - Changing the base folder leaves the old `.zip` files on the old path; the list keeps pointing there, and the collision compares full paths (`apps/manager/src/agent/web.ts:61`, `apps/manager/src/agent/rpc.ts:219`).
