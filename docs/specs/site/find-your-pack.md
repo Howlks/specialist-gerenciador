@@ -6,6 +6,7 @@
 
 The user writes what they want to do and the site suggests a pack and some catalog items.
 It is word matching in the browser. No AI, no cost and the text is not sent anywhere.
+The rule lives in the core package (`packages/core/src/find-pack.ts`); the site passes its catalog, the item names in the chosen language, the verdict on this PC and the security seal.
 
 ## Rules
 
@@ -30,19 +31,20 @@ R18. The item name closes the window and opens its drawer. With the window close
 
 ## Files
 
-- `apps/web/src/features/find-pack/find.ts:10` — tables `SYNONYMS`, `WEIGHT`, `THEME_SYNONYMS`, `STOP_WORDS` and `SHORT_WORDS`
-- `apps/web/src/features/find-pack/find.ts:52` — category and theme points
-- `apps/web/src/features/find-pack/find.ts:60` — stems and scoring of packs and items
+- `packages/core/src/find-pack.ts:8-47` — tables `SYNONYMS`, `CATEGORY_WEIGHT`, `THEME_SYNONYMS`, `STOP_WORDS` and `SHORT_WORDS`
+- `packages/core/src/find-pack.ts:91` — `categoryPoints`, category and theme points
+- `packages/core/src/find-pack.ts:99` — `findPack`, stems and scoring of packs and items
+- `apps/web/src/features/find-pack/find.ts:11` — `findPack`, the site's catalog, names, verdict and seal passed to the core
 - `apps/web/src/features/find-pack/FindCard.tsx:23` — result: pack, items and Plugar
 - `apps/web/src/features/find-pack/FindCard.tsx:69` — field, ideas, warning and window
 
 ## Tests
 
-- `apps/web/test/logic.test.ts:178` — right pack in both languages, extra items outside the pack and nothing when nothing matches
+- `apps/web/test/logic.test.ts:196` — with the real catalog: right pack in both languages, extra items outside the pack and nothing when nothing matches
+- `packages/core/test/find-pack.test.ts:29` — with a small catalog: the pack in both languages, items outside the pack, the star limit, the `risco` penalty and nothing found
 - No test of the weights, the tie-breaks or the result window.
 
 ## Known failures
 
-- The synonym tables are fixed in the code (`apps/web/src/features/find-pack/find.ts:10-40`). A new theme only matches by name (`apps/web/src/features/find-pack/find.ts:73`). A new category does not match even by name: the category label in the catalog is never compared (`apps/web/src/features/find-pack/find.ts:54` and `apps/web/src/features/find-pack/find.ts:70`). Today the 18 categories and the 7 themes of `catalog/catalog.json` have an entry in the tables.
-- Everything matches by fragment, not by whole word (`apps/web/src/features/find-pack/find.ts:54`, `:56` and `:66`). This gives false positives: `arte` (img) in "parte", `tema` (mods) in "sistema".
-- The scoring rule lives in `apps/web/src/features/find-pack/find.ts`, not in `packages/core`, as `AGENTS.md` asks for business rules.
+- The synonym tables are fixed in the code (`packages/core/src/find-pack.ts:8-47`). A new theme only matches by name (`packages/core/src/find-pack.ts:115`). A new category does not match even by name: the category label in the catalog is never compared (`packages/core/src/find-pack.ts:93` and `packages/core/src/find-pack.ts:111`). Today the 18 categories and the 7 themes of `catalog/catalog.json` have an entry in the tables.
+- Everything matches by fragment, not by whole word (`packages/core/src/find-pack.ts:93`, `:95` and `:105`). This gives false positives: `arte` (img) in "parte", `tema` (mods) in "sistema".

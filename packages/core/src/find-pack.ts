@@ -1,0 +1,140 @@
+// "Ache o seu pack" ("Find your pack"): picks a pack and some catalog items from the words of a goal.
+// No AI, no cost and nothing sent: synonym tables and word stems, in Portuguese and in English.
+// Pure, so every app that shows the search uses the same rule.
+import { noAccents } from './text.ts'
+import type { VerdictKind } from './types.ts'
+
+/** Words that point to each item category. */
+export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
+  voz: ['voz', 'narr', 'locu', 'falar', 'clonar', 'audio', 'podcast', 'elevenlabs', 'voice', 'speech', 'clone'],
+  dub: ['dubl', 'traduz', 'idioma', 'outra lingua', 'dubb', ' dub ', 'translat', 'another language', 'other language'],
+  legenda: ['legenda', 'transcre', 'whisper', 'subtitl', 'caption', 'transcri'],
+  video: ['video', 'youtube', 'shorts', 'reels', 'tiktok', 'canal', 'filme', 'channel', 'movie', 'film'],
+  img: ['imagem', 'foto', 'arte', 'thumbnail', 'capa', 'desenho', 'ilustra', 'fundo', 'image', 'photo', 'picture', 'drawing', 'illustrat', 'album cover', 'cover art'],
+  sites: ['site', 'landing', 'pagina', 'app', 'tela', 'loja', 'sistema', 'saas', 'website', 'web page', 'online store', 'screen'],
+  design: ['bonit', 'design', 'visual', 'animad', 'interface', 'elegante', 'beautiful', 'pretty', 'stunning', 'polished'],
+  anim: ['anima', 'motion'],
+  jogos: ['jogo', 'game', 'roblox', 'godot', 'unity', '3d'],
+  musica: ['musica', 'beat', 'cantar', 'instrument', 'clipe', 'music', 'song', 'singing'],
+  avatar: ['avatar', 'rosto', 'apresentador', ' face ', 'my face', 'presenter'],
+  codigo: ['codigo', 'programar', 'dev', 'bug', 'teste', 'agente', 'refator', 'revis', 'code', 'coding', 'program', ' test', 'agent', 'refactor', 'review'],
+  mods: ['mod ', 'tema', 'barra de status', 'visual do claude', 'theme', 'status bar', 'statusline', 'terminal'],
+  pixel: ['pixel', 'escritorio', 'bichinho', 'como jogo', 'como num jogo', 'como um jogo', 'agentes como', 'agentes trabalhando', 'ver meus agentes', 'desktop pet', 'like a game', 'agents working', 'watch my agents'],
+  local: ['gratis', 'local', 'offline', 'sem pagar', 'ollama', 'privacidade', 'sem internet', 'free', 'private', 'privacy', 'no internet'],
+  auto: ['automa', 'n8n', 'zapier', 'fluxo', 'integra', 'workflow'],
+  docs: ['documento', 'pdf', 'planilha', 'word', 'excel', 'powerpoint', 'slide', 'document', 'spreadsheet'],
+  youtube: ['youtube', 'canal', 'channel'],
+}
+
+/** Points per synonym found, by category (the others are worth 1). */
+export const CATEGORY_WEIGHT: Readonly<Record<string, number>> = { dub: 2.5, legenda: 2, avatar: 2, musica: 2, jogos: 2, pixel: 3, local: 2, auto: 2, docs: 2, voz: 1.5, img: 1.5, anim: 1.5, mods: 1.5 }
+
+/** Words that pull in a pack's theme; a theme also matches by its own name. */
+export const THEME_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
+  jogos: ['jogo', 'game', 'roblox', 'unity', 'unreal', 'godot', 'phaser', 'sprite', ' 3d', 'personagem', ' rpg', 'character'],
+  design: ['site', 'landing', 'pagina', 'design', 'bonit', 'animad', 'interface', 'loja', 'website', 'web page', ' app ', 'tela', 'screen', 'beautiful'],
+  midia: ['video', 'voz', 'dubl', 'legenda', 'podcast', 'shorts', 'reels', 'musica', 'clipe', 'imagem', 'foto', 'avatar', 'narr', 'voice', ' dub', 'subtitl', 'music', 'image', 'photo', 'youtube', 'canal', 'channel'],
+  dev: ['codigo', 'programa', ' dev', ' bug', 'teste', 'refator', ' code', 'coding', 'debug', ' test'],
+  terminal: ['terminal', ' mod ', ' mods', 'skin', 'barra', 'statusline', 'status bar', 'token', 'painel', 'dashboard'],
+  local: ['gratis', 'local', 'offline', 'privacidade', 'sem internet', 'ollama', 'automa', 'n8n', ' free', 'private', 'privacy', 'no internet', 'sem pagar'],
+  reversa: ['engenharia reversa', 'reverse engineer', 'reversa', 'descompil', 'decompil', 'disassembl', 'desmont', 'binario', 'binary', 'ghidra', 'radare', 'frida', ' apk', 'firmware', 'malware'],
+}
+
+/** Words of the goal that say nothing about it. */
+export const STOP_WORDS: ReadonlySet<string> = new Set(['quero', 'queria', 'gostaria', 'preciso', 'fazer', 'criar', 'minha', 'minhas', 'meus', 'seus', 'suas', 'para', 'como', 'pelo', 'pela', 'numa', 'umas', 'mais', 'muito', 'coisa', 'coisas', 'tipo', 'algo', 'isso', 'esse', 'essa', 'tudo', 'todo', 'toda', 'ajuda', 'ajudar', 'comigo', 'sobre', 'want', 'would', 'like', 'need', 'make', 'create', 'with', 'from', 'that', 'this', 'have', 'into', 'some', 'more', 'very', 'thing', 'things', 'something', 'help', 'about', 'using', 'them', 'they', 'what', 'which', 'your', 'mine', 'just'])
+
+/** Short words that say a lot and so count even with 3 letters. */
+export const SHORT_WORDS: ReadonlySet<string> = new Set(['apk', 'api', 'ctf'])
+
+export interface FindPackItem {
+  id: string
+  name: string
+  kind: string
+  cats: readonly string[]
+  sub?: string
+  what?: string
+  gh: { estrelas: number }
+  en?: { sub?: string; what?: string }
+}
+
+export interface FindPackPack {
+  id: string
+  name: string
+  goal?: string
+  pitch?: string
+  tema?: string
+  mods: readonly string[]
+  en?: { name?: string; goal?: string; pitch?: string }
+}
+
+export interface FindPackOptions<I extends FindPackItem, P extends FindPackPack> {
+  packs: readonly P[]
+  items: readonly I[]
+  /** Theme labels of the catalog, in Portuguese and in English. */
+  labels: { temas: Readonly<Record<string, string>>; temasEn?: Readonly<Record<string, string>> }
+  /** Item name in the user's language. */
+  nameOf: (m: I) => string
+  verdictOf: (m: I) => VerdictKind
+  /** True for an item with the `risco` security seal. */
+  risky: (m: I) => boolean
+  /** Stars an item needs to be suggested outside a pack (types `mod` always can). */
+  starThreshold: number
+}
+
+export interface FindResult {
+  pack: string
+  ids: string[]
+}
+
+const lower = (s: unknown) => noAccents(String(s ?? '').toLowerCase())
+
+function categoryPoints(g: string) {
+  const score: Record<string, number> = {}
+  for (const [c, ws] of Object.entries(SYNONYMS)) for (const w of ws) if (g.includes(noAccents(w))) score[c] = (score[c] || 0) + (CATEGORY_WEIGHT[c] || 1)
+  const tema: Record<string, number> = {}
+  for (const [k, ws] of Object.entries(THEME_SYNONYMS)) for (const w of ws) if (g.includes(w)) tema[k] = Math.min(3, (tema[k] || 0) + 0.75)
+  return { score, tema }
+}
+
+export function findPack<I extends FindPackItem, P extends FindPackPack>(goal: string, op: FindPackOptions<I, P>): FindResult {
+  const g = ' ' + lower(goal) + ' '
+  const { score, tema } = categoryPoints(g)
+  const stems = [...new Set(g.split(/[^a-z0-9]+/).filter((w) => (w.length > 3 || SHORT_WORDS.has(w)) && !STOP_WORDS.has(w)).map((w) => w.slice(0, 5)))]
+  const hits = (s: string) => {
+    const t = lower(s)
+    return stems.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0)
+  }
+  const byId = new Map(op.items.map((m) => [m.id, m]))
+  const packs = op.packs
+    .map((p) => {
+      const mods = p.mods.flatMap((id) => byId.get(id) ?? [])
+      const c = mods.reduce((a, m) => a + m.cats.reduce((b, k) => b + (score[k] || 0), 0), 0)
+      const theme = p.tema || ''
+      const s =
+        hits([p.name, p.goal, p.pitch, p.en?.name, p.en?.goal, p.en?.pitch].join(' ')) * 2 +
+        hits((op.labels.temas[theme] || '') + ' ' + (op.labels.temasEn?.[theme] || '')) * 1.5 +
+        (tema[theme] || 0) +
+        hits(mods.map((m) => m.name + ' ' + op.nameOf(m)).join(' ')) +
+        (c / Math.max(1, mods.length)) * 1.5
+      return { p, s }
+    })
+    .filter((x) => x.s >= 1.5)
+    .sort((a, b) => b.s - a.s)
+  const pack = packs[0]?.p ?? null
+  // other items that fit and are not in the pack; the ones that do not run on the PC or have a security risk go down
+  const items = op.items
+    .filter((m) => (m.gh.estrelas >= op.starThreshold || m.kind === 'mod') && !(pack && pack.mods.includes(m.id)))
+    .map((m) => {
+      let s = hits([m.name, op.nameOf(m), m.sub, m.what, m.en?.sub, m.en?.what].join(' ')) * 1.5
+      for (const c of m.cats) s += (score[c] || 0) * 1.5
+      const k = op.verdictOf(m)
+      if (k === 'no') s -= 3
+      else if (k === 'ok' || k === 'addon') s += 0.5
+      if (op.risky(m)) s -= 5
+      return { m, s }
+    })
+    .filter((x) => x.s > 2)
+    .sort((a, b) => b.s - a.s || b.m.gh.estrelas - a.m.gh.estrelas)
+    .slice(0, pack ? 4 : 6)
+  return { pack: pack ? pack.id : '', ids: items.map((x) => x.m.id) }
+}
