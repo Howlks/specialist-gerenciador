@@ -1,13 +1,13 @@
 // Creator videos in the manager: the content policy only allows the official player in a frame and the strict
 // referrer that YouTube requires to play.
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { createEvents } from '../../src/agent/events'
 import { createLog } from '../../src/agent/log'
 import { CSP, SITE_ORIGIN, createLocalServer } from '../../src/agent/server'
+import { tempFolder } from '../temp-folder'
 
 function headers(port: number, route: string): Promise<Record<string, string | string[] | undefined>> {
   return new Promise((ok, failure) => {
@@ -21,7 +21,7 @@ function headers(port: number, route: string): Promise<Record<string, string | s
 }
 
 describe('manager content policy', () => {
-  const ui = join(mkdtempSync(join(tmpdir(), 'sa-midia-')), 'interface')
+  const ui = join(tempFolder('sa-midia-'), 'interface')
   mkdirSync(ui, { recursive: true })
   writeFileSync(join(ui, 'index.html'), '<!doctype html><title>janela</title>')
   const server = createLocalServer({ porta: 0, token: 'x'.repeat(43), versao: '9.9.9', uiDir: ui, metodos: new Set(), chamar: async () => null, eventos: createEvents(), log: createLog({ dir: null }) })

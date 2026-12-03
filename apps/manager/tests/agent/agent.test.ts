@@ -1,7 +1,6 @@
 // The local agent: server only on 127.0.0.1 with Host, Origin and secret code, package, update and what it asks of the system.
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { request } from 'node:http'
 import { type Server as NetServer, createServer as createNetServer } from 'node:net'
@@ -17,8 +16,9 @@ import { validSettings, validTarget } from '../../src/agent/rpc'
 import { COOKIE, CSP, PORT_RANGE, createLocalServer, safeDestination, readCookie, sameCode, cookieName, cookieValue } from '../../src/agent/server'
 import { createSystem, appBrowsers, windowsDefault, psEncoded, psText, allowedUrl } from '../../src/agent/system'
 import type { AppUpdateState } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = (p = 'sa-agente-') => mkdtempSync(join(tmpdir(), p))
+const tmp = (p = 'sa-agente-') => tempFolder(p)
 const noLog = createLog({ dir: null })
 
 /** .tgz in npm format, to test without depending on the system's tar. */

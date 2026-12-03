@@ -1,6 +1,5 @@
 // Usage in the agent: the usage rule per thing (a single one), the reading of the transcripts and the index.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { createClaude } from '../../src/agent/claude'
@@ -11,6 +10,7 @@ import { createRegistry, createSettings } from '../../src/agent/store'
 import * as usage from '../../src/agent/usage'
 import { idleEntries, usageOf } from '../../src/interface/src/state/derived'
 import type { Entry, UsageTotals } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
 const ent = (over: Partial<Entry>): Entry => ({
   key: 'k',
@@ -36,8 +36,8 @@ const totals = (count: Record<string, number>, last: Record<string, string> = {}
 
 /** Agent in a fake home, with the usage thread replaced by `body`. Each started thread leaves a mark in `inicios`. */
 function agentWithUsage(body: string) {
-  const home = mkdtempSync(join(tmpdir(), 'sa-uso-'))
-  const here = mkdtempSync(join(tmpdir(), 'sa-uso-threads-'))
+  const home = tempFolder('sa-uso-')
+  const here = tempFolder('sa-uso-threads-')
   const starts = join(here, 'inicios.txt')
   writeFileSync(starts, '')
   const head = `import { parentPort, workerData } from 'node:worker_threads'\nimport { appendFileSync } from 'node:fs'\nappendFileSync(${JSON.stringify(starts)}, 'x')\nconst post = (m) => parentPort.postMessage(m)\n`
@@ -85,7 +85,7 @@ const line = (skill: string, when: number) =>
 
 /** Projects folder and index in a fake home. */
 function usageHistory() {
-  const root = mkdtempSync(join(tmpdir(), 'sa-uso-hist-'))
+  const root = tempFolder('sa-uso-hist-')
   const ctx = { projectsDir: join(root, 'projects'), usageFile: join(root, 'usage.json') }
   const dir = join(ctx.projectsDir, '-proj')
   mkdirSync(dir, { recursive: true })
@@ -190,7 +190,7 @@ describe('usage per installed thing (R9, R10)', () => {
   })
 
   test('a plugin connector declared without the mcpServers key, by path or in the marketplace goes into the inventory and counts usage', () => {
-    const home = mkdtempSync(join(tmpdir(), 'sa-uso-plug-'))
+    const home = tempFolder('sa-uso-plug-')
     const ctx = createEnv({ home, os: 'linux', env: {} })
     const claude = createClaude(ctx, {} as never)
     const write = (file: string, v: unknown) => {

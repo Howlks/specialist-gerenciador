@@ -1,16 +1,14 @@
 // Pending request in the agent (#138): when it leaves, the windows get the `request` event with null; a confirmed
 // job removes from the request the items it covers (same action), and the request only leaves when none remain.
-import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
 import { createRpc } from '../../src/agent/rpc'
 import { createRegistry, createSettings } from '../../src/agent/store'
 import type { Entry, PlanRequest } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = (p = 'sa-pedidos-') => mkdtempSync(join(tmpdir(), p))
+const tmp = (p = 'sa-pedidos-') => tempFolder(p)
 
 describe('pending request in the agent', () => {
   test('the request that leaves sends the request event with null, only once', async () => {

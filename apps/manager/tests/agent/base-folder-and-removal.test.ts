@@ -1,6 +1,5 @@
 // Base folder and item removal (#132).
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test, vi } from 'vitest'
 import { loadCatalog } from '../../src/agent/catalog'
@@ -29,8 +28,9 @@ vi.mock('node:fs', async (original) => {
 })
 import { createRegistry, createSettings } from '../../src/agent/store'
 import type { Entry } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-base-'))
+const tmp = () => tempFolder('sa-base-')
 
 describe('base folder', () => {
   test('changing the base folder redoes the list right away: what the app installed in the old base leaves it; another setting does not', async () => {

@@ -1,6 +1,5 @@
 // Install plan in the agent: the core's warnings and the program updates.
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { indexCatalog } from '@specialist-agent/core/catalog'
@@ -12,8 +11,9 @@ import { createJobs } from '../../src/agent/jobs'
 import { createOps } from '../../src/agent/ops'
 import type { CatalogItem } from '../../src/shared/catalog'
 import type { Entry, PC } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-plano-'))
+const tmp = () => tempFolder('sa-plano-')
 const ctxFor = (home: string) => createEnv({ home, os: 'linux', env: {} })
 const { cat } = loadCatalog(ctxFor(tmp()))
 

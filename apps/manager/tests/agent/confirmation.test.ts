@@ -1,8 +1,7 @@
 // Every change to the computer asks for confirmation in a real window: the cookie alone is never enough.
 // Real server and calls, with the fake controller (nothing is installed) and temporary folders.
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { createEvents } from '../../src/agent/events'
@@ -10,8 +9,9 @@ import { createLog } from '../../src/agent/log'
 import { createRpc } from '../../src/agent/rpc'
 import { WINDOW_HEADER, COOKIE, createLocalServer, cookieName, cookieValue } from '../../src/agent/server'
 import type { Entry } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-confirma-'))
+const tmp = () => tempFolder('sa-confirma-')
 
 /** Request as the browser makes it: the window cookie carries the port in its name and the request says it comes from the window itself. */
 function ask(port: number, route: string, o: { metodo?: string; cabecalhos?: Record<string, string>; corpo?: string } = {}): Promise<{ status: number; cabecalhos: Record<string, string | string[] | undefined>; corpo: string }> {

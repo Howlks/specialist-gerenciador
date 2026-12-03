@@ -1,10 +1,10 @@
 // "Na web": the .zip of each skill with the folder and SKILL.md, without .git.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
 import { expect, test } from 'vitest'
 import { createWeb, crc32 } from '../../src/agent/web'
+import { tempFolder } from '../temp-folder'
 
 function zipNames(buf: Buffer) {
   const names: string[] = []
@@ -25,7 +25,7 @@ function zipNames(buf: Buffer) {
 }
 
 test('on the web: builds the skill .zip with the folder and SKILL.md, without .git', () => {
-  const home = mkdtempSync(join(tmpdir(), 'sa-web-'))
+  const home = tempFolder('sa-web-')
   const ctx = { data: join(home, '.specialist-agent'), base: join(home, 'SpecialistAgent') }
   const dir = join(home, '.claude', 'skills', 'minha-skill')
   mkdirSync(join(dir, 'ref'), { recursive: true })
@@ -52,7 +52,7 @@ test('on the web: builds the skill .zip with the folder and SKILL.md, without .g
 })
 
 test('on the web: skills with the same folder in different items build separate .zip files, and forgetting one does not delete the other', () => {
-  const home = mkdtempSync(join(tmpdir(), 'sa-web-'))
+  const home = tempFolder('sa-web-')
   const ctx = { data: join(home, '.specialist-agent'), base: join(home, 'SpecialistAgent') }
   const plugin = (name: string) => {
     const dir = join(home, name)
@@ -82,7 +82,7 @@ test('on the web: skills with the same folder in different items build separate 
 })
 
 function setup() {
-  const home = mkdtempSync(join(tmpdir(), 'sa-web-'))
+  const home = tempFolder('sa-web-')
   const ctx = { data: join(home, '.specialist-agent'), base: join(home, 'SpecialistAgent') }
   const skill = (dir: string, name: string, extra = 0) => {
     const d = join(dir, name)

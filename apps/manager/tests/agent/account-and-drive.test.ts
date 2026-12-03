@@ -1,6 +1,5 @@
 // Google account and Drive sync (#139): the fake Google answers through the fake network; nothing leaves the test.
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { URLS } from '@specialist-agent/sync/google'
@@ -8,6 +7,7 @@ import { emptyProfile, type Profile } from '@specialist-agent/sync/profile'
 import { createAccount, type AccountDeps } from '../../src/agent/account/account'
 import { createVault } from '../../src/agent/account/vault'
 import { createRpc } from '../../src/agent/rpc'
+import { tempFolder } from '../temp-folder'
 
 // With `silentRm.on`, rmSync does what Node 24.3's does with an accented path: nothing, and no error.
 const silentRm = vi.hoisted(() => ({ on: false }))
@@ -179,7 +179,7 @@ describe('Google account and Drive (#139)', () => {
   })
 
   test('vault in a folder with accents: deleting removes the file even with the silent rmSync of Node 24.3 (R3)', async () => {
-    const folder = mkdtempSync(join(tmpdir(), 'sa-cofre-joão-'))
+    const folder = tempFolder('sa-cofre-joão-')
     try {
       const file = join(folder, 'conta', 'conta.json')
       const vault = createVault(file)

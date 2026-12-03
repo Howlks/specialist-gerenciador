@@ -1,7 +1,6 @@
 // App tests without opening a window: language, catalog, usage, bridge, scanner, actions and queue.
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { indexCatalog } from '@specialist-agent/core/catalog'
@@ -19,8 +18,9 @@ import { createScanner } from '../../src/agent/scanner'
 import { S, catalogStatus, cmpVersion, httpsRemote, pluginStatus, worst } from '../../src/agent/status'
 import { createUsage, dayOf, eventsFromLine } from '../../src/agent/usage'
 import { usageOf } from '../../src/interface/src/state/derived'
+import { tempFolder } from '../temp-folder'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-app-'))
+const tmp = () => tempFolder('sa-app-')
 const ctxFor = (home: string) => createEnv({ home, os: 'linux', env: {} })
 const { cat } = loadCatalog(ctxFor(tmp()))
 const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))

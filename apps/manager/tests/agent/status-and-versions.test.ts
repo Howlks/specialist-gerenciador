@@ -1,7 +1,6 @@
 // Update status and previous versions: pre-release, npm, git and marketplace failures (without saying
 // "atualizado" without having checked) and the list of stored versions. All with a temporary folder and fake commands.
-import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, utimesSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import type { Catalog } from '../../src/shared/catalog'
@@ -14,8 +13,9 @@ import { createRegistry, createSettings } from '../../src/agent/store'
 import { S, cmpVersion, createUpdater, npmOutdated } from '../../src/agent/status'
 import { createVersions, whatsNew } from '../../src/agent/versions'
 import type { CatalogItem } from '../../src/shared/catalog'
+import { tempFolder } from '../temp-folder'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-status-'))
+const tmp = () => tempFolder('sa-status-')
 const SHA = '9f2c1ab3d4e5f60718293a4b5c6d7e8f90a1b2c3'
 const can = { toggle: true, update: true, remove: true, open: true }
 const skill: Entry = { key: 'skill:x', source: 'skill', id: 'x', itemId: null, kind: 'skill', name: 'X', enabled: true, commit: SHA, remote: 'https://github.com/dono/x.git', path: '/casa/x', can }
@@ -333,7 +333,7 @@ describe('previous versions in the agent (queue and read of what is installed)',
   /** The agent in a fake home, with an empty PATH (no real command runs) and skill x on some commit. */
   function agent(home: string, o: { npmLs?: () => Promise<void> | null } = {}) {
     const ctx = createEnv({ home: home, os: 'linux', env: {} })
-    const real = createExec({ os: ctx.os, env: {}, home: home, path: mkdtempSync(join(tmpdir(), 'sa-path-')) })
+    const real = createExec({ os: ctx.os, env: {}, home: home, path: tempFolder('sa-path-') })
     // With `npmLs`, the read of the programs (the fake `npm ls`) waits for the promise it returns.
     const exec: typeof real = !o.npmLs
       ? real

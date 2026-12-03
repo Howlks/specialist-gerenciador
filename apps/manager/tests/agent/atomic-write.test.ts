@@ -1,6 +1,5 @@
 // Writing the agent's files: temporary file and rename, with nothing left on disk. All in a temporary folder.
-import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, test } from 'vitest'
@@ -15,8 +14,9 @@ import { createRpc } from '../../src/agent/rpc'
 import { createWindows } from '../../src/agent/server'
 import { versionsFile, createVersions } from '../../src/agent/versions'
 import type { Entry } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
+const tmp = () => tempFolder('sa-gravacao-')
 const old = (file: string, seconds: number) => {
   const when = new Date(Date.now() - seconds * 1000)
   utimesSync(file, when, when)
