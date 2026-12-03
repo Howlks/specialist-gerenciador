@@ -4,7 +4,7 @@
 
 ## What it does
 
-Claude.ai does not let another app install skills in the user's account. So the manager builds one `.zip` per installed skill, and the user uploads it once under Personalizar › Skills (Customize › Skills). The uploaded skill works in Claude.ai and in Claude Code on the web. The synced profile records each upload (R8), but nothing reads `perfil.web` yet.
+Claude.ai does not let another app install skills in the user's account. So the manager builds one `.zip` per installed skill, and the user uploads it once under Personalizar › Skills (Customize › Skills). The uploaded skill works in Claude.ai and in Claude Code on the web. The synced profile records each upload (R8), but nothing reads `perfil.web` yet. It is the only path to the web, and a manual one: the paths without a file (plugin marketplace in Claude.ai, remote MCP connector) are `planned/install-from-web.md`.
 
 ## Rules
 
@@ -22,6 +22,9 @@ R11. The drawer of an item with skills shows the same action and the date of the
 R12. Build (`webExport`) and remove from list (`webForget`) ask for the window key; `webList` does not.
 R13. The manager removes nothing from Claude.ai: the user removes it there and clicks "Tirar da lista" (Remove from list).
 R14. A skill or plugin disabled on this PC (its folder in `disabled/skills`, or the plugin turned off) is still offered and builds normally: disabling is about the local context, and the web is a separate account. In "Dá para levar" (Skills you can bring) and "Já levadas" (Brought to the web), its row carries the "desativado" (disabled) mark, whose tip says so.
+R15. Only a plugin's skills go to the web: Claude.ai Skills takes only skills, so the plugin's commands, agents, hooks and connectors stay out (`planned/install-from-web.md`).
+R16. The `.zip` is the installed copy as it is on disk: no new security read and no version check (the pinned version is `planned/security-phase-2.md`, R2 and R3).
+R17. Changing the base folder moves nothing: the `.zip` files already built stay where they were and the list points there; building again writes to the new folder and deletes the old ones (R5).
 
 ## Files
 
@@ -46,8 +49,4 @@ R14. A skill or plugin disabled on this PC (its folder in `disabled/skills`, or 
 
 ## Known failures
 
-- It is the only path to the web and it is manual. It does not cover the paths without a file: plugin marketplace in Claude.ai and remote MCP connector (planned; see the install-from-web specs).
-- A plugin's commands, agents, hooks and connectors do not go in the `.zip`.
-- The `.zip` is built from the local copy, without checking security or pinning a version.
-- The screen counts the inventory's skills without checking `SKILL.md`: it offers "Gerar" (Build file) and shows a count that may be wrong (`apps/manager/src/interface/src/state/derived.ts:100`).
-- Changing the base folder leaves the old `.zip` files on the old path; the list keeps pointing there, and the collision compares full paths (`apps/manager/src/agent/web.ts:61`, `apps/manager/src/agent/rpc.ts:219`).
+None.

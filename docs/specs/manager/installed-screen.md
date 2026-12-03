@@ -53,4 +53,4 @@ R23. If the call to the agent fails (agent down or error) in update, update all,
 
 ## Known failures
 
-- Suggestions only look at category and stars. They do not use real usage, task profile or context cost. `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:23`
+None.

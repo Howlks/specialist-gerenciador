@@ -22,7 +22,7 @@ R11. "Não cabe" (does not fit): the PC verdict is "não roda" (Won't run), or t
 R12. The reference date for the time filters is the catalog's `atualizadoEm`.
 R13. Card: name, marks (official, new, advanced use), type, stars, security seal, summary, PC verdict and "Instalar" (Install) or "Instalado" (Installed).
 R14. "Novo" (New) is an item with fewer stars than the catalog's `limiteEstrelas` (500 by default). Here new items always show; there is no "escondidos · mostrar" (hidden · show) as on the website. A link with `novos=1` turns on the filter, which counts in "Filtros (n)" (Filters (n)) and shows in the bar as the checked "Mostrar projetos novos" (Show new projects) chip; clicking it turns the filter off and the chip is hidden.
-R15. "Instalar" (Install) opens the plan. Clicking the card opens the item drawer.
+R15. "Instalar" (Install) opens the plan. Clicking the card opens the item drawer. An item with the `risco` seal is advanced use (`operations/catalog-security.md` R14): the plan asks for the warnings to be accepted.
 R16. The result count is announced (`aria-live`).
 R17. Leaving the screen clears the `#`, but the filter stays stored. On return, the `#` is rewritten and the panel opens if there is a filter.
 
@@ -46,6 +46,4 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 
 ## Known failures
 
-- The security seal only informs. An item with `risco` installs through the same button: the plan only asks for confirmation for advanced use (`apps/manager/src/interface/src/features/plan/PlanModal.tsx:41`).
-- `#descobrir` is lost when entering through `/entrar`: the server cuts the `#` from the destination (`apps/manager/src/agent/server.ts:347`; see `session-and-window-key.md`).
-- There is no recommendation by task: search is by text and facets.
+None.

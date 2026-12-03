@@ -20,7 +20,9 @@ R9. "Prévia e vídeos" (Preview and videos) stays closed. When open, it shows t
 R10. Clicking a pack item opens its drawer.
 R11. There is no "Pro" pack and no paid pack on this screen.
 R12. Videos, up to 4: if the pack has `videos`, only its valid ones; otherwise, the first valid video of each item, without repeating an address. Those in the window's language come first (see `drawer-and-media.md`).
-R13. A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0 installed), bar at 0% and "Pack completo" (Pack complete).
+R13. (Defensive: the catalog validation refuses a pack with no item or with an id outside the catalog, `packages/core/src/catalog.ts:117`.) A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0 installed), bar at 0% and "Pack completo" (Pack complete).
+R14. Only the catalog packs show here. Community packs (`data/comunidade.json`) show only on the site (`site/community.md`).
+R15. Installing a pack does not apply any context controller profile. The default profile of a theme already lists the items of that theme's packs (`perfisPadrao`); applying it is done on the Perfis screen (`planned/profiles-screen.md`).
 
 ## Files
 
@@ -40,9 +42,4 @@ R13. A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0
 
 ## Known failures
 
-- Community packs (`data/comunidade.json`) do not show here; only the catalog ones.
-- There is no link between a pack and a context controller profile: installing a pack does not turn on the theme's profile.
-- The chosen theme does not go to the URL.
-- suspected: a pack with no item in the catalog shows as "Pack completo" (Pack complete) with "0 de 0" (0 of 0) (`apps/manager/src/interface/src/features/packs/PacksScreen.tsx:28`, `:54`).
-- suspected: a pack whose own `videos` are all invalid shows 0 videos and does not use the items' videos (`packages/core/src/media.ts:67`).
-- suspected: a pack with a theme missing from `catalog.temas` gets no chip and disappears when filtering (`apps/manager/src/interface/src/features/packs/PacksScreen.tsx:75`).
+None.

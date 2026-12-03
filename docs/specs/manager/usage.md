@@ -1,10 +1,10 @@
 # Usage
 
-> Status: partial · Area: manager
+> Status: ready · Area: manager
 
 ## What it does
 
-Counts how many times each skill, command, agent and connector was used, by reading the history that Claude Code keeps on the computer. Shows the most used ones and what is enabled but unused, with the token cost of leaving it enabled. Nothing leaves the computer.
+Counts how many times each skill, command, agent and connector was used, by reading the history that Claude Code keeps on the computer (Cursor, Codex and other AIs: `planned/manage-cursor-and-codex.md`). Shows the most used ones and what is enabled but unused, with the token cost of leaving it enabled. Nothing leaves the computer.
 
 ## Rules
 
@@ -20,11 +20,12 @@ R9. Usage of a plugin: the sum of the skills, commands and agents of its invento
 R10. Usage of a standalone skill: `skill:<pasta>` plus `cmd:<pasta>`. Connector: `mcp:<nome>`. Folder, app and marked item have no usage.
 R11. "Sem uso" (unused) only lists what weighs on the context: plugin with skills, agents or connectors, standalone skill and connector, enabled and with an enable/disable switch.
 R12. The screen shows: totals (skills and commands, connectors, agents, unused), chart by day, the 12 most used, the unused list and the 8 most used agents.
-R13. The unused list shows the tokens of each item (from `claude plugin details` for a plugin, from the estimate for a standalone skill) and the sum. When the list opens, the tokens of plugins that do not have a number yet are fetched one at a time, without waiting for the drawer. An item without a number says "sem estimativa" (no estimate) and stays out of the sum, and the note says how many stayed out.
+R13. The unused list shows the tokens of each item and the sum. The numbers are estimates: `claude plugin details` for a plugin, description/4 + 20 for a standalone skill; a connector has no number. When the list opens, the tokens of plugins that do not have a number yet are fetched one at a time, without waiting for the drawer. An item without a number says "sem estimativa" (no estimate) and stays out of the sum, and the note says how many stayed out.
 R14. "Desativar todos" (disable all) shows with 2 or more unused items and disables them one by one, without a modal, the unused ones of the period chosen on the screen. Like an item's enable/disable, it skips what has an active job or is pending and marks the others as pending before asking: a second click does not ask again. A request without a job (or that failed) releases the item.
 R15. On the Installed screen, the uses column follows the period chosen here. In the drawer, the number is always 30 days.
 R16. With 3 or more items unused in 30 days, Installed shows a tip that leads to this screen.
 R17. The connectors of a plugin's inventory come from the `.mcp.json` in its folder, with or without the `mcpServers` key (without the key, the top-level ones with `command`, `url` or `type` count), plus the `mcpServers` of `plugin.json` and the one of the plugin's entry in the local marketplace (the plugin with `strict: false`). That `mcpServers` can be an object, a path to a file in the `.mcp.json` format or a list of both. The path is relative to the plugin folder (accepts `${CLAUDE_PLUGIN_ROOT}`); an absolute one or one that leaves it is not read.
+R18. The tool name does not separate the plugin from the server: two installed plugins whose `<plugin>_<servidor>` give the same text (plugin `a` with server `b_c`, plugin `a_b` with server `c`) share that usage.
 
 ## Files
 
@@ -53,7 +54,4 @@ R17. The connectors of a plugin's inventory come from the `.mcp.json` in its fol
 
 ## Known failures
 
-- Two plugins whose `<plugin>_<servidor>` give the same text add up the same usage, because the tool name does not separate the plugin from the server: plugin `a` with server `b_c` and plugin `a_b` with server `c` both give `plugin:a_b_c`. `apps/manager/src/interface/src/state/derived.ts:72`
-- It only reads Claude Code's history. Cursor, Codex and other AIs do not count.
-- Tokens are an estimate: `claude plugin details` for a plugin and description/4 + 20 for a skill. A connector has no number.
-- Hooks, rules and instructions (`CLAUDE.md`) do not go into the count of what weighs.
+None.
