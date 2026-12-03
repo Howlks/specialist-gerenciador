@@ -15,9 +15,9 @@ R4. A pack with no valid item, no title, or a link outside `https://github.com/<
 R5. Title: no control characters, without the `pack:` prefix, up to 80 characters.
 R6. Author: a valid GitHub login and an avatar only from `avatars.githubusercontent.com`. Otherwise the field is empty.
 R7. A pack edited (text or title) after the last `aprovado`, by someone who did not approve it, is left out until a new approval.
-R8. When it is not known when the pack was approved, it is also left out.
+R8. When it is not known when the pack was approved, it is also left out. An approval older than the last 100 label and title events is not seen, so the pack is left out until it is approved again (it fails safe).
 R9. The edit history comes from the GraphQL API, which requires `GITHUB_TOKEN`. With no token, with an HTTP error, with `errors` in the response or without the issue list, the script exits with 1 and does not write `data/comunidade.json`.
-R10. Reads up to 5 pages of 50 issues. From each one: the first 20 labels, the last 50 edits of the text and the last 100 label and title change events.
+R10. Reads up to 5 pages of 50 issues. From each one: all its labels (the first 100, the most GitHub allows on an issue), the last 50 edits of the text and the last 100 label and title change events.
 R11. Output: `{ versao: 1, packs: [{ numero, titulo, autor, url, criadoEm, itens }] }`, from the highest number to the lowest. `criadoEm` goes out as `AAAA-MM-DD` (empty if the date does not have that format) and an invalid `numero` becomes 0.
 **Action**
 R12. Triggers: an issue with the `pack` label that changes (label, edit, close, reopen), cron `23 8 * * *` and "Run workflow". Removing the `pack` label also triggers it, so the pack leaves the showcase on that run. Issue and cron runs only happen with `SA_AUTOMACAO=ligada`. "Run workflow" always runs.
@@ -32,7 +32,7 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 
 ## Files
 
-- `scripts/community.mjs:18` — `repository`; `:45` — `needsReview`; `:53` — `buildCommunity`; `:114` — `searchIssues`
+- `scripts/community.mjs:20` — `repository`; `:47` — `needsReview`; `:55` — `buildCommunity`; `:116` — `searchIssues`
 - `packages/core/src/codes.ts:30` — `decodeCode`, reading the code
 - `.github/workflows/comunidade.yml` — Action
 - `.github/workflows/publicar-site.yml:13` — publishing after the showcase
@@ -42,11 +42,10 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 
 ## Tests
 
-- `apps/web/test/community.test.ts` — building the showcase, a code in standard base64 and a prefix inside another word (R3), repository from the config, pack edited after approval, reading the GraphQL API, pagination and errors
+- `apps/web/test/community.test.ts` — building the showcase, a code in standard base64 and a prefix inside another word (R3), repository from the config, the query asking for 100 labels and a pack label after the 20th (R10), pack edited after approval, reading the GraphQL API, pagination and errors
 - No test for the Action or for triggering "Publicar o site".
 
 ## Known failures
 
 - Depends on a public repository with issues: today the repository is private and the showcase receives nothing.
-- The four giscus fields are empty (`data/config.json:41-46`): the comments stay hidden (`apps/web/src/lib/config.ts:81`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:18-22`).
-- An issue with `pack` after the 20th label disappears from the showcase (`scripts/community.mjs:77`). An approval older than the last 100 label and title events is lost and the pack is left out (`scripts/community.mjs:79`).
+- The four giscus fields are empty (`data/config.json:41-46`): the comments stay hidden (`apps/web/src/lib/config.ts:81`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:20-24`).

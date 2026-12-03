@@ -100,6 +100,11 @@ describe('community showcase (scripts/community.mjs)', () => {
     expect(requests[0]!.query).toContain('labels: ["aprovado"]')
     expect(requests[1]!.variables.cursor).toBe('c1')
     expect(auth).toEqual(['Bearer tk', 'Bearer tk'])
+    // Every label of the issue comes (GitHub allows up to 100): "pack" after the 20th still counts.
+    expect(requests[0]!.query).toContain('labels(first: 100)')
+    const many = [...Array.from({ length: 24 }, (_, i) => `rotulo-${i}`), 'aprovado', 'pack']
+    const withMany = (async () => Response.json({ data: { repository: { issues: { pageInfo: { hasNextPage: false }, nodes: [no(8, many)] } } } })) as unknown as typeof fetch
+    expect((await searchIssues('dono/repo', { token: 'tk', f: withMany })).map((i: { number: number }) => i.number)).toEqual([8])
     await expect(searchIssues('dono/repo', { f })).rejects.toThrow(/GITHUB_TOKEN/)
     await expect(searchIssues('dono/repo', { token: 'tk', f: (async () => new Response('', { status: 403 })) as unknown as typeof fetch })).rejects.toThrow(/403/)
     await expect(searchIssues('dono/repo', { token: 'tk', f: (async () => Response.json({ errors: [{ message: 'sem acesso' }] })) as unknown as typeof fetch })).rejects.toThrow(/sem acesso/)

@@ -53,7 +53,7 @@ R26. `perfil importar` and `perfil exportar` do not talk to the local agent or t
 - `packages/cli/src/commands/perfil.ts:54` — `exportar` and `importar` actions; `packages/cli/src/args.ts:82` — `atualizar` and `formato` in `perfil` (R8, R10, R12, R25)
 - `packages/cli/src/commands/perfil-compartilhar.ts` (new) — preview, question and the order of R21; reuses `printPlan` and `printAdvanced` (`packages/cli/src/install/print.ts:36`, `:81`) and `executePlan`
 - `packages/cli/src/controlador.ts:9` — `abrirControlador` receives the catalog from `--atualizar` (R12)
-- `packages/core/src/catalog.ts:15` — `sap` in the reserved prefix (R6); `scripts/community.mjs:29` — `issueCode` (R7)
+- `packages/core/src/catalog.ts:15` — `sap` in the reserved prefix (R6); `scripts/community.mjs:31` — `issueCode` (R7)
 
 ## Tests
 

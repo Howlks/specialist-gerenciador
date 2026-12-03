@@ -27,7 +27,7 @@ R10. The community showcase takes the first code out of the issue text with the 
 - `packages/core/src/codes.ts:30` — `decodeCode`; uses only `btoa`, `atob` and `TextEncoder` (:9-19), without `Buffer`
 - `scripts/validate.mjs:38` — `validateId`, which rejects an id with a code prefix (:40); called for items at :221 and for packs at :249
 - `apps/web/src/lib/codes.ts:6` — the site generates the code with the core `SA-` prefix (no prefix setting in the config)
-- `scripts/community.mjs:29` — `issueCode` takes the code out of the issue text
+- `scripts/community.mjs:31` — `issueCode` takes the code out of the issue text
 
 ## Tests
 
