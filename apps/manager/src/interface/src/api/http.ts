@@ -55,7 +55,7 @@ export class AgentError extends Error {
 /** How long to wait before reopening the events when the browser gave up on them. */
 export const RECONNECT_DELAY = 3000
 
-/** The connection to the agent dropped (true) or came back (false): the window shows a warning. */
+/** The connection to the agent dropped (true): the window shows a warning; when the agent comes back, the page reloads (R13, R22). */
 export const CONNECTION_EVENT = 'sa:conexao'
 
 /** Copies through the browser; without permission, uses the old way (selection + copy). */

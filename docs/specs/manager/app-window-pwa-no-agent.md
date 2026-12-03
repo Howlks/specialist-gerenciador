@@ -10,7 +10,7 @@ The window is a browser page that the agent serves. It opens in "app" mode (no a
 
 R1. Opening the window: `--app=<url> --window-size=1280,840` in Chrome, Edge or Brave (and Chromium on Mac and Linux).
 R2. On Windows, it uses the default browser if it is Chrome, Edge or Brave; otherwise, Edge. On Mac and Linux, the first one in the list that exists.
-R3. With none of these browsers, it opens the URL in the default browser.
+R3. With none of these browsers, it opens the URL in the default browser. In Firefox or Safari the window is a normal tab, without app mode or PWA install.
 R4. It only opens an `http:` or `https:` URL. The only exception is `ms-settings:appsfeatures`, on Windows.
 R5. External links (`ExternalLink`), in the app: the click calls `open({url})` and the window itself does `window.open(url, '_blank', 'noopener,noreferrer')` only for an `http:` or `https:` URL; a link with another scheme (it comes from the catalog or the feed) does not open, and the window says "Não consegui fazer isso agora" (Couldn't do that right now). In the demo: the link stays native, with `target="_blank"` and `rel="noopener"`. Folders and "mostrar na pasta" (show in folder) are opened by the agent, in the file manager.
 R6. Opening the folder of an app or of a Mac app shows the file in the folder, without running it.
@@ -32,6 +32,7 @@ R21. The SSE connection only opens on the first `api.on()`, which `App` does on 
 R22. After a drop, any `pronto` reloads the page. The version that `pronto` brings is not read.
 R23. The `appinstalled` event hides "Instalar como app" (Install as app). After `installAsApp`, the prompt is discarded, even if the user declines.
 R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
+R25. When the browser gives up on the event stream for good (`CLOSED`, for example after a 401), the window waits 3 s and calls `/api/sessao`: a 401 reloads the page (no-session screen, R11); otherwise, or with no answer, it opens the stream again. A common drop, which the browser reconnects on its own, opens no second stream.
 
 ## Files
 
@@ -51,10 +52,9 @@ R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
 - `apps/manager/tests/agent/agent.test.ts` — web addresses only, app window on the Windows default, app folder without running it.
 - `apps/manager/tests/interface/app.test.tsx` — each menu screen opens; `Esc` closes the drawer.
 - `apps/manager/tests/interface/window.test.tsx` — a link opens only with `http:` or `https:`, with `noopener,noreferrer` (R5).
-- PWA, service worker, no-agent screen, `ExternalLink` and SSE on the client have no test.
+- `apps/manager/tests/interface/events.test.ts` — the stream given up with a valid session reopens and reloads on `pronto`, with 401 it reloads, with no agent it keeps trying, and a common drop opens no other stream (R13, R22, R25).
+- PWA, service worker, no-agent screen and `ExternalLink` have no test.
 
 ## Known failures
 
-- With 401 on SSE, the "Tentando de novo" (Retrying) banner stays forever. The server answers 401 on `/api/eventos` without a session (`apps/manager/src/agent/server.ts:273`), and `EventSource` does not reconnect after a response that is not 200. `apps/manager/src/interface/src/api/http.ts:115`
-- The banner only goes away by reloading the page: `CONNECTION_EVENT` is only fired with `detail: true`, although the comment speaks of `false` when it comes back. `apps/manager/src/interface/src/api/http.ts:118`
-- In Firefox and Safari there is no app mode or PWA: the window opens as a normal tab. `apps/manager/src/agent/system.ts:125`
+None.
