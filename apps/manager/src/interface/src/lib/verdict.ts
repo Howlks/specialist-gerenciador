@@ -1,4 +1,6 @@
-// Same rule as the site and the CLI: what runs well on the PC of this user.
+// Whether an item runs well on the PC of this user. The rule is the core's (verdictCode, packages/core/src/hardware.ts), the
+// same one the terminal, the MCP connector and the site use: the window only turns each code into its own text, in its language.
+import { verdictCode, type VerdictCode, type VerdictReason } from '@specialist-agent/core/hardware'
 import type { CatalogItem } from '../../../shared/catalog'
 import type { PC } from '../../../shared/types'
 import type { Translate } from '../i18n'
@@ -7,24 +9,33 @@ export type VerdictKind = 'ok' | 'slow' | 'no' | 'none' | 'addon'
 export interface Verdict {
   k: VerdictKind
   t: string
+  /** The item that `req.from` points to, when the catalog has it: the drawer says "Depende do <nome>". */
+  from?: CatalogItem
+}
+
+/** The window's text for each code of the core verdict. */
+export const VERDICT_TEXTS: Record<VerdictCode, (t: Translate, p: VerdictReason['params']) => string> = {
+  // A phone only exists on the site: the agent always reads a computer.
+  mobile: (t) => t('v.unknown'),
+  os: (t) => t('v.noOs'),
+  osWsl: (t) => t('v.noOsWsl'),
+  addon: (t) => t('v.addon'),
+  any: (t) => t('v.any'),
+  cfg: (t) => t('v.unknown'),
+  macRam: (t) => t('v.macRam'),
+  cpuFast: (t) => t('v.cpuFast'),
+  cpu: (t) => t('v.cpuSlow'),
+  brand: (t, p) => (p.nvidia ? t('v.needNvidia') : t('v.needGpu')),
+  min: (t, p) => t('v.minVram', p.v ?? 1),
+  minMac: (t, p) => t('v.minVramMac', p.v ?? 1),
+  lim: (t, p) => t('v.limit', p.r ?? 0),
+  ram: (t, p) => t('v.ram', p.ram ?? 0),
+  ok: (t) => t('v.ok'),
 }
 
 export function verdict(m: CatalogItem, pc: PC | null, byId: Record<string, CatalogItem>, t: Translate): Verdict {
-  const r = m.req || {}
-  const base = r.from ? byId[r.from] : undefined
-  if (base) return verdict(base, pc, byId, t)
-  if (pc && pc.os && m.os && !m.os[pc.os]) return { k: 'no', t: t('v.noOs') }
-  if (!m.env.includes('app')) return { k: 'addon', t: t('v.addon') }
-  if (!r.v && !r.r) return { k: 'ok', t: t('v.any') }
-  if (!pc || !pc.brand || (pc.vram == null && pc.brand !== 'apple')) return { k: 'none', t: t('v.unknown') }
-  const b = pc.brand
-  const ram = pc.ram == null ? null : +pc.ram
-  const v = b === 'apple' ? Math.floor((ram || 0) * 0.65) : Number(pc.vram)
-  const okBrand = r.gpu === 'any' || (r.gpu === 'nvidia' && b === 'nvidia') || (r.gpu === 'nv+apple' && (b === 'nvidia' || b === 'apple'))
-  const cpu: Verdict = r.cpuFast ? { k: 'ok', t: t('v.cpuFast') } : { k: 'slow', t: t('v.cpuSlow') }
-  if (!okBrand) return r.cpu ? cpu : { k: 'no', t: r.gpu === 'nvidia' ? t('v.needNvidia') : t('v.needGpu') }
-  if (v < (r.v || 1)) return r.cpu ? cpu : { k: 'no', t: t('v.minVram', r.v) }
-  if (v < (r.r ?? 0)) return { k: 'slow', t: t('v.limit', r.r) }
-  if (ram !== null && ram < (r.ram ?? 0)) return { k: 'slow', t: t('v.ram', r.ram) }
-  return { k: 'ok', t: t('v.ok') }
+  const v = verdictCode(m, pc, (id) => byId[id])
+  const text = VERDICT_TEXTS[v.code](t, v.params)
+  const from = v.from[0]
+  return from ? { k: v.k, t: text, from } : { k: v.k, t: text }
 }

@@ -228,6 +228,32 @@ describe('window confirmation', () => {
     expect([r.status, JSON.parse(r.corpo).erro]).toEqual([403, 'confirmar'])
   })
 
+  test('install runs only the plan the window showed: one that changed since plan fails with 400 and creates no job (install-plan R20)', async () => {
+    const { chave } = await openWindow()
+    const shown = JSON.parse((await call('plan', [['ollama']])).corpo).valor.firma as string
+    expect(shown).toMatch(/^[0-9a-f]{64}$/)
+    const before = fila.length
+    // The same plan runs.
+    expect((await call('install', [['ollama'], false, shown], { [WINDOW_HEADER]: chave })).status).toBe(200)
+    // The catalog or the PC changed in between: the plan built now has one more command.
+    const original = c.ops.installPlan
+    c.ops.installPlan = ((ids: string[]) => ({ ...original(ids), steps: [{ k: 'exec', file: 'git', args: ['clone', 'https://example.com/x'] }] })) as never
+    try {
+      const r = await call('install', [['ollama'], false, shown], { [WINDOW_HEADER]: chave })
+      expect([r.status, JSON.parse(r.corpo).erro]).toEqual([400, 'argumento'])
+      expect(fila.length).toBe(before + 1)
+      // The new plan has another fingerprint, and that one runs.
+      const now = JSON.parse((await call('plan', [['ollama']])).corpo).valor.firma as string
+      expect(now).not.toBe(shown)
+      expect((await call('install', [['ollama'], false, now], { [WINDOW_HEADER]: chave })).status).toBe(200)
+    } finally {
+      c.ops.installPlan = original
+    }
+    // A window from before this version, which sends no fingerprint, still installs.
+    expect((await call('install', [['ollama']], { [WINDOW_HEADER]: chave })).status).toBe(200)
+    expect(fila.length).toBe(before + 3)
+  })
+
   test('risky settings (base folder, open, .zip and Drive data) ask for the key: without it, 403 and nothing changes (R7)', async () => {
     const before = { efeitos: efeitos.length, ajustes: savedSettings.length, pendentes: pendentes.length, base: ctx.base }
     const attempts: [string, unknown[]][] = [

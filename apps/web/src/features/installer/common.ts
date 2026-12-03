@@ -15,6 +15,9 @@ export interface ScriptContext {
 
 export const psQuote = (s: string) => ascii(s).replace(/"/g, "'").replace(/[$`]/g, '')
 export const shq = (s: string) => ascii(s).replace(/"/g, "'").replace(/[$`\\]/g, '')
+const SLOT = 'SAVARSLOT'
+/** A screen text with a script variable (`$nome`, `$1`) in its {x}: the text is quoted, the variable survives. */
+export const quoteWithVar = (quote: (s: string) => string, text: (x: string) => string, variable: string) => quote(text(SLOT)).split(SLOT).join(variable)
 export const torch = (os: OperatingSystem, brand: GpuBrand) => (os === 'win' && brand === 'nvidia' ? 'cuda' : 'cpu')
 export const howToUse = (m: Item, os: OperatingSystem, c: Pick<ScriptContext, 'T' | 'marca'>) =>
   String(c.T.tx(m, 'run')).replace(/\{TORCH\}/g, torch(os, c.marca))

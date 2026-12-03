@@ -1,6 +1,6 @@
 # Preview and creator videos
 
-> Status: partial · Area: site
+> Status: ready · Area: site
 
 ## What it does
 
@@ -12,19 +12,19 @@ The manager uses the same rules (see [drawer-and-media.md](../manager/drawer-and
 
 ### Preview (`previa` field in `data/catalogo.json`, on an item or pack)
 
-R1. `antes` and `depois` are required and with different `src`. `src` in `/previas/<pasta>/<arquivo>`, lowercase names (`a-z0-9._-`, up to 64 letters), extension webp, avif, png, jpg or jpeg.
+R1. `antes` and `depois` are required, with different `src` and different content (the build compares the SHA-256 of the two files, so the same image under another name is refused). `src` in `/previas/<id of the item or pack>/<arquivo>`, lowercase names (`a-z0-9._-`, up to 64 letters), extension webp, avif, png, jpg or jpeg. The clip lives in the same folder.
 R2. Each image up to 400 KB. The file must exist in `apps/web/public/previas/`.
 R3. `alt` and `altEn` with 10 to 300 letters, on each image and on the clip. `tarefa` and `tarefaEn` with 20 to 500 letters.
-R4. `clipe` is optional: mp4 or webm, up to 3 MB, `segundos` an integer from 1 to 20. It plays muted, looped, only on a click on the control, with the `depois` image as the cover.
+R4. `clipe` is optional: mp4 or webm, up to 3 MB. `segundos` is declared by the curator (an integer from 1 to 20) and is not measured: the 3 MB cap is what the build checks on the file. It plays muted, looped, only on a click on the control, with the `depois` image as the cover.
 R5. `credito.autor` required, up to 120 letters. `credito.licenca` is one of these: `proprio`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`.
 R6. A license other than `proprio` requires `credito.fonte` with an https link.
-R7. An outside address in `src` is refused by `npm run validar`.
+R7. An outside address in `src` is refused by `npm run validar`. The screen trusts the catalog and does not check `src` again: `scripts/data.mjs` runs the same checks during `npm run build`, so an invalid preview stops the build.
 R8. Without a preview, the screen shows the empty state with what the item or pack installs and does.
 
 ### Videos (`videos` field, on an item or pack)
 
 R10. Only `https://www.youtube.com/watch?v=<11 caracteres>` or `https://www.instagram.com/(p|reel)/<id>/`.
-R11. From 1 to 6 videos, without repeats. Each one with `titulo`, `criador`, `canal` and `verificado` (YYYY-MM-DD). `idioma` is `pt` or `en`.
+R11. From 1 to 6 videos on an item and 1 to 4 on a pack (the most the pack card shows, R17), without repeats. Each one with `titulo`, `criador`, `canal` and `verificado` (YYYY-MM-DD). `idioma` is `pt` or `en`.
 R12. Before the click, the screen shows its own card. Nothing is requested from YouTube or Instagram, not even the thumbnail.
 R13. After the click, the official player comes in: `youtube-nocookie.com/embed/<id>` or `instagram.com/<p|reel>/<id>/embed`. It does not autoplay.
 R14. The frame uses `referrerpolicy="strict-origin-when-cross-origin"`.
@@ -48,20 +48,15 @@ R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the it
 - `packages/core/src/media.ts:37` — accepted links, player, order and pack videos
 - `apps/web/src/features/media/Preview.tsx:21` — preview, credit and empty state
 - `apps/web/src/features/media/VideoCard.tsx:13` — card, player and list
-- `scripts/validate.mjs:68` — preview rules
-- `scripts/validate.mjs:109` — video rules
+- `scripts/validate.mjs:92` — preview rules
+- `scripts/validate.mjs:148` — video rules
 - `apps/web/src/features/setup/SetupRow.tsx:26` — tutorial in My setup
 - `apps/web/src/features/setup/youtube.ts:10` — tutorial link or search
 
 ## Tests
 
-- `apps/web/test/media.test.tsx` — preview and video rules, card, player, pack and content policy
+- `apps/web/test/media.test.tsx` — preview and video rules (the folder named after the id and the same content under two names, R1; 6 videos on an item and 4 on a pack, R11), card, player, pack and content policy
 
 ## Known failures
 
-- No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist.
-- The site does not check the preview `src` on screen: it trusts the build's `npm run validar`.
-- The preview folder is not tied to the item or pack id, although the message says `/previas/<id>/` (`scripts/validate.mjs:58`, `scripts/validate.mjs:77`).
-- "Different" only compares `src`: the same image with another name passes (`scripts/validate.mjs:85`).
-- `clipe.segundos` is only declared: nobody measures the real length of the file (`scripts/validate.mjs:89`).
-- A pack accepts up to 6 `videos` in validar (`scripts/validate.mjs:105`), but the screen cuts at 4 without a warning (`packages/core/src/media.ts:67`).
+None.

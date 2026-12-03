@@ -1,6 +1,6 @@
 # Local server and network defenses
 
-> Status: partial · Area: manager
+> Status: ready · Area: manager
 
 ## What it does
 
@@ -19,7 +19,7 @@ R8. `GET /api/eventos` opens the SSE. The first event is `pronto`, with the vers
 R9. Events sent: `state`, `job`, `jobs`, `progress`, `hw`, `usage`, `request`, `catalog`, `feed`, `update`, `account`.
 R10. Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy` set to `same-origin`, `Referrer-Policy: strict-origin-when-cross-origin` and `Permissions-Policy` without camera, microphone and location.
 R11. Every HTML carries the CSP: `default-src`, `script-src`, `font-src`, `connect-src`, `manifest-src` and `worker-src` set to `'self'`; `style-src 'self' 'unsafe-inline'`; `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`.
-R12. The CSP allows `data:` images, images and media from `https://specialistagent.com.br` (fixed value), photos from `*.googleusercontent.com` and frames only from the official video players.
+R12. The CSP allows `data:` images, images and media from `SITE_ORIGIN` (`https://specialistagent.com.br`, in `apps/manager/src/shared/site.ts`, the same constant the window builds the preview addresses from; a test ties it to `data/config.json`, where the catalog's `site` comes from), photos from `*.googleusercontent.com` and frames only from the official video players.
 R13. Static files: only `GET` and `HEAD` (405 `metodo`). A malformed URI or one with `\0` gets 400 `caminho`. The path is normalized from the window root: `..` does not leave the folder. A file that does not exist: with an extension, 404 `nao-achei`; without an extension, `index.html`. With no window folder or no `index.html`, an HTML 404 page.
 R14. `/assets/*` goes with an immutable 1-year cache. The rest goes with `no-cache`. `/sw.js` carries `Service-Worker-Allowed: /`.
 R15. On stop, the server closes the SSE streams and all connections.
@@ -32,7 +32,7 @@ R21. The site's fallback link (`http://127.0.0.1:<app.porta>/?instalar=…`) onl
 
 ## Files
 
-- `apps/manager/src/agent/server.ts:23` — port, limits and CSP
+- `apps/manager/src/agent/server.ts:24` — port, limits and CSP
 - `apps/manager/src/agent/server.ts:115` — cookie read
 - `apps/manager/src/agent/server.ts:207` — body read (1 MB limit)
 - `apps/manager/src/agent/server.ts:281` — origin check
@@ -46,10 +46,10 @@ R21. The site's fallback link (`http://127.0.0.1:<app.porta>/?instalar=…`) onl
 ## Tests
 
 - `apps/manager/tests/agent/agent.test.ts` — Host and `/saude`, 401 and 403 by origin, 415, method 404, Authorization, CSP, `/assets` cache, a secret outside the folder does not leak (without checking the status), 404 with extension, SSE.
-- `apps/manager/tests/agent/media.test.ts` — frames only from the players, preview only from the website, `Referrer-Policy`.
+- `apps/manager/tests/agent/media.test.ts` — frames only from the players, preview only from the website (whose origin is the one in `data/config.json`, R12), `Referrer-Policy`.
 - `scripts/check-agent.mjs` — checks the same rules on a really installed agent (install workflow).
 - 405, 400 `caminho` and `/sw.js` have no test. The 413, the 400 `argumento`, the 500 `interno`, the port range, the merging of `/api/nova-janela`, the cookie without Origin and the malformed cookie (`apps/manager/tests/agent/agent.test.ts:198`) do (`agent/agent.test.ts`); the events reconnection, `tests/interface/events.test.ts`.
 
 ## Known failures
 
-- The website origin is fixed in the CSP. A catalog with another `site` leaves the previews blocked. `apps/manager/src/agent/server.ts:43`
+None.

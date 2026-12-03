@@ -28,7 +28,7 @@ R17. The other ways to install: `cmd` is a non-empty list of non-empty texts; `o
 R18. Without an address (no `SPECIALIST_CATALOG_URL` and no `site`), the terminal warns and goes on without downloading.
 R19. With `--atualizar`, the downloaded valid catalog is used and written to the cache even when its `atualizadoEm` is lower than the package's. On the next run, R9 goes back to the package's catalog.
 R20. `SPECIALIST_CATALOG_URL` is trusted as the user's own choice. The site is the trust root for the catalog at this stage: the downloaded catalog has no hash and no signature, so whoever controls the site can change the install commands. The hash of the catalog is `planned/security-phase-2.md` R5 and the signature `planned/signing-and-sbom.md` R14.
-R21. In `one`, an empty or missing `win` or `mac` means there is no command for that system: the plan skips the item there (`core/install-plan.md`). The core accepts both missing; the build requires both keys as text and at least one of them with a command (`scripts/validate.mjs:13`).
+R21. In `one`, an empty or missing `win` or `mac` means there is no command for that system: the plan skips the item there (`core/install-plan.md`). The core accepts both missing; the build requires both keys as text, at least one of them with a command, and an empty line only for a system turned off in `os` (`win` for Windows, `mac` for Mac and Linux, since Linux runs the Mac line) (`scripts/validate.mjs:16`, `:25`).
 
 ## Files
 
@@ -44,7 +44,7 @@ R21. In `one`, an empty or missing `win` or `mac` means there is no command for 
 
 ## Tests
 
-- `packages/core/test/core.test.ts:305` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id, id read as a setup code), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), the 5 MB limit in bytes (multibyte text, streamed body, declared size), redirects followed by hand (http refused before the request, https followed, hidden redirect, no `location`, too many), newer, older and broken cache, and the cache date compared as a date (offset, milliseconds, earlier instant).
+- `packages/core/test/core.test.ts:318` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id, id read as a setup code), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), the 5 MB limit in bytes (multibyte text, streamed body, declared size), redirects followed by hand (http refused before the request, https followed, hidden redirect, no `location`, too many), newer, older and broken cache, and the cache date compared as a date (offset, milliseconds, earlier instant).
 - `packages/core/test/core.test.ts:62-70` — `resolveChoice` and `matchesSearch`. The same file checks the build's `one` rule (R21).
 - No test: the 15 s limit, R17, R18, R19 and the `--atualizar` gate. No test proves that the validation runs in the browser.
 

@@ -133,11 +133,11 @@ export function createRpc(d: RpcDeps) {
     check: async () => (await c.checkUpdates({ refresh: true }), c.stateForWindow()),
     plan: async (ids) => {
       const p = c.ops.installPlan(stringList(ids), c.catalog, c.index, opts())
-      return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s) }
+      return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s), firma: await planFingerprint(p) }
     },
-    install: async (ids, warningsRead) => {
+    install: async (ids, warningsRead, firma) => {
       inWindow('install', stringList(ids))
-      const p = c.ops.installPlan(stringList(ids), c.catalog, c.index, opts())
+      const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, opts()), firma)
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.pacotes || [])) throw new ArgumentError('avisos')
@@ -327,4 +327,21 @@ export function createRpc(d: RpcDeps) {
   }
 
   return { metodos, chamar, handlers }
+}
+
+/** What a plan runs, as the window shows it: SHA-256 of the steps without `run` and of each item with its status. */
+export async function planFingerprint(p: { steps: readonly object[]; items: readonly { id: string; status: string }[] }): Promise<string> {
+  const steps = p.steps.map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'run')))
+  const data = new TextEncoder().encode(JSON.stringify({ steps, items: p.items.map((i) => [i.id, i.status]) }))
+  return Buffer.from(await crypto.subtle.digest('SHA-256', data)).toString('hex')
+}
+
+/**
+ * What runs on `install` is what the window showed: with `firma` (the fingerprint of the plan it showed) and the catalog, the PC
+ * or the `placa` setting changed since `plan`, the call fails with `plano-mudou` (400) and creates no job; the window then
+ * shows the new plan. Without `firma` (a window from before it), the plan built now runs, as before.
+ */
+async function samePlan<P extends Parameters<typeof planFingerprint>[0]>(p: P, firma: unknown): Promise<P> {
+  if (firma != null && text(firma, 64) !== (await planFingerprint(p))) throw new ArgumentError('plano-mudou')
+  return p
 }

@@ -32,7 +32,7 @@ R20. The cookie is part of the defense, not all of it: a client outside the brow
 ## Files
 
 - `apps/manager/src/agent/state.ts:40` — creation, generation and file of the secret code
-- `apps/manager/src/agent/server.ts:39` — cookie value
+- `apps/manager/src/agent/server.ts:40` — cookie value
 - `apps/manager/src/agent/server.ts:131` — `safeDestination`
 - `apps/manager/src/agent/server.ts:142` — window keys (digest, limit of 20, fingerprint of the code, `vale`, `soEsta`)
 - `apps/manager/src/agent/server.ts:233` — entry code and claim

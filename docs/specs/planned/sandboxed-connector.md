@@ -64,7 +64,7 @@ R21. System reads, read-only, per system: on Mac, `/usr`, `/bin`, `/System`, `/L
 - The catalog does not pin versions (`data/catalogo.json:597`, `:3080`): until `planned/security-phase-2.md` R4 applies, R20 leaves every catalog connector as `skip`.
 - The manager builds the plan with ids only (`apps/manager/src/agent/ops.ts:59`): from the window and from the MCP connector, the connector goes in without limits.
 - The catalog only registers connectors in Claude Code (`claude mcp add`); Cursor and Codex do not have that path (`packages/core/src/plan.ts:92`).
-- `remnux` asks a Docker container to do the work (`data/catalogo.json:7489`): the limit applies to the connector process, not to the container.
+- `remnux` asks a Docker container to do the work (`data/catalogo.json:7492`): the limit applies to the connector process, not to the container.
 - The launcher arrives through `npx -y specialist-agent`, without a pinned version, like today's connector (`packages/core/src/controlador/roteador.ts:27`).
 - suspected: `npx --offline` starts only with the `npm cache add` done beforehand, and the Ubuntu runner's `bwrap` may deny user namespaces without the AppArmor tweak; the "Mechanism" test decides, and if it fails, rule R20 or R18 changes before building.
 - Outside this spec: choosing the limits in the window, with `pickFolder` and the plan modal, and carrying them in the MCP connector's request (`manager/window-confirmation.md` R16 and `manager/install-plan-and-advanced-use.md`).

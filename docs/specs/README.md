@@ -54,26 +54,26 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 ### site (21)
 
 - [Browser local state](site/local-state.md)
-- [Community](site/community.md) — partial
+- [Community](site/community.md)
 - [Explore and filters](site/explore-and-filters.md)
 - [Find your pack](site/find-your-pack.md)
-- [Google account on the site](site/site-google-account.md) — partial
+- [Google account on the site](site/site-google-account.md)
 - [Installers (`instalar.ps1` and `instalar.sh`)](site/installers.md)
 - [Item drawer](site/item-drawer.md)
 - [Language](site/language.md)
-- [Legal pages and terms](site/legal-pages.md) — partial
+- [Legal pages and terms](site/legal-pages.md)
 - [Maintenance mode](site/maintenance-mode.md)
 - [My PC and verdict](site/my-pc-and-verdict.md)
 - [My setup](site/my-setup.md)
-- [One click (`specialist-agent://` links)](site/one-click.md) — partial
+- [One click (`specialist-agent://` links)](site/one-click.md)
 - [Packs](site/packs.md)
-- [Preview and creator videos](site/preview-and-videos.md) — partial
+- [Preview and creator videos](site/preview-and-videos.md)
 - [Routes and static export](site/routes-and-static-export.md)
-- [Scripts and .zip in the browser](site/scripts-and-zip.md) — partial
-- [Security seal and README seal](site/security-and-seals.md) — partial
-- [SEO (title, canonical, sitemap)](site/seo.md) — partial
+- [Scripts and .zip in the browser](site/scripts-and-zip.md)
+- [Security seal and README seal](site/security-and-seals.md)
+- [SEO (title, canonical, sitemap)](site/seo.md)
 - [Setup code and sharing](site/setup-code-and-sharing.md)
-- [Support (Pix and GitHub Sponsors)](site/support.md) — partial
+- [Support (Pix and GitHub Sponsors)](site/support.md)
 
 ### manager (25)
 
@@ -82,7 +82,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Catalog and feed inside the agent](manager/catalog-and-feed.md)
 - [Check for updates and status](manager/update-check.md)
 - [Confirmation in the window](manager/window-confirmation.md)
-- [Details drawer, security and media](manager/drawer-and-media.md) — partial
+- [Details drawer, security and media](manager/drawer-and-media.md)
 - [Discover screen](manager/discover-screen.md)
 - [External requests](manager/external-requests.md)
 - [Files on disk](manager/files-on-disk.md)
@@ -91,7 +91,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Install, update, enable, disable and remove](manager/install-update-toggle-remove.md)
 - [Installed screen](manager/installed-screen.md)
 - [Job queue](manager/job-queue.md)
-- [Local server and network defenses](manager/local-server.md) — partial
+- [Local server and network defenses](manager/local-server.md) — ready
 - [Log](manager/log.md) — partial
 - [My PC](manager/my-pc.md)
 - [On the web (skills for Claude.ai)](manager/on-the-web.md)
@@ -100,7 +100,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Scan what is installed](manager/scan-installed.md)
 - [Session, secret code and window key](manager/session-and-window-key.md)
 - [Settings](manager/settings.md)
-- [Usage](manager/usage.md) — partial
+- [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
 ### core (25)
@@ -120,10 +120,10 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Controller: profiles](core/controller-profiles.md)
 - [Controller: router and suggestion by task](core/controller-router-and-suggestion.md) — partial
 - [Google sign-in](core/google-login.md)
-- [Hardware and verdict](core/hardware-and-verdict.md) — partial
+- [Hardware and verdict](core/hardware-and-verdict.md)
 - [Install plan](core/install-plan.md)
 - [MCP connector](core/mcp-connector.md)
-- [Media: preview and creator videos](core/media.md) — partial
+- [Media: preview and creator videos](core/media.md)
 - [Packaging of the npm package](core/packaging.md)
 - [Prerequisites](core/prerequisites.md)
 - [Setup codes](core/setup-codes.md)
@@ -133,7 +133,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 
 ### operations (11)
 
-- [Catalog security](operations/catalog-security.md) — partial
+- [Catalog security](operations/catalog-security.md)
 - [Catalog validation](operations/catalog-validation.md)
 - [Community showcase](operations/community-showcase.md) — partial
 - [Curation and discovery](operations/curation-and-discovery.md)

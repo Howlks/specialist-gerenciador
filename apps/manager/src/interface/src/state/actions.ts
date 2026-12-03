@@ -1,6 +1,6 @@
 // What the window does when the user clicks: calls the agent and updates the state.
 import type { SaApi } from '../../../shared/api'
-import type { Hardware, HwError, OpenTarget, RequestOrigin, ScanState, Settings } from '../../../shared/types'
+import type { Hardware, HwError, OpenTarget, Plan, RequestOrigin, ScanState, Settings } from '../../../shared/types'
 import { AgentError } from '../api/http'
 import { translator } from '../i18n'
 import { withNotify as requestIfEnabled } from '../lib/notify'
@@ -91,7 +91,7 @@ export function createActions(store: Store, api: SaApi) {
       return
     }
     // null: without the window key, the confirm warning has already appeared.
-    if (ok === false) toast(tr()('err.open'))
+    if (ok === false) toast(tr()('url' in target ? 'err.action' : 'err.open'))
   }
 
   /** Asks the agent for the PC. Without an answer, the screen shows the reason with the previous reading (if any), instead of staying on "lendo". */
@@ -222,7 +222,7 @@ export function createActions(store: Store, api: SaApi) {
       const m = get().modal
       if (m?.type !== 'plan') return
       withNotify()
-      if (!(await orWarning(api.install(m.ids, warningsRead)))) return
+      if (!(await api.install(m.ids, warningsRead, m.plan?.firma).catch(() => refusedPlan(store, api, toast, m)))) return
       // Closes only this plan: the new job may have already closed a plan of a replaced request, and the waiting request
       // may already be open in its place. The waiting one loses the items that became jobs.
       const current = get().modal
@@ -292,4 +292,20 @@ export function createActions(store: Store, api: SaApi) {
       }
     })(),
   }
+}
+
+/**
+ * `install` failed. The agent refuses a plan that changed since it was shown (catalog or PC): when the plan built now is
+ * another one and this plan is still open, the same modal shows it, with a warning; otherwise, the generic warning. Always null.
+ */
+async function refusedPlan(store: Store, api: SaApi, toast: (text: string) => void, m: { ids: string[]; plan: Plan | null }): Promise<null> {
+  const t = translator(store.get().lang).t
+  const shown = m.plan?.firma
+  const plan = shown ? await api.plan(m.ids).catch(() => null) : null
+  const open = store.get().modal
+  if (plan && plan.firma !== shown && open?.type === 'plan' && open.ids === m.ids) {
+    store.set({ modal: { ...open, plan } })
+    toast(t('err.planChanged'))
+  } else toast(t('err.action'))
+  return null
 }

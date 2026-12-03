@@ -1,8 +1,9 @@
 // Says whether an item runs on the user's computer: ok, slow, does not run, needs setup or Claude add-on.
+// The rule is the core's (verdictCode); here the PC goes into the core's shape and each code gets the site's texts.
+import { verdictCode, type VerdictCode, type VerdictReason } from '@specialist-agent/core/hardware'
 import { itemById, type Item } from '@/lib/catalog'
 import type { PC } from '@/lib/state'
 import type { Translator } from '@/lib/i18n/translate'
-import { pcIsKnown } from './pc'
 
 export type VerdictLevel = 'ok' | 'slow' | 'no' | 'none' | 'addon'
 
@@ -20,40 +21,39 @@ export const VERDICT_COLOR: Record<VerdictLevel, string> = {
   addon: 'var(--muted)',
 }
 
-function gpu(m: Item, p: PC, T: Translator): Verdict {
-  const r = m.req
-  const b = p.brand
-  const ram = p.ram === '' ? null : Number(p.ram)
-  if (b === 'apple' && ram === null) return { k: 'none', t: T.t('vd.macRamT'), d: T.t('vd.macRamD') }
-  const v = b === 'apple' ? Math.floor((ram || 0) * 0.65) : Number(p.vram)
-  const brandOk = r.gpu === 'any' || (r.gpu === 'nvidia' && b === 'nvidia') || (r.gpu === 'nv+apple' && (b === 'nvidia' || b === 'apple'))
-  const cpu: Verdict = r.cpuFast ? { k: 'ok', t: T.t('vd.cpuFastT'), d: T.t('vd.cpuFastD') } : { k: 'slow', t: T.t('vd.cpuT'), d: T.t('vd.cpuD') }
-  if (!brandOk) return r.cpu ? cpu : { k: 'no', t: T.t('vd.brandT'), d: T.t(r.gpu === 'nvidia' ? 'vd.needNv' : 'vd.needNvMac') }
-  if (v < (r.v || 1)) return r.cpu ? cpu : { k: 'no', t: T.t('vd.noT'), d: T.t(b === 'apple' ? 'vd.minMac' : 'vd.min', { v: r.v || 1 }) }
-  if (v < (r.r || 0)) return { k: 'slow', t: T.t('vd.limT'), d: T.t('vd.limD', { r: r.r || 0 }) }
-  if (ram !== null && ram < (r.ram || 0)) return { k: 'slow', t: T.t('vd.ramT'), d: T.t('vd.ramD', { ram: r.ram || 0 }) }
-  return { k: 'ok', t: T.t('vd.okT'), d: T.t('vd.okD') + (ram === null ? ' ' + T.t('vd.okRam') : '') }
+type Params = VerdictReason['params']
+
+/** The site's title and text for each code of the core verdict. */
+const TEXTS: Record<VerdictCode, (p: Params, T: Translator) => [string, string]> = {
+  mobile: (_, T) => [T.t('vd.pcT'), T.t('vd.pcD')],
+  os: (p, T) => [T.t('vd.osT', { os: T.osN(p.os!) }), T.t('vd.osD', { os: T.osN(p.os!) })],
+  osWsl: (p, T) => [T.t('vd.osT', { os: T.osN(p.os!) }), T.t('vd.osWsl', { os: T.osN(p.os!) })],
+  addon: (_, T) => [T.t('vd.addonT'), T.t('vd.addonD')],
+  any: (_, T) => [T.t('vd.anyT'), T.t('vd.anyD')],
+  cfg: (p, T) => [T.t('vd.cfgT'), T.t('vd.cfgD', { r: p.r ?? 0, nv: p.nvidia ? ' NVIDIA' : '', ram: p.ram ?? 0 })],
+  macRam: (_, T) => [T.t('vd.macRamT'), T.t('vd.macRamD')],
+  cpuFast: (_, T) => [T.t('vd.cpuFastT'), T.t('vd.cpuFastD')],
+  cpu: (_, T) => [T.t('vd.cpuT'), T.t('vd.cpuD')],
+  brand: (p, T) => [T.t('vd.brandT'), T.t(p.nvidia ? 'vd.needNv' : 'vd.needNvMac')],
+  min: (p, T) => [T.t('vd.noT'), T.t('vd.min', { v: p.v ?? 1 })],
+  minMac: (p, T) => [T.t('vd.noT'), T.t('vd.minMac', { v: p.v ?? 1 })],
+  lim: (p, T) => [T.t('vd.limT'), T.t('vd.limD', { r: p.r ?? 0 })],
+  ram: (p, T) => [T.t('vd.ramT'), T.t('vd.ramD', { ram: p.ram ?? 0 })],
+  ok: (p, T) => [T.t('vd.okT'), T.t('vd.okD') + (p.ramUnknown ? ' ' + T.t('vd.okRam') : '')],
 }
 
+/** The PC of the local state in the shape the core reads: an empty field is unknown. */
+export const corePC = (p: PC) => ({
+  os: p.os || undefined,
+  brand: p.brand,
+  vram: p.vram === '' ? null : Number(p.vram),
+  ram: p.ram === '' ? null : Number(p.ram),
+})
+
 export function verdict(m: Item, p: PC, T: Translator): Verdict {
-  const r = m.req || {}
-  const base = r.from ? itemById(r.from) : undefined
-  if (base) {
-    const v = verdict(base, p, T)
-    return { k: v.k, t: v.t, d: T.t('vd.from', { x: T.nome(base) }) + ' ' + v.d }
-  }
-  const os = p.os
-  if (m.env.includes('app') && os === 'mobile') return { k: 'none', t: T.t('vd.pcT'), d: T.t('vd.pcD') }
-  if (os && os !== 'mobile' && !m.os[os]) {
-    const wsl = os === 'win' && /WSL/.test(m.note || '')
-    return { k: 'no', t: T.t('vd.osT', { os: T.osN(os) }), d: T.t(wsl ? 'vd.osWsl' : 'vd.osD', { os: T.osN(os) }) }
-  }
-  if (!m.env.includes('app')) return { k: 'addon', t: T.t('vd.addonT'), d: T.t('vd.addonD') }
-  if (!r.v && !r.r) return { k: 'ok', t: T.t('vd.anyT'), d: T.t('vd.anyD') }
-  if (!pcIsKnown(p)) {
-    return { k: 'none', t: T.t('vd.cfgT'), d: T.t('vd.cfgD', { r: r.r || 0, nv: r.gpu === 'nvidia' ? ' NVIDIA' : '', ram: r.ram || 0 }) }
-  }
-  return gpu(m, p, T)
+  const v = verdictCode(m, corePC(p), itemById)
+  const [t, d] = TEXTS[v.code](v.params, T)
+  return { k: v.k, t, d: v.from.map((b) => T.t('vd.from', { x: T.nome(b) }) + ' ').join('') + d }
 }
 
 /** Summary of a pack: the worst case among the items (a Claude add-on counts as ok). */

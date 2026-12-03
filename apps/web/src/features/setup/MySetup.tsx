@@ -2,7 +2,6 @@
 // My setup: what the user plugged in, with the dependencies, and the panel to install.
 import { useState } from 'react'
 import { setupCode } from '@/lib/codes'
-import { useConfig } from '@/lib/config-context'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
@@ -46,7 +45,6 @@ export function MySetup() {
   const T = useT()
   const notify = useToast()
   const { setup, incl } = useAppState()
-  const { marca } = useConfig()
   const installed = useInstalled()
   const { trocarTudo } = useSetupActions()
   const [before, setBefore] = useState<string[] | null>(null)
@@ -85,7 +83,7 @@ export function MySetup() {
             </Button>
           </div>
         </div>
-        {sharing && <Share codigo={setupCode(setup, marca.prefixoCodigo)} />}
+        {sharing && <Share codigo={setupCode(setup)} />}
         <SetupGroups lista={all} porque={porque} />
       </div>
       <InstallPanel todos={all} aInstalar={toInstall} instalados={installedItems} />

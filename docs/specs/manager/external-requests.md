@@ -15,7 +15,7 @@ R4. Accepted request: `request` event to the open windows. With no open window, 
 R5. The pending request goes in `boot`. A window opened later still shows it.
 R6. Window URL parameters, in this precedence: `?voltar=<chave>` (source `link`), `?remover=a,b` or `?desligar=a,b` (source `site`; `?desligar=` comes from the `specialist-agent://desligar` link, the website has no button for it), `?instalar=a,b` and `?codigo=SA-…` (source `site`; with `&de=terminal`, which the terminal `abrir` adds, source `app`). The URL is cleared right after.
 R7. URL lists: comma-separated, no empty entries, at most 200.
-R8. `?voltar` only accepts `^[\w:@./-]{1,200}$` and opens the roll back confirmation, if there is a saved version for that key.
+R8. `?voltar` only accepts a key of 1 to 200 characters without control characters (`ROLLBACK_KEY_RE`, `core/cli-rollback.md` R14) and opens the roll back confirmation, if there is a saved version for that key.
 R9. `?codigo` is decoded by the agent (`decode`), which returns only catalog ids. A code that opens no item becomes a "não achei" (not found) warning, with the first 80 characters.
 R10. The URL request opens first; the pending one from `boot` comes next, as a `request` event (R18). The URL one does not hide the pending one, not even when it opens nothing.
 R11. Install opens the plan. Remove, disable, enable and update open the bulk confirmation. Roll back opens the roll back confirmation. Nothing runs before the click.
@@ -36,8 +36,8 @@ R21. A modal opened by a click in the window itself stays open when another wind
 - `apps/manager/src/agent/start.ts:190` — `aoPedido`: `/api/pedido` becomes a request with source `app`
 - `apps/manager/src/agent/controller.ts:231` — `handleRequest`; `:328` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
 - `apps/manager/src/agent/rpc.ts:106` — `inWindow`; `:266` and `:270` — `decode` and `dismissRequest`; `:314` — `handled` (R16)
-- `apps/manager/src/interface/src/request-from-url.ts:17` — URL parameters; `apps/manager/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes
-- `apps/manager/src/interface/src/state/request-actions.ts:66` — which modal opens; `:81` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:109` — `jobAdded`, the new job closes the modal of the replaced request; `:43` — `withoutHandled` (R20); `:154` — `confirmBulk`
+- `apps/manager/src/interface/src/request-from-url.ts:18` — URL parameters; `apps/manager/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes
+- `apps/manager/src/interface/src/state/request-actions.ts:66` — which modal opens; `:81` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:109` — `jobAdded`, the new job closes the modal of the replaced request; `:43` — `withoutHandled` (R20); `:155` — `confirmBulk`
 - `apps/manager/src/interface/src/state/actions.ts:44` — open the plan and warn about unknown ids; `:221` — `confirmPlan` closes only its own plan (R20)
 - `apps/manager/src/interface/src/features/modals/BulkModal.tsx:12` — bulk confirmation
 

@@ -17,6 +17,7 @@ R6. The code does not check whether the ids exist in the catalog. The caller dec
 R7. The build rejects an item or pack id that starts with `sa-`, `pac-` or `plug-`, in any case, so that an id is never read as a code.
 R8. Before checking the ids, `decodeCode` splits by comma, trims the spaces at the ends of each id and drops empty pieces: `a,,b` becomes `['a','b']` and `a,` becomes `['a']`.
 R9. `decodeCode` does not limit the code length or the number of ids.
+R10. The community showcase takes the first code out of the issue text with the shape of R3 (`issueCode`), so a code in standard base64 comes out whole. The prefix must not be glued to a letter, digit, `_` or `-` before it: `SAP-abc-SA-defg` gives no code.
 
 ## Files
 
@@ -24,20 +25,20 @@ R9. `decodeCode` does not limit the code length or the number of ids.
 - `packages/core/src/codes.ts:21` — `encodeSetup`
 - `packages/core/src/codes.ts:25` — `isSetupCode`
 - `packages/core/src/codes.ts:30` — `decodeCode`; uses only `btoa`, `atob` and `TextEncoder` (:9-19), without `Buffer`
-- `scripts/validate.mjs:26` — `validateId`, which rejects an id with a code prefix (:28); called for items at :162 and for packs at :188
-- `apps/web/src/lib/codes.ts:6` — the site generates the code with the prefix from `marca.prefixoCodigo`
-- `scripts/community.mjs:25` — `issueCode` takes the code out of the issue text
+- `scripts/validate.mjs:38` — `validateId`, which rejects an id with a code prefix (:40); called for items at :221 and for packs at :249
+- `apps/web/src/lib/codes.ts:6` — the site generates the code with the core `SA-` prefix (no prefix setting in the config)
+- `scripts/community.mjs:31` — `issueCode` takes the code out of the issue text
 
 ## Tests
 
 - `packages/core/test/core.test.ts:85` — round trip, `PLUG-`, `PAC-`, `sa-`, code from the old site, invalid shape (`SA-%%%`), odd id, `isSetupCode`
 - `packages/core/test/isomorphic.test.ts` — the code equals the base64url of Node's `Buffer`, another prefix, invalid shape (`SA-***`)
-- `apps/web/test/data.test.ts:137-149` — R7, and `isSetupCode('sa-tools')` true
+- `apps/web/test/data.test.ts:148-165` — R7, and `isSetupCode('sa-tools')` true
 - `packages/core/test/link.test.ts` — `SA-` code in the links; `PLUG-` rejected in the link
 - `apps/manager/tests/agent/versions.test.ts:52` — the code of the previous versions goes back to the ids
+- `apps/web/test/community.test.ts` — `issueCode` with standard base64 and with a prefix glued to another word (R10)
 - No test: base64 that does not decode (`SA-A`) and empty list (R5), empty piece and spaces around the id (R8), and R9.
 
 ## Known failures
 
-- `scripts/community.mjs:25` extracts the code with `/\b(?:SA|PLUG|PAC)-[A-Za-z0-9_-]+/i`, without `+`, `/` and `=`. A code pasted in standard base64 comes out cut and the showcase reads another list or `[]`.
-- `apps/web/src/lib/codes.ts:6` accepts any `marca.prefixoCodigo` (`apps/web/src/lib/config.ts:52`). A prefix other than `SA`, `PLUG` and `PAC` generates a code that `decodeCode` does not read (`packages/core/src/codes.ts:6`).
+None.

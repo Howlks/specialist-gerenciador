@@ -40,7 +40,7 @@ R19. `perfil <nome>` and `perfil --restaurar` in the terminal show what changes 
 - `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil` (R4); `:82` — `custo` (R4); `:300` — `restaurar` (R10, R14); `:339` — `guardar --todos` (R11); `:98` — `configPerfis` reads `orcamento` and `roteador` (R2, R9); `:266-269` — the router no longer goes away with the library empty (R2)
 - `packages/core/src/controlador/recomendar.ts` (new) — match and order of `instalar`, no disk (R4, R5)
 - `packages/core/src/node/controlador/projeto.ts` (new) — reads the `package.json` and the `specialist.json` (R7, R9). It lives in `src/node` because `src/controlador` runs in the browser (`packages/core/src/controlador/tipos.ts:2`)
-- `packages/core/src/node/controlador/uso.ts` (new) — usage per item, taken from `apps/manager/src/interface/src/state/derived.ts:55` (R11)
+- `packages/core/src/node/controlador/uso.ts` (new) — usage per item, taken from `apps/manager/src/interface/src/state/derived.ts:57` (R11)
 - `packages/core/src/controlador/perfis.ts:151` — threshold in `sugerirPerfil` (R6); `packages/core/src/controlador/tipos.ts:138` — `ConfigPerfis` with `orcamento` and `roteador` (R2, R9)
 - `packages/core/src/controlador/roteador.ts:7-15` — router description and body with `recomendar` (R2); `packages/core/src/controlador/tokens.ts:6` — item estimate (R18)
 - `scripts/security.mjs:98` — the clone that `tok` comes from (R18)
@@ -63,6 +63,7 @@ R19. `perfil <nome>` and `perfil --restaurar` in the terminal show what changes 
 - The controller's library and profiles do not sync with the synced account: it has no such fields (`packages/sync/src/profile.ts:57-68`).
 - Outside this spec: the Claude Code plugin with `skills/specialist-roteador/SKILL.md` equal to `skillRoteador()`, `agents/specialist.md`, `commands/specialist.md`, without `hooks/`, costing under 300 tokens, and the `garantirRoteador` that does not create a second copy (`packages/core/src/node/controlador/claude.ts:185`). Owner: `core/plugin-and-marketplace.md` R3 and R4.
 - Outside this spec: exporting and sharing the profile is the `perfil exportar` of `planned/shared-profiles.md` R8, with the format as a flag; publishing to the showcase is `profile-showcase`.
+- Outside this spec: the manager's install plan showing `~tok` per item and the sum, once `tok` exists (`manager/install-plan-and-advanced-use.md`).
 - Outside this spec: community signal for the order of `instalar` (curated pack, per-item total from `planned/install-ranking.md`) and tips per task. Owners: `community-tips` and `install-ranking`; the advisor collects nothing.
 - Outside this spec: the `orcamento` field in `specialist.json` and its validation. Owner: `planned/more-ais-and-manifest.md` R7 and R18; until then R9 reads the file and ignores whatever is invalid.
 - Outside this spec: the profile request and its screen in the window (`profiles-screen` R20 to R23), skill and connector usage and cost for Cursor and Codex (`manage-cursor-and-codex`) and the vocabulary of AI ids (`claude` is Claude Code; `claude-web`, `cursor`, `codex`, `vscode`, `gemini-cli`, `opencode`, `windsurf`) in `core/controller-adapters.md`.

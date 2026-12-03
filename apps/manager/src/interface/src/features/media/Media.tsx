@@ -1,26 +1,30 @@
 // Preview and creator videos in the manager, with the same rules as the site: the preview images come from the site
 // (never from another address), and the YouTube or Instagram player only loads after the click, without playing on its own.
 import { useState } from 'react'
-import { videoPlatform, videoPlayer, type Preview as PreviewData, type CreatorVideo } from '@specialist-agent/core/media'
+import { PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform, videoPlayer, type Preview as PreviewData, type CreatorVideo } from '@specialist-agent/core/media'
+import { SITE_ORIGIN } from '../../../../shared/site'
 import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
-import { siteUrl } from '../../lib/catalog'
-import { useI18n, useUi } from '../../state/context'
+import { useI18n } from '../../state/context'
 import s from './Media.module.css'
 
 const NAME = { youtube: 'YouTube', instagram: 'Instagram' } as const
 
+/** A preview file is a path of the site in /previas/<id>/, the build's check: nothing else goes after the origin. */
+const isFile = (re: RegExp, x: { src?: unknown } | undefined) => !!x && typeof x.src === 'string' && re.test(x.src)
+
 export function Preview({ previa, resumo }: { previa?: PreviewData; resumo: string }) {
   const { t, en } = useI18n()
-  const catalog = useUi((st) => st.catalog)
-  if (!previa)
+  if (!previa || !isFile(PREVIEW_IMAGE, previa.antes) || !isFile(PREVIEW_IMAGE, previa.depois))
     return (
       <div className={s.vazia}>
         <h3>{t('pv.emptyH')}</h3>
         <p>{resumo}</p>
       </div>
     )
-  const site = siteUrl(catalog).replace(/\/$/, '')
+  // The same origin as the content policy (img-src and media-src), never the catalog's `site`.
+  const site = SITE_ORIGIN
+  const clip = isFile(PREVIEW_CLIP, previa.clipe) ? previa.clipe : undefined
   const c = previa.credito
   return (
     <div className={s.secao}>
@@ -36,7 +40,7 @@ export function Preview({ previa, resumo }: { previa?: PreviewData; resumo: stri
           <figcaption>{t('pv.after')}</figcaption>
         </figure>
       </div>
-      {previa.clipe && <video className={s.clipe} src={site + previa.clipe.src} poster={site + previa.depois.src} muted playsInline loop controls preload="none" aria-label={en ? previa.clipe.altEn : previa.clipe.alt} />}
+      {clip && <video className={s.clipe} src={site + clip.src} poster={site + previa.depois.src} muted playsInline loop controls preload="none" aria-label={en ? clip.altEn : clip.alt} />}
       <p className={s.credito}>
         {t('pv.credit', c.autor, c.licenca === 'proprio' ? t('pv.own') : c.licenca)}
         {c.fonte && (

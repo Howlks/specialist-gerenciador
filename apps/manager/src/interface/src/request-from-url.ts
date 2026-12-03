@@ -1,5 +1,6 @@
 // Request that came in the window URL: from the site, from a specialist-agent:// link or from the terminal.
 import type { SaApi } from '../../shared/api'
+import { isRollbackKey } from '../../shared/rollback-key'
 import type { PlanRequest } from '../../shared/types'
 
 const urlList = (v: string) =>
@@ -23,7 +24,7 @@ export async function requestFromUrl(api: SaApi): Promise<PlanRequest | null> {
   const rollback = q.get('voltar')
   if (!install && !code && !remove && !disable && !rollback) return null
   history.replaceState(null, '', location.pathname)
-  if (rollback) return /^[\w:@./-]{1,200}$/.test(rollback) ? { ids: [rollback], from: 'link', action: 'rollback' } : null
+  if (rollback) return isRollbackKey(rollback) ? { ids: [rollback], from: 'link', action: 'rollback' } : null
   if (remove || disable) {
     const ids = urlList(remove || disable || '')
     return ids.length ? { ids, from: 'site', action: remove ? 'remove' : 'disable' } : null

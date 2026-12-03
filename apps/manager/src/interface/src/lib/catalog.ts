@@ -1,6 +1,7 @@
 // Catalog texts in the window language and the colors of each type.
 import type { Catalog, CatalogItem, CatalogLabels, Pack, SecurityLevel } from '../../../shared/catalog'
 import { advancedPacksForPlan as coreAdvancedPacksForPlan, securityLevel as coreSecurityLevel } from '@specialist-agent/core/catalog'
+import { SITE_ORIGIN } from '../../../shared/site'
 import type { Lang } from '../../../shared/types'
 
 type TextField = 'name' | 'sub' | 'what' | 'run' | 'note' | 'risco' | 'rede'
@@ -54,4 +55,4 @@ export const SECURITY_TONE = { ok: 'ok', atencao: 'stale', risco: 'dead' } as co
 
 export const isNewItem = (m: CatalogItem, cat: Catalog | null) => (m.gh?.estrelas || 0) < (cat?.limiteEstrelas ?? 500)
 
-export const siteUrl = (cat: Catalog | null) => cat?.site || 'https://specialistagent.com.br'
+export const siteUrl = (cat: Catalog | null) => cat?.site || SITE_ORIGIN

@@ -39,15 +39,15 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 ## Files
 
 - `data/avaliacoes.json` (new) — the evaluations; `scripts/avaliacoes.mjs` (new) — `validarAvaliacoes` (R2, R3) and `montarNota` (R5)
-- `scripts/data.mjs:61` — adds the evaluations check; `:48` — reads the optional file; `:41` — passes to the public catalog
-- `scripts/public-catalog.mjs:37` — puts `nota` on each item; `scripts/validate.mjs:159` — refuses `nota` in the edited catalog (R4)
+- `scripts/data.mjs:67` — adds the evaluations check; `:95` — reads the optional file; `:69` — passes to the public catalog
+- `scripts/public-catalog.mjs:37` — puts `nota` on each item; `scripts/validate.mjs:216` — refuses `nota` in the edited catalog (R4)
 - `packages/core/src/nota.ts` (new) — type `Nota`, `notaDoItem` (R6) and the token change (R12)
 - `packages/core/src/filters.ts:25` — `SORT_ORDERS`; `:147` — attributes; `:391` — `Filter`; `:437` — `failedRules`; `:472` — `comparator`; `:524` — `activeFilterCount`; `:554` and `:571` — URL
 - `packages/core/src/filter-texts.ts:73` — order name; `:88` — filter text
 - `apps/web/src/features/media/Score.tsx` (new) — section; `apps/web/src/features/drawer/ItemDrawer.tsx:65` — where it goes, after `Preview`
-- `apps/web/src/features/explore/FilterPanel.tsx:111` — filter; `apps/web/src/features/packs/Packs.tsx:77` — removes the `nota` order
-- `apps/manager/src/interface/src/features/media/Media.tsx:13` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
-- `apps/web/src/lib/catalog/types.ts:118` and `apps/manager/src/shared/catalog.ts:51` — the item's `nota?` field
+- `apps/web/src/features/explore/FilterPanel.tsx:120` — filter; `apps/web/src/features/packs/Packs.tsx:76` — removes the `nota` order
+- `apps/manager/src/interface/src/features/media/Media.tsx:16` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
+- `apps/web/src/lib/catalog/types.ts:118` and `apps/manager/src/shared/catalog.ts:52` — the item's `nota?` field
 
 ## Tests
 
@@ -58,11 +58,11 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 ## Known failures
 
 - No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist: the "without and with" only shows the empty state (`apps/web/src/features/media/Preview.tsx:21`).
-- `validateCatalog` does not refuse an unknown field in an item: a hand-written `nota` would pass today (`scripts/validate.mjs:159-181`).
-- Discover lists all `SORT_ORDERS` (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151`) and Packs only removes `novos` (`apps/web/src/features/packs/Packs.tsx:77`): without R11, the new order would show in Packs, where all tie.
+- `validateCatalog` does not refuse an unknown field in an item: a hand-written `nota` would pass today (`scripts/validate.mjs:216-242`).
+- Discover lists all `SORT_ORDERS` (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151`) and Packs only removes `novos` (`apps/web/src/features/packs/Packs.tsx:76`): without R11, the new order would show in Packs, where all tie.
 - `ctx` (0 to 4) is a hand-written guess, not a measurement, and the site adds it up as "Peso no Claude" ("Load on Claude") (`apps/web/src/features/setup/resolve.ts:31`). It is not the score's `tokens`.
 - `seg.commit` is the scanned commit, not the one the user installs (`scripts/security-rules.mjs:145`; `core/catalog-format.md`, known failures): the R14 warning may be wrong, except for the `repo` and `skilldir` items, which `planned/security-phase-2.md` R2 installs at that commit.
-- Of the 12 `skill` items, 5 are not "one skill" that is enabled and disabled: `threejs-game`, `phaser` and `ctf-skills` install `--skill '*'` (`data/catalogo.json:1842`, `:6206`, `:7510`), `addy-skills` installs a marketplace (`:5464`) and `reverse-api` is a CLI installed by `uv tool` (`:7270`). Curation decides which of them get an evaluation; without one the item shows "Ainda sem nota medida." (R13).
+- Of the 12 `skill` items, 5 are not "one skill" that is enabled and disabled: `threejs-game`, `phaser` and `ctf-skills` install `--skill '*'` (`data/catalogo.json:1842`, `:6206`, `:7513`), `addy-skills` installs a marketplace (`:5464`) and `reverse-api` is a CLI installed by `uv tool` (`:7273`). Curation decides which of them get an evaluation; without one the item shows "Ainda sem nota medida." (R13).
 - Outside this spec: the script that runs the evaluations (`scripts/avaliar.mjs`), with the model account of whoever runs it, the choice of the common task per use, the grading of the success rate (a check script per task where possible; a judge model different from the evaluated one in the other cases) and the run record (output and criteria) with a link in the section (no owner spec yet: "Rodar avaliações"). It stays off by default behind a setting, with the step to turn it on described there.
 - Outside this spec: the use of the score by the advisor and by `achar_skills` (`planned/advisor.md`).
 - Outside this spec: score per model, measurement on the user's machine and a seal on the list card (no owner spec yet).

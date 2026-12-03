@@ -9,13 +9,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { buildAppFeed } from "./feed-app.mjs";
 import { validateCatalog } from "./validate.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 const write = (p, value) => {
   mkdirSync(dirname(join(ROOT, p)), { recursive: true });
   writeFileSync(join(ROOT, p), JSON.stringify(value, null, 1) + "\n");
@@ -56,22 +56,50 @@ export function checkSupportConfig(apoio) {
   return ["apoio.pix.chave: not a Pix key. Use a CPF or CNPJ (digits only), an e-mail, a phone as +55 with the area code, or a random key (UUID)."];
 }
 
-/** Checks everything and returns the public files. Throws an error with the list of problems. */
+const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + errors.join("\n- "));
+
+/**
+ * Checks everything and returns the public files. Throws an error with the list of problems.
+ * The public catalog also goes through the core validation, the one the terminal, the manager and the connector
+ * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
+ */
 export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, agora = new Date() }) {
   const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos), ...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio)];
-  if (errors.length) throw new Error(`${errors.length} problema(s):\n- ` + errors.join("\n- "));
+  if (errors.length) throw problems(errors);
+  const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config });
+  const coreErrors = validateCoreCatalog(publicCatalog).map((e) => `catálogo público (validação do core): ${e}`);
+  if (coreErrors.length) throw problems(coreErrors);
   return {
-    catalogo: buildPublicCatalog({ catalogo, estatisticas, config }),
+    catalogo: publicCatalog,
     app: buildAppFeed({ config, agora }),
     cursos: buildPublicCourses(cursos),
   };
 }
 
+/** Reads a JSON file under root; a file with invalid JSON is named in the error. */
+function readJson(p, root) {
+  const text = readFileSync(join(root, p), "utf8");
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Error(`${p}: JSON inválido (${e.message})`);
+  }
+}
+
+/** The inputs of the data build in root/data (data/cursos.json is optional). Throws naming the file it cannot read. */
+export function readInputs(root = ROOT) {
+  return {
+    catalogo: readJson("data/catalogo.json", root),
+    estatisticas: readJson("data/estatisticas.json", root),
+    config: readJson("data/config.json", root),
+    cursos: existsSync(join(root, "data/cursos.json")) ? readJson("data/cursos.json", root) : undefined,
+  };
+}
+
 export async function main() {
-  const cursos = existsSync(join(ROOT, "data/cursos.json")) ? readJson("data/cursos.json") : undefined;
   let output;
   try {
-    output = generateData({ catalogo: readJson("data/catalogo.json"), estatisticas: readJson("data/estatisticas.json"), config: readJson("data/config.json"), cursos });
+    output = generateData(readInputs());
   } catch (e) {
     console.error(`Dados parados: ${e.message}`);
     process.exit(1);

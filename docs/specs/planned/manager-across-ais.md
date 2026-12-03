@@ -28,9 +28,9 @@ R10. An entry with `ia` `cursor` or `codex` has no usage: `usageOf` gives `null`
 - new: `apps/manager/src/agent/other-ais.ts` — reads the adapters, applies the folder owner and builds the entries (R1 to R8)
 - `packages/core/src/node/controlador/cursor.ts:35` and `packages/core/src/node/controlador/codex.ts:37` — `inventario`, used unchanged; `packages/core/src/node/controlador/adaptador.ts:57` — `Adaptador`
 - `apps/manager/src/shared/types.ts:40` — `Entry` gains `ia` (R3)
-- `apps/manager/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:55` — `usageOf` (R10); `:98` — `sourceLine` (R9)
+- `apps/manager/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:57` — `usageOf` (R10); `:102` — `sourceLine` (R9)
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:70` — lines of the Usage screen (R10)
-- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:18` and `apps/manager/src/interface/src/state/store.ts:46` — chip row and filter by AI (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:130` and `apps/manager/src/interface/src/i18n/en/base.ts:131`
+- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:18` and `apps/manager/src/interface/src/state/store.ts:46` — chip row and filter by AI (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:134` and `apps/manager/src/interface/src/i18n/en/base.ts:135`
 - `apps/manager/src/interface/src/api/demo/data.ts:35` — Cursor and Codex entries in demo mode
 
 ## Tests
@@ -43,12 +43,12 @@ R10. An entry with `ia` `cursor` or `codex` has no usage: `usageOf` gives `null`
 
 - The scan only builds the list with the Claude Code sources (`apps/manager/src/agent/scanner.ts:183`, `apps/manager/src/agent/env.ts:41`), and `Entry` has no `ia` (`apps/manager/src/shared/types.ts:40`). The key is `skill:<pasta>` (`apps/manager/src/agent/scanner.ts:83`): two AIs with the same folder would share `registry.json`, `status.json` and the kept versions.
 - `toggleSteps` and `removeSteps` only touch `~/.claude` and `~/.specialist-agent/disabled` (`apps/manager/src/agent/ops.ts:123`, `apps/manager/src/agent/claude.ts:244`): with `can.toggle` true on a Cursor skill, the step would move the wrong folder. Hence R7.
-- Usage is attributed by name (`apps/manager/src/interface/src/state/derived.ts:69-70`), and the Usage screen counts every skill and connector as 0 usage (`apps/manager/src/interface/src/features/usage/UsageScreen.tsx:70`). Without R10, the Cursor skill would take the usage of the Claude Code one.
+- Usage is attributed by name (`apps/manager/src/interface/src/state/derived.ts:73-74`), and the Usage screen counts every skill and connector as 0 usage (`apps/manager/src/interface/src/features/usage/UsageScreen.tsx:70`). Without R10, the Cursor skill would take the usage of the Claude Code one.
 - Two skill token counts: `descrição/4 + 20` in the manager (`apps/manager/src/agent/scanner.ts:95`) and `custoListagem` in the core (`packages/core/src/controlador/tokens.ts:15`). The list adds numbers from two counts until the Claude Code one moves to the core.
 - The manager has its own Claude Code read (`apps/manager/src/agent/claude.ts:114`) and its own catalog index (`apps/manager/src/agent/catalog.ts:131`), and the core has its own (`packages/core/src/node/controlador/claude.ts:48`, `packages/core/src/controlador/catalogo.ts:28`), against the "only once" rule of `AGENTS.md`.
 - The controller's library does not show: the manager does not use `universo` (`packages/core/src/node/controlador/controlador.ts:139`). A skill stashed by `biblioteca guardar` or by a profile disappears from Installed, and the manager's disable uses another folder (`apps/manager/src/agent/env.ts:56`).
 - Codex with `mcp_servers` as an inline table or a dotted key does not list the connectors (`packages/core/src/node/controlador/codex.ts:22`); the same applies here.
-- `sourceLine` writes `~/.claude/skills/` for every skill (`apps/manager/src/interface/src/state/derived.ts:100`).
+- `sourceLine` writes `~/.claude/skills/` for every skill (`apps/manager/src/interface/src/state/derived.ts:104`).
 - suspected: with `CLAUDE_CONFIG_DIR` set, the content of `~/.claude/skills` that Cursor reads is listed by no one: the manager's Claude Code reads the replaced folder (`apps/manager/src/agent/env.ts:42`) and R4 removes the skill from Cursor.
 - suspected: a skill installed in more than one AI through a symbolic link to the same folder shows once per AI, and an update runs `git pull` in the real folder and applies to all (`apps/manager/src/agent/ops.ts:106`).
 - Only the user scope: Cursor rules, commands and agents, and project connectors and skills, do not show (`packages/core/src/node/controlador/cursor.ts:44`), like the Claude Code project connectors in `scan-installed.md`.

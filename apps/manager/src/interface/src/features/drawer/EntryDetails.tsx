@@ -26,7 +26,7 @@ export function EntryDetails({ entry: e, hasItem }: { entry: Entry; hasItem: boo
   const sent = useUi((st) => st.web.find((w) => w.key === e.key))
   const st = statusOf(scan, e)
   const info = scan.statuses[e.key]
-  const u = usageOf(e, t30)
+  const u = usageOf(e, t30, scan.entries)
   const tok = tokens ?? e.tokens
   const facts: [string, string][] = [
     [t('d.version'), e.version ? e.version : e.commit ? e.commit.slice(0, 7) : '—'],

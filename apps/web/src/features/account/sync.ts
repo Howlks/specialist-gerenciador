@@ -23,8 +23,15 @@ export function saveProfile(p: Profile | null): void {
   }
 }
 
-/** The profile that goes to Drive: the last synced one with this browser's current setup on top. */
-export const localProfile = (last: Profile | null, setup: readonly string[], now = new Date()) => withSetup(last ?? emptyProfile(now), setup, now)
+/**
+ * The profile that goes to Drive: the last synced one with this browser's current setup on top. A choice whose id
+ * this site's catalog does not know (one added by a device with a newer catalog) never reaches the local setup,
+ * so it stays as it is instead of going out turned off to every device.
+ */
+export function localProfile(last: Profile | null, setup: readonly string[], now = new Date()): Profile {
+  const base = last ?? emptyProfile(now)
+  return withSetup(base, [...setup, ...chosenIds(base).filter((id) => !itemExists(id))], now)
+}
 
 /** The setup that stays in this browser after the merge: the profile's picks that exist in the catalog. */
 export const profileSetup = (p: Profile) => chosenIds(p).filter(itemExists)

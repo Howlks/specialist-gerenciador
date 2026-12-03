@@ -1,10 +1,10 @@
 # Hardware and verdict
 
-> Status: partial · Area: core
+> Status: ready · Area: core
 
 ## What it does
 
-Detects the computer's GPU and memory and says whether each item runs well on it. The rule is in `packages/core` and applies in the terminal (`pc`, `instalar`, `catalogo <id>`) and in the MCP connector (`check_pc`, `get_item`). The site and the manager have their own copies of the rule.
+Detects the computer's GPU and memory and says whether each item runs well on it. The rule is in `packages/core` and applies in the terminal (`pc`, `instalar`, `catalogo <id>`) and in the MCP connector (`check_pc`, `get_item`). The site and the manager's window use the same rule through `verdictCode` and turn each code into their own texts, in Portuguese or English.
 
 ## Rules
 
@@ -25,31 +25,34 @@ R14. VRAM below the ideal or RAM below the recommended: `slow`.
 R15. `torchFor` returns `cuda` only with NVIDIA on Windows or Linux; otherwise `cpu`.
 R16. `--gpu` with a brand different from the detected one clears the name and leaves the VRAM open (`null`). `--gpu none` sets VRAM to 0.
 R17. The site reads the GPU name through WebGL (`WEBGL_debug_renderer_info`, otherwise `RENDERER`). The RAM comes from `navigator.deviceMemory`, only when it is less than 8. On a phone, it does not read the GPU.
-R18. Site: an item with `app` and system `mobile` gives `none` before any other rule.
+R18. A phone (system `mobile`, which only the site passes): an item with `app` gives `none` (code `mobile`) before any other rule except `req.from`. The type of the PC the verdict reads (`VerdictPC`) accepts `mobile`; `parseOS` and `currentOS` do not.
 R19. The `no` verdict does not block the install: the plan only shows the warning "Dá para instalar, mas vai falhar ou ficar muito lento." ("You can install them, but they will fail or be very slow.").
 R20. `catalogo <id>` shows the verdict with the detected PC. It does not accept `--gpu`, `--vram` or `--ram`, and judges the real system even with `--sistema` set to another one.
 R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, and does not accept overrides. The PC is detected once and kept for the session.
+R22. The GPU memory tables (`GPU_TABLES`: NVIDIA desktop and laptop, the two sizes of a desktop model, AMD RX and Intel Arc) and the Apple chip pattern (`APPLE_CHIP`, `M1` to `M9`) are exported for the site, which reads the browser's GPU name with them: a new generation needs a row only here. A desktop model sold with two sizes gets the note "Existe versão de 8 ou 12 GB. Confira."; a laptop model gets none.
+R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the verdict (`k`), the reason (`code`: `mobile`, `os`, `osWsl`, `addon`, `any`, `cfg`, `macRam`, `cpuFast`, `cpu`, `brand`, `min`, `minMac`, `lim`, `ram` or `ok`), the numbers for the text (`params`) and the items inherited through `req.from`, the nearest first. `verdict` is its Portuguese wrapper for the terminal and the MCP connector, with the same texts as before; the site maps each code to its `vd.*` keys, and the manager's window to its `v.*` keys.
 
 ## Files
 
-- `packages/core/src/hardware.ts:223` — `verdict`; `:200` `applyOverrides`; `:254` `torchFor`; `:39` `parseGPU`
+- `packages/core/src/hardware.ts:265` — `verdictCode`; `:313` `verdict`; `:214` `applyOverrides`; `:320` `torchFor`; `:52` `parseGPU`
 - `packages/core/src/node/hardware.ts:119` — `detectHardware`; `:74` `nvidia-smi`; `:40` — the registry query
-- `packages/core/src/hardware.ts:123` — `parseWinRegistryVram`; `:134` — `parseWinVideo`
+- `packages/core/src/hardware.ts:137` — `parseWinRegistryVram`; `:148` — `parseWinVideo`
 - `packages/core/src/plan.ts:177` — warning for an item that does not run
 - `packages/cli/src/commands/catalog.ts:117` — verdict in `catalogo <id>`
 - `packages/cli/src/mcp/tools.ts:259` — `check_pc`; `:224` PC kept in the session
-- `apps/web/src/features/my-pc/verdict.ts:38` — copy of the verdict on the site
+- `apps/web/src/features/my-pc/verdict.ts:27` — the site's texts for each verdict code
 - `apps/web/src/features/my-pc/detection.ts:25` — detection in the browser
-- `apps/manager/src/interface/src/lib/verdict.ts:12` — copy of the verdict in the manager
+- `apps/manager/src/interface/src/lib/verdict.ts:17` — `VERDICT_TEXTS`, the manager's window texts for each code; `:36` — `verdict`, the window's call
 
 ## Tests
 
-- `packages/core/test/core.test.ts` — verdicts (the 1 GB minimum without `req.v`), detection per system with a fake `run` (the registry memory of a Windows card outside the table, and 4 GB with the note without it), overrides (`:275-276` brand change and `none`)
-- `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`; the site's verdict equal to the core's in 4 profiles (`:87-94`)
-- No test for the manager's copy.
+- `packages/core/test/core.test.ts` — verdicts (the 1 GB minimum without `req.v`), detection per system with a fake `run` (the registry memory of a Windows card outside the table, and 4 GB with the note without it), overrides (`:311-312` `none` and brand change)
+- `packages/core/test/core.test.ts:250` — verdict codes: the phone, the reason of a missing version, the minimum in the params and the `req.from` chain (R18, R23)
+- `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`
+- `apps/web/test/logic.test.ts:112` — every model of `GPU_TABLES` read by the site with the core's memory, and the two-size note (R22)
+- `apps/web/test/logic.test.ts:132` — the site's verdict and Portuguese texts equal to the core's for every item on 7 PCs, the phone included
+- `apps/manager/tests/interface/verdict.test.ts` — the manager's window gives the core's code and verdict, with a text in each language, for every catalog item on 13 PCs, reaching every code a computer can get; a Mac with no RAM gives `none` (R11) and `req.from` points to the base item, for "Depende do" (R9, R23)
 
 ## Known failures
 
-- The verdict exists in three hand-written copies (core, site and manager), and the repository rule asks for a single one, in `packages/core`.
-- The manager does not follow R11: a Mac with an Apple chip and no RAM gives `v = 0` and comes out `no` or the processor verdict, never `none` (`apps/manager/src/interface/src/lib/verdict.ts:19-22`). Today this is hard to reach, because the `hw-worker` fills in the RAM.
-- The manager does not follow the text of R9: it inherits the verdict without "Depende do" ("Depends on") (`apps/manager/src/interface/src/lib/verdict.ts:15`).
+None.

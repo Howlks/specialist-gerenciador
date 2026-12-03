@@ -62,8 +62,11 @@ export function videosToShow(videos: readonly CreatorVideo[] | undefined, lang: 
   return valid.map((v, i) => ({ v, i })).sort((a, b) => weight(a.v) - weight(b.v) || a.i - b.i).map((x) => x.v)
 }
 
+/** The most videos a pack shows; the build refuses a pack with more in its own list. */
+export const MAX_PACK_VIDEOS = 4
+
 /** Videos of a pack: its own or, with none, the first one of each item (without repeats). */
-export function packVideos(pack: { videos?: CreatorVideo[] }, items: readonly { videos?: CreatorVideo[] }[], lang: 'pt' | 'en', max = 4): CreatorVideo[] {
+export function packVideos(pack: { videos?: CreatorVideo[] }, items: readonly { videos?: CreatorVideo[] }[], lang: 'pt' | 'en', max = MAX_PACK_VIDEOS): CreatorVideo[] {
   if (pack.videos?.length) return videosToShow(pack.videos, lang).slice(0, max)
   const out: CreatorVideo[] = []
   for (const m of items) {
@@ -72,3 +75,8 @@ export function packVideos(pack: { videos?: CreatorVideo[] }, items: readonly { 
   }
   return out.slice(0, max)
 }
+
+/** Address of a preview image: a file of the site itself, in /previas/<id>/ (the build and the manager check it). */
+export const PREVIEW_IMAGE = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(webp|avif|png|jpg|jpeg)$/
+/** Address of a preview clip, in the same folder. */
+export const PREVIEW_CLIP = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(mp4|webm)$/

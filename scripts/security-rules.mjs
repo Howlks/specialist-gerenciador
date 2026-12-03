@@ -376,3 +376,6 @@ export function hookFindings(files) {
 }
 
 export const shouldScan = (item) => ["plugin", "mod", "skill", "mcp"].includes(item.kind);
+
+/** Every finding id the rules can write (the keys of FINDING_LEVEL): the site and the manager need a text for each one. */
+export const FINDING_IDS = Object.keys(FINDING_LEVEL);

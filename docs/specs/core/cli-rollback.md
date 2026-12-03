@@ -22,26 +22,28 @@ R10. Opens the window at `/?voltar=<encoded key>` and, only after it opened, say
 R11. Accepts no flag. `--sem-janela` is rejected with a usage error. The help (`voltar -h` and the general help) shows `voltar <id ou chave>`, with one example by id and another by key (`skill:<nome>`).
 R12. The call to the agent waits at most 30 s, counting the reading of the response. Timeout (`não respondeu em 30 s`), also when the agent sends the header and hangs before the data, network failure (`não consegui falar com o agente`), a response that is not JSON and a response with an error (the agent's sentence) come out as `Não consegui ler o estado do agente: …`, with the hint `agente status`, and exit 1, without an exception and without opening the window.
 R13. The guarantee that the terminal changes nothing is in the agent: the `rollback` RPC only runs with the window's confirmation; without it, it keeps the request and refuses.
-R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`. Any other key is ignored without a warning.
+R14. The window only accepts in `?voltar=` a key of 1 to 200 characters with no control character (`ROLLBACK_KEY_RE`), so a skill folder with a space or an accent (`skill:Minha Skill`) rolls back too; any other key is ignored without a warning. The key only picks an entry that the agent looks up, and the rollback still needs the click (R13). The terminal checks the key with the same rule before opening the window: a key that fails prints an error with the key escaped (`JSON.stringify`), exits 1 and does not open the window.
 
 ## Files
 
-- `packages/cli/src/commands/rollback.ts:26` — `agentRpc`, the call and the error sentences
-- `packages/cli/src/commands/rollback.ts:52` — `findRollback`
-- `packages/cli/src/commands/rollback.ts:70` — `rollback`
-- `packages/cli/src/commands/rollback.ts:96` — `cmdRollback`
+- `packages/cli/src/commands/rollback.ts:27` — `agentRpc`, the call and the error sentences
+- `packages/cli/src/commands/rollback.ts:53` — `findRollback`
+- `packages/cli/src/commands/rollback.ts:71` — `rollback`
+- `packages/cli/src/commands/rollback.ts:104` — `cmdRollback`
 - `packages/cli/src/args.ts:18` — alias `rollback`; `args.ts:76`, no flag
 - `packages/cli/src/commands/open.ts:40` — `openAt`, opens the window
 - `apps/manager/src/agent/controller.ts:84` — `previous`, only what has a way to roll back
 - `apps/manager/src/agent/versions.ts:60`, `:256`, `:202`, `:280` — `capture`, `antesDeAtualizar`, `todas`, `usada`
-- `apps/manager/src/agent/rpc.ts:155` — the `rollback` RPC, with `inWindow`
-- `apps/manager/src/interface/src/request-from-url.ts:26` — reading of `?voltar=`
+- `apps/manager/src/agent/rpc.ts:178` — the `rollback` RPC, with `inWindow`
+- `apps/manager/src/interface/src/request-from-url.ts:27` — reading of `?voltar=`
+- `apps/manager/src/shared/rollback-key.ts:5`, `:7` — `ROLLBACK_KEY_RE`, `isRollbackKey`: the check of R14 for the window and the terminal
 
 ## Tests
 
-- `packages/cli/test/rollback.test.ts` — by key, by id, without a saved version, only the `boot` call, path opened and text shown. No test for a stopped agent and `how: pagina`.
+- `packages/cli/test/rollback.test.ts` — by key, by id, without a saved version, only the `boot` call, path opened and text shown; a key with a space and an accent opens the window, and one with a control character fails, escaped, without opening it (R14). No test for a stopped agent and `how: pagina`.
+- `apps/manager/tests/interface/requests-and-modals.test.tsx` — the window reads a `?voltar=` key with a space and an accent and drops one with a control character or longer than 200 (R14).
 - `packages/cli/test/flags-and-errors.test.ts` — timeout (also while reading the response), network, a response that is not JSON and an agent error (R12), the confirm sentence only after the window opens (R10), the usage message (R1) and the help with id and key (R11)
 
 ## Known failures
 
-- suspected: a key with a character outside `^[\w:@./-]` (for example, a space in the name of a skill's folder, `skill:<nome>`) is silently ignored by the window (`apps/manager/src/interface/src/request-from-url.ts:26`), after the terminal said to confirm there.
+None.

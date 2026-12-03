@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest'
-import { decodeCode as decodeCore } from '@specialist-agent/core/codes'
-import { pcKnown as corePcKnown, verdict as coreVerdict } from '@specialist-agent/core/hardware'
-import { ITEMS, STAR_THRESHOLD, PACKS, itemById } from '@/lib/catalog'
+import { describe, expect, it, vi } from 'vitest'
+import { languageScript } from '@/lib/i18n/language-script'
+import { decodeCode as decodeCore, encodeSetup } from '@specialist-agent/core/codes'
+import { buildPublicConfig } from '@/lib/config'
+import { GPU_TABLES, parseGPU as coreParseGPU, pcKnown as corePcKnown, verdict as coreVerdict } from '@specialist-agent/core/hardware'
+import { CATALOG, ITEMS, STAR_THRESHOLD, PACKS, THEMES, itemById } from '@/lib/catalog'
+import { SYNONYMS, THEME_SYNONYMS } from '@specialist-agent/core/find-pack'
 import { setupCode, codeIds } from '@/lib/codes'
 import { BRAZIL_TIME_ZONES, detectLang } from '@/lib/i18n/detect'
 import { crc16, pixPayload } from '@/features/support/pix'
@@ -12,7 +15,7 @@ import { filterEntries, emptyFilter } from '@specialist-agent/core/filters'
 import { ITEM_ENTRIES, fromSaved, toSave } from '@/features/explore/filters'
 import { detectOS, parseGPU } from '@/features/my-pc/gpu'
 import { pcIsKnown, shortPc, longPc } from '@/features/my-pc/pc'
-import { verdict, packVerdict } from '@/features/my-pc/verdict'
+import { corePC, verdict, packVerdict } from '@/features/my-pc/verdict'
 import { changeField } from '@/features/my-pc/PCDialog'
 import { securityLevel, withRisk, checkStatus, summaryKey } from '@/features/security/security'
 import { contextInfo, forInstall, resolveSetup } from '@/features/setup/resolve'
@@ -22,8 +25,9 @@ import { installCommand, managerAddress, installLink, setupLink, hasAgent } from
 import { EN, PT, pc } from './support'
 
 describe('setup codes', () => {
-  it('round-trips with the config prefix and accepts the old ones', () => {
-    const c = setupCode(['ollama', 'open-webui'], 'SA')
+  it('round-trips with the core SA- prefix and accepts the old ones', () => {
+    const c = setupCode(['ollama', 'open-webui'])
+    expect(c).toBe(encodeSetup(['ollama', 'open-webui']))
     expect(c.startsWith('SA-')).toBe(true)
     expect(codeIds(c)).toEqual(['ollama', 'open-webui'])
     expect(decodeCore(c)).toEqual(['ollama', 'open-webui'])
@@ -33,7 +37,11 @@ describe('setup codes', () => {
   })
   it('app links to install and to a setup', () => {
     expect(installLink(['a', 'b'], 47821)).toBe('http://127.0.0.1:47821/?instalar=a,b')
-    expect(setupLink(['ollama'], 'SA', 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
+    expect(setupLink(['ollama'], 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
+    expect(decodeCore(new URL(setupLink(['ollama', 'comfyui'], 47821)).searchParams.get('codigo'))).toEqual(['ollama', 'comfyui'])
+  })
+  it('the config has no code prefix: a custom marca.prefixoCodigo is ignored (setup-code-and-sharing R1)', () => {
+    expect(buildPublicConfig({ marca: { prefixoCodigo: 'XYZ' } }).marca).not.toHaveProperty('prefixoCodigo')
     expect(managerAddress(47822)).toBe('http://127.0.0.1:47822/')
   })
 })
@@ -65,6 +73,23 @@ describe('language', () => {
     expect(detectLang({ languages: ['es-AR'], timeZone: 'America/Argentina/Buenos_Aires' })).toBe('en')
     expect(detectLang({})).toBe('en')
   })
+  it('the script before the first paint trims the browser languages, like detectLang', () => {
+    const d = document.documentElement
+    const languages = vi.spyOn(navigator, 'languages', 'get').mockReturnValue([' pt-BR'])
+    const zone = vi.spyOn(Intl, 'DateTimeFormat').mockReturnValue({ resolvedOptions: () => ({ timeZone: 'Europe/London' }) } as never)
+    try {
+      d.lang = 'pt-BR'
+      new Function(languageScript())()
+      expect(d.lang).toBe('pt-BR')
+      expect(d.classList.contains('idioma-pendente')).toBe(false)
+      expect(detectLang({ languages: [' pt-BR'], timeZone: 'Europe/London' })).toBe('pt')
+    } finally {
+      languages.mockRestore()
+      zone.mockRestore()
+      d.lang = 'pt-BR'
+      d.classList.remove('idioma-pendente')
+    }
+  })
   it('English catalog texts fall back to Portuguese when a translation is missing', () => {
     const withEn = ITEMS.find((m) => m.en?.what)!
     expect(EN.tx(withEn, 'what')).toBe(withEn.en!.what)
@@ -84,12 +109,39 @@ describe('My PC and verdict', () => {
     expect(detectOS('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('win')
     expect(detectOS('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')).toBe('mobile')
   })
-  it('same rules as the core package', () => {
-    const cases = [pc({ os: 'win', brand: 'nvidia', vram: '8', ram: '16' }), pc({ os: 'mac', brand: 'apple', ram: '16' }), pc({ os: 'linux', brand: 'amd', vram: '0', ram: '8' }), pc({})]
+  it('reads every model of the core GPU tables with the core memory', () => {
+    const { NV, NVL, NV_VAR, AMD, ARC } = GPU_TABLES
+    const names = [
+      ...Object.keys(NV).map((k) => 'NVIDIA GeForce RTX ' + k.toUpperCase()),
+      ...Object.keys(NVL).map((k) => 'NVIDIA GeForce RTX ' + k.toUpperCase() + ' Laptop GPU'),
+      ...Object.keys(AMD).map((k) => 'AMD Radeon RX ' + k.toUpperCase()),
+      ...Object.keys(ARC).map((k) => 'Intel(R) Arc(TM) ' + k.toUpperCase() + ' Graphics'),
+    ]
+    for (const name of names) {
+      const site = parseGPU(name)
+      const core = coreParseGPU(name)
+      expect([name, site.brand, site.vram]).toEqual([name, core.brand, String(core.vram)])
+    }
+    for (const [k, [a, b]] of Object.entries(NV_VAR)) {
+      expect(parseGPU('NVIDIA GeForce RTX ' + k.toUpperCase()).note).toEqual({ k: 'pc.noteVar', v: { a, b } })
+      expect(coreParseGPU('NVIDIA GeForce RTX ' + k.toUpperCase()).note).toBe(`Existe versão de ${a} ou ${b} GB. Confira.`)
+    }
+    expect(parseGPU('Apple M6 Max').brand).toBe('apple')
+    expect(parseGPU('Apple GPU').brand).toBe('')
+  })
+  it('same rules as the core package, with the same Portuguese texts', () => {
+    const byId = Object.fromEntries(ITEMS.map((x) => [x.id, x])) as never
+    const cases = [pc({ os: 'win', brand: 'nvidia', vram: '8', ram: '16' }), pc({ os: 'mac', brand: 'apple', ram: '16' }), pc({ os: 'mac', brand: 'apple' }), pc({ os: 'linux', brand: 'amd', vram: '0', ram: '8' }), pc({ os: 'win', brand: 'intel', vram: '0' }), pc({}), pc({ os: 'mobile' })]
     for (const p of cases) {
-      const toCore = { os: p.os || undefined, brand: p.brand, vram: p.vram === '' ? null : Number(p.vram), ram: p.ram === '' ? null : Number(p.ram) }
-      expect(pcIsKnown(p)).toBe(corePcKnown(toCore as never))
-      for (const m of ITEMS) expect([m.id, verdict(m, p, PT).k]).toEqual([m.id, coreVerdict(m as never, toCore as never, Object.fromEntries(ITEMS.map((x) => [x.id, x])) as never).k])
+      const toCore = corePC(p)
+      expect(pcIsKnown(p)).toBe(corePcKnown(toCore))
+      for (const m of ITEMS) {
+        const site = verdict(m, p, PT)
+        const core = coreVerdict(m as never, toCore, byId)
+        // the phone text says that only the setup is built on the site; the terminal never sees a phone
+        if (site.t === PT.t('vd.pcT')) expect([m.id, site.k, core.k, core.t]).toEqual([m.id, 'none', 'none', 'Abra no computador'])
+        else expect([m.id, site.k, site.t, site.d]).toEqual([m.id, core.k, core.t, core.d])
+      }
     }
   })
   it('known cases', () => {
@@ -198,6 +250,10 @@ describe('Find your pack', () => {
     expect(findPacks('descobrir a API de um site')).toBe('reversa-web')
     expect(findPacks('analisar firmware de roteador')).toBe('reversa-firmware')
     expect(findPacks('quero aprender CTF')).toBe('reversa-ctf')
+  })
+  it('every catalog category and theme has its synonyms in the tables', () => {
+    expect(Object.keys(CATALOG.categorias).filter((c) => !SYNONYMS[c])).toEqual([])
+    expect(THEMES.filter((t) => !THEME_SYNONYMS[t])).toEqual([])
   })
   it('suggests other items outside the pack, and nothing when nothing matches', () => {
     const r = findPack('quero fazer jogos de Roblox', PT, () => 'ok')

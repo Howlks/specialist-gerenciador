@@ -57,6 +57,21 @@ test('the drawer security uses the catalog star threshold, in both languages', a
   }
 })
 
+test('a package finding shows its package and up to 5 advisory ids, as on the site (drawer-and-media.md R12)', async () => {
+  await setup((boot) => {
+    const m = boot.catalog.itens.find((x) => x.seg)!
+    const falhas = ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-0001', 'CVE-2026-0002', 'CVE-2026-0003', 'CVE-2026-0004', 'CVE-2026-0005']
+    const achados = [
+      { id: 'pacote-vulneravel', nivel: 'atencao' as const, pacote: 'left-pad', falhas },
+      { id: 'pacote-recente', nivel: 'info' as const, pacote: 'novo-pacote' },
+      { id: 'hooks', nivel: 'atencao' as const, arquivo: 'hooks/hooks.json' },
+    ]
+    return <SecuritySection item={{ ...m, seg: { ...m.seg!, nivel: 'atencao', achados } }} />
+  })
+  const codes = [...document.querySelectorAll('code')].map((c) => c.textContent)
+  expect(codes).toEqual(['left-pad', 'GHSA-aaaa-bbbb-cccc', 'CVE-2026-0001', 'CVE-2026-0002', 'CVE-2026-0003', 'CVE-2026-0004', 'hooks/hooks.json', 'novo-pacote'])
+})
+
 test('each prerequisite tells the screen reader whether it is there, missing or not checked', async () => {
   for (const lang of ['pt', 'en'] as const) {
     await setup((boot) => {

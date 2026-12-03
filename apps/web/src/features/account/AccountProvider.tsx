@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { createDrive, syncProfile as syncDriveProfile } from '@specialist-agent/sync/drive'
 import { isAccountError, type User } from '@specialist-agent/sync/google'
 import type { Device, Profile } from '@specialist-agent/sync/profile'
-import { createWebLogin, type WebLogin } from '@specialist-agent/sync/web'
+import { createWebLogin, EXPIRY_MARGIN_MS, type WebLogin } from '@specialist-agent/sync/web'
 import { useConfig } from '@/lib/config-context'
 import { readState, changeState, useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -69,11 +69,14 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
   )
 
   const sincronizar = useCallback(async () => {
-    if (busy.current || !login.sessao()) return
+    if (busy.current) return
+    // Expired access: the top bar shows "Sincronizar" and the next click signs in again.
+    if (!login.sessao()) return setActive(false)
     busy.current = true
     setSyncing(true)
     try {
-      const drive = createDrive({ token: () => login.token() })
+      // After a 401, token(true) marks the session as expired: Google only gives another token with a click.
+      const drive = createDrive({ token: (forceNew) => login.token(forceNew) })
       const r = await syncDriveProfile(drive, localProfile(storedProfile(), readState().setup))
       saveProfile(r.perfil)
       setProfile(r.perfil)
@@ -113,6 +116,19 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
     return () => clearTimeout(t)
   }, [setup, ativa, sincronizar])
 
+  // The access expires with the tab in focus: the top bar switches to "Sincronizar" on time.
+  useEffect(() => {
+    if (!ativa) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const check = () => {
+      const s = login.sessao()
+      if (!s) return setActive(false)
+      timer = setTimeout(check, Math.max(0, s.expiraEm - EXPIRY_MARGIN_MS - Date.now()) + 1000)
+    }
+    check()
+    return () => clearTimeout(timer)
+  }, [ativa, login])
+
   // Back to the tab: syncs if the access is still valid.
   useEffect(() => {
     const focus = () => {
@@ -145,18 +161,22 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
     notify(T.t('conta.saiu'))
   }, [login, notify, T])
 
+  // Deletes the Drive file and signs out as "Sair" does: a session left open would write the file again on the next sync.
   const apagar = useCallback(async () => {
     try {
-      await createDrive({ token: () => login.token() }).apagar()
-      saveProfile(null)
-      setProfile(null)
-      ready.current = false
-      notify(T.t('conta.apagado'))
-      return true
+      await createDrive({ token: (forceNew) => login.token(forceNew) }).apagar()
     } catch (e) {
       error(e)
       return false
     }
+    await login.sair()
+    saveProfile(null)
+    setProfile(null)
+    setUser(null)
+    setActive(false)
+    ready.current = false
+    notify(T.t('conta.apagado'))
+    return true
   }, [login, notify, T, error])
 
   const byItem = useMemo(() => computersByItem(profile), [profile])

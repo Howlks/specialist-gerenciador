@@ -14398,6 +14398,11 @@
    ],
    "lvl": "Médio",
    "req": {},
+   "os": {
+    "win": 0,
+    "mac": 1,
+    "linux": 1
+   },
    "i": {
     "t": "one",
     "win": "",
@@ -14424,11 +14429,6 @@
      "Debugs programs and edits files to patch bytes",
      "Decompiles code with plugins like r2ghidra and supports scripts"
     ]
-   },
-   "os": {
-    "win": 1,
-    "mac": 1,
-    "linux": 1
    },
    "deps": [],
    "need": [],
