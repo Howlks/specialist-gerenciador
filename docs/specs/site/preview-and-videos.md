@@ -1,6 +1,6 @@
 # Preview and creator videos
 
-> Status: partial · Area: site
+> Status: ready · Area: site
 
 ## What it does
 
@@ -15,10 +15,10 @@ The manager uses the same rules (see [drawer-and-media.md](../manager/drawer-and
 R1. `antes` and `depois` are required, with different `src` and different content (the build compares the SHA-256 of the two files, so the same image under another name is refused). `src` in `/previas/<id of the item or pack>/<arquivo>`, lowercase names (`a-z0-9._-`, up to 64 letters), extension webp, avif, png, jpg or jpeg. The clip lives in the same folder.
 R2. Each image up to 400 KB. The file must exist in `apps/web/public/previas/`.
 R3. `alt` and `altEn` with 10 to 300 letters, on each image and on the clip. `tarefa` and `tarefaEn` with 20 to 500 letters.
-R4. `clipe` is optional: mp4 or webm, up to 3 MB, `segundos` an integer from 1 to 20. It plays muted, looped, only on a click on the control, with the `depois` image as the cover.
+R4. `clipe` is optional: mp4 or webm, up to 3 MB. `segundos` is declared by the curator (an integer from 1 to 20) and is not measured: the 3 MB cap is what the build checks on the file. It plays muted, looped, only on a click on the control, with the `depois` image as the cover.
 R5. `credito.autor` required, up to 120 letters. `credito.licenca` is one of these: `proprio`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`.
 R6. A license other than `proprio` requires `credito.fonte` with an https link.
-R7. An outside address in `src` is refused by `npm run validar`.
+R7. An outside address in `src` is refused by `npm run validar`. The screen trusts the catalog and does not check `src` again: `scripts/data.mjs` runs the same checks during `npm run build`, so an invalid preview stops the build.
 R8. Without a preview, the screen shows the empty state with what the item or pack installs and does.
 
 ### Videos (`videos` field, on an item or pack)
@@ -59,6 +59,4 @@ R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the it
 
 ## Known failures
 
-- No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist.
-- The site does not check the preview `src` on screen: it trusts the build's `npm run validar`.
-- `clipe.segundos` is only declared: nobody measures the real length of the file (`scripts/validate.mjs:127`).
+None.

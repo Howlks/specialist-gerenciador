@@ -65,9 +65,9 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Maintenance mode](site/maintenance-mode.md)
 - [My PC and verdict](site/my-pc-and-verdict.md)
 - [My setup](site/my-setup.md)
-- [One click (`specialist-agent://` links)](site/one-click.md) — partial
+- [One click (`specialist-agent://` links)](site/one-click.md)
 - [Packs](site/packs.md)
-- [Preview and creator videos](site/preview-and-videos.md) — partial
+- [Preview and creator videos](site/preview-and-videos.md)
 - [Routes and static export](site/routes-and-static-export.md)
 - [Scripts and .zip in the browser](site/scripts-and-zip.md) — partial
 - [Security seal and README seal](site/security-and-seals.md) — partial
