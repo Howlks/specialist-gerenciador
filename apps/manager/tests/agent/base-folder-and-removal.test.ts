@@ -228,5 +228,34 @@ describe('base folder', () => {
     expect(s.get()).toEqual({ lang: 'auto', theme: 'dark', base: '', autoCheck: false, notify: true, autoUpdate: false, lastCheck: null, placa: null })
     // Writing also only accepts a valid value.
     expect(s.set({ notify: 'não' as never, base: '/b', lastCheck: '2026-11-30T00:00:00.000Z' })).toMatchObject({ notify: true, base: '/b', lastCheck: '2026-11-30T00:00:00.000Z' })
+    // A relative base in the file (it would depend on where the agent started) goes back to the default.
+    writeFileSync(file, JSON.stringify({ base: 'Modelos' }))
+    expect(createSettings({ settingsFile: file }).get().base).toBe('')
+  })
+
+  test('a base folder that is relative, does not exist or is a file is refused (400 argumento) and nothing changes (R3, R4)', async () => {
+    const home = tmp()
+    const ctx = createEnv({ home, os: 'linux', env: {} })
+    const before = ctx.base
+    const file = join(home, 'arquivo.txt')
+    writeFileSync(file, 'x')
+    let scans = 0
+    const c = { rescan: async () => void scans++, stateForWindow: () => ({}), entries: [], detectHw: async () => null, mostrarHw: () => undefined }
+    const settings = createSettings({ settingsFile: join(home, 'app-settings.json') })
+    const rpc = createRpc({ c, ctx, settings, registry: { get: () => ({ items: {} }) }, atualizacao: { setAuto: () => undefined }, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+    const appWindow = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true }) as Promise<any>
+    for (const base of ['Modelos', join(home, 'nao-existe'), file, 42]) {
+      await expect(appWindow('settings', { base, theme: 'dark' })).rejects.toMatchObject({ name: 'ErroArgumento', message: 'base' })
+    }
+    expect({ base: ctx.base, saved: settings.get(), scans }).toEqual({ base: before, saved: expect.objectContaining({ base: '', theme: 'auto' }), scans: 0 })
+    // A folder that exists and accepts writing goes, and the write test leaves nothing in it.
+    const fresh = join(home, 'Modelos de IA')
+    mkdirSync(fresh)
+    await appWindow('settings', { base: fresh })
+    expect(ctx.base).toBe(fresh)
+    expect(readdirSync(fresh)).toEqual([])
+    // Empty goes back to the default.
+    await appWindow('settings', { base: '' })
+    expect(ctx.base).toBe(before)
   })
 })

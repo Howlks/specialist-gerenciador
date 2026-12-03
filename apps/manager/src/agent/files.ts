@@ -1,6 +1,6 @@
 // Careful file reading and writing: atomic JSON, git without running git, skill header.
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { chmodSync, copyFileSync, existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { ErroArquivo, ErroMudouNoMeio, type OpsMover, conferirNaoMudou, gravarTexto, lerConfigJson, lerTextoEstrito, mover } from '@specialist-agent/core/node/controlador/arquivos'
 
@@ -116,6 +116,20 @@ export function editConfig(file: string, change: (data: Record<string, unknown>)
 export function isDir(p: string) {
   try {
     return statSync(p).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+/**
+ * A folder that exists and accepts writing: creates and removes an empty folder in it, because checking the permission
+ * (`accessSync`) ignores the Windows ACLs. `rmdirSync`, since the old Node 24 `rmSync` skips a path with an accent.
+ */
+export function canWriteIn(dir: string): boolean {
+  if (!isDir(dir)) return false
+  try {
+    rmdirSync(mkdtempSync(join(dir, '.sa-teste-')))
+    return true
   } catch {
     return false
   }

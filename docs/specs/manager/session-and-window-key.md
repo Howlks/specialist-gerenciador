@@ -41,7 +41,7 @@ R20. The cookie is part of the defense, not all of it: a client outside the brow
 - `apps/manager/src/agent/start.ts:92` — entry URL
 - `apps/manager/src/interface/src/api/http.ts:26` — exchange and storage of the key in the window
 - `apps/manager/src/interface/src/main.tsx:26` — order of the exchange when the window opens
-- `apps/manager/src/agent/rpc.ts:296` — `revokeWindows`; `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:140` — the Settings row
+- `apps/manager/src/agent/rpc.ts:300` — `revokeWindows`; `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:140` — the Settings row
 
 ## Tests
 

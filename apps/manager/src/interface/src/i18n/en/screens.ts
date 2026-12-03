@@ -107,6 +107,7 @@ export const screens = {
   'theme.dark': 'Dark',
   'set.base': 'Apps folder',
   'set.baseSub': 'Where the apps and models installed by the app live. Changing it moves nothing: what is in the old folder stays there and leaves the list.',
+  'set.baseBad': "I didn't change the folder: it doesn't exist or can't be written to. Pick another one.",
   'set.auto.check': 'Check for updates automatically',
   'set.auto.checkSub': 'When the app opens and every 6 hours.',
   'set.notify': 'Notify me when a task finishes',

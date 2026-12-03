@@ -27,7 +27,7 @@ R10. A failed call goes back to the HTTP client with 500 and `{ok: false, erro: 
 - `apps/manager/src/agent/env.ts:66` — `logs` folder
 - `apps/manager/src/agent/server.ts:361` — log and response of a failed call
 - `apps/manager/src/agent/server.ts:435` — log and response of a failed request
-- `apps/manager/src/agent/controller.ts:239` — the `tarefa` line of each finished job; `apps/manager/src/agent/rpc.ts:307` — its source, from the pending request
+- `apps/manager/src/agent/controller.ts:239` — the `tarefa` line of each finished job; `apps/manager/src/agent/rpc.ts:311` — its source, from the pending request
 
 ## Tests
 

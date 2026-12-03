@@ -39,7 +39,7 @@ R17. The connectors of a plugin's inventory come from the `.mcp.json` in its fol
 - `packages/core/src/node/controlador/conectores-de-plugin.ts:28` — a plugin's connectors (R17), the same read as the plugin cost in the core; `apps/manager/src/agent/claude.ts:154` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:43` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
-- `apps/manager/src/interface/src/state/actions.ts:190` — "Desativar todos" (disable all) (R14); `:279` — `loadTokens` (R13)
+- `apps/manager/src/interface/src/state/actions.ts:190` — "Desativar todos" (disable all) (R14); `:280` — `loadTokens` (R13)
 
 ## Tests
 

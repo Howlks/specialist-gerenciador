@@ -10,7 +10,7 @@ import type { SelfUpdate } from './update.ts'
 import type { FetchLike } from './catalog.ts'
 import type { Controller } from './controller.ts'
 import { type Ctx, createEnv } from './env.ts'
-import { inOperation } from './files.ts'
+import { canWriteIn, inOperation } from './files.ts'
 import { texts } from './lang.ts'
 import type { CallContext } from './server.ts'
 import type { System } from './system.ts'
@@ -225,6 +225,10 @@ export function createRpc(d: RpcDeps) {
       // Every setting changes what the agent does (the base folder changes where installs go): only through the window.
       inWindow(null)
       const valid = validSettings(patch)
+      // A base folder that is not an absolute path, does not exist or cannot be written is refused, and nothing changes:
+      // otherwise the installs would only fail later, inside the job.
+      const asked = patch && typeof patch === 'object' && 'base' in patch
+      if (asked && (valid.base === undefined || (valid.base !== '' && !canWriteIn(valid.base)))) throw new ArgumentError('base')
       const s = settings.set(valid)
       if (valid.base !== undefined) {
         const old = ctx.base

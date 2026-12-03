@@ -22,6 +22,19 @@ describe('confirm the removal of a system program', () => {
   })
 })
 
+describe('pick the base folder', () => {
+  test('a folder the agent refuses (400 argumento) changes nothing and the window says why', async () => {
+    const demo = createDemoApi()
+    const api = { ...demo, pickFolder: async () => '/somente-leitura', settings: async () => Promise.reject(new Error('argumento')) } as never as typeof demo
+    const store = createStore({ ...initialState(await demo.boot()), lang: 'pt' })
+    const before = store.get().paths.base
+    const a = createActions(store, api)
+    await a.pickBase()
+    expect(store.get().paths.base).toBe(before)
+    expect(store.get().toasts.map((t) => t.text)).toEqual(['Não troquei a pasta: ela não existe ou não aceita gravação. Escolha outra.'])
+  })
+})
+
 describe('open folder or file', () => {
   test('a path that does not exist (base folder before the first install, deleted .zip) warns', async () => {
     const demo = createDemoApi()

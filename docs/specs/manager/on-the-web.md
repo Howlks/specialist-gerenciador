@@ -28,7 +28,7 @@ R13. The manager removes nothing from Claude.ai: the user removes it there and c
 - `apps/manager/src/agent/web.ts:58` — building the `.zip` files and picking the name
 - `apps/manager/src/agent/web.ts:92` — remove from list
 - `apps/manager/src/agent/zip.ts` — in-house `.zip` builder
-- `apps/manager/src/agent/rpc.ts:229` — the `webList`, `webExport`, `webForget` calls
+- `apps/manager/src/agent/rpc.ts:233` — the `webList`, `webExport`, `webForget` calls
 - `apps/manager/src/agent/account/account.ts:180` — upload record in the profile
 - `apps/manager/src/interface/src/state/actions.ts:252` — build and remove on the screen, warnings
 - `apps/manager/src/interface/src/features/web/WebScreen.tsx:116` — the screen

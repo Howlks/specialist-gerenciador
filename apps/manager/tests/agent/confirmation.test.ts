@@ -281,8 +281,10 @@ describe('window confirmation', () => {
   test('with the window key, the same settings calls run (R7)', async () => {
     const { chave } = await openWindow()
     const h = { [WINDOW_HEADER]: chave }
-    expect((await call('settings', [{ base: '/outra' }], h)).status).toBe(200)
-    expect(ctx.base).toBe('/outra')
+    // A folder that exists and accepts writing (one that does not is refused: settings.md R4).
+    const other = tmp()
+    expect((await call('settings', [{ base: other }], h)).status).toBe(200)
+    expect(ctx.base).toBe(other)
     expect((await call('open', [{ path: '/casa' }], h)).status).toBe(200)
     expect((await call('webExport', [plugin.key], h)).status).toBe(200)
     expect((await call('webForget', [plugin.key], h)).status).toBe(200)
