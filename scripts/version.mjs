@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** Where the product version lives. The app and the npm package always come out with the same number. */
-export const FILES = ["package.json", "packages/cli/package.json", "apps/gerenciador/package.json"];
+export const FILES = ["package.json", "packages/cli/package.json", "apps/manager/package.json"];
 /** The plugin launcher starts the released CLI, so it carries the same version. */
 export const CONNECTOR = "plugins/specialist-agent/bin/conector.mjs";
 const PIN = /^export const CLI_VERSION = (['"])[^'"]*\1/m;

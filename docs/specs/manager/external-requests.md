@@ -31,28 +31,28 @@ R20. Confirming in the window removes from the waiting request the items that be
 
 ## Files
 
-- `apps/gerenciador/src/agente/servidor.ts:358` — `/api/pedido`
-- `apps/gerenciador/src/agente/inicio.ts:187` — `aoPedido`: `/api/pedido` becomes a request with source `app`
-- `apps/gerenciador/src/agente/controller.ts:226` — `handleRequest`; `:320` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
-- `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela`; `decode` and `dismissRequest` on lines 257 and 261; `atendeu` (R16) on line 299
-- `apps/gerenciador/src/interface/src/pedido-da-url.ts:17` — URL parameters; `apps/gerenciador/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes
-- `apps/gerenciador/src/interface/src/state/request-actions.ts:66` — which modal opens; `:81` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:109` — `jobAdded`, the new job closes the modal of the replaced request; `:43` — `semAtendidos` (R20); `:154` — `confirmBulk`
-- `apps/gerenciador/src/interface/src/state/actions.ts:44` — open the plan and warn about unknown ids; `:221` — `confirmPlan` closes only its own plan (R20)
-- `apps/gerenciador/src/interface/src/features/modals/BulkModal.tsx:12` — bulk confirmation
+- `apps/manager/src/agent/server.ts:358` — `/api/pedido`
+- `apps/manager/src/agent/start.ts:187` — `aoPedido`: `/api/pedido` becomes a request with source `app`
+- `apps/manager/src/agent/controller.ts:226` — `handleRequest`; `:320` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
+- `apps/manager/src/agent/rpc.ts:101` — `inWindow`; `decode` and `dismissRequest` on lines 257 and 261; `handled` (R16) on line 299
+- `apps/manager/src/interface/src/request-from-url.ts:17` — URL parameters; `apps/manager/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes
+- `apps/manager/src/interface/src/state/request-actions.ts:66` — which modal opens; `:81` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:109` — `jobAdded`, the new job closes the modal of the replaced request; `:43` — `withoutHandled` (R20); `:154` — `confirmBulk`
+- `apps/manager/src/interface/src/state/actions.ts:44` — open the plan and warn about unknown ids; `:221` — `confirmPlan` closes only its own plan (R20)
+- `apps/manager/src/interface/src/features/modals/BulkModal.tsx:12` — bulk confirmation
 
 ## Tests
 
-- `apps/gerenciador/tests/interface/pedidos.test.tsx` — remove and disable: list, confirmation, cancel, nothing installed.
-- `apps/gerenciador/tests/interface/app.test.tsx` — an id outside the catalog warns in the plan instead of vanishing.
-- `apps/gerenciador/tests/agente/agente.test.ts` — `/api/pedido` with the terminal code reaches the agent.
-- `apps/gerenciador/tests/agente/confirmacao.test.ts` and `versoes.test.ts` — a call without a key becomes a pending request with the action (R15), with a fake controller.
-- `apps/gerenciador/tests/interface/pedidos-e-modais.test.tsx` — cancelling the pending request's modal discards it and the URL one does not (R14); `null` closes only the pending one's modal (R19); the URL request does not hide the pending one (R10); a new request with a modal open waits, and closing the previous modal does not discard it (R18); the same request again changes nothing, the rest waits without a warning and the new job closes the replaced request's modal (R18); the waiting one opens without what became a job, and the pending one's bulk is discarded before the jobs (R20); `?de=terminal` becomes source `app` (R6) and the bulk confirmation subtitle says the source (R13); bulk, roll back and plan with nothing known warn and discard the pending request (R12).
-- `apps/gerenciador/tests/agente/pedidos-e-modais.test.ts` — the leaving request sends `null` once (R19); a job for another item or another action does not touch the request, and the job that serves part of it leaves the rest (R16).
+- `apps/manager/tests/interface/requests.test.tsx` — remove and disable: list, confirmation, cancel, nothing installed.
+- `apps/manager/tests/interface/app.test.tsx` — an id outside the catalog warns in the plan instead of vanishing.
+- `apps/manager/tests/agent/agent.test.ts` — `/api/pedido` with the terminal code reaches the agent.
+- `apps/manager/tests/agent/confirmation.test.ts` and `versions.test.ts` — a call without a key becomes a pending request with the action (R15), with a fake controller.
+- `apps/manager/tests/interface/requests-and-modals.test.tsx` — cancelling the pending request's modal discards it and the URL one does not (R14); `null` closes only the pending one's modal (R19); the URL request does not hide the pending one (R10); a new request with a modal open waits, and closing the previous modal does not discard it (R18); the same request again changes nothing, the rest waits without a warning and the new job closes the replaced request's modal (R18); the waiting one opens without what became a job, and the pending one's bulk is discarded before the jobs (R20); `?de=terminal` becomes source `app` (R6) and the bulk confirmation subtitle says the source (R13); bulk, roll back and plan with nothing known warn and discard the pending request (R12).
+- `apps/manager/tests/agent/requests-and-modals.test.ts` — the leaving request sends `null` once (R19); a job for another item or another action does not touch the request, and the job that serves part of it leaves the rest (R16).
 - No test: the `handleRequest` filter (R2).
 
 ## Known failures
 
-- A second link or call erases the previous request without a warning. `apps/gerenciador/src/agente/controller.ts:230`
+- A second link or call erases the previous request without a warning. `apps/manager/src/agent/controller.ts:230`
 - `?desligar=` exists in the window, but the website does not build that path (see the site specs).
-- If the jobs of the pending request's bulk confirmation fail, the request has already left (R20) and does not come back in the next window. `apps/gerenciador/src/interface/src/state/request-actions.ts:154`
-- A modal opened by a click in the window itself does not close when another window creates the same job, and the queue does not refuse a repeated job. `apps/gerenciador/src/agente/jobs.ts:247`
+- If the jobs of the pending request's bulk confirmation fail, the request has already left (R20) and does not come back in the next window. `apps/manager/src/interface/src/state/request-actions.ts:154`
+- A modal opened by a click in the window itself does not close when another window creates the same job, and the queue does not refuse a repeated job. `apps/manager/src/agent/jobs.ts:247`

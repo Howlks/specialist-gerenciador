@@ -1,6 +1,6 @@
 // Items about Specialist Agent on the computer (the local agent and the manager): the same facts in the terms and in the privacy policy.
 // host is the site's host (marca.url). The agent takes catalog.json from that site, but app.json from the fixed FEED_URL
-// (apps/gerenciador/src/agente/atualizacao.ts): if the domain moves, FEED_URL and ORIGEM_SITE must move in the same change.
+// (apps/manager/src/agent/update.ts): if the domain moves, FEED_URL and SITE_ORIGIN must move in the same change.
 // The section numbers are {{ref:<id>}} placeholders that renumber() fills in.
 export const appTerms = {
   pt: (n: string, host: string) => `

@@ -42,29 +42,29 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 
 ## Files
 
-- `apps/gerenciador/src/agente/perfis.ts` (new) — creates the core controller and implements `contexto`, `perfis`, `perfilPlano`, `perfilSalvar`, `perfilApagar`, `perfilFixar`, `tetoSalvar` and the job steps
-- `apps/gerenciador/src/agente/rpc.ts:101` — `naJanela` and the new calls; `apps/gerenciador/src/agente/controller.ts:226` — `handleRequest` for `profile` and `restore`
-- `apps/gerenciador/src/agente/servidor.ts:358` — `/api/pedido` with `perfil`, `restaurar`, `abrir` and `janela`; `apps/gerenciador/src/agente/inicio.ts:187` — `aoPedido`
-- `apps/gerenciador/src/shared/api.ts:25` — `SaCalls`; `apps/gerenciador/src/shared/types.ts:157` — `JobKind`; `:286-288` — `RequestAction` and `PlanRequest` with `ia`
-- `apps/gerenciador/src/interface/src/features/perfis/` (new) — `PerfisScreen`, tabs, editor, `PerfilModal`; `apps/gerenciador/src/interface/src/features/shell/views.ts:12` and `apps/gerenciador/src/interface/src/features/shell/Sidebar.tsx:11` — the screen and the menu item; `apps/gerenciador/src/interface/src/state/store.ts:26-30` — `View` and `Modal`; `apps/gerenciador/src/interface/src/state/request-actions.ts:66` — `openRequest`
-- `apps/gerenciador/src/interface/src/api/demo/index.ts:134` — demo calls; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `apps/gerenciador/src/interface/src/i18n/en/base.ts` — texts
+- `apps/manager/src/agent/profiles.ts` (new) — creates the core controller and implements `contexto`, `perfis`, `perfilPlano`, `perfilSalvar`, `perfilApagar`, `perfilFixar`, `tetoSalvar` and the job steps
+- `apps/manager/src/agent/rpc.ts:101` — `inWindow` and the new calls; `apps/manager/src/agent/controller.ts:226` — `handleRequest` for `profile` and `restore`
+- `apps/manager/src/agent/server.ts:358` — `/api/pedido` with `perfil`, `restaurar`, `abrir` and `janela`; `apps/manager/src/agent/start.ts:187` — `aoPedido`
+- `apps/manager/src/shared/api.ts:25` — `SaCalls`; `apps/manager/src/shared/types.ts:157` — `JobKind`; `:286-288` — `RequestAction` and `PlanRequest` with `ia`
+- `apps/manager/src/interface/src/features/perfis/` (new) — `PerfisScreen`, tabs, editor, `PerfilModal`; `apps/manager/src/interface/src/features/shell/views.ts:12` and `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — the screen and the menu item; `apps/manager/src/interface/src/state/store.ts:26-30` — `View` and `Modal`; `apps/manager/src/interface/src/state/request-actions.ts:66` — `openRequest`
+- `apps/manager/src/interface/src/api/demo/index.ts:134` — demo calls; `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — texts
 - `packages/core/src/node/controlador/controlador.ts:468` — `mudarFixos` and new writes of `perfis.json` (R5, R10, R14); `:205` — `planoPerfil` accepts a draft
 - `packages/cli/src/commands/perfil.ts:63` — question and request (R22); `packages/cli/src/agent/open.ts:77` and `packages/cli/src/agent/process.ts:94` — `askAgent` returns the body; `packages/cli/src/mcp/controlador.ts:56` — R23
 
 ## Tests
 
-- **Read and write (R1 to R14):** `apps/gerenciador/tests/agente/perfis.test.ts` (new) — fake home (`packages/core/test/fake-home.ts`): `contexto` without the fields of R2 and with the same snapshot; `perfilPlano` does not write; `perfilSalvar` keeps only what differs from the default and keeps the other keys; delete in the three cases and with an active profile; broken `perfis.json` stays the same; pin and ceiling.
-- **Apply and requests (R15 to R21):** the same file, with the real queue: `perfilAplicar` runs `aplicarPerfil`; an item that changed between the modal and the step gives `plano mudou` and the home stays the same; `perfilRestaurar` goes back to `antes`, with no profile it gives `null`. `apps/gerenciador/tests/agente/confirmacao.test.ts` (changes) — without the key, 403 and the same disk in the six calls; `/api/pedido` requests with and without a window, with and without `abrir`, and the 400s.
-- **Screen (R1 to R4, R6 to R9, R15, R17, R19, R24):** `apps/gerenciador/tests/interface/perfis.test.tsx` (new) — tabs, `~` and `—`, item choice and preview, apply and go-back modals, 403 without "Na fila" ("Queued"), an outside request opens the modal, demo.
+- **Read and write (R1 to R14):** `apps/manager/tests/agent/profiles.test.ts` (new) — fake home (`packages/core/test/fake-home.ts`): `contexto` without the fields of R2 and with the same snapshot; `perfilPlano` does not write; `perfilSalvar` keeps only what differs from the default and keeps the other keys; delete in the three cases and with an active profile; broken `perfis.json` stays the same; pin and ceiling.
+- **Apply and requests (R15 to R21):** the same file, with the real queue: `perfilAplicar` runs `aplicarPerfil`; an item that changed between the modal and the step gives `plano mudou` and the home stays the same; `perfilRestaurar` goes back to `antes`, with no profile it gives `null`. `apps/manager/tests/agent/confirmation.test.ts` (changes) — without the key, 403 and the same disk in the six calls; `/api/pedido` requests with and without a window, with and without `abrir`, and the 400s.
+- **Screen (R1 to R4, R6 to R9, R15, R17, R19, R24):** `apps/manager/tests/interface/perfis.test.tsx` (new) — tabs, `~` and `—`, item choice and preview, apply and go-back modals, 403 without "Na fila" ("Queued"), an outside request opens the modal, demo.
 - **Terminal and MCP (R22, R23):** `packages/cli/test/perfil-janela.test.ts` (new) — fake agent: with a window, only the request; without, `[s/N]` and the same `snapshot` on "no"; `--simular`; `--sim` rejected. `packages/cli/test/controller.test.ts` (changes) — `ativar_perfil` and `restaurar_contexto` do not change the home and carry `pedido` or `comando`.
 
 ## Known failures
 
-- The manager does not use the controller: Installed does not show what the library stashed, and a skill stashed by a profile disappears from there (`apps/gerenciador/src/agente/controller.ts:102`; see `planned/manager-across-ais.md`).
-- The two skill token counts differ: `apps/gerenciador/src/agente/scanner.ts:95` and `packages/core/src/controlador/tokens.ts:15`. The Perfis screen uses the core's; Installed, the other one.
+- The manager does not use the controller: Installed does not show what the library stashed, and a skill stashed by a profile disappears from there (`apps/manager/src/agent/controller.ts:102`; see `planned/manager-across-ais.md`).
+- The two skill token counts differ: `apps/manager/src/agent/scanner.ts:95` and `packages/core/src/controlador/tokens.ts:15`. The Perfis screen uses the core's; Installed, the other one.
 - `perfil` applies without asking (`packages/cli/src/commands/perfil.ts:63`) and `--sim` is rejected by `checkFlags` (`packages/cli/src/args.ts:126`).
 - `mudarFixos` reads an unreadable `perfis.json` as `{}` and rewrites the file with only `fixos` (`packages/core/src/node/controlador/controlador.ts:420`); `configPerfis` drops `orcamento` and `ferramentas` (`:98-101`).
-- `/api/pedido` only accepts catalog ids and `callAgent` only returns `r.ok` (`apps/gerenciador/src/agente/servidor.ts:358`, `packages/cli/src/agent/process.ts:104`).
+- `/api/pedido` only accepts catalog ids and `callAgent` only returns `r.ok` (`apps/manager/src/agent/server.ts:358`, `packages/cli/src/agent/process.ts:104`).
 - The catalog has no token cost for an item not installed (`planned/advisor.md`, "Known failures"); until it lands, the column shows `—`.
 - suspected: the terminal and the agent write `manifesto.json` without a lock, and two `perfil` at the same time can lose the `antes` (`packages/core/src/node/controlador/biblioteca.ts:82`).
 - Outside this spec: stash, restore, enable and remove a single item from the screen; measure a connector from the window (it runs a process); export and import a profile from the screen (`planned/shared-profiles.md`, no owning spec yet); confirm `copia enviar` and `trazer` in the window and the active profile in the backup (`planned/git-backup.md`; no owning spec yet, they would come in as a new request type in R20); cost of the open project and the `specialist.json` limit (the window has no project); `--ia todas` from the window; AIs beyond the three.

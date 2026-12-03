@@ -13,7 +13,7 @@ R1. Accepts exactly one argument. Any other number of arguments is a usage error
 R2. Requires the agent running. Stopped: message `agente iniciar` and exit 1.
 R3. Reads the agent's state through the `boot` call, with the secret code from `agente.json` in the `Authorization: Bearer` header. It is the only call the terminal makes.
 R4. Looks first for the exact key of the entry; then for the catalog id, in lowercase (its first entry that is in `previous`).
-R5. Without the entry in `previous`: warns "Não há versão anterior guardada" and exits with 1. `previous` only brings items with a saved version and a way to roll back (non-null `comoVolta`); before the first scan, it is empty.
+R5. Without the entry in `previous`: warns "Não há versão anterior guardada" and exits with 1. `previous` only brings items with a saved version and a way to roll back (non-null `rollbackHow`); before the first scan, it is empty.
 R6. The agent saves the version before each update requested from the manager, only when there is a valid commit, version or pip packages. Up to 5 per item are kept; `previous` shows only the newest.
 R7. After a successful rollback, the version used leaves the top. A new `voltar` shows the one saved before it.
 R8. Shows: name, current version, target version, the date it was saved (`AAAA-MM-DD`) and the plan's code, when there is one. Without a version, each side shows the first 7 characters of the commit, or `?`.
@@ -32,10 +32,10 @@ R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`.
 - `packages/cli/src/commands/rollback.ts:96` — `cmdRollback`
 - `packages/cli/src/args.ts:18` — alias `rollback`; `args.ts:76`, no flag
 - `packages/cli/src/commands/open.ts:40` — `openAt`, opens the window
-- `apps/gerenciador/src/agente/controller.ts:79` — `previous`, only what has a way to roll back
-- `apps/gerenciador/src/agente/versoes.ts:60`, `:256`, `:202`, `:280` — `capturar`, `antesDeAtualizar`, `todas`, `usada`
-- `apps/gerenciador/src/agente/rpc.ts:150` — the `rollback` RPC, with `naJanela`
-- `apps/gerenciador/src/interface/src/pedido-da-url.ts:26` — reading of `?voltar=`
+- `apps/manager/src/agent/controller.ts:79` — `previous`, only what has a way to roll back
+- `apps/manager/src/agent/versions.ts:60`, `:256`, `:202`, `:280` — `capture`, `antesDeAtualizar`, `todas`, `usada`
+- `apps/manager/src/agent/rpc.ts:150` — the `rollback` RPC, with `inWindow`
+- `apps/manager/src/interface/src/request-from-url.ts:26` — reading of `?voltar=`
 
 ## Tests
 
@@ -44,4 +44,4 @@ R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`.
 
 ## Known failures
 
-- suspected: a key with a character outside `^[\w:@./-]` (for example, a space in the name of a skill's folder, `skill:<nome>`) is silently ignored by the window (`apps/gerenciador/src/interface/src/pedido-da-url.ts:26`), after the terminal said to confirm there.
+- suspected: a key with a character outside `^[\w:@./-]` (for example, a space in the name of a skill's folder, `skill:<nome>`) is silently ignored by the window (`apps/manager/src/interface/src/request-from-url.ts:26`), after the terminal said to confirm there.

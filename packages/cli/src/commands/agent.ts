@@ -2,9 +2,9 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
-import { versaoAtual } from '@specialist-agent/gerenciador/agente/atualizacao'
-import { iniciarAgente } from '@specialist-agent/gerenciador/agente'
-import { FAIXA_DE_PORTAS, PORTA_PADRAO } from '@specialist-agent/gerenciador/agente/servidor'
+import { currentVersion } from '@specialist-agent/manager/agent/update'
+import { startAgent } from '@specialist-agent/manager/agent'
+import { PORT_RANGE, DEFAULT_PORT } from '@specialist-agent/manager/agent/server'
 import { type Flags, UsageError } from '../args.ts'
 import { LOADER, agentPaths } from '../agent/paths.ts'
 import { PartialRemovalError, WARNING_PREFIX, configure, markVersion, refusesRemoveAll, remove, folderVersion } from '../agent/installation.ts'
@@ -46,7 +46,7 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
       return 0
     }
     try {
-      const a = await iniciarAgente({ versao: packageVersion(), distDir: DIST, console: !!process.stderr.isTTY, carregador: LOADER })
+      const a = await startAgent({ versao: packageVersion(), distDir: DIST, console: !!process.stderr.isTTY, carregador: LOADER })
       say(c.green(`  ✓ ${BRAND} no ar em http://127.0.0.1:${a.porta}`) + c.dim(' · Ctrl+C para desligar'))
     } catch (e) {
       const code = (e as NodeJS.ErrnoException)?.code
@@ -56,7 +56,7 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
         return 0
       }
       const busy = code === 'EADDRINUSE' || code === 'EACCES'
-      fail(busy ? `  As portas ${PORTA_PADRAO} a ${PORTA_PADRAO + FAIXA_DE_PORTAS - 1} estão ocupadas ou bloqueadas por outros programas.` : `  O agente não ligou: ${e instanceof Error ? e.message : String(e)}`)
+      fail(busy ? `  As portas ${DEFAULT_PORT} a ${DEFAULT_PORT + PORT_RANGE - 1} estão ocupadas ou bloqueadas por outros programas.` : `  O agente não ligou: ${e instanceof Error ? e.message : String(e)}`)
       return 1
     }
     return 0
@@ -83,7 +83,7 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
 
   if (action === 'status') {
     const isUp = await fromUser()
-    const installed = existsSync(paths.carregador) ? versaoAtual(paths.agente) : null
+    const installed = existsSync(paths.carregador) ? currentVersion(paths.agente) : null
     say(`  ${c.bold(BRAND)}`)
     say(`  Agente: ${isUp ? c.green(`no ar, versão ${isUp.saude.versao}, http://127.0.0.1:${isUp.porta}`) : c.dim('desligado')}`)
     say(`  Instalação: ${installed ? `versão ${installed} em ${tilde(paths.agente)}` : c.dim(`não instalado (instale com ${CLI} abrir)`)}`)

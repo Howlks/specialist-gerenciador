@@ -19,7 +19,7 @@ R8. The preview has `antes`, `depois`, `tarefa`, `tarefaEn`, an optional `clipe`
 R9. Rules R7, R8 and R13 to R16 are checked at build time (`scripts/validate.mjs`), not in `packages/core/src/media.ts`.
 R10. The video card shows title, creator and platform, without fetching a thumbnail. The iframe is only created after the click, without `autoplay` and with `referrerPolicy` `strict-origin-when-cross-origin`. The links to the original video and to the channel are always visible.
 R11. The preview clip plays muted, in a loop, with controls, without `autoplay` and with `preload="none"`.
-R12. In the manager, the preview images and clip come from the site (`ORIGEM_SITE`, `https://specialistagent.com.br`), the only outside origin in `media-src` and the only extra one in `img-src` besides `*.googleusercontent.com`. It sends `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
+R12. In the manager, the preview images and clip come from the site (`SITE_ORIGIN`, `https://specialistagent.com.br`), the only outside origin in `media-src` and the only extra one in `img-src` besides `*.googleusercontent.com`. It sends `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
 R13. The `canal` matches the platform: on YouTube, `@nome`, `channel/UC…`, `c/` or `user/`; on Instagram, the profile `https://www.instagram.com/<nome>/`.
 R14. `antes` and `depois` are webp, avif, png, jpg or jpeg in `/previas/<id>/`, up to 400 KB, and cannot be the same file. The clip is mp4 or webm, up to 3 MB, from 1 to 20 s. Each file must exist in `apps/web/public`.
 R15. Each image and the clip have `alt` and `altEn` of 10 to 300 letters. `tarefa` and `tarefaEn` have 20 to 500 letters.
@@ -33,15 +33,15 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 - `scripts/validate.mjs:109` — `validateVideos`
 - `apps/web/src/lib/csp.ts:8` — the site's `frame-src`
 - `apps/web/src/features/media/VideoCard.tsx:13` — video card and list on the site
-- `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — preview and card in the manager
-- `apps/gerenciador/src/agente/servidor.ts:43` — `ORIGEM_SITE` and the content policy
+- `apps/manager/src/interface/src/features/media/Media.tsx:13` — preview and card in the manager
+- `apps/manager/src/agent/server.ts:43` — `SITE_ORIGIN` and the content policy
 
 ## Tests
 
 - `apps/web/test/media.test.tsx` — validation of the preview and the videos, player, order by language, `packVideos` (only the happy path), the site's card, muted clip without `autoplay`, the site's `frame-src`.
-- `apps/gerenciador/tests/agente/midia.test.ts` — the manager's content policy and headers.
+- `apps/manager/tests/agent/media.test.ts` — the manager's content policy and headers.
 - No test in `packages/core`. No test of the manager's card and preview, or of `preload="none"`.
 
 ## Known failures
 
-- suspected: the manager builds the preview address with `siteUrl(catalog)` (`apps/gerenciador/src/interface/src/lib/catalog.ts:57`), which uses `catalog.site` if it exists; any other origin there would be blocked by the CSP, which only allows `ORIGEM_SITE` (`apps/gerenciador/src/agente/servidor.ts:43-44`).
+- suspected: the manager builds the preview address with `siteUrl(catalog)` (`apps/manager/src/interface/src/lib/catalog.ts:57`), which uses `catalog.site` if it exists; any other origin there would be blocked by the CSP, which only allows `SITE_ORIGIN` (`apps/manager/src/agent/server.ts:43-44`).

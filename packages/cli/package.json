@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@specialist-agent/core": "*",
-    "@specialist-agent/gerenciador": "*",
+    "@specialist-agent/manager": "*",
     "esbuild": "0.28.2"
   }
 }

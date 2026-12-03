@@ -31,22 +31,22 @@ R20. A status with a check reason (`no-git`, `git-failed`, `no-npm`, `npm-failed
 
 ## Files
 
-- `apps/gerenciador/src/agente/status.ts:41` — version comparison (pre- and post-release in `:19`)
-- `apps/gerenciador/src/agente/status.ts:59` — plugin status and from the catalog (`:68`); `:106` — output of `npm outdated`
-- `apps/gerenciador/src/agente/status.ts:132` — full check; marketplaces one at a time in `:147`
-- `apps/gerenciador/src/agente/claude.ts:141` — newest version in the local marketplace; `:131` — `marketplaceEntry`; `:263` — updating a marketplace
-- `apps/gerenciador/src/agente/controller.ts:117` — `checkUpdates`; timers in `:257`
-- `apps/gerenciador/src/agente/rpc.ts:108` — the `check` request from the button
-- `apps/gerenciador/src/interface/src/features/installed/InstalledScreen.tsx:26` — button and progress
-- `apps/gerenciador/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` and the reason in the drawer; `apps/gerenciador/src/interface/src/components/StatusPill.tsx:10` — reason text (R20)
+- `apps/manager/src/agent/status.ts:41` — version comparison (pre- and post-release in `:19`)
+- `apps/manager/src/agent/status.ts:59` — plugin status and from the catalog (`:68`); `:106` — output of `npm outdated`
+- `apps/manager/src/agent/status.ts:132` — full check; marketplaces one at a time in `:147`
+- `apps/manager/src/agent/claude.ts:141` — newest version in the local marketplace; `:131` — `marketplaceEntry`; `:263` — updating a marketplace
+- `apps/manager/src/agent/controller.ts:117` — `checkUpdates`; timers in `:257`
+- `apps/manager/src/agent/rpc.ts:108` — the `check` request from the button
+- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:26` — button and progress
+- `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` and the reason in the drawer; `apps/manager/src/interface/src/components/StatusPill.tsx:10` — reason text (R20)
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/core.test.ts:183` — versions without a suffix, commit, archived, stale, worst notice and SSH remote. No test for `checkUpdates`, the write and the screen.
-- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — pre- and post-release (R3), a marketplace that did not update, including only one out of two (R2), `git` missing or not answering (R4), `npm` missing or killed (R5).
-- `apps/gerenciador/tests/interface/status-motivo.test.ts` — text of each reason in both languages (R20).
+- `apps/manager/tests/agent/core.test.ts:183` — versions without a suffix, commit, archived, stale, worst notice and SSH remote. No test for `checkUpdates`, the write and the screen.
+- `apps/manager/tests/agent/status-and-versions.test.ts` — pre- and post-release (R3), a marketplace that did not update, including only one out of two (R2), `git` missing or not answering (R4), `npm` missing or killed (R5).
+- `apps/manager/tests/interface/status-reason.test.ts` — text of each reason in both languages (R20).
 
 ## Known failures
 
 - A renamed or transferred repository is not noticed: `ls-remote` follows GitHub's redirect.
-- Cancelling a job kills the `git ls-remote` and the `npm outdated` of a check in progress (see `job-queue.md`): their things stay `desconhecido` with `git-failed` or `npm-failed`. `apps/gerenciador/src/agente/jobs.ts:219`
+- Cancelling a job kills the `git ls-remote` and the `npm outdated` of a check in progress (see `job-queue.md`): their things stay `desconhecido` with `git-failed` or `npm-failed`. `apps/manager/src/agent/jobs.ts:219`

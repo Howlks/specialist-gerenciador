@@ -134,7 +134,7 @@ fi
 
 # The agent package: from the GitHub Releases, checked against the site's sha256 (both come from this repository:
 # the hash catches a broken or swapped download, not a compromised repository).
-# Package URL rule (same as urlDoPacote in apps/gerenciador/src/agente/pacote.ts): Howlks/specialist-gerenciador
+# Package URL rule (same as isPackageUrl in apps/manager/src/agent/agent-package.ts): Howlks/specialist-gerenciador
 # or HerbertJulio/specialist-agent (owner transition). Never Howlks/specialist-agent, which is another repository.
 VERSAO_APP=""
 if [ -n "${SA_PACOTE:-}" ]; then

@@ -24,18 +24,18 @@ R13. A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0
 
 ## Files
 
-- `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24` — the card, the progress and the button
-- `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:66` — the screen and the theme chips
-- `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — advanced-use warning on the pack
-- `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — preview or summary
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24` — the card, the progress and the button
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:66` — the screen and the theme chips
+- `apps/manager/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — advanced-use warning on the pack
+- `apps/manager/src/interface/src/features/media/Media.tsx:13` — preview or summary
 - `packages/core/src/media.ts:59` — order and choice of the pack's videos
-- `apps/gerenciador/src/interface/src/state/store.ts:152` — theme filter in memory
-- `apps/gerenciador/src/interface/src/i18n/pt/base.ts:151` — button and progress texts
+- `apps/manager/src/interface/src/state/store.ts:152` — theme filter in memory
+- `apps/manager/src/interface/src/i18n/pt/base.ts:151` — button and progress texts
 
 ## Tests
 
-- `apps/gerenciador/tests/interface/midia.test.tsx` — preview and item videos inside "Prévia e vídeos" (Preview and videos).
-- `apps/gerenciador/tests/interface/app.test.tsx` — the screen opens with the title.
+- `apps/manager/tests/interface/media.test.tsx` — preview and item videos inside "Prévia e vídeos" (Preview and videos).
+- `apps/manager/tests/interface/app.test.tsx` — the screen opens with the title.
 - The filter, the progress, the buttons and the advanced-use warning have no test of their own.
 
 ## Known failures
@@ -43,6 +43,6 @@ R13. A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0
 - Community packs (`data/comunidade.json`) do not show here; only the catalog ones.
 - There is no link between a pack and a context controller profile: installing a pack does not turn on the theme's profile.
 - The chosen theme does not go to the URL.
-- suspected: a pack with no item in the catalog shows as "Pack completo" (Pack complete) with "0 de 0" (0 of 0) (`apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:28`, `:54`).
+- suspected: a pack with no item in the catalog shows as "Pack completo" (Pack complete) with "0 de 0" (0 of 0) (`apps/manager/src/interface/src/features/packs/PacksScreen.tsx:28`, `:54`).
 - suspected: a pack whose own `videos` are all invalid shows 0 videos and does not use the items' videos (`packages/core/src/media.ts:67`).
-- suspected: a pack with a theme missing from `catalog.temas` gets no chip and disappears when filtering (`apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:75`).
+- suspected: a pack with a theme missing from `catalog.temas` gets no chip and disappears when filtering (`apps/manager/src/interface/src/features/packs/PacksScreen.tsx:75`).

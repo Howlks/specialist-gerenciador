@@ -10,7 +10,7 @@ Builds the `specialist-agent` package: the terminal, the MCP connector, the loca
 
 R1. `npm run build -w specialist-agent` and `prepack` run `packages/cli/scripts/package.mjs`.
 R2. The `dist` folder is deleted and recreated on every build.
-R3. The window (`apps/gerenciador`) is built by Vite into `dist/interface`.
+R3. The window (`apps/manager`) is built by Vite into `dist/interface`.
 R4. esbuild generates three ESM files for Node 20: `specialist-agent.mjs`, `hw-worker.mjs` and `usage-worker.mjs`.
 R5. Values fixed at build time: `__SA_GOOGLE_CLIENT_ID__` (`conta.googleClientIdDesktop` from the config), `__SA_GOOGLE_SECRET__` (variable `SA_GOOGLE_DESKTOP_SECRET`), `__SA_SPONSORS__` (R14) and `__SA_FEED__` (R15). Without a value in the config or the variable, the first three come out as empty text.
 R6. Also included: `dist/catalog.json` (copy of `catalog/catalog.json`), `dist/icones/` (`icone.png` and `icone.ico`) and `dist/licencas/`.

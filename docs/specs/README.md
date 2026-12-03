@@ -31,7 +31,7 @@ Up to about 60 lines. Past that, the feature is two features.
 ## Areas
 
 - `site/`: the static site (`apps/web`).
-- `manager/`: the local agent and the window (`apps/gerenciador`).
+- `manager/`: the local agent and the window (`apps/manager`).
 - `core/`: the shared rules, the terminal, sync and the plugin (`packages/core`, `packages/cli`, `packages/sync`, `plugins/`).
 - `operations/`: the catalog, security and publishing (`scripts/`, `.github/`, `data/`).
 - `planned/`: what has no code yet.

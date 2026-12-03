@@ -1,7 +1,7 @@
 // specialist-agent voltar <id or key>: rolls an item back to the version saved before the last update.
 // The terminal shows which version it goes to, from when and the plan code, and opens the manager at the confirmation:
 // like every change, it only runs after the user clicks in the window.
-import type { BootData, Entry, PreviousInfo } from '@specialist-agent/gerenciador/shared/types'
+import type { BootData, Entry, PreviousInfo } from '@specialist-agent/manager/shared/types'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { type Flags, UsageError } from '../args.ts'
 import { agentPaths } from '../agent/paths.ts'

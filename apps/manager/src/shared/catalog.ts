@@ -1,0 +1,100 @@
+// The catalog (catalog/catalog.json) with the fields that the app window shows.
+// The base comes from @specialist-agent/core; here go English texts, security, powers and video.
+import type {
+  Environment as CoreEnvironment,
+  Catalog as CoreCatalog,
+  CatalogItem as CoreItem,
+  InstallSpec,
+  OS,
+  Pack as CorePack,
+  Requirements,
+} from '@specialist-agent/core/types'
+import type { Preview, CreatorVideo } from '@specialist-agent/core/media'
+
+export type { InstallSpec, OS, Preview, Requirements, CreatorVideo }
+
+export type SecurityLevel = 'ok' | 'atencao' | 'risco'
+
+export interface Security {
+  nivel: SecurityLevel
+  verificadoEm?: string
+  checks: { id: string; ok: boolean | null }[]
+  achados: { id: string; nivel: 'info' | 'atencao' | 'risco'; arquivo?: string }[]
+  revisado?: { nivel?: SecurityLevel; nota?: string; notaEn?: string }
+  commit?: string
+}
+
+export interface ItemEnglish {
+  name?: string
+  sub?: string
+  what?: string
+  run?: string
+  note?: string
+  poderes?: string[]
+  msg?: string
+  msgWin?: string
+  msgMac?: string
+  risco?: string
+  rede?: string
+}
+
+export interface CatalogItem extends CoreItem {
+  sub: string
+  what: string
+  lvl: string
+  official?: number | boolean
+  /** 2 to 4 short sentences about what the item does. */
+  poderes?: string[]
+  /** Creator videos (YouTube or Instagram), loaded only after the click. */
+  videos?: CreatorVideo[]
+  /** The same request without and with the item. */
+  previa?: Preview
+  en?: ItemEnglish
+  seg?: Security
+  detect?: { skills?: string[]; cmd?: string[]; paths?: Partial<Record<OS, string[]>> }
+  /** Filter fields that the catalog provides beyond what can be deduced. */
+  usos?: string[]
+  alvos?: string[]
+  acesso?: string
+  offline?: number | boolean
+  /** Free disk space it needs, in GB (with the models). */
+  disco?: number
+}
+
+export interface Pack extends CorePack {
+  goal: string
+  tema: string
+  pitch?: string
+  videos?: CreatorVideo[]
+  previa?: Preview
+  en?: { name?: string; goal?: string; pitch?: string; risco?: string }
+}
+
+export interface Environment extends CoreEnvironment {
+  nome: string
+  curto: string
+}
+
+export interface CatalogLabels {
+  categorias: Record<string, string>
+  tipos: Record<string, string>
+  ambientes: Record<string, Environment>
+  prerequisitos: Record<string, string>
+  prerequisitosInfo: Record<string, string>
+  temas: Record<string, string>
+}
+
+export interface Catalog extends CoreCatalog {
+  categorias: Record<string, string>
+  tipos: Record<string, string>
+  ambientes: Record<string, Environment>
+  prerequisitos: Record<string, string>
+  prerequisitosInfo: Record<string, string>
+  temas: Record<string, string>
+  nome: string
+  site: string
+  atualizadoEm: string
+  en: Partial<CatalogLabels> & { niveis?: Record<string, string> }
+  itens: CatalogItem[]
+  pacotes: Pack[]
+}

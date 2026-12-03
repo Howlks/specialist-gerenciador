@@ -62,7 +62,7 @@ R21. System reads, read-only, per system: on Mac, `/usr`, `/bin`, `/System`, `/L
 - No code sandboxes: the catalog command becomes `claude mcp add --scope user <nome> -- npx -y <pacote>` (`packages/core/src/plan.ts:80`, `:85`), and the program inherits the variables, network and folders of the AI that opens it.
 - Measurement opens the connector without limits and with the whole environment (`packages/core/src/node/controlador/medir.ts:16-17`).
 - The catalog does not pin versions (`data/catalogo.json:597`, `:3080`): until `planned/security-phase-2.md` R4 applies, R20 leaves every catalog connector as `skip`.
-- The manager builds the plan with ids only (`apps/gerenciador/src/agente/ops.ts:58`): from the window and from the MCP connector, the connector goes in without limits.
+- The manager builds the plan with ids only (`apps/manager/src/agent/ops.ts:58`): from the window and from the MCP connector, the connector goes in without limits.
 - The catalog only registers connectors in Claude Code (`claude mcp add`); Cursor and Codex do not have that path (`packages/core/src/plan.ts:85`).
 - `remnux` asks a Docker container to do the work (`data/catalogo.json:7489`): the limit applies to the connector process, not to the container.
 - The launcher arrives through `npx -y specialist-agent`, without a pinned version, like today's connector (`packages/core/src/controlador/roteador.ts:27`).

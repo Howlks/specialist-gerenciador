@@ -1,0 +1,18 @@
+import { useUi } from '../../state/context'
+import { PlanModal } from '../plan/PlanModal'
+import { WebModal } from '../web/WebModal'
+import { RollbackModal } from '../versions/Versions'
+import { BulkModal } from './BulkModal'
+import { EraseModal, RemoveModal } from './ConfirmModals'
+
+/** The confirmation window open now, if any. */
+export function ModalRoot() {
+  const modal = useUi((s) => s.modal)
+  if (!modal) return null
+  if (modal.type === 'plan') return <PlanModal plan={modal.plan} from={modal.from} />
+  if (modal.type === 'web') return <WebModal files={modal.files} />
+  if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
+  if (modal.type === 'rollback') return <RollbackModal entryKey={modal.key} />
+  if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} from={modal.from} />
+  return <EraseModal />
+}

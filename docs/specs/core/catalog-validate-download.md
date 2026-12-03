@@ -50,4 +50,4 @@ R21. In `one`, an empty or missing `win` or `mac` means there is no command for 
 
 ## Known failures
 
-- The manager does not use `downloadCatalog`: `refreshCatalog` does not check https, size or redirect and ignores `SPECIALIST_CATALOG_URL`. Its failures are in `manager/catalog-and-feed.md` (`apps/gerenciador/src/agente/catalog.ts:41-55`).
+- The manager does not use `downloadCatalog`: `refreshCatalog` does not check https, size or redirect and ignores `SPECIALIST_CATALOG_URL`. Its failures are in `manager/catalog-and-feed.md` (`apps/manager/src/agent/catalog.ts:41-55`).

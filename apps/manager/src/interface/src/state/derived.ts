@@ -1,0 +1,116 @@
+// Calculations made from the state: status, counts, usage and what is busy.
+import type { CatalogItem } from '../../../shared/catalog'
+import type { Entry, ItemStatus, Job, OS, ScanState, UsageTotals } from '../../../shared/types'
+import type { CatalogText } from '../lib/catalog'
+import type { Translate } from '../i18n'
+
+const ACTIVE_JOB = ['queued', 'running', 'waiting'] as const
+export const isActiveJob = (j: Job) => (ACTIVE_JOB as readonly string[]).includes(j.state)
+
+export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.statuses[e.key]?.status || null
+
+/** The worst warning appears first in the list. */
+export const STATUS_RANK: Record<ItemStatus, number> = { descontinuado: 4, atualizar: 3, parado: 2, atualizado: 1, desconhecido: 0 }
+
+export const installedIds = (entries: Entry[]) => new Set(entries.map((e) => e.itemId).filter((x): x is string => !!x))
+
+export function busyKeys(jobs: Job[], pending: ReadonlySet<string>) {
+  const s = new Set(pending)
+  for (const j of jobs) if (isActiveJob(j)) j.targets.forEach((k) => s.add(k))
+  return s
+}
+
+export const activeJobs = (jobs: Job[]) => jobs.filter(isActiveJob).length
+
+export function counts(scan: ScanState) {
+  // upPodem: the ones with an update that can be updated from here (can.update), the ones "Atualizar tudo" sends.
+  const n = { all: scan.entries.length, up: 0, upPodem: 0, off: 0, dead: 0, stale: 0 }
+  for (const e of scan.entries) {
+    const s = statusOf(scan, e)
+    if (s === 'atualizar') n.up++
+    if (s === 'atualizar' && e.can.update) n.upPodem++
+    if (s === 'descontinuado') n.dead++
+    if (s === 'parado') n.stale++
+    if (e.enabled === false) n.off++
+  }
+  return n
+}
+
+/** Name in the chosen language. When a catalog item brings several plugins, shows which one it is. */
+export function nameOf(e: Entry, entries: Entry[], byId: Record<string, CatalogItem>, c: CatalogText): string {
+  const m = e.itemId ? byId[e.itemId] : null
+  if (!m) return e.name
+  const twins = e.source === 'plugin' && entries.filter((x) => x.itemId === e.itemId && x.source === 'plugin').length > 1
+  return twins ? `${c.tx(m, 'name')} · ${e.id.split('@')[0]}` : c.tx(m, 'name')
+}
+
+export const typeOf = (e: Entry) => (['plugin', 'mod', 'skill', 'mcp'].includes(e.kind) ? e.kind : 'app')
+
+const hasInventory = (e: Entry) => {
+  const inv = e.inventory
+  return !!inv && !!(inv.skills.length || inv.commands.length || inv.agents.length || inv.mcp.length)
+}
+
+/** Usage of an installed thing. The `plugin:<nome>` key alone is the one of the old index, which cut the name at the first "_". */
+export function usageOf(e: Entry, tt: UsageTotals | null | undefined): { uses: number; last: string | null } | null {
+  if (!tt) return null
+  const keys = new Set<string>()
+  if (e.source === 'plugin') {
+    if (e.kind === 'mod' || !hasInventory(e)) return null
+    const name = e.id.split('@')[0]
+    const connector = (s: string) => 'plugin:' + s.replace(/[^\w-]/g, '_') // connector: "<plugin>_<server>", as Claude Code calls it
+    // With no connector read in the inventory, any connector with the plugin name counts (fallback: a plugin in use does not become "sem uso").
+    const fallback = !e.inventory?.mcp.length ? connector(name + '_') : null
+    for (const k of Object.keys(tt.last)) if (k.startsWith(`skill:${name}:`) || k.startsWith(`cmd:${name}:`) || k.startsWith(`agent:${name}:`) || k === 'plugin:' + name || (fallback && k.startsWith(fallback))) keys.add(k)
+    for (const s of e.inventory?.skills || []) keys.add('skill:' + s)
+    for (const c of e.inventory?.commands || []) keys.add('cmd:' + c)
+    for (const a of e.inventory?.agents || []) keys.add('agent:' + a)
+    for (const m of e.inventory?.mcp || []) keys.add(connector(`${name}_${m}`))
+  } else if (e.source === 'skill') {
+    keys.add('skill:' + e.id)
+    keys.add('cmd:' + e.id)
+  } else if (e.source === 'mcp') keys.add('mcp:' + e.id)
+  else return null
+  let uses = 0
+  let last: string | null = null
+  for (const k of keys) {
+    uses += tt.count[k] || 0
+    const l = tt.last[k]
+    if (l && (!last || l > last)) last = l
+  }
+  return { uses, last }
+}
+
+/** Only what weighs on the context goes into the "sem uso" list: skills, agents and connectors. */
+export function idleEligible(e: Entry) {
+  if (!e.can.toggle || e.enabled === false || !['plugin', 'skill', 'mcp'].includes(e.source)) return false
+  if (e.source !== 'plugin') return true
+  const inv = e.inventory
+  return e.kind !== 'mod' && !!inv && !!(inv.skills.length || inv.agents.length || inv.mcp.length)
+}
+
+export const idleEntries = (entries: Entry[], t30: UsageTotals | null | undefined) =>
+  t30 ? entries.filter(idleEligible).filter((e) => (usageOf(e, t30)?.uses || 0) === 0) : []
+
+/** How many skills can be taken to the web. */
+export const webSkills = (e: Entry) => (e.source === 'skill' ? 1 : e.source === 'plugin' ? e.inventory?.skills.length || 0 : 0)
+
+export function sourceLine(e: Entry, t: Translate): string {
+  if (e.source === 'plugin') return e.id
+  if (e.source === 'skill') return (e.enabled === false ? t('src.disabledSkill') : '~/.claude/skills/') + e.id
+  if (e.source === 'mcp') return `${t('src.mcp')} · ${e.description || e.transport || ''}`
+  if (e.source === 'folder') return 'SpecialistAgent/' + e.id
+  if (e.source === 'program') return e.npm ? 'npm · ' + e.npm : e.path || t('src.program')
+  if (e.source === 'manual') return t('src.manual')
+  return ''
+}
+
+/** The key of the text that says what remove does. System program: the path of each system (only Windows opens the list). */
+export function removeNote(e: Entry, os: OS): string {
+  if (e.source !== 'program') return 'rm.' + e.source
+  if (e.npm) return 'rm.programNpm'
+  return os === 'win' ? 'rm.program' : os === 'mac' ? 'rm.programMac' : 'rm.programLinux'
+}
+
+export const versionText = (e: Entry) =>
+  e.version && e.version !== 'latest' ? 'v' + e.version.replace(/^v/, '') : e.version === 'latest' ? 'latest' : e.commit ? e.commit.slice(0, 7) : '—'
