@@ -19,8 +19,8 @@ There is no store, developer account, signed installer or administrator along th
 
 The site shows the right command for the visitor's system. The installer (the code is in `apps/web/public`):
 
-1. uses the computer's Node.js, if it is 20 or newer and is not in a version manager folder (nvm, fnm, volta, asdf), which moves around. Otherwise, it downloads the official Node.js from `nodejs.org/dist/latest-v24.x`, checks it against `SHASUMS256.txt` and keeps it in `~/.specialist-agent/node`, only for the agent;
-2. reads the site's `/app.json` (version, package address and sha256), downloads the package from the GitHub Releases (it only accepts an address of this repository) and checks the sha256. These are two different sources: someone who tampered with only one side would not get through;
+1. always uses its own Node.js in `~/.specialist-agent/node`, only for the agent, never the computer's one, which can move or go away and break the shortcuts. It downloads the official Node.js from `nodejs.org/dist/latest-v24.x`, checks it against `SHASUMS256.txt`, and on each run replaces it when a newer one is out. The one exception is Linux with musl (Alpine), where the official Node.js does not run: there it uses the computer's Node.js if it is 20 or newer. An install made before with the computer's Node.js keeps working until the installer runs again;
+2. reads the site's `/app.json` (version, package address and sha256), downloads the package from the GitHub Releases (it only accepts an address of this repository) and checks the sha256. The site and the package come from the same repository: the sha256 catches a broken or swapped download, not a compromised repository;
 3. keeps the package in `~/.specialist-agent/agente/versoes/<versão>` and runs `specialist-agent agente configurar`, which creates the shortcut, the autostart and the terminal command;
 4. starts the agent and opens the window.
 
@@ -180,7 +180,7 @@ The code lives in `src/agente` (the agent: local server, install, scan, update, 
 There is nothing to do. With each new feature that reaches the product branch, the **Lançar versão** Action:
 
 1. picks the next number from the commits (`feat` goes from 3.1.0 to 3.2.0, `fix` from 3.1.0 to 3.1.1) and runs the tests;
-2. really installs through the site command on Windows (with and without Node.js), on Mac and on Linux, checks the security rules and uninstalls. If something fails, the version does not go out;
+2. really installs through the site command on Windows (with and without a Node.js on the computer, which it must not use), on Mac and on Linux, checks the security rules and uninstalls. If something fails, the version does not go out;
 3. builds the package (`specialist-agent-<versão>.tgz`), writes the version and the sha256 to `data/config.json` and creates the Release `v3.x.y` with the package and `SHA256SUMS.txt`;
 4. publishes the same file to npm;
 5. publishes the site, which starts sending new installs, and the agents already installed, to the new version.
@@ -203,6 +203,6 @@ The manager shows no ads and no paid sponsorship. An empty field in the config k
 | `~/.specialist-agent/agente/` | the agent: `iniciar.mjs` (the loader), `atual.json` (version in use and the previous one) and `versoes/` |
 | `~/.specialist-agent/agente.json` | the agent's port and secret code (only the user can read it) |
 | `~/.specialist-agent/logs/agente.log` | the agent's log, one JSON line per event, with no secret code or personal data |
-| `~/.specialist-agent/node/` | the official Node.js, only when the computer did not have a suitable one |
+| `~/.specialist-agent/node/` | the official Node.js the agent runs on (not on Linux with musl, which uses the computer's one) |
 | `~/.specialist-agent/` | also: settings, registry of what was installed, update status, usage index, disabled skills and connectors |
 | `~/SpecialistAgent/` | programs and models installed by the manager (can be changed in Settings) |

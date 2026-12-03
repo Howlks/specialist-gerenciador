@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { app } from '@/lib/i18n/texts/app'
 
 const read = (n: string) => readFileSync(join(__dirname, '..', 'public', n), 'utf8')
 
@@ -213,4 +214,16 @@ describe('instalar.ps1', () => {
       rmSync(home, { recursive: true, force: true })
     }
   }, 60000)
+})
+
+describe('the site text about the installer', () => {
+  it('says it always downloads its own Node, not only when Node is missing (R3)', () => {
+    const [pt, en] = app['app.what1']
+    expect(pt).toContain('nodejs.org')
+    expect(en).toContain('nodejs.org')
+    expect(pt).not.toMatch(/se faltar/i)
+    expect(en).not.toMatch(/if node(\.js)? is missing/i)
+    expect(pt).toMatch(/pasta só do agente/)
+    expect(en).toMatch(/folder for the agent only/)
+  })
 })
