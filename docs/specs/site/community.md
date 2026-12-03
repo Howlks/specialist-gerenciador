@@ -51,4 +51,4 @@ R23. An approved pack shows on the site only after the next build: approving it 
 
 ## Known failures
 
-- Waits on the owner: submission depends on the repository being public; in a private repository the issue asks for a sign-in with access.
+None.

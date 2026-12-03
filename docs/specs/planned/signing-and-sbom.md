@@ -56,7 +56,6 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 - `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:65-67`); `seg` does not carry the packages (`scripts/public-catalog.mjs:15`).
 - The package has no SBOM. `TERCEIROS.txt` already comes from the modules both builds report (`packages/cli/scripts/package.mjs:79`), the list the SBOM can reuse.
 - The update error does not say the reason (`apps/manager/src/agent/update.ts:126`).
-- suspected: the GitHub attestation only exists with a public repository; with it private, the step of R1 would fail (`.github/workflows/lancar-versao.yml`; see `supply-chain.md` R10c).
 - suspected: the feed address is still the old owner's (`scripts/link-agent-release.mjs:17`). The attestation signed in `Howlks/specialist-gerenciador` would not match the repository GitHub redirects to.
 - Outside this spec: the installer downloading a separate verifier, with a pinned version and hash, so the first install also checks the signature. No owning spec yet; it applies to `site/installers.md`.
 - Outside this spec: checking the signature of the item's package before running `npx` or `claude mcp add` in the install plan, and PyPI attestations (PEP 740). Depends on an exact version in the command (`security-phase-2.md` R4) and on the library of R4 of this spec. No owning spec yet.

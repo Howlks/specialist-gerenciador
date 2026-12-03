@@ -15,13 +15,15 @@ Everything in the community happens for free, inside GitHub. The site only shows
 | Comments on packages | `apps/web/src/features/drawer/Comments.tsx` | giscus, hidden until the config has the four fields |
 | Support page | `/apoie` on the site | Pix and GitHub Sponsors from the config; "em breve" (Coming soon) while they are empty |
 
-## Before making the repository public
+## Security settings
 
-Turn on **private vulnerability reporting** in **Settings > Code security > Private vulnerability reporting**. `SECURITY.md` and the issue form point to `https://github.com/Howlks/specialist-gerenciador/security/advisories/new`, which returns 404 while it is off. Also turn on secret scanning with push protection, on the same screen.
+**Private vulnerability reporting** is on (**Settings > Code security > Private vulnerability reporting**). `SECURITY.md` and the issue form point to `https://github.com/Howlks/specialist-gerenciador/security/advisories/new`, which returns 404 if it is turned off. Still to do: turn on secret scanning with push protection, on the same screen.
 
 ## Turn on Discussions
 
-1. In **Settings > General > Features**, check **Discussions**.
+Discussions is on, still with only GitHub's default categories (`announcements`, `general`, `ideas`, `polls`, `q-a` and `show-and-tell`). Steps 2 and 3 are still to do.
+
+1. In **Settings > General > Features**, check **Discussions** (done).
 2. Create (or rename) the categories. The file names in `.github/DISCUSSION_TEMPLATE/` must match the category *slug*:
 
    | Category | Slug | Format | What for |
@@ -38,7 +40,7 @@ Turn on **private vulnerability reporting** in **Settings > Code security > Priv
 
 The comments of each package are stored as replies in Discussions. The site only loads giscus when the user clicks "Ver comentários" (Show comments).
 
-1. With the repository public and Discussions on, install the giscus app on this repository only: <https://github.com/apps/giscus>.
+1. The repository is public and Discussions is on. Once the **Pacotes** category exists, install the giscus app on this repository only: <https://github.com/apps/giscus>.
 2. Open <https://giscus.app>, enter `Howlks/specialist-gerenciador`, choose the **Pacotes** category and the "specific term" mapping. The page shows the `data-repo-id` and the `data-category-id`.
 3. Fill in `data/config.json`:
    ```json

@@ -25,12 +25,12 @@ R10c. CodeQL (`javascript-typescript` and `actions`) and OpenSSF Scorecard in `c
 R10d. `id-token: write` exists only in the `npm` job (`.github/workflows/lancar-versao.yml:209`) and in the `scorecard` job (`.github/workflows/codigo.yml:42`).
 
 **What is missing**
-R12. There is no secret scanning in CI. When the repository opens, turn on GitHub's with push protection (free on public repositories).
+R12. There is no secret scanning in CI. The repository is public, and GitHub's secret scanning with push protection (free on public repositories) is still off.
 R13. The `.tgz` and `SHA256SUMS.txt` are not signed (no cosign, no GitHub artifact attestation).
 R14. The `irm | iex` and `curl | sh` installers have no verification of their own: they rely on the site's HTTPS.
 R15. The feed and the file depend on the same GitHub account: whoever controls the repository can change both.
 R16. The GPG signature of the Node.js `SHASUMS256.txt` is not checked.
-R17. The robots ("Atualizar catálogo", "Vitrine da comunidade", "Segurança do catálogo" and "Lançar versão") push straight to the product branch, with no pull request, by choice: a pull request opened with `GITHUB_TOKEN` does not run "Validar". "Atualizar catálogo" runs `npm test` before its push; "Lançar versão" only commits the version bump and `data/config.json`. There is no branch protection yet; once the repository is public, the owner turns it on with a bypass for GitHub Actions (`docs/PUBLISHING.md`, "Set up once"). Until then, anyone with write access also pushes straight to the branch.
+R17. The robots ("Atualizar catálogo", "Vitrine da comunidade", "Segurança do catálogo" and "Lançar versão") push straight to the product branch, with no pull request, by choice: a pull request opened with `GITHUB_TOKEN` does not run "Validar". "Atualizar catálogo" runs `npm test` before its push; "Lançar versão" only commits the version bump and `data/config.json`. The only branch protection is the ruleset "Protect v3", which blocks deleting `v3` and force pushes to it. It has no pull request rule and no required check: a repository ruleset cannot list GitHub Actions as a bypass actor, so such a rule would stop the robots (`docs/PUBLISHING.md`, "Set up once"). Anyone with write access also pushes straight to the branch.
 R18. `npm ci` runs the install scripts of the dependencies.
 R20. The catalog downloaded with `--atualizar` and the connector's `npx -y specialist-agent` do not pin a version or hash. `SPECIALIST_CATALOG_URL` replaces the catalog address with any `https` one (`packages/core/src/catalog.ts:143-145`, `packages/cli/src/context.ts:59`).
 
@@ -59,7 +59,6 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 
 ## Known failures
 
-- Private vulnerability reporting must be turned on in GitHub before the repository opens; until then, the `SECURITY.md` link gives 404 (`docs/COMMUNITY.md`, section "Before making the repository public").
-- npm trusted publishing still points to the old owner: the next publish is refused until it is changed (`docs/PUBLISHING.md:53`).
-- With the repository private, downloading the Release without sign-in fails: installer and update stop.
-- The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:53`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:60`). The feed sha256 still blocks a swapped file.
+- npm trusted publishing still points to the old owner: the next publish is refused until it is changed (`docs/PUBLISHING.md:52`).
+- The Release downloads without sign-in since the repository opened, but `specialistagent.com.br` still serves another repository's maintenance page, without `/app.json`, `instalar.sh` or `instalar.ps1`: installer and update stop until the domain moves here (`docs/PUBLISHING.md`, "Move the domain").
+- The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:53`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:83`). The feed sha256 still blocks a swapped file.

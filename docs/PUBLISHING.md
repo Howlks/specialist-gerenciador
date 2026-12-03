@@ -1,19 +1,18 @@
 # How to publish
 
-The code lives on the `v3` branch (the default branch) of the private repository `Howlks/specialist-gerenciador` (formerly `HerbertJulio/specialist-agent`; see [Owner transition](#owner-transition)). The domain `specialistagent.com.br` is served by GitHub Pages from the `gh-pages` branch, which needs the repository to be public (see [Where to host](#where-to-host)).
+The code lives on the `v3` branch (the default branch) of the public repository `Howlks/specialist-gerenciador` (formerly `HerbertJulio/specialist-agent`; see [Owner transition](#owner-transition)). GitHub Pages serves the site from the `gh-pages` branch (see [Where to host](#where-to-host)). Today it serves the maintenance notice at <https://howlks.github.io/specialist-gerenciador/>, without the domain `specialistagent.com.br` (see [Move the domain](#move-the-domain)).
 
-## While the repository is private
+## What still blocks the launch
 
-GitHub answers **404** to Release downloads of a private repository when there is no login, and the installers and the agent download without one. So, until this repository is public:
+The repository has been public since 2026-12-03. GitHub no longer asks for a sign-in to download a Release, also through the old address `HerbertJulio/specialist-agent`, which redirects here: the installers and the agent update can download the package. `/plugin marketplace add Howlks/specialist-gerenciador` no longer needs a sign-in either. Still missing:
 
-- **nobody can install** the agent with the command on the site: the installer stops at the package download;
-- **no installed agent can update itself**: the update ends with an error at the download.
-
-The same goes for the old address `HerbertJulio/specialist-agent`, which only redirects here. `/plugin marketplace add Howlks/specialist-gerenciador` also only works with the repository public.
+- **The domain.** `specialistagent.com.br` still serves the maintenance page of another repository, which has no `instalar.sh`, `instalar.ps1` or `app.json`. Until the domain moves here, the install command does not work and installed agents find no update (they read `https://specialistagent.com.br/app.json`). See [Move the domain](#move-the-domain).
+- **npm.** The trusted publisher of `specialist-agent` still points to the old repository (step 2 of [Set up once](#set-up-once)). `specialist-context`, the package of the context-controller library (`Howlks/specialist-agent`), is not on npm yet.
+- **The variables.** `SA_NPM` and `SA_AUTOMACAO` do not exist, so nothing releases or publishes by itself (see below).
 
 ## Automation stays off until you turn it on
 
-So that nothing goes out by accident when the repository becomes public, the Actions that publish, release a version or write to the repository **only run by themselves with the variable `SA_AUTOMACAO=ligada`**. Without it, push, schedule and issue events do nothing in them. **Run workflow** (Actions tab) always runs, because it is you asking.
+So that nothing goes out by accident before the launch, the Actions that publish, release a version or write to the repository **only run by themselves with the variable `SA_AUTOMACAO=ligada`**. Without it, push, schedule and issue events do nothing in them. **Run workflow** (Actions tab) always runs, because it is you asking.
 
 | Action | Runs by itself on | Gate | Secrets and permissions |
 |---|---|---|---|
@@ -26,12 +25,12 @@ So that nothing goes out by accident when the repository becomes public, the Act
 
 Secrets left over from v2 that no v3 Action uses: `APP_ID`, `APP_PRIVATE_KEY` (the v2 release bot), `VITEPRESS_GA_ID` (the v2 site) and `NPM_TOKEN` (Lançar versão now publishes only through trusted publishing). They do not move to the organization by themselves; there is no need to create them.
 
-Before making the repository public, turn on private vulnerability reporting (see [COMMUNITY.md](COMMUNITY.md#before-making-the-repository-public)): `SECURITY.md` points to it.
+Private vulnerability reporting is on (see [COMMUNITY.md](COMMUNITY.md#security-settings)): `SECURITY.md` points to it.
 
 To turn the automation on, in **Settings > Secrets and variables > Actions > Variables**:
 
 1. After switching the npm trusted publisher (step 2 below), create `SA_NPM` with the value `ligado`.
-2. With the repository public, Pages on and the domain verified, create `SA_AUTOMACAO` with the value `ligada`.
+2. The repository is public and Pages is on. After the domain moves here (see [Move the domain](#move-the-domain)), create `SA_AUTOMACAO` with the value `ligada`.
 
 To turn it off again, delete the variable (or change its value). Nothing else changes.
 
@@ -52,8 +51,18 @@ Commits with only `docs`, `ci`, `chore`, `test`, `style` or `build` do not relea
 1. **`v3` is the default branch.** It is already set in **Settings > General > Default branch**; keep it. Without it, GitHub does not run the scheduled Actions (Monday catalog, showcase, discovery), and the old `main` could still publish the old site on top with the **Deploy Docs** Action.
 2. **Publishing to npm without a token.** On [npmjs.com](https://www.npmjs.com/package/specialist-agent), open **Settings > Trusted Publisher**, choose **GitHub Actions** and fill in: owner `Howlks`, repository `specialist-gerenciador`, workflow file `lancar-versao.yml` and, optionally, environment `npm` (the publishing job runs in it; with the field filled in, npm only accepts that environment). Version 3.2.0 was published with the old owner and repository (`HerbertJulio/specialist-agent`): switch it before the next version, otherwise npm refuses the publication. The `repository` field of `packages/cli/package.json` already names `Howlks/specialist-gerenciador`, which npm compares with the provenance. Done: the Action publishes with provenance and without a stored password; then create the variable `SA_NPM=ligado`. To send to npm a version that was released before that, open **Actions > Lançar versão > Run workflow** and fill the **npm** field with the tag (for example `v3.2.0`).
 3. **Google sign-in (optional).** Follow [ACCOUNT.md](ACCOUNT.md). Until it is set up, the sign-in button stays hidden.
-4. **Branch protection, once the repository is public.** The robots push straight to `v3` by design: a pull request opened with `GITHUB_TOKEN` would not run **Validar**. **Atualizar catálogo** runs `npm test` before its push, and **Lançar versão** only commits the version bump and `data/config.json`. In **Settings > Rules > Rulesets**, protect `v3` (pull request required, **Validar** as a required check, no force push) and add **GitHub Actions** to the bypass list; without the bypass, the robots and the release stop.
-5. **Protected environments for the release.** The `lancar` job (tag, Release and the version commit) runs in the GitHub environment `lancar`, and the `npm` job in the environment `npm`. GitHub creates both on the first run, with no rule. In **Settings > Environments**, give each one: **Deployment branches and tags** limited to `v3` and `main` (Lançar versão runs on a push to either, and the jobs run on the branch that triggered the release, not on the tag: an environment without `main` makes a release from `main` fail at the `lancar` job); **Required reviewers** with you, so a changed workflow cannot release or publish without your approval (each release then waits for your click). The other robots (site, catalog, showcase, discovery) stay on the `SA_AUTOMACAO` variable while you are the only one with write access.
+4. **Branch protection of `v3` (done, on purpose without a pull request rule).** The ruleset **Protect v3** (**Settings > Rules > Rulesets**) blocks deleting `v3` and force pushes to it. It has no pull request rule and no required check. The robots (**Atualizar catálogo**, **Vitrine da comunidade**, **Segurança do catálogo** and **Lançar versão**) push straight to `v3` by design: a pull request opened with `GITHUB_TOKEN` would not run **Validar**, and a pull request rule would stop them. A repository ruleset cannot exempt them: GitHub refuses **GitHub Actions** as a bypass actor (422, "Actor GitHub Actions integration must be part of the ruleset source or owner organization"). **Atualizar catálogo** runs `npm test` before its push, and **Lançar versão** only commits the version bump and `data/config.json`. Anyone with write access can also push straight to `v3`.
+5. **Protected environments for the release (done).** The `lancar` job (tag, Release and the version commit) runs in the GitHub environment `lancar`, and the `npm` job in the environment `npm`. GitHub created both with no rule; in **Settings > Environments** each one now has: **Deployment branches and tags** limited to `v3` and `main` (Lançar versão runs on a push to either, and the jobs run on the branch that triggered the release, not on the tag: an environment without `main` makes a release from `main` fail at the `lancar` job); **Required reviewers** with you, so a changed workflow cannot release or publish without your approval (each release waits for your click). Keep both rules. The other robots (site, catalog, showcase, discovery) stay on the `SA_AUTOMACAO` variable while you are the only one with write access.
+
+## Move the domain
+
+`specialistagent.com.br` is a verified GitHub Pages domain of your personal GitHub account, and the Pages site of `HerbertJulio/specialist-manutencao` (the maintenance page) still serves it. GitHub refuses it on this repository ("You must verify your domain specialistagent.com.br before being able to use it"). Move it in this order:
+
+1. Verify the domain for the Howlks organization: **organization Settings > Pages > Add a domain**. GitHub gives a TXT record, `_github-pages-challenge-howlks.specialistagent.com.br`: add it at the DNS host (Hostinger) and confirm the verification on GitHub.
+2. Remove the custom domain from `HerbertJulio/specialist-manutencao` (**Settings > Pages**).
+3. Set `specialistagent.com.br` as the custom domain of this repository (**Settings > Pages**) and turn on **Enforce HTTPS**.
+
+Do not start with step 2: from the moment the domain leaves the maintenance repository, the site is down until step 3 is done.
 
 ## How a version goes out
 

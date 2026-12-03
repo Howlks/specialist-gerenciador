@@ -47,5 +47,5 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 
 ## Known failures
 
-- Depends on a public repository with issues: today the repository is private and the showcase receives nothing.
+- The repository is public and has issues, but issue and cron runs only happen with `SA_AUTOMACAO=ligada` (R12), which does not exist yet: an approved pack only reaches `data/comunidade.json` through "Run workflow".
 - The four giscus fields are empty (`data/config.json:41-46`): the comments stay hidden (`apps/web/src/lib/config.ts:81`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:20-24`).

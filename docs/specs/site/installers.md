@@ -41,7 +41,7 @@ R18. The installers check only the sha256: the package's comes from `app.json` o
 - `apps/web/test/logic.test.ts:230` — command for each system
 - `apps/web/test/agent-installers.test.ts` — what the scripts must and must not do, by reading their text (R3, R6, R11, R14), and that the site's install text says the Node is always its own (R3). Runs `node_em_dia` and `versao_valida` in real `sh` when there is one. Windows only: runs in PowerShell the message function with every Portuguese message (R13), `NodeEmDia` and `VersaoValida` (R4, R7), and the whole `.ps1` offline in a temporary home, as a file and through `iex`, for the message and the exit code (R14)
 - `apps/web/test/package-url-allowlist.test.ts` — R5: runs the real `node -e` check of the `.sh` and the `.ps1` pattern (and, on Windows only, real PowerShell) against the same accepted and refused URLs as the other three copies of the rule; an uppercase sha256 is refused by both
-- No test of the path that downloads from the Release (R5, R6: the repository is private and the installer only accepts a GitHub address; see `operations/install-test.md`), of the Node refresh with a real download (R4), nor of `abrir` with a window.
+- No test of the path that downloads from the Release (R5, R6: the installer only accepts a GitHub address, so a local copy cannot stand in for it; see `operations/install-test.md`), of the Node refresh with a real download (R4), nor of `abrir` with a window.
 
 ## Known failures
-- The Release must be public. With the repository private, downloading the `.tgz` without a sign-in fails.
+- The Release downloads without sign-in since the repository opened, but the default site, `specialistagent.com.br` (`apps/web/public/instalar.sh:14`, `apps/web/public/instalar.ps1:19`), still serves another repository's maintenance page, without `instalar.ps1`, `instalar.sh` or `app.json`: the R1 commands do not install until the domain moves here (`docs/PUBLISHING.md`, "Move the domain").

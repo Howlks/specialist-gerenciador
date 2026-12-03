@@ -4,7 +4,7 @@
 
 ## What it does
 
-The site is exported as static pages in `apps/web/out` and published to the `gh-pages` branch, which GitHub Pages serves at `specialistagent.com.br`. The build ends with maintenance mode, which can replace the pages with a notice before publishing. The rules of the mode are in [site/maintenance-mode.md](../site/maintenance-mode.md). Today `data/manutencao.json:2` has `ligada: true`, so any publish by Action goes out as the notice: this is the state until the site opens. Maintenance is turned off in the same pull request that opens the site (repository public, Pages on, `SA_AUTOMACAO` created), so the first real publish is the full site and the transition release starts its 30 days with the site up (`docs/PUBLISHING.md`, "Owner transition").
+The site is exported as static pages in `apps/web/out` and published to the `gh-pages` branch, which GitHub Pages serves (today at `https://howlks.github.io/specialist-gerenciador/`; at `specialistagent.com.br` once the domain moves here, `docs/PUBLISHING.md`, "Move the domain"). The build ends with maintenance mode, which can replace the pages with a notice before publishing. The rules of the mode are in [site/maintenance-mode.md](../site/maintenance-mode.md). Today `data/manutencao.json:2` has `ligada: true`, so any publish by Action goes out as the notice: this is the state until the site opens. Maintenance is turned off in the same pull request that opens the site (repository public and Pages on, both done; domain moved here and `SA_AUTOMACAO` created, both still missing), so the first real publish is the full site and the transition release starts its 30 days with the site up (`docs/PUBLISHING.md`, "Owner transition").
 
 ## Rules
 
@@ -45,5 +45,5 @@ R15. GitHub Pages serves the notice pages with status 200, and the replaced `404
 
 ## Known failures
 
-- Waits on the owner: the site is offline. The repository is private, free GitHub Pages only publishes public repositories, and the domain returns 404.
-- The installed agent reads `/app.json` from the site to update itself. In maintenance the file stays published; with Pages off, nobody updates.
+- Waits on the owner: Pages serves the maintenance notice at `https://howlks.github.io/specialist-gerenciador/`, without the domain. `specialistagent.com.br` still serves the maintenance page of `HerbertJulio/specialist-manutencao`, and GitHub refuses the domain on this repository until it is verified for the Howlks organization (`docs/PUBLISHING.md`, "Move the domain").
+- The installed agent reads `/app.json` from the site to update itself, always at `specialistagent.com.br` (`manager/agent-self-update.md` R1). In maintenance the file stays published (today at the `howlks.github.io` address), but the domain does not serve it, so nobody updates until the domain moves here.
