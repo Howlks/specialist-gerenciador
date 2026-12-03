@@ -145,6 +145,23 @@ describe('catalog ids', () => {
   })
 })
 
+describe('catalog without its top-level lists (catalog-validation R15)', () => {
+  it('lists what is missing instead of throwing', () => {
+    expect(() => validateCatalog({ catalogo: {}, estatisticas: null })).not.toThrow()
+    expect(validateCatalog({ catalogo: {}, estatisticas: null })).toEqual([
+      'falta a lista "itens"', 'falta a lista "pacotes"', 'falta o mapa "tipos"', 'falta o mapa "categorias"', 'falta o mapa "ambientes"', 'falta o mapa "prerequisitos"',
+    ])
+    expect(validateCatalog({ catalogo: null, estatisticas: null })).toEqual(['o catálogo não é um objeto JSON'])
+    const catalog = read('data/catalogo.json')
+    expect(validateCatalog({ catalogo: { ...catalog, itens: [null, ...catalog.itens.slice(1)], pacotes: [7] }, estatisticas: {} })).toEqual([
+      'falta o mapa "repos" em data/estatisticas.json', 'item 1: não é um objeto', 'pack 1: não é um objeto',
+    ])
+  })
+  it('stops the data build with the list', () => {
+    expect(() => generateData({ catalogo: { versao: 1 }, estatisticas: read('data/estatisticas.json'), config })).toThrow(/falta a lista "itens"/)
+  })
+})
+
 describe('item level (catalog-format R13)', () => {
   const catalog = read('data/catalogo.json')
   const levelErrors = (lvl: string, cat = catalog) => validateCatalog({ catalogo: { ...cat, itens: [{ ...cat.itens[0], lvl }, ...cat.itens.slice(1)] }, estatisticas: null }).filter((e: string) => /nível/.test(e))

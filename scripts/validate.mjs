@@ -187,7 +187,24 @@ export function validateFilters(item, where) {
   return errors;
 }
 
+const isMap = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+
+/** The top-level lists and maps the checks read: without them the catalog is reported, never an exception. */
+function validateShape(catalogo, estatisticas) {
+  if (!isMap(catalogo)) return ["o catálogo não é um objeto JSON"];
+  const errors = [];
+  for (const k of ["itens", "pacotes"]) if (!Array.isArray(catalogo[k])) errors.push(`falta a lista "${k}"`);
+  for (const k of ["tipos", "categorias", "ambientes", "prerequisitos"]) if (!isMap(catalogo[k])) errors.push(`falta o mapa "${k}"`);
+  if (estatisticas && !isMap(estatisticas.repos)) errors.push('falta o mapa "repos" em data/estatisticas.json');
+  for (const [what, list] of [["item", catalogo.itens], ["pack", catalogo.pacotes]]) {
+    if (Array.isArray(list)) list.forEach((x, n) => isMap(x) || errors.push(`${what} ${n + 1}: não é um objeto`));
+  }
+  return errors;
+}
+
 export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, conteudo = publicHash }) {
+  const shape = validateShape(catalogo, estatisticas);
+  if (shape.length) return shape;
   const errors = [];
   const ids = new Set();
   const levels = catalogo.en?.niveis && typeof catalogo.en.niveis === "object" ? catalogo.en.niveis : null;

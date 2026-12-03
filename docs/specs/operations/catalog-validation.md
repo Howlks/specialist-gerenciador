@@ -22,10 +22,11 @@ R11. Preview (item and pack): only the keys `antes`, `depois`, `tarefa`, `tarefa
 R12. Filters: `usos` and `alvos` as a non-empty list, no repeats, with values from `packages/core/src/filters.ts`; `acesso` from the list there; `offline` 0, 1, `true` or `false`; `disco` a number greater than 0 and up to 2000 (GB).
 R13. Pack: `name`, `goal`, non-empty `mods` with items that exist, known `tema` (when the catalog has `temas`), no `rede`.
 R14. Error: prints the list and exits with 1. Success: prints the count of projects and packs.
+R15. A catalog without the top-level lists (`itens`, `pacotes`) or maps (`tipos`, `categorias`, `ambientes`, `prerequisitos`), with an item or pack that is not an object, or stats without `repos` is reported as errors, never as an exception; the other checks only run once the shape is right.
 
 ## Files
 
-- `scripts/validate.mjs:190` — `validateCatalog`
+- `scripts/validate.mjs:205` — `validateCatalog`
 - `scripts/validate.mjs:38` — `validateId`; `:47` — `validateAdvanced`; `:25` — `validateOneLines`
 - `scripts/validate.mjs:92` — `validatePreview`; `:148` — `validateVideos`; `:175` — `validateFilters`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
@@ -34,12 +35,11 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — inconsistent catalog stops the build, advanced use, ids and filters
+- `apps/web/test/data.test.ts` — inconsistent catalog stops the build, advanced use, ids, filters, `lvl` (R1) and a catalog without its lists reported, not thrown (R15)
 - `packages/core/test/core.test.ts:324` — the `one` rule of R7: an empty line only for a system off in `os`
 - `apps/web/test/media.test.tsx` — preview (`:29-67`, with the folder named after the id and the content check of R11), videos and the old `video` field, and the whole catalog passing the rules (`:167-171`)
 - `npm test` runs the script on the real catalog
 
 ## Known failures
 
-- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:187`, `:195`, `:218`).
 - There are two validations with different rules (this one and the core one). Only the core enforces a safe `dir` and non-empty `pkgs` in pip/repo/skilldir, non-empty `env`, `versao` and the type of `limiteEstrelas` (`packages/core/src/catalog.ts:44-48`, `:58-63`, `:79`). A downloaded catalog only goes through the core one.
