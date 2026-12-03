@@ -25,6 +25,7 @@ export const sync = {
   'acc.err.rede': 'Sem internet agora. O app tenta de novo sozinho.',
   'acc.err.google': 'O Google não respondeu direito. Tente de novo em instantes.',
   'acc.err.config': 'O login com Google não está disponível nesta versão do app.',
+  'acc.err.disco': 'Não consegui apagar o login guardado neste computador, então você continua na conta. Tente sair de novo em instantes.',
   'chosen.title': 'Escolhidos no site',
   'chosen.sub': 'Itens do seu Meu setup que ainda não estão neste computador.',
   'chosen.install': 'Instalar',

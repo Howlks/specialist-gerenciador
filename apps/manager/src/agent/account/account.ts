@@ -132,16 +132,25 @@ export function createAccount(d: AccountDeps) {
     return state
   }
 
-  async function signOut(error: AccountErrorCode | null = null) {
+  /**
+   * "Sair": deletes the vault and clears the local profile. Only this computer leaves the account (`esquecer`); revoking
+   * the token at Google, which signs every computer out, is left to "Apagar meus dados do Drive" (`revoke`). If the
+   * vault does not leave the disk, the next start would come back signed in: the user stays signed in and the error shows.
+   */
+  async function signOut(revoke = false) {
     const l = getLogin()
     if (!l) return state
     set({ busy: 'logout' })
-    await l.sair().catch(() => undefined)
+    try {
+      await (revoke ? l.sair() : l.esquecer())
+    } catch {
+      return set({ busy: null, error: 'disco' })
+    }
     d.local.clear()
-    return set({ busy: null, user: null, lastSync: null, chosen: [], error })
+    return set({ busy: null, user: null, lastSync: null, chosen: [], error: null })
   }
 
-  /** "Apagar meus dados do Drive": removes the file from Drive, clears the local copy and signs out of the account. */
+  /** "Apagar meus dados do Drive": removes the file from Drive, revokes the token, clears the local copy and signs out. */
   async function erase() {
     const l = getLogin()
     if (!l || !state.user) return state
@@ -152,7 +161,7 @@ export function createAccount(d: AccountDeps) {
       const code = codeOf(e)
       return code === 'sem-login' ? lost(l, e) : set({ busy: null, error: code })
     }
-    return signOut()
+    return signOut(true)
   }
 
   function update(change: (p: Profile) => Profile) {
@@ -174,8 +183,8 @@ export function createAccount(d: AccountDeps) {
     syncSoon,
     onFocus,
     erase,
-    /** "Dispensar" an item chosen on the site: it leaves My setup on all computers. */
-    dismiss: (itemId: string) => update((p) => choose(p, [itemId], false)),
+    /** "Dispensar" an item chosen on the site: it leaves My setup on all computers. Any other id changes nothing. */
+    dismiss: (itemId: string) => (state.chosen.includes(itemId) ? update((p) => choose(p, [itemId], false)) : state),
     /** Skills taken to (or removed from) the "Na web" screen. */
     webSent: (names: string[], itemId: string | null, on: boolean) => update((p) => names.reduce((acc, name) => saveWebUpload(acc, name, { itemId: itemId || undefined, on }), p)),
     /** Recomputes the chosen ones after a new read of what is installed. */

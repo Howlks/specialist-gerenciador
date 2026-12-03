@@ -3,10 +3,11 @@ import { existsSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { URLS } from '@specialist-agent/sync/google'
-import { emptyProfile, type Profile } from '@specialist-agent/sync/profile'
+import { choose, chosenIds, emptyProfile, type Profile } from '@specialist-agent/sync/profile'
 import { createAccount, type AccountDeps } from '../../src/agent/account/account'
 import { createVault } from '../../src/agent/account/vault'
 import { createRpc } from '../../src/agent/rpc'
+import type { Entry } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
 
 // With `silentRm.on`, rmSync does what Node 24.3's does with an accented path: nothing, and no error.
@@ -35,13 +36,22 @@ function google() {
   return { g, fetch }
 }
 
-/** With `leituraFalha`, the vault pretends the read failed (EBUSY, EPERM) and returns null, like `vault.ts`. */
-function setup(fetch: typeof globalThis.fetch, cofre = { valor: STORED as string | null, leituraFalha: false }) {
+/**
+ * With `leituraFalha`, the vault pretends the read failed (EBUSY, EPERM) and returns null, like `vault.ts`. With
+ * `apagarFalha`, deleting it throws, like `apagar` when the file is still there.
+ */
+function setup(fetch: typeof globalThis.fetch, cofre = { valor: STORED as string | null, leituraFalha: false, apagarFalha: false }, entries: Entry[] = []) {
   const local = { perfil: emptyProfile() as Profile, limpou: 0 }
   const deps: AccountDeps = {
     clientId: 'cliente',
     clientSecret: 'segredo',
-    cofre: { ler: async () => (cofre.leituraFalha ? null : cofre.valor), gravar: async (v) => void (cofre.valor = v) },
+    cofre: {
+      ler: async () => (cofre.leituraFalha ? null : cofre.valor),
+      gravar: async (v) => {
+        if (v === null && cofre.apagarFalha) throw Object.assign(new Error('EBUSY: conta.json'), { code: 'EBUSY' })
+        cofre.valor = v
+      },
+    },
     local: {
       read: () => local.perfil,
       write: (p: Profile) => void (local.perfil = p),
@@ -51,7 +61,7 @@ function setup(fetch: typeof globalThis.fetch, cofre = { valor: STORED as string
     fetch,
     openBrowser: () => undefined,
     lang: () => 'pt',
-    device: () => ({ nome: 'PC', os: 'linux' as never, app: '1.0.0', entries: [], pc: null }),
+    device: () => ({ nome: 'PC', os: 'linux' as never, app: '1.0.0', entries, pc: null }),
     knownItem: () => true,
     emit: () => undefined,
   }
@@ -130,6 +140,55 @@ describe('Google account and Drive (#139)', () => {
     offline = true
     expect(await conta.erase()).toMatchObject({ user: { nome: 'Ana' }, error: 'rede', busy: null })
     expect(cofre.valor).toBe(STORED)
+  })
+
+  test('"Sair" signs out only this computer: deletes the vault and the local profile without revoking at Google; "Apagar" revokes (R3, R13)', async () => {
+    const { g, fetch } = google()
+    const { conta, cofre, local } = setup(fetch)
+    accounts.push(conta)
+    await conta.start()
+    expect(await conta.signOut()).toMatchObject({ user: null, chosen: [], error: null, busy: null })
+    expect(cofre.valor).toBeNull()
+    expect(local.limpou).toBe(1)
+    expect(g.revogados).toBe(0)
+    const again = setup(fetch)
+    accounts.push(again.conta)
+    await again.conta.start()
+    expect(await again.conta.erase()).toMatchObject({ user: null, error: null, busy: null })
+    expect(again.cofre.valor).toBeNull()
+    expect(g.revogados).toBe(1)
+  })
+
+  test('"Sair" with a vault that does not leave the disk: stays signed in, keeps the local profile and shows the error (R13)', async () => {
+    const { g, fetch } = google()
+    const { conta, cofre, local } = setup(fetch)
+    accounts.push(conta)
+    await conta.start()
+    cofre.apagarFalha = true
+    expect(await conta.signOut()).toMatchObject({ user: { nome: 'Ana' }, error: 'disco', busy: null })
+    expect(cofre.valor).toBe(STORED)
+    expect(local.limpou).toBe(0)
+    expect(g.revogados).toBe(0)
+    // The same on "Apagar": Drive's file is gone, but the vault stays, and so does the user.
+    expect(await conta.erase()).toMatchObject({ user: { nome: 'Ana' }, error: 'disco', busy: null })
+    expect(local.limpou).toBe(0)
+  })
+
+  test('"Dispensar" only removes an item in the chosen list; an id installed here or unknown changes nothing (R10)', async () => {
+    const { fetch } = google()
+    const here = { key: 'skill:b', itemId: 'b' } as Entry
+    const { conta, local } = setup(fetch, undefined, [here])
+    accounts.push(conta)
+    await conta.start()
+    local.perfil = choose(emptyProfile(), ['a', 'b'], true)
+    conta.refreshChosen()
+    expect(conta.get().chosen).toEqual(['a'])
+    conta.dismiss('b')
+    conta.dismiss('outro')
+    expect(chosenIds(local.perfil).sort()).toEqual(['a', 'b'])
+    conta.dismiss('a')
+    expect(chosenIds(local.perfil)).toEqual(['b'])
+    expect(conta.get().chosen).toEqual([])
   })
 
   test('window focus: syncs only if the last sync is more than 2 minutes old (R5)', async () => {

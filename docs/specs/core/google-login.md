@@ -18,7 +18,7 @@ R5. Uses PKCE with `S256`.
 R6. Keeps the refresh token and the user in a "vault" that the caller provides. The access token stays only in memory. `usuario()` reads the account from the vault, without going to the internet.
 R7. `token()` returns the token from memory only if `expiraEm - 60_000 > agora()`. With no token in memory, with 60 s or less to expire, or with `token(true)`, it renews through the refresh token.
 R8. A renewal with the error `sem-login` clears the vault.
-R9. `sair` revokes the refresh token and clears the vault. `esquecer` clears the vault and the token in memory without revoking: revocation cuts the app's access to the account on every computer. `cancelar` ends a sign-in in progress, and `entrar()` also cancels the previous one before starting.
+R9. `sair` revokes the refresh token and clears the vault. `esquecer` clears the vault and the token in memory without revoking: revocation cuts the app's access to the account on every computer. The manager's "Sair" (Sign out) uses `esquecer`; only "Apagar meus dados do Drive" (Delete my data from Drive) uses `sair` (`manager/google-account.md` R3). `cancelar` ends a sign-in in progress, and `entrar()` also cancels the previous one before starting.
 R10. The client ID comes from `conta.googleClientIdDesktop` in the config; the installed-app secret comes only from the build variable `SA_GOOGLE_DESKTOP_SECRET`.
 
 **Site (browser)**

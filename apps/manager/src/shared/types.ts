@@ -316,7 +316,8 @@ export interface AppUpdateState {
   falha?: 'procura' | 'download' | 'fila' | 'ruim' | null
 }
 
-export type AccountErrorCode = 'sem-login' | 'cancelado' | 'tempo' | 'negado' | 'rede' | 'google' | 'config'
+/** `disco`: signing out could not delete the vault, so the user stays signed in. */
+export type AccountErrorCode = 'sem-login' | 'cancelado' | 'tempo' | 'negado' | 'rede' | 'google' | 'config' | 'disco'
 
 export interface AccountUser {
   nome: string
