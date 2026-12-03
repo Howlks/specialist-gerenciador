@@ -135,7 +135,7 @@ export function DiscoverBody() {
       <Group key={k} title={groupLabel(k, lang)}>
         <Chips>
           {values.map((v) => (
-            <Chip key={v} pressed={checked.includes(v)} count={counts[v] || 0} disabled={!counts[v]} onClick={() => change(toggle(f, k, v))}>
+            <Chip key={v} pressed={checked.includes(v)} count={counts[v] || 0} disabled={!counts[v] && !checked.includes(v)} onClick={() => change(toggle(f, k, v))}>
               {label(k, v)}
             </Chip>
           ))}

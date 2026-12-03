@@ -12,7 +12,7 @@ R1. Uses the same functions as the website: `filterEntries`, `itemEntries`, `fac
 R2. Bar: search, order (the core's `SORT_ORDERS`), "Roda no meu PC" (Runs on my PC) chip with a count and "Filtros (n)" (Filters (n)) button. The "Limpar tudo" (Clear all) button only shows with an active filter or search, and keeps the order.
 R3. The panel opens on its own if a filter is already set on entry; otherwise, the list comes first.
 R4. Groups, in this order: status, type, target, use, system, GPU, environment, security, media, size, network, access, category, license, language. A group with no value is hidden from the panel.
-R5. Each value shows the count. A value with zero is disabled.
+R5. Each value shows the count. A value with zero is disabled, unless it is checked: a checked value whose count drops to 0 can still be unchecked.
 R6. In category, license and language, only values with results or already checked show.
 R7. Ranges: stars from and to, minimum contributors, days since the last change, and "aceita apoio" (accepts sponsorship). "Estrelas de" (stars from) and "dias" (days) show the count on each option; "estrelas até" (stars to) and contributors do not.
 R8. The filter lives in the window's `#`: `#descobrir?<parameters>`, or plain `#descobrir` with no filter. The change uses `history.replaceState` and does not create a history entry. Reloading or saving the link opens the screen with it.
@@ -39,7 +39,7 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 
 ## Tests
 
-- `apps/manager/tests/interface/discover.test.tsx` — groups with counts, values that add up, status on the computer, "Limpar tudo" (Clear all); the `#descobrir` link opens with the filter.
+- `apps/manager/tests/interface/discover.test.tsx` — groups with counts, values that add up, status on the computer, "Limpar tudo" (Clear all); a checked value with 0 stays enabled and unchecks (R5); the `#descobrir` link opens with the filter.
 - `apps/manager/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen.
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — the new-projects chip shows with the filter on and turns it off (R14).
 - `apps/manager/tests/interface/verdict.test.ts` — the window's verdict equals the core's for every catalog item, and a Mac without RAM gives `none` (R11).
@@ -48,5 +48,4 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 
 - The security seal only informs. An item with `risco` installs through the same button: the plan only asks for confirmation for advanced use (`apps/manager/src/interface/src/features/plan/PlanModal.tsx:41`).
 - `#descobrir` is lost when entering through `/entrar`: the server cuts the `#` from the destination (`apps/manager/src/agent/server.ts:347`; see `session-and-window-key.md`).
-- A checked value whose count drops to 0 is enabled and disabled at the same time: it cannot be unchecked, only through "Limpar tudo" (Clear all) (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:138`).
 - There is no recommendation by task: search is by text and facets.

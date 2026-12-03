@@ -52,6 +52,23 @@ describe('Discover', () => {
     expect(screen.getAllByRole('article').length).toBeGreaterThan(0)
   })
 
+  test('a checked value whose count drops to 0 stays enabled and unchecks on click; an unchecked one with 0 is disabled (R5)', async () => {
+    await mount()
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: /Descobrir/ }))
+    await screen.findByRole('heading', { level: 1, name: 'Descobrir' })
+    fireEvent.click(screen.getByRole('button', { name: /^Filtros/ }))
+    fireEvent.click(within(group('Tipo')).getByRole('button', { name: /^Skill/ }))
+    // A search that nothing matches takes every count to 0.
+    fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'nada-casa-com-isto-zzz' } })
+    const skill = within(group('Tipo')).getByRole('button', { name: /^Skill/, pressed: true }) as HTMLButtonElement
+    expect(skill.textContent!.replace(/\D+/g, '')).toBe('0')
+    expect(skill.disabled).toBe(false)
+    expect((within(group('Tipo')).getByRole('button', { name: /^Plugin/ }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(skill)
+    expect(within(group('Tipo')).getByRole('button', { name: /^Skill/ }).getAttribute('aria-pressed')).toBe('false')
+    expect(location.hash).not.toContain('tipo=skill')
+  })
+
   test('the #descobrir link opens the screen with the filter, and the free disk shows in My PC', async () => {
     history.replaceState(null, '', '/#descobrir?ia=cursor&so=linux')
     await mount()
