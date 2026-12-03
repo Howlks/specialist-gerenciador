@@ -35,6 +35,14 @@ describe('data build', () => {
     catalogo.pacotes[0].mods.push('nao-existe')
     expect(() => generateData({ catalogo, estatisticas: read('data/estatisticas.json'), config })).toThrow(/não existe/)
   })
+  it('stops when the public catalog fails the core validation, the one a downloaded catalog goes through', () => {
+    const catalogo = read('data/catalogo.json')
+    const pip = catalogo.itens.findIndex((m: { i: { t: string } }) => m.i.t === 'pip')
+    catalogo.itens[pip].i = { t: 'pip', dir: '../x', pkgs: 'a' }
+    // The build validation alone accepts it: only the core refuses a dir outside the folder.
+    expect(validateCatalog({ catalogo, estatisticas: read('data/estatisticas.json') })).toEqual([])
+    expect(() => generateData({ catalogo, estatisticas: read('data/estatisticas.json'), config })).toThrow(/validação do core\): item \d+ \([^)]+\): pasta ou pacotes inválidos/)
+  })
   it('advanced use: the notice must come in both languages', () => {
     const catalogo = read('data/catalogo.json')
     const frida = catalogo.itens.find((m: { id: string }) => m.id === 'frida')

@@ -4,7 +4,7 @@
 
 ## What it does
 
-`node scripts/validate.mjs` checks that `data/catalogo.json` is consistent before the site is generated. It is the first step of `npm test` and runs inside `data.mjs`. It enforces content rules (videos, preview, warnings, filters) that the core does not enforce, but it does not enforce everything the core enforces.
+`node scripts/validate.mjs` checks that `data/catalogo.json` is consistent before the site is generated. It is the first step of `npm test` and runs inside `data.mjs`. It enforces content rules (videos, preview, warnings, filters) that the core does not enforce. It does not repeat every core rule (a safe `dir`, non-empty `pkgs` and `env`, `versao`, the type of `limiteEstrelas`): the data build also runs the core validation on the public catalog, the same one a downloaded catalog goes through, so the build refuses everything the terminal, the manager and the connector would refuse (`operations/data-pipeline.md` R3).
 
 ## Rules
 
@@ -30,16 +30,16 @@ R15. A catalog without the top-level lists (`itens`, `pacotes`) or maps (`tipos`
 - `scripts/validate.mjs:38` — `validateId`; `:47` — `validateAdvanced`; `:25` — `validateOneLines`
 - `scripts/validate.mjs:92` — `validatePreview`; `:148` — `validateVideos`; `:175` — `validateFilters`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
-- `scripts/data.mjs:38` — runs the validation in the data build
+- `scripts/data.mjs:45` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — inconsistent catalog stops the build, advanced use, ids, filters, `lvl` (R1) and a catalog without its lists reported, not thrown (R15)
+- `apps/web/test/data.test.ts` — inconsistent catalog stops the build, a public catalog the core refuses stops it too, advanced use, ids, filters, `lvl` (R1) and a catalog without its lists reported, not thrown (R15)
 - `packages/core/test/core.test.ts:324` — the `one` rule of R7: an empty line only for a system off in `os`
 - `apps/web/test/media.test.tsx` — preview (`:29-67`, with the folder named after the id and the content check of R11), videos and the old `video` field, and the whole catalog passing the rules (`:167-171`)
 - `npm test` runs the script on the real catalog
 
 ## Known failures
 
-- There are two validations with different rules (this one and the core one). Only the core enforces a safe `dir` and non-empty `pkgs` in pip/repo/skilldir, non-empty `env`, `versao` and the type of `limiteEstrelas` (`packages/core/src/catalog.ts:44-48`, `:58-63`, `:79`). A downloaded catalog only goes through the core one.
+None.

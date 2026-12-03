@@ -9,6 +9,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { buildAppFeed } from "./feed-app.mjs";
@@ -33,12 +34,21 @@ export async function npmVersion(f = globalThis.fetch, ms = 5000) {
   }
 }
 
-/** Checks everything and returns the public files. Throws an error with the list of problems. */
+const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + errors.join("\n- "));
+
+/**
+ * Checks everything and returns the public files. Throws an error with the list of problems.
+ * The public catalog also goes through the core validation, the one the terminal, the manager and the connector
+ * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
+ */
 export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, agora = new Date() }) {
   const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos), ...checkCoursesConfig(config.cursos)];
-  if (errors.length) throw new Error(`${errors.length} problema(s):\n- ` + errors.join("\n- "));
+  if (errors.length) throw problems(errors);
+  const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config });
+  const coreErrors = validateCoreCatalog(publicCatalog).map((e) => `catálogo público (validação do core): ${e}`);
+  if (coreErrors.length) throw problems(coreErrors);
   return {
-    catalogo: buildPublicCatalog({ catalogo, estatisticas, config }),
+    catalogo: publicCatalog,
     app: buildAppFeed({ config, agora }),
     cursos: buildPublicCourses(cursos),
   };
