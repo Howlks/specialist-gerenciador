@@ -40,7 +40,7 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 
 ## Tests
 
-- `apps/manager/tests/agent/core.test.ts` — disable skill and connector and restore them the same; removing a connector whose `claude mcp remove` fails keeps the saved copy (R13); a step with a password becomes "copie e rode" (copy and run); plan in English; `:408` — unreadable file is not rewritten, `.sa-bak` copy and `disabled/mcp.json` with mode 600 (R11, R18).
+- `apps/manager/tests/agent/core.test.ts` — disable skill and connector and restore them the same; removing a connector whose `claude mcp remove` fails keeps the saved copy (R13); a step with a password becomes "copie e rode" (copy and run); plan in English; `:447` — unreadable file is not rewritten, `.sa-bak` copy and `disabled/mcp.json` with mode 600 (R11, R18).
 - `apps/manager/tests/agent/atomic-write.test.ts` — moving the skill folder to another disk with a copy that fails midway, the copy in progress out of the folders list, and the source that is not removed after the copy, with the log line in both languages (R10).
 - `apps/manager/tests/agent/install-plan.test.ts` — updating an app with `{TORCH}` uses `cuda` on an NVIDIA PC (R7); the plan carries the core warnings (R3); updating a `pip` folder runs the install's command, with the Windows quotes (R6).
 - `apps/manager/tests/agent/agent.test.ts:221` — with the trash waiting for the system, the other calls answer (R16).

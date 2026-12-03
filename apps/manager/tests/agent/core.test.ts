@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
-import { buildMatchIndex, loadCatalog, loadFeed, localize, mcpNameFromCommand, one, refreshCatalog, refreshFeed } from '../../src/agent/catalog'
+import { buildMatchIndex, loadCatalog, loadFeed, localize, mcpNameFromCommand, one, refreshCatalog, refreshFeed, sanitizeFeed } from '../../src/agent/catalog'
 import { createClaude, parseJsonOut, parseTokenCost } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
@@ -141,6 +141,45 @@ describe('downloaded catalog and feed', () => {
       expect(await refreshFeed(ctx, cat.site, resp(legit), JSON.parse(readFileSync(ctx.feedCache, 'utf8')))).toMatchObject({ geradoEm: legit.geradoEm })
     }
   })
+
+  test('a feed whose affiliate link is not http(s) or has the wrong type loses it, in the download and in the cache (R4)', async () => {
+    const valid = { versao: 1, geradoEm: '2026-11-21T00:00:00Z', app: {}, apoio: {}, afiliados: { aviso: 'Link de afiliado', nuvem: { nome: 'RunPod', url: 'https://www.runpod.io' } }, cursos: true }
+    expect(sanitizeFeed(valid as never)).toBe(valid)
+    for (const nuvem of [{ nome: 'X', url: 'javascript:alert(1)' }, { nome: 'X', url: 42 }, 'https://x.example']) {
+      const ctx = ctxFor(tmp())
+      const bad = { ...valid, afiliados: { aviso: 7, avisoEn: 'Affiliate link', nuvem }, cursos: 'sim' }
+      const got = await refreshFeed(ctx, cat.site, resp(bad), null)
+      expect(got).toMatchObject({ versao: 1, afiliados: { avisoEn: 'Affiliate link' } })
+      expect(got!.afiliados).toEqual({ avisoEn: 'Affiliate link' })
+      expect(got!.cursos).toBeUndefined()
+      expect(JSON.parse(readFileSync(ctx.feedCache, 'utf8')).afiliados).toEqual({ avisoEn: 'Affiliate link' })
+      // A cache written by hand (or by an older agent) goes through the same filter when read.
+      writeFileSync(ctx.feedCache, JSON.stringify(bad))
+      expect(loadFeed(ctx, null).afiliados).toEqual({ avisoEn: 'Affiliate link' })
+    }
+  })
+
+  test('the site catalog goes through the core download: a redirect to http and an oversized body are refused (R2)', async () => {
+    const ctx = ctxFor(tmp())
+    const body = JSON.stringify(freshCatalog({}))
+    const toHttp = async () => new Response(null, { status: 302, headers: { location: 'http://specialistagent.com.br/catalog.json' } })
+    expect(await refreshCatalog(ctx, cat, toHttp)).toBeNull()
+    const huge = async () => new Response(body, { status: 200, headers: { 'content-length': String(50 * 1024 * 1024) } })
+    expect(await refreshCatalog(ctx, cat, huge)).toBeNull()
+    expect(existsSync(ctx.catalogCache)).toBe(false)
+    expect(await refreshCatalog(ctx, cat, async () => new Response(body, { status: 200 }))).not.toBeNull()
+    expect(existsSync(ctx.catalogCache)).toBe(true)
+  })
+})
+
+test('a package catalog that is missing or invalid does not stop the agent when the cache is valid (R1)', () => {
+  const ctx = ctxFor(tmp())
+  const empty = '{"itens":[],"combos":[]}'
+  expect(() => loadCatalog(ctx, empty)).toThrow()
+  mkdirSync(ctx.data, { recursive: true })
+  writeFileSync(ctx.catalogCache, JSON.stringify(cat))
+  expect(loadCatalog(ctx, empty)).toMatchObject({ origin: 'cache' })
+  expect(loadCatalog(ctx, 'não é json').cat.itens.length).toBe(cat.itens.length)
 })
 
 test('usage: reads skills, connectors, agents and commands from the history', () => {

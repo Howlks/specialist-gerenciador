@@ -30,7 +30,7 @@ R17. A plugin from the `skills-dir` marketplace becomes `kind: 'skill'`. Two plu
 
 - `apps/manager/src/agent/scanner.ts:180` — the six sources and the final list
 - `apps/manager/src/agent/claude.ts:114` — plugins, skills and connectors in Claude Code
-- `apps/manager/src/agent/catalog.ts:119` — catalog link indexes
+- `apps/manager/src/agent/catalog.ts:131` — catalog link indexes
 - `apps/manager/src/agent/files.ts` — reading git and frontmatter without running a command
 - `apps/manager/src/agent/store.ts:63` — "já tenho" (I have it) registry
 - `apps/manager/src/agent/ops.ts:150` — `forget` step on remove

@@ -31,7 +31,7 @@ R17. A repository's released commit moves to the newest read commit whose first 
 - `scripts/security-rules.mjs:114` — `buildSecurity` (R13, R17); `scripts/public-catalog.mjs:13` — seal from the released commit (R17)
 - `scripts/validate.mjs:12` — exact version (R4); `scripts/data.mjs:80-81` and `scripts/feed-app.mjs:18` — `catalogo.sha256` in `app.json` (R5); `data/catalogo.json` — migration of the 22 lines (R4)
 - `packages/core/src/plan.ts:123-137` — `repo` and `skilldir` steps (R2) and plan with no steps (R13); `packages/core/src/catalog.ts:67` — `seg.commit` format (R16); `:206` — hash (R5); `packages/core/src/filters.ts:16` — label (R13); `packages/cli/src/context.ts:58-66` — `--atualizar` with hash (R5); `packages/cli/src/mcp/tools.ts:67` — label in the connector (R13)
-- `apps/manager/src/agent/status.ts:170-175` and `apps/manager/src/agent/ops.ts:106-109` — status and update by `seg.commit` (R3); `apps/manager/src/agent/catalog.ts:41` — hash (R5); `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — label and texts (R13, R15)
+- `apps/manager/src/agent/status.ts:170-175` and `apps/manager/src/agent/ops.ts:106-109` — status and update by `seg.commit` (R3); `apps/manager/src/agent/catalog.ts:52` — hash (R5); `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — label and texts (R13, R15)
 - `apps/web/src/features/security/security.ts:84` — short commit and label (R13, R15); `apps/web/src/lib/i18n/security-ids.ts` — new ids; `apps/web/src/app/(legal-pt)/seguranca/[id]/page.tsx` and `apps/web/src/app/(legal-en)/security/[id]/page.tsx` (new) — report (R14)
 - Specs that change with it: `docs/specs/operations/catalog-security.md` R13 and R15; `docs/specs/core/catalog-format.md` R5; `docs/specs/core/install-plan.md` R10 and R11; `docs/specs/manager/update-check.md` R4; `docs/specs/manager/install-update-toggle-remove.md` R6; `docs/specs/site/security-and-seals.md` R11 and R12; `docs/specs/site/routes-and-static-export.md` R2
 
@@ -45,7 +45,7 @@ R17. A repository's released commit moves to the newest read commit whose first 
 
 - The commit comes from `git ls-remote` (`scripts/security.mjs:87`, `:184`) and the content from another clone, made later (`:98`): if HEAD moves between the two, the recorded commit is not the one read. Only 12 hex are stored (`:198`).
 - The status compares with the remote HEAD (`apps/manager/src/agent/status.ts:172`) and updating runs `git pull --ff-only` (`apps/manager/src/agent/ops.ts:106`, `:109`), which fails on a detached commit.
-- The agent downloads the catalog without `downloadCatalog` (`apps/manager/src/agent/catalog.ts:41`) and `validateCatalog` does not look at `seg` (`packages/core/src/catalog.ts:81`).
+- The agent downloads the catalog without `downloadCatalog` (`apps/manager/src/agent/catalog.ts:52`) and `validateCatalog` does not look at `seg` (`packages/core/src/catalog.ts:81`).
 - `scripts/security.mjs` calls `main()` when imported (`:214`): no test calls the scan.
 - Of the 62 scanned items, only 5 install by `repo` or `skilldir`; the others stay `analisado`. Seven install from a repository other than the scanned one (`cache-tax`, `bmad`, `ida-mcp`, `superpowers`, `unity`, `unreal`, `expo`): what was analyzed is not what is installed.
 - Outside this spec: a generated marketplace with `sha` for plugins, which closes the seven items above. Owning spec: `planned/install-from-web.md` R1.

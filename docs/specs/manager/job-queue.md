@@ -50,7 +50,7 @@ R27. Each `exec` or `shell` step has two limits: 15 minutes without any output a
 
 ## Tests
 
-- `apps/manager/tests/agent/core.test.ts` — steps, manual step, tolerated error, approval, cancel, limit of 60 and order; an acceptance with another text is denied and the command never gets it (R21); `:501` — cancel kills only the job's processes (`exec` and `fn` step), the 15-minute and 2-hour limits and the step `timeout` (R13, R27); "cancelling a removal kills the trash program, leaves the folder where it was and frees the queue at once" (R13).
+- `apps/manager/tests/agent/core.test.ts` — steps, manual step, tolerated error, approval, cancel, limit of 60 and order; an acceptance with another text is denied and the command never gets it (R21); `:540` — cancel kills only the job's processes (`exec` and `fn` step), the 15-minute and 2-hour limits and the step `timeout` (R13, R27); "cancelling a removal kills the trash program, leaves the folder where it was and frees the queue at once" (R13).
 - `apps/manager/tests/agent/install-plan.test.ts` — a folder that already exists and is not a clone of the address fails without changes; a clone of the same address is skipped (R8).
 - `apps/manager/tests/interface/regressions.test.tsx` — the "há quanto tempo" (how long ago) moves forward with the screen open.
 - `apps/manager/tests/agent/installed-and-discover-screens.test.ts` and `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — "Limpar" (Clear) sends the `jobs` event and the window replaces the list (R14).

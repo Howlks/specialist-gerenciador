@@ -2,14 +2,14 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { indexCatalog, parseCatalogText } from '@specialist-agent/core/catalog'
+import { downloadCatalog, indexCatalog, parseCatalogText } from '@specialist-agent/core/catalog'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Feed } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, repoFromUrl, writeJson } from './files.ts'
 
 export { indexCatalog }
-export type FetchLike = (url: string, init?: { signal?: AbortSignal }) => Promise<Response>
+export type FetchLike = (url: string, init?: { signal?: AbortSignal; redirect?: 'follow' | 'manual' | 'error'; headers?: Record<string, string> }) => Promise<Response>
 
 const time = (c: { atualizadoEm?: string } | null | undefined) => Date.parse(c?.atualizadoEm || '') || 0
 const parse = (text: string, origin: string, checarFuturo = true) => parseCatalogText(text, origin, { checarFuturo }) as Catalog
@@ -21,17 +21,28 @@ export function bundledCatalogText(): string {
   return '{"itens":[],"combos":[]}'
 }
 
-/** Uses the newest between the one that came with the agent and the one downloaded before. */
+/**
+ * Uses the newest between the one that came with the agent and the one downloaded before. A package catalog that is missing
+ * or invalid does not stop the agent when the cache is valid: the cache is used, even if older. With both bad, the package's
+ * error goes up.
+ */
 export function loadCatalog(ctx: Pick<Ctx, 'catalogCache'>, bundled: string = bundledCatalogText()): { cat: Catalog; origin: 'bundled' | 'cache' } {
-  let best: { cat: Catalog; origin: 'bundled' | 'cache' } = { cat: parse(bundled, 'catálogo do app', false), origin: 'bundled' }
+  let best: { cat: Catalog; origin: 'bundled' | 'cache' } | null = null
+  let bundledError: unknown = null
+  try {
+    best = { cat: parse(bundled, 'catálogo do app', false), origin: 'bundled' }
+  } catch (e) {
+    bundledError = e
+  }
   if (existsSync(ctx.catalogCache)) {
     try {
       const cat = parse(readFileSync(ctx.catalogCache, 'utf8'), ctx.catalogCache)
-      if (time(cat) > time(best.cat)) best = { cat, origin: 'cache' }
+      if (!best || time(cat) > time(best.cat)) best = { cat, origin: 'cache' }
     } catch {
       // broken cache: the one that came with the app stays
     }
   }
+  if (!best) throw bundledError
   return best
 }
 
@@ -47,17 +58,18 @@ const httpsOrigin = (site: string | undefined): string | null => {
 
 const siteFile = (site: string, file: string) => new URL(file, site.endsWith('/') ? site : site + '/').href
 
-/** Downloads the catalog from the site. Keeps it only if it is valid and newer. */
+/**
+ * Downloads the catalog from the site, through the core's download (`downloadCatalog`): https only, each redirect checked
+ * before following it, a size limit and the format check; a catalog that points to another site is refused, so it cannot
+ * change where the next ones come from. Keeps it only if newer. `SPECIALIST_CATALOG_URL` is a terminal option: the agent
+ * fetches only `<site>/catalog.json`.
+ */
 export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Catalog | null, fetchImpl: FetchLike): Promise<Catalog | null> {
   const site = current?.site
   if (!site || !httpsOrigin(site)) return null
   try {
-    const res = await fetchImpl(siteFile(site, 'catalog.json'), { signal: AbortSignal.timeout(15000) })
-    if (!res.ok) return null
-    const text = await res.text()
-    const cat = parse(text, 'site')
-    // A catalog that points to another site cannot change where the next ones come from.
-    if (httpsOrigin(cat.site) !== httpsOrigin(site)) return null
+    const { catalog, text } = await downloadCatalog(siteFile(site, 'catalog.json'), { fetchImpl: fetchImpl as typeof fetch, siteEsperado: site })
+    const cat = catalog as Catalog
     if (time(cat) <= time(current)) return null
     writeJson(ctx.catalogCache, JSON.parse(text))
     return cat
@@ -154,13 +166,54 @@ const validDate = (d: string | undefined) => {
 
 const EMPTY_FEED: Feed = { versao: 1, afiliados: {}, apoio: {}, app: {} }
 
+const isText = (v: unknown): v is string => typeof v === 'string'
+const isWebUrl = (v: unknown): v is string => {
+  if (!isText(v)) return false
+  try {
+    const u = new URL(v)
+    return u.protocol === 'https:' || u.protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The feed fields the window turns into text and links, only with the expected type: the affiliate offer only with an
+ * http(s) address (a `javascript:` one would become a link), its texts only as text, `cursos` only as `true`. The rest of the
+ * feed is kept as it came.
+ */
+export function sanitizeFeed(f: Feed): Feed {
+  let changed = false
+  const drop = () => (changed = true)
+  const a = f.afiliados as unknown
+  let afiliados = f.afiliados
+  if (a !== undefined) {
+    if (!a || typeof a !== 'object' || Array.isArray(a)) afiliados = (drop(), {})
+    else {
+      const copy = { ...(a as Record<string, unknown>) }
+      for (const k of ['aviso', 'avisoEn']) if (k in copy && !isText(copy[k])) (drop(), delete copy[k])
+      if ('nuvem' in copy) {
+        const n = copy.nuvem as Record<string, unknown> | null
+        if (!n || typeof n !== 'object' || !isWebUrl(n.url)) (drop(), delete copy.nuvem)
+        else if ('nome' in n && !isText(n.nome)) copy.nuvem = (drop(), { url: n.url })
+      }
+      afiliados = copy as Feed['afiliados']
+    }
+  }
+  const badCourses = f.cursos !== undefined && f.cursos !== true
+  if (!changed && !badCourses) return f
+  const out: Feed = { ...f, afiliados }
+  if (badCourses) delete out.cursos
+  return out
+}
+
 /** Site feed (agent version, affiliates and support): the one downloaded before or the one that came with the app, the newest. */
 export function loadFeed(ctx: Pick<Ctx, 'feedCache'>, bundled: Feed | null = typeof __SA_FEED__ === 'undefined' ? null : __SA_FEED__): Feed {
   let cached = readJson<Feed | null>(ctx.feedCache, null)
   // A cache with an unreadable or future date would block every update: discards it.
-  if (cached && !validDate(cached.geradoEm)) cached = null
-  if (cached && bundled) return Date.parse(cached.geradoEm || '') >= Date.parse(bundled.geradoEm || '') ? cached : bundled
-  return cached || bundled || EMPTY_FEED
+  if (cached && (typeof cached !== 'object' || !validDate(cached.geradoEm))) cached = null
+  if (cached && bundled) return sanitizeFeed(Date.parse(cached.geradoEm || '') >= Date.parse(bundled.geradoEm || '') ? cached : bundled)
+  return sanitizeFeed(cached || bundled || EMPTY_FEED)
 }
 
 /** Downloads the site feed. Keeps it only if newer than the current one (a stale CDN cache does not go back in time). */
@@ -169,11 +222,12 @@ export async function refreshFeed(ctx: Pick<Ctx, 'feedCache'>, site: string | un
   try {
     const res = await fetchImpl(siteFile(site, 'app.json'), { signal: AbortSignal.timeout(15000) })
     if (!res.ok) return null
-    const feed = (await res.json()) as Feed
-    if (!feed || typeof feed !== 'object' || feed.versao !== 1) return null
-    const generatedAt = Date.parse(feed.geradoEm || '')
+    const raw = (await res.json()) as Feed
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.versao !== 1) return null
+    const generatedAt = Date.parse(raw.geradoEm || '')
     if (current?.geradoEm && validDate(current.geradoEm) && !(generatedAt > Date.parse(current.geradoEm))) return null
     if (generatedAt > Date.now() + 24 * 60 * 60 * 1000) return null
+    const feed = sanitizeFeed(raw)
     writeJson(ctx.feedCache, feed)
     return feed
   } catch {

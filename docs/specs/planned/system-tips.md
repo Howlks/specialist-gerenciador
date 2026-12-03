@@ -65,7 +65,7 @@ R19. The computation runs in the window, with no network request and without sen
 - Usage does not keep the project folder: it comes from the `.jsonl` path, and the name is the encoded form Claude Code writes, without the real path. That is why R15 does not put the folder in the command. `apps/manager/src/agent/usage.ts:128`
 - The same `plugin:<id>` key serves two installs of the same plugin in different scopes, and the per-file reading drops the `projectPath`. suspected: R7 and the Installed list mix up the two. `apps/manager/src/agent/scanner.ts:46`, `apps/manager/src/agent/claude.ts:108`
 - The manager's verdict is a hand copy and already differs from the core's (no "Depende do", no `none` on Mac). `apps/manager/src/interface/src/lib/verdict.ts:15`, `apps/manager/src/interface/src/lib/verdict.ts:19`
-- suspected: `claude plugin install --scope project` is the command of R15; the flag was not checked in this repository's code. `apps/manager/src/agent/catalog.ts:102`
+- suspected: `claude plugin install --scope project` is the command of R15; the flag was not checked in this repository's code. `apps/manager/src/agent/catalog.ts:114`
 - The `equivale` field starts empty: the curated `duplicado` tip only shows up after curation fills in pairs. `data/catalogo.json`
 - Outside this spec: the same tips in the terminal (`specialist-agent contexto`, `core/controller-cost-measurement.md` R16) and in the MCP connector; Cursor, Codex and other AIs (`planned/manager-across-ais.md` R10: no usage for now).
 - Outside this spec: scope of a loose skill, a connector and a project item; a project plugin installed in 3 or more projects, which calls for global scope; "Desativar todos" per tip type; community tips (`planned/community-tips.md`).

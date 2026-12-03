@@ -42,7 +42,7 @@ R20. A status with a check reason (`no-git`, `git-failed`, `no-npm`, `npm-failed
 
 ## Tests
 
-- `apps/manager/tests/agent/core.test.ts:185` — versions without a suffix, commit, archived, stale, worst notice and SSH remote. No test for `checkUpdates`, the write and the screen.
+- `apps/manager/tests/agent/core.test.ts:224` — versions without a suffix, commit, archived, stale, worst notice and SSH remote. No test for `checkUpdates`, the write and the screen.
 - `apps/manager/tests/agent/status-and-versions.test.ts` — pre- and post-release (R3), a marketplace that did not update, including only one out of two (R2), `git` missing or not answering (R4), `npm` missing or killed (R5).
 - `apps/manager/tests/interface/status-reason.test.ts` — text of each reason in both languages (R20).
 
