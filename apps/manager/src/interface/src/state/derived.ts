@@ -51,7 +51,7 @@ const hasInventory = (e: Entry) => {
   return !!inv && !!(inv.skills.length || inv.commands.length || inv.agents.length || inv.mcp.length)
 }
 
-/** Usage of an installed thing. The `plugin:<nome>` key alone is the one of the old index, which cut the name at the first "_". */
+/** Usage of an installed thing (usage.md, R9 and R10). */
 export function usageOf(e: Entry, tt: UsageTotals | null | undefined): { uses: number; last: string | null } | null {
   if (!tt) return null
   const keys = new Set<string>()
@@ -61,7 +61,7 @@ export function usageOf(e: Entry, tt: UsageTotals | null | undefined): { uses: n
     const connector = (s: string) => 'plugin:' + s.replace(/[^\w-]/g, '_') // connector: "<plugin>_<server>", as Claude Code calls it
     // With no connector read in the inventory, any connector with the plugin name counts (fallback: a plugin in use does not become "sem uso").
     const fallback = !e.inventory?.mcp.length ? connector(name + '_') : null
-    for (const k of Object.keys(tt.last)) if (k.startsWith(`skill:${name}:`) || k.startsWith(`cmd:${name}:`) || k.startsWith(`agent:${name}:`) || k === 'plugin:' + name || (fallback && k.startsWith(fallback))) keys.add(k)
+    for (const k of Object.keys(tt.last)) if (k.startsWith(`skill:${name}:`) || k.startsWith(`cmd:${name}:`) || k.startsWith(`agent:${name}:`) || (fallback && k.startsWith(fallback))) keys.add(k)
     for (const s of e.inventory?.skills || []) keys.add('skill:' + s)
     for (const c of e.inventory?.commands || []) keys.add('cmd:' + c)
     for (const a of e.inventory?.agents || []) keys.add('agent:' + a)

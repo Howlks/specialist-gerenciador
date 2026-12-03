@@ -40,7 +40,7 @@ R19. The computation runs in the window, with no network request and without sen
 ## Files
 
 - `packages/core/src/dicas.ts` — new: `calcularDicas`, the thresholds (100, 1,000, 4, 14 days, 5 uses, 3 folders) and the priority (R1 to R8)
-- `apps/manager/src/agent/usage.ts:164` — `totals` with `pastas` and `porPasta` (R10); `apps/manager/src/shared/types.ts:232` — `UsageTotals`
+- `apps/manager/src/agent/usage.ts:188` — `totals` with `pastas` and `porPasta` (R10); `apps/manager/src/shared/types.ts:232` — `UsageTotals`
 - `apps/manager/src/agent/scanner.ts:95` — `tokens` and `tokensEstimado` from the core (R9); `apps/manager/src/shared/types.ts:40` — `Entry`
 - `apps/manager/src/interface/src/state/derived.ts:55` — `usageOf` with `porPasta` and `useDicas` (R4 to R8, R11); `apps/manager/src/interface/src/lib/verdict.ts:12` — verdict of R8
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124` — banner (R12); `apps/manager/src/interface/src/features/dicas/DicasScreen.tsx` — new (R13); `apps/manager/src/interface/src/features/modals/DicaModal.tsx` — new (R14)
@@ -62,7 +62,7 @@ R19. The computation runs in the window, with no network request and without sen
 - Installed counts unused items without checking whether there is history: with 0 files read, everything becomes "sem uso". The Usage screen checks (`UsageScreen.tsx:63`), Installed does not. `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:95`, `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124`
 - Plugin tokens only arrive when the drawer or the Usage screen's unused list is opened, and skill tokens are description/4 + 20, a different count from the core's. `apps/manager/src/agent/scanner.ts:95`, `apps/manager/src/interface/src/features/usage/IdleList.tsx:30`, `packages/core/src/controlador/tokens.ts:15`
 - Loose skills and connectors have no `installedAt`: R4 and R5 do not protect a freshly installed item of these two types. `apps/manager/src/agent/scanner.ts:82`, `apps/manager/src/agent/scanner.ts:106`
-- Usage does not keep the project folder: it comes from the `.jsonl` path, and the name is the encoded form Claude Code writes, without the real path. That is why R15 does not put the folder in the command. `apps/manager/src/agent/usage.ts:128`
+- Usage does not keep the project folder: it comes from the `.jsonl` path, and the name is the encoded form Claude Code writes, without the real path. That is why R15 does not put the folder in the command. `apps/manager/src/agent/usage.ts:152`
 - The same `plugin:<id>` key serves two installs of the same plugin in different scopes, and the per-file reading drops the `projectPath`. suspected: R7 and the Installed list mix up the two. `apps/manager/src/agent/scanner.ts:46`, `apps/manager/src/agent/claude.ts:108`
 - The manager's verdict is a hand copy and already differs from the core's (no "Depende do", no `none` on Mac). `apps/manager/src/interface/src/lib/verdict.ts:15`, `apps/manager/src/interface/src/lib/verdict.ts:19`
 - suspected: `claude plugin install --scope project` is the command of R15; the flag was not checked in this repository's code. `apps/manager/src/agent/catalog.ts:102`

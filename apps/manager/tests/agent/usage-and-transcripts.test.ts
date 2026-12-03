@@ -120,6 +120,28 @@ describe('usage index', () => {
     expect(t.files).toBe(0)
     expect(t.last).toEqual({})
   })
+
+  test('an index older than version 2 is read again from the start; a deleted transcript loses only its old plugin connector keys (R5)', () => {
+    const { ctx, dir } = usageHistory()
+    const now = Date.now()
+    const day = usage.dayOf(now - DAY)!
+    const call = JSON.stringify({ type: 'assistant', timestamp: new Date(now - DAY).toISOString(), message: { content: [{ type: 'tool_use', name: 'mcp__plugin_a_b_srv__buscar', input: {} }] } }) + '\n'
+    const kept = join(dir, 'kept.jsonl')
+    writeFileSync(kept, call + call)
+    const gone = join(dir, 'gone.jsonl')
+    // Version 1 cut the plugin name at the first "_": the same calls were saved as plugin:a, already read to the end.
+    const old = { versao: 1, files: { [kept]: { offset: Buffer.byteLength(call + call), days: { [day]: { 'plugin:a': 2 } } }, [gone]: { offset: 10, days: { [day]: { 'plugin:a': 1, 'mcp:plugin_x': 1, 'skill:s': 3 } } } } }
+    writeFileSync(ctx.usageFile, JSON.stringify(old))
+    const u = usage.createUsage(ctx)
+    u.refresh({ now })
+    const t = u.totals(30, now)
+    expect(t.count).toEqual({ 'plugin:a_b_srv': 2, 'skill:s': 3 })
+    expect(t.files).toBe(2)
+    expect(JSON.parse(readFileSync(ctx.usageFile, 'utf8')).versao).toBe(2)
+    // Read once: the next refresh does not count the calls again.
+    usage.createUsage(ctx).refresh({ now })
+    expect(usage.createUsage(ctx).totals(30, now).count).toEqual({ 'plugin:a_b_srv': 2, 'skill:s': 3 })
+  })
 })
 
 describe('reading in 4 MB blocks (R2)', () => {
@@ -181,12 +203,11 @@ describe('usage per installed thing (R9, R10)', () => {
     const at = '2026-11-20T15:00:00.000Z'
     const ev = usage.eventsFromLine(JSON.stringify({ type: 'assistant', timestamp: at, message: { content: [{ type: 'tool_use', name: 'mcp__plugin_meu_plugin_srv__buscar', input: {} }] } }))!
     expect(ev.keys).toEqual(['plugin:meu_plugin_srv'])
-    const t = totals({ [ev.keys[0]!]: 2, 'plugin:velho': 1 })
+    const t = totals({ [ev.keys[0]!]: 2, 'plugin:meu': 1 })
     const plugin = (id: string, mcp: string[]) => ent({ source: 'plugin', kind: 'plugin', id: id + '@mk', inventory: { skills: [], commands: [], agents: [], mcp } })
     expect(usageOf(plugin('meu_plugin', ['srv']), t)?.uses).toBe(2)
+    // The bare `plugin:<nome>` key of the old index no longer counts for anyone: the index is read again (R5).
     expect(usageOf(plugin('meu', ['srv']), t)?.uses).toBe(0)
-    // Key of the index written before (the name cut at the first "_") still counts for the plugin with that name.
-    expect(usageOf(plugin('velho', ['x']), t)?.uses).toBe(1)
   })
 
   test('a plugin connector declared without the mcpServers key, by path or in the marketplace goes into the inventory and counts usage', () => {
