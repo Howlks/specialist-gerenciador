@@ -43,8 +43,8 @@ R17. The connectors of a plugin's inventory come from the `.mcp.json` in its fol
 
 ## Tests
 
-- `apps/manager/tests/agent/core.test.ts:144` — events read from the history (R3, R4).
-- `apps/manager/tests/agent/core.test.ts:156` — incremental index and 30- and 90-day windows (R1, R2, R7).
+- `apps/manager/tests/agent/core.test.ts:146` — events read from the history (R3, R4).
+- `apps/manager/tests/agent/core.test.ts:158` — incremental index and 30- and 90-day windows (R1, R2, R7).
 - `apps/manager/tests/agent/my-pc.test.ts` and `apps/manager/tests/interface/my-pc.test.tsx` — a thread that throws and a call with no answer show the error; a thread that crashes after sending progress does not keep the button stuck on "Lendo" (Reading) (R8).
 - `apps/manager/tests/agent/usage-and-transcripts.test.ts` — multi-byte character on a block boundary and offset of the unfinished line (R2); a deleted transcript leaves the index when it has no more days (R5); reads requested at the same time use a single thread (R8); usage per thing by the window's rule, the only one, and a plugin connector with `_` in the name (R3, R9, R10); plugin connectors in `.mcp.json` without `mcpServers`, by path in `plugin.json` and in the marketplace entry, and the fallback with no connector in the inventory (R9, R17).
 - `packages/core/test/controller-adapters.test.ts` — the same formats in the plugin cost, and a path that leaves the folder kept out of the count (R17).

@@ -42,7 +42,7 @@ interface Deps {
   fetch: FetchLike
   openUrl: (url: string) => unknown
   /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
-  trash: (path: string) => Promise<boolean | string>
+  trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
   /** An install request arrived (from the site, the terminal or the MCP connector). */
   onRequest?: (request: PlanRequest) => void
   /** After each job that changes what is installed (to sync the account). */
@@ -248,7 +248,7 @@ export function createController(d: Deps) {
   }
 
   const jobs = createJobs({ exec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
-  const ops = createOps({ ctx, claude, exec, trash: (p) => d.trash(p).catch(() => false), registry })
+  const ops = createOps({ ctx, claude, exec, trash: (p, signal) => d.trash(p, signal).catch(() => false), registry })
 
   async function refreshRemote() {
     if (process.env.SA_NO_NET) return

@@ -53,14 +53,14 @@ R12. Without the `claude` command, a change to `~/.claude.json` or `~/.claude/se
 - `apps/manager/src/agent/claude.ts:195` — disabled connectors and the changes to `~/.claude.json` and `settings.json`
 - `apps/manager/src/agent/versions.ts:33` — versions file
 - `apps/manager/src/agent/web.ts:45` — web file
-- `apps/manager/src/agent/start.ts:190` — window keys file
+- `apps/manager/src/agent/start.ts:192` — window keys file
 - `packages/cli/src/agent/paths.ts:29` — installed agent paths
 - `packages/cli/src/agent/installation.ts:534` — removing the agent; `:450` — the `--tudo` refusal
 
 ## Tests
 
 - Each file is exercised in the tests of the feature that owns it, with a fake home folder (`apps/manager/tests/agent/*.test.ts`).
-- `apps/manager/tests/agent/core.test.ts:406` — unreadable file is not rewritten, BOM, `.sa-bak`, mode kept and `disabled/mcp.json` with mode 600 (R6, R7, R11).
+- `apps/manager/tests/agent/core.test.ts:408` — unreadable file is not rewritten, BOM, `.sa-bak`, mode kept and `disabled/mcp.json` with mode 600 (R6, R7, R11).
 - `packages/cli/test/agent.test.ts:675` — Linux shortcuts, icon, remove without and with `--tudo`; `:758` — "remove --tudo does not delete what the user stashed": the refusal (R8).
 - `apps/manager/tests/agent/atomic-write.test.ts` — rename, temporary file removed on failure and orphan temporary file deleted on the next write, and `agente.json`, `janelas.json`, `conta/conta.json` (mode 600 even over a file left with 644), `atual.json` and `iniciar.mjs` replaced whole (R6); `editConfig` with another program writing in between (R12); `packages/core/test/atomic-write.test.ts` covers the same in the core and `packages/cli/test/atomic-write.test.ts`, the install and the loader (with the folder flushed after the rename on Mac and Linux).
 - Of R7, only the read before rewriting has a test.
@@ -70,4 +70,4 @@ R12. Without the `claude` command, a change to `~/.claude.json` or `~/.claude/se
 - Only `agente.json`, `janelas.json`, `agente.log`, `conta/conta.json` and `disabled/mcp.json` are written with mode 600 (`apps/manager/src/agent/state.ts:36`, `agent/server.ts:160`, `log.ts:53`, `apps/manager/src/agent/account/vault.ts:15`, `apps/manager/src/agent/claude.ts:200`). The others inherit the default. `disabled/mcp.json` keeps the connectors' tokens in plain text, and the mode restricts nothing on Windows (`files.ts:48`).
 - The core's write (`gravarTexto`) only flushes the file; the `specialist-context` library, which replaces that copy, flushes the folder too (the loader already does, R6). Until then the folder is not flushed to disk: after a power cut, the rename may not have stuck and the file comes back whole with the previous content. A folder copied by `mover` to another disk is flushed to disk before the source is removed, but on Windows without the folders' `fsync` (see `core/controller-library.md`, R7).
 - There is no format version checked on read (`apps/manager/src/agent/store.ts:64`, `apps/manager/src/agent/web.ts:49`, `apps/manager/src/agent/versions.ts:173`): a file from a future version is read as if it were from the current one.
-- Nothing cleans the agent's own `lixeira/` nor the `.sa-lixeira/` folders next to the items (`system.ts:213`), nor the orphan `.zip` files in `Para a web/`; forgetting an item deletes only its own `.zip` files (`apps/manager/src/agent/web.ts:123-139`).
+- Nothing cleans the agent's own `lixeira/` nor the `.sa-lixeira/` folders next to the items (`system.ts:223`), nor the orphan `.zip` files in `Para a web/`; forgetting an item deletes only its own `.zip` files (`apps/manager/src/agent/web.ts:123-139`).

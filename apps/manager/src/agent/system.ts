@@ -11,8 +11,11 @@ export interface System {
   abrirUrl(url: string): boolean
   abrirPasta(filePath: string): boolean
   revelar(filePath: string): boolean
-  /** true: went to the system trash; text: was kept in the app's own folder, at that path; false: it did not go. */
-  lixeira(filePath: string): Promise<boolean | string>
+  /**
+   * true: went to the system trash; text: was kept in the app's own folder, at that path; false: it did not go. With the
+   * job cancelled (`signal`), it stops without the app's own folder: the folder stays where it was.
+   */
+  lixeira(filePath: string, signal?: AbortSignal): Promise<boolean | string>
   escolherPasta(initial: string, title: string): Promise<string | null>
   /** Opens the manager address in an app window (Chrome, Edge or Brave); without them, in the default browser. */
   abrirJanela(url: string): Promise<boolean>
@@ -22,7 +25,8 @@ type Spawn = (cmd: string, args: string[], opts: SpawnOptions) => { on(ev: 'erro
 /** A system program that may take a while (dialog open in front of the user): returns a promise, never blocks the agent. */
 export type Run = (cmd: string, args: string[], input?: string) => Promise<{ status: number | null; stdout: string }>
 
-const PROGRAM_LIMIT = 10 * 60e3
+/** The limit of a system program (the trash, the folder dialog): 10 minutes. */
+export const PROGRAM_LIMIT = 10 * 60e3
 
 /** Runs the program without blocking the process and returns the code and the output; past the limit, ends it and returns status null. */
 export function runProgram(cmd: string, args: string[], input?: string, limit = PROGRAM_LIMIT): Promise<{ status: number | null; stdout: string }> {
@@ -66,6 +70,11 @@ interface Deps {
   lixeiraPropria: string
   spawn?: Spawn
   run?: Run
+  /**
+   * Runs the trash program (PowerShell, `gio`). The agent passes its executor, so a removal's trash belongs to the job and
+   * dies with its cancel; without it, the same as `run`.
+   */
+  trashRun?: Run
   existe?: (p: string) => boolean
   ehPasta?: (p: string) => boolean
   achar?: (cmd: string) => string | null
@@ -170,6 +179,7 @@ export function createSystem(d: Deps): System {
     })
   const sp: Spawn = d.spawn || ((cmd, args, opts) => spawn(cmd, args, opts))
   const run: Run = d.run || runProgram
+  const trashRun: Run = d.trashRun || run
   const find = d.achar || ((cmd: string) => which(cmd, { os, path: String(d.env.PATH || d.env.Path || '') }))
 
   function detached(cmd: string, args: string[]) {
@@ -224,13 +234,16 @@ export function createSystem(d: Deps): System {
     return false
   }
 
-  async function lixeira(filePath: string): Promise<boolean | string> {
-    if (!filePath || !exists(filePath)) return false
+  async function lixeira(filePath: string, signal?: AbortSignal): Promise<boolean | string> {
+    if (!filePath || !exists(filePath) || signal?.aborted) return false
     if (os === 'win') {
-      if ((await run('powershell.exe', [...PS, psEncoded(windowsTrashScript(filePath))])).status === 0 && !exists(filePath)) return true
+      if ((await trashRun('powershell.exe', [...PS, psEncoded(windowsTrashScript(filePath))])).status === 0 && !exists(filePath)) return true
+      // Cancelled while PowerShell was running (the cancel killed it): nothing more is done with the folder.
+      if (signal?.aborted) return false
       return moveToOwn(filePath)
     }
-    if (os === 'linux' && find('gio') && (await run('gio', ['trash', filePath])).status === 0 && !exists(filePath)) return true
+    if (os === 'linux' && find('gio') && (await trashRun('gio', ['trash', filePath])).status === 0 && !exists(filePath)) return true
+    if (signal?.aborted) return false
     if (os === 'mac') {
       try {
         renameSync(filePath, join(d.home, '.Trash', `${basename(filePath)} ${Date.now()}`))

@@ -32,7 +32,7 @@ R20. Confirming in the window removes from the waiting request the items that be
 ## Files
 
 - `apps/manager/src/agent/server.ts:383` — `/api/pedido`
-- `apps/manager/src/agent/start.ts:188` — `aoPedido`: `/api/pedido` becomes a request with source `app`
+- `apps/manager/src/agent/start.ts:190` — `aoPedido`: `/api/pedido` becomes a request with source `app`
 - `apps/manager/src/agent/controller.ts:229` — `handleRequest`; `:325` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
 - `apps/manager/src/agent/rpc.ts:106` — `inWindow`; `decode` and `dismissRequest` on lines 257 and 261; `handled` (R16) on line 299
 - `apps/manager/src/interface/src/request-from-url.ts:17` — URL parameters; `apps/manager/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes
@@ -55,4 +55,4 @@ R20. Confirming in the window removes from the waiting request the items that be
 - A second link or call erases the previous request without a warning. `apps/manager/src/agent/controller.ts:233`
 - `?desligar=` exists in the window, but the website does not build that path (see the site specs).
 - If the jobs of the pending request's bulk confirmation fail, the request has already left (R20) and does not come back in the next window. `apps/manager/src/interface/src/state/request-actions.ts:154`
-- A modal opened by a click in the window itself does not close when another window creates the same job, and the queue does not refuse a repeated job. `apps/manager/src/agent/jobs.ts:254`
+- A modal opened by a click in the window itself does not close when another window creates the same job, and the queue does not refuse a repeated job. `apps/manager/src/agent/jobs.ts:257`

@@ -35,7 +35,7 @@ R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
 
 ## Files
 
-- `apps/manager/src/agent/system.ts:75` — allowed URLs (`:125` browsers with app mode, `:276` opening the window)
+- `apps/manager/src/agent/system.ts:84` — allowed URLs (`:134` browsers with app mode, `:289` opening the window)
 - `apps/manager/src/interface/src/main.tsx:15` — registers the SW and decides between `App` and the no-agent screen
 - `apps/manager/src/interface/public/sw.js:3` — service worker
 - `apps/manager/src/interface/public/manifest.webmanifest` — manifest
@@ -57,4 +57,4 @@ R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
 - In the app, `window.open` receives the URL without checking the scheme. The URLs come from the catalog and the feed. `apps/manager/src/interface/src/api/http.ts:139`
 - With 401 on SSE, the "Tentando de novo" (Retrying) banner stays forever. The server answers 401 on `/api/eventos` without a session (`apps/manager/src/agent/server.ts:298`), and `EventSource` does not reconnect after a response that is not 200. `apps/manager/src/interface/src/api/http.ts:115`
 - The banner only goes away by reloading the page: `CONNECTION_EVENT` is only fired with `detail: true`, although the comment speaks of `false` when it comes back. `apps/manager/src/interface/src/api/http.ts:118`
-- In Firefox and Safari there is no app mode or PWA: the window opens as a normal tab. `apps/manager/src/agent/system.ts:125`
+- In Firefox and Safari there is no app mode or PWA: the window opens as a normal tab. `apps/manager/src/agent/system.ts:134`

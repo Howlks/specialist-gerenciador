@@ -15,9 +15,11 @@ import { APPROVAL_MS, MAX_JOBS, createJobs, stripAnsi } from '../../src/agent/jo
 import { detectLang, resolveLang } from '../../src/agent/lang'
 import { createOps, toJobStep } from '../../src/agent/ops'
 import { createScanner } from '../../src/agent/scanner'
+import { createSystem } from '../../src/agent/system'
 import { S, catalogStatus, cmpVersion, httpsRemote, pluginStatus, worst } from '../../src/agent/status'
 import { createUsage, dayOf, eventsFromLine } from '../../src/agent/usage'
 import { usageOf } from '../../src/interface/src/state/derived'
+import type { Entry } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
 
 const tmp = () => tempFolder('sa-app-')
@@ -534,6 +536,40 @@ describe('queue: cancel and time limits (R10, R11)', () => {
     } finally {
       exec.killAll()
       await outside
+    }
+  })
+
+  test('cancelling a removal kills the trash program, leaves the folder where it was and frees the queue at once (R13)', async () => {
+    const home = tmp()
+    const ctx = ctxFor(home)
+    const exec = createExec({ os: currentOS(process.platform), env: process.env, home })
+    // The Windows trash through the agent's executor, as in start.ts; here PowerShell is a program that never ends.
+    let trashStarted = false
+    const system = createSystem({
+      os: 'win',
+      env: {},
+      home,
+      lixeiraPropria: join(home, 'lixeira'),
+      trashRun: (_cmd, _args, input) => ((trashStarted = true), exec.run(process.execPath, ['-e', LONG], { input }).then((r) => ({ status: r.code, stdout: r.out }))),
+    })
+    const ops = createOps({ ctx, claude: {} as never, exec, trash: (p, signal) => system.lixeira(p, signal), registry: { unmark() {} } })
+    const folder = join(home, 'SpecialistAgent', 'comfyui')
+    mkdirSync(folder, { recursive: true })
+    const jobs = createJobs({ exec })
+    try {
+      const e = { key: 'folder:comfyui', source: 'folder', id: 'comfyui', itemId: 'comfyui', name: 'ComfyUI', path: folder } as Entry
+      const j = jobs.add({ kind: 'remove', title: 'r', targets: [e.key], steps: ops.removeSteps(e, { lang: 'pt' }) })
+      expect(await until(() => trashStarted)).toBe(true)
+      await wait(300)
+      expect(jobs.cancel(j.id)).toBe(true)
+      expect(await until(() => !jobs.busy(), 5000)).toBe(true)
+      expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('canceled')
+      // Neither the system trash nor the app's own folder: the folder stays where it was.
+      expect(existsSync(folder)).toBe(true)
+      expect(existsSync(join(home, 'lixeira'))).toBe(false)
+      expect(existsSync(join(home, 'SpecialistAgent', '.sa-lixeira'))).toBe(false)
+    } finally {
+      exec.killAll()
     }
   })
 

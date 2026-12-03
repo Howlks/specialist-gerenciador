@@ -32,9 +32,9 @@ R18. With the automatic check on, the agent checks on start, if the last one is 
 - `apps/manager/src/agent/store.ts:8` — defaults; `:11` — the valid value of each setting; `:48` — read and write
 - `apps/manager/src/agent/rpc.ts:73` — what the window can set; `:224` `settings` call, `:265` `pickFolder`
 - `apps/manager/src/agent/files.ts:128` — `canWriteIn`, the base folder's write test
-- `apps/manager/src/agent/system.ts:245` — folder dialog; `:28` — system program without blocking the agent, with the 10-minute limit
+- `apps/manager/src/agent/system.ts:258` — folder dialog; `:32` — system program without blocking the agent, with the 10-minute limit
 - `apps/manager/src/agent/lang.ts:8` — language rule and agent texts
-- `apps/manager/src/agent/start.ts:81` — `base` on start; `:87` system and per-call language; `:154` version switch without a window
+- `apps/manager/src/agent/start.ts:81` — `base` on start; `:89` system and per-call language; `:156` version switch without a window
 - `apps/manager/src/agent/controller.ts:269` — automatic check
 - `apps/manager/src/agent/update.ts:141` — version switch without asking
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:79` — the screen; `:54` — the notifications switch

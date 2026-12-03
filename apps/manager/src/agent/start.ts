@@ -19,7 +19,7 @@ import { detectLang, resolveLang } from './lang.ts'
 import { createLog, errorTextWithoutPath } from './log.ts'
 import { createRpc } from './rpc.ts'
 import { type CallContext, DEFAULT_PORT, createLocalServer } from './server.ts'
-import { createSystem } from './system.ts'
+import { PROGRAM_LIMIT, createSystem } from './system.ts'
 import { createRegistry, createSettings } from './store.ts'
 
 export interface AgentOptions {
@@ -82,7 +82,9 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
   const registry = createRegistry(ctx)
   const token = ensureToken(ctx.estadoAgente)
   const eventos = createEvents()
-  const sistema = createSystem({ os: ctx.os, env: process.env, home: ctx.home, lixeiraPropria: ctx.lixeira })
+  // The trash of a removal runs through the agent's executor: it belongs to the job, and the job's cancel kills it.
+  const trashRun = (cmd: string, args: string[], input?: string) => c.exec.run(cmd, args, { input, timeout: PROGRAM_LIMIT }).then((r) => ({ status: r.code, stdout: r.out }))
+  const sistema = createSystem({ os: ctx.os, env: process.env, home: ctx.home, lixeiraPropria: ctx.lixeira, trashRun })
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const systemLanguage = (): Lang => detectLang({ languages: [Intl.DateTimeFormat().resolvedOptions().locale, process.env.LC_ALL || '', process.env.LANG || ''].filter(Boolean), timeZone: timeZone })
   const autoLang = (call?: CallContext): Lang => (call?.idiomas.length ? detectLang({ languages: call.idiomas, timeZone: timeZone }) : systemLanguage())
@@ -103,7 +105,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     log,
     fetch: (url, init) => fetch(url, init),
     openUrl: (url) => sistema.abrirUrl(url),
-    trash: (p) => sistema.lixeira(p),
+    trash: (p, signal) => sistema.lixeira(p, signal),
     // A request with no window open: opens the manager, which shows the plan for the user to confirm.
     onRequest: () => {
       if (!eventos.janelas()) void sistema.abrirJanela(urlEntrar('/'))

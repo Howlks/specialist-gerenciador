@@ -43,7 +43,8 @@ interface OpsDeps {
   claude: Pick<Claude, 'updatePlugin' | 'setPlugin' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
   exec: ExecLike
   /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
-  trash: (path: string) => Promise<boolean | string>
+  /** signal: the job was cancelled; the trash stops without moving the folder anywhere. */
+  trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
   registry: Pick<RegistryStore, 'unmark'>
 }
 
@@ -153,8 +154,8 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
     if (e.source === 'mcp') return [header, fn(T.remove(e.name), (log) => claude.removeMcp(e.id, log)), forget]
     if (e.source === 'skill' || e.source === 'folder') {
-      const move = fn(T.trash, async (log) => {
-        const r = await trash(e.path || '')
+      const move = fn(T.trash, async (log, _job, _answer, signal) => {
+        const r = await trash(e.path || '', signal)
         // Outside the system trash (too big, disk without trash): the user would not find the folder nor get the space back.
         if (typeof r === 'string') log('! ' + T.keptInOwnTrash(r))
         return { ok: r !== false }
