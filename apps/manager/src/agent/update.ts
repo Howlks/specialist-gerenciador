@@ -155,6 +155,13 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       set({ falha: 'fila' })
       return false
     }
+    // The downloaded version left the disk (the user, an antivirus): switching to it would not open, and the loader would
+    // mark a good version as bad for good. Back to "available", so the banner offers the download again.
+    if (!existsSync(join(d.dir!, 'versoes', newVersion.versao, 'dist', 'specialist-agent.mjs'))) {
+      d.log.aviso('a versão baixada sumiu do disco', { versao: newVersion.versao })
+      set({ status: 'available', percent: null, falha: null })
+      return false
+    }
     const file = join(d.dir!, 'atual.json')
     let before: string | null = null
     try {

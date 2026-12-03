@@ -17,7 +17,7 @@ import { validSettings, validTarget } from '../../src/agent/rpc'
 import { COOKIE, CSP, PORT_RANGE, createLocalServer, safeDestination, readCookie, sameCode, cookieName, cookieValue } from '../../src/agent/server'
 import { createSystem, appBrowsers, windowsDefault, psEncoded, psText, allowedUrl } from '../../src/agent/system'
 import type { AppUpdateState } from '../../src/shared/types'
-import { tempFolder } from '../temp-folder'
+import { removeTree, tempFolder } from '../temp-folder'
 
 const tmp = (p = 'sa-agente-') => tempFolder(p)
 const noLog = createLog({ dir: null })
@@ -344,6 +344,24 @@ describe('agent update', () => {
     expect(currentVersion(dir)).toBe('3.3.0')
     await new Promise((r) => setTimeout(r, 400))
     expect(restarted).toBe(1)
+  })
+
+  test('a downloaded version that left the disk is not installed: atual.json stays and the download is offered again (R10)', async () => {
+    const dir = tmp()
+    let restarted = 0
+    const a = createSelfUpdate({ versao: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, reiniciar: () => restarted++ })
+    await a.check()
+    expect((await a.download()).status).toBe('ready')
+    const before = existsSync(join(dir, 'atual.json')) ? readFileSync(join(dir, 'atual.json'), 'utf8') : null
+    removeTree(join(dir, 'versoes', '3.3.0'))
+    expect(a.install()).toBe(false)
+    expect(existsSync(join(dir, 'atual.json')) ? readFileSync(join(dir, 'atual.json'), 'utf8') : null).toBe(before)
+    expect(a.get()).toMatchObject({ status: 'available', percent: null })
+    await new Promise((r) => setTimeout(r, 400))
+    expect(restarted).toBe(0)
+    expect(isBadVersion(dir, '3.3.0')).toBe(false)
+    // "Baixar" again brings it back.
+    expect((await a.download()).status).toBe('ready')
   })
 
   test('with "auto-update" and nobody using it, switches version on its own; with a window open, waits', async () => {
