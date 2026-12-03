@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { checkSupportConfig, generateData, main, npmVersion } from '../../../scripts/data.mjs'
+import { checkSupportConfig, generateData, main, npmVersion, readInputs } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
@@ -34,6 +35,14 @@ describe('data build', () => {
     const catalogo = read('data/catalogo.json')
     catalogo.pacotes[0].mods.push('nao-existe')
     expect(() => generateData({ catalogo, estatisticas: read('data/estatisticas.json'), config })).toThrow(/não existe/)
+  })
+  it('stops when the public catalog fails the core validation, the one a downloaded catalog goes through', () => {
+    const catalogo = read('data/catalogo.json')
+    const pip = catalogo.itens.findIndex((m: { i: { t: string } }) => m.i.t === 'pip')
+    catalogo.itens[pip].i = { t: 'pip', dir: '../x', pkgs: 'a' }
+    // The build validation alone accepts it: only the core refuses a dir outside the folder.
+    expect(validateCatalog({ catalogo, estatisticas: read('data/estatisticas.json') })).toEqual([])
+    expect(() => generateData({ catalogo, estatisticas: read('data/estatisticas.json'), config })).toThrow(/validação do core\): item \d+ \([^)]+\): pasta ou pacotes inválidos/)
   })
   it('advanced use: the notice must come in both languages', () => {
     const catalogo = read('data/catalogo.json')
@@ -117,6 +126,12 @@ describe('config sent to the browser', () => {
     expect(hasSupport(c)).toBe(true)
     expect(hasSupport(buildPublicConfig(config))).toBe(false)
   })
+  it('the manager port is an integer from 1 to 65535, otherwise 47821 (one-click R8)', () => {
+    for (const porta of [-1, 0, 70000, 3.5, 'abc', '', null, undefined]) expect(buildPublicConfig({ app: { porta } }).app.porta, String(porta)).toBe(47821)
+    expect(buildPublicConfig({ app: { porta: 47822 } }).app.porta).toBe(47822)
+    expect(buildPublicConfig({ app: { porta: '47823' } }).app.porta).toBe(47823)
+    expect(buildPublicConfig({ app: { porta: 65535 } }).app.porta).toBe(65535)
+  })
 })
 
 describe('comments (giscus)', () => {
@@ -149,11 +164,83 @@ describe('catalog ids', () => {
   })
 })
 
+describe('catalog without its top-level lists (catalog-validation R15)', () => {
+  it('lists what is missing instead of throwing', () => {
+    expect(() => validateCatalog({ catalogo: {}, estatisticas: null })).not.toThrow()
+    expect(validateCatalog({ catalogo: {}, estatisticas: null })).toEqual([
+      'falta a lista "itens"', 'falta a lista "pacotes"', 'falta o mapa "tipos"', 'falta o mapa "categorias"', 'falta o mapa "ambientes"', 'falta o mapa "prerequisitos"',
+    ])
+    expect(validateCatalog({ catalogo: null, estatisticas: null })).toEqual(['o catálogo não é um objeto JSON'])
+    const catalog = read('data/catalogo.json')
+    expect(validateCatalog({ catalogo: { ...catalog, itens: [null, ...catalog.itens.slice(1)], pacotes: [7] }, estatisticas: {} })).toEqual([
+      'falta o mapa "repos" em data/estatisticas.json', 'item 1: não é um objeto', 'pack 1: não é um objeto',
+    ])
+  })
+  it('an item whose repository has no star count (never found) is refused (catalog-validation R4)', () => {
+    const catalog = read('data/catalogo.json')
+    const stats = read('data/estatisticas.json')
+    const repo = catalog.itens[0].repo
+    const statsErrors = (entry: unknown) => validateCatalog({ catalogo: catalog, estatisticas: { ...stats, repos: { ...stats.repos, [repo]: entry } } }).filter((e: string) => /estatísticas/.test(e))
+    expect(statsErrors(stats.repos[repo])).toEqual([])
+    const refused = [`item ${catalog.itens[0].id}: sem estatísticas para ${repo} (repositório não encontrado?)`]
+    expect(statsErrors({})).toEqual(refused)
+    expect(statsErrors(undefined)).toEqual(refused)
+    expect(statsErrors({ estrelas: '10' })).toEqual(refused)
+  })
+  it('stops the data build with the list', () => {
+    expect(() => generateData({ catalogo: { versao: 1 }, estatisticas: read('data/estatisticas.json'), config })).toThrow(/falta a lista "itens"/)
+  })
+})
+
+describe('item level (catalog-format R13)', () => {
+  const catalog = read('data/catalogo.json')
+  const levelErrors = (lvl: string, cat = catalog) => validateCatalog({ catalogo: { ...cat, itens: [{ ...cat.itens[0], lvl }, ...cat.itens.slice(1)] }, estatisticas: null }).filter((e: string) => /nível/.test(e))
+  it('is one of the keys of en.niveis', () => {
+    expect(Object.keys(catalog.en.niveis)).toEqual(['Fácil', 'Médio', 'Avançado'])
+    expect(levelErrors('Médio')).toEqual([])
+    expect(levelErrors('Facil')).toEqual([`item ${catalog.itens[0].id}: nível "Facil" não está em en.niveis (Fácil, Médio, Avançado)`])
+    expect(levelErrors('toString')).toHaveLength(1)
+  })
+  it('is free text only in a catalog without en.niveis', () => {
+    const { niveis: _, ...en } = catalog.en
+    expect(levelErrors('Qualquer', { ...catalog, en })).toEqual([])
+  })
+})
+
 describe('filter fields in the catalog', () => {
   it('uses, AIs, access, offline and disk only with known values', () => {
     expect(validateFilters({ usos: ['dados'], alvos: ['cursor'], acesso: 'chave', offline: 1, disco: 40 }, 'item x')).toEqual([])
     const errors = validateFilters({ usos: ['dados', 'dados'], alvos: ['vscode'], acesso: 'grátis', offline: 'sim', disco: -1 }, 'item x').join('\n')
     for (const field of ['usos', 'alvos', 'acesso', 'offline', 'disco']) expect(errors).toContain(`"${field}"`)
+  })
+})
+
+describe('data build inputs (data-pipeline R3)', () => {
+  it('a file with invalid JSON is named in the error, cursos.json included', () => {
+    const root = mkdtempSync(join(tmpdir(), 'sa-dados-'))
+    const files = ['catalogo.json', 'estatisticas.json', 'config.json', 'cursos.json']
+    try {
+      mkdirSync(join(root, 'data'))
+      for (const f of files) writeFileSync(join(root, 'data', f), readFileSync(join(ROOT, 'data', f)))
+      expect(readInputs(root).cursos).toEqual(read('data/cursos.json'))
+      writeFileSync(join(root, 'data', 'cursos.json'), '{ "versao": 1, ')
+      expect(() => readInputs(root)).toThrow(/^data\/cursos\.json: JSON inválido \(/)
+      writeFileSync(join(root, 'data', 'catalogo.json'), '{')
+      expect(() => readInputs(root)).toThrow(/^data\/catalogo\.json: JSON inválido/)
+      unlinkSync(join(root, 'data', 'cursos.json'))
+      writeFileSync(join(root, 'data', 'catalogo.json'), readFileSync(join(ROOT, 'data', 'catalogo.json')))
+      expect(readInputs(root).cursos).toBeUndefined()
+    } finally {
+      for (const f of files) if (existsSync(join(root, 'data', f))) unlinkSync(join(root, 'data', f))
+      rmdirSync(join(root, 'data'))
+      rmdirSync(root)
+    }
+  })
+  it('main reads the inputs inside the try, so a broken file ends in "Dados parados"', () => {
+    const source = readFileSync(join(ROOT, 'scripts', 'data.mjs'), 'utf8')
+    const body = source.slice(source.indexOf('export async function main'))
+    expect(body.indexOf('readInputs()')).toBeGreaterThan(body.indexOf('try {'))
+    expect(body.indexOf('readInputs()')).toBeLessThan(body.indexOf('Dados parados'))
   })
 })
 

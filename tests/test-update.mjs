@@ -27,6 +27,13 @@ test("the report lists renamed, newly archived and not found repositories, and t
   assert.equal(reviewBody({ subiram: [["a/x", 3]], arquivados: [], sumiram: [], renomeados: [] }), "", "nothing to review");
 });
 
+test("a repository never seen and not found gets no entry, so the validation stops it (R8)", () => {
+  const { final, report } = mergeStats(previous, {}, [], ["a/x", "new/repo"], "2026-12-01");
+  assert.deepEqual(report.sumiram, ["a/x", "new/repo"]);
+  assert.deepEqual(final.repos["a/x"], previous.repos["a/x"]);
+  assert.equal(Object.hasOwn(final.repos, "new/repo"), false);
+});
+
 test("REST search: a renamed repository stays under the catalog name and goes into Renomeados", async () => {
   const calls = [];
   const req = async (url) => {

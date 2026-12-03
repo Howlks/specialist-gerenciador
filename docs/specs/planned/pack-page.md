@@ -26,7 +26,7 @@ R12. The sitemap gets one entry per pack. Every new text exists in Portuguese an
 - `apps/web/src/app/(site)/packs/[id]/page.tsx` (new) — route, `generateStaticParams` and metadata (R1, R11)
 - `apps/web/src/features/packs/PackPage.tsx` and `PackTabs.tsx` (new) — tabs, `?aba=` and keyboard (R2 to R9)
 - `apps/web/src/features/packs/PackCard.tsx:42` — link "Ver o pack" (R10)
-- `packages/core/src/media.ts:66` — `packVideos` (R4)
+- `packages/core/src/media.ts:69` — `packVideos` (R4)
 - `scripts/courses.mjs:29` and `:57` — `packs[]` in the validation and in the public file (R5)
 - `apps/web/src/lib/config.ts` — `ajuda.url` in the public config (R7)
 - `apps/web/src/lib/seo.ts:8` — routes in the sitemap; `apps/web/src/lib/i18n/texts/packs.ts` — texts (R12)

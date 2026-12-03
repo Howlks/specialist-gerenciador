@@ -5,7 +5,7 @@ import { setupCode } from '@/lib/codes'
 
 export const managerAddress = (port: number) => `http://127.0.0.1:${port}/`
 export const installLink = (ids: readonly string[], port: number) => managerAddress(port) + '?instalar=' + ids.map(encodeURIComponent).join(',')
-export const setupLink = (ids: readonly string[], prefix: string, port: number) => managerAddress(port) + '?codigo=' + encodeURIComponent(setupCode(ids, prefix))
+export const setupLink = (ids: readonly string[], port: number) => managerAddress(port) + '?codigo=' + encodeURIComponent(setupCode(ids))
 /** The usual path to remove or disable: the manager shows the confirmation. */
 export const actionLink = (action: 'remover' | 'desligar', ids: readonly string[], port: number) => managerAddress(port) + `?${action}=` + ids.map(encodeURIComponent).join(',')
 

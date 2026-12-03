@@ -4,41 +4,42 @@
 
 ## What it does
 
-`node scripts/validate.mjs` checks that `data/catalogo.json` is consistent before the site is generated. It is the first step of `npm test` and runs inside `data.mjs`. It enforces content rules (videos, preview, warnings, filters) that the core does not enforce, but it does not enforce everything the core enforces.
+`node scripts/validate.mjs` checks that `data/catalogo.json` is consistent before the site is generated. It is the first step of `npm test` and runs inside `data.mjs`. It enforces content rules (videos, preview, warnings, filters) that the core does not enforce. It does not repeat every core rule (a safe `dir`, non-empty `pkgs` and `env`, `versao`, the type of `limiteEstrelas`): the data build also runs the core validation on the public catalog, the same one a downloaded catalog goes through, so the build refuses everything the terminal, the manager and the connector would refuse (`operations/data-pipeline.md` R3).
 
 ## Rules
 
-R1. Item, required fields: `id`, `name`, `repo`, `kind`, `cats`, `env`, `sub`, `what`, `lvl`, `i`, `run`. Missing or empty text is an error.
+R1. Item, required fields: `id`, `name`, `repo`, `kind`, `cats`, `env`, `sub`, `what`, `lvl`, `i`, `run`. Missing or empty text is an error. When the catalog has `en.niveis`, `lvl` must be one of its keys (`core/catalog-format.md` R13).
 R2. Item and pack id: `^[a-z0-9][a-z0-9._-]{0,63}$`, unique, and never starting with `sa-`, `pac-` or `plug-` (in any case).
 R3. `repo` in the `dono/nome` format. `kind`, `cats`, `env` and `need` must exist in the top-level lists (`tipos`, `categorias`, `ambientes`, `prerequisitos`).
-R4. Every repository must have an entry in `data/estatisticas.json`.
+R4. Every repository must have an entry in `data/estatisticas.json` with an integer `estrelas`: an empty entry (a repository never found) is refused, so an item is never published with 0 stars by mistake.
 R5. Each prerequisite needs an explanation in `prerequisitosInfo`. The explanation in `en.prerequisitosInfo` is only required when the catalog has `en.prerequisitos`.
 R6. `poderes` and `en.poderes`: 2 to 4 sentences, up to 120 characters each.
-R7. Install by type: `cmd` with a non-empty list; `one` with `win` and `mac` as text, at least one of them with a command (an empty line means no command for that system: `core/catalog-validate-download.md` R21); `open` with some https page; `info` with a message; `pip` with `dir` and `pkgs` as text; `repo` and `skilldir` with an https `url` and `dir` as text.
+R7. Install by type: `cmd` with a non-empty list; `one` with `win` and `mac` as text, non-empty for every system the item supports in `os` (`mac` serves Mac and Linux), and at least one of them with a command (an empty line means no command for that system, so that system must be `0` in `os`: `core/catalog-validate-download.md` R21); `open` with some https page; `info` with a message; `pip` with `dir` and `pkgs` as text; `repo` and `skilldir` with an https `url` and `dir` as text.
 R8. `deps` and `req.from` point to items that exist.
 R9. Advanced use (item and pack): `avancado` can only be `1` or `true`; `risco` is required, 20 to 500 characters, with `en.risco`; `rede` only on an item, with `en.rede`, also 20 to 500. `risco` or `rede` without `avancado` is an error.
-R10. Videos (item and pack): 1 to 6; YouTube or Instagram `url`; `titulo` and `criador` up to 200 characters; `canal` from the same service; `verificado` (YYYY-MM-DD); `idioma` `pt` or `en`; no repeats and no unknown key. The old `video` field on the item is an error.
-R11. Preview (item and pack): only the keys `antes`, `depois`, `tarefa`, `tarefaEn`, `clipe` and `credito`. `antes` and `depois` different, webp, avif, png or jpg image at `/previas/<pasta>/<arquivo>`, where folder and file follow the id format (the folder does not have to be the item id); up to 400 KB; `antes`, `depois` and `clipe` with `alt` and `altEn` (10 to 300); `tarefa` and `tarefaEn` (20 to 500); `clipe` optional, mp4 or webm up to 3 MB, with integer `segundos` from 1 to 20; `credito.autor` up to 120 characters and `credito.licenca` from the list; a license other than `proprio` requires an https `fonte`. The file must exist in `apps/web/public`. The clip length is the declared `segundos`; the file itself is not measured.
+R10. Videos: 1 to 6 on an item, 1 to 4 on a pack (`MAX_PACK_VIDEOS` from the core, the most the pack card shows); YouTube or Instagram `url`; `titulo` and `criador` up to 200 characters; `canal` from the same service; `verificado` (YYYY-MM-DD); `idioma` `pt` or `en`; no repeats and no unknown key. The old `video` field on the item is an error.
+R11. Preview (item and pack): only the keys `antes`, `depois`, `tarefa`, `tarefaEn`, `clipe` and `credito`. `antes` and `depois` with different `src` and different content (SHA-256 of the files), webp, avif, png or jpg image at `/previas/<id>/<arquivo>`, where the folder is the item or pack id and the file follows the id format (the clip too); up to 400 KB; `antes`, `depois` and `clipe` with `alt` and `altEn` (10 to 300); `tarefa` and `tarefaEn` (20 to 500); `clipe` optional, mp4 or webm up to 3 MB, with integer `segundos` from 1 to 20; `credito.autor` up to 120 characters and `credito.licenca` from the list; a license other than `proprio` requires an https `fonte`. The file must exist in `apps/web/public`. The clip length is the declared `segundos`; the file itself is not measured.
 R12. Filters: `usos` and `alvos` as a non-empty list, no repeats, with values from `packages/core/src/filters.ts`; `acesso` from the list there; `offline` 0, 1, `true` or `false`; `disco` a number greater than 0 and up to 2000 (GB).
 R13. Pack: `name`, `goal`, non-empty `mods` with items that exist, known `tema` (when the catalog has `temas`), no `rede`.
 R14. Error: prints the list and exits with 1. Success: prints the count of projects and packs.
+R15. A catalog without the top-level lists (`itens`, `pacotes`) or maps (`tipos`, `categorias`, `ambientes`, `prerequisitos`), with an item or pack that is not an object, or stats without `repos` is reported as errors, never as an exception; the other checks only run once the shape is right.
 
 ## Files
 
-- `scripts/validate.mjs:151` — `validateCatalog`
-- `scripts/validate.mjs:26` — `validateId`; `:35` — `validateAdvanced`
-- `scripts/validate.mjs:68` — `validatePreview`; `:109` — `validateVideos`; `:136` — `validateFilters`
+- `scripts/validate.mjs:205` — `validateCatalog`
+- `scripts/validate.mjs:38` — `validateId`; `:47` — `validateAdvanced`; `:25` — `validateOneLines`
+- `scripts/validate.mjs:92` — `validatePreview`; `:148` — `validateVideos`; `:175` — `validateFilters`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
-- `scripts/data.mjs:61` — runs the validation in the data build
+- `scripts/data.mjs:67` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — inconsistent catalog stops the build, advanced use, ids and filters
-- `apps/web/test/media.test.tsx` — preview (`:29-46`), videos and the old `video` field, and the whole catalog passing the rules (`:133-137`)
+- `apps/web/test/data.test.ts` — inconsistent catalog stops the build, a public catalog the core refuses stops it too, advanced use, ids, filters, `lvl` (R1) and a catalog without its lists reported, not thrown (R15)
+- `packages/core/test/core.test.ts:324` — the `one` rule of R7: an empty line only for a system off in `os`
+- `apps/web/test/media.test.tsx` — preview (`:29-67`, with the folder named after the id and the content check of R11), videos and the old `video` field, and the whole catalog passing the rules (`:167-171`)
 - `npm test` runs the script on the real catalog
 
 ## Known failures
 
-- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:159`, `:166`, `:187`).
-- There are two validations with different rules (this one and the core one). Only the core enforces a safe `dir` and non-empty `pkgs` in pip/repo/skilldir, non-empty `env`, `versao` and the type of `limiteEstrelas` (`packages/core/src/catalog.ts:44-48`, `:58-63`, `:79`). A downloaded catalog only goes through the core one.
+None.

@@ -13,6 +13,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_REPO = "Howlks/specialist-gerenciador";
 const MAX_PAGES = 5;
 const PER_PAGE = 50;
+// GitHub allows up to 100 labels on an issue: reading them all keeps "pack" from being cut off the list.
+const MAX_LABELS = 100;
 
 /** "owner/repo" from the config (accepts the GitHub address); empty or invalid uses the project's repository. */
 export function repository(config) {
@@ -21,8 +23,12 @@ export function repository(config) {
   return m ? m[1] : DEFAULT_REPO;
 }
 
-/** The first setup code in the issue text (the form puts it in "Código do setup"). */
-export const issueCode = (body) => (String(body || "").match(/\b(?:SA|PLUG|PAC)-[A-Za-z0-9_-]+/i) || [""])[0];
+/**
+ * The first setup code in the issue text (the form puts it in "Código do setup"). Same shape the core reads
+ * (base64url or standard base64 with "+", "/" and "="), and the prefix must not continue a word or another code
+ * ("SAP-x" or "ab-SA-x" is not a code).
+ */
+export const issueCode = (body) => (String(body || "").match(/(?<![A-Za-z0-9_-])(?:SA|PLUG|PAC)-[A-Za-z0-9_+/-]+={0,2}/i) || [""])[0];
 
 const cleanTitle = (t) =>
   String(t || "")
@@ -70,7 +76,7 @@ const QUERY = `query($owner: String!, $name: String!, $cursor: String) {
         number title url createdAt body lastEditedAt
         author { login avatarUrl }
         editor { login }
-        labels(first: 20) { nodes { name } }
+        labels(first: ${MAX_LABELS}) { nodes { name } }
         userContentEdits(last: 50) { nodes { editedAt editor { login } } }
         timelineItems(last: 100, itemTypes: [LABELED_EVENT, RENAMED_TITLE_EVENT]) {
           nodes {

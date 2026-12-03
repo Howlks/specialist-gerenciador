@@ -35,6 +35,20 @@ describe('community showcase (scripts/community.mjs)', () => {
     expect(v.packs.find((p: { numero: number }) => p.numero === 6).autor).toEqual({ login: '', avatar: '' })
     expect(JSON.stringify(v)).not.toMatch(/IA no PC|nao-existe/)
   })
+  it('reads a code in standard base64 whole, and not a prefix inside another word (setup-codes R5)', () => {
+    // 'ollama,open-webui>?' in standard base64 has '+', '/' and the '=' padding.
+    const standard = 'SA-' + Buffer.from('ollama,open-webui>?').toString('base64')
+    expect(standard).toMatch(/[+/]/)
+    expect(standard).toMatch(/=$/)
+    expect(issueCode(`### Código do setup\n\n${standard}\n\nfim`)).toBe(standard)
+    expect(issueCode('texto SA-ab+c/d== fim')).toBe('SA-ab+c/d==')
+    const both = 'SA-' + Buffer.from('ollama,open-webui').toString('base64')
+    expect(both).toMatch(/=$/)
+    expect(buildCommunity([issue(9, { body: `Código: ${both}` })], exists).packs[0].itens).toEqual(['ollama', 'open-webui'])
+    expect(issueCode('SAP-abc-SA-defg')).toBe('')
+    expect(issueCode('xSA-abc')).toBe('')
+    expect(issueCode('(SA-abc)')).toBe('SA-abc')
+  })
   it('repository from the config or the default', () => {
     expect(repository({ comunidade: { repositorio: '' } })).toBe('Howlks/specialist-gerenciador')
     expect(repository({ comunidade: { repositorio: 'https://github.com/fulano/x' } })).toBe('fulano/x')
@@ -86,6 +100,11 @@ describe('community showcase (scripts/community.mjs)', () => {
     expect(requests[0]!.query).toContain('labels: ["aprovado"]')
     expect(requests[1]!.variables.cursor).toBe('c1')
     expect(auth).toEqual(['Bearer tk', 'Bearer tk'])
+    // Every label of the issue comes (GitHub allows up to 100): "pack" after the 20th still counts.
+    expect(requests[0]!.query).toContain('labels(first: 100)')
+    const many = [...Array.from({ length: 24 }, (_, i) => `rotulo-${i}`), 'aprovado', 'pack']
+    const withMany = (async () => Response.json({ data: { repository: { issues: { pageInfo: { hasNextPage: false }, nodes: [no(8, many)] } } } })) as unknown as typeof fetch
+    expect((await searchIssues('dono/repo', { token: 'tk', f: withMany })).map((i: { number: number }) => i.number)).toEqual([8])
     await expect(searchIssues('dono/repo', { f })).rejects.toThrow(/GITHUB_TOKEN/)
     await expect(searchIssues('dono/repo', { token: 'tk', f: (async () => new Response('', { status: 403 })) as unknown as typeof fetch })).rejects.toThrow(/403/)
     await expect(searchIssues('dono/repo', { token: 'tk', f: (async () => Response.json({ errors: [{ message: 'sem acesso' }] })) as unknown as typeof fetch })).rejects.toThrow(/sem acesso/)

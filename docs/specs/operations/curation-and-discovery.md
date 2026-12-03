@@ -45,7 +45,7 @@ R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.
 - `scripts/discover.mjs:17` — `searches`; `:45` — `pickSections`, candidate filter; `:82` — `outcome`, exit code
 - `scripts/security-rules.mjs:123` — findings `arquivado`, `parado` and `novo`
 - `scripts/public-catalog.mjs:32` — risk becomes advanced use; `:61` — leaves the packs
-- `scripts/validate.mjs:35` — advanced use rule
+- `scripts/validate.mjs:47` — advanced use rule
 - `packages/core/src/filters.ts:449` — new projects hidden and support filter on the site
 - `packages/cli/src/commands/catalog.ts:41` — new projects hidden in the terminal
 - `.github/workflows/descobrir-projetos.yml` — Action

@@ -1,6 +1,6 @@
 # Catalog security
 
-> Status: partial · Area: operations
+> Status: ready · Area: operations
 
 ## What it does
 
@@ -42,7 +42,7 @@ R18. The scan runs three repositories at a time. `git ls-remote` and each `git c
 
 ## Files
 
-- `scripts/security-rules.mjs` — `checkInstallation`, `buildSecurity`, `scanFile`, `packagesOf`, `packagesInFile`, `packageFindings`, `hookFindings`, `packagesByRepo`, `rescanRecord`
+- `scripts/security-rules.mjs` — `FINDING_IDS` (`:381`, every finding id, from `FINDING_LEVEL`), `checkInstallation`, `buildSecurity`, `scanFile`, `packagesOf`, `packagesInFile`, `packageFindings`, `hookFindings`, `packagesByRepo`, `rescanRecord`
 - `scripts/security.mjs` — `scanRepo`, `queryPackage`, `checkPackages`, `conferir`
 - `scripts/public-catalog.mjs` — `sealOf`, `gateRisk`, `effectiveLevel`, `noRisk`
 - `.github/workflows/seguranca.yml` — scheduled or manual run (writes) and pull request (refuses risk)
@@ -51,9 +51,9 @@ R18. The scan runs three repositories at a time. `git ls-remote` and each `git c
 ## Tests
 
 - `tests/test-security.mjs` — install rules, instructions, download and run, packages (a git or URL address is not a package; a package with no answer keeps its findings; a clone error keeps the package findings; a package no longer cited loses its findings: `tests/test-security.mjs:217`), risk gate (pack with more than one item, and a pack with all items at risk), seal
-- `apps/web/test/texts.test.ts` — the 22 ids in `apps/web/src/lib/i18n/security-ids.ts` have text on the site
+- `apps/web/test/texts.test.ts` — the 22 ids in `apps/web/src/lib/i18n/security-ids.ts` are exactly `FINDING_IDS` and have text on the site
 - `apps/manager/tests/agent/confirmation.test.ts:166` — the agent refuses to install an advanced item without the "li os avisos" mark, even with the window key (R14)
 
 ## Known failures
 
-- The text test compares against a hand-made copy of the ids (`apps/web/src/lib/i18n/security-ids.ts`), not against `FINDING_LEVEL`; no test checks the manager's `sega.<id>` keys.
+- Waits on the manager: no test checks that every `FINDING_IDS` id has a `sega.<id>` text in Portuguese and English in the manager (`apps/manager/src/interface/src/i18n/*/base.ts`). The site side is tested.

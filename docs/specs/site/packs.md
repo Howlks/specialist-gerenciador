@@ -39,7 +39,7 @@ R23. At build time, a pack without `avancado` loses its at-risk items. A pack wh
 - `packages/core/src/filters.ts:217` — pack attributes; `:476` sort order
 - `apps/web/src/features/advanced/AdvancedNotice.tsx` — advanced use warning
 - `apps/web/src/features/layout/UrlEffects.tsx:51` — `?pack=`
-- `packages/core/src/media.ts:66` — pack videos
+- `packages/core/src/media.ts:69` — pack videos
 - `scripts/public-catalog.mjs:32` — risk becomes advanced (`gateRisk`); `:61` — leaves the regular packs or makes the pack advanced (`noRisk`)
 
 ## Tests

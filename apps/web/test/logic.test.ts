@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { decodeCode as decodeCore } from '@specialist-agent/core/codes'
+import { decodeCode as decodeCore, encodeSetup } from '@specialist-agent/core/codes'
+import { buildPublicConfig } from '@/lib/config'
 import { pcKnown as corePcKnown, verdict as coreVerdict } from '@specialist-agent/core/hardware'
 import { ITEMS, STAR_THRESHOLD, PACKS, itemById } from '@/lib/catalog'
 import { setupCode, codeIds } from '@/lib/codes'
@@ -22,8 +23,9 @@ import { installCommand, managerAddress, installLink, setupLink, hasAgent } from
 import { EN, PT, pc } from './support'
 
 describe('setup codes', () => {
-  it('round-trips with the config prefix and accepts the old ones', () => {
-    const c = setupCode(['ollama', 'open-webui'], 'SA')
+  it('round-trips with the core SA- prefix and accepts the old ones', () => {
+    const c = setupCode(['ollama', 'open-webui'])
+    expect(c).toBe(encodeSetup(['ollama', 'open-webui']))
     expect(c.startsWith('SA-')).toBe(true)
     expect(codeIds(c)).toEqual(['ollama', 'open-webui'])
     expect(decodeCore(c)).toEqual(['ollama', 'open-webui'])
@@ -33,7 +35,11 @@ describe('setup codes', () => {
   })
   it('app links to install and to a setup', () => {
     expect(installLink(['a', 'b'], 47821)).toBe('http://127.0.0.1:47821/?instalar=a,b')
-    expect(setupLink(['ollama'], 'SA', 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
+    expect(setupLink(['ollama'], 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
+    expect(decodeCore(new URL(setupLink(['ollama', 'comfyui'], 47821)).searchParams.get('codigo'))).toEqual(['ollama', 'comfyui'])
+  })
+  it('the config has no code prefix: a custom marca.prefixoCodigo is ignored (setup-code-and-sharing R1)', () => {
+    expect(buildPublicConfig({ marca: { prefixoCodigo: 'XYZ' } }).marca).not.toHaveProperty('prefixoCodigo')
     expect(managerAddress(47822)).toBe('http://127.0.0.1:47822/')
   })
 })

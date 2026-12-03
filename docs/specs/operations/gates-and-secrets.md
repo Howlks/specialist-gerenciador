@@ -49,16 +49,16 @@ R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) ru
 - `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`seguranca.yml:43` only on the schedule)
 - `.github/workflows/lancar-versao.yml:44,203` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
-- `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:44-80` — what the site reads and hides
+- `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:50-86` — what the site reads and hides
 - `scripts/feed-app.mjs:22-38`, `scripts/courses.mjs:99-109` — agent feed and course check
 - `data/config.json` — public configuration; `docs/PUBLISHING.md` — how to turn it on
 
 ## Tests
 
-- `packages/core/test/core.test.ts:320-342` — `SPECIALIST_CATALOG_URL` and http refused (R9)
+- `packages/core/test/core.test.ts:320-347` — `SPECIALIST_CATALOG_URL` and http refused (R9)
 - `packages/cli/test/cli.test.ts:51-59` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
 - `packages/core/test/controller-adapters.test.ts:88-202` — `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH` (R14)
-- `apps/web/test/data.test.ts:84-85,112-119`, `components.test.tsx:87-100` — `service_role` refused, support and giscus (R15, R20)
+- `apps/web/test/data.test.ts:93-94,121-128`, `components.test.tsx:64-109` — `service_role` refused, support and giscus (R15, R20)
 - `apps/web/test/export.test.ts:79` — the generated site does not carry `supabaseAnonKey` (R20)
 - The workflows (R1 to R5, R17 to R19) have no test.
 

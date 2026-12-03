@@ -38,7 +38,7 @@ R18. The item name closes the window and opens its drawer. With the window close
 
 ## Tests
 
-- `apps/web/test/logic.test.ts:186` — right pack in both languages, extra items outside the pack and nothing when nothing matches
+- `apps/web/test/logic.test.ts:194` — right pack in both languages, extra items outside the pack and nothing when nothing matches
 - No test of the weights, the tie-breaks or the result window.
 
 ## Known failures

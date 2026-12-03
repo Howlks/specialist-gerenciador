@@ -44,5 +44,5 @@ R13. A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0
 - There is no link between a pack and a context controller profile: installing a pack does not turn on the theme's profile.
 - The chosen theme does not go to the URL.
 - suspected: a pack with no item in the catalog shows as "Pack completo" (Pack complete) with "0 de 0" (0 of 0) (`apps/manager/src/interface/src/features/packs/PacksScreen.tsx:28`, `:54`).
-- suspected: a pack whose own `videos` are all invalid shows 0 videos and does not use the items' videos (`packages/core/src/media.ts:67`).
+- suspected: a pack whose own `videos` are all invalid shows 0 videos and does not use the items' videos (`packages/core/src/media.ts:70`).
 - suspected: a pack with a theme missing from `catalog.temas` gets no chip and disappears when filtering (`apps/manager/src/interface/src/features/packs/PacksScreen.tsx:75`).

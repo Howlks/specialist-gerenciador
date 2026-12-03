@@ -35,8 +35,8 @@ R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the dis
 - `apps/web/src/features/setup/MySetup.tsx:62` — clear, undo and share
 - `apps/web/src/features/setup/SetupGroups.tsx:23` — groups
 - `apps/web/src/features/setup/SetupRow.tsx:89` — unplug from the row
-- `apps/web/src/features/setup/InstallPanel.tsx:17` — warnings and panel
-- `apps/web/src/features/setup/Scripts.tsx:37` — scripts and disclaimer
+- `apps/web/src/features/setup/InstallPanel.tsx:18` — warnings and panel
+- `apps/web/src/features/setup/Scripts.tsx:38` — scripts and disclaimer
 - `apps/web/src/features/app/AppCard.tsx:40` — manager card
 - `apps/web/src/features/layout/Ruler.tsx:16` — ruler, mounted only in `apps/web/src/features/layout/Frame.tsx:45`
 - `apps/web/src/features/layout/Header.tsx:40` — count in the header
@@ -48,4 +48,4 @@ R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the dis
 
 ## Known failures
 - The context weight is the sum of a manual catalog field, not a token measurement.
-- suspected: on a phone with the agent published, the scripts come collapsed even without the manager card. `apps/web/src/features/setup/InstallPanel.tsx:94` uses `useHasApp`, which does not check the phone; `useOnPhone` exists in `apps/web/src/features/app/useHasApp.ts:20`.
+- suspected: on a phone with the agent published, the scripts come collapsed even without the manager card. `apps/web/src/features/setup/InstallPanel.tsx:95` uses `useHasApp`, which does not check the phone; `useOnPhone` exists in `apps/web/src/features/app/useHasApp.ts:20`.
