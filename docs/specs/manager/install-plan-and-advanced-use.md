@@ -33,21 +33,21 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 ## Files
 
 - `apps/manager/src/interface/src/features/plan/PlanModal.tsx:18` — plan content
-- `apps/manager/src/interface/src/features/plan/planWarnings.ts:6` — warnings text; `apps/manager/src/agent/ops.ts:82` — the core warnings in the plan
+- `apps/manager/src/interface/src/features/plan/planWarnings.ts:6` — warnings text; `apps/manager/src/agent/ops.ts:83` — the core warnings in the plan
 - `apps/manager/src/interface/src/features/advanced/AdvancedNotice.tsx:10` — warnings of the drawer, the pack card and the plan (with the checkbox, line 55)
 - `apps/manager/src/interface/src/lib/catalog.ts:14` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/manager/src/agent/rpc.ts:129` — `plan`; `:133` — `install`, with the "li os avisos" check; `:317` — `planFingerprint`, the `firma` of R20
-- `apps/manager/src/agent/ops.ts:56` — plan in the agent
+- `apps/manager/src/agent/rpc.ts:134` — `plan`; `:138` — `install`, with the "li os avisos" check; `:333` — `planFingerprint`, the `firma` of R20
+- `apps/manager/src/agent/ops.ts:57` — plan in the agent
 
 ## Tests
 
 - `apps/manager/tests/interface/app.test.tsx` — plan, confirmation and Fila (Activity); mark on the item card and checkbox in the plan; marked pack with a lone item.
 - `apps/manager/tests/interface/advanced.test.ts` — advanced-use packs in the plan (whole, exclusive item, partly installed); the pack mark, which counts only items with their own mark, gives the same result as counting the item mark of R11, in a made-up case and on every pack of the catalog (R18).
-- `apps/manager/tests/agent/confirmation.test.ts:166` — advanced-use `install` without the check fails with `avisos` and creates no job; with the check, it runs (R20).
+- `apps/manager/tests/agent/confirmation.test.ts:210` — advanced-use `install` without the check fails with `avisos` and creates no job; with the check, it runs (R20).
 - `apps/manager/tests/agent/confirmation.test.ts`, `apps/manager/tests/agent/install-plan.test.ts` and `apps/manager/tests/interface/window.test.tsx` — a plan changed between `plan` and `install` fails with 400 and creates no job, the same plan runs, a call without `firma` runs; the real plan's `firma` is stable and changes with the commands; the window shows the new plan in the same modal (R20).
-- `apps/manager/tests/interface/window.test.tsx:112` — confirming with 403 does not go to the Fila (Activity) screen, and the call carries the check (R19).
+- `apps/manager/tests/interface/window.test.tsx:127` — confirming with 403 does not go to the Fila (Activity) screen, and the call carries the check (R19).
 - `apps/manager/tests/interface/install-plan.test.tsx` — risk, `none`, PyTorch and new-project warnings with the catalog's limit; the drawer's "popular" point with the limit, in both languages (R6); icon name of each prerequisite for the screen reader (R5).
 - `apps/manager/tests/agent/install-plan.test.ts` — the agent's plan carries the core warnings (R6).
 - `apps/manager/tests/interface/requests-and-modals.test.tsx` — closing the plan of the pending request with source `app` discards it; the URL one does not; the one from a pending request that fails discards and the one from a click in the window does not (R21); the answer that arrives after closing does not reopen or replace another modal, and the error does not close someone else's modal; Esc or a click outside closes the loading plan (R3).

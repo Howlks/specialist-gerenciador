@@ -253,6 +253,13 @@ export interface Feed {
   cursos?: boolean
 }
 
+/** The app's own trash: removed folders kept by the app and orphan .zip files of the web screen (files-on-disk.md R15). */
+export interface OwnTrashInfo {
+  /** How many removed folders and orphan .zip files. */
+  items: number
+  bytes: number
+}
+
 export interface Registry {
   versao: number
   items: Record<string, { at: string; via: string }>
@@ -318,7 +325,8 @@ export interface AppUpdateState {
   falha?: 'procura' | 'download' | 'fila' | 'ruim' | null
 }
 
-export type AccountErrorCode = 'sem-login' | 'cancelado' | 'tempo' | 'negado' | 'rede' | 'google' | 'config'
+/** `disco`: signing out could not delete the vault, so the user stays signed in. */
+export type AccountErrorCode = 'sem-login' | 'cancelado' | 'tempo' | 'negado' | 'rede' | 'google' | 'config' | 'disco'
 
 export interface AccountUser {
   nome: string

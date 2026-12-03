@@ -35,7 +35,7 @@ R10. The community showcase takes the first code out of the issue text with the 
 - `packages/core/test/isomorphic.test.ts` — the code equals the base64url of Node's `Buffer`, another prefix, invalid shape (`SA-***`)
 - `apps/web/test/data.test.ts:148-165` — R7, and `isSetupCode('sa-tools')` true
 - `packages/core/test/link.test.ts` — `SA-` code in the links; `PLUG-` rejected in the link
-- `apps/manager/tests/agent/versions.test.ts:53` — the code of the previous versions goes back to the ids
+- `apps/manager/tests/agent/versions.test.ts:52` — the code of the previous versions goes back to the ids
 - `apps/web/test/community.test.ts` — `issueCode` with standard base64 and with a prefix glued to another word (R10)
 - No test: base64 that does not decode (`SA-A`) and empty list (R5), empty piece and spaces around the id (R8), and R9.
 

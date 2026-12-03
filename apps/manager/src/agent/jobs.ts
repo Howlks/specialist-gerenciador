@@ -26,13 +26,16 @@ export type StepOutcome = { ok?: boolean; approval?: Approval } | null | undefin
 
 /** Step with a function: runs in the main process and never goes to the window. */
 export interface RunStep extends JobStep {
-  run?: (log: Log, job: Job, answer?: string) => Promise<StepOutcome> | StepOutcome
+  /** `signal` aborts when the job is cancelled: a step that is still deciding what to do stops there. */
+  run?: (log: Log, job: Job, answer?: string, signal?: AbortSignal) => Promise<StepOutcome> | StepOutcome
 }
 
 interface InternalJob extends Omit<Job, 'steps'> {
   steps: RunStep[]
   meta: Record<string, unknown>
   answer?: ((value: string | null) => void) | null
+  /** Aborted by the cancel (R13). */
+  abort: AbortController
 }
 
 /** Strips terminal color and cursor codes (they are unreadable in the window). */
@@ -50,7 +53,8 @@ const LIVE: readonly string[] = ['queued', 'running', 'waiting']
 export interface JobsOptions {
   exec: ExecLike
   emit?: (job: Job) => void
-  onDone?: (job: Job) => unknown
+  /** After each job, with the meta it was created with (the request source, for the log). */
+  onDone?: (job: Job, meta: Record<string, unknown>) => unknown
   openUrl?: (url: string) => void
 }
 
@@ -108,7 +112,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     }
     if (s.cwd && !existsSync(s.cwd)) mkdirSync(s.cwd, { recursive: true })
     if (s.k === 'fn') {
-      const r = await s.run?.(out, pub(j))
+      const r = await s.run?.(out, pub(j), undefined, j.abort.signal)
       if (r?.approval) return { approval: r.approval }
       return r?.ok ? true : !!s.lenient
     }
@@ -164,13 +168,19 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
         }, APPROVAL_MS)
       })
       if (wait) clearTimeout(wait)
+      // Only the sha256 the window showed is an acceptance: any other text goes nowhere near `--accept-command`.
+      const shown = j.approval?.sha256
       j.answer = null
       j.approval = null
       // Cancelling during the wait keeps the job cancelled.
       if ((j.state as string) === 'canceled') return false
       j.state = 'running'
       if (!answer) return false
-      const next = await s.run?.((c) => log(j, c), pub(j), answer)
+      if (answer !== shown) {
+        log(j, '! Aprovação com outro código: negado. / Approval with a different code: denied.')
+        return false
+      }
+      const next = await s.run?.((c) => log(j, c), pub(j), answer, j.abort.signal)
       r = next?.approval ? { approval: next.approval } : !!next?.ok
     }
     return r
@@ -222,7 +232,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     j.endedAt = new Date().toISOString()
     send(j)
     try {
-      await onDone(pub(j))
+      await onDone(pub(j), j.meta)
     } catch {
       // what comes after (rescan, warning) cannot block the queue
     }
@@ -245,9 +255,13 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
 
   /** steps: [{k, label, ...}]. targets: ids or keys involved (for the window to show). */
   function add({ kind, title, steps, targets = [], meta = {} }: { kind: JobKind; title: string; steps: RunStep[]; targets?: string[]; meta?: Record<string, unknown> }): Job {
+    // The same action confirmed twice (a modal left open in another window, a double click): a job still to run, or running,
+    // of the same kind that already covers every item is the one returned. A second removal of the same folder never queues.
+    const same = targets.length ? jobs.find((x) => LIVE.includes(x.state) && x.kind === kind && targets.every((t) => x.targets.includes(t))) : undefined
+    if (same) return pub(same)
     const j: InternalJob = {
       id: `j${Date.now().toString(36)}${(++seq).toString(36)}`, kind, title, targets, meta, steps: steps.map((s) => ({ ...s, state: 'queued' })),
-      state: 'queued', log: [], results: {} as Record<string, JobResult>, approval: null, createdAt: new Date().toISOString(),
+      state: 'queued', log: [], results: {} as Record<string, JobResult>, approval: null, createdAt: new Date().toISOString(), abort: new AbortController(),
     }
     jobs.unshift(j)
     for (let i = jobs.length - 1; i >= 0 && jobs.length > MAX_JOBS; i--) if (!LIVE.includes(jobs[i]!.state)) jobs.splice(i, 1)
@@ -265,12 +279,13 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       // Left the queue without running: what comes after every job (the rescan, which removes the stored version of the update
       // that did not happen) runs too.
       Promise.resolve()
-        .then(() => onDone(pub(j)))
+        .then(() => onDone(pub(j), j.meta))
         .catch(() => undefined)
       return true
     }
     if (j.state === 'running' || j.state === 'waiting') {
       j.state = 'canceled'
+      j.abort.abort()
       j.answer?.(null)
       // Only this job's processes: what was opened outside the queue (the scan, the update check) goes on.
       if (exec.matarGrupo) exec.matarGrupo(j.id)

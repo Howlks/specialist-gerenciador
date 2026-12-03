@@ -10,6 +10,7 @@ import type {
   Hardware,
   Job,
   OpenTarget,
+  OwnTrashInfo,
   Plan,
   PlanRequest,
   Progress,
@@ -65,6 +66,12 @@ export interface SaCalls {
   accountFocus(): Promise<AccountState>
   accountErase(): Promise<AccountState>
   accountDismiss(itemId: string): Promise<AccountState>
+  /** Only the calling window keeps its key; every other window enters again. Returns how many keys were dropped. */
+  revokeWindows(): Promise<number>
+  /** Size of the app's own trash (removed folders it kept and orphan .zip files). */
+  trashInfo(): Promise<OwnTrashInfo>
+  /** Deletes for good what is in the app's own trash; returns what is left. */
+  emptyTrash(): Promise<OwnTrashInfo>
 }
 
 export interface SaEvents {
@@ -98,6 +105,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   pickFolder: true, decode: true, dismissRequest: true, webList: true, webExport: true, webForget: true,
   updateCheck: true, updateDownload: true, updateInstall: true,
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
+  revokeWindows: true, trashInfo: true, emptyTrash: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

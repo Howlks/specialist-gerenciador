@@ -41,14 +41,14 @@ R21. The computer snapshot that goes to Drive leaves out what is linked to a pri
 
 - `packages/core/src/catalogo-privado.ts` (new) — `validarUrlPrivada` (R1) and `juntarPrivado`: dictionaries, check, ids, `privado: true` and dropped fields (R9 to R13)
 - `packages/core/src/node/privado.ts` (new) — reads `privado.json` and the folder's `catalog.json`, with the 5 MB limit (R4, R9)
-- `packages/core/src/catalog.ts:260` — `isNew` false for private (R16); `packages/core/src/plan.ts:160` — private items warning
+- `packages/core/src/catalog.ts:260` — `isNew` false for private (R16); `packages/core/src/plan.ts:167` — private items warning
 - `packages/cli/src/commands/privado.ts` (new); `packages/cli/src/args.ts:9`, `:11`, `:78` and `packages/cli/src/run.ts:76` — command, alias `private` and `sim` flag (R1 to R8)
 - `packages/cli/src/pro/repo.ts:46` — extract `syncGit(url, dir, env)`; `syncProRepo` calls it with the address from `:56` and does not change. The folder comes as a parameter, because `PRO_DIR` (`:20`) uses the real folder
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` and `getCatalog` merge (R14)
 - `packages/cli/src/commands/catalog.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — mark, `--todos` and code without private ones (R15 to R17); `packages/cli/src/mcp/tools.ts` — `private` (R15)
-- `apps/manager/src/agent/controller.ts:64`, `:234`; `apps/manager/src/agent/catalog.ts:25`; `apps/manager/src/agent/rpc.ts:89`, `:107` — reading, new merge, `boot` and `scan` (R18)
+- `apps/manager/src/agent/controller.ts:69`, `:239`; `apps/manager/src/agent/catalog.ts:29`; `apps/manager/src/agent/rpc.ts:94`, `:112` — reading, new merge, `boot` and `scan` (R18)
 - `apps/manager/src/agent/account/snapshot.ts:8` — `installedMap` without private ones (R21)
-- `apps/manager/src/interface/src/lib/catalog.ts:56`, `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24`, `packages/core/src/plan.ts:175` — mark and warning (R19)
+- `apps/manager/src/interface/src/lib/catalog.ts:56`, `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24`, `packages/core/src/plan.ts:182` — mark and warning (R19)
 
 ## Tests
 
@@ -66,9 +66,9 @@ R21. The computer snapshot that goes to Drive leaves out what is linked to a pri
 - The computer snapshot sends the name and id of everything linked to a catalog item (`apps/manager/src/agent/account/snapshot.ts:11-12`).
 - `combos` prints the code with all the `mods` (`packages/cli/src/commands/combos.ts:46`); an id that another person's catalog does not have is dropped by the reader (`packages/core/src/resolve.ts:41`).
 - The connector reads the catalog once, at startup (`packages/cli/src/mcp/server.ts:63`).
-- suspected: a private item with the same `repo` as a public one makes both links ambiguous and the installed thing loses its `itemId`, because `one` only accepts a single answer (`apps/manager/src/agent/catalog.ts:125`, `:136`; `scan-installed.md` R9).
+- suspected: a private item with the same `repo` as a public one makes both links ambiguous and the installed thing loses its `itemId`, because `one` only accepts a single answer (`apps/manager/src/agent/catalog.ts:137`, `:148`; `scan-installed.md` R9).
 - suspected: `git pull --ff-only` on a shallow clone fails if the remote history is rewritten, and the command goes on with the old copy, with only a warning (`packages/cli/src/pro/repo.ts:52-53`).
-- It is built in two deliveries: first R1 to R17 (terminal, check and connector), then R18 to R21 (manager). Until the second, `open_in_app` returns `unknown` for a private id, because the agent does not know it (`apps/manager/src/agent/controller.ts:228`).
+- It is built in two deliveries: first R1 to R17 (terminal, check and connector), then R18 to R21 (manager). Until the second, `open_in_app` returns `unknown` for a private id, because the agent does not know it (`apps/manager/src/agent/controller.ts:233`).
 - Outside this spec: the Settings screen to add, update and remove the private catalog (no owning spec yet).
 - Outside this spec: more than one private catalog and auto-update by the agent (no owning spec yet).
 - Outside this spec: `ssh` address (`git@host:dono/repo.git`), because the key passphrase hangs without a terminal with `GIT_TERMINAL_PROMPT=0` (no owning spec yet).

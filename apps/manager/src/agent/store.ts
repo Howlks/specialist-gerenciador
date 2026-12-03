@@ -1,4 +1,5 @@
 // App settings and registry of what was installed or marked as "já tenho".
+import { isAbsolute } from 'node:path'
 import { type Overrides, applyOverrides } from '@specialist-agent/core/hardware'
 import type { Registry, Settings } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -10,7 +11,8 @@ export const DEFAULT_SETTINGS: Settings = { lang: 'auto', theme: 'auto', base: '
 export const VALID_SETTING: Record<keyof Settings, (v: unknown) => boolean> = {
   lang: (v) => v === 'auto' || v === 'pt' || v === 'en',
   theme: (v) => v === 'auto' || v === 'light' || v === 'dark',
-  base: (v) => typeof v === 'string' && v.length < 1000,
+  // Empty (the default folder) or an absolute path: a relative one would depend on the folder the agent started in.
+  base: (v) => typeof v === 'string' && v.length < 1000 && (v === '' || isAbsolute(v)),
   autoCheck: (v) => typeof v === 'boolean',
   notify: (v) => typeof v === 'boolean',
   autoUpdate: (v) => typeof v === 'boolean',

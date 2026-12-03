@@ -32,8 +32,8 @@ R17. Changing the base folder moves nothing: the `.zip` files already built stay
 - `apps/manager/src/agent/web.ts:58` — building the `.zip` files and picking the name
 - `apps/manager/src/agent/web.ts:92` — remove from list
 - `apps/manager/src/agent/zip.ts` — in-house `.zip` builder
-- `apps/manager/src/agent/rpc.ts:224` — the `webList`, `webExport`, `webForget` calls
-- `apps/manager/src/agent/account/account.ts:180` — upload record in the profile
+- `apps/manager/src/agent/rpc.ts:233` — the `webList`, `webExport`, `webForget` calls
+- `apps/manager/src/agent/account/account.ts:189` — upload record in the profile
 - `apps/manager/src/interface/src/state/actions.ts:252` — build and remove on the screen, warnings
 - `apps/manager/src/interface/src/features/web/WebScreen.tsx:137` — the screen; `:13` — the disabled mark (R14)
 - `apps/manager/src/interface/src/features/web/WebModal.tsx:11` — modal after building

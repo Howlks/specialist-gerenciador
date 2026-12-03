@@ -1,6 +1,5 @@
 // Base folder and item removal (#132).
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test, vi } from 'vitest'
 import { loadCatalog } from '../../src/agent/catalog'
@@ -8,6 +7,7 @@ import { createClaude } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
 import { createOps } from '../../src/agent/ops'
+import { createOwnTrash } from '../../src/agent/own-trash'
 import { createRpc } from '../../src/agent/rpc'
 import { createScanner } from '../../src/agent/scanner'
 import { createSystem, windowsTrashScript } from '../../src/agent/system'
@@ -29,8 +29,9 @@ vi.mock('node:fs', async (original) => {
 })
 import { createRegistry, createSettings } from '../../src/agent/store'
 import type { Entry } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-base-'))
+const tmp = () => tempFolder('sa-base-')
 
 describe('base folder', () => {
   test('changing the base folder redoes the list right away: what the app installed in the old base leaves it; another setting does not', async () => {
@@ -228,5 +229,59 @@ describe('base folder', () => {
     expect(s.get()).toEqual({ lang: 'auto', theme: 'dark', base: '', autoCheck: false, notify: true, autoUpdate: false, lastCheck: null, placa: null })
     // Writing also only accepts a valid value.
     expect(s.set({ notify: 'não' as never, base: '/b', lastCheck: '2026-11-30T00:00:00.000Z' })).toMatchObject({ notify: true, base: '/b', lastCheck: '2026-11-30T00:00:00.000Z' })
+    // A relative base in the file (it would depend on where the agent started) goes back to the default.
+    writeFileSync(file, JSON.stringify({ base: 'Modelos' }))
+    expect(createSettings({ settingsFile: file }).get().base).toBe('')
+  })
+
+  test("the app's own trash: Settings reads its size and only the button deletes it, with the orphan .zip files (files on disk R15)", async () => {
+    const home = tmp()
+    const ctx = createEnv({ home, os: 'linux', env: {} })
+    const kept = join(ctx.lixeira, '2026-12-01-joão')
+    mkdirSync(join(kept, 'modelos'), { recursive: true })
+    writeFileSync(join(kept, 'modelos', 'peso.bin'), 'x'.repeat(1000))
+    const besides = join(ctx.base, '.sa-lixeira', '2026-12-02-comfyui')
+    mkdirSync(besides, { recursive: true })
+    writeFileSync(join(besides, 'a.txt'), 'y'.repeat(200))
+    const webFolder = join(ctx.base, 'Para a web')
+    mkdirSync(webFolder, { recursive: true })
+    writeFileSync(join(webFolder, 'esquecido.zip'), 'z'.repeat(50))
+    writeFileSync(join(webFolder, 'em-uso.zip'), 'w'.repeat(30))
+    const web = { list: () => [{ key: 'skill:x', name: 'X', itemId: null, at: '', files: [{ name: 'em-uso', file: join(webFolder, 'em-uso.zip'), size: 30 }] }] }
+    const trash = createOwnTrash(ctx, web)
+    expect(await trash.info()).toEqual({ items: 3, bytes: 1250 })
+    // Reading changes nothing.
+    expect(existsSync(kept) && existsSync(besides)).toBe(true)
+    expect(await trash.empty()).toEqual({ items: 0, bytes: 0 })
+    expect(existsSync(kept) || existsSync(besides) || existsSync(join(webFolder, 'esquecido.zip'))).toBe(false)
+    // The .zip a record lists, and the trash folders themselves, stay.
+    expect(existsSync(join(webFolder, 'em-uso.zip'))).toBe(true)
+    expect(readdirSync(ctx.lixeira)).toEqual([])
+  })
+
+  test('a base folder that is relative, does not exist or is a file is refused (400 argumento) and nothing changes (R3, R4)', async () => {
+    const home = tmp()
+    const ctx = createEnv({ home, os: 'linux', env: {} })
+    const before = ctx.base
+    const file = join(home, 'arquivo.txt')
+    writeFileSync(file, 'x')
+    let scans = 0
+    const c = { rescan: async () => void scans++, stateForWindow: () => ({}), entries: [], detectHw: async () => null, mostrarHw: () => undefined }
+    const settings = createSettings({ settingsFile: join(home, 'app-settings.json') })
+    const rpc = createRpc({ c, ctx, settings, registry: { get: () => ({ items: {} }) }, atualizacao: { setAuto: () => undefined }, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+    const appWindow = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true }) as Promise<any>
+    for (const base of ['Modelos', join(home, 'nao-existe'), file, 42]) {
+      await expect(appWindow('settings', { base, theme: 'dark' })).rejects.toMatchObject({ name: 'ErroArgumento', message: 'base' })
+    }
+    expect({ base: ctx.base, saved: settings.get(), scans }).toEqual({ base: before, saved: expect.objectContaining({ base: '', theme: 'auto' }), scans: 0 })
+    // A folder that exists and accepts writing goes, and the write test leaves nothing in it.
+    const fresh = join(home, 'Modelos de IA')
+    mkdirSync(fresh)
+    await appWindow('settings', { base: fresh })
+    expect(ctx.base).toBe(fresh)
+    expect(readdirSync(fresh)).toEqual([])
+    // Empty goes back to the default.
+    await appWindow('settings', { base: '' })
+    expect(ctx.base).toBe(before)
   })
 })

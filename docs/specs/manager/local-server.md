@@ -1,6 +1,6 @@
 # Local server and network defenses
 
-> Status: partial · Area: manager
+> Status: ready · Area: manager
 
 ## What it does
 
@@ -14,7 +14,7 @@ R3. In the API, an outside `Origin` or a `Sec-Fetch-Site` other than `same-origi
 R4. In the API, without a valid cookie and without `Authorization: Bearer <código secreto>`, the response is 401 `sem-sessao`. The cookie is named `sa_sessao_<porta>` (two agents in the same browser do not step on each other) and only counts if the request says it comes from the window itself (`Origin` of this address or `Sec-Fetch-Site: same-origin`); the `Bearer` has no such requirement. A cookie with a malformed `%`, which `decodeURIComponent` refuses, counts as a missing cookie: 401 `sem-sessao`, never 500, and the window enters again through `/entrar`.
 R5. `/saude` answers without authentication: `{app, versao, pid}`.
 R6. `POST /api/chamar/<método>`: the body is the argument list; a body that is not a list becomes `[]`, without an error. A name with a character outside `[A-Za-z]` gets 404 `nao-achei`; a method outside the agent's list, 404 `metodo`. `Accept-Language` becomes `ctx.idiomas`, without the `;q=` weights.
-R7. Response to a call: 200 `{ok: true, valor}`; 403 `{erro: "confirmar"}` when the window key is missing; 400 `{erro: "avisos"}` when the advanced-use `install` arrives without the "li os avisos" (read-the-warnings) check; 400 `{erro: "argumento"}` when the argument is invalid (warning log entry); 500 `{erro: "interno"}` for the other errors, with the cause in the log (without the home folder path) and never in the response. The language and the window key of each call apply only to it, even with others running at the same time.
+R7. Response to a call: 200 `{ok: true, valor}`; 403 `{erro: "confirmar"}` when the window key is missing; 400 `{erro: "avisos"}` when the advanced-use `install` arrives without the "li os avisos" (read-the-warnings) check; 400 `{erro: "argumento"}` when the argument is invalid (warning log entry); 500 `{erro: "interno"}` for the other errors, with the cause in the log (without paths and without pieces of JSON, `log.md` R7) and never in the response. The language and the window key of each call apply only to it, even with others running at the same time.
 R8. `GET /api/eventos` opens the SSE. The first event is `pronto`, with the version. There is a heartbeat every 25 s and `retry: 2000`.
 R9. Events sent: `state`, `job`, `jobs`, `progress`, `hw`, `usage`, `request`, `catalog`, `feed`, `update`, `account`.
 R10. Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy` set to `same-origin`, `Referrer-Policy: strict-origin-when-cross-origin` and `Permissions-Policy` without camera, microphone and location.
@@ -27,28 +27,29 @@ R16. In the API, every request that is not `GET /api/eventos` must be `POST`; an
 R17. `POST /api/nova-janela` calls `aoPedirJanela` (the agent opens a window through `/entrar`) and answers 200. Requests less than 15 s after the previous one answer 200 without opening another window. `POST /api/desligar` answers 200 and calls `aoDesligar` 50 ms later.
 R18. When the last SSE connection closes, the server calls `aoFicarSemJanelas` (the agent uses it for the automatic version switch).
 R19. Unhandled error in a request: 500 `{erro: "interno"}` and log `pedido falhou` (request failed); if the headers were already sent, the connection is cut. `keepAliveTimeout` is 5 s.
+R20. The window cookie has no port scope (cookies ignore ports): another local server on a different port of `127.0.0.1` that the user visits also receives it. With the `Origin`/`Sec-Fetch-Site` check (R4), a forged request can read the state and create a pending request, never change the computer without the window key (`session-and-window-key.md` R15, R20). A process of the same user can already read the secret code in `agente.json`; taking the session out of the cookie would cost a new entry on every tab and in the installed app.
+R21. The site's fallback link (`http://127.0.0.1:<app.porta>/?instalar=…`) only reaches an agent on the default port. With the agent on another port of the range (R1), the `specialist-agent://` link, the terminal (`abrir`) and the shortcut, which read the port from `agente.json`, still reach it.
 
 ## Files
 
 - `apps/manager/src/agent/server.ts:24` — port, limits and CSP
-- `apps/manager/src/agent/server.ts:111` — cookie read
-- `apps/manager/src/agent/server.ts:182` — body read (1 MB limit)
-- `apps/manager/src/agent/server.ts:256` — origin check
-- `apps/manager/src/agent/server.ts:263` — static files; the 403 at `:274` is a second barrier that the normalization at `:273` leaves unused
-- `apps/manager/src/agent/server.ts:298` — API routes
-- `apps/manager/src/agent/server.ts:377` — entry of each request (Host, `/saude`, `/entrar`)
-- `apps/manager/src/agent/server.ts:404` — start and stop, unhandled error
+- `apps/manager/src/agent/server.ts:115` — cookie read
+- `apps/manager/src/agent/server.ts:207` — body read (1 MB limit)
+- `apps/manager/src/agent/server.ts:281` — origin check
+- `apps/manager/src/agent/server.ts:288` — static files; the 403 at `:299` is a second barrier that the normalization at `:298` leaves unused
+- `apps/manager/src/agent/server.ts:323` — API routes
+- `apps/manager/src/agent/server.ts:402` — entry of each request (Host, `/saude`, `/entrar`)
+- `apps/manager/src/agent/server.ts:429` — start and stop, unhandled error
 - `apps/manager/src/agent/events.ts:9` — SSE
-- `apps/manager/src/shared/api.ts:104` — event list
+- `apps/manager/src/shared/api.ts:112` — event list
 
 ## Tests
 
 - `apps/manager/tests/agent/agent.test.ts` — Host and `/saude`, 401 and 403 by origin, 415, method 404, Authorization, CSP, `/assets` cache, a secret outside the folder does not leak (without checking the status), 404 with extension, SSE.
 - `apps/manager/tests/agent/media.test.ts` — frames only from the players, preview only from the website (whose origin is the one in `data/config.json`, R12), `Referrer-Policy`.
 - `scripts/check-agent.mjs` — checks the same rules on a really installed agent (install workflow).
-- 405, 400 `caminho` and `/sw.js` have no test. The 413, the 400 `argumento`, the 500 `interno`, the port range, the merging of `/api/nova-janela`, the cookie without Origin and the malformed cookie (`apps/manager/tests/agent/agent.test.ts:197`) do (`agent/agent.test.ts`); the events reconnection, `tests/interface/events.test.ts`.
+- 405, 400 `caminho` and `/sw.js` have no test. The 413, the 400 `argumento`, the 500 `interno`, the port range, the merging of `/api/nova-janela`, the cookie without Origin and the malformed cookie (`apps/manager/tests/agent/agent.test.ts:198`) do (`agent/agent.test.ts`); the events reconnection, `tests/interface/events.test.ts`.
 
 ## Known failures
 
-- The window cookie has no port scope: another local server, on a different port of `127.0.0.1`, also receives it when the user visits it. The `Origin` or `Sec-Fetch-Site` requirement only blocks whoever replays the cookie outside a browser; whoever forges the headers still reads the state. Closing this for good requires taking the session out of the cookie and sending it in a header kept by the window (product decision: the window without a key today reads the state with the cookie only).
-- The website and the `?instalar=` links assume port 47821: with the agent on a following port, only the terminal (`abrir`) and the shortcut, which read the port from `agente.json`, lead to the right window.
+None.

@@ -1,12 +1,11 @@
 // App tests without opening a window: language, catalog, usage, bridge, scanner, actions and queue.
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
-import { buildMatchIndex, loadCatalog, loadFeed, localize, mcpNameFromCommand, one, refreshCatalog, refreshFeed } from '../../src/agent/catalog'
+import { buildMatchIndex, loadCatalog, loadFeed, localize, mcpNameFromCommand, one, refreshCatalog, refreshFeed, sanitizeFeed } from '../../src/agent/catalog'
 import { createClaude, parseJsonOut, parseTokenCost } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
@@ -16,11 +15,14 @@ import { APPROVAL_MS, MAX_JOBS, createJobs, stripAnsi } from '../../src/agent/jo
 import { detectLang, resolveLang } from '../../src/agent/lang'
 import { createOps, toJobStep } from '../../src/agent/ops'
 import { createScanner } from '../../src/agent/scanner'
+import { createSystem } from '../../src/agent/system'
 import { S, catalogStatus, cmpVersion, httpsRemote, pluginStatus, worst } from '../../src/agent/status'
 import { createUsage, dayOf, eventsFromLine } from '../../src/agent/usage'
 import { usageOf } from '../../src/interface/src/state/derived'
+import type { Entry } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-app-'))
+const tmp = () => tempFolder('sa-app-')
 const ctxFor = (home: string) => createEnv({ home, os: 'linux', env: {} })
 const { cat } = loadCatalog(ctxFor(tmp()))
 const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
@@ -139,6 +141,45 @@ describe('downloaded catalog and feed', () => {
       expect(await refreshFeed(ctx, cat.site, resp(legit), JSON.parse(readFileSync(ctx.feedCache, 'utf8')))).toMatchObject({ geradoEm: legit.geradoEm })
     }
   })
+
+  test('a feed whose affiliate link is not http(s) or has the wrong type loses it, in the download and in the cache (R4)', async () => {
+    const valid = { versao: 1, geradoEm: '2026-11-21T00:00:00Z', app: {}, apoio: {}, afiliados: { aviso: 'Link de afiliado', nuvem: { nome: 'RunPod', url: 'https://www.runpod.io' } }, cursos: true }
+    expect(sanitizeFeed(valid as never)).toBe(valid)
+    for (const nuvem of [{ nome: 'X', url: 'javascript:alert(1)' }, { nome: 'X', url: 42 }, 'https://x.example']) {
+      const ctx = ctxFor(tmp())
+      const bad = { ...valid, afiliados: { aviso: 7, avisoEn: 'Affiliate link', nuvem }, cursos: 'sim' }
+      const got = await refreshFeed(ctx, cat.site, resp(bad), null)
+      expect(got).toMatchObject({ versao: 1, afiliados: { avisoEn: 'Affiliate link' } })
+      expect(got!.afiliados).toEqual({ avisoEn: 'Affiliate link' })
+      expect(got!.cursos).toBeUndefined()
+      expect(JSON.parse(readFileSync(ctx.feedCache, 'utf8')).afiliados).toEqual({ avisoEn: 'Affiliate link' })
+      // A cache written by hand (or by an older agent) goes through the same filter when read.
+      writeFileSync(ctx.feedCache, JSON.stringify(bad))
+      expect(loadFeed(ctx, null).afiliados).toEqual({ avisoEn: 'Affiliate link' })
+    }
+  })
+
+  test('the site catalog goes through the core download: a redirect to http and an oversized body are refused (R2)', async () => {
+    const ctx = ctxFor(tmp())
+    const body = JSON.stringify(freshCatalog({}))
+    const toHttp = async () => new Response(null, { status: 302, headers: { location: 'http://specialistagent.com.br/catalog.json' } })
+    expect(await refreshCatalog(ctx, cat, toHttp)).toBeNull()
+    const huge = async () => new Response(body, { status: 200, headers: { 'content-length': String(50 * 1024 * 1024) } })
+    expect(await refreshCatalog(ctx, cat, huge)).toBeNull()
+    expect(existsSync(ctx.catalogCache)).toBe(false)
+    expect(await refreshCatalog(ctx, cat, async () => new Response(body, { status: 200 }))).not.toBeNull()
+    expect(existsSync(ctx.catalogCache)).toBe(true)
+  })
+})
+
+test('a package catalog that is missing or invalid does not stop the agent when the cache is valid (R1)', () => {
+  const ctx = ctxFor(tmp())
+  const empty = '{"itens":[],"combos":[]}'
+  expect(() => loadCatalog(ctx, empty)).toThrow()
+  mkdirSync(ctx.data, { recursive: true })
+  writeFileSync(ctx.catalogCache, JSON.stringify(cat))
+  expect(loadCatalog(ctx, empty)).toMatchObject({ origin: 'cache' })
+  expect(loadCatalog(ctx, 'não é json').cat.itens.length).toBe(cat.itens.length)
 })
 
 test('usage: reads skills, connectors, agents and commands from the history', () => {
@@ -256,6 +297,15 @@ test('claude: disabling a skill moves the folder; disabling a connector stores i
   expect((await claudeFails.setMcp('m', false)).ok).toBe(false)
   expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
   expect(claudeFails.listMcp()).toEqual([{ name: 'm', config: cfg, enabled: true }])
+  // Removing a connector that is enabled and also saved (re-added by hand): if claude fails, the saved copy stays (R13).
+  writeFileSync(ctx.disabledMcp, JSON.stringify({ m: cfg }))
+  expect((await claudeFails.removeMcp('m')).ok).toBe(false)
+  expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({ m: cfg })
+  expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toEqual(cfg)
+  // Without claude, it leaves ~/.claude.json and then the copy goes.
+  expect((await claude.removeMcp('m')).ok).toBe(true)
+  expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
+  expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toBeUndefined()
   expect(parseJsonOut('aviso\n[{"id":"a"}]')).toEqual([{ id: 'a' }])
   expect(parseTokenCost('Always-on:   ~1.2k tok   added')).toBe(1200)
   expect(parseTokenCost('Always-on: ~0 tok')).toBe(0)
@@ -340,6 +390,38 @@ test('queue: more than 60 jobs loses none that will still run, and runs in arriv
   jobs.add({ kind: 'install', title: 'nova', steps: [] })
   expect(jobs.list().length).toBe(MAX_JOBS)
   expect(jobs.list()[0]!.title).toBe('nova')
+})
+
+test('queue: the same action confirmed twice does not queue a second job while the first is still to run (R28)', async () => {
+  const jobs = createJobs({ exec: noExec })
+  let release: () => void = () => undefined
+  const hold = jobs.add({ kind: 'install', title: 'trava', targets: ['x'], steps: [{ k: 'fn', label: 'espera', run: () => new Promise((res) => (release = () => res({ ok: true }))) }] })
+  await vi.waitFor(() => expect(jobs.list().find((j) => j.id === hold.id)!.state).toBe('running'))
+  const step = () => [{ k: 'header' as const, key: 'skill:a', label: 'A' }]
+  const first = jobs.add({ kind: 'remove', title: 'r1', targets: ['skill:a'], steps: step() })
+  const again = jobs.add({ kind: 'remove', title: 'r2', targets: ['skill:a'], steps: step() })
+  expect(again.id).toBe(first.id)
+  // The running one counts too: installing x again returns it.
+  expect(jobs.add({ kind: 'install', title: 'de novo', targets: ['x'], steps: [] }).id).toBe(hold.id)
+  // Another action or another item is another job.
+  expect(jobs.add({ kind: 'disable', title: 'd', targets: ['skill:a'], steps: step() }).id).not.toBe(first.id)
+  expect(jobs.add({ kind: 'remove', title: 'r3', targets: ['skill:b'], steps: [{ k: 'header', key: 'skill:b', label: 'B' }] }).id).not.toBe(first.id)
+  expect(jobs.list().filter((j) => j.kind === 'remove')).toHaveLength(2)
+  release()
+  await vi.waitFor(() => expect(jobs.busy()).toBe(false))
+  // Finished, it no longer covers anything: the same removal is a new job.
+  expect(jobs.add({ kind: 'remove', title: 'r4', targets: ['skill:a'], steps: step() }).id).not.toBe(first.id)
+})
+
+test('queue: an acceptance with any text other than the sha256 shown is denied, and the command never gets it (R5)', async () => {
+  const jobs = createJobs({ exec: noExec })
+  const answers: (string | undefined)[] = []
+  const j = jobs.add({ kind: 'update', title: 'u', targets: ['p'], steps: [{ k: 'header', key: 'p', label: 'P' }, { k: 'fn', label: 'pede', run: async (_l, _j, sha) => (answers.push(sha), sha ? { ok: true } : { approval: { command: 'x', sha256: 'abc' } }) }] })
+  await vi.waitFor(() => expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('waiting'))
+  expect(jobs.answer(j.id, 'outro')).toBe(true)
+  await vi.waitFor(() => expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('error'))
+  expect(answers).toEqual([undefined])
+  expect(jobs.list().find((x) => x.id === j.id)!.log.join('\n')).toContain('Approval with a different code: denied.')
 })
 
 test('queue: cancelling while waiting for approval leaves the job cancelled', async () => {
@@ -514,6 +596,40 @@ describe('queue: cancel and time limits (R10, R11)', () => {
     } finally {
       exec.killAll()
       await outside
+    }
+  })
+
+  test('cancelling a removal kills the trash program, leaves the folder where it was and frees the queue at once (R13)', async () => {
+    const home = tmp()
+    const ctx = ctxFor(home)
+    const exec = createExec({ os: currentOS(process.platform), env: process.env, home })
+    // The Windows trash through the agent's executor, as in start.ts; here PowerShell is a program that never ends.
+    let trashStarted = false
+    const system = createSystem({
+      os: 'win',
+      env: {},
+      home,
+      lixeiraPropria: join(home, 'lixeira'),
+      trashRun: (_cmd, _args, input) => ((trashStarted = true), exec.run(process.execPath, ['-e', LONG], { input }).then((r) => ({ status: r.code, stdout: r.out }))),
+    })
+    const ops = createOps({ ctx, claude: {} as never, exec, trash: (p, signal) => system.lixeira(p, signal), registry: { unmark() {} } })
+    const folder = join(home, 'SpecialistAgent', 'comfyui')
+    mkdirSync(folder, { recursive: true })
+    const jobs = createJobs({ exec })
+    try {
+      const e = { key: 'folder:comfyui', source: 'folder', id: 'comfyui', itemId: 'comfyui', name: 'ComfyUI', path: folder } as Entry
+      const j = jobs.add({ kind: 'remove', title: 'r', targets: [e.key], steps: ops.removeSteps(e, { lang: 'pt' }) })
+      expect(await until(() => trashStarted)).toBe(true)
+      await wait(300)
+      expect(jobs.cancel(j.id)).toBe(true)
+      expect(await until(() => !jobs.busy(), 5000)).toBe(true)
+      expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('canceled')
+      // Neither the system trash nor the app's own folder: the folder stays where it was.
+      expect(existsSync(folder)).toBe(true)
+      expect(existsSync(join(home, 'lixeira'))).toBe(false)
+      expect(existsSync(join(home, 'SpecialistAgent', '.sa-lixeira'))).toBe(false)
+    } finally {
+      exec.killAll()
     }
   })
 

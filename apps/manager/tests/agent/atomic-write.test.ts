@@ -1,6 +1,5 @@
 // Writing the agent's files: temporary file and rename, with nothing left on disk. All in a temporary folder.
-import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, test } from 'vitest'
@@ -13,10 +12,12 @@ import { ErroOrigemFicou } from '@specialist-agent/core/node/controlador/arquivo
 import { sha256 } from '../../src/agent/agent-package'
 import { createRpc } from '../../src/agent/rpc'
 import { createWindows } from '../../src/agent/server'
+import { createVault } from '../../src/agent/account/vault'
 import { versionsFile, createVersions } from '../../src/agent/versions'
 import type { Entry } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-gravacao-'))
+const tmp = () => tempFolder('sa-gravacao-')
 const old = (file: string, seconds: number) => {
   const when = new Date(Date.now() - seconds * 1000)
   utimesSync(file, when, when)
@@ -124,6 +125,19 @@ describe('agent files written through a temporary file and a rename', () => {
     expect(createWindows(file).vale(second)).toBe(true)
     if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600)
     expect(readdirSync(dir).sort()).toEqual(['janelas.json', 'janelas.json.link'])
+  })
+
+  test('conta/conta.json: the refresh token replaces the whole file, with mode 600 even over a file left with 644', async () => {
+    const dir = join(tmp(), 'conta')
+    const file = join(dir, 'conta.json')
+    mkdirSync(dir)
+    writeFileSync(file, '{"refreshToken":"antes"}', { mode: 0o644 })
+    const before = photoByLink(file)
+    await createVault(file).gravar('{"refreshToken":"depois"}')
+    expect(before()).toBe('{"refreshToken":"antes"}')
+    expect(readFileSync(file, 'utf8')).toBe('{"refreshToken":"depois"}')
+    if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600)
+    expect(readdirSync(dir).sort()).toEqual(['conta.json', 'conta.json.link'])
   })
 
   test('atual.json and iniciar.mjs: confirming the version and rewriting the loader replace the whole file', () => {

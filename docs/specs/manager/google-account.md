@@ -4,25 +4,25 @@
 
 ## What it does
 
-Signing in with the Google account syncs "Meu setup" (My setup) and the snapshot of this computer with the app's hidden folder in Google Drive. The tokens stay only in the agent; the window never sees them. Today the account is hidden, because the package ships without the Google credentials. The profile format and the sign-in live in `packages/sync`. The language is not synced: the manager keeps its own setting (`core/synced-profile-and-drive.md` R1).
+Signing in with the Google account syncs "Meu setup" (My setup) and the snapshot of this computer with the app's hidden folder in Google Drive. The tokens stay only in the agent; the window never sees them. Today the account is hidden, because the package ships without the Google credentials. The profile format and the sign-in live in `packages/sync`. The language is not synced: the manager keeps its own setting (`core/synced-profile-and-drive.md` R1). Neither are the library and the profiles of the context controller, which live only on this computer (`planned/git-backup.md`).
 
 ## Rules
 
 R1. The account only shows if the package was built with `__SA_GOOGLE_CLIENT_ID__` and `__SA_GOOGLE_SECRET__`. When running from the source code, it is hidden.
 R2. Sign-in in the default browser (PKCE, callback on `127.0.0.1`). Only one sign-in at a time; it can be cancelled.
-R3. The refresh token lives in `~/.specialist-agent/conta/conta.json`, written with mode 600. Signing out revokes the token at Google and deletes the file. An `invalid_grant` when renewing the token also deletes it, and so does Drive refusing with 401 during sync or erase, but without revoking (R12, R13). Deleting uses `unlinkSync` (Node 24.3's `rmSync` does not delete a path with an accent and gives no error); if the file is still there, the delete gives an error.
+R3. The refresh token lives in `~/.specialist-agent/conta/conta.json`, written through a temporary file and a rename (`files-on-disk.md` R6), with mode 600 on every write (Mac and Linux); on Windows the mode does not apply: the home folder is already only the user's. "Sair" (Sign out) deletes the file without revoking the token at Google (`esquecer`), so the other computers signed in to the same account stay signed in; "Apagar meus dados do Drive" (Delete my data from Drive) revokes the token and deletes the file (`sair`). To cut the app off every computer without deleting the data, the person removes the access in their Google account. An `invalid_grant` when renewing the token also deletes it, and so does Drive refusing with 401 during sync or erase, but without revoking (R12, R13). Deleting uses `unlinkSync` (Node 24.3's `rmSync` does not delete a path with an accent and gives no error); if the file is still there, the delete gives an error.
 R4. The local copy of the profile lives in `conta/perfil.json`. The computer id, random and fixed, lives in `conta/dispositivo.json`; an id outside `/^[A-Za-z0-9_-]{6,64}$/` is replaced by a new one. Signing out does not delete the id.
 R5. Syncs: on start (if already signed in), after signing in, every 15 minutes, 5 seconds after each job (several changes become a single sync), when the window gets focus back (the window calls `accountFocus`; it only syncs if the last sync attempt, good or with an error, is more than 2 minutes old and nothing is in progress) and on the "Sincronizar agora" (Sync now) button. The 15-minute loop is created on start whenever there are credentials and, without sign-in, does nothing.
 R6. One sync at a time. Whoever arrives during one waits for the same one.
 R7. Computer snapshot: name (up to 60 characters; empty becomes "Computador" (Computer)), system, agent version, what is installed (key, name, type, active, item, version) and a PC summary (brand, GPU, VRAM, RAM). With no PC detected, the previously saved summary stays.
 R8. With no change in the snapshot, "visto em" (seen on) only moves every 12 hours, so as not to write to Drive for nothing.
 R9. "Escolhidos no site" (Chosen on the website): the My setup items that are not on this computer and that the catalog knows. They show in Installed with "Instalar" (Install) and "Dispensar" (Dismiss); "Instalar todos" (install all) only shows with 2 or more.
-R10. "Dispensar" (Dismiss) removes the item from My setup on every computer.
+R10. "Dispensar" (Dismiss) removes the item from My setup on every computer. Only an item in the chosen list (R9) can be dismissed; any other id, such as an item installed here, changes nothing.
 R11. Building or removing a `.zip` on the "Na web" (On the web) screen records the upload in the profile.
 R12. A `sem-login` error during a sync removes the user and the chosen items from the state (`user: null`, `chosen: []`) and does not delete the local profile. The vault only goes away when Google refused: the `invalid_grant` on renewal (R3) or Drive answering 401 even after renewing the token. In that case the vault is deleted without revoking the token at Google (`esquecer`), so as not to sign the other computers out of the account, and the next start stays signed out. A `sem-login` from an empty or unreadable vault deletes nothing, and the next start comes back signed in. Every error, `sem-login` included, shows in a banner on the account card.
-R13. "Sair" (Sign out) clears the local profile. "Apagar meus dados do Drive" (Delete my data from Drive) asks for confirmation, deletes the Drive file and signs out of the account. If Drive fails with `sem-login`, it signs out as in R12, without clearing the local profile; with another error, the user stays signed in. The error shows in the banner.
+R13. "Sair" (Sign out) clears the local profile. "Apagar meus dados do Drive" (Delete my data from Drive) asks for confirmation, deletes the Drive file and signs out of the account. If Drive fails with `sem-login`, it signs out as in R12, without clearing the local profile; with another error, the user stays signed in. If the vault cannot be deleted, on "Sair" or after "Apagar", the user stays signed in, the local profile stays and the error `disco` shows, since the next start would come back signed in. The error shows in the banner.
 R14. Busy states: `login`, `sync`, `logout`, `erase`. The buttons are disabled while it lasts.
-R15. `accountLogin`, `accountLogout`, `accountDismiss` and `accountErase` ask for the window key. `accountCancel`, `accountSync` and `accountFocus` do not.
+R15. `accountLogin`, `accountLogout`, `accountDismiss` and `accountErase` ask for the window key. `accountCancel`, `accountSync` and `accountFocus` do not: `accountSync` and `accountFocus` only start the same sync the agent runs on its own every 15 minutes (R5), with the same snapshot.
 R16. The chosen items are recomputed at the end of each job, before the sync.
 R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" (On the web) do nothing.
 
@@ -31,11 +31,11 @@ R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" 
 - `apps/manager/src/agent/account/account.ts:30` — sign-in, sync, sign out, erase
 - `apps/manager/src/agent/account/account.ts:103` — window focus: waits 2 minutes since the last attempt
 - `apps/manager/src/agent/account/snapshot.ts:47` — computer snapshot and chosen items
-- `apps/manager/src/agent/account/vault.ts:8` — refresh token file
+- `apps/manager/src/agent/account/vault.ts:9` — refresh token file
 - `apps/manager/src/agent/account/local.ts:6` — local profile and computer id
-- `apps/manager/src/agent/start.ts:119` — credentials coming from the build
+- `apps/manager/src/agent/start.ts:122` — credentials coming from the build
 - `apps/manager/src/agent/account/account.ts:61-63` — `sem-login`: leaves the state and only deletes the vault on Drive's 401
-- `apps/manager/src/agent/rpc.ts:283` — account calls coming from the window
+- `apps/manager/src/agent/rpc.ts:292` — account calls coming from the window
 - `apps/manager/src/interface/src/features/account/AccountCard.tsx:64` — card in Settings
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
 - `apps/manager/src/interface/src/state/events.ts:46` — window focus calls `accountFocus`
@@ -43,8 +43,9 @@ R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" 
 ## Tests
 
 - `apps/manager/tests/agent/sync.test.ts` — snapshot, "visto em" (seen on) unchanged, chosen items, vault for the user only.
+- `apps/manager/tests/agent/atomic-write.test.ts` — "conta/conta.json: the refresh token replaces the whole file, with mode 600 even over a file left with 644" (R3).
 - `apps/manager/tests/interface/app.test.tsx` — sign in, see the chosen items and confirm before erasing (on the demo API).
-- `apps/manager/tests/agent/account-and-drive.test.ts` — Drive's double 401 signs out and deletes the vault without revoking (R3, R12); an unreadable vault only leaves the state and does not delete the vault (R12); a vault in a folder with an accent is deleted even with the silent `rmSync` (R3); erase with `sem-login` signs out and, with a network error, stays signed in (R13); window focus with the 2-minute wait, also after a sync that failed, and `accountFocus` without the key (R5, R15).
+- `apps/manager/tests/agent/account-and-drive.test.ts` — Drive's double 401 signs out and deletes the vault without revoking (R3, R12); an unreadable vault only leaves the state and does not delete the vault (R12); a vault in a folder with an accent is deleted even with the silent `rmSync` (R3); erase with `sem-login` signs out and, with a network error, stays signed in (R13); "Sair" deletes the vault without revoking and "Apagar" revokes (R3); a vault that does not leave the disk keeps the user, the local profile and the `disco` error (R13); "Dispensar" of an id outside the chosen list changes nothing (R10); window focus with the 2-minute wait, also after a sync that failed, and `accountFocus` without the key (R5, R15).
 - `apps/manager/tests/interface/account-and-drive.test.ts` — the window getting focus back calls `accountFocus` (R5).
 - The real sign-in and Drive are tested in `packages/sync/test/`.
 - No test for `local.ts`; R6, R16 and R17 have no test in the manager.
@@ -52,9 +53,3 @@ R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" 
 ## Known failures
 
 - Does not work in production: `googleClientIdDesktop` is empty in `data/config.json` and the `SA_GOOGLE_DESKTOP_SECRET` secret does not exist in the repository.
-- The vault's mode 600 only applies when the file is created and has no effect on Windows. `apps/manager/src/agent/account/vault.ts:15`
-- `accountDismiss` accepts any `itemId` of up to 200 characters, even outside the chosen items. `apps/manager/src/agent/rpc.ts:289`
-- If the vault does not leave the disk, "Sair" (Sign out) swallows the error: the user is out in the state, but the next start comes back signed in. `apps/manager/src/agent/account/account.ts:139`
-- "Sair" (Sign out) revokes the token at Google, and the revocation drops the app's access on every computer (R9 of `docs/specs/core/google-login.md`). Whoever is signed in with the same account on another computer is signed out at the next renewal, with "Sua sessão com o Google acabou" (Your Google session ended). It is still to be decided whether the regular "Sair" (Sign out) only forgets the token (`esquecer`) and revocation stays only for "Apagar meus dados do Drive" (Delete my data from Drive). `apps/manager/src/agent/account/account.ts:139`
-- The library and the context controller's profiles do not go into the synced profile.
-- `accountSync` writes to Drive without the window key (only what the agent already syncs on its own).

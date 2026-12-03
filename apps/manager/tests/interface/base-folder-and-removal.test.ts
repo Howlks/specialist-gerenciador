@@ -1,10 +1,15 @@
 /** @vitest-environment jsdom */
 // Base folder and item removal (#132), in the window. Fake agent.
-import { describe, expect, test } from 'vitest'
+import { createElement } from 'react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'vitest'
 import type { Entry } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'
+import { AgentError } from '../../src/interface/src/api/http'
 import { translator } from '../../src/interface/src/i18n'
 import { createActions } from '../../src/interface/src/state/actions'
+import { AppProvider } from '../../src/interface/src/state/context'
+import { OwnTrashRow } from '../../src/interface/src/features/settings/OwnTrashRow'
 import { removeNote } from '../../src/interface/src/state/derived'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
@@ -19,6 +24,56 @@ describe('confirm the removal of a system program', () => {
       expect(t(removeNote({ ...prog, npm: 'yt-dlp' }, 'mac'))).toContain('npm uninstall -g')
     }
     expect(removeNote({ ...prog, source: 'skill' }, 'mac')).toBe('rm.skill')
+  })
+
+  test('removing a skill or a folder warns that it may stay in a folder of the app, and that the job says where (R16)', () => {
+    for (const lang of ['pt', 'en'] as const) {
+      const { tl: t } = translator(lang)
+      for (const source of ['skill', 'folder'] as const) {
+        expect(t(removeNote({ ...prog, source, kind: source === 'skill' ? 'skill' : 'app' }, 'linux'))).toMatch(lang === 'pt' ? /pasta do app, e a tarefa diz onde/ : /folder of the app, and the task says where/)
+      }
+    }
+  })
+})
+
+describe("the app's own trash in Settings", () => {
+  afterEach(cleanup)
+
+  test('shows the size, asks before emptying and empties only after the confirmation (files on disk R15)', async () => {
+    const demo = createDemoApi()
+    let emptied = 0
+    const api = { ...demo, trashInfo: async () => ({ items: 2, bytes: 5 * 1024 * 1024 }), emptyTrash: async () => (emptied++, { items: 0, bytes: 0 }) } as never as typeof demo
+    const store = createStore({ ...initialState(await demo.boot()), lang: 'pt' })
+    render(createElement(AppProvider, { store, api, children: createElement(OwnTrashRow) }))
+    expect(await screen.findByText(/em 2 itens/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Esvaziar/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Esvaziar a lixeira do app?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(emptied).toBe(0)
+    fireEvent.click(screen.getByRole('button', { name: /Esvaziar/ }))
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /Esvaziar/ }))
+    await waitFor(() => expect(emptied).toBe(1))
+    expect(await screen.findByText(/^Vazia\./)).toBeTruthy()
+    expect(store.get().toasts.map((t) => t.text)).toEqual(['Pronto: a lixeira do app está vazia.'])
+  })
+})
+
+describe('pick the base folder', () => {
+  test('a folder the agent refuses (400 argumento) changes nothing and the window says why', async () => {
+    const demo = createDemoApi()
+    let answer: Error = new AgentError('erro', 'argumento')
+    const api = { ...demo, pickFolder: async () => '/somente-leitura', settings: async () => Promise.reject(answer) } as never as typeof demo
+    const store = createStore({ ...initialState(await demo.boot()), lang: 'pt' })
+    const before = store.get().paths.base
+    const a = createActions(store, api)
+    await a.pickBase()
+    expect(store.get().paths.base).toBe(before)
+    expect(store.get().toasts.map((t) => t.text)).toEqual(['Não troquei a pasta: ela não existe ou não aceita gravação. Escolha outra.'])
+    // Another failure (the agent dropped) is the usual warning, not a word about the folder.
+    answer = new AgentError('sem-agente')
+    await a.pickBase()
+    expect(store.get().toasts.at(-1)!.text).not.toContain('Não troquei a pasta')
   })
 })
 

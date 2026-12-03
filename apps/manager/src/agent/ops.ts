@@ -2,7 +2,7 @@
 import { join } from 'node:path'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
-import { buildPlan, itemSteps } from '@specialist-agent/core/plan'
+import { buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
 import { ErroOrigemFicou } from '@specialist-agent/core/node/controlador/arquivos'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
@@ -43,7 +43,8 @@ interface OpsDeps {
   claude: Pick<Claude, 'updatePlugin' | 'setPlugin' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
   exec: ExecLike
   /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
-  trash: (path: string) => Promise<boolean | string>
+  /** signal: the job was cancelled; the trash stops without moving the folder anywhere. */
+  trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
   registry: Pick<RegistryStore, 'unmark'>
 }
 
@@ -106,7 +107,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     if (e.source === 'folder') {
       const steps = [header]
       if (e.remote) steps.push({ k: 'exec', file: 'git', args: ['-C', e.path || '', 'pull', '--ff-only'], label: T.pull })
-      if (m && m.i.t === 'pip') steps.push({ k: 'shell', cmd: `uv pip install --upgrade --torch-backend=auto ${m.i.pkgs}`, cwd: e.path || undefined, label: T.deps })
+      if (m && m.i.t === 'pip') steps.push({ k: 'shell', cmd: pipInstallCmd(m.i.pkgs!, ctx.os, { upgrade: true }), cwd: e.path || undefined, label: T.deps })
       else if (m && m.i.t === 'repo') {
         repoSteps(m, lang, torchFor(ctx.os, pc))
           .filter((s) => s.type === 'shell' || (s.type === 'exec' && s.file !== 'git'))
@@ -153,8 +154,8 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
     if (e.source === 'mcp') return [header, fn(T.remove(e.name), (log) => claude.removeMcp(e.id, log)), forget]
     if (e.source === 'skill' || e.source === 'folder') {
-      const move = fn(T.trash, async (log) => {
-        const r = await trash(e.path || '')
+      const move = fn(T.trash, async (log, _job, _answer, signal) => {
+        const r = await trash(e.path || '', signal)
         // Outside the system trash (too big, disk without trash): the user would not find the folder nor get the space back.
         if (typeof r === 'string') log('! ' + T.keptInOwnTrash(r))
         return { ok: r !== false }

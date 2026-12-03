@@ -11,7 +11,9 @@ import type { Ctx } from './env.ts'
 import { createExec, pathKey } from './exec.ts'
 import { readJson, writeJson } from './files.ts'
 import { createJobs } from './jobs.ts'
+import type { Log } from './log.ts'
 import { createOps } from './ops.ts'
+import { createOwnTrash } from './own-trash.ts'
 import { type ScanResult, createScanner } from './scanner.ts'
 import { S, createUpdater } from './status.ts'
 import type { RegistryStore, SettingsStore } from './store.ts'
@@ -41,13 +43,15 @@ interface Deps {
   fetch: FetchLike
   openUrl: (url: string) => unknown
   /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
-  trash: (path: string) => Promise<boolean | string>
+  trash: (path: string, signal?: AbortSignal) => Promise<boolean | string>
   /** An install request arrived (from the site, the terminal or the MCP connector). */
   onRequest?: (request: PlanRequest) => void
   /** After each job that changes what is installed (to sync the account). */
   onChanged?: () => void
   /** The command runner (the tests pass one with an empty PATH); without it, the system one. */
   exec?: ReturnType<typeof createExec>
+  /** The agent log: one `tarefa` line per finished job. */
+  log?: Log
 }
 
 export type Controller = ReturnType<typeof createController>
@@ -59,6 +63,7 @@ export function createController(d: Deps) {
   const scanner = createScanner(ctx, { claude, exec })
   const checker = createUpdater({ claude, exec })
   const web = createWeb(ctx)
+  const ownTrash = createOwnTrash(ctx, web)
   const versoes = createVersions({ ctx, exec, fetch: d.fetch })
 
   let catalog: Catalog = loadCatalog(ctx).cat
@@ -233,7 +238,9 @@ export function createController(d: Deps) {
     return true
   }
 
-  async function onJobDone(job: Job) {
+  async function onJobDone(job: Job, meta: Record<string, unknown> = {}) {
+    // The history of what changed outlives the queue, which lives only in memory: no command line, no path, no output.
+    d.log?.info('tarefa', { acao: job.kind, ids: job.targets, resultado: job.state, origem: typeof meta.origem === 'string' ? meta.origem : 'janela' })
     if (job.kind === 'install') for (const [id, r] of Object.entries(job.results)) if (r === 'ok') registry.mark(id, 'app')
     if (job.kind === 'rollback') for (const [key, r] of Object.entries(job.results)) if (r === 'ok') versoes.usada(key)
     // The rescan also removes the stored version that ended up equal to the one in use (an update that changed nothing).
@@ -243,7 +250,7 @@ export function createController(d: Deps) {
   }
 
   const jobs = createJobs({ exec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
-  const ops = createOps({ ctx, claude, exec, trash: (p) => d.trash(p).catch(() => false), registry })
+  const ops = createOps({ ctx, claude, exec, trash: (p, signal) => d.trash(p, signal).catch(() => false), registry })
 
   async function refreshRemote() {
     if (process.env.SA_NO_NET) return
@@ -276,6 +283,7 @@ export function createController(d: Deps) {
     exec,
     claude,
     web,
+    ownTrash,
     ops,
     versoes,
     jobs,

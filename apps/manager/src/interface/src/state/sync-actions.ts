@@ -27,5 +27,11 @@ export function createSyncActions(store: Store, api: SaApi, toast: (text: string
     updateCheck: () => api.updateCheck().then((update) => set({ update })),
     updateDownload: () => api.updateDownload().then((update) => set({ update })),
     updateInstall: () => void api.updateInstall(),
+    /** "Desconectar as outras janelas": only this window keeps its key. Without the key (403) nothing changes and the banner shows. */
+    async disconnectOthers() {
+      const left = await api.revokeWindows().catch(() => undefined)
+      if (left === undefined) toast(translator(get().lang).t('err.action'))
+      else if (left !== null) toast(translator(get().lang).t('set.windowsOut'))
+    },
   }
 }

@@ -1,6 +1,5 @@
 // My PC in the agent: the detection thread measures the base folder, fails with a reason and does not run twice at the same time.
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { createController } from '../../src/agent/controller'
@@ -8,8 +7,9 @@ import { createEnv } from '../../src/agent/env'
 import { createRpc } from '../../src/agent/rpc'
 import { createRegistry, createSettings } from '../../src/agent/store'
 import type { Hardware } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = (p = 'sa-meu-pc-') => mkdtempSync(join(tmpdir(), p))
+const tmp = (p = 'sa-meu-pc-') => tempFolder(p)
 
 /**
  * Agent with fake threads in a temporary folder. `hw` is the body of hw-worker.mjs: it gets `workerData` and `post`, and each

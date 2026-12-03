@@ -16,7 +16,7 @@ R5. Each value shows the count. A value with zero is disabled, unless it is chec
 R6. In category, license and language, only values with results or already checked show.
 R7. Ranges: stars from and to, minimum contributors, days since the last change, and "aceita apoio" (accepts sponsorship). "Estrelas de" (stars from) and "dias" (days) show the count on each option; "estrelas até" (stars to) and contributors do not.
 R8. The filter lives in the window's `#`: `#descobrir?<parameters>`, or plain `#descobrir` with no filter. The change uses `history.replaceState` and does not create a history entry. Reloading or saving the link opens the screen with it.
-R9. Opening the window already with `#descobrir…` starts on this screen.
+R9. Opening the window already with `#descobrir…` starts on this screen. The filter survives only in a window that already has the session: entering through `/entrar` drops the `#` of the destination (`session-and-window-key.md` R7).
 R10. "Estado" (status) has `instalado`, `nao` and `atualizar`, from the scan and the last check. An item with an update also matches `instalado`.
 R11. "Não cabe" (does not fit): the PC verdict is "não roda" (Won't run), or the item needs more disk than is free. With no free disk read, disk is ignored. With no PC read, the verdict is "configure seu PC" (Set up your PC) and the item only drops out by disk. The verdict is the core's (`my-pc.md`, R14): a Mac without RAM entered gives `none`, as in the core, and does not drop out.
 R12. The reference date for the time filters is the catalog's `atualizadoEm`.

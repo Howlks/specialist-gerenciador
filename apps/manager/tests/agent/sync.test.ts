@@ -1,12 +1,12 @@
 // Google account: snapshot of the computer and the refresh token vault.
-import { mkdtempSync, statSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { emptyProfile, saveDevice } from '@specialist-agent/sync/profile'
 import type { Entry } from '../../src/shared/types'
 import { createVault } from '../../src/agent/account/vault'
 import { chosenHere, deviceSnapshot, installedMap } from '../../src/agent/account/snapshot'
+import { tempFolder } from '../temp-folder'
 
 const entry = (o: Partial<Entry>): Entry => ({ key: 'plugin:a@m', source: 'plugin', id: 'a@m', name: 'A', itemId: 'superpowers', kind: 'plugin', enabled: true, can: { toggle: true, update: true, remove: true, open: true }, ...o })
 
@@ -37,7 +37,7 @@ describe('computer profile', () => {
 
 describe('account vault', () => {
   test('stores in a file only for the user and deletes it on sign-out', async () => {
-    const file = join(mkdtempSync(join(tmpdir(), 'sa-cofre-')), 'conta', 'conta.json')
+    const file = join(tempFolder('sa-cofre-'), 'conta', 'conta.json')
     const vault = createVault(file)
     expect(await vault.ler()).toBeNull()
     await vault.gravar('{"refreshToken":"x"}')

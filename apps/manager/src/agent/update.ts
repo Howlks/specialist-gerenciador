@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { apagar } from '@specialist-agent/core/node/controlador/apagar'
 import type { AppUpdateState } from '../shared/types.ts'
 import { writeText } from './files.ts'
-import { type Log, errorText } from './log.ts'
+import { type Log, errorTextWithoutPath } from './log.ts'
 import { extractTgz, sha256, isValidSha256, isPackageUrl } from './agent-package.ts'
 import { cmpVersion } from './status.ts'
 
@@ -90,7 +90,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       if (!manual && d.auto()) void download()
       return state
     } catch (e) {
-      d.log.aviso('não consegui procurar versão nova', { erro: errorText(e) })
+      d.log.aviso('não consegui procurar versão nova', { erro: errorTextWithoutPath(e) })
       return set({ status: 'error', falha: 'procura', percent: null })
     }
   }
@@ -143,7 +143,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       return ready
     } catch (e) {
       apagar(tmp)
-      d.log.erro('a atualização falhou', { versao: v.versao, erro: errorText(e) })
+      d.log.erro('a atualização falhou', { versao: v.versao, erro: errorTextWithoutPath(e) })
       return set({ status: 'error', falha: 'download', percent: null })
     }
   }
@@ -153,6 +153,13 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     if (manual || state.status !== 'ready' || !newVersion) return false
     if (d.ocupado?.()) {
       set({ falha: 'fila' })
+      return false
+    }
+    // The downloaded version left the disk (the user, an antivirus): switching to it would not open, and the loader would
+    // mark a good version as bad for good. Back to "available", so the banner offers the download again.
+    if (!existsSync(join(d.dir!, 'versoes', newVersion.versao, 'dist', 'specialist-agent.mjs'))) {
+      d.log.aviso('a versão baixada sumiu do disco', { versao: newVersion.versao })
+      set({ status: 'available', percent: null, falha: null })
       return false
     }
     const file = join(d.dir!, 'atual.json')

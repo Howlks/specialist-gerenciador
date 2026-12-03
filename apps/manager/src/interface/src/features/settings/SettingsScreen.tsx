@@ -13,6 +13,7 @@ import type { Settings, Theme } from '../../../../shared/types'
 import { AccountCard } from '../account/AccountCard'
 import { useUpdateLine } from '../updates/UpdateBanner'
 import { TopBar } from '../shell/TopBar'
+import { OwnTrashRow } from './OwnTrashRow'
 import { SettingRow, SettingsList, SwitchRow, legalClass } from './SettingRow'
 
 const REMOVE = 'specialist-agent agente remover'
@@ -137,6 +138,12 @@ export function SettingsBody() {
             {t('a.open')}
           </Button>
         </SettingRow>
+        <SettingRow title={t('set.windows')} sub={t('set.windowsSub')}>
+          <Button small onClick={() => void a.disconnectOthers()}>
+            {t('set.windowsGo')}
+          </Button>
+        </SettingRow>
+        <OwnTrashRow />
         <SettingRow title={t('set.remove')} sub={t('set.removeSub')}>
           <PathText>{REMOVE}</PathText>
           <Button small icon="copy" onClick={() => void a.copy(REMOVE)}>

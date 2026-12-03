@@ -16,10 +16,10 @@ import { ensureToken, writeState, clearProcess, takeLock, releaseLock } from './
 import { createEvents } from './events.ts'
 import { buildPath, loginShellPath } from './exec.ts'
 import { detectLang, resolveLang } from './lang.ts'
-import { createLog, errorText, errorTextWithoutPath } from './log.ts'
+import { createLog, errorTextWithoutPath } from './log.ts'
 import { createRpc } from './rpc.ts'
 import { type CallContext, DEFAULT_PORT, createLocalServer } from './server.ts'
-import { createSystem } from './system.ts'
+import { PROGRAM_LIMIT, createSystem } from './system.ts'
 import { createRegistry, createSettings } from './store.ts'
 
 export interface AgentOptions {
@@ -71,7 +71,7 @@ export async function startAgent(o: AgentOptions): Promise<RunningAgent> {
   } catch (e) {
     if (locked) releaseLock(ctx.estadoAgente, process.pid)
     // In the background nobody sees the terminal: any startup failure leaves the cause in the log.
-    if (!(e instanceof AgentAlreadyRunning)) log.erro('o agente não subiu', { codigo: (e as NodeJS.ErrnoException)?.code, erro: errorTextWithoutPath(e) })
+    if (!(e instanceof AgentAlreadyRunning)) log.erro('o agente não subiu', { codigo: (e as NodeJS.ErrnoException)?.code, erro: errorTextWithoutPath(e, [ctx.base]) })
     throw e
   }
 }
@@ -82,7 +82,9 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
   const registry = createRegistry(ctx)
   const token = ensureToken(ctx.estadoAgente)
   const eventos = createEvents()
-  const sistema = createSystem({ os: ctx.os, env: process.env, home: ctx.home, lixeiraPropria: ctx.lixeira })
+  // The trash of a removal runs through the agent's executor: it belongs to the job, and the job's cancel kills it.
+  const trashRun = (cmd: string, args: string[], input?: string) => c.exec.run(cmd, args, { input, timeout: PROGRAM_LIMIT }).then((r) => ({ status: r.code, stdout: r.out }))
+  const sistema = createSystem({ os: ctx.os, env: process.env, home: ctx.home, lixeiraPropria: ctx.lixeira, trashRun })
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const systemLanguage = (): Lang => detectLang({ languages: [Intl.DateTimeFormat().resolvedOptions().locale, process.env.LC_ALL || '', process.env.LANG || ''].filter(Boolean), timeZone: timeZone })
   const autoLang = (call?: CallContext): Lang => (call?.idiomas.length ? detectLang({ languages: call.idiomas, timeZone: timeZone }) : systemLanguage())
@@ -100,9 +102,10 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     lang,
     version: o.versao,
     emit: eventos.emitir,
+    log,
     fetch: (url, init) => fetch(url, init),
     openUrl: (url) => sistema.abrirUrl(url),
-    trash: (p) => sistema.lixeira(p),
+    trash: (p, signal) => sistema.lixeira(p, signal),
     // A request with no window open: opens the manager, which shows the plan for the user to confirm.
     onRequest: () => {
       if (!eventos.janelas()) void sistema.abrirJanela(urlEntrar('/'))
@@ -188,6 +191,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     aoDesligar: () => void shutDown(0),
     arquivoJanelas: join(ctx.data, 'janelas.json'),
     aoPedirJanela: () => void sistema.abrirJanela(urlEntrar('/')),
+    raizes: () => [ctx.base],
   })
 
   porta = await server.iniciar()
@@ -208,7 +212,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
       cleanVersions(installed, o.versao)
       if (o.carregador && updateLoader(installed, o.carregador)) log.info('carregador atualizado')
     } catch (e) {
-      log.aviso('não limpei as versões antigas', { erro: errorText(e) })
+      log.aviso('não limpei as versões antigas', { erro: errorTextWithoutPath(e) })
     }
   }
 
@@ -223,7 +227,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     c.scheduleChecks()
     account?.start().catch(() => undefined)
     atualizacao.start()
-  })().catch((e) => log.erro('falha ao carregar', { erro: errorText(e) }))
+  })().catch((e) => log.erro('falha ao carregar', { erro: errorTextWithoutPath(e, [ctx.base]) }))
 
   return { porta, urlEntrar, parar: () => shutDown(null) }
 }

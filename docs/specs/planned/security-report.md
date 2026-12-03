@@ -27,7 +27,7 @@ R11. Every text exists in Portuguese and English and does not use "seguro", "seg
 - `packages/cli/src/args.ts:9` and `:11` — `relatorio` command (`report`) and the new flags
 - `packages/core/src/controlador/descricao-mcp.ts:30` — the connector description, which already comes out without arguments or the full address (`core/controller-library.md` R18) and is what the report shows (R5)
 - `packages/core/src/node/controlador/claude.ts:145` — Claude Code inventory (R1)
-- `apps/manager/src/agent/rpc.ts:127` — new read call, next to `scan`, and the save call, with the key (R9)
+- `apps/manager/src/agent/rpc.ts:132` — new read call, next to `scan`, and the save call, with the key (R9)
 - `apps/manager/src/interface/src/features/installed/` — button and screen (R9)
 
 ## Tests

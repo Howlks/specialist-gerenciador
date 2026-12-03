@@ -42,12 +42,12 @@ R23. If the call to the agent fails (agent down or error) in update, update all,
 - `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage
 - `apps/manager/src/interface/src/state/actions.ts:157` — check; `:166` — update; `:171` — update all; `:178` — enable/disable
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/agent/rpc.ts:143` — `update`; `:157` — `toggle` in the agent
+- `apps/manager/src/agent/rpc.ts:148` — `update`; `:162` — `toggle` in the agent
 
 ## Tests
 
 - `apps/manager/tests/interface/app.test.tsx` — list with status and "Atualizar tudo" (Update all); enable and disable with the item busy; checking state; the row opens the drawer.
-- `apps/manager/tests/interface/window.test.tsx:97` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
+- `apps/manager/tests/interface/window.test.tsx:112` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); the label of the fixed list (R19); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
 - The rest of the suggestions, the table filters and "Escolhidos no site" (Chosen on the website) on this screen have no test.
 

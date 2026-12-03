@@ -12,9 +12,9 @@ R1. Before updating, it saves per thing: git commit, version (except `latest`), 
 R2. With no commit, version or pip, nothing is saved.
 R3. It saves up to 5 versions per thing, from newest to oldest, in `~/.specialist-agent/versoes-anteriores.json`. When saving, the entry with the same `version`, the same `commit` and the same pip versions as the new one leaves the list.
 R4. How it rolls back: skill and folder with a commit, through `git -C <pasta> reset --keep <commit>`, plus the saved pip, if any. Nothing is deleted: git refuses only if there is a local change in a file that differs between the current commit and the target; the other local changes stay.
-R5. Folder with pip only: `uv pip install --torch-backend=auto "pacote==versão" …`.
+R5. Folder with pip only: `uv pip install --torch-backend=auto "pacote==versão" …`. The saved pip versions come only from `uv pip freeze` filtered by the item's packages, with the same name and version pattern that this step accepts, so the list is never empty for a version the agent saved; only a hand-edited `versoes-anteriores.json` could empty it.
 R6. npm app: `npm install -g <pacote>@<versão>`.
-R7. Plugin and app without npm: the GitHub releases page filtered by the version, as a manual step.
+R7. Plugin and app without npm: the GitHub releases page filtered by the version, as a manual step. Claude Code's `claude plugin install` takes no version, so a plugin cannot be pinned from here; a marketplace with a pinned commit is `planned/install-from-web.md` R1.
 R8. With no way to roll back, the thing does not show the button.
 R9. Roll back asks for the window key and always goes through the modal, which shows the target version, when it is from, the plan code and whether it is a manual step.
 R10. After a roll back with result `ok`, the used version leaves the list. On every read of what is installed (the one at agent start, the one at the end of each job, including one cancelled in the queue, and the button), the newest saved version that became equal to the one in use (same `version`, `commit` and pip) leaves the list and the previous one goes back to the top: the update changed nothing (it failed, it was already on the latest, it was cancelled or it was lost when the agent closed) or the roll back already happened (including one done by the user, such as the plugin one through the page). Left out are the things that were in a job queued, running or waiting at any moment of the read (before it, after it or after each wait of the check), those being saved for an update and those that got a new saved version during the read: the read may be from before the job. With a different version or commit, it does not even read pip; with pip saved and no way to read the current pip, nothing leaves. A pip already read as different from the saved one is not read again while the newest saved version and the last change time of the folder's `.venv` `site-packages` stay the same; with no `.venv`, it is read on every read.
@@ -31,6 +31,7 @@ R20. The `?voltar=<chave>` link (a key of 1 to 200 characters without control ch
 R21. After install, update or roll back, the agent checks again for updates only of the job's things.
 R22. If `versoes-anteriores.json` does not save before an update, the saved version holds in memory (the roll back button shows) and the job starts with a warning step: the line in the log cites the file, the error and that Roll back only works until the agent restarts. The update goes on. The next write that works carries everything in memory.
 R23. `ignoreVersion` that cannot write gives an error and the mark does not take effect; the window shows `Não consegui fazer isso agora.` (Couldn't do that right now.) and the status stays as it was.
+R24. The GitHub API is called without a token (reading the user's credential is out of scope). When GitHub refuses, for example after the limit of 60 requests per hour per IP, only the links show, as in R17.
 
 ## Files
 
@@ -40,8 +41,8 @@ R23. `ignoreVersion` that cannot write gives an error and the mark does not take
 - `apps/manager/src/agent/versions.ts:162` — skipped version
 - `apps/manager/src/agent/versions.ts:181` — write and the stored failure; `:222` — the saved one equal to the one in use leaves (R10); `:354` — job warning step
 - `apps/manager/src/agent/versions.ts:315` — what's new
-- `apps/manager/src/agent/rpc.ts:150` — the `rollback`, `ignoreVersion`, `changelog` calls
-- `apps/manager/src/agent/controller.ts:236` — after the job: removes the used version and checks again; `:102` — on every read, the saved one equal to the one in use leaves (R10); `apps/manager/src/agent/jobs.ts:259` — the job cancelled in the queue also goes through the end
+- `apps/manager/src/agent/rpc.ts:155` — the `rollback`, `ignoreVersion`, `changelog` calls
+- `apps/manager/src/agent/controller.ts:241` — after the job: removes the used version and checks again; `:107` — on every read, the saved one equal to the one in use leaves (R10); `apps/manager/src/agent/jobs.ts:273` — the job cancelled in the queue also goes through the end
 - `apps/manager/src/interface/src/features/versions/Versions.tsx:14` — what's new, actions in the drawer and roll back modal
 - `apps/manager/src/interface/src/request-from-url.ts:24` — `?voltar=` link
 
@@ -54,6 +55,4 @@ R23. `ignoreVersion` that cannot write gives an error and the mark does not take
 
 ## Known failures
 
-- If the filter removes all pip packages, the step becomes `uv pip install --torch-backend=auto` with no package (suspected: uv refuses and the roll back fails). `apps/manager/src/agent/versions.ts:153`
-- The GitHub API is called without a token: the limit of 60 requests per hour per IP runs out easily. `apps/manager/src/agent/versions.ts:337`
-- A plugin has no way to pin a version: really rolling back depends on the user downloading by hand.
+None.

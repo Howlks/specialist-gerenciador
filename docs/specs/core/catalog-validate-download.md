@@ -4,7 +4,7 @@
 
 ## What it does
 
-Checks the catalog format, fills the optional fields, chooses between the package's catalog and the downloaded copy, and downloads a new catalog when the user asks in the terminal. `packages/core/src/catalog.ts` imports nothing from Node; reading and writing on disk is in `packages/core/src/node/catalog.ts`. The manager loads and downloads on its own: see `manager/catalog-and-feed.md`.
+Checks the catalog format, fills the optional fields, chooses between the package's catalog and the downloaded copy, and downloads a new catalog when the user asks in the terminal. `packages/core/src/catalog.ts` imports nothing from Node; reading and writing on disk is in `packages/core/src/node/catalog.ts`. The manager loads on its own and downloads through `downloadCatalog`, without `SPECIALIST_CATALOG_URL`: see `manager/catalog-and-feed.md` R2.
 
 ## Rules
 
@@ -50,4 +50,4 @@ R21. In `one`, an empty or missing `win` or `mac` means there is no command for 
 
 ## Known failures
 
-- The manager does not use `downloadCatalog`: `refreshCatalog` does not check https, size or redirect and ignores `SPECIALIST_CATALOG_URL`. Its failures are in `manager/catalog-and-feed.md` (`apps/manager/src/agent/catalog.ts:41-55`).
+None.

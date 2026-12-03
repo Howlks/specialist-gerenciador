@@ -91,7 +91,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Install, update, enable, disable and remove](manager/install-update-toggle-remove.md)
 - [Installed screen](manager/installed-screen.md)
 - [Job queue](manager/job-queue.md)
-- [Local server and network defenses](manager/local-server.md) — partial
+- [Local server and network defenses](manager/local-server.md) — ready
 - [Log](manager/log.md) — partial
 - [My PC](manager/my-pc.md)
 - [On the web (skills for Claude.ai)](manager/on-the-web.md)

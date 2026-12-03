@@ -1,16 +1,15 @@
 // Roll back, skip version and what's new: what is stored before updating, the rollback steps, the warning
 // hidden only for the skipped version and the release notes. All with a temporary folder, fake commands and network.
-import { mkdtempSync, readFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { decodeCode } from '@specialist-agent/core/codes'
 import type { CatalogItem } from '../../src/shared/catalog'
 import type { Entry, StatusInfo } from '../../src/shared/types'
 import { createRpc } from '../../src/agent/rpc'
 import { versionsFile, capture, withSkipped, rollbackHow, createVersions, whatsNew, pipPackages, rollbackSteps, versionPage, freezeVersions } from '../../src/agent/versions'
+import { tempFolder } from '../temp-folder'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'sa-versoes-'))
+const tmp = () => tempFolder('sa-versoes-')
 const SHA = '9f2c1ab3d4e5f60718293a4b5c6d7e8f90a1b2c3'
 const NEW = '1111111222222233333334444444555555566666'
 const T = { rollback: (x: string) => `Voltar ${x}`, rollbackPage: (x: string, v: string) => `Baixe ${v} de ${x}` }

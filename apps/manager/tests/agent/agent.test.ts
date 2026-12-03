@@ -1,7 +1,7 @@
 // The local agent: server only on 127.0.0.1 with Host, Origin and secret code, package, update and what it asks of the system.
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { request } from 'node:http'
 import { type Server as NetServer, createServer as createNetServer } from 'node:net'
@@ -11,14 +11,15 @@ import { MAX_PACKAGE, updateLoader, confirmVersion, createSelfUpdate, readAgentF
 import { createSettings } from '../../src/agent/store'
 import { TOKEN_GENERATION, lockFile, lockOwner, ensureToken, writeState, readState, clearProcess, takeLock, releaseLock } from '../../src/agent/state'
 import { createEvents } from '../../src/agent/events'
-import { createLog } from '../../src/agent/log'
+import { createLog, errorText, errorTextWithoutPath } from '../../src/agent/log'
 import { safePath, extractTgz, sha256, isPackageUrl } from '../../src/agent/agent-package'
 import { validSettings, validTarget } from '../../src/agent/rpc'
 import { COOKIE, CSP, PORT_RANGE, createLocalServer, safeDestination, readCookie, sameCode, cookieName, cookieValue } from '../../src/agent/server'
 import { createSystem, appBrowsers, windowsDefault, psEncoded, psText, allowedUrl } from '../../src/agent/system'
 import type { AppUpdateState } from '../../src/shared/types'
+import { removeTree, tempFolder } from '../temp-folder'
 
-const tmp = (p = 'sa-agente-') => mkdtempSync(join(tmpdir(), p))
+const tmp = (p = 'sa-agente-') => tempFolder(p)
 const noLog = createLog({ dir: null })
 
 /** .tgz in npm format, to test without depending on the system's tar. */
@@ -345,6 +346,24 @@ describe('agent update', () => {
     expect(restarted).toBe(1)
   })
 
+  test('a downloaded version that left the disk is not installed: atual.json stays and the download is offered again (R10)', async () => {
+    const dir = tmp()
+    let restarted = 0
+    const a = createSelfUpdate({ versao: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, reiniciar: () => restarted++ })
+    await a.check()
+    expect((await a.download()).status).toBe('ready')
+    const before = existsSync(join(dir, 'atual.json')) ? readFileSync(join(dir, 'atual.json'), 'utf8') : null
+    removeTree(join(dir, 'versoes', '3.3.0'))
+    expect(a.install()).toBe(false)
+    expect(existsSync(join(dir, 'atual.json')) ? readFileSync(join(dir, 'atual.json'), 'utf8') : null).toBe(before)
+    expect(a.get()).toMatchObject({ status: 'available', percent: null })
+    await new Promise((r) => setTimeout(r, 400))
+    expect(restarted).toBe(0)
+    expect(isBadVersion(dir, '3.3.0')).toBe(false)
+    // "Baixar" again brings it back.
+    expect((await a.download()).status).toBe('ready')
+  })
+
   test('with "auto-update" and nobody using it, switches version on its own; with a window open, waits', async () => {
     const dir = tmp()
     let free = false
@@ -629,6 +648,60 @@ describe('log', () => {
     const line = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim())
     expect(line).toMatchObject({ ts: '2026-11-02T10:00:00.000Z', nivel: 'info', servico: 'specialist-agent', mensagem: 'agente no ar', porta: 47821 })
   })
+
+  test('an extra field with the name of a fixed field is dropped: it does not forge the message nor the level (R2)', () => {
+    const dir = tmp()
+    createLog({ dir }).info('x', { mensagem: 'y', nivel: 'erro', pid: 1, ts: 'ontem', servico: 'outro', porta: 1 })
+    const line = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim())
+    expect(line).toMatchObject({ nivel: 'info', servico: 'specialist-agent', pid: process.pid, mensagem: 'x', porta: 1 })
+    expect(line.ts).not.toBe('ontem')
+    expect(Object.keys(line)).toEqual(['ts', 'nivel', 'servico', 'pid', 'mensagem', 'porta'])
+  })
+
+  test('the logs folder is only the user\'s (700) and the file 600, on Mac and Linux (R1)', (t) => {
+    if (process.platform === 'win32') return t.skip() // the mode does not apply on Windows
+    const dir = join(tmp(), 'logs')
+    createLog({ dir }).info('x')
+    expect(statSync(dir).mode & 0o777).toBe(0o700)
+    expect(statSync(join(dir, 'agente.log')).mode & 0o777).toBe(0o600)
+  })
+
+  test('over 1 MB with a rotation that cannot rename (agente.log.1 is a folder): the file is emptied instead of growing (R4)', () => {
+    const dir = tmp()
+    const file = join(dir, 'agente.log')
+    writeFileSync(file, 'x'.repeat(1024 * 1024 + 10))
+    mkdirSync(file + '.1')
+    writeFileSync(join(file + '.1', 'dentro.txt'), 'x')
+    const log = createLog({ dir })
+    log.info('depois')
+    expect(statSync(file).size).toBeLessThan(1024)
+    expect(JSON.parse(readFileSync(file, 'utf8').trim()).mensagem).toBe('depois')
+    // And a normal rotation still renames.
+    const other = tmp()
+    writeFileSync(join(other, 'agente.log'), 'y'.repeat(1024 * 1024 + 10))
+    createLog({ dir: other }).info('nova')
+    expect(statSync(join(other, 'agente.log.1')).size).toBe(1024 * 1024 + 10)
+    expect(statSync(join(other, 'agente.log')).size).toBeLessThan(1024)
+  })
+
+  test('the error text for the log has neither the piece of the file JSON.parse quotes nor the paths under the home, Claude Code and base folders (R9)', () => {
+    let parse: unknown
+    try {
+      JSON.parse('{"token":segredo-123}')
+    } catch (e) {
+      parse = e
+    }
+    expect(errorText(parse)).toContain('segredo')
+    expect(errorTextWithoutPath(parse)).toBe('JSON inválido')
+    // Wrapped by the read before rewriting, with the path: neither the piece nor the path is left.
+    const file = join(homedir(), '.claude', 'settings.json')
+    const wrapped = new Error(`O JSON de ${file} não é válido (${(parse as Error).message}). Não mudei nada nele.`)
+    expect(errorTextWithoutPath(wrapped)).not.toContain('segredo')
+    expect(errorTextWithoutPath(wrapped)).not.toContain(homedir())
+    expect(errorTextWithoutPath(wrapped)).toMatch(/^O JSON de ~/)
+    const base = join(tmp(), 'Modelos')
+    expect(errorTextWithoutPath(new Error(`EPERM: operation not permitted, mkdir '${join(base, 'comfyui')}'`), [base])).toBe(`EPERM: operation not permitted, mkdir '${join('~', 'comfyui')}'`)
+  })
 })
 
 /** Takes PORT_RANGE consecutive ports of 127.0.0.1 and returns the first (or null, with no free range on this machine). */
@@ -717,6 +790,19 @@ describe('server: new window, errors, large body and ports (#130)', () => {
       if (before === undefined) delete process.env.SA_HOME
       else process.env.SA_HOME = before
     }
+  })
+
+  test('call failure with a JSON.parse error: the log has the failure, not the piece of the text read (R9, R10)', async () => {
+    try {
+      JSON.parse('{"refreshToken":abc-segredo}')
+    } catch (e) {
+      error = e as Error
+    }
+    const r = await ask(port, '/api/chamar/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
+    expect(JSON.parse(r.corpo)).toEqual({ ok: false, erro: 'interno' })
+    const last = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim().split('\n').at(-1)!)
+    expect(last).toMatchObject({ nivel: 'erro', mensagem: 'chamada falhou', metodo: 'quebra', erro: 'JSON inválido' })
+    expect(JSON.stringify(last)).not.toContain('segredo')
   })
 
   test('an invalid argument is 400 (the caller\'s error), not 500, and is not logged as an agent failure', async () => {

@@ -43,7 +43,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24-64` — the same on the card; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
 - `packages/cli/src/commands/combos.ts:11`, `:27` and `packages/cli/src/args.ts:70` — list, detail and `--referencia` (R13)
 - `packages/cli/src/mcp/tools.ts:91-95`, `:255` — `reference` and the description (R14)
-- `docs/CURATION.md:71` — "Reference setup" section: public source with no sign-in, summary in curation's own words, no copied text or file, check again every 180 days, takedown request handled the same day, no name of a person without a public source
+- `docs/CURATION.md:72` — "Reference setup" section: public source with no sign-in, summary in curation's own words, no copied text or file, check again every 180 days, takedown request handled the same day, no name of a person without a public source
 
 ## Tests
 

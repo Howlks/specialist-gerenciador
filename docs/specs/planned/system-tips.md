@@ -45,7 +45,7 @@ R19. The computation runs in the window, with no network request and without sen
 - `apps/manager/src/interface/src/state/derived.ts:57` — `usageOf` with `porPasta` and `useDicas` (R4 to R8, R11); `apps/manager/src/interface/src/lib/verdict.ts:36` — verdict of R8
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124` — banner (R12); `apps/manager/src/interface/src/features/dicas/DicasScreen.tsx` — new (R13); `apps/manager/src/interface/src/features/modals/DicaModal.tsx` — new (R14)
 - `apps/manager/src/interface/src/features/shell/views.ts:13` and `apps/manager/src/interface/src/state/store.ts:26` — the `dicas` view
-- `apps/manager/src/interface/src/state/actions.ts:173` — actions of R14 to R17; `apps/manager/src/agent/store.ts:10` — `dicasDispensadas` in `VALID_SETTING`; `apps/manager/src/agent/store.ts:7` — default
+- `apps/manager/src/interface/src/state/actions.ts:173` — actions of R14 to R17; `apps/manager/src/agent/store.ts:11` — `dicasDispensadas` in `VALID_SETTING`; `apps/manager/src/agent/store.ts:8` — default
 - `scripts/validate.mjs` — `equivale` (R18); `apps/manager/src/interface/src/i18n/pt/screens.ts` and `en/screens.ts` — texts
 
 ## Tests
@@ -64,7 +64,7 @@ R19. The computation runs in the window, with no network request and without sen
 - Loose skills and connectors have no `installedAt`: R4 and R5 do not protect a freshly installed item of these two types. `apps/manager/src/agent/scanner.ts:82`, `apps/manager/src/agent/scanner.ts:106`
 - Usage does not keep the project folder: it comes from the `.jsonl` path, and the name is the encoded form Claude Code writes, without the real path. That is why R15 does not put the folder in the command. `apps/manager/src/agent/usage.ts:152`
 - The same `plugin:<id>` key serves two installs of the same plugin in different scopes, and the per-file reading drops the `projectPath`. suspected: R7 and the Installed list mix up the two. `apps/manager/src/agent/scanner.ts:46`, `apps/manager/src/agent/claude.ts:108`
-- suspected: `claude plugin install --scope project` is the command of R15; the flag was not checked in this repository's code. `apps/manager/src/agent/catalog.ts:102`
+- suspected: `claude plugin install --scope project` is the command of R15; the flag was not checked in this repository's code. `apps/manager/src/agent/catalog.ts:114`
 - The `equivale` field starts empty: the curated `duplicado` tip only shows up after curation fills in pairs. `data/catalogo.json`
 - Outside this spec: the same tips in the terminal (`specialist-agent contexto`, `core/controller-cost-measurement.md` R16) and in the MCP connector; Cursor, Codex and other AIs (`planned/manager-across-ais.md` R10: no usage for now).
 - Outside this spec: scope of a loose skill, a connector and a project item; a project plugin installed in 3 or more projects, which calls for global scope; "Desativar todos" per tip type; community tips (`planned/community-tips.md`).

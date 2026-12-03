@@ -47,7 +47,7 @@ R22. The new texts exist in Portuguese and English on the site and in the window
 - `scripts/data.mjs:66` and `:99` — `catalog/dicas.json` (R11); `apps/web/scripts/prepare.mjs:14`, `apps/web/scripts/post-build.mjs:32`, `packages/cli/scripts/package.mjs:63` and `.gitignore` — new file (R12); `apps/web/src/app/dicas.json/route.ts` (new)
 - `packages/core/src/dicas-comunidade.ts` (new) — `lerDicas`, `dicasDe`, `urlEnviarDica` (R2, R13); `packages/core/src/controlador/perfis.ts:16` — exports the default profile ids
 - `apps/web/src/features/drawer/ItemDrawer.tsx:92` and `apps/web/src/features/drawer/Tips.tsx` (new) — block (R15); `apps/web/src/lib/i18n/texts/drawer.ts`; `apps/web/src/features/legal/privacy.ts:105` and `apps/web/src/features/legal/common.ts:100` — R21
-- `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:81` — block (R16); `apps/manager/src/agent/catalog.ts` — `loadDicasComunidade` and `refreshDicasComunidade`; `apps/manager/src/agent/controller.ts:66` and `:251`, `env.ts:61`, `rpc.ts:125`, `apps/manager/src/shared/types.ts:351`, `apps/manager/src/shared/api.ts:104` and `apps/manager/src/interface/src/state/events.ts:40` (R17)
+- `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:81` — block (R16); `apps/manager/src/agent/catalog.ts` — `loadDicasComunidade` and `refreshDicasComunidade`; `apps/manager/src/agent/controller.ts:71` and `:258`, `env.ts:62`, `rpc.ts:130`, `apps/manager/src/shared/types.ts:358`, `apps/manager/src/shared/api.ts:112` and `apps/manager/src/interface/src/state/events.ts:40` (R17)
 - `packages/cli/src/commands/perfil.ts:36` — sixth part of `--explicar` (R18); `docs/COMMUNITY.md` — how to turn on and curate
 
 ## Tests
@@ -64,6 +64,6 @@ R22. The new texts exist in Portuguese and English on the site and in the window
 - `issueCode` reads the whole body, without splitting sections (`scripts/community.mjs:31`); the tip needs the R5 section reader.
 - The showcase Action runs `git push` without `git pull --rebase` (`.github/workflows/comunidade.yml:68`). With two Actions on the same branch, suspected: one of the pushes is refused.
 - With the repository private, the form asks for a sign-in with access, and no tip arrives (`data/config.json:39`). That is why `comunidade.dicas` starts off.
-- The feed downloaded by the window does not check `geradoEm` (`apps/manager/src/agent/catalog.ts:154`); `refreshDicasComunidade` does.
+- The feed downloaded by the window does not check `geradoEm` (`apps/manager/src/agent/catalog.ts:166`); `refreshDicasComunidade` does.
 - An item leaves the catalog and its tip stays in `data/dicas.json` until the next run; the build cuts it (R11).
 - Outside this spec: reactions or votes, tip translation, tips about a pack or about the user's own profile, tips in `get_item` and `recomendar`, a new-tip notification and the "denunciar" button (today it is the issue link).

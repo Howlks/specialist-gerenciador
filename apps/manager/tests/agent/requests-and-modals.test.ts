@@ -1,16 +1,17 @@
 // Pending request in the agent (#138): when it leaves, the windows get the `request` event with null; a confirmed
 // job removes from the request the items it covers (same action), and the request only leaves when none remain.
-import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
+import { createLog } from '../../src/agent/log'
 import { createRpc } from '../../src/agent/rpc'
 import { createRegistry, createSettings } from '../../src/agent/store'
 import type { Entry, PlanRequest } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
 
-const tmp = (p = 'sa-pedidos-') => mkdtempSync(join(tmpdir(), p))
+const tmp = (p = 'sa-pedidos-') => tempFolder(p)
 
 describe('pending request in the agent', () => {
   test('the request that leaves sends the request event with null, only once', async () => {
@@ -93,5 +94,67 @@ describe('pending request in the agent', () => {
     expect(pending).toEqual({ ids: ['outro'], from: 'link', action: 'remove' })
     await appWindow('remove', other.key)
     expect(pending).toBeNull()
+  })
+
+  test('each job carries its source for the log: the request it handles (connector, call without the key) or the window', async () => {
+    const can = { toggle: true, update: true, remove: true, open: true }
+    const plugin: Entry = { key: 'plugin:superpowers@x', source: 'plugin', id: 'superpowers@x', itemId: 'superpowers', kind: 'plugin', name: 'Superpowers', enabled: true, version: '6.3.1', can }
+    const added: { kind: string; meta?: { origem?: string } }[] = []
+    const c = {
+      index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
+      catalog: { pacotes: [] },
+      hw: null,
+      pendingRequest: null as PlanRequest | null,
+      entryByKey: (k: string) => (k === plugin.key ? plugin : null),
+      ops: {
+        installPlan: (ids: string[]) => ({ steps: [], items: ids.map((id) => ({ id, status: 'install' })) }),
+        removeSteps: () => [{ k: 'header', key: plugin.key }],
+      },
+      jobs: { add: (j: { kind: string; meta?: { origem?: string } }) => (added.push(j), { id: '1', ...j }) },
+    }
+    const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+    const appWindow = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true })
+    await appWindow('install', ['ollama'], false)
+    c.pendingRequest = { ids: ['ollama'], from: 'app' }
+    await appWindow('install', ['ollama'], false)
+    c.pendingRequest = { ids: ['superpowers'], from: 'link', action: 'remove' }
+    await appWindow('remove', plugin.key)
+    expect(added.map((j) => [j.kind, j.meta?.origem])).toEqual([
+      ['install', 'janela'],
+      ['install', 'conector'],
+      ['remove', 'link'],
+    ])
+  })
+
+  test('a finished job writes one tarefa line in the log: action, ids, result and source, without commands or paths (log R8)', async () => {
+    const home = tmp()
+    const ctx = createEnv({ home, os: 'linux', env: {} })
+    const c = createController({
+      ctx,
+      here: tmp('sa-threads-'),
+      settings: createSettings(ctx),
+      registry: createRegistry(ctx),
+      lang: () => 'pt',
+      version: '0.0.0',
+      emit: () => undefined,
+      fetch: async () => {
+        throw new Error('sem rede')
+      },
+      openUrl: () => undefined,
+      trash: async () => false,
+      log: createLog({ dir: ctx.logsDir }),
+    })
+    c.jobs.add({ kind: 'remove', title: 'Remover X', steps: [{ k: 'header', key: 'skill:x', label: 'X' }], targets: ['skill:x'], meta: { origem: 'conector' } })
+    c.jobs.add({ kind: 'enable', title: 'Ligar Y', steps: [{ k: 'header', key: 'skill:y', label: 'Y' }], targets: ['skill:y'] })
+    const lines = () =>
+      existsSync(join(ctx.logsDir, 'agente.log'))
+        ? readFileSync(join(ctx.logsDir, 'agente.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((l) => l.mensagem === 'tarefa')
+        : []
+    await vi.waitFor(() => expect(lines()).toHaveLength(2))
+    expect(lines()).toEqual([
+      expect.objectContaining({ nivel: 'info', acao: 'remove', ids: ['skill:x'], resultado: 'done', origem: 'conector' }),
+      expect.objectContaining({ nivel: 'info', acao: 'enable', ids: ['skill:y'], resultado: 'done', origem: 'janela' }),
+    ])
+    expect(Object.keys(lines()[0]).sort()).toEqual(['acao', 'ids', 'mensagem', 'nivel', 'origem', 'pid', 'resultado', 'servico', 'ts'])
   })
 })

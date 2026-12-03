@@ -26,6 +26,7 @@ export const sync = {
   'acc.err.rede': 'No internet right now. The app will try again on its own.',
   'acc.err.google': "Google didn't answer properly. Try again in a moment.",
   'acc.err.config': "Google sign-in isn't available in this version of the app.",
+  'acc.err.disco': "I couldn't delete the sign-in saved on this computer, so you are still signed in. Try signing out again in a moment.",
   'chosen.title': 'Chosen on the website',
   'chosen.sub': "Items from your My setup that aren't on this computer yet.",
   'chosen.install': 'Install',

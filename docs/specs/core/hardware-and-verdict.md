@@ -37,7 +37,7 @@ R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the ve
 - `packages/core/src/hardware.ts:265` — `verdictCode`; `:313` `verdict`; `:214` `applyOverrides`; `:320` `torchFor`; `:52` `parseGPU`
 - `packages/core/src/node/hardware.ts:119` — `detectHardware`; `:74` `nvidia-smi`; `:40` — the registry query
 - `packages/core/src/hardware.ts:137` — `parseWinRegistryVram`; `:148` — `parseWinVideo`
-- `packages/core/src/plan.ts:170` — warning for an item that does not run
+- `packages/core/src/plan.ts:177` — warning for an item that does not run
 - `packages/cli/src/commands/catalog.ts:117` — verdict in `catalogo <id>`
 - `packages/cli/src/mcp/tools.ts:259` — `check_pc`; `:224` PC kept in the session
 - `apps/web/src/features/my-pc/verdict.ts:27` — the site's texts for each verdict code

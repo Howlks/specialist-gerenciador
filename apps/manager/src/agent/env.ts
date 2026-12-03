@@ -2,6 +2,7 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
+import { BASE_DIR_NAME } from '@specialist-agent/core/plan'
 import type { OS } from '../shared/types.ts'
 
 export type Env = Record<string, string | undefined>
@@ -60,7 +61,7 @@ export function createEnv({ home = homedir(), os = currentOS(process.platform), 
     settingsFile: join(data, 'app-settings.json'),
     feedCache: join(data, 'app-feed.json'),
     catalogCache: join(data, 'catalog.json'),
-    base: base || join(home, 'SpecialistAgent'),
+    base: base || join(home, BASE_DIR_NAME),
     agenteDir: join(data, 'agente'),
     estadoAgente: join(data, 'agente.json'),
     logsDir: join(data, 'logs'),

@@ -48,7 +48,7 @@ R23. No `regras` action rewrites a file that exists: `instalar` and `unificar` o
 - `packages/core/src/node/controlador/arquivos.ts:7` — reading that tells missing from unreadable; `gravarNovo` (new) (R8, R18)
 - `packages/core/src/node/controlador/controlador.ts:279` — `reiniciar` with a rule (R11); `packages/core/src/controlador/tipos.ts:34` — `ilegivel` and `imports` on the item (R5, R8)
 - `packages/core/src/node/controlador/regras.ts` (new) — `instalarRegra` and `unificar`: download, target, preview and write (R14 to R18, R21, R22)
-- `packages/core/src/catalog.ts:7` and `:33` — `INSTALL_TYPES` and validation of `regra`; `packages/core/src/types.ts:5` — `InstallType` and `arq`; `packages/core/src/plan.ts:26` and `:107` — `isManual` and the `msg` step (R12, R13); `scripts/validate.mjs:225` and `data/catalogo.json` — `tipos.regra` (R12)
+- `packages/core/src/catalog.ts:7` and `:33` — `INSTALL_TYPES` and validation of `regra`; `packages/core/src/types.ts:5` — `InstallType` and `arq`; `packages/core/src/plan.ts:26` and `:114` — `isManual` and the `msg` step (R12, R13); `scripts/validate.mjs:225` and `data/catalogo.json` — `tipos.regra` (R12)
 - `scripts/security-rules.mjs:152` and `:378`, `scripts/security.mjs:98` — reading the `arq` and `tok` (R20)
 - `packages/cli/src/commands/regras.ts` (new); `packages/cli/src/args.ts:9` and `:68` — command and flags; `packages/cli/src/run.ts:55` — dispatch; `packages/cli/src/help.ts:179` — help (R1 to R3)
 

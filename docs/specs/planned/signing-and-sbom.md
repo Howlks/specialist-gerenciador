@@ -16,7 +16,7 @@ R3. The Release also carries `specialist-agent-<versão>.sbom.cdx.json`, an exac
 **Check in the agent**
 R4. After checking the sha256 (`manager/agent-self-update.md` R7) and before opening the `.tgz`, the agent downloads `<url do pacote>.sigstore.json` (same address rule, up to 1 MB, 15 s) and checks it with the `sigstore` library (new dependency, exact version published 7 days ago or more, bundled in the agent), which brings Sigstore's TUF trust root and keeps it in `~/.specialist-agent/confianca/`: valid chain; issuer `https://token.actions.githubusercontent.com`; repository `Howlks/specialist-gerenciador`; workflow `.github/workflows/lancar-versao.yml`; sha256 of the attestation equal to that of the downloaded file. Any failure: `error`, nothing extracted, `versoes/<v>.baixando` deleted (R9 there). It only reads and writes in the version folder and in `confianca/` (`manager/files-on-disk.md` R1 gets this folder).
 R5. Without the `.sigstore.json` file (error response) or with no response from Sigstore, the result is `error`, with no unsigned download. `atual.json` does not change and the version in use stays.
-R6. `AppUpdateState` (`apps/manager/src/shared/types.ts:310`) gets `motivo`: `sha256`, `assinatura`, `sem-assinatura`, `sem-rede` or `null`, filled only on `error`. The banner and the Settings line show the reason text, in pt and en (changes `agent-self-update.md` R4 and R12).
+R6. `AppUpdateState` (`apps/manager/src/shared/types.ts:317`) gets `motivo`: `sha256`, `assinatura`, `sem-assinatura`, `sem-rede` or `null`, filled only on `error`. The banner and the Settings line show the reason text, in pt and en (changes `agent-self-update.md` R4 and R12).
 R7. The installers `instalar.sh` and `instalar.ps1`, `npx` and the manual mode do not change: the first install still relies only on the sha256 (`supply-chain.md` R14). `README.md` (Install section, in both languages) teaches how to check the downloaded `.tgz` with `gh attestation verify <arquivo> --repo Howlks/specialist-gerenciador`. Changes `supply-chain.md` R14.
 
 **Item card**
@@ -38,7 +38,7 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 - `packages/cli/scripts/package.mjs:79` — SBOM and `TERCEIROS.txt` from the same list (R2)
 - `apps/manager/src/agent/update.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/manager/src/agent/signing.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/manager/package.json` — the `sigstore` library (R4)
 - `apps/manager/src/agent/agent-package.ts:19` — address rule, also for the `.sigstore.json` (R4)
-- `apps/manager/src/shared/types.ts:310` — `motivo` in `AppUpdateState` (R6); `apps/manager/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
+- `apps/manager/src/shared/types.ts:317` — `motivo` in `AppUpdateState` (R6); `apps/manager/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
 - `scripts/seguranca-leitura.mjs` — `queryPackage` (R8, R9); `scripts/public-catalog.mjs` — `seg.pacotes` (R10)
 - `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:70`, `apps/web/src/features/security/SecuritySection.tsx:53` — `packages` layer (R11)
 - `README.md:17` — how to check the `.tgz` with `gh attestation verify` (R7)
