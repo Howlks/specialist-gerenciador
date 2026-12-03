@@ -176,6 +176,7 @@ export const base = {
   'web.availH': 'Skills que dá para levar',
   'web.availSub': 'Skills e plugins com skills instalados neste computador.',
   'web.nSkills': (n) => `${n} ${n === 1 ? 'skill' : 'skills'}`,
+  'web.offTip': 'Desativado neste PC. Dá para levar para a web mesmo assim: lá é outra conta, à parte deste PC.',
   'web.gen': 'Gerar arquivo',
   'web.allSent': 'Todas as skills instaladas já foram levadas.',
   'web.noneAvail': 'Nenhuma skill instalada ainda. Instale um pack com skills primeiro.',

@@ -21,6 +21,7 @@ R10. A successful build closes the drawer, reloads the list and opens a modal wi
 R11. The drawer of an item with skills shows the same action and the date of the last upload.
 R12. Build (`webExport`) and remove from list (`webForget`) ask for the window key; `webList` does not.
 R13. The manager removes nothing from Claude.ai: the user removes it there and clicks "Tirar da lista" (Remove from list).
+R14. A skill or plugin disabled on this PC (its folder in `disabled/skills`, or the plugin turned off) is still offered and builds normally: disabling is about the local context, and the web is a separate account. In "Dá para levar" (Skills you can bring) and "Já levadas" (Brought to the web), its row carries the "desativado" (disabled) mark, whose tip says so.
 
 ## Files
 
@@ -31,7 +32,7 @@ R13. The manager removes nothing from Claude.ai: the user removes it there and c
 - `apps/manager/src/agent/rpc.ts:224` — the `webList`, `webExport`, `webForget` calls
 - `apps/manager/src/agent/account/account.ts:180` — upload record in the profile
 - `apps/manager/src/interface/src/state/actions.ts:252` — build and remove on the screen, warnings
-- `apps/manager/src/interface/src/features/web/WebScreen.tsx:116` — the screen
+- `apps/manager/src/interface/src/features/web/WebScreen.tsx:137` — the screen; `:13` — the disabled mark (R14)
 - `apps/manager/src/interface/src/features/web/WebModal.tsx:11` — modal after building
 - `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:95` — block in the drawer
 
@@ -40,13 +41,13 @@ R13. The manager removes nothing from Claude.ai: the user removes it there and c
 - `apps/manager/tests/agent/web.test.ts` — `.zip` with the folder and `SKILL.md`, without `.git`; wrong type refused; plugin skill without `SKILL.md` skipped; separate names for the same folder in three items, same name when building again, and "tirar" (remove) without deleting the other one's.
 - Also covered: the user's file not rewritten, limit in the middle of the plugin without a loose `.zip`, deleting the `.zip` that the record no longer uses, write failure without an orphan, path outside `Para a web` not deleted, and the profile key.
 - `packages/sync/test/profile.test.ts` — an old web record keyed only by the skill name is dropped on read and not written.
-- `sem-item` and the screen have no test.
+- `apps/manager/tests/interface/web-screen.test.tsx` — a disabled skill is offered with the disabled mark, in both lists and languages (R14).
+- `sem-item` and the rest of the screen have no test.
 
 ## Known failures
 
 - It is the only path to the web and it is manual. It does not cover the paths without a file: plugin marketplace in Claude.ai and remote MCP connector (planned; see the install-from-web specs).
 - A plugin's commands, agents, hooks and connectors do not go in the `.zip`.
 - The `.zip` is built from the local copy, without checking security or pinning a version.
-- Disabled skills have their folder in `disabled/skills` and build normally; a disabled plugin too. There is no warning about this.
 - The screen counts the inventory's skills without checking `SKILL.md`: it offers "Gerar" (Build file) and shows a count that may be wrong (`apps/manager/src/interface/src/state/derived.ts:100`).
 - Changing the base folder leaves the old `.zip` files on the old path; the list keeps pointing there, and the collision compares full paths (`apps/manager/src/agent/web.ts:61`, `apps/manager/src/agent/rpc.ts:219`).

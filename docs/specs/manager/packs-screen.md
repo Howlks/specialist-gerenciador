@@ -30,7 +30,7 @@ R13. A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0
 - `apps/manager/src/interface/src/features/media/Media.tsx:13` — preview or summary
 - `packages/core/src/media.ts:59` — order and choice of the pack's videos
 - `apps/manager/src/interface/src/state/store.ts:152` — theme filter in memory
-- `apps/manager/src/interface/src/i18n/pt/base.ts:151` — button and progress texts
+- `apps/manager/src/interface/src/i18n/pt/base.ts:153` — button and progress texts
 
 ## Tests
 

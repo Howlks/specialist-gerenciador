@@ -30,7 +30,7 @@ R10. An entry with `ia` `cursor` or `codex` has no usage: `usageOf` gives `null`
 - `apps/manager/src/shared/types.ts:40` — `Entry` gains `ia` (R3)
 - `apps/manager/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:57` — `usageOf` (R10); `:102` — `sourceLine` (R9)
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:70` — lines of the Usage screen (R10)
-- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:18` and `apps/manager/src/interface/src/state/store.ts:46` — chip row and filter by AI (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:130` and `apps/manager/src/interface/src/i18n/en/base.ts:131`
+- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:18` and `apps/manager/src/interface/src/state/store.ts:46` — chip row and filter by AI (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:132` and `apps/manager/src/interface/src/i18n/en/base.ts:133`
 - `apps/manager/src/interface/src/api/demo/data.ts:35` — Cursor and Codex entries in demo mode
 
 ## Tests

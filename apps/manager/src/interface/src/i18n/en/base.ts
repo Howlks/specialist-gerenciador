@@ -177,6 +177,7 @@ export const base = {
   'web.availH': 'Skills you can bring',
   'web.availSub': 'Skills and plugins with skills installed on this computer.',
   'web.nSkills': (n) => `${n} ${n === 1 ? 'skill' : 'skills'}`,
+  'web.offTip': 'Disabled on this PC. You can still bring it to the web: that is a separate account, apart from this PC.',
   'web.gen': 'Build file',
   'web.allSent': 'Every installed skill has been brought over.',
   'web.noneAvail': 'No skills installed yet. Install a pack with skills first.',
