@@ -29,12 +29,13 @@ R18. Site: an item with `app` and system `mobile` gives `none` before any other 
 R19. The `no` verdict does not block the install: the plan only shows the warning "Dá para instalar, mas vai falhar ou ficar muito lento." ("You can install them, but they will fail or be very slow.").
 R20. `catalogo <id>` shows the verdict with the detected PC. It does not accept `--gpu`, `--vram` or `--ram`, and judges the real system even with `--sistema` set to another one.
 R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, and does not accept overrides. The PC is detected once and kept for the session.
+R22. The GPU memory tables (`GPU_TABLES`: NVIDIA desktop and laptop, the two sizes of a desktop model, AMD RX and Intel Arc) and the Apple chip pattern (`APPLE_CHIP`, `M1` to `M9`) are exported for the site, which reads the browser's GPU name with them: a new generation needs a row only here. A desktop model sold with two sizes gets the note "Existe versão de 8 ou 12 GB. Confira."; a laptop model gets none.
 
 ## Files
 
-- `packages/core/src/hardware.ts:223` — `verdict`; `:200` `applyOverrides`; `:254` `torchFor`; `:39` `parseGPU`
+- `packages/core/src/hardware.ts:237` — `verdict`; `:200` `applyOverrides`; `:254` `torchFor`; `:39` `parseGPU`
 - `packages/core/src/node/hardware.ts:119` — `detectHardware`; `:74` `nvidia-smi`; `:40` — the registry query
-- `packages/core/src/hardware.ts:123` — `parseWinRegistryVram`; `:134` — `parseWinVideo`
+- `packages/core/src/hardware.ts:137` — `parseWinRegistryVram`; `:148` — `parseWinVideo`
 - `packages/core/src/plan.ts:170` — warning for an item that does not run
 - `packages/cli/src/commands/catalog.ts:117` — verdict in `catalogo <id>`
 - `packages/cli/src/mcp/tools.ts:259` — `check_pc`; `:224` PC kept in the session
@@ -45,7 +46,8 @@ R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, a
 ## Tests
 
 - `packages/core/test/core.test.ts` — verdicts (the 1 GB minimum without `req.v`), detection per system with a fake `run` (the registry memory of a Windows card outside the table, and 4 GB with the note without it), overrides (`:275-276` brand change and `none`)
-- `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`; the site's verdict equal to the core's in 4 profiles (`:87-94`)
+- `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`; the site's verdict equal to the core's in 4 profiles (`:126-132`)
+- `apps/web/test/logic.test.ts:106` — every model of `GPU_TABLES` read by the site with the core's memory, and the two-size note (R22)
 - No test for the manager's copy.
 
 ## Known failures

@@ -249,6 +249,8 @@ describe('core', () => {
   it('hardware detection', async () => {
     eq([parseGPU('NVIDIA GeForce RTX 3060').brand, parseGPU('NVIDIA GeForce RTX 3060').vram], ['nvidia', 12], 'RTX 3060 de mesa = 12 GB')
     eq(parseGPU('NVIDIA GeForce RTX 3050 Laptop GPU').vram, 4, 'RTX 3050 de notebook = 4 GB')
+    eq(parseGPU('NVIDIA GeForce RTX 3060').note, 'Existe versão de 8 ou 12 GB. Confira.', 'the note of a model with two memory sizes keeps its text')
+    eq(parseGPU('NVIDIA GeForce RTX 3060 Laptop GPU').note, '', 'a laptop model gets no note')
     eq([parseGPU('AMD Radeon RX 6600 XT').brand, parseGPU('AMD Radeon RX 6600 XT').vram], ['amd', 8], 'RX 6600 XT = 8 GB')
     eq([parseGPU('Intel(R) UHD Graphics 630').brand, parseGPU('Intel(R) UHD Graphics 630').vram], ['intel', 0], 'Intel integrada = 0 GB')
     eq(parseGPU('Apple M2 Pro').brand, 'apple', 'Apple M2')

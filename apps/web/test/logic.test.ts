@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { languageScript } from '@/lib/i18n/language-script'
 import { decodeCode as decodeCore } from '@specialist-agent/core/codes'
-import { pcKnown as corePcKnown, verdict as coreVerdict } from '@specialist-agent/core/hardware'
+import { GPU_TABLES, parseGPU as coreParseGPU, pcKnown as corePcKnown, verdict as coreVerdict } from '@specialist-agent/core/hardware'
 import { CATALOG, ITEMS, STAR_THRESHOLD, PACKS, THEMES, itemById } from '@/lib/catalog'
 import { SYNONYMS, THEME_SYNONYMS } from '@specialist-agent/core/find-pack'
 import { setupCode, codeIds } from '@/lib/codes'
@@ -102,6 +102,26 @@ describe('My PC and verdict', () => {
     expect(parseGPU('Apple M2')).toMatchObject({ brand: 'apple' })
     expect(detectOS('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('win')
     expect(detectOS('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')).toBe('mobile')
+  })
+  it('reads every model of the core GPU tables with the core memory', () => {
+    const { NV, NVL, NV_VAR, AMD, ARC } = GPU_TABLES
+    const names = [
+      ...Object.keys(NV).map((k) => 'NVIDIA GeForce RTX ' + k.toUpperCase()),
+      ...Object.keys(NVL).map((k) => 'NVIDIA GeForce RTX ' + k.toUpperCase() + ' Laptop GPU'),
+      ...Object.keys(AMD).map((k) => 'AMD Radeon RX ' + k.toUpperCase()),
+      ...Object.keys(ARC).map((k) => 'Intel(R) Arc(TM) ' + k.toUpperCase() + ' Graphics'),
+    ]
+    for (const name of names) {
+      const site = parseGPU(name)
+      const core = coreParseGPU(name)
+      expect([name, site.brand, site.vram]).toEqual([name, core.brand, String(core.vram)])
+    }
+    for (const [k, [a, b]] of Object.entries(NV_VAR)) {
+      expect(parseGPU('NVIDIA GeForce RTX ' + k.toUpperCase()).note).toEqual({ k: 'pc.noteVar', v: { a, b } })
+      expect(coreParseGPU('NVIDIA GeForce RTX ' + k.toUpperCase()).note).toBe(`Existe versão de ${a} ou ${b} GB. Confira.`)
+    }
+    expect(parseGPU('Apple M6 Max').brand).toBe('apple')
+    expect(parseGPU('Apple GPU').brand).toBe('')
   })
   it('same rules as the core package', () => {
     const cases = [pc({ os: 'win', brand: 'nvidia', vram: '8', ram: '16' }), pc({ os: 'mac', brand: 'apple', ram: '16' }), pc({ os: 'linux', brand: 'amd', vram: '0', ram: '8' }), pc({})]

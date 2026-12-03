@@ -21,12 +21,25 @@ export function parseOS(value: unknown): OS {
   return os
 }
 
-// Video memory per model.
+// Video memory per model. The site reads the same tables (GPU_TABLES): a new generation needs a row here only.
 const NV: Record<string, number> = { '1050': 2, '1050 ti': 4, '1060': 6, '1070': 8, '1070 ti': 8, '1080': 8, '1080 ti': 11, '1630': 4, '1650': 4, '1650 super': 4, '1660': 6, '1660 super': 6, '1660 ti': 6, '2060': 6, '2060 super': 8, '2070': 8, '2070 super': 8, '2080': 8, '2080 super': 8, '2080 ti': 11, '3050': 8, '3060': 12, '3060 ti': 8, '3070': 8, '3070 ti': 8, '3080': 10, '3080 ti': 12, '3090': 24, '3090 ti': 24, '4060': 8, '4060 ti': 8, '4070': 12, '4070 super': 12, '4070 ti': 12, '4070 ti super': 16, '4080': 16, '4080 super': 16, '4090': 24, '5050': 8, '5060': 8, '5060 ti': 16, '5070': 12, '5070 ti': 16, '5080': 16, '5090': 32 }
 const NVL: Record<string, number> = { '1650': 4, '1660 ti': 6, '2050': 4, '2060': 6, '2070': 8, '2080': 8, '3050': 4, '3050 ti': 4, '3060': 6, '3070': 8, '3070 ti': 8, '3080': 8, '3080 ti': 16, '4050': 6, '4060': 8, '4070': 8, '4080': 12, '4090': 16, '5050': 8, '5060': 8, '5070': 8, '5070 ti': 12, '5080': 16, '5090': 24 }
-const NV_VAR: Record<string, string> = { '1060': '3 ou 6 GB', '2060': '6 ou 12 GB', '3050': '6 ou 8 GB', '3060': '8 ou 12 GB', '3080': '10 ou 12 GB', '4060 ti': '8 ou 16 GB', '5060 ti': '8 ou 16 GB' }
+// desktop models sold with two memory sizes
+const NV_VAR: Record<string, readonly [number, number]> = { '1060': [3, 6], '2060': [6, 12], '3050': [6, 8], '3060': [8, 12], '3080': [10, 12], '4060 ti': [8, 16], '5060 ti': [8, 16] }
 const AMD: Record<string, number> = { '570': 4, '580': 8, '590': 8, '5500 xt': 8, '5600 xt': 6, '5700': 8, '5700 xt': 8, '6400': 4, '6500 xt': 4, '6600': 8, '6600 xt': 8, '6650 xt': 8, '6700': 10, '6700 xt': 12, '6750 xt': 12, '6800': 16, '6800 xt': 16, '6900 xt': 16, '6950 xt': 16, '7600': 8, '7600 xt': 16, '7700 xt': 12, '7800 xt': 16, '7900 gre': 16, '7900 xt': 20, '7900 xtx': 24, '9060 xt': 16, '9070': 16, '9070 xt': 16 }
 const ARC: Record<string, number> = { a310: 4, a380: 6, a580: 8, a750: 8, a770: 16, b570: 10, b580: 12 }
+
+/** GB of video memory per model: NVIDIA desktop (`NV`) and laptop (`NVL`), the two sizes of a desktop model (`NV_VAR`), AMD RX and Intel Arc. */
+export const GPU_TABLES: {
+  readonly NV: Readonly<Record<string, number>>
+  readonly NVL: Readonly<Record<string, number>>
+  readonly NV_VAR: Readonly<Record<string, readonly [number, number]>>
+  readonly AMD: Readonly<Record<string, number>>
+  readonly ARC: Readonly<Record<string, number>>
+} = { NV, NVL, NV_VAR, AMD, ARC }
+
+/** The model number of an Apple chip in a GPU name ("Apple M2 Pro"). */
+export const APPLE_CHIP = /\bM[1-9]\b/
 
 export interface ParsedGPU {
   brand: string
@@ -50,9 +63,10 @@ export function parseGPU(raw: unknown): ParsedGPU {
       out.gpu = m[1]!.toUpperCase() + ' ' + m[2] + (m[3] ? ' Ti' : '') + (m[4] ? ' Super' : '') + (laptop ? ' (notebook)' : '')
       const v = (laptop ? NVL[key] : undefined) ?? NV[key]
       if (v != null) out.vram = v
-      if (!laptop && NV_VAR[key]) out.note = 'Existe versão de ' + NV_VAR[key] + '. Confira.'
+      const sizes = laptop ? undefined : NV_VAR[key]
+      if (sizes) out.note = `Existe versão de ${sizes[0]} ou ${sizes[1]} GB. Confira.`
     } else out.gpu = 'NVIDIA'
-  } else if ((/apple/i.test(s) || /\bM[1-9]\b/.test(s)) && !/intel|radeon/i.test(s)) {
+  } else if ((/apple/i.test(s) || APPLE_CHIP.test(s)) && !/intel|radeon/i.test(s)) {
     out.brand = 'apple'
     out.gpu = 'Chip Apple'
     out.note = 'No Mac, a placa usa a memória do sistema.'
