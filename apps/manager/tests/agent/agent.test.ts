@@ -1,6 +1,7 @@
 // The local agent: server only on 127.0.0.1 with Host, Origin and secret code, package, update and what it asks of the system.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { request } from 'node:http'
 import { type Server as NetServer, createServer as createNetServer } from 'node:net'
@@ -10,7 +11,7 @@ import { MAX_PACKAGE, updateLoader, confirmVersion, createSelfUpdate, readAgentF
 import { createSettings } from '../../src/agent/store'
 import { TOKEN_GENERATION, lockFile, lockOwner, ensureToken, writeState, readState, clearProcess, takeLock, releaseLock } from '../../src/agent/state'
 import { createEvents } from '../../src/agent/events'
-import { createLog } from '../../src/agent/log'
+import { createLog, errorText, errorTextWithoutPath } from '../../src/agent/log'
 import { safePath, extractTgz, sha256, isPackageUrl } from '../../src/agent/agent-package'
 import { validSettings, validTarget } from '../../src/agent/rpc'
 import { COOKIE, CSP, PORT_RANGE, createLocalServer, safeDestination, readCookie, sameCode, cookieName, cookieValue } from '../../src/agent/server'
@@ -629,6 +630,25 @@ describe('log', () => {
     const line = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim())
     expect(line).toMatchObject({ ts: '2026-11-02T10:00:00.000Z', nivel: 'info', servico: 'specialist-agent', mensagem: 'agente no ar', porta: 47821 })
   })
+
+  test('the error text for the log has neither the piece of the file JSON.parse quotes nor the paths under the home, Claude Code and base folders (R9)', () => {
+    let parse: unknown
+    try {
+      JSON.parse('{"token":segredo-123}')
+    } catch (e) {
+      parse = e
+    }
+    expect(errorText(parse)).toContain('segredo')
+    expect(errorTextWithoutPath(parse)).toBe('JSON inválido')
+    // Wrapped by the read before rewriting, with the path: neither the piece nor the path is left.
+    const file = join(homedir(), '.claude', 'settings.json')
+    const wrapped = new Error(`O JSON de ${file} não é válido (${(parse as Error).message}). Não mudei nada nele.`)
+    expect(errorTextWithoutPath(wrapped)).not.toContain('segredo')
+    expect(errorTextWithoutPath(wrapped)).not.toContain(homedir())
+    expect(errorTextWithoutPath(wrapped)).toMatch(/^O JSON de ~/)
+    const base = join(tmp(), 'Modelos')
+    expect(errorTextWithoutPath(new Error(`EPERM: operation not permitted, mkdir '${join(base, 'comfyui')}'`), [base])).toBe(`EPERM: operation not permitted, mkdir '${join('~', 'comfyui')}'`)
+  })
 })
 
 /** Takes PORT_RANGE consecutive ports of 127.0.0.1 and returns the first (or null, with no free range on this machine). */
@@ -717,6 +737,19 @@ describe('server: new window, errors, large body and ports (#130)', () => {
       if (before === undefined) delete process.env.SA_HOME
       else process.env.SA_HOME = before
     }
+  })
+
+  test('call failure with a JSON.parse error: the log has the failure, not the piece of the text read (R9, R10)', async () => {
+    try {
+      JSON.parse('{"refreshToken":abc-segredo}')
+    } catch (e) {
+      error = e as Error
+    }
+    const r = await ask(port, '/api/chamar/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
+    expect(JSON.parse(r.corpo)).toEqual({ ok: false, erro: 'interno' })
+    const last = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim().split('\n').at(-1)!)
+    expect(last).toMatchObject({ nivel: 'erro', mensagem: 'chamada falhou', metodo: 'quebra', erro: 'JSON inválido' })
+    expect(JSON.stringify(last)).not.toContain('segredo')
   })
 
   test('an invalid argument is 400 (the caller\'s error), not 500, and is not logged as an agent failure', async () => {

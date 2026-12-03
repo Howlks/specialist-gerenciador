@@ -30,11 +30,11 @@ R17. The entry code and the claim have 192 random bits each.
 
 - `apps/manager/src/agent/state.ts:40` — creation, generation and file of the secret code
 - `apps/manager/src/agent/server.ts:39` — cookie value
-- `apps/manager/src/agent/server.ts:127` — `safeDestination`
-- `apps/manager/src/agent/server.ts:134` — window keys (digest, limit of 20, `vale`)
-- `apps/manager/src/agent/server.ts:208` — entry code and claim
-- `apps/manager/src/agent/server.ts:298` — the `/api/` routes, claim exchange (303)
-- `apps/manager/src/agent/server.ts:383` — `/entrar`
+- `apps/manager/src/agent/server.ts:129` — `safeDestination`
+- `apps/manager/src/agent/server.ts:136` — window keys (digest, limit of 20, `vale`)
+- `apps/manager/src/agent/server.ts:210` — entry code and claim
+- `apps/manager/src/agent/server.ts:300` — the `/api/` routes, claim exchange (303)
+- `apps/manager/src/agent/server.ts:385` — `/entrar`
 - `apps/manager/src/agent/start.ts:92` — entry URL
 - `apps/manager/src/interface/src/api/http.ts:26` — exchange and storage of the key in the window
 - `apps/manager/src/interface/src/main.tsx:26` — order of the exchange when the window opens
@@ -48,7 +48,7 @@ R17. The entry code and the claim have 192 random bits each.
 ## Known failures
 
 - The key in `localStorage` does not expire and is not revoked. Any tab opened later on that origin (`127.0.0.1:47821`) inherits the power to confirm. `apps/manager/src/interface/src/api/http.ts:15`
-- There is no way to revoke a key, other than deleting `janelas.json` or waiting for 20 newer keys to push it out. `apps/manager/src/agent/server.ts:153`
-- Changing the secret code (new generation or corrupted file) invalidates the cookie, but not the keys in `janelas.json`: an old key keeps working. `apps/manager/src/agent/state.ts:42`, `apps/manager/src/agent/server.ts:137`
+- There is no way to revoke a key, other than deleting `janelas.json` or waiting for 20 newer keys to push it out. `apps/manager/src/agent/server.ts:155`
+- Changing the secret code (new generation or corrupted file) invalidates the cookie, but not the keys in `janelas.json`: an old key keeps working. `apps/manager/src/agent/state.ts:42`, `apps/manager/src/agent/server.ts:139`
 - The cookie is part of the defense, not all of it: whoever replays the cookie outside the browser only needs to add `Sec-Fetch-Site: same-origin`. The real defense is the window key, which does not go in a cookie. Closing this for good requires sending the session in a header kept in `localStorage` (separated by port), with the events through a streaming `fetch` instead of `EventSource`. Design decision, not made yet.
-- A `#descobrir?...` link does not get through `/entrar`: the `#` of `ir` is cut. `apps/manager/src/agent/server.ts:390`
+- A `#descobrir?...` link does not get through `/entrar`: the `#` of `ir` is cut. `apps/manager/src/agent/server.ts:392`

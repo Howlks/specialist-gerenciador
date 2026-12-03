@@ -98,6 +98,8 @@ export interface ServerOptions {
   arquivoJanelas?: string | null
   /** A window without a key asked to confirm: the agent opens another one through the entry path. */
   aoPedirJanela?: () => void
+  /** Folders whose path does not go to the log, besides the home folder (the base folder). */
+  raizes?: () => (string | undefined)[]
 }
 
 /** Constant-time comparison (gives no hint of the code through the response time). */
@@ -333,7 +335,7 @@ export function createLocalServer(o: ServerOptions) {
           return json(res, 400, { ok: false, erro: 'argumento' })
         }
         // The cause stays in the log; the caller only receives a generic warning (the message may have user paths).
-        o.log.erro('chamada falhou', { metodo, erro: errorTextWithoutPath(e), codigo: (e as NodeJS.ErrnoException)?.code })
+        o.log.erro('chamada falhou', { metodo, erro: errorTextWithoutPath(e, o.raizes?.()), codigo: (e as NodeJS.ErrnoException)?.code })
         return json(res, 500, { ok: false, erro: 'interno' })
       }
     }
@@ -407,7 +409,7 @@ export function createLocalServer(o: ServerOptions) {
         new Promise((ok, failure) => {
           const s = createServer((req, res) => {
             handle(req, res).catch((e) => {
-              o.log.erro('pedido falhou', { erro: errorText(e) })
+              o.log.erro('pedido falhou', { erro: errorTextWithoutPath(e, o.raizes?.()) })
               if (!res.headersSent) json(res, 500, { erro: 'interno' })
               else res.destroy()
             })

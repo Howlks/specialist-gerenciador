@@ -31,7 +31,7 @@ R20. Confirming in the window removes from the waiting request the items that be
 
 ## Files
 
-- `apps/manager/src/agent/server.ts:358` — `/api/pedido`
+- `apps/manager/src/agent/server.ts:360` — `/api/pedido`
 - `apps/manager/src/agent/start.ts:187` — `aoPedido`: `/api/pedido` becomes a request with source `app`
 - `apps/manager/src/agent/controller.ts:226` — `handleRequest`; `:320` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
 - `apps/manager/src/agent/rpc.ts:101` — `inWindow`; `decode` and `dismissRequest` on lines 257 and 261; `handled` (R16) on line 299

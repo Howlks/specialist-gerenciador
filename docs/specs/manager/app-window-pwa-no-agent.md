@@ -41,7 +41,7 @@ R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
 - `apps/manager/src/interface/public/manifest.webmanifest` — manifest
 - `apps/manager/src/interface/src/pwa.ts:16` — install prompt and registration; button in `apps/manager/src/interface/src/features/shell/InstallApp.tsx`
 - `apps/manager/src/interface/src/no-agent-screen.ts:20` — no-agent screen
-- `apps/manager/src/interface/src/api/http.ts:108` — SSE, reload and `open`; server in `apps/manager/src/agent/server.ts:273` and `apps/manager/src/agent/events.ts:31`
+- `apps/manager/src/interface/src/api/http.ts:108` — SSE, reload and `open`; server in `apps/manager/src/agent/server.ts:275` and `apps/manager/src/agent/events.ts:31`
 - `apps/manager/src/interface/src/components/ExternalLink.tsx:12` — external links; demo in `apps/manager/src/interface/src/api/demo/index.ts:155`
 - `apps/manager/src/interface/src/App.tsx:27` — shortcuts
 - `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — menu; `Layout.tsx` (scroll and banner), `AgentConnection.tsx` (banner), `SideFoot.tsx` (footer)
@@ -55,6 +55,6 @@ R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
 ## Known failures
 
 - In the app, `window.open` receives the URL without checking the scheme. The URLs come from the catalog and the feed. `apps/manager/src/interface/src/api/http.ts:139`
-- With 401 on SSE, the "Tentando de novo" (Retrying) banner stays forever. The server answers 401 on `/api/eventos` without a session (`apps/manager/src/agent/server.ts:273`), and `EventSource` does not reconnect after a response that is not 200. `apps/manager/src/interface/src/api/http.ts:115`
+- With 401 on SSE, the "Tentando de novo" (Retrying) banner stays forever. The server answers 401 on `/api/eventos` without a session (`apps/manager/src/agent/server.ts:275`), and `EventSource` does not reconnect after a response that is not 200. `apps/manager/src/interface/src/api/http.ts:115`
 - The banner only goes away by reloading the page: `CONNECTION_EVENT` is only fired with `detail: true`, although the comment speaks of `false` when it comes back. `apps/manager/src/interface/src/api/http.ts:118`
 - In Firefox and Safari there is no app mode or PWA: the window opens as a normal tab. `apps/manager/src/agent/system.ts:125`

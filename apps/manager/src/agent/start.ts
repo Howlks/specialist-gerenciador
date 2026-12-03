@@ -16,7 +16,7 @@ import { ensureToken, writeState, clearProcess, takeLock, releaseLock } from './
 import { createEvents } from './events.ts'
 import { buildPath, loginShellPath } from './exec.ts'
 import { detectLang, resolveLang } from './lang.ts'
-import { createLog, errorText, errorTextWithoutPath } from './log.ts'
+import { createLog, errorTextWithoutPath } from './log.ts'
 import { createRpc } from './rpc.ts'
 import { type CallContext, DEFAULT_PORT, createLocalServer } from './server.ts'
 import { createSystem } from './system.ts'
@@ -71,7 +71,7 @@ export async function startAgent(o: AgentOptions): Promise<RunningAgent> {
   } catch (e) {
     if (locked) releaseLock(ctx.estadoAgente, process.pid)
     // In the background nobody sees the terminal: any startup failure leaves the cause in the log.
-    if (!(e instanceof AgentAlreadyRunning)) log.erro('o agente não subiu', { codigo: (e as NodeJS.ErrnoException)?.code, erro: errorTextWithoutPath(e) })
+    if (!(e instanceof AgentAlreadyRunning)) log.erro('o agente não subiu', { codigo: (e as NodeJS.ErrnoException)?.code, erro: errorTextWithoutPath(e, [ctx.base]) })
     throw e
   }
 }
@@ -188,6 +188,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     aoDesligar: () => void shutDown(0),
     arquivoJanelas: join(ctx.data, 'janelas.json'),
     aoPedirJanela: () => void sistema.abrirJanela(urlEntrar('/')),
+    raizes: () => [ctx.base],
   })
 
   porta = await server.iniciar()
@@ -208,7 +209,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
       cleanVersions(installed, o.versao)
       if (o.carregador && updateLoader(installed, o.carregador)) log.info('carregador atualizado')
     } catch (e) {
-      log.aviso('não limpei as versões antigas', { erro: errorText(e) })
+      log.aviso('não limpei as versões antigas', { erro: errorTextWithoutPath(e) })
     }
   }
 
@@ -223,7 +224,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     c.scheduleChecks()
     account?.start().catch(() => undefined)
     atualizacao.start()
-  })().catch((e) => log.erro('falha ao carregar', { erro: errorText(e) }))
+  })().catch((e) => log.erro('falha ao carregar', { erro: errorTextWithoutPath(e, [ctx.base]) }))
 
   return { porta, urlEntrar, parar: () => shutDown(null) }
 }

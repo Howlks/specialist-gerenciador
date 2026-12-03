@@ -31,7 +31,7 @@ R17. When the call comes back empty because of the 403 `confirmar`, the window d
 - `apps/manager/src/agent/rpc.ts:101` — `inWindow`: checks the key or stores the request
 - `apps/manager/src/agent/rpc.ts:133` — calls that change the computer
 - `apps/manager/src/agent/rpc.ts:58` — argument check; `:86` — the context of each call
-- `apps/manager/src/agent/server.ts:134` — stored window keys; `:322` the key becomes `confirmado`; `:327` the 403 `confirmar`; `:331` the 400 `argumento`; `:358` `/api/pedido`
+- `apps/manager/src/agent/server.ts:136` — stored window keys; `:324` the key becomes `confirmado`; `:329` the 403 `confirmar`; `:333` the 400 `argumento`; `:360` `/api/pedido`
 - `apps/manager/src/agent/controller.ts:226` — pending request
 - `apps/manager/src/agent/start.ts:108` — opens a window when there is none
 - `apps/manager/src/interface/src/api/http.ts:26` — exchange of the code for the key; `:103` the 403 becomes the `sa:sem-chave` event

@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { apagar } from '@specialist-agent/core/node/controlador/apagar'
 import type { AppUpdateState } from '../shared/types.ts'
 import { writeText } from './files.ts'
-import { type Log, errorText } from './log.ts'
+import { type Log, errorTextWithoutPath } from './log.ts'
 import { extractTgz, sha256, isValidSha256, isPackageUrl } from './agent-package.ts'
 import { cmpVersion } from './status.ts'
 
@@ -90,7 +90,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       if (!manual && d.auto()) void download()
       return state
     } catch (e) {
-      d.log.aviso('não consegui procurar versão nova', { erro: errorText(e) })
+      d.log.aviso('não consegui procurar versão nova', { erro: errorTextWithoutPath(e) })
       return set({ status: 'error', falha: 'procura', percent: null })
     }
   }
@@ -143,7 +143,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       return ready
     } catch (e) {
       apagar(tmp)
-      d.log.erro('a atualização falhou', { versao: v.versao, erro: errorText(e) })
+      d.log.erro('a atualização falhou', { versao: v.versao, erro: errorTextWithoutPath(e) })
       return set({ status: 'error', falha: 'download', percent: null })
     }
   }
