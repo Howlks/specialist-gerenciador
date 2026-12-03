@@ -10,7 +10,7 @@ Signing in with the Google account syncs "Meu setup" (My setup) and the snapshot
 
 R1. The account only shows if the package was built with `__SA_GOOGLE_CLIENT_ID__` and `__SA_GOOGLE_SECRET__`. When running from the source code, it is hidden.
 R2. Sign-in in the default browser (PKCE, callback on `127.0.0.1`). Only one sign-in at a time; it can be cancelled.
-R3. The refresh token lives in `~/.specialist-agent/conta/conta.json`, written with mode 600. Signing out revokes the token at Google and deletes the file. An `invalid_grant` when renewing the token also deletes it, and so does Drive refusing with 401 during sync or erase, but without revoking (R12, R13). Deleting uses `unlinkSync` (Node 24.3's `rmSync` does not delete a path with an accent and gives no error); if the file is still there, the delete gives an error.
+R3. The refresh token lives in `~/.specialist-agent/conta/conta.json`, written through a temporary file and a rename (`files-on-disk.md` R6), with mode 600 on every write (Mac and Linux); on Windows the mode does not apply: the home folder is already only the user's. Signing out revokes the token at Google and deletes the file. An `invalid_grant` when renewing the token also deletes it, and so does Drive refusing with 401 during sync or erase, but without revoking (R12, R13). Deleting uses `unlinkSync` (Node 24.3's `rmSync` does not delete a path with an accent and gives no error); if the file is still there, the delete gives an error.
 R4. The local copy of the profile lives in `conta/perfil.json`. The computer id, random and fixed, lives in `conta/dispositivo.json`; an id outside `/^[A-Za-z0-9_-]{6,64}$/` is replaced by a new one. Signing out does not delete the id.
 R5. Syncs: on start (if already signed in), after signing in, every 15 minutes, 5 seconds after each job (several changes become a single sync), when the window gets focus back (the window calls `accountFocus`; it only syncs if the last sync attempt, good or with an error, is more than 2 minutes old and nothing is in progress) and on the "Sincronizar agora" (Sync now) button. The 15-minute loop is created on start whenever there are credentials and, without sign-in, does nothing.
 R6. One sync at a time. Whoever arrives during one waits for the same one.
@@ -43,6 +43,7 @@ R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" 
 ## Tests
 
 - `apps/manager/tests/agent/sync.test.ts` — snapshot, "visto em" (seen on) unchanged, chosen items, vault for the user only.
+- `apps/manager/tests/agent/atomic-write.test.ts` — "conta/conta.json: the refresh token replaces the whole file, with mode 600 even over a file left with 644" (R3).
 - `apps/manager/tests/interface/app.test.tsx` — sign in, see the chosen items and confirm before erasing (on the demo API).
 - `apps/manager/tests/agent/account-and-drive.test.ts` — Drive's double 401 signs out and deletes the vault without revoking (R3, R12); an unreadable vault only leaves the state and does not delete the vault (R12); a vault in a folder with an accent is deleted even with the silent `rmSync` (R3); erase with `sem-login` signs out and, with a network error, stays signed in (R13); window focus with the 2-minute wait, also after a sync that failed, and `accountFocus` without the key (R5, R15).
 - `apps/manager/tests/interface/account-and-drive.test.ts` — the window getting focus back calls `accountFocus` (R5).
@@ -52,7 +53,6 @@ R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" 
 ## Known failures
 
 - Does not work in production: `googleClientIdDesktop` is empty in `data/config.json` and the `SA_GOOGLE_DESKTOP_SECRET` secret does not exist in the repository.
-- The vault's mode 600 only applies when the file is created and has no effect on Windows. `apps/manager/src/agent/account/vault.ts:15`
 - `accountDismiss` accepts any `itemId` of up to 200 characters, even outside the chosen items. `apps/manager/src/agent/rpc.ts:289`
 - If the vault does not leave the disk, "Sair" (Sign out) swallows the error: the user is out in the state, but the next start comes back signed in. `apps/manager/src/agent/account/account.ts:139`
 - "Sair" (Sign out) revokes the token at Google, and the revocation drops the app's access on every computer (R9 of `docs/specs/core/google-login.md`). Whoever is signed in with the same account on another computer is signed out at the next renewal, with "Sua sessão com o Google acabou" (Your Google session ended). It is still to be decided whether the regular "Sair" (Sign out) only forgets the token (`esquecer`) and revocation stays only for "Apagar meus dados do Drive" (Delete my data from Drive). `apps/manager/src/agent/account/account.ts:139`
