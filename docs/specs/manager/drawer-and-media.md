@@ -36,7 +36,7 @@ R21. Confirming an install, remove, roll back, update all, confirming a bulk act
 - `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:20` — installed part
 - `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:18` — catalog part
 - `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:14` — security
-- `apps/manager/src/interface/src/features/media/Media.tsx:13` — preview and videos
+- `apps/manager/src/interface/src/features/media/Media.tsx:16` — preview and videos
 - `apps/manager/src/interface/src/state/actions.ts:33` — open, close and fetch tokens
 - `apps/manager/src/interface/src/App.tsx:26` — `Esc` shortcut
 - `apps/manager/src/agent/claude.ts:176` — plugin tokens

@@ -42,7 +42,7 @@ R16. A thread that throws or ends without an answer does not leave the PC null: 
 
 ## Tests
 
-- `apps/manager/tests/interface/discover.test.tsx:55` — the "Livre no disco" (Free disk space) label shows in My PC (only the label, with the demo API, without the worker).
+- `apps/manager/tests/interface/discover.test.tsx:72` — the "Livre no disco" (Free disk space) label shows in My PC (only the label, with the demo API, without the worker).
 - `packages/core/test/core.test.ts:257` — detection in the core, with fake commands.
 - `packages/core/test/filters.test.ts:136` — `notEnoughDisk`, the R13 computation.
 - `packages/core/test/free-disk.test.ts` — disk of the requested folder, even when it does not exist (R3).

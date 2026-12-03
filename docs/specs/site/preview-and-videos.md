@@ -61,7 +61,7 @@ R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the it
 
 - No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist.
 - The site does not check the preview `src` on screen: it trusts the build's `npm run validar`.
-- The preview folder is not tied to the item or pack id, although the message says `/previas/<id>/` (`scripts/validate.mjs:58`, `scripts/validate.mjs:77`).
+- The preview folder is not tied to the item or pack id, although the message says `/previas/<id>/` (`packages/core/src/media.ts:77`, `scripts/validate.mjs:77`).
 - "Different" only compares `src`: the same image with another name passes (`scripts/validate.mjs:85`).
 - `clipe.segundos` is only declared: nobody measures the real length of the file (`scripts/validate.mjs:89`).
 - A pack accepts up to 6 `videos` in validar (`scripts/validate.mjs:105`), but the screen cuts at 4 without a warning (`packages/core/src/media.ts:67`).
