@@ -41,7 +41,7 @@ R21. The site's fallback link (`http://127.0.0.1:<app.porta>/?instalar=…`) onl
 - `apps/manager/src/agent/server.ts:402` — entry of each request (Host, `/saude`, `/entrar`)
 - `apps/manager/src/agent/server.ts:429` — start and stop, unhandled error
 - `apps/manager/src/agent/events.ts:9` — SSE
-- `apps/manager/src/shared/api.ts:107` — event list
+- `apps/manager/src/shared/api.ts:112` — event list
 
 ## Tests
 

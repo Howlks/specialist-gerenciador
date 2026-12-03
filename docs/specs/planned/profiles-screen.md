@@ -43,9 +43,9 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 ## Files
 
 - `apps/manager/src/agent/profiles.ts` (new) — creates the core controller and implements `contexto`, `perfis`, `perfilPlano`, `perfilSalvar`, `perfilApagar`, `perfilFixar`, `tetoSalvar` and the job steps
-- `apps/manager/src/agent/rpc.ts:106` — `inWindow` and the new calls; `apps/manager/src/agent/controller.ts:229` — `handleRequest` for `profile` and `restore`
+- `apps/manager/src/agent/rpc.ts:106` — `inWindow` and the new calls; `apps/manager/src/agent/controller.ts:231` — `handleRequest` for `profile` and `restore`
 - `apps/manager/src/agent/server.ts:383` — `/api/pedido` with `perfil`, `restaurar`, `abrir` and `janela`; `apps/manager/src/agent/start.ts:190` — `aoPedido`
-- `apps/manager/src/shared/api.ts:25` — `SaCalls`; `apps/manager/src/shared/types.ts:157` — `JobKind`; `:286-288` — `RequestAction` and `PlanRequest` with `ia`
+- `apps/manager/src/shared/api.ts:26` — `SaCalls`; `apps/manager/src/shared/types.ts:157` — `JobKind`; `:293-295` — `RequestAction` and `PlanRequest` with `ia`
 - `apps/manager/src/interface/src/features/perfis/` (new) — `PerfisScreen`, tabs, editor, `PerfilModal`; `apps/manager/src/interface/src/features/shell/views.ts:12` and `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — the screen and the menu item; `apps/manager/src/interface/src/state/store.ts:26-30` — `View` and `Modal`; `apps/manager/src/interface/src/state/request-actions.ts:66` — `openRequest`
 - `apps/manager/src/interface/src/api/demo/index.ts:134` — demo calls; `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — texts
 - `packages/core/src/node/controlador/controlador.ts:468` — `mudarFixos` and new writes of `perfis.json` (R5, R10, R14); `:205` — `planoPerfil` accepts a draft
@@ -60,7 +60,7 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 
 ## Known failures
 
-- The manager does not use the controller: Installed does not show what the library stashed, and a skill stashed by a profile disappears from there (`apps/manager/src/agent/controller.ts:105`; see `planned/manager-across-ais.md`).
+- The manager does not use the controller: Installed does not show what the library stashed, and a skill stashed by a profile disappears from there (`apps/manager/src/agent/controller.ts:107`; see `planned/manager-across-ais.md`).
 - The two skill token counts differ: `apps/manager/src/agent/scanner.ts:95` and `packages/core/src/controlador/tokens.ts:15`. The Perfis screen uses the core's; Installed, the other one.
 - `perfil` applies without asking (`packages/cli/src/commands/perfil.ts:63`) and `--sim` is rejected by `checkFlags` (`packages/cli/src/args.ts:126`).
 - `mudarFixos` reads an unreadable `perfis.json` as `{}` and rewrites the file with only `fixos` (`packages/core/src/node/controlador/controlador.ts:420`); `configPerfis` drops `orcamento` and `ferramentas` (`:98-101`).

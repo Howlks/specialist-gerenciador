@@ -47,6 +47,7 @@ R11. Before rewriting `~/.claude.json` or `~/.claude/settings.json`, `writeConfi
 R12. Without the `claude` command, a change to `~/.claude.json` or `~/.claude/settings.json` goes through `editConfig` (`files.ts:101`): it reads, changes and, right before replacing the file, checks that it still has the text it read. If another program wrote to it in between (Claude Code, for example), it reads again and redoes the change on the new file, up to 3 attempts; on the third, the step fails with the path in the log and the file stays as the other program left it, with no new `.sa-bak` copy.
 R13. Files with a secret are written with mode 600: `agente.json`, `janelas.json`, `logs/agente.log` (its `logs` folder with 700), `conta/conta.json` and `disabled/mcp.json` (`apps/manager/src/agent/state.ts:36`, `agent/server.ts:160`, `log.ts:53`, `apps/manager/src/agent/account/vault.ts:18`, `apps/manager/src/agent/claude.ts:200`). The others use the default mode: they hold no secret. On Windows the mode does nothing, and the permissions of the user's home folder protect them. `disabled/mcp.json` keeps the connectors' environment and headers in plain text, as `~/.claude.json` does.
 R14. The agent's JSON files carry `versao: 1`, and the read does not check it. A format change must raise `versao` and still read the old one; an older agent restored by the loader (`agent-self-update.md` R15) reads a newer file as if it were the current format (`apps/manager/src/agent/store.ts:64`, `apps/manager/src/agent/web.ts:49`, `apps/manager/src/agent/versions.ts:173`).
+R15. The app's own trash is `lixeira/` and the `.sa-lixeira/` of the base folder in use (`install-update-toggle-remove.md` R16), plus the `.zip` files in `Para a web/` that no record of `web.json` lists. Nothing deletes them on its own: they may hold the user's removed apps and models. Settings shows their size and count (`trashInfo`, no key) and "Esvaziar" (Empty), which only runs after a confirmation in the window and with the window key (`emptyTrash`). It deletes each removed folder and each orphan `.zip` item by item (never `fs.rm`, which skips a path with an accent on the older Node 24), without blocking the agent; what is in use stays and the size after says so. A `.sa-lixeira` left in an old base folder is not seen.
 
 ## Files
 
@@ -57,6 +58,7 @@ R14. The agent's JSON files carry `versao: 1`, and the read does not check it. A
 - `apps/manager/src/agent/web.ts:45` — web file
 - `apps/manager/src/agent/start.ts:192` — window keys file
 - `packages/cli/src/agent/paths.ts:29` — installed agent paths
+- `apps/manager/src/agent/own-trash.ts:65` — the app's own trash: size and emptying; `apps/manager/src/interface/src/features/settings/OwnTrashRow.tsx:10` — its Settings row
 - `packages/cli/src/agent/installation.ts:534` — removing the agent; `:450` — the `--tudo` refusal
 
 ## Tests
@@ -65,9 +67,9 @@ R14. The agent's JSON files carry `versao: 1`, and the read does not check it. A
 - `apps/manager/tests/agent/core.test.ts:468` — unreadable file is not rewritten, BOM, `.sa-bak`, mode kept and `disabled/mcp.json` with mode 600 (R6, R7, R11).
 - `packages/cli/test/agent.test.ts:675` — Linux shortcuts, icon, remove without and with `--tudo`; `:758` — "remove --tudo does not delete what the user stashed": the refusal (R8).
 - `apps/manager/tests/agent/atomic-write.test.ts` — rename, temporary file removed on failure and orphan temporary file deleted on the next write, and `agente.json`, `janelas.json`, `conta/conta.json` (mode 600 even over a file left with 644), `atual.json` and `iniciar.mjs` replaced whole (R6); `editConfig` with another program writing in between (R12); `packages/core/test/atomic-write.test.ts` covers the same in the core and `packages/cli/test/atomic-write.test.ts`, the install and the loader (with the folder flushed after the rename on Mac and Linux).
+- `apps/manager/tests/agent/base-folder-and-removal.test.ts` — "the app's own trash: Settings reads its size and only the button deletes it, with the orphan .zip files"; `apps/manager/tests/interface/base-folder-and-removal.test.ts` — the row asks before emptying (R15).
 - Of R7, only the read before rewriting has a test.
 
 ## Known failures
 
 - The core's write (`gravarTexto`) only flushes the file; the `specialist-context` library, which replaces that copy, flushes the folder too (the loader already does, R6). Until then the folder is not flushed to disk: after a power cut, the rename may not have stuck and the file comes back whole with the previous content. A folder copied by `mover` to another disk is flushed to disk before the source is removed, but on Windows without the folders' `fsync` (see `core/controller-library.md`, R7).
-- Nothing cleans the agent's own `lixeira/` nor the `.sa-lixeira/` folders next to the items (`system.ts:223`), nor the orphan `.zip` files in `Para a web/`; forgetting an item deletes only its own `.zip` files (`apps/manager/src/agent/web.ts:123-139`).

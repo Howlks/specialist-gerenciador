@@ -4,7 +4,7 @@
 
 ## What it does
 
-Keeps the manager's preferences: language, theme, apps folder, automatic check, notifications and auto-update. The screen also shows the account, the version and how to uninstall.
+Keeps the manager's preferences: language, theme, apps folder, automatic check, notifications and auto-update. The screen also shows the account, the version, the other windows, the app's own trash and how to uninstall.
 
 ## Rules
 
@@ -26,6 +26,8 @@ R15. The chosen language becomes the `lang` attribute of `<html>`: `en` or `pt-B
 R16. With "Avisar quando uma tarefa terminar" (Notify me when a task finishes) on and the permission granted, a job that ends (done, with an error or with a manual step) creates a browser notification, only with the window in the background. The toast in the window shows with the setting on or off.
 R17. With "Atualizar sozinho" (Update automatically) on and the new version downloaded, the agent switches version without asking one minute after the last window closes, if no job is running.
 R18. With the automatic check on, the agent checks on start, if the last one is more than 6 hours old, and then every 6 hours. `lastCheck` is only written on the check of all items, not on the check of chosen items.
+R19. "Outras janelas" (Other windows): "Desconectar as outras" (Disconnect the others) keeps only this window's key (`session-and-window-key.md` R18).
+R20. "Lixeira do app" (App's trash): the size and count of the removed folders the app kept and of the orphan `.zip` files, and "Esvaziar" (Empty), disabled when it is empty, which asks for confirmation before deleting them for good (`files-on-disk.md` R15).
 
 ## Files
 
@@ -35,9 +37,9 @@ R18. With the automatic check on, the agent checks on start, if the last one is 
 - `apps/manager/src/agent/system.ts:258` — folder dialog; `:32` — system program without blocking the agent, with the 10-minute limit
 - `apps/manager/src/agent/lang.ts:8` — language rule and agent texts
 - `apps/manager/src/agent/start.ts:81` — `base` on start; `:89` system and per-call language; `:156` version switch without a window
-- `apps/manager/src/agent/controller.ts:269` — automatic check
+- `apps/manager/src/agent/controller.ts:271` — automatic check
 - `apps/manager/src/agent/update.ts:141` — version switch without asking
-- `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:79` — the screen; `:54` — the notifications switch
+- `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the screen; `:55` — the notifications switch
 - `apps/manager/src/interface/src/lib/notify.ts:12` — permission request; `:22` — request on actions, only with the setting on; `:26` — notification; request on click in `apps/manager/src/interface/src/state/actions.ts:18` and `apps/manager/src/interface/src/state/request-actions.ts:127`, notification in `apps/manager/src/interface/src/state/events.ts:26`
 - `apps/manager/src/interface/src/App.tsx:12-22` — `data-theme` and `lang` on `<html>`
 

@@ -32,7 +32,7 @@ R14. The window only accepts in `?voltar=` keys that match `^[\w:@./-]{1,200}$`.
 - `packages/cli/src/commands/rollback.ts:96` — `cmdRollback`
 - `packages/cli/src/args.ts:18` — alias `rollback`; `args.ts:76`, no flag
 - `packages/cli/src/commands/open.ts:40` — `openAt`, opens the window
-- `apps/manager/src/agent/controller.ts:82` — `previous`, only what has a way to roll back
+- `apps/manager/src/agent/controller.ts:84` — `previous`, only what has a way to roll back
 - `apps/manager/src/agent/versions.ts:60`, `:256`, `:202`, `:280` — `capture`, `antesDeAtualizar`, `todas`, `usada`
 - `apps/manager/src/agent/rpc.ts:155` — the `rollback` RPC, with `inWindow`
 - `apps/manager/src/interface/src/request-from-url.ts:26` — reading of `?voltar=`

@@ -298,6 +298,9 @@ export function createRpc(d: RpcDeps) {
     accountDismiss: async (itemId) => (inWindow(null), account.dismiss(text(itemId, 200))),
     // "Desconectar as outras janelas": only the calling window keeps its key; the tabs and the installed app enter again.
     revokeWindows: async () => (inWindow(null), call.atual?.soEstaJanela?.() ?? 0),
+    // The app's own trash: reading the size is free; emptying deletes for good, so only with the key, after the window's confirmation.
+    trashInfo: async () => c.ownTrash.info(),
+    emptyTrash: async () => (inWindow(null), c.ownTrash.empty()),
   }
 
   const metodos = new Set(Object.keys(handlers))

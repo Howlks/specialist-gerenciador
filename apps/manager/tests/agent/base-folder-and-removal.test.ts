@@ -7,6 +7,7 @@ import { createClaude } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
 import { createOps } from '../../src/agent/ops'
+import { createOwnTrash } from '../../src/agent/own-trash'
 import { createRpc } from '../../src/agent/rpc'
 import { createScanner } from '../../src/agent/scanner'
 import { createSystem, windowsTrashScript } from '../../src/agent/system'
@@ -231,6 +232,31 @@ describe('base folder', () => {
     // A relative base in the file (it would depend on where the agent started) goes back to the default.
     writeFileSync(file, JSON.stringify({ base: 'Modelos' }))
     expect(createSettings({ settingsFile: file }).get().base).toBe('')
+  })
+
+  test("the app's own trash: Settings reads its size and only the button deletes it, with the orphan .zip files (files on disk R15)", async () => {
+    const home = tmp()
+    const ctx = createEnv({ home, os: 'linux', env: {} })
+    const kept = join(ctx.lixeira, '2026-12-01-joão')
+    mkdirSync(join(kept, 'modelos'), { recursive: true })
+    writeFileSync(join(kept, 'modelos', 'peso.bin'), 'x'.repeat(1000))
+    const besides = join(ctx.base, '.sa-lixeira', '2026-12-02-comfyui')
+    mkdirSync(besides, { recursive: true })
+    writeFileSync(join(besides, 'a.txt'), 'y'.repeat(200))
+    const webFolder = join(ctx.base, 'Para a web')
+    mkdirSync(webFolder, { recursive: true })
+    writeFileSync(join(webFolder, 'esquecido.zip'), 'z'.repeat(50))
+    writeFileSync(join(webFolder, 'em-uso.zip'), 'w'.repeat(30))
+    const web = { list: () => [{ key: 'skill:x', name: 'X', itemId: null, at: '', files: [{ name: 'em-uso', file: join(webFolder, 'em-uso.zip'), size: 30 }] }] }
+    const trash = createOwnTrash(ctx, web)
+    expect(await trash.info()).toEqual({ items: 3, bytes: 1250 })
+    // Reading changes nothing.
+    expect(existsSync(kept) && existsSync(besides)).toBe(true)
+    expect(await trash.empty()).toEqual({ items: 0, bytes: 0 })
+    expect(existsSync(kept) || existsSync(besides) || existsSync(join(webFolder, 'esquecido.zip'))).toBe(false)
+    // The .zip a record lists, and the trash folders themselves, stay.
+    expect(existsSync(join(webFolder, 'em-uso.zip'))).toBe(true)
+    expect(readdirSync(ctx.lixeira)).toEqual([])
   })
 
   test('a base folder that is relative, does not exist or is a file is refused (400 argumento) and nothing changes (R3, R4)', async () => {

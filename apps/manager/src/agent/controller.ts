@@ -13,6 +13,7 @@ import { readJson, writeJson } from './files.ts'
 import { createJobs } from './jobs.ts'
 import type { Log } from './log.ts'
 import { createOps } from './ops.ts'
+import { createOwnTrash } from './own-trash.ts'
 import { type ScanResult, createScanner } from './scanner.ts'
 import { S, createUpdater } from './status.ts'
 import type { RegistryStore, SettingsStore } from './store.ts'
@@ -62,6 +63,7 @@ export function createController(d: Deps) {
   const scanner = createScanner(ctx, { claude, exec })
   const checker = createUpdater({ claude, exec })
   const web = createWeb(ctx)
+  const ownTrash = createOwnTrash(ctx, web)
   const versoes = createVersions({ ctx, exec, fetch: d.fetch })
 
   let catalog: Catalog = loadCatalog(ctx).cat
@@ -281,6 +283,7 @@ export function createController(d: Deps) {
     exec,
     claude,
     web,
+    ownTrash,
     ops,
     versoes,
     jobs,

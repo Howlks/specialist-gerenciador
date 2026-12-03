@@ -261,6 +261,7 @@ describe('window confirmation', () => {
       ['accountLogout', []],
       ['pickFolder', []],
       ['revokeWindows', []],
+      ['emptyTrash', []],
     ]
     for (const [method, args] of attempts) {
       const r = await call(method, args)
