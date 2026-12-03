@@ -28,24 +28,28 @@ R15. Each category synonym found adds the category weight: `pixel` 3; `dub` 2.5;
 R16. Each theme synonym found adds 0.75 to the theme, up to 3.
 R17. Item score: stems in the name, translated name, `sub` and `what` (PT and EN) are worth 1.5 per hit; each category of the item adds 1.5 times its points (R15).
 R18. The item name closes the window and opens its drawer. With the window closed, the `assist.again` link reopens the last result.
+R19. A category label of the catalog (Portuguese and English) also counts as a synonym of its category, with the category weight, when no synonym of the table already covers it: a new category matches by its own name, and a label like "Dublagem", already covered by `dubl`, does not count twice. A theme matches by its own name through the stems (R6). A test requires a table entry for every catalog category and every theme with a pack, so a new one fails CI until it gets its synonyms.
 
 ## Files
 
 - `packages/core/src/find-pack.ts:8-47` — tables `SYNONYMS`, `CATEGORY_WEIGHT`, `THEME_SYNONYMS`, `STOP_WORDS` and `SHORT_WORDS`
-- `packages/core/src/find-pack.ts:96` — `wordStart`, a table word at the start of a word of the text
-- `packages/core/src/find-pack.ts:105` — `categoryPoints`, category and theme points
-- `packages/core/src/find-pack.ts:113` — `findPack`, stems and scoring of packs and items
+- `packages/core/src/find-pack.ts:101` — `wordStart`, a table word at the start of a word of the text
+- `packages/core/src/find-pack.ts:114` — `categoryTests`, the table's synonyms plus the category labels not yet covered
+- `packages/core/src/find-pack.ts:127` — `categoryPoints`, category and theme points
+- `packages/core/src/find-pack.ts:135` — `findPack`, stems and scoring of packs and items
 - `apps/web/src/features/find-pack/find.ts:11` — `findPack`, the site's catalog, names, verdict and seal passed to the core
 - `apps/web/src/features/find-pack/FindCard.tsx:23` — result: pack, items and Plugar
 - `apps/web/src/features/find-pack/FindCard.tsx:69` — field, ideas, warning and window
 
 ## Tests
 
-- `apps/web/test/logic.test.ts:196` — with the real catalog: right pack in both languages, extra items outside the pack and nothing when nothing matches
+- `apps/web/test/logic.test.ts:197` — with the real catalog: right pack in both languages, extra items outside the pack and nothing when nothing matches
 - `packages/core/test/find-pack.test.ts:29` — with a small catalog: the pack in both languages, items outside the pack, the star limit, the `risco` penalty and nothing found
-- `packages/core/test/find-pack.test.ts:48` — a word matches only at the start of a word: `arte` not in "parte", `tema` not in "sistema", `'mod '` not in "mods"
+- `apps/web/test/logic.test.ts:213` — every catalog category and theme has its synonyms in the tables (R19)
+- `packages/core/test/find-pack.test.ts:48` — a category the tables do not know matches by its label in both languages; `:57` — a label already covered does not count twice (R19)
+- `packages/core/test/find-pack.test.ts:64` — a word matches only at the start of a word: `arte` not in "parte", `tema` not in "sistema", `'mod '` not in "mods"
 - No test of the weights, the tie-breaks or the result window.
 
 ## Known failures
 
-- The synonym tables are fixed in the code (`packages/core/src/find-pack.ts:8-47`). A new theme only matches by name (`packages/core/src/find-pack.ts:131`). A new category does not match even by name: the category label in the catalog is never compared (`packages/core/src/find-pack.ts:107` and `packages/core/src/find-pack.ts:127`). Today the 18 categories and the 7 themes of `catalog/catalog.json` have an entry in the tables.
+None.

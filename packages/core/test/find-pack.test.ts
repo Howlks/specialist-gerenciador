@@ -45,6 +45,22 @@ describe('find your pack', () => {
     expect(findPack('xyzzy qwerty', options())).toEqual({ pack: '', ids: [] })
   })
 
+  it('a category the tables do not know matches by its catalog label, in both languages', () => {
+    const items = [item('robo-kit', { cats: ['robotica'] })]
+    const packs: FindPackPack[] = [{ id: 'oficina', name: 'Oficina', goal: 'Montar coisas', tema: 'maker', mods: ['robo-kit'] }]
+    const labels = { temas: {}, categorias: { robotica: 'Robótica' }, categoriasEn: { robotica: 'Robotics' } }
+    expect(findPack('um kit de robótica', options({ items, packs, labels })).pack).toBe('oficina')
+    expect(findPack('a robotics kit', options({ items, packs, labels })).pack).toBe('oficina')
+    expect(findPack('um kit de robótica', options({ items, packs, labels: { temas: {} } })).pack).toBe('')
+  })
+
+  it('a label a synonym already covers does not count twice', () => {
+    // "video" already covers the label "Vídeo": one hit of 1 point, so the item stays at 1.5 + 0.5 = 2, not above 2
+    const items = [item('clip', { cats: ['video'] })]
+    expect(findPack('video', options({ items, packs: [], labels: { temas: {}, categorias: { video: 'Vídeo' }, categoriasEn: { video: 'Video' } } })).ids).toEqual([])
+    expect(findPack('video filme', options({ items, packs: [], labels: { temas: {}, categorias: { video: 'Vídeo' } } })).ids).toEqual(['clip'])
+  })
+
   it('matches at the start of a word, not inside one', () => {
     expect(wordStart('arte').test(' uma parte ')).toBe(false)
     expect(wordStart('arte').test(' arte digital ')).toBe(true)

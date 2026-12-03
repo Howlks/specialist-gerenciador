@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { languageScript } from '@/lib/i18n/language-script'
 import { decodeCode as decodeCore } from '@specialist-agent/core/codes'
 import { pcKnown as corePcKnown, verdict as coreVerdict } from '@specialist-agent/core/hardware'
-import { ITEMS, STAR_THRESHOLD, PACKS, itemById } from '@/lib/catalog'
+import { CATALOG, ITEMS, STAR_THRESHOLD, PACKS, THEMES, itemById } from '@/lib/catalog'
+import { SYNONYMS, THEME_SYNONYMS } from '@specialist-agent/core/find-pack'
 import { setupCode, codeIds } from '@/lib/codes'
 import { BRAZIL_TIME_ZONES, detectLang } from '@/lib/i18n/detect'
 import { crc16, pixPayload } from '@/features/support/pix'
@@ -208,6 +209,10 @@ describe('Find your pack', () => {
     expect(findPacks('descobrir a API de um site')).toBe('reversa-web')
     expect(findPacks('analisar firmware de roteador')).toBe('reversa-firmware')
     expect(findPacks('quero aprender CTF')).toBe('reversa-ctf')
+  })
+  it('every catalog category and theme has its synonyms in the tables', () => {
+    expect(Object.keys(CATALOG.categorias).filter((c) => !SYNONYMS[c])).toEqual([])
+    expect(THEMES.filter((t) => !THEME_SYNONYMS[t])).toEqual([])
   })
   it('suggests other items outside the pack, and nothing when nothing matches', () => {
     const r = findPack('quero fazer jogos de Roblox', PT, () => 'ok')

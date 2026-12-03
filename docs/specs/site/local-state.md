@@ -45,7 +45,7 @@ R17. A write from another tab (a `storage` event on the key, or the storage clea
 - `apps/web/test/explore.test.tsx:49` — a filter written by `changeState` comes back when Explore opens (in memory, without rereading `localStorage`)
 - `apps/web/test/state.test.ts:11` — a setup and a new field written by another tab are read again, shown, and kept on the next write; a write to another key is ignored
 - `apps/web/test/setup.ts` — clears `localStorage` and the in-memory state before each file
-- `apps/web/test/logic.test.ts:115` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
+- `apps/web/test/logic.test.ts:134` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
 - No test of `clearState`, `clearPC`, `extras`, the key, or the protected read and write.
 
 ## Known failures

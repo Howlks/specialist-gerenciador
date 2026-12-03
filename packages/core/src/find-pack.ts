@@ -70,8 +70,13 @@ export interface FindPackPack {
 export interface FindPackOptions<I extends FindPackItem, P extends FindPackPack> {
   packs: readonly P[]
   items: readonly I[]
-  /** Theme labels of the catalog, in Portuguese and in English. */
-  labels: { temas: Readonly<Record<string, string>>; temasEn?: Readonly<Record<string, string>> }
+  /** Category and theme labels of the catalog, in Portuguese and in English. */
+  labels: {
+    categorias?: Readonly<Record<string, string>>
+    categoriasEn?: Readonly<Record<string, string>>
+    temas: Readonly<Record<string, string>>
+    temasEn?: Readonly<Record<string, string>>
+  }
   /** Item name in the user's language. */
   nameOf: (m: I) => string
   verdictOf: (m: I) => VerdictKind
@@ -102,9 +107,26 @@ const tests = (table: Readonly<Record<string, readonly string[]>>) => Object.ent
 const SYNONYM_TESTS = tests(SYNONYMS)
 const THEME_TESTS = tests(THEME_SYNONYMS)
 
-function categoryPoints(g: string) {
+/**
+ * The table's synonyms plus each category label of the catalog (Portuguese and English) that none of them already
+ * covers, so a category the table does not know yet still matches by its own name.
+ */
+function categoryTests(labels: readonly (Readonly<Record<string, string>> | undefined)[]) {
+  const byCategory = new Map<string, RegExp[]>(SYNONYM_TESTS.map(([c, ts]) => [c, [...ts]]))
+  for (const table of labels) {
+    for (const [c, label] of Object.entries(table || {})) {
+      const name = lower(label).trim()
+      const own = byCategory.get(c) ?? []
+      if (!name || own.some((t) => t.test(' ' + name + ' '))) continue
+      byCategory.set(c, [...own, wordStart(name)])
+    }
+  }
+  return [...byCategory]
+}
+
+function categoryPoints(g: string, synonyms: readonly (readonly [string, readonly RegExp[]])[]) {
   const score: Record<string, number> = {}
-  for (const [c, ts] of SYNONYM_TESTS) for (const t of ts) if (t.test(g)) score[c] = (score[c] || 0) + (CATEGORY_WEIGHT[c] || 1)
+  for (const [c, ts] of synonyms) for (const t of ts) if (t.test(g)) score[c] = (score[c] || 0) + (CATEGORY_WEIGHT[c] || 1)
   const tema: Record<string, number> = {}
   for (const [k, ts] of THEME_TESTS) for (const t of ts) if (t.test(g)) tema[k] = Math.min(3, (tema[k] || 0) + 0.75)
   return { score, tema }
@@ -112,7 +134,7 @@ function categoryPoints(g: string) {
 
 export function findPack<I extends FindPackItem, P extends FindPackPack>(goal: string, op: FindPackOptions<I, P>): FindResult {
   const g = ' ' + lower(goal) + ' '
-  const { score, tema } = categoryPoints(g)
+  const { score, tema } = categoryPoints(g, categoryTests([op.labels.categorias, op.labels.categoriasEn]))
   const stems = [...new Set(g.split(/[^a-z0-9]+/).filter((w) => (w.length > 3 || SHORT_WORDS.has(w)) && !STOP_WORDS.has(w)).map((w) => w.slice(0, 5)))]
   // a stem counts when a word of the compared text starts with it (stems only have a-z and 0-9)
   const stemTests = stems.map((w) => new RegExp('(?:^|[^a-z0-9])' + w))
