@@ -21,6 +21,8 @@ R10. The manager shows no ads or sponsorship. From the feed, the window only rea
 R11. The agent self-update reads another address, a fixed one (see `agent-self-update.md`).
 R12. Without `site` in the loaded catalog, neither the catalog nor the feed is fetched.
 R13. The affiliate, support and courses links open in the system browser only if they are `http` or `https`.
+R14. When the website cannot be reached (an HTTP error, no network, a timeout), the agent keeps the catalog and the feed it has, without a warning and without a log line, and tries again the next day.
+R15. The catalog is trusted as the site serves it over HTTPS: it has no hash and no signature, so whoever controls the site can change the install commands of every item (`core/catalog-validate-download.md` R20). The hash comes with `planned/security-phase-2.md` R5 and the signature with `planned/signing-and-sbom.md` R14.
 
 ## Files
 
@@ -42,5 +44,4 @@ R13. The affiliate, support and courses links open in the system browser only if
 
 ## Known failures
 
-- The downloaded catalog has no hash or signature, only format validation. Whoever controls the website swaps the install commands of every item. `apps/manager/src/agent/catalog.ts:59`
-- With the website down, the agent keeps the catalog it has, with no warning that it is old. `apps/manager/src/agent/catalog.ts:68`
+None.

@@ -4,7 +4,7 @@
 
 ## What it does
 
-The agent writes a log to disk to diagnose problems. Each event is a JSON line. No line carries the secret code, account tokens, the path of the user's folders or content from the user's files (R9).
+The agent writes a log to disk to diagnose problems. Each event is a JSON line. No line carries the secret code, account tokens, the path of the user's folders or content from the user's files (R9). The window does not show the log; Settings opens the data folder where it lives. Who asked for each change (the audit) is a separate log, planned after this one (`planned/team-policy.md`); the source of each job is already in its `tarefa` line (R8).
 
 ## Rules
 
@@ -39,7 +39,4 @@ R10. A failed call goes back to the HTTP client with 500 and `{ok: false, erro: 
 
 ## Known failures
 
-- `statSync` on every line written (`apps/manager/src/agent/log.ts:25`).
 - A request that comes in the window's address (`?instalar=` from the site or from the terminal's `abrir`, a `specialist-agent://` link) stays in the window, which confirms it as its own action: its `tarefa` line says `janela`. The window does not pass the request's source to the agent.
-- There is no audit log of who asked for each change (window, link, terminal or MCP connector).
-- The window does not show the log; only the button that opens the data folder.

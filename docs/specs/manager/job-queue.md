@@ -23,7 +23,7 @@ R12. Approval: the job stays in `waiting` with the command and the sha256. Accep
 R13. Cancelling a queued job marks it `canceled` and runs what comes after each job (R15), without running the steps. Cancelling a running or waiting job also kills only the processes its steps opened through the agent's executor, including those of `fn` steps and the trash of a removal (PowerShell, `gio`), and tells the `fn` steps it was cancelled: a cancelled removal does not move the folder to the app's own folder, it stays where it was. A process opened outside the queue, such as those of the scan and the update check, goes on until it ends. Cancelling while waiting for approval keeps `canceled`.
 R14. "Limpar" (Clear) removes the finished jobs, returns the list to the window that asked and sends the new list to every window through the `jobs` event; each window replaces the list it has with it.
 R15. After each job: an install with `ok` marks the item in the registry; a roll back with `ok` removes the used version; it rescans, which removes the saved version that became equal to the one in use (see `rollback-skip-whats-new.md`, R10); it syncs the account; on install, update and roll back, it rechecks the targets' updates.
-R16. In the window, a job in `waiting` always stays open and does not close. Running, queued or the first in the list opens on its own, and the user can close and open it. After the wait, the job stays open until the user closes it.
+R16. In the window, a job in `waiting` always stays open and does not close: clicking its head does nothing, and the approval box shows anyway. Running, queued or the first in the list opens on its own, and the user can close and open it. After the wait, the job stays open until the user closes it.
 R17. The window shows: state, progress bar, approval (accept or refuse), "Sua vez" (Your turn) (copy command, open page, mark as done), steps, log and "copiar log" (copy log).
 R18. An update job shows "Novidades da versão" (What's new) for up to 5 items.
 R19. When a job already in the window's list moves to `done`, `manual` or `error`, the window shows a toast, once per job. `canceled` does not notify, nor does a job that reaches the window already finished. With "Avisos" (notifications) on, browser permission granted and the window out of view, it also sends a notification.
@@ -36,6 +36,8 @@ R25. With "Avisos" (notifications) on, the notification permission is asked on t
 R26. A job that reaches the window removes its targets from the pending list.
 R27. Each `exec` or `shell` step has two limits: 15 minutes without any output and 2 hours in total. A `timeout` field (ms) in the step itself replaces both. When one runs out, the job's processes die, the step becomes `error` as in an exception (R23) and the log gets a line with the limit.
 R28. The queue does not create a job when a job still in `queued`, `running` or `waiting`, of the same type, already covers all its items (`targets`): it returns that job. The same removal confirmed in two windows, or twice, runs once. A job without items is always a new one; a finished job covers nothing.
+R29. The queue lives only in the agent's memory: restarting the agent drops the jobs and their logs, and a job cut by a restart does not resume (its processes die with the agent). The history of what was installed, updated or removed is the `tarefa` line in `log.md` R8.
+R30. An `fn` step has no queue time limit of its own: each program it opens has its own (the `claude` command from 1 to 5 minutes, the trash 10 minutes), and the approval wait ends at 30 minutes (R12); the other `fn` steps are file operations.
 
 ## Files
 
@@ -59,6 +61,4 @@ R28. The queue does not create a job when a job still in `queued`, `running` or 
 
 ## Known failures
 
-- The queue is not written to disk: restarting the agent loses the jobs and the logs.
-- An `fn` step has no time limit of its own in the queue: only the limit of each program it opens applies. `apps/manager/src/agent/jobs.ts:114`
-- While waiting for approval, clicking to close the job does nothing: `waiting` ignores what the user closed. `apps/manager/src/interface/src/features/activity/ActivityScreen.tsx:43`
+None.

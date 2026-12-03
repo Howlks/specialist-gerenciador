@@ -8,10 +8,10 @@ The agent reads the computer and builds the list of installed things. Each thing
 
 ## Rules
 
-R1. Sources, in this order: plugins, standalone skills, MCP connectors, folders in the base folder, apps and items marked as "já tenho" (I have it).
+R1. Sources, in this order: plugins, standalone skills, MCP connectors, folders in the base folder, apps and items marked as "já tenho" (I have it). Only Claude Code is read, with `CLAUDE_CONFIG_DIR` respected; Cursor, Codex and `CODEX_HOME` come with `planned/manager-across-ais.md`.
 R2. Plugins: `claude plugin list --json` (45 s limit). If the output is not a list (no `claude`, command with an error or invalid JSON), it reads `~/.claude/plugins/installed_plugins.json` and `enabledPlugins` from `settings.json`. `claudeCli` is `true` whenever the command exists, even when it failed.
 R3. Skills: folders with `SKILL.md` in `~/.claude/skills` (enabled) and in `~/.specialist-agent/disabled/skills` (disabled). A folder that is a plugin (`.claude-plugin/plugin.json`) stays out.
-R4. Connectors: `mcpServers` from `~/.claude.json` (enabled) and `~/.specialist-agent/disabled/mcp.json` (disabled). User scope only. A disabled one with the same name as an enabled one is ignored.
+R4. Connectors: `mcpServers` from `~/.claude.json` (enabled) and `~/.specialist-agent/disabled/mcp.json` (disabled). User scope only: project connectors (`.mcp.json`) are not read, and a plugin's connectors show only in its inventory (R13). A disabled one with the same name as an enabled one is ignored.
 R5. Folders: each subfolder of the base folder (`~/SpecialistAgent` by default), with the commit and the remote read from the git files and `venv` = a `.venv` exists inside it. Only a folder linked to a catalog item can be removed or updated. In skills and folders, the list ignores names that start with `.` and follows symbolic links to folders.
 R6. Apps: command in the PATH (`detect.cmd`), path from the system's `detect.paths` (accepts `~`, `%VAR%` and `$VAR`), and packages from `npm ls -g --depth=0 --json` (30 s limit). `npm ls` only runs if the catalog has an item installed by `npm -g` and `npm` exists. Invalid npm output becomes no app.
 R7. "Já tenho" (I have it): items from `~/.specialist-agent/registry.json` that no other source found. An item that does not exist in the current catalog does not show.
@@ -44,6 +44,4 @@ R17. A plugin from the `skills-dir` marketplace becomes `kind: 'skill'`. Two plu
 
 ## Known failures
 
-- It only sees Claude Code. Cursor, Codex and other AIs stay out (the core's context controller already reads them).
-- Project connectors (`.mcp.json`) and plugin connectors do not show as entries of their own.
-- `CLAUDE_CONFIG_DIR` is respected, but `CODEX_HOME` and the like do not apply here.
+None.

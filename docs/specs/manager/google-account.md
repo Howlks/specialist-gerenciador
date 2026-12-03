@@ -4,7 +4,7 @@
 
 ## What it does
 
-Signing in with the Google account syncs "Meu setup" (My setup) and the snapshot of this computer with the app's hidden folder in Google Drive. The tokens stay only in the agent; the window never sees them. Today the account is hidden, because the package ships without the Google credentials. The profile format and the sign-in live in `packages/sync`. The language is not synced: the manager keeps its own setting (`core/synced-profile-and-drive.md` R1).
+Signing in with the Google account syncs "Meu setup" (My setup) and the snapshot of this computer with the app's hidden folder in Google Drive. The tokens stay only in the agent; the window never sees them. Today the account is hidden, because the package ships without the Google credentials. The profile format and the sign-in live in `packages/sync`. The language is not synced: the manager keeps its own setting (`core/synced-profile-and-drive.md` R1). Neither are the library and the profiles of the context controller, which live only on this computer (`planned/git-backup.md`).
 
 ## Rules
 
@@ -22,7 +22,7 @@ R11. Building or removing a `.zip` on the "Na web" (On the web) screen records t
 R12. A `sem-login` error during a sync removes the user and the chosen items from the state (`user: null`, `chosen: []`) and does not delete the local profile. The vault only goes away when Google refused: the `invalid_grant` on renewal (R3) or Drive answering 401 even after renewing the token. In that case the vault is deleted without revoking the token at Google (`esquecer`), so as not to sign the other computers out of the account, and the next start stays signed out. A `sem-login` from an empty or unreadable vault deletes nothing, and the next start comes back signed in. Every error, `sem-login` included, shows in a banner on the account card.
 R13. "Sair" (Sign out) clears the local profile. "Apagar meus dados do Drive" (Delete my data from Drive) asks for confirmation, deletes the Drive file and signs out of the account. If Drive fails with `sem-login`, it signs out as in R12, without clearing the local profile; with another error, the user stays signed in. If the vault cannot be deleted, on "Sair" or after "Apagar", the user stays signed in, the local profile stays and the error `disco` shows, since the next start would come back signed in. The error shows in the banner.
 R14. Busy states: `login`, `sync`, `logout`, `erase`. The buttons are disabled while it lasts.
-R15. `accountLogin`, `accountLogout`, `accountDismiss` and `accountErase` ask for the window key. `accountCancel`, `accountSync` and `accountFocus` do not.
+R15. `accountLogin`, `accountLogout`, `accountDismiss` and `accountErase` ask for the window key. `accountCancel`, `accountSync` and `accountFocus` do not: `accountSync` and `accountFocus` only start the same sync the agent runs on its own every 15 minutes (R5), with the same snapshot.
 R16. The chosen items are recomputed at the end of each job, before the sync.
 R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" (On the web) do nothing.
 
@@ -53,5 +53,3 @@ R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" 
 ## Known failures
 
 - Does not work in production: `googleClientIdDesktop` is empty in `data/config.json` and the `SA_GOOGLE_DESKTOP_SECRET` secret does not exist in the repository.
-- The library and the context controller's profiles do not go into the synced profile.
-- `accountSync` writes to Drive without the window key (only what the agent already syncs on its own).

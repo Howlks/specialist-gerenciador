@@ -10,10 +10,10 @@ The website, the terminal and the MCP connector install nothing. They hand a req
 
 R1. `POST /api/pedido {ids}`: from 1 to 200 ids, each one a text with fewer than 120 characters; otherwise 400 `ids`. It does not remove repeats nor check the id format. The action is always install, with source `app`.
 R2. The agent drops what it does not know: in roll back, a key that is not in the last read of what is installed; in the other actions, an id outside the catalog. If nothing is left, nothing happens.
-R3. There is only one pending request. A new request replaces the previous one.
+R3. There is only one pending request. A new request replaces the previous one, which is not announced unless its modal is open (R18).
 R4. Accepted request: `request` event to the open windows. With no open window, the agent opens one.
 R5. The pending request goes in `boot`. A window opened later still shows it.
-R6. Window URL parameters, in this precedence: `?voltar=<chave>` (source `link`), `?remover=a,b` or `?desligar=a,b` (source `site`), `?instalar=a,b` and `?codigo=SA-…` (source `site`; with `&de=terminal`, which the terminal `abrir` adds, source `app`). The URL is cleared right after.
+R6. Window URL parameters, in this precedence: `?voltar=<chave>` (source `link`), `?remover=a,b` or `?desligar=a,b` (source `site`; `?desligar=` comes from the `specialist-agent://desligar` link, the website has no button for it), `?instalar=a,b` and `?codigo=SA-…` (source `site`; with `&de=terminal`, which the terminal `abrir` adds, source `app`). The URL is cleared right after.
 R7. URL lists: comma-separated, no empty entries, at most 200.
 R8. `?voltar` only accepts `^[\w:@./-]{1,200}$` and opens the roll back confirmation, if there is a saved version for that key.
 R9. `?codigo` is decoded by the agent (`decode`), which returns only catalog ids. A code that opens no item becomes a "não achei" (not found) warning, with the first 80 characters.
@@ -27,7 +27,7 @@ R16. Running `install`, `update`, `toggle`, `remove` or `rollback` from the wind
 R17. A window without a key (`needWindow`) opens no request and closes the open modal.
 R18. A `request` event with no modal open opens its modal. With a modal open (for example, a plan under review with "li os avisos" checked), the modal stays as it is, the request waits and the window warns "Chegou outro pedido" (Another request arrived); it opens when the modal closes. The same request again, with its modal open, changes nothing. The rest of a partly served request (R16) waits without a warning. The previous request's modal stops being the pending one's: closing it does not discard the new one. It closes when a new job arrives, from any window, with its action and one of its items, so nobody confirms twice. The `null` (R19) also removes the request that was waiting.
 R19. A pending request that leaves (R14 or R16) sends the `request` event with `null`, once. The window showing that request's modal closes it, so nobody confirms twice; the modal from the URL or from a click in the window stays.
-R20. Confirming in the window removes from the waiting request the items that became jobs, as the agent does (R16): it opens later with only the rest. Confirming the bulk confirmation of the pending request discards it (`dismissRequest`) before the jobs, with the items that are not installed there: the agent does not send the rest between one job and another.
+R20. Confirming in the window removes from the waiting request the items that became jobs, as the agent does (R16): it opens later with only the rest. Confirming the bulk confirmation of the pending request discards it (`dismissRequest`) before the jobs, with the items that are not installed there: the agent does not send the rest between one job and another. If creating a job fails, the window warns (`err.action`) and the request does not come back; a job that runs and fails stays in the Fila (Activity) screen like any confirmed action.
 R21. A modal opened by a click in the window itself stays open when another window creates the same job. Confirming it anyway does not queue a second job: the queue returns the job that already covers its items (`job-queue.md` R28), and the window goes to the Fila (Activity) screen as usual.
 
 ## Files
@@ -35,7 +35,7 @@ R21. A modal opened by a click in the window itself stays open when another wind
 - `apps/manager/src/agent/server.ts:383` — `/api/pedido`
 - `apps/manager/src/agent/start.ts:190` — `aoPedido`: `/api/pedido` becomes a request with source `app`
 - `apps/manager/src/agent/controller.ts:229` — `handleRequest`; `:325` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
-- `apps/manager/src/agent/rpc.ts:106` — `inWindow`; `decode` and `dismissRequest` on lines 257 and 261; `handled` (R16) on line 299
+- `apps/manager/src/agent/rpc.ts:106` — `inWindow`; `:266` and `:270` — `decode` and `dismissRequest`; `:311` — `handled` (R16)
 - `apps/manager/src/interface/src/request-from-url.ts:17` — URL parameters; `apps/manager/src/interface/src/App.tsx:73` — URL request and the pending one from `boot`; `:62` — the waiting request opens when the modal closes
 - `apps/manager/src/interface/src/state/request-actions.ts:66` — which modal opens; `:81` — `receiveRequest`, the pending request, the waiting one, the rest and the `null`; `:109` — `jobAdded`, the new job closes the modal of the replaced request; `:43` — `withoutHandled` (R20); `:154` — `confirmBulk`
 - `apps/manager/src/interface/src/state/actions.ts:44` — open the plan and warn about unknown ids; `:221` — `confirmPlan` closes only its own plan (R20)
@@ -53,6 +53,4 @@ R21. A modal opened by a click in the window itself stays open when another wind
 
 ## Known failures
 
-- A second link or call erases the previous request without a warning. `apps/manager/src/agent/controller.ts:233`
-- `?desligar=` exists in the window, but the website does not build that path (see the site specs).
-- If the jobs of the pending request's bulk confirmation fail, the request has already left (R20) and does not come back in the next window. `apps/manager/src/interface/src/state/request-actions.ts:154`
+None.
