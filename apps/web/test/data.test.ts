@@ -145,6 +145,21 @@ describe('catalog ids', () => {
   })
 })
 
+describe('item level (catalog-format R13)', () => {
+  const catalog = read('data/catalogo.json')
+  const levelErrors = (lvl: string, cat = catalog) => validateCatalog({ catalogo: { ...cat, itens: [{ ...cat.itens[0], lvl }, ...cat.itens.slice(1)] }, estatisticas: null }).filter((e: string) => /nível/.test(e))
+  it('is one of the keys of en.niveis', () => {
+    expect(Object.keys(catalog.en.niveis)).toEqual(['Fácil', 'Médio', 'Avançado'])
+    expect(levelErrors('Médio')).toEqual([])
+    expect(levelErrors('Facil')).toEqual([`item ${catalog.itens[0].id}: nível "Facil" não está em en.niveis (Fácil, Médio, Avançado)`])
+    expect(levelErrors('toString')).toHaveLength(1)
+  })
+  it('is free text only in a catalog without en.niveis', () => {
+    const { niveis: _, ...en } = catalog.en
+    expect(levelErrors('Qualquer', { ...catalog, en })).toEqual([])
+  })
+})
+
 describe('filter fields in the catalog', () => {
   it('uses, AIs, access, offline and disk only with known values', () => {
     expect(validateFilters({ usos: ['dados'], alvos: ['cursor'], acesso: 'chave', offline: 1, disco: 40 }, 'item x')).toEqual([])

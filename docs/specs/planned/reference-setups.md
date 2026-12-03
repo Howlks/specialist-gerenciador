@@ -37,7 +37,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 - `packages/core/src/referencia.ts` (new) — `TEMA_REFERENCIA`, `DIAS_FONTE_VELHA`, `referenciaDoPack` (R6)
 - `packages/core/src/catalog.ts:91-100` — `fonte` in `validateCatalog` (R5); `packages/core/src/filters.ts:365-387` — pack search (R7)
 - `packages/core/src/types.ts:95`, `apps/web/src/lib/catalog/types.ts:135`, `apps/gerenciador/src/shared/catalog.ts:64` — new `Pack` fields
-- `scripts/validate.mjs:227-237` — pack with `fonte` (R1 to R3), `hoje` and the list of stale sources (R4); `scripts/data.mjs:38` — passes `agora`
+- `scripts/validate.mjs:230-240` — pack with `fonte` (R1 to R3), `hoje` and the list of stale sources (R4); `scripts/data.mjs:38` — passes `agora`
 - `data/catalogo.json` — `temas.referencia` and `en.temas.referencia` (R3)
 - `apps/web/src/features/packs/PackCard.tsx:61-69` — tag and source block (R9, R10); `apps/web/src/lib/i18n/texts/packs.ts` — texts
 - `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:24-64` — the same on the card; `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts

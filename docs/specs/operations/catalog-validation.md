@@ -8,7 +8,7 @@
 
 ## Rules
 
-R1. Item, required fields: `id`, `name`, `repo`, `kind`, `cats`, `env`, `sub`, `what`, `lvl`, `i`, `run`. Missing or empty text is an error.
+R1. Item, required fields: `id`, `name`, `repo`, `kind`, `cats`, `env`, `sub`, `what`, `lvl`, `i`, `run`. Missing or empty text is an error. When the catalog has `en.niveis`, `lvl` must be one of its keys (`core/catalog-format.md` R13).
 R2. Item and pack id: `^[a-z0-9][a-z0-9._-]{0,63}$`, unique, and never starting with `sa-`, `pac-` or `plug-` (in any case).
 R3. `repo` in the `dono/nome` format. `kind`, `cats`, `env` and `need` must exist in the top-level lists (`tipos`, `categorias`, `ambientes`, `prerequisitos`).
 R4. Every repository must have an entry in `data/estatisticas.json`.
@@ -41,5 +41,5 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 
 ## Known failures
 
-- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:187`, `:194`, `:215`).
+- A catalog without `itens`, `pacotes` or `tipos` crashes the script with an exception instead of listing the error (`scripts/validate.mjs:187`, `:195`, `:218`).
 - There are two validations with different rules (this one and the core one). Only the core enforces a safe `dir` and non-empty `pkgs` in pip/repo/skilldir, non-empty `env`, `versao` and the type of `limiteEstrelas` (`packages/core/src/catalog.ts:44-48`, `:58-63`, `:79`). A downloaded catalog only goes through the core one.

@@ -190,6 +190,7 @@ export function validateFilters(item, where) {
 export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, conteudo = publicHash }) {
   const errors = [];
   const ids = new Set();
+  const levels = catalogo.en?.niveis && typeof catalogo.en.niveis === "object" ? catalogo.en.niveis : null;
   // Each computer tool needs the explanation that shows in the app's "?" (in Portuguese and English)
   for (const n of Object.keys(catalogo.prerequisitos || {})) {
     if (!String(catalogo.prerequisitosInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em prerequisitosInfo`);
@@ -198,6 +199,8 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
   for (const item of catalogo.itens) {
     const where = `item ${item.id || "(sem id)"}`;
     for (const field of REQUIRED) if (item[field] === undefined || item[field] === "") errors.push(`${where}: falta "${field}"`);
+    // The level is one of the English names the catalog knows, so the English site never shows it untranslated.
+    if (levels && item.lvl !== undefined && item.lvl !== "" && !Object.hasOwn(levels, item.lvl)) errors.push(`${where}: nível "${item.lvl}" não está em en.niveis (${Object.keys(levels).join(", ")})`);
     if (item.id !== undefined) errors.push(...validateId(item.id, where));
     if (ids.has(item.id)) errors.push(`${where}: id repetido`);
     ids.add(item.id);
