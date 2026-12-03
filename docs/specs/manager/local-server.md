@@ -48,7 +48,7 @@ R21. The site's fallback link (`http://127.0.0.1:<app.porta>/?instalar=…`) onl
 - `apps/manager/tests/agent/agent.test.ts` — Host and `/saude`, 401 and 403 by origin, 415, method 404, Authorization, CSP, `/assets` cache, a secret outside the folder does not leak (without checking the status), 404 with extension, SSE.
 - `apps/manager/tests/agent/media.test.ts` — frames only from the players, preview only from the website, `Referrer-Policy`.
 - `scripts/check-agent.mjs` — checks the same rules on a really installed agent (install workflow).
-- 405, 400 `caminho` and `/sw.js` have no test. The 413, the 400 `argumento`, the 500 `interno`, the port range, the merging of `/api/nova-janela`, the cookie without Origin and the malformed cookie (`apps/manager/tests/agent/agent.test.ts:197`) do (`agent/agent.test.ts`); the events reconnection, `tests/interface/events.test.ts`.
+- 405, 400 `caminho` and `/sw.js` have no test. The 413, the 400 `argumento`, the 500 `interno`, the port range, the merging of `/api/nova-janela`, the cookie without Origin and the malformed cookie (`apps/manager/tests/agent/agent.test.ts:198`) do (`agent/agent.test.ts`); the events reconnection, `tests/interface/events.test.ts`.
 
 ## Known failures
 

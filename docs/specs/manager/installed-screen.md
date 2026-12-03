@@ -47,7 +47,7 @@ R23. If the call to the agent fails (agent down or error) in update, update all,
 ## Tests
 
 - `apps/manager/tests/interface/app.test.tsx` — list with status and "Atualizar tudo" (Update all); enable and disable with the item busy; checking state; the row opens the drawer.
-- `apps/manager/tests/interface/window.test.tsx:83` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
+- `apps/manager/tests/interface/window.test.tsx:98` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
 - The rest of the suggestions, the table filters and "Escolhidos no site" (Chosen on the website) on this screen have no test.
 

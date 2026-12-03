@@ -43,10 +43,10 @@ R18. With the automatic check on, the agent checks on start, if the last one is 
 
 ## Tests
 
-- `apps/manager/tests/agent/agent.test.ts` — only known and valid settings; version switch on its own only with nobody using it; `:219` — with the folder dialog open, the other calls and `/saude` answer (R5).
+- `apps/manager/tests/agent/agent.test.ts` — only known and valid settings; version switch on its own only with nobody using it; `:221` — with the folder dialog open, the other calls and `/saude` answer (R5).
 - `apps/manager/tests/agent/base-folder-and-removal.test.ts` — changing the base folder redoes the list at once, and the item the app installed in the old base leaves it, with the user's "já tenho" (I have it) mark kept; a settings file with an invalid value, a relative base included, goes back to the default (R3, R4); "a base folder that is relative, does not exist or is a file is refused (400 argumento) and nothing changes" (R3, R4).
 - `apps/manager/tests/interface/base-folder-and-removal.test.ts` — "a folder the agent refuses (400 argumento) changes nothing and the window says why" (R4).
-- `apps/manager/tests/agent/confirmation.test.ts:187` — a setting without the window key gives 403 and nothing changes (R3).
+- `apps/manager/tests/agent/confirmation.test.ts:231` — a setting without the window key gives 403 and nothing changes (R3).
 - `apps/manager/tests/agent/core.test.ts` — language from the list and from the time zone, including `en-US` with a Brazil time zone.
 - `apps/manager/tests/agent/texts.test.ts` — same keys in both languages; no "em breve" (Coming soon).
 - `apps/manager/tests/interface/app.test.tsx` — changing the language changes the texts.

@@ -45,8 +45,8 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 
 - `apps/manager/tests/interface/app.test.tsx` — plan, confirmation and Fila (Activity); mark on the item card and checkbox in the plan; marked pack with a lone item.
 - `apps/manager/tests/interface/advanced.test.ts` — advanced-use packs in the plan (whole, exclusive item, partly installed).
-- `apps/manager/tests/agent/confirmation.test.ts:166` — advanced-use `install` without the check fails with `avisos` and creates no job; with the check, it runs (R20).
-- `apps/manager/tests/interface/window.test.tsx:98` — confirming with 403 does not go to the Fila (Activity) screen, and the call carries the check (R19).
+- `apps/manager/tests/agent/confirmation.test.ts:210` — advanced-use `install` without the check fails with `avisos` and creates no job; with the check, it runs (R20).
+- `apps/manager/tests/interface/window.test.tsx:113` — confirming with 403 does not go to the Fila (Activity) screen, and the call carries the check (R19).
 - `apps/manager/tests/interface/install-plan.test.tsx` — risk, `none`, PyTorch and new-project warnings with the catalog's limit; the drawer's "popular" point with the limit, in both languages (R6); icon name of each prerequisite for the screen reader (R5).
 - `apps/manager/tests/agent/install-plan.test.ts` — the agent's plan carries the core warnings (R6).
 - `apps/manager/tests/interface/requests-and-modals.test.tsx` — closing the plan of the pending request with source `app` discards it; the URL one does not; the one from a pending request that fails discards and the one from a click in the window does not (R21); the answer that arrives after closing does not reopen or replace another modal, and the error does not close someone else's modal (R3).

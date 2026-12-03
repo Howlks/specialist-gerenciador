@@ -31,7 +31,7 @@ R10. A failed call goes back to the HTTP client with 500 and `{ok: false, erro: 
 
 ## Tests
 
-- `apps/manager/tests/agent/agent.test.ts:625` — one JSON line with `ts`, `nivel`, `servico`, `mensagem` and the extra field. Despite its name ("sem o código", without the code), it does not check the absence of the secret code or of a token.
+- `apps/manager/tests/agent/agent.test.ts:626` — one JSON line with `ts`, `nivel`, `servico`, `mensagem` and the extra field. Despite its name ("sem o código", without the code), it does not check the absence of the secret code or of a token.
 - `apps/manager/tests/agent/agent.test.ts` — "the error text for the log has neither the piece of the file JSON.parse quotes nor the paths under the home, Claude Code and base folders" (R7, R9); "call failure: the response body has neither the message nor the path; the cause goes to the log without the folder path" and "call failure with a JSON.parse error: the log has the failure, not the piece of the text read" (R9, R10).
 - `apps/manager/tests/agent/agent.test.ts` — "an extra field with the name of a fixed field is dropped" (R2); "the logs folder is only the user's (700) and the file 600, on Mac and Linux" (R1, skipped on Windows); "over 1 MB with a rotation that cannot rename" empties the file, and a normal rotation renames (R4).
 - `apps/manager/tests/agent/requests-and-modals.test.ts` — "each job carries its source for the log" and "a finished job writes one tarefa line in the log: action, ids, result and source, without commands or paths" (R8).

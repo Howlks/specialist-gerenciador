@@ -42,9 +42,9 @@ R17. When the call comes back empty because of the 403 `confirmar`, the window d
 
 ## Tests
 
-- `apps/manager/tests/agent/confirmation.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:184` and `:206` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:246` — each call keeps its own language and key.
-- `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:62` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17).
-- `apps/manager/tests/agent/agent.test.ts:719` — an invalid argument answers 400 `argumento` and becomes a warning in the log (R8).
+- `apps/manager/tests/agent/confirmation.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:231` and `:253` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:296` — each call keeps its own language and key.
+- `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:77` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17).
+- `apps/manager/tests/agent/agent.test.ts:790` — an invalid argument answers 400 `argumento` and becomes a warning in the log (R8).
 
 ## Known failures
 
