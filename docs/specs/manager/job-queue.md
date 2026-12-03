@@ -28,7 +28,7 @@ R17. The window shows: state, progress bar, approval (accept or refuse), "Sua ve
 R18. An update job shows "Novidades da versão" (What's new) for up to 5 items.
 R19. When a job already in the window's list moves to `done`, `manual` or `error`, the window shows a toast, once per job. `canceled` does not notify, nor does a job that reaches the window already finished. With "Avisos" (notifications) on, browser permission granted and the window out of view, it also sends a notification.
 R20. `cancel`, `clearJobs` and `answer` ask for the window key.
-R21. Accepting passes the received text (up to 2000 characters) to the step as the accepted sha. The agent does not compare that text with the sha256 shown; the window sends the approval's sha256.
+R21. Accepting only counts with the sha256 shown (R12): the agent compares the received text (up to 2000 characters) with it, and any other text fails the step with the log line `! Aprovação com outro código: negado. / Approval with a different code: denied.`, without running the command again. The window sends the approval's sha256.
 R22. An `exec`, `shell` or `fn` step creates the `cwd` if it does not exist. A missing program puts `! <arquivo>: not found` in the log and the step fails, unless `lenient`. A step with `refreshPath` (the prerequisites) rereads the PATH after running.
 R23. An exception in a step becomes `error`, even with `lenient`. Outside an item, with `lenient`, the job goes on.
 R24. Progress bar: 100% in any final state; before that, steps in `ok`, `error`, `manual`, `skipped` or `canceled` over the total, not counting `header`. The Cancel button only shows in `queued`, `running` and `waiting`.
@@ -38,7 +38,7 @@ R27. Each `exec` or `shell` step has two limits: 15 minutes without any output a
 
 ## Files
 
-- `apps/manager/src/agent/jobs.ts:59` — the queue; step and time limits in `:86`; running a job in `:186`; cancel, answer and clear in `:260`
+- `apps/manager/src/agent/jobs.ts:59` — the queue; step and time limits in `:86`; running a job in `:192`; cancel, answer and clear in `:266`
 - `apps/manager/src/agent/rpc.ts:205-209` — `cancel`, `answer` and `clearJobs` coming from the window
 - `apps/manager/src/agent/controller.ts:239` — what runs after each job
 - `apps/manager/src/agent/exec.ts:125` — child processes; `:276` — the job mark on each process and killing only its own
@@ -50,7 +50,7 @@ R27. Each `exec` or `shell` step has two limits: 15 minutes without any output a
 
 ## Tests
 
-- `apps/manager/tests/agent/core.test.ts` — steps, manual step, tolerated error, approval, cancel, limit of 60 and order; `:488` — cancel kills only the job's processes (`exec` and `fn` step), the 15-minute and 2-hour limits and the step `timeout` (R13, R27).
+- `apps/manager/tests/agent/core.test.ts` — steps, manual step, tolerated error, approval, cancel, limit of 60 and order; an acceptance with another text is denied and the command never gets it (R21); `:499` — cancel kills only the job's processes (`exec` and `fn` step), the 15-minute and 2-hour limits and the step `timeout` (R13, R27).
 - `apps/manager/tests/agent/install-plan.test.ts` — a folder that already exists and is not a clone of the address fails without changes; a clone of the same address is skipped (R8).
 - `apps/manager/tests/interface/regressions.test.tsx` — the "há quanto tempo" (how long ago) moves forward with the screen open.
 - `apps/manager/tests/agent/installed-and-discover-screens.test.ts` and `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — "Limpar" (Clear) sends the `jobs` event and the window replaces the list (R14).

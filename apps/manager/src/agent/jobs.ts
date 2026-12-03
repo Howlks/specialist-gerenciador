@@ -165,12 +165,18 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
         }, APPROVAL_MS)
       })
       if (wait) clearTimeout(wait)
+      // Only the sha256 the window showed is an acceptance: any other text goes nowhere near `--accept-command`.
+      const shown = j.approval?.sha256
       j.answer = null
       j.approval = null
       // Cancelling during the wait keeps the job cancelled.
       if ((j.state as string) === 'canceled') return false
       j.state = 'running'
       if (!answer) return false
+      if (answer !== shown) {
+        log(j, '! Aprovação com outro código: negado. / Approval with a different code: denied.')
+        return false
+      }
       const next = await s.run?.((c) => log(j, c), pub(j), answer)
       r = next?.approval ? { approval: next.approval } : !!next?.ok
     }

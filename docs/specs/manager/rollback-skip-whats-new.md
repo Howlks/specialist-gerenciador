@@ -41,7 +41,7 @@ R23. `ignoreVersion` that cannot write gives an error and the mark does not take
 - `apps/manager/src/agent/versions.ts:181` — write and the stored failure; `:222` — the saved one equal to the one in use leaves (R10); `:354` — job warning step
 - `apps/manager/src/agent/versions.ts:315` — what's new
 - `apps/manager/src/agent/rpc.ts:155` — the `rollback`, `ignoreVersion`, `changelog` calls
-- `apps/manager/src/agent/controller.ts:239` — after the job: removes the used version and checks again; `:105` — on every read, the saved one equal to the one in use leaves (R10); `apps/manager/src/agent/jobs.ts:260` — the job cancelled in the queue also goes through the end
+- `apps/manager/src/agent/controller.ts:239` — after the job: removes the used version and checks again; `:105` — on every read, the saved one equal to the one in use leaves (R10); `apps/manager/src/agent/jobs.ts:266` — the job cancelled in the queue also goes through the end
 - `apps/manager/src/interface/src/features/versions/Versions.tsx:14` — what's new, actions in the drawer and roll back modal
 - `apps/manager/src/interface/src/request-from-url.ts:23` — `?voltar=` link
 

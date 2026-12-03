@@ -55,4 +55,4 @@ R20. Confirming in the window removes from the waiting request the items that be
 - A second link or call erases the previous request without a warning. `apps/manager/src/agent/controller.ts:233`
 - `?desligar=` exists in the window, but the website does not build that path (see the site specs).
 - If the jobs of the pending request's bulk confirmation fail, the request has already left (R20) and does not come back in the next window. `apps/manager/src/interface/src/state/request-actions.ts:154`
-- A modal opened by a click in the window itself does not close when another window creates the same job, and the queue does not refuse a repeated job. `apps/manager/src/agent/jobs.ts:248`
+- A modal opened by a click in the window itself does not close when another window creates the same job, and the queue does not refuse a repeated job. `apps/manager/src/agent/jobs.ts:254`

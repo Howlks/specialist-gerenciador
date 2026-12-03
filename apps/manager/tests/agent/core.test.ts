@@ -351,6 +351,17 @@ test('queue: more than 60 jobs loses none that will still run, and runs in arriv
   expect(jobs.list()[0]!.title).toBe('nova')
 })
 
+test('queue: an acceptance with any text other than the sha256 shown is denied, and the command never gets it (R5)', async () => {
+  const jobs = createJobs({ exec: noExec })
+  const answers: (string | undefined)[] = []
+  const j = jobs.add({ kind: 'update', title: 'u', targets: ['p'], steps: [{ k: 'header', key: 'p', label: 'P' }, { k: 'fn', label: 'pede', run: async (_l, _j, sha) => (answers.push(sha), sha ? { ok: true } : { approval: { command: 'x', sha256: 'abc' } }) }] })
+  await vi.waitFor(() => expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('waiting'))
+  expect(jobs.answer(j.id, 'outro')).toBe(true)
+  await vi.waitFor(() => expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('error'))
+  expect(answers).toEqual([undefined])
+  expect(jobs.list().find((x) => x.id === j.id)!.log.join('\n')).toContain('Approval with a different code: denied.')
+})
+
 test('queue: cancelling while waiting for approval leaves the job cancelled', async () => {
   const jobs = createJobs({ exec: noExec })
   const j = jobs.add({ kind: 'update', title: 'u', steps: [{ k: 'fn', label: 'pede', run: async () => ({ approval: { command: 'x', sha256: 'abc' } }) }] })

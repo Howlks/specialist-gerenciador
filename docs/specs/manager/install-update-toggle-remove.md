@@ -12,7 +12,7 @@ R1. Install: the first step creates the base folder. Then come the missing prere
 R2. A step with `sudo` or with the Homebrew installer does not run in the window: it becomes "copie e rode no terminal" (copy and run in the terminal).
 R3. `plan` returns the plan without the functions, for the window to show before confirming. It carries items, prerequisites, the core warnings (type and ids, `planNotices`), `torch` and base folder.
 R4. Update plugin: `claude plugin marketplace update <mkt>` (3 min) and `claude plugin update <id> --json` (5 min). Marketplaces `builtin` and `skills-dir` skip the first one. If the first one fails (or `claude` is missing), the step fails with its output and `plugin update` does not run.
-R5. If the marketplace asks to run a command, the job stops and shows the command and the sha256. With the acceptance, it runs again with `--accept-command <valor>`. Without the acceptance, the step fails.
+R5. If the marketplace asks to run a command, the job stops and shows the command and the sha256. The agent accepts only the sha256 it showed: with it, the step runs again with `--accept-command <sha256>`; with any other text or without the acceptance, the step fails (`job-queue.md` R21).
 R6. Update skill: `git -C <pasta real> pull --ff-only`. Folder with a remote: `git -C <pasta> pull --ff-only`, without resolving the link. Then, `pip` item: `uv pip install --upgrade --torch-backend=auto <pkgs>`, the same command as the install (`pipInstallCmd`, `packages/core/src/plan.ts:40`): `<pkgs>` is the catalog's shell fragment, with the Windows quotes, as in `core/install-plan.md` R9 and R12; `repo` item: the item's `shell` and `exec` steps that are not `git`, with the PC's `torch`.
 R7. Update app: `npm install -g <pacote>@latest` (npm) or the item's install steps, with the PC's `torch`, as in R6.
 R8. Before updating, the agent saves the version in use (see `rollback-skip-whats-new.md`).
@@ -36,11 +36,11 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 - `apps/manager/src/agent/rpc.ts:134` — the `plan`, `install`, `update`, `toggle`, `remove` calls
 - `apps/manager/src/agent/scanner.ts:70` — permissions (`can`) of each type
 - `apps/manager/src/interface/src/state/derived.ts:109` — the text of the remove confirmation, by type and by system
-- `apps/manager/src/agent/jobs.ts:199` — queue: a step that fails skips the rest of the item
+- `apps/manager/src/agent/jobs.ts:205` — queue: a step that fails skips the rest of the item
 
 ## Tests
 
-- `apps/manager/tests/agent/core.test.ts` — disable skill and connector and restore them the same; removing a connector whose `claude mcp remove` fails keeps the saved copy (R13); a step with a password becomes "copie e rode" (copy and run); plan in English; `:395` — unreadable file is not rewritten, `.sa-bak` copy and `disabled/mcp.json` with mode 600 (R11, R18).
+- `apps/manager/tests/agent/core.test.ts` — disable skill and connector and restore them the same; removing a connector whose `claude mcp remove` fails keeps the saved copy (R13); a step with a password becomes "copie e rode" (copy and run); plan in English; `:406` — unreadable file is not rewritten, `.sa-bak` copy and `disabled/mcp.json` with mode 600 (R11, R18).
 - `apps/manager/tests/agent/atomic-write.test.ts` — moving the skill folder to another disk with a copy that fails midway, the copy in progress out of the folders list, and the source that is not removed after the copy, with the log line in both languages (R10).
 - `apps/manager/tests/agent/install-plan.test.ts` — updating an app with `{TORCH}` uses `cuda` on an NVIDIA PC (R7); the plan carries the core warnings (R3); updating a `pip` folder runs the install's command, with the Windows quotes (R6).
 - `apps/manager/tests/agent/agent.test.ts:221` — with the trash waiting for the system, the other calls answer (R16).
@@ -53,4 +53,3 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 ## Known failures
 
 - Nothing is pinned by commit or hash: install and update take the HEAD of the third-party repository. The security seal blocks nothing here.
-- The agent does not check whether the acceptance value is the sha256 shown; it trusts the window. `apps/manager/src/agent/rpc.ts:207`, `apps/manager/src/agent/jobs.ts:174`, `apps/manager/src/interface/src/features/activity/JobCard.tsx:62`

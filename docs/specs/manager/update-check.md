@@ -49,4 +49,4 @@ R20. A status with a check reason (`no-git`, `git-failed`, `no-npm`, `npm-failed
 ## Known failures
 
 - A renamed or transferred repository is not noticed: `ls-remote` follows GitHub's redirect.
-- Cancelling a job kills the `git ls-remote` and the `npm outdated` of a check in progress (see `job-queue.md`): their things stay `desconhecido` with `git-failed` or `npm-failed`. `apps/manager/src/agent/jobs.ts:220`
+- Cancelling a job kills the `git ls-remote` and the `npm outdated` of a check in progress (see `job-queue.md`): their things stay `desconhecido` with `git-failed` or `npm-failed`. `apps/manager/src/agent/jobs.ts:226`
