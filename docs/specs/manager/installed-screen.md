@@ -26,7 +26,7 @@ R15. A busy item (job in the queue or recent click) shows the indicator and does
 R16. An item with the `risco` seal carries the mark on the row. A disabled item carries "desligado" (Off).
 R17. A catalog item with several plugins shows `<nome> · <plugin>`.
 R18. Tip in the footer with 3 or more items unused in 30 days.
-R19. "Combina com o que você tem" (goes well with what you have): up to 2 almost complete packs (fewer missing items first), each one through its first missing item; then items from the same categories, not archived and that run on the PC, up to a total of 4. With fewer than 3 suggestions, it fills up to 4 with fixed popular items, also only those not archived and that run on the PC.
+R19. "Combina com o que você tem" (goes well with what you have): up to 2 almost complete packs (fewer missing items first), each one through its first missing item; then items from the same categories, not archived and that run on the PC, up to a total of 4. With fewer than 3 suggestions, it fills up to 4 with a fixed list of popular items, also only those not archived and that run on the PC, under the label "Escolhas da curadoria" (Curated picks): it is a hand-made list, not an install count (that one is `planned/install-ranking.md`).
 R20. There is no bulk selection in the table.
 R21. "Atualizar tudo (n)" (Update all (n)) shows with 1 or more items in the `atualizar` status that have `can.update`, and `n` counts only those; with none, the button does not show, like the row's "Atualizar" (Update). The click sends those to the queue, without a modal, and opens the Fila (Activity) screen when the job is created. A single item's "Atualizar" (Update) only shows "Na fila" (Queued) when the job is created. With no job (403 `confirmar` or no step), the screen stays where it was.
 R22. If nothing is left after search and filters, the table shows the `f.none` row.
@@ -48,10 +48,9 @@ R23. If the call to the agent fails (agent down or error) in update, update all,
 
 - `apps/manager/tests/interface/app.test.tsx` — list with status and "Atualizar tudo" (Update all); enable and disable with the item busy; checking state; the row opens the drawer.
 - `apps/manager/tests/interface/window.test.tsx:83` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
-- `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
+- `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); the label of the fixed list (R19); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
 - The rest of the suggestions, the table filters and "Escolhidos no site" (Chosen on the website) on this screen have no test.
 
 ## Known failures
 
-- The popular list is fixed in the code. `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:11`
 - Suggestions only look at category and stars. They do not use real usage, task profile or context cost. `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:23`

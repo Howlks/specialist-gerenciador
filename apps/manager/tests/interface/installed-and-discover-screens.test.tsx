@@ -14,6 +14,7 @@ import { InstalledTop } from '../../src/interface/src/features/installed/Install
 import { suggestions } from '../../src/interface/src/features/installed/suggestion-rules'
 import { CloudOffer } from '../../src/interface/src/features/pc/CloudOffer'
 import { SettingsBody } from '../../src/interface/src/features/settings/SettingsScreen'
+import { translator } from '../../src/interface/src/i18n'
 import { createActions } from '../../src/interface/src/state/actions'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { connectEvents } from '../../src/interface/src/state/events'
@@ -219,6 +220,12 @@ describe('popular suggestions (item 7)', () => {
     const r = suggestions({ itens, pacotes: [] } as never, byId, new Set(), (m) => m.id !== 'frontend-design')
     expect(r.map((s) => s.item.id)).toEqual(['anthropic-skills', 'claude-hud'])
     expect(r.every((s) => s.why === 'popular')).toBe(true)
+  })
+
+  test('the label of the fixed list says it is a curated pick, not an install count (installed-screen R19)', () => {
+    expect(translator('pt').t('sug.popular')).toBe('Escolhas da curadoria')
+    expect(translator('en').t('sug.popular')).toBe('Curated picks')
+    for (const lang of ['pt', 'en'] as const) expect(translator(lang).t('sug.popular')).not.toMatch(/instal/i)
   })
 })
 

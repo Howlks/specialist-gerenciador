@@ -201,7 +201,7 @@ export const base = {
   'sug.sub': 'Com base no que você já usa e no seu PC.',
   'sug.pack': 'Complete este pack',
   'sug.related': 'Combina com o que você usa',
-  'sug.popular': 'Os mais instalados',
+  'sug.popular': 'Escolhas da curadoria',
   'sug.missing': (n) => (n === 1 ? 'falta 1 item' : `faltam ${n} itens`),
   'disc.sub': (n) => `${n} projetos do GitHub, com análise de segurança`,
   'disc.fits': 'Roda no meu PC',
