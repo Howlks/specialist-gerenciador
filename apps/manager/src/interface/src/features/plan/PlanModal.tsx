@@ -97,7 +97,7 @@ export function PlanModal({ plan, from }: { plan: Plan | null; from: RequestOrig
   const a = useActions()
   if (!plan)
     return (
-      <Modal labelledBy="plan-h">
+      <Modal labelledBy="plan-h" onClose={a.closeModal}>
         <ModalHeader
           id="plan-h"
           title={

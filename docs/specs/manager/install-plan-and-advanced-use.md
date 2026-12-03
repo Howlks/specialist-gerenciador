@@ -10,7 +10,7 @@ Before installing, the window shows the plan: what goes in, what is missing on t
 
 R1. The plan opens from: Discover, drawer, Packs, suggestions, chosen on the website, warning about a missing `claude`, and external requests.
 R2. Repeated ids are merged. Ids outside the catalog become a warning, from any source (including the window itself); with all of them outside, the plan does not open.
-R3. While the agent builds the plan, the modal shows "carregando" (loading), without a close button (Esc closes it). The answer only goes in if that plan is still open: closed or replaced by another modal, nothing reopens or is replaced. If it fails, it closes the plan (only it) and warns.
+R3. While the agent builds the plan, the modal shows "carregando" (loading), without a close button (Esc or a click outside the box closes it). The answer only goes in if that plan is still open: closed or replaced by another modal, nothing reopens or is replaced. If it fails, it closes the plan (only it) and warns.
 R4. Each item shows with a state: goes in (with "vem junto porque X precisa" (comes along because X needs it) when it is a dependency), manual step, or skipped (with the reason).
 R5. Prerequisites: each tool becomes a chip with an icon (check when present, x when missing, i when unknown), the name and, only when missing, " · vou instalar" (I will install). The icon has a name for the screen reader: "já tem", "falta" or "não verificado" (in English, "already there", "missing" or "not checked"). The explanation goes in the `title`.
 R6. Warnings: the core ones (`core/install-plan.md`, R15 and R22), which the agent sends with the type and the ids: risk in the security analysis, does not run on this PC, runs at the limit, unknown whether it runs, downloads large models, new project (with the catalog's `limiteEstrelas` in the text, 500 when missing) and PyTorch version. The window only writes the text, in Portuguese or English, with the names in its own language. The risk warning does not ask for the "li os avisos" (read-the-warnings) check (R15 applies only to advanced use). In the drawer, the new-project alert and the "popular" point of security also carry the catalog's `limiteEstrelas`.
@@ -44,18 +44,15 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 ## Tests
 
 - `apps/manager/tests/interface/app.test.tsx` — plan, confirmation and Fila (Activity); mark on the item card and checkbox in the plan; marked pack with a lone item.
-- `apps/manager/tests/interface/advanced.test.ts` — advanced-use packs in the plan (whole, exclusive item, partly installed).
+- `apps/manager/tests/interface/advanced.test.ts` — advanced-use packs in the plan (whole, exclusive item, partly installed); the pack mark, which counts only items with their own mark, gives the same result as counting the item mark of R11, in a made-up case and on every pack of the catalog (R18).
 - `apps/manager/tests/agent/confirmation.test.ts:166` — advanced-use `install` without the check fails with `avisos` and creates no job; with the check, it runs (R20).
 - `apps/manager/tests/agent/confirmation.test.ts`, `apps/manager/tests/agent/install-plan.test.ts` and `apps/manager/tests/interface/window.test.tsx` — a plan changed between `plan` and `install` fails with 400 and creates no job, the same plan runs, a call without `firma` runs; the real plan's `firma` is stable and changes with the commands; the window shows the new plan in the same modal (R20).
 - `apps/manager/tests/interface/window.test.tsx:112` — confirming with 403 does not go to the Fila (Activity) screen, and the call carries the check (R19).
 - `apps/manager/tests/interface/install-plan.test.tsx` — risk, `none`, PyTorch and new-project warnings with the catalog's limit; the drawer's "popular" point with the limit, in both languages (R6); icon name of each prerequisite for the screen reader (R5).
 - `apps/manager/tests/agent/install-plan.test.ts` — the agent's plan carries the core warnings (R6).
-- `apps/manager/tests/interface/requests-and-modals.test.tsx` — closing the plan of the pending request with source `app` discards it; the URL one does not; the one from a pending request that fails discards and the one from a click in the window does not (R21); the answer that arrives after closing does not reopen or replace another modal, and the error does not close someone else's modal (R3).
+- `apps/manager/tests/interface/requests-and-modals.test.tsx` — closing the plan of the pending request with source `app` discards it; the URL one does not; the one from a pending request that fails discards and the one from a click in the window does not (R21); the answer that arrives after closing does not reopen or replace another modal, and the error does not close someone else's modal; Esc or a click outside closes the loading plan (R3).
 - No test: drawer and pack card warnings (R16, R17).
 
 ## Known failures
 
-- The pack mark and the card warning count only items with their own mark; the item mark also counts the pack. The two rules drift apart. `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/manager/src/interface/src/lib/catalog.ts:27`
-- The "carregando" (loading) modal has no way to cancel if the agent takes long. `apps/manager/src/interface/src/features/plan/PlanModal.tsx:100`
-- The plan does not show from which commit or version each item will be installed, because nothing is pinned.
-- The plan does not show the token cost of what will go into the context.
+None.

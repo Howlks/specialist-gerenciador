@@ -207,6 +207,14 @@ describe('pending request and modals', () => {
     await act(async () => (release(false), await ready))
     expect(store.get().modal).toBeNull()
 
+    // A click outside the box while the plan is loading closes it too, with the same effect (install-plan R3).
+    ready = acoes.openPlan(['ollama'], 'app')
+    const backdrop = (await screen.findByRole('dialog')).parentElement!
+    act(() => fireEvent.click(backdrop))
+    expect(store.get().modal).toBeNull()
+    await act(async () => (release(false), await ready))
+    expect(store.get().modal).toBeNull()
+
     // Another modal came in while the plan was loading: the response does not replace it.
     ready = acoes.openPlan(['ollama'], 'app')
     const other = { type: 'remove' as const, key: 'plugin:superpowers@claude-plugins-official' }
