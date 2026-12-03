@@ -20,9 +20,9 @@ const remote = {
   web: {},
 }
 
-function fakeDrive() {
+function fakeDrive(initial: object = remote) {
   const pedidos: { url: string; metodo: string; corpo?: string }[] = []
-  let file: string | null = JSON.stringify(remote)
+  let file: string | null = JSON.stringify(initial)
   const f = vi.fn(async (entry: RequestInfo | URL, init: RequestInit = {}) => {
     const url = String(entry)
     const metodo = init.method || 'GET'
@@ -103,6 +103,24 @@ describe('Google account', () => {
     expect(drive.pedidos.length).toBe(before)
     expect(drive.arquivo()).toBeNull()
     expect(readState().setup).toEqual(['ollama', 'superpowers'])
+  })
+
+  it('a choice this catalog does not know stays on in Drive across syncs and out of the local setup', async () => {
+    drive = fakeDrive({ ...remote, escolhas: { ...remote.escolhas, 'item-de-um-catalogo-novo': { on: true, em: '2026-11-01T09:00:00.000Z' } } })
+    vi.stubGlobal('fetch', drive.f)
+    render(<Providers config={config}><AccountButton /></Providers>)
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
+    await waitFor(() => expect(readState().setup).toEqual(['ollama']))
+    // the second sync starts from the profile stored by the first one
+    const uploads = () => drive.pedidos.filter((p) => p.url.includes('/upload/')).length
+    const before = uploads()
+    act(() => changeState((e) => ({ ...e, setup: [...e.setup, 'n8n'] })))
+    await act(async () => window.dispatchEvent(new Event('focus')))
+    await waitFor(() => expect(uploads()).toBeGreaterThan(before))
+    const saved = JSON.parse(drive.arquivo()!)
+    expect(saved.escolhas.n8n.on).toBe(true)
+    expect(saved.escolhas['item-de-um-catalogo-novo']).toEqual({ on: true, em: '2026-11-01T09:00:00.000Z' })
+    expect(readState().setup).toEqual(['ollama', 'n8n'])
   })
 
   it('the access expiring with the tab in focus shows "Sincronizar" without a focus event', async () => {

@@ -15,7 +15,7 @@ R4. `merge(a, b)` is commutative and idempotent: the result does not depend on t
 R5. Choice and web upload: the newest `em` wins; on a tie, on wins over off.
 R6. Device: the newest `vistoEm` wins, with the whole snapshot.
 R7. A removal mark (a choice or web upload turned off) disappears after 120 days (`REMOVAL_MARK_DAYS`).
-R8. `withSetup(ids)` turns on what is in the list and turns off the rest of what was on.
+R8. `withSetup(ids)` turns on what is in the list and turns off the rest of what was on. A caller that only knows part of the catalog passes the chosen ids it does not know along with its list, so they stay on (the site does this, `site/site-google-account.md` R7).
 R9. `chosenIds` returns the ids that are on, from oldest to newest.
 R10. The file in Drive is called `specialist-agent.json`, in `appDataFolder`. The app sees no other Drive file.
 R11. `ler` lists up to 10 copies with that name, from newest to oldest, and downloads all of them. It merges the ones it could read; when there is more than one copy, it writes the merge to the newest copy in Drive and deletes the other ones, corrupted copies (invalid JSON) included. Every copy corrupted: it deletes all but the newest and returns that one marked `corrompido`, with an empty profile. No copy: returns `null`. A copy past the first 10 goes on a later read.
@@ -46,7 +46,8 @@ R24. Two devices that write at the same time: the last write replaces the file (
 - `packages/sync/test/profile.test.ts` — format, invalid id, old mark, commutative merge, `withSetup`, newest snapshot, web upload without rewriting, old web keys dropped, the language of an old file merged, count limits on the merge (24 newest devices, every enabled choice kept) and on a local change. The cut on read and the text cut have no test.
 - `packages/sync/test/drive.test.ts` — read, two valid copies merged, 6 copies collapsed into the newest one, a corrupted copy next to a valid one deleted, every copy corrupted written over instead of a new file, first 401 with a retry, only writes if it changed, delete with 1 file and with 12. The second 401 becoming `sem-login` has no test.
 - `packages/sync/test/login.test.ts:178` — on the site, `token(true)` expires the session in every tab, notifies and keeps the last user
+- `apps/web/test/account.test.tsx:108` — the site keeps on, across syncs, a choice whose id its catalog does not know
 
 ## Known failures
 
-- The site filters the chosen items by the local catalog and then calls `withSetup`: a choice whose id this browser does not know is turned off on every device (`apps/web/src/features/account/sync.ts:27`, `:30`; `packages/sync/src/profile.ts:278`).
+None.

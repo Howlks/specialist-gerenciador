@@ -18,7 +18,7 @@ R3. If the user unchecks the Drive permission, the sign-in is refused with the `
 R4. The token lasts `expires_in` (default 3600 s) and counts as expired 60 s before. When expired, the top bar shows "Sincronizar" ("Sync") and waits for the click, also with the tab in focus: a timer marks the session as expired on time, and a sync that finds it expired does the same.
 R5. It syncs: on sign-in, on opening the page with a valid session, when focus returns to the tab and with the menu button. Also 2 s after the setup changes, but only after the first sync of the session; signing out and deleting reset this.
 R6. The site sends the profile stored from the last sync (computers, web submissions, language) with My setup on top. On the site, only the choices change. The merge is item by item: the latest change wins.
-R7. After the merge, the local setup becomes the profile list, filtered by the catalog.
+R7. After the merge, the local setup becomes the profile list, filtered by the catalog. A choice whose id this catalog does not know (added by a device with a newer catalog) stays as it is in the profile that goes to Drive: it never reaches the local setup, so it is not turned off.
 R8. The file on Drive is `specialist-agent.json`. On read: up to 3000 choices and 24 devices, and removal marks older than 120 days disappear. The merge and every change keep the same limits, so the site never writes past them (`core/synced-profile-and-drive.md` R2). Duplicate copies of the file are merged into the most recent one and the others are deleted. A 401 marks the session as expired, because the token model cannot renew without a click: no retry with the same token, the `sem-login` toast and "Sincronizar" show (`core/synced-profile-and-drive.md` R14).
 R9. Stored in the browser: `localStorage['sa-conta']` (user, token and expiry) and `localStorage['sa-perfil']` (last profile).
 R10. With the profile stored, the computers keep showing after the token expires.
@@ -39,7 +39,7 @@ R22. The privacy policy gets the account section if `googleClientIdWeb` or `goog
 
 - `apps/web/src/features/account/AccountProvider.tsx:71` — sync, tab focus and the 2 s wait; `:120-130` the expiry timer
 - `packages/sync/src/web.ts:214` — `token`, which expires the session after a 401
-- `apps/web/src/features/account/sync.ts:27` — profile sent and setup that comes back from the profile
+- `apps/web/src/features/account/sync.ts:31` — profile sent (unknown choices kept) and setup that comes back from the profile
 - `apps/web/src/features/account/AccountMenu.tsx:24` — menu: sync, sign out and delete
 - `apps/web/src/features/installed/ItemMarks.tsx:50` — computers mark
 - `packages/sync/src/web.ts:132` — session in the browser
@@ -50,13 +50,13 @@ R22. The privacy policy gets the account section if `googleClientIdWeb` or `goog
 
 - `apps/web/test/account.test.tsx` — hidden without a client ID; sign in, merge, mark with 1 PC and sign out; sync in 2 s
 - `apps/web/test/account.test.tsx:87` — deleting the Drive data revokes and signs out; returning to the tab writes nothing
-- `apps/web/test/account.test.tsx:108` — the access expiring with the tab in focus shows "Sincronizar" with no focus event, while Drive does not answer
+- `apps/web/test/account.test.tsx:108` — a choice this catalog does not know stays on in Drive across syncs and out of the local setup (R7)
+- `apps/web/test/account.test.tsx:126` — the access expiring with the tab in focus shows "Sincronizar" with no focus event, while Drive does not answer
 - `packages/sync/test/` — profile (count limits on the merge), Drive and sign-in
 - `packages/sync/test/login.test.ts:178` — a token refused after a 401 expires the session in every tab and keeps the last user
 - No test: mark with 2 or more PCs, tab switch.
 
 ## Known failures
 
-- An id that this site's catalog does not know is removed from the local setup and, on the next sync, goes out disabled to every device. `apps/web/src/features/account/sync.ts:30`, `packages/sync/src/profile.ts:278`
 - suspected: an item disabled (`ativo: false`) on a computer counts as installed in the mark and in the filter. `packages/sync/src/profile.ts:315`
 - The access token is stored in plain text in `localStorage['sa-conta']`. `packages/sync/src/web.ts:132`
