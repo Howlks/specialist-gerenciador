@@ -256,6 +256,15 @@ test('claude: disabling a skill moves the folder; disabling a connector stores i
   expect((await claudeFails.setMcp('m', false)).ok).toBe(false)
   expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
   expect(claudeFails.listMcp()).toEqual([{ name: 'm', config: cfg, enabled: true }])
+  // Removing a connector that is enabled and also saved (re-added by hand): if claude fails, the saved copy stays (R13).
+  writeFileSync(ctx.disabledMcp, JSON.stringify({ m: cfg }))
+  expect((await claudeFails.removeMcp('m')).ok).toBe(false)
+  expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({ m: cfg })
+  expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toEqual(cfg)
+  // Without claude, it leaves ~/.claude.json and then the copy goes.
+  expect((await claude.removeMcp('m')).ok).toBe(true)
+  expect(JSON.parse(readFileSync(ctx.disabledMcp, 'utf8'))).toEqual({})
+  expect(JSON.parse(readFileSync(ctx.claudeJson, 'utf8')).mcpServers.m).toBeUndefined()
   expect(parseJsonOut('aviso\n[{"id":"a"}]')).toEqual([{ id: 'a' }])
   expect(parseTokenCost('Always-on:   ~1.2k tok   added')).toBe(1200)
   expect(parseTokenCost('Always-on: ~0 tok')).toBe(0)

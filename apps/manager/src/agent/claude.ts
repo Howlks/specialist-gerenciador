@@ -304,14 +304,19 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     isProtected(onData, async () => {
       const store = mcpOffToChange()
       const enabled = mcpOnToChange()[name]
+      let out = ''
+      // First out of Claude Code: if that fails, the saved copy stays (it may be the only one left of the configuration).
+      if (enabled) {
+        const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
+        if (r.missing) editMcp((m) => delete m[name])
+        else if (!r.ok) return { ok: false, out: r.out + r.err }
+        out = r.out + r.err
+      }
       if (store[name]) {
         delete store[name]
         writeStashed(store)
       }
-      if (!enabled) return { ok: true, out: '' }
-      const r = await cli(['mcp', 'remove', name, '-s', 'user'], { onData })
-      if (r.missing) editMcp((m) => delete m[name])
-      return { ok: r.missing || r.ok, out: r.out + r.err }
+      return { ok: true, out }
     })
 
   return { cli, listPlugins, marketplaces, marketplaceLatest, inventory, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
