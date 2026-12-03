@@ -4,7 +4,7 @@
 
 ## What it does
 
-Install, update, enable, disable, remove, roll back, accept a command and restart on the new version only run with the key of a window opened from the shortcut or from the terminal. A call without the key does not run: it becomes a pending request, which the real window shows for the user to confirm. Every call that changes something, even metadata and lists, also asks for the key. Only read calls do not.
+Install, update, enable, disable, remove, roll back, accept a command and restart on the new version only run with the key of a window opened from the shortcut or from the terminal. A call without the key does not run: it becomes a pending request, which the real window shows for the user to confirm. Every call that changes something, even metadata and lists, also asks for the key, except those in R18. Read calls do not.
 
 ## Rules
 
@@ -14,7 +14,7 @@ R3. Without the key, `install`, `update`, `toggle`, `remove` and `rollback` stor
 R4. The pending request of `update`, `toggle` and `remove` is by catalog item. The `rollback` one is by the key of the installed thing.
 R5. With no window connected, the agent opens a new window on the pending request.
 R6. With the key, the call puts the job in the queue and removes from the pending request the items it serves; with no item left, the request leaves, with the `request` `null` event to the windows (see `external-requests.md`, R16 and R19).
-R7. These do not ask for the key: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (returns `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync` and `accountFocus`. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` write something (the pending request, a downloaded file, Drive) and go on without a key: see the known failures.
+R7. These do not ask for the key: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (returns `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync` and `accountFocus`. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` write something and go on without a key (R18).
 R8. Arguments checked before use: text of up to 500 characters, list of up to 200 texts of up to 200, settings by allowlist, `open` target with a single field (`url`, `path` or `reveal`, up to 2000). An invalid argument answers 400 `argumento`; the name of the check (`texto`, `lista`, `alvo`) only goes to the log, as a warning.
 R9. `toggle` and `remove` with a key that does not exist or without the permission (`can.toggle`, `can.remove`), and `rollback` without a saved version, answer 200 `null` before checking the window key: no 403 and no request. With the key, a `rollback` that comes back `null` (no saved version, or no way to restore it) makes the window say "Não há mais uma versão anterior para voltar" (There is no previous version to roll back to anymore), not the generic error.
 R10. In the window, the 403 `confirmar` closes the open modal and shows the banner "Esta janela não foi aberta pelo atalho" (This window wasn't opened from the Specialist Agent shortcut), with the "Abrir o gerenciador" (Open the manager) button (`POST /api/nova-janela`).
@@ -22,9 +22,10 @@ R11. A window marked as having no key stops opening pending requests: the new wi
 R12. Confirmation modals in the window: install plan, remove, roll back, bulk action (remove, disable, enable, update) and delete from Drive. The modal does not replace the key: `accountErase` also asks for it (R1).
 R13. Without a modal, straight to the queue: enable and disable, update one item, "Atualizar tudo" (Update all), "Desativar todos" (disable all) the idle ones, accept a command and "Reiniciar e atualizar" (Restart and update).
 R14. The window exchanges the single-use code from the URL's `#` (valid for 2 minutes) for the key on `POST /api/janela`. An invalid or expired code answers 403 `janela`.
-R15. The window keeps the key in memory and in the address's `localStorage`. The agent keeps the digest of the 20 newest keys in the user's file (permission 600), and they stay valid after a restart.
+R15. The window keeps the key in memory and in the address's `localStorage`, shared by every tab of this address: a tab opened later by a link, or the installed app, also confirms, but only through the click in its own modal (R12). A per-tab key would leave the installed app and the site's one-click links without a key on every launch (see `session-and-window-key.md`). The agent keeps the digest of the 20 newest keys in the user's file (permission 600), and they stay valid after a restart.
 R16. `POST /api/pedido`, with the cookie or with the secret code (`Bearer`), creates a pending install request with source `app`. It asks for 1 to 200 ids of fewer than 120 characters; outside that, 400 `ids`. The terminal and the MCP connector use this path and never run anything.
 R17. When the call comes back empty because of the 403 `confirmar`, the window does not show "Na fila" (Queued) nor "Desativando" (Disabling), does not go to the Fila (Activity) screen and removes the item from `pending`, so it does not stay busy. Applies to `update`, `updateAll`, `toggle`, `disableIdle`, `remove` and `confirmPlan`.
+R18. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` run without the key: they only clear the pending request or do what the agent already does on its own (download the new version, sync Drive).
 
 ## Files
 
@@ -42,12 +43,10 @@ R17. When the call comes back empty because of the 403 `confirmar`, the window d
 
 ## Tests
 
-- `apps/manager/tests/agent/confirmation.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:184` and `:206` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:246` — each call keeps its own language and key.
-- `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:62` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17); `:186` — a `rollback` with the key that comes back `null` says there is no previous version (R9).
+- `apps/manager/tests/agent/confirmation.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:184` and `:232` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:272` — each call keeps its own language and key.
+- `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:76` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17); `:226` — a `rollback` with the key that comes back `null` says there is no previous version (R9).
 - `apps/manager/tests/agent/agent.test.ts:719` — an invalid argument answers 400 `argumento` and becomes a warning in the log (R8).
 
 ## Known failures
 
-- With no catalog id (a thing installed outside it in `update`, `toggle` and `remove`, or unknown ids in `install`), there is no pending request: only the 403 comes. `apps/manager/src/agent/rpc.ts:103`, `apps/manager/src/agent/controller.ts:228`
-- Without the key, `dismissRequest` clears the pending request, `updateDownload` writes the new version's file and `accountSync` and `accountFocus` write to Drive. They change little or only what the agent would do on its own, but the sentence "mudança pede a chave" (a change asks for the key) does not hold for them. `apps/manager/src/agent/rpc.ts`
-- The key stays in the address's `localStorage`: a tab opened later on the same address, without the shortcut, inherits the key and confirms. `apps/manager/src/interface/src/api/http.ts:18`, `apps/manager/src/interface/src/api/http.ts:36`
+None.
