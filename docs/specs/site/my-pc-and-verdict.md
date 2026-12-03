@@ -28,7 +28,7 @@ R18. Video memory between the minimum and the recommended, or RAM below what is 
 R19. An item with `req.from` inherits the verdict of the item it points to before any other test: it does not go through its own system test and does not become `addon`. E.g.: `comfyui-mcp` inherits the one from `comfyui`.
 R20. Free disk only counts in the "cabe no meu PC" filter, not in the verdict.
 R21. Intel with no Arc model gets the `pc.noteIntel` note and `vram` `0`. AMD with no RX model gets `vram` `0`. Apple gets the `pc.noteApple` note and an empty `vram`.
-R22. If the scripts' system (`os`) is empty, detection sets it to `mac` when the PC is a Mac and to `win` in the other cases (Linux, phone, unknown).
+R22. If the scripts' system (`os`) is empty, detection sets it to `mac` when the PC is a Mac, leaves it empty on Linux (there is no Linux script: `site/scripts-and-zip.md` R1) and sets it to `win` in the other cases (phone, unknown).
 R23. "Detectar de novo" ("Detect again"): if it finds the brand, it writes the detection with `src` `auto` in place of the whole PC, including manual settings and disk. With no brand, it only warns and does not write.
 R24. The top pill shows the model and memory (`RTX 3060 · 12 GB`), the phone text, or the request to set it up. The dot gets the `ok` class with the PC known. Clicking opens the window.
 R25. A program (`env` with `app`) on a phone is `none`, with the `vd.pcT` text.
@@ -39,7 +39,7 @@ R26. A pack summary is the worst case among its items (`no`, then `none`, `slow`
 - `apps/web/src/features/my-pc/gpu.ts:51` — reading the GPU name and notes
 - `apps/web/src/features/my-pc/verdict.ts:38` — verdict; `:60` pack summary
 - `apps/web/src/features/my-pc/PCDialog.tsx:20` — change a field by hand; `:58` detect again
-- `apps/web/src/features/my-pc/usePC.ts:23` — detection on page open
+- `apps/web/src/features/my-pc/usePC.ts:26` — detection on page open
 - `apps/web/src/features/my-pc/pc.ts:6` — known PC and short and long descriptions
 - `apps/web/src/features/my-pc/PCPill.tsx:8` — top pill
 

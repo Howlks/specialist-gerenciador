@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { itemById, packById } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
 import { readState, changeState } from '@/lib/state'
@@ -10,6 +10,9 @@ import { AppBanner } from '@/features/home/AppBanner'
 import { InstallCard } from '@/features/home/InstallCard'
 import { Terminal } from '@/features/home/Terminal'
 import { MySetup } from '@/features/setup/MySetup'
+import { Scripts } from '@/features/setup/Scripts'
+import { ScriptItem, scriptSystem } from '@/features/drawer/ScriptItem'
+import { detectOnFirstVisit } from '@/features/my-pc/usePC'
 import { Explore } from '@/features/explore/Explore'
 import { Community } from '@/features/community/Community'
 import { AdvancedNotice } from '@/features/advanced/AdvancedNotice'
@@ -121,6 +124,47 @@ describe('My setup', () => {
     expect(download.disabled).toBe(true)
     fireEvent.click(screen.getByRole('checkbox', { name: /Li e aceito/ }))
     expect((screen.getByRole('button', { name: 'Baixar instalador' }) as HTMLButtonElement).disabled).toBe(false)
+  })
+})
+
+describe('scripts on Linux (scripts-and-zip R1)', () => {
+  const withAgent = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+  it('the system: a saved Windows or Mac wins; otherwise Linux from My PC, else Windows', () => {
+    expect(scriptSystem('', 'linux')).toBe('linux')
+    expect(scriptSystem('mac', 'linux')).toBe('mac')
+    expect(scriptSystem('win', 'linux')).toBe('win')
+    expect(scriptSystem('', 'mac')).toBe('win')
+    expect(scriptSystem('', '')).toBe('win')
+  })
+  it('the first visit on Linux picks no system, so Windows is not preselected', () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0')
+    act(() => detectOnFirstVisit())
+    expect(readState().pc.os).toBe('linux')
+    expect(readState().os).toBe('')
+    ua.mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')
+    act(() => changeState((e) => ({ ...e, pc: { ...e.pc, src: '' } })))
+    act(() => detectOnFirstVisit())
+    expect(readState().os).toBe('win')
+    ua.mockRestore()
+  })
+  it('My setup on a Linux PC: a note instead of the Windows script; Mac picked by hand gives the Mac script', () => {
+    act(() => changeState((e) => ({ ...e, os: '', pc: { ...e.pc, os: 'linux' } })))
+    render(<Providers><Scripts lista={[itemById('ollama')!]} pulados={[]} principal /></Providers>)
+    expect(screen.getByText(/Não há script para Linux: os scripts são só para Windows e Mac/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Baixar instalador' })).toBeNull()
+    expect(screen.queryByRole('checkbox', { name: /Li e aceito/ })).toBeNull()
+    expect(screen.queryAllByRole('button', { pressed: true })).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Mac' }))
+    expect(readState().os).toBe('mac')
+    expect(screen.queryByText(/Não há script para Linux/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Baixar instalador' })).toBeTruthy()
+  })
+  it('with the manager published, the note points to it, in the box and in the drawer', () => {
+    act(() => changeState((e) => ({ ...e, os: '', pc: { ...e.pc, os: 'linux' } })))
+    render(<Providers config={withAgent}><Scripts lista={[itemById('ollama')!]} pulados={[]} principal={false} /><ScriptItem item={itemById('ollama')!} /></Providers>)
+    expect(screen.getByText(/instale com o comando do Specialist Agent acima/)).toBeTruthy()
+    expect(screen.getByText(/instale pelo Specialist Agent \(botão Como instalar\)/)).toBeTruthy()
+    expect(document.querySelector('pre')).toBeNull()
   })
 })
 

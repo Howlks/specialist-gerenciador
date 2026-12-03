@@ -19,7 +19,10 @@ export function savePC(pc: PC): void {
   changeState((e) => ({ ...e, pc, os: pc.os === 'mac' || pc.os === 'win' ? pc.os : e.os }))
 }
 
-/** On the first visit, detects the computer on its own and picks the scripts' system. */
+/**
+ * On the first visit, detects the computer on its own and picks the scripts' system. On Linux it picks none: there is
+ * no Linux script, and the scripts box says so instead of offering the Windows one.
+ */
 export function detectOnFirstVisit(): void {
   changeState((e) => {
     let pc = e.pc
@@ -27,7 +30,7 @@ export function detectOnFirstVisit(): void {
       const d = autodetect()
       pc = { ...d, src: d.brand ? 'auto' : '' }
     }
-    const os = e.os || (pc.os === 'mac' ? 'mac' : 'win')
+    const os = e.os || (pc.os === 'mac' ? 'mac' : pc.os === 'linux' ? '' : 'win')
     return pc === e.pc && os === e.os ? e : { ...e, pc, os }
   })
 }

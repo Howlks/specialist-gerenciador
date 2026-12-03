@@ -1,6 +1,6 @@
 'use client'
 // "Prefere scripts?": a .zip with installers for Windows and Mac that show each command before running it.
-// Closed when there is the app; open when the scripts are the main path.
+// Closed when there is the app; open when the scripts are the main path. On Linux (no script) it says so.
 import { useRef, useState } from 'react'
 import type { Item } from '@/lib/catalog'
 import { changeState, useAppState } from '@/lib/state'
@@ -11,7 +11,8 @@ import { downloadFile, copy, newZip } from '@/lib/external-scripts'
 import { Button } from '@/components/Button'
 import { Chip, Chips } from '@/components/Chip'
 import { useToast } from '@/components/Toast'
-import { SystemSelector } from '../drawer/ScriptItem'
+import { useHasApp } from '../app/useHasApp'
+import { SystemSelector, useScriptSystem } from '../drawer/ScriptItem'
 import { fileNames, prerequisites } from '../installer/common'
 import { genMac } from '../installer/mac'
 import { packageFiles } from '../installer/package'
@@ -38,13 +39,17 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
   const T = useT()
   const notify = useToast()
   const { abrir } = useWindows()
-  const { os: saved, pc, termo } = useAppState()
+  const { pc, termo } = useAppState()
+  const hasApp = useHasApp()
   const [open, setOpen] = useState<boolean | null>(null)
   const [downloading, setDownloading] = useState(false)
   const pre = useRef<HTMLPreElement>(null)
-  const os = saved === 'mac' ? 'mac' : 'win'
+  const system = useScriptSystem()
+  // Linux has no script: the box says so and points to the manager instead of offering the Windows one.
+  const linux = system === 'linux'
+  const os = system === 'mac' ? 'mac' : 'win'
   const ctx = { T, marca: pc.brand, data: shortDate(T.lang) }
-  const script = lista.length ? (os === 'win' ? genWin(lista, ctx) : genMac(lista, ctx)) : ''
+  const script = lista.length && !linux ? (os === 'win' ? genWin(lista, ctx) : genMac(lista, ctx)) : ''
   const download = async () => {
     if (!termo) return notify(T.t('dl.termoFirst'))
     if (!lista.length) return notify(T.t('dl.nothing'))
@@ -79,7 +84,8 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
           <span className="lbl">{T.t('set.os')}</span>
           <SystemSelector />
         </div>
-        {needed.length > 0 && (
+        {linux && <p className="note">{T.t(hasApp ? 'set.noLinux' : 'set.noLinuxOnly')}</p>}
+        {!linux && needed.length > 0 && (
           <div>
             <span className="lbl">{T.t('set.needs')}</span>
             <Chips>
@@ -87,13 +93,15 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
             </Chips>
           </div>
         )}
-        <label className="check">
-          <input type="checkbox" checked={termo} onChange={(e) => changeState((x) => ({ ...x, termo: e.target.checked }))} />
-          <span>
-            <Rich texto={T.t('set.termo')} pecas={{ link: <button type="button" className="link" onClick={() => abrir('termo')}>{T.t('set.termoLink')}</button> }} />
-          </span>
-        </label>
-        {lista.length ? (
+        {!linux && (
+          <label className="check">
+            <input type="checkbox" checked={termo} onChange={(e) => changeState((x) => ({ ...x, termo: e.target.checked }))} />
+            <span>
+              <Rich texto={T.t('set.termo')} pecas={{ link: <button type="button" className="link" onClick={() => abrir('termo')}>{T.t('set.termoLink')}</button> }} />
+            </span>
+          </label>
+        )}
+        {linux ? null : lista.length ? (
           <>
             <div className="row-btns">
               <Button variante="pri" icone="dl" disabled={!termo || downloading} onClick={() => void download()}>

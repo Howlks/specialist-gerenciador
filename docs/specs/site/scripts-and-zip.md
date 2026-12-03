@@ -9,7 +9,7 @@ The user downloads a `.zip` or copies the script. Nothing is sent out.
 
 ## Rules
 
-R1. There is a script only for Windows (PowerShell) and Mac (bash). The system comes from `os` in the local state.
+R1. There is a script only for Windows (PowerShell) and Mac (bash). The system comes from `os` in the local state. There is no Linux script: with no `os` saved and a PC on Linux (`pc.os`), the "Prefere scripts?" box, the drawer lines and the skipped-items warning of My setup do not fall back to Windows. The box and the drawer show a note (`set.noLinux`, `set.noLinuxApp`, or `set.noLinuxOnly` when the manager is not published) and no system is pressed in the selector; with the manager published, the note points to its install command, which has a Linux option. Picking Windows or Mac by hand saves `os` and shows that script.
 R2. Download and copy require the disclaimer accepted (`termo`). Without it, the buttons are disabled.
 R3. The `.zip` is built with the local JSZip (`/vendor/jszip.min.js`), loaded only on click.
 R4. Files in the `.zip`: `.bat` and `.ps1` (Windows), `.command` and `.sh` (Mac) and the README (LEIA-ME). Names in the page language.
@@ -38,23 +38,24 @@ R26. After the download, the `dl.done` toast names the README file.
 
 ## Files
 
-- `apps/web/src/features/setup/Scripts.tsx:48` — download, copy, 755 (`:56`) and expanded box (`:72`)
-- `apps/web/src/features/setup/InstallPanel.tsx:94` — `incl`, skipped and `principal`
+- `apps/web/src/features/setup/Scripts.tsx:53` — download, copy, 755 (`:61`), expanded box (`:77`) and the Linux note (`:49`)
+- `apps/web/src/features/setup/InstallPanel.tsx:95` — `incl`, skipped and `principal`
 - `apps/web/src/features/installer/windows.ts` — PowerShell script (`cmd /c` at `:36`, pip at `:43`)
 - `apps/web/src/features/installer/mac.ts` — bash script (Homebrew at `:76`)
 - `apps/web/src/features/installer/package.ts:55` — files of the `.zip`, BOM and CRLF
 - `apps/web/src/features/installer/common.ts:16-21` — `psQuote`, `shq`, `quoteWithVar`, `torch` and `winMcp` (`:50`)
 - `apps/web/src/lib/external-scripts.ts:51` — local JSZip and copy with selection (`:70`)
-- `apps/web/src/features/drawer/ScriptItem.tsx:12` — system selector and item lines (`:32`)
+- `apps/web/src/features/drawer/ScriptItem.tsx:19` — `scriptSystem` (R1), system selector (`:29`) and item lines (`:61`)
 
 ## Tests
 
 - `apps/web/test/installer.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, README and `.zip` names, a `one` item with no command for the system skipped (R9), the item-name texts quoted with the variable kept (R16). BOM and CRLF only on the `.ps1`; 755 and `.bat` not checked. The CUDA test passes without checking anything if the item with `{TORCH}` disappears (`:64`).
-- `apps/web/test/components.test.tsx` — download only after the disclaimer
+- `apps/web/test/components.test.tsx` — download only after the disclaimer; on a Linux PC the box and the drawer show the note, the first visit picks no system, and Mac picked by hand gives the Mac script (R1)
 - `apps/web/test/texts.test.ts` — no `"`, `$`, backtick or `\` in the `sw.*` texts (R16)
 
 ## Known failures
 
-- There is no script for Linux. Linux users get the Windows one, because `os` only stores `win` or `mac`. `apps/web/src/features/setup/Scripts.tsx:45`
+
+
 - The scripts install whatever is at the HEAD of each repository. They do not pin a commit or check a hash. Homebrew comes from the HEAD of its remote script. `apps/web/src/features/installer/mac.ts:78`
 - The saved brand only applies to the single item with `{TORCH}` (`catalog/catalog.json:2430`). In the 11 `pip` items and in `pipLocal`, `--torch-backend=auto` ignores the brand. `apps/web/src/features/installer/windows.ts:43`, `apps/web/src/features/installer/mac.ts:37`

@@ -8,6 +8,7 @@ import { Notice } from '@/components/Notice'
 import { AdvancedSetupNotice } from '../advanced/AdvancedNotice'
 import { AppCard } from '../app/AppCard'
 import { useHasApp } from '../app/useHasApp'
+import { useScriptSystem } from '../drawer/ScriptItem'
 import { useVerdict } from '../my-pc/usePC'
 import { withRisk } from '../security/security'
 import { contextInfo } from './resolve'
@@ -17,8 +18,8 @@ import s from './MySetup.module.css'
 function Notices({ todos, aInstalar }: { todos: Item[]; aInstalar: Item[] }) {
   const T = useT()
   const verdictOf = useVerdict()
-  const { os: saved } = useAppState()
-  const os = saved === 'mac' ? 'mac' : 'win'
+  // The same system as the scripts box: on Linux, the items without a Linux version are the ones skipped.
+  const os = useScriptSystem()
   const names = (l: Item[]) => l.map((m) => T.nome(m)).join(', ')
   const risk = withRisk(todos)
   const bad = aInstalar.filter((m) => verdictOf(m).k === 'no')

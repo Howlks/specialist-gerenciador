@@ -22,7 +22,7 @@ R11. `pc.brand` accepts `nvidia`, `amd`, `intel`, `apple` or `none`. `pc.src` ac
 R12. GPU names from old versions: `Chip Apple`, `Intel integrada` and `Radeon integrada` become `''`. The `(notebook)` suffix leaves the name and `pc.lap` becomes 1.
 R13. `lang` goes through `normLang`: only the first 2 characters, trimmed and in lowercase; valid values are `pt` or `en`. `tema` accepts any text. `termo`, `notice` and `incl` become booleans. `f` only goes in if it is an object.
 R14. `savePC` writes `pc` and changes `os` when `pc.os` is `win` or `mac`.
-R15. On the first visit (`pc.src` empty), `detectOnFirstVisit` detects the PC and writes `src` `auto` if it found the brand, else `''`. If `os` is empty, it becomes `mac` when `pc.os` is `mac`; else, `win`.
+R15. On the first visit (`pc.src` empty), `detectOnFirstVisit` detects the PC and writes `src` `auto` if it found the brand, else `''`. If `os` is empty, it becomes `mac` when `pc.os` is `mac`, stays empty when `pc.os` is `linux` (there is no Linux script: `site/scripts-and-zip.md` R1); else, `win`.
 R16. The script before the first paint reads `lang` straight from the same key, outside `estado.ts`, with the same rule as `normLang` (see [language.md](language.md)).
 
 ## Files
@@ -34,7 +34,7 @@ R16. The script before the first paint reads `lang` straight from the same key, 
 - `apps/web/src/lib/state.ts:107-110` — `load` and `extras`, the old fields kept
 - `apps/web/src/lib/state.ts:122` — `changeState`
 - `apps/web/src/lib/i18n/detect.ts:12` — `normLang`
-- `apps/web/src/features/my-pc/usePC.ts:18-23` — `savePC` and `detectOnFirstVisit`
+- `apps/web/src/features/my-pc/usePC.ts:18-26` — `savePC` and `detectOnFirstVisit`
 - `apps/web/src/lib/i18n/language-script.ts:7` — reading `lang` before paint
 - `packages/sync/src/web.ts:64` — `sa-conta` key
 
