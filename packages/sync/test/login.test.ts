@@ -175,6 +175,23 @@ describe('sign-in on the site', () => {
     await expect(b.token()).rejects.toMatchObject({ codigo: 'sem-login' })
   })
 
+  it('a token refused by Google (token(true) after a 401) expires the session and keeps the last user', async () => {
+    const shared = memory()
+    const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })
+    const a = createWebLogin({ clientId: 'id', armazenamento: shared, carregar: async () => gis.g, fetch: fakeGoogle().f })
+    const b = createWebLogin({ clientId: 'id', armazenamento: shared, carregar: async () => gis.g, fetch: fakeGoogle().f })
+    const seen: unknown[] = []
+    a.aoMudar((s) => seen.push(s?.accessToken ?? null))
+    await a.entrar()
+    expect(await a.token()).toBe('web-1')
+    await expect(a.token(true)).rejects.toMatchObject({ codigo: 'sem-login' })
+    expect(a.sessao()).toBeNull()
+    expect(b.sessao()).toBeNull()
+    expect(a.ultimoUsuario()?.email).toBe('ana@exemplo.com')
+    expect(seen).toEqual(['web-1', null])
+    await expect(a.token()).rejects.toMatchObject({ codigo: 'sem-login' })
+  })
+
   it('a storage that refuses the write keeps the session in this tab', async () => {
     const broken = { getItem: () => null, setItem: () => { throw new Error('quota') }, removeItem: () => undefined }
     const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })

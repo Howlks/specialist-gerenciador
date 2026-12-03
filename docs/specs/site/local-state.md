@@ -38,7 +38,7 @@ R17. A write from another tab (a `storage` event on the key, or the storage clea
 - `apps/web/src/lib/i18n/detect.ts:12` — `normLang`
 - `apps/web/src/features/my-pc/usePC.ts:18-23` — `savePC` and `detectOnFirstVisit`
 - `apps/web/src/lib/i18n/language-script.ts:7` — reading `lang` before paint
-- `packages/sync/src/web.ts:64` — `sa-conta` key
+- `packages/sync/src/web.ts:67` — `sa-conta` key
 
 ## Tests
 

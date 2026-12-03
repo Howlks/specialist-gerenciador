@@ -53,8 +53,11 @@ export interface WebLogin {
   ultimoUsuario(): User | null
   /** Opens the Google window. Call it directly in the click. */
   entrar(): Promise<WebSession>
-  /** Valid token or AccountError('sem-login'). */
-  token(): Promise<string>
+  /**
+   * Valid token or AccountError('sem-login'). With `forceNew` (Google refused the stored token, a 401), the session
+   * is marked as expired and it fails with `sem-login`: the token model cannot renew without a click.
+   */
+  token(forceNew?: boolean): Promise<string>
   /** Revokes the access and deletes the session from this browser. */
   sair(): Promise<void>
   /** Notifies when the session changes (also in another tab). Returns the function to stop listening. */
@@ -62,7 +65,8 @@ export interface WebLogin {
 }
 
 const CHAVE = 'sa-conta'
-const MARGIN_MS = 60_000
+/** The token counts as expired this long before `expiraEm`. */
+export const EXPIRY_MARGIN_MS = 60_000
 
 type WindowWithGoogle = Window & { google?: { accounts?: { oauth2?: GoogleOAuth2 } } }
 
@@ -145,7 +149,7 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
   let persisted = false
 
   const validSession = (s: Partial<WebSession> | null): WebSession | null =>
-    s && s.usuario && s.accessToken && typeof s.expiraEm === 'number' && s.expiraEm - MARGIN_MS > now() ? (s as WebSession) : null
+    s && s.usuario && s.accessToken && typeof s.expiraEm === 'number' && s.expiraEm - EXPIRY_MARGIN_MS > now() ? (s as WebSession) : null
 
   async function onToken(r: TokenResponse) {
     const p = pending
@@ -207,9 +211,14 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
 
   const current = (): WebSession | null => (persisted ? validSession(readStored()) : validSession(memory) || validSession(readStored()))
 
-  async function token(): Promise<string> {
+  async function token(forceNew = false): Promise<string> {
     const s = current()
     if (!s) throw new AccountError('sem-login', 'o login venceu')
+    if (forceNew) {
+      // The stored token was refused: it expires now (the user stays for "Continuar como…") and every tab shows "Sincronizar".
+      save({ ...s, expiraEm: 0 })
+      throw new AccountError('sem-login', 'Google refused the stored token')
+    }
     return s.accessToken
   }
 

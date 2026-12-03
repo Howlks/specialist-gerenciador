@@ -90,6 +90,26 @@ describe('Google account', () => {
     expect(readState().setup).toEqual(['ollama', 'superpowers'])
   })
 
+  it('the access expiring with the tab in focus shows "Sincronizar" without a focus event', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      // the same setup as Drive: the sign-in sync changes nothing, so no other sync is pending
+      act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
+      render(<Providers config={config}><AccountButton /></Providers>)
+      fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
+      await waitFor(() => expect(JSON.parse(drive.arquivo()!).escolhas.ollama.em).not.toBe(remote.escolhas.ollama.em))
+      expect(screen.queryByRole('button', { name: /O acesso ao Drive venceu/ })).toBeNull()
+      // From now on Drive never answers: a sync that starts cannot fail with sem-login and mark the session
+      // as expired, so only the expiry itself can switch the top bar.
+      drive.f.mockImplementation(() => new Promise<Response>(() => undefined))
+      // the fake token lasts 3600 s and counts as expired 60 s before
+      await act(async () => vi.advanceTimersByTime(3600_000))
+      expect(screen.getByRole('button', { name: /O acesso ao Drive venceu/ })).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('syncs 2 s after the setup changes', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     render(<Providers config={config}><AccountButton /></Providers>)
