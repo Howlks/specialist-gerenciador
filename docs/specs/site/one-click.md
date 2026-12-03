@@ -48,7 +48,7 @@ R20. With the agent published, the home page shows the install command and the "
 - `apps/web/test/logic.test.ts` — local addresses and agent published
 - `apps/web/test/data.test.ts:61` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule
-- `apps/web/test/components.test.tsx:136` — home page with and without the agent (only `InstallCard`, `AppBanner` and `Terminal`)
+- `apps/web/test/components.test.tsx:169` — home page with and without the agent (only `InstallCard`, `AppBanner` and `Terminal`)
 - No test: `AppLinks` and `AppCard` buttons with and without the agent, phone, where they show (R11, R12, R15 to R18), Remove without `combo` (R5).
 
 ## Known failures
