@@ -34,7 +34,7 @@ R17. The connectors of a plugin's inventory come from the `.mcp.json` in its fol
 - `apps/manager/src/agent/workers/usage-worker.ts:5` — thread and windows
 - `apps/manager/src/agent/controller.ts:210` — `refreshUsage`, one read at a time
 - `apps/manager/src/interface/src/state/events.ts:36` — progress with `erro` (R8)
-- `apps/manager/src/agent/env.ts:41` — Claude folder and `projectsDir`
+- `apps/manager/src/agent/env.ts:42` — Claude folder and `projectsDir`
 - `apps/manager/src/interface/src/state/derived.ts:55` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
 - `packages/core/src/node/controlador/conectores-de-plugin.ts:28` — a plugin's connectors (R17), the same read as the plugin cost in the core; `apps/manager/src/agent/claude.ts:154` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:43` — the screen

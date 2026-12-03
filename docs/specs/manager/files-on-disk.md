@@ -48,7 +48,7 @@ R12. Without the `claude` command, a change to `~/.claude.json` or `~/.claude/se
 
 ## Files
 
-- `apps/manager/src/agent/env.ts:40` — all manager paths
+- `apps/manager/src/agent/env.ts:41` — all manager paths
 - `apps/manager/src/agent/files.ts:9` — JSON read; `:29` — read before rewriting; `:62` — write; `:78` — the `.sa-bak` copy; `:101` — read, change and rewrite with a check
 - `apps/manager/src/agent/claude.ts:195` — disabled connectors and the changes to `~/.claude.json` and `settings.json`
 - `apps/manager/src/agent/versions.ts:33` — versions file

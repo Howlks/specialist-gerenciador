@@ -21,7 +21,7 @@ R10. `repo`: `git clone --depth 1 <url> <dir>` in the base folder, with `unlessE
 R11. `skilldir`: `git clone --depth 1` into `~/.claude/skills/<dir>`, with `unlessExists` on that folder and `cloneOf` with the `url`.
 R12. On Windows, the `shell` steps of `cmd` and `repo.all` go through `winMcp` and `cmdQuotes`: `claude mcp add ... -- npx` gets `cmd /c` before `npx` and single quotes become double quotes. `pip` goes only through `cmdQuotes`. The `one` line goes through neither.
 R13. A repeated `claude plugin marketplace add` in the same plan is skipped. The first one tolerates errors (`lenient`).
-R14. The default base folder is `~/SpecialistAgent` (`BASE_DIR_NAME`).
+R14. The default base folder is `~/SpecialistAgent` (`BASE_DIR_NAME`), in the terminal and in the manager (`apps/manager/src/agent/env.ts:64`).
 R15. `planNotices` builds the warnings without text (`k` and the items), only with the non-skipped items. The PC ones only come out with `pc` and only for items with environment `app` or `req.from`, by verdict: `no` ("Não rodam bem no seu PC" / "Won't run well on your PC"), `slow` ("No limite no seu PC" / "At the limit on your PC") and `none` ("Não sei se rodam no seu PC" / "Not sure they run on your PC"). `buildPlan` returns these warnings in `notices` and the Portuguese text of each one in `warnings`, in the same order; `planWarnings` gives only the texts.
 R16. Without `hasPrereq`, every prerequisite comes out with `found: null` and none counts as missing. The prerequisite steps are empty, except the Homebrew one of R20.
 R17. Each item comes out with `why`: the item that pulled in the dependency, or `null` when the user chose it.
@@ -53,4 +53,4 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 
 ## Known failures
 
-- The manager's base folder is a literal `'SpecialistAgent'` (`apps/manager/src/agent/env.ts:63`), not the core's `BASE_DIR_NAME`.
+None.
