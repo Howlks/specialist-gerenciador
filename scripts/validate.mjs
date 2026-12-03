@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
-import { videoPlatform } from "../packages/core/src/media.ts";
+import { PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -55,8 +55,8 @@ export const PREVIEW_LICENSES = ["proprio", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.
 export const MAX_PREVIEW_IMAGE = 400 * 1024;
 export const MAX_PREVIEW_CLIP = 3 * 1024 * 1024;
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "web", "public");
-const PREVIEW_IMAGE = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(webp|avif|png|jpg|jpeg)$/;
-const PREVIEW_CLIP = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(mp4|webm)$/;
+// The address formats of a preview file (PREVIEW_IMAGE, PREVIEW_CLIP) come from the core: the manager window checks a
+// preview with the same expressions before showing it, so a file this build refuses never reaches the window either.
 const alt = (x) => typeof x === "string" && x.trim().length >= 10 && x.length <= 300;
 
 /** Size of the file in apps/web/public, or null if it does not exist. */

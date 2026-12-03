@@ -29,7 +29,7 @@ R17. The entry code and the claim have 192 random bits each.
 ## Files
 
 - `apps/manager/src/agent/state.ts:40` — creation, generation and file of the secret code
-- `apps/manager/src/agent/server.ts:39` — cookie value
+- `apps/manager/src/agent/server.ts:40` — cookie value
 - `apps/manager/src/agent/server.ts:127` — `safeDestination`
 - `apps/manager/src/agent/server.ts:134` — window keys (digest, limit of 20, `vale`)
 - `apps/manager/src/agent/server.ts:208` — entry code and claim
