@@ -53,7 +53,7 @@ function Official() {
   const ctx = useFilterContext()
   const theme = useSelectedTheme()
   useThemeInUrl(theme)
-  const r =useMemo(() => filterEntries(PACK_ENTRIES, f, { ...ctx, limiteEstrelas: 0 }), [f, ctx])
+  const r = useMemo(() => filterEntries(PACK_ENTRIES, f, { ...ctx, limiteEstrelas: 0 }), [f, ctx])
   const passing = r.lista.flatMap((x) => packById(x.id) ?? [])
   const withFilter = activeFilterCount(f) > 0 || !!f.q.trim() || f.ordem !== 'relevancia'
   const ofTheme = passing.filter((p) => !theme || p.tema === theme)
