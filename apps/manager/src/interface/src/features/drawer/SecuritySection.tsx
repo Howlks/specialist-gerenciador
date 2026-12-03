@@ -21,20 +21,43 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
   if (!sg || !n) return null
   const signals = sg.achados.filter((x) => x.nivel !== 'info')
   const info = sg.achados.filter((x) => x.nivel === 'info')
-  const finding = (x: (typeof sg.achados)[number], i: number) => (
-    <div key={x.id + i} className={cx(s.finding, x.nivel === 'risco' && s.risco, x.nivel === 'info' && s.info)}>
-      <Icon name={x.nivel === 'info' ? 'info' : 'alert'} />
-      <span>
-        {tl('sega.' + x.id, limit)}
-        {x.arquivo && (
-          <>
-            {' '}
-            <code>{x.arquivo}</code>
-          </>
-        )}
-      </span>
-    </div>
-  )
+  const finding = (x: (typeof sg.achados)[number], i: number) => {
+    // As on the site: the file, the package and up to 5 advisory ids, never a snippet or a line.
+    const pkg = typeof x.pacote === 'string' ? x.pacote.trim() : ''
+    const advisories = Array.isArray(x.falhas) ? x.falhas.filter((a): a is string => typeof a === 'string' && !!a.trim()).slice(0, 5) : []
+    return (
+      <div key={x.id + i} className={cx(s.finding, x.nivel === 'risco' && s.risco, x.nivel === 'info' && s.info)}>
+        <Icon name={x.nivel === 'info' ? 'info' : 'alert'} />
+        <span>
+          {tl('sega.' + x.id, limit)}
+          {x.arquivo && (
+            <>
+              {' '}
+              <code>{x.arquivo}</code>
+            </>
+          )}
+          {pkg && (
+            <>
+              {' '}
+              <code>{pkg}</code>
+            </>
+          )}
+          {advisories.length > 0 && (
+            <>
+              {' ('}
+              {advisories.map((a, j) => (
+                <span key={a + j}>
+                  {j > 0 && ', '}
+                  <code>{a}</code>
+                </span>
+              ))}
+              {')'}
+            </>
+          )}
+        </span>
+      </div>
+    )
+  }
   const note = sg.revisado && ((en && sg.revisado.notaEn) || sg.revisado.nota)
   return (
     <div>

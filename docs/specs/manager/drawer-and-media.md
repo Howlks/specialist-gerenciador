@@ -19,7 +19,7 @@ R8. "Onde fica" (where it lives) shows the path. "O que tem dentro" (what is ins
 R9. The "Na web" (On the web) block shows for whatever has skills (see `on-the-web.md`).
 R10. Catalog part: what it does, advanced-use warning, preview, videos, powers, numbers (stars, contributors, license, last push, level and environments), security, PC verdict, how to use, note and packs that contain it.
 R11. Catalog actions: "Instalar" (Install) and "Já tenho" (I have it) (not installed), "Gerenciar" (Manage) (opened by the id of an installed item; reopens the drawer by key) and GitHub link.
-R12. Security: the seal, the analysis date, the 8 checks (passed, failed or no data), the findings, the "bom saber" (Good to know) (`info` findings), the curation note and the "como analisamos" (How we analyze) link. Without `seg` or without a level, the section does not show. The seal texts (`seg.*` and the Discover subtitle, `disc.sub`) say "Analisado" ("Analyzed") and "análise" ("analysis"), never "verificado" (verified), "seguro" (safe) or "garantido" (guaranteed); the seal filter (`packages/core/src/filter-texts.ts`) too.
+R12. Security: the seal, the analysis date, the 8 checks (passed, failed or no data), the findings, the "bom saber" (Good to know) (`info` findings), the curation note and the "como analisamos" (How we analyze) link. Each finding shows its file; a package finding also shows its package (`pacote`) and up to 5 advisory ids (`falhas`), as on the site (`site/security-and-seals.md` R8). Without `seg` or without a level, the section does not show. The seal texts (`seg.*` and the Discover subtitle, `disc.sub`) say "Analisado" ("Analyzed") and "análise" ("analysis"), never "verificado" (verified), "seguro" (safe) or "garantido" (guaranteed); the seal filter (`packages/core/src/filter-texts.ts`) too.
 R13. The level shown is the one reviewed by curation, when it exists; otherwise the automatic one.
 R14. With the "não roda" (Won't run) verdict, the cloud offer shows (if the feed brings the affiliate). With the `addon` verdict, the PC block does not show.
 R15. Preview: task, before and after image, optional clip (muted, no autoplay, `preload="none"`) and credit. The files come from `SITE_ORIGIN + src` (`apps/manager/src/shared/site.ts`, the same origin as the content policy), never from the catalog's `site`. A `src` outside `/previas/<id>/<arquivo>` (the build's check, `PREVIEW_IMAGE` and `PREVIEW_CLIP` in `packages/core/src/media.ts`) is not shown: an image outside it gives the empty state (R16), a clip outside it is left out. License `proprio` shows as "feitas pelo Specialist Agent, CC BY 4.0" (made by Specialist Agent, CC BY 4.0).
@@ -49,6 +49,7 @@ R21. Confirming an install, remove, roll back, update all, confirming a bulk act
 - `apps/manager/tests/agent/media.test.ts` — content policy for frames and preview, with the origin of `data/config.json` (R15).
 - `apps/manager/tests/interface/regressions.test.tsx` — headings without skipping a level.
 - `apps/manager/tests/agent/texts.test.ts` — drawer headings do not repeat.
+- `apps/manager/tests/interface/install-plan.test.tsx` — a package finding shows its package and up to 5 advisory ids (R12).
 - `apps/manager/tests/interface/texts-and-ci.test.ts` — seal texts, in both languages and in the core filter, without verified, safe or guaranteed (R12).
 
 ## Known failures
@@ -56,4 +57,3 @@ R21. Confirming an install, remove, roll back, update all, confirming a bulk act
 - No item has `previa` and the `apps/web/public/previas/` folder does not exist: only the empty state shows.
 - Security only informs. There is no "ver o relatório" (see the report) button, nor the analyzed commit next to what is installed.
 - For an installed thing outside the catalog, there is no security information at all.
-- A package finding does not show its package (`pacote`) or its advisory ids (`falhas`), which the site shows (`site/security-and-seals.md` R8): only the file. `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:29`
