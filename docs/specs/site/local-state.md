@@ -42,6 +42,7 @@ R16. The script before the first paint reads `lang` straight from the same key, 
 
 - `apps/web/test/explore.test.tsx:49` — a filter written by `changeState` comes back when Explore opens (in memory, without rereading `localStorage`)
 - `apps/web/test/setup.ts` — clears `localStorage` and the in-memory state before each file
+- `apps/web/test/components.test.tsx` — `detectOnFirstVisit` on Linux leaves `os` empty and on Windows sets `win` (R15)
 - `apps/web/test/logic.test.ts:115` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
 - No test of `clearState`, `clearPC`, `extras`, the key, or the protected read and write.
 
