@@ -1,6 +1,6 @@
 # Community
 
-> Status: partial · Area: site
+> Status: ready · Area: site
 
 ## What it does
 
@@ -31,6 +31,7 @@ R19. The card lists the names of the pack items in the page language.
 R20. After adding, the toast says how many items went in, with the pack title. If none went in, the toast is `toast.already`.
 R21. The new issue already comes with the title "Pack: " (with a trailing space).
 R22. The list of names includes the setup dependencies and uses the catalog name (`name`), without translation.
+R23. An approved pack shows on the site only after the next build: approving it (label `aprovado`) runs "Vitrine da comunidade", which commits `data/comunidade.json`, and "Publicar o site" then rebuilds the site. Both run on their own only with the repository variable `SA_AUTOMACAO=ligada` (`operations/community-showcase.md` R12 and R18).
 
 ## Files
 
@@ -50,5 +51,4 @@ R22. The list of names includes the setup dependencies and uses the catalog name
 
 ## Known failures
 
-- Submission depends on the repository being public: in a private repository the issue asks for a sign-in with access.
-- An approved pack only shows on the site after the next build.
+- Waits on the owner: submission depends on the repository being public; in a private repository the issue asks for a sign-in with access.

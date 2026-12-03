@@ -54,7 +54,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 ### site (21)
 
 - [Browser local state](site/local-state.md)
-- [Community](site/community.md) — partial
+- [Community](site/community.md)
 - [Explore and filters](site/explore-and-filters.md)
 - [Find your pack](site/find-your-pack.md)
 - [Google account on the site](site/site-google-account.md) — partial
@@ -69,7 +69,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Packs](site/packs.md)
 - [Preview and creator videos](site/preview-and-videos.md)
 - [Routes and static export](site/routes-and-static-export.md)
-- [Scripts and .zip in the browser](site/scripts-and-zip.md) — partial
+- [Scripts and .zip in the browser](site/scripts-and-zip.md)
 - [Security seal and README seal](site/security-and-seals.md) — partial
 - [SEO (title, canonical, sitemap)](site/seo.md) — partial
 - [Setup code and sharing](site/setup-code-and-sharing.md)

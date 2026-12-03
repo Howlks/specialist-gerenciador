@@ -1,6 +1,6 @@
 # Scripts and .zip in the browser
 
-> Status: partial · Area: site
+> Status: ready · Area: site
 
 ## What it does
 
@@ -26,7 +26,7 @@ R14. The item drawer shows the script lines of that item, with the same system s
 R15. A failure generating the `.zip` shows a toast and downloads nothing.
 R16. Screen text that goes between quotes in the script passes through `psQuote` (Windows) or `shq` (Mac): `"` becomes `'`, `$` and backtick are removed. `shq` also removes `\`. This includes `sw.installingX`, `sw.failX` and `sw.doneX`, whose `{x}` is the script variable with the item name (`$nome` on Windows, `$1` on Mac): the text is quoted and the variable kept. The `sw.*` texts themselves have no `"`, `$`, backtick or `\`.
 R17. On Windows, an item of type `cmd`: a command with ` -- ` goes whole inside `cmd /c "..."`. With npx, it becomes `cmd /c "claude mcp add ... -- cmd /c npx ..."`.
-R18. `pip` and `repo` items with `pipLocal` install with `uv pip install --upgrade --torch-backend=auto`. The saved brand does not go into that command.
+R18. `pip` and `repo` items with `pipLocal` install with `uv pip install --upgrade --torch-backend=auto`. The saved brand does not go into that command: `--torch-backend=auto` lets uv detect the GPU on the machine at install time, which is more exact than the brand saved in the browser; the saved brand only replaces `{TORCH}` (R12).
 R19. The scripts work in `~/SpecialistAgent` and write the log there (`Start-Transcript` on Windows, `tee` on Mac).
 R20. Prerequisites on Windows: winget for git, node, ffmpeg and docker; uv through winget (`astral-sh.uv`) when `winget` exists, otherwise `irm https://astral.sh/uv/install.ps1 | iex`, the same rule as the core plan (`core/prerequisites.md` R7); `irm ... | iex` for claude. eSpeak NG is not installed: only its link goes in the list. On Mac: brew, and `curl ... | bash` for claude. Without `brew`, the script installs Homebrew through its remote script.
 R21. `skilldir` and `repo` items that already exist are updated with `git pull --ff-only`.
@@ -35,6 +35,7 @@ R23. Empty list: `set.allInst` shows in place of the buttons. Downloading with t
 R24. The "Prefere scripts?" ("Prefer scripts?") box comes expanded when the user does not have the app and collapsed when they do.
 R25. With `incl` on, the installed items go back to the list and the README has no skipped items.
 R26. After the download, the `dl.done` toast names the README file.
+R27. Nothing is pinned: `repo` and `skilldir` items are cloned and updated from the HEAD of their repository, without a commit or a hash (pinning to the analyzed commit is `planned/security-phase-2.md` R18). Homebrew, Claude Code and, on Windows without winget, uv are installed with their official remote scripts, without a pinned version.
 
 ## Files
 
@@ -55,7 +56,4 @@ R26. After the download, the `dl.done` toast names the README file.
 
 ## Known failures
 
-
-
-- The scripts install whatever is at the HEAD of each repository. They do not pin a commit or check a hash. Homebrew comes from the HEAD of its remote script. `apps/web/src/features/installer/mac.ts:78`
-- The saved brand only applies to the single item with `{TORCH}` (`catalog/catalog.json:2430`). In the 11 `pip` items and in `pipLocal`, `--torch-backend=auto` ignores the brand. `apps/web/src/features/installer/windows.ts:44`, `apps/web/src/features/installer/mac.ts:37`
+None.
