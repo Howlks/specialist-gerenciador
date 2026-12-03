@@ -46,8 +46,8 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 - `packages/core/src/filter-texts.ts:73` — order name; `:88` — filter text
 - `apps/web/src/features/media/Score.tsx` (new) — section; `apps/web/src/features/drawer/ItemDrawer.tsx:65` — where it goes, after `Preview`
 - `apps/web/src/features/explore/FilterPanel.tsx:120` — filter; `apps/web/src/features/packs/Packs.tsx:76` — removes the `nota` order
-- `apps/manager/src/interface/src/features/media/Media.tsx:13` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
-- `apps/web/src/lib/catalog/types.ts:118` and `apps/manager/src/shared/catalog.ts:51` — the item's `nota?` field
+- `apps/manager/src/interface/src/features/media/Media.tsx:16` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
+- `apps/web/src/lib/catalog/types.ts:118` and `apps/manager/src/shared/catalog.ts:52` — the item's `nota?` field
 
 ## Tests
 

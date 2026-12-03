@@ -4,7 +4,7 @@
 
 ## What it does
 
-Detects the computer's GPU and memory and says whether each item runs well on it. The rule is in `packages/core` and applies in the terminal (`pc`, `instalar`, `catalogo <id>`) and in the MCP connector (`check_pc`, `get_item`). The site uses the same rule through `verdictCode` and turns each code into its own texts. The manager still has its own copy of the rule (see Known failures).
+Detects the computer's GPU and memory and says whether each item runs well on it. The rule is in `packages/core` and applies in the terminal (`pc`, `instalar`, `catalogo <id>`) and in the MCP connector (`check_pc`, `get_item`). The site and the manager's window use the same rule through `verdictCode` and turn each code into their own texts, in Portuguese or English.
 
 ## Rules
 
@@ -30,7 +30,7 @@ R19. The `no` verdict does not block the install: the plan only shows the warnin
 R20. `catalogo <id>` shows the verdict with the detected PC. It does not accept `--gpu`, `--vram` or `--ram`, and judges the real system even with `--sistema` set to another one.
 R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, and does not accept overrides. The PC is detected once and kept for the session.
 R22. The GPU memory tables (`GPU_TABLES`: NVIDIA desktop and laptop, the two sizes of a desktop model, AMD RX and Intel Arc) and the Apple chip pattern (`APPLE_CHIP`, `M1` to `M9`) are exported for the site, which reads the browser's GPU name with them: a new generation needs a row only here. A desktop model sold with two sizes gets the note "Existe versão de 8 ou 12 GB. Confira."; a laptop model gets none.
-R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the verdict (`k`), the reason (`code`: `mobile`, `os`, `osWsl`, `addon`, `any`, `cfg`, `macRam`, `cpuFast`, `cpu`, `brand`, `min`, `minMac`, `lim`, `ram` or `ok`), the numbers for the text (`params`) and the items inherited through `req.from`, the nearest first. `verdict` is its Portuguese wrapper for the terminal and the MCP connector, with the same texts as before; the site maps each code to its `vd.*` keys.
+R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the verdict (`k`), the reason (`code`: `mobile`, `os`, `osWsl`, `addon`, `any`, `cfg`, `macRam`, `cpuFast`, `cpu`, `brand`, `min`, `minMac`, `lim`, `ram` or `ok`), the numbers for the text (`params`) and the items inherited through `req.from`, the nearest first. `verdict` is its Portuguese wrapper for the terminal and the MCP connector, with the same texts as before; the site maps each code to its `vd.*` keys, and the manager's window to its `v.*` keys.
 
 ## Files
 
@@ -42,7 +42,7 @@ R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the ve
 - `packages/cli/src/mcp/tools.ts:259` — `check_pc`; `:224` PC kept in the session
 - `apps/web/src/features/my-pc/verdict.ts:27` — the site's texts for each verdict code
 - `apps/web/src/features/my-pc/detection.ts:25` — detection in the browser
-- `apps/manager/src/interface/src/lib/verdict.ts:12` — copy of the verdict in the manager
+- `apps/manager/src/interface/src/lib/verdict.ts:17` — `VERDICT_TEXTS`, the manager's window texts for each code; `:36` — `verdict`, the window's call
 
 ## Tests
 
@@ -51,10 +51,8 @@ R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the ve
 - `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`
 - `apps/web/test/logic.test.ts:112` — every model of `GPU_TABLES` read by the site with the core's memory, and the two-size note (R22)
 - `apps/web/test/logic.test.ts:132` — the site's verdict and Portuguese texts equal to the core's for every item on 7 PCs, the phone included
-- No test for the manager's copy.
+- `apps/manager/tests/interface/verdict.test.ts` — the manager's window gives the core's code and verdict, with a text in each language, for every catalog item on 13 PCs, reaching every code a computer can get; a Mac with no RAM gives `none` (R11) and `req.from` points to the base item, for "Depende do" (R9, R23)
 
 ## Known failures
 
-- Waits on the manager task: the manager still has its own copy of the verdict (`apps/manager/src/interface/src/lib/verdict.ts:12`). It should map `verdictCode` to its `v.*` keys, as the site does with `vd.*`; that also ends the two bullets below.
-- Waits on the manager task: the manager does not follow R11: a Mac with an Apple chip and no RAM gives `v = 0` and comes out `no` or the processor verdict, never `none` (`apps/manager/src/interface/src/lib/verdict.ts:19-22`). Today this is hard to reach, because the `hw-worker` fills in the RAM.
-- Waits on the manager task: the manager does not follow the text of R9: it inherits the verdict without "Depende do" ("Depends on") (`apps/manager/src/interface/src/lib/verdict.ts:15`).
+None.

@@ -23,7 +23,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy }: Props) {
   const scan = useUi((s) => s.scan)
   const usage = useUi((s) => s.usage?.[s.usageDays])
   const item = useUi((s) => (e.itemId ? s.byId[e.itemId] : undefined))
-  const u = usageOf(e, usage)
+  const u = usageOf(e, usage, scan.entries)
   const stop = (fn: () => void) => (ev: { stopPropagation(): void }) => {
     ev.stopPropagation()
     fn()

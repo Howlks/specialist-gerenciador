@@ -35,7 +35,7 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 - `apps/manager/src/agent/system.ts:227` — trash; `:102` — the Windows Recycle Bin script; `:213` — own folder and `.sa-lixeira`
 - `apps/manager/src/agent/rpc.ts:129` — the `plan`, `install`, `update`, `toggle`, `remove` calls
 - `apps/manager/src/agent/scanner.ts:70` — permissions (`can`) of each type
-- `apps/manager/src/interface/src/state/derived.ts:109` — the text of the remove confirmation, by type and by system
+- `apps/manager/src/interface/src/state/derived.ts:113` — the text of the remove confirmation, by type and by system
 - `apps/manager/src/agent/jobs.ts:198` — queue: a step that fails skips the rest of the item
 
 ## Tests

@@ -5,6 +5,8 @@ import { request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import catalogJson from '../../../../catalog/catalog.json'
+import config from '../../../../data/config.json'
 import { createEvents } from '../../src/agent/events'
 import { createLog } from '../../src/agent/log'
 import { CSP, SITE_ORIGIN, createLocalServer } from '../../src/agent/server'
@@ -45,5 +47,10 @@ describe('manager content policy', () => {
     expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin')
     expect(h['content-security-policy']).toBe(CSP)
     expect(h['x-frame-options']).toBe('DENY')
+  })
+
+  test('the content policy origin is the site of the catalog the agent ships (a domain change must move SITE_ORIGIN too)', () => {
+    expect(new URL(config.marca.url).origin).toBe(SITE_ORIGIN)
+    expect(new URL(catalogJson.site).origin).toBe(SITE_ORIGIN)
   })
 })

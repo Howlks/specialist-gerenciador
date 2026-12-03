@@ -1,3 +1,4 @@
+import { Tag } from '../../components/Badges'
 import { Button, linkButtonClass } from '../../components/Button'
 import { Card, Empty, Note, SectionHeader } from '../../components/Blocks'
 import { ExternalLink } from '../../components/ExternalLink'
@@ -7,6 +8,20 @@ import { nameOf, webSkills } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
 import s from './Web.module.css'
+
+/** Disabled on this PC: still offered for the web, which is a separate account (on-the-web.md R14), with the mark so it is not a surprise. */
+function OffTag({ off }: { off: boolean }) {
+  const { t } = useI18n()
+  if (!off) return null
+  return (
+    <>
+      {' '}
+      <Tag tone="off" title={t('web.offTip')}>
+        {t('off')}
+      </Tag>
+    </>
+  )
+}
 
 export function WebTop() {
   const { t } = useI18n()
@@ -46,7 +61,10 @@ function Sent() {
           return (
             <Row key={w.key} variant="web">
               <div className={cell.nm}>
-                <b>{e ? nameOf(e, entries, byId, i18n) : w.name}</b>
+                <b>
+                  {e ? nameOf(e, entries, byId, i18n) : w.name}
+                  <OffTag off={e?.enabled === false} />
+                </b>
                 <small>
                   {(w.files || []).map((f) => f.name).join(', ')} · {t('web.when', relDay(w.at))}
                 </small>
@@ -96,7 +114,10 @@ function Available() {
       {avail.map((e) => (
         <Row key={e.key} variant="web">
           <div className={cell.nm}>
-            <b>{name(e.key)}</b>
+            <b>
+              {name(e.key)}
+              <OffTag off={e.enabled === false} />
+            </b>
             <small>
               {e.kind === 'folder' ? t('k.folder') : lab('tipos', e.kind)} · {t('web.nSkills', webSkills(e))}
             </small>

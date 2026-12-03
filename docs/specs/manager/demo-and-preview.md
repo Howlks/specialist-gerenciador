@@ -41,8 +41,8 @@ R13. Sample installed items that point to an item outside the real catalog are d
 - `apps/manager/tests/interface/window.test.tsx:19` — real API with a fake `fetch`, including the 403 `confirmar`.
 - `apps/manager/tests/interface/texts-and-ci.test.ts` — the `atualizacao` scenario offers a version greater than the app's (R4, R12).
 - No test for the other scenarios (R4), the preview (R6) and `npm run app` (R9, R10).
+- No test runs the window against the real agent: the real API is only proven with a fake `fetch`, and the shared `CALLS` and `EVENTS` (`apps/manager/src/shared/api.ts`) are the contract both sides compile against.
 
 ## Known failures
 
-- No interface test runs against the real agent: the real API is only proven with a fake `fetch` (`apps/manager/tests/interface/window.test.tsx:35`). A drift between agent and window only shows in the agent tests.
-- The comment says `limpo` removes sponsorship, affiliate and Pro, but the code only empties `afiliados` (`apps/manager/src/interface/src/api/demo/index.ts:18`, `:59`).
+None.

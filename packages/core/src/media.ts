@@ -75,3 +75,8 @@ export function packVideos(pack: { videos?: CreatorVideo[] }, items: readonly { 
   }
   return out.slice(0, max)
 }
+
+/** Address of a preview image: a file of the site itself, in /previas/<id>/ (the build and the manager check it). */
+export const PREVIEW_IMAGE = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(webp|avif|png|jpg|jpeg)$/
+/** Address of a preview clip, in the same folder. */
+export const PREVIEW_CLIP = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(mp4|webm)$/

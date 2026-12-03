@@ -63,6 +63,7 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
         <div>
           <h3>{t('d.pc')}</h3>
           <VerdictTag kind={v.k} label={v.t} />
+          {v.from && <p className={s.small}>{t('v.from', tx(v.from, 'name'))}</p>}
         </div>
       )}
       {v?.k === 'no' && <CloudOffer />}

@@ -82,7 +82,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Catalog and feed inside the agent](manager/catalog-and-feed.md)
 - [Check for updates and status](manager/update-check.md)
 - [Confirmation in the window](manager/window-confirmation.md)
-- [Details drawer, security and media](manager/drawer-and-media.md) — partial
+- [Details drawer, security and media](manager/drawer-and-media.md)
 - [Discover screen](manager/discover-screen.md)
 - [External requests](manager/external-requests.md)
 - [Files on disk](manager/files-on-disk.md)
@@ -100,7 +100,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Scan what is installed](manager/scan-installed.md)
 - [Session, secret code and window key](manager/session-and-window-key.md)
 - [Settings](manager/settings.md)
-- [Usage](manager/usage.md) — partial
+- [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
 ### core (25)
@@ -123,7 +123,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Hardware and verdict](core/hardware-and-verdict.md)
 - [Install plan](core/install-plan.md)
 - [MCP connector](core/mcp-connector.md)
-- [Media: preview and creator videos](core/media.md) — partial
+- [Media: preview and creator videos](core/media.md)
 - [Packaging of the npm package](core/packaging.md)
 - [Prerequisites](core/prerequisites.md)
 - [Setup codes](core/setup-codes.md)

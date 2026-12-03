@@ -10,6 +10,7 @@ import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
 import { createJobs } from '../../src/agent/jobs'
 import { createOps } from '../../src/agent/ops'
+import { planFingerprint } from '../../src/agent/rpc'
 import type { CatalogItem } from '../../src/shared/catalog'
 import type { Entry, PC } from '../../src/shared/types'
 
@@ -50,6 +51,16 @@ test('the plan delivered to the window carries the core warnings, with the ids o
   const core = buildPlan([m.id], cat, index, { os: ctx.os, base: ctx.base, home: ctx.home, pc: nvidia })
   expect(p.warnings).toEqual(core.notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) })))
   expect(p.warnings.find((w) => w.k === 'torch')?.ids).toContain(m.id)
+})
+
+test('the fingerprint of a real plan is the same on every build, and changes when what runs changes (install-plan R20)', async () => {
+  const { ops } = opsFor()
+  const index = indexCatalog(cat)
+  const m = cat.itens.find((x) => x.os.linux && hasTorch(x))!
+  const firma = (pc: PC | null) => planFingerprint(ops.installPlan([m.id], cat, index, { lang: 'pt', pc }))
+  expect(await firma(nvidia)).toBe(await firma(nvidia))
+  // Another GPU turns {TORCH} into another wheel: another command, another plan.
+  expect(await firma(null)).not.toBe(await firma(nvidia))
 })
 test('in the queue, a folder that already exists is only reused if it is a clone of the same address', async () => {
   const URL = 'https://github.com/dono/projeto'

@@ -2,7 +2,10 @@
 // Preview and videos in the catalog drawer and in the packs: own card before the click, official player after.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
+import type { Preview as PreviewData } from '@specialist-agent/core/media'
+import { SITE_ORIGIN } from '../../src/shared/site'
 import { App } from '../../src/interface/src/App'
+import { Preview } from '../../src/interface/src/features/media/Media'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
@@ -35,6 +38,45 @@ describe('preview and videos in the manager', () => {
     expect(frame.getAttribute('src')).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}$/)
     expect(frame.getAttribute('referrerpolicy')).toBe('strict-origin-when-cross-origin')
     expect(within(drawer).getAllByRole('link', { name: 'Ver no site original' }).length).toBe(buttons.length)
+  })
+
+  test('a preview file outside /previas/<id>/ is not shown, and the files come from the content policy origin (R15)', async () => {
+    const api = createDemoApi()
+    const boot = await api.boot()
+    // A catalog whose `site` points elsewhere does not move the preview: the content policy only accepts SITE_ORIGIN.
+    const store = createStore({ ...initialState(boot), lang: 'pt', catalog: { ...boot.catalog, site: 'https://outro.example' } })
+    const img = (src: string) => ({ src, alt: 'Imagem de teste da prévia', altEn: 'Preview test image' })
+    const preview = (antes: string, depois: string, clipe?: string): PreviewData => ({
+      antes: img(antes),
+      depois: img(depois),
+      tarefa: 'Uma tarefa',
+      tarefaEn: 'A task',
+      ...(clipe ? { clipe: { ...img(clipe), segundos: 10 } } : {}),
+      credito: { autor: 'Equipe', licenca: 'proprio' },
+    })
+    const show = (p: PreviewData) =>
+      render(
+        <AppProvider store={store} api={api}>
+          <Preview previa={p} resumo="Resumo do item" />
+        </AppProvider>,
+      ).container
+    let box = show(preview('/previas/n8n/antes.webp', '/previas/n8n/depois.webp', '/previas/n8n/clipe.mp4'))
+    expect([...box.querySelectorAll('img')].map((x) => x.getAttribute('src'))).toEqual([SITE_ORIGIN + '/previas/n8n/antes.webp', SITE_ORIGIN + '/previas/n8n/depois.webp'])
+    expect(box.querySelector('video')!.getAttribute('src')).toBe(SITE_ORIGIN + '/previas/n8n/clipe.mp4')
+    cleanup()
+    for (const bad of ['x.png', '//evil.com/x.png', '.evil.com/x.png', 'https://evil.com/previas/n8n/x.png', '/previas/../x.png']) {
+      box = show(preview(bad, '/previas/n8n/depois.webp'))
+      expect(box.querySelector('img'), bad).toBeNull()
+      expect(within(box).getByText('Resumo do item')).toBeTruthy()
+      cleanup()
+      box = show(preview('/previas/n8n/antes.webp', bad))
+      expect(box.querySelector('img'), bad).toBeNull()
+      cleanup()
+    }
+    // A clip outside the format drops only the clip.
+    box = show(preview('/previas/n8n/antes.webp', '/previas/n8n/depois.webp', '//evil.com/c.mp4'))
+    expect(box.querySelectorAll('img').length).toBe(2)
+    expect(box.querySelector('video')).toBeNull()
   })
 
   test('packs: preview and videos of the items inside "Prévia e vídeos"', async () => {

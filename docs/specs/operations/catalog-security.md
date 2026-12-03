@@ -52,8 +52,9 @@ R18. The scan runs three repositories at a time. `git ls-remote` and each `git c
 
 - `tests/test-security.mjs` — install rules, instructions, download and run, packages (a git or URL address is not a package; a package with no answer keeps its findings; a clone error keeps the package findings; a package no longer cited loses its findings: `tests/test-security.mjs:217`), risk gate (pack with more than one item, and a pack with all items at risk), seal
 - `apps/web/test/texts.test.ts` — the 22 ids in `apps/web/src/lib/i18n/security-ids.ts` are exactly `FINDING_IDS` and have text on the site
+- `apps/manager/tests/agent/texts.test.ts` — every `FINDING_IDS` id has a `sega.<id>` text and every check of `CHECKS` a `segc.<id>` text in the manager, in Portuguese and English, and no other
 - `apps/manager/tests/agent/confirmation.test.ts:166` — the agent refuses to install an advanced item without the "li os avisos" mark, even with the window key (R14)
 
 ## Known failures
 
-- Waits on the manager: no test checks that every `FINDING_IDS` id has a `sega.<id>` text in Portuguese and English in the manager (`apps/manager/src/interface/src/i18n/*/base.ts`). The site side is tested.
+None.

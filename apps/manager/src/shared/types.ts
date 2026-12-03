@@ -200,6 +200,8 @@ export interface Plan {
   warnings: PlanWarning[]
   torch: string
   base: string
+  /** Fingerprint of what the plan runs (steps and items): `install` refuses a plan that changed since it was shown. */
+  firma?: string
 }
 
 /** The computer as the core detection returns it. */

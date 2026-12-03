@@ -176,6 +176,8 @@ export const screens = {
   'err.unknownIds': (ids) => `Not in the catalog: ${ids}. Check the link or the code.`,
   'err.check': "Couldn't check right now.",
   'err.action': "Couldn't do that right now.",
+  'err.noRollback': 'There is no previous version to roll back to anymore.',
+  'err.planChanged': 'The plan changed since it opened (catalog or PC). Check the new plan before installing.',
   'err.open': "Couldn't find it to open: it was deleted or doesn't exist yet. The apps folder is created on the first install.",
   'toast.queued': 'Queued. Follow it in Activity.',
   'toast.disabling': 'Disabling the unused items.',

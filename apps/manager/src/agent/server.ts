@@ -16,6 +16,7 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 
 import { PLAYER_ORIGINS } from '@specialist-agent/core/media'
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http'
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
+import { SITE_ORIGIN } from '../shared/site.ts'
 import type { Events } from './events.ts'
 import { writeText } from './files.ts'
 import { type Log, errorText, errorTextWithoutPath } from './log.ts'
@@ -39,8 +40,7 @@ const MAX_WINDOWS = 20
 export const cookieValue = (token: string) => createHmac('sha256', token).update('sa-cookie-janela').digest('base64url')
 const summary = (s: string) => createHash('sha256').update(s).digest('hex')
 
-/** The site: the preview images and clips of each item and pack come from there. */
-export const SITE_ORIGIN = 'https://specialistagent.com.br'
+export { SITE_ORIGIN }
 
 export const CSP = [
   "default-src 'self'",

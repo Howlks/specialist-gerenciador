@@ -135,8 +135,9 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
         return
       }
       if (!job) {
-        // null without the window key already shows the banner; with the key, it is without steps or without a previous version: warns.
-        if (!get().needWindow) toast(translator(get().lang).t('err.action'))
+        // null without the window key already shows the banner. With the key, the agent no longer has a previous version it can
+        // restore (another window rolled back, or the check dropped it): says so, instead of the generic error.
+        if (!get().needWindow) toast(translator(get().lang).t('err.noRollback'))
         return
       }
       toast(done)

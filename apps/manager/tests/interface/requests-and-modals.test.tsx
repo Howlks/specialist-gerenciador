@@ -146,6 +146,17 @@ describe('pending request and modals', () => {
     expect(screen.queryByText(/Pedido vindo do site/)).toBeNull()
   })
 
+  test('?voltar= takes a key with a space or an accent, as the terminal sends it, and drops one with a control character (cli-rollback R14)', async () => {
+    const api = createDemoApi()
+    const key = 'skill:Minha Skill de ação'
+    history.replaceState(null, '', '/?voltar=' + encodeURIComponent(key))
+    expect(await requestFromUrl(api)).toEqual({ ids: [key], from: 'link', action: 'rollback' })
+    for (const bad of ['skill:a' + String.fromCharCode(27) + '[31m', 'skill:a' + String.fromCharCode(10) + 'b', 'x'.repeat(201)]) {
+      history.replaceState(null, '', '/?voltar=' + encodeURIComponent(bad))
+      expect(await requestFromUrl(api), JSON.stringify(bad)).toBeNull()
+    }
+  })
+
   test('bulk confirmation and roll back version with nothing known warn, and the pending request leaves the agent', async () => {
     const { store, chamadas, evento } = await mount()
     evento({ ids: ['nao-existe'], from: 'link', action: 'remove' })
@@ -193,6 +204,14 @@ describe('pending request and modals', () => {
     let ready = acoes.openPlan(['ollama'], 'app')
     expect(store.get().modal).toMatchObject({ type: 'plan', plan: null })
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
+    await act(async () => (release(false), await ready))
+    expect(store.get().modal).toBeNull()
+
+    // A click outside the box while the plan is loading closes it too, with the same effect (install-plan R3).
+    ready = acoes.openPlan(['ollama'], 'app')
+    const backdrop = (await screen.findByRole('dialog')).parentElement!
+    act(() => fireEvent.click(backdrop))
+    expect(store.get().modal).toBeNull()
     await act(async () => (release(false), await ready))
     expect(store.get().modal).toBeNull()
 
