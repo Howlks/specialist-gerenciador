@@ -59,6 +59,5 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 
 ## Known failures
 
-- npm trusted publishing still points to the old owner: the next publish is refused until it is changed (`docs/PUBLISHING.md:52`).
 - The Release downloads without sign-in since the repository opened, but `specialistagent.com.br` still serves another repository's maintenance page, without `/app.json`, `instalar.sh` or `instalar.ps1`: installer and update stop until the domain moves here (`docs/PUBLISHING.md`, "Move the domain").
-- The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:53`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:83`). The feed sha256 still blocks a swapped file.
+- The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:53`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:82`). The feed sha256 still blocks a swapped file.
