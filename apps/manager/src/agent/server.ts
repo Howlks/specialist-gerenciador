@@ -79,7 +79,7 @@ export interface CallContext {
   idiomas: string[]
   /** The call came from a window opened by the shortcut or by the terminal (with the window key). */
   confirmado: boolean
-  /** Keeps only the calling window's key: the other windows enter again. Returns how many keys left. */
+  /** Keeps only the calling window's key: the other windows enter again. Returns how many keys were dropped. */
   soEstaJanela?: () => number
 }
 
@@ -172,7 +172,7 @@ export function createWindows(file: string | null | undefined, token?: string) {
       return key
     },
     vale,
-    /** "Desconectar as outras janelas": only this valid key stays. Returns how many keys left. */
+    /** "Desconectar as outras janelas": only this valid key stays. Returns how many keys were dropped. */
     soEsta(key: unknown): number {
       if (!vale(key)) return 0
       const removed = list.length - 1

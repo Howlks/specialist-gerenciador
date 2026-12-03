@@ -66,7 +66,7 @@ export interface SaCalls {
   accountFocus(): Promise<AccountState>
   accountErase(): Promise<AccountState>
   accountDismiss(itemId: string): Promise<AccountState>
-  /** Only the calling window keeps its key; every other window enters again. Returns how many keys left. */
+  /** Only the calling window keeps its key; every other window enters again. Returns how many keys were dropped. */
   revokeWindows(): Promise<number>
   /** Size of the app's own trash (removed folders it kept and orphan .zip files). */
   trashInfo(): Promise<OwnTrashInfo>

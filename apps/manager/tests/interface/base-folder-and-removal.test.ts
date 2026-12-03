@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, test } from 'vitest'
 import type { Entry } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'
+import { AgentError } from '../../src/interface/src/api/http'
 import { translator } from '../../src/interface/src/i18n'
 import { createActions } from '../../src/interface/src/state/actions'
 import { AppProvider } from '../../src/interface/src/state/context'
@@ -61,13 +62,18 @@ describe("the app's own trash in Settings", () => {
 describe('pick the base folder', () => {
   test('a folder the agent refuses (400 argumento) changes nothing and the window says why', async () => {
     const demo = createDemoApi()
-    const api = { ...demo, pickFolder: async () => '/somente-leitura', settings: async () => Promise.reject(new Error('argumento')) } as never as typeof demo
+    let answer: Error = new AgentError('erro', 'argumento')
+    const api = { ...demo, pickFolder: async () => '/somente-leitura', settings: async () => Promise.reject(answer) } as never as typeof demo
     const store = createStore({ ...initialState(await demo.boot()), lang: 'pt' })
     const before = store.get().paths.base
     const a = createActions(store, api)
     await a.pickBase()
     expect(store.get().paths.base).toBe(before)
     expect(store.get().toasts.map((t) => t.text)).toEqual(['Não troquei a pasta: ela não existe ou não aceita gravação. Escolha outra.'])
+    // Another failure (the agent dropped) is the usual warning, not a word about the folder.
+    answer = new AgentError('sem-agente')
+    await a.pickBase()
+    expect(store.get().toasts.at(-1)!.text).not.toContain('Não troquei a pasta')
   })
 })
 
