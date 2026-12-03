@@ -236,7 +236,8 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (!check) errors.push(`${where}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!check(item.i)) errors.push(`${where}: instalação "${item.i.t}" incompleta`);
     else if (item.i.t === "one") errors.push(...validateOneLines(item, where));
-    if (estatisticas && !estatisticas.repos[item.repo]) errors.push(`${where}: sem estatísticas para ${item.repo}`);
+    // An entry without a star count (a repository never found) would publish the item with 0 stars.
+    if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.estrelas)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
     errors.push(...validateAdvanced(item, where), ...validateFilters(item, where));
   }
   for (const item of catalogo.itens) {

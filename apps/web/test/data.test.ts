@@ -166,6 +166,17 @@ describe('catalog without its top-level lists (catalog-validation R15)', () => {
       'falta o mapa "repos" em data/estatisticas.json', 'item 1: não é um objeto', 'pack 1: não é um objeto',
     ])
   })
+  it('an item whose repository has no star count (never found) is refused (catalog-validation R4)', () => {
+    const catalog = read('data/catalogo.json')
+    const stats = read('data/estatisticas.json')
+    const repo = catalog.itens[0].repo
+    const statsErrors = (entry: unknown) => validateCatalog({ catalogo: catalog, estatisticas: { ...stats, repos: { ...stats.repos, [repo]: entry } } }).filter((e: string) => /estatísticas/.test(e))
+    expect(statsErrors(stats.repos[repo])).toEqual([])
+    const refused = [`item ${catalog.itens[0].id}: sem estatísticas para ${repo} (repositório não encontrado?)`]
+    expect(statsErrors({})).toEqual(refused)
+    expect(statsErrors(undefined)).toEqual(refused)
+    expect(statsErrors({ estrelas: '10' })).toEqual(refused)
+  })
   it('stops the data build with the list', () => {
     expect(() => generateData({ catalogo: { versao: 1 }, estatisticas: read('data/estatisticas.json'), config })).toThrow(/falta a lista "itens"/)
   })

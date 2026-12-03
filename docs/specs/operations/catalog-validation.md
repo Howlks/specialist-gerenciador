@@ -11,7 +11,7 @@
 R1. Item, required fields: `id`, `name`, `repo`, `kind`, `cats`, `env`, `sub`, `what`, `lvl`, `i`, `run`. Missing or empty text is an error. When the catalog has `en.niveis`, `lvl` must be one of its keys (`core/catalog-format.md` R13).
 R2. Item and pack id: `^[a-z0-9][a-z0-9._-]{0,63}$`, unique, and never starting with `sa-`, `pac-` or `plug-` (in any case).
 R3. `repo` in the `dono/nome` format. `kind`, `cats`, `env` and `need` must exist in the top-level lists (`tipos`, `categorias`, `ambientes`, `prerequisitos`).
-R4. Every repository must have an entry in `data/estatisticas.json`.
+R4. Every repository must have an entry in `data/estatisticas.json` with an integer `estrelas`: an empty entry (a repository never found) is refused, so an item is never published with 0 stars by mistake.
 R5. Each prerequisite needs an explanation in `prerequisitosInfo`. The explanation in `en.prerequisitosInfo` is only required when the catalog has `en.prerequisitos`.
 R6. `poderes` and `en.poderes`: 2 to 4 sentences, up to 120 characters each.
 R7. Install by type: `cmd` with a non-empty list; `one` with `win` and `mac` as text, non-empty for every system the item supports in `os` (`mac` serves Mac and Linux), and at least one of them with a command (an empty line means no command for that system, so that system must be `0` in `os`: `core/catalog-validate-download.md` R21); `open` with some https page; `info` with a message; `pip` with `dir` and `pkgs` as text; `repo` and `skilldir` with an https `url` and `dir` as text.
