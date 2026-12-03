@@ -13,7 +13,7 @@ R1. `SA_AUTOMACAO=ligada` allows the automatic run of: "Lançar versão" (push t
 R2. Without `SA_AUTOMACAO`, these workflows only run through "Run workflow".
 R3. `SA_NPM=ligado` allows the `npm` job of "Lançar versão". Without it, the version goes out in the Release and on the site, not on npm.
 R4. "Validar", "Testar a instalação" and the `conferir` job of "Segurança do catálogo" (on pull requests) have no gate and do not write to the repository.
-R5. Order to turn on: switch the npm trusted publishing to `Howlks/specialist-gerenciador` + `lancar-versao.yml`, create `SA_NPM`; with the repository public and Pages on (both done) and the domain moved to this repository (verified for the Howlks organization, removed from `HerbertJulio/specialist-manutencao`, set here; `docs/PUBLISHING.md`, "Move the domain"), create `SA_AUTOMACAO`.
+R5. Order to turn on: switch the npm trusted publishing to `Howlks/specialist-gerenciador` + `lancar-versao.yml`, create `SA_NPM` (both done); with the repository public and Pages on (both done) and the domain moved to this repository (verified for the Howlks organization, removed from `HerbertJulio/specialist-manutencao`, set here; `docs/PUBLISHING.md`, "Move the domain"), create `SA_AUTOMACAO`.
 
 **Secrets**
 R6. `GITHUB_TOKEN` (automatic): used by every workflow that writes or reads the API.
