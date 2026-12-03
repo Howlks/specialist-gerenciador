@@ -87,12 +87,26 @@ export interface FindResult {
 }
 
 const lower = (s: unknown) => noAccents(String(s ?? '').toLowerCase())
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * A table word matches at the start of a word of the text: `arte` in "arte digital", not in "parte".
+ * A trailing space in the table also asks for the end of the word (`'mod '` is only "mod").
+ */
+export function wordStart(w: string): RegExp {
+  const end = /\s$/.test(w) ? '(?![a-z0-9])' : ''
+  return new RegExp('(?:^|[^a-z0-9])' + escapeRegExp(lower(w).trim()) + end)
+}
+
+const tests = (table: Readonly<Record<string, readonly string[]>>) => Object.entries(table).map(([k, ws]) => [k, ws.map(wordStart)] as const)
+const SYNONYM_TESTS = tests(SYNONYMS)
+const THEME_TESTS = tests(THEME_SYNONYMS)
 
 function categoryPoints(g: string) {
   const score: Record<string, number> = {}
-  for (const [c, ws] of Object.entries(SYNONYMS)) for (const w of ws) if (g.includes(noAccents(w))) score[c] = (score[c] || 0) + (CATEGORY_WEIGHT[c] || 1)
+  for (const [c, ts] of SYNONYM_TESTS) for (const t of ts) if (t.test(g)) score[c] = (score[c] || 0) + (CATEGORY_WEIGHT[c] || 1)
   const tema: Record<string, number> = {}
-  for (const [k, ws] of Object.entries(THEME_SYNONYMS)) for (const w of ws) if (g.includes(w)) tema[k] = Math.min(3, (tema[k] || 0) + 0.75)
+  for (const [k, ts] of THEME_TESTS) for (const t of ts) if (t.test(g)) tema[k] = Math.min(3, (tema[k] || 0) + 0.75)
   return { score, tema }
 }
 
@@ -100,9 +114,11 @@ export function findPack<I extends FindPackItem, P extends FindPackPack>(goal: s
   const g = ' ' + lower(goal) + ' '
   const { score, tema } = categoryPoints(g)
   const stems = [...new Set(g.split(/[^a-z0-9]+/).filter((w) => (w.length > 3 || SHORT_WORDS.has(w)) && !STOP_WORDS.has(w)).map((w) => w.slice(0, 5)))]
+  // a stem counts when a word of the compared text starts with it (stems only have a-z and 0-9)
+  const stemTests = stems.map((w) => new RegExp('(?:^|[^a-z0-9])' + w))
   const hits = (s: string) => {
     const t = lower(s)
-    return stems.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0)
+    return stemTests.reduce((n, r) => n + (r.test(t) ? 1 : 0), 0)
   }
   const byId = new Map(op.items.map((m) => [m.id, m]))
   const packs = op.packs

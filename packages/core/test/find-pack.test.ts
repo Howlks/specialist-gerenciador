@@ -1,6 +1,6 @@
 // "Ache o seu pack" with a small catalog: the pack that matches the words, the other items and nothing at all.
 import { describe, expect, it } from 'vitest'
-import { findPack, type FindPackItem, type FindPackOptions, type FindPackPack } from '../src/find-pack.ts'
+import { findPack, wordStart, type FindPackItem, type FindPackOptions, type FindPackPack } from '../src/find-pack.ts'
 
 const item = (id: string, x: Partial<FindPackItem>): FindPackItem => ({ id, name: id, kind: 'mcp', cats: [], gh: { estrelas: 1000 }, ...x })
 const ITEMS: FindPackItem[] = [
@@ -43,5 +43,18 @@ describe('find your pack', () => {
 
   it('finds nothing when no word matches', () => {
     expect(findPack('xyzzy qwerty', options())).toEqual({ pack: '', ids: [] })
+  })
+
+  it('matches at the start of a word, not inside one', () => {
+    expect(wordStart('arte').test(' uma parte ')).toBe(false)
+    expect(wordStart('arte').test(' arte digital ')).toBe(true)
+    expect(wordStart('narr').test(' narrar ')).toBe(true)
+    expect(wordStart('mod ').test(' mods ')).toBe(false)
+    expect(wordStart('mod ').test(' um mod ')).toBe(true)
+    expect(wordStart(' 3d').test(' jogo 3d ')).toBe(true)
+    // "arte" (images) inside "parte" and "tema" (mods) inside "sistema" no longer pull those categories
+    const items = [item('art-tool', { cats: ['img'] }), item('theme-tool', { cats: ['mods'] })]
+    expect(findPack('quero ver uma parte do sistema', options({ items, packs: [] })).ids).toEqual([])
+    expect(findPack('quero uma arte com tema escuro', options({ items, packs: [] })).ids).toEqual(['art-tool', 'theme-tool'])
   })
 })

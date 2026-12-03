@@ -13,8 +13,8 @@ The rule lives in the core package (`packages/core/src/find-pack.ts`); the site 
 R1. Text with fewer than 3 characters, after trimming the spaces at the ends, shows a warning and does not search.
 R2. The text is read without accents and in lowercase. It works in Portuguese and in English.
 R3. Stems: the text is split on everything that is not `a-z` or `0-9` (a digit counts as a letter). A word with 4 characters or more goes in, except the `STOP_WORDS` list. 3-character exceptions: `apk`, `api`, `ctf`. This limit only applies to stems, not to synonyms (R5).
-R4. Each stem is cut to its first 5 characters and counts when it appears as a fragment of the compared text.
-R5. There is a synonym table per category (`SYNONYMS`) and another per pack theme (`THEME_SYNONYMS`). They match by fragment on the whole text, with no length limit: `dev`, `bug`, `app` and `3d` count. Some terms carry a space to ask for a standalone word, such as `' dub '` and `'mod '`.
+R4. Each stem is cut to its first 5 characters and counts when a word of the compared text starts with it (`narr` counts in "narrar", `arte` does not count in "parte").
+R5. There is a synonym table per category (`SYNONYMS`) and another per pack theme (`THEME_SYNONYMS`). They match at the start of a word of the text, with no length limit: `dev`, `bug`, `app` and `3d` count. A term with a trailing space also asks for the end of the word, such as `' dub '` and `'mod '`; a leading space changes nothing.
 R6. Pack score: stems in the name, goal and tagline (PT and EN) are worth 2 per hit; in the theme name (PT and EN), 1.5; plus the theme points (R16); stems in the item names, 1; the average of the category points of the pack items, times 1.5.
 R7. Only a pack with 1.5 points or more goes in. The highest score wins; on a tie, the one that comes first in the catalog.
 R8. Extra items: outside the chosen pack, with 500 stars or more (`limiteEstrelas` of the catalog) or of type `mod`.
@@ -32,8 +32,9 @@ R18. The item name closes the window and opens its drawer. With the window close
 ## Files
 
 - `packages/core/src/find-pack.ts:8-47` — tables `SYNONYMS`, `CATEGORY_WEIGHT`, `THEME_SYNONYMS`, `STOP_WORDS` and `SHORT_WORDS`
-- `packages/core/src/find-pack.ts:91` — `categoryPoints`, category and theme points
-- `packages/core/src/find-pack.ts:99` — `findPack`, stems and scoring of packs and items
+- `packages/core/src/find-pack.ts:96` — `wordStart`, a table word at the start of a word of the text
+- `packages/core/src/find-pack.ts:105` — `categoryPoints`, category and theme points
+- `packages/core/src/find-pack.ts:113` — `findPack`, stems and scoring of packs and items
 - `apps/web/src/features/find-pack/find.ts:11` — `findPack`, the site's catalog, names, verdict and seal passed to the core
 - `apps/web/src/features/find-pack/FindCard.tsx:23` — result: pack, items and Plugar
 - `apps/web/src/features/find-pack/FindCard.tsx:69` — field, ideas, warning and window
@@ -42,9 +43,9 @@ R18. The item name closes the window and opens its drawer. With the window close
 
 - `apps/web/test/logic.test.ts:196` — with the real catalog: right pack in both languages, extra items outside the pack and nothing when nothing matches
 - `packages/core/test/find-pack.test.ts:29` — with a small catalog: the pack in both languages, items outside the pack, the star limit, the `risco` penalty and nothing found
+- `packages/core/test/find-pack.test.ts:48` — a word matches only at the start of a word: `arte` not in "parte", `tema` not in "sistema", `'mod '` not in "mods"
 - No test of the weights, the tie-breaks or the result window.
 
 ## Known failures
 
-- The synonym tables are fixed in the code (`packages/core/src/find-pack.ts:8-47`). A new theme only matches by name (`packages/core/src/find-pack.ts:115`). A new category does not match even by name: the category label in the catalog is never compared (`packages/core/src/find-pack.ts:93` and `packages/core/src/find-pack.ts:111`). Today the 18 categories and the 7 themes of `catalog/catalog.json` have an entry in the tables.
-- Everything matches by fragment, not by whole word (`packages/core/src/find-pack.ts:93`, `:95` and `:105`). This gives false positives: `arte` (img) in "parte", `tema` (mods) in "sistema".
+- The synonym tables are fixed in the code (`packages/core/src/find-pack.ts:8-47`). A new theme only matches by name (`packages/core/src/find-pack.ts:131`). A new category does not match even by name: the category label in the catalog is never compared (`packages/core/src/find-pack.ts:107` and `packages/core/src/find-pack.ts:127`). Today the 18 categories and the 7 themes of `catalog/catalog.json` have an entry in the tables.
