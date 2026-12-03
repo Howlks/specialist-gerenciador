@@ -15,7 +15,7 @@ import { demoChangelog, demoPrevious } from './versions'
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Scenarios for the screenshots: ?cenario=conta,atualizacao,limpo (limpo: no sponsorship, affiliate or Pro, as the app ships today) */
+/** Scenarios for the screenshots: ?cenario=conta,atualizacao,limpo (limpo: no affiliate) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('cenario')?.split(',').includes(name) ?? false
 /** Version offered in the `atualizacao` scenario: the next minor of the app version, always higher than it. */
 const nextVersion = (v: string) => {
