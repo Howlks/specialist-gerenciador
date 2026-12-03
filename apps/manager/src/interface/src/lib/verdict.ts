@@ -10,7 +10,7 @@ export type VerdictKind = 'ok' | 'slow' | 'no' | 'none' | 'addon'
 export interface Verdict {
   k: VerdictKind
   t: string
-  /** The item whose requirements decide (`req.from`): the drawer says "Depende do <nome>". */
+  /** The item that `req.from` points to, when the catalog has it: the drawer says "Depende do <nome>". */
   from?: CatalogItem
 }
 

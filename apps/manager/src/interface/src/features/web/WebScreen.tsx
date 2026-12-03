@@ -9,7 +9,7 @@ import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
 import s from './Web.module.css'
 
-/** Disabled on this PC: still offered for the web, which is a separate account (R16), with the mark so it is not a surprise. */
+/** Disabled on this PC: still offered for the web, which is a separate account (on-the-web.md R14), with the mark so it is not a surprise. */
 function OffTag({ off }: { off: boolean }) {
   const { t } = useI18n()
   if (!off) return null
