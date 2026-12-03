@@ -1,6 +1,8 @@
 // Common pieces of the legal pages (terms, privacy, transparency and security), generated at build
 // from data/config.json. Changing the responsible party, the e-mail or the CNPJ there updates every page.
 import publicCourses from '../../../../../catalog/cursos.json'
+import { normalizeRepo } from '@/features/community/submit'
+import { buildPublicConfig } from '@/lib/config'
 import { TEXTS, hasKey } from '@/lib/i18n/texts'
 import { PAGES } from '@/lib/pages'
 
@@ -13,6 +15,7 @@ export interface LegalConfig {
   comunidade?: { repositorio?: string; giscus?: { repo?: string; repoId?: string; categoria?: string; categoriaId?: string } }
   cursos?: { supabaseUrl?: string; login?: string[] }
   conta?: { googleClientIdWeb?: string; googleClientIdDesktop?: string }
+  apoio?: { githubSponsors?: string; pix?: { chave?: string }; outros?: unknown[] }
 }
 
 export interface PublicCourse {
@@ -42,10 +45,46 @@ export const text = (key: string, lang: 'pt' | 'en') => {
   return String((lang === 'en' && pair[1]) || pair[0])
 }
 
-/** Optional sections change the count: the <h2> titles are numbered again, in the order they appear. */
+/**
+ * Optional sections change the count: the <h2> titles are numbered again, in the order they appear. A cross-reference
+ * is written as {{ref:<id>}} and becomes the final number of the <h2 id="<id>">, so it never points to the wrong section.
+ */
 export const renumber = (html: string) => {
   let n = 0
-  return html.replace(/<h2>\d+\. /g, () => `<h2>${++n}. `)
+  const numbers = new Map<string, number>()
+  const numbered = html.replace(/<h2( id="([\w-]+)")?>\d+\. /g, (_, attr: string | undefined, id: string | undefined) => {
+    n++
+    if (id) numbers.set(id, n)
+    return `<h2${attr ?? ''}>${n}. `
+  })
+  return numbered.replace(/\{\{ref:([\w-]+)\}\}/g, (_, id: string) => {
+    const target = numbers.get(id)
+    if (!target) throw new Error(`Legal page: the cross-reference {{ref:${id}}} has no section with that id.`)
+    return String(target)
+  })
+}
+
+/** Host of the site (from marca.url), as the agent passages name it. */
+export const siteHost = (cfg: LegalConfig) => {
+  try {
+    return new URL(String(cfg.marca.url || '')).hostname || 'specialistagent.com.br'
+  } catch {
+    return 'specialistagent.com.br'
+  }
+}
+
+/** The support channels turned on in `apoio`, with the same rules as the site (`buildPublicConfig`). */
+export function supportChannels(cfg: LegalConfig) {
+  const a = buildPublicConfig({ apoio: cfg.apoio }).apoio
+  return { sponsors: !!a.githubSponsors, pix: !!a.pix.chave, others: a.outros.length > 0 }
+}
+
+/** The names of the support channels turned on, for a sentence: "GitHub Sponsors e Pix"; empty with none. */
+export function supportNames(cfg: LegalConfig, lang: 'pt' | 'en') {
+  const s = supportChannels(cfg)
+  const names = [s.sponsors && 'GitHub Sponsors', s.pix && 'Pix', s.others && (lang === 'en' ? 'other ways' : 'outros meios')].filter(Boolean) as string[]
+  const and = lang === 'en' ? ' and ' : ' e '
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')}${and}${names[names.length - 1]}` : names.join('')
 }
 
 /** The student area only exists when Supabase is configured; video and purchase depend on the courses. */
@@ -95,7 +134,20 @@ export function responsibleParty(cfg: LegalConfig, lang: 'pt' | 'en') {
   return parts.join(', ')
 }
 
+/**
+ * The contact: the e-mail from the config or, with none, "pelos canais do projeto no GitHub", linked to the issues of
+ * the community repository (community R12).
+ */
 export function contact(cfg: LegalConfig, lang: 'pt' | 'en') {
   const email = cfg.responsavel?.email
-  return email ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : UI[lang].contato
+  if (email) return `<a href="mailto:${esc(email)}">${esc(email)}</a>`
+  return `<a href="https://github.com/${esc(normalizeRepo(cfg.comunidade?.repositorio))}/issues">${UI[lang].contato}</a>`
+}
+
+/**
+ * The contact inside a sentence: the e-mail after its preposition ("em", "para", "at") or, with no e-mail, the
+ * channels text, which carries its own ("pelos canais…", "through the…").
+ */
+export function contactPhrase(cfg: LegalConfig, lang: 'pt' | 'en', preposition: string) {
+  return cfg.responsavel?.email ? `${preposition} ${contact(cfg, lang)}` : contact(cfg, lang)
 }

@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
 import { Notice } from '@/components/Notice'
 import { Icon } from '@/components/Icon'
-import { SECURITY_COLOR, findings, orderedChecks, shortCommit, securityDate, checkStatus, findingLevel, securityLevel, reviewNote, findingText } from './security'
+import { SECURITY_COLOR, findings, orderedChecks, shortCommit, securityDate, checkStatus, findingLevel, securityLevel, reviewNote, findingText, summaryKey } from './security'
 import s from './SecuritySection.module.css'
 
 function FindingsList({ lista }: { lista: SecurityFinding[] }) {
@@ -16,6 +16,8 @@ function FindingsList({ lista }: { lista: SecurityFinding[] }) {
       {lista.map((a, i) => {
         const nv = findingLevel(a)
         const file = typeof a.arquivo === 'string' ? a.arquivo.trim() : ''
+        const pkg = typeof a.pacote === 'string' ? a.pacote.trim() : ''
+        const advisories = Array.isArray(a.falhas) ? a.falhas.filter((x): x is string => typeof x === 'string' && !!x.trim()).slice(0, 5) : []
         return (
           <li key={`${a.id}-${i}`} className={[s.ach, nv !== 'atencao' && s[nv]].filter(Boolean).join(' ')}>
             <span>
@@ -23,6 +25,17 @@ function FindingsList({ lista }: { lista: SecurityFinding[] }) {
               {findingText(a, T)}
             </span>
             {file && <code>{file}</code>}
+            {pkg && <code>{pkg}</code>}
+            {advisories.length > 0 && (
+              <span>
+                {advisories.map((x, j) => (
+                  <span key={x}>
+                    {j > 0 && ', '}
+                    <code>{x}</code>
+                  </span>
+                ))}
+              </span>
+            )}
           </li>
         )
       })}
@@ -43,7 +56,7 @@ export function SecuritySection({ item }: { item: Item }) {
     <div className={s.secao}>
       <h3 className="h4">{T.t('seg.h')}</h3>
       <div className={s.caixa} style={{ '--vc': SECURITY_COLOR[k] } as CSSProperties}>
-        <b>{T.t(`seg.sum.${k}`)}</b>
+        <b>{T.t(summaryKey(item) || `seg.sum.${k}`)}</b>
         {d && <span>{v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })}</span>}
       </div>
       {note && (

@@ -50,7 +50,7 @@ R20. The page goes into the footer (`foot.product`), the tab title and `sitemap.
 - `packages/cli/src/commands/skill.ts` (new) — R11 to R15; `packages/cli/src/args.ts:9`, `:11`, `:35`, `:62`, `:68` and `packages/cli/src/run.ts:54` — command, aliases and `--de`; `packages/cli/src/help.ts:219` — help
 - `apps/gerenciador/src/agente/skill.ts` (new), `apps/gerenciador/src/agente/rpc.ts` and `apps/gerenciador/src/shared/api.ts:22` — `skillPrever` and `skillInstalar` (R16, R17)
 - `apps/gerenciador/src/interface/src/features/criar/` (new), `apps/gerenciador/src/interface/src/features/shell/views.ts:13`, `apps/gerenciador/src/interface/src/features/shell/Sidebar.tsx:11`, `apps/gerenciador/src/interface/src/state/store.ts:26`, `apps/gerenciador/src/interface/src/api/demo/index.ts`, `apps/gerenciador/src/interface/src/i18n/pt/base.ts` and `apps/gerenciador/src/interface/src/i18n/en/base.ts` — screen, menu, demo and `criar.*` texts (R18)
-- `apps/web/src/features/create-skill/` and `apps/web/src/app/(site)/criar-skill/page.tsx` (new), `apps/web/src/lib/i18n/texts/create-skill.ts` (new, wired in `index.ts`), `apps/web/src/features/layout/Footer.tsx:36`, `apps/web/src/features/layout/PageTitle.tsx:9`, `apps/web/src/features/files/public-files.ts:19` — page, text, footer, title and sitemap (R19, R20)
+- `apps/web/src/features/create-skill/` and `apps/web/src/app/(site)/criar-skill/page.tsx` (new), `apps/web/src/lib/i18n/texts/create-skill.ts` (new, wired in `index.ts`), `apps/web/src/features/layout/Footer.tsx:36`, `apps/web/src/features/layout/PageTitle.tsx:9`, `apps/web/src/features/files/public-files.ts:20` — page, text, footer, title and sitemap (R19, R20)
 - `CONTRIBUTING.md:13`, `docs/CURATION.md:11` — the paragraph that points to the page (R20)
 
 ## Tests

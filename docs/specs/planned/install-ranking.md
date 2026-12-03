@@ -54,7 +54,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 - `scripts/public-catalog.mjs` and `scripts/data.mjs` — `inst` in the public catalog (R12)
 - `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:116`, `packages/core/src/filters.ts:25`, `:247`, `:477` and `filter-texts.ts:73` — `inst` field and order (R13 to R15)
 - `apps/web/src/features/explore/Explore.tsx:100`, `apps/web/src/features/packs/Packs.tsx:77`, `apps/web/src/features/drawer/Trust.tsx:18`, `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:151` and `apps/gerenciador/src/interface/src/features/drawer/CatalogDetails.tsx:53` — selectors and number (R16, R17)
-- `apps/web/src/features/legal/app.ts:10`, `transparency.ts:54`, `apps/web/src/features/legal/security.ts:108`, `privacy.ts` and `apps/web/src/lib/i18n/texts/support.ts:38`, `apps/web/src/lib/i18n/texts/home.ts:76` — texts (R18)
+- `apps/web/src/features/legal/app.ts:13`, `transparency.ts:56`, `apps/web/src/features/legal/security.ts:119`, `privacy.ts` and `apps/web/src/lib/i18n/texts/support.ts:38`, `apps/web/src/lib/i18n/texts/home.ts:76` — texts (R18)
 - `apps/conector/src/contagem.ts` (new) — routes, limit and counter per id, behind a `Contador` interface with an in-memory version (R19 to R23)
 
 ## Tests
@@ -72,7 +72,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 - The site is static, with no project server to keep the count (`operations/site-publishing-and-maintenance.md`).
 - The `settings` call already requires the window key for every setting (`manager/window-confirmation.md` R1): `contar: true` is already covered. R2 here leaves `contar: false` without the key, and today's code requires the key in that case too. `apps/gerenciador/src/agente/rpc.ts:221`
 - The Action's `git add` lists the files one by one: `data/instalacoes.json` would be left out of the commit. `.github/workflows/atualizar-catalogo.yml:52`
-- Five texts say there is no telemetry. `apps/web/src/features/legal/app.ts:10`, `apps/web/src/features/legal/transparency.ts:54`, `apps/web/src/features/legal/security.ts:108`, `apps/web/src/lib/i18n/texts/support.ts:38`, `apps/web/src/lib/i18n/texts/home.ts:76`
+- Five texts say there is no telemetry. `apps/web/src/features/legal/app.ts:13`, `apps/web/src/features/legal/transparency.ts:56`, `apps/web/src/features/legal/security.ts:119`, `apps/web/src/lib/i18n/texts/support.ts:38`, `apps/web/src/lib/i18n/texts/home.ts:76`
 - Without `CONTAGEM_URL`, the Settings option turns on and nothing happens, and the screen does not warn (R8).
 - The R21 limit does not see who sends: a slow script can still inflate an id; R12 only hides small numbers. suspected: the Worker hosting records IP in its own log, outside the code (R20).
 - Outside this spec: replacing the fixed "Os mais instalados" list with `inst` changes `manager/installed-screen.md` R19; its own spec, once there is data.

@@ -39,7 +39,7 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 ## Files
 
 - `data/avaliacoes.json` (new) — the evaluations; `scripts/avaliacoes.mjs` (new) — `validarAvaliacoes` (R2, R3) and `montarNota` (R5)
-- `scripts/data.mjs:38` — adds the evaluations check; `:48` — reads the optional file; `:41` — passes to the public catalog
+- `scripts/data.mjs:61` — adds the evaluations check; `:48` — reads the optional file; `:41` — passes to the public catalog
 - `scripts/public-catalog.mjs:37` — puts `nota` on each item; `scripts/validate.mjs:159` — refuses `nota` in the edited catalog (R4)
 - `packages/core/src/nota.ts` (new) — type `Nota`, `notaDoItem` (R6) and the token change (R12)
 - `packages/core/src/filters.ts:25` — `SORT_ORDERS`; `:147` — attributes; `:391` — `Filter`; `:437` — `failedRules`; `:472` — `comparator`; `:524` — `activeFilterCount`; `:554` and `:571` — URL
@@ -47,7 +47,7 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 - `apps/web/src/features/media/Score.tsx` (new) — section; `apps/web/src/features/drawer/ItemDrawer.tsx:65` — where it goes, after `Preview`
 - `apps/web/src/features/explore/FilterPanel.tsx:111` — filter; `apps/web/src/features/packs/Packs.tsx:77` — removes the `nota` order
 - `apps/gerenciador/src/interface/src/features/midia/Midia.tsx:13` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
-- `apps/web/src/lib/catalog/types.ts:115` and `apps/gerenciador/src/shared/catalog.ts:51` — the item's `nota?` field
+- `apps/web/src/lib/catalog/types.ts:118` and `apps/gerenciador/src/shared/catalog.ts:51` — the item's `nota?` field
 
 ## Tests
 

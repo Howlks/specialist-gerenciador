@@ -46,6 +46,18 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html).toContain('application/ld+json')
     expect(html).not.toMatch(/Plugaí|Pacotaí|sem fins lucrativos/i)
   })
+  it('each route page has its own canonical, alternates and og:url (not the home page\'s)', () => {
+    const html = read('explorar.html')
+    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/explorar"`)
+    expect(html).toContain(`hrefLang="en" href="${config.marca.url}/explorar?lang=en"`)
+    expect(html).toContain(`<meta property="og:url" content="${config.marca.url}/explorar"`)
+    expect(html).toContain(`<meta property="og:title" content="Explorar · ${config.marca.nome}"`)
+  })
+  it('the 404 has the content policy and the brand name from the config in its title', () => {
+    const html = read('404.html')
+    expect(html).toContain('http-equiv="Content-Security-Policy"')
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Página não encontrada · Page not found · ${config.marca.nome}`)
+  })
   it('legal pages in both languages, linked to each other', () => {
     expect(read('terms.html')).toContain('<html lang="en"')
     expect(read('privacy.html')).toContain('Privacy policy')

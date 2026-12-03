@@ -14,7 +14,7 @@ import { detectOS, parseGPU } from '@/features/my-pc/gpu'
 import { pcIsKnown, shortPc, longPc } from '@/features/my-pc/pc'
 import { verdict, packVerdict } from '@/features/my-pc/verdict'
 import { changeField } from '@/features/my-pc/PCDialog'
-import { securityLevel, withRisk, checkStatus } from '@/features/security/security'
+import { securityLevel, withRisk, checkStatus, summaryKey } from '@/features/security/security'
 import { contextInfo, forInstall, resolveSetup } from '@/features/setup/resolve'
 import { youTubeId, tutorialLink } from '@/features/setup/youtube'
 import { hashRoute } from '@/features/layout/UrlEffects'
@@ -155,6 +155,14 @@ describe('Explore, setup and security', () => {
     expect(withRisk([{ ...base, seg: { nivel: 'risco' } }, base])).toHaveLength(1)
     expect(checkStatus({ id: 'oficial', ok: false })).toBe('na')
     expect(checkStatus({ id: 'conteudo', ok: false })).toBe('no')
+  })
+  it('the summary says the curation set the level when its review changed it (security-and-seals R4)', () => {
+    const base = itemById('superpowers')!
+    expect(summaryKey({ ...base, seg: { nivel: 'ok', revisado: { nivel: 'risco' } } })).toBe('seg.sum.rev.risco')
+    expect(summaryKey({ ...base, seg: { nivel: 'risco', revisado: { nivel: 'ok', nota: 'Engano' } } })).toBe('seg.sum.rev.ok')
+    expect(summaryKey({ ...base, seg: { nivel: 'risco', revisado: { nivel: 'risco' } } })).toBe('seg.sum.risco')
+    expect(summaryKey({ ...base, seg: { nivel: 'atencao' } })).toBe('seg.sum.atencao')
+    expect(summaryKey({ ...base, seg: undefined })).toBe('')
   })
   it('YouTube: only a YouTube id or link', () => {
     expect(youTubeId('https://youtu.be/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ')

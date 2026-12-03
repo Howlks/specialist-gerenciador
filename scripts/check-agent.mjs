@@ -5,7 +5,7 @@
 //              the single-use entry code works, and the shortcuts, the autostart, the specialist-agent:// links and
 //              (Windows) the bin folder in the user PATH exist;
 //   --node=proprio: the installer downloaded its own Node, and the running agent and the terminal command use it;
-//   --node=sistema: the installer accepted the system Node (did not download another), and the running agent uses it;
+//   --node=sistema: the same, with a usable system Node on the PATH: the agent and the terminal command do not use it;
 //   --removido: after "agente remover --tudo", the whole ~/.specialist-agent is gone, and no shortcut, autostart, link
 //              registration, PATH entry or open port is left.
 import { execFileSync } from "node:child_process";
@@ -161,16 +161,19 @@ if (expectedNode) {
   const nodeFolder = join(ROOT, "node");
   const own = join(nodeFolder, os === "win" ? "node.exe" : join("bin", "node"));
   const exe = executable(s?.pid);
-  if (expectedNode === "proprio") {
-    ok(existsSync(own), `o instalador baixou o Node próprio (${own})`);
-    ok(!!exe && equal(exe, real(own)), `o agente no ar usa o Node próprio (${exe || "não achei o processo"})`);
-    const command = os === "win" ? join(ROOT, "bin", "specialist-agent.cmd") : join(HOME, ".local", "bin", "specialist-agent");
-    const text = existsSync(command) ? readFileSync(command, "utf8") : "";
-    const nodeInCommand = join(".specialist-agent", "node", os === "win" ? "node.exe" : join("bin", "node"));
-    ok(text.includes(nodeInCommand), `o comando no terminal usa o Node próprio (${command})`);
-  } else {
-    ok(!existsSync(nodeFolder), "o instalador aceitou o Node do sistema (não baixou o próprio)");
-    ok(!!exe && !inside(exe, real(ROOT)) && !inside(exe, ROOT), `o agente no ar usa o Node do sistema (${exe || "não achei o processo"})`);
+  // The installer always uses its own Node (site/installers.md R3): both values check that, and "sistema" also checks
+  // that the usable system Node on the PATH (the Node 24 running this script) was not used.
+  ok(existsSync(own), `o instalador baixou o Node próprio (${own})`);
+  ok(!!exe && equal(exe, real(own)), `o agente no ar usa o Node próprio (${exe || "não achei o processo"})`);
+  const command = os === "win" ? join(ROOT, "bin", "specialist-agent.cmd") : join(HOME, ".local", "bin", "specialist-agent");
+  const text = existsSync(command) ? readFileSync(command, "utf8") : "";
+  const nodeInCommand = join(".specialist-agent", "node", os === "win" ? "node.exe" : join("bin", "node"));
+  ok(text.includes(nodeInCommand), `o comando no terminal usa o Node próprio (${command})`);
+  if (expectedNode === "sistema") {
+    const systemNode = real(process.execPath);
+    ok(!inside(systemNode, real(ROOT)) && !inside(systemNode, ROOT), `this check runs on the system Node (${systemNode})`);
+    ok(!!exe && !equal(exe, systemNode), `the running agent does not use the system Node on the PATH (${systemNode})`);
+    ok(!text.includes(systemNode), `the terminal command does not use the system Node on the PATH (${command})`);
   }
 }
 
