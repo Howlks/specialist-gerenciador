@@ -45,7 +45,7 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 
 ## Known failures
 
-- The verdict rule is copied in the window and drifts from the core. Mac with no RAM entered: the core returns `none` ("Informe a memória do Mac" (Enter your Mac's memory), `packages/core/src/hardware.ts:251`); the window computes memory 0 and returns `no` or the CPU verdict (`apps/gerenciador/src/interface/src/lib/verdict.ts:22`). So "Roda no meu PC" (Runs on my PC) drops items that the core would not drop.
+- The verdict rule is copied in the window and drifts from the core. Mac with no RAM entered: the core returns `none` ("Informe a memória do Mac" (Enter your Mac's memory), `packages/core/src/hardware.ts:282`); the window computes memory 0 and returns `no` or the CPU verdict (`apps/gerenciador/src/interface/src/lib/verdict.ts:22`). So "Roda no meu PC" (Runs on my PC) drops items that the core would not drop.
 - The security seal only informs. An item with `risco` installs through the same button: the plan only asks for confirmation for advanced use (`apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:41`).
 - `#descobrir` is lost when entering through `/entrar`: the server cuts the `#` from the destination (`apps/gerenciador/src/agente/servidor.ts:347`; see `session-and-window-key.md`).
 - A checked value whose count drops to 0 is enabled and disabled at the same time: it cannot be unchecked, only through "Limpar tudo" (Clear all) (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:138`).

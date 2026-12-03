@@ -4,6 +4,7 @@
 
 ## What it does
 Detects the user's computer in the browser and says, for each item, whether it runs on that PC.
+The verdict rule is the core's (`verdictCode` in `packages/core/src/hardware.ts`); the site turns each code into its own texts in Portuguese and English.
 The user can correct the data by hand. Nothing leaves the browser.
 The GPU tables live in `packages/core/src/hardware.ts` (`GPU_TABLES`), shared with the terminal, and need a new row per generation.
 
@@ -39,7 +40,8 @@ R27. A GPU name with an Apple chip number (`M1` to `M9`, the core's `APPLE_CHIP`
 ## Files
 - `apps/web/src/features/my-pc/detection.ts:25` — automatic detection
 - `apps/web/src/features/my-pc/gpu.ts:47` — reading the GPU name and notes, with the core's `GPU_TABLES`
-- `apps/web/src/features/my-pc/verdict.ts:38` — verdict; `:60` pack summary
+- `packages/core/src/hardware.ts:265` — `verdictCode`, the verdict rule (R11 to R19, R25), shared with the terminal
+- `apps/web/src/features/my-pc/verdict.ts:27` — `TEXTS`, the site's title and text for each verdict code; `:53` `verdict`; `:60` pack summary
 - `apps/web/src/features/my-pc/PCDialog.tsx:20` — change a field by hand; `:39` — `withDetection`, detect again
 - `apps/web/src/features/my-pc/usePC.ts:23` — detection on page open
 - `apps/web/src/features/my-pc/pc.ts:6` — known PC and short and long descriptions
@@ -48,10 +50,11 @@ R27. A GPU name with an Apple chip number (`M1` to `M9`, the core's `APPLE_CHIP`
 ## Tests
 - `apps/web/test/logic.test.ts` — GPU name (3060 note), same rules as the core, known cases, pack summary, short description, change by hand
 - `apps/web/test/logic.test.ts:106` — every model of the core GPU tables read with the core memory and the two-size note; `M6` is Apple and "Apple GPU" alone is not (R27)
+- `apps/web/test/logic.test.ts:126` — every catalog item on 7 PCs (phone, Mac without RAM and unknown PC included): the same verdict and the same Portuguese texts as the core
 - `apps/web/test/components.test.tsx:207` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
-- No test of detection on page open, of `addon` with `req.from`, or of the phone in the verdict.
+- `packages/core/test/core.test.ts:250` — the phone (R25) and the `req.from` chain in the core
+- No test of detection on page open or of `addon` with `req.from`.
 
 ## Known failures
 - Detection is an estimate: a browser that hides the GPU name leaves the PC as "não sei" ("I don't know").
-- The verdict is duplicated in `apps/web/src/features/my-pc/verdict.ts:38` and `packages/core/src/hardware.ts:237`, against the AGENTS.md rule of keeping business rules only in the core. Only the parity test (`apps/web/test/logic.test.ts:126`) keeps the two equal, and it does not test the phone: the core does not have the case of `my-pc/verdict.ts:46`.
 - The long PC description has no spec (`apps/web/src/features/my-pc/pc.ts:23`).

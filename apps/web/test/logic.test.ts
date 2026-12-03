@@ -14,7 +14,7 @@ import { filterEntries, emptyFilter } from '@specialist-agent/core/filters'
 import { ITEM_ENTRIES, fromSaved, toSave } from '@/features/explore/filters'
 import { detectOS, parseGPU } from '@/features/my-pc/gpu'
 import { pcIsKnown, shortPc, longPc } from '@/features/my-pc/pc'
-import { verdict, packVerdict } from '@/features/my-pc/verdict'
+import { corePC, verdict, packVerdict } from '@/features/my-pc/verdict'
 import { changeField } from '@/features/my-pc/PCDialog'
 import { securityLevel, withRisk, checkStatus } from '@/features/security/security'
 import { contextInfo, forInstall, resolveSetup } from '@/features/setup/resolve'
@@ -123,12 +123,19 @@ describe('My PC and verdict', () => {
     expect(parseGPU('Apple M6 Max').brand).toBe('apple')
     expect(parseGPU('Apple GPU').brand).toBe('')
   })
-  it('same rules as the core package', () => {
-    const cases = [pc({ os: 'win', brand: 'nvidia', vram: '8', ram: '16' }), pc({ os: 'mac', brand: 'apple', ram: '16' }), pc({ os: 'linux', brand: 'amd', vram: '0', ram: '8' }), pc({})]
+  it('same rules as the core package, with the same Portuguese texts', () => {
+    const byId = Object.fromEntries(ITEMS.map((x) => [x.id, x])) as never
+    const cases = [pc({ os: 'win', brand: 'nvidia', vram: '8', ram: '16' }), pc({ os: 'mac', brand: 'apple', ram: '16' }), pc({ os: 'mac', brand: 'apple' }), pc({ os: 'linux', brand: 'amd', vram: '0', ram: '8' }), pc({ os: 'win', brand: 'intel', vram: '0' }), pc({}), pc({ os: 'mobile' })]
     for (const p of cases) {
-      const toCore = { os: p.os || undefined, brand: p.brand, vram: p.vram === '' ? null : Number(p.vram), ram: p.ram === '' ? null : Number(p.ram) }
-      expect(pcIsKnown(p)).toBe(corePcKnown(toCore as never))
-      for (const m of ITEMS) expect([m.id, verdict(m, p, PT).k]).toEqual([m.id, coreVerdict(m as never, toCore as never, Object.fromEntries(ITEMS.map((x) => [x.id, x])) as never).k])
+      const toCore = corePC(p)
+      expect(pcIsKnown(p)).toBe(corePcKnown(toCore))
+      for (const m of ITEMS) {
+        const site = verdict(m, p, PT)
+        const core = coreVerdict(m as never, toCore, byId)
+        // the phone text says that only the setup is built on the site; the terminal never sees a phone
+        if (site.t === PT.t('vd.pcT')) expect([m.id, site.k, core.k, core.t]).toEqual([m.id, 'none', 'none', 'Abra no computador'])
+        else expect([m.id, site.k, site.t, site.d]).toEqual([m.id, core.k, core.t, core.d])
+      }
     }
   })
   it('known cases', () => {

@@ -231,37 +231,89 @@ export function applyOverrides<T extends PC>(pc: T, { gpu, vram, ram }: Override
   return out
 }
 
-export const pcKnown = (pc: Partial<PC> | null | undefined): boolean => !!(pc && pc.brand) && (pc.vram != null || pc.brand === 'apple')
+export const pcKnown = (pc: { brand?: string; vram?: number | null } | null | undefined): boolean => !!(pc && pc.brand) && (pc.vram != null || pc.brand === 'apple')
 
-/** Says whether the item runs well on the computer. */
-export function verdict(m: Pick<CatalogItem, 'req' | 'os' | 'env' | 'note'>, pc: Partial<PC> | null | undefined, byId?: Record<string, CatalogItem>): Verdict {
+/** Why an item gets its verdict. Each app turns the code into its own text (Portuguese here, translation keys on the site). */
+export type VerdictCode = 'mobile' | 'os' | 'osWsl' | 'addon' | 'any' | 'cfg' | 'macRam' | 'cpuFast' | 'cpu' | 'brand' | 'min' | 'minMac' | 'lim' | 'ram' | 'ok'
+
+/** What the verdict reads of an item. */
+export interface VerdictItem {
+  name?: string
+  env: readonly string[]
+  os?: Partial<Record<OS, number | boolean>>
+  note?: string
+  req?: { from?: string; v?: number; r?: number; ram?: number; gpu?: string; cpu?: number | boolean; cpuFast?: number | boolean }
+}
+
+/** The computer as the verdict reads it. `mobile` (a phone) only comes from the site. */
+export type VerdictPC = Omit<Partial<PC>, 'os'> & { os?: OS | 'mobile' }
+
+export interface VerdictReason<I extends VerdictItem = VerdictItem> {
+  k: Verdict['k']
+  code: VerdictCode
+  /**
+   * For the texts: `os` the system without a version; `v` the minimum video memory (1 GB when the item has none);
+   * `r` and `ram` the recommended video memory and RAM (0 when missing); `nvidia` the item asks for an NVIDIA card;
+   * `ramUnknown` the RAM is not known.
+   */
+  params: { os?: OS; v?: number; r?: number; ram?: number; nvidia?: boolean; ramUnknown?: boolean }
+  /** The items whose verdict this one inherits through `req.from`, the nearest first. */
+  from: I[]
+}
+
+/** Says whether the item runs well on the computer, and why. The one rule of the terminal, the MCP connector and the site. */
+export function verdictCode<I extends VerdictItem>(m: I, pc: VerdictPC | null | undefined, byId?: (id: string) => I | undefined): VerdictReason<I> {
   const r = m.req || {}
-  if (r.from && byId && byId[r.from]) {
-    const base = byId[r.from]!
-    const v = verdict(base, pc, byId)
-    return { k: v.k, t: v.t, d: 'Depende do ' + base.name + '. ' + v.d }
+  const base = r.from ? byId?.(r.from) : undefined
+  if (base) {
+    const v = verdictCode(base, pc, byId)
+    return { ...v, from: [base, ...v.from] }
   }
-  const os = pc && pc.os
-  if (os && m.os && !m.os[os]) return { k: 'no', t: 'Sem versão para ' + OS_NAMES[os], d: 'Este projeto não roda em ' + OS_NAMES[os] + (os === 'win' && /WSL/.test(String(m.note || '')) ? ', só pelo WSL.' : '.') }
-  if (!m.env.includes('app')) return { k: 'addon', t: 'Funciona em qualquer PC', d: 'Quem faz o trabalho pesado é o Claude.' }
-  if (!r.v && !r.r) return { k: 'ok', t: 'Roda em qualquer PC', d: 'Não depende da placa de vídeo.' }
-  if (!pc || !pcKnown(pc)) return { k: 'none', t: 'Configure seu PC para saber', d: 'Ideal: placa com ' + r.r + ' GB' + (r.gpu === 'nvidia' ? ' NVIDIA' : '') + ' e ' + r.ram + ' GB de RAM.' }
+  const reason = (k: Verdict['k'], code: VerdictCode, params: VerdictReason['params'] = {}): VerdictReason<I> => ({ k, code, params, from: [] })
+  const os = pc?.os
+  // a phone does not run programs: only the setup is built there
+  if (os === 'mobile' && m.env.includes('app')) return reason('none', 'mobile')
+  if (os && os !== 'mobile' && m.os && !m.os[os]) return reason('no', os === 'win' && /WSL/.test(String(m.note || '')) ? 'osWsl' : 'os', { os })
+  if (!m.env.includes('app')) return reason('addon', 'addon')
+  if (!r.v && !r.r) return reason('ok', 'any')
+  if (!pc || !pcKnown(pc)) return reason('none', 'cfg', { r: r.r || 0, ram: r.ram || 0, nvidia: r.gpu === 'nvidia' })
   const b = pc.brand
   const ram = pc.ram == null ? null : +pc.ram
-  if (b === 'apple' && ram === null) return { k: 'none', t: 'Informe a memória do Mac', d: 'No Mac, a placa usa a memória do sistema.' }
+  if (b === 'apple' && ram === null) return reason('none', 'macRam')
   const v = b === 'apple' ? Math.floor(ram! * 0.65) : Number(pc.vram)
   const okBrand = r.gpu === 'any' || (r.gpu === 'nvidia' && b === 'nvidia') || (r.gpu === 'nv+apple' && (b === 'nvidia' || b === 'apple'))
-  const cpuRes: Verdict = r.cpuFast
-    ? { k: 'ok', t: 'Roda bem até sem placa', d: 'É leve e usa o processador.' }
-    : { k: 'slow', t: 'Roda, mas devagar', d: 'Vai usar o processador. Serve para testar e para trechos curtos.' }
-  if (!okBrand) return r.cpu ? cpuRes : { k: 'no', t: 'Não roda bem no seu PC', d: r.gpu === 'nvidia' ? 'Precisa de placa NVIDIA.' : 'Precisa de placa NVIDIA ou Mac com chip Apple.' }
-  if (v < (r.v || 1)) {
-    if (r.cpu) return cpuRes
-    return { k: 'no', t: 'Não roda no seu PC', d: 'Pede pelo menos ' + (r.v || 1) + ' GB de placa' + (b === 'apple' ? ' (no Mac, a memória é dividida com o sistema)' : '') + '.' }
-  }
-  if (v < (r.r ?? 0)) return { k: 'slow', t: 'Roda, mas no limite', d: 'Funciona em modo econômico. O ideal são ' + r.r + ' GB de placa.' }
-  if (ram !== null && ram < (r.ram ?? 0)) return { k: 'slow', t: 'Roda, mas a RAM é pouca', d: 'O ideal são ' + r.ram + ' GB de RAM.' }
-  return { k: 'ok', t: 'Roda bem no seu PC', d: 'Sua máquina atende ao recomendado.' + (ram === null ? ' Informe a RAM para conferir tudo.' : '') }
+  const onCpu = r.cpuFast ? reason('ok', 'cpuFast') : reason('slow', 'cpu')
+  if (!okBrand) return r.cpu ? onCpu : reason('no', 'brand', { nvidia: r.gpu === 'nvidia' })
+  if (v < (r.v || 1)) return r.cpu ? onCpu : reason('no', b === 'apple' ? 'minMac' : 'min', { v: r.v || 1 })
+  if (v < (r.r || 0)) return reason('slow', 'lim', { r: r.r || 0 })
+  if (ram !== null && ram < (r.ram || 0)) return reason('slow', 'ram', { ram: r.ram || 0 })
+  return reason('ok', 'ok', { ramUnknown: ram === null })
+}
+
+/** The Portuguese texts of the terminal and the MCP connector, by code. */
+const VERDICT_TEXTS: Record<VerdictCode, (p: VerdictReason['params']) => [string, string]> = {
+  mobile: () => ['Abra no computador', 'Os programas rodam no PC.'],
+  os: (p) => ['Sem versão para ' + OS_NAMES[p.os!], 'Este projeto não roda em ' + OS_NAMES[p.os!] + '.'],
+  osWsl: (p) => ['Sem versão para ' + OS_NAMES[p.os!], 'Este projeto não roda em ' + OS_NAMES[p.os!] + ', só pelo WSL.'],
+  addon: () => ['Funciona em qualquer PC', 'Quem faz o trabalho pesado é o Claude.'],
+  any: () => ['Roda em qualquer PC', 'Não depende da placa de vídeo.'],
+  cfg: (p) => ['Configure seu PC para saber', 'Ideal: placa com ' + p.r + ' GB' + (p.nvidia ? ' NVIDIA' : '') + ' e ' + p.ram + ' GB de RAM.'],
+  macRam: () => ['Informe a memória do Mac', 'No Mac, a placa usa a memória do sistema.'],
+  cpuFast: () => ['Roda bem até sem placa', 'É leve e usa o processador.'],
+  cpu: () => ['Roda, mas devagar', 'Vai usar o processador. Serve para testar e para trechos curtos.'],
+  brand: (p) => ['Não roda bem no seu PC', p.nvidia ? 'Precisa de placa NVIDIA.' : 'Precisa de placa NVIDIA ou Mac com chip Apple.'],
+  min: (p) => ['Não roda no seu PC', 'Pede pelo menos ' + p.v + ' GB de placa.'],
+  minMac: (p) => ['Não roda no seu PC', 'Pede pelo menos ' + p.v + ' GB de placa (no Mac, a memória é dividida com o sistema).'],
+  lim: (p) => ['Roda, mas no limite', 'Funciona em modo econômico. O ideal são ' + p.r + ' GB de placa.'],
+  ram: (p) => ['Roda, mas a RAM é pouca', 'O ideal são ' + p.ram + ' GB de RAM.'],
+  ok: (p) => ['Roda bem no seu PC', 'Sua máquina atende ao recomendado.' + (p.ramUnknown ? ' Informe a RAM para conferir tudo.' : '')],
+}
+
+/** Says whether the item runs well on the computer, with the Portuguese texts of the terminal and the MCP connector. */
+export function verdict(m: Pick<CatalogItem, 'req' | 'os' | 'env' | 'note'>, pc: VerdictPC | null | undefined, byId?: Record<string, CatalogItem>): Verdict {
+  const v = verdictCode<VerdictItem>(m, pc, byId ? (id) => byId[id] : undefined)
+  const [t, d] = VERDICT_TEXTS[v.code](v.params)
+  return { k: v.k, t, d: v.from.map((b) => 'Depende do ' + b.name + '. ').join('') + d }
 }
 
 /** {TORCH} becomes "cuda" with an NVIDIA GPU on Windows or Linux; otherwise "cpu". */
