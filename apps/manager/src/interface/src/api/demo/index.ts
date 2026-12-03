@@ -1,0 +1,196 @@
+// Demo mode: the same window, with sample data, for the browser preview, screenshots and tests.
+// In the real app the local agent answers, through the HTTP API (api/http.ts); this file is not even in the app build.
+import { normalizeCatalog } from '@specialist-agent/core/catalog'
+import { applyOverrides } from '@specialist-agent/core/hardware'
+import catalogJson from '@repo/catalog/catalog.json'
+import desktopPkg from '@repo/apps/manager/package.json'
+import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
+import type { Catalog } from '../../../../shared/catalog'
+import type { AccountState, AppUpdateState, Entry, Lang, Registry, ScanState, WebRecord } from '../../../../shared/types'
+import { createDemoAccount } from './account'
+import { browserLang, browserOS, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
+import { createDemoJobs, demoPlan } from './jobs'
+import { demoChangelog, demoPrevious } from './versions'
+
+const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** Scenarios for the screenshots: ?cenario=conta,atualizacao,limpo (limpo: no sponsorship, affiliate or Pro, as the app ships today) */
+const scenario = (name: string) => new URLSearchParams(location.search).get('cenario')?.split(',').includes(name) ?? false
+/** Version offered in the `atualizacao` scenario: the next minor of the app version, always higher than it. */
+const nextVersion = (v: string) => {
+  const [maj = 0, min = 0] = v.split(/[.-]/).map(Number)
+  return `${maj}.${min + 1}.0`
+}
+
+export function createDemoApi(): SaApi {
+  const cat = normalizeCatalog(structuredClone(catalogJson) as unknown as Catalog) as Catalog
+  const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
+  const autoLang: Lang = browserLang()
+  const os = browserOS()
+  const settings = demoSettings()
+  const paths = demoPaths(os)
+  const lang = () => (settings.lang === 'auto' ? autoLang : settings.lang)
+  const listeners: { [E in SaEvent]?: ((d: SaEvents[E]) => void)[] } = {}
+  const emit = <E extends SaEvent>(ev: E, data: SaEvents[E]) => (listeners[ev] || []).forEach((f) => f(data))
+  const entries: Entry[] = demoEntries(byId, os, paths)
+  const statuses = demoStatuses(entries, settings.lastCheck || '')
+  const usage = demoUsage()
+  const hw = demoHardware(os)
+  // The GPU entered in My PC on top of the sample one, as the agent does.
+  const withGpu = () => (settings.placa && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.placa) } : hw)
+  const registry: Registry = { versao: 1, items: {} }
+  let web: WebRecord[] = []
+  let update: AppUpdateState = scenario('atualizacao') ? { status: 'ready', version: nextVersion(desktopPkg.version), percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
+  const previous = demoPrevious(entries)
+  const ignored: Record<string, string> = {}
+  const withIgnored = () => Object.fromEntries(Object.entries(statuses).map(([k, s]) => [k, ignored[k] && s.status === 'atualizar' && s.latest === ignored[k] ? { ...s, status: 'atualizado' as const, ignored: ignored[k] } : s]))
+  const state = (): ScanState => ({ entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck })
+  const jobs = createDemoJobs((j) => emit('job', j), autoLang)
+  const account = createDemoAccount((a: AccountState) => emit('account', a), () => entries, scenario('conta'))
+  const find = (key: string) => entries.find((e) => e.key === key)
+  const en = () => autoLang === 'en'
+  const done = (fn: () => void) => () => {
+    fn()
+    emit('state', state())
+  }
+
+  return {
+    boot: async () => ({ version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('limpo') ? { ...demoFeed(autoLang), afiliados: {} } : demoFeed(autoLang), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }),
+    scan: async () => state(),
+    check: async () => {
+      for (let k = 1; k <= entries.length; k += 3) {
+        emit('progress', { kind: 'check', done: Math.min(k, entries.length), total: entries.length })
+        await wait(120)
+      }
+      settings.lastCheck = new Date().toISOString()
+      return state()
+    },
+    plan: async (ids) => demoPlan(ids, cat, byId, os, lang(), paths.base, hw),
+    install: async (ids) => {
+      const p = demoPlan(ids, cat, byId, os, lang(), paths.base, hw)
+      const n = p.items.length
+      const title = en() ? `Install ${n} item${n === 1 ? '' : 's'}` : `Instalar ${n} ${n === 1 ? 'item' : 'itens'}`
+      return jobs.run('install', title, p.steps, ids, done(() => {
+        for (const i of p.items) {
+          if (i.status === 'skip' || entries.some((e) => e.itemId === i.id)) continue
+          const m = byId[i.id]!
+          const managed = MANAGED.includes(m.kind)
+          const source = m.kind === 'mcp' ? 'mcp' : m.kind === 'skill' ? 'skill' : managed ? 'plugin' : 'program'
+          const e: Entry = { key: 'demo:' + i.id, source, id: i.id, itemId: i.id, kind: m.kind, name: m.name, enabled: managed ? true : null, installedAt: new Date().toISOString(), inventory: { skills: [], commands: [], agents: [], mcp: [] }, can: { toggle: managed, update: true, remove: true, open: false } }
+          entries.push(e)
+          statuses[e.key] = { status: 'atualizado', checkedAt: new Date().toISOString() }
+        }
+        account.refresh()
+      }))
+    },
+    update: async (keys) => {
+      const list = keys.map(find).filter((e): e is Entry => !!e)
+      const steps = list.flatMap((e) => [{ k: 'header' as const, key: e.key, label: e.name }, { k: 'exec' as const, file: e.source === 'plugin' ? 'claude' : 'git', args: e.source === 'plugin' ? ['plugin', 'update', e.id] : ['pull', '--ff-only'] }])
+      const title = list.length === 1 ? (en() ? 'Update ' : 'Atualizar ') + list[0]!.name : en() ? `Update ${list.length} items` : `Atualizar ${list.length} itens`
+      return jobs.run('update', title, steps, keys, done(() => {
+        for (const e of list) {
+          if (statuses[e.key]?.latest) e.version = statuses[e.key]!.latest
+          statuses[e.key] = { status: 'atualizado', checkedAt: new Date().toISOString() }
+        }
+      }))
+    },
+    toggle: async (key, on) => {
+      const e = find(key)
+      if (!e) return null
+      const title = (on ? (en() ? 'Enable ' : 'Ativar ') : en() ? 'Disable ' : 'Desativar ') + e.name
+      return jobs.run(on ? 'enable' : 'disable', title, [{ k: 'header', key, label: e.name }, { k: 'exec', file: 'claude', args: ['plugin', on ? 'enable' : 'disable', e.id] }], [key], done(() => (e.enabled = !!on)))
+    },
+    remove: async (key) => {
+      const e = find(key)
+      if (!e) return null
+      return jobs.run('remove', (en() ? 'Remove ' : 'Remover ') + e.name, [{ k: 'header', key, label: e.name }, { k: 'exec', file: 'claude', args: ['plugin', 'uninstall', e.id] }], [key], done(() => {
+        const i = entries.indexOf(e)
+        if (i >= 0) entries.splice(i, 1)
+        account.refresh()
+      }))
+    },
+    rollback: async (key) => {
+      const e = find(key)
+      const v = previous[key]
+      if (!e || !v) return null
+      const step = v.how === 'git' ? { k: 'exec' as const, file: 'git', args: ['-C', e.path || '', 'reset', '--keep', v.commit || ''] } : { k: 'open' as const, url: `https://github.com/${v.repo}/releases?q=${v.version}&expanded=true`, label: e.name }
+      return jobs.run('rollback', (en() ? 'Roll back ' : 'Voltar a versão de ') + e.name, [{ k: 'header', key, label: e.name }, step], [key], done(() => {
+        if (v.commit) e.commit = v.commit.slice(0, 7)
+        if (v.version) e.version = v.version
+        delete previous[key]
+      }))
+    },
+    ignoreVersion: async (key, version) => {
+      if (version) ignored[key] = version
+      else delete ignored[key]
+      emit('state', state())
+      return state()
+    },
+    changelog: async (key) => demoChangelog(find(key), statuses[key], lang()),
+    cancel: async (id) => jobs.cancel(id),
+    answer: async () => true,
+    clearJobs: async () => jobs.clear(),
+    usage: async () => usage,
+    hw: async () => withGpu(),
+    details: async (key) => {
+      const e = find(key)
+      if (e?.source === 'plugin') return { tokens: 180 + (e.inventory?.skills.length || 0) * 95 }
+      return e?.tokens ? { tokens: e.tokens } : null
+    },
+    settings: async (patch) => {
+      Object.assign(settings, patch)
+      if (patch.placa !== undefined) emit('hw', withGpu())
+      return { settings: { ...settings }, lang: lang(), paths }
+    },
+    mark: async (id, on) => {
+      if (on) registry.items[id] = { at: new Date().toISOString(), via: 'mark' }
+      else delete registry.items[id]
+      const m = byId[id]
+      if (on && m && !entries.some((e) => e.itemId === id)) entries.push({ key: 'manual:' + id, source: 'manual', id, itemId: id, kind: m.kind, name: m.name, enabled: null, marked: true, can: { toggle: false, update: false, remove: true, open: false } })
+      emit('state', state())
+      return { ...registry }
+    },
+    open: async (t) => {
+      if ('url' in t && /^https?:/.test(t.url)) window.open(t.url, '_blank', 'noopener')
+      return true
+    },
+    copy: async (text) => {
+      await navigator.clipboard?.writeText(text).catch(() => undefined)
+      return true
+    },
+    pickFolder: async () => null,
+    decode: async () => null,
+    dismissRequest: async () => null,
+    // "Na web" in the demo: keeps it only in memory, with no real file
+    webList: async () => web.slice(),
+    webExport: async (key) => {
+      const e = find(key)
+      const names = !e ? [] : e.source === 'skill' ? [e.id] : e.source === 'plugin' ? e.inventory?.skills || [] : []
+      if (!e || !names.length) return { ok: false, code: 'sem-skill' }
+      const folder = paths.base + paths.sep + 'Para a web'
+      const files = names.map((n) => ({ name: n, file: folder + paths.sep + n + '.zip', size: 4096 + n.length * 911 }))
+      web = [{ key, name: e.name, itemId: e.itemId || null, files, at: new Date().toISOString() }, ...web.filter((w) => w.key !== key)]
+      return { ok: true, files, folder }
+    },
+    webForget: async (key) => {
+      web = web.filter((w) => w.key !== key)
+      return web.slice()
+    },
+    updateCheck: async () => {
+      update = { ...update, status: update.status === 'ready' ? 'ready' : 'latest' }
+      return update
+    },
+    updateDownload: async () => update,
+    updateInstall: async () => true,
+    ...account.calls,
+    on(ev, fn) {
+      const list = (listeners[ev] ||= []) as ((d: SaEvents[typeof ev]) => void)[]
+      list.push(fn)
+      return () => {
+        const i = list.indexOf(fn)
+        if (i >= 0) list.splice(i, 1)
+      }
+    },
+  }
+}

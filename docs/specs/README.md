@@ -31,7 +31,7 @@ Up to about 60 lines. Past that, the feature is two features.
 ## Areas
 
 - `site/`: the static site (`apps/web`).
-- `manager/`: the local agent and the window (`apps/gerenciador`).
+- `manager/`: the local agent and the window (`apps/manager`).
 - `core/`: the shared rules, the terminal, sync and the plugin (`packages/core`, `packages/cli`, `packages/sync`, `plugins/`).
 - `operations/`: the catalog, security and publishing (`scripts/`, `.github/`, `data/`).
 - `planned/`: what has no code yet.
@@ -41,7 +41,7 @@ Up to about 60 lines. Past that, the feature is two features.
 The `planned/` specs, by stage. Each stage delivers a bit of each front (program, security, learning and community), and the next one only starts once the previous one is live. Within a stage, the list order applies. Several specs repeat the same open decision: answer it once and fix all of them before building.
 
 0. **Open without danger:** no planned spec. The data loss and confirmation fixes are already in the code and in each feature's spec; the remaining defects are in the issues with the `bug` label, and each fix changes the feature's spec. The publishing roadmap is in [PUBLISHING.md](../PUBLISHING.md) and [COMMUNITY.md](../COMMUNITY.md).
-1. **Create and share:** [pack page](planned/pack-page.md), [shared pack](planned/shared-pack.md), [pack cover](planned/pack-cover.md), [numbers dashboard](planned/numbers-dashboard.md), [weekly newsletter](planned/weekly-newsletter.md) and [Discord notifications](planned/discord-notifications.md).
+1. **Create and share:** [pack page](planned/pack-page.md), [item page](planned/item-page.md), [shared pack](planned/shared-pack.md), [pack cover](planned/pack-cover.md), [numbers dashboard](planned/numbers-dashboard.md), [weekly newsletter](planned/weekly-newsletter.md) and [Discord notifications](planned/discord-notifications.md).
 2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](planned/full-catalog-scan.md), [security report](planned/security-report.md), [ecosystem report](planned/ecosystem-report.md), [agents in the catalog](planned/agents-in-catalog.md), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](planned/reference-setups.md).
 3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [guides and tips](planned/guides-and-tips.md), [the AI explains the item](planned/ai-explains-item.md), [shared profiles](planned/shared-profiles.md), [profiles screen](planned/profiles-screen.md), [profile showcase](planned/profile-showcase.md), [community tips](planned/community-tips.md), [system tips](planned/system-tips.md), [create a skill](planned/create-skill.md), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](planned/cache-cost-warning.md).
 4. **Each AI and teams:** [manager across all AIs](planned/manager-across-ais.md), [manage Cursor and Codex](planned/manage-cursor-and-codex.md), [more AIs and manifest](planned/more-ais-and-manifest.md), [install from the web](planned/install-from-web.md), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
@@ -54,26 +54,26 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 ### site (21)
 
 - [Browser local state](site/local-state.md)
-- [Community](site/community.md) — partial
+- [Community](site/community.md)
 - [Explore and filters](site/explore-and-filters.md)
 - [Find your pack](site/find-your-pack.md)
 - [Google account on the site](site/site-google-account.md)
 - [Installers (`instalar.ps1` and `instalar.sh`)](site/installers.md)
 - [Item drawer](site/item-drawer.md)
 - [Language](site/language.md)
-- [Legal pages and terms](site/legal-pages.md) — partial
+- [Legal pages and terms](site/legal-pages.md)
 - [Maintenance mode](site/maintenance-mode.md)
 - [My PC and verdict](site/my-pc-and-verdict.md)
 - [My setup](site/my-setup.md)
-- [One click (`specialist-agent://` links)](site/one-click.md) — partial
+- [One click (`specialist-agent://` links)](site/one-click.md)
 - [Packs](site/packs.md)
-- [Preview and creator videos](site/preview-and-videos.md) — partial
+- [Preview and creator videos](site/preview-and-videos.md)
 - [Routes and static export](site/routes-and-static-export.md)
-- [Scripts and .zip in the browser](site/scripts-and-zip.md) — partial
-- [Security seal and README seal](site/security-and-seals.md) — partial
-- [SEO (title, canonical, sitemap)](site/seo.md) — partial
+- [Scripts and .zip in the browser](site/scripts-and-zip.md)
+- [Security seal and README seal](site/security-and-seals.md)
+- [SEO (title, canonical, sitemap)](site/seo.md)
 - [Setup code and sharing](site/setup-code-and-sharing.md)
-- [Support (Pix and GitHub Sponsors)](site/support.md) — partial
+- [Support (Pix and GitHub Sponsors)](site/support.md)
 
 ### manager (25)
 
@@ -133,7 +133,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 
 ### operations (11)
 
-- [Catalog security](operations/catalog-security.md) — partial
+- [Catalog security](operations/catalog-security.md)
 - [Catalog validation](operations/catalog-validation.md)
 - [Community showcase](operations/community-showcase.md) — partial
 - [Curation and discovery](operations/curation-and-discovery.md)
@@ -145,7 +145,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Supply chain of the project itself](operations/supply-chain.md) — partial
 - [Versioning and release](operations/versioning-and-release.md)
 
-### planned (39)
+### planned (40)
 
 - [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [Agents in the catalog](planned/agents-in-catalog.md): The catalog gets agents as an item kind: an agent file that the AI calls for a task, such as reviewing, testing or designing.
@@ -161,6 +161,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Guides and tips: how it works, is it safe, how the big ones do it](planned/guides-and-tips.md): Before installing or enabling, the user reads in plain words what the item is, how it works, what changes on their computer and what the security check read and did not read.
 - [Hosted connector](planned/hosted-connector.md): An MCP connector over HTTP lets the AI search the catalog and read skills without installing anything.
 - [Install from the web](planned/install-from-web.md): Lets the user put skills, plugins and connectors into their AI from the site, without the manager.
+- [Item page](planned/item-page.md): Each catalog item gets its own static page, `/itens/<id>`, with its own title, description, canonical and sitemap entry.
 - [Manage Cursor and Codex](planned/manage-cursor-and-codex.md): Completes what `manager-across-ais.md` left: after reading the skills and connectors of Cursor and Codex, the user enables, disables, removes and installs in them, through the window and the terminal, and sees the weight of each one in tokens.
 - [Manager across all AIs](planned/manager-across-ais.md): The manager starts to see Cursor and Codex, besides Claude Code.
 - [More AIs and project manifest](planned/more-ais-and-manifest.md): Prepares the context controller for more AIs and makes a project's setup reproducible.

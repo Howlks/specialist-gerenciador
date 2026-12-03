@@ -1,0 +1,105 @@
+// The contract between the manager window and the local agent.
+// Each function becomes POST /api/chamar/<name> (body: the argument list); each event arrives through GET /api/eventos (SSE).
+import type { Catalog } from './catalog.ts'
+import type {
+  AccountState,
+  AppUpdateState,
+  BootData,
+  Changelog,
+  Feed,
+  Hardware,
+  Job,
+  OpenTarget,
+  Plan,
+  PlanRequest,
+  Progress,
+  Registry,
+  ScanState,
+  Settings,
+  SettingsResult,
+  UsageByDays,
+  WebExportResult,
+  WebRecord,
+} from './types.ts'
+
+export interface SaCalls {
+  boot(): Promise<BootData>
+  scan(): Promise<ScanState>
+  check(): Promise<ScanState>
+  plan(ids: string[]): Promise<Plan>
+  /** warningsRead: the read-the-warnings check from the plan box; without it, an advanced-use plan fails with `avisos`. */
+  install(ids: string[], warningsRead?: boolean): Promise<Job | null>
+  update(keys: string[]): Promise<Job | null>
+  toggle(key: string, on: boolean): Promise<Job | null>
+  remove(key: string): Promise<Job | null>
+  /** Goes back to the version stored before the last update. */
+  rollback(key: string): Promise<Job | null>
+  /** Skips the version (or, with null, warns again). */
+  ignoreVersion(key: string, version: string | null): Promise<ScanState>
+  /** What's new of the update: version notes or compare link. */
+  changelog(key: string): Promise<Changelog | null>
+  cancel(id: string): Promise<boolean>
+  answer(id: string, value: string | null): Promise<boolean>
+  clearJobs(): Promise<Job[]>
+  usage(refresh: boolean): Promise<UsageByDays | null>
+  hw(refresh: boolean): Promise<Hardware | null>
+  details(key: string): Promise<{ tokens: number | null; text?: string } | null>
+  settings(patch: Partial<Settings>): Promise<SettingsResult>
+  mark(id: string, on: boolean): Promise<Registry | null>
+  open(target: OpenTarget): Promise<boolean>
+  copy(text: string): Promise<boolean>
+  pickFolder(): Promise<string | null>
+  decode(code: string): Promise<string[] | null>
+  dismissRequest(): Promise<null>
+  webList(): Promise<WebRecord[]>
+  webExport(key: string): Promise<WebExportResult>
+  webForget(key: string): Promise<WebRecord[]>
+  updateCheck(): Promise<AppUpdateState>
+  updateDownload(): Promise<AppUpdateState>
+  updateInstall(): Promise<boolean>
+  accountLogin(): Promise<AccountState>
+  accountCancel(): Promise<AccountState>
+  accountLogout(): Promise<AccountState>
+  accountSync(): Promise<AccountState>
+  /** The window regained focus: the agent syncs if the last sync is more than 2 minutes old. */
+  accountFocus(): Promise<AccountState>
+  accountErase(): Promise<AccountState>
+  accountDismiss(itemId: string): Promise<AccountState>
+}
+
+export interface SaEvents {
+  state: ScanState
+  job: Job
+  /** The whole job list, when jobs leave it ("Limpar"): all windows replace the one they have. */
+  jobs: Job[]
+  progress: Progress
+  hw: Hardware | null
+  usage: UsageByDays | null
+  /** null: the pending request is gone (confirmed or discarded). */
+  request: PlanRequest | null
+  catalog: Catalog
+  feed: Feed
+  update: AppUpdateState
+  account: AccountState
+}
+
+export type SaEvent = keyof SaEvents
+
+export interface SaApi extends SaCalls {
+  on<E extends SaEvent>(event: E, fn: (data: SaEvents[E]) => void): () => void
+  /** Window without the key: asks the agent to open another one through the entry path, where it can confirm. */
+  pedirJanela?(): Promise<void>
+}
+
+// One name more or less here is a compile error.
+const CALL_NAMES: Record<keyof SaCalls, true> = {
+  boot: true, scan: true, check: true, plan: true, install: true, update: true, toggle: true, remove: true, rollback: true, ignoreVersion: true, changelog: true, cancel: true,
+  answer: true, clearJobs: true, usage: true, hw: true, details: true, settings: true, mark: true, open: true, copy: true,
+  pickFolder: true, decode: true, dismissRequest: true, webList: true, webExport: true, webForget: true,
+  updateCheck: true, updateDownload: true, updateInstall: true,
+  accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
+}
+export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
+
+export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'catalog', 'feed', 'update', 'account'] as const satisfies readonly SaEvent[]
+

@@ -45,11 +45,11 @@ R17. `app.marketplaceAberto` in `data/config.json` (only `true` counts; empty, m
 
 ## Files
 
-- `scripts/data.mjs:57` — also writes `.claude-plugin/marketplace.json` (R1)
-- `data/catalogo.json`, `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:67` and `scripts/validate.mjs:151` — fields `plugin`, `skills` and `mcp` and their validation
-- `data/config.json:51` and `apps/web/src/lib/config.ts:61` — `app.marketplaceAberto` (R17)
+- `scripts/data.mjs:108` — also writes `.claude-plugin/marketplace.json` (R1)
+- `data/catalogo.json`, `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:67` and `scripts/validate.mjs:205` — fields `plugin`, `skills` and `mcp` and their validation
+- `data/config.json:50` and `apps/web/src/lib/config.ts:67` — `app.marketplaceAberto` (R17)
 - new: `packages/core/src/web-install.ts` — offer, marketplace and path per AI
-- `apps/web/src/lib/state.ts:89` — the `ia` field; new: `apps/web/src/features/app/InstallWithAI.tsx` — AI choice and path; `apps/web/src/features/app/AppLinks.tsx:34` — the `gerenciador` button (R16)
+- `apps/web/src/lib/state.ts:89` — the `ia` field; new: `apps/web/src/features/app/InstallWithAI.tsx` — AI choice and path; `apps/web/src/features/app/AppLinks.tsx:35` — the `gerenciador` button (R16)
 - `.github/workflows/validar.yml:25` — `claude plugin validate` step
 - `.github/workflows/publicar-site.yml:50` and new: `scripts/zip-skills.mjs` — skill `.zip` and index
 
@@ -66,7 +66,7 @@ R17. `app.marketplaceAberto` in `data/config.json` (only `true` counts; empty, m
 - `seg.commit` has 12 hex (`scripts/security.mjs:198`), and the `sha` of a Claude Code plugin source only accepts the full commit, in 40 lowercase hex: nothing is offerable before R1 of `planned/security-phase-2.md`. Order: phase 2 R1, this spec, then the plugin part of phase 2 R2; `operations/catalog-security.md` R13 changes together. Claude Code version 2.1.29 has neither `sha` nor `git-subdir`: the `github` source only has `repo` and `ref`, and the `ref` goes to `git clone --branch`, which does not accept a commit (suspected: there the `sha` is discarded with no error and the plugin comes from the default branch). 2.1.325 has both.
 - The plugin name, the source marketplace and the skill folders only exist in the text of `i.c`: `antislop` installs `antislopui@antislopui` (`data/catalogo.json:645`), `ida-mcp` comes from another repository (`data/catalogo.json:6489`) and `phaser` uses `--skill '*'` in the engine repository (`data/catalogo.json:6235`). `anthropic-skills` installs two plugins (`data/catalogo.json:265`) and stays out, because `plugin` is a single one. `core/catalog-format.md` R4 changes with R12 to R14. Suspected: whoever already has `claude-mem@thedotmack` (`data/catalogo.json:2460`) and installs through the generated marketplace ends up with two, the other being `claude-mem@specialist-agent`.
 - Connector only as text: `comfyui-mcp` runs `npx -y comfyui-mcp@latest` (`data/catalogo.json:597`), and `context7` (`data/catalogo.json:2569`), `unity-mcp`, `godot-ai` and `x64dbg-mcp` are `info`. Without the `mcp` field (R14), there is no Cursor or VS Code link.
-- On the site, "Instalar" opens `specialist-agent://` (`apps/web/src/features/app/AppLinks.tsx:34`) and only shows with the agent published (`apps/web/src/features/drawer/ItemDrawer.tsx:88`); `clearState` does not know `ia` (`apps/web/src/lib/state.ts:89-102`); the export checks a closed list, without `skills/` (`apps/web/scripts/post-build.mjs:32`). `site/one-click.md` R1, R2 and R12 (R16), `site/local-state.md` R1 and `site/routes-and-static-export.md` R3 and R9 change.
+- On the site, "Instalar" opens `specialist-agent://` (`apps/web/src/features/app/AppLinks.tsx:35`) and only shows with the agent published (`apps/web/src/features/drawer/ItemDrawer.tsx:88`); `clearState` does not know `ia` (`apps/web/src/lib/state.ts:89-102`); the export checks a closed list, without `skills/` (`apps/web/scripts/post-build.mjs:32`). `site/one-click.md` R1, R2 and R12 (R16), `site/local-state.md` R1 and `site/routes-and-static-export.md` R3 and R9 change.
 - `scanFile` only reads instructions, code and configuration (`scripts/security-rules.mjs:152-154`, `:180`): images, binaries, `.tsx`, `.html`, code in `tests/` or `examples/` and the other `.md` files outside `skills/`, `agents/`, `commands/` and `.claude/` would go into the R6 `.zip` unread, with the "analisado" ("analyzed") seal.
 - To confirm before building: whether `claude plugin validate` runs without sign-in; in which Claude accounts skill upload as `.zip` shows up; whether Cursor and VS Code accept the link with only `command` and `args`, or `url`.
 - Outside this spec: the hosted MCP connector, the counter and the hosting, in `planned/hosted-connector.md`.

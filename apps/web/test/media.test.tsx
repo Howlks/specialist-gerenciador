@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { videoPlayer, packVideos, videosToShow, type CreatorVideo } from '@specialist-agent/core/media'
-import { validateCatalog, validatePreview, validateVideos } from '../../../scripts/validate.mjs'
+import { MAX_PACK_VIDEOS, videoPlayer, packVideos, videosToShow, type CreatorVideo } from '@specialist-agent/core/media'
+import { publicHash, validateCatalog, validatePreview, validateVideos } from '../../../scripts/validate.mjs'
 import { itemById, packById, ITEMS, PACKS } from '@/lib/catalog'
 import { CSP_SITE } from '@/lib/csp'
 import { VideoCard, Videos } from '@/features/media/VideoCard'
@@ -43,6 +43,27 @@ describe('preview rules', () => {
     expect(errors({ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 90 } })).toMatch(/1 a 20/)
     expect(errors({ ...preview, extra: 1 })).toMatch(/não existe/)
   })
+  it('the files live in the folder named after the item or pack id (R1)', () => {
+    expect(validatePreview(preview, 'pack agencia', { tamanho: exists, id: 'agencia' })).toEqual([])
+    const elsewhere = { ...preview, depois: image('/previas/outro/depois.webp') }
+    expect(validatePreview(elsewhere, 'pack agencia', { tamanho: exists, id: 'agencia' }).join()).toMatch(/"previa.depois.src" precisa ficar em \/previas\/agencia\//)
+    expect(validatePreview(preview, 'item x', { tamanho: exists, id: 'x' }).join()).toMatch(/precisa ficar em \/previas\/x\//)
+    // The catalog passes the item id itself.
+    const cat = read('data/catalogo.json')
+    const first = cat.itens[0]
+    const withPreview = (previa: unknown) => ({ ...cat, itens: [{ ...first, previa }, ...cat.itens.slice(1)] })
+    const inFolder = { ...preview, antes: image(`/previas/${first.id}/antes.webp`), depois: image(`/previas/${first.id}/depois.webp`) }
+    const options = { estatisticas: null, tamanho: exists, conteudo: (s: string) => s }
+    expect(validateCatalog({ catalogo: withPreview(inFolder), ...options })).toEqual([])
+    expect(validateCatalog({ catalogo: withPreview(preview), ...options }).join()).toMatch(new RegExp(`item ${first.id}: "previa.antes.src" precisa ficar em /previas/${first.id}/`))
+  })
+  it('before and after with the same content under two names are the same image (R1)', () => {
+    expect(validatePreview(preview, 'pack x', { tamanho: exists, conteudo: () => 'mesmo-hash' }).join()).toMatch(/mesma imagem \(o mesmo arquivo com outro nome\)/)
+    expect(validatePreview(preview, 'pack x', { tamanho: exists, conteudo: (s: string) => s })).toEqual([])
+    expect(validatePreview(preview, 'pack x', { tamanho: exists, conteudo: () => null })).toEqual([])
+    expect(publicHash('/og.png')).toMatch(/^[0-9a-f]{64}$/)
+    expect(publicHash('/previas/nao-existe/antes.webp')).toBeNull()
+  })
 })
 
 describe('video rules', () => {
@@ -56,6 +77,19 @@ describe('video rules', () => {
     expect(validateVideos([{ ...video, verificado: undefined }], 'item x').join()).toMatch(/verificado/)
     expect(validateVideos([video, video], 'item x').join()).toMatch(/repetido/)
     expect(validateVideos([], 'item x').join()).toMatch(/lista/)
+  })
+  it('an item lists up to 6 videos, a pack up to the 4 its card shows (R11)', () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => ({ ...video, url: `https://www.youtube.com/watch?v=UtSSMs6Obq${'ABCDEFG'[i]}` }))
+    expect(MAX_PACK_VIDEOS).toBe(4)
+    expect(packVideos({ videos: many(5) }, [], 'pt')).toHaveLength(MAX_PACK_VIDEOS)
+    const cat = read('data/catalogo.json')
+    const errors = (videosOfItem: unknown, videosOfPack: unknown) => validateCatalog({
+      catalogo: { ...cat, itens: [{ ...cat.itens[0], videos: videosOfItem }, ...cat.itens.slice(1)], pacotes: [{ ...cat.pacotes[0], videos: videosOfPack }, ...cat.pacotes.slice(1)] },
+      estatisticas: null,
+    }).filter((e: string) => /"videos"/.test(e))
+    expect(errors(many(6), many(4))).toEqual([])
+    expect(errors(many(7), many(4))).toEqual([`item ${cat.itens[0].id}: "videos" precisa ser uma lista de 1 a 6 vídeos`])
+    expect(errors(many(6), many(5))).toEqual([`pack ${cat.pacotes[0].id}: "videos" precisa ser uma lista de 1 a 4 vídeos`])
   })
   it('the catalog migrated the old field and has 20 or more checked videos', () => {
     const cat = read('data/catalogo.json')

@@ -21,7 +21,7 @@ R10. "Instalar (n)" (Install (n)) is disabled with no active item.
 R11. Advanced use: an item marked `avancado`, or a marked pack that applies to the item.
 R12. A marked pack applies to an item when the item only exists in marked packs.
 R13. The plan warns about a marked pack when: it applies to some active item, or the whole pack comes in the plan (even with items already installed and skipped).
-R14. The plan's warning lists the risk of each pack from R13 and, for each active item with its own `avancado` mark, the risk and, when there is one, the network warning. An item that is advanced use only through the pack does not show in that list: the catalog does not let an item without its own mark have `risco` or `rede` (`scripts/validate.mjs:43`), so there is no network warning of it that could be missing.
+R14. The plan's warning lists the risk of each pack from R13 and, for each active item with its own `avancado` mark, the risk and, when there is one, the network warning. An item that is advanced use only through the pack does not show in that list: the catalog does not let an item without its own mark have `risco` or `rede` (`scripts/validate.mjs:55`), so there is no network warning of it that could be missing.
 R15. With any advanced-use warning, "Instalar" (Install) is only enabled after checking "li os avisos".
 R16. The item drawer shows the full warning, without the checkbox: the marked item's risk, the risk of each pack that applies to it, the network and the footer.
 R17. The pack card shows another warning: the marked pack's risk and "Tem item de uso avançado" (It has advanced-use items) with the names of the items with their own mark.
@@ -32,30 +32,30 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 
 ## Files
 
-- `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:18` — plan content
-- `apps/gerenciador/src/interface/src/features/plan/planWarnings.ts:6` — warnings text; `apps/gerenciador/src/agente/ops.ts:82` — the core warnings in the plan
-- `apps/gerenciador/src/interface/src/features/advanced/AdvancedNotice.tsx:10` — warnings of the drawer, the pack card and the plan (with the checkbox, line 55)
-- `apps/gerenciador/src/interface/src/lib/catalog.ts:13` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
-- `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
-- `apps/gerenciador/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/gerenciador/src/agente/rpc.ts:129` — `plan`; `:133` — `install`, with the "li os avisos" check
-- `apps/gerenciador/src/agente/ops.ts:56` — plan in the agent
+- `apps/manager/src/interface/src/features/plan/PlanModal.tsx:18` — plan content
+- `apps/manager/src/interface/src/features/plan/planWarnings.ts:6` — warnings text; `apps/manager/src/agent/ops.ts:82` — the core warnings in the plan
+- `apps/manager/src/interface/src/features/advanced/AdvancedNotice.tsx:10` — warnings of the drawer, the pack card and the plan (with the checkbox, line 55)
+- `apps/manager/src/interface/src/lib/catalog.ts:13` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
+- `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
+- `apps/manager/src/agent/rpc.ts:129` — `plan`; `:133` — `install`, with the "li os avisos" check
+- `apps/manager/src/agent/ops.ts:56` — plan in the agent
 
 ## Tests
 
-- `apps/gerenciador/tests/interface/app.test.tsx` — plan, confirmation and Fila (Activity); mark on the item card and checkbox in the plan; marked pack with a lone item.
-- `apps/gerenciador/tests/interface/advanced.test.ts` — advanced-use packs in the plan (whole, exclusive item, partly installed).
-- `apps/gerenciador/tests/agente/confirmacao.test.ts:166` — advanced-use `install` without the check fails with `avisos` and creates no job; with the check, it runs (R20).
-- `apps/gerenciador/tests/interface/janela.test.tsx:98` — confirming with 403 does not go to the Fila (Activity) screen, and the call carries the check (R19).
-- `apps/gerenciador/tests/interface/plano-de-instalacao.test.tsx` — risk, `none`, PyTorch and new-project warnings with the catalog's limit; the drawer's "popular" point with the limit, in both languages (R6); icon name of each prerequisite for the screen reader (R5).
-- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — the agent's plan carries the core warnings (R6).
-- `apps/gerenciador/tests/interface/pedidos-e-modais.test.tsx` — closing the plan of the pending request with source `app` discards it; the URL one does not; the one from a pending request that fails discards and the one from a click in the window does not (R21); the answer that arrives after closing does not reopen or replace another modal, and the error does not close someone else's modal (R3).
+- `apps/manager/tests/interface/app.test.tsx` — plan, confirmation and Fila (Activity); mark on the item card and checkbox in the plan; marked pack with a lone item.
+- `apps/manager/tests/interface/advanced.test.ts` — advanced-use packs in the plan (whole, exclusive item, partly installed).
+- `apps/manager/tests/agent/confirmation.test.ts:166` — advanced-use `install` without the check fails with `avisos` and creates no job; with the check, it runs (R20).
+- `apps/manager/tests/interface/window.test.tsx:98` — confirming with 403 does not go to the Fila (Activity) screen, and the call carries the check (R19).
+- `apps/manager/tests/interface/install-plan.test.tsx` — risk, `none`, PyTorch and new-project warnings with the catalog's limit; the drawer's "popular" point with the limit, in both languages (R6); icon name of each prerequisite for the screen reader (R5).
+- `apps/manager/tests/agent/install-plan.test.ts` — the agent's plan carries the core warnings (R6).
+- `apps/manager/tests/interface/requests-and-modals.test.tsx` — closing the plan of the pending request with source `app` discards it; the URL one does not; the one from a pending request that fails discards and the one from a click in the window does not (R21); the answer that arrives after closing does not reopen or replace another modal, and the error does not close someone else's modal (R3).
 - No test: drawer and pack card warnings (R16, R17).
 
 ## Known failures
 
-- The pack mark and the card warning count only items with their own mark; the item mark also counts the pack. The two rules drift apart. `apps/gerenciador/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/gerenciador/src/interface/src/lib/catalog.ts:26`
-- suspected: the agent rebuilds the plan on `install`; if the PC or the catalog changed since the plan was shown, what runs may differ from what the user saw. `apps/gerenciador/src/agente/rpc.ts:135`
-- The "carregando" (loading) modal has no way to cancel if the agent takes long. `apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:100`
+- The pack mark and the card warning count only items with their own mark; the item mark also counts the pack. The two rules drift apart. `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36`, `apps/manager/src/interface/src/lib/catalog.ts:26`
+- suspected: the agent rebuilds the plan on `install`; if the PC or the catalog changed since the plan was shown, what runs may differ from what the user saw. `apps/manager/src/agent/rpc.ts:135`
+- The "carregando" (loading) modal has no way to cancel if the agent takes long. `apps/manager/src/interface/src/features/plan/PlanModal.tsx:100`
 - The plan does not show from which commit or version each item will be installed, because nothing is pinned.
 - The plan does not show the token cost of what will go into the context.

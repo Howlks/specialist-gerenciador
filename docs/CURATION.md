@@ -43,6 +43,7 @@ On Thursday, the **Descobrir projetos** Action opens an issue with candidates. F
 | `kind` | Type: `plugin`, `mod`, `skill`, `mcp`, `app`, `lib` or `cli` |
 | `cats` | Categories (list in `categorias` at the start of the file) |
 | `env` | Where it works: `chat` (Claude in the browser), `ccweb` (Claude Code on the web), `ccpc` (Claude Code on the PC), `app` (program on the PC) |
+| `lvl` | Level: `Fácil`, `Médio` or `Avançado`, written exactly like a key of `en.niveis` (the validator refuses any other value, so the English site always translates it) |
 | `req` | GPU: `v` minimum and `r` ideal in GB, `ram` in GB, `gpu` (`nvidia`, `nv+apple` or `any`), `cpu: 1` if it runs on the processor, `cpuFast: 1` if it runs well on it |
 | `os` | Only when a system is missing, for example `{ "mac": 0 }` |
 | `need` | What the installer puts in first: `git`, `uv`, `node`, `ffmpeg`, `espeak`, `docker`, `claude` |

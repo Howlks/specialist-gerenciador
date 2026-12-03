@@ -26,17 +26,17 @@ R12. The sitemap gets one entry per pack. Every new text exists in Portuguese an
 - `apps/web/src/app/(site)/packs/[id]/page.tsx` (new) — route, `generateStaticParams` and metadata (R1, R11)
 - `apps/web/src/features/packs/PackPage.tsx` and `PackTabs.tsx` (new) — tabs, `?aba=` and keyboard (R2 to R9)
 - `apps/web/src/features/packs/PackCard.tsx:42` — link "Ver o pack" (R10)
-- `packages/core/src/media.ts:66` — `packVideos` (R4)
+- `packages/core/src/media.ts:69` — `packVideos` (R4)
 - `scripts/courses.mjs:29` and `:57` — `packs[]` in the validation and in the public file (R5)
 - `apps/web/src/lib/config.ts` — `ajuda.url` in the public config (R7)
-- `apps/web/src/features/files/public-files.ts:22` — sitemap; `apps/web/src/lib/i18n/texts/packs.ts` — texts (R12)
+- `apps/web/src/lib/seo.ts:8` — routes in the sitemap; `apps/web/src/lib/i18n/texts/packs.ts` — texts (R12)
 - `apps/web/scripts/post-build.mjs:32` — export check with the `packs/` folder (R1)
 
 ## Tests
 
 - `apps/web/test/pack-page.test.tsx` (new) — tab that disappears with no content; unknown `?aba=`; effective seal and "não lido"; courses by `packs[]`; community variations up to 6; empty `ajuda.url` and without https; keyboard on the tabs; texts without the words in R12 (R2 to R9, R12).
 - `apps/web/test/export.test.ts` — `packs/<id>.html` and `packs/<id>/index.html` for every pack (R1).
-- `apps/web/test/legal.test.ts:89` — sitemap with the packs (R12). `apps/web/test/data.test.ts` — `packs[]` with a missing or repeated id stops the build (R5).
+- `apps/web/test/legal.test.ts:160` — sitemap with the packs (R12). `apps/web/test/data.test.ts` — `packs[]` with a missing or repeated id stops the build (R5).
 
 ## Known failures
 

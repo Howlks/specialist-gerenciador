@@ -1,0 +1,314 @@
+// What the window can ask the agent. The names and types come from shared/api.ts.
+// The arguments arrive over the local network, so each one is checked before use.
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { planHasAdvanced } from '@specialist-agent/core/catalog'
+import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
+import type { SaCalls } from '../shared/api.ts'
+import type { BootData, Entry, Lang, OpenTarget, RequestAction, Settings } from '../shared/types.ts'
+import type { Account } from './account/account.ts'
+import type { SelfUpdate } from './update.ts'
+import type { FetchLike } from './catalog.ts'
+import type { Controller } from './controller.ts'
+import { type Ctx, createEnv } from './env.ts'
+import { inOperation } from './files.ts'
+import { texts } from './lang.ts'
+import type { CallContext } from './server.ts'
+import type { System } from './system.ts'
+import { type RegistryStore, type SettingsStore, onlyValidSettings } from './store.ts'
+import { unsavedWarning, whatsNew, rollbackSteps } from './versions.ts'
+
+interface RpcDeps {
+  c: Controller
+  ctx: Ctx
+  settings: SettingsStore
+  registry: RegistryStore
+  atualizacao: SelfUpdate
+  account: Account
+  sistema: System
+  /** For the version notes on GitHub. */
+  fetch?: FetchLike
+  /** Language of the system or of the browser that called. */
+  autoLang: (ctx?: CallContext) => Lang
+}
+
+type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
+
+export class ArgumentError extends Error {
+  constructor(message?: string) {
+    super(message)
+    // The server recognizes it by name (responds 400) without importing this file.
+    this.name = 'ErroArgumento'
+  }
+}
+
+/**
+ * A change requested without the window key: becomes a pending request, which the real window shows for the user
+ * to confirm. The call responds 403 "confirmar".
+ */
+export class NeedsConfirmation extends Error {
+  /** The request really was stored for the window to show (false: the user needs to redo it in the window with the key). */
+  readonly guardado: boolean
+  constructor(stored = false) {
+    super('confirmar')
+    this.name = 'PrecisaConfirmar'
+    this.guardado = stored
+  }
+}
+
+const text = (v: unknown, max = 500): string => {
+  if (typeof v !== 'string' || v.length > max) throw new ArgumentError('texto')
+  return v
+}
+const stringList = (v: unknown, max = 200): string[] => {
+  if (!Array.isArray(v) || v.length > max) throw new ArgumentError('lista')
+  return v.map((x) => text(x, 200))
+}
+const yes = (v: unknown) => v === true
+
+/** What the window can change (`lastCheck` belongs only to the agent). */
+const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa']
+
+/** Lets through only known settings with valid values. */
+export const validSettings = (patch: unknown): Partial<Settings> => onlyValidSettings(patch, FROM_WINDOW)
+
+export function validTarget(t: unknown): OpenTarget {
+  const o = (t || {}) as Record<string, unknown>
+  if (typeof o.url === 'string') return { url: text(o.url, 2000) }
+  if (typeof o.path === 'string') return { path: text(o.path, 2000) }
+  if (typeof o.reveal === 'string') return { reveal: text(o.reveal, 2000) }
+  throw new ArgumentError('alvo')
+}
+
+export function createRpc(d: RpcDeps) {
+  const { c, ctx, settings, registry, account, atualizacao } = d
+  // The context of each call lives only inside it: after an await, the language and the window key are still
+  // its own, even with another call running at the same time.
+  const context = new AsyncLocalStorage<CallContext>()
+  const call = {
+    get atual(): CallContext | undefined {
+      return context.getStore()
+    },
+  }
+  const lang = (): Lang => {
+    const s = settings.get().lang
+    return s === 'pt' || s === 'en' ? s : d.autoLang(call.atual)
+  }
+  const T = () => texts(lang())
+  const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
+  const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
+
+  /** Runs only with the window key. Without it, stores the request for the window to show and refuses the call. */
+  function inWindow(action: RequestAction | null, ids: string[] = []) {
+    if (call.atual?.confirmado) return
+    const stored = !!action && ids.length > 0 && c.handleRequest(ids, 'link', action) === true
+    throw new NeedsConfirmation(stored)
+  }
+  const itemsOf = (keys: string[]) => [...new Set(keys.map((k) => c.entryByKey(k)?.itemId).filter((x): x is string => !!x))]
+
+  const handlers: Handlers = {
+    boot: async (): Promise<BootData> => ({
+      version: c.version(),
+      os: ctx.os,
+      lang: lang(),
+      autoLang: d.autoLang(call.atual),
+      settings: settings.get(),
+      catalog: c.catalog,
+      feed: c.feed,
+      registry: registry.get(),
+      state: c.stateForWindow(),
+      hw: c.hw,
+      usage: c.usage,
+      jobs: c.jobs.list(),
+      paths: paths(),
+      request: c.pendingRequest,
+      update: atualizacao.get(),
+      account: account.get(),
+    }),
+    scan: async () => (await c.rescan(), c.stateForWindow()),
+    check: async () => (await c.checkUpdates({ refresh: true }), c.stateForWindow()),
+    plan: async (ids) => {
+      const p = c.ops.installPlan(stringList(ids), c.catalog, c.index, opts())
+      return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s) }
+    },
+    install: async (ids, warningsRead) => {
+      inWindow('install', stringList(ids))
+      const p = c.ops.installPlan(stringList(ids), c.catalog, c.index, opts())
+      // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
+      const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
+      if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.pacotes || [])) throw new ArgumentError('avisos')
+      handled('install', stringList(ids))
+      const n = p.items.filter((i) => i.status !== 'skip').length
+      return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id) })
+    },
+    update: async (keys) => {
+      inWindow('update', itemsOf(stringList(keys)))
+      handled('update', itemsOf(stringList(keys)))
+      // As in toggle and remove: without the permission (skill without a remote, builtin plugin), nothing enters the queue.
+      const list = stringList(keys)
+        .map(c.entryByKey)
+        .filter((e): e is Entry => !!e && e.can.update)
+      const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
+      if (!steps.length) return null
+      // Stores the version in use of each one (and the plan's SA- code) for "Voltar versão". If it was not saved, the job starts with the warning.
+      await c.versoes.antesDeAtualizar(list, c.index.byId)
+      const title = list.length === 1 ? T().update(list[0]!.name) : T().updateMany(list.length)
+      return c.jobs.add({ kind: 'update', title, steps: [...unsavedWarning(c.versoes.naoGravado(), T()), ...steps], targets: list.map((e) => e.key) })
+    },
+    toggle: async (key, on) => {
+      const e = c.entryByKey(text(key))
+      if (!e || !e.can.toggle) return null
+      const enable = yes(on)
+      inWindow(enable ? 'enable' : 'disable', itemsOf([e.key]))
+      handled(enable ? 'enable' : 'disable', itemsOf([e.key]))
+      const steps = c.ops.toggleSteps(e, enable, { lang: lang() })
+      return c.jobs.add({ kind: enable ? 'enable' : 'disable', title: enable ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key] })
+    },
+    remove: async (key) => {
+      const e = c.entryByKey(text(key))
+      if (!e || !e.can.remove) return null
+      inWindow('remove', itemsOf([e.key]))
+      handled('remove', itemsOf([e.key]))
+      return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key] })
+    },
+    rollback: async (key) => {
+      const e = c.entryByKey(text(key))
+      const v = e ? c.versoes.anterior(e.key) : null
+      if (!e || !v) return null
+      inWindow('rollback', [e.key])
+      handled('rollback', [e.key])
+      const steps = rollbackSteps(v, e, T())
+      if (!steps.length) return null
+      return c.jobs.add({ kind: 'rollback', title: T().rollback(e.name), steps, targets: [e.key] })
+    },
+    ignoreVersion: async (key, version) => {
+      inWindow(null)
+      const k = text(key)
+      if (!c.entryByKey(k)) throw new ArgumentError('chave')
+      const v = version === null ? null : text(version, 64)
+      if (v !== null && !/^[\w.+-]{1,64}$/.test(v)) throw new ArgumentError('versao')
+      c.versoes.ignorar(k, v)
+      c.pushState()
+      return c.stateForWindow()
+    },
+    changelog: async (key) => {
+      const e = c.entryByKey(text(key))
+      if (!e) return null
+      const f = process.env.SA_NO_NET ? undefined : d.fetch
+      return whatsNew(e, c.index.byId[e.itemId || ''] || null, c.statusInfo(e.key), c.versoes.anterior(e.key), f, lang())
+    },
+    // Everything that changes something (even metadata and the job list) only runs through the window with the key: the cookie and the Bearer only read.
+    cancel: async (id) => (inWindow(null), c.jobs.cancel(text(id))),
+    // Accepting a marketplace command is also a change: only through the window.
+    answer: async (id, value) => (inWindow(null), c.jobs.answer(text(id), value === null ? null : text(value, 2000))),
+    // The other windows also remove the finished jobs: the new list goes to all of them through the `jobs` event.
+    clearJobs: async () => {
+      inWindow(null)
+      c.jobs.clearFinished()
+      const stringList = c.jobs.list()
+      c.send('jobs', stringList)
+      return stringList
+    },
+    usage: async (refresh) => (yes(refresh) || !c.usage ? c.refreshUsage() : c.usage),
+    hw: async (refresh) => c.detectHw(yes(refresh)),
+    details: async (key) => {
+      const e = c.entryByKey(text(key))
+      if (!e) return null
+      if (e.source === 'plugin') return (await c.claude.details(e.id.split('@')[0] || '')) || null
+      return e.tokens ? { tokens: e.tokens } : null
+    },
+    settings: async (patch) => {
+      // Every setting changes what the agent does (the base folder changes where installs go): only through the window.
+      inWindow(null)
+      const valid = validSettings(patch)
+      const s = settings.set(valid)
+      if (valid.base !== undefined) {
+        const old = ctx.base
+        ctx.base = s.base || createEnv({ home: ctx.home }).base
+        // Nothing is moved: the folders of the old base leave the list now, not on the next scan. What the app installed in them
+        // loses the app's mark; otherwise it would come back as "já tenho", without the folder and with no way to remove it.
+        if (ctx.base !== old) for (const e of c.entries) if (e.source === 'folder' && e.itemId && registry.get().items[e.itemId]?.via === 'app') registry.unmark(e.itemId)
+        await c.rescan()
+        // The free disk in My PC is that of the base folder: another folder may be on another disk.
+        c.detectHw(true).catch(() => undefined)
+      }
+      if (valid.placa !== undefined) c.mostrarHw()
+      if (valid.autoUpdate !== undefined) atualizacao.setAuto(s.autoUpdate)
+      return { settings: s, lang: lang(), paths: paths() }
+    },
+    mark: async (id, on) => {
+      inWindow(null)
+      const item = text(id, 200)
+      if (!c.index.byId[item]) return null
+      if (yes(on)) registry.mark(item, 'mark')
+      else registry.unmark(item)
+      await c.rescan()
+      return registry.get()
+    },
+    open: async (target) => {
+      inWindow(null)
+      const t = validTarget(target)
+      if ('url' in t) return d.sistema.abrirUrl(t.url)
+      if ('path' in t) return d.sistema.abrirPasta(t.path)
+      return d.sistema.revelar(t.reveal)
+    },
+    // Copying belongs to the window itself (browser clipboard).
+    copy: async () => false,
+    pickFolder: async () => (inWindow(null), d.sistema.escolherPasta(ctx.base, T().pickFolder)),
+    decode: async (code) => {
+      const t = text(code, 2000)
+      return isSetupCode(t) ? decodeCode(t).filter((id) => c.index.byId[id]) : null
+    },
+    dismissRequest: async () => (c.pendingRequest = null),
+    // Taking skills to the web: generates the .zip to upload on Claude.ai and keeps the list
+    webList: async () => c.web.list(),
+    webExport: async (key) => {
+      inWindow(null)
+      const e = c.entryByKey(text(key))
+      if (!e) return { ok: false, code: 'sem-item' }
+      const r = c.web.exportar(e)
+      if (r.ok) account.webSent(r.files.map((f) => `${e.key}/${f.name}`), e.itemId, true)
+      return r
+    },
+    webForget: async (key) => {
+      inWindow(null)
+      const k = text(key)
+      const before = c.web.get(k)
+      const list = c.web.forget(k)
+      if (before) account.webSent(before.files.map((f) => `${before.key}/${f.name}`), before.itemId, false)
+      return list
+    },
+    updateCheck: async () => atualizacao.check(),
+    updateDownload: async () => atualizacao.download(),
+    updateInstall: async () => (inWindow(null), atualizacao.install()),
+    accountLogin: async () => (inWindow(null), account.signIn()),
+    accountCancel: async () => account.cancel(),
+    accountLogout: async () => (inWindow(null), account.signOut()),
+    accountSync: async () => account.sync(),
+    accountFocus: async () => (account.onFocus(), account.get()),
+    accountErase: async () => (inWindow(null), account.erase()),
+    accountDismiss: async (itemId) => (inWindow(null), account.dismiss(text(itemId, 200))),
+  }
+
+  const metodos = new Set(Object.keys(handlers))
+
+  /**
+   * Confirmed by the window, the job handles the items of the pending request with the same action: they leave the request. With no item
+   * left, the request goes away; with leftovers, the rest stays pending (and the windows receive the rest). A job for another
+   * item or another action does not touch it.
+   */
+  function handled(action: RequestAction, ids: string[]) {
+    const p = c.pendingRequest
+    if (!p || (p.action || 'install') !== action) return
+    const rest = p.ids.filter((id) => !ids.includes(id))
+    if (rest.length === p.ids.length) return
+    c.pendingRequest = rest.length ? { ...p, ids: rest } : null
+  }
+
+  async function chamar(method: string, args: unknown[], callCtx: CallContext) {
+    const fn = handlers[method as keyof SaCalls] as ((...a: unknown[]) => unknown) | undefined
+    if (!fn) throw new ArgumentError('metodo')
+    return context.run(callCtx, () => inOperation(() => fn(...args)))
+  }
+
+  return { metodos, chamar, handlers }
+}

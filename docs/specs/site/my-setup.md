@@ -32,18 +32,18 @@ R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the dis
 - `apps/web/src/features/setup/useSetup.ts:13` — plug in, add and replace all
 - `apps/web/src/features/setup/resolve.ts:30` — context weight
 - `apps/web/src/features/setup/resolve.ts:41` — what goes to the installer
-- `apps/web/src/features/setup/MySetup.tsx:62` — clear, undo and share
+- `apps/web/src/features/setup/MySetup.tsx:60` — clear, undo and share
 - `apps/web/src/features/setup/SetupGroups.tsx:23` — groups
 - `apps/web/src/features/setup/SetupRow.tsx:89` — unplug from the row
-- `apps/web/src/features/setup/InstallPanel.tsx:17` — warnings and panel
-- `apps/web/src/features/setup/Scripts.tsx:37` — scripts and disclaimer
-- `apps/web/src/features/app/AppCard.tsx:40` — manager card
+- `apps/web/src/features/setup/InstallPanel.tsx:18` — warnings and panel
+- `apps/web/src/features/setup/Scripts.tsx:38` — scripts and disclaimer
+- `apps/web/src/features/app/AppCard.tsx:38` — manager card
 - `apps/web/src/features/layout/Ruler.tsx:16` — ruler, mounted only in `apps/web/src/features/layout/Frame.tsx:45`
 - `apps/web/src/features/layout/Header.tsx:40` — count in the header
 
 ## Tests
 - `apps/web/test/components.test.tsx` — empty title, groups, disclaimer before download, plug in from the card
-- `apps/web/test/components.test.tsx:130` — with the agent published, the scripts come collapsed on a computer and expanded on a phone (R11)
+- `apps/web/test/components.test.tsx:133` — with the agent published, the scripts come collapsed on a computer and expanded on a phone (R11)
 - `apps/web/test/logic.test.ts` — dependencies first, installed left out, app links
 - No test: the manager card in the setup (R10), the ruler (R12), Clear and Undo (R5).
 

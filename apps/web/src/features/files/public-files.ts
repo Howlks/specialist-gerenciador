@@ -1,5 +1,6 @@
 // Public files generated at build: robots.txt, sitemap.xml, security.txt and CNAME.
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
+import { routeAlternates, SITE_ROUTES } from '@/lib/seo'
 
 const clean = (url: string) => String(url || '').replace(/\/$/, '')
 
@@ -19,10 +20,14 @@ interface Group {
 export function sitemapXml(url: string, data: string): string {
   const u = clean(url)
   if (!u) return ''
-  const routes = ['/explorar', '/packs', '/setup', '/como-funciona', '/apoie', '/selo']
+  // The same alternates as each page's HTML (routeMetadata).
+  const group = (r: string, locs: string[]): Group => {
+    const a = routeAlternates(r)
+    return { x: a['x-default'], pt: a['pt-BR'], en: a.en, locs }
+  }
   const groups: Group[] = [
-    { x: '/', pt: '/?lang=pt', en: '/?lang=en', locs: ['/', '/?lang=pt', '/?lang=en'] },
-    ...routes.map((r) => ({ x: r, pt: `${r}?lang=pt`, en: `${r}?lang=en`, locs: [r] })),
+    group('/', ['/', '/?lang=pt', '/?lang=en']),
+    ...SITE_ROUTES.map((r) => group(r, [r])),
     ...PAGE_ORDER.map((p) => ({ x: `/${PAGES[p].pt}`, pt: `/${PAGES[p].pt}`, en: `/${PAGES[p].en}`, locs: [`/${PAGES[p].pt}`, `/${PAGES[p].en}`] })),
   ]
   const esc = (s: string) => s.replace(/&/g, '&amp;')

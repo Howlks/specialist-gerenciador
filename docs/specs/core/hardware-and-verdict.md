@@ -42,19 +42,19 @@ R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the ve
 - `packages/cli/src/mcp/tools.ts:259` — `check_pc`; `:224` PC kept in the session
 - `apps/web/src/features/my-pc/verdict.ts:27` — the site's texts for each verdict code
 - `apps/web/src/features/my-pc/detection.ts:25` — detection in the browser
-- `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — copy of the verdict in the manager
+- `apps/manager/src/interface/src/lib/verdict.ts:12` — copy of the verdict in the manager
 
 ## Tests
 
 - `packages/core/test/core.test.ts` — verdicts (the 1 GB minimum without `req.v`), detection per system with a fake `run` (the registry memory of a Windows card outside the table, and 4 GB with the note without it), overrides (`:311-312` `none` and brand change)
 - `packages/core/test/core.test.ts:250` — verdict codes: the phone, the reason of a missing version, the minimum in the params and the `req.from` chain (R18, R23)
 - `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`
-- `apps/web/test/logic.test.ts:106` — every model of `GPU_TABLES` read by the site with the core's memory, and the two-size note (R22)
-- `apps/web/test/logic.test.ts:126` — the site's verdict and Portuguese texts equal to the core's for every item on 7 PCs, the phone included
+- `apps/web/test/logic.test.ts:112` — every model of `GPU_TABLES` read by the site with the core's memory, and the two-size note (R22)
+- `apps/web/test/logic.test.ts:132` — the site's verdict and Portuguese texts equal to the core's for every item on 7 PCs, the phone included
 - No test for the manager's copy.
 
 ## Known failures
 
-- Waits on the manager task: the manager still has its own copy of the verdict (`apps/gerenciador/src/interface/src/lib/verdict.ts:12`). It should map `verdictCode` to its `v.*` keys, as the site does with `vd.*`; that also ends the two bullets below.
-- Waits on the manager task: the manager does not follow R11: a Mac with an Apple chip and no RAM gives `v = 0` and comes out `no` or the processor verdict, never `none` (`apps/gerenciador/src/interface/src/lib/verdict.ts:19-22`). Today this is hard to reach, because the `hw-worker` fills in the RAM.
-- Waits on the manager task: the manager does not follow the text of R9: it inherits the verdict without "Depende do" ("Depends on") (`apps/gerenciador/src/interface/src/lib/verdict.ts:15`).
+- Waits on the manager task: the manager still has its own copy of the verdict (`apps/manager/src/interface/src/lib/verdict.ts:12`). It should map `verdictCode` to its `v.*` keys, as the site does with `vd.*`; that also ends the two bullets below.
+- Waits on the manager task: the manager does not follow R11: a Mac with an Apple chip and no RAM gives `v = 0` and comes out `no` or the processor verdict, never `none` (`apps/manager/src/interface/src/lib/verdict.ts:19-22`). Today this is hard to reach, because the `hw-worker` fills in the RAM.
+- Waits on the manager task: the manager does not follow the text of R9: it inherits the verdict without "Depende do" ("Depends on") (`apps/manager/src/interface/src/lib/verdict.ts:15`).

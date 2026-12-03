@@ -6,7 +6,7 @@
 
 The site is a static Next export (`output: 'export'`), served by GitHub Pages.
 Besides the pages, the build generates the files that the CLI, the manager and the installers read.
-The component that redirects old hash links also reads `?setup=`, `?item=` and `?pack=`. Their rules are in [setup-code-and-sharing.md](setup-code-and-sharing.md), [item-drawer.md](item-drawer.md) and [packs.md](packs.md). Publishing is in [site-publishing-and-maintenance.md](../operations/site-publishing-and-maintenance.md).
+The component that redirects old hash links also reads `?setup=`, `?item=` and `?pack=`. Their rules are in [setup-code-and-sharing.md](setup-code-and-sharing.md), [item-drawer.md](item-drawer.md) and [packs.md](packs.md). Publishing is in [site-publishing-and-maintenance.md](../operations/site-publishing-and-maintenance.md). Maintenance is in [maintenance-mode.md](maintenance-mode.md) and the metadata in [seo.md](seo.md).
 
 ## Rules
 
@@ -21,7 +21,7 @@ R8. `post-build.mjs` also copies the navigation data in `__next.<x>/` folders to
 R9. The build stops if one of these is missing: `.nojekyll`, `index.html`, `404.html`, `catalog.json`, `app.json`, `cursos.json`, `termos.html`, `terms.html`, `.well-known/security.txt`, `robots.txt`.
 R10. An address that does not exist falls on `404.html`, with text in Portuguese and in English.
 R11. Old hash links go to the new page and keep the query: `#inicio` and `#cursos` go to `/`; `#explorar` to `/explorar`; `#pacotes` and `#packs` to `/packs`; `#setup` to `/setup`; `#como-funciona` to `/como-funciona`. The hash is cut at the first `#` or `/` (`#cursos/zero` goes to `/`). A hash outside the list changes nothing.
-R12. The content policy goes in a meta tag on the pages of the `(site)` group and on the legal ones: `frame-src` only for the video player, the Google sign-in and giscus; `object-src 'none'`; `base-uri 'self'`. The 404 page comes out without it.
+R12. The content policy goes in a meta tag on the pages of the `(site)` group, on the legal ones and on the 404: `frame-src` only for the video player, the Google sign-in and giscus; `object-src 'none'`; `base-uri 'self'`.
 R13. The hash redirect only runs on the pages of the `(site)` group, once per load, after the language is ready. It does not exist on the legal pages or on the 404.
 R14. `.nojekyll`, `instalar.ps1`, `instalar.sh`, `og.png`, `selo/` and `vendor/` (`jszip.min.js`, `qrcode.js`) come from `apps/web/public/`, versioned. The logos, `favicon.svg` and `apple-touch-icon.png` come from `packages/brand/logos/`, through the R6 copy.
 R15. `next.config.ts` uses `trailingSlash: false` (each page comes out as `<rota>.html` at the root of `out/`) and `images.unoptimized` (no Next image optimization).
@@ -30,27 +30,25 @@ R16. Publishing, by CI or by `npm run publicar`, requires a non-empty `CNAME`: t
 ## Files
 
 - `apps/web/next.config.ts:8` — static export, `trailingSlash` and `images`
-- `apps/web/src/features/files/public-files.ts:43` — sitemap, robots and CNAME
+- `apps/web/src/features/files/public-files.ts:48` — sitemap, robots and CNAME
 - `apps/web/scripts/prepare.mjs:14` — logos and data check
 - `apps/web/scripts/post-build.mjs:32` — export check
 - `apps/web/src/features/layout/UrlEffects.tsx:13` — old hash routes
 - `apps/web/src/features/layout/Frame.tsx:37` — only place that mounts `UrlEffects`
 - `apps/web/src/lib/csp.ts:8` — content policy
-- `apps/web/src/app/(site)/layout.tsx:60` and `apps/web/src/features/legal/LegalRoot.tsx:12` — where the meta goes
+- `apps/web/src/app/(site)/layout.tsx:52`, `apps/web/src/features/legal/LegalRoot.tsx:12` and `apps/web/src/app/global-not-found.tsx:16` — where the meta goes
 - `apps/web/src/app/global-not-found.tsx` — 404 page
 - `apps/web/public/.nojekyll` — GitHub Pages file; the installers and `apps/web/public/vendor/` sit in the same folder
 
 ## Tests
 
-- `apps/web/test/export.test.ts` — export files, `index.html` per folder, navigation data. The whole file is skipped when `apps/web/out/index.html` is missing (`apps/web/test/export.test.ts:12`): without the build first, R1-R4 and R7-R8 have no proof.
-- `apps/web/test/legal.test.ts:89` — sitemap, robots, CNAME and security.txt
-- `apps/web/test/logic.test.ts:210` — old hash links (`#explorar`, `#pacotes`, `#cursos/zero` and an unknown hash)
-- `apps/web/test/media.test.tsx:126` — content policy: `frame-src` origins and `object-src 'none'`
+- `apps/web/test/export.test.ts` — export files, `index.html` per folder, navigation data, the content policy of the 404 (R12). The whole file is skipped when `apps/web/out/index.html` is missing (`apps/web/test/export.test.ts:12`): without the build first, R1-R4 and R7-R8 have no proof.
+- `apps/web/test/legal.test.ts:160` — sitemap, robots, CNAME and security.txt
+- `apps/web/test/logic.test.ts:224` — old hash links (`#explorar`, `#pacotes`, `#cursos/zero` and an unknown hash)
+- `apps/web/test/media.test.tsx:160` — content policy: `frame-src` origins and `object-src 'none'`
 - `tests/test-publish-site.mjs` — `npm run publicar` refuses an empty `CNAME` (R16)
-- No test for `base-uri`, for R13, R14 and R15, or for the 404.
+- No test for `base-uri`, or for R13, R14 and R15.
 
 ## Known failures
 
 - The site depends on GitHub Pages, which on the free plan requires a public repository.
-- The 404 is the only page without the content policy meta (`apps/web/src/app/global-not-found.tsx:12`).
-- See also [maintenance-mode.md](maintenance-mode.md) and [seo.md](seo.md).

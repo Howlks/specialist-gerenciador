@@ -1,0 +1,42 @@
+{
+  "name": "@specialist-agent/manager",
+  "version": "3.2.0",
+  "description": "The Specialist Agent manager: the local agent (Node, on 127.0.0.1) and the React window it serves.",
+  "author": {
+    "name": "Herbert Vicente Cotta Julio",
+    "email": "hello@howlks.com",
+    "url": "https://howlks.com"
+  },
+  "license": "MIT",
+  "homepage": "https://specialistagent.com.br",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Howlks/specialist-gerenciador.git"
+  },
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./agent": "./src/agent/start.ts",
+    "./agent/*": "./src/agent/*.ts",
+    "./shared/*": "./src/shared/*.ts"
+  },
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+    "test": "vitest run",
+    "demo": "vite --config vite.demo.config.ts",
+    "demo:build": "vite build --config vite.demo.config.ts",
+    "previa": "node scripts/preview.mjs"
+  },
+  "devDependencies": {
+    "@specialist-agent/brand": "*",
+    "@specialist-agent/core": "*",
+    "@specialist-agent/sync": "*",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.3.8"
+  }
+}

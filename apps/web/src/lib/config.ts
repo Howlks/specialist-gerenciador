@@ -16,7 +16,7 @@ interface Giscus {
 }
 
 export interface PublicConfig {
-  marca: { nome: string; slogan: string; sloganEn: string; url: string; prefixoCodigo: string }
+  marca: { nome: string; slogan: string; sloganEn: string; url: string }
   apoio: { githubSponsors: string; pix: { chave: string; nome: string; cidade: string }; outros: Link[] }
   afiliados: { aviso: string; avisoEn: string; nuvem: Link; amazonTag: string; lojaPecas: Link }
   comunidade: { repositorio: string; giscus: Giscus }
@@ -33,12 +33,18 @@ const obj = (x: unknown): Raw => (x && typeof x === 'object' && !Array.isArray(x
 const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '')
 const https = (x: unknown) => (/^https:\/\/\S+$/.test(txt(x)) ? txt(x) : '')
 const link = (x: unknown): Link => ({ nome: txt(obj(x).nome), url: https(obj(x).url) })
-/** Agent package with its sha256, only from this repository's Releases: Howlks/specialist-gerenciador or the old name HerbertJulio/specialist-agent (owner transition), never Howlks/specialist-agent (another repository). Same rule as urlDoPacote in apps/gerenciador/src/agente/pacote.ts. */
+/** Agent package with its sha256, only from this repository's Releases: Howlks/specialist-gerenciador or the old name HerbertJulio/specialist-agent (owner transition), never Howlks/specialist-agent (another repository). Same rule as isPackageUrl in apps/manager/src/agent/agent-package.ts. */
 function agentPackage(x: unknown) {
   const url = txt(obj(x).url)
   const sha256 = txt(obj(x).sha256).toLowerCase()
   const ok = /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/.test(url) && /^[0-9a-f]{64}$/.test(sha256)
   return ok ? { url, sha256 } : { url: '', sha256: '' }
+}
+
+/** The manager's local port: an integer from 1 to 65535, anything else becomes the default 47821. */
+function port(x: unknown): number {
+  const p = typeof x === 'string' && x.trim() ? Number(x) : x
+  return typeof p === 'number' && Number.isInteger(p) && p >= 1 && p <= 65535 ? p : 47821
 }
 
 export function buildPublicConfig(config: unknown, npm: unknown = {}): PublicConfig {
@@ -49,7 +55,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}): PublicCon
   const aff = obj(c.afiliados)
   const app = obj(c.app)
   return {
-    marca: { nome: txt(brand.nome) || 'Specialist Agent', slogan: txt(brand.slogan), sloganEn: txt(obj(c.en).slogan), url: txt(brand.url).replace(/\/$/, ''), prefixoCodigo: txt(brand.prefixoCodigo) || 'SA' },
+    marca: { nome: txt(brand.nome) || 'Specialist Agent', slogan: txt(brand.slogan), sloganEn: txt(obj(c.en).slogan), url: txt(brand.url).replace(/\/$/, '') },
     apoio: {
       githubSponsors: txt(support.githubSponsors),
       pix: { chave: txt(pix.chave), nome: txt(pix.nome), cidade: txt(pix.cidade) },
@@ -58,7 +64,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}): PublicCon
     afiliados: { aviso: txt(aff.aviso), avisoEn: txt(obj(c.en).avisoAfiliado), nuvem: link(aff.nuvem), amazonTag: txt(aff.amazonTag), lojaPecas: link(aff.lojaPecas) },
     comunidade: { repositorio: normalizeRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus) },
     analytics: { nome: txt(c.analytics), token: txt(c.analyticsToken) },
-    app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: Number(app.porta) || 47821 },
+    app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: port(app.porta) },
     conta: { googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb) },
     npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
   }

@@ -27,7 +27,7 @@ R10. No Action of its own: it runs by hand, or in the "Boletim" of the first wee
 - `scripts/public-catalog.mjs` — `effectiveLevel` (R2, R4)
 - `apps/web/src/app/(site)/relatorio/page.tsx` and `[trimestre]/page.tsx` (new) — pages (R7, R8)
 - `apps/web/src/lib/i18n/texts/security.ts` — name of each finding, already translated (R7)
-- `scripts/data.mjs:37` — R5 check in the build
+- `scripts/data.mjs:66` — R5 check in the build
 
 ## Tests
 

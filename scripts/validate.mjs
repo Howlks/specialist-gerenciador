@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 // Checks that the catalog is consistent before building the site.
 // Usage: node scripts/validate.mjs  (exits with an error if it finds a problem)
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
-import { videoPlatform } from "../packages/core/src/media.ts";
+import { MAX_PACK_VIDEOS, videoPlatform } from "../packages/core/src/media.ts";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
-  // An empty line means "no command for this system" (the plan skips the item there); at least one system needs one.
+  // An empty line means "no command for this system" (the plan skips the item there); at least one system needs one,
+  // and validateOneLines requires it to be off in "os".
   one: (i) => typeof i.win === "string" && typeof i.mac === "string" && Boolean(i.win.trim() || i.mac.trim()),
   open: (i) => [i.win, i.mac].some((u) => typeof u === "string" && u.startsWith("https://")),
   info: (i) => typeof i.msg === "string" && i.msg.trim(),
@@ -18,6 +20,16 @@ const INSTALL_TYPES = {
   repo: (i) => typeof i.url === "string" && i.url.startsWith("https://") && typeof i.dir === "string",
   skilldir: (i) => typeof i.url === "string" && i.url.startsWith("https://") && typeof i.dir === "string",
 };
+// A "one" item needs a command for every system it supports: "win" for Windows, "mac" for Mac and for Linux
+// (the core plan uses the Mac line on Linux). A system turned off in "os" (0) may have an empty line.
+export function validateOneLines(item, where) {
+  const on = (os) => item.os?.[os] !== 0 && item.os?.[os] !== false;
+  const errors = [];
+  if (on("win") && !String(item.i?.win ?? "").trim()) errors.push(`${where}: "i.win" vazio, mas o item vale para Windows (ponha "os": { "win": 0 } ou o comando)`);
+  if ((on("mac") || on("linux")) && !String(item.i?.mac ?? "").trim()) errors.push(`${where}: "i.mac" vazio, mas o item vale para Mac ou Linux (ponha "os": { "mac": 0, "linux": 0 } ou o comando)`);
+  return errors;
+}
+
 const REQUIRED = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "lvl", "i", "run"];
 
 // Item or pack id: the same format the setup codes accept, and never with the start of a code
@@ -59,30 +71,56 @@ const PREVIEW_IMAGE = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-
 const PREVIEW_CLIP = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(mp4|webm)$/;
 const alt = (x) => typeof x === "string" && x.trim().length >= 10 && x.length <= 300;
 
+const publicPath = (src) => join(PUBLIC, ...src.split("/").filter(Boolean));
+
 /** Size of the file in apps/web/public, or null if it does not exist. */
 export function publicSize(src) {
-  const f = join(PUBLIC, ...src.split("/").filter(Boolean));
+  const f = publicPath(src);
   return existsSync(f) ? statSync(f).size : null;
 }
 
-export function validatePreview(preview, where, { tamanho = publicSize } = {}) {
+/** SHA-256 of the file in apps/web/public, or null if it does not exist. */
+export function publicHash(src) {
+  const f = publicPath(src);
+  return existsSync(f) ? createHash("sha256").update(readFileSync(f)).digest("hex") : null;
+}
+
+/**
+ * Preview of the item or pack "id": its files live in /previas/<id>/ (without an id, the folder is not checked).
+ * "tamanho" and "conteudo" read the size and the hash of a file in apps/web/public (the tests inject them).
+ */
+export function validatePreview(preview, where, { tamanho = publicSize, conteudo = publicHash, id } = {}) {
   const errors = [];
   if (preview === undefined) return errors;
   if (!preview || typeof preview !== "object" || Array.isArray(preview)) return [`${where}: "previa" precisa ser um objeto`];
   const known = ["antes", "depois", "tarefa", "tarefaEn", "clipe", "credito"];
   for (const k of Object.keys(preview)) if (!known.includes(k)) errors.push(`${where}: "previa.${k}" não existe`);
+  const folder = `/previas/${id ?? "<id>"}/`;
+  const refuse = (message) => {
+    errors.push(message);
+    return false;
+  };
+  // true when the src is a file of the site in the item's folder
   const file = (field, re, max, type) => {
     const a = preview[field];
-    if (!a || typeof a !== "object") return errors.push(`${where}: falta "previa.${field}"`);
-    if (!re.test(String(a.src || ""))) return errors.push(`${where}: "previa.${field}.src" precisa ser ${type} em /previas/<id>/ (sem link para fora)`);
+    if (!a || typeof a !== "object") return refuse(`${where}: falta "previa.${field}"`);
+    const src = String(a.src || "");
+    if (!re.test(src)) return refuse(`${where}: "previa.${field}.src" precisa ser ${type} em ${folder} (sem link para fora)`);
+    if (id !== undefined && src.split("/")[2] !== id) return refuse(`${where}: "previa.${field}.src" precisa ficar em ${folder} (a pasta é o id do item ou pack)`);
     if (!alt(a.alt) || !alt(a.altEn)) errors.push(`${where}: "previa.${field}" precisa de "alt" e "altEn" (10 a 300 letras)`);
-    const t = tamanho(a.src);
-    if (t === null) errors.push(`${where}: o arquivo apps/web/public${a.src} não existe`);
-    else if (t > max) errors.push(`${where}: apps/web/public${a.src} passa de ${Math.round(max / 1024)} KB`);
+    const t = tamanho(src);
+    if (t === null) errors.push(`${where}: o arquivo apps/web/public${src} não existe`);
+    else if (t > max) errors.push(`${where}: apps/web/public${src} passa de ${Math.round(max / 1024)} KB`);
+    return true;
   };
-  file("antes", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
-  file("depois", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
+  const before = file("antes", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
+  const after = file("depois", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
   if (preview.antes?.src && preview.antes.src === preview.depois?.src) errors.push(`${where}: "previa.antes" e "previa.depois" são a mesma imagem`);
+  else if (before && after) {
+    // The same picture saved under another name is still the same image: compare the bytes too.
+    const a = conteudo(preview.antes.src);
+    if (a !== null && a === conteudo(preview.depois.src)) errors.push(`${where}: "previa.antes" e "previa.depois" são a mesma imagem (o mesmo arquivo com outro nome)`);
+  }
   if (!text(preview.tarefa) || !text(preview.tarefaEn)) errors.push(`${where}: "previa.tarefa" e "previa.tarefaEn" dizem o pedido feito nas duas imagens (20 a 500 letras)`);
   if (preview.clipe !== undefined) {
     file("clipe", PREVIEW_CLIP, MAX_PREVIEW_CLIP, "um vídeo mp4 ou webm");
@@ -102,14 +140,15 @@ export function validatePreview(preview, where, { tamanho = publicSize } = {}) {
 // Creator videos: only YouTube or Instagram, always with title, creator, channel and the check date.
 // The site and the manager show their own card and only load the official player after the click.
 // The accepted links come from the core (videoPlatform), the same rule the screens use.
+// An item lists up to 6; a pack up to the 4 its card shows (MAX_PACK_VIDEOS, the cut packVideos makes).
 export const MAX_VIDEOS = 6;
 const YOUTUBE_CHANNEL = /^https:\/\/www\.youtube\.com\/(?:@[\w.%-]{2,100}|channel\/UC[\w-]{22}|(?:c|user)\/[\w.%-]{1,100})$/;
 const INSTAGRAM_CHANNEL = /^https:\/\/www\.instagram\.com\/[\w.]{1,30}\/$/;
 
-export function validateVideos(videos, where) {
+export function validateVideos(videos, where, max = MAX_VIDEOS) {
   const errors = [];
   if (videos === undefined) return errors;
-  if (!Array.isArray(videos) || !videos.length || videos.length > MAX_VIDEOS) return [`${where}: "videos" precisa ser uma lista de 1 a ${MAX_VIDEOS} vídeos`];
+  if (!Array.isArray(videos) || !videos.length || videos.length > max) return [`${where}: "videos" precisa ser uma lista de 1 a ${max} vídeos`];
   const seen = new Set();
   videos.forEach((v, i) => {
     const here = `${where}, vídeo ${i + 1}`;
@@ -148,9 +187,27 @@ export function validateFilters(item, where) {
   return errors;
 }
 
-export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize }) {
+const isMap = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+
+/** The top-level lists and maps the checks read: without them the catalog is reported, never an exception. */
+function validateShape(catalogo, estatisticas) {
+  if (!isMap(catalogo)) return ["o catálogo não é um objeto JSON"];
+  const errors = [];
+  for (const k of ["itens", "pacotes"]) if (!Array.isArray(catalogo[k])) errors.push(`falta a lista "${k}"`);
+  for (const k of ["tipos", "categorias", "ambientes", "prerequisitos"]) if (!isMap(catalogo[k])) errors.push(`falta o mapa "${k}"`);
+  if (estatisticas && !isMap(estatisticas.repos)) errors.push('falta o mapa "repos" em data/estatisticas.json');
+  for (const [what, list] of [["item", catalogo.itens], ["pack", catalogo.pacotes]]) {
+    if (Array.isArray(list)) list.forEach((x, n) => isMap(x) || errors.push(`${what} ${n + 1}: não é um objeto`));
+  }
+  return errors;
+}
+
+export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, conteudo = publicHash }) {
+  const shape = validateShape(catalogo, estatisticas);
+  if (shape.length) return shape;
   const errors = [];
   const ids = new Set();
+  const levels = catalogo.en?.niveis && typeof catalogo.en.niveis === "object" ? catalogo.en.niveis : null;
   // Each computer tool needs the explanation that shows in the app's "?" (in Portuguese and English)
   for (const n of Object.keys(catalogo.prerequisitos || {})) {
     if (!String(catalogo.prerequisitosInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em prerequisitosInfo`);
@@ -159,6 +216,8 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize }
   for (const item of catalogo.itens) {
     const where = `item ${item.id || "(sem id)"}`;
     for (const field of REQUIRED) if (item[field] === undefined || item[field] === "") errors.push(`${where}: falta "${field}"`);
+    // The level is one of the English names the catalog knows, so the English site never shows it untranslated.
+    if (levels && item.lvl !== undefined && item.lvl !== "" && !Object.hasOwn(levels, item.lvl)) errors.push(`${where}: nível "${item.lvl}" não está em en.niveis (${Object.keys(levels).join(", ")})`);
     if (item.id !== undefined) errors.push(...validateId(item.id, where));
     if (ids.has(item.id)) errors.push(`${where}: id repetido`);
     ids.add(item.id);
@@ -172,11 +231,13 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize }
     if (item.poderes !== undefined && !sentences(item.poderes)) errors.push(`${where}: "poderes" precisa ter de 2 a 4 frases curtas`);
     if (item.en?.poderes !== undefined && !sentences(item.en.poderes)) errors.push(`${where}: "en.poderes" precisa ter de 2 a 4 frases curtas`);
     if (item.video !== undefined) errors.push(`${where}: "video" virou "videos" (lista com url, titulo, criador, canal e verificado)`);
-    errors.push(...validateVideos(item.videos, where), ...validatePreview(item.previa, where, { tamanho }));
+    errors.push(...validateVideos(item.videos, where), ...validatePreview(item.previa, where, { tamanho, conteudo, id: item.id }));
     const check = INSTALL_TYPES[item.i?.t];
     if (!check) errors.push(`${where}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!check(item.i)) errors.push(`${where}: instalação "${item.i.t}" incompleta`);
-    if (estatisticas && !estatisticas.repos[item.repo]) errors.push(`${where}: sem estatísticas para ${item.repo}`);
+    else if (item.i.t === "one") errors.push(...validateOneLines(item, where));
+    // An entry without a star count (a repository never found) would publish the item with 0 stars.
+    if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.estrelas)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
     errors.push(...validateAdvanced(item, where), ...validateFilters(item, where));
   }
   for (const item of catalogo.itens) {
@@ -192,7 +253,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize }
     for (const id of p.mods || []) if (!ids.has(id)) errors.push(`pack ${p.id}: item "${id}" não existe`);
     if (catalogo.temas && !catalogo.temas[p.tema]) errors.push(`pack ${p.id}: tema desconhecido "${p.tema}"`);
     if (p.rede !== undefined) errors.push(`pack ${p.id}: "rede" vale só para itens`);
-    errors.push(...validateVideos(p.videos, `pack ${p.id}`), ...validatePreview(p.previa, `pack ${p.id}`, { tamanho }));
+    errors.push(...validateVideos(p.videos, `pack ${p.id}`, MAX_PACK_VIDEOS), ...validatePreview(p.previa, `pack ${p.id}`, { tamanho, conteudo, id: p.id }));
     errors.push(...validateAdvanced(p, `pack ${p.id}`));
   }
   return errors;

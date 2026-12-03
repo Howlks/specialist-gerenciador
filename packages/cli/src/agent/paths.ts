@@ -6,7 +6,7 @@
 //     agente/versoes/x.y.z/     the package of each version (the same .tgz as npm)
 //     agente/icone.*            shortcut icon
 //     agente.json               port, process and the session secret code (only the user reads it)
-//     node/                     official Node.js, when the installer had to download it
+//     node/                     official Node.js the installer downloads (always, except on musl)
 //     bin/specialist-agent.cmd  terminal command (Windows; on Mac and Linux it lives in ~/.local/bin)
 import { homedir } from 'node:os'
 import { join } from 'node:path'

@@ -22,7 +22,7 @@ R11. `pc.brand` accepts `nvidia`, `amd`, `intel`, `apple` or `none`. `pc.src` ac
 R12. GPU names from old versions: `Chip Apple`, `Intel integrada` and `Radeon integrada` become `''`. The `(notebook)` suffix leaves the name and `pc.lap` becomes 1.
 R13. `lang` goes through `normLang`: only the first 2 characters, trimmed and in lowercase; valid values are `pt` or `en`. `tema` accepts any text. `termo`, `notice` and `incl` become booleans. `f` only goes in if it is an object.
 R14. `savePC` writes `pc` and changes `os` when `pc.os` is `win` or `mac`.
-R15. On the first visit (`pc.src` empty), `detectOnFirstVisit` detects the PC and writes `src` `auto` if it found the brand, else `''`. If `os` is empty, it becomes `mac` when `pc.os` is `mac`; else, `win`.
+R15. On the first visit (`pc.src` empty), `detectOnFirstVisit` detects the PC and writes `src` `auto` if it found the brand, else `''`. If `os` is empty, it becomes `mac` when `pc.os` is `mac`, stays empty when `pc.os` is `linux` (there is no Linux script: `site/scripts-and-zip.md` R1); else, `win`.
 R16. The script before the first paint reads `lang` straight from the same key, outside `state.ts`, with the same rule as `normLang` (see [language.md](language.md)).
 R17. A write from another tab (a `storage` event on the key, or the storage cleared) is read again and shown; the next write starts from it, unknown fields included. The listener is on while some screen reads the state.
 
@@ -36,8 +36,8 @@ R17. A write from another tab (a `storage` event on the key, or the storage clea
 - `apps/web/src/lib/state.ts:122` — `changeState`
 - `apps/web/src/lib/state.ts:132-145` — `onStorage` and `listen`, the read again after another tab writes
 - `apps/web/src/lib/i18n/detect.ts:12` — `normLang`
-- `apps/web/src/features/my-pc/usePC.ts:18-23` — `savePC` and `detectOnFirstVisit`
-- `apps/web/src/lib/i18n/language-script.ts:7` — reading `lang` before paint
+- `apps/web/src/features/my-pc/usePC.ts:18-26` — `savePC` and `detectOnFirstVisit`
+- `apps/web/src/lib/i18n/language-script.ts:8` — reading `lang` before paint
 - `packages/sync/src/web.ts:67` — `sa-conta` key
 
 ## Tests
@@ -45,7 +45,8 @@ R17. A write from another tab (a `storage` event on the key, or the storage clea
 - `apps/web/test/explore.test.tsx:52` — a filter written by `changeState` comes back when Explore opens (in memory, without rereading `localStorage`)
 - `apps/web/test/state.test.ts:11` — a setup and a new field written by another tab are read again, shown, and kept on the next write; a write to another key is ignored
 - `apps/web/test/setup.ts` — clears `localStorage` and the in-memory state before each file
-- `apps/web/test/logic.test.ts:161` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
+- `apps/web/test/components.test.tsx` — `detectOnFirstVisit` on Linux leaves `os` empty and on Windows sets `win` (R15)
+- `apps/web/test/logic.test.ts:167` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
 - No test of `clearState`, `clearPC`, `extras`, the key, or the protected read and write.
 
 ## Known failures

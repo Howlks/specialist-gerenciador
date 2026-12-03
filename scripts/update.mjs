@@ -137,7 +137,7 @@ async function inParallel(list, n, task) {
 /**
  * Joins the fetched data with the previous stats. A field that came keeps what GitHub said, null included (license
  * removed, no language); a field that did not come (support in the REST search) keeps the old value. A repository not
- * found keeps its old data. Returns { final, report }.
+ * found keeps its old data; one never seen before gets no entry, so the validation stops it. Returns { final, report }.
  */
 export function mergeStats(previousStats, added, contribs, repos, today) {
   const final = { atualizadoEm: today, repos: {} };
@@ -147,7 +147,7 @@ export function mergeStats(previousStats, added, contribs, repos, today) {
     const n = added[repo];
     if (!n) {
       report.sumiram.push(repo);
-      final.repos[repo] = previousRepo;
+      if (previousStats.repos?.[repo]) final.repos[repo] = previousRepo;
       return;
     }
     if (n.nomeAtual && n.nomeAtual.toLowerCase() !== repo.toLowerCase()) report.renomeados.push(`${repo} -> ${n.nomeAtual}`);

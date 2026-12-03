@@ -28,7 +28,7 @@ R17. The other ways to install: `cmd` is a non-empty list of non-empty texts; `o
 R18. Without an address (no `SPECIALIST_CATALOG_URL` and no `site`), the terminal warns and goes on without downloading.
 R19. With `--atualizar`, the downloaded valid catalog is used and written to the cache even when its `atualizadoEm` is lower than the package's. On the next run, R9 goes back to the package's catalog.
 R20. `SPECIALIST_CATALOG_URL` is trusted as the user's own choice. The site is the trust root for the catalog at this stage: the downloaded catalog has no hash and no signature, so whoever controls the site can change the install commands. The hash of the catalog is `planned/security-phase-2.md` R5 and the signature `planned/signing-and-sbom.md` R14.
-R21. In `one`, an empty or missing `win` or `mac` means there is no command for that system: the plan skips the item there (`core/install-plan.md`). The core accepts both missing; the build requires both keys as text and at least one of them with a command (`scripts/validate.mjs:13`).
+R21. In `one`, an empty or missing `win` or `mac` means there is no command for that system: the plan skips the item there (`core/install-plan.md`). The core accepts both missing; the build requires both keys as text, at least one of them with a command, and an empty line only for a system turned off in `os` (`win` for Windows, `mac` for Mac and Linux, since Linux runs the Mac line) (`scripts/validate.mjs:16`, `:25`).
 
 ## Files
 
@@ -50,4 +50,4 @@ R21. In `one`, an empty or missing `win` or `mac` means there is no command for 
 
 ## Known failures
 
-- The manager does not use `downloadCatalog`: `refreshCatalog` does not check https, size or redirect and ignores `SPECIALIST_CATALOG_URL`. Its failures are in `manager/catalog-and-feed.md` (`apps/gerenciador/src/agente/catalog.ts:41-55`).
+- The manager does not use `downloadCatalog`: `refreshCatalog` does not check https, size or redirect and ignores `SPECIALIST_CATALOG_URL`. Its failures are in `manager/catalog-and-feed.md` (`apps/manager/src/agent/catalog.ts:41-55`).

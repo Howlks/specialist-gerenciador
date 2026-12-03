@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CHECKS } from '../../../scripts/security-rules.mjs'
+import { CHECKS, FINDING_IDS } from '../../../scripts/security-rules.mjs'
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
 import { TEXTS, hasKey } from '@/lib/i18n/texts'
 
@@ -15,6 +15,9 @@ describe('dictionary', () => {
   it('English script texts only in ASCII', () => {
     expect(Object.entries(TEXTS).filter(([k, v]) => /^(sw|bat|cmd)\./.test(k) && /[^\x00-\x7f]/.test(v[1]))).toEqual([])
   })
+  it('script texts have no double quote, $, backtick or backslash, which would break a quoted line', () => {
+    expect(Object.entries(TEXTS).filter(([k, v]) => k.startsWith('sw.') && v.some((s) => /["$`\\]/.test(s)))).toEqual([])
+  })
   it('no "em breve" or "coming soon", outside the Support page (donations not yet turned on, Pro and courses)', () => {
     expect(Object.entries(TEXTS).filter(([k, v]) => !k.startsWith('apoie.') && /em breve|coming soon/i.test(v.join(' ')))).toEqual([])
   })
@@ -22,7 +25,7 @@ describe('dictionary', () => {
     const dynamicKeys = [
       ...SECURITY_IDS.checks.flatMap((id) => [`seg.c.${id}`, `seg.cd.${id}`]),
       ...SECURITY_IDS.achados.map((id) => `seg.f.${id}`),
-      ...['ok', 'atencao', 'risco'].flatMap((k) => [`seg.b.${k}`, `seg.sum.${k}`]),
+      ...['ok', 'atencao', 'risco'].flatMap((k) => [`seg.b.${k}`, `seg.sum.${k}`, `seg.sum.rev.${k}`]),
       ...['risco', 'atencao', 'info'].map((k) => `seg.nv.${k}`),
       ...['ok', 'no', 'na'].map((k) => `seg.st.${k}`),
       ...['ok', 'slow', 'no', 'none'].map((k) => `pk.${k}`),
@@ -40,6 +43,8 @@ describe('dictionary', () => {
     expect(SECURITY_IDS.checks).toEqual(['origem', 'licenca', 'manutencao', 'popular', 'comunidade', 'oficial', 'comandos', 'conteudo'])
     expect(SECURITY_IDS.achados).toHaveLength(22)
     expect([...SECURITY_IDS.checks]).toEqual(CHECKS)
+    // The warnings are the finding ids of the scan rules, not a hand-made copy: a new finding needs its text here.
+    expect([...SECURITY_IDS.achados].sort()).toEqual([...FINDING_IDS].sort())
     const pairs = [...SECURITY_IDS.checks.map((id) => `seg.c.${id}`), ...['ok', 'atencao', 'risco'].map((k) => `seg.b.${k}`)]
     expect(pairs.filter((k) => hasKey(k) && TEXTS[k][0] === TEXTS[k][1])).toEqual([])
   })

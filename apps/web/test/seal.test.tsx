@@ -9,11 +9,28 @@ import { UrlEffects } from '@/features/layout/UrlEffects'
 import { Seal } from '@/features/seal/Seal'
 import { SEAL_FILE, sealSnippets } from '@/features/seal/snippets'
 import { WhyManager } from '@/features/one-click/WhyManager'
+import { SecuritySection } from '@/features/security/SecuritySection'
+import { itemById } from '@/lib/catalog'
 import { changeState } from '@/lib/state'
 import { hasKey } from '@/lib/i18n/texts'
 import { Providers } from './support'
 
 const PUBLIC_DIR = join(__dirname, '..', 'public')
+
+describe('security section of the drawer', () => {
+  it('a package finding shows its package and its advisory ids (R8)', () => {
+    const base = itemById('superpowers')!
+    const item = { ...base, seg: { nivel: 'atencao', verificadoEm: '2026-11-01', achados: [{ id: 'pacote-vulneravel', nivel: 'atencao', pacote: 'npm:x@1.0.0', falhas: ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-1'] }] } }
+    render(
+      <Providers>
+        <SecuritySection item={item} />
+      </Providers>,
+    )
+    expect(screen.getByText('npm:x@1.0.0').tagName).toBe('CODE')
+    expect(screen.getByText('GHSA-aaaa-bbbb-cccc').tagName).toBe('CODE')
+    expect(screen.getByText('CVE-2026-1').tagName).toBe('CODE')
+  })
+})
 
 describe('seal', () => {
   it('the snippet leads to the item (or pack) page on the site, never to a link that installs', () => {

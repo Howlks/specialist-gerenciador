@@ -50,7 +50,6 @@ export function SupportDialog() {
     </>
   ) : null
   const pix = apoio.pix.chave ? <Pix /> : null
-  const empty = !gh && !pix && !apoio.outros.length
   return (
     <Dialog aberto={janela === 'apoio'} aoFechar={fechar} titulo={T.t('apoio.h')}>
       <p className="note">{T.t('apoio.note')}</p>
@@ -62,7 +61,6 @@ export function SupportDialog() {
             {o.nome || T.t('apoio.other')}
           </Button>
         ))}
-        {empty && <p className="note">{T.t('apoio.none')}</p>}
         <a className="link" href="/apoie" onClick={fechar}>
           {T.t('apoio.page')}
         </a>

@@ -23,10 +23,10 @@ R11. Curation follows `docs/CURATION.md`: the same star threshold and the same c
 ## Files
 
 - `packages/core/src/types.ts:5` — `InstallType` gains `agentfile`; `:8` — new fields of `InstallSpec` (R1)
-- `packages/core/src/catalog.ts:67` — core validation; `scripts/validate.mjs:151` — the build one (R1, R10)
+- `packages/core/src/catalog.ts:67` — core validation; `scripts/validate.mjs:205` — the build one (R1, R10)
 - `packages/core/src/plan.ts:126` — new step, next to `skilldir` (R2, R3)
 - `packages/core/src/node/controlador/claude.ts:38` and `:145` — agents folder and inventory, which the controller already reads (R4)
-- `apps/gerenciador/src/agente/scanner.ts:83` — new source, after the skills; `apps/gerenciador/src/agente/claude.ts:182` — folder read (R5)
+- `apps/manager/src/agent/scanner.ts:83` — new source, after the skills; `apps/manager/src/agent/claude.ts:182` — folder read (R5)
 - `scripts/security.mjs:95` — types read; `scripts/security-rules.mjs` — `ferramenta-ampla` (R6, R7)
 - `data/catalogo.json` — key `agent` in `tipos` and the first items (R1, R11)
 - `packages/core/src/filters.ts:217` — new type in the filters (R9)
@@ -34,13 +34,13 @@ R11. Curation follows `docs/CURATION.md`: the same star threshold and the same c
 ## Tests
 
 - `packages/core/test/core.test.ts` — valid `agentfile`; path with `..`, without `.md` or with 21 files refused; plan with `tools` and `model`; a third-party file with the same name stops the plan (R1 to R3, R10).
-- `apps/gerenciador/tests/agente/core.test.ts` — scanner finds an enabled and a disabled agent; link by `name` with a single answer; disable and enable move the file; remove does not touch a third-party file (R4, R5).
+- `apps/manager/tests/agent/core.test.ts` — scanner finds an enabled and a disabled agent; link by `name` with a single answer; disable and enable move the file; remove does not touch a third-party file (R4, R5).
 - `tests/test-security.mjs` — read of the `agent` type; `ferramenta-ampla` without changing the seal (R6, R7).
 - `packages/core/test/filters.test.ts` — filter and search by agent (R9). `apps/web/test/data.test.ts` — `agent` item in the build (R1).
 
 ## Known failures
 
 - Today the catalog has 7 types and none is agent (`core/catalog-format.md` R12): an agent only gets in inside a plugin.
-- The core controller already stashes and restores the user's agents (`packages/core/src/node/controlador/claude.ts:145`), but the window scanner does not list a standalone agent (`apps/gerenciador/src/agente/scanner.ts:21`).
+- The core controller already stashes and restores the user's agents (`packages/core/src/node/controlador/claude.ts:145`), but the window scanner does not list a standalone agent (`apps/manager/src/agent/scanner.ts:21`).
 - Without `planned/security-phase-2.md`, the copy comes from the repository HEAD, not from the analyzed commit.
 - Outside this spec: agents in Cursor and Codex; per-project agent (`.claude/agents`); editing the agent from the window.

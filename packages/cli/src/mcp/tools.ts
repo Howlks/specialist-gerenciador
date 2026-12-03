@@ -147,7 +147,7 @@ const idList = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof i
 // an SA- code becomes its items, an empty target is skipped and what does not exist comes back in "unknown" with the type.
 export const expandIds = (ids: unknown, index: CatalogIndex) => resolveTargets(idList(ids), index)
 
-/** The most ids the agent takes in one request (`/api/pedido` in `apps/gerenciador/src/agente/servidor.ts`). */
+/** The most ids the agent takes in one request (`/api/pedido` in `apps/manager/src/agent/server.ts`). */
 export const MAX_REQUEST_IDS = 200
 
 /** sent: the manager shows the plan · not-installed: no agent on this computer · not-started: installed, but it did not start · refused: the agent answered with an error. */

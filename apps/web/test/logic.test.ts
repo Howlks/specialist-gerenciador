@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { languageScript } from '@/lib/i18n/language-script'
-import { decodeCode as decodeCore } from '@specialist-agent/core/codes'
+import { decodeCode as decodeCore, encodeSetup } from '@specialist-agent/core/codes'
+import { buildPublicConfig } from '@/lib/config'
 import { GPU_TABLES, parseGPU as coreParseGPU, pcKnown as corePcKnown, verdict as coreVerdict } from '@specialist-agent/core/hardware'
 import { CATALOG, ITEMS, STAR_THRESHOLD, PACKS, THEMES, itemById } from '@/lib/catalog'
 import { SYNONYMS, THEME_SYNONYMS } from '@specialist-agent/core/find-pack'
@@ -16,7 +17,7 @@ import { detectOS, parseGPU } from '@/features/my-pc/gpu'
 import { pcIsKnown, shortPc, longPc } from '@/features/my-pc/pc'
 import { corePC, verdict, packVerdict } from '@/features/my-pc/verdict'
 import { changeField } from '@/features/my-pc/PCDialog'
-import { securityLevel, withRisk, checkStatus } from '@/features/security/security'
+import { securityLevel, withRisk, checkStatus, summaryKey } from '@/features/security/security'
 import { contextInfo, forInstall, resolveSetup } from '@/features/setup/resolve'
 import { youTubeId, tutorialLink } from '@/features/setup/youtube'
 import { hashRoute } from '@/features/layout/UrlEffects'
@@ -24,8 +25,9 @@ import { installCommand, managerAddress, installLink, setupLink, hasAgent } from
 import { EN, PT, pc } from './support'
 
 describe('setup codes', () => {
-  it('round-trips with the config prefix and accepts the old ones', () => {
-    const c = setupCode(['ollama', 'open-webui'], 'SA')
+  it('round-trips with the core SA- prefix and accepts the old ones', () => {
+    const c = setupCode(['ollama', 'open-webui'])
+    expect(c).toBe(encodeSetup(['ollama', 'open-webui']))
     expect(c.startsWith('SA-')).toBe(true)
     expect(codeIds(c)).toEqual(['ollama', 'open-webui'])
     expect(decodeCore(c)).toEqual(['ollama', 'open-webui'])
@@ -35,7 +37,11 @@ describe('setup codes', () => {
   })
   it('app links to install and to a setup', () => {
     expect(installLink(['a', 'b'], 47821)).toBe('http://127.0.0.1:47821/?instalar=a,b')
-    expect(setupLink(['ollama'], 'SA', 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
+    expect(setupLink(['ollama'], 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
+    expect(decodeCore(new URL(setupLink(['ollama', 'comfyui'], 47821)).searchParams.get('codigo'))).toEqual(['ollama', 'comfyui'])
+  })
+  it('the config has no code prefix: a custom marca.prefixoCodigo is ignored (setup-code-and-sharing R1)', () => {
+    expect(buildPublicConfig({ marca: { prefixoCodigo: 'XYZ' } }).marca).not.toHaveProperty('prefixoCodigo')
     expect(managerAddress(47822)).toBe('http://127.0.0.1:47822/')
   })
 })
@@ -201,6 +207,14 @@ describe('Explore, setup and security', () => {
     expect(withRisk([{ ...base, seg: { nivel: 'risco' } }, base])).toHaveLength(1)
     expect(checkStatus({ id: 'oficial', ok: false })).toBe('na')
     expect(checkStatus({ id: 'conteudo', ok: false })).toBe('no')
+  })
+  it('the summary says the curation set the level when its review changed it (security-and-seals R4)', () => {
+    const base = itemById('superpowers')!
+    expect(summaryKey({ ...base, seg: { nivel: 'ok', revisado: { nivel: 'risco' } } })).toBe('seg.sum.rev.risco')
+    expect(summaryKey({ ...base, seg: { nivel: 'risco', revisado: { nivel: 'ok', nota: 'Engano' } } })).toBe('seg.sum.rev.ok')
+    expect(summaryKey({ ...base, seg: { nivel: 'risco', revisado: { nivel: 'risco' } } })).toBe('seg.sum.risco')
+    expect(summaryKey({ ...base, seg: { nivel: 'atencao' } })).toBe('seg.sum.atencao')
+    expect(summaryKey({ ...base, seg: undefined })).toBe('')
   })
   it('YouTube: only a YouTube id or link', () => {
     expect(youTubeId('https://youtu.be/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ')

@@ -40,7 +40,7 @@ R25. The site never reports `atualizar` (it does not know installed versions): t
 - `packages/core/src/filters.ts:571` and `:598` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explore/useFilters.ts:33` — URL and saved filter
 - `apps/web/src/features/explore/filters.ts:16` — conversion of the old filter; `:42` — `forSite`, the values the site never offers (R25)
-- `apps/web/src/features/explore/Explore.tsx:37` — user context (PC, installed) and screen
+- `apps/web/src/features/explore/Explore.tsx:42` — user context (PC, installed) and screen
 - `apps/web/src/features/explore/FilterPanel.tsx` — panel
 - `apps/web/src/features/explore/Explore.tsx:25` — `useFilterBox`, the panel box open or closed by screen size (R15)
 - `apps/web/src/features/explore/Explore.module.css:6` — panel body hidden on a small screen until the page is ready

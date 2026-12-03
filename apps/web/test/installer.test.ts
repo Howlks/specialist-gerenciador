@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { ITEMS, itemById } from '@/lib/catalog'
-import { winMcp } from '@/features/installer/common'
+import { psQuote, quoteWithVar, shq, winMcp } from '@/features/installer/common'
 import { genMac, macLines } from '@/features/installer/mac'
 import { packageFiles, readme, batText } from '@/features/installer/package'
 import { genWin, winLines } from '@/features/installer/windows'
@@ -64,6 +64,33 @@ describe('installer scripts', () => {
     if (!withTorch) return
     expect(winLines(withTorch, ctxPT).join('\n')).toContain('cuda')
     expect(winLines(withTorch, { ...ctxPT, marca: 'amd' }).join('\n')).not.toContain('cuda')
+  })
+  it('texts with the item name variable are quoted and keep the variable (R16)', () => {
+    const text = (x: string) => `Falhou "${x}" em $HOME com \`x\` e \\`
+    expect(quoteWithVar(psQuote, text, '$nome')).toBe("Falhou '$nome' em HOME com x e \\")
+    expect(quoteWithVar(shq, text, '$1')).toBe("Falhou '$1' em HOME com x e ")
+    const win = genWin([itemById('ollama')!], ctxEN)
+    for (const key of ['sw.installingX', 'sw.failX', 'sw.doneX']) expect(win).toContain(EN.t(key, { x: '$nome' }))
+    const mac = genMac([itemById('ollama')!], ctxEN)
+    for (const key of ['sw.failX', 'sw.doneX']) expect(mac).toContain(EN.t(key, { x: '$1' }))
+  })
+  it('uv on Windows comes from winget when there is one, otherwise from its official installer, like the core plan (R20)', () => {
+    const withUv = ITEMS.find((m) => m.need.includes('uv'))!
+    const line = genWin([withUv], ctxPT).split('\n').find((l) => l.startsWith('if (-not (Tem uv))'))!
+    expect(line).toMatch(/if \(Tem winget\) \{ winget install -e --id astral-sh\.uv [^}]*--accept-package-agreements \} else \{ powershell [^}]*irm https:\/\/astral\.sh\/uv\/install\.ps1 \| iex" \}; Atualizar-Path \}$/)
+  })
+  it('a one-line item with no command for the system is skipped, not run empty (R9)', () => {
+    const base = itemById('ollama')!
+    const noWin = { ...base, os: { win: 1, mac: 1, linux: 1 }, i: { t: 'one' as const, win: ' ', mac: 'brew install x' } }
+    const win = winLines(noWin, ctxPT)
+    expect(win.some((l) => l.startsWith('$pulados += '))).toBe(true)
+    expect(win.some((l) => l.includes('powershell'))).toBe(false)
+    expect(win.some((l) => l.startsWith('Fim '))).toBe(false)
+    const noMac = { ...noWin, i: { t: 'one' as const, win: 'winget install x', mac: '' } }
+    const mac = macLines(noMac, ctxPT)
+    expect(mac.some((l) => l.startsWith('PULADOS='))).toBe(true)
+    expect(mac.some((l) => l.trim().startsWith('|| ERRO=1'))).toBe(false)
+    expect(mac.some((l) => l.startsWith('fim '))).toBe(false)
   })
   it('.bat, LEIA-ME and the .zip in the page language', () => {
     expect(batText(EN)).toContain('install-windows.ps1')

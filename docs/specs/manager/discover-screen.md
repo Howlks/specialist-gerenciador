@@ -28,25 +28,25 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 
 ## Files
 
-- `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:97` — the screen
-- `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:89` — filter in the `#`
-- `apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:32` — the card
-- `apps/gerenciador/src/interface/src/state/store.ts:124` — reading `#descobrir`
-- `apps/gerenciador/src/interface/src/hooks/useVerdict.ts` — PC verdict
-- `apps/gerenciador/src/interface/src/lib/verdict.ts:12` — verdict rule in the window
+- `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:97` — the screen
+- `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:89` — filter in the `#`
+- `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:32` — the card
+- `apps/manager/src/interface/src/state/store.ts:124` — reading `#descobrir`
+- `apps/manager/src/interface/src/hooks/useVerdict.ts` — PC verdict
+- `apps/manager/src/interface/src/lib/verdict.ts:12` — verdict rule in the window
 - `packages/core/src/filters.ts` — the filter
 - `packages/core/src/filter-texts.ts:85` — filter texts ("Limpar tudo", "Filtros")
 
 ## Tests
 
-- `apps/gerenciador/tests/interface/descobrir.test.tsx` — groups with counts, values that add up, status on the computer, "Limpar tudo" (Clear all); the `#descobrir` link opens with the filter.
-- `apps/gerenciador/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen.
-- `apps/gerenciador/tests/interface/telas-instalados-descobrir.test.tsx` — the new-projects chip shows with the filter on and turns it off (R14).
+- `apps/manager/tests/interface/discover.test.tsx` — groups with counts, values that add up, status on the computer, "Limpar tudo" (Clear all); the `#descobrir` link opens with the filter.
+- `apps/manager/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen.
+- `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — the new-projects chip shows with the filter on and turns it off (R14).
 
 ## Known failures
 
-- The verdict rule is copied in the window and drifts from the core. Mac with no RAM entered: the core returns `none` ("Informe a memória do Mac" (Enter your Mac's memory), `packages/core/src/hardware.ts:282`); the window computes memory 0 and returns `no` or the CPU verdict (`apps/gerenciador/src/interface/src/lib/verdict.ts:22`). So "Roda no meu PC" (Runs on my PC) drops items that the core would not drop.
-- The security seal only informs. An item with `risco` installs through the same button: the plan only asks for confirmation for advanced use (`apps/gerenciador/src/interface/src/features/plan/PlanModal.tsx:41`).
-- `#descobrir` is lost when entering through `/entrar`: the server cuts the `#` from the destination (`apps/gerenciador/src/agente/servidor.ts:347`; see `session-and-window-key.md`).
-- A checked value whose count drops to 0 is enabled and disabled at the same time: it cannot be unchecked, only through "Limpar tudo" (Clear all) (`apps/gerenciador/src/interface/src/features/discover/DiscoverScreen.tsx:138`).
+- The verdict rule is copied in the window and drifts from the core. Mac with no RAM entered: the core returns `none` ("Informe a memória do Mac" (Enter your Mac's memory), `packages/core/src/hardware.ts:282`); the window computes memory 0 and returns `no` or the CPU verdict (`apps/manager/src/interface/src/lib/verdict.ts:22`). So "Roda no meu PC" (Runs on my PC) drops items that the core would not drop.
+- The security seal only informs. An item with `risco` installs through the same button: the plan only asks for confirmation for advanced use (`apps/manager/src/interface/src/features/plan/PlanModal.tsx:41`).
+- `#descobrir` is lost when entering through `/entrar`: the server cuts the `#` from the destination (`apps/manager/src/agent/server.ts:347`; see `session-and-window-key.md`).
+- A checked value whose count drops to 0 is enabled and disabled at the same time: it cannot be unchecked, only through "Limpar tudo" (Clear all) (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:138`).
 - There is no recommendation by task: search is by text and facets.

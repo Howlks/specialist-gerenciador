@@ -72,6 +72,9 @@ export interface SecurityFinding {
   id: string
   nivel: string
   arquivo?: string
+  /** Package findings: the package (`npm:x@1.0.0`) and up to 5 advisory ids. */
+  pacote?: string
+  falhas?: string[]
 }
 
 export interface SecurityReview {

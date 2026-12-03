@@ -1,0 +1,176 @@
+// Builds the steps of each action: install, update, enable, disable and remove.
+import { join } from 'node:path'
+import type { CatalogIndex, Step } from '@specialist-agent/core/types'
+import { torchFor } from '@specialist-agent/core/hardware'
+import { buildPlan, itemSteps } from '@specialist-agent/core/plan'
+import { ErroOrigemFicou } from '@specialist-agent/core/node/controlador/arquivos'
+import { hasPrereq } from '@specialist-agent/core/node/prereqs'
+import type { Catalog, CatalogItem } from '../shared/catalog.ts'
+import type { Entry, Lang, PC, Plan } from '../shared/types.ts'
+import { localize } from './catalog.ts'
+import type { Claude } from './claude.ts'
+import type { Ctx } from './env.ts'
+import type { ExecLike } from './exec.ts'
+import { realPath } from './files.ts'
+import type { RunStep } from './jobs.ts'
+import { PRE_TX_EN, STEP_TX_EN, texts } from './lang.ts'
+import type { RegistryStore } from './store.ts'
+
+// Steps that ask for a password (sudo, Homebrew installer) do not run in a window: they become "copy and run in the terminal".
+const NEEDS_TTY = /(^|[\s;&|(])sudo\s|Homebrew\/install/
+
+export function toJobStep(s: Step, extra: Partial<RunStep> = {}): RunStep {
+  switch (s.type) {
+    case 'exec':
+      return { k: 'exec', file: s.file, args: s.args, cwd: s.cwd, lenient: false, unlessExists: s.unlessExists, cloneOf: s.cloneOf, label: s.label, ...extra }
+    case 'shell':
+      return NEEDS_TTY.test(s.cmd) ? { k: 'copy', cmd: s.cmd, label: s.label, ...extra } : { k: 'shell', cmd: s.cmd, cwd: s.cwd, lenient: !!s.lenient, label: s.label, ...extra }
+    case 'open':
+      return { k: 'open', url: s.url, label: s.label, ...extra }
+    case 'mkdir':
+      return { k: 'mkdir', path: s.path, ...extra }
+    default:
+      return { k: 'note', text: s.text, label: s.label, ...extra }
+  }
+}
+
+export interface InstallPlan extends Omit<Plan, 'steps'> {
+  steps: RunStep[]
+}
+
+interface OpsDeps {
+  ctx: Ctx
+  claude: Pick<Claude, 'updatePlugin' | 'setPlugin' | 'setMcp' | 'setSkill' | 'uninstallPlugin' | 'removeMcp'>
+  exec: ExecLike
+  /** true: system trash; text: where it ended up in the app's own folder; false: it did not go. */
+  trash: (path: string) => Promise<boolean | string>
+  registry: Pick<RegistryStore, 'unmark'>
+}
+
+
+export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
+  const has = (c: string) => exec.has(c)
+  const loc = (lang: Lang) => (m: CatalogItem) => localize(m, lang)
+
+  /** Plan to show before installing and the job steps. */
+  function installPlan(ids: string[], cat: Catalog, index: CatalogIndex, { lang, pc }: { lang: Lang; pc: PC | null }): InstallPlan {
+    const T = texts(lang)
+    const plan = buildPlan(ids, cat, index, {
+      os: ctx.os,
+      pc,
+      base: ctx.base,
+      home: ctx.home,
+      join,
+      has,
+      hasPrereq: (id) => hasPrereq(id, ctx.os),
+      isRoot: typeof process.getuid === 'function' && process.getuid() === 0,
+      tx: lang === 'en' ? STEP_TX_EN : undefined,
+      prereqTx: lang === 'en' ? PRE_TX_EN : undefined,
+      localize: (m) => localize(m as CatalogItem, lang),
+    })
+    const steps: RunStep[] = [{ k: 'mkdir', path: ctx.base }]
+    for (const s of plan.prereqSteps) steps.push(toJobStep(s, { label: T.prep(s.label || ''), refreshPath: true }))
+    for (const it of plan.items) {
+      if (it.status === 'skip') continue
+      steps.push({ k: 'header', itemId: it.m.id, label: it.m.name })
+      it.steps.forEach((s) => steps.push(toJobStep(s, { itemId: it.m.id })))
+    }
+    return {
+      steps,
+      items: plan.items.map((it) => ({ id: it.m.id, name: it.m.name, status: it.status, reason: it.reason || null, why: it.why ? it.why.id : null })),
+      prereqs: plan.prereqs.map((p) => ({ id: p.id, label: p.label, found: p.found })),
+      warnings: plan.notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) })),
+      torch: plan.torch,
+      base: plan.base,
+    }
+  }
+
+  const fn = (label: string, run: RunStep['run'], extra: Partial<RunStep> = {}): RunStep => ({ k: 'fn', label, run, ...extra })
+  const repoSteps = (m: CatalogItem, lang: Lang, torch: string) =>
+    itemSteps(loc(lang)(m), { os: ctx.os, base: ctx.base, home: ctx.home, torch, seen: new Set(), has, join }).steps
+
+  function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc }: { lang: Lang; pc: PC | null }): RunStep[] {
+    const T = texts(lang)
+    const header: RunStep = { k: 'header', key: e.key, label: e.name }
+    if (e.source === 'plugin') {
+      return [
+        header,
+        fn(T.updating(e.name), async (log, _job, sha) => {
+          const r = await claude.updatePlugin(e.id, log, sha)
+          if (r.needsApproval) return { approval: { ...r.needsApproval, text: T.approval } }
+          return r
+        }),
+      ]
+    }
+    if (e.source === 'skill') return [header, { k: 'exec', file: 'git', args: ['-C', realPath(e.path || ''), 'pull', '--ff-only'], label: T.pull }]
+    if (e.source === 'folder') {
+      const steps = [header]
+      if (e.remote) steps.push({ k: 'exec', file: 'git', args: ['-C', e.path || '', 'pull', '--ff-only'], label: T.pull })
+      if (m && m.i.t === 'pip') steps.push({ k: 'shell', cmd: `uv pip install --upgrade --torch-backend=auto ${m.i.pkgs}`, cwd: e.path || undefined, label: T.deps })
+      else if (m && m.i.t === 'repo') {
+        repoSteps(m, lang, torchFor(ctx.os, pc))
+          .filter((s) => s.type === 'shell' || (s.type === 'exec' && s.file !== 'git'))
+          .forEach((s) => steps.push(toJobStep(s, { label: T.deps })))
+      }
+      return steps
+    }
+    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['install', '-g', `${e.npm}@latest`], label: T.updating(e.name) }]
+    if (e.source === 'program' && m) return [header, ...repoSteps(m, lang, torchFor(ctx.os, pc)).map((s) => toJobStep(s))]
+    return []
+  }
+
+  function toggleSteps(e: Entry, on: boolean, { lang }: { lang: Lang }): RunStep[] {
+    const T = texts(lang)
+    const label = on ? T.enable(e.name) : T.disable(e.name)
+    const header: RunStep = { k: 'header', key: e.key, label: e.name }
+    if (e.source === 'plugin') return [header, fn(label, (log) => claude.setPlugin(e.id, on, log))]
+    if (e.source === 'skill') {
+      return [
+        header,
+        fn(label, async (log) => {
+          try {
+            return claude.setSkill(e.id, on)
+          } catch (err) {
+            // The folder went whole to the other side, but the source one stayed (in use): the step fails and says what to delete.
+            if (!(err instanceof ErroOrigemFicou)) throw err
+            log('! ' + T.skillLeftBehind(err.origem, err.destino, err.causa))
+            return { ok: false }
+          }
+        }),
+      ]
+    }
+    if (e.source === 'mcp') return [header, fn(label, (log) => claude.setMcp(e.id, on, log))]
+    return []
+  }
+
+  function removeSteps(e: Entry, { lang }: { lang: Lang }): RunStep[] {
+    const T = texts(lang)
+    const header: RunStep = { k: 'header', key: e.key, label: e.name }
+    const forget = fn(T.unmark, async () => {
+      registry.unmark(e.itemId)
+      return { ok: true }
+    })
+    if (e.source === 'plugin') return [header, fn(T.remove(e.name), (log) => claude.uninstallPlugin(e.id, log)), forget]
+    if (e.source === 'mcp') return [header, fn(T.remove(e.name), (log) => claude.removeMcp(e.id, log)), forget]
+    if (e.source === 'skill' || e.source === 'folder') {
+      const move = fn(T.trash, async (log) => {
+        const r = await trash(e.path || '')
+        // Outside the system trash (too big, disk without trash): the user would not find the folder nor get the space back.
+        if (typeof r === 'string') log('! ' + T.keptInOwnTrash(r))
+        return { ok: r !== false }
+      })
+      return [header, move, forget]
+    }
+    if (e.source === 'program' && e.npm) return [header, { k: 'exec', file: 'npm', args: ['uninstall', '-g', e.npm], label: T.remove(e.name) }, forget]
+    if (e.source === 'program') {
+      const url = ctx.os === 'win' ? 'ms-settings:appsfeatures' : null
+      const open: RunStep[] = url ? [{ k: 'open', url, label: T.uninstallApp(e.name), auto: true }] : []
+      const note = ctx.os === 'win' ? T.uninstallApp(e.name) : ctx.os === 'mac' ? T.uninstallMac(e.name) : T.uninstallLinux(e.name)
+      return [header, ...open, { k: 'note', text: note }, forget]
+    }
+    if (e.source === 'manual') return [header, forget]
+    return []
+  }
+
+  return { installPlan, updateSteps, toggleSteps, removeSteps }
+}

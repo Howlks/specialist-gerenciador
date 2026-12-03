@@ -6,7 +6,7 @@
 The site exists in Portuguese and in English, on a single page per route.
 The HTML comes out in Portuguese and the browser swaps the texts to the user's language.
 So a search engine that does not run JavaScript only sees Portuguese: the `?lang=en` address of a route, announced as `hreflang` en, serves the same Portuguese HTML. Engines that run JavaScript, such as Google, see the English texts. An English static export (its own routes, sitemap and 404) would need its own spec.
-The language stays in this browser: it is not synced with the Google account.
+The language is per browser and per address: it is not synced through the Google account ([site-google-account.md](site-google-account.md)).
 
 ## Rules
 R1. Choice order: `?lang=` in the URL, then the saved language, then the automatic one from R3.
@@ -27,7 +27,7 @@ R15. The 404 page does not use this mechanism: it is fixed bilingual, with `lang
 
 ## Files
 - `apps/web/src/lib/i18n/detect.ts:24` — choice order
-- `apps/web/src/lib/i18n/language-script.ts:7` — script before paint
+- `apps/web/src/lib/i18n/language-script.ts:8` — script before paint
 - `apps/web/src/app/globals.css:7` — body hidden for up to 1.5 s and exception for `prefers-reduced-motion` (line 38)
 - `apps/web/src/lib/i18n/LanguageProvider.tsx:32` — switch and saving
 - `apps/web/src/features/layout/LanguageSelector.tsx:11` — PT and EN buttons, click on the active language and toast

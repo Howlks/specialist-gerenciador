@@ -29,31 +29,31 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 
 ## Files
 
-- `apps/gerenciador/src/agente/ops.ts:56` — install plan
-- `apps/gerenciador/src/agente/ops.ts:92` — update, enable, disable and remove steps
-- `apps/gerenciador/src/agente/claude.ts:233` — plugin; `:266` — skill; `:275` — connector; `:293-296` — `~/.claude.json` without `claude`
-- `apps/gerenciador/src/agente/sistema.ts:227` — trash; `:102` — the Windows Recycle Bin script; `:213` — own folder and `.sa-lixeira`
-- `apps/gerenciador/src/agente/rpc.ts:129` — the `plan`, `install`, `update`, `toggle`, `remove` calls
-- `apps/gerenciador/src/agente/scanner.ts:70` — permissions (`can`) of each type
-- `apps/gerenciador/src/interface/src/state/derived.ts:109` — the text of the remove confirmation, by type and by system
-- `apps/gerenciador/src/agente/jobs.ts:198` — queue: a step that fails skips the rest of the item
+- `apps/manager/src/agent/ops.ts:56` — install plan
+- `apps/manager/src/agent/ops.ts:92` — update, enable, disable and remove steps
+- `apps/manager/src/agent/claude.ts:233` — plugin; `:266` — skill; `:275` — connector; `:293-296` — `~/.claude.json` without `claude`
+- `apps/manager/src/agent/system.ts:227` — trash; `:102` — the Windows Recycle Bin script; `:213` — own folder and `.sa-lixeira`
+- `apps/manager/src/agent/rpc.ts:129` — the `plan`, `install`, `update`, `toggle`, `remove` calls
+- `apps/manager/src/agent/scanner.ts:70` — permissions (`can`) of each type
+- `apps/manager/src/interface/src/state/derived.ts:109` — the text of the remove confirmation, by type and by system
+- `apps/manager/src/agent/jobs.ts:198` — queue: a step that fails skips the rest of the item
 
 ## Tests
 
-- `apps/gerenciador/tests/agente/core.test.ts` — disable skill and connector and restore them the same; a step with a password becomes "copie e rode" (copy and run); plan in English; `:384` — unreadable file is not rewritten, `.sa-bak` copy and `disabled/mcp.json` with mode 600 (R11, R18).
-- `apps/gerenciador/tests/agente/gravacao-atomica.test.ts` — moving the skill folder to another disk with a copy that fails midway, the copy in progress out of the folders list, and the source that is not removed after the copy, with the log line in both languages (R10).
-- `apps/gerenciador/tests/agente/plano-de-instalacao.test.ts` — updating an app with `{TORCH}` uses `cuda` on an NVIDIA PC (R7); the plan carries the core warnings (R3).
-- `apps/gerenciador/tests/agente/agente.test.ts:219` — with the trash waiting for the system, the other calls answer (R16).
-- `apps/gerenciador/tests/agente/pasta-base-e-remocao.test.ts` — with the folder on another disk, on Linux and Mac, it goes to the `.sa-lixeira` next to it, without a copy; a folder in use is not touched; the Windows Recycle Bin checks disk, policy, configuration and size before deleting; the trash returns where the folder stayed, and the remove step puts in the log, in both languages, the line with that path (R16); base folder entry outside the catalog, even a repository with a remote, without `can.remove` or `can.update` (R13); app without npm removable, with the steps and notes of each system (R14); `update` without `can.update` does not go into the queue (R17).
-- `apps/gerenciador/tests/interface/pasta-base-e-remocao.test.ts` — the remove-app confirmation on each system and language (R14).
-- `apps/gerenciador/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen; enable and disable with the item busy.
-- `apps/gerenciador/tests/agente/status-e-versoes.test.ts` — a marketplace that did not update stops before `plugin update` (R4).
+- `apps/manager/tests/agent/core.test.ts` — disable skill and connector and restore them the same; a step with a password becomes "copie e rode" (copy and run); plan in English; `:384` — unreadable file is not rewritten, `.sa-bak` copy and `disabled/mcp.json` with mode 600 (R11, R18).
+- `apps/manager/tests/agent/atomic-write.test.ts` — moving the skill folder to another disk with a copy that fails midway, the copy in progress out of the folders list, and the source that is not removed after the copy, with the log line in both languages (R10).
+- `apps/manager/tests/agent/install-plan.test.ts` — updating an app with `{TORCH}` uses `cuda` on an NVIDIA PC (R7); the plan carries the core warnings (R3).
+- `apps/manager/tests/agent/agent.test.ts:219` — with the trash waiting for the system, the other calls answer (R16).
+- `apps/manager/tests/agent/base-folder-and-removal.test.ts` — with the folder on another disk, on Linux and Mac, it goes to the `.sa-lixeira` next to it, without a copy; a folder in use is not touched; the Windows Recycle Bin checks disk, policy, configuration and size before deleting; the trash returns where the folder stayed, and the remove step puts in the log, in both languages, the line with that path (R16); base folder entry outside the catalog, even a repository with a remote, without `can.remove` or `can.update` (R13); app without npm removable, with the steps and notes of each system (R14); `update` without `can.update` does not go into the queue (R17).
+- `apps/manager/tests/interface/base-folder-and-removal.test.ts` — the remove-app confirmation on each system and language (R14).
+- `apps/manager/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen; enable and disable with the item busy.
+- `apps/manager/tests/agent/status-and-versions.test.ts` — a marketplace that did not update stops before `plugin update` (R4).
 - No test for `toggle` and `remove` with a false `can` nor for a removal that fails before leaving `registry.json`.
 
 ## Known failures
 
 - Nothing is pinned by commit or hash: install and update take the HEAD of the third-party repository. The security seal blocks nothing here.
-- The folder update `pip` builds the shell command with `pkgs` unquoted. `apps/gerenciador/src/agente/ops.ts:109`
-- Outside the job, nothing shows the own folder nor the `.sa-lixeira` folders: after the job log leaves the Fila (Activity) screen, the user has nowhere to see what was kept there, and nothing cleans those folders (see `files-on-disk.md`). The remove-skill confirmation does not warn that the folder may go there. `apps/gerenciador/src/agente/ops.ts:155`, `apps/gerenciador/src/agente/rpc.ts:98`
-- `removeMcp` deletes the saved copy before `mcp remove`. If the command fails, the copy is already lost. `apps/gerenciador/src/agente/claude.ts:307`
-- The agent does not check whether the acceptance value is the sha256 shown; it trusts the window. `apps/gerenciador/src/agente/rpc.ts:202`, `apps/gerenciador/src/agente/jobs.ts:173`, `apps/gerenciador/src/interface/src/features/activity/JobCard.tsx:62`
+- The folder update `pip` builds the shell command with `pkgs` unquoted. `apps/manager/src/agent/ops.ts:109`
+- Outside the job, nothing shows the own folder nor the `.sa-lixeira` folders: after the job log leaves the Fila (Activity) screen, the user has nowhere to see what was kept there, and nothing cleans those folders (see `files-on-disk.md`). The remove-skill confirmation does not warn that the folder may go there. `apps/manager/src/agent/ops.ts:155`, `apps/manager/src/agent/rpc.ts:98`
+- `removeMcp` deletes the saved copy before `mcp remove`. If the command fails, the copy is already lost. `apps/manager/src/agent/claude.ts:307`
+- The agent does not check whether the acceptance value is the sha256 shown; it trusts the window. `apps/manager/src/agent/rpc.ts:202`, `apps/manager/src/agent/jobs.ts:173`, `apps/manager/src/interface/src/features/activity/JobCard.tsx:62`

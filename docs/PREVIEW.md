@@ -40,7 +40,7 @@ The difference must be honest: no editing the result, no picking the best of ten
 
 | Field | Rule |
 |---|---|
-| `antes`, `depois` | Required. `src` in `/previas/<id>/`, `alt` and `altEn` with 10 to 300 characters, describing what is shown (not "image 1"). |
+| `antes`, `depois` | Required. `src` in `/previas/<id>/` (the folder is the item or pack id), two different files (the validator also compares their content), `alt` and `altEn` with 10 to 300 characters, describing what is shown (not "image 1"). |
 | `tarefa`, `tarefaEn` | Required. The request made in both images, from 20 to 500 characters. |
 | `clipe` | Optional. Same rules for `src` and `alt`, plus `segundos` (1 to 20). |
 | `credito.autor` | Required. Who made the images. |
@@ -64,7 +64,7 @@ An AI-generated image does not count as "before" or "after": the preview shows t
 
 - Only **YouTube** (`https://www.youtube.com/watch?v=<id>`) or **Instagram** (`https://www.instagram.com/p/<id>/` or `/reel/<id>/`).
 - The video must **show the tool** (install, use, compare). No reuploads, compilations or videos that only mention the name.
-- Prefer one video in Portuguese and one in English per item (`idioma`: `pt` or `en`). Up to 6 per item or pack.
+- Prefer one video in Portuguese and one in English per item (`idioma`: `pt` or `en`). Up to 6 per item and 4 per pack (the most the pack card shows).
 - **Never** download, cut or host the video, or the thumbnail. The site and the manager show their own card with the title and the creator; the official player (`youtube-nocookie.com/embed/<id>` or `instagram.com/p/<id>/embed`) only loads after the click, without autoplay. The link to the original video and the one to the channel are always visible.
 
 ### Check before adding
@@ -89,7 +89,7 @@ In a pack without `videos`, the site and the manager show, for each item, its fi
 
 ### Privacy and security
 
-- The content policy of the site (meta tag in `apps/web/src/lib/csp.ts`) and the one of the manager (`apps/gerenciador/src/agente/servidor.ts`) only allow `https://www.youtube-nocookie.com` and `https://www.instagram.com` in a frame (the site also allows Google sign-in and giscus).
+- The content policy of the site (meta tag in `apps/web/src/lib/csp.ts`) and the one of the manager (`apps/manager/src/agent/server.ts`) only allow `https://www.youtube-nocookie.com` and `https://www.instagram.com` in a frame (the site also allows Google sign-in and giscus).
 - The player frame uses `referrerpolicy="strict-origin-when-cross-origin"`: YouTube receives only the page's origin, never the path. In the manager, the `Referrer-Policy` is the same, because YouTube refuses to play without a referrer.
 - Before the click, no request goes to YouTube or Instagram.
 

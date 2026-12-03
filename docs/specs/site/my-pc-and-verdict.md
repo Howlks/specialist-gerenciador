@@ -31,7 +31,7 @@ R18. Video memory between the minimum and the recommended, or RAM below what is 
 R19. An item with `req.from` inherits the verdict of the item it points to before any other test: it does not go through its own system test and does not become `addon`. E.g.: `comfyui-mcp` inherits the one from `comfyui`.
 R20. Free disk only counts in the "cabe no meu PC" filter, not in the verdict.
 R21. Intel with no Arc model gets the `pc.noteIntel` note and `vram` `0`. AMD with no RX model gets `vram` `0`. Apple gets the `pc.noteApple` note and an empty `vram`.
-R22. If the scripts' system (`os`) is empty, detection sets it to `mac` when the PC is a Mac and to `win` in the other cases (Linux, phone, unknown).
+R22. If the scripts' system (`os`) is empty, detection sets it to `mac` when the PC is a Mac, leaves it empty on Linux (there is no Linux script: `site/scripts-and-zip.md` R1) and sets it to `win` in the other cases (phone, unknown).
 R23. "Detectar de novo" ("Detect again"): if it finds the brand, it writes the detection with `src` `auto`, keeping the free disk and, when the detection has no RAM, the RAM already set. With no brand, it only warns and does not write.
 R24. The top pill shows the model and memory (`RTX 3060 · 12 GB`), the phone text, or the request to set it up. The dot gets the `ok` class with the PC known. Clicking opens the window.
 R25. A program (`env` with `app`) on a phone is `none`, with the `vd.pcT` text.
@@ -45,17 +45,17 @@ R28. The long description (window and cards) joins with ` · `: the GPU model or
 - `packages/core/src/hardware.ts:265` — `verdictCode`, the verdict rule (R11 to R19, R25), shared with the terminal
 - `apps/web/src/features/my-pc/verdict.ts:27` — `TEXTS`, the site's title and text for each verdict code; `:53` `verdict`; `:60` pack summary
 - `apps/web/src/features/my-pc/PCDialog.tsx:20` — change a field by hand; `:39` — `withDetection`, detect again
-- `apps/web/src/features/my-pc/usePC.ts:23` — detection on page open
+- `apps/web/src/features/my-pc/usePC.ts:26` — detection on page open
 - `apps/web/src/features/my-pc/pc.ts:6` — known PC and short and long descriptions; `:23` — `longPc` (R28)
 - `apps/web/src/features/my-pc/PCPill.tsx:8` — top pill
 
 ## Tests
 - `apps/web/test/logic.test.ts` — GPU name (3060 note), same rules as the core, known cases, pack summary, short description, change by hand
-- `apps/web/test/logic.test.ts:106` — every model of the core GPU tables read with the core memory and the two-size note; `M6` is Apple and "Apple GPU" alone is not (R27)
-- `apps/web/test/logic.test.ts:126` — every catalog item on 7 PCs (phone, Mac without RAM and unknown PC included): the same verdict and the same Portuguese texts as the core
-- `apps/web/test/components.test.tsx:207` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
+- `apps/web/test/logic.test.ts:112` — every model of the core GPU tables read with the core memory and the two-size note; `M6` is Apple and "Apple GPU" alone is not (R27)
+- `apps/web/test/logic.test.ts:132` — every catalog item on 7 PCs (phone, Mac without RAM and unknown PC included): the same verdict and the same Portuguese texts as the core
+- `apps/web/test/components.test.tsx:251` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
 - `packages/core/test/core.test.ts:250` — the phone (R25) and the `req.from` chain in the core
-- `apps/web/test/logic.test.ts:150` — the short description and part of the long one (R24, R28): only the system name is checked
+- `apps/web/test/logic.test.ts:156` — the short description and part of the long one (R24, R28): only the system name is checked
 - No test of detection on page open or of `addon` with `req.from`.
 
 ## Known failures
