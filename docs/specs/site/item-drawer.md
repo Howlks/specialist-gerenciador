@@ -9,8 +9,8 @@ It opens from the item card or from a link.
 ## Rules
 R1. It opens with a click on the card, on an item name inside another screen, or with `?item=<id>` in the URL.
 R2. An id outside the catalog opens nothing.
-R3. Opening the drawer by click does not change the URL. `?item=` is not removed from the URL after opening, nor on close.
-R4. On open: it takes focus, traps Tab and locks page scroll. Esc (listened to on `document`) or a click outside closes it. Focus returns to whatever opened it.
+R3. Opening the drawer writes `?item=<id>` to the URL with `replaceState` (no history step); switching items updates it and closing removes it. The other parameters and the hash stay. A reload reopens only the item open at that moment.
+R4. On open: it takes focus, traps Tab and locks page scroll. Esc (listened to on `document`) or a click outside closes it. Focus returns to whatever opened it. While a window (native `<dialog>`) is open over it, Esc and Tab belong to the window: Esc closes only the window.
 R5. Switching items inside the drawer scrolls back to the top.
 R6. Content order: tags and seal, name, repository, summary, powers, preview, videos, advanced use warning, environments, marks, verdict, affiliates, actions, one click, "Já tenho" ("I have it"), security, trust, details sheet, script, comments.
 R7. "Plugar" ("Plug in") toggles the item in the setup. It only writes the item id to `setup`. The toast names the dependencies not yet in the setup; they go in later, when the setup is resolved (`resolver`).
@@ -29,7 +29,7 @@ R19. Header with the close button and the `github.com/<repo>` link. In the actio
 
 ## Files
 - `apps/web/src/features/drawer/ItemDrawer.tsx:34` — content
-- `apps/web/src/features/drawer/DrawerProvider.tsx:16` — open and close
+- `apps/web/src/features/drawer/DrawerProvider.tsx:29` — open and close; `:15` — `writeItemUrl`, the URL follows the drawer (R3)
 - `apps/web/src/components/Drawer.tsx:33` — focus, Tab and Esc
 - `apps/web/src/features/setup/useSetup.ts:13` — plug in
 - `apps/web/src/features/drawer/AlreadyHave.tsx:15` — "Já tenho"
@@ -40,11 +40,8 @@ R19. Header with the close button and the `github.com/<repo>` link. In the actio
 - `apps/web/src/features/layout/UrlEffects.tsx:49` — `?item=`
 
 ## Tests
-- `apps/web/test/seal.test.tsx` — `?item=` opens the drawer
-- `apps/web/test/components.test.tsx` — advanced use, giscus on and off
-- No test of focus, Tab and Esc, plug in, "Já tenho", affiliates, trust, details sheet and script.
+- `apps/web/test/seal.test.tsx` — `?item=` opens the drawer; the URL follows opening, switching and closing (R3)
+- `apps/web/test/components.test.tsx` — advanced use, giscus on and off, Esc with and without a window open over the drawer (R4)
+- No test of focus and Tab, plug in, "Já tenho", affiliates, trust, details sheet and script.
 
 ## Known failures
-- You cannot copy the link of an open item: the URL does not follow the drawer. `apps/web/src/features/drawer/DrawerProvider.tsx:16`
-- Reloading the page reopens the item from the old `?item=`, even after closing the drawer or switching items: closing does not clear the URL. `apps/web/src/features/drawer/DrawerProvider.tsx:19`, `apps/web/src/features/layout/UrlEffects.tsx:49-50`
-- With the PC window open over the drawer, Esc closes both at once: the `keydown` bubbles from the `<dialog>` to `document`, where the drawer listens for it. `apps/web/src/components/Drawer.tsx:40-44`, `apps/web/src/components/Dialog.tsx:28`

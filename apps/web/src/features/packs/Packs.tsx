@@ -1,6 +1,6 @@
 'use client'
 // Packs: the official ones (by theme, with the same search and the same filters as Explore), the setup code and the community showcase.
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { SORT_ORDERS, filterEntries, activeFilterCount, type SortOrder } from '@specialist-agent/core/filters'
 import { orderLabel, filterText } from '@specialist-agent/core/filter-texts'
 import { THEMES, themeColor, packById, type Pack } from '@/lib/catalog'
@@ -11,13 +11,13 @@ import { SectionHeader, Section } from '@/components/Section'
 import { Empty } from '@/components/Empty'
 import { ItemGrid } from '../catalog/ItemCard'
 import { Community } from '../community/Community'
-import { CopyFilterButton, useFilterContext, useSmallScreen } from '../explore/Explore'
-import { PACK_ENTRIES } from '../explore/filters'
+import { CopyFilterButton, useFilterBox, useFilterContext } from '../explore/Explore'
+import { PACK_ENTRIES, forPacks } from '../explore/filters'
 import { FilterPanel } from '../explore/FilterPanel'
 import { useFilters } from '../explore/useFilters'
 import { PackCard } from './PackCard'
 import { ImportCode } from './ImportCode'
-import { ThemeChips, useSelectedTheme } from './ThemeChips'
+import { ThemeChips, useSelectedTheme, useThemeInUrl } from './ThemeChips'
 import e from '../explore/Explore.module.css'
 import s from './Packs.module.css'
 
@@ -49,19 +49,18 @@ function List({ packs, agrupar }: { packs: readonly Pack[]; agrupar: boolean }) 
 
 function Official() {
   const T = useT()
-  const { f, mudar, limpar } = useFilters({ salvar: false })
+  const { f, mudar, limpar } = useFilters({ salvar: false, normalizar: forPacks })
   const ctx = useFilterContext()
   const theme = useSelectedTheme()
+  useThemeInUrl(theme)
   const r = useMemo(() => filterEntries(PACK_ENTRIES, f, { ...ctx, limiteEstrelas: 0 }), [f, ctx])
   const passing = r.lista.flatMap((x) => packById(x.id) ?? [])
   const withFilter = activeFilterCount(f) > 0 || !!f.q.trim() || f.ordem !== 'relevancia'
   const ofTheme = passing.filter((p) => !theme || p.tema === theme)
-  const small = useSmallScreen()
-  const [open, setOpen] = useState(true)
-  useEffect(() => setOpen(!small), [small])
+  const filterBox = useFilterBox()
   return (
     <div className={e.ex}>
-      <details className={e.caixa} open={open} onToggle={(ev) => setOpen(ev.currentTarget.open)}>
+      <details className={e.caixa} {...filterBox}>
         <summary className={buttonClasses()}>
           {T.t('ex.filters')} {activeFilterCount(f) ? `(${activeFilterCount(f)})` : ''}
         </summary>
@@ -80,7 +79,7 @@ function Official() {
         <ThemeChips packs={passing} />
         <div className={e.resumo}>
           <p className={e.contagem} aria-live="polite">{T.tn('pk.count', ofTheme.length)}</p>
-          {withFilter && (
+          {(withFilter || !!theme) && (
             <span className="row-btns">
               {activeFilterCount(f) + (f.q ? 1 : 0) > 0 && (
                 <button type="button" className="link" onClick={limpar}>

@@ -1,9 +1,11 @@
+import { useEffect } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { itemById, packById } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
 import { readState, changeState } from '@/lib/state'
 import { Rich } from '@/lib/i18n/Rich'
+import { Drawer } from '@/components/Drawer'
 import { ItemCard } from '@/features/catalog/ItemCard'
 import { Header } from '@/features/layout/Header'
 import { AppBanner } from '@/features/home/AppBanner'
@@ -20,6 +22,8 @@ import { PackCard } from '@/features/packs/PackCard'
 import { Support } from '@/features/support/Support'
 import { Comments } from '@/features/drawer/Comments'
 import { Footer } from '@/features/layout/Footer'
+import { PCDialog } from '@/features/my-pc/PCDialog'
+import { useWindows } from '@/features/windows/WindowsProvider'
 import { Providers } from './support'
 
 describe('Rich', () => {
@@ -125,6 +129,35 @@ describe('My setup', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Li e aceito/ }))
     expect((screen.getByRole('button', { name: 'Baixar instalador' }) as HTMLButtonElement).disabled).toBe(false)
   })
+
+  it('with the agent published, the scripts come collapsed on a computer and expanded on a phone', () => {
+    const config = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+    const scripts = () => screen.getByText(/Prefere scripts\?|Instalar com scripts/).closest('details')!
+    act(() => changeState((e) => ({ ...e, setup: ['superpowers'], pc: { ...e.pc, os: 'win' } })))
+    const { unmount } = render(<Providers config={config}><MySetup /></Providers>)
+    expect(scripts().open).toBe(false)
+    expect(scripts().textContent).toMatch(/Prefere scripts\?/)
+    unmount()
+    act(() => changeState((e) => ({ ...e, pc: { ...e.pc, os: 'mobile' } })))
+    render(<Providers config={config}><MySetup /></Providers>)
+    expect(scripts().open).toBe(true)
+    expect(scripts().textContent).toMatch(/Instalar com scripts/)
+  })
+})
+
+describe('drawer', () => {
+  it('Esc closes the drawer, but not while a window (native <dialog>) is open over it', () => {
+    let closed = 0
+    const { rerender } = render(<Drawer aberta aoFechar={() => closed++} rotulo="Item"><button>dentro</button><dialog><button>janela</button></dialog></Drawer>)
+    const dialog = document.querySelector('dialog')!
+    dialog.setAttribute('open', '')
+    fireEvent.keyDown(screen.getByRole('button', { name: 'janela' }), { key: 'Escape' })
+    expect(closed).toBe(0)
+    dialog.removeAttribute('open')
+    rerender(<Drawer aberta aoFechar={() => closed++} rotulo="Item"><button>dentro</button></Drawer>)
+    fireEvent.keyDown(screen.getByRole('button', { name: 'dentro' }), { key: 'Escape' })
+    expect(closed).toBe(1)
+  })
 })
 
 describe('scripts on Linux (scripts-and-zip R1)', () => {
@@ -211,5 +244,33 @@ describe('no "em breve": what appears depends on the config', () => {
   it('an empty community showcase invites people to submit the first setup', () => {
     render(<Providers><Community /></Providers>)
     expect(screen.getByRole('button', { name: 'Enviar meu setup' })).toBeTruthy()
+  })
+})
+
+describe('My PC window', () => {
+  it('"Detectar de novo" writes the detection but keeps the free disk and the RAM the browser cannot read', () => {
+    // jsdom has no showModal nor WebGL: an open attribute and a renderer name are enough
+    const dialog = HTMLDialogElement.prototype as { showModal?: () => void }
+    const showModal = dialog.showModal
+    dialog.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    const webgl = { getExtension: () => null, getParameter: () => 'NVIDIA GeForce RTX 3060', RENDERER: 7937 }
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(webgl as never)
+    try {
+      changeState((e) => ({ ...e, pc: { os: 'win', brand: 'amd', vram: '8', ram: '32', disco: '200', gpu: '', lap: 0, note: '', src: 'manual' } }))
+      function OpenPC() {
+        const { abrir } = useWindows()
+        useEffect(() => abrir('pc'), [abrir])
+        return null
+      }
+      render(<Providers><OpenPC /><PCDialog /></Providers>)
+      fireEvent.click(screen.getByRole('button', { name: 'Detectar de novo' }))
+      expect(readState().pc).toMatchObject({ brand: 'nvidia', gpu: 'RTX 3060', vram: '12', ram: '32', disco: '200', src: 'auto' })
+    } finally {
+      if (showModal) dialog.showModal = showModal
+      else delete dialog.showModal
+      getContext.mockRestore()
+    }
   })
 })

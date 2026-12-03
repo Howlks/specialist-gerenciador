@@ -28,6 +28,7 @@ R16. Order: unknown size goes to the end; ties are broken by stars; the order by
 R17. `fromParams` cuts `q` at 120 characters, each value at 40 characters and each group at 40 values. In a fixed group, it accepts only the values of the list and `?`. Limits: stars 10,000,000, contributors 100,000, days 3650.
 R18. `facetValues` gives the fixed values in list order, with `?` at the end if some entry has it; license and language go from most to least common. `activeFilterCount` does not count search or order. `notEnoughDisk` is only true with known size and free space.
 R19. `scripts/validate.mjs` rejects in the catalog `usos`, `alvos` and `acesso` outside `USES`, `TARGETS` and `ACCESS_TYPES`.
+R20. The site does not offer the `estado` value `atualizar`, because it does not know the installed versions; it drops the value from the link and the saved filter (site [explore-and-filters.md](../site/explore-and-filters.md) R25). Only the manager reports updates.
 
 ## Files
 
@@ -48,4 +49,4 @@ R19. `scripts/validate.mjs` rejects in the catalog `usos`, `alvos` and `acesso` 
 
 ## Known failures
 
-- The value `estado: atualizar` never matches on the site: its context only returns `instalado` or nothing (`apps/web/src/features/explore/Explore.tsx:52`). The manager reports the update (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:122`).
+None.

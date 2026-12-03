@@ -40,7 +40,7 @@ R27. Nothing is pinned: `repo` and `skilldir` items are cloned and updated from 
 ## Files
 
 - `apps/web/src/features/setup/Scripts.tsx:53` — download, copy, 755 (`:61`), expanded box (`:77`) and the Linux note (`:49`)
-- `apps/web/src/features/setup/InstallPanel.tsx:95` — `incl`, skipped and `principal`
+- `apps/web/src/features/setup/InstallPanel.tsx:97` — `incl`, skipped and `principal`
 - `apps/web/src/features/installer/windows.ts` — PowerShell script (uv at `:11`, `cmd /c` at `:37`, pip at `:44`)
 - `apps/web/src/features/installer/mac.ts` — bash script (Homebrew at `:76`)
 - `apps/web/src/features/installer/package.ts:55` — files of the `.zip`, BOM and CRLF

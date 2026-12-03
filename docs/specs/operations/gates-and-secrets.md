@@ -55,10 +55,10 @@ R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) ru
 
 ## Tests
 
-- `packages/core/test/core.test.ts:320-347` — `SPECIALIST_CATALOG_URL` and http refused (R9)
+- `packages/core/test/core.test.ts:333-360` — `SPECIALIST_CATALOG_URL` and http refused (R9)
 - `packages/cli/test/cli.test.ts:51-59` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
 - `packages/core/test/controller-adapters.test.ts:88-202` — `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH` (R14)
-- `apps/web/test/data.test.ts:93-94,121-128`, `components.test.tsx:64-109` — `service_role` refused, support and giscus (R15, R20)
+- `apps/web/test/data.test.ts:93-94,121-128`, `components.test.tsx:68-113` — `service_role` refused, support and giscus (R15, R20)
 - `apps/web/test/export.test.ts:79` — the generated site does not carry `supabaseAnonKey` (R20)
 - The workflows (R1 to R5, R17 to R19) have no test.
 

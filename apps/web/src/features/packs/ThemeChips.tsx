@@ -1,5 +1,6 @@
 'use client'
 // Pack theme chips ("Todos", "Jogos", "Design"...), with the count for each.
+import { useEffect, useRef } from 'react'
 import { PACKS, THEMES, themeColor, type Pack } from '@/lib/catalog'
 import { changeState, useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -8,6 +9,35 @@ import { Chip, Chips } from '@/components/Chip'
 export function useSelectedTheme(): string {
   const { tema } = useAppState()
   return THEMES.includes(tema) ? tema : ''
+}
+
+function writeThemeUrl(theme: string) {
+  try {
+    const u = new URL(location.href)
+    if ((u.searchParams.get('tema') || '') === theme) return
+    if (theme) u.searchParams.set('tema', theme)
+    else u.searchParams.delete('tema')
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash)
+  } catch {
+    // no history: the theme only applies on this screen
+  }
+}
+
+/** Packs page: the theme also goes to the URL as `tema=<id>` (the copied link opens with it).
+ *  On open, a valid `?tema=` wins over the saved theme and becomes the chosen one. */
+export function useThemeInUrl(theme: string) {
+  const read = useRef(false)
+  useEffect(() => {
+    if (!read.current) {
+      read.current = true
+      const fromUrl = new URLSearchParams(location.search).get('tema') || ''
+      if (THEMES.includes(fromUrl) && fromUrl !== theme) {
+        changeState((e) => ({ ...e, tema: fromUrl }))
+        return
+      }
+    }
+    writeThemeUrl(theme)
+  }, [theme])
 }
 
 /** packs: the ones that pass the filters (the counts follow the search and the filters). */

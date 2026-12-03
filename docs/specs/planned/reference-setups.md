@@ -55,7 +55,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 
 ## Known failures
 
-- No pack has `fonte`, `resumo` or `fora` today (`data/catalogo.json:7558`): the feature starts invisible (R8). The first batch is curation work, with each source checked and dated; this spec lists no people.
+- No pack has `fonte`, `resumo` or `fora` today (`data/catalogo.json:7561`): the feature starts invisible (R8). The first batch is curation work, with each source checked and dated; this spec lists no people.
 - `validateCatalog` does not receive the date (`scripts/validate.mjs:205`) and `generateData` does not pass `agora` to it (`scripts/data.mjs:67`): without R4, the date check would depend on the machine's clock.
 - The chosen theme does not go into the URL (`site/packs.md`, "Known failures"): the link to the setup list does not open the theme. `?pack=<id>` opens a setup (`site/packs.md` R15).
 - The `list_packs` description hardcodes the 7 current themes (`packages/cli/src/mcp/tools.ts:93`).

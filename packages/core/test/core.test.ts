@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { advancedItems, advancedText, catalogUrl, downloadCatalog, indexCatalog, isAdvanced, matchesSearch, MAX_CATALOG_BYTES, normalizeCatalog, packHasAdvanced, resolveChoice, validateCatalog } from '../src/catalog.ts'
 import { decodeCode, encodeSetup, isSetupCode } from '../src/codes.ts'
-import { applyOverrides, parseGPU, parseOS, parseWinRegistryVram, pcKnown, torchFor, verdict, WIN_4GB_NOTE } from '../src/hardware.ts'
+import { applyOverrides, parseGPU, parseOS, parseWinRegistryVram, pcKnown, torchFor, verdict, verdictCode, WIN_4GB_NOTE } from '../src/hardware.ts'
 import { loadCatalog } from '../src/node/catalog.ts'
 import { detectHardware } from '../src/node/hardware.ts'
 import { buildPlan as buildPlanReal, cmdQuotes, isManual, itemSteps as itemStepsReal, marketplaceState, runText, winMcp } from '../src/plan.ts'
@@ -244,11 +244,24 @@ describe('core', () => {
     ok(!pcKnown({ brand: 'nvidia', vram: null }) && pcKnown({ brand: 'apple', vram: null }), 'pcKnown igual ao site')
     const noMin = verdict({ id: 'x', env: ['app'], req: { r: 4, gpu: 'any' } } as any, { os: 'win', brand: 'nvidia', vram: 0, ram: 16 }, byId)
     eq([noMin.k, noMin.d], ['no', 'Pede pelo menos 1 GB de placa.'], 'without req.v the minimum shown is 1 GB, never undefined')
+    eq(verdict(byId.framepack, { os: 'win', brand: '', vram: null, ram: 16 }, byId).d, 'Ideal: placa com 8 GB NVIDIA e 16 GB de RAM.', 'unknown PC: the ideal card and RAM')
+  })
+
+  it('verdict codes: the reason each app turns into its own text, the phone and the inherited chain', () => {
+    const find = (id: string) => byId[id]
+    eq([verdictCode(byId.ollama, { os: 'mobile', brand: '', vram: null, ram: null }, find).k, verdictCode(byId.ollama, { os: 'mobile' }, find).code], ['none', 'mobile'], 'a phone does not run programs')
+    eq(verdictCode(byId.superpowers, { os: 'mobile' }, find).code, 'addon', 'a Claude add-on works from a phone')
+    eq(verdictCode(byId.framepack, { os: 'mac', brand: 'apple', vram: null, ram: 16 }, find), { k: 'no', code: 'os', params: { os: 'mac' }, from: [] }, 'no version for the system')
+    eq(verdictCode(byId.framepack, { os: 'win', brand: 'nvidia', vram: 4, ram: 16 }, find).params, { v: 6 }, 'the minimum goes in the params')
+    const inherited = verdictCode(byId['comfyui-mcp'], { os: 'win', brand: 'nvidia', vram: 8, ram: 16 }, find)
+    eq([inherited.k, inherited.code, inherited.params, inherited.from.map((x) => x.id)], ['slow', 'lim', { r: 12 }, ['comfyui']], 'req.from: the reason of the base item, with the chain')
   })
 
   it('hardware detection', async () => {
     eq([parseGPU('NVIDIA GeForce RTX 3060').brand, parseGPU('NVIDIA GeForce RTX 3060').vram], ['nvidia', 12], 'RTX 3060 de mesa = 12 GB')
     eq(parseGPU('NVIDIA GeForce RTX 3050 Laptop GPU').vram, 4, 'RTX 3050 de notebook = 4 GB')
+    eq(parseGPU('NVIDIA GeForce RTX 3060').note, 'Existe versão de 8 ou 12 GB. Confira.', 'the note of a model with two memory sizes keeps its text')
+    eq(parseGPU('NVIDIA GeForce RTX 3060 Laptop GPU').note, '', 'a laptop model gets no note')
     eq([parseGPU('AMD Radeon RX 6600 XT').brand, parseGPU('AMD Radeon RX 6600 XT').vram], ['amd', 8], 'RX 6600 XT = 8 GB')
     eq([parseGPU('Intel(R) UHD Graphics 630').brand, parseGPU('Intel(R) UHD Graphics 630').vram], ['intel', 0], 'Intel integrada = 0 GB')
     eq(parseGPU('Apple M2 Pro').brand, 'apple', 'Apple M2')

@@ -1,7 +1,7 @@
 'use client'
 // Filter panel for Explore and Packs: value groups with the count for each, ranges and marks.
 // The most used groups stay open; the others open with a click (or on their own, when they have a checked value).
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   CONTRIB_STEPS, DAY_STEPS, STAR_STEPS, toggle, activeFilterCount, facetValues,
   type Entry, type Facet, type Filter, type FilterResult,
@@ -14,6 +14,7 @@ import { Button } from '@/components/Button'
 import { Chip, Chips } from '@/components/Chip'
 import { useWindows } from '../windows/WindowsProvider'
 import { pcIsKnown } from '../my-pc/pc'
+import { SITE_HIDDEN_VALUES } from './filters'
 import s from './Explore.module.css'
 
 /** Groups with many values: only the ones with results (or checked) show. */
@@ -22,6 +23,12 @@ const OPEN_FACETS: readonly Facet[] = ['tipo', 'alvo', 'uso', 'so']
 
 function Group({ titulo, ativos, aberto, children }: { titulo: string; ativos: number; aberto?: boolean; children: ReactNode }) {
   const [expanded, setExpanded] = useState(!!aberto || ativos > 0)
+  // The filter from the link or the saved one arrives after the first render: a group that gains a
+  // checked value opens. A closed group has no visible values to check, so this never reopens one the user closed.
+  const checked = ativos > 0
+  useEffect(() => {
+    if (checked) setExpanded(true)
+  }, [checked])
   return (
     <details className={s.grupo} open={expanded} onToggle={(e) => setExpanded(e.currentTarget.open)}>
       <summary>
@@ -54,7 +61,9 @@ export function FilterPanel({ f, mudar, limpar, r, entradas, packs }: Props) {
   const facets = (k: Facet) => {
     const counts = r.contagens.f[k]
     const checked = f.f[k] || []
-    const values = facetValues(k, entradas, CATALOG).filter((v) => checked.includes(v) || counts[v] || !LONG_FACETS.includes(k))
+    const values = facetValues(k, entradas, CATALOG).filter(
+      (v) => !SITE_HIDDEN_VALUES[k]?.includes(v) && (checked.includes(v) || counts[v] || !LONG_FACETS.includes(k)),
+    )
     if (!values.length) return null
     return (
       <Group key={k} titulo={groupLabel(k, lang)} ativos={checked.length} aberto={OPEN_FACETS.includes(k)}>
