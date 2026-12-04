@@ -3,6 +3,7 @@
 // a window that can confirm. Fake network: nothing leaves the test.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { LEGACY_STORAGE_KEYS, STORAGE_KEYS } from '@specialist-agent/core/storage-keys'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { AgentError, NO_KEY_EVENT, createHttpApi, claimWindow } from '../../src/interface/src/api/http'
@@ -19,7 +20,7 @@ afterEach(() => {
 
 describe('window key', () => {
   test('swaps the # code for the key, clears the URL and sends the key on every call', async () => {
-    history.replaceState(null, '', '/?instalar=ollama#sa-window=' + 'c'.repeat(32))
+    history.replaceState(null, '', '/?install=ollama#sa-window=' + 'c'.repeat(32))
     const requests: { url: string; init: RequestInit }[] = []
     vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
       requests.push({ url, init })
@@ -28,10 +29,23 @@ describe('window key', () => {
     })
     expect(await claimWindow()).toBe(true)
     expect(location.hash).toBe('')
-    expect(location.search).toBe('?instalar=ollama')
+    expect(location.search).toBe('?install=ollama')
     expect(JSON.parse(String(requests[0]!.init.body))).toEqual({ code: 'c'.repeat(32) })
     await createHttpApi().install(['ollama'])
     expect((requests[1]!.init.headers as Record<string, string>)['x-sa-window']).toBe('k'.repeat(43))
+    expect(localStorage.getItem(STORAGE_KEYS.windowKey)).toBe('k'.repeat(43))
+  })
+
+  test('a key a 3.2.0 window stored under its old name is sent, and moves to the English name (english-names R11)', async () => {
+    vi.resetModules()
+    const http = await import('../../src/interface/src/api/http')
+    localStorage.setItem(LEGACY_STORAGE_KEYS[STORAGE_KEYS.windowKey]!, 'o'.repeat(43))
+    const requests: RequestInit[] = []
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => (requests.push(init), Response.json({ ok: true, value: null })))
+    await http.createHttpApi().install(['ollama'])
+    expect((requests[0]!.headers as Record<string, string>)['x-sa-window']).toBe('o'.repeat(43))
+    expect(localStorage.getItem(STORAGE_KEYS.windowKey)).toBe('o'.repeat(43))
+    expect(localStorage.getItem(LEGACY_STORAGE_KEYS[STORAGE_KEYS.windowKey]!)).toBeNull()
   })
 
   test('without the key, the change does not run: the call comes back empty and the window warns', async () => {
@@ -146,7 +160,7 @@ describe('403 "confirm": the window does not pretend the job went into the queue
     // Like the agent: a fingerprint other than the plan built now is a 400.
     const install = async (...args: unknown[]) => {
       sent.push(args)
-      throw new AgentError('erro', 'argument')
+      throw new AgentError('error', 'argument')
     }
     const a = createActions(store, { ...demo, install, plan: async () => now })
     store.set({ modal: { type: 'plan', ids: ['ollama'], from: 'app', plan: shown } })
@@ -185,10 +199,10 @@ describe('403 "confirm": the warning and the actions without the key (#131)', ()
         <App />
       </AppProvider>,
     )
-    window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { guardado: false } }))
+    window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { stored: false } }))
     expect(await screen.findByText(/Nada foi guardado/)).toBeTruthy()
     expect(screen.queryByText(/ficou guardado/)).toBeNull()
-    window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { guardado: true } }))
+    window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { stored: true } }))
     expect(await screen.findByText(/O pedido ficou guardado/)).toBeTruthy()
   })
 
@@ -197,7 +211,7 @@ describe('403 "confirm": the warning and the actions without the key (#131)', ()
     const details: unknown[] = []
     window.addEventListener(NO_KEY_EVENT, (e) => details.push((e as CustomEvent).detail), { once: true })
     await createHttpApi().webForget('skill:x')
-    expect(details).toEqual([{ guardado: true }])
+    expect(details).toEqual([{ stored: true }])
   })
 
   test('with empty calls (403), no action reads a field of null or pretends it worked', async () => {
@@ -262,9 +276,9 @@ describe('403 "confirm": the warning and the actions without the key (#131)', ()
         <App />
       </AppProvider>,
     )
-    window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { guardado: true } }))
+    window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { stored: true } }))
     expect(await screen.findByText(/O pedido ficou guardado/)).toBeTruthy()
-    window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { guardado: false } }))
+    window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { stored: false } }))
     await waitFor(() => expect(store.get().needSaved).toBe(true))
     expect(screen.queryByText(/Nada foi guardado/)).toBeNull()
   })

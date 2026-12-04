@@ -160,7 +160,7 @@ describe('"novos" filter in Descobrir (item 4)', () => {
 describe('agent failure in the actions (item 5)', () => {
   test('update, update all, enable/disable, remove, mark and clear warn and leave no rejection or pending state', async () => {
     const failure = async () => {
-      throw new AgentError('sem-agente')
+      throw new AgentError('no-agent')
     }
     const demo = createDemoApi()
     const initial = initialState(await demo.boot())

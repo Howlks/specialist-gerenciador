@@ -79,7 +79,7 @@ export function App({ initialRequest, pendingRequest }: { initialRequest?: PlanR
     const noKey = (e: Event) =>
       store.set((s) => ({
         needWindow: true,
-        needSaved: (s.needWindow && s.needSaved) || (e as CustomEvent<{ guardado?: boolean } | null>).detail?.guardado === true,
+        needSaved: (s.needWindow && s.needSaved) || (e as CustomEvent<{ stored?: boolean } | null>).detail?.stored === true,
         modal: null,
       }))
     window.addEventListener(NO_KEY_EVENT, noKey)

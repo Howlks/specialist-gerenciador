@@ -133,12 +133,12 @@ describe('pending request and modals', () => {
     expect(within(await screen.findByRole('dialog', { name: /Desligar 1 item\?/ })).getByText(/Pedido vindo do terminal ou do conector/)).toBeTruthy()
   })
 
-  test('open from the terminal (?de=terminal) becomes an app-source request, and the plan does not say it came from the site', async () => {
+  test('open from the terminal (?from=terminal) becomes an app-source request, and the plan does not say it came from the site', async () => {
     const api = createDemoApi()
-    history.replaceState(null, '', '/?instalar=ollama,kokoro')
+    history.replaceState(null, '', '/?install=ollama,kokoro')
     expect(await requestFromUrl(api)).toEqual({ ids: ['ollama', 'kokoro'], from: 'site' })
     expect(location.search).toBe('')
-    history.replaceState(null, '', '/?instalar=ollama&de=terminal')
+    history.replaceState(null, '', '/?install=ollama&from=terminal')
     const request = await requestFromUrl(api)
     expect(request).toEqual({ ids: ['ollama'], from: 'app' })
     const { store } = await mount({ url: request })
@@ -146,14 +146,33 @@ describe('pending request and modals', () => {
     expect(screen.queryByText(/Pedido vindo do site/)).toBeNull()
   })
 
-  test('?voltar= takes a key with a space or an accent, as the terminal sends it, and drops one with a control character (cli-rollback R14)', async () => {
+  test('?rollback= takes a key with a space or an accent, as the terminal sends it, and drops one with a control character (cli-rollback R14)', async () => {
     const api = createDemoApi()
     const key = 'skill:Minha Skill de ação'
-    history.replaceState(null, '', '/?voltar=' + encodeURIComponent(key))
+    history.replaceState(null, '', '/?rollback=' + encodeURIComponent(key))
     expect(await requestFromUrl(api)).toEqual({ ids: [key], from: 'link', action: 'rollback' })
     for (const bad of ['skill:a' + String.fromCharCode(27) + '[31m', 'skill:a' + String.fromCharCode(10) + 'b', 'x'.repeat(201)]) {
-      history.replaceState(null, '', '/?voltar=' + encodeURIComponent(bad))
+      history.replaceState(null, '', '/?rollback=' + encodeURIComponent(bad))
       expect(await requestFromUrl(api), JSON.stringify(bad)).toBeNull()
+    }
+  })
+
+  test('every request also reads under its 3.2.0 parameter names, which the site and the terminal still write (english-names R11)', async () => {
+    const api = createDemoApi()
+    const cases: [string, PlanRequest | null][] = [
+      ['/?instalar=ollama,kokoro', { ids: ['ollama', 'kokoro'], from: 'site' }],
+      ['/?instalar=ollama&de=terminal', { ids: ['ollama'], from: 'app' }],
+      ['/?remover=ollama', { ids: ['ollama'], from: 'site', action: 'remove' }],
+      ['/?desligar=context7', { ids: ['context7'], from: 'site', action: 'disable' }],
+      ['/?voltar=' + encodeURIComponent('skill:x y'), { ids: ['skill:x y'], from: 'link', action: 'rollback' }],
+      ['/?install=n8n&instalar=ollama', { ids: ['n8n'], from: 'site' }],
+      // The demo decodes no code: the window keeps it as it came, to warn that it found nothing.
+      ['/?codigo=SA-abc', { ids: ['SA-abc'], from: 'site' }],
+    ]
+    for (const [url, request] of cases) {
+      history.replaceState(null, '', url)
+      expect(await requestFromUrl(api), url).toEqual(request)
+      expect(location.search).toBe('')
     }
   })
 

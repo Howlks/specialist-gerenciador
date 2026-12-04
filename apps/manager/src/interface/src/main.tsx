@@ -26,7 +26,7 @@ async function start() {
     if (!__SA_DEMO__) await claimWindow()
     boot = await api.boot()
   } catch (e) {
-    noAgentScreen(root, e instanceof AgentError ? e.codigo : 'sem-agente')
+    noAgentScreen(root, e instanceof AgentError ? e.code : 'no-agent')
     return
   }
   const request = await requestFromUrl(api)

@@ -12,7 +12,7 @@ import { PrereqCell, preGridClass } from './PrereqCell'
 
 const OS_NAME: Record<string, string> = { win: 'Windows', mac: 'macOS', linux: 'Linux' }
 /** The text of each call that failed in the window (R16). */
-const CALL = { 'sem-agente': 'pc.noAgent', 'sem-sessao': 'pc.noSession', erro: 'pc.agentError' } as const
+const CALL = { 'no-agent': 'pc.noAgent', 'no-session': 'pc.noSession', error: 'pc.agentError' } as const
 
 export function PcTop() {
   const { t } = useI18n()

@@ -112,9 +112,9 @@ describe('agent server', () => {
     const requestCode = async () => JSON.parse((await ask(port, '/api/entry', { metodo: 'POST', cabecalhos: { ...json, authorization: `Bearer ${token}` }, corpo: '{}' })).corpo).code as string
     const code = await requestCode()
     expect(code).toMatch(/^[A-Za-z0-9_-]{32}$/)
-    const r = await ask(port, `/enter?c=${code}&to=${encodeURIComponent('/?instalar=a')}`)
+    const r = await ask(port, `/enter?c=${code}&to=${encodeURIComponent('/?install=a')}`)
     expect(r.status).toBe(302)
-    expect(r.cabecalhos.location).toMatch(/^\/\?instalar=a#sa-window=[\w-]{32}$/)
+    expect(r.cabecalhos.location).toMatch(/^\/\?install=a#sa-window=[\w-]{32}$/)
     expect(String(r.cabecalhos['set-cookie'])).toMatch(/HttpOnly; SameSite=Strict; Path=\//)
     expect(String(r.cabecalhos['set-cookie'])).not.toContain(token)
     expect((await ask(port, `/enter?c=${code}`)).status).toBe(403)
@@ -191,7 +191,7 @@ describe('agent server', () => {
     expect(safeDestination('/packs')).toBe('/packs')
     // The browser strips TAB, CR and LF from the URL: "/\t/evil.example" would become "//evil.example" (#130).
     for (const bad of ['/\t/evil.example', '/\n/evil.example', '/\r/evil.example', '/ /evil.example', '/\u0000/x', '/\u007f/x']) expect([bad, safeDestination(bad)]).toEqual([bad, '/'])
-    expect(safeDestination('/?instalar=a,b')).toBe('/?instalar=a,b')
+    expect(safeDestination('/?install=a,b')).toBe('/?install=a,b')
   })
 })
 

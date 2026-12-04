@@ -64,7 +64,8 @@ export interface WebLogin {
   aoMudar(fn: (s: WebSession | null) => void): () => void
 }
 
-const CHAVE = 'sa-conta'
+/** Where the session is stored; the same name as STORAGE_KEYS.account in core/storage-keys.ts, which moves a 3.2.0-era key here. */
+const STORAGE_KEY = 'sa-account'
 /** The token counts as expired this long before `expiraEm`. */
 export const EXPIRY_MARGIN_MS = 60_000
 
@@ -123,7 +124,7 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
 
   const readStored = (): Partial<WebSession> | null => {
     try {
-      const t = storage?.getItem(CHAVE)
+      const t = storage?.getItem(STORAGE_KEY)
       return t ? (JSON.parse(t) as Partial<WebSession>) : null
     } catch {
       return null
@@ -133,9 +134,9 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
     let stored = false
     try {
       if (s) {
-        storage?.setItem(CHAVE, JSON.stringify(s))
+        storage?.setItem(STORAGE_KEY, JSON.stringify(s))
         stored = !!storage
-      } else storage?.removeItem(CHAVE)
+      } else storage?.removeItem(STORAGE_KEY)
     } catch {
       // browser without storage: the session is valid only in this tab
     }
@@ -231,7 +232,7 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
   function aoMudar(fn: (s: WebSession | null) => void) {
     listeners.add(fn)
     const otherTab = (e: StorageEvent) => {
-      if (e.key === CHAVE) fn(validSession(readStored()))
+      if (e.key === STORAGE_KEY) fn(validSession(readStored()))
     }
     const w = typeof window === 'undefined' ? null : window
     w?.addEventListener('storage', otherTab)
@@ -253,4 +254,4 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
 }
 
 /** For tests and to know whether Google has already been loaded. */
-export const _internal = { CHAVE }
+export const _internal = { STORAGE_KEY }

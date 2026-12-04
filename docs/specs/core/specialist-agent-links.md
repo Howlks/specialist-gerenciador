@@ -18,7 +18,7 @@ R7. Rejects: no target, more than 60 targets (repeated ones count), or more than
 R8. Rejects: an id or pack outside the catalog; an `SA-` code that does not decode to any id or that has some id outside the catalog.
 R9. `readLink` returns `action` (always the English name), `targets` and `ids`, without repeats. Ids and combos go into `targets` in lowercase; the `SA-` code goes as it came. `ids` are the items the targets ask for.
 R10. `buildLink` encodes each target with `encodeURIComponent` and joins them with commas.
-R11. `requestPath`: install becomes `/?instalar=<ids>`; with more than 30 ids it becomes `/?codigo=SA-...`. Remove and disable become `/?remover=` and `/?desligar=`. These window parameters keep their names until P3 of `docs/specs/planned/english-names.md`.
+R11. `requestPath`: install becomes `/?install=<ids>`; with more than 30 ids it becomes `/?code=SA-...`. Remove and disable become `/?remove=` and `/?disable=`. The names come from `packages/core/src/window-parameters.ts`, which writes the 3.2.0 ones (`instalar`, `codigo`, `remover`, `desligar`) until the cutover of `docs/specs/planned/english-names.md` R11.
 R12. The `link` command accepts exactly one argument. Only the flags of every command pass: `--help` (`-h`) shows the help and exits with 0; with `--version` (`-v`) only the version shows and the link does not run (`packages/cli/src/run.ts:115`). Any other flag or extra argument exits with 1.
 R13. The protocol registration is per user only: `HKCU\Software\Classes\specialist-agent` on Windows, the applet `Specialist Agent Link.app` in `~/.specialist-agent/agente` on Mac, `.desktop` with `xdg-mime` on Linux.
 R14. Action, id and combo are case-insensitive. The code is case-sensitive: only uppercase `SA-` is valid, and `PLUG-` and `PAC-` are rejected.
@@ -31,9 +31,9 @@ R20. Every agent from this version on reads both names of each action. A link wi
 
 ## Files
 
-- `packages/core/src/link.ts:13` — `LINK_ACTIONS`; `:22` — `LEGACY_LINK_ACTIONS` (R2)
-- `packages/core/src/link.ts:49` — `readLink`
-- `packages/core/src/link.ts:98` — `buildLink` and `requestPath` (`:104`)
+- `packages/core/src/link.ts:14` — `LINK_ACTIONS`; `:23` — `LEGACY_LINK_ACTIONS` (R2)
+- `packages/core/src/link.ts:47` — `readLink`
+- `packages/core/src/link.ts:96` — `buildLink` and `requestPath` (`:102`)
 - `packages/cli/src/commands/link.ts:11` — the `link` command
 - `packages/cli/src/args.ts:144` — `checkFlags`, which always accepts `--help` and `--version`
 - `packages/cli/src/agent/systems.ts:14` — protocol key and command on Windows (lines 218 and 220)

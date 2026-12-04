@@ -16,7 +16,7 @@ R5. The first copy through `npx` runs `setup` without asking: autostart, the `sp
 R6. The loader opens the version in `atual.json`. If it does not import, the loader writes the previous one and opens the previous one. If `atual.json` cannot be read, it uses the newest installed version and rewrites the file (see `docs/specs/manager/agent-self-update.md`, R17).
 R7. The user's agent is the process that `agente.json` names (`pid`) and that answers `/health` on the port written in it, with the same pid. Another program on the port, or another user's agent, does not count and never receives the secret code. A running agent with a version older than the package's is stopped (with the code from `agente.json`) and started again; if it does not stop, `open` exits with 1 (`nao-desligou`) instead of pretending it opened the new version.
 R8. The window opens through `/enter?c=<single-use code>&to=<path>`. The secret code never goes in the address. The code comes from `POST /api/entry`, `{code}`.
-R9. `open <itens>` resolves targets and opens at `/?instalar=<ids>&de=terminal`: the window shows the request with source `app`, not as coming from the site. Unknown target: exit 1.
+R9. `open <itens>` resolves targets and opens at `/?install=<ids>&from=terminal` (written under the 3.2.0 names `instalar` and `de` until the cutover of `planned/english-names.md` R11): the window shows the request with source `app`, not as coming from the site. Unknown target: exit 1.
 R10. `--no-window` starts the agent without opening the window. `SA_SEM_INSTALAR` runs the package's agent, without copying.
 R11. `agent start` runs in the foreground; `--background` detaches the process and waits up to 15 s. Port taken by another program (or user): the agent tries the next `PORT_RANGE` (10) ports and writes the one it used to `agente.json`; on Windows, `EACCES` (reserved range) also moves to the next one. Whole range taken: exit 1. If the agent is already running (lock, R23), `agent start` says so and exits with 0.
 R12. `agent stop` uses the secret code from `agente.json`; with no agent running, it says "O agente já está desligado." and exits with 0; if the agent cannot be found through the state but exists (the lock has a live process, or `agente.json` is unreadable and an agent answers on the default port), it stops nothing, warns and exits with 1; if stopping fails, it exits with 1. `agent status` shows the running version, the installed version and the log file. Before treating the agent as stopped, `agent status`, `stop` and `uninstall` wait up to 10 s when the lock and `agente.json` name the same live process and it did not answer `/health` in time (busy agent, as on the first computer reading after start).
@@ -38,7 +38,7 @@ R27. A POST to the agent (entry code, request, stop and `rollback`'s calls) goes
 
 ## Files
 
-- `packages/cli/src/commands/open.ts:25` — `cmdOpen`; `:40` — `openAt` and the exits
+- `packages/cli/src/commands/open.ts:26` — `cmdOpen`; `:41` — `openAt` and the exits
 - `packages/cli/src/agent/open.ts:34` — `ensureInstallation`; `:49` — `openManager`; `:79` — `askAgent`
 - `packages/cli/src/agent/paths.ts:29` — folders and loader
 - `packages/cli/src/agent/process.ts` — `health` (`:33`, R26), `agentFromState`, `agentWithoutState`, `waitForAgent`, `shutDown`; `:72` — `agentFromStatePatiently` (R12); `:125` — `postAgent` (R27)

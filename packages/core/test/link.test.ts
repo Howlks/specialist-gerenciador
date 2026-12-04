@@ -62,7 +62,7 @@ describe('links specialist-agent://', () => {
     expect(readLink(42, index)).toBeNull()
   })
 
-  it('manager path for each action', () => {
+  it('manager path for each action, with the 3.2.0 parameter names until the cutover (window-parameters.ts)', () => {
     expect(requestPath({ action: 'install', ids: ['ollama', 'n8n'] })).toBe('/?instalar=ollama,n8n')
     expect(requestPath({ action: 'remove', ids: ['ollama'] })).toBe('/?remover=ollama')
     expect(requestPath({ action: 'disable', ids: ['context7'] })).toBe('/?desligar=context7')

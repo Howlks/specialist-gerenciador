@@ -17,7 +17,7 @@ R6. Unknown fields (from old versions) are kept on write. They are read again wh
 R7. Every change goes through `changeState`: it writes the whole JSON (unknown fields and current state) and notifies the screens. If the function returns the same object, nothing is written or notified.
 R8. During build and hydration the empty initial state applies. The saved one comes in afterwards.
 R9. Read or write errors are swallowed: nothing breaks in a private tab. Invalid JSON is read as `null`.
-R10. The Google account uses two other keys: `sa-conta` and `sa-perfil` (see [site-google-account.md](site-google-account.md)).
+R10. The Google account uses two other keys: `sa-account` and `sa-profile` (`sa-conta` and `sa-perfil` before `planned/english-names.md` P3, which move on the first read) (see [site-google-account.md](site-google-account.md)).
 R11. `pc.brand` accepts `nvidia`, `amd`, `intel`, `apple` or `none`. `pc.src` accepts `auto`, `manual` or `ia`. `pc.note` only goes in if it is an object with `k` as text. `pc.lap` becomes 0 or 1. `pc.vram`, `pc.ram` and `pc.gpu` accept any text.
 R12. GPU names from old versions: `Chip Apple`, `Intel integrada` and `Radeon integrada` become `''`. The `(notebook)` suffix leaves the name and `pc.lap` becomes 1.
 R13. `lang` goes through `normLang`: only the first 2 characters, trimmed and in lowercase; valid values are `pt` or `en`. `tema` accepts any text. `termo`, `notice` and `incl` become booleans. `f` only goes in if it is an object.
@@ -28,7 +28,7 @@ R17. A write from another tab (a `storage` event on the key, or the storage clea
 
 ## Files
 
-- `apps/web/src/lib/storage.ts:2` — key and protected read/write
+- `apps/web/src/lib/storage.ts:4` — key and protected read/write
 - `apps/web/src/lib/state.ts:89` — `clearState`, the check of each field
 - `apps/web/src/lib/state.ts:71` — `clearPC`, PC fields and old GPU names
 - `apps/web/src/lib/state.ts:65` — `idList`, filter by catalog ids
@@ -38,7 +38,7 @@ R17. A write from another tab (a `storage` event on the key, or the storage clea
 - `apps/web/src/lib/i18n/detect.ts:12` — `normLang`
 - `apps/web/src/features/my-pc/usePC.ts:18-26` — `savePC` and `detectOnFirstVisit`
 - `apps/web/src/lib/i18n/language-script.ts:8` — reading `lang` before paint
-- `packages/sync/src/web.ts:67` — `sa-conta` key
+- `packages/sync/src/web.ts:68` — `sa-account` key
 
 ## Tests
 
@@ -46,7 +46,7 @@ R17. A write from another tab (a `storage` event on the key, or the storage clea
 - `apps/web/test/state.test.ts:11` — a setup and a new field written by another tab are read again, shown, and kept on the next write; a write to another key is ignored
 - `apps/web/test/setup.ts` — clears `localStorage` and the in-memory state before each file
 - `apps/web/test/components.test.tsx` — `detectOnFirstVisit` on Linux leaves `os` empty and on Windows sets `win` (R15)
-- `apps/web/test/logic.test.ts:167` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
+- `apps/web/test/logic.test.ts:168` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
 - No test of `clearState`, `clearPC`, `extras`, the key, or the protected read and write.
 
 ## Known failures

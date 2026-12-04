@@ -36,7 +36,7 @@ specialist-agent/
 - The **manager** has two parts. The agent (`apps/manager/src/agent`) runs in Node in the home folder, only listens on `127.0.0.1:47821` and does the work: scan, install, update, remove, account and its own update. The window (`src/interface`) is React and talks to the agent over HTTP (`/api/call/<method>`, with the paths in `src/shared/routes.ts` and the types in `src/shared/api.ts`) and through events (`/api/events`, Server-Sent Events). The agent still answers the 3.2.0 Portuguese paths for older windows and terminals, through one table (`src/agent/legacy-api.ts`). The security rules are in [APP.md](APP.md#security).
 - The **npm package** (`packages/cli`) bundles the terminal, the MCP connector, the agent and the already built window into a single file, with esbuild. It is the same `.tgz` that goes to the Release and that the site installers (`apps/web/public/install.ps1` and `install.sh`) download and check by sha256.
 - The **site** and the **manager** use `packages/sync` to sign in with Google and keep the profile in the user's Drive. What the user picks on the site shows up in the manager; what the manager installed shows up on the site. Details in [ACCOUNT.md](ACCOUNT.md).
-- The site never talks to the agent: its buttons open a `specialist-agent://` link (registered only for the user) or, without it, the manager in a tab (`http://127.0.0.1:47821/?instalar=...`). The manager shows the plan and asks for confirmation. The link parsing lives in `packages/core/src/link.ts`.
+- The site never talks to the agent: its buttons open a `specialist-agent://` link (registered only for the user) or, without it, the manager in a tab (`http://127.0.0.1:47821/?install=...`). The manager shows the plan and asks for confirmation. The link parsing lives in `packages/core/src/link.ts`.
 
 ## Packages
 
@@ -240,10 +240,10 @@ sequenceDiagram
     end
     C->>A: POST /api/entry (Bearer with the secret code from agente.json)
     A-->>C: single-use entry code (lasts 2 min)
-    C->>SO: opens the browser at /enter?c=code&to=/?instalar=ids
+    C->>SO: opens the browser at /enter?c=code&to=/?install=ids
     SO->>J: opens the window
     J->>A: GET /enter?c=code
-    A-->>J: cookie sa_session_<port> and redirects to /?instalar=ids with the claim in the URL fragment (sa-window)
+    A-->>J: cookie sa_session_<port> and redirects to /?install=ids with the claim in the URL fragment (sa-window)
     J->>A: POST /api/window with the claim
     A-->>J: window key (kept in localStorage)
     J->>A: POST /api/call/boot
@@ -267,8 +267,8 @@ sequenceDiagram
     end
 ```
 
-- A change call without the window key (for example, `install` made by the terminal with the secret code) answers 403 `confirmar` and only becomes a pending request: the real window shows it ([window confirmation](specs/manager/window-confirmation.md)).
-- Remove and disable follow the same path (`?remover=` and `?desligar=`), but open the bulk confirmation instead of the plan ([external requests](specs/manager/external-requests.md)).
+- A change call without the window key (for example, `install` made by the terminal with the secret code) answers 403 `confirm` and only becomes a pending request: the real window shows it ([window confirmation](specs/manager/window-confirmation.md)).
+- Remove and disable follow the same path (`?remove=` and `?disable=`), but open the bulk confirmation instead of the plan ([external requests](specs/manager/external-requests.md)).
 - Without the registered protocol, the user uses the local address shown by the site; without a cookie, the window falls on the "Entre pelo atalho" screen.
 
 ### Apply a profile through the controller in Claude Code, Cursor and Codex

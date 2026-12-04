@@ -6,6 +6,7 @@ import { fromLegacy, legacyPath } from '@specialist-agent/manager/agent/legacy-a
 import { isRollbackKey } from '@specialist-agent/manager/shared/rollback-key'
 import { ROUTES } from '@specialist-agent/manager/shared/routes'
 import { currentOS } from '@specialist-agent/core/hardware'
+import { windowParameter } from '@specialist-agent/core/window-parameters'
 import { type Flags, UsageError } from '../args.ts'
 import { agentPaths } from '../agent/paths.ts'
 import { agentFromState } from '../agent/process.ts'
@@ -92,7 +93,7 @@ export async function rollback(o: Rollback): Promise<number> {
     return 1
   }
   const { entry: e, prev } = finding
-  // The window reads ?voltar= with the same check: a key it would ignore does not open the window to say "confirme lá".
+  // The window reads the rollback parameter with the same check: a key it would ignore does not open the window to say "confirme lá".
   if (!isRollbackKey(e.key)) {
     const fail = o.falhar || o.dizer
     // JSON quotes and escapes the key: a control character never reaches the terminal as is.
@@ -105,7 +106,7 @@ export async function rollback(o: Rollback): Promise<number> {
   if (prev.code) o.dizer(c.dim(`  Código do plano: ${prev.code}`))
   if (prev.how === 'pagina') o.dizer(c.yellow('  Este tipo não volta sozinho: o gerenciador abre a página da versão para você baixar.'))
   // The sentence only comes out after the window opened: if it does not open, openAt already explained why.
-  const isOpen = await o.abrir('/?voltar=' + encodeURIComponent(e.key))
+  const isOpen = await o.abrir(`/?${windowParameter('rollback')}=${encodeURIComponent(e.key)}`)
   if (isOpen === 0) o.dizer('  Confirme a volta no gerenciador.')
   return isOpen
 }

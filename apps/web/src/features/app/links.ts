@@ -1,13 +1,16 @@
 // The manager runs on the user's computer (the local agent, at 127.0.0.1). The site does not talk to it:
 // it only opens links, and it is the manager that shows the install plan and waits for confirmation. Installing is one command per system.
+// The parameter names come from core/window-parameters.ts: the 3.2.0 ones until the owner's cutover, since the installed
+// agent may still serve a 3.2.0 window.
+import { windowParameter } from '@specialist-agent/core/window-parameters'
 import type { OperatingSystem } from '@/lib/catalog'
 import { setupCode } from '@/lib/codes'
 
 export const managerAddress = (port: number) => `http://127.0.0.1:${port}/`
-export const installLink = (ids: readonly string[], port: number) => managerAddress(port) + '?instalar=' + ids.map(encodeURIComponent).join(',')
-export const setupLink = (ids: readonly string[], port: number) => managerAddress(port) + '?codigo=' + encodeURIComponent(setupCode(ids))
+export const installLink = (ids: readonly string[], port: number) => managerAddress(port) + `?${windowParameter('install')}=` + ids.map(encodeURIComponent).join(',')
+export const setupLink = (ids: readonly string[], port: number) => managerAddress(port) + `?${windowParameter('code')}=` + encodeURIComponent(setupCode(ids))
 /** The usual path to remove or disable: the manager shows the confirmation. */
-export const actionLink = (action: 'remover' | 'desligar', ids: readonly string[], port: number) => managerAddress(port) + `?${action}=` + ids.map(encodeURIComponent).join(',')
+export const actionLink = (action: 'remove' | 'disable', ids: readonly string[], port: number) => managerAddress(port) + `?${windowParameter(action)}=` + ids.map(encodeURIComponent).join(',')
 
 /** The install command for each system, the same as the way Claude Code is installed. */
 export function installCommand(os: OperatingSystem, site: string) {

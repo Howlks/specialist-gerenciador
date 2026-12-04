@@ -10,7 +10,7 @@ Install, update, enable, disable, remove, roll back, accept a command and restar
 
 R1. These ask for the key (`X-SA-Window`): `install`, `update`, `toggle`, `remove`, `rollback`, `answer` (accept or refuse a marketplace's command, including with value `null`), `updateInstall` (restart on the new version), `settings` (every setting, with or without `base`), `mark`, `ignoreVersion`, `cancel`, `clearJobs`, `pickFolder`, `open`, `webExport`, `webForget`, `accountLogin`, `accountLogout`, `accountDismiss`, `accountErase`, `revokeWindows` ("Desconectar as outras janelas", `session-and-window-key.md` R18) and `emptyTrash` ("Esvaziar" the app's trash, `files-on-disk.md` R15).
 R2. Without the key, the call answers 403 `confirm` and does not go into the queue.
-R3. Without the key, `install`, `update`, `toggle`, `remove` and `rollback` store a pending request (source `link`) and send the `request` event. The other calls that ask for the key only refuse (the 403 carries `guardado: false`). Ids outside the catalog are dropped; with no known id, there is no request and no event.
+R3. Without the key, `install`, `update`, `toggle`, `remove` and `rollback` store a pending request (source `link`) and send the `request` event. The other calls that ask for the key only refuse (the 403 carries `stored: false`). Ids outside the catalog are dropped; with no known id, there is no request and no event.
 R4. The pending request of `update`, `toggle` and `remove` is by catalog item. The `rollback` one is by the key of the installed thing.
 R5. With no window connected, the agent opens a new window on the pending request.
 R6. With the key, the call puts the job in the queue and removes from the pending request the items it serves; with no item left, the request leaves, with the `request` `null` event to the windows (see `external-requests.md`, R16 and R19).
@@ -35,7 +35,7 @@ R18. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` run wi
 - `apps/manager/src/agent/server.ts:142` — stored window keys; `:355` the key becomes `confirmado`; `:360` the 403 `confirm`; `:364` the 400 `argument`; `:391` `/api/request`
 - `apps/manager/src/agent/controller.ts:231` — pending request
 - `apps/manager/src/agent/start.ts:114` — opens a window when there is none
-- `apps/manager/src/interface/src/api/http.ts:26` — exchange of the code for the key; `:103` the 403 becomes the `sa:sem-chave` event
+- `apps/manager/src/interface/src/api/http.ts:36` — exchange of the code for the key; `:113` the 403 becomes the `sa:no-key` event
 - `apps/manager/src/interface/src/state/actions.ts:164` — what the window does when the call comes back empty
 - `apps/manager/src/interface/src/App.tsx:77` — banner for a window without a key
 - `apps/manager/src/interface/src/features/shell/NoKey.tsx:6` — the banner
@@ -44,7 +44,7 @@ R18. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` run wi
 ## Tests
 
 - `apps/manager/tests/agent/confirmation.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:228` and `:276` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:320` — each call keeps its own language and key.
-- `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:91` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17); `:241` — a `rollback` with the key that comes back `null` says there is no previous version (R9).
+- `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:105` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17); `:255` — a `rollback` with the key that comes back `null` says there is no previous version (R9).
 - `apps/manager/tests/agent/agent.test.ts:792` — an invalid argument answers 400 `argument` and becomes a warning in the log (R8).
 
 ## Known failures

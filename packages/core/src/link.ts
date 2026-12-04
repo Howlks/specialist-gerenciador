@@ -8,6 +8,7 @@
 // Anything else (another action, another parameter, user, port, #, id outside the catalog) rejects the whole link.
 import { decodeCode, encodeSetup } from './codes.ts'
 import type { CatalogIndex } from './types.ts'
+import { windowParameter } from './window-parameters.ts'
 
 export const PROTOCOL = 'specialist-agent'
 export const LINK_ACTIONS = ['install', 'remove', 'disable'] as const
@@ -20,9 +21,6 @@ export type LinkAction = (typeof LINK_ACTIONS)[number]
  * file that names them; packages/core/test/link.test.ts checks each one and that no other source file builds them.
  */
 export const LEGACY_LINK_ACTIONS: Readonly<Record<string, LinkAction>> = { instalar: 'install', remover: 'remove', desligar: 'disable' }
-
-/** The window URL parameter of each action (a public contract that keeps its 3.2.0 name until planned/english-names.md P3). */
-const WINDOW_PARAMETER: Readonly<Record<LinkAction, string>> = { install: 'instalar', remove: 'remover', disable: 'desligar' }
 
 export interface LinkRequest {
   action: LinkAction
@@ -100,9 +98,9 @@ export function buildLink(action: LinkAction, targets: readonly string[], { lega
   return `${PROTOCOL}://${name}?ids=${targets.map(encodeURIComponent).join(',')}`
 }
 
-/** Where the manager window goes: the install plan or the confirmation to remove or disable. */
+/** Where the manager window goes: the install plan or the confirmation to remove or disable (window-parameters.ts names the parameters). */
 export function requestPath(p: Pick<LinkRequest, 'action' | 'ids'>): string {
   const list = p.ids.map(encodeURIComponent).join(',')
-  if (p.action === 'install') return p.ids.length > MAX_IDS_IN_URL ? '/?codigo=' + encodeURIComponent(encodeSetup(p.ids)) : `/?${WINDOW_PARAMETER.install}=${list}`
-  return `/?${WINDOW_PARAMETER[p.action]}=${list}`
+  if (p.action === 'install' && p.ids.length > MAX_IDS_IN_URL) return `/?${windowParameter('code')}=${encodeURIComponent(encodeSetup(p.ids))}`
+  return `/?${windowParameter(p.action)}=${list}`
 }

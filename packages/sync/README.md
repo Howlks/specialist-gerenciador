@@ -21,6 +21,6 @@ No password, conversation history or user file. The merge is item by item and th
 | `@specialist-agent/sync/drive` | anywhere (fetch) | `createDrive({ token })` with `ler`, `gravar`, `apagar`; `syncProfile(drive, local)` |
 | `@specialist-agent/sync/web` | browser | `createWebLogin({ clientId })`: Google Identity Services, 1-hour token |
 | `@specialist-agent/sync/node` | the manager's local agent (Node) | `createDesktopLogin({ clientId, clientSecret, abrirNavegador, cofre })`: system browser, returns to `http://127.0.0.1:<porta>` with PKCE, refresh token in the vault |
-| `@specialist-agent/sync/google` | anywhere | scopes, addresses, `AccountError` (its `name` stays `ErroConta`) and its codes |
+| `@specialist-agent/sync/google` | anywhere | scopes, addresses, `AccountError` and its codes |
 
 Requested scopes: `openid email profile https://www.googleapis.com/auth/drive.appdata`. `drive.appdata` only sees the app's own folder and does not require Google verification. To turn on sign-in, see `docs/ACCOUNT.md`.

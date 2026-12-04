@@ -3,24 +3,17 @@
 // computers even after the 1-hour access expires.
 import { withSetup, devices, chosenIds, installedByItem, normalizeProfile, emptyProfile, type Profile } from '@specialist-agent/sync/profile'
 import { itemExists } from '@/lib/catalog'
-import { readJSON, writeJSON } from '@/lib/storage'
-
-const PROFILE_KEY = 'sa-perfil'
+import { STORAGE_KEYS } from '@specialist-agent/core/storage-keys'
+import { readJSON, removeKey, writeJSON } from '@/lib/storage'
 
 export function storedProfile(): Profile | null {
-  const raw = readJSON(PROFILE_KEY)
+  const raw = readJSON(STORAGE_KEYS.profile)
   return raw ? normalizeProfile(raw) : null
 }
 
 export function saveProfile(p: Profile | null): void {
-  if (p) writeJSON(PROFILE_KEY, p)
-  else {
-    try {
-      globalThis.localStorage?.removeItem(PROFILE_KEY)
-    } catch {
-      // no storage
-    }
-  }
+  if (p) writeJSON(STORAGE_KEYS.profile, p)
+  else removeKey(STORAGE_KEYS.profile)
 }
 
 /**
