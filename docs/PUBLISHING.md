@@ -1,13 +1,17 @@
 # How to publish
 
-The code lives on the `v3` branch (the default branch) of the public repository `Howlks/specialist-gerenciador` (formerly `HerbertJulio/specialist-agent`; see [Owner transition](#owner-transition)). GitHub Pages serves the site from the `gh-pages` branch (see [Where to host](#where-to-host)). Today it serves the maintenance notice at <https://howlks.github.io/specialist-gerenciador/>, without the domain `specialistagent.com.br` (see [Move the domain](#move-the-domain)).
+The code lives on the `v3` branch (the default branch) of the public repository `Howlks/specialist-gerenciador` (formerly `HerbertJulio/specialist-agent`; see [Owner transition](#owner-transition)). GitHub Pages serves the site from the `gh-pages` branch (see [Where to host](#where-to-host)) at `specialistagent.com.br`, the custom domain of this repository since 2026-12-03 (see [Move the domain](#move-the-domain)). Today the domain serves the maintenance build published on 2026-11-20 (see [What still blocks the launch](#what-still-blocks-the-launch)).
 
 ## What still blocks the launch
 
-The repository has been public since 2026-12-03. GitHub no longer asks for a sign-in to download a Release, also through the old address `HerbertJulio/specialist-agent`, which redirects here: the installers and the agent update can download the package. `/plugin marketplace add Howlks/specialist-gerenciador` no longer needs a sign-in either. Still missing:
+The repository has been public since 2026-12-03. GitHub no longer asks for a sign-in to download a Release, also through the old address `HerbertJulio/specialist-agent`, which redirects here: the installers and the agent update can download the package. `/plugin marketplace add Howlks/specialist-gerenciador` no longer needs a sign-in either. The domain is done: since 2026-12-03, `specialistagent.com.br` is the custom domain of this repository's Pages, with HTTPS enforced (see [Move the domain](#move-the-domain)).
 
-- **The domain.** `specialistagent.com.br` still serves the maintenance page of another repository, which has no `instalar.sh`, `instalar.ps1` or `app.json`. Until the domain moves here, the install command does not work and installed agents find no update (they read `https://specialistagent.com.br/app.json`). See [Move the domain](#move-the-domain).
-- **The variable.** `SA_AUTOMACAO` does not exist yet, so nothing releases or publishes by itself (see below). npm is ready: `SA_NPM=ligado` exists and the trusted publisher points here (step 2 of [Set up once](#set-up-once)).
+What the domain serves today is the last publication of `gh-pages`, from 2026-11-20 ("Publica o site"), a maintenance build. `/`, the other pages and `404.html` show the notice. `/app.json` (version 3.2.0, package `https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz`), `/instalar.sh` and `/instalar.ps1` answer with that build's content. So the install commands install 3.2.0 today, and installed agents read that `app.json` and find nothing newer. The current code of `v3` only reaches the domain with the next publication.
+
+Still missing:
+
+- **The variable.** `SA_AUTOMACAO` does not exist yet, so nothing releases or publishes by itself (see below). It is the only thing left before the robots and the release run by themselves. npm is ready: `SA_NPM=ligado` exists and the trusted publisher points here (step 2 of [Set up once](#set-up-once)).
+- **Leaving maintenance.** A separate launch step: while `data/manutencao.json` has `"ligada": true`, every publication goes out as the notice (the legal pages, `app.json` and the installers stay live).
 
 ## Automation stays off until you turn it on
 
@@ -29,7 +33,7 @@ Private vulnerability reporting is on (see [COMMUNITY.md](COMMUNITY.md#security-
 To turn the automation on, in **Settings > Secrets and variables > Actions > Variables**:
 
 1. `SA_NPM` with the value `ligado` (done on 2026-12-03, after the npm trusted publisher switch in step 2 below).
-2. The repository is public and Pages is on. After the domain moves here (see [Move the domain](#move-the-domain)), create `SA_AUTOMACAO` with the value `ligada`.
+2. `SA_AUTOMACAO` with the value `ligada` (still missing). What it waited for is done: the repository is public, Pages is on and the domain is here (see [Move the domain](#move-the-domain)).
 
 To turn it off again, delete the variable (or change its value). Nothing else changes.
 
@@ -55,13 +59,13 @@ Commits with only `docs`, `ci`, `chore`, `test`, `style` or `build` do not relea
 
 ## Move the domain
 
-`specialistagent.com.br` is a verified GitHub Pages domain of your personal GitHub account, and the Pages site of `HerbertJulio/specialist-manutencao` (the maintenance page) still serves it. GitHub refuses it on this repository ("You must verify your domain specialistagent.com.br before being able to use it"). Move it in this order:
+Done on 2026-12-03. `specialistagent.com.br` was a verified Pages domain of the personal account, served by `HerbertJulio/specialist-manutencao` (the maintenance page), and GitHub refused it on this repository until it was verified for the organization. It moved in this order, which is also the order to follow if it ever moves again:
 
-1. Verify the domain for the Howlks organization: **organization Settings > Pages > Add a domain**. GitHub gives a TXT record, `_github-pages-challenge-howlks.specialistagent.com.br`: add it at the DNS host (Hostinger) and confirm the verification on GitHub.
-2. Remove the custom domain from `HerbertJulio/specialist-manutencao` (**Settings > Pages**).
-3. Set `specialistagent.com.br` as the custom domain of this repository (**Settings > Pages**) and turn on **Enforce HTTPS**.
+1. Verify the domain for the account of the new repository. For the Howlks organization: **organization Settings > Pages > Add a domain**, add the TXT record GitHub gives (`_github-pages-challenge-howlks.specialistagent.com.br`) at the DNS host (Hostinger) and confirm on GitHub. Done: verified for Howlks.
+2. Remove the custom domain from the repository that serves it (**Settings > Pages**). Done: removed from `HerbertJulio/specialist-manutencao`.
+3. Set `specialistagent.com.br` as the custom domain of the new repository (**Settings > Pages**), wait for the certificate and turn on **Enforce HTTPS**. Done here: certificate approved, HTTPS enforced.
 
-Do not start with step 2: from the moment the domain leaves the maintenance repository, the site is down until step 3 is done.
+Do not start with step 2: from the moment the domain leaves the old repository, the site is down until step 3 is done.
 
 ## How a version goes out
 

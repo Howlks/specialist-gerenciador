@@ -12,7 +12,7 @@ Everything in the community happens for free, inside GitHub. The site only shows
 | Issue forms | `.github/ISSUE_TEMPLATE/` | Suggest a project, send a pack, report a bug. Blank issues turned off; questions go to Discussions |
 | Pull request template | `.github/pull_request_template.md` | Checkboxes for tests, secrets, license and advanced use |
 | Discussion forms | `.github/DISCUSSION_TEMPLATE/` | Ideas, questions and "mostre seu setup" (show your setup), with ready-made fields |
-| Comments on packages | `apps/web/src/features/drawer/Comments.tsx` | giscus, hidden until the config has the four fields |
+| Comments on packages | `apps/web/src/features/drawer/Comments.tsx` | giscus; the config has the four fields since 2026-12-03 (hidden if one is empty) |
 | Support page | `/apoie` on the site | Pix and GitHub Sponsors from the config; "em breve" (Coming soon) while they are empty |
 
 ## Security settings
@@ -21,35 +21,37 @@ Everything in the community happens for free, inside GitHub. The site only shows
 
 ## Turn on Discussions
 
-Discussions is on, still with only GitHub's default categories (`announcements`, `general`, `ideas`, `polls`, `q-a` and `show-and-tell`). Steps 2 and 3 are still to do.
+Discussions is on, with the five categories below; GitHub's default categories were deleted. Steps 1 and 2 are done; step 3 waits for the owner to pin the conversation.
 
 1. In **Settings > General > Features**, check **Discussions** (done).
-2. Create (or rename) the categories. The file names in `.github/DISCUSSION_TEMPLATE/` must match the category *slug*:
+2. Create the categories (done on 2026-12-03). The file names in `.github/DISCUSSION_TEMPLATE/` must match the category *slug*:
 
    | Category | Slug | Format | What for |
    |---|---|---|---|
    | Novidades (News) | `novidades` | Announcement | Versions, new packs, rule changes |
-   | Dúvidas (Questions) | `duvidas` | Question and answer | Help to install and use |
-   | Ideias (Ideas) | `ideias` | Open | Feature requests and requests for packs that do not exist yet |
-   | Mostre seu setup (Show your setup) | `mostre-seu-setup` | Open | What each user built, with the SA- code |
+   | Duvidas (Questions) | `duvidas` | Question and answer | Help to install and use |
+   | Ideias (Ideas) | `ideias` | Open-ended | Feature requests and requests for packs that do not exist yet |
+   | Mostre seu setup (Show your setup) | `mostre-seu-setup` | Open-ended | What each user built, with the SA- code |
    | Pacotes (Packages) | `pacotes` | Announcement | One conversation per catalog project, opened by giscus |
 
-3. Pin a "Comece aqui" (Start here) conversation in Novidades, with the rules and the link to the code of conduct.
+   The name "Duvidas" has no accent on purpose: the slug comes from the name, and it must be `duvidas` to match `.github/DISCUSSION_TEMPLATE/duvidas.yml`.
+
+3. Pin a "Comece aqui" (Start here) conversation in Novidades, with the rules and the link to the code of conduct. The conversation exists ("Comece aqui · Start here", <https://github.com/Howlks/specialist-gerenciador/discussions/189>) but is not pinned yet: GitHub has no API to pin, so the owner pins it on the conversation page.
 
 ## Turn on comments (giscus)
 
-The comments of each package are stored as replies in Discussions. The site only loads giscus when the user clicks "Ver comentários" (Show comments).
+The comments of each package are stored as replies in Discussions. The site only loads giscus when the user clicks "Ver comentários" (Show comments). Steps 1 to 3 are done (2026-12-03); step 4 happens at the next site publication.
 
-1. The repository is public and Discussions is on. Once the **Pacotes** category exists, install the giscus app on this repository only: <https://github.com/apps/giscus>.
-2. Open <https://giscus.app>, enter `Howlks/specialist-gerenciador`, choose the **Pacotes** category and the "specific term" mapping. The page shows the `data-repo-id` and the `data-category-id`.
-3. Fill in `data/config.json`:
+1. The repository is public and Discussions is on. Once the **Pacotes** category exists, install the giscus app on this repository only: <https://github.com/apps/giscus> (done: installed on this repository only).
+2. Open <https://giscus.app>, enter `Howlks/specialist-gerenciador`, choose the **Pacotes** category and the "specific term" mapping. The page shows the `data-repo-id` and the `data-category-id` (done).
+3. Fill in `data/config.json` (done):
    ```json
    "comunidade": {
     "repositorio": "",
-    "giscus": { "repo": "Howlks/specialist-gerenciador", "repoId": "R_...", "categoria": "Pacotes", "categoriaId": "DIC_..." }
+    "giscus": { "repo": "Howlks/specialist-gerenciador", "repoId": "R_kgDORV50oA", "categoria": "Pacotes", "categoriaId": "DIC_kwDORV50oM4DMnDF" }
    }
    ```
-4. Run `npm test` and publish the site. With the four fields filled in, each package's page gets the comments area and the privacy policy gets the "Comentários" (Comments) section. With any field empty, nothing shows.
+4. Run `npm test` and publish the site. With the four fields filled in, each package's page gets the comments area and the privacy policy gets the "Comentários" (Comments) section. With any field empty, nothing shows. Until the next publication, `specialistagent.com.br` serves the 2026-11-20 build, without either. While maintenance mode is on, the package pages go out as the notice, so only the privacy policy (a legal page, which stays live) gets the section; the comments area shows when the site leaves maintenance.
 
 Each package uses the fixed term `pacote:<id>` (for example `pacote:ollama`). So changing the page address does not lose the comments.
 

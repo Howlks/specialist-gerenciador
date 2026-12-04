@@ -59,5 +59,5 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 
 ## Known failures
 
-- The Release downloads without sign-in since the repository opened, but `specialistagent.com.br` still serves another repository's maintenance page, without `/app.json`, `instalar.sh` or `instalar.ps1`: installer and update stop until the domain moves here (`docs/PUBLISHING.md`, "Move the domain").
-- The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:53`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:82`). The feed sha256 still blocks a swapped file.
+- `specialistagent.com.br` serves this repository's `gh-pages` since 2026-12-03, but its last publication is the 2026-11-20 maintenance build: `/app.json` (3.2.0), `instalar.sh` and `instalar.ps1` are that build's, not the current code. The installers install 3.2.0 and the update finds nothing newer until the site is published again (`docs/PUBLISHING.md`, "What still blocks the launch"). The Release downloads without sign-in.
+- The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:53`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:86`). The feed sha256 still blocks a swapped file.
