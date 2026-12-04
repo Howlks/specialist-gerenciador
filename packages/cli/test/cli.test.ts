@@ -187,7 +187,7 @@ describe('terminal', () => {
     o = sh('pc', '--vram', 'muito')
     ok(o.code === 1 && o.out.includes('--vram'), 'pc com --vram inválido')
     o = sh('pro')
-    ok(o.code === 0 && o.out.includes('ainda não disponível') && o.out.includes('https://specialistagent.com.br/support'), 'pro diz que ainda não abriu e leva para o apoio')
+    ok(o.code === 0 && o.out.includes('ainda não disponível') && o.out.split('\n').some((l) => l.trim() === 'https://specialistagent.com.br/support'), 'pro diz que ainda não abriu e leva para o apoio')
     o = sh('pro', 'xpto')
     ok(o.code === 1, 'pro com subcomando errado')
     o = sh('ollama')
