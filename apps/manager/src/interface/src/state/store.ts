@@ -43,7 +43,7 @@ interface Toast {
 }
 
 export interface Filters {
-  installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string }
+  installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string; tab: import('./derived').InstalledTab | null } // tab null: the first tab with items
   /** Discover: the same filter as the site (groups, ranges, search and order), kept in the # of the window. */
   discover: Filter
   packs: { theme: string }
@@ -70,6 +70,8 @@ export interface UiState {
   usageError: boolean
   usageDays: 7 | 30 | 90
   progress: Partial<Record<Progress['kind'], Progress | null>>
+  /** "Ver a lista agora" in the first check: the list shows until this check ends. */
+  checkPanelHidden: boolean
   filters: Filters
   drawer: DrawerTarget | null
   modal: Modal | null
@@ -149,7 +151,8 @@ export function initialState(b: BootData): UiState {
     usageError: false,
     usageDays: 30,
     progress: {},
-    filters: { installed: { status: 'all', type: 'all', q: '' }, discover: discoverFromUrl() || emptyFilter(), packs: { theme: 'all' } },
+    checkPanelHidden: false,
+    filters: { installed: { status: 'all', type: 'all', q: '', tab: null }, discover: discoverFromUrl() || emptyFilter(), packs: { theme: 'all' } },
     drawer: null,
     modal: null,
     openJobs: new Set(),

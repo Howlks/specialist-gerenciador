@@ -1,4 +1,4 @@
-// Content blocks: warning, card, section title, empty, note, path, facts, numbers and bar.
+// Content blocks: warning, card, section title, empty, note, path, facts, numbers, bar and the loading signs.
 import type { CSSProperties, ReactNode } from 'react'
 import { cx } from '../lib/format'
 import { Icon, type IconName } from './Icon'
@@ -91,3 +91,53 @@ export function Bar({ percent }: { percent: number }) {
 export function ActionsRow({ children }: { children: ReactNode }) {
   return <div className={s.actsRow}>{children}</div>
 }
+
+interface ProgressProps {
+  /** Name of the bar for the screen reader. */
+  label: string
+  done?: number
+  /** Without a total, the end is not known: a stripe runs from side to side. */
+  total?: number
+  /** The value for the screen reader (for example, "12 de 40"). */
+  valueText?: string
+  className?: string
+}
+
+/** Progress of a job. The stripe of the bar with no known end carries data-pulse: with reduced motion it pulses (global.css). */
+export function ProgressBar({ label, done = 0, total, valueText, className }: ProgressProps) {
+  if (!total)
+    return (
+      <div className={cx(s.progress, s.progressRun, className)} role="progressbar" aria-label={label}>
+        <i data-pulse="" />
+      </div>
+    )
+  const value = Math.min(Math.max(done, 0), total)
+  return (
+    <div className={cx(s.progress, className)} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={value} aria-valuetext={valueText}>
+      <i style={{ width: `${(value / total) * 100}%` }} />
+    </div>
+  )
+}
+
+/** Takes the place of the content while the agent reads or checks: what is going on, the progress and, if any, a button. */
+export function LoadingPanel({ visual, title, sub, children }: { visual?: ReactNode; title: string; sub?: ReactNode; children?: ReactNode }) {
+  return (
+    <section className={s.loadPanel} role="status" aria-label={title}>
+      {visual}
+      <h2>{title}</h2>
+      {sub && <p>{sub}</p>}
+      {children}
+    </section>
+  )
+}
+
+/** Thin strip over a content that stays usable while a job runs. */
+export function LoadingStrip({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className={s.strip} role="status" aria-label={label}>
+      {children}
+    </div>
+  )
+}
+
+export const loadingClass = { panelBar: s.loadBar, count: s.loadCount, stripText: s.stripText, stripBar: s.stripBar }

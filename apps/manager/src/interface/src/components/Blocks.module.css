@@ -31,9 +31,32 @@
 .bar { height: 6px; border-radius: 4px; background: var(--panel); overflow: hidden }
 .bar > i { display: block; height: 100%; background: var(--ok); border-radius: 4px }
 .actsRow { display: flex; flex-wrap: wrap; gap: 8px }
+/* Loading signs. With reduced motion, the elements marked data-pulse only pulse (global.css). */
+.progress { position: relative; height: 6px; border-radius: 4px; background: var(--panel); overflow: hidden }
+.progress > i { display: block; height: 100%; border-radius: 4px; background: var(--copper); transition: width .3s ease }
+.progressRun > i { position: absolute; top: 0; left: 0; width: 38%; animation: ld-run 1.5s cubic-bezier(.45, 0, .25, 1) infinite }
+@keyframes ld-run { from { transform: translateX(-100%) } to { transform: translateX(265%) } }
+.loadPanel { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 44px 20px 40px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--muted) }
+.loadPanel h2 { font: 600 15px/1.35 var(--display); color: var(--ink); margin: 6px 0 0; letter-spacing: -.01em; text-wrap: balance }
+.loadPanel p { margin: 0; max-width: 46ch; text-wrap: pretty }
+.loadPanel button { margin-top: 6px }
+.loadBar { width: min(340px, 100%); margin-top: 8px }
+.loadCount { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink) }
+.strip { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--copper) 30%, var(--line)); border-radius: 10px; background: var(--copper-soft); color: var(--ink); font-size: 12.5px; font-weight: 600 }
+.strip > span:first-child { color: var(--copper) }
+.stripText { white-space: nowrap; font-variant-numeric: tabular-nums }
+.stripBar { flex: 1; min-width: 80px; height: 4px; background: color-mix(in srgb, var(--copper) 14%, var(--surface)) }
+@media (prefers-reduced-motion: reduce) {
+  /* The stripe stops in place and fills the bar: the global pulse shows the work. */
+  .progressRun > i { width: 100%; transform: none }
+}
 @media (max-width: 1180px) {
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (max-width: 760px) {
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .loadPanel { padding: 32px 16px 28px }
+  .strip { flex-wrap: wrap }
+  .stripText { white-space: normal; flex: 1 }
+  .stripBar { flex: 1 1 100% }
 }

@@ -2,11 +2,13 @@ import { Children, cloneElement, isValidElement, type KeyboardEvent, type ReactE
 import { cx } from '../lib/format'
 import s from './Table.module.css'
 
-export const cell = { nm: s.nm, meta: s.meta, acts: s.acts, uses: s.uses, cver: s.cver }
+/** wide: a cell that takes the rest of the row (from the name column on). */
+export const cell = { nm: s.nm, meta: s.meta, acts: s.acts, uses: s.uses, cver: s.cver, wide: s.wide }
 
-export function Table({ children }: { children: ReactNode }) {
+/** lean: without the switch and uses columns (programs and folders in Installed). */
+export function Table({ lean, children }: { lean?: boolean; children: ReactNode }) {
   return (
-    <div className={s.table} role="table">
+    <div className={cx(s.table, lean && s.lean)} role="table">
       {children}
     </div>
   )

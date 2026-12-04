@@ -3,6 +3,19 @@
 .why { font-size: 11.5px; font-weight: 700; color: var(--copper); text-transform: uppercase; letter-spacing: .05em }
 .missing { color: var(--muted); font-size: 12px }
 .chosen { display: grid; gap: 0 }
+/* Tabs: what has a switch, and the programs and folders. */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line) }
+.tabs button { display: inline-flex; align-items: center; gap: 8px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; padding: 9px 12px 10px; font: 600 13.5px/1.3 var(--body); color: var(--muted); cursor: pointer }
+.tabs button:hover { color: var(--ink) }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--copper) }
+.tabCount { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; border-radius: 99px; padding: 1px 7px; background: var(--panel); color: var(--muted) }
+.tabs button[aria-selected="true"] .tabCount { background: var(--copper-soft); color: var(--copper) }
+.panel { display: grid; gap: 14px }
+.panel > p { margin: 0 }
+.elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted) }
 @media (max-width: 760px) {
   .sug { grid-template-columns: 1fr }
+  /* Both tabs share the row: a long name breaks inside its tab. */
+  .tabs { flex-wrap: nowrap }
+  .tabs button { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; padding: 8px 6px 10px }
 }

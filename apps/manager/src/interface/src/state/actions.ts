@@ -109,7 +109,7 @@ export function createActions(store: Store, api: SaApi) {
     if (!scan) return
     set((s) => ({
       scan: { ...scan, lastCheck: scan.lastCheck || s.scan.lastCheck },
-      progress: scan.checking ? s.progress : { ...s.progress, check: null },
+      ...(scan.checking ? {} : { progress: { ...s.progress, check: null }, checkPanelHidden: false }), // check over: the next one shows its panel
     }))
   }
 
@@ -157,7 +157,7 @@ export function createActions(store: Store, api: SaApi) {
     check() {
       set((s) => ({ scan: { ...s.scan, checking: true } }))
       api.check().then(applyScan, () => {
-        set((s) => ({ scan: { ...s.scan, checking: false } }))
+        set((s) => ({ scan: { ...s.scan, checking: false }, progress: { ...s.progress, check: null }, checkPanelHidden: false }))
         toast(tr()('err.check'))
       })
     },
@@ -291,6 +291,8 @@ export function createActions(store: Store, api: SaApi) {
         }
       }
     })(),
+    /** "Ver a lista agora": hides the first check panel until this check ends (applyScan shows it again for the next one). */
+    hideCheckPanel: () => set({ checkPanelHidden: true }),
   }
 }
 

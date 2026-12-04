@@ -77,6 +77,7 @@ export function Got({ children }: { children: ReactNode }) {
   )
 }
 
+/** data-pulse: with reduced motion it stops turning and pulses (global.css). */
 export function Spinner({ size }: { size?: 'sm' | 'xs' }) {
-  return <span className={cx(s.spin, size === 'sm' && s.spinSm, size === 'xs' && s.spinXs)} aria-hidden="true" />
+  return <span className={cx(s.spin, size === 'sm' && s.spinSm, size === 'xs' && s.spinXs)} data-pulse="" aria-hidden="true" />
 }

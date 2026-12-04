@@ -40,11 +40,14 @@ export function Brand() {
   )
 }
 
-/** Cube floating while the app looks for what is installed. The phase comes from the clock, so it does not jump on redraw. */
+/**
+ * Cube floating while the app reads or checks what is installed. The phase comes from the clock, so it does not jump on redraw.
+ * With reduced motion it does not float: the whole cube pulses (data-pulse, global.css).
+ */
 export function ScanCube() {
   const [phase] = useState(() => `-${((performance.now() % 3000) / 1000).toFixed(3)}s`)
   return (
-    <div className={s.cube} style={{ '--ph': phase } as CSSProperties} aria-hidden="true">
+    <div className={s.cube} style={{ '--ph': phase } as CSSProperties} data-pulse="" aria-hidden="true">
       <Cube />
     </div>
   )
