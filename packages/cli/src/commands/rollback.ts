@@ -104,7 +104,7 @@ export async function rollback(o: Rollback): Promise<number> {
   const now = e.version || e.commit?.slice(0, 7) || '?'
   o.say(`  ${c.bold(e.name)}: ${now} → ${to} (guardada em ${prev.at.slice(0, 10)})`)
   if (prev.code) o.say(c.dim(`  Código do plano: ${prev.code}`))
-  if (prev.how === 'pagina') o.say(c.yellow('  Este tipo não volta sozinho: o gerenciador abre a página da versão para você baixar.'))
+  if (prev.how === 'page') o.say(c.yellow('  Este tipo não volta sozinho: o gerenciador abre a página da versão para você baixar.'))
   // The sentence only comes out after the window opened: if it does not open, openAt already explained why.
   const isOpen = await o.open(`/?${windowParameter('rollback')}=${encodeURIComponent(e.key)}`)
   if (isOpen === 0) o.say('  Confirme a volta no gerenciador.')

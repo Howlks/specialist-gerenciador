@@ -36,7 +36,7 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
         </p>
       </div>
       <AdvancedItemNotice item={m} />
-      <Preview previa={m.previa} resumo={t('pv.emptyItem', lab('tipos', m.kind), tx(m, 'what'))} />
+      <Preview preview={m.previa} summary={t('pv.emptyItem', lab('tipos', m.kind), tx(m, 'what'))} />
       <Videos videos={videosToShow(m.videos, lang)} />
       {list.length > 0 && (
         <div>

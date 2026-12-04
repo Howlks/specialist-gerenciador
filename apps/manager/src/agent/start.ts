@@ -25,21 +25,21 @@ import { PROGRAM_LIMIT, createSystem } from './system.ts'
 import { createRegistry, createSettings } from './store.ts'
 
 export interface AgentOptions {
-  versao: string
+  version: string
   /** Package folder (dist): the threads, the catalog and the window (dist/interface). */
   distDir: string
-  porta?: number
+  port?: number
   /** Also writes the log to the terminal. */
   console?: boolean
   /** Loader text of this version: when starting from inside the install, the agent rewrites iniciar.mjs with it. */
-  carregador?: string
+  launcher?: string
 }
 
 export interface RunningAgent {
-  porta: number
+  port: number
   /** Address that enters the manager already with the session (single-use entry code, valid for 2 minutes). */
-  urlEntrar: (goTo?: string) => string
-  parar: () => Promise<void>
+  enterUrl: (goTo?: string) => string
+  stop: () => Promise<void>
 }
 
 /** Does the agent run from inside the install (~/.specialist-agent/agente/versoes/x.y.z)? Only then does it auto-update. */
@@ -65,7 +65,7 @@ export async function startAgent(o: AgentOptions): Promise<RunningAgent> {
   let locked = false
   try {
     // One agent per user: without this, the port range would let two start together and one would be orphaned.
-    const owner = takeLock(ctx.estadoAgente, process.pid)
+    const owner = takeLock(ctx.agentStateFile, process.pid)
     if (owner !== null) {
       log.warn('an agent of this user is already running', { pid: owner })
       throw new AgentAlreadyRunning(owner)
@@ -73,7 +73,7 @@ export async function startAgent(o: AgentOptions): Promise<RunningAgent> {
     locked = true
     return await buildAgent(o, ctx, log)
   } catch (e) {
-    if (locked) releaseLock(ctx.estadoAgente, process.pid)
+    if (locked) releaseLock(ctx.agentStateFile, process.pid)
     // In the background nobody sees the terminal: any startup failure leaves the cause in the log.
     if (!(e instanceof AgentAlreadyRunning)) log.error('the agent did not start', { code: (e as NodeJS.ErrnoException)?.code, error: errorTextWithoutPath(e, [ctx.base]) })
     throw e
@@ -84,18 +84,18 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
   const settings = createSettings(ctx)
   if (settings.get().base) ctx.base = settings.get().base
   const registry = createRegistry(ctx)
-  const token = ensureToken(ctx.estadoAgente)
-  const eventos = createEvents()
+  const token = ensureToken(ctx.agentStateFile)
+  const events = createEvents()
   // The trash of a removal runs through the agent's executor: it belongs to the job, and the job's cancel kills it.
   const trashRun = (cmd: string, args: string[], input?: string) => c.exec.run(cmd, args, { input, timeout: PROGRAM_LIMIT }).then((r) => ({ status: r.code, stdout: r.out }))
-  const sistema = createSystem({ os: ctx.os, env: process.env, home: ctx.home, lixeiraPropria: ctx.lixeira, trashRun })
+  const system = createSystem({ os: ctx.os, env: process.env, home: ctx.home, ownTrash: ctx.trashDir, trashRun })
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const systemLanguage = (): Lang => detectLang({ languages: [Intl.DateTimeFormat().resolvedOptions().locale, process.env.LC_ALL || '', process.env.LANG || ''].filter(Boolean), timeZone: timeZone })
-  const autoLang = (call?: CallContext): Lang => (call?.idiomas.length ? detectLang({ languages: call.idiomas, timeZone: timeZone }) : systemLanguage())
+  const autoLang = (call?: CallContext): Lang => (call?.languages.length ? detectLang({ languages: call.languages, timeZone: timeZone }) : systemLanguage())
   const lang = () => resolveLang(settings.get().lang, systemLanguage())
-  let porta = o.porta ?? DEFAULT_PORT
+  let port = o.port ?? DEFAULT_PORT
   // The URL carries a single-use entry code, never the secret code.
-  const urlEntrar = (goTo = '/') => `http://127.0.0.1:${porta}${ROUTES.enter}?c=${server.novoCodigoDeEntrada()}&to=${encodeURIComponent(goTo)}`
+  const enterUrl = (goTo = '/') => `http://127.0.0.1:${port}${ROUTES.enter}?c=${server.newEntryCode()}&to=${encodeURIComponent(goTo)}`
   let account: Account | null = null
 
   const c = createController({
@@ -104,15 +104,15 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     settings,
     registry,
     lang,
-    version: o.versao,
-    emit: eventos.emitir,
+    version: o.version,
+    emit: events.emit,
     log,
     fetch: (url, init) => fetch(url, init),
-    openUrl: (url) => sistema.abrirUrl(url),
-    trash: (p, signal) => sistema.lixeira(p, signal),
+    openUrl: (url) => system.openUrl(url),
+    trash: (p, signal) => system.trash(p, signal),
     // A request with no window open: opens the manager, which shows the plan for the user to confirm.
     onRequest: () => {
-      if (!eventos.janelas()) void sistema.abrirJanela(urlEntrar('/'))
+      if (!events.windows()) void system.openWindow(enterUrl('/'))
     },
     onChanged: () => {
       account?.refreshChosen()
@@ -120,7 +120,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     },
   })
 
-  const installed = isInside(o.distDir, ctx.agenteDir) ? ctx.agenteDir : null
+  const installed = isInside(o.distDir, ctx.agentDir) ? ctx.agentDir : null
   let shuttingDown = false
   async function shutDown(code: number | null) {
     if (shuttingDown) return
@@ -128,40 +128,40 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     log.info('stopping')
     c.exec.killAll()
     account?.stop()
-    atualizacao.stop()
-    await server.parar()
-    clearProcess(ctx.estadoAgente, process.pid)
-    releaseLock(ctx.estadoAgente, process.pid)
+    selfUpdate.stop()
+    await server.stop()
+    clearProcess(ctx.agentStateFile, process.pid)
+    releaseLock(ctx.agentStateFile, process.pid)
     if (code !== null) process.exit(code)
   }
 
   /** Starts the new version through the loader (which already points to it) and ends this one. */
   async function restart() {
     await shutDown(null)
-    const loader = join(ctx.agenteDir, 'iniciar.mjs')
+    const loader = join(ctx.agentDir, 'iniciar.mjs')
     // SA_PROVA: only this launch counts as the first attempt of the new version (the loader uses up the proof).
     spawn(process.execPath, [loader, 'agent', 'start'], { detached: true, stdio: 'ignore', windowsHide: true, cwd: ctx.home, env: { ...process.env, SA_PROVA: '1' } }).unref()
     process.exit(0)
   }
 
-  const atualizacao = createSelfUpdate({
-    versao: o.versao,
+  const selfUpdate = createSelfUpdate({
+    version: o.version,
     dir: installed,
     auto: () => settings.get().autoUpdate,
     fetch: (url, init) => fetch(url, init),
-    emit: (s) => eventos.emitir('update', s),
+    emit: (s) => events.emit('update', s),
     log,
-    reiniciar: () => void restart(),
-    podeReiniciar: () => !eventos.janelas() && !c.jobs.busy(),
-    ocupado: () => c.jobs.busy(),
+    restart: () => void restart(),
+    canRestart: () => !events.windows() && !c.jobs.busy(),
+    busy: () => c.jobs.busy(),
   })
   // New version ready and the last window closed: switches one minute later (a page reload does not count).
   // Without a window nobody approves: whatever waits for an answer is denied, otherwise the queue gets stuck.
-  eventos.aoFicarSemJanelas(() =>
+  events.onNoWindows(() =>
     setTimeout(() => {
-      if (!eventos.janelas()) c.jobs.negarAprovacoes()
+      if (!events.windows()) c.jobs.denyApprovals()
       // The refusal closes the job further on: only then is the queue free to switch version.
-      setTimeout(() => atualizacao.talvezInstalar(), 1000).unref?.()
+      setTimeout(() => selfUpdate.maybeInstall(), 1000).unref?.()
     }, 60e3).unref?.(),
   )
 
@@ -170,51 +170,51 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     // Running from source (without the package build), the values do not exist: the account stays hidden.
     clientId: typeof __SA_GOOGLE_CLIENT_ID__ === 'undefined' ? '' : __SA_GOOGLE_CLIENT_ID__,
     clientSecret: typeof __SA_GOOGLE_SECRET__ === 'undefined' ? '' : __SA_GOOGLE_SECRET__,
-    vault: createVault(join(ctx.contaDir, 'conta.json')),
-    local: createLocalProfile(ctx.contaDir),
+    vault: createVault(join(ctx.accountDir, 'conta.json')),
+    local: createLocalProfile(ctx.accountDir),
     fetch: (url, init) => fetch(url, init),
-    openBrowser: (url) => sistema.abrirUrl(url),
+    openBrowser: (url) => system.openUrl(url),
     lang,
-    device: () => ({ name: hostname(), os: ctx.os, app: o.versao, entries: c.entries, pc: c.hw?.pc }),
+    device: () => ({ name: hostname(), os: ctx.os, app: o.version, entries: c.entries, pc: c.hw?.pc }),
     knownItem: (id) => !!c.index.byId[id],
-    emit: (s) => eventos.emitir('account', s),
+    emit: (s) => events.emit('account', s),
   })
 
-  const rpc = createRpc({ c, ctx, settings, registry, atualizacao, account, sistema, autoLang, fetch: (url, init) => fetch(url, init) })
+  const rpc = createRpc({ c, ctx, settings, registry, selfUpdate, account, system, autoLang, fetch: (url, init) => fetch(url, init) })
   const uiDir = join(o.distDir, 'interface')
   const server = createLocalServer({
-    porta,
+    port,
     token,
-    versao: o.versao,
+    version: o.version,
     uiDir: existsSync(join(uiDir, 'index.html')) ? uiDir : null,
-    metodos: rpc.metodos,
-    chamar: rpc.chamar,
-    eventos,
+    methods: rpc.methods,
+    call: rpc.call,
+    events,
     log,
-    aoPedido: (ids) => c.handleRequest(ids, 'app'),
-    aoDesligar: () => void shutDown(0),
-    arquivoJanelas: join(ctx.data, 'janelas.json'),
-    aoPedirJanela: () => void sistema.abrirJanela(urlEntrar('/')),
-    raizes: () => [ctx.base],
+    onRequest: (ids) => c.handleRequest(ids, 'app'),
+    onShutdown: () => void shutDown(0),
+    windowsFile: join(ctx.data, 'janelas.json'),
+    onWindowRequest: () => void system.openWindow(enterUrl('/')),
+    roots: () => [ctx.base],
   })
 
-  porta = await server.iniciar()
+  port = await server.start()
   try {
-    writeState(ctx.estadoAgente, { porta, pid: process.pid, versao: o.versao, iniciadoEm: new Date().toISOString() })
+    writeState(ctx.agentStateFile, { porta: port, pid: process.pid, versao: o.version, iniciadoEm: new Date().toISOString() })
   } catch (e) {
     // Without the state nobody finds this agent: does not leave the server up without an owner.
-    await server.parar()
+    await server.stop()
     throw e
   }
   // Death by the process itself (signal, process.exit): the lock goes with it.
-  process.once('exit', () => releaseLock(ctx.estadoAgente, process.pid))
-  log.info('agent up', { port: porta, version: o.versao, installed: !!installed })
+  process.once('exit', () => releaseLock(ctx.agentStateFile, process.pid))
+  log.info('agent up', { port: port, version: o.version, installed: !!installed })
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, () => void shutDown(0))
   if (installed) {
     try {
-      confirmVersion(installed, o.versao)
-      cleanVersions(installed, o.versao)
-      if (o.carregador && updateLoader(installed, o.carregador)) log.info('loader updated')
+      confirmVersion(installed, o.version)
+      cleanVersions(installed, o.version)
+      if (o.launcher && updateLoader(installed, o.launcher)) log.info('loader updated')
     } catch (e) {
       log.warn('could not clean the old versions', { error: errorTextWithoutPath(e) })
     }
@@ -230,8 +230,8 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     c.refreshRemote().catch(() => undefined)
     c.scheduleChecks()
     account?.start().catch(() => undefined)
-    atualizacao.start()
+    selfUpdate.start()
   })().catch((e) => log.error('loading failed', { error: errorTextWithoutPath(e, [ctx.base]) }))
 
-  return { porta, urlEntrar, parar: () => shutDown(null) }
+  return { port, enterUrl, stop: () => shutDown(null) }
 }

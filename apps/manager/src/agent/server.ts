@@ -76,32 +76,32 @@ const TYPES: Record<string, string> = {
 }
 
 export interface CallContext {
-  idiomas: string[]
+  languages: string[]
   /** The call came from a window opened by the shortcut or by the terminal (with the window key). */
-  confirmado: boolean
+  confirmed: boolean
   /** Keeps only the calling window's key: the other windows enter again. Returns how many keys were dropped. */
-  soEstaJanela?: () => number
+  onlyThisWindow?: () => number
 }
 
 export interface ServerOptions {
-  porta: number
+  port: number
   token: string
-  versao: string
+  version: string
   /** Folder with the already built window (index.html and assets). */
   uiDir: string | null
-  metodos: ReadonlySet<string>
-  chamar: (method: string, args: unknown[], ctx: CallContext) => Promise<unknown>
-  eventos: Events
+  methods: ReadonlySet<string>
+  call: (method: string, args: unknown[], ctx: CallContext) => Promise<unknown>
+  events: Events
   log: Log
   /** Install request coming from the terminal or the MCP connector. */
-  aoPedido?: (ids: string[]) => void
-  aoDesligar?: () => void
+  onRequest?: (ids: string[]) => void
+  onShutdown?: () => void
   /** Where to keep the digest (sha256) of the window keys, so they stay valid after a restart. Without it, only in memory. */
-  arquivoJanelas?: string | null
+  windowsFile?: string | null
   /** A window without a key asked to confirm: the agent opens another one through the entry path. */
-  aoPedirJanela?: () => void
+  onWindowRequest?: () => void
   /** Folders whose path does not go to the log, besides the home folder (the base folder). */
-  raizes?: () => (string | undefined)[]
+  roots?: () => (string | undefined)[]
 }
 
 /** Constant-time comparison (gives no hint of the code through the response time). */
@@ -163,18 +163,18 @@ export function createWindows(file: string | null | undefined, token?: string) {
     }
   }
   if (rewrite) write()
-  const vale = (key: unknown): key is string => typeof key === 'string' && key.length >= 32 && key.length < 100 && list.includes(summary(key))
+  const isValid = (key: unknown): key is string => typeof key === 'string' && key.length >= 32 && key.length < 100 && list.includes(summary(key))
   return {
-    nova(): string {
+    create(): string {
       const key = randomBytes(32).toString('base64url')
       list = [summary(key), ...list].slice(0, MAX_WINDOWS)
       write()
       return key
     },
-    vale,
+    isValid,
     /** "Desconectar as outras janelas": only this valid key stays. Returns how many keys were dropped. */
-    soEsta(key: unknown): number {
-      if (!vale(key)) return 0
+    keepOnly(key: unknown): number {
+      if (!isValid(key)) return 0
       const removed = list.length - 1
       list = [summary(key)]
       write()
@@ -216,7 +216,7 @@ function readBody(req: IncomingMessage): Promise<string> {
         // Does not drop the socket: the rest of the body is read and thrown away, so the 413 reaches the client.
         large = true
         parts.length = 0
-        failure(new Error('grande'))
+        failure(new Error('too-large'))
         return
       }
       parts.push(p)
@@ -228,16 +228,16 @@ function readBody(req: IncomingMessage): Promise<string> {
 
 export function createLocalServer(o: ServerOptions) {
   let server: Server | null = null
-  let port = o.porta
+  let port = o.port
   let lastWindow = 0
   const entries = new Map<string, number>()
   /** Single-use codes that the window exchanges for its key (they come in the # after entering). */
   const claims = new Map<string, number>()
-  const windows = createWindows(o.arquivoJanelas, o.token)
+  const windows = createWindows(o.windowsFile, o.token)
   const cookie = cookieValue(o.token)
 
   /** Single-use entry code (valid for 2 minutes): it is the one that goes in the URL that opens the window. */
-  function novoCodigoDeEntrada() {
+  function newEntryCode() {
     const now = Date.now()
     for (const [c, until] of entries) if (until < now) entries.delete(c)
     const code = randomBytes(24).toString('base64url')
@@ -269,7 +269,7 @@ export function createLocalServer(o: ServerOptions) {
   }
   /** Only a window opened through the entry path has the key. The cookie alone is never enough. A 3.2.0 window sends the old header. */
   const windowKey = (req: IncomingMessage) => req.headers[WINDOW_HEADER] ?? req.headers[LEGACY_WINDOW_HEADER]
-  const withWindowKey = (req: IncomingMessage) => windows.vale(windowKey(req))
+  const withWindowKey = (req: IncomingMessage) => windows.isValid(windowKey(req))
 
   function newClaim() {
     const now = Date.now()
@@ -330,7 +330,7 @@ export function createLocalServer(o: ServerOptions) {
     const reply = (status: number, body: unknown) => json(res, status, legacy ? toLegacy(body) : body)
     if (!originOk(req)) return reply(403, { error: 'origin' })
     if (!authenticated(req)) return reply(401, { error: 'no-session' })
-    if (route === ROUTES.events && req.method === 'GET') return o.eventos.conectar(res, o.versao, legacy)
+    if (route === ROUTES.events && req.method === 'GET') return o.events.connect(res, o.version, legacy)
     // The window checks whether the session is still valid (the 401 above already responds when it is not).
     if (route === ROUTES.session && req.method === 'GET') return reply(200, { ok: true })
     if (req.method !== 'POST') return reply(405, { error: 'method' })
@@ -339,20 +339,20 @@ export function createLocalServer(o: ServerOptions) {
     try {
       body = JSON.parse((await readBody(req)) || 'null')
     } catch (e) {
-      return reply(errorText(e) === 'grande' ? 413 : 400, { error: 'body' })
+      return reply(errorText(e) === 'too-large' ? 413 : 400, { error: 'body' })
     }
     if (legacy) body = fromLegacy(body)
     const m = route.startsWith(ROUTES.call) ? /^([A-Za-z]+)$/.exec(route.slice(ROUTES.call.length)) : null
     if (m) {
       const metodo = m[1]!
-      if (!o.metodos.has(metodo)) return reply(404, { error: 'method' })
+      if (!o.methods.has(metodo)) return reply(404, { error: 'method' })
       const args = Array.isArray(body) ? body : []
-      const idiomas = String(req.headers['accept-language'] || '')
+      const languages = String(req.headers['accept-language'] || '')
         .split(',')
         .map((s) => s.split(';')[0]!.trim())
         .filter(Boolean)
       try {
-        const value = await o.chamar(metodo, args, { idiomas, confirmado: withWindowKey(req), soEstaJanela: () => windows.soEsta(windowKey(req)) })
+        const value = await o.call(metodo, args, { languages, confirmed: withWindowKey(req), onlyThisWindow: () => windows.keepOnly(windowKey(req)) })
         return reply(200, { ok: true, value: value === undefined ? null : value })
       } catch (e) {
         // A change without the window key: the request became pending for the real window to confirm.
@@ -366,7 +366,7 @@ export function createLocalServer(o: ServerOptions) {
           return reply(400, { ok: false, error: 'argument' })
         }
         // The cause stays in the log; the caller only receives a generic warning (the message may have user paths).
-        o.log.error('call failed', { method: metodo, error: errorTextWithoutPath(e, o.raizes?.()), code: (e as NodeJS.ErrnoException)?.code })
+        o.log.error('call failed', { method: metodo, error: errorTextWithoutPath(e, o.roots?.()), code: (e as NodeJS.ErrnoException)?.code })
         return reply(500, { ok: false, error: 'internal' })
       }
     }
@@ -376,7 +376,7 @@ export function createLocalServer(o: ServerOptions) {
       const until = typeof code === 'string' ? claims.get(code) : undefined
       if (typeof code === 'string') claims.delete(code)
       if (!until || until < Date.now()) return reply(403, { error: 'window' })
-      return reply(200, { key: windows.nova() })
+      return reply(200, { key: windows.create() })
     }
     // A window without a key: the agent opens another one through the entry path, where the user confirms.
     // One window at a time: consecutive requests (from a tab without a key, or from whoever only has the cookie) merge into the one that just opened.
@@ -384,24 +384,24 @@ export function createLocalServer(o: ServerOptions) {
       const now = Date.now()
       if (now - lastWindow >= NEW_WINDOW_INTERVAL) {
         lastWindow = now
-        o.aoPedirJanela?.()
+        o.onWindowRequest?.()
       }
       return reply(200, { ok: true })
     }
     if (route === ROUTES.request) {
       const ids = (body as { ids?: unknown })?.ids
       if (!Array.isArray(ids) || !ids.length || ids.length > 200 || !ids.every((i) => typeof i === 'string' && i.length < 120)) return reply(400, { error: 'ids' })
-      o.aoPedido?.(ids as string[])
+      o.onRequest?.(ids as string[])
       return reply(200, { ok: true })
     }
     // Opening a new window and shutting down: only the terminal (the secret code), never the cookie.
     if (route === ROUTES.entry || route === ROUTES.shutdown) {
       if (!fromTerminal(req)) return reply(403, { error: 'terminal' })
     }
-    if (route === ROUTES.entry) return reply(200, { code: novoCodigoDeEntrada() })
+    if (route === ROUTES.entry) return reply(200, { code: newEntryCode() })
     if (route === ROUTES.shutdown) {
       reply(200, { ok: true })
-      setTimeout(() => o.aoDesligar?.(), 50)
+      setTimeout(() => o.onShutdown?.(), 50)
       return
     }
     return reply(404, { error: 'not-found' })
@@ -416,7 +416,7 @@ export function createLocalServer(o: ServerOptions) {
     const route = old ?? url.pathname
     const reply = (status: number, body: unknown) => json(res, status, legacy ? toLegacy(body) : body)
     if (!hosts().has(String(req.headers.host || '').toLowerCase())) return reply(421, { error: 'host' })
-    if (route === ROUTES.health) return reply(200, { app: 'specialist-agent', version: o.versao, pid: process.pid })
+    if (route === ROUTES.health) return reply(200, { app: 'specialist-agent', version: o.version, pid: process.pid })
     if (route === ROUTES.enter) {
       if (!redeemEntryCode(url.searchParams.get('c'))) {
         o.log.warn('entry refused')
@@ -438,17 +438,17 @@ export function createLocalServer(o: ServerOptions) {
     return serveFile(req, res, route)
   }
   return {
-    get porta() {
+    get port() {
       return port
     },
-    novoCodigoDeEntrada,
-    iniciar(): Promise<number> {
+    newEntryCode,
+    start(): Promise<number> {
       // Port taken (another user, another program): tries the next ones in the range. Port 0 (any free one) does not need to.
       const attempt = (requested: number): Promise<number> =>
         new Promise((ok, failure) => {
           const s = createServer((req, res) => {
             handle(req, res).catch((e) => {
-              o.log.error('request failed', { error: errorTextWithoutPath(e, o.raizes?.()) })
+              o.log.error('request failed', { error: errorTextWithoutPath(e, o.roots?.()) })
               if (!res.headersSent) json(res, 500, { error: 'internal' })
               else res.destroy()
             })
@@ -464,8 +464,8 @@ export function createLocalServer(o: ServerOptions) {
           })
         })
       return (async () => {
-        const last = o.porta === 0 ? 0 : o.porta + PORT_RANGE - 1
-        for (let p = o.porta; ; p++) {
+        const last = o.port === 0 ? 0 : o.port + PORT_RANGE - 1
+        for (let p = o.port; ; p++) {
           try {
             return await attempt(p)
           } catch (e) {
@@ -478,8 +478,8 @@ export function createLocalServer(o: ServerOptions) {
         }
       })()
     },
-    parar(): Promise<void> {
-      o.eventos.fechar()
+    stop(): Promise<void> {
+      o.events.close()
       return new Promise((ok) => {
         if (!server) return ok()
         server.close(() => ok())

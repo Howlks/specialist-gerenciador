@@ -52,12 +52,12 @@ describe('base folder', () => {
     let scans = 0
     let entries: Entry[] = []
     let detections = 0
-    const c = { rescan: async () => void (scans++, (entries = (await scan(cat, registry.get())).entries)), stateForWindow: () => ({}), get entries() { return entries }, detectHw: async () => void detections++, mostrarHw: () => undefined }
+    const c = { rescan: async () => void (scans++, (entries = (await scan(cat, registry.get())).entries)), stateForWindow: () => ({}), get entries() { return entries }, detectHw: async () => void detections++, resendHw: () => undefined }
     await c.rescan()
     expect(entries.map((e) => e.key)).toContain('folder:open-webui')
     const settings = createSettings({ settingsFile: join(home, 'app-settings.json') })
-    const rpc = createRpc({ c, ctx, settings, registry, atualizacao: { setAuto: () => undefined }, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    const appWindow = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true }) as Promise<any>
+    const rpc = createRpc({ c, ctx, settings, registry, selfUpdate: { setAuto: () => undefined }, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const appWindow = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<any>
     await appWindow('settings', { theme: 'dark' })
     expect(scans).toBe(1)
     const r = await appWindow('settings', { base: fresh })
@@ -83,8 +83,8 @@ describe('base folder', () => {
       const target = join(base, 'ollama')
       mkdirSync(join(target, 'modelos'), { recursive: true })
       writeFileSync(join(target, 'modelos', 'm.bin'), 'pesado')
-      const s = createSystem({ os, env: {}, home: home, lixeiraPropria: own, achar: () => null })
-      const where = await s.lixeira(target)
+      const s = createSystem({ os, env: {}, home: home, ownTrash: own, find: () => null })
+      const where = await s.trash(target)
       expect(existsSync(target)).toBe(false)
       // Nothing was copied to the other disk.
       expect(existsSync(own) ? readdirSync(own) : []).toEqual([])
@@ -102,8 +102,8 @@ describe('base folder', () => {
     mkdirSync(join(target, '.venv'), { recursive: true })
     writeFileSync(join(target, '.venv', 'python.exe'), 'aberto')
     disk.emUso.add(target)
-    const s = createSystem({ os: 'win', env: {}, home: tmp(), lixeiraPropria: own, run: async () => ({ status: 3, stdout: '' }) })
-    expect(await s.lixeira(target)).toBe(false)
+    const s = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: own, run: async () => ({ status: 3, stdout: '' }) })
+    expect(await s.trash(target)).toBe(false)
     expect(readFileSync(join(target, '.venv', 'python.exe'), 'utf8')).toBe('aberto')
     expect(existsSync(own) ? readdirSync(own) : []).toEqual([])
     disk.emUso.delete(target)
@@ -124,8 +124,8 @@ describe('base folder', () => {
     const target = join(tmp(), 'grande')
     mkdirSync(target)
     writeFileSync(join(target, 'modelo.bin'), 'pesado')
-    const s = createSystem({ os: 'win', env: {}, home: tmp(), lixeiraPropria: own, run: async () => ({ status: 3, stdout: '' }) })
-    const where = await s.lixeira(target)
+    const s = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: own, run: async () => ({ status: 3, stdout: '' }) })
+    const where = await s.trash(target)
     expect(existsSync(target)).toBe(false)
     expect(where).toBe(join(own, readdirSync(own)[0]!))
     expect(readFileSync(join(own, readdirSync(own)[0]!, 'modelo.bin'), 'utf8')).toBe('pesado')
@@ -133,7 +133,7 @@ describe('base folder', () => {
     const other = join(tmp(), 'pequena')
     mkdirSync(other)
     const rmdir = async () => (rmSync(other, { recursive: true }), { status: 0, stdout: '' })
-    expect(await createSystem({ os: 'win', env: {}, home: tmp(), lixeiraPropria: own, run: rmdir }).lixeira(other)).toBe(true)
+    expect(await createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: own, run: rmdir }).trash(other)).toBe(true)
   })
 
   test('removing a folder that stayed in the own folder: the job says where it is; in the system trash, it does not', async () => {
@@ -209,11 +209,11 @@ describe('base folder', () => {
       pendingRequest: null,
       entryByKey: (k: string) => entries.find((e) => e.key === k) || null,
       ops: { updateSteps: (e: { key: string }) => (requests.push(e.key), [{ k: 'header', key: e.key }, { k: 'exec', file: 'git', args: ['pull'] }]) },
-      versoes: { antesDeAtualizar: async () => '', naoGravado: () => null },
+      versions: { beforeUpdate: async () => '', unsaved: () => null },
       jobs: { add: (j: { targets: string[] }) => (queue.push(j), { id: '1', ...j }) },
     }
-    const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    const appWindow = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true }) as Promise<any>
+    const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const appWindow = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<any>
     expect(await appWindow('update', [noRemote.key, builtin.key])).toBeNull()
     expect(requests).toEqual([])
     expect(queue).toEqual([])
@@ -237,7 +237,7 @@ describe('base folder', () => {
   test("the app's own trash: Settings reads its size and only the button deletes it, with the orphan .zip files (files on disk R15)", async () => {
     const home = tmp()
     const ctx = createEnv({ home, os: 'linux', env: {} })
-    const kept = join(ctx.lixeira, '2026-12-01-joão')
+    const kept = join(ctx.trashDir, '2026-12-01-joão')
     mkdirSync(join(kept, 'modelos'), { recursive: true })
     writeFileSync(join(kept, 'modelos', 'peso.bin'), 'x'.repeat(1000))
     const besides = join(ctx.base, '.sa-lixeira', '2026-12-02-comfyui')
@@ -256,7 +256,7 @@ describe('base folder', () => {
     expect(existsSync(kept) || existsSync(besides) || existsSync(join(webFolder, 'esquecido.zip'))).toBe(false)
     // The .zip a record lists, and the trash folders themselves, stay.
     expect(existsSync(join(webFolder, 'em-uso.zip'))).toBe(true)
-    expect(readdirSync(ctx.lixeira)).toEqual([])
+    expect(readdirSync(ctx.trashDir)).toEqual([])
   })
 
   test('a base folder that is relative, does not exist or is a file is refused (400 argumento) and nothing changes (R3, R4)', async () => {
@@ -266,10 +266,10 @@ describe('base folder', () => {
     const file = join(home, 'arquivo.txt')
     writeFileSync(file, 'x')
     let scans = 0
-    const c = { rescan: async () => void scans++, stateForWindow: () => ({}), entries: [], detectHw: async () => null, mostrarHw: () => undefined }
+    const c = { rescan: async () => void scans++, stateForWindow: () => ({}), entries: [], detectHw: async () => null, resendHw: () => undefined }
     const settings = createSettings({ settingsFile: join(home, 'app-settings.json') })
-    const rpc = createRpc({ c, ctx, settings, registry: { get: () => ({ items: {} }) }, atualizacao: { setAuto: () => undefined }, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    const appWindow = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true }) as Promise<any>
+    const rpc = createRpc({ c, ctx, settings, registry: { get: () => ({ items: {} }) }, selfUpdate: { setAuto: () => undefined }, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const appWindow = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<any>
     for (const base of ['Modelos', join(home, 'nao-existe'), file, 42]) {
       await expect(appWindow('settings', { base, theme: 'dark' })).rejects.toMatchObject({ name: 'ArgumentError', message: 'base' })
     }

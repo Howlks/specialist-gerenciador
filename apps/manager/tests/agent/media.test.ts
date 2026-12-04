@@ -26,12 +26,12 @@ describe('manager content policy', () => {
   const ui = join(tempFolder('sa-midia-'), 'interface')
   mkdirSync(ui, { recursive: true })
   writeFileSync(join(ui, 'index.html'), '<!doctype html><title>janela</title>')
-  const server = createLocalServer({ porta: 0, token: 'x'.repeat(43), versao: '9.9.9', uiDir: ui, metodos: new Set(), chamar: async () => null, eventos: createEvents(), log: createLog({ dir: null }) })
+  const server = createLocalServer({ port: 0, token: 'x'.repeat(43), version: '9.9.9', uiDir: ui, methods: new Set(), call: async () => null, events: createEvents(), log: createLog({ dir: null }) })
   let port = 0
   beforeAll(async () => {
-    port = await server.iniciar()
+    port = await server.start()
   })
-  afterAll(() => server.parar())
+  afterAll(() => server.stop())
 
   test('frames only from youtube-nocookie and Instagram; the preview comes from the site', () => {
     const d = Object.fromEntries(CSP.split('; ').map((x) => [x.split(' ')[0], x.split(' ').slice(1)]))

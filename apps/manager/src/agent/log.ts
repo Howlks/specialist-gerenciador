@@ -12,7 +12,7 @@ export type Log = Record<Level, (message: string, extra?: Record<string, unknown
 /** The fixed fields of a line: an `extra` field with one of these names is dropped, so it cannot forge them. */
 const FIXED = new Set(['ts', 'level', 'service', 'pid', 'message'])
 
-export function createLog({ dir, console: noConsole = false, agora = () => new Date() }: { dir: string | null; console?: boolean; agora?: () => Date }): Log {
+export function createLog({ dir, console: noConsole = false, now = () => new Date() }: { dir: string | null; console?: boolean; now?: () => Date }): Log {
   const file = dir ? join(dir, 'agente.log') : null
   let ready = false
 
@@ -39,7 +39,7 @@ export function createLog({ dir, console: noConsole = false, agora = () => new D
 
   function write(level: Level, text: string, extra?: Record<string, unknown>) {
     const rest = extra ? Object.fromEntries(Object.entries(extra).filter(([k]) => !FIXED.has(k))) : {}
-    const line = JSON.stringify({ ts: agora().toISOString(), level, service: 'specialist-agent', pid: process.pid, message: text, ...rest }) + '\n'
+    const line = JSON.stringify({ ts: now().toISOString(), level, service: 'specialist-agent', pid: process.pid, message: text, ...rest }) + '\n'
     if (noConsole) process.stderr.write(line)
     if (!file) return
     try {

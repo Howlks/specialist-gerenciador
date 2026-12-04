@@ -137,24 +137,24 @@ describe('a 3.2.0 window or terminal talks to this agent', () => {
   writeFileSync(join(ui, 'index.html'), '<!doctype html><title>window</title>')
   const requested: string[][] = []
   let shutDown = 0
-  const chamar = async (method: string, args: unknown[], ctx: { confirmado: boolean }) => {
-    if (method === 'install' && !ctx.confirmado) throw Object.assign(new Error('confirm'), { stored: true })
+  const call = async (method: string, args: unknown[], ctx: { confirmed: boolean }) => {
+    if (method === 'install' && !ctx.confirmed) throw Object.assign(new Error('confirm'), { stored: true })
     if (method === 'bad') throw Object.assign(new Error('x'), { name: 'ArgumentError' })
     if (method === 'boom') throw new Error('boom')
     return { method, args, error: 'kept', key: 'kept' }
   }
   const server = createLocalServer({
-    porta: 0,
+    port: 0,
     token,
-    versao: '9.9.9',
+    version: '9.9.9',
     uiDir: ui,
-    metodos: new Set(['scan', 'install', 'bad', 'boom']),
-    chamar,
-    eventos: createEvents(),
+    methods: new Set(['scan', 'install', 'bad', 'boom']),
+    call,
+    events: createEvents(),
     log: createLog({ dir: null }),
-    arquivoJanelas: null,
-    aoPedido: (ids) => void requested.push(ids),
-    aoDesligar: () => void shutDown++,
+    windowsFile: null,
+    onRequest: (ids) => void requested.push(ids),
+    onShutdown: () => void shutDown++,
   })
   let port = 0
   const json = { 'content-type': 'application/json' }
@@ -164,9 +164,9 @@ describe('a 3.2.0 window or terminal talks to this agent', () => {
   const browser = (cookie: string) => ({ ...json, cookie, 'sec-fetch-site': 'same-origin' })
 
   beforeAll(async () => {
-    port = await server.iniciar()
+    port = await server.start()
   })
-  afterAll(() => server.parar())
+  afterAll(() => server.stop())
 
   test('health: the old path answers with the old key, the English path with the English one', async () => {
     expect(JSON.parse((await ask(port, '/saude')).body)).toEqual({ app: 'specialist-agent', versao: '9.9.9', pid: process.pid })

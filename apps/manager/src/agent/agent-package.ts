@@ -62,13 +62,13 @@ export function extractTgz(tgz: Uint8Array, destination: string): string[] {
     }
     if (type === 'g') continue
     const rel = safePath(name)
-    if (!rel) throw new Error(`caminho estranho no pacote: ${name}`)
+    if (!rel) throw new Error(`unexpected path in the package: ${name}`)
     const target = normalize(join(destination, rel))
     if (type === '5') {
       mkdirSync(target, { recursive: true })
       continue
     }
-    if (type !== '0' && type !== '\0' && type !== '7') throw new Error(`tipo de arquivo não aceito no pacote: ${name}`)
+    if (type !== '0' && type !== '\0' && type !== '7') throw new Error(`file type not accepted in the package: ${name}`)
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, body)
     written.push(rel)

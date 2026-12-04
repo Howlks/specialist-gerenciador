@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// Demo: the `atualizacao` scenario offers a version higher than the app's.
+// Demo: the `update` scenario offers a version higher than the app's.
 // Security seal: says "analisado", never verified, safe or guaranteed.
 import { valueLabel } from '@specialist-agent/core/filter-texts'
 import { afterEach, describe, expect, test } from 'vitest'
@@ -37,11 +37,11 @@ const largest = (a: string, b: string) => {
   return false
 }
 
-describe('demo atualizacao scenario', () => {
+describe('demo update scenario', () => {
   afterEach(() => window.history.replaceState({}, '', '/'))
 
   test('the ready version is higher than the app\'s', async () => {
-    window.history.replaceState({}, '', '/?cenario=atualizacao')
+    window.history.replaceState({}, '', '/?scenario=update')
     const boot = await createDemoApi().boot()
     expect(boot.version).toBe(desktopPkg.version)
     expect(boot.update.status).toBe('ready')

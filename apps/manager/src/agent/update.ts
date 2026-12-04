@@ -17,7 +17,7 @@ const ALWAYS = 6 * 3600e3
 export const MAX_PACKAGE = 150 * 1024 * 1024
 
 export interface NewVersion {
-  versao: string
+  version: string
   url: string
   sha256: string
 }
@@ -25,14 +25,14 @@ export interface NewVersion {
 /** Reads the site's app.json: version, package address and sha256. Discards anything that is not from this repository's Releases. */
 export function readAgentFeed(data: unknown): NewVersion | null {
   const app = (data as { app?: { versao?: unknown; agente?: { url?: unknown; sha256?: unknown } } })?.app
-  const versao = typeof app?.versao === 'string' && /^\d+\.\d+\.\d+$/.test(app.versao) ? app.versao : null
+  const version = typeof app?.versao === 'string' && /^\d+\.\d+\.\d+$/.test(app.versao) ? app.versao : null
   const url = app?.agente?.url
   const hash = app?.agente?.sha256
-  return versao && isPackageUrl(url) && isValidSha256(hash) ? { versao, url, sha256: hash } : null
+  return version && isPackageUrl(url) && isValidSha256(hash) ? { version, url, sha256: hash } : null
 }
 
 export interface SelfUpdateDeps {
-  versao: string
+  version: string
   /** Install folder (~/.specialist-agent/agente). Without it (npx or source), the update is manual. */
   dir: string | null
   auto: () => boolean
@@ -40,11 +40,11 @@ export interface SelfUpdateDeps {
   emit: (s: AppUpdateState) => void
   log: Log
   /** Closes the server and starts the new version. */
-  reiniciar: () => void
+  restart: () => void
   /** Can the version be switched now without disturbing anyone (no window open and nothing in the queue)? */
-  podeReiniciar?: () => boolean
+  canRestart?: () => boolean
   /** Is there a job in the queue or running? Restarting would kill npm, pip or git midway. */
-  ocupado?: () => boolean
+  busy?: () => boolean
   feedUrl?: string
 }
 
@@ -65,7 +65,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
   let searching: Promise<AppUpdateState> | null = null
 
   function check(): Promise<AppUpdateState> {
-    if (state.status === 'ready') talvezInstalar()
+    if (state.status === 'ready') maybeInstall()
     if (state.status === 'downloading' || state.status === 'ready') return Promise.resolve(state)
     searching ||= search().finally(() => (searching = null))
     return searching
@@ -74,24 +74,24 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
   async function search(): Promise<AppUpdateState> {
     // Without network (SA_NO_NET) the button does not go to the internet either.
     if (process.env.SA_NO_NET) return state
-    set({ status: 'checking', falha: null })
+    set({ status: 'checking', failure: null })
     try {
       const r = await d.fetch(d.feedUrl || FEED_URL, { signal: AbortSignal.timeout(15000), headers: { accept: 'application/json' } })
       // A feed that is down or invalid is not "already up to date": it is a check that failed.
-      if (!r.ok) throw new Error(`o feed respondeu ${r.status}`)
+      if (!r.ok) throw new Error(`the feed answered ${r.status}`)
       const v = readAgentFeed(await r.json())
-      if (!v) throw new Error('o feed não tem uma versão válida')
+      if (!v) throw new Error('the feed has no valid version')
       // A version that already failed to start stays marked and is not reinstalled automatically.
-      if (cmpVersion(v.versao, d.versao) <= 0) return set({ status: 'latest', version: null, percent: null })
+      if (cmpVersion(v.version, d.version) <= 0) return set({ status: 'latest', version: null, percent: null })
       // The screen says that this version did not open here, instead of "you are on the newest".
-      if (d.dir && isBadVersion(d.dir, v.versao)) return set({ status: 'latest', version: v.versao, percent: null, falha: 'ruim' })
+      if (d.dir && isBadVersion(d.dir, v.version)) return set({ status: 'latest', version: v.version, percent: null, failure: 'bad' })
       newVersion = v
-      set({ status: 'available', version: v.versao, percent: null })
+      set({ status: 'available', version: v.version, percent: null })
       if (!manual && d.auto()) void download()
       return state
     } catch (e) {
       d.log.warn('could not check for a new version', { error: errorTextWithoutPath(e) })
-      return set({ status: 'error', falha: 'procura', percent: null })
+      return set({ status: 'error', failure: 'check', percent: null })
     }
   }
 
@@ -102,7 +102,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     // Size cap: a hostile server does not blow up memory before the sha256 check.
     if (total > MAX_PACKAGE) {
       void r.body.cancel().catch(() => undefined)
-      throw new Error('o pacote é maior que o limite')
+      throw new Error('the package is over the size limit')
     }
     const parts: Uint8Array[] = []
     let finished = 0
@@ -113,7 +113,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       finished += value.length
       if (finished > MAX_PACKAGE) {
         void reader.cancel().catch(() => undefined)
-        throw new Error('o pacote é maior que o limite')
+        throw new Error('the package is over the size limit')
       }
       parts.push(value)
       if (total) set({ percent: Math.min(99, Math.floor((finished / total) * 100)) })
@@ -126,40 +126,40 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     const v = newVersion
     set({ status: 'downloading', percent: 0 })
     const dir = d.dir!
-    const tmp = join(dir, 'versoes', `${v.versao}.baixando`)
+    const tmp = join(dir, 'versoes', `${v.version}.baixando`)
     try {
       const data = await downloadPackage(v)
-      if (sha256(data) !== v.sha256) throw new Error('o pacote baixado não confere com o sha256 publicado')
+      if (sha256(data) !== v.sha256) throw new Error('the downloaded package does not match the published sha256')
       remove(tmp)
       extractTgz(data, tmp)
-      if (!existsSync(join(tmp, 'package', 'dist', 'specialist-agent.mjs'))) throw new Error('o pacote não tem o agente')
-      const final = join(dir, 'versoes', v.versao)
+      if (!existsSync(join(tmp, 'package', 'dist', 'specialist-agent.mjs'))) throw new Error('the package has no agent')
+      const final = join(dir, 'versoes', v.version)
       remove(final)
       renameSync(join(tmp, 'package'), final)
       remove(tmp)
-      d.log.info('new version ready', { version: v.versao })
+      d.log.info('new version ready', { version: v.version })
       const ready = set({ status: 'ready', percent: 100 })
-      talvezInstalar()
+      maybeInstall()
       return ready
     } catch (e) {
       remove(tmp)
-      d.log.error('update failed', { version: v.versao, error: errorTextWithoutPath(e) })
-      return set({ status: 'error', falha: 'download', percent: null })
+      d.log.error('update failed', { version: v.version, error: errorTextWithoutPath(e) })
+      return set({ status: 'error', failure: 'download', percent: null })
     }
   }
 
   /** Points the loader to the new version and restarts. Open windows reload on their own. With a job in the queue, refuses. */
   function install(): boolean {
     if (manual || state.status !== 'ready' || !newVersion) return false
-    if (d.ocupado?.()) {
-      set({ falha: 'fila' })
+    if (d.busy?.()) {
+      set({ failure: 'queue' })
       return false
     }
     // The downloaded version left the disk (the user, an antivirus): switching to it would not open, and the loader would
     // mark a good version as bad for good. Back to "available", so the banner offers the download again.
-    if (!existsSync(join(d.dir!, 'versoes', newVersion.versao, 'dist', 'specialist-agent.mjs'))) {
-      d.log.warn('the downloaded version left the disk', { version: newVersion.versao })
-      set({ status: 'available', percent: null, falha: null })
+    if (!existsSync(join(d.dir!, 'versoes', newVersion.version, 'dist', 'specialist-agent.mjs'))) {
+      d.log.warn('the downloaded version left the disk', { version: newVersion.version })
+      set({ status: 'available', percent: null, failure: null })
       return false
     }
     const file = join(d.dir!, 'atual.json')
@@ -172,36 +172,36 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     // The previous one is noted: if the new one does not even open, the loader goes back to it and marks the new one as bad.
     // proof 0: the new one has not yet confirmed that it started (the agent clears this once it is up).
     const ruins = readCurrent(d.dir!).ruins
-    writeText(file, JSON.stringify({ versao: newVersion.versao, anterior: d.versao, prova: 0, ...(ruins?.length ? { ruins } : {}) }) + '\n')
-    d.log.info('restarting on the new version', { from: d.versao, to: newVersion.versao })
+    writeText(file, JSON.stringify({ versao: newVersion.version, anterior: d.version, prova: 0, ...(ruins?.length ? { ruins } : {}) }) + '\n')
+    d.log.info('restarting on the new version', { from: d.version, to: newVersion.version })
     setTimeout(() => {
       // A job started in these 300 ms would be killed by the restart: undoes the switch.
-      if (d.ocupado?.()) {
+      if (d.busy?.()) {
         // Without atual.json before, restores what was in effect: the version in use, with no pending proof.
-        writeText(file, before !== null ? before : JSON.stringify({ versao: d.versao }) + '\n')
-        set({ falha: 'fila' })
+        writeText(file, before !== null ? before : JSON.stringify({ versao: d.version }) + '\n')
+        set({ failure: 'queue' })
         return
       }
-      d.reiniciar()
+      d.restart()
     }, 300)
     return true
   }
 
   /** With "Atualizar sozinho" on and nobody using the manager, switches version without asking. */
-  function talvezInstalar(): boolean {
-    return state.status === 'ready' && d.auto() && !!d.podeReiniciar?.() && install()
+  function maybeInstall(): boolean {
+    return state.status === 'ready' && d.auto() && !!d.canRestart?.() && install()
   }
 
   return {
     get: () => {
       // The queue emptied: the banner stops saying "there is a job in progress".
-      if (state.falha === 'fila' && !d.ocupado?.()) set({ falha: null })
+      if (state.failure === 'queue' && !d.busy?.()) set({ failure: null })
       return state
     },
     check,
     download,
     install,
-    talvezInstalar,
+    maybeInstall,
     start() {
       if (timer || process.env.SA_NO_NET) return
       setTimeout(() => void check(), FIRST).unref?.()

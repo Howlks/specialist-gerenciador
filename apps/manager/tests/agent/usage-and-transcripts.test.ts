@@ -59,8 +59,8 @@ function agentWithUsage(body: string) {
     openUrl: () => undefined,
     trash: async () => false,
   })
-  const rpc = createRpc({ c, ctx, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-  const janela = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true }) as Promise<unknown>
+  const rpc = createRpc({ c, ctx, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+  const janela = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<unknown>
   return { c, janela, inicios: () => readFileSync(starts, 'utf8').length }
 }
 

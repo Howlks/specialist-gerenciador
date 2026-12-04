@@ -73,7 +73,7 @@ describe('window key', () => {
   test('the warning shows and the button asks the agent for a window that can confirm', async () => {
     const api = createDemoApi()
     let asked = 0
-    api.pedirJanela = async () => void asked++
+    api.requestWindow = async () => void asked++
     const store = createStore({ ...initialState(await api.boot()), lang: 'pt' })
     render(
       <AppProvider store={store} api={api}>
@@ -154,8 +154,8 @@ describe('403 "confirm": the window does not pretend the job went into the queue
   test('confirmPlan: a plan that changed since it opened comes back in the same modal, with a warning (install-plan R20)', async () => {
     const demo = createDemoApi()
     const store = createStore({ ...initialState(await demo.boot()), lang: 'pt', view: 'discover' })
-    const shown = { ...(await demo.plan(['ollama'])), firma: 'a'.repeat(64) }
-    let now = { ...shown, firma: 'b'.repeat(64) }
+    const shown = { ...(await demo.plan(['ollama'])), fingerprint: 'a'.repeat(64) }
+    let now = { ...shown, fingerprint: 'b'.repeat(64) }
     const sent: unknown[][] = []
     // Like the agent: a fingerprint other than the plan built now is a 400.
     const install = async (...args: unknown[]) => {
@@ -174,7 +174,7 @@ describe('403 "confirm": the window does not pretend the job went into the queue
     await a.confirmPlan(true)
     expect(sent.at(-1)).toEqual([['ollama'], true, 'b'.repeat(64)])
     expect(store.get().toasts.at(-1)!.text).toBe('Não consegui fazer isso agora.')
-    expect(store.get().modal).toMatchObject({ type: 'plan', plan: { firma: 'b'.repeat(64) } })
+    expect(store.get().modal).toMatchObject({ type: 'plan', plan: { fingerprint: 'b'.repeat(64) } })
   })
 
   test('with the agent answering, the usual flow goes on: says it went into the queue and goes to the Fila', async () => {

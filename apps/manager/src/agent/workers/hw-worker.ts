@@ -13,7 +13,7 @@ let pc: PC
 try {
   pc = detectHardware({ os })
 } catch (e) {
-  pc = { os, brand: '', vram: null, ram: null, name: '', source: 'erro', note: String((e as Error).message || e) }
+  pc = { os, brand: '', vram: null, ram: null, name: '', source: 'error', note: String((e as Error).message || e) }
 }
 const prereqs: Record<string, boolean | null> = {}
 for (const id of PRE_ORDER) {
@@ -24,5 +24,5 @@ for (const id of PRE_ORDER) {
   }
 }
 // Free space on the disk of the base folder, where the items are installed (for the "roda no meu PC" filter).
-const discoLivre = freeDiskGB(base || homedir())
-parentPort?.postMessage({ pc, prereqs, discoLivre } satisfies Hardware)
+const freeDisk = freeDiskGB(base || homedir())
+parentPort?.postMessage({ pc, prereqs, freeDisk } satisfies Hardware)

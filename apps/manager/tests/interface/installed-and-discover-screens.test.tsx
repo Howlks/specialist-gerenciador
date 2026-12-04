@@ -89,7 +89,7 @@ describe('notification permission on the click (item 1)', () => {
       ['disableIdle', (m) => m.a.disableIdle(), { usage, usageDays: 30 }],
       ['remove', (m) => m.a.remove('k'), {}],
       ['confirmRollback', (m) => m.r.confirmRollback('ok'), { modal: { type: 'rollback', key: 'k' } }],
-      ['confirmBulk', (m) => m.r.confirmBulk('ok'), { modal: { type: 'bulk', action: 'disable', ids: ['x'], from: 'link', pedido: true } }],
+      ['confirmBulk', (m) => m.r.confirmBulk('ok'), { modal: { type: 'bulk', action: 'disable', ids: ['x'], from: 'link', request: true } }],
     ]
     for (const [name, action, extra] of cases) {
       ask.mockClear()

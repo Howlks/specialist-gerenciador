@@ -99,7 +99,7 @@ export function DiscoverBody() {
   const a = useActions()
   const catalog = useUi((st) => st.catalog)
   const scan = useUi((st) => st.scan)
-  const disk = useUi((st) => st.hw?.discoLivre ?? null)
+  const disk = useUi((st) => st.hw?.freeDisk ?? null)
   const f = useUi((st) => st.filters.discover)
   const judge = useJudge()
   // The panel opens on its own when a filter is already checked (for example, coming from a link); otherwise, the list comes first.

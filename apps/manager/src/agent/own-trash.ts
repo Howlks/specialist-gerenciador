@@ -62,9 +62,9 @@ const children = async (dir: string) => {
 
 export type OwnTrash = ReturnType<typeof createOwnTrash>
 
-export function createOwnTrash(ctx: Pick<Ctx, 'lixeira' | 'base'>, web: Pick<Web, 'list'>) {
+export function createOwnTrash(ctx: Pick<Ctx, 'trashDir' | 'base'>, web: Pick<Web, 'list'>) {
   /** Where removals were kept: the agent's folder and the `.sa-lixeira` of the base folder in use. */
-  const folders = () => [ctx.lixeira, join(ctx.base, '.sa-lixeira')]
+  const folders = () => [ctx.trashDir, join(ctx.base, '.sa-lixeira')]
 
   /** The `.zip` files in "Para a web" that no record of the web screen lists. */
   async function orphanZips(): Promise<string[]> {

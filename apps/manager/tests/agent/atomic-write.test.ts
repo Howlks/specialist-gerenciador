@@ -115,14 +115,14 @@ describe('agent files written through a temporary file and a rename', () => {
   test('janelas.json: a new key replaces the whole file, with mode 600', () => {
     const dir = tmp()
     const file = join(dir, 'janelas.json')
-    const first = createWindows(file).nova()
+    const first = createWindows(file).create()
     const created = readFileSync(file, 'utf8')
     const before = photoByLink(file)
     const windows = createWindows(file)
-    const second = windows.nova()
+    const second = windows.create()
     expect(before()).toBe(created)
-    expect(windows.vale(first) && windows.vale(second)).toBe(true)
-    expect(createWindows(file).vale(second)).toBe(true)
+    expect(windows.isValid(first) && windows.isValid(second)).toBe(true)
+    expect(createWindows(file).isValid(second)).toBe(true)
     if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600)
     expect(readdirSync(dir).sort()).toEqual(['janelas.json', 'janelas.json.link'])
   })
@@ -166,7 +166,7 @@ describe('agent files written through a temporary file and a rename', () => {
     const feed = { app: { versao: '3.3.0', agente: { url, sha256: sha256(pkg) } } }
     const fakeFetch = (async (u: string) => (String(u).endsWith('app.json') ? new Response(JSON.stringify(feed)) : new Response(pkg, { headers: { 'content-length': String(pkg.length) } }))) as unknown as typeof fetch
     let busy = false
-    const a = createSelfUpdate({ versao: '3.2.0', dir, auto: () => false, fetch: fakeFetch, emit: () => undefined, log: createLog({ dir: null }), reiniciar: () => undefined, ocupado: () => busy })
+    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch, emit: () => undefined, log: createLog({ dir: null }), restart: () => undefined, busy: () => busy })
     await a.check()
     await a.download()
     let before = photoByLink(current)
@@ -199,22 +199,22 @@ describe('versoes-anteriores.json that cannot be written', () => {
   test('the stored version stays valid, the failure is shown and the next write takes everything', async () => {
     const { ctx, pedra, tirar } = withLockedFile()
     const v = createVersions({ ctx })
-    expect(v.naoGravado()).toBeNull()
-    await v.antesDeAtualizar([skill], {})
-    expect(v.anterior(skill.key)?.commit).toBe(skill.commit)
-    expect(v.naoGravado()).toMatchObject({ arquivo: pedra })
-    expect(v.naoGravado()!.erro).not.toBe('')
+    expect(v.unsaved()).toBeNull()
+    await v.beforeUpdate([skill], {})
+    expect(v.previous(skill.key)?.commit).toBe(skill.commit)
+    expect(v.unsaved()).toMatchObject({ file: pedra })
+    expect(v.unsaved()!.error).not.toBe('')
     tirar()
-    await v.antesDeAtualizar([{ ...skill, commit: '1'.repeat(40) }], {})
-    expect(v.naoGravado()).toBeNull()
+    await v.beforeUpdate([{ ...skill, commit: '1'.repeat(40) }], {})
+    expect(v.unsaved()).toBeNull()
     expect(JSON.parse(readFileSync(pedra, 'utf8')).anteriores[skill.key].map((x: { commit: string }) => x.commit)).toEqual(['1'.repeat(40), skill.commit])
   })
 
   test('skipping a version without being able to write gives an error and does not take effect', () => {
     const { ctx } = withLockedFile()
     const v = createVersions({ ctx })
-    expect(() => v.ignorar(skill.key, '2.0.0')).toThrow(/versoes-anteriores\.json/)
-    expect(v.ignoradas()).toEqual({})
+    expect(() => v.ignore(skill.key, '2.0.0')).toThrow(/versoes-anteriores\.json/)
+    expect(v.ignored()).toEqual({})
   })
 
   test('the update job starts with the warning, in the log, that Voltar versão only works until a restart', async () => {
@@ -223,14 +223,14 @@ describe('versoes-anteriores.json that cannot be written', () => {
     const setup = (lang: string) => {
       const c = {
         index: { byId: {} },
-        versoes: createVersions({ ctx }),
+        versions: createVersions({ ctx }),
         entryByKey: (k: string) => (k === skill.key ? skill : null),
         ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
         jobs: { add: (j: (typeof jobs)[number]) => (jobs.push(j), { id: '1', ...j }) },
         pendingRequest: null,
       }
-      const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => lang } as never)
-      return rpc.chamar('update', [[skill.key]], { idiomas: [], confirmado: true })
+      const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => lang } as never)
+      return rpc.call('update', [[skill.key]], { languages: [], confirmed: true })
     }
     await setup('pt')
     const warning = jobs[0]!.steps[0]!
@@ -252,14 +252,14 @@ describe('versoes-anteriores.json that cannot be written', () => {
     const jobs: { steps: { k: string }[] }[] = []
     const c = {
       index: { byId: {} },
-      versoes: createVersions({ ctx }),
+      versions: createVersions({ ctx }),
       entryByKey: (k: string) => (k === skill.key ? skill : null),
       ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
       jobs: { add: (j: (typeof jobs)[number]) => (jobs.push(j), { id: '1', ...j }) },
       pendingRequest: null,
     }
-    const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    await rpc.chamar('update', [[skill.key]], { idiomas: [], confirmado: true })
+    const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    await rpc.call('update', [[skill.key]], { languages: [], confirmed: true })
     expect(jobs[0]!.steps.map((s) => s.k)).toEqual(['header', 'exec'])
   })
 })

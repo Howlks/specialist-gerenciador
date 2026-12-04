@@ -24,17 +24,17 @@ export function entriesForRequest(entries: readonly Entry[], ids: readonly strin
 /** The ids outside the catalog in the warning: up to 5 names. */
 export const outsideList = (outside: readonly string[]) => outside.slice(0, 5).join(', ') + (outside.length > 5 ? '...' : '')
 
-type Target = { acao: RequestAction; ids: readonly string[] }
-const requestTarget = (r: PlanRequest): Target => ({ acao: r.action || 'install', ids: r.ids })
+type Target = { action: RequestAction; ids: readonly string[] }
+const requestTarget = (r: PlanRequest): Target => ({ action: r.action || 'install', ids: r.ids })
 /** The action and the items of a modal that can come from a request (plan, bulk, roll back); null in the others. */
 function modalTarget(m: NonNullable<UiState['modal']>): Target | null {
-  if (m.type === 'plan') return { acao: 'install', ids: m.ids }
-  if (m.type === 'bulk') return { acao: m.action, ids: m.ids }
-  if (m.type === 'rollback') return { acao: 'rollback', ids: [m.key] }
+  if (m.type === 'plan') return { action: 'install', ids: m.ids }
+  if (m.type === 'bulk') return { action: m.action, ids: m.ids }
+  if (m.type === 'rollback') return { action: 'rollback', ids: [m.key] }
   return null
 }
 /** r requests the same action and only items of a: it is the same request again, or the rest of it after part was served. */
-const inside = (r: PlanRequest, a: Target) => (r.action || 'install') === a.acao && r.ids.every((id) => a.ids.includes(id))
+const inside = (r: PlanRequest, a: Target) => (r.action || 'install') === a.action && r.ids.every((id) => a.ids.includes(id))
 
 /**
  * The waiting request, without the items this window just confirmed (as the agent does with the pending one): on closing the
@@ -51,29 +51,29 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
   type OpenPlan = (ids: string[], from: RequestOrigin, request?: boolean) => unknown
   const t = () => translator(get().lang).t
   /** As in the plan: ids outside the catalog become a warning instead of vanishing. Returns whether the modal opened. */
-  function openBulk(action: BulkAction, ids: string[], from: RequestOrigin, pedido = false) {
+  function openBulk(action: BulkAction, ids: string[], from: RequestOrigin, request = false) {
     const requests = [...new Set(ids)]
     const known = requests.filter((id) => get().byId[id])
     const outside = requests.filter((id) => !get().byId[id])
     if (outside.length) toast(t()('err.unknownIds', outsideList(outside)))
-    if (known.length) set({ modal: { type: 'bulk', action, ids: known, from, ...(pedido ? { pedido } : {}) } })
+    if (known.length) set({ modal: { type: 'bulk', action, ids: known, from, ...(request ? { request } : {}) } })
     return known.length > 0
   }
   /**
    * A request (from the site, from the terminal or from a call without the window key) opens the right confirmation.
-   * pedido: it is the pending request of the agent, and not the one from the URL of this window.
+   * request: it is the pending request of the agent, and not the one from the URL of this window.
    */
-  function openRequest(r: PlanRequest, openPlan: OpenPlan, pedido = false) {
+  function openRequest(r: PlanRequest, openPlan: OpenPlan, request = false) {
     if (get().needWindow) return
-    if (r.action !== 'rollback' && (!r.action || r.action === 'install')) return void openPlan(r.ids, r.from, pedido)
+    if (r.action !== 'rollback' && (!r.action || r.action === 'install')) return void openPlan(r.ids, r.from, request)
     let opened = false
-    if (r.action !== 'rollback') opened = openBulk(r.action, r.ids, r.from, pedido)
+    if (r.action !== 'rollback') opened = openBulk(r.action, r.ids, r.from, request)
     else if (r.ids[0] && get().scan.previous?.[r.ids[0]]) {
-      set({ modal: { type: 'rollback', key: r.ids[0], ...(pedido ? { pedido } : {}) } })
+      set({ modal: { type: 'rollback', key: r.ids[0], ...(request ? { request } : {}) } })
       opened = true
     } else toast(t()('rb.none'))
     // A pending request that opens nothing has already warned: it leaves the agent, otherwise it comes back on every new window.
-    if (!opened && pedido) void api.dismissRequest().catch(() => undefined)
+    if (!opened && request) void api.dismissRequest().catch(() => undefined)
   }
   return {
     openRequest,
@@ -82,12 +82,12 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       const m = get().modal
       if (!r) {
         // The modal of that request closes here too, and the waiting one leaves: confirming again would create a second job.
-        set({ nextRequest: null, ...(m && 'pedido' in m && m.pedido ? { modal: null } : {}) })
+        set({ nextRequest: null, ...(m && 'request' in m && m.request ? { modal: null } : {}) })
         return
       }
       if (get().needWindow) return
       if (m) {
-        const fromPending = 'pedido' in m && !!m.pedido
+        const fromPending = 'request' in m && !!m.request
         const target = fromPending ? modalTarget(m) : null
         // The same request again (same action, same items): the open modal is still its own.
         if (target && inside(r, target) && target.ids.every((id) => r.ids.includes(id))) return void set({ nextRequest: null })
@@ -95,7 +95,7 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
         // the modal to close. The open modal stops being the one of the pending request, which is now the new one.
         const n = get().nextRequest
         const before = target || (n && requestTarget(n))
-        set({ nextRequest: r, modal: fromPending ? { ...m, pedido: false } : m })
+        set({ nextRequest: r, modal: fromPending ? { ...m, request: false } : m })
         // The rest of a request that another window served in part is not a new request: it waits without a warning.
         if (!before || !inside(r, before)) toast(translator(get().lang).t('req.waiting'))
         return
@@ -103,20 +103,20 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       openRequest(r, openPlan, true)
     },
     /**
-     * New job, from this or another window: the modal of a request that another one replaced (pedido false) and that it serves
+     * New job, from this or another window: the modal of a request that another one replaced (request false) and that it serves
      * closes, so nobody confirms twice. The modal of the pending one closes with the `request` event (the rest or the null).
      */
     jobAdded(j: Job) {
       const m = get().modal
-      if (!m || !('pedido' in m) || m.pedido !== false) return
+      if (!m || !('request' in m) || m.request !== false) return
       const target = modalTarget(m)
-      if (!target || target.acao !== j.kind) return
+      if (!target || target.action !== j.kind) return
       // Install has catalog ids in the targets; roll back, the key, like the modal; the rest, keys of what is installed.
       const items = j.kind === 'install' || j.kind === 'rollback' ? j.targets : j.targets.map((k) => get().scan.entries.find((e) => e.key === k)?.itemId)
       if (target.ids.some((id) => items.includes(id))) set({ modal: null })
     },
     async askNewWindow() {
-      await api.pedirJanela?.()
+      await api.requestWindow?.()
     },
     openBulk,
     askRollback: (key: string) => set({ modal: { type: 'rollback', key } }),
@@ -161,7 +161,7 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       set({ modal: null, drawer: null, nextRequest: withoutHandled(get().nextRequest, m.action, doneItems) })
       // Confirming the bulk of the pending request ends it, with what is not installed there: without this, the agent would remove item by
       // item and send the rest, which would reopen here between one job and another.
-      if (m.pedido) await api.dismissRequest().catch(() => undefined)
+      if (m.request) await api.dismissRequest().catch(() => undefined)
       // Only counts what became a job: without the window key (null) or with an error, nothing entered the queue.
       let completed = 0
       let failed = false

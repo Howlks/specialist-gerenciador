@@ -11,7 +11,7 @@ export function InstallApp() {
   useEffect(() => onInstallChange(() => setCan(canInstall())), [])
   if (!can) return null
   return (
-    <button type="button" className={s.instalar} onClick={() => void installAsApp()} title={t('pwa.installSub')}>
+    <button type="button" className={s.install} onClick={() => void installAsApp()} title={t('pwa.installSub')}>
       <Icon name="box" />
       {t('pwa.install')}
     </button>

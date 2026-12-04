@@ -34,7 +34,7 @@ test('on the web: builds the skill .zip with the folder and SKILL.md, without .g
   mkdirSync(join(dir, '.git'))
   writeFileSync(join(dir, '.git', 'HEAD'), 'ref: refs/heads/main')
   const web = createWeb(ctx)
-  const r = web.exportar({ key: 'skill:minha-skill', source: 'skill', name: 'Minha skill', path: dir })
+  const r = web.exportSkills({ key: 'skill:minha-skill', source: 'skill', name: 'Minha skill', path: dir })
   if (!r.ok) throw new Error('não gerou')
   const buf = readFileSync(r.files[0]!.file)
   const end = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
@@ -43,11 +43,11 @@ test('on the web: builds the skill .zip with the folder and SKILL.md, without .g
   expect(web.list().map((x) => x.key)).toEqual(['skill:minha-skill'])
   expect(web.forget('skill:minha-skill')).toEqual([])
   expect(existsSync(r.files[0]!.file)).toBe(false)
-  expect(web.exportar({ key: 'mcp:x', source: 'mcp', path: dir }).ok).toBe(false)
+  expect(web.exportSkills({ key: 'mcp:x', source: 'mcp', path: dir }).ok).toBe(false)
   const plug = join(home, 'plug')
   mkdirSync(join(plug, 'skills', 'a'), { recursive: true })
   writeFileSync(join(plug, 'skills', 'a', 'SKILL.md'), '---\nname: a\n---')
-  const p = web.exportar({ key: 'plugin:p@m', source: 'plugin', name: 'P', path: plug, inventory: { skills: ['a', 'nao-existe'], commands: [], agents: [], mcp: [] } })
+  const p = web.exportSkills({ key: 'plugin:p@m', source: 'plugin', name: 'P', path: plug, inventory: { skills: ['a', 'nao-existe'], commands: [], agents: [], mcp: [] } })
   expect(p.ok && p.files.length).toBe(1)
 })
 
@@ -65,16 +65,16 @@ test('on the web: skills with the same folder in different items build separate 
   mkdirSync(loose, { recursive: true })
   writeFileSync(join(loose, 'SKILL.md'), '---\nname: review\n---\nOlá, mundo (solta)')
   const web = createWeb(ctx)
-  const a = web.exportar({ key: 'plugin:a@m', source: 'plugin', name: 'A', path: plugin('a'), inventory: inv })
-  const b = web.exportar({ key: 'plugin:b@m', source: 'plugin', name: 'B', path: plugin('b'), inventory: inv })
-  const c = web.exportar({ key: 'skill:review', source: 'skill', name: 'Review', path: loose })
+  const a = web.exportSkills({ key: 'plugin:a@m', source: 'plugin', name: 'A', path: plugin('a'), inventory: inv })
+  const b = web.exportSkills({ key: 'plugin:b@m', source: 'plugin', name: 'B', path: plugin('b'), inventory: inv })
+  const c = web.exportSkills({ key: 'skill:review', source: 'skill', name: 'Review', path: loose })
   if (!a.ok || !b.ok || !c.ok) throw new Error('não gerou')
   const files = [a, b, c].map((r) => r.files[0]!.file)
   expect(new Set(files.map((f) => f.toLowerCase())).size).toBe(3)
   expect(readFileSync(files[0]!).includes(Buffer.from('review/SKILL.md'))).toBe(true)
   expect(zipNames(readFileSync(files[1]!))).toEqual(['review/SKILL.md'])
   // Building the same item again reuses the same .zip.
-  const b2 = web.exportar({ key: 'plugin:b@m', source: 'plugin', name: 'B', path: plugin('b'), inventory: inv })
+  const b2 = web.exportSkills({ key: 'plugin:b@m', source: 'plugin', name: 'B', path: plugin('b'), inventory: inv })
   expect(b2.ok && b2.files[0]!.file).toBe(files[1])
   web.forget('plugin:a@m')
   expect(existsSync(files[0]!)).toBe(false)
@@ -103,7 +103,7 @@ test('on the web: the person\'s .zip in the folder is not rewritten', () => {
   const folder = join(ctx.base, 'Para a web')
   mkdirSync(folder, { recursive: true })
   writeFileSync(join(folder, 'minha-skill.zip'), 'da pessoa')
-  const r = createWeb(ctx).exportar({ key: 'skill:minha-skill', source: 'skill', path: dir })
+  const r = createWeb(ctx).exportSkills({ key: 'skill:minha-skill', source: 'skill', path: dir })
   if (!r.ok) throw new Error('não gerou')
   expect(readFileSync(join(folder, 'minha-skill.zip'), 'utf8')).toBe('da pessoa')
   expect(r.files[0]!.file).not.toBe(join(folder, 'minha-skill.zip'))
@@ -114,8 +114,8 @@ test('on the web: a large skill in the middle of the plugin leaves no loose .zip
   const plug = join(home, 'plug')
   skill(join(plug, 'skills'), 'a')
   skill(join(plug, 'skills'), 'b', 31 * 1024 * 1024)
-  const r = createWeb(ctx).exportar({ key: 'plugin:p@m', source: 'plugin', path: plug, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } })
-  expect(r).toEqual({ ok: false, code: 'grande', name: 'b' })
+  const r = createWeb(ctx).exportSkills({ key: 'plugin:p@m', source: 'plugin', path: plug, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } })
+  expect(r).toEqual({ ok: false, code: 'too-large', name: 'b' })
   expect(existsSync(join(ctx.base, 'Para a web', 'a.zip'))).toBe(false)
 })
 
@@ -126,8 +126,8 @@ test('on the web: building again deletes the .zip that the previous record had a
   skill(join(plug, 'skills'), 'b')
   const web = createWeb(ctx)
   const entry = { key: 'plugin:p@m', source: 'plugin' as const, path: plug }
-  const r1 = web.exportar({ ...entry, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } })
-  const r2 = web.exportar({ ...entry, inventory: { skills: ['a'], commands: [], agents: [], mcp: [] } })
+  const r1 = web.exportSkills({ ...entry, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } })
+  const r2 = web.exportSkills({ ...entry, inventory: { skills: ['a'], commands: [], agents: [], mcp: [] } })
   if (!r1.ok || !r2.ok) throw new Error('não gerou')
   expect(existsSync(r1.files[0]!.file)).toBe(true)
   expect(existsSync(r1.files[1]!.file)).toBe(false)
@@ -142,16 +142,16 @@ test('on the web: the upload stored in the profile carries the item key, not onl
   const c = {
     entryByKey: (k: string) => (k === a.key ? a : k === b.key ? b : null),
     web: {
-      exportar: (e: typeof a) => ((records[e.key] = { key: e.key, itemId: e.itemId, files: [{ name: 'review' }] }), { ok: true, files: [{ name: 'review', file: 'x', size: 1 }] }),
+      exportSkills: (e: typeof a) => ((records[e.key] = { key: e.key, itemId: e.itemId, files: [{ name: 'review' }] }), { ok: true, files: [{ name: 'review', file: 'x', size: 1 }] }),
       get: (k: string) => records[k],
       forget: () => [],
     },
   }
   const account = { webSent: (names: string[], _id: string | null, on: boolean) => void sent.push([names, on]) }
-  const rpc = createRpc({ c, ctx: { base: '/b', home: '/h' }, settings: {}, registry: {}, atualizacao: {}, account, sistema: {}, autoLang: () => 'pt' } as never)
-  await rpc.chamar('webExport', [a.key], { confirmado: true } as never)
-  await rpc.chamar('webExport', [b.key], { confirmado: true } as never)
-  await rpc.chamar('webForget', [a.key], { confirmado: true } as never)
+  const rpc = createRpc({ c, ctx: { base: '/b', home: '/h' }, settings: {}, registry: {}, selfUpdate: {}, account, system: {}, autoLang: () => 'pt' } as never)
+  await rpc.call('webExport', [a.key], { confirmed: true } as never)
+  await rpc.call('webExport', [b.key], { confirmed: true } as never)
+  await rpc.call('webForget', [a.key], { confirmed: true } as never)
   expect(sent).toEqual([[['plugin:a@m/review'], true], [['plugin:b@m/review'], true], [['plugin:a@m/review'], false]])
 })
 
@@ -162,12 +162,12 @@ test('on the web: a failure writing a plugin skill deletes the new .zip files of
   skill(join(plug, 'skills'), 'b')
   const web = createWeb(ctx)
   const entry = { key: 'plugin:p@m', source: 'plugin' as const, path: plug }
-  const r1 = web.exportar({ ...entry, inventory: { skills: ['b'], commands: [], agents: [], mcp: [] } })
+  const r1 = web.exportSkills({ ...entry, inventory: { skills: ['b'], commands: [], agents: [], mcp: [] } })
   if (!r1.ok) throw new Error('não gerou')
   // the registry .zip becomes a folder: writing b.zip fails after a.zip was already written
   rmSync(r1.files[0]!.file)
   mkdirSync(r1.files[0]!.file)
-  expect(() => web.exportar({ ...entry, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } })).toThrow()
+  expect(() => web.exportSkills({ ...entry, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } })).toThrow()
   expect(existsSync(join(ctx.base, 'Para a web', 'a.zip'))).toBe(false)
   expect(web.get(entry.key)?.files.map((x) => x.name)).toEqual(['b'])
 })

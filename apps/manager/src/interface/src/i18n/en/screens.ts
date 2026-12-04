@@ -160,7 +160,7 @@ export const screens = {
   'w.models': (l) => `Download AI models of several GB the first time: ${l}. Keep free disk space.`,
   'w.none': (l) => `Not sure they run on your PC: ${l}. See the My PC screen.`,
   'w.new': (l, n) => `New projects with fewer than ${n} stars: ${l}. Check the code first.`,
-  'w.risco': (l) => `The security analysis found risk in: ${l}. Read the item's alerts before installing.`,
+  'w.risk': (l) => `The security analysis found risk in: ${l}. Read the item's alerts before installing.`,
   'w.torch': (cuda) => `Programs with PyTorch will use the build for ${cuda ? 'NVIDIA graphics cards (cuda)' : 'the processor (cpu)'}.`,
   'plan.loading': 'Building the plan',
   'plan.title': (n) => (n === 1 ? 'Install 1 item' : `Install ${n} items`),

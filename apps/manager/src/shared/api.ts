@@ -28,8 +28,8 @@ export interface SaCalls {
   scan(): Promise<ScanState>
   check(): Promise<ScanState>
   plan(ids: string[]): Promise<Plan>
-  /** warningsRead: the "li os avisos" check (without it, an advanced-use plan fails with `warnings`); firma: the shown plan's (a changed plan fails). */
-  install(ids: string[], warningsRead?: boolean, firma?: string): Promise<Job | null>
+  /** warningsRead: the "li os avisos" check (without it, an advanced-use plan fails with `warnings`); fingerprint: the shown plan's (a changed plan fails). */
+  install(ids: string[], warningsRead?: boolean, fingerprint?: string): Promise<Job | null>
   update(keys: string[]): Promise<Job | null>
   toggle(key: string, on: boolean): Promise<Job | null>
   remove(key: string): Promise<Job | null>
@@ -95,7 +95,7 @@ export type SaEvent = keyof SaEvents
 export interface SaApi extends SaCalls {
   on<E extends SaEvent>(event: E, fn: (data: SaEvents[E]) => void): () => void
   /** Window without the key: asks the agent to open another one through the entry path, where it can confirm. */
-  pedirJanela?(): Promise<void>
+  requestWindow?(): Promise<void>
 }
 
 // One name more or less here is a compile error.

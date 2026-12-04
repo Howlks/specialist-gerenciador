@@ -17,5 +17,5 @@
   .label { font-size: 13px }
   .foot { display: none }
 }
-.instalar { display: flex; align-items: center; gap: 8px; width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 600; cursor: pointer }
-.instalar:hover { border-color: var(--copper); color: var(--copper) }
+.install { display: flex; align-items: center; gap: 8px; width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 600; cursor: pointer }
+.install:hover { border-color: var(--copper); color: var(--copper) }

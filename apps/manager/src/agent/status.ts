@@ -22,8 +22,8 @@ function versionParts(v: string) {
   const rest = s.slice(nums.length)
   const pre = rest.match(/\d+|[a-z]+/gi) || []
   const mark = (pre[0] || '').toLowerCase()
-  const tipo = !pre.length ? 0 : POST_RELEASE.has(mark) ? 1 : rest.startsWith('-') || PRE_RELEASE.has(mark) ? -1 : 1
-  return { nums: nums.split('.').filter(Boolean).map(Number), pre, tipo }
+  const kind = !pre.length ? 0 : POST_RELEASE.has(mark) ? 1 : rest.startsWith('-') || PRE_RELEASE.has(mark) ? -1 : 1
+  return { nums: nums.split('.').filter(Boolean).map(Number), pre, kind }
 }
 
 /** One part of the suffix (pre- or post-release): number with number by value, number before word, word with word alphabetically. */
@@ -46,8 +46,8 @@ export function cmpVersion(a: string, b: string): number {
     if (d) return d > 0 ? 1 : -1
   }
   // Same numbers: pre-release, then the final, then the post-release. Of the same type, part by part.
-  if (pa.tipo !== pb.tipo) return Math.sign(pa.tipo - pb.tipo)
-  if (!pa.tipo) return 0
+  if (pa.kind !== pb.kind) return Math.sign(pa.kind - pb.kind)
+  if (!pa.kind) return 0
   for (let i = 0; i < Math.min(pa.pre.length, pb.pre.length); i++) {
     const d = comparePart(pa.pre[i]!, pb.pre[i]!)
     if (d) return d
