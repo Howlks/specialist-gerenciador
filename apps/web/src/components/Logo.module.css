@@ -1,16 +1,16 @@
-.marca{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);flex:0 0 auto}
-.marca svg{width:30px;height:30px;flex:none;overflow:visible}
-.nome{font:700 18px/1 var(--display);letter-spacing:-.015em;white-space:nowrap}
-.nome b{color:var(--copper);font-weight:700}
-.parte{transform-box:fill-box;transform-origin:50% 50%}
-.intro .parte{opacity:0;animation:cair .9s cubic-bezier(.22,1,.36,1) forwards}
-.intro .esq{animation-delay:.1s}
-.intro .dir{animation-delay:.3s}
-.intro .topo{animation-delay:.55s}
-.intro .faixa{animation-name:deslizar;animation-duration:.6s}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);flex:0 0 auto}
+.brand svg{width:30px;height:30px;flex:none;overflow:visible}
+.name{font:700 18px/1 var(--display);letter-spacing:-.015em;white-space:nowrap}
+.name b{color:var(--copper);font-weight:700}
+.part{transform-box:fill-box;transform-origin:50% 50%}
+.intro .part{opacity:0;animation:drop .9s cubic-bezier(.22,1,.36,1) forwards}
+.intro .left{animation-delay:.1s}
+.intro .right{animation-delay:.3s}
+.intro .top{animation-delay:.55s}
+.intro .stripe{animation-name:slide;animation-duration:.6s}
 .intro .f1{animation-delay:.85s}
 .intro .f2{animation-delay:1.05s}
-@keyframes cair{from{opacity:0;transform:translateY(-40%)}to{opacity:1;transform:none}}
-@keyframes deslizar{from{opacity:0;transform:translate(-14%,8%)}to{opacity:1;transform:none}}
-@media (max-width:420px){.marca{gap:7px}.marca svg{width:26px;height:26px}.nome{font-size:16px}}
-@media (prefers-reduced-motion:reduce){.parte{opacity:1!important;animation:none!important}}
+@keyframes drop{from{opacity:0;transform:translateY(-40%)}to{opacity:1;transform:none}}
+@keyframes slide{from{opacity:0;transform:translate(-14%,8%)}to{opacity:1;transform:none}}
+@media (max-width:420px){.brand{gap:7px}.brand svg{width:26px;height:26px}.name{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.part{opacity:1!important;animation:none!important}}

@@ -5,8 +5,8 @@ import s from './Empty.module.css'
 export function Empty({ title, primary, children }: { title?: ReactNode; primary?: boolean; children?: ReactNode }) {
   const Title = primary ? 'h1' : 'h2'
   return (
-    <div className={s.vazio}>
-      {title && <Title className={s.titulo}>{title}</Title>}
+    <div className={s.empty}>
+      {title && <Title className={s.title}>{title}</Title>}
       {children}
     </div>
   )

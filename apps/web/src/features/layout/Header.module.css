@@ -1,24 +1,24 @@
-.topo{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
-.linha{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
 .nav{display:flex;gap:2px;flex:1 1 auto;overflow-x:auto;scrollbar-width:none;min-width:0}
 .nav::-webkit-scrollbar{display:none}
 .nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;font-size:14.5px;padding:8px 12px;border-radius:9px;display:flex;gap:6px;align-items:center}
 .nav a:hover{color:var(--ink)}
 .nav a[aria-current="page"]{color:var(--ink);background:var(--panel)}
-.contagem{font:600 11.5px/1.6 var(--mono);background:var(--copper);color:var(--on-copper);border-radius:999px;padding:0 7px;min-width:20px;text-align:center}
-.ferramentas{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}
-.apoio{border-radius:999px}
-.apoio svg{color:#d6336c}
-@media (max-width:620px){.apoio{display:none!important}}
+.count{font:600 11.5px/1.6 var(--mono);background:var(--copper);color:var(--on-copper);border-radius:999px;padding:0 7px;min-width:20px;text-align:center}
+.tools{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}
+.support{border-radius:999px}
+.support svg{color:#d6336c}
+@media (max-width:620px){.support{display:none!important}}
 /* on a phone: 1st row brand + app + PC; 2nd row navigation + language */
 @media (max-width:760px){
-  .linha{row-gap:6px}
-  .linha::after{content:"";flex-basis:100%;height:0;order:2}
-  .ferramentas{display:contents}
-  .marca{margin-right:auto}
-  .apoio,.app,.conta{order:1}
+  .row{row-gap:6px}
+  .row::after{content:"";flex-basis:100%;height:0;order:2}
+  .tools{display:contents}
+  .brand{margin-right:auto}
+  .support,.app,.account{order:1}
   .pc{order:1;margin-left:0}
   .nav{order:3;flex:1 1 0}
-  .idioma{order:4}
+  .language{order:4}
 }
-@media (max-width:420px){.linha{gap:10px}}
+@media (max-width:420px){.row{gap:10px}}

@@ -11,7 +11,7 @@ export function SecuritySeal({ item }: { item: Item }) {
   if (!k) return null
   const tip = securityTip(item, T)
   return (
-    <span className={[s.selo, k !== 'ok' && s[k]].filter(Boolean).join(' ')} title={tip}>
+    <span className={[s.seal, k !== 'ok' && s[k]].filter(Boolean).join(' ')} title={tip}>
       <Icon name={k === 'ok' ? 'shield' : 'shieldx'} />
       {T.t(`seg.b.${k}`)}
       <span className="sr">. {tip}</span>

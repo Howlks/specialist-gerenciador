@@ -1,14 +1,14 @@
-.titulo{font:700 clamp(28px,4.3vw,46px)/1.08 var(--display);letter-spacing:-.025em}
+.title{font:700 clamp(28px,4.3vw,46px)/1.08 var(--display);letter-spacing:-.025em}
 .lede{font-size:17px;color:var(--muted);max-width:54ch;margin-top:14px}
-.passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:f;margin:0;padding:0}
-@media (max-width:920px){.passos{grid-template-columns:1fr}}
-.passos li{list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;counter-increment:f;display:flex;flex-direction:column;gap:6px}
-.passos li::before{content:counter(f);font:700 12px/24px var(--mono);width:24px;height:24px;border-radius:50%;text-align:center;background:var(--copper);color:var(--on-copper)}
-.passos b{font-size:15px}
-.passos span{font-size:13.5px;color:var(--muted)}
-.confianca{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;max-width:760px}
-.confianca h2{font-size:16px;font-family:var(--body)}
-.confianca a{align-self:flex-start}
-.termo{font-size:14px;color:var(--muted);max-width:760px}
-.termo summary{cursor:pointer;color:var(--copper);font-weight:600}
-.termo>div{margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:f;margin:0;padding:0}
+@media (max-width:920px){.steps{grid-template-columns:1fr}}
+.steps li{list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;counter-increment:f;display:flex;flex-direction:column;gap:6px}
+.steps li::before{content:counter(f);font:700 12px/24px var(--mono);width:24px;height:24px;border-radius:50%;text-align:center;background:var(--copper);color:var(--on-copper)}
+.steps b{font-size:15px}
+.steps span{font-size:13.5px;color:var(--muted)}
+.trust{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;max-width:760px}
+.trust h2{font-size:16px;font-family:var(--body)}
+.trust a{align-self:flex-start}
+.terms{font-size:14px;color:var(--muted);max-width:760px}
+.terms summary{cursor:pointer;color:var(--copper);font-weight:600}
+.terms>div{margin-top:10px}

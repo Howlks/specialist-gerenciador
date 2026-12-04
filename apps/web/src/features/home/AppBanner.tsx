@@ -18,15 +18,15 @@ export function AppBanner() {
   const { open } = useWindows()
   if (!useHasApp()) return null
   return (
-    <section className={s.faixa} aria-labelledby="faixaApp">
+    <section className={s.band} aria-labelledby="faixaApp">
       <div>
-        <span className={s.chapeu}>
+        <span className={s.kicker}>
           <i />
           {T.t('ab.eyebrow')}
         </span>
         <h2 id="faixaApp">{T.t('ab.h')}</h2>
         <p className={`note ${s.sub}`}>{T.t('ab.sub')}</p>
-        <ul className={s.lista}>
+        <ul className={s.list}>
           {POINTS.map(([f, icon]) => (
             <li key={f}>
               <Icon name={icon} />

@@ -16,20 +16,20 @@ export function Ruler() {
   if (!setup.length || route === '/setup') return null
   const list = setupItems(setup)
   return (
-    <div className={s.regua}>
-      <div className={`wrap ${s.linha}`}>
-        <div className={s.esq}>
-          <div className={s.tomadas} aria-hidden="true">
+    <div className={s.ruler}>
+      <div className={`wrap ${s.line}`}>
+        <div className={s.left}>
+          <div className={s.sockets} aria-hidden="true">
             {list.slice(0, 12).map((m) => (
-              <span key={m.id} className={s.tomada} style={{ '--c': itemColor(m) } as CSSProperties} title={T.name(m)}>
+              <span key={m.id} className={s.socket} style={{ '--c': itemColor(m) } as CSSProperties} title={T.name(m)}>
                 <i />
               </span>
             ))}
-            {list.length > 12 && <span className={s.mais}>+{list.length - 12}</span>}
+            {list.length > 12 && <span className={s.more}>+{list.length - 12}</span>}
           </div>
           <b>{T.tn('regua.n', list.length)}</b>
         </div>
-        <Button size="sm" href="/setup" className={s.botao}>
+        <Button size="sm" href="/setup" className={s.button}>
           {T.t('regua.btn')}
         </Button>
       </div>

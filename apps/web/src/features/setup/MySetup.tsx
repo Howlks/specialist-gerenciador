@@ -19,7 +19,7 @@ function EmptySetup({ undo }: { undo: (() => void) | null }) {
   const T = useT()
   return (
     <div className={s.setup}>
-      <div className={s.principal}>
+      <div className={s.main}>
         <Empty title={T.t('set.emptyH')} primary>
           <p>{T.t('set.emptySub')}</p>
           <div className="row-btns">
@@ -65,7 +65,7 @@ export function MySetup() {
   }
   return (
     <div className={s.setup}>
-      <div className={s.principal}>
+      <div className={s.main}>
         <div className={s.cab}>
           <div>
             <h1>{T.t('set.h')}</h1>

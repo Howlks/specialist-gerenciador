@@ -18,7 +18,7 @@ export function Share({ code }: { code: string }) {
   // copies as soon as the box appears
   useEffect(copyLink, [link])
   return (
-    <div className={s.compartilhar}>
+    <div className={s.share}>
       <input ref={field} readOnly value={link} aria-label={T.t('share.link')} />
       <Button size="sm" icon="copy" onClick={copyLink}>
         {T.t('share.copyLink')}

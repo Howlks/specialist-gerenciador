@@ -50,7 +50,7 @@ export function ScriptItem({ item }: { item: Item }) {
   const ctx = { T, brand: pc.brand, date: shortDate(T.lang) }
   return (
     <div>
-      <div className={s.codigoCab}>
+      <div className={s.codeHead}>
         <h3 className="h4">{T.t('dr.script')}</h3>
         <SystemSelector />
       </div>

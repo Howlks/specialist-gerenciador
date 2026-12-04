@@ -17,7 +17,7 @@ export function AdvancedNotice({ item }: { item: Item }) {
   const network = T.tx(item, 'rede')
   return (
     <Notice kind="no">
-      <div className={s.corpo} role="note" aria-label={T.t('adv.h')}>
+      <div className={s.body} role="note" aria-label={T.t('adv.h')}>
         <b>{T.t('adv.h')}</b>
         {isAdvancedEntry(item) && <p>{T.tx(item, 'risco')}</p>}
         {packs.map((p) => (
@@ -56,7 +56,7 @@ export function AdvancedPackNotice({ pack, items }: { pack: Pack; items: Item[] 
   if (!isAdvancedEntry(pack) && !checked.length) return null
   return (
     <Notice kind="no">
-      <div className={s.corpo}>
+      <div className={s.body}>
         <b>{T.t('adv.h')}</b>
         {isAdvancedEntry(pack) && <p>{T.tx(pack, 'risco')}</p>}
         {checked.length > 0 && (

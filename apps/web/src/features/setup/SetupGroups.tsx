@@ -10,8 +10,8 @@ import l from './SetupRow.module.css'
 
 function Group({ color, title, sub, children }: { color: string; title: string; sub: string; children: ReactNode }) {
   return (
-    <div className={s.grupo} style={{ '--c': color } as CSSProperties}>
-      <div className={s.grupoCab}>
+    <div className={s.group} style={{ '--c': color } as CSSProperties}>
+      <div className={s.groupHead}>
         <b>{title}</b>
         <small className="note">{sub}</small>
       </div>
@@ -41,8 +41,8 @@ export function SetupGroups({ list, reason }: { list: Item[]; reason: Record<str
       {chat.length > 0 && (
         <Group color="var(--e-chat)" title={T.t('set.gChat')} sub={T.t('set.gChatSub')}>
           {chat.map((m) => (
-            <div key={m.id} className={l.linha}>
-              <div className={l.corpo}>
+            <div key={m.id} className={l.row}>
+              <div className={l.body}>
                 <b>{T.name(m)}</b>
                 <small>
                   {m.chat === 'builtin' ? (
@@ -54,7 +54,7 @@ export function SetupGroups({ list, reason }: { list: Item[]; reason: Record<str
               </div>
             </div>
           ))}
-          <ol className={s.passos}>
+          <ol className={s.steps}>
             <li>{T.t('set.chat1')}</li>
             <li>{T.t('set.chat2')}</li>
             <li>{T.t('set.chat3')}</li>

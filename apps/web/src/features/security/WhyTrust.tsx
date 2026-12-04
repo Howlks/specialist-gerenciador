@@ -11,7 +11,7 @@ export function WhyTrust() {
   const T = useT()
   return (
     <Section id="confiar" title={T.t('trust.h')} sub={T.t('trust.sub')} action={<a className="link" href={legalLink('security', T.lang)}>{T.t('trust.link')}</a>}>
-      <ul className={s.grade}>
+      <ul className={s.grid}>
         {POINTS.map(([n, icon]) => (
           <li key={n}>
             <Icon name={icon} />

@@ -7,7 +7,7 @@ interface Option<T extends string> {
 
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div className={s.seg} role="group" aria-label={label}>
+    <div className={s.segmented} role="group" aria-label={label}>
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label}

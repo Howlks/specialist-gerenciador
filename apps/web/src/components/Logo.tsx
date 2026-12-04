@@ -19,27 +19,27 @@ const STRIPE2 = (
 )
 
 /** Cube in parts. The classes of each part come from the caller (the top brand or the home page scene). */
-export function CubeParts({ cls }: { cls: Record<'topo' | 'esq' | 'dir' | 'f1' | 'f2', string> }) {
+export function CubeParts({ cls }: { cls: Record<'top' | 'left' | 'right' | 'f1' | 'f2', string> }) {
   return (
     <>
-      <g className={cls.topo}>{TOP}</g>
-      <g className={cls.esq}>{LEFT}</g>
-      <g className={cls.dir}>{DIR}</g>
+      <g className={cls.top}>{TOP}</g>
+      <g className={cls.left}>{LEFT}</g>
+      <g className={cls.right}>{DIR}</g>
       <g className={cls.f1}>{STRIPE1}</g>
       <g className={cls.f2}>{STRIPE2}</g>
     </>
   )
 }
 
-const CLASSES = { topo: `${s.parte} ${s.topo}`, esq: `${s.parte} ${s.esq}`, dir: `${s.parte} ${s.dir}`, f1: `${s.parte} ${s.faixa} ${s.f1}`, f2: `${s.parte} ${s.faixa} ${s.f2}` }
+const CLASSES = { top: `${s.part} ${s.top}`, left: `${s.part} ${s.left}`, right: `${s.part} ${s.right}`, f1: `${s.part} ${s.stripe} ${s.f1}`, f2: `${s.part} ${s.stripe} ${s.f2}` }
 
 export function Logo({ label, animated, href = '/' }: { label: string; animated?: boolean; href?: string }) {
   return (
-    <Link className={[s.marca, animated && s.intro].filter(Boolean).join(' ')} href={href} aria-label={label}>
+    <Link className={[s.brand, animated && s.intro].filter(Boolean).join(' ')} href={href} aria-label={label}>
       <svg viewBox="5 10.9 54 54" aria-hidden="true">
         <CubeParts cls={CLASSES} />
       </svg>
-      <span className={s.nome}>
+      <span className={s.name}>
         Specialist <b>Agent</b>
       </span>
     </Link>

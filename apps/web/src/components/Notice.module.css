@@ -1,4 +1,4 @@
-.aviso{border-left:3px solid var(--slow);padding:7px 10px;background:color-mix(in srgb,var(--slow) 10%,transparent);border-radius:6px;font-size:13.5px}
+.notice{border-left:3px solid var(--slow);padding:7px 10px;background:color-mix(in srgb,var(--slow) 10%,transparent);border-radius:6px;font-size:13.5px}
 .no{border-color:var(--no);background:color-mix(in srgb,var(--no) 9%,transparent)}
-.casa{border-left-color:var(--e-ccweb);background:color-mix(in srgb,var(--e-ccweb) 10%,transparent)}
+.house{border-left-color:var(--e-ccweb);background:color-mix(in srgb,var(--e-ccweb) 10%,transparent)}
 .ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,transparent)}

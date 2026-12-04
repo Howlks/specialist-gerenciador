@@ -11,8 +11,8 @@ export function WhyManager({ id = 'umClique' }: { id?: string }) {
   const T = useT()
   return (
     <Section id={id} title={T.t('uc.whyH')} sub={T.t('uc.whySub')}>
-      <div className={s.rolagem}>
-        <table className={s.tabela}>
+      <div className={s.scroll}>
+        <table className={s.table}>
           <caption className="sr">{T.t('uc.tableCap')}</caption>
           <thead>
             <tr>
@@ -25,8 +25,8 @@ export function WhyManager({ id = 'umClique' }: { id?: string }) {
             {ROWS.map((l) => (
               <tr key={l}>
                 <th scope="row">{T.t(`uc.row.${l}`)}</th>
-                <td data-rotulo={T.t('uc.colApp')}>{T.t(`uc.app.${l}`)}</td>
-                <td data-rotulo={T.t('uc.colHand')}>{T.t(`uc.hand.${l}`)}</td>
+                <td data-label={T.t('uc.colApp')}>{T.t(`uc.app.${l}`)}</td>
+                <td data-label={T.t('uc.colHand')}>{T.t(`uc.hand.${l}`)}</td>
               </tr>
             ))}
           </tbody>

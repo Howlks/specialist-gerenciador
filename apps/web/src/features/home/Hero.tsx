@@ -41,7 +41,7 @@ export function Hero() {
   return (
     <div className={s.hero}>
       <div>
-        <span className={s.chapeu}>
+        <span className={s.kicker}>
           <i />
           <span>{T.t('hero.eyebrow')}</span>
         </span>
@@ -51,7 +51,7 @@ export function Hero() {
         <p className={s.lede}>{T.t('hero.lede')}</p>
         <FindBox />
         <HeroButtons />
-        <div className={s.fatos}>
+        <div className={s.facts}>
           <span>
             <b>{ITEMS.length}</b> {T.t('facts.projects')}
           </span>

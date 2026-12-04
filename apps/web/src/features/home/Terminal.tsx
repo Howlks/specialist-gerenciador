@@ -20,12 +20,12 @@ export function Terminal() {
   if (!npm.versao) return null
   return (
     <Section id="terminal" title={T.t('home.casaH')}>
-      <div className={s.casa}>
+      <div className={s.house}>
         <div>
-          <Tag kind="casa">{T.t('tag.house')}</Tag>
+          <Tag kind="house">{T.t('tag.house')}</Tag>
           <h3>{T.t('casa.h')}</h3>
-          <p className={`note ${s.texto}`}>{T.t('casa.p')}</p>
-          <div className={`row-btns ${s.botoes}`}>
+          <p className={`note ${s.text}`}>{T.t('casa.p')}</p>
+          <div className={`row-btns ${s.buttons}`}>
             {hasSupport(config) && (
               <Button icon="heart" onClick={() => open('support')}>
                 {T.t('apoio.btn')}

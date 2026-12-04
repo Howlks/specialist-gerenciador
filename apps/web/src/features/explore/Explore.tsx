@@ -24,16 +24,16 @@ import s from './Explore.module.css'
  *  on a small screen (`html.js`, set by the pre-paint script), so the open panel does not flash. */
 export function useFilterBox() {
   const [open, setOpen] = useState(true)
-  const [pronto, setPronto] = useState(false)
+  const [ready, setReady] = useState(false)
   useEffect(() => {
     const mq = matchMedia('(max-width:880px)')
     setOpen(!mq.matches)
-    setPronto(true)
+    setReady(true)
     const changed = (e: MediaQueryListEvent) => setOpen(!e.matches)
     mq.addEventListener('change', changed)
     return () => mq.removeEventListener('change', changed)
   }, [])
-  return { open, 'data-pronto': pronto ? '' : undefined, onToggle: (e: SyntheticEvent<HTMLDetailsElement>) => setOpen(e.currentTarget.open) }
+  return { open, 'data-ready': ready ? '' : undefined, onToggle: (e: SyntheticEvent<HTMLDetailsElement>) => setOpen(e.currentTarget.open) }
 }
 
 const ATR = new Map(ITEM_ENTRIES.map((e) => [e.id, e.attrs]))
@@ -84,18 +84,18 @@ export function Explore() {
   const r = useMemo(() => filterEntries(ITEM_ENTRIES, f, ctx), [f, ctx])
   const n = activeFilterCount(f)
   return (
-    <div className="tela">
+    <div className="screen">
       <SectionHeader title={T.t('ex.h')} sub={T.t('ex.sub', { date: T.data(CATALOG.atualizadoEm) })} primary />
       <div className={s.ex}>
-        <details className={s.caixa} {...filterBox}>
+        <details className={s.box} {...filterBox}>
           <summary className={buttonClasses()}>
             {T.t('ex.filters')} {n ? `(${n})` : ''}
           </summary>
           <FilterPanel f={f} change={change} clear={clear} r={r} entries={ITEM_ENTRIES} />
         </details>
         <div>
-          <div className={s.barra}>
-            <label className={s.busca}>
+          <div className={s.bar}>
+            <label className={s.search}>
               <Icon name="search" />
               <input type="search" placeholder={T.t('ex.qph')} aria-label={T.t('ex.qaria')} autoComplete="off" value={f.q} onChange={(e) => change((x) => ({ ...x, q: e.target.value }))} />
             </label>
@@ -103,8 +103,8 @@ export function Explore() {
               {SORT_ORDERS.map((o) => <option key={o} value={o}>{orderLabel(o, T.lang)}</option>)}
             </select>
           </div>
-          <div className={s.resumo}>
-            <p className={s.contagem} aria-live="polite">
+          <div className={s.summary}>
+            <p className={s.count} aria-live="polite">
               {T.tn('ex.count', r.list.length)}
               {r.counts.newProjects > 0 && (
                 <>

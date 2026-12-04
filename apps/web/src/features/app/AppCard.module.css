@@ -1,14 +1,14 @@
-.cartao{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--raise);min-width:0}
+.card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--raise);min-width:0}
 .cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cab b{font-size:15.5px}
-.tem{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
-.tem:first-child{border-top:0;padding-top:0}
-.tem :global(.lbl){margin:0}
-.ajuda{font-size:14px;color:var(--muted)}
-.ajuda summary{cursor:pointer;color:var(--copper);font-weight:600}
-.ajuda p{margin-top:6px}
-.comando{display:flex;flex-direction:column;gap:10px;min-width:0}
-.linhaComando{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;min-width:0}
+.have{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.have:first-child{border-top:0;padding-top:0}
+.have :global(.lbl){margin:0}
+.help{font-size:14px;color:var(--muted)}
+.help summary{cursor:pointer;color:var(--copper);font-weight:600}
+.help p{margin-top:6px}
+.command{display:flex;flex-direction:column;gap:10px;min-width:0}
+.commandLine{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;min-width:0}
 .cmd{flex:1 1 260px;min-width:0;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--code);font:13px/1.45 var(--mono);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
-.passos{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}
-.passos li::marker{color:var(--copper);font-weight:700}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.steps li::marker{color:var(--copper);font-weight:700}

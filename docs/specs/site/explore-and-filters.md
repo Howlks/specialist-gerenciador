@@ -21,7 +21,7 @@ R11. "Limpar" ("Clear") resets the search and the filters and keeps the sort ord
 R12. "Copiar link" ("Copy link") copies `location.href` and confirms with a toast.
 R13. "Cabe no meu PC" removes an item with verdict `no` or that needs more disk than the free space informed.
 R14. Long groups (`cat`, `license`, `language`) only show values with results or checked values.
-R15. The filter panel comes open in the HTML. With JavaScript on a screen up to 880 px, its body stays hidden until the page is ready (`html.js`, set by the script before the first paint, and `data-pronto` on the box), and then the panel starts closed. It reopens if the screen grows past 880 px and closes if it shrinks back.
+R15. The filter panel comes open in the HTML. With JavaScript on a screen up to 880 px, its body stays hidden until the page is ready (`html.js`, set by the script before the first paint, and `data-ready` on the box), and then the panel starts closed. It reopens if the screen grows past 880 px and closes if it shrinks back.
 R16. Status `instalado`: an item marked "Já tenho" ("I have it") or installed on some computer of the account.
 R17. Tie-break: `relevance`, `updated`, `size`, `contrib` and `newest` break ties by stars. Unknown size goes to the end. `name` compares in the page language.
 R18. Search score: each term is worth the best score among the fields, with weight 3 on the name, 2 on the tags and 1 on the text. A term that matches no field removes the item.

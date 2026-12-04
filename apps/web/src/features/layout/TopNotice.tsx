@@ -15,8 +15,8 @@ export function TopNotice() {
   const { open } = useWindows()
   if (!useMounted() || notice) return null
   return (
-    <div className={`${s.aviso} gutter`}>
-      <div className={`wrap ${s.dentro}`}>
+    <div className={`${s.notice} gutter`}>
+      <div className={`wrap ${s.inner}`}>
         <span>
           <Rich text={T.t('notice.txt')} />
         </span>

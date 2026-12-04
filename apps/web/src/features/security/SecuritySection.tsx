@@ -12,14 +12,14 @@ import s from './SecuritySection.module.css'
 function FindingsList({ list }: { list: SecurityFinding[] }) {
   const T = useT()
   return (
-    <ul className={s.achados}>
+    <ul className={s.findings}>
       {list.map((a, i) => {
         const nv = findingLevel(a)
         const file = typeof a.arquivo === 'string' ? a.arquivo.trim() : ''
         const pkg = typeof a.pacote === 'string' ? a.pacote.trim() : ''
         const advisories = Array.isArray(a.falhas) ? a.falhas.filter((x): x is string => typeof x === 'string' && !!x.trim()).slice(0, 5) : []
         return (
-          <li key={`${a.id}-${i}`} className={[s.ach, nv !== 'atencao' && s[nv]].filter(Boolean).join(' ')}>
+          <li key={`${a.id}-${i}`} className={[s.finding, nv !== 'atencao' && s[nv]].filter(Boolean).join(' ')}>
             <span>
               <span className="sr">{T.t(`seg.nv.${nv}`)}: </span>
               {findingText(a, T)}
@@ -53,14 +53,14 @@ export function SecuritySection({ item }: { item: Item }) {
   const { strong, info } = findings(item)
   const checks = orderedChecks(item)
   return (
-    <div className={s.secao}>
+    <div className={s.section}>
       <h3 className="h4">{T.t('seg.h')}</h3>
-      <div className={s.caixa} style={{ '--vc': SECURITY_COLOR[k] } as CSSProperties}>
+      <div className={s.box} style={{ '--vc': SECURITY_COLOR[k] } as CSSProperties}>
         <b>{T.t(summaryKey(item) || `seg.sum.${k}`)}</b>
         {d && <span>{v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })}</span>}
       </div>
       {note && (
-        <Notice kind="casa">
+        <Notice kind="house">
           <b>{T.t('seg.revH')}.</b> {note}
         </Notice>
       )}

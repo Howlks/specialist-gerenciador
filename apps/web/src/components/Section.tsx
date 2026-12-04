@@ -14,7 +14,7 @@ interface Props {
 export function Section({ title, sub, action, primary, id, children }: Props) {
   const Title = primary ? 'h1' : 'h2'
   return (
-    <section className={s.secao} aria-labelledby={id}>
+    <section className={s.section} aria-labelledby={id}>
       <div className={s.cab}>
         <div>
           <Title id={id}>{title}</Title>

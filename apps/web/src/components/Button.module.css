@@ -9,7 +9,7 @@
 .lg{padding:11px 18px;font-size:15px;border-radius:12px}
 .big{padding:11px 16px;border-radius:12px;font-size:15px;justify-content:flex-start;white-space:normal;text-align:left;align-self:stretch}
 .big svg{width:20px;height:20px}
-.feito{--k:var(--ok);color:var(--k);border-color:color-mix(in srgb,var(--k) 45%,var(--line));background:color-mix(in srgb,var(--k) 8%,var(--raise));cursor:default}
-.feito:hover{border-color:color-mix(in srgb,var(--k) 45%,var(--line))}
-.rotulo{display:flex;flex-direction:column;line-height:1.25}
-.rotulo small{font-weight:500;font-size:12.5px;opacity:.85}
+.done{--k:var(--ok);color:var(--k);border-color:color-mix(in srgb,var(--k) 45%,var(--line));background:color-mix(in srgb,var(--k) 8%,var(--raise));cursor:default}
+.done:hover{border-color:color-mix(in srgb,var(--k) 45%,var(--line))}
+.label{display:flex;flex-direction:column;line-height:1.25}
+.label small{font-weight:500;font-size:12.5px;opacity:.85}

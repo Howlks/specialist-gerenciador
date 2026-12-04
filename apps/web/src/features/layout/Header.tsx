@@ -28,28 +28,28 @@ export function Header() {
   const { setup } = useAppState()
   const { open } = useWindows()
   return (
-    <header className={`${s.topo} gutter`}>
-      <div className={`wrap ${s.linha}`}>
-        <span className={s.marca}>
+    <header className={`${s.top} gutter`}>
+      <div className={`wrap ${s.row}`}>
+        <span className={s.brand}>
           <Logo label={T.t('brand.aria')} animated />
         </span>
         <nav className={s.nav} aria-label={T.t('nav.aria')}>
           {ROUTES.map((r) => (
             <Link key={r.href} href={r.href} aria-current={current === r.href ? 'page' : undefined}>
               {T.t(r.labelKey)}
-              {r.href === '/setup' && setup.length > 0 && <span className={s.contagem}>{setup.length}</span>}
+              {r.href === '/setup' && setup.length > 0 && <span className={s.count}>{setup.length}</span>}
             </Link>
           ))}
         </nav>
-        <div className={s.ferramentas}>
+        <div className={s.tools}>
           {hasSupport(config) && (
-            <Button size="sm" icon="heartFull" className={s.apoio} onClick={() => open('support')}>
+            <Button size="sm" icon="heartFull" className={s.support} onClick={() => open('support')}>
               {T.t('apoio.btn')}
             </Button>
           )}
-          <LanguageSelector className={s.idioma} />
+          <LanguageSelector className={s.language} />
           <PCPill className={s.pc} />
-          <AccountButton className={s.conta} />
+          <AccountButton className={s.account} />
         </div>
       </div>
     </header>

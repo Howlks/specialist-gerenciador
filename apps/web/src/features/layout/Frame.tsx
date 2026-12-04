@@ -38,7 +38,7 @@ export function Frame({ config, initialNow, children }: Props) {
                 <PageTitle />
                 <TopNotice />
                 <Header />
-                <main className="gutter principal">
+                <main className="gutter page-main">
                   <div className="wrap">{children}</div>
                 </main>
                 <Footer />

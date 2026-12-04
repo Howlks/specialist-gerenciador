@@ -77,7 +77,7 @@ export function PCDialog() {
   return (
     <Dialog open={current === 'pc'} onClose={close} title={T.t('pc.myPC')} actions={<Button variant="pri" onClick={close}>{T.t('ui.done')}</Button>}>
       <p className="note">{T.t('pc.dlgNote')}</p>
-      <div className={s.detectado}>
+      <div className={s.detected}>
         {pc.gpu || pc.brand ? (
           <span>
             {source}: <b>{longPc(pc, T)}</b>
@@ -92,7 +92,7 @@ export function PCDialog() {
           </button>
         </span>
       </div>
-      <div className={s.campos}>
+      <div className={s.fields}>
         <Field label={T.t('pc.fOs')} value={pc.os === 'mobile' ? '' : pc.os} onChange={change('os')}>
           {unknownOption}
           <option value="win">Windows</option>
@@ -119,7 +119,7 @@ export function PCDialog() {
           {gbOptions(DISK, pc.disk || '')}
         </Field>
       </div>
-      <details className={s.ajuda}>
+      <details className={s.help}>
         <summary>{T.t('pc.howQ')}</summary>
         <ol>
           {(['pc.how1', 'pc.how2', 'pc.how3', 'pc.how4', 'pc.how5'] as const).map((k) => (

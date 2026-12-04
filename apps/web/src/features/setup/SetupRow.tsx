@@ -25,13 +25,13 @@ function MoreDetails({ item }: { item: Item }) {
   const note = T.tx(item, 'note')
   const tutorial = tutorialLink(videosToShow(item.videos, T.lang).find((v) => videoPlatform(v.url) === 'youtube')?.url, item.name)
   return (
-    <details className={s.mais}>
+    <details className={s.more}>
       <summary>{T.t('set.detMore')}</summary>
-      <div className={s.maisCorpo}>
+      <div className={s.moreBody}>
         <div>
           <span className="lbl">{T.t('set.detPowers')}</span>
           {powers.length ? (
-            <ul className={s.poderes}>
+            <ul className={s.powers}>
               {powers.map((x) => <li key={x}>{x}</li>)}
             </ul>
           ) : (
@@ -73,9 +73,9 @@ export function SetupRow({ item, pulledBy }: { item: Item; pulledBy?: string }) 
   const v = useVerdict()(item)
   const parent = pulledBy ? itemById(pulledBy) : undefined
   return (
-    <div className={s.linha}>
-      <div className={s.corpo}>
-        <button type="button" className={s.nome} onClick={() => openItem(item.id)}>
+    <div className={s.row}>
+      <div className={s.body}>
+        <button type="button" className={s.name} onClick={() => openItem(item.id)}>
           {T.name(item)}
         </button>
         <small>

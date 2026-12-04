@@ -27,7 +27,7 @@ export function Dialog({ open, onClose, title, wide, actions, children }: Props)
   return (
     <dialog
       ref={ref}
-      className={[s.dialogo, wide && s.largo].filter(Boolean).join(' ')}
+      className={[s.dialog, wide && s.wide].filter(Boolean).join(' ')}
       aria-labelledby={id}
       onClose={onClose}
       onClick={(e) => {
@@ -35,13 +35,13 @@ export function Dialog({ open, onClose, title, wide, actions, children }: Props)
       }}
     >
       {open && (
-        <div className={s.corpo}>
-          <div className={s.topo}>
+        <div className={s.body}>
+          <div className={s.top}>
             <h2 id={id}>{title}</h2>
             <CloseButton onClick={onClose} label={T.t('ui.close')} />
           </div>
           {children}
-          {actions && <div className={s.acoes}>{actions}</div>}
+          {actions && <div className={s.actions}>{actions}</div>}
         </div>
       )}
     </dialog>

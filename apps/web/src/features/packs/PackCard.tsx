@@ -29,8 +29,8 @@ function Progress({ n, total }: { n: number; total: number }) {
   const T = useT()
   const label = T.t('pk.prog', { n, tot: total })
   return (
-    <div className={s.progresso}>
-      <div className={s.barra} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={n} aria-label={label}>
+    <div className={s.progress}>
+      <div className={s.bar} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={n} aria-label={label}>
         <i style={{ width: `${total ? Math.round((n / total) * 100) : 0}%` }} />
       </div>
       <span>{label}</span>
@@ -59,14 +59,14 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
   const name = T.tx(pack, 'name')
   return (
     <article className={s.pack} id={`pack-${pack.id}`}>
-      <div className={s.topo}>
+      <div className={s.top}>
         {CATALOG.temas[pack.tema] && <ThemeTag color={themeColor(pack.tema)}>{T.themeL(pack.tema)}</ThemeTag>}
-        {pack.house ? <Tag kind="casa">{T.t('tag.housePack')}</Tag> : null}
-        {isAdvancedEntry(pack) || items.some(isAdvancedEntry) ? <Tag kind="avancado">{T.t('adv.tag')}</Tag> : null}
+        {pack.house ? <Tag kind="house">{T.t('tag.housePack')}</Tag> : null}
+        {isAdvancedEntry(pack) || items.some(isAdvancedEntry) ? <Tag kind="advanced">{T.t('adv.tag')}</Tag> : null}
       </div>
-      <H className={s.nome}>{name}</H>
-      {phrase && <p className={s.frase}>{phrase}</p>}
-      <p className={`note ${s.objetivo}`}>{T.tx(pack, 'goal')}</p>
+      <H className={s.name}>{name}</H>
+      {phrase && <p className={s.tagline}>{phrase}</p>}
+      <p className={`note ${s.goal}`}>{T.tx(pack, 'goal')}</p>
       <div className={s.mini}>
         {items.map((m) => {
           const inst = !!installed(m.id)
@@ -99,9 +99,9 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
           />
         </Notice>
       )}
-      <details className={m.mais}>
+      <details className={m.more}>
         <summary>{T.t('pv.more')}</summary>
-        <div className={m.maisCorpo}>
+        <div className={m.moreBody}>
           <Preview
             preview={pack.previa}
             id={`previa-pack-${pack.id}`}
@@ -112,9 +112,9 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
         </div>
       </details>
       {nInst > 0 && <Progress n={nInst} total={items.length} />}
-      <div className={s.acoes}>
+      <div className={s.actions}>
         {!missing.length ? (
-          <span className={buttonClasses('feito', 'sm')}>
+          <span className={buttonClasses('done', 'sm')}>
             <Icon name="check" />
             {T.t('pk.allInst')}
           </span>

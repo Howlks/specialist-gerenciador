@@ -82,13 +82,13 @@ describe('language', () => {
       d.lang = 'pt-BR'
       new Function(languageScript())()
       expect(d.lang).toBe('pt-BR')
-      expect(d.classList.contains('idioma-pendente')).toBe(false)
+      expect(d.classList.contains('lang-pending')).toBe(false)
       expect(detectLang({ languages: [' pt-BR'], timeZone: 'Europe/London' })).toBe('pt')
     } finally {
       languages.mockRestore()
       zone.mockRestore()
       d.lang = 'pt-BR'
-      d.classList.remove('idioma-pendente')
+      d.classList.remove('lang-pending')
     }
   })
   it('English catalog texts fall back to Portuguese when a translation is missing', () => {

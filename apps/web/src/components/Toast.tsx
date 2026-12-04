@@ -20,7 +20,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={notify}>
       {children}
-      <div className={[s.toast, visible && s.visivel].filter(Boolean).join(' ')} role="status" aria-live="polite">
+      <div className={[s.toast, visible && s.visible].filter(Boolean).join(' ')} role="status" aria-live="polite">
         {msg}
       </div>
     </Context.Provider>

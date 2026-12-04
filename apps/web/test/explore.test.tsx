@@ -84,21 +84,21 @@ describe('Explore', () => {
   it('the panel comes open in the HTML; on a small screen it is closed once the page is ready (R15)', () => {
     const box = () => screen.getByText('Filtros', { selector: 'summary' }).closest('details')!
     const html = renderToString(<Providers><Explore /></Providers>)
-    expect(html).toMatch(/<details class="[^"]*caixa[^"]*" open="">/)
-    expect(html).not.toContain('data-pronto')
+    expect(html).toMatch(/<details class="[^"]*box[^"]*" open="">/)
+    expect(html).not.toContain('data-ready')
     const original = window.matchMedia
     window.matchMedia = (media: string) => ({ ...original(media), matches: true })
     try {
       render(<Providers><Explore /></Providers>)
       expect(box().open).toBe(false)
-      expect(box().hasAttribute('data-pronto')).toBe(true)
+      expect(box().hasAttribute('data-ready')).toBe(true)
     } finally {
       window.matchMedia = original
     }
     cleanup()
     render(<Providers><Packs /></Providers>)
     expect(box().open).toBe(true)
-    expect(box().hasAttribute('data-pronto')).toBe(true)
+    expect(box().hasAttribute('data-ready')).toBe(true)
   })
 
   it('the pre-paint script marks html.js, which the CSS uses to hide the panel body until the page is ready', () => {

@@ -25,7 +25,7 @@ export function Affiliates({ item, v }: { item: Item; v: Verdict }) {
   else if (q && a.lojaPecas.url) links.push({ url: a.lojaPecas.url, text: a.lojaPecas.nome ? T.t('afil.partsAt', { x: a.lojaPecas.nome }) : T.t('afil.parts') })
   if (!links.length) return null
   return (
-    <div className={s.caixa}>
+    <div className={s.box}>
       <b>{T.t('afil.h')}</b>
       <span className="note">{T.t('afil.p')}</span>
       <div className="row-btns">
@@ -35,7 +35,7 @@ export function Affiliates({ item, v }: { item: Item; v: Verdict }) {
           </Button>
         ))}
       </div>
-      <span className={s.aviso}>{(T.en && a.avisoEn) || a.aviso || T.t('afil.default')}</span>
+      <span className={s.notice}>{(T.en && a.avisoEn) || a.aviso || T.t('afil.default')}</span>
     </div>
   )
 }

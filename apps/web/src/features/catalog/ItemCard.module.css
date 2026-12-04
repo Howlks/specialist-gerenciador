@@ -1,19 +1,19 @@
-.cartao{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;cursor:pointer;transition:border-color .15s}
-.cartao:hover{border-color:var(--line2)}
-.ligado{border-color:var(--copper);box-shadow:0 0 0 1px var(--copper)}
-.topo{display:flex;align-items:center;gap:6px;min-height:28px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:var(--line2)}
+.on{border-color:var(--copper);box-shadow:0 0 0 1px var(--copper)}
+.top{display:flex;align-items:center;gap:6px;min-height:28px;flex-wrap:wrap}
 .plug{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);background:var(--raise);border-radius:999px;padding:4px 10px 4px 7px;font:700 12.5px/1.55 var(--body);cursor:pointer;color:var(--ink)}
 .plug svg{width:15px;height:15px}
 .plug:hover{border-color:var(--copper)}
 .plug[aria-pressed="true"]{background:var(--copper);border-color:var(--copper);color:var(--on-copper)}
-.nome{border:0;background:none;padding:0;margin:0;min-height:24px;text-align:left;font:700 17px/1.2 var(--body);cursor:pointer;color:var(--ink)}
-.nome:hover{color:var(--copper)}
+.name{border:0;background:none;padding:0;margin:0;min-height:24px;text-align:left;font:700 17px/1.2 var(--body);cursor:pointer;color:var(--ink)}
+.name:hover{color:var(--copper)}
 .repo{font:12px/1.4 var(--mono);color:var(--faint);overflow-wrap:anywhere}
-.fita{align-self:flex-start;background:var(--copper-soft);color:var(--ink);font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px}
-.oque{color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
-.numeros{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.numeros span{display:inline-flex;align-items:center;gap:4px}
-.numeros svg{width:13px;height:13px}
+.ribbon{align-self:flex-start;background:var(--copper-soft);color:var(--ink);font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px}
+.what{color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.numbers{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.numbers span{display:inline-flex;align-items:center;gap:4px}
+.numbers svg{width:13px;height:13px}
 .pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:12px}
-@media (max-width:420px){.grade{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:12px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}

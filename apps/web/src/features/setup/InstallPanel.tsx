@@ -44,10 +44,10 @@ function ClaudeWeight({ list }: { list: Item[] }) {
   return (
     <div>
       <span className="lbl">{T.t('set.ctxL')}</span>
-      <div className={s.medidor}>
+      <div className={s.meter}>
         <i className={s[c.k]} style={{ width: `${c.pct}%` }} />
       </div>
-      <div className={s.medidorLegenda}>
+      <div className={s.meterLegend}>
         <b>{c.label}</b>
         <span className="note">{T.t('set.ctxEst')}</span>
       </div>
@@ -68,7 +68,7 @@ interface Props {
 export function EmptyPanel() {
   const T = useT()
   return (
-    <aside className={s.painel}>
+    <aside className={s.panel}>
       <h2>{T.t('set.appH')}</h2>
       <AppCard ids={[]} />
     </aside>
@@ -83,7 +83,7 @@ export function InstallPanel({ todos, toInstall, installed }: Props) {
   const onPhone = useOnPhone()
   const forClaude = todos.filter((m) => !m.env.includes('app'))
   return (
-    <aside className={s.painel}>
+    <aside className={s.panel}>
       <h2>{T.t('set.appH')}</h2>
       <AppCard ids={toInstall.map((m) => m.id)} />
       {forClaude.length > 0 && <ClaudeWeight list={todos} />}

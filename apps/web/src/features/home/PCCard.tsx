@@ -31,12 +31,12 @@ export function PCCard() {
       {pcIsKnown(pc) && <p className={q.sub}>{longPc(pc, T)}</p>}
       {knows ? (
         <>
-          <div className={s.pilha} role="img" aria-label={T.t('pcs.aria', { ok: account.ok, slow: account.slow, no: account.no })}>
+          <div className={s.stack} role="img" aria-label={T.t('pcs.aria', { ok: account.ok, slow: account.slow, no: account.no })}>
             <i className={s.ok} style={{ flex: account.ok }} />
             <i className={s.slow} style={{ flex: account.slow }} />
             <i className={s.no} style={{ flex: account.no }} />
           </div>
-          <div className={s.legenda}>
+          <div className={s.caption}>
             <span className={s.ok}>{T.t('pcs.ok', { n: account.ok })}</span>
             <span className={s.slow}>{T.t('pcs.slow', { n: account.slow })}</span>
             <span className={s.no}>{T.t('pcs.no', { n: account.no })}</span>

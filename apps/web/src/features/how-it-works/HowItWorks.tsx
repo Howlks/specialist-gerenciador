@@ -15,12 +15,12 @@ const STEPS = [
 export function HowItWorks() {
   const T = useT()
   return (
-    <div className="tela">
+    <div className="screen">
       <div>
-        <h1 className={s.titulo}>{T.t('cf.h')}</h1>
+        <h1 className={s.title}>{T.t('cf.h')}</h1>
         <p className={s.lede}>{T.t('cf.lede')}</p>
       </div>
-      <ol className={s.passos}>
+      <ol className={s.steps}>
         {STEPS.map(([t, d]) => (
           <li key={t}>
             <b>{T.t(t)}</b>
@@ -29,14 +29,14 @@ export function HowItWorks() {
         ))}
       </ol>
       <WhyManager id="comoUmClique" />
-      <div className={s.confianca}>
+      <div className={s.trust}>
         <h2>{T.t('cf.trustH')}</h2>
         <p>{T.t('cf.trustD')}</p>
         <a className="link" href={legalLink('security', T.lang)}>
           {T.t('trust.link')}
         </a>
       </div>
-      <details className={s.termo}>
+      <details className={s.terms}>
         <summary>{T.t('termo.h')}</summary>
         <LiabilityTerms />
       </details>

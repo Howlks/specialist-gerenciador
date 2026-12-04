@@ -61,8 +61,8 @@ export function Drawer({ open, onClose, label, contentKey, children }: Props) {
   if (!open) return null
   return (
     <>
-      <div className={s.fundo} onClick={onClose} aria-hidden="true" />
-      <aside ref={ref} className={s.gaveta} tabIndex={-1} aria-label={label} role="dialog" aria-modal="true">
+      <div className={s.backdrop} onClick={onClose} aria-hidden="true" />
+      <aside ref={ref} className={s.drawer} tabIndex={-1} aria-label={label} role="dialog" aria-modal="true">
         {children}
       </aside>
     </>

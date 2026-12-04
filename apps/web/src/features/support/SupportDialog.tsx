@@ -24,7 +24,7 @@ export function Pix() {
   return (
     <div className={s.pix}>
       {qr && <img alt={T.t('apoio.qrAlt')} src={qr} />}
-      <div className={s.pixTexto}>
+      <div className={s.pixText}>
         <b>{T.t('apoio.pixT')}</b>
         <span className="note">{T.t('apoio.pixNote')}</span>
         <textarea ref={field} rows={4} readOnly aria-label={T.t('apoio.pixAria')} value={code} />
@@ -53,7 +53,7 @@ export function SupportDialog() {
   return (
     <Dialog open={current === 'support'} onClose={close} title={T.t('apoio.h')}>
       <p className="note">{T.t('apoio.note')}</p>
-      <div className={s.corpo}>
+      <div className={s.body}>
         {T.en ? gh : pix}
         {T.en ? pix : gh}
         {apoio.outros.map((o) => (

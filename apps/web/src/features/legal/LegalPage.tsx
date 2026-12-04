@@ -20,7 +20,7 @@ const GENERATORS: Record<LegalPageId, (ctx: LegalContext) => GeneratedPage> = {
   security: securityPage,
 }
 const CFG = RAW_CONFIG as LegalConfig
-const PARTS = { topo: '', esq: '', dir: '', f1: '', f2: '' }
+const PARTS = { top: '', left: '', right: '', f1: '', f2: '' }
 
 const buildPage = (page: LegalPageId, lang: Lang) => GENERATORS[page]({ cfg: CFG, lang })
 
@@ -41,10 +41,10 @@ export function LegalPage({ page, lang }: { page: LegalPageId; lang: Lang }) {
   const other: Lang = lang === 'en' ? 'pt' : 'en'
   const { title, body } = buildPage(page, lang)
   return (
-    <div className={s.pagina}>
+    <div className={s.page}>
       <div className={s.wrap}>
-        <header className={s.topo}>
-          <a className={s.marca} href={ui.home}>
+        <header className={s.top}>
+          <a className={s.brand} href={ui.home}>
             <svg viewBox="5 10.9 54 54" aria-hidden="true">
               <CubeParts cls={PARTS} />
             </svg>
@@ -58,17 +58,17 @@ export function LegalPage({ page, lang }: { page: LegalPageId; lang: Lang }) {
                 {ui.nav[i]}
               </a>
             ))}
-            <a className={s.idioma} href={`/${PAGES[page][other]}`} hrefLang={ui.other.hreflang} lang={ui.other.lang}>
+            <a className={s.language} href={`/${PAGES[page][other]}`} hrefLang={ui.other.hreflang} lang={ui.other.lang}>
               {ui.other.name}
             </a>
           </nav>
         </header>
         <main>
-          <h1 className={s.titulo}>{title}</h1>
+          <h1 className={s.title}>{title}</h1>
           <p className={s.muted}>{ui.updated(longDate(CATALOG.atualizadoEm, lang))}</p>
-          <div className={s.corpo} dangerouslySetInnerHTML={{ __html: body }} />
+          <div className={s.body} dangerouslySetInnerHTML={{ __html: body }} />
         </main>
-        <footer className={s.rodape}>{ui.footer(CFG.marca.nome)}</footer>
+        <footer className={s.footer}>{ui.footer(CFG.marca.nome)}</footer>
       </div>
     </div>
   )

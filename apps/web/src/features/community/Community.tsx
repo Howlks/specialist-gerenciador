@@ -16,7 +16,7 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
   return (
     <article className={s.pack}>
       <h3>{pack.titulo}</h3>
-      <div className={s.autor}>
+      <div className={s.author}>
         {pack.autor.avatar && <img src={`${pack.autor.avatar}${pack.autor.avatar.includes('?') ? '&' : '?'}s=44`} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" />}
         <span>
           {pack.autor.login && T.t('comm.por', { x: pack.autor.login })}
@@ -26,7 +26,7 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
       <div className={s.mini}>
         {items.map((m) => <span key={m.id}>{T.name(m)}</span>)}
       </div>
-      <div className={s.acoes}>
+      <div className={s.actions}>
         <Button size="sm" variant="pri" icon="plug" onClick={() => add(pack.itens, pack.titulo)}>
           {T.t('comm.usar')}
         </Button>
@@ -54,7 +54,7 @@ export function Community({ limit }: { limit?: number }) {
   }
   return (
     <>
-      <div className={s.grade}>
+      <div className={s.grid}>
         {list.map((p) => <CommunityCard key={p.numero || p.url} pack={p} />)}
       </div>
       <div className="row-btns">

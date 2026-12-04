@@ -25,7 +25,7 @@ function Steps({ os }: { os: 'win' | 'mac' }) {
   const fn = fileNames(T)
   const keys = os === 'win' ? (['steps.w1', 'steps.w2', 'steps.w3'] as const) : (['steps.m1', 'steps.m2', 'steps.m3'] as const)
   return (
-    <ol className={s.passos}>
+    <ol className={s.steps}>
       {keys.map((k) => (
         <li key={k}>
           <Rich text={T.t(k)} parts={{ f: <b>{os === 'win' ? fn.bat : fn.cmd}</b> }} />
@@ -74,12 +74,12 @@ export function Scripts({ list, skipped, primary }: { list: Item[]; skipped: Ite
   }
   const needed = prerequisites(list, os)
   return (
-    <details className={s.caixa} open={open ?? primary} onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details className={s.box} open={open ?? primary} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>
         <b>{T.t(primary ? 'set.scriptsH' : 'set.scriptsQ')}</b>
         <span className="note">{T.t('set.scriptsSub')}</span>
       </summary>
-      <div className={s.corpo}>
+      <div className={s.body}>
         <div>
           <span className="lbl">{T.t('set.os')}</span>
           <SystemSelector />
@@ -112,7 +112,7 @@ export function Scripts({ list, skipped, primary }: { list: Item[]; skipped: Ite
               </Button>
             </div>
             <Steps os={os} />
-            <details className={s.previa}>
+            <details className={s.preview}>
               <summary>{T.tn('set.preview', script.split('\n').length)}</summary>
               <pre ref={pre}>{script}</pre>
             </details>
