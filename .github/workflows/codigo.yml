@@ -33,7 +33,8 @@ jobs:
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
 
   scorecard:
-    if: github.event.repository.visibility == 'public' && github.event_name != 'pull_request'
+    # Scorecard only scores the default branch: a manual run on another branch fails without saying anything useful.
+    if: github.event.repository.visibility == 'public' && github.event_name != 'pull_request' && github.ref == 'refs/heads/v3'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
