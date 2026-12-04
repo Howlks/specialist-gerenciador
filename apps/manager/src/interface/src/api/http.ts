@@ -3,6 +3,7 @@
 // Changing what is installed also requires the window key, which arrives once in the # of the entry URL. It stays in
 // memory and in the storage of this address (other ports and other sites cannot read it), never in a cookie.
 import { CALLS, EVENTS, type SaApi, type SaEvent, type SaEvents } from '../../../shared/api'
+import { CLAIM_FRAGMENT, READY_EVENT, ROUTES, WINDOW_HEADER } from '../../../shared/routes'
 import type { OpenTarget } from '../../../shared/types'
 
 export type ErrorCode = 'sem-agente' | 'sem-sessao' | 'erro'
@@ -24,16 +25,16 @@ const readKey = (): string | null => {
 
 /** Exchanges the code that came in the # of the entry URL for the window key (and removes the code from the URL). */
 export async function claimWindow(base = ''): Promise<boolean> {
-  const m = /(?:^#|&)sa-janela=([\w-]{16,100})/.exec(location.hash)
+  const m = new RegExp(`(?:^#|&)${CLAIM_FRAGMENT}=([\\w-]{16,100})`).exec(location.hash)
   if (!m) return !!readKey()
   history.replaceState(null, '', location.pathname + location.search)
   try {
-    const r = await fetch(`${base}/api/janela`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo: m[1] }), credentials: 'same-origin' })
-    const j = (await r.json().catch(() => null)) as { janela?: string } | null
-    if (!r.ok || !j?.janela) return !!readKey()
-    windowKey = j.janela
+    const r = await fetch(`${base}${ROUTES.window}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: m[1] }), credentials: 'same-origin' })
+    const j = (await r.json().catch(() => null)) as { key?: string } | null
+    if (!r.ok || !j?.key) return !!readKey()
+    windowKey = j.key
     try {
-      localStorage.setItem(STORAGE_KEY, j.janela)
+      localStorage.setItem(STORAGE_KEY, j.key)
     } catch {
       // no storage: the key is valid while the page stays open
     }
@@ -92,20 +93,20 @@ export function createHttpApi(base = ''): SaApi {
     try {
       const key = readKey()
       const headers: Record<string, string> = { 'content-type': 'application/json' }
-      if (key) headers['x-sa-janela'] = key
-      r = await fetch(`${base}/api/chamar/${name}`, { method: 'POST', headers, body: JSON.stringify(args), credentials: 'same-origin' })
+      if (key) headers[WINDOW_HEADER] = key
+      r = await fetch(`${base}${ROUTES.call}${name}`, { method: 'POST', headers, body: JSON.stringify(args), credentials: 'same-origin' })
     } catch {
       throw new AgentError('sem-agente')
     }
     if (r.status === 401) throw new AgentError('sem-sessao')
-    const j = (await r.json().catch(() => null)) as { ok?: boolean; valor?: unknown; erro?: string; guardado?: boolean } | null
+    const j = (await r.json().catch(() => null)) as { ok?: boolean; value?: unknown; error?: string; stored?: boolean } | null
     // Without the window key, the change does not run: the window warns and offers to open a window that can confirm.
-    if (r.status === 403 && j?.erro === 'confirmar') {
-      window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { guardado: j.guardado === true } }))
+    if (r.status === 403 && j?.error === 'confirm') {
+      window.dispatchEvent(new CustomEvent(NO_KEY_EVENT, { detail: { guardado: j.stored === true } }))
       return null
     }
-    if (!r.ok || !j?.ok) throw new AgentError('erro', j?.erro)
-    return j.valor
+    if (!r.ok || !j?.ok) throw new AgentError('erro', j?.error)
+    return j.value
   }
 
   /**
@@ -115,7 +116,7 @@ export function createHttpApi(base = ''): SaApi {
   async function retry() {
     await new Promise((r) => setTimeout(r, RECONNECT_DELAY))
     try {
-      const r = await fetch(`${base}/api/sessao`, { credentials: 'same-origin' })
+      const r = await fetch(`${base}${ROUTES.session}`, { credentials: 'same-origin' })
       if (r.status === 401) return location.reload()
     } catch {
       // no agent: keeps trying
@@ -125,14 +126,14 @@ export function createHttpApi(base = ''): SaApi {
 
   function connect() {
     if (source) return
-    source = new EventSource(`${base}/api/eventos`)
+    source = new EventSource(`${base}${ROUTES.events}`)
     // Came back after dropping (the agent restarted or updated): reloads to fetch everything again.
-    source.addEventListener('pronto', () => {
+    source.addEventListener(READY_EVENT, () => {
       if (dropped) location.reload()
     })
     source.addEventListener('error', () => {
       // 401 (the secret code changed with the window open) or another response that is not the stream: the browser gives up
-      // for good (CLOSED). Tries again on its own, otherwise the "pronto" never arrives and the drop warning stays forever.
+      // for good (CLOSED). Tries again on its own, otherwise the ready event never arrives and the drop warning stays forever.
       if (source?.readyState === 2) {
         source.close()
         source = null
@@ -172,7 +173,7 @@ export function createHttpApi(base = ''): SaApi {
   return {
     ...calls,
     async pedirJanela() {
-      await fetch(`${base}/api/nova-janela`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', credentials: 'same-origin' }).catch(() => undefined)
+      await fetch(`${base}${ROUTES.newWindow}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', credentials: 'same-origin' }).catch(() => undefined)
     },
     on<E extends SaEvent>(ev: E, fn: (data: SaEvents[E]) => void) {
       connect()

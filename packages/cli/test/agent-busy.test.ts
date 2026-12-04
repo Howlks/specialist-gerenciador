@@ -1,4 +1,4 @@
-// The busy agent: right after starting it may be slow to answer /saude, and it must not look stopped.
+// The busy agent: right after starting it may be slow to answer /health, and it must not look stopped.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -23,7 +23,7 @@ function busyFetch(failures: number, pid = process.pid) {
   const f = (async () => {
     n++
     if (n <= failures) throw Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' })
-    return new Response(JSON.stringify({ app: 'specialist-agent', versao: '3.2.0', pid }), { status: 200, headers: { 'content-type': 'application/json' } })
+    return new Response(JSON.stringify({ app: 'specialist-agent', version: '3.3.0', pid }), { status: 200, headers: { 'content-type': 'application/json' } })
   }) as unknown as typeof fetch
   return { f, chamadas: () => n }
 }

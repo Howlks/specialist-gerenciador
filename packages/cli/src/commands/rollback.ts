@@ -2,7 +2,9 @@
 // The terminal shows which version it goes to, from when and the plan code, and opens the manager at the confirmation:
 // like every change, it only runs after the user clicks in the window.
 import type { BootData, Entry, PreviousInfo } from '@specialist-agent/manager/shared/types'
+import { fromLegacy, legacyPath } from '@specialist-agent/manager/agent/legacy-api'
 import { isRollbackKey } from '@specialist-agent/manager/shared/rollback-key'
+import { ROUTES } from '@specialist-agent/manager/shared/routes'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { type Flags, UsageError } from '../args.ts'
 import { agentPaths } from '../agent/paths.ts'
@@ -26,26 +28,33 @@ const timedOut = (err: unknown) => {
  */
 export function agentRpc(port: number, token: string, f: typeof fetch = fetch): CallRpc {
   return async (method, args) => {
-    let r: Response
-    try {
-      r = await f(`http://127.0.0.1:${port}/api/chamar/${method}`, {
+    const send = (path: string) =>
+      f(`http://127.0.0.1:${port}${path}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
         body: JSON.stringify(args),
         signal: AbortSignal.timeout(30000),
       })
+    let r: Response
+    try {
+      r = await send(ROUTES.call + method)
+      // An agent older than the English paths (3.2.0) answers 404: the same call goes to its old path.
+      if (r.status === 404) {
+        await r.body?.cancel().catch(() => undefined)
+        r = await send(legacyPath(ROUTES.call + method)!)
+      }
     } catch (err) {
       throw new Error(timedOut(err) ? NO_ANSWER : 'não consegui falar com o agente')
     }
-    let j: { ok?: boolean; valor?: unknown; erro?: string } | null
+    let j: { ok?: boolean; value?: unknown; error?: string } | null
     try {
-      j = (await r.json()) as typeof j
+      j = fromLegacy(await r.json()) as typeof j
     } catch (err) {
       // The 30 s deadline also covers reading the response: the agent may send the 200 and hang before the data.
       throw new Error(timedOut(err) ? NO_ANSWER : `o agente respondeu ${r.status} sem dados que eu entenda`)
     }
-    if (!r.ok || !j?.ok) throw new Error(j?.erro || `o agente respondeu ${r.status}`)
-    return j.valor
+    if (!r.ok || !j?.ok) throw new Error(j?.error || `o agente respondeu ${r.status}`)
+    return j.value
   }
 }
 

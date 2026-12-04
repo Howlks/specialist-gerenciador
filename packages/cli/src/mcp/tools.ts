@@ -20,6 +20,7 @@ import { defaultBase } from '../context.ts'
 import { openController } from '../context-controller.ts'
 import { stepText } from '../install/print.ts'
 import { CONTEXT_TOOLS, contextTools } from './context-tools.ts'
+import { LEGACY_TOOLS, currentArgs, legacyToolList } from './legacy-tools.ts'
 
 const BR = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
 
@@ -122,9 +123,14 @@ const noDescriptions = (e: unknown): unknown => {
   return Object.fromEntries(Object.entries(e as Schema).filter(([k, v]) => !(k === 'description' && typeof v === 'string')).map(([k, v]) => [k, noDescriptions(v)]))
 }
 
-/** The list that goes in tools/list. In compact mode, short descriptions and none for the parameters (fewer tokens in every conversation). */
-export const toolList = (compact = false) =>
-  TOOLS.map((t) => ({ name: t.name, description: compact ? t.curta : t.description, inputSchema: compact ? noDescriptions(t.inputSchema) : t.inputSchema }))
+/**
+ * The list that goes in tools/list. In compact mode, short descriptions and none for the parameters (fewer tokens in every
+ * conversation). `legacy`: a router that names the 3.2.0 tool names is visible to the client's AI, so those names are listed too.
+ */
+export const toolList = (compact = false, legacy = false) => {
+  const list = TOOLS.map((t) => ({ name: t.name, description: compact ? t.curta : t.description, inputSchema: compact ? noDescriptions(t.inputSchema) : t.inputSchema }))
+  return legacy ? [...list, ...legacyToolList(list)] : list
+}
 
 /** Short response: without empty fields, nulls, tips and the detailed security check. */
 export function prune(v: unknown): unknown {
@@ -132,7 +138,7 @@ export function prune(v: unknown): unknown {
   if (!v || typeof v !== 'object') return v
   const out: Record<string, unknown> = {}
   for (const [k, x] of Object.entries(v)) {
-    if (k === 'tip' || k === 'dica' || k === 'securityCheck') continue
+    if (k === 'tip' || k === 'securityCheck') continue
     const y = prune(x)
     if (y === null || y === undefined || y === '' || (Array.isArray(y) && !y.length) || (typeof y === 'object' && !Array.isArray(y) && !Object.keys(y as object).length)) continue
     out[k] = y
@@ -147,7 +153,7 @@ const idList = (ids: unknown): unknown[] => (Array.isArray(ids) ? ids : typeof i
 // an SA- code becomes its items, an empty target is skipped and what does not exist comes back in "unknown" with the type.
 export const expandIds = (ids: unknown, index: CatalogIndex) => resolveTargets(idList(ids), index)
 
-/** The most ids the agent takes in one request (`/api/pedido` in `apps/manager/src/agent/server.ts`). */
+/** The most ids the agent takes in one request (`/api/request` in `apps/manager/src/agent/server.ts`). */
 export const MAX_REQUEST_IDS = 200
 
 /** sent: the manager shows the plan · not-installed: no agent on this computer · not-started: installed, but it did not start · refused: the agent answered with an error. */
@@ -224,8 +230,12 @@ export function createTools({
   const getPC = () => (pc = pc || detect())
   let ctl: ContextController | null = null
   const getCtl = () => (ctl = ctl || controller())
+  const context: Tools = contextTools(getCtl, ai)
+  // The 3.2.0 names of the controller tools answer as the English ones (legacy-tools.ts); tools/list shows them only with an old router.
+  const legacy: Tools = Object.fromEntries(Object.entries(LEGACY_TOOLS).map(([old, { tool }]) => [old, (args: Args) => context[tool]!(currentArgs(old, args))]))
   return {
-    ...contextTools(getCtl, ai),
+    ...context,
+    ...legacy,
     search_catalog({ query, kind, limit = 10 }) {
       const words = String(query || '').split(/\s+/).filter(Boolean)
       const matches = catalog.itens.filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || matchesEnglish(m, words)))

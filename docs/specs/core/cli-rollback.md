@@ -26,10 +26,10 @@ R14. The window only accepts in `?voltar=` a key of 1 to 200 characters with no 
 
 ## Files
 
-- `packages/cli/src/commands/rollback.ts:27` — `agentRpc`, the call and the error sentences
-- `packages/cli/src/commands/rollback.ts:53` — `findRollback`
-- `packages/cli/src/commands/rollback.ts:71` — `rollback`
-- `packages/cli/src/commands/rollback.ts:104` — `cmdRollback`
+- `packages/cli/src/commands/rollback.ts:29` — `agentRpc`, the call and the error sentences
+- `packages/cli/src/commands/rollback.ts:62` — `findRollback`
+- `packages/cli/src/commands/rollback.ts:80` — `rollback`
+- `packages/cli/src/commands/rollback.ts:113` — `cmdRollback`
 - `packages/cli/src/args.ts:22` — the `rollback` command; `args.ts:94`, no flag
 - `packages/cli/src/commands/open.ts:40` — `openAt`, opens the window
 - `apps/manager/src/agent/controller.ts:84` — `previous`, only what has a way to roll back

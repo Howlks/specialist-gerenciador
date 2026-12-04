@@ -2,13 +2,15 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { OS } from '@specialist-agent/core/types'
+import { entryAddress } from '@specialist-agent/manager/agent/legacy-api'
 import { currentVersion } from '@specialist-agent/manager/agent/update'
 import { readState } from '@specialist-agent/manager/agent/state'
 import { createSystem } from '@specialist-agent/manager/agent/system'
 import { cmpVersion } from '@specialist-agent/manager/agent/status'
+import { ROUTES } from '@specialist-agent/manager/shared/routes'
 import { type AgentPaths } from './paths.ts'
 import { WARNING_PREFIX, type Run, configure, copyPackage, readPreferences, markVersion, packageOf, folderVersion } from './installation.ts'
-import { agentFromState, callAgent, shutDown, waitForAgent, startInBackground } from './process.ts'
+import { agentFromState, callAgent, postAgent, shutDown, waitForAgent, startInBackground } from './process.ts'
 
 export interface Opening {
   os: OS
@@ -50,7 +52,7 @@ export async function openManager(o: Opening): Promise<Result> {
   // Only the process the state names is the agent: another program on the default port does not get the secret code.
   let isUp = await agentFromState(o.c.estado)
   // The running version is older than the installed one (just installed or updated): restarts on the new one.
-  if (isUp && !o.semInstalar && cmpVersion(isUp.saude.versao, o.versao) < 0) {
+  if (isUp && !o.semInstalar && cmpVersion(isUp.health.version, o.versao) < 0) {
     // If the agent does not stop, it stays on the port: do not pretend the new version was opened.
     if (!(await shutDown(isUp))) return { ok: false, motivo: 'nao-desligou' }
     isUp = null
@@ -64,11 +66,11 @@ export async function openManager(o: Opening): Promise<Result> {
   const { porta } = isUp
   const url = `http://127.0.0.1:${porta}`
   if (o.janela) {
-    // Single-use entry code: the secret code never goes in the URL.
-    const r = await fetch(`${url}/api/entrada`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${isUp.token}` }, body: '{}', signal: AbortSignal.timeout(5000) })
-    const code = r.ok ? ((await r.json()) as { codigo?: string }).codigo : null
+    // Single-use entry code: the secret code never goes in the URL. An agent older than the English paths gets its old entry path.
+    const r = await postAgent(porta, isUp.token, ROUTES.entry, {})
+    const code = r.ok && typeof r.json?.code === 'string' ? r.json.code : null
     const system = createSystem({ os: o.os, env: process.env, home: o.c.home, lixeiraPropria: join(o.c.raiz, 'lixeira') })
-    if (!code || !system.abrirJanela(`${url}/entrar?c=${code}&ir=${encodeURIComponent(o.ir)}`)) o.dizer(`Abra no navegador: ${url}`)
+    if (!code || !system.abrirJanela(entryAddress(url, code, o.ir, r.legacy))) o.dizer(`Abra no navegador: ${url}`)
   }
   return { ok: true, porta, instalou, url }
 }
@@ -78,7 +80,7 @@ export async function askAgent(c: AgentPaths, ids: string[]): Promise<boolean> {
   const ag = await agentFromState(c.estado)
   if (!ag) return false
   try {
-    return await callAgent(ag, '/api/pedido', { ids })
+    return await callAgent(ag, ROUTES.request, { ids })
   } catch {
     return false
   }

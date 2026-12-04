@@ -1,7 +1,8 @@
 // Manager service worker: caches the window so it opens even with the agent stopped
-// (then it explains how to start it). Never caches the API, the entry or the agent health.
+// (then it explains how to start it). Never caches the API, the entry or the agent health, nor the 3.2.0 entry and health paths,
+// which an older terminal still opens (apps/manager/src/agent/legacy-api.ts; this file cannot import it).
 const CACHE = 'specialist-agent-janela'
-const FORA = ['/api/', '/entrar', '/saude']
+const FORA = ['/api/', '/enter', '/health', '/entrar', '/saude']
 
 self.addEventListener('install', (e) => {
   self.skipWaiting()

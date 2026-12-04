@@ -175,7 +175,14 @@ describe('a library store written by 3.2.0', () => {
     expect(existsSync(join(home, '.agents', 'skills', 'specialist-roteador'))).toBe(false)
   })
 
-  it('the router the manager writes now is the one 3.2.0 wrote, byte for byte', () => {
-    expect(managerRouterSkill()).toBe(ROUTER_3_2_0)
+  it('the router the manager writes now is the 3.2.0 one with the English tool names, and the 3.2.0 one is never rewritten', () => {
+    const english = ROUTER_3_2_0.replaceAll('achar_skills', 'find_skills').replaceAll('carregar_skill', 'load_skill').replaceAll('ativar_perfil', 'activate_profile')
+    expect(managerRouterSkill()).toBe(english)
+    // While items are stored, the old router stays byte for byte (the library takes it out only as it was created);
+    // the connector answers its tool names (legacy-tools.test.ts).
+    const { home, ctl } = setup()
+    expect(ctl.ensureRouter('claude')).toEqual([])
+    ctl.store(['remotion-video'], { ai: 'claude' })
+    expect(readFileSync(join(home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md'), 'utf8')).toBe(ROUTER_3_2_0)
   })
 })

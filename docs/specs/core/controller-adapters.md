@@ -18,15 +18,15 @@ R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `a
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:137` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
-- `packages/core/src/node/context-controller.ts:104` — `ROUTERS`, the library's adapter and the manager's router per AI; `:61` — `managerServerCommand` (R7)
-- `packages/core/src/node/context-controller.ts:124` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
+- `packages/core/src/node/context-controller.ts:138` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
+- `packages/core/src/node/context-controller.ts:105` — `ROUTERS`, the library's adapter and the manager's router per AI; `:62` — `managerServerCommand` (R7)
+- `packages/core/src/node/context-controller.ts:125` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
 - `packages/cli/src/context-controller.ts:12` — `openController`, with the manager's catalog, the home folder and the open folder
 - The adapters themselves: [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts), [cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/cursor.ts), [codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts) and [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts) in the library
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:205` — `cmd /c npx` on Windows (R7)
+- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:208` — `cmd /c npx` on Windows (R7)
 - `packages/cli/test/manager-store.test.ts:112` — a store written by 3.2.0, read by the library: ids with `agente` and `projeto` (R5)
 - `packages/cli/test/controller.test.ts:264` — the terminal output in Portuguese (R6)
 - The adapters' own tests are in the library: `test/core/controller-adapters.test.ts`.

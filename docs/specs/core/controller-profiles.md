@@ -4,7 +4,7 @@
 
 ## What it does
 
-A profile turns on only what a task uses (video, web, data, games...) and stores the rest in the library. The profiles are the `specialist-context` library's ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.0.0`). `specialist-agent profile <name>` applies one; `profile --restore` goes back to the state before the first profile. The MCP tool `ativar_perfil` only shows what the profile would change.
+A profile turns on only what a task uses (video, web, data, games...) and stores the rest in the library. The profiles are the `specialist-context` library's ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.0.0`). `specialist-agent profile <name>` applies one; `profile --restore` goes back to the state before the first profile. The MCP tool `activate_profile` only shows what the profile would change.
 
 ## Rules
 
@@ -15,21 +15,21 @@ R4. `--ai` not given: Claude Code, or the first AI present. `--ai all` applies t
 R5. `profile pin <x>` and `profile unpin <x>` change the pinned list and keep the other keys of `perfis.json` as they were. `pin` and `unpin` (and their hidden Portuguese names, `core/cli-commands.md` R21) are reserved words; without a target, a usage error.
 R6. `profile --restore <name>` is a usage error. Without an active profile, it says so and suggests `library return --all`; exits with 0.
 R7. The result names the AI and the profile, what turned on, what was stored, what stays (pinned or with hooks), the savings in tokens and that MCP servers, plugins and agents change in a new session. An item that fails makes `profile` exit with 1; an unknown profile name too.
-R8. `ativar_perfil` (MCP) never changes the disk. It simulates the profile only in the AI of the MCP client and returns `ligados`, `guardados`, `economia` and the `comando` `specialist-agent profile <name>`, which the user runs in the terminal (`mcp-connector.md` R9). There is no restore through MCP.
-R9. The active profile also matters outside this command: `achar_skills` suggests a profile for the task (`controller-router-and-suggestion.md` R8) and the recommendations skip servers that match the active profile (`controller-cost-measurement.md` R5).
+R8. `activate_profile` (MCP) never changes the disk. It simulates the profile only in the AI of the MCP client and returns `enabled`, `stored`, `savings` and the `command` `specialist-agent profile <name>`, which the user runs in the terminal (`mcp-connector.md` R9). There is no restore through MCP.
+R9. The active profile also matters outside this command: `find_skills` suggests a profile for the task (`controller-router-and-suggestion.md` R8) and the recommendations skip servers that match the active profile (`controller-cost-measurement.md` R5).
 
 ## Files
 
 - `packages/cli/src/commands/profile.ts:42` — `profile`; `:16` — `list`; `:34` — `askedAis` (R3 to R6)
 - `packages/cli/src/commands/library.ts:16` — `showChange`, the result (R7)
 - `packages/cli/src/context-controller.ts:12` — `openController`, with the manager's catalog (R2)
-- `packages/cli/src/mcp/context-tools.ts:78` — `ativar_perfil` (R8)
+- `packages/cli/src/mcp/context-tools.ts:58` — `activate_profile` (R8)
 - In the library: [profiles.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/profiles.ts), [catalog-link.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/catalog-link.ts) and `applyProfile` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L380)
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:275` — `profile` turns on and stores, and `--restore` leaves everything as before (R3, R7); `:317` — pinning applies to the profiles (R5)
-- `packages/cli/test/controller.test.ts:91-165` — `ativar_perfil` returns the `comando` and the fake home stays the same (R8)
+- `packages/cli/test/controller.test.ts:150` — `profile` turns on and stores, and `--restore` leaves everything as before (R3, R7); `:317` — pinning applies to the profiles (R5)
+- `packages/cli/test/controller.test.ts:91-165` — `activate_profile` returns the `command` and the fake home stays the same (R8)
 - `packages/cli/test/manager-store.test.ts:136` — `profile pin` keeps the user's profile and the keys it does not know; `:147` — `--restore` over a 3.2.0 store (R1, R5)
 - `packages/cli/test/legacy-names.test.ts` — `pin` and `unpin` and their old names (R5)
 - The library's own tests: "profiles" in `test/core/controller-pure.test.ts` and `test/core/controller-library.test.ts`.

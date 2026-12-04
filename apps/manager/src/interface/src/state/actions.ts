@@ -100,7 +100,7 @@ export function createActions(store: Store, api: SaApi) {
     try {
       set({ hw: (await api.hw(refresh)) || noResponse({}) })
     } catch (e) {
-      // The client message is a code ('sem-agente', 'interno'...): the screen translates it by the code of the call.
+      // The client message is a code ('sem-agente', 'internal'...): the screen translates it by the code of the call.
       set({ hw: noResponse(e instanceof AgentError ? { chamada: e.codigo } : { motivo: String((e as Error)?.message || e) }) })
     }
   }
@@ -274,7 +274,7 @@ export function createActions(store: Store, api: SaApi) {
     async pickBase() {
       const p = await api.pickFolder()
       // A folder the agent refuses (400 argumento: it does not exist or does not accept writing) changes nothing: the window says so.
-      if (p) await saveSettings({ base: p }).catch((e) => toast(tr()(e instanceof AgentError && e.message === 'argumento' ? 'set.baseBad' : 'err.action')))
+      if (p) await saveSettings({ base: p }).catch((e) => toast(tr()(e instanceof AgentError && e.message === 'argument' ? 'set.baseBad' : 'err.action')))
     },
     /** Fetches the tokens of these items without opening the drawer, one at a time (each plugin runs `claude plugin details`). */
     loadTokens: (() => {

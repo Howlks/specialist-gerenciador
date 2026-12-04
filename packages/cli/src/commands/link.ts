@@ -13,9 +13,9 @@ export async function cmdLink(rest: string[], flags: Flags): Promise<number> {
   if (rest.length !== 1) throw new UsageError('O comando link recebe só um endereço specialist-agent://.')
   const request = readLink(rest[0], indexCatalog(loadCliCatalog().catalog))
   if (!request) {
-    fail('  Link inválido: só vale specialist-agent://instalar, remover ou desligar, com itens do catálogo, combo:<id> ou um código SA-.')
+    fail('  Link inválido: só vale specialist-agent://install, remove ou disable, com itens do catálogo, combo:<id> ou um código SA-.')
     return 1
   }
-  say(c.dim(`  Pedido do site (${request.acao}): ${request.ids.join(', ')}. Confira e confirme no gerenciador.`))
+  say(c.dim(`  Pedido do site (${request.action}): ${request.ids.join(', ')}. Confira e confirme no gerenciador.`))
   return openAt(requestPath(request), flags)
 }

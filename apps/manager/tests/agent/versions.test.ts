@@ -170,7 +170,7 @@ describe('window calls', () => {
     await janela('update', [skill.key])
     expect(ordem).toEqual(['guardou', 'fila'])
     // Without the window key, a rollback becomes a pending request and nothing goes to the queue.
-    await expect(rpc.chamar('rollback', [skill.key], { idiomas: [], confirmado: false })).rejects.toThrow('confirmar')
+    await expect(rpc.chamar('rollback', [skill.key], { idiomas: [], confirmado: false })).rejects.toThrow('confirm')
     expect(c.pedidos.at(-1)).toEqual([[skill.key], 'link', 'rollback'])
     expect(jobs).toHaveLength(1)
     const job = await janela('rollback', skill.key)
@@ -182,7 +182,7 @@ describe('window calls', () => {
   test('skip checks the key and the version', async () => {
     const { rpc, versoes, janela } = setup()
     // Without the window key, not even the metadata changes (#131).
-    await expect(rpc.chamar('ignoreVersion', [plugin.key, '6.4.2'], { idiomas: [], confirmado: false })).rejects.toThrow('confirmar')
+    await expect(rpc.chamar('ignoreVersion', [plugin.key, '6.4.2'], { idiomas: [], confirmado: false })).rejects.toThrow('confirm')
     expect(versoes.ignoradas()).toEqual({})
     await janela('ignoreVersion', plugin.key, '6.4.2')
     expect(versoes.ignoradas()).toEqual({ [plugin.key]: '6.4.2' })

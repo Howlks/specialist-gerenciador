@@ -88,8 +88,8 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say('  e abre o gerenciador com o plano. Nada é instalado ou removido sem a sua confirmação na janela.')
     say()
     say('  ' + c.bold('Exemplos'))
-    say(`    ${CLI} link "specialist-agent://instalar?ids=ollama,combo:ia-local"`)
-    say(`    ${CLI} link "specialist-agent://remover?ids=ollama"`)
+    say(`    ${CLI} link "specialist-agent://install?ids=ollama,combo:ia-local"`)
+    say(`    ${CLI} link "specialist-agent://remove?ids=ollama"`)
   },
   catalog(cat) {
     say(`  ${c.bold(`${CLI} catalog [busca...] [opções]`)}`)
@@ -164,7 +164,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say('  ' + c.bold('Opções'))
     row('--compact', 'descrições e respostas curtas: gasta menos tokens')
     say()
-    say('  Também acha e carrega as skills guardadas na biblioteca (achar_skills, carregar_skill) e liga perfis (ativar_perfil).')
+    say('  Também acha e carrega as skills guardadas na biblioteca (find_skills, load_skill) e mostra o que um perfil ligaria (activate_profile).')
   },
   context() {
     say(`  ${c.bold(`${CLI} context [--ai <ia>] [--measure] [--all]`)}`)

@@ -1,8 +1,9 @@
 // The manager's context controller: the specialist-context library (Howlks/specialist-agent), with the manager's own
 // router and MCP connector. The library owns the rules (inventory, library, profiles, ranking, measuring) and the files
 // in ~/.specialist-agent. The manager keeps the names its users already have on disk: the `specialist-roteador` router,
-// which tells the AI to call `achar_skills` on the `specialist-agent` connector, run as `npx -y specialist-agent mcp
-// --compact`. The library protects both names and removes them on restore like its own.
+// which tells the AI to call `find_skills` on the `specialist-agent` connector, run as `npx -y specialist-agent mcp
+// --compact`. The library protects both names and removes them on restore like its own. A router 3.2.0 wrote names the
+// old tool names; the connector still answers them (packages/cli/src/mcp/legacy-tools.ts).
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -35,15 +36,15 @@ export const MANAGER_SERVER_NAME = 'specialist-agent'
 export const MANAGER_CLI = 'specialist-agent'
 
 // The router's description is what stays in the context all the time: it must be short.
-export const MANAGER_ROUTER_DESCRIPTION = 'Task needs a skill, agent or tool not loaded (video, web, data, games...)? Call achar_skills (specialist-agent MCP).'
+export const MANAGER_ROUTER_DESCRIPTION = 'Task needs a skill, agent or tool not loaded (video, web, data, games...)? Call find_skills (specialist-agent MCP).'
 
 const ROUTER_BODY = `# Specialist Agent: router
 
 The user's skills, agents and MCP servers that are not needed every day stay in the Specialist Agent library, out of the context.
 
-1. Before work in a new area, call the MCP tool \`achar_skills\` with the task in a few words.
-2. If an item fits, call \`carregar_skill\` with its id and follow the instructions it returns.
-3. If the task needs several items of one area, call \`ativar_perfil\` with the suggested profile: it changes nothing, it shows what the profile would turn on and the command the user runs in a terminal to apply it (MCP servers come back in a new session).
+1. Before work in a new area, call the MCP tool \`find_skills\` with the task in a few words.
+2. If an item fits, call \`load_skill\` with its id and follow the instructions it returns.
+3. If the task needs several items of one area, call \`activate_profile\` with the suggested profile: it changes nothing, it shows what the profile would turn on and the command the user runs in a terminal to apply it (MCP servers come back in a new session).
 
 Skip this for simple questions.
 `

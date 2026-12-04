@@ -38,7 +38,7 @@ R19. The MCP connector (`expandIds`) uses `resolveTargets`: it accepts the same 
 - `packages/core/src/resolve.ts:94` — `suggest`
 - `packages/core/src/codes.ts:6` — code format and prefix case
 - `packages/core/src/text.ts:5` — `norm`, used in the suggestions
-- `packages/cli/src/mcp/tools.ts:148` — `expandIds`, the MCP connector's reading with `resolveTargets`
+- `packages/cli/src/mcp/tools.ts:154` — `expandIds`, the MCP connector's reading with `resolveTargets`
 
 ## Tests
 

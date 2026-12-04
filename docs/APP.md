@@ -39,7 +39,7 @@ Any program that installs things needs care. The agent follows these rules, and 
 
 - **Only on the computer.** The server listens on `127.0.0.1`, not on the network. A request with another `Host` (the DNS rebinding trick) gets 421, and a request made by another site (`Origin` and `Sec-Fetch-Site` headers) gets 403.
 - **Secret code.** The install creates a 256-bit code in `~/.specialist-agent/agente.json`, which only the user can read (permission 600 on Mac and Linux). Without it, the API answers 401. The window signs in with a single-use code that lasts 2 minutes and becomes an `HttpOnly` and `SameSite=Strict` cookie, derived from the secret code (the cookie cannot be used in its place): the secret code never shows in an address or in the process list. The terminal only sends the code to the process that `agente.json` names (pid), and, with port 47821 taken, the agent starts on one of the next 9 and records the port.
-- **Every change confirmed in the window.** Install, update, enable, disable, remove, roll back, accept a marketplace command and restart on the new version only run with the window key, which arrives once in the `#` of the entry URL and goes in the `X-SA-Janela` header (it stays in memory and in this address's storage, never in a cookie). Without it, the request becomes a pending plan that the window shows for the user to confirm, and the call answers 403. Only the terminal (the secret code) opens a new window or stops the agent.
+- **Every change confirmed in the window.** Install, update, enable, disable, remove, roll back, accept a marketplace command and restart on the new version only run with the window key, which arrives once in the `#` of the entry URL and goes in the `X-SA-Window` header (it stays in memory and in this address's storage, never in a cookie). Without it, the request becomes a pending plan that the window shows for the user to confirm, and the call answers 403. Only the terminal (the secret code) opens a new window or stops the agent.
 - **Closed window.** Strict content policy (CSP), `frame-ancestors 'none'` and `X-Frame-Options: DENY` (it does not open inside another site), plus `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
 - **Only what is in the catalog.** The window asks "install this catalog item", never a loose command, and each argument is checked before use. Requests that come from outside (`specialist-agent://` link from the site, MCP connector) only open the plan or the confirmation: nothing is installed, removed or disabled without the user confirming in the window.
 - **No administrator.** The agent runs as the user, in the home folder.
@@ -111,13 +111,14 @@ The site never talks to the agent. The **Instalar com um clique** (Install in on
 
 | Link | What it opens in the manager |
 |---|---|
-| `specialist-agent://instalar?ids=superpowers,context7` | the install plan |
-| `specialist-agent://instalar?ids=combo%3Aia-local` | the plan of the whole pack |
-| `specialist-agent://instalar?ids=SA-...` | the plan of a large setup built on the site |
-| `specialist-agent://remover?ids=ollama` | the remove confirmation |
-| `specialist-agent://desligar?ids=context7` | the disable confirmation |
+| `specialist-agent://install?ids=superpowers,context7` | the install plan |
+| `specialist-agent://install?ids=combo%3Aia-local` | the plan of the whole pack |
+| `specialist-agent://install?ids=SA-...` | the plan of a large setup built on the site |
+| `specialist-agent://remove?ids=ollama` | the remove confirmation |
+| `specialist-agent://disable?ids=context7` | the disable confirmation |
 
 - **Only for the user.** `agent setup` (which the installers call) registers the link in the user's account: `HKCU\Software\Classes\specialist-agent` on Windows, a small app with `CFBundleURLTypes` inside `~/.specialist-agent/agente` on Mac (made with the system's own `osacompile`) and `~/.local/share/applications/specialist-agent-link.desktop` with `x-scheme-handler/specialist-agent` on Linux. Nothing goes to the whole computer. To skip registering: `specialist-agent agent setup --no-protocol`. `agent uninstall` removes the registration.
+- **Older agents.** Version 3.2.0 knows these actions only by their Portuguese names (`instalar`, `remover`, `desligar`), and every later version reads both. Until most installs have updated, the site's buttons still write the Portuguese names, so a 3.2.0 agent keeps opening them.
 - **Allowlist.** The `specialist-agent link <link>` command only accepts the three actions, the `ids` parameter and targets that exist in the catalog (`id`, `combo:<id>` or an `SA-` code). Anything extra (another parameter, user, port, `#`, an extra argument or a flag) refuses the whole link.
 - **Always with confirmation.** The link starts the agent, if it is stopped, and opens the window on the plan or the confirmation. Nothing is installed, removed or disabled before the user's click.
 - **Without the link.** If the page does not lose focus right after the click (old agent or not installed), the site shows the usual path: `http://127.0.0.1:47821/?instalar=...` (or `?codigo=SA-...`, `?remover=...`, `?desligar=...`) and how to install. On Windows, the Node terminal may flash for a moment when the link opens.

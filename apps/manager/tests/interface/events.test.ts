@@ -35,7 +35,7 @@ describe('window events', () => {
     vi.unstubAllGlobals()
   })
 
-  test('the browser gave up and the session is still valid: notifies the drop and reopens; when "pronto" arrives, reloads', async () => {
+  test('the browser gave up and the session is still valid: notifies the drop and reopens; when "ready" arrives, reloads', async () => {
     const reload = vi.fn()
     vi.stubGlobal('location', { ...window.location, reload: reload })
     const session = vi.fn(async () => new Response('{}', { status: 200 }))
@@ -50,12 +50,12 @@ describe('window events', () => {
     expect(drops).toEqual([true])
 
     await vi.advanceTimersByTimeAsync(RECONNECT_DELAY)
-    expect(session).toHaveBeenCalledWith('/api/sessao', expect.anything())
+    expect(session).toHaveBeenCalledWith('/api/session', expect.anything())
     expect(FakeSource.todas).toHaveLength(2)
     expect(reload).not.toHaveBeenCalled()
 
-    // The agent is back: "pronto" arrives and the window reloads.
-    FakeSource.todas[1]!.emitir('pronto')
+    // The agent is back: "ready" arrives and the window reloads.
+    FakeSource.todas[1]!.emitir('ready')
     expect(reload).toHaveBeenCalledTimes(1)
   })
 

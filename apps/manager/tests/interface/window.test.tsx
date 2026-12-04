@@ -19,23 +19,23 @@ afterEach(() => {
 
 describe('window key', () => {
   test('swaps the # code for the key, clears the URL and sends the key on every call', async () => {
-    history.replaceState(null, '', '/?instalar=ollama#sa-janela=' + 'c'.repeat(32))
+    history.replaceState(null, '', '/?instalar=ollama#sa-window=' + 'c'.repeat(32))
     const requests: { url: string; init: RequestInit }[] = []
     vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
       requests.push({ url, init })
-      if (url === '/api/janela') return Response.json({ janela: 'k'.repeat(43) })
-      return Response.json({ ok: true, valor: { id: '1' } })
+      if (url === '/api/window') return Response.json({ key: 'k'.repeat(43) })
+      return Response.json({ ok: true, value: { id: '1' } })
     })
     expect(await claimWindow()).toBe(true)
     expect(location.hash).toBe('')
     expect(location.search).toBe('?instalar=ollama')
-    expect(JSON.parse(String(requests[0]!.init.body))).toEqual({ codigo: 'c'.repeat(32) })
+    expect(JSON.parse(String(requests[0]!.init.body))).toEqual({ code: 'c'.repeat(32) })
     await createHttpApi().install(['ollama'])
-    expect((requests[1]!.init.headers as Record<string, string>)['x-sa-janela']).toBe('k'.repeat(43))
+    expect((requests[1]!.init.headers as Record<string, string>)['x-sa-window']).toBe('k'.repeat(43))
   })
 
   test('without the key, the change does not run: the call comes back empty and the window warns', async () => {
-    vi.stubGlobal('fetch', async () => Response.json({ ok: false, erro: 'confirmar' }, { status: 403 }))
+    vi.stubGlobal('fetch', async () => Response.json({ ok: false, error: 'confirm' }, { status: 403 }))
     let warned = false
     window.addEventListener(NO_KEY_EVENT, () => (warned = true), { once: true })
     expect(await createHttpApi().remove('plugin:x')).toBeNull()
@@ -88,7 +88,7 @@ describe('window key', () => {
   })
 })
 
-describe('403 "confirmar": the window does not pretend the job went into the queue (R8)', () => {
+describe('403 "confirm": the window does not pretend the job went into the queue (R8)', () => {
   async function setup() {
     const demo = createDemoApi()
     const boot = await demo.boot()
@@ -146,7 +146,7 @@ describe('403 "confirmar": the window does not pretend the job went into the que
     // Like the agent: a fingerprint other than the plan built now is a 400.
     const install = async (...args: unknown[]) => {
       sent.push(args)
-      throw new AgentError('erro', 'argumento')
+      throw new AgentError('erro', 'argument')
     }
     const a = createActions(store, { ...demo, install, plan: async () => now })
     store.set({ modal: { type: 'plan', ids: ['ollama'], from: 'app', plan: shown } })
@@ -176,7 +176,7 @@ describe('403 "confirmar": the window does not pretend the job went into the que
   })
 })
 
-describe('403 "confirmar": the warning and the actions without the key (#131)', () => {
+describe('403 "confirm": the warning and the actions without the key (#131)', () => {
   test('the event says whether the request was stored, and the "guardado" text only shows when it was', async () => {
     const api = createDemoApi()
     const store = createStore({ ...initialState(await api.boot()), lang: 'pt' })
@@ -192,8 +192,8 @@ describe('403 "confirmar": the warning and the actions without the key (#131)', 
     expect(await screen.findByText(/O pedido ficou guardado/)).toBeTruthy()
   })
 
-  test('the HTTP client passes the agent\'s "guardado" on in the event', async () => {
-    vi.stubGlobal('fetch', async () => Response.json({ ok: false, erro: 'confirmar', guardado: true }, { status: 403 }))
+  test('the HTTP client passes the agent\'s "stored" on in the event', async () => {
+    vi.stubGlobal('fetch', async () => Response.json({ ok: false, error: 'confirm', stored: true }, { status: 403 }))
     const details: unknown[] = []
     window.addEventListener(NO_KEY_EVENT, (e) => details.push((e as CustomEvent).detail), { once: true })
     await createHttpApi().webForget('skill:x')

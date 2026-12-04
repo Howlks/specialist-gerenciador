@@ -37,7 +37,7 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
   if (action === 'start') {
     const isUp = await fromUser()
     if (isUp) {
-      say(`  O agente já está no ar (versão ${isUp.saude.versao}, http://127.0.0.1:${isUp.porta}).`)
+      say(`  O agente já está no ar (versão ${isUp.health.version}, http://127.0.0.1:${isUp.porta}).`)
       return 0
     }
     if (flags.background) {
@@ -90,7 +90,7 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
     const isUp = await fromUser()
     const installed = existsSync(paths.carregador) ? currentVersion(paths.agente) : null
     say(`  ${c.bold(BRAND)}`)
-    say(`  Agente: ${isUp ? c.green(`no ar, versão ${isUp.saude.versao}, http://127.0.0.1:${isUp.porta}`) : c.dim('desligado')}`)
+    say(`  Agente: ${isUp ? c.green(`no ar, versão ${isUp.health.version}, http://127.0.0.1:${isUp.porta}`) : c.dim('desligado')}`)
     say(`  Instalação: ${installed ? `versão ${installed} em ${tilde(paths.agente)}` : c.dim(`não instalado (instale com ${CLI} open)`)}`)
     say(`  Registro: ${tilde(join(paths.logs, 'agente.log'))}`)
     return 0

@@ -43,13 +43,13 @@ export class ArgumentError extends Error {
 
 /**
  * A change requested without the window key: becomes a pending request, which the real window shows for the user
- * to confirm. The call responds 403 "confirmar".
+ * to confirm. The call responds 403 "confirm".
  */
 export class NeedsConfirmation extends Error {
   /** The request really was stored for the window to show (false: the user needs to redo it in the window with the key). */
   readonly guardado: boolean
   constructor(stored = false) {
-    super('confirmar')
+    super('confirm')
     this.name = 'PrecisaConfirmar'
     this.guardado = stored
   }
@@ -67,7 +67,7 @@ const yes = (v: unknown) => v === true
 
 /** Where a job came from, in its `tarefa` line of the log. */
 type JobSource = 'janela' | 'site' | 'conector' | 'link'
-/** A pending request in the agent comes from the MCP connector (`/api/pedido`, source `app`) or from a call without the window key (`link`). */
+/** A pending request in the agent comes from the MCP connector (`/api/request`, source `app`) or from a call without the window key (`link`). */
 const SOURCE: Record<RequestOrigin, JobSource> = { site: 'site', app: 'conector', link: 'link' }
 
 /** What the window can change (`lastCheck` belongs only to the agent). */
@@ -140,7 +140,7 @@ export function createRpc(d: RpcDeps) {
       const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, opts()), firma)
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
-      if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.pacotes || [])) throw new ArgumentError('avisos')
+      if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.pacotes || [])) throw new ArgumentError('warnings')
       const origem = handled('install', stringList(ids))
       const n = p.items.filter((i) => i.status !== 'skip').length
       return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id), meta: { origem } })
@@ -308,7 +308,7 @@ export function createRpc(d: RpcDeps) {
   /**
    * Confirmed by the window, the job handles the items of the pending request with the same action: they leave the request. With no item
    * left, the request goes away; with leftovers, the rest stays pending (and the windows receive the rest). A job for another
-   * item or another action does not touch it. Returns the job's source for the log: the request's (`conector` for the MCP connector's `/api/pedido`,
+   * item or another action does not touch it. Returns the job's source for the log: the request's (`conector` for the MCP connector's `/api/request`,
    * `link` for a call without the window key) or `janela` when the job handles no item of the request.
    */
   function handled(action: RequestAction, ids: string[]): JobSource {
