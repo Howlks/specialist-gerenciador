@@ -45,7 +45,7 @@ R27. A POST to the agent (entry code, request, stop and `rollback`'s calls) goes
 - `packages/cli/src/commands/rollback.ts` — `agentRpc`, the call with the fallback to the old path (R27)
 - `apps/manager/src/agent/state.ts` — `takeLock`, `releaseLock`, `lockOwner`
 - `copyTree` of the `specialist-context` library ([copy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/copy.ts#L89)), the copy without `fs.cpSync`; `packages/cli/src/agent/installation.ts:77` — `copyPackage` (R3)
-- `packages/cli/src/agent/installation.ts:238` — `configure`; `:322` — `managerNode`; `:479` — `retryRemovalLine` (the line to repeat the removal, R24); `:491` — `proveFolderFree` (the folder proof, R24); `:531` — `remove`
+- `packages/cli/src/agent/installation.ts:246` — `configure`; `:330` — `managerNode`; `:487` — `retryRemovalLine` (the line to repeat the removal, R24); `:499` — `proveFolderFree` (the folder proof, R24); `:539` — `remove`
 - `packages/cli/src/agent/systems.ts` — scripts per system; `:43` — `windowsCommand`; `:73` and `:91` — user PATH; `:151` and `:186` — Windows shortcuts and the missing folder; `:203` — `windowsHeader`, the start of both scripts; `:212` — `windowsSetupScript`; `:258` — `windowsRemoveScript`
 - `apps/manager/src/agent/system.ts:99` — `psText`, the single-quoted text of the scripts
 - `packages/cli/src/commands/agent.ts:28` — `cmdAgent`

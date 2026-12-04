@@ -1,6 +1,6 @@
 // Installs, configures and removes the agent on the user's computer (without administrator).
 import { spawn, spawnSync } from 'node:child_process'
-import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, constants, copyFileSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
@@ -140,13 +140,21 @@ function writeExecutable(file: string, text: string) {
   chmodSync(file, 0o755)
 }
 
-/** Does the command file exist and is it the one the agent generated (not a link and not from another tool, like npm i -g)? */
+/**
+ * Does the command file exist and is it the one the agent generated (not a link and not from another tool, like npm i -g)?
+ * It opens the file once and checks and reads that descriptor, so the file it checks is the file it reads.
+ * O_NOFOLLOW refuses a link where the system has it; the lstat after opening covers Windows, which has no O_NOFOLLOW.
+ */
 function isOurCommand(c: AgentPaths): boolean {
+  let fd: number | undefined
   try {
-    const st = lstatSync(c.command)
-    return st.isFile() && isOurUnixCommand(readFileSync(c.command, 'utf8'), c.launcher)
+    fd = openSync(c.command, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
+    if (!fstatSync(fd).isFile() || lstatSync(c.command).isSymbolicLink()) return false
+    return isOurUnixCommand(readFileSync(fd, 'utf8'), c.launcher)
   } catch {
     return false
+  } finally {
+    if (fd !== undefined) closeSync(fd)
   }
 }
 

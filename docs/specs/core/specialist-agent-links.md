@@ -38,7 +38,7 @@ R20. Every agent from this version on reads both names of each action. A link wi
 - `packages/cli/src/args.ts:144` — `checkFlags`, which always accepts `--help` and `--version`
 - `packages/cli/src/agent/systems.ts:14` — protocol key and command on Windows (lines 218 and 220)
 - `packages/cli/src/agent/systems.ts:344` — Mac applet and Linux `.desktop` (line 403)
-- `packages/cli/src/agent/installation.ts:195` — `registerProtocol` and `removeProtocol` (`:219`)
+- `packages/cli/src/agent/installation.ts:203` — `registerProtocol` and `removeProtocol` (`:227`)
 
 ## Tests
 

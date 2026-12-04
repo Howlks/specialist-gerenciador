@@ -746,6 +746,21 @@ describe('terminal command from another source (Linux, fake folder)', () => {
     expect(lstatSync(c.command).isSymbolicLink()).toBe(true)
   })
 
+  it('a link to a copy of its own command is still not its own: remove leaves the link', () => {
+    const { c } = base()
+    cfg(c)
+    const copy = join(tmp(), 'copy-of-command')
+    writeFileSync(copy, readFileSync(c.command, 'utf8'))
+    rmSync(c.command)
+    try {
+      symlinkSync(copy, c.command)
+    } catch {
+      return // Windows without link permission: CI's Linux and Mac cover it
+    }
+    remove({ os: 'linux', c, all: false, run: noRun })
+    expect(lstatSync(c.command).isSymbolicLink()).toBe(true)
+  })
+
   it('rewrites its own command (a new installation over the old one)', () => {
     const { c } = base()
     cfg(c)
