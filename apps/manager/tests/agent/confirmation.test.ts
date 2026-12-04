@@ -45,7 +45,7 @@ function controller() {
   const c = {
     index,
     catalog: { pacotes: [{ id: 'marcado', avancado: 1, mods: ['a1', 'a2'] }, { id: 'comum', mods: ['ollama'] }] },
-    web: { exportSkills: () => (efeitos.push('webExport'), { ok: true, files: [] }), forget: () => (efeitos.push('webForget'), []), get: () => null },
+    web: { exportSkills: () => (efeitos.push('webExport'), { ok: true, files: [] }), markSent: () => (efeitos.push('webMarkSent'), []), forget: () => (efeitos.push('webForget'), []), get: () => null },
     hw: null,
     detectHw: async () => null,
     pendingRequest: null as unknown,
@@ -262,6 +262,7 @@ describe('window confirmation', () => {
       ['open', [{ path: '/casa' }]],
       ['open', [{ reveal: '/casa/x' }]],
       ['webExport', [plugin.key]],
+      ['webMarkSent', [plugin.key, ['x'], true]],
       ['webForget', [plugin.key]],
       ['accountErase', []],
     ]

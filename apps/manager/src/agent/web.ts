@@ -1,12 +1,14 @@
 // Taking skills to the web.
 // Claude.ai has no API for another app to install, list or remove anything in the user's account.
 // So the app generates the .zip of each skill (the folder with the SKILL.md), the user uploads it once in
-// Personalizar > Skills, and the skill starts working on Claude.ai and on Claude Code on the web.
-// The app keeps the list of what was taken, to generate it again after an update.
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+// Customize > Skills, and the skill starts working on Claude.ai and on Claude Code on the web.
+// The app keeps the list of what was taken, with a content hash of each skill: when the installed skill changes
+// after the upload (an update), the screen asks to send it again.
+import { createHash } from 'node:crypto'
+import { closeSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { remove } from 'specialist-context'
-import type { Entry, WebExportResult, WebFile, WebRecord } from '../shared/types.ts'
+import type { Entry, WebExportResult, WebFile, WebFileState, WebRecord } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
 import { zipFiles } from './zip.ts'
@@ -42,12 +44,60 @@ function listFiles(dir: string) {
 // Only a .zip inside a 'Para a web' folder is deleted: the web.json registry may have been edited by hand.
 const deletable = (f: string) => f.toLowerCase().endsWith('.zip') && basename(dirname(f)) === WEB_FOLDER
 
+const sha256 = (data: Buffer | string) => createHash('sha256').update(data).digest('hex')
+
+/** Content hash of a skill: SHA-256 over each file's path inside the folder and the SHA-256 of its bytes, in path order. */
+export const contentHash = (files: { rel: string; sha: string }[]) =>
+  sha256(
+    [...files]
+      .sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0))
+      .map((f) => `${f.rel}\0${f.sha}\n`)
+      .join(''),
+  )
+
+/** Path inside the skill folder, with "/" on every system (the same as inside the .zip). */
+const relIn = (dir: string, path: string) => relative(dir, path).split(sep).join('/')
+
+/** What the user sees for an uploaded skill: still the same, or changed since the upload. Never uploaded: `new`. */
+export function fileState(f: Pick<WebFile, 'sentAt' | 'sentHash'>, current: string | null): WebFileState {
+  if (!f.sentAt) return 'new'
+  return f.sentHash && current && current !== f.sentHash ? 'changed' : 'sent'
+}
+
 export type Web = ReturnType<typeof createWeb>
+
+type EntryOf = (key: string) => (Pick<Entry, 'key' | 'source' | 'path'> & Partial<Entry>) | null | undefined
 
 export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Date() } = {}) {
   const file = join(ctx.data, 'web.json')
   const load = (): WebDb => readJson<WebDb | null>(file, null) || { versao: 1, itens: {} }
   const save = (db: WebDb) => writeJson(file, db)
+  // SHA-256 of each file already read, while its size and date stay the same: listing does not read every skill again.
+  const known = new Map<string, { size: number; mtime: number; sha: string }>()
+
+  // Size, date and content come from the same open file: the file cannot change between the check and the read.
+  function fileSha(path: string, data?: Buffer) {
+    const fd = openSync(path, 'r')
+    try {
+      const st = fstatSync(fd)
+      const hit = known.get(path)
+      if (!data && hit && hit.size === st.size && hit.mtime === st.mtimeMs) return hit.sha
+      const sha = sha256(data ?? readFileSync(fd))
+      known.set(path, { size: st.size, mtime: st.mtimeMs, sha })
+      return sha
+    } finally {
+      closeSync(fd)
+    }
+  }
+
+  /** Content hash of the skill folder now, or null when it cannot be read. */
+  function skillHash(dir: string): string | null {
+    try {
+      return contentHash(listFiles(dir).map((f) => ({ rel: relIn(dir, f.path), sha: fileSha(f.path) })))
+    } catch {
+      return null
+    }
+  }
 
   /** Skill folders of an installed item: the standalone skill or the skills inside a plugin. */
   function skillDirs(entry: Partial<Entry> | null | undefined): string[] {
@@ -58,13 +108,31 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     return []
   }
 
-  function exportSkills(entry: Pick<Entry, 'key' | 'source' | 'path'> & Partial<Entry>): WebExportResult {
+  /**
+   * The item's .zip files are all there and up to date: one per skill folder, in the current "Para a web" folder,
+   * built from the same content the skill has now. A record from before the hash is never up to date.
+   */
+  function upToDate(dirs: string[], rec: WebRecord | undefined, folder: string) {
+    if (!rec || rec.files.length !== dirs.length) return false
+    return dirs.every((d) => {
+      const f = rec.files.find((x) => x.name === basename(d))
+      return !!f && !!f.hash && dirname(f.file) === folder && existsSync(f.file) && f.hash === skillHash(d)
+    })
+  }
+
+  /**
+   * Builds the .zip of each skill of the item. With `onlyIfStale`, an item whose .zip files are all up to date is not
+   * built again: the record comes back as it is. The upload mark ("Já enviei") of each skill carries over.
+   */
+  function exportSkills(entry: Pick<Entry, 'key' | 'source' | 'path'> & Partial<Entry>, { onlyIfStale = false } = {}): WebExportResult {
     const dirs = skillDirs(entry)
     if (!dirs.length) return { ok: false, code: 'no-skill' }
     const folder = join(ctx.base, WEB_FOLDER)
+    const db = load()
+    const previous = db.itens[entry.key]
+    if (onlyIfStale && upToDate(dirs, previous, folder)) return { ok: true, files: previous!.files, folder }
     mkdirSync(folder, { recursive: true })
     const files: WebFile[] = []
-    const db = load()
     // Two skills with the same folder (from different plugins, or a plugin and a standalone skill) do not share the .zip:
     // the name gets the item in parentheses. The item's own .zip files are reused when generating again.
     const fromOthers = new Set(Object.values(db.itens).filter((r) => r.key !== entry.key).flatMap((r) => r.files.map((x) => x.file.toLowerCase())))
@@ -83,12 +151,18 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     const large = lists.find((x) => x.fileList.reduce((n, f) => n + f.size, 0) > LIMIT)
     if (large) return { ok: false, code: 'too-large', name: large.name }
     // Builds all the .zip files in memory before writing: an unreadable file (EPERM) does not leave a stray .zip from the previous skills.
-    const ready = lists.map(({ d, name, fileList }) => ({ nome: name, zip: zipFiles(fileList.map((f) => ({ name: name + '/' + relative(d, f.path).split(sep).join('/'), data: readFileSync(f.path) })), now()) }))
+    const ready = lists.map(({ d, name, fileList }) => {
+      const read = fileList.map((f) => ({ rel: relIn(d, f.path), data: readFileSync(f.path), path: f.path }))
+      const hash = contentHash(read.map((f) => ({ rel: f.rel, sha: fileSha(f.path, f.data) })))
+      return { nome: name, hash, zip: zipFiles(read.map((f) => ({ name: name + '/' + f.rel, data: f.data })), now()) }
+    })
     try {
-      for (const { nome, zip } of ready) {
+      for (const { nome, hash, zip } of ready) {
         const target = targetFor(nome)
         writeFileSync(target, zip)
-        files.push({ name: nome, file: target, size: zip.length })
+        // The upload mark stays with the skill: after an update the hash differs and the screen shows "Mudou desde o envio".
+        const before = previous?.files.find((x) => x.name === nome)
+        files.push({ name: nome, file: target, size: zip.length, hash, ...(before?.sentAt ? { sentAt: before.sentAt, sentHash: before.sentHash ?? before.hash ?? hash } : {}) })
       }
     } catch (e) {
       // Write failure (locked .zip): deletes what this generation created that is not from the previous registry, and throws again.
@@ -117,16 +191,51 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     return { ok: true, files: files, folder: folder }
   }
 
-  const list = () => Object.values(load().itens).sort((a, b) => String(b.at).localeCompare(String(a.at)))
+  /** Content hash of the item's skill as installed now; null when the item or the skill is no longer installed. */
+  const installedHash = (entryOf: EntryOf | undefined, key: string, name: string) => {
+    const dir = skillDirs(entryOf?.(key)).find((d) => basename(d) === name)
+    return dir ? skillHash(dir) : null
+  }
 
-  /** Removes from the list and deletes the .zip files; returns the new list. */
-  function forget(key: string): WebRecord[] {
+  /**
+   * The list, newest first. With `entryOf`, each uploaded skill carries its state: `sent` while the installed skill is
+   * the one that was uploaded, `changed` once it changed (an update); never uploaded, `new`.
+   */
+  const list = (entryOf?: EntryOf): WebRecord[] =>
+    Object.values(load().itens)
+      .sort((a, b) => String(b.at).localeCompare(String(a.at)))
+      .map((r) => ({ ...r, files: r.files.map((f) => ({ ...f, state: fileState(f, f.sentAt ? installedHash(entryOf, r.key, f.name) : null) })) }))
+
+  /**
+   * "Já enviei": marks (or unmarks) the item's skills as uploaded to Claude.ai, with the content hash of the .zip
+   * that went. A record from before the hash takes the installed skill's hash. Returns the new list.
+   */
+  function markSent(key: string, names: string[], on: boolean, entryOf?: EntryOf): WebRecord[] {
+    const db = load()
+    const rec = db.itens[key]
+    if (!rec) return list(entryOf)
+    const at = now().toISOString()
+    rec.files = rec.files.map((f) => {
+      if (!names.includes(f.name)) return f
+      const { sentAt: _at, sentHash: _hash, ...rest } = f
+      if (!on) return rest
+      const sentHash = f.hash || installedHash(entryOf, key, f.name)
+      return { ...rest, sentAt: at, ...(sentHash ? { sentHash } : {}) }
+    })
+    save(db)
+    return list(entryOf)
+  }
+
+  /** Removes from the list and deletes the .zip files (only the named skill's, with `name`); returns the new list. */
+  function forget(key: string, name?: string | null, entryOf?: EntryOf): WebRecord[] {
     const db = load()
     const it = db.itens[key]
-    delete db.itens[key]
+    const gone = (it?.files || []).filter((f) => !name || f.name === name)
+    if (it && name && gone.length < it.files.length) it.files = it.files.filter((f) => f.name !== name)
+    else delete db.itens[key]
     save(db)
     const fromOthers = new Set(Object.values(db.itens).flatMap((r) => r.files.map((x) => x.file.toLowerCase())))
-    for (const f of it?.files || []) {
+    for (const f of gone) {
       // A .zip that another item also lists (generated before this rule) stays on disk.
       if (fromOthers.has(f.file.toLowerCase()) || !deletable(f.file)) continue
       try {
@@ -135,8 +244,8 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
         // locked file or no permission: only disappears from the list
       }
     }
-    return list()
+    return list(entryOf)
   }
 
-  return { skillDirs, exportSkills, list, forget, get: (key: string) => load().itens[key] || null }
+  return { skillDirs, skillHash, exportSkills, list, markSent, forget, get: (key: string) => load().itens[key] || null }
 }

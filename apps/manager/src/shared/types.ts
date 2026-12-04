@@ -265,10 +265,20 @@ export interface Registry {
   items: Record<string, { at: string; via: string }>
 }
 
+/** A skill taken to the web: `new` not marked as uploaded yet, `sent` uploaded and unchanged, `changed` changed since the upload. */
+export type WebFileState = 'new' | 'sent' | 'changed'
+
 export interface WebFile {
   name: string
   file: string
   size: number
+  /** Content hash of the skill folder the .zip was built from (on-the-web.md R18). Missing in a record from before it. */
+  hash?: string
+  /** "Já enviei": when the user said the .zip went to Claude.ai, and the content hash that went (R19). */
+  sentAt?: string
+  sentHash?: string
+  /** Only in `webList`: the skill compared with what is installed now (R20). */
+  state?: WebFileState
 }
 
 export interface WebRecord {

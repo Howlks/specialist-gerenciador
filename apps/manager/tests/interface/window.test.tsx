@@ -218,7 +218,7 @@ describe('403 "confirm": the warning and the actions without the key (#131)', ()
     const demo = createDemoApi()
     const boot = await demo.boot()
     const empty = async () => null
-    const api = { ...demo, webForget: empty, webExport: empty, settings: empty, accountErase: empty, accountLogin: empty, accountLogout: empty, accountDismiss: empty, accountSync: empty, mark: empty, clearJobs: empty, ignoreVersion: empty, rollback: empty, remove: empty, toggle: empty, update: empty } as never as typeof demo
+    const api = { ...demo, webForget: empty, webExport: empty, webMarkSent: empty, settings: empty, accountErase: empty, accountLogin: empty, accountLogout: empty, accountDismiss: empty, accountSync: empty, mark: empty, clearJobs: empty, ignoreVersion: empty, rollback: empty, remove: empty, toggle: empty, update: empty } as never as typeof demo
     const entry = { key: 'skill:x', source: 'skill' as const, id: 'x', itemId: 'ollama', kind: 'skill' as const, name: 'X', enabled: true, can: { toggle: true, update: true, remove: true, open: false } }
     const base = initialState(boot)
     const store = createStore({ ...base, lang: 'pt', view: 'discover', web: [{ key: 'skill:x', name: 'X', at: '', files: [] }] as never, scan: { ...base.scan, entries: [entry] } })
@@ -230,7 +230,9 @@ describe('403 "confirm": the warning and the actions without the key (#131)', ()
     const req = createRequestActions(store, api, a.toast)
 
     await a.webForget('skill:x')
-    await a.webExport('skill:x')
+    await a.webSend('skill:x', 'x')
+    await a.webSendMany(['skill:x'])
+    await a.webMarkSent('skill:x', ['x'])
     await a.saveSettings({ theme: 'dark' })
     await a.mark('ollama')
     await a.clearJobs()

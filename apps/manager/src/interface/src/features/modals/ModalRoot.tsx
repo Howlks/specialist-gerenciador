@@ -10,7 +10,7 @@ export function ModalRoot() {
   const modal = useUi((s) => s.modal)
   if (!modal) return null
   if (modal.type === 'plan') return <PlanModal plan={modal.plan} from={modal.from} />
-  if (modal.type === 'web') return <WebModal files={modal.files} />
+  if (modal.type === 'web') return <WebModal files={modal.files} folder={modal.folder} copied={modal.copied} />
   if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
   if (modal.type === 'rollback') return <RollbackModal entryKey={modal.key} />
   if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} from={modal.from} />
