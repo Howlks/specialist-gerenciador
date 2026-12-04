@@ -45,10 +45,10 @@ R22. The new texts exist in Portuguese and English on the site and in the window
 - `.github/ISSUE_TEMPLATE/dica.yml` (new) — form (R1); `.github/workflows/dicas.yml` (new) — Action (R9, R10); `.github/workflows/publicar-site.yml:13` — `workflow_run` (R10)
 - `scripts/dicas.mjs` (new) — body sections and `data/dicas.json` (R5 to R8); `scripts/community.mjs` — `rotulo` (R4); `data/dicas.json` (new, generated)
 - `scripts/data.mjs:66` and `:99` — `catalog/dicas.json` (R11); `apps/web/scripts/prepare.mjs:14`, `apps/web/scripts/post-build.mjs:32`, `packages/cli/scripts/package.mjs:63` and `.gitignore` — new file (R12); `apps/web/src/app/dicas.json/route.ts` (new)
-- `packages/core/src/dicas-comunidade.ts` (new) — `lerDicas`, `dicasDe`, `urlEnviarDica` (R2, R13); `packages/core/src/controlador/perfis.ts:16` — exports the default profile ids
+- `packages/core/src/dicas-comunidade.ts` (new) — `lerDicas`, `dicasDe`, `urlEnviarDica` (R2, R13); [specialist-context profiles.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/controller/profiles.ts) — exports the default profile ids
 - `apps/web/src/features/drawer/ItemDrawer.tsx:92` and `apps/web/src/features/drawer/Tips.tsx` (new) — block (R15); `apps/web/src/lib/i18n/texts/drawer.ts`; `apps/web/src/features/legal/privacy.ts:105` and `apps/web/src/features/legal/common.ts:100` — R21
 - `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:81` — block (R16); `apps/manager/src/agent/catalog.ts` — `loadDicasComunidade` and `refreshDicasComunidade`; `apps/manager/src/agent/controller.ts:71` and `:258`, `env.ts:62`, `rpc.ts:130`, `apps/manager/src/shared/types.ts:358`, `apps/manager/src/shared/api.ts:112` and `apps/manager/src/interface/src/state/events.ts:40` (R17)
-- `packages/cli/src/commands/perfil.ts:36` — sixth part of `--explain` (R18); `docs/COMMUNITY.md` — how to turn on and curate
+- `packages/cli/src/commands/profile.ts:42` — sixth part of `--explain` (R18); `docs/COMMUNITY.md` — how to turn on and curate
 
 ## Tests
 

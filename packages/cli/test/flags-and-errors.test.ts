@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { advancedPacksFor, indexCatalog } from '@specialist-agent/core/catalog'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { UsageError } from '../src/args.ts'
-import { biblioteca } from '../src/commands/biblioteca.ts'
+import { library } from '../src/commands/library.ts'
 import { cmdRollback, agentRpc, rollback } from '../src/commands/rollback.ts'
 import { loadCliCatalog } from '../src/context.ts'
 import { createTools, expandIds } from '../src/mcp/tools.ts'
@@ -53,15 +53,15 @@ describe('library --project', () => {
   const empty = {} as never
 
   it.each([['store', 'x'], ['return', 'x'], ['list'], []])('refuses --project in "%s", which does not read the flag', async (...rest) => {
-    await expect(biblioteca(empty, rest as string[], { project: true })).rejects.toThrow(UsageError)
-    await expect(biblioteca(empty, rest as string[], { project: true })).rejects.toThrow('--project só serve para')
+    await expect(library(empty, rest as string[], { project: true })).rejects.toThrow(UsageError)
+    await expect(library(empty, rest as string[], { project: true })).rejects.toThrow('--project só serve para')
   })
 
   it('accepts --project in the router', async () => {
     const requests: unknown[] = []
-    const ctl = { presentes: () => ['claude'], garantirRoteador: (_ai: string, o: unknown) => (requests.push(o), []) } as never
-    expect(await biblioteca(ctl, ['router'], { project: true })).toBe(0)
-    expect(requests).toEqual([{ projeto: true }])
+    const ctl = { present: () => ['claude'], ensureRouter: (_ai: string, o: unknown) => (requests.push(o), []) } as never
+    expect(await library(ctl, ['router'], { project: true })).toBe(0)
+    expect(requests).toEqual([{ project: true }])
   })
 })
 

@@ -207,8 +207,8 @@ flowchart TB
 ```
 
 - `apps/manager` is private: it does not go to npm on its own. `packages/cli` packages it (`packages/cli/scripts/package.mjs`) together with the terminal, the MCP connector and the already built window into a single `.tgz`.
-- `packages/core` has no interface. The `node/` part (hardware, installed programs, file reading, context controller) only runs in Node; the rest also runs in the browser.
-- The three controller adapters (`claude.ts`, `cursor.ts`, `codex.ts` in `packages/core/src/node/controlador/`) implement the same `Adaptador` interface.
+- `packages/core` has no interface. The `node/` part (hardware, installed programs, file reading, the context controller's wiring) only runs in Node; the rest also runs in the browser.
+- The context controller is the `specialist-context` package ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent)), pinned to an exact version. Its three adapters (Claude Code, Cursor and Codex) implement the same `Adapter` interface. `packages/core/src/node/context-controller.ts` only wires it to the manager: the `specialist-roteador` router, the `specialist-agent` connector and Portuguese messages. The CLI bundles the package into its `.tgz`, so it is not a runtime dependency.
 
 ### Install an item from the site in one click
 
@@ -280,34 +280,34 @@ sequenceDiagram
     autonumber
     actor P as User
     participant T as Terminal (CLI profile)
-    participant K as Controller (core/node/controlador)
+    participant K as Controller (specialist-context, wired in core/node/context-controller)
     participant B as Library (manifesto.json)
     participant CC as Claude Code (~/.claude, ~/.claude.json)
     participant CU as Cursor (~/.cursor)
     participant CX as Codex (~/.codex)
 
     P->>T: specialist-agent profile video --ai all
-    T->>K: abrirControlador with home, current folder and catalog
-    K->>K: presentes() keeps the AIs whose folder exists
-    Note over K: default profiles in the code + the user's perfis.json<br/>an item enters by incluir, itensCatalogo, tags or words
+    T->>K: openController with home, current folder and catalog
+    K->>K: present() keeps the AIs whose folder exists
+    Note over K: default profiles in the code + the user's perfis.json<br/>an item enters by include, catalogItems, tags or words
 
-    K->>CC: inventario(): skills, agents, commands, plugins, connectors
-    K->>K: planoPerfil: enable (is in the library and matches)<br/>stash (enabled, does not match, costs more than 0)
-    K->>B: definirPerfil(claude): ativo, antes, data
+    K->>CC: inventory(): skills, agents, commands, plugins, connectors
+    K->>K: profilePlan: enable (is in the library and matches)<br/>stash (enabled, does not match, costs more than 0)
+    K->>B: setProfile(claude): ativo, antes, em
     K->>B: records the item before touching it
     K->>CC: moves skills, agents and commands to the library
     K->>CC: removes mcpServers.nome from ~/.claude.json and keeps the value
     K->>CC: enabledPlugins[id] = false in settings.json
     K->>CC: ensures the router (specialist-roteador skill) and the specialist-agent connector
 
-    K->>CU: inventario() reads ~/.cursor/skills, ~/.agents/skills and mcp.json
-    K->>B: definirPerfil(cursor) and records
+    K->>CU: inventory() reads ~/.cursor/skills, ~/.agents/skills and mcp.json
+    K->>B: setProfile(cursor) and records
     K->>CU: moves skills from ~/.cursor/skills (and ~/.agents/skills without Codex)
     K->>CU: removes the mcpServers key from ~/.cursor/mcp.json
     K->>CU: router as a skill, only if no folder read already has one<br/>and the connector in mcp.json
 
-    K->>CX: inventario() reads skills, config.toml and AGENTS.md
-    K->>B: definirPerfil(codex) and records
+    K->>CX: inventory() reads skills, config.toml and AGENTS.md
+    K->>B: setProfile(codex) and records
     K->>CX: moves skills from ~/.codex/skills
     K->>CX: enabled = false in the mcp_servers table of config.toml
     K->>CX: router as a skill and the mcp_servers.specialist-agent table
@@ -319,12 +319,12 @@ sequenceDiagram
     opt through the AI, via the MCP connector
         P->>CC: asks to activate the profile
         CC->>T: ativar_perfil(nome) tool over stdio (specialist-agent mcp)
-        T->>K: aplicarPerfil only on the AI of clientInfo.name (Claude Code, Cursor or Codex)
+        T->>K: applyProfile, simulated, only on the AI of clientInfo.name (Claude Code, Cursor or Codex)
         K-->>CC: enabled, stashed, savings, restart
     end
 ```
 
-- Each write uses a temporary file and a rename; the record in the manifest comes before the change and is removed if the change fails (`biblioteca.ts`).
+- Each write uses a temporary file and a rename; the record in the manifest comes before the change and is removed if the change fails (the library's `library.ts`).
 - The AI comes from `--ai` (default: Claude Code, or the first one present). In MCP it comes from the `clientInfo.name` of `initialize`, and `ativar_perfil` never changes the disk: it returns what would change and the terminal command ([MCP connector](specs/core/mcp-connector.md), R9).
 - Cursor also reads `~/.claude/skills` and `~/.codex/skills`, but only as read-only: what lives there is not stashed by it.
 

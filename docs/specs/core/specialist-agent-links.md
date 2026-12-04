@@ -19,7 +19,7 @@ R8. Rejects: an id or pack outside the catalog; an `SA-` code that does not deco
 R9. `readLink` returns `acao`, `alvos` and `ids`, without repeats. Ids and combos go into `alvos` in lowercase; the `SA-` code goes as it came. `ids` are the items the targets ask for.
 R10. `buildLink` encodes each target with `encodeURIComponent` and joins them with commas.
 R11. `requestPath`: install becomes `/?instalar=<ids>`; with more than 30 ids it becomes `/?codigo=SA-...`. Remove and disable become `/?remover=` and `/?desligar=`.
-R12. The `link` command accepts exactly one argument. Only the flags of every command pass: `--help` (`-h`) shows the help and exits with 0; with `--version` (`-v`) only the version shows and the link does not run (`packages/cli/src/run.ts:113`). Any other flag or extra argument exits with 1.
+R12. The `link` command accepts exactly one argument. Only the flags of every command pass: `--help` (`-h`) shows the help and exits with 0; with `--version` (`-v`) only the version shows and the link does not run (`packages/cli/src/run.ts:115`). Any other flag or extra argument exits with 1.
 R13. The protocol registration is per user only: `HKCU\Software\Classes\specialist-agent` on Windows, the applet `Specialist Agent Link.app` in `~/.specialist-agent/agente` on Mac, `.desktop` with `xdg-mime` on Linux.
 R14. Action, id and combo are case-insensitive. The code is case-sensitive: only uppercase `SA-` is valid, and `PLUG-` and `PAC-` are rejected.
 R15. The value of `ids` is decoded (`%20` and `+` become spaces), split at the commas, and each part has the spaces at its ends trimmed. Empty parts (`a,,b`) are ignored.
@@ -36,7 +36,7 @@ R19. On Mac, if `osacompile` fails, the install goes on without the link and war
 - `packages/cli/src/args.ts:144` — `checkFlags`, which always accepts `--help` and `--version`
 - `packages/cli/src/agent/systems.ts:14` — protocol key and command on Windows (lines 218 and 220)
 - `packages/cli/src/agent/systems.ts:344` — Mac applet and Linux `.desktop` (line 403)
-- `packages/cli/src/agent/installation.ts:198` — `registerProtocol` and `removeProtocol` (`:222`)
+- `packages/cli/src/agent/installation.ts:195` — `registerProtocol` and `removeProtocol` (`:219`)
 
 ## Tests
 

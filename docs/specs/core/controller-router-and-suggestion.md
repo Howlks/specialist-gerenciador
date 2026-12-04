@@ -4,53 +4,37 @@
 
 ## What it does
 
-The router is a small skill that stays in the context and tells the AI to ask the connector only for what the task needs. `achar_skills` ranks the stashed items, `carregar_skill` delivers the instructions on demand and `ativar_perfil` shows what the profile of an area would enable.
+The router is a small skill that stays in the context and tells the AI to ask the connector only for what the task needs. `achar_skills` ranks the stored items, `carregar_skill` delivers the instructions on demand and `ativar_perfil` shows what the profile of an area would turn on. The manager keeps its own router and connector; the `specialist-context` library ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `1.0.0`) creates and removes them and does the ranking.
 
 ## Rules
 
-R1. The router is called `specialist-roteador`. Its description, in English, is the only part always in the context.
+R1. The router is called `specialist-roteador`. Its description, in English, is the only part always in the context. Its text is the one 3.2.0 wrote, byte for byte.
 R2. The body says: `achar_skills` with the task; `carregar_skill` with the id; `ativar_perfil` when the task needs several items of one area, with the warning that it changes nothing and returns the command for the user to run in the terminal.
-R3. The `specialist-agent` connector is registered as `npx -y specialist-agent mcp --compact`: in `~/.claude.json`, in Cursor's `mcp.json` and in Codex's `mcp_servers.specialist-agent` table. On Windows (`os: 'win'`), the three AIs get `command` `cmd` and `args` `["/c", "npx", "-y", "specialist-agent", "mcp", "--compact"]`. It is not registered if the entry already exists; in Claude Code, also not if the `specialist-agent` plugin is installed and not disabled in `enabledPlugins`. On Windows, an existing `npx` entry is only rewritten to `cmd /c npx` if it is equal to what Specialist Agent created (`criados` of the manifest), and the manifest follows; any other one stays as it is.
-R4. After each change, the router and the connector are created if something of that AI is still stashed. They are removed when that AI's library empties and there is no active profile, only if the content is still equal to what was created. The router's folder is only removed if it ends up empty.
-R5. `achar_skills` searches only in what the AI is not loading: disabled items or items in the library, and plugin parts in that state. The router, the connector, the `specialist-agent` plugin and the `instrucoes` type are left out. The core's `todos` option includes the enabled ones; MCP does not expose it.
-R6. The ranking is local BM25, without network and without a model. Name weighs 3, tags 2, description 1. A tie is broken by the name. A repeated id in the universe gets the suffix `#2`, `#3`...
-R7. Synonyms in Portuguese and English count half (26 groups: video, voice, subtitle, data, site, game...).
-R8. Words are reduced to a stem of up to 6 letters, without accents, without stop words.
-R9. `limite` goes from 1 to 10. Through MCP, a missing, invalid or 0 limit becomes 5. Each item's summary has up to 160 characters (157 and `...`).
-R10. `achar_skills` also returns the profile that best matches the task, through the same ranking. Through MCP, each item brings only `id`, `nome`, `tipo` and `resumo`, the profile comes only as an id and there is a `dica`.
-R11. `carregar_skill` returns the body of the file without the header. Above 60000 characters, it cuts and appends `\n[...]`; below, it returns it with the ends trimmed. For a skill, it returns the folder and up to 40 of its files: 14 text and code extensions, up to 4 levels, no hidden files and not the `SKILL.md` itself.
-R12. For an MCP connector or plugin, `carregar_skill` returns `ligado` (enabled and outside the library), `partes` (only if there are any) and `comoLigar`. `comoLigar` only exists if the item is in the library; outside it, it is `null`.
-R13. For an agent, `carregar_skill` warns that these are subagent instructions.
-R14. `ativar_perfil` simulates the profile in the AI that called it and never changes the disk. It returns `perfil`, `ligados`, how many it would stash, `economia`, `reiniciar`, `comando` (`specialist-agent profile <nome>`) and `aviso`. An invalid name returns the error `Perfil desconhecido`.
-R15. The router is not created if another one is already visible: in Claude Code, in `~/.claude/skills`; in Codex, in its skill folders; in Cursor, in its own and in those of Claude Code and Codex. In Cursor, with `--project`, it becomes the project rule `.cursor/rules/specialist-roteador.mdc`.
-R16. `carregar_skill` accepts the id or, failing that, the name, case-insensitive. It loads any item of the AI, including enabled ones and `instrucoes`. Plugin parts have priority. An unknown id returns `Não achei "<id>". Use achar_skills primeiro.`
-R17. The calling AI comes only from the `clientInfo.name` of `initialize`: with `claude-code` it is Claude Code, with `cursor` it is Cursor, with `codex` it is Codex. Without `initialize`, or with another name, the client is unknown: `achar_skills` returns `itens: []` and `aviso`, and `carregar_skill` and `ativar_perfil` return `error`, all three with the list of supported clients (see `mcp-connector.md`, R12).
-R18. With `--compact`, the tools have a short description, the schema comes without descriptions and the response comes without indentation, without nulls, without empty fields and without `dica`.
+R3. The `specialist-agent` connector is registered as `npx -y specialist-agent mcp --compact`: in `~/.claude.json` (with `type: "stdio"`), in Cursor's `mcp.json` and in Codex's `mcp_servers.specialist-agent` table. On Windows (`os: 'win'`), the three AIs get `command` `cmd` and `args` `["/c", "npx", "-y", "specialist-agent", "mcp", "--compact"]`. It is not registered when the entry already exists (in Codex, also as an inline table or with dotted keys), nor in Claude Code when the `specialist-agent` plugin is on where Claude Code loads it: in the user's scope or this project's, and not `false` in the user's or the project's `enabledPlugins`.
+R4. When the router and the connector come and go is the library's rule ([Controller, "Router and MCP connector"](https://github.com/Howlks/specialist-agent/blob/v1.0.0/docs/areas/controller.md#router-and-mcp-connector)): created after a change that leaves something of that AI stored, removed when its library empties with no active profile and only if the content is still the one created; on Windows a plain `npx` entry that was created becomes `cmd /c npx`. When an AI's router goes, Cursor, which relied on it and still has something stored, gets its own.
+R5. The router is not created if one is already visible: in Claude Code, in `~/.claude/skills`; in Codex, in `~/.agents/skills` or `~/.codex/skills`; in Cursor, in its own skills and in those of `~/.agents`, Claude Code and Codex. In Cursor, `library router --project` with an open project makes it the project rule `.cursor/rules/specialist-roteador.mdc`.
+R6. The router lines of a change name the manager's connector: `specialist-agent (MCP)`, or `specialist-agent (MCP, cmd /c npx)` when an entry was updated.
+R7. Entries named `specialist-roteador` and `specialist-agent` that an older library build created are removed by the library only when its own marker is there ([old names](https://github.com/Howlks/specialist-agent/blob/v1.0.0/docs/areas/controller.md#old-names-of-an-older-build)): the manager's router never has it, so its entries stay.
+R8. The ranking of `achar_skills` and what `carregar_skill` returns are the library's rules ([Router and MCP connector](https://github.com/Howlks/specialist-agent/blob/v1.0.0/docs/areas/controller.md#router-and-mcp-connector)): local BM25, `limite` from 1 to 10, a profile only with 2 points or more, the body cut at 60,000 characters. For an item in the library, `comoLigar` is `specialist-agent library return <id> (vale na próxima sessão)`; for an item turned off in the AI's own settings, it says where to turn it on. The reply shape is in `mcp-connector.md` R5.
 
 ## Files
 
-- `packages/core/src/controlador/roteador.ts:4` — name, description, body of the router and connector arguments
-- `packages/core/src/node/controlador/claude.ts:175`, `codex.ts:70`, `cursor.ts:62` — where each AI puts the router and the connector; `adaptador.ts:55` — the connector command per system
-- `packages/core/src/node/controlador/controlador.ts:223` — `garantirRoteador`; `:266` — creates or removes
-- `packages/core/src/node/controlador/biblioteca.ts:303` — `atualizarConector`, which replaces `npx` with `cmd /c npx`; `:339` — `removerCriados`
-- `packages/core/src/controlador/ranking.ts:119` — `buscar` (BM25)
-- `packages/core/src/controlador/perfis.ts:151` — `sugerirPerfil`
-- `packages/core/src/node/controlador/controlador.ts:402` — `achar`; `:430` — `carregar`
-- `packages/cli/src/mcp/controlador.ts:35` — MCP tools; `packages/cli/src/mcp/server.ts:35` — client AI and compact mode
+- `packages/core/src/node/context-controller.ts:31` — `MANAGER_ROUTER_NAME`; `:38` — `MANAGER_ROUTER_DESCRIPTION`; `:52` — `managerRouterSkill`; `:55` — `managerRouterRule`; `:58` — `MANAGER_SERVER_ARGS` (R1, R2, R3)
+- `packages/core/src/node/context-controller.ts:67` — `claudeRouter`; `:82` — `cursorRouter`; `:95` — `codexRouter` (R3, R5)
+- `packages/core/src/node/context-controller.ts:111` — `managerLine`; `:163` — `ensureRouter` (R6)
+- `packages/cli/src/mcp/context-tools.ts:58` — `contextTools`; `:45` — `loadReply` (R8)
+- In the library: [router.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/controller/router.ts), [ranking.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/controller/ranking.ts), [legacy.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/controller/legacy.ts) and `ensureRouter` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/controller.ts#L248)
 
 ## Tests
 
-- `packages/core/test/controller-pure.test.ts` — "local ranking (BM25)"
-- `packages/core/test/controller-adapters.test.ts` — router and connector per AI, enabled plugin, router already visible; `:219` — `cmd /c npx` on Windows in the three AIs (R3)
-- `packages/core/test/controller-library.test.ts` — router and connector come and go; "on-demand router: find and load"; `:460` and `:487` — the created `npx` entry becomes `cmd /c npx`, and the user's one stays (R3)
-- `packages/cli/test/controller.test.ts` — client AI and unknown client; "MCP connector: find, load and activate a profile"; compact mode
+- `packages/cli/test/controller.test.ts:171` — storing writes the manager's router and connector, never the library's, and returning takes them out (R1, R3, R4, R6); `:205` — the Cursor rule and `cmd /c npx` (R3, R5, R6)
+- `packages/cli/test/controller.test.ts:217` — an enabled plugin and an inline Codex table; `:239` — a plugin of another project or turned off in this one (R3); `:229` — Cursor gets its own router (R4)
+- `packages/cli/test/manager-store.test.ts:178` — the router byte for byte; `:147` — returning everything takes out what 3.2.0 created (R1, R4, R7)
+- `packages/cli/test/controller.test.ts:91` — find, load, `comoLigar` and the unknown id (R8)
 
 ## Known failures
 
-- In Codex, the removal compares only the table's `command` (`packages/core/src/node/controlador/biblioteca.ts:373`). If the user changed `args` or `env`, the table is removed anyway, against R4. No test covers changed content.
-- A connector or plugin disabled outside the library shows in `achar_skills`, but `carregar_skill` returns `comoLigar: null` (`packages/core/src/node/controlador/controlador.ts:442`), which compact mode also drops. The AI does not learn how to enable it. `ligado` and `partes` have no test.
-- For an item in the library, `comoLigar` still offers `ativar_perfil` as a way to enable it (`packages/core/src/node/controlador/controlador.ts:442`), but the tool only simulates (R14).
-- `sugerirPerfil` has no minimum score: any word in common already suggests the best profile (`packages/core/src/controlador/perfis.ts:151`).
-- The suggestion only exists through the MCP connector. There is no suggestion command in the terminal.
-- The ranking only looks at what is already installed or stashed. It does not suggest catalog items to install: `search_catalog` is a word search ordered by stars.
+- The suggestion only exists through the MCP connector. There is no suggestion command in the terminal: the library's `suggest` and its hook are not in the manager.
+- The ranking only looks at what is already installed or stored. It does not suggest catalog items to install: `search_catalog` is a word search ordered by stars.
 - `carregar_skill` hands third-party instructions straight to the AI, without a content check.
+- In the library: when an older library build's marked router made the manager's router visible to another AI (Cursor reading `~/.claude/skills`), the library cannot tell the connector entries apart and removes the manager's for that AI too. The manager creates it again the next time it ensures its router.

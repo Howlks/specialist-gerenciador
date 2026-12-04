@@ -1,18 +1,19 @@
 // Dispatches the typed command to the right module and handles usage errors.
 import { CatalogError, indexCatalog } from '@specialist-agent/core/catalog'
+import { useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import type { Catalog } from '@specialist-agent/core/types'
 import { COMMANDS, UsageError, checkFlags, lookUp, parseArgs, type Command, type Flags } from './args.ts'
 import { cmdOpen } from './commands/open.ts'
 import { cmdAgent } from './commands/agent.ts'
-import { cmdLibrary } from './commands/biblioteca.ts'
+import { cmdLibrary } from './commands/library.ts'
 import { cmdCatalog } from './commands/catalog.ts'
 import { cmdCombos } from './commands/combos.ts'
-import { cmdContext } from './commands/contexto.ts'
+import { cmdContext } from './commands/context.ts'
 import { cmdInstall } from './commands/install.ts'
 import { cmdLink } from './commands/link.ts'
 import { cmdRollback } from './commands/rollback.ts'
 import { cmdPC } from './commands/pc.ts'
-import { cmdProfile } from './commands/perfil.ts'
+import { cmdProfile } from './commands/profile.ts'
 import { runPro } from './commands/pro.ts'
 import { loadCliCatalog, readVersion } from './context.ts'
 import { printHelp } from './help.ts'
@@ -90,6 +91,7 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
 }
 
 export async function run(argv: readonly string[]): Promise<number> {
+  useManagerLanguage()
   let parsed
   try {
     parsed = parseArgs(argv)

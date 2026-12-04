@@ -37,7 +37,7 @@ R18. The tool name does not separate the plugin from the server: two installed p
 - `apps/manager/src/interface/src/state/events.ts:36` — progress with `erro` (R8)
 - `apps/manager/src/agent/env.ts:42` — Claude folder and `projectsDir`
 - `apps/manager/src/interface/src/state/derived.ts:57` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
-- `packages/core/src/node/controlador/conectores-de-plugin.ts:28` — a plugin's connectors (R17), the same read as the plugin cost in the core; `apps/manager/src/agent/claude.ts:154` — plugin inventory, with the marketplace entry
+- `apps/manager/src/agent/claude.ts:165` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:154` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:43` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
 - `apps/manager/src/interface/src/state/actions.ts:190` — "Desativar todos" (disable all) (R14); `:280` — `loadTokens` (R13)
@@ -48,7 +48,7 @@ R18. The tool name does not separate the plugin from the server: two installed p
 - `apps/manager/tests/agent/core.test.ts:197` — incremental index and 30- and 90-day windows (R1, R2, R7).
 - `apps/manager/tests/agent/my-pc.test.ts` and `apps/manager/tests/interface/my-pc.test.tsx` — a thread that throws and a call with no answer show the error; a thread that crashes after sending progress does not keep the button stuck on "Lendo" (Reading) (R8).
 - `apps/manager/tests/agent/usage-and-transcripts.test.ts` — multi-byte character on a block boundary and offset of the unfinished line (R2); a deleted transcript leaves the index when it has no more days, and an index older than version 2 is read again without the old plugin connector keys (R5); reads requested at the same time use a single thread (R8); usage per thing by the window's rule, the only one, and a plugin connector with `_` in the name (R3, R9, R10); plugin connectors in `.mcp.json` without `mcpServers`, by path in `plugin.json` and in the marketplace entry, and the fallback with no connector in the inventory, which leaves out the keys of an installed plugin with a longer name, also in the unused list (R9, R17).
-- `packages/core/test/controller-adapters.test.ts` — the same formats in the plugin cost, and a path that leaves the folder kept out of the count (R17).
+- The library's `test/core/controller-adapters.test.ts` — the same formats in the plugin cost, and a path that leaves the folder kept out of the count (R17).
 - `apps/manager/tests/interface/usage-and-transcripts.test.tsx` — plugin tokens without opening the drawer and the sum without the items lacking a number (R13); "Desativar todos" (disable all) in the screen's period, with no busy item and no repeated request (R14).
 - The rest of the screen has no test.
 

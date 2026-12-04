@@ -9,19 +9,19 @@
 ## Rules
 
 **The command**
-R1. `overlap` accepts `--ai` (an id from `IAS`, today `claude`, `cursor` and `codex`, or `all`; without it, the present AIs) and `--folder <path>`. It takes no positional argument (like `context`, `core/cli-commands.md` R8) and no other flag. It only reads: it does not write, makes no network request, does not ask and exits with 0 even with findings. A `--folder` that is not a folder gives an error and exit 1; an invalid `--ai` follows `lerIa`.
+R1. `overlap` accepts `--ai` (an id from `AIS`, today `claude`, `cursor` and `codex`, or `all`; without it, the present AIs) and `--folder <path>`. It takes no positional argument (like `context`, `core/cli-commands.md` R8) and no other flag. It only reads: it does not write, makes no network request, does not ask and exits with 0 even with findings. A `--folder` that is not a folder gives an error and exit 1; an invalid `--ai` follows `readAi`.
 R2. With no AI present, it shows the `context` warning and exits with 0.
 
 **Where it looks**
 R3. Projects read, in order and without repeating: the current folder and the `projects` keys of `.claude.json` (`pastasClaude`, which respects `CLAUDE_CONFIG_DIR`) that are folders. With `--folder`, only that folder and each of its direct subfolders, except the ones starting with `.` and `node_modules`. The home folder is never a project. At most 200: the rest is left out and the terminal says how many.
-R4. Each project goes through each AI's `inventario`, with `amb.projeto` equal to the folder, and only items of `escopo` `projeto` are included. The machine-wide ones come from a read with `projeto: null`, only those of `escopo` `usuario`. The types `skill`, `agente`, `comando` and `mcp` are included, enabled or disabled. Left out: what is in the library (`naBiblioteca`), plugins, rules, instructions and what `protegido` marks.
+R4. Each project goes through each AI's `inventory`, with `environment.project` equal to the folder, and only items of `escopo` `projeto` are included. The machine-wide ones come from a read with `projeto: null`, only those of `escopo` `usuario`. The types `skill`, `agente`, `comando` and `mcp` are included, enabled or disabled. Left out: what is in the library (`naBiblioteca`), plugins, rules, instructions and what `isProtected` marks.
 R5. The analysis is per AI: items from different AIs never form a group. Two items with the same real path (symbolic link, a project that is the global folder itself) count as one.
 
 **Comparing**
 R6. The content becomes a SHA-256. Skill: the folder's files, except names starting with `.` and `node_modules`, by relative path in order and by bytes. Agent and command: the file. Connector: the `descricao` (command, arguments or address); `env`, `headers` and tokens are never read. A `.md .txt .py .js .mjs .ts .sh .ps1 .json .yaml .yml .html .css .csv` file counts without BOM and with CRLF equal to LF. A skill with more than 200 files or 5 MiB is `comparavel: false`.
 R7. `copia`: same type and same `nome` (case-insensitive) in 2 or more places, all `comparavel` and with equal content.
 R8. `versoes`: same type and name in 2 or more places, with different content or some not `comparavel`. Each item carries `mtime` (the largest of its files; `null` for a connector). `maisNovo` is the one with the largest `mtime` (tie: the first by path). `diferem`, per item, lists the files (relative path) that are missing on one side or differ from the `maisNovo`; for a connector, the two `descricao`.
-R9. `parecidos`: types `skill`, `agente` and `comando`, different names, each `descricao` with 8 or more `termos` (`packages/core/src/controlador/ranking.ts:33`, no repeats) and a Jaccard of 0.6 or more. Connector: different names and the same `descricao`. The group is the set linked by these pairs and carries all items of those names; `similaridade` is the smallest Jaccard between two names of the group (1 for a connector). It also applies to items in the same place.
+R9. `parecidos`: types `skill`, `agente` and `comando`, different names, each `descricao` with 8 or more `termos` ([specialist-context ranking.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/controller/ranking.ts), no repeats) and a Jaccard of 0.6 or more. Connector: different names and the same `descricao`. The group is the set linked by these pairs and carries all items of those names; `similaridade` is the smallest Jaccard between two names of the group (1 for a connector). It also applies to items in the same place.
 
 **Cost and usage**
 R10. The item's `custo` is the inventory's `custo` (or `tokens`, without it). The global conversation loads the machine's enabled items; a project's conversation, those plus the project's enabled ones. The group's `sobra` is the largest, among these conversations, of (sum of the `custo` of the group items it loads) minus (the largest of them); it is 0 when it loads only one. A disabled item weighs nothing.
@@ -34,11 +34,11 @@ R14. Groups ordered by larger `sobra`, then `copia`, `versoes`, `parecidos`, the
 
 ## Files
 
-- `packages/core/src/controlador/sobreposicao.ts` (new) — pure, runs in the browser: types, `copia`, `versoes`, `parecidos`, `sobra` and `sugestao` (R7 to R10, R12, R14)
-- `packages/core/src/node/controlador/sobreposicao.ts` (new) — `analisarSobreposicao({ home, env, os, ias, pasta, agora })`: finds projects, calls `criarControlador` per project, computes the SHA-256 and the `mtime` (R3 to R6, R8, R13)
-- `packages/core/src/node/controlador/uso.ts` (new) — reads `usage.json` by key and day (R11); it is the file that `planned/advisor.md` R11 creates (it comes first); this spec extends it
-- `packages/core/src/node/controlador/controlador.ts:139` — `universo`, base of the read (R4)
-- `packages/cli/src/commands/overlap.ts` (new) — the command and the text (R1, R2, R14); `packages/cli/src/args.ts:15` — the command; `:29` — `folder` flag; `:62` — `folder` value; `:68` — command flags; `packages/cli/src/run.ts:54` — dispatch; `packages/cli/src/help.ts:30` — help
+- `specialist-context: src/core/controller/sobreposicao.ts` (new) — pure, runs in the browser: types, `copia`, `versoes`, `parecidos`, `sobra` and `sugestao` (R7 to R10, R12, R14)
+- `specialist-context: src/core/node/controller/sobreposicao.ts` (new) — `analisarSobreposicao({ home, env, os, ias, pasta, agora })`: finds projects, calls `createController` per project, computes the SHA-256 and the `mtime` (R3 to R6, R8, R13)
+- `specialist-context: src/core/node/controller/uso.ts` (new) — reads `usage.json` by key and day (R11); it is the file that `planned/advisor.md` R11 creates (it comes first); this spec extends it
+- [specialist-context controller.ts:159](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/controller.ts#L159) — `items`, base of the read (R4)
+- `packages/cli/src/commands/overlap.ts` (new) — the command and the text (R1, R2, R14); `packages/cli/src/args.ts:15` — the command; `:29` — `folder` flag; `:62` — `folder` value; `:68` — command flags; `packages/cli/src/run.ts:55` — dispatch; `packages/cli/src/help.ts:30` — help
 - Specs that change together: `core/cli-commands.md` R1, R3, R8 and R14; `manager/usage.md` gains this read in Files. `manager/scan-installed.md` and `core/controller-library.md` do not change.
 
 ## Tests
@@ -51,12 +51,12 @@ R14. Groups ordered by larger `sobra`, then `copia`, `versoes`, `parecidos`, the
 
 ## Known failures
 
-- Nothing compares items today: two items with the same id only get the suffix `#2` (`packages/core/src/node/controlador/controlador.ts:146-151`), and a project item gets the same id in any project (`packages/core/src/node/controlador/adaptador.ts:64`), which is why the group keeps the project folder separately.
+- Nothing compares items today: two items with the same id only get the suffix `#2` ([specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/controller.ts)), and a project item gets the same id in any project ([specialist-context adapter.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/adapter.ts)), which is why the group keeps the project folder separately.
 - The manager only sees the global folder: project skills and connectors do not show up (`apps/manager/src/agent/scanner.ts:76`, `manager/scan-installed.md`, Known failures).
 - Usage is by name, without place (`apps/manager/src/agent/usage.ts:35`): two copies with the same name cannot be told apart by usage.
 - suspected: `sobra` counts both copies with the same name as loaded; if the AI uses only one, it is a ceiling, not the actual spend.
 - suspected: `mtime` changes when the folder is copied, so `maisNovo` is a hint, not proof of version.
-- suspected: a connector's `descricao` joins command and arguments (`packages/core/src/node/controlador/adaptador.ts:211`); a secret in a separate argument (`--token abc`) is not seen by R13.
-- An agent or command in a subfolder beyond the 4th level is not seen (`packages/core/src/node/controlador/arquivos.ts:195`). Each worktree folder of the same repository counts as a project.
+- suspected: a connector's `descricao` joins command and arguments ([specialist-context adapter.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/adapter.ts)); a secret in a separate argument (`--token abc`) is not seen by R13.
+- An agent or command in a subfolder beyond the 4th level is not seen ([specialist-context files.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/files.ts)). Each worktree folder of the same repository counts as a project.
 - Outside this spec: applying the consolidation (removing or moving a project folder, with confirmation in the window), a screen in the manager and a tool in the MCP connector. Owner: its own spec.
 - Outside this spec: copies across different AIs (each AI needs its own), a plugin skill against a standalone skill, and Cursor and Codex projects that Claude Code never opened (they only get in through the current folder or `--folder`).

@@ -4,10 +4,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { COMMANDS, flagName, lookUp, parseArgs, UsageError, type Command } from '../src/args.ts'
 import { AGENT_ACTIONS } from '../src/commands/agent.ts'
-import { LIBRARY_ACTIONS, biblioteca } from '../src/commands/biblioteca.ts'
-import { PROFILE_ACTIONS } from '../src/commands/perfil.ts'
+import { LIBRARY_ACTIONS, library } from '../src/commands/library.ts'
+import { PROFILE_ACTIONS } from '../src/commands/profile.ts'
 import { PRO_ACTIONS } from '../src/commands/pro.ts'
-import { lerIa } from '../src/controlador.ts'
+import { readAi } from '../src/context-controller.ts'
 import { printHelp } from '../src/help.ts'
 import { LEGACY_AGENT_ACTIONS, LEGACY_AI_VALUES, LEGACY_COMMANDS, LEGACY_FLAGS, LEGACY_LIBRARY_ACTIONS, LEGACY_PROFILE_ACTIONS, LEGACY_PRO_ACTIONS } from '../src/legacy-names.ts'
 import { run } from '../src/run.ts'
@@ -92,8 +92,8 @@ describe('the Portuguese names map to the English ones', () => {
   })
 
   it('--ai todas is --ai all', () => {
-    expect(lerIa('todas')).toBe('all')
-    expect(lerIa('TODAS')).toBe('all')
+    expect(readAi('todas')).toBe('all')
+    expect(readAi('TODAS')).toBe('all')
   })
 
   it('what the 3.2.0 shortcuts and installers run still parses: abrir, agente iniciar --fundo, agente configurar --sem-inicio, abrir --sem-janela, agente remover --tudo', () => {
@@ -150,7 +150,7 @@ describe('the Portuguese names are hidden', () => {
       expect(oldNamesIn(lines.join('\n')), argv.join(' ')).toEqual([])
     }
     // The library refuses an unknown action before reading anything: the fake controller is empty.
-    const refusal = await biblioteca({} as never, ['xyz'], {}).catch((e: unknown) => e)
+    const refusal = await library({} as never, ['xyz'], {}).catch((e: unknown) => e)
     expect(refusal).toBeInstanceOf(UsageError)
     expect(oldNamesIn((refusal as Error).message)).toEqual([])
   })
