@@ -1,7 +1,9 @@
+import { PathText } from '../../components/Blocks'
 import { Button } from '../../components/Button'
-import { Modal, ModalFooter, ModalHeader } from '../../components/Modal'
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { nameOf, removeNote } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { agentLabel } from '../usage/AgentList'
 
 /** Confirm before removing: says what happens to each item type. */
 export function RemoveModal({ entryKey }: { entryKey: string }) {
@@ -19,6 +21,28 @@ export function RemoveModal({ entryKey }: { entryKey: string }) {
       <ModalFooter>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
         <Button variant="solidDanger" onClick={() => void a.remove(e.key)}>
+          {t('a.remove')}
+        </Button>
+      </ModalFooter>
+    </Modal>
+  )
+}
+
+/** Confirm before moving an agent's file to the trash, with the file's path (usage.md R21). */
+export function RemoveAgentModal({ name }: { name: string }) {
+  const { t } = useI18n()
+  const a = useActions()
+  const src = useUi((s) => s.agentSources[name])
+  if (!src?.path) return null
+  return (
+    <Modal labelledBy="rma-h" width={520} onClose={a.closeModal}>
+      <ModalHeader id="rma-h" title={t('ua.rmTitle', agentLabel(name, src))} sub={t('ua.rmText')} />
+      <ModalBody>
+        <PathText>{src.path}</PathText>
+      </ModalBody>
+      <ModalFooter>
+        <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
+        <Button variant="solidDanger" icon="trash" onClick={() => void a.removeAgent(name)}>
           {t('a.remove')}
         </Button>
       </ModalFooter>

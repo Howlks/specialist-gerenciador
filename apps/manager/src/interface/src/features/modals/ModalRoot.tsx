@@ -3,7 +3,7 @@ import { PlanModal } from '../plan/PlanModal'
 import { WebModal } from '../web/WebModal'
 import { RollbackModal } from '../versions/Versions'
 import { BulkModal } from './BulkModal'
-import { EraseModal, RemoveModal } from './ConfirmModals'
+import { EraseModal, RemoveAgentModal, RemoveModal } from './ConfirmModals'
 
 /** The confirmation window open now, if any. */
 export function ModalRoot() {
@@ -14,5 +14,6 @@ export function ModalRoot() {
   if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
   if (modal.type === 'rollback') return <RollbackModal entryKey={modal.key} />
   if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} from={modal.from} />
+  if (modal.type === 'removeAgent') return <RemoveAgentModal name={modal.name} />
   return <EraseModal />
 }

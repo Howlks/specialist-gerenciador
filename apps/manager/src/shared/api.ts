@@ -3,6 +3,8 @@
 import type { Catalog } from './catalog.ts'
 import type {
   AccountState,
+  AgentRemoval,
+  AgentSource,
   AppUpdateState,
   BootData,
   Changelog,
@@ -72,6 +74,10 @@ export interface SaCalls {
   trashInfo(): Promise<OwnTrashInfo>
   /** Deletes for good what is in the app's own trash; returns what is left. */
   emptyTrash(): Promise<OwnTrashInfo>
+  /** Where each agent of the usage log comes from (usage.md R19), resolved in the agent. */
+  agentSources(names: string[]): Promise<AgentSource[]>
+  /** Moves the user's or the project's file of this agent to the trash; the agent finds the file itself (usage.md R21). */
+  removeAgent(name: string): Promise<AgentRemoval>
 }
 
 export interface SaEvents {
@@ -105,7 +111,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   pickFolder: true, decode: true, dismissRequest: true, webList: true, webExport: true, webForget: true,
   updateCheck: true, updateDownload: true, updateInstall: true,
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
-  revokeWindows: true, trashInfo: true, emptyTrash: true,
+  revokeWindows: true, trashInfo: true, emptyTrash: true, agentSources: true, removeAgent: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

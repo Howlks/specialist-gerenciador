@@ -51,6 +51,7 @@ function controller() {
     pendingRequest: null as unknown,
     entryByKey: (k: string) => (k === plugin.key ? plugin : null),
     entries: [plugin],
+    agentSources: (names: string[]) => (efeitos.push('agentSources'), names.map((name) => ({ name, kind: 'user', path: '/casa/.claude/agents/' + name + '.md' }))),
     rescan: async () => void efeitos.push('rescan'),
     // Like the real one: it only stores (and says it stored) when some id exists in the catalog.
     handleRequest: (...a: unknown[]) => {
@@ -288,6 +289,7 @@ describe('window confirmation', () => {
       ['pickFolder', []],
       ['revokeWindows', []],
       ['emptyTrash', []],
+      ['removeAgent', ['mine']],
     ]
     for (const [method, args] of attempts) {
       const r = await call(method, args)

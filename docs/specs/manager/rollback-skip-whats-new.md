@@ -42,7 +42,7 @@ R24. The GitHub API is called without a token (reading the user's credential is 
 - `apps/manager/src/agent/versions.ts:181` — write and the stored failure; `:222` — the saved one equal to the one in use leaves (R10); `:354` — job warning step
 - `apps/manager/src/agent/versions.ts:315` — what's new
 - `apps/manager/src/agent/rpc.ts:155` — the `rollback`, `ignoreVersion`, `changelog` calls
-- `apps/manager/src/agent/controller.ts:241` — after the job: removes the used version and checks again; `:107` — on every read, the saved one equal to the one in use leaves (R10); `apps/manager/src/agent/jobs.ts:273` — the job cancelled in the queue also goes through the end
+- `apps/manager/src/agent/controller.ts:245` — after the job: removes the used version and checks again; `:107` — on every read, the saved one equal to the one in use leaves (R10); `apps/manager/src/agent/jobs.ts:273` — the job cancelled in the queue also goes through the end
 - `apps/manager/src/interface/src/features/versions/Versions.tsx:14` — what's new, actions in the drawer and roll back modal
 - `apps/manager/src/interface/src/request-from-url.ts:25` — `?rollback=` link
 

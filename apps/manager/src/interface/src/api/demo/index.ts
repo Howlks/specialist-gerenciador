@@ -6,9 +6,9 @@ import catalogJson from '@repo/catalog/catalog.json'
 import desktopPkg from '@repo/apps/manager/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
 import type { Catalog } from '../../../../shared/catalog'
-import type { AccountState, AppUpdateState, Entry, Lang, Registry, ScanState, WebRecord } from '../../../../shared/types'
+import type { AccountState, AgentSource, AppUpdateState, Entry, Lang, Registry, ScanState, WebRecord } from '../../../../shared/types'
 import { createDemoAccount } from './account'
-import { browserLang, browserOS, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
+import { browserLang, browserOS, demoAgentFiles, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
 import { createDemoJobs, demoPlan } from './jobs'
 import { demoChangelog, demoPrevious } from './versions'
 
@@ -36,6 +36,7 @@ export function createDemoApi(): SaApi {
   const entries: Entry[] = demoEntries(byId, os, paths)
   const statuses = demoStatuses(entries, settings.lastCheck || '')
   const usage = demoUsage()
+  const agentFiles = demoAgentFiles(paths)
   const hw = demoHardware(os)
   // The GPU entered in My PC on top of the sample one, as the agent does.
   const withGpu = () => (settings.placa && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.placa) } : hw)
@@ -207,6 +208,26 @@ export function createDemoApi(): SaApi {
     revokeWindows: async () => 0,
     trashInfo: async () => ({ items: 0, bytes: 0 }),
     emptyTrash: async () => ({ items: 0, bytes: 0 }),
+    // The same order as the agent's (usage.md R19), over the sample: plugin prefix, files, inventory, Claude Code's own.
+    agentSources: async (names) =>
+      names.map((name): AgentSource => {
+        const plugins = entries.filter((e) => e.source === 'plugin')
+        const colon = name.indexOf(':')
+        if (colon > 0) {
+          const e = plugins.find((x) => x.id.split('@')[0] === name.slice(0, colon))
+          return e ? { name, kind: 'plugin', key: e.key } : { name, kind: 'missing' }
+        }
+        const f = agentFiles[name]
+        if (f) return { name, ...f }
+        const e = plugins.find((x) => x.inventory?.agents.includes(name))
+        if (e) return { name, kind: 'plugin', key: e.key }
+        return { name, kind: ['general-purpose', 'Explore', 'Plan', 'statusline-setup', 'output-style-setup', 'claude-code-guide'].includes(name) ? 'builtin' : 'missing' }
+      }),
+    removeAgent: async (name) => {
+      const ok = !!agentFiles[name]
+      delete agentFiles[name]
+      return { ok, kept: null }
+    },
     ...account.calls,
     on(ev, fn) {
       const list = (listeners[ev] ||= []) as ((d: SaEvents[typeof ev]) => void)[]

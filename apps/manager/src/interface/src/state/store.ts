@@ -3,6 +3,7 @@ import { fromParams, emptyFilter, type Filter } from '@specialist-agent/core/fil
 import type { Catalog, CatalogItem } from '../../../shared/catalog'
 import type {
   AccountState,
+  AgentSource,
   AppUpdateState,
   BootData,
   Feed,
@@ -34,6 +35,7 @@ type Modal =
   | { type: 'rollback'; key: string; request?: boolean }
   | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean }
   | { type: 'erase' }
+  | { type: 'removeAgent'; name: string }
 
 type DrawerTarget = { key: string } | { id: string }
 
@@ -83,6 +85,8 @@ export interface UiState {
   /** Token cost of each item (null = loading). */
   details: Readonly<Record<string, { tokens: number | null } | null>>
   web: WebRecord[]
+  /** Where each agent of the Usage screen comes from, by name (usage.md R19). */
+  agentSources: Readonly<Record<string, AgentSource>>
   /** Items that were just enabled or disabled, before the job arrives. */
   pending: ReadonlySet<string>
   toasts: Toast[]
@@ -160,6 +164,7 @@ export function initialState(b: BootData): UiState {
     preHelp: new Set(),
     details: {},
     web: [],
+    agentSources: {},
     pending: new Set(),
     toasts: [],
     update: b.update,

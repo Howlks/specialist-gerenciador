@@ -301,6 +301,16 @@ export function createRpc(d: RpcDeps) {
     // The app's own trash: reading the size is free; emptying deletes for good, so only with the key, after the window's confirmation.
     trashInfo: async () => c.ownTrash.info(),
     emptyTrash: async () => (inWindow(null), c.ownTrash.empty()),
+    // Where each agent of the usage log comes from: names, kinds and paths, never the content of a file (usage.md R19).
+    agentSources: async (names) => c.agentSources(stringList(names, 50)),
+    // The window sends the name, never a path: the agent finds the file again and only moves its own find to the trash (usage.md R21).
+    removeAgent: async (name) => {
+      inWindow(null)
+      const [found] = c.agentSources([text(name, 200)])
+      if (!found?.path || (found.kind !== 'user' && found.kind !== 'project')) return { ok: false, kept: null }
+      const r = await d.system.trash(found.path).catch(() => false as const)
+      return { ok: r !== false, kept: typeof r === 'string' ? r : null }
+    },
   }
 
   const methods = new Set(Object.keys(handlers))

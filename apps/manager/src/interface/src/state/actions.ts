@@ -105,6 +105,13 @@ export function createActions(store: Store, api: SaApi) {
     }
   }
 
+  /** Asks the agent where these agents come from (usage.md R19). Without an answer the rows keep what they had. */
+  async function loadAgentSources(names: string[]) {
+    if (!names.length) return
+    const list = await api.agentSources(names).catch(() => null)
+    if (list) set((s) => ({ agentSources: { ...s.agentSources, ...Object.fromEntries(list.map((x) => [x.name, x])) } }))
+  }
+
   function applyScan(scan: ScanState | null | undefined) {
     if (!scan) return
     set((s) => ({
@@ -293,6 +300,17 @@ export function createActions(store: Store, api: SaApi) {
     })(),
     /** "Ver a lista agora": hides the first check panel until this check ends (applyScan shows it again for the next one). */
     hideCheckPanel: () => set({ checkPanelHidden: true }),
+    loadAgentSources,
+    askRemoveAgent: (name: string) => set({ modal: { type: 'removeAgent', name } }),
+    /** After the confirmation: the agent finds the file again and moves it to the trash (usage.md R21). */
+    async removeAgent(name: string) {
+      const r = await orWarning(api.removeAgent(name))
+      // Without the window key the call comes back empty: the banner already says how to confirm.
+      if (!r) return
+      set({ modal: null })
+      toast(r.ok ? (r.kept ? tr()('ua.kept', r.kept) : tr()('ua.removed')) : tr()('ua.removeFail'))
+      await loadAgentSources([name])
+    },
   }
 }
 
