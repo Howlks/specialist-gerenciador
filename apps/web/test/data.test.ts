@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { checkSupportConfig, generateData, main, npmVersion, readInputs } from '../../../scripts/data.mjs'
+import { checkPixFields, checkSupportConfig, generateData, main, npmVersion, readInputs } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, checkSalesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
@@ -114,6 +114,16 @@ describe('data build', () => {
     expect(checkSalesConfig(read('data/config.json'), read('data/cursos.json'))).toEqual([])
     const base = { catalogo: { itens: [], pacotes: [] }, estatisticas: {}, config: { pro: { ligado: true } } }
     expect(() => generateData(base as never)).toThrow(/pro\.ligado/)
+  })
+  it('a Pix name over 25 characters or a city over 15 stops the build instead of being cut (support R6)', () => {
+    expect(checkPixFields({ pix: { nome: 'Herbert Vicente Cotta Julio' } })).toEqual([expect.stringContaining('has 27')])
+    expect(checkPixFields({ pix: { cidade: 'Sao Jose dos Campos' } })).toEqual([expect.stringContaining('apoio.pix.cidade')])
+    // Accents and characters the code drops do not count.
+    expect(checkPixFields({ pix: { nome: 'José Antônio da Conceição', cidade: 'São Paulo' } })).toEqual([])
+    expect(checkPixFields(undefined)).toEqual([])
+    expect(checkPixFields(read('data/config.json').apoio)).toEqual([])
+    const base = { catalogo: { itens: [], pacotes: [] }, estatisticas: {}, config: { apoio: { pix: { chave: 'apoio@example.org', nome: 'Herbert Vicente Cotta Julio' } } } }
+    expect(() => generateData(base as never)).toThrow(/apoio\.pix\.nome/)
   })
   it('npm: only version 3 or newer counts; without internet it is "not published"', async () => {
     const response = (version: string) => (async () => new Response(JSON.stringify({ version }))) as unknown as typeof fetch

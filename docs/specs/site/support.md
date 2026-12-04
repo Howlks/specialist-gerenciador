@@ -12,7 +12,7 @@ R2. With no support turned on (`hasSupport` false), the top button, the home ban
 R3. The `/support` page always exists. What is not turned on shows as "em breve" ("Coming soon"), with no broken link.
 R4. `/support` is the only page where the text "em breve" can appear.
 R5. Pix: the site builds the "copia e cola" (BR Code) with a CRC16 at the end. There is no server.
-R6. Pix name with up to 25 characters and city with up to 15, without accents, in uppercase, with no character outside `[A-Za-z0-9 .-]`. Empty ones become `APOIO` and `BRASIL`.
+R6. Pix name with up to 25 characters and city with up to 15, without accents, in uppercase, with no character outside `[A-Za-z0-9 .-]`. Empty ones become `APOIO` and `BRASIL`. A longer name or city stops the data build, which asks for an abbreviation, so the code never cuts a word (`checkPixFields`). The bank app shows the payer the full name registered for the key anyway; today the config has "Herbert V Cotta Julio".
 R7. The QR code is generated with the local library `/vendor/qrcode.js`, loaded on demand: in the window, when it opens; on `/support`, when the page opens, if Pix is turned on.
 R8. If the QR is not generated, the copy code is still available.
 R9. In Portuguese, Pix comes first. In English, GitHub Sponsors. This holds on the page and in the window.
@@ -38,7 +38,7 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - `apps/web/src/features/layout/Footer.tsx:41` — fixed link to `/support`
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — drawer affiliates
 - `apps/web/src/lib/config.ts:86` — `hasSupport`
-- `scripts/data.mjs:41` — `checkSupportConfig`, the Pix key check at build time
+- `scripts/data.mjs:41` — `checkSupportConfig`, the Pix key check at build time; `:125` — `checkPixFields`, the name and city length (R6)
 - `apps/web/src/lib/external-scripts.ts:40` — local QR code and `copiar`
 
 ## Tests

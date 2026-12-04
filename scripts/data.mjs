@@ -64,7 +64,7 @@ const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + err
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
 export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, agora = new Date() }) {
-  const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos), ...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkSalesConfig(config, cursos)];
+  const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos), ...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkPixFields(config.apoio), ...checkSalesConfig(config, cursos)];
   if (errors.length) throw problems(errors);
   const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config });
   const coreErrors = validateCoreCatalog(publicCatalog).map((e) => `catálogo público (validação do core): ${e}`);
@@ -116,3 +116,19 @@ export async function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();
+
+/**
+ * The Pix standard (BR Code) holds up to 25 characters for the name and 15 for the city, counted after the same cleaning
+ * as apps/web/src/features/support/pix.ts. A longer value would be cut in the middle of a word without warning, so the
+ * build stops and asks for an abbreviation (support R6).
+ */
+export function checkPixFields(apoio) {
+  const pix = apoio && typeof apoio === "object" && apoio.pix && typeof apoio.pix === "object" ? apoio.pix : {};
+  const clean = (v) => (typeof v === "string" ? v : "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 .-]/g, "").trim();
+  const errors = [];
+  for (const [field, max, hint] of [["nome", 25, 'abbreviate a middle name, as in "Herbert V Cotta Julio"'], ["cidade", 15, "abbreviate it"]]) {
+    const value = clean(pix[field]);
+    if (value.length > max) errors.push(`apoio.pix.${field}: the Pix standard holds ${max} characters and "${value}" has ${value.length}; ${hint}.`);
+  }
+  return errors;
+}
