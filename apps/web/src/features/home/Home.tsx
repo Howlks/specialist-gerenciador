@@ -1,6 +1,6 @@
 'use client'
-// The home page: hero with "find your pack", the AIs it works with, the two quick cards and the showcases
-// (app, requests for the AI, packs, trust, highlights, terminal, community, questions).
+// The home page: hero with the example conversation, the AIs it works with, the browse block, the 3 steps and the
+// showcases (requests for the AI, one click, packs, trust, highlights, community), questions and the closing band.
 import Link from 'next/link'
 import { PACKS } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -13,16 +13,14 @@ import { PackCard } from '../packs/PackCard'
 import { ThemeChips, useSelectedTheme } from '../packs/ThemeChips'
 import { WhyTrust } from '../security/WhyTrust'
 import { WhyManager } from '../one-click/WhyManager'
-import { InstallCard } from './InstallCard'
-import { quickClasses as q } from './QuickCard'
-import { PCCard } from './PCCard'
 import { AiStrip } from './AiStrip'
-import { AppBanner } from './AppBanner'
 import { AskYourAi } from './AskYourAi'
+import { Browse } from './Browse'
+import { CtaBand } from './CtaBand'
 import { Faq } from './Faq'
 import { Hero } from './Hero'
 import { Highlights } from './Highlights'
-import { Terminal } from './Terminal'
+import { Steps } from './Steps'
 
 function HomePacks() {
   const T = useT()
@@ -44,24 +42,21 @@ export function Home() {
     <div className="screen">
       <Hero />
       <AiStrip />
-      <div className={q.row}>
-        <PCCard />
-        <InstallCard />
-      </div>
-      <AppBanner />
-      <AskYourAi />
+      <Browse />
+      <Steps />
       <WhyManager id="homeOneClick" />
       <HomePacks />
+      <AskYourAi />
       <WhyTrust />
       <Highlights />
-      <Terminal />
       {COMMUNITY_PACKS.length > 0 && (
         <Section id="homeCommunity" title={T.t('home.commH')} sub={T.t('home.commSub')} action={<Link className="link" href="/packs">{T.t('home.commAll')}</Link>}>
           <Community limit={4} />
         </Section>
       )}
-      <Faq />
       <SupportBanner />
+      <Faq />
+      <CtaBand />
     </div>
   )
 }

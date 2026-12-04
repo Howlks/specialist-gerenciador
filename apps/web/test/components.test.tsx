@@ -8,9 +8,9 @@ import { Rich } from '@/lib/i18n/Rich'
 import { Drawer } from '@/components/Drawer'
 import { ItemCard } from '@/features/catalog/ItemCard'
 import { Header } from '@/features/layout/Header'
-import { AppBanner } from '@/features/home/AppBanner'
-import { InstallCard } from '@/features/home/InstallCard'
-import { Terminal } from '@/features/home/Terminal'
+import { CtaBand } from '@/features/home/CtaBand'
+import { Hero } from '@/features/home/Hero'
+import { Steps } from '@/features/home/Steps'
 import { MySetup } from '@/features/setup/MySetup'
 import { Scripts } from '@/features/setup/Scripts'
 import { ScriptItem, scriptSystem } from '@/features/drawer/ScriptItem'
@@ -212,23 +212,23 @@ describe('Explore', () => {
 
 describe('no "em breve": what appears depends on the config', () => {
   const withAgent = buildPublicConfig({ marca: { url: 'https://specialistagent.com.br' }, app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
-  it('without a published agent: no install command, manager banner or "em breve"', () => {
-    const { container } = render(<Providers><InstallCard /><AppBanner /><Terminal /></Providers>)
+  it('without a published agent: no install command, install button or "em breve"', () => {
+    const { container } = render(<Providers><Hero /><Steps /></Providers>)
     expect(container.textContent).not.toMatch(/em breve|coming soon|Instalar o Specialist Agent|install\.ps1|instalar\.ps1/i)
     expect(screen.getByRole('link', { name: 'Ir para Meu setup' })).toBeTruthy()
     expect(container.textContent).not.toContain('npx specialist-agent')
   })
   it('with a published agent: the install command and the button appear', () => {
-    const { container } = render(<Providers config={withAgent}><InstallCard /><AppBanner /></Providers>)
+    const { container } = render(<Providers config={withAgent}><Hero /><Steps /></Providers>)
     expect(screen.getAllByText(/Instalar o Specialist Agent/).length).toBeGreaterThan(0)
     expect(container.textContent).toMatch(/irm https:\/\/specialistagent\.com\.br\/install\.ps1 \| iex|curl -fsSL https:\/\/specialistagent\.com\.br\/install\.sh \| sh/)
     expect(screen.getAllByRole('link', { name: /Abrir o gerenciador/ })[0]!.getAttribute('href')).toBe('http://127.0.0.1:47821/')
   })
   it('npx only with version 3 on npm; Pro never appears for sale', () => {
-    const { container } = render(<Providers config={buildPublicConfig({ pro: { proUrl: 'https://pro.example', proPreco: 'R$ 29' } }, { versao: '3.0.0' })}><Terminal /></Providers>)
-    expect(container.textContent).toContain('npx specialist-agent install agentes-jogo')
+    const { container } = render(<Providers config={buildPublicConfig({ pro: { proUrl: 'https://pro.example', proPreco: 'R$ 29' } }, { versao: '3.0.0' })}><Steps /><CtaBand /></Providers>)
+    expect(container.textContent).toContain('npx specialist-agent')
     expect(container.textContent).not.toMatch(/specialist-agent (?:catalogo|instalar)/)
-    expect(container.textContent).not.toMatch(/Pro|R\$ 29/)
+    expect(container.textContent).not.toMatch(/\bPro\b|R\$ 29/)
     expect(container.querySelector('a[href="https://pro.example"]')).toBeNull()
   })
   it('footer without "Anuncie aqui" and with the link to the support page', () => {
