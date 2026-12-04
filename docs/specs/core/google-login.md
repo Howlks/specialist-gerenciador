@@ -15,30 +15,30 @@ R3. Errors have a code (`AccountError.code`): `signed-out`, `canceled`, `timeout
 **Manager (Node)**
 R4. Opens the default browser. Google returns to `http://127.0.0.1:<free port>`.
 R5. Uses PKCE with `S256`.
-R6. Keeps the refresh token and the user in a "vault" that the caller provides. The access token stays only in memory. `usuario()` reads the account from the vault, without going to the internet.
+R6. Keeps the refresh token and the user in a "vault" that the caller provides. The access token stays only in memory. `user()` reads the account from the vault, without going to the internet.
 R7. `token()` returns the token from memory only if `expiraEm - 60_000 > agora()`. With no token in memory, with 60 s or less to expire, or with `token(true)`, it renews through the refresh token.
 R8. A renewal with the error `signed-out` clears the vault.
-R9. `sair` revokes the refresh token and clears the vault. `esquecer` clears the vault and the token in memory without revoking: revocation cuts the app's access to the account on every computer. The manager's "Sair" (Sign out) uses `esquecer`; only "Apagar meus dados do Drive" (Delete my data from Drive) uses `sair` (`manager/google-account.md` R3). `cancelar` ends a sign-in in progress, and `entrar()` also cancels the previous one before starting.
+R9. `signOut` revokes the refresh token and clears the vault. `forget` clears the vault and the token in memory without revoking: revocation cuts the app's access to the account on every computer. The manager's "Sair" (Sign out) uses `forget`; only "Apagar meus dados do Drive" (Delete my data from Drive) uses `signOut` (`manager/google-account.md` R3). `cancel` ends a sign-in in progress, and `signIn()` also cancels the previous one before starting.
 R10. The client ID comes from `conta.googleClientIdDesktop` in the config; the installed-app secret comes only from the build variable `SA_GOOGLE_DESKTOP_SECRET`.
 
 **Site (browser)**
 R11. Loads Google Identity Services and asks for the token in a popup, with the hint of the last e-mail.
-R12. Keeps `usuario`, `accessToken` and `expiraEm` in `localStorage`, in plain text: the token lasts about one hour and only reaches the app's folder on Drive (R1), and there is no server to keep it. Without storage, the session only lasts in the tab.
+R12. Keeps `user`, `accessToken` and `expiresAt` in `localStorage`, in plain text: the token lasts about one hour and only reaches the app's folder on Drive (R1), and there is no server to keep it. Without storage, the session only lasts in the tab.
 R13. There is no refresh token on the site: an expired session requires signing in again.
-R14. `aoMudar` notifies when the session changes, including from another tab. A session that reached the storage is read from it by `sessao()` and `token()`, so signing out in another tab ends it in this tab too; a session kept only in memory (R12) stays in its tab.
-R15. `sair` revokes the access token and clears the session.
+R14. `onChange` notifies when the session changes, including from another tab. A session that reached the storage is read from it by `session()` and `token()`, so signing out in another tab ends it in this tab too; a session kept only in memory (R12) stays in its tab.
+R15. `signOut` revokes the access token and clears the session.
 R16. Popup closed: error `canceled`. Popup blocked: error `denied`. Any other popup error: `google`. A token response with `access_denied` becomes `denied`; any other error, or a response without a token, becomes `google`.
 
 **Manager: return, timeouts and errors**
 R17. The return only counts with the request's `state`: a request to `127.0.0.1` without the right `state` is ignored and the sign-in keeps waiting. The return page, in pt or en, shows success or error. A path other than `/` gets 404.
-R18. The request to Google carries `access_type=offline` and `prompt=consent`. The sign-in waits up to 5 minutes (changeable through `tempoLimiteMs`); past that, error `timeout`.
+R18. The request to Google carries `access_type=offline` and `prompt=consent`. The sign-in waits up to 5 minutes (changeable through `timeoutMs`); past that, error `timeout`.
 R19. On the return, `access_denied` becomes `denied` and any other error becomes `google`. An exchange without `access_token` or without `refresh_token` becomes `google`. `invalid_grant` in the exchange becomes `signed-out`.
 R20. `createDesktopLogin` throws `config` without a client ID or without a secret. The agent hides the account if either one is missing.
 
 **Site: session and script**
-R21. The session only counts if `expiraEm - 60_000 > agora()`. Otherwise, `sessao()` returns null and `token()` fails with `signed-out`, but `ultimoUsuario()` still returns the last saved account.
-R22. Calling `entrar()` with a pending request rejects the previous request with `canceled`.
-R23. The Google script has 15 s to load. A failure or a timeout becomes `network`, and `preparar()` can try again.
+R21. The session only counts if `expiresAt - 60_000 > now()`. Otherwise, `session()` returns null and `token()` fails with `signed-out`, but `lastUser()` still returns the last saved account.
+R22. Calling `signIn()` with a pending request rejects the previous request with `canceled`.
+R23. The Google script has 15 s to load. A failure or a timeout becomes `network`, and `prepare()` can try again.
 
 **Common**
 R24. A network failure on a request becomes `network`. The account lookup with a 401 response becomes `signed-out`, and the photo only goes in if it starts with `https://`. The revocation ignores any failure: the local session is cleared anyway.

@@ -21,7 +21,7 @@ export interface PC {
   vram: string
   ram: string
   /** Free GB on disk; "" or missing = unknown. */
-  disco?: string
+  disk?: string
   /** Only the model, the same in both languages. */
   gpu: string
   lap: 0 | 1
@@ -33,13 +33,13 @@ export interface State {
   setup: string[]
   have: string[]
   pc: PC
-  termo: boolean
+  disclaimerAccepted: boolean
   notice: boolean
   os: '' | 'win' | 'mac'
   /** Explore filters, checked by the screen itself. */
   f: Record<string, unknown> | null
   lang: Language | ''
-  tema: string
+  theme: string
   incl: boolean
 }
 
@@ -49,12 +49,12 @@ const INITIAL_STATE: State = {
   setup: [],
   have: [],
   pc: EMPTY_PC,
-  termo: false,
+  disclaimerAccepted: false,
   notice: false,
   os: '',
   f: null,
   lang: '',
-  tema: '',
+  theme: '',
   incl: false,
 }
 
@@ -75,7 +75,7 @@ function clearPC(x: unknown): PC {
   const src = (['auto', 'manual', 'ia'] as const).find((s) => s === x.src) || ''
   const note = isObject(x.note) && typeof x.note.k === 'string' ? (x.note as unknown as PCNote) : ''
   const pc: PC = { os, brand, vram: text(x.vram), ram: text(x.ram), gpu: text(x.gpu), lap: x.lap ? 1 : 0, note, src }
-  if (/^[0-9]{1,5}$/.test(text(x.disco))) pc.disco = text(x.disco)
+  if (/^[0-9]{1,5}$/.test(text(x.disk))) pc.disk = text(x.disk)
   // GPU names saved by old versions, in Portuguese
   if (/^(Chip Apple|Intel integrada|Radeon integrada)$/.test(pc.gpu)) pc.gpu = ''
   else if (/\s*\(notebook\)$/.test(pc.gpu)) {
@@ -92,12 +92,12 @@ function clearState(raw: unknown): State {
     setup: idList(o.setup),
     have: idList(o.have),
     pc: clearPC(o.pc),
-    termo: !!o.termo,
+    disclaimerAccepted: !!o.disclaimerAccepted,
     notice: !!o.notice,
     os: o.os === 'mac' || o.os === 'win' ? o.os : '',
     f: isObject(o.f) ? o.f : null,
     lang: normLang(o.lang),
-    tema: text(o.tema),
+    theme: text(o.theme),
     incl: !!o.incl,
   }
 }

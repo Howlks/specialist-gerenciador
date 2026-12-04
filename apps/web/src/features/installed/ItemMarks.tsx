@@ -35,7 +35,7 @@ export function ItemMarks({ id, depois, semSetup }: { id: string; depois?: React
   const T = useT()
   const { setup } = useAppState()
   const info = useInstalled()(id)
-  const pcs = useAccount().computadoresCom(id)
+  const pcs = useAccount().computersWith(id)
   const inSetup = !semSetup && setup.includes(id)
   if (!inSetup && !info && !pcs.length && !depois) return null
   return (
@@ -50,7 +50,7 @@ export function ItemMarks({ id, depois, semSetup }: { id: string; depois?: React
       {pcs.length > 0 && (
         <span className={`${s.mk} ${s.pc}`} title={pcs.join(', ')}>
           <Icon nome="app" />
-          {pcs.length === 1 ? T.t('account.instaladoEm', { x: pcs[0] }) : T.t('account.instaladoEmN', { n: pcs.length })}
+          {pcs.length === 1 ? T.t('account.installedOn', { x: pcs[0] }) : T.t('account.installedOnCount', { n: pcs.length })}
         </span>
       )}
       {depois}

@@ -6,12 +6,12 @@ export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata'
 export const SCOPES = ['openid', 'email', 'profile', DRIVE_SCOPE] as const
 
 export const URLS = {
-  autorizar: 'https://accounts.google.com/o/oauth2/v2/auth',
+  authorize: 'https://accounts.google.com/o/oauth2/v2/auth',
   token: 'https://oauth2.googleapis.com/token',
-  revogar: 'https://oauth2.googleapis.com/revoke',
-  usuario: 'https://openidconnect.googleapis.com/v1/userinfo',
-  arquivos: 'https://www.googleapis.com/drive/v3/files',
-  envio: 'https://www.googleapis.com/upload/drive/v3/files',
+  revoke: 'https://oauth2.googleapis.com/revoke',
+  userInfo: 'https://openidconnect.googleapis.com/v1/userinfo',
+  files: 'https://www.googleapis.com/drive/v3/files',
+  upload: 'https://www.googleapis.com/upload/drive/v3/files',
   script: 'https://accounts.google.com/gsi/client',
 } as const
 
@@ -47,17 +47,17 @@ export async function request(f: typeof fetch, url: string, init?: RequestInit):
   try {
     return await f(url, init)
   } catch (e) {
-    throw new AccountError('network', e instanceof Error ? e.message : 'falha de rede')
+    throw new AccountError('network', e instanceof Error ? e.message : 'network failure')
   }
 }
 
 /** Name, e-mail and photo of the Google account. */
 export async function fetchUser(accessToken: string, f: typeof fetch = globalThis.fetch): Promise<User> {
-  const r = await request(f, URLS.usuario, { headers: { Authorization: `Bearer ${accessToken}` } })
-  if (r.status === 401) throw new AccountError('signed-out', 'token recusado', 401)
-  if (!r.ok) throw new AccountError('google', `userinfo respondeu ${r.status}`, r.status)
+  const r = await request(f, URLS.userInfo, { headers: { Authorization: `Bearer ${accessToken}` } })
+  if (r.status === 401) throw new AccountError('signed-out', 'token refused', 401)
+  if (!r.ok) throw new AccountError('google', `userinfo answered ${r.status}`, r.status)
   const d = (await r.json()) as { sub?: string; email?: string; name?: string; given_name?: string; picture?: string }
-  if (!d.sub) throw new AccountError('google', 'userinfo sem identificação')
+  if (!d.sub) throw new AccountError('google', 'userinfo without an id')
   const u: User = { id: d.sub, email: d.email || '', nome: d.name || d.given_name || d.email || 'Conta Google' }
   if (d.picture && /^https:\/\//.test(d.picture)) u.foto = d.picture
   return u
@@ -66,7 +66,7 @@ export async function fetchUser(accessToken: string, f: typeof fetch = globalThi
 /** Revokes the token at Google. Failures are ignored: what matters is deleting the local session. */
 export async function revoke(token: string, f: typeof fetch = globalThis.fetch): Promise<void> {
   try {
-    await f(URLS.revogar, {
+    await f(URLS.revoke, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ token }).toString(),

@@ -10,7 +10,7 @@ The user downloads a `.zip` or copies the script. Nothing is sent out.
 ## Rules
 
 R1. There is a script only for Windows (PowerShell) and Mac (bash). The system comes from `os` in the local state. There is no Linux script: with no `os` saved and a PC on Linux (`pc.os`), the "Prefere scripts?" box, the drawer lines and the skipped-items warning of My setup do not fall back to Windows. The box and the drawer show a note (`set.noLinux`, `set.noLinuxApp`, or `set.noLinuxOnly` when the manager is not published) and no system is pressed in the selector; with the manager published, the note points to its install command, which has a Linux option. Picking Windows or Mac by hand saves `os` and shows that script.
-R2. Download and copy require the disclaimer accepted (`termo`). Without it, the buttons are disabled.
+R2. Download and copy require the disclaimer accepted (`disclaimerAccepted`). Without it, the buttons are disabled.
 R3. The `.zip` is built with the local JSZip (`/vendor/jszip.min.js`), loaded only on click.
 R4. Files in the `.zip`: `.bat` and `.ps1` (Windows), `.command` and `.sh` (Mac) and the README (LEIA-ME). Names in the page language.
 R5. The `.ps1` and the README come out with BOM and CRLF. The `.bat` comes out with CRLF, without BOM. The `.sh` and the `.command` come out with LF and mode 755.

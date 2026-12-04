@@ -26,10 +26,10 @@ function google() {
   const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'Content-Type': 'application/json' } })
   const fetch = (async (url: string, init?: RequestInit) => {
     if (url === URLS.token) return (g.renovacoes++, json({ access_token: `a${g.renovacoes}`, expires_in: 3600 }))
-    if (url === URLS.revogar) return (g.revogados++, new Response(null, { status: 200 }))
+    if (url === URLS.revoke) return (g.revogados++, new Response(null, { status: 200 }))
     if (g.recusar) return new Response(null, { status: 401 })
-    if (url.startsWith(`${URLS.arquivos}?`)) return (g.listagens++, json({ files: [{ id: 'f1' }] }))
-    if (url.startsWith(`${URLS.arquivos}/f1?alt=media`)) return json(emptyProfile())
+    if (url.startsWith(`${URLS.files}?`)) return (g.listagens++, json({ files: [{ id: 'f1' }] }))
+    if (url.startsWith(`${URLS.files}/f1?alt=media`)) return json(emptyProfile())
     if (init?.method === 'DELETE') return new Response(null, { status: 204 })
     return json({ id: 'f1' })
   }) as typeof globalThis.fetch
@@ -45,9 +45,9 @@ function setup(fetch: typeof globalThis.fetch, cofre = { valor: STORED as string
   const deps: AccountDeps = {
     clientId: 'cliente',
     clientSecret: 'segredo',
-    cofre: {
-      ler: async () => (cofre.leituraFalha ? null : cofre.valor),
-      gravar: async (v) => {
+    vault: {
+      read: async () => (cofre.leituraFalha ? null : cofre.valor),
+      write: async (v) => {
         if (v === null && cofre.apagarFalha) throw Object.assign(new Error('EBUSY: conta.json'), { code: 'EBUSY' })
         cofre.valor = v
       },
@@ -61,7 +61,7 @@ function setup(fetch: typeof globalThis.fetch, cofre = { valor: STORED as string
     fetch,
     openBrowser: () => undefined,
     lang: () => 'pt',
-    device: () => ({ nome: 'PC', os: 'linux' as never, app: '1.0.0', entries, pc: null }),
+    device: () => ({ name: 'PC', os: 'linux' as never, app: '1.0.0', entries, pc: null }),
     knownItem: () => true,
     emit: () => undefined,
   }
@@ -99,7 +99,7 @@ describe('Google account and Drive (#139)', () => {
     const { conta, cofre } = setup(fetch)
     accounts.push(conta)
     await conta.start()
-    expect(conta.get().user?.nome).toBe('Ana')
+    expect(conta.get().user?.name).toBe('Ana')
     // The Drive asks for a new token (401) and the vault read fails once.
     g.recusar = true
     cofre.leituraFalha = true
@@ -113,7 +113,7 @@ describe('Google account and Drive (#139)', () => {
     const after = setup(fetch, cofre)
     accounts.push(after.conta)
     await after.conta.start()
-    expect(after.conta.get().user?.nome).toBe('Ana')
+    expect(after.conta.get().user?.name).toBe('Ana')
   })
 
   test('"Apagar meus dados do Drive" with access refused: signs out and deletes the vault, without deleting the local profile (R13)', async () => {
@@ -121,7 +121,7 @@ describe('Google account and Drive (#139)', () => {
     const { conta, cofre, local } = setup(fetch)
     accounts.push(conta)
     await conta.start()
-    expect(conta.get().user?.nome).toBe('Ana')
+    expect(conta.get().user?.name).toBe('Ana')
     g.recusar = true
     const state = await conta.erase()
     expect(state).toMatchObject({ user: null, chosen: [], error: 'signed-out', busy: null })
@@ -138,7 +138,7 @@ describe('Google account and Drive (#139)', () => {
     accounts.push(conta)
     await conta.start()
     offline = true
-    expect(await conta.erase()).toMatchObject({ user: { nome: 'Ana' }, error: 'network', busy: null })
+    expect(await conta.erase()).toMatchObject({ user: { name: 'Ana' }, error: 'network', busy: null })
     expect(cofre.valor).toBe(STORED)
   })
 
@@ -165,12 +165,12 @@ describe('Google account and Drive (#139)', () => {
     accounts.push(conta)
     await conta.start()
     cofre.apagarFalha = true
-    expect(await conta.signOut()).toMatchObject({ user: { nome: 'Ana' }, error: 'disk', busy: null })
+    expect(await conta.signOut()).toMatchObject({ user: { name: 'Ana' }, error: 'disk', busy: null })
     expect(cofre.valor).toBe(STORED)
     expect(local.limpou).toBe(0)
     expect(g.revogados).toBe(0)
     // The same on "Apagar": Drive's file is gone, but the vault stays, and so does the user.
-    expect(await conta.erase()).toMatchObject({ user: { nome: 'Ana' }, error: 'disk', busy: null })
+    expect(await conta.erase()).toMatchObject({ user: { name: 'Ana' }, error: 'disk', busy: null })
     expect(local.limpou).toBe(0)
   })
 
@@ -242,13 +242,13 @@ describe('Google account and Drive (#139)', () => {
     try {
       const file = join(folder, 'conta', 'conta.json')
       const vault = createVault(file)
-      await vault.gravar(STORED)
-      expect(await vault.ler()).toBe(STORED)
+      await vault.write(STORED)
+      expect(await vault.read()).toBe(STORED)
       silentRm.on = true
-      await vault.gravar(null)
+      await vault.write(null)
       expect(existsSync(file)).toBe(false)
-      expect(await vault.ler()).toBeNull()
-      await expect(vault.gravar(null)).resolves.toBeUndefined()
+      expect(await vault.read()).toBeNull()
+      await expect(vault.write(null)).resolves.toBeUndefined()
     } finally {
       silentRm.on = false
       rmSync(folder, { recursive: true, force: true })

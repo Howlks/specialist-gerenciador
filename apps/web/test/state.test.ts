@@ -20,9 +20,9 @@ describe('state shared between tabs', () => {
     })
     expect(result.current.setup).toEqual([b])
 
-    act(() => changeState((e) => ({ ...e, termo: true })))
+    act(() => changeState((e) => ({ ...e, disclaimerAccepted: true })))
     const saved = JSON.parse(localStorage.getItem(STATE_KEY) || '{}')
-    expect(saved).toMatchObject({ setup: [b], termo: true, novo: 7 })
+    expect(saved).toMatchObject({ setup: [b], disclaimerAccepted: true, novo: 7 })
   })
 
   it('ignores a write to another key', () => {

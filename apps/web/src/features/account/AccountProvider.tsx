@@ -17,23 +17,23 @@ import { useToast } from '@/components/Toast'
 import { computers, computersByItem, saveProfile, sameList, storedProfile, localProfile, profileSetup } from './sync'
 
 export interface AccountValue {
-  ligada: boolean
-  usuario: User | null
+  enabled: boolean
+  user: User | null
   /** Token valid now (syncs on its own). */
-  ativa: boolean
-  sincronizando: boolean
-  ultimaSinc: number
-  dispositivos: Device[]
-  computadoresCom: (id: string) => string[]
-  entrar: () => void
-  sincronizar: () => Promise<void>
-  sair: () => Promise<void>
-  apagar: () => Promise<boolean>
+  active: boolean
+  syncing: boolean
+  lastSync: number
+  devices: Device[]
+  computersWith: (id: string) => string[]
+  signIn: () => void
+  sync: () => Promise<void>
+  signOut: () => Promise<void>
+  erase: () => Promise<boolean>
 }
 
 const SIGNED_OUT: AccountValue = {
-  ligada: false, usuario: null, ativa: false, sincronizando: false, ultimaSinc: 0, dispositivos: [],
-  computadoresCom: () => [], entrar: () => undefined, sincronizar: async () => undefined, sair: async () => undefined, apagar: async () => false,
+  enabled: false, user: null, active: false, syncing: false, lastSync: 0, devices: [],
+  computersWith: () => [], signIn: () => undefined, sync: async () => undefined, signOut: async () => undefined, erase: async () => false,
 }
 const Context = createContext<AccountValue>(SIGNED_OUT)
 const WAIT_MS = 2000
@@ -43,7 +43,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const clientId = conta.googleClientIdWeb
   // only in the browser and after hydration: the generated HTML never has the account button
   const mounted = useMounted()
-  const login = useMemo<WebLogin | null>(() => (clientId && mounted ? createWebLogin({ clientId, armazenamento: browserStorage() }) : null), [clientId, mounted])
+  const login = useMemo<WebLogin | null>(() => (clientId && mounted ? createWebLogin({ clientId, storage: browserStorage() }) : null), [clientId, mounted])
   if (!login) return <Context.Provider value={SIGNED_OUT}>{children}</Context.Provider>
   return <AccountOn login={login}>{children}</AccountOn>
 }
@@ -52,11 +52,11 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
   const T = useT()
   const notify = useToast()
   const { setup } = useAppState()
-  const [usuario, setUser] = useState<User | null>(null)
-  const [ativa, setActive] = useState(false)
+  const [user, setUser] = useState<User | null>(null)
+  const [active, setActive] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(null)
-  const [sincronizando, setSyncing] = useState(false)
-  const [ultimaSinc, setLastSync] = useState(0)
+  const [syncing, setSyncing] = useState(false)
+  const [lastSync, setLastSync] = useState(0)
   const busy = useRef(false)
   const ready = useRef(false)
 
@@ -69,22 +69,22 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
     [notify, T],
   )
 
-  const sincronizar = useCallback(async () => {
+  const sync = useCallback(async () => {
     if (busy.current) return
     // Expired access: the top bar shows "Sincronizar" and the next click signs in again.
-    if (!login.sessao()) return setActive(false)
+    if (!login.session()) return setActive(false)
     busy.current = true
     setSyncing(true)
     try {
       // After a 401, token(true) marks the session as expired: Google only gives another token with a click.
       const drive = createDrive({ token: (forceNew) => login.token(forceNew) })
       const r = await syncDriveProfile(drive, localProfile(storedProfile(), readState().setup))
-      saveProfile(r.perfil)
-      setProfile(r.perfil)
-      const ids = profileSetup(r.perfil)
+      saveProfile(r.profile)
+      setProfile(r.profile)
+      const ids = profileSetup(r.profile)
       if (!sameList(ids, readState().setup)) {
         changeState((e) => ({ ...e, setup: ids }))
-        if (r.recebido) notify(T.t('account.recebido'))
+        if (r.received) notify(T.t('account.received'))
       }
       ready.current = true
       setLastSync(Date.now())
@@ -98,92 +98,92 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
 
   // On open: prepares Google (the click on "Entrar" cannot wait for the script) and resumes the session.
   useEffect(() => {
-    void login.preparar().catch(() => undefined)
+    void login.prepare().catch(() => undefined)
     setProfile(storedProfile())
-    const s = login.sessao()
-    setUser(s?.usuario ?? login.ultimoUsuario())
+    const s = login.session()
+    setUser(s?.user ?? login.lastUser())
     setActive(!!s)
-    if (s) void sincronizar()
-    return login.aoMudar((next) => {
+    if (s) void sync()
+    return login.onChange((next) => {
       setActive(!!next)
-      if (next) setUser(next.usuario)
+      if (next) setUser(next.user)
     })
-  }, [login, sincronizar])
+  }, [login, sync])
 
   // Setup changed: syncs 2 s later (only after the first sync).
   useEffect(() => {
-    if (!ativa || !ready.current) return
-    const t = setTimeout(() => void sincronizar(), WAIT_MS)
+    if (!active || !ready.current) return
+    const t = setTimeout(() => void sync(), WAIT_MS)
     return () => clearTimeout(t)
-  }, [setup, ativa, sincronizar])
+  }, [setup, active, sync])
 
   // The access expires with the tab in focus: the top bar switches to "Sincronizar" on time.
   useEffect(() => {
-    if (!ativa) return
+    if (!active) return
     let timer: ReturnType<typeof setTimeout> | undefined
     const check = () => {
-      const s = login.sessao()
+      const s = login.session()
       if (!s) return setActive(false)
-      timer = setTimeout(check, Math.max(0, s.expiraEm - EXPIRY_MARGIN_MS - Date.now()) + 1000)
+      timer = setTimeout(check, Math.max(0, s.expiresAt - EXPIRY_MARGIN_MS - Date.now()) + 1000)
     }
     check()
     return () => clearTimeout(timer)
-  }, [ativa, login])
+  }, [active, login])
 
   // Back to the tab: syncs if the access is still valid.
   useEffect(() => {
     const focus = () => {
-      if (login.sessao()) void sincronizar()
+      if (login.session()) void sync()
       else setActive(false)
     }
     window.addEventListener('focus', focus)
     return () => window.removeEventListener('focus', focus)
-  }, [login, sincronizar])
+  }, [login, sync])
 
   // Called right in the click: no await before it, otherwise the browser blocks the Google window.
-  const entrar = useCallback(() => {
-    login.entrar().then(
+  const signIn = useCallback(() => {
+    login.signIn().then(
       (s) => {
-        setUser(s.usuario)
+        setUser(s.user)
         setActive(true)
-        void sincronizar()
+        void sync()
       },
       error,
     )
-  }, [login, sincronizar, error])
+  }, [login, sync, error])
 
-  const sair = useCallback(async () => {
-    await login.sair()
+  const signOut = useCallback(async () => {
+    await login.signOut()
     saveProfile(null)
     setProfile(null)
     setUser(null)
     setActive(false)
     ready.current = false
-    notify(T.t('account.saiu'))
+    notify(T.t('account.signedOut'))
   }, [login, notify, T])
 
   // Deletes the Drive file and signs out as "Sair" does: a session left open would write the file again on the next sync.
-  const apagar = useCallback(async () => {
+  const erase = useCallback(async () => {
     try {
-      await createDrive({ token: (forceNew) => login.token(forceNew) }).apagar()
+      await createDrive({ token: (forceNew) => login.token(forceNew) }).erase()
     } catch (e) {
       error(e)
       return false
     }
-    await login.sair()
+    await login.signOut()
     saveProfile(null)
     setProfile(null)
     setUser(null)
     setActive(false)
     ready.current = false
-    notify(T.t('account.apagado'))
+    notify(T.t('account.erased'))
     return true
   }, [login, notify, T, error])
 
   const byItem = useMemo(() => computersByItem(profile), [profile])
   const value = useMemo<AccountValue>(
-    () => ({ ligada: true, usuario, ativa, sincronizando, ultimaSinc, dispositivos: computers(profile), computadoresCom: (id) => byItem.get(id) ?? [], entrar, sincronizar, sair, apagar }),
-    [usuario, ativa, sincronizando, ultimaSinc, profile, byItem, entrar, sincronizar, sair, apagar],
+    () => ({ enabled: true, user, active, syncing, lastSync, devices: computers(profile), computersWith: (id) => byItem.get(id) ?? [], signIn, sync, signOut, erase }),
+    [user, active, syncing, lastSync, profile, byItem, signIn, sync, signOut, erase],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

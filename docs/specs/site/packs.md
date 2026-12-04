@@ -12,7 +12,7 @@ R2. With a filter, search, sort order or theme: a single grid, in the requested 
 R3. The packs filter stays only in the URL. It is not saved in the browser.
 R4. Pack attributes come from the items. Type, AI, use, category, environment, license, media and language join the values. System and GPU keep what every item accepts. Security and access keep the worst item. Stars, contributors and size add up. Updated and created keep the largest. The pack's own videos and preview count in media. A pack has no star threshold.
 R5. The packs screen does not offer the `novos` sort order or the "projetos novos" box; `ordem=novos` and `novos=1` from the URL are dropped on open, and the URL is rewritten without them.
-R6. The chosen theme stays in `tema` in the local state. The home page uses the same theme.
+R6. The chosen theme stays in `theme` in the local state. The home page uses the same theme.
 R7. The theme chips show the count of packs that pass the filters.
 R8. Pack card: theme, name, tagline, goal, items, PC verdict, warnings, preview, videos and actions.
 R9. Pack verdict: the worst among the items. A Claude add-on counts as ok.

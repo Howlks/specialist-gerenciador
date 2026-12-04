@@ -29,7 +29,7 @@ export function pcSummary(pc: PC | null | undefined): Device['pc'] {
 
 interface DeviceInput {
   id: string
-  nome: string
+  name: string
   os: OS
   app: string
   entries: Entry[]
@@ -45,7 +45,7 @@ const canon = (x: unknown): string =>
 const sameDevice = (a: Device, b: Device) => canon({ ...a, vistoEm: '' }) === canon({ ...b, vistoEm: '' })
 
 export function deviceSnapshot(profile: Profile, d: DeviceInput, now = new Date()): Device {
-  const snap: Device = { id: d.id, nome: d.nome.slice(0, 60) || 'Computador', so: d.os, app: d.app, vistoEm: now.toISOString(), instalados: installedMap(d.entries) }
+  const snap: Device = { id: d.id, nome: d.name.slice(0, 60) || 'Computador', so: d.os, app: d.app, vistoEm: now.toISOString(), instalados: installedMap(d.entries) }
   const pc = pcSummary(d.pc) || profile.dispositivos[d.id]?.pc
   if (pc) snap.pc = pc
   const before = profile.dispositivos[d.id]

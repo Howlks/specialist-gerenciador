@@ -259,7 +259,7 @@ describe('My PC window', () => {
     const webgl = { getExtension: () => null, getParameter: () => 'NVIDIA GeForce RTX 3060', RENDERER: 7937 }
     const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(webgl as never)
     try {
-      changeState((e) => ({ ...e, pc: { os: 'win', brand: 'amd', vram: '8', ram: '32', disco: '200', gpu: '', lap: 0, note: '', src: 'manual' } }))
+      changeState((e) => ({ ...e, pc: { os: 'win', brand: 'amd', vram: '8', ram: '32', disk: '200', gpu: '', lap: 0, note: '', src: 'manual' } }))
       function OpenPC() {
         const { abrir } = useWindows()
         useEffect(() => abrir('pc'), [abrir])
@@ -267,7 +267,7 @@ describe('My PC window', () => {
       }
       render(<Providers><OpenPC /><PCDialog /></Providers>)
       fireEvent.click(screen.getByRole('button', { name: 'Detectar de novo' }))
-      expect(readState().pc).toMatchObject({ brand: 'nvidia', gpu: 'RTX 3060', vram: '12', ram: '32', disco: '200', src: 'auto' })
+      expect(readState().pc).toMatchObject({ brand: 'nvidia', gpu: 'RTX 3060', vram: '12', ram: '32', disk: '200', src: 'auto' })
     } finally {
       if (showModal) dialog.showModal = showModal
       else delete dialog.showModal

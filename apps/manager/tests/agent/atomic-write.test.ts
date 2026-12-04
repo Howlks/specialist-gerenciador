@@ -133,7 +133,7 @@ describe('agent files written through a temporary file and a rename', () => {
     mkdirSync(dir)
     writeFileSync(file, '{"refreshToken":"antes"}', { mode: 0o644 })
     const before = photoByLink(file)
-    await createVault(file).gravar('{"refreshToken":"depois"}')
+    await createVault(file).write('{"refreshToken":"depois"}')
     expect(before()).toBe('{"refreshToken":"antes"}')
     expect(readFileSync(file, 'utf8')).toBe('{"refreshToken":"depois"}')
     if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600)

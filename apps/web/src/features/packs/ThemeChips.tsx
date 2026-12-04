@@ -7,8 +7,8 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { Chip, Chips } from '@/components/Chip'
 
 export function useSelectedTheme(): string {
-  const { tema } = useAppState()
-  return THEMES.includes(tema) ? tema : ''
+  const { theme } = useAppState()
+  return THEMES.includes(theme) ? theme : ''
 }
 
 function writeThemeUrl(theme: string) {
@@ -32,7 +32,7 @@ export function useThemeInUrl(theme: string) {
       read.current = true
       const fromUrl = new URLSearchParams(location.search).get('tema') || ''
       if (THEMES.includes(fromUrl) && fromUrl !== theme) {
-        changeState((e) => ({ ...e, tema: fromUrl }))
+        changeState((e) => ({ ...e, theme: fromUrl }))
         return
       }
     }
@@ -44,7 +44,7 @@ export function useThemeInUrl(theme: string) {
 export function ThemeChips({ packs = PACKS }: { packs?: readonly Pack[] }) {
   const T = useT()
   const current = useSelectedTheme()
-  const choose = (v: string) => changeState((e) => ({ ...e, tema: v }))
+  const choose = (v: string) => changeState((e) => ({ ...e, theme: v }))
   return (
     <Chips rotulo={T.t('pk.themesAria')}>
       <Chip ativo={current === ''} aoClicar={() => choose('')} contagem={packs.length}>

@@ -45,7 +45,7 @@ export function useFilterContext(): FilterContext {
   const { have, pc } = useAppState()
   const account = useAccount()
   return useMemo(() => {
-    const free = pc.disco ? Number(pc.disco) : null
+    const free = pc.disk ? Number(pc.disk) : null
     return {
       agora: T.agora,
       limiteEstrelas: STAR_THRESHOLD,
@@ -54,9 +54,9 @@ export function useFilterContext(): FilterContext {
         const m = itemById(id)
         return !!m && (verdictOf(m).k === 'no' || notEnoughDisk(ATR.get(id)!, free))
       },
-      estado: (id: string) => (have.includes(id) || account.computadoresCom(id).length ? 'instalado' : null),
+      estado: (id: string) => (have.includes(id) || account.computersWith(id).length ? 'instalado' : null),
     }
-  }, [T, verdictOf, have, pc.disco, account])
+  }, [T, verdictOf, have, pc.disk, account])
 }
 
 /** Copies the address with the filter (the URL already has everything). */

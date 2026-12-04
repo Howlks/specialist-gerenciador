@@ -7,7 +7,7 @@ import type { Vault } from '@specialist-agent/sync/node'
 import { writeText } from '../files.ts'
 
 export function createVault(file: string): Vault {
-  async function gravar(v: string | null) {
+  async function write(v: string | null) {
     if (v === null) {
       remove(file)
       return
@@ -18,7 +18,7 @@ export function createVault(file: string): Vault {
     writeText(file, v, { mode: 0o600 })
   }
 
-  async function ler() {
+  async function read() {
     if (!existsSync(file)) return null
     try {
       return readFileSync(file, 'utf8') || null
@@ -27,5 +27,5 @@ export function createVault(file: string): Vault {
     }
   }
 
-  return { ler, gravar }
+  return { read, write }
 }

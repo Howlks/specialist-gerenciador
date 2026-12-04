@@ -15,12 +15,12 @@ const FOCUS_GAP = 2 * 60e3
 export interface AccountDeps {
   clientId: string
   clientSecret: string
-  cofre: Vault
+  vault: Vault
   local: LocalProfile
   fetch: typeof fetch
   openBrowser: (url: string) => unknown
   lang: () => Lang
-  device: () => { nome: string; os: OS; app: string; entries: Entry[]; pc: PC | null | undefined }
+  device: () => { name: string; os: OS; app: string; entries: Entry[]; pc: PC | null | undefined }
   knownItem: (id: string) => boolean
   emit: (state: AccountState) => void
 }
@@ -47,7 +47,7 @@ export function createAccount(d: AccountDeps) {
 
   function getLogin(): DesktopLogin | null {
     if (!configured) return null
-    login ||= createDesktopLogin({ clientId: d.clientId, clientSecret: d.clientSecret, abrirNavegador: d.openBrowser, cofre: d.cofre, fetch: d.fetch, idioma: d.lang() })
+    login ||= createDesktopLogin({ clientId: d.clientId, clientSecret: d.clientSecret, openBrowser: d.openBrowser, vault: d.vault, fetch: d.fetch, language: d.lang() })
     return login
   }
 
@@ -59,7 +59,7 @@ export function createAccount(d: AccountDeps) {
    * An `invalid_grant` already deleted the vault in `token()`; an empty or unreadable vault deletes nothing.
    */
   async function lost(l: DesktopLogin, e: unknown) {
-    if (e instanceof AccountError && e.status === 401) await l.esquecer().catch(() => undefined)
+    if (e instanceof AccountError && e.status === 401) await l.forget().catch(() => undefined)
     return set({ busy: null, error: 'signed-out', user: null, chosen: [] })
   }
 
@@ -74,8 +74,8 @@ export function createAccount(d: AccountDeps) {
       const id = d.local.deviceId()
       const withDevice = saveDevice(local, deviceSnapshot(local, { id, ...dev }))
       const r = await syncProfile(drive(l), withDevice)
-      d.local.write(r.perfil)
-      set({ busy: null, lastSync: new Date().toISOString(), chosen: chosen(r.perfil) })
+      d.local.write(r.profile)
+      set({ busy: null, lastSync: new Date().toISOString(), chosen: chosen(r.profile) })
     } catch (e) {
       const code = codeOf(e)
       if (code === 'signed-out') await lost(l, e)
@@ -107,8 +107,8 @@ export function createAccount(d: AccountDeps) {
   async function start() {
     const l = getLogin()
     if (!l) return
-    const user = await l.usuario().catch(() => null)
-    set({ user: user ? { nome: user.nome, email: user.email, ...(user.foto ? { foto: user.foto } : {}) } : null, chosen: user ? chosen(d.local.read()) : [] })
+    const user = await l.user().catch(() => null)
+    set({ user: user ? { name: user.nome, email: user.email, ...(user.foto ? { picture: user.foto } : {}) } : null, chosen: user ? chosen(d.local.read()) : [] })
     loop ||= setInterval(() => void sync(), EVERY)
     if (user) await sync()
   }
@@ -118,8 +118,8 @@ export function createAccount(d: AccountDeps) {
     if (!l || state.busy === 'login') return state
     set({ busy: 'login', error: null })
     try {
-      const user = await l.entrar()
-      set({ busy: null, user: { nome: user.nome, email: user.email, ...(user.foto ? { foto: user.foto } : {}) } })
+      const user = await l.signIn()
+      set({ busy: null, user: { name: user.nome, email: user.email, ...(user.foto ? { picture: user.foto } : {}) } })
       await sync()
     } catch (e) {
       set({ busy: null, error: codeOf(e) })
@@ -128,7 +128,7 @@ export function createAccount(d: AccountDeps) {
   }
 
   function cancel() {
-    login?.cancelar()
+    login?.cancel()
     return state
   }
 
@@ -142,7 +142,7 @@ export function createAccount(d: AccountDeps) {
     if (!l) return state
     set({ busy: 'logout' })
     try {
-      await (revoke ? l.sair() : l.esquecer())
+      await (revoke ? l.signOut() : l.forget())
     } catch {
       return set({ busy: null, error: 'disk' })
     }
@@ -156,7 +156,7 @@ export function createAccount(d: AccountDeps) {
     if (!l || !state.user) return state
     set({ busy: 'erase', error: null })
     try {
-      await drive(l).apagar()
+      await drive(l).erase()
     } catch (e) {
       const code = codeOf(e)
       return code === 'signed-out' ? lost(l, e) : set({ busy: null, error: code })
@@ -192,7 +192,7 @@ export function createAccount(d: AccountDeps) {
     stop() {
       if (loop) clearInterval(loop)
       if (timer) clearTimeout(timer)
-      login?.cancelar()
+      login?.cancel()
     },
   }
 }

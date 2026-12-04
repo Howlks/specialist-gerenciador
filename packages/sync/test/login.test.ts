@@ -29,7 +29,7 @@ function fakeGoogle(scope = SCOPES.join(' ')) {
 
 function memoryVault() {
   let value: string | null = null
-  return { ler: async () => value, gravar: async (v: string | null) => void (value = v), get: () => value }
+  return { read: async () => value, write: async (v: string | null) => void (value = v), get: () => value }
 }
 
 describe('sign-in in the desktop app', () => {
@@ -42,13 +42,13 @@ describe('sign-in in the desktop app', () => {
 
   it('opens the browser, receives the code on 127.0.0.1, stores it in the vault and renews by itself', async () => {
     const g = fakeGoogle()
-    const cofre = memoryVault()
+    const vault = memoryVault()
     const login = createDesktopLogin({
       clientId: 'id',
       clientSecret: 'segredo',
-      cofre,
+      vault,
       fetch: g.f,
-      abrirNavegador: async (url) => {
+      openBrowser: async (url) => {
         const u = new URL(url)
         expect(u.searchParams.get('code_challenge_method')).toBe('S256')
         expect(u.searchParams.get('access_type')).toBe('offline')
@@ -59,16 +59,16 @@ describe('sign-in in the desktop app', () => {
         setTimeout(() => void globalThis.fetch(`${callback.origin}/?code=c0d1g0&state=${u.searchParams.get('state')}`), 10)
       },
     })
-    const u = await login.entrar()
+    const u = await login.signIn()
     expect(u).toEqual({ id: '42', email: 'ana@exemplo.com', nome: 'Ana', foto: 'https://foto/ana.png' })
     expect(g.trocas[0]!.get('code')).toBe('c0d1g0')
     expect(g.trocas[0]!.get('code_verifier')).toBeTruthy()
-    expect(JSON.parse(cofre.get()!).refreshToken).toBe('refresh-1')
+    expect(JSON.parse(vault.get()!).refreshToken).toBe('refresh-1')
     expect(await login.token()).toBe('acesso-1')
     expect(await login.token(true)).toBe('acesso-2')
-    await login.sair()
+    await login.signOut()
     expect(g.revogados).toEqual(['refresh-1'])
-    expect(cofre.get()).toBeNull()
+    expect(vault.get()).toBeNull()
     await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
 
@@ -77,41 +77,41 @@ describe('sign-in in the desktop app', () => {
     const login = createDesktopLogin({
       clientId: 'id',
       clientSecret: 'segredo',
-      cofre: memoryVault(),
+      vault: memoryVault(),
       fetch: g.f,
-      abrirNavegador: (url) => {
+      openBrowser: (url) => {
         const u = new URL(url)
         void globalThis.fetch(`${u.searchParams.get('redirect_uri')}/?code=x&state=${u.searchParams.get('state')}`)
       },
     })
-    await expect(login.entrar()).rejects.toMatchObject({ code: 'denied' })
+    await expect(login.signIn()).rejects.toMatchObject({ code: 'denied' })
     expect(g.revogados).toEqual(['refresh-1'])
   })
 
   it('a revoked refresh token clears the vault and asks to sign in', async () => {
     const g = fakeGoogle()
-    const cofre = memoryVault()
-    await cofre.gravar(JSON.stringify({ refreshToken: 'morto', usuario: { id: '1', email: '', nome: 'X' } }))
-    const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', cofre, fetch: g.f, abrirNavegador: () => undefined })
+    const vault = memoryVault()
+    await vault.write(JSON.stringify({ refreshToken: 'morto', usuario: { id: '1', email: '', nome: 'X' } }))
+    const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', vault, fetch: g.f, openBrowser: () => undefined })
     await expect(login.token()).rejects.toBeInstanceOf(AccountError)
-    expect(cofre.get()).toBeNull()
+    expect(vault.get()).toBeNull()
   })
 
   it('forget deletes the vault and the token from memory without revoking at Google', async () => {
     const g = fakeGoogle()
-    const cofre = memoryVault()
-    await cofre.gravar(JSON.stringify({ refreshToken: 'refresh-1', usuario: { id: '1', email: '', nome: 'X' } }))
-    const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', cofre, fetch: g.f, abrirNavegador: () => undefined })
+    const vault = memoryVault()
+    await vault.write(JSON.stringify({ refreshToken: 'refresh-1', usuario: { id: '1', email: '', nome: 'X' } }))
+    const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', vault, fetch: g.f, openBrowser: () => undefined })
     expect(await login.token()).toBe('acesso-1')
-    await login.esquecer()
+    await login.forget()
     expect(g.revogados).toEqual([])
-    expect(cofre.get()).toBeNull()
+    expect(vault.get()).toBeNull()
     await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
 
   it('cancel gives up on the sign-in in progress', async () => {
-    const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', cofre: memoryVault(), fetch: fakeGoogle().f, abrirNavegador: () => setTimeout(() => login.cancelar(), 5) })
-    await expect(login.entrar()).rejects.toMatchObject({ code: 'canceled' })
+    const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', vault: memoryVault(), fetch: fakeGoogle().f, openBrowser: () => setTimeout(() => login.cancel(), 5) })
+    await expect(login.signIn()).rejects.toMatchObject({ code: 'canceled' })
   })
 })
 
@@ -137,18 +137,18 @@ describe('sign-in on the site', () => {
     const g = fakeGoogle()
     const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })
     let now = 1_000_000
-    const login = createWebLogin({ clientId: 'id', armazenamento: memory(), carregar: async () => gis.g, fetch: g.f, agora: () => now })
+    const login = createWebLogin({ clientId: 'id', storage: memory(), load: async () => gis.g, fetch: g.f, now: () => now })
     const seen: unknown[] = []
-    login.aoMudar((s) => seen.push(s?.usuario.nome ?? null))
-    await login.preparar()
-    const s = await login.entrar()
-    expect(s.usuario.nome).toBe('Ana')
+    login.onChange((s) => seen.push(s?.user.nome ?? null))
+    await login.prepare()
+    const s = await login.signIn()
+    expect(s.user.nome).toBe('Ana')
     expect(await login.token()).toBe('web-1')
     now += 3600_000
-    expect(login.sessao()).toBeNull()
-    expect(login.ultimoUsuario()?.email).toBe('ana@exemplo.com')
+    expect(login.session()).toBeNull()
+    expect(login.lastUser()?.email).toBe('ana@exemplo.com')
     await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
-    await login.sair()
+    await login.signOut()
     expect(g.revogados).toEqual(['web-1'])
     expect(seen).toEqual(['Ana', null])
   })
@@ -156,38 +156,38 @@ describe('sign-in on the site', () => {
   it('without the Drive permission, does not sign in and revokes the token', async () => {
     const gis = fakeGis({ access_token: 'w', expires_in: 3600, scope: 'openid email' })
     const g = fakeGoogle()
-    const login = createWebLogin({ clientId: 'id', armazenamento: memory(), carregar: async () => gis.g, fetch: g.f })
-    await expect(login.entrar()).rejects.toMatchObject({ code: 'denied' })
+    const login = createWebLogin({ clientId: 'id', storage: memory(), load: async () => gis.g, fetch: g.f })
+    await expect(login.signIn()).rejects.toMatchObject({ code: 'denied' })
     expect(g.revogados).toEqual(['w'])
-    expect(login.sessao()).toBeNull()
+    expect(login.session()).toBeNull()
   })
 
   it('signing out in another tab ends the session in this one', async () => {
     const g = fakeGoogle()
     const shared = memory()
     const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })
-    const a = createWebLogin({ clientId: 'id', armazenamento: shared, carregar: async () => gis.g, fetch: g.f })
-    const b = createWebLogin({ clientId: 'id', armazenamento: shared, carregar: async () => gis.g, fetch: g.f })
-    await b.entrar()
-    expect(a.sessao()?.accessToken).toBe('web-1')
-    await a.sair()
-    expect(b.sessao()).toBeNull()
+    const a = createWebLogin({ clientId: 'id', storage: shared, load: async () => gis.g, fetch: g.f })
+    const b = createWebLogin({ clientId: 'id', storage: shared, load: async () => gis.g, fetch: g.f })
+    await b.signIn()
+    expect(a.session()?.accessToken).toBe('web-1')
+    await a.signOut()
+    expect(b.session()).toBeNull()
     await expect(b.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
 
   it('a token refused by Google (token(true) after a 401) expires the session and keeps the last user', async () => {
     const shared = memory()
     const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })
-    const a = createWebLogin({ clientId: 'id', armazenamento: shared, carregar: async () => gis.g, fetch: fakeGoogle().f })
-    const b = createWebLogin({ clientId: 'id', armazenamento: shared, carregar: async () => gis.g, fetch: fakeGoogle().f })
+    const a = createWebLogin({ clientId: 'id', storage: shared, load: async () => gis.g, fetch: fakeGoogle().f })
+    const b = createWebLogin({ clientId: 'id', storage: shared, load: async () => gis.g, fetch: fakeGoogle().f })
     const seen: unknown[] = []
-    a.aoMudar((s) => seen.push(s?.accessToken ?? null))
-    await a.entrar()
+    a.onChange((s) => seen.push(s?.accessToken ?? null))
+    await a.signIn()
     expect(await a.token()).toBe('web-1')
     await expect(a.token(true)).rejects.toMatchObject({ code: 'signed-out' })
-    expect(a.sessao()).toBeNull()
-    expect(b.sessao()).toBeNull()
-    expect(a.ultimoUsuario()?.email).toBe('ana@exemplo.com')
+    expect(a.session()).toBeNull()
+    expect(b.session()).toBeNull()
+    expect(a.lastUser()?.email).toBe('ana@exemplo.com')
     expect(seen).toEqual(['web-1', null])
     await expect(a.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
@@ -195,9 +195,9 @@ describe('sign-in on the site', () => {
   it('a storage that refuses the write keeps the session in this tab', async () => {
     const broken = { getItem: () => null, setItem: () => { throw new Error('quota') }, removeItem: () => undefined }
     const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })
-    const login = createWebLogin({ clientId: 'id', armazenamento: broken, carregar: async () => gis.g, fetch: fakeGoogle().f })
-    await login.entrar()
-    expect(login.sessao()?.accessToken).toBe('web-1')
+    const login = createWebLogin({ clientId: 'id', storage: broken, load: async () => gis.g, fetch: fakeGoogle().f })
+    await login.signIn()
+    expect(login.session()?.accessToken).toBe('web-1')
     expect(await login.token()).toBe('web-1')
   })
 

@@ -94,19 +94,19 @@ describe('profile', () => {
     expect(Object.keys(merged.dispositivos).filter((id) => id.startsWith('casa')).sort()).toEqual(['casa0016', 'casa0017', 'casa0018', 'casa0019'])
     expect(sameContent(merged, merge(b, a))).toBe(true)
 
-    const ids = Array.from({ length: LIMITS.escolhas + 1 }, (_, i) => `i${i}`)
+    const ids = Array.from({ length: LIMITS.choices + 1 }, (_, i) => `i${i}`)
     const on = choose(emptyProfile(t(0)), ids.slice(0, 2000), true, t(1))
     const marks = withSetup(choose(emptyProfile(t(0)), ids.slice(2000), true, t(1)), [], t(2))
     const both = merge(on, marks)
-    expect(Object.keys(both.escolhas)).toHaveLength(LIMITS.escolhas)
+    expect(Object.keys(both.escolhas)).toHaveLength(LIMITS.choices)
     expect(chosenIds(both)).toHaveLength(2000)
     expect(sameContent(both, merge(marks, on))).toBe(true)
   })
 
   it('a local change never goes past the limits either', () => {
-    const ids = Array.from({ length: LIMITS.escolhas + 5 }, (_, i) => `i${i}`)
+    const ids = Array.from({ length: LIMITS.choices + 5 }, (_, i) => `i${i}`)
     const p = choose(emptyProfile(t(0)), ids, true, t(1))
-    expect(Object.keys(p.escolhas)).toHaveLength(LIMITS.escolhas)
+    expect(Object.keys(p.escolhas)).toHaveLength(LIMITS.choices)
     expect(capProfile(p)).toBe(p)
   })
 

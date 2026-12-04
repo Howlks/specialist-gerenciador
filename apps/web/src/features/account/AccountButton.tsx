@@ -29,28 +29,28 @@ export function AccountButton({ className }: { className?: string }) {
       document.removeEventListener('keydown', esc)
     }
   }, [open])
-  if (!account.ligada) return null
-  const u = account.usuario
+  if (!account.enabled) return null
+  const u = account.user
   if (!u) {
     return (
-      <Button tamanho="sm" icone="entrar" className={className} onClick={account.entrar} aria-label={T.t('account.entrar')}>
-        <span className={s.longo}>{T.t('account.entrar')}</span>
-        <span className={s.curto}>{T.t('account.entrarCurto')}</span>
+      <Button tamanho="sm" icone="entrar" className={className} onClick={account.signIn} aria-label={T.t('account.signIn')}>
+        <span className={s.long}>{T.t('account.signIn')}</span>
+        <span className={s.short}>{T.t('account.signInShort')}</span>
       </Button>
     )
   }
   return (
-    <div ref={box} className={[s.conta, className].filter(Boolean).join(' ')}>
-      {!account.ativa && (
-        <Button tamanho="sm" icone="refresh" onClick={account.entrar} aria-label={T.t('account.vencidoAria')}>
-          {T.t('account.vencido')}
+    <div ref={box} className={[s.account, className].filter(Boolean).join(' ')}>
+      {!account.active && (
+        <Button tamanho="sm" icone="refresh" onClick={account.signIn} aria-label={T.t('account.expiredAria')}>
+          {T.t('account.expired')}
         </Button>
       )}
-      <button type="button" className={[s.avatar, !account.ativa && s.vencida].filter(Boolean).join(' ')} aria-expanded={open} aria-controls={id} aria-label={T.t('account.menuAria', { x: u.email })} onClick={() => setOpen((a) => !a)}>
+      <button type="button" className={[s.avatar, !account.active && s.expired].filter(Boolean).join(' ')} aria-expanded={open} aria-controls={id} aria-label={T.t('account.menuAria', { x: u.email })} onClick={() => setOpen((a) => !a)}>
         {u.foto ? <img src={u.foto} alt="" referrerPolicy="no-referrer" /> : (u.nome || u.email).charAt(0).toUpperCase()}
       </button>
-      {open && <AccountMenu id={id} fechar={() => setOpen(false)} verComputadores={() => (setOpen(false), setPcs(true))} />}
-      <ComputersDialog aberto={pcs} fechar={() => setPcs(false)} />
+      {open && <AccountMenu id={id} close={() => setOpen(false)} showComputers={() => (setOpen(false), setPcs(true))} />}
+      <ComputersDialog open={pcs} close={() => setPcs(false)} />
     </div>
   )
 }
