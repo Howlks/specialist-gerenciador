@@ -9,7 +9,7 @@ export const findPacks = {
   "assist.ideaS2": ["Dublar vídeos", "Dub videos"],
   "assist.ideaS3": ["Sites animados", "Animated websites"],
   "assist.ideaS4": ["IA grátis no PC", "Free AI on my PC"],
-  "assist.noteShort": ["Escolhe só entre os projetos do catálogo, no seu navegador.", "Picks only from the catalog, right in your browser."],
+  "assist.how": ["Como funciona: busca por palavras aqui no seu navegador. Não usa IA e o texto não sai do seu computador.", "How it works: word matching right here in your browser. No AI, and your text never leaves your computer."],
   "assist.for": ["Você pediu “{x}”.", "You asked for “{x}”."],
   "assist.again": ["Ver o resultado de novo", "See the result again"],
   "assist.packH": ["O pack que mais combina", "Best matching pack"],
