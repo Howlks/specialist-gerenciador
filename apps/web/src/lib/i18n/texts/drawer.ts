@@ -21,7 +21,7 @@ export const drawer = {
   "dr.usedBy": ["Usado por", "Used by"],
   "dr.run": ["Como usar", "How to use"],
   "dr.note": ["Bom saber", "Good to know"],
-  "dr.house": ["Projeto da casa: é da mesma equipe do Specialist Agent. Está aqui por transparência e segue as mesmas regras da vitrine, inclusive o aviso de projeto novo.", "In-house project: made by the Specialist Agent team. It's listed for transparency and follows the same catalog rules, including the new-project warning."],
+  "dr.house": ["Projeto da casa: é de quem mantém o Specialist Agent. Está aqui por transparência e segue as mesmas regras da vitrine, inclusive o aviso de projeto novo.", "In-house project: made by the maintainer of Specialist Agent. It's listed for transparency and follows the same catalog rules, including the new-project warning."],
   "dr.new": ["Projeto novo: tem menos de 500 estrelas. Confira o código antes de instalar.", "New project: it has fewer than 500 stars. Check the code before installing."],
   "dr.stale": ["Sem atualização há mais de um ano.", "No updates in over a year."],
   "dr.plug": ["Plugar no setup", "Plug into my setup"],

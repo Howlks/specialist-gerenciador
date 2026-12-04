@@ -127,11 +127,34 @@ export const UI = {
 
 export const language = (ctx: LegalContext): 'pt' | 'en' => (ctx.lang === 'en' ? 'en' : 'pt')
 
+/**
+ * With no CNPJ the project is kept by a private individual: the GitHub organization (Howlks) is only a name, not a
+ * company, and every donation goes to that person (legal-pages R28).
+ */
+export const isIndividual = (cfg: LegalConfig) => !String(cfg.responsavel?.cnpj || '').trim()
+
+/** The GitHub organization or account that holds the project's repository ("Howlks"). */
+export const repoOwner = (cfg: LegalConfig) => normalizeRepo(cfg.comunidade?.repositorio).split('/')[0]
+
 export function responsibleParty(cfg: LegalConfig, lang: 'pt' | 'en') {
   const r = cfg.responsavel || {}
   const parts = [esc(r.nome || UI[lang].responsavel)]
   if (r.cnpj) parts.push('CNPJ ' + esc(r.cnpj))
+  else if (r.nome) parts.push(lang === 'en' ? 'a private individual' : 'pessoa física')
   return parts.join(', ')
+}
+
+/**
+ * Who keeps the project, for terms and transparency: with no CNPJ, a private individual, and the GitHub organization
+ * is only the project's name. Empty with a CNPJ (the responsible party then names the company).
+ */
+export function individualNote(cfg: LegalConfig, lang: 'pt' | 'en') {
+  if (!isIndividual(cfg)) return ''
+  const who = esc(cfg.responsavel?.nome || UI[lang].responsavel)
+  const org = esc(repoOwner(cfg))
+  return lang === 'en'
+    ? `${esc(cfg.marca.nome)} is a personal project kept by ${who}, a private individual. ${org} is the name of the project's organization on GitHub, not a company: it has no company registration (CNPJ) and sells no products or services.`
+    : `O ${esc(cfg.marca.nome)} é um projeto pessoal, mantido por ${who}, pessoa física. ${org} é o nome da organização do projeto no GitHub, não uma empresa: não tem CNPJ e não vende produtos nem serviços.`
 }
 
 /**

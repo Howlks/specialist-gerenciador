@@ -113,6 +113,8 @@ How to publish and what to set up once: [docs/PUBLISHING.md](docs/PUBLISHING.md)
 
 Specialist Agent is free and has no ads. It is funded by donations (Pix and GitHub Sponsors, on the [Support](https://specialistagent.com.br/support?lang=en) page) and by labeled affiliate links, which never change the order, the stars or the filters of the catalog. Everything is on the [transparency](https://specialistagent.com.br/transparency) page.
 
+Specialist Agent is a personal project kept by Herbert Vicente Cotta Julio, a private individual. Howlks is the name of its GitHub organization, not a company: donations are gifts to that person and buy nothing in return. The code is provided as is, under the [MIT license](LICENSE), and the catalog projects belong to their authors (see the [terms](https://specialistagent.com.br/terms)).
+
 ## Seal for your project
 
 A project in the catalog can put the seal in its README. It leads to the project's page on the site, where one click opens the manager with the plan (nothing is installed without confirmation). Generate the snippet for your project at [specialistagent.com.br/badge](https://specialistagent.com.br/badge?lang=en):

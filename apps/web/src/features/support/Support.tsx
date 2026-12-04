@@ -110,10 +110,6 @@ export function Support() {
           </Button>
         </div>
       </section>
-      <section className={s.secao} aria-labelledby="apoie-breve">
-        <h2 id="apoie-breve">{T.t('apoie.breveH')}</h2>
-        <p className="note">{T.t('apoie.breveSub')}</p>
-      </section>
       <p className="note">
         <a className="link" href={legalLink('transparencia', T.lang)}>
           {T.t('apoie.transp')}
