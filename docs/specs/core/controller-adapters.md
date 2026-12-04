@@ -4,68 +4,36 @@
 
 ## What it does
 
-Each adapter lists what an AI loads, says how to disable each item and where the router lives. Today there are three: Claude Code, Cursor and Codex. ChatGPT, Gemini and other AIs have no adapter.
+The adapters come from the `specialist-context` library ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.0.0`). Each one lists what an AI loads, says how to turn each item off and where the router goes. There are three: Claude Code, Cursor and Codex; other AIs have no adapter. The manager uses them as they are and puts its own router and connector in each one.
 
 ## Rules
 
-R1. An AI is present when its folder exists: `~/.claude` or `~/.claude.json`; `~/.cursor`; `~/.codex` (or `CODEX_HOME`).
-R2. Item id: `<ia>:<tipo>:<nome>`; project item: `<ia>:projeto:<tipo>:<nome>`. A repeated id in the inventory gets a suffix `#2`, `#3`.
-
-**Claude Code** (`CLAUDE_CONFIG_DIR` changes the folder)
-R3. Reads: `skills/`, `agents/`, `commands/`, `plugins/installed_plugins.json`, `settings.json` (`enabledPlugins`, `skillOverrides`, `env`), `~/.claude.json` (user and per-project `mcpServers`, `disabledMcpServers`), `CLAUDE.md`.
-R4. Reads from the project: `.claude/skills|agents|commands`, `.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json`, `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`.
-R5. Writes: moves skills, agents and commands; edits `~/.claude.json` and `settings.json`.
-R6. A user plugin can be managed through the `flag`. A project plugin cannot. A plugin with hooks is never stashed by a profile.
-R7. Router: `~/.claude/skills/specialist-roteador/SKILL.md`. Connector: `mcpServers.specialist-agent`. On Windows (`os: 'win'`), the Specialist Agent connector has `command` `cmd` and `args` `["/c", "npx", ...]` in the three AIs: Claude Code, Cursor (R11) and Codex (R15). Outside Windows, `npx` (see `controller-router-and-suggestion.md`, R3).
-
-**Cursor**
-R8. Reads: `~/.cursor/skills`, `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.cursor/mcp.json`. The Claude Code and Codex folders are fixed: it ignores `CLAUDE_CONFIG_DIR` and `CODEX_HOME`.
-R9. `~/.claude/skills` and `~/.codex/skills` are read-only. `~/.agents/skills` is read-only when Codex exists.
-R10. Reads from the project: skills in `.cursor`, `.agents`, `.claude`, `.codex`; `.cursor/rules/*.mdc`; `.cursor/mcp.json`; `AGENTS.md`.
-R11. Writes: moves skills from `~/.cursor/skills` and, when Codex does not exist, from `~/.agents/skills`; edits `~/.cursor/mcp.json`. Router as a skill in `~/.cursor/skills` or, with `--project` and an open project, as `.cursor/rules/specialist-roteador.mdc`. The connector always goes to `~/.cursor/mcp.json`.
-R12. Cursor's user rules live outside files: they are not read.
-
-**Codex**
-R13. Reads: `~/.agents/skills`, `~/.codex/skills`, `config.toml` (`[mcp_servers.<nome>]`, `[[skills.config]]`), `AGENTS.override.md` or `AGENTS.md`.
-R14. Reads from the project: `.agents/skills`, `.codex/config.toml` (only the connectors), the `AGENTS.override.md` or `AGENTS.md` of the open folder.
-R15. Writes: moves skills, edits the `enabled` line of the table and appends `[mcp_servers.specialist-agent]`.
-
-**Cost and state**
-R16. A skill, agent or command with `disable-model-invocation: true` costs 0.
-R17. The router `specialist-roteador` and the connector `specialist-agent` (also as a plugin) are never manageable.
-R18. Claude Code: `skillOverrides` (the project's wins over the user's): `off` and `user-invocable-only` disable the skill; `name-only` costs only the name.
-R19. Claude Code: `ENABLE_TOOL_SEARCH` (from the environment or from the `env` of `settings.json`) missing, empty, `true` or `1`: an MCP connector costs only the tool names, unless `alwaysLoad: true`. Any other value: it costs the whole tools.
-R20. Claude Code: `disabledMcpServers` of the open project disables the connector with that name, whether it is the user's or the project's.
-R21. Claude Code: a user plugin stays enabled unless `false` in the user's or the project's `enabledPlugins`. A project plugin is only enabled with `true` in one of the two.
-R22. Codex: `[[skills.config]]` with `enabled = false` in the user's `config.toml` disables the skill by `name` or by `path`, the project's ones too.
-R23. Codex: each `AGENTS.md` counts at most 32 KiB.
+R1. What each adapter reads, writes and counts is the library's rule: [Controller, "AIs and what each adapter reads"](https://github.com/Howlks/specialist-agent/blob/v2.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads). That covers when an AI is present, item ids and their `#2` suffix, the files of each AI, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `skillOverrides`, `enabledPlugins`, the approval of `.mcp.json` servers, `[[skills.config]]` and the `AGENTS.md` limit.
+R2. The manager builds the controller with `createContextController`: the library's `createClaudeAdapter`, `createCursorAdapter` and `createCodexAdapter`, each with the manager's `router` (`controller-router-and-suggestion.md` R1 to R5). Nothing else in the adapters changes.
+R3. The manager's connector `specialist-agent` is left out of each adapter's `servers()`: `context --measure` never starts it.
+R4. The router `specialist-roteador`, the connector `specialist-agent` (also as a plugin) and the library's own router and connector are never manageable: the library protects both pairs of names ([the shared home folder](https://github.com/Howlks/specialist-agent/blob/v2.0.0/docs/areas/controller.md#the-shared-home-folder-contract-with-the-manager)).
+R5. Ids keep the words already written on disk: `agente`, `comando`, `regra`, `instrucoes` and the `projeto` segment (`<ai>:projeto:<kind>:<name>`). The terminal and the MCP replies show the same words (`KIND_SEGMENT` and `PROJECT_SEGMENT` of the library).
+R6. The library writes its messages (item reasons, file errors) in the language of `SPECIALIST_LANG`. The manager sets it to `pt` when it is not set, at the start of the terminal and of the agent, so they stay in Portuguese like the rest of the manager.
+R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `args` `["/c", "npx", ...]` in the three AIs; elsewhere, `npx` (`controller-router-and-suggestion.md` R3).
 
 ## Files
 
-- `packages/core/src/node/controlador/adaptador.ts:57` — interface `Adaptador` and common reads; `:55` — connector command per system; `:73` — `protegido`; `:205` — `itemMcp`
-- `packages/core/src/controlador/descricao-mcp.ts:47` — connector description, without arguments or the full address (`controller-library.md`, R18)
-- `packages/core/src/node/controlador/claude.ts:48` — `criarClaude`
-- `packages/core/src/node/controlador/cursor.ts:30` — `criarCursor`
-- `packages/core/src/node/controlador/codex.ts:33` — `criarCodex`
-- `packages/core/src/node/controlador/controlador.ts:139` — `universo`, suffix of repeated ids
-- `packages/core/src/node/controlador/biblioteca.ts:268` — `criar`, writes router and connector
-- `packages/core/src/controlador/toml.ts` — TOML reading and editing
-- `packages/core/src/controlador/tipos.ts:6` — `IAS`
+- `packages/core/src/node/context-controller.ts:137` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
+- `packages/core/src/node/context-controller.ts:104` — `ROUTERS`, the library's adapter and the manager's router per AI; `:61` — `managerServerCommand` (R7)
+- `packages/core/src/node/context-controller.ts:124` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
+- `packages/cli/src/context-controller.ts:12` — `openController`, with the manager's catalog, the home folder and the open folder
+- The adapters themselves: [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts), [cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/cursor.ts), [codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts) and [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts) in the library
 
 ## Tests
 
-- `packages/core/test/controller-adapters.test.ts` — reading of the three and router, over `packages/core/test/fake-home.ts`; `controller-adapters.test.ts:219` — connector with `cmd /c npx` on Windows in the three AIs (R7)
-- `packages/core/test/controller-library.test.ts` — writing: stash and restore by file, json, flag and toml; profiles; router; `:525` — connector description without a secret
-- `packages/core/test/controller-pure.test.ts` — Codex TOML, YAML header
+- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:205` — `cmd /c npx` on Windows (R7)
+- `packages/cli/test/manager-store.test.ts:112` — a store written by 3.2.0, read by the library: ids with `agente` and `projeto` (R5)
+- `packages/cli/test/controller.test.ts:264` — the terminal output in Portuguese (R6)
+- The adapters' own tests are in the library: `test/core/controller-adapters.test.ts`.
 
 ## Known failures
 
-- Suspected: nobody checked on a real Windows whether the `cmd /c npx` connector starts in Cursor and Codex. The tests only check what is written (`cursor.ts:64`, `codex.ts:72`).
-- Suspected: Cursor does not create a router when it sees Claude Code's; if the Claude library empties, the router disappears and Cursor is left without one (`cursor.ts:71`).
-- Cursor: `--project` without an open project creates the user skill without warning (`cursor.ts:67`).
-- Suspected: a user plugin missing from `enabledPlugins` is treated as enabled (`packages/core/src/node/controlador/claude.ts:96`).
-- Suspected: connectors from the project's `.mcp.json` count as enabled without checking `enabledMcpjsonServers` or `enableAllProjectMcpServers` (`packages/core/src/node/controlador/claude.ts:159`).
-- Codex with `mcp_servers` as an inline table or a dotted key: the connectors are not listed (`codex.ts:24`), the router does not find `specialist-agent` (`codex.ts:71`) and the writing appends `[mcp_servers.specialist-agent]` (`packages/core/src/node/controlador/biblioteca.ts:287`, `packages/core/src/node/controlador/biblioteca.ts:289`). This defines the same key twice and leaves `config.toml` invalid.
-- Suspected: the `[[skills.config]]` of the project's `.codex/config.toml` is ignored (`codex.ts:38`).
-- Suspected: Codex joins the `AGENTS.md` files from the repository root down to the open folder; the adapter reads only the one in the open folder (`codex.ts:57`).
-- Not read: Cursor's commands and `.cursorrules`, Codex prompts.
+- Suspected: nobody checked on a real Windows whether the `cmd /c npx` connector starts in Cursor and Codex. The tests only check what is written (`packages/core/src/node/context-controller.ts:62`).
+- Cursor: `--project` without an open project creates the user skill without warning (`packages/core/src/node/context-controller.ts:87`).
+- In the library: the `[[skills.config]]` of the project's `.codex/config.toml` is not read, only the user's ([codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts#L91)).
+- What the library does not read (Cursor commands and `.cursorrules`, Codex prompts, hooks, `.claude/rules`, `@` imports of `CLAUDE.md`) is in its [controller doc](https://github.com/Howlks/specialist-agent/blob/v2.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads).

@@ -8,7 +8,7 @@ import { ensureToken, writeState, readState, clearProcess } from '../../src/agen
 import { ConfigError, EDIT_ATTEMPTS, editConfig, inOperation, listDirs, moveDir, writeJson } from '../../src/agent/files'
 import { createLog } from '../../src/agent/log'
 import { createOps } from '../../src/agent/ops'
-import { ErroOrigemFicou } from '@specialist-agent/core/node/controlador/arquivos'
+import { SourceLeftError } from 'specialist-context'
 import { sha256 } from '../../src/agent/agent-package'
 import { createRpc } from '../../src/agent/rpc'
 import { createWindows } from '../../src/agent/server'
@@ -281,10 +281,10 @@ describe('moveDir to another disk (disabling and enabling a skill)', () => {
       writeFileSync(join(destination, 'SKILL.md'), 'pela met')
       throw error('ENOSPC')
     }
-    expect(() => moveDir(from, to, { renomear: crossDevice, copiar: failingCopy })).toThrow('ENOSPC')
+    expect(() => moveDir(from, to, { rename: crossDevice, copy: failingCopy })).toThrow('ENOSPC')
     expect(readdirSync(dirname(to))).toEqual([])
     expect(readFileSync(join(from, 'SKILL.md'), 'utf8')).toBe('inteira')
-    moveDir(from, to, { renomear: crossDevice })
+    moveDir(from, to, { rename: crossDevice })
     expect(readFileSync(join(to, 'SKILL.md'), 'utf8')).toBe('inteira')
     expect(existsSync(from)).toBe(false)
     expect(() => moveDir(to, to)).toThrow('destino já existe')
@@ -298,19 +298,19 @@ describe('moveDir to another disk (disabling and enabling a skill)', () => {
     writeFileSync(join(from, 'SKILL.md'), 'inteira')
     let during: string[] = ['não rodou']
     let onDisk: string[] = []
-    const copiar = (_source: string, destination: string) => {
+    const copy = (_source: string, destination: string) => {
       mkdirSync(destination, { recursive: true })
       writeFileSync(join(destination, 'SKILL.md'), 'inteira')
       during = listDirs(dirname(to))
       onDisk = readdirSync(dirname(to))
     }
-    moveDir(from, to, { renomear: crossDevice, copiar })
+    moveDir(from, to, { rename: crossDevice, copy })
     expect(onDisk).toHaveLength(1)
     expect(during).toEqual([])
     expect(listDirs(dirname(to))).toEqual(['roblox'])
   })
 
-  test('source in use after the copy: ErroOrigemFicou with the whole skill at the destination, and the step says what to delete', async () => {
+  test('source in use after the copy: SourceLeftError with the whole skill at the destination, and the step says what to delete', async () => {
     const root = tmp()
     const from = join(root, 'skills', 'roblox')
     const to = join(root, 'disabled', 'skills', 'roblox')
@@ -324,11 +324,11 @@ describe('moveDir to another disk (disabling and enabling a skill)', () => {
     }
     let e: unknown
     try {
-      moveDir(from, to, { renomear: crossDevice, apagarOrigem: lockedSource })
+      moveDir(from, to, { rename: crossDevice, removeSource: lockedSource })
     } catch (x) {
       e = x
     }
-    expect(e).toBeInstanceOf(ErroOrigemFicou)
+    expect(e).toBeInstanceOf(SourceLeftError)
     expect(readFileSync(join(to, 'SKILL.md'), 'utf8')).toBe('inteira')
     expect(readFileSync(join(to, 'sub', 'a.md'), 'utf8')).toBe('regra')
 

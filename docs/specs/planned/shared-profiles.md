@@ -27,16 +27,16 @@ R11. It exits with 1, without printing a code, when: no catalog is loaded; the p
 R12. `specialist-agent profile import <code>` exits with 1 and changes nothing when: `decodePerfil` gives `forma` (if the text is an `SA-`, the message says to use `install`); it gives `versao` (the message asks to update Specialist Agent); some id is not in the loaded catalog (it lists the ids and suggests `--update`, like `core/cli-install.md` R25).
 R13. The received profile id never overwrites an existing one: if it is already a default profile, a user's own profile or a reserved word (R25), it gets `-2`, `-3`... until it is free, cut to fit in 32 characters.
 R14. It only works for Claude Code. Without `--ai`, it is `claude` (Claude Code's id in the controller, `core/controller-adapters.md`); any other value is a usage error.
-R15. The preview comes before any question. **Installs**: the `install` plan (`printPlan`, with dependencies) for the ids on both sides that no item of `universo('claude')` has in `catalogo`. With none, it says everything is already installed.
-R16. **Enables and stashes**: lists the items that stay enabled and the ones that stay stashed with the profile written. The already-installed ones come from the simulation of `planoPerfil` with the code's profile; the ones to install come from the code's list. A dependency of an enabled item is enabled too; one that only serves a stashed item also stays stashed.
+R15. The preview comes before any question. **Installs**: the `install` plan (`printPlan`, with dependencies) for the ids on both sides that no item of `items('claude')` has in `catalogo`. With none, it says everything is already installed.
+R16. **Enables and stashes**: lists the items that stay enabled and the ones that stay stashed with the profile written. The already-installed ones come from the simulation of `profilePlan` with the code's profile; the ones to install come from the code's list. A dependency of an enabled item is enabled too; one that only serves a stashed item also stays stashed.
 R17. **Context**: shows the simulation's `economia` in tokens (only what the user already has) and the weight of the new items that stay enabled: the sum of the estimated tokens the build writes on the item (`tok`, `planned/advisor.md` R18), with `~` on the number. An item without an estimate counts as 0 and the preview says how many there are.
 R18. **Security**: each item to install comes out with its seal (`seg.revisado.nivel`, otherwise `seg.nivel`: `ok`, `atencao` or `risco`; with none, `sem selo`) and the advanced-use mark. The advanced-use warnings come before the question, as in `install` (R8 there). If any item to install has the seal `risco`, `import` prints the preview, lists the ids at `risco`, says that another person's code does not install an item at `risco` and exits with 1, without asking, also with `--dry-run`; nothing is written or installed and no flag unlocks it. A `risco` item that is already installed does not count.
 R19. The preview only reads: catalog, inventory and `perfis.json`. It does not write or make network requests (only `--update` downloads the catalog). `--dry-run` prints the preview and exits with 0, without asking, except in the `risco` case (R18).
 
 **Confirm and apply**
 R20. After the preview, it asks `[s/N]` (with the advanced-use text when there is one). There is no `--yes` in `profile`: the question always comes. Any answer other than yes exits with 0 and leaves the disk unchanged, `perfis.json` included (`snapshot`).
-R21. With yes, in this order: (1) writes the profile in `perfis.json` (`itensCatalogo` with `ligados` and their dependencies, `excluir` with `guardados` and the dependencies only they need, empty `incluir`, `nota` in `descricao`), keeping the other keys and `versao: 1`; (2) runs the plan, if there is one; (3) only with no `failed` or `manual` item and all ids in the re-read inventory, applies the profile (`aplicarPerfil`) and shows the result like `profile <id>`. Otherwise it does not apply, says what is missing and that `profile <id>` applies it later, and exits with 1.
-R22. Nothing in the code becomes a command or a path: the plan comes only from catalog items, by id. `nome`, `nota`, `palavras` and `categorias` are printed text and `combina` rule input.
+R21. With yes, in this order: (1) writes the profile in `perfis.json` (`itensCatalogo` with `ligados` and their dependencies, `excluir` with `guardados` and the dependencies only they need, empty `incluir`, `nota` in `descricao`), keeping the other keys and `versao: 1`; (2) runs the plan, if there is one; (3) only with no `failed` or `manual` item and all ids in the re-read inventory, applies the profile (`applyProfile`) and shows the result like `profile <id>`. Otherwise it does not apply, says what is missing and that `profile <id>` applies it later, and exits with 1.
+R22. Nothing in the code becomes a command or a path: the plan comes only from catalog items, by id. `nome`, `nota`, `palavras` and `categorias` are printed text and `matches` rule input.
 R23. The written profile works like any other: `profile <id>`, `profile --restore` (`core/controller-profiles.md` R11) and `profile export`. The installed items stay after `--restore`.
 
 **Local profile**
@@ -47,12 +47,12 @@ R26. `profile import` and `profile export` do not talk to the local agent or the
 ## Files
 
 - `packages/core/src/codes.ts` — `encodePerfil`, `decodePerfil`, `PREFIXO_PERFIL` (new), with the base64 helpers of `:9-19` (R1 to R5)
-- `packages/core/src/controlador/compartilhar.ts` (new) — profile to envelope and back, free id, dependencies, seal and weight; pure, runs in the browser (R9, R13, R16 to R18, R21)
-- `packages/core/src/controlador/perfis.ts:128` and `:137` — `iguais` and `combina` with `item.catalogo` (R24)
-- `packages/core/src/node/controlador/controlador.ts:206` — `planoPerfil` accepts a `Perfil` besides the name; `:285` — `aplicarPerfil` likewise; `:468` — `gravarPerfil` (new), next to `mudarFixos` (R16, R21)
-- `packages/cli/src/commands/perfil.ts:14` — `PROFILE_ACTIONS` gains the `export` and `import` actions; `packages/cli/src/args.ts:100` — `profile` gains `--update` and `--format` (R8, R10, R12, R25)
+- `specialist-context: src/core/controller/compartilhar.ts` (new) — profile to envelope and back, free id, dependencies, seal and weight; pure, runs in the browser (R9, R13, R16 to R18, R21)
+- [specialist-context profiles.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/profiles.ts) and [specialist-context profiles.ts:125](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/profiles.ts#L125) — `listed` and `matches` with `item.catalogo` (R24)
+- [specialist-context controller.ts:227](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L227) — `profilePlan` accepts a `Profile` besides the name; [specialist-context controller.ts:380](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L380) — `applyProfile` likewise; [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts) — `saveProfile` (new), next to `changePinned` (R16, R21)
+- `packages/cli/src/commands/profile.ts:14` — `PROFILE_ACTIONS` gains the `export` and `import` actions; `packages/cli/src/args.ts:100` — `profile` gains `--update` and `--format` (R8, R10, R12, R25)
 - `packages/cli/src/commands/profile-share.ts` (new) — preview, question and the order of R21; reuses `printPlan` and `printAdvanced` (`packages/cli/src/install/print.ts:36`, `:81`) and `executePlan`
-- `packages/cli/src/controlador.ts:10` — `abrirControlador` receives the catalog from `--update` (R12)
+- `packages/cli/src/context-controller.ts:12` — `openController` receives the catalog from `--update` (R12)
 - `packages/core/src/catalog.ts:15` — `sap` in the reserved prefix (R6); `scripts/community.mjs:31` — `issueCode` (R7)
 
 ## Tests
@@ -65,8 +65,8 @@ R26. `profile import` and `profile export` do not talk to the local agent or the
 
 ## Known failures
 
-- `iguais` only compares the controller id (`ia:tipo:nome`) and the name (`packages/core/src/controlador/perfis.ts:128-131`): `excluir: ["<id do catálogo>"]` does not match, and `guardados` would not work without R24.
-- `abrirControlador` only loads the program's or the cache's catalog (`packages/cli/src/controlador.ts:11-19`); `--update` does not reach the controller.
+- `listed` only compares the controller id (`ia:tipo:nome`) and the name ([specialist-context profiles.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/profiles.ts)): `excluir: ["<id do catálogo>"]` does not match, and `guardados` would not work without R24.
+- `openController` only loads the program's or the cache's catalog (`packages/cli/src/context-controller.ts:12-20`); `--update` does not reach the controller.
 - The catalog has no token cost: only `ctx`, in 81 of the 144 items (`data/catalogo.json`), which the site adds up in `apps/web/src/features/setup/resolve.ts:30-39`. Outside this spec: the token estimate in the build belongs to `planned/advisor.md` R18; without it, R17 adds 0 and says how many items have no number.
 - The catalog's install commands put everything in Claude Code (`packages/core/src/plan.ts:135`): hence R14. Outside this spec: applying and installing the profile in Cursor and Codex (owner: `manage-cursor-and-codex`).
 - The site does not read `SAP-`: `codeIds` uses `decodeCode` (`apps/web/src/lib/codes.ts:9`) and the paste field shows `import.bad` (`apps/web/src/features/packs/ImportCode.tsx:16-19`). Outside this spec: reading `SAP-` on the site, the showcase by task (form, `perfis` in `data/comunidade.json`, curation, screen) and the "funcionou?" by GitHub reactions on the issue, read by the Action that already exists (owner: `profile-showcase`).

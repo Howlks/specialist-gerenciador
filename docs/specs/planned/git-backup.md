@@ -46,12 +46,12 @@ R25. Only `backup push` runs `git push`. `library store`, `library return` and `
 ## Files
 
 - `packages/cli/src/commands/backup.ts` — new: `push`, `pull` and `history`, plan, `[s/N]` question and exits
-- `packages/cli/src/args.ts:15` — `backup` command; `:68` — accepted flags; `packages/cli/src/run.ts:54` — dispatch; `packages/cli/src/help.ts:32` and `:179` — general and per-command help
+- `packages/cli/src/args.ts:15` — `backup` command; `:68` — accepted flags; `packages/cli/src/run.ts:55` — dispatch; `packages/cli/src/help.ts:32` and `:179` — general and per-command help
 - `packages/core/src/node/copia/instantaneo.ts` — new: builds the send from the manifest, `perfis.json` and the library (R5 to R11)
 - `packages/core/src/node/copia/git.ts` — new: calls `git`, validates the URL, checks for a public repository and keeps `copia.json` (R2 to R4, R14, R16, R17, R22, R24); the call model is `packages/cli/src/pro/repo.ts:56-72`
 - `packages/core/src/copia/segredos.ts` — new, no `node:`: the R8 detector and the R7 path replacement
-- `packages/core/src/node/controlador/biblioteca.ts:332` — new `importar(guardado)`, which records and writes like `guardar` (R21); `:68` — a read that tells an unreadable manifest from an empty one (R11)
-- `packages/core/src/node/controlador/controlador.ts:482` — the returned object: the controller exposes the send and `importar`; `:223` — `garantirRoteador` (R21)
+- [specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts) — new `importar(guardado)`, which records and writes like `guardar` (R21); [specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts) — a read that tells an unreadable manifest from an empty one (R11)
+- [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts) — the returned object: the controller exposes the send and `importar`; [specialist-context controller.ts:248](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L248) — `ensureRouter` (R21)
 
 ## Tests
 
@@ -63,12 +63,12 @@ R25. Only `backup push` runs `git push`. `library store`, `library return` and `
 
 ## Known failures
 
-- An unreadable manifest counts as empty (`packages/core/src/node/controlador/biblioteca.ts:69-70`): without the R11 check, a send would delete from the repository everything the backup already had.
-- The record keeps absolute paths, with the user's name: `para` and `alavanca.caminho` (`packages/core/src/node/controlador/biblioteca.ts:102-105`).
-- The connector's `descricao` is the command with its arguments, or the whole URL (`packages/core/src/node/controlador/adaptador.ts:211`), and goes to the manifest. The stashed connector's configuration stays in plain text (`packages/core/src/node/controlador/biblioteca.ts:118`).
-- The library has no way to receive an item from outside: only `guardar` records in the manifest, and `mudar` does not leave `criarBiblioteca` (`packages/core/src/node/controlador/biblioteca.ts:82`, `:332`).
+- An unreadable manifest counts as empty ([specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts)): without the R11 check, a send would delete from the repository everything the backup already had.
+- The record keeps absolute paths, with the user's name: `para` and `alavanca.caminho` ([specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts)).
+- The connector's `descricao` is the command with its arguments, or the whole URL ([specialist-context adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts)), and goes to the manifest. The stashed connector's configuration stays in plain text ([specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts)).
+- The library has no way to receive an item from outside: only `guardar` records in the manifest, and `mudar` does not leave `criarBiblioteca` ([specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts), [specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts)).
 - There is no reusable `git` module: the only call is in the `pro` command, inside `packages/cli` (`packages/cli/src/pro/repo.ts:56-72`).
-- `agent uninstall --all-data` deletes the whole `~/.specialist-agent`, the library and the backup clone with it (`packages/cli/src/agent/installation.ts:568-584`). The items are only safe on the remote.
+- `agent uninstall --all-data` deletes the whole `~/.specialist-agent`, the library and the backup clone with it (`packages/cli/src/agent/installation.ts:565-581`). The items are only safe on the remote.
 - Library and profiles do not sync between computers (`core/controller-profiles.md`, "Known failures"; `core/synced-profile-and-drive.md`, last failure): it leaves both lists when this spec comes in.
 - The R8 detector only finds known formats: a secret in another format, or in a `chave = valor` line, gets through. The R12 plan shows each file before confirming, and it is the only defense in that case (`packages/core/src/copia/segredos.ts`, new).
 - Outside this spec: confirming `push` and `pull` in the window when it is open (today only the terminal asks) and the backup screen. No owner spec yet (`planned/profiles-screen.md` leaves it out).

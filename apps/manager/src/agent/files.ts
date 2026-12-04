@@ -2,7 +2,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { chmodSync, copyFileSync, existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { ErroArquivo, ErroMudouNoMeio, type OpsMover, conferirNaoMudou, gravarTexto, lerConfigJson, lerTextoEstrito, mover } from '@specialist-agent/core/node/controlador/arquivos'
+import { ChangedMeanwhileError, FileError, type MoveOps, checkUnchanged, move, readConfigJson, readTextStrict, writeText as writeTextAtomic } from 'specialist-context'
 
 const stripBom = (t: string) => t.replace(/^﻿/, '')
 
@@ -56,11 +56,11 @@ const modeOf = (file: string): number | null => {
 
 /**
  * Writes to a temporary file and renames: never leaves a half-written file. Keeps the file mode (or uses
- * the requested one). It is the core's write: the temporary file goes away if the write fails, and what a crashed process left goes away on the
+ * the requested one). It is specialist-context's write: the temporary file goes away if the write fails, and what a crashed process left goes away on the
  * next write of the same file.
  */
 export function writeText(file: string, text: string, { mode, esperado }: { mode?: number; esperado?: string | null } = {}) {
-  gravarTexto(file, text, { modo: mode, esperado })
+  writeTextAtomic(file, text, { mode, expected: esperado })
 }
 
 export function writeJson(file: string, data: unknown, opts: { mode?: number; esperado?: string | null } = {}) {
@@ -77,7 +77,7 @@ export const inOperation = <T>(fn: () => T): T => operationCopies.run(new Set(),
  */
 export function writeConfig(file: string, data: unknown, { esperado }: { esperado?: string | null } = {}) {
   // With `esperado` (the text read before the change), a file that another program rewrote midway is not touched.
-  if (esperado !== undefined) conferirNaoMudou(file, esperado)
+  if (esperado !== undefined) checkUnchanged(file, esperado)
   const completed = operationCopies.getStore()
   if (!completed?.has(file)) {
     completed?.add(file)
@@ -101,14 +101,14 @@ export const EDIT_ATTEMPTS = 3
 export function editConfig(file: string, change: (data: Record<string, unknown>) => void) {
   for (let attempt = 1; ; attempt++) {
     try {
-      const text = lerTextoEstrito(file)
-      const data = lerConfigJson(file, text)
+      const text = readTextStrict(file)
+      const data = readConfigJson(file, text)
       change(data)
       writeConfig(file, data, { esperado: text })
       return
     } catch (e) {
-      if (e instanceof ErroMudouNoMeio && attempt < EDIT_ATTEMPTS) continue
-      throw e instanceof ErroArquivo ? new ConfigError(e.message) : e
+      if (e instanceof ChangedMeanwhileError && attempt < EDIT_ATTEMPTS) continue
+      throw e instanceof FileError ? new ConfigError(e.message) : e
     }
   }
 }
@@ -161,12 +161,12 @@ export function realPath(p: string) {
   }
 }
 
-// Moves a folder, with the core's `mover`. On another disk, copies next to the destination, renames and only then deletes
-// the source; a copy that fails midway leaves nothing at the destination. A source that does not go away (folder in use) gives ErroOrigemFicou,
+// Moves a folder, with specialist-context's `move`. On another disk, copies next to the destination, renames and only then deletes
+// the source; a copy that fails midway leaves nothing at the destination. A source that does not go away (folder in use) gives SourceLeftError,
 // with the folder already whole at the destination.
-export function moveDir(from: string, to: string, ops?: OpsMover) {
+export function moveDir(from: string, to: string, ops?: MoveOps) {
   if (existsSync(to)) throw new Error('destino já existe: ' + to)
-  mover(from, to, ops)
+  move(from, to, ops)
 }
 
 export interface Frontmatter {

@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join, resolve, sep } from 'node:path'
+import { useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import type { Lang } from '../shared/types.ts'
 import { type Account, createAccount } from './account/account.ts'
 import { createVault } from './account/vault.ts'
@@ -56,6 +57,8 @@ export class AgentAlreadyRunning extends Error {
 export async function startAgent(o: AgentOptions): Promise<RunningAgent> {
   // Already read by the loader: not passed on to jobs and child processes, which are not the restart's launch.
   delete process.env.SA_PROVA
+  // The file errors of specialist-context (editConfig, moveDir) come out in Portuguese, like the agent's own.
+  useManagerLanguage()
   const ctx = createEnv({ home: process.env.SA_HOME || undefined })
   const log = createLog({ dir: ctx.logsDir, console: !!o.console })
   let locked = false

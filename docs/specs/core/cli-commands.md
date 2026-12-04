@@ -53,16 +53,16 @@ R21. Commands, subcommands and flags are in English, and so are the fixed values
 - `packages/cli/src/main.ts:5` — Node version and unexpected error
 - `packages/cli/src/args.ts:15` — commands and English aliases; `:34` every accepted name; `:49` flag names; `:86` flags per command
 - `packages/cli/src/legacy-names.ts:14` — the hidden Portuguese names (R21)
-- `packages/cli/src/run.ts:92` — dispatch, help, version and error handling
+- `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
-- `packages/cli/src/commands/biblioteca.ts:70` — `--project` only on the router
+- `packages/cli/src/commands/library.ts:68` — `--project` only on the router
 - `packages/cli/src/commands/` — one file per command, except `mcp` (`packages/cli/src/mcp/server.ts`), `help` and `version` (in `run.ts`); `item-lines.ts` is a helper
 
 ## Tests
 
 - `packages/cli/test/cli.test.ts:120` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:126` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
-- `packages/cli/test/controller.test.ts:33-37` — `checkFlags` and `--ai`
+- `packages/cli/test/controller.test.ts:34-42` — `checkFlags` and `--ai`
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--project` outside the router (R19)
 - `packages/cli/test/legacy-names.test.ts` — every Portuguese name reaches its English command, subcommand or flag; none shows in the help of any command or in the errors, also when typed (R14, R21)
 - No test: exit 1 for a flag of another command, `--`.

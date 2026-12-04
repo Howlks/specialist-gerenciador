@@ -3,7 +3,7 @@
 // The previous version is kept; the loader (iniciar.mjs) only points to the new one after it is checked.
 import { existsSync, readFileSync, readdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
-import { apagar } from '@specialist-agent/core/node/controlador/apagar'
+import { remove } from 'specialist-context'
 import type { AppUpdateState } from '../shared/types.ts'
 import { writeText } from './files.ts'
 import { type Log, errorTextWithoutPath } from './log.ts'
@@ -130,19 +130,19 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     try {
       const data = await downloadPackage(v)
       if (sha256(data) !== v.sha256) throw new Error('o pacote baixado não confere com o sha256 publicado')
-      apagar(tmp)
+      remove(tmp)
       extractTgz(data, tmp)
       if (!existsSync(join(tmp, 'package', 'dist', 'specialist-agent.mjs'))) throw new Error('o pacote não tem o agente')
       const final = join(dir, 'versoes', v.versao)
-      apagar(final)
+      remove(final)
       renameSync(join(tmp, 'package'), final)
-      apagar(tmp)
+      remove(tmp)
       d.log.info('versão nova pronta', { versao: v.versao })
       const ready = set({ status: 'ready', percent: 100 })
       talvezInstalar()
       return ready
     } catch (e) {
-      apagar(tmp)
+      remove(tmp)
       d.log.erro('a atualização falhou', { versao: v.versao, erro: errorTextWithoutPath(e) })
       return set({ status: 'error', falha: 'download', percent: null })
     }
@@ -227,7 +227,7 @@ export function cleanVersions(dir: string, current: string) {
     .filter((n) => /^\d+\.\d+\.\d+$/.test(n))
     .sort(cmpVersion)
   const keep = new Set([current, ...versions.filter((n) => cmpVersion(n, current) < 0).slice(-1)])
-  for (const n of readdirSync(folder)) if (!keep.has(n)) apagar(join(folder, n))
+  for (const n of readdirSync(folder)) if (!keep.has(n)) remove(join(folder, n))
 }
 
 interface Current {

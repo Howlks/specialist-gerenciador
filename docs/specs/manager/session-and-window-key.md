@@ -38,7 +38,7 @@ R20. The cookie is part of the defense, not all of it: a client outside the brow
 - `apps/manager/src/agent/server.ts:233` — entry code and claim
 - `apps/manager/src/agent/server.ts:323` — the `/api/` routes, claim exchange (303)
 - `apps/manager/src/agent/server.ts:408` — `/entrar`
-- `apps/manager/src/agent/start.ts:94` — entry URL
+- `apps/manager/src/agent/start.ts:97` — entry URL
 - `apps/manager/src/interface/src/api/http.ts:26` — exchange and storage of the key in the window
 - `apps/manager/src/interface/src/main.tsx:26` — order of the exchange when the window opens
 - `apps/manager/src/agent/rpc.ts:300` — `revokeWindows`; `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:141` — the Settings row

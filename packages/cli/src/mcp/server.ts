@@ -1,8 +1,8 @@
 // MCP server over stdin/stdout (JSON-RPC, one message per line). Errors go to stderr.
 import { createInterface } from 'node:readline'
-import type { IA } from '@specialist-agent/core/controlador/tipos'
+import type { Ai } from 'specialist-context'
 import { loadCliCatalog } from '../context.ts'
-import { iaDoCliente } from '../controlador.ts'
+import { aiOfClient } from '../context-controller.ts'
 import { createTools, toolList, prune, type Tools } from './tools.ts'
 
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
@@ -61,9 +61,9 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
 
 export async function runMcp(version: string, { compacto = false }: { compacto?: boolean } = {}): Promise<number> {
   const { catalog } = loadCliCatalog()
-  let ai: IA | null = null
-  const tools = createTools({ catalog, ia: () => ai })
-  const options: McpOptions = { compacto, cliente: (name) => (ai = iaDoCliente(name)) }
+  let ai: Ai | null = null
+  const tools = createTools({ catalog, ai: () => ai })
+  const options: McpOptions = { compacto, cliente: (name) => (ai = aiOfClient(name)) }
   const rl = createInterface({ input: process.stdin })
   rl.on('line', (line) => {
     if (!line.trim()) return

@@ -31,7 +31,7 @@ R15. The catalog is trusted as the site serves it over HTTPS: it has no hash and
 - `apps/manager/src/agent/catalog.ts:82` — item translation
 - `apps/manager/src/agent/catalog.ts:211` — cached and package feed; `:220` — website feed; `:185` — the filter of the fields the window uses
 - `apps/manager/src/agent/controller.ts:255` — fetch round and daily read
-- `apps/manager/src/agent/start.ts:226` — fetch on start
+- `apps/manager/src/agent/start.ts:229` — fetch on start
 - `apps/manager/src/agent/system.ts:84` — addresses that can open
 - `apps/manager/src/interface/src/features/shell/SideFoot.tsx:9` — support, courses and website
 - `apps/manager/src/interface/src/features/pc/CloudOffer.tsx:8` — cloud affiliate (used in `PcScreen.tsx:84` and `CatalogDetails.tsx:69`)

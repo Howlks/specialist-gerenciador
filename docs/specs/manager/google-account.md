@@ -33,7 +33,7 @@ R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" 
 - `apps/manager/src/agent/account/snapshot.ts:47` — computer snapshot and chosen items
 - `apps/manager/src/agent/account/vault.ts:9` — refresh token file
 - `apps/manager/src/agent/account/local.ts:6` — local profile and computer id
-- `apps/manager/src/agent/start.ts:122` — credentials coming from the build
+- `apps/manager/src/agent/start.ts:125` — credentials coming from the build
 - `apps/manager/src/agent/account/account.ts:61-63` — `sem-login`: leaves the state and only deletes the vault on Drive's 401
 - `apps/manager/src/agent/rpc.ts:292` — account calls coming from the window
 - `apps/manager/src/interface/src/features/account/AccountCard.tsx:64` — card in Settings

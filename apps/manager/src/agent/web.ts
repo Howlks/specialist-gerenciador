@@ -5,7 +5,7 @@
 // The app keeps the list of what was taken, to generate it again after an update.
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
-import { apagar } from '@specialist-agent/core/node/controlador/apagar'
+import { remove } from 'specialist-context'
 import type { Entry, WebExportResult, WebFile, WebRecord } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
@@ -95,7 +95,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
       for (const x of files) {
         if (ofItem.has(x.file.toLowerCase())) continue
         try {
-          apagar(x.file)
+          remove(x.file)
         } catch {
           // locked: stays on disk
         }
@@ -107,7 +107,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     for (const f of db.itens[entry.key]?.files || []) {
       if (added.has(f.file.toLowerCase()) || fromOthers.has(f.file.toLowerCase()) || !deletable(f.file)) continue
       try {
-        apagar(f.file)
+        remove(f.file)
       } catch {
         // locked file: stays on disk, only disappears from the list
       }
@@ -130,7 +130,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
       // A .zip that another item also lists (generated before this rule) stays on disk.
       if (fromOthers.has(f.file.toLowerCase()) || !deletable(f.file)) continue
       try {
-        apagar(f.file)
+        remove(f.file)
       } catch {
         // locked file or no permission: only disappears from the list
       }
