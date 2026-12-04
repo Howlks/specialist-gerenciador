@@ -48,4 +48,4 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 ## Known failures
 
 - The repository is public and has issues, but issue and cron runs only happen with `SA_AUTOMACAO=ligada` (R12), which does not exist yet: an approved pack only reaches `data/comunidade.json` through "Run workflow".
-- The four giscus fields are empty (`data/config.json:41-46`): the comments stay hidden (`apps/web/src/lib/config.ts:81`). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:20-24`).
+- The four giscus fields are filled since 2026-12-03 (`data/config.json:41-46`), so the comments are on (`apps/web/src/lib/config.ts:81`), but they only reach `specialistagent.com.br` with the next site publication: the domain serves the 2026-11-20 build. While maintenance is on, the package pages go out as the notice, so only the "Comentários" (Comments) section of the privacy policy, a legal page, goes out (`site/maintenance-mode.md` R4). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:20-24`).

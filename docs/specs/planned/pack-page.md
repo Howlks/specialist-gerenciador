@@ -36,7 +36,7 @@ R12. The sitemap gets one entry per pack. Every new text exists in Portuguese an
 
 - `apps/web/test/pack-page.test.tsx` (new) — tab that disappears with no content; unknown `?aba=`; effective seal and "não lido"; courses by `packs[]`; community variations up to 6; empty `ajuda.url` and without https; keyboard on the tabs; texts without the words in R12 (R2 to R9, R12).
 - `apps/web/test/export.test.ts` — `packs/<id>.html` and `packs/<id>/index.html` for every pack (R1).
-- `apps/web/test/legal.test.ts:160` — sitemap with the packs (R12). `apps/web/test/data.test.ts` — `packs[]` with a missing or repeated id stops the build (R5).
+- `apps/web/test/legal.test.ts:162` — sitemap with the packs (R12). `apps/web/test/data.test.ts` — `packs[]` with a missing or repeated id stops the build (R5).
 
 ## Known failures
 
