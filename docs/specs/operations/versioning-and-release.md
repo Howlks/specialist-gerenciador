@@ -35,7 +35,7 @@ R17. Optional secret: `SA_GOOGLE_DESKTOP_SECRET`, used only in the step of the `
 - `scripts/link-agent-release.mjs:15` — arguments; `:17` — `PACKAGE_REPO`
 - `.github/workflows/lancar-versao.yml` — Action; `:35` permissions; `:62` `pacote` job; `:120` install test of the artifact; `:159` release step; `:206` `npm` environment and permissions
 - `.github/workflows/publicar-site.yml:33` — site gate
-- `package.json:13` — `build` with `maintenance.mjs`
+- `package.json:12` — `build` with `maintenance.mjs`
 - `docs/PUBLISHING.md` — step by step and the owner transition
 
 ## Tests

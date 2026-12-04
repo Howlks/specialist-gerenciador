@@ -18,7 +18,7 @@ R3. `alt` and `altEn` with 10 to 300 letters, on each image and on the clip. `ta
 R4. `clipe` is optional: mp4 or webm, up to 3 MB. `segundos` is declared by the curator (an integer from 1 to 20) and is not measured: the 3 MB cap is what the build checks on the file. It plays muted, looped, only on a click on the control, with the `depois` image as the cover.
 R5. `credito.autor` required, up to 120 letters. `credito.licenca` is one of these: `proprio`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`.
 R6. A license other than `proprio` requires `credito.fonte` with an https link.
-R7. An outside address in `src` is refused by `npm run validar`. The screen trusts the catalog and does not check `src` again: `scripts/data.mjs` runs the same checks during `npm run build`, so an invalid preview stops the build.
+R7. An outside address in `src` is refused by `npm run validate`. The screen trusts the catalog and does not check `src` again: `scripts/data.mjs` runs the same checks during `npm run build`, so an invalid preview stops the build.
 R8. Without a preview, the screen shows the empty state with what the item or pack installs and does.
 
 ### Videos (`videos` field, on an item or pack)
@@ -35,7 +35,7 @@ R18. The video is never downloaded, cut or hosted here.
 
 ### Validation and screen details
 
-R19. An unknown field in `previa` is refused by `npm run validar`.
+R19. An unknown field in `previa` is refused by `npm run validate`.
 R20. On screen, the credit shows the author and the license. `proprio` becomes the translated text "feitas pelo Specialist Agent, CC BY 4.0" ("made by Specialist Agent, CC BY 4.0"). With `fonte`, the "fonte" ("source") link goes in.
 R21. `titulo` and `criador` with up to 200 letters. An unknown field in the video is refused. The old `video` field on the item is refused.
 R22. `canal` on YouTube: `https://www.youtube.com/` with `@nome`, `channel/UC<22>`, `c/<nome>` or `user/<nome>`. On Instagram: `https://www.instagram.com/<perfil>/`.

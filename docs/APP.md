@@ -162,7 +162,7 @@ It needs Node.js 24 (or 22.22 and later). Everything from the project root:
 npm install
 npm run app                 # builds the package and opens the manager from the code, without installing anything
 npm run app -- --instalar   # really installs, as npx does the first time
-npm run app:previa          # the window in a single HTML file, with sample data
+npm run app:preview         # the window in a single HTML file, with sample data
 ```
 
 If an installed agent is already running, that one answers: stop it first with `specialist-agent agente parar`. Inside `apps/manager`:

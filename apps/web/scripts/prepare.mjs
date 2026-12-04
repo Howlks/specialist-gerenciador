@@ -13,6 +13,6 @@ for (const name of readdirSync(LOGOS)) cpSync(join(LOGOS, name), join(WEB, "publ
 
 const missing = ["catalog.json", "app.json", "cursos.json", "npm.json"].filter((f) => !existsSync(join(ROOT, "catalog", f)));
 if (missing.length) {
-  console.error(`Faltam os dados em catalog/ (${missing.join(", ")}). Rode antes: npm run dados`);
+  console.error(`Faltam os dados em catalog/ (${missing.join(", ")}). Rode antes: npm run data`);
   process.exit(1);
 }

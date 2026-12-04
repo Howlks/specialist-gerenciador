@@ -48,7 +48,7 @@ R20. `analisar` works in the published package, without the repository: esbuild 
 - `apps/manager/src/agent/analysis.ts` (new) — resolves `key` into a target, one at a time (R5, R16); `apps/manager/src/agent/rpc.ts:118` — `analisar` call with `inWindow(null)`; `apps/manager/src/shared/api.ts:59`, `:105` — type and call list; `apps/manager/src/agent/claude.ts:197` — only the connector's `command` and `args`
 - `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:20`, `apps/manager/src/interface/src/features/drawer/AnaliseLocal.tsx` (new), `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx` — button, modal, field and result (R17, R18); `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — keys `ana.*` (R19)
 - `apps/web/src/features/legal/app.ts` — privacy sentence (R19)
-- Specs that change together: `core/cli-commands.md` R1, R3, R8 and R14; `manager/window-confirmation.md` R1; `manager/drawer-and-media.md` R12 and the failure about an installed thing outside the catalog; `site/legal-pages.md` R7; `operations/catalog-security.md` in Files; `planned/submit-by-url.md` R2 and Files (`scripts/propor.mjs` imports `enderecoGithub` and `varrerLidos`)
+- Specs that change together: `core/cli-commands.md` R1, R3, R8 and R14; `manager/window-confirmation.md` R1; `manager/drawer-and-media.md` R12 and the failure about an installed thing outside the catalog; `site/legal-pages.md` R7; `operations/catalog-security.md` in Files; `planned/submit-by-url.md` R2 and Files (`scripts/propose.mjs` imports `enderecoGithub` and `varrerLidos`)
 
 ## Tests
 

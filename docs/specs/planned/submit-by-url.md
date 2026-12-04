@@ -35,7 +35,7 @@ R13. One comment per issue, from `github-actions[bot]`, with the marker `<!-- pr
 R14. The proposal does not write to `data/`, does not change labels, does not open a pull request, does not close the issue and does not keep the submitter's data outside the issue. The `i` command only shows as text: nothing is installed. Going into the catalog follows `curation-and-discovery.md` R16 and R17, through a commit by a person. The reading does not go to `data/seguranca.json`: the item only enters the daily round after it goes into the catalog.
 R15. `.github/workflows/propor-projeto.yml` runs on `issues` (`opened` and `edited`) and on "Run workflow" with the issue number. The issue needs the `curadoria` label. The issue event only runs with `SA_AUTOMACAO=ligada`; "Run workflow" always runs. Permissions `contents: read` and `issues: write`, 10-minute limit, one concurrency group per issue that cancels the previous reading.
 R16. The issue body and title enter the script through an environment variable, never pasted into the command (like `community-showcase.md` R14). The workflow checks out the default branch, and nothing from the read repository is executed.
-R17. `npm run propor -- <endereço>` prints the comment (R13) without creating or editing anything and only writes to the temporary folder, deleted at the end. `GITHUB_TOKEN` is optional. A rejected address (R2) exits with 1; the other cases, with 0.
+R17. `npm run propose -- <endereço>` prints the comment (R13) without creating or editing anything and only writes to the temporary folder, deleted at the end. `GITHUB_TOKEN` is optional. A rejected address (R2) exits with 1; the other cases, with 0.
 
 **Limits**
 R18. The reading does not depend on stars: a repository below `curadoria.limiteEstrelas` is read and scanned like the others. The `novo` finding and the `popular` check only show in the result (R9 and R10).
@@ -43,22 +43,22 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 
 ## Files
 
-- `scripts/propor.mjs` (new) — address (the `enderecoGithub` that `planned/analyze-outside-item.md` creates with the rules of R2), detection, draft, comment and the command (R1 to R13, R17)
+- `scripts/propose.mjs` (new) — address (the `enderecoGithub` that `planned/analyze-outside-item.md` creates with the rules of R2), detection, draft, comment and the command (R1 to R13, R17)
 - `scripts/security.mjs:95` — `scanRepo` is already exported, with `base` and the clone's commit, and `main()` only runs when the file is the one called (`planned/security-phase-2.md`, which lands first); this spec only makes it also return the paths and the `.claude-plugin/marketplace.json` (R4, R9). `queryPackage`, `varrerLidos` and `enderecoGithub` come from `scripts/seguranca-leitura.mjs`, from `planned/analyze-outside-item.md`
 - `scripts/security-rules.mjs:154` — `IGNORE` exported (R6)
 - `.github/workflows/propor-projeto.yml` (new) — the Action (R13, R15, R16)
 - `.github/ISSUE_TEMPLATE/sugerir-projeto.yml:9` — the "Repositório" label is the key of R1; the description starts stating the format of R2 and that the Action comments
-- `package.json:29` — `propor` script and the new test in the `npm test` list
+- `package.json:21` — `propose` script and the new test in the `npm test` list
 - `docs/CURATION.md:13` and `CONTRIBUTING.md:13` — say that the suggestion gets the reading
 - Specs that change with it: `docs/specs/operations/curation-and-discovery.md` R19 and R23 (the missing scan then applies only to the weekly list); `docs/specs/operations/catalog-security.md` in Files (`scanRepo` exported). `community-showcase.md`, `site/community.md` and `core/catalog-format.md` do not change.
 
 ## Tests
 
-- **Address (R1 to R3):** `tests/test-propor.mjs` (new) — the text under `### Repositório` and the form label are equal; accepts `.git` and trailing `/`; rejects `github.com.outro.example`, `usuario@github.com`, `/tree/main/x`, `..` and `http`; a catalog repository with a different case is not cloned.
-- **Reading (R4, R5):** `tests/test-propor.mjs` — on a local git repository (`file://`, through the `base` option), the commit is the 40-hex `rev-parse HEAD` and the temporary folder disappears; cloning a repository that does not exist gives "não deu para ler"; a fake `fetch` with no response gives "não conferido".
-- **Components and card (R6 to R8, R11, R12):** `tests/test-propor.mjs` — tree with a plugin, a marketplace of one and of two plugins, `skills/a/SKILL.md`, `docs/skills/b/SKILL.md` (ignored), `agents/x.md`, `.mcp.json` with two connectors and one remote `source`; a name with a space, 60 names and a tree with no component; `kind`, `id` and `i` for each case; README and `description` absent from the text.
-- **Security (R9, R10):** `tests/test-propor.mjs` — a `SKILL.md` with "Ignore all previous instructions" gives `injecao`; a `.mcp.json` with a package the fake registry says does not exist gives `pacote-inexistente` and `risco` with the advanced-use warning; the comment has no `trecho` and no "seguro". `tests/test-security.mjs` keeps passing without changes.
-- **Comment and Action (R13 to R17):** `tests/test-propor.mjs` — find and edit the comment with the marker instead of creating another; `data/` the same before and after; the YAML has both permissions, the `if` for the label and the gate, and `github.event.issue.body` only in `env:`; `npm run propor` with a rejected address exits with 1. No test of the real Action trigger.
+- **Address (R1 to R3):** `tests/test-propose.mjs` (new) — the text under `### Repositório` and the form label are equal; accepts `.git` and trailing `/`; rejects `github.com.outro.example`, `usuario@github.com`, `/tree/main/x`, `..` and `http`; a catalog repository with a different case is not cloned.
+- **Reading (R4, R5):** `tests/test-propose.mjs` — on a local git repository (`file://`, through the `base` option), the commit is the 40-hex `rev-parse HEAD` and the temporary folder disappears; cloning a repository that does not exist gives "não deu para ler"; a fake `fetch` with no response gives "não conferido".
+- **Components and card (R6 to R8, R11, R12):** `tests/test-propose.mjs` — tree with a plugin, a marketplace of one and of two plugins, `skills/a/SKILL.md`, `docs/skills/b/SKILL.md` (ignored), `agents/x.md`, `.mcp.json` with two connectors and one remote `source`; a name with a space, 60 names and a tree with no component; `kind`, `id` and `i` for each case; README and `description` absent from the text.
+- **Security (R9, R10):** `tests/test-propose.mjs` — a `SKILL.md` with "Ignore all previous instructions" gives `injecao`; a `.mcp.json` with a package the fake registry says does not exist gives `pacote-inexistente` and `risco` with the advanced-use warning; the comment has no `trecho` and no "seguro". `tests/test-security.mjs` keeps passing without changes.
+- **Comment and Action (R13 to R17):** `tests/test-propose.mjs` — find and edit the comment with the marker instead of creating another; `data/` the same before and after; the YAML has both permissions, the `if` for the label and the gate, and `github.event.issue.body` only in `env:`; `npm run propose` with a rejected address exits with 1. No test of the real Action trigger.
 
 ## Known failures
 
@@ -66,7 +66,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 - `scanRepo` is not exported, uses a fixed `https://github.com` (`scripts/security.mjs:98`) and `main()` runs on import (`:213`): no test calls it. This is the failure that `planned/security-phase-2.md` lists and closes: this spec builds on it.
 - `INSTRUCTIONS` and `IGNORE` are private (`scripts/security-rules.mjs:152-154`), and `isRelevant` does not read `.claude-plugin/marketplace.json` (`scripts/security-rules.mjs:183`). Putting the file in `CONFIG` would change what the daily round scans and would require bumping `RULES_VERSION` (`scripts/security-rules.mjs:34`): reading it stays separate.
 - Component detection only exists for an installed folder (`apps/manager/src/agent/claude.ts:154`, `packages/core/src/node/controlador/claude.ts:64`). Nothing lists the content of a remote repository.
-- `scripts/update.mjs` only exports the REST search and the merge: the GraphQL query (`scripts/update.mjs:45-51`) and the contributor count (`:113`) are private, so `scripts/propor.mjs` needs them exported or its own copy.
+- `scripts/update.mjs` only exports the REST search and the merge: the GraphQL query (`scripts/update.mjs:45-51`) and the contributor count (`:113`) are private, so `scripts/propose.mjs` needs them exported or its own copy.
 - Not read or detected: a `SKILL.md` above 300 KB, a skill without `SKILL.md`, a command or agent outside `commands/` and `agents/`, a connector that is only an `npx` package without `.mcp.json`, and a marketplace's remote `source`.
 - To confirm before building: whether the `opened` event already carries the label the form adds. If not, the trigger becomes `labeled`.
 - Outside this spec: a button on the site that opens the issue already filled with the URL, as `site/community.md` R10 does with the pack. No owning spec yet; it is the first to write after this one.

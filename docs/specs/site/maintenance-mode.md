@@ -17,7 +17,7 @@ R5. It deletes the navigation data (`*.txt`) of the replaced pages: the `__next.
 R6. The notice page has `noindex`, light and dark theme, and each block in Portuguese and then in English (`lang="en"`): the tag "Em manutenção" / "Under maintenance", the title "Estamos preparando uma versão nova" / "We are preparing a new version", the config texts and the contact e-mail. The page title is "Em manutenção · Under maintenance · <brand>". The brand name (`marca.nome`) and the contact e-mail (`responsavel.email`) come from `data/config.json`; with no e-mail, or when the config cannot be read, the contact line is left out and the brand is "Specialist Agent".
 R7. The config texts and the e-mail are escaped before they go into the HTML. With no text, "O site volta em breve." and "The site will be back soon." apply.
 R8. When the mode acts and `apps/web/out` is missing, the script stops with an error and exit code 1. When it does not act, it exits with 0 without checking the folder.
-R9. To publish in maintenance from the computer: `MANUTENCAO=1 npm run build && npm run publicar`.
+R9. To publish in maintenance from the computer: `MANUTENCAO=1 npm run build && npm run publish-site`.
 R10. To leave maintenance: set `"ligada": false`, commit and publish again.
 R11. With no `data/manutencao.json`, the config becomes empty and the script exits with 0 without replacing anything and without a warning.
 R12. When it finishes, the script prints how many pages it replaced, how many navigation files it removed and which pages stayed live.
@@ -31,7 +31,7 @@ R13. "Publicar o site" sets `MANUTENCAO=1` in its build step, so it also publish
 - `scripts/maintenance.mjs:108` — page replacement and navigation data
 - `scripts/maintenance.mjs:151` — config reading and run
 - `data/manutencao.json` — configuration
-- `package.json:13` — `build` calls the script at the end
+- `package.json:12` — `build` calls the script at the end
 - `.github/workflows/publicar-site.yml:47` — build step with `MANUTENCAO=1`
 - `.github/workflows/lancar-versao.yml:239` — calls "Publicar o site"
 

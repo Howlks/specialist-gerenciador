@@ -26,7 +26,7 @@
     "test": "vitest run",
     "demo": "vite --config vite.demo.config.ts",
     "demo:build": "vite build --config vite.demo.config.ts",
-    "previa": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs"
   },
   "devDependencies": {
     "@specialist-agent/brand": "*",

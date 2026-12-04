@@ -14,7 +14,7 @@ R4. An item or pack with `avancado: 1` needs the `risco` text, 20 to 500 letters
 R5. Support does not count in the order or in the seal. Only the optional filter "Só projetos que aceitam apoio" uses it, and only when the user turns it on.
 R6. The threshold is `curadoria.limiteEstrelas` in `data/config.json` (500 if missing). Below it, the item is hidden by default on the site (until "novos" (new) is turned on) and in the terminal (until `--todos`; `mod` is never hidden). Official items are hidden too.
 
-**Discovery** (`scripts/discover.mjs`, or `npm run descobrir`)
+**Discovery** (`scripts/discover.mjs`, or `npm run discover`)
 R7. Runs 8 searches on the GitHub API, each with a star floor: Claude Code (500), plugins (300), skills (300), agent skills (500), MCP connectors (1000), new projects with "claude" in the name or description (1000), voice (2000) and video (2000).
 R8. Each search asks for repositories with a push in the last 60 days (or created in the last 120, in the new-projects search), sorted by stars, only the first 30.
 R9. Discards forks, archived ones, what is already in `data/catalogo.json`, what is in `data/ignorados.json`, and repeats across searches (only the ones already shown count: a project past the cut of one theme can show in a later one).
@@ -28,7 +28,7 @@ R14. Creates the `curadoria` label and opens the issue "Candidatos da semana (dd
 R15. Permissions: `contents: read`, `issues: write`. 10-minute limit.
 
 **After deciding**
-R16. Accepted: add it to `data/catalogo.json`, run `npm run atualizar` (with a token) and `npm test`.
+R16. Accepted: add it to `data/catalogo.json`, run `npm run update-stats` (with a token) and `npm test`.
 R17. Rejected: put `dono/projeto` in `data/ignorados.json`.
 
 **Risk, suggestion and new projects**

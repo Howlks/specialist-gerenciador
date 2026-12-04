@@ -13,7 +13,7 @@ R2. The demo uses the real catalog (`catalog/catalog.json`) and fake data for in
 R3. In the demo there is no window key and no service worker.
 R4. Scenarios through the URL: `?cenario=conta` (account signed in), `?cenario=atualizacao` (new version ready: the next minor of the app version, always greater than it), `?cenario=limpo` (no affiliate). It accepts several, separated only by a comma: a space after the comma is not trimmed and the name does not match.
 R5. `npm run demo` (in `apps/manager`) serves the demo at `http://localhost:5199`, fixed port. `npm run demo:build` builds the demo in `apps/manager/dist-demo/`.
-R6. `npm run previa` builds `apps/manager/dist-previa/app-previa.html`: a single HTML file, with the code, styles and fonts inside, and title `Specialist Agent App`. At the root, `npm run app:previa` builds the data first.
+R6. `npm run preview` (in `apps/manager`) builds `apps/manager/dist-previa/app-previa.html`: a single HTML file, with the code, styles and fonts inside, and title `Specialist Agent App`. At the root, `npm run app:preview` builds the data first.
 R7. In the demo, `boot` returns `demo: true`, and external links open in a new tab through the browser itself, without going through the API `open`.
 R8. The interface tests mount the window on the demo API (`createDemoApi`). `vitest.config.ts` turns on `__SA_DEMO__` in every manager test. The exception is `window.test.tsx`, which also tests the real API (`createHttpApi`, `claimWindow`) with a fake `fetch`.
 R9. Running the real manager from the source code: `npm run app` (root) builds the data (`scripts/data.mjs`), packs the CLI and opens the manager without installing; `npm run app -- --instalar` installs like `npx`.

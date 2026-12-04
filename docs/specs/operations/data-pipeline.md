@@ -4,7 +4,7 @@
 
 ## What it does
 
-`node scripts/data.mjs` checks the catalog, the courses and the config in `data/` and generates in `catalog/` the public files that the site publishes and that the terminal and the manager use. It runs before `build`, `dev`, `typecheck` and `app:previa`.
+`node scripts/data.mjs` checks the catalog, the courses and the config in `data/` and generates in `catalog/` the public files that the site publishes and that the terminal and the manager use. It runs before `build`, `dev`, `typecheck` and `app:preview`.
 
 ## Rules
 
@@ -38,7 +38,7 @@ R22. The site build and dev stop with exit code 1 if any of the four files in `c
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
-- `package.json` — scripts `dados`, `build`, `dev`, `typecheck`, `app:previa`, `test`
+- `package.json` — scripts `data`, `build`, `dev`, `typecheck`, `app:preview`, `test`
 - `.gitignore:11-13` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`
 
 ## Tests

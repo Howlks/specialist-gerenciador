@@ -15,7 +15,7 @@ On Thursday, the **Descobrir projetos** Action opens an issue with candidates. F
 1. Read the README, the license and the way to install on Windows and on Mac.
 2. If it gets in, add the project to `data/catalogo.json` (see the format below).
 3. If it does not fit, put the `dono/projeto` (owner/project) in `data/ignorados.json` so it does not show up again.
-4. Run `npm run atualizar` (with `GITHUB_TOKEN`) or wait for Monday, and then `npm test`.
+4. Run `npm run update-stats` (with `GITHUB_TOKEN`) or wait for Monday, and then `npm test`.
 
 ## Format of a project
 

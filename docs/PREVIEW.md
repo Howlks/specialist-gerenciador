@@ -96,6 +96,6 @@ In a pack without `videos`, the site and the manager show, for each item, its fi
 ## After a change
 
 ```bash
-npm run validar   # checks previews, files, sizes, licenses and videos
+npm run validate  # checks previews, files, sizes, licenses and videos
 npm test
 ```
