@@ -99,7 +99,7 @@ describe('pending request in the agent', () => {
   test('each job carries its source for the log: the request it handles (connector, call without the key) or the window', async () => {
     const can = { toggle: true, update: true, remove: true, open: true }
     const plugin: Entry = { key: 'plugin:superpowers@x', source: 'plugin', id: 'superpowers@x', itemId: 'superpowers', kind: 'plugin', name: 'Superpowers', enabled: true, version: '6.3.1', can }
-    const added: { kind: string; meta?: { origem?: string } }[] = []
+    const added: { kind: string; meta?: { source?: string } }[] = []
     const c = {
       index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
       catalog: { pacotes: [] },
@@ -110,7 +110,7 @@ describe('pending request in the agent', () => {
         installPlan: (ids: string[]) => ({ steps: [], items: ids.map((id) => ({ id, status: 'install' })) }),
         removeSteps: () => [{ k: 'header', key: plugin.key }],
       },
-      jobs: { add: (j: { kind: string; meta?: { origem?: string } }) => (added.push(j), { id: '1', ...j }) },
+      jobs: { add: (j: { kind: string; meta?: { source?: string } }) => (added.push(j), { id: '1', ...j }) },
     }
     const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
     const appWindow = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true })
@@ -119,14 +119,14 @@ describe('pending request in the agent', () => {
     await appWindow('install', ['ollama'], false)
     c.pendingRequest = { ids: ['superpowers'], from: 'link', action: 'remove' }
     await appWindow('remove', plugin.key)
-    expect(added.map((j) => [j.kind, j.meta?.origem])).toEqual([
-      ['install', 'janela'],
-      ['install', 'conector'],
+    expect(added.map((j) => [j.kind, j.meta?.source])).toEqual([
+      ['install', 'window'],
+      ['install', 'connector'],
       ['remove', 'link'],
     ])
   })
 
-  test('a finished job writes one tarefa line in the log: action, ids, result and source, without commands or paths (log R8)', async () => {
+  test('a finished job writes one job line in the log: action, ids, result and source, without commands or paths (log R8)', async () => {
     const home = tmp()
     const ctx = createEnv({ home, os: 'linux', env: {} })
     const c = createController({
@@ -144,17 +144,17 @@ describe('pending request in the agent', () => {
       trash: async () => false,
       log: createLog({ dir: ctx.logsDir }),
     })
-    c.jobs.add({ kind: 'remove', title: 'Remover X', steps: [{ k: 'header', key: 'skill:x', label: 'X' }], targets: ['skill:x'], meta: { origem: 'conector' } })
+    c.jobs.add({ kind: 'remove', title: 'Remover X', steps: [{ k: 'header', key: 'skill:x', label: 'X' }], targets: ['skill:x'], meta: { source: 'connector' } })
     c.jobs.add({ kind: 'enable', title: 'Ligar Y', steps: [{ k: 'header', key: 'skill:y', label: 'Y' }], targets: ['skill:y'] })
     const lines = () =>
       existsSync(join(ctx.logsDir, 'agente.log'))
-        ? readFileSync(join(ctx.logsDir, 'agente.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((l) => l.mensagem === 'tarefa')
+        ? readFileSync(join(ctx.logsDir, 'agente.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((l) => l.message === 'job')
         : []
     await vi.waitFor(() => expect(lines()).toHaveLength(2))
     expect(lines()).toEqual([
-      expect.objectContaining({ nivel: 'info', acao: 'remove', ids: ['skill:x'], resultado: 'done', origem: 'conector' }),
-      expect.objectContaining({ nivel: 'info', acao: 'enable', ids: ['skill:y'], resultado: 'done', origem: 'janela' }),
+      expect.objectContaining({ level: 'info', action: 'remove', ids: ['skill:x'], result: 'done', source: 'connector' }),
+      expect.objectContaining({ level: 'info', action: 'enable', ids: ['skill:y'], result: 'done', source: 'window' }),
     ])
-    expect(Object.keys(lines()[0]).sort()).toEqual(['acao', 'ids', 'mensagem', 'nivel', 'origem', 'pid', 'resultado', 'servico', 'ts'])
+    expect(Object.keys(lines()[0]).sort()).toEqual(['action', 'ids', 'level', 'message', 'pid', 'result', 'service', 'source', 'ts'])
   })
 })

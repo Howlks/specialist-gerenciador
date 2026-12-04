@@ -54,8 +54,8 @@ export interface WebLogin {
   /** Opens the Google window. Call it directly in the click. */
   entrar(): Promise<WebSession>
   /**
-   * Valid token or AccountError('sem-login'). With `forceNew` (Google refused the stored token, a 401), the session
-   * is marked as expired and it fails with `sem-login`: the token model cannot renew without a click.
+   * Valid token or AccountError('signed-out'). With `forceNew` (Google refused the stored token, a 401), the session
+   * is marked as expired and it fails with `signed-out`: the token model cannot renew without a click.
    */
   token(forceNew?: boolean): Promise<string>
   /** Revokes the access and deletes the session from this browser. */
@@ -86,7 +86,7 @@ export function loadGIS(doc: Document = document, timeoutMs = 15_000): Promise<G
       script.defer = true
       doc.head.appendChild(script)
     }
-    const timer = setTimeout(() => reject(new AccountError('rede', 'não consegui carregar o login do Google')), timeoutMs)
+    const timer = setTimeout(() => reject(new AccountError('network', 'não consegui carregar o login do Google')), timeoutMs)
     const check = () => {
       const g = ready()
       if (g) {
@@ -97,7 +97,7 @@ export function loadGIS(doc: Document = document, timeoutMs = 15_000): Promise<G
     script.addEventListener('load', check, { once: true })
     script.addEventListener('error', () => {
       clearTimeout(timer)
-      reject(new AccountError('rede', 'não consegui carregar o login do Google'))
+      reject(new AccountError('network', 'não consegui carregar o login do Google'))
     })
     check()
   })
@@ -158,12 +158,12 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
     if (!p) return
     try {
       if (r.error || !r.access_token) {
-        throw new AccountError(r.error === 'access_denied' ? 'negado' : 'google', r.error_description || r.error || 'sem token')
+        throw new AccountError(r.error === 'access_denied' ? 'denied' : 'google', r.error_description || r.error || 'sem token')
       }
       if (!hasDriveScope(r.scope)) {
         // The token was granted without the Drive permission: it is of no use, so it goes back to Google.
         await revoke(r.access_token, f)
-        throw new AccountError('negado', 'a permissão da pasta do app no Drive ficou desmarcada')
+        throw new AccountError('denied', 'a permissão da pasta do app no Drive ficou desmarcada')
       }
       const usuario = await fetchUser(r.access_token, f)
       const s: WebSession = { usuario, accessToken: r.access_token, expiraEm: now() + Number(r.expires_in || 3600) * 1000 }
@@ -184,7 +184,7 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
           error_callback: (e) => {
             const p = pending
             pending = null
-            p?.reject(new AccountError(e?.type === 'popup_closed' ? 'cancelado' : e?.type === 'popup_failed_to_open' ? 'negado' : 'google', e?.message || e?.type))
+            p?.reject(new AccountError(e?.type === 'popup_closed' ? 'canceled' : e?.type === 'popup_failed_to_open' ? 'denied' : 'google', e?.message || e?.type))
           },
         })
       })
@@ -197,7 +197,7 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
 
   function requestToken(): Promise<WebSession> {
     return new Promise((resolve, reject) => {
-      pending?.reject(new AccountError('cancelado'))
+      pending?.reject(new AccountError('canceled'))
       pending = { resolve, reject }
       const hint = readStored()?.usuario?.email
       client!.requestAccessToken(hint ? { prompt: '', login_hint: hint } : { prompt: '' })
@@ -214,11 +214,11 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
 
   async function token(forceNew = false): Promise<string> {
     const s = current()
-    if (!s) throw new AccountError('sem-login', 'o login venceu')
+    if (!s) throw new AccountError('signed-out', 'o login venceu')
     if (forceNew) {
       // The stored token was refused: it expires now (the user stays for "Continuar como…") and every tab shows "Sincronizar".
       save({ ...s, expiraEm: 0 })
-      throw new AccountError('sem-login', 'Google refused the stored token')
+      throw new AccountError('signed-out', 'Google refused the stored token')
     }
     return s.accessToken
   }

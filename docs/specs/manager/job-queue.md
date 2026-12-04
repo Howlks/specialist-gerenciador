@@ -36,7 +36,7 @@ R25. With "Avisos" (notifications) on, the notification permission is asked on t
 R26. A job that reaches the window removes its targets from the pending list.
 R27. Each `exec` or `shell` step has two limits: 15 minutes without any output and 2 hours in total. A `timeout` field (ms) in the step itself replaces both. When one runs out, the job's processes die, the step becomes `error` as in an exception (R23) and the log gets a line with the limit.
 R28. The queue does not create a job when a job still in `queued`, `running` or `waiting`, of the same type, already covers all its items (`targets`): it returns that job. The same removal confirmed in two windows, or twice, runs once. A job without items is always a new one; a finished job covers nothing.
-R29. The queue lives only in the agent's memory: restarting the agent drops the jobs and their logs, and a job cut by a restart does not resume (its processes die with the agent). The history of what was installed, updated or removed is the `tarefa` line in `log.md` R8.
+R29. The queue lives only in the agent's memory: restarting the agent drops the jobs and their logs, and a job cut by a restart does not resume (its processes die with the agent). The history of what was installed, updated or removed is the `job` line in `log.md` R8.
 R30. An `fn` step has no queue time limit of its own: each program it opens has its own (the `claude` command from 1 to 5 minutes, the trash 10 minutes), and the approval wait ends at 30 minutes (R12); the other `fn` steps are file operations.
 
 ## Files

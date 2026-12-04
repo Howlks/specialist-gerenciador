@@ -56,19 +56,19 @@ export class NeedsConfirmation extends Error {
 }
 
 const text = (v: unknown, max = 500): string => {
-  if (typeof v !== 'string' || v.length > max) throw new ArgumentError('texto')
+  if (typeof v !== 'string' || v.length > max) throw new ArgumentError('text')
   return v
 }
 const stringList = (v: unknown, max = 200): string[] => {
-  if (!Array.isArray(v) || v.length > max) throw new ArgumentError('lista')
+  if (!Array.isArray(v) || v.length > max) throw new ArgumentError('list')
   return v.map((x) => text(x, 200))
 }
 const yes = (v: unknown) => v === true
 
-/** Where a job came from, in its `tarefa` line of the log. */
-type JobSource = 'janela' | 'site' | 'conector' | 'link'
+/** Where a job came from, in its `job` line of the log. */
+type JobSource = 'window' | 'site' | 'connector' | 'link'
 /** A pending request in the agent comes from the MCP connector (`/api/request`, source `app`) or from a call without the window key (`link`). */
-const SOURCE: Record<RequestOrigin, JobSource> = { site: 'site', app: 'conector', link: 'link' }
+const SOURCE: Record<RequestOrigin, JobSource> = { site: 'site', app: 'connector', link: 'link' }
 
 /** What the window can change (`lastCheck` belongs only to the agent). */
 const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa']
@@ -81,7 +81,7 @@ export function validTarget(t: unknown): OpenTarget {
   if (typeof o.url === 'string') return { url: text(o.url, 2000) }
   if (typeof o.path === 'string') return { path: text(o.path, 2000) }
   if (typeof o.reveal === 'string') return { reveal: text(o.reveal, 2000) }
-  throw new ArgumentError('alvo')
+  throw new ArgumentError('target')
 }
 
 export function createRpc(d: RpcDeps) {
@@ -141,13 +141,13 @@ export function createRpc(d: RpcDeps) {
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.pacotes || [])) throw new ArgumentError('warnings')
-      const origem = handled('install', stringList(ids))
+      const source = handled('install', stringList(ids))
       const n = p.items.filter((i) => i.status !== 'skip').length
-      return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id), meta: { origem } })
+      return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id), meta: { source } })
     },
     update: async (keys) => {
       inWindow('update', itemsOf(stringList(keys)))
-      const origem = handled('update', itemsOf(stringList(keys)))
+      const source = handled('update', itemsOf(stringList(keys)))
       // As in toggle and remove: without the permission (skill without a remote, builtin plugin), nothing enters the queue.
       const list = stringList(keys)
         .map(c.entryByKey)
@@ -157,40 +157,40 @@ export function createRpc(d: RpcDeps) {
       // Stores the version in use of each one (and the plan's SA- code) for "Voltar versão". If it was not saved, the job starts with the warning.
       await c.versoes.antesDeAtualizar(list, c.index.byId)
       const title = list.length === 1 ? T().update(list[0]!.name) : T().updateMany(list.length)
-      return c.jobs.add({ kind: 'update', title, steps: [...unsavedWarning(c.versoes.naoGravado(), T()), ...steps], targets: list.map((e) => e.key), meta: { origem } })
+      return c.jobs.add({ kind: 'update', title, steps: [...unsavedWarning(c.versoes.naoGravado(), T()), ...steps], targets: list.map((e) => e.key), meta: { source } })
     },
     toggle: async (key, on) => {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.toggle) return null
       const enable = yes(on)
       inWindow(enable ? 'enable' : 'disable', itemsOf([e.key]))
-      const origem = handled(enable ? 'enable' : 'disable', itemsOf([e.key]))
+      const source = handled(enable ? 'enable' : 'disable', itemsOf([e.key]))
       const steps = c.ops.toggleSteps(e, enable, { lang: lang() })
-      return c.jobs.add({ kind: enable ? 'enable' : 'disable', title: enable ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key], meta: { origem } })
+      return c.jobs.add({ kind: enable ? 'enable' : 'disable', title: enable ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key], meta: { source } })
     },
     remove: async (key) => {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.remove) return null
       inWindow('remove', itemsOf([e.key]))
-      const origem = handled('remove', itemsOf([e.key]))
-      return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key], meta: { origem } })
+      const source = handled('remove', itemsOf([e.key]))
+      return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key], meta: { source } })
     },
     rollback: async (key) => {
       const e = c.entryByKey(text(key))
       const v = e ? c.versoes.anterior(e.key) : null
       if (!e || !v) return null
       inWindow('rollback', [e.key])
-      const origem = handled('rollback', [e.key])
+      const source = handled('rollback', [e.key])
       const steps = rollbackSteps(v, e, T())
       if (!steps.length) return null
-      return c.jobs.add({ kind: 'rollback', title: T().rollback(e.name), steps, targets: [e.key], meta: { origem } })
+      return c.jobs.add({ kind: 'rollback', title: T().rollback(e.name), steps, targets: [e.key], meta: { source } })
     },
     ignoreVersion: async (key, version) => {
       inWindow(null)
       const k = text(key)
-      if (!c.entryByKey(k)) throw new ArgumentError('chave')
+      if (!c.entryByKey(k)) throw new ArgumentError('key')
       const v = version === null ? null : text(version, 64)
-      if (v !== null && !/^[\w.+-]{1,64}$/.test(v)) throw new ArgumentError('versao')
+      if (v !== null && !/^[\w.+-]{1,64}$/.test(v)) throw new ArgumentError('version')
       c.versoes.ignorar(k, v)
       c.pushState()
       return c.stateForWindow()
@@ -308,21 +308,21 @@ export function createRpc(d: RpcDeps) {
   /**
    * Confirmed by the window, the job handles the items of the pending request with the same action: they leave the request. With no item
    * left, the request goes away; with leftovers, the rest stays pending (and the windows receive the rest). A job for another
-   * item or another action does not touch it. Returns the job's source for the log: the request's (`conector` for the MCP connector's `/api/request`,
-   * `link` for a call without the window key) or `janela` when the job handles no item of the request.
+   * item or another action does not touch it. Returns the job's source for the log: the request's (`connector` for the MCP connector's `/api/request`,
+   * `link` for a call without the window key) or `window` when the job handles no item of the request.
    */
   function handled(action: RequestAction, ids: string[]): JobSource {
     const p = c.pendingRequest
-    if (!p || (p.action || 'install') !== action) return 'janela'
+    if (!p || (p.action || 'install') !== action) return 'window'
     const rest = p.ids.filter((id) => !ids.includes(id))
-    if (rest.length === p.ids.length) return 'janela'
+    if (rest.length === p.ids.length) return 'window'
     c.pendingRequest = rest.length ? { ...p, ids: rest } : null
     return SOURCE[p.from]
   }
 
   async function chamar(method: string, args: unknown[], callCtx: CallContext) {
     const fn = handlers[method as keyof SaCalls] as ((...a: unknown[]) => unknown) | undefined
-    if (!fn) throw new ArgumentError('metodo')
+    if (!fn) throw new ArgumentError('method')
     return context.run(callCtx, () => inOperation(() => fn(...args)))
   }
 
@@ -338,10 +338,10 @@ export async function planFingerprint(p: { steps: readonly object[]; items: read
 
 /**
  * What runs on `install` is what the window showed: with `firma` (the fingerprint of the plan it showed) and the catalog, the PC
- * or the `placa` setting changed since `plan`, the call fails with `plano-mudou` (400) and creates no job; the window then
+ * or the `placa` setting changed since `plan`, the call fails with `plan-changed` (400) and creates no job; the window then
  * shows the new plan. Without `firma` (a window from before it), the plan built now runs, as before.
  */
 async function samePlan<P extends Parameters<typeof planFingerprint>[0]>(p: P, firma: unknown): Promise<P> {
-  if (firma != null && text(firma, 64) !== (await planFingerprint(p))) throw new ArgumentError('plano-mudou')
+  if (firma != null && text(firma, 64) !== (await planFingerprint(p))) throw new ArgumentError('plan-changed')
   return p
 }

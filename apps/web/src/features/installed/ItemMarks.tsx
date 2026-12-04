@@ -50,7 +50,7 @@ export function ItemMarks({ id, depois, semSetup }: { id: string; depois?: React
       {pcs.length > 0 && (
         <span className={`${s.mk} ${s.pc}`} title={pcs.join(', ')}>
           <Icon nome="app" />
-          {pcs.length === 1 ? T.t('conta.instaladoEm', { x: pcs[0] }) : T.t('conta.instaladoEmN', { n: pcs.length })}
+          {pcs.length === 1 ? T.t('account.instaladoEm', { x: pcs[0] }) : T.t('account.instaladoEmN', { n: pcs.length })}
         </span>
       )}
       {depois}

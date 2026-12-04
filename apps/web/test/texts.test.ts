@@ -35,7 +35,7 @@ describe('dictionary', () => {
       ...['win', 'mac', 'linux'].flatMap((o) => [`os.${o}`, `app.step1.${o}`, `app.step3.${o}`]),
       ...['f1', 'f2', 'f3', 'f4', 'f5'].flatMap((f) => [`ab.${f}T`, `ab.${f}D`]),
       ...['1', '2', '3', '4'].flatMap((n) => [`trust.${n}T`, `trust.${n}D`]),
-      ...['cancelado', 'negado', 'rede', 'google', 'sem-login'].map((c) => `conta.erro.${c}`),
+      ...['canceled', 'denied', 'network', 'google', 'signed-out'].map((c) => `account.error.${c}`),
     ]
     expect(dynamicKeys.filter((k) => !hasKey(k))).toEqual([])
   })

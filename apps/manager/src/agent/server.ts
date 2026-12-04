@@ -362,11 +362,11 @@ export function createLocalServer(o: ServerOptions) {
         if (errorText(e) === 'warnings') return reply(400, { ok: false, error: 'warnings' })
         // An invalid argument is the caller's error, not the agent's.
         if (e instanceof Error && e.name === 'ArgumentError') {
-          o.log.aviso('argumento recusado', { metodo, erro: errorText(e) })
+          o.log.warn('argument refused', { method: metodo, error: errorText(e) })
           return reply(400, { ok: false, error: 'argument' })
         }
         // The cause stays in the log; the caller only receives a generic warning (the message may have user paths).
-        o.log.erro('chamada falhou', { metodo, erro: errorTextWithoutPath(e, o.raizes?.()), codigo: (e as NodeJS.ErrnoException)?.code })
+        o.log.error('call failed', { method: metodo, error: errorTextWithoutPath(e, o.raizes?.()), code: (e as NodeJS.ErrnoException)?.code })
         return reply(500, { ok: false, error: 'internal' })
       }
     }
@@ -419,7 +419,7 @@ export function createLocalServer(o: ServerOptions) {
     if (route === ROUTES.health) return reply(200, { app: 'specialist-agent', version: o.versao, pid: process.pid })
     if (route === ROUTES.enter) {
       if (!redeemEntryCode(url.searchParams.get('c'))) {
-        o.log.aviso('entrada recusada')
+        o.log.warn('entry refused')
         return page(res, 403, 'Specialist Agent', 'Abra o Specialist Agent pelo atalho do computador ou rode <code>specialist-agent open</code> no terminal.')
       }
       // The cookie of a 3.2.0 agent leaves: from now on the window uses the current one.
@@ -448,7 +448,7 @@ export function createLocalServer(o: ServerOptions) {
         new Promise((ok, failure) => {
           const s = createServer((req, res) => {
             handle(req, res).catch((e) => {
-              o.log.erro('pedido falhou', { erro: errorTextWithoutPath(e, o.raizes?.()) })
+              o.log.error('request failed', { error: errorTextWithoutPath(e, o.raizes?.()) })
               if (!res.headersSent) json(res, 500, { error: 'internal' })
               else res.destroy()
             })
@@ -473,7 +473,7 @@ export function createLocalServer(o: ServerOptions) {
             // On Windows, a port in a reserved range (Hyper-V, WSL, Docker) or held by another program gives EACCES, not EADDRINUSE.
             const passes = codigo === 'EADDRINUSE' || (codigo === 'EACCES' && process.platform === 'win32')
             if (!passes || p >= last) throw e
-            o.log.aviso('porta ocupada, tentando a seguinte', { porta: p, codigo })
+            o.log.warn('port busy, trying the next one', { port: p, code: codigo })
           }
         }
       })()

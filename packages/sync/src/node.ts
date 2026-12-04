@@ -101,7 +101,7 @@ export function createDesktopLogin(op: DesktopLoginOptions): DesktopLogin {
     })
     const d = (await r.json().catch(() => ({}))) as TokenResponse
     if (!r.ok || d.error) {
-      if (d.error === 'invalid_grant') throw new AccountError('sem-login', 'o acesso foi revogado ou venceu', r.status)
+      if (d.error === 'invalid_grant') throw new AccountError('signed-out', 'o acesso foi revogado ou venceu', r.status)
       throw new AccountError('google', d.error_description || d.error || `o Google respondeu ${r.status}`, r.status)
     }
     return d
@@ -127,11 +127,11 @@ export function createDesktopLogin(op: DesktopLoginOptions): DesktopLogin {
         res.end(url.pathname === '/' ? resultPage(language, ok) : '')
         // Requests without the right state (another tab, prefetch) are ignored and the app keeps waiting.
         if (ok) resolveCode(received!)
-        else if (error) rejeitar(new AccountError(error === 'access_denied' ? 'negado' : 'google', error))
+        else if (error) rejeitar(new AccountError(error === 'access_denied' ? 'denied' : 'google', error))
       })
       servidor.on('error', (e) => {
-        failed(new AccountError('rede', e.message))
-        rejeitar(new AccountError('rede', e.message))
+        failed(new AccountError('network', e.message))
+        rejeitar(new AccountError('network', e.message))
       })
       servidor.listen(0, '127.0.0.1', () => {
         const end = servidor.address()
@@ -147,7 +147,7 @@ export function createDesktopLogin(op: DesktopLoginOptions): DesktopLogin {
     const { verifier, challenge } = pkce()
     const state = b64url(randomBytes(16))
     const { redirect, codigo } = await startServer(state)
-    const timer = setTimeout(() => inProgress?.rejeitar(new AccountError('tempo', 'o login demorou demais')), op.tempoLimiteMs ?? 5 * 60_000)
+    const timer = setTimeout(() => inProgress?.rejeitar(new AccountError('timeout', 'o login demorou demais')), op.tempoLimiteMs ?? 5 * 60_000)
     try {
       const params = new URLSearchParams({
         client_id: op.clientId,
@@ -166,7 +166,7 @@ export function createDesktopLogin(op: DesktopLoginOptions): DesktopLogin {
       if (!d.access_token || !d.refresh_token) throw new AccountError('google', 'o Google não mandou os tokens')
       if (!hasDriveScope(d.scope)) {
         await revoke(d.refresh_token, f)
-        throw new AccountError('negado', 'a permissão da pasta do app no Drive ficou desmarcada')
+        throw new AccountError('denied', 'a permissão da pasta do app no Drive ficou desmarcada')
       }
       access = { token: d.access_token, expiraEm: now() + Number(d.expires_in || 3600) * 1000 }
       const usuario = await fetchUser(d.access_token, f)
@@ -188,21 +188,21 @@ export function createDesktopLogin(op: DesktopLoginOptions): DesktopLogin {
   function cancelar() {
     const a = inProgress
     if (!a) return
-    a.rejeitar(new AccountError('cancelado', 'login cancelado'))
+    a.rejeitar(new AccountError('canceled', 'login cancelado'))
     closeServer()
   }
 
   async function token(forceNew = false): Promise<string> {
     if (!forceNew && access && access.expiraEm - 60_000 > now()) return access.token
     const g = await readVault()
-    if (!g) throw new AccountError('sem-login', 'ninguém entrou neste computador')
+    if (!g) throw new AccountError('signed-out', 'ninguém entrou neste computador')
     try {
       const d = await exchange({ refresh_token: g.refreshToken, grant_type: 'refresh_token' })
       if (!d.access_token) throw new AccountError('google', 'o Google não mandou o token')
       access = { token: d.access_token, expiraEm: now() + Number(d.expires_in || 3600) * 1000 }
       return access.token
     } catch (e) {
-      if (e instanceof AccountError && e.codigo === 'sem-login') {
+      if (e instanceof AccountError && e.code === 'signed-out') {
         access = null
         await op.cofre.gravar(null)
       }
