@@ -1,4 +1,7 @@
 'use client'
+// The sticky header. It writes its real height to --header-h (it changes with the width and the wrapping), so the bars that
+// stick under it (Explore's search bar, the filter column) sit right below it.
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useConfig } from '@/lib/config-context'
@@ -27,8 +30,19 @@ export function Header() {
   const config = useConfig()
   const { setup } = useAppState()
   const { open } = useWindows()
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const write = () => document.documentElement.style.setProperty('--header-h', `${Math.round(el.getBoundingClientRect().height)}px`)
+    write()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(write)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   return (
-    <header className={`${s.top} gutter`}>
+    <header ref={ref} className={`${s.top} gutter`}>
       <div className={`wrap ${s.row}`}>
         <span className={s.brand}>
           <Logo label={T.t('brand.aria')} animated />
