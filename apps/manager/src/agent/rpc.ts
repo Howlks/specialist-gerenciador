@@ -37,7 +37,7 @@ export class ArgumentError extends Error {
   constructor(message?: string) {
     super(message)
     // The server recognizes it by name (responds 400) without importing this file.
-    this.name = 'ErroArgumento'
+    this.name = 'ArgumentError'
   }
 }
 
@@ -47,11 +47,11 @@ export class ArgumentError extends Error {
  */
 export class NeedsConfirmation extends Error {
   /** The request really was stored for the window to show (false: the user needs to redo it in the window with the key). */
-  readonly guardado: boolean
+  readonly stored: boolean
   constructor(stored = false) {
     super('confirm')
-    this.name = 'PrecisaConfirmar'
-    this.guardado = stored
+    this.name = 'NeedsConfirmation'
+    this.stored = stored
   }
 }
 

@@ -37,7 +37,8 @@ describe('site links', () => {
     expect(linkTargets(many)[0]!.startsWith('SA-')).toBe(true)
     expect(readLink(oneClickLink('install', many), index)?.ids).toEqual(many)
     expect(readLink(oneClickLink('remove', ['ollama']), index)).toEqual({ action: 'remove', targets: ['ollama'], ids: ['ollama'] })
-    expect(actionLink('remover', ['ollama'], 47821)).toBe('http://127.0.0.1:47821/?remover=ollama')
+    // The local address also keeps the 3.2.0 parameter name until the cutover (planned/english-names.md R11).
+    expect(actionLink('remove', ['ollama'], 47821)).toBe('http://127.0.0.1:47821/?remover=ollama')
   })
 
   it('opened when the page loses focus; not opened when nothing happens', async () => {

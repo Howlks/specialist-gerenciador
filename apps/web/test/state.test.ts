@@ -30,7 +30,7 @@ describe('state shared between tabs', () => {
     act(() => changeState((e) => ({ ...e, setup: [a] })))
     localStorage.setItem(STATE_KEY, JSON.stringify({ setup: [b] }))
     act(() => {
-      window.dispatchEvent(new StorageEvent('storage', { key: 'sa-conta' }))
+      window.dispatchEvent(new StorageEvent('storage', { key: 'sa-account' }))
     })
     expect(result.current.setup).toEqual([a])
   })

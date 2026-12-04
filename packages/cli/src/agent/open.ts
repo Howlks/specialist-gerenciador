@@ -18,7 +18,7 @@ export interface Opening {
   /** dist folder of the package in use (npx, installation or repository). */
   dist: string
   versao: string
-  /** Where the window goes after entering (for example /?instalar=a,b). */
+  /** Where the window goes after entering (for example the install plan; core/window-parameters.ts names the parameters). */
   ir: string
   janela: boolean
   /** Without installing (development and tests): runs the agent from this package. */

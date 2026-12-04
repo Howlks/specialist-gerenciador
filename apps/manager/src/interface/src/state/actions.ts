@@ -100,8 +100,8 @@ export function createActions(store: Store, api: SaApi) {
     try {
       set({ hw: (await api.hw(refresh)) || noResponse({}) })
     } catch (e) {
-      // The client message is a code ('sem-agente', 'internal'...): the screen translates it by the code of the call.
-      set({ hw: noResponse(e instanceof AgentError ? { chamada: e.codigo } : { motivo: String((e as Error)?.message || e) }) })
+      // The client message is a code ('no-agent', 'internal'...): the screen translates it by the code of the call.
+      set({ hw: noResponse(e instanceof AgentError ? { chamada: e.code } : { motivo: String((e as Error)?.message || e) }) })
     }
   }
 

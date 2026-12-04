@@ -38,7 +38,7 @@ R13. Sample installed items that point to an item outside the real catalog are d
 ## Tests
 
 - `apps/manager/tests/interface/*.test.tsx` — the window on the demo.
-- `apps/manager/tests/interface/window.test.tsx:19` — real API with a fake `fetch`, including the 403 `confirm`.
+- `apps/manager/tests/interface/window.test.tsx:20` — real API with a fake `fetch`, including the 403 `confirm`.
 - `apps/manager/tests/interface/texts-and-ci.test.ts` — the `atualizacao` scenario offers a version greater than the app's (R4, R12).
 - No test for the other scenarios (R4), the preview (R6) and `npm run app` (R9, R10).
 - No test runs the window against the real agent: the real API is only proven with a fake `fetch`, and the shared `CALLS` and `EVENTS` (`apps/manager/src/shared/api.ts`) are the contract both sides compile against.

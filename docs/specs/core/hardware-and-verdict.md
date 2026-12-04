@@ -49,8 +49,8 @@ R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the ve
 - `packages/core/test/core.test.ts` — verdicts (the 1 GB minimum without `req.v`), detection per system with a fake `run` (the registry memory of a Windows card outside the table, and 4 GB with the note without it), overrides (`:311-312` `none` and brand change)
 - `packages/core/test/core.test.ts:250` — verdict codes: the phone, the reason of a missing version, the minimum in the params and the `req.from` chain (R18, R23)
 - `apps/web/test/logic.test.ts` — the site's `parseGPU` and `detectOS`
-- `apps/web/test/logic.test.ts:112` — every model of `GPU_TABLES` read by the site with the core's memory, and the two-size note (R22)
-- `apps/web/test/logic.test.ts:132` — the site's verdict and Portuguese texts equal to the core's for every item on 7 PCs, the phone included
+- `apps/web/test/logic.test.ts:113` — every model of `GPU_TABLES` read by the site with the core's memory, and the two-size note (R22)
+- `apps/web/test/logic.test.ts:133` — the site's verdict and Portuguese texts equal to the core's for every item on 7 PCs, the phone included
 - `apps/manager/tests/interface/verdict.test.ts` — the manager's window gives the core's code and verdict, with a text in each language, for every catalog item on 13 PCs, reaching every code a computer can get; a Mac with no RAM gives `none` (R11) and `req.from` points to the base item, for "Depende do" (R9, R23)
 
 ## Known failures

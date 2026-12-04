@@ -36,6 +36,7 @@ describe('setup codes', () => {
     expect(codeIds('qualquer coisa')).toEqual([])
   })
   it('app links to install and to a setup', () => {
+    // Until the owner's cutover (planned/english-names.md R11) the local addresses carry the 3.2.0 parameter names, which every window reads.
     expect(installLink(['a', 'b'], 47821)).toBe('http://127.0.0.1:47821/?instalar=a,b')
     expect(setupLink(['ollama'], 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
     expect(decodeCore(new URL(setupLink(['ollama', 'comfyui'], 47821)).searchParams.get('codigo'))).toEqual(['ollama', 'comfyui'])

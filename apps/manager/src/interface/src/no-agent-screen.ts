@@ -4,15 +4,15 @@ import type { ErrorCode } from './api/http'
 
 const TEXTS = {
   pt: {
-    'sem-agente': ['O agente está desligado', 'Abra o Specialist Agent pelo atalho do computador (menu Iniciar, Aplicativos ou Launchpad). Ele liga o agente e abre esta janela.', 'Tentar de novo'],
-    'sem-sessao': ['Entre pelo atalho do Specialist Agent', 'Por segurança, esta janela só funciona quando aberta pelo atalho do computador ou pelo comando abaixo.', 'Tentar de novo'],
-    erro: ['Algo deu errado', 'Abra o Specialist Agent de novo pelo atalho do computador.', 'Tentar de novo'],
+    'no-agent': ['O agente está desligado', 'Abra o Specialist Agent pelo atalho do computador (menu Iniciar, Aplicativos ou Launchpad). Ele liga o agente e abre esta janela.', 'Tentar de novo'],
+    'no-session': ['Entre pelo atalho do Specialist Agent', 'Por segurança, esta janela só funciona quando aberta pelo atalho do computador ou pelo comando abaixo.', 'Tentar de novo'],
+    error: ['Algo deu errado', 'Abra o Specialist Agent de novo pelo atalho do computador.', 'Tentar de novo'],
     terminal: 'No terminal:',
   },
   en: {
-    'sem-agente': ['The agent is off', 'Open Specialist Agent from your computer shortcut (Start menu, Applications or Launchpad). It starts the agent and opens this window.', 'Try again'],
-    'sem-sessao': ['Open it from the Specialist Agent shortcut', 'For your safety, this window only works when opened from the computer shortcut or with the command below.', 'Try again'],
-    erro: ['Something went wrong', 'Open Specialist Agent again from your computer shortcut.', 'Try again'],
+    'no-agent': ['The agent is off', 'Open Specialist Agent from your computer shortcut (Start menu, Applications or Launchpad). It starts the agent and opens this window.', 'Try again'],
+    'no-session': ['Open it from the Specialist Agent shortcut', 'For your safety, this window only works when opened from the computer shortcut or with the command below.', 'Try again'],
+    error: ['Something went wrong', 'Open Specialist Agent again from your computer shortcut.', 'Try again'],
     terminal: 'In a terminal:',
   },
 } as const
@@ -24,13 +24,13 @@ export function noAgentScreen(root: HTMLElement, code: ErrorCode) {
   document.title = 'Specialist Agent'
   root.replaceChildren()
   const box = document.createElement('div')
-  box.className = 'sem-agente'
+  box.className = 'no-agent'
   const h = document.createElement('h1')
   h.textContent = title
   const p = document.createElement('p')
   p.textContent = text
   const hint = document.createElement('p')
-  hint.className = 'sem-agente-dica'
+  hint.className = 'no-agent-hint'
   hint.textContent = t.terminal + ' '
   const cmd = document.createElement('code')
   cmd.textContent = 'specialist-agent open'

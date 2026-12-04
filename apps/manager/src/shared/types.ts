@@ -228,7 +228,7 @@ export interface Hardware {
 export interface HwError {
   motivo?: string
   codigo?: number
-  chamada?: 'sem-agente' | 'sem-sessao' | 'erro'
+  chamada?: 'no-agent' | 'no-session' | 'error'
 }
 
 export interface UsageTotals {

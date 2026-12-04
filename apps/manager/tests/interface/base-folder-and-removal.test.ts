@@ -62,7 +62,7 @@ describe("the app's own trash in Settings", () => {
 describe('pick the base folder', () => {
   test('a folder the agent refuses (400 argument) changes nothing and the window says why', async () => {
     const demo = createDemoApi()
-    let answer: Error = new AgentError('erro', 'argument')
+    let answer: Error = new AgentError('error', 'argument')
     const api = { ...demo, pickFolder: async () => '/somente-leitura', settings: async () => Promise.reject(answer) } as never as typeof demo
     const store = createStore({ ...initialState(await demo.boot()), lang: 'pt' })
     const before = store.get().paths.base
@@ -71,7 +71,7 @@ describe('pick the base folder', () => {
     expect(store.get().paths.base).toBe(before)
     expect(store.get().toasts.map((t) => t.text)).toEqual(['Não troquei a pasta: ela não existe ou não aceita gravação. Escolha outra.'])
     // Another failure (the agent dropped) is the usual warning, not a word about the folder.
-    answer = new AgentError('sem-agente')
+    answer = new AgentError('no-agent')
     await a.pickBase()
     expect(store.get().toasts.at(-1)!.text).not.toContain('Não troquei a pasta')
   })
@@ -106,7 +106,7 @@ describe('open folder or file', () => {
 
   test('the call failed (agent down or with an error): generic warning, without saying the path is gone', async () => {
     const demo = createDemoApi()
-    const api = { ...demo, open: async () => Promise.reject(new Error('sem-agente')) } as never as typeof demo
+    const api = { ...demo, open: async () => Promise.reject(new Error('no-agent')) } as never as typeof demo
     const store = createStore({ ...initialState(await demo.boot()), lang: 'pt' })
     await createActions(store, api).open({ path: '/casa/SpecialistAgent/open-webui' })
     expect(store.get().toasts.map((t) => t.text)).toEqual(['Não consegui fazer isso agora.'])

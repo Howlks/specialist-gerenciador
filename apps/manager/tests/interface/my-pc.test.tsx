@@ -69,7 +69,7 @@ describe('My PC', () => {
   test('"Detectar de novo" that fails shows the reason and the read from before, without staying on "Detectando"', async () => {
     const { store } = await openMyPc({
       hw: async () => {
-        throw new AgentError('sem-agente')
+        throw new AgentError('no-agent')
       },
     })
     const before = store.get().hw
@@ -81,10 +81,10 @@ describe('My PC', () => {
 
   test('a call that fails shows the reason in the window language, never the client code or the agent code', async () => {
     const failures: [AgentError, string][] = [
-      [new AgentError('sem-agente'), 'the agent did not answer'],
-      [new AgentError('sem-sessao'), 'open the window from the Specialist Agent shortcut'],
-      [new AgentError('erro', 'internal'), 'the agent hit an error'],
-      [new AgentError('erro'), 'the agent hit an error'],
+      [new AgentError('no-agent'), 'the agent did not answer'],
+      [new AgentError('no-session'), 'open the window from the Specialist Agent shortcut'],
+      [new AgentError('error', 'internal'), 'the agent hit an error'],
+      [new AgentError('error'), 'the agent hit an error'],
     ]
     for (const [error, text] of failures) {
       await openMyPc(

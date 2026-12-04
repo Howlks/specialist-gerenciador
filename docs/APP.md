@@ -121,7 +121,7 @@ The site never talks to the agent. The **Instalar com um clique** (Install in on
 - **Older agents.** Version 3.2.0 knows these actions only by their Portuguese names (`instalar`, `remover`, `desligar`), and every later version reads both. Until most installs have updated, the site's buttons still write the Portuguese names, so a 3.2.0 agent keeps opening them.
 - **Allowlist.** The `specialist-agent link <link>` command only accepts the three actions, the `ids` parameter and targets that exist in the catalog (`id`, `combo:<id>` or an `SA-` code). Anything extra (another parameter, user, port, `#`, an extra argument or a flag) refuses the whole link.
 - **Always with confirmation.** The link starts the agent, if it is stopped, and opens the window on the plan or the confirmation. Nothing is installed, removed or disabled before the user's click.
-- **Without the link.** If the page does not lose focus right after the click (old agent or not installed), the site shows the usual path: `http://127.0.0.1:47821/?instalar=...` (or `?codigo=SA-...`, `?remover=...`, `?desligar=...`) and how to install. On Windows, the Node terminal may flash for a moment when the link opens.
+- **Without the link.** If the page does not lose focus right after the click (old agent or not installed), the site shows the usual path: `http://127.0.0.1:47821/?install=...` (or `?code=SA-...`, `?remove=...`, `?disable=...`) and how to install. Like the link actions, these addresses still carry the Portuguese parameter names until most installs have updated; every window reads both. On Windows, the Node terminal may flash for a moment when the link opens.
 
 ## Ask Claude directly (MCP connector)
 

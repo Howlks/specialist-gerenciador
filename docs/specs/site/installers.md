@@ -31,14 +31,14 @@ R18. The installers check only the sha256: the package's comes from `app.json` o
 - `apps/web/public/install.ps1:43` — own Node; `:106`, `app.json` check; `:127`, version and target; `:179`, exit code
 - `apps/web/public/install.sh:47` — `buscar`, https only; `:62`, `node_em_dia`; `:68`, `versao_valida`
 - `apps/web/public/install.sh:94` — musl exception; `:102`, own Node; `:149`, `app.json` check
-- `apps/web/src/features/app/links.ts:13` — command per system
+- `apps/web/src/features/app/links.ts:16` — command per system
 - `apps/web/src/features/app/useHasApp.ts:14` — system of the command
 - `apps/web/src/features/app/InstallCommand.tsx:20` — selector, copy, warning and steps
 - `packages/cli/src/commands/agent.ts:99` — `agent setup`
 
 ## Tests
 - `.github/workflows/testar-instalacao.yml` — runs the scripts with `SA_PACOTE` and `SA_SEM_ABRIR`: Ubuntu with a usable system Node and a `HOME` with a space and an accent; Mac with a `node` in `~/.nvm` at the front of the `PATH`; Windows with Node 18 at the front of the `PATH` and a `USERPROFILE` with a space and an accent; Windows with a usable system Node and a `USERPROFILE` with a space and an accent. In every case the agent must end on its own Node, and in the "Node sistema" cases not on the system Node on the `PATH` (R3). Only runs when called by `.github/workflows/validar.yml:28` and `.github/workflows/lancar-versao.yml:120`.
-- `apps/web/test/logic.test.ts:230` — command for each system
+- `apps/web/test/logic.test.ts:231` — command for each system
 - `apps/web/test/agent-installers.test.ts` — what the scripts must and must not do, by reading their text (R3, R6, R11, R14), and that the site's install text says the Node is always its own (R3). Runs `node_em_dia` and `versao_valida` in real `sh` when there is one. Windows only: runs in PowerShell the message function with every Portuguese message (R13), `NodeEmDia` and `VersaoValida` (R4, R7), and the whole `.ps1` offline in a temporary home, as a file and through `iex`, for the message and the exit code (R14)
 - `apps/web/test/package-url-allowlist.test.ts` — R5: runs the real `node -e` check of the `.sh` and the `.ps1` pattern (and, on Windows only, real PowerShell) against the same accepted and refused URLs as the other three copies of the rule; an uppercase sha256 is refused by both
 - No test of the path that downloads from the Release (R5, R6: the installer only accepts a GitHub address, so a local copy cannot stand in for it; see `operations/install-test.md`), of the Node refresh with a real download (R4), nor of `open` with a window.

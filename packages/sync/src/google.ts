@@ -34,7 +34,7 @@ export class AccountError extends Error {
   readonly status?: number
   constructor(code: ErrorCode, message?: string, status?: number) {
     super(message || code)
-    this.name = 'ErroConta'
+    this.name = 'AccountError'
     this.codigo = code
     if (status !== undefined) this.status = status
   }

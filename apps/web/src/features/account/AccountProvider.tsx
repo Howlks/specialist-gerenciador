@@ -9,6 +9,7 @@ import type { Device, Profile } from '@specialist-agent/sync/profile'
 import { createWebLogin, EXPIRY_MARGIN_MS, type WebLogin } from '@specialist-agent/sync/web'
 import { useConfig } from '@/lib/config-context'
 import { readState, changeState, useAppState } from '@/lib/state'
+import { browserStorage } from '@/lib/storage'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { useMounted } from '@/lib/useMounted'
 import type { Key } from '@/lib/i18n/texts'
@@ -42,7 +43,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const clientId = conta.googleClientIdWeb
   // only in the browser and after hydration: the generated HTML never has the account button
   const mounted = useMounted()
-  const login = useMemo<WebLogin | null>(() => (clientId && mounted ? createWebLogin({ clientId }) : null), [clientId, mounted])
+  const login = useMemo<WebLogin | null>(() => (clientId && mounted ? createWebLogin({ clientId, armazenamento: browserStorage() }) : null), [clientId, mounted])
   if (!login) return <Context.Provider value={SIGNED_OUT}>{children}</Context.Provider>
   return <AccountOn login={login}>{children}</AccountOn>
 }

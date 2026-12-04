@@ -138,8 +138,8 @@ describe('a 3.2.0 window or terminal talks to this agent', () => {
   const requested: string[][] = []
   let shutDown = 0
   const chamar = async (method: string, args: unknown[], ctx: { confirmado: boolean }) => {
-    if (method === 'install' && !ctx.confirmado) throw Object.assign(new Error('confirm'), { guardado: true })
-    if (method === 'bad') throw Object.assign(new Error('x'), { name: 'ErroArgumento' })
+    if (method === 'install' && !ctx.confirmado) throw Object.assign(new Error('confirm'), { stored: true })
+    if (method === 'bad') throw Object.assign(new Error('x'), { name: 'ArgumentError' })
     if (method === 'boom') throw new Error('boom')
     return { method, args, error: 'kept', key: 'kept' }
   }

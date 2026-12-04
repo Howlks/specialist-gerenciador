@@ -5,6 +5,7 @@ import { indexCatalog } from '@specialist-agent/core/catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { resolveTargets, suggest, type Unknown } from '@specialist-agent/core/resolve'
 import type { Catalog } from '@specialist-agent/core/types'
+import { windowParameter } from '@specialist-agent/core/window-parameters'
 import type { Flags } from '../args.ts'
 import { openManager } from '../agent/open.ts'
 import { agentPaths } from '../agent/paths.ts'
@@ -14,12 +15,12 @@ import { reportUnknown } from './install.ts'
 
 /**
  * Where the window goes: combos and SA- codes become the item ids, which is what the manager understands.
- * `de=terminal` makes the plan not say the request came from the site.
+ * The `from` parameter (`terminal`) makes the plan not say the request came from the site.
  */
 export function openDestination(targets: string[], catalog: Catalog): { ir: string; unknown: Unknown[] } {
   if (!targets.length) return { ir: '/', unknown: [] }
   const { ids, unknown } = resolveTargets(targets, indexCatalog(catalog))
-  return { ir: '/?instalar=' + ids.map(encodeURIComponent).join(',') + '&de=terminal', unknown }
+  return { ir: `/?${windowParameter('install')}=${ids.map(encodeURIComponent).join(',')}&${windowParameter('from')}=terminal`, unknown }
 }
 
 export async function cmdOpen(targets: string[], flags: Flags): Promise<number> {

@@ -7,7 +7,7 @@
 Turns the user's setup into a short code (`SA-...`) and a link to send to someone else.
 The code comes in by link (`?setup=`) or pasted on the packs page.
 The code format and reading belong to the core package: see `docs/specs/core/setup-codes.md`. This spec only covers the use on the site.
-See also: sending a pack to the community (`site/community.md` R10) and the manager card's `?codigo=` above 30 ids (`site/one-click.md` R9 and R19) use the same code.
+See also: sending a pack to the community (`site/community.md` R10) and the manager card's `?code=` above 30 ids (`site/one-click.md` R9 and R19) use the same code.
 
 ## Rules
 
@@ -43,7 +43,7 @@ R17. Pasting a valid code clears the field. An invalid code stays in the field.
 
 ## Tests
 
-- `apps/web/test/logic.test.ts` — round trip with the core `SA-` prefix, old `PLUG-` prefix, an id outside the catalog, the card's `?codigo=` decoded by the core, and a `marca.prefixoCodigo` in the config that is ignored (R1)
+- `apps/web/test/logic.test.ts` — round trip with the core `SA-` prefix, old `PLUG-` prefix, an id outside the catalog, the card's `?code=` decoded by the core, and a `marca.prefixoCodigo` in the config that is ignored (R1)
 - `apps/web/test/data.test.ts` — a catalog id cannot start like a code
 - No test of the share box, of `?setup=` or of the paste field.
 

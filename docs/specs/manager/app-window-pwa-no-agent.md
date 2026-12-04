@@ -42,7 +42,7 @@ R25. When the browser gives up on the event stream for good (`CLOSED`, for examp
 - `apps/manager/src/interface/public/manifest.webmanifest` — manifest
 - `apps/manager/src/interface/src/pwa.ts:16` — install prompt and registration; button in `apps/manager/src/interface/src/features/shell/InstallApp.tsx`
 - `apps/manager/src/interface/src/no-agent-screen.ts:20` — no-agent screen
-- `apps/manager/src/interface/src/api/http.ts:108` — SSE, reload and `open`; server in `apps/manager/src/agent/server.ts:298` and `apps/manager/src/agent/events.ts:31`
+- `apps/manager/src/interface/src/api/http.ts:122` — SSE, reload and `open`; server in `apps/manager/src/agent/server.ts:298` and `apps/manager/src/agent/events.ts:31`
 - `apps/manager/src/interface/src/components/ExternalLink.tsx:12` — external links; demo in `apps/manager/src/interface/src/api/demo/index.ts:155`
 - `apps/manager/src/interface/src/App.tsx:27` — shortcuts
 - `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — menu; `Layout.tsx` (scroll and banner), `AgentConnection.tsx` (banner), `SideFoot.tsx` (footer)

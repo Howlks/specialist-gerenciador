@@ -43,9 +43,9 @@ R19. A category label of the catalog (Portuguese and English) also counts as a s
 
 ## Tests
 
-- `apps/web/test/logic.test.ts:238` — with the real catalog: right pack in both languages, extra items outside the pack and nothing when nothing matches
+- `apps/web/test/logic.test.ts:239` — with the real catalog: right pack in both languages, extra items outside the pack and nothing when nothing matches
 - `packages/core/test/find-pack.test.ts:29` — with a small catalog: the pack in both languages, items outside the pack, the star limit, the `risco` penalty and nothing found
-- `apps/web/test/logic.test.ts:254` — every catalog category and theme has its synonyms in the tables (R19)
+- `apps/web/test/logic.test.ts:255` — every catalog category and theme has its synonyms in the tables (R19)
 - `packages/core/test/find-pack.test.ts:48` — a category the tables do not know matches by its label in both languages; `:57` — a label already covered does not count twice (R19)
 - `packages/core/test/find-pack.test.ts:64` — a word matches only at the start of a word: `arte` not in "parte", `tema` not in "sistema", `'mod '` not in "mods"
 - No test of the weights, the tie-breaks or the result window.

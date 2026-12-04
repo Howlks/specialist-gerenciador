@@ -271,7 +271,7 @@ describe('base folder', () => {
     const rpc = createRpc({ c, ctx, settings, registry: { get: () => ({ items: {} }) }, atualizacao: { setAuto: () => undefined }, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
     const appWindow = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true }) as Promise<any>
     for (const base of ['Modelos', join(home, 'nao-existe'), file, 42]) {
-      await expect(appWindow('settings', { base, theme: 'dark' })).rejects.toMatchObject({ name: 'ErroArgumento', message: 'base' })
+      await expect(appWindow('settings', { base, theme: 'dark' })).rejects.toMatchObject({ name: 'ArgumentError', message: 'base' })
     }
     expect({ base: ctx.base, saved: settings.get(), scans }).toEqual({ base: before, saved: expect.objectContaining({ base: '', theme: 'auto' }), scans: 0 })
     // A folder that exists and accepts writing goes, and the write test leaves nothing in it.

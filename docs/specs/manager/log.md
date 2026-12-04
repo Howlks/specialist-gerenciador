@@ -39,4 +39,4 @@ R10. A failed call goes back to the HTTP client with 500 and `{ok: false, error:
 
 ## Known failures
 
-- A request that comes in the window's address (`?instalar=` from the site or from the terminal's `open`, a `specialist-agent://` link) stays in the window, which confirms it as its own action: its `tarefa` line says `janela`. The window does not pass the request's source to the agent.
+- A request that comes in the window's address (`?install=` from the site or from the terminal's `open`, a `specialist-agent://` link) stays in the window, which confirms it as its own action: its `tarefa` line says `janela`. The window does not pass the request's source to the agent.

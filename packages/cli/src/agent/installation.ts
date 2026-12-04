@@ -391,7 +391,7 @@ export class PartialRemovalError extends Error {
   feito: string[]
   constructor(message: string, done: string[]) {
     super(message)
-    this.name = 'ErroRemocaoParcial'
+    this.name = 'PartialRemovalError'
     this.feito = done
   }
 }
