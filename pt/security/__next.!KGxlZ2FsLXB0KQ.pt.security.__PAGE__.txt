@@ -1,0 +1,136 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/3qfy96eoyh-ek.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+16:"ViewportBoundary"
+17:I[97367,["$2"],"$16"]
+18:"MetadataBoundary"
+19:I[97367,["$2"],"$18"]
+1a:"$Sreact.suspense"
+1b:I[27201,["$2"],"IconMark"]
+:HL["/_next/static/chunks/2_ox83-_8yw7_.css","style"]
+:HL["/_next/static/chunks/305n9wg7fxaev.css","style"]
+6:X
+6:C
+7:X
+e:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"_5wUvSG_pagina","children":["$","div",null,{"className":"_5wUvSG_wrap","children":[["$","header",null,{"className":"_5wUvSG_topo","children":[["$","a",null,{"className":"_5wUvSG_marca","href":"/","children":[["$","svg",null,{"viewBox":"5 10.9 54 54","aria-hidden":"true","children":[["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,13 54,25.7 32,38.4 10,25.7","fill":"#FFB25E","stroke":"#FFB25E","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"10,25.7 32,38.4 32,62.8 10,50.1","fill":"#F07B1F","stroke":"#F07B1F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,38.4 54,25.7 54,50.1 32,62.8","fill":"#C7570F","stroke":"#C7570F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,31.9 32,44.6 32,48.8 10,36.1","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,44.6 54,31.9 54,36.1 32,48.8","fill":"#F1D4BB"}]]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,39.3 32,52 32,56.2 10,43.5","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,52 54,39.3 54,43.5 32,56.2","fill":"#F1D4BB"}]]}]]}],["$","span",null,{"children":["Specialist ",["$","b",null,{"children":"Agent"}]]}]]}],["$","nav",null,{"className":"_5wUvSG_nav","children":[[["$","a","termos",{"href":"/pt/terms","children":"Termos"}],["$","a","privacidade",{"href":"/pt/privacy","children":"Privacidade"}],["$","a","transparencia",{"href":"/pt/transparency","children":"Transparência"}],["$","a","seguranca",{"href":"/pt/security","aria-current":"page","children":"Segurança"}]],"$Lf"]}]]}],"$L10","$L11"]}]}],["$L12","$L13"],"$L14"]}],"p":"$@15","v":null,"s":"$7"}}]]
+c:[["children",{"s":"security","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@d","v":"$6","s":"$7"},"c":"$Qe"}]]
+a:[["children",{"s":"pt","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$6","s":"$7"},"c":"$Qc"}]]
+8:[["children",{"s":"(legal-pt)","h":112,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2_ox83-_8yw7_.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/305n9wg7fxaev.css","precedence":"next"}]],["$","html",null,{"lang":"pt-BR","children":[["$","head",null,{"children":["$","meta",null,{"httpEquiv":"Content-Security-Policy","content":"frame-src https://www.youtube-nocookie.com https://www.instagram.com https://accounts.google.com https://giscus.app; object-src 'none'; base-uri 'self'"}]}],["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]]}]}]]}]]}],"p":"$@9","v":null,"s":"$7"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L17",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L19",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1a",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Segurança · Specialist Agent"}],["$","meta","1",{"name":"description","content":"Como o Specialist Agent checa os projetos do catálogo e protege quem instala."}],["$","link","2",{"rel":"canonical","href":"https://specialistagent.com.br/pt/security"}],["$","link","3",{"rel":"alternate","hrefLang":"pt-BR","href":"https://specialistagent.com.br/pt/security"}],["$","link","4",{"rel":"alternate","hrefLang":"en","href":"https://specialistagent.com.br/security"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://specialistagent.com.br/pt/security"}],["$","link","6",{"rel":"icon","href":"/favicon.svg","type":"image/svg+xml"}],["$","link","7",{"rel":"apple-touch-icon","href":"/apple-touch-icon.png"}],["$","$L1b","8",{}]]}]}],null]}],null]}],"p":"$@1c","v":null,"s":"$7"}},"a":"$@1d","u":"$@1e","b":"KsKyQcLZiuC6qfzeJldn6"}
+20:I[97367,["$2"],"OutletBoundary"]
+:HL["/_next/static/chunks/0abxok6farrh4.css","style"]
+f:["$","a",null,{"className":"_5wUvSG_idioma","href":"/security","hrefLang":"en","lang":"en","children":"English"}]
+1f:T1aae,
+<p>O Specialist Agent junta projetos feitos por outras pessoas. Esta página explica, sem letra miúda, o que fazemos para você instalar com tranquilidade, o que a checagem automática olha e o que ela não consegue garantir.</p>
+<h2>1. Curadoria</h2>
+<ul>
+<li>Entra no catálogo o projeto com <b>500 estrelas ou mais</b> no GitHub. Mods do Claude Code, que são recentes, podem entrar antes, sempre com o aviso de projeto novo.</li>
+<li>Antes de um projeto entrar, uma pessoa lê o README e confere o jeito de instalar no Windows e no Mac.</li>
+<li>Tudo é baixado direto do repositório original ou do site de quem fez o projeto. O Specialist Agent não hospeda nem modifica o código de ninguém.</li>
+<li>Doações e links de afiliado nunca mudam a ordem da vitrine nem o resultado da checagem.</li>
+</ul>
+<h2>2. Checagem automática todo dia</h2>
+<p>Todo dia, um robô passa cada projeto por 8 verificações e publica o resultado na página dele, com a data e a versão conferida:</p>
+<ul>
+<li><b>Instala do repositório original.</b> Instala direto do repositório original ou do site de quem fez o projeto.</li>
+<li><b>Licença aberta conhecida.</b> Tem uma licença de código aberto conhecida, como MIT, Apache ou GPL.</li>
+<li><b>Mantido no último ano.</b> Teve mudanças nos últimos 12 meses e não foi arquivado pelos autores.</li>
+<li><b>500 estrelas ou mais.</b> Tem 500 estrelas ou mais no GitHub.</li>
+<li><b>3 contribuidores ou mais.</b> Tem 3 pessoas ou mais contribuindo com o código.</li>
+<li><b>Feito pela empresa do produto.</b> É feito pela própria empresa do produto, como a Anthropic, a Unity ou a Supabase. Quando não é o caso, isso não conta como falha.</li>
+<li><b>Comandos sem nada perigoso.</b> Os comandos de instalação não pedem a senha de administrador (sudo), não apagam pastas e só baixam scripts do site oficial do projeto.</li>
+<li><b>Código das skills conferido.</b> Um robô lê o código das skills e dos plugins procurando envio de dados, comandos destrutivos e instruções escondidas. Programas não passam por essa leitura.</li>
+</ul>
+<p>O resultado vira um selo, que aparece no cartão e na página de cada projeto:</p>
+<ul>
+<li><b>Analisado</b>: a checagem não achou problemas.</li>
+<li><b>Revise antes</b>: achou pontos que merecem a sua atenção, como um projeto novo ou parado, ou um arquivo que lê senhas. Não quer dizer que o projeto é perigoso, só que vale ler os detalhes.</li>
+<li><b>Risco</b>: achou algo que pode causar dano, como enviar dados para a internet, apagar pastas ou esconder código.</li>
+</ul>
+<p>Alguns avisos são só para você saber, como um projeto que roda sozinho a cada ação do Claude. Eles aparecem como "bom saber" e nunca mudam o selo.</p>
+<p>Robôs também erram. Quando a curadoria confere um aviso, a página do projeto mostra a nota dela, e o selo muda se o aviso foi engano.</p>
+<h3>O que cada aviso quer dizer</h3>
+<ul>
+<li>Baixa e roda um script de instalação da internet, do site oficial do projeto.
+<ul>
+<li><b>Atenção:</b> Baixa e roda um script de instalação de um site que não é o do projeto.</li>
+</ul>
+</li>
+<li>Pede a senha de administrador do computador.</li>
+<li>Tem um comando que apaga pastas inteiras.</li>
+<li>Envia dados ou chaves para a internet.</li>
+<li>Lê arquivos de senhas ou chaves, como os da pasta ~/.ssh.</li>
+<li>Tem frases que tentam mudar as instruções do Claude.</li>
+<li>Tem código escondido, codificado, que é executado.</li>
+<li>Roda sozinho a cada ação do Claude.</li>
+<li>Envia estatísticas de uso para um serviço de fora.</li>
+<li>Não tem licença: o uso não é garantido.
+<ul>
+<li><b>Bom saber:</b> Não usa uma licença de código aberto: o uso segue os termos da empresa que fez.</li>
+</ul>
+</li>
+<li>Licença não comercial: não use em trabalho pago.</li>
+<li>Foi arquivado pelos autores e não recebe mais atualizações.</li>
+<li>Está sem mudanças há mais de um ano.</li>
+<li>Projeto novo, com menos de 500 estrelas.</li>
+<li>Tem texto invisível nas instruções: a pessoa não vê, mas o Claude lê.</li>
+<li>Tem uma ordem para o Claude escondida num comentário.</li>
+<li>As instruções mandam baixar um script da internet e rodar na hora.
+<ul>
+<li><b>Bom saber:</b> As instruções citam um instalador oficial, baixado da internet.</li>
+</ul>
+</li>
+<li>Roda um comando sensível no terminal assim que o Claude carrega a skill.
+<ul>
+<li><b>Bom saber:</b> Roda um comando no terminal assim que o Claude carrega a skill.</li>
+</ul>
+</li>
+<li>Roda um pacote que está na lista de pacotes maliciosos.</li>
+<li>Roda um pacote que não existe no registro: outra pessoa pode publicar esse nome.</li>
+<li>Roda um pacote com falha de segurança conhecida.</li>
+<li>Roda um pacote criado há menos de 30 dias.
+<ul>
+<li><b>Bom saber:</b> O pacote que ele roda teve versão nova nos últimos 7 dias.</li>
+</ul>
+</li>
+</ul>
+<h2>3. Quando a checagem acha um risco</h2>
+<ul>
+<li>O projeto ganha o selo <b>Risco</b> e sai dos packs prontos.</li>
+<li>Quem já tem o projeto instalado recebe um aviso no app.</li>
+<li>A curadoria revisa o caso. Se o risco se confirmar, o projeto sai do catálogo. Ele só continua listado, com o aviso, enquanto o app precisar dele para avisar quem já tem.</li>
+</ul>
+<h2>4. Como o app e o instalador protegem você</h2>
+<ul>
+<li>O site e os scripts mostram cada comando antes de rodar.</li>
+<li>O app mostra o plano e só instala depois que você confirma.</li>
+<li>O agente local só escuta em 127.0.0.1 e só aceita a própria janela, com um código secreto criado na instalação. O site não conversa com o seu computador.</li>
+<li>O comando de instalação e as atualizações do agente baixam das Releases do GitHub e conferem o sha256 publicado no site. Nada pede administrador.</li>
+<li>O app e o instalador não têm telemetria: não medem o seu uso nem enviam relatórios.</li>
+<li>O código do site, do instalador e do app é aberto, com licença MIT.</li>
+</ul>
+<h2>5. O que a checagem não garante</h2>
+<p>Estrelas e checagem automática não são auditoria de segurança. Um projeto pode mudar depois da última checagem, e um robô não entende tudo. Antes de instalar, confira os comandos e a página do projeto, e instale só o que você vai usar.</p>
+<h2>6. Encontrou um problema de segurança?</h2>
+<p>Escreva para <a href="mailto:hello@howlks.com">hello@howlks.com</a> contando o que encontrou, em qual projeto ou parte do Specialist Agent, e como reproduzir. Respondemos em até 72 horas.</p>
+<ul>
+<li>Pedimos que não divulgue o problema antes da correção.</li>
+<li>Se o problema estiver no código de um projeto do catálogo, avise também os autores dele no GitHub.</li>
+</ul>
+<p class="muted">Contato de segurança no formato padrão: <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>10:["$","main",null,{"children":[["$","h1",null,{"className":"_5wUvSG_titulo","children":"Segurança"}],["$","p",null,{"className":"_5wUvSG_muted","children":"Atualizado em 9 de novembro de 2026."}],["$","div",null,{"className":"_5wUvSG_corpo","dangerouslySetInnerHTML":{"__html":"$1f"}}]]}]
+11:["$","footer",null,{"className":"_5wUvSG_rodape","children":"Specialist Agent não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores."}]
+12:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0abxok6farrh4.css","precedence":"next"}]
+13:["$","script","script-0",{"src":"/_next/static/chunks/3zt_16xndew4w.js","async":true}]
+14:["$","$L20",null,{"children":["$","$1a",null,{"name":"Next.MetadataOutlet","children":"$@21"}]}]
+7:300
+21:null
+1e:true
+7:C
+1d:0
+d:"$undefined"
+b:"$undefined"
+9:"$undefined"
+5:"$undefined"
+1c:"$undefined"
+15:"$undefined"

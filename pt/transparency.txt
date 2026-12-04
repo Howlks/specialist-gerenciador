@@ -1,0 +1,59 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/3qfy96eoyh-ek.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+12:"ViewportBoundary"
+13:I[97367,["$2"],"$12"]
+15:"MetadataBoundary"
+16:I[97367,["$2"],"$15"]
+17:"$Sreact.suspense"
+19:I[68027,[],"default",1]
+:HL["/_next/static/chunks/2_ox83-_8yw7_.css","style"]
+:HL["/_next/static/chunks/305n9wg7fxaev.css","style"]
+:HC["/",""]
+:HL["/_next/static/chunks/0abxok6farrh4.css","style"]
+5:X
+9:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"_5wUvSG_pagina","children":["$","div",null,{"className":"_5wUvSG_wrap","children":[["$","header",null,{"className":"_5wUvSG_topo","children":[["$","a",null,{"className":"_5wUvSG_marca","href":"/","children":[["$","svg",null,{"viewBox":"5 10.9 54 54","aria-hidden":"true","children":[["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,13 54,25.7 32,38.4 10,25.7","fill":"#FFB25E","stroke":"#FFB25E","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"10,25.7 32,38.4 32,62.8 10,50.1","fill":"#F07B1F","stroke":"#F07B1F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,38.4 54,25.7 54,50.1 32,62.8","fill":"#C7570F","stroke":"#C7570F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,31.9 32,44.6 32,48.8 10,36.1","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,44.6 54,31.9 54,36.1 32,48.8","fill":"#F1D4BB"}]]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,39.3 32,52 32,56.2 10,43.5","fill":"#FFF4E8"}],"$La"]}]]}],"$Lb"]}],"$Lc"]}],"$Ld","$Le"]}]}],["$Lf","$L10"],"$L11"]}],"p":false,"v":null}}]]
+8:[["children",{"s":"transparency","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q9"}]]
+7:[["children",{"s":"pt","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q8"}]]
+6:[["children",{"s":"(legal-pt)","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2_ox83-_8yw7_.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/305n9wg7fxaev.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"pt-BR","children":[["$","head",null,{"children":["$","meta",null,{"httpEquiv":"Content-Security-Policy","content":"frame-src https://www.youtube-nocookie.com https://www.instagram.com https://accounts.google.com https://giscus.app; object-src 'none'; base-uri 'self'"}]}],["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]]}],"p":false,"v":null},"c":"$Q7"}]]
+0:{"P":null,"c":["","pt","transparency"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L13",null,{"children":"$L14"}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":"$L18"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$19",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"KsKyQcLZiuC6qfzeJldn6"}
+1b:I[97367,["$2"],"OutletBoundary"]
+5:C
+a:["$","polygon",null,{"points":"32,52 54,39.3 54,43.5 32,56.2","fill":"#F1D4BB"}]
+b:["$","span",null,{"children":["Specialist ",["$","b",null,{"children":"Agent"}]]}]
+c:["$","nav",null,{"className":"_5wUvSG_nav","children":[[["$","a","termos",{"href":"/pt/terms","aria-current":"$undefined","children":"Termos"}],["$","a","privacidade",{"href":"/pt/privacy","aria-current":"$undefined","children":"Privacidade"}],["$","a","transparencia",{"href":"/pt/transparency","aria-current":"page","children":"Transparência"}],["$","a","seguranca",{"href":"/pt/security","aria-current":"$undefined","children":"Segurança"}]],["$","a",null,{"className":"_5wUvSG_idioma","href":"/transparency","hrefLang":"en","lang":"en","children":"English"}]]}]
+1a:T85b,
+<p>O Specialist Agent é gratuito, de código aberto e sem anúncios. Esta página mostra, sem letra miúda, de onde vem o dinheiro que mantém o projeto e o que nunca está à venda.</p>
+<p>O Specialist Agent é um projeto pessoal, mantido por Herbert Vicente Cotta Julio, pessoa física. Howlks é o nome da organização do projeto no GitHub, não uma empresa: não tem CNPJ e não vende produtos nem serviços. As doações e as comissões de afiliado são recebidas por essa pessoa, como pessoa física.</p>
+<h2>De onde vem o dinheiro</h2>
+<ul>
+<li><b>Doações.</b> Por GitHub Sponsors e Pix, na <a href="/support">página de apoio</a>. As doações são presentes voluntários, sem contrapartida: não compram produto, suporte nem prioridade, e quem doa não ganha posição na vitrine.</li>
+<li><b>Links de afiliado.</b> Quando um programa não roda no seu computador, o site pode sugerir uma placa de vídeo alugada por hora ou a peça que falta. Esses links aparecem marcados como link de afiliado. O preço para você não muda.</li>
+</ul>
+<h2>Sem anúncios</h2>
+<ul>
+<li>O site, o app para o computador e o terminal não mostram anúncios nem patrocínio pago.</li>
+<li>Projetos de terceiros nunca são vendidos. O catálogo só aponta para o repositório oficial de cada um.</li>
+</ul>
+<h2>O que nunca está à venda</h2>
+<ul>
+<li>A ordem da vitrine, as estrelas, os filtros, a verificação de segurança e a checagem do PC.</li>
+<li>A entrada de um projeto no catálogo, que segue critérios públicos, como ter 500 estrelas ou mais.</li>
+<li>Os seus dados. O site não pede cadastro, o app para o computador não tem telemetria, e o projeto não vende informação de ninguém.</li>
+</ul>
+<h2>Regras dos links de afiliado</h2>
+<ul>
+<li>Todo link de afiliado aparece marcado como tal, junto do link, no site e no app para o computador.</li>
+<li>Link de afiliado só aparece no site e no app, nunca em issue, discussão ou comentário.</li>
+<li>O programa sai do ar se o produto ficar inseguro ou enganoso.</li>
+</ul>
+<p class="muted">Esta página segue o guia do Conar, que trata comissão de afiliado como publicidade.</p>d:["$","main",null,{"children":[["$","h1",null,{"className":"_5wUvSG_titulo","children":"Transparência"}],["$","p",null,{"className":"_5wUvSG_muted","children":"Atualizado em 9 de novembro de 2026."}],["$","div",null,{"className":"_5wUvSG_corpo","dangerouslySetInnerHTML":{"__html":"$1a"}}]]}]
+e:["$","footer",null,{"className":"_5wUvSG_rodape","children":"Specialist Agent não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores."}]
+f:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0abxok6farrh4.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
+10:["$","script","script-0",{"src":"/_next/static/chunks/3zt_16xndew4w.js","async":true,"nonce":"$undefined"}]
+11:["$","$L1b",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@1c"}]}]
+14:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+1d:I[27201,["$2"],"IconMark"]
+18:[["$","title","0",{"children":"Transparência · Specialist Agent"}],["$","meta","1",{"name":"description","content":"Como o Specialist Agent se mantém."}],["$","link","2",{"rel":"canonical","href":"https://specialistagent.com.br/pt/transparency"}],["$","link","3",{"rel":"alternate","hrefLang":"pt-BR","href":"https://specialistagent.com.br/pt/transparency"}],["$","link","4",{"rel":"alternate","hrefLang":"en","href":"https://specialistagent.com.br/transparency"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://specialistagent.com.br/pt/transparency"}],["$","link","6",{"rel":"icon","href":"/favicon.svg","type":"image/svg+xml"}],["$","link","7",{"rel":"apple-touch-icon","href":"/apple-touch-icon.png"}],["$","$L1d","8",{}]]
+1c:null

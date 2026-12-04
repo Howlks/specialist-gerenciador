@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Em manutenção · Specialist Agent</title>
+<title>Em manutenção · Under maintenance · Specialist Agent</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#f3f3f0;--card:#fdfdfb;--ink:#17191c;--ink2:#5b6169;--line:#dcddd6;--acc:#b05a22;--link:#8f4719;--tag-bg:#f4e4d7;--tag-ink:#8f4719;--shadow:0 1px 2px rgba(23,25,28,.06),0 6px 18px rgba(23,25,28,.06);color-scheme:light}
@@ -17,8 +17,11 @@ main{width:100%;max-width:460px;background:var(--card);border:1px solid var(--li
 .marca svg{width:36px;height:36px;flex:none}
 .tag{display:table;margin:22px auto 0;font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--tag-ink);background:var(--tag-bg);border-radius:999px;padding:7px 11px}
 h1{margin:14px 0 8px;font-size:24px;line-height:1.25;letter-spacing:-.015em;text-wrap:balance}
+h1 .en{display:block;margin-top:6px;font-size:17px;font-weight:600;color:var(--ink2)}
 p{margin:0;color:var(--ink2)}
+p+p{margin-top:8px}
 .contato{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.contato .en{display:block;margin-top:4px}
 a{color:var(--link);font-weight:600;text-underline-offset:2px}
 a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
 </style>
@@ -26,10 +29,11 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3p
 <body>
 <main>
   <span class="marca"><svg viewBox="5 10.9 54 54" aria-hidden="true"><polygon points="32,13 54,25.7 32,38.4 10,25.7" fill="#FFB25E" stroke="#FFB25E" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,25.7 32,38.4 32,62.8 10,50.1" fill="#F07B1F" stroke="#F07B1F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="32,38.4 54,25.7 54,50.1 32,62.8" fill="#C7570F" stroke="#C7570F" stroke-width="2.4" stroke-linejoin="round"/><polygon points="10,31.9 32,44.6 32,48.8 10,36.1" fill="#FFF4E8"/><polygon points="32,44.6 54,31.9 54,36.1 32,48.8" fill="#F1D4BB"/><polygon points="10,39.3 32,52 32,56.2 10,43.5" fill="#FFF4E8"/><polygon points="32,52 54,39.3 54,43.5 32,56.2" fill="#F1D4BB"/></svg><span>Specialist Agent</span></span>
-  <span class="tag">Em manutenção</span>
-  <h1>Estamos preparando uma versão nova</h1>
+  <span class="tag">Em manutenção · <span lang="en">Under maintenance</span></span>
+  <h1>Estamos preparando uma versão nova <span class="en" lang="en">We are preparing a new version</span></h1>
   <p>O site volta em breve. O gerenciador que já está no seu computador continua funcionando.</p>
-  <p class="contato">Fale com a gente pelo <a href="mailto:hello@howlks.com">hello@howlks.com</a></p>
+  <p lang="en">The site will be back soon. The manager already on your computer keeps working.</p>
+  <p class="contato">Fale com a gente pelo <a href="mailto:hello@howlks.com">hello@howlks.com</a><span class="en" lang="en">Talk to us at <a href="mailto:hello@howlks.com">hello@howlks.com</a></span></p>
 </main>
 </body>
 </html>

@@ -1,5 +1,5 @@
 1:"$Sreact.fragment"
-2:"/_next/static/chunks/0umf92h1sb77c.js"
+2:"/_next/static/chunks/3qfy96eoyh-ek.js"
 3:I[39756,["$2"],"default"]
 4:I[37457,["$2"],"default"]
 13:"ViewportBoundary"
@@ -8,21 +8,28 @@
 16:I[97367,["$2"],"$15"]
 17:"$Sreact.suspense"
 18:I[27201,["$2"],"IconMark"]
-:HL["/_next/static/chunks/1cr8ra4xm1c0h.css","style"]
+:HL["/_next/static/chunks/2_ox83-_8yw7_.css","style"]
+:HL["/_next/static/chunks/305n9wg7fxaev.css","style"]
 6:X
 6:C
 7:X
-d:T16be,
+c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"_5wUvSG_pagina","children":["$","div",null,{"className":"_5wUvSG_wrap","children":[["$","header",null,{"className":"_5wUvSG_topo","children":[["$","a",null,{"className":"_5wUvSG_marca","href":"/?lang=en","children":[["$","svg",null,{"viewBox":"5 10.9 54 54","aria-hidden":"true","children":[["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,13 54,25.7 32,38.4 10,25.7","fill":"#FFB25E","stroke":"#FFB25E","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"10,25.7 32,38.4 32,62.8 10,50.1","fill":"#F07B1F","stroke":"#F07B1F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,38.4 54,25.7 54,50.1 32,62.8","fill":"#C7570F","stroke":"#C7570F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,31.9 32,44.6 32,48.8 10,36.1","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,44.6 54,31.9 54,36.1 32,48.8","fill":"#F1D4BB"}]]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,39.3 32,52 32,56.2 10,43.5","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,52 54,39.3 54,43.5 32,56.2","fill":"#F1D4BB"}]]}]]}],["$","span",null,{"children":["Specialist ",["$","b",null,{"children":"Agent"}]]}]]}],["$","nav",null,{"className":"_5wUvSG_nav","children":[[["$","a","termos",{"href":"/terms","children":"Terms"}],["$","a","privacidade",{"href":"/privacy","children":"Privacy"}],["$","a","transparencia",{"href":"/transparency","children":"Transparency"}],["$","a","seguranca",{"href":"/security","aria-current":"page","children":"Security"}]],["$","a",null,{"className":"_5wUvSG_idioma","href":"/pt/security","hrefLang":"pt-BR","lang":"pt-BR","children":"Português"}]]}]]}],"$Ld","$Le"]}]}],["$Lf","$L10"],"$L11"]}],"p":"$@12","v":null,"s":"$7"}}]]
+a:[["children",{"s":"security","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$6","s":"$7"},"c":"$Qc"}]]
+8:[["children",{"s":"(legal-en)","h":112,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2_ox83-_8yw7_.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/305n9wg7fxaev.css","precedence":"next"}]],["$","html",null,{"lang":"en","children":[["$","head",null,{"children":["$","meta",null,{"httpEquiv":"Content-Security-Policy","content":"frame-src https://www.youtube-nocookie.com https://www.instagram.com https://accounts.google.com https://giscus.app; object-src 'none'; base-uri 'self'"}]}],["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]]}]}]]}]]}],"p":"$@9","v":null,"s":"$7"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Security · Specialist Agent"}],["$","meta","1",{"name":"description","content":"How Specialist Agent checks catalog projects and protects the people who install them."}],["$","link","2",{"rel":"canonical","href":"https://specialistagent.com.br/security"}],["$","link","3",{"rel":"alternate","hrefLang":"pt-BR","href":"https://specialistagent.com.br/pt/security"}],["$","link","4",{"rel":"alternate","hrefLang":"en","href":"https://specialistagent.com.br/security"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://specialistagent.com.br/pt/security"}],["$","link","6",{"rel":"icon","href":"/favicon.svg","type":"image/svg+xml"}],["$","link","7",{"rel":"apple-touch-icon","href":"/apple-touch-icon.png"}],["$","$L18","8",{}]]}]}],null]}],null]}],"p":"$@19","v":null,"s":"$7"}},"a":"$@1a","u":"$@1b","b":"KsKyQcLZiuC6qfzeJldn6"}
+1d:I[97367,["$2"],"OutletBoundary"]
+:HL["/_next/static/chunks/0abxok6farrh4.css","style"]
+1c:T1b62,
 <p>Specialist Agent brings together projects made by other people. This page explains, with no fine print, what we do so you can install with peace of mind, what the automatic check looks at and what it can't guarantee.</p>
 <h2>1. Curation</h2>
 <ul>
 <li>A project joins the catalog with <b>500 stars or more</b> on GitHub. Claude Code mods, which are recent, may join earlier, always with the new-project warning.</li>
 <li>Before a project joins, a person reads its README and checks how to install it on Windows and Mac.</li>
 <li>Everything is downloaded straight from the original repository or from the maker's website. Specialist Agent doesn't host or modify anyone's code.</li>
-<li>Sponsorship never changes the catalog order or the result of the check.</li>
+<li>Donations and affiliate links never change the catalog order or the result of the check.</li>
 </ul>
-<h2>2. Automatic check every week</h2>
-<p>Every week, a bot runs every project through 8 checks and publishes the result on its page, with the date and the version that was checked:</p>
+<h2>2. Automatic check every day</h2>
+<p>Every day, a bot runs every project through 8 checks and publishes the result on its page, with the date and the version that was checked:</p>
 <ul>
 <li><b>Installs from the original repository.</b> Installs straight from the original repository or from the maker&#39;s website.</li>
 <li><b>Known open license.</b> Has a well-known open source license, such as MIT, Apache or GPL.</li>
@@ -35,7 +42,7 @@ d:T16be,
 </ul>
 <p>The result becomes a badge, shown on the card and on the page of each project:</p>
 <ul>
-<li><b>Verified</b>: the check found no problems.</li>
+<li><b>Analyzed</b>: the check found no problems.</li>
 <li><b>Review first</b>: it found things worth your attention, such as a new or idle project, or a file that reads passwords. It doesn't mean the project is dangerous, only that the details are worth reading.</li>
 <li><b>Risk</b>: it found something that can cause harm, such as sending data to the internet, deleting folders or hiding code.</li>
 </ul>
@@ -43,7 +50,11 @@ d:T16be,
 <p>Bots make mistakes too. When our curators review a warning, the project page shows their note, and the badge changes if the warning was wrong.</p>
 <h3>What each warning means</h3>
 <ul>
-<li>Downloads and runs an install script from the internet, from the project&#39;s official website.</li>
+<li>Downloads and runs an install script from the internet, from the project&#39;s official website.
+<ul>
+<li><b>Heads-up:</b> Downloads and runs an install script from a website that isn&#39;t the project&#39;s own.</li>
+</ul>
+</li>
 <li>Asks for the computer&#39;s admin password.</li>
 <li>Has a command that deletes whole folders.</li>
 <li>Sends data or keys to the internet.</li>
@@ -52,11 +63,35 @@ d:T16be,
 <li>Has hidden, encoded code that gets executed.</li>
 <li>Runs automatically on every Claude action.</li>
 <li>Sends usage statistics to an outside service.</li>
-<li>No license: use isn&#39;t guaranteed.</li>
+<li>No license: use isn&#39;t guaranteed.
+<ul>
+<li><b>Good to know:</b> Doesn&#39;t use an open source license: use follows the maker&#39;s own terms.</li>
+</ul>
+</li>
 <li>Non-commercial license: don&#39;t use it for paid work.</li>
 <li>Archived by its authors: it no longer gets updates.</li>
 <li>No changes in over a year.</li>
 <li>New project, under 500 stars.</li>
+<li>Has invisible text in the instructions: you can&#39;t see it, but Claude reads it.</li>
+<li>Has an order for Claude hidden in a comment.</li>
+<li>The instructions tell Claude to download a script from the internet and run it right away.
+<ul>
+<li><b>Good to know:</b> The instructions mention an official installer downloaded from the internet.</li>
+</ul>
+</li>
+<li>Runs a sensitive terminal command as soon as Claude loads the skill.
+<ul>
+<li><b>Good to know:</b> Runs a terminal command as soon as Claude loads the skill.</li>
+</ul>
+</li>
+<li>Runs a package that is on the list of malicious packages.</li>
+<li>Runs a package that doesn&#39;t exist in the registry: someone else could publish that name.</li>
+<li>Runs a package with a known security flaw.</li>
+<li>Runs a package created less than 30 days ago.
+<ul>
+<li><b>Good to know:</b> The package it runs got a new version in the last 7 days.</li>
+</ul>
+</li>
 </ul>
 <h2>3. When the check finds a risk</h2>
 <ul>
@@ -76,24 +111,19 @@ d:T16be,
 <h2>5. What the check can't guarantee</h2>
 <p>Stars and an automatic check are not a security audit. A project can change after the last check, and a bot doesn't understand everything. Before installing, review the commands and the project page, and install only what you'll use.</p>
 <h2>6. Found a security problem?</h2>
-<p>Write to <a href="mailto:hvcotta@gmail.com">hvcotta@gmail.com</a> and tell us what you found, in which project or part of Specialist Agent, and how to reproduce it. We reply within 72 hours.</p>
+<p>Write to us at <a href="mailto:hello@howlks.com">hello@howlks.com</a> and tell us what you found, in which project or part of Specialist Agent, and how to reproduce it. We reply within 72 hours.</p>
 <ul>
 <li>Please don't make the problem public before it's fixed.</li>
 <li>If the problem is in the code of a catalog project, please also tell its authors on GitHub.</li>
 </ul>
 <p class="muted">Security contact in the standard format: <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
-<p class="muted">This is a translation of the Portuguese page. If there is any difference between them, the Portuguese version prevails.</p>c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"_5wUvSG_pagina","children":["$","div",null,{"className":"_5wUvSG_wrap","children":[["$","header",null,{"className":"_5wUvSG_topo","children":[["$","a",null,{"className":"_5wUvSG_marca","href":"/?lang=en","children":[["$","svg",null,{"viewBox":"5 10.9 54 54","aria-hidden":"true","children":[["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,13 54,25.7 32,38.4 10,25.7","fill":"#FFB25E","stroke":"#FFB25E","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"10,25.7 32,38.4 32,62.8 10,50.1","fill":"#F07B1F","stroke":"#F07B1F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,38.4 54,25.7 54,50.1 32,62.8","fill":"#C7570F","stroke":"#C7570F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,31.9 32,44.6 32,48.8 10,36.1","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,44.6 54,31.9 54,36.1 32,48.8","fill":"#F1D4BB"}]]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,39.3 32,52 32,56.2 10,43.5","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,52 54,39.3 54,43.5 32,56.2","fill":"#F1D4BB"}]]}]]}],["$","span",null,{"children":["Specialist ",["$","b",null,{"children":"Agent"}]]}]]}],["$","nav",null,{"className":"_5wUvSG_nav","children":[[["$","a","termos",{"href":"/terms","children":"Terms"}],["$","a","privacidade",{"href":"/privacy","children":"Privacy"}],["$","a","transparencia",{"href":"/transparency","children":"Transparency"}],["$","a","seguranca",{"href":"/security","aria-current":"page","children":"Security"}]],["$","a",null,{"className":"_5wUvSG_idioma","href":"/seguranca","hrefLang":"pt-BR","lang":"pt-BR","children":"Português"}]]}]]}],["$","main",null,{"children":[["$","h1",null,{"className":"_5wUvSG_titulo","children":"Security"}],["$","p",null,{"className":"_5wUvSG_muted","children":"Updated on November 16, 2026."}],["$","div",null,{"className":"_5wUvSG_corpo","dangerouslySetInnerHTML":{"__html":"$d"}}]]}],"$Le"]}]}],["$Lf","$L10"],"$L11"]}],"p":"$@12","v":null,"s":"$7"}}]]
-a:[["children",{"s":"security","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$6","s":"$7"},"c":"$Qc"}]]
-8:[["children",{"s":"(legal-en)","h":112,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1cr8ra4xm1c0h.css","precedence":"next"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]]}]}]}]]}],"p":"$@9","v":null,"s":"$7"},"c":"$Qa"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Security · Specialist Agent"}],["$","meta","1",{"name":"description","content":"How Specialist Agent checks catalog projects and protects the people who install them."}],["$","link","2",{"rel":"canonical","href":"https://specialistagent.com.br/security"}],["$","link","3",{"rel":"alternate","hrefLang":"pt-BR","href":"https://specialistagent.com.br/seguranca"}],["$","link","4",{"rel":"alternate","hrefLang":"en","href":"https://specialistagent.com.br/security"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://specialistagent.com.br/seguranca"}],["$","link","6",{"rel":"icon","href":"/favicon.svg","type":"image/svg+xml"}],["$","link","7",{"rel":"apple-touch-icon","href":"/apple-touch-icon.png"}],["$","$L18","8",{}]]}]}],null]}],null]}],"p":"$@19","v":null,"s":"$7"}},"a":"$@1a","u":"$@1b","b":"gBB_ko0pii8VEWYSDlKw_"}
-1c:I[97367,["$2"],"OutletBoundary"]
-:HL["/_next/static/chunks/3--0x8tzdni99.css","style"]
+<p class="muted">This is a translation of the Portuguese page. If there is any difference between them, the Portuguese version prevails.</p>d:["$","main",null,{"children":[["$","h1",null,{"className":"_5wUvSG_titulo","children":"Security"}],["$","p",null,{"className":"_5wUvSG_muted","children":"Updated on November 9, 2026."}],["$","div",null,{"className":"_5wUvSG_corpo","dangerouslySetInnerHTML":{"__html":"$1c"}}]]}]
 e:["$","footer",null,{"className":"_5wUvSG_rodape","children":"Specialist Agent is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic. Catalog projects belong to their authors."}]
-f:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3--0x8tzdni99.css","precedence":"next"}]
-10:["$","script","script-0",{"src":"/_next/static/chunks/2n5qeheznvl4u.js","async":true}]
-11:["$","$L1c",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@1d"}]}]
+f:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0abxok6farrh4.css","precedence":"next"}]
+10:["$","script","script-0",{"src":"/_next/static/chunks/3zt_16xndew4w.js","async":true}]
+11:["$","$L1d",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@1e"}]}]
 7:300
-1d:null
+1e:null
 1b:true
 7:C
 1a:0

@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-11-20T17:02:42.273Z",
+ "geradoEm": "2026-12-04T04:19:45.169Z",
  "app": {
   "versao": "3.2.0",
   "agente": {
@@ -8,7 +8,6 @@
    "sha256": "0377e010071b46cdd716f7cbe45c41b12b028f0413306d0590947d2d65913300"
   }
  },
- "patrocinios": [],
  "afiliados": {
   "aviso": "Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.",
   "avisoEn": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you.",
@@ -22,15 +21,9 @@
    "url": ""
   }
  },
- "pro": {
-  "nome": "Specialist Agent Pro",
-  "proUrl": "",
-  "proPreco": ""
- },
  "apoio": {
-  "githubSponsors": "",
-  "temPix": false
+  "githubSponsors": "HerbertJulio",
+  "temPix": true
  },
- "anuncieEmail": "",
  "cursos": false
 }

@@ -1,5 +1,5 @@
 1:"$Sreact.fragment"
-2:"/_next/static/chunks/0umf92h1sb77c.js"
+2:"/_next/static/chunks/3qfy96eoyh-ek.js"
 3:I[39756,["$2"],"default"]
 4:I[37457,["$2"],"default"]
 13:"ViewportBoundary"
@@ -8,14 +8,22 @@
 16:I[97367,["$2"],"$15"]
 17:"$Sreact.suspense"
 18:I[27201,["$2"],"IconMark"]
-:HL["/_next/static/chunks/1cr8ra4xm1c0h.css","style"]
+:HL["/_next/static/chunks/2_ox83-_8yw7_.css","style"]
+:HL["/_next/static/chunks/305n9wg7fxaev.css","style"]
 6:X
 6:C
 7:X
-d:Td16,
+c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"_5wUvSG_pagina","children":["$","div",null,{"className":"_5wUvSG_wrap","children":[["$","header",null,{"className":"_5wUvSG_topo","children":[["$","a",null,{"className":"_5wUvSG_marca","href":"/?lang=en","children":[["$","svg",null,{"viewBox":"5 10.9 54 54","aria-hidden":"true","children":[["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,13 54,25.7 32,38.4 10,25.7","fill":"#FFB25E","stroke":"#FFB25E","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"10,25.7 32,38.4 32,62.8 10,50.1","fill":"#F07B1F","stroke":"#F07B1F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,38.4 54,25.7 54,50.1 32,62.8","fill":"#C7570F","stroke":"#C7570F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,31.9 32,44.6 32,48.8 10,36.1","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,44.6 54,31.9 54,36.1 32,48.8","fill":"#F1D4BB"}]]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,39.3 32,52 32,56.2 10,43.5","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,52 54,39.3 54,43.5 32,56.2","fill":"#F1D4BB"}]]}]]}],["$","span",null,{"children":["Specialist ",["$","b",null,{"children":"Agent"}]]}]]}],["$","nav",null,{"className":"_5wUvSG_nav","children":[[["$","a","termos",{"href":"/terms","children":"Terms"}],["$","a","privacidade",{"href":"/privacy","aria-current":"page","children":"Privacy"}],["$","a","transparencia",{"href":"/transparency","children":"Transparency"}],["$","a","seguranca",{"href":"/security","children":"Security"}]],["$","a",null,{"className":"_5wUvSG_idioma","href":"/pt/privacy","hrefLang":"pt-BR","lang":"pt-BR","children":"Português"}]]}]]}],"$Ld","$Le"]}]}],["$Lf","$L10"],"$L11"]}],"p":"$@12","v":null,"s":"$7"}}]]
+a:[["children",{"s":"privacy","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$6","s":"$7"},"c":"$Qc"}]]
+8:[["children",{"s":"(legal-en)","h":112,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2_ox83-_8yw7_.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/305n9wg7fxaev.css","precedence":"next"}]],["$","html",null,{"lang":"en","children":[["$","head",null,{"children":["$","meta",null,{"httpEquiv":"Content-Security-Policy","content":"frame-src https://www.youtube-nocookie.com https://www.instagram.com https://accounts.google.com https://giscus.app; object-src 'none'; base-uri 'self'"}]}],["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]]}]}]]}]]}],"p":"$@9","v":null,"s":"$7"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Privacy policy · Specialist Agent"}],["$","meta","1",{"name":"description","content":"How Specialist Agent handles personal data."}],["$","link","2",{"rel":"canonical","href":"https://specialistagent.com.br/privacy"}],["$","link","3",{"rel":"alternate","hrefLang":"pt-BR","href":"https://specialistagent.com.br/pt/privacy"}],["$","link","4",{"rel":"alternate","hrefLang":"en","href":"https://specialistagent.com.br/privacy"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://specialistagent.com.br/pt/privacy"}],["$","link","6",{"rel":"icon","href":"/favicon.svg","type":"image/svg+xml"}],["$","link","7",{"rel":"apple-touch-icon","href":"/apple-touch-icon.png"}],["$","$L18","8",{}]]}]}],null]}],null]}],"p":"$@19","v":null,"s":"$7"}},"a":"$@1a","u":"$@1b","b":"KsKyQcLZiuC6qfzeJldn6"}
+1d:I[97367,["$2"],"OutletBoundary"]
+:HL["/_next/static/chunks/0abxok6farrh4.css","style"]
+1c:T23e7,
 <p>This policy explains which data Specialist Agent processes and why, in line with Brazil's General Data Protection Law (LGPD, Law 13,709/2018).</p>
-<h2>1. Who is responsible for the data</h2>
-<p>Herbert Vicente Cotta Julio. Privacy contact: <a href="mailto:hvcotta@gmail.com">hvcotta@gmail.com</a>.</p>
+<h2 id="responsavel">1. Who is responsible for the data</h2>
+<p>Herbert Vicente Cotta Julio, a private individual. Privacy contact: <a href="mailto:hello@howlks.com">hello@howlks.com</a>.</p>
+<p>As a small-scale processing agent, the person responsible does not appoint a data protection officer (Resolution CD/ANPD 2/2022, article 11). The contact above is the channel for privacy matters and for your rights.</p>
 <h2>2. What stays on your device</h2>
 <ul>
 <li>The website doesn't ask you to sign up.</li>
@@ -29,37 +37,70 @@ d:Td16,
 <li>Specialist Agent runs on your computer and doesn't ask you to sign up.</li>
 <li>It reads your Claude Code settings (<code>~/.claude</code> and <code>~/.claude.json</code>) and your local session history (<code>~/.claude/projects</code>) only on your computer, to show what is installed and your usage statistics. None of it is sent to us or to anyone else.</li>
 <li>To check for updates, it contacts GitHub (through git) and the specialistagent.com.br website (the catalog.json and app.json files), without sending identifiers. As with any connection, these services may log technical connection data, such as your IP address (see section 4).</li>
+<li>The installer downloads the agent from the GitHub Releases and, if the computer has no Node.js, downloads Node.js from nodejs.org.</li>
+<li>The connector Specialist Agent turns on in the AIs (Claude Code, Cursor and Codex) is started by the AI itself with <code>npx</code>, which fetches the <code>specialist-agent</code> package from the npm registry. npm may log technical connection data, such as your IP address.</li>
 <li>The agent only listens on the local address 127.0.0.1, and the conversation between it and the manager never leaves your computer. The website doesn't read what you have installed.</li>
 <li>Specialist Agent has no telemetry: it doesn't measure your usage, send reports or track you.</li>
-<li>Sponsorships and affiliate links shown in the manager are labeled, just like on the website.</li>
+<li>Affiliate links shown in the manager are labeled, just like on the website.</li>
 </ul>
-<h2>4. Hosting and access logs</h2>
-<p>As with any website, the hosting service may log technical access data, such as IP address, date, time and browser, for security and to comply with the law. When the law requires it, these logs are kept confidential for the legal period (Brazil's Internet Civil Framework, article 15).</p>
+<h2 id="hospedagem">4. Hosting and access logs</h2>
+<p>The website is hosted on GitHub Pages. As with any website, GitHub logs technical data about visitors, such as the IP address, for security, under its own privacy policy. We don't receive or keep these logs.</p>
 <h2>5. Analytics</h2>
 <p>The website doesn't use analytics tools or tracking cookies.</p>
 <h2>6. External and affiliate links</h2>
 <p>The catalog links to third-party websites, such as GitHub. Some links are affiliate links and are flagged. When you click, the destination website may use its own cookies, according to its policy.</p>
+<p>Some pages show authors' profile pictures, which come from GitHub: when the page loads, GitHub receives technical connection data, such as your IP address. Creators' videos (YouTube in privacy-enhanced mode, or Instagram) only load after you click; from then on, that service's rules apply.</p>
 <h2>7. Donations</h2>
-<p>GitHub Sponsors payments are processed by GitHub, and Pix payments by your bank. We don't receive card data. With Pix, we see the payer's name, as with any Pix transfer.</p>
+<p>Donations through GitHub Sponsors are processed by GitHub. We don't receive card data. Pix donations are processed by your bank and go to the account of the person responsible (section 1). With Pix, we see the donor's name and part of their CPF, as with any Pix transfer.</p>
 
-<h2>8. Your rights</h2>
-<p>You can ask for access to, correction or deletion of personal data we hold about you, among other rights under article 18 of the LGPD, through the contact above. You can also contact Brazil's National Data Protection Authority (ANPD).</p>
-<h2>9. Children</h2>
-<p>The website is not made for children and does not knowingly collect their data.</p>
-<h2>10. Changes</h2>
+<h2 id="conta">8. Google account (optional)</h2>
+<ul>
+<li>Signing in with Google is optional. It only makes your My setup show up the same on the website and in the app on your computers.</li>
+<li>We ask for your name, email and picture (to show which account you signed in with) and the <code>drive.appdata</code> permission, which only gives access to a hidden folder of the app itself in your Google Drive. We can't see or touch any other file of yours.</li>
+<li>The <code>specialist-agent.json</code> file lives in your Drive, in your account. It stores your My setup choices, the computers where you use the app (name, system, a PC summary and what is installed) and the skills prepared for Claude.ai. None of it goes through our servers: the website and the app talk straight to Google.</li>
+<li>On the website, access lasts about an hour and is stored only in your browser. When you sign out, access is revoked at Google.</li>
+<li>In the desktop app, the permission is kept in a file inside your user folder, readable only by your user, until you sign out.</li>
+<li>To delete everything, use "Delete my data from Drive" in the account menu, or open drive.google.com &gt; Settings &gt; Manage apps, pick Specialist Agent and delete the hidden data. To remove the permission, go to <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+<li>Specialist Agent's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
+</ul>
+<h2>9. Comments</h2>
+<ul>
+<li>Each package page may show comments. They are stored in GitHub Discussions, in the project's repository, and are public.</li>
+<li>The comment box comes from giscus (giscus.app) and only loads when you click "Show comments". Until then, the page doesn't call that service.</li>
+<li>To comment or react, you sign in with your GitHub account and authorize the giscus app. What you write follows GitHub's privacy policy. You can also comment directly on GitHub, without authorizing giscus.</li>
+<li>To delete a comment, delete it on GitHub or ask through the contact above.</li>
+</ul>
+<h2>10. What we use data for, legal basis and retention</h2>
+<ul>
+<li>Messages you send to the contact: to answer them. Legal basis: legitimate interest (art. 7, IX) and, for a request about your data, compliance with a legal obligation (art. 7, II). We keep them while they are useful for the answer and for as long as the law requires.</li>
+<li>Google account: to show your My setup the same everywhere. Legal basis: your consent (art. 7, I), which you withdraw by signing out and deleting the Drive data (section 8). The data stays in your Drive until you delete it.</li>
+<li>Comments: you publish them on GitHub, and we only moderate them. Legal basis: legitimate interest (art. 7, IX). They stay there until deleted.</li>
+<li>GitHub Sponsors: GitHub shows us your GitHub username, the amount and, if you allow it, your email. We use them to thank you and for the project's accounts. Legal basis: legitimate interest and compliance with a legal obligation (art. 7, IX and II).</li>
+<li>Pix: the bank statement with the donor's name and part of their CPF is kept for the period set by tax law, usually 5 years. Legal basis: compliance with a legal obligation (art. 7, II).</li>
+</ul>
+<h2>11. Third-party services and data outside Brazil</h2>
+<ul>
+<li>GitHub (GitHub, Inc., United States): the website (GitHub Pages), the code and the app releases, the comments and GitHub Sponsors.</li>
+<li>npm (owned by GitHub, United States): delivers the connector the AIs use.</li>
+<li>Node.js (nodejs.org): the installer downloads Node.js from there when the computer doesn't have it.</li>
+<li>Google (Google LLC, United States): signing in with Google and the file in your Drive.</li>
+<li>giscus (giscus.app): the comment box, only after you click.</li>
+<li>YouTube and Instagram: only when you play a video.</li>
+</ul>
+<p>These services process data mainly in the United States. So technical connection data, such as your IP address, and what you send them may be processed outside Brazil, under each one's policy. We don't sell or pass personal data on to anyone.</p>
+<h2>12. Your rights</h2>
+<p>You can ask for confirmation that we process your data, access, correction, anonymization, blocking or deletion, portability, information about who we share data with, and withdrawal of consent, among other rights under article 18 of the LGPD, through the contact above. Requests are free and we answer within 15 days. We may ask you to confirm that the request is really yours. You can also complain to Brazil's National Data Protection Authority (ANPD).</p>
+<h2>13. Children</h2>
+<p>Specialist Agent is made for people who set up programming and AI tools, not for children and teenagers. The website has no chat and no advertising profile, and does not knowingly collect their data. The Google account and the comments follow Google's and GitHub's minimum ages. If you learn that we hold a child's data, write to the contact above and we will delete it.</p>
+<h2>14. Changes</h2>
 <p>This policy may change. The date at the top shows the latest update.</p>
-<p class="muted">This is a translation of the Portuguese policy. If there is any difference between them, the Portuguese version prevails.</p>c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"_5wUvSG_pagina","children":["$","div",null,{"className":"_5wUvSG_wrap","children":[["$","header",null,{"className":"_5wUvSG_topo","children":[["$","a",null,{"className":"_5wUvSG_marca","href":"/?lang=en","children":[["$","svg",null,{"viewBox":"5 10.9 54 54","aria-hidden":"true","children":[["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,13 54,25.7 32,38.4 10,25.7","fill":"#FFB25E","stroke":"#FFB25E","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"10,25.7 32,38.4 32,62.8 10,50.1","fill":"#F07B1F","stroke":"#F07B1F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":["$","polygon",null,{"points":"32,38.4 54,25.7 54,50.1 32,62.8","fill":"#C7570F","stroke":"#C7570F","strokeWidth":"2.4","strokeLinejoin":"round"}]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,31.9 32,44.6 32,48.8 10,36.1","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,44.6 54,31.9 54,36.1 32,48.8","fill":"#F1D4BB"}]]}],["$","g",null,{"className":"","children":[["$","polygon",null,{"points":"10,39.3 32,52 32,56.2 10,43.5","fill":"#FFF4E8"}],["$","polygon",null,{"points":"32,52 54,39.3 54,43.5 32,56.2","fill":"#F1D4BB"}]]}]]}],["$","span",null,{"children":["Specialist ",["$","b",null,{"children":"Agent"}]]}]]}],["$","nav",null,{"className":"_5wUvSG_nav","children":[[["$","a","termos",{"href":"/terms","children":"Terms"}],["$","a","privacidade",{"href":"/privacy","aria-current":"page","children":"Privacy"}],["$","a","transparencia",{"href":"/transparency","children":"Transparency"}],["$","a","seguranca",{"href":"/security","children":"Security"}]],["$","a",null,{"className":"_5wUvSG_idioma","href":"/privacidade","hrefLang":"pt-BR","lang":"pt-BR","children":"Português"}]]}]]}],["$","main",null,{"children":[["$","h1",null,{"className":"_5wUvSG_titulo","children":"Privacy policy"}],["$","p",null,{"className":"_5wUvSG_muted","children":"Updated on November 16, 2026."}],["$","div",null,{"className":"_5wUvSG_corpo","dangerouslySetInnerHTML":{"__html":"$d"}}]]}],"$Le"]}]}],["$Lf","$L10"],"$L11"]}],"p":"$@12","v":null,"s":"$7"}}]]
-a:[["children",{"s":"privacy","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$6","s":"$7"},"c":"$Qc"}]]
-8:[["children",{"s":"(legal-en)","h":112,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1cr8ra4xm1c0h.css","precedence":"next"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]]}]}]}]]}],"p":"$@9","v":null,"s":"$7"},"c":"$Qa"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Privacy policy · Specialist Agent"}],["$","meta","1",{"name":"description","content":"How Specialist Agent handles personal data."}],["$","link","2",{"rel":"canonical","href":"https://specialistagent.com.br/privacy"}],["$","link","3",{"rel":"alternate","hrefLang":"pt-BR","href":"https://specialistagent.com.br/privacidade"}],["$","link","4",{"rel":"alternate","hrefLang":"en","href":"https://specialistagent.com.br/privacy"}],["$","link","5",{"rel":"alternate","hrefLang":"x-default","href":"https://specialistagent.com.br/privacidade"}],["$","link","6",{"rel":"icon","href":"/favicon.svg","type":"image/svg+xml"}],["$","link","7",{"rel":"apple-touch-icon","href":"/apple-touch-icon.png"}],["$","$L18","8",{}]]}]}],null]}],null]}],"p":"$@19","v":null,"s":"$7"}},"a":"$@1a","u":"$@1b","b":"gBB_ko0pii8VEWYSDlKw_"}
-1c:I[97367,["$2"],"OutletBoundary"]
-:HL["/_next/static/chunks/3--0x8tzdni99.css","style"]
+<p class="muted">This is a translation of the Portuguese policy. If there is any difference between them, the Portuguese version prevails.</p>d:["$","main",null,{"children":[["$","h1",null,{"className":"_5wUvSG_titulo","children":"Privacy policy"}],["$","p",null,{"className":"_5wUvSG_muted","children":"Updated on November 9, 2026."}],["$","div",null,{"className":"_5wUvSG_corpo","dangerouslySetInnerHTML":{"__html":"$1c"}}]]}]
 e:["$","footer",null,{"className":"_5wUvSG_rodape","children":"Specialist Agent is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic. Catalog projects belong to their authors."}]
-f:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3--0x8tzdni99.css","precedence":"next"}]
-10:["$","script","script-0",{"src":"/_next/static/chunks/2n5qeheznvl4u.js","async":true}]
-11:["$","$L1c",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@1d"}]}]
+f:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0abxok6farrh4.css","precedence":"next"}]
+10:["$","script","script-0",{"src":"/_next/static/chunks/3zt_16xndew4w.js","async":true}]
+11:["$","$L1d",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@1e"}]}]
 7:300
-1d:null
+1e:null
 1b:true
 7:C
 1a:0

@@ -2,7 +2,7 @@
  "nome": "Specialist Agent",
  "site": "https://specialistagent.com.br",
  "versao": 1,
- "atualizadoEm": "2026-11-16",
+ "atualizadoEm": "2026-11-09",
  "limiteEstrelas": 500,
  "categorias": {
   "design": "Design e UI",
@@ -204,6 +204,24 @@
     ]
    },
    "run": "No Claude Code, ela entra sozinha quando você pede uma tela ou um site.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=OuAfWKSyAco",
+     "titulo": "Essa skill do Claude Code faz designs IRRESISTÍVEIS",
+     "criador": "Deborah Folloni",
+     "canal": "https://www.youtube.com/@deborahfolloni",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=DVlHZufvP10",
+     "titulo": "I Tried Frontend-Design Plugin in Claude Code",
+     "criador": "AI Coding Daily",
+     "canal": "https://www.youtube.com/@AICodingDaily",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Official, from Anthropic",
     "what": "Makes Claude build screens with a designer's touch, avoiding the generic AI look. It's already active in Claude in the browser.",
@@ -221,17 +239,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 47454,
-    "contribuidores": 47,
+    "estrelas": 46604,
+    "contribuidores": 45,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-11-20",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 18637
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -268,12 +288,27 @@
     ],
     "achados": [
      {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": "plugins/claude-code-setup/skills/claude-automation-recommender/references/skills-reference.md"
+     },
+     {
       "id": "hooks",
       "nivel": "info",
       "arquivo": "plugins/claude-security/hooks/hooks.json"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:firebase-tools@15.36.0"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:@playwright/mcp@0.0.85"
      }
     ],
-    "commit": "f59aa2e6dd7d"
+    "commit": "b5b01ac4f889"
    }
   },
   {
@@ -314,6 +349,24 @@
     ]
    },
    "run": "Peça um documento, uma planilha ou uma apresentação ao Claude Code.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=nidtxcEMK5k",
+     "titulo": "Aprenda TUDO sobre Skills do Claude (e Como Criar as Suas)",
+     "criador": "Hashtag No Code & IA",
+     "canal": "https://www.youtube.com/@NoCodeIAHashtag",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=wO8EboopboU",
+     "titulo": "Claude Skills Explained - Step-by-Step Tutorial for Beginners",
+     "criador": "Kevin Stratvert",
+     "canal": "https://www.youtube.com/@KevinStratvert",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "name": "Anthropic's official skills",
     "sub": "Official, from Anthropic",
@@ -332,17 +385,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 195924,
+    "estrelas": 190717,
     "contribuidores": 17,
     "apoio": false,
     "licenca": null,
-    "push": "2026-11-16",
+    "push": "2026-11-06",
     "criado": "2025-09-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 5502
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -383,7 +438,7 @@
       "nivel": "info"
      }
     ],
-    "commit": "e4bb5d960d87"
+    "commit": "1780c5e5a552"
    }
   },
   {
@@ -421,6 +476,24 @@
     ]
    },
    "run": "Peça ao Claude um design system ou uma tela; ela escolhe o estilo.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=ApV1MUvNdU8",
+     "titulo": "Nunca Mais Faço Design Sem Esse Skill - PRO MAX + Antigravity!",
+     "criador": "Roger Mattos",
+     "canal": "https://www.youtube.com/@roger_mattos",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=Bu4hShtK7o8",
+     "titulo": "UI UX Pro Max for Claude Code: Stop Guessing Design Systems",
+     "criador": "Kvint Labs",
+     "canal": "https://www.youtube.com/@KvintVentures",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Your pocket designer",
     "what": "Generates a design system based on the product type (style, palette and fonts) and checks contrast, button size and responsiveness.",
@@ -438,17 +511,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 150360,
-    "contribuidores": 116,
+    "estrelas": 147315,
+    "contribuidores": 113,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-07",
     "criado": "2025-11-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 8625
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -483,8 +558,19 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "e59ff376a41f"
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:@playwright/mcp@0.0.85"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:chrome-devtools-mcp@1.13.0"
+     }
+    ],
+    "commit": "d643997c82e9"
    }
   },
   {
@@ -539,17 +625,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 57430,
+    "estrelas": 55353,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-15",
+    "push": "2026-11-09",
     "criado": "2026-03-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Markdown",
+    "tamanho": 230
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -584,8 +672,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "64eb3deb9a5f"
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
+     }
+    ],
+    "commit": "0f2e23b32bb1"
    }
   },
   {
@@ -621,7 +715,15 @@
     ]
    },
    "run": "No seu projeto, peça: Make me a floorplan of this app.",
-   "video": "https://youtu.be/NTUUzC7L_NQ",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=NTUUzC7L_NQ",
+     "titulo": "Floorplan Installation + Walkthrough",
+     "criador": "haydenschmitty",
+     "canal": "https://www.youtube.com/@haydenschmitty",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "A map of your code",
     "what": "Claude reads your project and draws an interactive map of what each part does, in plain language. It flags exposed passwords and unused files.",
@@ -639,17 +741,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 4617,
-    "contribuidores": 25,
+    "estrelas": 3341,
+    "contribuidores": 9,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-02",
     "criado": "2026-10-27",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 6159
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -684,8 +788,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "94f81b463b76"
+    "achados": [
+     {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": "skills/floorplan/SKILL.md"
+     }
+    ],
+    "commit": "5e3eaac96397"
    }
   },
   {
@@ -742,17 +852,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 7338,
+    "estrelas": 6700,
     "contribuidores": 1,
     "apoio": false,
     "licenca": null,
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-01-19",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 634
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -791,9 +903,14 @@
      {
       "id": "sem-licenca",
       "nivel": "info"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
      }
     ],
-    "commit": "3e20ac75161b"
+    "commit": "7e541aa4d736"
    }
   },
   {
@@ -853,17 +970,19 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 986,
+    "estrelas": 919,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-11-08",
     "criado": "2026-09-29",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 14821
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -898,7 +1017,13 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:playwright@1.65.1"
+     }
+    ],
     "commit": "6f80380b9185"
    }
   },
@@ -958,17 +1083,19 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 930,
+    "estrelas": 904,
     "contribuidores": 21,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-02-15",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 98978
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -1004,6 +1131,11 @@
      }
     ],
     "achados": [
+     {
+      "id": "baixa-e-executa",
+      "nivel": "info",
+      "arquivo": "plugin/skills/local-llm-free/SKILL.md"
+     },
      {
       "id": "hooks",
       "nivel": "info",
@@ -1071,11 +1203,13 @@
     "licenca": "MIT",
     "push": "2026-06-02",
     "criado": "2026-06-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 110
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -1168,17 +1302,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 42579,
+    "estrelas": 42363,
     "contribuidores": 96,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-07-24",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 5072
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -1270,17 +1406,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 33858,
-    "contribuidores": 176,
+    "estrelas": 33239,
+    "contribuidores": 168,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-07-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 303529
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -1344,6 +1482,7 @@
     "mac": "https://www.dyad.sh/#download"
    },
    "run": "Abra o Dyad pelo menu de aplicativos.",
+   "acesso": "chave",
    "en": {
     "sub": "Replaces Lovable, v0 and Bolt",
     "what": "Builds apps from a description of what you want, running on your PC, with your own AI key and no credit limits.",
@@ -1362,17 +1501,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 22304,
-    "contribuidores": 41,
+    "estrelas": 22244,
+    "contribuidores": 39,
     "apoio": false,
     "licenca": "NOASSERTION",
-    "push": "2026-11-15",
+    "push": "2026-11-09",
     "criado": "2025-04-11",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 63161
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -1458,17 +1599,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 107920,
-    "contribuidores": 456,
+    "estrelas": 106814,
+    "contribuidores": 451,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-04-28",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 3656240
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -1541,7 +1684,15 @@
     "mac": "curl -fsSL https://voicestudio.sh/install | sh"
    },
    "run": "Abra o VoiceStudio pelo menu de aplicativos. Ele pergunta antes de baixar cada modelo.",
-   "video": "https://www.youtube.com/watch?v=I-u-A-oisIU",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=I-u-A-oisIU",
+     "titulo": "ElevenLabs is a Scam. Use This FREE Tool Instead.",
+     "criador": "Nafay 3D",
+     "canal": "https://www.youtube.com/@nafay3d",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Replaces ElevenLabs",
     "what": "A voice studio on your PC: clones and creates voices, dubs, transcribes and narrates in 646 languages. Works even without a graphics card, just slower.",
@@ -1560,17 +1711,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 111840,
-    "contribuidores": 167,
+    "estrelas": 105985,
+    "contribuidores": 160,
     "apoio": true,
     "licenca": "AGPL-3.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-04-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 204988
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -1664,17 +1817,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 60760,
+    "estrelas": 60275,
     "contribuidores": 105,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-10-07",
     "criado": "2026-01-25",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 102546
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -1765,17 +1920,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 27868,
+    "estrelas": 27713,
     "contribuidores": 17,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-11-04",
     "criado": "2025-04-23",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 1557
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -1866,17 +2023,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 65227,
+    "estrelas": 64643,
     "contribuidores": 101,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-11",
+    "push": "2026-11-09",
     "criado": "2024-01-14",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 14891
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -1970,17 +2129,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 10162,
-    "contribuidores": 22,
+    "estrelas": 10014,
+    "contribuidores": 23,
     "apoio": true,
     "licenca": "Apache-2.0",
     "push": "2025-08-06",
     "criado": "2025-01-10",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 29122
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -2076,17 +2237,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 42555,
+    "estrelas": 42092,
     "contribuidores": 31,
     "apoio": false,
     "licenca": "Apache-2.0",
     "push": "2026-11-09",
     "criado": "2025-09-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 4267
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -2178,17 +2341,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 16637,
+    "estrelas": 16432,
     "contribuidores": 21,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-09",
+    "push": "2026-11-02",
     "criado": "2026-03-31",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 1152
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -2266,7 +2431,15 @@
     ]
    },
    "run": "Na pasta: uv run --extra {TORCH} demo_toolbox.py",
-   "video": "https://www.youtube.com/watch?v=-O_hYhToKoA",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=-O_hYhToKoA",
+     "titulo": "Real-Time Voice Cloning Toolbox",
+     "criador": "Corentin Jemine",
+     "canal": "https://www.youtube.com/@CorentinJemine",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "The cloning classic",
     "what": "The project that popularized cloning a voice from 5 seconds of audio. Newer ones sound better, but it's great for learning.",
@@ -2284,17 +2457,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 60245,
+    "estrelas": 60238,
     "contribuidores": 20,
     "apoio": false,
     "licenca": "NOASSERTION",
     "push": "2026-03-09",
     "criado": "2019-05-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 369730
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -2371,8 +2546,17 @@
     "msgMac": "Para instalar e abrir, rode bash start.sh dentro da pasta voice-pro."
    },
    "run": "Windows: start.bat. Mac: bash start.sh.",
-   "video": "https://youtu.be/scC5CicZ6G0",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=scC5CicZ6G0",
+     "titulo": "Demo for voice-pro (v2.0)",
+     "criador": "ABUS",
+     "canal": "https://www.youtube.com/@abus.aikorea",
+     "verificado": "2026-11-09"
+    }
+   ],
    "note": "Pede driver NVIDIA recente (570 ou mais).",
+   "disco": 9,
    "en": {
     "sub": "Replaces Rask and HeyGen Translate",
     "what": "An all-in-one dubbing studio: downloads from YouTube, separates voice and music, transcribes, translates and dubs with a cloned voice.",
@@ -2393,17 +2577,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 13437,
+    "estrelas": 13419,
     "contribuidores": 1,
     "apoio": true,
     "licenca": "GPL-3.0",
     "push": "2026-07-13",
     "criado": "2024-07-29",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 86340
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -2480,6 +2666,7 @@
    },
    "run": "Na pasta: uv run open-dubbing --input_file video.mp4 --target_language=por --hugging_face_token=SEU_TOKEN",
    "note": "Precisa de um token grátis do Hugging Face.",
+   "acesso": "chave",
    "en": {
     "sub": "Dubbing from the command line",
     "what": "Dubs a video from one language into another and detects whether the voice is male or female.",
@@ -2498,17 +2685,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 442,
+    "estrelas": 441,
     "contribuidores": 2,
     "apoio": false,
     "licenca": "Apache-2.0",
     "push": "2025-07-08",
     "criado": "2024-09-14",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 15211
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -2613,17 +2802,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 311,
+    "estrelas": 310,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-10-20",
     "criado": "2026-01-05",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 20182
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -2708,6 +2899,8 @@
     "msg": "Siga o guia; ele usa o Docker Desktop e baixa as imagens do avatar."
    },
    "run": "Siga o README (roda pelo Docker).",
+   "disco": 100,
+   "offline": 1,
    "en": {
     "sub": "Replaces HeyGen (formerly HeyGem)",
     "what": "Clones your face and creates an avatar that speaks the text or audio you give it. Heavy: needs 32 GB of RAM and 100 GB of free space.",
@@ -2721,17 +2914,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 16360,
+    "estrelas": 16280,
     "contribuidores": 8,
     "apoio": false,
     "licenca": "NOASSERTION",
     "push": "2026-04-21",
     "criado": "2024-12-24",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C",
+    "tamanho": 98909
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -2824,17 +3019,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 6963,
+    "estrelas": 6911,
     "contribuidores": 21,
     "apoio": false,
     "licenca": "NOASSERTION",
     "push": "2025-09-26",
     "criado": "2024-03-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 26377
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -2933,17 +3130,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 18701,
+    "estrelas": 18490,
     "contribuidores": 14,
     "apoio": false,
     "licenca": "Apache-2.0",
     "push": "2026-09-21",
     "criado": "2025-07-28",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 8346
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -3039,17 +3238,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 10271,
+    "estrelas": 10164,
     "contribuidores": 8,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-12",
+    "push": "2026-11-05",
     "criado": "2026-01-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 2934
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -3127,6 +3328,24 @@
      ]
     }
    },
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=Jruf9X7acxY",
+     "titulo": "Comfyui para iniciantes: tudo o que você precisa saber | Um guia definitivo de comfyui em português",
+     "criador": "Santinello",
+     "canal": "https://www.youtube.com/@osantinello",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=hl7kwMwkLJU",
+     "titulo": "How to Use ComfyUI (Step-by-Step Tutorial)",
+     "criador": "Kevin Stratvert",
+     "canal": "https://www.youtube.com/@KevinStratvert",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Replaces Midjourney and Runway",
     "what": "The foundation of almost everything in AI image and video. You build workflows from blocks, and it has an app for Windows and Mac.",
@@ -3145,17 +3364,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 147168,
-    "contribuidores": 363,
+    "estrelas": 145974,
+    "contribuidores": 362,
     "apoio": false,
     "licenca": "GPL-3.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2023-01-17",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 107473
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -3227,6 +3448,25 @@
    },
    "run": "No Windows, run.bat na pasta extraída.",
    "note": "Precisa de uns 40 GB livres para os modelos. O oficial é só o GitHub; cuidado com sites falsos.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=MHl7SDF7AV4",
+     "titulo": "Baixar e Instalar a Fooocus AI - inteligência artificial GRÁTIS",
+     "criador": "Willian IA",
+     "canal": "https://www.youtube.com/@willian.design",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=W8RU9Qa_dtQ",
+     "titulo": "A Beginner's Guide to Fooocus",
+     "criador": "SYNACK Time",
+     "canal": "https://www.youtube.com/@synacktime",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
+   "disco": 40,
    "en": {
     "sub": "Replaces Midjourney",
     "what": "The closest thing to Midjourney: one text box and you're done. It's in maintenance mode and only gets fixes.",
@@ -3247,17 +3487,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 53935,
+    "estrelas": 53858,
     "contribuidores": 59,
     "apoio": false,
     "licenca": "GPL-3.0",
     "push": "2025-12-01",
     "criado": "2023-08-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 34158
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -3353,17 +3595,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 14854,
+    "estrelas": 14567,
     "contribuidores": 85,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-11-08",
     "criado": "2025-09-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 14289
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -3455,17 +3699,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 13540,
+    "estrelas": 13280,
     "contribuidores": 14,
     "apoio": false,
     "licenca": "Apache-2.0",
     "push": "2026-11-01",
     "criado": "2025-01-23",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 33179
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -3553,17 +3799,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 2828,
+    "estrelas": 2772,
     "contribuidores": 1,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-09-28",
     "criado": "2026-06-14",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 444
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -3598,7 +3846,13 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
+     }
+    ],
     "commit": "8286774b22a2"
    }
   },
@@ -3651,17 +3905,19 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 464,
+    "estrelas": 419,
     "contribuidores": 1,
     "apoio": false,
     "licenca": null,
     "push": "2026-03-04",
     "criado": "2026-03-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": null,
+    "tamanho": 331
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -3761,17 +4017,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 396,
+    "estrelas": 362,
     "contribuidores": 10,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-10-12",
     "criado": "2026-10-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 245
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -3872,17 +4130,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 303,
+    "estrelas": 278,
     "contribuidores": 13,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-11-01",
     "criado": "2026-10-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 8694
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -3982,17 +4242,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 155900,
+    "estrelas": 155070,
     "contribuidores": 59,
     "apoio": false,
     "licenca": null,
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-02-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 34245
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4033,12 +4295,17 @@
       "nivel": "info"
      },
      {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": ".claude/commands/commit-push-pr.md"
+     },
+     {
       "id": "hooks",
       "nivel": "info",
       "arquivo": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "8a17c18509e5"
+    "commit": "993543784801"
    }
   },
   {
@@ -4093,17 +4360,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 439,
-    "contribuidores": 23,
+    "estrelas": 399,
+    "contribuidores": 22,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-10-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 18184
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4149,7 +4418,7 @@
       "arquivo": "hooks/hooks.json"
      }
     ],
-    "commit": "dc128c2552a5"
+    "commit": "3ce5b1c44ac9"
    }
   },
   {
@@ -4204,17 +4473,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 415,
-    "contribuidores": 11,
+    "estrelas": 367,
+    "contribuidores": 8,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-09-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 8004
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4260,7 +4531,7 @@
       "arquivo": "hooks/hooks.json"
      }
     ],
-    "commit": "2de12deb81db"
+    "commit": "771b3d8e13d1"
    }
   },
   {
@@ -4321,17 +4592,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 379,
+    "estrelas": 353,
     "contribuidores": 1,
     "apoio": false,
     "licenca": "Apache-2.0",
     "push": "2026-11-06",
     "criado": "2026-09-25",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 688
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4428,17 +4701,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 1954,
+    "estrelas": 1931,
     "contribuidores": 8,
     "apoio": true,
     "licenca": "MIT",
     "push": "2026-10-03",
     "criado": "2026-01-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 305
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4474,6 +4749,11 @@
      }
     ],
     "achados": [
+     {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": "commands/reflect-skills.md"
+     },
      {
       "id": "hooks",
       "nivel": "info",
@@ -4536,17 +4816,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 4688,
+    "estrelas": 4540,
     "contribuidores": 8,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-08",
     "criado": "2026-07-06",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 24254
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4597,7 +4879,7 @@
       "arquivo": "claude-code-plugin/hooks/hooks.json"
      }
     ],
-    "commit": "b77065999de3"
+    "commit": "e459febc2b74"
    }
   },
   {
@@ -4636,6 +4918,24 @@
      "claude"
     ]
    },
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=yDO21vewdes",
+     "titulo": "Claude Code - Tutorial Completo (para Iniciantes)",
+     "criador": "Hashtag Programação",
+     "canal": "https://www.youtube.com/@HashtagProgramacao",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=ntDIxaeo3Wg",
+     "titulo": "Claude Code - Full Tutorial for Beginners",
+     "criador": "Tech With Tim",
+     "canal": "https://www.youtube.com/@TechWithTim",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Anthropic's coding agent",
     "what": "The foundation of almost everything here: Claude working on your computer, reading and editing files and running commands. Requires a Claude subscription or an API key.",
@@ -4653,17 +4953,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 155900,
+    "estrelas": 155070,
     "contribuidores": 59,
     "apoio": false,
     "licenca": null,
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-02-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 34245
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -4741,6 +5043,24 @@
     ]
    },
    "run": "Peça a tarefa normalmente. Ele puxa sozinho as skills certas, como brainstorm, plano e testes.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=wWb2HTrUL9U",
+     "titulo": "Superpowers: manual completo de funcionalidades, configurações e melhores usos",
+     "criador": "Rocketseat",
+     "canal": "https://www.youtube.com/@rocketseat",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=TX91PdBn_IA",
+     "titulo": "Claude Code + SUPERPOWERS = The End of Vibe Coding? (Full Tutorial)",
+     "criador": "Eric Tech",
+     "canal": "https://www.youtube.com/@EricWTech",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "A senior engineer's method",
     "what": "Teaches Claude Code to work methodically: brainstorm, plan, tests before code and step-by-step execution with subagents. One of the most widely used plugins in the world.",
@@ -4758,17 +5078,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 318621,
+    "estrelas": 315056,
     "contribuidores": 44,
     "apoio": true,
     "licenca": "MIT",
     "push": "2026-11-03",
     "criado": "2025-10-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 8099
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4847,6 +5169,24 @@
    },
    "run": "Funciona sozinho: abra uma nova sessão e ele traz o que importa.",
    "note": "Guarda a memória no seu PC.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=edILmkpFkuQ",
+     "titulo": "Memória ILIMITADA no Claude Code (GRATIS) em 5 minutos!",
+     "criador": "Dev Aprender | Jhonatan de Souza",
+     "canal": "https://www.youtube.com/@DevAprender",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=EW2f7IFdtv8",
+     "titulo": "Claude-Mem: Give Claude Code a Permanent Memory",
+     "criador": "Prism Labs",
+     "canal": "https://www.youtube.com/@prismlabsai",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Memory across sessions",
     "what": "Records what Claude did in each session, summarizes it and brings back the right context in the next chat, so you don't repeat yourself.",
@@ -4865,17 +5205,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 117638,
-    "contribuidores": 378,
+    "estrelas": 115334,
+    "contribuidores": 363,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-08-31",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 801908
    },
    "seg": {
-    "nivel": "risco",
-    "verificadoEm": "2026-11-16",
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -4917,19 +5259,14 @@
       "arquivo": "docker/claude-mem/run.sh"
      },
      {
+      "id": "baixa-e-executa",
+      "nivel": "atencao",
+      "arquivo": "openclaw/SKILL.md"
+     },
+     {
       "id": "telemetria",
       "nivel": "info",
       "arquivo": "services/viewer-host/src/usage.ts"
-     },
-     {
-      "id": "telemetria",
-      "nivel": "info",
-      "arquivo": "src/services/telemetry/common.ts"
-     },
-     {
-      "id": "apaga-arquivos",
-      "nivel": "risco",
-      "arquivo": "src/ui/my-work/src/live/conversation-continuation.test.ts"
      },
      {
       "id": "hooks",
@@ -4937,7 +5274,7 @@
       "arquivo": "claude-mem-cursor/hooks/hooks.json"
      }
     ],
-    "commit": "82d3602e2e43",
+    "commit": "0c488b54e761",
     "revisado": {
      "nivel": "atencao",
      "nota": "No modo Docker, o script lê o login do Claude Code guardado no chaveiro do Mac para usar dentro do contêiner. O uso normal, como plugin, não faz isso.",
@@ -4977,7 +5314,31 @@
     ]
    },
    "run": "No terminal, rode specify init e o nome do projeto, e escolha o Claude Code. Depois use /speckit-specify, /speckit-plan e /speckit-implement.",
-   "video": "https://www.youtube.com/watch?v=2IArMAhkJcE",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=2IArMAhkJcE",
+     "titulo": "Open Source Friday with Spec-Kit",
+     "criador": "GitHub",
+     "canal": "https://www.youtube.com/@GitHub",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=2VpYy3SUJTE",
+     "titulo": "Antes de gerar código: especificação, plano, tarefas com Spec Kit | #balta",
+     "criador": "balta",
+     "canal": "https://www.youtube.com/@baltaio",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=a9eR1xsfvHg",
+     "titulo": "The ONLY guide you'll need for GitHub Spec Kit",
+     "criador": "Den",
+     "canal": "https://www.youtube.com/@DenDev",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "detect": {
     "cmd": [
      "specify"
@@ -5000,17 +5361,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 150076,
-    "contribuidores": 349,
+    "estrelas": 148982,
+    "contribuidores": 344,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-08-21",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 22318
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -5079,7 +5442,31 @@
     "msg": "No terminal, rode npx ctx7 setup e escolha o Claude Code."
    },
    "run": "Peça para usar o Context7 quando falar de uma biblioteca.",
-   "video": "https://www.youtube.com/watch?v=-ls0D-rtET4",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=-ls0D-rtET4",
+     "titulo": "Context 7 MCP: Get Documentation Instantly + VS Code Setup",
+     "criador": "JeredBlu",
+     "canal": "https://www.youtube.com/@JeredBlu",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=lsLn5qOYPcc",
+     "titulo": "Context7 + Claude Code: Agora Ele Lê os Docs ANTES de Codar",
+     "criador": "Matheus Battisti - Hora de Codar",
+     "canal": "https://www.youtube.com/@MatheusBattisti",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=BJX6uJHIz5U",
+     "titulo": "Claude Code + Context7 MCP Server Is a GAME CHANGER  for AI Coding",
+     "criador": "All About AI",
+     "canal": "https://www.youtube.com/@AllAboutAI",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "note": "A configuração pede login ou uma chave do Context7.",
    "en": {
     "sub": "Always up-to-date docs",
@@ -5100,17 +5487,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 64930,
-    "contribuidores": 148,
+    "estrelas": 64424,
+    "contribuidores": 147,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-03-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 48521
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5146,7 +5535,7 @@
      }
     ],
     "achados": [],
-    "commit": "27ef14ca41a5"
+    "commit": "4087030ad2dc"
    }
   },
   {
@@ -5185,6 +5574,24 @@
    },
    "run": "Peça para abrir o seu site e procurar erros ou lentidão.",
    "note": "Precisa do Google Chrome instalado.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=0XJJ94dvlb4",
+     "titulo": "Conheça o servidor de MCP do Chrome Devtools",
+     "criador": "Fellyph Cintra",
+     "canal": "https://www.youtube.com/@FellyphCintra",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=aa8GL86ZszQ",
+     "titulo": "Chrome DevTools MCP Server Solves a BIG Problem",
+     "criador": "DesignCourse",
+     "canal": "https://www.youtube.com/@DesignCourse",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "From the Chrome team",
     "what": "Claude opens and inspects a real Chrome: it browses, reads the console and network, measures performance and checks what it built.",
@@ -5203,17 +5610,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 57598,
-    "contribuidores": 169,
+    "estrelas": 55018,
+    "contribuidores": 163,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-09-11",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 21953
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5249,7 +5658,7 @@
      }
     ],
     "achados": [],
-    "commit": "dc0055828a9f"
+    "commit": "8ba2ac945eba"
    }
   },
   {
@@ -5286,6 +5695,24 @@
     ]
    },
    "run": "Peça para testar um fluxo do seu site, como cadastro ou compra.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=ZSzvEbEme2E",
+     "titulo": "MEU DEUS - Playwright MCP gerou todos os testes pra mim",
+     "criador": "Erick Wendel",
+     "canal": "https://www.youtube.com/@ErickWendelAcademy",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=FGwtDhjnBMc",
+     "titulo": "Why Do You Need (or NOT) the Playwright MCP Server.",
+     "criador": "Artem Bondar",
+     "canal": "https://www.youtube.com/@ArtemBondarQA",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "From Microsoft: browser testing",
     "what": "Claude browses, clicks and fills out forms to test your site the way a user would.",
@@ -5303,17 +5730,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 39742,
+    "estrelas": 39385,
     "contribuidores": 72,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-03-21",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 2005
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5348,8 +5777,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "5b000eb91f60"
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:@playwright/mcp@0.0.85"
+     }
+    ],
+    "commit": "78eca85361ef"
    }
   },
   {
@@ -5403,17 +5838,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 29218,
-    "contribuidores": 141,
+    "estrelas": 29143,
+    "contribuidores": 140,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-10",
+    "push": "2026-11-09",
     "criado": "2026-01-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 3917
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5448,7 +5885,13 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": "skills/hud/SKILL.md"
+     }
+    ],
     "commit": "9d2b6fa4df43"
    }
   },
@@ -5499,17 +5942,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 13609,
+    "estrelas": 13558,
     "contribuidores": 125,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-08-08",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 15639
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -5576,6 +6021,16 @@
     "msg": "No terminal: npx ccusage@latest"
    },
    "run": "No terminal: npx ccusage@latest",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=Ak6qpQ5qdgk",
+     "titulo": "ccusage: The Claude Code cost scorecard that went viral",
+     "criador": "Greg Baugues",
+     "canal": "https://www.youtube.com/@gregcode",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "How much you've used",
     "what": "Reports on your Claude Code usage by day, month and session, with the estimated cost in dollars.",
@@ -5594,17 +6049,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 19453,
+    "estrelas": 19379,
     "contribuidores": 83,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-05-29",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 19705
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -5674,6 +6131,24 @@
     ]
    },
    "run": "Peça bmad status para ver o próximo passo.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=HQHq9I1d0sA",
+     "titulo": "BMAD na prática: conceitos básicos, instalação e início de um projeto com IA",
+     "criador": "Neural Hub",
+     "canal": "https://www.youtube.com/@neuralhubacademy",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=LorEJPrALcg",
+     "titulo": "The Official BMad-Method Masterclass (The Complete IDE Workflow)",
+     "criador": "BMad Code",
+     "canal": "https://www.youtube.com/@BMadCode",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "An agile team of agents",
     "what": "Agents with agile team roles, like analyst, product manager, architect, dev and QA, taking the idea from brief to code.",
@@ -5691,17 +6166,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 55429,
+    "estrelas": 55173,
     "contribuidores": 164,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-16",
+    "push": "2026-11-08",
     "criado": "2025-04-13",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 55344
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5789,17 +6266,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 40864,
-    "contribuidores": 189,
+    "estrelas": 40716,
+    "contribuidores": 187,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-01-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 161197
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -5894,17 +6373,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 38188,
-    "contribuidores": 82,
+    "estrelas": 38069,
+    "contribuidores": 72,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-10-10",
     "criado": "2025-02-25",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 46809
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -5993,17 +6474,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 28361,
+    "estrelas": 28332,
     "contribuidores": 57,
     "apoio": false,
     "licenca": "NOASSERTION",
     "push": "2026-04-28",
     "criado": "2025-03-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 29288
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -6038,7 +6521,13 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "baixa-e-executa",
+      "nivel": "info",
+      "arquivo": "packages/claude-code-plugin/commands/install-taskmaster.md"
+     }
+    ],
     "commit": "c0c98d367c55"
    }
   },
@@ -6097,17 +6586,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 23938,
+    "estrelas": 23930,
     "contribuidores": 47,
     "apoio": true,
     "licenca": "MIT",
     "push": "2026-09-27",
     "criado": "2025-06-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 4156
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -6194,17 +6685,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 14643,
-    "contribuidores": 123,
+    "estrelas": 14530,
+    "contribuidores": 120,
     "apoio": false,
     "licenca": "AGPL-3.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-06-25",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 21960
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -6296,17 +6789,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 8819,
-    "contribuidores": 21,
+    "estrelas": 8759,
+    "contribuidores": 20,
     "apoio": false,
     "licenca": "AGPL-3.0",
-    "push": "2026-11-13",
+    "push": "2026-08-20",
     "criado": "2025-03-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Go",
+    "tamanho": 3441
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -6379,7 +6874,15 @@
     "mac": "brew install aoe"
    },
    "run": "No terminal: aoe abre o painel e aoe serve abre a versão web.",
-   "video": "https://www.youtube.com/watch?v=Kk8dX_F-P4E",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=Kk8dX_F-P4E",
+     "titulo": "Getting Started with Agent-of-Empires (AoE)",
+     "criador": "agent-of-empires",
+     "canal": "https://www.youtube.com/@agent-of-empires",
+     "verificado": "2026-11-09"
+    }
+   ],
    "note": "Usa o tmux. No Windows, só pelo WSL.",
    "detect": {
     "cmd": [
@@ -6399,17 +6902,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 4603,
-    "contribuidores": 139,
+    "estrelas": 3959,
+    "contribuidores": 135,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-01-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 86455
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -6496,17 +7001,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 26600,
+    "estrelas": 26448,
     "contribuidores": 46,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-11-02",
     "criado": "2025-07-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 937
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -6580,6 +7087,7 @@
    },
    "run": "Peça o componente descrevendo o visual que quer.",
    "note": "Precisa de uma chave da 21st.dev, configurada como API_KEY_21ST.",
+   "acesso": "chave",
    "en": {
     "sub": "Beautiful custom components",
     "what": "Generates modern UI components from a description, based on the 21st.dev library.",
@@ -6598,17 +7106,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 6569,
+    "estrelas": 6436,
     "contribuidores": 7,
     "apoio": false,
     "licenca": "ISC",
     "push": "2026-09-09",
     "criado": "2025-02-19",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 1548
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -6681,6 +7191,28 @@
    },
    "run": "Dentro do Claude Code, use /mcp e faça login na sua conta Supabase.",
    "note": "Prefira usar num projeto de desenvolvimento, não no banco de produção.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=F0ZIlTMp-dY",
+     "titulo": "MCP Supabase - OFICIAL  com todas as Tools",
+     "criador": "Helio Arreche",
+     "canal": "https://www.youtube.com/@helioarreche",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=b_hr1TB2GYQ",
+     "titulo": "Supabase MCP Cursor Integration (Step by Step)",
+     "criador": "AI LABS",
+     "canal": "https://www.youtube.com/@AILABS-393",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
+   "usos": [
+    "dados"
+   ],
+   "acesso": "conta",
    "en": {
     "sub": "Official, from Supabase",
     "what": "Connects Claude to your Supabase: creates tables, runs SQL, manages the database and reads the project logs.",
@@ -6699,17 +7231,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 3015,
-    "contribuidores": 38,
+    "estrelas": 3002,
+    "contribuidores": 37,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2024-12-20",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 4432
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -6799,17 +7333,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 81865,
-    "contribuidores": 98,
+    "estrelas": 81348,
+    "contribuidores": 95,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-06-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 666172
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -6849,9 +7385,19 @@
       "id": "hooks",
       "nivel": "info",
       "arquivo": ".claude-plugin/hooks/hooks.json"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:claude-flow@3.77.1"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:ruv-swarm@2.0.1"
      }
     ],
-    "commit": "408302efbd87"
+    "commit": "3a1479883b55"
    }
   },
   {
@@ -6901,17 +7447,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 39673,
-    "contribuidores": 188,
+    "estrelas": 38730,
+    "contribuidores": 175,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-06",
     "criado": "2026-01-14",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 2307
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -6997,17 +7545,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 39746,
+    "estrelas": 37471,
     "contribuidores": 1,
     "apoio": true,
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-02-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 5612
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -7042,7 +7592,18 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": ".claude/docs/config-resolution.md"
+     },
+     {
+      "id": "baixa-e-executa",
+      "nivel": "info",
+      "arquivo": ".claude/docs/setup-requirements.md"
+     }
+    ],
     "commit": "abc0de79d6ce"
    }
   },
@@ -7079,6 +7640,8 @@
    },
    "run": "Abra a pasta do jogo no Claude Code e descreva o mod.",
    "note": "A geração de imagens usa a fal.ai, que é paga por uso. Respeite os termos de cada jogo.",
+   "avancado": 1,
+   "risco": "Mexe nos arquivos dos jogos instalados. Nunca use em jogos online: o antitrapaça pode banir a sua conta para sempre. Faça backup do jogo antes e respeite os termos de cada jogo.",
    "en": {
     "sub": "Mods for almost any game",
     "what": "Point Claude at a game and it creates mods, with skills, tools and an image generation connector for textures and items.",
@@ -7088,7 +7651,8 @@
      "Detects the engine and mod loaders of games installed on your PC",
      "Generates textures, sprites, 3D models and sounds for the mod",
      "Launches the game, takes screenshots and records videos to show off the mod"
-    ]
+    ],
+    "risco": "Changes the files of installed games. Never use it on online games: anti-cheat systems can ban your account for good. Back up the game first and respect each game's terms."
    },
    "os": {
     "win": 1,
@@ -7097,17 +7661,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 9731,
+    "estrelas": 9557,
     "contribuidores": 172,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-09-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 41431
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -7202,17 +7768,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 9137,
-    "contribuidores": 13,
+    "estrelas": 8003,
+    "contribuidores": 11,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-12",
+    "push": "2026-11-09",
     "criado": "2026-06-24",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 4384
    },
    "seg": {
-    "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "nivel": "atencao",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -7244,10 +7812,16 @@
      },
      {
       "id": "conteudo",
-      "ok": true
+      "ok": false
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "baixa-e-executa",
+      "nivel": "atencao",
+      "arquivo": "skills/unity/unity-csharp-scripting/references/agent-checks.md"
+     }
+    ],
     "commit": "c6ca6c41c839"
    }
   },
@@ -7302,17 +7876,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 10261,
+    "estrelas": 10127,
     "contribuidores": 21,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-10",
+    "push": "2026-11-03",
     "criado": "2026-02-08",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 4703
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -7400,17 +7976,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 6760,
-    "contribuidores": 132,
+    "estrelas": 6700,
+    "contribuidores": 131,
     "apoio": false,
     "licenca": "AGPL-3.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-03-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 628375
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -7480,7 +8058,15 @@
     "msg": "Siga o inicio rapido do README. Da para rodar com Docker."
    },
    "run": "Depois de subir com o Docker, abra http://localhost:8050",
-   "video": "https://youtu.be/AM2UjKYB8Ew",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=AM2UjKYB8Ew",
+     "titulo": "Claude Office v0.5.0",
+     "criador": "Paul Robello",
+     "canal": "https://www.youtube.com/@PaulRobello",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "An office with a boss and employees",
     "what": "A pixel art office simulation: the boss is the main agent, who hands out the work, and the subagents become employees at their desks, in real time.",
@@ -7499,17 +8085,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 620,
+    "estrelas": 606,
     "contribuidores": 18,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-11",
+    "push": "2026-11-05",
     "criado": "2026-01-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 4733
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -7594,17 +8182,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 375,
+    "estrelas": 350,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-03-17",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 115489
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -7699,17 +8289,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 10814,
+    "estrelas": 10774,
     "contribuidores": 46,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-11-05",
     "criado": "2023-07-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 18901
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -7793,6 +8385,24 @@
      ]
     }
    },
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=XzEc6teAufU",
+     "titulo": "Ollama: o que é e como configurar (primeiros passos).",
+     "criador": "VCP 2.0",
+     "canal": "https://www.youtube.com/@vcp2.0",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=UtSSMs6ObqY",
+     "titulo": "Learn Ollama in 15 Minutes - Run LLM Models Locally for FREE",
+     "criador": "Tech With Tim",
+     "canal": "https://www.youtube.com/@TechWithTim",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "AI on your PC, for free",
     "what": "Runs open models like Llama, Qwen, Gemma and DeepSeek on your computer, for free and without sending data anywhere.",
@@ -7811,17 +8421,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 187241,
+    "estrelas": 186438,
     "contribuidores": 629,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2023-06-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Go",
+    "tamanho": 97169
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -7894,6 +8506,24 @@
    },
    "run": "Na pasta SpecialistAgent/open-webui: uv run open-webui serve. Depois abra http://localhost:8080",
    "note": "Combina com o Ollama para rodar tudo de graça. A licença não permite tirar a marca Open WebUI, salvo exceções.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=Yp4v7aoFBEY",
+     "titulo": "Cancelei o ChatGPT por causa deste APP (OpenWebUI)",
+     "criador": "Asimov Academy",
+     "canal": "https://www.youtube.com/@AsimovAcademy",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=Qz5WWJ9v-6A",
+     "titulo": "Beginners Guide to Installing Open WebUI",
+     "criador": "Professor Patterns",
+     "canal": "https://www.youtube.com/@professorpatterns",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Your own ChatGPT, on your PC",
     "what": "A full chat interface in the browser for local Ollama models or APIs, with documents, web search and multiple accounts.",
@@ -7912,17 +8542,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 158830,
+    "estrelas": 158224,
     "contribuidores": 893,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2023-10-06",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Svelte",
+    "tamanho": 550466
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -7987,7 +8619,15 @@
     "mac": "https://anythingllm.com/download"
    },
    "run": "Abra o AnythingLLM pelo menu de aplicativos.",
-   "video": "https://youtu.be/f95rGD9trL0",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=f95rGD9trL0",
+     "titulo": "[FREE] AnythingLLM v2 | The last document chatbot you will ever need",
+     "criador": "Tim Carambat",
+     "canal": "https://www.youtube.com/@TimCarambat",
+     "verificado": "2026-11-09"
+    }
+   ],
    "detect": {
     "paths": {
      "mac": [
@@ -8016,17 +8656,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 68342,
-    "contribuidores": 296,
+    "estrelas": 68111,
+    "contribuidores": 293,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2023-06-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 96426
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -8104,6 +8746,24 @@
      "llama-cli"
     ]
    },
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=UfKwWizFmMI",
+     "titulo": "Como Rodar Seu Próprio ChatGPT LOCALMENTE! Llama.cpp Tutorial (Fácil e Rápido)",
+     "criador": "FelippeTN Dev",
+     "canal": "https://www.youtube.com/@felippetndev",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=ZR9S9zXm4ZU",
+     "titulo": "Run AI Models Locally with llama.cpp",
+     "criador": "That DevOps Guy",
+     "canal": "https://www.youtube.com/@MarcelDempers",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "The engine of local AI",
     "what": "The engine behind many local AI apps. Runs GGUF models directly, fast even on the CPU, with its own web server.",
@@ -8122,17 +8782,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 135314,
-    "contribuidores": 2255,
+    "estrelas": 133840,
+    "contribuidores": 2219,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2023-03-10",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C++",
+    "tamanho": 491931
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -8211,6 +8873,24 @@
      "n8n"
     ]
    },
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=UDWEAMwS7rg",
+     "titulo": "APRENDA HOJE N8N E AUTOMATIZE QUASE TUDO!",
+     "criador": "Código Fonte TV",
+     "canal": "https://www.youtube.com/@codigofontetv",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=UIf-SlmMays",
+     "titulo": "n8n Tutorial – Zero to Hero Course",
+     "criador": "freeCodeCamp.org",
+     "canal": "https://www.youtube.com/@freecodecamp",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Visual automation with AI",
     "what": "Connects apps, APIs and AI in drag-and-drop workflows, like a Zapier that runs on your PC, with hundreds of integrations.",
@@ -8229,17 +8909,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 210625,
-    "contribuidores": 867,
+    "estrelas": 209923,
+    "contribuidores": 850,
     "apoio": false,
     "licenca": "NOASSERTION",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2019-06-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 797344
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -8310,6 +8992,24 @@
    },
    "run": "Depois de subir com o Docker, abra http://localhost/install",
    "note": "Licença própria baseada na Apache 2.0, com condições para quem oferece como serviço a várias empresas.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=hFhhmAZwBjU",
+     "titulo": "Curso Dify Gratuito para Iniciantes | Agente de IA do Zero com Dify",
+     "criador": "NoCode StartUp",
+     "canal": "https://www.youtube.com/@nocodestartup",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=f-rvwoywUgM",
+     "titulo": "Master Dify AI in 1 Hour: Complete Beginner's Guide for 2026",
+     "criador": "Edwin Chen | AI Automation",
+     "canal": "https://www.youtube.com/@EddieTheChenster",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Build AI apps and agents",
     "what": "A visual platform for building chatbots, agents and AI workflows with your documents, without coding from scratch.",
@@ -8329,17 +9029,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 161284,
-    "contribuidores": 1632,
+    "estrelas": 160773,
+    "contribuidores": 1622,
     "apoio": false,
     "licenca": "NOASSERTION",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2023-04-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 703818
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -8404,6 +9106,24 @@
     "msg": "Escolha na pagina como rodar: app local ou nuvem."
    },
    "run": "Siga a página do OpenHands.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=9d4-5IP6Xzs",
+     "titulo": "🖐️ OpenHands: A Revolução Open Source para Desenvolvedores de IA!",
+     "criador": "Eduardo | Ciência dos Dados",
+     "canal": "https://www.youtube.com/@EduardoCi%C3%AAnciadosDados",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=WDP2S4MOXPY",
+     "titulo": "Build Apps With Prompts! - OpenHands",
+     "criador": "Jim's Garage",
+     "canal": "https://www.youtube.com/@Jims-Garage",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Open-source coding agent",
     "what": "An open-source coding agent that writes code, runs commands and browses the web, with its own interface and a choice of models.",
@@ -8423,17 +9143,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 93598,
-    "contribuidores": 601,
+    "estrelas": 93046,
+    "contribuidores": 594,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2024-03-13",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 651002
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -8507,6 +9229,24 @@
      "yt-dlp"
     ]
    },
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=c8f4tYQaHAY",
+     "titulo": "Como Baixar Vídeos do Youtube pelo Terminal - Rejeite o 4kvideodownloader abrace o YT-DLP",
+     "criador": "Ludovici Philippus",
+     "canal": "https://www.youtube.com/@ludoviciphilippus986",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=HQ_FRYebb3o",
+     "titulo": "YT-DLP Full Tutorial for Windows | Download, Install & Setup",
+     "criador": "Saad Jee Tabassam",
+     "canal": "https://www.youtube.com/@SaadJeeTabassam",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Downloads video and audio",
     "what": "Downloads video and audio from YouTube and thousands of other sites. It's the backbone of many dubbing, clipping and subtitle apps.",
@@ -8525,17 +9265,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 208371,
+    "estrelas": 206465,
     "contribuidores": 1761,
     "apoio": true,
     "licenca": "Unlicense",
-    "push": "2026-11-15",
+    "push": "2026-11-04",
     "criado": "2020-10-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 65029
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -8610,6 +9352,24 @@
     "pkgs": "openai-whisper"
    },
    "run": "Na pasta SpecialistAgent/whisper: uv run whisper audio.mp3 --language Portuguese --model turbo",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=OEPkmsJmY2I",
+     "titulo": "Como Transcrever Qualquer Áudio com Python - OpenAI Whisper",
+     "criador": "Hashtag Programação",
+     "canal": "https://www.youtube.com/@HashtagProgramacao",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=ABFqbY_rmEk",
+     "titulo": "How to Install & Use Whisper AI Voice to Text",
+     "criador": "Kevin Stratvert",
+     "canal": "https://www.youtube.com/@KevinStratvert",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Transcription from OpenAI",
     "what": "Transcribes audio and video to text, Portuguese included, and generates ready-to-use subtitles. Runs on your PC.",
@@ -8627,17 +9387,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 112819,
+    "estrelas": 112299,
     "contribuidores": 84,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-08-31",
     "criado": "2022-09-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 12797
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -8734,17 +9496,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 22850,
+    "estrelas": 22561,
     "contribuidores": 51,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2022-09-24",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 50088
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -8829,17 +9593,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 25525,
+    "estrelas": 25400,
     "contribuidores": 92,
     "apoio": true,
     "licenca": "MIT",
     "push": "2026-11-06",
     "criado": "2020-08-10",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 89581
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -8920,6 +9686,24 @@
      ]
     }
    },
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=W_yKpRmKMtY",
+     "titulo": "RESOLUÇÃO Até 16X MAIOR, sem perder a QUALIDADE com essa IA - Tutorial Upscayl",
+     "criador": "IA 360°",
+     "canal": "https://www.youtube.com/@ia360graus",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=vQSWRdb6aIU",
+     "titulo": "Upscayl - Best Free and Easy Image Upscaler | Video too!",
+     "criador": "Jump Into AI",
+     "canal": "https://www.youtube.com/@JumpIntoAI",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Boosts resolution",
     "what": "Boosts the resolution of photos and images with AI, in a nice, easy-to-use app for Windows, Mac and Linux.",
@@ -8939,17 +9723,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 52762,
+    "estrelas": 52100,
     "contribuidores": 49,
     "apoio": true,
     "licenca": "AGPL-3.0",
-    "push": "2026-11-14",
+    "push": "2026-10-05",
     "criado": "2022-07-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 568363
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -9045,17 +9831,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 9036,
-    "contribuidores": 33,
+    "estrelas": 9007,
+    "contribuidores": 32,
     "apoio": true,
     "licenca": "AGPL-3.0",
-    "push": "2026-11-15",
+    "push": "2026-10-21",
     "criado": "2023-06-13",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C#",
+    "tamanho": 148026
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -9143,17 +9931,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 29104,
-    "contribuidores": 425,
+    "estrelas": 29045,
+    "contribuidores": 424,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2022-08-17",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 454920
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -9246,17 +10036,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 17357,
+    "estrelas": 17347,
     "contribuidores": 1,
     "apoio": false,
     "licenca": "Apache-2.0",
     "push": "2025-10-16",
     "criado": "2025-04-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 76
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -9353,17 +10145,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 2280,
+    "estrelas": 2237,
     "contribuidores": 6,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-11",
+    "push": "2026-10-19",
     "criado": "2026-03-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 174711
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -9435,7 +10229,15 @@
     "msg": "No Windows, use o instalador de um clique indicado no README."
    },
    "run": "Siga o README para abrir a interface.",
-   "video": "https://www.youtube.com/watch?v=uyjSTAOY7yI",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=uyjSTAOY7yI",
+     "titulo": "This AI deepfake is next level: Control expressions & motion",
+     "criador": "AI Search",
+     "canal": "https://www.youtube.com/@theAIsearch",
+     "verificado": "2026-11-09"
+    }
+   ],
    "note": "Partes usam modelos com licença não comercial. Use só rostos com autorização.",
    "en": {
     "sub": "A photo that comes to life",
@@ -9457,17 +10259,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 19506,
+    "estrelas": 19440,
     "contribuidores": 12,
     "apoio": false,
     "licenca": "NOASSERTION",
     "push": "2026-06-01",
     "criado": "2024-07-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 39665
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -9539,6 +10343,24 @@
    },
    "run": "Abra a interface web pelo endereço que ele mostrar.",
    "note": "Confira os direitos das músicas e das cenas antes de publicar.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=Gh8bYRlGMqY",
+     "titulo": "Configurando o Money Printer Turbo: Guia Prático para Iniciantes (Português)",
+     "criador": "ISMAQUE DE OLIVEIRA - GANHAR DINHEIRO 🤑",
+     "canal": "https://www.youtube.com/@ismaquedeoliveira",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=kAnqcmSUWIo",
+     "titulo": "Install MoneyPrinterTurbo Locally - Generate Videos with One Click Using AI on CPU",
+     "criador": "Fahd Mirza",
+     "canal": "https://www.youtube.com/@fahdmirza",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Short videos on autopilot",
     "what": "Generates a whole short video from a topic: AI script, stock footage scenes, narration, subtitles and music.",
@@ -9559,17 +10381,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 143989,
-    "contribuidores": 175,
+    "estrelas": 141544,
+    "contribuidores": 169,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-07",
     "criado": "2024-03-11",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 541362
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -9661,17 +10485,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 19281,
+    "estrelas": 19126,
     "contribuidores": 24,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-13",
+    "push": "2026-09-30",
     "criado": "2024-08-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 16284
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -9761,17 +10587,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 19758,
-    "contribuidores": 62,
+    "estrelas": 19688,
+    "contribuidores": 56,
     "apoio": true,
     "licenca": "GPL-3.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2023-10-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 499714
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -9863,17 +10691,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 27199,
+    "estrelas": 27067,
     "contribuidores": 8,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-10-06",
     "criado": "2020-07-20",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 560939
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -9965,17 +10795,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 4017,
+    "estrelas": 3984,
     "contribuidores": 159,
     "apoio": true,
     "licenca": "MIT",
     "push": "2026-11-04",
     "criado": "2023-08-07",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 53180
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -10067,17 +10899,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 33758,
+    "estrelas": 33640,
     "contribuidores": 104,
     "apoio": false,
     "licenca": "NOASSERTION",
-    "push": "2026-11-14",
+    "push": "2026-11-02",
     "criado": "2023-10-10",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 33162
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -10171,17 +11005,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 15605,
+    "estrelas": 15545,
     "contribuidores": 66,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-11-03",
     "criado": "2024-10-08",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 2429
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -10276,17 +11112,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 111287,
-    "contribuidores": 66,
+    "estrelas": 106768,
+    "contribuidores": 62,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-11-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 898719
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -10328,7 +11166,7 @@
       "arquivo": "cursor-plugin/hooks/hooks.json"
      }
     ],
-    "commit": "d41d9860b009"
+    "commit": "1995764b4936"
    }
   },
   {
@@ -10380,17 +11218,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 120725,
-    "contribuidores": 118,
+    "estrelas": 118604,
+    "contribuidores": 116,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-04-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Go",
+    "tamanho": 21750
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -10432,7 +11272,7 @@
       "arquivo": ".claude-plugin/plugin.json"
      }
     ],
-    "commit": "9b243662ff98"
+    "commit": "b4ee71d557d9"
    }
   },
   {
@@ -10482,17 +11322,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 154909,
-    "contribuidores": 354,
+    "estrelas": 153048,
+    "contribuidores": 335,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2025-08-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 114862
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -10581,17 +11423,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 148934,
-    "contribuidores": 421,
+    "estrelas": 144943,
+    "contribuidores": 408,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-04-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 35258
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -10679,17 +11523,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 304473,
+    "estrelas": 300144,
     "contribuidores": 478,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-01-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 62777
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -10778,17 +11624,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 118271,
-    "contribuidores": 101,
+    "estrelas": 114497,
+    "contribuidores": 97,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-14",
+    "push": "2026-11-01",
     "criado": "2026-02-15",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 1943
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -10860,6 +11708,7 @@
    },
    "run": "Peça ao Claude Code: crie um jogo novo na Unity. Ele instala o Unity CLI e o Editor quando precisar.",
    "note": "Precisa de uma conta Unity. A licença é a Unity Companion License, feita para projetos na Unity.",
+   "acesso": "conta",
    "en": {
     "sub": "Official from Unity: build games with Claude",
     "what": "Unity's official plugin, with 30+ skills to set up the project, build UI, physics, multiplayer, in-app purchases and ads. It uses the Unity CLI to drive the editor.",
@@ -10878,17 +11727,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 643,
+    "estrelas": 622,
     "contribuidores": 11,
     "apoio": false,
     "licenca": "NOASSERTION",
-    "push": "2026-11-16",
+    "push": "2026-11-06",
     "criado": "2026-08-06",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C#",
+    "tamanho": 1841
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -10923,8 +11774,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "774b821830f4"
+    "achados": [
+     {
+      "id": "baixa-e-executa",
+      "nivel": "info",
+      "arquivo": "skills/unity-cli/SKILL.md"
+     }
+    ],
+    "commit": "2d68641b2405"
    }
   },
   {
@@ -10978,17 +11835,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 1980,
+    "estrelas": 1933,
     "contribuidores": 4,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-10-27",
     "criado": "2026-06-08",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 75
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11086,17 +11945,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 4172,
+    "estrelas": 4100,
     "contribuidores": 31,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-06",
     "criado": "2025-11-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 4649
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11132,7 +11993,7 @@
      }
     ],
     "achados": [],
-    "commit": "dfdebcc6c4c1"
+    "commit": "ab6cb2c58b0d"
    }
   },
   {
@@ -11174,6 +12035,7 @@
    },
    "run": "Com o Studio aberto, peça ao Claude Code o que quer no jogo.",
    "note": "O Roblox Studio é grátis, mas de código fechado. O link do GitHub é da documentação oficial, que explica o conector.",
+   "acesso": "conta",
    "en": {
     "sub": "Official from Roblox, with a built-in Claude connector",
     "what": "Roblox's free app for making games. It ships with an MCP connector: Claude Code reads your game, writes Luau scripts, generates 3D models and playtests in Play mode.",
@@ -11188,17 +12050,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 910,
-    "contribuidores": 324,
+    "estrelas": 896,
+    "contribuidores": 322,
     "apoio": false,
     "licenca": "CC-BY-4.0",
-    "push": "2026-11-14",
+    "push": "2026-11-07",
     "criado": "2023-08-28",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 34419
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -11283,17 +12147,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 1882,
+    "estrelas": 1859,
     "contribuidores": 60,
     "apoio": false,
     "licenca": "MPL-2.0",
     "push": "2026-10-31",
     "criado": "2017-11-30",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 4946
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -11386,17 +12252,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 16011,
-    "contribuidores": 97,
+    "estrelas": 15831,
+    "contribuidores": 94,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-14",
+    "push": "2026-10-30",
     "criado": "2025-03-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C#",
+    "tamanho": 46029
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11463,6 +12331,24 @@
     "msg": "Baixe a versão padrão e abra. Para o Godot MCP achar a Godot sozinho: no Mac, deixe o Godot.app em Aplicativos; no Windows, salve o programa como Godot.exe numa pasta Godot dentro da sua pasta de usuário."
    },
    "run": "Abra a Godot e crie um projeto, ou peça o jogo ao Claude Code.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=ji4aWgzVV24",
+     "titulo": "Aprenda o BÁSICO da Godot Engine em menos de 10 minutos!",
+     "criador": "Guará Programador",
+     "canal": "https://www.youtube.com/@guaraprogramador",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=LOhfqjmasi0",
+     "titulo": "How to make a Video Game - Godot Beginner Tutorial",
+     "criador": "Brackeys",
+     "canal": "https://www.youtube.com/@Brackeys",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Free game engine, from PC to phone",
     "what": "Free, open source 2D and 3D game engine. Projects are text files that Claude reads and edits, and games export to PC, Android, iPhone and the web.",
@@ -11482,17 +12368,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 120275,
-    "contribuidores": 4015,
+    "estrelas": 119877,
+    "contribuidores": 4004,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2014-01-04",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C++",
+    "tamanho": 1931870
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -11583,17 +12471,19 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 6676,
+    "estrelas": 6579,
     "contribuidores": 8,
     "apoio": true,
     "licenca": "MIT",
     "push": "2026-04-16",
     "criado": "2025-02-26",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 109
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11684,17 +12574,19 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 3574,
+    "estrelas": 3468,
     "contribuidores": 38,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2026-04-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "GDScript",
+    "tamanho": 36696
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11730,7 +12622,7 @@
      }
     ],
     "achados": [],
-    "commit": "d8791720c105"
+    "commit": "643c64f3edf9"
    }
   },
   {
@@ -11781,17 +12673,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 22106,
-    "contribuidores": 1610,
+    "estrelas": 21809,
+    "contribuidores": 1602,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2019-10-09",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C++",
+    "tamanho": 1448427
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -11865,7 +12759,31 @@
     ]
    },
    "run": "Com o Blender já aberto uma vez, rode uvx mcp-for-blender install-addon, ative MCP for Blender em Edit > Preferences > Add-ons e peça o modelo ao Claude Code.",
-   "video": "https://www.youtube.com/watch?v=lCyQ717DuzQ",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=lCyQ717DuzQ",
+     "titulo": "Create 3D with Claude AI with Blender MCP - Full 26-min Tutorial",
+     "criador": "DesignCode",
+     "canal": "https://www.youtube.com/@DesignCodeTeam",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=HpqV_oWT_9o",
+     "titulo": "IA criando 3D no Blender DE GRAÇA (Claude MCP)",
+     "criador": "Kauã Miguel - Dev",
+     "canal": "https://www.youtube.com/@kc_1t",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=PBSvqfx4gwQ",
+     "titulo": "How to Install and Setup Blender MCP with Claude AI Tutorial",
+     "criador": "United Top Tech",
+     "canal": "https://www.youtube.com/@unitedtoptech6288",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "note": "Gerar modelos 3D por IA usa serviços pagos (Tripo, Meshy, Hyper3D) ou o plano Premium do autor. Manda dados anônimos de uso; desligue com DISABLE_TELEMETRY=true.",
    "en": {
     "sub": "Claude models in 3D inside Blender",
@@ -11884,17 +12802,19 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 34644,
+    "estrelas": 33771,
     "contribuidores": 47,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-15",
+    "push": "2026-11-04",
     "criado": "2025-03-07",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 2106
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -11929,8 +12849,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "b6a2ce30c146"
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "pypi:mcp-for-blender@2.2.9"
+     }
+    ],
+    "commit": "8f40787fbde8"
    }
   },
   {
@@ -11988,17 +12914,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 8672,
+    "estrelas": 8603,
     "contribuidores": 26,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-16",
+    "push": "2026-11-08",
     "criado": "2026-03-17",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 25574
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -12084,6 +13012,8 @@
    },
    "run": "Peça ao Claude Code uma trilha ou um efeito, como passos na grama, já em OGG para o jogo.",
    "note": "O modelo usa a Stability AI Community License: uso comercial liberado para quem fatura menos de US$ 1 milhão por ano.",
+   "acesso": "conta",
+   "disco": 6,
    "en": {
     "sub": "AI music and sound effects on your PC",
     "what": "Claude Code generates background music and sound effects with Stable Audio 3, running on your PC. It makes seamless loops, sets loudness and exports OGG or WAV for your game.",
@@ -12099,17 +13029,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 674,
+    "estrelas": 625,
     "contribuidores": 1,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-10-24",
     "criado": "2026-10-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 15103
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12145,7 +13077,7 @@
      }
     ],
     "achados": [],
-    "commit": "9ee4eca519fa"
+    "commit": "5dc63112ff44"
    }
   },
   {
@@ -12201,17 +13133,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 699,
+    "estrelas": 653,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-11-09",
     "criado": "2026-09-08",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 67081
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12290,7 +13224,15 @@
     ]
    },
    "run": "Peça ao Claude um jogo 2D em Phaser.",
-   "video": "https://www.youtube.com/watch?v=XLhi9IW0rxg",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=XLhi9IW0rxg",
+     "titulo": "🎆 Phaser 4 Is Here! 🎂 | New Renderer, GPU Sprites, Filters & More ⚡️🌈✨ | Full Overview",
+     "criador": "Phaser | Game Creation for Everyone",
+     "canal": "https://www.youtube.com/@PhaserYouTube",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Official from Phaser: 2D browser games",
     "what": "28 official Phaser 4 skills that teach Claude scenes, physics, animation, tilemaps, particles and cameras, for 2D games that run in desktop and mobile browsers.",
@@ -12308,17 +13250,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 40731,
+    "estrelas": 40681,
     "contribuidores": 676,
     "apoio": true,
     "licenca": "MIT",
     "push": "2026-08-21",
     "criado": "2013-04-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 479407
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12353,7 +13297,13 @@
       "ok": true
      }
     ],
-    "achados": [],
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
+     }
+    ],
     "commit": "02d8931b626d"
    }
   },
@@ -12408,17 +13358,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 21457,
+    "estrelas": 21051,
     "contribuidores": 3,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-05",
     "criado": "2026-07-15",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 36361
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12509,17 +13461,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 10619,
+    "estrelas": 10438,
     "contribuidores": 35,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-11",
+    "push": "2026-11-07",
     "criado": "2025-03-28",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 4436
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12564,6 +13518,11 @@
       "id": "hooks",
       "nivel": "info",
       "arquivo": "plugin/hooks/hooks.json"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:@mobilenext/mobile-mcp@1.0.17"
      }
     ],
     "commit": "ad3b42336d89"
@@ -12598,6 +13557,24 @@
    },
    "run": "Abra pelo ghidraRun (ghidraRun.bat no Windows), crie um projeto e importe o arquivo.",
    "note": "Use só em software seu ou que você tem permissão para analisar, para segurança, estudo ou compatibilidade. Respeite licenças, termos de uso e a lei.",
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=af0kbx8KuWo",
+     "titulo": "Curso de Ghidra - Aula 00 - Instalação e apresentação",
+     "criador": "Mente Binária",
+     "canal": "https://www.youtube.com/@mentebinaria",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=fTGTnrgjuGA",
+     "titulo": "Ghidra quickstart & tutorial: Solving a simple crackme",
+     "criador": "stacksmashing",
+     "canal": "https://www.youtube.com/@stacksmashing",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Free decompiler made by the NSA",
     "what": "Turns programs, apps and firmware into readable code so you can see how they work. Free and open source. With GhidraMCP, Claude reads and comments on that code.",
@@ -12618,17 +13595,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 100325,
-    "contribuidores": 489,
+    "estrelas": 99053,
+    "contribuidores": 485,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-10",
+    "push": "2026-11-09",
     "criado": "2019-03-01",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Java",
+    "tamanho": 417982
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -12720,17 +13699,19 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 11952,
+    "estrelas": 11862,
     "contribuidores": 10,
     "apoio": false,
     "licenca": "Apache-2.0",
     "push": "2026-10-10",
     "criado": "2025-03-23",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Java",
+    "tamanho": 414
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12805,6 +13786,10 @@
    },
    "run": "Peça ao Claude Code: analise este arquivo no IDA. Para ele usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
    "note": "Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "usos": [
+    "seguranca"
+   ],
+   "acesso": "pago",
    "en": {
     "sub": "Official from Hex-Rays: Claude inside IDA",
     "what": "The official connector for IDA, the professional decompiler. Claude opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.",
@@ -12823,17 +13808,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 1628,
+    "estrelas": 1574,
     "contribuidores": 5,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-10-28",
     "criado": "2026-08-27",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 409
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -12933,17 +13920,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 55892,
-    "contribuidores": 194,
+    "estrelas": 55802,
+    "contribuidores": 192,
     "apoio": true,
     "licenca": "GPL-2.0",
-    "push": "2026-11-16",
+    "push": "2026-10-09",
     "criado": "2020-11-10",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C++",
+    "tamanho": 53325
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -13029,17 +14018,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 11962,
-    "contribuidores": 65,
+    "estrelas": 11925,
+    "contribuidores": 64,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-16",
+    "push": "2026-11-08",
     "criado": "2014-06-01",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "JavaScript",
+    "tamanho": 32653
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -13126,17 +14117,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 6338,
-    "contribuidores": 96,
+    "estrelas": 6315,
+    "contribuidores": 94,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-10",
+    "push": "2026-11-06",
     "criado": "2020-06-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 33426
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -13206,6 +14199,9 @@
    },
    "run": "Abra o x96dbg.exe e carregue o programa.",
    "note": "Rode programas desconhecidos só numa máquina virtual. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "usos": [
+    "seguranca"
+   ],
    "en": {
     "sub": "Free debugger for Windows programs",
     "what": "Runs a Windows program step by step, showing memory and registers, to study how it works and analyze malware. Free and open source.",
@@ -13221,17 +14217,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 50332,
-    "contribuidores": 187,
+    "estrelas": 50257,
+    "contribuidores": 186,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-14",
+    "push": "2026-11-09",
     "criado": "2015-04-11",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C++",
+    "tamanho": 65391
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -13307,6 +14305,12 @@
    },
    "run": "Com o x64dbg aberto, peça ao Claude Code: carregue o programa e pare no ponto de entrada.",
    "note": "Vem aberto para a rede; troque para 127.0.0.1. Rode programas desconhecidos só numa máquina virtual e só em software seu ou com permissão; respeite licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Dá ao Claude o controle de um depurador que lê e muda a memória de programas. Rode programas desconhecidos só numa máquina virtual, e só software seu ou com permissão.",
+   "rede": "Por padrão, o servidor do plugin escuta em toda a rede (0.0.0.0): outro computador da sua rede poderia controlar o depurador. Antes de usar, abra Plugins > x64dbg-MCP Server > Configure MCP Server..., troque o endereço para 127.0.0.1 e não compartilhe o token.",
+   "usos": [
+    "seguranca"
+   ],
    "en": {
     "sub": "Claude debugs programs in x64dbg",
     "what": "A plugin that lets Claude Code drive x64dbg: it sets breakpoints, steps through code, reads memory and registers and explains what the program does as it runs.",
@@ -13317,20 +14321,24 @@
      "Sets breakpoints and steps through the program",
      "Reads memory, registers and the call stack",
      "Disassembles functions and explains what the program does as it runs"
-    ]
+    ],
+    "risco": "Gives Claude control of a debugger that reads and changes program memory. Only run unknown programs in a virtual machine, and only software you own or may analyze.",
+    "rede": "By default, the plugin's server listens on the whole network (0.0.0.0): another computer on your network could control the debugger. Before using it, open Plugins > x64dbg-MCP Server > Configure MCP Server..., change the address to 127.0.0.1 and keep the token private."
    },
    "gh": {
-    "estrelas": 2834,
+    "estrelas": 2810,
     "contribuidores": 6,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-15",
+    "push": "2026-11-03",
     "criado": "2026-08-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Zig",
+    "tamanho": 1735
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -13366,7 +14374,7 @@
      }
     ],
     "achados": [],
-    "commit": "fc66a36676bd"
+    "commit": "e26dc6a639b3"
    }
   },
   {
@@ -13390,6 +14398,11 @@
    ],
    "lvl": "Médio",
    "req": {},
+   "os": {
+    "win": 0,
+    "mac": 1,
+    "linux": 1
+   },
    "i": {
     "t": "one",
     "win": "",
@@ -13403,6 +14416,9 @@
      "radare2"
     ]
    },
+   "usos": [
+    "seguranca"
+   ],
    "en": {
     "sub": "Reverse engineering toolkit for the terminal",
     "what": "Free terminal tool to open, disassemble, debug and edit binaries of any kind, from desktop programs to firmware. It is the foundation of Radare2 MCP.",
@@ -13414,25 +14430,22 @@
      "Decompiles code with plugins like r2ghidra and supports scripts"
     ]
    },
-   "os": {
-    "win": 1,
-    "mac": 1,
-    "linux": 1
-   },
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 25442,
-    "contribuidores": 1302,
+    "estrelas": 25379,
+    "contribuidores": 1299,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2012-07-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C",
+    "tamanho": 214326
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -13525,17 +14538,19 @@
     ]
    },
    "gh": {
-    "estrelas": 366,
+    "estrelas": 360,
     "contribuidores": 13,
     "apoio": true,
     "licenca": "MIT",
     "push": "2026-10-15",
     "criado": "2025-03-22",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "C",
+    "tamanho": 848
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -13608,6 +14623,24 @@
      "jadx-gui"
     ]
    },
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=P0H1HVGqUfQ",
+     "titulo": "COMO HACKERS ABREM UM APP ANDROID POR DENTRO E ACHAM SEGREDOS 🔓 (JADX NA PRATICA)",
+     "criador": "Cybersegurançanapratica",
+     "canal": "https://www.youtube.com/@Cyberseguran%C3%A7anapratica",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=QlpDMmfOUmM",
+     "titulo": "jadx basic tutorial - mobile app analysis (TECHNICAL TUTORIAL)",
+     "criador": "Loi Liang Yang",
+     "canal": "https://www.youtube.com/@LoiLiangYang",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Turns Android apps into readable Java code",
     "what": "Free decompiler that opens APK files and shows the app's Java code and resources, with search and navigation. Comes with a window (jadx-gui) and a terminal version.",
@@ -13628,17 +14661,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 51851,
-    "contribuidores": 184,
+    "estrelas": 51726,
+    "contribuidores": 182,
     "apoio": false,
     "licenca": "Apache-2.0",
-    "push": "2026-11-13",
+    "push": "2026-11-08",
     "criado": "2013-03-18",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Java",
+    "tamanho": 26440
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -13731,17 +14766,19 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 3010,
+    "estrelas": 3002,
     "contribuidores": 9,
     "apoio": true,
     "licenca": "Apache-2.0",
     "push": "2026-10-19",
     "criado": "2025-04-07",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Java",
+    "tamanho": 29037
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -13816,6 +14853,8 @@
    },
    "run": "No Claude Code: /decompile caminho/do/app.apk, ou peça: extraia as APIs deste APK.",
    "note": "Precisa do Java 17 ou mais novo e do jadx no terminal; no Windows, os scripts ainda são experimentais. Use só em apps seus ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Documenta as APIs privadas de apps de outras empresas. Usar essas APIs fora do app costuma violar os termos de uso e pode bloquear a sua conta. Use só para estudar apps seus ou com permissão.",
    "en": {
     "sub": "Finds the APIs an Android app uses",
     "what": "A skill that decompiles APK, XAPK, JAR and AAR files with jadx, follows the path from screens to network calls and documents the app's API endpoints and authentication.",
@@ -13825,7 +14864,8 @@
      "Decompiles APK, XAPK, JAR and AAR files with jadx",
      "Follows the path from the app's screens to its network calls",
      "Documents the API endpoints and how authentication works"
-    ]
+    ],
+    "risco": "Documents the private APIs of other companies' apps. Calling those APIs outside the app usually breaks the terms of use and can get your account blocked. Only use it to study apps you own or may analyze."
    },
    "os": {
     "win": 1,
@@ -13833,17 +14873,19 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 8740,
+    "estrelas": 8690,
     "contribuidores": 9,
     "apoio": false,
     "licenca": "Apache-2.0",
     "push": "2026-10-12",
     "criado": "2026-02-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Shell",
+    "tamanho": 1570
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-02",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -13915,6 +14957,8 @@
      "apktool"
     ]
    },
+   "avancado": 1,
+   "risco": "Abre e remonta apps Android. Alterar e espalhar o app de outra pessoa pode violar direito autoral e os termos do app, e um APK remontado de fonte desconhecida pode trazer vírus. Use só em apps seus ou com permissão, nunca para tirar anúncio, licença ou cobrança.",
    "en": {
     "sub": "Decodes and rebuilds Android app resources",
     "what": "Decodes an APK into near-original files, like the manifest, layouts and smali code, and rebuilds the app afterwards, to translate or adapt it.",
@@ -13925,7 +14969,8 @@
      "Unpacks an APK into near-original files, like the manifest and layouts",
      "Shows the app's code as smali so you can study and tweak it",
      "Rebuilds the app after your changes, to translate or adapt it"
-    ]
+    ],
+    "risco": "Decodes and rebuilds Android apps. Changing and sharing someone else's app can infringe copyright and the app's terms, and a rebuilt APK from an unknown source can carry malware. Only use it on apps you own or may modify, never to strip ads, licenses or payments."
    },
    "os": {
     "win": 1,
@@ -13935,17 +14980,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 27246,
+    "estrelas": 27125,
     "contribuidores": 131,
     "apoio": true,
     "licenca": "Apache-2.0",
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2012-03-19",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Java",
+    "tamanho": 361568
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -14013,6 +15060,8 @@
    },
    "run": "Na pasta SpecialistAgent/frida: uv run frida-ps -U lista os apps do celular ligado por USB.",
    "note": "No Android, precisa do frida-server num aparelho com root ou num emulador. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Injeta código em apps que estão rodando e pede celular com root ou emulador. Root tira proteções do aparelho, e usar em app de outra pessoa pode violar os termos de uso. Use só em apps seus ou com permissão, num aparelho de teste, nunca no seu celular do dia a dia.",
    "en": {
     "sub": "Watches an app while it runs",
     "what": "A dynamic instrumentation toolkit: it injects scripts into running apps on Android, iPhone, Windows, Mac or Linux to see the functions called and the data exchanged, without the source code.",
@@ -14022,7 +15071,8 @@
      "Injects scripts into running apps to watch what they do",
      "Shows the functions called and the data exchanged, without the source code",
      "Works with apps on Android, iPhone, Windows, Mac and Linux"
-    ]
+    ],
+    "risco": "Injects code into running apps and needs a rooted phone or an emulator. Rooting removes device protections, and using it on someone else's app can break its terms of use. Only use it on apps you own or may analyze, on a test device, never on your everyday phone."
    },
    "os": {
     "win": 1,
@@ -14031,17 +15081,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 22810,
+    "estrelas": 22729,
     "contribuidores": 53,
     "apoio": true,
     "licenca": "NOASSERTION",
-    "push": "2026-11-16",
+    "push": "2026-11-07",
     "criado": "2013-04-12",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Meson",
+    "tamanho": 21173
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -14109,6 +15161,11 @@
    },
    "run": "Na pasta SpecialistAgent/objection: uv run objection --help, e siga a wiki do projeto.",
    "note": "Precisa do Frida rodando no aparelho. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Testa como passar por cima das proteções de apps, como o certificate pinning, e pede o Frida num aparelho com root. Use só em apps seus ou com autorização por escrito, num aparelho de teste, nunca no seu celular do dia a dia.",
+   "usos": [
+    "seguranca"
+   ],
    "en": {
     "sub": "Security testing for mobile apps",
     "what": "A Frida-based kit to assess the security of running Android and iPhone apps: it explores the app's files and memory and tests protections like certificate pinning.",
@@ -14118,7 +15175,8 @@
      "Assesses the security of Android and iPhone apps while they run",
      "Explores the app's files and memory",
      "Tests app protections like certificate pinning"
-    ]
+    ],
+    "risco": "Tests how to bypass app protections such as certificate pinning, and needs Frida on a rooted device. Only use it on apps you own or have written permission to test, on a test device, never on your everyday phone."
    },
    "os": {
     "win": 1,
@@ -14127,17 +15185,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 9516,
+    "estrelas": 9496,
     "contribuidores": 72,
     "apoio": false,
     "licenca": "GPL-3.0",
     "push": "2026-10-27",
     "criado": "2017-06-29",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 11065
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -14210,6 +15270,24 @@
      "mitmdump"
     ]
    },
+   "videos": [
+    {
+     "url": "https://www.youtube.com/watch?v=hBtG8K6rQeI",
+     "titulo": "Introdução ao Man In The Middle Proxy (mitmproxy)",
+     "criador": "Darwin Brandão",
+     "canal": "https://www.youtube.com/@DarwinBrand%C3%A3o",
+     "idioma": "pt",
+     "verificado": "2026-11-09"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=7BXsaU42yok",
+     "titulo": "Capture, Analyze and Debug HTTPS traffic with MITMProxy",
+     "criador": "Hussein Nasser",
+     "canal": "https://www.youtube.com/@hnasr",
+     "idioma": "en",
+     "verificado": "2026-11-09"
+    }
+   ],
    "en": {
     "sub": "Shows the network traffic of apps and sites",
     "what": "A proxy that shows every HTTP and HTTPS request and response from an app, phone or website, with a web interface, mitmweb. You can save the capture and analyze it later.",
@@ -14229,17 +15307,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 47017,
-    "contribuidores": 640,
+    "estrelas": 46755,
+    "contribuidores": 638,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-14",
+    "push": "2026-11-09",
     "criado": "2010-02-16",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 69497
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -14309,6 +15389,8 @@
    },
    "run": "No terminal: mitmproxy2swagger -i captura.flow -o api.yaml -p https://api.exemplo.com. Tire o ignore: dos caminhos que quer e rode de novo, ou peça ao Claude Code para fazer isso.",
    "note": "O repositório não tem arquivo de licença; o pacote no PyPI declara MIT. Analise só tráfego seu ou com permissão, para segurança, estudo ou compatibilidade; respeite termos de uso e a lei.",
+   "avancado": 1,
+   "risco": "Trabalha com tráfego capturado, que pode ter senhas, tokens e dados pessoais. Capture só o seu próprio tráfego ou o de quem autorizou, e apague as capturas depois. O repositório não tem arquivo de licença.",
    "en": {
     "sub": "Turns captured traffic into API docs",
     "what": "Reads a mitmproxy capture or a browser HAR file and generates OpenAPI docs for the API the app uses, so you can integrate with a service that has no documentation.",
@@ -14318,7 +15400,8 @@
      "Reads mitmproxy captures or HAR files exported from the browser",
      "Generates OpenAPI docs for the API the app uses",
      "Lets you choose which endpoints go into the docs"
-    ]
+    ],
+    "risco": "Works with captured traffic, which can contain passwords, tokens and personal data. Only capture your own traffic or traffic you were authorized to capture, and delete the captures afterwards. The repository has no license file."
    },
    "os": {
     "win": 1,
@@ -14327,17 +15410,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 9730,
+    "estrelas": 9704,
     "contribuidores": 25,
     "apoio": false,
     "licenca": null,
-    "push": "2026-11-16",
+    "push": "2026-11-09",
     "criado": "2022-05-11",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "HTML",
+    "tamanho": 8984
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -14421,6 +15506,8 @@
    },
    "run": "Peça ao Claude Code: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
    "note": "Usa o Claude ou outro modelo que você configurar, e gasta o seu uso. Não roda em Mac com Intel nem em Windows de 32 bits. Use só em sites que você tem permissão para analisar, revise o código gerado antes de rodar e respeite termos de uso e a lei.",
+   "avancado": 1,
+   "risco": "Gera cliente para APIs não documentadas de qualquer site. Coletar dados ou usar a API de um site sem permissão pode violar os termos de uso, a LGPD e a lei. Use só em sites seus ou com permissão, e revise o código gerado antes de rodar.",
    "en": {
     "sub": "Builds an API client from a website",
     "what": "You browse the site, or let an agent do it, and it records the traffic and writes an API client in Python, TypeScript and other languages, using the endpoints the site calls.",
@@ -14430,7 +15517,8 @@
      "Records traffic while you or an agent browse the site",
      "Writes an API client in Python, TypeScript and other languages",
      "Works as a Claude Code skill or as a terminal command"
-    ]
+    ],
+    "risco": "Builds clients for any website's undocumented APIs. Scraping data or using a site's API without permission can break its terms of use, data protection law and other laws. Only use it on sites you own or may analyze, and review the generated code before running it."
    },
    "os": {
     "win": 1,
@@ -14439,17 +15527,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 3742,
-    "contribuidores": 11,
+    "estrelas": 3030,
+    "contribuidores": 10,
     "apoio": false,
     "licenca": "MIT",
-    "push": "2026-11-15",
+    "push": "2026-11-08",
     "criado": "2025-12-23",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 24601
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -14484,8 +15574,14 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "e3aae749746f"
+    "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
+     }
+    ],
+    "commit": "403faab3307b"
    }
   },
   {
@@ -14538,17 +15634,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 11,
+    "estrelas": 7,
     "contribuidores": 15,
     "apoio": false,
     "licenca": "GPL-3.0",
     "push": "2026-11-05",
     "criado": "2026-11-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Kotlin",
+    "tamanho": 38112
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -14640,17 +15738,19 @@
     "linux": 1
    },
    "gh": {
-    "estrelas": 11,
+    "estrelas": 7,
     "contribuidores": 15,
     "apoio": false,
     "licenca": "GPL-3.0",
     "push": "2026-11-05",
     "criado": "2026-11-03",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Kotlin",
+    "tamanho": 38112
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-09",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -14740,17 +15840,19 @@
    "deps": [],
    "need": [],
    "gh": {
-    "estrelas": 14702,
+    "estrelas": 14644,
     "contribuidores": 105,
     "apoio": false,
     "licenca": "MIT",
     "push": "2026-08-11",
     "criado": "2013-11-15",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Rust",
+    "tamanho": 53121
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-09",
     "checks": [
      {
       "id": "origem",
@@ -14823,6 +15925,8 @@
    },
    "run": "Com o Docker Desktop aberto, rode uma vez docker run -d --name remnux remnux/remnux-distro:noble (depois, só docker start remnux). Peça ao Claude Code para analisar o arquivo dentro do REMnux.",
    "note": "Analise só amostras que você tem permissão para estudar, sempre dentro do contêiner e nunca no seu sistema, para pesquisa de segurança ou estudo. A imagem do REMnux é grande. Respeite licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Análise de malware: um arquivo malicioso pode infectar o seu computador e a sua rede se escapar do contêiner. Use só amostras que você tem permissão para estudar, sempre dentro do contêiner do REMnux, de preferência numa máquina virtual sem acesso aos seus arquivos.",
    "en": {
     "sub": "A malware analysis lab in a container",
     "what": "REMnux's official connector: Claude Code uses dozens of malware analysis tools inside an isolated Docker container, suggests the right tool for each file and drafts the report.",
@@ -14832,7 +15936,8 @@
      "Uses dozens of malware analysis tools in an isolated container",
      "Suggests the right tool for each file type",
      "Drafts a report with the findings"
-    ]
+    ],
+    "risco": "Malware analysis: a malicious file can infect your computer and your network if it escapes the container. Only use samples you are allowed to study, always inside the REMnux container, ideally in a virtual machine with no access to your files."
    },
    "os": {
     "win": 1,
@@ -14841,17 +15946,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 142,
+    "estrelas": 141,
     "contribuidores": 3,
     "apoio": false,
     "licenca": "GPL-3.0",
-    "push": "2026-11-16",
+    "push": "2026-11-02",
     "criado": "2026-02-02",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 1114
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -14887,7 +15994,7 @@
      }
     ],
     "achados": [],
-    "commit": "a654581c17c3"
+    "commit": "82010b292127"
    }
   },
   {
@@ -14923,6 +16030,8 @@
    },
    "run": "No Claude Code: /solve-challenge e a descrição ou o link do desafio.",
    "note": "Use só em desafios de CTF, laboratórios de treino ou sistemas com autorização, para estudo e segurança. Respeite as regras do evento, licenças, termos e a lei.",
+   "avancado": 1,
+   "risco": "Ensina o Claude a atacar sistemas para resolver desafios. Usar contra site, app ou rede de outra pessoa sem autorização por escrito é crime no Brasil e em muitos países. Use só em CTFs, laboratórios de treino ou sistemas seus.",
    "en": {
     "sub": "Skills for solving CTF challenges",
     "what": "Teaches Claude to solve CTF challenges in reverse engineering, cryptography, forensics, web and other categories, with an orchestrator and a write-up generator.",
@@ -14932,7 +16041,8 @@
      "Teaches Claude to solve CTF challenges across many categories",
      "Covers reverse engineering, cryptography, forensics and web",
      "Writes a report explaining how the challenge was solved"
-    ]
+    ],
+    "risco": "Teaches Claude to attack systems to solve challenges. Using it against someone else's site, app or network without written permission is a crime in Brazil and many other countries. Only use it on CTFs, training labs or your own systems."
    },
    "os": {
     "win": 1,
@@ -14941,17 +16051,19 @@
    },
    "deps": [],
    "gh": {
-    "estrelas": 3722,
+    "estrelas": 3667,
     "contribuidores": 6,
     "apoio": true,
     "licenca": "MIT",
-    "push": "2026-11-15",
+    "push": "2026-11-06",
     "criado": "2026-02-01",
-    "arquivado": false
+    "arquivado": false,
+    "linguagem": "Python",
+    "tamanho": 2648
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-11-16",
+    "verificadoEm": "2026-11-14",
     "checks": [
      {
       "id": "origem",
@@ -14986,8 +16098,19 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "20d182d9377f"
+    "achados": [
+     {
+      "id": "comando-ao-carregar",
+      "nivel": "info",
+      "arquivo": "ctf-misc/SKILL.md"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:skills@1.8.1"
+     }
+    ],
+    "commit": "a16e19a65260"
    }
   }
  ],
@@ -15452,10 +16575,13 @@
     "detect-it-easy",
     "imhex"
    ],
+   "avancado": 1,
+   "risco": "Engenharia reversa de programas. Abra só programas seus, de código aberto ou com permissão, e nunca para quebrar licença ou proteção contra cópia. Rode arquivos desconhecidos só numa máquina virtual.",
    "en": {
     "name": "Inside desktop programs",
     "goal": "Understand what a Windows, Mac or Linux program, binary or executable does: Claude reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.",
-    "pitch": "Want to understand how a program works inside? This pack has Claude read its code alongside you."
+    "pitch": "Want to understand how a program works inside? This pack has Claude read its code alongside you.",
+    "risco": "Reverse engineering of programs. Only open programs you own, open source programs or programs you may analyze, and never to crack licenses or copy protection. Only run unknown files in a virtual machine."
    }
   },
   {
@@ -15471,10 +16597,13 @@
     "apktool",
     "frida"
    ],
+   "avancado": 1,
+   "risco": "Engenharia reversa de apps Android. Use só em apps seus ou com permissão, num aparelho de teste. Nunca para piratear, tirar anúncio ou usar a API de outra empresa sem autorização.",
    "en": {
     "name": "Inside Android apps",
     "goal": "Open an APK, read the code with Claude, find the APIs the app uses and watch the app running on a phone or emulator.",
-    "pitch": "Want to understand how an Android app works and who it talks to? This pack opens the APK and Claude explains the code."
+    "pitch": "Want to understand how an Android app works and who it talks to? This pack opens the APK and Claude explains the code.",
+    "risco": "Reverse engineering of Android apps. Only use it on apps you own or may analyze, on a test device. Never to pirate, strip ads or use another company's API without permission."
    }
   },
   {
@@ -15491,10 +16620,13 @@
     "burp-mcp",
     "chrome-devtools"
    ],
+   "avancado": 1,
+   "risco": "Captura de tráfego e teste de segurança. Teste só o seu próprio site ou um com autorização por escrito: invadir sistema de outra pessoa é crime. As capturas podem ter senhas e dados pessoais.",
    "en": {
     "name": "Inside websites and APIs",
     "goal": "See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and Claude.",
-    "pitch": "Want to find the API a website or app uses, even without docs? This pack captures the traffic and Claude writes the API."
+    "pitch": "Want to find the API a website or app uses, even without docs? This pack captures the traffic and Claude writes the API.",
+    "risco": "Traffic capture and security testing. Only test your own site or one you have written permission to test: breaking into someone else's system is a crime. Captures can contain passwords and personal data."
    }
   },
   {
@@ -15510,10 +16642,13 @@
     "ghidra-mcp",
     "radare2-mcp"
    ],
+   "avancado": 1,
+   "risco": "Abre o firmware de aparelhos. Gravar um firmware alterado pode estragar o aparelho para sempre e acabar com a garantia. Use só em aparelhos seus e não espalhe firmware de outras empresas.",
    "en": {
     "name": "Inside firmware and devices",
     "goal": "Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let Claude analyze the code in Ghidra and radare2.",
-    "pitch": "Want to see what runs inside your router or board? This pack opens the firmware and Claude explains the code."
+    "pitch": "Want to see what runs inside your router or board? This pack opens the firmware and Claude explains the code.",
+    "risco": "Opens device firmware. Flashing modified firmware can brick the device for good and void the warranty. Only use it on devices you own and don't share other companies' firmware."
    }
   },
   {
@@ -15529,10 +16664,13 @@
     "ghidra-mcp",
     "radare2-mcp"
    ],
+   "avancado": 1,
+   "risco": "Treino de ataque e análise de malware. Use só em CTFs, laboratórios e amostras que você pode estudar, sempre isolado numa máquina virtual ou no contêiner do REMnux.",
    "en": {
     "name": "CTF and malware analysis",
     "goal": "Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with Claude as your partner.",
-    "pitch": "Want to learn security hands-on? This pack makes Claude your CTF and malware-lab partner."
+    "pitch": "Want to learn security hands-on? This pack makes Claude your CTF and malware-lab partner.",
+    "risco": "Attack practice and malware analysis. Only use it on CTFs, labs and samples you are allowed to study, always isolated in a virtual machine or in the REMnux container."
    }
   }
  ]
