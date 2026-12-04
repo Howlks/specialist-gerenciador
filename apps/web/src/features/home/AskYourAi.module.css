@@ -1,0 +1,13 @@
+.connect{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--raise);box-shadow:var(--shadow)}
+.connect :global(.lbl){margin:0}
+.connect :global(.note){margin:0}
+.commandRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+.command{flex:1 1 320px;min-width:0;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--code);font:13px/1.45 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.requests{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:920px){.requests{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.requests{grid-template-columns:1fr}}
+.requests li{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface)}
+.requests li :global(.note){margin:0;flex:1}
+.request{margin:0;font:600 15px/1.4 var(--display);color:var(--ink);letter-spacing:-.005em}
+.request::before{content:'\201C';color:var(--copper)}
+.request::after{content:'\201D';color:var(--copper)}

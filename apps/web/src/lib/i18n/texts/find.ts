@@ -1,6 +1,7 @@
 // Find your pack.
 export const findPacks = {
-  "assist.label": ["Ache o seu pack", "Find your pack"],
+  "assist.heroLabel": ["O que você quer fazer com IA?", "What do you want to do with AI?"],
+  "assist.try": ["Tente:", "Try:"],
   "assist.btn": ["Achar", "Find"],
   "assist.resH": ["O que combina com você", "What fits you"],
   "assist.phShort": ["Ex.: quero fazer jogos de Roblox", "E.g. I want to make Roblox games"],

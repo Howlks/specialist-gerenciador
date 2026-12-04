@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Icon, type IconName } from '@/components/Icon'
 import s from './QuickCard.module.css'
 
-/** Square card on the home page (Find your pack, My PC, App). */
+/** Square card on the home page (My PC, App). */
 export function QuickCard({ icone, titulo, rotuloPara, children }: { icone: IconName; titulo: ReactNode; rotuloPara?: string; children: ReactNode }) {
   const Title = rotuloPara ? 'label' : 'div'
   return (
