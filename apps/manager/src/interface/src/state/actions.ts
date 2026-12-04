@@ -3,6 +3,7 @@ import type { SaApi } from '../../../shared/api'
 import type { Hardware, HwError, OpenTarget, Plan, RequestOrigin, ScanState, Settings } from '../../../shared/types'
 import { AgentError } from '../api/http'
 import { translator } from '../i18n'
+import { CLAUDE_SKILLS_URL } from '../lib/claude-web'
 import { withNotify as requestIfEnabled } from '../lib/notify'
 import { busyKeys, idleEntries, statusOf } from './derived'
 import { outsideList, withoutHandled } from './request-actions'
@@ -12,6 +13,7 @@ import { type Filters, type Store, type View, toggled } from './store'
 export function createActions(store: Store, api: SaApi) {
   const { get, set } = store
   const tr = () => translator(get().lang).t
+  const webError = (r: { code: string; name?: string }) => (r.code === 'too-large' ? tr()('web.big', r.name || '') : tr()('web.noSkill'))
   let toastSeq = 0
 
   /** Before starting a job (on a click): requests the permission for browser notifications, if enabled in the settings. */
@@ -128,6 +130,8 @@ export function createActions(store: Store, api: SaApi) {
           () => set((s) => ({ usageError: true, progress: { ...s.progress, usage: null } })),
         )
       if (view === 'pc' && !get().hw) void readHw(false, null)
+      // An installed skill may have changed since its upload: the screen shows it with "Mudou desde o envio".
+      if (view === 'web') api.webList().then((web) => web && set({ web }), () => undefined)
     },
     openEntry(key: string) {
       set({ drawer: { key } })
@@ -249,15 +253,65 @@ export function createActions(store: Store, api: SaApi) {
       await api.copy(text)
       toast(tr()('toast.copied'))
     },
-    async webExport(key: string) {
-      const r = await api.webExport(key)
-      // Without the window key the call comes back empty: nothing was generated.
+    /**
+     * "Enviar para o Claude.ai" of one skill (on-the-web.md R10): builds the item's .zip files if one is missing or out of
+     * date, copies the .zip's full path, opens the Claude.ai skills page, shows the file in the folder and the guide in place.
+     * The copy goes first, while this window still has the focus (the browser refuses it afterwards).
+     */
+    async webSend(key: string, name: string) {
+      const r = await orWarning(api.webExport(key))
+      // Without the window key the call comes back empty: nothing was built, nothing is copied or opened.
       if (!r) return
-      if (r.ok) set({ web: (await api.webList()) || get().web, drawer: null, modal: { type: 'web', files: r.files, folder: r.folder } })
-      else toast(r.code === 'too-large' ? tr()('web.big', r.name || '') : tr()('web.noSkill'))
+      if (!r.ok) return toast(webError(r))
+      const f = r.files.find((x) => x.name === name)
+      if (!f) return toast(tr()('web.noSkill'))
+      const copied = await api.copy(f.file).catch(() => false)
+      const web = await api.webList().catch(() => null)
+      set({ web: web || get().web, webGuide: { key, name, file: f.file, copied: copied === true } })
+      await open({ url: CLAUDE_SKILLS_URL })
+      await open({ reveal: f.file })
     },
-    async webForget(key: string) {
-      const web = await api.webForget(key)
+    /**
+     * "Enviar todas (n)" and the drawer's button (R21): builds what is pending of these items, copies the folder path, opens
+     * the folder and the Claude.ai skills page, and shows the checklist with one "Já enviei" per file.
+     */
+    async webSendMany(keys: string[]) {
+      const built: { key: string; name: string; file: string; size: number }[] = []
+      let folder = ''
+      let failure = ''
+      for (const key of keys) {
+        const r = await orWarning(api.webExport(key))
+        if (!r) return
+        if (r.ok) {
+          folder = r.folder
+          built.push(...r.files.map((f) => ({ key, name: f.name, file: f.file, size: f.size })))
+        } else failure ||= webError(r)
+      }
+      const web = (await api.webList().catch(() => null)) || get().web
+      const sent = (k: string, n: string) => web.find((w) => w.key === k)?.files.find((f) => f.name === n)?.state === 'sent'
+      const files = built.filter((f) => !sent(f.key, f.name))
+      if (failure) toast(failure)
+      if (!files.length) return set({ web })
+      const copied = await api.copy(folder).catch(() => false)
+      set({ web, drawer: null, webGuide: null, modal: { type: 'web', files, folder, copied: copied === true } })
+      await open({ url: CLAUDE_SKILLS_URL })
+      await open({ path: folder })
+    },
+    /** "Já enviei" (or undoing it) for skills of an item: the guide of that skill closes. */
+    async webMarkSent(key: string, names: string[], on = true) {
+      const web = await orWarning(api.webMarkSent(key, names, on))
+      if (!web) return
+      const g = get().webGuide
+      set({ web, webGuide: g && g.key === key && names.includes(g.name) ? null : g })
+      if (on) toast(tr()(names.length === 1 ? 'web.marked' : 'web.markedMany'))
+    },
+    closeWebGuide: () => set({ webGuide: null }),
+    /** Reads the list again: after a scan, an installed skill may have changed since its upload. */
+    refreshWeb() {
+      api.webList().then((web) => web && set({ web }), () => undefined)
+    },
+    async webForget(key: string, name?: string) {
+      const web = await orWarning(api.webForget(key, name ?? null))
       // Without the window key the call comes back empty: the list does not change and the screen must not lose what it shows.
       if (!web) return
       set({ web })

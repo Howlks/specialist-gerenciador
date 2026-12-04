@@ -41,6 +41,7 @@ export function createDemoApi(): SaApi {
   const withGpu = () => (settings.placa && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.placa) } : hw)
   const registry: Registry = { versao: 1, items: {} }
   let web: WebRecord[] = []
+  const webView = (): WebRecord[] => web.map((w) => ({ ...w, files: w.files.map((f) => ({ ...f, state: f.sentAt ? ('sent' as const) : ('new' as const) })) }))
   let update: AppUpdateState = scenario('update') ? { status: 'ready', version: nextVersion(desktopPkg.version), percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
   const previous = demoPrevious(entries)
   const ignored: Record<string, string> = {}
@@ -183,20 +184,26 @@ export function createDemoApi(): SaApi {
     pickFolder: async () => null,
     decode: async () => null,
     dismissRequest: async () => null,
-    // "Na web" in the demo: keeps it only in memory, with no real file
-    webList: async () => web.slice(),
+    // "Na web" in the demo: keeps it only in memory, with no real file; nothing changes after an upload, so no skill shows "changed"
+    webList: async () => webView(),
     webExport: async (key) => {
       const e = find(key)
       const names = !e ? [] : e.source === 'skill' ? [e.id] : e.source === 'plugin' ? e.inventory?.skills || [] : []
       if (!e || !names.length) return { ok: false, code: 'no-skill' }
       const folder = paths.base + paths.sep + 'Para a web'
-      const files = names.map((n) => ({ name: n, file: folder + paths.sep + n + '.zip', size: 4096 + n.length * 911 }))
+      const before = web.find((w) => w.key === key)
+      const files = names.map((n) => ({ ...before?.files.find((f) => f.name === n), name: n, file: folder + paths.sep + n + '.zip', size: 4096 + n.length * 911 }))
       web = [{ key, name: e.name, itemId: e.itemId || null, files, at: new Date().toISOString() }, ...web.filter((w) => w.key !== key)]
       return { ok: true, files, folder }
     },
-    webForget: async (key) => {
-      web = web.filter((w) => w.key !== key)
-      return web.slice()
+    webMarkSent: async (key, names, on) => {
+      const at = new Date().toISOString()
+      web = web.map((w) => (w.key !== key ? w : { ...w, files: w.files.map((f) => (!names.includes(f.name) ? f : on ? { ...f, sentAt: at } : { name: f.name, file: f.file, size: f.size })) }))
+      return webView()
+    },
+    webForget: async (key, name) => {
+      web = web.map((w) => (w.key === key && name ? { ...w, files: w.files.filter((f) => f.name !== name) } : w)).filter((w) => w.key !== key || (!!name && w.files.length > 0))
+      return webView()
     },
     updateCheck: async () => {
       update = { ...update, status: update.status === 'ready' ? 'ready' : 'latest' }

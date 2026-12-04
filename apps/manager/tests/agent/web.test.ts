@@ -181,3 +181,133 @@ test('on the web: a record path outside "Para a web" or without .zip is not dele
   createWeb(ctx).forget('k')
   expect(existsSync(outside)).toBe(true)
 })
+
+test('on the web: each .zip records the skill content hash, and sending again only rebuilds what is missing or out of date (R10, R18)', () => {
+  const { home, ctx, skill } = setup()
+  const dir = skill(join(home, 's'), 'revisar')
+  const web = createWeb(ctx)
+  const entry = { key: 'skill:revisar', source: 'skill' as const, path: dir }
+  const r1 = web.exportSkills(entry)
+  if (!r1.ok) throw new Error('não gerou')
+  const file = r1.files[0]!
+  expect(file.hash).toMatch(/^[0-9a-f]{64}$/)
+  expect(web.skillHash(dir)).toBe(file.hash)
+  // Up to date: the .zip on disk stays as it is (a marker written in it survives).
+  writeFileSync(file.file, 'marca')
+  const r2 = web.exportSkills(entry, { onlyIfStale: true })
+  expect(r2.ok && r2.files[0]!.file).toBe(file.file)
+  expect(readFileSync(file.file, 'utf8')).toBe('marca')
+  // The skill changed: built again, with the new hash.
+  writeFileSync(join(dir, 'SKILL.md'), '---\nname: revisar\n---\nOlá, mundo (2)')
+  const r3 = web.exportSkills(entry, { onlyIfStale: true })
+  if (!r3.ok) throw new Error('não gerou')
+  expect(r3.files[0]!.hash).not.toBe(file.hash)
+  expect(zipNames(readFileSync(file.file))).toEqual(['revisar/SKILL.md'])
+  // The .zip was deleted: built again.
+  rmSync(file.file)
+  expect(web.exportSkills(entry, { onlyIfStale: true }).ok && existsSync(file.file)).toBe(true)
+})
+
+test('on the web: a record from before the hash is never up to date, and a new base folder gets a new .zip (R17, R18)', () => {
+  const { home, ctx, skill } = setup()
+  const dir = skill(join(home, 's'), 'revisar')
+  const old = join(ctx.base, 'Para a web', 'revisar.zip')
+  mkdirSync(join(ctx.base, 'Para a web'), { recursive: true })
+  writeFileSync(old, 'antigo')
+  mkdirSync(ctx.data, { recursive: true })
+  writeFileSync(join(ctx.data, 'web.json'), JSON.stringify({ versao: 1, itens: { 'skill:revisar': { key: 'skill:revisar', name: 'r', itemId: null, files: [{ name: 'revisar', file: old, size: 6 }], at: '2026-01-01' } } }))
+  const web = createWeb(ctx)
+  const entry = { key: 'skill:revisar', source: 'skill' as const, path: dir }
+  const r = web.exportSkills(entry, { onlyIfStale: true })
+  expect(r.ok && r.files[0]!.hash).toBeTruthy()
+  expect(readFileSync(old, 'utf8')).not.toBe('antigo')
+  const moved = createWeb({ ...ctx, base: join(home, 'OutraBase') })
+  const r2 = moved.exportSkills(entry, { onlyIfStale: true })
+  expect(r2.ok && r2.files[0]!.file).toBe(join(home, 'OutraBase', 'Para a web', 'revisar.zip'))
+  expect(existsSync(old)).toBe(false)
+})
+
+test('on the web: "Já enviei" marks the skill as sent; after an update it shows as changed until it is sent again (R19, R20)', () => {
+  const { home, ctx, skill } = setup()
+  const plug = join(home, 'plug')
+  skill(join(plug, 'skills'), 'a')
+  const b = skill(join(plug, 'skills'), 'b')
+  let now = new Date('2026-12-01T10:00:00Z')
+  const web = createWeb(ctx, { now: () => now })
+  const entry = { key: 'plugin:p@m', source: 'plugin' as const, path: plug, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } }
+  const entryOf = (k: string) => (k === entry.key ? entry : null)
+  web.exportSkills(entry)
+  const states = () => Object.fromEntries(web.list(entryOf)[0]!.files.map((f) => [f.name, f.state]))
+  expect(states()).toEqual({ a: 'new', b: 'new' })
+  const marked = web.markSent(entry.key, ['b'], true, entryOf)
+  expect(marked[0]!.files.find((f) => f.name === 'b')).toMatchObject({ sentAt: '2026-12-01T10:00:00.000Z', state: 'sent' })
+  expect(states()).toEqual({ a: 'new', b: 'sent' })
+  // An update changes b on disk: the sent skill now differs from what went to Claude.ai.
+  writeFileSync(join(b, 'SKILL.md'), '---\nname: b\n---\nOlá, mundo (versão 2)')
+  expect(states()).toEqual({ a: 'new', b: 'changed' })
+  // Building again keeps the upload mark: still changed until "Já enviei" again.
+  now = new Date('2026-12-02T10:00:00Z')
+  web.exportSkills(entry, { onlyIfStale: true })
+  expect(states()).toEqual({ a: 'new', b: 'changed' })
+  expect(web.get(entry.key)!.files.find((f) => f.name === 'b')!.sentAt).toBe('2026-12-01T10:00:00.000Z')
+  web.markSent(entry.key, ['b'], true, entryOf)
+  expect(states()).toEqual({ a: 'new', b: 'sent' })
+  // The item left this computer: what was sent stays sent (it is still in Claude.ai).
+  expect(web.list(() => null)[0]!.files.find((f) => f.name === 'b')!.state).toBe('sent')
+  // Undoing the mark.
+  web.markSent(entry.key, ['b'], false, entryOf)
+  expect(states()).toEqual({ a: 'new', b: 'new' })
+})
+
+test('on the web: a record from before the hash takes the installed hash when marked as sent (R19)', () => {
+  const { home, ctx, skill } = setup()
+  const dir = skill(join(home, 's'), 'revisar')
+  mkdirSync(ctx.data, { recursive: true })
+  writeFileSync(join(ctx.data, 'web.json'), JSON.stringify({ versao: 1, itens: { 'skill:revisar': { key: 'skill:revisar', name: 'r', itemId: null, files: [{ name: 'revisar', file: join(ctx.base, 'Para a web', 'revisar.zip'), size: 6 }], at: '2026-01-01' } } }))
+  const web = createWeb(ctx)
+  const entry = { key: 'skill:revisar', source: 'skill' as const, path: dir }
+  const [rec] = web.markSent(entry.key, ['revisar'], true, () => entry)
+  expect(rec!.files[0]).toMatchObject({ sentHash: web.skillHash(dir), state: 'sent' })
+})
+
+test('on the web: "Tirar da lista" of one skill deletes only its .zip and keeps the item\'s others (R7)', () => {
+  const { home, ctx, skill } = setup()
+  const plug = join(home, 'plug')
+  skill(join(plug, 'skills'), 'a')
+  skill(join(plug, 'skills'), 'b')
+  const web = createWeb(ctx)
+  const entry = { key: 'plugin:p@m', source: 'plugin' as const, path: plug, inventory: { skills: ['a', 'b'], commands: [], agents: [], mcp: [] } }
+  const r = web.exportSkills(entry)
+  if (!r.ok) throw new Error('não gerou')
+  const [a, b] = r.files
+  const list = web.forget(entry.key, 'a')
+  expect(list[0]!.files.map((f) => f.name)).toEqual(['b'])
+  expect(existsSync(a!.file)).toBe(false)
+  expect(existsSync(b!.file)).toBe(true)
+  expect(web.forget(entry.key, 'b')).toEqual([])
+  expect(existsSync(b!.file)).toBe(false)
+})
+
+test('on the web: webList compares with the installed items, webMarkSent and webForget pass the skill, and the profile only loses the forgotten skill', async () => {
+  const { createRpc } = await import('../../src/agent/rpc')
+  const calls: unknown[][] = []
+  const sent: [string[], boolean][] = []
+  const p = { key: 'plugin:p@m', source: 'plugin', itemId: 'p', name: 'P' }
+  const c = {
+    entryByKey: (k: string) => (k === p.key ? p : null),
+    web: {
+      list: (entryOf: (k: string) => unknown) => (calls.push(['list', entryOf(p.key)]), []),
+      markSent: (key: string, names: string[], on: boolean, entryOf: (k: string) => unknown) => (calls.push(['markSent', key, names, on, entryOf(p.key)]), []),
+      get: () => ({ key: p.key, itemId: 'p', files: [{ name: 'a' }, { name: 'b' }] }),
+      forget: (key: string, name: string | null) => (calls.push(['forget', key, name]), []),
+    },
+  }
+  const account = { webSent: (names: string[], _id: string | null, on: boolean) => void sent.push([names, on]) }
+  const rpc = createRpc({ c, ctx: { base: '/b', home: '/h' }, settings: {}, registry: {}, selfUpdate: {}, account, system: {}, autoLang: () => 'pt' } as never)
+  await rpc.call('webList', [], {} as never)
+  await rpc.call('webMarkSent', [p.key, ['a'], true], { confirmed: true } as never)
+  await rpc.call('webForget', [p.key, 'a'], { confirmed: true } as never)
+  await expect(rpc.call('webMarkSent', [p.key, 'a', true], { confirmed: true } as never)).rejects.toThrow()
+  expect(calls).toEqual([['list', p], ['markSent', p.key, ['a'], true, p], ['forget', p.key, 'a']])
+  expect(sent).toEqual([[['plugin:p@m/a'], false]])
+})

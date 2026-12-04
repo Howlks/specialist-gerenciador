@@ -40,7 +40,7 @@ R22. Cancelling a job kills only the processes that job's steps opened (`job-que
 - `apps/manager/src/agent/controller.ts:122` — `checkUpdates`; timers in `:271`
 - `apps/manager/src/agent/rpc.ts:113` — the `check` request from the button
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:26` — button and progress
-- `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:48` — `checkedAt` and the reason in the drawer; `apps/manager/src/interface/src/components/StatusPill.tsx:10` — reason text (R20)
+- `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:50` — `checkedAt` and the reason in the drawer; `apps/manager/src/interface/src/components/StatusPill.tsx:10` — reason text (R20)
 
 ## Tests
 

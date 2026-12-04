@@ -1,12 +1,15 @@
-import { Tag } from '../../components/Badges'
+import { Pill, Tag } from '../../components/Badges'
 import { Button, linkButtonClass } from '../../components/Button'
 import { Card, Empty, Note, SectionHeader } from '../../components/Blocks'
 import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
 import { Row, Table, cell } from '../../components/Table'
-import { nameOf, webSkills } from '../../state/derived'
+import { CLAUDE_CONNECTORS_URL, CLAUDE_SKILLS_URL, remoteConnectorUrl } from '../../lib/claude-web'
+import { nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
+import { GuideSteps, PathToPaste } from './WebGuide'
+import { type WebRow, fileName, inClaude, toSend, webRows } from './rows'
 import s from './Web.module.css'
 
 /** Disabled on this PC: still offered for the web, which is a separate account (on-the-web.md R14), with the mark so it is not a surprise. */
@@ -30,7 +33,7 @@ export function WebTop() {
       title={t('nav.web')}
       sub={t('web.sub')}
       actions={
-        <ExternalLink href="https://claude.ai" className={linkButtonClass(undefined, false)}>
+        <ExternalLink href={CLAUDE_SKILLS_URL} className={linkButtonClass(undefined, false)}>
           <Icon name="ext" />
           {t('web.openClaude')}
         </ExternalLink>
@@ -39,119 +42,226 @@ export function WebTop() {
   )
 }
 
-function Sent() {
+/** The rows of the screen, with the name the user knows: the standalone skill's title, or the skill and its plugin. */
+function useRows() {
   const i18n = useI18n()
-  const { t, relDay } = i18n
-  const a = useActions()
   const web = useUi((st) => st.web)
   const entries = useUi((st) => st.scan.entries)
   const byId = useUi((st) => st.byId)
-  if (!web.length)
-    return (
-      <Empty>
-        <p>{t('web.none')}</p>
-      </Empty>
-    )
+  const rows = webRows(entries, web)
+  const itemName = (r: WebRow) => (r.entry ? nameOf(r.entry, entries, byId, i18n) : web.find((w) => w.key === r.key)?.name || r.key)
+  const label = (r: WebRow) => (r.entry?.source === 'skill' ? itemName(r) : r.name)
+  return { rows, label, itemName, locale: i18n.locale }
+}
+
+/** The guide in place, under the row that was just sent (R10). */
+function Guide({ row }: { row: WebRow }) {
+  const { t } = useI18n()
+  const a = useActions()
+  const g = useUi((st) => st.webGuide)
+  if (!g) return null
+  return (
+    <div role="row" className={s.guide}>
+      <div role="cell" aria-label={t('web.guideH')}>
+        <b>{t('web.guideH')}</b>
+        <GuideSteps />
+        <PathToPaste path={g.file} copied={g.copied} />
+        <div className={s.guideActs}>
+          <Button small variant="pri" icon="check" onClick={() => void a.webMarkSent(row.key, [row.name])}>
+            {t('web.markSent')}
+          </Button>
+          <ExternalLink href={CLAUDE_SKILLS_URL} className={linkButtonClass()}>
+            <Icon name="ext" />
+            {t('web.openAgain')}
+          </ExternalLink>
+          <Button small variant="ghost" onClick={a.closeWebGuide}>
+            {t('web.later')}
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ToSend() {
+  const { t, lab, relDay } = useI18n()
+  const a = useActions()
+  const guide = useUi((st) => st.webGuide)
+  const { rows, label, itemName, locale } = useRows()
+  const list = toSend(rows, label, locale)
+  const keys = [...new Set(list.map((r) => r.key))]
   return (
     <>
+      <SectionHeader
+        title={t('web.todoH')}
+        sub={t('web.todoSub')}
+        action={
+          list.length > 1 && (
+            <Button small variant="pri" icon="up" onClick={() => void a.webSendMany(keys)}>
+              {t('web.sendAll', list.length)}
+            </Button>
+          )
+        }
+      />
+      {!list.length ? (
+        <Empty>
+          <p>{t(rows.length ? 'web.allSent' : 'web.noneAvail')}</p>
+        </Empty>
+      ) : (
+        <Table>
+          {list.map((r) => {
+            const open = guide?.key === r.key && guide.name === r.name
+            const changed = r.state === 'changed'
+            const what = r.entry!.source === 'plugin' ? t('web.ofPlugin', itemName(r)) : r.entry!.kind === 'folder' ? t('k.folder') : lab('tipos', r.entry!.kind)
+            return [
+              <Row key={r.key + '\n' + r.name} variant="web">
+                <div className={cell.nm}>
+                  <b>
+                    {label(r)}
+                    <OffTag off={r.entry!.enabled === false} />
+                    {changed && (
+                      <>
+                        {' '}
+                        <Pill tone="up" title={t('web.changedTip')}>
+                          {t('web.changed')}
+                        </Pill>
+                      </>
+                    )}
+                  </b>
+                  <small>
+                    {what}
+                    {changed && r.file?.sentAt ? ' · ' + t('web.sentWhen', relDay(r.file.sentAt)) : r.state === 'new' ? ' · ' + t('web.ready') : ''}
+                  </small>
+                </div>
+                <div className={cell.acts}>
+                  <Button small variant={changed ? 'pri' : undefined} icon={changed ? 'refresh' : 'up'} title={changed ? t('web.changedTip') : undefined} onClick={() => void a.webSend(r.key, r.name)}>
+                    {changed ? t('web.sendAgain') : t('web.send')}
+                  </Button>
+                  {r.state === 'new' && !open && (
+                    <Button small variant="ghost" icon="check" onClick={() => void a.webMarkSent(r.key, [r.name])}>
+                      {t('web.markSent')}
+                    </Button>
+                  )}
+                </div>
+              </Row>,
+              open && <Guide key={'guide\n' + r.key + '\n' + r.name} row={r} />,
+            ]
+          })}
+        </Table>
+      )}
+    </>
+  )
+}
+
+function InClaude() {
+  const { t, relDay } = useI18n()
+  const a = useActions()
+  const { rows, label, itemName, locale } = useRows()
+  const list = inClaude(rows).sort((x, y) => label(x).localeCompare(label(y), locale))
+  return (
+    <>
+      <SectionHeader title={t('web.sentH')} sub={t('web.sentSub')} />
+      {!list.length ? (
+        <Empty>
+          <p>{t('web.none')}</p>
+        </Empty>
+      ) : (
+        <>
+          <Table>
+            {list.map((r) => (
+              <Row key={r.key + '\n' + r.name} variant="web">
+                <div className={cell.nm}>
+                  <b>
+                    {label(r)}
+                    <OffTag off={r.entry?.enabled === false} />
+                  </b>
+                  <small>
+                    {[
+                      r.entry?.source === 'plugin' || (!r.entry && r.name !== itemName(r)) ? t('web.ofPlugin', itemName(r)) : null,
+                      r.file?.sentAt ? t('web.sentWhen', relDay(r.file.sentAt)) : t('web.notSent'),
+                      r.entry ? null : t('web.gone'),
+                      r.file ? fileName(r.file.file) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                </div>
+                <div className={cell.acts}>
+                  {r.file && (
+                    <Button small icon="folder" onClick={() => a.open({ reveal: r.file!.file })}>
+                      {t('web.show')}
+                    </Button>
+                  )}
+                  <Button small variant="ghost" onClick={() => void a.webForget(r.key, r.name)}>
+                    {t('web.forget')}
+                  </Button>
+                </div>
+              </Row>
+            ))}
+          </Table>
+          <Note>{t('web.removeNote')}</Note>
+        </>
+      )}
+    </>
+  )
+}
+
+/** Installed connectors: one on the internet can be added in Claude.ai by its address; a local one only runs here (R22). */
+function Connectors() {
+  const i18n = useI18n()
+  const { t } = i18n
+  const a = useActions()
+  const entries = useUi((st) => st.scan.entries)
+  const byId = useUi((st) => st.byId)
+  const list = entries.filter((e) => e.source === 'mcp')
+  if (!list.length) return null
+  return (
+    <>
+      <SectionHeader title={t('web.conH')} sub={t('web.conSub')} />
       <Table>
-        {web.map((w) => {
-          const e = entries.find((x) => x.key === w.key)
-          const first = w.files?.[0]
+        {list.map((e) => {
+          const url = remoteConnectorUrl(e)
           return (
-            <Row key={w.key} variant="web">
+            <Row key={e.key} variant="web">
               <div className={cell.nm}>
-                <b>
-                  {e ? nameOf(e, entries, byId, i18n) : w.name}
-                  <OffTag off={e?.enabled === false} />
-                </b>
-                <small>
-                  {(w.files || []).map((f) => f.name).join(', ')} · {t('web.when', relDay(w.at))}
-                </small>
+                <b>{nameOf(e, entries, byId, i18n)}</b>
+                <small>{url ? url : t('web.conLocal')}</small>
               </div>
               <div className={cell.acts}>
-                {e && (
-                  <Button small icon="refresh" title={t('web.regenTip')} onClick={() => void a.webExport(w.key)}>
-                    {t('web.regen')}
-                  </Button>
+                {url && (
+                  <>
+                    <Button small icon="copy" onClick={() => void a.copy(url)}>
+                      {t('web.copyUrl')}
+                    </Button>
+                    <ExternalLink href={CLAUDE_CONNECTORS_URL} className={linkButtonClass()}>
+                      <Icon name="ext" />
+                      {t('web.openConnectors')}
+                    </ExternalLink>
+                  </>
                 )}
-                {first && (
-                  <Button small icon="folder" onClick={() => a.open({ reveal: first.file })}>
-                    {t('web.show')}
-                  </Button>
-                )}
-                <Button small variant="ghost" onClick={() => void a.webForget(w.key)}>
-                  {t('web.forget')}
-                </Button>
               </div>
             </Row>
           )
         })}
       </Table>
-      <Note>{t('web.removeNote')}</Note>
+      <Note>{t('web.conHow')}</Note>
     </>
   )
 }
 
-function Available() {
-  const i18n = useI18n()
-  const { t, lab, locale } = i18n
-  const a = useActions()
-  const web = useUi((st) => st.web)
-  const entries = useUi((st) => st.scan.entries)
-  const byId = useUi((st) => st.byId)
-  const sent = new Set(web.map((w) => w.key))
-  const name = (key: string) => nameOf(entries.find((e) => e.key === key)!, entries, byId, i18n)
-  const avail = entries.filter((e) => webSkills(e) && !sent.has(e.key)).sort((x, y) => name(x.key).localeCompare(name(y.key), locale))
-  if (!avail.length)
-    return (
-      <Empty>
-        <p>{t(web.length ? 'web.allSent' : 'web.noneAvail')}</p>
-      </Empty>
-    )
-  return (
-    <Table>
-      {avail.map((e) => (
-        <Row key={e.key} variant="web">
-          <div className={cell.nm}>
-            <b>
-              {name(e.key)}
-              <OffTag off={e.enabled === false} />
-            </b>
-            <small>
-              {e.kind === 'folder' ? t('k.folder') : lab('tipos', e.kind)} · {t('web.nSkills', webSkills(e))}
-            </small>
-          </div>
-          <div className={cell.acts}>
-            <Button small variant="pri" icon="up" onClick={() => void a.webExport(e.key)}>
-              {t('web.gen')}
-            </Button>
-          </div>
-        </Row>
-      ))}
-    </Table>
-  )
-}
-
-/** "Na web": generates the .zip of each skill to send once to Claude.ai. */
+/** "Na web": sends each skill to Claude.ai with as few steps as Claude.ai allows. */
 export function WebBody() {
-  const { t, tl } = useI18n()
+  const { t } = useI18n()
   return (
     <>
       <Card className={s.how}>
         <b>{t('web.howH')}</b>
-        <p style={{ color: 'var(--muted)' }}>{t('web.intro')}</p>
-        <ol>
-          {[1, 2, 3].map((n) => (
-            <li key={n}>{tl('web.step' + n)}</li>
-          ))}
-        </ol>
+        <p>{t('web.why')}</p>
         <Note>{t('web.mcpNote')}</Note>
       </Card>
-      <SectionHeader title={t('web.sentH')} sub={t('web.sentSub')} />
-      <Sent />
-      <SectionHeader title={t('web.availH')} sub={t('web.availSub')} />
-      <Available />
+      <ToSend />
+      <InClaude />
+      <Connectors />
     </>
   )
 }

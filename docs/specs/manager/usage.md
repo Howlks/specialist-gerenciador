@@ -40,7 +40,7 @@ R18. The tool name does not separate the plugin from the server: two installed p
 - `apps/manager/src/agent/claude.ts:165` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:154` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:43` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
-- `apps/manager/src/interface/src/state/actions.ts:190` — "Desativar todos" (disable all) (R14); `:280` — `loadTokens` (R13)
+- `apps/manager/src/interface/src/state/actions.ts:190` — "Desativar todos" (disable all) (R14); `:334` — `loadTokens` (R13)
 
 ## Tests
 

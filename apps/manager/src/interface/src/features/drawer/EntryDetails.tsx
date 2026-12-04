@@ -7,6 +7,7 @@ import { sourceLine, statusOf, usageOf, webSkills } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { VersionActions } from '../versions/Versions'
 import { webBoxClass } from '../web/WebScreen'
+import { webSummary } from '../web/rows'
 import s from './Details.module.css'
 
 const STATUS_CLASS: Partial<Record<ItemStatus, string>> = { atualizar: s.up, descontinuado: s.dead, parado: s.stale, atualizado: s.ok }
@@ -24,6 +25,7 @@ export function EntryDetails({ entry: e, hasItem }: { entry: Entry; hasItem: boo
   const t30 = useUi((st) => st.usage?.[30])
   const tokens = useUi((st) => st.details[e.key]?.tokens)
   const sent = useUi((st) => st.web.find((w) => w.key === e.key))
+  const web = webSummary(e, sent)
   const st = statusOf(scan, e)
   const info = scan.statuses[e.key]
   const u = usageOf(e, t30, scan.entries)
@@ -98,12 +100,15 @@ export function EntryDetails({ entry: e, hasItem }: { entry: Entry; hasItem: boo
           <p className={s.small} style={{ fontSize: 13 }}>
             {t('web.drawerTxt')}
           </p>
-          {sent && <Note icon="check">{t('web.sentAt', relDay(sent.at))}</Note>}
-          <ActionsRow>
-            <Button variant={sent ? undefined : 'pri'} icon={sent ? 'refresh' : 'up'} onClick={() => void a.webExport(e.key)}>
-              {sent ? t('web.regen') : t('web.gen')}
-            </Button>
-          </ActionsRow>
+          {web.lastSent && <Note icon="check">{t('web.sentAt', relDay(web.lastSent))}</Note>}
+          {web.changed && <Note icon="alert">{t('web.changedTip')}</Note>}
+          {web.pending > 0 && (
+            <ActionsRow>
+              <Button variant="pri" icon={web.changed ? 'refresh' : 'up'} onClick={() => void a.webSendMany([e.key])}>
+                {web.changed ? t('web.sendAgain') : t('web.send')}
+              </Button>
+            </ActionsRow>
+          )}
         </div>
       )}
     </>

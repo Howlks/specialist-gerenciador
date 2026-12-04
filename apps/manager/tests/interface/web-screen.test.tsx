@@ -1,37 +1,204 @@
 /** @vitest-environment jsdom */
-// "Na web" screen: a skill or plugin disabled on this PC is still offered for the web, with the disabled mark (on-the-web.md R14).
-import { cleanup, render, screen, within } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
-import type { Entry } from '../../src/shared/types'
+// "Na web" screen (on-the-web.md): the disabled mark (R14), "Enviar para o Claude.ai" with the guide in place (R10),
+// "Já enviei" (R19), "Mudou desde o envio" (R20), "Enviar todas" (R21) and the connectors (R22), in both languages.
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import type { Entry, OS, WebFile, WebRecord } from '../../src/shared/types'
 import { createDemoApi } from '../../src/interface/src/api/demo'
+import { CLAUDE_CONNECTORS_URL, CLAUDE_SKILLS_URL, remoteConnectorUrl } from '../../src/interface/src/lib/claude-web'
+import { ModalRoot } from '../../src/interface/src/features/modals/ModalRoot'
 import { WebBody } from '../../src/interface/src/features/web/WebScreen'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
+import { en, pt } from '../../src/interface/src/i18n'
 
 afterEach(cleanup)
 
 const can = { toggle: true, update: false, remove: true, open: true }
-const skill = (id: string, enabled: boolean): Entry => ({ key: 'skill:' + id, source: 'skill', id, name: id, itemId: null, kind: 'skill', enabled, can })
+const skill = (id: string, enabled = true): Entry => ({ key: 'skill:' + id, source: 'skill', id, name: id, itemId: null, kind: 'skill', enabled, can, path: '/home/u/.claude/skills/' + id })
+const plugin = (id: string, skills: string[]): Entry => ({ key: 'plugin:' + id, source: 'plugin', id, name: id, itemId: null, kind: 'plugin', enabled: true, can, inventory: { skills, commands: [], agents: [], mcp: [] } })
+const FOLDER = '/home/u/SpecialistAgent/Para a web'
+const zip = (name: string, extra: Partial<WebFile> = {}): WebFile => ({ name, file: `${FOLDER}/${name}.zip`, size: 2048, hash: 'h-' + name, ...extra })
 
-test('a disabled skill shows in both lists with the disabled mark, and an enabled one without it (R14)', async () => {
+/** An agent in memory: webExport builds every skill of the item, webMarkSent marks them; the calls are recorded. */
+async function setup({ lang = 'pt' as 'pt' | 'en', os = 'win' as OS, entries = [] as Entry[], web = [] as WebRecord[], copyOk = true } = {}) {
+  const demo = createDemoApi()
+  const boot = await demo.boot()
+  let records = web.map((w) => ({ ...w, files: w.files.map((f) => ({ ...f })) }))
+  const skillsOf = (e: Entry) => (e.source === 'skill' ? [e.id] : e.inventory?.skills || [])
+  const api = {
+    ...demo,
+    webList: vi.fn(async () => records),
+    webExport: vi.fn(async (key: string) => {
+      const e = entries.find((x) => x.key === key)
+      if (!e) return { ok: false as const, code: 'no-item' as const }
+      const before = records.find((r) => r.key === key)
+      // The agent keeps the upload mark; the content did not change here, so a sent skill stays sent.
+      const files = skillsOf(e).map((n) => before?.files.find((f) => f.name === n && f.sentAt) || { ...zip(n), state: 'new' as const })
+      records = [{ key, name: e.name, itemId: null, files, at: '2026-12-01' }, ...records.filter((r) => r.key !== key)]
+      return { ok: true as const, files, folder: FOLDER }
+    }),
+    webMarkSent: vi.fn(async (key: string, names: string[], on: boolean) => {
+      records = records.map((r) => (r.key !== key ? r : { ...r, files: r.files.map((f) => (names.includes(f.name) && on ? { ...f, sentAt: '2026-12-04', state: 'sent' as const } : f)) }))
+      return records
+    }),
+    copy: vi.fn(async (_text: string) => copyOk),
+    open: vi.fn(async (_target: unknown) => true),
+  }
+  const base = initialState(boot)
+  const store = createStore({ ...base, lang, os, view: 'web', scan: { ...base.scan, entries }, web: records })
+  render(
+    <AppProvider store={store} api={api as never}>
+      <WebBody />
+      <ModalRoot />
+    </AppProvider>,
+  )
+  return { api, store, T: lang === 'pt' ? pt : en }
+}
+
+const rowOf = (name: string) => screen.getByText(name).closest('[role="row"]') as HTMLElement
+
+test('a disabled skill is still offered with the disabled mark, in both languages (R14)', async () => {
   for (const lang of ['pt', 'en'] as const) {
-    const api = createDemoApi()
-    const base = initialState(await api.boot())
-    const entries = [skill('desligada', false), skill('ligada', true), skill('levada', false)]
-    const web = [{ key: 'skill:levada', name: 'levada', at: new Date().toISOString(), files: [] }]
-    const store = createStore({ ...base, lang, scan: { ...base.scan, entries }, web: web as never })
-    render(
-      <AppProvider store={store} api={api}>
-        <WebBody />
-      </AppProvider>,
-    )
+    const entries = [skill('desligada', false), skill('ligada'), skill('levada', false)]
+    const web = [{ key: 'skill:levada', name: 'levada', itemId: null, at: '2026-12-01', files: [zip('levada', { sentAt: '2026-12-01', state: 'sent' })] }]
+    const { T } = await setup({ lang, entries, web })
     const mark = lang === 'pt' ? 'desativado' : 'disabled'
-    const row = (name: string) => screen.getByText(name).closest('b') as HTMLElement
-    expect(within(row('desligada')).getByText(mark).getAttribute('title')).toMatch(lang === 'pt' ? /outra conta/ : /separate account/)
-    expect(within(row('levada')).getByText(mark)).toBeTruthy()
-    expect(within(row('ligada')).queryByText(mark)).toBeNull()
-    // The disabled one is still offered: it has the build button like the others.
-    expect(screen.getAllByRole('button', { name: lang === 'pt' ? /Gerar arquivo/ : /Build file/ }).length).toBe(2)
+    const name = (n: string) => screen.getByText(n).closest('b') as HTMLElement
+    expect(within(name('desligada')).getByText(mark).getAttribute('title')).toMatch(lang === 'pt' ? /outra conta/ : /separate account/)
+    expect(within(name('levada')).getByText(mark)).toBeTruthy()
+    expect(within(name('ligada')).queryByText(mark)).toBeNull()
+    // The disabled one has the send button like the enabled one; the sent one is in "Já no Claude.ai".
+    expect(screen.getAllByRole('button', { name: T['web.send'] as string }).length).toBe(2)
+    expect(screen.getByText(T['web.sentH'] as string)).toBeTruthy()
     cleanup()
+  }
+})
+
+test('"Enviar para o Claude.ai": builds, copies the full path, opens the skills page and the file, and shows the guide in place (R10)', async () => {
+  for (const [lang, os] of [['pt', 'win'], ['en', 'mac'], ['pt', 'linux']] as const) {
+    const { api, store, T } = await setup({ lang, os, entries: [skill('revisar')] })
+    fireEvent.click(within(rowOf('revisar')).getByRole('button', { name: T['web.send'] as string }))
+    await waitFor(() => expect(screen.getByText(T['web.guideH'] as string)).toBeTruthy())
+    const path = `${FOLDER}/revisar.zip`
+    expect(api.webExport).toHaveBeenCalledWith('skill:revisar')
+    expect(api.copy).toHaveBeenCalledWith(path)
+    expect(api.open.mock.calls.map((c) => c[0])).toEqual([{ url: CLAUDE_SKILLS_URL }, { reveal: path }])
+    // The copy comes before anything opens: after that, the window loses the focus and the browser refuses to copy.
+    expect(api.copy.mock.invocationCallOrder[0]!).toBeLessThan(api.open.mock.invocationCallOrder[0]!)
+    // The steps for this system, the path and "Já enviei".
+    expect(screen.getByText(T['web.g1'] as string)).toBeTruthy()
+    expect(screen.getByText(T[os === 'mac' ? 'web.g2mac' : 'web.g2win'] as string)).toBeTruthy()
+    expect(screen.getByText(os === 'mac' ? /Cmd\+Shift\+G/ : /Ctrl\+V/)).toBeTruthy()
+    expect(screen.getByText(T['web.copied'] as string)).toBeTruthy()
+    expect(screen.getByText(path)).toBeTruthy()
+    const guide = screen.getByRole('cell', { name: T['web.guideH'] as string })
+    fireEvent.click(within(guide).getByRole('button', { name: T['web.markSent'] as string }))
+    await waitFor(() => expect(store.get().webGuide).toBeNull())
+    expect(api.webMarkSent).toHaveBeenCalledWith('skill:revisar', ['revisar'], true)
+    // Sent: the row moves to "Já no Claude.ai".
+    await waitFor(() => expect(within(rowOf('revisar')).getByRole('button', { name: T['web.forget'] as string })).toBeTruthy())
+    cleanup()
+  }
+})
+
+test('when the browser refuses the copy, the guide says so and offers "Copiar caminho" (R10)', async () => {
+  const { api, T } = await setup({ entries: [skill('revisar')], copyOk: false })
+  fireEvent.click(screen.getByRole('button', { name: T['web.send'] as string }))
+  await waitFor(() => expect(screen.getByText(T['web.copyFail'] as string)).toBeTruthy())
+  fireEvent.click(screen.getByRole('button', { name: T['web.copyPath'] as string }))
+  await waitFor(() => expect(api.copy).toHaveBeenCalledTimes(2))
+  expect(api.copy).toHaveBeenLastCalledWith(`${FOLDER}/revisar.zip`)
+})
+
+test('without the window key nothing is copied or opened (R12)', async () => {
+  const { api, T, store } = await setup({ entries: [skill('revisar')] })
+  api.webExport.mockResolvedValueOnce(null as never)
+  fireEvent.click(screen.getByRole('button', { name: T['web.send'] as string }))
+  await waitFor(() => expect(api.webExport).toHaveBeenCalled())
+  expect(api.copy).not.toHaveBeenCalled()
+  expect(api.open).not.toHaveBeenCalled()
+  expect(store.get().webGuide).toBeNull()
+})
+
+test('"Enviar todas (n)": builds every pending item, copies the folder, opens it and the skills page, and lists one "Já enviei" per file (R21)', async () => {
+  for (const lang of ['pt', 'en'] as const) {
+    const entries = [skill('a'), plugin('p@m', ['b', 'c'])]
+    const web = [{ key: 'plugin:p@m', name: 'p', itemId: null, at: '2026-11-01', files: [zip('c', { sentAt: '2026-11-01', state: 'sent' })] }]
+    const { api, T } = await setup({ lang, entries, web })
+    // a and b are pending; c is already in Claude.ai.
+    fireEvent.click(screen.getByRole('button', { name: (T['web.sendAll'] as (n: number) => string)(2) }))
+    const dialog = await screen.findByRole('dialog')
+    expect(api.webExport.mock.calls.map((c) => c[0]).sort()).toEqual(['plugin:p@m', 'skill:a'])
+    expect(api.copy).toHaveBeenCalledWith(FOLDER)
+    expect(api.open.mock.calls.map((c) => c[0])).toEqual([{ url: CLAUDE_SKILLS_URL }, { path: FOLDER }])
+    expect(within(dialog).getByText(T['web.copiedFolder'] as string)).toBeTruthy()
+    expect(within(dialog).getByText(T['web.g3Many'] as string)).toBeTruthy()
+    const items = within(dialog).getAllByRole('listitem').filter((li) => li.textContent?.includes('.zip'))
+    expect(items.map((li) => within(li).getByText(/\.zip$/).textContent).sort()).toEqual(['a.zip', 'b.zip'])
+    fireEvent.click(within(items.find((li) => li.textContent?.includes('b.zip'))!).getByRole('button', { name: T['web.markSent'] as string }))
+    await waitFor(() => expect(api.webMarkSent).toHaveBeenCalledWith('plugin:p@m', ['b'], true))
+    await waitFor(() => expect(within(dialog).getByText(T['web.sentOk'] as string)).toBeTruthy())
+    cleanup()
+  }
+})
+
+test('a skill that changed since the upload goes to the top with "Mudou desde o envio" and "Enviar de novo" (R20)', async () => {
+  for (const lang of ['pt', 'en'] as const) {
+    const entries = [skill('alfa'), skill('zeta')]
+    const web = [{ key: 'skill:zeta', name: 'zeta', itemId: null, at: '2026-11-01', files: [zip('zeta', { sentAt: '2026-11-01', sentHash: 'old', state: 'changed' })] }]
+    const { T } = await setup({ lang, entries, web })
+    const todo = screen.getAllByRole('table')[0]!
+    const names = within(todo)
+      .getAllByRole('row')
+      .map((r) => r.querySelector('b')?.firstChild?.textContent)
+    expect(names).toEqual(['zeta', 'alfa'])
+    const row = rowOf('zeta')
+    expect(within(row).getByText(T['web.changed'] as string).closest('[title]')?.getAttribute('title')).toBe(T['web.changedTip'])
+    expect(within(row).getByRole('button', { name: T['web.sendAgain'] as string })).toBeTruthy()
+    cleanup()
+  }
+})
+
+test('connectors: an online one copies its address and opens the Claude.ai connectors; a local one says it only runs here (R22)', async () => {
+  for (const lang of ['pt', 'en'] as const) {
+    const mcp = (id: string, transport: string, description: string): Entry => ({ key: 'mcp:' + id, source: 'mcp', id, name: id, itemId: null, kind: 'mcp', enabled: true, transport, description, can })
+    const entries = [mcp('supabase', 'http', 'https://mcp.supabase.com/mcp'), mcp('playwright', 'stdio', 'npx @playwright/mcp@latest')]
+    const { api, T } = await setup({ lang, entries })
+    fireEvent.click(within(rowOf('supabase')).getByRole('button', { name: T['web.copyUrl'] as string }))
+    await waitFor(() => expect(api.copy).toHaveBeenCalledWith('https://mcp.supabase.com/mcp'))
+    expect(within(rowOf('supabase')).getByRole('link', { name: T['web.openConnectors'] as string }).getAttribute('href')).toBe(CLAUDE_CONNECTORS_URL)
+    expect(within(rowOf('playwright')).getByText(T['web.conLocal'] as string)).toBeTruthy()
+    expect(within(rowOf('playwright')).queryByRole('button')).toBeNull()
+    cleanup()
+  }
+})
+
+test('only an https address on a public host counts as an online connector (R22)', () => {
+  const at = (transport: string, description: string) => remoteConnectorUrl({ source: 'mcp', transport, description })
+  expect(at('http', 'https://mcp.supabase.com/mcp')).toBe('https://mcp.supabase.com/mcp')
+  expect(at('sse', 'https://example.com/sse')).toBe('https://example.com/sse')
+  for (const local of ['http://127.0.0.1:9876', 'https://localhost:3000/mcp', 'https://192.168.0.10/mcp', 'https://10.0.0.2/mcp', 'https://172.20.1.1/mcp', 'https://[::1]/mcp', 'https://pc.local/mcp', 'https://intranet/mcp', 'http://mcp.example.com/mcp'])
+    expect(at('http', local), local).toBeNull()
+  expect(at('stdio', 'https://example.com/mcp')).toBeNull()
+  expect(remoteConnectorUrl({ source: 'plugin', transport: 'http', description: 'https://example.com/mcp' })).toBeNull()
+})
+
+test('every "Na web" text exists in Portuguese and in English, and the Claude.ai menus keep their names', () => {
+  const keys = Object.keys(pt).filter((k) => k.startsWith('web.'))
+  for (const k of keys) {
+    const p = pt[k as keyof typeof pt]
+    const e = en[k as keyof typeof en]
+    expect(typeof e, k).toBe(typeof p)
+    const text = (v: unknown) => (typeof v === 'function' ? (v as (x: unknown) => string)(2) : String(v))
+    expect(text(e).length, k).toBeGreaterThan(0)
+  }
+  expect(Object.keys(en).filter((k) => k.startsWith('web.')).sort()).toEqual(keys.sort())
+  for (const T of [pt, en]) {
+    expect(T['web.g1']).toMatch(/\+ › Create skill › Upload a skill/)
+    expect(T['web.why']).toMatch(/Claude\.ai/)
+    expect(T['web.g2mac']).toMatch(/Cmd\+Shift\+G/)
+    expect(T['web.g2win']).toMatch(/Ctrl\+V/)
+    expect(T['web.conHow']).toMatch(/\+ Add › Add custom connector/)
   }
 })

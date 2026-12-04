@@ -268,22 +268,29 @@ export function createRpc(d: RpcDeps) {
       return isSetupCode(t) ? decodeCode(t).filter((id) => c.index.byId[id]) : null
     },
     dismissRequest: async () => (c.pendingRequest = null),
-    // Taking skills to the web: generates the .zip to upload on Claude.ai and keeps the list
-    webList: async () => c.web.list(),
+    // Taking skills to the web: generates the .zip to upload on Claude.ai and keeps the list, with what changed since the upload
+    webList: async () => c.web.list(c.entryByKey),
     webExport: async (key) => {
       inWindow(null)
       const e = c.entryByKey(text(key))
       if (!e) return { ok: false, code: 'no-item' }
-      const r = c.web.exportSkills(e)
+      // Only builds again what is missing or out of date: the .zip the user may be uploading right now stays as it is.
+      const r = c.web.exportSkills(e, { onlyIfStale: true })
       if (r.ok) account.webSent(r.files.map((f) => `${e.key}/${f.name}`), e.itemId, true)
       return r
     },
-    webForget: async (key) => {
+    webMarkSent: async (key, names, on) => {
+      inWindow(null)
+      return c.web.markSent(text(key), stringList(names), yes(on), c.entryByKey)
+    },
+    webForget: async (key, name) => {
       inWindow(null)
       const k = text(key)
+      const only = name == null ? null : text(name, 200)
       const before = c.web.get(k)
-      const list = c.web.forget(k)
-      if (before) account.webSent(before.files.map((f) => `${before.key}/${f.name}`), before.itemId, false)
+      const list = c.web.forget(k, only, c.entryByKey)
+      const gone = (before?.files || []).filter((f) => !only || f.name === only)
+      if (before && gone.length) account.webSent(gone.map((f) => `${before.key}/${f.name}`), before.itemId, false)
       return list
     },
     updateCheck: async () => selfUpdate.check(),
