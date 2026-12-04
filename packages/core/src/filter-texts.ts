@@ -8,26 +8,26 @@ export type Lang = 'pt' | 'en'
 const pick = (p: Pair, lang: Lang) => (lang === 'en' ? p[1] : p[0])
 
 const GROUPS: Record<Facet, Pair> = {
-  estado: ['No meu computador', 'On my computer'],
-  tipo: ['Tipo', 'Kind'],
-  alvo: ['Funciona com', 'Works with'],
-  uso: ['Para que serve', 'Use case'],
+  status: ['No meu computador', 'On my computer'],
+  kind: ['Tipo', 'Kind'],
+  target: ['Funciona com', 'Works with'],
+  use: ['Para que serve', 'Use case'],
   env: ['Onde funciona', 'Where it runs'],
   cat: ['Categoria', 'Category'],
-  so: ['Sistema', 'Operating system'],
+  os: ['Sistema', 'Operating system'],
   gpu: ['Placa de vídeo', 'Graphics card'],
-  seg: ['Segurança', 'Security'],
-  midia: ['Vídeo e prévia', 'Video and preview'],
-  licenca: ['Licença', 'License'],
-  linguagem: ['Linguagem do código', 'Code language'],
-  tamanho: ['Tamanho para baixar', 'Download size'],
-  rede: ['Internet', 'Internet'],
-  acesso: ['Conta ou chave', 'Account or key'],
+  security: ['Segurança', 'Security'],
+  media: ['Vídeo e prévia', 'Video and preview'],
+  license: ['Licença', 'License'],
+  language: ['Linguagem do código', 'Code language'],
+  size: ['Tamanho para baixar', 'Download size'],
+  network: ['Internet', 'Internet'],
+  access: ['Conta ou chave', 'Account or key'],
 }
 
 const VALUE_LABELS: Partial<Record<Facet, Record<string, Pair>>> = {
-  estado: { instalado: ['Instalado', 'Installed'], nao: ['Não instalado', 'Not installed'], atualizar: ['Com atualização', 'Update available'] },
-  alvo: {
+  status: { instalado: ['Instalado', 'Installed'], nao: ['Não instalado', 'Not installed'], atualizar: ['Com atualização', 'Update available'] },
+  target: {
     'claude-code': ['Claude Code', 'Claude Code'],
     'claude-app': ['Claude no navegador', 'Claude in the browser'],
     cursor: ['Cursor', 'Cursor'],
@@ -35,7 +35,7 @@ const VALUE_LABELS: Partial<Record<Facet, Record<string, Pair>>> = {
     chatgpt: ['ChatGPT', 'ChatGPT'],
     outra: ['Sozinho ou com outra IA', 'On its own or another AI'],
   },
-  uso: {
+  use: {
     codigo: ['Programação', 'Coding'],
     web: ['Sites e design', 'Web and design'],
     video: ['Vídeo', 'Video'],
@@ -47,7 +47,7 @@ const VALUE_LABELS: Partial<Record<Facet, Record<string, Pair>>> = {
     seguranca: ['Segurança', 'Security'],
     automacao: ['Automação', 'Automation'],
   },
-  so: { win: ['Windows', 'Windows'], mac: ['Mac', 'Mac'], linux: ['Linux', 'Linux'] },
+  os: { win: ['Windows', 'Windows'], mac: ['Mac', 'Mac'], linux: ['Linux', 'Linux'] },
   gpu: {
     nvidia: ['NVIDIA', 'NVIDIA'],
     amd: ['AMD', 'AMD'],
@@ -56,12 +56,12 @@ const VALUE_LABELS: Partial<Record<Facet, Record<string, Pair>>> = {
     cpu: ['Roda sem placa', 'Runs without a GPU'],
     nenhuma: ['Não usa placa', 'No GPU needed'],
   },
-  seg: { ok: ['Analisado', 'Analyzed'], atencao: ['Atenção', 'Caution'], risco: ['Risco', 'Risk'] },
-  midia: { video: ['Tem vídeo', 'Has a video'], 'video-pt': ['Vídeo em português', 'Video in Portuguese'], 'video-en': ['Vídeo em inglês', 'Video in English'], previa: ['Tem prévia', 'Has a preview'] },
-  licenca: { NOASSERTION: ['Outra licença', 'Other license'] },
-  tamanho: { ate10: ['Até 10 MB', 'Up to 10 MB'], ate100: ['10 a 100 MB', '10 to 100 MB'], ate1g: ['100 MB a 1 GB', '100 MB to 1 GB'], mais1g: ['Mais de 1 GB', 'Over 1 GB'] },
-  rede: { online: ['Precisa de internet', 'Needs internet'], offline: ['Funciona sem internet', 'Works offline'] },
-  acesso: {
+  security: { ok: ['Analisado', 'Analyzed'], atencao: ['Atenção', 'Caution'], risco: ['Risco', 'Risk'] },
+  media: { video: ['Tem vídeo', 'Has a video'], 'video-pt': ['Vídeo em português', 'Video in Portuguese'], 'video-en': ['Vídeo em inglês', 'Video in English'], previa: ['Tem prévia', 'Has a preview'] },
+  license: { NOASSERTION: ['Outra licença', 'Other license'] },
+  size: { upto10: ['Até 10 MB', 'Up to 10 MB'], upto100: ['10 a 100 MB', '10 to 100 MB'], upto1g: ['100 MB a 1 GB', '100 MB to 1 GB'], over1g: ['Mais de 1 GB', 'Over 1 GB'] },
+  network: { online: ['Precisa de internet', 'Needs internet'], offline: ['Funciona sem internet', 'Works offline'] },
+  access: {
     livre: ['Sem conta', 'No account'],
     claude: ['Só a conta do Claude', 'Only a Claude account'],
     conta: ['Pede outra conta', 'Needs another account'],
@@ -71,34 +71,34 @@ const VALUE_LABELS: Partial<Record<Facet, Record<string, Pair>>> = {
 }
 
 const ORDER_LABELS: Record<SortOrder, Pair> = {
-  relevancia: ['Relevância', 'Relevance'],
-  estrelas: ['Mais estrelas', 'Most stars'],
-  atualizado: ['Atualizados há pouco', 'Recently updated'],
-  tamanho: ['Menores primeiro', 'Smallest first'],
-  nome: ['Nome (A a Z)', 'Name (A to Z)'],
+  relevance: ['Relevância', 'Relevance'],
+  stars: ['Mais estrelas', 'Most stars'],
+  updated: ['Atualizados há pouco', 'Recently updated'],
+  size: ['Menores primeiro', 'Smallest first'],
+  name: ['Nome (A a Z)', 'Name (A to Z)'],
   contrib: ['Mais contribuidores', 'Most contributors'],
-  novos: ['Mais novos', 'Newest'],
+  newest: ['Mais novos', 'Newest'],
 }
 
 const TEXTS = {
-  filtros: ['Filtros', 'Filters'],
-  limpar: ['Limpar tudo', 'Clear all'],
-  copiar: ['Copiar link do filtro', 'Copy filter link'],
-  copiado: ['Link do filtro copiado', 'Filter link copied'],
-  ordem: ['Ordenar por', 'Sort by'],
-  cabe: ['Roda no meu PC', 'Runs on my PC'],
-  cabeDica: ['Memória, placa de vídeo e espaço em disco', 'Memory, graphics card and disk space'],
-  apoio: ['Aceita apoio', 'Accepts donations'],
-  novos: ['Mostrar projetos novos', 'Show new projects'],
-  estrelas: ['Estrelas', 'Stars'],
-  de: ['De', 'From'],
-  ate: ['Até', 'Up to'],
-  qualquer: ['Qualquer', 'Any'],
+  filters: ['Filtros', 'Filters'],
+  clear: ['Limpar tudo', 'Clear all'],
+  copy: ['Copiar link do filtro', 'Copy filter link'],
+  copied: ['Link do filtro copiado', 'Filter link copied'],
+  order: ['Ordenar por', 'Sort by'],
+  fits: ['Roda no meu PC', 'Runs on my PC'],
+  fitsHint: ['Memória, placa de vídeo e espaço em disco', 'Memory, graphics card and disk space'],
+  funding: ['Aceita apoio', 'Accepts donations'],
+  newProjects: ['Mostrar projetos novos', 'Show new projects'],
+  stars: ['Estrelas', 'Stars'],
+  from: ['De', 'From'],
+  upTo: ['Até', 'Up to'],
+  any: ['Qualquer', 'Any'],
   contrib: ['Contribuidores', 'Contributors'],
-  dias: ['Atualizado', 'Updated'],
-  qualquerData: ['Qualquer data', 'Any time'],
-  mais: ['Mais filtros', 'More filters'],
-  nenhum: ['Nada com esses filtros.', 'Nothing matches these filters.'],
+  days: ['Atualizado', 'Updated'],
+  anyTime: ['Qualquer data', 'Any time'],
+  more: ['Mais filtros', 'More filters'],
+  none: ['Nada com esses filtros.', 'Nothing matches these filters.'],
 } as const satisfies Record<string, Pair>
 
 export type FilterText = keyof typeof TEXTS
@@ -119,10 +119,10 @@ export const filterText = (k: FilterText, lang: Lang) => pick(TEXTS[k], lang)
 
 /** "Últimos 30 dias", "Último ano". */
 export function daysLabel(d: number, lang: Lang): string {
-  if (!d) return filterText('qualquerData', lang)
+  if (!d) return filterText('anyTime', lang)
   if (d === 365) return lang === 'en' ? 'Last year' : 'Último ano'
   return lang === 'en' ? `Last ${d} days` : `Últimos ${d} dias`
 }
 
 /** Every value with its own name has Portuguese and English (the test checks). */
-export const _forTests = { GRUPOS: GROUPS, VALORES: VALUE_LABELS, ORDENS: ORDER_LABELS, TEXTOS: TEXTS }
+export const _forTests = { GROUPS: GROUPS, VALUES: VALUE_LABELS, ORDERS: ORDER_LABELS, TEXTS: TEXTS }

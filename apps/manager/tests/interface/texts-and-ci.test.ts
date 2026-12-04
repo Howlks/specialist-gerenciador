@@ -25,8 +25,8 @@ describe('security seal', () => {
   })
 
   test('the seal filter, in core, says Analisado and Analyzed', () => {
-    expect(valueLabel('seg', 'ok', 'pt')).toBe('Analisado')
-    expect(valueLabel('seg', 'ok', 'en')).toBe('Analyzed')
+    expect(valueLabel('security', 'ok', 'pt')).toBe('Analisado')
+    expect(valueLabel('security', 'ok', 'en')).toBe('Analyzed')
   })
 })
 

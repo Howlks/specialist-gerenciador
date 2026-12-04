@@ -286,7 +286,7 @@ export function matchesSearch(m: CatalogItem, words: readonly string[], cat: Pic
   const hay = norm([m.id, m.name, m.repo, m.sub, m.what, kindLabel(m, cat), ...m.cats.map((k) => cat.categorias[k] || k)].join(' '))
   if (words.every((w) => hay.includes(norm(w)))) return true
   // Typo ("olama", "blendr"): the same rule as the search on the site and in the manager.
-  return createScorer(words.join(' '))({ nome: [], tags: [], texto: hay.split(/[^a-z0-9+#]+/).filter(Boolean) }) > 0
+  return createScorer(words.join(' '))({ name: [], tags: [], text: hay.split(/[^a-z0-9+#]+/).filter(Boolean) }) > 0
 }
 
 const squash = (s: unknown) => norm(s).replace(/[\s_-]+/g, '')

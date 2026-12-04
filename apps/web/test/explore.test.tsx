@@ -24,23 +24,23 @@ describe('Explore', () => {
     const n = Number(skill.textContent!.replace(/\D+/g, ''))
     fireEvent.click(skill)
     expect(count()).toBe(n)
-    expect(location.search).toContain('tipo=skill')
+    expect(location.search).toContain('kind=skill')
     // The other types keep their own count (they add up when checked).
     const plugin = within(group(/^Tipo$/)).getByRole('button', { name: /Plugin/ })
     fireEvent.click(plugin)
     expect(count()).toBeGreaterThan(n)
-    expect(location.search).toMatch(/tipo=skill%2Cplugin|tipo=skill,plugin/)
+    expect(location.search).toMatch(/kind=skill%2Cplugin|kind=skill,plugin/)
     fireEvent.click(within(group(/^Sistema$/)).getByRole('button', { name: /^Mac/ }))
-    expect(location.search).toContain('so=mac')
+    expect(location.search).toContain('os=mac')
     fireEvent.click(screen.getAllByRole('button', { name: 'Limpar tudo' })[0]!)
     expect(count()).toBe(before)
     expect(location.search).toBe('')
   })
 
   it('opens with the filter from the link and accepts typos in the search', async () => {
-    history.replaceState(null, '', '/explore?ia=cursor&novos=1')
+    history.replaceState(null, '', '/explore?ai=cursor&new=1')
     render(<Providers><Explore /></Providers>)
-    const withCursor = ITEM_ENTRIES.filter((e) => e.atr.alvo.includes('cursor')).length
+    const withCursor = ITEM_ENTRIES.filter((e) => e.attrs.target.includes('cursor')).length
     expect(count()).toBe(withCursor)
     expect(within(group(/^Funciona com$/)).getByRole('button', { name: /Cursor/, pressed: true })).toBeTruthy()
     act(() => history.replaceState(null, '', '/explore'))
@@ -50,35 +50,35 @@ describe('Explore', () => {
   })
 
   it('the filter saved in this browser comes back and also appears in the URL (the copied link shows the screen)', () => {
-    act(() => changeState((e) => ({ ...e, f: toSave({ ...emptyFilter(), f: { so: ['linux'] }, cabe: true }) })))
+    act(() => changeState((e) => ({ ...e, f: toSave({ ...emptyFilter(), f: { os: ['linux'] }, fits: true }) })))
     render(<Providers><Explore /></Providers>)
     expect(within(group(/^Sistema$/)).getByRole('button', { name: /^Linux/, pressed: true })).toBeTruthy()
-    expect(location.search).toContain('so=linux')
-    expect(location.search).toContain('cabe=1')
+    expect(location.search).toContain('os=linux')
+    expect(location.search).toContain('fits=1')
   })
 
   it('a group closed by default opens when the link or the saved filter checks one of its values', () => {
     const details = (g: string) => screen.getByText(g, { selector: 'summary span' }).closest('details')!
-    history.replaceState(null, '', '/explore?cat=design&seg=ok')
+    history.replaceState(null, '', '/explore?cat=design&security=ok')
     const { unmount } = render(<Providers><Explore /></Providers>)
     expect(details('Categoria').open).toBe(true)
     expect(details('Segurança').open).toBe(true)
     expect(details('Licença').open).toBe(false)
     unmount()
     history.replaceState(null, '', '/explore')
-    act(() => changeState((e) => ({ ...e, f: toSave({ ...emptyFilter(), f: { midia: ['video'] } }) })))
+    act(() => changeState((e) => ({ ...e, f: toSave({ ...emptyFilter(), f: { media: ['video'] } }) })))
     render(<Providers><Explore /></Providers>)
     expect(details('Vídeo e prévia').open).toBe(true)
     expect(details('Categoria').open).toBe(false)
   })
 
   it('the site never offers the `atualizar` status: no chip, and a link with it is rewritten without it', () => {
-    history.replaceState(null, '', '/explore?estado=atualizar,nao&lang=pt')
+    history.replaceState(null, '', '/explore?status=atualizar,nao&lang=pt')
     render(<Providers><Explore /></Providers>)
     const status = group(/^No meu computador$/)
     expect(within(status).getAllByRole('button').map((b) => b.textContent?.replace(/\d+$/, ''))).toEqual(['Instalado', 'Não instalado'])
     expect(within(status).getByRole('button', { name: /^Não instalado/, pressed: true })).toBeTruthy()
-    expect(location.search).toBe('?lang=pt&estado=nao')
+    expect(location.search).toBe('?lang=pt&status=nao')
   })
 
   it('the panel comes open in the HTML; on a small screen it is closed once the page is ready (R15)', () => {
@@ -127,17 +127,17 @@ describe('Packs', () => {
     const security = document.querySelectorAll('article[id^="pack-"]').length
     expect(security).toBeGreaterThan(0)
     expect(security).toBeLessThan(all)
-    expect(location.search).toContain('uso=seguranca')
+    expect(location.search).toContain('use=seguranca')
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'andriod' } })
     expect(document.getElementById('pack-reversa-android')).toBeTruthy()
     expect(document.querySelectorAll('article[id^="pack-"]').length).toBeLessThan(security)
   })
 
-  it('the `novos` sort order and box from the link are dropped: the packs stay grouped by theme', () => {
-    history.replaceState(null, '', '/packs?ordem=novos&novos=1&lang=pt')
+  it('the `newest` sort order and the new-projects box from the link are dropped: the packs stay grouped by theme', () => {
+    history.replaceState(null, '', '/packs?order=newest&new=1&lang=pt')
     render(<Providers><Packs /></Providers>)
     expect(location.search).toBe('?lang=pt')
-    expect((screen.getByRole('combobox', { name: 'Ordenar por' }) as HTMLSelectElement).value).toBe('relevancia')
+    expect((screen.getByRole('combobox', { name: 'Ordenar por' }) as HTMLSelectElement).value).toBe('relevance')
     expect(document.querySelectorAll('h3 > i').length).toBeGreaterThan(1)
     expect(screen.queryByRole('button', { name: /Copiar/ })).toBeNull()
   })
@@ -147,17 +147,17 @@ describe('Packs', () => {
     const themes = screen.getByRole('group', { name: 'Filtrar packs por tema' })
     const chip = within(themes).getAllByRole('button')[1]!
     fireEvent.click(chip)
-    const theme = new URLSearchParams(location.search).get('tema')
+    const theme = new URLSearchParams(location.search).get('theme')
     expect(theme).toBeTruthy()
     expect(screen.getByRole('button', { name: /Copiar/ })).toBeTruthy()
     fireEvent.click(within(themes).getAllByRole('button')[0]!)
-    expect(location.search).not.toContain('tema=')
+    expect(location.search).not.toContain('theme=')
     unmount()
-    history.replaceState(null, '', `/packs?tema=${theme}`)
+    history.replaceState(null, '', `/packs?theme=${theme}`)
     render(<Providers><Packs /></Providers>)
     const shown = [...document.querySelectorAll('article[id^="pack-"]')].map((a) => a.id.slice(5))
     expect(shown.length).toBeGreaterThan(0)
     expect(shown.every((id) => PACKS.find((p) => p.id === id)?.tema === theme)).toBe(true)
-    expect(location.search).toBe(`?tema=${theme}`)
+    expect(location.search).toBe(`?theme=${theme}`)
   })
 })

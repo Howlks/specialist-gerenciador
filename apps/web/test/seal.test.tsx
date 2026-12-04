@@ -82,7 +82,7 @@ describe('seal', () => {
   })
 
   it('the URL follows the drawer: opening and switching write ?item=, closing removes it, the rest stays', () => {
-    history.replaceState(null, '', '/explore?tipo=skill&lang=pt#x')
+    history.replaceState(null, '', '/explore?kind=skill&lang=pt#x')
     function Drawer() {
       const d = useDrawer()
       return (
@@ -97,14 +97,14 @@ describe('seal', () => {
     render(<Providers><Drawer /></Providers>)
     const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
     click('a')
-    expect(location.search).toBe('?tipo=skill&lang=pt&item=ollama')
+    expect(location.search).toBe('?kind=skill&lang=pt&item=ollama')
     expect(location.hash).toBe('#x')
     click('b')
     expect(new URLSearchParams(location.search).get('item')).toBe('superpowers')
     click('c')
     expect(new URLSearchParams(location.search).get('item')).toBe('superpowers')
     click('x')
-    expect(location.search).toBe('?tipo=skill&lang=pt')
+    expect(location.search).toBe('?kind=skill&lang=pt')
     expect(location.hash).toBe('#x')
     history.replaceState(null, '', '/')
   })

@@ -14,23 +14,23 @@ export function useSelectedTheme(): string {
 function writeThemeUrl(theme: string) {
   try {
     const u = new URL(location.href)
-    if ((u.searchParams.get('tema') || '') === theme) return
-    if (theme) u.searchParams.set('tema', theme)
-    else u.searchParams.delete('tema')
+    if ((u.searchParams.get('theme') || '') === theme) return
+    if (theme) u.searchParams.set('theme', theme)
+    else u.searchParams.delete('theme')
     history.replaceState(history.state, '', u.pathname + u.search + u.hash)
   } catch {
     // no history: the theme only applies on this screen
   }
 }
 
-/** Packs page: the theme also goes to the URL as `tema=<id>` (the copied link opens with it).
- *  On open, a valid `?tema=` wins over the saved theme and becomes the chosen one. */
+/** Packs page: the theme also goes to the URL as `theme=<id>` (the copied link opens with it).
+ *  On open, a valid `?theme=` wins over the saved theme and becomes the chosen one. */
 export function useThemeInUrl(theme: string) {
   const read = useRef(false)
   useEffect(() => {
     if (!read.current) {
       read.current = true
-      const fromUrl = new URLSearchParams(location.search).get('tema') || ''
+      const fromUrl = new URLSearchParams(location.search).get('theme') || ''
       if (THEMES.includes(fromUrl) && fromUrl !== theme) {
         changeState((e) => ({ ...e, theme: fromUrl }))
         return

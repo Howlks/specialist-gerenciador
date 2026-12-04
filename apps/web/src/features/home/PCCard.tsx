@@ -24,7 +24,7 @@ export function PCCard() {
   }
   const knows = pcIsKnown(pc) && !account.none
   const onlyRunnable = () => {
-    router.push('/explore?cabe=1')
+    router.push('/explore?fits=1')
   }
   return (
     <QuickCard icone="chip" titulo={T.t('pc.myPC')}>

@@ -36,7 +36,7 @@ export function useFilterBox() {
   return { open, 'data-pronto': pronto ? '' : undefined, onToggle: (e: SyntheticEvent<HTMLDetailsElement>) => setOpen(e.currentTarget.open) }
 }
 
-const ATR = new Map(ITEM_ENTRIES.map((e) => [e.id, e.atr]))
+const ATR = new Map(ITEM_ENTRIES.map((e) => [e.id, e.attrs]))
 
 /** What the filter needs to know about the user: whether each item runs on their PC and what they already have installed. */
 export function useFilterContext(): FilterContext {
@@ -47,14 +47,14 @@ export function useFilterContext(): FilterContext {
   return useMemo(() => {
     const free = pc.disk ? Number(pc.disk) : null
     return {
-      agora: T.agora,
-      limiteEstrelas: STAR_THRESHOLD,
+      now: T.agora,
+      starThreshold: STAR_THRESHOLD,
       lang: T.lang,
-      naoCabe: (id: string) => {
+      doesNotFit: (id: string) => {
         const m = itemById(id)
         return !!m && (verdictOf(m).k === 'no' || notEnoughDisk(ATR.get(id)!, free))
       },
-      estado: (id: string) => (have.includes(id) || account.computersWith(id).length ? 'instalado' : null),
+      status: (id: string) => (have.includes(id) || account.computersWith(id).length ? 'instalado' : null),
     }
   }, [T, verdictOf, have, pc.disk, account])
 }
@@ -65,13 +65,13 @@ export function CopyFilterButton() {
   const notify = useToast()
   const copy = () => {
     void navigator.clipboard?.writeText(location.href).then(
-      () => notify(filterText('copiado', T.lang)),
+      () => notify(filterText('copied', T.lang)),
       () => undefined,
     )
   }
   return (
     <Button tamanho="sm" icone="copy" onClick={copy}>
-      {filterText('copiar', T.lang)}
+      {filterText('copy', T.lang)}
     </Button>
   )
 }
@@ -99,18 +99,18 @@ export function Explore() {
               <Icon nome="search" />
               <input type="search" placeholder={T.t('ex.qph')} aria-label={T.t('ex.qaria')} autoComplete="off" value={f.q} onChange={(e) => mudar((x) => ({ ...x, q: e.target.value }))} />
             </label>
-            <select aria-label={filterText('ordem', T.lang)} value={f.ordem} onChange={(e) => mudar((x) => ({ ...x, ordem: e.target.value as SortOrder }))}>
+            <select aria-label={filterText('order', T.lang)} value={f.order} onChange={(e) => mudar((x) => ({ ...x, order: e.target.value as SortOrder }))}>
               {SORT_ORDERS.map((o) => <option key={o} value={o}>{orderLabel(o, T.lang)}</option>)}
             </select>
           </div>
           <div className={s.resumo}>
             <p className={s.contagem} aria-live="polite">
-              {T.tn('ex.count', r.lista.length)}
-              {r.contagens.novos > 0 && (
+              {T.tn('ex.count', r.list.length)}
+              {r.counts.newProjects > 0 && (
                 <>
                   {' · '}
-                  {T.tn('ex.hidden', r.contagens.novos)}{' '}
-                  <button type="button" className="link" onClick={() => mudar((x) => ({ ...x, novos: true }))}>
+                  {T.tn('ex.hidden', r.counts.newProjects)}{' '}
+                  <button type="button" className="link" onClick={() => mudar((x) => ({ ...x, newProjects: true }))}>
                     {T.t('ex.show')}
                   </button>
                 </>
@@ -119,20 +119,20 @@ export function Explore() {
             {(n > 0 || f.q) && (
               <span className="row-btns">
                 <Button tamanho="sm" onClick={limpar}>
-                  {filterText('limpar', T.lang)}
+                  {filterText('clear', T.lang)}
                 </Button>
                 <CopyFilterButton />
               </span>
             )}
           </div>
-          {r.lista.length ? (
-            <ItemGrid>{r.lista.flatMap((e) => itemById(e.id) ?? []).map((m) => <ItemCard key={m.id} item={m} />)}</ItemGrid>
+          {r.list.length ? (
+            <ItemGrid>{r.list.flatMap((e) => itemById(e.id) ?? []).map((m) => <ItemCard key={m.id} item={m} />)}</ItemGrid>
           ) : (
             <Empty>
               <span>
                 {T.t('ex.none')}{' '}
                 <button type="button" className="link" onClick={limpar}>
-                  {filterText('limpar', T.lang)}
+                  {filterText('clear', T.lang)}
                 </button>
               </span>
             </Empty>

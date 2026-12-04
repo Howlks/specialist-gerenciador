@@ -167,27 +167,27 @@ describe('My PC and verdict', () => {
 describe('Explore, setup and security', () => {
   it('saved filters: the current format and the previous one, without the search', () => {
     const old = fromSaved({ q: 'x', env: ['ccpc', 3], kind: ['mod'], stars: 2, sort: 'name', fits: true, novos: true, recent: true, perm: true })
-    expect(old).toMatchObject({ q: '', f: { env: ['ccpc'], tipo: ['mod'], licenca: ['MIT', 'Apache-2.0'] }, estrelasMin: 1000, ordem: 'nome', cabe: true, novos: true, dias: 90 })
+    expect(old).toMatchObject({ q: '', f: { env: ['ccpc'], kind: ['mod'], license: ['MIT', 'Apache-2.0'] }, minStars: 1000, order: 'name', fits: true, newProjects: true, days: 90 })
     expect(fromSaved(null)).toEqual(emptyFilter())
     expect(fromSaved(toSave({ ...old, q: 'busca' }))).toEqual(old)
   })
   it('search in both languages, without accents and with typos', () => {
-    const ctx = { agora: Date.now() }
-    const found = (q: string) => filterEntries(ITEM_ENTRIES, { ...emptyFilter(), q, novos: true }, ctx).lista.some((e) => e.id === 'superpowers')
+    const ctx = { now: Date.now() }
+    const found = (q: string) => filterEntries(ITEM_ENTRIES, { ...emptyFilter(), q, newProjects: true }, ctx).list.some((e) => e.id === 'superpowers')
     expect(found('metodo')).toBe(true)
     expect(found('engineer')).toBe(true)
     expect(found('superpowrs')).toBe(true)
     expect(found('xyzzy')).toBe(false)
   })
   it('the count of hidden new projects follows the search and the filters', () => {
-    const ctx = { agora: Date.now(), limiteEstrelas: STAR_THRESHOLD }
+    const ctx = { now: Date.now(), starThreshold: STAR_THRESHOLD }
     const added = ITEMS.filter((m) => m.gh.estrelas < STAR_THRESHOLD)
-    const hidden = (change: object) => filterEntries(ITEM_ENTRIES, { ...emptyFilter(), ...change }, ctx).contagens.novos
+    const hidden = (change: object) => filterEntries(ITEM_ENTRIES, { ...emptyFilter(), ...change }, ctx).counts.newProjects
     expect(added.length).toBeGreaterThan(0)
     expect(hidden({})).toBe(added.length)
     expect(hidden({ q: 'zzzqqqxx' })).toBe(0)
-    expect(hidden({ f: { tipo: [added[0]!.kind] } })).toBe(added.filter((m) => m.kind === added[0]!.kind).length)
-    expect(hidden({ novos: true })).toBe(0)
+    expect(hidden({ f: { kind: [added[0]!.kind] } })).toBe(added.filter((m) => m.kind === added[0]!.kind).length)
+    expect(hidden({ newProjects: true })).toBe(0)
   })
   it('dependencies come first and what is installed is left out, unless the person asks for it', () => {
     const withDep = ITEMS.find((m) => m.deps.length)!

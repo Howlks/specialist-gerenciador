@@ -7,11 +7,11 @@ Shows the official packs by theme, with the same search and the same filters as 
 The page also receives a setup code ([setup-code-and-sharing.md](setup-code-and-sharing.md)) and shows the community showcase ([community.md](community.md)).
 
 ## Rules
-R1. With no filter, search, sort order or theme: packs grouped by theme, with the groups in the order of `THEMES` and no empty group. Within a theme, by summed stars, because without a search the `relevancia` order ties. A pack with no known theme goes into an untitled grid at the end.
+R1. With no filter, search, sort order or theme: packs grouped by theme, with the groups in the order of `THEMES` and no empty group. Within a theme, by summed stars, because without a search the `relevance` order ties. A pack with no known theme goes into an untitled grid at the end.
 R2. With a filter, search, sort order or theme: a single grid, in the requested order.
 R3. The packs filter stays only in the URL. It is not saved in the browser.
 R4. Pack attributes come from the items. Type, AI, use, category, environment, license, media and language join the values. System and GPU keep what every item accepts. Security and access keep the worst item. Stars, contributors and size add up. Updated and created keep the largest. The pack's own videos and preview count in media. A pack has no star threshold.
-R5. The packs screen does not offer the `novos` sort order or the "projetos novos" box; `ordem=novos` and `novos=1` from the URL are dropped on open, and the URL is rewritten without them.
+R5. The packs screen does not offer the `newest` sort order or the "projetos novos" box; `order=newest` and `new=1` from the URL are dropped on open, and the URL is rewritten without them.
 R6. The chosen theme stays in `theme` in the local state. The home page uses the same theme.
 R7. The theme chips show the count of packs that pass the filters.
 R8. Pack card: theme, name, tagline, goal, items, PC verdict, warnings, preview, videos and actions.
@@ -30,7 +30,7 @@ R20. The filter panel starts collapsed on a small screen and expanded on the oth
 R21. A known theme gets the theme tag. A pack with `house` gets the "Pack da casa" ("In-house pack") tag. An item already in the setup gets another color and the hidden text "No seu setup" ("In your setup").
 R22. At build time, an item with level `risco` (the curation review overrides it) and without `avancado` becomes advanced, with a risk warning in pt and en.
 R23. At build time, a pack without `avancado` loses its at-risk items. A pack whose items are all at risk keeps them and becomes advanced use, with the default risk warning in pt and en. An advanced pack stays the same.
-R24. On the packs page the chosen theme also goes to the URL as `tema=<id>`, with `replaceState` and keeping the other parameters, so the copied link opens with it. A valid `?tema=` on open wins over the saved theme and becomes the chosen one. The home page keeps the theme only in the local state.
+R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, with `replaceState` and keeping the other parameters, so the copied link opens with it. A valid `?theme=` on open wins over the saved theme and becomes the chosen one. The home page keeps the theme only in the local state.
 
 ## Files
 - `apps/web/src/features/packs/Packs.tsx:50` — list, filters and theme
@@ -45,7 +45,7 @@ R24. On the packs page the chosen theme also goes to the URL as `tema=<id>`, wit
 - `scripts/public-catalog.mjs:32` — risk becomes advanced (`gateRisk`); `:61` — leaves the regular packs or makes the pack advanced (`noRisk`)
 
 ## Tests
-- `apps/web/test/explore.test.tsx` — pack search and filters in the URL; `ordem=novos` and `novos=1` dropped (R5); theme in the URL (R24)
+- `apps/web/test/explore.test.tsx` — pack search and filters in the URL; `order=newest` and `new=1` dropped (R5); theme in the URL (R24)
 - `packages/core/test/filters.test.ts:65` — pack attributes
 - `tests/test-security.mjs:144` — an at-risk item becomes advanced and leaves the regular pack; `:166` — a pack with all items at risk becomes advanced (R23)
 - `apps/web/test/components.test.tsx` — advanced use warnings

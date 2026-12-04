@@ -37,7 +37,7 @@ export const TABS: readonly Tab[] = [
     label: 'home.newH',
     sub: 'home.newSub',
     all: 'home.newAll',
-    href: `/explore?${toParams({ ...emptyFilter(), ordem: 'novos' })}`,
+    href: `/explore?${toParams({ ...emptyFilter(), order: 'newest' })}`,
     items: ITEMS.filter((m) => m.gh.estrelas >= STAR_THRESHOLD).sort((a, b) => created(b) - created(a)).slice(0, SIZE),
   },
   {
@@ -45,7 +45,7 @@ export const TABS: readonly Tab[] = [
     label: 'home.modsH',
     sub: 'home.modsSub',
     all: 'home.modsAll',
-    href: `/explore?${toParams({ ...emptyFilter(), f: { tipo: ['mod'] }, novos: true })}`,
+    href: `/explore?${toParams({ ...emptyFilter(), f: { kind: ['mod'] }, newProjects: true })}`,
     items: byStars.filter((m) => m.kind === 'mod').slice(0, SIZE),
   },
 ]

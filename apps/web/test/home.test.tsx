@@ -19,8 +19,8 @@ describe('home: works with', () => {
     expect(AI_TARGETS.map((a) => a.id)).toContain('claude-code')
     for (const a of AI_TARGETS) {
       const f = params(a.href)
-      expect(f.f).toEqual({ alvo: [a.id] })
-      expect(a.count).toBe(filterEntries(ITEM_ENTRIES, f, { agora: 0, limiteEstrelas: STAR_THRESHOLD }).lista.length)
+      expect(f.f).toEqual({ target: [a.id] })
+      expect(a.count).toBe(filterEntries(ITEM_ENTRIES, f, { now: 0, starThreshold: STAR_THRESHOLD }).list.length)
     }
   })
 })
@@ -33,8 +33,8 @@ describe('home: highlights', () => {
     expect(stars).toEqual([...stars].sort((a, b) => b - a))
     expect(tab.new!.items.every((m) => m.gh.estrelas >= STAR_THRESHOLD)).toBe(true)
     expect(tab.mods!.items.every((m) => m.kind === 'mod')).toBe(true)
-    expect(params(tab.new!.href).ordem).toBe('novos')
-    expect(params(tab.mods!.href)).toMatchObject({ f: { tipo: ['mod'] }, novos: true })
+    expect(params(tab.new!.href).order).toBe('newest')
+    expect(params(tab.mods!.href)).toMatchObject({ f: { kind: ['mod'] }, newProjects: true })
   })
   it('tabs switch with a click and with the arrow keys, and the link follows the tab', () => {
     render(<Providers><Highlights /></Providers>)

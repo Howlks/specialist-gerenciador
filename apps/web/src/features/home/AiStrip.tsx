@@ -9,13 +9,13 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { ITEM_ENTRIES } from '../explore/filters'
 import s from './AiStrip.module.css'
 
-const COUNTS = filterEntries(ITEM_ENTRIES, emptyFilter(), { agora: 0, limiteEstrelas: STAR_THRESHOLD }).contagens.f.alvo
+const COUNTS = filterEntries(ITEM_ENTRIES, emptyFilter(), { now: 0, starThreshold: STAR_THRESHOLD }).counts.f.target
 
 /** Each AI with at least one project, in the core order, and the Explore link filtered by it. */
 export const AI_TARGETS = TARGETS.filter((t) => COUNTS[t]).map((t) => ({
   id: t,
   count: COUNTS[t]!,
-  href: `/explore?${toParams({ ...emptyFilter(), f: { alvo: [t] } })}`,
+  href: `/explore?${toParams({ ...emptyFilter(), f: { target: [t] } })}`,
 }))
 
 export function AiStrip() {
