@@ -46,7 +46,7 @@ R18. The controller tools are served by the `specialist-context` library's contr
 - `packages/cli/src/mcp/tools.ts:28` — `mcpLang`; `:77` — list of tools; `:148` — `expandIds`; `:179` — `askManager`, the `reason` of `open_in_app` (R8); `:211` — `createTools`
 - `packages/cli/src/mcp/context-tools.ts:9` — `CONTEXT_TOOLS`, list of the controller tools; `:58` — `contextTools`; `:45` — `loadReply`; `:78` — `ativar_perfil` (R9, R11, R18)
 - `packages/cli/src/context-controller.ts:32` — `MCP_CLIENTS`, supported clients; `:38` — `aiOfClient` (R12)
-- In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/controller.ts#L592)
+- In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)
 
 ## Tests
 

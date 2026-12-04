@@ -25,8 +25,8 @@ R11. Every text exists in Portuguese and English and does not use "seguro", "seg
 - `specialist-context: src/core/controller/relatorio.ts` (new, pure) — lists, signals and format (R2 to R5, R7, R10)
 - `packages/cli/src/commands/report.ts` (new) — output, file and exit code (R1, R6, R8)
 - `packages/cli/src/args.ts:12` and `:15` — `report` command and the new flags
-- [specialist-context mcp-description.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/controller/mcp-description.ts) — the connector description, which already comes out without arguments or the full address (`core/controller-library.md` R18) and is what the report shows (R5)
-- [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/claude.ts) — Claude Code inventory (R1)
+- [specialist-context mcp-description.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/mcp-description.ts) — the connector description, which already comes out without arguments or the full address (`core/controller-library.md` R18) and is what the report shows (R5)
+- [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts) — Claude Code inventory (R1)
 - `apps/manager/src/agent/rpc.ts:132` — new read call, next to `scan`, and the save call, with the key (R9)
 - `apps/manager/src/interface/src/features/installed/` — button and screen (R9)
 

@@ -38,8 +38,8 @@ R17. Without a loaded catalog (`packages/cli/src/context-controller.ts:15`), eve
 ## Files
 
 - `packages/core/src/guia.ts` (new) — `guiaDoItem` (R3 to R8); `packages/core/src/plan.ts:76` — `itemSteps`, the source of the effects
-- [specialist-context catalog-link.ts:14](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/controller/catalog-link.ts#L14) — `mcpName`, which becomes exported (R4)
-- `specialist-context: src/core/controller/explicar.ts` (new) — files that change and security count (R15, R16); [specialist-context controller.ts:227](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/controller.ts#L227) — `profilePlan`, base of the new `explicarPerfil`
+- [specialist-context catalog-link.ts:14](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/catalog-link.ts#L14) — `mcpName`, which becomes exported (R4)
+- `specialist-context: src/core/controller/explicar.ts` (new) — files that change and security count (R15, R16); [specialist-context controller.ts:227](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L227) — `profilePlan`, base of the new `explicarPerfil`
 - `packages/cli/src/commands/profile.ts:42` and `packages/cli/src/args.ts:100` — `--explain` (R14)
 - `data/catalogo.json`, `scripts/validate.mjs`, `scripts/public-catalog.mjs` — `tiposInfo` (R1)
 - `apps/web/src/lib/catalog/types.ts` — `tiposInfo` in the type; `apps/web/src/features/drawer/ItemDrawer.tsx:34` — blocks (R10); `apps/web/src/features/security/SecuritySection.tsx:46` — "O que leu" (R9); `apps/web/src/lib/i18n/texts/drawer.ts` and `security.ts` — texts
@@ -61,7 +61,7 @@ R17. Without a loaded catalog (`packages/cli/src/context-controller.ts:15`), eve
 - The plan shows the raw command, without saying what it changes. `apps/manager/src/interface/src/features/plan/PlanModal.tsx:18`
 - Connectors run the newest version of the package on every start: `comfyui-mcp`, `playwright-mcp` and `task-master` use `npx ...@latest`. The guide only shows the line. `data/catalogo.json:597`, `data/catalogo.json:2734`, `data/catalogo.json:3080`
 - The effective level (the review wins) already exists in five copies, and R8 adds a sixth. `apps/web/src/features/security/security.ts:19`, `packages/core/src/catalog.ts:263`, `packages/core/src/filters.ts:168`, `packages/cli/src/mcp/tools.ts:67`, `scripts/public-catalog.mjs:31`
-- `mcpName` returns `null` when the `--` comes before the name and is not exported today. [specialist-context catalog-link.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/controller/catalog-link.ts)
+- `mcpName` returns `null` when the `--` comes before the name and is not exported today. [specialist-context catalog-link.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/catalog-link.ts)
 - Outside this spec: system tips (based on `manager/usage.md`; today only the tip about 3 unused items exists, `manager/installed-screen.md` R18) and "two items that do the same thing" (an `equivale` field curated and validated in the build, plus the exact duplicate of `manager/installed-screen.md` R17). Owner spec: `system-tips`.
 - Outside this spec: reference setups ("how so-and-so sets up the AI for web"): a pack with a `fonte` field (author, URL, check date) and a summary written by curation, only from public sources, without copying text or files. Owner spec: `reference-setups`.
 - Outside this spec: moderated community tips: an issue with the labels `dica` and `aprovado`, read by the Action like the showcase (`operations/community-showcase.md`), with no server and no collection. Owner spec: `community-tips`.

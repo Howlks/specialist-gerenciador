@@ -16,7 +16,7 @@ R4. The session's `tokens` is `input_tokens` + `cache_creation_input_tokens` + `
 R5. Each session comes out as `{ projeto, tokens, expira }`: `projeto` is the last segment of `cwd` (or `null`), `expira` is an ISO instant. The list goes from the largest `tokens` to the smallest, with up to 5 sessions; `total` adds up all warm ones. No full path, message text or session id leaves. Nothing is written.
 
 **When it warns**
-R6. `avisoDeCache(itens, sessoes)` returns `{ sessoes, tokens, maior }` (how many, the `total` and the largest `tokens`) or `null`. It is `null` when there is no warm session, when the change is in an AI other than `claude`, or when all items are `mcp`, `plugin` or `agente`: those only apply in a new session (`reiniciar`, [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/controller.ts)) and the open session stays as it is. With `--ai all`, only the `claude` items count.
+R6. `avisoDeCache(itens, sessoes)` returns `{ sessoes, tokens, maior }` (how many, the `total` and the largest `tokens`) or `null`. It is `null` when there is no warm session, when the change is in an AI other than `claude`, or when all items are `mcp`, `plugin` or `agente`: those only apply in a new session (`reiniciar`, [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)) and the open session stays as it is. With `--ai all`, only the `claude` items count.
 R7. In the window, the item's `kind` `mcp` or `plugin` counts as in R6. Another `kind` (`skill`) gives a warning.
 
 **Where it shows**

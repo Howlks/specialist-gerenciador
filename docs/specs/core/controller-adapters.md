@@ -4,14 +4,14 @@
 
 ## What it does
 
-The adapters come from the `specialist-context` library ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `1.0.0`). Each one lists what an AI loads, says how to turn each item off and where the router goes. There are three: Claude Code, Cursor and Codex; other AIs have no adapter. The manager uses them as they are and puts its own router and connector in each one.
+The adapters come from the `specialist-context` library ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.0.0`). Each one lists what an AI loads, says how to turn each item off and where the router goes. There are three: Claude Code, Cursor and Codex; other AIs have no adapter. The manager uses them as they are and puts its own router and connector in each one.
 
 ## Rules
 
-R1. What each adapter reads, writes and counts is the library's rule: [Controller, "AIs and what each adapter reads"](https://github.com/Howlks/specialist-agent/blob/v1.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads). That covers when an AI is present, item ids and their `#2` suffix, the files of each AI, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `skillOverrides`, `enabledPlugins`, the approval of `.mcp.json` servers, `[[skills.config]]` and the `AGENTS.md` limit.
+R1. What each adapter reads, writes and counts is the library's rule: [Controller, "AIs and what each adapter reads"](https://github.com/Howlks/specialist-agent/blob/v2.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads). That covers when an AI is present, item ids and their `#2` suffix, the files of each AI, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `skillOverrides`, `enabledPlugins`, the approval of `.mcp.json` servers, `[[skills.config]]` and the `AGENTS.md` limit.
 R2. The manager builds the controller with `createContextController`: the library's `createClaudeAdapter`, `createCursorAdapter` and `createCodexAdapter`, each with the manager's `router` (`controller-router-and-suggestion.md` R1 to R5). Nothing else in the adapters changes.
 R3. The manager's connector `specialist-agent` is left out of each adapter's `servers()`: `context --measure` never starts it.
-R4. The router `specialist-roteador`, the connector `specialist-agent` (also as a plugin) and the library's own router and connector are never manageable: the library protects both pairs of names ([the shared home folder](https://github.com/Howlks/specialist-agent/blob/v1.0.0/docs/areas/controller.md#the-shared-home-folder-contract-with-the-manager)).
+R4. The router `specialist-roteador`, the connector `specialist-agent` (also as a plugin) and the library's own router and connector are never manageable: the library protects both pairs of names ([the shared home folder](https://github.com/Howlks/specialist-agent/blob/v2.0.0/docs/areas/controller.md#the-shared-home-folder-contract-with-the-manager)).
 R5. Ids keep the words already written on disk: `agente`, `comando`, `regra`, `instrucoes` and the `projeto` segment (`<ai>:projeto:<kind>:<name>`). The terminal and the MCP replies show the same words (`KIND_SEGMENT` and `PROJECT_SEGMENT` of the library).
 R6. The library writes its messages (item reasons, file errors) in the language of `SPECIALIST_LANG`. The manager sets it to `pt` when it is not set, at the start of the terminal and of the agent, so they stay in Portuguese like the rest of the manager.
 R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `args` `["/c", "npx", ...]` in the three AIs; elsewhere, `npx` (`controller-router-and-suggestion.md` R3).
@@ -22,7 +22,7 @@ R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `a
 - `packages/core/src/node/context-controller.ts:104` — `ROUTERS`, the library's adapter and the manager's router per AI; `:61` — `managerServerCommand` (R7)
 - `packages/core/src/node/context-controller.ts:124` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
 - `packages/cli/src/context-controller.ts:12` — `openController`, with the manager's catalog, the home folder and the open folder
-- The adapters themselves: [claude.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/claude.ts), [cursor.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/cursor.ts), [codex.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/codex.ts) and [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/adapter.ts) in the library
+- The adapters themselves: [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts), [cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/cursor.ts), [codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts) and [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts) in the library
 
 ## Tests
 
@@ -35,5 +35,5 @@ R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `a
 
 - Suspected: nobody checked on a real Windows whether the `cmd /c npx` connector starts in Cursor and Codex. The tests only check what is written (`packages/core/src/node/context-controller.ts:62`).
 - Cursor: `--project` without an open project creates the user skill without warning (`packages/core/src/node/context-controller.ts:87`).
-- In the library: the `[[skills.config]]` of the project's `.codex/config.toml` is not read, only the user's ([codex.ts](https://github.com/Howlks/specialist-agent/blob/v1.0.0/src/core/node/controller/codex.ts#L91)).
-- What the library does not read (Cursor commands and `.cursorrules`, Codex prompts, hooks, `.claude/rules`, `@` imports of `CLAUDE.md`) is in its [controller doc](https://github.com/Howlks/specialist-agent/blob/v1.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads).
+- In the library: the `[[skills.config]]` of the project's `.codex/config.toml` is not read, only the user's ([codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts#L91)).
+- What the library does not read (Cursor commands and `.cursorrules`, Codex prompts, hooks, `.claude/rules`, `@` imports of `CLAUDE.md`) is in its [controller doc](https://github.com/Howlks/specialist-agent/blob/v2.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads).
