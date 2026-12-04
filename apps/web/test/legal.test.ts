@@ -126,7 +126,7 @@ describe('legal pages', () => {
     expect(en).toContain('Google account')
   })
   it('terms link to transparency; security with the 8 checks, contact, deadline and security.txt', () => {
-    expect(termsPage(ctx('pt')).corpo).toContain('href="/transparencia"')
+    expect(termsPage(ctx('pt')).corpo).toContain('href="/pt/transparency"')
     expect(termsPage(ctx('en')).corpo).toContain('href="/transparency"')
     for (const lang of ['pt', 'en'] as const) {
       const pg = securityPage(ctx(lang)).corpo
@@ -160,14 +160,14 @@ describe('public files', () => {
     expect(expires > Date.now() && expires < Date.now() + 367 * 864e5).toBe(true)
     expect(sec).toContain('Preferred-Languages: pt, en\n')
     expect(sec).toContain(`Canonical: ${config.marca.url}/.well-known/security.txt\n`)
-    expect(sec).toContain(`Policy: ${config.marca.url}/seguranca\n`)
+    expect(sec).toContain(`Policy: ${config.marca.url}/security\n`)
     expect(buildSecurityTxt({ cfg, agora: new Date('2026-11-01T15:00:00Z') })).toContain('Expires: 2027-11-01T00:00:00.000Z')
-    expect(buildSecurityTxt({ cfg: { marca: { nome: 'x', url: 'https://x.example' } } }).startsWith('Contact: https://x.example/seguranca')).toBe(true)
+    expect(buildSecurityTxt({ cfg: { marca: { nome: 'x', url: 'https://x.example' } } }).startsWith('Contact: https://x.example/security')).toBe(true)
     expect(buildSecurityTxt({ cfg: { marca: { nome: 'x' } } })).toBe('')
   })
   it('sitemap with the pages in both languages, robots and CNAME', () => {
     const sm = sitemapXml(config.marca.url, '2026-11-01')
-    for (const u of ['/terms', '/privacy', '/transparency', '/termos', '/?lang=en', '/seguranca', '/security', '/explorar', '/apoie']) expect(sm).toContain(`<loc>${config.marca.url}${u}</loc>`)
+    for (const u of ['/terms', '/privacy', '/transparency', '/pt/terms', '/?lang=en', '/pt/security', '/security', '/explore', '/support', '/how-it-works', '/badge']) expect(sm).toContain(`<loc>${config.marca.url}${u}</loc>`)
     expect(sm).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
     expect(sm).toContain(`hreflang="en" href="${config.marca.url}/security"`)
     expect(robotsTxt(config.marca.url)).toContain(`Sitemap: ${config.marca.url}/sitemap.xml`)
@@ -185,7 +185,7 @@ describe('no ads, and comments only when turned on', () => {
       expect(pg).toMatch(/afiliado|affiliate/)
       expect(pg).not.toMatch(/Patrocinado|Sponsored|Anuncie|advertise|Versão Pro|Pro version/)
     }
-    expect(transparencyPage(ctx('pt')).corpo).toContain('href="/apoie"')
+    expect(transparencyPage(ctx('pt')).corpo).toContain('href="/support"')
   })
   it('the legal pages name only the support channels turned on in apoio (R21)', () => {
     for (const lang of ['pt', 'en'] as const) {

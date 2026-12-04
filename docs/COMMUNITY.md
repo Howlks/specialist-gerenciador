@@ -13,7 +13,7 @@ Everything in the community happens for free, inside GitHub. The site only shows
 | Pull request template | `.github/pull_request_template.md` | Checkboxes for tests, secrets, license and advanced use |
 | Discussion forms | `.github/DISCUSSION_TEMPLATE/` | Ideas, questions and "mostre seu setup" (show your setup), with ready-made fields |
 | Comments on packages | `apps/web/src/features/drawer/Comments.tsx` | giscus; the config has the four fields since 2026-12-03 (hidden if one is empty) |
-| Support page | `/apoie` on the site | Pix and GitHub Sponsors from the config; "em breve" (Coming soon) while they are empty |
+| Support page | `/support` on the site | Pix and GitHub Sponsors from the config; "em breve" (Coming soon) while they are empty |
 
 ## Security settings
 
@@ -57,10 +57,10 @@ Each package uses the fixed term `pacote:<id>` (for example `pacote:ollama`). So
 
 ## Support: Pix and GitHub Sponsors
 
-Both live in `apoio` in `data/config.json`. An empty channel shows as "em breve" (Coming soon) on the `/apoie` page, with no link. Both are on since 2026-12-04.
+Both live in `apoio` in `data/config.json`. An empty channel shows as "em breve" (Coming soon) on the `/support` page, with no link. Both are on since 2026-12-04.
 
 - **Pix:** the key is the maintainer's e-mail (an e-mail or a random key; never a CPF or a phone number, which would be public). The QR code and the copy-and-paste code are generated in the browser, with no outside service. Test with R$ 1 after each change of key.
-- **GitHub Sponsors:** `apoio.githubSponsors` is the sponsored account: `HerbertJulio`, the maintainer's personal account, which already has a public Sponsors profile. It turns on the site's button. `.github/FUNDING.yml` carries the same account (`github:`) and the `/apoie` page (`custom:`), where Pix is.
+- **GitHub Sponsors:** `apoio.githubSponsors` is the sponsored account: `HerbertJulio`, the maintainer's personal account, which already has a public Sponsors profile. It turns on the site's button. `.github/FUNDING.yml` carries the same account (`github:`) and the `/support` page (`custom:`), where Pix is.
 - **Pro:** stays closed while `pro.ligado` is `false` (the default), even with Sponsors filled in for donations. With `true`, `specialist-agent pro install` starts downloading `<conta patrocinada>/specialist-agent-pro`, because GitHub Sponsors only gives access to repositories of the sponsored account.
 
 ## Curation of community packs

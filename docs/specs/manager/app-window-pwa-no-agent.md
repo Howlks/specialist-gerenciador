@@ -23,7 +23,7 @@ R12. This screen does not use React and picks the language from the browser: Por
 R13. The window receives events through SSE. If the connection drops, the banner "Sem conexão com o agente. Tentando de novo..." (Lost connection to the agent. Retrying...) shows. When the agent comes back (`pronto` event), the page reloads.
 R14. Shortcuts: `Esc` closes the modal or, with no modal, the drawer. `Ctrl/Cmd+F` focuses the screen's search (`main input[data-search]`); without that field, the browser search opens.
 R15. Side menu: "Instalados" (Installed), "Na web" (On the web), "Descobrir" (Discover), "Packs", "Uso" (Usage), "Fila" (Activity), "Meu PC" (My PC), "Ajustes" (Settings). Installed shows the number of updates (or the total); Fila (Activity) shows the active jobs.
-R16. Side footer: "Apoiar" (Support) (`<site>/apoie`), "Cursos" (Courses) (`<site>/#cursos`, only if the feed brings `cursos`) and "Site" (Website). No ads.
+R16. Side footer: "Apoiar" (Support) (`<site>/support`), "Cursos" (Courses) (`<site>/#cursos`, only if the feed brings `cursos`) and "Site" (Website). No ads.
 R17. Switching screens scrolls back to the top.
 R18. The no-agent screen sets the title `Specialist Agent` and says to open it from the computer shortcut (Start menu, Applications or Launchpad).
 R19. The new service worker takes over at once (`skipWaiting` and `clients.claim`) and, on activation, deletes caches with another name.

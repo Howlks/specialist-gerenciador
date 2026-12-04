@@ -15,7 +15,7 @@ export function SideFoot() {
     <div className={s.foot}>
       <InstallApp />
       <div className={s.links}>
-        <ExternalLink href={site + '/apoie'} className={s.link}>
+        <ExternalLink href={site + '/support'} className={s.link}>
           <Icon name="heart" />
           {t('side.support')}
         </ExternalLink>

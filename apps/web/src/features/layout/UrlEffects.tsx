@@ -12,15 +12,15 @@ import { useSetupActions } from '../setup/useSetup'
 
 const OLD_ROUTES: Record<string, string> = {
   inicio: '/',
-  explorar: '/explorar',
+  explorar: '/explore',
   pacotes: '/packs',
   packs: '/packs',
   setup: '/setup',
-  'como-funciona': '/como-funciona',
+  'como-funciona': '/how-it-works',
   cursos: '/',
 }
 
-/** "#explorar" -> "/explorar"; a hash that is not from an old screen returns "". */
+/** "#explorar" -> "/explore"; a hash that is not from an old screen returns "". */
 export function hashRoute(hash: string): string {
   const base = hash.replace(/^#/, '').split(/[#/]/)[0]
   return OLD_ROUTES[base] ?? ''

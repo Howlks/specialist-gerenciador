@@ -30,7 +30,7 @@ R12. The sitemap gets one entry per pack. Every new text exists in Portuguese an
 - `scripts/courses.mjs:29` and `:57` — `packs[]` in the validation and in the public file (R5)
 - `apps/web/src/lib/config.ts` — `ajuda.url` in the public config (R7)
 - `apps/web/src/lib/seo.ts:8` — routes in the sitemap; `apps/web/src/lib/i18n/texts/packs.ts` — texts (R12)
-- `apps/web/scripts/post-build.mjs:32` — export check with the `packs/` folder (R1)
+- `apps/web/scripts/post-build.mjs:48` — export check with the `packs/` folder (R1)
 
 ## Tests
 
@@ -42,5 +42,5 @@ R12. The sitemap gets one entry per pack. Every new text exists in Portuguese an
 
 - Today there is no page per pack: the pack only shows as a card (`apps/web/src/features/packs/PackCard.tsx:42`), and `?pack=<id>` only scrolls to it (`apps/web/src/features/layout/UrlEffects.tsx:51`).
 - `data/cursos.json` does not link a course to a pack (`scripts/courses.mjs:29`).
-- suspected: with `trailingSlash: false`, `packs.html` and the `packs/` folder start to exist together; the copy in `apps/web/scripts/post-build.mjs:32` was written for one level only.
+- suspected: with `trailingSlash: false`, `packs.html` and the `packs/` folder start to exist together; the copy in `apps/web/scripts/post-build.mjs:19` walks every folder since the `/pt/` legal pages, but never ran on `packs/<id>.html`.
 - Outside this spec: a page for a pack submitted by the community; comments per pack; the same tabs on the manager's Packs screen (`manager/packs-screen.md`).

@@ -25,7 +25,7 @@ export function Footer() {
           </div>
           <div>
             <b>{T.t('foot.product')}</b>
-            <Link href="/explorar">{T.t('nav.explorar')}</Link>
+            <Link href="/explore">{T.t('nav.explorar')}</Link>
             <Link href="/packs">{T.t('nav.packs')}</Link>
             <Link href="/setup">{T.t('nav.setup')}</Link>
             {hasApp && (
@@ -33,12 +33,12 @@ export function Footer() {
                 {T.t('foot.app')}
               </button>
             )}
-            <Link href="/como-funciona">{T.t('nav.como')}</Link>
-            <Link href="/selo">{T.t('foot.badge')}</Link>
+            <Link href="/how-it-works">{T.t('nav.como')}</Link>
+            <Link href="/badge">{T.t('foot.badge')}</Link>
           </div>
           <div>
             <b>{T.t('foot.project')}</b>
-            <Link href="/apoie">{T.t('foot.support')}</Link>
+            <Link href="/support">{T.t('foot.support')}</Link>
             <a href={legalLink('transparencia', T.lang)}>{T.t('foot.transp')}</a>
             <a href={legalLink('termos', T.lang)}>{T.t('foot.terms')}</a>
             <a href={legalLink('privacidade', T.lang)}>{T.t('foot.privacy')}</a>

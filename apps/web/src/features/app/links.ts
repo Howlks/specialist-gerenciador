@@ -12,7 +12,7 @@ export const actionLink = (action: 'remover' | 'desligar', ids: readonly string[
 /** The install command for each system, the same as the way Claude Code is installed. */
 export function installCommand(os: OperatingSystem, site: string) {
   const base = (site || 'https://specialistagent.com.br').replace(/\/$/, '')
-  return os === 'win' ? `irm ${base}/instalar.ps1 | iex` : `curl -fsSL ${base}/instalar.sh | sh`
+  return os === 'win' ? `irm ${base}/install.ps1 | iex` : `curl -fsSL ${base}/install.sh | sh`
 }
 
 export const INSTALLER_SOURCE = 'https://github.com/Howlks/specialist-gerenciador/tree/v3/apps/web/public'

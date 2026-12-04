@@ -1,7 +1,7 @@
 #!/bin/sh
 # Specialist Agent installer for Mac and Linux.
 #
-#   curl -fsSL https://specialistagent.com.br/instalar.sh | sh
+#   curl -fsSL https://specialistagent.com.br/install.sh | sh
 #
 # Installs into your home folder, without sudo:
 #   - its own official Node.js from nodejs.org, in a folder for the agent only (the Node of the computer is not used);

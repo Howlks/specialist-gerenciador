@@ -15,10 +15,10 @@ import s from './Header.module.css'
 
 const ROUTES = [
   { href: '/', chave: 'nav.inicio' },
-  { href: '/explorar', chave: 'nav.explorar' },
+  { href: '/explore', chave: 'nav.explorar' },
   { href: '/packs', chave: 'nav.packs' },
   { href: '/setup', chave: 'nav.setup' },
-  { href: '/como-funciona', chave: 'nav.como' },
+  { href: '/how-it-works', chave: 'nav.como' },
 ] as const
 
 export function Header() {

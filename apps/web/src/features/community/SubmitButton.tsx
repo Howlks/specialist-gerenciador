@@ -19,7 +19,7 @@ export function SubmitButton({ pri }: { pri?: boolean }) {
     const { setup } = readState()
     if (!setup.length) {
       notify(T.t('comm.needItemsSend'))
-      return router.push('/explorar')
+      return router.push('/explore')
     }
     const url = submitPackUrl(comunidade.repositorio, setupCode(setup), setupItems(setup).map((m) => m.name))
     window.open(url, '_blank', 'noopener')

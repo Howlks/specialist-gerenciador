@@ -1,4 +1,4 @@
-# Installers (`instalar.ps1` and `instalar.sh`)
+# Installers (`install.ps1` and `install.sh`)
 
 > Status: ready · Area: site
 
@@ -7,7 +7,7 @@ Two scripts served by the site install Specialist Agent in the home folder, with
 The site shows the command for each system, ready to copy.
 
 ## Rules
-R1. Commands: `irm <site>/instalar.ps1 | iex` on Windows; `curl -fsSL <site>/instalar.sh | sh` on Mac and Linux.
+R1. Commands: `irm <site>/install.ps1 | iex` on Windows; `curl -fsSL <site>/install.sh | sh` on Mac and Linux. The site also serves both under their old names, `/instalar.ps1` and `/instalar.sh`, which the 3.2.0 install commands and old docs use: copies made at build from these files (`site/routes-and-static-export.md` R19). Nothing new shows the old names.
 R2. The command shown follows the system from My PC, then the browser's, then Windows. The user can switch.
 R3. It always uses its own Node in `~/.specialist-agent/node`, never the system Node, which can move or go away and break the shortcuts (they keep the Node path). The one exception is Linux with musl (Alpine), where the official Node does not run: there the `.sh` uses the system Node if it is 20 or newer, and stops otherwise. An install made before with the system Node keeps working until the installer runs again, which moves it to its own Node.
 R4. It keeps its own Node when that Node runs and its version equals the one in `SHASUMS256.txt` of `nodejs.org/dist/latest-v24.x`; if that file cannot be read, it keeps the current one. Otherwise it downloads the official Node from there, checks the sha256, stops the agent and swaps the folder by rename (the old one comes back if the new one does not go in).
@@ -27,10 +27,10 @@ R17. Below the command there is always the `app.safe` warning. Outside compact m
 R18. The installers check only the sha256: the package's comes from `app.json` on the same site, and Node's from `SHASUMS256.txt` on `nodejs.org`, without a signature or GPG check (`operations/supply-chain.md` R14; `planned/signing-and-sbom.md` R7).
 
 ## Files
-- `apps/web/public/instalar.ps1:24` — `Texto`, the Portuguese message; `:28`, `NodeEmDia`; `:30`, `VersaoValida`
-- `apps/web/public/instalar.ps1:43` — own Node; `:106`, `app.json` check; `:127`, version and target; `:179`, exit code
-- `apps/web/public/instalar.sh:47` — `buscar`, https only; `:62`, `node_em_dia`; `:68`, `versao_valida`
-- `apps/web/public/instalar.sh:94` — musl exception; `:102`, own Node; `:149`, `app.json` check
+- `apps/web/public/install.ps1:24` — `Texto`, the Portuguese message; `:28`, `NodeEmDia`; `:30`, `VersaoValida`
+- `apps/web/public/install.ps1:43` — own Node; `:106`, `app.json` check; `:127`, version and target; `:179`, exit code
+- `apps/web/public/install.sh:47` — `buscar`, https only; `:62`, `node_em_dia`; `:68`, `versao_valida`
+- `apps/web/public/install.sh:94` — musl exception; `:102`, own Node; `:149`, `app.json` check
 - `apps/web/src/features/app/links.ts:13` — command per system
 - `apps/web/src/features/app/useHasApp.ts:14` — system of the command
 - `apps/web/src/features/app/InstallCommand.tsx:20` — selector, copy, warning and steps
@@ -44,4 +44,4 @@ R18. The installers check only the sha256: the package's comes from `app.json` o
 - No test of the path that downloads from the Release (R5, R6: the installer only accepts a GitHub address, so a local copy cannot stand in for it; see `operations/install-test.md`), of the Node refresh with a real download (R4), nor of `open` with a window.
 
 ## Known failures
-- The default site, `specialistagent.com.br` (`apps/web/public/instalar.sh:14`, `apps/web/public/instalar.ps1:19`), serves this repository's `gh-pages` since 2026-12-03, whose last publication is the 2026-11-20 maintenance build: the R1 commands run that build's `instalar.sh` and `instalar.ps1`, not the ones in this folder, and install 3.2.0 from its `app.json` until the site is published again (`docs/PUBLISHING.md`, "What still blocks the launch"). The Release downloads without sign-in.
+- The default site, `specialistagent.com.br` (`apps/web/public/install.sh:14`, `apps/web/public/install.ps1:19`), serves this repository's `gh-pages` since 2026-12-03, whose last publication is the 2026-11-20 maintenance build. That build only has the old names: until the site is published again, the R1 commands find no `/install.ps1` or `/install.sh` there, and the old commands run that build's `instalar.sh` and `instalar.ps1`, not the ones in this folder, and install 3.2.0 from its `app.json` (`docs/PUBLISHING.md`, "What still blocks the launch"). The Release downloads without sign-in.

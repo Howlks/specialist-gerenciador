@@ -16,21 +16,21 @@ R5. Running again in the same week replaces that week's line. The file keeps the
 R6. The script uses `GITHUB_TOKEN` or `GH_TOKEN` when present, with no other secret. It does not read visit stats or personal data.
 R7. Response 403, 429 or 5xx: waits and retries up to 4 times, like `operations/stats-update.md` R7.
 R8. Action "Painel de números": weekly schedule and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`. Permission `contents: write`, 10-minute limit, concurrency group `catalogo`. It commits only `data/numeros.json`.
-R9. The build copies the file to `catalog/numeros.json` and the site serves it at `/numeros.json`. Changes `site/routes-and-static-export.md` R3. No new page in this spec.
+R9. The build copies the file to `catalog/numeros.json` and the site serves it at `/numbers.json`. Changes `site/routes-and-static-export.md` R3. No new page in this spec.
 
 ## Files
 
 - `scripts/numeros.mjs` (new) — sources, merge and week limit (R1 to R7)
 - `.github/workflows/numeros.yml` (new) — Action, with the gate from `.github/workflows/atualizar-catalogo.yml:24` (R8)
 - `scripts/data.mjs:66` — `generateData` takes the numbers to `catalog/` (R9)
-- `apps/web/src/app/numeros.json/route.ts` (new), modeled on `apps/web/src/app/cursos.json/route.ts` (R9)
+- `apps/web/src/app/numbers.json/route.ts` (new), modeled on `apps/web/src/app/courses.json/route.ts` (R9)
 - `data/numeros.json` (new) — versioned file; `data/comunidade.json` — source of `packsAprovados` (R3)
 - `docs/specs/operations/gates-and-secrets.md` — the Action joins the list in R1
 
 ## Tests
 
 - `tests/test-numeros.mjs` (new), with a fake `fetch` — full line; a failing source becomes `null`; all fail and nothing is written; same week replaces the line; 105 weeks become 104; `releasesNaSemana` on the first line; retry on 429 (R1 to R7).
-- `apps/web/test/export.test.ts` — `/numeros.json` equal to `catalog/numeros.json` (R9).
+- `apps/web/test/export.test.ts` — `/numbers.json` equal to `catalog/numeros.json` (R9).
 - The Action (R8) has no test, like the others.
 
 ## Known failures

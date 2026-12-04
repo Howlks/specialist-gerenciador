@@ -28,7 +28,7 @@ function HeroButtons() {
       <Button variante={install ? undefined : 'pri'} tamanho="lg" href="/packs">
         {T.t('hero.ctaPacks')}
       </Button>
-      <Button tamanho="lg" href="/explorar">
+      <Button tamanho="lg" href="/explore">
         {T.t('hero.ctaExplore')}
       </Button>
     </div>

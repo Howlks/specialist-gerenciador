@@ -72,8 +72,8 @@ describe('package URL allowlist: the same rule in all five copies', () => {
     expect(buildAppFeed({ config: { app: { versao: '3.3.0', agente: { url, sha256: SHA } } } }).app.agente).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
   })
 
-  it('instalar.sh: its real app.json check (the node -e script) gives the same answers', () => {
-    const sh = readInstaller('instalar.sh')
+  it('install.sh: its real app.json check (the node -e script) gives the same answers', () => {
+    const sh = readInstaller('install.sh')
     const script = /INFO="\$\("\$NODE" -e '([^']*)' "\$TMP\/app\.json"\)"/.exec(sh)?.[1]
     expect(script).toContain('releases\\/download')
     const dir = mkdtempSync(join(tmpdir(), 'sa-allowlist-'))
@@ -90,7 +90,7 @@ describe('package URL allowlist: the same rule in all five copies', () => {
   })
 
   it('both installers refuse an uppercase sha256: lowercase hex only (R5)', () => {
-    const sh = readInstaller('instalar.sh')
+    const sh = readInstaller('install.sh')
     const script = /INFO="\$\("\$NODE" -e '([^']*)' "\$TMP\/app\.json"\)"/.exec(sh)![1]!
     const dir = mkdtempSync(join(tmpdir(), 'sa-allowlist-'))
     try {
@@ -103,21 +103,21 @@ describe('package URL allowlist: the same rule in all five copies', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
-    const shaRule = /\$sha (-c?notmatch) '([^']+)'/.exec(readInstaller('instalar.ps1'))
+    const shaRule = /\$sha (-c?notmatch) '([^']+)'/.exec(readInstaller('install.ps1'))
     expect(shaRule?.[1]).toBe('-cnotmatch')
     expect([SHA, SHA.toUpperCase()].map((s) => new RegExp(shaRule![2]!).test(s))).toEqual([true, false])
   })
 
-  const ps = readInstaller('instalar.ps1')
+  const ps = readInstaller('install.ps1')
   const psRule = /\$url (-c?notmatch) '([^']+)'/.exec(ps)
 
-  it('instalar.ps1: the pattern is case-sensitive and gives the same answers', () => {
+  it('install.ps1: the pattern is case-sensitive and gives the same answers', () => {
     expect(psRule?.[1]).toBe('-cnotmatch')
     const pattern = new RegExp(psRule![2]!)
     expect(CASES.map(([url]) => pattern.test(url))).toEqual(CASES.map(([, ok]) => ok))
   })
 
-  it.skipIf(process.platform !== 'win32')('instalar.ps1: real PowerShell gives the same answers', () => {
+  it.skipIf(process.platform !== 'win32')('install.ps1: real PowerShell gives the same answers', () => {
     const lines = CASES.map(([url]) => `[Console]::Out.WriteLine((-not ('${url}' ${psRule![1]} '${psRule![2]}')))`)
     const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(lines.join('\n'), 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 60000 })
     expect(r.status).toBe(0)

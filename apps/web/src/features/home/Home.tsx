@@ -45,7 +45,7 @@ export function Home() {
   const T = useT()
   const router = useRouter()
   const viewMods = () => {
-    router.push('/explorar?tipo=mod&novos=1')
+    router.push('/explore?tipo=mod&novos=1')
   }
   return (
     <div className="tela">
@@ -62,7 +62,7 @@ export function Home() {
       <Section id="inicioMods" titulo={T.t('home.modsH')} sub={T.t('home.modsSub')} acao={<button type="button" className="link" onClick={viewMods}>{T.t('home.modsAll')}</button>}>
         <ItemGrid>{MODS.map((m) => <ItemCard key={m.id} item={m} />)}</ItemGrid>
       </Section>
-      <Section id="inicioTopo" titulo={T.t('home.topH')} sub={T.t('home.topSub')} acao={<Link className="link" href="/explorar">{T.t('home.topAll')}</Link>}>
+      <Section id="inicioTopo" titulo={T.t('home.topH')} sub={T.t('home.topSub')} acao={<Link className="link" href="/explore">{T.t('home.topAll')}</Link>}>
         <ItemGrid>{TOP.map((m) => <ItemCard key={m.id} item={m} />)}</ItemGrid>
       </Section>
       <Section id="inicioNovos" titulo={T.t('home.newH')} sub={T.t('home.newSub')}>

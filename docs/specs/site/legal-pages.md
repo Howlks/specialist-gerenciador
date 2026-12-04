@@ -4,10 +4,10 @@
 
 ## What it does
 Terms, privacy, transparency and security, generated at build time from `data/config.json`.
-Each language has its own address. The site also shows the disclaimer and the top notice.
+Each language has its own address, English for both: the Portuguese pages live under `/pt/`. The site also shows the disclaimer and the top notice.
 
 ## Rules
-R1. Addresses: `/termos`, `/privacidade`, `/transparencia`, `/seguranca` and `/terms`, `/privacy`, `/transparency`, `/security`.
+R1. Addresses: `/pt/terms`, `/pt/privacy`, `/pt/transparency`, `/pt/security` and `/terms`, `/privacy`, `/transparency`, `/security`. The old Portuguese addresses (`/termos`, `/privacidade`, `/transparencia`, `/seguranca`) are redirect pages to the `/pt/` ones (`site/routes-and-static-export.md` R18).
 R2. With `marca.url` in the config, each page has its own `canonical` and `hreflang` `pt-BR` and `en`, with `x-default` in Portuguese. Without `marca.url`, it comes out with no `canonical` and no `hreflang`. The menu always has the link to the same page in the other language, with `hrefLang` and `lang`.
 R3. The responsible party (name, CNPJ, e-mail) comes from the config. Changing it there updates every page.
 R4. With no e-mail in the config, the contact becomes the text "pelos canais do projeto no GitHub" ("through the project's channels on GitHub"), linked to the issues of the community repository (`comunidade.repositorio`, with the same fallback as `site/community.md` R12). Inside a sentence, the preposition goes only before the e-mail ("Fale com a gente em <e-mail>", "Fale com a gente pelos canais…"), so the sentence never breaks.
@@ -18,7 +18,7 @@ R8. The Google account section names the `drive.appdata` scope and how to delete
 R9. The 7-day right of withdrawal (art. 49 of the CDC) only appears when there is a course for sale. With the student area on and no sale, the terms have the Courses section without it.
 R10. There is no paid sponsorship text and no Pro for sale.
 R11. The footer of the pages says the project is not affiliated with Anthropic.
-R12. `/.well-known/security.txt` follows RFC 9116: contact, expiry one year from the build (at 00:00 UTC), languages `pt, en`, canonical address and policy. With no e-mail, `Contact` is the URL of `/seguranca`. With no e-mail and no `marca.url`, the file comes out empty.
+R12. `/.well-known/security.txt` follows RFC 9116: contact, expiry one year from the build (at 00:00 UTC), languages `pt, en`, canonical address and policy, the URL of `/security`. With no e-mail, `Contact` is that URL too. With no e-mail and no `marca.url`, the file comes out empty.
 R13. The raw config is only read on the server. Only `PublicConfig` reaches the browser, with no responsible party and no course keys.
 R14. Disclaimer: the same sentences (`termo.1`, `termo.2`…) in the site window and in the README (LEIA-ME) of the `.zip`.
 R15. Top notice: it shows until the user clicks "Entendi" ("Got it") (`notice` in the local state). It also links to transparency and opens the disclaimer window.
@@ -36,7 +36,7 @@ R21. The legal pages name only the support channels turned on in `apoio` (GitHub
 - `apps/web/src/features/legal/app.ts` — passages about the local agent
 - `apps/web/src/features/legal/LegalRoot.tsx:8` — `<html lang>` and CSP
 - `apps/web/src/features/legal/security-txt.ts:6` and `apps/web/src/app/.well-known/security.txt/route.ts:9` — security.txt
-- `apps/web/src/lib/pages.ts:4` — address of each page in each language
+- `apps/web/src/lib/pages.ts:5` — address of each page in each language (Portuguese under `/pt/`)
 - `apps/web/src/lib/data.server.ts:7` and `apps/web/src/lib/config.ts:18` — raw config on the server and `PublicConfig` (built in `config.ts:50`)
 - `apps/web/src/features/terms/LiabilityTerms.tsx:21` and `apps/web/src/features/installer/package.ts:21` — disclaimer window and `liabilitySentences`, also used by `readme`
 - `apps/web/src/features/layout/TopNotice.tsx:12` — top notice
@@ -44,7 +44,7 @@ R21. The legal pages name only the support channels turned on in `apoio` (GitHub
 ## Tests
 - `apps/web/test/legal.test.ts` — responsible party, optional sections (courses, Google account, comments, donations), numbering, cross-references with every optional section on and off (R20), 7 days only with a sale (R9), contact with no e-mail (R4), host from `marca.url` (R7), support channels (R21), security, security.txt, no ads
 - `apps/web/test/data.test.ts` — the browser config carries neither the responsible party nor keys
-- `apps/web/test/export.test.ts` — pages in both languages, linked to each other; no secret on the site. Only runs with `apps/web/out` generated (line 12); without a build, it is skipped.
+- `apps/web/test/export.test.ts` — pages in both languages, linked to each other; no secret on the site. Only runs with `apps/web/out` generated (line 14); without a build, it is skipped.
 - No test: `canonical` and `x-default` (R2), stats text (R5), R11, R14, R15, R17 to R19.
 
 ## Known failures

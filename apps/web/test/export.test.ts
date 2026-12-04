@@ -2,6 +2,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { redirectScript } from '@/features/redirect/RedirectPage'
+import { LEGACY_FILES, REDIRECTS } from '@/lib/redirects'
 
 const ROOT = join(__dirname, '..', '..', '..')
 const OUT = join(__dirname, '..', 'out')
@@ -11,8 +13,10 @@ const all = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(joi
 
 describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
   it('has everything GitHub Pages, the CLI and the app need', () => {
-    const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explorar.html', 'packs.html', 'setup.html', 'como-funciona.html', 'apoie.html', 'termos.html', 'terms.html', 'privacidade.html', 'privacy.html', 'transparencia.html', 'transparency.html', 'seguranca.html', 'security.html', 'catalog.json', 'app.json', 'cursos.json', 'instalar.ps1', 'instalar.sh', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-completo-animado.svg', 'logo-completo-escuro-animado.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
+    const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explore.html', 'packs.html', 'setup.html', 'how-it-works.html', 'support.html', 'badge.html', 'pt/terms.html', 'terms.html', 'pt/privacy.html', 'privacy.html', 'pt/transparency.html', 'transparency.html', 'pt/security.html', 'security.html', 'catalog.json', 'app.json', 'courses.json', 'install.ps1', 'install.sh', 'badge/install.svg', 'badge/install-pt.svg', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-full-animated.svg', 'logo-full-dark-animated.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
     expect(files.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
+    // Nothing shipped reads /cursos.json, so it is gone; the old logo names too.
+    expect(['cursos.json', 'logo-completo.svg', 'logo-completo-animado.svg'].filter((f) => existsSync(join(OUT, f)))).toEqual([])
     expect(read('CNAME')).toBe(new URL(config.marca.url).hostname + '\n')
     expect(JSON.parse(read('catalog.json'))).toEqual(JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')))
     // geradoEm changes on every "node scripts/data.mjs" (typecheck, dev, preview): compares the rest of the feed.
@@ -47,11 +51,30 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html).not.toMatch(/Plugaí|Pacotaí|sem fins lucrativos/i)
   })
   it('each route page has its own canonical, alternates and og:url (not the home page\'s)', () => {
-    const html = read('explorar.html')
-    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/explorar"`)
-    expect(html).toContain(`hrefLang="en" href="${config.marca.url}/explorar?lang=en"`)
-    expect(html).toContain(`<meta property="og:url" content="${config.marca.url}/explorar"`)
+    const html = read('explore.html')
+    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/explore"`)
+    expect(html).toContain(`hrefLang="en" href="${config.marca.url}/explore?lang=en"`)
+    expect(html).toContain(`<meta property="og:url" content="${config.marca.url}/explore"`)
     expect(html).toContain(`<meta property="og:title" content="Explorar · ${config.marca.nome}"`)
+  })
+  it('each old Portuguese address is a redirect page to its new address (R18)', () => {
+    for (const [old, to] of Object.entries(REDIRECTS)) {
+      const html = read(`${old.slice(1)}.html`)
+      const head = html.slice(0, html.indexOf('</head>'))
+      expect(head, old).toContain(`<meta http-equiv="refresh" content="0; url=${to}"`)
+      expect(head, old).toContain(`<link rel="canonical" href="${config.marca.url}${to}"`)
+      expect(head, old).toMatch(/<meta name="robots" content="noindex/)
+      expect(html, old).toContain(`<script>${redirectScript(to)}</script>`)
+      expect(html, old).toContain(`<a href="${to}">`)
+    }
+    const sitemap = read('sitemap.xml')
+    for (const old of Object.keys(REDIRECTS)) expect(sitemap, old).not.toMatch(new RegExp(`${config.marca.url}${old}(?![\\w-])`))
+  })
+  it('the old file names answer with the same bytes as the current files (R19)', () => {
+    for (const [old, current] of Object.entries(LEGACY_FILES)) {
+      expect(readFileSync(join(OUT, old)), old).toEqual(readFileSync(join(__dirname, '..', 'public', current)))
+      expect(read(old), old).toBe(read(current))
+    }
   })
   it('the 404 has the content policy and the brand name from the config in its title', () => {
     const html = read('404.html')
@@ -61,17 +84,19 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
   it('legal pages in both languages, linked to each other', () => {
     expect(read('terms.html')).toContain('<html lang="en"')
     expect(read('privacy.html')).toContain('Privacy policy')
-    expect(read('termos.html')).toContain('href="/terms"')
-    expect(read('terms.html')).toContain('href="/termos"')
-    expect(read('termos.html')).toContain('href="/seguranca"')
-    expect(read('privacidade.html')).toContain('hrefLang="en"')
-    expect(read('privacidade.html')).toContain(config.responsavel.nome)
+    expect(read('pt/terms.html')).toContain('<html lang="pt-BR"')
+    expect(read('pt/terms.html')).toContain('href="/terms"')
+    expect(read('terms.html')).toContain('href="/pt/terms"')
+    expect(read('pt/terms.html')).toContain('href="/pt/security"')
+    expect(read('pt/privacy.html')).toContain('hrefLang="en"')
+    expect(read('pt/privacy.html')).toContain(`<link rel="canonical" href="${config.marca.url}/pt/privacy"`)
+    expect(read('pt/privacy.html')).toContain(config.responsavel.nome)
   })
   // The search goes through every file of the exported site; on Windows it takes longer than the default 5 seconds.
   it('"em breve" only on the Support page, no ads, and no config secret on the site', () => {
-    const texts = all(OUT).filter((f) => /\.(html|js|txt)$/.test(f) && !f.endsWith('cursos.json'))
+    const texts = all(OUT).filter((f) => /\.(html|js|txt)$/.test(f))
     const js = texts.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n')
-    const isSupportPage = (f: string) => /[\\/]apoie(\.html|[\\/]index\.html)$/.test(f)
+    const isSupportPage = (f: string) => /[\\/]support(\.html|[\\/]index\.html)$/.test(f)
     const html = texts.filter((f) => f.endsWith('.html') && !isSupportPage(f)).map((f) => readFileSync(f, 'utf8')).join('\n')
     expect(html).not.toMatch(/em breve|coming soon/i)
     expect(html + js).not.toMatch(/Anuncie aqui|Advertise here/)

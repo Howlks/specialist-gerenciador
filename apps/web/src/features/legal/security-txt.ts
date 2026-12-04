@@ -6,7 +6,7 @@ import { PAGES, type LegalConfig } from './common'
 export function buildSecurityTxt({ cfg, agora = new Date() }: { cfg: Pick<LegalConfig, "marca" | "responsavel">; agora?: Date }): string {
   const url = String(cfg.marca?.url || "").replace(/\/$/, "");
   const email = String(cfg.responsavel?.email || "").trim();
-  const policy = url ? `${url}/${PAGES.seguranca.pt}` : "";
+  const policy = url ? `${url}/${PAGES.seguranca.en}` : "";
   if (!email && !policy) return "";
   const expires = new Date(Date.UTC(agora.getUTCFullYear() + 1, agora.getUTCMonth(), agora.getUTCDate()));
   return (

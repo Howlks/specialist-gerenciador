@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Site maintenance mode. With "ligada": true in data/manutencao.json and MANUTENCAO=1 in the environment, replaces
 // the pages of the exported site (apps/web/out) with a maintenance notice in Portuguese and English. The legal pages
-// (terms, privacy, transparency, security, in both languages) stay live. What the manager and the installers read
-// stays the same: app.json, catalog.json, cursos.json, instalar.sh and instalar.ps1; robots.txt and
+// (terms, privacy, transparency, security, in both languages) stay live, and so do the redirect pages of the old
+// addresses, which carry no content. What the manager and the installers read stays the same: app.json,
+// catalog.json, courses.json, install.sh and install.ps1 (and their old names); robots.txt and
 // .well-known/security.txt stay too. sitemap.xml keeps only the pages that stay live, and the navigation data
 // (*.txt) of the replaced pages is deleted, so their real content does not leak.
 // The build step of "Publicar o site" sets MANUTENCAO=1; Validar, the tests of "Lançar versão" and a local build do not.
@@ -15,8 +16,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_TEXT = "O site volta em breve.";
 const DEFAULT_TEXT_EN = "The site will be back soon.";
 const DEFAULT_BRAND = "Specialist Agent";
-// Route groups of apps/web whose pages stay live in maintenance.
-const LEGAL_GROUPS = ["(legal-pt)", "(legal-en)"];
+// Route groups of apps/web whose pages stay live in maintenance: the legal pages and the redirects of old addresses.
+const LIVE_GROUPS = ["(legal-pt)", "(legal-en)", "(redirects)"];
 
 /** The mode acts only when ligada is the boolean true and the publish step asked for it (MANUTENCAO=1). */
 export const shouldApply = (config, env) => config?.ligada === true && env?.MANUTENCAO === "1";
@@ -73,14 +74,21 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3p
 `;
 }
 
-/** The pages that stay live: the route folders of the legal groups of apps/web (termos, terms, privacidade...). */
-export function legalPages(appDir) {
+/**
+ * The pages that stay live: the route of each page.tsx in the live groups of apps/web, as a path without the leading
+ * slash ("terms", "pt/terms", and the old addresses that redirect, like "termos").
+ */
+export function livePages(appDir) {
   const pages = [];
-  for (const group of LEGAL_GROUPS) {
-    const folder = join(appDir, group);
-    if (!existsSync(folder)) continue;
-    for (const name of readdirSync(folder)) if (statSync(join(folder, name)).isDirectory()) pages.push(name);
-  }
+  const walk = (folder, route) => {
+    for (const name of readdirSync(folder)) {
+      if (!statSync(join(folder, name)).isDirectory()) continue;
+      const path = route ? `${route}/${name}` : name;
+      if (existsSync(join(folder, name, "page.tsx"))) pages.push(path);
+      walk(join(folder, name), path);
+    }
+  };
+  for (const group of LIVE_GROUPS) if (existsSync(join(appDir, group))) walk(join(appDir, group), "");
   return pages;
 }
 
@@ -109,23 +117,25 @@ export function applyMaintenance(site, page, keepPages = []) {
   const keep = new Set(keepPages);
   let replaced = 0;
   let removed = 0;
-  const walk = (folder, top, insideNavigation) => {
+  // route: the path of the folder inside the site, without slashes at the ends ("" at the top, "pt" in out/pt).
+  const walk = (folder, route, insideNavigation) => {
     const names = readdirSync(folder);
     for (const name of names) {
       const filePath = join(folder, name);
-      if (top && keep.has(name)) continue; // the folder of a kept page (termos/index.html and its navigation data)
+      const path = route ? `${route}/${name}` : name;
+      if (keep.has(path)) continue; // the folder of a kept page (terms/index.html and its navigation data)
       if (statSync(filePath).isDirectory()) {
-        if (top && name === "_next") continue; // scripts and styles, still used by the kept pages
-        walk(filePath, false, insideNavigation || isNavigationData(name));
+        if (!route && name === "_next") continue; // scripts and styles, still used by the kept pages
+        walk(filePath, path, insideNavigation || isNavigationData(name));
         continue;
       }
       if (name.endsWith(".html")) {
-        if (top && keep.has(name.slice(0, -5))) continue;
+        if (keep.has(path.slice(0, -5))) continue;
         writeFileSync(filePath, page);
         replaced++;
       } else if (name.endsWith(".txt")) {
         const base = name.slice(0, -4);
-        const pageData = names.includes(base + ".html") && !(top && keep.has(base));
+        const pageData = names.includes(base + ".html") && !keep.has(path.slice(0, -4));
         if (insideNavigation || isNavigationData(name) || pageData) {
           unlinkSync(filePath);
           removed++;
@@ -133,7 +143,7 @@ export function applyMaintenance(site, page, keepPages = []) {
       }
     }
   };
-  walk(site, true, false);
+  walk(site, "", false);
   const sitemap = join(site, "sitemap.xml");
   if (existsSync(sitemap)) writeFileSync(sitemap, filterSitemap(readFileSync(sitemap, "utf8"), keep));
   return { replaced, removed };
@@ -161,7 +171,7 @@ export function run({ root = ROOT, env = process.env, log = console.log, warn = 
   // A config read failure must not break the build: the notice goes out with the default brand and no contact line.
   const siteConfig = readJson(join(root, "data", "config.json"));
   const page = noticePage({ texto: config.texto, textoEn: config.textoEn, marca: siteConfig.marca?.nome, email: siteConfig.responsavel?.email });
-  const kept = legalPages(join(root, "apps", "web", "src", "app"));
+  const kept = livePages(join(root, "apps", "web", "src", "app"));
   const { replaced, removed } = applyMaintenance(site, page, kept);
   log(`Maintenance mode: ${replaced} pages replaced by the notice, ${removed} navigation files removed; live: ${kept.join(", ") || "none"}.`);
   return 0;

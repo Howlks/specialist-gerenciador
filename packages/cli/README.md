@@ -13,8 +13,8 @@ The first time, it installs the local agent in your home folder (no administrato
 Without Node.js, use the command from the site, which brings the official Node.js along:
 
 ```bash
-irm https://specialistagent.com.br/instalar.ps1 | iex          # Windows (PowerShell)
-curl -fsSL https://specialistagent.com.br/instalar.sh | sh     # Mac and Linux
+irm https://specialistagent.com.br/install.ps1 | iex          # Windows (PowerShell)
+curl -fsSL https://specialistagent.com.br/install.sh | sh     # Mac and Linux
 ```
 
 The agent only listens on `127.0.0.1`, requires a secret code created at install time, refuses requests from other sites and only installs what is in the catalog, after your confirmation in the window. It updates itself through the GitHub Releases, checking the sha256 published on the site.

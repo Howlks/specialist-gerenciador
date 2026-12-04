@@ -24,9 +24,9 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
   })
 
   it('og:url is the route; og:title is "<page> · <brand>", the brand name on the home page', () => {
-    const page = routeMetadata(marca, '/explorar', 'Explorar')
+    const page = routeMetadata(marca, '/explore', 'Explorar')
     expect(page.title).toBe('Explorar')
-    expect(page.openGraph).toMatchObject({ url: '/explorar', title: 'Explorar · Specialist Agent', siteName: 'Specialist Agent', description: 'Slogan', images: ['/og.png'] })
+    expect(page.openGraph).toMatchObject({ url: '/explore', title: 'Explorar · Specialist Agent', siteName: 'Specialist Agent', description: 'Slogan', images: ['/og.png'] })
     const home = routeMetadata(marca, '/')
     expect(home.title).toBeUndefined()
     expect(home.openGraph).toMatchObject({ url: '/', title: 'Specialist Agent' })

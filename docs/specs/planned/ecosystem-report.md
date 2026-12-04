@@ -14,7 +14,7 @@ R3. From the second report on, it also carries how many items changed seal since
 R4. The report counts, it does not accuse. A finding of level `atencao` only goes into the total, with no item name. An item with effective seal `risco` is cited by id, with the link to its details. Never `trecho` or `linha`.
 R5. The file is born with `publicado: false` and the fields `resumo` and `resumoEn` empty, which a person writes. The site only shows it with `publicado: true`; the build stops with `publicado: true` and an empty `resumo`.
 R6. Generating the same quarter again redoes the numbers and keeps `publicado`, `resumo` and `resumoEn`.
-R7. `/relatorio` lists the published ones, from newest to oldest. `/relatorio/<trimestre>` shows one, with the numbers, the date of the data and the fixed notice that a pattern read does not catch a well-written attack (`operations/catalog-security.md`).
+R7. `/report` lists the published ones, from newest to oldest. `/report/<trimestre>` shows one, with the numbers, the date of the data and the fixed notice that a pattern read does not catch a well-written attack (`operations/catalog-security.md`).
 R8. The page says which types the read covers and which are left out, with the count of each, so the "items read" number does not pass for "all items".
 R9. The texts do not use "seguro", "segura", "safe" or "secure" and exist in Portuguese and English.
 R10. No Action of its own: it runs by hand, or in the "Boletim" of the first week of the quarter, which puts the file in the same pull request (`planned/weekly-newsletter.md` R8).
@@ -25,7 +25,7 @@ R10. No Action of its own: it runs by hand, or in the "Boletim" of the first wee
 - `data/relatorios/` (new) — one file per quarter
 - `scripts/security-rules.mjs` — `RULES_VERSION` and the finding ids (R2)
 - `scripts/public-catalog.mjs` — `effectiveLevel` (R2, R4)
-- `apps/web/src/app/(site)/relatorio/page.tsx` and `[trimestre]/page.tsx` (new) — pages (R7, R8)
+- `apps/web/src/app/(site)/report/page.tsx` and `[trimestre]/page.tsx` (new) — pages (R7, R8)
 - `apps/web/src/lib/i18n/texts/security.ts` — name of each finding, already translated (R7)
 - `scripts/data.mjs:66` — R5 check in the build
 

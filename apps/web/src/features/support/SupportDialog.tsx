@@ -61,7 +61,7 @@ export function SupportDialog() {
             {o.nome || T.t('apoio.other')}
           </Button>
         ))}
-        <a className="link" href="/apoie" onClick={fechar}>
+        <a className="link" href="/support" onClick={fechar}>
           {T.t('apoio.page')}
         </a>
       </div>

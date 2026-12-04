@@ -4,7 +4,7 @@
 
 ## What it does
 
-For those who do not know what to install: a `/perfis` page with profiles per task (web, video, games, data and writing), some curated in the repository and others submitted by the community. Each card shows the preview (what it enables, what it stashes and what it installs), the context cost, the seal of each item and the "funcionou?" of those who used it. The site only shows and hands over the command: what installs is `profile import`, which asks before writing (`planned/shared-profiles.md`). No server, no new account and no usage count. It is built after `shared-profiles.md` (R1 to R5 and R16 to R18) and `advisor.md` R18, in three PRs: (1) R1, R2, R10, R12 to R14, R16 and R18, with only the curated ones; (2) R3 to R9, R11 and R15; (3) R17 and R19.
+For those who do not know what to install: a `/profiles` page with profiles per task (web, video, games, data and writing), some curated in the repository and others submitted by the community. Each card shows the preview (what it enables, what it stashes and what it installs), the context cost, the seal of each item and the "funcionou?" of those who used it. The site only shows and hands over the command: what installs is `profile import`, which asks before writing (`planned/shared-profiles.md`). No server, no new account and no usage count. It is built after `shared-profiles.md` (R1 to R5 and R16 to R18) and `advisor.md` R18, in three PRs: (1) R1, R2, R10, R12 to R14, R16 and R18, with only the curated ones; (2) R3 to R9, R11 and R15; (3) R17 and R19.
 
 ## Rules
 
@@ -22,7 +22,7 @@ R8. `tarefa` is the text under the `### Tarefa` heading of the body, in lowercas
 R9. `funcionou` counts the 👍 (`THUMBS_UP`) and 👎 (`THUMBS_DOWN`) reactions on the issue, read in the GraphQL query that already exists (`reactions(content:)`, `totalCount`). Other reactions do not count; a missing or invalid value counts as 0. The reactions are read again on every run, including the daily one, because a reaction does not trigger the event. Nothing is measured on the site, in the terminal or in the agent.
 
 **Page**
-R10. `/perfis` (group `(site)`) goes into the header (`nav.perfis`), the page title and `sitemap.xml`. It lists the curated ones and then the community ones, from the highest number to the lowest. Chips `Todas` and the five tasks filter; `outra` only shows in `Todas`. `?tarefa=` picks the chip; a value outside the list counts as `Todas`. With no profile in the task, the screen says so and shows "Enviar meu perfil", which opens a new issue with the `perfil.yml` template in the `comunidade.repositorio` repository (`site/community.md` R12).
+R10. `/profiles` (group `(site)`) goes into the header (`nav.perfis`), the page title and `sitemap.xml`. It lists the curated ones and then the community ones, from the highest number to the lowest. Chips `Todas` and the five tasks filter; `outra` only shows in `Todas`. `?tarefa=` picks the chip; a value outside the list counts as `Todas`. With no profile in the task, the screen says so and shows "Enviar meu perfil", which opens a new issue with the `perfil.yml` template in the `comunidade.repositorio` repository (`site/community.md` R12).
 R11. The browser checks again (like `site/community.md` R2): a community profile is left out if its `url` does not start with `https://github.com/`, if `decodePerfil` cannot read its `codigo`, if it has an id outside the loaded catalog or an item with the effective seal `risco`; an invalid `tarefa` becomes `outra`; the avatar follows `site/community.md` R4.
 R12. The card shows name, note, task, "Curado" or "por <login>" with the date, how many items it enables and how many stay stashed, the cost (R14) and the preview (R13). It has "Copiar comando" (`npx specialist-agent profile import <code>`) and "Copiar código". The text says it only works for Claude Code and that the command shows the preview again and asks before writing. The card does not install, does not write and makes no network request. For curated ones the name and note come in the page language; for community ones, as the person wrote them.
 R13. `previaDoPerfil` (`specialist-context: src/core/controller/vitrine.ts`, new, pure) returns the `ligados` and `guardados` items with the catalog name, the seal (the function from `shared-profiles.md` R18, with `sem selo`), the advanced-use mark (`isAdvancedItem`) and the dependencies of the enabled ones (R16 there) as "e mais N que eles pedem", plus the count of items per seal.
@@ -31,7 +31,7 @@ R15. "Funcionou?" only on community ones. With `sim + nao` of 3 or more, the car
 R16. The new texts (`apps/web/src/lib/i18n/texts/profiles.ts`, new) exist in Portuguese and English and do not have "seguro", "segura", "safe" or "secure" (`planned/security-phase-2.md` R15). "Perfil" is the controller's profile; what Drive keeps is "conta sincronizada".
 R17. The paste-a-code field on `/packs` reads `SAP-`: it shows the preview and the command of R12 and R13 and adds nothing to My setup. `versao` shows "atualize o Specialist Agent"; `forma` or an id outside the catalog shows `import.bad`. `SA-`, `PLUG-` and `PAC-` work as today.
 R18. The page reads only `data/perfis.json` and `data/comunidade.json` from the build: no server, new account or profile usage count. `site/legal-pages.md` does not change.
-R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `design`, `midia` or `jogos` gets the link "Ver perfis de <tarefa>" to `/perfis?tarefa=web`, `video` or `jogos`. Changes `site/find-your-pack.md` R12.
+R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `design`, `midia` or `jogos` gets the link "Ver perfis de <tarefa>" to `/profiles?tarefa=web`, `video` or `jogos`. Changes `site/find-your-pack.md` R12.
 
 ## Files
 
@@ -39,7 +39,7 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 - `.github/ISSUE_TEMPLATE/perfil.yml` (new) and `.github/workflows/comunidade.yml:27` and `:37` — form, filter by label and `perfil` label (R3, R4)
 - `scripts/community.mjs:55` — `buildCommunity`; `:71` — query with `reactions`; `:116` — `searchIssues` (R4 to R9)
 - `specialist-context: src/core/controller/vitrine.ts` (new), with `encodePerfil`, `decodePerfil` and `compartilhar.ts` from `shared-profiles.md` — preview and cost (R13, R14)
-- `apps/web/src/app/(site)/perfis/page.tsx` and `apps/web/src/features/profiles/` (new) — page, data, card and chips (R10 to R15); `apps/web/src/features/community/data.ts:17` — model for the check (R11)
+- `apps/web/src/app/(site)/profiles/page.tsx` and `apps/web/src/features/profiles/` (new) — page, data, card and chips (R10 to R15); `apps/web/src/features/community/data.ts:17` — model for the check (R11)
 - `apps/web/src/features/community/submit.ts:11` — `urlEnviarPerfil` next to `submitPackUrl` (R10)
 - `apps/web/src/features/layout/Header.tsx:16`, `apps/web/src/features/layout/PageTitle.tsx:11` and `apps/web/src/lib/seo.ts:8` — route (R10)
 - `apps/web/src/features/packs/ImportCode.tsx:16` — reading `SAP-` (R17); `apps/web/src/features/find-pack/FindCard.tsx:23` — link (R19)

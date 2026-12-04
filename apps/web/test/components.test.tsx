@@ -214,14 +214,14 @@ describe('no "em breve": what appears depends on the config', () => {
   const withAgent = buildPublicConfig({ marca: { url: 'https://specialistagent.com.br' }, app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
   it('without a published agent: no install command, manager banner or "em breve"', () => {
     const { container } = render(<Providers><InstallCard /><AppBanner /><Terminal /></Providers>)
-    expect(container.textContent).not.toMatch(/em breve|coming soon|Instalar o Specialist Agent|instalar\.ps1/i)
+    expect(container.textContent).not.toMatch(/em breve|coming soon|Instalar o Specialist Agent|install\.ps1|instalar\.ps1/i)
     expect(screen.getByRole('link', { name: 'Ir para Meu setup' })).toBeTruthy()
     expect(container.textContent).not.toContain('npx specialist-agent')
   })
   it('with a published agent: the install command and the button appear', () => {
     const { container } = render(<Providers config={withAgent}><InstallCard /><AppBanner /></Providers>)
     expect(screen.getAllByText(/Instalar o Specialist Agent/).length).toBeGreaterThan(0)
-    expect(container.textContent).toMatch(/irm https:\/\/specialistagent\.com\.br\/instalar\.ps1 \| iex|curl -fsSL https:\/\/specialistagent\.com\.br\/instalar\.sh \| sh/)
+    expect(container.textContent).toMatch(/irm https:\/\/specialistagent\.com\.br\/install\.ps1 \| iex|curl -fsSL https:\/\/specialistagent\.com\.br\/install\.sh \| sh/)
     expect(screen.getAllByRole('link', { name: /Abrir o gerenciador/ })[0]!.getAttribute('href')).toBe('http://127.0.0.1:47821/')
   })
   it('npx only with version 3 on npm; Pro never appears for sale', () => {
@@ -234,7 +234,7 @@ describe('no "em breve": what appears depends on the config', () => {
   it('footer without "Anuncie aqui" and with the link to the support page', () => {
     const { container } = render(<Providers config={buildPublicConfig({ anuncieEmail: 'anuncie@exemplo.com' })}><Footer /></Providers>)
     expect(container.textContent).not.toMatch(/Anuncie|Advertise/)
-    expect(screen.getByRole('link', { name: 'Apoie o projeto' }).getAttribute('href')).toBe('/apoie')
+    expect(screen.getByRole('link', { name: 'Apoie o projeto' }).getAttribute('href')).toBe('/support')
   })
   it('support hidden without Pix or GitHub Sponsors', () => {
     const { rerender } = render(<Providers><Header /></Providers>)

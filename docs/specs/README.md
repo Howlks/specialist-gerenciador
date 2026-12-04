@@ -58,7 +58,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Explore and filters](site/explore-and-filters.md)
 - [Find your pack](site/find-your-pack.md)
 - [Google account on the site](site/site-google-account.md)
-- [Installers (`instalar.ps1` and `instalar.sh`)](site/installers.md)
+- [Installers (`install.ps1` and `install.sh`)](site/installers.md)
 - [Item drawer](site/item-drawer.md)
 - [Language](site/language.md)
 - [Legal pages and terms](site/legal-pages.md)
@@ -161,7 +161,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Guides and tips: how it works, is it safe, how the big ones do it](planned/guides-and-tips.md): Before installing or enabling, the user reads in plain words what the item is, how it works, what changes on their computer and what the security check read and did not read.
 - [Hosted connector](planned/hosted-connector.md): An MCP connector over HTTP lets the AI search the catalog and read skills without installing anything.
 - [Install from the web](planned/install-from-web.md): Lets the user put skills, plugins and connectors into their AI from the site, without the manager.
-- [Item page](planned/item-page.md): Each catalog item gets its own static page, `/itens/<id>`, with its own title, description, canonical and sitemap entry.
+- [Item page](planned/item-page.md): Each catalog item gets its own static page, `/items/<id>`, with its own title, description, canonical and sitemap entry.
 - [Manage Cursor and Codex](planned/manage-cursor-and-codex.md): Completes what `manager-across-ais.md` left: after reading the skills and connectors of Cursor and Codex, the user enables, disables, removes and installs in them, through the window and the terminal, and sees the weight of each one in tokens.
 - [Manager across all AIs](planned/manager-across-ais.md): The manager starts to see Cursor and Codex, besides Claude Code.
 - [More AIs and project manifest](planned/more-ais-and-manifest.md): Prepares the context controller for more AIs and makes a project's setup reproducible.
@@ -169,7 +169,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Pack cover](planned/pack-cover.md): Each official pack can have a cover, like the box of a game expansion.
 - [Pack page](planned/pack-page.md): Each official pack gets its own page, `/packs/<id>`.
 - [Private catalog next to the public one](planned/private-catalog.md): The user or the team points Specialist Agent to their own Git repository, with items and packs in the same format as the catalog.
-- [Profile showcase](planned/profile-showcase.md): For those who do not know what to install: a `/perfis` page with profiles by task (web, video, games, data and writing), some curated in the repository and others sent by the community.
+- [Profile showcase](planned/profile-showcase.md): For those who do not know what to install: a `/profiles` page with profiles by task (web, video, games, data and writing), some curated in the repository and others sent by the community.
 - [Profile that enables only some of a connector's tools](planned/per-tool-profile.md): Today a profile enables the whole MCP connector or stashes the whole connector.
 - [Profiles and context screen](planned/profiles-screen.md): A new screen in the window, "Perfis", shows how much each AI (Claude Code, Cursor and Codex) loads in every conversation, lets the user build and edit profiles (which items stay enabled, which stay stashed) and apply a profile or go back to the previous state, always after the user confirms in the window.
 - [Quality score by evaluation](planned/eval-score.md): Each catalog skill gets a measured score: the same task runs without and with the skill, and the score shows the accuracy and the tokens spent in both.

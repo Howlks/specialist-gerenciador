@@ -23,7 +23,7 @@ function EmptySetup({ desfazer }: { desfazer: (() => void) | null }) {
         <Empty titulo={T.t('set.emptyH')} principal>
           <p>{T.t('set.emptySub')}</p>
           <div className="row-btns">
-            <Button variante="pri" href="/explorar">{T.t('set.emptyExplore')}</Button>
+            <Button variante="pri" href="/explore">{T.t('set.emptyExplore')}</Button>
             <Button href="/packs">{T.t('set.emptyPacks')}</Button>
           </div>
           {desfazer && (
