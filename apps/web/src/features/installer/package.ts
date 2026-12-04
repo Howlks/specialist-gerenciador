@@ -20,7 +20,7 @@ function commandText(T: Translator): string {
 /** The sentences of the liability terms, in order. */
 export function liabilitySentences(T: Translator): string[] {
   const L: string[] = []
-  for (let i = 1; hasKey(`termo.${i}`); i++) L.push(T.t(`termo.${i}` as Key))
+  for (let i = 1; hasKey(`terms.${i}`); i++) L.push(T.t(`terms.${i}` as Key))
   return L
 }
 
@@ -40,7 +40,7 @@ export function readme(list: readonly Item[], skipped: readonly Item[], c: Scrip
     L.push('', t('rd.chatH'))
     for (const m of chat) L.push(`- ${T.name(m)}: ${m.chat === 'builtin' ? t('rd.chatBuiltin') : t('rd.chatZip', { r: m.repo })}`)
   }
-  L.push('', t('rd.termoH'))
+  L.push('', t('rd.termsH'))
   liabilitySentences(T).forEach((x, ix) => L.push(`${ix + 1}. ${x}`))
   return L.join('\n')
 }

@@ -20,7 +20,7 @@ R10. There is no paid sponsorship text and no Pro for sale.
 R11. The footer of the pages says the project is not affiliated with Anthropic.
 R12. `/.well-known/security.txt` follows RFC 9116: contact, expiry one year from the build (at 00:00 UTC), languages `pt, en`, canonical address and policy, the URL of `/security`. With no e-mail, `Contact` is that URL too. With no e-mail and no `marca.url`, the file comes out empty.
 R13. The raw config is only read on the server. Only `PublicConfig` reaches the browser, with no responsible party and no course keys.
-R14. Disclaimer: the same sentences (`termo.1`, `termo.2`…) in the site window and in the README (LEIA-ME) of the `.zip`.
+R14. Disclaimer: the same sentences (`terms.1`, `terms.2`…) in the site window and in the README (LEIA-ME) of the `.zip`.
 R15. Top notice: it shows until the user clicks "Entendi" ("Got it") (`notice` in the local state). It also links to transparency and opens the disclaimer window.
 R16. Security lists the 8 checks and the warnings with the same texts as the site seals, promises a reply within 72 hours and links to the code only when `comunidade.repositorio` starts with `https://`.
 R17. The "Atualizado em" date comes from `CATALOG.atualizadoEm`.

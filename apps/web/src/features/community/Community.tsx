@@ -19,7 +19,7 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
       <div className={s.author}>
         {pack.autor.avatar && <img src={`${pack.autor.avatar}${pack.autor.avatar.includes('?') ? '&' : '?'}s=44`} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" />}
         <span>
-          {pack.autor.login && T.t('comm.por', { x: pack.autor.login })}
+          {pack.autor.login && T.t('comm.by', { x: pack.autor.login })}
           {pack.criadoEm && ` · ${T.data(pack.criadoEm)}`}
         </span>
       </div>
@@ -28,10 +28,10 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
       </div>
       <div className={s.actions}>
         <Button size="sm" variant="pri" icon="plug" onClick={() => add(pack.itens, pack.titulo)}>
-          {T.t('comm.usar')}
+          {T.t('comm.use')}
         </Button>
         <a className="link" href={pack.url} target="_blank" rel="noopener">
-          {T.t('comm.verIssue')}
+          {T.t('comm.seeIssue')}
         </a>
       </div>
     </article>
@@ -44,8 +44,8 @@ export function Community({ limit }: { limit?: number }) {
   if (!list.length) {
     return (
       <Empty>
-        <span>{T.t('comm.vazio')}</span>
-        <span className="note">{T.t('comm.enviarNota')}</span>
+        <span>{T.t('comm.empty')}</span>
+        <span className="note">{T.t('comm.sendNote')}</span>
         <div className="row-btns">
           <SubmitButton pri />
         </div>
@@ -59,7 +59,7 @@ export function Community({ limit }: { limit?: number }) {
       </div>
       <div className="row-btns">
         <SubmitButton />
-        <span className="note">{T.t('comm.enviarNota')}</span>
+        <span className="note">{T.t('comm.sendNote')}</span>
       </div>
     </>
   )

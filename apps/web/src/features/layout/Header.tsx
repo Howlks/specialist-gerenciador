@@ -14,11 +14,11 @@ import { LanguageSelector } from './LanguageSelector'
 import s from './Header.module.css'
 
 const ROUTES = [
-  { href: '/', labelKey: 'nav.inicio' },
-  { href: '/explore', labelKey: 'nav.explorar' },
+  { href: '/', labelKey: 'nav.home' },
+  { href: '/explore', labelKey: 'nav.explore' },
   { href: '/packs', labelKey: 'nav.packs' },
   { href: '/setup', labelKey: 'nav.setup' },
-  { href: '/how-it-works', labelKey: 'nav.como' },
+  { href: '/how-it-works', labelKey: 'nav.how' },
 ] as const
 
 export function Header() {
@@ -44,7 +44,7 @@ export function Header() {
         <div className={s.tools}>
           {hasSupport(config) && (
             <Button size="sm" icon="heartFull" className={s.support} onClick={() => open('support')}>
-              {T.t('apoio.btn')}
+              {T.t('support.btn')}
             </Button>
           )}
           <LanguageSelector className={s.language} />

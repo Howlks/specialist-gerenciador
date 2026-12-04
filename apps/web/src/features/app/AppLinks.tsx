@@ -45,9 +45,9 @@ export function OneClickFailure({ failure }: { failure: Failure }) {
   if (!failure) return null
   return (
     <p className={s.failure} role="status">
-      {T.t('uc.fail')}{' '}
+      {T.t('oneClick.fail')}{' '}
       <a className="link" href={failure.href} target="_blank" rel="noopener">
-        {T.t(failure.action === 'install' ? 'app.openWith' : 'uc.openRemove')}
+        {T.t(failure.action === 'install' ? 'app.openWith' : 'oneClick.openRemove')}
       </a>
     </p>
   )
@@ -79,13 +79,13 @@ export function AppLinks({ ids, ask, combo, remove }: Props) {
       {ids.length > 0 && (
         <button type="button" className="link" onClick={() => void attempt('install')} disabled={opening}>
           <Icon name="app" />
-          {T.t('uc.install')}
+          {T.t('oneClick.install')}
         </button>
       )}
       {remove && remove.length > 0 && (
         <button type="button" className="link" onClick={() => void attempt('remove')} disabled={opening}>
           <Icon name="x" />
-          {T.t('uc.remove')}
+          {T.t('oneClick.remove')}
         </button>
       )}
       {howTo}

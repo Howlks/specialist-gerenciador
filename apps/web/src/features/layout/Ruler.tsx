@@ -27,10 +27,10 @@ export function Ruler() {
             ))}
             {list.length > 12 && <span className={s.more}>+{list.length - 12}</span>}
           </div>
-          <b>{T.tn('regua.n', list.length)}</b>
+          <b>{T.tn('ruler.n', list.length)}</b>
         </div>
         <Button size="sm" href="/setup" className={s.button}>
-          {T.t('regua.btn')}
+          {T.t('ruler.btn')}
         </Button>
       </div>
     </div>

@@ -5,7 +5,7 @@ export const explore = {
   "ex.filters": ["Filtros", "Filters"],
   "ex.qph": ["Buscar: ElevenLabs, dublar, Roblox...", "Search: ElevenLabs, dubbing, Roblox..."],
   "ex.qaria": ["Buscar projetos", "Search projects"],
-  "ex.f.novos": ["Mostrar projetos novos (menos de 500 estrelas)", "Show new projects (fewer than 500 stars)"],
+  "ex.f.new": ["Mostrar projetos novos (menos de 500 estrelas)", "Show new projects (fewer than 500 stars)"],
   "ex.orMore": ["{n} ou mais", "{n} or more"],
   "ex.count": ["{n} projetos", "{n} projects"],
   "ex.count.1": ["1 projeto", "1 project"],

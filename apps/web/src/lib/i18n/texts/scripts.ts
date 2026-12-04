@@ -48,5 +48,5 @@ export const scripts = {
   "rd.chatH": ["NO CLAUDE DO NAVEGADOR", "IN CLAUDE IN THE BROWSER"],
   "rd.chatBuiltin": ["já vem pronta.", "already built in."],
   "rd.chatZip": ["baixe a pasta da skill em github.com/{r}, compacte em .zip com o SKILL.md dentro e envie em Configurações, Capacidades, Skills.", "download the skill folder from github.com/{r}, zip it with SKILL.md inside and upload it in Settings, Capabilities, Skills."],
-  "rd.termoH": ["TERMO DE RESPONSABILIDADE", "DISCLAIMER"],
+  "rd.termsH": ["TERMO DE RESPONSABILIDADE", "DISCLAIMER"],
 } as const

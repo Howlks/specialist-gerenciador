@@ -10,29 +10,29 @@ const ROWS = ['install', 'toggle', 'remove', 'rollback', 'pc', 'plan', 'updates'
 export function WhyManager({ id = 'umClique' }: { id?: string }) {
   const T = useT()
   return (
-    <Section id={id} title={T.t('uc.whyH')} sub={T.t('uc.whySub')}>
+    <Section id={id} title={T.t('oneClick.whyH')} sub={T.t('oneClick.whySub')}>
       <div className={s.scroll}>
         <table className={s.table}>
-          <caption className="sr">{T.t('uc.tableCap')}</caption>
+          <caption className="sr">{T.t('oneClick.tableCap')}</caption>
           <thead>
             <tr>
-              <th scope="col">{T.t('uc.colTask')}</th>
-              <th scope="col">{T.t('uc.colApp')}</th>
-              <th scope="col">{T.t('uc.colHand')}</th>
+              <th scope="col">{T.t('oneClick.colTask')}</th>
+              <th scope="col">{T.t('oneClick.colApp')}</th>
+              <th scope="col">{T.t('oneClick.colHand')}</th>
             </tr>
           </thead>
           <tbody>
             {ROWS.map((l) => (
               <tr key={l}>
-                <th scope="row">{T.t(`uc.row.${l}`)}</th>
-                <td data-label={T.t('uc.colApp')}>{T.t(`uc.app.${l}`)}</td>
-                <td data-label={T.t('uc.colHand')}>{T.t(`uc.hand.${l}`)}</td>
+                <th scope="row">{T.t(`oneClick.row.${l}`)}</th>
+                <td data-label={T.t('oneClick.colApp')}>{T.t(`oneClick.app.${l}`)}</td>
+                <td data-label={T.t('oneClick.colHand')}>{T.t(`oneClick.hand.${l}`)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="note">{T.t('uc.honest')}</p>
+      <p className="note">{T.t('oneClick.honest')}</p>
     </Section>
   )
 }

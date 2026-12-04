@@ -62,7 +62,7 @@ function Content({ item, onClose }: { item: Item; onClose: () => void }) {
           {powers.map((x) => <li key={x}>{x}</li>)}
         </ul>
       )}
-      <Preview preview={item.previa} id={`previa-${item.id}`} summary={T.t('pv.emptyItem', { tipo: T.kindL(item.kind), what: T.tx(item, 'what') })} />
+      <Preview preview={item.previa} id={`preview-${item.id}`} summary={T.t('pv.emptyItem', { kind: T.kindL(item.kind), what: T.tx(item, 'what') })} />
       <Videos videos={videosToShow(item.videos, T.lang)} id={`videos-${item.id}`} />
       <AdvancedNotice item={item} />
       <Cables env={item.env} />

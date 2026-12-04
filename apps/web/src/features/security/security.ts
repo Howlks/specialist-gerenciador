@@ -46,7 +46,7 @@ export function securityTip(m: Item, T: Translator): string {
   const k = summaryKey(m)
   if (!k) return ''
   const d = securityDate(m, T)
-  return T.t(k) + (d ? ' ' + T.t('seg.when', { d }) : '') + (review(m) ? ' ' + T.t('seg.revisado') : '')
+  return T.t(k) + (d ? ' ' + T.t('seg.when', { d }) : '') + (review(m) ? ' ' + T.t('seg.reviewed') : '')
 }
 
 export const withRisk = (list: readonly Item[]) => list.filter((m) => securityLevel(m) === 'risco')

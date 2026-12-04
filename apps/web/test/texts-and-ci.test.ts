@@ -15,7 +15,7 @@ describe('security seal', () => {
   })
 
   it('the README seal points to each project\'s analysis, without promising verification', () => {
-    const [pt, en] = TEXTS['selo.r3']!
+    const [pt, en] = TEXTS['seal.r3']!
     expect([pt, en].join(' ')).not.toMatch(PROMISE_WORDS)
     expect(pt).toMatch(/análise de segurança/)
     expect(en).toMatch(/security analysis/)

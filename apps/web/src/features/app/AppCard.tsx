@@ -22,7 +22,7 @@ function OpenManager({ ids }: { ids: readonly string[] }) {
       <div className="row-btns">
         {ids.length > 0 && (
           <Button size="sm" variant="pri" icon="app" onClick={() => void tryOpen('install', ids)} disabled={opening}>
-            {T.t('uc.install')}
+            {T.t('oneClick.install')}
           </Button>
         )}
         <Button size="sm" icon={ids.length ? 'ext' : 'app'} href={href} external>
@@ -30,7 +30,7 @@ function OpenManager({ ids }: { ids: readonly string[] }) {
         </Button>
       </div>
       <OneClickFailure failure={failure} />
-      <p className="note">{T.t(ids.length ? 'uc.note' : 'app.openNote')}</p>
+      <p className="note">{T.t(ids.length ? 'oneClick.note' : 'app.openNote')}</p>
     </div>
   )
 }

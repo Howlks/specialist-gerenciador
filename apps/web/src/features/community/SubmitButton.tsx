@@ -26,7 +26,7 @@ export function SubmitButton({ pri }: { pri?: boolean }) {
   }
   return (
     <Button size="sm" variant={pri ? 'pri' : undefined} icon="github" onClick={submit}>
-      {T.t('comm.enviar')}
+      {T.t('comm.send')}
     </Button>
   )
 }

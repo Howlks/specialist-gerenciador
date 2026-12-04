@@ -25,7 +25,7 @@ export function TopNotice() {
             {T.t('notice.how')}
           </a>
           <button type="button" className="link" onClick={() => open('terms')}>
-            {T.t('notice.termo')}
+            {T.t('notice.terms')}
           </button>
           <Button size="sm" onClick={() => changeState((e) => ({ ...e, notice: true }))}>
             {T.t('notice.ok')}

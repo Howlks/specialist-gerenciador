@@ -49,20 +49,20 @@ export function Comments({ item }: { item: Item }) {
   }, [open, on, g.repo, g.repoId, g.categoria, g.categoriaId, item.id, T.en])
   if (!on) return null
   return (
-    <section className={s.section} aria-labelledby="comentarios-h">
-      <h3 id="comentarios-h" className="h4">
-        {T.t('coment.h')}
+    <section className={s.section} aria-labelledby="comments-h">
+      <h3 id="comments-h" className="h4">
+        {T.t('comments.h')}
       </h3>
-      <p className="note">{T.t('coment.nota')}</p>
+      <p className="note">{T.t('comments.note')}</p>
       {open ? (
         <div ref={box} className="giscus" />
       ) : (
         <div className="row-btns">
           <Button size="sm" icon="people" onClick={() => setOpen(true)}>
-            {T.t('coment.btn')}
+            {T.t('comments.btn')}
           </Button>
           <Button size="sm" icon="github" href={`https://github.com/${g.repo}/discussions`} external>
-            {T.t('coment.github')}
+            {T.t('comments.github')}
           </Button>
         </div>
       )}
