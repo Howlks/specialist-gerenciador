@@ -19,6 +19,7 @@ export const dayOf = (iso: string | number | undefined): string | null => {
 interface Line {
   type?: string
   timestamp?: string
+  cwd?: unknown
   message?: { content?: unknown }
 }
 interface ToolUse {
@@ -43,8 +44,8 @@ function toolKeys(content: ToolUse[]): string[] {
   return keys
 }
 
-/** One history line becomes zero or more "tipo:nome" events. */
-export function eventsFromLine(line: string): { day: string; keys: string[] } | null {
+/** One history line becomes zero or more "tipo:nome" events, with the folder the session ran in when the line has it. */
+export function eventsFromLine(line: string): { day: string; keys: string[]; cwd?: string } | null {
   if (!line.includes('"tool_use"') && !line.includes('<command-name>')) return null
   let o: Line
   try {
@@ -62,7 +63,27 @@ export function eventsFromLine(line: string): { day: string; keys: string[] } | 
     const m = /<command-name>\/?([^<\s]+)<\/command-name>/.exec(text)
     if (m) keys = ['cmd:' + m[1]]
   }
-  return keys.length ? { day, keys } : null
+  if (!keys.length) return null
+  return typeof o.cwd === 'string' && o.cwd ? { day, keys, cwd: o.cwd } : { day, keys }
+}
+
+const HEAD = 256 * 1024
+
+/** The folder of a transcript read before the index kept it (usage.md R23): the first `cwd` in its first 256 KB, or '' (looked, none). */
+export function headCwd(path: string): string {
+  let fd: number | null = null
+  try {
+    fd = openSync(path, 'r')
+    const buf = Buffer.alloc(HEAD)
+    const n = readSync(fd, buf, 0, HEAD, 0)
+    const m = /"cwd"\s*:\s*("(?:[^"\\]|\\.)*")/.exec(buf.toString('utf8', 0, n))
+    const cwd = m ? (JSON.parse(m[1]!) as unknown) : null
+    return typeof cwd === 'string' ? cwd : ''
+  } catch {
+    return ''
+  } finally {
+    if (fd !== null) closeSync(fd)
+  }
 }
 
 function listTranscripts(dir: string, depth = 0, out: string[] = []): string[] {
@@ -84,6 +105,8 @@ interface FileRecord {
   offset: number
   days: Record<string, Record<string, number>>
   seen?: number
+  /** The folder the session ran in ('' when the file has none); absent in a record from before it (usage.md R23). */
+  cwd?: string
 }
 interface UsageDb {
   versao: number
@@ -108,6 +131,7 @@ function readNew(path: string, rec: FileRecord, size: number) {
       for (const line of end < 0 ? [] : data.toString('utf8', 0, end).split('\n')) {
         const ev = eventsFromLine(line)
         if (!ev) continue
+        if (ev.cwd && !rec.cwd) rec.cwd = ev.cwd
         const d = (rec.days[ev.day] ||= {})
         for (const k of ev.keys) d[k] = (d[k] || 0) + 1
       }
@@ -167,6 +191,8 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
           // file disappeared in the middle of the read: tries next time
         }
       }
+      // Only the folder of a transcript that called an agent is of use (R23), so the others are not opened again.
+      if (rec.cwd === undefined && callsAgent(rec)) rec.cwd = headCwd(path)
       rec.seen = now
       onProgress({ done: ++done, total: files.length })
     }
@@ -204,6 +230,18 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
     return { days, from, count, last, perDay, updatedAt: data.updatedAt || null, files: Object.keys(data.files).length }
   }
 
-  return { refresh, totals }
+  /** The folders where each agent was called, by name without `agent:`, over the whole index (usage.md R23). Stays in the agent. */
+  function agentFolders(): Record<string, string[]> {
+    const out: Record<string, Set<string>> = {}
+    for (const rec of Object.values(load().files)) {
+      if (!rec.cwd) continue
+      for (const keys of Object.values(rec.days)) for (const k of Object.keys(keys)) if (k.startsWith('agent:')) (out[k.slice(6)] ||= new Set()).add(rec.cwd)
+    }
+    return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v]]))
+  }
+
+  return { refresh, totals, agentFolders }
 }
+
+const callsAgent = (rec: FileRecord) => Object.values(rec.days).some((keys) => Object.keys(keys).some((k) => k.startsWith('agent:')))
 // The usage of each installed thing (the keys of each plugin, skill and connector) is `usageOf`, in the window: a single rule.

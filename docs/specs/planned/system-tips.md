@@ -40,12 +40,12 @@ R19. The computation runs in the window, with no network request and without sen
 ## Files
 
 - `packages/core/src/dicas.ts` — new: `calcularDicas`, the thresholds (100, 1,000, 4, 14 days, 5 uses, 3 folders) and the priority (R1 to R8)
-- `apps/manager/src/agent/usage.ts:188` — `totals` with `pastas` and `porPasta` (R10); `apps/manager/src/shared/types.ts:234` — `UsageTotals`
+- `apps/manager/src/agent/usage.ts:214` — `totals` with `pastas` and `porPasta` (R10); `apps/manager/src/shared/types.ts:234` — `UsageTotals`
 - `apps/manager/src/agent/scanner.ts:95` — `tokens` and `tokensEstimado` from the core (R9); `apps/manager/src/shared/types.ts:40` — `Entry`
 - `apps/manager/src/interface/src/state/derived.ts:57` — `usageOf` with `porPasta` and `useDicas` (R4 to R8, R11); `apps/manager/src/interface/src/lib/verdict.ts:36` — verdict of R8
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124` — banner (R12); `apps/manager/src/interface/src/features/dicas/DicasScreen.tsx` — new (R13); `apps/manager/src/interface/src/features/modals/DicaModal.tsx` — new (R14)
-- `apps/manager/src/interface/src/features/shell/views.ts:13` and `apps/manager/src/interface/src/state/store.ts:26` — the `dicas` view
-- `apps/manager/src/interface/src/state/actions.ts:173` — actions of R14 to R17; `apps/manager/src/agent/store.ts:11` — `dicasDispensadas` in `VALID_SETTING`; `apps/manager/src/agent/store.ts:8` — default
+- `apps/manager/src/interface/src/features/shell/views.ts:13` and `apps/manager/src/interface/src/state/store.ts:27` — the `dicas` view
+- `apps/manager/src/interface/src/state/actions.ts:180` — actions of R14 to R17; `apps/manager/src/agent/store.ts:11` — `dicasDispensadas` in `VALID_SETTING`; `apps/manager/src/agent/store.ts:8` — default
 - `scripts/validate.mjs` — `equivale` (R18); `apps/manager/src/interface/src/i18n/pt/screens.ts` and `en/screens.ts` — texts
 
 ## Tests

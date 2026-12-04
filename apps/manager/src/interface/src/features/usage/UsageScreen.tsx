@@ -7,6 +7,7 @@ import { lastDays } from '../../lib/format'
 import { idleEligible, nameOf, usageOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
+import { AgentList } from './AgentList'
 import { IdleList } from './IdleList'
 import { Sparkline, UsageBars } from './UsageBars'
 
@@ -94,7 +95,7 @@ export function UsageBody() {
       {agents.length > 0 && (
         <>
           <SectionHeader title={t('u.agentsTitle')} sub={t('u.agentsSub')} />
-          <UsageBars rows={agents.map(([k, n]) => ({ key: k, label: k.slice(6), sub: t('u.agent'), value: n, when: relDay(tt.last[k]) }))} />
+          <AgentList tt={tt} keys={agents} />
         </>
       )}
       <Note icon="shield">{t('u.privacy')}</Note>

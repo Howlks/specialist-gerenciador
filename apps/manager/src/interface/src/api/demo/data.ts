@@ -74,7 +74,17 @@ export function demoStatuses(entries: Entry[], checkedAt: string): Record<string
 }
 
 // Sample usage: 90 days generated with fixed numbers so the preview does not change on every open.
-const RATE: Record<string, number> = { 'skill:superpowers:brainstorming': 0.5, 'skill:superpowers:systematic-debugging': 0.38, 'skill:superpowers:test-driven-development': 0.3, 'skill:superpowers:writing-plans': 0.27, 'skill:ui-ux-pro-max': 0.55, 'skill:frontend-design:frontend-design': 0.7, 'skill:pdf': 0.2, 'skill:docx': 0.1, 'skill:emil-design-eng': 0.14, 'skill:commit-helper': 0.42, 'mcp:playwright': 0.9, 'agent:Explore': 0.85, 'agent:general-purpose': 0.45, 'agent:Plan': 0.18, 'agent:superpowers:code-reviewer': 0.2 }
+const RATE: Record<string, number> = { 'skill:superpowers:brainstorming': 0.5, 'skill:superpowers:systematic-debugging': 0.38, 'skill:superpowers:test-driven-development': 0.3, 'skill:superpowers:writing-plans': 0.27, 'skill:ui-ux-pro-max': 0.55, 'skill:frontend-design:frontend-design': 0.7, 'skill:pdf': 0.2, 'skill:docx': 0.1, 'skill:emil-design-eng': 0.14, 'skill:commit-helper': 0.42, 'mcp:playwright': 0.9, 'agent:Explore': 0.85, 'agent:general-purpose': 0.45, 'agent:Plan': 0.18, 'agent:superpowers:code-reviewer': 0.2, 'agent:db-migrator': 0.16, 'agent:release-notes': 0.12, 'agent:old-helper': 0.06 }
+
+/** The agent files of the sample: one of the user, one of a project (usage.md R19). */
+export function demoAgentFiles(paths: Paths & { sep: string }): Record<string, { kind: 'user' | 'project'; path: string; project?: string }> {
+  const { sep } = paths
+  const project = paths.home + sep + 'projetos' + sep + 'loja'
+  return {
+    'db-migrator': { kind: 'user', path: paths.claudeDir + sep + 'agents' + sep + 'db-migrator.md' },
+    'release-notes': { kind: 'project', path: project + sep + '.claude' + sep + 'agents' + sep + 'release-notes.md', project },
+  }
+}
 
 export function demoUsage(now = Date.now()): UsageByDays {
   let seed = 7

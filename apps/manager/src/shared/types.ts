@@ -244,6 +244,28 @@ export interface UsageTotals {
 /** Usage totals per window of days (7, 30 and 90). */
 export type UsageByDays = Record<number, UsageTotals>
 
+/** Where an agent of the usage log comes from (usage.md R19): an installed plugin, a file of the user or of a project, Claude Code itself, or nothing installed. */
+export type AgentSourceKind = 'plugin' | 'user' | 'project' | 'builtin' | 'missing'
+
+/** What the window gets about an agent: names, the kind and paths to show, never the content of a file. */
+export interface AgentSource {
+  /** As the usage log has it (`agent:<name>`), with the `<plugin>:` prefix when there is one. */
+  name: string
+  kind: AgentSourceKind
+  /** plugin: the key of the installed plugin. */
+  key?: string
+  /** user and project: the agent's `.md` file. */
+  path?: string
+  /** project: the project folder where it was found. */
+  project?: string
+}
+
+/** `removeAgent`: whether the file left, and where it was kept when the system trash did not take it. */
+export interface AgentRemoval {
+  ok: boolean
+  kept: string | null
+}
+
 export interface Feed {
   versao?: number
   geradoEm?: string

@@ -3,6 +3,7 @@ import { Worker } from 'node:worker_threads'
 import { join } from 'node:path'
 import { applyOverrides } from '@specialist-agent/core/hardware'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
+import { resolveAgents } from './agent-sources.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
 import type { Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
@@ -208,12 +209,15 @@ export function createController(d: Deps) {
     return withGpu(hw)
   }
 
+  /** The folders where each agent was called (usage.md R23): only for agentSources, never sent to the window. */
+  let agentFolders: Record<string, string[]> = {}
   let readingUsage: Promise<UsageByDays | null> | null = null // the read that is running: two threads would write the same usage.json
   const refreshUsage = () => (readingUsage ||= readUsage().finally(() => (readingUsage = null))) // a request midway waits for the same one
   async function readUsage() {
     const { result: r } = await runWorker<UsageByDays>('usage-worker.mjs', { ctx: { projectsDir: ctx.projectsDir, usageFile: ctx.usageFile } }, (m) => {
-      const msg = m as { type: string; done?: number; total?: number; totals?: UsageByDays }
+      const msg = m as { type: string; done?: number; total?: number; totals?: UsageByDays; agentFolders?: Record<string, string[]> }
       if (msg.type === 'progress') send('progress', { kind: 'usage', done: msg.done || 0, total: msg.total || 0 })
+      if (msg.type === 'done' && msg.agentFolders) agentFolders = msg.agentFolders
       return msg.type === 'done' ? msg.totals : null
     })
     if (r) {
@@ -295,6 +299,8 @@ export function createController(d: Deps) {
     detectHw,
     resendHw,
     refreshUsage,
+    /** Where each agent of the usage log comes from (usage.md R19). */
+    agentSources: (names: readonly string[]) => resolveAgents(names, { entries: lastScan?.entries || [], claudeDir: ctx.claudeDir, home: ctx.home, folders: agentFolders }),
     handleRequest,
     refreshRemote,
     scheduleChecks,
